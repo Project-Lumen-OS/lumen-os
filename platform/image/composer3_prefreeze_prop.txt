@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # composer3_prefreeze_prop.txt: the SurfaceFlinger rows of an image whose stock vendor display HAL speaks the PRE-FREEZE
-# composer3 V3 (any vendor). A model takes them as its vendor prop rows ('var.VPROPF' of its [build] table:
-# props.py apply VENDOR=, verify.tsv vendor-props); the rows are product build.prop adds, the last value init keeps.
+# composer3 V3 (any vendor). A model takes them as its vendor prop rows (word.VPROPF of its model.toml, and a prop-list
+# row of its verify.tsv asks for them); the rows are product build.prop adds, the last value init keeps.
 #
 # Why (the first model that needed it and its logs: devices/kd11cn/README.md 'Display'):
 # - such a vendor's composer service links its own /vendor/lib64/android.hardware.graphics.composer3-V3-ndk.so with an

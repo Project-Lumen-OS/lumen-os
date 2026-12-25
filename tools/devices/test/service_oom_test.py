@@ -38,7 +38,6 @@ BASE_GLOBS = ("devices/g0082/image/v1/*.rc", "devices/g0082/image/lumen_pwm_earl
               "devices/g0082/image/first_boot.rc", "vendors/*/image/always_on.rc",
               "release/ota/image/*.rc",
               # of the images for tests, which the build does not make yet
-              "devices/*/image/lumen_perf.rc",
               "devices/*/image/lumen_recovery.rc", "devices/*/image/lumen_netadb*.rc", "vendors/*/image/diag/*.rc")
 MIN_ADJ, MAX_ADJ = -1000, 1000
 STOCK = "stock"

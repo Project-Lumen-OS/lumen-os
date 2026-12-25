@@ -40,7 +40,7 @@ allow-list in).
   0003 Hardware Error restart, 0004 bond without a name), which the 2026-10-24 base lacked.
 - `com.android.btservices.apex`: the base's own. The HB copy of `libbluetooth_jni.so` (SBC fed at 44.1 kHz, bound over
   the APEX copy by `hb_bt.rc`) is `hb_bt_sbc.py` over this base's file: in 507c25a6 (feeding code at 0x5284ee, moved by
-  the bt 0003/0004 code) -> out 019c7b24; the image check pins the output (`devices/g0130/image/verify.tsv`).
+  the bt 0003/0004 code) -> out 019c7b24; the editor `bluetooth` of the build pins the output (`LayerEditScripts.kt`).
 - VNDK v33 `libstagefright_foundation.so` of the base: the pinned GSI copy (`SF_GSI_SHA` 1c11aeff unchanged, c2_vndk.sh
   check green), so the codec2 path is unchanged.
 - `TvSettingsTwoPanel` (APK + oat): the base builds `lineage/patches/settings`, so its dex is the one the second chain
@@ -58,10 +58,9 @@ allow-list in).
 - The audio policy, blobs reader and allow-list, gapps allow-list, model props, OTA client rows and the update_verifier
   path are the same files as beta37 (same sha256).
 - The system_ext adb lines stayed the GSI's (`ro.adb.secure=0`, `persist.sys.usb.config=adb`) up to beta40; the product
-  file, read last, says `1` / `none` (`devices/g0130/image/props.tsv` rel rows), so the values
-  in force were beta37's all the time. Since beta41 the image says the same in both files
-  (`devices/g0130/image/hb_sysext_props.tsv`). The arm64 base fixes that GSI line in the base (`lineage/patches/adb`); the arm tables
-  (g0058, g0155) take the set at their next rebuild.
+  file, read last, said `1` / `none`, so the values
+  in force were beta37's all the time. Since beta41 the image says the same in both files, and today the policy of all
+  images writes it (`image-plan/policy`). The arm64 base fixes that GSI line in the base (`lineage/patches/adb`).
 
 ## Open
 

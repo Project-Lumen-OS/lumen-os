@@ -23,15 +23,14 @@ Composer hooks:
 - HB (done on `hb-1.0.10-beta`): `devices/g0130/image.conf` stages the rc and the script,
   `devices/g0130/device.conf` builds `LumenDsuInstall` and `LumenSetup` (the shared Setup, whose language step
   has the install row on every model since 2026-11-18), `compose_hb.sh` checks them and that
-  every rc trigger needs `ro.gsid.image_running=1`, `verify.tsv` checks the image paths and modes,
+  every rc trigger needs `ro.gsid.image_running=1` (`test/wrapper_tests.sh`), the plan says the image paths and modes,
   `hb_lumen_prop.txt` sets `ro.lumen.dsu_install=1`. None of it is a Z9X gate input.
 - X50 (branch `x50-port`, t8): `devices/g0111/image/compose_x50.sh` stages the APK (g0111 platform key,
-  ./gradlew apps`), the rc and the script, `verify.tsv` checks paths, modes, labels and the rc gating,
+  ./gradlew apps`), the rc and the script, the plan says paths, modes and labels,
   `x50_prop.txt` sets `ro.lumen.dsu_install=1`. No Setup / Updater fork (the X50 Setup is the Z9X base APK with the
   base's platform key, a g0111 fork would lose its signature permissions; there is no updater): the offer is the
   app's own home-screen entry `.Offer`, switched on by `OfferReceiver` only during a DSU try. The install is gated by the decisions in
-  `[release]` of the model; the old maintainer switch `ro.lumen.dsu_install.stock_write` is read by
-  nothing and still refused in any build.prop by verify.tsv.
+  `[release]` of the model.
 - Z9X (2026-11-11, A-Z test image): the Z9X image's
   tar-patch recipe with `EXTRA_PRIV_APKS=LumenDsuInstall.apk` (re-signed
   with the Z9X platform key), `EXTRA_ADD` for the rc (0644) and the script (0755) and `EXTRA_PROPS=ro.lumen.dsu_install=1`.
