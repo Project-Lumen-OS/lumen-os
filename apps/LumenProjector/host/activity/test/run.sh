@@ -103,8 +103,8 @@ mkdir -p "$OUT/game"
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java" "$HERE/test/org/lumen/projector/panel/X50GameTest.java" \
   "$HERE/test/org/lumen/x50/projector/PictureHoldsAccess.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/game" org.lumen.projector.panel.X50GameTest "$HERE" "$G"
-# the eARC link of the MT9681 family sends the stored audio format again: the core cec/EarcLink, the adapter's Family
-# and AudioPath as the recipe takes them, over a fake vendor and host stubs of the Android classes (the adapter's
+# the eARC link of the MT9681 family sends the stored audio format again: the core cec/EarcLink and the adapter's Family
+# as the recipe takes them, over a fake vendor and host stubs of the Android classes (the adapter's
 # test/earc: EarcFormatTest)
 find "$G/vendors/xgimi/hal/mt9681-aidl/test/earc" -name '*.java' | sed 's/.*/"&"/' > "$OUT/earc_files.txt"   # paths with spaces
 mkdir -p "$OUT/earc"
@@ -112,9 +112,6 @@ mkdir -p "$OUT/earc"
   "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcLink.java" "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcRules.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/cec/EarcStep.java" "$HERE/src/org/lumen/projector/Family.java" \
   "$G/apps/LumenProjector/core/src/org/lumen/projector/power/SleepRule.java" \
-  "$S/AudioPath.java" "$S/HalOutput.java" "$S/HdmiHal.java" "$S/AudioRules.java" "$G/apps/LumenProjector/core/src/org/lumen/projector/game/GameState.java" "$G/apps/core/lumen-hdmi/src/org/lumen/hdmi/EdidModes.java" \
-  "$G/apps/core/lumen-audio/src/org/lumen/audio/VendorAudio.java" "$G/apps/core/lumen-audio/src/org/lumen/audio/VendorCall.java" \
-  "$G/apps/core/lumen-audio/src/org/lumen/audio/VendorOutput.java" "$G/apps/core/lumen-audio/src/org/lumen/audio/SoundbarMode.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/earc" org.lumen.x50.projector.EarcFormatTest
 # the shared transport this app sends through: no vendor call from the main thread

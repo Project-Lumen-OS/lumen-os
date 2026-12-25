@@ -83,7 +83,7 @@ public final class Play6MenuGatesTest {
         switch (feature) {
             case PICTURE_MODE:
             case PICTURE_COLOR_TEMP: return PictureModes.model().wire(feature, token) != null;
-            case SOUND_OUTPUT: return Play6MenuGates.outputKind(token) != null;
+            case SOUND_OUTPUT: return true;                     // lumen-audio SoundOutput takes every kind, no wire
             case PROJECTION_MODE: return Placement.of(token) != null;
             case EYE: return "on".equals(token) || "off".equals(token);
             // the shared settings rows (SettingsRows over Play6SettingsDevice)
@@ -118,36 +118,14 @@ public final class Play6MenuGatesTest {
             check(t.wire("nope") == null && t.token(-77) == null && t.token(null) == null && t.wire(null) == null,
                     "table refuses unknown " + Arrays.toString(t.tokens));
         }
-        for (String o : new String[] {"auto", "speaker", "arc", "bt", "usb"}) {
-            check(o.equals(Play6MenuGates.outputToken(Play6MenuGates.outputKind(o))), "output round trip " + o);
-        }
-        // the outputs connected now: only those, in the profile order, with the device names stock shows
-        List<String> profileOrder = p.options(FeatureId.SOUND_OUTPUT);
-        Play6MenuGates.Read r = read(1, 0, true, 0);
-        r.outputKinds = Arrays.asList("AUTO", "SPEAKER", "USB", "BT", "WIRED");
-        r.outputLabels.put("BT", "Soundcore");
-        r.outputLabels.put("SPEAKER", "Speaker of the projector");
-        r.outputKind = "BT";
-        MenuState s = state(r);
-        check(Arrays.asList("auto", "speaker", "bt", "usb").equals(s.options(FeatureId.SOUND_OUTPUT)), "connected outputs " + s.options(FeatureId.SOUND_OUTPUT));
-        List<String> sub = new ArrayList<>(profileOrder);
-        sub.retainAll(s.options(FeatureId.SOUND_OUTPUT));
-        check(sub.equals(s.options(FeatureId.SOUND_OUTPUT)), "connected outputs in the profile order");
-        check("Soundcore".equals(s.label(FeatureId.SOUND_OUTPUT, "bt")) && s.label(FeatureId.SOUND_OUTPUT, "speaker") == null
-                && s.label(FeatureId.SOUND_OUTPUT, "usb") == null, "device name only for a named Bluetooth / USB / ARC output");
-        check("bt".equals(s.get(FeatureId.SOUND_OUTPUT)), "stored output shown while connected");
-        r.outputKind = "ARC";
-        check("auto".equals(state(r).get(FeatureId.SOUND_OUTPUT)), "stored output that is gone shows as Auto");
-        r.outputKinds = null;
-        check(state(r).options(FeatureId.SOUND_OUTPUT) == null, "outputs not read: the profile's list");
         // aspect: Original only where it changes the picture
-        r = read(1, 1, true, 0);
+        Play6MenuGates.Read r = read(1, 1, true, 0);
         r.hdmiInfo = new int[] {1920, 1080};
         check(Arrays.asList("auto", "r4_3", "r16_9").equals(state(r).options(FeatureId.PICTURE_ASPECT)), "no Original for a full panel signal");
         r.hdmiInfo = new int[] {1280, 720};
         check(state(r).options(FeatureId.PICTURE_ASPECT) == null, "Original for a smaller signal");
         for (String o : Arrays.asList("auto", "r4_3", "r16_9")) check(p.options(FeatureId.PICTURE_ASPECT).contains(o), "aspect subset of the profile " + o);
-        check(Play6MenuGates.outputKind("wired") == null, "no wired headphone output on the Play 6");
+        check(!p.options(FeatureId.SOUND_OUTPUT).contains("wired"), "no wired headphone output on the Play 6");
     }
 
     // ------------------------------------------------------------------ presence
@@ -207,7 +185,6 @@ public final class Play6MenuGatesTest {
         r.hdmiRange = 0;
         r.edid = 2;
         r.earc = false;
-        r.outputKind = "SPEAKER";
         r.launcher = "lumen";
         return r;
     }
@@ -252,7 +229,7 @@ public final class Play6MenuGatesTest {
                 check(shown(s, FeatureId.FOCUS_SMART) == g2, "smart focus only with IGmpf2" + at);
                 check(shown(s, FeatureId.SOUND_EQ) == !Boolean.FALSE.equals(eq), "equalizer entry hidden while it cannot work" + at);
                 // always there (no mode rule)
-                for (FeatureId f : new FeatureId[] {FeatureId.EYE, FeatureId.LAMP, FeatureId.SOUND_MODE, FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT,
+                for (FeatureId f : new FeatureId[] {FeatureId.EYE, FeatureId.LAMP, FeatureId.SOUND_MODE, FeatureId.SOUND_EARC,
                         FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER,
                         FeatureId.SETTINGS_LAUNCHER, FeatureId.LAMP_ECO}) {
                     check(shown(s, f) && s.has(f), f + " always shown with its value" + at);
@@ -326,10 +303,9 @@ public final class Play6MenuGatesTest {
         r.soundEffect = 99;
         r.hdmiRange = 5;
         r.edid = 0;
-        r.outputKind = "WIRED";
         MenuState s = state(r);
         for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_MEMC, FeatureId.PICTURE_COLOR_TEMP, FeatureId.SOUND_MODE, FeatureId.HDMI_RANGE,
-                FeatureId.HDMI_EDID, FeatureId.SOUND_OUTPUT}) {
+                FeatureId.HDMI_EDID}) {
             check(!s.has(f) && s.hidden(f), f + ": a value outside the stock list is shown");
         }
         for (int m = 0; m <= 30; m++) {

@@ -7,6 +7,7 @@ import android.media.AudioManager;
 import android.os.Handler;
 import android.os.PowerManager;
 
+import org.lumen.audio.SoundOutput;
 import org.lumen.projector.cec.EarcLink;
 import org.lumen.testkit.Check;
 
@@ -15,7 +16,7 @@ import java.util.List;
 /**
  * The eARC link of the MT9681 family (X50 Ultra, Ultra Max, the TITANs, RS30, MIRA, AURA) with the stored audio format
  * sent again on every link change, as the Z9X (hidl-gmpf) and the HB (aidl-gmpf) do. Runs the core cec/EarcLink (the
- * LumenProjector.core list), the adapter's Family and AudioPath as the recipe takes them, over a fake vendor (TV 79 and
+ * LumenProjector.core list), the adapter's Family as the recipe takes them, over a fake vendor (TV 79 and
  * the GmTv event 11 "eARCstate") and host stubs of the Android classes (this folder: stubs/, doubles/), run by the
  * LumenProjector host suite (apps/LumenProjector/host/activity/test/run.sh, its wire golden).
  *
@@ -25,8 +26,7 @@ import java.util.List;
  * system/lib64/libxgimiaudiopolicy.so Egn_getDeviceForMedia calls setXgimiPathForDeviceDelay (0x11260) on the media
  * path change that follows, which sends xgimi_audiopath_switch_start and then digital_output_format=<the
  * vendor.xgimi.system.audio.digital_output_format prop> for HDMI ARC (0x40000) and SPDIF (0x80000). Lumen's AOSP audio
- * server sends no format, so EarcLink asks the family: Family.earcFormatAgain -> AudioPath.earcFormatAgain -> the
- * VendorAudio.formatAgain of every path switch -> AudioOutput.resendFormat.
+ * server sends no format, so EarcLink asks lumen-audio SoundOutput.resendFormat, as every path switch does.
  *   java org.lumen.x50.projector.EarcFormatTest
  */
 public final class EarcFormatTest {
@@ -43,10 +43,9 @@ public final class EarcFormatTest {
         PowerManager pm = new PowerManager();
         ctx.services.put(AudioManager.class, am);
         ctx.services.put(PowerManager.class, pm);
-        List<String> why = AudioOutput.WHY;
+        List<String> why = SoundOutput.WHY;
 
-        // the soundbar is on plain ARC when the app starts (TV 79 reads 1), the user chose Passthrough
-        AudioOutput.stored = "bypass";
+        // the soundbar is on plain ARC when the app starts (TV 79 reads 1)
         HalThread.status = 1;
         am.outputs.add(new AudioDeviceInfo(AudioDeviceInfo.TYPE_HDMI_ARC));
         EarcLink.install(ctx);
@@ -81,8 +80,6 @@ public final class EarcFormatTest {
         Handler.drain();
         ok("link up again: the format again and the HDMI ARC output connected", why.size() == 3
                 && "eARC status 0 -> 3".equals(why.get(2)) && am.wired.equals(List.of(AudioDeviceInfo.TYPE_HDMI_ARC + "=1")));
-        ok("every resend sends the stored choice (Passthrough = bypass)",
-                AudioRules.formatParameter("bypass").equals("digital_output_format=bypass"));
         CHECK.done();
     }
 }

@@ -2,7 +2,6 @@
 package org.lumen.menu.sound;
 
 import org.lumen.audio.OutputDevice;
-import org.lumen.audio.SoundbarMode;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuProfile;
 import org.lumen.testkit.Check;
@@ -82,8 +81,6 @@ public final class SoundOutputsTest {
         C.ok("Speaker chosen: the soundbar row stays, connected", row(s, "arc") != null && SoundOutputs.CONNECTED.equals(row(s, "arc").state));
         C.ok("Speaker chosen: card = speaker by hand, no format", s.now != null && "speaker".equals(s.now.kind) && !s.nowAuto
                 && s.nowFormat == null);
-        C.eq("Speaker chosen: CEC System Audio unchanged (ARC stays up)", null, SoundbarMode.systemAudioFor("SPEAKER"));
-        C.eq("Auto: System Audio on (the soundbar may play)", Boolean.TRUE, SoundbarMode.systemAudioFor("AUTO"));
 
         // Auto label and the selected row
         for (String ch : new String[]{null, "", "bogus", "AUTO", "auto"}) {

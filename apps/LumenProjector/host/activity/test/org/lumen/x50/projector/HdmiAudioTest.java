@@ -18,9 +18,8 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * x50-hdmi host checks (stock analysis): the HDMI sequences with a fake HAL, the sound-output
- * and HDMI rules (the HB rules with the X50 stock values), and static checks of the Android glue (AudioOutput,
- * AudioPath, HdmiSource, MenuActivity, the manifest, the strings of every locale).
+ * x50-hdmi host checks (stock analysis): the HDMI sequences with a fake HAL, the HDMI rules with the X50 stock values, and
+ * static checks of the Android glue (HdmiSource, MenuActivity, the manifest, the strings of every locale).
  *   java org.lumen.x50.projector.HdmiAudioTest APP_DIR
  */
 public final class HdmiAudioTest {
@@ -30,6 +29,9 @@ public final class HdmiAudioTest {
     static void ok(String what, boolean c) {
         CHECK.ok(what, c);
     }
+
+    /** AudioDeviceInfo.TYPE_LINE_DIGITAL. */
+    private static final int TYPE_LINE_DIGITAL = 6;
 
     static final class Fake implements HdmiHal {
         final List<String> log = HalTrace.list();
@@ -96,11 +98,11 @@ public final class HdmiAudioTest {
         for (String m : new String[] {"h0061", "h0062", "h0063", "g0111", "g0100"}) {
             ChipTable t = ChipTable.parse(new String(java.nio.file.Files.readAllBytes(new File(g, "devices/" + m + "/audio/chip_volume.tsv").toPath()),
                     java.nio.charset.StandardCharsets.UTF_8));
-            ok(m + ": SPDIF is the optical path 1 (stock spdif_jack_type 1)", t.pathOf(AudioRules.TYPE_LINE_DIGITAL) == MediaPath.OPTICAL);
+            ok(m + ": SPDIF is the optical path 1 (stock spdif_jack_type 1)", t.pathOf(TYPE_LINE_DIGITAL) == MediaPath.OPTICAL);
         }
         for (String m : new String[] {"vendors/xgimi/lines/rs30/audio/chip_volume.tsv"}) {
             ChipTable t = ChipTable.parse(new String(java.nio.file.Files.readAllBytes(new File(g, m).toPath()), java.nio.charset.StandardCharsets.UTF_8));
-            ok(m + ": no optical path (stock G0115 spdif_jack_type 0)", t.pathOf(AudioRules.TYPE_LINE_DIGITAL) == MediaPath.NONE);
+            ok(m + ": no optical path (stock G0115 spdif_jack_type 0)", t.pathOf(TYPE_LINE_DIGITAL) == MediaPath.NONE);
         }
         ok("heard: the optical route alone is path 1, the attached SPDIF never beats the speaker",
                 MediaPath.heard(List.of(MediaPath.OPTICAL)) == 1 && MediaPath.heard(List.of(MediaPath.OPTICAL, MediaPath.SPEAKER)) == 0
@@ -314,60 +316,8 @@ public final class HdmiAudioTest {
     }
 
     static void rules() {
-        // AOSP AudioDeviceInfo types
-        ok("AOSP device type values", AudioRules.TYPE_BUILTIN_SPEAKER == 2 && AudioRules.TYPE_WIRED_HEADSET == 3
-                && AudioRules.TYPE_WIRED_HEADPHONES == 4 && AudioRules.TYPE_BLUETOOTH_A2DP == 8 && AudioRules.TYPE_HDMI_ARC == 10
-                && AudioRules.TYPE_USB_DEVICE == 11 && AudioRules.TYPE_LINE_DIGITAL == 6 && AudioRules.TYPE_USB_HEADSET == 22
-                && AudioRules.TYPE_HDMI_EARC == 29);
-        ok("SPDIF is AudioDeviceInfo.TYPE_LINE_DIGITAL (6, 14 is TYPE_FM), stock path 1", AudioRules.TYPE_LINE_DIGITAL == 6
-                && AudioRules.isStockPath(1) && HdmiHal.PATH_SPDIF == 1 && MediaPath.OPTICAL == 1);
-        for (int p : new int[] {0, 1, 2, 3, 4, 6, 100}) ok("stock path " + p, AudioRules.isStockPath(p));
-        for (int p : new int[] {5, 7, 8, 9, -1, 99}) ok("not a stock path " + p, !AudioRules.isStockPath(p));
-        // rows
-        List<String> k = AudioRules.kinds(Arrays.asList("ARC", "BT"), true, "AUTO");
-        ok("rows: Auto, Speaker, ARC, BT", k.equals(List.of("AUTO", "SPEAKER", "ARC", "BT")));
-        ok("rows: soundbar known without ARC now (System Audio gap)",
-                AudioRules.kinds(new ArrayList<>(), true, "AUTO").equals(List.of("AUTO", "SPEAKER", "ARC")));
-        ok("rows: the stored choice always listed", AudioRules.kinds(new ArrayList<>(), false, "USB").equals(List.of("AUTO", "SPEAKER", "USB")));
-        ok("rows: never SPDIF as a connected kind", !AudioRules.kinds(Arrays.asList("SPDIF", "ARC"), false, "AUTO").contains("SPDIF"));
-        ok("rows: no optical row without the jack", !AudioRules.kinds(Arrays.asList("ARC"), true, "AUTO", false).contains("OPTICAL")
-                && !AudioRules.kinds(Arrays.asList("ARC"), true, "AUTO").contains("OPTICAL"));
-        ok("rows: the optical jack right after Speaker, always (stock voice_audio_spdif)",
-                AudioRules.kinds(Arrays.asList("ARC", "BT"), true, "AUTO", true).equals(List.of("AUTO", "SPEAKER", "OPTICAL", "ARC", "BT"))
-                && AudioRules.kinds(new ArrayList<>(), false, "AUTO", true).equals(List.of("AUTO", "SPEAKER", "OPTICAL"))
-                && AudioRules.kinds(new ArrayList<>(), false, "OPTICAL", true).equals(List.of("AUTO", "SPEAKER", "OPTICAL")));
-        ok("format row: the optical jack chosen", AudioRules.formatRowVisible(false, false, "OPTICAL")
-                && !AudioRules.formatRowVisible(false, false, "SPEAKER"));
-        ok("kind of types: no SPDIF / bus / speaker", AudioRules.kindOf(AudioRules.TYPE_LINE_DIGITAL) == null && AudioRules.kindOf(21) == null
-                && AudioRules.kindOf(2) == null && "ARC".equals(AudioRules.kindOf(29)) && "BT".equals(AudioRules.kindOf(8)));
-        ok("step through rows wraps", "SPEAKER".equals(AudioRules.step(k, "AUTO", 1)) && "BT".equals(AudioRules.step(k, "AUTO", -1))
-                && "AUTO".equals(AudioRules.step(k, "BT", 1)) && "SPEAKER".equals(AudioRules.step(k, "gone", 1)));
-        ok("format row: ARC now, or the soundbar chosen and known", AudioRules.formatRowVisible(true, false, "AUTO")
-                && AudioRules.formatRowVisible(false, true, "ARC") && !AudioRules.formatRowVisible(false, true, "AUTO")
-                && !AudioRules.formatRowVisible(false, false, "ARC"));
-        ok("formats in stock order PCM, Passthrough, Auto", Arrays.equals(AudioRules.FORMATS, new String[] {"pcm", "bypass", "auto"}));
-        ok("never chosen = PCM (stock MtkAudio.init)", "pcm".equals(AudioRules.FORMAT_DEFAULT));
-        ok("format step", "bypass".equals(AudioRules.formatStep("pcm", 1)) && "auto".equals(AudioRules.formatStep("pcm", -1))
-                && "pcm".equals(AudioRules.formatStep("auto", 1)));
-        ok("format parameter", "digital_output_format=bypass".equals(AudioRules.formatParameter("bypass")));
-        boolean bad = false;
-        try {
-            AudioRules.formatParameter("dts");
-        } catch (IllegalArgumentException e) {
-            bad = true;
-        }
-        ok("unknown format refused", bad);
-        // CEC
-        ok("System Audio: soundbar / auto on, speaker and others unchanged (stock)", AudioRules.systemAudioFor("SPEAKER") == null
-                && Boolean.TRUE.equals(AudioRules.systemAudioFor("ARC")) && Boolean.TRUE.equals(AudioRules.systemAudioFor("AUTO"))
-                && AudioRules.systemAudioFor("BT") == null);
-        ok("System Audio change only with CEC, control, an AVR and a different mode",
-                AudioRules.systemAudioChange(false, true, true, true, true) && !AudioRules.systemAudioChange(false, false, true, true, true)
-                && !AudioRules.systemAudioChange(false, true, false, true, true) && !AudioRules.systemAudioChange(false, true, true, false, true)
-                && !AudioRules.systemAudioChange(false, true, true, true, false));
-        ok("CEC volume: local outputs off, soundbar follows the control switch", Boolean.FALSE.equals(AudioRules.cecVolumeFor("SPEAKER", true))
-                && Boolean.FALSE.equals(AudioRules.cecVolumeFor("BT", true)) && Boolean.TRUE.equals(AudioRules.cecVolumeFor("ARC", true))
-                && AudioRules.cecVolumeFor("AUTO", null) == null);
+        for (int p : new int[] {0, 1, 2, 3, 4, 6, 100}) ok("stock path " + p, HdmiRules.isStockPath(p));
+        for (int p : new int[] {5, 7, 8, 9, -1, 99}) ok("not a stock path " + p, !HdmiRules.isStockPath(p));
         // eARC (EarcLink, the Z9X / HB EarcRules.step)
         ok("eARC linked, no ARC output: connect", EarcRules.step(3, false, false) == EarcStep.CONNECT
                 && EarcRules.step(3, true, false) == EarcStep.CONNECT);
@@ -376,11 +326,11 @@ public final class HdmiAudioTest {
         ok("link ended: remove ours only", EarcRules.step(1, true, true) == EarcStep.DISCONNECT
                 && EarcRules.step(0, false, true) == EarcStep.NONE && EarcRules.step(-1, false, false) == EarcStep.NONE);
         // HDMI
-        ok("ports 1..3 are sources 1..3, others none", AudioRules.sourceOfPort(1) == 1 && AudioRules.sourceOfPort(3) == 3
-                && AudioRules.sourceOfPort(0) < 0 && AudioRules.sourceOfPort(4) < 0 && AudioRules.sourceOfPort(200004) < 0);
-        ok("pick: the latest opened port while shown, else the first, none = -1", AudioRules.pickPort(new int[] {1, 3}, 3) == 3
-                && AudioRules.pickPort(new int[] {1, 3}, 2) == 1 && AudioRules.pickPort(new int[0], 2) == -1
-                && AudioRules.pickPort(null, 2) == -1);
+        ok("ports 1..3 are sources 1..3, others none", HdmiRules.sourceOfPort(1) == 1 && HdmiRules.sourceOfPort(3) == 3
+                && HdmiRules.sourceOfPort(0) < 0 && HdmiRules.sourceOfPort(4) < 0 && HdmiRules.sourceOfPort(200004) < 0);
+        ok("pick: the latest opened port while shown, else the first, none = -1", HdmiRules.pickPort(new int[] {1, 3}, 3) == 3
+                && HdmiRules.pickPort(new int[] {1, 3}, 2) == 1 && HdmiRules.pickPort(new int[0], 2) == -1
+                && HdmiRules.pickPort(null, 2) == -1);
         ok("HDMI mode shown: 1 = Enhanced, every other read Compatible (stock getHdmiVersion after gmuiapi's + 1)",
                 HdmiHal.EDID.row(1) == EdidModes.ENHANCED && HdmiHal.EDID.row(0) == EdidModes.COMPATIBLE
                 && HdmiHal.EDID.row(2) == EdidModes.COMPATIBLE && HdmiHal.EDID.row(3) == EdidModes.COMPATIBLE
@@ -389,21 +339,19 @@ public final class HdmiAudioTest {
                 + " edid14_2.bin, 1 edid20_non_hrr_2.bin)", HdmiHal.EDID.wire(EdidModes.COMPATIBLE) == 0
                 && HdmiHal.EDID.wire(EdidModes.ENHANCED) == 1);
         // t16: the ALLM row as stock newsettings (game_enhance_mode page): only in Auto, two choices
-        ok("ALLM row shown in Auto only", AudioRules.allmShown(GameState.AUTO) && !AudioRules.allmShown(GameState.OFF)
-                && !AudioRules.allmShown(GameState.ON) && !AudioRules.allmShown(-1) && !AudioRules.allmShown(3));
-        ok("game speed row shown in On only (stock PictureFactory, isGameMode4)", AudioRules.speedShown(GameState.ON)
-                && !AudioRules.speedShown(GameState.OFF) && !AudioRules.speedShown(GameState.AUTO)
-                && !AudioRules.speedShown(-1) && !AudioRules.speedShown(3));
+        ok("ALLM row shown in Auto only", HdmiRules.allmShown(GameState.AUTO) && !HdmiRules.allmShown(GameState.OFF)
+                && !HdmiRules.allmShown(GameState.ON) && !HdmiRules.allmShown(-1) && !HdmiRules.allmShown(3));
+        ok("game speed row shown in On only (stock PictureFactory, isGameMode4)", HdmiRules.speedShown(GameState.ON)
+                && !HdmiRules.speedShown(GameState.OFF) && !HdmiRules.speedShown(GameState.AUTO)
+                && !HdmiRules.speedShown(-1) && !HdmiRules.speedShown(3));
         ok("ALLM values: 130 true = on ALLM signal, false = on a game console", "allm_signal".equals(Menu.allmKey(true))
                 && "allm_device".equals(Menu.allmKey(false)));
         ok("ALLM row is a choice (OK / LEFT / RIGHT step it), not a switch", MenuRow.ALLM.kind == RowKind.CHOICE
                 && Menu.act(MenuRow.ALLM, MenuKey.OK) == MenuAct.NEXT && Menu.act(MenuRow.ALLM, MenuKey.LEFT) == MenuAct.PREV
                 && Menu.act(MenuRow.ALLM, MenuKey.RIGHT) == MenuAct.NEXT);
-        ok("game step off -> on -> auto -> off; unknown -> on", AudioRules.gameStep(0, 1) == 1 && AudioRules.gameStep(1, 1) == 2
-                && AudioRules.gameStep(2, 1) == 0 && AudioRules.gameStep(-1, 1) == 1 && AudioRules.gameStep(0, -1) == 2);
-        ok("menu token of the optical choice", "optical".equals(X50MenuTokens.outputToken("OPTICAL"))
-                && "OPTICAL".equals(X50MenuTokens.outputKind("optical")) && "out_optical".equals(Menu.outKey("OPTICAL", false)));
-        ok("menu text keys", "out_earc".equals(Menu.outKey("ARC", true)) && "out_arc".equals(Menu.outKey("ARC", false))
+        ok("game step off -> on -> auto -> off; unknown -> on", HdmiRules.gameStep(0, 1) == 1 && HdmiRules.gameStep(1, 1) == 2
+                && HdmiRules.gameStep(2, 1) == 0 && HdmiRules.gameStep(-1, 1) == 1 && HdmiRules.gameStep(0, -1) == 2);
+        ok("menu text keys", "out_optical".equals(Menu.outKey("OPTICAL", false)) && "out_earc".equals(Menu.outKey("ARC", true)) && "out_arc".equals(Menu.outKey("ARC", false))
                 && "out_auto".equals(Menu.outKey(null, false)) && "fmt_bypass".equals(Menu.formatKey("bypass"))
                 && "edid_20".equals(Menu.edidKey(1)) && "edid_14".equals(Menu.edidKey(0)) && "edid_14".equals(Menu.edidKey(2)) && "range_limited".equals(Menu.rangeKey(2))
                 && "game_auto".equals(Menu.gameKey(2)) && "unavailable".equals(Menu.gameKey(-1)));

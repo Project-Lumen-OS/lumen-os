@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
+import org.lumen.audio.OutputDevice;
+import org.lumen.audio.OutputRules;
+import org.lumen.audio.OutputState;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.menu.HdrFormat;
@@ -52,16 +55,27 @@ public final class Mt9681FeaturesTest {
 
     static final class Host implements Mt9681Features.Host {
         final List<String> log = HalTrace.list();
-        List<String> outputs = Arrays.asList(AudioRules.AUTO, AudioRules.SPEAKER, AudioRules.ARC);
-        String output = AudioRules.SPEAKER, format = "pcm";
+        String output = OutputDevice.SPEAKER, format = OutputRules.PCM;
 
         @Override public boolean open(FeatureId screen, Runnable back) { log.add("open " + screen); return true; }
         @Override public void autoFocus() { log.add("autoFocus"); }
-        @Override public List<String> soundOutputs() { return outputs; }
-        @Override public String soundOutput() { return output; }
-        @Override public void soundOutputSet(String kind) { log.add("output " + kind); output = kind; }
-        @Override public String soundFormat() { return format; }
-        @Override public void soundFormatSet(String wire) { log.add("format " + wire); format = wire; }
+        @Override public OutputState sound() {
+            List<OutputDevice> rows = new ArrayList<>();
+            for (String k : List.of(OutputDevice.AUTO, OutputDevice.SPEAKER, OutputDevice.ARC)) rows.add(new OutputDevice(k, "", null, false, true));
+            return new OutputState(output, output, output, rows, format, true);
+        }
+        @Override public boolean chooseOutput(String kind) {
+            if (sound().row(kind) == null) return false;
+            log.add("output " + kind);
+            output = kind;
+            return true;
+        }
+        @Override public boolean chooseFormat(String wire) {
+            if (!Arrays.asList(OutputRules.FORMATS).contains(wire)) return false;
+            log.add("format " + wire);
+            format = wire;
+            return true;
+        }
         @Override public void earcChanged(boolean on) { log.add("earc " + on); }
         @Override public void pause(long ms) { }
         /** The stock list of user picture modes, by id. */
@@ -659,8 +673,7 @@ public final class Mt9681FeaturesTest {
                 && m.options(FeatureId.PICTURE_MODE).equals(pm) && pm.size() == Sequences.PICTURE_MODES.length + 2);
         ok("sound.mode tokens = the X50 tree list in its order", u.options(FeatureId.SOUND_MODE).equals(Arrays.asList(X50MenuTokens.SOUND_TOKENS))
                 && X50MenuTokens.SOUND_TOKENS.length == Sequences.SOUND_MODES.length);
-        ok("sound.format tokens = stock PCM / Passthrough / Auto", u.options(FeatureId.SOUND_FORMAT).equals(Arrays.asList(X50MenuTokens.FORMAT_TOKENS)));
-        for (String o : u.options(FeatureId.SOUND_OUTPUT)) ok("sound.output " + o + " is an X50 kind", X50MenuTokens.outputKind(o) != null);
+        ok("sound.format tokens = stock PCM / Passthrough / Auto", u.options(FeatureId.SOUND_FORMAT).equals(List.of("pcm", "passthrough", "auto")));
         ok("game.speed basic / top_speed (stock game level basic / low latency)", u.options(FeatureId.GAME_SPEED).equals(List.of("basic", "top_speed")));
         ok("hints only where the X50 tree has a tipsImg, and the focus tab's remote picture (remote_focus_img_guide, type 52), "
                 + "(Full frame to black and Dynamic laser are Store modules with their own rows, 2026-12-12)",

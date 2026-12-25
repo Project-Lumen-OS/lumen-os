@@ -44,6 +44,8 @@ public final class HbMenuGatesTest {
 
     /** CHOICE rows of the shared settings rows (SettingsRows), checked against GeneralChoices instead of a gates table. */
     private static final Set<FeatureId> GENERAL = java.util.Collections.singleton(FeatureId.VOICE_LANGUAGE);
+    /** CHOICE rows of lumen-audio's SoundOutput: their tokens are lumen-menu's OutputRows. */
+    private static final Set<FeatureId> SOUND = Set.of(FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT);
 
     /** G0148 / unknown model / unreadable feature.xml: AidlFeatures.modelOff = BOOST and COLOR_TEMP off. */
     private static final Predicate<String> G0148 = f -> !f.equals("BOOST") && !f.equals("COLOR_TEMP");
@@ -165,7 +167,7 @@ public final class HbMenuGatesTest {
                 p.options(FeatureId.EYE_ELDER_COLOR));
         for (FeatureId f : p.features()) {
             if (f.kind == FeatureKind.CHOICE && f != FeatureId.EYE && f != FeatureId.EYE_ELDER_COLOR && !MenuSpec.module(f)
-                    && !GENERAL.contains(f) && !MODEL.contains(f)) {
+                    && !GENERAL.contains(f) && !MODEL.contains(f) && !SOUND.contains(f)) {
                 check("table for choice " + f, HbMenuGates.table(f) != null);
             }
         }
@@ -184,18 +186,6 @@ public final class HbMenuGatesTest {
         eq("speed 0 shows as basic", "basic_hfr", HbMenuGates.gameSpeedToken(0));
         eq("speed 3 shows as top speed", "top_speed_hfr", HbMenuGates.gameSpeedToken(3));
         eq("speed unread", null, HbMenuGates.gameSpeedToken(null));
-        eq("output bt kind", "BT", HbMenuGates.outputKind("bt"));
-        eq("output kind back", "bt", HbMenuGates.outputToken("BT"));
-        eq("output unknown", null, HbMenuGates.outputKind("hdmi"));
-        // 2026-11-14 (a tester): Headphones chosen, no Bluetooth output: the row must not offer Bluetooth (the HB refused
-        // it and the row kept showing it); the options are the rows the HB offers, in their order, each once
-        eq("output options: the offered rows only", Arrays.asList("auto", "speaker", "arc", "wired"),
-                HbMenuGates.outputTokens(Arrays.asList("AUTO", "SPEAKER", "ARC", "WIRED")));
-        eq("output options: bt while connected", Arrays.asList("auto", "speaker", "bt", "wired"),
-                HbMenuGates.outputTokens(Arrays.asList("AUTO", "SPEAKER", "BT", "WIRED")));
-        eq("output options: once each, unknown dropped", Arrays.asList("auto", "bt"),
-                HbMenuGates.outputTokens(Arrays.asList("AUTO", "BT", "BT", "HDMI")));
-        eq("output options: none read", new ArrayList<String>(), HbMenuGates.outputTokens(null));
     }
 
     @Test
