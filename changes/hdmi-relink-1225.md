@@ -1,0 +1,1 @@
+- HDMI: the picture of a console no longer goes away for long when the game mode is switched on. Lumen reconnects an input that has shown nothing for 10 seconds; the count went on after the picture had come back by itself, so the next short pause got a reconnect at once, in the middle of XGIMI's own change of the input.

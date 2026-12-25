@@ -69,6 +69,16 @@ public final class HdmiLinkTest {
         }
         check(reads == 4, "lost picture: reads until the vendor says 3 again, " + reads + " reads");
         check(HdmiLink.noPictureSince(0, vendor[0], 100) == 100, "the reads after the event still start the clock");
+        // RS30 with a PS5, 2026-12-25: game mode off (status 1 at 02:59:07.6, read again 1.3 s later, stable by the vendor's event at
+        // 02:59:11), game mode on 52 s later (status 1 again): the clock starts anew, no relink before 10 s without a picture
+        long clock = HdmiLink.noPictureSince(0, HdmiLink.afterEvent(HdmiLink.UNKNOWN, 0, "status:1"), 7_600);
+        clock = HdmiLink.noPictureSince(clock, 1, 8_900);
+        check(clock == 7_600, "the vendor's report starts the clock, the read keeps it");
+        clock = HdmiLink.noPictureSince(clock, HdmiLink.afterEvent(HdmiLink.UNKNOWN, 0, "status:3"), 11_100);
+        check(clock == 0, "the vendor's stable report stops the clock");
+        clock = HdmiLink.noPictureSince(clock, HdmiLink.afterEvent(HdmiLink.UNKNOWN, 0, "status:1"), 62_700);
+        check(!HdmiLink.relinkNow(63_300 - clock, 60_000, true, true, 0, 0), "no relink in the game mode's own pause");
+        check(HdmiLink.relinkNow(62_700 + HdmiLink.NO_LOCK_MS - clock, 60_000, true, true, 0, 0), "a relink after 10 s without a picture");
 
         // game profile gate
         // (signalKnown, hdmiMode): a plausible vendor timing and its HDMI flag; 1280x720p60 DVI is the vendor default

@@ -100,6 +100,8 @@ MUTANTS = [
     ('an unparsed status reads as no picture', L, '            return known;\n        }\n    }', '            return 1;\n        }\n    }'),
     ('relink reads on every tick', R, '        if (!HdmiLink.readDue(sKnown)) return;', '        if (false) return;'),
     ('relink forgets its reads', R, '        sKnown = status;\n', ''),
+    ('a stable report of the vendor leaves the clock running', R,
+     '            sNoPictureSince = HdmiLink.noPictureSince(sNoPictureSince, s, SystemClock.uptimeMillis());\n', ''),
     ('relink deaf to the vendor events', R, 'final int s = HdmiLink.afterEvent(HdmiLink.UNKNOWN, type, msg);',
      'final int s = HdmiLink.UNKNOWN; if (s == 0) HdmiLink.afterEvent(0, type, msg);'),
     ('Z9X and HB do not hand the events to the relink', 'vendors/xgimi/hal/gmpf/src/org/lumen/projector/GmpfModules.java',
