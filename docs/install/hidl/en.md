@@ -22,7 +22,8 @@ computer and no USB cable, and there is no other way to install it.
 | RS 20 Ultra Master | G0078 | V1.6.52 | V1.6.52 |
 | T10 | G0070 | V1.6.3 | V1.6.3 |
 
-On the RS 20 and T10 Lumen OS is a beta. Lumen OS Live shows the model code at the top of its screen.
+On the RS 20 and T10 Lumen OS is a beta. Only our tests have checked the permanent install there, nobody has confirmed
+it on a real projector yet. Lumen OS Live shows the model code at the top of its screen.
 
 First Lumen OS starts once as Lumen OS Live. Your XGIMI system and your files stay as they are. If you like it,
 you install it permanently from inside Lumen OS Live. Installing erases everything on the projector once. Lumen OS
