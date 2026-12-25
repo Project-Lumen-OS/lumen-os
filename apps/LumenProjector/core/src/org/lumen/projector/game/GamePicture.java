@@ -26,8 +26,7 @@ import java.util.List;
  * <h3>Left over</h3> While the option was on, Lumen turned the settings that add frames of delay (motion compensation,
  * noise reduction) off under the user's pick and held the user's own level per picture mode and HDR type in the app's
  * store. {@link #restore} gives each held level back once the game mode reads off, where the setting still reads off (a
- * level the user moved since stays), and empties the store; with nothing held nothing is read. One rule, one
- * {@link Vendor} per HAL family. Plain Java (host-tested by test/game).
+ * level the user moved since stays), and empties the store; with nothing held nothing is read. Plain Java.
  */
 public final class GamePicture {
     /** No value: an unread level, nothing held. */
@@ -44,34 +43,41 @@ public final class GamePicture {
         java.util.Set<String> keys();
     }
 
-    /** One setting that adds frames of delay, with the family's stock calls (HAL thread). */
-    public interface Latency {
-        /** Short name, part of the hold key ("memc", "nr"). */
-        String name();
-
-        /** The level now; NONE when unread. */
+    /** One getter of the vendor, on the HAL thread. */
+    public interface Get {
         int read() throws Exception;
+    }
 
-        /** The level that adds no frame. */
-        int off();
-
-        /** The stock setter, read back: true when it reads {@code level}. */
+    /** One stock setter with its read-back, on the HAL thread: true when the vendor reads {@code level} then. */
+    public interface Take {
         boolean write(int level) throws Exception;
     }
 
-    /** The family's stock calls, on its HAL thread. */
-    public interface Vendor {
-        /** getGameModeProp, decoded by {@link GameState} (IGmpf2 55, MT9681 / HB DisplayManager 148). */
-        int[] prop() throws Exception;
+    /** One setting of a projector that adds frames of delay. */
+    public static final class Latency {
+        private final String name;
+        private final int off, levels;
+        private final Get get;
+        private final Take take;
 
-        /** getHdrType (gmpf HIDL 620, gmpf AIDL / MT9681 TV 78). */
-        int hdrType() throws Exception;
+        /** {@code name} is part of the hold key ("memc", "nr"), {@code off} the level that adds no frame, 0 .. {@code levels} - 1 count. */
+        public Latency(String name, int off, int levels, Get get, Take take) {
+            this.name = name;
+            this.off = off;
+            this.levels = levels;
+            this.get = get;
+            this.take = take;
+        }
 
-        /** The picture mode on screen (MT9681 / gmpf AIDL TV 34, gmpf HIDL 668). */
-        int mode() throws Exception;
-
-        /** The settings that add frames of delay this model offers. */
-        List<Latency> latency();
+        /** The level now; {@link GamePicture#NONE} for no answer or one that is no level: a model without the setting answers so. */
+        private int read() {
+            try {
+                int v = get.read();
+                return v >= 0 && v < levels ? v : NONE;
+            } catch (Exception e) {
+                return NONE;
+            }
+        }
     }
 
     private GamePicture() {}
@@ -87,29 +93,28 @@ public final class GamePicture {
     }
 
     /**
-     * One check at a re-send moment: the old picks go; while the game mode runs the held levels wait; when it reads off,
+     * One check at a re-send moment ({@link GameKeep}): the old picks go; while the game mode runs the held levels wait; when it reads off,
      * each held level of the mode on screen comes back where the setting still reads off, and its hold goes either way.
-     * Nothing held: no call. Returns the log line.
+     * Nothing held: no call. {@code mode}: the picture mode on the window, {@code latency} what this model has. Returns the log line.
      */
-    public static String restore(Vendor v, Store s) throws Exception {
+    static String restore(GameHal h, Get mode, List<Latency> latency, Store s) throws Exception {
         if (any(s, PICK)) for (String k : s.keys()) if (k.startsWith(PICK)) s.put(k, NONE);
         if (!any(s, HELD)) return "kept: nothing held";
-        if (GameState.running(v.prop())) return "kept: game mode on, the held levels come back when it ends";
-        int hdr = v.hdrType();
-        int mode = v.mode();
+        if (GameState.running(h.gameProp())) return "kept: game mode on, the held levels come back when it ends";
+        int hdr = h.hdrType(), now = mode.read();
         StringBuilder b = new StringBuilder();
-        for (Latency l : v.latency()) {
-            String key = heldKey(mode, hdr, l.name());
+        for (Latency l : latency) {
+            String key = heldKey(now, hdr, l.name);
             int held = s.get(key);
             if (held == NONE) continue;
             s.put(key, NONE);
-            if (l.read() != l.off()) {
-                b.append(l.name()).append(" moved since, kept ");
+            if (l.read() != l.off) {
+                b.append(l.name).append(" moved since, kept ");
                 continue;
             }
-            b.append(l.write(held) ? l.name() + " back to " + held + " " : l.name() + " could not be set back ");
+            b.append(l.take.write(held) ? l.name + " back to " + held + " " : l.name + " could not be set back ");
         }
-        return b.length() == 0 ? "nothing held for mode " + mode : b.toString().trim();
+        return b.length() == 0 ? "nothing held for mode " + now : b.toString().trim();
     }
 
     // ------------------------------------------------------------------ the app's store
@@ -125,10 +130,10 @@ public final class GamePicture {
         return s != null && !s.keys().isEmpty();
     }
 
-    /** {@link #restore(Vendor, Store)} with the app's store; nothing read before {@link #install}. */
-    public static String restore(Vendor v) throws Exception {
+    /** {@link #restore(GameHal, Get, List, Store)} with the app's store; nothing read before {@link #install}. */
+    public static String restore(GameHal h, Get mode, List<Latency> latency) throws Exception {
         Store s = sStore;
-        return s == null ? "kept: no store" : restore(v, s);
+        return s == null ? "kept: no store" : restore(h, mode, latency, s);
     }
 
     // ------------------------------------------------------------------ the user's own values of the game picture
@@ -147,11 +152,6 @@ public final class GamePicture {
      */
 
     private static final String OWN = "own_";
-
-    /** A read of the vendor's HDR type (getHdrType) for {@link #styleMay}. */
-    public interface HdrRead {
-        int read() throws Exception;
-    }
 
     /** The store key of the user's own values of the game picture on HDMI {@code port} with {@code hdrType}. */
     public static String ownKey(int port, int hdrType) {
@@ -183,7 +183,7 @@ public final class GamePicture {
      * on that port (nothing read), else the HDR type is read and the style goes only where the user's values do not
      * lead for it; an unreadable HDR type sends nothing over them.
      */
-    public static boolean styleMay(Store s, int port, HdrRead hdr) {
+    public static boolean styleMay(Store s, int port, Get hdr) {
         if (!ownOn(s, port)) return true;
         try {
             return s.get(ownKey(port, hdr.read())) != 1;
@@ -212,8 +212,8 @@ public final class GamePicture {
         if (s != null) styled(s, port);
     }
 
-    /** {@link #styleMay(Store, int, HdrRead)} with the app's store; true (the style leads) before {@link #installOwn}. */
-    public static boolean styleMay(int port, HdrRead hdr) {
+    /** {@link #styleMay(Store, int, Get)} with the app's store; true (the style leads) before {@link #installOwn}. */
+    public static boolean styleMay(int port, Get hdr) {
         Store s = sOwn;
         return s == null || styleMay(s, port, hdr);
     }

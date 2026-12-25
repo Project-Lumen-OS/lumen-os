@@ -27,7 +27,9 @@ public final class Play6GameHal implements GameHal {
 
     @Override public boolean gameTypeSet(boolean auto) throws Exception { return g2.setGameModeType(auto ? GameModeType.AUTO : GameModeType.MANUAL); }
 
-    @Override public boolean allmStatus(int port) throws Exception { return g2.getAllmStatus(port); }
+    /** The speed is no part of the answer that Lumen compares here: it is neither shown nor written on this projector. */
+    @Override public GameState gameNow() throws Exception { return GameState.of(gameProp()); }
 
-    @Override public int hdrType() throws Exception { return g.getHdrType(); }
+    /** No such switch: the device decides. */
+    @Override public boolean allm() { return false; }
 }

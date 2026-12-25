@@ -5,17 +5,17 @@ package org.lumen.projector.game;
  * The game mode type of every HDMI input moved once from Manual to Auto, the stock default (2026-11-30).
  *
  * <h3>Why</h3> Lumen builds of the gmpf families (Z9X, RS 20, Z9X HB) before integ 8b0d93eac wrote setGameModeType(0)
- * Manual on every console session (GameProfile). The vendor keeps that type per input and answers getAllmEnableState
+ * Manual on every console session. The vendor keeps that type per input and answers getAllmEnableState
  * false whenever it is not Auto (HB user reports: "gameType:0(not auto), return false"), so the ALLM switch did
  * nothing on those inputs ever after. Lumen cannot tell such an input from one the user set to off or on, so every input
  * goes to Auto once and is never touched again: a choice the user makes later stays, across reboots and updates.
  *
  * <h3>When</h3> The vendor writes the type of the input on screen only (no call names another input), so each input
- * moves the first time it is on screen with a stable picture after the update (the family's driver checks that).
- * {@link #once}: read the type; Auto already = done; the stock Game mode row's refusal of Auto (Dolby Vision, 3D) =
- * wait for a later session; else the stock Auto write, read back. A refused write is tried again at the next sessions,
- * {@link #TRIES} at most. {@link #userChose}: the user picked a game mode on an input that still waits; that is final.
- * One rule, one {@link Vendor} per HAL family, a {@link Store} in the app's own preferences. Plain Java (test/game).
+ * moves the first time it is on screen with a stable picture after the update, before the automatic game mode looks at it
+ * ({@link GameSession}, {@link GameHold}). {@link #once}: read the type; Auto already = done; the stock Game mode row's
+ * refusal of Auto (Dolby Vision, 3D) = wait for a later session; else the stock Auto write, read back. A refused write is
+ * tried again at the next sessions, {@link #TRIES} at most. {@link #userChose}: the user picked a game mode on an input that
+ * still waits; that is final. Plain Java.
  */
 public final class GameTypeAuto {
     /** The game mode type of an input (stock getGameModeProp type: 0 manual = off or on, 1 auto); unread. */
@@ -35,19 +35,13 @@ public final class GameTypeAuto {
         void save(int port, boolean done, int tries);
     }
 
-    /** The family's stock calls for the input on screen, on its HAL thread. */
-    public interface Vendor {
-        /** {@link #AUTO}, {@link #MANUAL} or {@link #UNKNOWN} (unread, a reply that does not fit). */
-        int type() throws Exception;
-
-        /** The stock Game mode row refuses Auto now (Z9X: Dolby Vision, then 3D). */
-        boolean refused() throws Exception;
-
-        /** The stock Auto write of the Game mode row (setGameModeType(1)); its answer. */
-        boolean auto() throws Exception;
-    }
-
     private GameTypeAuto() {}
+
+    /** {@link #UNKNOWN} for a reply that does not fit. */
+    private static int type(GameHal h) throws Exception {
+        GameState now = h.gameNow();
+        return now == null ? UNKNOWN : now.auto ? AUTO : MANUAL;
+    }
 
     /** Plain name for the log. */
     public static String name(int type) {
@@ -60,26 +54,35 @@ public final class GameTypeAuto {
     }
 
     /**
-     * One try on HDMI {@code port}, the input on screen. Returns the log line; it starts with "auto" exactly when the
-     * move was written. A failing first read throws (nothing sent, nothing counted).
+     * One try on HDMI {@code port}, the input on screen with its picture, on the HAL thread. Returns the log line, null when
+     * nothing waits there: then nothing is read. It starts with "auto" exactly when the move was written. A first read that
+     * fails counts nothing.
      */
-    public static String once(Vendor v, Store s, int port) throws Exception {
-        if (!pending(s, port)) return "kept: moved before";
-        int was = v.type();
+    public static String once(GameHal h, Store s, int port) {
+        if (!pending(s, port)) return null;
+        try {
+            return move(h, s, port);
+        } catch (Exception e) {
+            return "not read (" + e + "): again at the next session";
+        }
+    }
+
+    private static String move(GameHal h, Store s, int port) throws Exception {
+        int was = type(h);
         if (was == AUTO) {
             s.save(port, true, 0);
             return "kept: Auto already";
         }
-        if (v.refused()) return "waits: the Game mode row refuses Auto now (Dolby Vision or 3D)";
+        if (h.refusesAuto()) return "waits: the Game mode row refuses Auto now (Dolby Vision or 3D)";
         boolean r;
         try {
-            r = v.auto();
+            r = h.gameTypeSet(true);
         } catch (Exception e) {
             r = false;
         }
         int now;
         try {
-            now = v.type();
+            now = type(h);
         } catch (Exception e) {
             now = UNKNOWN;
         }

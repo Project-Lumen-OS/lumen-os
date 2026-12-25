@@ -3,7 +3,8 @@ package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
-import org.lumen.projector.game.GmpfGameHdr;
+import org.lumen.projector.game.GameHdr;
+import org.lumen.projector.game.GmpfGameHal;
 import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.HsyType;
 import org.lumen.projector.hal.NoiseReduction;
@@ -104,7 +105,7 @@ final class GmpfProRows extends GmpfRows {
             case PICTURE_COLOR_OPT: return on == null ? null : (g, g2) -> took(g2.setColorOptimization(on));
             case PICTURE_HDR_MAPPING: return on == null ? null : (g, g2) -> {
                 took(g2.setHdrDynamicToneMapping(on));
-                GmpfGameHdr.picked(g, g2);                       // chosen in a game it is the HDR of the game mode
+                GameHdr.mappingWritten(new GmpfGameHal(app, g, g2));     // chosen in a game it is the HDR of the game mode
                 return null;
             };
             case PICTURE_DYNAMIC_CONTRAST: return on == null ? null : (g, g2) -> {

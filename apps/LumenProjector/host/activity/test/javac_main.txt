@@ -114,6 +114,7 @@ G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHdr.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GamePicture.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GameState.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GameHal.java
+G/apps/LumenProjector/core/src/org/lumen/projector/game/GameLink.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GameItem.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GameLane.java
 G/apps/LumenProjector/core/src/org/lumen/projector/game/GameRead.java

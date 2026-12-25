@@ -125,7 +125,7 @@ public final class GmpfRules {
         optional(r, FeatureId.PICTURE_DBLE_OFF_3D, in.dbleOff3d, ok);
         optional(r, FeatureId.PICTURE_NATIVE_FPS_OFF_3D, in.nativeFpsOff3d, ok);
         optional(r, FeatureId.PICTURE_ANTI_RBE, in.antiRbe, ok);
-        r.on(FeatureId.PICTURE_ULTRA120, !ok ? null : in.ultra120 != null ? in.ultra120 : Boolean.valueOf(in.storedUltra120));
+        r.on(FeatureId.PICTURE_ULTRA120, in.ultra120);
         ThreeDMode m = ThreeDMode.read(in.format3d, in.to2d);
         r.put(FeatureId.PICTURE_3D, m == null ? null : m.token);
         r.put(FeatureId.PICTURE_CUSTOM_BASE, modes.token(FeatureId.PICTURE_CUSTOM_BASE, in.customBase));

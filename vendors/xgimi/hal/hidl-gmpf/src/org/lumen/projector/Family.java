@@ -182,38 +182,9 @@ public final class Family {
                 () -> org.lumen.projector.picture.ContrastModes.frameRefused(g)));
     }
 
-    /** GmpfModules: the console profile, the game menu, the signal and sensor cards and the wall colour run on this family. */
+    /** GmpfModules: the automatic game mode, the game menu, the signal and sensor cards and the wall colour run on this family. */
     public static boolean gameMode() {
         return true;
-    }
-
-    /**
-     * GmpfModules (game/GmpfGameType): Lumen builds of this family before integ 8b0d93eac (2026-11-29) wrote the game mode type
-     * Manual (IGmpf2 56(0)) on every console session, and the vendor ignores ALLM on a Manual input (getAllmEnableState
-     * false); each HDMI input goes back to Auto, the stock default, once (core game/GameTypeAuto, 2026-11-30).
-     */
-    public static final boolean GAME_TYPE_AUTO_ONCE = true;
-
-    /** GmpfModules, where GAME_TYPE_AUTO_ONCE: the store of the one-time move of an old build's Manual (GmpfGameType). */
-    public static void installGameTypeOnce(Context c) {
-        org.lumen.projector.game.GmpfGameType.install(c);
-    }
-
-    /**
-     * Core GameProfile, HAL thread, HDMI {@code port} is the vendor's current source with a stable picture: the input's
-     * one-time move to Auto (GmpfGameType.once); what it did, null when nothing.
-     */
-    public static String gameTypeOnce(GmpfClient g, Gmpf2Client g2, int port) {
-        return org.lumen.projector.game.GmpfGameType.once(g, g2, port);
-    }
-
-    /**
-     * GmpfModules: what the game mode keeps after the vendor's start (GmpfGameKeep): the latency levels the removed option
-     * Allow picture mode in game mode held (core GamePicture) and the HDR pick (core GameHdr), on the vendor's events.
-     */
-    public static void installGameKeeps(Context c) {
-        org.lumen.projector.game.GmpfGameKeep.install(c);
-        org.lumen.hdmi.TvEvents.add(org.lumen.projector.game.GmpfGameKeep::onTvEvent);
     }
 
     /**
@@ -447,7 +418,7 @@ public final class Family {
 
     public static final boolean REMOTE_STARTS_LATE = false;
 
-    /** game/HdmiEventReceiver: the standby, the HDMI source, the relink and the game profile (game/HdmiEvents). */
+    /** game/HdmiEventReceiver: the standby, the HDMI source, the relink and the game mode (game/HdmiEvents). */
     public static void hdmiEvent(Context ctx, android.content.Intent intent) {
         org.lumen.projector.game.HdmiEvents.onEvent(ctx, intent);
     }

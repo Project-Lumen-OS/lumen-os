@@ -49,9 +49,18 @@ src/org/lumen/projector/speaker/BtRole.java
 src/org/lumen/projector/speaker/SpeakerMode.java
 src/org/lumen/projector/battery/BatteryNotices.java
 src/org/lumen/projector/battery/BatteryTestReceiver.java
+# the game mode that goes on and off by itself (play6-hidl Play6Game), its switch and the vendor's calls behind it
+src/org/lumen/projector/game/AutoRule.java
 src/org/lumen/projector/game/GameHal.java
+src/org/lumen/projector/game/GameLane.java
+src/org/lumen/projector/game/GameLink.java
+src/org/lumen/projector/game/GamePeer.java
+src/org/lumen/projector/game/GamePeers.java
+src/org/lumen/projector/game/GameSession.java
 src/org/lumen/projector/game/GameState.java
 src/org/lumen/projector/game/GameSwitch.java
+src/org/lumen/projector/game/GameThread.java
+src/org/lumen/projector/game/GameTimer.java
 src/org/lumen/projector/game/GameTypeAuto.java
 src/org/lumen/projector/game/GameTypePrefs.java
 src/org/lumen/projector/game/HdmiEventReceiver.java

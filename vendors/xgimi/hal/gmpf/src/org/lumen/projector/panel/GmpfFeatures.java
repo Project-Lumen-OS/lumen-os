@@ -128,9 +128,6 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
             in = new Snapshot();
             in.failed = true;
         }
-        in.storedGameMode = prefs.getInt(QuickPanel.KEY_GAME_MODE, Snapshot.NONE);
-        in.storedUltra120 = prefs.getBoolean(QuickPanel.KEY_ULTRA_120, false);
-        if (in.ultra120 != null && in.ultra120 != in.storedUltra120) prefs.edit().putBoolean(QuickPanel.KEY_ULTRA_120, in.ultra120).apply();
         pending.show(in);
         SoundEffect ai = AiSoundEngine.shownSubMode();
         if (ai != null) in.aiSound = ai.wire;

@@ -177,42 +177,9 @@ public final class Family {
         org.lumen.projector.source.HbAreaReset.onPlayerStart(app, g);
     }
 
-    /** GmpfModules: the console profile writes game settings by itself: only with AidlFeatures.F.GAME_MODE ON. */
+    /** GmpfModules: the automatic game mode writes by itself: only with AidlFeatures.F.GAME_MODE ON. */
     public static boolean gameMode() {
         return AidlFeatures.on(AidlFeatures.F.GAME_MODE);
-    }
-
-    /**
-     * GmpfModules (game/GmpfGameType): Lumen builds of this family before integ 8b0d93eac (2026-11-29) wrote the game mode type
-     * Manual (DISPLAY 147(0)) on every console session, and the vendor ignores ALLM on a Manual input (a user report,
-     * a user report: "gameType:0(not auto), return false"); each HDMI input goes back to Auto, the stock default, once (core
-     * game/GameTypeAuto, 2026-11-30).
-     */
-    public static final boolean GAME_TYPE_AUTO_ONCE = true;
-
-    /** GmpfModules, where GAME_TYPE_AUTO_ONCE: the store of the one-time move of an old build's Manual (GmpfGameType). */
-    public static void installGameTypeOnce(Context c) {
-        org.lumen.projector.game.GmpfGameType.install(c);
-    }
-
-    /**
-     * Core GameProfile, HAL thread, HDMI {@code port} is the vendor's current source with a stable picture: the input's
-     * one-time move to Auto (GmpfGameType.once); what it did, null when nothing.
-     */
-    public static String gameTypeOnce(GmpfClient g, Gmpf2Client g2, int port) {
-        return org.lumen.projector.game.GmpfGameType.once(g, g2, port);
-    }
-
-    /**
-     * GmpfModules: what the game mode keeps after the vendor's start (GmpfGameKeep): the latency levels the removed option
-     * Allow picture mode in game mode held (core GamePicture) and the HDR pick (core GameHdr), on the vendor's events.
-     */
-    public static void installGameKeeps(Context c) {
-        org.lumen.projector.game.GmpfGameKeep.install(c);
-        // this line keeps user values of the game picture (picture 4 in its field rules): once the user wrote one in game
-        // mode, the game picture style is not sent over it (core GamePicture, the game menu's re-send after a speed change)
-        org.lumen.projector.game.GamePicturePrefs.installOwn(c);
-        org.lumen.hdmi.TvEvents.add(org.lumen.projector.game.GmpfGameKeep::onTvEvent);
     }
 
     /** panel.GmpfSignalReader, HAL thread: the picture mode of a TV 34 answer, as the menu names it. */
@@ -404,7 +371,7 @@ public final class Family {
 
     public static final boolean REMOTE_STARTS_LATE = false;
 
-    /** game/HdmiEventReceiver: the standby, the HDMI source, the relink and the game profile (game/HdmiEvents). */
+    /** game/HdmiEventReceiver: the standby, the HDMI source, the relink and the game mode (game/HdmiEvents). */
     public static void hdmiEvent(Context ctx, android.content.Intent intent) {
         org.lumen.projector.game.HdmiEvents.onEvent(ctx, intent);
     }

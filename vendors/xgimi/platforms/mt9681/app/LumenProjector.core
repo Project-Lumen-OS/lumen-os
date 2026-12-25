@@ -71,8 +71,15 @@ res/values-tr/strings_focus.xml
 res/values-uk/strings_focus.xml
 res/values-zh-rCN/strings_focus.xml
 res/values-zh-rTW/strings_focus.xml
-src/org/lumen/projector/game/NonGameClose.java
-src/org/lumen/projector/game/AllmGame.java
+# the game mode that goes on and off by itself (X50Game), and what the user keeps in it
+src/org/lumen/projector/game/AutoRule.java
+src/org/lumen/projector/game/GameKeep.java
+src/org/lumen/projector/game/GameLink.java
+src/org/lumen/projector/game/GamePeer.java
+src/org/lumen/projector/game/GamePeers.java
+src/org/lumen/projector/game/GameSession.java
+src/org/lumen/projector/game/GameThread.java
+src/org/lumen/projector/game/GameTimer.java
 src/org/lumen/projector/game/GameHdr.java
 src/org/lumen/projector/game/GameHdrPrefs.java
 src/org/lumen/projector/game/GamePicture.java

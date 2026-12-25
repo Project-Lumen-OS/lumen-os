@@ -16,7 +16,7 @@ import org.lumen.hdmiports.HdmiPorts;
  * The input window (lumen-hdmi InputWindow) of the MT9681 projectors: GmTvManager 3 switchInputSource and 4
  * getCurrentInputSource on "lumen-hal", HDMI 1 to 3 are the sources 1 to 3. The HDMI app tells which ports it shows through
  * its provider (HdmiPorts.watchShown). Around a switch the steps of the stock player: its display area check as it starts
- * (X50AreaReset), its screen blank (X50SwitchScreen), its game mode close (X50NonGameClose). The Store modules hear of the
+ * (X50AreaReset), its screen blank (X50SwitchScreen). The Store modules hear of the
  * switch before it (LumenCore.sourceChange: they give the light back). This family has no standby with the light off and
  * Android awake.
  */
@@ -69,8 +69,6 @@ final class X50InputWindow implements InputWindow.Host {
                 X50SwitchScreen.onSwitch(g, source);
                 LumenCore.sourceChange("source change");
             }
-
-            @Override public void afterSwitch(int source, boolean accepted) { X50NonGameClose.onSwitch(source); }
         };
     }
 

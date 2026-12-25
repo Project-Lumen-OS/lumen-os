@@ -27,14 +27,6 @@ public final class QuickPanel {
 
     /** SharedPreferences file of the panel module (org.lumen.projector process). */
     public static final String PREFS = "lumen_panel";
-    /**
-     * int in prefs {@link #PREFS}: the game mode last set (0 off, 1 on, 2 auto; IGmpf2 55 is not read).
-     * The panel shows it on the Game tile and page; the v6.2 console profile should write it too
-     * when it switches game mode, so both show one state.
-     */
-    public static final String KEY_GAME_MODE = "game_mode";
-    /** boolean in prefs {@link #PREFS}: the Ultra 120 Hz value set last (synced from 157 on every read). */
-    static final String KEY_ULTRA_120 = "ultra_120";
 
     private QuickPanel() {}
 

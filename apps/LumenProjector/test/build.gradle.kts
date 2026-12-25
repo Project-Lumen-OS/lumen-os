@@ -66,7 +66,7 @@ tasks.named<Test>("test") {
 
 // the rules of the game mode
 lumen.classes("main", listOf("apps/LumenProjector/core/src", "apps/core/lumen-menu/src").map(lumen.gsi::resolve),
-    *listOf("GameState", "AllmGame", "NonGameClose", "GameHdr", "GamePicture", "GameTypeAuto", "GameSwitch", "GameWrites").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
+    *listOf("GameState", "GameHold", "GameKeep", "GameSession", "GameTypeAuto", "GameSwitch").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
 
 // when a sound setting is written again, and how often an absent audio policy is asked
 lumen.classes("main", listOf("apps/LumenProjector/core/src", "vendors/xgimi/hal/gmpf/src").map(lumen.gsi::resolve),

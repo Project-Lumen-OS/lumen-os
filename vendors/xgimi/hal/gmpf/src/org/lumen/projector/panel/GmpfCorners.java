@@ -9,7 +9,7 @@ import org.lumen.hdmi.InputWindow;
 import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
-import org.lumen.projector.game.GameProfile;
+import org.lumen.projector.game.GamePrefs;
 import org.lumen.projector.geometry.Corners;
 import org.lumen.projector.geometry.CornersIo;
 import org.lumen.projector.geometry.GeometryOwner;
@@ -206,8 +206,8 @@ public final class GmpfCorners implements CornersIo {
 
     /** The top speed of a game takes a correction away, so it asks whether there is one. */
     @Override public void moved(boolean full) {
-        if (full) GameProfile.noteKeystoneFullFrame(app, "corners reset");
-        else GameProfile.noteKeystoneChanged(app, "corners");
+        if (full) GamePrefs.keystoneFullFrame(app, "corners reset");
+        else GamePrefs.keystoneChanged(app, "corners");
     }
 
     /** {@code saved}: the boot logo gets the same form (158), but not while an auto keystone runs. */

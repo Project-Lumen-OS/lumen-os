@@ -20,11 +20,36 @@ public interface GameHal {
     /** getGameModeProp {state, type, option}, for {@link GameState} alone. */
     int[] gameProp() throws Exception;
 
+    /**
+     * getGameModeProp for the speed that getGameModeOption reads; null when the two do not fit, because they are of different inputs or
+     * moments, or when there is no speed.
+     */
+    default GameState gameNow() throws Exception {
+        int option = gameOption();
+        return option < 0 ? null : GameState.of(gameProp(), option);
+    }
+
     /** setGameModeState: the game mode runs or not. */
     boolean gameStateSet(boolean on) throws Exception;
 
     /** setGameModeType: Auto, else Manual. */
     boolean gameTypeSet(boolean auto) throws Exception;
+
+    /** The row Game mode of the stock does not take Auto now. */
+    default boolean refusesAuto() throws Exception { return false; }
+
+    // ------------------------------------------------------------------ before Lumen starts the game mode by itself
+    /** The link of the input on the window; null: not looked at on this family. */
+    default GameLink link() throws Exception { return null; }
+
+    /** 3D is on, also as 2D: the vendor has no game mode then. */
+    default boolean stereo() throws Exception { return false; }
+
+    /** getOutputTimingInfo: Ultra 120 Hz is on. The vendor turns it off with a game mode; null: this family has none. */
+    default Boolean ultra120() throws Exception { return null; }
+
+    /** setOutputTiming: Ultra 120 Hz on. */
+    default boolean ultra120On() throws Exception { throw none("setOutputTiming"); }
 
     // ------------------------------------------------------------------ the speed
     /** setIChipReset: the picture back to its full frame, which top speed needs. */

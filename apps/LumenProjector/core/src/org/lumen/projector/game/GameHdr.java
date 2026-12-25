@@ -16,10 +16,9 @@ package org.lumen.projector.game;
  *
  * <h3>When</h3> {@link #chose}: the user's own pick (the game menu's HDR item, the tone mapping row of the picture
  * settings) while game mode runs with HDR10, read back from the vendor. {@link #due}: at the game picture re-send
- * moments of {@link AllmGame#reasserts} (a game mode start, a vendor game mode event, a stable signal, an HDR type
+ * moments of {@link GameKeep} (a game mode start, a vendor game mode event, a stable signal, an HDR type
  * change), after the vendor's own chain, only while game mode runs with HDR10, and only when the vendor's value
- * differs. Outside game mode the picture modes keep their own value (the vendor's per key storage). One rule, one
- * {@link Vendor} per HAL family. Plain Java.
+ * differs. Outside game mode the picture modes keep their own value (the vendor's per key storage). Plain Java.
  */
 public final class GameHdr {
     /** No pick kept yet. */
@@ -36,24 +35,9 @@ public final class GameHdr {
         void save(int mode);
     }
 
-    /** The family's stock getters, on its HAL thread. */
-    public interface Vendor {
-        /** getGameModeProp, decoded by {@link GameState} (IGmpf2 55, MT9681 / HB DisplayManager 148). */
-        int[] prop() throws Exception;
-
-        /** getHdrType (Z9X 620, HB / MT9681 TV 78). */
-        int hdrType() throws Exception;
-
-        /** Stock getCurrentHdrMode: HGiG (TV 192) first, then the tone mapping switch (175 / IGmpf2 269); -1 unread. */
-        int mode() throws Exception;
-
-        /** Does the family write this value (HGiG only where the HGiG call is)? */
-        boolean offers(int mode);
-    }
-
-    /** Stock setHdrMode (tone mapping, then HGiG where there is one), read back: true when it reads {@code mode}. */
-    public interface Writer {
-        boolean write(int mode) throws Exception;
+    /** The HDR item as the vendor has it now, on the HAL thread; -1 unread. */
+    interface Now {
+        int read() throws Exception;
     }
 
     /** What one check found. */
@@ -109,28 +93,27 @@ public final class GameHdr {
         return s != null && chose(s, running, hdrType, mode);
     }
 
-    /** One check at a re-send moment. */
-    static Due due(Vendor v, Store s) throws Exception {
-        int want = s.load();
+    /** One check at a re-send moment. {@code hgig}: the family has that value beside the tone mapping. */
+    static Due due(GameHal h, boolean hgig, Now mode) throws Exception {
+        Store s = sStore;
+        int want = s == null ? NONE : s.load();
         if (!valid(want)) return new Due("kept: no HDR pick in game yet");
-        if (!GameState.running(v.prop())) return new Due("kept: game mode off");
-        int type = v.hdrType();
+        if (!GameState.running(h.gameProp())) return new Due("kept: game mode off");
+        int type = h.hdrType();
         if (type != HDR10) return new Due("kept: HDR type " + type + ", not HDR10");
-        if (!v.offers(want)) return new Due("kept: " + name(want) + " is not on this model");
-        int now = v.mode();
+        if (want == HGIG && !hgig) return new Due("kept: " + name(want) + " is not on this model");
+        int now = mode.read();
         return now == want ? new Due("kept: " + name(want)) : new Due(want, now);
     }
 
-    /** {@link #due(Vendor, Store)} with the app's store; nothing read before {@link #install}. */
-    public static Due due(Vendor v) throws Exception {
-        Store s = sStore;
-        return s == null ? new Due("kept: no store") : due(v, s);
-    }
-
-    /** The check with its write, for a family whose vendor answers at once. Returns the log line. */
-    public static String apply(Vendor v, Writer w) throws Exception {
-        Due d = due(v);
-        return d.mode == NONE ? d.line : d.line(w.write(d.mode));
+    /**
+     * HAL thread, after the row of the tone mapping was written: in a game with HDR10 the value that the vendor has now is the pick.
+     * Read only where the app keeps one, and the rest only in a game.
+     */
+    public static void mappingWritten(GameHal h) throws Exception {
+        if (!installed() || !GameState.running(h.gameProp())) return;
+        int type = h.hdrType();
+        if (type == HDR10) chose(true, type, h.hdrMapping() == 1 ? MAPPING : OFF);
     }
 
     // ------------------------------------------------------------------ the app's store

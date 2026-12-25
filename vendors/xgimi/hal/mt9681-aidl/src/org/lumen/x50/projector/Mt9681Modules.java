@@ -130,6 +130,8 @@ public final class Mt9681Modules implements ProjectorModules {
         // the stock order of a sleep that Lumen starts: the vendor's sleep step before the power key (the stock prepare)
         s.add(ModuleStep.of("SleepSource", () -> SleepSource.setVendorPrepare(X50Sleep::beforeSleep)));
         s.add(ModuleStep.of("X50AiPq", () -> X50AiPq.install(app)));
+        // the game mode that goes on and off by itself, and what the user keeps in it
+        s.add(ModuleStep.of("X50Game", () -> X50Game.install(app)));
         s.add(ModuleStep.of("TvEvents", Mt9681Modules::tvEvents));
         // the picture values of every input (an option)
         s.add(ModuleStep.of("ProjectorMenu.installInputs", () -> ProjectorMenu.installInputs(app)));
@@ -194,9 +196,9 @@ public final class Mt9681Modules implements ProjectorModules {
 
     /**
      * Who hears the vendor's TV events, in this order: the AI picture quality, the signal panel (a stable new signal may show its
-     * card), the relink, the stock HDMI audio keys, the eARC link, the stock player's screen blank around a source switch, its
-     * game mode close, the picture values of every input, the held picture values, the game mode start from ALLM, the stock video
-     * format cards and the stock answer to an IMAX picture.
+     * card), the relink, the stock HDMI audio keys, the eARC link, the stock player's screen blank around a source switch, the
+     * picture values of every input, the held picture values, the game mode, the stock video format cards and the stock answer to an
+     * IMAX picture.
      */
     private static void tvEvents() {
         TvEvents.add(X50AiPq::onTvEvent);
@@ -205,10 +207,9 @@ public final class Mt9681Modules implements ProjectorModules {
         TvEvents.add(HdmiAudio::onTvEvent);
         TvEvents.add(EarcLink::onTvEvent);
         TvEvents.add(X50SwitchScreen::onTvEvent);
-        TvEvents.add(X50NonGameClose::onTvEvent);
         TvEvents.add(ProjectorMenu::onTvEvent);
         TvEvents.add(X50AiPq::checkHolds);
-        TvEvents.add(X50GameAuto::onTvEvent);
+        TvEvents.add(X50Game::onTvEvent);
         TvEvents.add(VideoFormat::onTvEvent);
         TvEvents.add(ImaxAnswer::onTvEvent);
         X50VendorEvents.install(X50AiPq::connected);

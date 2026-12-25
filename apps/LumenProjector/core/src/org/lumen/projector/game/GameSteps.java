@@ -22,7 +22,7 @@ public final class GameSteps {
     private final Map<GameItem, int[]> reads = new EnumMap<>(GameItem.class), writes = new EnumMap<>(GameItem.class);
     private final Set<GameItem> proven = EnumSet.noneOf(GameItem.class);
     boolean allm, outputRate, contrastAgain, shift;
-    boolean readsFirst, vrrOffFirst, stateAgain, cornerFirst, resends;
+    boolean readsFirst, vrrOffFirst, stateAgain, cornerFirst, resends, restyles, ownValues;
     After afterHdr = h -> { };
 
     /** A projector with the HDMI ports 1 .. {@code ports}. */
@@ -93,6 +93,15 @@ public final class GameSteps {
 
     /** VRR and the style go out again {@link GameWrites#AFTER_SPEED_MS} ms after a new speed (stock afterGameModeApi). */
     public GameSteps resends() { resends = true; return this; }
+
+    /** VRR and the style go out again after every start of the game mode, whoever made it, and after a new picture ({@link GameKeep}). */
+    public GameSteps restyles() { restyles = true; return this; }
+
+    /**
+     * The vendor keeps user values of the game picture (picture 4 in its field rules): once the user has set one in a game, no style is
+     * sent over it ({@link GamePicture}).
+     */
+    public GameSteps ownValues() { ownValues = true; return this; }
 
     // ------------------------------------------------------------------ what follows from it
 

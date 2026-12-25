@@ -34,18 +34,6 @@ final class X50AiPq {
         sDriver = d;
         PictureChecks.checks(X50AiPq::holdCheck);                // the checks after a menu write (an iris the user set)
         d.install(ctx);
-        X50NonGameClose.install(ctx);
-        org.lumen.projector.game.GameHdr.install(new org.lumen.projector.game.GameHdrPrefs(ctx));   // the game mode's HDR pick
-        // the removed option Allow picture mode in game mode: its file goes, the levels it held come back (GamePicture)
-        org.lumen.projector.panel.GamePictureFreePrefs.forget(ctx);
-        org.lumen.projector.game.GamePicturePrefs.install(ctx);
-        // the user's own values of the game picture lead over the game picture style once written (core GamePicture);
-        // a reset of the picture mode in game mode sends the style again (core GameWrites)
-        org.lumen.projector.game.GamePicturePrefs.installOwn(ctx);
-        org.lumen.projector.game.GamePicture.sendStyleWith(port -> X50Game.writes().styleAgain(port,
-                r -> Log.i(TAG, "HDMI " + port + " game picture style after a reset: " + r)));
-        X50GamePicture.log(s -> Log.i(TAG, s));
-        X50GameFrame.log(s -> Log.i(TAG, s));                       // the option Allow original frame rate in game mode
         VideoFormatAdapter.install(ctx);                                 // the stock screen tip, Dolby Vision start, Dolby logos
     }
 

@@ -16,7 +16,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.display.HidlStereo;
 import org.lumen.projector.display.StereoRun;
-import org.lumen.projector.game.GameProfile;
+import org.lumen.projector.game.GamePrefs;
 import org.lumen.projector.game.GameSteps;
 import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.Gmpf2Client;
@@ -133,7 +133,7 @@ public final class HidlRows extends GmpfOwnRows {
         return true;
     }
 
-    /** The output at 120 Hz, never in 3D or with a fast HDMI signal; the vendor may take it later, so its state is read after. */
+    /** The output at 120 Hz, never in 3D or with a fast HDMI signal. Now it is the user's: the game mode owes none any more. */
     private Result ultra120(boolean on, GmpfClient g) throws Exception {
         if (on) {
             if (threeD(g)) return refused("panel_ultra120_3d");
@@ -141,14 +141,7 @@ public final class HidlRows extends GmpfOwnRows {
             if (no != null) return no;
         }
         if (!g.setOutputTiming(on ? OutputTiming.ULTRA_120_ON : OutputTiming.ULTRA_120_OFF)) return refused("panel_ultra120_refused");
-        boolean now = on;
-        try {
-            OutputTimingInfo t = g.getOutputTimingInfo();
-            if (t != null) now = t.isUltra120();
-        } catch (Exception e) {
-            Log.d(TAG, "output timing: " + e);
-        }
-        prefs.edit().putBoolean(QuickPanel.KEY_ULTRA_120, now).apply();
+        new GamePrefs(app).oweUltra(false);
         return null;
     }
 
@@ -163,7 +156,7 @@ public final class HidlRows extends GmpfOwnRows {
             if (no != null) return no;
         }
         took(g2.setNativeFrameRate(on));
-        if (on && g.setOutputTiming(OutputTiming.ULTRA_120_OFF)) prefs.edit().putBoolean(QuickPanel.KEY_ULTRA_120, false).apply();
+        if (on) g.setOutputTiming(OutputTiming.ULTRA_120_OFF);
         return null;
     }
 
@@ -247,7 +240,7 @@ public final class HidlRows extends GmpfOwnRows {
             if (!g.checkKeystonePoints(full)) throw new IllegalStateException("the vendor refused the full frame");
             Log.i(TAG, "full frame -> " + g.applyKeystonePoints(full));
         }
-        GameProfile.noteKeystoneFullFrame(app, "menu restore");
+        GamePrefs.keystoneFullFrame(app, "menu restore");
         try { g.regenerateBootLogo(); } catch (Exception e) { Log.w(TAG, "boot logo: " + e); }
         return Result.done(null, Note.of("kst_restore_done"));
     }

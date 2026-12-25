@@ -5,9 +5,9 @@ import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.game.GameHal;
-import org.lumen.projector.game.GameMode;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.game.GameSwitch;
+import org.lumen.projector.game.Play6Game;
 import org.lumen.projector.game.Play6GameHal;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
@@ -45,8 +45,8 @@ final class Play6HdmiRows extends Play6Rows {
                 if (!g2.isIdentityOpen()) return "toast_not_ready";
                 GameHal h = new Play6GameHal(g, g2);
                 // what the vendor reads afterwards counts more than its answer
-                if (!GameSwitch.set(h, mode) && GameState.mode(GameState.of(h.gameProp())) != mode) throw new IllegalStateException("the vendor said no");
-                GameMode.chosen(app, h, mode);
+                if (!GameSwitch.set(h, mode) && GameState.mode(h.gameNow()) != mode) throw new IllegalStateException("the vendor said no");
+                Play6Game.chosen(mode);
                 return null;
             }
             default:

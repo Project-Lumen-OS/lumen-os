@@ -19,7 +19,7 @@ import java.util.function.Consumer;
  * getHdrType, then the motion compensation row's own stock calls (PictureSequences.frame3d: 161 / 32 read, 160(0, 1)
  * the original frame and DM 49 setOutputTiming(6) after it where the unit needs the stock timing step (the TITAN
  * v1.2.99, RealCinema.timingStep), 160(0, 0) + 31(0, level) any other level, Ultra 120 Hz on = DM 57 user timing 4 the
- * stock refusal). Looks: X50GameAuto's game picture moments (after the vendor's re-send) and before its own ALLM start, the
+ * stock refusal). Looks: core GameKeep's moments (after the re-send of the style) and before a start by X50Game, the
  * game mode row before its write, the option row after its write. HAL thread only.
  */
 final class X50GameFrame {
@@ -27,7 +27,7 @@ final class X50GameFrame {
 
     private X50GameFrame() {}
 
-    /** Where the log lines go (X50AiPq: logcat). */
+    /** Where the log lines go (X50Game: logcat). */
     static void log(Consumer<String> sink) { sLog = sink == null ? s -> { } : sink; }
 
     /** This unit offers the option row: the model's rows (no vendor call). */

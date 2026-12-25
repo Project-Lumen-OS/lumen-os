@@ -12,7 +12,7 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Family;
 import org.lumen.projector.R;
-import org.lumen.projector.game.GameProfile;
+import org.lumen.projector.game.GamePrefs;
 import org.lumen.projector.game.GameSteps;
 import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.ColorSpace;
@@ -199,8 +199,7 @@ public final class AidlRows extends GmpfOwnRows {
     private boolean gameHere(int pictureMode, GmpfClient g) {
         if (pictureMode == PictureNow.GAME_ID) return true;
         Snapshot in = menu.last();
-        boolean runs = in != null && in.gameRuns != null ? in.gameRuns : prefs.getInt(QuickPanel.KEY_GAME_MODE, Snapshot.NONE) == 1;
-        return runs && onHdmi(g, "picture mode");
+        return in != null && Boolean.TRUE.equals(in.gameRuns) && onHdmi(g, "picture mode");
     }
 
     /** A light level leaves the user's Boost first, never the one that a picture mode holds. */
@@ -281,7 +280,7 @@ public final class AidlRows extends GmpfOwnRows {
         if (AidlFeatures.on(AidlFeatures.F.OPTICAL_ZOOM)) {
             try { Log.i(TAG, "restore: lens home -> " + g.zoomHome()); } catch (Exception e) { Log.w(TAG, "lens home: " + e); }
         }
-        GameProfile.noteKeystoneFullFrame(app, "menu restore");
+        GamePrefs.keystoneFullFrame(app, "menu restore");
         return Result.done(null, Note.of("kst_restore_done_hb"));
     }
 }

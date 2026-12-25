@@ -29,7 +29,8 @@ import org.lumen.projector.cec.HdmiCoreCaps;
 import org.lumen.projector.dream.DreamLamp;
 import org.lumen.projector.dream.IdleOwner;
 import org.lumen.projector.eye.EyeGuard;
-import org.lumen.projector.game.GameProfile;
+import org.lumen.projector.game.GamePrefs;
+import org.lumen.projector.game.GmpfGame;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfBase;
 import org.lumen.projector.hal.GmpfClient;
@@ -140,16 +141,13 @@ final class GmpfModules implements ProjectorModules {
         // the light that a screensaver dimmed comes back; the idle time is ours (a screensaver, never a sleep of Android)
         s.add(ModuleStep.of("DreamLamp", () -> DreamLamp.install(app)));
         s.add(ModuleStep.of("IdleOwner", () -> IdleOwner.install(app)));
-        // the removed option Allow picture mode in game mode: its old file goes
-        s.add(ModuleStep.of("game picture option", () -> GamePictureFreePrefs.forget(app)));
-        if (Family.gameMode()) {
-            // an old build's game mode Manual back to Auto once per HDMI input; the console profile runs it, so it comes first
-            if (Family.GAME_TYPE_AUTO_ONCE) s.add(ModuleStep.of("game type once", () -> Family.installGameTypeOnce(app)));
-            // the console profile writes game settings by itself, so it starts only where the family's game mode is on
-            s.add(ModuleStep.of("GameProfile", () -> GameProfile.install(app)));
-            // what the game mode keeps after the vendor's start: the latency levels and the tone mapping of the user
-            s.add(ModuleStep.of("game keeps", () -> Family.installGameKeeps(app)));
-        }
+        // the removed option Allow picture mode in game mode and the menu's copies of vendor values: their old entries go
+        s.add(ModuleStep.of("old game values", () -> {
+            GamePictureFreePrefs.forget(app);
+            GamePrefs.forgetCopies(app);
+        }));
+        // the game mode that goes on and off by itself writes to the vendor, so it starts only where the family's game mode is on
+        if (Family.gameMode()) s.add(ModuleStep.of("GmpfGame", () -> GmpfGame.install(app)));
         // the signal panel: a stable new HDMI signal may show its card
         s.add(ModuleStep.of("SignalPanel", () -> {
             SignalPanel.install(app, new GmpfSignalReader(raw -> Family.pictureNow(app, raw), GmpfTables::memcToken), new MenuSignalText());
@@ -219,6 +217,7 @@ final class GmpfModules implements ProjectorModules {
         ModuleStep.run("CecPolicy off", CecPolicy::onScreenOff);
         ModuleStep.run("AiSoundEngine off", AiSoundEngine::onScreenOff);
         ModuleStep.run("VendorSoundWatch off", VendorSoundWatch::onScreenOff);
+        ModuleStep.run("GmpfGame off", () -> GmpfGame.screen(false));
     }
 
     @Override public void screenOn(Context c) {
@@ -229,6 +228,7 @@ final class GmpfModules implements ProjectorModules {
         ModuleStep.run("VendorSoundWatch on", VendorSoundWatch::onScreenOn);
         ModuleStep.run("InputWindow on", () -> InputWindow.get().onScreenOn());
         ModuleStep.run("AiScenePolicy on", () -> AiScenePolicy.reassert("screen on"));
+        ModuleStep.run("GmpfGame on", () -> GmpfGame.screen(true));
     }
 
     /** As the stock About page; a call that the vendor of this projector lacks (RS 20 v1.6.52: no machine time) sends nothing and has no row. */

@@ -15,7 +15,7 @@ import org.lumen.hdmi.InputWindow;
 import org.lumen.hdmi.SourceFollow;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
-import org.lumen.projector.game.GameMode;
+import org.lumen.projector.game.Play6Game;
 import org.lumen.projector.hal.AspectRatio;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.power.PowerActions;
@@ -26,8 +26,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  * The one HDMI input of the Play 6: what this projector does beside the input window (lumen-hdmi InputWindow through
  * GmpfInputWindow).
  * <ul>
- *   <li>While HDMI is shown the game mode looks for a console, {@value #CEC_SETTLE_MS} ms after the session, after a CEC
- *       device came or went and after an input got its name (a CEC name arrives after "Playback_1").</li>
+ *   <li>The game mode (Play6Game) hears that HDMI is shown, that a CEC device came or went and that an input got its name (a
+ *       CEC name arrives after "Playback_1").</li>
  *   <li>Once per process a stored aspect ratio above the vendor's range (an old Lumen wrote 5) goes back to auto.</li>
  *   <li>Debug, only with {@value #PROP_FALLBACK} = 1: after a switch to HDMI the signal status (592, nobody has checked it
  *       here) is read every {@value #STABLE_POLL_MS} ms for up to {@value #STABLE_MAX_MS} ms, and the first stable signal
@@ -41,12 +41,9 @@ public final class Play6Hdmi {
     static final long STABLE_POLL_MS = 300, STABLE_MAX_MS = 6_000;
     /** 592 of a stable signal, as the status of the TV event 0. */
     static final int SIGNAL_STABLE = 3;
-    static final long CEC_SETTLE_MS = 1_500;
 
-    private static final AtomicInteger GAME_CHECK = new AtomicInteger(), FALLBACK = new AtomicInteger();
+    private static final AtomicInteger FALLBACK = new AtomicInteger();
     private static volatile Context sApp;
-    /** HDMI is shown. */
-    private static volatile boolean sShown;
     /** Main thread: hears the names of the inputs while HDMI is shown. */
     private static TvInputManager.TvInputCallback sInputs;
     /** HAL thread: the stored aspect ratio was looked at. */
@@ -58,6 +55,7 @@ public final class Play6Hdmi {
     public static void install(Context ctx) {
         final Context app = ctx.getApplicationContext();
         sApp = app;
+        Play6Game.install(app);
         InputWindow.get().addListener(Play6Hdmi::onPort);
         GmpfInputWindow.install(app, new GmpfInputWindow.Model() {
             /** One HDMI input, whatever number the HDMI app has for it. */
@@ -92,26 +90,15 @@ public final class Play6Hdmi {
         boolean active = i.getBooleanExtra("active", false);
         Log.i(TAG, "HDMI_EVENT " + reason + " port=" + port + " active=" + active);
         if ("session".equals(reason)) InputWindow.get().onSession(port, active);
-        else checkGame("CEC " + reason);
+        else Play6Game.devicesChanged();
     }
 
     /** HAL thread, after every decision of the input window. */
     private static void onPort(int port) {
         final boolean shown = port != InputWindow.NONE;
-        sShown = shown;
         Ui.main().post(() -> watchInputs(shown));
-        if (!shown) return;
-        Hal.run((g, g2) -> repairAspect(g));
-        checkGame("HDMI shown");                                // a CEC name settles first
-    }
-
-    /** Any thread: the console check {@link #CEC_SETTLE_MS} ms from now, a newer request takes its place. */
-    private static void checkGame(String why) {
-        if (!sShown) return;
-        final int mine = GAME_CHECK.incrementAndGet();
-        Hal.runDelayed((g, g2) -> {
-            if (mine == GAME_CHECK.get() && sShown) GameMode.onHdmiShown(sApp, g, g2, why);
-        }, CEC_SETTLE_MS);
+        Play6Game.shown(shown);
+        if (shown) Hal.run((g, g2) -> repairAspect(g));
     }
 
     /** HAL thread, once per process while HDMI is on the window: 664 above 4 -> 665(2). */
@@ -134,9 +121,9 @@ public final class Play6Hdmi {
                 return;
             }
             TvInputManager.TvInputCallback cb = new TvInputManager.TvInputCallback() {
-                @Override public void onInputAdded(String inputId) { checkGame("input added"); }
+                @Override public void onInputAdded(String inputId) { Play6Game.devicesChanged(); }
 
-                @Override public void onTvInputInfoUpdated(TvInputInfo info) { checkGame("input renamed"); }
+                @Override public void onTvInputInfoUpdated(TvInputInfo info) { Play6Game.devicesChanged(); }
             };
             tim.registerCallback(cb, Ui.main());
             sInputs = cb;

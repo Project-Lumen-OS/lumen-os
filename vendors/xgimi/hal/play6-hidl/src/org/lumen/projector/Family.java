@@ -34,12 +34,6 @@ public final class Family {
     /** The prefix of the core classes' thread names and preference files on this family. */
     public static final String THREAD_PREFIX = "p6";
 
-    /**
-     * game/GameMode: the t14 test build left the HDMI game mode type Manual; the HDMI input goes back to Auto, the stock
-     * default, once (core game/GameTypeAuto, the move the gmpf families run per input).
-     */
-    public static final boolean GAME_TYPE_AUTO_ONCE = true;
-
     /** ManualFocusWindow: no mouse wheel on the lens (the Play 6 stock FocusAdjust has none). */
     public static final boolean FOCUS_WHEEL = false;
 

@@ -72,11 +72,8 @@ final class X50GameRows extends X50Rows {
         this.calls = calls;
     }
 
-    /** 77 then 148: the game mode, GameState.UNKNOWN when the two do not fit. */
-    private static int level(GameHal h) throws Exception {
-        int option = h.gameOption();
-        return GameState.mode(GameState.of(h.gameProp(), option));
-    }
+    /** The game mode, GameState.UNKNOWN when the vendor's answers do not fit. */
+    private static int level(GameHal h) throws Exception { return GameState.mode(h.gameNow()); }
 
     /** {@code onHdmi}: an HDMI input was on the window in this pass. */
     void readRows(MenuState.Builder b, boolean onHdmi) {
@@ -84,13 +81,12 @@ final class X50GameRows extends X50Rows {
         if (frameRow()) b.on(FeatureId.GAME_NATIVE_FPS, PictureHolds.frameGame().on());
         if (!onHdmi) return;
         read(b, x -> {
-            int option = env.game.gameOption();
-            GameState now = GameState.of(env.game.gameProp(), option);
+            GameState now = env.game.gameNow();
             if (now == null) return;
             running = now.running;
             x.put(FeatureId.GAME_MODE, GAME_TOKENS[now.mode()]);
             if (HdmiRules.allmShown(now.mode())) x.put(FeatureId.GAME_ALLM, env.game.allm() ? ALLM_SIGNAL : ALLM_DEVICE);
-            if (HdmiRules.speedShown(now.mode()) && GameState.isSpeed(option)) x.put(FeatureId.GAME_SPEED, GameState.topSpeed(option) ? SPEED_TOP : SPEED_BASIC);
+            if (HdmiRules.speedShown(now.mode()) && GameState.isSpeed(now.option)) x.put(FeatureId.GAME_SPEED, GameState.topSpeed(now.option) ? SPEED_TOP : SPEED_BASIC);
         });
     }
 

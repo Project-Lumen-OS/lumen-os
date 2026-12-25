@@ -13,7 +13,7 @@ final class Snapshot implements Cloneable {
     static final int MEDIA = 0, HDMI1 = 1, HDMI2 = 2;
     /** From this input rate (1/100 Hz) on the stock refuses the 120 Hz output (PictureViewModel getHDMIFrameRate). */
     static final int ULTRA120_INPUT_CENTI = 6_200;
-    /** The stored game mode when none was ever set, and the one that waits for the vendor when none does. */
+    /** No game mode: the vendor did not say, or none waits for it. */
     static final int NONE = -1;
 
     Integer source, hdr, pictureMode, lamp, memc, format3d, gameOption, aspect, soundEffect, soundProcess, putMode, hdmiRange, edid;
@@ -49,8 +49,6 @@ final class Snapshot implements Cloneable {
     Boolean dbleOff3d, nativeFpsOff3d;
 
     // ---- what the app keeps
-    int storedGameMode = NONE;
-    boolean storedUltra120;
     /** A game mode just set, shown until the vendor answers it. */
     int pendingGame = NONE;
     /** The sound mode that AI sound uses now. */
@@ -85,15 +83,15 @@ final class Snapshot implements Cloneable {
     /** Top speed is chosen (getGameModeOption 2 or 3) and no answer says that no game runs. */
     boolean topSpeedRuns() { return gameOption != null && (gameOption == 2 || gameOption == 3) && !Boolean.FALSE.equals(gameRuns); }
 
-    /** The game mode is on for the picture: the vendor's game picture, else its state, else the last choice, on HDMI. */
+    /** The game mode is on for the picture: the vendor's game picture, else its state on HDMI. */
     boolean gamePicture() {
         if (pictureMode != null && pictureMode == PictureNow.GAME_ID) return true;
-        return onHdmi() && (gameRuns != null ? gameRuns : storedGameMode == 1);
+        return onHdmi() && Boolean.TRUE.equals(gameRuns);
     }
 
-    /** The game mode that the menu shows: the vendor's on HDMI, or the one just set. */
+    /** The game mode that the menu shows: the vendor's on HDMI, or the one just set; {@link #NONE} without one. */
     int shownGameMode() {
-        if (!onHdmi() || gameMode == null) return storedGameMode;
+        if (!onHdmi() || gameMode == null) return NONE;
         return pendingGame >= 0 ? pendingGame : gameMode;
     }
 

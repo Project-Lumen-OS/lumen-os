@@ -147,7 +147,7 @@ final class AidlStock implements GmpfStock {
     /** The game menu of the stock player (list Product_dapengse, GameModeFactory). */
     @Override public GameSteps gameSteps() {
         GameSteps s = new GameSteps(2).item(GameItem.ASPECT, new int[] {0, 1, 2, 4, 5, 6}, new int[] {1, 2}).proven(GameItem.ASPECT)
-                .allm().outputRate().vrrOffFirst().resends();
+                .allm().outputRate().vrrOffFirst().resends().ownValues();
         if (on.test("GAME_VRR")) s.vrr();
         if (on.test("GAME_PICTURE")) s.pictures();
         if (on.test("GAME_PICTURE") && on.test("GAME_DARK_BOOST")) s.item(GameItem.DARK);

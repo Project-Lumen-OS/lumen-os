@@ -60,7 +60,7 @@ final class X50ProPictureRows extends X50Rows {
      * Runs the game mode switch keeping the HDR dynamic tone mapping as it was (TITAN testers: the vendor drops it on
      * every game mode change): only where the row is there and the content lets it be written (HDR10, not IMAX), the
      * stock 174 / 175 pair, read back. Elsewhere the switch runs alone, and so it does once the user picked an HDR
-     * setting in a game (core GameHdr): the game mode then gets that pick back after the vendor's start (X50GameAuto)
+     * setting in a game (core GameHdr): the game mode then gets that pick back after the vendor's start (core GameKeep)
      * and the picture modes keep their own value, as the vendor stores it per mode.
      */
     void keepHdrMapping(Keep.Action gameSwitch) throws Exception {

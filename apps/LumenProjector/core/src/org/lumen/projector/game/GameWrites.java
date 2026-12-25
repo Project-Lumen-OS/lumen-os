@@ -307,7 +307,10 @@ public final class GameWrites {
 
     /** Stock getCurrentHdrMode: HGiG first, then the tone mapping; -1 for an answer that is neither on nor off. */
     static int hdrMode(GameHal h) throws Exception {
-        if (h.hgig()) return GameHdr.HGIG;
+        return h.hgig() ? GameHdr.HGIG : mapping(h);
+    }
+
+    private static int mapping(GameHal h) throws Exception {
         int m = h.hdrMapping();
         return m == 1 ? GameHdr.MAPPING : m == 0 ? GameHdr.OFF : -1;
     }
@@ -380,7 +383,7 @@ public final class GameWrites {
     }
 
     /**
-     * After the vendor's own start of the game mode, a stable signal or another HDR type ({@link AllmGame#reasserts}): VRR and the
+     * After the vendor's own start of the game mode, a stable signal or another HDR type ({@link GameKeep}): VRR and the
      * style again, while a game runs on HDMI {@code port}. {@code then}: on the HAL thread, what was sent and what the vendor reads.
      */
     public void reassert(int port, Consumer<String> then) {
@@ -414,19 +417,21 @@ public final class GameWrites {
 
     /**
      * The user's HDR pick of the game mode back after the vendor's own start, which writes its own ({@link GameHdr}): nothing is read
-     * without a pick. {@code then}: on the HAL thread, what became of it.
+     * without a pick. Where the game menu has no HDR item the pick is the row of the tone mapping. {@code then}: on the HAL thread, what
+     * became of it.
      */
     public void hdrKeep(int port, Consumer<String> then) {
         if (!GameHdr.picked()) { then.accept("kept: no HDR pick in game yet"); return; }
+        final boolean item = steps.has(GameItem.HDR);
         lane.post("HDR pick", 0, h -> {
             GameHdr.Due due;
             try {
-                due = GameHdr.due(new GameHdr.Vendor() {
-                    @Override public int[] prop() throws Exception { return h.gameProp(); }
-                    @Override public int hdrType() throws Exception { return h.hdrType(); }
-                    @Override public int mode() { return read(h, GameItem.HDR, GameWrites::hdrMode); }
-                    @Override public boolean offers(int mode) { return steps.writes(GameItem.HDR, mode); }
-                });
+                due = GameHdr.due(h, steps.writes(GameItem.HDR, GameHdr.HGIG), item ? () -> read(h, GameItem.HDR, GameWrites::hdrMode) : () -> mapping(h));
+                if (due.mode != GameHdr.NONE && !item) {
+                    h.hdrMappingSet(due.mode == GameHdr.MAPPING);
+                    then.accept(due.line(mapping(h) == due.mode));
+                    return;
+                }
             } catch (Exception e) {
                 then.accept("nothing sent: " + e.getMessage());
                 return;

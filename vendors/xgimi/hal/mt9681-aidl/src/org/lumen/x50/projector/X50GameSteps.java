@@ -24,7 +24,7 @@ final class X50GameSteps {
                 .item(GameItem.FREE_SYNC).item(GameItem.ASPECT, new int[] {0, 1, 2, 4, 5, 6}, new int[] {1, 2, 5, 6})
                 .outputRate().shift().contrastAgain()
                 .afterHdr(h -> PictureHolds.after(PictureHolds.aiIfOffered(h::hdrType, h::aiContrast, v -> h.aiContrastSet(v == 1))))
-                .readsFirst().cornerFirst().resends();
+                .readsFirst().cornerFirst().resends().restyles().ownValues();
     }
 
     /** {width, height, 1/100 Hz} of an answer of getVideoInfo, null without a real signal. */

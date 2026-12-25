@@ -8,11 +8,11 @@ import android.util.Log;
 import org.lumen.hdmi.InputWindow;
 
 /**
- * What an HDMI_EVENT of org.lumen.tvinput does on the gmpf families (game/HdmiEventReceiver through Family.hdmiEvent):
- * "session": one of tvinput's HdmiSessions got (active) or lost its HDMI hardware, i.e. a TvView started / stopped
- * showing that HDMI port. Main thread; hands over to StandbyController (v6.5: a session that starts during the
- * lamp-only standby never wakes it: the black screen comes back and the lamp stays off), lumen-hdmi InputWindow (the
- * vendor source switch, and everything that follows the port on screen) and GameProfile.
+ * What an HDMI_EVENT of org.lumen.tvinput does on the gmpf families (game/HdmiEventReceiver through Family.hdmiEvent), on the main
+ * thread. "session": one of its HdmiSessions got (active) or lost its HDMI hardware, i.e. a TvView started / stopped showing that
+ * HDMI port; lumen-hdmi InputWindow switches the vendor's source, and everything that follows the port on screen hears of it there.
+ * StandbyController comes before it: a session that starts during the lamp-only standby never wakes it, the black screen comes back
+ * and the lamp stays off. Every other event is a CEC device that came or went: the game mode looks for a console again.
  */
 public final class HdmiEvents {
     private HdmiEvents() {}
@@ -27,7 +27,8 @@ public final class HdmiEvents {
         }
         if ("session".equals(intent.getStringExtra("reason"))) {
             InputWindow.get().onSession(intent.getIntExtra("port", -1), intent.getBooleanExtra("active", false));
+        } else {
+            GmpfGame.devicesChanged();
         }
-        GameProfile.onHdmiEvent(ctx, intent);
     }
 }

@@ -11,7 +11,6 @@ import org.lumen.projector.game.GameState;
 import org.lumen.projector.game.GameWrites;
 import org.lumen.projector.game.GmpfGame;
 import org.lumen.projector.game.GmpfGameHal;
-import org.lumen.projector.game.GmpfGameType;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.utils.KstFrames;
 
@@ -38,10 +37,8 @@ final class GmpfGameRows extends GmpfRows {
 
         @Override protected Integer speed(String v, int now) { return stock.speeds().wire(v); }
 
-        /** The user's choice is final: no move to Auto on this input any more ({@link GmpfGameType}). */
         @Override protected void chosen(int level, GameHal h) {
-            GmpfGameType.userChose(h);
-            prefs.edit().putInt(QuickPanel.KEY_GAME_MODE, level).apply();
+            GmpfGame.chosen(h, level);
             menu.pending.mode(level);
         }
 
