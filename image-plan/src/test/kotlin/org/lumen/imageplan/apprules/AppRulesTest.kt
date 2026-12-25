@@ -194,8 +194,8 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
     },
     "buttons of a remote" to {
         val layout = "vendors/v/image/keylayout/Vendor_000d_Product_3838.kl"
-        val tables = mapOf("vendors/v/remotes/remotes.tsv" to "id\tkind\tnames\tvid_pid\nrc\tble\tn\t000d:3838\n", "vendors/v/remotes/keys.tsv" to "remote\tscancode\tstock_label\tstock_action\tkeycode\tbind\tunbound\nrc\t183\tAMBIENT\tx\tMACRO_1\tapp\thost\nkeyboard\t-\tF1\tx\tF1\tapp\thost\n",
-            "vendors/v/remotes/key_actions.tsv" to "id\tkeycode\tintent\tfeature\nsource\tTV_INPUT\t-\t-\n3d\t-\torg.lumen.THREE_D\tpicture.3d\n", layout to "# neutral\nkey 183 MACRO_1   # the picture button\nkey 88\tTV_DATA_SERVICE\n")
+        val tables = mapOf("vendors/v/remotes/remotes.tsv" to "id\tkind\tnames\tvid_pid\nrc\tble\tn\t000d:3838\n", "vendors/v/remotes/keys.tsv" to "remote\tscancode\tstock_label\tstock_action\tkeycode\tbind\tunbound\nrc\t183\tAMBIENT\tx\tMACRO_1\tapp\thost\nrc\t430\tSOURCE\tx\tTV_INPUT\tno\t-\nkeyboard\t-\tF1\tx\tF1\tapp\thost\n",
+            "vendors/v/remotes/key_actions.tsv" to "id\tkeycode\tintent\tfeature\nsource\tTV_INPUT\t-\t-\n3d\t-\torg.lumen.THREE_D\tpicture.3d\n", layout to "# neutral\nkey 183 MACRO_1   # the picture button\nkey 88\tTV_DATA_SERVICE\nkey 430 TV_INPUT\n")
         val sound = tables.toList() + keys(KEY.format("MACRO_1", OURS) + KEY.format("TV_DATA_SERVICE", OURS))
         named(change = sound)
         fun with(name: String, old: String, new: String) = sound + (name to tables.getValue(name).with(old, new))
@@ -205,6 +205,7 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("the button MACRO_1 of a remote does not go to $OURS", change = sound + keys(KEY.format("MACRO_1", TV) + KEY.format("TV_DATA_SERVICE", OURS)))
         named("the battery report of $layout is TV_DATA_SERVICE and does not go to $OURS", change = sound + keys(KEY.format("MACRO_1", OURS)))
         named("the battery report of $layout is no key", change = with(layout, "key 88\tTV_DATA_SERVICE\n", ""))
+        named("nobody gets TV_ZOOM_MODE, so the button SOURCE of rc does nothing", change = with("vendors/v/remotes/keys.tsv", "TV_INPUT", "TV_ZOOM_MODE") + (layout to tables.getValue(layout).with("TV_INPUT", "TV_ZOOM_MODE")))
         named("nobody gets TV_ZOOM_MODE, so the action source for a button does nothing", change = with("vendors/v/remotes/key_actions.tsv", "TV_INPUT", "TV_ZOOM_MODE"))
         named("Android keeps FEATURED_APP_1 to itself, so the button AMBIENT of rc would do nothing", "Android keeps KEYCODE_FEATURED_APP_1 to itself",
             change = with("vendors/v/remotes/keys.tsv", "MACRO_1", "FEATURED_APP_1") + (layout to tables.getValue(layout).with("MACRO_1", "FEATURED_APP_1")) + keys(KEY.format("FEATURED_APP_1", OURS) + KEY.format("TV_DATA_SERVICE", OURS)))

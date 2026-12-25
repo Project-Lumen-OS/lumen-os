@@ -223,7 +223,7 @@ A file that goes, or gets another place, mode or label, takes the same steps. A 
 A pure function in a file of its own in `src/main/kotlin/org/lumen/imageplan/systemlayer`, bytes in, bytes out, `layerRefuse` for what does not
 fit, and one line at the marked place in `LayerEditors.kt`:
 
-    LayerEditor("menu-keys") { call -> layouts(call, LayerEditMenuKeys::apply) },
+    LayerEditor("zip-empty") { it.only(LayerEdits.emptyZip(it.bytes())) },
 
 `LayerCall` gives the function its inputs, the tree as the
 rows before left it and the packages, and no word of the model. It returns only what changes, each path the one of the row or below it. `baseNode` and `baseBytes` have what the base has there. A big

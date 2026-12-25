@@ -23,8 +23,6 @@ final class Z9xKeys {
     static final int FOCUS_STEP_RIGHT = KeyEvent.KEYCODE_MEDIA_STEP_FORWARD; // 274
     /** Ambient key: screensaver (Google TV Ambient mode). */
     static final int AMBIENT = KeyEvent.KEYCODE_TV_SATELLITE_SERVICE;        // 240
-    /** IR KEYSTONE / LENS, keypad LENS: quick panel, projection section (v6: settings screen). */
-    static final int PROJECTOR_PANEL = KeyEvent.KEYCODE_TV_NETWORK;          // 241
     /**
      * Gear key (BT 66, IR 192, BT 64/251/275 and keypad 9/4 in the .kl files): stays KEYCODE_SETTINGS.
      * The global_keys entry routes it here BEFORE LineageParts atv KeyHandler (which would open

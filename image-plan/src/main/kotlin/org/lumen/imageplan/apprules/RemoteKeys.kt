@@ -88,7 +88,8 @@ internal class RemoteKeys(private val vendor: String, private val table: (String
     fun routes(name: String, keys: GlobalKeys, projector: String, weak: List<String>): List<String> {
         val own = "$projector/.KeyReceiver"
         val lost = offered.map { it[4] }.distinct().filter { keys.routes[it] != own }.map { "$name: the button $it of a remote does not go to $own" }
-        val dead = actions.filter { it[1] != "-" && it[1] !in keys.routes }.map { "$name: nobody gets ${it[1]}, so the action ${it[0]} for a button does nothing" }
+        val dead = actions.filter { it[1] != "-" && it[1] !in keys.routes }.map { "$name: nobody gets ${it[1]}, so the action ${it[0]} for a button does nothing" } +
+            buttons.filter { it[0] != KEYBOARD && it[5] == "no" && it[4] !in keys.routes }.map { "$name: nobody gets ${it[4]}, so the button ${it[2]} of ${it[0]} does nothing" }
         // A remote with weak batteries says so with a button of its own after nearly every other one. The app in front would take it for a key and close its page.
         val reports = weak.flatMap { layout ->
             val key = keys(layout)?.get(low(layout) ?: return@flatMap emptyList())

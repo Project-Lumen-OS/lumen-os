@@ -18,36 +18,10 @@ import org.lumen.imageplan.digest
 
 // The edits and conditions that the 32-bit recipes need beyond the ones of the first layer, through the rows that a build runs. Neutral texts and packages made here,
 // no file of a base and no package of a build. Every expected text is written by hand.
-private const val REMOTE = "Vendor_000d_Product_3840.kl"
-private const val NOTE = "-> org.lumen.x50.projector (devices/g0155/image/rs30_menu_keys.py)"
-private const val PICTURE = "key 172 TV_ZOOM_MODE  # XGIMI PICTURE_MODE, the picture mode popup $NOTE"
-private const val KEYS = "$PICTURE\nkey 217 TV_TIMER_PROGRAMMING  # XGIMI PRO_SETTING, the whole picture page $NOTE\n" +
-    "key 234 TV_NUMBER_ENTRY  # XGIMI BRIGHTNESS, the light level bar $NOTE"
-
 private const val HOME = "android.intent.category.HOME"
 private const val WIZARD = "android.intent.category.SETUP_WIZARD"
 
 private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
-    "menu-keys" to {
-        fun keys(vararg layouts: Pair<String, String>): Map<String, String> {
-            clear(); for ((name, text) in layouts) put("system/usr/$name", text)
-            return run("menu-keys", "usr").let { made -> made.keys.associate { it.removePrefix("usr/") to made.text(it) } }
-        }
-        check(keys(REMOTE to "# remote\nkey 113 STB_POWER WAKE\n# key 172 not mapped\n\n\n", "Generic.kl" to "key 1 ESCAPE\n") ==
-            mapOf(REMOTE to "# remote\nkey 113 STB_POWER WAKE\n# key 172 not mapped\n$KEYS\n\n\n"))
-        check(keys(REMOTE to "key 113 STB_POWER WAKE") == mapOf(REMOTE to "key 113 STB_POWER WAKE\n$KEYS"))
-        // The same key of another remote of the vendor, a comment, another kind of file and a longer name are no conflict.
-        check(keys(REMOTE to "key 1 A\n", "Vendor_000d_Product_3843.kl" to "key 0172\tTV_ZOOM_MODE # own\n", "Generic.kl" to "# key 5 TV_ZOOM_MODE\nkey 5 TV_ZOOM_MODE_2\n",
-            "Generic.kcm" to "key 5 TV_ZOOM_MODE\n").keys == setOf(REMOTE))
-        refuse("missing $REMOTE") { keys("Generic.kl" to "", "note.txt" to "key 172 A\n") }
-        for (code in listOf(172, 217, 234)) refuse("scancode $code is already mapped") { keys(REMOTE to "key $code HOME\n") }
-        refuse("scancode 172 is already mapped") { keys(REMOTE to "$PICTURE\n") }
-        refuse("TV_ZOOM_MODE is already sent by Generic.kl") { keys(REMOTE to "", "Generic.kl" to "key 172 TV_ZOOM_MODE\n") }
-        refuse("TV_NUMBER_ENTRY is already sent by $REMOTE") { keys(REMOTE to "key 5 TV_NUMBER_ENTRY\n") }
-        refuse("TV_TIMER_PROGRAMMING is already sent by A.kl, Vendor_000d_Product_3843.kl") {
-            keys(REMOTE to "", "Vendor_000d_Product_3843.kl" to "key 218 TV_TIMER_PROGRAMMING", "A.kl" to "key 217  TV_TIMER_PROGRAMMING WAKE") }
-        refuse("Generic.kl: a carriage return") { keys(REMOTE to "", "Generic.kl" to "key 1 A\r\n") }
-    },
     "modules" to {
         val plain = ByteArray(300_000) { (it * it shr 7).toByte() }
         fun packed(vararg entries: Pair<String, ByteArray>, stored: Boolean = true) = Files.readAllBytes(zip("m", *entries, stored = stored))

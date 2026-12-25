@@ -109,6 +109,9 @@ public final class MenuPlacesTest {
 
     private String home(String section) { return opens(MenuRequest.SHOW_PANEL, section); }
 
+    /** The same for a button of a remote. */
+    private String button(int code) { return home(KeyPlaces.of(code)); }
+
     private void back() {
         View window = panel().rootView().getRootView();
         window.dispatchKeyEvent(new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK));
@@ -158,6 +161,22 @@ public final class MenuPlacesTest {
         assertThat(opens(MenuRequest.GAME_MODE, null)).isEqualTo(game);
         back();
         assertThat(open()).isFalse();
+    }
+
+    /** The buttons of the RS30 and X50 remotes, also in the hand of somebody whose projector came with another one. */
+    @Test
+    public void thePictureButtonsOpenTheirPageAndOneBackClosesIt() {
+        String picture = home("picture"), pro = opens(MenuRequest.PICTURE_PRO, null);
+        assertThat(picture).isNotEqualTo("card");
+        assertThat(button(KeyEvent.KEYCODE_TV_ZOOM_MODE)).isEqualTo(picture);
+        back();
+        assertThat(open()).isFalse();
+        assertThat(button(KeyEvent.KEYCODE_TV_TIMER_PROGRAMMING)).isEqualTo(pro);
+        back();
+        assertThat(open()).isFalse();
+        assertThat(button(KeyEvent.KEYCODE_TV_NETWORK)).isEqualTo(home("keystone"));
+        assertThat(button(KeyEvent.KEYCODE_TV_NUMBER_ENTRY)).isEqualTo("card");              // no light level here: the card
+        assertThat(KeyPlaces.of(KeyEvent.KEYCODE_SETTINGS)).isNull();
     }
 
     /** The action is offered wherever the game mode is, and a Play 6 has no game menu. */

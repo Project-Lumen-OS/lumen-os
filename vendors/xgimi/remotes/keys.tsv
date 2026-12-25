@@ -8,8 +8,8 @@
 #  stock_label   the stock label of that scancode (vendor/usr/keylayout of the models in the remote's stock column)
 #  stock_action  what the stock XGIMI system does with it (xgimi_action_config.xml, XRMService XrmDoAction,
 #                SystemUI RemoteCustomKeyUI / ShortCutRepository)
-#  keycode       the Android key after the Lumen key layout (overlay/v1/keylayout, X50 and RS30 via
-#                LayerEditKeys.kt of image-plan), '-' = not mapped by Lumen
+#  keycode       the Android key after the Lumen key layout (vendors/xgimi/image/keylayout, the same for every model;
+#                LayerEditKeys.kt of image-plan adds three buttons on the MT9681 models), '-' = not mapped by Lumen
 #  bind          app = the user may give it an app, no = never rebound (see note)
 #  unbound       what the key does while no app is given: host = its normal action, unchanged (a remote key: the
 #                projector app's KeyReceiver, a keyboard key: the app in front or Android), all_apps = the launcher's
@@ -36,9 +36,9 @@ xgimi_rc_3840	184	SHORTCUT	Shortcut Key 2117 (stock remote_diy_button): the user
 xgimi_rc_3840	135	SHORTCUT_1	custom key 2320: stock "Shortcut Keys 1" (SystemUI shortcut_professional_remote_config, newsettings bluetooth_rc_custom_key1_text)	MACRO_1	app	pick	custom_1	stock customisable key of remote B870C / B872C (RS30, 2 keys)
 xgimi_rc_3840	136	SHORTCUT_2	custom key 2321: stock "Shortcut Keys 2" (SystemUI shortcut_professional_remote_config, newsettings bluetooth_rc_custom_key2_text)	MACRO_2	app	pick	custom_2	stock customisable key of remote B870C / B872C (RS30, 2 keys)
 xgimi_rc_3840	430	SHORTCUT_SOURCE	input source 2115	TV_INPUT	no	-	-	system key: the input chooser
-xgimi_rc_3840	172	PICTURE_MODE	picture mode menu (RS30)	-	no	-	-	picture key (rs30-full)
-xgimi_rc_3840	217	PRO_SETTING	professional picture settings (RS30)	-	no	-	-	picture key (rs30-full)
-xgimi_rc_3840	234	BRIGHTNESS	brightness (RS30)	-	no	-	-	picture key (rs30-full)
+xgimi_rc_3840	172	PICTURE_MODE	picture mode menu (RS30)	TV_ZOOM_MODE	no	-	-	picture key: the picture page of the menu (lumen-menu KeyPlaces)
+xgimi_rc_3840	217	PRO_SETTING	professional picture settings (RS30)	TV_TIMER_PROGRAMMING	no	-	-	picture key: the professional picture settings (KeyPlaces)
+xgimi_rc_3840	234	BRIGHTNESS	brightness (RS30)	TV_NUMBER_ENTRY	no	-	-	picture key: the light level (KeyPlaces)
 xgimi_rc_3840	186	SHORTCUT_A	Play 6 remote variant, stock action not found	-	no	-	-	not mapped by Lumen yet
 xgimi_rc_3840	187	SHORTCUT_B	Play 6 remote variant, stock action not found	-	no	-	-	not mapped by Lumen yet
 xgimi_rc_3840	188	SHORTCUT_C	Play 6 remote variant, stock action not found	-	no	-	-	not mapped by Lumen yet
@@ -66,7 +66,7 @@ xgimi_rc_s3r	136	SHORTCUT_2	custom key 2321: stock "Shortcut Keys 2" (SystemUI s
 xgimi_rc_s3r	217	SHORTCUT_3	custom key 2322: stock "Shortcut Keys 3" (SystemUI shortcut_professional_remote_config, newsettings bluetooth_rc_custom_key3_text)	MACRO_3	app	pick	custom_3	stock customisable key of remote B975D_CY03 (X50 Ultra family, 4 keys)
 xgimi_rc_s3r	354	SHORTCUT_4	custom key 2323: stock "Shortcut Keys 4" (SystemUI shortcut_professional_remote_config, newsettings bluetooth_rc_custom_key4_text)	MACRO_4	app	pick	custom_4	stock customisable key of remote B975D_CY03 (X50 Ultra family, 4 keys)
 xgimi_rc_s3r	430	SINGAL	input source	TV_INPUT	no	-	-	system key: the input chooser
-xgimi_rc_s3r	172	PICTURE_MODE	picture mode menu	-	no	-	-	picture key
+xgimi_rc_s3r	172	PICTURE_MODE	picture mode menu	TV_ZOOM_MODE	no	-	-	picture key: the picture page of the menu (KeyPlaces)
 xgimi_rc_s3r	206	STANDARD_HW	picture mode Standard	-	no	-	-	picture key
 xgimi_rc_s3r	174	MOVIE	picture mode Movie	-	no	-	-	picture key
 xgimi_rc_s3r	234	VIVID	picture mode Vivid	-	no	-	-	picture key

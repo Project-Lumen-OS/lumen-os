@@ -44,9 +44,6 @@ private fun filled(text: String, version: String, buildId: String): String =
 private const val NOTE = "devices/g0111/image/x50_power_keys.py"
 private const val APP = "-> org.lumen.x50.projector ($NOTE)"
 private const val REMOTE = "# XGIMI: KPPOWER (BT remote); the remote power key $APP"
-private const val SECOND = "key 185 STB_POWER WAKE  # XGIMI: SECONDARY_POWER (BT remote); the remote power key, as KPPOWER (stock kPPowerPress) $APP"
-private const val GEAR = "# XGIMI: MENU (gear held); game menu on HDMI game mode, four-corner reset, else Android settings $APP"
-private const val SHORT = "# XGIMI: SHORTCUT; stock custom shortcut key, Remote buttons (the app or action the user gave it, else the app list) $APP"
 private const val POWER = "# X50: system power key ($NOTE)"
 
 /** Every layout with rules: what the base has and what comes out. */
@@ -55,35 +52,25 @@ private val layouts = mapOf(
     // Blanks between the words stay, the old note goes.
     "Vendor_0001_Product_0001.kl" to ("key 116\t STB_POWER \tWAKE # old\nkey 183   STB_POWER   WAKE\n" to
         "key 116\t POWER \tWAKE  $POWER\nkey 183   POWER   WAKE  $POWER\n"),
-    "Vendor_000d_Product_3838.kl" to ("key 113 STB_POWER WAKE\nkey  127  ALL_APPS\nkey 184 ALL_APPS # old\n" to
-        "key 113 STB_POWER WAKE  $REMOTE\nkey  127  TV_MEDIA_CONTEXT_MENU  $GEAR\nkey 184 TV_RADIO_SERVICE  $SHORT\n$SECOND\n"),
-    // The note about 185 goes with its indented lines. New codes stand before the blank end.
-    "Vendor_000d_Product_3840.kl" to ("key 113 STB_POWER WAKE\n# key 185 SECONDARY_POWER (not mapped)\n#   more of it\n# other\n#   kept\nkey 127 ALL_APPS\nkey 184 ALL_APPS\n\n" to
-        "key 113 STB_POWER WAKE  $REMOTE\n# other\n#   kept\nkey 127 TV_MEDIA_CONTEXT_MENU  $GEAR\nkey 184 TV_RADIO_SERVICE  $SHORT\n" +
-        "key 64 TV_AUDIO_DESCRIPTION  # XGIMI: MUSIC_SOUNDERMODE; stock Bluetooth speaker mode, not ported: a notice only $APP\n" +
-        "key 88 TV_DATA_SERVICE  # XGIMI: RC_LOW_BATTERY; remote battery notice $APP\n" +
-        "key 135 MACRO_1  # XGIMI: SHORTCUT_1 (RS30 remote); custom key 1, Remote buttons $APP\n" +
-        "key 136 MACRO_2  # XGIMI: SHORTCUT_2 (RS30 remote); custom key 2, Remote buttons $APP\n$SECOND\n\n"),
-    "Vendor_000d_Product_3841.kl" to ("key 113 STB_POWER WAKE\nkey 184 ALL_APPS" to
-        "key 113 STB_POWER WAKE  $REMOTE\nkey 184 TV_RADIO_SERVICE  $SHORT\n$SECOND"),
-    "Vendor_000d_Product_3842.kl" to ("key 113 STB_POWER WAKE\nkey 184 ALL_APPS\n" to
-        "key 113 STB_POWER WAKE  $REMOTE\nkey 184 TV_RADIO_SERVICE  $SHORT\n$SECOND\n"),
-    "Vendor_000d_Product_3843.kl" to ("key 113 STB_POWER WAKE\nkey 127 ALL_APPS\n" to
-        "key 113 STB_POWER WAKE  $REMOTE\nkey 127 TV_MEDIA_CONTEXT_MENU  $GEAR\n" +
-        "key 87 FOCUS  # XGIMI: FOCUS_AUTO_NEW; auto focus $APP\nkey 62 TV_CONTENTS_MENU  # XGIMI: FOCUS_MAN_NEW; manual focus $APP\n" +
-        "key 172 TV_ZOOM_MODE  # XGIMI: PICTURE_MODE; the picture mode popup $APP\n" +
-        "key 135 MACRO_1  # XGIMI: SHORTCUT_1; custom key 1, Remote buttons $APP\nkey 136 MACRO_2  # XGIMI: SHORTCUT_2; custom key 2, Remote buttons $APP\n" +
-        "key 217 MACRO_3  # XGIMI: SHORTCUT_3; custom key 3, Remote buttons $APP\nkey 354 MACRO_4  # XGIMI: SHORTCUT_4; custom key 4, Remote buttons $APP\n"),
-    // Without a rule for 185 its note stays.
+    // The second power key of a remote stays with its note.
+    "Vendor_000d_Product_3838.kl" to ("key 113 STB_POWER WAKE\nkey  1  ESCAPE\nkey  185\tSTB_POWER  WAKE # own\n" to
+        "key 113 STB_POWER WAKE  $REMOTE\nkey  1  ESCAPE\nkey  185\tSTB_POWER  WAKE # own\n"),
+    // New codes stand before the blank end.
+    "Vendor_000d_Product_3840.kl" to ("key 113 STB_POWER WAKE\n# key 64 not mapped\nkey 185 STB_POWER WAKE\n\n" to
+        "key 113 STB_POWER WAKE  $REMOTE\n# key 64 not mapped\nkey 185 STB_POWER WAKE\n" +
+        "key 64 TV_AUDIO_DESCRIPTION  # XGIMI: MUSIC_SOUNDERMODE; stock Bluetooth speaker mode, not ported: a notice only $APP\n\n"),
+    "Vendor_000d_Product_3841.kl" to ("key 185 STB_POWER WAKE\nkey 113 STB_POWER WAKE" to "key 185 STB_POWER WAKE\nkey 113 STB_POWER WAKE  $REMOTE"),
+    "Vendor_000d_Product_3842.kl" to ("key 113 STB_POWER WAKE\nkey 185 STB_POWER WAKE\n" to "key 113 STB_POWER WAKE  $REMOTE\nkey 185 STB_POWER WAKE\n"),
+    "Vendor_000d_Product_3843.kl" to ("key 113 STB_POWER WAKE\n" to "key 113 STB_POWER WAKE  $REMOTE\n" +
+        "key 87 FOCUS  # XGIMI: FOCUS_AUTO_NEW; auto focus $APP\nkey 62 TV_CONTENTS_MENU  # XGIMI: FOCUS_MAN_NEW; manual focus $APP\n"),
     "Vendor_1d5a_Product_c081.kl" to ("# key 185 SECONDARY_POWER (not mapped)\n#   more\nkey 116 STB_POWER WAKE\n" to
         "# key 185 SECONDARY_POWER (not mapped)\n#   more\nkey 116 POWER WAKE  $POWER\n"),
     "Vendor_26e3_Product_af02.kl" to ("key 116 STB_POWER WAKE\n" to "key 116 POWER WAKE  $POWER\n"),
-    "Vendor_3697_Product_0001.kl" to ("key 190 STB_POWER WAKE\nkey 75 STB_POWER WAKE\nkey 116 STB_POWER WAKE\nkey 139 ALL_APPS\n" to
+    "Vendor_3697_Product_0001.kl" to ("key 190 STB_POWER WAKE\nkey 75 STB_POWER WAKE\nkey 116 STB_POWER WAKE\n" to
         "key 190 POWER WAKE  $POWER\nkey 75 POWER WAKE  $POWER\n" +
-        "key 116 WAKEUP  # X50: the vendor power HAL's STR resume key, wake only ($NOTE RESUME)\nkey 139 TV_MEDIA_CONTEXT_MENU  $GEAR\n" +
-        "key 81 TV_DATA_SERVICE  # XGIMI: IR_LOW_BATTERY; remote battery notice $APP\n"),
-    "Vendor_3697_Product_0002.kl" to ("key 30 STB_POWER WAKE\nkey 116 STB_POWER WAKE\nkey 260 STB_POWER WAKE\nkey 139 ALL_APPS\n" to
-        "key 30 POWER WAKE  $POWER\nkey 116 POWER WAKE  $POWER\nkey 260 POWER WAKE  $POWER\nkey 139 TV_MEDIA_CONTEXT_MENU  $GEAR\n"),
+        "key 116 WAKEUP  # X50: the vendor power HAL's STR resume key, wake only ($NOTE RESUME)\n"),
+    "Vendor_3697_Product_0002.kl" to ("key 30 STB_POWER WAKE\nkey 116 STB_POWER WAKE\nkey 260 STB_POWER WAKE\n" to
+        "key 30 POWER WAKE  $POWER\nkey 116 POWER WAKE  $POWER\nkey 260 POWER WAKE  $POWER\n"),
 )
 
 private fun keys(vararg changed: Pair<String, String?>): Map<String, String> {
@@ -253,28 +240,28 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         val other = "Vendor_045e_Product_0719.kl" to "key 1 ESCAPE\n# key 2 STB_POWER WAKE\n"
         // Only changed files come back, and a file without a rule never does.
         check(keys(other, "readme.txt" to "key 1 STB_POWER") == layouts.mapValues { it.value.second })
-        // A later base may have the new keys already. Its lines stay as they are.
-        val settled = "key 113 STB_POWER WAKE\nkey 127 TV_MEDIA_CONTEXT_MENU # own\nkey 184 TV_RADIO_SERVICE\nkey 185  STB_POWER\tWAKE # own\n"
-        check(keys("Vendor_000d_Product_3838.kl" to settled).getValue("Vendor_000d_Product_3838.kl") == settled.replaceFirst("WAKE", "WAKE  $REMOTE"))
-        val resume = "key 190 STB_POWER WAKE\nkey 75 STB_POWER WAKE\nkey 116 WAKEUP # own\nkey 139 ALL_APPS\nkey 81 TV_DATA_SERVICE # own"
+        // A later layout may have the new keys already. Its lines stay as they are.
+        val settled = "key 113 STB_POWER WAKE\nkey 62 TV_CONTENTS_MENU\nkey 87  FOCUS # own\n"
+        check(keys("Vendor_000d_Product_3843.kl" to settled).getValue("Vendor_000d_Product_3843.kl") == settled.replaceFirst("WAKE", "WAKE  $REMOTE"))
+        val resume = "key 190 STB_POWER WAKE\nkey 75 STB_POWER WAKE\nkey 116 WAKEUP # own\nkey 139 HOME"
         check("\nkey 116 WAKEUP # own\n" in keys("Vendor_3697_Product_0001.kl" to resume).getValue("Vendor_3697_Product_0001.kl"))
         check("Vendor_26e3_Product_af02.kl" in keys("Vendor_26e3_Product_af02.kl" to "key 116 STB_POWER WAKE\n"))
     },
     "power-keys-refused" to {
         val infrared = "Vendor_3697_Product_0001.kl"
         val remote = "Vendor_000d_Product_3838.kl"
+        val focus = "Vendor_000d_Product_3843.kl"
         fun changed(name: String, old: String, new: String) = keys(name to layouts.getValue(name).first.also { check(old in it) }.replaceFirst(old, new))
         refuse("missing [Generic.kl]") { keys("Generic.kl" to null) }
         for ((name, texts) in layouts) for (line in texts.first.lines().filter { it.startsWith("key") && "ESCAPE" !in it }) {
             val code = line.split(' ', '\t').filter { it.isNotEmpty() }[1]
-            refuse("$name: scancode $code has not the line of the base") { changed(name, line, "") }
+            refuse("$name: scancode $code has not the line of the shared layout") { changed(name, line, "") }
             refuse("$name: scancode $code") { changed(name, line, "key $code HOME") }
             refuse("$name: scancode $code twice") { changed(name, line, "$line\n$line") }
         }
         refuse("Generic.kl: scancode 142 has not") { changed("Generic.kl", " WAKE", "") }
-        refuse("scancode 127 is HOME, not ALL_APPS or TV_MEDIA_CONTEXT_MENU") { changed(remote, "127  ALL_APPS", "127  HOME") }
         refuse("scancode 185 is already mapped to POWER WAKE") { keys(remote to layouts.getValue(remote).first + "key 185 POWER WAKE\n") }
-        refuse("scancode 81 is already mapped to HOME") { keys(infrared to layouts.getValue(infrared).first + "key 81 HOME # x\n") }
+        refuse("scancode 87 is already mapped to HOME") { keys(focus to layouts.getValue(focus).first + "key 87 HOME # x\n") }
         refuse("scancode 185 twice") { keys(remote to layouts.getValue(remote).first + "key 185 STB_POWER WAKE\n".repeat(2)) }
         // The key of the other family anywhere else: with a rule, without one, without WAKE, in a file without rules.
         refuse("Generic.kl: STB_POWER on a key") { keys("Generic.kl" to layouts.getValue("Generic.kl").first + "key 5 STB_POWER WAKE\n") }

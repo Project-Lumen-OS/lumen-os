@@ -50,3 +50,6 @@ key 358        VOLUME_MUTE
 key 430        TV_INPUT  # XGIMI: SHORTCUT_SOURCE; Source -> org.lumen.projector input overlay
 key 135        MACRO_1  # XGIMI: SHORTCUT_1; stock custom key 1 (RS30 remote) -> org.lumen.projector "Remote buttons" (the app or action the user gave it, else it asks which)
 key 136        MACRO_2  # XGIMI: SHORTCUT_2; stock custom key 2 (RS30 remote) -> org.lumen.projector "Remote buttons" (the app or action the user gave it, else it asks which)
+key 172        TV_ZOOM_MODE  # XGIMI: PICTURE_MODE (RS30 remote); the picture page of the projector menu
+key 217        TV_TIMER_PROGRAMMING  # XGIMI: PRO_SETTING (RS30 remote); the professional picture settings
+key 234        TV_NUMBER_ENTRY  # XGIMI: BRIGHTNESS (RS30 remote); the light level

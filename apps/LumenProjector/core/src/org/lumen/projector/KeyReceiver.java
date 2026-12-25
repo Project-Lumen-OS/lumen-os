@@ -12,9 +12,8 @@ import android.view.KeyEvent;
 
 import org.lumen.menu.GearPress;
 import org.lumen.menu.KeyTools;
-import org.lumen.menu.MenuRequest;
-import org.lumen.menu.MenuSpec;
 import org.lumen.projector.panel.GearEvent;
+import org.lumen.projector.panel.KeyPlaces;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.remote.LowBattery;
@@ -54,8 +53,8 @@ import org.lumen.system.FirstSetup;
  *    (after setup only, like LineageParts KeyHandler did).
  *    Never acts on a key that began while the screen was off (EXTRA_BEGAN_FROM_NON_INTERACTIVE).
  *  - Source (KEYCODE_TV_INPUT): first DOWN -> lumen-source SourceKey (after setup), as stock.
- *  - KEYSTONE/LENS (KEYCODE_TV_NETWORK): UP -> QuickPanel.show(the Keystone page) as a remote key's place
- *    (MenuRequest.key: BACK on that page closes the menu at once, as stock).
+ *  - KEYSTONE/LENS and the picture keys of the RS30 and X50 remotes: UP -> the page that lumen-menu KeyPlaces names, also
+ *    during setup (BACK on that page closes the menu at once, as stock).
  *
  * The mic key (KEYCODE_SEARCH) is the voice assistant's (apps/core/lumen-voice MicKey: setup, sleep, the assistant or
  * Lumen Home's search); in lamp standby PowerUi opens the search without voice.
@@ -193,8 +192,9 @@ public final class KeyReceiver extends BroadcastReceiver {
             if (firstDown && setupDone(ctx, "source")) org.lumen.source.SourceKey.press(ctx, "key");
             return;
         }
-        if (code == Z9xKeys.PROJECTOR_PANEL) {
-            if (upOk) QuickPanel.show(ctx, MenuRequest.key(MenuSpec.KEYSTONE));
+        String place = KeyPlaces.of(code);
+        if (place != null) {
+            if (upOk) QuickPanel.show(ctx, place);
             return;
         }
         for (int i = 0; i < Z9xKeys.APP_SLOTS.length; i++) {

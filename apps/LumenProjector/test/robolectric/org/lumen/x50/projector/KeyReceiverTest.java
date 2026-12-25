@@ -9,6 +9,7 @@ import static org.lumen.x50.projector.Screen.INSTALLER;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.app.SearchManager;
 import android.content.ComponentName;
 import android.content.Intent;
 import android.content.IntentFilter;
@@ -143,7 +144,19 @@ public final class KeyReceiverTest {
     @Test public void aPressThatWokeTheProjectorOpensNothing() {
         asleep = true;
         screen(HOME);
-        for (int code : new int[] {GEAR, VOICE, APPS, DREAM}) press(code);
+        for (int code : new int[] {GEAR, APPS, DREAM}) press(code);
+        assertThat(started()).isEmpty();
+    }
+
+    /** The first words would be lost while the projector wakes, so nobody listens to them. */
+    @Test public void theMicKeyThatWokeTheProjectorOpensTheSearchWithoutTheVoice() {
+        asleep = true;
+        screen(HOME);
+        press(VOICE);
+        assertThat(started()).containsExactly(SearchManager.INTENT_ACTION_GLOBAL_SEARCH);
+        assertThat(shadowOf(app).getBroadcastIntents()).isEmpty();
+        screen(GUARD, HOME);
+        press(VOICE);
         assertThat(started()).isEmpty();
     }
 

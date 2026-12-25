@@ -55,8 +55,8 @@ auto keystone or a lens move without a page has them.
   (`support_laser_device` false = X50) with `setCorrectKeystoneReset` = `setIChipReset` (38(0), 84, 85(0, 0) if 6; the
   same calls as the Reset keystone row, nothing else). The X50 remote (`persist.xgimi.rc.version` B970C, `isNewRc`) has
   no menu key; stock shows the gear-with-menu icon and "hold to restore the default picture" there, and the remote's
-  MENU is scancode 127 of `Vendor_000d_Product_3840.kl` (IR and keypad: 139). The base layouts map every stock MENU
-  scancode to `TV_MEDIA_CONTEXT_MENU` (the gear hold; `LayerEditKeys.kt of image-plan` GEAR_HOLD checks it), a
+  MENU is scancode 127 of `Vendor_000d_Product_3840.kl` (IR and keypad: 139). The shared layouts map every stock MENU
+  scancode to `TV_MEDIA_CONTEXT_MENU` (the gear hold), a
   global key of `KeyReceiver` that runs the long gear press: the game menu while game mode runs on HDMI (stock xhplayer:
   MENU = game menu), the corner reset while `CornerActivity` is in front, Android settings anywhere else. The gear held
   as SETTINGS (>= 800 ms) does the same (one hold fires once), and `CornerActivity` itself takes a

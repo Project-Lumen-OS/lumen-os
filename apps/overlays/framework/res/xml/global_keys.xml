@@ -89,6 +89,11 @@
     <key keyCode="KEYCODE_TV_SATELLITE_SERVICE" component="org.lumen.projector/.KeyReceiver" />
     <!-- Projector picture / keystone panel (IR KEYSTONE 64, IR LENS 183, keypad 267). -->
     <key keyCode="KEYCODE_TV_NETWORK" component="org.lumen.projector/.KeyReceiver" />
+    <!-- The picture keys of the RS30 and X50 remotes (000d:3840 scancodes 172 PICTURE_MODE, 217 PRO_SETTING, 234 BRIGHTNESS,
+         000d:3843 172): the picture page, the professional settings, the light level (lumen-menu KeyPlaces). -->
+    <key keyCode="KEYCODE_TV_ZOOM_MODE" component="org.lumen.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_TIMER_PROGRAMMING" component="org.lumen.projector/.KeyReceiver" />
+    <key keyCode="KEYCODE_TV_NUMBER_ENTRY" component="org.lumen.projector/.KeyReceiver" />
     <!-- App keys = user-assignable slots 1..5 (BT 240, 230, 235 iQIYI, 144 bilibili, 134).
          The Z9X remote has slot 3 (iQIYI) and slot 4 (bilibili). -->
     <key keyCode="KEYCODE_TV_TERRESTRIAL_ANALOG" component="org.lumen.projector/.KeyReceiver" />

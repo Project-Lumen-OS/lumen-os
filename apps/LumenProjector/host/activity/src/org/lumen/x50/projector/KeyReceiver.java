@@ -11,12 +11,11 @@ import android.util.Log;
 import android.view.KeyEvent;
 
 import org.lumen.menu.LampOffKey;
-import org.lumen.menu.MenuRequest;
-import org.lumen.menu.MenuSpec;
 import org.lumen.menu.KeyTools;
 import org.lumen.projector.AfTipsOverlay;
 import org.lumen.projector.cec.HdmiWake;
 import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.panel.KeyPlaces;
 import org.lumen.projector.power.PowerKey;
 import org.lumen.projector.recents.RecentsActivity;
 import org.lumen.remote.LowBattery;
@@ -48,9 +47,8 @@ import org.lumen.voice.MicKey;
  *  - MEDIA_STEP_BACKWARD / FORWARD (stock RC_FOCUS_LEFT / RIGHT, IR FOCUS_LEFT / RIGHT): the overlay's LEFT / RIGHT
  *    (stock FocusAdjust takes the focus left / right keys like DPAD left / right): the overlay opens if needed and the
  *    lens moves nearer / farther while the key is held (Focuser: 1 / 0 at DOWN, 2 at UP).
- *  - TV_NETWORK (IR KEYSTONE, LENS): the menu on its keystone page.
- *  The places a remote key opens (TV_NETWORK, the picture keys below, the key actions of PanelReceiver) carry
- *  MenuRequest.key: BACK on that page closes the menu at once, as stock newsettings closes a page a key opened.
+ *  - TV_NETWORK (IR KEYSTONE, LENS) and the picture keys of the RS30 and X50 remotes: the page that lumen-menu KeyPlaces
+ *    names. BACK on it closes the menu at once, as stock newsettings closes a page a key opened.
  *  - SEARCH (voice F5): the voice assistant while the key is held, without a speech recogniser Lumen Home's search
  *    (lumen-voice MicKey, X50VoiceHost).
  *  - TV_SATELLITE_SERVICE (AMBIENT, stock screen saver key): the screen saver now (Lumen equivalent of Ambient mode).
@@ -63,16 +61,10 @@ import org.lumen.voice.MicKey;
  *    manager consumes it), a "remote battery low" notice at most once per 30 min.
  *  - STB_POWER (rs30-power: the XGIMI BT remotes' own power keys, stock KPPOWER 113 / SECONDARY_POWER 185): the
  *    core's PowerKey, also for a press that began asleep.
- *  - The RS30 remote's picture keys (B870C 000d:3840, LayerEditMenuKeys.kt of image-plan; keycodes no other layout
- *    of the image sends): TV_ZOOM_MODE (stock PICTURE_MODE 172, Settings image/mode) = the picture mode popup,
- *    TV_TIMER_PROGRAMMING (stock PRO_SETTING 217, image/mode_setting) = the professional settings page above the
- *    picture page (MenuRequest.PRO_PAGE, the place of the remote's Professional settings action), TV_NUMBER_ENTRY
- *    (stock BRIGHTNESS 234, brightness_misckey) = the light level bar ("lamp"; the card where the model has none).
- *    SHORTCUT_1 / SHORTCUT_2 (135 / 136, stock custom keys) stay unmapped.
  * Over LumenEyeGuard's cover, or when nobody can say what is in front ({@link EyeCover}), no key opens anything but the gear
  * the eye card ({@link EyeCardActivity}); the power key goes on as always. While the light is off the focus keys do nothing
  * (the shared LampOff rule). A key that began while the screen was off does nothing (EXTRA_BEGAN_FROM_NON_INTERACTIVE; the
- * power key's rule is told and drops it too).
+ * power key's rule is told and drops it too), but for the mic key, which opens the search without the voice.
  */
 public final class KeyReceiver extends BroadcastReceiver {
     private static final String EXTRA_BEGAN_FROM_NON_INTERACTIVE = "EXTRA_BEGAN_FROM_NON_INTERACTIVE";
@@ -95,7 +87,7 @@ public final class KeyReceiver extends BroadcastReceiver {
             PowerKey.on(c, e, beganAsleep);
             return;
         }
-        if (beganAsleep) return;
+        if (beganAsleep && e.getKeyCode() != KeyEvent.KEYCODE_SEARCH) return;
         EyeCover.Front front = EyeCover.front(c);
         if (front != EyeCover.Front.OPEN) {
             closed(c, e, front);
@@ -136,9 +128,6 @@ public final class KeyReceiver extends BroadcastReceiver {
             case KeyEvent.KEYCODE_MEDIA_STEP_FORWARD:
                 focusKey(c, e, e.getKeyCode() == KeyEvent.KEYCODE_MEDIA_STEP_BACKWARD ? Hal.FOCUS_NEAR : Hal.FOCUS_FAR);
                 return;
-            case KeyEvent.KEYCODE_TV_NETWORK:
-                if (up) openMenu(c, MenuRequest.key(MenuSpec.KEYSTONE));
-                return;
             case KeyEvent.KEYCODE_SEARCH:
                 MicKey.key(c, e, beganAsleep, FirstSetup.done(c));
                 return;
@@ -158,16 +147,9 @@ public final class KeyReceiver extends BroadcastReceiver {
                     TvFocus.toast(c, R.string.unavailable, false);
                 }
                 return;
-            case KeyEvent.KEYCODE_TV_ZOOM_MODE:
-                if (up) openMenu(c, MenuRequest.key(MenuSpec.PICTURE));
-                return;
-            case KeyEvent.KEYCODE_TV_TIMER_PROGRAMMING:
-                if (up) openMenu(c, MenuRequest.key(MenuRequest.PRO_PAGE));
-                return;
-            case KeyEvent.KEYCODE_TV_NUMBER_ENTRY:
-                if (up) openMenu(c, MenuRequest.key(MenuSpec.LAMP));
-                return;
             default:
+                String place = KeyPlaces.of(e.getKeyCode());
+                if (up && place != null) openMenu(c, place);
         }
     }
 
