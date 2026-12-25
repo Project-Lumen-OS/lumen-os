@@ -1,0 +1,2 @@
+# The class of the gmpf projectors (vendors/xgimi/hal/gmpf) that the MT9681 projector app takes.
+src/org/lumen/projector/picture/PictureModes.java

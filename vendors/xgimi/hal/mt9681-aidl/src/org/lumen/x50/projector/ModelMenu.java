@@ -1,0 +1,313 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.x50.projector;
+
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.ProjectorFeatures.LensSteps;
+import org.lumen.menu.ThreeDMode;
+import org.lumen.projector.picture.PictureModes;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.nio.charset.StandardCharsets;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Collection;
+import java.util.Collections;
+import java.util.EnumMap;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * What the stock menu of a model has: data of the model, never code. One vendor value names different modes on different
+ * stock trees (picture mode 1 is Standard on one and Movie on another), so no model takes anything from another tree.
+ *
+ * <p>The files hal/picture_modes.tsv ({@link PictureModes}: the picture modes and the colour temperatures) and hal/stock_rows.tsv of
+ * the model, or of its line, are assets of the projector app. A row of {@link #ROWS} is one fact:
+ *
+ * <pre>model codes TAB key TAB values      # codes and values with blanks between them; '#' starts a comment line</pre>
+ *
+ * <ul>
+ * <li>rows: the rows (menu ids) of this stock beyond {@link #FAMILY}
+ * <li>absent: the rows of the family that this stock does not have, or that Lumen cannot drive on it
+ * <li>picture.gamut, picture.3d: the options, in the order of the stock tree
+ * <li>traits: dolby_modes, the picture mode list has Dolby Vision Bright and Dark while Dolby Vision plays; original_frame, the motion
+ *     compensation offers the original frame; af_tips, the projector draws its own autofocus tips (focus event 336);
+ *     ai_contrast_in_hdr, the AI contrast switch stays in the menu while HDR plays
+ * <li>light, picture.iris, iris_f2_modes, lumens_mode.N: {@link StockLight}
+ * </ul>
+ *
+ * A code is ro.boot.xgimi.modelname. An image knows the models of its line; any other code reads as the first of them, without the
+ * light rows. Whether the eye row has the vendor modes and where the lens memory shows are said by the menu profile.
+ */
+final class ModelMenu {
+    static final String ROWS = "lumen_hal/stock_rows.tsv";
+
+    /**
+     * The picture rows that every stock tree of the family has: the image page, the aspect ratio of the HDMI page, the senior
+     * colour, and the colour and screen pages.
+     */
+    private static final List<FeatureId> FAMILY = List.of(FeatureId.PICTURE_MEMC, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_GAMUT,
+            FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_GAMMA, FeatureId.PICTURE_GAMMA_INDEX,
+            FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_AI_CONTRAST,
+            FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_RESET, FeatureId.PICTURE_RESET_ALL,
+            FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ASPECT, FeatureId.EYE_ELDER_COLOR,
+            FeatureId.PICTURE_WB, FeatureId.PICTURE_WB2, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_WB2_GREEN_GAIN,
+            FeatureId.PICTURE_WB2_BLUE_GAIN, FeatureId.PICTURE_WB2_RED_OFFSET, FeatureId.PICTURE_WB2_GREEN_OFFSET,
+            FeatureId.PICTURE_WB2_BLUE_OFFSET, FeatureId.PICTURE_WB2_RESET, FeatureId.PICTURE_WB11,
+            FeatureId.PICTURE_WB11_LEVEL, FeatureId.PICTURE_WB11_RED, FeatureId.PICTURE_WB11_GREEN,
+            FeatureId.PICTURE_WB11_BLUE, FeatureId.PICTURE_WB11_RESET, FeatureId.PICTURE_CC, FeatureId.PICTURE_CC_COLOR,
+            FeatureId.PICTURE_CC_HUE, FeatureId.PICTURE_CC_SATURATION, FeatureId.PICTURE_CC_LIGHTNESS,
+            FeatureId.PICTURE_CC_RESET, FeatureId.PICTURE_HDR, FeatureId.PICTURE_HDR_SCREEN_SIZE,
+            FeatureId.PICTURE_HDR_SCREEN_GAIN, FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE,
+            FeatureId.PICTURE_DV_SCREEN_GAIN, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_STYLE_FILTER);
+
+    private static final Set<String> TRAITS = Set.of("dolby_modes", "original_frame", "af_tips", "ai_contrast_in_hdr");
+
+    /** Without its data nothing is offered, read or sent. */
+    private static final ModelMenu NOTHING = new ModelMenu();
+
+    /** The models of this image by their codes, in the order of the file. */
+    private static volatile Map<String, ModelMenu> sModels = Collections.emptyMap();
+
+    private final PictureModes modes;
+    private final Set<FeatureId> extras = new LinkedHashSet<>();
+    private final List<FeatureId> absent;
+    private final List<String> gamuts;
+    /** The options of picture.3d. */
+    final List<String> threeD;
+    private final Set<String> traits;
+    final boolean dolbyModes;
+    /** The light rows, null for a model without them. */
+    final StockLight light;
+
+    private ModelMenu() {
+        this.modes = PictureModes.parse("");
+        this.absent = Collections.emptyList();
+        this.gamuts = this.threeD = Collections.emptyList();
+        this.traits = Collections.emptySet();
+        this.dolbyModes = false;
+        this.light = null;
+    }
+
+    private ModelMenu(PictureModes modes, Facts facts) {
+        this.modes = modes;
+        extras.addAll(FAMILY);
+        extras.addAll(facts.features("rows"));
+        this.absent = facts.features("absent");
+        this.gamuts = facts.words("picture.gamut", Arrays.asList(PictureSequences.GAMUT_TOKENS));
+        List<String> known = new ArrayList<>();
+        for (ThreeDMode m : ThreeDMode.values()) known.add(m.token);
+        this.threeD = facts.words("picture.3d", known);
+        this.traits = new LinkedHashSet<>(facts.words("traits", TRAITS));
+        this.dolbyModes = traits.contains("dolby_modes");
+        this.light = StockLight.of(facts);
+        facts.done();
+    }
+
+    /** Opens an asset of this app. */
+    interface Assets { InputStream open(String name) throws IOException; }
+
+    /**
+     * The app's start, before its providers can be asked. Throws for a table that is missing or wrong: the app then has no row that
+     * needs one, and every call behind those rows is refused.
+     */
+    static void load(Assets assets) throws IOException {
+        use(parse(text(assets, ROWS), PictureModes.parse(text(assets, PictureModes.ASSET))));
+    }
+
+    private static String text(Assets assets, String name) throws IOException {
+        try (InputStream in = assets.open(name)) {
+            return new String(in.readAllBytes(), StandardCharsets.UTF_8);
+        }
+    }
+
+    static void use(Map<String, ModelMenu> models) { sModels = Collections.unmodifiableMap(new LinkedHashMap<>(models)); }
+
+    /**
+     * The models that {@code rows} names. IllegalArgumentException for a row that is not codes, key and values, a key twice for one
+     * model, a key or a value that the app does not know, and light rows that do not fit together.
+     */
+    static Map<String, ModelMenu> parse(String rows, PictureModes modes) {
+        Map<String, Facts> facts = new LinkedHashMap<>();
+        String[] lines = rows.split("\n", -1);
+        for (int i = 0; i < lines.length; i++) {
+            String line = lines[i];
+            if (line.trim().isEmpty() || line.startsWith("#")) continue;
+            String[] w = line.split("\t", -1);
+            if (w.length != 3) throw new IllegalArgumentException(ROWS + ":" + (i + 1) + ": not model codes, key, values");
+            for (String code : w[0].split(" ")) facts.computeIfAbsent(code, Facts::new).put(w[1], w[2]);
+        }
+        Map<String, ModelMenu> out = new LinkedHashMap<>();
+        for (Map.Entry<String, Facts> e : facts.entrySet()) out.put(e.getKey(), new ModelMenu(modes, e.getValue()));
+        return out;
+    }
+
+    /** The rows of one model while they are read. */
+    static final class Facts {
+        private final String code;
+        private final Map<String, List<String>> values = new LinkedHashMap<>();
+
+        Facts(String code) { this.code = code; }
+
+        void put(String key, String value) {
+            List<String> l = Arrays.asList(value.split(" "));
+            if (l.contains("") || new LinkedHashSet<>(l).size() != l.size()) throw wrong(key + " " + value);
+            if (values.put(key, l) != null) throw wrong(key + " twice");
+        }
+
+        /** Takes the values of {@code key}, empty without such a row. */
+        List<String> words(String key) {
+            List<String> l = values.remove(key);
+            return l == null ? Collections.emptyList() : l;
+        }
+
+        List<String> words(String key, Collection<String> known) {
+            List<String> l = words(key);
+            for (String v : l) if (!known.contains(v)) throw wrong(key + " " + v);
+            return l;
+        }
+
+        List<FeatureId> features(String key) {
+            List<FeatureId> out = new ArrayList<>();
+            for (String id : words(key)) {
+                FeatureId f = FeatureId.known(id);
+                if (f == null) throw wrong(key + " " + id);
+                out.add(f);
+            }
+            return Collections.unmodifiableList(out);
+        }
+
+        List<Integer> numbers(String key) {
+            List<Integer> out = new ArrayList<>();
+            for (String v : words(key)) {
+                if (!v.matches("[0-9]{1,3}")) throw wrong(key + " " + v);
+                out.add(Integer.valueOf(v));
+            }
+            return out;
+        }
+
+        /** The N of the keys {@code prefix}N that nobody took yet. */
+        List<Integer> numbered(String prefix) {
+            List<Integer> out = new ArrayList<>();
+            for (String k : values.keySet()) if (k.matches(java.util.regex.Pattern.quote(prefix) + "[0-9]{1,3}")) out.add(Integer.valueOf(k.substring(prefix.length())));
+            return out;
+        }
+
+        /** Every key was one that the app knows. */
+        void done() { if (!values.isEmpty()) throw wrong("unknown key " + values.keySet()); }
+
+        IllegalArgumentException wrong(String what) { return new IllegalArgumentException(ROWS + ": " + code + ": " + what); }
+    }
+
+    /** The menu of a model that the tables name, null for any other code. */
+    static ModelMenu known(String bootModel) { return bootModel == null ? null : sModels.get(bootModel.trim()); }
+
+    /** The menu of a model; any other code reads as the first model of the image, whose light rows it does not get ({@link StockLight#of}). */
+    static ModelMenu of(String bootModel) {
+        ModelMenu m = known(bootModel);
+        if (m != null) return m;
+        for (ModelMenu first : sModels.values()) return first;
+        return NOTHING;
+    }
+
+    /** Is {@code token} one of this model's stock colour temperatures? */
+    boolean colorTemp(String token) { return colorTempWire(token) != null; }
+
+    /** The vendor's light-source mode of a colour temperature, null for one that this model does not have. */
+    Integer colorTempWire(String token) { return modes.wire(FeatureId.PICTURE_COLOR_TEMP, token); }
+
+    /** The colour temperature of a light-source mode, null for a mode that this model's tree does not name. */
+    String colorTempToken(int wire) { return modes.token(FeatureId.PICTURE_COLOR_TEMP, wire); }
+
+    /** Is {@code token} one of this model's stock colour gamuts? */
+    boolean gamut(String token) { return gamuts.contains(token); }
+
+    /** The rows of the family that this model does not have. */
+    List<FeatureId> absent() { return absent; }
+
+    /**
+     * The motors that the network API steps (ProjectorFeatures.LensSteps), as the app's screens move them: the focus, and with the zoom
+     * row the zoom and the lens shift, the two pages of the stock screen zoom_and_optical_shift. The screen displacement of the
+     * RS30 (zoom.move) stands beside it and moves the picture in the panel and the head, not the lens.
+     */
+    Set<String> lensMotors() {
+        Set<String> out = new LinkedHashSet<>();
+        out.add(LensSteps.FOCUS);
+        if (this != NOTHING && !absent.contains(FeatureId.ZOOM)) Collections.addAll(out, LensSteps.ZOOM, LensSteps.SHIFT);
+        return out;
+    }
+
+    /**
+     * Has {@code bootModel} no {@code row} of the family? The screens outside the menu ask here: a row that the model does not have
+     * opens nothing and sends nothing (the Dangbei G0153: no corners, no lens, no projection page).
+     */
+    static boolean lacks(String bootModel, FeatureId row) { return of(bootModel).absent.contains(row); }
+
+    /** The vendor calls of a capability, by the vendor's method names (as the allow list has them): what {@link #NO_CALLS} refuses. */
+    static final Map<FeatureId, List<String>> CALLS_OF = new EnumMap<>(FeatureId.class);
+    /**
+     * The capabilities whose vendor calls a model never sends, whoever asks: refused before the lookup of the service. Not proven on the
+     * Dangbei G0153, whose own files nobody has read: zoom and lens shift, the projection modes, the four corners and the keystone
+     * reset. This is a rule of safety, so it stands here and not in the tables. A row that is only hidden in a menu keeps its
+     * calls: the stock of that model sends them.
+     */
+    static final Map<String, List<FeatureId>> NO_CALLS = Map.of("G0153", List.of(FeatureId.ZOOM, FeatureId.PROJECTION_MODE,
+            FeatureId.PROJECTION_REAR, FeatureId.KEYSTONE_MANUAL, FeatureId.KEYSTONE_RESTORE));
+
+    static {
+        CALLS_OF.put(FeatureId.ZOOM, Arrays.asList("zoomControl", "zoomStart", "zoomFinish", "setOpticalZoomStep",
+                "setDigitalZoomStep", "getZoomStepRange", "getCurrentZoomStep2", "SetOpticalZoomLimitStep",
+                "GetCurrentZoomLimitStep", "setTiltShiftMove", "getTiltShiftMovePositionPercentage",
+                "getTiltShiftCurPositionInfo", "setTiltShiftKstAlgInfo", "setTiltShiftCompensation",
+                "getShiftProfessionalMode", "getUitiltShiftSwithStatus", "setPushPullScreenState"));
+        CALLS_OF.put(FeatureId.PROJECTION_MODE, Arrays.asList("getProjectorPutMode", "setProjectorPutMode"));
+        CALLS_OF.put(FeatureId.PROJECTION_REAR, Arrays.asList("getAutoReverse", "setAutoReverse"));
+        CALLS_OF.put(FeatureId.KEYSTONE_MANUAL, Arrays.asList("getCorrectKeystoneFullPiont", "setCorrectKeystoneFullPiont",
+                "checkTrapezoidCoordinate"));
+        CALLS_OF.put(FeatureId.KEYSTONE_RESTORE, Arrays.asList("correctKeystoneReset"));
+    }
+
+    /** Does {@code bootModel} refuse the vendor call {@code vendorMethod} ({@link #NO_CALLS})? */
+    static boolean refusesCall(String bootModel, String vendorMethod) {
+        if (bootModel == null) return false;
+        for (FeatureId f : NO_CALLS.getOrDefault(bootModel.trim(), Collections.emptyList())) {
+            if (CALLS_OF.get(f).contains(vendorMethod)) return true;
+        }
+        return false;
+    }
+
+    /** The rows of the family and this model's own. */
+    Set<FeatureId> extras() { return Collections.unmodifiableSet(extras); }
+
+    /**
+     * The motion compensation offers the original frame, on every firmware. The unit's stock feature real_cinema_mode only picks
+     * the sequence (RealCinema.timingStep).
+     */
+    boolean originalFrame() { return traits.contains("original_frame"); }
+
+    boolean afTips() { return traits.contains("af_tips"); }
+
+    boolean aiContrastInHdr() { return traits.contains("ai_contrast_in_hdr"); }
+
+    /** Is {@code f} one of this model's rows (Gmpf refuses their calls everywhere else)? */
+    boolean has(FeatureId f) { return extras.contains(f); }
+
+    /** The vendor ids of the picture modes, in the stock order. */
+    int[] pictureModes() { return modes.wires(FeatureId.PICTURE_MODE); }
+
+    List<String> pictureTokens() { return modes.tokens(FeatureId.PICTURE_MODE); }
+
+    boolean offered(int id) { return pictureToken(id) != null; }
+
+    /** The vendor id of a picture mode, -1 for one that this model does not have. */
+    int pictureId(String token) {
+        Integer id = modes.wire(FeatureId.PICTURE_MODE, token);
+        return id == null ? -1 : id;
+    }
+
+    /** The picture mode of a vendor id, null for one that this model's list does not have (never the raw number). */
+    String pictureToken(int id) { return modes.mode(id); }
+}

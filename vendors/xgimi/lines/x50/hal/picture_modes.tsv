@@ -1,0 +1,18 @@
+# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
+# Source: the stock settings app of the X50 Ultra and Ultra Max (trees settings_tree_product_dianapro / dianamax), node image_mode_4_state,
+# each value the node's "other" id in res raw/picture. IMAX Enhanced: only for IMAX Enhanced and HDR10 pictures. Left out: performance
+# 5 (stock asks first with its overheating warning and a switch of the brightness boost), HDR Vivid 26 (HDR Vivid pictures only)
+# and the two Dolby Vision modes (stock_rows.tsv, dolby_modes).
+picture.mode	ai	10	image_mode_ai
+picture.mode	sport	9	image_mode_sport
+picture.mode	soft	24	image_mode_soft_athena
+picture.mode	imax	2	image_mode_imax_enhanced
+picture.mode	filmmaker	27	picture_filmmaker_mode
+picture.mode	isf_day	38	image_mode_isf_light
+picture.mode	isf_night	39	image_mode_isf_night
+picture.mode	color_accuracy	29	image_mode_prof_color_accuracy
+picture.mode	office	25	image_mode_office_platform_9270
+picture.color_temp	standard	0	image_mode_4_color_temp_diana
+picture.color_temp	movie	16	image_mode_4_color_temp_diana
+picture.color_temp	d65	24	image_mode_4_color_temp_diana

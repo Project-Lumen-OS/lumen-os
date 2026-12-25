@@ -84,9 +84,9 @@ G/apps/core/lumen-light-rules/src/org/lumen/aipq/DynamicLight.java
 S/IrisLight.java
 S/UnitLaserTables.java
 G/apps/core/lumen-control/src/org/lumen/control/vcontrol/Json.java
-S/StockIrisLight.java
 S/X50MenuTokens.java
 S/ModelMenu.java
+G/vendors/xgimi/hal/gmpf/src/org/lumen/projector/picture/PictureModes.java
 S/StockLight.java
 S/ThreeDHal.java
 S/HdmiInfo.java

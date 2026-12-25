@@ -177,6 +177,7 @@ public final class ColorTest {
     }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         appDir = a[0];
         String src = new String(Files.readAllBytes(Paths.get(a[0], "src/org/lumen/x50/projector/GmpfCall.java")), StandardCharsets.UTF_8);
         Matcher m = Pattern.compile("\\n    ([A-Z0-9_]+)\\(GmpfIface\\.\\w+, HalCodes\\.\\w+, \"\\w+\", \"([^\"]*)\"\\)").matcher(src);

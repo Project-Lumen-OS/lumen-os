@@ -28,8 +28,7 @@ final class X50ProPictureRows extends X50Rows {
     void readRows(MenuState.Builder b) {
         ProPictureHal p = env.pro;
         if (has(FeatureId.PICTURE_COLOR_TEMP)) {
-            String[] own = env.menu.colorTemps();
-            read(b, x -> x.put(FeatureId.PICTURE_COLOR_TEMP, ProPictureSequences.colorTempRead(p, own)));
+            read(b, x -> x.put(FeatureId.PICTURE_COLOR_TEMP, ProPictureSequences.colorTempRead(p, env.menu)));
         }
         if (has(FeatureId.PICTURE_COLOR_OPT) || has(FeatureId.PICTURE_LOCAL_CONTRAST)) {
             read(b, x -> {
@@ -101,7 +100,7 @@ final class X50ProPictureRows extends X50Rows {
                 if (!env.menu.colorTemp(value)) throw new IllegalArgumentException("colour temperature " + value);
                 int mode = hal.pictureMode();
                 if (!ProPictureSequences.colorTempAllowed(mode)) return Result.refused(R_NOT_OFFICE, readNow());
-                return check(value.equals(ProPictureSequences.colorTempSet(p, value, env.menu.colorTemps())));
+                return check(value.equals(ProPictureSequences.colorTempSet(p, value, env.menu)));
             }
             case PICTURE_COLOR_OPT: {
                 boolean want = onOff(value);

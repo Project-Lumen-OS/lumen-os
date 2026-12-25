@@ -163,6 +163,7 @@ public final class Rs30RowsTest {
     }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         memc();
         gamut();
         switches();

@@ -27,7 +27,7 @@ import java.util.Set;
  * a tester's X50 Ultra gives f/5.5 5, f/7 7 over all zoom segments). No readable tables: the option is not offered and the
  * stock lock stays. A level kept above the top of the stop on screen (the other stop's top is higher, a level of an
  * older build) is lowered to it. Only in a picture mode whose lumens mode (the vendor's pick of the table:
- * StockIrisLight, the model's xgimipq.db) has tables on this unit ({@link #free}): in any other (performance, PC, office,
+ * StockLight.lumensMode, the model's xgimipq.db) has tables on this unit ({@link #free}): in any other (performance, PC, office,
  * a mode the data does not name) the vendor's 10 stays and the row is held, as stock.
  *
  * <p>With the option on Lumen keeps ONE user level for the narrow stops:
@@ -58,7 +58,7 @@ final class IrisLight {
     private static volatile PictureHold.Store sStore;
     /** The top level of this model at f/5.5 and at f/7 ({@link #offer}), 0 = no table. */
     private static volatile int sTop55, sTop70;
-    /** This model (its picture modes' lumens modes, StockIrisLight.lumensMode); null = none. */
+    /** This model (its picture modes' lumens modes, StockLight.lumensMode); null = none. */
     private static volatile String sModel;
     /** The lumens modes with tables on this unit (UnitLaserTables.modes); empty = none. */
     private static volatile Set<Integer> sModes = Collections.emptySet();
@@ -125,8 +125,8 @@ final class IrisLight {
 
     private static boolean tabled(Hal h) throws Exception {
         int picture = h.pictureMode();
-        String m = sModel;
-        return m != null && sModes.contains(StockIrisLight.lumensMode(m, picture));
+        StockLight l = StockLight.of(sModel);
+        return l != null && sModes.contains(l.lumensMode(picture));
     }
 
     static boolean open(int iris) {

@@ -56,6 +56,7 @@ public final class SoundRowsTest {
     static final String[] DEVICES = FamilyModels.DEVICES;
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         sequences();
         tokens();
         for (String m : MODELS) adapter(m);

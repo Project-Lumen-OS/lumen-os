@@ -26,6 +26,7 @@ public final class SystemRowsTest {
     }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         File gsi = new File(a[0]);
         // every model of the registry but the system gaps of test/family_gaps.tsv
         for (String[] m : FamilyModels.of("system")) adapter(m[1]);

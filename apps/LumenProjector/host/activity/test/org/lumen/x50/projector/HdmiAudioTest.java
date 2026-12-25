@@ -80,6 +80,7 @@ public final class HdmiAudioTest {
     }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         sequences();
         gameSpeed();
         rules();

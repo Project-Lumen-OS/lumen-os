@@ -6,6 +6,8 @@
 //                    geometry (core/geometry): the rules of keystone, zoom and motors, all plain Java
 //                    StereoRunTest: 3D from the pick to the end of its video
 //                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu
+//                    ModelMenuTest: what the MT9681 projectors take from the tables of their model; StockTablesTest: the tables of each
+//                    of them against its finished menu
 //                    game (core/game): the rules of the game mode against vendors that record their calls
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
 //                    gmpf families (HidlMenuRules, HbMenuGates, Play6MenuGates)
@@ -15,6 +17,7 @@
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    PanelReceiverTest: where a menu request leads on the MT9681 family; SerialPortTest: what a command of its
 //                    serial port writes; X50KeySleepTest: how it sleeps; X50MenuPagesTest: its own page
+//                    ModelGuardTest: what its vendor client refuses on a model without the row
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    GeometryActivityTest: when a page of the MT9681 family may open, and how long it has the motors
@@ -67,6 +70,11 @@ tasks.named<Test>("test") {
     lumen.readsTree(this, "devices", "vendors/xgimi/lines")
 }
 
+// the tables of the MT9681 models
+lumen.classes("main", listOf("apps/LumenProjector/host/activity/src", "apps/LumenProjector/core/src", "apps/core/lumen-menu/src", "apps/core/lumen-light-rules/src",
+    "apps/core/lumen-hdmi/src", "apps/core/lumen-audio/src", "apps/core/lumen-control/src", "vendors/xgimi/modules/lumen-aipq/src", "vendors/xgimi/modules/lumen-hal/src", "vendors/xgimi/hal/mt9681-aidl/src", "vendors/xgimi/hal/gmpf/src").map(lumen.gsi::resolve),
+    "org/lumen/x50/projector/ModelMenu.java", "org/lumen/x50/projector/X50ThreeD.java")
+
 // the cards and the power key reach the menu, and the menu reaches into most of the shared modules
 val core = lumen.gsi.resolve("apps/LumenProjector/core")
 val host = lumen.gsi.resolve("apps/LumenProjector/host/activity")
@@ -76,7 +84,7 @@ lumen.androidClasses(plain + core.resolve("src")
     "org/lumen/projector/eye/EyeKeys.java", "org/lumen/projector/power/LevelLoan.java",
     "org/lumen/projector/panel/PlacementRows.java", "org/lumen/projector/geometry/OwedStore.java", "org/lumen/x50/projector/PanelReceiver.java", "org/lumen/x50/projector/X50Serial.java",
     "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
-    "org/lumen/x50/projector/GeometryActivity.java")
+    "org/lumen/x50/projector/GeometryActivity.java", "org/lumen/x50/projector/Gmpf.java")
 val res = (modules + core + host).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.resourceNames("org.lumen.projector", *res)
 lumen.resourceNames("org.lumen.x50.projector", *res)

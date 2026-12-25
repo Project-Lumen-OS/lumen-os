@@ -1,0 +1,17 @@
+# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
+# Source: the stock settings app of the AURA 3 Max (tree settings_tree_product_oscar, V1.3.1), node image_mode_4_state, each value the node's
+# "other" id in res raw/picture. Left out: HDR Vivid (a signal's own mode) and the two Dolby Vision modes (stock_rows.tsv, dolby_modes).
+picture.mode	ai	10	image_mode_ai
+picture.mode	sport	9	image_mode_sport
+picture.mode	color_accuracy	29	image_mode_prof_color_accuracy
+picture.mode	cinema	7	image_mode_cinema
+picture.mode	gorgeous	0	image_mode_gorgeous
+picture.mode	filmmaker	27	picture_filmmaker_mode
+picture.mode	imax	2	image_mode_imax_enhanced
+picture.mode	office	25	image_mode_office_platform_9270
+picture.mode	performance	5	image_mode_performance
+picture.color_temp	standard	0	image_mode_4_color_temp_oscar
+picture.color_temp	movie	16	image_mode_4_color_temp_oscar
+picture.color_temp	d65	24	image_mode_4_color_temp_oscar
+picture.color_temp	fresh	17	image_mode_4_color_temp_oscar

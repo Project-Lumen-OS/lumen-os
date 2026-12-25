@@ -44,6 +44,7 @@ public final class X50PictureNowTest {
      * list has it, HDR Vivid (in no list of this family), the game picture on HDMI, and Other for everything else.
      */
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig("G0111", new Rs30RowsTest.FakePicture(), new ProPictureTest.FakePro(),
                 new ColorTest.FakeColor(), "", X50PictureNowTest::withUserModes);
         ok("the unit offers user modes", r.f.implemented().contains(FeatureId.PICTURE_CUSTOM_NEW));
@@ -74,7 +75,7 @@ public final class X50PictureNowTest {
         c.hdrType = 2;
         c.dvMode = 1;
         ok("card: Dolby Vision names its own mode", "dv_dark".equals(X50PictureNow.read(r.hal, r.hdmi, c, mm, r.host.users).token));
-        ok("card: a model without Dolby Vision modes does not ask", "other".equals(X50PictureNow.read(r.hal, r.hdmi, c, ModelMenu.MIRA, new HashSet<>()).token));
+        ok("card: a model without Dolby Vision modes does not ask", "other".equals(X50PictureNow.read(r.hal, r.hdmi, c, ModelMenu.of("G0109"), new HashSet<>()).token));
         CHECK.done();
     }
 }

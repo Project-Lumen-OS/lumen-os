@@ -12,7 +12,7 @@ import java.util.function.Function;
  * "1", off when the key is absent or the file cannot be read (stock's default "0").
  *
  * <p>The stock motion compensation row offers the original frame on every tree of the family that has it
- * (image_mode_motion_compensation_v4, picture.json map 4; ModelMenu.ORIGINAL_FRAME), whatever this feature says. It
+ * (image_mode_motion_compensation_v4, picture.json map 4; ModelMenu.originalFrame), whatever this feature says. It
  * decides only the sequence (PictureViewModel MOTION_COMPENSATION_ACTION_V4, the same code in the X50 and the TITAN
  * newsettings of v1.2.99 and v1.3.38, PictureSequences.originalWrite): on, the originalFrameMode mutex and
  * toggleFDBoost(0, 1) alone (the X50 Ultra and Ultra Max, the RS30 Ultra Max, the TITANs from v1.3.38); off, the same

@@ -287,7 +287,7 @@ public final class KeyReceiver extends BroadcastReceiver {
      * beta32). Every other model keeps the short notice; the projector shows its autofocus card on its own events.
      */
     static void focusNotice(Context c) {
-        if (ModelMenu.AF_TIPS.contains(ModelMenu.of(App.bootModel()))) AfTipsOverlay.started(c);
+        if (ModelMenu.of(App.bootModel()).afTips()) AfTipsOverlay.started(c);
         else TvFocus.toast(c, R.string.focusing, false);
     }
 

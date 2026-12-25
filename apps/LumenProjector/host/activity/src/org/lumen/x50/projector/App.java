@@ -73,6 +73,11 @@ public final class App extends Application implements org.lumen.about.AboutHost 
     @Override protected void attachBaseContext(android.content.Context base) {
         super.attachBaseContext(base);
         mQuiet = org.lumen.core.android.RollbackWatch.first(this);
+        try {
+            ModelMenu.load(getAssets()::open);   // what the stock of this model has; the providers answer from it
+        } catch (Exception e) {
+            Log.e(TAG, "the tables of the model cannot be read, its picture and light rows stay off", e);
+        }
     }
 
     @Override public void onCreate() {

@@ -363,67 +363,8 @@ final class Sequences {
 
     // ------------------------------------------------------------------ picture page
 
-    /**
-     * The picture modes the X50 stock offers for SDR / HDR / HDR10 pictures (Home, apps and HDMI), in its order: the
-     * X50 settings tree (newsettings res raw/settings_tree_product_dianapro, ro.product.name Product_dianapro) node
-     * image_mode_4_state with each node's "other" id from res raw/picture: AI 10, sport 9, soft 24, IMAX Enhanced 2
-     * (offered for IMAX Enhanced and HDR10 pictures only, its support list), Filmmaker 27, ISF day 38, ISF night 39,
-     * colour accuracy 29, office 25. Left out: performance 5 (stock asks first with its overheating warning and a
-     * brightness-boost switch), HDR Vivid 26 (HDR Vivid pictures only) and the two Dolby Vision modes (separate Dolby
-     * path).
-     */
-    static final int[] PICTURE_MODES = {10, 9, 24, 2, 27, 38, 39, 29, 25};
-
     /** The vendor id of the stock performance picture mode (res raw/picture "图像模式-性能(5)"). */
     static final int PERFORMANCE_MODE = 5;
-
-    /**
-     * The RS30 Ultra Max's picture modes for SDR / HDR / HDR10 pictures, in its order: settings_tree_product_athena35ultramax
-     * node image_mode_4_state with each node's "other" id from res raw/picture: AI 10, sport 9, IMAX Enhanced 2, movie 1
-     * (image_mode_movice_v3), colour accuracy 29, bright 40 (image_mode_light_athena3), performance 5
-     * (image_mode_performance, hide_lumens_performance=false). Stock asks first with its plain overheating warning
-     * (PictureRepository.choiceImageModeWithWarning: G0155 feature.xml support_brightness_boost=0, so no Boost switch and
-     * no Boost held by the vendor), then sends the same setPictureMode as for any mode (Mt9681Features.question). Left out
-     * as on the X50: HDR Vivid 26 and the two Dolby Vision modes.
-     */
-    static final int[] RS30_PICTURE_MODES = {10, 9, 2, 1, 29, 40, PERFORMANCE_MODE};
-
-    /**
-     * The Dangbei S9 Ultra Max's (G0153) picture modes for SDR / HDR / HDR10 pictures, in its order:
-     * settings_tree_product_optimusprime node image_mode_4_state (newsettings of its stock v6.9.26, a user report,
-     * apps/core/lumen-menu/test/stock/picture_image.json) with each node's "other" id from res raw: AI 10,
-     * movie 1 (image_mode_movice_v3_db), sport 9, colour accuracy 29, bright 40 (image_mode_brights_db), performance 5.
-     * No IMAX Enhanced (its feature.xml support_imax false); Dangbei's picture master 37 has no Lumen row; the two Dolby
-     * Vision modes are left out as on the RS30.
-     */
-    static final int[] G0153_PICTURE_MODES = {10, 1, 9, 29, 40, PERFORMANCE_MODE};
-
-    /**
-     * MIRA 4K and 4K Pro (settings_tree_product_bollywood / bollywoodpro, v1.3.1): image_mode_4_state with each node's
-     * "other" id from res raw/picture: AI 10, sport 9, cinema 29 (image_mode_cinema_bollywood), gorgeous 0, eye care 41
-     * (image_mode_keep_eye), office 25 (image_mode_office_platform_9270), performance 5. Left out as on the X50: HDR Vivid
-     * (a signal's own mode). No Dolby Vision modes (feature.xml support_dolby_vision false).
-     */
-    static final int[] MIRA_PICTURE_MODES = {10, 9, 29, 0, 41, 25, PERFORMANCE_MODE};
-
-    /**
-     * AURA 3 Max (settings_tree_product_oscar, v1.3.1): AI 10, sport 9, colour accuracy 29 (image_mode_prof_color_accuracy),
-     * cinema 7 (image_mode_cinema), gorgeous 0, Filmmaker 27, IMAX Enhanced 2, office 25, performance 5. Left out as on
-     * the X50: HDR Vivid (a signal mode); the two Dolby Vision modes follow ModelMenu.dolbyModes.
-     */
-    static final int[] AURA_PICTURE_MODES = {10, 9, 29, 7, 0, 27, 2, 25, PERFORMANCE_MODE};
-
-    /**
-     * The TITAN Noir Pro's (H0062) picture modes for SDR / HDR / HDR10 pictures, in its order: the overseas tree
-     * settings_tree_product_dianahypro (ro.product.name Product_dianahypro, the same tree in V1.2.54, V1.2.99 and the
-     * X50 1.2.64 build) node image_mode_4_state with each node's "other" id from res raw/picture: standard 35
-     * (image_mode_standard_hw), movie 29 (image_mode_movie_oversea_xw: the id the X50 tree names colour accuracy),
-     * sport 9, Filmmaker 27, IMAX Enhanced 2, ISF day 38, ISF night 39, performance 5 (image_mode_performance, behind the stock
-     * overheating warning as on the RS30; the stock dialog's Boost switch is not ported, the X50 family has no Boost
-     * step). Left out as on the X50: the two Dolby Vision modes (Dolby pictures only, ModelMenu.dolbyModes). The tree has no AI, soft, colour accuracy, office or HDR Vivid mode
-     * (stock analysis).
-     */
-    static final int[] TITAN_PICTURE_MODES = {35, 29, 9, 27, 2, 38, 39, PERFORMANCE_MODE};
 
     /** X50 picture modes in which the vendor refuses the dynamic black enhancement: PC 6, office 25, HDR Vivid 26. */
     static final int[] NO_DYNAMIC_BLACK_MODES = {6, 25, 26};

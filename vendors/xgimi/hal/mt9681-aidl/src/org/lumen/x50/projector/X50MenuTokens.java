@@ -60,12 +60,6 @@ final class X50MenuTokens {
      * iris' f/3.5 and f/5.0 = 35 and 50).
      */
     static final String[] IRIS_TOKENS = {"dynamic", "f2", "f3", "f4", "f5_5", "f7", "f3_5", "f5"};
-    /** The iris options in the map order of the stock tree node picture_iris_ring_adjustment_diana (X50, TITAN). */
-    static final String[] IRIS_DIANA = {"dynamic", "f2", "f3", "f4", "f5_5", "f7"};
-    /** The iris options in the map order of picture_iris_ring_adjustment_athena3ultramax (RS30): dynamic last. */
-    static final String[] IRIS_ATHENA3_ULTRA_MAX = {"f2", "f3", "f4", "f5_5", "f7", "dynamic"};
-    /** The single iris of picture_iris_ring_adjustment_athena3 (RS30 Ultra G0170) in its map order: dynamic last. */
-    static final String[] IRIS_ATHENA3 = {"f2", "f3_5", "f5", "dynamic"};
 
     static int irisValue(String token) {
         for (int i = 0; i < IRIS_TOKENS.length; i++) if (IRIS_TOKENS[i].equals(token)) return Sequences.IRIS_LEVELS[i];

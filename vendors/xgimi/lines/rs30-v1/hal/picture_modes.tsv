@@ -1,0 +1,19 @@
+# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
+# Source: the stock settings app of the old line, newsettings 6.03.00.58 of V1.1.47 (trees settings_tree_product_athena3pro, athena3promax,
+# athena3ultra, athena3ultramax),
+# node image_mode_4_state, each value the node's "other" id in res raw/picture. 1 is Movie here, and 40 is named office: only
+# a picture mode, with none of the locks of the office mode.
+# Performance is behind the stock overheating warning. Left out: HDR Vivid 26 and
+# the two Dolby Vision modes (stock_rows.tsv, dolby_modes).
+picture.mode	ai	10	image_mode_ai
+picture.mode	sport	9	image_mode_sport
+picture.mode	imax	2	image_mode_imax_enhanced
+picture.mode	movie	1	image_mode_movice_v3
+picture.mode	color_accuracy	29	image_mode_prof_color_accuracy
+picture.mode	office	40	image_mode_office_athena3
+picture.mode	performance	5	image_mode_performance
+picture.color_temp	standard	0	image_mode_4_color_temp_athena3
+picture.color_temp	movie	16	image_mode_4_color_temp_athena3
+picture.color_temp	d65	24	image_mode_4_color_temp_athena3
+picture.color_temp	warm	17	image_mode_4_color_temp_athena3

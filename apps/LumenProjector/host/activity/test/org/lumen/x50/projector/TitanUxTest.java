@@ -29,6 +29,7 @@ public final class TitanUxTest {
     static void ok(String what, boolean v) { CHECK.ok(what, v); }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         keep();
         moduleCaps();
         moduleFeed();
@@ -1400,7 +1401,7 @@ public final class TitanUxTest {
 
     /**
      * Turn off Original frame rate in 3D (org.lumen.aipq.ThreeDOriginalFrame over PictureSequences.frame3d): the row where
-     * the model has 3D and its motion compensation offers the original frame (ModelMenu.ORIGINAL_FRAME), off by default =
+     * the model has 3D and its motion compensation offers the original frame (ModelMenu.originalFrame), off by default =
      * stock: the vendor starts no 3D on the original frame's timing and Lumen writes nothing. On: a 3D pick sets motion
      * compensation Off with the row's own 160(0, 0) and 31(0, 0) before the 3D call and 3D starts; its end (Off, the video
      * watch, the vendor, another input, a restart) gives the original frame back with 160(0, 1). The user's own motion
@@ -1592,7 +1593,7 @@ public final class TitanUxTest {
         String at = m + (firmware.isEmpty() ? "" : " " + firmware) + ", original frame in 3D: ";
         FeatureId row = FeatureId.PICTURE_NATIVE_FPS_OFF_3D, memc = FeatureId.PICTURE_MEMC;
         Set<FeatureId> impl = r.f.implemented();
-        boolean has = ModelMenu.ORIGINAL_FRAME.contains(ModelMenu.of(m)) && impl.contains(FeatureId.PICTURE_3D)
+        boolean has = ModelMenu.of(m).originalFrame() && impl.contains(FeatureId.PICTURE_3D)
                 && impl.contains(memc);
         ok(at + "the row " + (has ? "is" : "is not") + " the model's (3D and the original frame)", impl.contains(row) == has);
         if (!has) {
@@ -1761,7 +1762,7 @@ public final class TitanUxTest {
     /**
      * Allow original frame rate in game mode (org.lumen.aipq.GameOriginalFrame over PictureSequences.frame3d,
      * X50GameFrame): the Game page row where the model's motion compensation offers the original frame (ModelMenu
-     * ORIGINAL_FRAME; the TITAN v1.2.99 adds the stock timing step, RealCinema.timingStep), off by default = stock: game
+     * originalFrame; the TITAN v1.2.99 adds the stock timing step, RealCinema.timingStep), off by default = stock: game
      * mode loads the game picture's own value (off) and Lumen
      * reads nothing. On: the user's original frame seen outside game mode (the game mode row's write looks first) goes
      * into the game picture with 160(0, 1) once game mode runs (X50GameAuto's re-send moment); game mode ending needs no
@@ -1777,7 +1778,7 @@ public final class TitanUxTest {
         String at = m + (firmware.isEmpty() ? "" : " " + firmware) + ", original frame in game mode: ";
         FeatureId row = FeatureId.GAME_NATIVE_FPS;
         Set<FeatureId> impl = r.f.implemented();
-        boolean has = ModelMenu.ORIGINAL_FRAME.contains(ModelMenu.of(m)) && impl.contains(FeatureId.PICTURE_MEMC)
+        boolean has = ModelMenu.of(m).originalFrame() && impl.contains(FeatureId.PICTURE_MEMC)
                 && impl.contains(FeatureId.GAME_MODE);
         ok(at + "the row " + (has ? "is" : "is not") + " this unit's (game mode and the original frame)", impl.contains(row) == has);
         if (!has) {

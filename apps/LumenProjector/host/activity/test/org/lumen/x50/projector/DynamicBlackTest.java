@@ -44,6 +44,7 @@ public final class DynamicBlackTest {
     }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         File gsi = new File(a[0]);
         firmware();
         features();

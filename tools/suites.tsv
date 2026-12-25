@@ -101,7 +101,6 @@ image-lumen-carry-mutate	mutants	-	vendors/xgimi/image/test/lumen_carry_mutate.s
 image-test-play6-early-mik	test	-	vendors/xgimi/image/test/test_play6_early_mik.sh
 image-vendor-fast-connect	test	-	vendors/xgimi/image/test/vendor_fast_connect_test.sh
 installer-ps1-parity	test	-	tools/devices/test/installer_ps1_parity.py
-iris-light-models	test	-	tools/devices/test/iris_light_models.py
 kernel-lumen-port	test	program:cc	vendors/xgimi/kernel/lumen_port/test/run.sh
 kernel-lumen-port-mutate	mutants	program:cc	vendors/xgimi/kernel/lumen_port/test/mutate.sh
 keyboard	test	-	apps/keyboard/test/run.sh

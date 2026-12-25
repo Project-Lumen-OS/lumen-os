@@ -275,7 +275,7 @@ public final class ProjectorTest {
         // t14 picture page and the angle dialog calls
         int picMode = 10;
         /** the model whose picture modes the vendor takes (Gmpf's guard: ModelMenu.of the boot model) */
-        ModelMenu menu = ModelMenu.X50;
+        ModelMenu menu = ModelMenu.of("G0111");
         /** reads of 34 that still report the old mode after a 33 (t14 live: 29 shown twice); -1 = the vendor refuses */
         int picLag = 0;
         int picOld = -1;
@@ -455,6 +455,7 @@ public final class ProjectorTest {
     }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         File app = new File(a[0]);
         sequences();
         focusHold();
@@ -604,8 +605,8 @@ public final class ProjectorTest {
         ok("no Boost step: light send 3 = 6(3), read back, 152 never read", Sequences.lightSend(f, 3, false) == 3
                 && f.log.equals(List.of("setDlpLumensLevel(3)", "getDlpLumensLevel()")));
         f.lensDisp = 0;
-        ok("the Boost step: the X50 yes, the RS30 no (StockLight)", StockLight.X50.boost
-                && !StockLight.RS30_IRIS.boost && !StockLight.RS30_SINGLE_IRIS.boost);
+        ok("the Boost step: the X50 yes, the RS30 no (StockLight)", StockLight.of("G0111").boost
+                && !StockLight.of("G0155").boost && !StockLight.of("G0170").boost);
         // x50-picture-stock: the stock Boost switch (BrightnessCell.startBoostMode / exitBoostMode, version 2): 151, the
         // 200 ms job delay, 6 with 11 / 10, then 152 read back; 11 never without a 151(1) right before it
         f.log.clear();
@@ -1013,22 +1014,16 @@ public final class ProjectorTest {
 
     /** t14 picture page (stock analysis): picture mode list, dynamic black, dynamic contrast. */
     static void pictureT14() throws Exception {
-        ok("X50 tree picture modes in stock order", java.util.Arrays.equals(Sequences.PICTURE_MODES,
+        ok("X50 tree picture modes in stock order", java.util.Arrays.equals(ModelMenu.of("G0111").pictureModes(),
                 new int[] {10, 9, 24, 2, 27, 38, 39, 29, 25}));
         for (int m : new int[] {5, 26, 0, 1, 7, 4, 3, 6, -1, 30, 31, 40}) {
-            ok("not offered: " + m, !ModelMenu.X50.offered(m));
+            ok("not offered: " + m, !ModelMenu.of("G0111").offered(m));
         }
         ok("RS30 tree picture modes in stock order (IMAX Enhanced 2, movice_v3 1, light_athena3 40, performance 5 last)",
-                java.util.Arrays.equals(Sequences.RS30_PICTURE_MODES, new int[] {10, 9, 2, 1, 29, 40, 5})
-                && java.util.Arrays.equals(ModelMenu.RS30.pictureModes(), Sequences.RS30_PICTURE_MODES)
-                && java.util.Arrays.equals(ModelMenu.X50.pictureModes(), Sequences.PICTURE_MODES));
+                java.util.Arrays.equals(ModelMenu.of("G0155").pictureModes(), new int[] {10, 9, 2, 1, 29, 40, 5}));
         for (int m : new int[] {26, 24, 27, 38, 39, 25, 7, 0, -1}) {
-            ok("RS30 not offered: " + m, !ModelMenu.RS30.offered(m));
+            ok("RS30 not offered: " + m, !ModelMenu.of("G0155").offered(m));
         }
-        ok("the boot model picks the table: G0155 the RS30, every other model the X50", ModelMenu.of("G0155") == ModelMenu.RS30
-                && ModelMenu.of(" G0155 ") == ModelMenu.RS30 && ModelMenu.of("G0111") == ModelMenu.X50
-                && ModelMenu.of("G0100") == ModelMenu.X50 && ModelMenu.of("g0155") == ModelMenu.X50 && ModelMenu.of(null) == ModelMenu.X50
-                && ModelMenu.of("") == ModelMenu.X50);
         // the eye switch or its modes is the model's menu layer (eye options), not the model table: the x50 line has the
         // modes, every RS30 and MIRA the switch (G0171 live a user report: the RS30 3.5 detector runs no follow mode)
         ok("eye modes from the menu layers: the X50 and TITAN models, a switch on every RS30 (no follow on its detector)",
@@ -1040,62 +1035,56 @@ public final class ProjectorTest {
                 && X50MenuTokens.eyeModes(java.util.List.of("off", "rest")) && X50MenuTokens.eyeModes(java.util.List.of("off", "follow")));
         // TITAN Noir Pro H0062: its own tree (dianahypro), the X50 eye page
         ok("TITAN tree picture modes in stock order (standard_hw 35, movie_oversea_xw 29, sport, Filmmaker, IMAX Enhanced 2, ISF day / night, performance)",
-                java.util.Arrays.equals(Sequences.TITAN_PICTURE_MODES, new int[] {35, 29, 9, 27, 2, 38, 39, 5})
-                && java.util.Arrays.equals(ModelMenu.TITAN.pictureModes(), Sequences.TITAN_PICTURE_MODES));
+                java.util.Arrays.equals(ModelMenu.of("H0062").pictureModes(), new int[] {35, 29, 9, 27, 2, 38, 39, 5}));
         for (int m : new int[] {10, 24, 25, 26, 1, 0, 40, -1}) {
-            ok("TITAN not offered: " + m, !ModelMenu.TITAN.offered(m));
+            ok("TITAN not offered: " + m, !ModelMenu.of("H0062").offered(m));
         }
-        ok("H0061, H0062 and H0063 pick the TITAN table, their codenames or another code do not", ModelMenu.of("H0062") == ModelMenu.TITAN
-                && ModelMenu.of(" H0062 ") == ModelMenu.TITAN && ModelMenu.of("h0062") == ModelMenu.X50
-                && ModelMenu.of("H0063") == ModelMenu.TITAN && ModelMenu.of("h0063") == ModelMenu.X50
-                && ModelMenu.of("H0061") == ModelMenu.TITAN && ModelMenu.of("h0061") == ModelMenu.X50
-                && ModelMenu.of("H0060") == ModelMenu.X50 && ModelMenu.of("H0064") == ModelMenu.X50);
-        ok("TITAN performance is the stock id 5 behind the warning", ModelMenu.TITAN.pictureId("performance") == Sequences.PERFORMANCE_MODE
+        ok("TITAN performance is the stock id 5 behind the warning", ModelMenu.of("H0062").pictureId("performance") == Sequences.PERFORMANCE_MODE
                 && "pm_performance_desc".equals(Mt9681Features.question(org.lumen.menu.FeatureId.PICTURE_MODE, "performance", null, null, 29).message));
         ok("one vendor id, the model's own name: 29 is movie on the TITAN, colour accuracy on the X50",
-                "movie".equals(ModelMenu.TITAN.pictureToken(29)) && "color_accuracy".equals(ModelMenu.X50.pictureToken(29))
-                && "standard".equals(ModelMenu.TITAN.pictureToken(35)) && ModelMenu.X50.pictureToken(35) == null
-                && ModelMenu.TITAN.pictureId("ai") == -1 && ModelMenu.TITAN.pictureId("office") == -1);
+                "movie".equals(ModelMenu.of("H0062").pictureToken(29)) && "color_accuracy".equals(ModelMenu.of("G0111").pictureToken(29))
+                && "standard".equals(ModelMenu.of("H0062").pictureToken(35)) && ModelMenu.of("G0111").pictureToken(35) == null
+                && ModelMenu.of("H0062").pictureId("ai") == -1 && ModelMenu.of("H0062").pictureId("office") == -1);
         ok("TITAN eye protection has the X50 modes (more_eye_state)", X50MenuTokens.eyeModes(Mt9681FeaturesTest.eyeOptions("H0061"))
                 && X50MenuTokens.eyeModes(Mt9681FeaturesTest.eyeOptions("H0062")));
         Fake f = new Fake();
         List<Long> pauses = new ArrayList<>();
         Sequences.Pause rec = pauses::add;
         f.picMode = 10;
-        ok("pick: 34 read, 33(0, id), 34 read back", Sequences.pictureModeChoose(f, ModelMenu.X50, 9, rec) == 9
+        ok("pick: 34 read, 33(0, id), 34 read back", Sequences.pictureModeChoose(f, ModelMenu.of("G0111"), 9, rec) == 9
                 && f.log.equals(List.of("getPictureMode(0)", "setPictureMode(0,9)", "aiPq(9)", "getPictureMode(0)")) && pauses.isEmpty());
         f.log.clear();
-        ok("pick AI (10, the factory default) back from sport", Sequences.pictureModeChoose(f, ModelMenu.X50, 10, rec) == 10
+        ok("pick AI (10, the factory default) back from sport", Sequences.pictureModeChoose(f, ModelMenu.of("G0111"), 10, rec) == 10
                 && f.log.contains("setPictureMode(0,10)"));
         ok("AI: the AI picture quality gets the app's own write right after 33, before the read back (AI scene 16)",
                 f.log.indexOf("aiPq(10)") == f.log.indexOf("setPictureMode(0,10)") + 1 && f.log.indexOf("aiPq(10)") > 0
                 && f.log.lastIndexOf("aiPq(10)") == f.log.indexOf("aiPq(10)"));
         f.log.clear();
-        f.menu = ModelMenu.RS30;
+        f.menu = ModelMenu.of("G0155");
         f.log.clear();
-        ok("RS30 pick movie: 33(0, 1)", Sequences.pictureModeChoose(f, ModelMenu.RS30, 1, rec) == 1 && f.log.contains("setPictureMode(0,1)"));
+        ok("RS30 pick movie: 33(0, 1)", Sequences.pictureModeChoose(f, ModelMenu.of("G0155"), 1, rec) == 1 && f.log.contains("setPictureMode(0,1)"));
         f.log.clear();
-        ok("RS30 pick bright: 33(0, 40)", Sequences.pictureModeChoose(f, ModelMenu.RS30, 40, rec) == 40 && f.log.contains("setPictureMode(0,40)"));
+        ok("RS30 pick bright: 33(0, 40)", Sequences.pictureModeChoose(f, ModelMenu.of("G0155"), 40, rec) == 40 && f.log.contains("setPictureMode(0,40)"));
         f.log.clear();
-        ok("RS30: an X50-only mode (soft 24) is never sent", Sequences.pictureModeChoose(f, ModelMenu.RS30, 24, rec) == 40
+        ok("RS30: an X50-only mode (soft 24) is never sent", Sequences.pictureModeChoose(f, ModelMenu.of("G0155"), 24, rec) == 40
                 && f.log.equals(List.of("getPictureMode(0)")));
         f.log.clear();
-        ok("RS30 pick performance: 33(0, 5)", Sequences.pictureModeChoose(f, ModelMenu.RS30, 5, rec) == 5
-                && f.log.contains("setPictureMode(0,5)") && "performance".equals(ModelMenu.RS30.pictureToken(5)));
-        ok("RS30 back to AI", Sequences.pictureModeChoose(f, ModelMenu.RS30, 10, rec) == 10);
-        f.menu = ModelMenu.X50;
+        ok("RS30 pick performance: 33(0, 5)", Sequences.pictureModeChoose(f, ModelMenu.of("G0155"), 5, rec) == 5
+                && f.log.contains("setPictureMode(0,5)") && "performance".equals(ModelMenu.of("G0155").pictureToken(5)));
+        ok("RS30 back to AI", Sequences.pictureModeChoose(f, ModelMenu.of("G0155"), 10, rec) == 10);
+        f.menu = ModelMenu.of("G0111");
         f.log.clear();
-        ok("pick the current mode: nothing sent (stock setImageMode)", Sequences.pictureModeChoose(f, ModelMenu.X50, 10, rec) == 10
+        ok("pick the current mode: nothing sent (stock setImageMode)", Sequences.pictureModeChoose(f, ModelMenu.of("G0111"), 10, rec) == 10
                 && f.log.equals(List.of("getPictureMode(0)")));
         f.log.clear();
         f.picMode = 5;
-        ok("pick a mode not offered here (performance): nothing sent", Sequences.pictureModeChoose(f, ModelMenu.X50, 5, rec) == 5
+        ok("pick a mode not offered here (performance): nothing sent", Sequences.pictureModeChoose(f, ModelMenu.of("G0111"), 5, rec) == 5
                 && f.log.equals(List.of("getPictureMode(0)")));
         f.log.clear();
         f.picMode = 10;
         boolean sent;
         try {
-            sent = Sequences.pictureModeChoose(f, ModelMenu.X50, 26, rec) != 10 || !f.log.equals(List.of("getPictureMode(0)"));
+            sent = Sequences.pictureModeChoose(f, ModelMenu.of("G0111"), 26, rec) != 10 || !f.log.equals(List.of("getPictureMode(0)"));
         } catch (IllegalArgumentException e) {
             sent = true;
         }
@@ -1105,7 +1094,7 @@ public final class ProjectorTest {
         f.picOld = -1;
         f.picLag = 2;
         pauses.clear();
-        ok("t14 live 29 twice: the old mode read back twice, then the new one", Sequences.pictureModeChoose(f, ModelMenu.X50, 29, rec) == 29
+        ok("t14 live 29 twice: the old mode read back twice, then the new one", Sequences.pictureModeChoose(f, ModelMenu.of("G0111"), 29, rec) == 29
                 && f.log.equals(List.of("getPictureMode(0)", "setPictureMode(0,29)", "aiPq(29)", "getPictureMode(0)",
                 "getPictureMode(0)", "getPictureMode(0)")) && pauses.equals(List.of(Sequences.PICTURE_READ_GAP_MS, Sequences.PICTURE_READ_GAP_MS)));
         f.log.clear();
@@ -1113,19 +1102,17 @@ public final class ProjectorTest {
         f.picLag = -1;
         pauses.clear();
         ok("a refused mode: read back PICTURE_READ_TRIES times, the vendor's mode shown",
-                Sequences.pictureModeChoose(f, ModelMenu.X50, 25, rec) == 29 && pauses.size() == Sequences.PICTURE_READ_TRIES - 1
+                Sequences.pictureModeChoose(f, ModelMenu.of("G0111"), 25, rec) == 29 && pauses.size() == Sequences.PICTURE_READ_TRIES - 1
                 && f.log.stream().filter(s -> s.equals("getPictureMode(0)")).count() == 1 + Sequences.PICTURE_READ_TRIES);
         f.picLag = 0;
         ok("read back for at most about a second", Sequences.PICTURE_READ_TRIES * Sequences.PICTURE_READ_GAP_MS <= 1200
                 && Sequences.PICTURE_READ_TRIES >= 4);
-        ok("list: the stock modes, AI first", java.util.Arrays.equals(Sequences.pickerModes(ModelMenu.X50, 10), Sequences.PICTURE_MODES)
-                && Sequences.pickerModes(ModelMenu.X50, 29)[0] == 10 && Sequences.pickerModes(ModelMenu.X50, -1).length == Sequences.PICTURE_MODES.length);
-        ok("list: the RS30's own modes", java.util.Arrays.equals(Sequences.pickerModes(ModelMenu.RS30, 1), Sequences.RS30_PICTURE_MODES));
-        int[] withCur = Sequences.pickerModes(ModelMenu.X50, 5);
-        ok("list: a current mode outside the stock list is added last", withCur.length == Sequences.PICTURE_MODES.length + 1
+        ok("list: the stock modes, AI first", java.util.Arrays.equals(Sequences.pickerModes(ModelMenu.of("G0111"), 10), ModelMenu.of("G0111").pictureModes())
+                && Sequences.pickerModes(ModelMenu.of("G0111"), 29)[0] == 10 && Sequences.pickerModes(ModelMenu.of("G0111"), -1).length == ModelMenu.of("G0111").pictureModes().length);
+        ok("list: the RS30's own modes", java.util.Arrays.equals(Sequences.pickerModes(ModelMenu.of("G0155"), 1), ModelMenu.of("G0155").pictureModes()));
+        int[] withCur = Sequences.pickerModes(ModelMenu.of("G0111"), 5);
+        ok("list: a current mode outside the stock list is added last", withCur.length == ModelMenu.of("G0111").pictureModes().length + 1
                 && withCur[withCur.length - 1] == 5 && withCur[0] == 10);
-        ok("list: a copy (the stock list cannot be changed through it)", Sequences.pickerModes(ModelMenu.X50, 10) != Sequences.PICTURE_MODES
-                && ModelMenu.RS30.pictureModes() != Sequences.RS30_PICTURE_MODES);
         ok("picture mode row: OK / RIGHT open the list, LEFT nothing, no blind stepping",
                 Menu.act(MenuRow.PICTURE_MODE, MenuKey.OK) == MenuAct.PICK && Menu.act(MenuRow.PICTURE_MODE, MenuKey.RIGHT) == MenuAct.PICK
                 && Menu.act(MenuRow.PICTURE_MODE, MenuKey.LEFT) == null && MenuRow.PICTURE_MODE.kind == RowKind.LIST);
@@ -1135,17 +1122,17 @@ public final class ProjectorTest {
         }
         ok("no contrast enhancement row (the X50 settings tree has no such node)", Menu.rowOf("CONTRAST_ENHANCE") == null);
         // names
-        for (int m : Sequences.PICTURE_MODES) ok("mode " + m + " has its own name", !Menu.pictureModeKey(ModelMenu.X50, m).equals("pm_other"));
-        ok("X50 names unchanged", Menu.pictureModeKey(ModelMenu.X50, 10).equals("pm_ai") && Menu.pictureModeKey(ModelMenu.X50, 24).equals("pm_soft")
-                && Menu.pictureModeKey(ModelMenu.X50, 29).equals("pm_color_accuracy") && Menu.pictureModeKey(ModelMenu.X50, 25).equals("pm_office"));
-        ok("raw numbers never shown", Menu.pictureModeKey(ModelMenu.X50, 31).equals("pm_other") && Menu.pictureModeKey(ModelMenu.X50, -1).equals("pm_other")
-                && Menu.pictureModeKey(ModelMenu.X50, 40).equals("pm_other"));
-        ok("an id of another stock tree has no name here", Menu.pictureModeKey(ModelMenu.X50, 1).equals("pm_other")
-                && Menu.pictureModeKey(ModelMenu.X50, 7).equals("pm_other") && Menu.pictureModeKey(ModelMenu.X50, 5).equals("pm_other"));
-        ok("HDR Vivid and the game picture have a name on every tree", Menu.pictureModeKey(ModelMenu.X50, 26).equals("pm_hdr_vivid")
-                && Menu.pictureModeKey(ModelMenu.X50, 4).equals("pm_game"));
-        ok("RS30 names: 1 is Movie and 40 Bright there", Menu.pictureModeKey(ModelMenu.RS30, 1).equals("pm_movie")
-                && Menu.pictureModeKey(ModelMenu.RS30, 40).equals("pm_bright") && Menu.pictureModeKey(ModelMenu.RS30, 24).equals("pm_other"));
+        for (int m : ModelMenu.of("G0111").pictureModes()) ok("mode " + m + " has its own name", !Menu.pictureModeKey(ModelMenu.of("G0111"), m).equals("pm_other"));
+        ok("X50 names unchanged", Menu.pictureModeKey(ModelMenu.of("G0111"), 10).equals("pm_ai") && Menu.pictureModeKey(ModelMenu.of("G0111"), 24).equals("pm_soft")
+                && Menu.pictureModeKey(ModelMenu.of("G0111"), 29).equals("pm_color_accuracy") && Menu.pictureModeKey(ModelMenu.of("G0111"), 25).equals("pm_office"));
+        ok("raw numbers never shown", Menu.pictureModeKey(ModelMenu.of("G0111"), 31).equals("pm_other") && Menu.pictureModeKey(ModelMenu.of("G0111"), -1).equals("pm_other")
+                && Menu.pictureModeKey(ModelMenu.of("G0111"), 40).equals("pm_other"));
+        ok("an id of another stock tree has no name here", Menu.pictureModeKey(ModelMenu.of("G0111"), 1).equals("pm_other")
+                && Menu.pictureModeKey(ModelMenu.of("G0111"), 7).equals("pm_other") && Menu.pictureModeKey(ModelMenu.of("G0111"), 5).equals("pm_other"));
+        ok("HDR Vivid and the game picture have a name on every tree", Menu.pictureModeKey(ModelMenu.of("G0111"), 26).equals("pm_hdr_vivid")
+                && Menu.pictureModeKey(ModelMenu.of("G0111"), 4).equals("pm_game"));
+        ok("RS30 names: 1 is Movie and 40 Bright there", Menu.pictureModeKey(ModelMenu.of("G0155"), 1).equals("pm_movie")
+                && Menu.pictureModeKey(ModelMenu.of("G0155"), 40).equals("pm_bright") && Menu.pictureModeKey(ModelMenu.of("G0155"), 24).equals("pm_other"));
         // dynamic black
         f.log.clear();
         f.black = 0;
@@ -1449,8 +1436,8 @@ public final class ProjectorTest {
         ok("HashRule: malformed rules refused", ruleRefused("x") && ruleRefused(h64, "v1.2.54") && ruleRefused(h64, "1.2.54", h54)
                 && ruleRefused(h64, "v1.2.54", h64) && ruleRefused(h64, "v1.2.54", h54.toUpperCase()) && ruleRefused(null));
         ok("lens memory: where the firmware has its calls (the X50s, the TITANs on every firmware, the RS30 Flagships), not on"
-                + " the RS30 Ultra v1.2.5, the old line or the MIRA line; no model table names it", !ModelMenu.X50.has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
-                && !ModelMenu.TITAN.has(org.lumen.menu.FeatureId.ZOOM_MEMORY) && !ModelMenu.RS30.has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
+                + " the RS30 Ultra v1.2.5, the old line or the MIRA line; no model table names it", !ModelMenu.of("G0111").has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
+                && !ModelMenu.of("H0062").has(org.lumen.menu.FeatureId.ZOOM_MEMORY) && !ModelMenu.of("G0155").has(org.lumen.menu.FeatureId.ZOOM_MEMORY)
                 && X50FirmwareRows.firmwareOf(org.lumen.menu.FeatureId.ZOOM_MEMORY) == org.lumen.hal.GmpfFirmware.LENS_MEMORY
                 && java.util.stream.Stream.of("G0111", "G0100", "H0061", "H0062", "H0063", "G0155", "G0171").allMatch(m ->
                         Mt9681Features.featuresOf(m).contains(org.lumen.menu.FeatureId.ZOOM_MEMORY))
@@ -1500,16 +1487,11 @@ public final class ProjectorTest {
         // x50-1338-menu2: the keystone page's colour uniformity adjustment (on every firmware whose hash has its calls)
         x50.add(org.lumen.menu.FeatureId.KEYSTONE_COLOR_UNIFORMITY);
         ok("model rows: the family's 46 on both, the X50 its high altitude, the RS30 screen displacement more",
-                java.util.Arrays.asList(ModelMenu.X50.extras()).equals(x50)
-                && java.util.Arrays.asList(ModelMenu.RS30.extras()).equals(rs30)
+                ModelMenu.of("G0111").extras().equals(new java.util.LinkedHashSet<>(x50))
+                && ModelMenu.of("G0155").extras().equals(new java.util.LinkedHashSet<>(rs30))
                 && !ModelMenu.of("G0111").has(org.lumen.menu.FeatureId.ZOOM_MOVE) && ModelMenu.of("G0100").has(org.lumen.menu.FeatureId.PICTURE_MEMC)
                 && ModelMenu.of("G0155").has(org.lumen.menu.FeatureId.ZOOM_MOVE)
-                && ModelMenu.RS30.colorTemp("balanced") && !ModelMenu.X50.colorTemp("balanced") && ModelMenu.X50.colorTemp("d65"));
-        ok("gamut values: the X50 and TITAN diana map without Adobe RGB, the RS30 athenaultra map with it, in the stock order",
-                java.util.Arrays.asList(ModelMenu.X50.gamuts()).equals(java.util.List.of("native", "bt2020", "p3", "bt709"))
-                        && java.util.Arrays.asList(ModelMenu.TITAN.gamuts()).equals(java.util.List.of("native", "bt2020", "p3", "bt709"))
-                        && java.util.Arrays.asList(ModelMenu.RS30.gamuts()).equals(java.util.List.of("native", "bt2020", "adobe", "p3", "bt709"))
-                        && !ModelMenu.X50.gamut("adobe") && ModelMenu.RS30.gamut("adobe"));
+                && ModelMenu.of("G0155").colorTemp("balanced") && !ModelMenu.of("G0111").colorTemp("balanced") && ModelMenu.of("G0111").colorTemp("d65"));
         ok("light rows: the RS30 without Boost, every family model with its rows, none on another model",
                 StockLight.has("G0155", org.lumen.menu.FeatureId.LAMP) && !StockLight.boost("G0155") && StockLight.boost("G0111")
                 && StockLight.has("G0111", org.lumen.menu.FeatureId.LAMP) && StockLight.has("G0100", org.lumen.menu.FeatureId.LAMP)

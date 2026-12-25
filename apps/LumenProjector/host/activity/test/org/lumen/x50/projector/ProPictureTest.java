@@ -111,6 +111,7 @@ public final class ProPictureTest {
     }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         colorTemp();
         gamma();
         levelsAndSwitches();
@@ -121,7 +122,7 @@ public final class ProPictureTest {
     }
 
     static void colorTemp() throws Exception {
-        String[] max = ModelMenu.of("G0155").colorTemps(), ultra = ModelMenu.of("G0170").colorTemps();
+        ModelMenu max = ModelMenu.of("G0155"), ultra = ModelMenu.of("G0170");
         FakePro p = new FakePro();
         ok("colour temperature reads the light-source mode", "standard".equals(ProPictureSequences.colorTempRead(p, max))
                 && p.log.equals(Arrays.asList("5 getDlpLumensMode()")));
@@ -134,10 +135,10 @@ public final class ProPictureTest {
         ok("D65 24, balanced 17", "d65".equals(ProPictureSequences.colorTempSet(p, "d65", max)) && p.lightMode == 24
                 && "balanced".equals(ProPictureSequences.colorTempSet(p, "balanced", max)) && p.lightMode == 17);
         ok("G0168 (athena35pro, the G0170 build) names 17 balanced as the G0155 tree, not warm as the G0170 tree",
-                Arrays.equals(ModelMenu.of("G0168").colorTemps(), max) && !Arrays.equals(ModelMenu.of("G0168").colorTemps(), ultra)
+                ModelMenu.of("G0168").colorTemp("balanced") && !ModelMenu.of("G0168").colorTemp("warm") && ultra.colorTemp("warm")
                 && Arrays.equals(ModelMenu.of("G0168").pictureModes(), ModelMenu.of("G0170").pictureModes())
                 && ModelMenu.of("G0168").threeD.equals(ModelMenu.of("G0170").threeD) && !ModelMenu.of("G0168").originalFrame()
-                && ModelMenu.of("G0168").gamuts().length == ModelMenu.of("G0170").gamuts().length);
+                && ModelMenu.of("G0168").gamut("adobe") && ultra.gamut("adobe"));
         ok("the RS30 Ultra names the same vendor mode 17 warm (image_mode_4_color_temp_athena3)",
                 "warm".equals(ProPictureSequences.colorTempRead(p, ultra)) && "balanced".equals(ProPictureSequences.colorTempRead(p, max)));
         p.lightMode = 0;
@@ -152,7 +153,7 @@ public final class ProPictureTest {
         int before = p.writes().size();
         for (String[] c : new String[][]{{"warm", "G0155"}, {"balanced", "G0170"}, {"warm", "G0168"}, {"cool", "G0155"}}) {
             boolean threw = false;
-            try { ProPictureSequences.colorTempSet(p, c[0], ModelMenu.of(c[1]).colorTemps()); } catch (IllegalArgumentException e) { threw = true; }
+            try { ProPictureSequences.colorTempSet(p, c[0], ModelMenu.of(c[1])); } catch (IllegalArgumentException e) { threw = true; }
             ok(c[1] + ": " + c[0] + " is not its own token, it throws before any call", threw && p.outOfRange == 0
                     && p.writes().size() == before);
         }

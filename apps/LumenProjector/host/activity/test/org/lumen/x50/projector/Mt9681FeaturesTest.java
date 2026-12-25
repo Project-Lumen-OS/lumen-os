@@ -355,6 +355,7 @@ public final class Mt9681FeaturesTest {
     }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         File app = new File(a[0]), gsi = new File(a[1]);
         profiles(gsi);
         unread(gsi);
@@ -607,14 +608,14 @@ public final class Mt9681FeaturesTest {
         ultra.remove(FeatureId.PICTURE_IRIS_LIGHT);
         java.util.Set<FeatureId> max = new java.util.LinkedHashSet<>(m.features());
         ok("X50 Ultra Max profile = the Ultra profile (stock dianamax = dianapro, byte for byte), the iris light where read",
-                u.has(FeatureId.PICTURE_IRIS_LIGHT) == StockIrisLight.has("G0111")
-                && m.has(FeatureId.PICTURE_IRIS_LIGHT) == StockIrisLight.has("G0100")
-                && (StockIrisLight.has("G0100") ? max.remove(FeatureId.PICTURE_IRIS_LIGHT) : true) && max.equals(ultra)
+                u.has(FeatureId.PICTURE_IRIS_LIGHT) == StockLight.of("G0111").narrowLight()
+                && m.has(FeatureId.PICTURE_IRIS_LIGHT) == StockLight.of("G0100").narrowLight()
+                && (StockLight.of("G0100").narrowLight() ? max.remove(FeatureId.PICTURE_IRIS_LIGHT) : true) && max.equals(ultra)
                 && m.hints().equals(u.hints()) && m.options(FeatureId.PICTURE_IRIS).equals(u.options(FeatureId.PICTURE_IRIS)));
         for (String[] c : FAMILY) {
             MenuProfile p = profile(gsi, c[0]);
             StockLight l = StockLight.of(c[1]);
-            ok(c[1] + ": a StockLight row", l != null && l.models.stream().anyMatch(g -> g.model.equals(c[1]) && g.codename.equals(c[0])));
+            ok(c[1] + ": a StockLight row", l != null);
             if (l == null) continue;   // the light checks below read the row: the FAIL above stands for them
             // x50-picture-stock: the Boost step (support_brightness_boost 2) and the dynamic black level tuning
             // (image_mode_vibrant_correct) on the X50 and TITAN models, neither on the RS30 (athena35ultramax)
@@ -645,15 +646,6 @@ public final class Mt9681FeaturesTest {
             ok(c[1] + ": dynamic black hint = stock img_dynamic_black_bit_enhancement_tips", "dynamic_black".equals(p.hints().get(FeatureId.PICTURE_DYNAMIC_BLACK)));
             ok(c[1] + ": the adapter implements exactly the profile", exact(c[1], p));
         }
-        // every family model in exactly one row, but a light gap whose stock light data is unread (the Dangbei G0153:
-        // its own pq database), which has none (fail closed)
-        java.util.Set<String> lit = new java.util.HashSet<>();
-        for (String[] c : FamilyModels.of("light")) lit.add(c[0]);
-        long unlit = Arrays.stream(org.lumen.hal.GmpfModel.values()).filter(g -> StockLight.of(g.model) == null).count();
-        ok("StockLight: every family model in exactly one row, no other (a light gap may have none)",
-                Arrays.stream(StockLight.values()).mapToInt(l -> l.models.size()).sum() == org.lumen.hal.GmpfModel.values().length - unlit
-                && Arrays.stream(org.lumen.hal.GmpfModel.values()).allMatch(g -> StockLight.of(g.model) == null
-                        ? !lit.contains(g.codename) : StockLight.of(g.model).models.contains(g)));
         // lumen-menu v2.1 ids, implemented
         for (FeatureId f : new FeatureId[]{FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V, FeatureId.PICTURE_DYNAMIC_CONTRAST,
                 FeatureId.SETTINGS_SLEEP_TIMER, FeatureId.SETTINGS_REMOTE, FeatureId.SETTINGS_LICENCES}) {
@@ -668,9 +660,9 @@ public final class Mt9681FeaturesTest {
                 && Mt9681Features.featuresOf("G0155").contains(FeatureId.SETTINGS_CEC)
                 && Arrays.asList(Mt9681Features.OPENED).contains(FeatureId.SETTINGS_CEC));
         ok("eye options off / follow / rest (stock more_eye_state)", u.options(FeatureId.EYE).equals(List.of("off", "follow", "rest")));
-        List<String> pm = ModelMenu.X50.listTokens();
+        List<String> pm = FamilyModels.listTokens("G0111");
         ok("picture.mode tokens = the X50 tree list in its order, then Dolby Vision Bright and Dark", u.options(FeatureId.PICTURE_MODE).equals(pm)
-                && m.options(FeatureId.PICTURE_MODE).equals(pm) && pm.size() == Sequences.PICTURE_MODES.length + 2);
+                && m.options(FeatureId.PICTURE_MODE).equals(pm) && pm.size() == ModelMenu.of("G0111").pictureModes().length + 2);
         ok("sound.mode tokens = the X50 tree list in its order", u.options(FeatureId.SOUND_MODE).equals(Arrays.asList(X50MenuTokens.SOUND_TOKENS))
                 && X50MenuTokens.SOUND_TOKENS.length == Sequences.SOUND_MODES.length);
         ok("sound.format tokens = stock PCM / Passthrough / Auto", u.options(FeatureId.SOUND_FORMAT).equals(List.of("pcm", "passthrough", "auto")));
@@ -699,27 +691,27 @@ public final class Mt9681FeaturesTest {
         noSaver.remove(FeatureId.SETTINGS_PARENTAL);
         noSaver.add(FeatureId.PICTURE_ANTI_RBE_MODE);         // its picture_anti_rbe_entrance page has the mode (dianapro has not)
         // Turn off Original frame rate in 3D is in both profiles (the unit's real_cinema_mode decides, RealCinema)
-        if (!StockIrisLight.has("H0062")) noSaver.remove(FeatureId.PICTURE_IRIS_LIGHT);   // no unit tables read there
+        if (!StockLight.of("H0062").narrowLight()) noSaver.remove(FeatureId.PICTURE_IRIS_LIGHT);   // no unit tables read there
         ok("TITAN Noir Pro profile = the Ultra profile but the parent page (stock dianahypro has none), plus the rainbow "
                 + "reduction mode; the screensaver rows with Show as on the Ultra",
                 new java.util.LinkedHashSet<>(t.features()).equals(noSaver) && t.features().contains(FeatureId.SETTINGS_SCREENSAVER_DELAY)
                 && t.features().contains(FeatureId.SETTINGS_SCREENSAVER_SHOW)
                 && u.features().contains(FeatureId.SETTINGS_PARENTAL)
                 && t.hints().equals(u.hints()) && t.pending().isEmpty());
-        ok("TITAN picture.mode tokens = its tree list in its order", t.options(FeatureId.PICTURE_MODE).equals(ModelMenu.TITAN.listTokens()));
+        ok("TITAN picture.mode tokens = its tree list in its order", t.options(FeatureId.PICTURE_MODE).equals(FamilyModels.listTokens("H0062")));
         ok("TITAN eye options off / follow / rest (stock more_eye_state)", t.options(FeatureId.EYE).equals(List.of("off", "follow", "rest")));
         MenuProfile tm = profile(gsi, "h0063");
         ok("h0063 profile valid " + tm.problems(), tm.ok());
         ok("h0063 profile is device h0063 / model H0063", "h0063".equals(tm.device()) && "H0063".equals(tm.model()));
         ok("TITAN Noir Max profile = the Pro profile (stock dianahymax = dianahypro, byte for byte)", tm.features().equals(t.features())
                 && tm.hints().equals(t.hints()) && tm.pending().isEmpty());
-        ok("TITAN Noir Max picture.mode tokens = the TITAN list", tm.options(FeatureId.PICTURE_MODE).equals(ModelMenu.TITAN.listTokens()));
+        ok("TITAN Noir Max picture.mode tokens = the TITAN list", tm.options(FeatureId.PICTURE_MODE).equals(FamilyModels.listTokens("H0062")));
         MenuProfile tn = profile(gsi, "h0061");
         ok("h0061 profile valid " + tn.problems(), tn.ok());
         ok("h0061 profile is device h0061 / model H0061", "h0061".equals(tn.device()) && "H0061".equals(tn.model()));
         ok("TITAN Noir profile = the Pro profile (stock dianahy = dianahypro, byte for byte, the same feature.xml)",
                 tn.features().equals(t.features()) && tn.hints().equals(t.hints()) && tn.pending().isEmpty());
-        ok("TITAN Noir picture.mode tokens = the TITAN list", tn.options(FeatureId.PICTURE_MODE).equals(ModelMenu.TITAN.listTokens()));
+        ok("TITAN Noir picture.mode tokens = the TITAN list", tn.options(FeatureId.PICTURE_MODE).equals(FamilyModels.listTokens("H0062")));
         ok("light rows for G0111 trimmed", Mt9681Features.featuresOf(" G0111 ").contains(FeatureId.LAMP)
                 && Mt9681Features.featuresOf(" G0111 ").contains(FeatureId.PICTURE_DYNAMIC_BLACK));
     }
@@ -941,7 +933,7 @@ public final class Mt9681FeaturesTest {
         // its own four values go out, f/5.0 holds the light level as stock does
         Rig ru = new Rig("G0170");
         ok("RS30 Ultra iris options = the athena3 map order", ru.f.implemented().contains(FeatureId.PICTURE_IRIS)
-                && Arrays.equals(X50MenuTokens.IRIS_ATHENA3, new String[] {"f2", "f3_5", "f5", "dynamic"}));
+                && StockLight.of("G0170").irisTokens().equals(List.of("f2", "f3_5", "f5", "dynamic")));
         String[] single = {"f2", "f3_5", "f5", "dynamic"};
         int[] singleWire = {20, 35, 50, 0};
         for (int i = 0; i < single.length; i++) {
@@ -1045,12 +1037,12 @@ public final class Mt9681FeaturesTest {
             }
         }
         ok("irisRefusal: stock ids only (6, 25 office, 5 performance), the RS30 rule from its StockLight row",
-                Sequences.irisRefusal(25, 20, StockLight.X50) == X50MenuTokens.R_IRIS_OFFICE
+                Sequences.irisRefusal(25, 20, StockLight.of("G0111")) == X50MenuTokens.R_IRIS_OFFICE
                         && Sequences.irisRefusal(5, 20, null) == X50MenuTokens.R_IRIS_PERFORMANCE
-                        && Sequences.irisRefusal(40, 30, StockLight.RS30_IRIS) == X50MenuTokens.R_IRIS_PICTURE_MODE
-                        && Sequences.irisRefusal(40, 20, StockLight.RS30_IRIS) == null
-                        && Sequences.irisRefusal(40, 30, StockLight.X50) == null
-                        && Sequences.irisRefusal(10, 0, StockLight.RS30_IRIS) == null);
+                        && Sequences.irisRefusal(40, 30, StockLight.of("G0155")) == X50MenuTokens.R_IRIS_PICTURE_MODE
+                        && Sequences.irisRefusal(40, 20, StockLight.of("G0155")) == null
+                        && Sequences.irisRefusal(40, 30, StockLight.of("G0111")) == null
+                        && Sequences.irisRefusal(10, 0, StockLight.of("G0155")) == null);
         // a model without a StockLight row: not implemented, not read, refused
         for (String model : new String[] {"", "G0082", "H0064", "g0155"}) {
             Rig m = new Rig(model);
@@ -1098,7 +1090,7 @@ public final class Mt9681FeaturesTest {
             boolean original = p.options(FeatureId.PICTURE_MEMC).contains("original");
             ok(c[1] + ": Turn off Original frame rate in 3D exactly where motion compensation offers the original frame",
                     p.has(FeatureId.PICTURE_NATIVE_FPS_OFF_3D) == original
-                    && original == ModelMenu.ORIGINAL_FRAME.contains(ModelMenu.of(c[1])));
+                    && original == ModelMenu.of(c[1]).originalFrame());
         }
         for (String other : new String[]{"G0082", "", " G0111x", null}) {
             ok("no 3D on model " + other, X50ThreeD.options(other).isEmpty() && !Mt9681Features.featuresOf(other).contains(FeatureId.PICTURE_3D));
@@ -1332,7 +1324,7 @@ public final class Mt9681FeaturesTest {
         return out;
     }
 
-    /** RS30 Ultra Max (G0155): its profile, the eye switch (stock more_eye) and its own picture modes (ModelMenu.RS30). */
+    /** RS30 Ultra Max (G0155): its profile, the eye switch (stock more_eye) and its own picture modes (ModelMenu.of("G0155")). */
     static void rs30(File gsi) throws Exception {
         MenuProfile p = profile(gsi, "g0155");
         ok("g0155 profile valid " + p.problems(), p.ok());
@@ -1358,9 +1350,9 @@ public final class Mt9681FeaturesTest {
                 && profile(gsi, "g0171").has(FeatureId.ZOOM_MEMORY) && !profile(gsi, "g0170").has(FeatureId.ZOOM_MEMORY));
         ok("G0168 (the G0170 build): no lens memory row, the G0170 light rows, its iris f/2.0 only in 5, 25 and 40",
                 !profile(gsi, "g0168").has(FeatureId.ZOOM_MEMORY) && StockLight.of("G0168") != null
-                && StockLight.of("G0168") == StockLight.of("G0170") && Sequences.irisRefusal(40, 35, StockLight.of("G0168")) != null
+                && StockLight.of("G0168").irisTokens().equals(StockLight.of("G0170").irisTokens()) && Sequences.irisRefusal(40, 35, StockLight.of("G0168")) != null
                 && Sequences.irisRefusal(4, 35, StockLight.of("G0168")) == null);
-        ok("RS30 picture.mode tokens = its tree list in its order", p.options(FeatureId.PICTURE_MODE).equals(ModelMenu.RS30.listTokens()));
+        ok("RS30 picture.mode tokens = its tree list in its order", p.options(FeatureId.PICTURE_MODE).equals(FamilyModels.listTokens("G0155")));
         ok("RS30: nothing pending", p.pending().isEmpty());
         ok("RS30 game menu: VRR only at top speed (stock support_vrr_only_at_top_speed), the X50s without the rule", p.gameVrrTopSpeed()
                 && !profile(gsi, "g0111").gameVrrTopSpeed() && !profile(gsi, "g0100").gameVrrTopSpeed());
@@ -1450,7 +1442,7 @@ public final class Mt9681FeaturesTest {
                 FeatureId.PICTURE_ANTI_RBE, FeatureId.PICTURE_ASPECT};
         for (FeatureId f : family) {
             for (String model : new String[] {"G0111", "G0100", "G0155"}) ok(model + " has " + f.id, Mt9681Features.featuresOf(model).contains(f));
-            ok("no " + f.id + " for an unknown model", !Mt9681Features.featuresOf("G0082").contains(f) || ModelMenu.of("G0082") == ModelMenu.X50);
+            ok("no " + f.id + " for an unknown model", !Mt9681Features.featuresOf("G0082").contains(f) || ModelMenu.of("G0082") == ModelMenu.of("G0111"));
         }
         ok("screen displacement on the RS30 only", Mt9681Features.featuresOf("G0155").contains(FeatureId.ZOOM_MOVE)
                 && !Mt9681Features.featuresOf("G0111").contains(FeatureId.ZOOM_MOVE) && !Mt9681Features.featuresOf("G0100").contains(FeatureId.ZOOM_MOVE));
@@ -2070,17 +2062,18 @@ public final class Mt9681FeaturesTest {
 
     static void picture() {
         Rig r = new Rig("G0100");
-        for (ModelMenu mm : ModelMenu.values()) {
+        for (String code : FamilyModels.MODELS) {
+            ModelMenu mm = ModelMenu.of(code);
             List<String> t = mm.pictureTokens();
             int[] ids = mm.pictureModes();
             for (int i = 0; i < t.size(); i++) {
                 ok(mm + " picture token " + t.get(i) + " <-> id " + ids[i], mm.pictureId(t.get(i)) == ids[i] && t.get(i).equals(mm.pictureToken(ids[i])));
             }
         }
-        ok("a picture id outside the model's list has no token (never the raw number)", ModelMenu.X50.pictureToken(6) == null
-                && ModelMenu.X50.pictureToken(1) == null && ModelMenu.X50.pictureToken(40) == null && ModelMenu.RS30.pictureToken(24) == null);
-        ok("a token outside the model's list has no id", ModelMenu.X50.pictureId("movie") == -1 && ModelMenu.X50.pictureId("bright") == -1
-                && ModelMenu.RS30.pictureId("soft") == -1 && ModelMenu.RS30.pictureId("office") == -1);
+        ok("a picture id outside the model's list has no token (never the raw number)", ModelMenu.of("G0111").pictureToken(6) == null
+                && ModelMenu.of("G0111").pictureToken(1) == null && ModelMenu.of("G0111").pictureToken(40) == null && ModelMenu.of("G0155").pictureToken(24) == null);
+        ok("a token outside the model's list has no id", ModelMenu.of("G0111").pictureId("movie") == -1 && ModelMenu.of("G0111").pictureId("bright") == -1
+                && ModelMenu.of("G0155").pictureId("soft") == -1 && ModelMenu.of("G0155").pictureId("office") == -1);
         r.clear();
         Result x = r.set(FeatureId.PICTURE_MODE, "soft");
         ok("picture soft = setPictureMode(0,24)", x.kind == ResultKind.DONE && r.hal.log.contains("setPictureMode(0,24)"));

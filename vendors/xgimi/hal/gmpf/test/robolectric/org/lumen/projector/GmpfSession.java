@@ -48,6 +48,7 @@ public abstract class GmpfSession {
         Hal.CONNECT_LISTENERS.clear();
         Hal.LISTENERS.clear();
         ReflectionHelpers.setStaticField(SetupEvents.class, "sApp", null);
+        ReflectionHelpers.setStaticField(SetupEvents.class, "sWorker", null);
         prop("sys.boot_completed", "");
         prop("vendor.xgimi.ledOn", "");
         prop("init.svc.bootanim", "running");

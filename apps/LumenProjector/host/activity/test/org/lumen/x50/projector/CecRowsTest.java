@@ -75,6 +75,7 @@ public final class CecRowsTest {
     static final String[] DEVICES = FamilyModels.DEVICES;
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         sequences();
         failures();
         stockReadNoStartWrite();

@@ -139,6 +139,7 @@ public final class GeometryTest {
     }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         session();
         game();
         rotation();

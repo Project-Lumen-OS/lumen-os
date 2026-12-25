@@ -1,0 +1,17 @@
+# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
+# Source: the overseas stock settings app of the TITAN Noir, Pro and Max (trees settings_tree_product_dianahy, dianahypro and dianahymax,
+# byte-equal; the same in V1.2.54 and V1.2.99), node image_mode_4_state, each value the node's "other" id in res raw/picture. 29 is Movie
+# here, the X50 tree names it colour accuracy. No AI, soft, colour accuracy, office or HDR Vivid in this tree. Performance is
+# behind the stock overheating warning; the Boost switch of that dialog is not ported.
+picture.mode	standard	35	image_mode_standard_hw
+picture.mode	movie	29	image_mode_movie_oversea_xw
+picture.mode	sport	9	image_mode_sport
+picture.mode	filmmaker	27	picture_filmmaker_mode
+picture.mode	imax	2	image_mode_imax_enhanced
+picture.mode	isf_day	38	image_mode_isf_light
+picture.mode	isf_night	39	image_mode_isf_night
+picture.mode	performance	5	image_mode_performance
+picture.color_temp	standard	0	image_mode_4_color_temp_diana
+picture.color_temp	movie	16	image_mode_4_color_temp_diana
+picture.color_temp	d65	24	image_mode_4_color_temp_diana

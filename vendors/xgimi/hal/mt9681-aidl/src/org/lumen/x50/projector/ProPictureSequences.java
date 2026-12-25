@@ -18,13 +18,11 @@ final class ProPictureSequences {
     private ProPictureSequences() {}
 
     /**
-     * picture.color_temp tokens and their light-source modes (stock 4_color_temp nodes: 0, 16, 24, and 17 on the RS30:
-     * named balanced by the G0155 tree image_mode_4_color_temp_athena35, warm by the G0170 tree _athena3, fresh by the
-     * AURA 3 tree _oscar). Each model
-     * reads and sends only its own tokens (ModelMenu.colorTemps), so the one vendor mode has one name per model.
+     * The light-source modes that a colour temperature of any stock tree of the family has (the 4_color_temp nodes), the only ones Gmpf
+     * sends. Which of them a model has, and their names, are its own ({@link ModelMenu#colorTempToken}): 17 is balanced on one tree,
+     * warm on another and fresh on a third.
      */
-    static final String[] COLOR_TEMP_TOKENS = {"standard", "movie", "d65", "balanced", "warm", "fresh"};
-    static final int[] COLOR_TEMP_VALUES = {0, 16, 24, 17, 17, 17};
+    static final List<Integer> COLOR_TEMP_MODES = List.of(0, 16, 24, 17);
 
     /** picture.noise tokens, index = the 3DNR level (image_mode_noise_reduct 0..4). */
     static final String[] NOISE_TOKENS = {"off", "low", "medium", "high", "auto"};
@@ -59,19 +57,13 @@ final class ProPictureSequences {
         return pictureMode != MODE_OFFICE && pictureMode != MODE_OFFICE_X50;
     }
 
-    /** The token of the light-source mode among {@code own} (the model's stock tokens), null when none names it. */
-    static String colorTempRead(ProPictureHal h, String[] own) throws Exception {
-        int mode = h.lightMode();
-        for (String t : own) {
-            if (mode >= 0 && PictureSequences.value(COLOR_TEMP_TOKENS, COLOR_TEMP_VALUES, t) == mode) return t;
-        }
-        return null;
-    }
+    /** The colour temperature of the light-source mode on this model, null when its tree does not name the mode. */
+    static String colorTempRead(ProPictureHal h, ModelMenu own) throws Exception { return own.colorTempToken(h.lightMode()); }
 
     /** Stock BrightnessRepository.choiceLedMode: setDlpLumensMode only when the mode differs, then the read. */
-    static String colorTempSet(ProPictureHal h, String token, String[] own) throws Exception {
-        int mode = indexOf(own, token) < 0 ? -1 : PictureSequences.value(COLOR_TEMP_TOKENS, COLOR_TEMP_VALUES, token);
-        if (mode < 0) throw new IllegalArgumentException("colour temperature " + token);
+    static String colorTempSet(ProPictureHal h, String token, ModelMenu own) throws Exception {
+        Integer mode = own.colorTempWire(token);
+        if (mode == null) throw new IllegalArgumentException("colour temperature " + token);
         if (h.lightMode() != mode) h.lightModeSet(mode);
         return colorTempRead(h, own);
     }

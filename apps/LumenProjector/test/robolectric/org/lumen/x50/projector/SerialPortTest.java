@@ -18,6 +18,7 @@ import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.projector.picture.PictureModes;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
@@ -45,6 +46,8 @@ public final class SerialPortTest {
         @Override public boolean open(FeatureId screen, Runnable back) { throw new AssertionError("no screen is opened"); }
     }
 
+    private static final ModelMenu MODEL = ModelMenu.parse("G0111\ttraits\tdolby_modes\n", PictureModes.parse("picture.mode\tai\t10\npicture.mode\tsport\t9\n")).get("G0111");
+
     private final Device device = new Device();
     private final List<String> told = new ArrayList<>();
     private final List<Answer> answers = new ArrayList<>();
@@ -61,7 +64,7 @@ public final class SerialPortTest {
             }, (f, v) -> told.add(f + "=" + v));
 
     private void command(String text, boolean onHdmi) {
-        X50Serial.write(store, SerialCommand.parse(text), ModelMenu.X50, onHdmi, answers::add);
+        X50Serial.write(store, SerialCommand.parse(text), MODEL, onHdmi, answers::add);
     }
 
     private void took() { device.open.remove(0).accept(ProjectorFeatures.Result.done(MenuState.builder().build())); }

@@ -74,6 +74,7 @@ public final class ImaxAnswerTest {
     }
 
     public static void main(String[] args) throws Exception {
+        FamilyModels.tables();
         String src = args.length > 0 ? args[0] : ".";
         List<Long> pauses = new ArrayList<>();
         Sequences.Pause rec = pauses::add;
@@ -85,22 +86,24 @@ public final class ImaxAnswerTest {
                 && !Sequences.imaxEventAnswered(18, "") && !Sequences.imaxEventAnswered(13, "IMAX_LOGO_OFF")
                 && !Sequences.imaxEventAnswered(5, "picturemode:2") && !Sequences.imaxEventAnswered(22, "IMAX_LOGO_ON"));
 
-        for (ModelMenu mm : ModelMenu.values()) {
-            if (!mm.offered(Sequences.IMAX_MODE)) continue;
+        for (java.util.Map.Entry<String, String> line : FamilyModels.LINES.entrySet()) {
+            String mm = line.getKey();
+            ModelMenu menu = ModelMenu.of(line.getValue());
+            if (!menu.offered(Sequences.IMAX_MODE)) continue;
             Vendor v = new Vendor(10);
             v.log.add("# " + mm + ": IMAX Enhanced picked on HDR10 content");
             pauses.clear();
-            int got = Sequences.pictureModeChoose(v.hal(), mm, Sequences.IMAX_MODE, rec);
+            int got = Sequences.pictureModeChoose(v.hal(), menu, Sequences.IMAX_MODE, rec);
             ok(mm + ": IMAX Enhanced on HDR10 reads back 2 (33, event 18, 124, then 2)", got == Sequences.IMAX_MODE
                     && v.log.indexOf("setPictureMode(0,2)") < v.log.indexOf("event(18,IMAX_LOGO_OFF)")
                     && v.log.indexOf("event(18,IMAX_LOGO_OFF)") + 1 == v.log.indexOf("switchDisplayImax(true)"));
             ok(mm + ": the read back waits for the vendor's IMAX thread (modelled: past the 8 reads of other modes, bounded)",
                     pauses.size() > Sequences.PICTURE_READ_TRIES - 1 && pauses.size() < Sequences.IMAX_READ_TRIES);
 
-            int back = mm.pictureModes()[0] != Sequences.IMAX_MODE ? mm.pictureModes()[0] : mm.pictureModes()[1];
+            int back = menu.pictureModes()[0] != Sequences.IMAX_MODE ? menu.pictureModes()[0] : menu.pictureModes()[1];
             v.log.add("# " + mm + ": back to its first mode " + back + " from IMAX Enhanced");
             pauses.clear();
-            got = Sequences.pictureModeChoose(v.hal(), mm, back, rec);
+            got = Sequences.pictureModeChoose(v.hal(), menu, back, rec);
             ok(mm + ": leaving IMAX reads back the asked mode after the vendor's IMAX close", got == back
                     && v.log.lastIndexOf("setPictureMode(0," + back + ")") > v.log.lastIndexOf("switchDisplayImax(true)"));
 
@@ -109,14 +112,14 @@ public final class ImaxAnswerTest {
             busy.log.add("# " + mm + ": out of IMAX Enhanced while the vendor's IMAX thread is slow (its close after "
                     + busy.closeAfter + " reads)");
             pauses.clear();
-            got = Sequences.pictureModeChoose(busy.hal(), mm, back, rec);
+            got = Sequences.pictureModeChoose(busy.hal(), menu, back, rec);
             ok(mm + ": leaving IMAX keeps the IMAX read window too (a slow close past 8 reads still reads back)",
                     got == back && pauses.size() == busy.closeAfter - 1);
 
             Vendor sdr = new Vendor(10);
             sdr.hdr10 = false;
             sdr.log.add("# " + mm + ": IMAX Enhanced sent without HDR10 content (the menu greys it; the vendor ignores it)");
-            got = Sequences.pictureModeChoose(sdr.hal(), mm, Sequences.IMAX_MODE, rec);
+            got = Sequences.pictureModeChoose(sdr.hal(), menu, Sequences.IMAX_MODE, rec);
             ok(mm + ": without HDR10 the vendor never switches, no event, no 124, a bounded read back",
                     got == 10 && !sdr.log.contains("switchDisplayImax(true)")
                     && sdr.log.stream().filter("getPictureMode(0)"::equals).count() == Sequences.IMAX_READ_TRIES + 1);
@@ -124,14 +127,14 @@ public final class ImaxAnswerTest {
             Vendor mute = new Vendor(10);
             mute.answer = false;
             mute.log.add("# " + mm + ": the vendor's event 18 unanswered (Lumen before an earlier change)");
-            got = Sequences.pictureModeChoose(mute.hal(), mm, Sequences.IMAX_MODE, rec);
+            got = Sequences.pictureModeChoose(mute.hal(), menu, Sequences.IMAX_MODE, rec);
             ok(mm + ": unanswered event 18 leaves the old mode (the 'operation not performed' of BUGS_RU item 6)", got == 10);
         }
 
         Vendor plain = new Vendor(10);
         plain.log.add("# X50: sport, no IMAX on either side: the 8 reads as before");
         pauses.clear();
-        ok("a mode change without IMAX keeps the old read back", Sequences.pictureModeChoose(plain.hal(), ModelMenu.X50, 9, rec) == 9
+        ok("a mode change without IMAX keeps the old read back", Sequences.pictureModeChoose(plain.hal(), ModelMenu.of("G0111"), 9, rec) == 9
                 && pauses.isEmpty());
         // the 124 call itself (true only, one sender) is ProjectorTest's: the transport class is the vendor layer's
         CHECK.done();

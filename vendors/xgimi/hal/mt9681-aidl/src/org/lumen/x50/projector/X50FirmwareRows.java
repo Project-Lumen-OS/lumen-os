@@ -44,7 +44,7 @@ final class X50FirmwareRows {
 
     /** Does the stock menu of this model on {@code firmware} keep the AI contrast switch while HDR content plays? */
     static boolean aiContrastInHdr(String bootModel, String firmware) {
-        return ModelMenu.AI_CONTRAST_IN_HDR.contains(ModelMenu.of(bootModel))
+        return ModelMenu.of(bootModel).aiContrastInHdr()
                 && GmpfFirmware.AI_CONTRAST_IN_HDR.offered(GmpfModel.ruleOf(bootModel), firmware);
     }
 

@@ -21,6 +21,7 @@ public final class SerialTest {
     static void ok(String what, boolean v) { CHECK.ok(what, v); }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         File gsi = new File(a[0]);
         // every model of the registry but the serial gaps of test/family_gaps.tsv
         for (String[] m : FamilyModels.of("serial")) rows(m[1]);
@@ -101,7 +102,7 @@ public final class SerialTest {
         ok("11:3 = settings sync", SerialCommand.parse("11:3").action == SerialAction.SETTINGS_SYNC);
         ok("no number = dropped (stock toIntOrNull)", SerialCommand.parse("05:x") == null && SerialCommand.parse("03:") == null);
         ok("unknown and null = dropped", SerialCommand.parse("99:1") == null && SerialCommand.parse(null) == null);
-        ok("TITAN picture mode 35 is its standard", "standard".equals(ModelMenu.TITAN.pictureToken(35)));
+        ok("TITAN picture mode 35 is its standard", "standard".equals(ModelMenu.of("H0062").pictureToken(35)));
     }
 
     static void ids() {

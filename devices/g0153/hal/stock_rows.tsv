@@ -1,0 +1,15 @@
+# What the stock of these models has and Lumen offers on them, read by the projector app (vendors/xgimi/hal/mt9681-aidl
+# ModelMenu and StockLight, where the keys are described; the recipe ships the file as assets/lumen_hal/stock_rows.tsv).
+# model codes<TAB>key<TAB>values, blank separated. A code that no row names has no light rows: a new model gets its rows
+# here, or a file of its own, once its own stock was read.
+# Dangbei S9 Ultra Max, Product_optimusprime, known from Lumen Installer reports only.
+G0153	traits	dolby_modes
+# Rows of the family that are off: not in its tree (level angles, automatic mode switch, style filter; the projection mode opens Dangbei's own
+# app), or not proven before the files of a unit are read (zoom, lens shift, lens memory, the light rows, the four corners, the keystone reset).
+# The calls behind five of them are refused on the wire as well (ModelMenu.NO_CALLS).
+G0153	absent	zoom zoom.memory keystone.angle_h keystone.angle_v projection.mode projection.rear picture.auto_switch picture.style_filter lamp picture.iris picture.dynamic_black keystone.manual keystone.restore
+# picture_gamut_athenaultra
+G0153	picture.gamut	native bt2020 adobe p3 bt709
+# image_3d_info_state: no frame packing
+G0153	picture.3d	off sbs tb sbs_2d tb_2d
+# No light rows: its picture database (G0153/pq), which says in which picture modes the vendor takes only f/2.0, has not been read.

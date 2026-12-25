@@ -28,7 +28,52 @@ final class FamilyModels {
     static final String[] DEVICES = column(0);
     static final String[] MODELS = column(1);
 
+    /** One model of each stock tree by the name that the recordings give it. */
+    static final java.util.Map<String, String> LINES = new java.util.LinkedHashMap<>();
+    static {
+        String[][] lines = {{"X50", "G0111"}, {"RS30", "G0155"}, {"RS30_ULTRA", "G0170"}, {"G0168", "G0168"}, {"G0153", "G0153"},
+                {"RS30_OLD", "G0125"}, {"TITAN", "H0062"}, {"MIRA", "G0109"}, {"AURA_3", "G0104"}};
+        for (String[] l : lines) LINES.put(l[0], l[1]);
+    }
+
     private FamilyModels() { }
+
+    /**
+     * Gives the app the tables of every model at once, where an image has those of its own line. The X50 Ultra is the first, so any other
+     * code reads as the X50.
+     */
+    static void tables() throws Exception {
+        java.util.Map<String, ModelMenu> all = new java.util.LinkedHashMap<>();
+        all.put("G0111", table("g0111", "G0111"));
+        for (String[] p : PAIRS) if (!all.containsKey(p[1])) all.put(p[1], table(p[0], p[1]));
+        ModelMenu.use(all);
+    }
+
+    private static ModelMenu table(String codename, String code) throws Exception {
+        ModelMenu m = ModelMenu.parse(nearest(codename, "stock_rows.tsv"), org.lumen.projector.picture.PictureModes.parse(nearest(codename, "picture_modes.tsv")))
+                .get(code);
+        if (m == null) throw new IllegalStateException(code + ": no row in its hal/stock_rows.tsv");
+        return m;
+    }
+
+    /** The file of the model's folder or of the nearest folder of its line that has it, as the recipe takes it. */
+    private static String nearest(String codename, String name) throws Exception {
+        File gsi = new File(System.getProperty("lumen.gsi", "."));
+        List<String> dirs = new ArrayList<>(List.of("devices/" + codename));
+        dirs.addAll(Check.families(gsi, codename));
+        for (String d : dirs) {
+            File f = new File(gsi, d + "/hal/" + name);
+            if (f.isFile()) return java.nio.file.Files.readString(f.toPath());
+        }
+        throw new IllegalStateException(codename + ": no hal/" + name);
+    }
+
+    /** The options of the picture mode row: the modes of the model, then the two of Dolby Vision. */
+    static List<String> listTokens(String code) {
+        List<String> l = new ArrayList<>(ModelMenu.of(code).pictureTokens());
+        if (ModelMenu.of(code).dolbyModes) l.addAll(java.util.Arrays.asList(ColorSequences.DV_PICTURE_MODES));
+        return l;
+    }
 
     /** PAIRS without the models test/family_gaps.tsv leaves out of CHECK (a model whose stock data that check does not
      *  have yet, the reason in the row). A row of an unknown model or check, or without a reason, fails the test run. */

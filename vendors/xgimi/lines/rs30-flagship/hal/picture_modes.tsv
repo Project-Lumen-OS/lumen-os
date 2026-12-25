@@ -1,0 +1,17 @@
+# The picture tables of this stock settings tree, read by the projector app (vendors/xgimi/hal/gmpf picture/PictureModes;
+# the recipe ships the file as assets/lumen_hal/picture_modes.tsv). One row per option, in the stock tree's order: feature<TAB>menu token<TAB>vendor value<TAB>stock node.
+# Source: the stock settings app of the RS30 Ultra Max (tree settings_tree_product_athena35ultramax; athena35profs and athena35ultrafs are equal),
+# node image_mode_4_state, each value the node's "other" id in res raw/picture. 1 is Movie here.
+# Performance is behind the stock overheating warning (support_brightness_boost 0: no Boost switch in it). Left out: HDR Vivid 26 and
+# the two Dolby Vision modes (stock_rows.tsv, dolby_modes).
+picture.mode	ai	10	image_mode_ai
+picture.mode	sport	9	image_mode_sport
+picture.mode	imax	2	image_mode_imax_enhanced
+picture.mode	movie	1	image_mode_movice_v3
+picture.mode	color_accuracy	29	image_mode_prof_color_accuracy
+picture.mode	bright	40	image_mode_light_athena3
+picture.mode	performance	5	image_mode_performance
+picture.color_temp	standard	0	image_mode_4_color_temp_athena35
+picture.color_temp	movie	16	image_mode_4_color_temp_athena35
+picture.color_temp	d65	24	image_mode_4_color_temp_athena35
+picture.color_temp	balanced	17	image_mode_4_color_temp_athena35

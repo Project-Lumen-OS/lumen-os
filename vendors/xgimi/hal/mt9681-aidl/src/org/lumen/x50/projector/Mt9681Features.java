@@ -227,7 +227,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
      */
     static Set<FeatureId> featuresOf(String bootModel, String firmware) {
         // the user's options next to the rows they act on: Same contrast and DBLE everywhere (PictureHolds) and Allow
-        // lowering brightness at F5.5 and F7 (where this model's stock locks the narrow stops, StockIrisLight; whether
+        // lowering brightness at F5.5 and F7 (where this model's stock locks the narrow stops, StockLight; whether
         // this unit offers it: unitIrisLight)
         return Collections.unmodifiableSet(withFrameGame(withFrameOff3d(withIrisLight(PictureHolds.withOption(
                 X50FirmwareRows.offered(base(bootModel), bootModel, firmware)), bootModel), bootModel), bootModel));
@@ -235,11 +235,11 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /**
      * {@code rows} with the option Turn off Original frame rate in 3D where the model has the 3D row and its motion
-     * compensation offers the original frame (ModelMenu.ORIGINAL_FRAME), on every firmware: the unit's stock feature
+     * compensation offers the original frame (ModelMenu.originalFrame), on every firmware: the unit's stock feature
      * real_cinema_mode only picks the original frame's sequence (RealCinema.timingStep, PictureSequences.originalWrite).
      */
     static Set<FeatureId> withFrameOff3d(Set<FeatureId> rows, String bootModel) {
-        if (!ModelMenu.ORIGINAL_FRAME.contains(ModelMenu.of(bootModel)) || !rows.contains(FeatureId.PICTURE_3D)
+        if (!ModelMenu.of(bootModel).originalFrame() || !rows.contains(FeatureId.PICTURE_3D)
                 || !rows.contains(FeatureId.PICTURE_MEMC)) {
             return rows;
         }
@@ -250,11 +250,11 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /**
      * {@code rows} with the option Allow original frame rate in game mode where the model has the game mode row and its
-     * motion compensation offers the original frame (ModelMenu.ORIGINAL_FRAME), on every firmware (as
+     * motion compensation offers the original frame (ModelMenu.originalFrame), on every firmware (as
      * {@link #withFrameOff3d}).
      */
     static Set<FeatureId> withFrameGame(Set<FeatureId> rows, String bootModel) {
-        if (!ModelMenu.ORIGINAL_FRAME.contains(ModelMenu.of(bootModel)) || !rows.contains(FeatureId.GAME_MODE)
+        if (!ModelMenu.of(bootModel).originalFrame() || !rows.contains(FeatureId.GAME_MODE)
                 || !rows.contains(FeatureId.PICTURE_MEMC)) {
             return rows;
         }
@@ -265,16 +265,13 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
 
     /**
      * {@code rows} with the option Allow lowering brightness at F5.5 and F7 where this model's stock forces the light
-     * level 10 at f/5.5 and f/7 and the lumens mode of its picture modes is known (StockIrisLight, generated from
-     * devices/_menu/stock_iris_light.tsv and stock_lumens_mode.tsv), with the light level and the iris rows. Whether this
+     * level 10 at f/5.5 and f/7 and the lumens mode of its picture modes is known (StockLight.narrowLight), with the light level
+     * and the iris rows. Whether this
      * unit then offers it is {@link #unitIrisLight}.
      */
     private static Set<FeatureId> withIrisLight(Set<FeatureId> rows, String bootModel) {
         StockLight l = StockLight.of(bootModel);
-        if (!StockIrisLight.has(bootModel) || l == null || !l.narrowIris() || !rows.contains(FeatureId.LAMP)
-                || !rows.contains(FeatureId.PICTURE_IRIS)) {
-            return rows;
-        }
+        if (l == null || !l.narrowLight() || !rows.contains(FeatureId.LAMP) || !rows.contains(FeatureId.PICTURE_IRIS)) return rows;
         Set<FeatureId> s = new LinkedHashSet<>(rows);
         s.add(FeatureId.PICTURE_IRIS_LIGHT);
         return s;
@@ -298,7 +295,7 @@ final class Mt9681Features implements ProjectorFeatures, ProjectorFeatures.Live,
         StockLight light = StockLight.of(bootModel);
         if (light != null) s.addAll(light.rows());
         if (!X50ThreeD.options(bootModel).isEmpty()) s.add(FeatureId.PICTURE_3D);
-        Collections.addAll(s, ModelMenu.of(bootModel).extras());
+        s.addAll(ModelMenu.of(bootModel).extras());
         s.removeAll(ModelMenu.of(bootModel).absent());
         return Collections.unmodifiableSet(s);
     }

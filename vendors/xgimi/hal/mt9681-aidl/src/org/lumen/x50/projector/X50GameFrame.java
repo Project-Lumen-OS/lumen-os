@@ -12,7 +12,7 @@ import java.util.function.Consumer;
 /**
  * The MT9681 driver of org.lumen.aipq.GameOriginalFrame, the option Allow original frame rate in game mode (Game page
  * row game.native_fps, off = stock), on the units whose motion compensation offers the original frame (Mt9681Features:
- * ModelMenu.ORIGINAL_FRAME, the game mode row). The vendor keeps the original frame per picture key and
+ * ModelMenu.originalFrame, the game mode row). The vendor keeps the original frame per picture key and
  * game mode switches to the game picture's own key (xgimipq.db settings_field_info, DispDispatchV4::_setGameModeState;
  * the working notes). Calls, each only while the option is on or a game picture is owed its own
  * value: DM 148 getGameModeProp (state 0 = on), TV 4 the input on screen (an HDMI port, else nothing more), TV 78

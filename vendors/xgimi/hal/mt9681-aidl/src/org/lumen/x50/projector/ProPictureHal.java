@@ -18,7 +18,7 @@ interface ProPictureHal extends ElderColorRule.Port {
     /** DisplayManager 5 getDlpLumensMode(): the light-source mode the colour temperature row shows. */
     int lightMode() throws Exception;
 
-    /** DisplayManager 4 setDlpLumensMode((byte) mode), one of ProPictureSequences.COLOR_TEMP_VALUES only. */
+    /** DisplayManager 4 setDlpLumensMode((byte) mode), one of ProPictureSequences.COLOR_TEMP_MODES only. */
     void lightModeSet(int mode) throws Exception;
 
     /** GmTvManager 30 get3DNR(0): the noise reduction level. */

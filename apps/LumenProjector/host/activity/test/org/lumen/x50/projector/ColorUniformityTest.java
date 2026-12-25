@@ -25,6 +25,7 @@ public final class ColorUniformityTest {
     static void ok(String what, boolean v) { CHECK.ok(what, v); }
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         File gsi = new File(a[0]);
         parcels();
         model();

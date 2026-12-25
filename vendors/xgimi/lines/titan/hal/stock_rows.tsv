@@ -1,0 +1,27 @@
+# What the stock of these models has and Lumen offers on them, read by the projector app (vendors/xgimi/hal/mt9681-aidl
+# ModelMenu and StockLight, where the keys are described; the recipe ships the file as assets/lumen_hal/stock_rows.tsv).
+# model codes<TAB>key<TAB>values, blank separated. A code that no row names has no light rows: a new model gets its rows
+# here, or a file of its own, once its own stock was read.
+# Product_dianahy (H0061), Product_dianahypro (H0062) and Product_dianahymax (H0063): one build, the model chosen at boot.
+# rows: as on the X50 (high altitude, the serial port page, the dynamic black page, colour uniformity), and the rainbow reduction mode of
+# picture_anti_rbe_entrance (standard / enhanced, DisplayManager 204 / 206); each only on a firmware with its calls.
+H0061 H0062 H0063	rows	settings.high_altitude settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master picture.db_page picture.db_page.switch picture.db_page.level picture.db_page.subtitle_top picture.db_page.subtitle_bottom picture.db_page.reset keystone.color_uniformity picture.anti_rbe_mode
+# original_frame, af_tips: as on the X50. ai_contrast_in_hdr: this settings app leaves the AI contrast switch in the menu while HDR plays, from
+# V1.3.38 on (X50FirmwareRows.aiContrastInHdr); that of every other family model hides it there.
+H0061 H0062 H0063	traits	dolby_modes original_frame af_tips ai_contrast_in_hdr
+# picture_gamut_diana: no Adobe RGB
+H0061 H0062 H0063	picture.gamut	native bt2020 p3 bt709
+# image_3d_info_state
+H0061 H0062 H0063	picture.3d	off sbs tb sbs_2d tb_2d frame_packing
+# The light rows of the X50: the same nodes in the tree, feature.xml support_brightness_boost 2.
+H0061 H0062 H0063	light	lamp boost picture.iris picture.dynamic_black picture.black_tuning
+H0061 H0062 H0063	picture.iris	dynamic f2 f3 f4 f5_5 f7
+# The lumens mode of the picture modes: xgimiconfig/<model>/pq/xgimipq.db settings_default of V1.3.38, ids 1 to 6 (what the rows switch on:
+# vendors/xgimi/lines/x50/hal/stock_rows.tsv). Id 1 (picture mode 29, Movie) has no value, and the vendor takes 16: an H0061 on V1.3.38 in
+# Movie answers "GetDispLumensMode result=16" (2026-12-07). The light source is that of the X50 pair: H0061 and H0062 as the G0111,
+# H0063 as the G0100 (dlp/current.ini, current01.ini, aperture.ini); the key of a table was seen live on an H0063.
+H0061 H0062 H0063	lumens_mode.0	1 4 9 0 16 11 15 13 14 17 10 12 35
+H0061 H0062 H0063	lumens_mode.12	25
+H0061 H0062 H0063	lumens_mode.15	5 6
+H0061 H0062 H0063	lumens_mode.16	26 2 29
+H0061 H0062 H0063	lumens_mode.24	27 38 39 21 22 23

@@ -47,6 +47,7 @@ public final class IrisLightTest {
     static final File LIVE = new File(FIXTURES, "live_g0111_1130.tsv");
 
     public static void main(String[] a) throws Exception {
+        FamilyModels.tables();
         if (!TESTER.isDirectory()) {
             System.out.println("IrisLightTest: no laser tables of a projector in " + TESTER + ", only the rules without them are checked");
             notOffered("H0063", tmp());
@@ -129,7 +130,7 @@ public final class IrisLightTest {
         noStore();
         Mt9681FeaturesTest.Rig r = new Mt9681FeaturesTest.Rig(m);
         StockLight l = StockLight.of(m);
-        boolean want = StockIrisLight.has(m) && l != null && l.narrowIris();
+        boolean want = l != null && l.narrowLight();
         ok(m + ": the option row " + (want ? "is" : "is not") + " the model's", r.f.implemented()
                 .contains(FeatureId.PICTURE_IRIS_LIGHT) == want);
         ok(m + ": this unit's tops (f/5.5 5, f/7 7) exactly where offered", (IrisLight.top(IrisLight.F5_5) == (want ? 5 : 0))
@@ -274,11 +275,11 @@ public final class IrisLightTest {
                     .replaceAll("_iris1LvL4_iris2LvL[0-9]+", "_iris1LvL400")));
         }
         // the reader now takes the RS30 Flagship per mille names too (perMilleNames);
-        // the option stays off on that line by its model data (StockIrisLight: G0155 / G0169 / G0171 not listed)
+        // the option stays off on that line by its model data (no lumens_mode rows for the G0155, G0169 and G0171)
         // until a live vendor log shows it drives these files. a tester's X50 renamed this way therefore reads.
         ok("per mille names read; the RS30 Flagship models stay without the option (model data)",
-                UnitLaserTables.read(d) != null && !StockIrisLight.has("G0155") && !StockIrisLight.has("G0171")
-                        && !StockIrisLight.has("G0169"));
+                UnitLaserTables.read(d) != null && !StockLight.of("G0155").narrowLight() && !StockLight.of("G0171").narrowLight()
+                        && !StockLight.of("G0169").narrowLight());
         d = copy(TESTER);
         Files.write(new File(d, UnitLaserTables.OTA).toPath(), "[{\"key\": \"EN_LENS_FIVE_SEG+EN_LUMENS_MOVIE\"}]"
                 .getBytes(java.nio.charset.StandardCharsets.UTF_8));
@@ -512,7 +513,7 @@ public final class IrisLightTest {
     }
 
     /**
-     * Only in a picture mode whose lumens mode (StockIrisLight.lumensMode, stock_lumens_mode.tsv) has tables on the unit
+     * Only in a picture mode whose lumens mode (StockLight.lumensMode) has tables on the unit
      * (0, 16, 24): in the PC mode 6 (lumens mode 15, no table) and in a user mode the data does not name, the vendor's
      * 10 stays.
      */
@@ -523,24 +524,23 @@ public final class IrisLightTest {
         r.set(FeatureId.PICTURE_IRIS, "f7");
         r.set(FeatureId.LAMP, "5");
         ok(m + ": modes: 5 at f/7 in the AI mode (lumens mode 0, read)", r.hal.applied == 5
-                && StockIrisLight.lumensMode(m, 10) == 0 && StockIrisLight.lumensMode(m, 29) == 16
-                && StockIrisLight.lumensMode(m, 38) == 24);
+                && StockLight.of(m).lumensMode(10) == 0 && StockLight.of(m).lumensMode(29) == 16
+                && StockLight.of(m).lumensMode(38) == 24);
         Set<Integer> tabled = new HashSet<>(Arrays.asList(0, 16, 24));
         boolean menuModes = true;
-        for (int pic : r.hal.menu.pictureModes()) menuModes &= tabled.contains(StockIrisLight.lumensMode(m, pic)) == (pic != 25);
+        for (int pic : r.hal.menu.pictureModes()) menuModes &= tabled.contains(StockLight.of(m).lumensMode(pic)) == (pic != 25);
         ok(m + ": modes: every picture mode of the X50 menu but office has its lumens mode's tables on the unit", menuModes
                 && r.hal.menu.pictureModes().length >= 9);
         ok(m + ": modes: performance 5 and PC 6 in lumens mode 15, office 25 in 12 (no tables), a user mode in none",
-                StockIrisLight.lumensMode(m, 5) == 15 && StockIrisLight.lumensMode(m, 6) == 15
-                && StockIrisLight.lumensMode(m, 25) == 12 && StockIrisLight.lumensMode(m, 100) == -1
-                && StockIrisLight.lumensMode("G0155", 10) == -1);
+                StockLight.of(m).lumensMode(5) == 15 && StockLight.of(m).lumensMode(6) == 15
+                && StockLight.of(m).lumensMode(25) == 12 && StockLight.of(m).lumensMode(100) == -1
+                && StockLight.of("G0155").lumensMode(10) == -1);
         for (String titan : new String[]{"H0061", "H0062", "H0063"}) {
             // TITAN Movie (29): its settings_default row has no value, the vendor uses lumens mode 16 there (a user report:
             // "GetDispLumensMode result=16" in picture mode 29 on a TITAN Noir), so the option frees the light in Movie
-            ok(titan + ": Movie 29 is lumens mode 16 (tables on the unit), not held", StockIrisLight.lumensMode(titan, 29) == 16
-                    && StockIrisLight.lumensMode(titan, 35) == 0 && StockIrisLight.lumensMode(titan, 2) == 16);
+            ok(titan + ": Movie 29 is lumens mode 16 (tables on the unit), not held", StockLight.of(titan).lumensMode(29) == 16
+                    && StockLight.of(titan).lumensMode(35) == 0 && StockLight.of(titan).lumensMode(2) == 16);
         }
-        lumensModes();
         for (int pic : new int[]{6, 100}) {
             r.hal.picMode = pic;
             r.hal.reload();
@@ -564,40 +564,6 @@ public final class IrisLightTest {
         r.set(FeatureId.PICTURE_IRIS, "f4");
         r.set(FeatureId.PICTURE_IRIS_LIGHT, "off");
         noStore();
-    }
-
-    /**
-     * StockIrisLight.lumensMode against the data it is generated from: every picture mode of every row of
-     * devices/_menu/stock_lumens_mode.tsv of an offered model has that row's lumens mode, no other picture mode has one.
-     */
-    static void lumensModes() throws Exception {
-        Map<String, Set<Integer>> named = new HashMap<>();
-        int rows = 0;
-        boolean right = true;
-        StringBuilder wrong = new StringBuilder();
-        for (String l : Files.readAllLines(new File(TREE, "devices/_menu/stock_lumens_mode.tsv").toPath())) {
-            if (l.startsWith("#") || l.trim().isEmpty()) continue;
-            String[] f = l.split("\t");
-            int want = StockIrisLight.has(f[0]) ? Integer.parseInt(f[1]) : -1;
-            for (String p : f[2].split(",")) {
-                int pic = Integer.parseInt(p.trim());
-                named.computeIfAbsent(f[0], k -> new HashSet<>()).add(pic);
-                if (StockIrisLight.lumensMode(f[0], pic) != want) {
-                    right = false;
-                    wrong.append(' ').append(f[0]).append(':').append(pic);
-                }
-            }
-            rows++;
-        }
-        ok("modes: every picture mode of stock_lumens_mode.tsv has its row's lumens mode" + wrong, right && rows >= 25
-                && named.keySet().containsAll(Arrays.asList(X50, "G0100", "H0061", "H0062", "H0063")));
-        boolean extra = false;
-        for (Map.Entry<String, Set<Integer>> e : named.entrySet()) {
-            for (int pic = -1; pic <= 255; pic++) {
-                extra |= StockIrisLight.lumensMode(e.getKey(), pic) >= 0 && !e.getValue().contains(pic);
-            }
-        }
-        ok("modes: no picture mode outside stock_lumens_mode.tsv has a lumens mode", !extra);
     }
 
     /** The vendor's reloads: each trigger's checks send the narrow level again (no read shows the forced 10). */

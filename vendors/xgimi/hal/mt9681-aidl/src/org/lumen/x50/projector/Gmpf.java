@@ -1351,9 +1351,7 @@ final class Gmpf extends AidlTransport<GmpfCall> implements Hal, HdmiHal, GameHa
 
     @Override public void lightModeSet(int mode) throws RemoteException {
         extraGuard(FeatureId.PICTURE_COLOR_TEMP, "lightModeSet");
-        if (PictureSequences.token(ProPictureSequences.COLOR_TEMP_TOKENS, ProPictureSequences.COLOR_TEMP_VALUES, mode) == null) {
-            throw new IllegalArgumentException("light mode " + mode);
-        }
+        if (!ProPictureSequences.COLOR_TEMP_MODES.contains(mode)) throw new IllegalArgumentException("light mode " + mode);
         call(GmpfCall.SET_DLP_LUMENS_MODE, p -> p.writeByte((byte) mode), r -> null);
     }
 

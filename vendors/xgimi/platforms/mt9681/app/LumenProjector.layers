@@ -67,6 +67,11 @@ feature   earc-pcm
 feature   quick-3d
 feature   hdmi-core-caps
 base      vendors/xgimi/hal/mt9681-aidl
+# what the stock menu of this model has (mt9681-aidl ModelMenu, StockLight): its picture modes and colour temperatures, read by the
+# class of the gmpf projectors (vendors/xgimi/hal/gmpf picture/PictureModes), its own rows and its light
+base      vendors/xgimi/hal/gmpf vendors/xgimi/platforms/mt9681/app/LumenProjector.gmpf
+file      {device}/hal/picture_modes.tsv assets/lumen_hal/picture_modes.tsv
+file      {device}/hal/stock_rows.tsv assets/lumen_hal/stock_rows.tsv
 top       apps/LumenProjector/host/activity
 # the sessions of Turn off light on black frames and Dynamic laser run in their Lumen Store modules on Lumen Core
 # (black-frame and dynamic-light of lumen-modules: their recipes take these lumen-aipq files)

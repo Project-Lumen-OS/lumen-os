@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.projector;
 
-import org.lumen.hal.GmpfModel;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.display.StereoRun;
 
@@ -36,16 +35,10 @@ final class X50ThreeD implements StereoRun.Unit {
     static final String R_GAME = "lumen_m_3d_game", R_NO_VIDEO = "lumen_m_3d_no_video", R_4K = "lumen_m_3d_4k",
             R_HDR = "lumen_m_3d_hdr", R_HIGH_FPS = "lumen_m_3d_120hz", R_HDMI_120 = "lumen_m_3d_high_fps";
 
-    /** Stock image_3d_info_state of dianapro, dianamax, dianahypro, dianahymax, in tree order. */
-    static final List<String> SIX = List.of("off", "sbs", "tb", "sbs_2d", "tb_2d", "frame_packing");
-    /** Stock image_3d_info_state of athena35ultramax, athena35ultrahl, athena3*, bollywood*, oscar: no frame packing node. */
-    static final List<String> FIVE = List.of("off", "sbs", "tb", "sbs_2d", "tb_2d");
-
-    /** The 3D options of this model's stock tree, in its order (ModelMenu.threeD); empty for a model outside the family table. */
+    /** The 3D options of this model's stock tree, in its order; empty for a model that the tables do not name. */
     static List<String> options(String bootModel) {
-        String b = bootModel == null ? "" : bootModel.trim();
-        for (GmpfModel m : GmpfModel.values()) if (m.model.equals(b)) return ModelMenu.of(b).threeD;
-        return Collections.emptyList();
+        ModelMenu m = ModelMenu.known(bootModel);
+        return m == null ? Collections.emptyList() : m.threeD;
     }
 
     /** What the refusal list reads; null = that read failed (its rule is skipped, as the Z9X does). */

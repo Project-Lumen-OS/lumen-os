@@ -1,0 +1,17 @@
+# What the stock of these models has and Lumen offers on them, read by the projector app (vendors/xgimi/hal/mt9681-aidl
+# ModelMenu and StockLight, where the keys are described; the recipe ships the file as assets/lumen_hal/stock_rows.tsv).
+# model codes<TAB>key<TAB>values, blank separated. A code that no row names has no light rows: a new model gets its rows
+# here, or a file of its own, once its own stock was read.
+# Product_oscar, V1.3.1.
+# rows, absent: the projection page and the eye protection of the MIRA line (vendors/xgimi/lines/mira/hal/stock_rows.tsv)
+G0104	rows	keystone.on_move
+G0104	absent	zoom keystone.realtime keystone.obstacle keystone.curtain keystone.rotation keystone.angle_h keystone.angle_v focus.smart eye
+G0104	traits	dolby_modes
+# picture_gamut_athenaultra
+G0104	picture.gamut	native bt2020 adobe p3 bt709
+# image_3d_info_state: no frame packing
+G0104	picture.3d	off sbs tb sbs_2d tb_2d
+# The light: no Boost. Its dynamic black is a list of four steps (image_mode_set_dynamic_state), not the switch of the family: not offered, open.
+G0104	light	lamp picture.iris
+# picture_iris_ring_adjustment. Its picture database has not been read: no iris_f2_modes, no lumens_mode.
+G0104	picture.iris	f2 f3 f4 f5_5 f7 dynamic
