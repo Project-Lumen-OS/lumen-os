@@ -2,7 +2,7 @@
 # One row per vendor read the panel may make here, read only while the panel is on screen, at most 2 calls per second.
 # A model without a row never shows that line. Columns (tab separated): item (SignalItem token), call, note.
 item	call	note
-hdmi_info	IGmpf 662 getHdmiInfo	input size, scan, HDMI or DVI, frame rate (Z9xGameIo reads it too)
+hdmi_info	IGmpf 662 getHdmiInfo	input size, scan, HDMI or DVI, frame rate (the game menu reads it too)
 hdr	IGmpf 620 getHdrType	SDR, HDR10, HDR10+, HLG, Dolby Vision, HDR Vivid (each named exactly)
 chip	IGmpf 157 getOutputTimingInfo	picture size and rate on the chip, the judder line
 range	IGmpf 634 getHdmiRange	the colour range setting

@@ -1,0 +1,150 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.panel;
+
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.os.Looper;
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.projector.game.GameHal;
+import org.lumen.projector.game.GameItem;
+import org.lumen.projector.game.GameLane;
+import org.lumen.projector.game.GameSteps;
+import org.lumen.projector.game.GameWrites;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.annotation.Config;
+
+/** The values of the game menu on their way to the vendor and back, and who hears of a change. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public final class GameMenuIoTest {
+    private static final int[] COLOR_SPACES = {4, 1, 2, 3, 7};
+    private final Projector projector = new Projector();
+    private final List<String> told = new ArrayList<>();
+    private boolean away;
+    private int back;
+    private GameMenu.Snap after;
+
+    private static final class Projector implements GameHal {
+        int sound = 190, colorSpace = 4, speed = 1, aspect = 2;
+        boolean takes = true;
+
+        @Override public int currentInputSource() { return 1; }
+        @Override public int gameOption() { return speed; }
+        @Override public boolean gameOptionSet(int option) { speed = option; return true; }
+        @Override public int[] gameProp() { return new int[] {0, 1, speed}; }
+        @Override public boolean gameStateSet(boolean on) { return true; }
+        @Override public boolean gameTypeSet(boolean auto) { return true; }
+        @Override public int gameSound() { return sound; }
+        @Override public boolean gameSoundSet(int mode) { if (takes) sound = mode; return true; }
+        @Override public int colorSpace(int port) { return colorSpace; }
+        @Override public int gamutSet(int value) { colorSpace = value; return 0; }
+        @Override public int aspect() { return aspect; }
+        @Override public boolean aspectGameSet(int value) { aspect = value; return true; }
+    }
+
+    private final GameMenuIo io = new GameMenuIo(new GameWrites(new GameLane() {
+        private long now;
+
+        @Override public void post(String what, long ms, Job job, Runnable lost) {
+            now += ms;
+            if (away) { lost.run(); return; }
+            try {
+                job.run(projector);
+            } catch (Exception e) {
+                throw new AssertionError(e);
+            }
+        }
+
+        @Override public long now() { return now; }
+        @Override public void log(String line) {}
+    }, new GameSteps(3).sounds(194).item(GameItem.COLOR_SPACE, COLOR_SPACES, COLOR_SPACES)
+            .item(GameItem.ASPECT, new int[] {0, 1, 2, 4, 5, 6}, new int[] {1, 2, 5, 6})), new GameMenuIo.Unit() {
+        @Override public boolean console(int port) { return port == 2; }
+        @Override public Boolean vrrTopSpeed() { return true; }
+        @Override public void chosen(GameItem i, int value) { told.add(i + "=" + value); }
+    });
+
+    private void set(String key, int value) {
+        back = 12_345;
+        io.apply(key, value, 1, (raw, s) -> { back = raw; after = s; });
+        assertWithMessage("the answer comes on the main thread").that(back).isEqualTo(12_345);
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    private void open() {
+        io.read(1, s -> after = s);
+        shadowOf(Looper.getMainLooper()).idle();
+    }
+
+    @After public void models() {
+        GmModel.setSounds(3);
+        GmModel.setWideWire(null);
+    }
+
+    @Test public void theMenusOwnNumbersBecomeTheVendorsAndComeBack() {
+        GmModel.setSounds(5);
+        GmModel.setWideWire(Arrays.asList(5, 6));
+        open();
+        int[] colorSpaces = {4, 1, 7, 2, 3};
+        for (int menu = 4; menu >= 0; menu--) {
+            set(GmModel.CS, menu);
+            assertThat(projector.colorSpace).isEqualTo(colorSpaces[menu]);
+            assertThat(back).isEqualTo(menu);
+            assertThat(after.cs).isEqualTo(menu);
+        }
+        set(GmModel.SND, 3);
+        assertThat(projector.sound).isEqualTo(193);
+        assertThat(GmModel.plain(GmModel.SND, back)).isEqualTo(3);
+        set(GmModel.AR, 2);
+        assertThat(projector.aspect).isEqualTo(5);
+        assertThat(GmModel.arOf(back)).isEqualTo(2);
+        set(GmModel.SPEED, 2);
+        assertThat(back).isEqualTo(2);
+        assertThat(after.opt).isEqualTo(2);
+        assertThat(told).containsExactly("COLOR_SPACE=3", "COLOR_SPACE=2", "COLOR_SPACE=7", "COLOR_SPACE=1", "COLOR_SPACE=4", "SOUND=193", "ASPECT=5", "SPEED=2").inOrder();
+    }
+
+    @Test public void whatIsNotTakenIsNotTold() {
+        open();
+        projector.takes = false;
+        set(GmModel.SND, 1);
+        assertThat(back).isEqualTo(190);
+        set(GmModel.CS, 9);
+        assertThat(back).isEqualTo(GmModel.BAD);
+        set(GmModel.VRR, 1);
+        assertWithMessage("no item of this projector").that(back).isEqualTo(GmModel.BAD);
+        assertThat(told).isEmpty();
+    }
+
+    @Test public void theMenuIsAnsweredWithoutTheHal() {
+        open();
+        away = true;
+        set(GmModel.SPEED, 2);
+        assertThat(back).isEqualTo(GmModel.BAD);
+        assertThat(after.opt).isEqualTo(GmModel.BAD);
+        int[] fps = {0};
+        Boolean[] full = {true};
+        io.fps(f -> fps[0] = f);
+        io.fullFrame(f -> full[0] = f);
+        shadowOf(Looper.getMainLooper()).idle();
+        assertThat(fps[0]).isEqualTo(-1);
+        assertThat(full[0]).isNull();
+    }
+
+    @Test public void theUnitAnswersForItself() {
+        assertThat(io.hdmiPorts()).isEqualTo(3);
+        assertThat(io.isConsolePort(2)).isTrue();
+        assertThat(io.isConsolePort(1)).isFalse();
+        assertThat(io.vrrTopSpeed()).isTrue();
+        assertWithMessage("no input on the window").that(io.activePort()).isEqualTo(0);
+    }
+}

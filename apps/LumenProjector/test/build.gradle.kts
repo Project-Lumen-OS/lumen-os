@@ -18,6 +18,7 @@
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
 //                    EyeKeysTest: the keys while the eye protection window is up; LevelLoanTest: the light level that a page of
 //                    the Play 6 borrows
+//                    GameMenuIoTest: the values of the game menu on their way to the vendor and back; X50GameMenuTest: its VRR rule
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    KeyOrderTest: which key does what on every projector, and what may stop it first; AppTest: the one process of every
 //                    projector app, from its start to the display and the language; InstallGuardTest: when the final install writes
@@ -106,6 +107,7 @@ lumen.androidClasses(plain + core.resolve("src")
     "org/lumen/projector/power/PowerKey.java", "org/lumen/x50/projector/X50KeySleep.java",
     "org/lumen/x50/projector/GeometryActivity.java", "org/lumen/x50/projector/Gmpf.java", "org/lumen/x50/projector/KeyReceiver.java",
     "org/lumen/x50/projector/X50VendorEvents.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/home/HomeScreens.java", "org/lumen/projector/sys/AndroidBoot.java",
+    "org/lumen/projector/panel/GameMenuIo.java", "org/lumen/x50/projector/X50GameMenu.java",
     *listOf("AltitudeGmpf", "BoostGmpf", "ZoomGmpf").map { "org/lumen/x50/projector/$it.java" }.toTypedArray(),
     "org/lumen/core/android/ModuleMenu.java")
 // the sensors of the MT9681 family, and the stock's choice between a sleep and a power off

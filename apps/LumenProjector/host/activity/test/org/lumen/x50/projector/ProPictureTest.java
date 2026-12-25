@@ -313,7 +313,7 @@ public final class ProPictureTest {
         java.util.Set<FeatureId> some = java.util.EnumSet.copyOf(Mt9681Features.featuresOf("G0155"));
         some.remove(FeatureId.PICTURE_NOISE);
         FakePro lone = new FakePro();
-        X50ProPictureRows rows = new X50ProPictureRows(new X50RowsEnv(rs30.hal, rs30.hdmi, null, lone, null, null, null,
+        X50ProPictureRows rows = new X50ProPictureRows(new X50RowsEnv(rs30.hal, rs30.hdmi, null, null, lone, null, null, null,
                 (k, v) -> { }, "G0155", Mt9681FeaturesTest.DIRECT, Mt9681FeaturesTest.DIRECT, rs30.host, some,
                 () -> MenuState.builder().build()));
         MenuState.Builder b = MenuState.builder();

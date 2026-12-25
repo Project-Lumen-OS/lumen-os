@@ -1868,7 +1868,7 @@ public final class Mt9681FeaturesTest {
                 PictureSettingsRule.NOTE_AI.equals(PictureSettingsRule.why(X50ProPictureRows.PICTURE_PAGES, FeatureId.PQ_BRIGHTNESS, false, 10, 0))
                 && PictureSettingsRule.NOTE_PERFORMANCE.equals(PictureSettingsRule.why(X50ProPictureRows.PICTURE_PAGES, FeatureId.PICTURE_MEMC, false, 5, 0)));
         // pageRule alone (no read after a refusal): 148 first, 34 only with the game mode off, 78 only in AI / performance
-        X50ProPictureRows rows = new X50ProPictureRows(new X50RowsEnv(r.hal, r.hdmi, pic, pro, null, null, null, (k, v) -> { },
+        X50ProPictureRows rows = new X50ProPictureRows(new X50RowsEnv(r.hal, r.hdmi, null, pic, pro, null, null, null, (k, v) -> { },
                 "G0155", DIRECT, DIRECT, r.host, Mt9681Features.featuresOf("G0155"), () -> MenuState.builder().build()));
         r.hdmi.prop = new int[] {0, 0, 1};
         r.hal.picMode = 10;
@@ -1943,7 +1943,7 @@ public final class Mt9681FeaturesTest {
         some.remove(FeatureId.PICTURE_MEMC);
         Rs30RowsTest.FakePicture lone = new Rs30RowsTest.FakePicture();
         Rig u = new Rig("G0111");
-        X50PictureRows extras = new X50PictureRows(new X50RowsEnv(u.hal, u.hdmi, lone, null, null, null, null, (k, v) -> { }, "G0111",
+        X50PictureRows extras = new X50PictureRows(new X50RowsEnv(u.hal, u.hdmi, null, lone, null, null, null, null, (k, v) -> { }, "G0111",
                 DIRECT, DIRECT, u.host, some, () -> MenuState.builder().build()));
         MenuState.Builder b = MenuState.builder();
         extras.readExtras(b);

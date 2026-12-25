@@ -10,7 +10,7 @@ opens a menu that is not there.
 | class | what it does |
 |---|---|
 | `GameMenu` | the way in, the window, the watcher of the game mode |
-| `GameMenu.Io` | what the menu reads and writes on the projector. Each interface to the hardware has one: `Z9xGameIo`, `HbGameIo`, `X50GameIo` |
+| `GameMenu.Io` | what the menu reads and writes on the projector. The projector app has one for every family, `GameMenuIo`: it turns the menu's numbers into the vendor's, and `game/GameWrites` sends them |
 | `GmModel` | items, rules, presets and the way of the focus, plain Java |
 | `GmController`, `GmView`, `GmOverlays` | keys, drawing, the layers over the game |
 | `Gm3d*` | the turning controller on the GPU. Without it the pictures of `assets/gamemenu` are shown ([tools/gm3d](tools/gm3d/README.md)) |
