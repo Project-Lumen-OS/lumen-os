@@ -200,11 +200,11 @@ class Registry private constructor(val profiles: Map<String, Profile>, val exclu
             return Registry(profiles, excluded)
         }
 
-        /** Each one is "<stock> <version> <decision>". A model with a boundary can have none. */
+        /** Each one is "<stock> <version> <decision>". Only a model that can have a beta has any, and one that is only for Lumen Live can: its image is a release like every other. */
         private fun candidates(node: TomlValue, id: String, decision: Decision, stocks: List<String>, rule: VersionCode): List<Candidate> {
             require(node is TomlValue.Strings) { "invalid value type" }
             require(node.items.isNotEmpty()) { "invalid list" }
-            require(decision == Decision.OPEN) { "a candidate of a model with the decision $decision" }
+            require(decision.beta == Beta.REVIEW_ONLY) { "a candidate of a model with the decision $decision" }
             val all = node.items.map { text ->
                 val cells = text.split(' ', limit = 3)
                 require(cells.size == 3 && RecordVersion.stated(cells[2])) { "a candidate without its decision" }

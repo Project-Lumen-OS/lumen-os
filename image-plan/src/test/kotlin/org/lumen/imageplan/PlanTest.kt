@@ -333,9 +333,9 @@ internal fun String.allowing(model: String? = null, vararg entries: String): Str
 internal fun candidateChecks(text: String) {
     val none = Registry.parse(text.allowing())
     check(none.profiles.values.all { it.candidates.isEmpty() })
-    // No entry for a model about which the owner has decided anything else, and the four of today by their names.
-    val closed = none.profiles.values.filter { it.decision != Decision.OPEN }
-    check(closed.map { it.id }.containsAll(listOf("kd11cn", "g0153", "g0171", "g0058")))
+    // No entry for a model that can have no beta, and the three of today by their names. One that is only for Lumen Live has its betas too.
+    val closed = none.profiles.values.filter { it.decision != Decision.OPEN && it.decision != Decision.LIVE_ONLY }
+    check(closed.map { it.id }.run { containsAll(listOf("kd11cn", "g0153", "g0058")) && "g0171" !in this })
     for (one in none.profiles.values) text.allowing(one.id, "${one.versions.first()} 1.0.12 10-NEUTRAL").let { entry ->
         if (one in closed) rejects("a candidate of a model with the decision ${one.decision}") { Registry.parse(entry) }
         // Nothing but that word closes a model. Its way of delivery does not: G0147 has only Live, and the plan of a release asks for its open rule.
