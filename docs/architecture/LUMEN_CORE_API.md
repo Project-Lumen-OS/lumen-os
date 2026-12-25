@@ -272,8 +272,16 @@ loader; a kernel without a profile row loads nothing.
   Core is updated (a newer Core lifts it).
 - Core loads a module's kernel modules again after every boot (once the boot completed, `mode auto`) while it wants
   them (it asked `load`, not `unload`), sets its declared parameters again (`kmod.param`: only a key its row declares,
-  only `/sys/module/NAME/parameters/KEY`), loads the new build after an update, unloads them when the module asks or
-  is removed (the hub too when no other client needs it). A module's process dying changes nothing.
+  only `/sys/module/NAME/parameters/KEY`),
+  loads the new build after an update, unloads them when the module asks or is removed (the hub too when no other
+  client needs it). A module's process dying changes nothing.
+- No request is lost. Init ignores the start of a oneshot that still runs, so a request that came while the loader was
+  just ending was lost (so in the images up to the betas of 2026-12-25). Every request leaves the mark
+  `sys.lumen.kmod.more`, and init starts the loader once more when it has ended and the mark is there; a request that
+  has its answer is not served again. Core also sets a request without an answer again every 500 ms, the same with the
+  same token (a Core from the Store on an older image), for 20 s at most. It asks for the loader's state only after
+  its own start and after a request without an answer: every answer lists what is loaded, and nobody else asks the
+  loader. Test: `platform/image/test/kmod_init_test.py`.
 - SELinux: the images run permissive and the loader runs in `u:r:su:s0` like every Lumen root helper; it has no
   domain of its own yet.
 

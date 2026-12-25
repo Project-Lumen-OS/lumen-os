@@ -159,6 +159,22 @@ class KernelModulesTest {
         return r.get(CoreProtocol.KEY_REFUSED) == null ? "ok" : r.get(CoreProtocol.KEY_REASON);
     }
 
+    /** A module of another package with a hub client of its own, "lumen_other". */
+    void other(int order) throws Exception {
+        TestKo k = new TestKo();
+        k.modinfo.put("name", "lumen_other");
+        unit.assets.put(OTHER + "/lumen_kmod/o.ko", k.bytes());
+        unit.rows.put(OTHER, "ko lumen_other k64 lumen_kmod/o.ko " + KernelModules.sha256(k.bytes()) + " api=1\n");
+        unit.order.put(OTHER, order);
+    }
+
+    /** One request that the loader does not answer: Core no longer knows what the loader holds. */
+    void noAnswer() throws Exception {
+        unit.answer = false;
+        assertThat(call("load", MODULE)).containsEntry(CoreProtocol.KEY_REFUSED, true);
+        unit.answer = true;
+    }
+
     String reasonOf(TestKo k) throws Exception {
         client = k.bytes();
         rowsFor(PKG, client, "api=1");
@@ -463,8 +479,10 @@ class KernelModulesTest {
         assertThat((String[]) r.get(CoreProtocol.KEY_STATES)).asList().containsExactly("failed");
         unit.disabledLock = false;
         unit.blocked.add("lumen_test " + KernelModules.sha256(client));
+        noAnswer();
         assertThat((String[]) call("unload", MODULE).get(CoreProtocol.KEY_STATES)).asList().containsExactly("blocked");
         unit.blocked.clear();
+        noAnswer();
         assertThat((String[]) call("unload", MODULE).get(CoreProtocol.KEY_STATES)).asList().containsExactly("failed");
         assertThat(reason(call("load", MODULE))).isEqualTo("ok");
         assertThat((String[]) call("info", MODULE).get(CoreProtocol.KEY_REASONS)).asList().containsExactly("");
@@ -485,11 +503,7 @@ class KernelModulesTest {
     }
 
     @Test void bootLoadFollowsTheInstallOrderNotTheNames() throws Exception {
-        TestKo k2 = new TestKo();
-        k2.modinfo.put("name", "lumen_other");
-        unit.assets.put(OTHER + "/lumen_kmod/o.ko", k2.bytes());
-        unit.rows.put(OTHER, "ko lumen_other k64 lumen_kmod/o.ko " + KernelModules.sha256(k2.bytes()) + " api=1\n");
-        unit.order.put(OTHER, 3);                                     // installed after PKG (2), named before it
+        other(3);                                                     // installed after PKG (2), named before it
         unit.store.put("want." + PKG, "1");
         unit.store.put("want." + OTHER, "1");
         assertThat(cap.bootLoad()).containsExactly(PKG + " ok", OTHER + " ok").inOrder();
@@ -499,9 +513,9 @@ class KernelModulesTest {
         call("load", MODULE);
         call("unload", MODULE);
         call("load", MODULE);
-        assertThat(unit.reqs).hasSize(4);                         // load, state + unload, load
-        assertThat(new java.util.HashSet<>(unit.reqs)).hasSize(4);
-        for (String q : unit.reqs) assertThat(q).matches("(load|unload|state)-[0-9a-z]+-[1-9][0-9]*");
+        assertThat(unit.reqs).hasSize(3);
+        assertThat(new java.util.HashSet<>(unit.reqs)).hasSize(3);
+        for (String q : unit.reqs) assertThat(q).matches("(load|unload)-[0-9a-z]+-[1-9][0-9]*");
     }
 
     @Test void koFileRefusesEveryCutAndOnlyEverSaysBad() throws Exception {
@@ -543,21 +557,22 @@ class KernelModulesTest {
 
     @Test void unloadTakesTheModulesOutAndTheHubWhenNothingElseNeedsIt() throws Exception {
         call("load", MODULE);
-        unit.loaded.put("lumen_other", "f".repeat(64));             // another module's client
+        other(3);
+        call("load", OTHER_MODULE);
         unit.requests.clear();
         Map<String, Object> r = call("unload", MODULE);
         assertThat(reason(r)).isEqualTo("ok");
-        assertThat(unit.requests.get(1)).isEqualTo("req REQ\ncore 100\nprofile k64\nmode user\nunload lumen_test\n");
+        assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode user\nunload lumen_test\n");
         assertThat(unit.store).doesNotContainKey("want." + PKG);
         call("load", MODULE);
-        unit.loaded.remove("lumen_other");
+        call("unload", OTHER_MODULE);
         unit.requests.clear();
         call("unload", MODULE);
-        assertThat(unit.requests.get(1)).endsWith("unload lumen_test\nunload lumen_port\n");
-        unit.requests.clear();
-        call("unload", MODULE);                                     // nothing loaded: only the state asked
         assertThat(unit.requests).hasSize(1);
-        assertThat(unit.requests.get(0)).endsWith("mode auto\n");
+        assertThat(unit.requests.get(0)).endsWith("unload lumen_test\nunload lumen_port\n");
+        unit.requests.clear();
+        call("unload", MODULE);                                     // nothing is loaded, and Core knows it
+        assertThat(unit.requests).isEmpty();
     }
 
     @Test void parametersOnlyDeclaredOnlyLoadedAndKeptForTheNextLoad() throws Exception {
@@ -571,7 +586,7 @@ class KernelModulesTest {
         assertThat(unit.requests.get(unit.requests.size() - 1)).contains("param lumen_test mode 340\n");
         unit.requests.clear();
         assertThat(reason(call("param", MODULE, "name", "lumen_test", "key", "peak", "value", "off"))).isEqualTo("ok");
-        assertThat(unit.requests.get(1)).isEqualTo("req REQ\ncore 100\nprofile k64\nmode user\nparam lumen_test peak off\n");
+        assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode user\nparam lumen_test peak off\n");
         unit.store.put("param." + PKG + ".lumen_test.mode", "bad value");
         unit.requests.clear();
         call("load", MODULE);
@@ -580,24 +595,82 @@ class KernelModulesTest {
         assertThat(reason(call("param", MODULE, "name", "lumen_test", "key", "mode", "value", "1"))).isEqualTo("no_profile");
     }
 
+    /** Lumen HDR sets eight parameters: each was two requests to the loader, also while its kernel module was not loaded. */
+    @Test void theStateIsAskedOnlyWhileItIsNotKnown() throws Exception {
+        String state = "req REQ\ncore 100\nprofile k64\nmode auto\n";
+        for (String v : new String[] {"1", "2", "3"}) call("param", MODULE, "name", "lumen_test", "key", "mode", "value", v);
+        assertThat(unit.requests).containsExactly(state);           // Core has just started
+        call("load", MODULE);
+        unit.requests.clear();
+        for (String v : new String[] {"4", "5"}) call("param", MODULE, "name", "lumen_test", "key", "mode", "value", v);
+        assertThat(unit.requests).hasSize(2);
+        assertThat(unit.requests).doesNotContain(state);
+        noAnswer();
+        unit.requests.clear();
+        assertThat(reason(call("param", MODULE, "name", "lumen_test", "key", "mode", "value", "6"))).isEqualTo("ok");
+        assertThat(unit.requests).hasSize(2);
+        assertThat(unit.requests.get(0)).isEqualTo(state);
+    }
+
+    // ---- the wait for the loader's answer
+
+    /** Init and the root loader of an image on a clock of their own: a start while the loader ends is ignored. */
+    static final class Loader {
+        final long busyUntil, takes;
+        long now = 1_000_000L, answerAt = Long.MAX_VALUE;
+        final List<Long> set = new ArrayList<>();
+
+        Loader(long busy, long takes) {
+            this.busyUntil = now + busy;
+            this.takes = takes;
+        }
+
+        boolean await() {
+            long start = now;
+            return KernelModules.await(() -> {
+                set.add(now - start);
+                if (now >= busyUntil && answerAt == Long.MAX_VALUE) answerAt = now + takes;
+            }, () -> now >= answerAt, () -> now, ms -> now += ms);
+        }
+    }
+
+    @Test void aRequestThatTheLoaderMissedIsSetAgainSoon() {
+        Loader ends = new Loader(20, 300);                          // the loader of the older images is just ending
+        long start = ends.now;
+        assertThat(ends.await()).isTrue();
+        assertThat(ends.set).containsExactly(0L, 500L).inOrder();
+        assertThat(ends.now - start).isEqualTo(800L);
+        Loader free = new Loader(0, 300);
+        assertThat(free.await()).isTrue();
+        assertThat(free.set).containsExactly(0L);
+    }
+
+    @Test void aLongTransactionIsWaitedForAndALoaderThatNeverAnswersIsGivenUp() {
+        Loader slow = new Loader(0, 19_900);
+        assertThat(slow.await()).isTrue();
+        assertThat(slow.set).hasSize(40);                           // init ignores each of them while the loader works
+        Loader none = new Loader(0, 60_000);
+        long start = none.now;
+        assertThat(none.await()).isFalse();
+        assertThat(none.now - start).isEqualTo(20_000L);
+    }
+
     @Test void removalTakesTheModulesOutAndForgetsTheWishes() throws Exception {
         unit.store.put("param." + PKG + ".lumen_test.mode", "200");
         call("load", MODULE);
         cap.removed(PKG);
         assertThat(unit.loaded).isEmpty();
         assertThat(unit.store.keySet()).isEmpty();
+        noAnswer();
         unit.answer = false;
+        unit.requests.clear();
         cap.removed(PKG);                                           // no answer: nothing thrown
         cap.clientGone(MODULE);                                     // a process death changes nothing
-        assertThat(unit.requests.get(unit.requests.size() - 1)).endsWith("mode auto\n");      // only the state asked
+        assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode auto\n");      // only the state asked
     }
 
     @Test void afterTheBootTheWantedModulesLoadAutomaticallyInInstallOrder() throws Exception {
-        TestKo k2 = new TestKo();
-        k2.modinfo.put("name", "lumen_other");
-        unit.assets.put(OTHER + "/lumen_kmod/o.ko", k2.bytes());
-        unit.rows.put(OTHER, "ko lumen_other k64 lumen_kmod/o.ko " + KernelModules.sha256(k2.bytes()) + " api=1\n");
-        unit.order.put(OTHER, 1);
+        other(1);
         unit.store.put("want." + PKG, "1");
         unit.store.put("want." + OTHER, "1");
         unit.store.put("want.org.lumen.module.gone", "1");

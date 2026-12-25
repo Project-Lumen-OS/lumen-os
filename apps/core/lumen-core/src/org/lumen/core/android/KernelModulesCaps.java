@@ -43,8 +43,6 @@ final class KernelModulesCaps {
     static final String PROFILES = "/system/etc/lumen/kprofiles.tsv", HUB_DIR = "/system/etc/lumen/";
     static final String PROP_REQ = "sys.lumen.kmod.req", PROP_DONE = "sys.lumen.kmod.done";
     static final String[] STOCK_DIRS = {"/vendor/lib/modules", "/vendor_dlkm/lib/modules", "/odm/lib/modules"};
-    /** the loader's longest transaction: a few insmods, a 1 s settle, the copies staged; then no answer */
-    static final long TIMEOUT_MS = 20_000L, POLL_MS = 50L;
     static final int MAX_STOCK = 6, MAX_ROWS_BYTES = 16 * 1024;
 
     private static volatile KernelModules sCap;
@@ -215,14 +213,10 @@ final class KernelModulesCaps {
             File result = new File(dir, "result");
             write(result, new byte[0]);                       // Core makes it; the loader only writes into it
             write(new File(dir, "req"), request.getBytes(StandardCharsets.UTF_8));
-            SystemProperties.set(PROP_REQ, req);
-            long end = SystemClock.uptimeMillis() + TIMEOUT_MS;
-            while (!SystemProperties.get(PROP_DONE, "").startsWith(req + " ")) {
-                if (SystemClock.uptimeMillis() >= end) {
-                    Log.w(TAG, "kmod: no answer for " + req);
-                    return null;
-                }
-                SystemClock.sleep(POLL_MS);
+            if (!KernelModules.await(() -> SystemProperties.set(PROP_REQ, req),
+                    () -> SystemProperties.get(PROP_DONE, "").startsWith(req + " "), SystemClock::uptimeMillis, SystemClock::sleep)) {
+                Log.w(TAG, "kmod: no answer for " + req);
+                return null;
             }
             byte[] b = read(result, 64 * 1024);
             for (String sha : files.keySet()) new File(dir, sha + ".ko").delete();

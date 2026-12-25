@@ -10,6 +10,9 @@ import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.BooleanSupplier;
+import java.util.function.LongConsumer;
+import java.util.function.LongSupplier;
 import java.util.regex.Pattern;
 
 import org.lumen.moduleapi.CoreProtocol;
@@ -100,6 +103,9 @@ public final class KernelModules implements CoreCalls.Capability {
     public static final String LOADED = "loaded", OFF = "off", FAILED = "failed", BLOCKED = "blocked";
     static final String WANT = "want.", PARAM = "param.";
     static final Pattern VALUE = Pattern.compile("[A-Za-z0-9_.,:-]{0,64}");
+    /** The loader's longest transaction (a few insmods, a 1 s settle, the copies staged), how often Core looks for the answer
+     *  and when it sets a request without one again. */
+    static final long TIMEOUT_MS = 20_000L, POLL_MS = 50L, AGAIN_MS = 500L;
     static final Set<String> GPL = Collections.unmodifiableSet(new LinkedHashSet<>(java.util.Arrays.asList(
             "GPL", "GPL v2", "GPL and additional rights", "Dual BSD/GPL", "Dual MIT/GPL", "Dual MPL/GPL")));
 
@@ -110,6 +116,8 @@ public final class KernelModules implements CoreCalls.Capability {
     private final Set<String> blocked = new LinkedHashSet<>();
     private final Map<String, String> reasons = new LinkedHashMap<>();
     private boolean disabled;
+    /** The loader has said what it holds: that changes only by the requests of this Core, and every answer says it anew. */
+    private boolean told;
     /** volatile: read without the monitor ({@link #last}) while a transaction holds it */
     private volatile String last = "";
 
@@ -337,7 +345,7 @@ public final class KernelModules implements CoreCalls.Capability {
         Env e = env();
         if (forget) unit.remove(WANT + pkg);
         if (e.profile == null) return refusal(pkg, e.reason);
-        refresh(e.profile.name);                       // what is loaded now (Core may have restarted since)
+        refresh(e.profile.name);
         List<KmodRows.Row> rows = rowsOf(pkg, e.profile.name);
         List<String> lines = new ArrayList<>();
         for (int k = rows.size() - 1; k >= 0; k--) {
@@ -415,8 +423,12 @@ public final class KernelModules implements CoreCalls.Capability {
 
     // ---- the root loader
 
-    /** What the loader holds now (its state request): the loaded modules, the blocked builds, its lock. */
+    /**
+     * What the loader holds (its state request): the loaded modules, the blocked builds, its lock. Asked only while it is not
+     * known: after a start of Core, and after a request without an answer.
+     */
     private void refresh(String profile) {
+        if (told) return;
         try {
             ask(CoreProtocol.KMOD_STATE, profile, "auto", Collections.emptyList(), Collections.emptyMap());
         } catch (Exception x) {
@@ -433,12 +445,14 @@ public final class KernelModules implements CoreCalls.Capability {
         t.append("profile ").append(profile).append('\n');
         t.append("mode ").append(mode).append('\n');
         for (String l : lines) t.append(l).append('\n');
+        told = false;                                  // until this answer is there
         String text = unit.ask(req, t.toString(), files);
         Result res = Result.parse(text, req);
         if (res == null) {
             last = req + ": no answer";
             return refused(CoreProtocol.KMOD_LOADER);
         }
+        told = true;
         loaded.clear();
         loaded.putAll(res.loaded);
         blocked.clear();
@@ -448,6 +462,27 @@ public final class KernelModules implements CoreCalls.Capability {
         last = req + ": " + res.status;
         if (res.ok()) return new LinkedHashMap<>();
         return refused(res.reason());
+    }
+
+    /**
+     * Sets a request and waits until it is {@code answered}; false when no answer came in {@link #TIMEOUT_MS}. The loader of older
+     * images loses a request that comes while it is just ending (init does not start a oneshot that still runs), so one without an
+     * answer is set again every {@link #AGAIN_MS}, the same with the same token: init ignores that while the loader works on it,
+     * and the loader does not serve a request twice that has its answer.
+     */
+    public static boolean await(Runnable set, BooleanSupplier answered, LongSupplier clock, LongConsumer sleep) {
+        long start = clock.getAsLong(), last = start;
+        set.run();
+        while (!answered.getAsBoolean()) {
+            long now = clock.getAsLong();
+            if (now - start >= TIMEOUT_MS) return false;
+            if (now - last >= AGAIN_MS) {
+                set.run();
+                last = now;
+            }
+            sleep.accept(POLL_MS);
+        }
+        return true;
     }
 
     private String token() {
