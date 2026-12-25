@@ -3,9 +3,6 @@ package org.lumen.projector.panel;
 
 import android.content.Context;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
@@ -13,8 +10,6 @@ import java.util.Map;
 import java.util.Set;
 import java.util.TreeMap;
 import java.util.function.Consumer;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
@@ -75,19 +70,7 @@ class TestProjector implements ProjectorFeatures {
 
     /** The same with the model's own order of its pages in {@code sections}, the inside of that object. */
     static void profile(Context app, String features, String sections) throws Exception {
-        install(app, "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {" + features
+        MenuOnScreen.install(app, "{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {" + features
                 + "}, \"sections\": {" + sections + "}, \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}");
-    }
-
-    /** Makes {@code profile} the menu.json of the app. */
-    static void install(Context app, String profile) throws Exception {
-        File assets = File.createTempFile("profile", ".zip", app.getCacheDir());     // the last one added is the one read
-        try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(assets))) {
-            z.putNextEntry(new ZipEntry("assets/" + MenuController.PROFILE_ASSET));
-            z.write(profile.getBytes(StandardCharsets.UTF_8));
-            z.closeEntry();
-        }
-        if (app.getAssets().addAssetPath(assets.getPath()) == 0) throw new AssertionError("no profile");
-        if (!MenuController.profile(app).ok()) throw new AssertionError(MenuController.profile(app).problems().toString());
     }
 }

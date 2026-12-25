@@ -12,6 +12,14 @@ public final class NewProcess {
 
     /** The next one who asks for a host gets a new one. */
     public static void start() {
-        for (Class<?> host : new Class<?>[] {OverlayHost.class, OverlayPanelHost.class, ActivityPanelHost.class}) ReflectionHelpers.setStaticField(host, "sInstance", null);
+        for (String host : new String[] {"OverlayHost", "OverlayPanelHost", "ActivityPanelHost"}) {
+            Class<?> c;
+            try {
+                c = Class.forName("org.lumen.projector.ui." + host);
+            } catch (ClassNotFoundException e) {
+                continue;                                      // the windows of the other kind of projector
+            }
+            ReflectionHelpers.setStaticField(c, "sInstance", null);
+        }
     }
 }

@@ -10,6 +10,9 @@ import java.util.Collection;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 /** A model of the tree with the finished menu that its packages get (the task `models`). */
@@ -39,6 +42,44 @@ public final class Model {
     }
 
     public static Collection<Model> all() { return ALL.values(); }
+
+    /** The models whose projector app has the sources of {@code folder} as a layer, as the parameters of a test. */
+    public static List<Object[]> on(String folder) {
+        List<Object[]> out = new ArrayList<>();
+        for (Model m : ALL.values()) if (m.recipe().anyMatch(w -> w[0].equals("base") && w[1].equals(folder))) out.add(new Object[] {m.code});
+        if (out.isEmpty()) throw new IllegalArgumentException("no model on " + folder);
+        return out;
+    }
+
+    /** The file of the tree that is the asset {@code name} of its projector app. */
+    public Path asset(String name) {
+        return TREE.resolve(recipe().filter(w -> w.length > 2 && w[0].equals("file") && w[2].equals("assets/" + name)).findFirst()
+                .orElseThrow(() -> new IllegalArgumentException(code + " has no " + name))[1]);
+    }
+
+    /** What the lines of its projector app's recipe name after {@code word}. */
+    public List<String> recipe(String word) { return recipe().filter(w -> w[0].equals(word)).flatMap(w -> Stream.of(w).skip(1)).collect(Collectors.toList()); }
+
+    /** The stock firmwares that its image takes, from its own file or from the family that it extends. */
+    public List<String> firmwares() {
+        for (String file = "devices/" + code + "/model.toml"; file != null; ) {
+            String all = file(file), own = value(all, "vendor_firmware"), above = value(all, "extends");
+            if (own != null) return List.of(own.split(" "));
+            file = above == null ? null : above + above.substring(above.lastIndexOf('/')) + ".toml";
+        }
+        return List.of();
+    }
+
+    private static String value(String toml, String key) {
+        Matcher m = Pattern.compile("(?m)^" + key + " = '([^']*)'").matcher(toml);
+        return m.find() ? m.group(1) : null;
+    }
+
+    /** The recipe of its projector app: a word of the recipe and what it names. */
+    private Stream<String[]> recipe() {
+        return read(MODELS.resolve("recipes.tsv")).lines().map(l -> l.split("\t")).filter(w -> w.length > 2 && w[0].equals(code) && w[1].equals("LumenProjector"))
+                .map(w -> w[2].trim().split("\\s+"));
+    }
 
     public static Model of(String code) {
         Model m = ALL.get(code);

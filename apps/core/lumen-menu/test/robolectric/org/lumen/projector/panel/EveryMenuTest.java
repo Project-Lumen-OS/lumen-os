@@ -83,7 +83,7 @@ public final class EveryMenuTest {
     public void setUp() throws Exception {
         NamedResources.use(R.class);
         Application app = RuntimeEnvironment.getApplication();
-        TestProjector.install(app, model.json);
+        MenuOnScreen.install(app, model.json);
         Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
         device.implemented.addAll(EnumSet.allOf(FeatureId.class));
         for (FeatureId f : model.menu.features()) {

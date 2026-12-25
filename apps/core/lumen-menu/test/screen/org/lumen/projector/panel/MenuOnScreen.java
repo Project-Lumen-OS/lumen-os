@@ -5,39 +5,67 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.app.Instrumentation;
+import android.content.Context;
 import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
 
+import java.io.File;
+import java.io.FileOutputStream;
+import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.zip.ZipEntry;
+import java.util.zip.ZipOutputStream;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureStore;
+import org.lumen.menu.ProjectorFeatures;
+import org.lumen.projector.ui.CheckRow;
+import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.NewProcess;
 import org.lumen.projector.ui.OverlayPanelHost;
+import org.lumen.projector.ui.PageAccess;
 import org.lumen.projector.ui.Row;
 
-/** The real menu in its window, and the remote of the user in front of it. */
-final class MenuOnScreen {
+/** The real menu in its window, and the remote of the user in front of it. For the tests of the menu and for those of an adapter under it. */
+public final class MenuOnScreen {
     static final int UP = KeyEvent.KEYCODE_DPAD_UP, DOWN = KeyEvent.KEYCODE_DPAD_DOWN, LEFT = KeyEvent.KEYCODE_DPAD_LEFT, RIGHT = KeyEvent.KEYCODE_DPAD_RIGHT,
             OK = KeyEvent.KEYCODE_DPAD_CENTER, BACK = KeyEvent.KEYCODE_BACK;
 
-    final MenuController menu;
+    public final MenuController menu;
     private final Application app;
 
-    MenuOnScreen(Application app, FeatureStore store) {
+    MenuOnScreen(Application app, FeatureStore store) { this(app, store, null); }
+
+    /** {@code pages}: the pages that the family of the projector adds. */
+    public MenuOnScreen(Application app, FeatureStore store, MenuController.Pages pages) {
         this.app = app;
         NewProcess.start();
         new Instrumentation().setInTouchMode(false);           // nobody touches a projector: a window that waits for a finger gives no row the focus
-        menu = new MenuController(app, store, null, OverlayPanelHost.get(app));
+        menu = new MenuController(app, store, pages, OverlayPanelHost.get(app));
         idle(0);
     }
 
+    /** The values of {@code projector} for this menu, all of it on the thread of the test. */
+    public static FeatureStore store(Application app, ProjectorFeatures projector) { return AppStore.of(app, projector, new OneThread()); }
+
+    /** Makes {@code profile} the menu.json of the app. */
+    public static void install(Context app, String profile) throws Exception {
+        File assets = File.createTempFile("profile", ".zip", app.getCacheDir());     // the last one added is the one read
+        try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(assets))) {
+            z.putNextEntry(new ZipEntry("assets/" + MenuController.PROFILE_ASSET));
+            z.write(profile.getBytes(StandardCharsets.UTF_8));
+            z.closeEntry();
+        }
+        if (app.getAssets().addAssetPath(assets.getPath()) == 0) throw new AssertionError("no profile");
+        if (!MenuController.profile(app).ok()) throw new AssertionError(MenuController.profile(app).problems().toString());
+    }
+
     /** Opens a place of the menu, null is the card, and waits until it stands. */
-    MenuOnScreen show(String place) {
+    public MenuOnScreen show(String place) {
         menu.show(place);
         idle(1_000);
         return this;
@@ -56,10 +84,10 @@ final class MenuOnScreen {
         idle(100);
     }
 
-    static void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
+    public static void idle(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
 
     /** Nothing of the menu is left for the next test. */
-    void close() {
+    public void close() {
         OverlayPanelHost.get(app).dismissAll();
         idle(2_000);
         menu.dispose();
@@ -97,6 +125,32 @@ final class MenuOnScreen {
         List<T> out = new ArrayList<>();
         if (type.isInstance(v)) out.add(type.cast(v));
         if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) out.addAll(all(((ViewGroup) v).getChildAt(i), type));
+        return out;
+    }
+
+    /** What the tile says under its name, null when it says nothing. */
+    public String tileSays(String key) {
+        CharSequence v = tile(key).value();
+        return v == null ? null : v.toString();
+    }
+
+    /** What stands between the arrows of a choice on the page on top. */
+    public String choiceSays(String key) {
+        CharSequence v = PageAccess.choiceLabel((ChoiceRow) row(key));
+        return v == null ? null : v.toString();
+    }
+
+    /** The lines of the list on top. */
+    public List<String> lines() {
+        List<String> out = new ArrayList<>();
+        for (View v : panel().currentPage().rows()) if (v instanceof CheckRow) out.add(((CheckRow) v).getTitle().toString());
+        return out;
+    }
+
+    /** The marked ones of them. */
+    public List<String> marked() {
+        List<String> out = new ArrayList<>();
+        for (View v : panel().currentPage().rows()) if (v instanceof CheckRow && ((CheckRow) v).isChecked()) out.add(((CheckRow) v).getTitle().toString());
         return out;
     }
 

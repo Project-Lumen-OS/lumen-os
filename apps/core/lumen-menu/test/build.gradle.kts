@@ -41,6 +41,8 @@ lumen.resourceNames("org.lumen.remote.art")
 
 // Model, Recorded and Strings, for both kinds of tests
 for (set in listOf("test", "robolectricTest")) sourceSets[set].java.srcDir("support")
+// the menu in its window with a remote in front of it, also for the tests of the adapters under it
+sourceSets["robolectricTest"].java.srcDir("screen")
 
 val models = lumen.models()
 val layers = fileTree(lumen.gsi) { include("vendors/**/*.menu.json", "vendors/**/res/xml/global_keys.xml") }.files.map { it.relativeTo(lumen.gsi).path }.sorted()
