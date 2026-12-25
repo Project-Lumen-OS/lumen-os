@@ -11,6 +11,7 @@ import java.io.UncheckedIOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -86,10 +87,12 @@ public final class FakeVendor extends ShadowServiceManager {
     }
 
     /** The process that runs now, null while none does. */
-    private static FakeVendor.Process sNow;
+    private static volatile Process sNow;
     /** What reached a vendor, but for the two questions of the guard. */
-    private static final List<String> ASKED = new ArrayList<>();
-    private static int sGuard;
+    private static final List<String> ASKED = Collections.synchronizedList(new ArrayList<>());
+    private static volatile int sGuard;
+    /** What a call answers in its first word, zero for every other one. */
+    private static final Map<String, Integer> ANSWERS = new HashMap<>();
 
     private static final class Process {
         final Stock stock;
@@ -121,9 +124,13 @@ public final class FakeVendor extends ShadowServiceManager {
     static void gone() {
         sNow = null;
         ASKED.clear();
+        ANSWERS.clear();
         sGuard = 0;
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
     }
+
+    /** From now on the vendor answers {@code value} to the call {@code method}. */
+    static void answers(String method, int value) { ANSWERS.put(method, value); }
 
     /** What reached the vendor since the last question, in order. */
     static List<String> asked() {
@@ -169,6 +176,8 @@ public final class FakeVendor extends ShadowServiceManager {
             }
             String method = table.names.get(name + " " + code);
             ASKED.add((method == null ? "nothing at " + name + " " + code : method) + words(data));
+            Integer answer = ANSWERS.get(method);
+            if (answer != null) reply.writeInt(answer);
             return true;
         }
 
