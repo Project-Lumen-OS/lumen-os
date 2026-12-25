@@ -37,6 +37,6 @@ from CEC (its physical address and port).
 - `share/lumen-report.js`: the page's button and its what-is-sent view, taken by each module's recipe into
   `assets/web/js/`.
 
-Strings: `res/values*/lumen_hdmi_report_strings.xml` (18 languages). Tests: `test/run.sh` (ReportTest: the body's keys
+Strings: `res/values*/lumen_hdmi_report_strings.xml` (18 languages). Tests: `./gradlew :lumen-hdmi-report:check` (the body's keys
 are exactly the list, nothing of Core's other answers reaches it, the caps, the screen lists every value, the switch
-stops the send before any connection, the page's preview and send; the Android half against android.jar).
+stops the send before any connection, the page's preview and send).

@@ -16,4 +16,4 @@ automatically"). Stock behaviour per model with evidence: the design notes.
 - `SourceKey.openPort` / `SourceKey.goHome`: the one way every Lumen app part opens an input (boot source, the
   quick menu's input popup).
 
-Data `devices/<c>/source.tsv`: `after_last` (`home` or `first`), `osd_ms`. Tests: `bash apps/core/lumen-source/test/run.sh`.
+Data `devices/<c>/source.tsv`: `after_last` (`home` or `first`), `osd_ms`. Tests: `./gradlew :lumen-source:check`.

@@ -85,7 +85,6 @@ lumen-download	test	-	apps/core/lumen-download/test/run.sh
 lumen-download-bench	hand	-	apps/core/lumen-download/test/bench/run.sh
 lumen-gamemenu	test	-	apps/core/lumen-gamemenu/test/run.sh
 lumen-gamemenu-gm3d	test	-	apps/core/lumen-gamemenu/test/gm3d/run.sh
-lumen-hdmi-report	test	-	apps/core/lumen-hdmi-report/test/run.sh
 lumen-menu	test	-	apps/core/lumen-menu/test/run.sh
 lumen-menu-keytools	test	-	apps/core/lumen-menu/test/keytools/run.sh
 lumen-menu-projection	test	fonts	apps/core/lumen-menu/test/projection/run.sh
@@ -95,10 +94,7 @@ lumen-menu-ui	hand	-	apps/core/lumen-menu/test/ui/run.sh
 lumen-menu-ui-build	hand	-	apps/core/lumen-menu/test/ui/run_build.sh
 lumen-menu-ui-quick	hand	-	apps/core/lumen-menu/test/ui/run_quick.sh
 lumen-menu-zoomstage	test	-	apps/core/lumen-menu/test/zoomstage/run.sh
-lumen-module-web	test	-	apps/core/lumen-module-web/test/run.sh
-lumen-parental	test	-	apps/core/lumen-parental/test/run.sh
 lumen-port-gate	test	kernel,file:vendors/xgimi/modules/lumen-hdr-mt9681/assets/lumen_kmod/lumen_hdr_k192.ko	platform/kernel/lumen_port/test/gate.sh
-lumen-qr	test	headers	apps/core/lumen-qr/test/run.sh
 lumen-remote	test	-	apps/core/lumen-remote/test/run.sh
 lumen-remote-keys	test	headers,fonts	apps/core/lumen-remote/test/keys/run.sh
 lumen-report	test	headers,sdk	apps/core/lumen-report/test/run.sh
@@ -106,13 +102,9 @@ lumen-report-live-upload	hand	-	apps/core/lumen-report/test/live_upload.sh
 lumen-report-logkeep	test	program:gawk	apps/core/lumen-report/test/logkeep_test.sh
 lumen-report-logkeep-rss	test	program:bison,network,program:cc,program:curl	apps/core/lumen-report/test/logkeep_rss_test.sh
 lumen-report-report-helper	test	-	apps/core/lumen-report/test/report_helper_test.sh
-lumen-source	test	-	apps/core/lumen-source/test/run.sh
 lumen-stats	test	headers	apps/core/lumen-stats/test/run.sh
-lumen-system	test	-	apps/core/lumen-system/test/run.sh
-lumen-ui	test	-	apps/core/lumen-ui/test/run.sh
 lumen-ui-emu	hand	-	apps/core/lumen-ui/test/emu/run.sh
 lumen-updater	test	headers,sdk	apps/core/lumen-updater/test/run.sh
-lumen-wallcolor	test	-	apps/core/lumen-wallcolor/test/run.sh
 modules-lumen-aipq	test	-	vendors/xgimi/modules/lumen-aipq/test/run.sh
 modules-lumen-aipq-mutate	mutants	-	vendors/xgimi/modules/lumen-aipq/test/mutate.py
 modules-lumen-fwcopy	test	-	vendors/xgimi/modules/lumen-fwcopy/test/run.sh

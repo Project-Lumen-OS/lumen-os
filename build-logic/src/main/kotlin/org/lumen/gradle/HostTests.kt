@@ -10,7 +10,9 @@ import org.gradle.api.artifacts.VersionCatalog
 import org.gradle.api.artifacts.VersionCatalogsExtension
 import org.gradle.api.attributes.Attribute
 import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.Directory
 import org.gradle.api.plugins.JavaPlugin
+import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.Exec
 import org.gradle.api.tasks.PathSensitivity
@@ -190,6 +192,23 @@ open class LumenExtension(private val project: Project) {
     }
 
     /**
+     * What the packages of the models are made of, by the program that assembles them: MODEL/menu.json, the finished menu of each model, and
+     * recipes.tsv, every recipe as it reads for each. A test gets the folder with [fileProperty].
+     */
+    fun models(): Provider<Directory> {
+        val out = project.layout.buildDirectory.dir("models")
+        val write = script("models", "sh", "-c",
+            "rm -rf \"\$1\" && mkdir -p \"\$1\" && sh tools/apps/app menus \"\$1\" && sh tools/apps/app every-recipe > \"\$1/recipes.tsv\"",
+            "models", out.get().asFile.path)
+        write.configure {
+            inputs.files(project.fileTree(gsi) { include("devices/**", "vendors/**/*.json", "vendors/**/*.toml", "vendors/**/*.layers", "vendors/**/*.tsv") })
+                .withPathSensitivity(PathSensitivity.RELATIVE)
+            outputs.dir(out)
+        }
+        return write.map { out.get() }
+    }
+
+    /**
      * The classes under test of source set [set] by their files, for a class that needs many others: javac takes those
      * out of the source folders [sources] by itself, the same files that the app is built from.
      */
@@ -199,6 +218,40 @@ open class LumenExtension(private val project: Project) {
         project.tasks.named(own.compileJavaTaskName, JavaCompile::class.java).configure {
             options.sourcepath = (options.sourcepath ?: project.files()).plus(project.files(sources))
         }
+    }
+
+    /**
+     * Tests with stand-ins of their own for classes of Android, for a module that has other tests too: [folder]/stubs are the stand-ins, [folder]/java the
+     * JUnit 5 tests. Source set [name] has the stand-ins and the classes under test out of [sources] by their [files], but for those that a stand-in
+     * replaces. The task is [name]Test, a part of check.
+     */
+    fun stubs(name: String, folder: String, sources: List<File>, vararg files: String): TaskProvider<Test> {
+        val sets = project.extensions.getByType(SourceSetContainer::class.java)
+        val stubs = project.fileTree("$folder/stubs")
+        val own = sets.create(name) {
+            java.setSrcDirs(emptyList<Any>())
+            resources.setSrcDirs(emptyList<Any>())
+        }
+        project.tasks.named(own.compileJavaTaskName, JavaCompile::class.java).configure {
+            val replaced = stubs.files.map { it.relativeTo(stubs.dir).invariantSeparatorsPath }
+            source(stubs)
+            for (root in sources) source(project.fileTree(root) { include(*files); exclude(replaced) })
+            options.sourcepath = project.files(stubs.dir, sources)
+        }
+        val tests = sets.create("${name}Test") {
+            java.setSrcDirs(listOf("$folder/java"))
+            resources.setSrcDirs(emptyList<Any>())
+            compileClasspath = project.files(own.output, sets.getByName(SourceSet.TEST_SOURCE_SET_NAME).compileClasspath)
+            runtimeClasspath = project.files(output, own.output, project.configurations.getByName("testRuntimeClasspath"))
+        }
+        val task = project.tasks.register("${name}Test", Test::class.java) {
+            group = "verification"
+            description = "the tests of $folder over their own stand-ins for Android"
+            testClassesDirs = tests.output.classesDirs
+            classpath = tests.runtimeClasspath
+        }
+        project.tasks.named("check").configure { dependsOn(task) }
+        return task
     }
 
     /** The same for the classes that need Android (lumen.robolectric). */

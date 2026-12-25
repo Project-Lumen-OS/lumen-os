@@ -20,7 +20,7 @@ free, exactly like stock.
 
 The apply path is the vendor's own: the matched colour point goes to the display module (DLP light colour balance).
 Lumen sends only the four calls of `WallColorStep`; the factory calibration (`startAutoColorCalibration`, its check,
-its data) is never wired (`test/run.sh` checks every projector app and code table).
+its data) is never wired: the build of every projector app refuses it (`banned` in the code tables, `./gradlew :image-plan:appRules`).
 
 ## Per model
 
@@ -48,12 +48,11 @@ Every line of the feature has the tag `LumenWallColor` (`WallColorLog`): each ve
 came (`event result status=false code=3 raw={...}`, cut to 200 characters), and what the user was shown (`shown card`,
 `shown pattern`, `shown result bar`, `shown message DISTANCE (code 3)`). A notice itself logs its way under `LumenToast`
 (lumen-ui: `card long` or `toast long`). Problem reports keep both tags whole: the log keeper of the image never caps a
-`Lumen*` tag and the report takes every line of the org.lumen apps (`test/run.sh` checks both).
+`Lumen*` tag and the report takes every line of the org.lumen apps.
 `adb logcat -s LumenWallColor LumenToast NotificationService` reads one run.
 
 ## Tests
 
-`sh apps/core/lumen-wallcolor/test/run.sh`: the vendor's messages in their printf formats, the flow and its HAL order,
-the pattern maths, every model file, texts in every locale, no vendor call inside the module, no factory calibration
-call anywhere, the log lines and their place in problem reports. There are no recorded camera frames: the measurement maths runs in the vendor (`ac_server`), so the
+`./gradlew :lumen-wallcolor:check`: the vendor's messages in their printf formats, the flow and its HAL order, the pattern
+maths, the data of a model, a text for every message, the log lines. There are no recorded camera frames: the measurement maths runs in the vendor (`ac_server`), so the
 first real check is live on a unit.

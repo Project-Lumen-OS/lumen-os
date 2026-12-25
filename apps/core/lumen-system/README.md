@@ -23,8 +23,7 @@ The Android settings screens every Lumen app opens, in one place:
   image that kept the emulator tether overlay or a chip without a hotspot shows no hotspot rows. Name 1..32 UTF-8
   bytes, password 8..63 printable ASCII, the first configuration is kept as the reset target (Android's made-up
   `AndroidAP_nnnn` becomes `Lumen <model>` with a new 8 character password), a running hotspot stops and starts again
-  after a new name or password (stock setWifiApConfig). Every Android call catches what Android throws. Host test
-  `HotspotRulesTest`, the glue lines are pinned in test/run.sh.
+  after a new name or password (stock setWifiApConfig). Every Android call catches what Android throws.
 
 - `GeoIp`: the place and the time zone of the network address, asked of three public services one after the other
   (docs/privacy/endpoints.tsv). Home's weather and the time zone step of the first start use it.
@@ -39,5 +38,4 @@ The Android settings screens every Lumen app opens, in one place:
 
 A source module (tools/arch/README.md): an app names it in its recipe with `module lumen-system`. Users: the shared
 projector menu (`apps/core/lumen-menu`, its tiles; every recipe with `module lumen-menu` names this module too), the first
-start, Home, the Store, the updater and the HDMI app. Other tests: `sh apps/core/lumen-system/test/run.sh` (ColourVisionTest
-runs on host stubs of android.* in `test/stubs`).
+start, Home, the Store, the updater and the HDMI app. Tests: `./gradlew :lumen-system:check`.

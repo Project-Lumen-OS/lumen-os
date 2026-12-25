@@ -22,7 +22,7 @@ projector app (org.lumen.projector on Z9X, HB, Play 6) is not, and posts most no
 the same card in an overlay window of its own (`ToastRule`, `ToastCard`: bottom centre, the toast's fade, 2 s or 3.5 s, a
 new notice replaces the last, never focusable, a trusted overlay with INTERNAL_SYSTEM_WINDOW so it keeps full colour). An
 app without that right gives the notice its activity; from anywhere else the system shows the words in its own look, so
-none is lost. Tests `./gradlew :lumen-ui:check` (NoticeTest) and `test/run.sh` (ToastRuleTest), on a running emulator
+none is lost. Tests: NoticeTest and ToastRuleTest of `./gradlew :lumen-ui:check`, on a running emulator
 `test/emu/run.sh SERIAL OUT` (a notice posted from an overlay panel with no activity: the old custom toast is dropped, the
 card shows for its time, in ru and ar).
 
@@ -58,9 +58,7 @@ Apps take colours only from here: the light quick menu (lumen-menu QpdStyle.ligh
 signal and source cards read it, and the one static copy (the package installer overlay, an RRO without code) is
 checked equal by ThemeTest. The focus ring is `Palette.focusRing` (#2F62D0 light for 3:1 on the field, #3B78E7 dark).
 
-Host tests: `sh apps/core/lumen-ui/test/run.sh` (rule, lumen_tokens.xml equal to Palette, WCAG AA of every text pair, the
-ring at 3:1, the Sand values, no light copies in apps,
-ThemeFadeTest: the cross fade rules and the wiring of every follower).
+Tests: `./gradlew :lumen-ui:check`.
 
 ## Two-pane page (org.lumen.ui.page)
 

@@ -3,7 +3,7 @@ package org.lumen.ui;
 
 /**
  * Sun and moon (the live sky of Lumen Home, the Auto theme of every app), plain Java (no android.*), so it runs on
- * the host: apps/core/lumen-ui/test.
+ * the host (ThemeTest).
  *
  * Sun: NOAA "General Solar Position Calculations" (fractional year series for the equation of time
  * and the declination), the model of the approved prototype D_Live; within about 1 minute / 0.1

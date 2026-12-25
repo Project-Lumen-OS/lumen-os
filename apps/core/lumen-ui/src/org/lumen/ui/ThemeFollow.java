@@ -2,7 +2,7 @@
 package org.lumen.ui;
 
 /**
- * How a screen follows the theme, plain Java (host test: test/ThemeFadeTest). {@link ThemeFade} feeds it every palette
+ * How a screen follows the theme, plain Java (ThemeFollowTest). {@link ThemeFade} feeds it every palette
  * the observer, the clock or the app itself reports and does what it asks on the real window:
  * <ul>
  *   <li>a screen that is not on screen, or with the system animations removed, takes the new colours at once (nothing

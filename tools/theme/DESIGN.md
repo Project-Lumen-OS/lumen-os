@@ -23,7 +23,7 @@
 | a text role (size + weight) | `org.lumen.ui.theme.TextStyle` |
 | annotations for token-only fields and parameters | `@ThemeColor`, `@ThemeDimen`, `@ThemeAlpha`, `@ThemeWeight`, `@ThemeMs`, `@ThemeScale` |
 | raw value scanner, ratchet check, its baseline | `tools/theme/scan.py`, `tools/theme/check_theme.py`, `tools/theme/baseline.tsv` |
-| tests | `tools/theme/test/theme_test.py`, `apps/core/lumen-ui/test/run.sh` (ThemeTest, ThemeApiTest) |
+| tests | `tools/theme/test/theme_test.py`, `./gradlew :lumen-ui:check` (ThemeTest, ThemeApiTest) |
 | gates | `./gradlew guardTheme` and the suite `theme-theme` |
 
 Outputs carry a GENERATED header: edit `tokens.json`, run `python3 tools/theme/gen_theme.py --write`, never edit an
@@ -149,7 +149,7 @@ gets a new scale step (or role), never a raw number.
 3. `python3 tools/theme/gen_theme.py --write`: it rewrites Theme.java, Curves.java, Palette.java, lumen_tokens.xml and the
    token table at the end of this file. Two branches that both add tokens resolve only tokens.json and run `--write`.
 4. Use it, then `python3 tools/theme/check_theme.py --update` to lock in the lower count.
-5. Run `sh apps/core/lumen-ui/test/run.sh`, `python3 tools/theme/test/theme_test.py`, the suites of the changed modules, and record the gates when APKs change.
+5. Run `./gradlew :lumen-ui:check`, `python3 tools/theme/test/theme_test.py`, the suites of the changed modules, and record the gates when APKs change.
 
 ## How check_theme works
 

@@ -27,4 +27,4 @@ letters, the questions, `ParentalClient` with the provider contract); the Home s
 `apps/home/src/org/lumen/parental`, so the projector apps never carry Home's screens and service.
 
 Storage: Home's device protected preferences (`lumen_parental`), the password only as a salted SHA-256.
-Tests: `bash test/run.sh` (host, plain Java).
+Tests: `./gradlew :lumen-parental:check`.
