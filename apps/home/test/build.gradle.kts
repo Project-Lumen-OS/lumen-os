@@ -2,7 +2,7 @@
 // Lumen Home host tests on Gradle (docs/TESTING.md):
 //   ./gradlew :home:check     test: the rules in plain Java (rows, focus, layouts, the hero, what to watch, the weather, the
 //                                  sky, the photo screensavers, the requests under "No contact with Lumen servers");
-//                                  robolectricTest: what needs Android (the input chips, the pictures of a program, the labels
+//                                  robolectricTest: what needs Android (the input chips, also over the HDMI app that the menu asks, the pictures of a program, the labels
 //                                  in every language, Google Play without an account, the keys while Lumen OS is installed)
 //   ./gradlew :home:pitest    the mutation score of org.lumen.home.photos
 // The key walk on an emulator: test/ui/run.sh.
