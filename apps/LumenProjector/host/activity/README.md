@@ -10,7 +10,18 @@ host uses as they are come from `apps/LumenProjector/core` through the list `Lum
 the recent apps on the long press of Home, the memory, the choice of the home screen, Google's Cast receiver
 (`sys.AndroidBoot`). The voice assistant is the module `apps/core/lumen-voice`; `X50VoiceHost` is this family's part of it.
 Neither opens over LumenEyeGuard's cover (`X50Menu.eyeCovered`). `test/run.sh` runs
-on the two layered at `apps/LumenProjector` of a linked copy of the tree. The text below predates the move: a class it
+on the two layered at `apps/LumenProjector` of a linked copy of the tree.
+
+**What only some models have is a part of its own** (`ModelPart`): colour uniformity, RS-232, the dynamic black page, the light level
+at F5.5 and F7, Boost, high altitude, lens memory, pan and tilt, zoom, corners, rotation. The files of a part, its vendor calls, texts and
+manifest entries are one feature of the recipe (`../activity.features`, `vendors/xgimi/hal/mt9681-aidl.features`), so an app without the part
+has nothing of it. A family names its parts twice, side by side: `<family>/app/LumenProjector.parts` for the recipe and
+`<family>/app/parts/.../Parts.java` for the code (`PartsTest` compares them). Shared code asks `ModelParts` and never a part by its name.
+A menu that shows the row of a part that the app does not have, or the other way round, is refused when the app is put together
+([README-apps.md](../../../../image-plan/README-apps.md)). A new part: its class `XPart`, its client `XGmpf extends Gmpf` for calls of its own,
+`manifest/<part>.xml`, a line in both tables, and its name in the families that have it.
+
+The text below predates the move: a class it
 names is in one of the two folders.
 
 The gear-key menu of Lumen OS on the XGIMI X50 Ultra (G0111), with the stock focus and keystone functions, plus the

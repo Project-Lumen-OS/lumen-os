@@ -165,7 +165,7 @@ The version in `vendor_firmware` of the model (or of the family that it comes fr
 
 ## No model is like it
 
-**A new family of a known brand:** a folder in `vendors/<vendor>/lines/<family>` with `<family>.toml`, its menu layer `<family>.menu.json` and its files in `image/`. Models name it with `extends`.
+**A new family of a known brand:** a folder in `vendors/<vendor>/lines/<family>` with `<family>.toml`, its menu layer `<family>.menu.json` and its files in `image/`. Models name it with `extends`. An MT9681 family with other hardware than its parent also says which optional parts its projector app has: `app/LumenProjector.parts` with the class `Parts` beside it ([README](../apps/LumenProjector/host/activity/README.md)). The build refuses parts that do not fit the menu.
 
 **A new brand:** `vendors/<vendor>` with `vendor.conf` (name, the property with the model code, the interfaces to the hardware) and `live.conf` (how Lumen OS Live finds out what the projector is). [vendors/jmgo](../vendors/jmgo) is a small example with one model, `devices/kd11cn`.
 
