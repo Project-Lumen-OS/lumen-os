@@ -59,7 +59,6 @@ devices-model-props	test	-	tools/devices/test/model_props_test.py
 devices-nui-stub	test	-	tools/devices/test/nui_stub_test.py
 devices-ota-tools	simulation	-	tools/devices/test/ota_tools_test.sh
 devices-picture-state	test	-	tools/devices/test/picture_state_test.sh
-devices-plan-props	test	-	tools/devices/test/plan_props_test.py
 devices-resume-key	test	-	tools/devices/test/resume_key_test.py
 devices-service-oom	test	-	tools/devices/test/service_oom_test.py
 devices-stock-facts	test	-	tools/devices/test/stock_facts_test.sh

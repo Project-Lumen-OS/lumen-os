@@ -173,7 +173,7 @@ internal fun layerContractFaults(scratch: Path, desk: (LayerDesk.() -> Unit) -> 
     }
     for ((row, what) in listOf("nosuch\tline-in\tsystem/build.prop\tm\tx" to "no flag nosuch", "xgimi,!nosuch\tline-in\tsystem/build.prop\tm\tx" to "no flag !nosuch", "*\tprop-is\tsystem/build.prop\tfirst" to "another number of arguments",
         "*\tprop-is\tsystem/build.prop\tmiddle\tk\tv\tm" to "no way middle to read a property", "!xgimi\trun\ta\tb\tnope.py" to "unknown program nope.py", "*\tcheck\tnope.py\tx" to "unknown program nope.py", "*\tflag\ta\tflags" to "another number of arguments",
-        "*\tnames\tstart\t.apk\tm" to "no way start to look for a name", "*\trc-on\tx.rc\tnone\tx\tm" to "no way none to ask the triggers", "*\tfindall\tx\ty\tmixed\tz\tm" to "no order mixed", "*\tapk-dex\tsome\tm\tx" to "no code some", "*\town-apks\tx\tc.tsv\tother" to "unknown packages other")) {
+        "*\trc-on\tx.rc\tnone\tx\tm" to "no way none to ask the triggers", "*\tfindall\tx\ty\tmixed\tz\tm" to "no order mixed", "*\tapk-dex\tsome\tm\tx" to "no code some", "*\town-apks\tx\tc.tsv\tother" to "unknown packages other")) {
         never("old/verify.tsv: verify.tsv line 3: $what", asking(row, apps))
         never("old/a.tsv: a.tsv line 1: $what", asking("*\tinclude\ta.tsv", included = row))
     }

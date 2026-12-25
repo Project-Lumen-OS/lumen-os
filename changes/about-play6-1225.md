@@ -1,0 +1,1 @@
+- XGIMI Play 6 (G0058): Settings > About shows the version of Lumen OS. Before, the row had the name of the Android build, because this model alone never set it. Checked by tests, not yet on a projector.
