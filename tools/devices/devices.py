@@ -91,7 +91,7 @@ platform and hardware):
                     vendor config: its DlpType names the vendor's driver, one for several chips. The task modelTables
                     writes it for the About rows, installer_catalog.py the catalog key dlp_controller of Lumen OS Live
   phone_remote      optional: VERSIONCODE VERSIONNAME of the stock phone remote (com.xgimi.vcontrol in /vendor/priv-app),
-                    which Lumen hides and answers for (apps/core/lumen-control); further CODE:VERSIONCODE:VERSIONNAME for
+                    which Lumen hides and answers for (vendors/xgimi/modules/xgimi-phone-remote); further CODE:VERSIONCODE:VERSIONNAME for
                     a model code with another one. Without the key nobody has read one, and Lumen stays silent
   gmpf_hash         optional: the rule for the hashes that the stable AIDL interface of the vendor may answer with on the
                     firmwares of this model, rs30-old = GmpfHash.RS30_OLD_RULE of vendors/xgimi/modules/lumen-hal. The

@@ -56,6 +56,7 @@ import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
 import org.lumen.stats.StatsJob;
 import org.lumen.voice.Assistant;
+import org.lumen.xgimi.phone.PhoneRemote;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -125,7 +126,7 @@ public final class Play6Modules implements ProjectorModules {
         app.listenToScreen();
         // the microphone key opens the search before the gate too
         ModuleStep.run("Assistant", () -> Assistant.install(app, new AssistantHost(true)));
-        CommonSteps.phoneRemote(app).run();
+        ModuleStep.run("PhoneRemote", () -> PhoneRemote.start(app));
         CommonSteps.lumenCore(app).run();
     }
 

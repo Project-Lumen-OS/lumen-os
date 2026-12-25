@@ -5,6 +5,7 @@ import android.app.Instrumentation;
 import android.content.Context;
 import android.media.AudioManager;
 import android.os.SystemClock;
+import android.os.SystemProperties;
 import android.view.KeyEvent;
 import org.lumen.control.Command;
 import org.lumen.control.ControlSink;
@@ -47,7 +48,7 @@ public final class AndroidSink implements ControlSink {
     }
 
     private boolean remoteKey(RemoteKey k, KeyAction a) {
-        if (k.scancode != RemoteKey.NONE && RUNNING.equals(SysProp.get(UCONTROL_STATE)) && keypad.press(k.scancode, a)) {
+        if (k.scancode != RemoteKey.NONE && RUNNING.equals(SystemProperties.get(UCONTROL_STATE, "")) && keypad.press(k.scancode, a)) {
             return true;
         }
         return k.keyCode != RemoteKey.NONE && inject(k.keyCode, a);

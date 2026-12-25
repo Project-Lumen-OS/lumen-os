@@ -13,7 +13,7 @@ fact	vbmeta_sha256	f969d8c53325853f53f15ddf34b815e22a0a2e5596a9bcf66be553f2bca72
 fact	gmpf_hash	09e5998d368df12cc6f1662b8a6f3d8a54a5775b	vendor/lib/xgimi.hardware.gmpf-V1-ndk.so (org.lumen.hal.GmpfHash RS30_ULTRA)
 fact	framework_res_sha256	09933d5da8437db123176d6f5d2b20f703ccf2d376b861e2a72d7484b48ef61a	system/framework/framework-res.apk (devices/_image/cec_stock.tsv G0170-v1.2.5)
 fact	newsettings	6.03.06.03 497c931fc13842da18c53ac33dcb8886194e842b6083657cc8bb16f5dd32864f	system/priv-app/release_838_newsettings, the same APK as the Installer report LR-USH0EA
-fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838 (apps/core/lumen-control VcontrolModels G0170)
+fact	vcontrol	v2.5.5.2 20500502	vendor/priv-app/vcontrol_release838
 fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	getprop ro.product.ab_ota_partitions
 fact	slot	_b	getprop ro.boot.slot_suffix, super LP slot 1 with merged -cow partitions
 fact	remote_firmware	B872C_CY07_CY_V1.0.5	getprop persist.xgimi.rc.version (the remote that was paired)

@@ -77,6 +77,7 @@ import org.lumen.stats.StatsJob;
 import org.lumen.system.ScreensaverIdle;
 import org.lumen.voice.Assistant;
 import org.lumen.wallcolor.WallColor;
+import org.lumen.xgimi.phone.PhoneRemote;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -141,7 +142,7 @@ public final class Mt9681Modules implements ProjectorModules {
         // the vendor's audio events to the audio HAL, as the stock system service
         s.add(ModuleStep.of("VendorAudioRelay", () -> VendorAudioRelay.install(app)));
         s.add(ModuleStep.of("Mt9681Parts", () -> Mt9681Parts.start(app)));
-        s.add(CommonSteps.phoneRemote(app));
+        s.add(ModuleStep.of("PhoneRemote", () -> PhoneRemote.start(app)));
         s.add(CommonSteps.lumenCore(app));
         // the stock UI refresh rate: the launcher, settings, store, files and setup at 120 Hz on a model whose stock UI is a
         // 120 Hz one (the panels and tools of this app and the eye cover are translucent over the screen below)

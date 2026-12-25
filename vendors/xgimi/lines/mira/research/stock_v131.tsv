@@ -14,7 +14,7 @@ fact	gmpf_hash	20a6fcc512dc6f26121c70204d9f90ea90988680	vendor/lib/xgimi.hardwar
 fact	gmpf_methods	1164	research/aidl_codes_v131.tsv rows (codes.sh over the system_ext middle jar)
 fact	framework_res_sha256	752b5a2055508a21cc471c9d6c3bd3a6a6efc2de3838c303a445f310faf31da4	system/framework/framework-res.apk
 fact	newsettings	6.03.00.105 ad53cc9a142617a64894b1154812ff33d19b187bb0614054df84c5d72cddfaf6	system/priv-app/release_838_newsettings
-fact	vcontrol	v2.5.4.8 20500408	vendor/priv-app/vcontrol_release838 (apps/core/lumen-control VcontrolModels)
+fact	vcontrol	v2.5.4.8 20500408	vendor/priv-app/vcontrol_release838
 fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	product/etc/build.prop ro.product.ab_ota_partitions
 fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes
 fact	kl_3840_sha256	3ba67e814863727b51ef6ce04c0cc99c60a0a20a3753a919443d14d304773e4d	vendor/usr/keylayout/Vendor_000d_Product_3840.kl (remote.txt names the 3838 and c081 voice remotes)

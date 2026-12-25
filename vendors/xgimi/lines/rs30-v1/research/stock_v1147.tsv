@@ -14,7 +14,7 @@ fact	gmpf_hash	850a1b32c89dc7a084b5513b54d0883a2d1e7107	vendor/lib/xgimi.hardwar
 fact	gmpf_methods	1147	research/aidl_codes_v1147.tsv rows (codes.sh over the system_ext middle jar)
 fact	framework_res_sha256	328bfb8498810e13546a0d8665f39d3c352d9f335c8280160ebaee22b2ea9f17	system/framework/framework-res.apk
 fact	newsettings	6.03.00.58 0a58e7a00b67a5a55d5cb119364ea13a8c60a7c533bc738686030c928f689074	system/priv-app/release_838_newsettings
-fact	vcontrol	v2.5.3.24 20500324	vendor/priv-app/vcontrol_release838 (apps/core/lumen-control VcontrolModels)
+fact	vcontrol	v2.5.3.24 20500324	vendor/priv-app/vcontrol_release838
 fact	ab_ota_partitions	boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig	product/etc/build.prop ro.product.ab_ota_partitions
 fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes
 fact	kl_3840_sha256	3ba67e814863727b51ef6ce04c0cc99c60a0a20a3753a919443d14d304773e4d	vendor/usr/keylayout/Vendor_000d_Product_3840.kl: the X50 layout, none of the RS30 Ultra's 172 135 136 217 234

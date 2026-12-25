@@ -7,6 +7,8 @@ base      vendors/xgimi/app/projector
 module    lumen-hdmi
 # the voice assistant: the mic key, the capsule, its commands and its rows of the menu
 module    lumen-voice
+# the remote of the XGIMI phone app
+module    xgimi-phone-remote
 # HDMI-CEC: the page, the vendor's wake flag, what the devices hear of the standby, and the stock defaults of every model
 module    lumen-cec
 file      devices/_image/cec_defaults.tsv assets/lumen_cec/defaults.tsv

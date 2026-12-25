@@ -67,6 +67,7 @@ import org.lumen.remote.RemotePairing;
 import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
 import org.lumen.voice.Assistant;
+import org.lumen.xgimi.phone.PhoneRemote;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -115,7 +116,7 @@ final class GmpfModules implements ProjectorModules {
         s.add(ModuleStep.of("VendorSoundWatch", () -> VendorSoundWatch.install(app)));
         s.add(ModuleStep.of("OverlayHost", () -> OverlayHost.get(app)));
         s.add(ModuleStep.of("AkOverlay", () -> AkOverlay.install(app)));
-        s.add(CommonSteps.phoneRemote(app));
+        s.add(ModuleStep.of("PhoneRemote", () -> PhoneRemote.start(app)));
         s.add(ModuleStep.of("PowerPolicy", () -> PowerPolicy.install(app)));
         // a computer on USB keeps the projector out of deep sleep: said once per connection
         if (Family.STR_NOTICE) s.add(ModuleStep.of("StrNotice", () -> StrNotice.install(app)));

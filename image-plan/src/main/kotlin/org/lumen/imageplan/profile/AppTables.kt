@@ -53,7 +53,7 @@ internal class AppTables(private val models: List<TreeModel>, private val menus:
 
     /** What the stock phone remote of a model told the phone, `phone_remote` in [TreeModel.DEVICE]. */
     fun phoneRemotes(): String = javaSource("""
-        package org.lumen.control.vcontrol;
+        package org.lumen.xgimi.phone;
 
         /** What the stock phone remote (com.xgimi.vcontrol) of one XGIMI model told the phone. */
         public final class VcontrolModels {
@@ -164,7 +164,7 @@ internal class AppTables(private val models: List<TreeModel>, private val menus:
     /** Every table by its name in the checkout. */
     fun all(): Map<String, String> = linkedMapOf(
         "apps/core/lumen-stats/src/org/lumen/stats/Models.java" to statistics(),
-        "apps/core/lumen-control/src/org/lumen/control/vcontrol/VcontrolModels.java" to phoneRemotes(),
+        "vendors/xgimi/modules/xgimi-phone-remote/src/org/lumen/xgimi/phone/VcontrolModels.java" to phoneRemotes(),
         "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModels.java" to interfaces(),
         "apps/airplay/assets/cast/models.tsv" to casting(),
         "apps/core/lumen-about/assets/lumen_about/dlp_parts.tsv" to controllers(),

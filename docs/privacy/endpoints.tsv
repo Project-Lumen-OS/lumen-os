@@ -76,6 +76,6 @@ cdn.kernel.org	-	build	third	none	the build of the Lumen kernel modules: the Lin
 # Local network sockets
 -	tcp 8070 and mDNS _lumen._tcp	listen	lumen	Settings > Network control (off by default)	the network control API (Home Assistant, kt netapi)	answers paired clients only; the mDNS record carries a random API id, never a hardware id	apps/core/lumen-netapi
 -	AirPlay receiver ports and mDNS _airplay._tcp, _raop._tcp	listen	lumen	the AirPlay app (preinstalled; its own switch)	AirPlay from phones and computers on the same network	the projector's name and a device id made from Android's per-install id (ANDROID_ID hashed; never the MAC or the serial) in mDNS	apps/airplay
--	UDP discovery and TCP commands of the stock phone remote	listen	lumen	the phone remote (as the XGIMI system; NETWORK_LISTENERS.md)	the XGIMI phone app as a remote	answers senders of the local network only	apps/core/lumen-control vcontrol
+-	UDP discovery and TCP commands of the stock phone remote	listen	lumen	the phone remote (as the XGIMI system; NETWORK_LISTENERS.md)	the XGIMI phone app as a remote	answers senders of the local network only	vendors/xgimi/modules/xgimi-phone-remote vcontrol
 -	Miracast RTP port	listen	lumen	only during a Miracast session the user starts	screen mirroring	none	apps/miracast
 -	SSDP search 239.255.255.250:1900	listen	lumen	only while the user browses network sources in Files	finds DLNA media servers	an M-SEARCH request	apps/files data/DlnaFinder
