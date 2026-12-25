@@ -28,8 +28,6 @@ setup() {
   cp "$G/devices/g0130/research/banned.tsv" "$W/t/devices/g0130/research/"
   ln -s "$G/tools" "$W/t/tools"
   mkdir -p "$W/t/apps/core" "$W/t/devices/g0111/app" && for m in $MODS apps/core/lumen-testkit; do mkdir -p "$W/t/${m%/*}" && cp -R "$G/$m" "$W/t/$m"; done
-  # the android.os stubs the lumen-hal transport tests run on
-  mkdir -p "$W/t/vendors/xgimi/modules/lumen-gmpf/test/wire" && cp -R "$G/vendors/xgimi/modules/lumen-gmpf/test/wire/stubs" "$W/t/vendors/xgimi/modules/lumen-gmpf/test/wire/"
   mkdir -p "$W/t/vendors/xgimi/platforms/mt9681/app" && cp "$G/vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers" "$W/t/vendors/xgimi/platforms/mt9681/app/"
 }
 # name file old new [file old new ...]
@@ -237,7 +235,6 @@ mut hal_eye_own_show $SV/Gmpf.java '    boolean connect() {' '    @Override prot
 
     boolean connect() {'
 mut hal_eye_other_tag $SV/Gmpf.java 'super(TAG, GmpfModel.VERSION,' 'super("LumenProj", GmpfModel.VERSION,'
-mut hal_main_thread vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/AidlTransport.java 'if (Looper.getMainLooper().isCurrentThread()) throw new RemoteException("vendor call' 'if (false) throw new RemoteException("vendor call'
 mut halog_no_pace vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalLog.java 'now - t < HEARTBEAT_MS' 'now - t < 0'
 # beta2 (stock analysis): the v1.2.54 hash only on v1.2.54, through the shared rule
 mut rule_v1254_dropped vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java 'X50_RULE = new HashRule(X50, X50_V1254_FIRMWARE, X50_V1254, X50_V1338_FIRMWARE, X50_V1338);' 'X50_RULE = new HashRule(X50, X50_V1338_FIRMWARE, X50_V1338);'

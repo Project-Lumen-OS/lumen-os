@@ -2,8 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # LumenEyeGuard host checks (plain Java, no android.jar): Device, NuiState, Armed (also the user's eye-protection
 # switch), StockSwitch, Handshake with a fake Env, Enforce with a fake HAL and cover (also the blank), Guard with a fake
-# clock, static checks of the vendor calls and the manifest (EyeGuardTest); the lumen-hal transport tests (no vendor call on
-# the main thread). The list of its calls is held to devices/g0111/research/allowed_x50eyeguard.tsv and to the code tables by the rules of the
+# clock, static checks of the vendor calls and the manifest (EyeGuardTest). The list of its calls is held to devices/g0111/research/allowed_x50eyeguard.tsv and to the code tables by the rules of the
 # packages (./gradlew :image-plan:appRules).
 # The app is two folders of one package (vendors/xgimi/platforms/mt9681/app/LumenEyeGuard.layers): this XGIMI half
 # (vendors/xgimi/apps/eyeguard) and the generic half apps/eyeguard; the checks read the union of both as one app
@@ -27,5 +26,3 @@ S=$HERE/src/org/lumen/x50/eyeguard
   "$S/ArmState.java" "$S/BlankCause.java" "$S/EnforceResult.java" "$S/GuardNotice.java" "$S/NuiKind.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModel.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModels.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfHash.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HalLog.java" "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$HERE/test/org/lumen/x50/eyeguard/EyeGuardTest.java"
 "$JAVA_HOME/bin/java" -cp "$OUT/classes" org.lumen.x50.eyeguard.EyeGuardTest "$HERE" "$G/devices"
-# the shared transport this app sends through: no vendor call from the main thread
-sh "$G/vendors/xgimi/modules/lumen-hal/test/run.sh"

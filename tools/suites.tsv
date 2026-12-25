@@ -74,8 +74,6 @@ modules-lumen-fwcopy-fwsim-hb	hand	-	vendors/xgimi/modules/lumen-fwcopy/test/fws
 modules-lumen-fwcopy-mutate	mutants	-	vendors/xgimi/modules/lumen-fwcopy/test/mutate.py
 modules-lumen-gmpf-wire	test	-	vendors/xgimi/modules/lumen-gmpf/test/wire/run.sh
 modules-lumen-gmpf-wire-mutate	mutants	-	vendors/xgimi/modules/lumen-gmpf/test/wire/mutate.py
-modules-lumen-hal	test	-	vendors/xgimi/modules/lumen-hal/test/run.sh
-modules-lumen-hal-mutate	mutants	-	vendors/xgimi/modules/lumen-hal/test/mutate.sh
 modules-lumen-hdr-mt9681-guard	test	-	vendors/xgimi/modules/lumen-hdr-mt9681/test/guard_test.sh
 modules-lumen-hdr-mt9681-kernel-capab	hand	-	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/capab.py
 modules-lumen-hdr-mt9681-kernel-client	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_test.sh

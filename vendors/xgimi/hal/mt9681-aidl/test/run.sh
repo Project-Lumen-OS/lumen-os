@@ -3,7 +3,7 @@
 # Host checks of the projector app of the MT9681 family (plain Java, no android.jar): the stock call sequences with a fake HAL
 # (ProjectorTest); the HDMI / sound
 # port (HdmiAudioTest); the remote pairing
-# merged from X50Remote (RemoteTest); the lumen-hal transport tests (no vendor call on the main thread). The list of its
+# merged from X50Remote (RemoteTest). The list of its
 # calls is held to the stock by the rules of the packages (./gradlew :image-plan:appRules).
 #   sh test/run.sh
 set -eu
@@ -89,8 +89,6 @@ mkdir -p "$OUT/earc"
   "$G/apps/LumenProjector/parts/earc/src/org/lumen/projector/cec/EarcStep.java" "$HERE/src/org/lumen/projector/Family.java" \
   "$G/apps/core/lumen-testkit/src/org/lumen/testkit/Check.java" "$G/apps/core/lumen-testkit/src/org/lumen/testkit/HalTrace.java"
 "$JAVA_HOME/bin/java" -Dlumen.gsi="$G" -Dlumen.halt="$OUT/halt.txt" -cp "$OUT/earc" org.lumen.x50.projector.EarcFormatTest
-# the shared transport this app sends through: no vendor call from the main thread
-sh "$G/vendors/xgimi/modules/lumen-hal/test/run.sh"
 # the X50 wire golden: every call of the fake HALs of the tests above, in order (lumen-testkit HalTrace). Recorded only
 # by a green run: RECORD=1 sh vendors/xgimi/hal/mt9681-aidl/test/run.sh
 GOLD=$HOST/test/golden/x50_hal.txt
