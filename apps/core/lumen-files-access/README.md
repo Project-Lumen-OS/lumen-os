@@ -60,10 +60,9 @@ Lumen Play keeps its own prompts for both switches as the way on other systems.
 Each projector recipe (`devices/<codename>/app/*Projector.layers`) names `module lumen-files-access`, and each
 projector manifest (`apps/LumenProjector/core`, `apps/LumenProjector`, `apps/LumenProjector/host/activity` (X50 family), `apps/LumenProjector`)
 declares the permissions `android.permission.MANAGE_APP_OPS_MODES` and `android.permission.GRANT_RUNTIME_PERMISSIONS` and the provider
-`org.lumen.filesaccess.FilesAccessStart`. `test/run.sh` checks all of it.
+`org.lumen.filesaccess.FilesAccessStart`.
 
 ## Tests
 
-`sh apps/core/lumen-files-access/test/run.sh`: the policy table (trusted package, wrong key, extra signer, no
-permission request, already allowed, already handled install, unknown package, certificate digest format) and the
-wiring of every projector recipe and manifest.
+`./gradlew :lumen-files-access:check` (FilesAccessPolicyTest): the trusted package, another certificate, a second signer, no
+request in the manifest, already allowed, an install that was handled, an unknown package, the form of the digest.
