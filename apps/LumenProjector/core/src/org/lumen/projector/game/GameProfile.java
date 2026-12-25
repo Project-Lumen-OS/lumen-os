@@ -17,7 +17,6 @@ import org.lumen.hdmiports.GameDevices;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
@@ -30,6 +29,7 @@ import org.lumen.projector.hal.KstPoint;
 import org.lumen.projector.hal.OutputTiming;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.system.FirstSetup;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -786,7 +786,7 @@ public final class GameProfile {
         long now = SystemClock.uptimeMillis();
         if (now < holdUntil) return;
         if (port == flapPort && now < flapUntil) return;         // restored by hotplug / CEC: hold
-        if (!KeyReceiver.isSetupComplete(app)) return;
+        if (!FirstSetup.done(app)) return;
         // Lumen OS 1.0.11: never on a link that is not up (the game mode write switches the vendor EDID: an HPD
         // pulse while the source is still training), nor on DVI (a console that read no EDID)
         if (!gameReady(signalStatus, signal)) {
@@ -1636,7 +1636,7 @@ public final class GameProfile {
     private void showCue(int port, int g, int trigger, GameDevices.Console match, HdmiSignal sig,
                          boolean top) {
         if (g != gen || port != sessionPort || !validPort(port) || !applied[port] || !screenOn) return;
-        if (!KeyReceiver.isSetupComplete(app)) return;
+        if (!FirstSetup.done(app)) return;
         String key = match != null ? match.key() : ("port" + port + ":" + trigger);
         long now = SystemClock.uptimeMillis();
         Long last = cueShownAt.get(key);

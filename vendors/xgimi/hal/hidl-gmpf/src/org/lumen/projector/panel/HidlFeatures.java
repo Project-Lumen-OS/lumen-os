@@ -16,7 +16,6 @@ import org.lumen.menu.ValueSource;
 import org.lumen.menu.Signal;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.Hal;
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.audio.AiSoundEngine;
@@ -26,6 +25,7 @@ import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.ui.ScreenReturnActivity;
+import org.lumen.system.FirstSetup;
 
 import java.util.Collections;
 import java.util.HashSet;
@@ -110,7 +110,7 @@ public final class HidlFeatures implements ProjectorFeatures, ProjectorFeatures.
         }
     }
 
-    @Override public boolean setupDone() { return KeyReceiver.isSetupComplete(app); }
+    @Override public boolean setupDone() { return FirstSetup.done(app); }
 
     @Override public String footer(String section) {
         return MenuSpec.GENERAL.equals(section) ? HidlMenuRules.FOOTER_GENERAL : null;   // QPC:1484

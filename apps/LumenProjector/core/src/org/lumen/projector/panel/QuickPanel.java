@@ -6,9 +6,9 @@ import android.util.Log;
 
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.Family;
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.system.FirstSetup;
 
 import java.util.function.Consumer;
 
@@ -63,7 +63,7 @@ public final class QuickPanel {
     }
 
     private static void source(Context app) {
-        if (KeyReceiver.isSetupComplete(app)) org.lumen.source.SourceKey.press(app, "quick_menu");
+        if (FirstSetup.done(app)) org.lumen.source.SourceKey.press(app, "quick_menu");
         else Ui.toast(app, R.string.toast_setup_running);
     }
 

@@ -18,6 +18,7 @@ import org.lumen.menu.MenuSpec;
 import org.lumen.projector.panel.GearEvent;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.system.FirstSetup;
 
 /**
  * Receiver for android.intent.action.GLOBAL_BUTTON (protected broadcast, explicit, sent only by
@@ -148,11 +149,11 @@ public final class KeyReceiver extends BroadcastReceiver {
         // "Remote buttons" (apps/core/lumen-remote keys, the same handler on every model): a key the user gave an app
         // opens it, a held one asks which app; while that screen waits for a key it gets every key. A key without an
         // app goes on below exactly as before.
-        if (org.lumen.remote.keys.KeyBind.onGlobalKey(ctx, ev, isSetupComplete(ctx))) return;
+        if (org.lumen.remote.keys.KeyBind.onGlobalKey(ctx, ev, FirstSetup.done(ctx))) return;
 
         if (code == Z9xKeys.VOICE) {
             // push-to-talk: DOWN starts, UP stops (lumen-voice MicKey, where the family has a voice assistant)
-            Family.micKey(ctx, ev, intent.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false), isSetupComplete(ctx));
+            Family.micKey(ctx, ev, intent.getBooleanExtra(EXTRA_BEGAN_FROM_NON_INTERACTIVE, false), FirstSetup.done(ctx));
             return;
         }
         if (code == Z9xKeys.AUTOFOCUS) {
@@ -251,15 +252,9 @@ public final class KeyReceiver extends BroadcastReceiver {
         }
     }
 
-    /** Both setup flags are 1 (SetupWraith writes both when it finishes). Any thread. */
-    public static boolean isSetupComplete(Context ctx) {
-        return Settings.Secure.getInt(ctx.getContentResolver(), Settings.Secure.USER_SETUP_COMPLETE, 0) == 1
-                && Settings.Secure.getInt(ctx.getContentResolver(), Settings.Secure.TV_USER_SETUP_COMPLETE, 0) == 1;
-    }
-
     /** Setup gate for keys that open apps / a dream: logs and shows a short hint when it fails. */
     private static boolean setupDone(Context ctx, String what) {
-        if (isSetupComplete(ctx)) return true;
+        if (FirstSetup.done(ctx)) return true;
         Log.i(TAG, "setup not complete: " + what + " key ignored");
         Ui.toast(ctx, R.string.toast_setup_running);
         return false;

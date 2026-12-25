@@ -223,7 +223,7 @@ ok("every action but the HDMI ones has its own icon, the HDMI ones share the por
    and len({a["icon"] for a in actions}) == len(actions) - len(hdmi_actions) + 1)
 
 # 4. wiring
-HOOK = re.compile(r"org\.lumen\.remote\.keys\.KeyBind\.onGlobalKey\((ctx|c), (ev|e), (isSetupComplete\(ctx\)|true)\)\) return;")
+HOOK = re.compile(r"org\.lumen\.remote\.keys\.KeyBind\.onGlobalKey\((ctx|c), (ev|e), (FirstSetup\.done\(ctx\)|true)\)\) return;")
 for app, guards, first_action in (
         ("apps/LumenProjector/core/src/org/lumen/projector/KeyReceiver.java",
          ("Family.installing()", "Family.powerKey(", "Family.eyeKey(ev)) return;", "AkOverlay.isActive()"), "Family.micKey("),

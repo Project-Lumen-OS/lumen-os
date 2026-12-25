@@ -5,7 +5,6 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.util.Log;
 
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.ChoiceRow;
@@ -14,6 +13,7 @@ import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
+import org.lumen.system.FirstSetup;
 
 /**
  * MODULE "screensaver" (v6.2): the "Screensaver" section on the quick panel's All settings page,
@@ -117,7 +117,7 @@ final class DreamPanelRows implements MenuController.Extension {
         }
         startNow = page.add(new NavRow(app, app.getString(R.string.dream_start_now), () -> {
             try {
-                if (!KeyReceiver.isSetupComplete(app)) {
+                if (!FirstSetup.done(app)) {
                     Log.i(TAG, "setup not complete: start screensaver ignored");
                     return;
                 }

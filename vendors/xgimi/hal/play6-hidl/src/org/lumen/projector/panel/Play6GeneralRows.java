@@ -6,12 +6,12 @@ import android.util.Log;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Device;
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.Ui;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.home.LauncherSwitcher;
 import org.lumen.projector.power.LampOffHal;
+import org.lumen.system.FirstSetup;
 
 import java.util.function.Consumer;
 
@@ -42,7 +42,7 @@ final class Play6GeneralRows extends Play6Rows {
     /** Home screen (asked, the menu closed first): LauncherSwitcher, after the first-run setup only. */
     void setLauncher(String value, Consumer<Result> cb) {
         Integer w = Play6MenuGates.LAUNCHER.wire(value);
-        if (w == null || !KeyReceiver.isSetupComplete(app)) { refuse(cb, w == null ? null : "toast_setup_running"); return; }
+        if (w == null || !FirstSetup.done(app)) { refuse(cb, w == null ? null : "toast_setup_running"); return; }
         final String mode = w == 1 ? LauncherSwitcher.MODE_CLASSIC : LauncherSwitcher.MODE_LUMEN;
         if (mode.equals(LauncherSwitcher.currentMode(app))) { refuse(cb, null); return; }
         LauncherSwitcher.apply(app, mode, true, "quick menu",

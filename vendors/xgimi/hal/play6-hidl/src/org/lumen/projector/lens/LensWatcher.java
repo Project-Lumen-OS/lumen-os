@@ -12,9 +12,9 @@ import android.os.PowerManager;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.Ui;
 import org.lumen.projector.power.StandbyState;
+import org.lumen.system.FirstSetup;
 
 /**
  * Detection of the magnetic lenses of the XGIMI Play 6 for {@link LensMode}.
@@ -113,7 +113,7 @@ public final class LensWatcher {
         if (!interactive()) return;                                     // SCREEN_ON starts the loop again
         Ui.main().postDelayed(TICK, POLL_MS);
         if (sQuerying || sConfirming) return;
-        if (!Hal.hasGmpf2() || Hal.isLongRunning() || !KeyReceiver.isSetupComplete(app)) return;
+        if (!Hal.hasGmpf2() || Hal.isLongRunning() || !FirstSetup.done(app)) return;
         sQuerying = true;
         Hal.query((g, g2) -> g2.isConvexLensIn(), in -> {               // IGmpf2 84
             sQuerying = false;
@@ -190,7 +190,7 @@ public final class LensWatcher {
     static boolean mayEnter(int lens) {
         Context app = sApp;
         return app != null && isLensIn() && sType == lens && lens != LENS_EMEISNOW && !sSuppressed && interactive()
-                && !StandbyState.isActive() && Hal.hasGmpf2() && KeyReceiver.isSetupComplete(app);
+                && !StandbyState.isActive() && Hal.hasGmpf2() && FirstSetup.done(app);
     }
 
     /**

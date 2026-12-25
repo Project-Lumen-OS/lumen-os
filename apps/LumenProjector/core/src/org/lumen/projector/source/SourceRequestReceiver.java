@@ -6,10 +6,10 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.system.FirstSetup;
 
 /**
  * Does what the remote's Source key does (apps/core/lumen-source: the next input and its small card) on request of
@@ -29,7 +29,7 @@ public final class SourceRequestReceiver extends BroadcastReceiver {
                 Log.i(TAG, "source request ignored: AK overlay active");
                 return;
             }
-            if (!KeyReceiver.isSetupComplete(ctx)) {
+            if (!FirstSetup.done(ctx)) {
                 Log.i(TAG, "source request ignored: setup not complete");
                 Ui.toast(ctx, R.string.toast_setup_running);
                 return;

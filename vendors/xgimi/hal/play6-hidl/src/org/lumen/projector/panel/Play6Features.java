@@ -16,7 +16,6 @@ import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.home.LauncherSwitcher;
 import org.lumen.projector.Device;
 import org.lumen.projector.Hal;
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.game.GameState;
@@ -25,6 +24,7 @@ import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Values;
 import org.lumen.projector.hal.PqItem;
 import org.lumen.projector.ui.ScreenReturnActivity;
+import org.lumen.system.FirstSetup;
 
 import java.util.Collections;
 import java.util.List;
@@ -112,7 +112,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     }
 
     @Override
-    public boolean setupDone() { return KeyReceiver.isSetupComplete(app); }
+    public boolean setupDone() { return FirstSetup.done(app); }
 
     @Override
     public Note blocked(FeatureId feature, String value, MenuState now) { return Play6MenuGates.blocked(feature, value, last); }
@@ -355,7 +355,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     // ================================================================== helpers
 
     private boolean setupDone(String what) {
-        if (KeyReceiver.isSetupComplete(app)) return true;
+        if (FirstSetup.done(app)) return true;
         Log.i(TAG, "setup not complete: " + what + " ignored");
         Ui.toast(app, R.string.toast_setup_running);
         return false;

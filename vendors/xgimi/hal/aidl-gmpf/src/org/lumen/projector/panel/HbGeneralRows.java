@@ -6,11 +6,11 @@ import android.util.Log;
 import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.Ui;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.power.LampOffHal;
+import org.lumen.system.FirstSetup;
 
 import java.util.function.Consumer;
 
@@ -46,7 +46,7 @@ final class HbGeneralRows extends HbRows {
     /** Home screen: the menu confirmed it; LauncherSwitcher applies (after the first-run setup only). */
     void setLauncher(String value, Consumer<Result> cb) {
         Integer w = HbMenuGates.LAUNCHER.wire(value);
-        if (w == null || !KeyReceiver.isSetupComplete(app)) { refuse(cb, w == null ? null : "toast_setup_running"); return; }
+        if (w == null || !FirstSetup.done(app)) { refuse(cb, w == null ? null : "toast_setup_running"); return; }
         String mode = w == 1 ? org.lumen.projector.home.LauncherSwitcher.MODE_CLASSIC
                 : org.lumen.projector.home.LauncherSwitcher.MODE_LUMEN;
         org.lumen.projector.home.LauncherSwitcher.apply(app, mode, true, "quick menu",

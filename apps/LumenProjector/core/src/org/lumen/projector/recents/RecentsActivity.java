@@ -12,11 +12,11 @@ import android.util.Log;
 import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.home.HomeSearch;
 import org.lumen.projector.mem.MemoryGuard;
+import org.lumen.system.FirstSetup;
 import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
@@ -122,7 +122,7 @@ public final class RecentsActivity extends Activity implements RecentsView.Liste
             finishQuietly();
             return false;
         }
-        if (!KeyReceiver.isSetupComplete(this)) {
+        if (!FirstSetup.done(this)) {
             Log.i(TAG, "setup not complete: no Recents");
             finishQuietly();
             return false;

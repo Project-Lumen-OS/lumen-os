@@ -154,7 +154,7 @@ public final class SpeakerMode extends Panel {
                         int st = i.getIntExtra(BluetoothProfile.EXTRA_STATE, -1);
                         BluetoothDevice d = i.getParcelableExtra(BluetoothDevice.EXTRA_DEVICE, BluetoothDevice.class);
                         if (st != BluetoothProfile.STATE_CONNECTED || d == null || sActive != null) return;
-                        if (!org.lumen.projector.KeyReceiver.isSetupComplete(app) || StandbyState.isActive()) return;
+                        if (!org.lumen.system.FirstSetup.done(app) || StandbyState.isActive()) return;
                         if (org.lumen.projector.lens.LensMode.isActive()) { Log.i(TAG, "lens mode on: no speaker mode"); return; }
                         Log.i(TAG, "a phone connected as A2DP source (" + d.getAddress() + "): speaker mode, as stock");
                         SpeakerMode p = open(app, false, d);
@@ -230,7 +230,7 @@ public final class SpeakerMode extends Panel {
         });
         // a lens taken off while the projector is closed: the ambient speaker again, as stock
         org.lumen.projector.lens.LensMode.addOnLensRemoved(() -> {
-            if (sLidClosed && sActive == null && !AmbientLight.isOpen() && org.lumen.projector.KeyReceiver.isSetupComplete(app)) {
+            if (sLidClosed && sActive == null && !AmbientLight.isOpen() && org.lumen.system.FirstSetup.done(app)) {
                 if (supported()) open(app, true, null); else AmbientLight.open(app);
             }
         });
@@ -254,7 +254,7 @@ public final class SpeakerMode extends Panel {
             try { sLidLevel = g.getLampLevel(); Log.i(TAG, "closed: 177 brightness " + sLidLevel); }
             catch (Throwable t) { sLidLevel = -1; }
         });
-        if (!org.lumen.projector.KeyReceiver.isSetupComplete(app)) { Log.i(TAG, "setup not complete: ignored"); return; }
+        if (!org.lumen.system.FirstSetup.done(app)) { Log.i(TAG, "setup not complete: ignored"); return; }
         Hal.query((g, g2) -> g2.isIdentityOpen() && g2.isConvexLensIn(), lens -> {
             if (Boolean.TRUE.equals(lens)) { Log.i(TAG, "starry sky lens in: no ambient speaker (as stock)"); return; }
             SpeakerMode cur = sActive;

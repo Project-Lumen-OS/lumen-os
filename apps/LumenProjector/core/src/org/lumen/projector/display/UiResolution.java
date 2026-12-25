@@ -15,7 +15,6 @@ import android.util.Log;
 
 import org.lumen.menu.MenuSpec;
 import org.lumen.projector.Hal;
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
@@ -29,6 +28,7 @@ import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Page;
+import org.lumen.system.FirstSetup;
 
 /**
  * Lumen OS 1.0.1: "Interface resolution" (Projector settings > Display, and a row on the quick panel's
@@ -494,7 +494,7 @@ public final class UiResolution {
     /** Why the question cannot be shown now, or null. Main thread. */
     private static String blocker() {
         if (!"1".equals(SystemProperties.get("sys.boot_completed", ""))) return "boot not completed";
-        if (!KeyReceiver.isSetupComplete(sApp)) return "setup running";
+        if (!FirstSetup.done(sApp)) return "setup running";
         if (StandbyState.isActive() || StandbyState.shutdownInFlight()) return "standby";
         if (WakeCurtain.isShowing()) return "curtain";
         if (AkOverlay.isActive()) return "auto keystone";
@@ -589,7 +589,7 @@ public final class UiResolution {
             app = c.getApplicationContext();
             row = page.add(new NavRow(app, app.getString(R.string.uires_row), () -> {
                 try {
-                    if (!KeyReceiver.isSetupComplete(app)) {
+                    if (!FirstSetup.done(app)) {
                         Ui.toast(app, R.string.toast_setup_running);
                         return;
                     }

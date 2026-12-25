@@ -8,12 +8,12 @@ import android.util.Log;
 
 import org.lumen.menu.MenuRequest;
 import org.lumen.projector.Hal;
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.power.PowerKey;
 import org.lumen.projector.power.StandbyState;
+import org.lumen.system.FirstSetup;
 
 /**
  * The menu requests of other apps on every projector: Lumen Home's Projector tiles, the old settings screens of
@@ -64,7 +64,7 @@ public final class PanelRequestReceiver extends BroadcastReceiver {
                     PowerKey.showTimer(app);
                     return;
                 case TileAction.RECENTS:
-                    if (KeyReceiver.isSetupComplete(app)) org.lumen.projector.recents.RecentsActivity.open(app);
+                    if (FirstSetup.done(app)) org.lumen.projector.recents.RecentsActivity.open(app);
                     return;
                 default:
                     Log.w(TAG, "SHOW_PANEL: unknown action " + action);

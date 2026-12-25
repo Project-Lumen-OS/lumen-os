@@ -28,6 +28,8 @@ The Android settings screens every Lumen app opens, in one place:
 
 - `GeoIp`: the place and the time zone of the network address, asked of three public services one after the other
   (docs/privacy/endpoints.tsv). Home's weather and the time zone step of the first start use it.
+- `FirstSetup.done(context)`: the first setup is over (both flags of Android that Lumen Setup writes at its end). The
+  projector app of every family asks it before a key, a tile or a row opens something over the setup.
 - `ProjectorApp`: the requests of the other Lumen apps to the projector app: `show(context, place)` opens the menu at a
   place, `source(context)` is the Source key, `send(context, intent)` any other request, `answers(context, action)` whether
   there is somebody to ask. Android says which app of the image has a receiver for the action, so no app lists models or

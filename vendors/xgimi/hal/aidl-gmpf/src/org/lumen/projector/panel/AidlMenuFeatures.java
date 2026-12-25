@@ -19,7 +19,6 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ValueSource;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.Hal;
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.audio.AiSoundEngine;
@@ -33,6 +32,7 @@ import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.ScreenReturnActivity;
+import org.lumen.system.FirstSetup;
 
 import java.util.Collections;
 import java.util.List;
@@ -387,7 +387,7 @@ public final class AidlMenuFeatures implements ProjectorFeatures, ProjectorFeatu
     // ================================================================== helpers
 
     private boolean setupDone(String what) {
-        if (KeyReceiver.isSetupComplete(app)) return true;
+        if (FirstSetup.done(app)) return true;
         Log.i(TAG, "setup not complete: " + what + " ignored");
         Ui.toast(app, R.string.toast_setup_running);
         return false;

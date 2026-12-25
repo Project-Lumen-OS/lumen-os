@@ -7,13 +7,13 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.KeyReceiver;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.cec.CecPage;
 import org.lumen.projector.cec.CecPolicyDriver;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Theme;
+import org.lumen.system.FirstSetup;
 
 /**
  * Z9X HB (goat_elegant): the device pages shown INSIDE the shared menu (MenuController.Pages):
@@ -71,7 +71,7 @@ public final class HbMenuPages implements MenuController.Pages {
                 @Override public void openHdmiOptions() { if (menu != null) menu.showHdmiPage(); }
 
                 @Override public boolean setupDone(String what) {
-                    if (KeyReceiver.isSetupComplete(app)) return true;
+                    if (FirstSetup.done(app)) return true;
                     Log.i(TAG, "setup not complete: " + what + " ignored");
                     Ui.toast(app, R.string.toast_setup_running);
                     return false;
