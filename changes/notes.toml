@@ -536,8 +536,8 @@ id = "professional-rows"
 day = "2026-12-26"
 for = "z9x hb rs20 t10"
 from = "gmpf-pro-1226.md"
-en = "The professional picture settings open in the strip over the picture, can be tiles of the quick menu and are copied to the other inputs with the rest."
-ru = "Профессиональные настройки изображения открываются полоской поверх картинки, могут быть плитками быстрого меню и копируются на другие входы вместе с остальными."
+en = "The professional picture settings open in the strip over the picture, can be tiles of the quick menu and are copied to the other inputs with the rest. If Same settings on all inputs is on already, turn it off and on once for that."
+ru = "Профессиональные настройки изображения открываются полоской поверх картинки, могут быть плитками быстрого меню и копируются на другие входы вместе с остальными. Если «Одинаковые настройки на всех входах» уже включены, для этого один раз выключите и включите их."
 short = ["Professional picture settings over the picture and as tiles.", "Профнастройки изображения поверх картинки и плитками."]
 
 [[note]]

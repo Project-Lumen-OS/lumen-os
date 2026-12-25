@@ -3,10 +3,12 @@ package org.lumen.menu;
 
 import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.HashSet;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -36,8 +38,9 @@ import java.util.function.Consumer;
  * <p>Three user actions: {@link #copy} (this input's values of the mode and signal type on screen go to every other
  * input, with a question in the menu), {@link #undo} (every input that took the copy gets back the values it had
  * before) and {@link #setSame} (Same settings on all inputs: a copy now, then every change of a copied value is
- * shared the same way). Plain Java on the main thread, the adapter answers there too. With no copy stored and the
- * switch off nothing reads or writes anything: stock.
+ * shared the same way). The yes to the switch is for the rows that the menu has then: one that a later release adds is shared
+ * once the user changes it, never because of another one ({@link #goesAlong}). Plain Java on the main thread, the adapter
+ * answers there too. With no copy stored and the switch off nothing reads or writes anything: stock.
  *
  * <p>A fourth, Copy into Game ({@link #copyToGame}, AVS TITAN 2026-12-15: the Filmmaker look in game mode): the
  * vendor runs its low latency game processing only in its own game picture (libxgimi PQCfg game=1 of picture 4 only,
@@ -130,6 +133,14 @@ public final class InputCopy {
         NOT_INTO_GAME = Collections.unmodifiableSet(s);
     }
 
+    /**
+     * What every release with the switch could share. The professional rows came into the menu of some projectors after it, so a text
+     * without {@link Stored#asked} that knows none of them is from a release where the yes was not for them.
+     */
+    private static final Set<FeatureId> FROM_THE_START = Collections.unmodifiableSet(EnumSet.of(FeatureId.PQ_BRIGHTNESS, FeatureId.PQ_CONTRAST,
+            FeatureId.PQ_SATURATION, FeatureId.PQ_SHARPNESS, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_AI_CONTRAST,
+            FeatureId.PICTURE_SUPER_RES));
+
     /** The text version of the store. */
     static final String VERSION = "inputs 1";
 
@@ -218,7 +229,7 @@ public final class InputCopy {
 
     /**
      * A write the user made in the menu, with its read-back ({@code f} a copied row or a reset): with the switch on,
-     * every value of the row's mode and signal type that changed is shared with the other inputs.
+     * every value of the row's mode and signal type that changed is shared with the other inputs, as far as it {@link #goesAlong}.
      */
     public void afterWrite(FeatureId f, MenuState after) {
         if (!stored().same || after == null || !shares(f)) return;
@@ -228,18 +239,31 @@ public final class InputCopy {
             Here h = here(input, after);
             if (h == null || lockOf(after) != null) { finish(); return; }
             Entry e = stored().entries.get(h.key);
+            String level = group < 0 ? null : after.get(LEVELS[group][0]), own = group < 0 ? f.id : f.id + "@" + level;
+            Consumer<Map<String, String>> go = vals -> {
+                vals.keySet().removeIf(k -> !k.equals(own) && !goesAlong(f, k, e));
+                share(h, vals);
+                finish();
+            };
             if (e == null || reset) {                       // a new mode or a reset: the whole set of values once
-                capture(h, vals -> { share(h, vals); finish(); });
+                capture(h, go);
                 return;
             }
             Map<String, String> vals = singles(after);      // a write can move other values (the stock links)
-            if (group >= 0) {
-                String level = after.get(LEVELS[group][0]);
-                if (level != null && shown(after, f)) vals.put(f.id + "@" + level, after.get(f));
-            }
-            share(h, vals);
-            finish();
+            if (level != null && shown(after, f)) vals.put(own, after.get(f));
+            go.accept(vals);
         }));
+    }
+
+    /**
+     * The value {@code k} is shared because of a write of {@code f}: the yes to the switch was for its row, the inputs share it already,
+     * or {@code f} is the reset of its page. The reset of the whole picture mode is not: it says nothing about rows that were not asked for.
+     */
+    private boolean goesAlong(FeatureId f, String k, Entry e) {
+        String row = k.split("@", 2)[0];
+        if (stored().asked.contains(row) || e != null && e.vals.containsKey(k)) return true;
+        if (f == FeatureId.PICTURE_PRO_RESET) return !FROM_THE_START.contains(FeatureId.of(row));
+        return RESETS.contains(f) && f != FeatureId.PICTURE_RESET && row.startsWith(f.id.substring(0, f.id.lastIndexOf('.') + 1));
     }
 
     /**
@@ -258,10 +282,9 @@ public final class InputCopy {
             ProjectorFeatures.Note lock = lockOf(h.st);
             if (lock != null) { end(done, Outcome.LOCKED, h, lock, 0); return; }   // later, when the page is open
             capture(h, cur -> {
-                if (back == null && e.undo > 0 && e.took(h.input) < e.undo && !e.before.containsKey(h.input)) {
-                    Map<String, String> before = new LinkedHashMap<>();    // what Undo gives back to this input
-                    for (String k : need.keySet()) if (cur.containsKey(k)) before.put(k, cur.get(k));
-                    e.before.put(h.input, before);
+                if (back == null && e.undo > 0) {                          // what Undo gives back: each value as it was before it was taken first
+                    Map<String, String> before = e.before.computeIfAbsent(h.input, i -> new LinkedHashMap<>());
+                    for (String k : need.keySet()) if (cur.containsKey(k)) before.putIfAbsent(k, cur.get(k));
                 }
                 Map<String, String> want = new LinkedHashMap<>();
                 if (back != null) want.putAll(back);
@@ -291,7 +314,10 @@ public final class InputCopy {
                 e.taken.put(h.input, e.ver);
                 e.undo = e.ver;
                 stored().entries.put(h.key, e);
-                if (turnOn) stored().same = true;
+                if (turnOn) {
+                    stored().same = true;
+                    stored().asked = rows(EnumSet.allOf(FeatureId.class));
+                }
                 save();
                 end(done, Outcome.DONE, h, null, vals.size());
             });
@@ -555,8 +581,20 @@ public final class InputCopy {
     }
 
     private Stored stored() {
-        if (stored == null) stored = Stored.parse(store.load());
+        if (stored == null) {
+            Stored s = Stored.parse(store.load());
+            if (s.asked == null) s.asked = rows(s.knowsProfessional() ? EnumSet.allOf(FeatureId.class) : FROM_THE_START);
+            stored = s;
+        }
         return stored;
+    }
+
+    /** The rows of the menu that a copy takes, those of {@code of}. */
+    private Set<String> rows(Set<FeatureId> of) {
+        Set<String> out = new LinkedHashSet<>();
+        for (FeatureId f : VALUES) if (of.contains(f) && inProfile(f)) out.add(f.id);
+        for (FeatureId[] g : LEVELS) for (int i = 1; i < g.length; i++) if (of.contains(g[i]) && inProfile(g[i])) out.add(g[i].id);
+        return out;
     }
 
     private void save() {
@@ -639,12 +677,23 @@ public final class InputCopy {
     /** The switch and every entry, as one text (tab separated lines; values are tokens and numbers). */
     static final class Stored {
         boolean same;
+        /** The rows that the yes to the switch was for; null in a text of a release that did not write them down. */
+        Set<String> asked;
         final Map<String, Entry> entries = new TreeMap<>();
+
+        /** An input has shared a row that was not in every menu {@link #FROM_THE_START}. */
+        boolean knowsProfessional() {
+            for (Entry e : entries.values()) {
+                for (String k : e.vals.keySet()) if (!FROM_THE_START.contains(FeatureId.of(k.split("@", 2)[0]))) return true;
+            }
+            return false;
+        }
 
         String text() {
             if (!same && entries.isEmpty()) return "";
             StringBuilder b = new StringBuilder(VERSION).append('\n');
             if (same) b.append("same\n");
+            if (same && asked != null) b.append("asked\t").append(String.join("\t", asked)).append('\n');
             for (Map.Entry<String, Entry> me : entries.entrySet()) {
                 Entry e = me.getValue();
                 b.append("entry\t").append(me.getKey()).append('\t').append(e.ver).append('\t').append(e.undo).append('\n');
@@ -683,6 +732,7 @@ public final class InputCopy {
                     String[] p = lines[i].split("\t", -1);
                     switch (p[0]) {
                         case "same": s.same = true; break;
+                        case "asked": s.asked = new LinkedHashSet<>(Arrays.asList(p).subList(1, p.length)); break;
                         case "entry":
                             e = new Entry();
                             e.ver = Integer.parseInt(p[2]);

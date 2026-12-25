@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.ArrayList;
@@ -490,5 +491,150 @@ final class InputCopyTest {
         d.locked = true;
         c.copyToGame(x -> last = x);
         assertWithMessage("game copy: a closed page gives the stock note").that(last.outcome == InputCopy.Outcome.LOCKED && m.text.isEmpty()).isTrue();
+    }
+
+    // ------------------------------------------------------------------ after an update that brings new rows
+
+    /**
+     * What the beta of 25 December stored on a Z9X: the switch turned on at input 1 with Movie in SDR, taken by input 2, whose brightness was
+     * 33 before. Its menu had no row of the professional settings yet.
+     */
+    private static final String BETA = "inputs 1\nsame\nentry\tmovie|SDR\t1\t1\n"
+            + "val\tpicture.pq.brightness\t1\t50\nval\tpicture.pq.contrast\t1\t50\nval\tpicture.memc\t1\tlow\nval\tpicture.color_temp\t1\tstandard\n"
+            + "taken\t1\t1\ntaken\t2\t1\n"
+            + "before\t2\tpicture.pq.brightness\t33\nbefore\t2\tpicture.pq.contrast\t50\nbefore\t2\tpicture.memc\tlow\n"
+            + "before\t2\tpicture.color_temp\tstandard\n";
+    private static final String GAIN = FeatureId.PICTURE_WB2_RED_GAIN.id, NOISE = FeatureId.PICTURE_NOISE.id, RED_50 = FeatureId.PICTURE_WB11_RED.id + "@50",
+            SKIN = FeatureId.PICTURE_CC_HUE.id + "@skin", BRIGHTNESS = FeatureId.PQ_BRIGHTNESS.id;
+
+    /** The first start after the update, and every later one. */
+    private void start() { c = new InputCopy(d, p, m); }
+
+    /** Input 2 has professional settings of its own in {@code f}. */
+    private Map<String, String> ownOnTwo(HdrFormat f) {
+        Map<String, String> two = d.of(2, "movie", f);
+        two.put(GAIN, "43");
+        two.put(NOISE, "low");
+        two.put(RED_50, "44");
+        two.put(SKIN, "57");
+        return two;
+    }
+
+    private void show(int input) {
+        d.input = input;
+        c.check(x -> last = x);
+    }
+
+    private static void assertOwn(String when, Map<String, String> two) {
+        assertWithMessage(when).that(List.of(two.get(GAIN), two.get(NOISE), two.get(RED_50), two.get(SKIN))).containsExactly("43", "low", "44", "57").inOrder();
+    }
+
+    @Test void anUpdateLeavesTheProfessionalSettingsOfEveryInput() {
+        m.text = BETA;
+        start();
+        Map<String, String> two = ownOnTwo(HdrFormat.SDR), hdr = ownOnTwo(HdrFormat.HDR10);
+        user(d, FeatureId.PQ_BRIGHTNESS, "51", c);
+        show(2);
+        assertWithMessage("the brightness is shared as before").that(two.get(BRIGHTNESS)).isEqualTo("51");
+        assertOwn("another value was changed", two);
+        d.input = 1;
+        d.run(FeatureId.PICTURE_RESET, r -> c.afterWrite(FeatureId.PICTURE_RESET, r.after));
+        show(2);
+        assertOwn("the picture mode was reset", two);
+        d.input = 1;
+        d.format = HdrFormat.HDR10;                          // a kind of signal that nobody has shared yet
+        user(d, FeatureId.PQ_BRIGHTNESS, "52", c);
+        show(2);
+        assertWithMessage("a new kind of signal is shared as before").that(hdr.get(BRIGHTNESS)).isEqualTo("52");
+        assertOwn("a new kind of signal", hdr);
+        start();
+        d.input = 1;
+        user(d, FeatureId.PQ_BRIGHTNESS, "53", c);
+        show(2);
+        assertWithMessage("after the next start").that(hdr.get(BRIGHTNESS)).isEqualTo("53");
+        assertOwn("after the next start", hdr);
+    }
+
+    @Test void aNewRowIsSharedOnceTheUserChangesIt() {
+        m.text = BETA;
+        start();
+        Map<String, String> two = ownOnTwo(HdrFormat.SDR);
+        two.put(BRIGHTNESS, "50");                           // it has taken the copy
+        user(d, FeatureId.PICTURE_WB2_RED_GAIN, "47", c);
+        user(d, FeatureId.PICTURE_WB11_LEVEL, "50", c);
+        user(d, FeatureId.PICTURE_WB11_RED, "39", c);
+        user(d, FeatureId.PQ_BRIGHTNESS, "51", c);
+        show(2);
+        assertWithMessage("what the user changed").that(List.of(two.get(GAIN), two.get(RED_50), two.get(BRIGHTNESS))).containsExactly("47", "39", "51").inOrder();
+        assertWithMessage("and nothing else").that(List.of(two.get(NOISE), two.get(SKIN))).containsExactly("low", "57").inOrder();
+        start();
+        d.input = 1;
+        user(d, FeatureId.PQ_BRIGHTNESS, "52", c);
+        show(2);
+        assertWithMessage("one row does not bring the others along after the next start").that(List.of(two.get(NOISE), two.get(SKIN))).containsExactly("low", "57").inOrder();
+        c.undo(x -> last = x);
+        assertOwn("undo gives back what the input has taken since", two);
+        assertWithMessage("undo gives back what the copy took").that(two.get(BRIGHTNESS)).isEqualTo("33");
+    }
+
+    /** The reset of a page of new rows changes each of them, and none of another page. */
+    @Test void theResetOfANewPageIsSharedAndNoOtherPage() {
+        m.text = BETA;
+        start();
+        Map<String, String> two = ownOnTwo(HdrFormat.SDR);
+        c.afterWrite(FeatureId.PICTURE_CC_RESET, d.state());
+        show(2);
+        assertWithMessage("the page").that(two.get(SKIN)).isEqualTo("50");
+        assertWithMessage("the others").that(List.of(two.get(GAIN), two.get(NOISE), two.get(RED_50))).containsExactly("43", "low", "44").inOrder();
+        d.input = 1;
+        c.afterWrite(FeatureId.PICTURE_PRO_RESET, d.state());
+        show(2);
+        assertWithMessage("all professional settings").that(List.of(two.get(GAIN), two.get(NOISE), two.get(RED_50))).containsExactly("50", "off", "50").inOrder();
+        c.undo(x -> last = x);
+        assertOwn("undo", two);
+    }
+
+    @Test void aNewYesIsForTheNewRowsToo() {
+        m.text = BETA;
+        start();
+        Map<String, String> two = ownOnTwo(HdrFormat.SDR), hdr = ownOnTwo(HdrFormat.HDR10);
+        c.setSame(false, x -> last = x);
+        c.setSame(true, x -> last = x);
+        show(2);
+        assertWithMessage("the copy of the new yes").that(two).isEqualTo(d.of(1, "movie", HdrFormat.SDR));
+        start();
+        d.input = 1;
+        d.format = HdrFormat.HDR10;
+        user(d, FeatureId.PQ_BRIGHTNESS, "52", c);
+        show(2);
+        assertWithMessage("a new kind of signal goes over whole").that(hdr).isEqualTo(d.of(1, "movie", HdrFormat.HDR10));
+        d.format = HdrFormat.SDR;
+        c.undo(x -> last = x);
+        assertOwn("undo", two);
+    }
+
+    /** An X50, a TITAN or an RS30 had the professional rows in that beta, and its yes was for them: nothing changes there. */
+    @Test void aProjectorThatHasSharedThemGoesOn() {
+        m.text = "inputs 1\nsame\nentry\tmovie|SDR\t1\t1\nval\tpicture.pq.brightness\t1\t50\nval\tpicture.wb2.red_gain\t1\t50\ntaken\t1\t1\n";
+        start();
+        Map<String, String> hdr = ownOnTwo(HdrFormat.HDR10);
+        d.format = HdrFormat.HDR10;
+        user(d, FeatureId.PQ_BRIGHTNESS, "52", c);
+        show(2);
+        assertWithMessage("a new kind of signal goes over whole").that(hdr).isEqualTo(d.of(1, "movie", HdrFormat.HDR10));
+    }
+
+    /** The input that a copy came from takes the changes of the others too, and Undo knows what it had. */
+    @Test void undoGivesTheInputOfTheCopyBackWhatItTookLater() {
+        d.of(1, "movie", HdrFormat.SDR).put(BRIGHTNESS, "62");
+        c.setSame(true, x -> last = x);
+        show(2);
+        user(d, FeatureId.PQ_BRIGHTNESS, "64", c);
+        show(1);
+        assertThat(d.here().get(BRIGHTNESS)).isEqualTo("64");
+        c.undo(x -> last = x);
+        assertThat(d.here().get(BRIGHTNESS)).isEqualTo("62");
+        show(2);
+        assertThat(d.here().get(BRIGHTNESS)).isEqualTo("50");
     }
 }
