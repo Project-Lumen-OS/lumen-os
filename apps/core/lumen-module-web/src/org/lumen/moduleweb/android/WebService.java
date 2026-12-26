@@ -35,8 +35,14 @@ public abstract class WebService extends ModuleService {
     /** The page's files are small and never change while the module runs: read once. */
     private final Map<String, String> cache = Collections.synchronizedMap(new HashMap<>());
     private static volatile WebService sRunning;
+    /** So often it looks whether the port is free now and the address still the same: after a wake the network comes later than this service. */
+    private static final long LOOK_MS = 3_000;
+    /** Both under the monitor of this object. */
     private HttpServer server;
+    private boolean ended;
     private Pairing pairing;
+    /** The address that stands under the row. */
+    private volatile String told = "";
 
     /** The module's port (the one its web tool always had). */
     protected abstract int port();
@@ -54,28 +60,42 @@ public abstract class WebService extends ModuleService {
 
             @Override public void put(String key, String value) { p.edit().putString(key, value).apply(); }
         }, new SecureRandom(), SystemClock::elapsedRealtime);
-        server = new HttpServer(new WebAccess(pairing, this::file, api(link), this::showCode), port(),
-                (what, t) -> Log.w(tag(), what + ": " + t));
-        if (!server.start()) {
-            Log.w(tag(), "port " + port() + " is taken: no web page");
-            server = null;
+        serve();
+        work(() -> {
+            serve();
+            if (sRunning == this && !address().equals(told)) showCode();
+            return LOOK_MS;
+        });
+    }
+
+    private synchronized void serve() {
+        if (ended || server != null) return;
+        HttpServer s = new HttpServer(new WebAccess(pairing, this::file, api(link), this::showCode), port(), (what, t) -> Log.w(tag(), what + ": " + t));
+        if (!s.start()) {
+            Log.w(tag(), "port " + port() + " is taken: no web page yet");
             return;
         }
+        server = s;
         sRunning = this;
         showCode();
     }
 
     @Override protected void end() {
-        sRunning = null;
-        HttpServer s = server;
-        server = null;
+        HttpServer s;
+        synchronized (this) {
+            ended = true;
+            sRunning = null;
+            s = server;
+            server = null;
+        }
         if (s != null) s.stop();
         if (pairing != null && "off".equals(link.row(row()))) pairing.reset();      // the row off forgets every client, a Core that does not answer none
         link.note(row(), null);
     }
 
     private void showCode() {
-        link.note(row(), text("lumen_web_note", pairing.pin(), address() + ":" + port()));
+        String address = told = address();
+        link.note(row(), text("lumen_web_note", pairing.pin(), address + ":" + port()));
     }
 
     /** {address, code} of the module's page while it is served, else null (the module's screen shows them). */

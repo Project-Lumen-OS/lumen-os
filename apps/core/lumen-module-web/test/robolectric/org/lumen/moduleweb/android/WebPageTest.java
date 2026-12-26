@@ -133,6 +133,16 @@ public final class WebPageTest {
         assertThat(ask("GET", "/api/name", token, null)).startsWith("401 ");
     }
 
+    /** The port is still held by somebody when the module starts: the page comes as soon as it is free, without the row off and on again. */
+    @Test public void aPortThatIsTakenIsAskedForAgain() throws Exception {
+        try (ServerSocket other = new ServerSocket(port)) {
+            start();
+            assertThat(WebService.page()).isNull();
+        }
+        for (int i = 0; i < 6_000 && WebService.page() == null; i++) Thread.sleep(10);
+        assertThat(ask("GET", "/api/name", pair(), null)).startsWith("200 ");
+    }
+
     @Test public void theScreenShowsTheAddressTheCodeAndTheQrCode() throws Exception {
         Screen off = Robolectric.setupActivity(Screen.class);
         assertThat(texts(off, "Ready")).containsExactly("Tool", "Ready", "By a maker").inOrder();
