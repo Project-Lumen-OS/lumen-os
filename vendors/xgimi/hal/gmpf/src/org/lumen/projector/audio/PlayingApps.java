@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.pm.PackageManager;
 import android.media.AudioAttributes;
 import android.media.AudioPlaybackConfiguration;
+import android.os.SystemClock;
 import android.util.Log;
 
 import java.util.HashSet;
@@ -18,7 +19,7 @@ final class PlayingApps {
     private static final String TAG = "LumenAiSound";
 
     private final Context app;
-    /** STARTED media players: player id -> {uid, wall start time, content type}. */
+    /** STARTED media players: player id -> {uid, start (elapsedRealtime), content type}. */
     private final Map<Integer, long[]> started = new ConcurrentHashMap<>();
 
     PlayingApps(Context app) { this.app = app; }
@@ -26,7 +27,7 @@ final class PlayingApps {
     /** Engine thread: the STARTED media players with their start time. */
     void update(List<AudioPlaybackConfiguration> configs, boolean initial) {
         Set<Integer> seen = new HashSet<>();
-        long now = System.currentTimeMillis();
+        long now = SystemClock.elapsedRealtime();
         if (configs != null) {
             for (AudioPlaybackConfiguration c : configs) {
                 try {
@@ -36,7 +37,7 @@ final class PlayingApps {
                     int id = c.getPlayerInterfaceId();
                     seen.add(id);
                     long[] p = started.get(id);
-                    if (p == null) started.put(id, new long[]{c.getClientUid(), initial ? 0 : now, aa.getContentType()});
+                    if (p == null) started.put(id, new long[]{c.getClientUid(), initial ? Long.MIN_VALUE : now, aa.getContentType()});
                     else p[2] = aa.getContentType();
                 } catch (Throwable t) {
                     Log.d(TAG, "player: " + t);

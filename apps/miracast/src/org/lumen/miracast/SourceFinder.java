@@ -7,6 +7,7 @@ import android.net.TetheredClient;
 import android.net.TetheringManager;
 import android.net.wifi.p2p.WifiP2pGroup;
 import android.net.wifi.p2p.WifiP2pInfo;
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.miracast.core.SourceLocator;
@@ -63,9 +64,9 @@ final class SourceFinder {
             return new Result(info.groupOwnerAddress.getHostAddress(), null, "group owner address");
         }
         String iface = group != null ? group.getInterface() : null;
-        long end = System.currentTimeMillis() + windowMs;
+        long end = SystemClock.elapsedRealtime() + windowMs;
         int round = 0;
-        while (!cancelled.get() && System.currentTimeMillis() < end) {
+        while (!cancelled.get() && SystemClock.elapsedRealtime() < end) {
             String ip = fromTethering(c, 1500);
             if (ip != null) {
                 Log.i(TAG, "source " + ip + " from the DHCP lease list");

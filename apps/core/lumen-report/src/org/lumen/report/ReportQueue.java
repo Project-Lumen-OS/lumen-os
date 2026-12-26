@@ -24,6 +24,8 @@ final class ReportQueue {
     static final long MAX_BYTES = 96L << 20;
     static final long MAX_AGE_MS = 7L * 24 * 3600 * 1000;
     static final int MAX_ATTEMPTS = 12;
+    /** 2026-01-01 UTC. An earlier date is that of a projector whose clock no network has set yet. */
+    static final long CLOCK_SET = 1_767_225_600_000L;
     static final long[] WAIT_MS = {60_000L, 5 * 60_000L, 15 * 60_000L, 3600_000L, 3 * 3600_000L, 6 * 3600_000L,
             12 * 3600_000L};
 
@@ -96,12 +98,25 @@ final class ReportQueue {
     /** The entries to send now, oldest first; expired ones (age, attempts) are dropped on the way. */
     List<Entry> due(long now) {
         List<Entry> out = new ArrayList<>();
-        for (Entry e : entries()) {
+        for (Entry stored : entries()) {
+            Entry e = dated(stored, now);
             if (now - e.created > MAX_AGE_MS || e.attempts >= MAX_ATTEMPTS) {
                 remove(e.id);
                 continue;
             }
             if (e.nextAt <= now) out.add(e);
+        }
+        return out;
+    }
+
+    /** The clock was set since the report was queued, forward from no date at all or back: its age and its wait begin now. */
+    private Entry dated(Entry e, long now) {
+        if (e.created <= now && (e.created >= CLOCK_SET || now < CLOCK_SET)) return e;
+        Entry out = new Entry(e.id, e.kind, e.attempts, now, now, e.zip);
+        try {
+            writeMeta(out);
+        } catch (IOException x) {
+            // the old date stays on the disk and is seen again at the next look
         }
         return out;
     }

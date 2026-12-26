@@ -161,6 +161,12 @@ final class AutomaticReportsTest {
             for (int i = 0; i < ReportQueue.MAX_ATTEMPTS; i++) q.failed(q.entries().get(0), now);
             check(q.due(now + ReportQueue.MAX_AGE_MS).isEmpty() && q.size() == 0, "tried MAX_ATTEMPTS times dropped");
             // a damaged meta file is removed, not fatal
+            q.add(file(dir, "early.zip", 10), ReportKind.MANUAL, 5_000);
+            check(q.due(ReportQueue.CLOCK_SET + 1).size() == 1 && q.nextDueIn(ReportQueue.CLOCK_SET + 1) == 0, "queued before the network set the clock: not too old");
+            check(q.due(ReportQueue.CLOCK_SET + ReportQueue.MAX_AGE_MS + 2).isEmpty() && q.size() == 0, "and its age counts from then on");
+            q.add(file(dir, "ahead.zip", 10), ReportKind.MANUAL, now + 40 * ReportQueue.MAX_AGE_MS);
+            check(q.due(now).size() == 1, "queued under a clock that ran ahead: due at once");
+            q.remove(q.due(now).get(0).id);
             q.add(file(dir, "d.zip", 10), ReportKind.CRASH, now);
             File meta = new File(new File(dir, "q"), q.entries().get(0).id + ".meta");
             Files.write(meta.toPath(), "broken".getBytes(StandardCharsets.UTF_8));

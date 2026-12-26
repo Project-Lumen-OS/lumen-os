@@ -5,7 +5,7 @@ import android.app.Activity;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.SystemClock;
+import android.provider.Settings;
 import android.util.Log;
 
 import java.text.SimpleDateFormat;
@@ -19,7 +19,7 @@ import java.util.Locale;
  */
 public final class Parental {
     static final String TAG = "LumenParental";
-    private static final String PREFS = "lumen_parental", K_STATE = "state", K_BOOT = "boot_mark", K_UNLOCKED = "boot_unlocked";
+    private static final String PREFS = "lumen_parental", K_STATE = "state", K_BOOT = "boot_count", K_UNLOCKED = "boot_unlocked";
     /** Keys of Home's input cards (HDMI ports and other TV inputs) next to package names. */
     public static final String INPUT_PREFIX = "input:";
 
@@ -52,10 +52,10 @@ public final class Parental {
     /** Home in front: once per power on child mode and the power on password; the time watch while controls act. */
     public static void onHomeResume(Activity a) {
         ParentalState s = load(a);
-        long mark = System.currentTimeMillis() - SystemClock.elapsedRealtime();
-        long seen = prefs(a).getLong(K_BOOT, 0);
-        if (Math.abs(mark - seen) > 60_000L) {
-            prefs(a).edit().putLong(K_BOOT, mark).putBoolean(K_UNLOCKED, false).apply();
+        // counted by Android: a clock that the network sets after the start is no new power on
+        int boot = Settings.Global.getInt(a.getContentResolver(), Settings.Global.BOOT_COUNT, 0);
+        if (boot != prefs(a).getInt(K_BOOT, -1)) {
+            prefs(a).edit().putInt(K_BOOT, boot).putBoolean(K_UNLOCKED, false).apply();
             ParentalRules.boot(s);
             save(a, s);
             Log.i(TAG, "power on: lock " + s.lockOn + ", child mode " + s.childMode + ", password " + s.bootPin);

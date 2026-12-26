@@ -4,6 +4,7 @@ package org.lumen.home.tmdb;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.Process;
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.json.JSONArray;
@@ -47,7 +48,7 @@ public final class TmdbArt {
     private final String mKey;
     private final File mFile;
     private final HashMap<String, String[]> mCache = new HashMap<>(); // key -> {path or "", time}
-    private final HashMap<String, Long> mFailed = new HashMap<>();
+    private final HashMap<String, Long> mFailed = new HashMap<>();       // key -> elapsedRealtime
     private final HashSet<String> mPending = new HashSet<>();
     private Handler mWorker;
 
@@ -125,7 +126,7 @@ public final class TmdbArt {
 
     private synchronized void queue(String key, String title, boolean episodic) {
         Long f = mFailed.get(key);
-        if (f != null && System.currentTimeMillis() - f < RETRY_MS) return;
+        if (f != null && SystemClock.elapsedRealtime() - f < RETRY_MS) return;
         if (!mPending.add(key)) return;
         if (mWorker == null) {
             HandlerThread t = new HandlerThread("lumen-home-tmdb", Process.THREAD_PRIORITY_BACKGROUND);
@@ -154,7 +155,7 @@ public final class TmdbArt {
         synchronized (this) {
             mPending.remove(key);
             if (failed) {
-                mFailed.put(key, System.currentTimeMillis());
+                mFailed.put(key, SystemClock.elapsedRealtime());
                 return;
             }
             mCache.put(key, new String[]{path, Long.toString(System.currentTimeMillis())});

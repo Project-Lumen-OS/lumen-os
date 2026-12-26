@@ -138,8 +138,9 @@ public final class LensSnapshot {
         void sleep(long ms) throws InterruptedException;
     }
 
+    /** It never jumps: the wall clock, which the network sets, could end a wait for a motor early or keep it for years. */
     public static final Clock REAL = new Clock() {
-        @Override public long now() { return System.currentTimeMillis(); }
+        @Override public long now() { return System.nanoTime() / 1_000_000; }
 
         @Override public void sleep(long ms) throws InterruptedException { Thread.sleep(ms); }
     };

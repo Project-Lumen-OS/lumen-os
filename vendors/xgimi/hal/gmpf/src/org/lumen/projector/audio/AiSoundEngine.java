@@ -127,8 +127,8 @@ public final class AiSoundEngine {
 
     // "lumen-aisound" thread only
     private static String sFgPkg;
-    private static long sFgSince;           // wall clock (UsageEvents timestamps)
-    private static long sLastEventTs;
+    private static long sFgSince;           // elapsedRealtime
+    private static long sLastEventTs;       // wall clock (UsageEvents timestamps)
     private static long sLastSendAt = -MIN_GAP_MS;   // elapsedRealtime
     private static long sBlockedUntil;
     private static boolean sInFlight;
@@ -288,6 +288,7 @@ public final class AiSoundEngine {
         UsageStatsManager usm = sApp.getSystemService(UsageStatsManager.class);
         if (usm == null) return;
         long now = System.currentTimeMillis();
+        if (sLastEventTs > now) sLastEventTs = 0;           // the wall clock was set back: Android moved its events too
         long begin = sLastEventTs > 0 ? sLastEventTs - 1 : now - FIRST_LOOKBACK_MS;
         UsageEvents ev = usm.queryEvents(begin, now);
         if (ev == null) return;
@@ -305,7 +306,7 @@ public final class AiSoundEngine {
         }
         if (pkg != null && !pkg.equals(sFgPkg)) {
             sFgPkg = pkg;
-            sFgSince = ts;
+            sFgSince = SystemClock.elapsedRealtime() - Math.max(0, now - ts);
             sLoggedPostpone = null;
             Log.i(TAG, "foreground " + pkg);
         }
@@ -316,8 +317,7 @@ public final class AiSoundEngine {
         if (!sAiMode || !sScreenOn || sInFlight) return;
         String pkg = sFgPkg;
         if (pkg == null) return;
-        long wall = System.currentTimeMillis();
-        if (wall - sFgSince < STABLE_MS) return;
+        if (SystemClock.elapsedRealtime() - sFgSince < STABLE_MS) return;
         SoundEffect cat = sSounds.of(pkg);
         String guardPkg = pkg;
         if (cat == null) {                                  // launcher / unknown: AirPlay audio in the background?
@@ -396,7 +396,7 @@ public final class AiSoundEngine {
         SoundEffect cat = sLast;
         String pkg = sFgPkg;
         try {
-            if (pkg != null && System.currentTimeMillis() - sFgSince >= STABLE_MS) {
+            if (pkg != null && SystemClock.elapsedRealtime() - sFgSince >= STABLE_MS) {
                 SoundEffect fg = sSounds.of(pkg);
                 String guardPkg = pkg;
                 if (fg == null) {

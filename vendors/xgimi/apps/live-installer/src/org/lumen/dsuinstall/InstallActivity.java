@@ -226,7 +226,7 @@ public class InstallActivity extends Activity {
         }
 
         @Override public void at(long done, long total) {
-            long now = System.currentTimeMillis();
+            long now = android.os.SystemClock.uptimeMillis();
             if (now - last < 300) return;
             last = now;
             h.post(() -> {

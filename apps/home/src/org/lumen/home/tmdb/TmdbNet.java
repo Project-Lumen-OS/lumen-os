@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.tmdb;
 
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.home.App;
@@ -256,7 +257,7 @@ public final class TmdbNet {
 
     /** "" when the system DNS gives public addresses, else an address from DNS over HTTPS, else null. */
     static String address(String host) {
-        long now = System.currentTimeMillis();
+        long now = SystemClock.elapsedRealtime();
         synchronized (sHosts) {
             Object[] e = sHosts.get(host);
             if (e != null && (Long) e[1] > now) return (String) e[0];
@@ -295,7 +296,7 @@ public final class TmdbNet {
         Log.i(App.TAG, "tmdb dns " + host + ": system refused, doh " + (ip != null ? "ok" : "failed"));
         if (ip != null) {
             synchronized (sHosts) {
-                sHosts.put(host, new Object[]{ip, System.currentTimeMillis() + TTL_MS});
+                sHosts.put(host, new Object[]{ip, SystemClock.elapsedRealtime() + TTL_MS});
             }
         }
         return ip;

@@ -129,6 +129,7 @@ final class ParentalTest {
         ok("nothing to unlock", t.usedToday == 300);
         t.restUntil = 5_000;
         ok("a rest holds until its end", ParentalRules.state(t, 4_999) == LimitState.SESSION_REST && ParentalRules.state(t, 5_000) == LimitState.FREE);
+        ok("a clock that was set back does not make a rest of years", ParentalRules.state(t, 5_000 - ParentalRules.REST_MIN * 60_000L - 1) == LimitState.FREE);
         ParentalRules.lockOff(t);
         t.restUntil = 5_000;
         ok("without the lock there is none", ParentalRules.state(t, 0) == LimitState.FREE);

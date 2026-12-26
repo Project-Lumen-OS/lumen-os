@@ -33,7 +33,6 @@ public final class Prefs {
     public static final String K_RECENT_SEARCH = "recent_search";
     public static final String K_INIT_DONE = "init_programs_done";
     public static final String K_KNOWN_PKGS = "known_pkgs";        // pkg\tfirstSeen lines
-    public static final String K_VOICE_FAIL_UNTIL = "voice_fail_until";
     public static final String K_CONTINUE_HOME = "continue_home";  // 1.0.1: hero + "Continue watching" on Home
     public static final String K_UPDATE_HIDDEN = "update_hidden";  // the Lumen OS version whose update chip was hidden
 
