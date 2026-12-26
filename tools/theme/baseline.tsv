@@ -1,2 +1,0 @@
-# tools/theme/check_theme.py: raw UI values outside the theme, per file (count TAB path). Only shrinks:
-# migrate a file to the theme, then `python3 tools/theme/check_theme.py --update`.

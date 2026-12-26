@@ -1,16 +1,13 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""The theme check: raw UI values outside the theme (tools/theme/scan.py, themed categories) per file.
+"""The theme check: no raw UI value (a colour, a text size, a radius, a duration, tools/theme/scan.py) outside the theme.
+A screen with a number of its own looks different from the others and stays as it is when the look changes, and no test of
+the screen itself can tell, so the check reads the text.
 
-    python3 tools/theme/check_theme.py              the ratchet: every file holds exactly its count in
-                                                    tools/theme/baseline.tsv (more = a new raw value, red; fewer = run
-                                                    --update to lock the progress in, red until then)
-    python3 tools/theme/check_theme.py --update     write the baseline from the tree
-    python3 tools/theme/check_theme.py --strict     the end state: no raw value at all outside the theme (STRICT_EXEMPT
-                                                    paths are listed but not counted; the ratchet still holds them)
+    python3 tools/theme/check_theme.py              every raw value, exit 1 with one
     python3 tools/theme/check_theme.py --file PATH  the raw values of one file with the token that replaces each
 
-Every mode but --update also refuses a weight alone (Weight.MEDIUM) in code outside the theme: a screen takes a text role
-(Theme.Text.X), which has its weight.
+It also refuses a weight alone (Weight.MEDIUM) in code outside the theme: a screen takes a text role (Theme.Text.X),
+which has its weight.
 
 A value that is data, not look (a stock vendor colour code, a test pattern) carries `// theme: <reason>` on its line.
 """
@@ -25,53 +22,10 @@ sys.path.insert(0, HERE)
 import scan  # noqa: E402
 
 ROOT = os.path.abspath(os.path.join(HERE, "..", ".."))
-BASELINE = "tools/theme/baseline.tsv"
 TOKENS = "tools/theme/tokens.json"
-# Paths --strict lists but does not count (prefix -> the reason). The ratchet above still holds their counts, so they
-# never gain a raw value. One rule per separately published app, removed when that app moves onto the theme.
-STRICT_EXEMPT = {
-    "apps/installer/": "Lumen OS Live: a separate public app (own repo, export apps/installer/public/, its own "
-                            "TvFocus copy); it moves onto the theme with its next Live release (2026-11-29)",
-}
-
 
 # the token kinds whose steps code may not name: --file suggests their roles and variants instead
 ROLE_ONLY = (("radius", "Radius", "radius"), ("space", "Space", "spacing"), ("alpha", "Alpha", "alpha"))
-
-
-def exempt(f):
-    """The STRICT_EXEMPT reason of a path, None when --strict counts it."""
-    return next((why for pre, why in STRICT_EXEMPT.items() if f.startswith(pre)), None)
-
-
-def counts(root):
-    c = collections.Counter()
-    hits = [h for h in scan.scan(root) if h[0] in scan.THEMED]
-    for h in hits:
-        c[h[2]] += 1
-    return c, hits
-
-
-def read_baseline(root):
-    out = {}
-    path = os.path.join(root, BASELINE)
-    if not os.path.exists(path):
-        return out
-    for line in open(path, encoding="utf-8"):
-        line = line.rstrip("\n")
-        if not line or line.startswith("#"):
-            continue
-        n, f = line.split("\t")
-        out[f] = int(n)
-    return out
-
-
-def write_baseline(root, c):
-    lines = ["# tools/theme/check_theme.py: raw UI values outside the theme, per file (count TAB path). Only shrinks:",
-             "# migrate a file to the theme, then `python3 tools/theme/check_theme.py --update`."]
-    lines += ["%d\t%s" % (n, f) for f, n in sorted(c.items()) if n]
-    with open(os.path.join(root, BASELINE), "w", encoding="utf-8") as fh:
-        fh.write("\n".join(lines) + "\n")
 
 
 # ---------------------------------------------------------------------------------------------- token suggestions
@@ -156,10 +110,7 @@ def suggest(idx, cat, val):
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=ROOT)
-    g = ap.add_mutually_exclusive_group()
-    g.add_argument("--update", action="store_true")
-    g.add_argument("--strict", action="store_true")
-    g.add_argument("--file")
+    ap.add_argument("--file")
     a = ap.parse_args(argv)
     root = os.path.abspath(a.root)
     if a.file:
@@ -170,43 +121,12 @@ def main(argv=None):
             print("%s:%d  %-9s %-14s -> %s\n    %s" % (f, line, cat, val, suggest(idx, cat, val), text))
         print("%d raw values in %s" % (len(hits), rel))
         return 0
-    c, hits = counts(root)
-    total = sum(c.values())
-    alone = [w for w in scan.weights(root) if not exempt(w[1])]
-    for weight, f, line in alone:
-        print("check_theme: %s:%d: %s alone, take a text role (Theme.Text.X)" % (f, line, weight))
-    if alone and not a.update:
-        print("check_theme: RED, %d weights outside the theme" % len(alone))
-        return 1
-    if a.update:
-        write_baseline(root, c)
-        print("check_theme: baseline written, %d raw values in %d files" % (total, len(c)))
-        return 0
-    if a.strict:
-        left = 0
-        for f, n in sorted(c.items()):
-            if exempt(f):
-                print("check_theme: %s: %d raw values, not counted: %s" % (f, n, exempt(f)))
-                continue
-            left += n
-            print("check_theme: %s: %d raw values (--file %s)" % (f, n, f))
-        print("check_theme: %s, %d raw values outside the theme (%d more in STRICT_EXEMPT paths)"
-              % ("GREEN" if left == 0 else "RED", left, total - left))
-        return 0 if left == 0 else 1
-    base = read_baseline(root)
-    bad = []
-    for f in sorted(set(c) | set(base)):
-        now, was = c.get(f, 0), base.get(f, 0)
-        if now > was:
-            bad.append("%s: %d raw values, the baseline allows %d (use the theme: --file %s)" % (f, now, was, f))
-        elif now < was:
-            bad.append("%s: %d raw values, the baseline still says %d (run --update to lock the progress in)"
-                       % (f, now, was))
+    bad = ["%s:%d: %s %s outside the theme (--file %s names its token)" % (f, line, cat, val, f)
+           for cat, val, f, line, _ in scan.scan(root) if cat in scan.THEMED]
+    bad += ["%s:%d: %s alone, take a text role (Theme.Text.X)" % (f, line, weight) for weight, f, line in scan.weights(root)]
     for b in bad:
         print("check_theme: " + b)
-    btotal = sum(base.values())
-    print("check_theme: %s, %d raw values outside the theme in %d files (baseline %d)"
-          % ("GREEN" if not bad else "RED", total, len(c), btotal))
+    print("check_theme: " + ("RED, %d values outside the theme" % len(bad) if bad else "GREEN"))
     return 1 if bad else 0
 
 

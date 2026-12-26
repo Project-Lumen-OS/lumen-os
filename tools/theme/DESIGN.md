@@ -22,7 +22,7 @@
 | overlay windows (never dimmed) | `org.lumen.ui.theme.Overlays`, `OverlayRule`; projector apps: `OverlayHost` |
 | a text role (size + weight) | `org.lumen.ui.theme.TextStyle` |
 | annotations for token-only fields and parameters | `@ThemeColor`, `@ThemeDimen`, `@ThemeAlpha`, `@ThemeWeight`, `@ThemeMs`, `@ThemeScale` |
-| raw value scanner, ratchet check, its baseline | `tools/theme/scan.py`, `tools/theme/check_theme.py`, `tools/theme/baseline.tsv` |
+| raw value scanner and the check | `tools/theme/scan.py`, `tools/theme/check_theme.py` |
 | tests | `tools/theme/test/theme_test.py`, `./gradlew :lumen-ui:check` (ThemeTest, ThemeApiTest) |
 | gates | `./gradlew guardTheme` and the suite `theme-theme` |
 
@@ -158,24 +158,14 @@ translations, `strings*.xml`, `AndroidManifest.xml`, assets, libraries or the th
 raw UI value with its category. Counted (themed): colour, alpha, text_size, typeface, radius, stroke, spacing,
 elevation, motion, curve, scale, window, dimen. Reported only: size (geometry through px()/dp() no style call claims),
 tracking (letter spacing, until `TextStyle` carries it), icon_color and icon_motion (a vector icon's own drawing).
-`0`, `1` and halving are not values; a `// theme:` waiver keeps a line out. In every mode, without a baseline, a weight alone
+`0`, `1` and halving are not values; a `// theme:` waiver keeps a line out. A weight alone
 (`Weight.MEDIUM`) in Java outside the theme package is red: a text role has its weight. A constant named `*_MS` is a time, never
 spacing, and a key guard, debounce, focus grace or sound time (`*_GAP_MS`, `*_GUARD_MS`, `AUDIO_FADE_MS`) is not motion.
 
-- `python3 tools/theme/check_theme.py`: the ratchet. Every file must hold exactly its count of
-  `tools/theme/baseline.tsv`. More is red (a new raw value). Fewer is red too until `--update` locks the progress in,
-  so the baseline can only fall.
-- `--update`: rewrite the baseline from the tree (only after a migration lowered counts).
+- `python3 tools/theme/check_theme.py`: red with the first raw value outside the theme (`./gradlew guardTheme`).
 - `--file PATH`: every raw value of one file with the token that replaces it, e.g.
   `MenuStyle.java:27 color #731E50BE -> Theme.Color.MENU_SHADOW_ACCENT`, `spacing 12dp -> Theme.Space.S24 (12dp = 24
   design px)`.
-- `--strict`: the end state, red while any raw value is left anywhere (the last step of the migration). One rule,
-  `STRICT_EXEMPT` in `check_theme.py`, leaves out the folder of Lumen Installer: a separate public app with
-  its own repo and its own `TvFocus` copy, which moves onto the theme together with its next Live release. `--strict`
-  lists its files without counting them; the ratchet still holds their counts, so they never gain a raw value.
-
-The gate runs `gen_theme.py --check`, `check_theme.py` and `check_theme.py --strict` (`./gradlew guardTheme` and the suite
-`theme-theme`): no raw value outside the theme, the exempt app held by its baseline row.
 
 ## Tokens
 

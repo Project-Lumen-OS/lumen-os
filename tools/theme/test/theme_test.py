@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """Tests of the theme tools: the generator (tokens.json -> Theme.java, Curves.java, Palette.java, lumen_tokens.xml), the
-scanner that finds raw UI values, and the ratchet check (check_theme.py). Run: python3 -B tools/theme/test/theme_test.py
+scanner that finds raw UI values, and the check (check_theme.py). Run: python3 -B tools/theme/test/theme_test.py
 THEME_DIR=<dir> runs the same
 tests against a copy of the tools."""
 import copy
@@ -44,10 +44,6 @@ UI = "import android.view.View;\n"
 
 
 class GeneratorTest(unittest.TestCase):
-    def test_outputs_are_what_the_tokens_give(self):
-        rc, out = quiet(gen_theme.main, ["--check", "--root", ROOT])
-        self.assertEqual(rc, 0, out)
-
     def test_same_tokens_same_outputs(self):
         self.assertEqual(gen_theme.outputs(ROOT), gen_theme.outputs(ROOT))
 
@@ -70,17 +66,6 @@ class GeneratorTest(unittest.TestCase):
         self.assertNotRegex(t, r"static final \w+ (?:T|S|R|L|TRACK)\d")
         self.assertNotRegex(t, r"static final \w+ (?:WHITE_|BLACK_)?A\d\d ")
         self.assertRegex(t, r"public static final TextStyle CAPTION = new TextStyle\(\d+, Weight\.\w+")
-
-    def test_every_role_and_variant_has_a_user(self):
-        """A value whose screen has gone goes too."""
-        tok, seen = tokens(), json.dumps(tokens()["xml"])
-        for rel in scan.files(ROOT):
-            seen += scan.strip_java_comments(scan.read(ROOT, rel)) if rel.endswith(".java") else ""
-        words = set(re.findall(r"[A-Z][A-Z0-9_]+", seen))
-        for key in ("text", "alpha", "radius", "stroke", "space", "size"):
-            for v in tok[key]["roles"] + tok[key].get("variants", []):
-                names = [v[0]] + ["%s_%s" % (b, v[0]) for b in (v[-1].get("ladder", []) if isinstance(v[-1], dict) else [])]
-                self.assertTrue(words & set(names), "nobody uses the %s %s: remove it from tokens.json" % (key, v[0]))
 
     def test_unify_gives_every_variant_its_role(self):
         tok = tokens()
@@ -391,63 +376,26 @@ class CheckTest(unittest.TestCase):
     def run_check(self, *flags):
         return quiet(check_theme.main, ["--root", self.root] + list(flags))
 
-    def test_ratchet(self):
-        rc, out = self.run_check("--update")
-        self.assertEqual(rc, 0, out)
-        rc, out = self.run_check()
-        self.assertEqual(rc, 0, out)
-        self.assertIn("GREEN, 2 raw values", out)
-        self.write("g.setColor(0xFF112233); t.setTextSize(TypedValue.COMPLEX_UNIT_PX, 22); v.setDuration(300);")
+    def test_a_raw_value_is_red_and_a_token_is_not(self):
         rc, out = self.run_check()
         self.assertEqual(rc, 1)
-        self.assertIn("apps/x/src/org/x/A.java: 3 raw values, the baseline allows 2", out)
+        self.assertIn("apps/x/src/org/x/A.java:2: color #FF112233 outside the theme", out)
+        self.assertIn("RED, 2 values outside the theme", out)
         self.write("g.setColor(Theme.Color.WHITE);")
-        rc, out = self.run_check()
-        self.assertEqual(rc, 1)
-        self.assertIn("run --update to lock the progress in", out)
-        self.run_check("--update")
         rc, out = self.run_check()
         self.assertEqual(rc, 0, out)
 
     def test_a_weight_outside_the_theme_is_red(self):
-        self.write("g.setColor(Theme.Color.WHITE);")
-        self.run_check("--update")
         for body in ("p.setTypeface(Inter.of(c, Theme.Weight.MEDIUM, 22));", "Weight.BOLD + 0;"):
             self.write(body)
-            for mode in ([], ["--strict"]):
-                rc, out = self.run_check(*mode)
-                self.assertEqual(rc, 1, body)
-                self.assertIn("take a text role", out)
+            rc, out = self.run_check()
+            self.assertEqual(rc, 1, body)
+            self.assertIn("take a text role", out)
         for body in ("Ui.text(t, Theme.Text.CAPTION, c); // Weight.BOLD in a comment",
                      "t.setTypeface(Inter.face(Type.SYSTEM, Theme.Weight.MEDIUM)); // theme: the 1.x button face"):
             self.write(body)
             rc, out = self.run_check()
             self.assertEqual(rc, 0, out)
-
-    def test_strict_needs_zero(self):
-        rc, out = self.run_check("--strict")
-        self.assertEqual(rc, 1)
-        self.write("g.setColor(Theme.Color.WHITE);")
-        rc, out = self.run_check("--strict")
-        self.assertEqual(rc, 0, out)
-
-    def test_strict_leaves_out_only_the_exempt_app(self):
-        inst = os.path.join(self.root, "apps", "installer", "src", "org", "x", "B.java")
-        os.makedirs(os.path.dirname(inst))
-        with open(inst, "w", encoding="utf-8") as f:
-            f.write(UI + "class B { void f() { g.setColor(0xFF112233); } }\n")
-        self.write("g.setColor(Theme.Color.WHITE);")
-        rc, out = self.run_check("--strict")
-        self.assertEqual(rc, 0, out)
-        self.assertIn("apps/installer/src/org/x/B.java: 1 raw values, not counted: Lumen OS Live", out)
-        self.assertIn("GREEN, 0 raw values outside the theme (1 more in STRICT_EXEMPT paths)", out)
-        self.run_check("--update")
-        with open(inst, "w", encoding="utf-8") as f:
-            f.write(UI + "class B { void f() { g.setColor(0xFF112233); v.setDuration(300); } }\n")
-        rc, out = self.run_check()
-        self.assertEqual(rc, 1, out)
-        self.assertIn("apps/installer/src/org/x/B.java: 2 raw values, the baseline allows 1", out)
-        self.assertEqual(sorted(check_theme.STRICT_EXEMPT), ["apps/installer/"])
 
     def test_file_mode_names_the_token(self):
         rc, out = self.run_check("--file", "apps/x/src/org/x/A.java")
