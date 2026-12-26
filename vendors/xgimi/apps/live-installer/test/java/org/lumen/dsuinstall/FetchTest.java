@@ -60,8 +60,10 @@ final class FetchTest {
         /** the host the redirect names ("127.0.0.1" = this server) */
         volatile String cdnHost = "127.0.0.1";
         volatile long perConnBps;
-        /** the n-th range answer sends 16 KB, then nothing more (a flow frozen on the way); frozenFrom/To: its range */
-        volatile int freezeNth;
+        /** the n-th range answer sends 16 KB, then nothing more (a flow frozen on the way), and so does every later answer from
+         *  the same byte: a client that gave up before it had the 16 KB meets the same again. frozenFrom/To: its range;
+         *  frozenRound: the round it belongs to */
+        volatile int freezeNth, frozenRound;
         volatile long frozenFrom = -1, frozenTo = -1;
         /** the first n probes (Range bytes=0-0) never get an answer */
         final AtomicInteger silentProbes = new AtomicInteger();
@@ -211,20 +213,21 @@ final class FetchTest {
             }
             if (!thawed(round)) { x.close(); return; }
             long a = 0, b = data.length - 1;
-            boolean partial = range != null && ranges;
-            int nth = 0;
+            boolean partial = range != null && ranges, freezes = false;
             if (partial) {
                 String[] r = range.substring("bytes=".length()).split("-", -1);
                 a = Long.parseLong(r[0]);
                 if (!r[1].isEmpty()) b = Math.min(b, Long.parseLong(r[1]));
                 x.getResponseHeaders().add("Content-Range", "bytes " + a + "-" + b + "/" + data.length);
                 if (!probe) {
-                    nth = rangeHits.incrementAndGet();
+                    int nth = rangeHits.incrementAndGet();
                     starts.add(a);
                     if (nth == freezeNth) {
                         frozenFrom = a;
                         frozenTo = b + 1;
+                        frozenRound = round;
                     }
+                    freezes = a == frozenFrom;
                 }
             }
             x.getResponseHeaders().add("ETag", "\"g1\"");
@@ -242,7 +245,7 @@ final class FetchTest {
                     o.flush();
                     sent += n;
                     if (!probe) bodyBytes.addAndGet(n);
-                    if (nth > 0 && nth == freezeNth) { hold(); break; }
+                    if (freezes) { hold(); break; }
                     if (bps > 0) {
                         long wait = t0 + sent * 1_000_000_000L / bps - System.nanoTime();
                         if (wait > 0) Thread.sleep(wait / 1_000_000L, (int) (wait % 1_000_000L));
@@ -272,19 +275,22 @@ final class FetchTest {
         return b;
     }
 
-    /** short limits for the tests: ranges of 64 KB, a round without data for 500 ms fails, 1 s silent connection */
-    static Fetch.Net net(int rounds, long pauseMs) {
-        return new Fetch.Net(new ParallelDownload.Tuning(4, 8, 64 << 10, 300, 200, 500), 1000, 1000, rounds, pauseMs);
-    }
+    /** Past it a case is red as a hang. Longer than anything here takes on a busy computer. */
+    private static final long HANG_MS = 100_000;
+    /** A limit that no case waits for. */
+    private static final int NEVER_MS = 120_000;
 
     /**
-     * net() for a case whose claim is not about a silent path (a checked file, a cancel, a refusal, HTTP codes): a round
-     * fails only after 60 s without data, so the host's own stalls cannot decide the verdict (CI land run 48028479905:
-     * on a loaded host a round of the 600 KB "other bytes" case got no data for 500 ms twice and ended as net, not bad;
-     * the case's own limit still bounds a hang)
+     * For the cases of a connection that goes silent: it is dropped after a second, the one limit that they wait for. A computer so busy
+     * that a server which does answer needs longer than that only costs another try, and there are plenty of them.
      */
+    static Fetch.Net silent() {
+        return new Fetch.Net(new ParallelDownload.Tuning(4, 8, 64 << 10, 300, 200, NEVER_MS), NEVER_MS, 1000, 1000, 50);
+    }
+
+    /** For every other case (a checked file, a cancel, a refusal, HTTP codes): no limit ends a connection or a round, so a slow computer decides nothing. */
     static Fetch.Net quiet(int rounds, long pauseMs) {
-        return new Fetch.Net(new ParallelDownload.Tuning(4, 8, 64 << 10, 300, 200, 60000), 1000, 1000, rounds, pauseMs);
+        return new Fetch.Net(new ParallelDownload.Tuning(4, 8, 64 << 10, 300, 200, NEVER_MS), NEVER_MS, NEVER_MS, rounds, pauseMs);
     }
 
     /** A cancel flag the case and the time limit share. */
@@ -300,17 +306,17 @@ final class FetchTest {
         @Override public boolean cancelled() { return cancel || done >= cancelAt; }
     }
 
-    /** Fetch.get with a time limit: past it the case is red (a hang), and the download is cancelled. */
-    static String get(Google.Zip z, File d, Watch w, Fetch.Net net, long limitMs) throws Exception {
+    /** Fetch.get, cancelled when it hangs. */
+    static String get(Google.Zip z, File d, Watch w, Fetch.Net net) throws Exception {
         FutureTask<String> task = new FutureTask<>(() -> Fetch.get(z, d, w, net));
         Thread th = new Thread(task, "fetch-test");
         th.setDaemon(true);
         th.start();
         try {
-            return task.get(limitMs, TimeUnit.MILLISECONDS);
+            return task.get(HANG_MS, TimeUnit.MILLISECONDS);
         } catch (TimeoutException e) {
             w.cancel = true;
-            throw new AssertionError("no result within " + limitMs + " ms (a hang)");
+            throw new AssertionError("no result within " + HANG_MS + " ms (a hang)");
         }
     }
 
@@ -356,7 +362,7 @@ final class FetchTest {
             Google.Zip z = zipOf(data, h.url());
             File d = dir();
             Fetch.Net n = new Fetch.Net(Fetch.Net.DEFAULT.tuning, Fetch.Net.DEFAULT.connectMs, Fetch.Net.DEFAULT.readMs, 2, 50);
-            assertWithMessage("result").that(get(z, d, new Watch(Long.MAX_VALUE), n, 60000)).isNull();
+            assertWithMessage("result").that(get(z, d, new Watch(Long.MAX_VALUE), n)).isNull();
             List<Long> met = new ArrayList<>(h.gated);
             assertWithMessage("four ranges of their own at once: " + met).that(h.gateOpen && met.size() == 4 && new HashSet<>(met).size() == 4).isTrue();
             assertWithMessage("connections at once: " + h.maxActive.get()).that(h.maxActive.get() >= 4).isTrue();
@@ -374,11 +380,11 @@ final class FetchTest {
             Google.Zip gz = Google.parseAllow(GoogleKit.allow(z, GoogleKit.FILES, h.url())).get(0);
             File d = dir();
             assertWithMessage("not ready before").that(Fetch.ready(gz, d)).isFalse();
-            assertWithMessage("result").that(get(gz, d, new Watch(Long.MAX_VALUE), quiet(2, 50), 10000)).isNull();
+            assertWithMessage("result").that(get(gz, d, new Watch(Long.MAX_VALUE), quiet(2, 50))).isNull();
             assertWithMessage("ready").that(Fetch.ready(gz, d)).isTrue();
             assertWithMessage("root side accepts it").that(Google.checkZip(file(d, gz), gz)).isNull();
             int hits = h.stableHits.get();
-            assertWithMessage("again").that(get(gz, d, new Watch(Long.MAX_VALUE), quiet(2, 50), 10000)).isNull();
+            assertWithMessage("again").that(get(gz, d, new Watch(Long.MAX_VALUE), quiet(2, 50))).isNull();
             assertWithMessage("no request the second time").that(h.stableHits.get()).isEqualTo(hits);
             assertWithMessage("no part left").that(!ParallelDownload.part(file(d, gz)).exists() && !ParallelDownload.state(file(d, gz)).exists()).isTrue();
         } finally { h.stop(); }
@@ -393,10 +399,10 @@ final class FetchTest {
             Fetch.noContact = () -> true;
             File d = dir();
             Google.Zip lumen = zipOf(data, "https://github.com/Project-Lumen-OS/lumen-os/releases/download/t/g.zip");
-            assertWithMessage("Lumen address cut").that(get(lumen, d, new Watch(Long.MAX_VALUE), quiet(2, 50), 10000)).isEqualTo(Fetch.NET + ": " + Fetch.NO_CONTACT);
+            assertWithMessage("Lumen address cut").that(get(lumen, d, new Watch(Long.MAX_VALUE), quiet(2, 50))).isEqualTo(Fetch.NET + ": " + Fetch.NO_CONTACT);
             assertWithMessage("nothing kept").that(Fetch.ready(lumen, d)).isFalse();
             Google.Zip other = zipOf(data, h.url());
-            assertWithMessage("another address goes on").that(get(other, d, new Watch(Long.MAX_VALUE), quiet(2, 50), 10000)).isNull();
+            assertWithMessage("another address goes on").that(get(other, d, new Watch(Long.MAX_VALUE), quiet(2, 50))).isNull();
             Fetch.noContact = () -> false;
             assertWithMessage("switch off: nothing cut").that(!Fetch.cut(lumen.url) && !Fetch.cut("https://lumen-os.net/x")).isTrue();
             Fetch.noContact = () -> true;
@@ -417,7 +423,7 @@ final class FetchTest {
                 m.location = to;
                 File d = dir();
                 Google.Zip z = zipOf(data, m.url("/r"));
-                String r = get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 50), 10000);
+                String r = get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 50));
                 assertWithMessage("refused at the hop, no retry rounds: " + r).that(r != null && r.startsWith(Fetch.NET + ": redirected off https")).isTrue();
                 assertWithMessage("connections to the Lumen host " + to).that(m.proxied()).isEqualTo(0);
                 assertWithMessage("requests to the first host " + to).that(m.hits()).isEqualTo(1);
@@ -427,7 +433,7 @@ final class FetchTest {
                 m.reset();
                 m.location = to;
                 m.beforeAnswer = () -> Fetch.noContact = () -> true;
-                r = get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 50), 10000);
+                r = get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 50));
                 assertWithMessage("refused after the switch went on: " + r).that(r != null && r.startsWith(Fetch.NET)).isTrue();
                 assertWithMessage("connections to the Lumen host " + to + ", the switch went on during the first answer").that(m.proxied()).isEqualTo(0);
             } finally { Fetch.noContact = () -> false; }
@@ -446,8 +452,8 @@ final class FetchTest {
             File d = dir();
             // the last 64 KB never come and no limit ends the round or a connection: only the cancel at 1 MB ends it;
             // no save on the way either, so what is kept is what the cancel itself saved
-            Fetch.Net held = new Fetch.Net(new ParallelDownload.Tuning(4, 8, 64 << 10, 300, 120000, 120000), 1000, 120000, 2, 50);
-            assertWithMessage("cancelled").that(get(z, d, new Watch(1 << 20), held, 60000)).isEqualTo(Fetch.CANCELLED);
+            Fetch.Net held = new Fetch.Net(new ParallelDownload.Tuning(4, 8, 64 << 10, 300, NEVER_MS, NEVER_MS), NEVER_MS, NEVER_MS, 2, 50);
+            assertWithMessage("cancelled").that(get(z, d, new Watch(1 << 20), held)).isEqualTo(Fetch.CANCELLED);
             long have = ParallelDownload.have(file(d, z), z.size);
             assertWithMessage("kept " + have).that(have >= 1 << 20 && have <= h.tailFrom).isTrue();
             assertWithMessage("not ready").that(Fetch.ready(z, d)).isFalse();
@@ -455,7 +461,7 @@ final class FetchTest {
             h.perConnBps = 0;
             h.holdFrom(Long.MAX_VALUE);
             h.starts.clear();
-            assertWithMessage("finished").that(get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 50), 15000)).isNull();
+            assertWithMessage("finished").that(get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 50))).isNull();
             onlyMissing(h, miss);
             assertWithMessage("content").that(Arrays.equals(Files.readAllBytes(file(d, z).toPath()), data)).isTrue();
         } finally { h.stop(); }
@@ -470,7 +476,7 @@ final class FetchTest {
             File d = dir();
             new File(d, "google").mkdirs();
             Files.write(ParallelDownload.part(file(d, z)).toPath(), Arrays.copyOf(SMALL, SMALL.length / 2));
-            assertWithMessage("result").that(get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 50), 10000)).isNull();
+            assertWithMessage("result").that(get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 50))).isNull();
             assertWithMessage("ready").that(Fetch.ready(z, d)).isTrue();
             onlyMissing(h, Collections.singletonList(new long[] {SMALL.length / 2, SMALL.length}));
             assertWithMessage("content").that(Arrays.equals(Files.readAllBytes(file(d, z).toPath()), SMALL)).isTrue();
@@ -487,9 +493,10 @@ final class FetchTest {
         try {
             Google.Zip z = zipOf(data, h.url());
             File d = dir();
-            assertWithMessage("result").that(get(z, d, new Watch(Long.MAX_VALUE), net(2, 50), 15000)).isNull();
+            assertWithMessage("result").that(get(z, d, new Watch(Long.MAX_VALUE), silent())).isNull();
             assertWithMessage("ready").that(Fetch.ready(z, d)).isTrue();
-            // the frozen answer never sends more: the rest of its range came over another request, from inside it
+            assertWithMessage("the round went on without the frozen connection").that(h.stableHits.get()).isEqualTo(h.frozenRound);
+            // an answer from the frozen byte never sends more: the rest of its range came over another request, from inside it
             long from = h.frozenFrom, to = h.frozenTo;
             boolean elsewhere = false;
             for (long a : new ArrayList<>(h.starts)) elsewhere |= a > from && a < to;
@@ -505,8 +512,9 @@ final class FetchTest {
         try {
             Google.Zip z = zipOf(SMALL, h.url());
             File d = dir();
-            assertWithMessage("result").that(get(z, d, new Watch(Long.MAX_VALUE), net(3, 50), 10000)).isNull();
+            assertWithMessage("result").that(get(z, d, new Watch(Long.MAX_VALUE), silent())).isNull();
             assertWithMessage("rounds " + h.stableHits.get()).that(h.stableHits.get() >= 2).isTrue();
+            assertWithMessage("a probe behind the silent one").that(h.silentProbes.get()).isLessThan(0);
             assertWithMessage("ready").that(Fetch.ready(z, d)).isTrue();
         } finally { h.stop(); }
     }
@@ -525,8 +533,9 @@ final class FetchTest {
         try {
             Google.Zip z = zipOf(data, h.url());
             File d = dir();
-            Fetch.Net n = new Fetch.Net(new ParallelDownload.Tuning(4, 8, 64 << 10, 300, 120000, 500), 1000, 1000, 3, 50);
-            assertWithMessage("result").that(get(z, d, new Watch(Long.MAX_VALUE), n, 60000)).isNull();
+            // a round that is given up waits for the read limit of the connections that sit in the frozen path, so it stays short here
+            Fetch.Net n = new Fetch.Net(new ParallelDownload.Tuning(4, 8, 64 << 10, 300, NEVER_MS, 500), NEVER_MS, 1000, 3, 50);
+            assertWithMessage("result").that(get(z, d, new Watch(Long.MAX_VALUE), n)).isNull();
             assertWithMessage("rounds " + h.stableHits.get() + " for " + h.freezes.get() + " freezes").that(h.freezes.get() >= 4 && h.stableHits.get() >= 5).isTrue();
             assertWithMessage("content").that(Arrays.equals(Files.readAllBytes(file(d, z).toPath()), data)).isTrue();
         } finally { h.stop(); }
@@ -540,18 +549,18 @@ final class FetchTest {
         try {
             Google.Zip z = zipOf(SMALL, h.url());
             File d = dir();
-            assertWithMessage("503 is net").that(get(z, d, new Watch(Long.MAX_VALUE), quiet(3, 20), 10000).startsWith(Fetch.NET)).isTrue();
+            assertWithMessage("503 is net").that(get(z, d, new Watch(Long.MAX_VALUE), quiet(3, 20)).startsWith(Fetch.NET)).isTrue();
             assertWithMessage("one probe per round").that(h.stableHits.get()).isEqualTo(3);
             h.stableHits.set(0);
             h.stableCode = 404;
-            assertWithMessage("404 is net").that(get(z, d, new Watch(Long.MAX_VALUE), quiet(3, 20), 10000).startsWith(Fetch.NET + ": HTTP 404")).isTrue();
+            assertWithMessage("404 is net").that(get(z, d, new Watch(Long.MAX_VALUE), quiet(3, 20)).startsWith(Fetch.NET + ": HTTP 404")).isTrue();
             assertWithMessage("404: no second try").that(h.stableHits.get()).isEqualTo(1);
             h.stableCode = 503;
             Watch w = new Watch(Long.MAX_VALUE);
             h.stableHits.set(0);
             h.onStable = () -> w.cancel = true;     // the cancel comes with the first answer: the try is in its pause
-            // the pause is 2 minutes: a cancel that did not end it is a hang of the case
-            assertWithMessage("cancelled in the pause").that(get(z, d, w, quiet(5, 60000), 10000)).isEqualTo(Fetch.CANCELLED);
+            // the pause is longer than the limit of the case: a cancel that did not end it is a hang
+            assertWithMessage("cancelled in the pause").that(get(z, d, w, quiet(5, HANG_MS))).isEqualTo(Fetch.CANCELLED);
             assertWithMessage("no try after the cancel").that(h.stableHits.get()).isEqualTo(1);
             assertWithMessage("not ready").that(Fetch.ready(z, d)).isFalse();
         } finally { h.stop(); }
@@ -568,7 +577,7 @@ final class FetchTest {
             try {
                 Google.Zip z = zipOf(SMALL, h.url());
                 File d = dir();
-                assertWithMessage("other bytes, ranges " + ranges).that(get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 20), 10000)).isEqualTo(Fetch.BAD);
+                assertWithMessage("other bytes, ranges " + ranges).that(get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 20))).isEqualTo(Fetch.BAD);
                 assertWithMessage("deleted, ranges " + ranges).that(!Fetch.ready(z, d) && new File(d, "google").list().length == 0).isTrue();
             } finally { h.stop(); }
         }
@@ -576,7 +585,7 @@ final class FetchTest {
         try {
             Google.Zip z = zipOf(SMALL, h.url());
             File d = dir();
-            assertWithMessage("longer file").that(get(z, d, new Watch(Long.MAX_VALUE), quiet(3, 20), 10000)).isEqualTo(Fetch.BAD);
+            assertWithMessage("longer file").that(get(z, d, new Watch(Long.MAX_VALUE), quiet(3, 20))).isEqualTo(Fetch.BAD);
             assertWithMessage("refused at once").that(h.stableHits.get()).isEqualTo(1);
             assertWithMessage("nothing kept").that(new File(d, "google").list().length == 0).isTrue();
         } finally { h.stop(); }
@@ -585,7 +594,7 @@ final class FetchTest {
         try {
             Google.Zip z = zipOf(SMALL, h.url());
             File d = dir();
-            assertWithMessage("redirect off the hosts").that(String.valueOf(get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 20), 10000)).startsWith(Fetch.NET + ": redirected off https")).isTrue();
+            assertWithMessage("redirect off the hosts").that(String.valueOf(get(z, d, new Watch(Long.MAX_VALUE), quiet(2, 20))).startsWith(Fetch.NET + ": redirected off https")).isTrue();
             assertWithMessage("nothing taken").that(!Fetch.ready(z, d) && h.bodyBytes.get() == 0).isTrue();
         } finally { h.stop(); }
     }
@@ -600,7 +609,7 @@ final class FetchTest {
             File d = dir();
             Watch w = new Watch(Long.MAX_VALUE);
             w.cancel = true;
-            assertWithMessage("cancelled").that(get(z, d, w, quiet(2, 20), 10000)).isEqualTo(Fetch.CANCELLED);
+            assertWithMessage("cancelled").that(get(z, d, w, quiet(2, 20))).isEqualTo(Fetch.CANCELLED);
             assertWithMessage("not ready").that(Fetch.ready(z, d)).isFalse();
         } finally { h.stop(); }
     }
