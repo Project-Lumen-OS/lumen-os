@@ -23,16 +23,6 @@ tasks.register<AssembleApps>("assembleApps") {
     reports.set(layout.buildDirectory.dir("app-sources/reports"))
 }
 
-// The same program for the tests that are scripts, see tools/apps/app. Gradle gives them its class path, and whoever starts one by hand finds it in this file.
-val scriptsPath = layout.buildDirectory.file("classes/scripts.classpath")
-tasks.register("scriptsProgram") {
-    description = "Compile the program behind tools/apps/app and write its class path."
-    dependsOn("compileImagePlan")
-    val (from, to) = files(planner) to scriptsPath
-    inputs.files(from)
-    outputs.file(to)
-    doLast { to.get().asFile.writeText(from.asPath) }
-}
 suites.add("appSourceTest", PACKAGING, "org.lumen.imageplan.appsource.AppSourceTestKt")
 tasks.register<SuiteRun>("appSourceTest") {
     group = "verification"

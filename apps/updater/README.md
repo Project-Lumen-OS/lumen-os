@@ -21,7 +21,7 @@ list), their manifest and one `gen` line:
     gen       updater-target <spec> src/org/lumen/updater/Target.java
 
 `./gradlew assembleApps` makes the class out of the data (`UpdaterTargetRenderer.kt` in image-plan) and puts it into the assembled tree. `Target.java` is never kept in
-the tree. `sh tools/apps/app tree <model> LumenUpdater <directory>` writes the sources of one model for a look.
+the tree. `image-plan/build/app-sources/trees` has the sources of each one for a look.
 
 ## The target spec
 

@@ -110,7 +110,7 @@ skip      test/ README*.md app.layers
 * What a component of the projector apps says about the unlock (`directBootAware`) it says itself, because some of these apps start before it.
 * A fragment never takes anything away. If an app must not have a component of a module, the component belongs into the part or the adapter that uses it.
 
-`sh tools/apps/app manifests OUT` writes the finished manifest of every app of every model.
+`./gradlew appReports` writes the finished manifest of every app of every model to `build/gradle/app-reports/manifests`, and beside them the finished menus and every recipe as it reads for each model.
 
 **Let one model have another build.** Give it a recipe of its own in `devices/<model>/app/`, or data in its folder where the shared recipe says `{device}/`. Then give the package a key.
 

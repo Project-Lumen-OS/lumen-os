@@ -17,10 +17,9 @@ internal fun <T> atLine(at: String, read: () -> T): T =
 /**
  * The files of the checkout that an app may be made of, by their names relative to its root. They are those below [places] and not below
  * [without], which is what the task assembleApps declares as its input. Whatever else a recipe names is refused, so no app is made of a
- * file that Gradle does not know. A folder `build` holds outputs and is never looked at. A link is refused, but for the tests with [links]: they
- * make a second checkout out of links and a few changed files.
+ * file that Gradle does not know. A folder `build` holds outputs and is never looked at. A link is refused.
  */
-internal class Checkout(root: Path, private val places: List<String>, private val without: List<String> = emptyList(), private val links: Boolean = false) {
+internal class Checkout(root: Path, private val places: List<String>, private val without: List<String> = emptyList()) {
     private val root: Path = root.toRealPath()
     private val texts = HashMap<String, String>()
     private val folders = HashMap<String, Map<String, String>>()
@@ -34,14 +33,12 @@ internal class Checkout(root: Path, private val places: List<String>, private va
         return root.resolve(path)
     }
 
-    private val how = if (links) emptyArray() else arrayOf(NOFOLLOW_LINKS)
-
-    fun isFolder(name: String): Boolean = Files.isDirectory(place(name), *how)
+    fun isFolder(name: String): Boolean = Files.isDirectory(place(name), NOFOLLOW_LINKS)
 
     /** Also says no for something that is there and no plain file. */
     fun isFile(name: String): Boolean = place(name).let { file ->
-        if (!links && Files.isSymbolicLink(file)) refuse("$name: a link")
-        Files.isRegularFile(file, *how)
+        if (Files.isSymbolicLink(file)) refuse("$name: a link")
+        Files.isRegularFile(file, NOFOLLOW_LINKS)
     }
 
     fun bytes(name: String): ByteArray {

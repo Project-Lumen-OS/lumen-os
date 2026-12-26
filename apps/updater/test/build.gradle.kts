@@ -5,10 +5,10 @@
 //   testPlay6   UpdaterTargetsTest on the target of the Play 6
 //   robolectricTest  the neutral target on Android 14 without a device: its service, its store, its screens and its downloads
 //               on a projector that is made up around them (Projector, FakeGitHub)
-// Each of them runs the classes of an updater as the image gets it: tools/apps/app puts its sources together and writes its
-// Target.java out of the target.spec. The rules of the shared code that need neither have their tests beside them,
+// Each of them runs the classes of an updater as the image gets it: the program that assembles the apps puts its sources together
+// and writes its Target.java out of the target.spec. The rules of the shared code that need neither have their tests beside them,
 // apps/core/lumen-updater/test.
-import org.lumen.gradle.AppsProgram
+import org.lumen.gradle.AppSources
 import org.lumen.gradle.HostTestPlugin
 
 plugins {
@@ -28,14 +28,11 @@ val libraries = configurations.testRuntimeClasspath
 /** The task that makes the classes of the updater of [model], and the test task [test] that runs on them as the target [name]. */
 fun target(name: String, model: String, test: TaskProvider<Test>): TaskProvider<JavaCompile> {
     val tree = layout.buildDirectory.dir("tree/$name")
-    val assemble = tasks.register<Exec>("${name}Tree") {
+    val assemble = tasks.register<AppSources>("${name}Tree") {
         description = "the sources of the updater of $model, with its Target.java"
-        dependsOn(AppsProgram.tasks(project))
-        environment(AppsProgram.VARIABLE, AppsProgram.classPath(project))
-        workingDir = lumen.gsi
-        commandLine("sh", "-c", "rm -rf \"\$1\" && exec sh tools/apps/app tree \"\$0\" LumenUpdater \"\$1\"", model, tree.get().asFile.path)
-        outputs.dir(tree)
-        outputs.upToDateWhen { false }
+        this.model = model
+        app = "LumenUpdater"
+        this.tree = tree
     }
     val classes = tasks.register<JavaCompile>("${name}Classes") {
         dependsOn(assemble)

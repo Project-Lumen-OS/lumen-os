@@ -488,8 +488,7 @@ object HostSuites {
             if (!hand && "sdk" in s.needs) tools.from(p.fileTree("$sdk/build-tools") { include("*/source.properties") }) // which versions are there
             if (hand || "tool:kt" in s.needs) { tools.from(kt); given["LUMEN_KT_LIB"] = kt.dir.path }
             if (hand) {
-                tools.from(AppsProgram.files(p))
-                given += mapOf(AppsProgram.VARIABLE to AppsProgram.classPath(p), "GRADLE_USER_HOME" to p.gradle.gradleUserHomeDir.path)
+                given["GRADLE_USER_HOME"] = p.gradle.gradleUserHomeDir.path
             }
             if (p.gradle.startParameter.isOffline) given[Needs.OFFLINE] = "1"
             for (name in s.needs.filter { it.startsWith("env:") }.map { it.removePrefix("env:") }) given[name] = pr.environmentVariable(name).getOrElse("")
