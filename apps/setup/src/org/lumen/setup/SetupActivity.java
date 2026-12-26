@@ -38,6 +38,7 @@ import org.lumen.setup.steps.WelcomeStep;
 import org.lumen.setup.ui.Ui;
 import org.lumen.system.FirstSetup;
 import org.lumen.system.HomeApp;
+import org.lumen.system.HomeChoice;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
@@ -178,7 +179,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             return;
         }
         if (FirstSetup.done(this)) {
-            if (state.launcherApplied() || SetupState.STATE_DONE.equals(st) || HomeApp.chosen(this) != null) {
+            if (state.launcherApplied() || SetupState.STATE_DONE.equals(st) || !HomeChoice.read(this).nobody()) {
                 runFinish("the setup is over");
                 return;
             }

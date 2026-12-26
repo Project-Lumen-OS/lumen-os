@@ -9,7 +9,6 @@ import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.hdmiports.HdmiPorts;
@@ -26,6 +25,7 @@ import org.lumen.home.tmdb.TmdbArt;
 import org.lumen.home.tmdb.Trending;
 import org.lumen.home.tvp.ProgramsInitializer;
 import org.lumen.system.HomeApp;
+import org.lumen.system.HomeChoice;
 import org.lumen.system.ProjectorApp;
 
 import java.util.ArrayList;
@@ -185,9 +185,10 @@ public final class HomeLoader {
         for (AppSource.Entry a : raw) current.add(a.cn.getPackageName());
         Map<String, String> known = p.map(Prefs.K_KNOWN_PKGS);
         boolean first = !p.bool(Prefs.K_INIT_DONE, false);
-        String mode = Settings.Secure.getString(c.getContentResolver(), HomeApp.SETTING);
+        HomeChoice choice = HomeChoice.read(c);
+        String mode = choice.word;
         String lastMode = p.str(K_LAST_MODE, "");
-        boolean backFromClassic = HomeApp.of(lastMode) == HomeApp.CLASSIC && HomeApp.of(mode) != HomeApp.CLASSIC;
+        boolean backFromClassic = HomeApp.of(lastMode) == HomeApp.CLASSIC && choice.read && choice.app() != HomeApp.CLASSIC;
         if (mode != null && !mode.equals(lastMode)) p.putStr(K_LAST_MODE, mode);
         ArrayList<String> fresh = new ArrayList<>();
         boolean changed = false;

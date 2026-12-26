@@ -10,6 +10,7 @@ import android.os.SystemClock;
 
 import org.lumen.system.FirstSetup;
 import org.lumen.system.HomeApp;
+import org.lumen.system.HomeChoice;
 import org.lumen.system.SetupWizard;
 
 import java.util.function.Supplier;
@@ -73,11 +74,20 @@ public final class Finisher {
     /**
      * The one to switch to, null when there is nothing to do: it was switched before, or there is no home screen at all. Once the flags are
      * written, the choice that Android has is the one that counts: this end was cut short behind the home screen, and the user may have
-     * switched since. Without that setting nothing was switched for good, whatever is written here: a power cut can take the last settings.
+     * switched since. When Android says that there is none, nothing was switched for good, whatever is written here: a power cut can take
+     * the last settings. When it does not answer, an {@link IllegalStateException}: a later choice may stand there, and nobody writes over it.
      */
     private static HomeApp wanted(Context c, SetupState st) {
         if (SetupState.STATE_DONE.equals(st.state())) return null;
-        if (HomeApp.chosen(c) != null && (st.launcherApplied() || FirstSetup.done(c))) return null;
+        if (st.launcherApplied() || FirstSetup.done(c)) {
+            HomeChoice now = HomeChoice.read(c);
+            for (int i = 1; !now.read && i < HOME_TRIES; i++) {
+                SystemClock.sleep(HOME_AGAIN_MS);
+                now = HomeChoice.read(c);
+            }
+            if (!now.read) throw new IllegalStateException("the choice of the home screen cannot be read");
+            if (now.app() != null) return null;
+        }
         HomeApp choice = st.launcher();
         return choice != null ? choice : HomeApp.first(c);
     }
@@ -102,7 +112,7 @@ public final class Finisher {
         HomeApp h = wanted(c, st);
         if (h == null) return Did.NOT_NEEDED;
         HomeApp.choose(c, h);
-        return HomeApp.chosen(c) == h ? Did.DONE : Did.FAILED;
+        return HomeChoice.read(c).app() == h ? Did.DONE : Did.FAILED;
     }
 
     /** It ends by itself once the flags are written, and the image has it off too. */
@@ -130,7 +140,7 @@ public final class Finisher {
     public static Intent homeIntent(Context c, SetupState st) {
         Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        HomeApp h = HomeApp.chosen(c);
+        HomeApp h = HomeChoice.read(c).app();
         if (h == null) h = st.launcher() != null ? st.launcher() : HomeApp.first(c);
         return h == null || !SetupWizard.on(c) ? home : home.setPackage(h.pkg);
     }

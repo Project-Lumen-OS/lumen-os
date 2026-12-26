@@ -22,6 +22,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.ui.Notify;
 import org.lumen.system.FirstSetup;
 import org.lumen.system.HomeApp;
+import org.lumen.system.HomeChoice;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -49,7 +50,8 @@ import java.util.concurrent.atomic.AtomicReference;
  * </ul>
  * Backdrop is not launcher-linked (0 RAM unless it is the screensaver).
  *
- * <b>Apply</b> (worker "lumen-launcher"): write the choice down ({@link HomeApp#choose}); enable the target set (DEFAULT);
+ * <b>Apply</b> (worker "lumen-launcher"): read the choice that is there ({@link HomeChoice}; nothing happens when that fails);
+ * write the new one down ({@link HomeApp#choose}); enable the target set (DEFAULT);
  * RoleManager.addRoleHolderAsUser(ROLE_HOME, target); only after the role callback said yes, disable the
  * other set (DISABLED, which also kills it), so HOME never resolves to nothing; optionally start HOME
  * (user-initiated switches outside the first-run setup). A refused role keeps the old state (the setting
@@ -101,7 +103,7 @@ public final class LauncherSwitcher {
     /** The home screen in charge: the holder of Android's HOME role, else the choice of the user, else Lumen Home. */
     public static HomeApp current(Context ctx) {
         HomeApp h = HomeApp.ofPackage(homeHolder(ctx));
-        if (h == null) h = HomeApp.chosen(ctx);
+        if (h == null) h = HomeChoice.read(ctx).app();
         return h != null ? h : HomeApp.LUMEN;
     }
 
@@ -197,15 +199,21 @@ public final class LauncherSwitcher {
         }
         if (!sBusy.compareAndSet(false, true)) return reply(false, homeHolder(app), "busy");
         try {
-            HomeApp before = HomeApp.chosen(app);
-            choose(app, mode);
+            // what a refused role puts back. Without it a refusal would take the choice of the user away, so nothing is begun
+            HomeChoice before = HomeChoice.read(app);
+            if (!before.read) {
+                Log.w(TAG, "apply mode=" + mode.id + " (" + why + "): the choice there cannot be read, nothing is changed");
+                Ui.main().post(() -> Notify.show(app, app.getString(R.string.launcher_switch_failed)));
+                return reply(false, homeHolder(app), "not_ready");
+            }
+            write(() -> HomeApp.choose(app, mode));
             // 1. the target set first, so HOME never resolves to nothing
             List<String> enabled = lumen ? setLumenComponents(app, true) : setClassicPackages(app, true);
             // 2. the role
             boolean role = addHomeRole(app, target) && target.equals(homeHolder(app));
             if (!role) {
                 Log.w(TAG, "apply mode=" + mode.id + " (" + why + "): role=refused, old state kept");
-                choose(app, before);
+                write(() -> before.putBack(app));
                 Ui.main().post(() -> Notify.show(app, app.getString(R.string.launcher_switch_failed)));
                 return reply(false, homeHolder(app), "denied");
             }
@@ -224,9 +232,9 @@ public final class LauncherSwitcher {
         }
     }
 
-    private static void choose(Context app, HomeApp mode) {
+    private static void write(Runnable setting) {
         try {
-            HomeApp.choose(app, mode);
+            setting.run();
         } catch (RuntimeException e) {
             Log.w(TAG, "setting: " + e);
         }
@@ -372,7 +380,12 @@ public final class LauncherSwitcher {
             Log.i(TAG, "ensure: the first setup is not over, the home screen is its choice");
             return;
         }
-        HomeApp mode = HomeApp.chosen(app);
+        HomeChoice choice = HomeChoice.read(app);
+        if (!choice.read) {
+            Log.w(TAG, "ensure: " + HomeApp.SETTING + " cannot be read, untouched until the next start");
+            return;
+        }
+        HomeApp mode = choice.app();
         if (mode == null) {
             Log.i(TAG, "ensure: launcher undecided (no " + HomeApp.SETTING + "), untouched");
             return;

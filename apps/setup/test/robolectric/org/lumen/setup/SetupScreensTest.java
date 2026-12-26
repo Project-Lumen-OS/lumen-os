@@ -37,6 +37,7 @@ import org.lumen.setup.steps.ThemeStep;
 import org.lumen.setup.steps.WelcomeStep;
 import org.lumen.system.FirstSetup;
 import org.lumen.system.HomeApp;
+import org.lumen.system.HomeChoice;
 import org.lumen.testkit.AppTexts;
 import org.lumen.testkit.Legible;
 import org.lumen.testkit.NamedResources;
@@ -210,7 +211,7 @@ public final class SetupScreensTest {
         press(ask(page(a)), t.get("action_continue"));
         until(a::isFinishing);
         assertThat(FirstSetup.done(app)).isTrue();
-        assertThat(HomeApp.chosen(app)).isEqualTo(HomeApp.LUMEN);
+        assertThat(HomeChoice.read(app).app()).isEqualTo(HomeApp.LUMEN);
     }
 
     /** The way out for somebody who holds BACK for 8 s: letting go of it is no answer, and nothing is skipped by a double OK. */

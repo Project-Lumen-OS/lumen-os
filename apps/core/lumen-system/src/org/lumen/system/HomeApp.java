@@ -55,15 +55,6 @@ public enum HomeApp {
         return null;
     }
 
-    /** What the user chose, null while nobody has or when Android does not say it. */
-    public static HomeApp chosen(Context c) {
-        try {
-            return of(Settings.Secure.getString(c.getContentResolver(), SETTING));
-        } catch (RuntimeException e) {
-            return null;
-        }
-    }
-
-    /** Writes the choice down, null takes it back. */
-    public static void choose(Context c, HomeApp h) { Settings.Secure.putString(c.getContentResolver(), SETTING, h == null ? null : h.id); }
+    /** Writes the choice of the user down. {@link HomeChoice} reads it. */
+    public static void choose(Context c, HomeApp h) { Settings.Secure.putString(c.getContentResolver(), SETTING, h.id); }
 }

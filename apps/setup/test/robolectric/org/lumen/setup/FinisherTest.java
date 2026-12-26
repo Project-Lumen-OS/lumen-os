@@ -27,7 +27,9 @@ import org.junit.runner.RunWith;
 import org.lumen.setup.Finisher.Missing;
 import org.lumen.system.FirstSetup;
 import org.lumen.system.HomeApp;
+import org.lumen.system.HomeChoice;
 import org.lumen.system.SetupWizard;
+import org.lumen.testkit.SettingsAnswers;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
@@ -39,6 +41,7 @@ import org.robolectric.annotation.Config;
 public final class FinisherTest {
     private final Application app = RuntimeEnvironment.getApplication();
     private final SetupState st = new SetupState(app);
+    private final SettingsAnswers android = SettingsAnswers.install();
 
     @Before public void aNewProjector() {
         for (HomeApp h : HomeApp.values()) install(h.pkg);
@@ -99,12 +102,12 @@ public final class FinisherTest {
         for (int i = 0; i < 6; i++) ProjectorApp.says.add(i % 2 == 0 ? "denied" : "pending");
         assertThat(Finisher.run(app, st, false)).isEqualTo(Missing.HOME_SCREEN);
         over(false);
-        assertThat(HomeApp.chosen(app)).isNull();
+        assertThat(HomeChoice.read(app).nobody()).isTrue();
         assertThat(Finisher.homeIntent(app, st).getPackage()).isEqualTo(HomeApp.CLASSIC.pkg);
         // the user goes on: the projector app reads the choice at the next start
         assertThat(Finisher.run(app, st, true)).isEqualTo(Missing.NOTHING);
         over(true);
-        assertThat(HomeApp.chosen(app)).isEqualTo(HomeApp.CLASSIC);
+        assertThat(HomeChoice.read(app).app()).isEqualTo(HomeApp.CLASSIC);
     }
 
     /** A setting that Android does not take: nothing says that the setup is over, and the next start goes on. */
@@ -140,8 +143,23 @@ public final class FinisherTest {
         assertThat(Finisher.run(app, new SetupState(app), false)).isEqualTo(Missing.NOTHING);
         over(true);
         assertThat(ProjectorApp.asked).isNull();
-        assertThat(HomeApp.chosen(app)).isEqualTo(HomeApp.LUMEN);
+        assertThat(HomeChoice.read(app).app()).isEqualTo(HomeApp.LUMEN);
         assertThat(shadowOf(app).getBroadcastIntents().stream().map(Intent::getPackage)).contains(Sys.PKG_GMS);
+    }
+
+    /** The same start, and the settings do not say what the user has chosen since: nothing is written over it, and the user is asked. */
+    @Test public void aChoiceThatCannotBeReadIsNotReplaced() {
+        st.setState(SetupState.STATE_FINISHING);
+        assertThat(SetupWizard.end(app)).isTrue();
+        ProjectorApp.asked = null;
+        android.dead = true;
+        assertThat(Finisher.run(app, st, false)).isEqualTo(Missing.HOME_SCREEN);
+        assertThat(SetupWizard.on(app)).isTrue();
+        assertThat(Finisher.run(app, st, true)).isEqualTo(Missing.NOTHING);
+        over(true);
+        assertThat(ProjectorApp.asked).isNull();
+        android.dead = false;
+        assertThat(HomeChoice.read(app).nobody()).isTrue();     // the choice of the setup was not written there either
     }
 
     /** The power went between "done" and the wizard that turns itself off. */
@@ -153,7 +171,7 @@ public final class FinisherTest {
         assertThat(Finisher.run(app, st, false)).isEqualTo(Missing.NOTHING);
         over(true);
         assertThat(ProjectorApp.asked).isNull();
-        assertThat(HomeApp.chosen(app)).isEqualTo(HomeApp.LUMEN);
+        assertThat(HomeChoice.read(app).app()).isEqualTo(HomeApp.LUMEN);
     }
 
     /** The settings are younger than what the setup has written itself, and the power cut has taken them: the choice is made again. */

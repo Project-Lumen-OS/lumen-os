@@ -12,19 +12,26 @@ import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.os.Looper;
 
+import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.system.FirstSetup;
 import org.lumen.system.HomeApp;
+import org.lumen.system.HomeChoice;
 import org.lumen.system.SetupWizard;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.shadows.ShadowLog;
+import org.robolectric.util.ReflectionHelpers;
 
 /** A boot of a projector whose first setup is not over: somebody has to end it. */
 @RunWith(RobolectricTestRunner.class)
 public final class FirstSetupRescueTest {
     private final Application app = RuntimeEnvironment.getApplication();
+
+    @Before public void aNewProcess() {
+        ReflectionHelpers.setStaticField(LauncherSwitcher.class, "sWorker", null);      // the thread of an earlier test has ended
+    }
 
     private void activity(ComponentName name, String category) {
         ActivityInfo a = new ActivityInfo();
@@ -79,7 +86,7 @@ public final class FirstSetupRescueTest {
         LauncherSwitcher.ensure(app);
         LauncherSwitcher.applySync(app, HomeApp.CLASSIC, "behind it, and not installed", 5_000);
         assertThat(ShadowLog.getLogsForTag("LumenLauncher").stream().map(l -> l.msg).anyMatch(m -> m.startsWith("ensure: mode=" + HomeApp.LUMEN.id))).isTrue();
-        assertThat(HomeApp.chosen(app)).isEqualTo(HomeApp.LUMEN);
+        assertThat(HomeChoice.read(app).app()).isEqualTo(HomeApp.LUMEN);
         assertThat(SetupWizard.off(app)).isTrue();
         assertThat(started()).isNull();
     }
