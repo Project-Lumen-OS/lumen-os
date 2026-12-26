@@ -14,9 +14,8 @@ and grants across the update that moves the APK.
 | target spec | `apps/updater/target.spec` (every model whose image names its OTA facts in `ro.lumen.ota.*`) or `devices/<code>/apps/updater/target.spec` (Z9X, Play 6) | the facts of `Target.SPEC` (UpdateTarget): property prefix, wire id, version scheme, channel rule, manifest files, guide, download folder, install kind, install checks |
 | version | the recipe's `version CODE NAME` line | only for an APK whose manifest has no version (`LumenUpdater` 8 1.0.7) |
 
-The recipes (`apps/updater/LumenUpdater.layers` with its byte copies in the HB line's `app/` and
-`vendors/<vendor>/lines/x50/app/`, decision O7; the Z9X's and the Play 6's own `devices/<code>/app/LumenUpdater.layers`
-next to their target data) name `include apps/updater/app.modules` (the shared modules, `R_EXTRA_PACKAGES`, the skip
+The recipes (`apps/updater/app.layers` for every model with the neutral target; the Z9X's and the Play 6's own
+`devices/<code>/app/LumenUpdater.layers` next to their target data) name `include apps/updater/app.modules` (the shared modules, `R_EXTRA_PACKAGES`, the skip
 list), their manifest and one `gen` line:
 
     gen       updater-target <spec> src/org/lumen/updater/Target.java

@@ -23,7 +23,7 @@ hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/g0111/rese
 # the image by MENU_APP of image/hal_apps.json), which also hosts the remote pairing of t10 (the former X50Remote app:
 # the original XGIMI RC bonds by itself), and (t17) LumenTvInput: the HDMI input app org.lumen.tvinput built from
 # apps/tvinput in place of the base's LumenTvInput
-# (2026-11-14) LumenUpdater: the shared updater (apps/core/lumen-updater, neutral recipe app/LumenUpdater.layers) in
+# (2026-11-14) LumenUpdater: the shared updater (apps/core/lumen-updater, neutral recipe apps/updater/app.layers) in
 # /system/app of the public image
 # (2026-11-19) LumenSetup: Lumen Setup of this tree (apps/setup, shared recipe apps/setup/app.layers) in place
 # of the base's 1.0.9 copy, as the Z9X builds it (image/steps.tsv)

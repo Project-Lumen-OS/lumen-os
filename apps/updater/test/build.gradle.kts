@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // The one updater app with the facts of each of its targets (docs/TESTING.md): ./gradlew :updater:check
-//   test        the neutral target: UpdaterTargetsTest, what only a model of that target has, and its recipes
+//   test        the neutral target: UpdaterTargetsTest, and what only a model of that target has
 //   testZ9x     UpdaterTargetsTest on the target of the Z9X
 //   testPlay6   UpdaterTargetsTest on the target of the Play 6
 //   robolectricTest  the neutral target on Android 14 without a device: its service, its store, its screens and its downloads
@@ -50,9 +50,7 @@ fun target(name: String, model: String, test: TaskProvider<Test>): TaskProvider<
         classpath = sourceSets.test.get().output + files(classes) + files(libraries) + files(androidAll)
         systemProperty("lumen.target", name)
         lumen.fileProperty(this, "lumen.manifest", tree.map { it.file("AndroidManifest.xml") })
-        lumen.readsTree(this, "image-plan/contracts/version_codes.tsv", "docs/install", "release/ota/image/lumen_ota.rc", "apps/updater/LumenUpdater.layers",
-            *fileTree(lumen.gsi) { include("devices/*/app/LumenUpdater.layers", "devices/*/apps/updater/target.spec", "vendors/*/*/*/app/LumenUpdater.layers") }
-                .map { it.relativeTo(lumen.gsi).path }.toTypedArray())
+        lumen.readsTree(this, "image-plan/contracts/version_codes.tsv", "docs/install", "release/ota/image/lumen_ota.rc")
     }
     return classes
 }

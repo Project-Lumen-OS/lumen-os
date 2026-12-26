@@ -1,6 +1,6 @@
 # The neutral UpdateTarget of the one updater app (apps/updater/README.md, format and words): every model whose image
 # names its OTA facts in ro.lumen.ota.* properties (the HB, the X50 family and the RS models) builds the updater with it
-# (apps/updater/LumenUpdater.layers writes the app's src/org/lumen/updater/Target.java from it, gen
+# (apps/updater/app.layers writes the app's src/org/lumen/updater/Target.java from it, gen
 # the word gen updater-target of the recipe). The one fact that is no image property, the wire ids whose payloads use
 # compressed snapshots, comes from the table [ota] of every model with vabc=yes. Data only.
 doc The neutral facts of the shared updater (apps/core/lumen-updater, UpdateTarget, tools/release/README.md):

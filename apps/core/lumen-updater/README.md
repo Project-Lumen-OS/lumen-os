@@ -121,8 +121,7 @@ Tests: `AutoModeTest` (the rule), `AutomaticUpdateTest` of `apps/updater/test` (
 
 ## X50 family (active since 2026-11-14 on the X50 Ultra and Ultra Max, since an earlier change on the three TITAN)
 
-The X50 updater is the neutral recipe (one family recipe vendors/xgimi/lines/x50/app/LumenUpdater.layers, a byte copy of
-apps/updater/LumenUpdater.layers, for the X50 Ultra, Ultra Max and the TITAN) and the table `[ota]` of its `model.toml`
+The X50 updater is the neutral recipe (apps/updater/app.layers) and the table `[ota]` of its `model.toml`
 (like the HB): wire id x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062) or titanmax
 (H0063), super group
 group_oem 4613734400, lz4 snapshots, manifests on the tag x50, ab_ota_partitions = optee owl satf xgimiconfig (what the
@@ -140,7 +139,7 @@ payload on the X50 Ultra (beta4 to beta5, 2026-11-14: VABC partition writer, 984
 booted and the merge ended (MergeCompleted in 20 s, no COW in /data). 1.0.10-beta5 and beta6 shipped the HB's storage
 check, which refuses compression: their cloud and USB stick installs stop at "compression on". A unit on them takes
 the fixed updater as an update of the system app (adb install), then updates over the cloud. The updater's
-versionCode (the version line of apps/updater/LumenUpdater.layers) was 2 with that fix, 3 since the plain-words texts (the X50 Ultra
+versionCode (the version line of apps/updater/app.layers) was 2 with that fix, 3 since the plain-words texts (the X50 Ultra
 of the beta tests carries a hand-installed 2) 4 since the parallel download, 5 since the channel by build type, 6 since the deltas, 7 since the TITAN wire ids and is 8 since the RS wire ids (RS30, RS 20, T10): raise it with every later change of the updater, or a copy installed
 that way stays in front of the image's own.
 

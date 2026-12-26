@@ -5,12 +5,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.os.SystemProperties;
 
-import java.io.IOException;
-import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.Arrays;
-import java.util.List;
-import java.util.stream.Stream;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -149,19 +144,5 @@ public final class NeutralTargetTest {
         image("hb", beta, "1001005");
         Ota.setBeta(false);
         eq("turned off", stable, Ota.manifestUrl());
-    }
-
-    /** A model without a target.spec of its own builds the updater with the recipe beside this app, byte for byte. */
-    @Test
-    void everyOtherModelHasThisRecipe() throws IOException {
-        Path tree = Path.of(System.getProperty("lumen.gsi"));
-        String recipe = Files.readString(tree.resolve("apps/updater/LumenUpdater.layers"));
-        List<Path> recipes;
-        try (Stream<Path> devices = Files.find(tree.resolve("devices"), 3, (p, f) -> p.endsWith("app/LumenUpdater.layers"));
-                Stream<Path> lines = Files.find(tree.resolve("vendors"), 5, (p, f) -> p.endsWith("app/LumenUpdater.layers"))) {
-            recipes = Stream.concat(devices, lines).filter(p -> !Files.exists(p.getParent().resolveSibling("apps/updater/target.spec"))).toList();
-        }
-        for (Path own : recipes) eq(tree.relativize(own).toString(), recipe, Files.readString(own));
-        assertWithMessage("recipes of the models").that(recipes).isNotEmpty();
     }
 }
