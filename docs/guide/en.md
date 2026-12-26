@@ -2,17 +2,17 @@
 
 English | [Русский](ru.md)
 
-How to use the projector on Lumen OS 1.0.5. How to install the system is in the
+How to use the projector with Lumen OS. Other XGIMI projectors have the same menu, with the rows that fit them. How to install the system is in the
 [install guide](../install/hidl/en.md).
 
 ## Remote
 
 | Key | Press | Hold |
 |---|---|---|
-| Gear | the projector's quick panel | Android TV settings |
+| Gear | the quick menu | the game menu while a game runs over HDMI, else the Android TV settings |
 | Focus | autofocus | manual focus |
 | Source | choose the input: HDMI 1, HDMI 2 or the home screen | |
-| Keystone (lens), if your remote has it | the Keystone page of the quick panel | |
+| Keystone (lens), if your remote has it | the Keystone page of the menu | |
 | Microphone | a hint on how to talk | the voice assistant while held (with Google speech recognition) |
 | Picture mode, picture settings, brightness (the remote of the RS30 and some others) | that page of the projector menu | |
 | Four diamonds | all apps | |
@@ -20,7 +20,7 @@ How to use the projector on Lumen OS 1.0.5. How to install the system is in the
 | App keys (iQIYI, bilibili) | the app you gave them | |
 | Power | menu: turn off screen, sleep, power off, restart, sleep timer | sleep: the lamp goes off at once |
 
-Give the app keys any app in "Projector > Remote keys".
+Give the app keys any app in "All settings > General > Remote buttons".
 
 The microphone key wakes a sleeping projector too: it opens the search, and you hold the key once more to speak.
 
@@ -44,20 +44,20 @@ the projector heard under it. The projector understands by itself:
 
 Anything else is searched in Lumen Home. The projector understands the commands itself and sends them nowhere.
 
-Projector > Voice assistant: the speech language (when its language pack is missing, the assistant offers to
-download it), spoken replies and the Gemini voice. The Gemini voice comes with your own Gemini API key from
+In "All settings > General" you choose the speech language (when its language pack is missing, the assistant offers to
+download it), "Speak replies" and "Gemini voice". The Gemini voice comes with your own Gemini API key from
 aistudio.google.com; only the reply text goes to Google. Without a key the device voice answers.
 
 The assistant is on every XGIMI projector with Lumen OS and on the Dangbei S9 Ultra Max. On the X50, TITAN, RS30, MIRA,
 AURA and the S9 it comes with the first version after 25 December 2026. It needs speech recognition, which
 comes with the Google add-on or with an app of yours; without it the button opens Lumen Home search.
 
-## Quick panel
+## Quick menu
 
-The gear opens a panel of tiles. Each tile opens its page, Back returns to the tiles. The panel remembers
-the last tile.
+The gear opens a card with tiles. Each tile opens its page, Back returns to the tiles. The pencil on the card lets you
+choose and move the tiles.
 
-- **Focus**: autofocus now, manual focus, autofocus after moving and at power-on, smart autofocus.
+- **Focus**: autofocus now, manual focus, smart autofocus.
 - **Keystone**: auto keystone now, "Fit to screen now", manual keystone by corners, optical zoom,
   picture rotation, reset. Below: real-time keystone, keystone at power-on, fit to screen and obstacle
   avoidance.
@@ -68,12 +68,12 @@ the last tile.
 - **Sound**: Harman Kardon or DTS Virtual:X, sound mode, equalizer, volume leveling, eARC.
 - **Input**: the same input chooser as the Source key.
 - **Projection**: automatic, table, ceiling, rear projection.
-- **Game mode**: HDMI only. Game mode, speed, ALLM auto switch, aspect ratio.
+- **Game mode**: HDMI only. Game mode, game speed, auto game mode, consoles.
 - **Eye protection**: the projector blanks the picture when someone stands in front of the lens. The X50 and TITAN can
   darken only the place where the person stands, on the RS 20 the whole picture goes black. Back or OK brings it back.
   Nobody has tried it on an RS 20 yet. It does not work yet on the T10, MIRA, AURA and JMGO, and their menu does not show
   it: do not look into the lens.
-- **All settings**: Android TV settings, Projector, HDMI-CEC, recent apps, home screen.
+- **All settings**: every setting of the projector on one page, General first.
 
 ## Fitting the picture to the screen
 
@@ -81,11 +81,11 @@ If the picture is bigger than the screen or not straight, you do not have to mov
 
 1. "Keystone > Fit to screen now": the projector finds the screen frame and fits the picture.
 2. "Keystone > Optical zoom": the lens makes the picture smaller or bigger without losing sharpness.
-3. "Keystone > Picture rotation": Left and Right in 0.5° steps when the picture is slightly tilted. OK
+3. "Keystone > Picture rotation": Left and Right in 0.5° steps when the picture is slightly tilted. The gear
    returns to the angle you started with.
 4. "Keystone > Manual keystone": each corner on its own.
 
-"Reset keystone" puts the keystone and the rotation back.
+"Restore screen to default" puts the keystone and the rotation back.
 
 Auto keystone and "Fit to screen" change the zoom again.
 
@@ -99,7 +99,7 @@ Auto keystone and "Fit to screen" change the zoom again.
   green, blue, cyan, magenta, yellow, skin tone).
 - **Gamma**: the curve of the signal (BT.1886 for SDR, HLG, ST.2084 for HDR) or a manual value 1.8-2.6.
 - **HDR dynamic tone mapping** (HDR10 only), **local** and **dynamic contrast**, **dynamic black
-  enhancement**.
+  level enhancement**.
 - **Original frame rate**: shows video at its own frame rate. It turns Ultra 120 Hz off, and motion
   smoothing stays as it is while it is on.
 - **Noise reduction**.
@@ -117,7 +117,7 @@ Choose the input with the Source key or the Input tile. While HDMI is on screen,
 
 Both values belong to the input on screen.
 
-In "Projector > Power on > Open at power-on" choose HDMI 1 or HDMI 2 to have that input open right after
+In "All settings > Input source > HDMI input options > Source at power-on" choose HDMI 1 or HDMI 2 to have that input open right after
 power-on. If a device switched the projector on through HDMI-CEC, its own input opens.
 
 ## Files
@@ -140,20 +140,20 @@ Without Google services, apps come from a USB stick: "Lumen Home > Files", the s
 
 - Hold Power: the projector sleeps, the lamp goes off at once. The remote wakes it where you left it. "All
   settings > General > Short press of the power key" swaps the press and the hold.
-- "Projector > Power on > Sound at power-on": the stock power-on sound.
+- "All settings > General > Advanced settings > Power on and off > Sound at power-on": the sound of Lumen OS.
 - Sleep timer: in the power menu (a press of Power) and in "All settings > General". The choices are 15 minutes to 2
   hours, or a time of your own.
 
 ## Updates
 
-"Settings > Device preferences > About > Lumen OS update". The update downloads over Wi-Fi, installs into
-the second slot and waits for your OK. Your data stays.
+"Settings > Device preferences > About > Lumen OS update". A new version downloads by itself and installs
+only after your OK. Your data stays.
 
 ## If something is wrong
 
 - Blurry picture: the Focus key or "Focus > Autofocus now".
-- Crooked picture: "Keystone > Auto keystone now", then "Reset keystone" if needed.
-- No HDMI sound on a soundbar: check "Sound > eARC" and HDMI-CEC in "All settings".
+- Crooked picture: "Keystone > Auto keystone now", then "Restore screen to default" if needed.
+- No HDMI sound on a soundbar: check "Sound > eARC" and "All settings > Input source > HDMI devices (CEC)".
 - No HDMI picture after changing the mode: "Picture > HDMI mode > Compatible".
 - Questions and bugs: the [4PDA thread](https://4pda.to/forum/index.php?showtopic=1121837) or
   [GitHub issues](https://github.com/Project-Lumen-OS/lumen-os/issues).

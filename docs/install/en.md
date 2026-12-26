@@ -2,8 +2,9 @@
 
 [Русская версия](ru.md)
 
-Lumen OS is Android TV 14 for XGIMI projectors. Find your projector below and open its page. Each page has
-every step, Google services, updates, what to do if something goes wrong and the way back to the XGIMI system.
+Lumen OS is Android TV 14 for projectors. Find yours below and open its page. Each page has every step, Google
+services, updates, what to do if something goes wrong and the way back to the XGIMI system. A projector without a page
+has Lumen OS Live only, and [From the projector](#easy) is all it needs.
 
 <!-- models:install:begin -->
 | Projector | Model code | What you can do | Guide |
@@ -53,8 +54,8 @@ On every projector in the list except the Play 6 there is one way to install Lum
 on the projector. It downloads Lumen OS over the projector's own internet connection, Wi-Fi or Ethernet. You
 need no computer and no USB cable. Download the Lumen OS Live file that ends in `.apk1` from the
 [latest Lumen OS Live release](https://github.com/Project-Lumen-OS/lumen-installer/releases/latest) and copy
-it to a USB stick. The stick only carries the app. The Lumen OS Live app first starts Lumen OS once as Lumen OS Live. Your
-XGIMI system and your files stay as they are. To keep Lumen OS, you install it from inside Lumen OS Live. That
+it to a USB stick. The stick only carries the app. The Lumen OS Live app first starts Lumen OS once as Lumen OS Live. The
+system of the projector and your files stay as they are. To keep Lumen OS, you install it from inside Lumen OS Live. That
 erases everything on the projector once. The steps are on your projector's page.
 
 <a name="advanced"></a><a name="flash"></a><a name="verify"></a><a name="play6"></a><a name="play6-need"></a><a name="play6-prepare"></a><a name="play6-files"></a><a name="play6-check"></a><a name="play6-install"></a><a name="play6-wifi"></a><a name="play6-verify"></a><a name="play6-google"></a><a name="play6-problems"></a><a name="play6-rescue"></a><a name="play6-stock"></a><a name="play6-changes"></a>
@@ -115,7 +116,7 @@ settings and files stay. The Play 6 does not update over Wi-Fi yet, see [its pag
   system back. It erases everything on the projector. Lumen OS shows the file name for the stick in
   Settings > Device Preferences > About > Back to the XGIMI system.
 - The files and the steps: [Z9X, RS 20 and T10](hidl/en.md#stock), [Z9X HB](aidl/en.md#stock),
-  [X50 Ultra and X50 Ultra Max](mt9681-aidl/en.md#stock), [Play 6](play6/en.md#stock).
+  [X50, RS30 and TITAN](mt9681-aidl/en.md#stock), [Play 6](play6/en.md#stock).
 
 Lumen OS is an independent project. XGIMI, Google and LineageOS have nothing to do with it. You install it at
 your own risk.

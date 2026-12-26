@@ -69,10 +69,10 @@ replaces the XGIMI system and erases the data on the projector once.
 Everything happens on the projector over its own internet connection, no computer needed. Step by step:
 [install guide on lumen-os.net](https://lumen-os.net/en/install/).
 
-1. Download the Lumen Installer file that ends in `.apk1` from the
+1. Download the Lumen OS Live file that ends in `.apk1` from the
    [latest release](https://github.com/Project-Lumen-OS/lumen-installer/releases/latest) and copy it to a USB stick.
 2. Plug the stick into the projector and open the file in the XGIMI file manager.
-3. Connect the projector to the internet, open Lumen Installer and start Lumen OS Live.
+3. Connect the projector to the internet, open the app Lumen OS Live and start Lumen OS Live.
 4. If you like it, open Install Lumen OS permanently inside Lumen OS Live.
 
 For the Play 6 the installation through Lumen OS Live is being prepared. Its last released version is on the
@@ -113,7 +113,7 @@ for looking into and not for installing.
 - News and questions: [Discord server](https://discord.gg/9sTYayZhs4) (in English and Russian),
   [Telegram channel](https://t.me/projector_lumenos) and the
   [XGIMI Z9X thread on 4PDA](https://4pda.to/forum/index.php?showtopic=1121837) (in Russian)
-- [Lumen Installer](https://github.com/Project-Lumen-OS/lumen-installer)
+- [The app Lumen OS Live](https://github.com/Project-Lumen-OS/lumen-installer)
 - [Report a problem](https://github.com/Project-Lumen-OS/lumen-os/issues)
 - [What changed in each version](CHANGELOG.md)
 
