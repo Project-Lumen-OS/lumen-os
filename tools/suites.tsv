@@ -70,7 +70,7 @@ platform-image-kmod-loader-mutate	mutants	-	vendors/xgimi/image	platform/image/t
 platform-image-migrate	test	-	devices/_image,devices/g0082/image/first_boot.rc,release/ota/image	platform/image/test/migrate_test.sh
 platform-image-nodes	test	program:zip	apps/core/lumen-core	platform/image/test/nodes_test.sh
 platform-image-nodes-mutate	mutants	program:zip	apps/core/lumen-core	platform/image/test/nodes_mutate.sh
-platform-image-vendor-display-size	test	-	apps/core/*/image,apps/*/image,devices,image-plan/layer/plans,release/ota/image,vendors/*/hal/*/image,vendors/*/image	platform/image/test/vendor_display_size_test.sh
+platform-image-vendor-display-size	test	-	apps/core/*/image,devices,image-plan/layer/plans,release/ota/image,vendors/*/apps/*/image,vendors/*/hal/*/image,vendors/*/image	platform/image/test/vendor_display_size_test.sh
 platform-kernel-lumen-port	test	program:cc	-	platform/kernel/lumen_port/test/run.sh
 platform-kernel-lumen-port-mutate	mutants	program:cc	-	platform/kernel/lumen_port/test/mutate.sh
 release-blobs	test	-	-	release/ota/test/blobs.sh

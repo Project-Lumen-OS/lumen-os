@@ -881,13 +881,13 @@ public final class Theme {
          */
         public static final TextStyle LABEL_UPDATER_ROW = new TextStyle(34, Weight.REGULAR, 1.18f, 0f);
         /**
-         * Variant of LABEL: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or
-         * more away (open question) (40 px, regular 400)
+         * Variant of LABEL: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size:
+         * its role is 30 % or more away (open question) (40 px, regular 400)
          */
         public static final TextStyle LABEL_MT9681_ROW = new TextStyle(40, Weight.REGULAR);
         /**
-         * Variant of LABEL: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or
-         * more away (open question) (40 px, bold 700)
+         * Variant of LABEL: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size:
+         * its role is 30 % or more away (open question) (40 px, bold 700)
          */
         public static final TextStyle LABEL_MT9681_ROW_CURRENT = new TextStyle(40, Weight.BOLD);
         /**
@@ -921,8 +921,8 @@ public final class Theme {
          */
         public static final TextStyle TITLE_WALL = new TextStyle(40, Weight.MEDIUM);
         /**
-         * Variant of TITLE: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or
-         * more away (open question) (48 px, bold 700)
+         * Variant of TITLE: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size:
+         * its role is 30 % or more away (open question) (48 px, bold 700)
          */
         public static final TextStyle TITLE_MT9681_MEMORY = new TextStyle(48, Weight.BOLD);
         /**

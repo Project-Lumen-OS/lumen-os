@@ -197,7 +197,7 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `STOCK_TEXT` | #E5FFFFFF | The stock panel: row text. |
 | `STOCK_TEXT_DIM` | #B2FFFFFF | The stock panel: tile and value text, the notifier title. |
 | `STOCK_TEXT_FOCUSED` | #E5000000 | The stock panel: text on a focused (white) row. |
-| `IDLE` | #FF262D38 | 1.x dark look (installers, X50 apps): an unfocused button. |
+| `IDLE` | #FF262D38 | 1.x dark look (installers, the screens of the MT9681 projectors): an unfocused button. |
 | `IDLE_TEXT` | #FFA9B2BF | 1.x: text of an unfocused button. |
 | `OFF` | #FF1A1E25 | 1.x: a disabled button. |
 | `OFF_TEXT` | #FF5D6570 | 1.x: text of a disabled button. |
@@ -225,7 +225,7 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `SURFACE2_1X` | #FF263041 | 1.x: a raised card or pill on the dark field. |
 | `ACCENT_1X` | #FF8AB4F8 | 1.x: the light blue accent (XML lumen_night_accent). |
 | `TEXT_HIGHLIGHT` | #662A5CC4 | Selected text in Home's text fields (XML lumen_night_text_highlight). |
-| `SHEET_1X` | #F2101418 | 1.x: the cards of the X50 screens over the picture. |
+| `SHEET_1X` | #F2101418 | 1.x: the cards of the MT9681 screens over the picture. |
 | `KEY_HINT_TEXT` | #FFF2F5FA | 1.x: text of the key hint pill at the bottom of the manual focus screen. |
 | `KEY_HINT_BG` | #E6121A26 | 1.x: fill of the manual focus key hint pill. |
 | `KEY_HINT_EDGE` | #556FB1FF | 1.x: hairline edge of the manual focus key hint pill. |
@@ -580,15 +580,15 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `LABEL_LIVE_ITEM` | `LABEL` | 34 | 400 | 1.18 |  | Look ITEM (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `LABEL_PANE` | `LABEL` | 32 | 500 |  |  | PaneStyle; kept at today's size: its role is 30 % or more away (open question) |
 | `LABEL_UPDATER_ROW` | `LABEL` | 34 | 400 | 1.18 |  | Ui ROW (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_MT9681_ROW` | `LABEL` | 40 | 400 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_MT9681_ROW_CURRENT` | `LABEL` | 40 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_MT9681_ROW` | `LABEL` | 40 | 400 |  |  | LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_MT9681_ROW_CURRENT` | `LABEL` | 40 | 700 |  |  | LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_EYE_NOTICE` | `TITLE` | 40 | 500 |  |  | NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_LIVE_CARD` | `TITLE` | 42 | 500 | 1.18 |  | Look CARD_TITLE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_LIVE_STEP` | `TITLE` | 44 | 500 | 1.18 |  | Look STEP (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_PANEL` | `TITLE` | 40 | 400 |  |  | RotatePanel, SpeakerMode (the system face (EdgeGrid / panel text)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_UPDATER_NOTICE` | `TITLE` | 52 | 400 | 1.18 |  | Ui NOTICE_TITLE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `TITLE_WALL` | `TITLE` | 40 | 500 |  |  | WallColorWindows; kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_MT9681_MEMORY` | `TITLE` | 48 | 700 |  |  | LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or more away (open question) |
+| `TITLE_MT9681_MEMORY` | `TITLE` | 48 | 700 |  |  | LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or more away (open question) |
 | `VALUE_UPDATER` | `VALUE` | 32 | 400 | 1.18 |  | Ui ROW_VALUE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
 | `DISPLAY_UPDATER_PROGRESS` | `DISPLAY` | 80 | 300 | 1.05 |  | UpdaterActivity progress figure: the share done of a download or an install, read across the room beside the bytes and the time left |
 | `KEYBOARD_ENTER` | `KEYBOARD` | 36 | 400 |  |  | xml the enter key's label |
