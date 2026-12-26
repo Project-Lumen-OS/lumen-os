@@ -45,7 +45,7 @@ T10, RS30, TITAN, MIRA и AURA, а как Lumen OS Live ещё на JMGO N5S Ult
 | XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
 | XGIMI X50 Ultra | G0111 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
 | XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Установить Lumen OS насовсем, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
-| XGIMI Play 6 | G0058 | Установка с компьютера | [инструкция](docs/install/computer-install/ru.md) |
+| XGIMI Play 6 | G0058 | Установка через Lumen OS Live готовится | [инструкция](docs/install/play6/ru.md) |
 | Dangbei S9 Ultra Max | G0153 | только Lumen OS Live, бета | [инструкция](docs/install/ru.md) |
 | JMGO N5S Ultra Max | KD11CN | только Lumen OS Live, бета | [инструкция](docs/install/ru.md) |
 | XGIMI AURA 3 Max | G0104 | только Lumen OS Live, бета | [инструкция](docs/install/mt9681-aidl/ru.md) |
@@ -75,7 +75,8 @@ Lumen OS Live запускает Lumen OS с проектора и не трог
 3. Подключите проектор к интернету, откройте приложение Lumen OS Live и запустите Lumen OS Live.
 4. Если понравилось, внутри Lumen OS Live откройте «Установить Lumen OS насовсем».
 
-Play 6 ставится с компьютера, см. [инструкцию для Play 6](docs/install/computer-install/ru.md).
+Для Play 6 установка через Lumen OS Live готовится. Последняя выпущенная для него версия описана на
+[странице Play 6](docs/install/play6/ru.md).
 
 ## Обновления и возврат
 

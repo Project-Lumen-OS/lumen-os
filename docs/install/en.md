@@ -26,7 +26,7 @@ every step, Google services, updates, what to do if something goes wrong and the
 | XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](mt9681-aidl/en.md) |
 | XGIMI X50 Ultra | G0111 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](mt9681-aidl/en.md) |
 | XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](mt9681-aidl/en.md) |
-| XGIMI Play 6 | G0058 | Install with a computer | [guide](computer-install/en.md) |
+| XGIMI Play 6 | G0058 | Installation through Lumen OS Live is being prepared | [guide](play6/en.md) |
 | Dangbei S9 Ultra Max | G0153 | Lumen OS Live only, beta |  |
 | JMGO N5S Ultra Max | KD11CN | Lumen OS Live only, beta |  |
 | XGIMI AURA 3 Max | G0104 | Lumen OS Live only, beta | [guide](mt9681-aidl/en.md) |
@@ -61,8 +61,8 @@ erases everything on the projector once. The steps are on your projector's page.
 
 ## Play 6
 
-Only the Play 6 installs with a computer, see the [Play 6 page](computer-install/en.md). Every other projector
-installs only from the projector itself, as above.
+For the Play 6 the installation through Lumen OS Live is being prepared. Its last released version and the way back to
+the XGIMI system are on the [Play 6 page](play6/en.md).
 
 <a name="new-model"></a>
 
@@ -85,18 +85,15 @@ When we need the whole firmware of your projector, we tell you how to copy it.
 
 ## Google services
 
-Lumen OS comes without Google. When you install from the projector, choose **Yes** at Google services. On the
-Play 6 the installer adds them from your own download, see [Google services](computer-install/en.md#google).
-Chromecast built-in does not work, with or without Google: Google gives it only to the models it has
-certified. AirPlay and DLNA work.
+Lumen OS comes without Google. When you install it, choose **Yes** at Google services. Chromecast built-in does not
+work, with or without Google: Google gives it only to the models it has certified. AirPlay and DLNA work.
 
 <a name="updates"></a>
 
 ## Updates
 
 Lumen OS updates itself over the internet: Settings > Device Preferences > About > Lumen OS update. Your apps,
-settings and files stay. The Play 6 does not update over Wi-Fi yet, see [Updates](computer-install/en.md#updates) on its
-page.
+settings and files stay. The Play 6 does not update over Wi-Fi yet, see [its page](play6/en.md#updates).
 
 <a name="problems"></a><a name="rescue"></a><a name="vbmeta"></a>
 
@@ -104,7 +101,7 @@ page.
 
 - In Lumen OS Live, restart the projector. It goes back to the XGIMI system.
 - What to do in each case is on your projector's page: [Z9X, RS 20 and T10](hidl/en.md#problems),
-  [Z9X HB](aidl/en.md#problems), [X50, RS30 and TITAN](mt9681-aidl/en.md#problems), [Play 6](computer-install/en.md#problems).
+  [Z9X HB](aidl/en.md#problems), [X50, RS30 and TITAN](mt9681-aidl/en.md#problems), [Play 6](play6/en.md#problems).
 - Ask in the Telegram channel [@projector_lumenos](https://t.me/projector_lumenos) or in
   [GitHub issues](https://github.com/Project-Lumen-OS/lumen-os/issues). Say your model, the XGIMI firmware,
   the Lumen OS version and what you did. Lumen OS Live shows the details for us under About, Details for help.
@@ -118,7 +115,7 @@ page.
   system back. It erases everything on the projector. Lumen OS shows the file name for the stick in
   Settings > Device Preferences > About > Back to the XGIMI system.
 - The files and the steps: [Z9X, RS 20 and T10](hidl/en.md#stock), [Z9X HB](aidl/en.md#stock),
-  [X50 Ultra and X50 Ultra Max](mt9681-aidl/en.md#stock), [Play 6](computer-install/en.md#stock).
+  [X50 Ultra and X50 Ultra Max](mt9681-aidl/en.md#stock), [Play 6](play6/en.md#stock).
 
 Lumen OS is an independent project. XGIMI, Google and LineageOS have nothing to do with it. You install it at
 your own risk.

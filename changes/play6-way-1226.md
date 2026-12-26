@@ -1,0 +1,3 @@
+- XGIMI Play 6 (G0058): the installer for a computer has no new versions. Installation through Lumen OS Live is being prepared, and until then no new version of Lumen OS comes out for this model. Lumen OS 1.0.10 stays on its release page with its own installer, and the guide links both.
+- Play 6: the guide says how to go back to the XGIMI system without the installer, and how to check the recovery stick by hand.
+- Play 6: when an update cannot be installed over the air, the update screen points to the guide for the projector and no longer to the installer for a computer. All 18 languages.

@@ -25,7 +25,7 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
                                                 the signature must verify with the model's certificates, the image
                                                 must be listed once; a beta older than the stable build is left out
   rules    a model is listed only with at least one build; a build is 'trial' (the app starts it as a trial) on an
-           A/B projector (/metadata and gsid), 'computer' on a single-slot one (the guide's computer installer);
+           A/B projector (/metadata and gsid), 'computer' on a single-slot one (its releases up to 1.0.10 have an installer for a computer beside the image);
            'install' = the image carries the installer that installs from the trial (erofs lookup of its two files
            over HTTP ranges, cached by sha256), and the release is not one of Lumen OS Live alone (its image has a name of
            images_before); a model that has only such releases gets no stock version with install; the build's stock list is the model's stock versions, narrowed to the

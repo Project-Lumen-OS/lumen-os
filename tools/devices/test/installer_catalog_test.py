@@ -506,7 +506,7 @@ def restore_cases(c):
     check(all("restore" in e for e in c["models"]),
           "way back: every model of the catalog has its official file (the RS30 Ultra Max Flagship since its v1.1.42 one)")
     docs = {m: (G / "docs/install" / guide / "en.md").read_text(encoding="utf-8")
-            for m, guide in (("G0082", "hidl"), ("G0130", "aidl"), ("G0148", "aidl"), ("G0058", "computer-install"))}
+            for m, guide in (("G0082", "hidl"), ("G0130", "aidl"), ("G0148", "aidl"), ("G0058", "play6"))}
     check(all(f["url"] in docs[e["model"]] for e in c["models"] if e["model"] in docs for f in e["restore"]["files"]),
           "way back: every official address of the Z9X, HB and Play 6 is the one their guide links")
     check(all(ic.stock_key(f["version"]) >= ic.stock_key(f["stock"])

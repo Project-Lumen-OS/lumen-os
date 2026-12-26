@@ -45,7 +45,7 @@ AURA, and as Lumen OS Live on the JMGO N5S Ultra Max and the Dangbei S9 Ultra Ma
 | XGIMI TITAN Noir Pro | H0062 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI X50 Ultra | G0111 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
 | XGIMI X50 Ultra Max | G0100 | Lumen OS Live, Install Lumen OS permanently, beta | [guide](docs/install/mt9681-aidl/en.md) |
-| XGIMI Play 6 | G0058 | Install with a computer | [guide](docs/install/computer-install/en.md) |
+| XGIMI Play 6 | G0058 | Installation through Lumen OS Live is being prepared | [guide](docs/install/play6/en.md) |
 | Dangbei S9 Ultra Max | G0153 | Lumen OS Live only, beta | [guide](docs/install/en.md) |
 | JMGO N5S Ultra Max | KD11CN | Lumen OS Live only, beta | [guide](docs/install/en.md) |
 | XGIMI AURA 3 Max | G0104 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |
@@ -75,7 +75,8 @@ Everything happens on the projector over its own internet connection, no compute
 3. Connect the projector to the internet, open Lumen Installer and start Lumen OS Live.
 4. If you like it, open Install Lumen OS permanently inside Lumen OS Live.
 
-The Play 6 installs with a computer, see the [Play 6 guide](docs/install/computer-install/en.md).
+For the Play 6 the installation through Lumen OS Live is being prepared. Its last released version is on the
+[Play 6 page](docs/install/play6/en.md).
 
 ## Updates and going back
 
