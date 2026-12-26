@@ -54,7 +54,9 @@ val bridge = tasks.register<Exec>("hdmirxBridge") {
     description = "test/hdmirx_bridge_test.sh: the bridge script on a fake root"
     inputs.files("hdmirx_bridge_test.sh", lumen.moduleDir.resolve("image/lumen_hdmirx.sh"), fixtures)
         .withPathSensitivity(PathSensitivity.RELATIVE)
+    inputs.property("computer", rootProject.extra["computer"]).optional(true) // the shell and the programs that the script starts
     outputs.dir(bridgeOut)
+    outputs.cacheIf("a function of the script, the fake root and the programs of this computer") { inputs.properties["computer"] != null }
     val dir = bridgeOut.get().asFile
     doFirst { dir.mkdirs() }
     commandLine("bash", file("hdmirx_bridge_test.sh"), File(dir, "bridge_info.txt"), File(dir, "bridge_info_hb.txt"))
