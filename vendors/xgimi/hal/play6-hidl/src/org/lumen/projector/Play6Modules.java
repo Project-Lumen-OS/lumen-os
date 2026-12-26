@@ -20,6 +20,7 @@ import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.audio.SoundOutput;
+import org.lumen.hdmi.TvEvents;
 import org.lumen.play6.VendorStart;
 import org.lumen.projector.ambient.AmbientLight;
 import org.lumen.projector.audio.Play6AudioPath;
@@ -218,7 +219,11 @@ public final class Play6Modules implements ProjectorModules {
             Hal.addConnectedListener(CecVendorWake::again);
         }));
         s.add(ModuleStep.of("CecPolicy", () -> CecPolicy.install(app, why -> LampStandby.exitForCec(app, why))));
-        // no Picture on all inputs here: the page is off on the Play 6 (menu.json)
+        // the picture values of every input: a stable signal or a picture mode event lets the input on screen take what a copy left for it
+        s.add(ModuleStep.of("ProjectorMenu.installInputs", () -> {
+            ProjectorMenu.installInputs(app);
+            TvEvents.add(ProjectorMenu::onTvEvent);
+        }));
         // connected hooks: the vendor's TV events, then the stock AI picture quality (scene 16 over AI)
         s.add(ModuleStep.of("GmpfTvEvents", GmpfTvEvents::install));
         s.add(ModuleStep.of("menu values", () -> Hal.addConnectedListener(ProjectorMenu::moved)));      // an open page has those of the vendor before
