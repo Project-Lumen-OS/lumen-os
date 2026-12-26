@@ -1,13 +1,27 @@
+import org.lumen.gradle.suite.KotlinJar
 import org.lumen.gradle.suite.SuiteKind.ADAPTER
 import org.lumen.gradle.suite.SuiteRun
 import org.lumen.gradle.suite.suites
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
-// The checks of packaging-tasks. That build compiles them and the type SuiteRun too, so it cannot run them as one.
+// The checks of packaging-tasks. That build makes the types KotlinJar and SuiteRun, so it cannot compile and run them with these itself.
 val contractLib = requireNotNull(gradle.gradleHomeDir).resolve("lib")
+// The JAR that the tasks of this project are registered from, not a second build of it.
+val contractTasks = files(buildscript.configurations.getByName("classpath"))
+val contractJar = layout.buildDirectory.file("classes/packaging-task-checks.jar")
+val compileContracts = tasks.register<KotlinJar>("compilePackagingTaskChecks") {
+    group = "verification"
+    description = "Compile the checks of the packaging contracts."
+    sources.from(fileTree("packaging-tasks/src/test/kotlin") { include("**/*.kt") })
+    libraries.from(contractTasks, fileTree(contractLib) { include("*.jar", "plugins/*.jar") })
+    friends.from(contractTasks)
+    moduleName.set("packaging-task-checks")
+    jar.set(contractJar)
+    maxHeapSize = "512m"
+}
 // Without the Gradle API on purpose: the contracts of an image also have to load in the JVM of a separate reader.
-val contractClasses = files(listOf("packaging-task-checks", "packaging-tasks").map { "packaging-tasks/build/classes/$it.jar" }, contractLib.resolve("kotlin-stdlib-2.4.10.jar"))
+val contractClasses = files(contractJar, contractTasks, contractLib.resolve("kotlin-stdlib-2.4.10.jar"))
 
 /** -P<name without Test>Case=id,id narrows it for diagnosis. */
 fun contractCheck(name: String, entry: String, about: String, classes: FileCollection = contractClasses, arguments: SuiteRun.() -> List<Any>) {
@@ -15,7 +29,7 @@ fun contractCheck(name: String, entry: String, about: String, classes: FileColle
     tasks.register<SuiteRun>(name) {
         group = "verification"
         description = about
-        dependsOn(gradle.includedBuild("packaging-tasks").task(":compilePackagingTaskChecks"))
+        dependsOn(compileContracts)
         classpath = classes
         mainClass.set(entry)
         maxHeapSize = "256m"

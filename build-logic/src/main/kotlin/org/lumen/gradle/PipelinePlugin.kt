@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle
 
-import java.io.File
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -16,9 +15,7 @@ class PipelinePlugin : Plugin<Project> {
     override fun apply(p: Project) {
         if (p != p.rootProject) throw GradleException("lumen.pipeline belongs to the root project")
         p.pluginManager.apply(BasePlugin::class.java)
-        val gsi = p.rootDir
-        val pr = p.providers
-        val out = pr.gradleProperty("lumen.out").getOrElse(File(gsi, "build/gradle").path)
+        val out = p.outputs()
 
         task(p, "models", "the model codes and the names users see (tools/devices/devices.py names)",
             listOf("python3", "-B", "tools/devices/devices.py", "names")).configure { group = "help" }
@@ -47,44 +44,37 @@ class PipelinePlugin : Plugin<Project> {
                 "network addresses, camera and microphone permissions, windows over a video. Part of check."
             guards.forEach { dependsOn(it) }
             dependsOn("guardGenerated")
-            // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt
-            // net-endpoints check: purpose, payload, switch; Lumen's servers exactly what No contact cuts)
-            if (p.findProject(":kt") != null) dependsOn(":kt:guardNetEndpoints")
-            // no Lumen app asks for a camera or a microphone without a reviewed row (kt sensor-perms check,
-            // tools/privacy/sensor_permissions.tsv)
-            if (p.findProject(":kt") != null) dependsOn(":kt:guardSensorPermissions")
-            // no window of Lumen may pull a video off its own plane (kt video-plane check)
-            if (p.findProject(":kt") != null) dependsOn(":kt:guardVideoPlane")
-            // every text that people read is there in every language, once, and written like the others, and every file that a document or a program names is there (kt texts check)
-            if (p.findProject(":kt") != null) dependsOn(":kt:guardTexts")
-            // the tables about every model are those that the files model.toml give
-            if (p.findProject(":image-plan") != null) dependsOn(":image-plan:modelTables")
-            // a plan forgets nothing, and a menu shows what the stock of the model has (ModelRules.kt)
-            if (p.findProject(":image-plan") != null) dependsOn(":image-plan:modelRules")
+            // A copy of a part of the tree for the test of one module has neither of the two projects.
+            if (p.findProject(":kt") != null) dependsOn(
+                // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt
+                // net-endpoints check: purpose, payload, switch; Lumen's servers exactly what No contact cuts)
+                ":kt:guardNetEndpoints",
+                // no Lumen app asks for a camera or a microphone without a reviewed row (kt sensor-perms check, tools/privacy/sensor_permissions.tsv)
+                ":kt:guardSensorPermissions",
+                // no window of Lumen may pull a video off its own plane (kt video-plane check)
+                ":kt:guardVideoPlane",
+                // every text that people read is there in every language, once, and written like the others, and every file that a document or a program names is there (kt texts check)
+                ":kt:guardTexts")
+            if (p.findProject(":image-plan") != null) dependsOn(
+                // the tables about every model are those that the files model.toml give
+                ":image-plan:modelTables",
+                // a plan forgets nothing, and a menu shows what the stock of the model has (ModelRules.kt)
+                ":image-plan:modelRules")
         }
-        AppReports.register(p, File(out))
-        HostSuites.register(p, File(out))
+        AppReports.register(p, out)
+        HostSuites.register(p, out)
         allGuards.configure { if (p.tasks.findByName("guardSuites") != null) dependsOn("guardSuites") }
-        val images = p.gradle.includedBuilds.firstOrNull { it.name == "image-plan" }
-        images?.let { build ->
-            for ((name, what) in ofImages) p.tasks.register(name) {
-                group = GROUP
-                description = what
-                dependsOn(build.task(":$name"))
-            }
-        }
+        // `check` and `checkAll` of image-plan have the same names, and Gradle runs a name in every project that has it.
         p.tasks.named("check").configure {
             group = GROUP
             description = "The fast checks: the guards of the tree, the JUnit and Robolectric tests of the modules and the checks of image-plan. No input from outside."
             dependsOn(allGuards)
-            images?.let { dependsOn(it.task(":check")) }
         }
         p.tasks.register("checkAll") {
             group = GROUP
             description = "Everything that this computer can check: check, mutation tests of the modules, and every script suite. What it lacks is named."
             dependsOn("check", "hostTests")
             if (p.tasks.findByName("hostSuites") != null) dependsOn("hostSuites", "mutantSuites", "simulations")
-            images?.let { dependsOn(it.task(":checkAll")) }
         }
         // every module's check joins it (HostTestPlugin, KotlinCliPlugin)
         p.tasks.register("moduleTests") {
@@ -110,15 +100,6 @@ class PipelinePlugin : Plugin<Project> {
     companion object {
         const val GROUP = "lumen"
 
-        /** The commands of the build in image-plan, so that nobody has to know where they are. */
-        private val ofImages = linkedMapOf(
-            "apps" to "Build all apps that go into the images. They are not signed.",
-            "app" to "Build one app: -Papp=<its name>.",
-            "storeApps" to "Build the apps of the Store that no image has: LumenAirPlay, which needs the NDK and the submodules.",
-            "image" to "Build the image of one model: -Pmodel=<code>. A model has one image for all of its stock versions. It is not signed.",
-            "images" to "Build the images of several models: -Pmodels=<code>,<code>, -Pfamily=, -Pbrand= or -Pall.",
-        )
-
         /** The programs that make files which are committed, with the word that only compares. Each one says how it writes them. The tables about the models are a task of image-plan. */
         private val generated = linkedMapOf(
             "Theme" to listOf("tools/theme/gen_theme.py", "--check"),
@@ -137,7 +118,7 @@ class PipelinePlugin : Plugin<Project> {
         fun task(p: Project, name: String, what: String, cmd: List<String>): TaskProvider<LumenTask> =
             p.tasks.register(name, LumenTask::class.java) {
                 description = what
-                gsi.set(p.rootDir)
+                root.set(p.rootDir)
                 command.set(cmd)
             }
 

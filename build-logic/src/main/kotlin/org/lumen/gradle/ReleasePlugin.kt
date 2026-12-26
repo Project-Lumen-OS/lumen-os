@@ -26,7 +26,7 @@ class ReleasePlugin : Plugin<Project> {
         for (step in steps) p.tasks.register(step.name, LumenTask::class.java) {
             group = "release"
             description = step.what
-            gsi.set(p.rootDir)
+            root.set(p.rootDir)
             val given = step.properties.mapNotNull { name -> p.providers.gradleProperty(name).orNull?.takeIf { it.isNotBlank() }?.let { name to it } }.toMap()
             command.set(step.command(given))
             val refusal = step.refusal(given)

@@ -484,7 +484,7 @@ object HostSuites {
             description = "${s.kind}: ${s.command.joinToString(" ")}"
             val hand = s.kind == "hand"
             val given = mutableMapOf("PATH" to path, "JAVA_HOME" to java, "LANG" to "C.UTF-8", "PYTHONDONTWRITEBYTECODE" to "1")
-            if (hand || "sdk" in s.needs) given += mapOf("ANDROID_HOME" to sdk, "ANDROID_SDK" to sdk)
+            if (hand || "sdk" in s.needs) given["ANDROID_HOME"] = sdk
             if (!hand && "sdk" in s.needs) tools.from(p.fileTree("$sdk/build-tools") { include("*/source.properties") }) // which versions are there
             if (hand || "tool:kt" in s.needs) { tools.from(kt); given["LUMEN_KT_LIB"] = kt.dir.path }
             if (hand) {

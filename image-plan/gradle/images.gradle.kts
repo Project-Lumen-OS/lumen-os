@@ -74,8 +74,6 @@ class ImageRequest {
     val own: File? = imagePlace("base")
     /** What came back from the signing computer for the order of signOrder. Without it the image is an unsigned one. */
     val signed: File? = imagePlace("signedFiles")
-
-    init { require(imageWord("stock") == null && !imageFlag("allStocks")) { "BLOCKED: a model has one image for all of its stocks, so -Pstock and -PallStocks are no words here" } }
     val models: List<String> = imageWord("model")?.let { listOf(selection.one(it)) }
         ?: selection.many(imageWord("models"), imageWord("family"), imageWord("brand"), imageFlag("all"))
     private fun column(text: String, key: String, name: String): String? = text.lines().map { it.split('\t') }.let { rows -> rows.firstOrNull { name in it }?.indexOf(name)?.let { at -> rows.firstOrNull { it.first() == key }?.getOrNull(at) } }

@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle
 
-import java.io.File
 import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -12,22 +11,20 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 /**
- * lumen.kotlin-cli: the Kotlin command line of our own tools (tools/kt), the home of the Python
- * tools phase 9 ports that shell scripts and CI call (build tooling becomes tasks of this plugin build instead).
+ * lumen.kotlin-cli: the Kotlin command line of our own tools (tools/kt), for what shell scripts and CI call too. What only
+ * the build calls is a task here.
  *  - Kotlin of the Gradle's embedded version (the compiler build-logic already uses), JVM 17 bytecode, warnings are
  *    errors; an application (`./gradlew :kt:installDist`, launcher tools/kt/kt);
  *  - JUnit 5 + Truth under src/test/kotlin, one `FAIL Class.method: message` line per failed test (as lumen.host-test),
  *    part of check and of the host-test lane (./gradlew hostTests);
- *  - outputs in build/gradle/<project> of the tree, or -Plumen.out=DIR, never in a source folder.
+ *  - outputs in the folder of the project below [outputs], never in a source folder.
  */
 class KotlinCliPlugin : Plugin<Project> {
     override fun apply(p: Project) {
         p.pluginManager.apply("org.jetbrains.kotlin.jvm")
         p.pluginManager.apply(ApplicationPlugin::class.java)
 
-        val out = p.providers.gradleProperty("lumen.out").orNull
-        val base = if (out != null) File(out) else File(p.rootDir, "build/gradle")
-        p.layout.buildDirectory.set(File(base, p.name))
+        p.layout.buildDirectory.set(p.outputs().resolve(p.name))
 
         p.extensions.getByType(JavaPluginExtension::class.java).apply {
             sourceCompatibility = JavaVersion.VERSION_17

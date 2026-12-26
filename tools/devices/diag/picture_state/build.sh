@@ -3,13 +3,13 @@
 # build.sh: compiles PictureState.java into picture_state.jar (a dex jar for app_process) next to it.
 #   sh tools/devices/diag/picture_state/build.sh [OUT.jar]
 # Needs a JDK 17+ (javac on PATH or JAVA_HOME) and d8 of the Android SDK build tools
-# (BUILD_TOOLS, default $ANDROID_SDK/build-tools/36.0.0). The jar is a build product and is not in git.
+# (BUILD_TOOLS, default $ANDROID_HOME/build-tools/36.0.0). The jar is a build product and is not in git.
 set -eu
 H=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$H/../../../.." && pwd)
 OUT=${1:-$H/picture_state.jar}
-ANDROID_SDK=${ANDROID_SDK:-$HOME/Library/Android/sdk}
-BUILD_TOOLS=${BUILD_TOOLS:-$ANDROID_SDK/build-tools/36.0.0}
+ANDROID_HOME=${ANDROID_HOME:-$HOME/Library/Android/sdk}
+BUILD_TOOLS=${BUILD_TOOLS:-$ANDROID_HOME/build-tools/36.0.0}
 [ -n "${JAVA_HOME:-}" ] && PATH=$JAVA_HOME/bin:$PATH
 HEADERS=${HEADERS_JAR:-$G/apps/sdk/framework-full-headers.jar}
 [ -f "$HEADERS" ] || { echo "build.sh: no $HEADERS" >&2; exit 1; }

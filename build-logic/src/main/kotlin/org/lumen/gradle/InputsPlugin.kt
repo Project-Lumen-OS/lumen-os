@@ -37,7 +37,7 @@ class InputsPlugin : Plugin<Project> {
         val given = p.providers
         fun directory(name: String) = given.gradleProperty(name).filter { it.isNotBlank() }.map { root.resolve(it) }
         val kept = InputStore.cache(System.getenv("LUMEN_CACHE"), System.getProperty("user.home"))
-        val out = File(given.gradleProperty("lumen.out").getOrElse(File(root, "build/gradle").path))
+        val out = p.outputs()
         val sdkPlace = AndroidSdk.place(given.gradleProperty("androidSdk").orNull, System::getenv, kept)
 
         p.tasks.withType(StoreTask::class.java).configureEach {

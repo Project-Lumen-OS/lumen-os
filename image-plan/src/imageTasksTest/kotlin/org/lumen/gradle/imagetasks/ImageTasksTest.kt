@@ -159,7 +159,6 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         refused("imageRefused", "BLOCKED: say which image: -Pmodel=g0111", "image")
         refused("imageRefused", "BLOCKED: image makes one image and needs -Pmodel", "image", "-Pmodels=g0111,g0058")
         refused("imageRefused", "BLOCKED: the registry has no model g9999", "image", "-Pmodel=g9999")
-        refused("imageRefused", "BLOCKED: a model has one image for all of its stocks", "image", "-Pmodel=g0111", "-Pstock=v1.3.38")
         refused("imageRefused", "BLOCKED: -PbuildId=yyyyMMddHHmm required, because Git says no commit of this checkout", "image", "-Pmodel=g0111", change = mapOf("buildId" to null))
         refused("imageRefused", "/none is no directory", "image", "-Pmodel=g0111", change = mapOf("signedFiles" to "${checkout.root}/none"))
         refused("imageOrder", "BLOCKED: there is no apps.tsv in", "image", "-Pmodel=g0111", change = mapOf("lumenApps" to "${checkout.root}"))

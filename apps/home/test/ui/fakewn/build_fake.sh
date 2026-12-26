@@ -9,7 +9,7 @@ set -eu
 OUT=$1
 S=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$S/../../../../.." && pwd)
-BT=$ANDROID_SDK/build-tools/36.0.0; AJ=$ANDROID_SDK/platforms/android-34/android.jar
+BT=$ANDROID_HOME/build-tools/36.0.0; AJ=$ANDROID_HOME/platforms/android-34/android.jar
 B=$OUT/fakewn
 rm -rf "$B"; mkdir -p "$B/classes" "$B/dex"
 cat > "$B/AndroidManifest.xml" <<EOM

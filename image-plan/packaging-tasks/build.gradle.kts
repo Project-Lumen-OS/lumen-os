@@ -7,7 +7,8 @@ import java.util.HexFormat
 import java.util.jar.JarFile
 
 // Task types for the last steps around one EROFS image: parameters, path separation, metadata and receipts. And the one of a suite.
-// Compiled with the pinned distribution, like the planner. Applying them registers nothing by itself.
+// Compiled with the pinned distribution, like the planner. Applying them registers nothing by itself. Their checks are compiled in ../gradle/packaging-gates.gradle.kts, with
+// the type KotlinJar that is made here.
 plugins { base }
 group = "org.lumen.gradle"
 version = "1"
@@ -94,68 +95,25 @@ val packagingTasksElements = configurations.create("packagingTasksElements") {
 }
 artifacts.add(packagingTasksElements.name, compile.map { archive.get().asFile }) { builtBy(compile) }
 
-
-// Value checks of the packaging contracts. Not on the classpath of any packaging task. gradle/packaging-gates.gradle.kts of image-plan runs them.
-val checkSources = fileTree("src/test/kotlin") { include("**/*.kt") }
-val checkArchive = layout.buildDirectory.file("classes/packaging-task-checks.jar")
-val compileChecks = tasks.register<JavaExec>("compilePackagingTaskChecks") {
-    group = "verification"
-    description = "Compile the checks of the packaging contracts."
-    val cp = files(compile.map { archive.get().asFile }, api)
-    inputs.files(checkSources).withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.files(cp).withNormalizer(ClasspathNormalizer::class.java)
-    // Everything the compiler reads, checked on every invocation and before any reuse. No absolute paths in the key.
-    fun rawCheckInputs(): String {
-        val jdk = javaLauncher.get().metadata
-        val src = checkSources.files.sortedBy { it.path }
-        val jars = compiler + cp.files + jdk.installationPath.file("lib/modules").asFile.canonicalFile
-        require(src.isNotEmpty() && (src + jars).all { it.canonicalFile == it && Files.isRegularFile(it.toPath(), NOFOLLOW_LINKS) }) {
-            "BLOCKED: missing or linked packaging check input"
-        }
-        val rows = src.map { "${fileSha256(it)}  ${it.relativeTo(projectDir).invariantSeparatorsPath}" } +
-            jars.map { "${fileSha256(it)}  ${it.name}" }
-        return rows.joinToString("\n", "${jdk.javaRuntimeVersion}\n")
-    }
-    // Read once, when Gradle computes the key. The compilation is then held to exactly that value.
-    val key = objects.property<String>().value(providers.provider { rawCheckInputs() })
-    key.finalizeValueOnRead()
-    inputs.property("rawInputs", key)
-    doLast { require(rawCheckInputs() == key.get()) { "BLOCKED: packaging check input changed during compilation" } }
-    outputs.file(checkArchive)
-    classpath = files(compiler)
-    mainClass.set("org.jetbrains.kotlin.cli.jvm.K2JVMCompiler")
-    // JAR entries carry the time zone of the compiler process: one zone everywhere, as for plan.jar.
-    jvmArgs("-Duser.timezone=UTC")
-    maxHeapSize = "512m"
-    doFirst {
-        args("-no-stdlib", "-no-reflect", "-jvm-target", "21", "-Werror", "-module-name", "packaging-task-checks",
-            "-classpath", cp.asPath, "-Xfriend-paths=${archive.get().asFile.absolutePath}", "-d", checkArchive.get().asFile.absolutePath)
-        args(checkSources.files.sortedBy { it.path }.map { it.absolutePath })
-    }
-}
 // A JAR edited in place, even with its size and mtime kept, is compiled again and not reused. The seal is written last,
-// after every other check of the compilation. compileChecks reads packaging-tasks.jar only after it has passed here.
-listOf(compile to archive, compileChecks to checkArchive).forEach { (task, jar) ->
-    task.configure {
-        val seal = layout.buildDirectory.file("tmp/$name/jar.sha256")
-        outputs.file(seal)
-        outputs.upToDateWhen {
-            val (built, saved) = listOf(jar, seal).map { it.get().asFile }
-            // A missing one is seen by Gradle itself, which may then take both from a build cache.
-            listOf(built, saved).any { !Files.isRegularFile(it.toPath(), NOFOLLOW_LINKS) } || saved.readText() == fileSha256(built)
-        }
-        // As for KotlinJar: the key has all bytes and no place, and options injected into the compiler are not in it.
-        outputs.cacheIf("a function of rawInputs and this script") {
-            environment.keys.none { it in setOf("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS") || it.startsWith("LD_") }
-        }
-        // The same bytes for a third of the processor time: the compiler is done before the second compiler of the JVM pays off.
-        // The code cache as large as usual: with one compiler the JVM takes 48 MB, and a large module fills them.
-        jvmArgs("-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-XX:ReservedCodeCacheSize=240m")
-        doFirst {
-            require(listOf(jar, seal).none { Files.isSymbolicLink(it.get().asFile.toPath()) }) { "BLOCKED: linked compiler output" }
-        }
-        doLast { seal.get().asFile.writeText(fileSha256(jar.get().asFile)) }
+// after every other check of the compilation.
+compile.configure {
+    val seal = layout.buildDirectory.file("tmp/$name/jar.sha256")
+    outputs.file(seal)
+    outputs.upToDateWhen {
+        val (built, saved) = listOf(archive, seal).map { it.get().asFile }
+        // A missing one is seen by Gradle itself, which may then take both from a build cache.
+        listOf(built, saved).any { !Files.isRegularFile(it.toPath(), NOFOLLOW_LINKS) } || saved.readText() == fileSha256(built)
     }
+    // As for KotlinJar: the key has all bytes and no place, and options injected into the compiler are not in it.
+    outputs.cacheIf("a function of rawInputs and this script") {
+        environment.keys.none { it in setOf("JAVA_TOOL_OPTIONS", "JDK_JAVA_OPTIONS", "_JAVA_OPTIONS") || it.startsWith("LD_") }
+    }
+    // The same bytes for a third of the processor time: the compiler is done before the second compiler of the JVM pays off.
+    // The code cache as large as usual: with one compiler the JVM takes 48 MB, and a large module fills them.
+    jvmArgs("-XX:TieredStopAtLevel=1", "-XX:+UseSerialGC", "-XX:ReservedCodeCacheSize=240m")
+    doFirst {
+        require(listOf(archive, seal).none { Files.isSymbolicLink(it.get().asFile.toPath()) }) { "BLOCKED: linked compiler output" }
+    }
+    doLast { seal.get().asFile.writeText(fileSha256(archive.get().asFile)) }
 }
-// This one asks its script while it runs. With a word about it a build keeps no configuration and goes on, without one it fails.
-compileChecks.configure { notCompatibleWithConfigurationCache("asks its script while it runs") }

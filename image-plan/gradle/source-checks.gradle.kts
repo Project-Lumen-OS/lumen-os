@@ -34,7 +34,7 @@ fun Task.requireGates(names: Collection<String>) {
     require(names.isNotEmpty() && everySuite.containsAll(names))
     // Every suite names its diagnostic selection <suite>Case.
     require(providers.gradlePropertiesPrefixedBy("").get().keys.none { it.endsWith("Case") }) { "BLOCKED: no narrowing required suites" }
-    require(generateSequence(gradle) { it.parent }.all { it.startParameter.excludedTaskNames.isEmpty() }) { "BLOCKED: no excluded tasks" }
+    require(gradle.startParameter.excludedTaskNames.isEmpty()) { "BLOCKED: no excluded tasks" }
     dependsOn(names)
     demandGates(this) { names }
     doLast {

@@ -47,7 +47,6 @@ The compiled code that the Play 6 has beside six packages is made from the packa
 | `layer/bases.tsv` `bases/<name>/` | the three Android bases and the records about each: every node, what it was built from, what proves it, which files may have capabilities |
 | `layer/signing.tsv` | which key takes the place of which certificate, and where its public certificate lies |
 | `reviews.tsv` | what a person has looked at for each model |
-
 | `published/` | the version codes that went out, and what a release may lack against the one before |
 | `src/main/kotlin/org/lumen/imageplan/Reviewed.kt` | the digests of the reviewed tables. `reviewedReport` writes it |
 
@@ -133,7 +132,8 @@ It needs the Android SDK and `framework-headers.jar`, see [docs/ENVIRONMENT.md](
 | --- | --- |
 | `androidPlatform` | what javac sees: the `java.base` of Android, and `hidden-api.jar` with the classes of `apps/hidden-api.txt` out of `framework-headers.jar`. An app that needs another hidden class of Android gets it by a line there |
 | `appRules` | nothing. It asks the sources before a package is made of them, see below |
-| `code<key>` | the classes and the resources of an app. The Projectors of models with the same `projector` in `registry.toml` share theirs and differ only in their assets |
+| `resources<key>` | the compiled resources of an app and its classes `R`. A translation changes no name in them, so nothing compiles the classes of the app again |
+| `code<key>` | the classes of an app. The Projectors of models with the same `projector` in `registry.toml` share theirs, and their resources, and differ only in their assets |
 | `package<key>` | the package: resources, assets and classes, aligned |
 | `gmsProps` | the [Google sign-in helper](../lineage/gmsprops/README.md) of the images for both processors, compared with its recorded SHA-256 |
 | `nativeAirPlay` | the library of LumenAirPlay for both processors, out of the submodules in `apps/third_party`, with the NDK r29 of `android-sdk.lock` |

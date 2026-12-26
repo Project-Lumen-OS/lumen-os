@@ -71,10 +71,10 @@ tasks.register("ciFast") {
         refuseNarrowing()
         cloneGates.get()
     })
-    require(generateSequence(gradle) { it.parent }.none { it.startParameter.isContinueOnFailure }) {
+    require(!gradle.startParameter.isContinueOnFailure) {
         "BLOCKED: a rejected common input must stop all its consumers"
     }
-    require(generateSequence(gradle) { it.parent }.all { it.startParameter.excludedTaskNames.isEmpty() }) { "BLOCKED: no excluded tasks" }
+    require(gradle.startParameter.excludedTaskNames.isEmpty()) { "BLOCKED: no excluded tasks" }
     doLast {
         val gates = cloneGates.get()
         for (id in gates) {
@@ -190,7 +190,7 @@ tasks.register("checkAll") {
         "With -PcheckAllStrict=true, as before a release, nothing may be left out and no kept answer counts."
     val own = this
     dependsOn(providers.provider {
-        require(generateSequence(gradle) { it.parent }.all { it.startParameter.excludedTaskNames.isEmpty() }) { "BLOCKED: no excluded tasks" }
+        require(gradle.startParameter.excludedTaskNames.isEmpty()) { "BLOCKED: no excluded tasks" }
         require(!checkAllStrict.get() || checkAllPlan.left.isEmpty()) { "BLOCKED: checkAllStrict leaves nothing out, and here is missing\n${checkAllPlan.left.joinToString("\n")}" }
         checkAllPlan.runs
     })
@@ -198,7 +198,7 @@ tasks.register("checkAll") {
     gradle.taskGraph.whenReady {
         if (!hasTask(own)) return@whenReady
         // With --dry-run no task comes to an end, and what would be left out is known already.
-        if (generateSequence(gradle) { it.parent }.any { it.startParameter.isDryRun }) checkAllPlan.left.forEach { logger.lifecycle("CHECKALL $it") }
+        if (gradle.startParameter.isDryRun) checkAllPlan.left.forEach { logger.lifecycle("CHECKALL $it") }
         else checkAllEnds.get().follow(checkAllPlan, own.project.buildTreePath.trimEnd(':') + ":")
     }
     doLast {

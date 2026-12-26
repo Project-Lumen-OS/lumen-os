@@ -8,7 +8,7 @@
 # drops it), the new notice (the card window), its time, a replacing notice, the card window's flags. Screens in
 # OUT/<locale>/*.png, verdicts in OUT/RESULT.txt (card pixels of exactly the card colour = full opacity). An image
 # whose platform key is the repo's test key grants INTERNAL_SYSTEM_WINDOW: the trusted card, as on the projectors;
-# any other image gives the touchable card. Env: ADB, PY (a python with PIL), ANDROID_SDK, JAVA_HOME.
+# any other image gives the touchable card. Env: ADB, PY (a python with PIL), ANDROID_HOME, JAVA_HOME.
 set -u
 G=$(cd "$(dirname "$0")/../../../../.." && pwd)
 # an emulator suite: without a serial it is skipped (exit 77, the runner of the suites says SKIP), never red

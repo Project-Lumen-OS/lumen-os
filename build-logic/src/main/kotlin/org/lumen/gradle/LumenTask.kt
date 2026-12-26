@@ -13,14 +13,13 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.TaskAction
 
 /**
- * A step that runs one of the existing engines (a Python or shell script of the tree) unchanged, from the gsi tree, with every line of
- * its output shown: the Gradle task is the entry point, the script stays the implementation until a port pays off.
- * Never up to date: each run is the engine's own run (the engines keep their own caches).
+ * A step that is a program of the tree in Python or shell. It runs in the checkout, and every line that it says is shown.
+ * Never up to date: Gradle does not know what such a program reads.
  */
 abstract class LumenTask : DefaultTask() {
-    /** The gsi tree (the root project folder). */
+    /** The checkout. */
     @get:Internal
-    abstract val gsi: Property<File>
+    abstract val root: Property<File>
 
     @get:Input
     abstract val command: ListProperty<String>
@@ -41,17 +40,17 @@ abstract class LumenTask : DefaultTask() {
     fun run() {
         val cmd = command.get()
         logger.lifecycle("> " + cmd.joinToString(" "))
-        val rc = started(cmd, gsi.get(), output.orNull)
+        val rc = started(cmd, root.get(), output.orNull)
         if (rc != 0) throw GradleException("$name: ${cmd[minOf(2, cmd.size - 1)]} exited $rc")
     }
 
-    /** Runs cmd in dir with the build's environment and the tool paths of [Host]; every line to stdout and, when given, to `copy`. */
+    /** Runs cmd in dir with the build's environment, and with the JDK of this build if it names none; every line to stdout and, when given, to `copy`. */
     private fun started(cmd: List<String>, dir: File, copy: File?): Int {
         val pb = ProcessBuilder(cmd).directory(dir).redirectErrorStream(true)
         // the client's environment, as the Gradle daemon sees it
         pb.environment().clear()
         pb.environment().putAll(System.getenv())
-        pb.environment().putAll(Host.toolEnv())
+        pb.environment().putIfAbsent("JAVA_HOME", System.getProperty("java.home"))
         pb.environment().putAll(environment.get())
         val p = pb.start()
         copy?.parentFile?.mkdirs()

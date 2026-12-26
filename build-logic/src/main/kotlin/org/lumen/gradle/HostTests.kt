@@ -27,21 +27,17 @@ import org.gradle.process.CommandLineArgumentProvider
 /**
  * lumen.host-test: one module's host tests (docs/TESTING.md).
  *  - the project folder is the module's test/ folder; JUnit 5 tests live in test/java (package folders), the classes
- *    under test are picked from the module's src/ (and the shared modules it compiles with) by the module's build
- *    script, the same files and classpath its old run.sh compiled;
+ *    under test are picked from the module's src/ (and the shared modules it compiles with) by the module's build script;
  *  - JUnit 5 (Jupiter) + Truth, no other assertion library;
- *  - outputs in build/gradle/<module> of the tree, or -Plumen.out=DIR (a scratch tree's run.sh), never in a source
- *    folder: the release gates hash apps/ and must never see a Gradle file;
- *  - a failed test prints one `FAIL Class.method: message` line, as the old harnesses did.
+ *  - outputs in the folder of the module below [outputs], never in a source folder;
+ *  - a failed test prints one `FAIL Class.method: message` line, which the script suites look for ([RunSuite]).
  */
 class HostTestPlugin : Plugin<Project> {
     override fun apply(p: Project) {
         p.pluginManager.apply(JavaPlugin::class.java)
         p.extensions.create("lumen", LumenExtension::class.java, p)
 
-        val out = p.providers.gradleProperty("lumen.out").orNull
-        val base = if (out != null) File(out) else File(p.rootDir, "build/gradle")
-        p.layout.buildDirectory.set(File(base, p.name))
+        p.layout.buildDirectory.set(p.outputs().resolve(p.name))
 
         val ss = p.extensions.getByType(SourceSetContainer::class.java)
         val main = ss.getByName(SourceSet.MAIN_SOURCE_SET_NAME)
@@ -101,7 +97,7 @@ class HostTestPlugin : Plugin<Project> {
  * The `lumen` block of a module's test/build.gradle.kts: where the module and the tree are, and the files a test JVM reads.
  */
 open class LumenExtension(private val project: Project) {
-    /** The gsi tree (the root of the test build). */
+    /** The checkout. */
     val gsi: File get() = project.rootDir
 
     /** The module folder: the parent of the test/ project folder (apps/core/lumen-signal). */
@@ -136,7 +132,7 @@ open class LumenExtension(private val project: Project) {
     val projector: List<File> get() = File(gsi, "apps/LumenProjector").let { app -> listOf(app.resolve("core")) + app.resolve("parts").listFiles { file -> file.isDirectory }!!.sorted() }
 
     /**
-     * `-Dlumen.gsi=<tree>` for tests that read files of the tree (where an old harness took "$G" as args[0]);
+     * `-Dlumen.gsi=<the checkout>` for tests that read files of the tree;
      * `reads`: the files and folders it reads, relative to the tree, so a change of them reruns the test and an
      * unchanged tree may come from the build cache. Name every path the test opens.
      */

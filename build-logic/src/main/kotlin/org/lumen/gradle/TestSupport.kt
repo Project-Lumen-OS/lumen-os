@@ -40,7 +40,7 @@ abstract class FileArg : CommandLineArgumentProvider {
 }
 
 /**
- * `-Dkey=<the gsi tree>` for a test that reads files of the tree (an old harness's args[0] = "$G"): the tree's path is
+ * `-Dkey=<the checkout>` for a test that reads files of the tree: the tree's path is
  * not an input (the result stays cacheable across checkouts), the files the module names are, by content.
  */
 abstract class TreeArg : CommandLineArgumentProvider {
@@ -71,7 +71,7 @@ fun tmpDirArgs(): List<String> = System.getenv("TMPDIR")?.takeIf { it.isNotEmpty
     ?.let { listOf("-Djava.io.tmpdir=$it") } ?: emptyList()
 
 /**
- * The old harnesses' report lines for the kits that read them (the runner of the suites takes a suite's last line, the
+ * The report lines of the tests, which the script suites read as well (the runner of the suites takes a suite's last line, the
  * mutators the FAIL lines): `FAIL Class.method: message` per failed test, then one line per test task,
  * `ok   :module:test 52 tests` or `FAIL :module:test 1 of 52 tests failed`.
  * A class that was started and ran no test at all is an error: JUnit calls it a good one, and nothing else would say it.
