@@ -1,8 +1,7 @@
 # What no image may be
 
-One policy for the images of all models. The build asks it of the finished tree of every image, and `release/ota/image_policy.py` asks it of the bytes of the finished image,
-EROFS or ext4. The two programs share nothing but the tables here and their cases, so a mistake in one of them does not let an image through. No row of a recipe
-starts the policy, so no recipe can lose it, and a new model has it from the first day.
+One policy for the images of all models. The build asks it of the finished tree of every image, and every step of a release asks it once more of the bytes of the finished and signed image,
+EROFS or ext4. No row of a recipe starts the policy, so no recipe can lose it, and a new model has it from the first day.
 
 Which file an image has, with which owner, mode and label, is no question of the policy. That is said by the [plan](../layer/FORMAT.md) of the model and by its review.
 
@@ -45,12 +44,12 @@ It decides what a rule has to ask. The sources are `init/property_service.cpp` a
 
 ## What is said
 
-Both programs write the same line for the same fault, and all faults at once:
+A fault has one line, and all faults are named at once:
 
     POLICY adb-key g0130 1.0.10-beta42 /system/system_ext/etc/build.prop:17 "ro.adb.secure=0", wanted 1: adb asks for the key of a computer. ... (image-plan/policy/rules.tsv line 3)
 
 ```sh
 ./gradlew :image-plan:imagePolicyTest                              # the tables, the cases, and the property files of every recipe on an open base
 ./gradlew matrixStage -Pall                                        # the finished tree of every model, needs the bases
-python3 -B release/ota/image_policy.py --model g0130 system.img    # one finished image
+./gradlew checkImage -Pmodel=g0130 -Pimage=<system.img>            # one finished image, with everything else that a release asks of it
 ```
