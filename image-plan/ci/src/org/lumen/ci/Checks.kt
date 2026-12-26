@@ -53,6 +53,8 @@ fun main() {
 private fun checkWorkflow(text: String) {
     val code = text.lines().filterNot { it.trim().startsWith("#") }.joinToString("\n")
     check("\"on\":\n  pull_request:\n  push:\n    branches: [main]\n" in code && "\npermissions:\n  contents: read\njobs:\n" in code) { "check.yml has another trigger or another permission" }
+    // In one group for all of main GitHub would drop a run that waits as soon as the next commit comes, and no beta could be made of that commit, see checked.sh.
+    check("\nconcurrency:\n  group: check-\${{ github.event_name == 'pull_request' && github.ref || github.sha }}\n  cancel-in-progress: \${{ github.event_name == 'pull_request' }}\n" in code) { "a commit of main could lose its run" }
     // A word of the form is inputs.<name>. The file 'inputs.lock' is none.
     check(listOf("secrets", ": write", "pull_request_target", "self-hosted", "workflow_run").none(code::contains) && !Regex("(?<!')\\binputs\\.").containsMatchIn(code)) { "check.yml takes a value from outside or asks for more than it needs" }
     val jobs = Yaml.read("jobs:\n" + code.substringAfter("\njobs:\n"))["jobs"] as Map<String, Map<String, Any>>

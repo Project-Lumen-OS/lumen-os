@@ -28,7 +28,7 @@ An Android base is never built there, and no image. The guards and a few checks 
 
 For this a task must not read what it has not declared. The tests that are scripts and the suites of image-plan get a copy with the declared files alone, so a file that nobody has declared is not there ([TESTING.md](TESTING.md#tests-that-are-scripts)).
 
-**`main` believes no kept answer.** It restores no results of tasks, and its Gradle gets `--rerun-tasks`. So each commit of `main` is asked everything, and an answer that was kept by mistake is seen there at the latest. Only `main` writes the caches. `ciContracts` holds the workflow to all of this. The images of a beta or a stable are only made of a commit whose `check` on `main` has ended well.
+**`main` believes no kept answer.** It restores no results of tasks, and its Gradle gets `--rerun-tasks`. So whatever is pushed to `main` is asked everything, also when the next push comes while its run is still going, and an answer that was kept by mistake is seen there at the latest. Only `main` writes the caches. `ciContracts` holds the workflow to all of this. The images of a beta or a stable are only made of a commit whose `check` on `main` has ended well.
 
 ## On the computers of the project
 

@@ -3,6 +3,7 @@ name: check
 #
 # What a change needs is decided by the inputs of the Gradle tasks and by nothing here: every row runs for every pull request, and a task whose inputs are those of main takes its
 # answer from the cache that main has left. So a word in a document compiles nothing, and a change of build-logic, which is an input of every task, asks everything again.
+# A new commit of a pull request ends the run of the one before. Each commit that main gets has a run to its end, because a beta or a stable is made only of such a one.
 # main itself believes no cache: it reads none, and --rerun-tasks would not take from one. It leaves its results for the pull requests, and alone writes them.
 # A merge wants the checks tree, images and host-tests by these names. The last one stands for all rows.
 "on":
@@ -10,7 +11,7 @@ name: check
   push:
     branches: [main]
 concurrency:
-  group: check-${{ github.ref }}
+  group: check-${{ github.event_name == 'pull_request' && github.ref || github.sha }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 permissions:
   contents: read

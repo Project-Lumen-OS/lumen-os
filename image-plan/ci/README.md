@@ -15,6 +15,8 @@ The Kotlin behind the workflows: the plan of a run, what one job hands to the ne
 | `release.sh` | the programs of a stage, behind the task `imageStage` |
 | `seed.sh` | the downloads of Gradle for a job with an empty home |
 | `shared.init.gradle.kts` | the caches of the workflows and the count of their tasks |
+| `image-run.gradle.kts`, `local.gradle.kts` | the tasks of a run, and the checks and the rehearsal of the workflows on one's own computer |
+| `private-words.tsv` | what looks like a private word in this repository and is none |
 | `live-starts.tsv`, `live-published.tsv`, `stable-admitted.tsv` | what Lumen Live may start, what its catalogue offers, which models may become stable |
 
 `ciFast` is what GitHub asks of image-plan: everything that `check` asks, and two checks on control trees. A repeat needs a new `-PtreeRun` or none. `CASE synthetic` lines are planted faults and say nothing about a model.
