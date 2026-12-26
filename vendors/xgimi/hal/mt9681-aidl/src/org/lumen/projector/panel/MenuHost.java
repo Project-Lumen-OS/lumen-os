@@ -15,6 +15,7 @@ import org.lumen.audio.SoundOutput;
 import org.lumen.hal.HashRule;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Mt9681Keys;
 import org.lumen.projector.Mt9681Parts;
@@ -63,7 +64,7 @@ public final class MenuHost {
     public static Executor mainThread() { return MAIN::post; }
 
     /** The adapter on the menu's HAL thread with the Android side of this app. */
-    public static org.lumen.menu.ProjectorFeatures newFeatures(Context app) {
+    public static ProjectorFeatures newFeatures(Context app) {
         return new Mt9681Features(new Clients(), SystemProperties::set, Unit.model(),
                 SystemProperties.get(HashRule.FIRMWARE_PROP, ""), HAL, MAIN::post, new AndroidSide(app),
                 MenuController.profile(app).options(FeatureId.EYE));      // the eye switch or its modes: the menu layer
@@ -119,7 +120,7 @@ public final class MenuHost {
             return all;
         }
 
-        @Override public org.lumen.menu.ProjectorFeatures.LensPositions lens() { return Mt9681Parts.lens(app); }
+        @Override public ProjectorFeatures.LensPositions lens() { return Mt9681Parts.lens(app); }
 
         @Override public NarrowLight narrowLight() { return Mt9681Parts.narrowLight(); }
 
@@ -168,7 +169,7 @@ public final class MenuHost {
          * remote or the motors, while an auto keystone runs, or while a motor whose stop got lost may still run.
          */
         @Override public String lensBusy() {
-            return GeometryOwner.taken() ? org.lumen.menu.ProjectorFeatures.LensPositions.SCREEN_OPEN : null;
+            return GeometryOwner.taken() ? ProjectorFeatures.LensPositions.SCREEN_OPEN : null;
         }
 
         @Override public java.util.Set<String> lensMotors() { return ModelMenu.of(Unit.model()).lensMotors(); }
@@ -177,7 +178,7 @@ public final class MenuHost {
         @Override public Result lensStep(String motor, String dir, int steps) {
             Object run = new Object();
             if (!GeometryOwner.take(GeometryOwner.Tool.STEPS, run)) {
-                return Result.refused(org.lumen.menu.ProjectorFeatures.LensPositions.SCREEN_OPEN, null);
+                return Result.refused(ProjectorFeatures.LensPositions.SCREEN_OPEN, null);
             }
             try {
                 return steps(motor, dir, steps);
@@ -187,9 +188,9 @@ public final class MenuHost {
         }
 
         private static Result steps(String motor, String dir, int steps) {
-            if (org.lumen.menu.ProjectorFeatures.LensSteps.FOCUS.equals(motor)) {
-                int d = org.lumen.menu.ProjectorFeatures.LensSteps.NEAR.equals(dir) ? GeometryHal.FOCUS_NEAR
-                        : org.lumen.menu.ProjectorFeatures.LensSteps.FAR.equals(dir) ? GeometryHal.FOCUS_FAR : -1;
+            if (ProjectorFeatures.LensSteps.FOCUS.equals(motor)) {
+                int d = ProjectorFeatures.LensSteps.NEAR.equals(dir) ? GeometryHal.FOCUS_NEAR
+                        : ProjectorFeatures.LensSteps.FAR.equals(dir) ? GeometryHal.FOCUS_FAR : -1;
                 if (d < 0) return Result.failed(null);
                 return Focuser.pulse(d, steps) == steps ? Result.done(null) : Result.failed(null);
             }

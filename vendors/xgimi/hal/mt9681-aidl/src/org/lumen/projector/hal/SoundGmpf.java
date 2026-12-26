@@ -15,7 +15,7 @@ public final class SoundGmpf extends Gmpf implements SoundHal {
 
     @Override public void soundEffectSet(int mode) throws RemoteException {
         if (!SoundSequences.isStockSoundMode(mode)) {
-            throw new IllegalArgumentException("setSoundeffect " + mode + " is not a stock SoundEnum value of the X50 list");
+            throw new IllegalArgumentException("setSoundeffect " + mode + " is not a sound mode of the stock");
         }
         call(GmpfCall.SET_SOUNDEFFECT, p -> p.writeByte((byte) mode), p -> null);
     }

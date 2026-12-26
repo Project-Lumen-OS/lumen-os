@@ -8,6 +8,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
 import org.lumen.aipq.FrameStats;
+import org.lumen.core.FrameFeed;
 
 /**
  * What the MT9681 family gives Lumen Store modules beyond the menu (lumen-core CoreCalls.Capability): "frames", numbers of the frame on screen from ONE capture thread for every
@@ -25,7 +26,7 @@ import org.lumen.aipq.FrameStats;
  * for {@link #LEASE_MS} or dies is dropped (the capture closes with its last client; its DBLE hold ends, DBLE comes
  * back with the last holder). While Dynamic laser holds DBLE (it asks as the owner) "dble.off" of another module
  * answers busy. "feed" (Core API level 9): the analysis feed of the same capture for the picture HUD and the overlay
- * modules (FrameHub.feed, org.lumen.core.FrameFeed: histogram, max, APL, P99.5, peak, the 160 x 90 luma and 80 x 45
+ * modules (FrameHub.feed, FrameFeed: histogram, max, APL, P99.5, peak, the 160 x 90 luma and 80 x 45
  * chroma thumbnails when asked), never a full frame, read-only (no light lease renewed). Plain Java: Mt9681Core registers the
  * two verb sets as CoreCalls capabilities.
  */
@@ -71,7 +72,7 @@ final class ModuleCaps {
     static String[] frameVerbs() { return new String[] {"info", "lit", "stats", "level", "feed", "close"}; }
 
     /** The feed's thumbnails and pace (CoreProtocol FEED_W, FEED_H, FEED_MS). */
-    static final int FEED_W = org.lumen.core.FrameFeed.W, FEED_H = org.lumen.core.FrameFeed.H;
+    static final int FEED_W = FrameFeed.W, FEED_H = FrameFeed.H;
 
     Map<String, String> frameLimits() {
         Map<String, String> m = new LinkedHashMap<>();
@@ -170,7 +171,7 @@ final class ModuleCaps {
             if (!why.isEmpty()) r.put("refused", why);
             return r;
         }
-        org.lumen.core.FrameFeed d = f.feed;
+        FrameFeed d = f.feed;
         frameKeys(r, f);
         r.put("hist", d.hist.clone());
         r.put("max", d.max);

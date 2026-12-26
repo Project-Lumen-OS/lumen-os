@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.aipq.PictureHold;
 import org.lumen.menu.CustomModes;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.IrisRule;
@@ -139,8 +140,8 @@ final class Mt9681PictureRows extends Mt9681Rows {
         int r = PictureHoldTable.look(m, page, env.pro, env.threeD);
         int a = PictureHoldTable.lookRbe(m, page, env.picture, env.pro, env.threeD);
         int f = PictureHoldTable.lookFrame(m, env.picture);
-        if (r == org.lumen.aipq.PictureHold.WRITTEN || a == org.lumen.aipq.PictureHold.WRITTEN
-                || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();
+        if (r == PictureHold.WRITTEN || a == PictureHold.WRITTEN
+                || f == PictureHold.WRITTEN) host.menuChanged();
     }
 
     /**
@@ -151,7 +152,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
         private boolean frame() { return frameOff3dRow() && PictureHolds.frame3d().on(); }
 
         @Override public boolean clear() {
-            return !frame() || PictureHolds.frame3d().before3d(PictureSequences.frame3d(env.picture)) != org.lumen.aipq.PictureHold.FAILED;
+            return !frame() || PictureHolds.frame3d().before3d(PictureSequences.frame3d(env.picture)) != PictureHold.FAILED;
         }
 
         @Override public void back() { if (frame()) look3d(Mt9681Stereo.read(env.threeD)); }

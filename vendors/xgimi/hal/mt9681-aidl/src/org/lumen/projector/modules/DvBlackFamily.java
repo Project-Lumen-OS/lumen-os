@@ -13,6 +13,7 @@ import java.util.Map;
 
 import org.lumen.core.DvBlackCap;
 import org.lumen.core.HdmiAudioCap;
+import org.lumen.core.android.LumenCore;
 import org.lumen.hdmi.EdidBridge;
 import org.lumen.moduleapi.CoreProtocol;
 
@@ -96,7 +97,7 @@ public final class DvBlackFamily {
                     return;
                 }
                 cap.startup();
-                org.lumen.core.android.LumenCore.capability(CoreProtocol.CAP_DV_BLACK, cap);
+                LumenCore.capability(CoreProtocol.CAP_DV_BLACK, cap);
                 v.onScreen(cap::onScreen);
                 Log.i(TAG, "dv_black ready: " + cap.last());
             } catch (Throwable x) {

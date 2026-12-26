@@ -119,7 +119,7 @@ public abstract class Gmpf extends AidlTransport<GmpfCall> {
 
     static void hdmiGuard(String what, int s) {
         if (!HdmiRules.isHdmi(s)) {
-            throw new IllegalArgumentException(what + " source " + s + " is not a stock X50 HDMI source (1..3)");
+            throw new IllegalArgumentException(what + " source " + s + " is not an HDMI source of the stock (1..3)");
         }
     }
 

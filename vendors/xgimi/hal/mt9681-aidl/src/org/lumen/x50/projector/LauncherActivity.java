@@ -8,8 +8,8 @@ import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.QuickPanel;
 
 /**
- * The "Projector" tile of the launcher (Lumen Home apps row, Android TV apps): opens the menu as the gear does, past the
- * same checks (QuickPanel: the quick menu, over the eye protection its card).
+ * The tile "Projector" of a launcher (the row of apps in Lumen Home, the apps of Android TV): it opens the menu as the gear does, past the same checks, and over the eye
+ * protection its card. Launchers keep the place of a tile by this name.
  */
 public final class LauncherActivity extends Activity {
     @Override protected void onCreate(Bundle b) {

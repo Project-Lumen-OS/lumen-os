@@ -5,6 +5,7 @@ import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 
+import org.lumen.menu.FeatureId;
 import org.lumen.projector.Mt9681Keys;
 import org.lumen.projector.Mt9681Parts;
 import org.lumen.projector.Ui;
@@ -74,10 +75,10 @@ public final class Mt9681SetupBridge extends SetupBridge {
             case "kst_fit":
                 return err("unsupported");
             case "kst_manual":
-                if (ModelMenu.lacks(Unit.model(), org.lumen.menu.FeatureId.KEYSTONE_MANUAL)) {
+                if (ModelMenu.lacks(Unit.model(), FeatureId.KEYSTONE_MANUAL)) {
                     return err("unsupported");                          // no four-corner row on this model (G0153)
                 }
-                return card(app, () -> Mt9681Parts.open(app, org.lumen.menu.FeatureId.KEYSTONE_MANUAL, null));
+                return card(app, () -> Mt9681Parts.open(app, FeatureId.KEYSTONE_MANUAL, null));
             case "focus_manual":
                 // the stock manual focus overlay (as the remote's manual focus key), not the menu
                 return card(app, () -> FocusPanel.open(app, null));

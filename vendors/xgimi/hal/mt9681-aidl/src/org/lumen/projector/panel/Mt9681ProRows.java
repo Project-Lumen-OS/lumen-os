@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.aipq.PictureHold;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureSettingsRule;
@@ -84,7 +85,7 @@ final class Mt9681ProRows extends Mt9681Rows {
     }
 
     /** The AI contrast of the user's option Same contrast and DBLE everywhere (PictureHolds), null without its row. */
-    private org.lumen.aipq.PictureHold.Field aiField() {
+    private PictureHold.Field aiField() {
         PictureHal ai = env.picture;
         return ai == null || !features.contains(FeatureId.PICTURE_AI_CONTRAST) ? null
                 : PictureHoldTable.ai(ai, env.pro);

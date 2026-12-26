@@ -43,7 +43,7 @@ public final class HdmiGmpf extends Gmpf implements HdmiHal, CecHal {
 
     @Override public boolean switchInputSource(int source) throws RemoteException {
         if (source < HdmiHal.SOURCE_MEDIA || source > HdmiHal.SOURCE_HDMI3) {
-            throw new IllegalArgumentException("switchInputSource " + source + " is not a stock X50 source (0..3)");
+            throw new IllegalArgumentException("switchInputSource " + source + " is not a source of the stock (0..3)");
         }
         return call(GmpfCall.SWITCH_INPUT_SOURCE, p -> p.writeInt(source), Parcel::readBoolean);
     }

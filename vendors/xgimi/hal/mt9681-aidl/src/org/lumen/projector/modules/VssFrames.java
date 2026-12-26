@@ -8,6 +8,7 @@ import android.util.Log;
 import org.lumen.aipq.BlackFrame;
 import org.lumen.aipq.FrameStats;
 import org.lumen.aipq.VssWire;
+import org.lumen.core.FrameFeed;
 import org.lumen.projector.hal.CaptureGmpf;
 
 import java.io.FileInputStream;
@@ -189,7 +190,7 @@ final class VssFrames implements FrameHub.Capture {
 
     /**
      * One step: the light modules' capture at the tuning's point (stats and lit pixels in one pass) when they asked
-     * or nothing else is asked, and with {@code feed} the analysis feed of Core API level 9 (org.lumen.core.FrameFeed)
+     * or nothing else is asked, and with {@code feed} the analysis feed of Core API level 9 (FrameFeed)
      * from a capture at {@link #FEED_POINT}; both only for the asked layout (R,G,B,A in memory, the one FrameStats reads).
      */
     @Override public FrameHub.Shot next(int bar, int subtitle, int black, int noiseMax, int allowance, int feed)
@@ -209,7 +210,7 @@ final class VssFrames implements FrameHub.Capture {
                 lit = VssWire.lit(map, t.width, t.height, pitch, l, black, noiseMax, allowance);
             }
         }
-        org.lumen.core.FrameFeed f = null;
+        FrameFeed f = null;
         if (feed != FrameHub.FEED_NONE) {
             VssWire.Layout l = grab(feedPoint);
             if (l == null && feedPoint != t.point && lastRet != VssWire.SECURE_VIDEO && grab(t.point) != null) {
@@ -218,7 +219,7 @@ final class VssFrames implements FrameHub.Capture {
                 l = grab(feedPoint);
             }
             if (l != null && l.format == VssWire.REQUEST) {
-                f = org.lumen.core.FrameFeed.reduce(0, map, t.width, t.height, t.width * l.bpp, feed == FrameHub.FEED_PLANES);
+                f = FrameFeed.reduce(0, map, t.width, t.height, t.width * l.bpp, feed == FrameHub.FEED_PLANES);
             }
             if (!light && f == null) return null;
         }

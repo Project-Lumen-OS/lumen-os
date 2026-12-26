@@ -9,6 +9,7 @@ import android.util.Log;
 import java.util.Map;
 
 import org.lumen.core.HdmiAudioCap;
+import org.lumen.core.android.LumenCore;
 import org.lumen.hdmi.EdidBridge;
 import org.lumen.hdmi.HdmiRelink;
 import org.lumen.hdmi.InputWindow;
@@ -64,10 +65,10 @@ public final class EarcPcm {
             @Override public String route() { return route; }
         }, h::post);
         sCap = cap;
-        org.lumen.core.android.LumenCore.capability(CoreProtocol.CAP_HDMI_AUDIO, cap);
+        LumenCore.capability(CoreProtocol.CAP_HDMI_AUDIO, cap);
         // Dolby Vision off per input (Core API 10): the second layer of the same copy set, no verb where no input's
         // stock files carry the Dolby block (the read below tells it)
-        org.lumen.core.android.LumenCore.capability(CoreProtocol.CAP_HDMI_DV, cap.dolby());
+        LumenCore.capability(CoreProtocol.CAP_HDMI_DV, cap.dolby());
         h.post(() -> {
             try {
                 if (EdidBridge.unbind()) cap.leftover(1, 2, 3, 4);

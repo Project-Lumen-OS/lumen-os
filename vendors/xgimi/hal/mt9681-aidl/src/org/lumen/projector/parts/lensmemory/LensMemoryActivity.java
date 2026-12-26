@@ -24,6 +24,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import java.util.List;
+import org.lumen.hal.HashRule;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.R;
 import org.lumen.projector.eye.EyeCover;
@@ -31,6 +32,7 @@ import org.lumen.projector.geometry.Mt9681Card;
 import org.lumen.projector.hal.PictureGmpf;
 import org.lumen.projector.model.ModelRows;
 import org.lumen.projector.model.Unit;
+import org.lumen.projector.panel.MenuController;
 import org.lumen.ui.Inter;
 import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Theme;
@@ -99,8 +101,8 @@ public final class LensMemoryActivity extends android.app.Activity {
         super.onCreate(b);
         mem = mem(this);
         // the model's menu layer names the row and its firmware has the calls (ModelRows.of: LENS_MEMORY)
-        if (!Unit.known() || !org.lumen.projector.panel.MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
-                || !ModelRows.of(Unit.model(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
+        if (!Unit.known() || !MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
+                || !ModelRows.of(Unit.model(), android.os.SystemProperties.get(HashRule.FIRMWARE_PROP, ""))
                         .contains(FeatureId.ZOOM_MEMORY)
                 || !EyeCover.allows(this, "lens memory") || Mt9681Card.refused(this)) {
             finish();
