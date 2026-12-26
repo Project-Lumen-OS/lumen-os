@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 /**
  * Our HDMI inputs as the TV input framework lists them (org.lumen.tvinput's port inputs "HW&lt;port&gt;", CEC devices as
  * child inputs), like the stock jumpToHdmi reads them: type HDMI without a parent, keyed by port, CONNECTED or not.
- * Plus the name to show (the user's own label, else "HDMI n") and the device's CEC name. Any thread, never throws.
+ * Plus the names of the port and of the device on it, as Lumen Home and the menu show them (HdmiPort). Any thread, never throws.
  */
 final class SourceInputs {
     static final String TVINPUT_PKG = "org.lumen.tvinput";
@@ -48,19 +48,20 @@ final class SourceInputs {
                 if (port <= 0 || i.getParentId() != null || i.getType() != TvInputInfo.TYPE_HDMI) continue;
                 s.ids.put(port, i.getId());
                 portOf.put(i.getId(), port);
-                CharSequence custom = i.loadCustomLabel(c);
-                if (custom != null && custom.toString().trim().length() > 0) s.labels.put(port, custom.toString().trim());
             }
-            // the one port state (lumen-hdmiports, org.lumen.tvinput PortState): +5V as the stock "signal in", the name
+            // the one port state (lumen-hdmiports, org.lumen.tvinput PortState): +5V as the stock "signal in", the names
             List<HdmiPort> ports = HdmiPorts.read(c);
             if (ports != null) {
                 for (HdmiPort p : ports) {
                     if (p.plugged()) s.connected.add(p.port);
+                    s.labels.put(p.port, p.label);
                     if (p.title != null) s.devices.put(p.port, p.title);
                 }
                 return s;
             }
             for (TvInputInfo i : all) {                 // an older HDMI app without port states
+                CharSequence custom = portOf.containsKey(i.getId()) ? i.loadCustomLabel(c) : null;
+                if (custom != null && custom.toString().trim().length() > 0) s.labels.put(portOf.get(i.getId()), custom.toString().trim());
                 if (portOf.containsKey(i.getId()) && tim.getInputState(i.getId()) == TvInputManager.INPUT_STATE_CONNECTED) {
                     s.connected.add(portOf.get(i.getId()));
                 }

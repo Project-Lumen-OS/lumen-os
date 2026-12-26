@@ -95,7 +95,7 @@ final class SourcePage {
             sig = s;
             page.clear();
             rows.clear();
-            for (HdmiPort p : ports) rows.add(page.add(new PortRow(app, p.port, HdmiPage.title(p), this::pick)));
+            for (HdmiPort p : ports) rows.add(page.add(new PortRow(app, p.port, p.line(), this::pick)));
             if (ports.isEmpty()) page.add(new TextRow(app, app.getString(R.string.lumen_m_hdmi_none)));
         }
         StringBuilder now = new StringBuilder(s);
@@ -122,7 +122,7 @@ final class SourcePage {
 
     private static String sig(List<HdmiPort> ports) {
         StringBuilder b = new StringBuilder();
-        for (HdmiPort p : ports) b.append(p.port).append('|').append(HdmiPage.title(p)).append(';');
+        for (HdmiPort p : ports) b.append(p.port).append('|').append(p.line()).append(';');
         return b.toString();
     }
 

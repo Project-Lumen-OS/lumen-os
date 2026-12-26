@@ -77,7 +77,7 @@ public final class SourcePageTest {
         for (int i = 0; i < FakePorts.SAID.length; i++) {
             String[] said = FakePorts.SAID[i];
             assertThat(String.valueOf(row(i).port)).isEqualTo(said[0]);
-            assertThat(row(i).getTitle()).isEqualTo(said[2].isEmpty() ? said[1] : said[1] + "  " + said[2]);
+            assertThat(row(i).getTitle()).isEqualTo(said[2].isEmpty() ? said[1] : said[1] + " \u00b7 " + said[2]);
             assertThat(row(i).radioValue()).isEqualTo(said[3]);
             assertThat(row(i).radioSelected()).isEqualTo(!said[4].isEmpty());
         }
@@ -110,7 +110,7 @@ public final class SourcePageTest {
         read(HdmiPage.class);
         List<String> rows = new ArrayList<>(), said = new ArrayList<>();
         for (View v : hdmi.page.rows()) if (v instanceof NavRow) rows.add(((NavRow) v).getTitle() + ": " + ((NavRow) v).getValue());
-        for (String[] s : FakePorts.SAID) said.add((s[2].isEmpty() ? s[1] : s[1] + "  " + s[2]) + ": " + s[3]);
+        for (String[] s : FakePorts.SAID) said.add((s[2].isEmpty() ? s[1] : s[1] + " \u00b7 " + s[2]) + ": " + s[3]);
         assertThat(rows).containsExactlyElementsIn(said).inOrder();
     }
 

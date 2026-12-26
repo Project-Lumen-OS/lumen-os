@@ -57,7 +57,7 @@ public final class HdmiPorts {
             Bundle p = b.getBundle("port_" + id);
             if (p == null || p.getString("device_state") == null) continue;
             out.add(new HdmiPort(id, p.getString("input_id"), p.getString("child_input_id"), p.getString("label"),
-                    trimmed(p.getString("title")), p.getString("kind"), HdmiPort.state(p.getString("device_state")),
+                    p.getString("title"), p.getString("kind"), HdmiPort.state(p.getString("device_state")),
                     p.getInt("input_state", TvInputManager.INPUT_STATE_DISCONNECTED), p.getInt("accent", 0)));
         }
         Collections.sort(out, (x, y) -> Integer.compare(x.port, y.port));
@@ -153,10 +153,6 @@ public final class HdmiPorts {
     /** The HDMI app is there. Before the user unlocks it is not found. */
     private static boolean installed(Context c) {
         return c.getPackageManager().resolveContentProvider(AUTHORITY, 0) != null;
-    }
-
-    private static String trimmed(String s) {
-        return s == null || s.trim().isEmpty() ? null : s.trim();
     }
 
     /** A running watch of the port states; {@link #close} ends it. */

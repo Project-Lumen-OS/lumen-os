@@ -126,7 +126,7 @@ final class HdmiPage {
         opts.add(s(R.string.lumen_home_screen));
         for (HdmiPort p : ports) {
             bootPorts.add(p.port);
-            opts.add(app.getString(R.string.lumen_source_hdmi, p.port));
+            opts.add(p.label);
         }
         boot.setOptions(opts.toArray(new CharSequence[0]));
         int cur = prefs == null ? HdmiPorts.BOOT_HOME : prefs.getInt(HdmiPorts.BOOT_SOURCE, HdmiPorts.BOOT_HOME);
@@ -144,19 +144,13 @@ final class HdmiPage {
         portRows.clear();
         for (HdmiPort p : ports) {
             final int port = p.port;
-            NavRow r = new NavRow(app, title(p), () -> org.lumen.source.SourceKey.openPort(app, port, "hdmi_page"));
+            NavRow r = new NavRow(app, p.line(), () -> org.lumen.source.SourceKey.openPort(app, port, "hdmi_page"));
             r.setValue(stateText(app, p));
             portRows.add(r);
         }
         if (ports.isEmpty()) portRows.add(new TextRow(app, s(R.string.lumen_m_hdmi_none)));
         rows.addAll(rows.indexOf(portsHeader) + 1, portRows);
         host.refreshPage(page);
-    }
-
-    /** The port's label, then the device on it when it has a name (the CEC name is a label, never the state). */
-    static String title(HdmiPort p) {
-        String label = p.label != null && !p.label.isEmpty() ? p.label : "HDMI " + p.port;
-        return p.title == null ? label : label + "  " + p.title;
     }
 
     /** The one wording of a port state, the same on Lumen Home's chips (lumen-hdmiports HdmiPorts.words). */
@@ -166,7 +160,7 @@ final class HdmiPage {
 
     private static String sig(List<HdmiPort> ports) {
         StringBuilder b = new StringBuilder();
-        for (HdmiPort p : ports) b.append(p.port).append('|').append(title(p)).append(';');
+        for (HdmiPort p : ports) b.append(p.port).append('|').append(p.line()).append(';');
         return b.toString();
     }
 }

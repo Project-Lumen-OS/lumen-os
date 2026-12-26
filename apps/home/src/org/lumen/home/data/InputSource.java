@@ -63,7 +63,7 @@ public final class InputSource {
                 k.icon = R.drawable.ic_hdmi;
                 k.pkg = TVINPUT_PKG;
                 k.showing = contains(showing, p.port);
-                portCard(k, p, customLabels.get(p.inputId), "HDMI " + p.port);
+                portCard(k, p, customLabels.get(p.inputId));
                 // the device's own input routes to it; on an asleep device the HDMI app's viewer offers OK to wake
                 k.intent = TvContract.buildChannelUriForPassthroughInput(p.target()).toString();
                 out.add(k);
@@ -179,8 +179,8 @@ public final class InputSource {
      * name ({@code desc}), the name of what is on it ({@code title}: the user's name of the input, else the device's
      * CEC name, else empty), the glyph of its kind in a softened brand accent. Plain Java (PortChipTest).
      */
-    static void portCard(Card k, HdmiPort p, String custom, String portLabel) {
-        k.desc = nonEmpty(p.label, portLabel);
+    static void portCard(Card k, HdmiPort p, String custom) {
+        k.desc = p.label;
         k.title = custom != null && !custom.trim().isEmpty() ? custom.trim() : p.title != null ? p.title : "";
         k.state = p.state;
         if ("console".equals(p.kind)) k.icon = R.drawable.ic_gamepad;
@@ -190,10 +190,6 @@ public final class InputSource {
 
     /** The TV input app's colour for a device without a brand accent. */
     private static final int NEUTRAL_ACCENT = 0xFF3A3F47;
-
-    private static String nonEmpty(String a, String b) {
-        return a != null && !a.trim().isEmpty() ? a.trim() : b;
-    }
 
     private static boolean contains(int[] a, int v) {
         if (a != null) for (int x : a) if (x == v) return true;

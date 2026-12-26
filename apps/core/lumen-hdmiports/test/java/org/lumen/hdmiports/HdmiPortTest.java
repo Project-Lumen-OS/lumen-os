@@ -40,6 +40,27 @@ public final class HdmiPortTest {
         assertThat(HdmiPort.name(-1)).isEqualTo("unknown");
     }
 
+    private static HdmiPort named(String label, String title, int state) { return new HdmiPort(2, "HW2", null, label, title, "other", state, 0, 0); }
+
+    /** Lumen Home, the pages of the menu and the card of the Source key show these. */
+    @Test
+    void oneNameForAPortAndForWhatIsOnIt() {
+        assertThat(named("HDMI 2", "PlayStation 5", HdmiPort.ON).line()).isEqualTo("HDMI 2 \u00b7 PlayStation 5");
+        assertThat(named(" Living room ", " Box ", HdmiPort.ASLEEP).line()).isEqualTo("Living room \u00b7 Box");
+        for (String none : new String[] {null, "", " "}) {
+            assertThat(named(none, none, HdmiPort.ON).line()).isEqualTo("HDMI 2");
+            assertThat(named(none, none, HdmiPort.ON).title).isNull();
+        }
+    }
+
+    @Test
+    void anEmptyPortHasNoNameOfADevice() {
+        HdmiPort empty = named("HDMI 2", "PlayStation 5", HdmiPort.DISCONNECTED);
+        assertThat(empty.title).isNull();
+        assertThat(empty.line()).isEqualTo("HDMI 2");
+        assertThat(named("HDMI 2", "PlayStation 5", HdmiPort.NO_SIGNAL).title).isEqualTo("PlayStation 5");
+    }
+
     @Test
     void theDeviceInputRoutesToTheDevice() {
         assertThat(port("on", "HW1", "HW1/cec4", 0).target()).isEqualTo("HW1/cec4");

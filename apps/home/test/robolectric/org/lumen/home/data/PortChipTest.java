@@ -88,7 +88,7 @@ public final class PortChipTest {
     /** The chip of {@code p} as Home builds it (InputSource.portCard, then PortChip.lines): its two lines and grey. */
     private static void chip(HdmiPort p, String custom, String title, String line, boolean off, String what) {
         Card k = new Card(Card.INPUT, p.inputId, "");
-        InputSource.portCard(k, p, custom, "HDMI " + p.port);
+        InputSource.portCard(k, p, custom);
         PortChip.lines(k, WORDS);
         boolean grey = PortChip.off(k.state);
         assertWithMessage(what + ": \"" + k.title + " | " + k.meta + "\"" + (grey ? " off" : ""))

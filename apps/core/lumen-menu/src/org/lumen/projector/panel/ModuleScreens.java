@@ -357,7 +357,7 @@ final class ModuleScreens implements ValueSource {
         }
         String name = "HDMI " + open[0];
         List<HdmiPort> ports = HdmiPorts.read(c);
-        if (ports != null) for (HdmiPort p : ports) if (p.port == open[0]) name = p.title != null ? p.title : HdmiPage.title(p);
+        if (ports != null) for (HdmiPort p : ports) if (p.port == open[0]) name = p.title != null ? p.title : p.label;
         b.put(FeatureId.INPUT, PORT + open[0]).label(FeatureId.INPUT, PORT + open[0], name);
     }
 

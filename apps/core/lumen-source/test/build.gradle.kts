@@ -3,7 +3,7 @@
 //   test    JUnit 5 + Truth (test/java): the cycle of the Source key, quick presses, the card's text, the table of every model
 plugins { id("lumen.host-test") }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), *listOf("SourceRule", "SourceCycle", "SourceStep", "SourcePress", "OsdText")
+lumen.classes("main", listOf(lumen.moduleDir, lumen.core("lumen-hdmiports")).map { it.resolve("src") }, *listOf("SourceRule", "SourceCycle", "SourceStep", "SourcePress", "OsdText")
     .map { "org/lumen/source/$it.java" }.toTypedArray())
 
 val models = lumen.models()

@@ -7,8 +7,9 @@ package org.lumen.hdmiports;
  * (an ARC / eARC soundbar counts), {@link #ASLEEP} a CEC device in standby, {@link #NO_SIGNAL} +5V without video,
  * {@link #DISCONNECTED} no +5V, no CEC device, no picture. +5V is the framework's input state of the port (TIF
  * CONNECTED), which stock reads the same way (XGIMI Home and xhplayer MstPlayManager: getInputState == 0 is signal
- * in). The CEC name is only a label ({@link #title}). Every app takes "connected" ({@link #connected}) and the words of
- * a state ({@link #wordKey}, HdmiPorts.words) from here, never a rule or a wording of its own.
+ * in). The CEC name is only a label ({@link #title}). Every app takes the names ({@link #label}, {@link #title},
+ * {@link #line}), "connected" ({@link #connected}) and the words of a state ({@link #wordKey}, HdmiPorts.words) from
+ * here, never a rule or a wording of its own.
  */
 public final class HdmiPort {
     public static final int UNKNOWN = 0, ON = 1, ASLEEP = 2, NO_SIGNAL = 3, DISCONNECTED = 4;
@@ -22,8 +23,10 @@ public final class HdmiPort {
     public final int port;
     /** The port input, and the CEC device's own input when there is one (open it to route to the device). */
     public final String inputId, childInputId;
-    /** The port's label ("HDMI 1 (ARC)") and what to call the device on it (null: no name known). */
-    public final String label, title;
+    /** The port's name: the one that the user gave it in the TV settings, else "HDMI 1 (ARC)" or "HDMI 2". Never empty. */
+    public final String label;
+    /** What to call the device on the port; null without a name, and on a port that has nothing on it, whatever was there last. */
+    public final String title;
     /** "console", "player" or "other": the glyph of the device's kind. */
     public final String kind;
     public final int state, inputState, accent;
@@ -33,12 +36,20 @@ public final class HdmiPort {
         this.port = port;
         this.inputId = inputId;
         this.childInputId = childInputId;
-        this.label = label;
-        this.title = title;
+        this.label = label == null || label.trim().isEmpty() ? "HDMI " + port : label.trim();
+        this.title = title == null || title.trim().isEmpty() || !connected(state) ? null : title.trim();
         this.kind = kind;
         this.state = state;
         this.inputState = inputState;
         this.accent = accent;
+    }
+
+    /** Between a port and what is on it, in one line of any app. */
+    public static final String SEP = " \u00b7 ";
+
+    /** The port and what is on it in one line: "HDMI 2 \u00b7 PlayStation 5", "HDMI 3". */
+    public String line() {
+        return title == null ? label : label + SEP + title;
     }
 
     /** The state of a provider name ("on" ...), {@link #UNKNOWN} for anything else. */
