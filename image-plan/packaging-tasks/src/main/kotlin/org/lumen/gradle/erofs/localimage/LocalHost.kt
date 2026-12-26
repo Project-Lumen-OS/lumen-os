@@ -7,6 +7,7 @@ import org.lumen.gradle.erofs.LIBLZ4
 import org.lumen.gradle.erofs.ToolPin
 import org.lumen.gradle.erofs.paxext4.Ext4Programs
 import org.lumen.gradle.erofs.paxpack.PaxErofsPrograms
+import org.lumen.imageplan.imageanswers.IMAGE_APART_MIB
 import org.lumen.imageplan.imageanswers.IMAGE_DISK_MIB
 
 /** The programs that the task for an image of each container starts, and the library that does their work. */
