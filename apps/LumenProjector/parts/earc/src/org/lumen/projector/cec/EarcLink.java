@@ -55,7 +55,9 @@ import android.util.Log;
 import org.lumen.audio.SoundOutput;
 import org.lumen.projector.Family;
 
+import java.util.List;
 import java.util.concurrent.Callable;
+import java.util.concurrent.CopyOnWriteArrayList;
 
 public final class EarcLink {
     private static final String TAG = Family.EARC_TAG;
@@ -69,8 +71,20 @@ public final class EarcLink {
     /** EarcLink connected the HDMI ARC output and has not removed it ("lumen-earc"). */
     private static boolean sOurs;
     private static volatile int sLastStatus = -1;
+    private static final List<Listener> LISTENERS = new CopyOnWriteArrayList<>();
 
     private EarcLink() {}
+
+    /** Hears the link of eARC when it comes and when it goes, on the thread of this class: it only posts. */
+    public interface Listener {
+        void onLink(boolean linked);
+    }
+
+    /** Also hears a link that is up already. Any thread. */
+    public static void listen(Listener l) {
+        LISTENERS.add(l);
+        if (linked()) l.onLink(true);
+    }
 
     /** App.startModules (main thread, user unlocked); idempotent. */
     public static synchronized void install(Context ctx) {
@@ -154,8 +168,10 @@ public final class EarcLink {
             }
             report(status == EarcRules.EARC_LINKED);
         }
+        boolean before = linked();
         sLastStatus = status;
         apply(why);
+        if (linked() != before) for (Listener l : LISTENERS) l.onLink(!before);
     }
 
     /** Settings.Global lumen_vendor_earc: what stock passes to AudioService.seteARCStatus. "lumen-earc". */
