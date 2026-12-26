@@ -36,7 +36,7 @@ public final class Mt9681Peq implements PeqEngine.Vendor {
 
     private Mt9681Peq() {}
 
-    /** At the start of the app, after AudioPath; no vendor call. */
+    /** At the start of the app, after Mt9681AudioPath; no vendor call. */
     public static void install(Context app) {
         PeqEngine eq = PeqEngine.install(app, PROFILE, new Mt9681Peq());
         PathSwitch.addConfirmedListener(path -> eq.again("output " + path + " confirmed", AFTER_OUTPUT_MS));
