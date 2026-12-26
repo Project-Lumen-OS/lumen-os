@@ -62,6 +62,17 @@ public final class StereoCap implements CoreCalls.Capability {
         boolean periodic();
     }
 
+    /**
+     * The mode that a module holds, in memory that lasts until the next boot. When Core itself dies, its holder is forgotten and the 3D stays on the screen: the next Core finds
+     * the mode here ({@link #left}).
+     */
+    public interface Mark {
+        /** "" when no module holds one. */
+        String get();
+
+        void set(String mode);
+    }
+
     /** One receiver reading. */
     public static final class Reading {
         public final int port, width, height, structure;
@@ -85,6 +96,7 @@ public final class StereoCap implements CoreCalls.Capability {
     private final LongSupplier clock;
     /** Where a gone holder's mode goes off. */
     private final Executor worker;
+    private final Mark mark;
     /** Held across the unit's reads and writes, one at a time; never together with a wait for this object's monitor. */
     private final Object io = new Object();
     /** Held across a receiver read (the receiver bridge); taken by module calls only. */
@@ -105,11 +117,20 @@ public final class StereoCap implements CoreCalls.Capability {
 
     /** {@code worker}: the thread a gone holder's mode goes off on, never the main or a HAL thread. */
     public StereoCap(Unit unit, Receiver receiver, CoreEvents events, LongSupplier clock, Executor worker) {
+        this(unit, receiver, events, clock, worker, new Mark() {
+            @Override public String get() { return ""; }
+
+            @Override public void set(String mode) { }
+        });
+    }
+
+    public StereoCap(Unit unit, Receiver receiver, CoreEvents events, LongSupplier clock, Executor worker, Mark mark) {
         this.unit = unit;
         this.receiver = receiver;
         this.events = events;
         this.clock = clock;
         this.worker = worker;
+        this.mark = mark;
         unit.listen(this::changed);
     }
 
@@ -161,7 +182,7 @@ public final class StereoCap implements CoreCalls.Capability {
             if (now == null || now.equals(mode)) return;
             mode = now;
             readAt = clock.getAsLong();
-            if (!now.equals(held)) hold(null, null);
+            if (holder != null && !now.equals(held)) hold(null, null);
         }
         events.post(CoreProtocol.EV_STEREO, now);
     }
@@ -170,6 +191,29 @@ public final class StereoCap implements CoreCalls.Capability {
     private void hold(Object client, String mode) {
         holder = client;
         held = mode;
+        mark.set(mode == null ? "" : mode);
+    }
+
+    /**
+     * Core has started: the 3D mode that a module held when the Core before this one died goes off, if it still shows and no module has taken one since. A module that
+     * wants it sets it again, and Auto 3D would take it for the user's. False when the projector does not say yet what it shows.
+     */
+    public boolean left() {
+        synchronized (io) {
+            String was = mark.get();
+            synchronized (this) {
+                if (holder != null || was == null || was.isEmpty()) return true;
+            }
+            try {
+                String now = unit.read();
+                if (now == null || was.equals(now) && unit.write(OFF) != null) return false;
+                told(was.equals(now) ? OFF : now);
+            } catch (Exception e) {
+                return false;
+            }
+            mark.set("");
+            return true;
+        }
     }
 
     /** {@code client} holds the mode or is setting one now. */
@@ -187,12 +231,18 @@ public final class StereoCap implements CoreCalls.Capability {
         try {
             synchronized (io) {
                 String why;
+                if (!OFF.equals(want)) mark.set(want);             // before it shows: Core may die in between
                 try {
                     why = unit.write(want);
                 } catch (Exception e) {
                     why = CoreProtocol.STEREO_VENDOR;
                 }
-                if (why != null) return refused(why);
+                if (why != null) {
+                    synchronized (this) {
+                        mark.set(held == null ? "" : held);
+                    }
+                    return refused(why);
+                }
                 synchronized (this) {
                     if (OFF.equals(want)) hold(null, null);        // whoever sent it, the holder's mode is no longer on screen
                     else hold(client, want);

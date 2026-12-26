@@ -279,6 +279,62 @@ final class StereoCapTest {
         assertThat(worker).isEmpty();                                        // nothing of A's left
     }
 
+    /** The memory that outlives Core until the next boot. */
+    private static final class Kept implements StereoCap.Mark {
+        String mode = "";
+
+        @Override public String get() { return mode; }
+
+        @Override public void set(String mode) { this.mode = mode; }
+    }
+
+    /** Core dies while a module holds a mode, and the next one knows no holder: the 3D would stay over a flat picture, because Auto 3D takes it for the user's. */
+    @Test void a3dModeThatADeadCoreHasLeftGoesOff() throws Exception {
+        Kept kept = new Kept();
+        List<String> all = new ArrayList<>();
+        for (String[] c : new String[][] {{"tb", "tb"}, {"off", "off"}, {"sbs", "sbs"}}) {
+            unit.mode = "off";
+            StereoCap before = new StereoCap(unit, null, events, () -> now, Runnable::run, kept);
+            before.call("set", tb(), A);
+            assertThat(kept.mode).isEqualTo("tb");
+            unit.mode = c[0];                                              // what shows when the next Core starts
+            StereoCap next = new StereoCap(unit, null, events, () -> now, Runnable::run, kept);
+            next.call("info", null, B);                                    // somebody looks before Core comes to it
+            assertThat(next.left()).isTrue();
+            all.add(c[0] + " " + unit.mode);
+            assertThat(kept.mode).isEmpty();
+        }
+        assertThat(all).containsExactly("tb off", "off off", "sbs sbs").inOrder();      // sbs is the choice of the user
+    }
+
+    private static Map<String, Object> tb() { return new HashMap<>(Map.of(CoreProtocol.KEY_VALUE, "tb")); }
+
+    /** The module is back first and has set its mode again: it stays. And a projector that says nothing yet is asked again. */
+    @Test void a3dModeThatIsHeldAgainStays() throws Exception {
+        Kept kept = new Kept();
+        new StereoCap(unit, null, events, () -> now, Runnable::run, kept).call("set", tb(), A);
+        StereoCap next = new StereoCap(unit, null, events, () -> now, Runnable::run, kept);
+        unit.mode = null;
+        assertThat(next.left()).isFalse();
+        assertThat(kept.mode).isEqualTo("tb");
+        unit.mode = "tb";
+        next.call("set", tb(), A);
+        assertThat(next.left()).isTrue();
+        assertThat(unit.mode).isEqualTo("tb");
+        next.clientGone(A);
+        assertThat(unit.mode).isEqualTo("off");
+        assertThat(kept.mode).isEmpty();
+    }
+
+    /** A mode that the projector refuses is held by nobody. */
+    @Test void aRefusedModeLeavesNoMark() throws Exception {
+        Kept kept = new Kept();
+        StereoCap c = new StereoCap(unit, null, events, () -> now, Runnable::run, kept);
+        unit.video = false;
+        c.call("set", tb(), A);
+        assertThat(kept.mode).isEmpty();
+    }
+
     private List<String> events() {
         Map<String, Object> r = events.call("poll", new HashMap<>(), A);
         List<String> out = new ArrayList<>();

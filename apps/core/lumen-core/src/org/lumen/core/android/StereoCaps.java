@@ -2,13 +2,15 @@
 package org.lumen.core.android;
 
 import android.os.SystemClock;
+import android.os.SystemProperties;
 import android.util.Log;
 
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 
 import org.lumen.core.StereoCap;
 import org.lumen.core.StereoReceiver;
@@ -31,9 +33,14 @@ final class StereoCaps {
     /** The menu's read is a full read of the unit: at most every 5 s (between reads Core answers what it saw). */
     static final long MENU_READ_MS = 5_000;
 
+    /** The mode that a module holds, until the next boot. */
+    private static final String HELD = "sys.lumen.stereo";
+    private static final int LEFT_TRIES = 15;
+    private static final long LEFT_MS = 2_000;
+
     private static volatile StereoCap.Unit sFamily;
     private static volatile StereoCap sCap;
-    private static final ExecutorService ONE = Executors.newSingleThreadExecutor(r -> {
+    private static final ScheduledExecutorService ONE = Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "lumen-stereo");
         t.setDaemon(true);
         return t;
@@ -51,10 +58,21 @@ final class StereoCaps {
         if (sCap != null) return;
         StereoCap.Unit unit = sFamily != null ? sFamily : new MenuStereo();
         StereoCap cap = new StereoCap(unit, new StereoReceiver(SignalState::running), CoreHolder.EVENTS, SystemClock::uptimeMillis,
-                ONE);                              // a gone holder's mode goes off here, never on Core's gone (HAL) thread
+                ONE,                               // a gone holder's mode goes off here, never on Core's gone (HAL) thread
+                new StereoCap.Mark() {
+                    @Override public String get() { return SystemProperties.get(HELD, ""); }
+
+                    @Override public void set(String mode) { SystemProperties.set(HELD, mode); }
+                });
         sCap = cap;
         LumenCore.capability(CoreProtocol.CAP_STEREO, cap);
+        ONE.execute(() -> left(cap, LEFT_TRIES));
         Log.i(TAG, "stereo: " + (sFamily != null ? "the family's own 3D path" : "the menu's 3D row"));
+    }
+
+    /** Asked until the vendor and the menu have started. */
+    private static void left(StereoCap cap, int tries) {
+        if (!cap.left() && tries > 1) ONE.schedule(() -> left(cap, tries - 1), LEFT_MS, TimeUnit.MILLISECONDS);
     }
 
     /** The user wrote the menu's 3D row (FeatureWatch, any thread). */
