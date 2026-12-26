@@ -21,7 +21,7 @@ The windows, the pages and their rows are a shared module, [lumen-panel](../core
 | `activity-host` | the window of an app that adds no overlay windows: its menu is one translucent activity | | |
 | `icon` | icon and banner of `org.lumen.projector` | | |
 | `menu-requests` | the pages and tiles that other apps ask for | | `power-key` |
-| `power-key` | the power key and its menu, sleep, the sleep timer, whether the display is on (`ScreenState`) | `SleepPath` | |
+| `power-key` | the power key and its menu, sleep, the sleep timer, whether the display is on (`ScreenState`), what the vendor stops before a power off (`VendorHalt`) | `SleepPath`, `VendorHalt.Vendor` | |
 | `update-state` | hears that an update is at work | | `power-key` |
 | `deep-sleep` | what the vendor wants to be told before the chip sleeps | `StrPrepare.Vendor` | |
 | `geometry` | who has the motors, held motors and how each one stops, what keeps the picture where it is (a game at top speed, 3D), closes owed to the vendor, the level angles of the keystone page | `CardIo`, `CardVendor`, `GeometryLimit.Vendor`, `LevelAngles.Vendor` | `game-mode` |
