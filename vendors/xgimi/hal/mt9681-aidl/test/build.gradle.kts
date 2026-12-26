@@ -34,7 +34,8 @@
 //                    hal              VendorGuardTest: every call to the vendor (VendorDoors) with every number, on every model and firmware: what goes out and
 //                                     what is refused before; VendorEventsTest: the callbacks of a vendor that starts, and of one that starts again
 //                    sys              UiRateTest: the 120 Hz of Lumen Home on the images that have it
-//                    Mt9681StartTest: what has to start before what; Mt9681KeysTest, Mt9681VoiceTest: the keys; ForeignModelTest: a start on another model
+//                    Mt9681StartTest: what has to start before what; Mt9681KeysTest, Mt9681VoiceTest: the keys; ForeignModelTest: a start on another model;
+//                    Mt9681UpdateTest: what the app of an older image left
 //                    Mt9681LiveMenusTest: the menu of every model of the family over the vendor, on each firmware: no row and no option is dead, and
 //                    the picture mode has one name on the card, in its list and on its page
 plugins {
@@ -79,9 +80,9 @@ tasks.named<JavaCompile>("compileRobolectricTestJava") {
         *listOf("gmpf/test/vendor/org/lumen/projector/LiveMenu.java", "gmpf/test/vendor/org/lumen/projector/Vendor.java", "aidl-gmpf/test/services/org/lumen/projector/FakeServices.java")
             .map { lumen.moduleDir.resolveSibling(it) }.toTypedArray())
 }
-sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink"))
+sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink") + lumen.core("lumen-system").resolve("test/support"))
 tasks.named<Test>("robolectricTest") {
-    lumen.readsTree(this, "vendors/xgimi/platforms/mt9681/sensors.tsv", "vendors/xgimi/apps/eyeguard/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal-tables",
+    lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/platforms/mt9681/sensors.tsv", "vendors/xgimi/apps/eyeguard/AndroidManifest.xml", "devices", "vendors/xgimi/lines", "vendors/xgimi/hal-tables",
         "vendors/xgimi/hal/mt9681-aidl.features")
     lumen.fileProperties(this, mapOf("projector.models" to models, "lumen.models" to models))
 }

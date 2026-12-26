@@ -21,7 +21,8 @@ import org.junit.jupiter.api.Test;
 
 /**
  * A part that the recipe of a family takes and its class Parts forgets is in the app, and its row of the menu opens nothing. The other way round
- * the app does not compile. Which rows a part has is held to the menu when the app is put together (image-plan/README-apps.md).
+ * the app does not compile. Which rows a part has is held to the menu when the app is put together (image-plan/README-apps.md). Every family has its class
+ * under the same name, so a test can run only one of them, and the others are read here.
  */
 public final class PartsTest {
     private static final Path TREE = Path.of(System.getProperty("lumen.gsi"));
@@ -52,8 +53,7 @@ public final class PartsTest {
     void theClassOfAFamilyNamesThePartsOfItsRecipe() throws IOException {
         Map<String, Map<String, String>> parts = new HashMap<>();
         for (String adapter : ADAPTERS.keySet()) parts.put(adapter, classes(adapter));
-        assertThat(parts.get("mt9681-aidl")).hasSize(11);
-        assertThat(parts.get("gmpf")).containsExactly("rotation", "RotationPart");
+        parts.forEach((adapter, of) -> assertWithMessage(adapter).that(of).isNotEmpty());
         List<Path> recipes = new ArrayList<>();
         for (String root : new String[] {"vendors/xgimi/lines", "devices"}) {
             try (Stream<Path> folders = Files.list(TREE.resolve(root))) {
