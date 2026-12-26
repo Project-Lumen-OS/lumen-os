@@ -13,7 +13,7 @@ The packages are signed before the image is packed, not behind it: `signOrder` s
 | release | the files, the sums and the notes on GitHub, then the channels by which installed systems hear of them, and for a stable its stable channel | works, below |
 | live-catalogue | Lumen OS Live offers the version for the stocks that it may start | works, `liveCatalogue` below |
 
-The way of a release is the button `release` on GitHub ([CI.md](CI.md#a-release)): it builds, asks for the signatures, publishes behind the approval of the owner and looks at what users get. The tasks below are the same steps on one computer, for whoever has to look into one of them or repairs something.
+The way of a release is the button `release` on GitHub ([CI.md](CI.md#a-release)): it builds, asks for the signatures, publishes behind the approval of the owner and looks at what users get. A beta or a stable needs a green `check` on `main` and a green `thorough` for its commit, or the button refuses. The tasks below are the same steps on one computer, for whoever has to look into one of them or repairs something.
 
 ## From the signed images to the publication
 

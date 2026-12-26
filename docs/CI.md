@@ -29,7 +29,7 @@ that nobody has named, a file that is gone, and a change of the build itself ask
 
 An Android base is never built there, and no image. The guards and a few checks look at the whole tree or at the computer itself and keep no answer. They take some seconds each.
 
-Beside the rows a pull request has the job `store-modules`: whether a change of Lumen Core or of a shared module breaks a module of Lumen Store ([TESTING.md](TESTING.md)). A merge does not wait for it, because the modules follow such a change afterwards.
+Beside the rows a pull request has the job `store-modules`: it builds and tests the modules of Lumen Store, and asks the menus and the Store rules, when something that they read has changed (`./gradlew storeModules`). A merge does not wait for it, because lumen-modules follows such a change afterwards, [in this order](STRUCTURE.md#the-modules-of-the-store).
 
 For this a task must not read what it has not declared. The suites of image-plan get a copy with the declared files alone, so a file that nobody has declared is not there. The build script of a module names every file that its tests open.
 
@@ -145,7 +145,7 @@ The answer is believed by nobody: the build holds each file to the unsigned one 
 
 ## A release
 
-Before it, on `main`: the rows of [wave.tsv](../tools/release/wave.tsv) have a decision, see [RELEASE.md](RELEASE.md#the-next-releases). Then **release**, Run workflow, with the models, the kind and the way of delivery. Nobody has to do anything but to approve twice:
+Before it, on `main`: the rows of [wave.tsv](../tools/release/wave.tsv) have a decision, see [RELEASE.md](RELEASE.md#the-next-releases), and for a beta or a stable `check` and `thorough` are green for the commit ([above](#what-a-pull-request-runs)). Then **release**, Run workflow, with the models, the kind and the way of delivery. Nobody has to do anything but to approve twice:
 
 | job | behind | what it does |
 |---|---|---|

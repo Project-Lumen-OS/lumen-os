@@ -79,8 +79,8 @@ The first three share what is the same in the service of XGIMI ([vendors/xgimi/h
 
 ## From a commit to a user
 
-1. A pull request runs `check`: guards, tests, the plan of every model and all packages, but no image.
-2. The button `release` takes the models, the kind and the way of delivery. The owner approves the commit. Our computers make the packages once and then the images, about four in a job.
+1. A pull request runs `check`: guards, the plan of every model, the tests that the change touches, and all packages if it touches an app, but no image. `main` is asked everything, and every night `thorough` asks it anew, with code that is broken on purpose.
+2. The button `release` takes the models, the kind and the way of delivery. For a beta or a stable it wants a green `check` and a green `thorough` of this commit. The owner approves the commit. Our computers make the packages once and then the images, about four in a job.
 3. The computer with the keys looks for questions by itself, asks GitHub whether the owner has approved exactly these, and signs.
 4. The owner approves the finished images. They go to GitHub, into the update channels and into the lists of Lumen OS Live. At the end the run asks all of these places what a user gets.
 

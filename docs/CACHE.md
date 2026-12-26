@@ -12,7 +12,7 @@ A build does again only what a change touches. Nobody has to switch this on or t
 
 In the container all of them lie in the directory that is mounted as `/cache`.
 
-A result is found by the SHA-256 of everything that went into it: sources, tools, options. So an old result cannot come back for a changed file, and a computer of somebody else would find the same key. The answers of tests are kept in the same way ([tests of the scripts of a projector](TESTING.md#scripts-of-a-projector-and-our-c-programs)). `main` on GitHub and a gate of a release take nothing from a cache.
+A result is found by the SHA-256 of everything that went into it: sources, tools, options. So an old result cannot come back for a changed file, and a computer of somebody else would find the same key. The answers of tests are kept in the same way ([tests of the scripts of a projector](TESTING.md#scripts-of-a-projector-and-our-c-programs)). On GitHub only `main` writes a cache, and the workflow `thorough` and the gate of a release take nothing from one ([CI.md](CI.md#what-a-pull-request-runs)).
 
 ## See that it works
 

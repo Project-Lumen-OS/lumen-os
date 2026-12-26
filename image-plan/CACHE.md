@@ -49,7 +49,7 @@ The root build has it on. It works for `check`, for the packages, for every task
 * `--offline` switches a shared cache off, that is how Gradle works.
 * On another computer `check` took 137 s without a cache and 33 s with the shared one.
 
-On runners of GitHub a pull request reads the cache of `main`, and only `main` writes it, from a build that has read none ([CI.md](../docs/CI.md#what-a-pull-request-runs)).
+On runners of GitHub a pull request and `main` read the cache of `main`, and only `main` writes it. The workflow `thorough` asks everything anew without it, every night and before a beta or a stable ([CI.md](../docs/CI.md#what-a-pull-request-runs)).
 
 ## A clean build
 
