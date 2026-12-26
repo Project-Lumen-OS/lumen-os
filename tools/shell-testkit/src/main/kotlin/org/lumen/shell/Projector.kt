@@ -134,7 +134,13 @@ class Projector(shell: String = "sh") : AutoCloseable {
         }
         val long = answer.file ?: answer.out.takeIf { it.length > LONG || '\u0000' in it }?.let { text -> Files.createTempFile(beside, "said", "").also { it.writeText(text) } }
         val said = listOf("${answer.exit}", if (long == null) answer.out else "", answer.err, long?.toString().orEmpty())
-        runCatching { line.getOutputStream().write(said.joinToString("") { it + "\u0000" }.toByteArray()) }
+        runCatching {
+            line.getOutputStream().write(said.joinToString("") { it + "\u0000" }.toByteArray())
+            // The stand-in ends first, and then this end drops the line. Closed in the usual way, each call stays in the connection table of the computer for two minutes, and some
+            // hundred thousand calls fill it, so that nothing else on it gets a connection.
+            while (from.read() >= 0) {}
+            line.setSoLinger(true, 0)
+        }
     }
 
     // ---- its time
