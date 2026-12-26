@@ -6,26 +6,34 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import java.util.Map;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.LinkedBlockingQueue;
-import java.util.concurrent.Semaphore;
 import java.util.concurrent.TimeUnit;
 
 /** The sleeps of the threads that an option starts, by the name of the thread: each lasts until the test wakes it, or somebody interrupts it. */
 final class Sleepers {
     private final Map<String, BlockingQueue<Long>> asked = new ConcurrentHashMap<>();
-    private final Map<String, Semaphore> wakes = new ConcurrentHashMap<>();
+    /** The sleeps that go on, each with its own end, so that none of two threads takes the end of the other. */
+    private final Map<String, BlockingQueue<CountDownLatch>> sleeps = new ConcurrentHashMap<>();
     private final Map<String, Thread> threads = new ConcurrentHashMap<>();
 
     private BlockingQueue<Long> asked(String name) { return asked.computeIfAbsent(name, n -> new LinkedBlockingQueue<>()); }
 
-    private Semaphore wakes(String name) { return wakes.computeIfAbsent(name, n -> new Semaphore(0, true)); }
+    private BlockingQueue<CountDownLatch> sleeps(String name) { return sleeps.computeIfAbsent(name, n -> new LinkedBlockingQueue<>()); }
 
     /** What the clock of the option does on its thread. */
     void sleep(long ms) throws InterruptedException {
         String name = Thread.currentThread().getName();
         threads.put(name, Thread.currentThread());
+        CountDownLatch end = new CountDownLatch(1);
+        sleeps(name).add(end);
         asked(name).add(ms);
-        wakes(name).acquire();
+        try {
+            end.await();
+        } catch (InterruptedException e) {
+            sleeps(name).remove(end);
+            throw e;
+        }
     }
 
     /** Waits until this thread sleeps, so that all before it is done: for how long it wants to. */
@@ -36,7 +44,11 @@ final class Sleepers {
     }
 
     /** Ends that sleep, of two threads with this name the one that began first. */
-    void wake(String name) { wakes(name).release(); }
+    void wake(String name) throws InterruptedException {
+        CountDownLatch end = sleeps(name).poll(60, TimeUnit.SECONDS);
+        assertWithMessage(name + " sleeps").that(end).isNotNull();
+        end.countDown();
+    }
 
     /** Ends that sleep and waits for the next one. */
     long next(String name) throws InterruptedException {
