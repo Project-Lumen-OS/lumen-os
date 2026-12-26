@@ -1,18 +1,28 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // The plugins of the root build, in Kotlin.
+// Where the libraries of a build of its own come from, as in the settings of the root, which has the reason: what only the plugin portal of Gradle has comes from there and nothing else does. It would send
+// every request for Kotlin on to Maven Central.
 pluginManagement {
-    // Without this block Gradle asks its plugin portal alone, which sends every request for Kotlin on to Maven Central (429, see the settings of the root).
     repositories {
+        exclusiveContent {
+            forRepository { gradlePluginPortal() }
+            filter { includeGroupAndSubgroups("org.gradle") }
+        }
         maven("https://maven-central.storage-download.googleapis.com/maven2") { name = "mavenCentralCopy" }
-        gradlePluginPortal()
+        mavenCentral()
     }
 }
 
 dependencyResolutionManagement {
-    // as in the settings of the root: the plugin portal (gradle-pitest-plugin is only there) and Maven Central
     repositories {
+        exclusiveContent {
+            forRepository { gradlePluginPortal() }
+            filter {
+                includeGroupAndSubgroups("org.gradle")
+                includeGroup("info.solidsoft.gradle.pitest")
+            }
+        }
         maven("https://maven-central.storage-download.googleapis.com/maven2") { name = "mavenCentralCopy" }
-        gradlePluginPortal()
         mavenCentral()
     }
     versionCatalogs {
