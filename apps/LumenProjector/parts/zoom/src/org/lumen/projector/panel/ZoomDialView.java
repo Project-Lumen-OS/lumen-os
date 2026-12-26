@@ -73,9 +73,6 @@ public final class ZoomDialView extends View {
         }
     }
 
-    /** The angle the dial stands at now (degrees from position 0), for the screen tests. */
-    public float shownAngle() { return at; }
-
     @Override
     protected void onDetachedFromWindow() {
         removeCallbacks(frame);

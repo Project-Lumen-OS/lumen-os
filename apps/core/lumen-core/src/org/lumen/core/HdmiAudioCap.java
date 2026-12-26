@@ -82,8 +82,6 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     }
 
     public static final String VERB_INFO = "info", VERB_PCM = "pcm", VERB_BACK = "back";
-    /** hdmi_dv.set (level 10): the inputs whose Dolby Vision is off. */
-    public static final String VERB_SET = CoreProtocol.HDMI_DV_SET;
     /** Refusal reasons (KEY_REASON). */
     public static final String NO_EARC = "no_earc", BUSY = "busy", EDID = "edid", BRIDGE = "bridge", CHANNELS = "channels";
     /** hdmi_dv refusals: an input whose stock files carry no Dolby block, an input list that is no list of 1..4. */

@@ -193,13 +193,6 @@ final class MenuRowFrame extends ViewGroup {
 
     private int dividerH() { return divider ? Math.round(px(17)) : 0; }
 
-    /** Width this row needs to show its title on one line (real px), for the popup width. */
-    float naturalWidth() {
-        if (kind == NATIVE || kind == HEADER || kind == TEXT || row.getVisibility() == GONE) return 0f;
-        CharSequence t = title();
-        return 2 * px(MenuLayout.ROW_PAD) + leftW() + titleP.measureText(t, 0, t.length()) + gapAndRight(Float.MAX_VALUE);
-    }
-
     private CharSequence title() {
         if (row instanceof Row) return ((Row) row).getTitle();
         return "";

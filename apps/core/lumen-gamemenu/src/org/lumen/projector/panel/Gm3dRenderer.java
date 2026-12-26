@@ -315,8 +315,6 @@ final class Gm3dRenderer {
         w = h = 0;
     }
 
-    boolean hasModel() { return model != null; }
-
     /** Deletes every GL object. The context must be current. */
     void release() {
         dropModel();

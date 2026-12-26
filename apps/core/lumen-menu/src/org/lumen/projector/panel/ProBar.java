@@ -74,7 +74,7 @@ final class ProBar extends Panel {
     @Override
     protected View onCreateView(Context c) {
         view = new BarView(c, shown);
-        // one drawn view with no focusable child: a host that hands keys down the focus chain (ActivityPanelHost, the
+        // one drawn view with no focusable child: a host that hands keys down the focus chain (ActivityPanelHost,
         // the menu activity) gives a key only to a focused view, so the bar takes the focus (as GmController)
         view.setFocusableInTouchMode(true);
         view.setDefaultFocusHighlightEnabled(false);
@@ -145,9 +145,6 @@ final class ProBar extends Panel {
         }
         if (view != null) view.show(row);
     }
-
-    /** What the bar shows now (the walk and the tests): name = value. */
-    String shownText() { return view == null ? null : view.title + " = " + view.value; }
 
     Look look() { return shown; }
 

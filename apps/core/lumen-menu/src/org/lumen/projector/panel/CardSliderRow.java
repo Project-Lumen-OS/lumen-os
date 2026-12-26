@@ -78,8 +78,6 @@ final class CardSliderRow extends SliderRow {
         settle();
     }
 
-    boolean isBarMode() { return bar; }
-
     /** A choice slider: step i shows {@code labels.apply(i)}; the text box fits the widest of them. */
     void setLabels(java.util.function.IntFunction<CharSequence> labels) {
         this.labels = labels;

@@ -63,8 +63,6 @@ public class SliderRow extends Row {
 
     public SliderRow setEdgeListener(EdgeListener e) { edge = e; return this; }
 
-    public SliderRow setOnSlide(OnSlide l) { listener = l; return this; }
-
     public SliderRow setCommitDelay(long ms) { commitDelay = Math.max(0, ms); return this; }
 
     /** The rest after the last step before {@link OnSlide#onCommit} runs. */

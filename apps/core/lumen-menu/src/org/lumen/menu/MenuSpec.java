@@ -44,7 +44,7 @@ public final class MenuSpec {
      * tile's own id as Network: Add more devices, then the paired devices (BtPage).
      */
     public static final String BLUETOOTH = "bluetooth";
-    /** The theme button of the top row: light, dark, by the time of the day. */
+    /** The theme button of the top row: light, dark, auto. */
     public static final String THEME = "theme";
 
     /** Tile sizes of the card; a slider tile spans the card under the tile rows. */
@@ -103,8 +103,8 @@ public final class MenuSpec {
     }
 
     /**
-     * The round buttons of the top row, left to right: a tile pushed off the card (below), the theme button (Светлая,
-     * Тёмная, Авто), the gear (All settings). Network is a round button only on a model whose 3D tile took its card place. The signal panel is a
+     * The round buttons of the top row, left to right: a tile pushed off the card (below), the theme button (light,
+     * dark, auto), the gear (All settings). Network is a round button only on a model whose 3D tile took its card place. The signal panel is a
      * developer feature: no round button, one row of the For developers page of All settings.
      */
     private static final Object[] ROUND_TILES = {FeatureId.NETWORK, THEME, GENERAL};
@@ -627,13 +627,6 @@ public final class MenuSpec {
         List<FeatureId> out = new ArrayList<>();
         if (gs != null) for (Group g : gs) out.addAll(g.rows);
         return out;
-    }
-
-    /** True when the header has at least one row in this profile. */
-    public boolean hasHeader(String section, String header) {
-        List<Group> gs = sections.get(section);
-        if (gs != null) for (Group g : gs) if (header.equals(g.header)) return true;
-        return false;
     }
 
     /** A header is on screen only while one of its rows is: never a header without rows. */

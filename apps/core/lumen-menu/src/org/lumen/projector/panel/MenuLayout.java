@@ -32,8 +32,7 @@ final class MenuLayout {
     static final int ROUND = 60, ROUND_GAP = 12;
     /** The dot of a small tile whose feature is on (the 3D tile in a 3D mode): diameter, centre inset from the corner. */
     static final int ACTIVE_DOT = 10, ACTIVE_DOT_INSET = 18;
-    // ---- popup and screen
-    static final int POP_X = 640, POP_W = 440, POP_W_MAX = 520, POP_PAD = 16, POP_RADIUS = 36, POP_TOP_OFFSET = 20;
+    // ---- the screen
     static final int SCREEN_H = 1080, MARGIN = 40;
     /** The scrim reaches 60 % of the screen. */
     static final int SCRIM_W = 1152;
@@ -239,12 +238,6 @@ final class MenuLayout {
         return textW > boxW && boxW > 0 ? boxW / textW : 1f;
     }
 
-    static boolean isSliderRow(List<List<String>> rows) {
-        if (rows.isEmpty()) return false;
-        List<String> l = rows.get(rows.size() - 1);
-        return l.size() == 1 && SLIDER.equals(l.get(0));
-    }
-
     /** {@link #rows(List, List, List, List)} with the light slider alone, or no slider. */
     static java.util.List<java.util.List<String>> rows(List<String> header, List<String> wides, List<String> smalls,
                                                        boolean slider) {
@@ -360,29 +353,8 @@ final class MenuLayout {
     }
 
     // ------------------------------------------------------------------ popup placement
-    /**
-     * Popup top (design px): 20 px above the tile, kept inside the screen with a 40 px margin; a popup taller than
-     * the screen allows starts at the margin (it scrolls).
-     */
-    static int popupTop(int tileTop, int popH) {
-        int top = tileTop - POP_TOP_OFFSET;
-        int max = SCREEN_H - MARGIN - popH;
-        if (top > max) top = max;
-        if (top < MARGIN) top = MARGIN;
-        return top;
-    }
-
     /** Max popup height (design px). */
     static int popupMaxH() { return SCREEN_H - 2 * MARGIN; }
-
-    /**
-     * Popup width (design px): the prototype's 440, wider up to 520 when a row needs it on one line
-     * ({@code rowNeed} = the widest row's single-line width, padding included); rows that still do not fit wrap.
-     */
-    static int popupWidth(float rowNeed) {
-        int w = (int) Math.ceil(rowNeed) + 2 * POP_PAD;
-        return Math.max(POP_W, Math.min(POP_W_MAX, w));
-    }
 
     /**
      * Vertical pivot of a popup (px from its top) so it grows out of its tile: the tile's centre, kept inside the

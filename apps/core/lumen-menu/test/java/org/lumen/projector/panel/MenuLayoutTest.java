@@ -196,7 +196,6 @@ final class MenuLayoutTest {
         assertWithMessage("row3").that(g.get(3)).isEqualTo(Arrays.asList("input", "bluetooth", "network"));
         assertWithMessage("row4").that(g.get(4)).isEqualTo(Arrays.asList("hdmi", "projection_mode", "eye"));
         assertWithMessage("row5").that(g.get(5)).isEqualTo(Arrays.asList("lamp"));
-        assertWithMessage("slider row").that(MenuLayout.isSliderRow(g)).isTrue();
         assertWithMessage("no USB tile anywhere").that(g.stream().noneMatch(r -> r.contains("usb"))).isTrue();
     }
 
@@ -411,25 +410,12 @@ final class MenuLayoutTest {
 
     @Test void aPopupStaysOnTheScreen() {
         // popup placement (design px, screen 1080, margin 40)
-        assertWithMessage("beside the tile, 20 px above").that(MenuLayout.popupTop(300, 400)).isEqualTo(280);
-        assertWithMessage("never above the margin").that(MenuLayout.popupTop(30, 400)).isEqualTo(40);
-        assertWithMessage("pushed up to stay on screen").that(MenuLayout.popupTop(900, 500)).isEqualTo(1080 - 40 - 500);
-        assertWithMessage("taller than the screen starts at the margin").that(MenuLayout.popupTop(600, 1200)).isEqualTo(40);
         assertWithMessage("max height").that(MenuLayout.popupMaxH()).isEqualTo(1000);
-        assertWithMessage("popup right of the card with a gap").that(MenuLayout.POP_X > MenuLayout.CARD_X + MenuLayout.CARD_W).isTrue();
+        assertWithMessage("popup right of the card with a gap").that(MenuLayout.SIDE_X > MenuLayout.CARD_X + MenuLayout.CARD_W).isTrue();
         assertWithMessage("grid fills the card").that(QuickPacker.INNER).isEqualTo(MenuLayout.CARD_W - 2 * MenuLayout.CARD_PAD);
         assertWithMessage("a wide tile and two small ones fill a line").that(272 + 2 * QuickPacker.TILE + 2 * QuickPacker.GAP).isEqualTo(QuickPacker.INNER);
         assertWithMessage("two wide tiles fill a line").that(2 * QuickPacker.WIDE_PAIR + QuickPacker.GAP).isEqualTo(QuickPacker.INNER);
-        assertWithMessage("window holds card and popup").that(MenuLayout.WINDOW_W >= MenuLayout.POP_X + MenuLayout.POP_W).isTrue();
-    }
-
-    @Test void aPopupIsAsWideAsItsRows() {
-        // popup width: the prototype's 440, wider up to 520 for a long row, never narrower, never wider
-        assertWithMessage("short rows keep 440").that(MenuLayout.popupWidth(300f)).isEqualTo(440);
-        assertWithMessage("a row of 420 needs 452").that(MenuLayout.popupWidth(420f)).isEqualTo(452);
-        assertWithMessage("never above 520").that(MenuLayout.popupWidth(900f)).isEqualTo(520);
-        assertWithMessage("no rows").that(MenuLayout.popupWidth(0f)).isEqualTo(440);
-        assertWithMessage("popup still right of the card at its widest").that(MenuLayout.POP_X + MenuLayout.POP_W_MAX <= MenuLayout.WINDOW_W).isTrue();
+        assertWithMessage("window holds card and popup").that(MenuLayout.WINDOW_W >= MenuLayout.SIDE_X + MenuLayout.SIDE_W).isTrue();
     }
 
     @Test void aPopupGrowsOutOfItsTile() {

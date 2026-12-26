@@ -32,8 +32,6 @@ public class ToggleRow extends Row {
         th = PanelTheme.pxf(c, 36);
     }
 
-    public ToggleRow setOnToggle(OnToggle l) { listener = l; return this; }
-
     /** Main thread. Clears the pending state. */
     public ToggleRow setChecked(Boolean v) {
         checked = v;
