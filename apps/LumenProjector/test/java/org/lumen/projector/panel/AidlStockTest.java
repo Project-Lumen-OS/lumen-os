@@ -94,7 +94,7 @@ public final class AidlStockTest {
 
     private static MenuState state(AidlStock unit, Snapshot in) {
         in.picture = GmpfRules.pictureNow(in.pictureMode, Set.of(51), null);
-        return GmpfRules.state(unit, in, (name, args) -> name);
+        return GmpfRules.state(unit, in, (name, args) -> name, Set.of());
     }
 
     /** Everything answers; {@code source} is on the window. */

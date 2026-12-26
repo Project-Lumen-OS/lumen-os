@@ -6,6 +6,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.Known;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Note;
@@ -26,7 +27,7 @@ public final class HidlStockTest {
 
     private static MenuState state(Snapshot in) {
         in.picture = GmpfRules.pictureNow(in.pictureMode, Set.of(), null);
-        return GmpfRules.state(HidlStock.STOCK, in, (name, args) -> name);
+        return GmpfRules.state(HidlStock.STOCK, in, (name, args) -> name, Set.of());
     }
 
     private static Note blocked(FeatureId f, String value, Snapshot in) { return HidlStock.STOCK.refusal(f, value, in); }
@@ -51,6 +52,21 @@ public final class HidlStockTest {
         eq("sport on the RS 20", "sport", mode(9));
         ModelTables.use("g0070");                                        // the T10 has no Office either
         eq("Office on the T10", "other", mode(25));
+    }
+
+    /** A getter that never answers is of a unit without the thing. One that has answered before has failed: the user reads a dash, and the row does not jump away. */
+    @Test
+    void aRowThatHadAValueStaysWithoutOne() {
+        Snapshot in = in(false, 1, 0);
+        in.source = Snapshot.MEDIA;
+        in.aiContrast = null;
+        in.memc = null;
+        MenuState never = state(in), before = GmpfRules.state(HidlStock.STOCK, in, (name, args) -> name, Set.of("picture.ai_contrast", "picture.memc", "hdmi.range"));
+        for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_MEMC}) {
+            eq(f + " never read", Known.ABSENT, never.known(f));
+            eq(f + " read before", Known.FAILED, before.known(f));
+        }
+        eq("a row of the HDMI inputs, off HDMI", Known.ABSENT, before.known(FeatureId.HDMI_RANGE));
     }
 
     @Test

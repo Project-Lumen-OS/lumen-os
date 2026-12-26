@@ -28,8 +28,9 @@ import java.util.stream.Collectors;
 
 /**
  * What the menu of every gmpf projector shows for what was read, in one place for both families: a row that the unit does not
- * have shows nothing, a row whose value could not be read or belongs to an HDMI input that is not on screen is hidden, never
- * empty. What a stock makes different is its {@link GmpfStock}. Plain Java.
+ * have, or that belongs to an HDMI input that is not on screen, is not there. A getter that never answered is of a unit without
+ * the thing, so its row is not there either; one that has answered before and does not now has failed, and its row stays without
+ * a value ({@link org.lumen.menu.Known}). What a stock makes different is its {@link GmpfStock}. Plain Java.
  */
 public final class GmpfRules {
     private GmpfRules() {}
@@ -58,8 +59,12 @@ public final class GmpfRules {
     private static final class Rows {
         final MenuState.Builder b = MenuState.builder();
         private final Set<FeatureId> here;
+        private final Set<String> answered;
 
-        Rows(Set<FeatureId> here) { this.here = here; }
+        Rows(Set<FeatureId> here, Set<String> answered) {
+            this.here = here;
+            this.answered = answered;
+        }
 
         boolean has(FeatureId f) { return here.contains(f.row()); }
 
@@ -83,13 +88,19 @@ public final class GmpfRules {
             return this;
         }
 
-        /** The option of a list, hidden without one. */
-        Rows listed(FeatureId f, String token) { return put(f, token).hideIf(f, token == null); }
+        /** {@code yes}: the getter of the row did not answer. */
+        Rows unread(FeatureId f, boolean yes) { return hideIf(f, yes && !answered.contains(f.id)); }
+
+        /** The option of a list that is there for an HDMI input alone. */
+        Rows listed(FeatureId f, boolean hdmi, String token) { return put(f, token).hideIf(f, !hdmi).unread(f, token == null); }
     }
 
-    /** {@code in.failed}: the vendor did not answer, only what the app keeps is shown. */
-    static MenuState state(GmpfStock stock, Snapshot in, Text t) {
-        Rows r = new Rows(stock.features());
+    /**
+     * {@code in.failed}: the vendor did not answer, only what the app keeps is shown. {@code answered}: the rows (by id) that some
+     * read before this one had a value for.
+     */
+    static MenuState state(GmpfStock stock, Snapshot in, Text t, Set<String> answered) {
+        Rows r = new Rows(stock.features(), answered);
         r.b.hdr(HdrFormat.ofHdrType(in.hdr));
         r.on(FeatureId.EYE, in.eye).put(FeatureId.EYE_ELDER_COLOR, in.elderColor)
                 .hideIf(FeatureId.EYE_ELDER_COLOR, !in.failed && in.elderColor == null);
@@ -117,7 +128,7 @@ public final class GmpfRules {
         PictureModes modes = PictureModes.model();
         r.number(FeatureId.LAMP, in.lamp).on(FeatureId.BOOST, in.boost);
         r.put(FeatureId.PICTURE_MODE, in.picture.token);
-        for (int i = 0; i < SLIDERS.length; i++) r.number(SLIDERS[i], in.pq[i]).hideIf(SLIDERS[i], ok && in.pq[i] == null);
+        for (int i = 0; i < SLIDERS.length; i++) r.number(SLIDERS[i], in.pq[i]).unread(SLIDERS[i], ok && in.pq[i] == null);
         if (in.lumensMode != null) {
             String now = modes.token(FeatureId.PICTURE_COLOR_TEMP, in.lumensMode);
             r.put(FeatureId.PICTURE_COLOR_TEMP, now != null ? now : stock.unlisted());
@@ -125,9 +136,9 @@ public final class GmpfRules {
                 r.b.placeholder(FeatureId.PICTURE_COLOR_TEMP, t.get(stock.officeColorTemp()));
             }
         }
-        r.hideIf(FeatureId.PICTURE_COLOR_TEMP, ok && in.lumensMode == null);
+        r.unread(FeatureId.PICTURE_COLOR_TEMP, ok && in.lumensMode == null);
         String memc = GmpfTables.MEMC.token(in.memc);
-        r.put(FeatureId.PICTURE_MEMC, memc).hideIf(FeatureId.PICTURE_MEMC, ok && memc == null);
+        r.put(FeatureId.PICTURE_MEMC, memc).unread(FeatureId.PICTURE_MEMC, ok && memc == null);
         optional(r, FeatureId.PICTURE_AI_CONTRAST, in.aiContrast, ok);
         optional(r, FeatureId.PICTURE_SUPER_RES, in.superRes, ok);
         optional(r, FeatureId.PICTURE_DBLE_OFF_3D, in.dbleOff3d, ok);
@@ -171,20 +182,20 @@ public final class GmpfRules {
     /** Without a read of them, while the stock keeps their page closed, none is there. */
     private static void professional(Rows r, GmpfStock stock, Snapshot in, Text t) {
         ProValues p = in.pro != null ? in.pro : new ProValues();
-        boolean ok = !in.failed;
+        boolean ok = !in.failed, open = in.pro != null;
         if (stock.namesInput() && in.pro != null) r.b.note(FeatureId.PICTURE_WB, inputOf(in, t));
         for (WbItem i : WbItem.values()) {
             FeatureId f = GmpfTables.GAINS.get(i.ordinal());
-            shown(r.number(f, p.wb(i)), f, p.wb(i) != null, ok);
+            shown(r.number(f, p.wb(i)), f, open, p.wb(i) != null, ok);
         }
-        shown(r, FeatureId.PICTURE_WB2, p.anyWb(), ok);
+        r.hideIf(FeatureId.PICTURE_WB2, ok && !p.anyWb());
         r.put(FeatureId.PICTURE_WB11_LEVEL, p.point == null ? null : GmpfTables.LEVELS.token(p.level));
         for (int i = 0; i < GmpfTables.POINT.size(); i++) r.number(GmpfTables.POINT.get(i), p.point == null ? null : p.point[i]);
-        shown(r, FeatureId.PICTURE_WB11, p.point != null, ok);
+        r.hideIf(FeatureId.PICTURE_WB11, ok && p.point == null);
         boolean colors = p.allColors();
         r.put(FeatureId.PICTURE_CC_COLOR, colors ? GmpfTables.COLORS.token(in.color) : null);
         for (HsyType h : HsyType.values()) r.number(GmpfTables.CORRECTION.get(h.ordinal()), colors ? p.colors(h)[in.color] : null);
-        shown(r, FeatureId.PICTURE_CC, colors, ok);
+        r.hideIf(FeatureId.PICTURE_CC, ok && !colors);
         String space = GmpfTables.GAMUT.token(p.colorSpace);
         r.put(FeatureId.PICTURE_GAMUT, p.colorSpace == null ? null : space != null ? space : "");
         r.on(FeatureId.PICTURE_COLOR_OPT, p.colorOpt).on(FeatureId.PICTURE_HDR_MAPPING, p.hdrMapping).on(FeatureId.PICTURE_NATIVE_FPS, in.nativeFps)
@@ -196,7 +207,10 @@ public final class GmpfRules {
         r.put(FeatureId.PICTURE_GAMMA, curve).put(FeatureId.PICTURE_GAMMA_INDEX, MANUAL.equals(curve) ? GmpfTables.GAMMA_INDEX.token(p.gamma) : null);
         if (curve != null && r.has(FeatureId.PICTURE_GAMMA)) r.b.options(FeatureId.PICTURE_GAMMA, curves(stock, in));
         MenuState read = r.b.build();
-        for (FeatureId f : ROWS) shown(r, f, read.has(f) && fits(stock, f, in), ok);
+        for (FeatureId f : ROWS) {
+            boolean own = f == FeatureId.PICTURE_GAMMA_INDEX ? MANUAL.equals(curve) : f != FeatureId.PICTURE_KEEP_CONTRAST || p.holds;
+            shown(r, f, open && own && fits(stock, f, in), read.has(f), ok);
+        }
     }
 
     /** The rows that come and go with their own value. */
@@ -205,7 +219,8 @@ public final class GmpfRules {
             FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_NATIVE_FPS,
             FeatureId.PICTURE_NOISE};
 
-    private static void shown(Rows r, FeatureId f, boolean yes, boolean ok) { r.hideIf(f, ok && !yes); }
+    /** {@code there}: the row means something now; {@code read}: its getter answered. */
+    private static void shown(Rows r, FeatureId f, boolean there, boolean read, boolean ok) { r.hideIf(f, ok && !there).unread(f, ok && !read); }
 
     /**
      * Whether a professional row means something for the picture on screen; true for every other row. With the option Same
@@ -257,16 +272,16 @@ public final class GmpfRules {
         return f == null ? from : from + "  " + t.get(f.label);
     }
 
-    /** A switch that is hidden while its getter fails. */
-    private static void optional(Rows r, FeatureId f, Boolean value, boolean ok) { r.on(f, value).hideIf(f, ok && value == null); }
+    /** A switch that only some units have. */
+    private static void optional(Rows r, FeatureId f, Boolean value, boolean ok) { r.on(f, value).unread(f, ok && value == null); }
 
     /** The vendor keeps these for the input on the window, so off HDMI there is nothing to show. */
     private static void hdmi(Rows r, Snapshot in) {
         boolean here = in.onHdmi();
-        r.listed(FeatureId.HDMI_RANGE, here ? GmpfTables.HDMI_RANGE.token(in.hdmiRange) : null);
-        r.listed(FeatureId.HDMI_EDID, here && in.edid != null ? edid(in.edid) : null);
-        r.listed(FeatureId.PICTURE_ASPECT, here ? GmpfTables.ASPECT.token(in.aspect) : null);
-        r.on(FeatureId.SOUND_EARC, in.earc).hideIf(FeatureId.SOUND_EARC, in.earc == null);
+        r.listed(FeatureId.HDMI_RANGE, here, here ? GmpfTables.HDMI_RANGE.token(in.hdmiRange) : null);
+        r.listed(FeatureId.HDMI_EDID, here, here && in.edid != null ? edid(in.edid) : null);
+        r.listed(FeatureId.PICTURE_ASPECT, here, here ? GmpfTables.ASPECT.token(in.aspect) : null);
+        r.on(FeatureId.SOUND_EARC, in.earc).unread(FeatureId.SOUND_EARC, in.earc == null);
     }
 
     /** The stock names 2.0 alone Enhanced, every other answer Compatible (SignalManager). */
@@ -299,7 +314,7 @@ public final class GmpfRules {
             r.put(FeatureId.SOUND_EQ, in.equalizer != null ? t.get(in.equalizer) : SoundState.dtsStored(in.soundProcess, in.dts) ? t.get("eq_off_dts") : null);
             if (in.failed) r.b.disable(FeatureId.SOUND_EQ);
         }
-        r.on(FeatureId.SOUND_LEVELING, in.leveling).hideIf(FeatureId.SOUND_LEVELING, in.leveling == null);
+        r.on(FeatureId.SOUND_LEVELING, in.leveling).unread(FeatureId.SOUND_LEVELING, in.leveling == null);
     }
 
     /** The enhancement that is stored, as the stock shows it, and why it may not run now. */

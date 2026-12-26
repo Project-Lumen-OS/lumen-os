@@ -49,7 +49,7 @@ public final class GmpfProRulesTest {
 
     private static MenuState state(GmpfStock stock, Snapshot in) {
         in.picture = GmpfRules.pictureNow(in.pictureMode, Set.of(), null);
-        return GmpfRules.state(stock, in, (name, args) -> name);
+        return GmpfRules.state(stock, in, (name, args) -> name, Set.of());
     }
 
     @Test

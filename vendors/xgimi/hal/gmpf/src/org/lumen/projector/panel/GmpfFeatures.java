@@ -42,6 +42,7 @@ import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.ui.ScreenReturnActivity;
 
 import java.util.Collections;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
 import java.util.function.Consumer;
@@ -74,6 +75,8 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     private Snapshot newest;
     private long wholeAt;
     private Consumer<Snapshot> page;
+    /** Main thread: the rows that the vendor has had a value for since the start of the app. */
+    private final Set<String> answered = new HashSet<>();
 
     GmpfFeatures(Context c, GmpfStock stock, Function<GmpfFeatures, GmpfOwnRows> family) {
         app = c.getApplicationContext();
@@ -160,7 +163,9 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         }
         MenuState.Builder b = MenuState.builder();
         OutputRows.put(b, SoundOutput.state());
-        return GmpfRules.state(stock, in, this::text).with(b.build()).with(in.serial);
+        MenuState now = GmpfRules.state(stock, in, this::text, answered);
+        answered.addAll(now.asMap().keySet());
+        return now.with(b.build()).with(in.serial);
     }
 
     // ================================================================== rules

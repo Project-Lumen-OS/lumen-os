@@ -10,6 +10,7 @@ import android.view.KeyEvent;
 import org.junit.After;
 import org.junit.Test;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.Known;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.Model;
@@ -228,6 +229,9 @@ public final class HidlAnglesTest extends GmpfSession {
     @Test public void aVendorThatDoesNotSayHasNoRow() throws Exception {
         on(T10);
         Vendor.lose("g2 116()", 1);
-        assertThat(read().hidden(FeatureId.SETTINGS_HIGH_ALTITUDE)).isTrue();
+        assertThat(read().known(FeatureId.SETTINGS_HIGH_ALTITUDE)).isEqualTo(Known.ABSENT);
+        read();
+        Vendor.lose("g2 116()", 1);
+        assertWithMessage("it is there, and did not answer").that(read().known(FeatureId.SETTINGS_HIGH_ALTITUDE)).isEqualTo(Known.FAILED);
     }
 }
