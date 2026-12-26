@@ -3,7 +3,7 @@
 <resources>
     <string name="app_name">Налаштування</string>
     <string name="footer_version">Lumen OS %1$s · автор kmuradoff</string>
-    <string name="tagline">для проєкторів XGIMI</string>
+    <string name="tagline">для проєкторів</string>
     <string name="working">Підготовка…</string>
     <string name="welcome_title">Ласкаво просимо</string>
     <string name="welcome_subtitle">Виберіть мову</string>

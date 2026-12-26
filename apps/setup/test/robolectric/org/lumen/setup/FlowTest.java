@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.setup;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.Arrays;
@@ -12,6 +13,7 @@ import org.junit.Test;
 import org.lumen.qr.QrCode;
 import org.lumen.qr.QrView;
 import org.lumen.setup.net.ListState;
+import org.lumen.setup.steps.DoneStep;
 import org.lumen.ui.ThemeMode;
 
 /**
@@ -32,6 +34,15 @@ public final class FlowTest {
                 && ThemeChoice.lightShare(ThemeMode.AUTO) == 0.5f).isTrue();
         assertWithMessage("the wizard redraws only when the chosen colours differ from the screen's").that(ThemeChoice.needsRetheme(false, true) && ThemeChoice.needsRetheme(true, false)
                 && !ThemeChoice.needsRetheme(false, false) && !ThemeChoice.needsRetheme(true, true)).isTrue();
+    }
+
+    /** The step Done once offered every projector the name of one model. */
+    @Test
+    public void theProjectorHasItsOwnNames() {
+        assertThat(DoneStep.ownNames("XGIMI X50 Ultra")).containsExactly("XGIMI X50 Ultra", "X50 Ultra").inOrder();
+        assertThat(DoneStep.ownNames("JMGO  N5S Ultra Max")).containsExactly("JMGO N5S Ultra Max", "N5S Ultra Max").inOrder();
+        assertThat(DoneStep.ownNames("Projector")).containsExactly("Projector");
+        assertThat(DoneStep.ownNames(" ")).isEmpty();
     }
 
     @Test

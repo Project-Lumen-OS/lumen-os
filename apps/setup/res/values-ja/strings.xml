@@ -3,7 +3,7 @@
 <resources>
     <string name="app_name">セットアップ</string>
     <string name="footer_version">Lumen OS %1$s · 作者 kmuradoff</string>
-    <string name="tagline">XGIMI プロジェクター向け</string>
+    <string name="tagline">プロジェクター向け</string>
     <string name="working">準備しています…</string>
     <string name="welcome_title">ようこそ</string>
     <string name="welcome_subtitle">言語を選択してください</string>

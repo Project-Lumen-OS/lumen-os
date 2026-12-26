@@ -7,6 +7,7 @@ import android.hardware.hdmi.HdmiDeviceInfo;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
+import android.os.Build;
 import android.provider.Settings;
 import android.util.Log;
 
@@ -212,7 +213,7 @@ public final class InputSource {
 
     public static String deviceName(Context c) {
         String n = Settings.Global.getString(c.getContentResolver(), Settings.Global.DEVICE_NAME);
-        return n == null || n.isEmpty() ? "XGIMI Z9X" : n;
+        return n == null || n.isEmpty() ? Build.MODEL : n;
     }
 
     /**

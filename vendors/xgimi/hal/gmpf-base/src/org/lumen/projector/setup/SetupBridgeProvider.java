@@ -48,12 +48,6 @@ public final class SetupBridgeProvider extends SetupBridge {
     }
 
     @Override
-    protected void pingExtras(Bundle b) {
-        String[] names = Family.setupNames();
-        if (names != null) b.putStringArray("names", names);
-    }
-
-    @Override
     protected Bundle hardware(Context app, String method, String arg, Bundle x) {
         switch (method) {
             case "remote_state": {

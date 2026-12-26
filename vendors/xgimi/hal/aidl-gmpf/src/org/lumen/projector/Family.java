@@ -355,12 +355,7 @@ public final class Family {
         return org.lumen.projector.ak.AkScreen.onFocusEvent(type, value);
     }
 
-    /** setup/SetupBridgeProvider: the device names of the ping reply (none: Setup offers its own), the remote module
-     *  starts with the app (remote_state never says "starting"). */
-    public static String[] setupNames() {
-        return null;
-    }
-
+    /** setup/SetupBridgeProvider: the remote module starts with the app (remote_state never says "starting"). */
     public static final boolean REMOTE_STARTS_LATE = false;
 
     /** game/HdmiEventReceiver: the standby, the HDMI source, the relink and the game mode (game/HdmiEvents). */

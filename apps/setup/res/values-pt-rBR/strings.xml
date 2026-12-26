@@ -3,7 +3,7 @@
 <resources>
     <string name="app_name">Configuração</string>
     <string name="footer_version">Lumen OS %1$s · por kmuradoff</string>
-    <string name="tagline">para projetores XGIMI</string>
+    <string name="tagline">para projetores</string>
     <string name="working">Preparando…</string>
     <string name="welcome_title">Boas-vindas</string>
     <string name="welcome_subtitle">Escolha o idioma</string>

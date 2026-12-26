@@ -108,27 +108,10 @@ public final class Family {
 
     /**
      * setup/SetupBridgeProvider: what the Play 6 Setup may ask (manual keystone, the real-time keystone toggle; no fit
-     * to screen, no curtain state), the device names of its ping reply (the product model, else the stock names) and
-     * its remote module, which starts after the start gate (remote_state says "starting" until then).
+     * to screen, no curtain state), and its remote module, which starts after the start gate (remote_state says "starting" until then).
      */
     public static boolean setupHas(String what) {
         return "kst_manual".equals(what) || Hal.T_MOVE_AK.equals(what);
-    }
-
-    private static final String[] SETUP_NAMES = {"XGIMI Play 6", "Play 6"};
-    private static final String SETUP_BRAND = "XGIMI ";
-
-    public static String[] setupNames() {
-        String model = setupName(android.os.SystemProperties.get("ro.product.model", ""));
-        if (model == null || model.contains("Z9X")) return SETUP_NAMES.clone();
-        String shortName = model.startsWith(SETUP_BRAND) ? setupName(model.substring(SETUP_BRAND.length())) : null;
-        return shortName == null || shortName.equals(model) ? new String[] {model} : new String[] {model, shortName};
-    }
-
-    private static String setupName(String raw) {
-        if (raw == null) return null;
-        String n = raw.trim().replaceAll("\\s+", " ");
-        return n.isEmpty() || n.length() > 32 ? null : n;
     }
 
     public static final boolean REMOTE_STARTS_LATE = true;

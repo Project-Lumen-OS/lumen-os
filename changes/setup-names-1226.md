@@ -1,0 +1,1 @@
+- Lumen Setup, every model: the step Done offers the name of this projector (XGIMI X50 Ultra, X50 Ultra) beside the names of the rooms. Before, every projector but the Play 6 was offered the name of the Z9X. The first screen says "for projectors", since Lumen OS runs on projectors of three makers. Checked by tests, not yet on a projector.

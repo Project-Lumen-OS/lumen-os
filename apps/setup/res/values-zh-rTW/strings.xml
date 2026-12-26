@@ -3,7 +3,7 @@
 <resources>
     <string name="app_name">設定精靈</string>
     <string name="footer_version">Lumen OS %1$s · 作者 kmuradoff</string>
-    <string name="tagline">專為 XGIMI 投影機打造</string>
+    <string name="tagline">專為投影機打造</string>
     <string name="working">準備中…</string>
     <string name="welcome_title">歡迎</string>
     <string name="welcome_subtitle">請選擇語言</string>

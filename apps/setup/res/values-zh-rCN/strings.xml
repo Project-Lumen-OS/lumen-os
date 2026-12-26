@@ -3,7 +3,7 @@
 <resources>
     <string name="app_name">设置向导</string>
     <string name="footer_version">Lumen OS %1$s · 作者 kmuradoff</string>
-    <string name="tagline">专为 XGIMI 投影仪打造</string>
+    <string name="tagline">专为投影仪打造</string>
     <string name="working">正在准备…</string>
     <string name="welcome_title">欢迎</string>
     <string name="welcome_subtitle">请选择语言</string>

@@ -3,7 +3,7 @@
 <resources>
     <string name="app_name">Kurulum</string>
     <string name="footer_version">Lumen OS %1$s · kmuradoff tarafından</string>
-    <string name="tagline">XGIMI projektörler için</string>
+    <string name="tagline">projektörler için</string>
     <string name="working">Hazırlanıyor…</string>
     <string name="welcome_title">Hoş geldiniz</string>
     <string name="welcome_subtitle">Dilinizi seçin</string>

@@ -3,7 +3,7 @@
 <resources>
     <string name="app_name">Баптау</string>
     <string name="footer_version">Lumen OS %1$s · авторы kmuradoff</string>
-    <string name="tagline">XGIMI проекторларына арналған</string>
+    <string name="tagline">проекторларға арналған</string>
     <string name="working">Дайындалуда…</string>
     <string name="welcome_title">Қош келдіңіз</string>
     <string name="welcome_subtitle">Тілді таңдаңыз</string>

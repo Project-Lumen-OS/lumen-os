@@ -100,7 +100,6 @@ public abstract class SetupBridge extends ContentProvider {
                     b.putString("projectorVersion", pi.versionName);
                     b.putLong("projectorVersionCode", pi.getLongVersionCode());
                 } catch (Throwable ignored) { }
-                pingExtras(b);
                 return b;
             }
             case "set_device_name":
@@ -129,9 +128,6 @@ public abstract class SetupBridge extends ContentProvider {
      * toggle_set): the reply, or null for a method this family leaves to the shared part.
      */
     protected abstract Bundle hardware(Context app, String method, String arg, Bundle x) throws Exception;
-
-    /** More fields of the ping reply (the family's device names). */
-    protected void pingExtras(Bundle b) {}
 
     /**
      * Settings.Global device_name (read by Chromecast built-in and the framework; LumenAirPlay 1.0 follows it

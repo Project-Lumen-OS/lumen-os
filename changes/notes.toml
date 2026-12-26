@@ -1027,6 +1027,14 @@ en = "Lumen Home no longer shows projector tiles that did nothing."
 ru = "На главном экране больше нет плиток проектора, которые ничего не открывали."
 
 [[note]]
+id = "setup-names"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb rs20 t10 jmgo"
+from = "setup-names-1226.md"
+en = "The first setup offers your projector its own name. Before, it offered the name of the Z9X."
+ru = "Первая настройка предлагает проектору его собственное имя. Раньше она предлагала имя Z9X."
+
+[[note]]
 id = "hb-texts"
 day = "2026-12-25"
 for = "hb"
