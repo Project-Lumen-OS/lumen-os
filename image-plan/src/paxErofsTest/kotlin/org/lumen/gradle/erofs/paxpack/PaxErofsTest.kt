@@ -815,9 +815,10 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         fails("fsck must not change image bytes", checking("[ \"\$1\" = --extract ] || echo >> \"\$1\"; exit 0"))
         fails("fsck must not change image bytes", checking("[ \"\$1\" = --extract ] && echo >> \"\$2\"; exit 0"))
 
-        // The copy that every run takes its archive from is changed during the first run. The second one does not even start.
+        // Both runs read the one private archive of the task, which nobody may write. Whoever does it all the same is found behind that very run, and the second one does not even start.
         val starts = seen.resolve("starts")
-        fails("The archive of run b was changed while it was packed", making("echo start >> '$starts'; echo >> ../pax/archive/image.tar; exec $REAL \"\$@\""))
+        accepted(making("echo >> ../pax/archive/image.tar; exec $REAL \"\$@\""))
+        fails("The archive of run a was changed while it was packed", making("echo start >> '$starts'; /usr/bin/chmod 600 ../pax/archive/image.tar; echo >> ../pax/archive/image.tar; exec $REAL \"\$@\""))
         check(Files.readAllLines(starts).size == 1) { "a changed archive was packed" }
 
         // A reader that finds everything in its place and then adds a byte.

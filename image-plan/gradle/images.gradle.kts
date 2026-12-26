@@ -35,7 +35,7 @@ buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
 // From the checkout to system images: `image -Pmodel=g0111` makes one, `images -Pmodels=... | -Pfamily=... | -Pbrand=... | -Pall` many of them in one build. README.md has the
 // properties and what each table is for. The work that images have in common is done once: the inputs of inputs.lock, the packages, the certificates, the code for the base of the Play 6 and the
-// tree of each base. Then every image has its own steps, one image after the other, because each of them needs a lot of room:
+// tree of each base. Then every image has its own steps, one image after the other, because each of them needs a lot of room, or -PimagesTogether=3 of them at a time:
 //
 //     need -> stage -> archive -> verify -> pack -> check -> image
 //
@@ -65,6 +65,8 @@ fun imageGit(vararg words: String): String? = runCatching {
 class ImageRequest {
     val selection = ImageSelection(imageTable("registry.toml"))
     val version = imageWord("imageVersion") ?: AnswerRow.LOCAL
+    /** How many images are made at a time. Each one needs IMAGE_DISK_MIB of disk, 3 GB of memory and five processors. */
+    val together: Int = imageWord("imagesTogether").let { word -> if (word == null) 1 else word.toIntOrNull()?.takeIf { it in 1..9 } ?: throw GradleException("BLOCKED: -PimagesTogether is a number from 1 to 9") }
     /** Null too for sources that were unpacked inside of another repository. Its commit says nothing about them. */
     private val head = imageGit("log", "-1", "--format=%H %cd", "--date=format-local:%Y%m%d%H%M")?.split(' ')?.takeIf { imageGit("rev-parse", "--show-toplevel")?.let { File(it).canonicalFile } == imageCheckout.canonicalFile }
     /** The commit of the checkout, null if a file is changed or nobody knows it. */
@@ -87,6 +89,7 @@ class ImageRequest {
 val imageNamed = listOf("model", "models", "family", "brand", "all").any { providers.gradleProperty(it).isPresent }
 extra["imageNamed"] = imageNamed
 val imageAsked: Result<ImageRequest>? = if (imageNamed) runCatching { ImageRequest() } else null
+val imagesTogether: Int = imageAsked?.getOrNull()?.together ?: 1
 val imageWrong: String? get() = if (imageAsked == null) "BLOCKED: say which image: -Pmodel=g0111, or for images -Pmodels=g0111,g0063, -Pfamily=x50, -Pbrand=xgimi or -Pall" else imageAsked.exceptionOrNull()?.message
 
 // Files that Git cannot hold. The root project fetches them, see inputs.lock.
@@ -204,7 +207,7 @@ fun imageGround(image: LocalImage, commit: String?, own: File?, signed: File?): 
 }
 
 /** One of the processes of an image. */
-fun JavaExec.imageProcess(main: String, answers: List<File>, more: () -> List<Any>) {
+fun WorkerExec.imageProcess(main: String, answers: List<File>, more: () -> List<Any>) {
     outputs.files(answers)
     outputs.upToDateWhen { false }
     outputs.doNotCacheIf("an answer belongs to its build") { true }
@@ -219,7 +222,7 @@ fun JavaExec.imageProcess(main: String, answers: List<File>, more: () -> List<An
 }
 
 @Suppress("UNCHECKED_CAST")
-val registerPaxStream = extra["registerPaxStream"] as (String, Provider<Directory>, Provider<Long>, Provider<Directory>, String) -> TaskProvider<out Task>
+val registerPaxStream = extra["registerPaxStream"] as (String, Provider<Directory>, Provider<Long>, Provider<Directory>, String, Boolean) -> TaskProvider<out Task>
 val imageDocuments = listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts", "layout.txt")
 /** What came of each image, for the last lines of the build. */
 val imageOutcomes = sortedMapOf<String, String>()
@@ -249,7 +252,7 @@ val imageTrees: Map<String, TaskProvider<out Task>> = imageAsked?.getOrNull()?.l
 
 extra["imageTrees"] = imageTrees.values.toList()
 
-/** Registers the steps of one image. [before] is the last step of the image before it. */
+/** Registers the steps of one image. [before] is the last step of the image that has the same place before it. */
 fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<out Task>?): Pair<TaskProvider<out Task>, TaskProvider<out Task>> {
     val model = image.model
     val place = imageRoot.dir(model)
@@ -294,7 +297,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         }
     }
     val base = imageTrees.getValue(if (request.own == null) request.base(model) else "own")
-    val stage = tasks.register<JavaExec>("imageStage-$model") {
+    val stage = tasks.register<WorkerExec>("imageStage-$model") {
         step("Put the packages and the system layer into the base and audit the tree of")
         dependsOn(need, base)
         // Only the answers and the documents are outputs for Gradle, as for the tree of a base.
@@ -305,7 +308,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         }
         doLast { staged = imageDigest(delivery.file("stage.tsv").asFile.readBytes()) }
     }
-    val archive = registerPaxStream("imageArchive-$model", provider { delivery }, provider { image.identity.epochSeconds }, provider { work.dir("archive") }, "512m")
+    val archive = registerPaxStream("imageArchive-$model", provider { delivery }, provider { image.identity.epochSeconds }, provider { work.dir("archive") }, "512m", imagesTogether > 1)
     archive.configure {
         step("Archive the finished tree of")
         dependsOn(stage)
@@ -314,7 +317,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         doNotTrackState("a snapshot of a system tree would follow its links out of the tree")
     }
     // What the delivery is compared with. It follows from the registry and the records and never from the delivery, so it neither needs nor reads anything of it.
-    val plan = tasks.register<JavaExec>("imagePlan-$model") {
+    val plan = tasks.register<WorkerExec>("imagePlan-$model") {
         step("Write down what the registry and the records require of the tree of")
         dependsOn(need)
         mustRunAfter(stage)
@@ -343,7 +346,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         packwireRecord.set(wire.prepare.flatMap { it.record })
         epochSeconds.set(image.identity.epochSeconds)
     }
-    val verify = tasks.register<JavaExec>("imageVerify-$model") {
+    val verify = tasks.register<WorkerExec>("imageVerify-$model") {
         step("Audit the tree again and compare every node of its archive with it:")
         dependsOn(stage, archive)
         requirePaxReceipt(receipt)
@@ -359,6 +362,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         anyVersion.set(AnswerRow.localVersion(image.version))
         reader.from(imageRuntime)
         destination.set(work.dir("image"))
+        among.set(imagesTogether > 1)
     } else tasks.register<PaxErofsPack>("imagePack-$model") {
         step("Pack the verified archive twice into EROFS with lz4hc:")
         bindPaxErofs(wire, receipt, verify)
@@ -366,11 +370,12 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         anyVersion.set(AnswerRow.localVersion(image.version))
         reader.from(imageRuntime)
         destination.set(work.dir("image"))
+        among.set(imagesTogether > 1)
     }
     fun ext4() = (packed.get() as PaxExt4Pack).published()
     fun erofs() = (packed.get() as PaxErofsPack).published()
     val answer = work.file("image-report.tsv").asFile
-    val check = tasks.register<JavaExec>("imageCheck-$model") {
+    val check = tasks.register<WorkerExec>("imageCheck-$model") {
         step("Audit the tree once more and compare every inode of the image with it, then its UUID and time:")
         dependsOn(stage, packed)
         // Equal nodes alone are no answer. They stay here until the header is accepted too.
@@ -420,12 +425,15 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
     return made to clean
 }
 
-val imageMade: List<TaskProvider<out Task>> = imageAsked?.getOrNull()?.let { request ->
-    var before: TaskProvider<out Task>? = null
-    request.images.map { image -> imageSteps(image, request, before).let { (made, clean) -> before = clean; made } }
+/** Each image by its model. They stand in as many rows as there are places, and an image waits for the end of the one before it in its row, also if that one failed. */
+val imageMadeOf: Map<String, TaskProvider<out Task>> = imageAsked?.getOrNull()?.let { request ->
+    val ends = arrayOfNulls<TaskProvider<out Task>>(imagesTogether)
+    request.images.withIndex().associate { (i, image) -> imageSteps(image, request, ends[i % imagesTogether]).let { (made, clean) -> ends[i % imagesTogether] = clean; image.model to made } }
 }.orEmpty()
+val imageMade: List<TaskProvider<out Task>> = imageMadeOf.values.toList()
 
 extra["imageMade"] = imageMade
+extra["imageMadeOf"] = imageMadeOf
 
 // Says what came of every image, also if some of them failed or were never reached.
 val imagesReport = tasks.register("imagesReport") {

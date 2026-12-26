@@ -9,6 +9,7 @@ import java.nio.file.Path
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
 import java.nio.file.attribute.PosixFilePermissions
 import java.time.Duration
+import javax.inject.Inject
 import org.gradle.api.Action
 import org.gradle.api.DefaultTask
 import org.gradle.api.Task
@@ -24,6 +25,7 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.TaskState
 import org.gradle.api.tasks.UntrackedTask
+import org.gradle.workers.WorkerExecutor
 import org.lumen.gradle.erofs.FSCK
 import org.lumen.gradle.erofs.MKFS
 import org.lumen.gradle.erofs.PRIVATE_DIR
@@ -51,6 +53,7 @@ import org.lumen.gradle.erofs.paxreceipt.PaxReceiptContract
 import org.lumen.gradle.erofs.paxreceipt.PaxReceiptVerify
 import org.lumen.gradle.erofs.stageLock
 import org.lumen.gradle.erofs.verifyImage
+import org.lumen.gradle.suite.handOver
 
 /** The programs of one task. The defaults are the only ones outside the checks of this package. Null leaves the time to the profile. */
 internal class PaxErofsPrograms(val mkfs: ToolPin = MKFS, val fsck: ToolPin = FSCK, val limit: Duration? = null) {
@@ -127,8 +130,14 @@ abstract class PaxErofsPack : DefaultTask() {
         Files.delete(target)
     }
 
+    /** Whether other images are made at the same time. Then the work goes into a worker, see handOver. */
+    @get:Internal abstract val among: Property<Boolean>
+    @get:Inject protected abstract val workers: WorkerExecutor
+
     @TaskAction
-    fun pack() {
+    fun pack() = if (among.getOrElse(false)) workers.handOver(::packHere) else packHere()
+
+    private fun packHere() {
         forget()
         val bounds = requireNotNull(PaxErofsBounds.of(handover.profile.get())) { "$path does not implement ${handover.profile.get()}" }.forModel(budget.orNull)
         val stages = temporaryDir.toPath().toRealPath().resolve("stages")
@@ -213,10 +222,13 @@ abstract class PaxErofsPack : DefaultTask() {
     /** [moved] and [cleared] count what was changed after mkfs.erofs, see ErofsLinks.kt. */
     private class Built(val image: Path, val note: PaxErofsRun, val moved: Int, val cleared: Int)
 
-    /** One complete run in a directory of its own, with its own copy of the archive. */
+    /**
+     * One complete run in a directory of its own. The archive is there under a second name and not as a copy: it is the private one of this task already, it is read before and behind each run, and two more
+     * copies were a third of everything that an image wrote to the disk, for which all images of a computer wait.
+     */
     private fun build(run: Scratch, name: String, input: PaxHandover, used: PaxErofsProfile, arguments: List<String>, maker: ToolUse, checker: ToolUse, bounds: PaxErofsBounds): Built {
-        val archive = Files.copy(input.archive, run.dir.resolve(STAGED_ARCHIVE), NOFOLLOW_LINKS)
-        Files.setPosixFilePermissions(archive, PosixFilePermissions.fromString("r--------"))
+        Files.setPosixFilePermissions(input.archive, PosixFilePermissions.fromString("r--------"))
+        val archive = Files.createLink(run.dir.resolve(STAGED_ARCHIVE), input.archive)
         fun requireArchive() = check(hash(archive) == input.archiveSha256) { "The archive of run $name was changed while it was packed" }
         requireArchive()
         val made = maker.run(run, *arguments.toTypedArray())

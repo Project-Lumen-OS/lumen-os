@@ -16,6 +16,7 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.TaskState
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.UntrackedTask
+import org.gradle.workers.WorkerExecutor
 import org.lumen.gradle.erofs.ErofsProfile
 import org.lumen.gradle.erofs.PRIVATE_DIR
 import org.lumen.gradle.erofs.Scratch
@@ -31,11 +32,13 @@ import org.lumen.gradle.erofs.paxprofile.UNSIGNED
 import org.lumen.gradle.erofs.paxreceipt.PaxReceiptContract
 import org.lumen.gradle.erofs.paxreceipt.PaxReceiptVerify
 import org.lumen.gradle.erofs.stageLock
+import org.lumen.gradle.suite.handOver
 import java.io.File
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import javax.inject.Inject
 
 /** The image that a task published in this build, with the digest that it reports for it. [budget] is the most bytes that were allowed, [reserve] the free ones that were ordered. */
 class PaxExt4Published internal constructor(
@@ -93,8 +96,14 @@ abstract class PaxExt4Pack : DefaultTask() {
         Files.delete(target)
     }
 
+    /** Whether other images are made at the same time. Then the work goes into a worker, see handOver. */
+    @get:Internal abstract val among: Property<Boolean>
+    @get:Inject protected abstract val workers: WorkerExecutor
+
     @TaskAction
-    fun pack() {
+    fun pack() = if (among.getOrElse(false)) workers.handOver(::packHere) else packHere()
+
+    private fun packHere() {
         forget()
         require(handover.profile.get() == ErofsProfile.PAX_EXT4_V1) { "$path does not implement ${handover.profile.get()}" }
         val stages = temporaryDir.toPath().toRealPath().resolve("stages")

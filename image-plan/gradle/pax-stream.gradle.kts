@@ -1,5 +1,3 @@
-package paxstream
-
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
@@ -7,6 +5,10 @@ import java.security.MessageDigest
 import java.util.HexFormat
 import javax.inject.Inject
 import org.gradle.work.DisableCachingByDefault
+import org.gradle.workers.WorkerExecutor
+import org.lumen.gradle.suite.handOver
+
+buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
 /**
  * Turns the verified census and metadata into image.tar plus receipt.tsv. No native packer is started.
@@ -16,6 +18,7 @@ import org.gradle.work.DisableCachingByDefault
 abstract class PaxStreamTask : DefaultTask() {
     @get:Inject abstract val processes: ExecOperations
     @get:Inject abstract val storage: FileSystemOperations
+    @get:Inject abstract val workers: WorkerExecutor
 
     /** Compiled ErofsPax, ImageMetadataWriter and paxstream classes. */
     @get:Classpath abstract val classes: ConfigurableFileCollection
@@ -32,6 +35,8 @@ abstract class PaxStreamTask : DefaultTask() {
     @get:Optional @get:Input abstract val expectedSha256: Property<String>
     /** Memory of the archive process. No byte of the archive depends on it. */
     @get:Internal abstract val heap: Property<String>
+    /** Whether other images are made at the same time. Then the work goes into a worker, see handOver. */
+    @get:Internal abstract val among: Property<Boolean>
 
     // Directory snapshots follow links and ignore link counts. ErofsPax packs the link itself and rejects hard links.
     // Without this input a file replaced by a link to equal bytes would still be UP-TO-DATE.
@@ -45,7 +50,9 @@ abstract class PaxStreamTask : DefaultTask() {
         description = "Prepare a verified PAX archive of one staged tree and its metadata; no image is built"
     }
 
-    @TaskAction fun prepare() {
+    @TaskAction fun prepare() = if (among.getOrElse(false)) workers.handOver(::prepareHere) else prepareHere()
+
+    private fun prepareHere() {
         val jars = libraries.files.associateBy { it.name }
         val pins = libraryPins.get()
         if (jars.keys != pins.keys || jars.size != libraries.files.size || jars.any { (name, jar) ->
@@ -129,11 +136,12 @@ tasks.register<PaxStreamTask>("paxStreamArchive") {
 }
 
 // The task type has no name outside this script. images.gradle.kts registers its archive through this.
-extra["registerPaxStream"] = { name: String, delivery: Provider<Directory>, seconds: Provider<Long>, output: Provider<Directory>, memory: String ->
+extra["registerPaxStream"] = { name: String, delivery: Provider<Directory>, seconds: Provider<Long>, output: Provider<Directory>, memory: String, others: Boolean ->
     tasks.register<PaxStreamTask>(name) {
         takeDelivery(delivery)
         epoch.set(seconds)
         destination.set(output)
         heap.set(memory)
+        among.set(others)
     }
 }
