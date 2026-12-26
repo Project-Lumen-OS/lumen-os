@@ -119,7 +119,7 @@ conf_set() {  # key value: change one line of the fake root's ota_gate.conf
 }
 
 # (the misc of the tostock cases is a symlink to the twin's misc.img, so its BCB is checked by the cases themselves)
-snap() { (cd "$R" && find . \( -path ./metadata/lumen_ota -o -path ./metadata/lumen_ota_v1 -o -path ./metadata/z9x_ota -o -path ./metadata/lumen_rescue -o -path ./metadata/lumen_live_next -o -path ./data/system -o -path ./proc \) -prune -o -type f -exec cksum {} + | LC_ALL=C sort); }
+snap() { (cd "$R" && find . \( -path ./metadata/lumen_ota -o -path ./metadata/lumen_ota_v1 -o -path ./metadata/z9x_ota -o -path ./metadata/lumen_rescue -o -path ./metadata/z9x_rescue -o -path ./metadata/lumen_live_next -o -path ./data/system -o -path ./proc \) -prune -o -type f -exec cksum {} + | LC_ALL=C sort); }
 run() {
   s=$1; shift
   snap > "$T/snap.before"
