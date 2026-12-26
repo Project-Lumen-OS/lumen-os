@@ -82,7 +82,7 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
     private fun isTask(name: String): Boolean {
         if (name.split('-', ':').any { it.length > 1 && it.all(Char::isUpperCase) }) return true
         val parts = name.trim(':').split(':')
-        return parts.last() in tasks && parts.dropLast(1).all { project -> folders.any { it.substringAfterLast('/') == project } }
+        return parts.last() in tasks && parts.dropLast(1).all { project -> folders.any { it.substringAfterLast('/') == project || it.split('/').takeLast(2).joinToString("-") == project } }
     }
 
     companion object {
