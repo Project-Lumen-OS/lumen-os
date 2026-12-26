@@ -59,7 +59,8 @@ public final class ThemeWatcher {
         try {
             mCtx.getContentResolver().registerContentObserver(Settings.Secure.getUriFor(LumenTheme.KEY_MODE), false, mObs);
             mCtx.getContentResolver().registerContentObserver(Settings.Secure.getUriFor(LumenTheme.KEY_GEO), false, mObs);
-        } catch (RuntimeException ignored) {
+        } catch (SecurityException e) {
+            // no settings provider: the clock below still asks for the palette
         }
         IntentFilter f = new IntentFilter(Intent.ACTION_TIME_CHANGED);
         f.addAction(Intent.ACTION_TIMEZONE_CHANGED);
@@ -72,11 +73,8 @@ public final class ThemeWatcher {
         if (!mStarted) return;
         mStarted = false;
         mMain.removeCallbacks(mTick);
-        try {
-            mCtx.getContentResolver().unregisterContentObserver(mObs);
-            mCtx.unregisterReceiver(mTime);
-        } catch (RuntimeException ignored) {
-        }
+        mCtx.getContentResolver().unregisterContentObserver(mObs);
+        mCtx.unregisterReceiver(mTime);
     }
 
     private void check() {
