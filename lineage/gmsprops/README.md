@@ -23,4 +23,4 @@ After a change of the sources the task says the new SHA-256. Put them into that 
 
 ## Tests
 
-`./gradlew suite-gmsprops` needs a C compiler and Python 3, `./gradlew suite-gmsprops-mutate` breaks the code on purpose. What Google answers can only be seen on a projector: `lumen_gmsprops status` as root, and the log with the tag `LumenGmsProps`.
+`./gradlew :gmsprops:check` needs a C compiler, `./gradlew plantedFaults -Ponly=gmsprops` breaks the code on purpose. What Google answers can only be seen on a projector: `lumen_gmsprops status` as root, and the log with the tag `LumenGmsProps`.

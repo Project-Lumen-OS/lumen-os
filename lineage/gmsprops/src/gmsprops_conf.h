@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 */
 /* Lumen OS Google sign-in helper, the PlayIntegrityFix port: the data file, the property table built from it and
- * the rules of the init helper. Pure C, no Android headers, so the host tests (test/run.sh) check exactly what the
+ * the rules of the init helper. Pure C, no Android headers, so the tests on a computer check exactly what the
  * projector runs.
  *
  * Data file (key=value lines, '#' comments, every key at most once, nothing else allowed). The identity keys are

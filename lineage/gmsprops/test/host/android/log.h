@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 */
-/* Host stand-in of the NDK's android/log.h for test/checkin_sim.sh (host_stubs.c prints to stderr). */
+/* Host stand-in of the NDK's android/log.h for CheckinTest (host_stubs.c). */
 #ifndef LUMEN_HOST_ANDROID_LOG_H
 #define LUMEN_HOST_ANDROID_LOG_H
 

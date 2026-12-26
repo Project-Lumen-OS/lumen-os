@@ -14,8 +14,6 @@
 # name	kind	needs	reads	command from the root of the tree
 @models	devices,vendors/*/*.toml,vendors/*/firmware,vendors/*/hal-tables,vendors/*/lines,vendors/*/platforms
 @release	release/ota/*.py,tools/devices/*.py,tools/lumen/*.py,tools/release/*.py,tools/release/wave.tsv,tools/sign/*.py,vendors/*/modules/lumen-fwcopy/src
-devices-blobs-reader-mutate	mutants	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_reader_mutate.py
-devices-blobs-trial	simulation	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_trial_test.sh
 devices-devices	test	-	@models	tools/devices/test/devices_test.sh
 devices-family	test	-	devices,vendors	tools/devices/test/family_test.py
 devices-installer-catalog	test	-	@models,@release,docs/install,keys/public,vendors/*/live.conf	tools/devices/test/installer_catalog_test.py
@@ -24,12 +22,8 @@ devices-lumen-ota-finish	simulation	-	release/ota,vendors/xgimi/modules/lumen-fw
 devices-lumen-ota-finish-mutate	mutants	-	release/ota,vendors/xgimi/modules/lumen-fwcopy/src	tools/devices/test/lumen_ota_finish_mutate.py
 devices-lumen-ota-next-mutate	mutants	-	@models,release/ota	tools/devices/test/lumen_ota_next_mutate.py
 devices-ota-tools	simulation	-	@models,@release,apps/sdk/testkeys,image-plan/policy,keys/public,release,tools,vendors	tools/devices/test/ota_tools_test.sh
-x50-blobs	simulation	-	release/ota,vendors/xgimi/platforms/mt9681/image	vendors/xgimi/lines/x50/test/x50_blobs_test.sh
-gmsprops	test	program:cc,program:python3	devices/_image/gmsprops	lineage/gmsprops/test/run.sh
-gmsprops-mutate	mutants	program:cc,program:python3	devices/_image/gmsprops	lineage/gmsprops/test/mutate.sh
 live-installer	simulation	program:fsck.erofs	@models,apps/core/lumen-download/src,apps/core/lumen-icons/src,apps/core/lumen-privacy/src,apps/core/lumen-snapshot/src,apps/core/lumen-system/src,release/ota,tools/devices,tools/lumen/nogms_remove.txt,vendors/xgimi/modules/lumen-fwcopy/src	vendors/xgimi/apps/live-installer/test/readers.sh
 nogms-ota	test	-	@models,@release,image-plan/policy	release/ota/test/nogms_ota.py
-release-blobs	test	-	-	release/ota/test/blobs.sh
 release-catalogue	test	-	@models,@release	tools/release/test/catalogue_test.py
 release-channel-guard	test	-	-	tools/release/test/channel_guard_test.py
 release-delta	test	-	@models,@release	tools/release/test/delta_test.py

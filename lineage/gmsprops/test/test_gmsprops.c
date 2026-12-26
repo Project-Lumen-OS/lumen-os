@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 */
-/* Host checks of the Google sign-in helper: data file, property table, processes and init rules (run.sh). */
+/* Host checks of the Google sign-in helper: data file, property table, processes and init rules (IdentityTest). */
 #include <stdio.h>
 #include <stdlib.h>
 #include <string.h>

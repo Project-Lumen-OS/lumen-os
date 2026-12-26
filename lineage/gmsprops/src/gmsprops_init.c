@@ -35,8 +35,8 @@
 
 #define TAG "LumenGmsProps"
 #define SWITCH "persist.sys.lumen.gms_compat"
-/* The host simulation (test/checkin_sim.sh) builds this file with its own paths and short times; the image build
- * uses these defaults (test/run.sh checks them). */
+/* CheckinTest builds this file with paths and a clock of its own; the image build uses these defaults, and
+ * IdentityTest asks for them. */
 #ifndef SYS_FILE
 #define SYS_FILE "/system/etc/lumen/gms_props.conf"
 #endif

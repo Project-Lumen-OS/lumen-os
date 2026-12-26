@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 */
 /* gmsprops_check FILE...: checks Google sign-in helper data files exactly as the projector reads them and prints
  * the processes and the property table (DroidGuard's extras included). Run it on every data file before it is
- * signed and published (test/run.sh runs it on the image copy). Exit 1 when any file is refused. Host tool. */
+ * signed and published (IdentityTest runs it on the image copy). Exit 1 when any file is refused. Host tool. */
 #include <stdio.h>
 #include <stdlib.h>
 

@@ -1315,3 +1315,723 @@ restore noop
 
 exit keeps handler
 -lumen_port_unregister(lh_reg);
+
+== release/ota/image/lumen_blobs.sh
+
+trial on installed
+-  [ "$(getprop ro.gsid.image_running)" = 1 ] || fail missing "no $name"
+-
+
+no models check
+-case " $(getprop ro.lumen.models) " in *" $mdl "*) ;;
++case " $(getprop ro.lumen.models) " in *) ;;
+
+no code check
+-  case $mdl in $MODELC) ;;
++  case $mdl in *) ;;
+
+stock over partition
+-if ! { [ -b "$dev" ] || { [ -n "$R" ] && [ -f "$dev" ]; }; }; then
++if true; then
+
+src never
+-[ "$src" = partition ] && [ "$SRCP" = 0 ] || setprop
++[ "$src" = partition ] || setprop
+
+src always
+-[ "$src" = partition ] && [ "$SRCP" = 0 ] || setprop
++setprop
+
+no sha
+-  if [ "$got" = "$h" ]; then
++  if true; then
+
+no lib64 bind
+-0:/vendor/etc/*|0:/apex/com.android.vndk.v*/lib/*|0:/apex/com.android.vndk.v*/lib64/*) ;;
++0:/vendor/etc/*|0:/apex/com.android.vndk.v*/lib/*) ;;
+
+any bind
+-0:/vendor/etc/*|0:/apex/com.android.vndk.v*/lib/*|0:/apex/com.android.vndk.v*/lib64/*) ;;
++0:*) ;;
+
+from first only
+-[ "${_fr%%:*}" = "$_ch" ] && { _sc=${_fr#*:}; break; }
++[ "${_fr%%:*}" = "$_ch" ] && _sc=${_fr#*:}; break
+
+from no sha
+-[ "${_fr%%:*}" = "$_ch" ] && { _sc=${_fr#*:}; break; }
++{ _sc=${_fr#*:}; break; }
+
+from last wins
+-[ "${_fr%%:*}" = "$_ch" ] && { _sc=${_fr#*:}; break; }
++_sc=${_fr#*:}
+
+from any script
+-        case "$_sc" in ''|*[!0-9,d\;]*) continue ;; esac
+-
+
+flat no manifest name
+- \
+-            && grep -q -F "$1" "$_d/$_n/apex_manifest.pb" 2>/dev/null; then
++; then
+
+flat symlinked folder
+-if [ -d "$_d/$_n" ] && [ ! -L "$_d/$_n" ] && stock_regular
++if [ -d "$_d/$_n" ] && stock_regular
+-  [ -f "$1" ] && [ ! -L "$1" ] || return 1
++  [ -f "$1" ] || return 1
+-  [ "$_rp" = "$_rt/${1#"$2"/}" ]
+-}
++  :
++}
+-  case "$_rp" in "$_rt"/*) ;; *) return 1 ;; esac
+-
+
+no symlink checks
+-  [ -f "$1" ] && [ ! -L "$1" ] || return 1
++  [ -f "$1" ] || return 1
+-  [ "$_rp" = "$_rt/${1#"$2"/}" ]
+-}
++  :
++}
+
+no maxf stock
+- && [ $(($(wc -c < "$1"))) -le "$MAXF" ]
+
+no umount
+-  for _d in $_mnts; do umount "$_d" 2>/dev/null || { _left=1; say "$_d stays mounted (umount failed)"; }; done
+-
+
+no setro
+-    blockdev --setro "$1" 2>/dev/null
+-
+
+rw mount
+-  _o=ro,nodev,nosuid,noexec
+-
++  _o=rw,nodev,nosuid,noexec
++
+
+block ext4 journal
+-|| timeout 3 mount -t ext4 -o "$_o,noload"
++|| timeout 3 mount -t ext4 -o "$_o"
+
+loop ext4 journal
+-    timeout 3 mount -t ext4 -o "$_o,noload" "$1" "$2" 2>/dev/null || timeout 3 mount -t erofs
++    timeout 3 mount -t ext4 -o "$_o" "$1" "$2" 2>/dev/null || timeout 3 mount -t erofs
+
+collect fail ignored
+-    || fail missing "no $name, and the stock slot $cur of this trial run was not read ($STOCK_WHY)"
++    || :
+
+lpdump each call
+-  [ -n "$_lpdone" ] || { _lp=$(timeout 3 lpdump --slot="$_sn" 2>/dev/null); _lpdone=1; }
++  _lp=$(timeout 3 lpdump --slot="$_sn" 2>/dev/null)
+
+dm not deleted
+-  for _d in $_dms; do timeout 3 dmctl delete "$_d" >/dev/null 2>&1 || say "dm device $_d stays (delete failed)"; done
+-
+
+dm rw
+-timeout 3 dmctl create "lumen_ro_$1" -ro $_t
++timeout 3 dmctl create "lumen_ro_$1" $_t
+
+apex always flat
+-      if [ "$APEXK" = flat ]; then
++      if true; then
+
+apex never flat
+-      if [ "$APEXK" = flat ]; then
++      if false; then
+
+once per boot gone
+-  [ "$(getprop sys.lumen.blobs)" = ok ] && exit 0
+-
+
+eye once gone
+-  [ -n "$(getprop sys.lumen.nui)" ] && exit 0   # a second run must not touch a running drawer's fifos
+-
+
+conf unknown key ok
+-''|\#*) ;; *) cbad=${cbad:-key:$k} ;;
++*) ;;
+
+conf allow fixed
+-ALLOW=$R/system/etc/lumen/$allown
++ALLOW=$R/system/etc/lumen/blobs_allow.txt
+
+conf blocks fixed
+-count=$BLOCKS 
++count=64 
+
+conf maxf fixed
+--size +${MAXF}c
++-size +4194304c
+
+conf tmpfs fixed
+-size=$TMPFS,nosuid,nodev tmpfs $M
++size=8m,nosuid,nodev tmpfs $M
+
+conf eye ignored
+-case "$eye" in 0|1) EYE=$eye ;;
++case "$eye" in 0|1) EYE=0 ;;
+
+conf no apex check
+-case "$APEXK" in zip|flat) ;; *) cbad=${cbad:-stock_apex} ;; esac
+-
+
+eye line on eye0
+-  if [ $e = 1 ] && [ "$EYE" = 0 ]; then bad=${bad:-option:$p}; continue; fi
+-
+
+tag ignored
+-*) TAG=$tag ;; esac
++*) ;; esac
+
+conf model prop ignored
+-mdl=$(getprop "$MODELP")
++mdl=$(getprop ro.boot.xgimi.modelname)
+
+conf model code ignored
+-  case $mdl in $MODELC) ;;
++  case $mdl in [A-Z]*) ;;
+
+conf model code unchecked
+-[ -n "$MODELC" ] && [ -z "$_mc" ] || cbad=${cbad:-model_code}
+-
+
+conf no model prop check
+-case "$MODELP" in [a-z]*[a-z]) case "$MODELP" in *[!a-z0-9._]*) cbad=${cbad:-model_prop} ;; esac ;; *) cbad=${cbad:-model_prop} ;; esac
+-
+
+== vendors/xgimi/lines/hb/image/blobs.conf
+
+hb conf zip
+-stock_apex=flat
+-
++stock_apex=zip
++
+
+== release/ota/image/blobs.conf
+
+z9x conf flat
+-stock_apex=zip
+-
++stock_apex=flat
++
+
+== vendors/xgimi/platforms/mt9681/image/blobs.conf
+
+x50 conf eye0
+-eye=1
+-
++eye=0
++
+
+x50 conf src0
+-src_partition=1
+-
++src_partition=0
++
+
+== devices/g0130/image/hb_prop.txt
+
+hb models short
+-ro.lumen.models=G0130 G0148 G0118
+-
++ro.lumen.models=G0130 G0118
++
+
+== vendors/xgimi/lines/x50/image/x50_prop.txt
+
+x50 models gone
+-+ro.lumen.models=@MODEL@
+-
+
+== image-plan/layer/plans/g0100.tsv
+
+x50max model x50
+-word.MODEL	G0100
+-
++word.MODEL	G0111
++
+
+== vendors/xgimi/lines/rs30/image/rs30_prop.txt
+
+rs30 models gone
+-+ro.lumen.models=@MODEL@
+-
+
+== image-plan/layer/plans/g0170.tsv
+
+rs30u model other
+-word.MODEL	G0170
+-
++word.MODEL	G0155
++
+
+== devices/g0082/image/z9x_prop.txt
+
+z9x models gone
+-+ro.lumen.models=G0082
+-
+
+== image-plan/layer/plans/g0082.tsv
+
+z9x no settings
+-etc/lumen/blobs.conf	release/ota/image/blobs.conf
++etc/lumen/x.conf	release/ota/image/blobs.conf
+
+== image-plan/layer/plans/g0130.tsv
+
+hb no list
+-etc/lumen/blobs_allow.txt	vendors
++etc/lumen/x.txt	vendors
+
+== image-plan/layer/plans/h0062.tsv
+
+titan old reader
+-release/ota/image/lumen_blobs.sh
++devices/g0111/image/x50_blobs.sh
+
+== lineage/gmsprops/src/gmsprops_conf.c
+
+deny off
+-if (gp_name_denied(name)) return -1;
+
+deny boot
+-{"boot", 
++{
+
+deny sdk
+-, "sdk"}
++}
+
+type any
+-strcmp(f.type, "user") || 
+
+tags any
+- || strcmp(f.tags, "release-keys")
+
+unknown key ok
+-if (k < 0) return fail(
++if (k < 0) continue; if (0) return fail(
+
+dup ok
+-if (seen[k]) return
++if (0) return
+
+pick tie data
+-d->serial > t->serial
++d->serial >= t->serial
+
+pick bad data
+-if (dok && (
++if ((dok || 1) && (
+
+len 92
+-strlen(value) >= GP_VALUE_MAX) return -1;
++strlen(value) > GP_VALUE_MAX) return -1;
+
+list short
+-k == K_PROCESSES ? LIST_MAX :
++k == K_PROCESSES ? GP_VALUE_MAX :
+
+no partitions
+-for (int i = 0; i < NPARTS; i++) {
++for (int i = 0; i < 0; i++) {
+
+no fp needed
+-if (!seen[K_FINGERPRINT] && (
++if (0 && (
+
+sdk 20
+-atoi(val[K_INITIAL_SDK]) < 21
++atoi(val[K_INITIAL_SDK]) < 20
+
+serial 0
+-atol(val[K_SERIAL]) < 1
++atol(val[K_SERIAL]) < 0
+
+no release
+-            gp_add(t, "ro.build.version.release", f.release) ||
+-
+
+procs not required
+-if (seen[K_FINGERPRINT] && !seen[K_PROCESSES]) return
++if (0) return
+
+procs prefix
+-if (strlen(GP_PROCS[i]) == n && !memcmp
++if (!memcmp
+
+procs twice
+-if (i < 0 || (mask & (1u << i))) return 0;
++if (i < 0) return 0;
+
+procs netflix
+-"com.google.android.gms.persistent"};
++"com.netflix.ninja"};
+
+cmdline any arg
+-if (i == 0) p = proc_index(arg, n);
++p = proc_index(arg, n); if (p < 0 && 0) {}
+
+extras everywhere
+-if (proc != GP_DROIDGUARD) return 0;
++if (proc < 0) return 0;
+
+extras off
+-if (proc != GP_DROIDGUARD) return 0;
++return 0;
+
+switch 0 ignored
+-if (sw && !strcmp(sw, "0")) return 0;
+
+unset is off
+-if (sw && !strcmp(sw, "0")) return 0;
++if (!sw || strcmp(sw, "1")) return 0;
+
+no google check
+-return gapps_old && (!strcmp(gapps_old, "ok") || !strcmp(gapps_old, "skip"));
++return 1;
+
+google edition off
+- || !strcmp(gapps_old, "skip")
+
+mounted empty
+- && gapps[8] != 0);
++);
+
+shared ignored
+-    if (gapps && gapps[0]) return 
++    if (gapps && gapps[0] && 0) return 
+
+shared builtin off
+-!strcmp(gapps, "builtin") || 
+
+shared empty decides
+-    if (gapps && gapps[0]) return 
++    if (gapps) return 
+
+old name decides
+-    if (gapps && gapps[0]) return 
++    if (gapps && gapps[0] && !(gapps_old && gapps_old[0])) return 
+
+old name ignored
+-return gapps_old && (
++return 0 && gapps_old && (
+
+plan all
+- && (t->procs & (1u << i)) ?
++ ?
+
+plan ignores on
+-out[i] = on && t &&
++out[i] = t &&
+
+plan inert
+-t && t->count > 0 &&
++t &&
+
+procs vending netflix
+-"com.android.vending",
++"com.netflix.ninja",
+
+== lineage/gmsprops/src/gmsprops_conf.h
+
+shared name
+-#define GP_GAPPS "sys.lumen.gapps"
++#define GP_GAPPS "sys.lumen.gms"
+
+old name
+-#define GP_GAPPS_OLD "sys.z9x.gapps"
++#define GP_GAPPS_OLD "sys.lumen.gms"
+
+== lineage/gmsprops/src/gmsprops_init.c
+
+init reads old twice
+-__system_property_get(GP_GAPPS, p->gapps);
++__system_property_get(GP_GAPPS_OLD, p->gapps);
+
+init no old
+-    __system_property_get(GP_GAPPS_OLD, p->gapps_old);
+-
+
+init once per boot off
+-boot_done = 1;
+
+init expired once off
+-if (why == GP_CI_EXPIRED) expired_done = expiry;
+
+init no net wait
+-while (why && !net_up()) {
++while (0) {
+
+init switch in wait
+-if (!p.wrap[GP_GMS][0]) why = GP_CI_NO;
+
+init no second look
+-why = decide(&p, &v, id, boot_done, expired_done); /* GMS may have checked in by itself */
+
+init on ignored
+-struct gp_ci c = {p->wrap[GP_GMS][0] != 0,
++struct gp_ci c = {1,
+
+init no marker
+-if (done) write_marker(id);
+
+init marker always
+-if (done) write_marker(id);
++write_marker(id);
+
+init done always
+-done = last_checkin() > was;
++done = 1;
+
+init xml name
+-"CheckinService_lastCheckinSuccessTime"
++"CheckinService_lastCheckinTime"
+
+init reads original
+-{SQLITE, "-batch", COPY_DIR "/g.db",
++{SQLITE, "-batch", GSERVICES,
+
+init no wal
+-        copy_file(GSERVICES "-wal", COPY_DIR "/g.db-wal");
+-
+
+init copy left
+-    rmdir(COPY_DIR);
+
+init settle 0
+-#define SETTLE_S 60 
++#define SETTLE_S 0 
+
+init round 60
+-#define ROUND_S 1800 
++#define ROUND_S 60 
+
+init host
+-#define NET_HOST "android.clients.google.com"
++#define NET_HOST "example.com"
+
+init marker path
+-#define MARKER "/data/system/lumen/gms_checkin.state"
++#define MARKER "/data/local/tmp/gms_checkin.state"
+
+init action
+-#define CHECKIN_ACTION "android.server.checkin.CHECKIN"
++#define CHECKIN_ACTION "android.server.checkin.CHECKIN2"
+
+init pm clear
+-    long long was = last_checkin();
++    long long was = last_checkin(); char *const argv0[] = {"/system/bin/pm", "clear", "com.google.android.gsf", NULL}; run(argv0, res, sizeof(res), 9);
+
+init delete google
+-    unlink(COPY_DIR "/g.db-journal");
++    unlink(COPY_DIR "/g.db-journal");
++    unlink(GSERVICES "-journal");
+
+init write google
+-int in = open(from, O_RDONLY | O_CLOEXEC), out, ok = 1;
++int in = open(from, O_RDWR | O_CLOEXEC), out, ok = 1;
+
+init wrap netflix
+-snprintf(name, sizeof(name), "wrap.%s", GP_PROCS[i]);
++snprintf(name, sizeof(name), "wrap.%s", i == 1 ? "com.netflix.ninja" : GP_PROCS[i]);
+
+proc no stop
+-if (p->wrap[i][0]) stopped += each_proc(GP_PROCS[i], kill_unwrapped);
+
+proc stop all
+-each_proc(GP_PROCS[i], kill_unwrapped)
++each_proc(GP_PROCS[i], kill_pid)
+
+proc map name
+-strstr(line, "liblumen_gmsprops.so")
++strstr(line, "liblumen_gmsprops.so.x")
+
+== lineage/gmsprops/src/gmsprops_checkin.c
+
+ci off ignored
+-if (!c->on) return GP_CI_NO;
+
+ci 2 allowed
+-int allowed = c->status && !strcmp(c->status, "1");
++int allowed = c->status && (!strcmp(c->status, "1") || !strcmp(c->status, "2"));
+
+ci 1 prefix
+-int allowed = c->status && !strcmp(c->status, "1");
++int allowed = c->status && !strncmp(c->status, "1", 1);
+
+ci expiry strict
+-c->now_ms >= c->expiry_ms
++c->now_ms > c->expiry_ms
+
+ci expiry every round
+-return c->expiry_ms == c->expired_done ? GP_CI_NO : GP_CI_EXPIRED;
++return GP_CI_EXPIRED;
+
+ci expiry once per boot
+-if (allowed && c->expiry_ms > 0 &&
++if (allowed && !c->boot_done && c->expiry_ms > 0 &&
+
+ci no expiry is expired
+-c->expiry_ms > 0 && c->now_ms
++c->now_ms
+
+ci expiry off
+-if (allowed && c->expiry_ms > 0 && c->now_ms >= c->expiry_ms)
++if (0)
+
+ci boot ignored
+-if (c->boot_done) return GP_CI_NO;
+
+ci identity ignored
+-if (!c->last || !c->identity || strcmp(c->last, c->identity)) return GP_CI_IDENTITY;
+
+ci identity prefix
+-strcmp(c->last, c->identity)
++strncmp(c->last, c->identity, 1)
+
+ci status ignored
+-return allowed ? GP_CI_NO : GP_CI_STATUS;
++return GP_CI_NO;
+
+next no grace
+-return expiry_ms + GP_EXPIRY_GRACE_MS;
++return expiry_ms;
+
+next any status
+-if (status && !strcmp(status, "1") && expiry_ms > now_ms)
++if (expiry_ms > now_ms)
+
+next past expiry
+-&& expiry_ms > now_ms) return
++&& expiry_ms >= now_ms) return
+
+id no procs
+-t->serial, t->procs, fp
++t->serial, 0u, fp
+
+id no serial
+-t->serial, t->procs, fp
++0L, t->procs, fp
+
+kv prefix
+- && text[i + k] == '='
+
+kv no cr
+-if (end > i && text[end - 1] == '\r') end--;
+
+kv long
+-if (v >= outlen) return -1;
++if (v > outlen) return -1;
+
+ms 19
+-n > 18
++n > 19
+
+ms letters
+-if (v[i] < '0' || v[i] > '9') return 0;
+
+xml empty zero
+-return v > 0 || !strcmp(digits, "0") ? v : -1;
++return v;
+
+xml prefix
+-"<long name=\"%s\" value=\""
++"<long name=\"%s"
+
+xml unterminated
+-if (j >= len || text[j] != '"') return -1;
+
+== devices/_image/gmsprops/lumen_gmsprops.rc
+
+rc wrap in rc
+-    mkdir /data/system/lumen 0755 system system
++    mkdir /data/system/lumen 0755 system system
++    setprop wrap.com.netflix.ninja LD_PRELOAD=liblumen_gmsprops.so
+
+rc switch no restart
+-lumen_gmsprops restart
++lumen_gmsprops apply
+
+rc no shared
+-on property:sys.lumen.gapps=*
+-    exec_background u:r:su:s0 root root -- /system/bin/lumen_gmsprops apply
+-
+
+rc shared only mounted
+-on property:sys.lumen.gapps=*
++on property:sys.lumen.gapps=mounted:6
+
+rc third gapps trigger
+-on property:persist.sys.lumen.gms_compat=*
++on property:sys.lumen.gapps=*
++    exec_background u:r:su:s0 root root -- /system/bin/lumen_gmsprops apply
++
++on property:persist.sys.lumen.gms_compat=*
+
+rc no folder
+-mkdir /data/system/lumen 0755 system system
++mkdir /data/system/lumen 0777 system system
+
+rc extra command
+-    mkdir /data/system/lumen 0755 system system
++    mkdir /data/system/lumen 0755 system system
++    setprop persist.sys.lumen.gms_compat 1
+
+rc no boot start
+-on property:sys.boot_completed=1
+-    start lumen_gmsprops_checkin
+-
+
+rc boot trigger
+-on property:sys.boot_completed=1
++on boot
+
+rc service not oneshot
+-    oneshot
+-
+
+rc service enabled
+-    oneshot
+-    disabled
++    oneshot
+
+rc service shell
+-    user root
+-    group root inet
++    user shell
++    group shell inet
+
+rc service no inet
+-    group root inet
++    group root
+
+rc service other mode
+-lumen_gmsprops checkin
++lumen_gmsprops apply
+
+== devices/_image/gmsprops/gms_props.conf
+
+conf test keys
+-:user/release-keys
++:user/test-keys
+
+conf no main gms
+-com.android.vending,com.google.android.gms,com.google.android.gms.persistent
++com.android.vending,com.google.android.gms.persistent
+
+conf no persistent
+-,com.google.android.gms.persistent
+
+conf serial 1
+-serial=2
++serial=1
+
+conf no print
+-FINGERPRINT=
++#FINGERPRINT=

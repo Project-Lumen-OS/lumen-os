@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0 */
-/* Host stand-in of bionic's sys/system_properties.h for test/checkin_sim.sh (host_stubs.c reads $GP_PROPS). */
+/* Host stand-in of bionic's sys/system_properties.h for CheckinTest (host_stubs.c). */
 #ifndef LUMEN_HOST_SYSTEM_PROPERTIES_H
 #define LUMEN_HOST_SYSTEM_PROPERTIES_H
 
