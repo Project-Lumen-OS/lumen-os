@@ -330,7 +330,8 @@ def main():
             while time.monotonic() < end and u.starts < 10:
                 if not u.turn():
                     time.sleep(0.0005)
-            ok("a loader that cannot run is not started without end", u.quiet() and u.starts <= 2, "%d starts" % u.starts)
+            # the end of the start and the request each ask for it, and the mark once more; how many of them meet a loader that runs is chance
+            ok("a loader that cannot run is not started without end", u.quiet() and u.starts <= 3, "%d starts" % u.starts)
         finally:
             u.close()
             shutil.rmtree(top, ignore_errors=True)
