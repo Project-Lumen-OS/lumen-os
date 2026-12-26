@@ -39,19 +39,17 @@ tasks.register<JavaExec>("matrixCheck") {
 }
 
 // Not a gate: what the tables in layer/ give for each model, for the person who reviews a change of them. See layer/FORMAT.md.
-tasks.register<JavaExec>("layerReport") {
+tasks.register<WorkerExec>("layerReport") {
     group = "lumen"
     description = "Write the resolved plan of every model to build/layer/plans, in the form of the reviewed ones in layer/plans."
-    val report = layout.buildDirectory.dir("layer")
+    val report = layout.buildDirectory.dir("layer").get().asFile
     outputs.dir(report)
-    doNotTrackState("a person asks for it, to look at the tables as they are now")
+    doNotTrackState("a person asks for it, to look at the tables as they are now and to hear what is wrong with them")
     classpath = matrixRuntime
     mainClass.set("org.lumen.imageplan.systemlayer.LayerReportKt")
     maxHeapSize = "256m"
-    doFirst {
-        delete(report)
-        args(projectDir, report.get().asFile)
-    }
+    args(projectDir, report)
+    doFirst { clear(report) }
 }
 
 // The models that somebody means with the words of the images, or every one. It always runs: its answer is about files that lie outside of the checkout.

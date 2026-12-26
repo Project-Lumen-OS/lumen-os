@@ -24,8 +24,6 @@ apply(from = "gradle/isolation.gradle.kts")
 apply(from = "gradle/apps.gradle.kts")
 // The Kotlin behind the workflows, and the steps of a run as tasks.
 apply(from = "ci/local.gradle.kts")
-// Which tasks work with the configuration cache, and that the others say so.
-apply(from = "gradle/configuration-cache.gradle.kts")
 
 // The tests are a project of their own, :image-plan-test in the folder test. These are the questions to the tables and the apps of the checkout.
 val questions = listOf("planRegistry", "modelTables", "modelRules", "appRules", "isolation", "matrixCheck")

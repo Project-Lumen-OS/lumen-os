@@ -14,6 +14,7 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import org.gradle.work.DisableCachingByDefault
 import javax.inject.Inject
 import org.lumen.gradle.suite.KotlinJar
+import org.lumen.gradle.suite.WorkerExec
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
@@ -137,18 +138,18 @@ class PlanConventions @Inject constructor(private val listener: BuildEventsListe
             toolchain.set("${gradle.gradleVersion}/Kotlin-2.4.10/${Runtime.version()}/${System.getProperty("java.vendor")}")
             destination.set(registryOut)
         }
-        tasks.register<JavaExec>("reviewedReport") {
+        tasks.register<WorkerExec>("reviewedReport") {
             group = "planning"
             description = "Name what the tables of the registry give now and nobody has reviewed, and write Reviewed.kt as it would be to build/reviewed. Changes no source."
             dependsOn(compileMain)
-            val dest = layout.buildDirectory.dir("reviewed")
+            val dest = layout.buildDirectory.dir("reviewed").get().asFile
             doNotTrackState("a person asks for it, to look at the tables as they are now")
             classpath = files(stdlib, mainOut)
             mainClass.set("org.lumen.imageplan.ReviewedReportKt")
+            args(location.asFile, dest)
             doFirst {
-                delete(dest)
-                dest.get().asFile.mkdirs()
-                args(location.asFile, dest.get().asFile)
+                clear(dest)
+                dest.mkdirs()
             }
         }
         val hits = gradle.sharedServices.registerIfAbsent("planHits", PlanHits::class.java) {}

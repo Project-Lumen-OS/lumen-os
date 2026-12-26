@@ -1,3 +1,4 @@
+import org.lumen.gradle.erofs.localimage.ImageNotes
 import org.lumen.gradle.suite.WorkerExec
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
@@ -8,6 +9,7 @@ buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 val imageClasspath = extra["ciClasspath"] as FileCollection
 val imageOptions = listOf("imageModels", "imageBatch", "imageRoomMinutes", "imageOrder", "imageStage")
 
+/** [arguments] are taken when the task is configured. What is only known when it runs is added by its own action. */
 fun imageTask(name: String, about: String, main: String, arguments: () -> List<Any>) = tasks.register<WorkerExec>(name) {
     group = "image workflow"
     description = about
@@ -16,7 +18,7 @@ fun imageTask(name: String, about: String, main: String, arguments: () -> List<A
     mainClass.set("org.lumen.ci.imagerun.${main}Kt")
     maxHeapSize = "256m"
     doNotTrackState("an answer belongs to its run")
-    doFirst { args(arguments()) }
+    args(arguments())
 }
 
 for ((name, about) in linkedMapOf(
@@ -46,18 +48,21 @@ val imageResults = tasks.register("imageResults") {
     group = "image workflow"
     description = "Record the images of the task images, for the job that checks all of them, and put them into the store of the images."
 }
+val imageNotes = gradle.sharedServices.registerIfAbsent("imageNotes", ImageNotes::class.java)
 @Suppress("UNCHECKED_CAST")
 for ((model, made) in extra["imageMadeOf"] as Map<String, TaskProvider<out Task>>) {
-    var began = 0L
-    tasks.named("imageNeed-$model") { doFirst { began = System.currentTimeMillis() / 1000 } }
     val result = imageTask("imageResult-$model", "Record the image of $model and put it into the store.", "ImageJob") {
-        listOf("imageResult", projectDir, layout.buildDirectory.dir("image-run").get().asFile, "imageModel=$model", "imageShop=${project.extra["imageShop"]}", "imageBegan=$began")
+        listOf("imageResult", projectDir, layout.buildDirectory.dir("image-run").get().asFile, "imageModel=$model", "imageShop=${project.extra["imageShop"]}")
     }
-    result.configure { dependsOn(made) }
+    result.configure {
+        dependsOn(made)
+        val notes = imageNotes
+        usesService(notes)
+        doFirst { args("imageBegan=${notes.get().of(model).began}") }
+    }
     imageResults.configure { dependsOn(result) }
 }
 
-fun JavaExec.fresh(): File { delete(temporaryDir); return temporaryDir } // the getter creates it again
 val imageCheckout: File = rootDir
 
 // GitHub takes the words of a list only as text. This compares them with the registry, in image.yml of this checkout and, with a directory, in the forms of the
@@ -68,9 +73,12 @@ imageTask("imageForms", "Compare the list of the models in image.yml, and the fo
 
 // The form is one line of JSON, with the default of ci/forms/image.yml for each field that is left out. Without -PimageReal=yes the inputs are neutral and nothing
 // large is made. With it the tasks of the checkout make a real local image, for which 14 GB have to be free.
-lateinit var imageRehearsal: TaskProvider<WorkerExec>
-imageRehearsal = imageTask("imageRehearsal", "Run image.yml here without GitHub: -PimageForm={...} [-PimageReal=yes] [-PimagePlace=NEWDIR] [-PimageReleaseToo=yes].", "ImageRehearsal") {
+imageTask("imageRehearsal", "Run image.yml here without GitHub: -PimageForm={...} [-PimageReal=yes] [-PimagePlace=NEWDIR] [-PimageReleaseToo=yes].", "ImageRehearsal") { emptyList() }.configure {
     fun given(name: String) = providers.gradleProperty(name).orNull.orEmpty()
-    listOf(imageCheckout, given("imagePlace").ifEmpty { "${imageRehearsal.get().fresh()}/run" }, requireNotNull(gradle.gradleHomeDir), given("imageForm").ifEmpty { "{}" }, given("imageReal"),
-        given("imageReleaseToo"), given("imageRevision").ifEmpty { "0".repeat(40) })
+    val (checkout, place) = imageCheckout to given("imagePlace")
+    val words = listOf(requireNotNull(gradle.gradleHomeDir), given("imageForm").ifEmpty { "{}" }, given("imageReal"), given("imageReleaseToo"), given("imageRevision").ifEmpty { "0".repeat(40) })
+    doFirst {
+        if (place.isEmpty()) clear(temporaryDir) // and it is made again as soon as somebody asks for it
+        args(listOf(checkout, place.ifEmpty { "$temporaryDir/run" }) + words)
+    }
 }
