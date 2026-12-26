@@ -31,7 +31,7 @@ final class ControllerAfCardHost implements AfCardHost {
 
     @Override public void sendStop() throws Exception { hc.client().sendAfStop(); }
 
-    @Override public void noteAfEnded() { hc.noteAfEnded(); }
+    @Override public void noteAfEnded() { hc.focus().noteAfEnded(); }
 
     @Override public boolean akActive() { return AkOverlay.isActive(); }
 

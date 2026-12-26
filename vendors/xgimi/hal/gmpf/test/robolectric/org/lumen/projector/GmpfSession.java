@@ -74,12 +74,12 @@ public abstract class GmpfSession {
     @Test public final void anAutofocusThatCannotStartGivesTheFocusKeyBack() {
         boot();
         reported(335, "");
-        assertThat(hal.isAfBusy()).isTrue();
-        assertThat(hal.requestAutofocus()).isEqualTo(HalController.REQ_BUSY);
+        assertThat(hal.focus().isAfBusy()).isTrue();
+        assertThat(hal.focus().requestAutofocus()).isEqualTo(HalController.REQ_BUSY);
         reported(7, "");
-        assertThat(hal.isAfBusy()).isFalse();
+        assertThat(hal.focus().isAfBusy()).isFalse();
         run(1_000);
-        assertThat(hal.requestAutofocus()).isEqualTo(HalController.REQ_OK);
+        assertThat(hal.focus().requestAutofocus()).isEqualTo(HalController.REQ_OK);
     }
 
     @Test public final void theEndOfAnAutofocusIsTold() {

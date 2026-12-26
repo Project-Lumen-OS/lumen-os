@@ -191,12 +191,12 @@ public final class HidlSessionTest extends GmpfSession {
         InputWindow.get().install(WINDOW);
         boot();
         TestWindow.open();
-        assertThat(hal.requestKeystone(false)).isEqualTo(HalController.REQ_OK);
+        assertThat(hal.focus().requestKeystone(false)).isEqualTo(HalController.REQ_OK);
         settle();
         List<String> asked = order();
         assertThat(asked).containsExactly("390()", "394()", "647()", "696()", "666(0)", "192()", "193()").inOrder();   // 192 = 0: a 3D picture
         Vendor.ANSWERS.put("192", 1);
-        hal.requestKeystone(false);
+        hal.focus().requestKeystone(false);
         settle();
         asked.add("326()");
         assertThat(order()).isEqualTo(asked);
@@ -204,14 +204,14 @@ public final class HidlSessionTest extends GmpfSession {
 
     @Test public void fitToTheScreenNeedsItsSwitch() {
         boot();
-        hal.requestKeystone(true);
+        hal.focus().requestKeystone(true);
         settle();
         assertThat(order()).containsExactly("390()", "394()", "289()").inOrder();
         Vendor.ANSWERS.put("289", 1);
-        hal.requestKeystone(true);
+        hal.focus().requestKeystone(true);
         settle();
         assertThat(order()).containsExactly("390()", "394()", "289()", "272(11)").inOrder();
-        hal.requestCurtainAlign();
+        hal.focus().requestCurtainAlign();
         settle();
         assertThat(order()).containsExactly("272(12)");
     }

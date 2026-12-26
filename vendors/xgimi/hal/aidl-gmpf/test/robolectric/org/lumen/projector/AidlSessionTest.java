@@ -196,21 +196,21 @@ public final class AidlSessionTest extends GmpfSession {
 
     @Test public void theKeystoneOfTheUserAsksTheStatesFirst() {
         boot();
-        assertThat(hal.requestKeystone(false)).isEqualTo(HalController.REQ_OK);
+        assertThat(hal.focus().requestKeystone(false)).isEqualTo(HalController.REQ_OK);
         settle();
         assertThat(order()).containsExactly("System 37()", "System 33()", "ProjectorFocus 27()").inOrder();
     }
 
     @Test public void fitToTheScreenNeedsItsSwitch() {
         boot();
-        hal.requestKeystone(true);
+        hal.focus().requestKeystone(true);
         settle();
         assertThat(order()).containsExactly("System 37()", "System 33()", "ProjectorFocus 36()").inOrder();
         Vendor.ANSWERS.put("ProjectorFocus 36", 1);
-        hal.requestKeystone(true);
+        hal.focus().requestKeystone(true);
         settle();
         assertThat(order()).containsExactly("System 37()", "System 33()", "ProjectorFocus 36()", "ProjectorFocus 53(11)").inOrder();
-        hal.requestCurtainAlign();
+        hal.focus().requestCurtainAlign();
         settle();
         assertThat(order()).containsExactly("ProjectorFocus 53(12)");
     }

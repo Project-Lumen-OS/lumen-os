@@ -84,7 +84,7 @@ public final class Hal {
     /** True while an auto keystone (272/326) is queued or running. */
     public static boolean isKeystoneRunning() {
         HalController c = controller();
-        return c != null && c.isKeystoneInFlight();
+        return c != null && c.focus().isKeystoneInFlight();
     }
 
     /** Runs {@code t} on the "lumen-hal" thread. Returns false if it could not be queued. */
@@ -216,7 +216,7 @@ public final class Hal {
 
     /** Remote-style autofocus (sendFocusStatus 44), debounced. Main thread. Returns REQ_*. */
     public static int requestAutofocus(Context ctx) {
-        return HalController.get(ctx).requestAutofocus();
+        return HalController.get(ctx).focus().requestAutofocus();
     }
 
     /**
@@ -231,13 +231,13 @@ public final class Hal {
 
     /** Auto keystone now (326), or fit to screen (272 with 11) when {@code fit}. Main thread. Returns REQ_*. */
     public static int requestKeystone(Context ctx, boolean fit) {
-        return HalController.get(ctx).requestKeystone(fit);
+        return HalController.get(ctx).focus().requestKeystone(fit);
     }
 
     /** An autofocus is running (vendor focus events). Any thread. */
     public static boolean isAfBusy() {
         HalController c = controller();
-        return c != null && c.isAfBusy();
+        return c != null && c.focus().isAfBusy();
     }
 
     /** Toggle names of {@link #readToggles} / {@link #setToggle} (HalToggle). */

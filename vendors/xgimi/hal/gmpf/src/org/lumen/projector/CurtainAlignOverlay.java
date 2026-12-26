@@ -35,7 +35,7 @@ import org.lumen.ui.theme.Ui;
  *   dismiss() :266-268  super.dismiss(), then GmDisplayManager.temporarySwitchTrigger(0, false)
  * No timeout. Here: the same window drawn by us (white, the stock texts in 1920 x 1080 design units, no vendor
  * artwork), the same calls in the same order on HalController's threads: (2, false) on show, on OK dismiss with
- * (0, false) and then newAutoKst(12) through HalController.requestCurtainAlign (keystone thread, motor interlock),
+ * (0, false) and then newAutoKst(12) through GmpfFocus.requestCurtainAlign (keystone thread, motor interlock),
  * BACK dismisses with (0, false) only. Not shown during standby. Main thread only.
  */
 final class CurtainAlignOverlay {
@@ -114,7 +114,7 @@ final class CurtainAlignOverlay {
             } catch (Throwable t) {
                 Log.w(TAG, "temporarySwitchTrigger(0, false): " + t);
             }
-            if (cont) hc.requestCurtainAlign();               // after (0, false), as stock (dismiss() first)
+            if (cont) hc.focus().requestCurtainAlign();               // after (0, false), as stock (dismiss() first)
         });
     }
 

@@ -20,7 +20,7 @@ import java.util.concurrent.atomic.AtomicReference;
 
 /**
  * The Setup bridge of the gmpf families (Z9X, RS 20, Z9X HB): their hardware methods of the protocol in SetupBridge,
- * on the HAL thread through Hal and its gates (HalController's kstInFlight / AF busy / AkOverlay / motor stop,
+ * on the HAL thread through Hal and its gates (GmpfFocus' kstInFlight / AF busy / AkOverlay / motor stop,
  * RemotePairing, the GmpfClient whitelist). Log tag LumenBridge.
  */
 public final class SetupBridgeProvider extends SetupBridge {
