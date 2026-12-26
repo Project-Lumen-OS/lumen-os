@@ -232,7 +232,7 @@ of XGIMI, HIDL and AIDL. With `none` nobody asks but your own test.
 | class | what it answers |
 |---|---|
 | `Family` | what core and the parts ask their projector. A question that it does not answer stops the compiler in `./gradlew app`, with the name of the method |
-| `ProjectorModules` | what starts with the process and in which order, what happens when the screen goes off and on |
+| `ProjectorModules` | what starts with the process and in which order, what happens when the screen goes off and on. Each part starts as a message of its own and must not wait: a question that takes long goes to a thread of the part. Until the last one runs a key waits (`PartsStart`) |
 | `KeyActions` | what the keys of the remote do |
 | `MenuParts` | the rows of the menu, how each is read and written. A row that it does not know is not shown |
 

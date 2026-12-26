@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.CountDownLatch;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -23,7 +24,7 @@ public final class LightGovernorTest {
     static final CoreCalls.Caller A = new CoreCalls.Caller(true, false, "uid:10077 a", 10077, "org.lumen.module.a");
     static final CoreCalls.Caller B = new CoreCalls.Caller(true, false, "uid:10078 b", 10078, "org.lumen.module.b");
 
-    static final class Hal implements LightGovernor.Hal {
+    static class Hal implements LightGovernor.Hal {
         final List<String> calls = new ArrayList<>();
         int user = 800;
         boolean userOff, paused, failUser, failDim, failOff, away;
@@ -264,7 +265,7 @@ public final class LightGovernorTest {
         g.sleep();
         g.tick();
         assertThat(hal.calls).isEmpty();
-        g.wake();
+        g.waking().run();
         assertThat(hal.calls).containsExactly("back");
     }
 
@@ -292,10 +293,68 @@ public final class LightGovernorTest {
         g.clientGone(A);
         assertThat(hal.calls).containsExactly("off");
         assertThat(marks.owed(LightGovernor.OFF)).isTrue();
-        g.wake();
+        g.waking().run();
         assertThat(hal.calls).containsExactly("off", "on").inOrder();
-        g.wake();
+        g.waking().run();
         assertThat(hal.calls).hasSize(2);
+    }
+
+    /** The projector sleeps on its main thread, while the vendor may take a second for the light of a module. */
+    @Test void theMainThreadWaitsForNoCallToTheVendor() throws Exception {
+        CountDownLatch inside = new CountDownLatch(1), release = new CountDownLatch(1);
+        hal = new Hal() {
+            @Override public void off() throws Exception {
+                inside.countDown();
+                release.await();
+                super.off();
+            }
+        };
+        g = new LightGovernor(hal, LIM, marks, () -> now[0], events);
+        Map<String, Runnable> main = MainThreadWaits.actions();
+        main.put("a wake", () -> g.waking());
+        main.put("a new level of the user", g::userChanged);
+        main.put("whether a module holds the light", () -> { if (g.heldOff() || g.heldDim()) g.full(); });
+        main.put("a sleep", g::sleep);
+        assertThat(MainThreadWaits.check(() -> {
+            try {
+                call(A, "off", null);
+            } catch (Exception e) {
+                throw new AssertionError(e);
+            }
+        }, inside, release, main)).isEmpty();
+        assertThat(hal.calls).containsExactly("off");
+        assertThat(marks.owed(LightGovernor.OFF)).isTrue();    // parked by the sleep that came meanwhile
+        g.waking().run();
+        assertThat(hal.calls).containsExactly("off", "on").inOrder();
+    }
+
+    @Test void aDimWhoseProjectorFallsAsleepWhileItReadsTheLightWritesNothing() throws Exception {
+        hal = new Hal() {
+            @Override public int user() throws Exception {
+                g.sleep();
+                return super.user();
+            }
+        };
+        g = new LightGovernor(hal, LIM, marks, () -> now[0], events);
+        assertThat(call(A, "dim", 300).get(CoreProtocol.KEY_LIMITED)).isEqualTo(true);
+        assertThat(g.lower(B, 200)).isFalse();
+        assertThat(hal.calls).containsExactly("user");
+        assertThat(g.heldDim()).isFalse();
+        assertThat(marks.owed(LightGovernor.DIM)).isFalse();
+    }
+
+    /** The wake waits for the thread of the vendor. When the projector sleeps again before its turn, the light stays with that sleep. */
+    @Test void aWakeThatComesLateEndsNoNewerSleep() throws Exception {
+        call(A, "off", null);
+        g.sleep();
+        Runnable first = g.waking();
+        g.sleep();
+        first.run();
+        assertThat(hal.calls).containsExactly("off");
+        assertThat(call(B, "dim", 300).get(CoreProtocol.KEY_BUSY)).isEqualTo(true);
+        g.waking().run();
+        assertThat(hal.calls).containsExactly("off", "on").inOrder();
+        assertThat(marks.owed(LightGovernor.OFF)).isFalse();
     }
 
     @Test void aSourceChangeTakesEverythingBackAndTellsModules() throws Exception {
@@ -415,7 +474,7 @@ public final class LightGovernorTest {
         now[0] += 80;
         assertThat(call(A, "dim", 200).get(CoreProtocol.KEY_LIMITED)).isEqualTo(true);     // the standby owns the light
         assertThat(hal.calls).containsExactly("user", "dim 300").inOrder();
-        g.wake();
+        g.waking().run();
         assertThat(hal.calls).containsExactly("user", "dim 300", "back").inOrder();
         assertThat(marks.owed(LightGovernor.DIM)).isFalse();
         call(A, "dim", 200);                                   // and the module may act again

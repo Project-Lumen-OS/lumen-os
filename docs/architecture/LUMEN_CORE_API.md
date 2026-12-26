@@ -63,8 +63,9 @@ company: it does not go away and keeps its meaning. What is new gets a new level
   switch (`clientGone`) returns at once and leaves its vendor calls to a worker; `limits`, a fresh `info` and the
   unit's change listeners never wait for a slow call. Host test: `MainThreadWaits` (lumen-core tests) holds one
   caller inside the slow call and fails when another action waits for it (HdmiAudioCapTest, StereoCapTest,
-  KernelModulesTest). Not yet so: `light` (LightGovernor: HAL calls of a few ms under its monitor) and the frame and
-  DBLE capture of MT9681 ("Frames" below).
+  KernelModulesTest). `light` is the other way round: the monitor of LightGovernor keeps the calls to the vendor in their
+  order, so the main thread never takes it (a sleep, a wake, a new level of the user). Not yet so: the frame and DBLE
+  capture of MT9681 ("Frames" below).
 
 ### Signers per family (who may call)
 
