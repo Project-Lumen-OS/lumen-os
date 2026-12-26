@@ -4,12 +4,11 @@ package org.lumen.system;
 import java.nio.charset.StandardCharsets;
 import java.util.Random;
 import java.util.regex.Pattern;
-import java.util.regex.PatternSyntaxException;
 
 /**
  * The decisions of the stock Wireless Hotspot (newsettings wifiap NetWorkApManager, NetWorkApRepository) as plain Java:
- * what a name and a password may be, the first configuration kept as the reset target, which Android hotspot states
- * show the switch on, and whether the vendor AP interface is one Android tethers. Hotspot does the Android calls.
+ * what a name and a password may be, the first configuration kept as the reset target, and which Android hotspot states
+ * show the switch on. Hotspot does the Android calls.
  */
 public final class HotspotRules {
     /** Wi-Fi limit of a network name, in UTF-8 bytes. */
@@ -83,23 +82,6 @@ public final class HotspotRules {
 
     /** The hotspot has stopped (or failed to start): the moment a restart may start it again. */
     public static boolean stopped(int apState) { return apState == AP_DISABLED || apState == AP_FAILED; }
-
-    /**
-     * True when Android tethers {@code iface}: one of the Wi-Fi tether patterns (config_tether_wifi_regexs after every
-     * overlay) matches it. An image whose overlay leaves the vendor AP interface out starts the hotspot but gives the
-     * phones no address, so the rows stay hidden there.
-     */
-    public static boolean tetherable(String[] regexs, String iface) {
-        if (regexs == null || iface == null || iface.isEmpty()) return false;
-        for (String re : regexs) {
-            try {
-                if (re != null && Pattern.matches(re, iface)) return true;
-            } catch (PatternSyntaxException e) {
-                // a broken pattern tethers nothing
-            }
-        }
-        return false;
-    }
 
     /**
      * The network the projector is on, as the Network popup's first row shows it (

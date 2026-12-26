@@ -93,17 +93,6 @@ final class HotspotRulesTest {
                 "a restart starts again after disabled or failed, not while disabling");
     }
 
-    @Test void onlyAnInterfaceThatAndroidTethers() {
-        String[] vendor = {"wlan\\d", "softap\\d", "ap\\d"}, emulator = {"wlan\\d"};
-        check(HotspotRules.tetherable(vendor, "ap0"), "the vendor overlay tethers ap0");
-        check(!HotspotRules.tetherable(emulator, "ap0"), "the emulator overlay (wlan only) does not tether ap0");
-        check(!HotspotRules.tetherable(vendor, null) && !HotspotRules.tetherable(null, "ap0") && !HotspotRules.tetherable(vendor, ""),
-                "no patterns or no interface tether nothing");
-        check(!HotspotRules.tetherable(new String[]{"[", "wlan\\d"}, "ap0") && HotspotRules.tetherable(new String[]{"[", "ap\\d"}, "ap0"),
-                "a broken pattern is skipped");
-        check(!HotspotRules.tetherable(new String[]{"ap\\d"}, "xap0"), "a pattern matches the whole name");
-    }
-
     @Test void theNameOfTheNetworkWithoutItsQuotes() {
         check("Home 5G".equals(HotspotRules.ssid("\"Home 5G\"")), "quotes go");
         check(HotspotRules.ssid("<unknown ssid>") == null && HotspotRules.ssid(null) == null && HotspotRules.ssid("\"\"") == null,
