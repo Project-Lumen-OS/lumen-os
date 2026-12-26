@@ -15,7 +15,7 @@
 @models	devices,vendors/*/*.toml,vendors/*/firmware,vendors/*/hal-tables,vendors/*/lines,vendors/*/platforms
 @release	release/ota/*.py,tools/devices/*.py,tools/lumen/*.py,tools/release/*.py,tools/release/wave.tsv,tools/sign/*.py,vendors/*/modules/lumen-fwcopy/src
 airplay-native	test	program:c++	apps/third_party/UxPlay,apps/third_party/libplist	apps/airplay/test/native/run.sh
-brand-brand	test	python:PIL,python:numpy	release/ota/licences.py	tools/brand/test/brand_test.py
+brand-brand	test	python:PIL,python:numpy	apps,platform/image/bootanimation.zip,release/ota/licences.py	tools/brand/test/brand_test.py
 devices-blobs-reader-mutate	mutants	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_reader_mutate.py
 devices-blobs-stock-real	hand	-	-	tools/devices/test/blobs_stock_real_test.sh
 devices-blobs-trial	simulation	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_trial_test.sh
