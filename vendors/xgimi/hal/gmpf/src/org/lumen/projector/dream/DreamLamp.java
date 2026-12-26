@@ -42,9 +42,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * and the marker stay, so the next hook (HAL reconnect, lamp-on, screen off, lamp-off task) gives the level
  * back. The dim counts as done before its 176 is answered: the vendor may have taken a 176 whose reply is lost.
  *
- * <b>Ordering against PowerPolicy's lamp-off</b> (SCREEN_OFF -> lumen-power -> lumen-hal: motor stop,
+ * <b>Ordering against LampControl's lamp-off</b> (SCREEN_OFF -> lumen-power -> lumen-hal: motor stop,
  * 196, 195(false)): {@link Screensaver} hears SCREEN_OFF one step before the app's receiver, on the main thread, and the restore
- * is queued on lumen-hal at once, so it runs before PowerPolicy's task in the FIFO.
+ * is queued on lumen-hal at once, so it runs before that task in the FIFO.
  * If the lamp is already off when the restore runs (196 false), 176 is NOT sent; the restore is
  * retried after the next SCREEN_ON once 196 reads true (1 s steps, 12 tries). LampControl also calls
  * {@link #restoreOnHalThread} at the start of its lamp-off task.
@@ -62,7 +62,7 @@ public final class DreamLamp {
 
     private static final long RETRY_MS = 300;            // one retry after a 177 / 176 RemoteException
     private static final long LAMP_ON_POLL_MS = 1_000;   // deferred restore after SCREEN_ON
-    private static final int LAMP_ON_POLL_TRIES = 12;    // PowerPolicy STR path polls up to 7 s
+    private static final int LAMP_ON_POLL_TRIES = 12;    // after a deep sleep LampControl polls up to 7 s
 
     private static Context sApp;
 
@@ -243,7 +243,7 @@ public final class DreamLamp {
     }
 
     /**
-     * lumen-hal ONLY (e.g. from PowerPolicy's lamp-off task before 196/195(false)). Gives the user's
+     * lumen-hal ONLY (from LampControl's lamp-off task before 196/195(false)). Gives the user's
      * level back if we hold a dim. Never throws.
      */
     public static void restoreOnHalThread(GmpfClient g) {

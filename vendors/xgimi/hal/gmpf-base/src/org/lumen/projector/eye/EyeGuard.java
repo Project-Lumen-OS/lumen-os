@@ -60,7 +60,7 @@ import org.lumen.projector.ui.OverlayHost;
  *  - SCREEN_OFF (or a 500 while the screen is off) removes the mask without 148; the vendor may
  *    still hold the light dimmed. Unless a 601 arrives first, the next lamp-on (LampControl.lit,
  *    after SCREEN_ON) sends one gated 148(true) unconditionally (harmless when the light is on;
- *    PowerPolicy's own 147 -> 148 check covers only the no-STR path with 196 false).
+ *    LampControl's own 147 -> 148 check covers only the no-STR path with 196 false).
  * Once a second it also looks at what the reader of the pipe says: init does not tell apps about properties. So the cover of a
  * silhouette comes without its event, in a process that has just started and while the reader is dead.
  *

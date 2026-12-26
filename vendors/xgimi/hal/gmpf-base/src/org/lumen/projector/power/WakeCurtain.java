@@ -35,7 +35,7 @@ import org.lumen.ui.theme.Theme.Text;
  *    at the end of the sleep timer (slow fade);
  *  - stays attached (black) while the projector sleeps; also added at SCREEN_OFF for every other
  *    sleep (IR POWER, timeout), so every wake starts from black;
- *  - after the wake, once the lamp is back on ({@link #onLampOn}, called by PowerPolicy): a thin
+ *  - after the wake, once the lamp is back on ({@link #onLampOn}, called by the class that switches the lamp): a thin
  *    "Lumen" wordmark (power_wordmark) fades in, holds briefly, then picture fades in (~600 ms) and the window goes.
  *
  * Window: TYPE_SYSTEM_OVERLAY (2006, layer 23: above our TYPE_APPLICATION_OVERLAY panels (11), the
@@ -57,7 +57,7 @@ import org.lumen.ui.theme.Theme.Text;
  */
 public final class WakeCurtain {
     private static final String TAG = "LumenCurtain";
-    /** Lamp-on wait before revealing anyway (PowerPolicy's STR path polls 196 for up to 7 s). */
+    /** Lamp-on wait before revealing anyway (after a deep sleep 196 is polled for up to 7 s). */
     private static final long LAMP_WAIT_MS = 8_500;
     /** Absolute cap after SCREEN_ON. */
     private static final long HARD_CAP_MS = 12_000;
@@ -151,7 +151,7 @@ public final class WakeCurtain {
         Ui.main().postDelayed(sHardCap, HARD_CAP_MS);
     }
 
-    /** PowerPolicy: the lamp is confirmed on (196 true or 195(true) sent). Any thread. */
+    /** The lamp is confirmed on (196 true or 195(true) sent). Any thread. */
     public static void onLampOn() {
         Ui.main().post(() -> {
             if (!sAwaitingLamp || sView == null) return;

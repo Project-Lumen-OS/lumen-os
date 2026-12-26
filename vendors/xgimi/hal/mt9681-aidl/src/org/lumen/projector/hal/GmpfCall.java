@@ -313,11 +313,11 @@ public enum GmpfCall implements AidlTransport.Method {
     // on a gmpf hash whose firmware has not the calls (GmpfFirmware.LENS_MEMORY); 107-110 unbanned for this app only
     GET_SCREEN_ROTATION_INFO(GmpfIface.SYSTEM, HalCodes.SM_GET_SCREEN_ROTATION_INFO, "getScreenRotationInfo", "-"),
     SET_SCREEN_ROTATION(GmpfIface.SYSTEM, HalCodes.SM_SET_SCREEN_ROTATION, "setScreenRotation", "5..6,f:0.5..90"),
-    // stock-gaps-1: the stock General page high altitude switch (MoreRepository.setHighAltitudeMode), refused on a model
+    // the stock General page high altitude switch (MoreRepository.setHighAltitudeMode), refused on a model
     // whose ModelMenu does not name settings.high_altitude
     SET_HIGH_ALTITUDE_MODE(GmpfIface.SYSTEM, HalCodes.SM_SET_HIGH_ALTITUDE_MODE, "setHighAltitudeMode", "0..1"),
     GET_HIGH_ALTITUDE_MODE(GmpfIface.SYSTEM, HalCodes.SM_GET_HIGH_ALTITUDE_MODE, "getHighAltitudeMode", "-"),
-    // rs232-parental: the stock serial port control page (SerialPortControlRepository / MiddleWareApi) and its events
+    // the stock serial port control page (SerialPortControlRepository / MiddleWareApi) and its events
     // (SystemManager 1 setSystemCallback, event 29), refused on a model whose ModelMenu does not name serial.switch
     SET_SYSTEM_CALLBACK(GmpfIface.SYSTEM, HalCodes.SM_SET_SYSTEM_CALLBACK, "setSystemCallback"),
     SET_CONSOLE_ID(GmpfIface.SYSTEM, HalCodes.SM_SET_CONSOLE_ID, "setConsoleID", "s:1,0..20"),
