@@ -14,6 +14,29 @@ On 14 cores `check` takes two minutes the first time and one minute when nothing
 What this computer lacks for a test is named at the end with the way to get it, and that test is left out. The container has
 everything ([ENVIRONMENT.md](ENVIRONMENT.md)). Outputs go to `build/gradle`, never into a source folder.
 
+## What the tests are for
+
+A test is there for a fault that somebody would meet. These eight are asked on every interface to the hardware, over a vendor that the test plays and by the calls that the stock sends. `LiveMenu` is one set
+of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20), `AidlLiveMenusTest` (Z9X HB), `Play6LiveMenuTest` and `Mt9681LiveMenusTest` put them.
+
+| fault | on every adapter | beside it |
+|---|---|---|
+| a setting is lost after an update | `LegacyPrefsTest` and the suite `platform-image-migrate` for the names of older images, `FormerIdsTest` for the menu | `GamePrefsTest` (both gmpf adapters), `HidlEqualizerTest`, `Play6UpdateTest`, `Mt9681UpdateTest` |
+| the vendor refuses a call, loses it or does half of it | `LiveMenu.aWriteThatTheVendorDoesNotTakeIsNotDone` | `HidlCornersTest`, `AidlZoomTest`, `Play6CornersTest`, `GeometryOwedTest`: what was opened is closed, later if not now |
+| card, menu and hardware say different things | `LiveMenu.thePictureModeHasOneName`, `LiveMenu.anOpenMenuFollowsTheVendor` | `EyeRowTest`, `PictureTrace` |
+| the source changes while something is open | `LiveMenu.anOpenMenuFollowsTheVendor`, `LiveMenu.aChoiceForAnotherInputIsNotDoneOnThisOne`, `GameSessionTest` | `RelinkSession` (gmpf and MT9681; the Play 6 has no relink) |
+| a service or the app starts again | `LiveMenu.afterARestartOfTheVendorTheNewValueStandsEverywhere` | `HidlSessionTest`, `AidlSessionTest`, `Play6HandshakeTest`, `VendorEventsTest`, `OwedStoreTest` |
+| an update does not fit what is installed | `ManifestTest` for the names that older images and other apps use, `matrixCheck` for the version codes, `CoreUpdateTest`, `UpdaterTargetsTest` | the suites of the kind `simulation` |
+| an image has the wrong contents | `modelRules`, `matrixCheck` and the other checks of image-plan, for every model | `PartsTest`, `StockTablesTest`, `ChipTableTest` |
+| a protection does not work | the light: `HidlGuardTest`, `AidlGuardTest`, `Play6GuardTest`, `VendorGuardTest`, `LightGovernorTest`. The eyes: `HidlEyeTest`, `AidlEyeTest`, `Play6EyeTest`, the tests of `eyeguard` | `InstallGuardTest`, `CatalogSigTest`, `ImagePolicyTest` for adb |
+
+The JMGO adapter keeps no setting and is not in `LiveMenu`. Its calls to the light have `DlpPowerTest`, with lost and refused ones, and the last three rows hold for its image too.
+
+A new adapter begins with `LiveMenu`: it gives the test a vendor (`LiveMenu.World`), and the questions are there.
+
+A test runs the code. It reads a text only where nothing else can say it: a manifest, an init file, a licence, a call that must never appear. Its head then names the fault. No test asks for the name or the form of a
+class, repeats a table, or holds a number that goes up with every model or app.
+
 ## Modules with JUnit
 
 | what | where |
