@@ -20,9 +20,12 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Mt9681Keys;
 import org.lumen.projector.Mt9681Parts;
 import org.lumen.projector.cec.EarcLink;
+import org.lumen.projector.audio.Mt9681Peq;
+import org.lumen.projector.audio.SoundHal;
 import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.game.GameWrites;
 import org.lumen.projector.game.Mt9681Game;
+import org.lumen.projector.geometry.FitGuideActivity;
 import org.lumen.projector.geometry.FocusPanel;
 import org.lumen.projector.geometry.Focuser;
 import org.lumen.projector.geometry.GeometryHal;
@@ -142,6 +145,8 @@ public final class MenuHost {
 
         @Override public GameWrites game() { return Mt9681Game.writes(app); }
 
+        @Override public void gameChosen(int mode) { Mt9681Game.chosen(mode); }
+
         @Override public Set<Integer> userModes() { return CustomPictures.ids(app); }
 
         @Override public void userModeMade(int id) { CustomPictures.made(id); }
@@ -153,6 +158,12 @@ public final class MenuHost {
         @Override public boolean chooseOutput(String kind) { return SoundOutput.choose(kind); }
 
         @Override public boolean chooseFormat(String format) { return SoundOutput.chooseFormat(format); }
+
+        @Override public String equalizer(int mode, int process) { return PeqPage.value(app, mode, process, process == SoundHal.PROCESS_DTS); }
+
+        @Override public void soundChanged(String why) { Mt9681Peq.afterRow(why); }
+
+        @Override public void fitGuide() { FitGuideActivity.open(app); }
 
         @Override public void earcChanged(boolean on) { EarcLink.userChanged(on); }
 

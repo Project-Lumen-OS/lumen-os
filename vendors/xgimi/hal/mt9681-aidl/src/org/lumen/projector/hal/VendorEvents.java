@@ -6,6 +6,7 @@ import android.util.Log;
 
 import org.lumen.audio.VendorAudioRelay;
 import org.lumen.hdmi.TvEvents;
+import org.lumen.projector.audio.Mt9681Peq;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -60,7 +61,12 @@ public final class VendorEvents {
         });
     }
 
+    private static void onAudioEvent(int type, String msg) {
+        VendorAudioRelay.onAudioEvent(type, msg);
+        Mt9681Peq.onAudioEvent(type);
+    }
+
     private static void audio(Clients g) throws RemoteException {
-        if (g.events.audioCallbackSet(VendorAudioRelay::onAudioEvent)) Log.i(TAG, "GmAudioManager event callback registered");
+        if (g.events.audioCallbackSet(VendorEvents::onAudioEvent)) Log.i(TAG, "GmAudioManager event callback registered");
     }
 }

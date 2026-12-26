@@ -4,8 +4,5 @@
   "features": {
     "picture.mode": {"options": ["standard", "movie", "sport", "filmmaker", "imax", "isf_day", "isf_night", "performance", "dv_bright", "dv_dark"], "support": {"imax": ["imax", "hdr10"], "dv_bright": ["dolby"], "dv_dark": ["dolby"], "filmmaker": ["sdr", "hdr", "hdr10", "filmmaker"]}},
     "picture.custom_base": {"options": ["standard", "movie", "sport", "filmmaker", "isf_day", "isf_night"]}
-  },
-  "off": {
-    "picture.db_page.reset": {"state": "adapter", "why": "as on the X50 Ultra (vendors/xgimi/lines/x50-ultra/x50-ultra.menu.json)"}
   }
 }

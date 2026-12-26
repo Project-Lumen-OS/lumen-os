@@ -19,4 +19,4 @@ G0170 G0168	picture.iris	f2 f3_5 f5 dynamic
 # that Lumen reads on no model; its other rows that differ drive the vendor's own light mode, which has no row in Lumen.
 G0170 G0168	iris_f2_modes	5 25 40
 # The stock of these models sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES).
-G0170 G0168	proven	zoom projection.mode projection.rear keystone.manual keystone.restore
+G0170 G0168	proven	zoom projection.mode projection.rear keystone.manual keystone.restore keystone.fit_now

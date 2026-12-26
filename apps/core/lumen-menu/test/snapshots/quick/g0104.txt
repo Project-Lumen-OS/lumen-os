@@ -48,6 +48,7 @@ catalogue
   keystone
     keystone.ak_now action wide/small/round
     keystone section wide/small/round
+    keystone.fit_now action wide/small/round
     keystone.manual action wide/small/round
     focus.af_now action wide/small/round
     focus.manual action wide/small/round
@@ -110,6 +111,9 @@ catalogue
     picture.local_contrast choice wide/small/round
     picture.dynamic_contrast toggle small/wide/round
     picture.ai_contrast toggle small/wide/round
+    picture.dynamic_black toggle small/wide/round
+    picture.dynamic_black_level choice wide/small/round
+    picture.black_tuning slider slider/wide/small/round
     picture.keep_contrast toggle small/wide/round
     picture.noise choice wide/small/round
     picture.super_res toggle small/wide/round
@@ -121,6 +125,7 @@ catalogue
     picture.inputs.game action wide/small/round
     picture.custom_delete action wide/small/round
     picture.reset_all action wide/small/round
+    picture.dble_off_3d toggle small/wide/round
     picture.style_filter choice wide/small/round
     hdmi.range choice wide/small/round
     hdmi.edid choice wide/small/round
@@ -145,6 +150,7 @@ catalogue
     sound.volume slider slider/wide/small/round
     sound.enhancement choice wide/small/round
     sound.mode choice wide/small/round
+    sound.eq action wide/small/round
     sound.leveling toggle small/wide/round
     sound.earc toggle small/wide/round
     sound.output choice wide/small/round

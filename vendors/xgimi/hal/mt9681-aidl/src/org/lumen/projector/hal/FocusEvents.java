@@ -10,8 +10,10 @@ import org.lumen.projector.AfCardOverlay;
 import org.lumen.projector.AfTipsOverlay;
 import org.lumen.projector.Mt9681AfCardHost;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.ak.AkSteps;
 import org.lumen.projector.diag.FocusLog;
 import org.lumen.projector.dream.Screensaver;
+import org.lumen.projector.geometry.FitGuideActivity;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.wallcolor.WallColor;
 
@@ -64,6 +66,11 @@ public final class FocusEvents {
     public static void onEvent(int type, String value) {
         if (WallColor.onFocusEvent(type, value)) return;
         LOG.add(type, value);
+        if (AkSteps.fitGuide(type, value)) {
+            Context app = sApp;
+            if (app != null) FitGuideActivity.open(app);
+            return;
+        }
         MAIN.post(() -> {
             Screensaver.onFocusEvent(type);
             try {

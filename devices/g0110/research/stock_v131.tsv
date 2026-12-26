@@ -16,7 +16,7 @@ tree	absent	keystone.curtain	no curtain_projection_self_adapt node
 tree	absent	keystone.rotation	no picture_screen_rotation
 tree	absent	keystone.angle_h	no angle_monitor
 tree	absent	focus.smart	no smart_auto_focus (boot_focus and displacement_focus instead)
-tree	extra	auxiliary_curtain_alignment	projection screen > auxiliary curtain alignment: no Lumen row, open
+tree	extra	auxiliary_curtain_alignment	projection screen > auxiliary curtain alignment (keystone.fit_now): offered
 tree	extra	flat_wall_adapt	projection screen > flat wall adaptation: no Lumen row, open
 tree	extra	boot_focus	focus > focus at power on: no Lumen row, open
 tree	extra	displacement_focus	focus > focus after a move: no Lumen row, open

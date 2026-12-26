@@ -5,7 +5,7 @@
 # Product_dianahy (H0061), Product_dianahypro (H0062) and Product_dianahymax (H0063): one build, the model chosen at boot.
 # rows: as on the X50 (high altitude, the serial port page, the dynamic black page, colour uniformity), and the rainbow reduction mode of
 # picture_anti_rbe_entrance (standard / enhanced, DisplayManager 204 / 206); each only on a firmware with its calls.
-H0061 H0062 H0063	rows	settings.high_altitude settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master picture.db_page picture.db_page.switch picture.db_page.level picture.db_page.subtitle_top picture.db_page.subtitle_bottom keystone.color_uniformity picture.anti_rbe_mode
+H0061 H0062 H0063	rows	settings.high_altitude settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master picture.db_page picture.db_page.switch picture.db_page.level picture.db_page.subtitle_top picture.db_page.subtitle_bottom picture.db_page.reset keystone.color_uniformity picture.anti_rbe_mode
 # original_frame, af_tips: as on the X50. ai_contrast_in_hdr: this settings app leaves the AI contrast switch in the menu while HDR plays, from
 # V1.3.38 on (FirmwareRows.aiContrastInHdr); that of every other family model hides it there.
 H0061 H0062 H0063	traits	dolby_modes original_frame af_tips ai_contrast_in_hdr
@@ -26,4 +26,4 @@ H0061 H0062 H0063	lumens_mode.15	5 6
 H0061 H0062 H0063	lumens_mode.16	26 2 29
 H0061 H0062 H0063	lumens_mode.24	27 38 39 21 22 23
 # The stock of these models sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES).
-H0061 H0062 H0063	proven	zoom projection.mode projection.rear keystone.manual keystone.restore
+H0061 H0062 H0063	proven	zoom projection.mode projection.rear keystone.manual keystone.restore keystone.fit_now

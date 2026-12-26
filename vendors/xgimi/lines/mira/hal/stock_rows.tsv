@@ -6,7 +6,7 @@
 # rows: the keystone after a move (displacement_autoKeystone_v5) instead of the real time keystone.
 G0109 G0110	rows	keystone.on_move
 # absent: no zoom, no real time or curtain keystone, no screen rotation, level angles or smart focus in the tree (it has auto_keystone_ak3,
-# auxiliary_curtain_alignment and flat_wall_adapt instead, both open); the eye protection is off in Lumen (support_human_detect_source_type 0:
+# auxiliary_curtain_alignment, the row keystone.fit_now, and flat_wall_adapt, open, instead); the eye protection is off in Lumen (support_human_detect_source_type 0:
 # no person detection that Lumen can watch).
 G0109 G0110	absent	zoom keystone.realtime keystone.obstacle keystone.curtain keystone.rotation keystone.angle_h keystone.angle_v focus.smart eye
 # picture_gamut_athenaultra
@@ -16,4 +16,4 @@ G0109 G0110	picture.3d	off sbs tb sbs_2d tb_2d
 # The light: brightness_adjustment, image_dynamic_black_bit_enhancement, image_mode_vibrant_correct; no iris, support_brightness_boost 0.
 G0109 G0110	light	lamp picture.dynamic_black picture.black_tuning
 # The stock of these models sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES).
-G0109 G0110	proven	zoom projection.mode projection.rear keystone.manual keystone.restore
+G0109 G0110	proven	zoom projection.mode projection.rear keystone.manual keystone.restore keystone.fit_now

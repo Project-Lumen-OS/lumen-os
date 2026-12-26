@@ -15,6 +15,7 @@
     "zoom.memory": {"state": "unread", "why": "the lens memory list moves the zoom and shift motors, whose stock windows on this model are not proven yet (zoom): open until a full dump"},
     "keystone.angle_h keystone.angle_v": "its tree has no angle_monitor node",
     "keystone.manual": {"state": "unread", "why": "the four-corner screen (stock manual_keystone_db) drives the keystone engine with corner calls whose G0153 behaviour is not proven without the unit's own files: off until a full dump, Auto keystone stays"},
+    "keystone.fit_now": {"state": "unread", "why": "the fit goes through the hint window and the calls of XGIMI's SystemUI (newAutoKst 11 and 12), and the SystemUI of this model is in no report: open until a full dump"},
     "keystone.restore": {"state": "unread", "why": "the stock keystone reset also homes the zoom and lens shift motors where the model has them; the G0153 keystone engine calls are not proven without the unit's own files: off until a full dump"},
     "focus.guide": "its tree has no remote_focus_img_guide node",
     "projection.mode projection.rear": {"state": "unread", "why": "stock opens Dangbei's own projection screen (newsettings ProjectionViewModel ACTION_PROJECTION_LAUNCH_DB: com.dangbei.lerad.etna LeafWholeFrameProjectorModelActivity), its vendor calls are not in the Lumen Installer report: open until a full dump has the app"},

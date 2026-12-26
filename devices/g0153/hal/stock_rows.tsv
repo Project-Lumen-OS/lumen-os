@@ -8,7 +8,7 @@ G0153	traits	dolby_modes
 # Rows of the family that are off: not in its tree (level angles, automatic mode switch, style filter; the projection mode opens Dangbei's own
 # app), or not proven before the files of a unit are read (zoom, lens shift, lens memory, the light rows, the four corners, the keystone reset).
 # There is no row "proven": the calls of zoom, lens shift, projection mode, corners and keystone reset are refused on the wire as well (ModelMenu.MOVES).
-G0153	absent	zoom zoom.memory keystone.angle_h keystone.angle_v projection.mode projection.rear picture.auto_switch picture.style_filter lamp picture.iris picture.dynamic_black keystone.manual keystone.restore
+G0153	absent	zoom zoom.memory keystone.angle_h keystone.angle_v projection.mode projection.rear picture.auto_switch picture.style_filter lamp picture.iris picture.dynamic_black keystone.manual keystone.restore keystone.fit_now
 # picture_gamut_athenaultra
 G0153	picture.gamut	native bt2020 adobe p3 bt709
 # image_3d_info_state: no frame packing

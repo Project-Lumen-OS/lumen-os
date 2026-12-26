@@ -81,6 +81,9 @@ public final class Mt9681Unit {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
     }
 
+    /** What waits on the thread of the vendor is of a process that is gone. */
+    public static void nothingWaits() { ReflectionHelpers.<Handler>callStaticMethod(HalThread.class, "h").removeCallbacksAndMessages(null); }
+
     /** What is due on the two threads of the app for the vendor is done: the menu's, and that of the HDMI and the game mode. */
     public static void settle() {
         shadowOf(((Handler) ReflectionHelpers.callStaticMethod(HalThread.class, "h")).getLooper()).idle();

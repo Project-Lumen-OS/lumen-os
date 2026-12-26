@@ -57,4 +57,10 @@ public interface SoundHal {
     void audioOutput(int path) throws Exception;
 
     int audioOutputRead() throws Exception;
+
+    /** GmAudioManager 16 SetPEQ: one of the 13 filters of the built-in speaker; 1 when the vendor took it. */
+    int peqBand(int band, int gainTenthDb, int hz, int qTenth) throws Exception;
+
+    /** GmAudioManager 15 SetPEQEnable: the filters on with what was set, or off; 1 when the vendor took it. */
+    int peqEnable(boolean on) throws Exception;
 }

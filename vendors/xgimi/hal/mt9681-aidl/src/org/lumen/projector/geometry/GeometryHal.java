@@ -40,6 +40,8 @@ public interface GeometryHal {
      * getAccTriggerAK() reads on; dismiss: (2, true)).
      */
     int MOVE_AK_TRIGGER = 2;
+    /** The same call with 0 (and off) ends whatever is paused, as the stock hint window of the screen fit does when it goes. */
+    int ANY_TRIGGER = 0;
 
     void manualFocus(int dir) throws Exception;
 
@@ -56,6 +58,12 @@ public interface GeometryHal {
     void uiAkDisplay(int type) throws Exception;
 
     int autoKeystone() throws Exception;
+
+    /** ProjectorFocusManager 53 newAutoKst: fits the picture to the screen, {@link #FIT_START} or {@link #FIT_GO_ON}; the vendor's byte. */
+    int screenFit(int step) throws Exception;
+
+    /** The fit from its start, as the stock offer sends it; the OK on the hint window that the vendor asks for on the way. */
+    int FIT_START = 11, FIT_GO_ON = 12;
 
     void keystoneReset() throws Exception;
 
@@ -164,6 +172,9 @@ public interface GeometryHal {
 
     /** MotionDetectionManager 15 temporarySwitchTrigger(2, on): pauses / resumes that auto keystone. */
     boolean moveAkTriggerSet(boolean on) throws Exception;
+
+    /** MotionDetectionManager 15 temporarySwitchTrigger(ANY_TRIGGER, false). */
+    boolean moveAkTriggerReset() throws Exception;
 
     /** DisplayManager 77 getGameModeOption(): 2 / 3 = top speed. */
     int gameOption() throws Exception;

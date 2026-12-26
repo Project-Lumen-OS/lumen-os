@@ -8,6 +8,7 @@ card
   slider: lamp 1..10
 section keystone  (stock order: settings_tree_product_bollywood projection_screen (G0109 V1.3.1, official FULL OTA))
   action keystone.ak_now
+  action keystone.fit_now
   screen keystone.manual
   action focus.af_now
   screen focus.manual
@@ -46,6 +47,7 @@ section picture  (stock order: settings_tree_product_bollywood image (G0109 V1.3
 section sound
   choice sound.enhancement [harman, dts_vx]
   choice sound.mode [ai, music, movie, karaoke, sports, standard]
+  screen sound.eq
   toggle sound.leveling
   toggle sound.earc
   output page sound.output [auto, speaker, arc, wired, bt, usb]
@@ -58,6 +60,9 @@ section game
   choice game.mode [off, on, auto] ordered
   choice game.speed [basic, top_speed] ordered
   choice game.allm [signal, device]
+  toggle game.auto_console
+  toggle game.hfr_consoles
+  toggle game.input_console
 section network
   screen network.wifi
   -- line
@@ -198,6 +203,7 @@ page picture.settings
 page focus.settings
   info focus.guide  hint picture focus_guide_front
 popup keystone (rows with a tile of their own left out)
+  keystone.fit_now
   keystone.manual
   -- auto_correction
   keystone.on_power

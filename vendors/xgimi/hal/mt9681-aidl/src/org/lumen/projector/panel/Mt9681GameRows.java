@@ -62,6 +62,7 @@ final class Mt9681GameRows extends Mt9681Rows {
             final boolean[] ok = {false};
             if (frameRow()) GameFrameRate.look(hdmi, env.pro, env.picture, features);
             pro.keepHdrMapping(() -> ok[0] = GameSwitch.set(h, level) && level(h) == level);
+            if (ok[0]) host.gameChosen(level);
             return ok[0];
         }
 

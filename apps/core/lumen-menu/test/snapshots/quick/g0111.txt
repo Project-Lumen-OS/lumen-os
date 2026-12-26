@@ -59,6 +59,7 @@ catalogue
     keystone.ak_now action wide/small/round
     keystone section wide/small/round
     zoom action wide/small/round
+    keystone.fit_now action wide/small/round
     keystone.manual action wide/small/round
     focus.af_now action wide/small/round
     focus.manual action wide/small/round
@@ -133,6 +134,7 @@ catalogue
     picture.db_page.level choice wide/small/round
     picture.db_page.subtitle_top action wide/small/round
     picture.db_page.subtitle_bottom action wide/small/round
+    picture.db_page.reset action wide/small/round
     picture.dynamic_black toggle small/wide/round
     picture.black_tuning slider slider/wide/small/round
     picture.keep_contrast toggle small/wide/round
@@ -174,6 +176,7 @@ catalogue
     sound.volume slider slider/wide/small/round
     sound.enhancement choice wide/small/round
     sound.mode choice wide/small/round
+    sound.eq action wide/small/round
     sound.leveling toggle small/wide/round
     sound.earc toggle small/wide/round
     sound.output choice wide/small/round

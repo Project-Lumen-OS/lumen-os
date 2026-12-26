@@ -23,6 +23,7 @@ import org.lumen.hdmi.SourceFollow;
 import org.lumen.hdmi.TvEvents;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.audio.AudioPath;
+import org.lumen.projector.audio.Mt9681Peq;
 import org.lumen.projector.cec.CecStockDefaults;
 import org.lumen.projector.cec.CecVendorWake;
 import org.lumen.projector.cec.EarcLink;
@@ -140,6 +141,7 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("SoundOutput", () -> SoundOutput.install(app, new ProfileSound(app) {
             @Override public boolean earcLinked() { return EarcLink.linked(); }
         })));
+        s.add(ModuleStep.of("Mt9681Peq", () -> Mt9681Peq.install(app)));
         s.add(ModuleStep.of("HdmiRelink", () -> HdmiRelink.install(app, new Mt9681RelinkHost())));
         // Core API 8: the CEC history and the inputs' EDID, read only
         s.add(ModuleStep.of("HdmiCoreCaps", HdmiCoreCaps::install));
@@ -198,6 +200,7 @@ public final class Mt9681Modules implements ProjectorModules {
 
     @Override public void screenOff(Context c) {
         ModuleStep.run("HdmiWake off", HdmiWake::onScreenOff);
+        ModuleStep.run("Mt9681Game off", () -> Mt9681Game.screen(false));
         ModuleStep.run("Mt9681LampOff off", () -> Mt9681LampOff.onScreenOff(c));
         ModuleStep.run("PowerKey off", () -> PowerKey.onScreenOff(c));        // a sleep timer that runs ends
         ModuleStep.run("VendorSleep off", () -> VendorSleep.onScreenOff(c));
@@ -207,6 +210,7 @@ public final class Mt9681Modules implements ProjectorModules {
         ModuleStep.run("HdmiWake on", HdmiWake::onScreenOn);
         ModuleStep.run("InputWindow on", () -> InputWindow.get().onScreenOn());
         ModuleStep.run("AudioPath on", AudioPath::onScreenOn);
+        ModuleStep.run("Mt9681Game on", () -> Mt9681Game.screen(true));
         ModuleStep.run("Mt9681LampOff on", () -> Mt9681LampOff.onScreenOn(c));
         ModuleStep.run("VendorEvents on", VendorEvents::onScreenOn);
         ModuleStep.run("AiScenes on", AiScenes::onScreenOn);
@@ -255,6 +259,7 @@ public final class Mt9681Modules implements ProjectorModules {
         TvEvents.add(VideoFormat::onTvEvent);
         TvEvents.add(ImaxAnswer::onTvEvent);
         VendorEvents.whenConnected(AiScenes::connected);
+        VendorEvents.whenConnected(loaded -> Mt9681Peq.connected());
         VendorEvents.install();
     }
 

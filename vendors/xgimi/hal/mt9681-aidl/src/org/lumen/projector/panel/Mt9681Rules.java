@@ -25,10 +25,10 @@ public final class Mt9681Rules {
      * HAL thread right before Auto keystone now and in the corner and rotation pages.
      */
     static final Set<FeatureId> GAME_FAST_REFUSED = Collections.unmodifiableSet(EnumSet.of(FeatureId.KEYSTONE_AK_NOW,
-            FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.KEYSTONE_ROTATION));
+            FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.KEYSTONE_ROTATION));
 
     /** The entries that move the picture or a motor: refused while something without a page has the motors (GeometryOwner). */
-    static final Set<FeatureId> MOVES = Collections.unmodifiableSet(EnumSet.of(FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_MANUAL,
+    static final Set<FeatureId> MOVES = Collections.unmodifiableSet(EnumSet.of(FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_MANUAL,
             FeatureId.KEYSTONE_ROTATION, FeatureId.KEYSTONE_RESTORE, FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.ZOOM_MEMORY,
             FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_AF_NOW));
 
@@ -45,7 +45,7 @@ public final class Mt9681Rules {
      */
     static String gameFastText(FeatureId f) {
         switch (f) {
-            case KEYSTONE_AK_NOW: return "game_fast_ak";
+            case KEYSTONE_AK_NOW: case KEYSTONE_FIT_NOW: return "game_fast_ak";
             case KEYSTONE_MANUAL: return "game_fast_keystone";
             case ZOOM: case ZOOM_MOVE: return "game_fast_zoom";
             case KEYSTONE_ROTATION: return "game_fast_rotation";

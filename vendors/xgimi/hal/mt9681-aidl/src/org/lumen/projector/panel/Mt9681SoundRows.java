@@ -12,7 +12,10 @@ import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.menu.utils.MenuValues.read;
 import static org.lumen.projector.panel.MenuTokens.*;
 
-/** Sound mode, strong effect, volume balance and eARC (the key sound switch is the Android side's, Mt9681Features.Host). */
+/**
+ * Sound mode, strong effect, volume balance, what the equalizer has now and eARC (the key sound switch is the Android side's,
+ * Mt9681Features.Host). A row that makes the vendor change its sound tells the equalizer, whose filters it turns off then.
+ */
 final class Mt9681SoundRows extends Mt9681Rows {
     private final SoundHal sound;
 
@@ -27,7 +30,11 @@ final class Mt9681SoundRows extends Mt9681Rows {
 
     /** Strong effect and volume balance, after the sound mode as the stock page lists them. */
     void readEffects(MenuState.Builder b) {
-        read(b, x -> x.put(FeatureId.SOUND_ENHANCEMENT, enhancementToken(SoundSequences.process(sound))));
+        read(b, x -> {
+            int process = SoundSequences.process(sound);
+            x.put(FeatureId.SOUND_ENHANCEMENT, enhancementToken(process));
+            x.put(FeatureId.SOUND_EQ, host.equalizer(sound.soundEffect(), process));
+        });
         read(b, x -> x.on(FeatureId.SOUND_LEVELING, sound.volumeBalance()));
     }
 
@@ -41,16 +48,20 @@ final class Mt9681SoundRows extends Mt9681Rows {
                 int m = soundValue(value);
                 if (m < 0 || !SoundSequences.isStockSoundMode(m)) throw new IllegalArgumentException("sound mode " + value);
                 sound.soundEffectSet(m);
+                host.soundChanged("sound mode " + m);
                 return check(sound.soundEffect() == m);
             }
             case SOUND_ENHANCEMENT: {
                 int type = enhancementType(value);
                 if (type < 0) throw new IllegalArgumentException("sound enhancement " + value);
-                return check(SoundSequences.processSet(sound, type, () -> host.pause(SoundHal.READ_BACK_MS)));
+                boolean set = SoundSequences.processSet(sound, type, () -> host.pause(SoundHal.READ_BACK_MS));
+                host.soundChanged("sound process " + type);
+                return check(set);
             }
             case SOUND_LEVELING: {
                 boolean on = onOff(value);
                 sound.volumeBalanceSet(on);
+                host.soundChanged("volume balance " + on);
                 return check(sound.volumeBalance() == on);
             }
             case SOUND_EARC: {

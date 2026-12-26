@@ -60,11 +60,18 @@ public final class GeometrySequences {
     public static final int AK_TAKEN = Integer.MIN_VALUE;
 
     /** {@link #autoKeystone}, which runs the focus and the zoom motor, only while nobody else has them (GeometryOwner). */
-    public static int autoKeystoneIfFree(GeometryHal h) throws Exception {
+    public static int autoKeystoneIfFree(GeometryHal h) throws Exception { return ifFree(() -> autoKeystone(h)); }
+
+    /** {@link GeometryHal#screenFit} from its start, an auto keystone that looks for the screen, by the same rule. The stock ignores the byte. */
+    public static int screenFitIfFree(GeometryHal h) throws Exception { return ifFree(() -> h.screenFit(GeometryHal.FIT_START)); }
+
+    private interface Run { int start() throws Exception; }
+
+    private static int ifFree(Run r) throws Exception {
         Object run = new Object();
         if (!GeometryOwner.take(GeometryOwner.Tool.KEYSTONE, run)) return AK_TAKEN;
         try {
-            return autoKeystone(h);
+            return r.start();
         } finally {
             GeometryOwner.closed(run);
         }

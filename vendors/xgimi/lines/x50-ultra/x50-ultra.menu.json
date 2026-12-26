@@ -5,7 +5,6 @@
     "picture.custom_base": {"options": ["sport", "soft", "color_accuracy", "filmmaker", "isf_day", "isf_night"]}
   },
   "off": {
-    "picture.db_page.reset": {"state": "adapter", "why": "both subtitle masks away (stock DisplayManager 235): the app has the call, but no Lumen version has ever sent it, the row answered not available on every projector: after one press on a unit with v1.3.38 it is on again here and in hal/stock_rows.tsv"},
     "picture.anti_rbe_mode": "the dianapro and dianamax trees have the picture_anti_rbe switch only, no picture_anti_rbe_entrance page with the standard / enhanced mode (TITAN trees only, devices/_menu/stock_anti_rbe.tsv)"
   }
 }

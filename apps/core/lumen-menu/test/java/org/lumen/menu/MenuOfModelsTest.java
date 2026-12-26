@@ -282,8 +282,9 @@ public final class MenuOfModelsTest {
                     "settings.screensaver_show", "settings.screensaver_photos", "settings.screensaver_now"));
             if (!p.has(FeatureId.LAMP)) all.remove("settings.screensaver_light");
             assertWithMessage(model + ": in their order").that(own).isEqualTo(all);
-            boolean consoles = Arrays.asList("g0082", "g0092", "g0063", "g0130", "g0147").contains(model);
-            assertWithMessage(model + ": the console rows where the app finds consoles").that(p.has(FeatureId.GAME_AUTO_CONSOLE)).isEqualTo(consoles);
+            // the Play 6 has its own Auto by the name of the console and one speed: the mark of an input is what is left
+            assertWithMessage(model + ": the console rows").that(p.has(FeatureId.GAME_AUTO_CONSOLE) && p.has(FeatureId.GAME_HFR_CONSOLES)).isEqualTo(!model.equals("g0058"));
+            assertWithMessage(model + ": an input marked as a console").that(p.has(FeatureId.GAME_INPUT_CONSOLE)).isTrue();
             assertWithMessage(model + ": the system temperature row (sys_tempe, every tree)").that(p.features().contains(FeatureId.SETTINGS_TEMPERATURE)).isTrue();
             assertWithMessage(model + ": Show lists the four screensavers, a named list that goes round")
                     .that(p.options(FeatureId.SETTINGS_SCREENSAVER_SHOW).equals(Arrays.asList("sky", "gallery", "photos", "clock"))

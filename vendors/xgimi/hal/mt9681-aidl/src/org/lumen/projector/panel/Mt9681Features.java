@@ -74,11 +74,23 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
 
         boolean chooseFormat(String format);
 
+        /** What the row of the equalizer says for the sound mode and the process ({@code SoundSequences.process}) that were read; null: nothing. HAL thread. */
+        String equalizer(int mode, int process);
+
+        /** Lumen made the vendor change its sound, which turns the filters of the equalizer off. HAL thread. */
+        void soundChanged(String why);
+
+        /** The hint window of the screen fit, where the stock opens it before the vendor asks (KEYSTONE_FIT_NOW). HAL thread. */
+        void fitGuide();
+
         /** eARC switch changed by the user (EarcLink.userChanged). */
         void earcChanged(boolean on);
 
         /** The writes of the game mode, on the thread of the game menu (Mt9681Game); null in an app without the game mode. */
         GameWrites game();
+
+        /** The vendor has taken the game mode (GameState.OFF .. AUTO) that the user chose for the input on the window. HAL thread. */
+        void gameChosen(int mode);
 
         /** Sleep on the HAL thread (read-back retries). */
         void pause(long ms);

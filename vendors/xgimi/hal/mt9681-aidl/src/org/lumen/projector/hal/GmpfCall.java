@@ -43,6 +43,7 @@ public enum GmpfCall implements AidlTransport.Method {
     MANUAL_FOCUS(GmpfIface.FOCUS, HalCodes.PF_MANUAL_FOCUS, "manualFocus"),
     SEND_FOCUS_STATUS(GmpfIface.FOCUS, HalCodes.PF_SEND_FOCUS_STATUS, "sendFocusStatus"),
     AUTO_KST(GmpfIface.FOCUS, HalCodes.PF_AUTO_KST, "autoKst"),
+    NEW_AUTO_KST(GmpfIface.FOCUS, HalCodes.PF_NEW_AUTO_KST, "newAutoKst", "11..12"),
     SET_PROJ_SCREEN_ADP(GmpfIface.FOCUS, HalCodes.PF_SET_PROJ_SCREEN_ADP, "setProjScreenAdp"),
     GET_PROJ_SCREEN_ADP(GmpfIface.FOCUS, HalCodes.PF_GET_PROJ_SCREEN_ADP, "getProjScreenAdp"),
     SET_PROJ_CURTAIN_ADP(GmpfIface.FOCUS, HalCodes.PF_SET_PROJ_CURTAIN_ADP, "setProjCurtainAdp"),
@@ -295,6 +296,9 @@ public enum GmpfCall implements AidlTransport.Method {
     SET_DTS_EFFECTS_ENABLE(GmpfIface.AUDIO, HalCodes.AM_SET_DTS_EFFECTS_ENABLE, "setDtsEffectsEnable", "0"),
     GET_SOUND_PROCESS_TYPE(GmpfIface.AUDIO, HalCodes.AM_GET_SOUND_PROCESS_TYPE, "getSoundProcessType", "-"),
     SET_SOUND_PROCESS_TYPE(GmpfIface.AUDIO, HalCodes.AM_SET_SOUND_PROCESS_TYPE, "setSoundProcessType", "2;5"),
+    // the equalizer (Mt9681Peq): the filters that the vendor's DTS tuning uses and its Harman Kardon process leaves alone
+    SET_PEQ_ENABLE(GmpfIface.AUDIO, HalCodes.AM_SET_PEQ_ENABLE, "SetPEQEnable", "0..1"),
+    SET_PEQ(GmpfIface.AUDIO, HalCodes.AM_SET_PEQ, "SetPEQ", "1..13,-120..60,50..20000,5..160"),
     GET_VOLUME_BALANCE_ENABLE(GmpfIface.AUDIO, HalCodes.AM_GET_VOLUME_BALANCE_ENABLE, "getVolumeBalanceEnable", "-"),
     SET_VOLUME_BALANCE_ENABLE(GmpfIface.AUDIO, HalCodes.AM_SET_VOLUME_BALANCE_ENABLE, "setVolumeBalanceEnable", "0..1"),
     GET_SYSTEM_TEMPERATURE(GmpfIface.TEMPERATURE, HalCodes.TM_GET_SYSTEM_TEMPERATURE, "getSystemTemperature", "-"),

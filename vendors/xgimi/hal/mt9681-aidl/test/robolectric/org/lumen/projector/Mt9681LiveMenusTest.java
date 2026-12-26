@@ -111,6 +111,7 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
             Vendor.ANSWERS.put(zero, 0);
         }
         Vendor.ANSWERS.put("Display 7", 6);
+        Vendor.ANSWERS.put("Display 235", 0);                                                   // done
         Vendor.ANSWERS.put("Display 5", 16);
         Vendor.ANSWERS.put("GmTv 36", 2);
         Vendor.ANSWERS.put("Temperature 6", 41);
@@ -222,7 +223,7 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
         if (model.menu.has(FeatureId.PICTURE_DB_SWITCH)) {                                        // by the firmware: the switch, or a page with the level and the masks
             boolean page = menu.store.offers(FeatureId.PICTURE_DB_SWITCH, FeatureStore.Origin.MENU);
             if (page) check.hides(FeatureId.PICTURE_DYNAMIC_BLACK);
-            else check.hides(FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL);
+            else check.hides(FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL, FeatureId.PICTURE_DB_RESET);
         }
         check.in(() -> evening(() -> { }));
         check.in(() -> evening(() -> input(LiveMenu.HDMI_1)));

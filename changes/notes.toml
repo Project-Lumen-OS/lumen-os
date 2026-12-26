@@ -188,6 +188,54 @@ en = "The page of the corners has a line at the very edge of the picture and fou
 ru = "На экране углов есть линия по самому краю картинки и четыре вида, удержание стрелки двигает быстрее, а подсказка говорит, когда угол дальше не сдвигается."
 
 [[note]]
+id = "equalizer-mt9681"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei"
+from = "rows-of-the-stock-1226.md"
+en = "Sound has an equalizer: Bass, Voice, Night or your own curve for every sound mode. It works for the speaker of the projector with the effect Harman Kardon."
+ru = "В разделе «Звук» появился эквалайзер: «Бас», «Голос», «Ночь» или своя кривая для каждого режима звука. Он действует на динамик проектора при эффекте Harman Kardon."
+
+[[note]]
+id = "console-input"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei"
+from = "rows-of-the-stock-1226.md"
+en = "Mark an HDMI input as a console on the page Game mode, and the game mode starts there by itself."
+ru = "Отметьте вход HDMI как консоль на странице игрового режима, и игровой режим будет включаться на нём сам."
+
+[[note]]
+id = "screen-fit-now"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura"
+from = "rows-of-the-stock-1226.md"
+en = "The keystone page can fit the picture to your screen at once."
+ru = "На странице трапеции можно сразу вписать картинку в экран."
+
+[[note]]
+id = "aura-dynamic-black"
+day = "2026-12-26"
+for = "aura"
+from = "rows-of-the-stock-1226.md"
+en = "The picture settings have the dynamic black with its three levels."
+ru = "В настройках изображения есть динамический чёрный с тремя уровнями."
+
+[[note]]
+id = "hb-rotation"
+day = "2026-12-26"
+for = "hb"
+from = "rows-of-the-stock-1226.md"
+en = "The keystone page can turn the picture by half a degree at a time."
+ru = "На странице трапеции можно повернуть картинку с шагом в полградуса."
+
+[[note]]
+id = "subtitle-masks-reset"
+day = "2026-12-26"
+for = "x50 titan"
+from = "rows-of-the-stock-1226.md"
+en = "The page of the dynamic black takes both subtitle masks away with one press."
+ru = "На странице динамического чёрного обе маски субтитров убираются одним нажатием."
+
+[[note]]
 id = "zoom-screen"
 day = "2026-12-26"
 for = "x50 titan rs30"

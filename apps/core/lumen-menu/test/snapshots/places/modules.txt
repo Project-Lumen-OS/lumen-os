@@ -1,9 +1,9 @@
 # MODULE/ROW<TAB>where it stands<TAB>the models: every row with places, by the rule of the menu (BesideTest). At run
 # time MenuPages.place also needs the projector to show the row that it stands beside.
-beside/black	beside picture.black_tuning (page picture.settings)	g0100 g0109 g0110 g0111 h0061 h0062 h0063
+beside/black	beside picture.black_tuning (page picture.settings)	g0100 g0104 g0109 g0110 g0111 h0061 h0062 h0063
 beside/black	beside picture.dynamic_black (page picture.pro)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
 beside/black	beside picture.dynamic_black (page picture.settings)	g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171
-beside/black	beside picture.dynamic_contrast (page picture.settings)	g0104 g0153
+beside/black	beside picture.dynamic_contrast (page picture.settings)	g0153
 beside/black	beside picture.dynamic_contrast (section picture)	g0058
 beside/black	the end of picture	kd11cn
 beside/contrast	beside picture.dynamic_contrast (page picture.pro)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147

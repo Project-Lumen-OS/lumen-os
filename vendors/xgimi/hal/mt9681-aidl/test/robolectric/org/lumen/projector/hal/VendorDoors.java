@@ -189,6 +189,7 @@ final class VendorDoors {
         door("sendFocusStatus", "#", null, (a, v) -> { a.vendor.geometry.focusCardStatus(v[0]); return 0; }, or(3, 4, 5));
         door("uiAkDisplay", "#", null, (a, v) -> { a.vendor.geometry.uiAkDisplay(v[0]); return 0; }, or(106, 107, 108, 109, 113, 114, 115, 116, 118));
         door("autoKst", "", null, (a, v) -> a.vendor.geometry.autoKeystone());
+        door("newAutoKst", "#", "keystone.fit_now", (a, v) -> a.vendor.geometry.screenFit(v[0]), or(11, 12));
         door("setFocusCallback", "(object)", null, (a, v) -> a.vendor.events.focusCallbackSet((t, m) -> { }));
         door("correctKeystoneReset", "0", "keystone.restore", (a, v) -> { a.vendor.geometry.keystoneReset(); return 0; });
         door("getCurrentKeystoneMode", "", null, (a, v) -> a.vendor.geometry.keystoneMode());
@@ -209,6 +210,7 @@ final class VendorDoors {
         door("getMotionAttitude", "", null, (a, v) -> a.vendor.geometry.attitude());
         flag("setMotionACalEnable", "#", null, (a, v) -> a.vendor.geometry.motionCalSet(on(v)));
         flag("temporarySwitchTrigger", "2,#", null, (a, v) -> a.vendor.geometry.moveAkTriggerSet(on(v)));
+        door("temporarySwitchTrigger", "0,0", null, (a, v) -> a.vendor.geometry.moveAkTriggerReset());
         flag("setAngTriggerAF", "#", null, (a, v) -> a.vendor.geometry.moveAfSet(on(v)));
         String[][] toggles = {{"SMART_AF", "setPowerOnAFUseDistance", "getPowerOnAFUseDistance"}, {"MOVE_AK", "setAccTriggerAK", "getAccTriggerAK"},
                 {"POWER_ON_AK", "savePowerOnAKFlag", "getPowerOnAKFlag"}, {"OBSTACLE", "setProjScreenAdp", "getProjScreenAdp"},
@@ -408,6 +410,8 @@ final class VendorDoors {
         door("setDtsEffectsEnable", "0", null, (a, v) -> a.vendor.sound.dtsEffectsOff());
         door("getSoundProcessType", "", null, (a, v) -> a.vendor.sound.soundProcess());
         door("setSoundProcessType", "#", null, (a, v) -> a.vendor.sound.soundProcessSet(v[0]), or(2, 5));
+        door("SetPEQ", "#,#,#,#", null, (a, v) -> a.vendor.sound.peqBand(v[0], v[1], v[2], v[3]), to(1, 13), to(-120, 60), to(50, 20000), to(5, 160));
+        flag("SetPEQEnable", "#", null, (a, v) -> a.vendor.sound.peqEnable(on(v)));
         door("getVolumeBalanceEnable", "", null, (a, v) -> a.vendor.sound.volumeBalance());
         flag("setVolumeBalanceEnable", "#", null, (a, v) -> a.vendor.sound.volumeBalanceSet(on(v)));
         door("getAudioOutput", "", null, (a, v) -> a.vendor.sound.audioOutputRead());

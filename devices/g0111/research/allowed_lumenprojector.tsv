@@ -40,6 +40,7 @@ ProjectorFocusManager	33	setProjScreenAdp	void(boolean)	switch 'obstacle avoidan
 ProjectorFocusManager	34	getProjScreenAdp	boolean()	read of that switch (KeyStoneManager.isProjScreenAdp)
 ProjectorFocusManager	35	setProjCurtainAdp	void(boolean)	switch 'fit to screen frame': stock newsettings KeyStoneManager.setProjCurtainAdp (KeyStoneRepository:512)
 ProjectorFocusManager	36	getProjCurtainAdp	boolean()	read of that switch
+ProjectorFocusManager	53	newAutoKst	byte(int)	args:11..12	fit to screen now: 11 as SystemUI CurtainAdaptManager.autoKeystone (the button of its offer after focus event 120), 12 the OK on the hint window AuxiliaryCurtainAlignDialog (SystemUI after focus event 105 AK_Curtain_Fit_Guide; newsettings auxiliary_curtain_alignment of the MIRA trees after the keystone reset); G0111 v1.2.54, the SystemUI of the RS30 v1.2.27 and the MIRA v1.3.1 is one file
 ProjectorFocusManager	85	setPowerOnAFUseDistance	boolean(boolean)	switch 'smart auto focus' (the only focus switch of the X50 tree focus_tab): stock newsettings FocusRepository.setSmartAutoFocus:179 setPowerOnAFUseDistance(z) followed by setAngTriggerAF(z) (FocusFunctionManager.setDisplacementFocus), both sent by Sequences.toggle
 ProjectorFocusManager	86	getPowerOnAFUseDistance	boolean()	read of that switch
 MotionDetectionManager	4	setAngTriggerAF	boolean(boolean)	the second call of 'smart auto focus' only (Sequences.toggle, right after ProjectorFocusManager 85): stock newsettings FocusRepository.setSmartAutoFocus -> FocusFunctionManager.setDisplacementFocus -> GmDeviceManager.setFocusAutoOnOff; t17: no row of its own (the X50 tree focus_tab has no 'auto focus when moved' node), so no getter 5
@@ -290,6 +291,11 @@ GmAudioManager	40	getSoundProcessType	int()	args:-	read: stock getSoundProcessTy
 GmAudioManager	39	setSoundProcessType	boolean(int)	args:2;5	strong effect (node sound_strong_effect, choices sound_mode_harman_caton_soundtrack_v5 other 2 and sound_dts_virtual_custom other 5): SoundHelper.setDtsModeV5 -> setSoundProcessTypeFusion(2 | 5)
 GmAudioManager	25	getVolumeBalanceEnable	boolean()	args:-	read: stock SoundRepository.getVolumeBalance (node sound_volume_balance), after every set
 GmAudioManager	24	setVolumeBalanceEnable	boolean(boolean)	args:0..1	volume balance switch (node sound_volume_balance): SoundViewModel ACTION_VOLUME_BALANCE -> SoundRepository.setVolumeBalance -> GmAudioManager.setVolumeBalanceEnable(z)
+# the equalizer of the built-in speaker, a Lumen feature (parts/equalizer): the vendor's own filters, which its DTS Virtual:X tuning loads from
+# xgimiconfig/<model>/audio/aq/sound.ini (PEQ1..13, libporting PlatformAudio::setPeqForINI) and its Harman Kardon process leaves alone. No stock app sends
+# them; the same calls and the same code behind them as IGmpf 50 / 51 of the Z9X, the RS 20 and the Play 6
+GmAudioManager	15	SetPEQEnable	int(boolean)	args:0..1	turns the 13 filters on with what 16 stored, or off; the answer 1 is all there is to confirm it (no getter)
+GmAudioManager	16	SetPEQ	int(int, int, int, int)	args:1..13,-120..60,50..20000,5..160	one filter: number, gain in 0.1 dB (the vendor takes -180..180, Lumen no more than on the other families), frequency in Hz, Q in tenths
 # rs30-parity-system2: the stock About page system temperature (every X50 family tree, device_info_state sys_tempe),
 # newsettings v1.1.42 com/xgimi/sysinfo/info/SysInfoRepository getDeviceUsedTime / getLightUsedTime (Settings > About)
 SystemManager	206	getMachineUsageTime	int(int)	args:1	read only: the projector hours of Settings > About (lumen-about AboutHost; stock SysInfoRepository.getDeviceUsedTime: GmSystemManager.getMachineUsageTime(1), minutes, shown as hours "%.1fh")

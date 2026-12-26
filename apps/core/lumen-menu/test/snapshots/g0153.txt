@@ -40,6 +40,7 @@ section picture  (stock order: settings_tree_product_optimusprime image (G0153 V
 section sound
   choice sound.enhancement [harman, dts_vx]
   choice sound.mode [ai, music, movie, karaoke, sports, standard]
+  screen sound.eq
   toggle sound.leveling
   toggle sound.earc
   output page sound.output [auto, speaker, arc, wired, bt, usb]
@@ -49,6 +50,9 @@ section game
   choice game.mode [off, on, auto] ordered
   choice game.speed [basic, top_speed] ordered
   choice game.allm [signal, device]
+  toggle game.auto_console
+  toggle game.hfr_consoles
+  toggle game.input_console
 section eye
   choice eye [off, on] ordered
 section network

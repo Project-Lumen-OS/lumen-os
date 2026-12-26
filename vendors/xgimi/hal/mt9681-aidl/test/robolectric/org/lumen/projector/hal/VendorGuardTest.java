@@ -52,7 +52,7 @@ public final class VendorGuardTest {
     private static final String MODES = "picture.mode\tai\t10\npicture.mode\tmovie\t1\npicture.mode\tsport\t9\npicture.mode\tgame\t4\n";
     private static final List<String> ROWS = List.of("zoom.move", "settings.high_altitude", "serial.switch", "picture.db_page.level", "picture.db_page.subtitle_top",
             "picture.db_page.subtitle_bottom", "picture.db_page.reset", "keystone.color_uniformity", "picture.anti_rbe_mode");
-    private static final List<String> PROVEN = List.of("zoom", "projection.mode", "projection.rear", "keystone.manual", "keystone.restore");
+    private static final List<String> PROVEN = List.of("zoom", "projection.mode", "projection.rear", "keystone.manual", "keystone.restore", "keystone.fit_now");
     private static final List<String> LIGHT = List.of("lamp", "boost", "picture.iris", "picture.dynamic_black", "picture.black_tuning");
     /** Around every range of the stock, and what a careless cast to a byte would let through. */
     private static final int[] PROBE = concat(VendorDoors.to(-300, 1100), VendorDoors.or(Integer.MIN_VALUE, -5001, -5000, -1000, 2160, 2161, 3840, 3841, 5000, 5001, 65536, 65537,
@@ -341,9 +341,10 @@ public final class VendorGuardTest {
         switch (d.needs) {
             case "dolby_modes": return menu.options(FeatureId.PICTURE_MODE).contains("dv_bright");
             case "timing step": return menu.options(FeatureId.PICTURE_MEMC).contains("original");
-            case "zoom": case "projection.mode": case "projection.rear": case "keystone.manual": case "keystone.restore": return !code.equals("G0153");
+            case "zoom": case "projection.mode": case "projection.rear": case "keystone.manual": case "keystone.restore": case "keystone.fit_now": return !code.equals("G0153");
             default: break;
         }
+        if (d.needs.equals("picture.db_page.level") && menu.has(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL)) return true;
         if (ROWS.contains(d.needs) || LIGHT.contains(d.needs)) return menu.has(FeatureId.known(d.needs));
         return table.has(FeatureId.known(d.needs));
     }

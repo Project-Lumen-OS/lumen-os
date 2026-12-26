@@ -5,7 +5,7 @@
 # Product_dianapro (G0111) and Product_dianamax (G0100): settings trees byte-equal in V1.2.64.
 # rows: high altitude (high_altitude_mode, SystemManager 226 / 227), the serial port page, the dynamic black page of the
 # V1.3.38 tree (dynamic_black_setting) and the colour uniformity adjustment; each only on a firmware with its calls.
-G0111 G0100	rows	settings.high_altitude settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master picture.db_page picture.db_page.switch picture.db_page.level picture.db_page.subtitle_top picture.db_page.subtitle_bottom keystone.color_uniformity
+G0111 G0100	rows	settings.high_altitude settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master picture.db_page picture.db_page.switch picture.db_page.level picture.db_page.subtitle_top picture.db_page.subtitle_bottom picture.db_page.reset keystone.color_uniformity
 # original_frame: image_mode_motion_compensation_v4 offers it, on every firmware. af_tips: xlab/Autofocus.ini [AF_UI_CONFIG]
 # noPicAFUIType = 1 (V1.2.54, V1.2.99), the projector draws its own autofocus tips.
 G0111 G0100	traits	dolby_modes original_frame af_tips
@@ -30,4 +30,4 @@ G0111 G0100	lumens_mode.15	5 6
 G0111 G0100	lumens_mode.16	24 29
 G0111 G0100	lumens_mode.24	27 38 39 26 2 21 22 23
 # The stock of these models sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES).
-G0111 G0100	proven	zoom projection.mode projection.rear keystone.manual keystone.restore
+G0111 G0100	proven	zoom projection.mode projection.rear keystone.manual keystone.restore keystone.fit_now

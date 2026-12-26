@@ -37,6 +37,14 @@ public class GeometryGmpf extends Gmpf implements GeometryHal {
         return call(GmpfCall.AUTO_KST, null, Parcel::readByte);
     }
 
+    @Override public int screenFit(int step) throws RemoteException {
+        return call(GmpfCall.NEW_AUTO_KST, p -> p.writeInt(step), Parcel::readByte);
+    }
+
+    @Override public boolean moveAkTriggerReset() throws RemoteException {
+        return call(GmpfCall.TEMPORARY_SWITCH_TRIGGER, p -> { p.writeInt(ANY_TRIGGER); p.writeBoolean(false); }, Parcel::readBoolean);
+    }
+
     @Override public void keystoneReset() throws RemoteException {
         call(GmpfCall.CORRECT_KEYSTONE_RESET, p -> p.writeByte((byte) 0), p -> null);
     }

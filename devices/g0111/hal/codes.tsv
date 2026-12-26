@@ -111,6 +111,8 @@ GmAudioManager	AM_SET_AUDIO_OUTPUT	2	setAudioOutput	void(byte)	set	LumenProjecto
 GmAudioManager	AM_GET_AUDIO_OUTPUT	3	getAudioOutput	byte()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmAudioManager	AM_SET_SOUNDEFFECT	6	setSoundeffect	void(byte)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmAudioManager	AM_GET_SOUNDEFFECT	7	getSoundeffect	byte()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
+GmAudioManager	AM_SET_PEQ_ENABLE	15	SetPEQEnable	int(boolean)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
+GmAudioManager	AM_SET_PEQ	16	SetPEQ	int(int, int, int, int)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmAudioManager	AM_SET_DTS_EFFECTS_ENABLE	22	setDtsEffectsEnable	boolean(boolean)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmAudioManager	AM_GET_DTS_EFFECTS_ENABLE	23	getDtsEffectsEnable	boolean()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 GmAudioManager	AM_SET_VOLUME_BALANCE_ENABLE	24	setVolumeBalanceEnable	boolean(boolean)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
@@ -251,6 +253,7 @@ ProjectorFocusManager	PF_SET_PROJ_SCREEN_ADP	33	setProjScreenAdp	void(boolean)	s
 ProjectorFocusManager	PF_GET_PROJ_SCREEN_ADP	34	getProjScreenAdp	boolean()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 ProjectorFocusManager	PF_SET_PROJ_CURTAIN_ADP	35	setProjCurtainAdp	void(boolean)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 ProjectorFocusManager	PF_GET_PROJ_CURTAIN_ADP	36	getProjCurtainAdp	boolean()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
+ProjectorFocusManager	PF_NEW_AUTO_KST	53	newAutoKst	byte(int)	call	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 ProjectorFocusManager	PF_SET_POWER_ON_AF_USE_DISTANCE	85	setPowerOnAFUseDistance	boolean(boolean)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 ProjectorFocusManager	PF_GET_POWER_ON_AF_USE_DISTANCE	86	getPowerOnAFUseDistance	boolean()	get	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv
 ProjectorFocusManager	PF_SET_TILT_SHIFT_MOVE	88	setTiltShiftMove	boolean(int, float)	set	LumenProjector	stock devices/g0111/research/aidl_codes.tsv; client Gmpf; allow allowed_lumenprojector.tsv

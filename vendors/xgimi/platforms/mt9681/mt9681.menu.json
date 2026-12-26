@@ -20,11 +20,8 @@
     "picture.style_filter": {"options": ["original", "custom"]}
   },
   "off": {
-    "keystone.fit_now": {"state": "adapter", "why": "no fit-now action in the X50 port"},
     "picture.pro": "the MT9681 models have the stock picture settings page instead (picture.settings)",
-    "picture.pro.reset": "a row of picture.pro, off with its page: picture.reset takes the professional settings along",
-    "sound.eq": {"state": "adapter", "why": "no equalizer in the X50 port"},
-    "game.auto_console game.hfr_consoles game.input_console": {"state": "adapter", "why": "the console recognition of core game/GameHold is not in the app of the MT9681 models: their own firmware starts the game mode by the signal"}
+    "picture.pro.reset": "a row of picture.pro, off with its page: picture.reset takes the professional settings along"
   },
   "hints": {"picture.dynamic_black": "dynamic_black"},
   "keys": {"eye_gear_short": null},

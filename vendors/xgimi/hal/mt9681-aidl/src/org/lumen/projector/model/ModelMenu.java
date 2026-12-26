@@ -271,7 +271,8 @@ public final class ModelMenu {
             FeatureId.PROJECTION_MODE, List.of("getProjectorPutMode", "setProjectorPutMode"),
             FeatureId.PROJECTION_REAR, List.of("getAutoReverse", "setAutoReverse"),
             FeatureId.KEYSTONE_MANUAL, List.of("getCorrectKeystoneFullPiont", "setCorrectKeystoneFullPiont", "checkTrapezoidCoordinate"),
-            FeatureId.KEYSTONE_RESTORE, List.of("correctKeystoneReset"));
+            FeatureId.KEYSTONE_RESTORE, List.of("correctKeystoneReset"),
+            FeatureId.KEYSTONE_FIT_NOW, List.of("newAutoKst"));
 
     /** Does {@code bootModel} refuse the vendor call {@code vendorMethod} ({@link #MOVES})? Before the lookup of the service. */
     public static boolean refusesCall(String bootModel, String vendorMethod) {

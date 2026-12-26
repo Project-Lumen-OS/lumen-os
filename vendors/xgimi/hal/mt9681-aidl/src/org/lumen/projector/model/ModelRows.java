@@ -29,13 +29,13 @@ public final class ModelRows {
      * model's menu layer names zoom.memory (the x50 line, the RS30 Flagships). settings.cec is the shared
      * HDMI-CEC page with the stock rows of every tree of the family (Mt9681Cec).
      */
-    static final FeatureId[] BASE = {FeatureId.EYE, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM,
+    static final FeatureId[] BASE = {FeatureId.EYE, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_MANUAL, FeatureId.ZOOM,
             FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_OBSTACLE,
             FeatureId.KEYSTONE_RESTORE, FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V, FeatureId.FOCUS_AF_NOW,
             FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART, FeatureId.PICTURE_MODE, FeatureId.PICTURE_PQ,
             FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.SOUND_MODE,
             FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT, FeatureId.SOUND_ENHANCEMENT,
-            FeatureId.SOUND_LEVELING, FeatureId.INPUT, FeatureId.BLUETOOTH,
+            FeatureId.SOUND_LEVELING, FeatureId.SOUND_EQ, FeatureId.INPUT, FeatureId.BLUETOOTH,
             FeatureId.NETWORK, FeatureId.MIRRORING, FeatureId.GAME_MODE, FeatureId.GAME_SPEED, FeatureId.GAME_ALLM,
             FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_SYSTEM, FeatureId.LAMP_OFF,
             FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_CEC, FeatureId.KEYSTONE_ROTATION, FeatureId.ZOOM_MEMORY,

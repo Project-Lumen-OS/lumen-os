@@ -9,6 +9,7 @@ card
   slider: picture.iris [f2, f3_5, f5, dynamic]
 section keystone  (stock order: settings_tree_product_athena35ultrahl projection_screen (G0170 V1.2.5, newsettings 6.03.06.03), test/stock/projection_screen.json)
   action keystone.ak_now
+  action keystone.fit_now
   screen keystone.manual
   action focus.af_now
   screen focus.manual
@@ -60,6 +61,7 @@ section picture  (stock order: settings_tree_product_athena35ultrahl image (G017
 section sound
   choice sound.enhancement [harman, dts_vx]
   choice sound.mode [ai, music, movie, karaoke, sports, standard]
+  screen sound.eq
   toggle sound.leveling
   toggle sound.earc
   output page sound.output [auto, speaker, arc, wired, bt, usb]
@@ -72,6 +74,9 @@ section game
   choice game.mode [off, on, auto] ordered
   choice game.speed [basic, top_speed] ordered
   choice game.allm [signal, device]
+  toggle game.auto_console
+  toggle game.hfr_consoles
+  toggle game.input_console
 section eye
   choice eye [off, on] ordered
 section network
@@ -218,6 +223,7 @@ page focus.settings
   toggle focus.smart
   info focus.guide  hint picture focus_guide_front
 popup keystone (rows with a tile of their own left out)
+  keystone.fit_now
   keystone.manual
   -- auto_correction
   keystone.realtime

@@ -4,8 +4,11 @@ package org.lumen.projector.hal;
 import android.os.Parcel;
 import android.os.RemoteException;
 
+import org.lumen.hdmi.HdmiLink;
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.display.ThreeDHal;
 import org.lumen.projector.game.GameHal;
+import org.lumen.projector.game.GameLink;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.game.Mt9681GameSteps;
 import org.lumen.projector.game.Mt9681PictureValues;
@@ -15,6 +18,8 @@ import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.picture.ColorHal;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHolds;
+
+import java.util.Arrays;
 
 /** The game mode and the game menu. The menu writes values of other pages too, so this is a client of the picture with those of the input, the colours and the corners. */
 public final class GameGmpf extends PictureGmpf implements GameHal {
@@ -34,6 +39,16 @@ public final class GameGmpf extends PictureGmpf implements GameHal {
     @Override public int[] displayArea() throws RemoteException { return hdmi.displayArea(); }
 
     @Override public boolean restoreWin(int ratio) throws RemoteException { return hdmi.restoreWin(ratio); }
+
+    /** 122, and 106 only without its picture: asked while one is stable, 106 holds the vendor for some 100 ms. */
+    @Override public GameLink link() throws RemoteException {
+        int[] s = signal();
+        int status = s != null ? HdmiLink.STABLE : hdmi.signalStatus();
+        return new GameLink(HdmiLink.gameReady(status, false, false), s == null ? 0 : s[2], "status " + status + ", " + Arrays.toString(s));
+    }
+
+    /** 24. */
+    @Override public boolean stereo() throws RemoteException { return call(GmpfCall.GET_CURRENT_3D_FORMAT, null, Parcel::readByte) != ThreeDHal.FORMAT_OFF; }
 
     @Override public boolean allm() throws RemoteException {
         return call(GmpfCall.GET_ALLM_ENABLE_STATE, null, Parcel::readBoolean);

@@ -104,6 +104,21 @@ public final class Mt9681ProjectionRowsTest extends Mt9681Evening {
         assertThat(r.reason).isEqualTo(MenuTokens.R_AK);
     }
 
+    /** With the switch in its tree the vendor looks for the screen and asks for the hint by itself; a MIRA starts with the reset and the hint. */
+    @Test public void theScreenFitStartsAsTheStockDoes() {
+        everyModelWith(FeatureId.KEYSTONE_FIT_NOW, m -> {
+            if (menu.implemented().contains(FeatureId.KEYSTONE_CURTAIN)) {
+                FakeVendor.answers("getProjCurtainAdp", 0);
+                refused(m, run(FeatureId.KEYSTONE_FIT_NOW), "fit_needs_switch");
+                FakeVendor.answers("getProjCurtainAdp", 1);
+                done(m, run(FeatureId.KEYSTONE_FIT_NOW), "newAutoKst 11");
+            } else {
+                assertWithMessage(m).that(m).isIn(List.of("g0104", "g0109", "g0110"));
+                done(m, run(FeatureId.KEYSTONE_FIT_NOW), "correctKeystoneReset 0", "correctKeystone 50", "zoomControl 5,10", "setTiltShiftMove 13,0");
+            }
+        });
+    }
+
     @Test public void everySwitchIsOneCallButTheSmartAutofocus() {
         Map<FeatureId, String> switches = Map.of(FeatureId.KEYSTONE_REALTIME, "setAccTriggerAK", FeatureId.KEYSTONE_ON_POWER, "savePowerOnAKFlag",
                 FeatureId.KEYSTONE_CURTAIN, "setProjCurtainAdp", FeatureId.KEYSTONE_OBSTACLE, "setProjScreenAdp", FeatureId.FOCUS_SMART, "setPowerOnAFUseDistance",

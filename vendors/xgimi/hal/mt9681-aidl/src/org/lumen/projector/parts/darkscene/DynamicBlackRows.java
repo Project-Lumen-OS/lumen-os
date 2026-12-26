@@ -85,7 +85,7 @@ final class DynamicBlackRows extends Mt9681Rows {
         }
     }
 
-    /** Both masks go. No table of a model names the row yet: Lumen has never sent this call, and a projector has to show it first. */
+    /** Both masks go (stock DynamicBlackSubtitleRegionBridge.resetRegions: 235, done when it answers 0). */
     @Override public Result run(FeatureId action) throws Exception {
         if (action != FeatureId.PICTURE_DB_RESET) return null;
         if (!PicturePageSequences.dynamicBlackOn(page.dynamicBlack())) return Result.refused(R_DB_OFF, readNow());

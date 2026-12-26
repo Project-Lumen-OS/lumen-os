@@ -46,6 +46,14 @@
             android:noHistory="true"
             android:taskAffinity="org.lumen.x50.projector.eye"
             android:theme="@style/MenuTheme" />
+        <!-- The hint window of the screen fit, which the vendor asks for on the way (FocusEvents) -->
+        <activity
+            android:name="org.lumen.projector.geometry.FitGuideActivity"
+            android:exported="false"
+            android:excludeFromRecents="true"
+            android:launchMode="singleTask"
+            android:taskAffinity="org.lumen.x50.projector.fitguide"
+            android:theme="@style/MenuTheme" />
         <activity
             android:name=".LauncherActivity"
             android:exported="true"

@@ -37,6 +37,14 @@ public final class SoundGmpf extends Gmpf implements SoundHal {
         return call(GmpfCall.SET_SOUND_PROCESS_TYPE, p -> p.writeInt(type), Parcel::readBoolean);
     }
 
+    @Override public int peqBand(int band, int gainTenthDb, int hz, int qTenth) throws RemoteException {
+        return call(GmpfCall.SET_PEQ, p -> { p.writeInt(band); p.writeInt(gainTenthDb); p.writeInt(hz); p.writeInt(qTenth); }, Parcel::readInt);
+    }
+
+    @Override public int peqEnable(boolean on) throws RemoteException {
+        return call(GmpfCall.SET_PEQ_ENABLE, p -> p.writeBoolean(on), Parcel::readInt);
+    }
+
     @Override public boolean volumeBalance() throws RemoteException {
         return call(GmpfCall.GET_VOLUME_BALANCE_ENABLE, null, Parcel::readBoolean);
     }

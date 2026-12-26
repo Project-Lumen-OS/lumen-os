@@ -20,7 +20,7 @@ All of it is in `src/org/lumen/projector`, with the folders that the other adapt
 | `panel` | the menu: `Mt9681Features` puts it together, each `Mt9681...Rows` reads and writes the rows of one page, `Mt9681Rules` has what is refused or asked first, `MenuTokens` the words of the rows and their numbers at the vendor, `MenuHost` the window |
 | `picture`, `display`, `video` | picture modes, light level, iris, colours, the values that Lumen holds against the vendor's resets; 3D; the cards of the video formats and IMAX |
 | `geometry` | focus, keystone, placement, and what an open page owes the vendor (`GeometryOwed`) |
-| `game`, `audio`, `source`, `cec` | the game mode, the sound and the path of its output, the HDMI input on screen, HDMI-CEC |
+| `game`, `audio`, `source`, `cec` | the game mode, the sound, its equalizer and the path of its output, the HDMI input on screen, HDMI-CEC |
 | `eye`, `power` | the card over the cover of the eye protection, the sleep and the light that goes off |
 | `modules` | what Lumen Core and the modules of the Store get here: the light, the vendor's dynamic black, the frames of the picture, Dolby Vision black, multichannel sound |
 | `parts/<part>` | what only some models have, a folder for each: its row, its calls, its screen |

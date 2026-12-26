@@ -9,6 +9,7 @@ card
   slider: picture.iris [f2, f3, f4, f5_5, f7, dynamic]
 section keystone  (stock order: settings_tree_product_oscar projection_screen (G0104 V1.3.1, official FULL OTA))
   action keystone.ak_now
+  action keystone.fit_now
   screen keystone.manual
   action focus.af_now
   screen focus.manual
@@ -40,6 +41,7 @@ section picture  (stock order: settings_tree_product_oscar image (G0104 V1.3.1, 
   action picture.reset_all
   -- image_more
   choice picture.3d [off, sbs, tb, sbs_2d, tb_2d]
+  toggle picture.dble_off_3d
   choice picture.style_filter [original, custom]
   -- hdmi
   choice hdmi.range [auto, full, limited]
@@ -48,6 +50,7 @@ section picture  (stock order: settings_tree_product_oscar image (G0104 V1.3.1, 
 section sound
   choice sound.enhancement [harman, dts_vx]
   choice sound.mode [ai, music, movie, karaoke, sports, standard]
+  screen sound.eq
   toggle sound.leveling
   toggle sound.earc
   output page sound.output [auto, speaker, arc, wired, bt, usb]
@@ -60,6 +63,9 @@ section game
   choice game.mode [off, on, auto] ordered
   choice game.speed [basic, top_speed] ordered
   choice game.allm [signal, device]
+  toggle game.auto_console
+  toggle game.hfr_consoles
+  toggle game.input_console
 section network
   screen network.wifi
   -- line
@@ -189,6 +195,9 @@ page picture.settings
   choice picture.local_contrast [off, low, medium, high] ordered
   toggle picture.dynamic_contrast
   toggle picture.ai_contrast
+  toggle picture.dynamic_black  hint picture dynamic_black
+  choice picture.dynamic_black_level [low, medium, high] ordered
+  slider picture.black_tuning -40..40
   toggle picture.keep_contrast
   -- clarity
   choice picture.noise [off, low, medium, high, auto] ordered
@@ -200,6 +209,7 @@ page picture.settings
 page focus.settings
   info focus.guide  hint picture focus_guide_front
 popup keystone (rows with a tile of their own left out)
+  keystone.fit_now
   keystone.manual
   -- auto_correction
   keystone.on_power
@@ -219,6 +229,7 @@ popup picture (rows with a tile of their own left out)
   picture.settings
   picture.reset_all
   -- image_more
+  picture.dble_off_3d
   picture.style_filter
   -- hdmi
   hdmi.range

@@ -63,13 +63,30 @@ final class Mt9681KeystoneRows extends Mt9681Rows {
         return check(GeometrySequences.toggle(env.geometry, t, want) == want);
     }
 
-    /** Runs Auto keystone now or the keystone reset (HAL thread), or null when it is not one of them. */
+    /**
+     * Fit to the screen now. With the switch "Fit to the screen" in the stock tree the vendor looks for the screen, as after the OK of the
+     * stock offer (CurtainAdaptManager), and asks for the hint window by itself. Without that switch (the MIRA trees,
+     * auxiliary_curtain_alignment) the stock resets the keystone and opens the window at once; its OK starts the fit.
+     */
+    private Result fitNow() throws Exception {
+        if (!features.contains(FeatureId.KEYSTONE_CURTAIN)) {
+            GeometrySequences.keystoneReset(env.geometry);
+            host.fitGuide();
+            return Result.done(null);
+        }
+        if (!env.geometry.get(HalToggle.SCREEN_ALIGN)) return Result.refused(R_FIT_SWITCH, null);
+        return GeometrySequences.screenFitIfFree(env.geometry) == GeometrySequences.AK_TAKEN ? Result.refused(R_AK, null) : Result.done(null);
+    }
+
+    /** Runs Auto keystone now, the screen fit or the keystone reset (HAL thread), or null when it is not one of them. */
     @Override public Result run(FeatureId action) throws Exception {
         switch (action) {
             case KEYSTONE_AK_NOW: {
                 int v = GeometrySequences.autoKeystoneIfFree(env.geometry);
                 return v == GeometrySequences.AK_STARTED ? Result.done(null) : Result.refused(R_AK, null);
             }
+            case KEYSTONE_FIT_NOW:
+                return fitNow();
             case KEYSTONE_RESTORE:
                 // the whole stock reset; its return value is only whether the chip half switched the mode back
                 GeometrySequences.keystoneReset(env.geometry);

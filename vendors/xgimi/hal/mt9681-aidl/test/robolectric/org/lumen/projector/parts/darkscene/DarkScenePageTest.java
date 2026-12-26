@@ -69,26 +69,18 @@ public final class DarkScenePageTest extends Mt9681Evening {
     @Test public void whatHangsOnTheSwitchGoesWithIt() {
         on("g0111");
         MenuState now = read();
-        for (FeatureId row : new FeatureId[] {TOP, BOTTOM}) assertThat(now.disabled(row)).isTrue();
+        for (FeatureId row : new FeatureId[] {TOP, BOTTOM, RESET}) assertThat(now.disabled(row)).isTrue();
         assertThat(now.disabled(LEVEL)).isFalse();
         assertThat(now.hidden(TUNING)).isTrue();
         refused("", choose(TUNING, "3"), "unavailable");
         Result r = choose(SWITCH, "on");
-        for (FeatureId row : new FeatureId[] {TOP, BOTTOM}) assertThat(r.after.disabled(row)).isFalse();
+        for (FeatureId row : new FeatureId[] {TOP, BOTTOM, RESET}) assertThat(r.after.disabled(row)).isFalse();
         assertThat(r.after.hidden(TUNING)).isFalse();
         assertThat(r.after.number(TUNING)).isEqualTo(0);
     }
 
-    /** No unit has shown the reset of the masks yet, so no table names its row. The app is ready for the one that will. */
-    @Test public void theResetOfTheMasksWaitsForItsRow() throws IOException {
+    @Test public void theResetOfTheMasks() {
         on("g0111");
-        assertThat(menu.implemented()).doesNotContain(RESET);
-        assertThat(run(RESET).kind).isEqualTo(ResultKind.REFUSED);
-        ModelMenu.load(name -> {
-            String table = Files.readString(Model.of("g0111").asset(name));
-            return new ByteArrayInputStream(table.replace("picture.db_page.subtitle_bottom", "picture.db_page.subtitle_bottom picture.db_page.reset").getBytes(StandardCharsets.UTF_8));
-        });
-        opens();
         refused("off", run(RESET), MenuTokens.R_DB_OFF);
         FakeVendor.answers("getDynamicBlackType", 1);
         FakeVendor.answers("resetDynamicBlackSubtitleRegion", 0);

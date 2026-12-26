@@ -23,15 +23,16 @@
 //                    display          Mt9681StereoTest, OptionsIn3dTest: 3D, and the options that hold only there
 //                    source, cec      Mt9681HdmiRowsTest, Mt9681InputTest (the input on screen), Mt9681RelinkTest (lumen-hdmi/test/relink: every HDMI input
 //                                     keeps the HDMI mode of its user), Mt9681CecTest
-//                    audio            Mt9681SoundRowsTest (sound, high altitude), Mt9681EarcTest
+//                    audio            Mt9681SoundRowsTest (sound, high altitude), Mt9681PeqTest (when the curve of the equalizer goes out), Mt9681EarcTest
 //                    panel            Mt9681ProjectionRowsTest (projection, keystone, angles), Mt9681MenuPagesTest, Mt9681GameMenuTest (its VRR rule), Mt9681SensorsTest
 //                    parts            NarrowLightTest (the light at f/5.5 and f/7), DarkScenePageTest, SerialPageTest, SerialPortTest (what a command writes)
-//                    game             Mt9681GameStyleTest: a style of the game menu and a reset in a game on every model
+//                    game             Mt9681GameStyleTest: a style of the game menu and a reset in a game on every model; Mt9681ConsolesTest: an input marked as a console
 //                    video            Mt9681FormatMarkTest: the cards of the video formats on the vendor's event, on every model
 //                    power            Mt9681SleepPathTest, VendorSleepTest: how it sleeps; ScreenCallsTest (screen off, the cards of autofocus and auto keystone, the focus)
 //                    eye              EyeCoverTest: what opens while the eye protection, the installer, another or an unknown app is in front; EyeCardTest: the
 //                                     switch over the cover, and what it sends; EyeRowTest
-//                    geometry         Mt9681CardsTest: the calls of the corners and the rotation, when a page may open, and how the lens stops; FocusPanelTest
+//                    geometry         Mt9681CardsTest: the calls of the corners and the rotation, when a page may open, and how the lens stops; FocusPanelTest; FitGuideTest:
+//                                     the hint window of the screen fit
 //                    hal              VendorGuardTest: every call to the vendor (VendorDoors) with every number, on every model and firmware: what goes out and
 //                                     what is refused before; VendorEventsTest: the callbacks of a vendor that starts, and of one that starts again
 //                    modules          Mt9681ScreensaverTest: what the vendor gets for the light of a screensaver, and when it is left alone

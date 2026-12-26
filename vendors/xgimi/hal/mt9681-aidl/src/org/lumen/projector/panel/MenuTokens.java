@@ -82,7 +82,7 @@ public final class MenuTokens {
 
     /** Refusal notes (string resource names of this app). */
     public static final String R_HDMI_ONLY = "hdmi_only", R_UNAVAILABLE = "unavailable", R_BOOST = "light_boost",
-            R_AK = "ak_not_started", R_NOT_OFFICE = "black_not_office", R_DB_OFF = "db_off";
+            R_AK = "ak_not_started", R_FIT_SWITCH = "fit_needs_switch", R_NOT_OFFICE = "black_not_office", R_DB_OFF = "db_off";
     /** The iris refused by the picture mode: office, performance (stock newsettings), another vendor mode (RS30). */
     public static final String R_IRIS_OFFICE = "iris_not_office", R_IRIS_PERFORMANCE = "iris_not_performance",
             R_IRIS_PICTURE_MODE = "iris_not_picture_mode";
