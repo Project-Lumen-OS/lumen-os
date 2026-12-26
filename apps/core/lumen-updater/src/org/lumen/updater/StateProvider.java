@@ -11,8 +11,8 @@ import org.json.JSONException;
 import org.lumen.privacy.StatisticsConsent;
 
 /**
- * content://org.lumen.updater, call("state") -> Bundle for the Lumen Home "Update ready" badge (C17)
- * and org.lumen.projector's power policy (C16). Callers need org.lumen.updater.permission.OTA_STATE
+ * content://org.lumen.updater, call("state") -> Bundle for the Lumen Home update chip
+ * and org.lumen.projector's power policy. Callers need org.lumen.updater.permission.OTA_STATE
  * (signature). Keys: state (idle|checking|available|downloading|paused|downloaded|installing|ready|
  * error), busy (boolean), ready (boolean), available (boolean), version (offered version or ""),
  * current (running Lumen OS version), progress (0..1 of the current phase).
@@ -38,7 +38,7 @@ public final class StateProvider extends ContentProvider {
             return b;
         }
         if (!"state".equals(method)) return null;
-        // 2026-11-04: Home asks at its first start after an OTA reboot, before BOOT_COMPLETED reached this app; a
+        // Home asks at its first start after an OTA reboot, before BOOT_COMPLETED reached this app; a
         // READY of the old boot must not show "Update ready" (binder thread: update_engine may be bound here)
         try { BootReceiver.settleIfStale(getContext(), "provider"); } catch (Throwable t) { android.util.Log.w(Ota.TAG, "settle: " + t); }
         // an install job that prepares (its last check, the space for it) is the install, not an offer (Shown)
@@ -49,7 +49,7 @@ public final class StateProvider extends ContentProvider {
             s = UpdateState.IDLE;
         }
         Bundle b = new Bundle();
-        b.putString("state", s.name().toLowerCase());
+        b.putString("state", s.word());
         b.putBoolean("busy", s == UpdateState.DOWNLOADING || s == UpdateState.INSTALLING);
         b.putBoolean("ready", s == UpdateState.READY);
         b.putBoolean("available", s == UpdateState.AVAILABLE || s == UpdateState.DOWNLOADED

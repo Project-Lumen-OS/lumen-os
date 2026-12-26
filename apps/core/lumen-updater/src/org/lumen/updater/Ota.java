@@ -192,7 +192,7 @@ public final class Ota {
      */
     static void announce(Context c, UpdateState s) {
         try {
-            Intent i = new Intent(ACTION_STATE).putExtra("state", s.name().toLowerCase(java.util.Locale.ROOT))
+            Intent i = new Intent(ACTION_STATE).putExtra("state", s.word())
                     .putExtra("busy", s == UpdateState.DOWNLOADING || s == UpdateState.INSTALLING);
             i.addFlags(Intent.FLAG_RECEIVER_INCLUDE_BACKGROUND);
             c.sendBroadcast(i, PERM_STATE);

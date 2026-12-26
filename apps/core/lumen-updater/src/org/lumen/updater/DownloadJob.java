@@ -95,7 +95,7 @@ final class DownloadJob {
             return false;
         } finally {
             if (host.stopRequested() && st.state() == UpdateState.DOWNLOADING) st.setState(UpdateState.PAUSED);
-            Ota.setBusy(c, false, st.state().name().toLowerCase());
+            Ota.setBusy(c, false, st.state().word());
         }
     }
 

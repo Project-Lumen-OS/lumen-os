@@ -12,6 +12,7 @@ import android.os.Looper;
 import android.os.PowerManager;
 
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.CountDownLatch;
 
 import org.junit.Test;
@@ -160,6 +161,19 @@ public final class UpdateServiceTest extends OnAProjector {
         p.ends(Ota.ERR_USER_CANCELED);
         p.until("the end of the service", p::idle);
         assertWithMessage("and an offer again when the install is over").that(whatHomeShows().getString("state")).isEqualTo("downloaded");
+    }
+
+    /** Home compares the word. In Turkish a small I has no dot, and an update that waits was none. */
+    @Test
+    public void aStateHasOneWordInEveryLanguage() {
+        Locale before = Locale.getDefault();
+        Locale.setDefault(Locale.forLanguageTag("tr"));
+        try {
+            p.store().setState(UpdateState.AVAILABLE);
+            assertThat(whatHomeShows().getString("state")).isEqualTo("available");
+        } finally {
+            Locale.setDefault(before);
+        }
     }
 
     // ------------------------------------------------------------------ what is ours

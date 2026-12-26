@@ -41,7 +41,7 @@ public final class BootReceiver extends BroadcastReceiver {
 
     /**
      * Idempotent (a second run sees IDLE or no target and changes nothing); synchronized because StateProvider and
-     * the WATCH command may run it before BOOT_COMPLETED does (2026-11-04).
+     * the WATCH command may run it before BOOT_COMPLETED does.
      */
     static synchronized void evaluate(Context c) {
         Store st = Store.get(c);
@@ -113,7 +113,7 @@ public final class BootReceiver extends BroadcastReceiver {
         }
         // the update's first boot (or a restart before the verdict): ask the gate again in a few minutes
         if (!st.gateWatch().isEmpty()) CheckJob.scheduleGate(c, 1);
-        Ota.setBusy(c, false, st.state().name().toLowerCase());
+        Ota.setBusy(c, false, st.state().word());
     }
 
     /** Runs {@link #evaluate} first when the saved READY / INSTALLING is of another boot. Any worker thread. */
