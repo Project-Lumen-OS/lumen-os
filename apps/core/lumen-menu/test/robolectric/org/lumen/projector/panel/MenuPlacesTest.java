@@ -41,7 +41,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
- * Which page a request from outside opens, from the request to the page on screen: Lumen Home's tiles, the old addresses of
+ * Which page a request from outside opens, from the request to the page on screen: a section, the old addresses of
  * the settings, a key of the remote. A projector without a game menu is asked for it too (the Play 6).
  */
 @RunWith(RobolectricTestRunner.class)
@@ -123,12 +123,10 @@ public final class MenuPlacesTest {
     private boolean open() { return panel() != null && panel().isShowing(); }
 
     @Test
-    public void theTilesOfLumenHomeOpenTheirPage() {
-        String keystone = home("keystone"), game = home("game"), projection = home("projection_mode");
+    public void everySectionOpensItsPage() {
+        String keystone = home("keystone"), game = home("game"), projection = home("projection");
         assertThat(keystone).isNotEqualTo("card");
-        assertThat(home("projection")).isEqualTo(keystone);
         assertThat(game).isNotIn(java.util.Arrays.asList("card", keystone));
-        assertThat(home("hdmi")).isEqualTo(game);
         assertThat(projection).isNotIn(java.util.Arrays.asList("card", keystone, game));
     }
 

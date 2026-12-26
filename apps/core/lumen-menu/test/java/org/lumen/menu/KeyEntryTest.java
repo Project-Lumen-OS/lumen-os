@@ -94,9 +94,9 @@ final class KeyEntryTest {
                 .that(FeatureId.PICTURE_3D.id).isEqualTo(MenuRequest.unkey(MenuRequest.place(MenuRequest.QUICK_3D, null)));
         assertWithMessage("the Professional settings action still opens its page")
                 .that(MenuRequest.unkey(MenuRequest.place(MenuRequest.PICTURE_PRO, null))).isEqualTo(MenuRequest.PRO_PAGE);
-        // a Home tile or an old address is not a key's place: BACK keeps going up one level there
-        assertWithMessage("a Home tile is no key's place").that(MenuRequest.byKey(MenuRequest.place(MenuRequest.SHOW_PANEL, "picture"))).isFalse();
-        assertWithMessage("a Home tile keeps its section").that(MenuRequest.place(MenuRequest.SHOW_PANEL, "picture")).isEqualTo("picture");
+        // what another app opens is not a key's place: BACK keeps going up one level there
+        assertWithMessage("another app is no key").that(MenuRequest.byKey(MenuRequest.place(MenuRequest.SHOW_PANEL, "picture"))).isFalse();
+        assertWithMessage("the section is kept").that(MenuRequest.place(MenuRequest.SHOW_PANEL, "picture")).isEqualTo("picture");
         assertWithMessage("an empty section is the card")
                 .that(MenuRequest.place(MenuRequest.SHOW_PANEL, "") == null && MenuRequest.place(MenuRequest.SHOW_PANEL, null) == null).isTrue();
     }

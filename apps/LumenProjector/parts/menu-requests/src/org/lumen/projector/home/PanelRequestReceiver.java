@@ -19,7 +19,7 @@ import org.lumen.projector.power.StandbyState;
  * (lumen-remote, sent by this app to itself). Explicit broadcast {@link MenuRequest#SHOW_PANEL} or one of
  * {@link MenuRequest#ours}, signature permission org.lumen.projector.permission.SHOW_PANEL. Extras (one of):
  * <ul>
- * <li>{@code section}: a place of the menu ({@link MenuRequest#homePlace}); none or an unknown one = the card;</li>
+ * <li>{@code section}: a place of the menu ({@link MenuRequest#place}); none or an unknown one = the card;</li>
  * <li>{@code action}: what is no page, {@link TileAction}: the network and a module ask for it over the menu.</li>
  * </ul>
  * Nothing here can reach a HAL code that the menu itself cannot.
