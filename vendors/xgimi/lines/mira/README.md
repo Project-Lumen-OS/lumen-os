@@ -33,6 +33,6 @@ projector app needs to know of the stock (`hal/picture_modes.tsv`, `hal/stock_ro
 
 Open, needs a unit: eye protection (feature.xml support_human_detect_source_type 0: what the stock switch watches), the
 stock rows Lumen has none for (auxiliary curtain alignment, flat wall adaptation, focus at power on and after a move,
-keystone after a move, silent mode, the AURA 3 four step dynamic black and Dolby soundtrack), the HDR Vivid and IMAX
+keystone after a move, silent mode, the AURA 3 Dolby soundtrack), the HDR Vivid and IMAX
 Enhanced picture modes (signal modes, left out as on the X50), the f/2.0 picture modes of the AURA 3 pq database, the
 remote (remote.txt names the 3838 and c081 voice remotes, the recipe ships the RS30 3840 layout).

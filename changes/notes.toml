@@ -737,7 +737,6 @@ for = "x50 titan rs20 t10 rs30 mira aura hb z9x"
 from = "picture-names-1226.md"
 en = "The signal card names the same picture mode as the menu now, during a game and with Dolby Vision too. A mode that is not in the list is called Other."
 ru = "Карточка сигнала теперь называет тот же режим изображения, что и меню, в том числе во время игры и с Dolby Vision. Режим, которого нет в списке, называется «Прочее»."
-short = ["The signal card names the right picture mode.", "Карточка сигнала верно называет режим изображения."]
 
 [[note]]
 id = "picture-standard"

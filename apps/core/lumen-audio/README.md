@@ -33,10 +33,10 @@ audio firmware of a maker has to be told is a module of that maker ([xgimi-audio
   alias, USB product name), paired Bluetooth audio sinks that are not connected, and where media plays now (the media
   route by `OutputRules.HEARD`). `BtA2dp.connect` is the page's Connect: a normal connect of a paired device.
 - `BootSound` (Android) and `BootSoundRules` (plain Java): Lumen's power-on sound on every model
-  (`assets/lumen_audio/poweron.wav`, own work, `tools/brand/boot_sound`). A cold boot plays it from the shared
-  `bootanimation.zip` (`part0/audio.wav`, the same bytes) while `persist.sys.bootanim.play_sound` is not 0: the app
+  (`assets/lumen_audio/poweron.wav`, own work, `tools/brand/boot_sound`). A cold boot plays the chord of the
+  shared `bootanimation.zip` (`part0/audio.wav`) while `persist.sys.bootanim.play_sound` is not 0: the app
   writes the gate `persist.lumen.boot_sound.play` (switch on and the music audible) and `image/lumen_boot_sound.rc`
-  copies it. A wake from standby plays it from the persistent projector process 3.5 s after SCREEN_ON (after an adapter
+  copies it. A wake from standby plays the file from the persistent projector process 3.5 s after SCREEN_ON (after an adapter
   has checked the vendor's path) on the music stream, never while muted, at 0 or over a playing app. The switch is the lumen-menu
   module row `power.on_music` (All settings, General, Power; `persist.lumen.boot_sound`, unset = on as the stock
   default). Off silences both: no boot animation sound and no wake sound. The Z9X, RS 20, HB and Play 6 adapters read

@@ -37,8 +37,8 @@ import org.lumen.ui.theme.Theme;
  * window closes at once): after a wake by OK this window stays on top and keeps
  * the focus until the waking press is released and at least {@link #WAKE_HOLD_MS} have passed (cap
  * {@link #WAKE_HOLD_MAX_MS}); every key in that time is swallowed. Before, {@link #finishIfShown} closed it
- * inside the DOWN, so Lumen Home got the focus while the press was still going on, and Home acts on an OK
- * UP (HomeActivity.dispatchKeyEvent, no check that it saw the DOWN): on the "Sleep" tile that started the
+ * inside the DOWN, so Lumen Home got the focus while the press was still going on, and the Home of that time acted on an OK
+ * UP without having seen its DOWN: on the "Sleep" tile that started the
  * standby again 357 ms after the wake (live log 19:04:59.765 exit, 19:05:00.122 action:lamp_standby, three
  * times in a row). {@link StandbyState#msSinceWake} lets home.PanelRequestReceiver refuse a power tile right after a
  * wake as a second guard. A finish for a sleep (SCREEN_OFF) is never held.
