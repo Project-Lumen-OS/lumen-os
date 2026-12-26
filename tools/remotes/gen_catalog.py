@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """Lumen OS: generates the remote catalog and the key table of the shared remote module from the remote tables.
 
-  python3 tools/remotes/gen_catalog.py            write RemoteCatalog.java and keys/KeyTable.java
+  python3 tools/remotes/gen_catalog.py            write RemoteCatalog.java and KeyTable.java
   python3 tools/remotes/gen_catalog.py --check    exit 1 when a committed file differs from the tables
 
 Input: vendors/xgimi/remotes/remotes.tsv (one row per XGIMI remote and remote-like input device, README.md next to it),

@@ -29,13 +29,12 @@ Rules ('gen' applies them, 'check' enforces them on every block):
     (signed with MindTheGapps' own platform key), the zip's installer, toybox and addon.d;
   - path inside lumen_gapps = the zip member without its leading 'system/' for product/ and system_ext/,
     and without 'system/system/' for the system tree (app/..., etc/permissions/...): the layout
-    lumen_gapps.sh overlays (/system/<path>), the same as the maintainer's partition made by the private
-    devices/g0058/gms/make_gapps_img.sh. Every path lies in one of the folders of DIRS (lumen_gapps.sh gives up
+    lumen_gapps.sh overlays (/system/<path>). Every path lies in one of the folders of DIRS (lumen_gapps.sh gives up
     on any other file); etc/sysconfig/lumen-gapps.xml and gmsversion are written by the fill, never from the zip;
   - product/etc/init/gapps.rc is not copied (an overlay of an init folder comes too late): its only line,
     ro.com.google.gmsversion, goes into gmsversion= and lumen_gapps.sh sets it from the file gmsversion;
   - part = the size of lumen_gapps: the files rounded to 4 KiB in MiB (integer), +10 % and 16 MiB, rounded
-    up to 4 MiB; the formula of make_gapps_img.sh and so the size of the maintainer's partition (204 MiB);
+    up to 4 MiB, which gives 204 MiB;
   - a block is never removed once published: a projector keeps its partition across Lumen OS updates.
 """
 import hashlib

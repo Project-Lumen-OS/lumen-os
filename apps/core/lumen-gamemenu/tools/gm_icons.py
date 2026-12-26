@@ -138,8 +138,8 @@ ICONS['gear'] = ([G('g_gr', 12, 12, [P('p_gr', Q.GEAR), P('p_gc', circ(12, 12, 3
 def main():
     os.makedirs(os.path.join(RES, 'drawable'), exist_ok=True)
     for name, (elems, anims) in ICONS.items():
-        x = Q.avd(elems, anims).replace('tools/qpd_icons.py from the approved quick menu prototype (layout D)',
-                                        'tools/gm_icons.py from the approved game menu prototype (design A)')
+        x = Q.avd(elems, anims).replace('qpd_icons.py from the approved quick menu prototype (layout D)',
+                                        'gm_icons.py from the approved game menu prototype (design A)')
         with open(os.path.join(RES, 'drawable', f'lumen_gm_ic_{name}.xml'), 'w') as f:
             f.write(x)
     print(len(ICONS), 'icons')

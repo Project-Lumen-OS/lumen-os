@@ -89,11 +89,7 @@ for c in L.CREDITED:
     ok("and nowhere else", L.without_licensor("installer/lumen-install.sh", c) == c)
 
 d = tempfile.mkdtemp()
-if not os.path.isdir(os.path.join(GSI, "docs/repo/licences")):   # the public repository: no templates
-    print("skip root files (docs/repo/licences is in the source tree only)")
 try:
-    if not os.path.isdir(os.path.join(GSI, "docs/repo/licences")):
-        raise SystemExit(1 if fails else 0)
     for name in ("README.md", "README.ru.md"):
         with open(os.path.join(d, name), "w", encoding="utf-8") as f:
             f.write(f"# x\n\n## Licence\n\n{L.BEGIN}\nOLDTEXT\n{L.END}\n\nend\n")

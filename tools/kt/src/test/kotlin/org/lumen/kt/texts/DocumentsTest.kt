@@ -67,7 +67,17 @@ class DocumentsTest {
         bad("<!-- tools/gone.py -->", "tools/gone.py", "devices/g1/x.xml")
         bad("# ./gradlew gone writes it anew", "task gone", "devices/g1/x.toml")
         good("# ./gradlew guards writes it anew", "devices/g1/x.toml")
-        good("String s = \"tools/gone.py\";", "apps/home/src/Gone.java")
+    }
+
+    @Test
+    fun aProgramNamesFilesThatAreThere() {
+        for (line in listOf("sh tools/gone.sh", "sh \"\$G/tools/gone.sh\" x", "exec python3 \${ROOT}/tools/gone.sh", "./tools/gone.sh")) bad(line, "tools/gone.sh", "apps/home/run.sh")
+        bad("open(\"tools/gone.tsv\")", "tools/gone.tsv", "tools/x.py")
+        bad("File(root, \"tools/gone.tsv\")", "tools/gone.tsv", "build-logic/src/main/kotlin/Other.kt")
+        good("python3 tools/icons.py", "apps/home/run.sh")
+        // a folder of its own, a name with a part that is not known yet, a folder, and what stands behind the line as a comment
+        for (line in listOf("cp x \"\$OUT/tools/gone.sh\"", "sh tools/\$NAME.sh", "ls devices/*/gone.toml", "mkdir -p tools/gone", "true # tools/gone.sh")) good(line, "apps/home/run.sh")
+        good("tools/gone.sh\ttest", "apps/home/table.tsv")
     }
 
     @Test

@@ -6,6 +6,7 @@ import org.lumen.kt.Tree
 
 /**
  * What a document names is there: a file or a folder of the tree, and a task behind `./gradlew`. A document is every .md file and every comment line of a source, a script or a table.
+ * So is the file that a line of a program names, or the head of one in Python: whoever moves a file moves its callers with it.
  *
  * A path begins with a folder of the root and is looked for from there and from each folder above the document. `<code>`, `{device}`, `*` and a word in capitals stand for any name, `...` for any
  * folders, `{a,b}` for both, and `0002` for the patch that begins so. A link of a .md file goes from its own folder. What a build or a person makes later is ignored by Git and may be named. A path that a document invents has a row `example` in
@@ -19,6 +20,8 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
     private val known = files + folders
     private val tops = folders.filter { '/' !in it }
     private val path = Regex("(?<![\\w./<>{}$*@+:=~-])(?:${tops.joinToString("|") { Regex.escape(it) }})/(?:\\{[\\w./<>*,-]+\\}|[\\w./<>*$@+=-])+")
+    /** A file as a program names it: with its ending, whole, and maybe behind the variable that holds the checkout. */
+    private val called = Regex("(?<![\\w./<>{}$*@+:=~%-])(?:\\$\\{?(?:G|GSI|REPO|ROOT|TREE)\\}?/|\\./)?((?:${tops.joinToString("|") { Regex.escape(it) }})/[\\w./+-]+\\.(?:conf|jar|java|json|kt|kts|md|ps1|py|rc|sh|toml|tsv|txt|xml))(?![\\w/<>{}$*%+-])")
     private val tasks: Set<String> by lazy {
         files.filter { builds.matches(it) }.flatMap { file -> quoted.findAll(read(file)).map { it.groupValues[1] } }.toSet() + OWN +
             (if (SUITES in files) read(SUITES).lines().filter { it.isNotEmpty() && it[0] != '#' }.map { "suite-" + it.substringBefore('\t') } else emptyList())
@@ -32,13 +35,19 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
             val text = read(file)
             if (file.endsWith(".md") && RECORD in text.lineSequence().take(8).joinToString("\n")) continue
             text.lineSequence().forEachIndexed { at, line ->
-                val said = if (file.endsWith(".md")) line else line.trim().takeIf { own -> marks.getValue(file.substringAfterLast('.')).any(own::startsWith) } ?: return@forEachIndexed
-                for (word in path.findAll(said).flatMap { both(it.value) }.map { it.trimEnd('.', '/', '-', '=') }) {
+                fun wanted(word: String) {
                     val example = rules.examples.firstOrNull { word == it || word.startsWith("$it/") }
                     if (example != null) examples += example
                     val places = above(file).map { Tree.normpath(Tree.join(it, word)) }
                     if (example == null && places.none(::isThere)) missing += Triple("$file:${at + 1}", word, places)
                 }
+                val ending = file.substringAfterLast('.')
+                val said = if (ending == "md") line else line.trim().takeIf { own -> marks.getValue(ending).any(own::startsWith) }
+                if (said == null) {
+                    if (ending in programs) called.findAll(if (marks.getValue(ending) == hash) line.substringBefore(" #") else line).forEach { wanted(it.groupValues[1]) }
+                    return@forEachIndexed
+                }
+                path.findAll(said).flatMap { both(it.value) }.map { it.trimEnd('.', '/', '-', '=') }.forEach(::wanted)
                 if (file.endsWith(".md")) for (to in link.findAll(line).map { it.groupValues[1] }) {
                     val place = Tree.normpath(Tree.join(file.substringBeforeLast('/', ""), to))
                     if (place != "." && !isThere(place)) missing += Triple("$file:${at + 1}", to, listOf(place))
@@ -94,6 +103,7 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
         private val task = Regex(":?[A-Za-z][\\w-]*(:[A-Za-z][\\w-]*)*")
         private val hash = listOf("#")
         private val slashes = listOf("//", "*", "/*")
+        private val programs = setOf("java", "kt", "kts", "py", "sh", "yml")
         /** How a comment line begins, by the end of the name of the file. */
         private val marks: Map<String, List<String>> = listOf("conf", "features", "layers", "modules", "prop", "py", "rc", "sh", "toml", "tsv", "txt", "yml").associateWith { hash } +
             listOf("c", "cpp", "h", "java", "js", "kt", "kts").associateWith { slashes } + mapOf("xml" to listOf("<!--"), "md" to emptyList())

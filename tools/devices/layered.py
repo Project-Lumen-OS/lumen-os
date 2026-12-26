@@ -12,7 +12,7 @@ vendors/<vendor>/<vendor>.toml. `extends` names the next wider folder. Each file
     name of its folder and {keys} for the directory of your keys (LUMEN_KEYS). Any other word in braces stays.
 
 The scripts name a table like a file of its own: devices/<code>/ota.conf is the table [ota] of that model, and
-vendors/xgimi/lines/x50/x50.device.conf what the family x50 and the wider ones say in [device]. The table [image] is
+x50.device.conf beside vendors/xgimi/lines/x50/x50.toml what the family x50 and the wider ones say in [device]. The table [image] is
 read by image-plan alone, and of [release] the scripts read the lines `install` (installs()). A file key=value of such a
 name stands for all of the table, whatever the folders say: a test changes one table of a small tree in this way.
 

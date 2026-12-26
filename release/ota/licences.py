@@ -365,7 +365,7 @@ def pending(gsi=None):
 
 def pending_problems(root, rels=None, gsi=None):
     """[(path, why)]: every file of the public tree root (or of rels) whose component's licence is still pending in
-    the source tree gsi (PENDING). The export stops on any."""
+    the source tree gsi (PENDING)."""
     p = pending(gsi)
     if not p:
         return []
@@ -377,13 +377,6 @@ def pending_problems(root, rels=None, gsi=None):
         if key in p:
             out.append((rel, f"licence not confirmed yet ({COMPONENTS[key][0]}, {PENDING}): {p[key]}"))
     return out
-
-
-def export_pending(root, rels=None, gsi=None):
-    """(stops, notes): pending_problems of the public tree root. A git checkout (a push goes only from one) stops on
-    them; a plain folder (an export CI tests and throws away: tools/ci/public_tests.sh, publish_dry_run) notes them."""
-    bad = pending_problems(root, rels, gsi)
-    return (bad, []) if os.path.exists(os.path.join(root, ".git")) else ([], bad)
 
 
 # ---- the root files --------------------------------------------------------------------------------------------
@@ -549,12 +542,11 @@ def main(argv):
         return 1 if bad else 0
     for rel in write_root(root, kind, gsi):
         print("wrote", rel)
-    # the licence files are written (the tree can be audited), but a git checkout (a push goes from it) that carries a
-    # work whose licence is still pending may not be published: it stops here
-    stops, notes = export_pending(root, gsi=gsi)
-    for rel, why in stops + notes:
-        print(f"LICENCE PENDING {rel}: {why}" + ("" if stops else " (not a git checkout: never pushed)"))
-    return 1 if stops else 0
+    # the licence files are written, but a tree with a work whose licence is still pending may not be published
+    bad = pending_problems(root, gsi=gsi)
+    for rel, why in bad:
+        print(f"LICENCE PENDING {rel}: {why}")
+    return 1 if bad else 0
 
 
 if __name__ == "__main__":
