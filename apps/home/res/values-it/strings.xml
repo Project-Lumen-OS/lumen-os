@@ -20,7 +20,6 @@
     <string name="menu_uninstall">Disinstalla</string>
     <string name="menu_remove_continue">Rimuovi da Continua a guardare</string>
     <string name="cannot_open">Impossibile aprire</string>
-    <string name="weather_today">Oggi</string>
     <string name="weather_show">Mostra il meteo</string>
     <string name="wx_clear">sereno</string>
     <string name="wx_partly">parzialmente nuvoloso</string>

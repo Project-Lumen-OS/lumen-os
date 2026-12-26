@@ -20,7 +20,6 @@
     <string name="menu_uninstall">Kaldır</string>
     <string name="menu_remove_continue">İzlemeye devam et listesinden kaldır</string>
     <string name="cannot_open">Açılamıyor</string>
-    <string name="weather_today">Bugün</string>
     <string name="weather_show">Hava durumunu göster</string>
     <string name="wx_clear">açık</string>
     <string name="wx_partly">parçalı bulutlu</string>

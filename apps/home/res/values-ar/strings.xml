@@ -20,7 +20,6 @@
     <string name="menu_uninstall">إلغاء التثبيت</string>
     <string name="menu_remove_continue">إزالة من متابعة المشاهدة</string>
     <string name="cannot_open">يتعذر الفتح</string>
-    <string name="weather_today">اليوم</string>
     <string name="weather_show">عرض الطقس</string>
     <string name="wx_clear">صافٍ</string>
     <string name="wx_partly">غائم جزئيًا</string>

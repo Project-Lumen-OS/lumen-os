@@ -20,7 +20,6 @@
     <string name="menu_uninstall">제거</string>
     <string name="menu_remove_continue">이어서 보기에서 삭제</string>
     <string name="cannot_open">열 수 없습니다</string>
-    <string name="weather_today">오늘</string>
     <string name="weather_show">날씨 표시</string>
     <string name="wx_clear">맑음</string>
     <string name="wx_partly">구름 조금</string>

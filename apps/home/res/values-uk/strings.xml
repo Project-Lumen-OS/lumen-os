@@ -20,7 +20,6 @@
     <string name="menu_uninstall">Видалити</string>
     <string name="menu_remove_continue">Прибрати з «Продовжити перегляд»</string>
     <string name="cannot_open">Не вдається відкрити</string>
-    <string name="weather_today">Сьогодні</string>
     <string name="weather_show">Показувати погоду</string>
     <string name="wx_clear">ясно</string>
     <string name="wx_partly">мінлива хмарність</string>

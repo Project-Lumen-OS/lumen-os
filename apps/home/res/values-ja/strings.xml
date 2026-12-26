@@ -20,7 +20,6 @@
     <string name="menu_uninstall">アンインストール</string>
     <string name="menu_remove_continue">「視聴を続ける」から削除</string>
     <string name="cannot_open">開けません</string>
-    <string name="weather_today">今日</string>
     <string name="weather_show">天気を表示</string>
     <string name="wx_clear">晴れ</string>
     <string name="wx_partly">晴れ時々曇り</string>

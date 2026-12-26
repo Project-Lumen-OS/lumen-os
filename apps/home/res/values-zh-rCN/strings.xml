@@ -20,7 +20,6 @@
     <string name="menu_uninstall">卸载</string>
     <string name="menu_remove_continue">从“继续观看”中移除</string>
     <string name="cannot_open">无法打开</string>
-    <string name="weather_today">今天</string>
     <string name="weather_show">显示天气</string>
     <string name="wx_clear">晴</string>
     <string name="wx_partly">多云</string>

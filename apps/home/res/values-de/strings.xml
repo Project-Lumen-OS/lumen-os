@@ -20,7 +20,6 @@
     <string name="menu_uninstall">Deinstallieren</string>
     <string name="menu_remove_continue">Aus „Weiterschauen“ entfernen</string>
     <string name="cannot_open">Kann nicht geöffnet werden</string>
-    <string name="weather_today">Heute</string>
     <string name="weather_show">Wetter anzeigen</string>
     <string name="wx_clear">klar</string>
     <string name="wx_partly">teils bewölkt</string>

@@ -40,7 +40,6 @@
     <string name="cannot_open">This can’t be opened</string>
 
     <!-- weather -->
-    <string name="weather_today">Today</string>
     <string name="weather_show">Show weather</string>
     <!-- calm Home weather line: %1$s = temperature (12°), %2$s = condition below; the city follows after " · " -->
     <string name="wx_clear">clear</string>
