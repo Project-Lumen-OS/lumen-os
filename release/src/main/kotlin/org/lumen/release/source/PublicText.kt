@@ -42,20 +42,23 @@ class PublicText private constructor(private val own: List<Pair<Regex, String>>,
 
         fun of(root: Path, home: Path = Path.of(System.getProperty("user.home"))): PublicText {
             val names = root.resolve("image-plan/${PrivateNames.NAMES}").takeIf(Files::isRegularFile)?.let { PrivateNames(Files.readAllLines(it)) }
-            return home.resolve(LIST).takeIf(Files::isRegularFile).let { file -> read(file?.let(Files::readAllLines).orEmpty(), names) }
+            return home.resolve(LIST).takeIf(Files::isRegularFile).let { file -> read(file?.let(Files::readAllLines).orEmpty(), names, Path.of("/proc/sys/kernel/hostname").takeIf(Files::isReadable)?.let(Files::readString).orEmpty()) }
         }
+
+        /** The name of this computer, if nobody would write it by chance. Whoever builds here would otherwise find it in no pattern. */
+        private fun named(host: String): Pair<Regex, String>? = host.trim().takeIf { it.length > 7 && '-' in it && it.any(Char::isDigit) }?.let { Regex("(?<![\\w-])${Regex.escape(it)}(?![\\w-])") to "the name of this computer" }
 
         /**
          * The list of one person: a pattern in a line, `!commit-identity<TAB>Name <address>`, or `!token-sha256<TAB>digest<TAB>what it is` for a name that not even this list says. Bytes are compared, so a name
          * in another alphabet is written as it is.
          */
-        internal fun read(lines: List<String>, names: PrivateNames? = null): PublicText {
+        internal fun read(lines: List<String>, names: PrivateNames? = null, host: String = ""): PublicText {
             val said = lines.withIndex().filter { (_, line) -> line.isNotBlank() && !line.trimStart().startsWith("#") }.map { (index, line) -> index + 1 to line.split('\t') }
             fun of(word: String) = said.filter { it.second[0] == word }.map { (number, cells) -> cells.getOrNull(1)?.trim()?.ifEmpty { null } ?: throw Refused("~/$LIST:$number has nothing behind $word") }
             val tokens = said.filter { it.second[0] == TOKEN }.associate { (_, cells) -> cells.getOrElse(1) { "" }.trim().lowercase() to cells.getOrElse(2) { "" }.trim().ifEmpty { "a name of the list ~/$LIST" } }
             need(tokens.keys.all { Regex("[0-9a-f]{64}").matches(it) }) { "~/$LIST has a $TOKEN without a digest" }
             val own = said.filter { !it.second[0].startsWith("!") }.map { (number, cells) -> Regex(cells[0].trim().toByteArray().toString(Charsets.ISO_8859_1)) to "a pattern of the list ~/$LIST, line $number" }
-            return PublicText(own, tokens, of(IDENTITY).toSet(), names)
+            return PublicText(own + listOfNotNull(named(host)), tokens, of(IDENTITY).toSet(), names)
         }
 
         private const val IDENTITY = "!commit-identity"
