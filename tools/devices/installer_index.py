@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """installer_index.py: what the registry says about each model for the app Lumen OS Live. A library: installer_catalog.py makes the
-signed catalog of the app and takes the stock rows of each model and its certificates from here, tools/release/notes.py the firmware
-versions of a release, and tools/release/ota.sh whether the first channel file of a model offers an install.
+signed catalog of the app and takes the stock rows of each model and its certificates from here, the notes of a release the firmware
+versions of a release, and the kit whether the first channel file of a model offers an install.
 
   inputs   devices/<codename>/model.toml       with its families (tools/devices/layered.py):
              [device]     name, models, hardware (board), vendor_firmware, product

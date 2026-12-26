@@ -13,7 +13,7 @@
 # A document (.md) is only there if it is named itself, as in changes/*.md, or lies in docs/. By hand a suite runs in the checkout.
 # name	kind	needs	reads	command from the root of the tree
 @models	devices,vendors/*/*.toml,vendors/*/firmware,vendors/*/hal-tables,vendors/*/lines,vendors/*/platforms
-@release	release/ota/*.py,tools/devices/*.py,tools/lumen/*.py,tools/release/*.py,tools/release/wave.tsv,tools/sign/*.py,vendors/*/modules/lumen-fwcopy/src
+@release	release/ota/*.py,tools/devices/*.py,tools/lumen/*.py,tools/release/wave.tsv,vendors/*/modules/lumen-fwcopy/src
 devices-devices	test	-	@models	tools/devices/test/devices_test.sh
 devices-family	test	-	devices,vendors	tools/devices/test/family_test.py
 devices-installer-catalog	test	-	@models,@release,docs/install,keys/public,vendors/*/live.conf	tools/devices/test/installer_catalog_test.py
@@ -24,25 +24,9 @@ devices-lumen-ota-next-mutate	mutants	-	@models,release/ota	tools/devices/test/l
 devices-ota-tools	simulation	-	@models,@release,apps/sdk/testkeys,image-plan/policy,keys/public,release,tools,vendors	tools/devices/test/ota_tools_test.sh
 live-installer	simulation	program:fsck.erofs	@models,apps/core/lumen-download/src,apps/core/lumen-icons/src,apps/core/lumen-privacy/src,apps/core/lumen-snapshot/src,apps/core/lumen-system/src,release/ota,tools/devices,tools/lumen/nogms_remove.txt,vendors/xgimi/modules/lumen-fwcopy/src	vendors/xgimi/apps/live-installer/test/readers.sh
 nogms-ota	test	-	@models,@release,image-plan/policy	release/ota/test/nogms_ota.py
-release-catalogue	test	-	@models,@release	tools/release/test/catalogue_test.py
-release-channel-guard	test	-	-	tools/release/test/channel_guard_test.py
-release-delta	test	-	@models,@release	tools/release/test/delta_test.py
 release-finished	test	-	@models,@release,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,platform/image,tools/sign/testcerts	release/ota/test/check_finished_test.py
 release-gapps	test	-	tools/lumen/nogms_remove.txt	release/ota/test/gapps.sh
 release-image-policy	test	-	@release,devices,image-plan/layer/plans,image-plan/policy,image-plan/policy/README.md,platform/image,tools/sign/testcerts,vendors	release/ota/test/image_policy_test.py
-release-kit	test	-	@models,@release,NOTICE,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,platform/image,release/ota,tools/sign/testcerts,tools/sign/third_party,vendors/xgimi/trial.sh.in	tools/release/test/kit_test.py
-release-known	test	-	@models,@release	tools/release/test/known_test.py
-release-model	test	-	@release,NOTICE,devices,image-plan/contracts/version_codes.tsv,image-plan/layer/plans,image-plan/policy,keys/public,release/ota,vendors	tools/release/test/model_test.py
-release-naming	test	-	@models,@release,README.md,README.ru.md,docs/install	tools/release/test/naming_test.py
-release-notes	test	-	@models,@release,changes,changes/*.md,docs/install,keys/public	tools/release/test/notes_test.py
 release-ota-gapps-mutate	mutants	-	tools/lumen/nogms_remove.txt	release/ota/test/gapps_mutate.py
 release-ota-licences	test	-	docs/repo	release/ota/test/licences_test.py
 release-ota-tools	test	-	@models,@release,inputs.lock,tools/release	release/ota/test/ota_tools_test.py
-release-prune	test	-	@models,@release	tools/release/test/prune_test.py
-release-publish	test	-	-	tools/release/test/publish_test.py
-release-signature	test	program:openssl	@models,@release,keys/public	tools/release/test/signature_test.py
-release-stable	test	-	@models,@release	tools/release/test/stable_test.py
-release-stage	test	-	@models,@release	tools/release/test/stage_test.py
-release-store-gate	test	-	devices/_image,keys/public	tools/release/test/store_gate_test.py
-release-wave	test	-	@models,@release	tools/release/test/wave_test.py
-release-withdraw	test	-	@models,@release	tools/release/test/withdraw_test.py

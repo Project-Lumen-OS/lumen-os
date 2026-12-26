@@ -21,7 +21,7 @@ export LUMEN_TASK_COUNTS="$RUNNER_TEMP/task-counts.tsv"
 # GITHUB_SHA is a commit of the repository with the form. These sources have a revision of their own, and a rehearsal without git gives it.
 LUMEN_REVISION="${LUMEN_REVISION:-$(git rev-parse HEAD)}"; export LUMEN_REVISION
 if [[ $1 == @* ]]; then mapfile -t call < "${1#@}"; else call=("$@"); fi
-if [[ ${call[0]} == :image-plan:imageStage* ]]; then
+if [[ -n ${LUMEN_STAGE:-} || ${call[0]} == :image-plan:imageStage* ]]; then
   # What other jobs have written would run here with the rights of this stage: an unpacked Gradle, which the wrapper does not compare again, or a compiled class.
   # So Gradle comes from its address and is compared with distributionSha256Sum, the libraries are compared one by one, and everything is compiled anew.
   unset LUMEN_SEED LUMEN_SHARED_CACHE LUMEN_SHARED_CACHE_PUSH LUMEN_BUILD_CACHE LUMEN_GRADLE_USER_HOME
@@ -30,7 +30,7 @@ if [[ ${call[0]} == :image-plan:imageStage* ]]; then
 fi
 mkdir -p -- "$HOME" "$GRADLE_USER_HOME"
 ./image-plan/ci/seed.sh give
-[[ ${call[0]} =~ ^:(image-plan:[A-Za-z]+|fetchInputs|doctor)$ ]] || { printf 'BLOCKED: not a task of the workflows\n' >&2; exit 2; }
+[[ ${call[0]} =~ ^:(image-plan:[A-Za-z]+|release:(releaseKnown|releaseStage|signedFiles)|fetchInputs|doctor)$ ]] || { printf 'BLOCKED: not a task of the workflows\n' >&2; exit 2; }
 options=(--no-daemon --no-configuration-cache --console=plain "--max-workers=${LUMEN_WORKERS:-2}")
 if [[ -n ${LUMEN_BUILD_CACHE:-}${LUMEN_SHARED_CACHE:-} ]]; then options+=(--build-cache); else options+=(--no-build-cache); fi
 if [[ ${LUMEN_OFFLINE:-} == yes ]]; then options+=(--offline); fi

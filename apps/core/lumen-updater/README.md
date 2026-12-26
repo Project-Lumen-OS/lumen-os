@@ -92,7 +92,7 @@ screen only call it.
   every 20 minutes of it and right after a network gap in it (`Recheck`), and right before an install
   (`beforeInstall`: a newer build is downloaded first, so Install never installs anything but the newest verified
   build; without network the saved verified offer is installed).
-- Publishing: `tools/release/channel_guard.py` refuses a channel file below its live `version_code`.
+- Publishing: the publication of a release refuses a channel file below its live `version_code` (`ChannelGuard` of the project `release`).
 - Test: `NewestTest` of `apps/updater/test`, the real service and store against a server that answers as GitHub does.
 
 ## Update modes (AutoMode, IdleInstall)
@@ -181,7 +181,7 @@ The updater keeps downloading the zip first. The zip is the payload plus about 2
 
 ## Deltas (DeltaRule)
 
-A channel manifest may list deltas beside its full package: the optional `incremental` list (tools/release/delta.py;
+A channel manifest may list deltas beside its full package: the optional `incremental` list (`releaseDelta`;
 older updaters do not read it) and `delta` entries of `packages` (the 1.0.9 form). A delta is taken only when the
 running build is exactly its source: `from_build_id` = the image's build_id and, when the entry has it,
 `from_version_code` = the running version_code; never for an install from a USB stick (the stick holds the full

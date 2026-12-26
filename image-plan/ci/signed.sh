@@ -13,14 +13,12 @@ model=$1 work=image-plan/build/image-run
 version=$(< "$work/order.version")
 [[ -d ${LUMEN_HANDOVER:-} ]] || { echo "::error::this runner names no LUMEN_HANDOVER, where the computer with the keys finds what it has to sign, see docs/CI.md"; exit 1; }
 ./image-plan/ci/step.sh "@$work/order.args"
-signed=${RUNNER_TEMP:?}/signed-files code=0
-rm -rf "$signed"
-python3 -B tools/release/signature.py files "$model" "$version" image-plan/build/sign-order "$LUMEN_HANDOVER" --to "$signed" || code=$?
-case $code in
-  0) echo "-PsignedFiles=$signed" >> "$work/image.args" ;;
-  3)
-    # The report tells this one from an image that failed.
-    mkdir -p "$work/waits"; echo "$version" > "$work/waits/$model"
-    echo "::error::$model waits for its signature. Start signer.jar on the computer with the keys, and then the failed jobs of this run again"; exit 1 ;;
-  *) echo "::error::the signed files of $model are refused, the reason is above"; exit 1 ;;
-esac
+signed=${RUNNER_TEMP:?}/signed-files
+rm -rf "$signed" "$signed.waits"
+if ./image-plan/ci/step.sh :release:signedFiles "-Pmodel=$model" "-PimageVersion=$version" -Porder=image-plan/build/sign-order "-Phandover=$LUMEN_HANDOVER" "-Pto=$signed" "-Pwaits=$signed.waits"; then
+  echo "-PsignedFiles=$signed" >> "$work/image.args"
+elif [[ -f $signed.waits ]]; then
+  # The report tells this one from an image that failed.
+  mkdir -p "$work/waits"; echo "$version" > "$work/waits/$model"
+  echo "::error::$model waits for its signature. Start signer.jar on the computer with the keys, and then the failed jobs of this run again"; exit 1
+else echo "::error::the signed files of $model are refused, the reason is above"; exit 1; fi

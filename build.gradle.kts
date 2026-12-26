@@ -3,7 +3,6 @@
 plugins {
     id("lumen.pipeline")
     id("lumen.inputs")
-    id("lumen.release")
 }
 
 // the checks of build-logic itself (build-logic/src/test)

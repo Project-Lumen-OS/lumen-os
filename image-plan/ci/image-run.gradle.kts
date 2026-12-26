@@ -4,10 +4,10 @@ import org.lumen.gradle.suite.WorkerExec
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
 // The jobs of .github/workflows/image.yml and stage.yml as Gradle tasks, the test of them and a rehearsal of both without GitHub.
-// Everything they decide is in ci/src/org/lumen/ci/imagerun. No key is connected to them. What publishes is in tools/release, behind imageStage.
+// Everything they decide is in ci/src/org/lumen/ci/imagerun. No key is connected to them. What publishes is the project release, behind imageStage.
 // What a computer gives them in its environment is in docs/CI.md.
 val imageClasspath = extra["ciClasspath"] as FileCollection
-val imageOptions = listOf("imageModel", "imageRoomMinutes", "imageOrder")
+val imageOptions = listOf("imageModel", "imageRoomMinutes", "imageOrder", "imageStage")
 
 fun imageTask(name: String, about: String, main: String, arguments: () -> List<Any>) = tasks.register<WorkerExec>(name) {
     group = "image workflow"
@@ -29,7 +29,7 @@ for ((name, about) in linkedMapOf(
     "imageCommon" to "Record the packages of all images of the plan, in a rehearsal its neutral bases and layer inputs too.",
     "imageSharedBack" to "The last step of the common job: give its room back.",
     "imageInputs" to "Compare the inputs of this runner for -PimageModel with the common part, ask the host for room and write the call that makes the image.",
-    "imageStandIn" to "Only in a rehearsal with neutral inputs: leave what the task image would leave, or with -PimageOrder=yes what signOrder would.",
+    "imageStandIn" to "Only in a rehearsal with neutral inputs: leave what the task image would leave, with -PimageOrder=yes what signOrder would, or with -PimageStage=yes what releaseStage would.",
     "imageResult" to "Record the image that was made for -PimageModel, for the job that checks all of them, and put it into the store of the images.",
     "imageRoomBack" to "The last step of an image job: take the trees, archives and images of this checkout away and give the room of -PimageModel back.",
     "imageCheck" to "Compare every result with the plan by SHA-256. A missing, wrong or surplus one stops the run.",
@@ -43,6 +43,14 @@ for ((name, about) in linkedMapOf(
 fun JavaExec.fresh(): File { delete(temporaryDir); return temporaryDir } // the getter creates it again
 val imageCheckout: File = rootDir
 
+// The step that takes the signed files belongs to the project release, and the test runs it as it is.
+val releaseSteps = configurations.create("releaseSteps") {
+    isCanBeConsumed = false
+    attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
+}
+dependencies.add(releaseSteps.name, project(":release"))
+evaluationDependsOn(":release")
+
 // It is about the workflows, the programs behind them and the tables of the models. Its copy of the checkout has nothing else, see SuiteRun.
 tasks.register<SuiteRun>("imageRunTest") {
     group = "image workflow"
@@ -51,19 +59,17 @@ tasks.register<SuiteRun>("imageRunTest") {
     module.set(imageCheckout)
     inputs.files(fileTree(imageCheckout) {
         include(".github/workflows/*.yml", "build-logic/build.gradle.kts", "gradle/**", "image-plan/**")
-        // tools/release/signature.py with what it takes of its neighbours and of the models.
-        include("tools/release/*.py", "tools/release/*.tsv", "tools/sign/*.py", "tools/devices/*.py", "tools/lumen/*.py", "release/ota/*.py", "vendors/*/modules/lumen-fwcopy/src/**")
-        include("devices/**/*.toml", "devices/*/certs/**", "vendors/**/*.toml", "keys/public/**")
+        include("devices/**/*.toml", "vendors/**/*.toml")
         exclude("**/build/**", "**/.gradle/**", "**/*.md", "image-plan/src/**", "image-plan/ci/src/**", "image-plan/packaging-tasks/**")
     }, fileTree("src/test/fixtures/registry") { include("**/*.toml", "**/*.tsv") }).withPropertyName("sources").withPathSensitivity(PathSensitivity.RELATIVE)
-    // From the root build, whose classes this script does not see. Bash and Python run the steps of the workflows.
+    // From the root build, whose classes this script does not see. Bash runs the steps of the workflows.
     @Suppress("UNCHECKED_CAST")
     computer.set(rootProject.extra["computer"] as Provider<String>)
-    classpath = imageClasspath
+    classpath = imageClasspath + releaseSteps
     mainClass.set("org.lumen.ci.imagerun.ImageRunCasesKt")
     maxHeapSize = "256m"
     // The names of the tasks that a workflow can call. The suites of the root build are none of them.
-    val callable = rootProject.tasks.names.filter { !it.startsWith("suite-") }.map { ":$it" } + tasks.names.map { "${project.path}:$it" }
+    val callable = rootProject.tasks.names.filter { !it.startsWith("suite-") }.map { ":$it" } + listOf(project, project(":release")).flatMap { one -> one.tasks.names.map { "${one.path}:$it" } }
     takes(listOf(imageCheckout, scratch.get().asFile, providers.gradleProperty("imageRunCase").getOrElse("all"), callable.sorted().joinToString(",")))
 }
 

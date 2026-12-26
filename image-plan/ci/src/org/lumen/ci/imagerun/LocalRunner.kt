@@ -46,7 +46,7 @@ internal data class LocalStage(val images: Long, val stage: String, val approval
  *
  * [gradle] is a Gradle distribution or, for the quick test, a stand-in for one. [spoil] may damage what was handed over, after each job. Without [inputs] the
  * checkout is the input. With neutral ones the computer with the keys is [neutralSigner], which answers as soon as somebody asks unless [signs] says that nobody has started it,
- * and in the place of stage.py stands a program that only says what it was started with.
+ * and in the place of releaseStage stands a job that only says what it was started with, see release.sh.
  */
 internal class LocalRunner(private val source: Path, private val place: Path, private val gradle: Path, private val inputs: Path?, private val parallel: Int,
     private val extra: Map<String, String> = emptyMap(), private val say: (String) -> Unit = {}, private val signs: () -> Boolean = { true }, private val spoil: (String, Path) -> Unit = { _, _ -> }) {
@@ -209,7 +209,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                             val said = temp.resolve("said-${steps.size}-${step["id"] ?: "step"}")
                             val own = (step["env"] as? Map<*, *>).orEmpty().entries.associate { "${it.key}" to Expression.fill("${it.value}", seen(true)) }
                             val whole = common + own + listOfNotNull(inputs?.let { "LUMEN_IMAGE_INPUTS" to "$it" } ?: ("LUMEN_IMAGE_REHEARSAL" to "yes"), if (button) null else "LUMEN_IMAGE_STORE" to "$store", "LUMEN_HANDOVER" to "$questions", "GITHUB_ENV" to "${temp.resolve("github-env")}") +
-                                // Only the neutral stage.py gets a place and a token: nobody publishes from a rehearsal.
+                                // Only the stand-in of a stage gets a place and a token: nobody publishes from a rehearsal.
                                 (if (inputs == null) emptyMap() else mapOf("LUMEN_RELEASES" to "$releases", "LUMEN_PUBLISH_TOKEN_FILE" to "$token")) +
                                 mapOf("GITHUB_RUN_ID" to github.get("run_id").asString, "GITHUB_RUN_NUMBER" to "$number", "GITHUB_RUN_ATTEMPT" to "$attempt", "LUMEN_REVISION" to revision, "GITHUB_REF" to "refs/heads/main",
                                     "GITHUB_OUTPUT" to "$said", "GITHUB_STEP_SUMMARY" to "${home.resolve("summary-$number.md")}", "RUNNER_TEMP" to "$temp", "LUMEN_IMAGE_STATE" to "$state",
@@ -247,7 +247,6 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
             Files.createDirectories(copy.parent)
             Files.write(copy, bytes)
         }
-        if (inputs != null) Files.writeString(checkout.resolve("tools/release/stage.py"), NEUTRAL_STAGE)
         Files.list(checkout.resolve("image-plan/ci")).use { it.toList() }.filter { "$it".endsWith(".sh") }.forEach { it.toFile().setExecutable(true) }
     }
 
@@ -313,24 +312,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         private const val STAGES = 9_500_000L
         private val SHOWN = listOf("IMAGE ", "MATRIX STAGE ", "STAGE ", "SIGNATURE_")
 
-        /** stage.py without a release: it says with what it was started. The first start of a stage that the file `waits` of the releases names waits for a signature. */
-        private val NEUTRAL_STAGE = """
-            import os, sys
-            stage, releases, word, handover, commit, report = sys.argv[1:]
-            with open(os.path.join(releases, word, "models.tsv")) as f:
-                models = " ".join(line.strip().replace("\t", " ") for line in f)
-            images = sorted(os.listdir(os.path.join(releases, word, "images")))
-            waits = os.path.join(releases, "waits-" + stage)
-            token = "with a token" if os.environ.get("GH_TOKEN") else "without a token"
-            print("STAGE %s %s %s: %s, images %s" % (stage, "waits" if os.path.exists(waits) else "done", token, models, " ".join(images)))
-            with open(report, "w") as f:
-                f.write("* %s\n" % ("waits for the signature" if os.path.exists(waits) else "done"))
-            if os.path.exists(waits):
-                os.remove(waits)
-                sys.exit(3)
-        """.trimIndent() + "\n"
-
-        /** Answers every question in [place] with neutral bytes, in the form of Handover.kt in tools/sign. The computer with the keys would sign them. */
+        /** Answers every question in [place] with neutral bytes, in the form of the class Handover of tools/sign. The computer with the keys would sign them. */
         fun neutralSigner(place: Path) {
             for (folder in Files.list(place).use { it.toList() }.filter { !"${it.fileName}".startsWith(".") && Files.notExists(it.resolve("answer.tsv")) }) {
                 val order = filesOf(folder.resolve("ask")).keys.single { it.endsWith("/order.tsv") }

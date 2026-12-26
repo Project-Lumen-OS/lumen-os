@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """check_finished.py: may this finished, signed system image go out? The `scanner` of every [ota] table (ota_conf.py), so
-make_ota.py, check_payload.py, make_manifest.py and delta.py ask it, and tools/release/ota.sh asks it for a model without
+make_ota.py, check_payload.py, make_manifest.py ask it, and whoever makes the kit of a model without
 that table and for a release of Lumen OS Live. Read only, some seconds, no key.
 
     check_finished.py --model CODENAME IMAGE [--dump DUMP_EROFS]     exit 0 and FINISHED_OK, or 1 and every reason

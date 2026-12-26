@@ -92,7 +92,7 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
                         may not go back, changed rows need a newer one, the changed models are printed
     installer_catalog.py check FILE [--v2|--v3] [--from DIR]   FILE says the same as a fresh build (the serial aside)
     installer_catalog.py verify FILE SIG CERT [--v2|--v3]   the signature (RSA PKCS#1 v1.5 SHA-256 with the key of the lists, which
-                                                    tools/release/catalogue.py asks the computer with the keys for) and the strict format
+                                                    liveCatalogue asks the computer with the keys for) and the strict format
     installer_catalog.py show FILE                  one line per model and build
 --v2 / --v3 (or the file name catalog-v2.json / catalog-v3.json) reads FILE with the rules of that file.
 --from DIR reads a recorded snapshot (releases.json, files/<tag>/<name>, handover.json, readers.json, models.json) instead of

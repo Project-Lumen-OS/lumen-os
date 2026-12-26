@@ -83,7 +83,7 @@ internal abstract class ImageInputs(private val env: Map<String, String>) {
     }
 
     /**
-     * All known releases, as known.py has asked GitHub about them. A row that could not be counted is refused, because otherwise a new release could get a code below the
+     * All known releases, as releaseKnown has asked GitHub about them. A row that could not be counted is refused, because otherwise a new release could get a code below the
      * one of an installed system: a model that [registry] does not declare, or a version without a code.
      */
     fun releases(registry: Registry, kind: Kind = Kind.CHECK): List<KnownRelease> {

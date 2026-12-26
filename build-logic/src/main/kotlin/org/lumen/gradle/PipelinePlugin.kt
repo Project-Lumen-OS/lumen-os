@@ -8,7 +8,7 @@ import org.gradle.api.plugins.BasePlugin
 
 /**
  * `lumen.pipeline`: the tasks of the root build. `./gradlew tasks --group lumen` shows the few commands that a developer needs.
- * Beside them there are the tree guards and the host tests. The steps of a release are the tasks of [ReleasePlugin].
+ * Beside them there are the tree guards and the host tests. The steps of a release are tasks of the project release.
  */
 class PipelinePlugin : Plugin<Project> {
     override fun apply(p: Project) {

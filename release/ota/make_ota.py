@@ -13,7 +13,7 @@ Which model, which rules (tools/release/README.md):
 - --device CODENAME: a model with the table [ota] (HB, X50 line, RS models): wire id, super group, VABC, signature size, scanner,
   tags and channels come from the registry and ota.conf (section --device).
 delta_generator of Android comes from $DELTA_GENERATOR, PATH or the input ota-tools of the build (ota_tools.py).
-It never sees a private key: the signing computer signs two 32-byte hashes (tools/release/signature.py asks for it) and 'finish'
+It never sees a private key: the signing computer signs two 32-byte hashes (tools/sign) and 'finish'
 inserts them.
 
 Payload (both): --partition_names=system --is_partial_update, major 2, minor 9 (this update_engine's
@@ -371,7 +371,7 @@ def device_unsigned(a):
                 if not a.old_published:
                     raise
                 # a release built from an older tree: this tree's scanner may refuse its files, its signed
-                # SHA256SUMS proves it is the image that release published (tools/release/delta.py source)
+                # SHA256SUMS proves it is the image that release published (releaseDelta)
                 ota_conf.published(dev, a.old, a.old_published)
                 print(f"--old: this tree's public-image check refused it ({str(e)[:160]}...); it is the published image "
                       f"of {a.old_published} (signature verified)", flush=True)

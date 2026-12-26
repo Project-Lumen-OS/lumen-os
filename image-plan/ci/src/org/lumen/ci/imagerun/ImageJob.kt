@@ -232,6 +232,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     private fun standIn() {
         need(inputs.rehearsal, "a stand-in only in a rehearsal")
         if (options["imageOrder"] != null) return standInOrder()
+        if (options["imageStage"] != null) return standInStage()
         val place = Files.createDirectories(module.resolve(IMAGES).resolve(image.model))
         val file = place.resolve(IMAGE_FILE)
         Files.writeString(file, "neutral bytes for ${image.model}\n")
@@ -246,6 +247,19 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val draft = Files.writeString(Files.createDirectories(order.resolve("objects")).resolve("draft"), file)
         Files.move(draft, draft.resolveSibling(look(draft).sha256))
         Files.writeString(Files.createDirectory(order.resolve(image.model)).resolve("order.tsv"), "neutral order of ${image.model} ${image.made["version"]}\n")
+    }
+
+    /** The same of the task releaseStage: it says what it was started with and publishes nothing. The first start of a stage that the file `waits-<stage>` of the releases names waits for a signature. */
+    private fun standInStage() {
+        val stage = stageName()
+        val releases = Path.of(env.getValue("LUMEN_RELEASES"))
+        val place = releases.resolve(env.getValue("IMAGES"))
+        val waits = Files.deleteIfExists(releases.resolve("waits-$stage"))
+        val images = Files.list(place.resolve("images")).use { all -> all.map { "${it.fileName}" }.sorted().toList() }
+        say("STAGE $stage ${if (waits) "waits" else "done"}: ${Files.readString(place.resolve(MODELS)).trim().replace(Regex("[\\t\\n]"), " ")}, images ${images.joinToString(" ")}")
+        Files.writeString(work.resolve("stage.md"), if (waits) "* waits for the signature\n" else "* done\n")
+        if (waits) { Files.writeString(work.resolve("stage.waits"), "neutral\n"); refuse("this stage waits for a signature") }
+        Files.deleteIfExists(work.resolve("stage.waits"))
     }
 
     private fun check() {
@@ -267,7 +281,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
 
     /**
      * The gate of one stage of a release. It asks who has let the stage go, see [Approval], whether these images could go out today, and whether this computer has what the
-     * stage needs. Then it marks the approval as used, and the programs of the release go on from here, see release.sh. A refusal has used nothing.
+     * stage needs. Then it marks the approval as used, and releaseStage goes on from here, see release.sh. A refusal has used nothing.
      */
     private fun stage(): List<String> {
         val stage = stageName()
@@ -287,7 +301,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         return listOf("approved by $who", "${images.size} images")
     }
 
-    /** The accepted images as wave.py takes them: images/<model>/system.img with the summary.tsv of each. */
+    /** The accepted images as the queue of a release takes them: images/<model>/system.img with the summary.tsv of each. */
     private fun lay(images: Map<String, Accepted>, place: Path) {
         for ((name, one) in images) {
             val to = Files.createDirectories(place.resolve("images").resolve(name))
@@ -315,7 +329,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     }
 
     private companion object {
-        /** Which models these images are of and their versions, for stage.py. */
+        /** Which models these images are of and their versions, for releaseStage. */
         const val MODELS = "models.tsv"
     }
 }

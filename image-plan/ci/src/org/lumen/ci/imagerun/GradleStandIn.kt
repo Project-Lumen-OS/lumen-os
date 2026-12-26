@@ -20,6 +20,8 @@ fun main(args: Array<String>) {
         when (name) {
             "matrixCheck" -> println("MATRIX CHECK stands in the build and is no job of this one")
             "fetchInputs+apps+gmsProps" -> apps(module)
+            // The one step of the project release that a rehearsal does for real. Its answer comes from the neutral signer.
+            "release:signedFiles" -> releaseStep("signedFiles", options)
             "signOrder" -> job("imageStandIn", mapOf("imageModel" to "${options["model"]}", "imageOrder" to "yes"))
             "image" -> { apps(module); job("imageStandIn", mapOf("imageModel" to "${options["model"]}")) }
             else -> job(name, options)
@@ -28,6 +30,16 @@ fun main(args: Array<String>) {
         System.err.println(refused.message)
         exitProcess(1)
     }
+}
+
+/** As ToolTask of build-logic starts it. This program is compiled without the project release, and imageRunTest gives it its classes. */
+private fun releaseStep(name: String, options: Map<String, String>) {
+    @Suppress("UNCHECKED_CAST")
+    val steps = Class.forName("org.lumen.release.publish.ReleaseSteps").getDeclaredConstructor().newInstance() as java.util.function.BiFunction<java.io.File, List<String>, List<String>>
+    val wrong = steps.apply(Path.of("").toAbsolutePath().toFile(), listOf(name) + options.map { "${it.key}=${it.value}" })
+    if (wrong.isEmpty()) return
+    wrong.forEach(System.err::println)
+    exitProcess(1)
 }
 
 /** What `apps` would leave, one neutral package. */

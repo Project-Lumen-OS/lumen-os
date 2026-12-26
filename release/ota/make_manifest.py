@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """make_manifest.py: write a model's update manifest on the build computer, unsigned. It has no key: the signing computer signs the exact bytes
-(tools/release/signature.py, tools/sign). One program for every update_engine model (tools/release/README.md): one package reader, one
+(tools/sign). One program for every update_engine model (tools/release/README.md): one package reader, one
 writer; the checks and the defaults come from the model.
 
     make_manifest.py --version 1.1.0 --version-code 1010099 --build-id lumen-1.1.0-20261225 \\

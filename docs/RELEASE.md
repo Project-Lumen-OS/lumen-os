@@ -13,11 +13,11 @@ The packages are signed before the image is packed, not behind it: `signOrder` s
 | release | the files, the sums and the notes on GitHub, then the channels by which installed systems hear of them, and for a stable its stable channel | works, below |
 | live-catalogue | Lumen OS Live offers the version for the stocks that it may start | works, `liveCatalogue` below |
 
-There are two doors to the same programs: the tasks below on one computer, and the buttons `image` and `release` on GitHub ([CI.md](CI.md)). The second one is not connected yet.
+There are two doors to the same steps: the tasks below on one computer, and the buttons `image` and `release` on GitHub ([CI.md](CI.md)). The second one is not connected yet.
 
 ## From the signed images to the publication
 
-One computer takes the signed images of all models that get a beta through these steps. It goes as far as each model gets, and goes on from there when it is started again. The programs behind the tasks and every step are described in [tools/release/README.md](../tools/release/README.md).
+One computer takes the signed images of all models that get a beta through these steps. It goes as far as each model gets, and goes on from there when it is started again. Every step is described in [tools/release/README.md](../tools/release/README.md).
 
 ```sh
 ./gradlew doctor -Prelease=true                                  # what this computer lacks for a release

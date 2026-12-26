@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """image_tree.py: the names and the files of a finished system image, erofs by dump.erofs or ext4 by debugfs (both read only, no
-mount), for image_policy.py, check_finished.py and tools/release/build_info.py."""
+mount), for image_policy.py and check_finished.py."""
 import os
 import re
 import stat

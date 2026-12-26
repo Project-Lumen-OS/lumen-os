@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """payload_wire.py: the protobuf wire format of an update payload manifest read without a schema (fields, varints,
 PartitionInfo, the dynamic partition metadata), and the image digest it is checked against. One reader for the OTA
-tools (check_payload.py, make_manifest.py, check_release_assets.py) and tools/release/delta.py."""
+tools (check_payload.py, make_manifest.py, check_release_assets.py)."""
 import hashlib
 import struct
 

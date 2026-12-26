@@ -5,5 +5,5 @@
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 table=${RUNNER_TEMP:?}/known.tsv
-GH_TOKEN=${TOKEN:-} python3 -B tools/release/known.py "$table" || env -u GH_TOKEN python3 -B tools/release/known.py "$table"
+GH_TOKEN=${TOKEN:-} ./image-plan/ci/step.sh :release:releaseKnown "-Pto=$table"
 echo "LUMEN_KNOWN_RELEASES=$table" >> "${GITHUB_ENV:?}"

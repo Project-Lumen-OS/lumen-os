@@ -10,7 +10,7 @@ import org.lumen.imageplan.imageanswers.RecordVersion
 import org.lumen.models.Mark
 
 /**
- * One version of a model as GitHub has it, see tools/release/known.py. A release is for all stocks of its model. One that is not [out] any more was withdrawn or
+ * One version of a model as GitHub has it, see Known.kt of the project release. A release is for all stocks of its model. One that is not [out] any more was withdrawn or
  * tidied away, and keeps its number: somebody may still run it.
  */
 internal data class KnownRelease(val tag: String, val model: String, val version: String, val out: Boolean)

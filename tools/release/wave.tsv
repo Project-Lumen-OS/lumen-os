@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# tools/release/wave.tsv: the next beta of each model, one row for each model that gets one. Read by naming.py (which releases are
-# Lumen OS Live alone, so model.py, the kit and the title know it), notes.py (what is new for a model) and wave.py (the queue).
+# tools/release/wave.tsv: the next beta of each model, one row for each model that gets one. The class Wave reads it: which releases are
+# Lumen OS Live alone, what is new for a model in its notes, and in which order releaseRun takes them (README.md).
 #   model     its name in the registry
 #   last      its newest published beta, - for none
 #   day       the day on which that beta was published (UTC), - for none: a note that is younger is new for the model
@@ -9,7 +9,7 @@
 #             model of the registry with updates: such a release has no channel file, and nobody installs it for good
 #   group     the order of publication: the groups one after the other, and Lumen OS Live gets its new list after each
 #   decision  open, or the word of the decision that releases this row. The same word stands in `candidates` of
-#             devices/<model>/model.toml (wave.py candidates prints those lines). wave.py lets no model with the word open go
+#             devices/<model>/model.toml (releaseCheck prints what is missing there). No model with the word open goes out
 # model	last	day	next	way	group	decision
 g0111	1.0.10-beta35	2026-12-19	1.0.10-beta36	ota	1	owner-20261225
 g0100	1.0.10-beta35	2026-12-19	1.0.10-beta36	ota	2	owner-20261225

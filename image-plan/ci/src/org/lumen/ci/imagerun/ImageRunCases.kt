@@ -83,7 +83,7 @@ private fun rules(admitted: Set<String> = emptySet()) = Rules(planner, emptyMap(
 private fun stocks(model: String) = registry.profiles.getValue(model).versions
 /** The same ones by their row in live-starts.tsv: with one, and without. */
 private fun live(model: String) = stocks(model).partition { Way.LIVE in waysOf(planner, starts, registry.model(model), it) }
-/** One version as known.py has it. */
+/** One version as releaseKnown has it. */
 private fun release(tag: String, model: String, state: String = "out") = listOf(tag, model, Regex("[0-9]+\\.[0-9]+\\.[0-9]+.*").find(tag)!!.value, state).joinToString("\t")
 private fun plan(raw: String, given: NeutralInputs, admitted: Set<String> = emptySet()) = planImages(rules(admitted), read(raw), given, run)
 private fun ImagePlan.names() = images.map { it.model }.toSet()
@@ -697,8 +697,9 @@ private fun realAnswers() {
 
 /** Every task that a job starts is one of this build, under the name with which the job starts it. A rehearsal with neutral files would not see that: it starts no Gradle. */
 private fun calls() {
-    val named = Regex("step\\.sh (:[\\w:-]+)").findAll(workflowText + stageText + releaseText).map { it.groupValues[1] }.toSet()
-    check(named.size > 5)
+    val scripts = Files.list(module.resolve("ci")).use { it.toList() }.filter { "$it".endsWith(".sh") }.joinToString("") { file -> Files.readAllLines(file).filterNot { it.startsWith("#") }.joinToString("\n", postfix = "\n") }
+    val named = Regex("(?:step\\.sh |call=\\()(:[\\w:-]+)").findAll(workflowText + stageText + releaseText + scripts).map { it.groupValues[1] }.toSet()
+    check(named.size > 5 && listOf(":release:releaseKnown", ":release:releaseStage", ":release:signedFiles").all(named::contains))
     val started = named + SHARED_CALL + IMAGE_CALL + ORDER_CALL
     val unknown = started - tasks
     check(unknown.isEmpty()) { "no task of this build: $unknown" }
@@ -937,8 +938,7 @@ private fun graphRelease() {
     out.said("IMAGE APPROVED ota by ${LocalRunner.OWNER.login}")
     // The release has the image that the report has accepted. Only what publishes gets the token.
     val first = "g0082"
-    out.said("STAGE take done without a token: g0082 1.0.10-beta1, images $first")
-    for (stage in Approval.STAGES.drop(1)) out.said("STAGE $stage done with a token: g0082 1.0.10-beta1, images $first")
+    for (stage in Approval.STAGES) out.said("STAGE $stage done: g0082 1.0.10-beta1, images $first")
     val laid = Files.list(root.resolve("releases")).use { it.toList() }.single().resolve("images/$first")
     val accepted = root.resolve("artifacts-1/accepted")
     same(filesOf(laid).mapValues { look(it.value).sha256 }, Table.read("imageaccepted-v1", accepted.resolve("accepted.tsv")).all("image", 4).first { it[0] == first }.let { mapOf("summary.tsv" to it[3], IMAGE_FILE to it[1]) })

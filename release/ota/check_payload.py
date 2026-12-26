@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """check_payload.py: check a model's unsigned OTA payload on the build computer, before the signing computer is asked for the
-signatures of its two digests (tools/release/signature.py, tools/sign). It has no key and signs nothing. One program for every
+signatures of its two digests (tools/sign). It has no key and signs nothing. One program for every
 update_engine model (tools/release/README.md): the checks come from the model.
 
     check_payload.py DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img]                the Z9X (no ota.conf)

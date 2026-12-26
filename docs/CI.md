@@ -93,7 +93,7 @@ The form has these fields:
 
 A job depends only on the commit, the plan and the artifacts before it. So **Re-run failed jobs** makes just what failed, for as long as GitHub keeps the artifacts (14 days). For another commit use `repeat`.
 
-For a beta or a stable `plan` also asks GitHub whether `check` of this commit ended well on `main`, and which versions of each model are out ([known.py](../tools/release/known.py)). The version of an image has to be the next one, and its code above all of them. A version that was withdrawn keeps its number.
+For a beta or a stable `plan` also asks GitHub whether `check` of this commit ended well on `main`, and which versions of each model are out (`releaseKnown`). The version of an image has to be the next one, and its code above all of them. A version that was withdrawn keeps its number.
 
 ## Signatures
 
@@ -120,7 +120,7 @@ The report of a beta or a stable ends with one word, `<run>.<40 signs of a diges
 | `ota` | offers them to installed systems. A stable goes to its beta channel first and then to the stable one | the signature of the stable channel |
 | `live-catalogue` | makes the lists of Lumen OS Live out of what is out now | their signature |
 
-These are the programs of [tools/release](../tools/release/README.md), the same ones that a person starts by hand ([RELEASE.md](RELEASE.md)). A stage that only waits for a signature gives its approval back and ends. Start `signer.jar` there, and then the form `stage` of the private repository with the same number, or `release` again: it goes on where it was.
+These are the steps of [tools/release](../tools/release/README.md), the same ones that a person starts by hand ([RELEASE.md](RELEASE.md)). A stage that only waits for a signature gives its approval back and ends. Start `signer.jar` there, and then the form `stage` of the private repository with the same number, or `release` again: it goes on where it was.
 
 A stage on the computer that publishes believes nothing that it is told. It asks the public API, and goes on only if
 
@@ -142,4 +142,4 @@ A stable follows a published beta of the same model, its code is above every kno
 ./gradlew :image-plan:imageRehearsal '-PimageForm={"models":"g0111"}' [-PimageReal=yes] [-PimageReleaseToo=yes]
 ```
 
-`imageRunTest` presses both buttons and runs the gate of every stage with neutral files, also with wrong approvals and without a signature. The programs behind the gate have tests of their own, `./gradlew suite-release-stage` and those beside it. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.
+`imageRunTest` presses both buttons and runs the gate of every stage with neutral files, also with wrong approvals and without a signature. The steps behind the gate have tests of their own, `./gradlew :release:check`. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.
