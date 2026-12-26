@@ -11,6 +11,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.Screen;
 import org.lumen.projector.ak.AkSteps;
+import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.FocusEvents;
 import org.robolectric.Robolectric;
 import org.robolectric.android.controller.ActivityController;
@@ -26,8 +27,12 @@ public final class FitGuideTest extends Mt9681Evening {
         settle();
     }
 
-    private void open() {
+    private void open() { open(true); }
+
+    /** {@code keystone}: the user has the keystone after a move on. */
+    private void open(boolean keystone) {
         on("g0111");
+        FakeVendor.answers("getAccTriggerAK", keystone ? 1 : 0);
         Screen.show(app, Screen.HOME);
         window = Robolectric.buildActivity(FitGuideActivity.class).setup();
         settle();
@@ -65,6 +70,18 @@ public final class FitGuideTest extends Mt9681Evening {
         assertThat(sent()).containsExactly("temporarySwitchTrigger 0,0");
         press(OK);
         assertThat(sent()).isEmpty();
+    }
+
+    /** The page and the start after it switch on what is owed, and so does a process that died under the window. */
+    @Test public void aKeystoneThatTheUserHasOffStaysOff() {
+        open(false);
+        assertThat(GeometryOwed.moveAkPaused()).isFalse();
+        press(BACK);
+        assertThat(sent()).containsExactly("temporarySwitchTrigger 0,0");
+        open(true);
+        assertThat(GeometryOwed.moveAkPaused()).isTrue();
+        press(BACK);
+        assertThat(GeometryOwed.moveAkPaused()).isFalse();
     }
 
     /** The vendor asks for it in the middle of a fit, a MIRA by its row. */

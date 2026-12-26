@@ -22,6 +22,8 @@ import org.lumen.projector.ui.ToolActivity;
  */
 public final class FitGuideActivity extends ToolActivity {
     private boolean open;
+    /** The user has the keystone after a move on, so its end is owed: a pause of one that is off must not switch it on. "lumen-hal". */
+    private boolean paused;
 
     /** Any thread. */
     public static void open(Context app) {
@@ -37,7 +39,8 @@ public final class FitGuideActivity extends ToolActivity {
         setContentView(new CurtainAlignView(this, () -> close(true), () -> close(false)));
         open = true;
         HalThread.post("screen fit hint", g -> {
-            GeometryOwed.pauseMoveAk(GeometryOwed.MOVE_AK);
+            paused = GeometryOwed.moveAkPaused() || g.geometry.moveAk();
+            if (paused) GeometryOwed.pauseMoveAk(GeometryOwed.MOVE_AK);
             g.geometry.moveAkTriggerSet(false);
         });
     }
@@ -48,7 +51,8 @@ public final class FitGuideActivity extends ToolActivity {
         finish();
         HalThread.post("screen fit hint", g -> {
             try {
-                GeometryOwed.resumeMoveAk(GeometryOwed.MOVE_AK, g.geometry::moveAkTriggerReset);
+                if (paused) GeometryOwed.resumeMoveAk(GeometryOwed.MOVE_AK, g.geometry::moveAkTriggerReset);
+                else g.geometry.moveAkTriggerReset();
             } finally {
                 if (goOn) MenuHost.halThread().execute(FitGuideActivity::goOn);
             }
