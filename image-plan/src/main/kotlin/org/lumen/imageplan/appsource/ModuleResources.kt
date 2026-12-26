@@ -9,7 +9,8 @@ package org.lumen.imageplan.appsource
  * begin so, as `"lumen_signal_" + key` does. Colours, sizes and styles in `values` always stay, and so do the classes of a module.
  */
 internal object ModuleResources {
-    private val entry = Regex("[ \\t]*<(string-array|string|plurals)(?=\\s)[^>]*?\\bname=\"([^\"]+)\"[^>]*?(?:/>|>.*?</\\1>)[ \\t]*\\n?", RegexOption.DOT_MATCHES_ALL)
+    /** A text in a table of `res/values`: its element, its name. */
+    val entry = Regex("[ \\t]*<(string-array|string|plurals)(?=\\s)[^>]*?\\bname=\"([^\"]+)\"[^>]*?(?:/>|>.*?</\\1>)[ \\t]*\\n?", RegexOption.DOT_MATCHES_ALL)
     private val word = Regex("\\blumen_\\w+")
     private val group = Regex("\"(lumen_\\w*)\"(\\s*\\+)?")
     private val readable = setOf("java", "xml", "json", "tsv", "txt", "conf", "js", "html")

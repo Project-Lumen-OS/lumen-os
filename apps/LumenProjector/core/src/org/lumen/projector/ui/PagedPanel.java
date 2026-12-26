@@ -25,7 +25,7 @@ import org.lumen.ui.theme.Ui;
  *
  * Usage (main thread):
  * <pre>
- *   Page root = new Page(ctx.getString(R.string.panel_title));
+ *   Page root = new Page(title);
  *   root.add(new HeaderRow(ctx, "Picture"));
  *   ChoiceRow mode = root.add(new ChoiceRow(ctx, "Picture mode", labels, (row, i) -> ...));
  *   PagedPanel p = new PagedPanel(root);

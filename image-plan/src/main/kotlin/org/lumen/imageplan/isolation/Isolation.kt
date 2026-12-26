@@ -42,7 +42,8 @@ internal interface Side {
  * * [SystemParts]: the programs that ask for a capability or serve one vendor interface, and the kernel module for the kernel of the stock,
  * * [VendorParts]: the adapter of the vendor interface and the table of its codes,
  * * [Packages]: the apps themselves,
- * * [BaseParts]: what the image keeps of its base and others do not.
+ * * [BaseParts]: what the image keeps of its base and others do not,
+ * * [Leftovers]: the texts and pictures that no app names.
  *
  * No side has a list of models. What the build of an app refuses by itself is asked here once more of the finished sources, so a fault in the build shows too.
  */
@@ -79,7 +80,7 @@ internal class Isolation(private val images: List<ModelImage>, private val sides
             }
             if (images.isEmpty()) throw IllegalArgumentException("no model has a plan")
             val parts = AppParts(Checkout(root, listOf("apps", "devices", "vendors"), listOf("apps/sdk", "apps/third_party")), images)
-            return Isolation(images, listOf(parts, Sisters(parts, images), SystemParts(read, list, images), VendorParts(list, images), Packages(), BaseParts(read)))
+            return Isolation(images, listOf(parts, Sisters(parts, images), SystemParts(read, list, images), VendorParts(list, images), Packages(), BaseParts(read), Leftovers(packages)))
         }
     }
 }

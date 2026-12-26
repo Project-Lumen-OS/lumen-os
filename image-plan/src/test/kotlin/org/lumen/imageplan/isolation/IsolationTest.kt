@@ -86,7 +86,11 @@ private class Built(private val top: Path, private val trees: Path, private val 
 
     fun lose(id: String, name: String) = edit(list(id), row(id, name) + "\n", "")
     /** The app of [id] has the file [name] of the app of [from] too. */
-    fun give(id: String, from: String, name: String, change: (String) -> String = { it }) { Files.writeString(list(id), Files.readString(list(id)) + change(row(from, name)) + "\n") }
+    fun give(id: String, from: String, name: String, change: (String) -> String = { it }) {
+        val row = change(row(from, name))
+        Files.writeString(list(id), Files.readString(list(id)) + row + "\n")
+        trees.resolve("P-$id/${row.substringBefore('\t')}").let { file -> if (Files.notExists(file)) { Files.createDirectories(file.parent); Files.writeString(file, "given") } }
+    }
     /** The file is from another place. */
     fun move(id: String, name: String, origin: String) = row(id, name).let { edit(list(id), it, it.substringBeforeLast('\t') + "\t" + origin) }
     fun screen(id: String, old: String, new: String) = edit(trees.resolve("P-$id/AndroidManifest.xml"), old, new)
@@ -178,6 +182,18 @@ private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
         }
         // An app of the base that one recipe keeps has no reason in the files of any model.
         named(foreign("m2", "the part of the base app/Camera (Camera)", "$LEFT, which keeps it for the recipe r-m2") + NOBODY) { write(LEFT, left("app/Camera\tr-m2", "${vndk(30)}\tr-m3", "${vndk(34)}\tr-m1 r-m2")) }
+    },
+    "leftover" to {
+        val texts = "$CORE/res/values/words.xml"
+        val app = "$CORE/src/org/lumen/p/App.java"
+        fun words(vararg names: String) = names.joinToString("", "<resources>\n", "</resources>\n") { "    <string name=\"$it\">$it</string>\n" }
+        // All three apps have the text and the picture. Each is named once, and a word of the class of Android is another one.
+        val old = foreign("m1", "the resource string/old_note (named by nobody)", "$texts in P-m1") + NOBODY
+        val both = mapOf(texts to words("note", "old_note"), "$CORE/res/drawable/dot.xml" to "<vector/>", app to "R.string.note android.R.string.old_note")
+        named(old, foreign("m1", "the resource drawable/dot (named by nobody)", "$CORE/res/drawable/dot.xml in P-m1"), more = both)
+        // Every way to name one: an own text that stands for it, the whole name in quotes in another app, its beginning, its end, a table.
+        for (how in listOf("$CORE/res/layout/page.xml" to "<a b=\"@string/old_note\" c=\"@drawable/dot\"/>", "vendors/v/hal/b/src/org/lumen/h/B.java" to "text(\"old_note\")", "vendors/v/hal/a/src/org/lumen/h/A.java" to "text(\"old_\" + what)",
+            "vendors/v/hal/a/src/org/lumen/h/A.java" to "text(what + \"_note\")", "$CORE/assets/rows.tsv" to "row\told_note\n")) named(more = mapOf(texts to words("note", "old_note"), app to "R.string.note R.layout.page R.drawable.dot", "$CORE/res/drawable/dot.xml" to "<vector/>", how))
     },
     "package" to {
         named(missing("m3", "the package Other (Other)") + "its list apps has it", foreign("m3", "the package Proj (Proj)", "the package P-m3") + NOBODY) { model("m3", "apps = 'Proj'", "apps = 'Other'") }

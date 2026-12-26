@@ -22,7 +22,6 @@
     <string name="p6_card_eco_on">Power saving is on</string>
     <string name="p6_card_eco_off">Power saving is off</string>
     <!-- quick panel: picture modes of the Play 6 (plan 1.4) -->
-    <string name="p6_pm_custom">@string/lumen_custom</string>
     <string name="p6_pic_game_hint">Game mode sets the picture. Turn game mode off to choose another picture mode.</string>
     <!-- notices of game mode Auto on HDMI (t18, game/GameMode): Auto turned game mode on by itself for a console
          (the console's CEC name below it when known, wording as the Z9X game_cue_title), and off again once the

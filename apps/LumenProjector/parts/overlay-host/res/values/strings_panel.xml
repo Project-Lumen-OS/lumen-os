@@ -3,14 +3,8 @@
      values-<lang>/strings_panel.xml. Prefix every name with "panel_".
      All wording is ours. -->
 <resources>
-    <string name="panel_title">@string/lumen_quick_settings</string>
 
     <!-- common values / buttons -->
-    <string name="panel_off">@string/lumen_off</string>
-    <string name="panel_auto">@string/lumen_auto_short</string>
-    <string name="panel_low">@string/lumen_low</string>
-    <string name="panel_medium">@string/lumen_medium</string>
-    <string name="panel_high">@string/lumen_high</string>
     <string name="panel_switch">@string/lumen_switch</string>
     <string name="panel_reset">@string/lumen_reset</string>
     <string name="panel_turn_on">@string/lumen_turn_on</string>
@@ -30,8 +24,6 @@
 
     <!-- picture -->
     <string name="panel_picture_mode">@string/lumen_picture_mode</string>
-    <string name="panel_pm_standard">@string/lumen_standard</string>
-    <string name="panel_pm_office">@string/lumen_office</string>
     <string name="panel_pm_performance">@string/lumen_performance</string>
     <string name="panel_pm_performance_msg">Make sure the vents are not blocked and the room is not warmer than 25 °C. Do not use this mode for a long time.</string>
     <string name="panel_lamp">@string/lumen_brightness</string>
@@ -43,9 +35,6 @@
     <string name="panel_ultra120_hdmi">Not available for an HDMI input. Use the game mode</string>
     <string name="panel_ultra120_refused">Ultra 120 Hz is not available for this content</string>
     <string name="panel_game_hdmi_only">Available only while an HDMI input is shown</string>
-    <string name="panel_pq_brightness">@string/lumen_brightness</string>
-    <string name="panel_pq_contrast">@string/lumen_contrast</string>
-    <string name="panel_pq_saturation">@string/lumen_saturation</string>
     <string name="panel_color_temp">@string/lumen_color_temperature</string>
     <string name="panel_picture_reset">@string/lumen_reset_picture_settings</string>
     <string name="panel_picture_reset_msg">Brightness, contrast, saturation and sharpness go back to their defaults. Continue?</string>
