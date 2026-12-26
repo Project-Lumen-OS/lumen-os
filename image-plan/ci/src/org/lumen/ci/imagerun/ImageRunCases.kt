@@ -497,7 +497,7 @@ private fun room() {
         many.free = now
         many.job("imageInputs", "imageModels" to models, "imageBatch" to "1")
         val calls = (1..2).map { Files.readAllLines(many.root.resolve("work/calls/$it/image.args")) }.associateBy { call -> call.single { it.startsWith("-Pmodels=") }.substringAfter('=') }
-        val shop = calls.getValue("g0063,g0111,g0155").run { check("-PimagesTogether=${maxOf(1, together)}" in this) { "$this" }; singleOrNull { it.startsWith("-PimagesIn=") }?.substringAfter('=')?.let(Path::of) }
+        val shop = calls.getValue("g0111,g0063,g0155").run { check("-PimagesTogether=${maxOf(1, together)}" in this) { "$this" }; singleOrNull { it.startsWith("-PimagesIn=") }?.substringAfter('=')?.let(Path::of) }
         check((shop != null) == (together > 0) && shop?.let { it.parent == tmpfs && Files.getPosixFilePermissions(it).size == 3 } != false) { "$now: $shop" }
         check(calls.getValue("g0058").let { call -> "-PimagesTogether=1" in call && call.none { it.startsWith("-PimagesIn=") } }) { "$calls" }
         same(Table.read("hostroom-v2", many.state.resolve("room/77.1.tsv")).run { one("memory").toLong() to one("disk").toLong() }, (if (together > 0) inMemory(together).memoryMib else IMAGE_DEMAND.memoryMib) to disk)
