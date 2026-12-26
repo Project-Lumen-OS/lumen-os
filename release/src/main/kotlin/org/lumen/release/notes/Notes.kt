@@ -24,6 +24,9 @@ import org.lumen.release.stockOrder
  * not older than this one: it had what the note changes. [whole] is the one model that the note is about if it is about nobody else, and [from] are the files of changes/ that it tells about.
  */
 class Note(val id: String, val day: LocalDate, val models: Set<String>, val whole: String?, val had: LocalDate?, val way: Way?, val from: List<String>, val text: Map<Language, String>, val short: Map<Language, String>?) {
+    /** The same one, but younger. */
+    fun since(day: LocalDate) = Note(id, day, models, whole, had, way, from, text, short)
+
     /** A first beta has nothing to compare with. It says what is inside, and what is told about this model alone. */
     fun isNewFor(release: NextRelease): Boolean = (way == null || way == release.way) &&
         if (release.day == null) whole == release.model else release.model in models && day > release.day && (had == null || had <= release.day)
@@ -61,15 +64,27 @@ class Notes private constructor(private val models: Models, private val wave: Wa
     /** The same as a file, out of which the channels of the updates take their words. */
     fun changelog(release: NextRelease): String = Json.Table(updater(release).entries.associate { (language, text) -> language.name.lowercase() to Json.Text(text) }).pretty(1) + "\n"
 
-    /** The files of changes/ among [changed] that have nothing new for anybody any more, once these are the next releases, and [source] without the notes about them. */
-    fun told(source: String, changed: Set<String>, next: List<NextRelease>): Pair<Set<String>, String> {
-        val (left, gone) = notes.partition { note -> next.any(note::isNewFor) }
+    /** What is left of [source] when everybody has been told, and the files of changes/ that are done with. */
+    class Told(val files: Set<String>, val source: String)
+
+    /**
+     * Takes out of [source] what has nothing new for anybody any more once [next] are the next releases, and names the files among [changed] that nothing speaks of any more. [released] has the ids of the
+     * notes that the last release of a model was made with. A note that has come on the day of that release and after its commit was told to nobody, so it gets the day after.
+     */
+    fun told(source: String, changed: Set<String>, next: List<NextRelease>, released: Map<String, Set<String>>): Told {
+        val late = notes.mapNotNull { note ->
+            next.filter { row -> row.day != null && row.model in note.models && note.day <= row.day && released[row.model]?.contains(note.id) == false && (note.way == null || note.way == row.way) }.maxOfOrNull { it.day!! }?.let { note.id to it.plusDays(1) }
+        }.toMap()
+        val (left, gone) = notes.map { note -> late[note.id]?.let(note::since) ?: note }.partition { note -> next.any(note::isNewFor) }
         val done = changed - left.flatMap { it.from }.toSet()
-        val blocks = source.split(Regex("(?m)^(?=\\[\\[note]]$)"))
         val ids = gone.map { it.id }.toSet()
-        // A comment above a note belongs to the one before it in this split, so only the lines of the note itself go.
-        val kept = blocks.map { block -> if (ID.find(block)?.groupValues?.get(1) !in ids || !block.startsWith("[[note]]")) block else block.lines().dropWhile { it.isNotBlank() && !it.startsWith("#") }.dropWhile { it.isBlank() }.joinToString("\n") }
-        return done to kept.joinToString("").lines().filterNot { line -> LEFT.matchEntire(line)?.let { it.groupValues[1] in done } == true }.joinToString("\n")
+        val text = source.split(Regex("(?m)^(?=\\[\\[note]]$)")).joinToString("") { block ->
+            val id = ID.find(block)?.groupValues?.get(1).takeIf { block.startsWith("[[note]]") }
+            // What stands behind a note and before the next one stays, such as a heading.
+            if (id in ids) block.lines().dropWhile { it.isNotBlank() && !it.startsWith("#") }.dropWhile { it.isBlank() }.joinToString("\n")
+            else late[id]?.let { DAY.replaceFirst(block, "day = \"$it\"") } ?: block
+        }
+        return Told(done, text.lines().filterNot { line -> LEFT.matchEntire(line)?.let { it.groupValues[1] in done } == true }.joinToString("\n"))
     }
 
     /** What is wrong with the source as a whole. [changed] are the names of the files in changes/. */
@@ -89,11 +104,14 @@ class Notes private constructor(private val models: Models, private val wave: Wa
         private const val UNTOLD = "left_out"
         /** Characters on the update screen. */
         private const val ROOM = 1400
+        /** The ids of the notes in [source], whatever else stands there: it may be from an older commit with other models. */
+        fun ids(source: String): Set<String> = source.split(Regex("(?m)^\\[\\[note]]$")).drop(1).mapNotNull { ID.find(it)?.groupValues?.get(1) }.toSet()
         /** The words of the checkout [root]. */
         fun of(root: Path, models: Models = Models.of(root), wave: Wave = Wave.read(Files.readString(root.resolve(Wave.FILE)))): Notes = read(Files.readString(root.resolve(FILE)), models, wave, Guides.of(root))
 
         private const val APP = "https://github.com/Project-Lumen-OS/lumen-installer/releases/latest"
         private val ID = Regex("(?m)^id = \"([^\"]+)\"$")
+        private val DAY = Regex("(?m)^day = \"[^\"]+\"$")
         private val LEFT = Regex("\"([^\"]+[.]md)\" = \".*\"")
         private val keys = setOf("id", "day", "for", "had", "way", "from", "en", "ru", "short")
         private val cyrillic = Regex("[а-яё]")

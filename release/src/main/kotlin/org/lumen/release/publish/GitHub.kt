@@ -63,6 +63,8 @@ class GitHub(val repository: String, private val token: String? = null, private 
         listed + tags().filter { it !in there && file(it, SUMS) != null }.mapNotNull(::release)
     }
     fun tags(): List<String> = every("tags").map { it.text("name") }
+    /** The commit of every tag, asked in a few questions for all of them. */
+    fun commits(): Map<String, String> = every("tags").associate { it.text("name") to it.table("commit").text("sha") }
     /** The commit that a tag is on, null without such a tag. */
     fun commitOf(tag: String): String? = read("git/ref/tags/$tag")?.table("object")?.text("sha")
     /** Whether the branch main has this commit. */

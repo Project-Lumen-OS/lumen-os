@@ -240,11 +240,27 @@ internal class Release(private val root: Path, private val given: Given, private
         if (rows.zip(wave.rows).all { (new, old) -> new === old }) return say("Nothing of the table is out yet")
         val changes = Changes(root)
         val source = root.resolve(Notes.FILE)
-        val (done, notes) = Notes.of(root, models, wave).told(Files.readString(source), changes.names.toSet(), rows)
-        changes.fold(done)
-        Files.writeString(source, notes)
+        // What a release has told stands in the notes of its own commit, and not in those of today.
+        val commits = hub().commits()
+        val written = HashMap<String, Set<String>>()
+        val released = rows.filter { it.last != null }.associate { row ->
+            val tag = "${models[row.model].slugs.first()}-${row.last}"
+            val commit = commits[tag] ?: throw Refused("GitHub has no tag $tag")
+            row.model to written.getOrPut(commit) { Notes.ids(before(commit, Notes.FILE)) }
+        }
+        val told = Notes.of(root, models, wave).told(Files.readString(source), changes.names.toSet(), rows, released)
+        changes.fold(told.files)
+        Files.writeString(source, told.source)
         write(rows)
-        say("${done.size} files of ${Changes.FOLDER} are in ${Changes.NEXT} now, ${changes.names.size - done.size} stay")
+        say("${told.files.size} files of ${Changes.FOLDER} are in ${Changes.NEXT} now, ${changes.names.size - told.files.size} stay")
+    }
+
+    /** The file [name] as it was at [commit]. */
+    private fun before(commit: String, name: String): String {
+        val git = ProcessBuilder("git", "show", "$commit:$name").directory(root.toFile()).redirectError(ProcessBuilder.Redirect.DISCARD).start()
+        val said = git.inputStream.use { it.readAllBytes() }.decodeToString()
+        need(git.waitFor() == 0) { "this clone does not have $name of $commit, get the whole history with git fetch --unshallow" }
+        return said
     }
 
     private fun prune() {
