@@ -61,10 +61,10 @@ public final class IdleOwner {
     /** The first start was seen (the log says once what Android had). */
     private static final String K_MIGRATED = "idle_migrated_v65";
 
-    /** ATV default sleep_timeout (24 h) and the 4 h the v6.2 defaults used for a forgotten screensaver. */
+    /** Android TV's default sleep_timeout (24 h), and the 4 h that Lumen has in its place for a forgotten screensaver. */
     private static final long ATV_DEFAULT_SLEEP_MS = 86_400_000L;
     static final long DEFAULT_TURN_OFF_MS = 14_400_000L;
-    /** The longest "Turn off after" choice (DreamSettings.SLEEP_MS); a stored "never" (-1) becomes it. */
+    /** The longest choice of the row "Standby after"; a stored "never" (-1) becomes it. */
     static final long LONGEST_TURN_OFF_MS = 86_400_000L;
     private static final long ENFORCE_DEBOUNCE_MS = 300;
 
@@ -127,19 +127,19 @@ public final class IdleOwner {
         return sUserOff;
     }
 
-    /** "Turn off after" of a running screensaver, ms (never -1 since the v6.5 review). Any thread. */
+    /** "Standby after" of a running screensaver, ms, always above 0. Any thread. */
     static long turnOffMs() {
         return sTurnOffMs;
     }
 
-    /** Quick panel: screensaver on / off. lumen-lamp thread (DreamSettings). */
+    /** The row Screensaver, on or off. "lumen-lamp" (DreamSettings). */
     static void setUserOff(boolean off) {
         sUserOff = off;
         try { prefs().edit().putBoolean(K_USER_OFF, off).commit(); } catch (Throwable t) { Log.w(TAG, "save: " + t); }
         enforce(off ? "screensaver turned off" : "screensaver turned on", true);
     }
 
-    /** Quick panel: "Turn off after". lumen-lamp thread (DreamSettings). */
+    /** The row "Standby after". "lumen-lamp" (DreamSettings). */
     static void setTurnOffMs(long ms) {
         if (ms <= 0) ms = LONGEST_TURN_OFF_MS;                  // no "never" (class comment)
         sTurnOffMs = ms;
@@ -220,7 +220,7 @@ public final class IdleOwner {
         try {
             ContentResolver cr = sApp.getContentResolver();
             SharedPreferences p = prefs();
-                        // 0. first start: the screensaver is on; Android's activate_on_sleep 0 is its default, no choice of the user
+            // 0. first start: the screensaver is on; Android's activate_on_sleep 0 is its default, no choice of the user
             if (!p.getBoolean(K_MIGRATED, false)) {
                 int aos = Settings.Secure.getInt(cr, ACTIVATE_ON_SLEEP, activateOnSleepDefault());
                 Log.i(TAG, "first start: " + ACTIVATE_ON_SLEEP + "=" + aos + ": screensaver on (default dream)");
@@ -329,8 +329,8 @@ public final class IdleOwner {
 
     /**
      * Main thread, once per process after the prefs are loaded: a screensaver that was already running
-     * when this process (re)started never sends ACTION_DREAMING_STARTED to it, so its "Turn off after"
-     * timer would never run (review 6.5): treat it as started now.
+     * when this process (re)started never sends ACTION_DREAMING_STARTED to it, so its "Standby after"
+     * timer would never run: treat it as started now.
      */
     private static void checkAlreadyDreaming() {
         if (sDreamStartedAt >= 0) return;                       // the broadcast came first

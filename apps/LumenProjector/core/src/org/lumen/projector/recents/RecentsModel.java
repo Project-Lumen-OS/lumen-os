@@ -30,7 +30,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Recent apps (speed spec 6.2): the task list, its filter, the app banners and the thumbnail of the app
+ * Recent apps: the task list, its filter, the app banners and the thumbnail of the app
  * just left.
  *
  * <b>Tasks</b>: ActivityTaskManager.getRecentTasks (REAL_GET_TASKS). TV has config_hasRecents=false, so
@@ -60,8 +60,8 @@ final class RecentsModel {
      * Banners are decoded for at most this density (Lumen OS 1.0.1, 4K UI at 640 dpi): a 320 dp banner is
      * then 960 px wide, still more than the 4K card (384 design px = 768 px, 830 focused), at about half
      * the memory of the 640 dpi decode (an xhdpi banner becomes 1280 x 720 ARGB = 3.7 MB there, up to
-     * {@value #MAX_CARDS} of them while Recents is open). And for at least xhdpi: the UI runs at the stock 240 dpi
-     * since 2026-11-30, where the hdpi copy (480 px) would replace the 640 px source the 1080p card was drawn from.
+     * {@value #MAX_CARDS} of them while Recents is open). And for at least xhdpi: the UI runs at the stock 240 dpi,
+     * where the hdpi copy (480 px) would replace the 640 px source the 1080p card was drawn from.
      */
     private static final int BANNER_MAX_DPI = DisplayMetrics.DENSITY_XXHIGH, BANNER_MIN_DPI = DisplayMetrics.DENSITY_XHIGH;
 

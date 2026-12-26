@@ -81,7 +81,7 @@ public final class DreamSettings {
     // =================================================================== on / off
 
     public static boolean isEnabled(Context c) {
-        if (IdleOwner.isUserOff()) return false;                // v6.5: our switch
+        if (IdleOwner.isUserOff()) return false;                // our switch, Android's own stays on
         int def = 1;
         try {
             int id = Resources.getSystem().getIdentifier("config_dreamsEnabledByDefault", "bool", "android");
@@ -100,7 +100,7 @@ public final class DreamSettings {
         final Context app = ctx.getApplicationContext();
         Screensaver.worker().post(() -> {
             try {
-                // v6.5: Android's screensaver_enabled stays 1 (IdleOwner); off = the blank standby dream
+                // Android's screensaver_enabled stays 1 (IdleOwner); off = the black StandbyIdleDream
                 IdleOwner.setUserOff(!on);
                 Log.i(TAG, "screensaver -> " + on);
             } catch (Throwable t) {
@@ -114,7 +114,7 @@ public final class DreamSettings {
 
     /** Our value ({@link IdleOwner#turnOffMs}); Secure sleep_timeout stays -1. */
     static void setSleepMs(Context ctx, long ms, Runnable done) {
-        if (ms < 60_000L || ms > 7L * 86_400_000L) return;      // v6.5 review: no "never" (-1)
+        if (ms < 60_000L || ms > 7L * 86_400_000L) return;      // there is no "never" (-1)
         final Context app = ctx.getApplicationContext();
         Screensaver.worker().post(() -> {
             try {

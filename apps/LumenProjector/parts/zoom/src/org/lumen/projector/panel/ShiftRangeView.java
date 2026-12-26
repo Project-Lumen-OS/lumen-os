@@ -23,7 +23,7 @@ import org.lumen.ui.theme.Ui;
  * LENS ({@link #show(LensSpot)}, the lens shift): the axes with their ticks (horizontal every 18 px, the reachable
  * 72 px bright, the rest at 30 %; vertical every 8 px, the reachable 96 px bright), the picture as a 290 x 166 frame
  * moved by the vendor's position (LensSpot: x * 72, y * 96). Lumen adds a faint dashed outline of the whole travel, so the
- * end is visible before the frame reaches it (tester 2026-11-14: no shift boundaries shown). The frame is white while the
+ * end is visible before the frame reaches it. The frame is white while the
  * vendor says that the lens moves and blue when it stands; without a position there is no frame at all.
  *
  * PICTURE ({@link #show(PictureSpot)}, the digital zoom and shift, the screen shift): the stock round grid

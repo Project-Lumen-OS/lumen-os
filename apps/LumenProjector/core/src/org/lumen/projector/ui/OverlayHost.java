@@ -427,7 +427,7 @@ public final class OverlayHost implements KeyTools.Host {
         try {
             // Not gated on isAttachedToWindow(): a view added but not yet traversed (a re-add over a new
             // panel) reports false while the window manager still holds it, and that left the card's window
-            // on screen for good (2026-11-07, "Sleep timer off" stuck in the corner).
+            // on screen for good ("Sleep timer off" stuck in the corner).
             if (v.getParent() != null || v.isAttachedToWindow()) wm.removeViewImmediate(v);
         } catch (IllegalArgumentException notAdded) {
             // not added: nothing to remove

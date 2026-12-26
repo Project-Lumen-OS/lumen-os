@@ -4,7 +4,7 @@
         <item name="android:windowBackground">@color/lumen_night_bg</item>
         <item name="android:colorAccent">@color/lumen_night_accent</item>
     </style>
-    <!-- v6.5 standby screen: opaque black, no title, no preview window, no animation -->
+    <!-- The screen of the standby: opaque black, no title, no preview window, no animation -->
     <style name="Theme.Lumen.Standby" parent="@android:style/Theme.DeviceDefault.NoActionBar.Fullscreen">
         <item name="android:windowBackground">@android:color/black</item>
         <item name="android:windowNoTitle">true</item>

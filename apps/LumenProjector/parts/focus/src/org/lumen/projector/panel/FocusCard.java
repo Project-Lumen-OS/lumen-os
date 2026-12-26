@@ -22,8 +22,8 @@ import org.lumen.ui.theme.Ui;
  * the stock's focus chart where the model has one.
  *
  * <p>Keys, as the stock FocusAdjust: LEFT and RIGHT move the lens while they are held, and turn the rings of the chart; the volume
- * keys pass; any other key stops the lens and closes. OK shows or hides the chart (a tester, 2026-11-27), and the bar says so. No
- * timer closes it, unlike the stock (3 s after the last key): that is meant (2026-11-28).
+ * keys pass; any other key stops the lens and closes. OK shows or hides the chart, and the bar says so. No
+ * timer closes it, unlike the stock (3 s after the last key): that is meant.
  */
 public final class FocusCard {
     /** The focus motor. */

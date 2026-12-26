@@ -46,7 +46,7 @@ import org.lumen.ui.theme.Ui;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * Recent apps screen (speed spec 6.3, Google TV look, Lumen tokens). Framework views only, built in
+ * The screen of the recent apps, in the look of Google TV. Framework views only, built in
  * code (no inflation): a 88 % black scrim (no blur: too much for the GPU of a projector), the title, a "Close all" pill
  * at the top right, and one horizontal row of 16:9 cards (384 x 216 design px, 16 px corners, 32 px gap)
  * with the app name and "now" / "N min ago" below.
@@ -425,7 +425,7 @@ final class RecentsView extends FrameLayout {
 
         @Override public boolean onKeyUp(int code, KeyEvent ev) {
             if (isOk(code)) {
-                // 2026-10-31: only the UP of a press whose DOWN this card got (never one begun in another window)
+                // only the UP of a press whose DOWN this card got (never one begun in another window)
                 boolean go = !longFired && !ev.isCanceled() && (ev.getFlags() & KeyEvent.FLAG_LONG_PRESS) == 0
                         && okDownTime != -1 && ev.getDownTime() == okDownTime;
                 longFired = false;

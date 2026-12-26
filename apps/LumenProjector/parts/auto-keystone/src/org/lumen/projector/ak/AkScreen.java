@@ -56,7 +56,7 @@ import org.lumen.ui.theme.Theme;
  * | 105   | result        | notice card (held back while the overlay is up)             | never        |
  * Values other than AK_Ui_Mode / AK_30w_Ui_Mode (Detect = env-monitor pattern, LCK = short-throw,
  * tilt-shift) are not rendered and not acked (returns false): we have no verified pattern for them.
- * KNOWN GAP (v6.1 requirements "AK Detect steps"): the vendor waits for an ack of 107 / 115 / 118
+ * KNOWN GAP: the vendor waits for an ack of 107 / 115 / 118
  * "AK_Ui_Mode_Detect" (ee1_doUserModeAutoKst.dis:1137-1150 for trigger 13, ee1_end.dis:318-322);
  * without it it times out after 5 s and takes its no-UI branch. Which trigger sends Detect is
  * UNVERIFIED (look for 'Detect' in the log of a projector). So that the white curtain of the
@@ -196,7 +196,7 @@ public final class AkScreen {
 
     /**
      * Main thread. true = handled (HalController skips its own handling).
-     * v6.5: during the lamp-only standby (AkHost.standby) nothing is shown or acked and
+     * During the lamp-only standby (AkHost.standby) nothing is shown or acked and
      * no notice card appears: the event is swallowed (an un-acked vendor AK times out), the overlay is
      * hidden if it was up; StandbyWatch re-checks the lamp (PowerUi focus listener).
      */

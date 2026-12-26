@@ -30,7 +30,7 @@ module    lumen-ui
 # the one HDMI port state (org.lumen.tvinput PortState) for the menu HDMI page and the Source key
 module    lumen-hdmiports
 module    lumen-source
-# the projector menu (quick panel D, All settings: the design notes). A model with a game menu adds lumen-gamemenu
+# the projector menu: the quick menu and All settings (apps/core/lumen-menu/README.md). A model with a game menu adds lumen-gamemenu
 module    lumen-menu
 # the statistics
 module    lumen-stats

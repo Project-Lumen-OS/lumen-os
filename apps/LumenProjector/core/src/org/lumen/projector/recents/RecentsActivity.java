@@ -25,7 +25,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Recent apps on LONG-PRESS HOME (speed spec 6, Lumen OS 1.0 decision).
+ * Recent apps on a long press of HOME.
  *
  * <b>Route</b> (no framework patch): Lineage's long-press HOME action SEARCH = launchAssistAction with
  * invocation_type 5 -> SearchManager.launchAssist -> SystemUI AssistManager.startAssistActivity, which

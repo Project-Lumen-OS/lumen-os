@@ -14,7 +14,7 @@ import org.lumen.projector.host.MenuParts;
 import java.util.Locale;
 
 /**
- * The owner of the shared projector menu on every projector (apps/core/lumen-menu): one MenuController (quick panel D) over
+ * The owner of the shared projector menu on every projector (apps/core/lumen-menu): one MenuController over
  * what the family puts into it ({@link MenuParts}: the projector under it, its own pages, its windows), built on first use and
  * again after a change of the language. A family with little memory lets it go with its last window. The values live beside it in
  * the one store of the process ({@link #store}), which needs no menu. The game menu, a module that only some models have

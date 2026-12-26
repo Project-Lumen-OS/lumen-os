@@ -39,7 +39,7 @@ import java.util.List;
  *   \"Digital zoom\" with the size as a number, or what moves the picture on the Position page); the quiet line also
  *   carries a short note (an end, a refusal, wait) while there is one,
  *   one row of key hints 72 px up (GuideZoomMoveView: a round key cap and a short word each).
- * The maintainer's keys stay (OK = test chart, hold OK = Size / Position); the screen only draws them. With one page there
+ * The keys are Lumen's own (OK = test chart, hold OK = Size / Position); the screen only draws them. With one page there
  * are no tabs, and where the volume keys change the size ({@link Pages#BOTH}) both are in use at once.
  * Right to left (Arabic): the tabs and the hint row follow the reading order; the dial, the pad and the edge arrows
  * stay as they are, because they stand for the remote's LEFT / RIGHT / UP / DOWN, which do not swap.
@@ -321,7 +321,7 @@ public final class ZoomStage extends FrameLayout {
     }
 
     /**
-     * The key row (the maintainer's keys): hold OK to the other page (where there is one), the arrows (zoom on Size, move on
+     * The key row: hold OK to the other page (where there is one), the arrows (zoom on Size, move on
      * Position) and the volume keys where they change the size, OK the test chart, the gear the reset.
      */
     private void showGuide() {

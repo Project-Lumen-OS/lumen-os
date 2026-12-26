@@ -35,7 +35,7 @@
     <uses-permission android:name="android.permission.START_ACTIVITIES_FROM_BACKGROUND" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
     <application>
-        <!-- Lumen OS 1.0: Recent apps on long-press HOME (speed spec 6). The ASSIST target of the
+        <!-- Recent apps on long-press HOME. The ASSIST target of the
              ASSISTANT role (invocation_type 5 = long-press HOME shows Recents; any other assist forwards
              to Lumen Home search). Translucent (the app just left stays visible for its thumbnail), own
              task, never in recents, no history, no relaunch on config changes. -->
@@ -77,7 +77,7 @@
                 <action android:name="org.lumen.projector.action.NOTIFY" />
             </intent-filter>
         </receiver>
-        <!-- v6.5 review: "is the lamp-only standby active?" for org.lumen.tvinput (call() only, method
+        <!-- "Is the lamp-only standby active?" for org.lumen.tvinput (call() only, method
              standby_state; the signature permission STANDBY_STATE is checked in call()). -->
         <provider
             android:name="org.lumen.projector.power.StandbyStateProvider"
