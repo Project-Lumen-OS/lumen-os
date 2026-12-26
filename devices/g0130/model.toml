@@ -59,14 +59,6 @@ layout = 'hb'
 blobs_set = 'hb-v61624-a'
 # the stock has a folder of settings for each model code, and Lumen OS Live asks whether that of the unit is there
 config_check = 'yes'
-stable_manifest = '{updates}/update-hb-nogms.json'
-stable_channel = 'hb-nogms'
-stable_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/{slug}-{version}/'
-stable_image = 'lumen-os-hb-{version}-nogms-system.img'
-# the beta channel on the same tag: the manifest the updater's Beta updates switch reads
-beta_manifest = '{updates}/update-hb-test.json'
-beta_channel = 'hb-test'
-beta_image = 'lumen-os-hb-{version}-nogms-system.img'
 # a G0148 on 6.16.24 is cross-flashed (6.16.24 has no G0148 config): the design notes
 'refused_G0148_v6.16.24_en' = 'This G0148 runs XGIMI firmware 6.16.24, which is made for other models. First put back its own XGIMI firmware 6.17.12, the guide shows how. Nothing was changed.'
 'refused_G0148_v6.16.24_ru' = 'На этом G0148 стоит прошивка XGIMI 6.16.24 от других моделей. Сначала верните родную прошивку XGIMI 6.17.12, это описано в инструкции. Ничего не изменилось.'

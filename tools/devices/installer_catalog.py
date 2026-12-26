@@ -90,8 +90,8 @@ certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say whi
                         catalog-v3.json only; --live DIR holds the live files (the index release): per file the serial
                         may not go back, changed rows need a newer one, the changed models are printed
     installer_catalog.py check FILE [--v2|--v3] [--from DIR]   FILE says the same as a fresh build (the serial aside)
-    installer_catalog.py sign FILE --key PK8        FILE.sig (RSA PKCS#1 v1.5 SHA-256, the list key)
-    installer_catalog.py verify FILE SIG CERT [--v2|--v3]   the signature and the strict format
+    installer_catalog.py verify FILE SIG CERT [--v2|--v3]   the signature (RSA PKCS#1 v1.5 SHA-256 with the key of the lists, which
+                                                    tools/release/catalogue.py asks the computer with the keys for) and the strict format
     installer_catalog.py show FILE                  one line per model and build
 --v2 / --v3 (or the file name catalog-v2.json / catalog-v3.json) reads FILE with the rules of that file.
 --from DIR reads a recorded snapshot (releases.json, files/<tag>/<name>, handover.json, readers.json, models.json) instead of
@@ -775,7 +775,7 @@ def sums_line(sums, name):
 def model_rows(devs):
     """the stock rows of each model: installer_index's supported entries, else the registry's versions"""
     rows = {}
-    for e in installer_index.build(serial=1)["models"]:
+    for e in installer_index.entries():
         if e["status"] == "supported":
             rows[e["model"]] = e
     return rows
@@ -1349,12 +1349,6 @@ def main(argv):
             print("installer_catalog: %s does NOT say what the releases say" % args[0])
             return 1
         print("installer_catalog: %s = the published releases (%d models)" % (args[0], len(got["models"])))
-        return 0
-    if cmd == "sign":
-        rc, out = openssl("dgst", "-sha256", "-sign", arg(args, "--key"), "-keyform", "DER", "-out", args[0] + ".sig", args[0])
-        if rc:
-            die("openssl sign failed: " + out.decode(errors="replace")[-300:])
-        print("installer_catalog: %s.sig" % args[0])
         return 0
     if cmd == "verify":
         f, sig, cert = args[0], args[1], args[2]

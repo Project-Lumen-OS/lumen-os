@@ -114,7 +114,7 @@ if first:
     # for the model (the registry and the in-trial installer's table, as the Installer's own list says it)
     sys.path.insert(0, "tools/devices")
     import installer_index
-    ent = [e for e in installer_index.build(serial=1)["models"] if e["model"] == model and e["status"] == "supported"]
+    ent = [e for e in installer_index.entries() if e["model"] == model and e["status"] == "supported"]
     if len(ent) != 1:
         sys.exit("no live %s and no supported Installer entry for %s: give LIVE_BETA=<file or URL of a beta channel file>" % (live, model))
     # an image whose line keeps its allow list under the name its blobs.conf gives lists its set there: taken only when

@@ -107,7 +107,7 @@ def versions(row):
     import installer_index
     d = devices.get(G, row["model"])
     start, good = [], []
-    for e in installer_index.build(serial=1)["models"]:
+    for e in installer_index.entries():
         if e["model"] in d["models"] and e["status"] == "supported":
             start += [s["version"] for s in e["stock"]]
             good += [s["version"] for s in e["stock"] if s["install"]]

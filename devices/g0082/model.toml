@@ -66,10 +66,6 @@ status = 'supported'
 profile = '{id}'
 layout = 'z9x'
 blobs_set = 'z9x-v61558-b'
-stable_manifest = '{updates}/update-public-nogms.json'
-stable_channel = 'public-nogms'
-stable_release = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/{slug}-{version}/'
-stable_image = 'lumen-os-{version}-nogms-system.img'
 certs = 'keys/public/ota.x509.pem keys/public/ota_next.x509.pem'
 
 [cast]

@@ -152,12 +152,12 @@ def files_cases(c, t):
         f = t / "sv" / name
         f.parent.mkdir(exist_ok=True)
         f.write_bytes(ic.dump(dict(ch, serial=51)))
-        ic.main(["x", "sign", str(f), "--key", str(t / "k.pk8")])
+        signed(f, t / "k.pk8")
         rc = ic.main(["x", "verify", str(f), str(f) + ".sig", str(t / "k.x509.pem")])
         check(rc == (0 if name == "catalog-v2.json" else 1), "verify %s with an H row: rc %d" % (name, rc))
     g = t / "sv" / "any.json"
     g.write_bytes(ic.dump(dict(ch, serial=51)))
-    ic.main(["x", "sign", str(g), "--key", str(t / "k.pk8")])
+    signed(g, t / "k.pk8")
     check(ic.main(["x", "verify", str(g), str(g) + ".sig", str(t / "k.x509.pem"), "--v2"]) == 0, "verify --v2 under any name")
     # check reads each file with its own rows (a tree whose build has the H0062 row)
     real = ic.build
@@ -332,10 +332,10 @@ def live_cases(c, t):
     f = t / "sv3" / "catalog-v3.json"
     f.parent.mkdir(exist_ok=True)
     f.write_bytes(ic.dump(dict(w3, serial=53)))
-    ic.main(["x", "sign", str(f), "--key", str(t / "k.pk8")])
+    signed(f, t / "k.pk8")
     g2 = t / "sv3" / "catalog-v2.json"
     g2.write_bytes(ic.dump(dict(w3, serial=53)))
-    ic.main(["x", "sign", str(g2), "--key", str(t / "k.pk8")])
+    signed(g2, t / "k.pk8")
     check(ic.main(["x", "verify", str(f), str(f) + ".sig", str(t / "k.x509.pem")]) == 0
           and ic.main(["x", "verify", str(g2), str(g2) + ".sig", str(t / "k.x509.pem")]) == 1,
           "verify: the KD11CN row and the live keys only as catalog-v3.json")
@@ -414,15 +414,20 @@ def dlp_cases(c):
         check(False, "dlp: strict takes 80 plain characters: %s" % e)
 
 
+def signed(f, key):
+    """FILE.sig, as the computer with the keys makes it"""
+    return subprocess.run(["openssl", "dgst", "-sha256", "-sign", str(key), "-keyform", "DER", "-out", str(f) + ".sig", str(f)]).returncode
+
+
 def index_cases(t):
     """installer_index reads model codes of any capital letter"""
     import installer_index as ii
-    old = {m["model"]: m for m in ii.build(serial=1)["models"]}
+    old = {m["model"]: m for m in ii.entries()}
     g = old.get("G0118", {})
     check(g.get("status") == "supported" and g.get("name") == "XGIMI Z9X Flagship (G0118)"
           and g.get("product") == "Product_dapenghm" and g.get("stock") == [{"version": "v6.17.12", "trial": True, "install": True}]
           and [r["version"] for r in g.get("refused", [])] == ["v6.16.24"],
-          "devices.json (Lumen Installer 1.0 to 1.0.2 read it): G0118 on 6.17.12 as the G0148, its own name: %s"
+          "installer_index: G0118 on 6.17.12 as the G0148, its own name: %s"
           % {k: v for k, v in g.items() if k != "certs"})
     conf = t / "installer.conf"
     conf.write_text("status=supported\nrefused_H0062_v1.2.64_en=The X50 Ultra firmware\nrefused_H0062_v1.2.64_ru=Прошивка X50 Ultra\n")
@@ -458,12 +463,12 @@ def index_cases(t):
         return [("refuse" if m == "G0118" else verdict, m, v) for verdict, m, v in real(d)]
     ii.table = refuse_only
     try:
-        ny = {m["model"]: m for m in ii.build(serial=1)["models"]}.get("G0118", {})
+        ny = {m["model"]: m for m in ii.entries()}.get("G0118", {})
     finally:
         ii.table = real
     check(ny.get("status") == "not_yet" and ny.get("name") == "XGIMI Z9X Flagship (G0118)" and ny.get("board")
           and "stock" not in ny and "builds" not in ny,
-          "devices.json: a model with REFUSE rows only is not_yet, with its name and board: %s" % ny)
+          "installer_index: a model with REFUSE rows only is not_yet, with its name and board: %s" % ny)
 
 
 # the way back (catalog.conf restore_*): model -> stock -> (official version, size), the guides and release notes
@@ -1009,7 +1014,7 @@ def app_update_cases(c, t):
 
 def stock_install_cases():
     import installer_index
-    rows = {e["model"]: e["stock"] for e in installer_index.build(serial=1)["models"] if e["status"] == "supported"}
+    rows = {e["model"]: e["stock"] for e in installer_index.entries() if e["status"] == "supported"}
     for models, allowed, trial in (
         ("G0100 G0111", "v1.2.66 v1.3.38", "v1.2.54 v1.2.64"),
         ("H0061 H0062 H0063", "v1.3.38 v1.3.44", "v1.2.54 v1.2.99"),
@@ -1197,7 +1202,7 @@ def main():
                         str(t / "k.x509.pem")], check=True, capture_output=True)
         f = t / "catalog.json"
         f.write_bytes(ic.dump(c1))
-        ok = ic.main(["x", "sign", str(f), "--key", str(t / "k.pk8")]) == 0
+        ok = signed(f, t / "k.pk8") == 0
         ok = ok and ic.main(["x", "verify", str(f), str(f) + ".sig", str(t / "k.x509.pem")]) == 0
         f.write_bytes(ic.dump(c1).replace(b'"v1.1.42"', b'"v1.1.43"'))
         check(ok and ic.main(["x", "verify", str(f), str(f) + ".sig", str(t / "k.x509.pem")]) != 0, "sign and verify, a changed catalog fails")
