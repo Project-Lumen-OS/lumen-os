@@ -49,7 +49,7 @@ final class Installs {
         stock(s, v);
         Revisions.Row r = Revisions.lookup("hb", m, v);
         if (r != null && r.product != null) s.d.props.put("ro.vendor.xgimi.product.name", r.product);
-        if ("6.17.12".equals(v)) s.stockPolicy61712();
+        if (v.startsWith("6.17.")) s.stockPolicy61712();
         return s;
     }
 

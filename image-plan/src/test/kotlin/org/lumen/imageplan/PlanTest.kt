@@ -30,7 +30,7 @@ internal fun Planner.liveChecks() {
     val hb = owners.getValue("g0130")
     for (member in listOf("g0118", "g0148")) {
         check(owners.getValue(member) == hb)
-        check(policy.review(hb, member, "v6.17.12") == Verdict.LIVE)
+        for (stock in listOf("v6.17.12", "v6.17.18")) check(policy.review(hb, member, stock) == Verdict.LIVE)
         check(policy.review(hb, member, "v6.16.24") == Verdict.REFUSE)
         check(policy.review(owners.getValue("g0082"), member, "v6.17.12") == Verdict.REFUSE)
     }

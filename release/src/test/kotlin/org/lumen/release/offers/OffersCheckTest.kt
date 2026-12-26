@@ -80,7 +80,8 @@ class OffersCheckTest {
     @Test fun `a publication that broke off between the release and the channel`() {
         val newest = day.out.single { it.tag == "z9x-hb-1.0.10-beta16" }
         day.out += HubRelease(0, "z9x-hb-1.0.10-beta17", false, true, newest.files.map { HubFile(0, it.name.replace("beta16", "beta17"), it.size, true, null, "") })
-        assertThat(said(Source.OTA, "g0130").single()).isEqualTo("XGIMI Z9X HB (G0130 G0148 G0118), updater with Beta: 1.0.10-beta16 and not 1.0.10-beta17. z9x-hb-1.0.10-beta17 is out, and update-hb-test.json offers 1.0.10-beta16")
+        // A stock that is younger than this release may stand behind it.
+        assertThat(said(Source.OTA, "g0130").single()).startsWith("XGIMI Z9X HB (G0130 G0148 G0118), updater with Beta: 1.0.10-beta16 and not 1.0.10-beta17. z9x-hb-1.0.10-beta17 is out, and update-hb-test.json offers 1.0.10-beta16")
         // Lumen OS Live says what an installed system hears.
         assertThat(said(Source.LIVE, "g0130")).isEmpty()
         assertThat(said(Source.SITE, "g0130").single()).endsWith("1.0.10-beta16 and not 1.0.10-beta17. the site shows 1.0.10-beta16")

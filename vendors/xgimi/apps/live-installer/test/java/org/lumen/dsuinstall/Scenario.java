@@ -48,7 +48,7 @@ final class Scenario {
     File vendorDir;
     byte[] policyStock61712;
 
-    /** the stock vendor of an HB on V6.17.12: its own audio policy original (the allow-list's second from=) */
+    /** the stock vendor of an HB on V6.17.12 or V6.17.18: its own audio policy original (the allow-list's second from=) */
     void stockPolicy61712() throws IOException {
         Files.write(new File(vendorDir, "etc/audio_policy_configuration.xml").toPath(), policyStock61712);
     }

@@ -295,7 +295,7 @@ The words of a line:
 - The app shows its own localized text from `sys.lumen.dsu.model` / `.stock` / `.gate` (`gate_dry`, `gate_refuse`
   in `res/values{,-ru}`: "Модель G0148 с прошивкой 6.17.12 пока не допущена к установке из пробы ...").
 - A change goes into `[release]` of the model, then `modelTables` writes the row. `RevisionInstallTest` plays every model code
-  x {6.16.24, 6.17.12, other, unknown} through with the verdict of its row, `InstallTest` installs on each open one. The rules of the
+  x {6.16.24, 6.17.12, 6.17.18, other, unknown} through with the verdict of its row, `InstallTest` installs on each open one. The rules of the
   lookup are in `RevisionsTest`.
 
 ### 4.1 X50 (G0111): facts from the full dump

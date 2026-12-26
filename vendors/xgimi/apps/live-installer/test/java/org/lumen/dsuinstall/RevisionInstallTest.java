@@ -45,7 +45,7 @@ final class RevisionInstallTest {
     @Test
     void everyStockOfTheHbLineHasItsAnswer() throws Exception {
         for (String m : Revisions.models("hb"))
-            for (String v : new String[] {"6.16.24", "6.17.12", "6.18.3", ""}) {
+            for (String v : new String[] {"6.16.24", "6.17.12", "6.17.18", "6.18.3", ""}) {
                 Revisions.Row row = Revisions.lookup("hb", m, v);
                 String who = m + " on stock " + (v.isEmpty() ? "of unknown version" : v);
                 Scenario s = hbRev(m, v);
@@ -86,13 +86,21 @@ final class RevisionInstallTest {
         assertThat(s.d.prop("sys.lumen.dsu.plan")).isEmpty();
     }
 
-    /** the audio policy of 6.17.12 has its own original in the list; the one of a third firmware is refused */
+    /** the audio policy of 6.17.12 and 6.17.18 has its own original in the list; the one of another firmware is refused */
     @Test
     void theOtherStockHasItsOwnAudioPolicy() throws Exception {
-        Scenario s = hbRev("G0130", "6.17.12");
-        assertThat(line(plan(s), "blobs").level).isEqualTo(Check.OK);
-        Files.write(new File(s.vendorDir, "etc/audio_policy_configuration.xml").toPath(), "<another firmware/>\n".getBytes(StandardCharsets.US_ASCII));
-        refused(s, "blobs", "hb_audio_policy_configuration.xml");
+        for (String version : new String[] {"6.17.12", "6.17.18"}) {
+            Scenario s = hbRev("G0130", version);
+            assertWithMessage(version).that(line(plan(s), "blobs").level).isEqualTo(Check.OK);
+            Files.write(new File(s.vendorDir, "etc/audio_policy_configuration.xml").toPath(), "<another firmware/>\n".getBytes(StandardCharsets.US_ASCII));
+            refused(s, "blobs", "hb_audio_policy_configuration.xml");
+        }
+    }
+
+    /** an install for good on 6.17.18 writes the projector as one on 6.17.12 does */
+    @Test
+    void theLaterBuildIsInstalledLikeTheOneBefore() throws Exception {
+        for (String model : Revisions.models("hb")) assertWithMessage(model).that(install(hbRev(model, "6.17.18")).id).isNotEmpty();
     }
 
     /** the same projector with the same plan: for trials only it is never written, open it is */

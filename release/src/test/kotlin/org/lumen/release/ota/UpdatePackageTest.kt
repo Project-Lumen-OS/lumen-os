@@ -131,7 +131,7 @@ class UpdatePackageTest {
         assertThat(said.of.keys).containsExactly("schema", "device", "channel", "published_utc", "version", "version_code", "build_utc", "build_id", "requires", "changelog", "packages").inOrder()
         assertThat(listOf(said.text("device"), said.text("channel"), said.text("version"))).containsExactly("hb", "hb-test", "1.0.10-beta41").inOrder()
         assertThat(said.number("version_code")).isEqualTo(1001041)
-        assertThat(said.table("requires")).isEqualTo(Json.table("vendor_incremental" to listOf("v6.16.24", "v6.17.12"), "min_version_code" to 1000000, "blobs_set" to listOf("neutral-a")))
+        assertThat(said.table("requires")).isEqualTo(Json.table("vendor_incremental" to listOf("v6.16.24", "v6.17.12", "v6.17.18"), "min_version_code" to 1000000, "blobs_set" to listOf("neutral-a")))
         val row = said.row("packages").single() as Json.Table
         assertThat(row.text("url")).isEqualTo("https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x-hb-1.0.10-beta41/lumen-os-hb-1.0.10-beta41-nogms-full-ota.zip")
         assertThat(row.text("sha256")).isEqualTo(sha256(whole.file).hex())

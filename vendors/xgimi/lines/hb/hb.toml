@@ -11,7 +11,7 @@ hardware = 'mt9660'
 abi = 'arm32'
 vendor_sdk = '33'
 kernel = 'k189'
-vendor_firmware = 'v6.16.24 v6.17.12'
+vendor_firmware = 'v6.16.24 v6.17.12 v6.17.18'
 hal_transport = 'aidl'
 image_fs = 'erofs'
 slots = 'ab-virtual'
@@ -26,7 +26,7 @@ prop_namespace = 'ro.lumen'
 hal_calls = 'LumenProjector:devices/g0130/research/allowed.tsv'
 hal_codes = 'devices/g0130/research/aidl_codes.tsv'
 # V6.17.12: XGIMI changed the frozen gmpf V1 in place (hash 715affd0, 40 methods more, FOCUS 102 changed): every call
-# the app sends must be the same row in both tables
+# the app sends must be the same row in both tables. V6.17.18 (build of 2026-11-25) answers the same hash, so it has this table too
 hal_codes_also = 'devices/g0130/research/aidl_codes_v61712.tsv'
 hal_banned = 'devices/g0130/research/banned.tsv'
 # what the projector app may call of those: PowerManager 6 goToSleep(0, 0), the stock xgimiPrepareSleep step only
