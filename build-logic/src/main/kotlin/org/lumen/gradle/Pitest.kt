@@ -32,7 +32,8 @@ class PitestPlugin : Plugin<Project> {
         pit.timestampedReports.set(false)
         pit.exportLineCoverage.set(true)
         // one module at a time, and it takes half of the workers of the build, or all of them where only mutants are asked
-        pit.threads.set(p.providers.gradleProperty("shard").map { p.gradle.startParameter.maxWorkerCount }.orElse(maxOf(1, p.gradle.startParameter.maxWorkerCount / 2)))
+        val workers = p.gradle.startParameter.maxWorkerCount // read here: a provider that asks the project keeps it, and no configuration cache can write that down
+        pit.threads.set(p.providers.gradleProperty("shard").map { workers }.orElse(maxOf(1, workers / 2)))
         val alone = HostRoom.forMutants(p)
         pit.verbose.set(false)
         // a set that nobody gave has no value, and what is added to it below would be lost with it
