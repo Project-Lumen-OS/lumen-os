@@ -6,7 +6,7 @@ package org.lumen.audio;
  * to, 0 speaker, 2 ARC, 3 Bluetooth A2DP, 4 the 3.5 mm jack). The HAL keeps the last switch_end it got and writes to
  * A2DP only while that sink is A2DP, so a switch_end decided for an older media route must never land after a newer one.
  *
- * Why (HB rig 2026-11-14 17:49): the speaker end of an ARC -> speaker step was posted to the main thread, the route
+ * Why: the speaker end of an ARC -> speaker step was posted to the main thread, the route
  * moved on to Bluetooth and switch_end=3 went out from the HAL thread, then the late speaker end arrived 114 ms after it:
  * the HAL sink stayed "speaker", A2DP never played (mIsPlaying false) for the HDMI input and the projector's own sound.
  *

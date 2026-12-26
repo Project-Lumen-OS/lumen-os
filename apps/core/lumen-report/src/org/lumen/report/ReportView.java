@@ -86,8 +86,7 @@ final class ReportView {
     /**
      * The collecting steps of a report (ReportCollector) in their order. The image's log helper, the system log it
      * gave and the kept starts (the persistent log of the last starts, ~200 000 lines a start, each line scrubbed) are
-     * three steps: as one step 3 of 9 the bar stood still for about a minute (G0171 a user report: "stuck at step 3",
-     * the report still went out).
+     * three steps: as one step 3 of 9 the bar stood still for about a minute.
      */
     static final int STEP_PERSONAL = 1, STEP_PROPS = 2, STEP_HELPER = 3, STEP_SYSTEM_LOG = 4, STEP_KEPT_STARTS = 5,
             STEP_KERNEL = 6, STEP_PREVIOUS_BOOT = 7, STEP_SECTIONS = 8, STEP_DROPBOX = 9, STEP_EXITS = 10, STEP_ZIP = 11,

@@ -52,7 +52,7 @@ public final class GalleryJob extends JobService {
     /**
      * Gallery is the screensaver Android starts: the first entry of Settings.Secure screensaver_components, or the
      * default component while that is empty (DreamDefault.galleryActive). Before, an empty list read as "not chosen":
-     * the Gallery ran from the default and never got its photos (RS30 Ultra Max tester 2026-12-09, online).
+     * the Gallery ran from the default and never got its photos.
      */
     static boolean chosen(Context c) {
         return DreamDefault.galleryActive(Settings.Secure.getString(c.getContentResolver(), "screensaver_components"),

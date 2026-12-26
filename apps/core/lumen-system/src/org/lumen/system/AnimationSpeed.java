@@ -6,7 +6,7 @@ import android.provider.Settings;
 import android.util.Log;
 
 /**
- * Android's animation speed as one General row (TITAN Noir Max user, approved 2026-12-15): the three scales Android's
+ * Android's animation speed as one General row: the three scales Android's
  * developer options set one by one (Settings.Global window_animation_scale, transition_animation_scale,
  * animator_duration_scale; the window manager follows each setting at once), here as one choice: normal (1x, Android's
  * default), fast (0.5x) or off (0). Scales that match none of them (set apart in the developer options) read as no

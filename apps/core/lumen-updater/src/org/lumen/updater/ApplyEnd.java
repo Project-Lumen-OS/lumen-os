@@ -9,7 +9,7 @@ package org.lumen.updater;
  * running half when the install began. The X50 family mounts one of them, xgimiconfig, read-write: the vendor's
  * picture service writes it when the input or a picture setting changes. A write during the install makes the copy
  * differ from that checksum and update_engine ends with code 20 (kDownloadStateInitializationError), for a delta and
- * for the full package alike (a tester's X50 on 2026-12-01: an HDMI switch 15 s into a delta install of beta 26). Such an
+ * for the full package alike. Such an
  * end says nothing about the package, so the same package is installed once more with the files it has. A second
  * code 20 of the same package on the same build counts as the package's own fault: a delta gives way to the full
  * package (DeltaRule), a full package shows its error in plain words (Outcome.installError).

@@ -138,7 +138,7 @@ public final class SignalFormat {
     }
 
     /**
-     * The HDMI mode the card and the panel name (a TITAN Noir Max user, 2026-11-30): FRL exists only in HDMI 2.1, so an
+     * The HDMI mode the card and the panel name: FRL exists only in HDMI 2.1, so an
      * FRL link reads 2.1 whatever the port's setting says (in game mode the vendor puts its own 2.1 EDID on the port
      * while getEdidVersion still reads Enhanced, the stock menu's "HDMI 2.0"). On TMDS, or with no receiver report, the
      * setting as the stock menu names it (Compatible 1.4, Enhanced 2.0). link: HdmiRxInfo.link, null when unknown.

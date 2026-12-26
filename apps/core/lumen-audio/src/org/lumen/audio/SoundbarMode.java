@@ -11,12 +11,10 @@ package org.lumen.audio;
  *
  * Speaker leaves System Audio and ARC alone, as stock (GimiAudioService.setAudioDeviceOn only sets FOR_MEDIA; no app of
  * the stock image calls setSystemAudioMode). Lumen once turned System Audio off for Speaker, which ends ARC; the soundbar or
- * Auto chosen later initiated ARC again while media played, and the LG SK8 stayed silent until the stream restarted (HB rig
- * 2026-11-15). The volume keys that once reached the soundbar while Speaker was chosen (hb-t12) stay local through CEC
+ * Auto chosen later initiated ARC again while media played, and the LG SK8 stayed silent until the stream restarted. The volume keys that once reached the soundbar while Speaker was chosen (hb-t12) stay local through CEC
  * volume control off, which needs no System Audio change.
  *
- * The soundbar choice always asks (HB rig 2026-11-14, LG SK8 on ARC: no ARC sound after the soundbar was chosen again, back
- * only after a reboot). An LG soundbar switched to its Bluetooth input leaves ARC and comes back only on a &lt;System Audio
+ * The soundbar choice always asks. An LG soundbar switched to its Bluetooth input leaves ARC and comes back only on a &lt;System Audio
  * Mode Request&gt; from the TV: SK8 18:41:53 &lt;Set System Audio Mode&gt; off and &lt;Terminate ARC&gt; on its BT key,
  * 18:45:58 back on our request; SQ80R on the X50 rig 23:17:22 off on its BT input, 23:17:51 back on a request. The
  * framework's System Audio flag is only what the soundbar broadcast last, not the input it listens to.

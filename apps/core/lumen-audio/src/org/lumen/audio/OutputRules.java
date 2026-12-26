@@ -21,7 +21,7 @@ import java.util.List;
  * them seen since the start of the process. Bluetooth, the 3.5 mm jack and USB while connected, a jack that senses no plug
  * always. The chosen output always.
  * Why the soundbar stays: ARC drops while the soundbar listens to another input or System Audio is off, and comes back some
- * four seconds after the soundbar is asked again. Rows made only from AudioManager lost it in that gap (HB rig 2026-11-01).
+ * four seconds after the soundbar is asked again. Rows made only from AudioManager lost it in that gap.
  */
 public final class OutputRules {
     /** The values of digital_output_format (stock MtkAudio), stock order. */

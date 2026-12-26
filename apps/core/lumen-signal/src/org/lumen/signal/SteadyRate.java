@@ -4,7 +4,7 @@ package org.lumen.signal;
 /**
  * The input rate that may be shown. The vendor's getHdmiInfo rate is the receiver's measurement (its vsync period, or the
  * pixel clock over htotal x vtotal), so during a mode switch, and frame by frame under VRR, it can read a rate no source
- * sends (a tester saw "133 Hz" once in game mode on the Z9X HB, 2026-11-19). So the nominal rate of the timing table shows
+ * sends. So the nominal rate of the timing table shows
  * ({@link Rate#nominal}), and a new rate only once the reads agree:
  * <ul>
  *   <li>the first read of a signal shows at once when it is a table rate (a signal starts with the vendor's "stable"

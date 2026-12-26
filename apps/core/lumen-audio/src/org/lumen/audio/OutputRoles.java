@@ -24,7 +24,7 @@ import java.util.List;
  *   <li>A 3.5 mm jack that senses no plug ({@link Jack#MANUAL}, Z9X HB). Stock never connects it: the choice is only
  *       setForceUse(FOR_MEDIA, HEADPHONES) in its patched policy. AOSP routes only to a connected device, so the wired
  *       output is connected ONCE (what WiredAccessoryManager sends for a real plug) and never removed: a removal
- *       broadcasts ACTION_HEADSET_PLUG 0 and AUDIO_BECOMING_NOISY, and players pause (Kodi, HB rig 2026-11-15).</li>
+ *       broadcasts ACTION_HEADSET_PLUG 0 and AUDIO_BECOMING_NOISY, and players pause.</li>
  * </ul>
  * The Bluetooth stack drops its active A2DP device when a wired output is added (AOSP ActiveDeviceManager), so the one that
  * was active before the connection is made active again on the next evaluation within {@link #RESTORE_MS}.

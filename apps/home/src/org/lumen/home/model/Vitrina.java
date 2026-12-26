@@ -38,7 +38,7 @@ public final class Vitrina {
     /**
      * Input chips on the bottom line for {@code inputs} inputs of which {@code ports} are HDMI ports (they come first):
      * at most {@link Grid#MAX_CHIPS}, or four on a projector with three HDMI ports (X50 family), so every port keeps
-     * its own chip next to the chip that lists the rest (a tester 2026-11-19: no HDMI 3 on the X50).
+     * its own chip next to the chip that lists the rest.
      */
     public static int chips(int inputs, int ports) {
         return Math.max(0, Math.min(inputs, limit(ports)));
@@ -115,8 +115,7 @@ public final class Vitrina {
      * Apps page: how far the focused tile of the first line reaches above its line (design px, rounded up): the face
      * grows by {@code lift} about its middle, rises {@code offset}, and the focus ring stands {@code ringGap} +
      * {@code ring} outside it. The title and its hint end this much (plus their text gap) above the line: with only
-     * the text gap the ring of a focused first-line tile cut into the hint (RS30 Ultra Max tester 2026-12-09: 184 -
-     * 9.1 - 6 - 6 = 163 against the hint's bottom at 168).
+     * the text gap the ring of a focused first-line tile cut into the hint.
      */
     public static int liftRoom(int tileH, float lift, int offset, int ringGap, int ring) {
         return (int) Math.ceil(tileH * (lift - 1f) / 2f + offset + ringGap + ring - 1e-3f);

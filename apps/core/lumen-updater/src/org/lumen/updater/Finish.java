@@ -7,8 +7,7 @@ package org.lumen.updater;
  * <p>
  * update_engine copies every partition of ro.product.ab_ota_partitions and checks each copy against the checksum it read
  * of the running half when the install began. The vendor keeps xgimiconfig mounted read-write and writes it when the
- * input or a picture setting changes, so an input switch during the multi-minute install ended it with code 20
- * (a tester's X50, 2026-12-01). Such an image keeps xgimiconfig out of that list; the install runs without the slot switch
+ * input or a picture setting changes, so an input switch during the multi-minute install ended it with code 20. Such an image keeps xgimiconfig out of that list; the install runs without the slot switch
  * (SWITCH_SLOT_ON_REBOOT=0, update_engine ends with 52, the slot stays), and this step copies it as the very last thing:
  * <ol>
  * <li>the remote is held ({@value #HOLD} = the hold's end on the elapsedRealtime clock, read by the projector app's

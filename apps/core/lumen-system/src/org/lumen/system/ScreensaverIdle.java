@@ -11,7 +11,7 @@ import android.util.Log;
  * screensaver_activate_on_sleep at AOSP's config_dreamsActivatedOnSleepByDefault (false; no Android TV overlay of the
  * base changes it), so at the idle time (Settings.System screen_off_timeout, the screensaver's "start after" row, Android
  * TV default 15 min) PowerManagerService put the projector to sleep and the screensaver (the Gallery by default
- * 2026-12-07) never came by itself: only "Start now" showed it (RS30 Ultra Max tester 2026-12-09).
+ * 2026-12-07) never came by itself: only "Start now" showed it.
  * <p>Once per data partition (the caller keeps the marker): activate_on_sleep and screensaver_enabled 1, so the idle time
  * starts the screensaver, and Secure sleep_timeout (Android sleeps that long after the last key, the screensaver
  * included) at most {@link #LONGEST_MS}, the Z9X HB "Turn off after" cap: Android TV's 24 h and "never" become 4 h, a
