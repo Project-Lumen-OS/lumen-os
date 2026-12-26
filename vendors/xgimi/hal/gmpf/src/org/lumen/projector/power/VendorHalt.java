@@ -8,6 +8,7 @@ import android.content.IntentFilter;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.SafeHandler;
 
@@ -16,7 +17,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * The vendor's part of a real power off and of a restart. The stock tells it inside of PowerManager's shutdown and reboot, whoever asks for them (services.jar
- * PowerManagerService.shutdownOrRebootInternal, read in that of the T10 v1.6.3). Lumen has the Android of the base there, so it is told at ACTION_SHUTDOWN, which
+ * PowerManagerService.shutdownOrRebootInternal, read in those of the T10 v1.6.3 and the Z9X). Lumen has the Android of the base there, so it is told at ACTION_SHUTDOWN, which
  * every way down sends and waits for: the menu, an update, adb. Last of all receivers, because the picture and the sound end with it. The owner of a T10 heard its
  * mechanics grind for the 12 s of a power off without this step, and never in the stock.
  */
@@ -30,6 +31,7 @@ final class VendorHalt {
     private VendorHalt() {}
 
     static void install(Context app, SafeHandler worker) {
+        if (!Family.HALT_STEP) return;
         IntentFilter f = new IntentFilter(Intent.ACTION_SHUTDOWN);
         f.setPriority(IntentFilter.SYSTEM_LOW_PRIORITY);
         app.registerReceiver(new BroadcastReceiver() {
