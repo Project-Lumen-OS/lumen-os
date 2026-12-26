@@ -125,13 +125,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
      * True when a reader holds the vendor native-UI fifo: the vendor opens it blocking, so without a reader the eye
      * protection calls would block the HAL thread until reboot. Fails closed. Any thread.
      */
-    public static boolean nuiReaderReady() {
-        try {
-            return "ready".equals(SystemProperties.get(NUI_READY_PROP, ""));
-        } catch (Throwable t) {
-            return false;
-        }
-    }
+    public static boolean nuiReaderReady() { return "ready".equals(SystemProperties.get(NUI_READY_PROP, "")); }
 
     private void requireNuiReader(GmpfOp op) throws NuiNotReadyException {
         if (!nuiReaderReady()) throw new NuiNotReadyException(label(op));

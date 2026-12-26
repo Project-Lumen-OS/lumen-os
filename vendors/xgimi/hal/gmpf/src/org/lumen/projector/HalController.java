@@ -393,11 +393,5 @@ final class HalController {
         sb.append(k).append(": ").append(v == null || v.isEmpty() ? "—" : v).append('\n');
     }
 
-    static String prop(String k) {
-        try {
-            return SystemProperties.get(k);
-        } catch (Throwable t) {
-            return "";
-        }
-    }
+    static String prop(String k) { return SystemProperties.get(k, ""); }
 }

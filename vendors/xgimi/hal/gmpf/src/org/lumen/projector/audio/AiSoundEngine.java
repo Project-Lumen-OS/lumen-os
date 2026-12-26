@@ -504,11 +504,5 @@ public final class AiSoundEngine {
         return s == SoundEffect.MOVIE || s == SoundEffect.MUSIC || s == SoundEffect.SPORTS || s == SoundEffect.KARAOKE ? s : null;
     }
 
-    private static SharedPreferences prefs(Context app) {
-        try {
-            return app.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        } catch (Throwable t) {
-            return app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        }
-    }
+    private static SharedPreferences prefs(Context app) { return app.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 }

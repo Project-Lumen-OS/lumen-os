@@ -137,13 +137,7 @@ public final class MuteFixer {
         });
     }
 
-    private static String prop(String k) {
-        try {
-            return SystemProperties.get(k);
-        } catch (Throwable t) {
-            return "";
-        }
-    }
+    private static String prop(String k) { return SystemProperties.get(k, ""); }
 
     private static void post(final Context app, long delayMs) {
         Handler h = sHandler;

@@ -199,8 +199,8 @@ final class TimerFade implements TimerStyle.End {
             SharedPreferences p = prefs(ctx);
             int v = p.getInt(VOLUME, -1);
             if (v < 0) return;
-            p.edit().remove(VOLUME).apply();
             ctx.getSystemService(AudioManager.class).setStreamVolume(AudioManager.STREAM_MUSIC, v, 0);
+            p.edit().remove(VOLUME).apply();
             Log.i(TAG, "volume back to " + v);
         } catch (Throwable t) {
             Log.w(TAG, "volume back: " + t);

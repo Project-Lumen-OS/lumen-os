@@ -156,11 +156,11 @@ final class QuietSession {
                 Log.i(TAG, "music already muted (not by standby): left as it is");
                 return;
             }
-            sAudio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
-            if (!sMuted) {
+            if (!sMuted) {                                       // the mark first: whoever dies in between has not muted for good
                 sMuted = true;
                 PowerMarks.write(e -> e.putBoolean(K_MUTED, true));
             }
+            sAudio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_MUTE, 0);
             Log.i(TAG, "music muted for standby");
         } catch (Throwable t) {
             Log.w(TAG, "mute: " + t);
@@ -172,31 +172,32 @@ final class QuietSession {
             Log.i(TAG, "HDMI ARC/eARC output: master mute already set (not by standby): left as it is");
             return;
         }
-        sAudio.setMasterMute(true, 0);
         if (!sMasterMuted) {
             sMasterMuted = true;
             PowerMarks.write(e -> e.putBoolean(K_MASTER_MUTED, true));
         }
+        sAudio.setMasterMute(true, 0);
         Log.i(TAG, "HDMI ARC/eARC output: master mute for standby (no CEC toggle)");
     }
 
-    /** Gives back what was muted here, also by a process before this one. */
+    /** Gives back what was muted here, also by a process before this one. What does not succeed is owed to the end of the next standby or the next start. */
     static void unmute(String why) {
+        if (sAudio == null) return;
         if (sMasterMuted) {
-            sMasterMuted = false;
-            PowerMarks.write(e -> e.putBoolean(K_MASTER_MUTED, false));
             try {
-                if (sAudio != null) sAudio.setMasterMute(false, 0);
+                sAudio.setMasterMute(false, 0);
+                sMasterMuted = false;
+                PowerMarks.write(e -> e.putBoolean(K_MASTER_MUTED, false));
                 Log.i(TAG, "master mute off (" + why + ")");
             } catch (Throwable t) {
                 Log.w(TAG, "master unmute: " + t);
             }
         }
         if (!sMuted) return;
-        sMuted = false;
-        PowerMarks.write(e -> e.putBoolean(K_MUTED, false));
         try {
-            if (sAudio != null) sAudio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+            sAudio.adjustStreamVolume(AudioManager.STREAM_MUSIC, AudioManager.ADJUST_UNMUTE, 0);
+            sMuted = false;
+            PowerMarks.write(e -> e.putBoolean(K_MUTED, false));
             Log.i(TAG, "music unmuted (" + why + ")");
         } catch (Throwable t) {
             Log.w(TAG, "unmute: " + t);
