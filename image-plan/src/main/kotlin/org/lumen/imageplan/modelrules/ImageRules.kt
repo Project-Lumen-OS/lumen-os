@@ -18,12 +18,14 @@ import org.lumen.models.Verdict
  * 4. One that is only started from Lumen OS Live has nothing of the updates, nothing of the installation, and nothing for the Google services, which only an installation can bring.
  * 5. Nothing takes compiled files of the framework away. Android would compile them at the first start, before the watchdog of the projector is fed.
  * 6. The properties of the stock model are those of their table, for every code and stock on which Lumen OS may be installed.
+ * 7. The largest image that the build lets through, `budget` in `[image]`, can be installed from Lumen OS Live: beside the system of the projector, which stays, it has the space
+ *    `super_room` in `[installer]`, and the files of the stock and the Google services go there too. An image that grows over its budget stops its own build.
  */
 internal class ImageRules(private val files: RuleFiles) {
     /** Operation, by, path and source of each row. */
     private val common: List<List<String>> by lazy { COMMON.flatMap { files.rows("image-plan/layer/parts/$it.tsv") }.filter { it.size > 5 && it[0] == "*" && it[1] != "include" }.map { it.subList(1, 5) }.also { if (it.isEmpty()) throw RuleBroken("the parts ${COMMON.joinToString(" and ")} have no row") } }
 
-    fun faults(model: Model, plan: PlanFile): List<String> = (paths(plan) + everywhere(plan) + installation(plan) + compiled(plan)).map { "${plan.model}: $it" } + properties(model, plan)
+    fun faults(model: Model, plan: PlanFile): List<String> = (paths(plan) + everywhere(plan) + installation(plan) + compiled(plan) + room(model, plan)).map { "${plan.model}: $it" } + properties(model, plan)
 
     private fun paths(plan: PlanFile): List<String> {
         val made = plan.rows.filter { it.operation in makers }.map { it.path }.toSet()
@@ -55,7 +57,31 @@ internal class ImageRules(private val files: RuleFiles) {
             model.release.install.filter { it.verdict != Verdict.REFUSE && (it.code to it.stock) !in known }.map { "$table has no row for ${it.code} on ${it.stock}" }
     }
 
+    private fun room(model: Model, plan: PlanFile): List<String> {
+        if (plan.rows.none { it.path == INSTALL }) return emptyList()
+        val room = model[Model.INSTALLER, "super_room"]?.toLongOrNull() ?: return listOf("[installer] super_room is the space of super beside its stock in bytes, and nobody has said it")
+        val budget = model.image("budget")?.toLongOrNull() ?: return listOf("[image] budget is a number of bytes")
+        // The trial adds the hash tree to the image, and each partition begins at a whole MiB.
+        val need = budget + budget / 127 + STOCK_FILES + google(plan) + 4 * MIB
+        return if (need <= room) emptyList() else listOf("an image of its budget needs $need bytes of super for the install from Lumen OS Live, and beside its stock there are $room")
+    }
+
+    /** The files of the largest package in the list of the add-on, in whole blocks, and their folders. */
+    private fun google(plan: PlanFile): Long {
+        val list = plan.files[ADD_ON]?.let(files::need) ?: return 0
+        var sum = 0L
+        return MIB + (list.lines().filter { it.isNotBlank() && !it.startsWith("#") }.maxOfOrNull { line ->
+            sum = if (line.startsWith("zip=")) 0 else sum + (line.split(' ')[1].toLong() + BLOCK - 1) / BLOCK * BLOCK
+            sum
+        } ?: 0)
+    }
+
     private companion object {
+        const val MIB = 1L shl 20
+        const val BLOCK = 4096L
+        /** The partition with the codec and sound files of the stock, at its largest (Profile.java). */
+        const val STOCK_FILES = 16 * MIB
+        const val ADD_ON = "etc/lumen/gapps_allow.txt"
         val COMMON = listOf("every_image", "every_image_end")
         const val INSTALL = "etc/lumen/lumen_dsu_install.sh"
         const val LIVE = "liveonly"

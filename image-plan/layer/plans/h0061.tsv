@@ -19,7 +19,7 @@ mark	# ---- XGIMI TITAN Noir (H0061): the stock properties of this model
 uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 tag	titannoir-{v}-pub
 epoch	{bidepoch}
-budget	2500000000
+budget	1460000000
 type	nativeui_main_exec
 operation	by	path	source	value	mode	uid	gid	label
 remove	-	.	platform/image/debloat.tsv	-	-	-	-	-

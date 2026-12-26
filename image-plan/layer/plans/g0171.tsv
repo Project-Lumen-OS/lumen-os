@@ -19,7 +19,7 @@ mark	# ---- XGIMI RS30 Pro Flagship (G0171): the stock properties of this model
 uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 tag	{TAGP}-{v}-pub
 epoch	{bidepoch}
-budget	3035316224
+budget	1830000000
 cluster	65536
 type	nativeui_main_exec
 operation	by	path	source	value	mode	uid	gid	label

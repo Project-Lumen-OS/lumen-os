@@ -16,7 +16,7 @@ word.tag	z6xproflagship-{v}-release
 word.vname	{v}
 uuid	lumen-z6xproflagship:{tag}:{base_sha256}
 epoch	{bidepoch}
-budget	2021269504
+budget	910000000
 labels	contexts
 operation	by	path	source	value	mode	uid	gid	label
 line-start	base	build.prop	-	"ro.build.display.id=lineage_gsi_tv_arm-userdebug 14 "	-	-	-	-

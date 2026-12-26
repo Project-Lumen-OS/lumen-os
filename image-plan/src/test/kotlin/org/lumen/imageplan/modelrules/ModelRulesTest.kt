@@ -40,8 +40,11 @@ private val profile = """
     restore_file = 'ONE.bin'
     restore_files = 'v1.0.1:5:https://example.com/a/ONE.bin v1.0.2:5:https://example.com/b/ONE.bin'
     restore_stock = 'O0001:v1.0.1>v1.0.1,v1.0.2>v1.0.2'
+    [image]
+    budget = '1000000'
     [installer]
     profile = 'o0001'
+    super_room = '30000000'
     [wallcolor]
     type = '3'
     ambient_light = 'false'
@@ -161,6 +164,18 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("o0001: it takes compiled files of the framework away: framework/oat/arm/services.odex", change = mapOf("image/away.txt" to "framework/oat/arm/services.odex\n"))
         named("o0001: it takes compiled files of the framework away: framework/oat", change = with(PLAN, "remove\t-\t.", "remove\t-\tframework/oat"))
         named("$PLAN: no plan", change = mapOf(PLAN to "layer-plan\t2\n"))
+    },
+    "space for the installation" to {
+        val profile = "$ONE/model.toml"
+        named("o0001: an image of its budget needs 21979394 bytes of super for the install from Lumen OS Live, and beside its stock there are 21979393", change = with(profile, "30000000", "21979393"))
+        named(change = with(profile, "30000000", "21979394"))
+        named("o0001: an image of its budget needs 30", change = with(profile, "'1000000'", "'9000000'"))
+        named("o0001: [installer] super_room is the space of super", change = with(profile, "super_room = '30000000'\n", ""))
+        named("o0001: [image] budget is a number of bytes", change = with(profile, "budget = '1000000'\n", ""))
+        // The Google services of the largest package in the list, in whole blocks.
+        val list = with(PLAN, "etc/lumen/gapps_allow.txt\tmade/x", "etc/lumen/gapps_allow.txt\t$ONE/image/list.txt") + ("$ONE/image/list.txt" to "# a list\nzip=1 a.zip\n0 4097 a\n0 1 b\nzip=2 b.zip\n0 4096 c\n")
+        named("needs 23040258 bytes", change = list + with(profile, "30000000", "23040257"))
+        named(change = list + with(profile, "30000000", "23040258"))
     },
     "properties of the stock model" to {
         named("a_model_props.rc: not the one that a_model_props.tsv makes", change = with("$ONE/image/a_model_prop_one.txt", "a.b=1", "a.b=2"))

@@ -18,7 +18,7 @@ word.tag	hb-{v}-release
 word.vname	{v}
 uuid	lumen-hb:{tag}:{base_sha256}
 epoch	{bidepoch}
-budget	2021269504
+budget	910000000
 labels	contexts
 operation	by	path	source	value	mode	uid	gid	label
 check	add-on-list	.	release/ota/image/gapps_allow_arm32.txt	-	-	-	-	-

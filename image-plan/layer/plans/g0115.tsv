@@ -19,7 +19,7 @@ mark	# ---- XGIMI RS30 Ultra Max (G0115): the stock properties of this model
 uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 tag	{TAGP}-{v}-pub
 epoch	{bidepoch}
-budget	3072716800
+budget	1830000000
 type	nativeui_main_exec
 operation	by	path	source	value	mode	uid	gid	label
 line	base	build.prop	-	ro.system.product.cpu.abilist=armeabi-v7a,armeabi	-	-	-	-

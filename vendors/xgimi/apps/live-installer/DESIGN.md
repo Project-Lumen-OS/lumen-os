@@ -45,7 +45,8 @@ or `state` Unverified..MergeFailed: refusal `ota`, the user waits on stock), no 
 still using them, by `snapshots/<name>` or a `<name>-base|-src|-cow-img|-user-cow*` device: `ota`, otherwise the
 leftovers of a finished update, which libsnapshot drops only when the next update starts: refusal `leftover`, waiting
 never helps, only a stick restore or the computer install clears them, `Snapshots.java`, tests
-`UpdateTest` and `CowClearTest`), the plan of the new table fits,
+`UpdateTest` and `CowClearTest`), an update that was only begun for slot t (section 2c), the plan of the new table fits, the /data of
+the trial has the space for the add-on image and the backups (`data`, a line only when it has not),
 static slot partitions (must-be-same equal; copy-list noted), vbmeta, every allow-listed codec/audio file found
 with the right sha256, boot HAL client kind, gsid. Info lines: keep plugged in (battery n/a), restore stick, erase.
 The **plan id** = sha256 over everything the install will do (tables, extents, slot hashes, vbmeta, blobs image,
@@ -58,6 +59,7 @@ written, host test).
 2. **unbootable**: boot HAL `setSlotAsUnbootable(t)`, read back by tries (AOSP libboot_control sets tries 0 and
    successful 0 and KEEPS the priority; AOSP and MBOOT judge a slot by its tries, never by the priority): MBOOT never
    tries a half-written t.
+2a. **an update of the stock that was only begun** ends here (section 2c), before its space is written.
 3. **backup**: LP metadata area, misc head, `vbmeta_t`, every slot-t partition about to change, to `/data/lumen_dsu`
    (the DSU's own /data; for a retry, lost with the wipe).
 4. **slots**: per-model partitions that differ are copied s -> t and read back (HB: optee, armfw, xgimiconfig;
@@ -228,6 +230,25 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
   state, so the projector app's and Home's key rules can be tried during a dry run. Left as it is: a sleep timer set
   before Install still fades the picture out when it runs down (the install goes on under the wake lock), and a
   pulled plug still cuts the power.
+
+## 2c. The space, and an XGIMI update that was only begun
+
+Since 26 December 2026. The projectors load a new firmware by themselves. From its first second such an update has the whole free space of super: libsnapshot
+makes the table of slot t anew from the running one, gives the copies (`<name>_t-cow`, group `cow`) every free byte, writes a status file for each partition into
+`/metadata/ota/snapshots` and leaves the state at `initiated` until the last byte is written. PROVEN on a G0148 (the log of update_engine in its dump, full update 6.17.12 to
+6.17.18): 1331363840 bytes free before, 0 after, the table of slot 1 written nine seconds after the start. A cancel empties the state and the folder, and the table
+stays as it is. When Lumen OS Live starts in between, an image that needs half of this space was refused with "no free region" (LIKELY the report of a Z9X HB
+with 1.0.10-beta41 of that day: the image is 70 MB smaller than the one before, so it was not the image).
+
+So, as Android does it before the next update (`TryCancelUpdate`, `CreateUpdateSnapshots`): the table of slot t is replaced anyway and its copies count as free
+when no update is in use (`Snapshots.doubt`: state none, merge-completed or initiated, no boot indicator, no marker, no snapshot device, status files of slot t
+only). What was begun is ended after slot t is closed and before the first write: status files, `old-partition-metadata`, the state at last (`Plan.ending`,
+`WriteGuard.allowEnding`). It has to go: in the recovery `HandleImminentDataWipe` maps every partition with its snapshot first, and a status file without its copy
+in the new table would make it refuse the wipe. Every doubt refuses as before. An update that is applied and waits for its restart is not touched (`ota`).
+Tests: `BegunUpdateTest`, with the numbers of that G0148.
+
+A refusal for want of space says how much is needed and how much is free, and when only the Google services do not fit, it says so and leads back to
+their switch. What an image may weigh is `budget` in the file of its line, held against `super_room` by `./gradlew :image-plan:modelRules`.
 
 ## 3. Why not update_engine during the DSU
 

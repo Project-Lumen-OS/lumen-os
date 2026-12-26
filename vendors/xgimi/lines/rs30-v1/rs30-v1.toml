@@ -12,7 +12,6 @@ gmpf_hash = 'rs30-old'
 phone_remote = '20500408 v2.5.4.8'
 
 [image]
-budget = '3072716800'
 'word.ALLOWF' = 'vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt'
 
 [catalog]

@@ -55,6 +55,9 @@ restore_stock = 'G0130:v6.16.24>v6.16.24,v6.17.12>v6.17.12 G0148:v6.17.12>v6.17.
 [installer]
 profile = '{id}'
 layout = 'hb'
+# lpdump of units: the free space of super beside the stock and without the copies of an update, 1329594368 bytes on 6.17.12 and 6.17.18, 1341128704
+# on 6.16.24. The smallest one stands for all
+super_room = '1329594368'
 blobs_set = 'hb-v61624-a'
 # the stock has a folder of settings for each model code, and Lumen OS Live asks whether that of the unit is there
 config_check = 'yes'

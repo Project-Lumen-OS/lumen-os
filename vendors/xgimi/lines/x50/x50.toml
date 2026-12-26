@@ -22,7 +22,8 @@ uffd = 'yes'
 flags = 'ota pub xgimi'
 tag = '{id}-{v}-pub'
 uuid = 'lumen-x50:{tag}:{bid}:{base_sha256}'
-budget = '2500000000'
+# the largest image that Lumen OS Live can install beside the system of the projector, with the Google services (super_room in [installer], ./gradlew :image-plan:modelRules)
+budget = '1460000000'
 'word.MODEL' = '{code}'
 'word.NAME' = '{name}'
 'word.PREFIX' = '{id}'
@@ -43,6 +44,9 @@ tag = '{slug}-{v}-pub'
 [installer]
 profile = '{id}'
 layout = 'x50'
+# lpdump of units: the free space of super beside the stock and without the copies of an update, 1948254208 bytes on the X50 Ultra (v1.3.38) and
+# the Ultra Max (v1.2.80), 2096103424 on the TITAN Noir Max (v1.3.44). The smallest one stands for the line
+super_room = '1948254208'
 blobs_set = 'x50-v1264-c'
 
 [wallcolor]

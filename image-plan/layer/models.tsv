@@ -29,7 +29,7 @@ g0063	mark	# ---- XGIMI RS 20 Plus (G0063): the stock properties of this model
 g0063	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0063	tag	{TAGP}-{v}
 g0063	epoch	{bidepoch}
-g0063	budget	2500000000
+g0063	budget	1460000000
 g0067	recipe	rs20
 g0067	base	arm64
 g0067	uffd	yes
@@ -48,7 +48,7 @@ g0067	mark	# ---- XGIMI RS 20 Ultra (G0067): the stock properties of this model
 g0067	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0067	tag	{TAGP}-{v}
 g0067	epoch	{bidepoch}
-g0067	budget	2500000000
+g0067	budget	1460000000
 g0070	recipe	rs20
 g0070	base	arm64
 g0070	uffd	yes
@@ -67,7 +67,7 @@ g0070	mark	# ---- XGIMI T10 (G0070): the stock properties of this model
 g0070	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0070	tag	{TAGP}-{v}
 g0070	epoch	{bidepoch}
-g0070	budget	2500000000
+g0070	budget	1460000000
 g0077	recipe	rs20
 g0077	base	arm64
 g0077	uffd	yes
@@ -86,7 +86,7 @@ g0077	mark	# ---- XGIMI RS 20 Pro Master (G0077): the stock properties of this m
 g0077	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0077	tag	{TAGP}-{v}
 g0077	epoch	{bidepoch}
-g0077	budget	2500000000
+g0077	budget	1460000000
 g0078	recipe	rs20
 g0078	base	arm64
 g0078	uffd	yes
@@ -105,7 +105,7 @@ g0078	mark	# ---- XGIMI RS 20 Ultra Master (G0078): the stock properties of this
 g0078	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0078	tag	{TAGP}-{v}
 g0078	epoch	{bidepoch}
-g0078	budget	2500000000
+g0078	budget	1460000000
 g0079	recipe	rs20
 g0079	base	arm64
 g0079	uffd	yes
@@ -124,7 +124,7 @@ g0079	mark	# ---- XGIMI RS 20 Plus Highlight (G0079): the stock properties of th
 g0079	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0079	tag	{TAGP}-{v}
 g0079	epoch	{bidepoch}
-g0079	budget	2500000000
+g0079	budget	1460000000
 g0082	recipe	z9x
 g0082	base	arm64
 g0082	uffd	yes
@@ -142,7 +142,7 @@ g0082	mark	# ---- XGIMI Z9X (G0082): devices/g0082/image/z9x_prop.txt (the stock
 g0082	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 g0082	tag	z9x-{v}
 g0082	epoch	{bidepoch}
-g0082	budget	2500000000
+g0082	budget	1460000000
 g0086	recipe	rs20
 g0086	base	arm64
 g0086	uffd	yes
@@ -161,7 +161,7 @@ g0086	mark	# ---- XGIMI RS 20 Plus New (G0086): the stock properties of this mod
 g0086	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0086	tag	{TAGP}-{v}
 g0086	epoch	{bidepoch}
-g0086	budget	2500000000
+g0086	budget	1460000000
 g0087	recipe	rs20
 g0087	base	arm64
 g0087	uffd	yes
@@ -180,7 +180,7 @@ g0087	mark	# ---- XGIMI RS 20 (G0087): the stock properties of this model
 g0087	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0087	tag	{TAGP}-{v}
 g0087	epoch	{bidepoch}
-g0087	budget	2500000000
+g0087	budget	1460000000
 g0088	recipe	rs20
 g0088	base	arm64
 g0088	uffd	yes
@@ -199,7 +199,7 @@ g0088	mark	# ---- XGIMI RS 20 Pro (G0088): the stock properties of this model
 g0088	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0088	tag	{TAGP}-{v}
 g0088	epoch	{bidepoch}
-g0088	budget	2500000000
+g0088	budget	1460000000
 g0089	recipe	rs20
 g0089	base	arm64
 g0089	uffd	yes
@@ -218,7 +218,7 @@ g0089	mark	# ---- XGIMI RS 20 Pro Max Highlight (G0089): the stock properties of
 g0089	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0089	tag	{TAGP}-{v}
 g0089	epoch	{bidepoch}
-g0089	budget	2500000000
+g0089	budget	1460000000
 g0100	recipe	x50
 g0100	base	arm64
 g0100	uffd	yes
@@ -239,7 +239,7 @@ g0100	mark	# ---- XGIMI X50 Ultra Max (G0100): the stock properties of this mode
 g0100	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 g0100	tag	x50max-{v}-pub
 g0100	epoch	1230768000
-g0100	budget	2500000000
+g0100	budget	1460000000
 g0104	recipe	rs30
 g0104	base	arm32
 g0104	uffd	yes
@@ -311,7 +311,7 @@ g0111	mark	# ---- XGIMI X50 Ultra (G0111): the stock properties of this model
 g0111	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 g0111	tag	x50-{v}-pub
 g0111	epoch	1230768000
-g0111	budget	2500000000
+g0111	budget	1460000000
 g0114	recipe	rs30
 g0114	base	arm32
 g0114	uffd	yes
@@ -332,7 +332,7 @@ g0114	mark	# ---- XGIMI RS30 Ultra (G0114): the stock properties of this model
 g0114	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0114	tag	{TAGP}-{v}-pub
 g0114	epoch	{bidepoch}
-g0114	budget	3072716800
+g0114	budget	1830000000
 g0115	recipe	rs30
 g0115	base	arm32
 g0115	uffd	yes
@@ -353,7 +353,7 @@ g0115	mark	# ---- XGIMI RS30 Ultra Max (G0115): the stock properties of this mod
 g0115	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0115	tag	{TAGP}-{v}-pub
 g0115	epoch	{bidepoch}
-g0115	budget	3072716800
+g0115	budget	1830000000
 g0124	recipe	rs30
 g0124	base	arm32
 g0124	uffd	yes
@@ -374,7 +374,7 @@ g0124	mark	# ---- XGIMI RS30 Pro Max (G0124): the stock properties of this model
 g0124	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0124	tag	{TAGP}-{v}-pub
 g0124	epoch	{bidepoch}
-g0124	budget	3072716800
+g0124	budget	1830000000
 g0125	recipe	rs30
 g0125	base	arm32
 g0125	uffd	yes
@@ -395,7 +395,7 @@ g0125	mark	# ---- XGIMI RS30 Pro (G0125): the stock properties of this model
 g0125	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0125	tag	{TAGP}-{v}-pub
 g0125	epoch	{bidepoch}
-g0125	budget	3072716800
+g0125	budget	1830000000
 g0130	recipe	hb
 g0130	base	arm32
 g0130	uffd	yes
@@ -415,7 +415,7 @@ g0130	word.tag	hb-{v}-release
 g0130	word.vname	{v}
 g0130	uuid	lumen-hb:{tag}:{base_sha256}
 g0130	epoch	{bidepoch}
-g0130	budget	2021269504
+g0130	budget	910000000
 g0130	labels	contexts
 g0147	recipe	hb
 g0147	base	arm32
@@ -434,7 +434,7 @@ g0147	word.tag	z6xproflagship-{v}-release
 g0147	word.vname	{v}
 g0147	uuid	lumen-z6xproflagship:{tag}:{base_sha256}
 g0147	epoch	{bidepoch}
-g0147	budget	2021269504
+g0147	budget	910000000
 g0147	labels	contexts
 g0153	recipe	rs30
 g0153	base	arm32
@@ -473,7 +473,7 @@ g0155	mark	# ---- XGIMI RS30 Ultra Max Flagship (G0155): the stock properties of
 g0155	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0155	tag	{TAGP}-{v}-pub
 g0155	epoch	{bidepoch}
-g0155	budget	3035316224
+g0155	budget	1830000000
 g0168	recipe	rs30
 g0168	base	arm32
 g0168	uffd	yes
@@ -494,7 +494,7 @@ g0168	mark	# ---- XGIMI RS30 Pro Highlight (G0168): the stock properties of this
 g0168	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0168	tag	{TAGP}-{v}-pub
 g0168	epoch	{bidepoch}
-g0168	budget	3037900800
+g0168	budget	1830000000
 g0169	recipe	rs30
 g0169	base	arm32
 g0169	uffd	yes
@@ -515,7 +515,7 @@ g0169	mark	# ---- XGIMI RS30 Ultra Flagship (G0169): the stock properties of thi
 g0169	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0169	tag	{TAGP}-{v}-pub
 g0169	epoch	{bidepoch}
-g0169	budget	3035316224
+g0169	budget	1830000000
 g0170	recipe	rs30
 g0170	base	arm32
 g0170	uffd	yes
@@ -536,7 +536,7 @@ g0170	mark	# ---- XGIMI RS30 Ultra Highlight (G0170): the stock properties of th
 g0170	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0170	tag	{TAGP}-{v}-pub
 g0170	epoch	{bidepoch}
-g0170	budget	3037900800
+g0170	budget	1830000000
 g0171	recipe	rs30
 g0171	base	arm32
 g0171	uffd	yes
@@ -557,7 +557,7 @@ g0171	mark	# ---- XGIMI RS30 Pro Flagship (G0171): the stock properties of this 
 g0171	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0171	tag	{TAGP}-{v}-pub
 g0171	epoch	{bidepoch}
-g0171	budget	3035316224
+g0171	budget	1830000000
 g0171	cluster	65536
 h0061	recipe	x50
 h0061	base	arm64
@@ -579,7 +579,7 @@ h0061	mark	# ---- XGIMI TITAN Noir (H0061): the stock properties of this model
 h0061	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 h0061	tag	titannoir-{v}-pub
 h0061	epoch	{bidepoch}
-h0061	budget	2500000000
+h0061	budget	1460000000
 h0062	recipe	x50
 h0062	base	arm64
 h0062	uffd	yes
@@ -600,7 +600,7 @@ h0062	mark	# ---- XGIMI TITAN Noir Pro (H0062): the stock properties of this mod
 h0062	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 h0062	tag	titanpro-{v}-pub
 h0062	epoch	{bidepoch}
-h0062	budget	2500000000
+h0062	budget	1460000000
 h0063	recipe	x50
 h0063	base	arm64
 h0063	uffd	yes
@@ -621,7 +621,7 @@ h0063	mark	# ---- XGIMI TITAN Noir Max (H0063): the stock properties of this mod
 h0063	uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 h0063	tag	titanmax-{v}-pub
 h0063	epoch	{bidepoch}
-h0063	budget	2500000000
+h0063	budget	1460000000
 kd11cn	recipe	x50
 kd11cn	base	arm64
 kd11cn	uffd	yes

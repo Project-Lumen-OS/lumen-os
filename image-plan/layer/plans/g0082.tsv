@@ -16,7 +16,7 @@ mark	# ---- XGIMI Z9X (G0082): devices/g0082/image/z9x_prop.txt (the stock model
 uuid	lumen-x50:{tag}:{bid}:{base_sha256}
 tag	z9x-{v}
 epoch	{bidepoch}
-budget	2500000000
+budget	1460000000
 operation	by	path	source	value	mode	uid	gid	label
 check	model-props	.	devices/g0082/image/lumen_model_props.tsv,devices/g0082/image/z9x_model_prop_dapeng.txt,devices/g0082/image/lumen_model_props.rc	-	-	-	-	-
 remove	-	.	platform/image/debloat.tsv	-	-	-	-	-

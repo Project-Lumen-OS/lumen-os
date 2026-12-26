@@ -1137,6 +1137,14 @@ en = "The signal panel and the sensor card speak your language. They were in Eng
 ru = "Панель «Сигнал» и карточка датчиков теперь на вашем языке. Раньше они были только на английском и русском."
 
 [[note]]
+id = "installer-space"
+day = "2026-12-26"
+for = "x50 titan rs20 t10 rs30 hb z9x"
+from = "begun-update-1226.md"
+en = "Installing Lumen OS from Lumen OS Live no longer fails for want of space when the XGIMI system has begun to load an update of its own. When space really is short, the installer says how much is missing."
+ru = "Установка Lumen OS из Lumen OS Live больше не жалуется на нехватку места, если система XGIMI начала загружать своё обновление. А если места правда мало, установщик скажет, сколько не хватает."
+
+[[note]]
 id = "installer-languages"
 day = "2026-12-26"
 for = "x50 titan rs20 t10 rs30 hb z9x"

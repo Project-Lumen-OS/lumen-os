@@ -26,7 +26,8 @@ flags = 'ota pub'
 tag = '{TAGP}-{v}'
 uuid = 'lumen-{TAGP}:{tag}:{bid}:{base_sha256}'
 epoch = '{bidepoch}'
-budget = '2500000000'
+# the largest image that Lumen OS Live can install beside the system of the projector, with the Google services (super_room in [installer], ./gradlew :image-plan:modelRules)
+budget = '1460000000'
 mark = '# ---- {name} ({code}): the stock properties of this model'
 'word.MODEL' = '{code}'
 'word.NAME' = '{name}'
@@ -47,6 +48,9 @@ images_before = 'system_dsu.img'
 
 [installer]
 layout = 'rs20'
+# lpdump of units: the free space of super beside the stock and without the copies of an update, 2009071616 (G0063 v1.6.52), 1991245824
+# (G0088 v1.6.50) and 1984954368 bytes (G0070 v1.6.3). The smallest one stands for the line
+super_room = '1984954368'
 
 [ota]
 # lpdump: group_oem_a and group_oem_b, 4613734400 bytes each at most. The vendor compresses the snapshots of an update with lz4

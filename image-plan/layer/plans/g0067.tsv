@@ -17,7 +17,7 @@ mark	# ---- XGIMI RS 20 Ultra (G0067): the stock properties of this model
 uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 tag	{TAGP}-{v}
 epoch	{bidepoch}
-budget	2500000000
+budget	1460000000
 operation	by	path	source	value	mode	uid	gid	label
 remove	-	.	platform/image/debloat.tsv	-	-	-	-	-
 remove	-	product/app/LeanbackIME/oat	-	-	-	-	-	-

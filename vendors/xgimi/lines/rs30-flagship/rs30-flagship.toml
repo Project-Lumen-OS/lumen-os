@@ -11,7 +11,6 @@ gmpf_hash = 'rs30'
 
 [image]
 projector = 'mt9681-rs30-flagship'
-budget = '3035316224'
 
 [wallcolor]
 type = '5'
