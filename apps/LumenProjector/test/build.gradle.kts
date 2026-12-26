@@ -41,6 +41,7 @@
 // What an adapter alone does has its tests beside the adapter (vendors/<maker>/hal/<interface>/test).
 plugins {
     id("lumen.host-test")
+    id("lumen.pitest")
     id("lumen.robolectric")
 }
 
@@ -106,4 +107,10 @@ tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "projector.parts", lumen.gsi.resolve("apps/LumenProjector/parts"))
     lumen.fileProperty(this, "projector.menu.texts", lumen.core("lumen-menu").resolve("res/values/lumen_strings_menu.xml"))
     lumen.fileProperty(this, "projector.font", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
+}
+
+// the plain rules whose fault would harm the motors, the lamp, the eyes or what the user has set
+pitest {
+    targetClasses = setOf("org.lumen.projector.geometry.*", "org.lumen.projector.power.*", "org.lumen.projector.eye.*", "org.lumen.projector.picture.*", "org.lumen.projector.game.*",
+        "org.lumen.projector.display.*", "org.lumen.projector.Af*")
 }
