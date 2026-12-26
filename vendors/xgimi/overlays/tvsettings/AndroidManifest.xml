@@ -11,7 +11,7 @@
      and does not touch this resource. No code, no permissions.
      v6.2: also fixes SwitchPreferenceCompat rows whose switch never moved (res/values/switch.xml).
      Those resources reference TvSettings' own style, id and strings through the link-time stub in
-     stub/ (ids.txt = TvSettings' real ids; check with tools/lumen/check_tvsettings_stub.sh). -->
+     stub/ (ids.txt = TvSettings' real ids; check with tools/lumen/check_stub_ids.sh). -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.overlay.tvsettings.hdr"
     android:versionCode="62"
