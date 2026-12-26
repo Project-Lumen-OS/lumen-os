@@ -68,6 +68,8 @@ final class ModuleMenu {
     private static final CountDownLatch FIRST = new CountDownLatch(1);
     /** A module that asks for its rows before that waits so long at most. */
     private static final long FIRST_MS = 5_000;
+    /** A scan that Android did not answer is made again after this long. */
+    private static final long SCAN_AGAIN_MS = 30_000;
     /** The groups of rows that stand in a menu now: a value that changes is read again there. */
     private static final List<Rows> SHOWN = new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -182,7 +184,8 @@ final class ModuleMenu {
         try {
             found = ModuleScan.scan(app, sCerts);
         } catch (RuntimeException e) {
-            Log.w(TAG, "module scan: " + e);                     // nothing decided on a failed scan
+            Log.w(TAG, "module scan: " + e);                     // nothing decided on a failed scan, or no module would run until the next package comes or goes
+            MAIN.postDelayed(() -> refresh(app), SCAN_AGAIN_MS);
             return;
         }
         for (ModuleScan.Module m : found) entries.add(new ModuleMenuPlan.Entry(m.pkg, m.versionCode, m.rows));
