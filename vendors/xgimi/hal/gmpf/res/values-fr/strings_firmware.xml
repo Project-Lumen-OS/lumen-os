@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A vendor that this Lumen OS does not know (UnknownFirmware). -->
+<resources>
+    <string name="firmware_unknown_title">Firmware inconnu</string>
+    <string name="firmware_unknown_text">Lumen OS ne connaît pas le firmware %1$s de ce projecteur et ne peut pas commander l\'image, la mise au point ni la protection des yeux. Redémarrez le projecteur pour revenir à son propre système. L\'application Lumen OS Live y indique la version nécessaire.</string>
+</resources>

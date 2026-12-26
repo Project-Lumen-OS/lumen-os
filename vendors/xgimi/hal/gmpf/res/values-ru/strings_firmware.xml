@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A vendor that this Lumen OS does not know (UnknownFirmware). -->
+<resources>
+    <string name="firmware_unknown_title">Незнакомая прошивка</string>
+    <string name="firmware_unknown_text">Lumen OS не знает прошивку %1$s этого проектора и не может управлять изображением, фокусом и защитой глаз. Перезапустите проектор, и вернётся его собственная система. Приложение Lumen OS Live там подскажет, какая версия нужна.</string>
+</resources>

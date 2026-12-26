@@ -4,8 +4,10 @@ package org.lumen.x50.eyeguard;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.hal.HashRule;
 import org.lumen.ui.TvFocus;
 
 /**
@@ -16,7 +18,8 @@ import org.lumen.ui.TvFocus;
  * activity from the background. Anywhere else (a test install in /data) background activity
  * starts are blocked, so the text goes into a long toast. The text says what happened and never that the person is
  * protected. BLANKED names why detection is not armed ({@link BlankCause}, {@link #causeRes}); one restart of the
- * detection program (DETECTOR_RESTARTED) has its own calm card: the picture comes back by itself, no restart asked.
+ * detection program (DETECTOR_RESTARTED) has its own calm card: the picture comes back by itself, no restart asked. A
+ * firmware that this Lumen OS does not know (FIRMWARE) has its own too: another restart into Lumen OS would not help.
  */
 final class Notice {
     private static final String TAG = "LumenEye";
@@ -53,8 +56,10 @@ final class Notice {
 
     static String text(Context c, GuardNotice n, NuiKind k, BlankCause cause) {
         switch (n) {
-            case BLANKED: return cause == BlankCause.DETECTOR_RESTARTED ? c.getString(R.string.eye_blanked_restart)
-                    : c.getString(R.string.eye_blanked, c.getString(causeRes(cause)));
+            case BLANKED:
+                if (cause == BlankCause.DETECTOR_RESTARTED) return c.getString(R.string.eye_blanked_restart);
+                if (cause == BlankCause.FIRMWARE) return c.getString(R.string.eye_firmware, SystemProperties.get(HashRule.FIRMWARE_PROP, ""));
+                return c.getString(R.string.eye_blanked, c.getString(causeRes(cause)));
             case BLANKED_MASK: return c.getString(R.string.eye_blanked_mask, c.getString(reasonRes(k)));
             default: return c.getString(R.string.eye_failed);
         }

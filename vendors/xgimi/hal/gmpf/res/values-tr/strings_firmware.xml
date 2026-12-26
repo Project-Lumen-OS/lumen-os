@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A vendor that this Lumen OS does not know (UnknownFirmware). -->
+<resources>
+    <string name="firmware_unknown_title">Bilinmeyen yazılım</string>
+    <string name="firmware_unknown_text">Lumen OS bu projektörün %1$s yazılımını tanımıyor ve görüntüyü, odağı ve göz korumasını yönetemiyor. Projektörü yeniden başlatın, kendi sistemi geri gelir. Oradaki Lumen OS Live uygulaması hangi sürümün gerektiğini söyler.</string>
+</resources>

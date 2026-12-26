@@ -158,7 +158,7 @@ final class GmpfFocus {
         lastAfRequestAt = now;
         if (now < afBusyUntil) { Log.i(TAG, "autofocus key ignored: AF running"); return HalController.REQ_BUSY; }
         if (AkOverlay.isActive()) { Log.i(TAG, "autofocus key ignored: auto keystone overlay active"); return HalController.REQ_BUSY; }
-        if (!hc.isConnected()) { Ui.toast(hc.appContext(), R.string.toast_not_ready); return HalController.REQ_NOT_READY; }
+        if (!hc.isConnected()) { hc.sayNotReady(); return HalController.REQ_NOT_READY; }
         if (kstInFlight.get() || hc.motor().isMoving()) { Log.i(TAG, "autofocus ignored: keystone or motor busy"); return HalController.REQ_BUSY; }
         // 1.0.8 (parity focus item 10): the focus key closes the manual focus window first, as stock FocusAdjust
         // does; its exit then sends no manualFocus(2), which would interrupt the AF just started
@@ -192,7 +192,7 @@ final class GmpfFocus {
             Log.i(TAG, (fit ? "fit" : "keystone") + " request refused: this family has none");
             return HalController.REQ_UNSUPPORTED;
         }
-        if (!hc.isConnected()) { Ui.toast(hc.appContext(), R.string.toast_not_ready); return HalController.REQ_NOT_READY; }
+        if (!hc.isConnected()) { hc.sayNotReady(); return HalController.REQ_NOT_READY; }
         if (AkOverlay.isActive() || SystemClock.elapsedRealtime() < afBusyUntil) {
             Ui.toast(hc.appContext(), R.string.toast_kst_busy);
             return HalController.REQ_BUSY;
@@ -218,7 +218,7 @@ final class GmpfFocus {
             Log.i(TAG, "curtain align refused: this family has none");
             return;
         }
-        if (!hc.isConnected()) { Ui.toast(hc.appContext(), R.string.toast_not_ready); return; }
+        if (!hc.isConnected()) { hc.sayNotReady(); return; }
         if (!kstInFlight.compareAndSet(false, true)) {
             Log.w(TAG, "curtain align: a keystone is still running");
             Ui.toast(hc.appContext(), R.string.toast_kst_busy);

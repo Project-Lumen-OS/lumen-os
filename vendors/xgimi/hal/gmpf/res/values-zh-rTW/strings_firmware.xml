@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A vendor that this Lumen OS does not know (UnknownFirmware). -->
+<resources>
+    <string name="firmware_unknown_title">未知韌體</string>
+    <string name="firmware_unknown_text">Lumen OS 不認識此投影機的韌體 %1$s，無法控制畫面、對焦和護眼功能。請重新啟動投影機，即可回到原來的系統。那裡的 Lumen OS Live 應用程式會說明需要哪個版本。</string>
+</resources>

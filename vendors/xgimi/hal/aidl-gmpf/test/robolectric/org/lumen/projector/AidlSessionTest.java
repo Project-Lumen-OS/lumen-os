@@ -18,6 +18,7 @@ import org.lumen.hal.AidlTransport;
 import org.lumen.hal.GmpfHash;
 import org.lumen.hal.HashRule;
 import org.lumen.projector.panel.GmpfCorners;
+import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.OverlayHost;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
@@ -99,6 +100,36 @@ public final class AidlSessionTest extends GmpfSession {
                 assertThat(hal.isHandshakeDone()).isFalse();
             }
         }
+    }
+
+    /** Waiting does not help there. So the user reads why, once when the boot is over and again at a press, and a vendor that comes back as a known one starts as usual. */
+    @Test public void aVendorThatNobodyKnowsIsToldToTheUser() {
+        FakeServices.hash = GmpfHash.HB_V61712;
+        prop(HashRule.FIRMWARE_PROP, "v6.18.3");
+        prop("init.svc.bootanim", "stopped");
+        startProcess();
+        run(5_000);
+        assertThat(OverlayHost.get(app).current()).isNull();                       // nobody could read it yet
+        assertThat(diagnostics()).contains("refused");
+        assertThat(told(hal::onBootCompleted)).isTrue();
+        assertThat(told(hal::onBootCompleted)).isFalse();
+        assertThat(told(() -> assertThat(hal.focus().requestAutofocus()).isEqualTo(HalController.REQ_NOT_READY))).isTrue();
+        run(200_000);
+        assertThat(Vendor.CALLS).isEmpty();
+        FakeServices.hash = GmpfHash.HB;
+        FakeServices.die(true);
+        run(1_000);
+        assertThat(hal.isHandshakeDone()).isTrue();
+    }
+
+    /** Whether {@code what} puts the card on the screen; it is read and closed. */
+    private boolean told(Runnable what) {
+        what.run();
+        settle();
+        boolean card = OverlayHost.get(app).current() instanceof DialogPanel;
+        OverlayHost.get(app).dismissAll(false);
+        settle();
+        return card;
     }
 
     @Test public void aLateVendorIsLookedForTwiceASecond() {

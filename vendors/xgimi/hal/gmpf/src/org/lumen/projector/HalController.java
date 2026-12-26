@@ -86,6 +86,7 @@ final class HalController {
     private boolean reconnecting;
     private long reconnectDelay = RECONNECT_MIN_MS;
     private long generation;
+    private boolean bootOver, refusalTold;
 
     private volatile boolean connected;
 
@@ -146,6 +147,26 @@ final class HalController {
 
     void onBootCompleted() {
         start();
+        hal.post(() -> {
+            bootOver = true;
+            tellRefusal();
+        });
+    }
+
+    /** Handshake: the vendor is one that this Lumen OS does not know ({@link GmpfClient#refused}). */
+    void vendorRefused() { tellRefusal(); }
+
+    /** The user reads it once in a boot, when there is a screen to read it on. */
+    private void tellRefusal() {
+        if (!bootOver || refusalTold || !client.refused()) return;
+        refusalTold = true;
+        Ui.main().post(() -> UnknownFirmware.show(app));
+    }
+
+    /** What a press hears that cannot reach the vendor: that it is not there yet, or that Lumen OS does not know it. Any thread. */
+    void sayNotReady() {
+        if (client.refused()) Ui.main().post(() -> UnknownFirmware.show(app));
+        else Ui.toast(app, R.string.toast_not_ready);
     }
 
     private void tick() {
@@ -289,7 +310,7 @@ final class HalController {
     void setToggle(HalToggle t, boolean on, ToggleResult cb) {
         hal.post(() -> {
             if (!connected) {
-                Ui.toast(app, R.string.toast_not_ready);
+                sayNotReady();
             } else if (!has(t)) {
                 Log.i(TAG, "toggle " + t + " refused: this family has none");
             } else {

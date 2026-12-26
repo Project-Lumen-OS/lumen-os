@@ -73,7 +73,8 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   Android keeps over every window, ends for the cover, and none starts while the cover or the window for a person is there. The notice
   stands on the cover in the same eye window, the text once (no dialog over it): BLANKED "human detection is not
   running: <reason> ... the picture was turned off" (the reason of the latest NOT_ARMED check in plain words,
-  `BlankCause` -> `Notice.causeRes`: the projector did not answer, took too long to start, its control program
+  `BlankCause` -> `Notice.causeRes`: the projector did not answer (a firmware whose vendor interface this Lumen OS does not
+  know has a card of its own, `eye_firmware`: a restart into Lumen OS would not help there), took too long to start, its control program
   restarted, did not confirm its start-up, the detection program did not start or keeps stopping) or BLANKED_MASK.
   One restart of the detection program (`hd_server2` lost its pid after a steady run, init brings it back) is not
   "keeps stopping": its own card says the program restarted and the picture comes back by itself in a few seconds,

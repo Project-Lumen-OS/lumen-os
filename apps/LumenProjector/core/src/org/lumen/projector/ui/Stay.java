@@ -9,7 +9,8 @@ public enum Stay {
     /**
      * Until BACK, HOME, another panel, or the end of what it shows. For a panel that is the thing the user looks at (the light of the Play 6 as a
      * lamp, its speaker, its lens as a night light), for the manual focus, whose user looks at the picture while the stock's own short time
-     * runs out, for a question that waits for a plug, and for the cards of the geometry whose stock has no time ({@code CardVendor.closesIdle}).
+     * runs out, for a question that waits for a plug, for the card about an unknown firmware, which has to be read once, and for the cards of the geometry
+     * whose stock has no time ({@code CardVendor.closesIdle}).
      */
     OPEN(0),
     /** A page of the menu (stock SettingActionContract.SHOW_TIME). */

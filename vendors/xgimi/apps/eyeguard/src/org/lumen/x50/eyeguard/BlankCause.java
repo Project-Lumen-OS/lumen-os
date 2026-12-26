@@ -10,6 +10,8 @@ enum BlankCause {
     NONE,
     /** no answer: no start time of xgimi_middle, the boot signal could not be delivered, 33 or 62 gave no value */
     NO_ANSWER,
+    /** the vendor answers with an interface that this Lumen OS does not know (its firmware is new or too old): nothing is sent, a restart alone changes nothing */
+    FIRMWARE,
     /** the boot signal reached the vendor too late, or not within the window */
     LATE,
     /** xgimi_middle is another process than when the boot signal was delivered */

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- A vendor that this Lumen OS does not know (UnknownFirmware). -->
+<resources>
+    <string name="firmware_unknown_title">不明なファームウェア</string>
+    <string name="firmware_unknown_text">Lumen OS はこのプロジェクターのファームウェア %1$s に対応しておらず、映像、フォーカス、目の保護を制御できません。プロジェクターを再起動すると元のシステムに戻ります。必要なバージョンは、そこで Lumen OS Live アプリが案内します。</string>
+</resources>

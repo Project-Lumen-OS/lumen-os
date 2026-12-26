@@ -108,6 +108,12 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
         super(wire, codes, rules);
     }
 
+    /**
+     * The vendor is there and its interface is one that this Lumen OS does not know: nothing was sent, and no wait changes
+     * that. HIDL has no such question, so there it is false.
+     */
+    public boolean refused() { return false; }
+
     // ------------------------------------------------------------------ NUI fifo reader gate
     /**
      * True when a reader holds the vendor native-UI fifo: the vendor opens it blocking, so without a reader the eye

@@ -85,6 +85,12 @@ final class AidlWire extends AidlTransport<GmpfCall> implements GmpfWire<GmpfCal
         return true;
     }
 
+    /** The guard has closed one of the three. Only another vendor process opens it again. */
+    boolean refused() {
+        for (GmpfIface i : HANDSHAKE) if (closed(i)) return true;
+        return false;
+    }
+
     /** One call of the allow list with the stock proxy layout (the clients' own parcelable calls). */
     <T> T send(GmpfCall c, ProxyArgs a, ProxyRet<T> r) throws RemoteException {
         return proxyCall(c, a, r);

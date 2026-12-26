@@ -44,6 +44,8 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
         return aidl.connectHandshake(death == null ? null : death::onVendorDied);
     }
 
+    @Override public boolean refused() { return aidl.refused(); }
+
     /**
      * SYSTEM 32 setBootAnimState(1): HbBoot row A (stock BootAnimation constructor), only while the boot animation runs
      * and SYSTEM 33 is not 2 yet; the HB handshake checks both (HalController, its only caller).

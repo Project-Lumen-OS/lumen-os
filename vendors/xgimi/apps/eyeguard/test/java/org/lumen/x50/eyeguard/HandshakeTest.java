@@ -193,7 +193,8 @@ final class HandshakeTest {
         b.hears();
         assertThat(b.now).isEqualTo(12_000);
         assertThat(b.log).containsExactly("gmpf services refused by the version/hash guard, giving up");
-        assertThat(armed().cause).isEqualTo(BlankCause.NO_ANSWER);
+        assertThat(armed().notArmed()).isTrue();
+        assertThat(armed().cause).isEqualTo(BlankCause.FIRMWARE);
     }
 
     /** The vendor waits 300 s: an animation that hangs must not take them all. */

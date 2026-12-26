@@ -280,7 +280,7 @@ public final class Family {
     // ---- ManualFocusWindow: the HAL state before the window opens and once it is on screen, its focus motor
     /** ManualFocusWindow.open: true (and the notice shown) while the HAL is not connected. */
     static boolean focusOpenRefused(Context ctx) {
-        if (!HalController.get(ctx).isConnected()) { Ui.toast(ctx, R.string.toast_not_ready); return true; }
+        if (!HalController.get(ctx).isConnected()) { HalController.get(ctx).sayNotReady(); return true; }
         return false;
     }
 
