@@ -12,10 +12,14 @@ plugins {
 }
 
 // The formats of packages, modules and orders are those of image-plan, so both sides read a file in the same way.
-val formats = files(listOf("plan", "packaging-adapter").map { rootDir.resolve("image-plan/build/classes/$it.jar") }).builtBy(":image-plan:compilePackagingAdapter")
+val formats = files(listOf("plan", "packaging-adapter").map { rootDir.resolve("image-plan/build/classes/$it.jar") })
 // The tests borrow its small packages, modules and file systems.
-val lab = files(listOf("check", "packaging-checks").map { rootDir.resolve("image-plan/build/classes/$it.jar") }).builtBy(":image-plan:compilePackagingChecks")
-dependencies { implementation(formats); testImplementation(lab) }
+val lab = files(listOf("check", "packaging-checks").map { rootDir.resolve("image-plan/build/classes/$it.jar") })
+dependencies {
+    implementation(files(formats).builtBy(":image-plan:compilePackagingAdapter"))
+    testImplementation(files(lab).builtBy(":image-plan:compilePackagingChecks"))
+}
+// Here without the names of the tasks that make them: the compiler asks while the build runs, and without a configuration cache, as in the workflows, Gradle would wait there for itself.
 tasks.withType<KotlinCompile>().configureEach { friendPaths.from(formats) }
 tasks.compileTestKotlin { friendPaths.from(lab) }
 
