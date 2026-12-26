@@ -3,8 +3,7 @@ package org.lumen.xgimi.audio;
 
 /**
  * The vendor's audio events passed on to the audio HAL, as the stock XgimiServices does on every XGIMI family
- * (XgimiServices.registerAudioEvent, GmAudioManager listener; Z9X V6.15.62, HB G0148 :628-725, X50 v1.2.64 :639-647,
- * RS30 G0155 :647-655):
+ * (XgimiServices.registerAudioEvent, a GmAudioManager listener):
  * <ul>
  *   <li>event 1 (the vendor's output source changed, value N) -&gt; {@code xgimi_audio_source_change=N};</li>
  *   <li>event 6 (the vendor's EQ changed, value N) -&gt; {@code xgimi_audio_EQ_change=N}.</li>

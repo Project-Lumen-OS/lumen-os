@@ -10,8 +10,8 @@ import java.util.Set;
 
 /**
  * The stock picture settings page refusal (newsettings SettingMutexManager.mutex, the same
- * bytecode in every
- * ones). Stock checks it when a page opens, so none of its rows moves while it refuses: the game mode on
+ * in every build).
+ * Stock checks it when a page opens, so none of its rows moves while it refuses: the game mode on
  * (DisplayManager getGameModeProp state 0, toast image_mode_mutex_game_run), then the picture mode AI (GmTvManager
  * getPictureMode reads exactly 10, ai_image_mode_mutex_*_setting), then Performance (reads 5,
  * performance_image_mode_mutex_*_setting); AI and Performance not while Dolby Vision plays (getHdrType 2, read only in

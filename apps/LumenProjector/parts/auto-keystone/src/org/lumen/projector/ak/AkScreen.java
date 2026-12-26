@@ -31,9 +31,9 @@ import org.lumen.ui.theme.Theme;
 
 
 /**
- * MODULE "ak": the full-screen auto-keystone overlay (stock spec 1.1, the stock SystemUI
+ * The full-screen auto-keystone overlay (the stock SystemUI
  * AK2Window + AkAnimView protocol)
- * and the event-105 result notices (stock spec 2.6, {@link AkNotices}).
+ * and the event-105 result notices ({@link AkNotices}).
  *
  * The AK state machine of the vendor (AK_Process::uiAkDisplayMode) sends a focusEvent
  * per step and then waits up to 5 s for uiAkDisplay(type). Each ack here is sent on the
@@ -57,7 +57,7 @@ import org.lumen.ui.theme.Theme;
  * Values other than AK_Ui_Mode / AK_30w_Ui_Mode (Detect = env-monitor pattern, LCK = short-throw,
  * tilt-shift) are not rendered and not acked (returns false): we have no verified pattern for them.
  * KNOWN GAP: the vendor waits for an ack of 107 / 115 / 118
- * "AK_Ui_Mode_Detect" (ee1_doUserModeAutoKst.dis:1137-1150 for trigger 13, ee1_end.dis:318-322);
+ * "AK_Ui_Mode_Detect" (its ee1_doUserModeAutoKst for trigger 13, its ee1_end);
  * without it it times out after 5 s and takes its no-UI branch. Which trigger sends Detect is
  * UNVERIFIED (look for 'Detect' in the log of a projector). So that the white curtain of the
  * preceding 106 does not stay up for the 8 s watchdog, a Detect step hides the overlay at once.

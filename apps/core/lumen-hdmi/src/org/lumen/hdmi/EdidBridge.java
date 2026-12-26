@@ -16,8 +16,8 @@ import java.util.TreeMap;
 /**
  * The projector app's side of the image's EDID bridge (lumen_edid.rc + lumen_edid.sh of the vendor layer, a root
  * oneshot): the vendor HAL reads every HDMI input's EDID from its own config partition (one file per EDID version and
- * input, <name>_<port>.bin) each time it writes that input's EDID index (stock analysis, live
- * log), and only root can put a RAM copy over such a file. The app (system uid) asks with sys.lumen.edid.req = "VERB-token" and reads sys.lumen.edid.done = "VERB-token
+ * input, <name>_<port>.bin) each time it writes that input's EDID
+ * index, and only root can put a RAM copy over such a file. The app (system uid) asks with sys.lumen.edid.req = "VERB-token" and reads sys.lumen.edid.done = "VERB-token
  * STATUS [was]":
  * <ul>
  *   <li>stock: the bridge copies the unit's stock files to /dev/lumen_edid/stock (once, never while a bind is up);

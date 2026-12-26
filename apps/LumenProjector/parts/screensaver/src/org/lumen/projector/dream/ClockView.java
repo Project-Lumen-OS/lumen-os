@@ -32,7 +32,7 @@ import org.lumen.ui.theme.Theme.Text;
  * The clock + date of {@link ClockDream}, drawn on Canvas (no XML,
  * no AndroidX, no bitmaps, no bundled fonts).
  *
- * Cost budget (DREAM_SPEC section 5): the strings are rebuilt once a minute (and on a time /
+ * What it costs: the strings are rebuilt once a minute (and on a time /
  * time-zone / locale change); onDraw allocates nothing. Motion is a once-a-minute fade out (450 ms)
  * -> jump to the next small drift offset -> fade in (900 ms), animated only through RenderNode
  * alpha / translation, and {@link #hasOverlappingRendering()} is false so no offscreen layer is

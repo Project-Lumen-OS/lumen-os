@@ -30,7 +30,7 @@ import java.util.ArrayList;
  * when another app sets HIDE_NON_SYSTEM_OVERLAY_WINDOWS (Lineage WindowState
  * setForceHideNonSystemOverlayWindowIfNeeded skips sessions that may add internal system windows).
  * A focusable window that belongs to no activity takes key focus
- * (DisplayContent.mFindFocusedWindow, stock analysis verdict "confirmed").
+ * (DisplayContent.mFindFocusedWindow).
  *
  * Two kinds of windows:
  *  - {@link Panel}: focusable, D-pad driven, ONE at a time, auto-hide timer reset by every key,

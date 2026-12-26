@@ -14,8 +14,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * The picture values of every input (what users ask for as "copy calibration settings across all inputs
- * for the same picture mode"; rule 2.0: a user wish is an option, off = stock).
+ * The picture values of every input: the calibration of one goes to all of them, for the same picture mode.
+ * An option, off = stock.
  *
  * <p>Stock keeps every picture value the user sets per input, picture mode and signal type: the vendor's user store
  * (table disp_settings, owner key window-input-mode-video_type) on every line

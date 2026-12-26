@@ -30,10 +30,10 @@ import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Lumen OS 1.0: the ONE launcher switch (home spec 8.1). Lives here because this app is
+ * The one launcher switch. Lives here because this app is
  * persistent, platform-signed and always enabled, so switching back works from either launcher.
  *
- * <b>Entry points</b> (C1): the SetupBridge call {@code set_launcher} (synchronous, {ok, holder}),
+ * <b>Entry points</b>: the SetupBridge call {@code set_launcher} (synchronous, {ok, holder}),
  * the {@code SET_LAUNCHER} broadcast (Lumen Home Customize; perm SET_LAUNCHER), the quick panel's
  * "Home screen" row and Projector settings; plus {@link #ensure} at boot.
  *
@@ -54,12 +54,12 @@ import java.util.concurrent.atomic.AtomicReference;
  * (user-initiated switches outside the first-run setup). A refused role keeps the old state (the setting
  * is put back) and shows a card.
  *
- * <b>ensure()</b> at boot (C2): a no-op while user_setup_complete is 0 or org.lumen.setup/.SetupActivity is
+ * <b>ensure()</b> at boot: a no-op while user_setup_complete is 0 or org.lumen.setup/.SetupActivity is
  * still enabled (it must never take HOME from the first-run wizard); a missing setting means "undecided"
  * and nothing happens; otherwise the role holder and the enabled states are repaired silently (a Play
  * update re-enabling tvlauncher, an image update), never starting HOME.
  *
- * C3 HOME priorities: LumenSetup 10 (priv-app), Lumen Home 3, tvlauncher 2, so the fallback holder is
+ * HOME priorities: LumenSetup 10 (priv-app), Lumen Home 3, tvlauncher 2, so the fallback holder is
  * deterministic. Log tag LumenLauncher: {@code apply mode=... role=ok disabled=[...] ms=...}.
  */
 public final class LauncherSwitcher {
@@ -410,7 +410,7 @@ public final class LauncherSwitcher {
         });
     }
 
-    // ================================================================== boot (C2)
+    // ================================================================== boot
 
     /** BOOT_COMPLETED: repairs the chosen launcher silently (class comment). Any thread. */
     public static void ensure(Context ctx) {

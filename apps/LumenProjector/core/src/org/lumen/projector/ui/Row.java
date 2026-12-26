@@ -20,7 +20,7 @@ import org.lumen.icons.IconText;
  * Base of every list row of the panels: ONE View per row, drawn with Canvas (no nested
  * layouts, no XML), hardware accelerated, invalidate() on change only.
  *
- * Look (Theme / stock spec 1.3): unfocused = transparent background, title #E5FFFFFF, value
+ * Look: unfocused = transparent background, title #E5FFFFFF, value
  * #B2FFFFFF; focused = white rounded background (radius 24), title #E5000000, value #99000000; no
  * scale. Disabled rows are not focusable and draw every text and icon in the theme's disabled grey
  * ({@link #disabledPaint}), never as a transparent copy of an enabled row.

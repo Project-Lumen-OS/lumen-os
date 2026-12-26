@@ -3,7 +3,7 @@ package org.lumen.hdmi;
 
 /**
  * The stock "HDMI mode" row of every model and the vendor value behind each choice. Plain Java, host tested
- * (apps/core/lumen-hdmi/test). Evidence: stock analysis
+ * (apps/core/lumen-hdmi/test).
  *
  * <p>Stock rows (newsettings settings tree, page signal_setting_hdmi_version): Compatible (HDMI 1.4) and Enhanced
  * (HDMI 2.0), nothing else. The chain is the same on every model: SignalManager.setHdmiVersion sends SignalEnum HDMI1_4 = 1 or HDMI2_0 = 2 (4 when the model's feature

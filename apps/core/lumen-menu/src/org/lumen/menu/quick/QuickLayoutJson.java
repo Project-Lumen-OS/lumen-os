@@ -12,7 +12,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The stored quick menu as JSON (DATA_MODEL sections 2 and 3) and its repair on every read. Fail closed: a missing,
+ * The stored quick menu as JSON and its repair on every read. Fail closed: a missing,
  * unreadable or newer value gives the default menu and is never written over (a newer build may own it). Nothing here
  * writes back by itself: the shown menu is the stored one repaired for this projector now.
  */

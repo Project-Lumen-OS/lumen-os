@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Module "ak": Russian. Texts from stock spec 2.6 where given, the rest translated by us. -->
+<!-- Module "ak": Russian. The words of the stock where it has them, the rest translated by us. -->
 <resources>
     <string name="ak_caption_keystone">Автокоррекция трапеции…</string>
     <string name="ak_caption_zoom">Оптический зум…</string>

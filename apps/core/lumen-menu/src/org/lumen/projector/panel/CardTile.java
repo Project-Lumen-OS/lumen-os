@@ -320,7 +320,6 @@ final class CardTile extends View {
         invalidate();
     }
 
-    /** A list row: icon, name, the value right aligned (the list look of the pencil editor, All settings below). */
     /** A row that opens a panel shows a chevron at its end. */
     private boolean chevron;
     private final Paint chevronP = new Paint(Paint.ANTI_ALIAS_FLAG);

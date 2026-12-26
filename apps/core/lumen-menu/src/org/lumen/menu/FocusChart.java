@@ -2,7 +2,7 @@
 package org.lumen.menu;
 
 /**
- * The test chart of the stock manual focus window (SystemUI FocusAdjust.initFocusAdjustView, the same code in the
+ * The test chart of the stock manual focus window (SystemUI FocusAdjust.initFocusAdjustView,
  * the same in every build). The window background is cp01_focus_bk: a white page, a black star
  * in each corner (rings cut by white bars, then spokes) and one black line across near the bottom. Where the model's
  * feature.xml has support_af_type 2 (short throw) it is bg_manuel_focus_short instead: a clear page with white ringed

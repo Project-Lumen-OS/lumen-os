@@ -9,7 +9,7 @@
     <string name="ak_caption_keystone">Auto keystone correction in progress</string>
     <string name="ak_caption_zoom">Optical zoom in progress</string>
 
-    <!-- Event 105 result notices (stock spec 2.6). -->
+    <!-- Event 105 result notices. -->
     <string name="ak_done">Keystone correction complete</string>
     <!-- stock auto_keystone_angle_error -->
     <string name="ak_out_range">Correction failed, please adjust the projection position or angle</string>

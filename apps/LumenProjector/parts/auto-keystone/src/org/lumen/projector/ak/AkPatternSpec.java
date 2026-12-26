@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
  *    the white hole that holds the markers.
  *  - Markers: 4 ArUco markers, dictionary DICT_4X4_50, ids 0..3 in config "arCorners" order
  *    (TL, TR, BR, BL), 160 px, 6x6 cells (1-cell black border). VERIFIED by decoding the stock
- *    SystemUI drawable ak4_30w.png with OpenCV (stock analysis, facts only; the PNG is not
+ *    SystemUI drawable ak4_30w.png with OpenCV (facts only; the PNG is not
  *    shipped). The config arCorners are sub-pixel detector values up to 2.4 px off the stock image,
  *    so when they agree with the stock positions within 4 px the stock positions are used.
  *  - Parity (top-left cell white), the 4 corner brackets (inset 48, arm 80, 12 thick) and the

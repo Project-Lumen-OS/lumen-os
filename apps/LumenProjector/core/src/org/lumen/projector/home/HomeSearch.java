@@ -12,7 +12,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 
 /**
- * Lumen OS 1.0 (home spec section 9): the remote's mic key opens Lumen Home search. Google
+ * The remote's mic key opens Lumen Home search. Google
  * Assistant (Katniss) is not in the image any more; the speech recognizer is GoogleTTS, used by the
  * search screen itself.
  *

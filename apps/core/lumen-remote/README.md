@@ -28,8 +28,7 @@ vendor HAL `IBluetoothHci/default` on X50, RS30 and Titan, same rc), so there is
 
 "Rebind a button": the user gives a remote or keyboard key an app or a projector action, saved on the projector
 (prefs `lumen_key_binds`, one value per Android key code, so the same key of any remote of any model does the same).
-Settings: "Remote buttons" ("Кнопки пульта") in the remote section next to the pairing row (Z9X, HB, Play 6
-SettingsActivity, MT9681 projectors `Mt9681MenuPages` remote page).
+In the menu it is the row "Remote buttons" beside the pairing row (`settings.remote_keys` of lumen-menu), on every model.
 
 - Screen (`KeyBindActivity`, drawn by `KeyBindView`, logic in `KeyScreen`): "Assign a button", then "Press a button on
   the remote". A fixed key says "This button cannot be reassigned" and the screen keeps waiting. A key the user may
@@ -87,7 +86,7 @@ SettingsActivity, MT9681 projectors `Mt9681MenuPages` remote page).
 - The reminder of the remote comes by itself only while General, "Show the remote reminder at start" is on (lumen-menu
   `settings.remote_reminder`, `RemoteReminder.on`, prefs `lumen_remote` key `ask_reconnect`, unset = off). The switch is
   about this window alone: pairing by itself, Pair remote, the step of the first setup, the network control and the keys
-  are the same with and without it. Until December 2026 the row was "Don't ask to reconnect the remote" (`settings.remote_quiet`) with the
+  are the same with and without it. In older versions the row is "Don't ask to reconnect the remote" (`settings.remote_quiet`) with the
   opposite value; lumen-menu `FormerIds` keeps that id for stored menus and for clients of the API. Stock never asks after the
   first setup: btservices `BluRemConService` (RS30 / X50 dumps) scans for the HID service while the screen is on and
   bonds a remote in pairing mode, a bonded remote reconnects by itself on its first key press, and the only pairing

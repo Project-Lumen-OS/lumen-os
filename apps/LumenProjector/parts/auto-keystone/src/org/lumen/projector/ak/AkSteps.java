@@ -100,8 +100,8 @@ public final class AkSteps {
     /**
      * The focusEvent 105 value of the stock fit-to-screen hint window (AK2Window.MSG_AK_UI_CURTAIN_FIT_GUIDE): with "Fit
      * to screen" on, "Fit to screen now" (newAutoKst(11)) makes the vendor reset the keystone, send 105 with it and wait
-     * for newAutoKst(12). Stock SystemUI release_838 FocusUIV2 shows AuxiliaryCurtainAlignDialog for it (:552 in the
-     * HIDL firmwares, :584-588 in the AIDL ones); core CurtainAlignOverlay draws it here.
+     * for newAutoKst(12). Stock SystemUI release_838 FocusUIV2 shows AuxiliaryCurtainAlignDialog for it (in the
+     * HIDL and the AIDL firmwares); core CurtainAlignOverlay draws it here.
      */
     public static final String FIT_GUIDE = "AK_Curtain_Fit_Guide";
     /** Stock AuxiliaryCurtainAlignDialog lastKeyOnTime: a key up this soon after the previous one is ignored. */
@@ -116,7 +116,7 @@ public final class AkSteps {
 
     /**
      * One key up on the hint window, {@code sinceLastUpMs} after the previous key up (stock
-     * AuxiliaryCurtainAlignDialog.onKeyUp :221-233): too soon is ignored; OK (DPAD_CENTER) closes the window and the fit
+     * AuxiliaryCurtainAlignDialog.onKeyUp): too soon is ignored; OK (DPAD_CENTER) closes the window and the fit
      * goes on, BACK closes it; any other key leaves it up.
      */
     public static int fitKey(boolean ok, boolean back, long sinceLastUpMs) {

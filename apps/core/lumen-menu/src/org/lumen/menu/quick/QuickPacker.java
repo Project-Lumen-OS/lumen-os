@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The card of a quick menu, packed (DATA_MODEL section 5): the round items in the top row beside the clock, then the
+ * The card of a quick menu, packed: the round items in the top row beside the clock, then the
  * lines in item order, then the footer buttons. Tiles: a row holds four units (wide 2, small 1), any mix: a wide tile
  * and two small ones, two wide tiles side by side (half the card each), four small ones (124
  * px squares in a row of four, else 120). Sliders take a line each, a run of sliders has 6 px

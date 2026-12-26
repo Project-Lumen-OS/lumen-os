@@ -13,13 +13,13 @@ import java.util.HashMap;
 import java.util.Map;
 
 /**
- * Focus event 105 result notices (stock spec 2.6; vendor values VERIFIED in
+ * Focus event 105 result notices (vendor values VERIFIED in
  * AK_Process::sentEventAfterAk / EagleEye1_SingleCam_AK::end and stock ConstantFocus) shown on the
  * shared notification card. While the AK overlay is up, a notice is held back and shown when
  * the overlay hides, so the card is never photographed together with the test pattern.
  *
  * Differences from stock, on purpose:
- *  - "AK_Success" shows a short "complete" card (stock spec 2.6; stock showed nothing);
+ *  - "AK_Success" shows a short "complete" card (the stock shows nothing);
  *  - the curtain notices are plain cards: stock CenterNoticeDialog took key focus and any key sent
  *    notifyAutokst(0). We do not take focus for them, so nothing is sent from here;
  *  - "Alignment Complete" has no "manual positioning" button (stock opened its zoom page).

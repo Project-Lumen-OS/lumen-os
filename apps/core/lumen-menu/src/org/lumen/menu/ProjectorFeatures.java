@@ -226,7 +226,7 @@ public interface ProjectorFeatures {
         void onScreen(String section, Consumer<MenuState> live);
     }
 
-    // ================================================================== stored lens positions (optional, section 32)
+    // ================================================================== stored lens positions (optional)
 
     /**
      * Optional, for an adapter whose stock keeps stored lens positions (the lens memory list behind the zoom.memory
@@ -253,7 +253,7 @@ public interface ProjectorFeatures {
         Result lensRecall(int id);
     }
 
-    // ================================================================== lens steps (optional, section 33)
+    // ================================================================== lens steps (optional)
 
     /**
      * Optional, for an adapter that steps a lens motor without its screen (the network API's one-call lens commands:

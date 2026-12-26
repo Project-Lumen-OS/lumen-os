@@ -10,8 +10,8 @@ import android.os.Looper;
 import org.lumen.menu.ChoiceStep;
 
 /**
- * Title + "<  value  >". LEFT/RIGHT step through the options and stop at the ends (stock, stock analysis:
- * "enums cycle and do not wrap"), unless {@link #setWraps}: a list of named modes with no order of its own (colour
+ * Title + "<  value  >". LEFT/RIGHT step through the options and stop at the ends, as the stock
+ * does, unless {@link #setWraps}: a list of named modes with no order of its own (colour
  * space, picture mode; MenuProfile.wraps) goes round, past the last option the first (ChoiceStep.next; a
  * held key rests on the end). The arrows are full where their key changes the value. CENTER runs
  * {@link #setOnOpen} (e.g. push a sub-page with the full list) and otherwise does nothing: the arrows shown are the only way to change the value

@@ -28,7 +28,7 @@ import android.view.WindowManager;
  * code, no XML inflation in hot paths), no blocking work on the main thread.
  */
 public abstract class Panel {
-    /** Default auto-hide: stock SettingActionContract.SHOW_TIME = 60000 (stock analysis). */
+    /** Default auto-hide: stock SettingActionContract.SHOW_TIME = 60000. */
     public static final long DEFAULT_AUTO_HIDE_MS = 60_000;
 
     OverlayHost host;

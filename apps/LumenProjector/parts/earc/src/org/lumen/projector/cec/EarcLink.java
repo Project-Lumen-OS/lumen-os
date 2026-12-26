@@ -24,8 +24,8 @@
  *   <li>The link comes from the vendor's TV event 11 ({@link #onTvEvent}, the event callback every family registers
  *       already) and ONE getEARCStatus read at the start and after every HAL (re)connect, as stock XRMService. No
  *       polling: the earlier 1 s x 15 s watch after every screen on, hotplug and ARC output change plus the 10 s
- *       follow put up to ~25 vendor calls into the wake window where the CEC HAL and the framework re-initiate ARC
- *       (R5).</li>
+ *       follow put up to ~25 vendor calls into the wake window where the CEC HAL and the framework re-initiate
+ *       ARC.</li>
  *   <li>Every link change is written to Settings.Global lumen_vendor_earc (1 / 0), what stock passes to
  *       AudioService.seteARCStatus. With the framework part present the framework keeps the HDMI ARC output from it
  *       and the app touches no output. Without it (images of the current base): while the link is up and no HDMI ARC
