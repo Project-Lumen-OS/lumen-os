@@ -8,7 +8,7 @@ import org.lumen.imageplan.ProjectorMenu
 
 /** What the packages are made of, for the tests that ask something of every model, and the sources of one package. It is the same code that assembleApps runs. */
 internal class AppReport(root: Path) {
-    private val checkout = Checkout(root, listOf("apps", "devices", "keys/public", "vendors"), listOf("apps/sdk", "apps/third_party"))
+    private val checkout = Checkout(root, listOf("apps", "devices", "keys/public", "vendors"), listOf("apps/sdk"))
     private val folders = ModelFolders(checkout)
     private val recipes = Recipes(checkout, folders)
     private val assembler = Assembler(checkout, folders)

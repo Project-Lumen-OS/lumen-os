@@ -40,7 +40,7 @@ abstract class AppQuestion : DefaultTask() {
     /** The files of the apps but for these. */
     protected fun without(vararg patterns: String) = project.fileTree(project.rootDir) {
         include("apps/**", "devices/**", "keys/public/**", "vendors/**")
-        exclude("apps/sdk/**", "apps/third_party/**", "**/build/**", "**/test/**", "**/*.md", *patterns)
+        exclude("apps/sdk/**", "**/build/**", "**/test/**", "**/*.md", *patterns)
     }
 
     /** The folders of [words] are made new. */
