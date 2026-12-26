@@ -58,7 +58,7 @@ internal class Affected(val modules: Set<String>, val apps: Boolean, val whole: 
                 touched += here.map { it.name }
                 if (!isText(path) && (APPS + PLAN).any(path::startsWith)) apps = true
             }
-            while (touched.addAll(askers.filter { asker -> asker.needs.any(touched::contains) }.map { it.name })) Unit
+            do { val more = touched.addAll(askers.filter { asker -> asker.needs.any(touched::contains) }.map { it.name }) } while (more)
             return Affected(touched, apps)
         }
 
