@@ -47,6 +47,7 @@ class KeptLogTest {
         unit.program("logcat") { args -> if ("-d" in args) say("11-28 13:00:00.000  1000  600  600 I SomeTag: helper line") else Answer(file = logcat) }
         unit.program("dmesg") { Answer(out = kernel) }
         unit.program("dumpsys") { args -> say("dumpsys ${args.joinToString(" ")} ok\n  mPsk password=abcd1234secret") }
+        unit.program("ps") { say("600 90000 logd\n1200 310000 org.lumen.projector") }
         unit.program("df") { say("Filesystem 1K-blocks Used Available Use% Mounted on\n/dev/block/dm-9 999999999 0 $free 0% /data") }
     }
 
@@ -143,8 +144,9 @@ class KeptLogTest {
         assertThat(important.none { "I Motion_det_ctl" in it || "SomeTag" in it }).isTrue()
         assertThat(text("kernel")).contains("kernel line 3")
         assertThat(text("kernel")).doesNotContain("secretpsk1")
-        unit.until("each service is asked once") { "dumpsys meminfo =====" in text("snap") && text("snap").endsWith("\n\n") }
-        for (service in listOf("hdmi_control", "audio", "power", "input", "meminfo")) assertThat(text("snap")).contains("dumpsys $service =====")
+        unit.until("each service is asked once") { " memory =====" in text("snap") && text("snap").endsWith("\n\n") }
+        for (service in listOf("hdmi_control", "audio", "power", "input")) assertThat(text("snap")).contains("dumpsys $service =====")
+        assertThat(text("snap")).endsWith("memory =====\nMemTotal:        3906000 kB\n1200 310000 org.lumen.projector\n600 90000 logd\n\n")
         assertThat(text("snap")).doesNotContain("abcd1234secret")
     }
 

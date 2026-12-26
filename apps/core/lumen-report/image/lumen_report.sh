@@ -332,7 +332,7 @@ serve() {
 #   bNNNNNN/imp.NNNNNN.txt    the important lines of the same stream (crash buffer, E/F, system tags IMP): small, so
 #                             a report can take them for every start
 #   bNNNNNN/kernel.NNNNNN.txt dmesg -w (the kernel ring from the start of this boot on)
-#   bNNNNNN/snap.NNNNNN.txt   dumpsys SNAP_SERVICES at SNAP_FIRST_S after boot completed, then every SNAP_S
+#   bNNNNNN/snap.NNNNNN.txt   dumpsys SNAP_SERVICES and the SNAP_PROCESSES largest processes at SNAP_FIRST_S after boot completed, then every SNAP_S
 #   bNNNNNN/pstore/           pstore / last_kmsg read at the NEXT start (the kernel's own record of a hard stop)
 # Every line is scrubbed when written (SCRUB_LIB). After the first OPEN_MIN minutes of a start, a tag that is not
 # important keeps at most TAG_CAP lines a minute (the rest is one counted line), so the vendor flood can neither fill the budget nor push out our lines. A chunk ends
@@ -370,7 +370,8 @@ SNAP_FIRST_S=${LUMEN_LOGKEEP_SNAP_FIRST_S:-60}
 SNAP_S=900
 SNAP_S_LOWRAM=1800
 SNAP_CAP=262144
-SNAP_SERVICES="hdmi_control audio power input meminfo"
+SNAP_SERVICES="hdmi_control audio power input"
+SNAP_PROCESSES=40
 PSTORE_CAP=2097152
 LOGCAT_ARGS="-b main,system,events,crash,radio -D -v threadtime -v uid"
 # the awk leak (top of this file): a writer awk lives for ROTATE_LINES lines, then the relay starts the next one; the
@@ -680,10 +681,24 @@ lk_compress_in() {
   sync
 }
 
+# the open chunk of a stream of this start as OPEN, empty when none. The shell alone finds it, without ls and tail: this is asked every SYNC_S
+# seconds for as long as the projector runs
+lk_open() {
+  set -- "$D/$1".[0-9]*.txt*
+  shift $(($# - 1))
+  OPEN=
+  [ -e "$1" ] && OPEN=$1
+}
+
 # the open chunks to the disk: sync -d FILE (data only) where toybox has it, else everything
 lk_sync() {
   if [ "$SYNCF" = 1 ]; then
-    sync -d $(lk_last "$D" log) $(lk_last "$D" imp) $(lk_last "$D" kernel) 2> /dev/null
+    set --
+    for s in log imp kernel; do
+      lk_open "$s"
+      [ -z "$OPEN" ] || set -- "$@" "$OPEN"
+    done
+    sync -d "$@" 2> /dev/null
   else
     sync
   fi
@@ -703,6 +718,14 @@ lk_snap() {
       echo
     } | awk "$SCRUB_AWK" >> "$f"
   done
+  # who holds the memory, by the kernel's own count. dumpsys meminfo reads every page table of every process for some seconds, too much
+  # beside a film
+  {
+    echo "===== $(date '+%m-%d %H:%M:%S') uptime $(cut -d' ' -f1 "$R/proc/uptime") memory ====="
+    awk "/^(MemTotal|MemFree|MemAvailable|Cached|SwapTotal|SwapFree):/" "$R/proc/meminfo"
+    ps -A -o PID,RSS,NAME | sort -rn -k 2 | head -n "$SNAP_PROCESSES"
+    echo
+  } >> "$f"
   sync -d "$f" 2> /dev/null || sync
 }
 

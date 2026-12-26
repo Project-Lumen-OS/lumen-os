@@ -12,7 +12,6 @@ case "$P" in
   shutdown*) ;;
   *) exit 0 ;;                       # reboot / anything else: leave the watchdog alone
 esac
-L=/data/misc/lumen_diag/poweroff.txt
 W=$(getprop persist.lumen.poweroff.wdtstop)
 R="wdt not stopped (no /dev/watchdog0)"
 if [ "$W" = "0" ]; then
@@ -26,13 +25,11 @@ elif [ -c /dev/watchdog0 ]; then
     log -t Z9xPowerOff "watchdog0 stop FAILED"; R="wdt stop failed"
   fi
 fi
-# What the next look at a power-off needs: in the background, at most 3 s in total, each read at most 1 s. Best effort: DoReboot may end it first.
+# What the next look at a power-off needs goes into the system log, which lumen_logkeep keeps for the next start: in the background, at most 3 s
+# in total, each read at most 1 s. Best effort: DoReboot may end it first.
 ( timeout 3 /system/bin/sh -c '
-  {
-    echo "$(date +%Y%m%d-%H%M%S) up=$(cut -d" " -f1 /proc/uptime) powerctl=$1 wdtstop=$2 -> $3"
-    for f in /sys/mtk_pm/wakeup_source/*; do echo "  ws ${f##*/}=$(timeout 1 cat "$f" 2>&1)"; done
-    echo "  wdt_ms_timeout=$(timeout 1 cat /sys/bus/platform/devices/1c400600.wdt0/wdt_extend/wdt_ms_timeout 2>&1)"
-    echo "  rtc: $(timeout 1 grep -E "alrm_time|alrm_date|alarm_IRQ" /proc/driver/rtc 2>&1 | tr -s " \t\n" " ")"
-  } >> "$4" 2>/dev/null
-' z9x_poweroff "$P" "$W" "$R" "$L" ) </dev/null >/dev/null 2>&1 &
+  ws=; for f in /sys/mtk_pm/wakeup_source/*; do ws="$ws ${f##*/}=$(timeout 1 cat "$f" 2>&1)"; done
+  log -t Z9xPowerOff "$1, $2, wake sources:$ws"
+  log -t Z9xPowerOff "wdt_ms_timeout=$(timeout 1 cat /sys/bus/platform/devices/1c400600.wdt0/wdt_extend/wdt_ms_timeout 2>&1), rtc: $(timeout 1 grep -E "alrm_time|alrm_date|alarm_IRQ" /proc/driver/rtc 2>&1 | tr -s " \t\n" " ")"
+' z9x_poweroff "$P" "$R" ) </dev/null >/dev/null 2>&1 &
 exit 0

@@ -24,7 +24,6 @@ short	lumen_ota_next	-	Lumen OS Live's reinstall request on request: writes one 
 awaited	update_verifier	-	init.rc of Android waits for it at zygote-start
 short	lumen_rescue_ok	-	marks the boot good once
 short	lumen_bootinfo	-	copies three boot values once
-short	lumen_diag	-	the base boot logger: ends 15 min after the start once healthy, 60 min at most
 short	lumen_escape	-	ends at boot_completed or after 15 min awake (back to stock, or the last step of the model)
 short	lumen_gapps	-	Play 6 one-time step
 short	lumen_gapps_rights	-	after each boot: the missing default permissions of the Google add-on, or the Google apps that cannot run without it (some calls of PackageManager, 40 s at most), then it exits

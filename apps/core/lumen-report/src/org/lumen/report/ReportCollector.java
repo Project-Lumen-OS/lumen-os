@@ -28,7 +28,7 @@ import java.util.Set;
  *   logcat.txt           main + system + events of the whole buffer, system and image apps only (LogcatFilter)
  *   logcat_crash.txt     crash buffer of this boot (any app)
  *   logcat_kernel.txt    the kernel log of this start (dmesg)
- *   previous_boot/       logcat -L (pstore pmsg), pstore console, /proc/last_kmsg, lumen_diag summaries (best effort)
+ *   previous_boot/       logcat -L (pstore pmsg), pstore console, /proc/last_kmsg (best effort)
  *   ota_log.txt          updater / update_engine lines of the whole log buffer
  *   dropbox/             crash, ANR, watchdog, tombstone, last kmsg and boot entries of the last 7 days
  *   exit_reasons.txt     ApplicationExitInfo of the last 7 days (all apps with DUMP, else ours)
