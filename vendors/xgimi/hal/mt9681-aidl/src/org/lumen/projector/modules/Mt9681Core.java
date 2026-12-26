@@ -82,7 +82,7 @@ public final class Mt9681Core {
         LongSupplier clock = SystemClock::uptimeMillis;
         FrameHub frames = new FrameHub(new VssFrames(capture), clock, FrameHub.thread(), FrameHub.WAIT_MS);
         DbleLease lease = new DbleLease(ModuleCaps.vendorDble(), MenuHost.halThread(), clock);
-        DbleStrength strength = new DbleStrength(hal::dynamicBlackLevel, () -> DbleStrength.vendorIni(Unit.model()), clock);
+        DbleStrength strength = DbleStrength.of(Unit.model(), hal, clock);
         ModuleCaps caps = new ModuleCaps(frames, lease, clock, light::renew, off::userOff, strength,
                 LumenCore::transfer);                           // the feed's transfer: Core's last signal read
         LumenCore.capability(CoreProtocol.CAP_FRAMES, new CoreCalls.Capability() {

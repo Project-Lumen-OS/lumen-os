@@ -9,11 +9,12 @@ import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
 import org.lumen.about.XgimiFacts;
+import org.lumen.projector.model.ModelMenu;
 
 /**
  * How strong the vendor's dynamic black works on this unit, the user's stock setting where the firmware has one
  * ("low" or "high", "" unknown), for Lumen Core's "frames.info" and "dble" answers (dble_level): ClipGuard's DBLE model
- * is measured for both (FenceMan: High gamma 2.15 / rise 1.3 s, Low gamma 1.08 / rise 2.6 s).
+ * is measured for both (High gamma 2.15 / rise 1.3 s, Low gamma 1.08 / rise 2.6 s).
  *
  * <p>Stock, per family (xgimiconfig/MODEL/dlp/dynamicBlack.ini of each firmware):
  * <ul>
@@ -24,7 +25,8 @@ import org.lumen.about.XgimiFacts;
  *     force_level = 1, low, no row;</li>
  * <li>RS30 Ultra Flagship G0169, RS30 Pro Flagship G0171: type 2 with force_level = 3, high, no row;</li>
  * <li>RS30 Ultra Highlight G0170, the RS30 old line G0114 / G0115 / G0124 / G0125, AURA 3 Max G0104: type 3, another
- *     dynamic black than the one FenceMan measured, no level: unknown.</li>
+ *     dynamic black than the measured one: unknown. The row of four steps of the AURA 3 Max says nothing here
+ *     ({@link #of}).</li>
  * </ul>
  * So the level row is read where the firmware offers it (the transport's firmware guard refuses 175 everywhere else),
  * then the unit's own ini ({@link #vendorIni}) decides. Read at most once per {@link #CACHE_MS}. Plain Java.
@@ -56,6 +58,12 @@ public final class DbleStrength implements Supplier<String> {
         this.row = row;
         this.ini = ini;
         this.clock = clock;
+    }
+
+    /** For a unit of {@code model}: the level row of the dynamic black page is the only one that was measured. */
+    static DbleStrength of(String model, DimHal hal, LongSupplier clock) {
+        Row row = !ModelMenu.of(model).blackSteps() ? hal::dynamicBlackLevel : () -> { throw new UnsupportedOperationException("another dynamic black"); };
+        return new DbleStrength(row, () -> vendorIni(model), clock);
     }
 
     @Override public synchronized String get() {
