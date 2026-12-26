@@ -569,6 +569,7 @@ from = "smaller-system-1226.md"
 en = "The system is smaller: libraries for other projectors and apps that nothing used are gone."
 ru = "Система стала меньше: из неё убраны библиотеки для других проекторов и приложения, которыми ничего не пользовалось."
 
+[[note]]
 id = "jmgo-power-on-sound"
 day = "2026-12-26"
 for = "jmgo"
