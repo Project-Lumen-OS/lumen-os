@@ -36,7 +36,7 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.TextStyle;
 
 /**
- * The full-screen "Reconnect your remote" prompt (RemotePairing decides when), in the Lumen 2.0 look shared with Home
+ * The full-screen "Reconnect your remote" prompt (RemoteReminder decides when), in the Lumen 2.0 look shared with Home
  * and Setup (lumen-ui Palette and Tokens, the theme of LumenTheme): the XGIMI remote with Back and Home lit and pulsing,
  * "hold Back and Home for 3 seconds", a live status (looking / press any button (still paired) / found
  * &lt;name&gt; / connected) and one
@@ -54,7 +54,7 @@ public final class RemotePrompt extends Panel {
 
     /** maybeShow results. */
     static final int SHOWN = 0, LATER = 1, SKIP = 2;
-    /** How the prompt closed (RemotePairing.onPromptClosed). */
+    /** How the prompt closed (RemoteReminder.closed). */
     static final String CLOSED_CONNECTED = "connected", CLOSED_USER = "user", CLOSED_OFF = "off";
 
     private static final long CONNECTED_HOLD_MS = 1_200;
@@ -70,6 +70,7 @@ public final class RemotePrompt extends Panel {
 
     private Context app;
     private RemoteHost host;
+    private RemoteReminder reminder;
     private RemoteArt art;
     private TextView status;
     private ImageView statusMark;
@@ -85,7 +86,7 @@ public final class RemotePrompt extends Panel {
                 close(CLOSED_OFF);
                 return;
             }
-            RemotePairing.requestPromptState();
+            reminder.requestState();
             Ui.main().postDelayed(this, POLL_MS);
         }
     };
@@ -94,11 +95,11 @@ public final class RemotePrompt extends Panel {
     // =================================================================== entry points
 
     /**
-     * Main thread (RemotePairing.lostCheck). bondedCase = a remote is still bonded (the 60 s rule):
+     * Main thread (RemoteReminder). bondedCase = a remote is still bonded (the 60 s rule):
      * not after an HDMI-CEC wake. Returns SHOWN, LATER (blocked for now: dream, another overlay) or SKIP
      * (not this wake).
      */
-    static int maybeShow(Context ctx, String reason, boolean bondedCase, RemoteHost host) {
+    static int maybeShow(Context ctx, String reason, boolean bondedCase, RemoteHost host, RemoteReminder reminder) {
         Context app = ctx.getApplicationContext();
         try {
             if (sShown != null && sShown.isShowing()) return SKIP;
@@ -117,11 +118,12 @@ public final class RemotePrompt extends Panel {
             RemotePrompt p = new RemotePrompt();
             p.app = app;
             p.host = host;
+            p.reminder = reminder;
             sShown = p;
-            RemotePairing.onPromptShown();
+            reminder.shown();
             if (!OverlayHost.get(app).show(p)) {
                 sShown = null;
-                RemotePairing.onPromptClosed(CLOSED_OFF);
+                reminder.closed(CLOSED_OFF);
                 return LATER;
             }
             return SHOWN;
@@ -131,7 +133,7 @@ public final class RemotePrompt extends Panel {
         }
     }
 
-    /** Main thread: the latest remote state (RemotePairing.postPromptState). */
+    /** Main thread: the latest remote state (RemoteReminder). */
     static void apply(RemoteState st) {
         RemotePrompt p = sShown;
         if (p != null && p.isShowing() && st != null) p.show(st);
@@ -277,7 +279,7 @@ public final class RemotePrompt extends Panel {
             how = !awake || (host != null && host.inStandby()) ? CLOSED_OFF : connected ? CLOSED_CONNECTED : CLOSED_USER;
         }
         Log.i(TAG, "remote-lost prompt closed: " + how);
-        RemotePairing.onPromptClosed(how);
+        reminder.closed(how);
     }
 
     // =================================================================== state

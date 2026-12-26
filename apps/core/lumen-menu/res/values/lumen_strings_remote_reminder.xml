@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- lumen-menu settings.remote_reminder (General, Remote and voice; off as it comes): the window of lumen-remote that
-     asks for the remote when none connected after a start (RemotePairing.reminderOn). -->
+     asks for the remote when none connected after a start (RemoteReminder.on). -->
 <resources>
     <string name="lumen_m_remote_reminder">Show the remote reminder at start</string>
 </resources>

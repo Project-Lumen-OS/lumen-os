@@ -96,7 +96,7 @@ public final class ReminderTest {
     private boolean reminded() { return OverlayHost.get(app).current() instanceof RemotePrompt; }
 
     @Test public void nobodyIsRemindedAsItComes() {
-        assertThat(RemotePairing.reminderOn(app)).isFalse();
+        assertThat(RemoteReminder.on(app)).isFalse();
         start(3 * MINUTE);
         assertThat(reminded()).isFalse();
         wake(3 * MINUTE);
@@ -104,7 +104,7 @@ public final class ReminderTest {
     }
 
     @Test public void theReminderComesAMinuteAfterAStartWithoutTheRemote() {
-        assertThat(RemotePairing.setReminder(app, true)).isTrue();
+        assertThat(RemoteReminder.set(app, true)).isTrue();
         start(MINUTE - 5_000);
         assertThat(reminded()).isFalse();
         AppProcess.run(10_000, 500);
@@ -114,11 +114,11 @@ public final class ReminderTest {
     /** The key is the one of the released builds, where true already meant that the window may come. */
     @Test public void aChoiceOfAReleasedBuildStays() {
         store().edit().putBoolean("ask_reconnect", true).commit();
-        assertThat(RemotePairing.reminderOn(app)).isTrue();
-        RemotePairing.setReminder(app, false);
+        assertThat(RemoteReminder.on(app)).isTrue();
+        RemoteReminder.set(app, false);
         assertThat(store().getBoolean("ask_reconnect", true)).isFalse();
         start(3 * MINUTE);
-        assertThat(RemotePairing.reminderOn(app)).isFalse();
+        assertThat(RemoteReminder.on(app)).isFalse();
         assertThat(reminded()).isFalse();
     }
 
@@ -134,7 +134,7 @@ public final class ReminderTest {
     }
 
     @Test public void itWaitsForTheEyeProtection() {
-        RemotePairing.setReminder(app, true);
+        RemoteReminder.set(app, true);
         gate = RemoteHost.LATER;
         start(3 * MINUTE);
         assertThat(reminded()).isFalse();
@@ -145,7 +145,7 @@ public final class ReminderTest {
 
     /** The cover of the eye protection lies under every window of the app. Nobody said "Not now", so the next start asks again. */
     @Test public void itGoesWhenTheEyeProtectionComes() {
-        RemotePairing.setReminder(app, true);
+        RemoteReminder.set(app, true);
         start(70_000);
         assertThat(reminded()).isTrue();
         gate = RemoteHost.LATER;
@@ -158,7 +158,7 @@ public final class ReminderTest {
     }
 
     @Test public void whoeverWokeTheProjectorOverHdmiIsNotAsked() {
-        RemotePairing.setReminder(app, true);
+        RemoteReminder.set(app, true);
         wokenByHdmi = true;
         start(3 * MINUTE);
         assertThat(reminded()).isFalse();
@@ -168,7 +168,7 @@ public final class ReminderTest {
     }
 
     @Test public void afterARestartOfTheSystemItselfTheRemoteOnlySleeps() {
-        RemotePairing.setReminder(app, true);
+        RemoteReminder.set(app, true);
         ShadowSystemProperties.override("sys.boot.reason", "reboot,lumen-ota");
         start(3 * MINUTE);
         assertThat(reminded()).isFalse();
@@ -177,7 +177,7 @@ public final class ReminderTest {
     }
 
     @Test public void theFirstSetupHasItsOwnStep() {
-        RemotePairing.setReminder(app, true);
+        RemoteReminder.set(app, true);
         setup(0);
         start(3 * MINUTE);
         assertThat(reminded()).isFalse();

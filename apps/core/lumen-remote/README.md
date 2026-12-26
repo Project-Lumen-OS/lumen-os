@@ -11,8 +11,12 @@ image-plan/README-apps.md (recipe line `module    lumen-remote` in `devices/<dev
 | `vendors/xgimi/remotes/remotes.tsv` | every XGIMI remote and remote-like input device known from the stock dumps (data) |
 | `RemoteCatalog.java` | generated from the table by `tools/remotes/gen_catalog.py` (never edit by hand; `./gradlew guardGenerated` compares) |
 | `RemoteMatch` | which advertiser is a remote and may be bonded now (pure rules over the table) |
-| `RemotePairing` | LE scan windows, bond, re-pair of a reset remote, HID host connect, reconnect, battery, permissions |
-| `RemotePrompt` | the reminder of the remote (texts `lumen_remote_*` in `res/`, the picture of the remote is the module `lumen-remote-art`) |
+| `RemotePairing` | the way in: the LE scan, the bond, the re-pair of a reset remote, what Bluetooth and the screen tell |
+| `PairingWindow` | when it looks for a remote and how hard the radio does it (plain rules) |
+| `RepairCandidate`, `BondPause` | was a bonded remote reset or does it only wake up; which address is left alone after failures (plain rules) |
+| `BondedRemotes`, `HidLink`, `Bluetooth` | which bonded device is the remote, its input device and battery; its connection; the adapter and the permissions |
+| `RemoteReminder`, `LostRemote` | when the user is reminded of a remote that does not answer, and the plain rule of it |
+| `RemotePrompt` | the window of the reminder (texts `lumen_remote_*` in `res/`, the picture of the remote is the module `lumen-remote-art`) |
 | `BootReason` | after which restarts the remote only sleeps, because nobody at the remote started them |
 | `LowBattery` | the report of a remote with weak batteries, which is no key: every KeyReceiver asks it first. One notice in half an hour |
 | `RemoteState` | snapshot for the Setup bridge (`remote_state`) and the menus |
@@ -82,7 +86,7 @@ SettingsActivity, X50 family `Mt9681MenuPages` remote page).
   of the X50 and HB families advertise `Xgimi-RC-<model>` (`Xgimi-RC-X50`, `Xgimi-RC-Z9XHB`, `Xgimi-RC-S3R`, HID
   000d:3843), names no stock name list has: they are table names, and any other `Xgimi-RC-<model>` is an `XGIMI RC`.
 - The reminder of the remote comes by itself only while General, "Show the remote reminder at start" is on (lumen-menu
-  `settings.remote_reminder`, `RemotePairing.reminderOn`, prefs `lumen_remote` key `ask_reconnect`, unset = off). The switch is
+  `settings.remote_reminder`, `RemoteReminder.on`, prefs `lumen_remote` key `ask_reconnect`, unset = off). The switch is
   about this window alone: pairing by itself, Pair remote, the step of the first setup, the network control and the keys
   are the same with and without it. Until December 2026 the row was "Don't ask to reconnect the remote" (`settings.remote_quiet`) with the
   opposite value; lumen-menu `FormerIds` keeps that id for stored menus and for clients of the API. Stock never asks after the
@@ -123,7 +127,7 @@ S01, S02, S17, S21 and S25 of PairingTest prove it in the made-up Bluetooth worl
 
 `./gradlew :lumen-remote:check`:
 
-- which advertisement is a remote (RemoteMatchTest), the boot reasons, the Bluetooth address of every image;
+- which advertisement is a remote (RemoteMatchTest), when it is looked for (PairingWindowTest), when it was reset or is lost, the boot reasons, the Bluetooth address of every image;
 - `pairingTest`: the engine in a made-up Bluetooth world on virtual time (`test/pairing`). What it does in each of the 41 scenarios is recorded
   in `trace.txt`. A change that is meant changes the record: the new one lies in `build/gradle/lumen-remote/pairing` after a run;
 - `keysTest`: Remote buttons over stand-ins that draw into a picture (`test/keys`), with the screens in Russian, English and Arabic, their icons,

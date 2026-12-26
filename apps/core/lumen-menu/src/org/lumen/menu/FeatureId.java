@@ -297,7 +297,7 @@ public enum FeatureId {
     SETTINGS_REMOTE_KEYS("settings.remote_keys", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /**
      * "Show the remote reminder at start": on = lumen-remote asks for the remote when none came back after a start or its
-     * bond went (RemotePairing.reminderOn); off as it comes, stock never asks. Every model with the remote module.
+     * bond went (RemoteReminder.on); off as it comes, stock never asks. Every model with the remote module.
      */
     SETTINGS_REMOTE_REMINDER("settings.remote_reminder", FeatureKind.TOGGLE, Trait.OWN),
     /** the stock power-on melody */

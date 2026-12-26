@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // lumen-remote host tests on Gradle (docs/TESTING.md): ./gradlew :lumen-remote:check
-//   test             JUnit 5 + Truth (test/java): RemoteMatchTest (which advertisement is a remote), BootReasonTest (after which restarts nobody
-//                    is reminded of the remote), PublicAddressOfTheImagesTest (what every image has to say for a remote that comes back
-//                    after a restart)
+//   test             JUnit 5 + Truth (test/java): RemoteMatchTest (which advertisement is a remote), PairingWindowTest (when it is looked for,
+//                    and how hard), RemoteRulesTest (was it reset, is it left alone, is it lost), BootReasonTest (after which restarts
+//                    nobody is reminded of the remote), PublicAddressOfTheImagesTest (what every image has to say for a remote that
+//                    comes back after a restart)
 //   pairingTest      the pairing in a made-up Bluetooth world (test/pairing): what it does in each scenario is recorded in trace.txt
 //   keysTest         Remote buttons over stand-ins that draw into a picture (test/keys)
 //   robolectricTest  ReminderTest: when the reminder of the remote comes by itself and when it does not, over the real pairing engine
@@ -12,7 +13,8 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/remote/BootReason.java", "org/lumen/remote/RemoteMatch.java")
+lumen.classes("main", listOf(lumen.moduleDir.resolve("src")),
+    *listOf("BootReason", "RemoteMatch", "PairingWindow", "RepairCandidate", "BondPause", "LostRemote").map { "org/lumen/remote/$it.java" }.toTypedArray())
 tasks.named<Test>("test") { lumen.readsTree(this, "image-plan/layer/plans", "devices", "vendors/xgimi") }
 
 // the window of the reminder is one of the projector app
