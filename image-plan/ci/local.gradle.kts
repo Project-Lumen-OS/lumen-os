@@ -15,7 +15,7 @@ buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 // No repositories or plugin downloads. Use the same distribution as compileImagePlan.
 val ciLib = requireNotNull(gradle.gradleHomeDir).resolve("lib")
 val ciKotlin = listOf("kotlin-stdlib-2.4.10", "annotations-24.0.1").map { ciLib.resolve("$it.jar") }
-val ciCp = files(layout.buildDirectory.file("classes/plan.jar"), ciKotlin, ciLib.resolve("gson-2.13.1.jar"))
+val ciCp = files(layout.buildDirectory.file("classes/plan.jar"), ciKotlin, listOf("gson-2.13.1", "plugins/snakeyaml-2.6").map { ciLib.resolve("$it.jar") })
 val ciJar = layout.buildDirectory.file("classes/ci.jar")
 val ciSources = fileTree("ci/src") { include("**/*.kt") }
 
@@ -38,8 +38,7 @@ tasks.register<WorkerExec>("ciContracts") {
     classpath = files(ciJar, ciCp)
     mainClass.set("org.lumen.ci.ChecksKt")
     workingDir = projectDir
-    outputs.doNotCacheIf("never reuse observations, receipts or state") { true }
-    outputs.upToDateWhen { false }
+    doNotTrackState("it asks Git and the whole checkout, also for what nobody has declared")
 }
 
 @Suppress("UNCHECKED_CAST")

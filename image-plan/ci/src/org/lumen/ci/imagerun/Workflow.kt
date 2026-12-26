@@ -6,6 +6,12 @@ import com.google.gson.JsonArray
 import com.google.gson.JsonElement
 import com.google.gson.JsonObject
 import com.google.gson.JsonParser
+import org.yaml.snakeyaml.DumperOptions
+import org.yaml.snakeyaml.LoaderOptions
+import org.yaml.snakeyaml.constructor.SafeConstructor
+import org.yaml.snakeyaml.error.YAMLException
+import org.yaml.snakeyaml.representer.Representer
+import org.yaml.snakeyaml.resolver.Resolver
 
 /** The jobs of the images, the button of a release with its approvals, and one stage of it on a computer of the project. */
 internal const val JOBS = ".github/workflows/image.yml"
@@ -15,74 +21,16 @@ internal const val STAGE = ".github/workflows/stage.yml"
 internal const val FORM = "image-plan/ci/forms/image.yml"
 internal const val STAGE_FORM = "image-plan/ci/forms/stage.yml"
 
-/**
- * The part of YAML that these workflows use: mappings, lists, flow lists, plain and quoted words and literal blocks. Every value is a
- * text, a list or a mapping. Anything else, a repeated key among it, is refused and not guessed.
- */
-internal class Yaml private constructor(text: String) {
-    private class Line(val number: Int, val indent: Int, val text: String)
+/** A workflow as GitHub reads it, by the SnakeYAML that lies in the pinned Gradle. Every word stays a text, also `true` and `15`, and a key that is there twice is refused. */
+internal object Yaml {
+    private class Words : Resolver() { override fun addImplicitResolvers() = Unit }
 
-    private val raw = text.split('\n')
-    private val lines = raw.mapIndexedNotNull { i, line -> Line(i, line.indexOfFirst { it != ' ' }, line.trim()).takeIf { it.text.isNotEmpty() && !it.text.startsWith("#") } }
-    private var at = 0
-
-    private fun bad(line: Line): Nothing = refuse("line ${line.number + 1} of the workflow is not understood")
-
-    private fun block(indent: Int): Any {
-        val first = lines[at]
-        if (first.indent != indent) bad(first)
-        if (!first.text.startsWith("- ")) return mapping(indent, null)
-        val items = mutableListOf<Any>()
-        while (at < lines.size && lines[at].indent == indent && lines[at].text.startsWith("- ")) {
-            val line = lines[at]
-            val rest = line.text.removePrefix("- ")
-            items += if (KEY.matchEntire(rest) == null) { at++; scalar(rest, line) } else mapping(indent + 2, Line(line.number, indent + 2, rest))
-        }
-        return items
-    }
-
-    /** [head] is the first entry when it stands behind the dash of a list. */
-    private fun mapping(indent: Int, head: Line?): Map<String, Any> {
-        val result = linkedMapOf<String, Any>()
-        var pending = head
-        while (true) {
-            val line = pending ?: lines.getOrNull(at)?.takeIf { it.indent >= indent } ?: break
-            if (line.indent != indent || line.text.startsWith("- ")) if (line.indent > indent) bad(line) else break
-            pending = null
-            at++
-            val (quoted, plain, value) = (KEY.matchEntire(line.text) ?: bad(line)).destructured
-            val key = quoted.ifEmpty { plain }
-            if (key in result) bad(line)
-            result[key] = when {
-                value == "|" -> literal(line, indent)
-                value.isNotEmpty() -> scalar(value, line)
-                (lines.getOrNull(at)?.indent ?: -1) > indent -> block(lines[at].indent)
-                else -> bad(line)
-            }
-        }
-        return result
-    }
-
-    private fun literal(line: Line, indent: Int): String {
-        val body = raw.drop(line.number + 1).takeWhile { it.isBlank() || it.indexOfFirst { c -> c != ' ' } > indent }
-        val depth = body.firstOrNull()?.indexOfFirst { it != ' ' } ?: bad(line)
-        while (at < lines.size && lines[at].number <= line.number + body.size) at++
-        return body.joinToString("\n") { it.drop(depth) }.trimEnd() + "\n"
-    }
-
-    private fun scalar(value: String, line: Line): Any = when {
-        value.startsWith("[") -> if (value.endsWith("]")) value.drop(1).dropLast(1).split(',').map { part -> part.trim().let { word -> if (word.startsWith("\"")) scalar(word, line) else word.also { if (!WORD.matches(it)) bad(line) } } } else bad(line)
-        value.startsWith("\"") -> if (value.length > 1 && value.endsWith("\"") && '\\' !in value && value.count { it == '"' } == 2) value.drop(1).dropLast(1) else bad(line)
-        value[0] in "{&*!>|'%@`" || " #" in value || ": " in value -> bad(line)
-        else -> value
-    }
-
-    companion object {
-        private val KEY = Regex("(?:\"([a-z]+)\"|([A-Za-z_][A-Za-z0-9_-]*)):(?: +(.*))?")
-        private val WORD = Regex("[A-Za-z0-9_.-]+")
-
-        @Suppress("UNCHECKED_CAST")
-        fun read(text: String): Map<String, Any> = Yaml(text).run { (block(0) as? Map<String, Any> ?: refuse("the workflow is no mapping")).also { if (at != lines.size) bad(lines[at]) } }
+    @Suppress("UNCHECKED_CAST")
+    fun read(text: String): Map<String, Any> {
+        val options = LoaderOptions().apply { isAllowDuplicateKeys = false }
+        val said = DumperOptions()
+        val read = try { org.yaml.snakeyaml.Yaml(SafeConstructor(options), Representer(said), said, options, Words()).load<Any?>(text) } catch (wrong: YAMLException) { refuse("the workflow is not understood: ${wrong.message}") }
+        return read as? Map<String, Any> ?: refuse("the workflow is no mapping")
     }
 }
 
