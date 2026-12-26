@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.app.Application;
+import android.content.ContextWrapper;
 
 import java.util.ArrayList;
 import java.util.EnumSet;
@@ -113,6 +114,22 @@ public final class ModuleRowsTest {
         assertThat(app.getSharedPreferences("lumen_remote", 0).getBoolean("ask_reconnect", true)).isFalse();
     }
 
+    /** One part of Android throws: the row that asks it has no value, and every other one has its own. */
+    @Test
+    public void aPartOfAndroidThatFailsCostsOnlyItsOwnRow() {
+        MenuState all = read();
+        rows = new ModuleScreens(new ContextWrapper(app) {
+            @Override public Object getSystemService(String name) {
+                if (AUDIO_SERVICE.equals(name)) throw new IllegalStateException("no sound now");
+                return super.getSystemService(name);
+            }
+        }, MenuController.profile(app));
+        MenuState now = read();
+        assertThat(now.get(FeatureId.SOUND_VOLUME)).isNull();
+        for (FeatureId f : rows.features()) if (f != FeatureId.SOUND_VOLUME) assertWithMessage(f.id).that(now.get(f)).isEqualTo(all.get(f));
+        assertThat(set(FeatureId.SETTINGS_MENU_SIDE, "right")).isEqualTo(ResultKind.DONE);
+    }
+
     @Test
     public void aSettingIsReadBackAfterTheWrite() {
         String[][] all = {{"settings.menu_side", "right"}, {"settings.menu_density", "compact"}, {"settings.power_key", "sleep"},
@@ -121,7 +138,10 @@ public final class ModuleRowsTest {
                 {"power.on_music", "off"}, {"sound.volume", "3"}};
         for (String[] c : all) {
             FeatureId f = FeatureId.of(c[0]);
-            assertWithMessage(c[0]).that(set(f, c[1])).isEqualTo(ResultKind.DONE);
+            List<Result> got = new ArrayList<>();
+            rows.set(f, c[1], got::add);
+            assertWithMessage(c[0]).that(got.get(0).kind).isEqualTo(ResultKind.DONE);
+            assertWithMessage(c[0]).that(got.get(0).now).isEqualTo(c[1]);
             assertWithMessage(c[0]).that(read().get(f)).isEqualTo(c[1]);
         }
         assertThat(set(FeatureId.SETTINGS_REMOTE_REMINDER, "perhaps")).isEqualTo(ResultKind.FAILED);

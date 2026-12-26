@@ -222,6 +222,38 @@ final class BlackFrameRunTest {
         r.hears("on", "paid");
     }
 
+    /** The first call after a restart of the vendor's service gets lost and the film goes on: the light is asked for again, not with every frame. */
+    @Test
+    void aLightThatFailsToComeBackIsAskedForAgainInTheFilm() {
+        r.dark();
+        r.onBreaks = true;
+        for (long at : new long[] {1_000, 1_100, 1_499}) r.at(at, PICTURE);
+        r.says("black frame: light on (picture): java.lang.IllegalStateException: vendor");
+        r.onBreaks = false;
+        r.at(1_500, PICTURE);
+        r.hears("on", "paid");
+        r.at(2_500, PICTURE);
+        r.hears();
+    }
+
+    /** The same with the light of a fade: it would stay at half of what the user has set. */
+    @Test
+    void aDimThatIsStillHeldIsGivenBackLater() {
+        r.light = 1000;
+        r.shows(PICTURE, 1);
+        r.shows(0, 3);
+        r.backBreaks = true;
+        r.run.release("source change");
+        r.hears("open", "dim 500", "back");
+        r.at(499, PICTURE);
+        r.hears();
+        r.backBreaks = false;
+        r.at(500, PICTURE);
+        r.hears("back");
+        r.at(1_500, PICTURE);
+        r.hears();
+    }
+
     // ------------------------------------------------------------------ the light that the user has switched off
     @Test
     void theUsersOwnOffIsNeverSwitchedOn() {

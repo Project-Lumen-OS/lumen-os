@@ -53,6 +53,6 @@ final class ConsoleRows implements ValueSource {
                 break;
         }
         if (f != FeatureId.GAME_HFR_CONSOLES) changed.run();
-        cb.accept(Result.done(null));
+        cb.accept(Result.reads(value));
     }
 }

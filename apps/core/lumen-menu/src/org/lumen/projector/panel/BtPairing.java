@@ -93,8 +93,8 @@ final class BtPairing {
                 BtPairStep.Way w = BtPairStep.way(here, !here && windows.current() != null, variant, key);
                 Log.i(TAG, "request " + d.getAddress() + " variant " + variant + ": " + w);
                 if (w == BtPairStep.Way.MENU) {
-                    if (isOrderedBroadcast()) abortBroadcast();          // no prompt behind the menu
                     show(d, BtPairStep.plan(variant, key));
+                    if (isOrderedBroadcast()) abortBroadcast();          // no prompt behind the menu; after the page, a request without one is Android's
                 } else if (w == BtPairStep.Way.CLOSE_PANEL) {
                     windows.dismissAll();                                // Android's prompt in front, with the keys
                 }

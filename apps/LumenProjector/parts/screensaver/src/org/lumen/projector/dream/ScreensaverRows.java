@@ -52,7 +52,12 @@ final class ScreensaverRows implements ValueSource {
     }
 
     @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
-        Runnable done = () -> cb.accept(Result.done(null));
+        Runnable done = () -> {
+            MenuState.Builder b = MenuState.builder();
+            read(MenuState.builder().build(), b);
+            String now = b.build().get(f);
+            cb.accept(value.equals(now) ? Result.reads(now) : Result.failed(null));
+        };
         Integer minutes = ScreensaverDelay.minutes(value);
         if (f == FeatureId.SETTINGS_SCREENSAVER) DreamSettings.setEnabled(app, "on".equals(value), done);
         else if (f == FeatureId.SETTINGS_SCREENSAVER_LIGHT && java.util.Arrays.asList(LIGHTS).contains(value)) {

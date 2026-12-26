@@ -79,6 +79,8 @@ public final class BlackFrameRun {
 
     /** Every this many ms of a session one line with its frame rate and counts (the real rate per model). */
     static final long STATS_MS = 30_000;
+    /** A light that did not hear that it is wanted back (the vendor's service starts again) is asked again so much later, while the pictures go on. */
+    static final long AGAIN_MS = 500;
     /** The longest wait for the light lock; past it the light comes back without the lock (a hung vendor call). A test sets its own. */
     long lockMs = 2_000;
     /** The longest wait of a start for the end of the session before it. */
@@ -103,7 +105,7 @@ public final class BlackFrameRun {
     private int fadeUser = -1, fadeLow = -1, fadeStep;
     private volatile int level = -1;
     private boolean fadingOut, fadingIn;
-    private long fadeAt;
+    private long fadeAt, againAt;
     /** When the last frame came (or the session opened): the watchdog's clock. */
     private volatile long lastFrameAt;
     private Thread thread, watcher, ending;
@@ -320,6 +322,10 @@ public final class BlackFrameRun {
             if (!fadeOut()) lightOff();
         } else if (a == BlackFrame.Act.ON) {
             relight("picture");
+        } else if (!rule.off() && (owed.owed() || level >= 0 && !fadingOut && !fadingIn)) {
+            if (clock.now() < againAt) return;
+            if (owed.owed()) relight("again");
+            else giveBackDim();
         } else {
             fadeTick();
         }
@@ -406,10 +412,11 @@ public final class BlackFrameRun {
     private void giveBackDim() {
         fadingOut = fadingIn = false;
         if (level < 0) return;
-        level = -1;
         try {
             light.back();
+            level = -1;
         } catch (Exception e) {
+            againAt = clock.now() + AGAIN_MS;              // the dim is still held: act asks again
             log.log("black frame: light back: " + e);
         }
     }
@@ -428,6 +435,7 @@ public final class BlackFrameRun {
                 owed.owe(false);
                 if (!"picture".equals(why)) log.log("black frame: light on (" + why + ")");
             } catch (Exception e) {
+                againAt = clock.now() + AGAIN_MS;
                 log.log("black frame: light on (" + why + "): " + e);
             }
             if ("picture".equals(why) && level > 0 && t.steps(t.fadeInMs) > 0) {

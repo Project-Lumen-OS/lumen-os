@@ -140,7 +140,7 @@ public abstract class SetupBridge extends ContentProvider {
         String n = raw.replaceAll("[\\p{Cntrl}]", "").trim().replaceAll("\\s+", " ");
         if (n.isEmpty() || n.length() > 32) return err("denied");
         try {
-            Settings.Global.putString(app.getContentResolver(), Settings.Global.DEVICE_NAME, n);
+            if (!Settings.Global.putString(app.getContentResolver(), Settings.Global.DEVICE_NAME, n)) return err("not_ready");
         } catch (Throwable t) {
             Log.w(tag, "device_name: " + t);
             return err("not_ready");

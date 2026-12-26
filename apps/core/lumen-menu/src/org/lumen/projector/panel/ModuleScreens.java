@@ -2,6 +2,7 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
+import android.util.Log;
 
 import org.lumen.audio.BootSound;
 import org.lumen.parental.ParentalClient;
@@ -49,7 +50,7 @@ import java.util.function.Consumer;
 
 /** The screens and settings of shared modules that no device adapter has a part in ({@link FeatureId#own}). */
 final class ModuleScreens implements ValueSource {
-    private static final String ON = "on", OFF = "off";
+    private static final String TAG = "LumenMenu", ON = "on", OFF = "off";
     private static final Set<FeatureId> MINE = EnumSet.noneOf(FeatureId.class);
 
     static {
@@ -61,7 +62,6 @@ final class ModuleScreens implements ValueSource {
     private final Context app;
     private final MenuProfile profile;
 
-
     ModuleScreens(Context app, MenuProfile profile) {
         this.app = app;
         this.profile = profile;
@@ -72,7 +72,7 @@ final class ModuleScreens implements ValueSource {
     @Override public boolean available(FeatureId f) { return available(app, profile, f); }
 
     @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
-        cb.accept(set(app, f, value) ? Result.done(null) : Result.failed(null));
+        cb.accept(set(app, f, value) ? Result.reads(get(app, f)) : Result.failed(null));
     }
 
     /** The hotspot's restore default: the first name and password again (stock network_ap_reset). */
@@ -250,8 +250,14 @@ final class ModuleScreens implements ValueSource {
 
     /** Writes a module setting; false when {@code f} is not one or the setting did not take the value. */
     static boolean set(Context c, FeatureId f, String value) {
-        if (f == FeatureId.SIGNAL_PIN) SignalPanel.setPinned(c, ON.equals(value));
-        else if (f == FeatureId.SIGNAL_REFRESH) SignalPanel.setRefresh(c, value);
+        if (f == FeatureId.SIGNAL_PIN) {
+            SignalPanel.setPinned(c, ON.equals(value));
+            return SignalPanel.pinned(c) == ON.equals(value);
+        }
+        else if (f == FeatureId.SIGNAL_REFRESH) {
+            SignalPanel.setRefresh(c, value);
+            return value.equals(SignalPanel.refresh(c));
+        }
         else if (f == FeatureId.SOUND_KEY_TONE) {                  // stock VoiceRepository.setKeyTone, then the read
             KeyTone.set(c, ON.equals(value));
             return KeyTone.on(c) == ON.equals(value);
@@ -296,21 +302,23 @@ final class ModuleScreens implements ValueSource {
         else if (f == FeatureId.VOICE_LANGUAGE || f == FeatureId.VOICE_SPEAK) return VoiceRows.set(c, f, value);   // read back
         else if (f == FeatureId.DEV_NETWORK_ADB) return NetworkAdb.set(ON.equals(value));   // the port, read back
         else if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return BtAbsVolume.set(ON.equals(value));   // stock setBlueToothVolume
-        else if (f == FeatureId.NETWORK_HOTSPOT) {                 // stock startTethering / stopTethering, a note at the end
+        else if (f == FeatureId.NETWORK_HOTSPOT) {                 // stock startTethering / stopTethering: Android has the order, a note at the end
             if (ON.equals(value)) Hotspot.start(c, hotspotNotes(c));
             else Hotspot.stop(c, hotspotNotes(c));
+            return true;
         }
         else if (f == FeatureId.SOUND_VOLUME) {               // the level the remote's volume keys move (the music stream)
             android.media.AudioManager a = audio(c);
             if (a == null) return false;
             try {
-                a.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, Integer.parseInt(value.trim()), 0);
-            } catch (RuntimeException e) {
+                int level = Integer.parseInt(value.trim());
+                a.setStreamVolume(android.media.AudioManager.STREAM_MUSIC, level, 0);
+                return a.getStreamVolume(android.media.AudioManager.STREAM_MUSIC) == level;
+            } catch (RuntimeException e) {                         // no number, or Android does not let anybody touch the volume now
                 return false;
             }
         }
-        else return false;
-        return true;
+        return false;
     }
 
     /** The Show list: the dreams installed on this unit, each under its own name as TvSettings lists it. */
@@ -364,18 +372,27 @@ final class ModuleScreens implements ValueSource {
 
     /** The hotspot is asked for only where this projector has its rows: no Android hotspot calls elsewhere. */
     @Override public void read(MenuState now, MenuState.Builder b) {
-        if (profile.has(FeatureId.NETWORK_HOTSPOT) && available(FeatureId.NETWORK_HOTSPOT)) hotspot(app, profile, b);
-        for (FeatureId f : MINE) b.put(f, get(app, f));
-        if (profile.has(FeatureId.INPUT)) input(app, b);
-        if (profile.has(FeatureId.FOCUS_GUIDE) && FocusGuide.hint(app, profile.hint(FeatureId.FOCUS_GUIDE)) == null) b.hide(FeatureId.FOCUS_GUIDE);
+        if (profile.has(FeatureId.NETWORK_HOTSPOT) && available(FeatureId.NETWORK_HOTSPOT)) part("hotspot", () -> hotspot(app, profile, b));
+        for (FeatureId f : MINE) part(f.id, () -> b.put(f, get(app, f)));
+        if (profile.has(FeatureId.INPUT)) part("input", () -> input(app, b));
+        if (profile.has(FeatureId.FOCUS_GUIDE)) part("focus guide", () -> b.hideIf(FeatureId.FOCUS_GUIDE, FocusGuide.hint(app, profile.hint(FeatureId.FOCUS_GUIDE)) == null));
         FeatureId delay = FeatureId.SETTINGS_SCREENSAVER_DELAY;       // a stored time outside the model's list stays readable
-        b.options(delay, ScreensaverDelay.options(profile.options(delay), get(app, delay)));
-        if (profile.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) showOptions(app, b);   // package lookups only where the row is
+        part("screensaver delay", () -> b.options(delay, ScreensaverDelay.options(profile.options(delay), get(app, delay))));
+        if (profile.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) part("screensavers", () -> showOptions(app, b));   // package lookups only where the row is
         if (Boolean.FALSE.equals(now.on(FeatureId.SETTINGS_SCREENSAVER))) {      // switched off: there is none to show or start
             b.disable(FeatureId.SETTINGS_SCREENSAVER_SHOW).disable(FeatureId.SETTINGS_SCREENSAVER_NOW);
         }
-        if (!NetworkAdb.usable(app)) b.disable(FeatureId.DEV_NETWORK_ADB);   // grey without USB debugging, as Android
-        facts(app, b);
+        part("network debugging", () -> { if (!NetworkAdb.usable(app)) b.disable(FeatureId.DEV_NETWORK_ADB); });   // grey without USB debugging, as Android
+        part("facts", () -> facts(app, b));
+    }
+
+    /** Each part of Android answers for itself: one that throws costs the value of its own row, not of all of them. */
+    private static void part(String what, Runnable read) {
+        try {
+            read.run();
+        } catch (RuntimeException e) {
+            Log.w(TAG, what + " not read: " + e);
+        }
     }
 
     /** The short values of General's Android screens: the language, the time source, free space, version, model. */

@@ -62,7 +62,8 @@ public final class Answer {
     static Answer of(FeatureId f, String value, FeatureStore.Origin who, ProjectorFeatures.Result r) {
         Note n = r.note != null ? r.note : r.kind == ResultKind.REFUSED && r.reason != null ? Note.of(r.reason) : null;
         String why = r.kind != ResultKind.REFUSED ? null : r.reason != null ? r.reason : n == null ? null : n.res;
-        return new Answer(r.kind, f, value, r.after == null ? null : r.after.get(f), who, n, why, r.kind == ResultKind.ASK ? r.confirm : null, false);
+        String now = r.after == null ? r.now : r.after.get(f);
+        return new Answer(r.kind, f, value, now, who, n, why, r.kind == ResultKind.ASK ? r.confirm : null, false);
     }
 
     /** The projector took the command. What it has now is {@link #now}. */

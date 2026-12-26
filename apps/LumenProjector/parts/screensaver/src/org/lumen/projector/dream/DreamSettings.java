@@ -106,9 +106,12 @@ public final class DreamSettings {
 
     // =================================================================== standby after
 
-    /** Our value ({@link IdleOwner#turnOffMs}); Secure sleep_timeout stays -1. */
+    /** Our value ({@link IdleOwner#turnOffMs}); Secure sleep_timeout stays -1. {@code done} runs too when it is no time to keep. */
     static void setSleepMs(Context ctx, long ms, Runnable done) {
-        if (ms < 60_000L || ms > 7L * 86_400_000L) return;      // there is no "never" (-1)
+        if (ms < 60_000L || ms > 7L * 86_400_000L) {            // there is no "never" (-1)
+            if (done != null) done.run();
+            return;
+        }
         final Context app = ctx.getApplicationContext();
         Screensaver.worker().post(() -> {
             try {

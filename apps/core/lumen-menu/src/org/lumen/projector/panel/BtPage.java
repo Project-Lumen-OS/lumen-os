@@ -230,10 +230,14 @@ final class BtPage {
         });
         p.setOnHidden(() -> {
             try {
-                a.cancelDiscovery();
                 app.unregisterReceiver(rx);
             } catch (RuntimeException ignored) {
                 // not registered (the page never showed)
+            }
+            try {
+                a.cancelDiscovery();
+            } catch (RuntimeException e) {
+                Log.w(TAG, "end of the search: " + e);
             }
         });
         host.push(p);

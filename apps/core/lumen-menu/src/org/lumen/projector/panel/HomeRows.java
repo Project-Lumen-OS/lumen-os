@@ -70,7 +70,7 @@ public final class HomeRows implements ValueSource {
 
     @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
         if (f != FeatureId.SETTINGS_LAUNCHER || !CLASSIC.equals(value) && !LUMEN.equals(value)) cb.accept(Result.failed(null));
-        else owner.choose(CLASSIC.equals(value), ok -> cb.accept(ok ? Result.done(null) : Result.refused(null, null)));
+        else owner.choose(CLASSIC.equals(value), ok -> cb.accept(ok ? Result.reads(value) : Result.refused(null, null)));
     }
 
     @Override public boolean open(FeatureId f, Runnable back) {
