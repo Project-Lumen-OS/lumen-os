@@ -28,9 +28,8 @@
     <!-- the screensaver on a key -->
     <uses-permission android:name="android.permission.WRITE_DREAM_STATE" />
     <uses-permission android:name="android.permission.READ_DREAM_STATE" />
-    <!-- System settings such as the key sounds and the screen off time, and old network policies of apps that are gone -->
+    <!-- System settings such as the key sounds and the screen off time -->
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
-    <uses-permission android:name="android.permission.MANAGE_NETWORK_POLICY" />
     <!-- the apps of the app keys, the HDMI inputs, Lumen Home (without Play a free app key opens its Apps page), the TV settings, every home screen -->
     <queries>
         <package android:name="com.google.android.youtube.tv" />

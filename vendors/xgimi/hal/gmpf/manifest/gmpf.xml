@@ -1,6 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- What the Z9X, the RS 20 and the Z9X HB add: the lamp-only standby and the screensavers -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- AI sound (AiSoundEngine): the media sessions tell AirPlay audio from AirPlay video -->
+    <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
     <application>
         <!-- The lamp-only standby screen (power.StandbyActivity): opaque black, takes the keys, started
              only by StandbyController. Own task, never in recents, no animations. -->

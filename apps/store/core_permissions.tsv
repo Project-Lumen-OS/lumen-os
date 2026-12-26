@@ -27,7 +27,6 @@ perm	core	android.permission.INTERNAL_SYSTEM_WINDOW
 perm	core	android.permission.INTERNET
 perm	core	android.permission.KILL_BACKGROUND_PROCESSES
 perm	core	android.permission.MANAGE_APP_OPS_MODES
-perm	core	android.permission.MANAGE_NETWORK_POLICY
 perm	core	android.permission.MANAGE_ROLE_HOLDERS
 perm	core	android.permission.MEDIA_CONTENT_CONTROL
 perm	core	android.permission.MODIFY_AUDIO_ROUTING
@@ -114,7 +113,6 @@ perm	g0058	android.permission.INTERNAL_SYSTEM_WINDOW
 perm	g0058	android.permission.INTERNET
 perm	g0058	android.permission.KILL_BACKGROUND_PROCESSES
 perm	g0058	android.permission.MANAGE_APP_OPS_MODES
-perm	g0058	android.permission.MANAGE_NETWORK_POLICY
 perm	g0058	android.permission.MANAGE_ROLE_HOLDERS
 perm	g0058	android.permission.MODIFY_AUDIO_ROUTING
 perm	g0058	android.permission.MODIFY_AUDIO_SETTINGS
@@ -165,7 +163,6 @@ perm	g0130	android.permission.INTERNAL_SYSTEM_WINDOW
 perm	g0130	android.permission.INTERNET
 perm	g0130	android.permission.KILL_BACKGROUND_PROCESSES
 perm	g0130	android.permission.MANAGE_APP_OPS_MODES
-perm	g0130	android.permission.MANAGE_NETWORK_POLICY
 perm	g0130	android.permission.MANAGE_ROLE_HOLDERS
 perm	g0130	android.permission.MEDIA_CONTENT_CONTROL
 perm	g0130	android.permission.MODIFY_AUDIO_ROUTING
@@ -215,9 +212,7 @@ perm	kd11cn	android.permission.INTERNAL_SYSTEM_WINDOW
 perm	kd11cn	android.permission.INTERNET
 perm	kd11cn	android.permission.KILL_BACKGROUND_PROCESSES
 perm	kd11cn	android.permission.MANAGE_APP_OPS_MODES
-perm	kd11cn	android.permission.MANAGE_NETWORK_POLICY
 perm	kd11cn	android.permission.MANAGE_ROLE_HOLDERS
-perm	kd11cn	android.permission.MEDIA_CONTENT_CONTROL
 perm	kd11cn	android.permission.MODIFY_AUDIO_ROUTING
 perm	kd11cn	android.permission.MODIFY_AUDIO_SETTINGS
 perm	kd11cn	android.permission.NETWORK_SETTINGS

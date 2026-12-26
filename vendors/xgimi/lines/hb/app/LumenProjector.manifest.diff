@@ -4,7 +4,7 @@
 # After a change of the base make the diff again: diff -u --label a/AndroidManifest.xml --label b/AndroidManifest.xml apps/LumenProjector/AndroidManifest.xml NEW
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml
-@@ -5,28 +5,25 @@
+@@ -5,26 +5,23 @@
      the platform key, without a sharedUserId. The platform key brings every signature permission, so no privapp-permissions file is needed.
      The two runtime ones for Bluetooth are granted by the image and by the app itself. The version comes from the recipe -->
  <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -14,8 +14,6 @@
      <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
 -    <!-- the serial (Build.getSerial) for the hashed id that the phone remote sees -->
 -    <uses-permission android:name="android.permission.READ_PRIVILEGED_PHONE_STATE" />
-     <!-- AI sound (AiSoundEngine): the media sessions tell AirPlay audio from AirPlay video -->
-     <uses-permission android:name="android.permission.MEDIA_CONTENT_CONTROL" />
 -    <!-- the switch of the anonymous statistics, from the updater -->
 -    <uses-permission android:name="org.lumen.updater.permission.OTA_STATE" />
 -    <!-- the tile Screen mirroring of the quick menu. It is granted while the receiver, which has the same key, is installed -->

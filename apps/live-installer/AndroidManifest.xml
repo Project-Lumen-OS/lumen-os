@@ -20,7 +20,6 @@
     <uses-feature android:name="android.software.leanback" android:required="false" />
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
-    <uses-permission android:name="android.permission.WAKE_LOCK" />
     <!-- the Google services package (MindTheGapps, the official URL of the image's gapps_allow.txt), only when the
          user chose yes; the root side checks the file again against the allow-list -->
     <uses-permission android:name="android.permission.INTERNET" />
