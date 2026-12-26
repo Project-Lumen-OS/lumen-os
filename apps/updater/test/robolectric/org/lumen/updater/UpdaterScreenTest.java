@@ -134,13 +134,14 @@ public final class UpdaterScreenTest extends OnAProjector {
         assertThat(i.getBooleanExtra(UpdateService.EXTRA_THEN_INSTALL, false)).isTrue();
     }
 
-    /** The screen looks for a newer version when it opens. A press in these seconds is not lost: it is done when the look is over. */
+    /** The screen looks for updates when it opens, last whether there is a beta. A press in these seconds is not lost: it is done when the look is over. */
     @Test
-    public void aPressDuringTheCheckCounts() throws Exception {
+    public void aPressDuringTheLookCounts() throws Exception {
         offered("1.0.11");
-        CountDownLatch answers = new CountDownLatch(1), asked = new CountDownLatch(1);
+        p.github.asked.clear();
+        CountDownLatch answers = new CountDownLatch(1);
         p.github.onRead = () -> {
-            asked.countDown();
+            if (!p.github.asked.contains(Projector.BETA)) return;
             try {
                 answers.await();
             } catch (InterruptedException e) {
@@ -149,10 +150,9 @@ public final class UpdaterScreenTest extends OnAProjector {
         };
         ReflectionHelpers.setStaticField(UpdaterActivity.class, "sAutoCheck", -1L);
         screen = Robolectric.buildActivity(UpdaterActivity.class).setup().get();
-        p.until("the server is asked", () -> asked.getCount() == 0);
+        p.until("the server is asked for a beta", () -> p.github.asked.contains(Projector.BETA));
         press("btn_download_install");
         assertThat(words()).doesNotContain("consent_allow");
-        p.github.onRead = null;
         answers.countDown();
         p.until("the question", () -> words().contains("consent_allow"));
     }
