@@ -62,11 +62,11 @@ a link / device / fifo member or any entry that is not a directory or a regular 
 (`bad:entry`: checked before extracting, and again before hashing, against sparse giants), and
 remounts the tmpfs read-only after the binds. Result `sys.lumen.blobs` = `ok` | `missing` | `partial` |
 `bad:<why>` (`tmpfs`, `read`, `path`, `tar`, `entry`, `manifest`, or the first problem file).
-`lumen_blobs_<slot>` survives Lumen updates only because they are PARTIAL payloads (`make_ota.py`,
-enforced by `check_payload.py`); a non-partial payload would delete it.
+`lumen_blobs_<slot>` survives Lumen updates only because they are PARTIAL payloads (`UpdateRules`
+of the project `release` refuses every other one); a non-partial payload would delete it.
 
 The policy of the images (`image-plan/policy`) refuses an image that has a file of these lists with a content, and
-`release/ota/check_finished.py` asks the finished one. Tests: `./gradlew :ota-image:check`.
+every step of a release asks the finished one. Tests: `./gradlew :ota-image:check`.
 
 ## 2b. The Google services add-on
 
@@ -128,7 +128,7 @@ DfuService, GoogleOneTimeInitializer, GoogleCalendarSyncAdapter, GoogleFeedback)
 helpers that are not in the zip (LineageCustomizer, LineageGoogleSetupWraithOverlay).
 
 Gates: the plan of each model (`image-plan/layer/parts/gapps_addon.tsv`: the files byte for byte with their modes and labels) and
-`python3 release/ota/gapps_allow.py check release/ota/image/gapps_allow.txt` for the list. Host tests:
+`./gradlew guardAddOns` for the lists. `./gradlew addOnList -Pdownload=<zip> -Purl=<address>` prints the block of a new download. Host tests:
 `sh release/ota/test/gapps.sh` (the row `release-gapps` of `tools/suites.tsv`, its mutants `release-ota-gapps-mutate`).
 
 ## 3. Properties and broadcasts the projector app may use
