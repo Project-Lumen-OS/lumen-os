@@ -550,7 +550,6 @@ for = "g0155 g0169 g0171"
 from = "iris-light-flagship-1226.md"
 en = "Picture has the option Allow lowering brightness at F5.5 and F7. It is never brighter than the XGIMI system allows."
 ru = "В «Изображении» есть настройка «Разрешить уменьшать яркость на F5.5 и F7». Ярче, чем разрешает система XGIMI, не станет."
-short = ["Lower brightness at F5.5 and F7.", "Меньше яркости на F5.5 и F7."]
 
 [[note]]
 id = "focus-key-t10"
