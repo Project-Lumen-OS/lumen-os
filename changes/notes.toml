@@ -1050,7 +1050,7 @@ for = "hb"
 from = "aic-sleep-1226.md"
 en = "Some of these projectors restart instead of waking up, because their Wi-Fi and Bluetooth module gets lost in the sleep. This version has a new attempt to keep it. If yours still restarts, please send a problem report."
 ru = "Некоторые из этих проекторов вместо пробуждения перезапускаются: во сне теряется модуль Wi-Fi и Bluetooth. В этой версии новая попытка его удержать. Если ваш всё ещё перезапускается, отправьте, пожалуйста, отчёт о проблеме."
-short = ["New attempt against restarts at wake-up.", "Новая попытка убрать перезапуск при пробуждении."]
+short = ["A new repair for the sleep.", "Новая правка сна."]
 
 [[note]]
 id = "mirroring-after-wake"
@@ -1067,7 +1067,7 @@ for = "hb"
 from = "hb-first-start-1225.md"
 en = "The first start after an installation or an update is much shorter: the projector no longer has to compile the whole system again."
 ru = "Первый запуск после установки и после обновления стал намного короче: проектору больше не нужно заново компилировать всю систему."
-short = ["A much shorter first start.", "Первый запуск намного короче."]
+short = ["A shorter first start.", "Первый запуск короче."]
 
 [[note]]
 id = "mirroring-32"
