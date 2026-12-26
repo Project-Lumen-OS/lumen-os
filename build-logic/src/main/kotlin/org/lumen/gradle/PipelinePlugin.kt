@@ -27,8 +27,6 @@ class PipelinePlugin : Plugin<Project> {
         val guards = mutableListOf<TaskProvider<LumenTask>>()
         guard(p, guards, "guardTheme", "tools/theme/check_theme.py")
         guard(p, guards, "guardRegistry", "tools/devices/devices.py", "validate")
-        // no tracked script calls a file of the repository that was moved or deleted
-        guard(p, guards, "guardDeadPaths", "tools/arch/dead_paths.sh")
         // no script deletes below a temporary folder that it never checked
         guard(p, guards, "guardTmpGlobs", "tools/arch/tmp_glob_check.py")
         // no committed file that a program makes of a table is behind its table
@@ -45,7 +43,7 @@ class PipelinePlugin : Plugin<Project> {
         }
         val allGuards = p.tasks.register("guards") {
             group = "verification"
-            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, dead paths, theme, texts, the table of the suites, " +
+            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the table of the suites, " +
                 "network addresses, camera and microphone permissions, windows over a video. Part of check."
             guards.forEach { dependsOn(it) }
             dependsOn("guardGenerated")
@@ -57,7 +55,7 @@ class PipelinePlugin : Plugin<Project> {
             if (p.findProject(":kt") != null) dependsOn(":kt:guardSensorPermissions")
             // no window of Lumen may pull a video off its own plane (kt video-plane check)
             if (p.findProject(":kt") != null) dependsOn(":kt:guardVideoPlane")
-            // every text that people read is there in every language, once, and written like the others (kt texts check)
+            // every text that people read is there in every language, once, and written like the others, and every file that a document or a program names is there (kt texts check)
             if (p.findProject(":kt") != null) dependsOn(":kt:guardTexts")
             // the tables about every model are those that the files model.toml give
             if (p.findProject(":image-plan") != null) dependsOn(":image-plan:modelTables")

@@ -20,8 +20,7 @@ A beta of any model is the same pipeline; what differs is data, read from the re
 `model.py`: the tag prefix, the asset names, trial or updates, the channel files, the key folder, the certificate and a
 sibling model's certificate that must refuse. No script here names a model, and a kit folder
 holds only the files and logs of its release. No
-script here calls a path that is not in the tree: `tools/arch/dead_paths.sh` (a guard of every CI lane) fails on such a
-caller.
+script here calls a path that is not in the tree: `./gradlew :kt:guardTexts` fails on such a caller.
 
 The build host is the `host` of the model's build table (`devices/<code>/model.toml` or its family file: an SSH
 name, `build-host` in the descriptors, and `IMAGE_HOST` gives another one for one run).

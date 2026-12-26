@@ -1,2 +1,0 @@
-# tools/arch/dead_paths_allow.tsv: deliberate mentions of a repository path that is not in this tree (tools/arch/dead_paths.sh).
-# FILE<TAB>PATH<TAB>why. Keep it short: a caller of a moved or deleted file is fixed, never listed here.

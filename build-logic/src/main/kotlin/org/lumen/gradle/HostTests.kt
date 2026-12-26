@@ -227,8 +227,8 @@ open class LumenExtension(private val project: Project) {
  * module names its target classes (`pitest { targetClasses = setOf("org.lumen.signal.*") }`); everything else is the
  * same for every module: PIT's default mutators, XML + HTML reports in build/.../reports/pitest, line coverage, no
  * timestamped folders, and the test JVM's -D files (lumen.fileProperty, lumen.readsTree) given to PIT's test JVMs too.
- * Run: ./gradlew :<module>:pitest (not part of check: a mutation run takes minutes). `pitCheck` reads the report with
- * tools/gradle/pit_report.py: a survivor must be killed or proven equivalent in the module's test/pit-equivalents.tsv
+ * Run: ./gradlew :<module>:pitest (not part of check: a mutation run takes minutes). `pitCheck` reads the report
+ * ([MutantReport]): a survivor must be killed or proven equivalent in the module's test/pit-equivalents.tsv
  * (./gradlew mutants asks it of every module, -Pshard=1/2 of the first half of them, as the jobs of check.yml do).
  */
 class PitestPlugin : Plugin<Project> {
@@ -269,19 +269,14 @@ class PitestPlugin : Plugin<Project> {
                 }
             }
         }
-        // the survivors of the report: killed or proven equivalent (tools/gradle/pit_report.py --check)
-        val report = p.layout.buildDirectory.file("reports/pitest/mutations.xml")
         val eq = File(p.projectDir, "pit-equivalents.tsv")
-        p.tasks.register("pitCheck", LumenTask::class.java) {
+        p.tasks.register("pitCheck", MutantCheck::class.java) {
             group = "verification"
             description = "every PIT survivor killed or proven equivalent (test/pit-equivalents.tsv; without that file none may be left)"
-            gsi.set(p.rootDir)
             dependsOn("pitest")
-            command.set(p.provider {
-                listOf("python3", "-B", "tools/gradle/pit_report.py", report.get().asFile.path, "--survivors", "--check") +
-                    if (eq.isFile) listOf("--equivalents", eq.path) else emptyList()
-            })
-            output.set(p.layout.buildDirectory.file("reports/pit.txt").get().asFile)
+            mutations.set(p.layout.buildDirectory.file("reports/pitest/mutations.xml"))
+            if (eq.isFile) equivalents.set(eq)
+            report.set(p.layout.buildDirectory.file("reports/pit.txt"))
         }
     }
 
