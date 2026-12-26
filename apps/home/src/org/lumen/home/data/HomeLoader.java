@@ -4,7 +4,6 @@ package org.lumen.home.data;
 import org.lumen.home.FilesLink;
 
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.net.ConnectivityManager;
 import android.net.Network;
@@ -26,6 +25,7 @@ import org.lumen.home.proj.MirrorReceiver;
 import org.lumen.home.tmdb.TmdbArt;
 import org.lumen.home.tmdb.Trending;
 import org.lumen.home.tvp.ProgramsInitializer;
+import org.lumen.system.HomeApp;
 import org.lumen.system.ProjectorApp;
 
 import java.util.ArrayList;
@@ -42,7 +42,6 @@ import java.util.Map;
 public final class HomeLoader {
     public static final String K_UNHIDDEN_APPS = "unhidden_apps";
     private static final String K_LAST_MODE = "last_launcher_mode";
-    private static final String SECURE_LAUNCHER = "z9x_launcher";
 
     private HomeLoader() {}
 
@@ -186,9 +185,9 @@ public final class HomeLoader {
         for (AppSource.Entry a : raw) current.add(a.cn.getPackageName());
         Map<String, String> known = p.map(Prefs.K_KNOWN_PKGS);
         boolean first = !p.bool(Prefs.K_INIT_DONE, false);
-        String mode = Settings.Secure.getString(c.getContentResolver(), SECURE_LAUNCHER);
+        String mode = Settings.Secure.getString(c.getContentResolver(), HomeApp.SETTING);
         String lastMode = p.str(K_LAST_MODE, "");
-        boolean backFromClassic = "classic".equals(lastMode) && !"classic".equals(mode);
+        boolean backFromClassic = HomeApp.of(lastMode) == HomeApp.CLASSIC && HomeApp.of(mode) != HomeApp.CLASSIC;
         if (mode != null && !mode.equals(lastMode)) p.putStr(K_LAST_MODE, mode);
         ArrayList<String> fresh = new ArrayList<>();
         boolean changed = false;
@@ -213,12 +212,6 @@ public final class HomeLoader {
 
     /** The classic Android TV launcher can be chosen only if it is installed (possibly disabled) and the projector app switches to it. */
     public static boolean classicAvailable(Context c) {
-        if (!ProjectorApp.answers(c, ProjectorApp.SET_LAUNCHER)) return false;
-        try {
-            c.getPackageManager().getApplicationInfo("com.google.android.tvlauncher", PackageManager.MATCH_DISABLED_COMPONENTS);
-            return true;
-        } catch (PackageManager.NameNotFoundException e) {
-            return false;
-        }
+        return ProjectorApp.answers(c, ProjectorApp.SET_LAUNCHER) && HomeApp.CLASSIC.installed(c);
     }
 }

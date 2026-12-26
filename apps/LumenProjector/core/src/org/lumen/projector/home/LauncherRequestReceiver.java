@@ -6,6 +6,8 @@ import android.content.Context;
 import android.content.Intent;
 import android.util.Log;
 
+import org.lumen.system.HomeApp;
+
 /**
  * Lumen OS 1.0: {@code org.lumen.projector.action.SET_LAUNCHER} from Lumen Home's Customize
  * screen (or any platform-signed app of this image: signature permission
@@ -22,9 +24,9 @@ public final class LauncherRequestReceiver extends BroadcastReceiver {
     public void onReceive(Context ctx, Intent i) {
         try {
             if (i == null || !ACTION.equals(i.getAction())) return;
-            String mode = i.getStringExtra(EXTRA_MODE);
-            if (!LauncherSwitcher.MODE_LUMEN.equals(mode) && !LauncherSwitcher.MODE_CLASSIC.equals(mode)) {
-                Log.w("LumenLauncher", "SET_LAUNCHER: unknown mode " + mode);
+            HomeApp mode = HomeApp.of(i.getStringExtra(EXTRA_MODE));
+            if (mode == null) {
+                Log.w("LumenLauncher", "SET_LAUNCHER: unknown mode " + i.getStringExtra(EXTRA_MODE));
                 return;
             }
             LauncherSwitcher.apply(ctx, mode, i.getBooleanExtra(EXTRA_START_HOME, true), "SET_LAUNCHER", null);

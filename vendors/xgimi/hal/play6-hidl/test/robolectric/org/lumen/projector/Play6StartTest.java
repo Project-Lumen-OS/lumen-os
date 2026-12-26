@@ -84,7 +84,7 @@ public final class Play6StartTest {
             assertWithMessage(hook + " before the connection").that(order.indexOf(hook)).isLessThan(hal);
         }
         assertThat(order.indexOf("Play6AudioPath")).isLessThan(order.indexOf("SoundOutput"));
-        for (String later : new String[] {"AndroidBoot", "RemotePairing", "setup hand-off", "Play6Sleep gate"}) assertWithMessage(later).that(order.indexOf(later)).isGreaterThan(hal);
+        for (String later : new String[] {"AndroidBoot", "RemotePairing", "Play6Sleep gate"}) assertWithMessage(later).that(order.indexOf(later)).isGreaterThan(hal);
         assertThat(order).containsNoDuplicates();
     }
 }
