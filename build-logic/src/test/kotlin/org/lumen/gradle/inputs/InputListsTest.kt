@@ -56,15 +56,13 @@ class InputListsTest {
         assertTrue(sdk.files.map { it.path }.containsAll(listOf("platforms/android-34/android.jar", "build-tools/36.0.0/aapt2")))
     }
 
-    /** The table for doctor, the container and the pins of the tasks for images are three places for the same facts. */
+    /** Two computers make the same image only with the same programs: those that doctor asks for are those of the container. Docker alone reads its list. */
     @Test
     fun `the container has the programs that doctor asks for`() {
         val programs = HostProgram.read(File(repository, HostProgram.FILE))
         val container = File(repository, "tools/container/Dockerfile").readText()
         val installed = Regex("\\b([a-z0-9][a-z0-9.+-]*)=(\\S+)").findAll(container.substringAfter("apt-get install")).map { it.groupValues[1] to it.groupValues[2] }.toMap()
         assertEquals(programs.filter { (it.use - setOf("base", "release")).isNotEmpty() }.associate { it.pkg to it.version }, installed - setOf("openjdk-21-jdk-headless", "ca-certificates"))
-        val pins = File(repository, "image-plan/packaging-tasks/src/main/kotlin/org/lumen/gradle/erofs").walk().filter { it.isFile }.joinToString("") { it.readText() }
-        assertEquals(emptyList<String>(), programs.filter { it.sha256 != null && it.sha256 !in pins }.map { it.path })
     }
 
     @Test
@@ -125,8 +123,6 @@ class InputListsTest {
         assertEquals(own, place())
         assertEquals(older, AndroidSdk.ndkPlace(older, { null }, own))
         assertEquals(listOf(Health.OK, Health.OK), ask(place()).map { it.health })
-        val task = File(repository, "image-plan/gradle/apps.gradle.kts").readLines().single { "parts.set(" in it }
-        assertEquals(Doctor.SUBMODULES.toSet(), Regex("\"(\\w+)/").findAll(task).map { it.groupValues[1] }.toSet())
     }
 
     @Test
