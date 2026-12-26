@@ -7,9 +7,9 @@ import java.io.File
 import java.io.PrintStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.nio.file.Files
 import org.junit.jupiter.api.Assertions.assertThrows
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 
 /**
  * kt lumen-hdr: the tables header, the kernel export table, the ELF reader, the load gate and the Python text forms
@@ -91,7 +91,7 @@ class LumenHdrTest {
     }
 
     @Test
-    fun kernelExportTable() {
+    fun kernelExportTable(@TempDir dir: File) {
         val k = kernel(listOf("alpha", "beta", "gamma"), listOf("a_gpl", "z_gpl"), listOf(1, 2, 3, 4, -1))
         val t = Kabi.table(k)
         assertThat(t.count).isEqualTo(5)
@@ -105,7 +105,7 @@ class LumenHdrTest {
         "ANDROID!".toByteArray().copyInto(boot)
         ByteBuffer.wrap(boot).order(ByteOrder.LITTLE_ENDIAN).putInt(8, k.size).putInt(40, 3)
         k.copyInto(boot, 4096)
-        val f = Files.createTempFile("boot", ".img").toFile()
+        val f = dir.resolve("boot.img")
         f.writeBytes(boot)
         assertThat(Kabi.kernelBytes(f)).isEqualTo(k)
         // two sort resets: not the layout this reader knows
@@ -164,8 +164,7 @@ class LumenHdrTest {
     }
 
     @Test
-    fun theLoadGate() {
-        val dir = Files.createTempDirectory("kogate").toFile()
+    fun theLoadGate(@TempDir dir: File) {
         val image = File(dir, "Image").apply { writeBytes(kernel(listOf("module_layout", "printk"), listOf("kfree"), listOf(0x22, 0x11, 0x33))) }
         val vm = "vermagic=5.15.192 SMP preempt mod_unload modversions aarch64"
         val ref = File(dir, "ref.ko").apply { writeBytes(ko(listOf(Triple("init_module", 0, 5), Triple("cleanup_module", 0, 5)), listOf(vm), emptyList(), 896,
