@@ -119,13 +119,13 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
             // HOME, another app (e.g. a Google Cast receiver) or screen off: a hidden picture is
             // useless, so end mirroring / video. Music keeps playing in the background.
             if (!isFinishing() && !isChangingConfigurations() && (mode == MODE_MIRROR || mode == MODE_VIDEO)) {
-                svc.userStop();
+                svc.session.userStop();
             }
             // a code screen that goes away unpaired is not popped up again for a while
-            if (!isChangingConfigurations() && mode == MODE_PIN) svc.pinScreenClosed();
+            if (!isChangingConfigurations() && mode == MODE_PIN) svc.session.pinScreenClosed();
         }
         if (!isChangingConfigurations()) {
-            if (svc != null) svc.videoFailed = false;   // the failure message was shown (or skipped)
+            if (svc != null) svc.session.videoFailed = false;   // the failure message was shown (or skipped)
             finish();
         }
     }
@@ -152,14 +152,14 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
     @Override
     public void surfaceChanged(SurfaceHolder h, int format, int w, int hgt) {
         AirPlayService s = AirPlayService.instance();
-        if (s != null) s.setDisplaySurface(h.getSurface());
+        if (s != null) s.session.setDisplaySurface(h.getSurface());
     }
 
     @Override
     public void surfaceDestroyed(SurfaceHolder h) {
         AirPlayService s = AirPlayService.instance();
         // only our own Surface; blocks until no producer uses it
-        if (s != null) s.releaseDisplaySurface(h.getSurface());
+        if (s != null) s.session.releaseDisplaySurface(h.getSurface());
     }
 
     // ------------------------------------------------------------------ state
@@ -172,12 +172,12 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
             return;
         }
         int m;
-        if (s.videoActive) m = MODE_VIDEO;
-        else if (s.mirroring) m = MODE_MIRROR;
-        else if (s.pin != null) m = MODE_PIN;
-        else if (s.pinLocked()) m = MODE_LOCKED;
-        else if (s.audioOnly) m = MODE_AUDIO;
-        else if (s.videoFailed) m = MODE_FAILED;
+        if (s.session.videoActive) m = MODE_VIDEO;
+        else if (s.session.mirroring) m = MODE_MIRROR;
+        else if (s.session.pin != null) m = MODE_PIN;
+        else if (s.session.pinLocked()) m = MODE_LOCKED;
+        else if (s.session.audioOnly) m = MODE_AUDIO;
+        else if (s.session.videoFailed) m = MODE_FAILED;
         else m = sawSession ? MODE_ENDED : MODE_IDLE;
         if (m != MODE_IDLE && m != MODE_ENDED) sawSession = true;
         if (m != mode) {
@@ -194,24 +194,24 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
     private void render(AirPlayService s) {
         boolean picture = mode == MODE_MIRROR || mode == MODE_VIDEO;
         curtain.setVisibility(picture ? View.GONE : View.VISIBLE);
-        if (mode == MODE_VIDEO) video.setVideoSize(s.videoW, s.videoH);
-        else video.setVideoSize(s.mirrorW, s.mirrorH);
+        if (mode == MODE_VIDEO) video.setVideoSize(s.session.videoW, s.session.videoH);
+        else video.setVideoSize(s.session.mirrorW, s.session.mirrorH);
 
         boolean showPin = mode == MODE_PIN;
         pinCaption.setVisibility(showPin ? View.VISIBLE : View.GONE);
         pinCode.setVisibility(showPin ? View.VISIBLE : View.GONE);
         pinHint.setVisibility(showPin ? View.VISIBLE : View.GONE);
-        if (showPin) pinCode.setText(spaced(s.pin));
+        if (showPin) pinCode.setText(spaced(s.session.pin));
 
         boolean busy;
         String msg;
         switch (mode) {
             case MODE_MIRROR:
-                busy = !s.firstFrame;
+                busy = !s.session.firstFrame;
                 msg = busy ? getString(R.string.connecting) : null;
                 break;
             case MODE_VIDEO: {
-                HlsPlayer p = s.player();
+                HlsPlayer p = s.session.player();
                 busy = !p.prepared() || p.buffering();
                 msg = busy ? getString(R.string.video_loading) : null;
                 break;
@@ -240,13 +240,13 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
         boolean audio = mode == MODE_AUDIO;
         audioBox.setVisibility(audio ? View.VISIBLE : View.GONE);
         if (audio) {
-            Dmap.Track t = s.track;
+            Dmap.Track t = s.session.track;
             String tt = t != null && !t.title.isEmpty() ? t.title : getString(R.string.audio_unknown);
             title.setText(tt);
             setOrHide(artist, t != null ? t.artist : null);
             setOrHide(album, t != null ? t.album : null);
-            if (s.cover != null) {
-                cover.setImageBitmap(s.cover);
+            if (s.session.cover != null) {
+                cover.setImageBitmap(s.session.cover);
                 cover.setScaleType(ImageView.ScaleType.CENTER_CROP);
             } else {
                 cover.setImageResource(R.drawable.ic_airplay);
@@ -259,7 +259,7 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
     private void updateAudioProgress() {
         AirPlayService s = svc;
         if (s == null || mode != MODE_AUDIO) return;
-        long dur = s.progress.durationMs(), pos = s.progress.positionMs(SystemClock.elapsedRealtime());
+        long dur = s.session.progress.durationMs(), pos = s.session.progress.positionMs(SystemClock.elapsedRealtime());
         if (dur <= 0) {
             audioProgress.setVisibility(View.INVISIBLE);
             time.setVisibility(View.INVISIBLE);
@@ -306,21 +306,21 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
                 case KeyEvent.KEYCODE_DPAD_CENTER:
                 case KeyEvent.KEYCODE_ENTER:
                 case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-                    if (e.getRepeatCount() == 0) s.togglePlay(null);
+                    if (e.getRepeatCount() == 0) s.session.togglePlay(null);
                     return true;
                 case KeyEvent.KEYCODE_MEDIA_PLAY:
-                    s.togglePlay(Boolean.TRUE);
+                    s.session.togglePlay(Boolean.TRUE);
                     return true;
                 case KeyEvent.KEYCODE_MEDIA_PAUSE:
-                    s.togglePlay(Boolean.FALSE);
+                    s.session.togglePlay(Boolean.FALSE);
                     return true;
                 case KeyEvent.KEYCODE_DPAD_RIGHT:
                 case KeyEvent.KEYCODE_MEDIA_FAST_FORWARD:
-                    s.player().seekBy(10_000);
+                    s.session.player().seekBy(10_000);
                     return true;
                 case KeyEvent.KEYCODE_DPAD_LEFT:
                 case KeyEvent.KEYCODE_MEDIA_REWIND:
-                    s.player().seekBy(-10_000);
+                    s.session.player().seekBy(-10_000);
                     return true;
                 default:
                     break;
@@ -330,21 +330,21 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
                 case KeyEvent.KEYCODE_DPAD_CENTER:
                 case KeyEvent.KEYCODE_ENTER:
                 case KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE:
-                    if (e.getRepeatCount() == 0) s.togglePlay(null);
+                    if (e.getRepeatCount() == 0) s.session.togglePlay(null);
                     return true;
                 case KeyEvent.KEYCODE_MEDIA_PLAY:
-                    s.togglePlay(Boolean.TRUE);
+                    s.session.togglePlay(Boolean.TRUE);
                     return true;
                 case KeyEvent.KEYCODE_MEDIA_PAUSE:
-                    s.togglePlay(Boolean.FALSE);
+                    s.session.togglePlay(Boolean.FALSE);
                     return true;
                 case KeyEvent.KEYCODE_DPAD_RIGHT:
                 case KeyEvent.KEYCODE_MEDIA_NEXT:
-                    if (e.getRepeatCount() == 0) s.dacp().next();
+                    if (e.getRepeatCount() == 0) s.session.dacp().next();
                     return true;
                 case KeyEvent.KEYCODE_DPAD_LEFT:
                 case KeyEvent.KEYCODE_MEDIA_PREVIOUS:
-                    if (e.getRepeatCount() == 0) s.dacp().previous();
+                    if (e.getRepeatCount() == 0) s.session.dacp().previous();
                     return true;
                 default:
                     break;
@@ -360,7 +360,7 @@ public final class MirrorActivity extends Activity implements AirPlayService.Lis
                 AirPlayService s = svc;
                 if (s != null && mode != MODE_FAILED && mode != MODE_IDLE && mode != MODE_ENDED
                         && mode != MODE_LOCKED) {
-                    s.userStop();
+                    s.session.userStop();
                 }
                 finish();
             }

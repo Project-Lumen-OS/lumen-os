@@ -317,10 +317,10 @@ public final class AirPlayServiceTest {
         assertThat(Session.active).isFalse();                    // its keys belong to the phone
         phone(NativeBridge.EV_VIDEO_SIZE, 1280, 720);
         phone(NativeBridge.EV_FIRST_FRAME, 0, 0);
-        assertThat(s.firstFrame).isTrue();
-        assertThat(s.mirrorW).isEqualTo(1280);
+        assertThat(s.session.firstFrame).isTrue();
+        assertThat(s.session.mirrorW).isEqualTo(1280);
         phone(NativeBridge.EV_CONN_DESTROY, 0, 0);
-        assertThat(s.sessionActive()).isFalse();
+        assertThat(s.session.active()).isFalse();
         assertThat(held()).isFalse();
         assertThat(shadowOf(audio).getLastAbandonedAudioFocusRequest()).isNotNull();
         assertThat(calls()).containsExactly("hold_discovery 0");
@@ -350,7 +350,7 @@ public final class AirPlayServiceTest {
         assertThat(Session.state.getPosition()).isEqualTo(15_000);
         Native.phone.onProgress(44_100, 44_100, 44_100);         // what a phone sends around a pause
         AppProcess.run(400_000, 1_000);
-        s.togglePlay(null);
+        s.session.togglePlay(null);
         assertThat(Session.state.getPosition()).isEqualTo(200_000);         // never past the end
         phone(NativeBridge.EV_AUDIO_TEARDOWN, 0, 0);
         assertThat(Session.active).isFalse();
@@ -365,7 +365,7 @@ public final class AirPlayServiceTest {
         assertThat(calls()).containsExactly("muted true", "muted false").inOrder();
         shadowOf(audio).getLastAudioFocusRequest().listener.onAudioFocusChange(AudioManager.AUDIOFOCUS_LOSS);
         assertThat(calls()).containsExactly("muted true", "disconnect all", "hold_discovery 0").inOrder();
-        assertThat(s.sessionActive()).isFalse();
+        assertThat(s.session.active()).isFalse();
         phone(NativeBridge.EV_MIRROR_ON, 0, 0);
         assertThat(calls()).containsExactly("muted false", "hold_discovery 90000").inOrder();
     }
@@ -383,23 +383,23 @@ public final class AirPlayServiceTest {
         start();
         Native.phone.onPin("1234");
         AppProcess.settle();
-        assertThat(s.pin).isEqualTo("1234");
+        assertThat(s.session.pin).isEqualTo("1234");
         assertThat(ui()).isEqualTo("MirrorActivity");
         assertThat(notice()).startsWith("notif_pin");
-        s.pinScreenClosed();
+        s.session.pinScreenClosed();
         Native.phone.onPin("5678");
         AppProcess.run(29_000, 500);
-        assertThat(s.pin).isNull();
+        assertThat(s.session.pin).isNull();
         assertThat(ui()).isNull();
         AppProcess.run(1_000, 500);
         Native.phone.onPin("5678");
         AppProcess.settle();
-        assertThat(s.pin).isEqualTo("5678");
+        assertThat(s.session.pin).isEqualTo("5678");
         phone(NativeBridge.EV_PIN_LOCKOUT, 10, 0);
-        assertThat(s.pin).isNull();
-        assertThat(s.pinLocked()).isTrue();
+        assertThat(s.session.pin).isNull();
+        assertThat(s.session.pinLocked()).isTrue();
         AppProcess.run(10_100, 100);
-        assertThat(s.pinLocked()).isFalse();
+        assertThat(s.session.pinLocked()).isFalse();
     }
 
     @Test public void aKnownPhoneIsRemembered() {
@@ -418,15 +418,15 @@ public final class AirPlayServiceTest {
         start();
         calls();
         Surface first = new Surface(new android.graphics.SurfaceTexture(1)), second = new Surface(new android.graphics.SurfaceTexture(2));
-        s.setDisplaySurface(first);
-        s.setDisplaySurface(first);
+        s.session.setDisplaySurface(first);
+        s.session.setDisplaySurface(first);
         assertThat(calls()).containsExactly("surface of 1 set");
-        s.setDisplaySurface(second);
-        s.releaseDisplaySurface(first);                          // the screen before says goodbye late
+        s.session.setDisplaySurface(second);
+        s.session.releaseDisplaySurface(first);                          // the screen before says goodbye late
         assertThat(calls()).containsExactly("surface of 1 set");
-        s.releaseDisplaySurface(second);
+        s.session.releaseDisplaySurface(second);
         assertThat(calls()).containsExactly("surface of 1 none");
-        s.setDisplaySurface(second);
+        s.session.setDisplaySurface(second);
         Native.serves = false;
         AppProcess.run(MINUTE, 500);                             // the server after it gets the screen too
         assertThat(CALLS).contains("surface of 2 set");
@@ -434,15 +434,15 @@ public final class AirPlayServiceTest {
 
     @Test public void aVideoTakesTheScreenFromTheMirror() {
         start();
-        s.setDisplaySurface(new Surface(new android.graphics.SurfaceTexture(1)));
+        s.session.setDisplaySurface(new Surface(new android.graphics.SurfaceTexture(1)));
         calls();
         String film = "http://127.0.0.1:7000/a.m3u8";
         ShadowMediaPlayer.addMediaInfo(DataSource.toDataSource(film), new ShadowMediaPlayer.MediaInfo((int) MINUTE, -1));
         Native.phone.onVideoPlay(film, 0f);
         assertThat(calls()).containsExactly("playback 0.0 0.0", "surface of 1 none", "hold_discovery 90000").inOrder();
         assertThat(ui()).isEqualTo("MirrorActivity");
-        s.endVideo(true);
+        s.session.endVideo(true);
         assertThat(calls()).containsExactly("playback 0.0 -1.0", "surface of 1 set", "hold_discovery 0").inOrder();
-        assertThat(s.sessionActive()).isFalse();
+        assertThat(s.session.active()).isFalse();
     }
 }
