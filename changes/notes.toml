@@ -383,7 +383,7 @@ for = "x50 titan rs30"
 from = "lens-motors-1226.md"
 en = "Zoom and shift, Position: the frame shows where the lens really is and follows it until it stands, also after a reset. A line says when the lens moves, is at the edge or did not move."
 ru = "Масштаб и сдвиг, «Положение»: рамка показывает, где объектив на самом деле, и следует за ним до остановки, в том числе после сброса. Подпись говорит, что объектив движется, стоит у края или не сдвинулся."
-short = ["Lens position is shown as it is.", "Положение объектива показывается верно."]
+short = ["Lens position is shown as it is.", "Верное положение объектива."]
 
 [[note]]
 id = "screen-shift-place"
@@ -693,7 +693,7 @@ for = "all -jmgo"
 from = "voice-1226.md"
 en = "Voice search of Lumen Home listens as long as you hold the microphone button. It could stop before you had said a word. If the projector lacks your language for speech recognition, it offers to download it."
 ru = "Голосовой поиск Lumen Home слушает, пока вы держите кнопку микрофона. Раньше он мог закончить раньше, чем вы успевали что-то сказать. Если на проекторе нет вашего языка для распознавания речи, он предложит его скачать."
-short = ["Voice search listens while you hold the button.", "Голосовой поиск слушает, пока вы держите кнопку."]
+short = ["Voice search does not stop too early.", "Голосовой поиск не обрывается раньше времени."]
 
 [[note]]
 id = "voice-assistant"
@@ -719,7 +719,7 @@ for = "z9x rs20 t10 hb"
 from = "remote-reminder-1226.md"
 en = "The projector says when the batteries of the remote are low, at most once in half an hour."
 ru = "Проектор сообщает, что батарея пульта разряжена, не чаще раза в полчаса."
-short = ["Notice of a low remote battery.", "Сообщение о разряженной батарее пульта."]
+short = ["Notice of a low remote battery.", "Сообщение о батарее пульта."]
 
 [[note]]
 id = "remote-picture-buttons"
@@ -977,7 +977,7 @@ for = "z9x hb rs20 t10"
 from = "gmpf-pro-1226.md"
 en = "The professional picture settings open in the strip over the picture, can be tiles of the quick menu and are copied to the other inputs with the rest. If Same settings on all inputs is on already, turn it off and on once for that."
 ru = "Профессиональные настройки изображения открываются полоской поверх картинки, могут быть плитками быстрого меню и копируются на другие входы вместе с остальными. Если «Одинаковые настройки на всех входах» уже включены, для этого один раз выключите и включите их."
-short = ["Professional picture settings over the picture and as tiles.", "Профнастройки изображения поверх картинки и плитками."]
+short = ["Professional settings over the picture and as tiles.", "Профнастройки поверх картинки и плитками."]
 
 [[note]]
 id = "game-style-rows"
@@ -1026,7 +1026,7 @@ for = "rs30 dangbei"
 from = "eye-window-1226.md"
 en = "Eye protection has the same window as on the other projectors. HDMI no longer loses its signal when somebody walks past the lens, and the window always goes when the person has gone."
 ru = "У защиты глаз теперь такое же окно, как на других проекторах. HDMI больше не теряет сигнал, когда кто-то проходит перед объективом, а окно всегда исчезает, когда человек отошёл."
-short = ["HDMI stays on when somebody passes the lens.", "HDMI не пропадает, если пройти перед объективом."]
+short = ["HDMI stays on during eye protection.", "HDMI не пропадает при защите глаз."]
 
 [[note]]
 id = "eye-window-look"
@@ -1142,7 +1142,7 @@ for = "x50 titan rs30 mira aura dangbei hb"
 from = "sound-output-1226.md"
 en = "The page Sound output marks the output that plays now. Before, it could mark headphones or a soundbar that were switched off. The audio format shows there only when a soundbar or the optical output can use it."
 ru = "Страница «Вывод звука» отмечает тот выход, на котором звук идёт сейчас. Раньше она могла отмечать выключенные наушники или саундбар. Формат звука виден там, только когда он нужен саундбару или оптическому выходу."
-short = ["The sound page marks what plays.", "Страница звука отмечает то, что играет."]
+short = ["The sound page marks what plays.", "Видно, какой выход звука играет."]
 
 [[note]]
 id = "soundbar-back"
@@ -1160,7 +1160,7 @@ for = "all"
 from = "screen-mirroring-page-1226.md"
 en = "Screen mirroring has its own page again: turn it on or off, change the name, the picture quality and the question before connecting. It opens from the tile of Lumen Home and from the quick menu."
 ru = "У повтора экрана снова есть своя страница: включение, имя, качество картинки и вопрос перед подключением. Она открывается с плитки Lumen Home и из быстрого меню."
-short = ["Screen mirroring has its own page.", "У повтора экрана есть своя страница."]
+short = ["A page for screen mirroring.", "Страница повтора экрана."]
 
 [[note]]
 id = "one-look"
@@ -1310,7 +1310,7 @@ for = "x50 titan rs30 mira aura"
 from = "game-picture-1224.md"
 en = "After a game on HDMI the picture mode no longer goes on saying Game on Home and in apps, and you can choose every mode there again. While game mode runs, dynamic contrast, AI contrast and dynamic black can be switched, and a game picture style no longer turns dynamic contrast on behind your back."
 ru = "После игры по HDMI режим изображения на главном экране и в приложениях больше не остаётся «Игра», и там снова можно выбрать любой режим. В игровом режиме переключаются динамический контраст, AI-контраст и динамический чёрный, а стиль игровой картинки больше не включает динамический контраст сам."
-short = ["The game picture ends with the game.", "Игровая картинка заканчивается вместе с игрой."]
+short = ["The game picture ends with the game.", "Игровая картинка уходит вместе с игрой."]
 
 [[note]]
 id = "stock-1228"
@@ -1346,7 +1346,7 @@ for = "all"
 from = "back-one-level.md"
 en = "Back in the menu goes up one level. With the settings button set to open Picture it closed the whole menu from the list of any other section."
 ru = "«Назад» в меню поднимается на один уровень. Если кнопка настроек открывала «Изображение», «Назад» закрывал всё меню из списка любого другого раздела."
-short = ["Back in the menu goes up one level.", "«Назад» в меню поднимается на один уровень."]
+short = ["Back in the menu goes up one level.", "«Назад» в меню ведёт на уровень выше."]
 
 [[note]]
 id = "picture-tile"
@@ -1355,7 +1355,7 @@ for = "all"
 from = "quick-menu-picture-page.md"
 en = "Quick menu: the whole Picture page can be a tile. Press the pencil in the quick menu and find Picture settings under Picture."
 ru = "Быстрое меню: вся страница «Изображение» может быть плиткой. Нажмите карандаш в быстром меню и найдите «Настроить изображение» в разделе «Изображение»."
-short = ["Picture settings as a tile of the quick menu.", "Настройки изображения плиткой в быстром меню."]
+short = ["Picture settings as a quick menu tile.", "Настройки изображения плиткой меню."]
 
 [[note]]
 id = "marks"
@@ -1393,7 +1393,7 @@ way = "ota"
 from = "store-apps-1216.md"
 en = "Lumen Store has a tab Apps: Lumen AirPlay, Lumen Play and Network control (beta). They are no longer a part of the system, install the ones that you want. Update each of them once in Lumen Store before you install this beta, then they keep their settings. Screen mirroring from phones and Windows stays in the system."
 ru = "В Lumen Store есть вкладка «Приложения»: Lumen AirPlay, Lumen Play и «Управление по сети (бета)». Они больше не входят в систему, поставьте нужные. До установки этой беты обновите каждое один раз в Lumen Store, тогда сохранятся их настройки. Повтор экрана с телефонов и Windows остаётся в системе."
-short = ["AirPlay, Lumen Play and Network control are in Lumen Store now, update them there before this beta.", "AirPlay, Lumen Play и управление по сети теперь в Lumen Store, обновите их там до этой беты."]
+short = ["Before this beta, update AirPlay, Lumen Play and Network control in Lumen Store.", "До этой беты обновите AirPlay, Lumen Play и управление по сети в Lumen Store."]
 
 [[note]]
 id = "store-apps-live"
@@ -1411,7 +1411,7 @@ for = "rs30 mira aura"
 from = "modsettings-1217.md"
 en = "The rows of the add-ons stand beside the projector's own ones again, for example Dynamic laser beside DBLE, and they no longer go missing after the start. To the quick menu and To a remote key on the page of an add-on work."
 ru = "Строки дополнений снова стоят рядом со строками самого проектора, например «Динамический лазер» рядом с DBLE, и больше не пропадают после включения. На странице дополнения работают «В быстрое меню» и «На кнопку пульта»."
-short = ["Rows of the add-ons are back in their places.", "Строки дополнений снова на своих местах."]
+short = ["Rows of the add-ons are back in place.", "Строки дополнений снова на месте."]
 
 [[note]]
 id = "add-on-rows-2"
@@ -1445,7 +1445,7 @@ for = "all"
 way = "ota"
 en = "An update is installed only after you confirm it, and the screen shows the version and what is new. Whoever wants can choose that it is downloaded or installed by itself while nobody uses the projector."
 ru = "Обновление ставится только после вашего подтверждения, экран показывает версию и что нового. По желанию оно может скачиваться или ставиться само, пока проектором не пользуются."
-short = ["Updates only after you confirm.", "Обновления только с вашего подтверждения."]
+short = ["Updates only after you confirm.", "Обновления только с вашего согласия."]
 
 [[note]]
 id = "game-values"
@@ -1454,7 +1454,7 @@ for = "rs30 hb"
 from = "discord-fix-1216.md game-copy-all-1216.md"
 en = "Game mode keeps the picture values that you change during a game, and a reset shows at once. Copy into Game in Picture on all inputs gives the game picture the values of the mode on screen. The option Allow picture mode in game mode is gone: only the game picture has the low input lag."
 ru = "Игровой режим сохраняет значения картинки, которые вы изменили во время игры, а сброс виден сразу. «Копировать в режим «Игра»» в «Изображение на всех входах» переносит в игровую картинку значения режима на экране. Настройка «Разрешить режим изображения в игровом режиме» убрана: низкая задержка есть только в игровой картинке."
-short = ["Game mode keeps your picture values.", "Игровой режим сохраняет ваши значения картинки."]
+short = ["Game mode keeps your picture values.", "Игровой режим помнит ваши настройки."]
 
 [[note]]
 id = "game-option"
@@ -1504,7 +1504,7 @@ day = "2026-12-18"
 for = "all"
 en = "New rows in General: Animation speed, and Show the remote reminder at start (off, as in the system of XGIMI). A second press of the power button in the power menu puts the projector to sleep. The tiles of the quick menu no longer stop working, and the volume keys drive a soundbar on HDMI-CEC as in the system of XGIMI."
 ru = "Новые строки в «Общие»: «Скорость анимации» и «Показывать напоминание о пульте при запуске» (выключена, как в системе XGIMI). Второе нажатие кнопки питания в меню питания усыпляет проектор. Плитки быстрого меню больше не перестают работать, а кнопки громкости управляют саундбаром по HDMI-CEC, как в системе XGIMI."
-short = ["Animation speed. Fixes in the quick menu and HDMI-CEC volume.", "Скорость анимации. Исправлены быстрое меню и громкость по HDMI-CEC."]
+short = ["Animation speed. Repaired: quick menu, HDMI-CEC volume.", "Скорость анимации. Исправлены быстрое меню и громкость HDMI-CEC."]
 
 [[note]]
 id = "3d-shape"
