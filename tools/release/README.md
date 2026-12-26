@@ -29,7 +29,7 @@ name, `build-host` in the descriptors, and `IMAGE_HOST` gives another one for on
 |---|---|---|
 | facts | any | `python3 tools/release/model.py CODENAME VERSION` (shell: `eval "$(...)"`) |
 | name | any | `python3 tools/release/naming.py CODENAME VERSION`: TITLE and TAG of the release (model.py passes them on) |
-| tables | signing computer | `python3 tools/release/models_table.py` after every release or catalog change: the supported projectors tables of the README sources, the install overview and the Installer README, from the live catalog and release list (`--check` only reports) |
+| tables | any | `./gradlew modelsTable` after every release or new list: the tables of the projectors in the READMEs and the overview of the guides, from the live list and the releases. `-Pfiles=<path>` writes the one in the README of Lumen OS Live |
 | order | build host | `./gradlew signOrder -Pmodel=CODE -PimageVersion=V`: the packages, and the files that need a signature ([image-plan](../../image-plan/README.md#signed-files)) |
 | signed files | build host | `python3 tools/release/signature.py files CODE V image-plan/build/sign-order HANDOVER --to DIR`: lays the order into the hand-over folder, and once it is answered the signed files into DIR |
 | signatures | signing computer | `sign_job.py HOST:HANDOVER --work DIR --keys DIR` out of the archive of `pack_signer.sh` ([tools/sign](../sign/README.md)): the answer to every question of this table. It is the one way for every model |
@@ -163,7 +163,7 @@ a slug any model has or had gets `-<code>`), never the bare model code. Publishe
 download URLs, asset names, the Installer catalog and the site. When a slug changes (2026-12-08: the RS30, MIRA and AURA
 lines tagged by code or by a name another model shares now take their name's slug), the old pattern stays in the
 model's `tags_before` in `[catalog]`; every reader of published tags takes both (`naming.of_tag`, `naming.line`,
-`installer_catalog.py`, `prune.py`, `models_table.py`, the stats tables of the task `modelTables`), only new
+`installer_catalog.py`, `prune.py`, `ReleaseTags` of the project `release`, the stats tables of the task `modelTables`), only new
 releases take the new one. A kit finds a line's previous build with `naming.py --line CODENAME` (tag names on stdin) and
 the version of a tag with `naming.py --of-tag TAG`, never by cutting the slug off the tag.
 

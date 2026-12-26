@@ -919,99 +919,6 @@ def guard_cases(c, t):
     check(isinstance(got, list) and "G0082" in got, "without the trial rules no model lookup: %s" % (got,))
 
 
-def with_app(t, name, assets):
-    """the snapshot plus app files on X50 releases: {(tag, file name): (bytes, size the release lists)}"""
-    d = t / name
-    shutil.copytree(FIX, d)
-    rels = json.loads((d / "releases.json").read_text())
-    for (tag, n), (data, size) in assets.items():
-        r = [x for x in rels if x["tag_name"] == tag]
-        if not r:
-            r = [{"tag_name": tag, "prerelease": True, "draft": False, "assets": []}]
-            rels.append(r[0])
-        r[0]["assets"].append({"name": n, "size": size})
-        (d / "files" / tag).mkdir(parents=True, exist_ok=True)
-        (d / "files" / tag / n).write_bytes(data)
-    (d / "releases.json").write_text(json.dumps(sorted(rels, key=lambda x: x["tag_name"])))
-    return d
-
-
-def app_update_cases(c, t):
-    """app_update of catalog.conf (Lumen Installer 1.0.6): the X50 row comes from the newest x50 release that carries
-    the file, package and version code read from the APK, which must be signed with the X50 platform certificate"""
-    plat = ic.apkinfo.der_sha256_of_pem(str(G / "devices" / "g0111" / "certs" / "platform.x509.pem"))
-    fake = {"facts": {"package": "org.lumen.updater", "versionCode": 2}, "signer": plat}
-    real = (ic.apkinfo.manifest_bytes, ic.apkinfo.signer_sha256)
-    ic.apkinfo.manifest_bytes = lambda b: dict(fake["facts"])
-    ic.apkinfo.signer_sha256 = lambda b: fake["signer"]
-    apk = b"PK fake updater 2"
-    name3 = "lumen-updater-x50-1.0.10-beta3.apk"
-    try:
-        x = build_from(with_app(t, "app_none", {("x50-1.0.10-beta3", "other.apk"): (apk, len(apk))}))
-        check(x == c, "app update: no release carries the file, no row, the catalog as before")
-        x = build_from(with_app(t, "app_b3", {("x50-1.0.10-beta3", name3): (apk, len(apk))}))
-        rows = {e["model"]: e.get("app_updates") for e in x["models"]}
-        want = [{"package": "org.lumen.updater", "version_code": 2, "apk": GH + "x50-1.0.10-beta3/" + name3, "size": len(apk),
-                 "sha256": ic.hashlib.sha256(apk).hexdigest(), "signer": plat, "lumen": ["1.0.10-beta5", "1.0.10-beta6"]}]
-        check(rows.get("G0111") == want and all(v is None for k, v in rows.items() if k != "G0111"),
-              "app update: the G0111 row from x50-1.0.10-beta3, no other model gets one: %s" % rows.get("G0111"))
-        for v in (1, 2):
-            try:
-                ic.strict(ic.for_file(x, v), v)
-                check(True, "app update: the row passes the strict format of file %d" % v)
-            except ValueError as e:
-                check(False, "app update: the row passes the strict format of file %d: %s" % (v, e))
-        newer = b"PK fake updater 3"
-        fake["facts"]["versionCode"] = 3
-        x = build_from(with_app(t, "app_b9", {("x50-1.0.10-beta3", name3): (apk, len(apk)),
-                                               ("x50-1.0.10-beta9", "lumen-updater-x50-1.0.10-beta9.apk"): (newer, len(newer))}))
-        a = [e for e in x["models"] if e["model"] == "G0111"][0]["app_updates"][0]
-        check(a["apk"].endswith("/x50-1.0.10-beta9/lumen-updater-x50-1.0.10-beta9.apk") and a["version_code"] == 3
-              and a["sha256"] == ic.hashlib.sha256(newer).hexdigest(), "app update: the newest release that carries the file: %s" % a["apk"])
-        fake["facts"]["versionCode"] = 2
-        for what, edit in (("another signer", lambda: fake.update(signer="0" * 64)),
-                           ("no package", lambda: fake["facts"].update(package=None)),
-                           ("an odd package", lambda: fake["facts"].update(package="Org.Lumen")),
-                           ("version code 0", lambda: fake["facts"].update(versionCode=0))):
-            keep = (dict(fake["facts"]), fake["signer"])
-            edit()
-            check(dies(lambda: build_from(with_app(t, "app_bad_" + what.replace(" ", "_"), {("x50-1.0.10-beta3", name3): (apk, len(apk))}))),
-                  "app update: %s stops the build" % what)
-            fake["facts"], fake["signer"] = keep
-        check(dies(lambda: build_from(with_app(t, "app_size", {("x50-1.0.10-beta3", name3): (apk, len(apk) + 1)}))),
-              "app update: a file of another size than the release lists stops the build")
-        ic.apkinfo.signer_sha256 = real[1]
-        check(dies(lambda: build_from(with_app(t, "app_unsigned", {("x50-1.0.10-beta3", name3): (apk, len(apk))}))),
-              "app update: a file that is no signed APK stops the build")
-    finally:
-        ic.apkinfo.manifest_bytes, ic.apkinfo.signer_sha256 = real
-    conf = t / "catalog.conf"
-    for line, good in (("app_update=u-{version}.apk 1.0.10-beta5", True), ("app_update=u.apk 1.0.10-beta5", False),
-                       ("app_update=u-{version}.zip 1.0.10-beta5", False), ("app_update=u-{version}.apk", False),
-                       ("app_update=u-{version}.apk beta5", False), ("app_update=u-{version}.apk 1.0.10-beta5 1.0.10-beta5", False),
-                       ("app_update=u-{version}-{version}.apk 1.0.10-beta5", False)):
-        conf.write_text("tag=x50-{version}\nimage=i-{version}.img\n" + line + "\n")
-        check(dies(lambda: ic.read_conf(conf)) != good, "catalog.conf %s: %s" % (line, "taken" if good else "refused"))
-    row = {"package": "org.lumen.updater", "version_code": 2, "apk": GH + "x50-1.0.10-beta7/u.apk", "size": 10, "sha256": "a" * 64,
-           "signer": "b" * 64, "lumen": ["1.0.10-beta5"]}
-    for k, v in (("apk", "http://github.com/u.apk"), ("apk", GH + "x/u.zip"), ("size", 0), ("size", (64 << 20) + 1), ("sha256", "xyz"),
-                 ("signer", "B" * 64), ("package", "updater"), ("version_code", 0), ("version_code", "2"), ("lumen", []),
-                 ("lumen", ["beta5"]), ("lumen", ["1.0.10-beta5", "1.0.10-beta5"])):
-        y = copy.deepcopy(c)
-        [e for e in y["models"] if e["model"] == "G0111"][0]["app_updates"] = [dict(row, **{k: v})]
-        try:
-            ic.strict(y, 2)
-            check(False, "strict refuses an app row with %s=%r" % (k, v))
-        except ValueError:
-            check(True, "strict refuses an app row with %s=%r" % (k, v))
-    real_apk = os.environ.get("LI_REAL_UPDATER_APK")
-    if real_apk:
-        b = Path(real_apk).read_bytes()
-        f = ic.apkinfo.manifest_bytes(b)
-        check(f["package"] == "org.lumen.updater" and isinstance(f["versionCode"], int) and ic.apkinfo.signer_sha256(b) == plat,
-              "a real X50 LumenUpdater: package, version code %r, the X50 platform certificate" % f["versionCode"])
-
-
 def stock_install_cases():
     import installer_index
     rows = {e["model"]: e["stock"] for e in installer_index.entries() if e["status"] == "supported"}
@@ -1209,7 +1116,6 @@ def main():
         files_cases(c, t)
         live_cases(c, t)
         titan_cases(c, t)
-        app_update_cases(c, t)
         index_cases(t)
         trial_cases(c, t)
         guard_cases(c, t)

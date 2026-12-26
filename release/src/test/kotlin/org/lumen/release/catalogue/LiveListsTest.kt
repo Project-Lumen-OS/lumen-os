@@ -1,0 +1,117 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.release.catalogue
+
+import com.google.common.truth.Truth.assertThat
+import java.nio.file.Files
+import java.nio.file.Path
+import java.security.KeyFactory
+import java.security.Signature
+import java.security.spec.PKCS8EncodedKeySpec
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.models.Json
+import org.lumen.release.Certificate
+import org.lumen.release.Checkout
+import org.lumen.release.Waits
+import org.lumen.release.publish.HubFailed
+import org.lumen.release.publish.PlayedGitHub
+import org.lumen.release.refusal
+
+/** The key of the lists is here the one that Android itself publishes for tests. */
+class LiveListsTest {
+    @TempDir lateinit var folder: Path
+    private val played = PlayedGitHub()
+    private val all = Recorded().make()
+    /** What the releases say now. */
+    private var rows = all.rows.take(3)
+    private var answers = true
+    private val asked = mutableListOf<Long>()
+    private val names = listOf("catalog-v3.json", "catalog-v2.json", "catalog.json")
+    private val key = KeyFactory.getInstance("RSA").generatePrivate(PKCS8EncodedKeySpec(Files.readAllBytes(Checkout.root.resolve("apps/sdk/testkeys/platform.pk8"))))
+    private fun sign(bytes: ByteArray): ByteArray = Signature.getInstance("SHA256withRSA").run { initSign(key); update(bytes); sign() }
+
+    @AfterEach fun close() = played.close()
+    @BeforeEach fun out() {
+        val index = played.release("index", beta = false)
+        for (list in LiveList.entries) Catalogue(100, rows, all.makers).text(list).encodeToByteArray().let { index.files += mapOf(list.file to it, "${list.file}.sig" to sign(it)) }
+    }
+
+    private fun run(now: Long = 1000, really: Boolean = true): Boolean = LiveLists(folder, played.hub(), Certificate(Checkout.root.resolve("apps/sdk/testkeys/platform.x509.pem")), { place, serial, files ->
+        assertThat(files).isEqualTo(names)
+        asked += serial
+        if (!answers) throw Waits("the signature")
+        for (name in files) Files.write(place.resolve("$name.sig"), sign(Files.readAllBytes(place.resolve(name))))
+    }, {}).run(now, really) { serial -> Catalogue(serial, rows, all.makers) }
+
+    private fun serials() = names.map { (Json.parse(played.of("index").files.getValue(it)) as Json.Table).number("serial") }
+    private fun uploads() = played.changes.filter { it.startsWith("upload ") }.map { it.removePrefix("upload index/") }
+
+    @Test fun `lists that say nothing new are neither signed nor written`() {
+        assertThat(run()).isFalse()
+        assertThat(asked).isEmpty()
+        assertThat(played.changes).isEmpty()
+    }
+
+    @Test fun `new lists go up once somebody really wants it, the newest app first and each behind its signature`() {
+        rows = all.rows
+        assertThat(run(really = false)).isTrue()
+        assertThat(played.changes).isEmpty()
+        assertThat(run()).isTrue()
+        assertThat(uploads()).isEqualTo(names.flatMap { listOf("$it.sig", it) })
+        assertThat(serials()).isEqualTo(listOf(1000L, 1000L, 1000L))
+        assertThat(run(2000)).isFalse()
+    }
+
+    @Test fun `a serial never goes back`() {
+        rows = all.rows
+        run(5)
+        assertThat(serials()).isEqualTo(listOf(101L, 101L, 101L))
+    }
+
+    @Test fun `a signature is asked for once, until the releases say something else`() {
+        rows = all.rows.take(4)
+        answers = false
+        for (now in listOf(1000L, 2000L)) assertThrows<Waits> { run(now) }
+        rows = all.rows
+        assertThrows<Waits> { run(3000) }
+        answers = true
+        run(4000)
+        assertThat(asked).containsExactly(1000L, 1000L, 3000L, 3000L).inOrder()
+        assertThat(serials()).isEqualTo(listOf(3000L, 3000L, 3000L))
+    }
+
+    @Test fun `a run that broke off goes on where it was`() {
+        for (broken in listOf("catalog-v2.json.sig", "catalog-v2.json")) {
+            played.of("index").files.clear().also { played.releases.clear() }
+            rows = all.rows.take(3)
+            out()
+            folder.toFile().listFiles().orEmpty().forEach { it.delete() }
+            rows = all.rows
+            played.fault = { if (it.startsWith("POST uploads") && played.changes.last() == "remove index/$broken") 500 else null }
+            assertThrows<HubFailed> { run() }
+            played.fault = { null }
+            // An upload that failed has left the place empty. Somebody puts the file back that everybody had.
+            if (broken !in played.of("index").files) played.of("index").files[broken] = Files.readAllBytes(folder.resolve(broken))
+            played.changes.clear()
+            assertThat(run(2000)).isTrue()
+            assertThat(serials()).isEqualTo(listOf(1000L, 1000L, 1000L))
+        }
+    }
+
+    @Test fun `it stops if a list that is out is not ours or somebody changes one meanwhile`() {
+        rows = all.rows
+        val files = played.of("index").files
+        val good = files.getValue("catalog-v2.json.sig")
+        files["catalog-v2.json.sig"] = "of somebody else".encodeToByteArray()
+        assertThat(refusal { run() }).isEqualTo("the live catalog-v2.json has no right signature")
+        files -= "catalog-v2.json.sig"
+        assertThat(refusal { run() }).isEqualTo("index/catalog-v2.json.sig is not out")
+        files["catalog-v2.json.sig"] = good
+        played.meanwhile = { if (it == "upload index/catalog-v3.json") files["catalog-v2.json"] = "another".encodeToByteArray() }
+        assertThat(refusal { run() }).isEqualTo("somebody has changed catalog-v2.json meanwhile, start again")
+        assertThat(uploads()).isEqualTo(listOf("catalog-v3.json.sig", "catalog-v3.json"))
+    }
+}

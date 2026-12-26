@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "device": "titanmax",
+  "channel": "titanmax-beta",
+  "published_utc": 1795925997,
+  "version": "1.0.10-beta16",
+  "version_code": 1001016,
+  "build_utc": 1795925160,
+  "build_id": "lumen-titanmax-1.0.10-beta16-202611290406",
+  "requires": {
+    "vendor_incremental": [
+      "v1.2.99",
+      "v1.2.54",
+      "v1.3.38"
+    ],
+    "min_version_code": 0,
+    "blobs_set": [
+      "x50-v1264-c"
+    ]
+  },
+  "model": "H0063",
+  "trial_only": true,
+  "image": {
+    "name": "lumen-os-titanmax-1.0.10-beta16-nogms-system.img",
+    "size": 1086758912,
+    "sha256": "e0b8b9f37d7f900b4d494f343ecb5c108a58f00ee82b56a866d59d601e497f76",
+    "url": "https://github.com/Project-Lumen-OS/lumen-os/releases/download/titanmax-1.0.10-beta16/lumen-os-titanmax-1.0.10-beta16-nogms-system.img"
+  },
+  "changelog": {
+    "en": "Lumen OS 1.0.10 beta 16 for the TITAN Noir Max. Updates over the internet after a permanent install. A warning before a permanent install. Notification access can be granted with the remote again. Cards over the picture in full colour.",
+    "ru": "Lumen OS 1.0.10 бета 16 для TITAN Noir Max. Обновления через интернет после установки насовсем. Предупреждение перед установкой насовсем. Доступ к уведомлениям снова выдаётся пультом. Карточки поверх картинки в полном цвете."
+  },
+  "packages": []
+}

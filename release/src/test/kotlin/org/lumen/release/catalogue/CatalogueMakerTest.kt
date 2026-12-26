@@ -1,0 +1,124 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.release.catalogue
+
+import com.google.common.truth.Truth.assertThat
+import com.google.common.truth.Truth.assertWithMessage
+import org.junit.jupiter.api.Test
+import org.lumen.release.Checkout
+import org.lumen.release.Guides
+import org.lumen.release.publish.HubRelease
+import org.lumen.release.refusal
+import org.lumen.release.version
+
+/** On a day whose releases are recorded with their real signatures. */
+class CatalogueMakerTest {
+    private val day = Recorded()
+    private fun codes(catalogue: Catalogue) = catalogue.rows.map { it.code }
+    private fun HubRelease.with(files: List<org.lumen.release.publish.HubFile> = this.files, draft: Boolean = this.draft) = HubRelease(id, tag, draft, beta, files)
+
+    @Test fun `every model gets its newest beta, and a stable where no beta takes the stock`() {
+        val made = day.make()
+        assertThat(made.rows.flatMap { row -> row.builds.map { "${row.code} ${it.channel} ${it.tag} ${it.image} ${it.delivery} ${if (it.install) "install" else "-"} ${if (it.clears) "clears" else "-"} ${it.stocks.joinToString(",")}" } }).containsExactly(
+            "G0058 stable play6-1.0.10 lumen-os-play6-1.0.10-nogms-system.img COMPUTER - - v1.7.116,v1.8.127",
+            "G0082 beta z9x-1.0.11-beta9 lumen-os-1.0.11-beta9-nogms-system.img TRIAL install clears v6.15.58,v6.15.62,v6.15.19",
+            "G0100 beta x50max-1.0.10-beta8 lumen-os-x50max-1.0.10-beta8-nogms-system.img TRIAL install - v1.2.64,v1.2.54",
+            "G0111 beta x50-1.0.10-beta8 lumen-os-x50-1.0.10-beta8-nogms-system.img TRIAL install - v1.2.64,v1.2.54",
+            "G0130 beta z9x-hb-1.0.10-beta16 lumen-os-hb-1.0.10-beta16-nogms-system.img TRIAL install clears v6.16.24,v6.17.12",
+            "G0148 beta z9x-hb-1.0.10-beta16 lumen-os-hb-1.0.10-beta16-nogms-system.img TRIAL install clears v6.17.12",
+            "G0155 beta rs30-1.0.10-beta6 system_dsu.img TRIAL - - v1.2.28,v1.1.42,v1.1.78,v1.1.66",
+            "H0061 beta titannoir-1.0.10-beta15 lumen-os-titannoir-1.0.10-beta15-nogms-system.img TRIAL install clears v1.2.99,v1.2.54,v1.3.38",
+            "H0062 beta titanpro-1.0.10-beta16 lumen-os-titanpro-1.0.10-beta16-nogms-system.img TRIAL install clears v1.2.99,v1.2.54,v1.3.38",
+            "H0063 beta titanmax-1.0.10-beta16 lumen-os-titanmax-1.0.10-beta16-nogms-system.img TRIAL install clears v1.2.99,v1.2.54,v1.3.38")
+        assertThat(day.said).containsAtLeast("G0082: a trial starts from the beta, and z9x-1.0.10 is for no stock", "G0118: z9x-hb-1.0.10-beta16 is an image for G0130 G0148", "G0114: there is no build, so it is not in the lists")
+        for (list in LiveList.entries) AppRules.demand(made, list)
+    }
+
+    @Test fun `a row says what the files of its model say`() {
+        val made = day.make()
+        made.row("G0082").let { assertThat(it.stocks).containsExactly(Stock("v6.15.58", true), Stock("v6.15.62", true), Stock("v6.15.19", false)).inOrder(); assertThat(it.product).isEqualTo("Product_dapeng"); assertThat(it.checksSettings).isFalse() }
+        made.row("G0148").let { assertThat(it.name).isEqualTo("XGIMI Z9X HB (G0148)"); assertThat(it.checksSettings).isTrue(); assertThat(it.refused.single().version).isEqualTo("v6.16.24"); assertThat(it.refused.single().en).contains("6.17.12") }
+        made.row("H0062").let { assertThat(listOf(it.name, it.board, it.platform, it.product, it.controller)).containsExactly("XGIMI TITAN Noir Pro", "mt9681", "mt5877", "Product_dianahypro", "TI DLPC8455").inOrder()
+            assertThat(it.certificates).containsExactly(Checkout.text("devices/h0062/certs/ota.x509.pem"), Checkout.text("devices/h0062/certs/ota_next.x509.pem")).inOrder() }
+        assertThat(made.rows.associate { it.code to it.controller }.filterValues { it != null }.keys).containsExactly("G0100", "G0111", "H0061", "H0062", "H0063")
+    }
+
+    @Test fun `nobody is offered an installation of a release of Lumen OS Live alone, whatever its image has inside`() {
+        day.say("G0155") { it.copy(installer = true) }
+        val made = day.make()
+        assertThat(made.row("G0155").stocks.any { it.install }).isFalse()
+        assertThat(made.row("G0155").builds.single().run { install || clears }).isFalse()
+        assertThat(made.row("G0082").builds.single().install).isTrue()
+    }
+
+    @Test fun `a release counts only with the signatures of its model`() {
+        fun wrong(edit: (Recorded) -> Unit) = refusal { Recorded().also(edit).make() }
+        assertThat(wrong { it.files["z9x-1.0.11-beta9/SHA256SUMS.sig"] = it.file("play6-1.0.10", "SHA256SUMS.sig") }).isEqualTo("z9x-1.0.11-beta9/SHA256SUMS is not there or has no signature of its model")
+        assertThat(wrong { it.files["rs30-1.0.10-beta6/SHA256SUMS"] = "${"0".repeat(64)}  system_dsu.img\n".encodeToByteArray() }).startsWith("rs30-1.0.10-beta6/SHA256SUMS")
+        assertThat(wrong { for (name in listOf("SHA256SUMS", "SHA256SUMS.sig")) it.files["titannoir-1.0.10-beta15/$name"] = it.file("titanpro-1.0.10-beta16", name) }).startsWith("titannoir-1.0.10-beta15/SHA256SUMS")
+        assertThat(wrong { it.files["x50/update-x50-beta.json"] = null }).startsWith("x50/update-x50-beta.json is not there")
+    }
+
+    @Test fun `the channel and the newest release have to be one version`() {
+        day.out.removeIf { it.tag == "z9x-hb-1.0.10-beta16" }
+        assertThat(refusal { day.make() }).isEqualTo("g0130: the channel names 1.0.10-beta16, and the newest release is z9x-hb-1.0.10-beta15. The channel comes first")
+    }
+
+    @Test fun `a release without its image or a draft is no build, and an image has whole blocks`() {
+        for (release in day.out.toList()) if (release.tag.startsWith("rs30-")) day.change(release.tag) { it.with(files = it.files.filter { file -> file.name != "system_dsu.img" }) }
+        for (release in day.out.toList()) if (release.tag.startsWith("x50-")) day.change(release.tag) { it.with(draft = true) }
+        assertThat(codes(day.make())).containsNoneOf("G0155", "G0111")
+        assertThat(day.said).contains("g0155: rs30-1.0.10-beta6 has no lumen-os-rs30ultramaxflagship-1.0.10-beta6-nogms-system.img with its signed sums, so it is no build")
+        day.change("z9x-1.0.11-beta9") { it.with(files = it.files.map { file -> if (file.name.endsWith(".img")) Recorded.file(file.name, file.size + 512) else file }) }
+        assertThat(refusal { day.make() }).contains("an image has whole blocks")
+    }
+
+    @Test fun `a trial needs an image that can be read and that reads the files of the stock`() {
+        fun wrong(edit: (ImageFacts) -> ImageFacts?) = refusal { Recorded().also { it.say("G0082", edit) }.make() }
+        assertThat(wrong { it.copy(readsStock = false) }).startsWith("G0082: a trial of z9x-1.0.11-beta9 does not read the files of the stock")
+        assertThat(wrong { null }).startsWith("z9x-1.0.11-beta9/lumen-os-1.0.11-beta9-nogms-system.img cannot be read")
+        assertThat(refusal { Recorded().also { it.images.clear() }.make() }).startsWith("nobody has looked into")
+    }
+
+    @Test fun `an image is offered to the models that it names and to nobody else`() {
+        day.say("G0148") { it.copy(models = listOf("G0130", "G0118")) }
+        val made = day.make()
+        assertThat(codes(made)).containsAtLeast("G0130", "G0118")
+        assertThat(codes(made)).doesNotContain("G0148")
+        assertThat(made.row("G0118").name).isEqualTo("XGIMI Z9X Flagship (G0118)")
+        day.say("G0082") { it.copy(models = emptyList()) }
+        assertThat(codes(day.make())).doesNotContain("G0082")
+        assertThat(day.said).contains("G0082: z9x-1.0.11-beta9 is an image for no model")
+    }
+
+    @Test fun `a trial starts from the beta, and a stable only where no beta goes`() {
+        fun build(beta: Boolean, delivery: Delivery, vararg stocks: String) = Build(version("1.0.10"), beta, delivery, if (beta) "b" else "s", "i", 4096, "x", false, false, stocks.toList())
+        val maker = CatalogueMaker(Checkout.root, Checkout.models, object : Published by day { override fun look(tag: String, image: String, size: Long, sha256: String) = ImageFacts(false, true, listOf("G0001")) }) {}
+        fun kept(vararg builds: Build) = maker.trials("G0001", builds.toList()).map { "${it.tag} ${it.stocks.joinToString(",")}" }
+        val (trial, computer) = Delivery.entries
+        assertThat(kept(build(false, trial, "1", "2"), build(true, trial, "1", "2"))).containsExactly("b 1,2")
+        assertThat(kept(build(false, trial, "1", "2", "3"), build(true, trial, "2"))).containsExactly("s 1,3", "b 2").inOrder()
+        assertThat(kept(build(false, trial, "1"))).containsExactly("s 1")
+        assertThat(kept(build(false, computer, "1"), build(true, computer, "1"))).containsExactly("s 1", "b 1").inOrder()
+        assertThat(kept(build(false, trial, "1"), build(true, computer, "1"))).containsExactly("s 1", "b 1").inOrder()
+    }
+
+    @Test fun `what stands in the files of a model has to be known`() {
+        fun wrong(edit: (String) -> String) = refusal { CatalogueMaker(Checkout.root, Checkout.with("devices/g0130/model.toml", edit), day) {}.make(1) }
+        assertThat(wrong { it.replace("[catalog]\n", "[catalog]\nnotes = 'x'\n") }).isEqualTo("devices/g0130/model.toml: [catalog] notes is no key")
+        assertThat(wrong { it.replace("config_check = 'yes'", "config_check = 'no'") }).contains("config_check is yes or left out, not no")
+        assertThat(wrong { it.replace("leftovers_cleared_from = '1.0.10-beta12'", "leftovers_cleared_from = 'beta12'") }).contains("leftovers_cleared_from is a version, not beta12")
+        assertThat(wrong { it.replace("[installer]\n", "[installer]\nstatus = 'open'\n") }).contains("status is supported or not_yet, not open")
+        assertThat(wrong { text -> text.lines().filterNot { it.startsWith("refused_G0148_") || it.startsWith("'refused_G0148_") }.joinToString("\n") }).contains("refused_G0148_v6.16.24_en")
+        assertThat(wrong { it.replace(Regex("(refused_G0148_v6.16.24_en'? = ')"), "$1One; ") }).contains("has a long dash or a semicolon")
+    }
+
+    @Test fun `the guides link the files that a projector goes back with`() {
+        val guides = Guides.of(Checkout.root)
+        for (row in day.make().rows) {
+            val page = guides.of(Checkout.models[row.code.lowercase().let { if (it == "g0148") "g0130" else it }]) ?: continue
+            // Some pages only lead to another one.
+            val text = Checkout.text("${Guides.FOLDER}/$page/en.md").takeIf { WayBack.SERVER in it } ?: continue
+            for (file in checkNotNull(row.wayBack).files) assertWithMessage(row.code).that(text).contains(file.url)
+        }
+    }
+}

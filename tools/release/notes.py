@@ -24,7 +24,6 @@ G = os.path.dirname(os.path.dirname(H))
 sys.path[:0] = [H, os.path.join(G, "tools", "devices")]
 import devices  # noqa: E402
 import model  # noqa: E402
-import models_table  # noqa: E402
 import naming  # noqa: E402
 
 SOURCE = os.path.join(G, "changes", "notes.toml")
@@ -70,6 +69,16 @@ FRAME = {
 }
 UPDATER = {"en": ("Lumen OS %s beta %s.", "The full update is downloaded, your data stays."),
            "ru": ("Lumen OS %s бета %s.", "Обновление скачивается целиком, ваши данные сохраняются.")}
+
+
+def guide(c):
+    """Find the canonical guide by the kind of system or HAL family, never by a release/model slug."""
+    descriptor = devices.layered.effective(os.path.join(G, "devices", c, "device.conf"))
+    family = (descriptor.get("hal_family") or "").removesuffix("-gmpf")
+    page = "play6" if descriptor.get("slots") == "single" else family
+    if page and all(os.path.isfile(os.path.join(G, "docs", "install", page, f"{lang}.md")) for lang in LANGS):
+        return page
+    return None
 
 
 def source(path=SOURCE):
@@ -137,7 +146,7 @@ def text(src, row, lang):
         body = [t["first"]] + ["* " + x for x in t["inside"]] + ["* " + n[lang] for n in of_model(src, row)]
     else:
         body = [t["new"] % beta(row["last"])[1]] + ["* " + n[lang] for n in of_model(src, row)]
-    lines = head + body + ["", t["tested"], "", t["guide"] % (GUIDE % "/".join(x for x in (models_table.guide(row["model"]), lang) if x))]
+    lines = head + body + ["", t["tested"], "", t["guide"] % (GUIDE % "/".join(x for x in (guide(row["model"]), lang) if x))]
     return "\n".join(lines).replace("{maker}", d["name"].split()[0])
 
 

@@ -1,0 +1,34 @@
+{
+  "schema": 1,
+  "device": "titanpro",
+  "channel": "titanpro-beta",
+  "published_utc": 1795926046,
+  "version": "1.0.10-beta16",
+  "version_code": 1001016,
+  "build_utc": 1795925160,
+  "build_id": "lumen-titanpro-1.0.10-beta16-202611290406",
+  "requires": {
+    "vendor_incremental": [
+      "v1.2.99",
+      "v1.2.54",
+      "v1.3.38"
+    ],
+    "min_version_code": 0,
+    "blobs_set": [
+      "x50-v1264-c"
+    ]
+  },
+  "model": "H0062",
+  "trial_only": true,
+  "image": {
+    "name": "lumen-os-titanpro-1.0.10-beta16-nogms-system.img",
+    "size": 1086758912,
+    "sha256": "444b2876b8a282dd655f8bc455c01a9c03212444a1a8d0a1658372a2af21002f",
+    "url": "https://github.com/Project-Lumen-OS/lumen-os/releases/download/titanpro-1.0.10-beta16/lumen-os-titanpro-1.0.10-beta16-nogms-system.img"
+  },
+  "changelog": {
+    "en": "Lumen OS 1.0.10 beta 16 for the TITAN Noir Pro. Updates over the internet after a permanent install. Permanent install on V1.3.38. A warning before a permanent install. Notification access can be granted with the remote again. Cards over the picture in full colour.",
+    "ru": "Lumen OS 1.0.10 бета 16 для TITAN Noir Pro. Обновления через интернет после установки насовсем. Установка насовсем на V1.3.38. Предупреждение перед установкой насовсем. Доступ к уведомлениям снова выдаётся пультом. Карточки поверх картинки в полном цвете."
+  },
+  "packages": []
+}

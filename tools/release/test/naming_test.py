@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""naming.py (release titles and tags) and models_table.py (the README / install guide tables): python3 naming_test.py"""
+"""naming.py (release titles and tags): python3 naming_test.py"""
 import os
 import re
 import subprocess
@@ -12,17 +12,8 @@ from unittest import mock
 H = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, os.path.dirname(H))
 import naming  # noqa: E402
-import models_table  # noqa: E402
 
 G = naming.G
-
-
-def rel(tag, pre=True):
-    return {"tag_name": tag, "prerelease": pre, "draft": False}
-
-
-def model(code, install=False, way="trial"):
-    return {"model": code, "stock": [{"version": "v1", "install": install}], "builds": [{"way": way}]}
 
 
 class Naming(unittest.TestCase):
@@ -133,66 +124,6 @@ class Registry(unittest.TestCase):
             rx = ic.tag_re(conf)
             for p in naming.tag_patterns(c):
                 self.assertEqual(rx.match(p.replace("{version}", "1.0.10-beta3")).group(1), "1.0.10-beta3", (c, p))
-
-
-class Table(unittest.TestCase):
-    CAT = {"models": [model("G0082", install=True), model("G0058", way="computer"), model("H0063"),
-                      model("G0130", install=True), model("G0148", install=True), model("G9999")]}
-    REL = [rel("z9x-1.0.10", False), rel("z9x-1.1.0-beta4"), rel("z9x-1.1.0-beta3"), rel("z9x"),
-           rel("play6-1.0.10", False), rel("play6-1.0.10-beta4"), rel("titanmax-1.0.10-beta7"),
-           rel("titanmax-1.0.10-beta6"), rel("v1.0.7", False)]
-
-    def test_rows(self):
-        rs = {r["c"]: r for r in models_table.rows(self.CAT, self.REL)}
-        self.assertEqual(sorted(rs), ["g0058", "g0082", "h0063"])  # HB: no release in this list
-        self.assertEqual((rs["g0082"]["stable"], rs["g0082"]["beta"]), ("1.0.10", "1.1.0-beta4"))
-        self.assertEqual((rs["g0058"]["stable"], rs["g0058"]["beta"]), ("1.0.10", None))
-        self.assertEqual([rs[c]["what"] for c in ("g0082", "g0058", "h0063")],
-                         ["install", "prepared", "live"])
-        self.assertEqual(rs["h0063"]["guide"], "mt9681-aidl")
-        self.assertEqual(rs["g0082"]["guide"], "hidl")
-        self.assertEqual(rs["g0058"]["guide"], "play6")
-
-    def test_own_names_and_codes_in_the_catalog(self):
-        rels = self.REL + [rel("z9x-hb-1.0.10-beta40")]
-        # before the first image for the G0118 the catalog has no G0118 row: the HB row names the other two codes only
-        rs = [r for r in models_table.rows(self.CAT, rels) if r["c"] == "g0130"]
-        self.assertEqual([(r["name"], r["codes"]) for r in rs], [("XGIMI Z9X HB", "G0130, G0148")])
-        # with its row: its own line under its stock edition name
-        cat = {"models": self.CAT["models"] + [model("G0118", install=True)]}
-        rs = [r for r in models_table.rows(cat, rels) if r["c"] == "g0130"]
-        self.assertEqual([(r["name"], r["codes"], r["what"]) for r in rs],
-                         [("XGIMI Z9X Flagship", "G0118", "install"), ("XGIMI Z9X HB", "G0130, G0148", "install")])
-
-    def test_published_flagship_uses_the_shared_guide_in_all_tables(self):
-        cat = {"models": [model("G0169"), model("G0100", install=True)]}
-        versions = [rel(naming.tag(c, "1.0.10-beta2")) for c in ("g0169", "g0100")]
-        rs = models_table.rows(cat, versions)
-        self.assertEqual({r["guide"] for r in rs}, {"mt9681-aidl"})
-        for f in models_table.FILES:
-            _, rendered = models_table.render(os.path.join(G, f), rs)
-            row, = [line for line in rendered.splitlines() if "| G0169 |" in line]
-            self.assertIn("RS30 Ultra Flagship", row)
-            self.assertIn("mt9681-aidl/%s.md" % ("ru" if f.endswith("ru.md") else "en"), row)
-
-    def test_tables_follow_the_wording_rules(self):
-        rs = models_table.rows(self.CAT, self.REL)
-        for kind in ("install", "installer"):
-            for lang in ("en", "ru"):
-                t = models_table.table(kind, lang, rs, "docs/install/")
-                for bad in (";", "\u2014", "\u2013", " - "):
-                    self.assertNotIn(bad, t, (kind, lang))
-        en = models_table.table("install", "en", rs, "docs/install/")
-        self.assertIn("Install Lumen OS permanently", en)
-        self.assertIn("| XGIMI TITAN Noir Max | H0063 | Lumen OS Live only, beta | [guide](docs/install/mt9681-aidl/en.md) |", en)
-        self.assertIn("\u0423\u0441\u0442\u0430\u043d\u043e\u0432\u0438\u0442\u044c Lumen OS "
-                      "\u043d\u0430\u0441\u043e\u0432\u0441\u0435\u043c", models_table.table("install", "ru", rs, ""))
-
-    def test_every_default_file_has_its_block(self):
-        rs = models_table.rows(self.CAT, self.REL)
-        for f in models_table.FILES:
-            old, new = models_table.render(os.path.join(G, f), rs)
-            self.assertIn("<!-- models:end -->", new, f)
 
 
 if __name__ == "__main__":

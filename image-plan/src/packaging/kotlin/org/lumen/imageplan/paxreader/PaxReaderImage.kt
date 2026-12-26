@@ -15,26 +15,6 @@ import org.lumen.imageplan.largeio.LargeFileRange
 import org.lumen.imageplan.linkread.LinkReadRefusal
 import org.lumen.imageplan.linkread.LinkTarget
 
-/**
- * Exact cause of a refusal. Tests compare it, so a case cannot pass because of an unrelated check. Those behind LIMIT
- * belong to every image, the four before it only to a compressed one. NODE_TIME is no refusal of this
- * reader, which returns the times. It belongs to a caller that has no place for them.
- */
-enum class PaxReaderReason {
-    INPUT, PIN, FS_CONFIG, FILE_CONTEXTS, TOOL,
-    CLUSTER_MAP, CLUSTER_DATA, CAPABILITY, NODE_TIME, LIMIT,
-    SIZE, BOOT_AREA, MAGIC, CHECKSUM, SUPERBLOCK, ROOT, OUT_OF_BOUNDS, OVERLAP, REVISITED,
-    INODE_FORMAT, INODE_TYPE, INODE_FIELD, INODE_COUNT, LINKS, DATA_LAYOUT,
-    XATTR_AREA, XATTR_SHARED, XATTR_NAME, XATTR_FILTER, LABEL,
-    DIRECTORY, ENTRY_NAME, ENTRY_TYPE, LINK, UNACCOUNTED,
-}
-
-class PaxReaderRefusal(val reason: PaxReaderReason, detail: String) : IllegalArgumentException("$reason: $detail")
-
-internal inline fun demand(ok: Boolean, reason: PaxReaderReason, detail: () -> String) {
-    if (!ok) throw PaxReaderRefusal(reason, detail())
-}
-
 /** [code] is the directory entry type on disk, [context] the file_contexts type field. */
 enum class PaxReaderType(internal val bits: Int, internal val code: Int, internal val context: String) {
     FILE(0x8000, 1, "--"), DIRECTORY(0x4000, 2, "-d"), SYMLINK(0xa000, 7, "-l"),
@@ -114,8 +94,6 @@ fun readPaxReaderImage(file: LargeFile, profile: PaxReaderProfile = PaxReaderPro
 internal fun readPaxReaderImage(file: LargeFile, profile: PaxReaderProfile, end: Long, keep: (String) -> OutputStream?): PaxReaderImage =
     PaxReaderParser(PaxReaderFile(file, end), profile, keep).read().also { file.requireUnchanged() }
 
-internal const val BLOCK = 4096
-internal const val SUPER = 1024
 private const val HEAD = SUPER.toLong()
 private const val SUPER_SIZE = 128L
 private const val SLOT = 32L
