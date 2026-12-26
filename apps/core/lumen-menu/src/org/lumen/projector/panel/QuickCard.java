@@ -198,7 +198,7 @@ final class QuickCard {
         if (QuickCatalog.PICTURE_PAGE.equals(id)) return menu.s(R.string.lumen_qpd_picture_more);
         if (AddOnRows.isKey(id)) return AddOnRows.title(id);                 // a Store module's row: its own text
         FeatureId f = FeatureId.of(id);
-        if (f != null && f.parent == FeatureId.PICTURE_PQ) {             // mock: "Яркость картинки", not the light's "Яркость"
+        if (f != null && f.parent == FeatureId.PICTURE_PQ) {             // "Picture brightness", for the light has a row Brightness too
             return menu.s("brightness".equals(f.item) ? R.string.lumen_qe_pq_brightness : MenuLabels.pq(f.item));
         }
         int r = MenuLabels.tile(id);
@@ -229,7 +229,7 @@ final class QuickCard {
     }
 
     /**
-     * OK on an item from the catalogue does what OK on its row of the full menu does, through that row (2026-11-24, any
+     * OK on an item from the catalogue does what OK on its row of the full menu does, through that row (any
      * setting as a tile): a switch flips, a choice steps to its next option (held OK: its chooser), a slider opens
      * the stock three row strip at the bottom, a page, screen or action opens or runs; what is greyed or hidden now
      * (signal, picture mode) only says so. Items without a row of their own open their panel right of the card. A
@@ -377,9 +377,9 @@ final class QuickCard {
     private QuickEditMode edit;
     /**
      * The menu window the pencil editor lives in (its sheet beside that window's card). The editor ends with that
-     * window: when it closes, and before another window replaces it (user report 2026-12-01: the brightness key, then
-     * the settings key put a new card on screen while the editor's window was still on its way out; its close never
-     * reached the editor, every tile's OK went to an editor that was not there and only the arrows worked).
+     * window: when it closes, and before another window replaces it: the brightness key and then
+     * the settings key put a new card on screen while the editor's window is still on its way out, whose close would never
+     * reach the editor, and every tile's OK would go to an editor that is not there.
      */
     private MenuView editPanel;
 

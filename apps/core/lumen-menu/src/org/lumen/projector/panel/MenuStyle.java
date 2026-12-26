@@ -34,9 +34,9 @@ final class MenuStyle {
     static final int KNOB_SHADOW = Color.BLACK_SHADOW_QPD;
     static final int ROW_TRACK_FOCUSED = Color.WHITE_TRACK, RAIL_CIRCLE_FOCUSED = Color.WHITE_TRACK_QPD_RAIL_CIRCLE_FOCUSED;
     /**
-     * The menu's colours now (2026-11-18: the menu follows the theme button, the shared lumen-ui theme): the
-     * quick menu colours of {@link Palette} (menu*: the dark one is the approved layout D look, the light one is made
-     * from the Sand palette). Popup and list rows (prototype .po / .r / .dot / .tg / .ln), All settings rail (.it).
+     * The menu's colours now (the menu follows the theme button, the shared lumen-ui theme): the
+     * quick menu colours of {@link Palette} (menu*: the light one is made
+     * from the Sand palette), for the card, the rows of popups and lists, and the rail of All settings.
      * ACCENT is the filled focus under white text (Palette.focusFill: #3B78E7 dark, #2F62D0 light).
      */
     static int PANEL, TILE, TILE_HI, INK, MUTE, TRACK, RING, DOT_OFF, SWITCH_OFF, DIVIDER, ROW_TRACK, RAIL_CIRCLE,
@@ -102,7 +102,7 @@ final class MenuStyle {
 
     /**
      * An animated tile icon (AnimatedVectorDrawable from tools/qpd_icons.py). At rest it draws the vector's own
-     * values, which are the prototype's resting icon; focus plays the animation. AnimatedVectorDrawable.reset() would
+     * values, which are the icon at rest; focus plays the animation. AnimatedVectorDrawable.reset() would
      * leave it on the animation's FIRST frame (the picture circles collapsed, draw-on waves hidden), so rest() swaps
      * in a fresh, never started copy instead.
      */
@@ -168,7 +168,7 @@ final class MenuStyle {
 
     /**
      * One line of text in the box [x0, x0 + boxW], shifted by {@code dx} (a running title), with soft edges
-     * (prototype mask) on each side where the text is cut: the left edge once it has moved, the right edge while more
+     * on each side where the text is cut: the left edge once it has moved, the right edge while more
      * text follows. Text that fits is drawn plainly.
      */
     static void drawFaded(Canvas c, CharSequence t, TextPaint p, float x0, float boxW, float top, float bottom,

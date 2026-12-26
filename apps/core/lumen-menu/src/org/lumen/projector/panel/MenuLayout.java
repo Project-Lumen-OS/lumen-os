@@ -24,7 +24,7 @@ final class MenuLayout {
 
     static int disabled(boolean light) { return light ? DISABLED_LIGHT : DISABLED_DARK; }
 
-    // ---- card (prototype #qp)
+    // ---- card
     static final int CARD_X = 40, CARD_Y = 40, CARD_W = 592, CARD_PAD = 24, CARD_RADIUS = 44;
     /** Corner of a tile; the tile sizes and gaps are QuickPacker's (the card the user arranged). */
     static final int TILE_RADIUS = 26;
@@ -32,12 +32,12 @@ final class MenuLayout {
     static final int ROUND = 60, ROUND_GAP = 12;
     /** The dot of a small tile whose feature is on (the 3D tile in a 3D mode): diameter, centre inset from the corner. */
     static final int ACTIVE_DOT = 10, ACTIVE_DOT_INSET = 18;
-    // ---- popup (prototype #pop) and screen
+    // ---- popup and screen
     static final int POP_X = 640, POP_W = 440, POP_W_MAX = 520, POP_PAD = 16, POP_RADIUS = 36, POP_TOP_OFFSET = 20;
     static final int SCREEN_H = 1080, MARGIN = 40;
-    /** The scrim reaches 60 % of the screen (prototype .scrim). */
+    /** The scrim reaches 60 % of the screen. */
     static final int SCRIM_W = 1152;
-    /** Darkness of the scrim at the menu's edge (prototype .scrim 0 %: 0.5) and the number of gradient stops. */
+    /** Darkness of the scrim at the menu's edge and the number of gradient stops. */
     static final float SCRIM_EDGE = 0.5f;
     static final int SCRIM_STOPS = 17;
 
@@ -65,11 +65,11 @@ final class MenuLayout {
     }
     /** Window width: the All settings screen, its right edge 40 + 360 + 16 + 620 + 16 + 420 = 1472. */
     static final int WINDOW_W = 1480;
-    /** Popup motion (prototype #pop and rowin): fade 220 ms, grow 320 ms, rows 260 ms, 22 ms apart, 8 px in. */
+    /** Popup motion: fade 220 ms, grow 320 ms, rows 260 ms, 22 ms apart, 8 px in. */
     static final long POP_FADE_MS = 220, POP_GROW_MS = 320, ROW_IN_MS = 260, ROW_STAGGER_MS = 22;
     static final float POP_SCALE_FROM = 0.96f, POP_SHIFT = 14, ROW_SHIFT = 8;
 
-    // ---- popup rows (prototype .po) and All settings rows (.r), design px
+    // ---- popup rows and All settings rows, design px
     static final int ROW_MIN_H = 72, ROW_PAD = 18, ROW_RADIUS = 22, ROW_VPAD = 14;
     static final int LIST_ROW_MIN_H = 76;
     static final int DOT = 22, DOT_RING = 2, DOT_SEL = 7, DOT_GAP = 16;
@@ -79,7 +79,7 @@ final class MenuLayout {
     /** Soft edge of a running (marquee) title, design px. */
     static final int FADE = 28;
 
-    // ---- All settings (prototype #all: rail of round category buttons, the list, the hint card)
+    // ---- All settings (rail of round category buttons, the list, the hint card)
     static final int ALL_X = 40, ALL_Y = 40, ALL_GAP = 16;
     static final int RAIL_W = 360, RAIL_PAD = 18, ITEM_H = 96, ITEM_GAP = 6, ITEM_RADIUS = 30, ITEM_CIRCLE = 64,
             ITEM_ICON = 30;
@@ -88,8 +88,8 @@ final class MenuLayout {
     /** Focus motion (stock misckey values): scale, duration. */
     static final float FOCUS_SCALE = 1.08f, ROUND_FOCUS_SCALE = 1.12f, SLIDER_FOCUS_SCALE = 1.03f, LIST_FOCUS_SCALE = 1.04f;
     /**
-     * The panel right of the card (2026-11-18, decision 1: every popup is this full height panel, one look
-     * everywhere; the pencil editor uses the same place): 24 px right of the card, the screen height minus the margins.
+     * The panel right of the card: every popup is this full height panel, one look
+     * everywhere, and the editor of the quick menu uses the same place. 24 px right of the card, the screen height minus the margins.
      */
     static final int SIDE_X = CARD_X + CARD_W + 24, SIDE_W = 600, SIDE_H = SCREEN_H - 2 * MARGIN, SIDE_PAD_H = 32,
             SIDE_PAD_TOP = 30, SIDE_PAD_BOTTOM = 28, SIDE_RADIUS = 44;
@@ -105,7 +105,7 @@ final class MenuLayout {
     static final int OPEN = 1;
 
     /**
-     * The eye protection tile's OK (2026-11-13): on turns it off, off turns on the mode used last (a model
+     * The eye protection tile's OK: on turns it off, off turns on the mode used last (a model
      * with modes, follow / rest), else the factory mode where the profile names one (MenuProfile.stockOption: a
      * stock that keeps its mode without a row), else the first one after off. Null while the value is unknown
      * (nothing is sent).
@@ -225,7 +225,7 @@ final class MenuLayout {
 
     static final String SLIDER = "lamp";
 
-    /** Width of the clock and date beside {@code buttons} round buttons (at least the two of the prototype). */
+    /** Width of the clock and date beside {@code buttons} round buttons (at least two). */
     static int clockWidth(int buttons) {
         int n = Math.max(2, buttons);
         return CARD_W - 2 * CARD_PAD - n * ROUND - (n - 1) * ROUND_GAP - 16;
@@ -277,7 +277,7 @@ final class MenuLayout {
     }
 
     // ------------------------------------------------------------------ marquee (wide tile titles)
-    /** Title wider than its box by more than 2 px: it runs left and right (prototype marquee()). */
+    /** Title wider than its box by more than 2 px: it runs left and right. */
     static boolean needsMarquee(float textW, float boxW) {
         return textW - boxW > 2f;
     }
@@ -305,7 +305,7 @@ final class MenuLayout {
         return rtl ? boxW - textW - runDx : runDx;
     }
 
-    /** One way of the running title, ms: 1.6 s plus 25 ms per px (prototype --md). */
+    /** One way of the running title, ms: 1.6 s plus 25 ms per px. */
     static long marqueeMs(float textW, float boxW, float pxPerDesign) {
         float over = Math.max(0f, textW - boxW) / Math.max(0.01f, pxPerDesign);
         return 1600L + Math.round(over * 25f);
@@ -328,7 +328,7 @@ final class MenuLayout {
     }
 
     // ------------------------------------------------------------------ small tile label (on focus)
-    /** Label size of a small tile, design px (prototype 15), and the smallest size it shrinks to before it runs. */
+    /** Label size of a small tile, design px, and the smallest size it shrinks to before it runs. */
     static final int LABEL = 15, LABEL_MIN = 11;
 
     /**
@@ -435,7 +435,7 @@ final class MenuLayout {
         return Math.max(min, size * boxW / textW);
     }
 
-    /** Row height (design px): the prototype's minimum or the text plus its padding, whichever is taller. */
+    /** Row height (design px): the minimum or the text plus its padding, whichever is taller. */
     static float rowHeight(float textH, float minH, float vpad) {
         return Math.max(minH, textH + 2 * vpad);
     }
@@ -504,7 +504,7 @@ final class MenuLayout {
     }
 
     /**
-     * Width of the text box right of a card slider's track, design px: the 64 px of the prototype (the light level, its
+     * Width of the text box right of a card slider's track, design px: 64 px (the light level, its
      * Boost word), wider when the widest label of a choice slider (the iris "Dynamic") needs it, so the track never
      * jumps while the knob moves.
      */

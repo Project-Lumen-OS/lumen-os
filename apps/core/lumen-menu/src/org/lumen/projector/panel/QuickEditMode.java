@@ -19,9 +19,9 @@ import org.lumen.projector.R;
 import java.util.List;
 
 /**
- * The pencil editor on screen (2026-11-18, mocks qm-editor 02 to 04): the user's card stays on the left as a
+ * The editor of the quick menu (the pencil) on screen: the user's card stays on the left as a
  * live preview, the sheet is on the right. Catalogue: the menu look, the search, every item of this projector by group
- * (the card's own items and every setting of the model's full menu, 2026-11-24: В меню, Добавить, Новое),
+ * (the card's own items and every setting of the model's full menu: В меню, Добавить, Новое),
  * Вернуть как было. OK on a card item: its inspector (looks, Переместить, Убрать из меню). Moving:
  * arrows move the item, OK puts it there, BACK puts it back. Every change goes through QuickEditor (refused when the
  * card would not fit, with a plain note); BACK in the catalogue is Готово: the menu is stored only when it changed.
@@ -242,7 +242,7 @@ final class QuickEditMode {
                 s(R.string.lumen_qe_search_title), query == null ? s(R.string.lumen_qe_search_sub) : query);
         find.onOk = this::search;
         sheet.add(sheet.list, find);
-        for (String g : ed.catalog().groups()) {           // 2026-11-24: every setting of the full menu, by category
+        for (String g : ed.catalog().groups()) {           // every setting of the full menu, by category
             sheet.label(sheet.list, host.groupTitle(g), true);
             for (QuickItem it : ed.catalog().group(g)) sheet.add(sheet.list, itemPick(it, QuickEditor.isNew(stored, it.id)));
         }

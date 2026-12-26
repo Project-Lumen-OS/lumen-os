@@ -27,7 +27,7 @@ public final class GearPress {
      * KeyEvent.KEYCODE_MOVE_HOME: the stock gear. The stock key layouts give the projector remotes' gear this code, and
      * the stock firmware's vendor key table (keycode 122, short press: the settings menu) acts on it from ANY input
      * device, so a third-party Bluetooth remote whose menu key sends the HID keyboard Home (0x4A, Linux KEY_HOME 102,
-     * Generic.kl MOVE_HOME) opens the settings menu on stock (AVS 2026-12-07, Sofabaton U3). Lumen routes it as a
+     * Generic.kl MOVE_HOME) opens the settings menu on stock (a Sofabaton U3 does). Lumen routes it as a
      * global key and takes it as the gear.
      */
     public static final int STOCK_GEAR = 122;

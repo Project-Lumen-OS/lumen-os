@@ -24,7 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * A remote key given one setting of the professional settings page (2026-11-30: every option of the professional
+ * A remote key given one setting of the professional settings page (every option of the professional
  * menu may be given a remote button). The list is the page itself as the menu built it from the profile of this model
  * (picture.settings or picture.pro of the profile): every row with a
  * key ({@link Row#key}) that holds a setting is a "Remote buttons" action (lumen-remote KeyActions.More, saved as

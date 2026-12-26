@@ -6,9 +6,9 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * Where a Store module's row stands in the menu (2026-12-15, a tester on beta25: Full frame to black, Dynamic
- * laser and Lumen HDR were easy to find in the professional settings beside the stock DBLE, dynamic contrast and HDR
- * rows, and hard to find at the end of the picture page). A module names, per row, the stock rows it stands beside
+ * Where a Store module's row stands in the menu: Full frame to black, Dynamic
+ * laser and Lumen HDR are easy to find in the professional settings beside the stock DBLE, dynamic contrast and HDR
+ * rows, and hard to find at the end of the picture page. A module names, per row, the stock rows it stands beside
  * (lumen-module-api ModuleRows places, an anchor is a menu row key such as {@code picture.dynamic_black}, FeatureId.ofKey); the menu
  * (MenuController) puts the row right after the first of them this model shows, on that row's own page, and only when
  * the model shows none of them at the end of the row's section, as before. The rows of several modules beside one

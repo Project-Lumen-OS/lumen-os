@@ -46,12 +46,12 @@ import java.util.List;
  * {@link MenuRowFrame} draws them; {@link PopupCard} and {@link AllSettingsView} are the two places for a page. This class holds the stack,
  * hears the keys and moves from one page to the next.
  *
- * All settings (the round gear button): the card gives way to the prototype's All settings screen, a rail of round
+ * All settings (the round gear button): the card gives way to the screen of All settings, a rail of round
  * category buttons (the section pages), the list of the chosen page and a hint card for a row that has a stock hint
  * picture. On the stack that is [root, category page, pages pushed from it...]; moving on the rail swaps the category
  * page.
  *
- * Keys: the controller sees every key first (Boost, 3D, game gates). On the card the arrows follow the prototype's
+ * Keys: the controller sees every key first (Boost, 3D, game gates). On the card the arrows follow the
  * focus map (MenuLayout.move, RIGHT on the last cell opens its popup); in a popup UP / DOWN move between rows, LEFT
  * closes it (unless the row steps with LEFT / RIGHT), BACK goes up one level. All settings: UP / DOWN on the rail
  * change the category, RIGHT or OK go into the list, LEFT or BACK in the list go back to the rail, LEFT or BACK on
@@ -348,7 +348,7 @@ final class MenuView extends PagedPanel {
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         fade = ThemeFade.follow(root, host::onTheme);
         if (!bar) {
-            // scrim: the video darkens towards the panel (prototype .scrim, 0 % .5 to nothing at 60 % of the screen)
+            // scrim: the video darkens towards the panel (half at its edge to nothing at 60 % of the screen)
             final float scrimW = Ui.pxf(c, MenuLayout.SCRIM_W);
             ShapeDrawable sd = new ShapeDrawable(new RectShape());
             sd.setShaderFactory(new ShapeDrawable.ShaderFactory() {

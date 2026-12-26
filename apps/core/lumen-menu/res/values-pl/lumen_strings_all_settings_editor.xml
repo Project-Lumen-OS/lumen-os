@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The All settings editor (lumen-menu FullEditPages, a tester 2026-11-22). The backup row reuses Lumen Home's hs_backup. -->
+<!-- The All settings editor (lumen-menu FullEditPages). The backup row reuses Lumen Home's hs_backup. -->
 <resources>
     <string name="lumen_fe_edit">Edytuj wszystkie ustawienia</string>
     <string name="lumen_fe_show_hint">OK: pokaż lub ukryj wiersz</string>

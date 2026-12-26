@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The menu's HDMI page (HdmiPage, All settings > Input source > HDMI settings): moved with their translations from
-     org.lumen.tvinput, whose own settings screen it replaces (2026-11-24). -->
+     org.lumen.tvinput, whose own settings screen it replaces. -->
 <resources>
     <string name="lumen_m_hdmi_auto_switch">Switch to HDMI automatically when a device is connected</string>
     <string name="lumen_m_hdmi_return_home">Return to the home screen when the source is disconnected</string>

@@ -8,8 +8,8 @@ package org.lumen.menu;
  * really is: smaller than the panel after the digital zoom or a keystone, moved by the digital shift. The ways the
  * picture can still go are the stock four way check (PtzViewModel.refresh: 141 translationKst(dir, true) per
  * direction, 0 = possible, -1 = at the edge), shown as lit or dimmed arrows. Pure Java: any adapter reads, the shared
- * view draws. Stock itself draws its pad frame in the middle whatever the shift (the design notes
- * section 4); this is the Lumen addition the user asked for: seeing the free pixels and where the picture sits in them.
+ * view draws. Stock itself draws its pad frame in the middle whatever the shift; this
+ * is an addition of Lumen: seeing the free pixels and where the picture sits in them.
  */
 public final class PictureSpot {
     /** Ways the picture can still move (bits of {@link #ways()}). */

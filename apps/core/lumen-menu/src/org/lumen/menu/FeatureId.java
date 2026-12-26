@@ -29,7 +29,7 @@ public enum FeatureId {
     /** picture rotation */
     KEYSTONE_ROTATION("keystone.rotation", FeatureKind.SCREEN),
     /**
-     * Wall colour adaptation (stock wall_color_calibration, 2026-11-19): the card of apps/core/lumen-wallcolor on
+     * Wall colour adaptation (stock wall_color_calibration): the card of apps/core/lumen-wallcolor on
      * every model whose stock has it. A module screen ({@link Trait#OWN_SCREEN}): the menu opens it itself, the
      * device's part is its WallColorHal and devices/&lt;c&gt;/wallcolor.conf
      */
@@ -154,7 +154,7 @@ public enum FeatureId {
     /** network settings */
     NETWORK("network", FeatureKind.TILE, Trait.SETUP_GATED),
     /**
-     * The Network tile's popup (variant A, 2026-11-19), stock Settings > Network order: the Connection row (the
+     * The Network tile's popup, stock Settings > Network order: the Connection row (the
      * network the projector is on, Ethernet first, then Wi-Fi; opens Android's network page), a line, the stock Wireless
      * Hotspot rows. Module rows
      * (lumen-system Hotspot), every model whose stock tree has the hotspot names all five.
@@ -242,7 +242,7 @@ public enum FeatureId {
     /**
      * Power On Auto Boot (stock 通电自动开机, General, Advanced, Power on/off): the projector starts by itself when the
      * mains comes on. The vendor stores it for its own boot loader; the adapter reads it with the menu and writes it
-     * only when the user flips the row, never at boot (2026-11-19)
+     * only when the user flips the row, never at boot
      */
     POWER_ON_AC("power.on_ac", FeatureKind.TOGGLE),
     /** pair the remote */
@@ -265,13 +265,13 @@ public enum FeatureId {
      */
     SETTINGS_REPORT("settings.report", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
-     * the signal panel of apps/core/lumen-signal (2026-11-18, variant A): a round button on the card's top row
+     * the signal panel of apps/core/lumen-signal: a round button on the card's top row
      * and a General row; each press goes card, full panel, hidden. A module screen ({@link Trait#OWN_SCREEN}):
      * the menu opens it itself, the device's part is its SignalReader and devices/&lt;c&gt;/signal.tsv
      */
     SIGNAL_PANEL("signal.panel", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
-     * "Keep the signal card on screen" (2026-11-18, for people who film the screen): the small card stays over
+     * "Keep the signal card on screen" (for people who film the screen): the small card stays over
      * every HDMI input until the option goes off or the panel's key closes it. Off by default. A module setting
      * ({@link Trait#OWN}): lumen-signal stores it, no device adapter
      */
@@ -283,7 +283,7 @@ public enum FeatureId {
      */
     SIGNAL_REFRESH("signal.refresh", FeatureKind.CHOICE, Trait.OWN),
     /**
-     * The sensor card of apps/core/lumen-sensors (2026-11-19: the old LumenSensors app as an overlay): a row of
+     * The sensor card of apps/core/lumen-sensors, an overlay: a row of
      * the For developers page of All settings; each press goes card, full sheet, hidden. A module screen ({@link Trait#OWN_SCREEN})
      */
     SENSORS_PANEL("sensors.panel", FeatureKind.SCREEN, Trait.OWN_SCREEN),
@@ -314,7 +314,7 @@ public enum FeatureId {
     SETTINGS_DIAGNOSTICS("settings.diagnostics", FeatureKind.SCREEN, Trait.CLOSE_FIRST),
     /**
      * The sound volume (the music stream, the level the remote's volume keys move): an item the quick menu editor
-     * offers on every model (2026-11-18), never in the default menu. A module setting of every model
+     * offers on every model, never in the default menu. A module setting of every model
      * ({@link Trait#EVERY_MODEL}): no profile names it, no device adapter
      */
     SOUND_VOLUME("sound.volume", FeatureKind.SLIDER, Trait.OWN, Trait.EVERY_MODEL),
@@ -487,7 +487,7 @@ public enum FeatureId {
      */
     SETTINGS_PARENTAL("settings.parental", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.LOCAL_ONLY, Trait.WINDOW),
     /**
-     * screen casting (2026-11-21: one shared feature on every model): the casting screen of the AirPlay receiver
+     * Screen casting, the same on every model: the casting screen of the AirPlay receiver
      * app (org.lumen.airplay, action org.lumen.cast.SCREEN) with AirPlay, Miracast and DLNA. A module screen
      */
     SETTINGS_CASTING("settings.casting", FeatureKind.SCREEN, Trait.OWN_SCREEN),
@@ -538,7 +538,7 @@ public enum FeatureId {
      */
     SETTINGS_ANIM_SPEED("settings.anim_speed", FeatureKind.CHOICE, Trait.OWN),
     /**
-     * "No contact with Lumen servers" (General, Help; 2026-12-15, promised on AVS): one switch that stops every
+     * "No contact with Lumen servers" (General, Help): one switch that stops every
      * call to Lumen's servers (statistics, problem reports, the Store, update checks, the catalogs), off by default;
      * lumen-privacy NoContact, Settings.Global lumen_no_contact. A module setting of every model.
      */

@@ -19,11 +19,10 @@ import org.lumen.ui.KeySound;
  * <p>Key sounds (org.lumen.ui.KeySound, as the stock menus): an OK of this window clicks once on its release (the
  * focused view's own click is muted for that key, so a Row or a clickable row never clicks twice), and a D-pad key whose
  * handling moved the focus plays that direction's sound. A D-pad key nobody handled goes on to Android's focus search,
- * which sounds by itself. Owner report 2026-11-28: the menus clicked only on the sound output page, the one page whose
- * arrows the views leave to Android; every other page moves the focus in our code and was silent.
+ * which sounds by itself: a page that moves the focus in our code would be silent.
  *
- * <p>2026-10-31: the rest of an OK press that went DOWN in another window (the held repeats and the UP of the row press
- * that opened this panel, log 14:54:47) never reaches the panel: its OK toggles and confirmations that act on the UP
+ * <p>The rest of an OK press that went DOWN in another window (the held repeats and the UP of the row press
+ * that opened this panel) never reaches the panel: its OK toggles and confirmations that act on the UP
  * (optical zoom size / position, zoom shift, fit width) only see presses that began here.
  *
  * <p>One instance per root view. Main thread.

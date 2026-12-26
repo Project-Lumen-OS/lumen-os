@@ -23,7 +23,7 @@ import org.lumen.ui.theme.Ui;
 
 /**
  * The small bar of a remote key given a professional setting (ProKeys): the setting's name, its value and a thin track,
- * low on the picture, nothing else (2026-11-30: "минимальный, чтоб прям не отвлекало"). LEFT / RIGHT change the
+ * low on the picture, nothing else, so that it does not distract. LEFT / RIGHT change the
  * setting through its own menu row (the menu's setters, locks and notes, as the menu's picture adjustment strip,
  * AdjustMode), the bar goes 3 s after the last key; BACK, OK, UP and DOWN close it, and the keys belong to the film
  * again (ProKeyRule). Its window takes the keys only while it shows (the menu's host: an overlay or the

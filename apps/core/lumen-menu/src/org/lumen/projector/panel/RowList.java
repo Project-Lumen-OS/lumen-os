@@ -62,7 +62,7 @@ final class RowList {
         return null;
     }
 
-    /** Rows of a new popup or list come in one after the other (prototype rowin: 260 ms, 22 ms apart, 8 px). */
+    /** Rows of a new popup or list come in one after the other (260 ms, 22 ms apart, 8 px). */
     static void stagger(LinearLayout list, Context c, boolean right) {
         float dx = (right ? 1 : -1) * Ui.pxf(c, MenuLayout.ROW_SHIFT);
         int k = 0;

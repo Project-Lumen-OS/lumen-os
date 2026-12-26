@@ -171,7 +171,7 @@ final class MenuRowFrame extends ViewGroup {
         measuredKey = null;
     }
 
-    /** Thin line above the row (prototype .ln: the radio list ends, a link row follows). */
+    /** Thin line above the row: the radio list ends, a link row follows. */
     void setDivider(boolean on) {
         if (divider == on) return;
         divider = on;
@@ -638,7 +638,7 @@ final class MenuRowFrame extends ViewGroup {
                     return;
                 }
                 if (vw > room) {
-                    // unfocused and too long: the end fades out (prototype mask), no ellipsis
+                    // unfocused and too long: the end fades out, no ellipsis
                     MenuStyle.drawFaded(c, v, valueP, left + s + g, room, cy - px(20), cy + px(20), vBase,
                             MenuLayout.startDx(rtl, vw, room, 0f), px(MenuLayout.FADE));
                     return;
@@ -682,7 +682,7 @@ final class MenuRowFrame extends ViewGroup {
     }
 
     /**
-     * Prototype .tg: 56 x 32 track, 26 px knob 3 px in; on = accent (focused: white track, accent knob). At the end
+     * The switch: 56 x 32 track, 26 px knob 3 px in; on = accent (focused: white track, accent knob). At the end
      * edge {@code end}: the right edge, right to left the left edge, where the knob is on at the left (it mirrors).
      */
     private void drawSwitch(Canvas c, float end, float cy, float f, boolean pending, boolean rtl) {

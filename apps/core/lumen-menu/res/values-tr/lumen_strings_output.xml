@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The sound output page (variant C, 2026-11-18): the card, row lines and the Connect action.
+<!-- The sound output page: the card, row lines and the Connect action.
      Connected, Not connected and Connect reuse the Lumen Home and Setup translations. -->
 <resources>
     <string name="lumen_m_out_now">Ses şu anda burada çalıyor</string>

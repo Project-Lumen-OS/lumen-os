@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * The sound output page of every projector (variant C, 2026-11-18, Apple TV / Google TV style): a card with the
+ * The sound output page of every projector (in the style of Apple TV and Google TV): a card with the
  * output the sound plays on now, then Auto and the outputs by their real names, the paired Bluetooth devices that are
  * not connected greyed with a Connect action, and the audio format at the bottom. Plain Java, host tested
  * (test/SoundOutputsTest.java); the view is OutputSheet, the reads are lumen-audio OutputScan.

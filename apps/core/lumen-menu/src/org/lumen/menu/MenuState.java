@@ -9,7 +9,7 @@ import java.util.TreeMap;
 import java.util.TreeSet;
 
 /**
- * The values the device read, by feature ({@link FeatureId}, kept by its id text: the design notes). Plain data,
+ * The values the device read, by feature ({@link FeatureId}, kept by its id text). Plain data,
  * immutable once built; a feature the device could not read is simply absent.
  *
  * <p>v3 runtime parts (the profile says the MODEL has a feature, these say what is usable

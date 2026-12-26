@@ -212,11 +212,11 @@ public interface ProjectorFeatures {
         @Override public String toString() { return title + "/" + message + "/" + ok; }
     }
 
-    // ================================================================== live values (optional, v3.2)
+    // ================================================================== live values (optional)
 
     /**
-     * Optional, for an adapter whose values change by themselves while a page is open (v3.2
-     * and 11): the menu says which section page is on screen, and the adapter may send fresh values of that page's rows to
+     * Optional, for an adapter whose values change by themselves while a page is open: the menu
+     * says which section page is on screen, and the adapter may send fresh values of that page's rows to
      * {@code live} (a partial state: only the features it names change) until the next call. An adapter uses it for the
      * level angles (INFO rows): the stock angle dialog's calls run only while the keystone page is open, and the
      * angles are read again every 500 ms there. Main thread; {@code live} is null when {@code section} is null.

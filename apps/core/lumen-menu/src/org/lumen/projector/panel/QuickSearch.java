@@ -11,7 +11,7 @@ import org.lumen.projector.R;
 import java.util.function.Consumer;
 
 /**
- * The search of the quick menu editor's All settings list (2026-11-24): the menu's one text screen
+ * The search of the quick menu editor's All settings list: the menu's one text screen
  * (TextEditActivity, the keyboard below it) with the words typed so far; DONE hands the text to the editor, BACK
  * leaves the list as it was. Nothing is stored.
  */

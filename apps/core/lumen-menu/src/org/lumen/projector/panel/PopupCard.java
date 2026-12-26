@@ -15,8 +15,8 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * The side panel (2026-11-18, decision 1: every popup is the full height panel right of the card): optional
- * header (the tile's icon, the page title, its value), the hint, the page's rows in the prototype look
+ * The side panel: every popup is the full height panel right of the card, with an optional
+ * header (the tile's icon, the page title, its value), the hint, the page's rows
  * (MenuRowFrame) inside a scroll view, the key hints at the bottom. 600 x 1000 px at 1920 x 1080.
  */
 final class PopupCard extends ViewGroup {
@@ -81,7 +81,7 @@ final class PopupCard extends ViewGroup {
         if (newTip != null && newTip.getParent() != body) {
             if (newTip.getParent() instanceof ViewGroup) ((ViewGroup) newTip.getParent()).removeView(newTip);
             body.addView(newTip, 1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT));      // under the header (mock 08)
+                    ViewGroup.LayoutParams.WRAP_CONTENT));      // under the header
         }
         tip = newTip;
         bg.setColor(MenuStyle.PANEL);

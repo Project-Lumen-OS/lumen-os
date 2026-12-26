@@ -4,10 +4,9 @@ package org.lumen.menu.sound;
 import org.lumen.menu.FeatureId;
 
 /**
- * When the sound output rows read again on their own (every projector): a tester turned eARC on, the sound went to the
- * soundbar, and the output page kept "Auto, speaker" until he left and opened it again, because the rows were read
- * once at the switch and the soundbar's ARC link comes up seconds later (some stocks renegotiate ARC three times in about
- * 22 s after eARC on, rig 2026-11-17). So while the menu is open every audio device change (the HDMI audio and
+ * When the sound output rows read again on their own (every projector). Read once at the switch of eARC, the output page would keep
+ * "Auto, speaker" while the sound is on the soundbar already, for the ARC link comes up seconds later (some stocks
+ * renegotiate ARC three times in about 22 s after eARC on). So while the menu is open every audio device change (the HDMI audio and
  * headset plugs, Bluetooth A2DP, a media route change) reads the rows again after a short calm, and a change
  * of eARC or of the output reads them again over the time the link needs. Plain Java, host tested
  * (test/outputs/OutputRefreshTest.java); the Android side is lumen-menu OutputWatch.

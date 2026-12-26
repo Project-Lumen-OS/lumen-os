@@ -26,7 +26,7 @@ import org.lumen.ui.theme.Ui;
 import java.util.List;
 
 /**
- * The pencil editor's sheet in the side panel's place (mock qm-editor 02, 03, 04): a header, then the catalogue
+ * The pencil editor's sheet in the side panel's place: a header, then the catalogue
  * (the menu look Плитки / Список, every item grouped by section with В меню / Добавить and the Новое mark, Вернуть как
  * было) or the inspector of one item (its looks with a preview, Переместить, Убрать из меню) or the move hint, and the
  * key hints at the bottom. Only views; QuickEditMode decides what it shows and what a press does.
@@ -122,10 +122,10 @@ final class QuickEditSheet extends FrameLayout {
     }
 
     /**
-     * Closes a pair holding one card: an empty half keeps the card half wide (the 2 x 2 grid of the mock). The half
+     * Closes a pair holding one card: an empty half keeps the card half wide. The half
      * matches the row's height like the cards: a row whose children are not all MATCH_PARENT takes only the others'
      * heights, so a fixed 1 px half squeezed a lone card (the third look, Circle) to 1 px and its text ran over the
-     * cards above (beta17).
+     * cards above.
      */
     void endPair(LinearLayout pair) {
         if (pair == null || pair.getChildCount() != 1) return;
@@ -180,7 +180,7 @@ final class QuickEditSheet extends FrameLayout {
         return null;
     }
 
-    /** A line of key caps and what they do (the move sheet, mock 04): "‹ › ˄ ˅ Двигать", "OK Поставить сюда". */
+    /** A line of key caps and what they do (the move sheet): "‹ › ˄ ˅ Двигать", "OK Поставить сюда". */
     /** A key legend line: one key cap per icon of apps/core/lumen-icons (the remote's arrows, BACK), then the text. */
     void legend(LinearLayout into, CharSequence text, int... icons) {
         add(into, new Legend(getContext(), null, icons, text));
@@ -428,7 +428,7 @@ final class QuickEditSheet extends FrameLayout {
             return super.onKeyDown(keyCode, ev);
         }
 
-        /** The mock's small drawing of a look: a slider bar, a wide tile, a tile, a circle or a footer button. */
+        /** The small drawing of a look: a slider bar, a wide tile, a tile, a circle or a footer button. */
         private void drawPreview(Canvas c, int w, int ink) {
             float cx = w / 2f, cy = px(26 + 32);
             int box = Palette.alpha(MenuStyle.PANEL, Theme.Alpha.OPAQUE);
@@ -493,7 +493,7 @@ final class QuickEditSheet extends FrameLayout {
         @Override
         protected void onDraw(Canvas c) {
             int w = getWidth(), h = getHeight();
-            boolean card = style == CARD;                   // cards: a ring and a lighter face on focus (mock 03), rows: blue
+            boolean card = style == CARD;                   // cards: a ring and a lighter face on focus, rows: blue
             float lit = card ? 0f : focus;
             int ink = MenuStyle.lerp(MenuStyle.INK, Theme.Color.WHITE, lit), mute = MenuStyle.lerp(MenuStyle.MUTE, MenuStyle.VALUE_FOCUSED, lit);
             float rad = style == PILL ? h / 2f : px(style == ROW ? 22 : 24);

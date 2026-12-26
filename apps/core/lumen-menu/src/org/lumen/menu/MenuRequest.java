@@ -50,7 +50,7 @@ public final class MenuRequest {
      */
     public static final String KEY = "key:";
     /**
-     * The Lumen Store's pin requests for a module's own menu row (2026-12-12: the user can pin a module's row to
+     * The Lumen Store's pin requests for a module's own menu row (the user can pin a module's row to
      * the quick menu or a favourite remote key; rows.tsv {@code pin ID quick keys}): {@link #PIN_QUICK} + PACKAGE/ID puts
      * the row on the user's quick menu where the card has room and shows the card, {@link #PIN_KEYS} + PACKAGE/ID waits
      * for the remote key that is to run it (Remote buttons). A projector app that predates them shows the card.

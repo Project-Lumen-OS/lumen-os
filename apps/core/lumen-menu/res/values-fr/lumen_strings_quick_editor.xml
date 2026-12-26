@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- The quick menu editor (pencil, 2026-11-18) and the volume item: lumen-menu QuickEditMode, MenuView. -->
+<!-- The quick menu editor (pencil) and the volume item: lumen-menu QuickEditMode, MenuView. -->
 <resources>
     <string name="lumen_qe_edit">Modifier le menu</string>
     <string name="lumen_qe_your_menu">Votre menu</string>
@@ -45,7 +45,7 @@
     <string name="lumen_qe_move_new_place" formatted="true">%1$s : nouvelle place</string>
     <string name="lumen_qe_move_keys">Déplacer</string>
     <string name="lumen_qe_move_cancel">Annuler, remettre en place</string>
-    <!-- the All settings list of the editor (2026-11-24: any setting as a tile) -->
+    <!-- the All settings list of the editor (any setting as a tile) -->
     <string name="lumen_qe_search_sub">Par son nom ou une partie du nom</string>
     <string name="lumen_qe_search_title">Trouver un réglage</string>
     <string name="lumen_qe_search_hint">Par exemple MEMC</string>

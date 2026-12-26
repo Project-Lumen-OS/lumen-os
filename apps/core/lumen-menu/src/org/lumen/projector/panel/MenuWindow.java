@@ -84,7 +84,7 @@ final class MenuWindow {
     /** The tile that had the focus last, also before a restart. */
     void restoreTile() {
         String last = prefs.getString(KEY_LAST_TILE, null);
-        if ("manual_keystone".equals(last)) last = MenuSpec.KEYSTONE;           // the v6.3 tile is the Keystone tile now
+        if ("manual_keystone".equals(last)) last = MenuSpec.KEYSTONE;           // a tile of older versions, the Keystone tile now
         if (last != null) quick.card.remember(last);
     }
 
@@ -616,7 +616,7 @@ final class MenuWindow {
     // ================================================================== the way back
 
     /**
-     * After the autofocus card (R7): reopens the menu where it is now, the section page with its focused row, All
+     * After the autofocus card: reopens the menu where it is now, the section page with its focused row, All
      * settings on its category, or the card; null when the menu is not the panel shown.
      */
     Runnable restorer() {

@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The rule of a remote key given one professional picture setting (2026-11-30, lumen-menu ProKeys and ProBar):
+ * The rule of a remote key given one professional picture setting (lumen-menu ProKeys and ProBar):
  * which rows a key can take, what one press does with the row once it is read again, and what the remote's keys do on
  * the small bar. Plain Java (no Android), host tested (test/ProKeyRuleTest); ProKeys and ProBar only apply it.
  * <ul>

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu.quick;
 
-/** How one item of the quick menu is drawn (2026-11-18, the pencil editor): its token is what the stored layout keeps. */
+/** How one item of the quick menu is drawn (the pencil editor): its token is what the stored layout keeps. */
 public enum Presentation {
     /** inline slider, the whole card width */
     SLIDER("slider"),

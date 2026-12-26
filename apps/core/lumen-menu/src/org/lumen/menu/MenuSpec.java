@@ -12,7 +12,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * What the shared menu shows for one profile: the quick panel D tiles, the rows of every
+ * What the shared menu shows for one profile: the tiles of the quick menu, the rows of every
  * section page and popup, the All settings categories, the Boost step and the game menu items. The card and the
  * pages are FIXED for every projector; a section's row order and groups are this table's unless the profile gives
  * its model's stock order ({@code sections} in menu.json, the Keystone page of each stock tree). A feature the profile
@@ -30,7 +30,7 @@ public final class MenuSpec {
             GAME = "game", PROJECTION = "projection", EYE = "eye", GENERAL = "general", LAMP = "lamp",
             DEVELOPER = "developer";
     /**
-     * The Network tile's popup (variant A, 2026-11-19): a section with the tile's own id, so the tile and its
+     * The Network tile's popup: a section with the tile's own id, so the tile and its
      * round button open it like any popup. No section tile, no All settings category.
      */
     public static final String NETWORK = "network";
@@ -44,7 +44,7 @@ public final class MenuSpec {
      * tile's own id as Network: Add more devices, then the paired devices (BtPage).
      */
     public static final String BLUETOOTH = "bluetooth";
-    /** The theme button of the top row (2026-11-18, in place of voice search): Светлая, Тёмная, Авто. */
+    /** The theme button of the top row: light, dark, by the time of the day. */
     public static final String THEME = "theme";
 
     /** Tile sizes of the card; a slider tile spans the card under the tile rows. */
@@ -105,7 +105,7 @@ public final class MenuSpec {
     /**
      * The round buttons of the top row, left to right: a tile pushed off the card (below), the theme button (Светлая,
      * Тёмная, Авто), the gear (All settings). Network is a round button only on a model whose 3D tile took its card place. The signal panel is a
-     * developer feature (2026-11-18): no round button, one row of the For developers page of All settings.
+     * developer feature: no round button, one row of the For developers page of All settings.
      */
     private static final Object[] ROUND_TILES = {FeatureId.NETWORK, THEME, GENERAL};
     /**
@@ -118,8 +118,8 @@ public final class MenuSpec {
     private static final String YIELDS = "yields";
     /**
      * Rows of the card, {size, feature or section, orElse, YIELDS}. Row 4: projection gives its place to screen
-     * mirroring where both are there, so the row stays one wide and two small tiles. 2026-11-13: eye protection
-     * is a tile and the USB tile is gone (USB files stay in the Input popup and in Lumen Home).
+     * mirroring where both are there, so the row stays one wide and two small tiles. USB files
+     * have no tile: they are in the Input popup and in Lumen Home.
      */
     private static final Object[][][] TILE_ROWS = {
             {{WIDE, FeatureId.KEYSTONE_AK_NOW}, {SMALL, KEYSTONE}, {SMALL, FeatureId.ZOOM, FeatureId.ZOOM_DIGITAL}},
@@ -196,7 +196,7 @@ public final class MenuSpec {
                     {null, FeatureId.SOURCE_LIST, FeatureId.SETTINGS_CEC, FeatureId.SETTINGS_HDMI}}},
             {BLUETOOTH, new Object[][]{{null, FeatureId.BLUETOOTH_ADD,     // stock root/bluetooth (BtPage adds the devices)
                     FeatureId.BLUETOOTH_ABS_VOLUME}}},                  // and its other group: absolute volume
-            // option B 2026-11-26: General grouped under headers, Send a problem report at its bottom under Help
+            // General grouped under headers, Send a problem report at its bottom under Help
             // (user reports are the main bug source), picture off only in the power menu and the quick menu
             {GENERAL, new Object[][]{
                     {LANGUAGE_TIME, FeatureId.SETTINGS_LANGUAGE, FeatureId.SETTINGS_DATE_TIME, FeatureId.VOICE_LANGUAGE},
@@ -218,8 +218,8 @@ public final class MenuSpec {
                     {"storage_updates", FeatureId.SETTINGS_STORAGE, FeatureId.SETTINGS_UPDATE, FeatureId.SETTINGS_ABOUT},
                     {HELP, FeatureId.SETTINGS_REPORT, FeatureId.SETTINGS_STATS, FeatureId.SETTINGS_NO_CONTACT,
                             FeatureId.SETTINGS_LICENCES, FeatureId.SETTINGS_SYSTEM}}},
-            // 2026-11-19: the developer tools are one page of their own, the last of All settings (as on Android),
-            // never rows of General, a section tile or a round button; option B 2026-11-26: the Android developer
+            // the developer tools are one page of their own, the last of All settings (as on Android),
+            // never rows of General, a section tile or a round button; the Android developer
             // screens are its System group
             // the temperature is a readout (the Sensors card shows the same value)
             {DEVELOPER, new Object[][]{{null, FeatureId.SIGNAL_PANEL, FeatureId.SENSORS_PANEL, FeatureId.SIGNAL_PIN,
@@ -262,7 +262,7 @@ public final class MenuSpec {
             FeatureId.NETWORK_HOTSPOT_RESET));
 
     /**
-     * All settings, the category rail in this order: General first (option B 2026-11-26), then the stock 1.3.38
+     * All settings, the category rail in this order: General first, then the stock 1.3.38
      * rail: Picture correction (Keystone with focus and the projection rows where the
      * profile's stock order has them), Brightness and display (Picture), Network, Input source, Bluetooth and
      * accessories, Sound, then For developers last. A {@link #MOVABLE} section whose rows all stand on another page has
@@ -694,7 +694,7 @@ public final class MenuSpec {
     }
 
     /**
-     * The audio format row sits at the bottom of the sound output page (variant C, 2026-11-18) wherever the profile
+     * The audio format row sits at the bottom of the sound output page wherever the profile
      * has that page; without it, it stays a row of the sound section.
      */
     public static boolean onOutputPage(FeatureId f, MenuProfile p) {

@@ -389,7 +389,7 @@ final class QuickCardView extends ViewGroup {
             Locale loc = ctx.getResources().getConfiguration().getLocales().get(0);
             String d = new java.text.SimpleDateFormat(DateFormat.getBestDateTimePattern(loc, "EEEEdMMMM"), loc).format(now);
             if (!d.isEmpty()) d = d.substring(0, 1).toUpperCase(loc) + d.substring(1);
-            // CSS line box of the prototype clock (64 px, line-height .95): baseline = half-leading + ascent
+            // the line box of the clock (64 px, line height .95): baseline = half-leading + ascent
             float asc = -time.ascent(), desc = time.descent();
             float clockBase = (0.95f * time.getTextSize() - (asc + desc)) / 2f + asc;
             float fit = MenuLayout.clockFit(time.measureText(t), getWidth());

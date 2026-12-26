@@ -7,7 +7,7 @@ import java.util.List;
 /**
  * The pencil editor's changes as plain steps (DATA_MODEL section 5): add, remove, look, move, density, reset. Every
  * step keeps the card on the screen: a change that would make it taller than the screen is refused ({@link
- * EditResult#FULL}, decision 3: refuse and suggest a smaller look or the list, no scrolling). All settings and
+ * EditResult#FULL}: a smaller look or the list is suggested, the card never scrolls). All settings and
  * the pencil are never removed. Nothing is stored here; {@link #toStore} says what the store gets when done.
  */
 public final class QuickEditor {

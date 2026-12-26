@@ -202,7 +202,7 @@ final class CardTile extends View {
         animateFocus(gain);
     }
 
-    /** True while this tile's popup is open (prototype: the tile stays lit beside its popup). */
+    /** True while this tile's popup is open: it stays lit beside it. */
     private boolean held;
 
     void setHeld(boolean h) {
@@ -321,7 +321,7 @@ final class CardTile extends View {
     }
 
     /** A list row: icon, name, the value right aligned (the list look of the pencil editor, All settings below). */
-    /** A row that opens a panel shows a chevron at its end (list look, mock 06). */
+    /** A row that opens a panel shows a chevron at its end. */
     private boolean chevron;
     private final Paint chevronP = new Paint(Paint.ANTI_ALIAS_FLAG);
 
@@ -442,12 +442,12 @@ final class CardTile extends View {
                 long oneWay = MenuLayout.marqueeMs(tw, boxW, Ui.scale(getContext()));
                 float dx = MenuLayout.marqueeShift(tw, boxW) * MenuLayout.marqueePhase(Math.max(0, t), oneWay);
                 titleP.setShader(null);
-                // soft edges where the running title is cut (prototype mask), never a hard clip
+                // soft edges where the running title is cut, never a hard clip
                 MenuStyle.drawFaded(c, title, titleP, x0, boxW, 0, h, tBase, MenuLayout.startDx(rtl, tw, boxW, dx),
                         px(MenuLayout.FADE));
                 postInvalidateOnAnimation();
             } else {
-                // unfocused: the end fades out (prototype mask from 80 %; its left end right to left)
+                // unfocused: the end fades out (from 80 %; its left end right to left)
                 float from = rtl ? x0 + boxW * 0.2f : x0 + boxW * 0.8f, to = rtl ? x0 : x0 + boxW;
                 titleP.setShader(new LinearGradient(from, 0, to, 0, titleP.getColor(),
                         titleP.getColor() & 0x00FFFFFF, Shader.TileMode.CLAMP));

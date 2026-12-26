@@ -10,7 +10,7 @@ package org.lumen.menu;
 public enum PowerKeyChoice {
     /** Short press: the power menu, held: sleep (stock). */
     POWER_MENU("power_menu"),
-    /** Short press: sleep, held: the power menu (the Lumen rule up to 2026-11-26). */
+    /** Short press: sleep, held: the power menu. */
     SLEEP("sleep");
 
     /** The token of the profile (keys.power_short), of the setting's options and of the stored value. */

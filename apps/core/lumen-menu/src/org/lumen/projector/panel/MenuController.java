@@ -42,7 +42,7 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * The shared quick panel D of every projector, built ONLY from the device profile (MenuSpec). It shows the values of the
+ * The menu of every projector, built ONLY from the device profile (MenuSpec). It shows the values of the
  * {@link FeatureStore} and hands it every change; it keeps none of them, never calls a HAL and never asks which projector it
  * runs on. A feature the profile does not name gets nothing; a row whose value the device did not read shows no value (never
  * invented).
@@ -581,7 +581,7 @@ public final class MenuController {
     /** Closes the menu if it is shown. */
     public void dismiss() { window.dismiss(); }
 
-    /** Locale change (R7): closes the menu if it is shown; the owner builds a new one with the new texts. */
+    /** Locale change: closes the menu if it is shown; the owner builds a new one with the new texts. */
     public void close() { if (window.ours()) window.dismiss(); }
 
     /** What reopens the menu where it is now (after the autofocus card), null when the menu is not the panel shown. */

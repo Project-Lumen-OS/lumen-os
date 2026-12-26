@@ -26,7 +26,7 @@ import java.util.concurrent.Executors;
  * The HDMI page of every projector (settings.hdmi, All settings, Input source; the HDMI-CEC page's HDMI options row
  * opens it too), in the menu's own rows: the switches and the source at power-on of org.lumen.tvinput (the stock
  * signal page's signal_source_setting_auto and signal_boot_source_info, then Lumen's "Exit HDMI with the Back button":
- * on as stock, off = only HOME leaves the input, a tester's wish), then every HDMI port with what is on it. The
+ * on as stock, off = only HOME leaves the input), then every HDMI port with what is on it. The
  * options are the HDMI app's (lumen-hdmiports HdmiPorts.prefs), the port states the one PortState of that app, read
  * the same way Lumen Home's chips read them; OK on a port opens it. It replaces the HDMI app's own settings screen.
  */

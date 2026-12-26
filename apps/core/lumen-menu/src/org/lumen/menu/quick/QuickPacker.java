@@ -37,7 +37,7 @@ public final class QuickPacker {
             this.cells = new ArrayList<>();
         }
 
-        /** A row of four small tiles: 124 px squares (the mock's row of four). */
+        /** A row of four small tiles: 124 px squares. */
         public boolean four() { return kind == LineKind.TILES && cells.size() == 4; }
 
         /** Two wide tiles: half the card each. */

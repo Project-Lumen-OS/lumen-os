@@ -7,7 +7,7 @@ public enum EditResult {
     DONE,
     /** nothing to do (already so) */
     SAME,
-    /** refused: the card would be taller than the screen (2026-11-18: refuse, suggest a smaller look or the list) */
+    /** refused: the card would be taller than the screen (a smaller look or the list is suggested) */
     FULL,
     /** refused: All settings and the pencil stay in the menu */
     PINNED,

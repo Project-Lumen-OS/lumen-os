@@ -37,7 +37,7 @@ import org.lumen.ui.theme.TextStyle;
 public final class TextEditActivity extends ToolActivity {
     private static final String TAG = "LumenTextEdit";
     static final String EXTRA_FIELD = "org.lumen.projector.extra.TEXT_FIELD";
-    /** The dim over the picture (prototype hotspot_edit: rgba(0,0,0,.45)). */
+    /** The dim over the picture. */
     private static final int SCRIM = Theme.Color.BLACK_SCRIM_FIELD;
     private TextField field;
     private EditText edit;

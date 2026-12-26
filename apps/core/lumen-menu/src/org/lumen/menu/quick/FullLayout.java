@@ -15,8 +15,8 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * All settings as the user arranged it (a tester 2026-11-22: hide and reorder the rows of the full menu as the quick menu
- * editor allows): per section page the rows in his order and the rows he hid. One JSON in Settings.Secure {@link #KEY}
+ * All settings as the user arranged it, hidden rows and their order, as the quick menu
+ * editor has them for the card: per section page the rows in his order and the rows he hid. One JSON in Settings.Secure {@link #KEY}
  * of the current user, nothing stored until the first change, read again whenever All settings opens (the settings
  * backup of Lumen Home may have restored it). Plain Java, no Android, no model checks: a row this projector does not
  * have is simply never shown, a row that came with an update stands at the end of its group. Rows move within their

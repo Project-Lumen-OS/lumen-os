@@ -9,7 +9,7 @@ import java.util.List;
 
 /**
  * One entry of the editor's catalogue: an id of this menu, its kind, the group the editor lists it under and the All
- * settings category whose page has it as a row (2026-11-24: any setting of the full menu can be on the card).
+ * settings category whose page has it as a row (any setting of the full menu can be on the card).
  */
 public final class QuickItem {
     public final String id;
@@ -46,7 +46,7 @@ public final class QuickItem {
         return new QuickItem(key, kind, section, section, beside);
     }
 
-    /** The looks of its kind; a developer tool never a circle of the open top row (2026-11-19). */
+    /** The looks of its kind; a developer tool never a circle of the open top row. */
     public List<Presentation> allowed() {
         List<Presentation> all = Presentations.of(kind);
         if (!MenuSpec.DEVELOPER.equals(section) || !all.contains(Presentation.ROUND)) return all;

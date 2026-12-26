@@ -2,8 +2,8 @@
 package org.lumen.menu;
 
 /**
- * The timing of a lens step for a motor that runs while a key is held (ProjectorFeatures.LensSteps, the design notes section
- * 33): start, hold, stop, a short pause, as many times as asked. One rule for every family, the family gives only its
+ * The timing of a lens step for a motor that runs while a key is held (ProjectorFeatures.LensSteps):
+ * start, hold, stop, a short pause, as many times as asked. One rule for every family, the family gives only its
  * own start and stop (the vendor calls its screen or its focus key sends).
  *
  * <p>{@link #FOCUS_MS}: the stock settings' focus step, newsettings FocusViewModel MANUAL_FOCUS_LEFT

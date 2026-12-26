@@ -83,7 +83,7 @@ final class AllSettingsView extends ViewGroup {
         scroll.setClipChildren(false);
         scroll.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT));
-        // the rows' focus pill reaches the card's padding (prototype .r margin 0 -18)
+        // the rows' focus pill reaches the card's padding
         LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f);
         sp.leftMargin = sp.rightMargin = -Math.round(px(MenuLayout.ROW_PAD));
         listCard.addView(scroll, sp);
@@ -283,7 +283,7 @@ final class AllSettingsView extends ViewGroup {
     }
 
     /**
-     * One rail entry (prototype .it): a 96 px row with a 64 px round icon button and the category name; focus =
+     * One rail entry: a 96 px row with a 64 px round icon button and the category name; focus =
      * accent fill, the circle lightens and grows (1.06, spring), the icon plays its animation; the category whose
      * list has the focus keeps a faint fill.
      */

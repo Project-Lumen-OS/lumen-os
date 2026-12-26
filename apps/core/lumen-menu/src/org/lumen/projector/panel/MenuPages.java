@@ -171,7 +171,7 @@ final class MenuPages {
             HeaderRow hr = header(p, g, present, above);
             if (MenuSpec.PICTURE_HEADER.equals(g.header)) picture = hr;
             // rows of modules without a place of their own go behind the screensaver or, without its group, Display and menu,
-            // so that Send a problem report stays at the bottom (option B 2026-11-26)
+            // so that Send a problem report stays at the bottom
             FullPageRows.Block block = rec.block(hr, (MenuSpec.ownScreensaver(profile) ? MenuSpec.SCREENSAVER : MenuSpec.DISPLAY_MENU).equals(g.header));
             for (FeatureId f : present) {
                 int before = p.rows().size();

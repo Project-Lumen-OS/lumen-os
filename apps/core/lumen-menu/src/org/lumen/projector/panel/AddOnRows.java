@@ -17,7 +17,7 @@ import org.lumen.remote.keys.KeyApp;
 import org.lumen.remote.keys.KeyBinds;
 
 /**
- * The menu rows Store modules declare (lumen-core ModuleMenu, 2026-12-12) where a row of the model's own menu can
+ * The menu rows Store modules declare (lumen-core ModuleMenu) where a row of the model's own menu can
  * go besides its page: the quick menu (the pencil editor lists them under their page's category) and the remote's
  * favourite keys ("Remote buttons"). A press flips a switch, steps a choice or opens a screen, and Core does it. A row the
  * module did not allow there ({@code pin}) is not offered. Keys are the row keys PACKAGE/ID; a removed module's places go

@@ -16,7 +16,7 @@ import org.lumen.icons.IconText;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * v6.4: the equalizer bands as vertical sliders in one row (D-pad driven).
+ * The equalizer bands as vertical sliders in one row (D-pad driven).
  *
  * Keys: LEFT / RIGHT select a band (also while adjusting); OK starts / ends adjusting the selected
  * band; while adjusting UP / DOWN move it by one step (half a dB: values are in steps, labels come

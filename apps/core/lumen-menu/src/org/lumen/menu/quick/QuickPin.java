@@ -2,7 +2,7 @@
 package org.lumen.menu.quick;
 
 /**
- * The Lumen Store's "To the quick menu" for a module's own row (lumen-menu MenuRequest.PIN_QUICK, 2026-12-12: the
+ * The Lumen Store's "To the quick menu" for a module's own row (lumen-menu MenuRequest.PIN_QUICK: the
  * user can pin a module's row to the quick menu): the row joins the menu the user sees now exactly as the pencil adds
  * it ({@link QuickEditor#add}: where the card has room, its preferred look first), and the menu to store keeps what the
  * stored one kept ({@link QuickLayoutJson#toStore}). Plain Java; MenuController stores {@link Out#store} and shows the

@@ -19,7 +19,7 @@ import java.util.Set;
 import java.util.function.Predicate;
 
 /**
- * What the pencil editor offers on this projector, from one place (2026-11-24: every setting of the model's full
+ * What the pencil editor offers on this projector, from one place (every setting of the model's full
  * menu can be put into the quick menu): the card MenuSpec draws (its circles with the pencil, its tiles, its
  * sliders) with the whole Picture page beside the Picture tile, the volume every model has, then every row of the
  * model's full menu that has a quick look ({@link #fullMenu}). No list per model and no second list of tiles: a model differs only by its profile and by the
@@ -58,7 +58,7 @@ public final class QuickCatalog {
     /**
      * The same plus the rows Store modules declare and allow on the quick menu ({@code addOns}, lumen-menu AddOnRows):
      * each right after the first row it stands beside (its places) that the catalogue has, under that row's category,
-     * as the menu shows it (2026-12-15); a row beside none of them after the model's own, under the category of its
+     * as the menu shows it; a row beside none of them after the model's own, under the category of its
      * page when this menu has it, else under General. Rows beside one anchor stand in the order of their keys.
      */
     public static QuickCatalog of(MenuSpec spec, Predicate<String> usable, Predicate<String> rowUsable, List<QuickItem> addOns) {

@@ -14,7 +14,7 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * Parts of the panel right of the card (MenuLayout.SIDE_*: every popup and the pencil editor, 2026-11-18): the
+ * Parts of the panel right of the card (MenuLayout.SIDE_*: every popup and the pencil editor): the
  * header (the item's icon in a circle, the title, its value) and the key hints at the bottom (OK Выбрать, the back key
  * with what it does). Drawn in the theme's colours; mirrored in a right to left language (MenuStyle.rtl).
  */

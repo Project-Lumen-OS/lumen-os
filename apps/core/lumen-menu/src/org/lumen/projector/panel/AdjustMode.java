@@ -92,7 +92,7 @@ final class AdjustMode {
     }
 
     /**
-     * A slider tile of the quick menu (2026-11-24): the same strip on {@code r}, walking {@code rows} (the page
+     * A slider tile of the quick menu: the same strip on {@code r}, walking {@code rows} (the page
      * of the full menu that has it); the focus stays on the tile.
      */
     void startOn(View r, List<View> rows) {
