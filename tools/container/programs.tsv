@@ -14,19 +14,11 @@ path	package	version	sha256	use	purpose
 /usr/bin/zstd	zstd	1.5.7+dfsg-3ubuntu0.1	-	inputs	unpacks the Android bases
 /usr/bin/unzip	unzip	6.0-29ubuntu1	-	sdk	unpacks the Android SDK
 /usr/bin/git	git	1:2.53.0-1ubuntu1.2	-	check	reads the repository
-/usr/bin/python3	python3	3.14.3-0ubuntu2	-	check	runs the checks of the tree that are written in Python
 /usr/bin/cc	gcc	4:15.2.0-5ubuntu1	-	tests	compiles the parts in C for a test
 /usr/bin/c++	g++	4:15.2.0-5ubuntu1	-	tests	compiles the parts in C++ for a test
 /usr/bin/bison	bison	2:3.8.2+dfsg-1ubuntu0.26.04.1	-	tests	makes the awk of a projector, to test the log keeper with it
-/usr/bin/curl	curl	8.18.0-1ubuntu2.9	-	tests	gets one file of Android for the test of a patch
-/usr/bin/openssl	openssl	3.5.5-1ubuntu3.8	-	tests	signs and verifies
 /usr/bin/rsync	rsync	3.5.2+ds1-2ubuntu0.26.04.1	-	tests,release	takes the questions to the computer with the keys, and brings the answers
-/usr/bin/fakeroot	fakeroot	1.37.2-1	-	tests	owners and modes of files without the rights of root
-/usr/bin/gawk	gawk	1:5.3.2-1ubuntu1.1	-	tests	an awk that hands on each line at once, as the one of a projector does
 /usr/bin/patch	patch	2.8-2ubuntu0.26.04.2	-	airplay,tests	changes a copy of the sources of others
-/usr/bin/zip	zip	3.0-15ubuntu3.1	-	tests	packs a neutral package
 /usr/lib/x86_64-linux-gnu/libfreetype.so.6	libfreetype6	2.14.2+dfsg-1ubuntu0.2	-	tests	draws text for Java
 /usr/lib/x86_64-linux-gnu/libfontconfig.so.1	libfontconfig1	2.17.1-3ubuntu1	-	tests	finds fonts for Java
-/usr/lib/python3/dist-packages/PIL/__init__.py	python3-pil	12.1.1-2ubuntu1.6	-	tests	reads pictures in Python
-/usr/lib/python3/dist-packages/numpy/__init__.py	python3-numpy	1:2.3.5+ds-3ubuntu1	-	tests	compares pictures in Python
 /usr/bin/docker	docker.io	29.1.3-0ubuntu4.1	-	base	runs the container for the Android build

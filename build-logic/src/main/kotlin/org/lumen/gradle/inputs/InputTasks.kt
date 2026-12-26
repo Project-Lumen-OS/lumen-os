@@ -147,7 +147,7 @@ abstract class DoctorTask : StoreTask() {
         logger.quiet("\nOnly for a base of your own from the Android sources (docs/BASE.md):")
         logger.quiet((ask { BASE in it } + Doctor.disk("the Android sources and their build", cache.get(), Doctor.BASE_GIB)).joinToString("\n"))
         val lacks = findings.count { it.health == Health.MISS || release.get() && it.health == Health.WARN } + if (release.get()) published.count { it.health != Health.OK } else 0
-        if (lacks > 0) throw GradleException("${if (lacks == 1) "One thing is" else "$lacks things are"} missing${if (release.get()) " for a release" else ""}, see above. ./gradlew check needs only the JDK, git and python3.")
+        if (lacks > 0) throw GradleException("${if (lacks == 1) "One thing is" else "$lacks things are"} missing${if (release.get()) " for a release" else ""}, see above. ./gradlew check needs only the JDK and git.")
         val base = lock().files.all { it.address != null || it.forRelease || store().state(it, quick = true) == InputState.THERE }
         logger.quiet(if (base) "\nEverything is there for the packages and the images." else "\nEverything is there for the packages. An image needs a base of your own.")
     }

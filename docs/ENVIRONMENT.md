@@ -6,7 +6,7 @@ A computer with Linux amd64, 8 GB of memory and 25 GB of free disk. One command 
 ./gradlew doctor
 ```
 
-`./gradlew check` needs only a JDK 21, git and Python 3. Everything below is for the packages and the images.
+`./gradlew check` needs only a JDK 21 and git. Everything below is for the packages and the images.
 
 ## The programs
 
