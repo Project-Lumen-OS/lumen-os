@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the Play 6 adapter on Gradle (docs/TESTING.md): ./gradlew :play6-hidl:check
 //   test             P6AfRulesTest: what the vendor says about its autofocus
-//   robolectricTest  Play6DeviceStateTest: what Lumen Home hears of the battery and of the tiles; Play6SetupEventsTest: the remote
+//   robolectricTest  Play6DeviceStateTest: what Lumen Home hears of the battery; Play6SetupEventsTest: the remote
 //                    module that starts late, as Lumen Setup hears of it; Play6StartTest: the start gate and the order behind it; LampStandbyTest: the standby with the light off, also over HDMI-CEC;
 //                    Play6EqualizerTest, panel/Play6PeqPageTest: the equalizer; Play6SensorsTest: the sensors;
 //                    Play6EventsTest: how the vendor is asked for its events; Play6LightModesTest: the lamp and the light of the closed projector

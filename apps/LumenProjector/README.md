@@ -38,7 +38,6 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | `equalizer` | the equalizer of the built-in speaker: the curves of the user, when they are written, the page | `PeqEngine.Vendor` | |
 | `earc` | the sound format over eARC | `Family.earcStatus` | |
 | `hdmi-core-caps` | what Lumen Core reads of CEC and EDID | | |
-| `device-state` | the battery and the tiles that Lumen Home hides | `Family.battery` | |
 | `setup-bridge` | what Lumen Setup may ask | a subclass of `SetupBridge` | |
 | `remote-host` | the pairing of the remote | | `power-key`, `setup-bridge` |
 | `voice` | the host of the voice assistant | `KeyActions` | |
@@ -48,7 +47,7 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 ## A projector of another maker
 
 The smallest recipe is `include apps/LumenProjector/app.modules`, the adapter of the maker, and `feature overlay-host icon`. It gives an app that starts, takes keys and opens its menu. Then the
-adapter answers one interface after the other, and each answer is one more word behind `feature`. `devices/kd11cn/app/LumenProjector.layers` has gone five steps so far: `power-key`, `menu-requests`, `device-state`, `placement` and `screensaver`. Nothing of `vendors/xgimi` is needed for it.
+adapter answers one interface after the other, and each answer is one more word behind `feature`. `devices/kd11cn/app/LumenProjector.layers` has gone four steps so far: `power-key`, `menu-requests`, `placement` and `screensaver`. Nothing of `vendors/xgimi` is needed for it.
 
 A part that only one adapter serves stays in the folder of that adapter. It moves here on the day a second one does.
 

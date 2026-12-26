@@ -58,44 +58,10 @@ public final class Device {
      * Eye protection can be offered: while the image's NUI fifo reader is up (lumen_nui_fifo, sys.lumen.nui_fifo=ready;
      * stock parity 2026-10-21). The stock Play 6 supports it (stock analysis 4), IGmpf 152
      * is sent only with that reader, and on the Play 6 nothing unsupported is shown, not even disabled: without
-     * the reader the quick panel builds no Eye protection tile or page and Lumen Home hides its tile
-     * ({@link #unsupportedHomeTiles}).
+     * the reader the menu builds no Eye protection tile or page.
      */
     public static boolean hasEyeProtection() {
         return Family.nuiReaderReady();
-    }
-
-    /** Lumen Home's Projector tab tile of eye protection (apps/home data/InputSource.tiles: its intent). */
-    public static final String HOME_TILE_EYE = "section:eye";
-
-    /** Lumen Home's Projector tab tile of screen mirroring (apps/home data/InputSource.tiles: its intent). */
-    public static final String HOME_TILE_MIRRORING = "miracast";
-    /** The screen mirroring receiver's control provider (apps/miracast StateProvider). */
-    static final String MIRRORING_AUTHORITY = "org.lumen.miracast";
-
-    /**
-     * The Lumen Home Projector tab tiles this projector does not support, by the tile's intent string of
-     * apps/home InputSource.tiles ("section:eye", "action:autofocus", ...; the Card id is "tile:" + it),
-     * for device/DeviceStateProvider call("caps"): eye protection until the NUI reader exists, screen mirroring
-     * where the receiver found no Wi-Fi Direct ({@link #screenMirroring}).
-     */
-    public static String[] unsupportedHomeTiles(Context c) {
-        java.util.List<String> off = new java.util.ArrayList<>(2);
-        if (!hasEyeProtection()) off.add(HOME_TILE_EYE);
-        if (!screenMirroring(c)) off.add(HOME_TILE_MIRRORING);
-        return off.toArray(new String[0]);
-    }
-
-    /**
-     * Screen mirroring works on this unit: the receiver is in the image and its control provider resolves, which it
-     * does only once the receiver found Wi-Fi Direct (LumenMiracast ControlGate; the quick menu tile asks the same).
-     */
-    public static boolean screenMirroring(Context c) {
-        try {
-            return c != null && c.getPackageManager().resolveContentProvider(MIRRORING_AUTHORITY, 0) != null;
-        } catch (Throwable t) {
-            return false;
-        }
     }
 
     private static String prop(String name) {

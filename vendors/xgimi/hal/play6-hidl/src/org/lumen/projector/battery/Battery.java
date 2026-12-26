@@ -51,7 +51,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * Plausibility: a level of 0 (or above 100) is ignored, the field is then unknown; BatteryNotices runs no
  * threshold logic in the first 3 minutes after boot (the vendor's MCU thread fills the values). This app
- * shows no battery level itself any more (the Battery page, tile and info line moved to Lumen Home, B8):
+ * shows no battery level itself any more (the Battery page, tile and info line moved to the corner of Lumen Home, B8):
  * the state is served to Home by device/DeviceStateProvider, which is told about every change. Logging:
  * one P6Battery line per event and one per change of the agreed state, never per watchdog read.
  */
@@ -469,7 +469,7 @@ public final class Battery {
         sStableSince = s.at;
         Log.i(TAG, "read " + s.describe() + (old == null ? " (first agreed read)" : ""));
         final Context app = sApp;
-        DeviceStateProvider.batteryRead(app);
+        DeviceStateProvider.changed(app);
         Ui.main().post(() -> {
             BatteryNotices.onStableChanged(app, old, s);
             for (Runnable r : LISTENERS) {

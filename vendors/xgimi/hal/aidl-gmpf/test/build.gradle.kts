@@ -3,7 +3,6 @@
 //   test             RuntimeStereoTest: 3D for Lumen Core, against a vendor that behaves as the live one
 //                    ColorSpaceRuleTest: when the colour space can be changed
 //   robolectricTest  AidlSessionTest: the HAL session of the app over made-up gmpf services, every call and its time
-//                    HbDeviceStateTest: what Lumen Home hears of the battery and of the tiles
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
 //                    GmpfStartTest (there too): what has to start before what; FormatMarkTest (there too): the marks of HDR10+ and of the
 //                    Dolby sound; StrGateTest (there too): what keeps it out of the deep sleep, and StrNoticeTest: what the user hears of it
@@ -32,7 +31,7 @@ val app = lumen.projector
 val adapter = listOf("gmpf-base", "gmpf", "aidl-gmpf").map { lumen.moduleDir.resolveSibling(it) } + lumen.gsi.resolve("vendors/xgimi/lines/hb/app/parts")
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/App.java",
     "org/lumen/projector/power/PowerPolicy.java",
-    "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/panel/GmpfSensorReader.java", "org/lumen/projector/power/StrNoticeRules.java",
+    "org/lumen/projector/panel/GmpfSensorReader.java", "org/lumen/projector/power/StrNoticeRules.java",
     "org/lumen/projector/dream/Screensaver.java", "org/lumen/projector/game/ConsoleRows.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")

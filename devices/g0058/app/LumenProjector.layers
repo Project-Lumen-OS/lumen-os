@@ -6,7 +6,6 @@ file      vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java src/org
 # the HIDL transport and the adapter of the Play 6 with its menu
 base      vendors/xgimi/hal/hidl
 base      vendors/xgimi/hal/play6-hidl
-feature   device-state
 feature   corners rotation zoom
 # its components: the stock boot handshake, the providers and pages of the Play 6
 file      devices/g0058/app/LumenProjector.manifest.xml AndroidManifest.xml

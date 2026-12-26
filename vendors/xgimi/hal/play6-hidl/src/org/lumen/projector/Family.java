@@ -133,16 +133,4 @@ public final class Family {
             "", "XGIMI TV", "AOSP TV on ARM", "INUI_TV"));
     public static final java.util.Set<String> STOCK_BT_NAMES = new java.util.HashSet<>(java.util.Arrays.asList(
             "我的Play 6", "我的Play6", "INUI_TV", "XGIMI TV", "AOSP TV on ARM"));
-
-    // ---- device.DeviceStateProvider: what Lumen Home asks
-    /** The state that Battery has agreed on last; {@code present} is false before the first read. */
-    public static org.lumen.projector.device.BatteryFacts battery() {
-        org.lumen.projector.battery.Battery.State s = org.lumen.projector.battery.Battery.current();
-        if (s == null) return new org.lumen.projector.device.BatteryFacts(null, false, false, false, false);
-        return new org.lumen.projector.device.BatteryFacts(Device.hasBattery() ? s.level : null, Boolean.TRUE.equals(s.adapter),
-                s.charging(), Boolean.TRUE.equals(s.full), Boolean.TRUE.equals(s.eco));
-    }
-
-    public static String[] unsupportedHomeTiles(Context c) { return Device.unsupportedHomeTiles(c); }
-
 }

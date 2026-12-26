@@ -362,17 +362,4 @@ public final class Family {
     public static void hdmiEvent(Context ctx, android.content.Intent intent) {
         org.lumen.projector.game.HdmiEvents.onEvent(ctx, intent);
     }
-
-    // ---- device.DeviceStateProvider: what Lumen Home asks
-    /** No model of the line has an internal battery. */
-    public static org.lumen.projector.device.BatteryFacts battery() { return org.lumen.projector.device.BatteryFacts.NONE; }
-
-    /** The tiles whose page the menu of this model does not have (the feature table). */
-    public static String[] unsupportedHomeTiles(Context c) {
-        java.util.List<String> off = new java.util.ArrayList<>();
-        if (!AidlFeatures.on(AidlFeatures.F.EYE_PROTECTION)) off.add("section:eye");
-        if (!AidlFeatures.on(AidlFeatures.F.GAME_MODE)) off.add("section:hdmi");
-        return off.toArray(new String[0]);
-    }
-
 }

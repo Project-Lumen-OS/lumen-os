@@ -56,6 +56,12 @@
                 <action android:name="org.lumen.projector.action.GAME_MENU" />
             </intent-filter>
         </receiver>
+        <!-- The internal battery for the corner of Lumen Home (ProjectorBridge). Read only, no HAL call, so no permission -->
+        <provider
+            android:name="org.lumen.projector.device.DeviceStateProvider"
+            android:authorities="org.lumen.projector.device"
+            android:directBootAware="false"
+            android:exported="true" />
         <!-- Battery test hook (plan 3.3, device tests C5 to C7): a vendor power event (type, value) from
              adb shell am broadcast. DUMP = signature|privileged|development: the shell, the system and
              allow-listed privileged apps hold it, an ordinary installed app cannot. The receiver itself does nothing outside a Play 6 test build (ro.lumen.version play6-t). -->

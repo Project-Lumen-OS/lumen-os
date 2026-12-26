@@ -13,7 +13,6 @@ import org.junit.runner.RunWith;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.Model;
-import org.lumen.projector.device.BatteryFacts;
 import org.lumen.projector.panel.JmgoFeatures;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
@@ -45,6 +44,4 @@ public final class JmgoMenuTest {
         assertThat(model.spec.hasSection(MenuSpec.EYE)).isFalse();
         assertThat(model.spec.hasSection(MenuSpec.SOUND)).isTrue();
     }
-
-    @Test public void itHasNoBattery() { assertThat(Family.battery()).isEqualTo(BatteryFacts.NONE); }
 }
