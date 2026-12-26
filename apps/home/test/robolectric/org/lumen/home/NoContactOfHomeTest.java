@@ -71,7 +71,7 @@ public final class NoContactOfHomeTest {
     public void withTheSwitchOnTheGalleryAsksNoLumenServer() {
         assertThat(NoContact.set(app, true)).isTrue();
         GalleryOfTest.refresh(app, new AtomicBoolean());
-        assertThat(net.asked()).isEmpty();
+        assertThat(net.asked()).containsExactly("commons.wikimedia.org");
         assertThat(NoContact.set(app, false)).isTrue();
         GalleryOfTest.refresh(app, new AtomicBoolean());
         assertThat(net.asked()).containsExactly(LUMEN);

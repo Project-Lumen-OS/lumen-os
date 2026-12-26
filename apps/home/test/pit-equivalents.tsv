@@ -6,7 +6,7 @@ class	method	line	index	description	reason
 Commons	parse	62	48	replaced return value with Collections.emptyList for org/lumen/home/photos/Commons::parse	the list returned there is the empty one made above; its callers only shuffle (no element to swap) and read it
 Commons	parse	72	160	changed conditional boundary	h <= 0 vs h < 0: a file with height 0 is still left out by w > h * MAX_RATIO (w >= 1920 > 0)
 GalleryConfig	parse	27	49	changed conditional boundary	eq <= 0 vs eq < 0: a line starting with = has the empty key, which names no setting
-GalleryRefresh	run	104	241	changed conditional boundary	over == 0 only with exactly KEEP kept (the folder exists): dropOldest(0) writes the same index again
+GalleryRefresh	run	106	241	changed conditional boundary	over == 0 only with exactly KEEP kept (the folder exists): dropOldest(0) writes the same index again
 KenBurns	fade	49	10	changed conditional boundary	ms == fadeMs: the ease t*t*(3-2t) at t = 1 is 1f, the value returned
 KenBurns	fade	50	21	changed conditional boundary	ms == 0: the ease at t = 0 is 0f, the value returned
 PhotoSize	cover	31	104	changed conditional boundary	w == imgW: h comes from the photo's own shape, so it is imgH (then the mutant gives the same) or imgH + 1 by rounding (then h > imgH takes the branch anyway)

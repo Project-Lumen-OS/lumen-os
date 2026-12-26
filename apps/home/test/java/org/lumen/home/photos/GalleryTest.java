@@ -321,7 +321,7 @@ public final class GalleryTest {
 
     // ------------------------------------------------------------------ the refresh against a scripted Unsplash and Commons
     /** Answers by the start of the address; photos by any https address; records every call with its headers. */
-    static final class Fake implements Http {
+    static class Fake implements Http {
         final Map<String, List<Reply>> replies = new HashMap<>();
         final List<String> asked = new ArrayList<>(), headers = new ArrayList<>(), opened = new ArrayList<>();
         final List<String> broken = new ArrayList<>();
@@ -457,6 +457,23 @@ public final class GalleryTest {
         assertThat(e.licence).isEqualTo("CC BY 4.0");
         assertThat(e.place).startsWith("Lake ");
         assertWithMessage("two Commons calls of 50 for 100").that(http.asked).hasSize(3);
+    }
+
+    /** "No contact with Lumen servers" is on, and the build asks a Lumen server for Unsplash: the Gallery has photos all the same. */
+    @Test
+    void anAddressThatMayNotBeAskedFallsBackToCommons(@TempDir File dir) {
+        UrlHttp gate = new UrlHttp(u -> false);
+        Fake http = new Fake() {
+            @Override
+            public Reply get(String url, String... h) throws IOException { return url.startsWith("https://photos.lumen-os.net/") ? gate.get(url, h) : super.get(url, h); }
+        };
+        http.on(COMMONS, 200, commonsPage("c", 50));
+        PhotoStore store = new PhotoStore(dir, 120, 1 << 20);
+        GalleryRefresh g = refresh(http, "api=https://photos.lumen-os.net/unsplash/", store, new Mem(), NOW);
+        assertThat(g.run(() -> false)).isEqualTo(GalleryRefresh.Result.DONE);
+        assertThat(g.source()).isEqualTo("commons");
+        assertThat(store.count()).isEqualTo(50);
+        for (String u : http.asked) assertThat(u).startsWith(COMMONS);
     }
 
     @Test

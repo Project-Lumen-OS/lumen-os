@@ -12,12 +12,14 @@ import java.util.Set;
 import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 
+import org.lumen.download.ParallelDownload;
+
 /**
  * One refresh of the Gallery screensaver's photos (the daily job, {@link GalleryJob}): at most once a day, and only
  * while fewer than {@link #KEEP} are kept or the last refresh is a day old. A first fill takes {@link #KEEP} photos, a
  * daily one {@link #DAILY} new ones and then lets the oldest go, so about {@link #KEEP} stay for the screensaver to
- * show offline. Unsplash first when the build has its access ({@link GalleryConfig}); when it has none, refuses (a
- * wrong key, its hourly limit) or answers nothing new, Wikimedia Commons. A photo that fails is left out, the others go
+ * show offline. Unsplash first when the build has its access ({@link GalleryConfig}); when it has none, may not be asked
+ * ("No contact" over an address of Lumen), refuses (a wrong key, its hourly limit) or answers nothing new, Wikimedia Commons. A photo that fails is left out, the others go
  * on. Each kept Unsplash photo counts one download there. Plain Java over {@link Http} (host test GalleryTest).
  */
 final class GalleryRefresh {
@@ -117,7 +119,12 @@ final class GalleryRefresh {
         List<GalleryArt> out = new ArrayList<>();
         Set<String> seen = new HashSet<>();
         for (int call = 0; call < CALLS && out.size() < want && !stop.getAsBoolean(); call++) {
-            Http.Reply r = http.get(Unsplash.randomUrl(cfg.api, cfg.topics, want - out.size()), Unsplash.headers(cfg.key));
+            Http.Reply r;
+            try {
+                r = http.get(Unsplash.randomUrl(cfg.api, cfg.topics, want - out.size()), Unsplash.headers(cfg.key));
+            } catch (ParallelDownload.Refused e) {           // a Lumen server, and the user wants no contact with one
+                break;
+            }
             if (!r.ok()) break;                              // 401 a wrong key, 403 the hourly limit: what came so far
             int before = out.size();
             for (GalleryArt a : Unsplash.parse(r.body, scrW, scrH, cfg.api)) {
