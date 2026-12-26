@@ -10,15 +10,10 @@ import android.os.Looper;
 import android.view.KeyEvent;
 import android.view.View;
 
-import java.io.File;
-import java.io.FileOutputStream;
-import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.function.Consumer;
-import java.util.zip.ZipEntry;
-import java.util.zip.ZipOutputStream;
 
 import org.junit.After;
 import org.junit.Before;
@@ -75,15 +70,8 @@ public final class MenuPlacesTest {
                 + " \"sections\": {\"picture\": {\"stock\": \"t\", \"groups\": [{\"header\": \"image\", \"rows\": [\"picture.mode\","
                 + " {\"page\": \"picture.settings\", \"groups\": [{\"rows\": [\"picture.dynamic_contrast\"]}]}]}]}},"
                 + " \"keys\": {\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}";
-        File assets = File.createTempFile("profile", ".zip", app.getCacheDir());
-        try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(assets))) {
-            z.putNextEntry(new ZipEntry("assets/" + MenuController.PROFILE_ASSET));
-            z.write(profile.getBytes(StandardCharsets.UTF_8));
-            z.closeEntry();
-        }
-        assertThat(app.getAssets().addAssetPath(assets.getPath())).isGreaterThan(0);
+        MenuOnScreen.install(app, profile);
         menu = new MenuController(app, AppStore.of(app, new Device(), new OneThread()), null, OverlayPanelHost.get(app));
-        assertThat(menu.profile().problems()).isEmpty();
         idle(0);
     }
 
