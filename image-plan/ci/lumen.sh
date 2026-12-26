@@ -105,7 +105,7 @@ for step in "$@"; do
   while :; do
     # The computer with the keys looks every minute, and then it signs for a while. A look for an answer that is not there yet costs a start.
     if [[ -e $kept/waits ]]; then
-      case $waited in 0) nap 120 ;; 1 | 2) nap 180 ;; 3 | 4) nap 300 ;; *) nap 600 ;; esac
+      case $waited in 0 | 1 | 2) nap 180 ;; 3 | 4) nap 300 ;; *) nap 600 ;; esac
       waited=$((waited + 1))
       [[ $waited -ne 5 ]] || say "* The computer with the keys has not answered for more than a quarter of an hour. Is it on, and is its watch? This job goes on asking"
     fi

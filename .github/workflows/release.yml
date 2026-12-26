@@ -216,6 +216,25 @@ jobs:
           if-no-files-found: error
           retention-days: 14
           overwrite: true
+      - name: Go on with the stages, round 6
+        id: six
+        if: steps.five.outputs.asked
+        shell: bash
+        env:
+          LUMEN_INFRA_TOKEN: ${{ secrets.LUMEN_INFRA_TOKEN }}
+          LUMEN_START: ${{ needs.ask.outputs.form }}
+          IMAGES: ${{ inputs.images }}
+          STEPS: ${{ inputs.kind == 'trial' && 'images' || 'images take' }}
+        run: ./image-plan/ci/lumen.sh lumen-build $STEPS
+      - name: Say what round 6 asks the computer with the keys
+        if: steps.six.outputs.asked
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: ${{ steps.six.outputs.asked }}
+          path: ${{ runner.temp }}/lumen/asked.md
+          if-no-files-found: error
+          retention-days: 14
+          overwrite: true
       - name: Hand on what was made
         id: made
         shell: bash
