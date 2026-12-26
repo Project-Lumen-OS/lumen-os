@@ -1,0 +1,176 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.tvinput;
+
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.content.Context;
+import android.content.Intent;
+import android.hardware.hdmi.HdmiDeviceInfo;
+import android.media.tv.TvInputManager;
+import android.media.tv.TvView;
+import android.net.Uri;
+import android.os.Looper;
+import android.view.KeyEvent;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.TextView;
+
+import java.time.Duration;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.After;
+import org.junit.Before;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.testkit.AppProcess;
+import org.lumen.testkit.FakeCec;
+import org.lumen.testkit.NamedResources;
+import org.robolectric.Robolectric;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.android.controller.ActivityController;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
+
+/** The HDMI viewer while its input has no picture: what it says, what OK does, and when it goes back to the home screen. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34, qualifiers = "w960dp-h540dp-xhdpi", shadows = {NamedResources.class, ViewerTest.Ports.class, ViewerTest.Inputs.class, ViewerTest.Picture.class, ViewerTest.Cec.class})
+public final class ViewerTest {
+    @Implements(value = PortState.class, isInAndroidSdk = false)
+    public static final class Ports {
+        static PortState.Snapshot now;
+
+        @Implementation protected static PortState.Snapshot of(Context c, String input) { return now; }
+    }
+
+    @Implements(value = HdmiInputs.class, isInAndroidSdk = false)
+    public static final class Inputs {
+        @Implementation protected static TvInputManager tim(Context c) { return null; }
+        @Implementation protected static boolean isOurPortInput(Context c, String input) { return true; }
+        @Implementation protected static String labelOf(Context c, String input) { return "HDMI 1"; }
+    }
+
+    @Implements(TvView.class)
+    public static final class Picture extends org.robolectric.shadows.ShadowViewGroup {
+        static final List<String> calls = new ArrayList<>();
+
+        @Implementation protected void tune(String input, Uri channel) { calls.add("tune " + input); }
+        @Implementation protected void reset() { calls.add("reset"); }
+    }
+
+    @Implements(value = CecHelper.class, isInAndroidSdk = false)
+    public static final class Cec {
+        static final List<Integer> woken = new ArrayList<>();
+
+        @Implementation protected static void deviceSelect(Context c, int device, int port) { woken.add(port); }
+    }
+
+    private ActivityController<PassthroughActivity> viewer;
+
+    @Before public void aConsoleThatSleeps() {
+        NamedResources.use(R.class);
+        Picture.calls.clear();
+        Cec.woken.clear();
+        port(PortState.ASLEEP);
+        Ports.now.device = FakeCec.device(4, 1, HdmiDeviceInfo.DEVICE_PLAYBACK, "Console");
+        Ports.now.title = "Console";
+        viewer = Robolectric.buildActivity(PassthroughActivity.class,
+                new Intent(Intent.ACTION_VIEW, Uri.parse("content://android.media.tv/passthrough/in1"))).setup();
+    }
+
+    @After public void gone() { viewer.close(); }
+
+    private static void port(int state) {
+        Ports.now = new PortState.Snapshot();
+        Ports.now.port = 1;
+        Ports.now.portLabel = "HDMI 1";
+        Ports.now.state = state;
+    }
+
+    private static void pass(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
+
+    /** The port has changed, as the framework tells it. */
+    private void changed() {
+        PortState.changed(viewer.get(), "test");
+        pass(1_000);
+    }
+
+    /** The texts on the screen. */
+    private List<String> says() {
+        List<String> out = new ArrayList<>();
+        collect(viewer.get().getWindow().getDecorView(), out);
+        return out;
+    }
+
+    private static void collect(View v, List<String> out) {
+        if (v.getVisibility() != View.VISIBLE) return;
+        if (v instanceof TextView) out.add(((TextView) v).getText().toString());
+        if (v instanceof ViewGroup) for (int i = 0; i < ((ViewGroup) v).getChildCount(); i++) collect(((ViewGroup) v).getChildAt(i), out);
+    }
+
+    private void ok() {
+        for (int action : new int[] {KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP}) viewer.get().dispatchKeyEvent(new KeyEvent(action, KeyEvent.KEYCODE_DPAD_CENTER));
+        AppProcess.settle();
+    }
+
+    @Test public void okWakesTheConsole() {
+        assertThat(Picture.calls).containsExactly("tune in1");
+        assertThat(says()).containsAtLeast("state_asleep", "state_press_ok_wake");
+        ok();
+        assertThat(Cec.woken).containsExactly(1);
+        assertThat(says()).contains("state_waking");
+        pass(16_000);
+        assertWithMessage("it did not wake").that(says()).containsAtLeast("state_asleep", "state_press_ok_wake");
+    }
+
+    /** the viewer goes and comes back while the console wakes: the end of that time has gone with it, so it must not say so for ever */
+    @Test public void theWakingEndsWithTheViewer() {
+        ok();
+        assertThat(says()).contains("state_waking");
+        viewer.pause().stop();
+        assertThat(Picture.calls.get(Picture.calls.size() - 1)).isEqualTo("reset");
+        viewer.restart().resume();
+        pass(16_000);
+        assertThat(says()).contains("state_asleep");
+        assertThat(says()).doesNotContain("state_waking");
+    }
+
+    @Test public void theBannerNamesTheInputForAMoment() {
+        assertThat(says()).containsAtLeast("Console", "HDMI 1 · state_standby");
+        pass(5_000);
+        assertThat(says()).doesNotContain("HDMI 1 · state_standby");
+        assertThat(says()).contains("state_asleep");
+    }
+
+    @Test public void aPulledCableLeadsHome() {
+        port(PortState.DISCONNECTED);
+        changed();
+        assertThat(says()).containsAtLeast("status_device_disconnected", "HDMI 1 · status_returning_home");
+        pass(5_000);
+        assertWithMessage("a source may be slow after a start").that(viewer.get().isFinishing()).isFalse();
+        pass(10_000);
+        assertThat(viewer.get().isFinishing()).isTrue();
+    }
+
+    @Test public void aCableThatIsBackKeepsTheViewer() {
+        port(PortState.DISCONNECTED);
+        changed();
+        port(PortState.NO_SIGNAL);
+        changed();
+        assertThat(says()).containsAtLeast("status_no_signal", "HDMI 1");
+        pass(60_000);
+        assertThat(viewer.get().isFinishing()).isFalse();
+    }
+
+    @Test public void withoutTheSettingItStays() {
+        Prefs.set(viewer.get(), Prefs.RETURN_HOME, false);
+        port(PortState.DISCONNECTED);
+        changed();
+        assertThat(says()).containsAtLeast("status_device_disconnected", "HDMI 1");
+        pass(60_000);
+        assertThat(viewer.get().isFinishing()).isFalse();
+    }
+}

@@ -20,10 +20,8 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.text.TextUtils;
 import android.util.Log;
-import android.view.Gravity;
 import android.view.InputEvent;
 import android.view.KeyEvent;
-import android.view.View;
 import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
@@ -31,7 +29,6 @@ import android.widget.FrameLayout;
 import org.lumen.system.ProjectorApp;
 import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Theme;
-import org.lumen.ui.theme.Ui;
 
 import java.util.List;
 
@@ -56,7 +53,7 @@ import java.util.List;
  * an accent tile, and its port small ("HDMI 1"); without a device the port and its state. Shown on tune, on
  * INFO / OK, when the picture first arrives after a tune or after the source was gone, and when the device's
  * name or brand becomes known while it is on screen (its child input is published again:
- * onTvInputInfoUpdated). It stays {@value #BANNER_MS} ms, then one {@value #BANNER_FADE_MS} ms fade.
+ * onTvInputInfoUpdated). It stays 3 s, then one short fade ({@link ViewerCards}).
  *
  * <p>State card (middle, BrandCard) while there is no picture, from PortState: asleep ("PlayStation is asleep",
  * "Press OK to turn it on"; no return to the home screen), no signal, device not connected (the return to the
@@ -77,8 +74,6 @@ public class PassthroughActivity extends Activity {
     private static final long UNPLUG_HOME_DELAY_MS = 4000;
     /** After (re)start, e.g. wake from standby, HPD may still be low for a few seconds. */
     private static final long START_GRACE_MS = 10000;
-    private static final long BANNER_MS = 3000;
-    private static final long BANNER_FADE_MS = Theme.Motion.MS400;
     /**
      * A switch made by the remote's Source key (org.lumen.source SourceKey, reason {@value #REASON_SOURCE_KEY}) already
      * shows the projector's own small card naming the input: the banner keeps quiet this long after it, so one card
@@ -99,10 +94,7 @@ public class PassthroughActivity extends Activity {
     private final HdmiFocus mFocus = new HdmiFocus();
     private AudioFocusRequest mFocusRequest;
     private TvView mTvView;
-    private BrandCard mStatus;
-    private BrandCard mBanner;
-    /** Title, kind and accent the banner last showed: a device update shows it again only when they change. */
-    private String mBannerKey;
+    private ViewerCards mCards;
     /** Show the banner again when the picture arrives (set by a tune and when the source was gone). */
     private boolean mBannerOnSignal;
     private String mInputId;
@@ -125,16 +117,6 @@ public class PassthroughActivity extends Activity {
     private PortState.Snapshot mSnap;
     private int mRetries;
     private int mDensityDpi;
-
-    private final Runnable mBannerGone = Safe.wrap(TAG, "bannerGone", () -> {
-        if (mBanner != null) mBanner.setVisibility(View.GONE);
-    });
-
-    /** One short fade, then GONE (a new showBanner cancels the fade before its end action runs). */
-    private final Runnable mHideBanner = Safe.wrap(TAG, "hideBanner", () -> {
-        if (mBanner == null || mBanner.getVisibility() != View.VISIBLE) return;
-        mBanner.animate().alpha(0f).setDuration(BANNER_FADE_MS).withLayer().withEndAction(mBannerGone).start();
-    });
 
     private final Runnable mUnpluggedGoHome = Safe.wrap(TAG, "unpluggedGoHome", () -> {
         mUnplugPending = false;
@@ -274,31 +256,12 @@ public class PassthroughActivity extends Activity {
         root.addView(tv, new FrameLayout.LayoutParams(
                 ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
 
-        mStatus = new BrandCard(this, BrandCard.STATE_TITLE);
-        root.addView(mStatus, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.CENTER));
-
-        mBanner = new BrandCard(this, BrandCard.BANNER_TITLE);
-        root.addView(mBanner, new FrameLayout.LayoutParams(
-                ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT,
-                Gravity.TOP | Gravity.START));
-        sizeOverlays();
+        mCards = new ViewerCards(root, mHandler);
         mDensityDpi = getResources().getConfiguration().densityDpi;
 
         setContentView(root);
         tv.requestFocus();
         mTvView = tv;
-    }
-
-    /** Theme sizes of the state card and the banner (they are px once set). */
-    private void sizeOverlays() {
-        mStatus.size();
-        mBanner.size();
-        FrameLayout.LayoutParams bl = (FrameLayout.LayoutParams) mBanner.getLayoutParams();
-        bl.setMargins(0, Ui.px(this, Theme.Space.EDGE_INPUT_SIZE_OVERLAYS), 0, 0);
-        bl.setMarginStart(Ui.px(this, Theme.Space.EDGE_INPUT_SIZE_OVERLAYS_START));
-        mBanner.setLayoutParams(bl);
     }
 
     @Override
@@ -307,9 +270,9 @@ public class PassthroughActivity extends Activity {
         // Lumen OS 1.0.1: the UI resolution (1080p / 2K / 4K) changed under the viewer (configChanges
         // keeps it and its stream; the TvView fills the window at any size): size the overlays again.
         Safe.run(TAG, "onConfigurationChanged", () -> {
-            if (mStatus == null || mBanner == null || newConfig.densityDpi == mDensityDpi) return;
+            if (mCards == null || newConfig.densityDpi == mDensityDpi) return;
             mDensityDpi = newConfig.densityDpi;
-            sizeOverlays();
+            mCards.size();
         });
     }
 
@@ -382,12 +345,10 @@ public class PassthroughActivity extends Activity {
         Safe.run(TAG, "onStop", () -> {
             mStarted = false;
             mUnplugPending = false;
+            mWakeAt = 0;                                     // its end is one of the callbacks that go now
             mHandler.removeCallbacksAndMessages(null);
             PortState.removeListener(mRefresh);
-            if (mBanner != null) {
-                mBanner.animate().cancel();
-                mBanner.setVisibility(View.GONE);
-            }
+            if (mCards != null) mCards.hideBanner();
             if (mTim != null) {
                 try {
                     mTim.unregisterCallback(mStateCallback);
@@ -441,52 +402,26 @@ public class PassthroughActivity extends Activity {
         mHandler.postDelayed(mRetune, 1500L * mRetries);
     }
 
-    /**
-     * The state card from the picture, a session error and PortState (main thread; binder calls). Idempotent:
-     * BrandCard only changes when its content does.
-     */
+    /** The state card from the picture, a session error and PortState (main thread; binder calls). */
     private void refreshState() {
-        if (!mStarted || mInputId == null || mStatus == null) return;
+        if (!mStarted || mInputId == null || mCards == null) return;
         if (mVideoAvailable) {
             mSnap = null;
             cancelGoHome();
-            mStatus.setVisibility(View.GONE);
+            mCards.picture();
             return;
         }
         PortState.Snapshot s = PortState.of(this, mInputId);
         mSnap = s;
-        String port = s.portLabel != null ? s.portLabel : HdmiInputs.labelOf(this, mInputId);
-        String where = s.title != null ? s.title + " · " + port : port;
-        int kind = s.brand != null ? s.brand.kind : Brands.KIND_OTHER;
-        int accent = s.brand != null ? s.brand.accent : Brands.ACCENT_NEUTRAL;
+        boolean gone = s.state == PortState.DISCONNECTED;
+        if (!gone) cancelGoHome();
+        if (gone || s.state == PortState.ASLEEP) mBannerOnSignal = true;
         boolean waking = mWakeAt != 0 && SystemClock.uptimeMillis() - mWakeAt < WAKE_MS;
-        if (s.state != PortState.DISCONNECTED) cancelGoHome();
-        if (s.state == PortState.ASLEEP || s.state == PortState.DISCONNECTED) mBannerOnSignal = true;
-        String title;
-        String line;
-        if (mError != 0) {
-            title = getString(mError);
-            line = where;
-        } else if (waking && s.state != PortState.DISCONNECTED) {
-            title = s.title != null ? s.title : port;
-            line = getString(R.string.state_waking);
-        } else if (s.state == PortState.ASLEEP) {
-            title = s.title != null ? getString(R.string.state_asleep, s.title) : getString(R.string.state_asleep_device);
-            line = canWake() ? getString(R.string.state_press_ok_wake) : port;
-        } else if (s.state == PortState.NO_SIGNAL) {
-            title = getString(R.string.status_no_signal);
-            line = where;
-        } else if (s.state == PortState.DISCONNECTED) {
-            title = getString(R.string.status_device_disconnected);
-            line = scheduleGoHome() ? port + " · " + getString(R.string.status_returning_home) : port;
-            kind = Brands.KIND_OTHER;
-            accent = Brands.ACCENT_NEUTRAL;
-        } else {
-            title = getString(R.string.status_connecting);
-            line = where;
-        }
-        mStatus.set(title, line, kind, accent);
-        mStatus.setVisibility(View.VISIBLE);
+        mCards.state(s, portName(s), mError, waking, canWake(), gone && mError == 0 && scheduleGoHome());
+    }
+
+    private String portName(PortState.Snapshot s) {
+        return s.portLabel != null ? s.portLabel : HdmiInputs.labelOf(this, mInputId);
     }
 
     /** Starts the "unplugged -> home" countdown once (setting on); true while it runs. */
@@ -554,35 +489,11 @@ public class PassthroughActivity extends Activity {
         return SystemClock.uptimeMillis() < mQuietUntil;
     }
 
-    /**
-     * Fills and shows the banner for the input on screen. {@code always} false (a device or input info change):
-     * only when its title, kind or accent differ from what it last showed.
-     */
+    /** The banner for the input on screen; {@code always} false: a device or input info has changed ({@link ViewerCards#banner}). */
     private void showBanner(boolean always) {
-        if (mInputId == null || mBanner == null) return;
+        if (mInputId == null || mCards == null) return;
         PortState.Snapshot s = PortState.of(this, mInputId);
-        String port = s.portLabel != null ? s.portLabel : HdmiInputs.labelOf(this, mInputId);
-        String word = getString(s.state == PortState.ON || s.state == PortState.NO_SIGNAL ? R.string.state_connected
-                : s.state == PortState.ASLEEP ? R.string.state_standby : R.string.state_disconnected);
-        String title = s.title;
-        String line;
-        if (title == null) {
-            title = port;
-            line = word;
-        } else {
-            line = s.state == PortState.ON ? port : port + " · " + word;
-        }
-        int kind = s.brand != null ? s.brand.kind : Brands.KIND_OTHER;
-        int accent = s.brand != null ? s.brand.accent : Brands.ACCENT_NEUTRAL;
-        String key = title + "|" + kind + "|" + accent;
-        if (!always && key.equals(mBannerKey)) return;
-        mBannerKey = key;
-        mBanner.set(title, line, kind, accent);
-        mBanner.animate().cancel();
-        mBanner.setAlpha(1f);
-        mBanner.setVisibility(View.VISIBLE);
-        mHandler.removeCallbacks(mHideBanner);
-        mHandler.postDelayed(mHideBanner, BANNER_MS);
+        mCards.banner(s, portName(s), always);
     }
 
     /** An input was added or its TvInputInfo republished: the input on screen, or a CEC child of its port. */
