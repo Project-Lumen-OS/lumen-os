@@ -512,8 +512,11 @@ public final class GameHold {
         }
         lane.log("HDMI " + p + " gets the settings for a console (" + r + ", " + peer + "): " + f.now + " -> speed " + k.set);
         starting = true;
+        final boolean owes = f.ultra && !store.owesUltra();
+        if (owes) store.oweUltra(true);                                   // like the rest before the start: after a power cut nobody knows it any more
         job("console start", h -> sent(h, p, t, k, f.now.option), s -> {
             starting = false;
+            if (owes && s != null && !s.on) store.oweUltra(false);
             if (s != null && s.no != null) {                              // nothing went out
                 store.save(p, old);
                 if (t == turn) refuse(null, s.no);
@@ -522,7 +525,6 @@ public final class GameHold {
             if (s != null) {
                 k.set = s.set;
                 store.save(p, k);
-                if (s.on && f.ultra) store.oweUltra(true);
             }
             if (t != turn) return;
             kept = k;

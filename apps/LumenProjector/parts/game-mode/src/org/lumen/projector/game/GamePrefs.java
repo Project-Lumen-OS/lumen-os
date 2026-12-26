@@ -84,7 +84,7 @@ public final class GamePrefs implements GameHold.Store {
     @Override public boolean owesUltra() { return prefs.getBoolean(ULTRA, false); }
 
     @Override public void oweUltra(boolean owed) {
-        if (owed != owesUltra()) prefs.edit().putBoolean(ULTRA, owed).apply();
+        if (owed != owesUltra()) prefs.edit().putBoolean(ULTRA, owed).commit();
     }
 
     // ------------------------------------------------------------------ the keystone
