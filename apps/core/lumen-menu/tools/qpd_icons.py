@@ -1,11 +1,11 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Generates the icons of the quick menu: res/drawable/lumen_qpd_ic_<name>.xml (animated-vector) from the 24x24 icons and
-the focus animations written out below. Run from apps/core/lumen-menu:
-    python3 tools/qpd_icons.py [--check]      --check only compares (./gradlew guardGenerated)
-The output is committed; this script only documents and repeats the port.
+"""Generates the icons of the quick menu: res/drawable/lumen_qpd_ic_<name>.xml (animated-vector), drawn here as 24x24
+paths with an animation for the focus.
+    python3 apps/core/lumen-menu/tools/qpd_icons.py [--check]      --check only compares (./gradlew guardGenerated)
+The output is committed.
 
-Port rules (CSS -> AnimatedVectorDrawable):
+The animations are written like those of CSS (CSS -> AnimatedVectorDrawable):
   * transform-box: fill-box + transform-origin: center -> a group with pivotX/pivotY at the element's own centre
   * stroke-dasharray on pathLength=1 ("draw")          -> trimPathEnd 0 -> 1
   * animation-fill-mode both with a delay              -> a 0 ms animator at t=0 to the start value, then the real one

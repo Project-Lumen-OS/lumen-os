@@ -125,6 +125,7 @@ class PipelinePlugin : Plugin<Project> {
             "Icons" to listOf("tools/icons/gen_icons.py", "check", "--offline"),
             "ReportIcons" to listOf("apps/core/lumen-report/tools/report_icons.py", "check"),
             "MenuIcons" to listOf("apps/core/lumen-menu/tools/qpd_icons.py", "--check"),
+            "GameIcons" to listOf("apps/core/lumen-gamemenu/tools/gm_icons.py", "--check"),
             "HomeIcons" to listOf("apps/home/tools/gen_icons.py", "--check"),
             "Brand" to listOf("tools/brand/gen_drawables.py", "--check"),
             "Remotes" to listOf("tools/remotes/gen_catalog.py", "--check"),

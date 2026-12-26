@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Generates the Lumen game menu icons: res/drawable/lumen_gm_ic_<name>.xml (animated-vector) from the 24x24 icons and
-the focus animations written out below. Run from apps/core/lumen-gamemenu:
-    python3 tools/gm_icons.py
-The output is committed; this script only documents and repeats the port. Same port rules and writer as
+"""Generates the Lumen game menu icons: res/drawable/lumen_gm_ic_<name>.xml (animated-vector), drawn here as
+24x24 paths with an animation for the focus.
+    python3 apps/core/lumen-gamemenu/tools/gm_icons.py [--check]      --check only compares (./gradlew guardGenerated)
+The output is committed. Same rules and writer as
 lumen-menu/tools/qpd_icons.py (draw-on = trimPathEnd, fill-box transforms = groups pivoted at the element's centre).
 """
 import importlib.util
 import os
+import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 _spec = importlib.util.spec_from_file_location('qpd_icons', os.path.join(HERE, '..', '..', 'lumen-menu', 'tools', 'qpd_icons.py'))
@@ -135,14 +136,20 @@ ICONS['gear'] = ([G('g_gr', 12, 12, [P('p_gr', Q.GEAR), P('p_gc', circ(12, 12, 3
                  [A('g_gr', 'rotation', 0, 90, 600, 0, 'spring')])
 
 
-def main():
-    os.makedirs(os.path.join(RES, 'drawable'), exist_ok=True)
+def main(argv):
+    stale = 0
     for name, (elems, anims) in ICONS.items():
         x = Q.avd(elems, anims).replace('qpd_icons.py', 'gm_icons.py')
-        with open(os.path.join(RES, 'drawable', f'lumen_gm_ic_{name}.xml'), 'w') as f:
-            f.write(x)
-    print(len(ICONS), 'icons')
+        path = os.path.join(RES, 'drawable', f'lumen_gm_ic_{name}.xml')
+        if argv != ['--check']:
+            with open(path, 'w') as f:
+                f.write(x)
+        elif not os.path.isfile(path) or open(path).read() != x:
+            print('gm_icons: %s is not what apps/core/lumen-gamemenu/tools/gm_icons.py makes' % os.path.basename(path))
+            stale += 1
+    print('gm_icons: %d icons, %d differ' % (len(ICONS), stale))
+    return 1 if stale else 0
 
 
 if __name__ == '__main__':
-    main()
+    sys.exit(main(sys.argv[1:]))
