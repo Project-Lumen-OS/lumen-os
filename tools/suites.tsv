@@ -13,12 +13,5 @@
 # A document (.md) is only there if it is named itself, as in changes/*.md, or lies in docs/. By hand a suite runs in the checkout.
 # name	kind	needs	reads	command from the root of the tree
 @models	devices,vendors/*/*.toml,vendors/*/firmware,vendors/*/hal-tables,vendors/*/lines,vendors/*/platforms
-@release	release/ota/*.py,tools/devices/*.py,tools/lumen/*.py,tools/release/wave.tsv,vendors/*/modules/lumen-fwcopy/src
 devices-devices	test	-	@models	tools/devices/test/devices_test.sh
 devices-family	test	-	devices,vendors	tools/devices/test/family_test.py
-devices-ota-tools	simulation	-	@models,@release,apps/sdk/testkeys,image-plan/policy,keys/public,release,tools,vendors	tools/devices/test/ota_tools_test.sh
-nogms-ota	test	-	@models,@release,image-plan/policy	release/ota/test/nogms_ota.py
-release-finished	test	-	@models,@release,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,platform/image,tools/sign/testcerts	release/ota/test/check_finished_test.py
-release-image-policy	test	-	@release,devices,image-plan/layer/plans,image-plan/policy,image-plan/policy/README.md,platform/image,tools/sign/testcerts,vendors	release/ota/test/image_policy_test.py
-release-ota-licences	test	-	docs/repo	release/ota/test/licences_test.py
-release-ota-tools	test	-	@models,@release,inputs.lock,tools/release	release/ota/test/ota_tools_test.py

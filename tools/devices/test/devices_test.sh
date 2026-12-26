@@ -97,11 +97,11 @@ good "$R"; sed -i.bak '/^hal_banned=/d' "$R/devices/alpha_one/device.conf"
 expect calls_need_banned 1 py --root "$R" validate
 good "$R"; sed -i.bak 's#^hal_calls=.*#hal_calls=apps/TaBoot/allowed.tsv#' "$R/devices/alpha_one/device.conf"
 expect calls_need_an_app 1 py --root "$R" validate
-good "$R"; sed -i.bak -e 's/^ota_engine=.*/ota_engine=update_engine/' -e 's/^ota_wire_id=.*/ota_wire_id=ta/' \
+good "$R"; sed -i.bak -e 's/^ota_engine=.*/ota_engine=recovery-block/' -e 's/^ota_wire_id=.*/ota_wire_id=ta/' \
   "$R/devices/alpha_one/device.conf"
-mkdir -p "$R/release/ota"; echo 'md = "pre-device=zz\n"' > "$R/release/ota/make_ota.py"; echo '"device": "ta"' > "$R/release/ota/make_manifest.py"
+SPEC=$R/devices/alpha_one/apps/updater/target.spec; mkdir -p "${SPEC%/*}"; printf 'props x\ndevice zz\n' > "$SPEC"
 expect wire_mismatch 1 py --root "$R" check-wire
-echo 'md = "pre-device=ta\n"' > "$R/release/ota/make_ota.py"
+printf 'props x\ndevice ta\n' > "$SPEC"
 expect wire_match 0 py --root "$R" check-wire
 
 # ---- identity: (family, model) = (ro.product.device, ro.boot.xgimi.modelname); research entries
@@ -161,12 +161,8 @@ ue() { # dir codename wire_id [ota_conf value]: the device gets update_engine OT
   [ -n "${4:-}" ] && echo "ota_conf=$4" >> "$1/devices/$2/device.conf"
   return 0
 }
-neutral() { # dir: alpha_one with ota_conf=yes, a matching ota.conf and stub tools that print their arguments
+neutral() { # dir: alpha_one with ota_conf=yes and a matching ota.conf
   good "$1"; ue "$1" alpha_one ta yes
-  mkdir -p "$1/release/ota"
-  for t in make_ota.py make_manifest.py; do
-    printf 'import sys\nprint("%s " + " ".join(sys.argv[1:]))\n' "$t" > "$1/release/ota/$t"
-  done
   printf '# test ota.conf\nwire_id=ta\nsuper_group=main=4096\n' > "$1/devices/alpha_one/ota.conf"
 }
 good "$R"; ue "$R" alpha_one tx
@@ -174,7 +170,6 @@ expect wire_id_not_installer_id 1 py --root "$R" validate
 neutral "$R"
 expect ota_conf_valid 0 py --root "$R" validate
 expect ota_conf_match 0 py --root "$R" check-wire
-expect ota_conf_no_tools_literal 0 sh -c '! grep -q "pre-device=ta" "$1/release/ota/make_ota.py"' sh "$R"
 expect ota_get_conf 0 test "$(py --root "$R" get alpha_one ota_conf)" = "yes"
 neutral "$R"; sed -i.bak 's#^ota_conf=.*#ota_conf=no#' "$R/devices/alpha_one/device.conf"
 expect ota_conf_not_yes 1 py --root "$R" validate
@@ -189,10 +184,6 @@ neutral "$R"; sed -i.bak 's/^wire_id=.*/wire_id=tb/' "$R/devices/alpha_one/ota.c
 expect ota_conf_wire_other 1 py --root "$R" check-wire
 neutral "$R"; echo "wire_id=ta" >> "$R/devices/alpha_one/ota.conf"
 expect ota_conf_wire_twice 1 py --root "$R" check-wire
-neutral "$R"; ue "$R" beta_two tb
-expect ota_no_conf_needs_literals 1 py --root "$R" check-wire
-mkdir -p "$R/release/ota"; echo 'md = "pre-device=tb\n"' > "$R/release/ota/make_ota.py"; echo '"device": "tb"' > "$R/release/ota/make_manifest.py"
-expect ota_no_conf_literals 0 py --root "$R" check-wire
 
 # NAMES: the name users see per model code (installer catalog, Lumen OS Live, README tables, release titles): the
 # entry's name for its first code, the name with the code for the others, or a code's own model_names name with the

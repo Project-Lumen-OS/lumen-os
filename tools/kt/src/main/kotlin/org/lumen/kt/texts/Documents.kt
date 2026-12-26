@@ -12,8 +12,7 @@ import org.lumen.kt.Tree
  * folders, `{a,b}` for both, and `0002` for the patch that begins so. A link of a .md file goes from its own folder. What a build or a person makes later is ignored by Git and may be named. A path that a document invents has a row `example` in
  * tools/i18n/rules.tsv.
  *
- * Nobody is asked about history and evidence: the changelogs, the folders `research`, and a document whose head says "A record of". Tests have trees of their own, and the parts in docs/repo/licences
- * are read in other places.
+ * Nobody is asked about history and evidence: the changelogs, the folders `research`, and a document whose head says "A record of". Tests have trees of their own.
  */
 class Documents(private val files: Set<String>, private val rules: TextRules, private val read: (String) -> String, private val ignored: (List<String>) -> Set<String>) {
     private val folders = files.flatMap { file -> file.indices.filter { file[it] == '/' }.map { file.take(it) } }.toSet()
@@ -91,7 +90,7 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
         private const val SUITES = "tools/suites.tsv"
         /** Tasks that Gradle and its plugins bring along. */
         private val OWN = setOf("assemble", "build", "check", "clean", "dependencies", "help", "installDist", "jar", "projects", "tasks", "test")
-        private val apart = Regex("(^|/)(CHANGELOG[^/]*$|changes/|docs/repo/licences/|research/|LICENSES/|tests?/|fixtures/|\\w*Tests?/|contracts/)")
+        private val apart = Regex("(^|/)(CHANGELOG[^/]*$|changes/|research/|LICENSES/|tests?/|fixtures/|\\w*Tests?/|contracts/)")
         private val builds = Regex("(.*/)?[^/]*\\.gradle\\.kts|(build-logic|image-plan)/(?!.*[tT]est/).*\\.kts?")
         private val quoted = Regex("\"([A-Za-z][\\w-]*)\"")
         private val choice = Regex("\\{([^{}]*,[^{}]*)\\}")

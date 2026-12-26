@@ -8,7 +8,7 @@
 # checks the partition against the same lines at every start (names and sizes) and overlays it.
 # Image path /system/etc/lumen/gapps_allow.txt. The images with 64 bit have release/ota/image/gapps_allow.txt with the arm64 zip
 # there. Neither list may get a block of the other one: a 32-bit system cannot run the native code of the arm64 APKs.
-# Made and checked by release/ota/gapps_allow.py: the zip's members the no-Google edition leaves out
+# Made by `./gradlew addOnList` and checked by `./gradlew guardAddOns`: the zip's members the no-Google edition leaves out
 # (tools/lumen/nogms_remove.txt), without gapps.rc (lumen_gapps_addon.sh sets its ro.com.google.gmsversion itself).
 # Never remove a published zip= block: a projector keeps its partition across Lumen OS updates.
 #

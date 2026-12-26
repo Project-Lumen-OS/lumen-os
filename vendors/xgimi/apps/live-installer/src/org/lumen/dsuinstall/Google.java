@@ -87,7 +87,7 @@ public final class Google {
 
     static boolean sha(String s) { return s != null && s.matches("[0-9a-f]{64}"); }
 
-    /** The zip= blocks of gapps_allow.txt (the format is in release/ota/gapps_allow.py, and lumen_gapps_addon.sh reads it). */
+    /** The zip= blocks of gapps_allow.txt (the format is in AddOnList.kt of the project release, and lumen_gapps_addon.sh reads it). */
     public static List<Zip> parseAllow(String text) throws IOException {
         List<Zip> out = new ArrayList<>();
         Zip cur = null;

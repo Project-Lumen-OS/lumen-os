@@ -134,7 +134,7 @@ tasks.register<SuiteRun>("matrixTest") {
     takes(listOf(projectDir, scratch.get().asFile, selection.get()))
 }
 
-// The policy of the images, asked of the rows of every recipe. release/ota/test/image_policy_test.py asks the program for the finished image by the same cases.
+// The policy of the images, asked of the rows of every recipe.
 suites.add("imagePolicyTest", ADAPTER, "org.lumen.imageplan.imagepolicy.ImagePolicyTestKt")
 tasks.register<SuiteRun>("imagePolicyTest") {
     group = "verification"

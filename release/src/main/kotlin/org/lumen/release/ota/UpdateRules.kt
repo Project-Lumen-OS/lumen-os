@@ -39,6 +39,7 @@ class UpdateRules(private val root: Path, val facts: ReleaseFacts.Updates) {
     val firstCode: Int = if (facts.hasTable) 1_000_000 else 10_000
 
     init {
+        if (facts.hasTable) (model.table(Model.OTA).keys - words).firstOrNull()?.let { model.refuse(Model.OTA, it, "is no word of this table") }
         need(copied.isNotEmpty() && copied.distinct() == copied) { "${model.id}: the list of the copied partitions is empty or has one twice" }
         copied.firstOrNull { it in never || !Regex("[a-z0-9_]+").matches(it) }?.let { throw Refused("${model.id}: no update ever copies $it") }
         need(!facts.hasTable || facts.wire == model.installerId) { "${model.id}: its updates are called ${facts.wire}, and the installer calls it ${model.installerId}" }
@@ -124,6 +125,8 @@ class UpdateRules(private val root: Path, val facts: ReleaseFacts.Updates) {
         const val RESULTS = "install/OTA_RESULTS.tsv"
         const val REAL_UPDATE = "T7"
         private const val BLOCK = 4096
+        /** What the table `[ota]` of a model may say. */
+        private val words = setOf("wire_id", "super_group", "vabc", "ab_ota_partitions", "last_copy", "stage_channel", "manifest_tag")
         /** The root of the verified start is never written by an update, and what lies in super is no partition of a slot. */
         private val never = setOf("vbmeta", "system", "vendor", "product", "system_ext", "odm", "vendor_dlkm", "odm_dlkm", "system_dlkm", "super", "userdata", "metadata", "misc")
 

@@ -31,11 +31,7 @@ profile = '{codename}'
 certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
 
 [ota]
-# the updates of the model (release/ota/ota_conf.py has the keys). The updater reads update-<id>-nogms.json (stable) and
+# the updates of the model (UpdateRules.kt of the project release has the keys). The updater reads update-<id>-nogms.json (stable) and
 # update-<id>-test.json (beta), Lumen OS Live update-<id>-beta.json, never the same file. The keys are RSA-4096
 wire_id = '{id}'
-sig_size = '512'
-package_tag = '{slug}-{version}'
-repo = 'Project-Lumen-OS/lumen-os'
-scanner = 'release/ota/check_finished.py'
 stage_channel = '{id}-test'

@@ -51,7 +51,7 @@ super_group = 'group_oem=4613734400'
 vabc = 'yes'
 manifest_tag = 'x50'
 # what XGIMI's own update writes into the other slot, copied from the running slot: the set of vendors/xgimi/modules/lumen-fwcopy,
-# which ota_conf.py compares. vbmeta never, and vendor, product and system_ext are dynamic and shared by both slots
+# whose test compares them. vbmeta never, and vendor, product and system_ext are dynamic and shared by both slots
 ab_ota_partitions = 'boot bootdata dtbo mboot optee owl satf tvconfig tvservice vbmeta_system'
 # the config partition that the vendor itself writes: the updater copies it as the last step before the switch
 last_copy = 'xgimiconfig'

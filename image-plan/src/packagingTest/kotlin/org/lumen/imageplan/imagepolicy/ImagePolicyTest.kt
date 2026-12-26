@@ -21,7 +21,7 @@ import org.lumen.imageplan.systemlayer.LayerValues
 import org.lumen.imageplan.systemlayer.LayerWork
 import org.lumen.imageplan.systemlayer.layerRows
 
-// The policy of the images: first the cases of policy/cases.tsv, which release/ota/test/image_policy_test.py asks of the other program too, for every kind of image that models.tsv has. Then the rows of
+// The policy of the images: first the cases of policy/cases.tsv for every kind of image that models.tsv has. Then the rows of
 // every recipe that make property files, init files and scripts, worked out by the real functions on a base that is open wherever the bases of Android are. A new model comes in by itself.
 
 private const val SYSTEM = "system/${PropertyFile.SYSTEM}"

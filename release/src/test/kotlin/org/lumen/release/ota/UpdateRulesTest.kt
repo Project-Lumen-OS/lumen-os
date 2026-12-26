@@ -34,7 +34,7 @@ class UpdateRulesTest {
         val family = "vendors/xgimi/lines/hb/hb.toml"
         val table = listOf(family, "devices/g0130/model.toml").first { "[ota]" in String(treeFile(it)) && "vabc" in String(treeFile(it)) }
         for ((old, new, word) in listOf(Triple("tvservice vbmeta_system'", "tvservice vbmeta_system vbmeta'", "no update ever copies vbmeta"), Triple("ab_ota_partitions = 'armfw boot", "ab_ota_partitions = 'armfw boot boot", "has one twice"),
-            Triple("super_group = 'group_oem=", "super_group = 'group_oem_a=", "has the letter of a slot"), Triple("super_group = 'group_oem=", "super_group = 'group_oem ", "is NAME=SIZE"), Triple("vabc = 'no'", "vabc = 'maybe'", "yes or no"))) {
+            Triple("super_group = 'group_oem=", "super_group = 'group_oem_a=", "has the letter of a slot"), Triple("super_group = 'group_oem=", "super_group = 'group_oem ", "is NAME=SIZE"), Triple("vabc = 'no'", "vabc = 'maybe'", "yes or no"), Triple("vabc = 'no'", "vabc = 'no'\nvabcd = 'no'", "vabcd is no word of this table"))) {
             val checkout = SmallCheckout(dir.resolve(word.replace(' ', '_')), "g0130").apply { change(table, old, new) }
             val why = assertThrows<Exception>(word) { checkout.rules("g0130", "1.0.10-beta41") }
             assertThat(why.message).contains(word)

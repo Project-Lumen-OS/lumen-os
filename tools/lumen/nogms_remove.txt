@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS without Google: what a base with MindTheGapps ATV has and no published image may have (that and the two
 # LineageOS helpers that exist only for it). One image path per line (a directory means everything under it), '#' starts a
-# comment. release/ota/check_release_assets.py refuses an image with one of them, release/ota/gapps_allow.py makes the list
+# comment. Every step of a release refuses an image with one of them, and `./gradlew addOnList` makes the list
 # of the Google add-on of the same paths. Exactly 26 paths.
 # MindTheGapps: Google Play services, Play Store, setup, launcher, recommendations, Chromecast, phone remote,
 # Ambient mode

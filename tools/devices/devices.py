@@ -125,11 +125,9 @@ PATH_LISTS = ("hal_codes_also", "hal_codes_iface", "hal_calls", "hal_unbanned") 
 KEY_RE = re.compile(r"^[a-z][a-z0-9_]*$")
 VALUE_RE = re.compile(r"^[A-Za-z0-9 ._:/~,-]*$")
 # where the tools and the model's data write an OTA device id by hand, per ota_engine, for a device without ota_conf:
-# (file with {codename}, text with {id}). check-wire reads them, never edits them (release/ota is a Z9X gate input); the
+# (file with {codename}, text with {id}). check-wire reads them, never edits them; the
 # updater's target spec names the id the updater checks (apps/updater/README.md)
 WIRE = {
-    "update_engine": (("release/ota/make_ota.py", "pre-device={id}"),
-                      ("release/ota/make_manifest.py", '"device": "{id}"')),
     "recovery-block": (("devices/{codename}/apps/updater/target.spec", "\ndevice {id}\n"),),
 }
 # ota_conf=yes: the tools take the device from the registry and read its wire id from its table [ota], which must say the

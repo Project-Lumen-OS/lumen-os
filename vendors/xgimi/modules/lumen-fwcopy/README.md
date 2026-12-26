@@ -14,8 +14,7 @@ half is written too, exactly the way XGIMI's own post-install step writes it, on
   set without the model's `installOnly`). The updater does not copy itself:
   update_engine copies that list from the running half (SOURCE_COPY with its own hash checks, the target half
   unbootable while it writes, read-back verify).
-- The image tools: `release/ota/fwset.py` reads the rows of `FwModel.java` for `ota_conf.py`;
-  `FwListsTest` pins every list in the tree (images, ota.conf, image checks) to the module.
+- `FwListsTest` holds every list in the tree to the module: those of the images, of the tables `[ota]` that an update is made by, and of the checks of an image.
 
 Classes: `FwModel` (per model family the stock `ro.product.ab_ota_partitions`, the A/B pairs of the stock dump, what
 the model keeps out of the copy or out of Lumen's own update, the first stage its stock post-install step writes; a new

@@ -6,7 +6,7 @@
 # lumen_gapps_addon<slot> (erofs) and checks each one by sha256; /system/etc/lumen/lumen_gapps_addon.sh checks the partition against the same lines at
 # every start (names and sizes) and overlays it.
 # Image path /system/etc/lumen/gapps_allow.txt.
-# Made and checked by release/ota/gapps_allow.py (format and rules in its doc): the files are the zip's members
+# Made by `./gradlew addOnList` and checked by `./gradlew guardAddOns` (AddOnList.kt has the format and the rules): the files are the zip's members
 # the no-Google edition leaves out (tools/lumen/nogms_remove.txt), byte for byte the Google edition's, without
 # gapps.rc (lumen_gapps_addon.sh sets its ro.com.google.gmsversion itself). Never remove a published zip= block: a
 # projector keeps its partition across Lumen OS updates.
