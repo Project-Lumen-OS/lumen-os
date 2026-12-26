@@ -47,11 +47,15 @@ open class LumenExtension(private val project: Project) {
         check(taken.isEmpty()) { "${project.path}: lumen.app stands before everything else" }
         val all = book.app(name, model)
         // A source that a generator writes is only in the finished tree of the app, so the app comes from there.
-        if (all.made) assembled(name, requireNotNull(model) { "$name is made for a model" }).let { tree ->
+        if (all.made) {
+            val (src, res) = assembled(name, requireNotNull(model) { "$name is made for a model" }).let { tree ->
+                // Gradle looks into the folders of the sources before the task has run, so they are named without asking it.
+                listOf("src", "res").map { project.files(project.layout.buildDirectory.dir("tree/$name-$model/$it")).builtBy(tree) }
+            }
             taken += all.folders
             all.folders.forEach(::read)
-            main.java.srcDir(tree.map { it.dir("src") })
-            names.configure { folders.from(tree.map { it.dir("res") }); sources.from(tree.map { it.dir("src") }) }
+            main.java.srcDir(src)
+            names.configure { folders.from(res); sources.from(src) }
         } else take(all)
         all.said.forEach(reads::add)
     }
