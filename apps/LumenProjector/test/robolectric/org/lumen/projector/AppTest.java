@@ -9,6 +9,7 @@ import android.app.job.JobScheduler;
 import android.content.Context;
 import android.content.Intent;
 import android.content.res.Configuration;
+import android.os.Handler;
 import android.os.Looper;
 import android.os.UserManager;
 
@@ -17,11 +18,13 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
+import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.core.android.RollbackWatch;
 import org.lumen.projector.host.ModuleStep;
+import org.lumen.projector.host.PartsStart;
 import org.lumen.projector.host.ProjectorModules;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
@@ -57,7 +60,10 @@ public final class AppTest {
         }
 
         @Override public List<ModuleStep> steps(App app) {
-            return Arrays.asList(ModuleStep.of("one", () -> did.add("one")), ModuleStep.of("bad", () -> { throw new NoClassDefFoundError("a part that fails"); }),
+            return Arrays.asList(ModuleStep.of("one", () -> {
+                        did.add("one");
+                        new Handler(Looper.getMainLooper()).post(() -> did.add("what one left for later"));
+                    }), ModuleStep.of("bad", () -> { throw new NoClassDefFoundError("a part that fails"); }),
                     ModuleStep.of("two", () -> did.add("two")));
         }
 
@@ -80,6 +86,11 @@ public final class AppTest {
         ReflectionHelpers.setField(app, "modules", family);
     }
 
+    /** The classes stay for the next test, and no key of it waits for this process. */
+    @After public void theProcessEnds() { ReflectionHelpers.setStaticField(PartsStart.class, "sWaiting", null); }
+
+    private static void idle() { shadowOf(Looper.getMainLooper()).idle(); }
+
     private void send(String action) {
         android.sendBroadcast(new Intent(action));
         shadowOf(Looper.getMainLooper()).idle();
@@ -87,7 +98,25 @@ public final class AppTest {
 
     @Test public void onePartThatFailsStopsNoOther() {
         app.onCreate();
-        assertThat(did).containsExactly("vendor", "process", "one", "two", "started").inOrder();
+        idle();
+        assertThat(did).containsExactly("vendor", "process", "one", "two", "started", "what one left for later").inOrder();
+    }
+
+    /** All parts in one piece kept the thread for seconds, and Android stopped the app when a key came. */
+    @Test public void eachPartIsAMessageOfItsOwn() {
+        app.onCreate();
+        assertThat(did).containsExactly("vendor", "process").inOrder();       // the process has started, with everything still to come
+        PartsStart.then(() -> did.add("a key"));
+        shadowOf(Looper.getMainLooper()).runOneTask();
+        assertThat(did).containsExactly("vendor", "process", "one").inOrder();
+        shadowOf(Looper.getMainLooper()).runOneTask();
+        shadowOf(Looper.getMainLooper()).runOneTask();
+        assertThat(did).containsExactly("vendor", "process", "one", "two").inOrder();
+        assertThat(PartsStart.expects()).isTrue();
+        idle();
+        assertThat(did).containsExactly("vendor", "process", "one", "two", "started", "a key", "what one left for later").inOrder();
+        PartsStart.then(() -> did.add("the next key"));
+        assertThat(did).contains("the next key");
     }
 
     @Test public void theDisplayIsHeardOnceThePartsRun() {
@@ -98,7 +127,8 @@ public final class AppTest {
         assertThat(did).isEmpty();
         gate.run();
         gate.run();
-        assertThat(did).containsExactly("one", "two", "started").inOrder();
+        idle();
+        assertThat(did).containsExactly("one", "two", "started", "what one left for later").inOrder();
         did.clear();
         send(Intent.ACTION_SCREEN_OFF);
         send(Intent.ACTION_SCREEN_ON);
@@ -111,6 +141,7 @@ public final class AppTest {
         app.onCreate();
         app.listenToScreen();
         gate.run();
+        idle();
         did.clear();
         send(Intent.ACTION_SCREEN_OFF);
         assertThat(did).containsExactly("off");
@@ -122,10 +153,11 @@ public final class AppTest {
         app.onCreate();
         assertThat(app.unlocked()).isFalse();
         app.atUnlock(gate);
+        PartsStart.then(() -> did.add("a key"));                       // the start picture is gone, the user not unlocked yet
         did.clear();
         send(Intent.ACTION_USER_UNLOCKED);
         send(Intent.ACTION_USER_UNLOCKED);
-        assertThat(did).containsExactly("one", "two", "started").inOrder();
+        assertThat(did).containsExactly("one", "two", "started", "a key", "what one left for later").inOrder();
     }
 
     /** A Lumen Core from the Store that keeps failing: the projector still needs its vendor until the watchdog has taken the app away. */
@@ -133,7 +165,9 @@ public final class AppTest {
         ReflectionHelpers.setField(app, "quiet", true);
         app.onCreate();
         app.onConfigurationChanged(new Configuration());
+        idle();
         assertThat(did).containsExactly("vendor");
+        assertThat(PartsStart.expects()).isFalse();
     }
 
     @Test public void onAnotherProjectorNothingStarts() {

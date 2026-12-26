@@ -139,6 +139,9 @@ public final class Play6Modules implements ProjectorModules {
         CommonSteps.lumenCore(app).run();
     }
 
+    /** The power key and the microphone key are set up in {@link #processStart}. */
+    @Override public boolean keysBeforeParts() { return true; }
+
     @Override public void whenReady(App app, Runnable start) { Hal.worker().post(() -> gateTick(app, start)); }
 
     /** p6-hal: one look at the gate conditions. */

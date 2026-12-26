@@ -109,6 +109,9 @@ final class QuickCard {
     /** A window opens: another user's quick menu, or one that was reset, shows at once. */
     void loadChanged() { if (edit == null && !Objects.equals(store.load(), json)) load(); }
 
+    /** The items to choose from have changed. */
+    void reload() { if (edit == null) load(); }
+
     private QuickCatalog catalog() { return QuickCatalog.of(spec, this::present, this::rowPresent, AddOnRows.quickItems()); }
 
     /**

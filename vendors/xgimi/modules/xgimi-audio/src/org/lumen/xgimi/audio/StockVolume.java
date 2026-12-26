@@ -81,7 +81,11 @@ public final class StockVolume {
         }
     }
 
-    /** Once per process (any thread): the split on, the levels sent, the volume and audio server listeners. */
+    /**
+     * Once per process (any thread): the split on, the levels sent, the volume and audio server listeners. All of it on lumen-chipvol: it is a
+     * question to AudioService for every stream of every output, at a moment of the boot when that service is busy, and the app starts its parts
+     * on its main thread.
+     */
     public static synchronized void install(Context ctx) {
         if (sApp != null) return;
         final Context app = ctx.getApplicationContext();
@@ -90,6 +94,12 @@ public final class StockVolume {
         HandlerThread th = new HandlerThread("lumen-chipvol");
         th.start();
         sH = new Handler(th.getLooper());
+        sH.post(() -> follow(app, t));
+        sH.post(() -> sync("process start", true));
+    }
+
+    /** lumen-chipvol. */
+    private static void follow(Context app, ChipTable t) {
         DspOwned.apply(app, t.owned(avrcpAbsolute()), "process start");
         fixedVolume(app, t);
         try {
@@ -123,7 +133,6 @@ public final class StockVolume {
         } catch (Throwable e) {
             Log.w(TAG, "audio server callback: " + e);
         }
-        sH.post(() -> sync("process start", true));
     }
 
     /** BOOT_COMPLETED: every level again (the HAL may have been reopened since the process started). */

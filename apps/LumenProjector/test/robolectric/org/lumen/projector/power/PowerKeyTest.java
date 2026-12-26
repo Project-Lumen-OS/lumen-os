@@ -8,6 +8,7 @@ import android.view.KeyEvent;
 
 import org.junit.Before;
 import org.junit.Test;
+import org.lumen.projector.host.PartsStart;
 import org.robolectric.shadows.ShadowSystemProperties;
 
 /** The remote's power key on a projector: which presses reach the power menu and the sleep. */
@@ -74,6 +75,20 @@ public final class PowerKeyTest extends Projector {
         press(100);
         press(800);
         assertThat(did).isEmpty();
+    }
+
+    /** The press waited until the parts of the app ran. The power menu would open seconds after it, and counts to a power off. */
+    @Test
+    public void aPressFromTheStartOfTheAppDoesNothing() {
+        PartsStart.expected();
+        long down = android.os.SystemClock.uptimeMillis();
+        pass(5_000);
+        PartsStart.over();
+        PowerKey.on(app, new KeyEvent(down, down, KeyEvent.ACTION_DOWN, PowerKey.KEYCODE, 0), false);
+        PowerKey.on(app, new KeyEvent(down, down + 100, KeyEvent.ACTION_UP, PowerKey.KEYCODE, 0), false);
+        assertThat(did).isEmpty();
+        press(100);
+        assertThat(did).containsExactly(SLEEP);
     }
 
     @Test

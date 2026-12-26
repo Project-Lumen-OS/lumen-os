@@ -16,6 +16,7 @@ import org.lumen.menu.KeyTools;
 import org.lumen.menu.LampOff;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.host.KeyActions;
+import org.lumen.projector.host.PartsStart;
 import org.lumen.projector.panel.GearEvent;
 import org.lumen.projector.panel.KeyPlaces;
 import org.lumen.projector.panel.ProjectorMenu;
@@ -27,6 +28,9 @@ import org.lumen.source.SourceKey;
 import org.lumen.system.FinalInstall;
 import org.lumen.system.FirstSetup;
 
+import java.util.ArrayList;
+import java.util.List;
+
 /**
  * The keys of the remote on every projector. The framework (GlobalKeyManager) sends each event of a global key here, whatever
  * is in front: the DOWN, its repeats (the first after 400 ms, then every 50 ms) and the UP, which is canceled when the remote
@@ -37,6 +41,10 @@ import org.lumen.system.FirstSetup;
  * protection; the pattern of an auto keystone; a screensaver, which only ends; the app that the user gave the key; the first
  * setup. Then the table of the keys. What a key does with the projector is the family's ({@link KeyActions}).
  *
+ * <p>While the parts of the app are still to come (the user is not unlocked yet, or the start is busy), nothing here could do its work, and a
+ * window that opens then would wait for the thread until Android stops the app. The last key pressed waits for them; the power key does not act
+ * on such a press at all (power.PowerKey).
+ *
  * <p>Main thread, cheap. Not final: older images name this receiver by the name of an older class, which an adapter keeps.
  */
 public class KeyReceiver extends BroadcastReceiver {
@@ -45,19 +53,48 @@ public class KeyReceiver extends BroadcastReceiver {
     private static final String BEGAN_ASLEEP = "EXTRA_BEGAN_FROM_NON_INTERACTIVE";
 
     private static final GearPress GEAR = new GearPress(Family.keys().gearHoldMs());
+    /** The events of the last key pressed before the parts ran. */
+    private static final List<Runnable> EARLY = new ArrayList<>();
 
     @Override public final void onReceive(Context c, Intent i) {
         try {
             if (i == null || !Intent.ACTION_GLOBAL_BUTTON.equals(i.getAction()) || !Family.modules().ours(c)) return;
             KeyEvent ev = GearEvent.of(i.getParcelableExtra(Intent.EXTRA_KEY_EVENT, KeyEvent.class));
-            if (ev != null) key(c, Family.keys(), GEAR, ev, i.getBooleanExtra(BEGAN_ASLEEP, false));
+            if (ev != null) heard(c.getApplicationContext(), Family.keys(), GEAR, ev, i.getBooleanExtra(BEGAN_ASLEEP, false));
         } catch (Throwable t) {
             Log.e(TAG, "key", t);
         }
     }
 
-    /** One event of a key. */
-    static void key(Context c, KeyActions keys, GearPress gear, KeyEvent ev, boolean beganAsleep) {
+    /** One event of a key, now or as soon as the parts run. */
+    static void heard(Context app, KeyActions keys, GearPress gear, KeyEvent ev, boolean beganAsleep) {
+        if (!PartsStart.expects()) {
+            key(app, keys, gear, ev, beganAsleep);
+            return;
+        }
+        // the report of weak batteries comes again after the next key
+        if (ev.getKeyCode() == KeyEvent.KEYCODE_TV_DATA_SERVICE) return;
+        if (EARLY.isEmpty()) PartsStart.then(KeyReceiver::late);
+        if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
+            Log.i(TAG, "the app is still starting: key " + ev.getKeyCode() + " waits");
+            EARLY.clear();
+        }
+        EARLY.add(() -> key(app, keys, gear, ev, beganAsleep));
+    }
+
+    private static void late() {
+        List<Runnable> events = new ArrayList<>(EARLY);
+        EARLY.clear();
+        for (Runnable r : events) {
+            try {
+                r.run();
+            } catch (Throwable t) {
+                Log.e(TAG, "early key", t);
+            }
+        }
+    }
+
+    private static void key(Context c, KeyActions keys, GearPress gear, KeyEvent ev, boolean beganAsleep) {
         int code = ev.getKeyCode();
         boolean firstDown = ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0;
         if (LowBattery.take(c, ev)) return;

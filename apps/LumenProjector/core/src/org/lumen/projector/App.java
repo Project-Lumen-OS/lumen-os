@@ -7,16 +7,22 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.res.Configuration;
+import android.os.Handler;
 import android.os.LocaleList;
+import android.os.Looper;
 import android.os.UserManager;
 import android.util.Log;
 
 import org.lumen.core.android.RollbackWatch;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.host.ModuleStep;
+import org.lumen.projector.host.PartsStart;
 import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.mem.MemoryGuard;
 import org.lumen.projector.panel.ProjectorMenu;
+
+import java.util.ArrayList;
+import java.util.List;
 
 /**
  * The persistent process of every projector app. What runs in it is the family's ({@link ProjectorModules}): this class knows
@@ -25,7 +31,7 @@ import org.lumen.projector.panel.ProjectorMenu;
  *
  * <p>The order: the family's tables before the providers of the app, the vendor's start, the names of old preference files, the
  * family's own start of the process, then its parts as soon as they may start (at once, after the unlock of the user, or behind
- * a gate of the family). A Lumen Core from the Store that keeps failing starts nothing but the vendor, and waits for the
+ * a gate of the family), one message each ({@link PartsStart}). A Lumen Core from the Store that keeps failing starts nothing but the vendor, and waits for the
  * watchdog of the image.
  */
 public final class App extends Application {
@@ -60,6 +66,7 @@ public final class App extends Application {
         }
         locales = getResources().getConfiguration().getLocales();
         Ui.main();
+        if (!modules.keysBeforeParts()) PartsStart.expected();
         ModuleStep.run("unlock receiver", this::listenToUnlock);
         ModuleStep.run("process start", () -> modules.processStart(this));
         ModuleStep.run("start gate", () -> modules.whenReady(this, this::startModules));
@@ -71,9 +78,12 @@ public final class App extends Application {
             if (started) return;
             started = true;
         }
-        for (ModuleStep s : modules.steps(this)) s.run();
-        ModuleStep.run("screen receiver", this::listenToScreen);
-        ModuleStep.run("after the start", () -> modules.started(this));
+        List<ModuleStep> all = new ArrayList<>();
+        ModuleStep.run("parts", () -> all.addAll(modules.steps(this)));
+        all.add(ModuleStep.of("screen receiver", this::listenToScreen));
+        all.add(ModuleStep.of("after the start", () -> modules.started(this)));
+        all.add(ModuleStep.of("what waited for the parts", PartsStart::over));
+        PartsStart.run(new Handler(Looper.myLooper()), all);
     }
 
     // ------------------------------------------------------------------ for the families

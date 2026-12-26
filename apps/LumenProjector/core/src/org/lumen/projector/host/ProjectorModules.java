@@ -36,6 +36,12 @@ public interface ProjectorModules {
     /** Runs {@code start} (the steps) as soon as the family's parts may start, on the thread that they start on. */
     default void whenReady(App app, Runnable start) { start.run(); }
 
+    /**
+     * The keys of the remote work as soon as the process runs, before the parts do: these start behind a gate that may stay closed for long,
+     * on a thread of their own. Else a key waits for them ({@link PartsStart}).
+     */
+    default boolean keysBeforeParts() { return false; }
+
     /** The parts, in the order in which they start. */
     List<ModuleStep> steps(App app);
 

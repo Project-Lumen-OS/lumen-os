@@ -18,8 +18,10 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
+import java.util.concurrent.TimeUnit;
 
 import org.lumen.core.ModuleMenuPlan;
 import org.lumen.core.ModuleRowValues;
@@ -59,8 +61,13 @@ final class ModuleMenu {
     private static ModuleRowValues sValues;
     private static ModuleRuns sRuns;
     private static volatile boolean sAwake = true;
-    private static Set<String> sCerts = java.util.Collections.emptySet();
+    /** Whose packages are modules, from the first scan on; the worker's. */
+    private static Set<String> sCerts;
     private static boolean sStarted;
+    /** The first scan is through. It reads the signer of every installed app, a second of work in the middle of the start, so the worker does it. */
+    private static final CountDownLatch FIRST = new CountDownLatch(1);
+    /** A module that asks for its rows before that waits so long at most. */
+    private static final long FIRST_MS = 5_000;
     /** The groups of rows that stand in a menu now: a value that changes is read again there. */
     private static final List<Rows> SHOWN = new java.util.concurrent.CopyOnWriteArrayList<>();
 
@@ -69,7 +76,6 @@ final class ModuleMenu {
     static synchronized void start(Context app, ModuleRowValues values, ModuleRuns runs) {
         if (sStarted) return;
         sStarted = true;
-        sCerts = CoreGuard.moduleCerts(app);
         sValues = values;
         sRuns = runs;
         sPlan = new ModuleMenuPlan(prefs(app).getStringSet(KNOWN, null));
@@ -92,18 +98,32 @@ final class ModuleMenu {
                 refresh(app);
             }
         }, f, Context.RECEIVER_NOT_EXPORTED);
-        scan(app);              // the first scan right away: a module's rows and its run are known before the menu
+        refresh(app);
     }
 
-    /** The rows of the installed module of {@code pkg}, null when none (the capability "rows"). */
+    /** The rows of the installed module of {@code pkg}, null when none (the capability "rows"). A call from outside waits for the first scan. */
     static ModuleRows rowsOf(String pkg) {
+        if (FIRST.getCount() != 0 && Looper.myLooper() != Looper.getMainLooper()) {
+            try {
+                FIRST.await(FIRST_MS, TimeUnit.MILLISECONDS);
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
         ModuleMenuPlan.Entry e = sPlan.entry(pkg);
         return e == null ? null : e.rows;
     }
 
     /** Scans on the worker, registers the new builds' rows on the main thread. */
     static void refresh(Context app) {
-        WORK.execute(() -> scan(app));
+        WORK.execute(() -> {
+            try {
+                if (sCerts == null) sCerts = CoreGuard.moduleCerts(app);
+                scan(app);
+            } finally {
+                FIRST.countDown();
+            }
+        });
     }
 
     /** Android asleep or awake: the runs follow (ModuleRuns: the light parked and given back). */
@@ -167,6 +187,7 @@ final class ModuleMenu {
         }
         for (ModuleScan.Module m : found) entries.add(new ModuleMenuPlan.Entry(m.pkg, m.versionCode, m.rows));
         ModuleMenuPlan.Result r = sPlan.update(entries);
+        FIRST.countDown();
         prefs(app).edit().putStringSet(KNOWN, new TreeSet<>(sPlan.known())).apply();
         for (String pkg : r.removed) {                              // removed: its values, quick menu places and keys go
             if (sValues != null) sValues.forget(pkg);
@@ -184,6 +205,7 @@ final class ModuleMenu {
                 }
                 Log.i(TAG, "module rows of " + e.build);
             }
+            if (built != null) built.moduleRowsAdded();
         });
     }
 
