@@ -77,6 +77,7 @@ public final class AidlGuardTest {
         guard.sends("setCecWakeUp(1)", v -> g.setCecWakeUp(true));
         guard.sends("getCecWakeUpState()", v -> g.getCecWakeUp());
         guard.sends("goToSleep(0, 0)", v -> g.strPrepareSleep());
+        guard.only("setDigitalZoomStep(#)", to(-200, 200), g::setDigitalZoomStep);
     }
 
     @Test public void theZ6xProHasNoBoost() throws Exception {
@@ -96,6 +97,7 @@ public final class AidlGuardTest {
         off("OPTICAL_ZOOM", v -> g.setOpticalZoomStep(1));
         off("OPTICAL_ZOOM", v -> g.setOpticalZoomLimitStep(0));
         off("OPTICAL_ZOOM", v -> g2.setKstPrepareForZoom(true));
+        off("DIGITAL_ZOOM", g::setDigitalZoomStep);
         off("COLOR_TEMP", v -> g.setColorTemp(0));
         off("KEYSTONE_RESET", v -> g.resetKeystoneStock());
         off("MANUAL_KEYSTONE", v -> g.getKeystonePoints());
@@ -106,7 +108,6 @@ public final class AidlGuardTest {
     /** The sounds of a game are no calls of this line, and the others nobody has proven on a unit of it. */
     @Test public void whatThisLineDoesNotHaveSendsNothing() {
         guard.never("the sound of a game", g2::setGameSound);
-        guard.never("the digital zoom", g::setDigitalZoomStep);
         guard.never("the shift of the picture", v -> g.shiftPicture(ShiftDir.UP, false));
         guard.never("the distance sensor", v -> g.getTofDistance());
     }

@@ -89,6 +89,11 @@ public final class ZoomScaleTest {
         assertThat(tail.digital()).isEqualTo(35);
         assertThat(tail.max()).isEqualTo(12);
         assertThat(tail.refusedAtEnd(30, 1)).isFalse();
+        assertThat(tail.refusedAtEnd(11, 1)).isFalse();
+        assertThat(tail.refusedAtEnd(12, 1)).isTrue();                        // the lens ends one step earlier, and the digital steps begin there
+        assertThat(tail.max()).isEqualTo(11);
+        assertThat(tail.digital()).isEqualTo(35);
+        assertThat(tail.progress(11, 0, 1)).isEqualTo(13);
         assertThat(hb().refusedAtEnd(5, -1)).isFalse();
         assertThat(hb().refusedAtEnd(12, 0)).isFalse();                       // no press, no end
         assertThat(z9x().refusedAtEnd(48, 0)).isFalse();

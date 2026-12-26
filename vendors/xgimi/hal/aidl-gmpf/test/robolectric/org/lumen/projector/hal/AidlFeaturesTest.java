@@ -156,6 +156,7 @@ public final class AidlFeaturesTest {
         Map<F, State> stock = states();
         assertThat(with("support_kst_adjust_type", "2", "0")).isEqualTo(without(stock, AUTO_KEYSTONE, MOVE_AK));
         assertThat(with("support_optical_zoom", "true", "false")).isEqualTo(without(stock, OPTICAL_ZOOM));
+        assertThat(with("support_screen_zoom", "0", "1")).isEqualTo(without(stock, F.DIGITAL_ZOOM, ZOOM_SHIFT));
         Map<F, State> noGame = with("display_gamemode_version", "3", "0");
         for (F f : F.values()) {
             if (f == GAME_MODE || f == F.GAME_BAR) assertWithMessage("" + f).that(noGame.get(f)).isEqualTo(State.OFF);

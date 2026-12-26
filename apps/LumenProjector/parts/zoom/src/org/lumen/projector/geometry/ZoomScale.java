@@ -116,12 +116,12 @@ public final class ZoomScale {
     }
 
     /**
-     * A move that the lens refused and that changed nothing. Onto an end position: this unit has no such position, the
-     * dial drops it (the digital steps first). True when the dial changed.
+     * A move that the vendor refused and that changed nothing. Onto an end position, of the digital steps or of the lens: this unit has no
+     * such position, the dial drops it, and the digital steps begin behind the place that the lens has reached. True when the dial changed.
      */
     public boolean refusedAtEnd(int progress, int dir) {
         if (dir > 0 && progress == last() - 1 && digital > 0) { digital--; return true; }
-        if (dir > 0 && progress == last() - 1 && max > 1) { max--; return true; }
+        if (dir > 0 && progress == opticalLast() - 1 && max > 1) { max--; return true; }
         if (dir < 0 && progress == 1 && limit > 0) { limit--; return true; }
         return false;
     }

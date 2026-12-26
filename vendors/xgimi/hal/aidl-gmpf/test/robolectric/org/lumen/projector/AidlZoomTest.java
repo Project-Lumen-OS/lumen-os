@@ -2,6 +2,7 @@
 package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.os.UserManager;
@@ -20,7 +21,7 @@ import org.lumen.projector.ui.OverlayHost;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
-/** The zoom screen on a Z9X HB, recorded: the lens alone, and a dial that loses the place that the lens refuses. */
+/** The zoom screen on a Z9X HB, recorded: the lens, the digital steps behind it, and a dial that loses the place that the lens refuses. */
 @Config(shadows = FakeServices.class)
 public final class AidlZoomTest extends GmpfSession {
     private final int[] step = {11, 0}, limit = {0, 0};
@@ -43,6 +44,7 @@ public final class AidlZoomTest extends GmpfSession {
         Vendor.STRUCTS.put("Display 190", limit);
         Vendor.keepsField("Display 95", "Display 98", 0);
         Vendor.keepsField("Display 189", "Display 190", 0);
+        Vendor.keepsField("Display 96", "Display 98", 1);
         order();
     }
 
@@ -66,7 +68,7 @@ public final class AidlZoomTest extends GmpfSession {
         GmpfZoom.open(app, null);
         settle();
         assertThat(order()).containsExactly("Display 185(1, 2)", "Display 93(0)", "Display 97()", "Display 63(12, 10)", "Display 63(11, 10)", "Display 63(13, 10)",
-                "Display 98()", "Display 190()").inOrder();
+                "Display 98()", "Display 98()", "Display 190()").inOrder();
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
         assertThat(order()).containsExactly("Display 98()", "Display 190()", "Display 95(10)", "Display 98()", "Display 190()").inOrder();
         press(KeyEvent.KEYCODE_BACK);
@@ -83,8 +85,46 @@ public final class AidlZoomTest extends GmpfSession {
         Vendor.keepsField("Display 95", "Display 97", 3);                 // the lens stays where it is
         order();
         press(KeyEvent.KEYCODE_DPAD_LEFT);
-        assertThat(order()).contains("Display 95(12)");
+        assertWithMessage("the digital steps begin where this lens ends").that(order()).containsAtLeast("Display 95(12)", "Display 96(1)").inOrder();
         press(KeyEvent.KEYCODE_DPAD_LEFT);
-        assertThat(order()).containsExactly("Display 98()", "Display 190()").inOrder();
+        assertThat(order()).containsExactly("Display 98()", "Display 190()", "Display 96(2)", "Display 98()", "Display 190()").inOrder();
+        press(KeyEvent.KEYCODE_BACK);
+        run(1_000);
+        order();
+        GmpfZoom.open(app, null);
+        settle();
+        assertWithMessage("opened again, the picture stays as it is").that(order()).containsNoneOf("Display 96(1)", "Display 96(0)");
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertThat(order()).contains("Display 96(1)");
+    }
+
+    /** As the stock's dial: one digital step for a press, from the one that was just read, and the lens again below the first. */
+    @Test public void behindTheLensThePictureGetsSmallerInThePanel() {
+        boot();
+        step[0] = 12;
+        GmpfZoom.open(app, null);
+        settle();
+        order();
+        press(KeyEvent.KEYCODE_DPAD_LEFT);
+        assertThat(order()).containsExactly("Display 98()", "Display 190()", "Display 96(1)", "Display 98()", "Display 190()").inOrder();
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        press(KeyEvent.KEYCODE_DPAD_RIGHT);
+        assertThat(order()).containsAtLeast("Display 96(0)", "Display 95(11)").inOrder();
+    }
+
+    @Test public void aRangeThatCannotBeOrAnAnswerThatItHasNoneLeavesTheLensAlone() {
+        for (int[] range : new int[][] {{0, 12, 0, 0}, {0, 12, 5, 36}, {0, 12, 0, 900}}) {
+            boot();
+            step[0] = 12;
+            Vendor.STRUCTS.put("Display 97", range);
+            GmpfZoom.open(app, null);
+            settle();
+            order();
+            press(KeyEvent.KEYCODE_DPAD_LEFT);
+            for (String c : order()) assertThat(c).doesNotContain("Display 96");
+            OverlayHost.get(app).dismissAll(false);
+            settle();
+            run(1_000);
+        }
     }
 }

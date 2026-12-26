@@ -711,7 +711,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyScreen.P
 
     /** setDigitalZoomStep(step): the stock digital zoom inside the panel (no motor); callers send only a neighbour. */
     public int setDigitalZoomStep(int step) throws RemoteException {
-        gate(GmpfGate.ZOOM_SHIFT, "setDigitalZoomStep");
+        gate(GmpfGate.DIGITAL_ZOOM, "setDigitalZoomStep");
         return wire.i32RetI32(key(SET_DIGITAL_ZOOM_STEP), checkRange("digital zoom step", step, -DIGITAL_ZOOM_LIMIT, DIGITAL_ZOOM_LIMIT));
     }
 

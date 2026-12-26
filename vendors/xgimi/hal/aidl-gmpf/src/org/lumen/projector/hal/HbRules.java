@@ -41,6 +41,7 @@ final class HbRules implements GmpfRules {
             case OBSTACLE_AVOID: return AidlFeatures.F.OBSTACLE_AVOID;
             case MOTION: return AidlFeatures.F.MOTION;
             case ZOOM_SHIFT: return AidlFeatures.F.ZOOM_SHIFT;
+            case DIGITAL_ZOOM: return AidlFeatures.F.DIGITAL_ZOOM;
             case OPTICAL_ZOOM: return AidlFeatures.F.OPTICAL_ZOOM;
             case OFFICE_MODE: return AidlFeatures.F.OFFICE_MODE;
             case COLOR_TEMP: return AidlFeatures.F.COLOR_TEMP;

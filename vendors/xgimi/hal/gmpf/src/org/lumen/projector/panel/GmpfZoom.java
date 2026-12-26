@@ -86,7 +86,7 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
 
     private ZoomKind kind() {
         return new ZoomKind() {
-            @Override public Kind shift() { return Family.ZOOM_IN_PANEL ? Kind.DIGITAL : Kind.NONE; }
+            @Override public Kind shift() { return Family.ZOOM_SHIFT ? Kind.DIGITAL : Kind.NONE; }
 
             @Override public Gear gear() { return Gear.RESETS; }
 
@@ -172,6 +172,8 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
         }
         if (dial.digital() > 0) {   // a digital step away from the end of the lens (the stock never makes one) goes back to 0
             int[] z = g.getZoomStep();
+            // a lens that does not reach its last step has the digital ones behind the one before
+            if (Family.ZOOM_END_SHRINK && z[2] != 0 && z[1] == dial.max() - 1) dial.refusedAtEnd(dial.opticalLast() - 1, 1);
             if (z[2] != 0 && z[1] != dial.max()) Log.w(TAG, "digital " + z[2] + " at " + z[1] + ": walked back to " + g.digitalZoomHome(z[2]));
         }
         return read(new Size(dial, 0, 0, ratio, limitRatio));
@@ -179,7 +181,7 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
 
     /** The digital steps of the dial, from the range {ret, optical first and last, digital first and last}. */
     private static int digitalSteps(int[] range) {
-        if (!Family.ZOOM_IN_PANEL) return 0;
+        if (!Family.zoomDigital()) return 0;
         if (range.length < 5 || range[3] != 0 || range[4] < 1 || range[4] > DIAL.digital) {
             Log.w(TAG, "no digital steps: their range is not plausible");
             return 0;
@@ -207,7 +209,10 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
         Log.i(TAG, to + " -> " + r + " in " + (SystemClock.uptimeMillis() - t) + " ms, place " + now.at + " -> " + is.at);
         if (Family.ZOOM_JUMP_STOP && Math.abs(is.at - now.at) > 1) return new Press(Answer.LOST, is);
         if (r == 0) return new Press(Answer.MOVED, is);
-        if (Family.ZOOM_END_SHRINK && is.at == now.at && now.dial.refusedAtEnd(now.at, dir)) return new Press(Answer.END, read(is));
+        if (Family.ZOOM_END_SHRINK && is.at == now.at && now.dial.refusedAtEnd(now.at, dir)) {
+            Size end = read(is);
+            return end.dial.move(end.at, dir) == null ? new Press(Answer.END, end) : press(end, dir);    // the lens ends here, the digital steps go on
+        }
         return new Press(Answer.REFUSED, is);
     }
 
@@ -230,7 +235,7 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
 
     // ------------------------------------------------------------------ the place
 
-    @Override public ShiftIo shift() { return Family.ZOOM_IN_PANEL ? this : null; }
+    @Override public ShiftIo shift() { return Family.ZOOM_SHIFT ? this : null; }
 
     /** The way is asked for first: it is free when the check answers 0. */
     @Override public Place press(Way way, boolean repeat) throws Exception {

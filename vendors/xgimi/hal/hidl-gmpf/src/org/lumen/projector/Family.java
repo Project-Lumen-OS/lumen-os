@@ -214,9 +214,12 @@ public final class Family {
     // ---- GmpfZoom: the Z9X lens (stock V6.15.62 ZoomStateView)
     /**
      * After the last step of the lens the dial goes on with the digital zoom, 118 over the digital range of 117 (a test Z9X:
-     * 0..36), as the stock zoom_and_move. The picture is then smaller than the panel, so the other page can move it (141).
+     * 0..36), as the stock zoom_and_move.
      */
-    public static final boolean ZOOM_IN_PANEL = true;
+    public static boolean zoomDigital() { return true; }
+
+    /** The picture is then smaller than the panel, so the other page can move it (141). */
+    public static final boolean ZOOM_SHIFT = true;
     /** A lens whose read-back jumps more than one place ends the session (zoom audit F4). */
     public static final boolean ZOOM_JUMP_STOP = true;
     /** A place at the end that the lens refuses stays on the dial. */

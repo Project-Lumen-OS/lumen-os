@@ -208,8 +208,11 @@ public final class Family {
     }
 
     // ---- GmpfZoom: the HB lens (hb-t5 / hb-t6, stock G0130 newsettings ZoomStateView)
-    /** The dial is the lens alone: the digital range of 117, 118 and 141 are not proven on this HAL, and the stock moves no picture there. */
-    public static final boolean ZOOM_IN_PANEL = false;
+    /** The dial goes on with the digital zoom (96 over the digital range of 97) behind the last step of the lens, as the stock. */
+    public static boolean zoomDigital() { return AidlFeatures.on(AidlFeatures.F.DIGITAL_ZOOM); }
+
+    /** The stock moves no picture there. */
+    public static final boolean ZOOM_SHIFT = false;
     /** No jump stop: the stock dial reads the lens again after every move. */
     public static final boolean ZOOM_JUMP_STOP = false;
     /** A move the lens refuses at the last position of an end drops that position from the dial (ZoomScale). */

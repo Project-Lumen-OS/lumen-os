@@ -374,176 +374,176 @@ C digitalZoomHome(int)(0) s0
 C digitalZoomHome(int)(0) s2
   = 0
 C digitalZoomHome(int)(1) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(1) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(2) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(2) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(3) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(3) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(5) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 4
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(5) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 4
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(6) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(6) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(10) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 9
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(10) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 9
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(12) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 11
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(12) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 11
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(13) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(13) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(17) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 16
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(17) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 16
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(44) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 43
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(44) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 43
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(50) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 49
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(50) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 49
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(100) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 99
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(100) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 99
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(101) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(101) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(106) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 105
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(106) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 105
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(160) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 159
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(160) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 159
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(192) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 191
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(192) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 191
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(500) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 499 not in -200..200
 C digitalZoomHome(int)(500) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 499 not in -200..200
 C digitalZoomHome(int)(20000) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 19999 not in -200..200
 C digitalZoomHome(int)(20000) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 19999 not in -200..200
 C disablePushPullScreenForCeiling()() s0
   TX xgimi.hardware.gmpf.ISystemManager 140 f0 0
@@ -5666,160 +5666,160 @@ C setDarkScenes(boolean,int,int)(true,160,160) s0
 C setDarkScenes(boolean,int,int)(true,160,160) s2
   ! IllegalArgumentException: game picture 160 not in 0..4
 C setDigitalZoomStep(int)(-1) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 -1
   = 1
 C setDigitalZoomStep(int)(-1) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 -1
   = 400
 C setDigitalZoomStep(int)(0) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
   = 1
 C setDigitalZoomStep(int)(0) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
   = 400
 C setDigitalZoomStep(int)(1) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
   = 1
 C setDigitalZoomStep(int)(1) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
   = 400
 C setDigitalZoomStep(int)(2) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
   = 1
 C setDigitalZoomStep(int)(2) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
   = 400
 C setDigitalZoomStep(int)(3) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 3
   = 1
 C setDigitalZoomStep(int)(3) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 3
   = 400
 C setDigitalZoomStep(int)(5) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
   = 1
 C setDigitalZoomStep(int)(5) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
   = 400
 C setDigitalZoomStep(int)(6) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 6
   = 1
 C setDigitalZoomStep(int)(6) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 6
   = 400
 C setDigitalZoomStep(int)(10) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 10
   = 1
 C setDigitalZoomStep(int)(10) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 10
   = 400
 C setDigitalZoomStep(int)(12) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
   = 1
 C setDigitalZoomStep(int)(12) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
   = 400
 C setDigitalZoomStep(int)(13) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 13
   = 1
 C setDigitalZoomStep(int)(13) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 13
   = 400
 C setDigitalZoomStep(int)(17) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 17
   = 1
 C setDigitalZoomStep(int)(17) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 17
   = 400
 C setDigitalZoomStep(int)(44) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 44
   = 1
 C setDigitalZoomStep(int)(44) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 44
   = 400
 C setDigitalZoomStep(int)(50) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 50
   = 1
 C setDigitalZoomStep(int)(50) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 50
   = 400
 C setDigitalZoomStep(int)(100) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
   = 1
 C setDigitalZoomStep(int)(100) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
   = 400
 C setDigitalZoomStep(int)(101) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 101
   = 1
 C setDigitalZoomStep(int)(101) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 101
   = 400
 C setDigitalZoomStep(int)(106) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 106
   = 1
 C setDigitalZoomStep(int)(106) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 106
   = 400
 C setDigitalZoomStep(int)(160) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 160
   = 1
 C setDigitalZoomStep(int)(160) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 160
   = 400
 C setDigitalZoomStep(int)(192) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 192
   = 1
 C setDigitalZoomStep(int)(192) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 192
   = 400
 C setDigitalZoomStep(int)(500) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 500 not in -200..200
 C setDigitalZoomStep(int)(500) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 500 not in -200..200
 C setDigitalZoomStep(int)(20000) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 20000 not in -200..200
 C setDigitalZoomStep(int)(20000) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 20000 not in -200..200
 C setDynamicBlack(boolean)(false) s0
   GATE DYNAMIC_BLACK setDynamicBlackType
@@ -12307,176 +12307,176 @@ C digitalZoomHome(int)(0) s0
 C digitalZoomHome(int)(0) s2
   = 0
 C digitalZoomHome(int)(1) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(1) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(2) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(2) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(3) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(3) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(5) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 4
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(5) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 4
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(6) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(6) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(10) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 9
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(10) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 9
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(12) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 11
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(12) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 11
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(13) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(13) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(17) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 16
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(17) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 16
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(44) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 43
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(44) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 43
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(50) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 49
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(50) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 49
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(100) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 99
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(100) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 99
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(101) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(101) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(106) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 105
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(106) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 105
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(160) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 159
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(160) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 159
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(192) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 191
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(192) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 191
   TX xgimi.hardware.gmpf.IDisplayManager 98 f0 
   ! ReplyException: reply of getCurrentZoomStep2: java.lang.IllegalStateException: parcelable too small (1)
 C digitalZoomHome(int)(500) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 499 not in -200..200
 C digitalZoomHome(int)(500) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 499 not in -200..200
 C digitalZoomHome(int)(20000) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 19999 not in -200..200
 C digitalZoomHome(int)(20000) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 19999 not in -200..200
 C disablePushPullScreenForCeiling()() s0
   TX xgimi.hardware.gmpf.ISystemManager 140 f0 0
@@ -17587,160 +17587,160 @@ C setDarkScenes(boolean,int,int)(true,160,160) s0
 C setDarkScenes(boolean,int,int)(true,160,160) s2
   ! IllegalArgumentException: game picture 160 not in 0..4
 C setDigitalZoomStep(int)(-1) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 -1
   = 1
 C setDigitalZoomStep(int)(-1) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 -1
   = 400
 C setDigitalZoomStep(int)(0) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
   = 1
 C setDigitalZoomStep(int)(0) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 0
   = 400
 C setDigitalZoomStep(int)(1) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
   = 1
 C setDigitalZoomStep(int)(1) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 1
   = 400
 C setDigitalZoomStep(int)(2) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
   = 1
 C setDigitalZoomStep(int)(2) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 2
   = 400
 C setDigitalZoomStep(int)(3) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 3
   = 1
 C setDigitalZoomStep(int)(3) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 3
   = 400
 C setDigitalZoomStep(int)(5) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
   = 1
 C setDigitalZoomStep(int)(5) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 5
   = 400
 C setDigitalZoomStep(int)(6) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 6
   = 1
 C setDigitalZoomStep(int)(6) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 6
   = 400
 C setDigitalZoomStep(int)(10) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 10
   = 1
 C setDigitalZoomStep(int)(10) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 10
   = 400
 C setDigitalZoomStep(int)(12) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
   = 1
 C setDigitalZoomStep(int)(12) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 12
   = 400
 C setDigitalZoomStep(int)(13) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 13
   = 1
 C setDigitalZoomStep(int)(13) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 13
   = 400
 C setDigitalZoomStep(int)(17) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 17
   = 1
 C setDigitalZoomStep(int)(17) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 17
   = 400
 C setDigitalZoomStep(int)(44) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 44
   = 1
 C setDigitalZoomStep(int)(44) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 44
   = 400
 C setDigitalZoomStep(int)(50) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 50
   = 1
 C setDigitalZoomStep(int)(50) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 50
   = 400
 C setDigitalZoomStep(int)(100) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
   = 1
 C setDigitalZoomStep(int)(100) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 100
   = 400
 C setDigitalZoomStep(int)(101) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 101
   = 1
 C setDigitalZoomStep(int)(101) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 101
   = 400
 C setDigitalZoomStep(int)(106) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 106
   = 1
 C setDigitalZoomStep(int)(106) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 106
   = 400
 C setDigitalZoomStep(int)(160) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 160
   = 1
 C setDigitalZoomStep(int)(160) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 160
   = 400
 C setDigitalZoomStep(int)(192) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 192
   = 1
 C setDigitalZoomStep(int)(192) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   TX xgimi.hardware.gmpf.IDisplayManager 96 f0 192
   = 400
 C setDigitalZoomStep(int)(500) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 500 not in -200..200
 C setDigitalZoomStep(int)(500) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 500 not in -200..200
 C setDigitalZoomStep(int)(20000) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 20000 not in -200..200
 C setDigitalZoomStep(int)(20000) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
+  GATE DIGITAL_ZOOM setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 20000 not in -200..200
 C setDynamicBlack(boolean)(false) s0
   GATE DYNAMIC_BLACK setDynamicBlackType
@@ -24220,113 +24220,113 @@ C digitalZoomHome(int)(0) s0
 C digitalZoomHome(int)(0) s2
   = 0
 C digitalZoomHome(int)(1) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(1) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(2) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(2) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(3) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(3) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(5) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(5) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(6) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(6) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(10) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(10) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(12) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(12) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(13) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(13) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(17) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(17) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(44) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(44) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(50) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(50) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(100) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(100) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(101) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(101) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(106) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(106) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(160) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(160) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(192) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(192) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(500) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(500) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(20000) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C digitalZoomHome(int)(20000) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C disablePushPullScreenForCeiling()() s0
   TX xgimi.hardware.gmpf.ISystemManager 140 f0 0
   = true
@@ -29368,125 +29368,125 @@ C setDarkScenes(boolean,int,int)(true,160,160) s0
 C setDarkScenes(boolean,int,int)(true,160,160) s2
   ! IllegalArgumentException: game picture 160 not in 0..4
 C setDigitalZoomStep(int)(-1) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(-1) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(0) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(0) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(1) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(1) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(2) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(2) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(3) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(3) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(5) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(5) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(6) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(6) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(10) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(10) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(12) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(12) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(13) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(13) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(17) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(17) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(44) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(44) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(50) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(50) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(100) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(100) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(101) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(101) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(106) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(106) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(160) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(160) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(192) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(192) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(500) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(500) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(20000) s0
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDigitalZoomStep(int)(20000) s2
-  GATE ZOOM_SHIFT setDigitalZoomStep
-  ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
+  GATE DIGITAL_ZOOM setDigitalZoomStep
+  ! NotOnHbException: setDigitalZoomStep (DIGITAL_ZOOM is OFF): not on the Z9X HB, nothing sent
 C setDynamicBlack(boolean)(false) s0
   GATE DYNAMIC_BLACK setDynamicBlackType
   ! NotOnHbException: setDynamicBlackType (DYNAMIC_BLACK is OFF): not on the Z9X HB, nothing sent

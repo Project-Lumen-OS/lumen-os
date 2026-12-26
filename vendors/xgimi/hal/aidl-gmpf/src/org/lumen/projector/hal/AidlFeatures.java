@@ -95,7 +95,13 @@ public final class AidlFeatures {
          * no setKstPrepare). 9.2 (158) and 9.3 type 0 stay refused: the panel sends neither (device tests).
          */
         MANUAL_KEYSTONE(State.ON, null),
-        /** Digital zoom and shift: support_screen_zoom=0 (0 = supported); 9.2 / 9.3 and a device check. */
+        /**
+         * The steps behind the last one of the lens, DISPLAY 96 over the digital range of 97: zoom_and_move in the trees of the G0130 and the G0147, stock
+         * newsettings ZoomStateView and KeyStoneManager.setScreenResolutions (from the step just read, one up or down), inside the
+         * session of OPTICAL_ZOOM. support_screen_zoom=0 (0 = supported). No motor moves.
+         */
+        DIGITAL_ZOOM(State.ON, "support_screen_zoom", "1"),
+        /** Shift of the picture (translationKst): the stock moves no picture on its zoom page; 9.2 / 9.3 and a device check. */
         ZOOM_SHIFT(State.PENDING, "support_screen_zoom", "1"),
         /**
          * Picture rotation (SYSTEM 142 / 134 in a session of 147 and MOTION 15): picture_screen_rotation on every tree of the line, stock
