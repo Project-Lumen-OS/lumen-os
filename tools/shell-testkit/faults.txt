@@ -1750,7 +1750,7 @@ no wait before the health
 the count asks the HAL
 -  if gate_off; then setprop sys.lumen.ota none; exit 0; fi
 -  if ota_slot; then
-+  HK=aidl; is_marked 0 >/dev/null 2>&1
++  . "$R/system/etc/lumen/lumen_ota_hal.sh"; HK=aidl; is_marked 0 >/dev/null 2>&1
 +  if gate_off; then setprop sys.lumen.ota none; exit 0; fi
 +  if ota_slot; then
 
