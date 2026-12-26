@@ -35,7 +35,7 @@ internal class FarPlaceTest {
         val out = ByteArrayOutputStream()
         val far = FarPlace("far:$place", t.resolve("work")) { words, input ->
             input?.lines()?.filter { it.isNotEmpty() }?.let(fetched::addAll)
-            if (cut && words.first() == "-t") throw Refused("the line is gone")
+            if (cut && words.first() == "-t") throw LineBroken("the line is gone")
             run(listOf("rsync") + words, mapOf("RSYNC_RSH" to "$ssh"), input).let { (code, said) -> need(code == 0) { said }; said }
         }
         val good = Answers(Handover(far.here), far.here, Lab.closed(t.resolve("keys")), { folder, model, only ->
@@ -90,7 +90,38 @@ internal class FarPlaceTest {
     @Test fun `a file that is not the one of its table ends it`() {
         val question = ask("g0111", "one".encodeToByteArray())
         Lab.write(place.resolve(question.name).resolve("ask").resolve(question.files.keys.first { it.startsWith("objects/") }), "two")
-        Lab.refused("is not the file of its table") { answer() }
-        assertThat(asked).isEmpty()
+        val good = ask("g0063", "three".encodeToByteArray())
+        val (fine, said) = answer()
+        assertThat(fine).isFalse()
+        assertThat(said).contains("REFUSED  ${question.name}: ")
+        assertThat(said).contains("is not the file of its table")
+        assertThat(asked).containsExactly("g0063")
+        assertThat(handover.answered(good)).isTrue()
+    }
+
+    /** As the watch does it: no two dots in a path, because rrsync over there takes none, and what is gone there goes here. */
+    @Test fun `the folder over there is all that a restricted key needs`() {
+        val question = ask("g0111", "one".encodeToByteArray())
+        val words = mutableListOf<String>()
+        val ssh = Lab.write(t.resolve("ssh"), "#!/bin/sh\nshift\nexec \"\$@\"\n").also { Lab.mode(it, "rwx------") }
+        val far = FarPlace("far:$place", t.resolve("work")) { all, input -> words += all; run(listOf("rsync") + all, mapOf("RSYNC_RSH" to "$ssh"), input).let { (code, said) -> need(code == 0) { said }; said } }
+        Lab.write(place.resolve("asked-${"0".repeat(64)}.tsv"), "a table\n")
+        assertThat(far.questions()).containsExactly(question.name)
+        assertThat(Files.readString(far.here.resolve("asked-${"0".repeat(64)}.tsv"))).isEqualTo("a table\n")
+        far.fetch(question)
+        far.seen()
+        assertThat(Files.exists(place.resolve(Handover.SEEN))).isTrue()
+        Handover(far.here).refuse(question.name, "a\nreason")
+        far.refuse(question.name)
+        assertThat(handover.refusal(question)).isEqualTo("a reason")
+        Lab.write(far.here.resolve(question.name).resolve("answer/g0111/order.tsv"), "signed")
+        Lab.write(far.here.resolve(question.name).resolve("answer.tsv"), "the answer")
+        far.bring(question)
+        assertThat(Files.readString(place.resolve(question.name).resolve("answer/g0111/order.tsv"))).isEqualTo("signed")
+        assertThat(words.none { ".." in it }).isTrue()
+        place.resolve(question.name).wipe()
+        assertThat(far.questions()).isEmpty()
+        far.questions()
+        assertThat(t.resolve("work/files").entries()).isEmpty()
     }
 }
