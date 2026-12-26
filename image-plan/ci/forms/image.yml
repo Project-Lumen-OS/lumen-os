@@ -17,10 +17,10 @@ run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.re
         type: string
         default: ""
       kind:
-        description: A check is built and goes nowhere. A beta or a stable is built with its version and waits for release
+        description: A check is built and goes nowhere. A trial is signed, for our own projectors alone. A beta or a stable is built with its version and waits for release
         required: true
         type: choice
-        options: [check, beta, stable]
+        options: [check, trial, beta, stable]
         default: check
       delivery:
         description: Only for a beta or a stable. as_allowed takes every way that is open for the model
@@ -29,7 +29,7 @@ run-name: ${{ inputs.kind }} ${{ inputs.repeat && format('repeat {0}', inputs.re
         options: [as_allowed, live, ota]
         default: as_allowed
       version:
-        description: auto, or for a stable its version such as 1.0.10. For a beta three numbers raise its x.y.z
+        description: auto, or for a stable its version such as 1.0.10. For a beta three numbers raise its x.y.z. For the second trial of a version trial2
         required: true
         type: string
         default: auto

@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The signed files of the image of a beta or a stable, which are packed into it. Makes the order for them, and lays it into LUMEN_HANDOVER, a folder that all computers
+# The signed files of the image of a trial, a beta or a stable, which are packed into it. Makes the order for them, and lays it into LUMEN_HANDOVER, a folder that all computers
 # here share. The computer with the keys is no runner and nobody here can call it: a person starts signer.jar there, and it takes the orders and brings the answers. If
 # the answer is there, the image is made with it, and the build holds each file to the public certificates. If not, the job ends: `Re-run failed jobs` finds the answer to the same
 # order later. So nobody waits on a runner. A check has no order and nothing to do here.

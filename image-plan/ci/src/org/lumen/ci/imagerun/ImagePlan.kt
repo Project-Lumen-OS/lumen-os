@@ -105,13 +105,17 @@ internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val
             form.delivery?.let { if (!held && ways.isNotEmpty() && it !in ways) add("delivery ${it.name.lowercase()} is not open for this model, only ${ways.joinToString(" ") { way -> way.name.lowercase() }}" + if (it == Way.LIVE) ", and $closed" else "") }
         }
         // An image says inside which release it is. Neutral inputs have a version too, but it means nothing.
-        val inside = if (inputs.rehearsal || facts == null || unbuildable.isNotEmpty()) null else inputs.version(id)
+        val known = !inputs.rehearsal && facts != null && unbuildable.isEmpty()
+        val inside = if (known && form.kind != Kind.TRIAL) inputs.version(id) else null
         fun other(fits: (String) -> Boolean, wanted: String) = if (inside == null || fits(inside)) emptyList() else listOf("registry.toml gives its image the version $inside, not $wanted")
         fun asked(kind: Kind) = form.version.takeIf { form.kind == kind }
         fun channel(kind: Kind) = channelReasons(releases, profile, kind, asked(kind), inside.takeIf { form.kind == kind && it != LOCAL })
         val beta = if (id in betas || never.isNotEmpty()) emptyList() else listOf("outside of the betas")
         val stable = if (id in admitted) emptyList() else listOf("no confirmed Stable policy")
+        // Nobody decides about a trial, and it goes nowhere. It only needs a version that it can try.
+        val trial = if (!known || form.kind != Kind.TRIAL) emptyList() else try { inputs.version(id); emptyList() } catch (refused: ImageRefused) { listOf(refused.message.orEmpty().removePrefix("BLOCKED: ")) }
         return Answer(profile, unbuildable, mapOf(
+            Kind.TRIAL to trial,
             Kind.BETA to never + beta + other({ name -> BetaName.read(name)?.within.let { it != null && it == (asked(Kind.BETA) ?: it) } }, asked(Kind.BETA)?.let { "a beta of $it" } ?: "a beta") + channel(Kind.BETA),
             Kind.STABLE to never + stable + other({ name -> asked(Kind.STABLE)?.let { name == "$it" } ?: (name != LOCAL && StableVersion.parse(name) != null) }, "${asked(Kind.STABLE) ?: "a stable"}") + channel(Kind.STABLE)), form.delivery?.let { ways.intersect(setOf(it)) } ?: ways)
     }
@@ -166,7 +170,7 @@ internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val 
  * only the supported models are taken, as these words say. Every other one is written down with its reason.
  */
 internal fun planImages(rules: Rules, form: ImageForm, given: ImageInputs, run: Run): ImagePlan {
-    val inputs = given.of(form.kind)
+    val inputs = given.of(form.kind, form.trial)
     val releases = inputs.releases(rules.planner.registry, form.kind)
     val answers = form.declared(rules.planner.registry).map { rules.answer(it, form, inputs, releases) }
     val (open, closed) = answers.partition { it.against(form.kind).isEmpty() }
@@ -180,8 +184,8 @@ internal fun planImages(rules: Rules, form: ImageForm, given: ImageInputs, run: 
         need(seen.assignments.size == 1, "no runner of the pool can hold ${one.model.id}: ${seen.blocked.singleOrNull()?.reason ?: seen.issue}")
     }
     fun said(answer: Answer, kind: Kind) = if (answer.unbuildable.isEmpty() && answer.unpublishable.getValue(kind).isEmpty()) "yes" else "no: " + answer.unpublishable.getValue(kind).joinToString(", ")
-    return ImagePlan(run, form.kind, form.version?.toString() ?: "auto", inputs.rehearsal, maxOf(1, inputs.slots), inputs.releasesSha256, open.map {
-        PlannedImage(it.model.id, it.model.capabilities.abi.system, inputs.models.getValue(it.model.id).base, it.model.capabilities.fs, if (form.kind == Kind.CHECK) emptySet() else it.ways,
+    return ImagePlan(run, form.kind, form.version?.toString() ?: if (form.kind == Kind.TRIAL) "trial${form.trial}" else "auto", inputs.rehearsal, maxOf(1, inputs.slots), inputs.releasesSha256, open.map {
+        PlannedImage(it.model.id, it.model.capabilities.abi.system, inputs.models.getValue(it.model.id).base, it.model.capabilities.fs, if (form.kind.goesOut) it.ways else emptySet(),
             said(it, Kind.BETA), said(it, Kind.STABLE), inputs.made(it.model.id))
     }, closed.associate { it.model.id to it.against(form.kind).distinct().joinToString(", ") })
 }

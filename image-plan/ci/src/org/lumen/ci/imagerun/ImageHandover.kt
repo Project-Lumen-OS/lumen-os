@@ -79,11 +79,11 @@ internal fun checkoutImage(planned: Planned, image: PlannedImage, common: Path):
     return listOf(IMAGE_CALL) + words(image)
 }
 
-private fun words(image: PlannedImage) = image.made.getValue("version").let { version -> listOf("-Pmodel=${image.model}") + if (Row.localVersion(version)) emptyList() else listOf("-PimageVersion=$version") }
+private fun words(image: PlannedImage) = image.made.getValue("version").let { version -> listOf("-Pmodel=${image.model}") + if (Row.checkingVersion(version)) emptyList() else listOf("-PimageVersion=$version") }
 
-/** The call before that one for a beta or a stable: which of its files need a signature. Null for a check, whose image is an unsigned one. signed.sh starts it. */
+/** The call before that one for a trial, a beta or a stable: which of its files need a signature. Null for a check, whose image is an unsigned one. signed.sh starts it. */
 internal fun orderCall(image: PlannedImage, neutral: Boolean): List<String>? = when {
-    Row.localVersion(image.made.getValue("version")) -> null
+    Row.checkingVersion(image.made.getValue("version")) -> null
     neutral -> listOf(":image-plan:imageStandIn", "-PimageModel=${image.model}", "-PimageOrder=yes")
     else -> listOf(ORDER_CALL) + words(image)
 }
@@ -129,7 +129,7 @@ private fun requireAnswer(image: PlannedImage, said: ImageAnswer, revision: Stri
     // Of a checkout the plan knows the name of the base alone. All images of one base are compared with each other later.
     fun later(fact: String, value: String?) = if (value != null && image.made[fact] == LATER) LATER else value
     requireMade(image, mapOf("base" to later("base", said.one(Row.BASE)?.singleOrNull()), "build" to later("build", said.one(Row.BUILD)?.singleOrNull()), "epoch" to epoch, "uuid" to uuid, "layer" to layer, "version" to version), "the answer names")
-    need((layer == "no" || Row.localVersion("$version")) == (said.one(Row.SIGNED) == null), "the answer is about an image ${if (said.one(Row.SIGNED) == null) "without signed files that has the version of a release" else "with signed files that is only a check"}")
+    need((layer == "no" || Row.checkingVersion("$version")) == (said.one(Row.SIGNED) == null), "the answer is about an image ${if (said.one(Row.SIGNED) == null) "without signed files that has the version of a release or a trial" else "with signed files that is only a check"}")
     need((layer == "no" || Row.localVersion("$version")) == (said.one(Row.RELEASE_CANDIDATE) == null), "the answer names a version of a release without its decision, or a decision without such a version")
     need(said.one(Row.LAYER_SOURCE_COMMIT)?.singleOrNull() == if (layer == "no" || Row.localVersion("$version")) null else revision, "the answer names another source commit than the one of these sources, or none for a release")
 }
@@ -142,7 +142,10 @@ internal fun standInAnswer(image: PlannedImage, seen: Seen, revision: String, so
     fun made(row: Row) = row.row(image.made.getValue(row.word).let { if (it == LATER) some[row] ?: it else it })
     return ImageAnswer(listOf(Row.IMAGE_SUMMARY.row(1), Row.NOTE.row(STAND_IN), Row.MODEL.row(image.model), Row.CONTAINER.row(image.container), Row.IMAGE.row(seen.sha256, seen.size),
         if (image.made["layer"] == "yes") Row.LAYER.row("neutral", "0".repeat(64)) else Row.LAYER.row(Row.NONE), Row.LAYER_VERSION.row(image.made.getValue("version"), "202601010000"),
-        made(Row.BASE), made(Row.EPOCH), made(Row.UUID), made(Row.BUILD)) + (if (Row.UUID in some) listOf(Row.UUID_SOURCE.row("neutral")) else emptyList()) + (if (image.made["layer"] != "yes" || Row.localVersion(image.made.getValue("version"))) emptyList() else listOf(Row.LAYER_SOURCE_COMMIT.row(revision), Row.SIGNED.row("0".repeat(64), "0".repeat(64)), Row.RELEASE_CANDIDATE.row("neutral"))) +
+        made(Row.BASE), made(Row.EPOCH), made(Row.UUID), made(Row.BUILD)) + (if (Row.UUID in some) listOf(Row.UUID_SOURCE.row("neutral")) else emptyList()) + image.made.getValue("version").let { version ->
+        val (signed, released) = (image.made["layer"] == "yes" && !Row.checkingVersion(version)) to (image.made["layer"] == "yes" && !Row.localVersion(version))
+        listOfNotNull(Row.LAYER_SOURCE_COMMIT.row(revision).takeIf { released }, Row.SIGNED.row("0".repeat(64), "0".repeat(64)).takeIf { signed }, Row.RELEASE_CANDIDATE.row("neutral").takeIf { released })
+    } +
         listOf(Row.AUTHORIZATION.row(Row.NOT_GRANTED))).text()
 }
 
@@ -275,7 +278,7 @@ internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false): 
     appendLine("### Lumen images: ${plan.kind.name.lowercase()}${if (plan.rehearsal) " (rehearsal)" else ""}")
     if (checked != null) appendLine("${done.size} of ${plan.images.size} built from `${plan.run.revision}`, ${plan.left.size} left out\n")
     // What an image may become is said before the build, and behind it only where somebody goes on from here to a release.
-    val may = checked == null || plan.kind != Kind.CHECK
+    val may = checked == null || plan.kind.goesOut
     val columns = (if (checked == null) listOf("image") else listOfNotNull("image", "state", "on".takeIf { !open }, "minutes", "tasks made / from cache", "SHA-256", "file".takeIf { !open })) + if (may) listOf("may be a beta", "may be a stable", "ways") else emptyList()
     fun line(cells: List<String>) = appendLine(cells.joinToString(" | ", "| ", " |"))
     line(columns)
@@ -290,9 +293,10 @@ internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false): 
         }.orEmpty()
         line(listOf(name) + built + if (may) listOf(image.beta, image.stable, image.ways.joinToString(" ") { it.name.lowercase() }.ifEmpty { "-" }) else emptyList())
     }
-    if (!plan.rehearsal) appendLine(if (plan.kind == Kind.CHECK) "\nEvery image is local and unsigned. Nothing here signs or publishes one." else "\nEvery image is packed with files that the computer with the keys has signed. Nothing here publishes one.")
+    if (!plan.rehearsal) appendLine(if (plan.kind == Kind.CHECK) "\nEvery image is local and unsigned. Nothing here signs or publishes one." else "\nEvery image is packed with files that the computer with the keys has signed. Nothing here publishes one." +
+        if (plan.kind == Kind.TRIAL) " A trial is for our own projectors and never released: `trialUpdate` makes the update for one of them, see docs/RELEASE.md." else "")
     checked?.waits?.takeIf { it.isNotEmpty() }?.let { appendLine("\n${it.size} of them wait for their signature: ${it.sorted().joinToString(" ")}. Start `signer.jar` on the computer with the keys, and then `Re-run failed jobs` here.") }
-    for (image in plan.images) image.made["version"]?.takeIf { it != "-" && !Row.localVersion(it) }?.let { appendLine("* ${image.model} has the version $it inside, as a candidate") }
+    for (image in plan.images) image.made["version"]?.takeIf { it != "-" && !Row.checkingVersion(it) }?.let { appendLine("* ${image.model} has the version $it inside, as a ${if (Row.localVersion(it)) "trial" else "candidate"}") }
     if (plan.left.isNotEmpty()) appendLine("\nLeft out:")
     for ((model, reason) in plan.left) appendLine("* $model: $reason")
 }

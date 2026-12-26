@@ -272,7 +272,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         need(checked.outcomes.outcome.status == Status.PASS, "not every image of the plan is there and right: ${checked.images.size} of ${planned.plan.images.size}. Nothing goes on from here")
         val file = checked.table.write(work.resolve("accepted/accepted.tsv"))
         for ((name, answer) in checked.answers) Files.copy(answer, file.resolveSibling("$name.tsv"))
-        if (planned.plan.kind != Kind.CHECK) for (page in listOf("summary.md", "public.md"))
+        if (planned.plan.kind.goesOut) for (page in listOf("summary.md", "public.md"))
             Files.writeString(work.resolve(page), "\nTo release these images, start `release` in the public repository with the word `${Approval.word(run.id, file)}`.\n", java.nio.file.StandardOpenOption.APPEND)
         say("IMAGE CHECK PASS images=${checked.images.size} published=nothing")
     }
@@ -285,7 +285,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
      */
     private fun stage(): List<String> {
         val stage = stageName()
-        need(planned.plan.kind != Kind.CHECK, "a check build is never released")
+        need(planned.plan.kind.goesOut, "a ${planned.plan.kind.name.lowercase()} build is never released")
         need(run.attempt == 1, "a stage is not repeated: it needs a new approval, start release again")
         val approval = Approval(env)
         val who = approval.by(stage, planned.plan.run.id, accepted)

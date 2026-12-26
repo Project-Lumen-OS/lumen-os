@@ -109,11 +109,12 @@ private fun formIsOne() {
     same(caller.defaults, ImageForm.defaults)
     fun words(name: String) = caller.fields.getValue(name)["options"]
     same(words("target"), Choice.words(registry))
-    same(words("kind"), listOf("check", "beta", "stable"))
+    same(words("kind"), listOf("check", "trial", "beta", "stable"))
     same(words("delivery"), ImageForm.ways.keys.toList())
     // Nobody starts an image by pressing the button alone, and nothing but a check is the default.
     refused("choose a model, a family, a brand or all") { read("""{"target":"choose"}""") }
     same(read("""{"models":"g0111"}"""), ImageForm(Choice.Model("g0111"), Kind.CHECK, null, null)) // so a fork needs only some of the fields
+    same(listOf("auto", "trial12").map { read(form("g0111", kind = "trial", version = it)) }, listOf(1, 12).map { ImageForm(Choice.Model("g0111"), Kind.TRIAL, null, null, trial = it) })
     // From the public button to the private one: the same images, and nothing of a list that may be behind there.
     for (asked in listOf(form("g0111"), form("all"), form("choose", models = "g0111 g0063"), form("family-titan", kind = "beta", delivery = "live"))) {
         val handed = ImageForm.handOn(asked, REVISION)
@@ -145,10 +146,12 @@ private fun formRefuses() {
         form("g0111", repeat = "77") to "repeat takes its images from the earlier run", form("choose", repeat = "last") to "repeat is the number", form("choose", repeat = "77") to "nobody gave the plan",
         good.replace("\"main\"", "\"--upload-pack=x\"") to "revision is main, a tag or a commit", good.replace("\"main\"", "\"a..b\"") to "revision is main, a tag or a commit",
         form("g0092") to "g0092 is excluded", form("g0118") to "g0118 runs the image of g0130, choose g0130", form("g0148") to "choose g0130",
-        form("g0111", kind = "live") to "Lumen Live is a way to deliver", form("g0111", kind = "test") to "kind is check, beta or stable", form("g0111", kind = "Beta") to "kind is check",
+        form("g0111", kind = "live") to "Lumen Live is a way to deliver", form("g0111", kind = "test") to "kind is check, trial, beta or stable", form("g0111", kind = "Beta") to "kind is check",
         form("g0111", delivery = "live") to "a check build is not delivered", form("g0111", kind = "beta", delivery = "usb") to "delivery is as_allowed, live, ota",
-        form("g0111", kind = "stable") to "a stable needs its version", form("g0111", kind = "stable", version = "1.0") to "version is auto or three numbers",
-        form("g0111", kind = "beta", version = "1.1.1-beta1") to "version is auto or three numbers", form("g0111", version = "1.0.10") to "only a stable takes a version",
+        form("g0111", kind = "stable") to "a stable needs its version", form("g0111", kind = "stable", version = "1.0") to "version is auto, three numbers",
+        form("g0111", kind = "beta", version = "1.1.1-beta1") to "version is auto, three numbers", form("g0111", version = "1.0.10") to "only a stable takes a version",
+        form("g0111", kind = "trial", version = "1.0.10") to "only a stable takes a version", form("g0111", kind = "beta", version = "trial2") to "only a trial has the number of a trial", form("g0111", kind = "trial", version = "trial0") to "version is auto",
+        form("g0111", kind = "trial", delivery = "live") to "a trial build is not delivered",
         good.replace("{", "{\"kind\":\"beta\",") to "each field once", good.replace("{", "{\"k\\u0069nd\":\"beta\",") to "each field once", good.replace("{", "{\"publish\":\"yes\",") to "other fields",
         good.replace("\"check\"", "true") to "kind is not a text", good + "x" to "not one flat object", "" to "empty or too long", "{}" to "choose a model")
     for ((raw, reason) in wrong) refused(reason) { read(raw) }
@@ -225,6 +228,13 @@ private fun answers() {
     refused("registry.toml gives its image the version 1.0.9, not 1.0.10") { says("stable", "1.0.9 neutral", number = "1.0.10") }
     check("g0111 has the version 1.0.10-beta4 inside, as a candidate" in report(says("beta", "1.0.10-beta4 neutral"), null) && "as a candidate" !in report(says("check"), null) && "local and unsigned" in report(says("check"), null) && "the computer with the keys has signed" in report(says("beta", "1.0.10-beta4 neutral"), null))
     refused("registry.toml allows 1.0.10-beta5 for g0111, and its next beta is 1.0.10-beta4") { says("beta", "1.0.10-beta5 neutral") }
+    // A trial tries the next beta before anybody has decided about it. It takes its number from nobody, and it cannot go out.
+    says("trial", number = "trial2").let { trial ->
+        same(trial.images.single().run { listOf(made["version"], beta, "$ways") } to trial.version, listOf("1.0.10-beta4-trial2", "yes", "[]") to "trial2")
+        check("g0111 has the version 1.0.10-beta4-trial2 inside, as a trial" in report(trial, null) && "never released" in report(trial, null))
+        same(ImagePlan.read(trial.table.write(place("plan-of-a-trial").resolve("plan.tsv")), look(work.resolve("plan-of-a-trial/plan.tsv")).sha256).kind, Kind.TRIAL)
+    }
+    refused("nothing of g0111 is out, and registry.toml allows no version that a trial could try") { planImages(Rules(allowing("g0111"), recipes, emptySet(), starts), read(form("g0111", "trial")), checkout(allowing("g0111"), recipes, emptyList()), run) }
     val real2 = recipesOf(module.resolve("layer"))
     check(real2["g0111"]?.run { base == "arm64" && uuid == null } == true && real2["g0058"]?.uuid != null && registry.profiles.keys.containsAll(real2.keys)) { "recipes of models that are not declared: ${real2.keys}" }
     val models = place("models").resolve("models.tsv")
@@ -418,6 +428,13 @@ private fun numbers() {
     refused("1.0.10 has the code 10010, and 10010 is known: an installed system would not see it. $RAISE 1.0.11") { next("g0058", play, "1.0.10", kind = Kind.STABLE) }
     same(next("g0058", play, "1.0.11") to next("g0058", play, "1.0.11", kind = Kind.STABLE), "1.0.11-beta1" to "1.0.11")
 
+    // What a trial tries: what registry.toml allows if that is not out yet, else the next beta, and behind a Stable or the 49th the first one of a higher number.
+    fun tried(model: String, out: List<KnownRelease>, allowed: String? = null) = "${triedVersion(out, registry.profiles.getValue(model), allowed)}"
+    same(tried("g0111", full.take(3)) to tried("g0111", full.take(3), "1.1.0-beta3"), "1.1.0-beta4" to "1.1.0-beta4")
+    same(tried("g0111", full.take(3), "1.2.0-beta1") to tried("g0111", emptyList(), "1.0.10-beta1"), "1.2.0-beta1" to "1.0.10-beta1")
+    same(tried("g0111", full) to tried("g0111", closed), "1.1.1-beta1" to "1.1.2-beta1")
+    same(tried("g0082", known("z9x-1.0.10", model = "g0082")) to tried("g0058", play), "1.0.12-beta1" to "1.0.11-beta1")
+
     // Two models in one start: the one at its last beta is left out with its reason, the other one goes on. A raised number is for both.
     val (first, second) = "g0100" to "g0111"
     val given = inputs("numbers-two", mapOf(first to "arm64", second to "arm64"), listOf(release("x50max-1.0.10-beta3", "g0100"), release("x50-1.1.0-beta49", "g0111")))
@@ -605,7 +622,7 @@ private fun handover() {
     }
     // A real image is made by the task image of the checkout, with properties that its script knows, and lies where that script leaves it.
     val planOf = { kind: String -> allowing("g0111", "1.0.10-beta1 neutral").let { by -> planImages(Rules(by, mapOf("g0111" to Recipe("arm64")), emptySet(), starts), read(form("g0111", kind)), checkout(by), run) } }
-    val calls = listOf("check", "beta").map { kind ->
+    val calls = listOf("check", "trial", "beta").map { kind ->
         val root = place("handed-checkout-$kind")
         val file = planOf(kind).table.write(root.resolve("plan.tsv"))
         val planned = Planned(ImagePlan.read(file, look(file).sha256), look(file).sha256)
@@ -613,9 +630,9 @@ private fun handover() {
         makeCommon(planned, "arm64", null, packages, root.resolve("common.tsv"))
         checkoutImage(planned, planned.plan.images.single(), root.resolve("common.tsv")) to orderCall(planned.plan.images.single(), neutral = false)
     }
-    // A check has no order. That of a beta is asked with the same words as its image, or the signed files would answer another order.
+    // A check has no order. That of a trial or a beta is asked with the same words as its image, or the signed files would answer another order.
     val words = listOf("-Pmodel=g0111")
-    same(calls, listOf(listOf(IMAGE_CALL) + words to null, (words + "-PimageVersion=1.0.10-beta1").let { listOf(IMAGE_CALL) + it to listOf(ORDER_CALL) + it }))
+    same(calls, listOf(listOf(IMAGE_CALL) + words to null) + listOf("1.0.10-beta1-trial1", "1.0.10-beta1").map { version -> (words + "-PimageVersion=$version").let { listOf(IMAGE_CALL) + it to listOf(ORDER_CALL) + it } })
     val script = Files.readString(module.resolve("gradle/images.gradle.kts"))
     for (name in (calls.last().first.drop(1) + "-PsignedFiles=x").map { it.substringBefore('=').removePrefix("-P") }) check("\"$name\"" in script) { "image does not know $name" }
     for (name in listOf(IMAGE_FILE, "summary.tsv", "differences.tsv", IMAGES.removePrefix("build/"))) check("\"$name\"" in script) { "image leaves no $name" }

@@ -16,6 +16,8 @@ internal fun Profile.codeOf(name: String): Int? = ReleaseVersion.read(name)?.let
 data class StableVersion(val major: Int, val minor: Int, val patch: Int) : Comparable<StableVersion> {
     override fun compareTo(other: StableVersion): Int = compareValuesBy(this, other, { it.major }, { it.minor }, { it.patch })
     override fun toString(): String = "$major.$minor.$patch"
+    /** The three numbers after these. A part of a version has two digits, see ReleaseVersion. */
+    val next: StableVersion get() = if (patch < 99) copy(patch = patch + 1) else if (minor < 99) StableVersion(major, minor + 1, 0) else StableVersion(major + 1, 0, 0)
 
     companion object {
         private val pattern = Regex("(0|[1-9][0-9]{0,5})[.](0|[1-9][0-9]{0,5})[.](0|[1-9][0-9]{0,5})")
