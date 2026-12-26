@@ -10,7 +10,7 @@ The Kotlin behind the workflows: the plan of a run, what one job hands to the ne
 | `lumen.sh` | does the steps of an approved job on the computers of the project: starts a form of the private repository, waits, starts again what has failed or has waited for a signature, shows the report. The only script that sees a secret |
 | `known.sh` | which versions of each model are out |
 | `checked.sh` | whether `check` of this commit ended well on `main`, and `thorough` for it, for a beta or a stable |
-| `src/.../imagerun/cases/` | the cases of `imageRunTest`, a file for each subject |
+| `src/org/lumen/ci/imagerun/cases/` | the cases of `imageRunTest`, a file for each subject |
 | `signed.sh` | the signed files of the images of a beta or a stable, or the questions for them |
 | `made.sh`, `approval.sh`, `before.sh` | what GitHub says about the run that made the images, about an approval, and about the stages before |
 | `release.sh` | the programs of a stage, behind the task `imageStage` |

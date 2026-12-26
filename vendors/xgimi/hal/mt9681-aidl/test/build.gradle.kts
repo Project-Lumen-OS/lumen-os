@@ -43,6 +43,8 @@
 //                    sys              UiRateTest: the 120 Hz of Lumen Home on the images that have it
 //                    Mt9681StartTest: what has to start before what; VendorRestartTest: the whole app over a vendor that starts again; Mt9681KeysTest,
 //                    Mt9681VoiceTest: the keys; ForeignModelTest: a start on another model; Mt9681UpdateTest: what the app of an older image left
+//                    RecentsActivityTest: the long press of Home; ProjectorRemoteHostTest: what of the remote module may lie over the picture, both under the cover for the eyes,
+//                    which is an app of its own here
 //                    Mt9681LiveMenusTest: the menu of every model of the family over the vendor, on each firmware: no row and no option is dead, and
 //                    the picture mode has one name on the card, in its list and on its page
 plugins {

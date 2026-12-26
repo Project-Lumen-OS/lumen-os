@@ -61,7 +61,12 @@ class PitestPlugin : Plugin<Project> {
         val main = p.extensions.getByType(SourceSetContainer::class.java).getByName(SourceSet.MAIN_SOURCE_SET_NAME)
         val stubs = p.fileTree("stubs").files.map { it.relativeTo(p.file("stubs")).invariantSeparatorsPath.removeSuffix(".java") }.toSet()
         val users = main.output.classesDirs.elements.map { folders -> AndroidUsers.of(folders.map { it.asFile }, stubs) }
-        p.tasks.named("pitest", PitestTask::class.java).configure { excludedClasses.addAll(users) }
+        // Without a word of the module PIT asks every class of the targets whether it is a test, and one that calls Android cannot even be looked at.
+        val tests = p.extensions.getByType(SourceSetContainer::class.java).getByName(SourceSet.TEST_SOURCE_SET_NAME).output.classesDirs.elements
+        p.tasks.named("pitest", PitestTask::class.java).configure {
+            excludedClasses.addAll(users)
+            if (!pit.targetTests.isPresent) targetTests.set(tests.zip(pit.targetClasses) { folders, targets -> AndroidUsers.classes(folders.map { it.asFile }, targets) })
+        }
         val eq = File(p.projectDir, "pit-equivalents.tsv")
         p.tasks.register("pitCheck", MutantCheck::class.java) {
             group = "verification"
@@ -79,6 +84,13 @@ class PitestPlugin : Plugin<Project> {
 /** The classes that name Android in their code. PIT runs the plain tests, and those never come to such a class. One that calls only what the module has a stand-in for is asked as well. */
 internal object AndroidUsers {
     private val name = Regex("android/\\w+(?:/\\w+)*")
+
+    /** The classes below [folders] whose names fit one of [globs]. */
+    fun classes(folders: List<File>, globs: Set<String>): Set<String> {
+        val forms = globs.map { glob -> Regex(glob.split('*').joinToString(".*") { Regex.escape(it) }) }
+        return folders.flatMap { folder -> folder.walkTopDown().filter { it.extension == "class" }.map { it.relativeTo(folder).invariantSeparatorsPath.removeSuffix(".class").replace('/', '.') } }
+            .filter { name -> forms.any { it.matches(name) } }.toSet()
+    }
 
     /** Of the compiled classes below [folders], as PIT takes them: each with those inside of it. */
     fun of(folders: List<File>, stubs: Set<String>): Set<String> = folders.flatMap { folder ->

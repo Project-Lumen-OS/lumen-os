@@ -32,7 +32,6 @@
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    KeyOrderTest: which key does what on every projector, and what may stop it first; AppTest: the one process of every
 //                    projector app, from its start to the display and the language
-//                    ProjectorRemoteHostTest: what of the remote module may lie over the picture, and who hears of a remote
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    HudSwitchTest: the switch of the module Picture HUD, from its row to the line over the picture
 //                    MotorThreadTest: the motor of a held key on a clock that the test moves: every way it stops, and when a lost stop is given up;
@@ -45,7 +44,7 @@
 //                    dream/ScreensaverTest, ScreensaverRowsTest: a night with a screensaver on any projector and its rows; IdleTimeTest: the
 //                    time until it after an update, and whose choice it was
 //                    StatsJobTest: the statistics go once a day where the updater sends them too
-//                    RecentsActivityTest: the long press of Home; HomeRowsTest: the home screen and the recent apps in the menu; CastOffTest:
+//                    HomeRowsTest: the home screen and the recent apps in the menu; CastOffTest:
 //                    Google's Cast receiver
 // What an adapter alone does has its tests beside the adapter (vendors/<maker>/hal/<interface>/test).
 plugins {
