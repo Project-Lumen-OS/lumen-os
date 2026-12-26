@@ -36,6 +36,7 @@ class ShellTestPlugin : Plugin<Project> {
         }
         val workers = p.gradle.startParameter.maxWorkerCount
         val room = HostRoom.of(p)
+        val shell = Needs.program("mksh", System.getenv("PATH").orEmpty())?.path
         p.tasks.withType(Test::class.java).configureEach {
             jvmArgumentProviders.add(tree)
             // The tests wait for the programs that they start, so some of them run beside each other.
@@ -44,7 +45,8 @@ class ShellTestPlugin : Plugin<Project> {
             systemProperty("junit.jupiter.execution.parallel.config.strategy", "fixed")
             jvmArgumentProviders.add { listOf("-Djunit.jupiter.execution.parallel.config.fixed.parallelism=${(workers / 2).coerceIn(1, 8)}") }
             // the shell, awk, sed and the compiler of this computer have their part in the answer
-            inputs.property("shell", Needs.program("mksh", System.getenv("PATH").orEmpty())?.path).optional(true)
+            inputs.property("shell", shell).optional(true)
+            doFirst { println("the scripts run with ${shell ?: "sh, because this computer has no mksh, the shell of Android"}") }
             @Suppress("UNCHECKED_CAST") inputs.property("computer", p.rootProject.extensions.extraProperties["computer"] as Provider<String>).optional(true)
             systemProperty("lumen.complete", p.providers.gradleProperty("suitesComplete").getOrElse("false"))
             environment("LANG", "C.UTF-8")
