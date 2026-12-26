@@ -76,6 +76,10 @@ abstract class AppReports : AppQuestion() {
 
     companion object {
         const val TASK = "appReports"
+        private val places = listOf("apps/", "devices/", "keys/public/", "vendors/")
+
+        /** Whether a change of [path] can change a report. */
+        fun asks(path: String): Boolean = path.startsWith("image-plan/src/main/") || places.any(path::startsWith) && !path.endsWith(".java") && !path.endsWith(".md") && "/test/" !in path
 
         fun register(p: Project, out: File) = p.tasks.register(TASK, AppReports::class.java) {
             models.set(File(out, "app-reports/models"))

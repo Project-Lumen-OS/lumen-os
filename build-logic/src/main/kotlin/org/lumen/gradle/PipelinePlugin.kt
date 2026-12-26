@@ -64,19 +64,29 @@ class PipelinePlugin : Plugin<Project> {
         }
         p.tasks.register("storeModules", StoreModules::class.java) {
             group = GROUP
-            description = "Build and test the modules of Lumen Store (the repository lumen-modules) with the shared parts of this tree, as its last commit has them. " +
+            description = "Build and test the modules of Lumen Store (the repository lumen-modules) with the shared parts of this tree. " +
                 "-PlumenModules=<checkout> takes a checkout of this computer, -PmodulesBranch=<branch> a branch, if there is one. It needs an Android SDK."
             root.set(p.rootDir)
             place.set(File(out, "lumen-modules"))
             checkout.set(p.providers.gradleProperty("lumenModules"))
             branch.set(p.providers.gradleProperty("modulesBranch"))
         }
-        // every module's check joins it (HostTestPlugin, KotlinCliPlugin)
+        val affected = p.tasks.register("affected", AffectedReport::class.java) {
+            group = GROUP
+            description = "Which modules and packages the change since the commit -Psince can break. Without it all of them."
+            page.set(File(out, "affected.md"))
+        }
+        fun asked(module: Project) = module.path in Affected.of(p).modules
+        // every module's check joins it (HostTestPlugin, KotlinPlugin)
         p.tasks.register("moduleTests") {
             group = "verification"
-            description = "check of every Gradle module: its JUnit and Robolectric tests. -Pshard=1/3: the first of three parts"
-            // Whatever has tests has one of the two plugins. image-plan has checks of its own.
-            dependsOn(Shards.of(p, Shards.TESTS) { module -> module.tasks.named("check").takeIf { module.plugins.hasPlugin(HostTestPlugin::class.java) || module.plugins.hasPlugin(KotlinPlugin::class.java) } })
+            description = "check of every Gradle module: its JUnit and Robolectric tests. -Psince=<commit>: of those that the change since then touches. -Pshard=1/3: the first of three parts"
+            dependsOn(affected, Shards.of(p, Shards.TESTS) { module -> if (module in Affected.modules(p) && asked(module)) module.tasks.named("check") else null })
+        }
+        p.tasks.register("packages") {
+            group = "verification"
+            description = "Every package of every app, for the images and for the Store, or with -Psince=<commit> none of them if the change since then touches no app"
+            dependsOn(affected, p.provider { if (Affected.of(p).apps) listOf("fetchInputs", ":image-plan:apps", ":image-plan:storeApps") else emptyList() })
         }
         p.tasks.register("mutants") {
             group = "verification"

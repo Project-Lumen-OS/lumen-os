@@ -9,15 +9,13 @@ import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
-import org.gradle.work.DisableCachingByDefault
+import org.gradle.api.tasks.UntrackedTask
 
 /**
- * `storeModules`: whether the modules of Lumen Store still work with what this tree has. They live in a repository of their own with a copy of the
- * shared parts, so nothing here compiles them. This task lays the shared parts of the last commit of this tree into a copy of that repository, and
- * builds and tests all modules there, with the same command as its own checks. When this tree has the shared parts as lumen-modules has them already, it says so after
- * a few seconds.
+ * `storeModules`: whether the modules of Lumen Store still work with what this tree has. They live in a repository of their own that names one commit of this one, so nothing here compiles them. This task
+ * builds and tests all modules there with this tree instead, with the same command as its own checks. When no shared part is another one since that commit, it says so after a few seconds.
  */
-@DisableCachingByDefault(because = "it asks another repository")
+@UntrackedTask(because = "it asks another repository")
 abstract class StoreModules : DefaultTask() {
     @get:Internal abstract val root: Property<File>
     @get:Internal abstract val place: Property<File>
@@ -25,8 +23,6 @@ abstract class StoreModules : DefaultTask() {
     @get:Input @get:Optional abstract val checkout: Property<String>
     /** A branch of lumen-modules that follows this change. Without such a branch it is main. */
     @get:Input @get:Optional abstract val branch: Property<String>
-
-    init { outputs.upToDateWhen { false } }
 
     @TaskAction
     fun check() {
@@ -44,15 +40,16 @@ abstract class StoreModules : DefaultTask() {
         need(there, "git", "checkout", "-q", "--detach", "--force", "FETCH_HEAD")
         need(there, "git", "clean", "-fdq", "-e", "build", "-e", ".gradle")
         logger.lifecycle("lumen-modules $ref of $from")
-        need(there, "./gradlew", "--no-daemon", "--console=plain", "--quiet", "syncSdk", "-PlumenOs=${root.get()}")
-        // the commit of this tree is a new one each time, and says nothing about the files
-        need(there, "git", "add", "-A")
-        if (run(there, listOf("git", "diff", "--cached", "--quiet", "HEAD", "--", ".", ":(exclude)MIRROR.tsv"), quiet = true) == 0) {
-            logger.lifecycle("The shared parts are those that lumen-modules has.")
+        // the commit that lumen-modules is built with. When nothing that a module can take is another one since, there is nothing to ask
+        val pinned = File(there, "gradle.properties").readLines().firstOrNull { it.startsWith("lumenOsCommit=") }?.substringAfter('=')?.trim()
+            ?: throw GradleException("gradle.properties of lumen-modules $ref names no lumenOsCommit")
+        val here = root.get()
+        val known = run(here, listOf("git", "cat-file", "-e", "$pinned^{commit}"), quiet = true) == 0 || run(here, listOf("git", "fetch", "-q", "--depth", "1", LUMEN_OS, pinned), quiet = true) == 0
+        if (known && run(here, listOf("git", "diff", "--quiet", pinned, "--", "apps/core", "vendors/xgimi/modules/lumen-hdr-mt9681", ":(exclude,glob)**/test/**"), quiet = true) == 0) {
+            logger.lifecycle("The shared parts are those that lumen-modules is built with.")
             return
         }
-        need(there, "git", "--no-pager", "diff", "--cached", "--stat", "HEAD")
-        need(there, "./gradlew", "--no-daemon", "--console=plain", "--continue", "assemble", "check",
+        need(there, "./gradlew", "--no-daemon", "--console=plain", "--continue", "assemble", "check", "-PlumenOs=$here",
             why = "A module of the Store does not work with this tree. Either this change leaves what a published module uses as it is, or lumen-modules follows it on a branch of the same name")
     }
 
@@ -70,5 +67,6 @@ abstract class StoreModules : DefaultTask() {
 
     companion object {
         const val URL = "https://github.com/Project-Lumen-OS/lumen-modules.git"
+        const val LUMEN_OS = "https://github.com/Project-Lumen-OS/lumen-os.git"
     }
 }
