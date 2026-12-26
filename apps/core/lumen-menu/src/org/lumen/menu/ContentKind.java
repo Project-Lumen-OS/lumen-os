@@ -6,17 +6,17 @@ package org.lumen.menu;
  * (PictureUtils.getCurSourceType: DOLBY, IMAX, HdrVivid, Filmmaker, HDR10, HDR, SDR). A profile option with a
  * {@code support} list is offered only for these kinds ({@link SignalRule}).
  */
-public enum Signal {
+public enum ContentKind {
     SDR("sdr"), HDR("hdr"), HDR10("hdr10"), DOLBY("dolby"), HDR_VIVID("hdr_vivid"), IMAX("imax"), FILMMAKER("filmmaker");
 
 
     public final String token;
 
-    Signal(String token) { this.token = token; }
+    ContentKind(String token) { this.token = token; }
 
     /** The kind named by a profile token, or null. */
-    public static Signal of(String token) {
-        for (Signal s : values()) if (s.token.equals(token)) return s;
+    public static ContentKind of(String token) {
+        for (ContentKind s : values()) if (s.token.equals(token)) return s;
         return null;
     }
 
@@ -25,7 +25,7 @@ public enum Signal {
      * = HDR, else SDR. Null when nothing was read. Filmmaker needs a read no adapter makes yet: such content counts as
      * its HDR kind; IMAX Enhanced content: {@link #of(HdrFormat, boolean)}.
      */
-    public static Signal ofHdrType(Integer hdrType) {
+    public static ContentKind ofHdrType(Integer hdrType) {
         HdrFormat f = HdrFormat.ofHdrType(hdrType);                  // one table of the vendor values
         return f == null ? null : f.kind;
     }
@@ -34,7 +34,7 @@ public enum Signal {
      * The kind for a getHdrType read and the stock IMAX Enhanced content flag (getExtDecInfo "format&amp;isimax" = 1), in
      * the stock order of PictureUtils.getCurSourceType: Dolby Vision first, then IMAX Enhanced, then the HDR kind.
      */
-    public static Signal of(HdrFormat f, boolean imax) {
+    public static ContentKind of(HdrFormat f, boolean imax) {
         if (f != null && f.kind == DOLBY) return DOLBY;
         if (imax) return IMAX;
         return f == null ? null : f.kind;

@@ -12,14 +12,14 @@ final class HdrFormatTest {
     @Test void whatTheVendorsNumbersMean() {
         // every vendor value of every model (Z9X / Play 6 IGmpf 620, HB / X50 family GmTvManager 78)
         Object[][] table = {
-                {null, null, null}, {-1, null, null}, {0, HdrFormat.SDR, Signal.SDR}, {1, HdrFormat.HDR10, Signal.HDR10},
-                {2, HdrFormat.DOLBY_VISION, Signal.DOLBY}, {3, HdrFormat.HDR, Signal.HDR}, {4, HdrFormat.HLG, Signal.HDR},
-                {5, HdrFormat.HDR10_PLUS, Signal.HDR}, {6, HdrFormat.HDR_VIVID, Signal.HDR_VIVID}, {7, HdrFormat.HDR, Signal.HDR},
+                {null, null, null}, {-1, null, null}, {0, HdrFormat.SDR, ContentKind.SDR}, {1, HdrFormat.HDR10, ContentKind.HDR10},
+                {2, HdrFormat.DOLBY_VISION, ContentKind.DOLBY}, {3, HdrFormat.HDR, ContentKind.HDR}, {4, HdrFormat.HLG, ContentKind.HDR},
+                {5, HdrFormat.HDR10_PLUS, ContentKind.HDR}, {6, HdrFormat.HDR_VIVID, ContentKind.HDR_VIVID}, {7, HdrFormat.HDR, ContentKind.HDR},
         };
         for (Object[] r : table) {
             Integer t = (Integer) r[0];
             assertWithMessage("format of " + t).that(HdrFormat.ofHdrType(t)).isEqualTo(r[1]);
-            assertWithMessage("kind of " + t).that(Signal.ofHdrType(t)).isEqualTo(r[2]);
+            assertWithMessage("kind of " + t).that(ContentKind.ofHdrType(t)).isEqualTo(r[2]);
         }
     }
 

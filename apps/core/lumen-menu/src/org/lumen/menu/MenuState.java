@@ -29,7 +29,7 @@ public final class MenuState {
     private final Set<String> disabled;
     private final Set<String> greyed;
     private final Map<String, Integer> tops;
-    private final Signal signal;
+    private final ContentKind signal;
     private final HdrFormat format;
     private final Object source;
 
@@ -108,7 +108,7 @@ public final class MenuState {
     public Integer top(FeatureId feature) { return tops.get(key(feature)); }
 
     /** The kind of content on screen ({@link SignalRule}), or null when the device did not read it. */
-    public Signal signal() { return signal; }
+    public ContentKind signal() { return signal; }
 
     /** The signal format the picture page names (SDR, HDR10, HDR10+, HLG, Dolby Vision, HDR Vivid), or null when not read. */
     public HdrFormat format() { return format; }
@@ -144,7 +144,7 @@ public final class MenuState {
         private final TreeSet<String> disabled = new TreeSet<>();
         private final TreeSet<String> greyed = new TreeSet<>();
         private final TreeMap<String, Integer> tops = new TreeMap<>();
-        private Signal signal;
+        private ContentKind signal;
         private HdrFormat format;
         private Object source;
 
@@ -212,7 +212,7 @@ public final class MenuState {
         }
 
         /** The kind of content on screen (null: not read). */
-        public Builder signal(Signal s) {
+        public Builder signal(ContentKind s) {
             signal = s;
             return this;
         }
@@ -228,9 +228,9 @@ public final class MenuState {
             return hdr(f, false);
         }
 
-        /** One getHdrType read and the IMAX Enhanced content flag: the format the page names, the kind of Signal.of. */
+        /** One getHdrType read and the IMAX Enhanced content flag: the format the page names, the kind of ContentKind.of. */
         public Builder hdr(HdrFormat f, boolean imax) {
-            return format(f).signal(Signal.of(f, imax));
+            return format(f).signal(ContentKind.of(f, imax));
         }
 
         /** Everything {@code part} names on top of what is here: only that changes, its hidden and disabled rows are added. */

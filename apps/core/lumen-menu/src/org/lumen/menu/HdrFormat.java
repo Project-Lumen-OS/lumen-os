@@ -9,9 +9,9 @@ package org.lumen.menu;
  * 2 Dolby Vision, 4 HLG, 5 HDR10+, 6 HDR Vivid, another value above 0 = HDR. Plain Java.
  */
 public enum HdrFormat {
-    SDR("lumen_m_fmt_sdr", Signal.SDR), HDR("lumen_m_fmt_other", Signal.HDR), HDR10("lumen_m_fmt_hdr10", Signal.HDR10),
-    HDR10_PLUS("lumen_m_fmt_hdr10_plus", Signal.HDR), HLG("lumen_m_fmt_hlg", Signal.HDR),
-    DOLBY_VISION("lumen_m_fmt_dolby", Signal.DOLBY), HDR_VIVID("lumen_m_fmt_vivid", Signal.HDR_VIVID);
+    SDR("lumen_m_fmt_sdr", ContentKind.SDR), HDR("lumen_m_fmt_other", ContentKind.HDR), HDR10("lumen_m_fmt_hdr10", ContentKind.HDR10),
+    HDR10_PLUS("lumen_m_fmt_hdr10_plus", ContentKind.HDR), HLG("lumen_m_fmt_hlg", ContentKind.HDR),
+    DOLBY_VISION("lumen_m_fmt_dolby", ContentKind.DOLBY), HDR_VIVID("lumen_m_fmt_vivid", ContentKind.HDR_VIVID);
 
     /** Vendor getHdrType values (stock PictureUtils). */
     static final int TYPE_SDR = 0, TYPE_HDR10 = 1, TYPE_DOLBY = 2, TYPE_HLG = 4, TYPE_HDR10_PLUS = 5, TYPE_VIVID = 6;
@@ -19,9 +19,9 @@ public enum HdrFormat {
     /** String resource name of the label (lumen-menu, the same proper name in every language). */
     public final String label;
     /** The content kind of the profile's support lists (SignalRule): HLG and HDR10+ count as HDR, as on stock. */
-    public final Signal kind;
+    public final ContentKind kind;
 
-    HdrFormat(String label, Signal kind) {
+    HdrFormat(String label, ContentKind kind) {
         this.label = label;
         this.kind = kind;
     }

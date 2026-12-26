@@ -328,8 +328,8 @@ final class StockPagesTest {
     }
 
     // ------------------------------------------------------------------ the picture modes for each kind of content
-    private static final Map<String, Signal> KINDS = Map.of("SDR", Signal.SDR, "HDR", Signal.HDR, "HDR10", Signal.HDR10, "DOLBY", Signal.DOLBY, "HdrVivid", Signal.HDR_VIVID,
-            "IMAX", Signal.IMAX, "Filmmaker", Signal.FILMMAKER);
+    private static final Map<String, ContentKind> KINDS = Map.of("SDR", ContentKind.SDR, "HDR", ContentKind.HDR, "HDR10", ContentKind.HDR10, "DOLBY", ContentKind.DOLBY, "HdrVivid", ContentKind.HDR_VIVID,
+            "IMAX", ContentKind.IMAX, "Filmmaker", ContentKind.FILMMAKER);
 
     /**
      * Modes that Lumen leaves out on purpose. The stock of the X50 asks before Performance and has a switch for Boost there, and the MIRA says

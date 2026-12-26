@@ -26,7 +26,7 @@ public final class SignalRule {
     public static Set<String> greyed(MenuProfile profile, FeatureId feature, MenuState state) {
         if (profile == null) return Collections.emptySet();
         boolean bySignal = profile.hasSupport(feature);
-        Signal now = state == null || state.signal() == null ? Signal.SDR : state.signal();
+        ContentKind now = state == null || state.signal() == null ? ContentKind.SDR : state.signal();
         String current = state == null ? null : state.get(feature);
         Set<String> out = new LinkedHashSet<>();
         for (String o : listed(profile, feature, state)) {
@@ -37,8 +37,8 @@ public final class SignalRule {
     }
 
     /** Is an option with this support list (empty: none listed) offered for {@code now}? */
-    static boolean offered(List<Signal> support, Signal now) {
-        return support.isEmpty() ? now != Signal.DOLBY : support.contains(now);
+    static boolean offered(List<ContentKind> support, ContentKind now) {
+        return support.isEmpty() ? now != ContentKind.DOLBY : support.contains(now);
     }
 
     /** The options the menu lists now: the device's runtime list (user picture modes included), else the profile's. */

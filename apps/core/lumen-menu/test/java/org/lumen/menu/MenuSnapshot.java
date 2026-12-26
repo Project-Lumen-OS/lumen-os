@@ -113,10 +113,10 @@ final class MenuSnapshot {
     private static String support(MenuProfile p, FeatureId f) {
         StringBuilder b = new StringBuilder();
         for (String o : p.options(f)) {
-            List<Signal> on = p.support(f, o);
+            List<ContentKind> on = p.support(f, o);
             if (on.isEmpty()) continue;
             b.append(b.length() == 0 ? " " : ", ").append(o).append(" for");
-            for (Signal s : on) b.append(' ').append(s.token);
+            for (ContentKind s : on) b.append(' ').append(s.token);
         }
         return b.toString();
     }

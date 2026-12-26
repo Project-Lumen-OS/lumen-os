@@ -321,7 +321,7 @@ final class PictureSettingsRuleTest {
         for (String model : models) {
             MenuProfile menu = Model.of(model).menu;
             assertWithMessage(model + " offers Colour accuracy for SDR, HDR and HDR10 as the stock support list")
-                    .that(new HashSet<>(menu.support(FeatureId.PICTURE_MODE, "color_accuracy")).equals(EnumSet.of(Signal.SDR, Signal.HDR, Signal.HDR10))).isTrue();
+                    .that(new HashSet<>(menu.support(FeatureId.PICTURE_MODE, "color_accuracy")).equals(EnumSet.of(ContentKind.SDR, ContentKind.HDR, ContentKind.HDR10))).isTrue();
             PictureSettingsRule.Layout l = "g0082".equals(model) ? PictureSettingsRule.BASIC_AND_PRO
                     : PictureSettingsRule.ONE_PAGE;
             int rows = 0;

@@ -419,15 +419,15 @@ public final class MenuProfile {
      * A choice's {@code support}: option -&gt; the kinds of content it is offered for (stock tree {@code support} lists);
      * an option left out is offered for every kind.
      */
-    private Map<String, List<Signal>> readSupport(FeatureId id, List<String> opts, Object o) {
-        Map<String, List<Signal>> out = new LinkedHashMap<>();
+    private Map<String, List<ContentKind>> readSupport(FeatureId id, List<String> opts, Object o) {
+        Map<String, List<ContentKind>> out = new LinkedHashMap<>();
         if (!(o instanceof Map) || ((Map<?, ?>) o).isEmpty()) { problem(id + ".support must be a non-empty object"); return out; }
         for (Map.Entry<?, ?> e : ((Map<?, ?>) o).entrySet()) {
             String opt = String.valueOf(e.getKey());
             if (!opts.contains(opt)) problem(id + ".support: " + opt + " is not one of the options");
-            List<Signal> on = new ArrayList<>();
+            List<ContentKind> on = new ArrayList<>();
             for (String t : tokens(e.getValue(), id + ".support." + opt)) {
-                Signal s = Signal.of(t);
+                ContentKind s = ContentKind.of(t);
                 if (s == null) problem(id + ".support." + opt + ": unknown content " + t);
                 else on.add(s);
             }
@@ -527,15 +527,15 @@ public final class MenuProfile {
     }
 
     /** The kinds of content {@code option} is offered for; empty = every kind. */
-    public List<Signal> support(FeatureId feature, String option) {
-        List<Signal> l = supportOf(feature).get(option);
+    public List<ContentKind> support(FeatureId feature, String option) {
+        List<ContentKind> l = supportOf(feature).get(option);
         return l == null ? Collections.emptyList() : l;
     }
 
     @SuppressWarnings("unchecked")
-    private Map<String, List<Signal>> supportOf(FeatureId feature) {
+    private Map<String, List<ContentKind>> supportOf(FeatureId feature) {
         Object o = has(feature) ? features.get(feature).get("support") : null;
-        return o instanceof Map ? (Map<String, List<Signal>>) o : Collections.emptyMap();
+        return o instanceof Map ? (Map<String, List<ContentKind>>) o : Collections.emptyMap();
     }
 
     public int number(FeatureId feature, String key, int fallback) {

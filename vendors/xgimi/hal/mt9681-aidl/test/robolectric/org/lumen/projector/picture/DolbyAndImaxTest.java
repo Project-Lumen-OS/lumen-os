@@ -17,7 +17,7 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
-import org.lumen.menu.Signal;
+import org.lumen.menu.ContentKind;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.HalThread;
@@ -43,7 +43,7 @@ public final class DolbyAndImaxTest extends Mt9681Evening {
             pictureMode(OWN_ID_OF_DOLBY);
             MenuState now = read();
             assertWithMessage(m).that(now.get(MODE)).isEqualTo("dv_bright");
-            assertWithMessage(m).that(now.signal()).isEqualTo(Signal.DOLBY);
+            assertWithMessage(m).that(now.signal()).isEqualTo(ContentKind.DOLBY);
             assertWithMessage(m).that(now.format()).isEqualTo(HdrFormat.DOLBY_VISION);
             Result r = choose(MODE, "dv_dark");
             assertWithMessage(m).that(r.after.get(MODE)).isEqualTo("dv_dark");
@@ -80,14 +80,14 @@ public final class DolbyAndImaxTest extends Mt9681Evening {
             for (int hdr : new int[] {HDR10, SDR}) {
                 content(hdr);
                 MenuState now = read();
-                assertWithMessage(m + hdr).that(now.signal() == Signal.IMAX).isEqualTo(mode);
+                assertWithMessage(m + hdr).that(now.signal() == ContentKind.IMAX).isEqualTo(mode);
                 if (hdr == HDR10) assertWithMessage(m).that(now.format()).isEqualTo(HdrFormat.HDR10);
             }
             content(DOLBY);
-            assertWithMessage(m).that(read().signal()).isEqualTo(Signal.DOLBY);
+            assertWithMessage(m).that(read().signal()).isEqualTo(ContentKind.DOLBY);
             FakeVendor.answers(IMAX_FLAG, 0);
             content(HDR10);
-            assertWithMessage(m).that(read().signal()).isEqualTo(Signal.HDR10);
+            assertWithMessage(m).that(read().signal()).isEqualTo(ContentKind.HDR10);
         }
     }
 
