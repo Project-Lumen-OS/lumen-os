@@ -88,6 +88,12 @@ public interface Projector {
         @Override public String toString() { return kind + (reason == null ? "" : " " + reason) + (now == null ? "" : ", reads " + now); }
     }
 
+    /**
+     * The projector answers now. False: its app is starting again or did not answer, so nothing that is asked of it is known, and no
+     * answer of the calls below stands for one.
+     */
+    default boolean ready() { return true; }
+
     /** Model code, marketing name, device name and Lumen build of this unit. */
     Map<String, String> info();
 

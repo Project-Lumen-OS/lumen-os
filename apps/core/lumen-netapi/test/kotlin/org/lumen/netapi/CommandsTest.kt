@@ -372,7 +372,7 @@ class CommandsTest {
         p.feats.clear()
         p.vol = intArrayOf(0, 0)
         val body = call("GET", "/v1/capabilities").body
-        assertThat(body).contains("\"commands\":[\"power/on\",\"power/standby\",\"input/home\",\"input/hdmi1\",\"input/hdmi2\",\"volume/up\",\"volume/down\",\"volume/mute\",\"volume/unmute\",\"volume/0\"]")
+        assertThat(body).contains("\"commands\":[\"power/on\",\"power/standby\",\"input/home\",\"input/hdmi1\",\"input/hdmi2\",\"volume/up\",\"volume/down\",\"volume/mute\",\"volume/unmute\"]")
         assertThat(body).contains("\"motors\":[]")
     }
 

@@ -31,7 +31,12 @@ class FakeProjector : Projector {
     override fun features() = feats
     /** How often the full device read ran (GET /v1/state does it, GET /v1/status must not). */
     var reads = 0
+    /** What it has and does not say. */
+    val unread = linkedSetOf<String>()
+    var ready = true
+    override fun ready() = ready
     override fun read(): Map<String, String> { reads++; return values }
+    override fun reading(): Projector.Reading = Projector.Reading(read(), unread)
     override fun set(id: String, value: String): Projector.Outcome { calls += "set $id $value"; return outcome }
     override fun run(id: String): Projector.Outcome { calls += "run $id"; return outcome }
     override fun open(id: String): Projector.Outcome { calls += "open $id"; return outcome }

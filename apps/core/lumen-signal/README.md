@@ -59,7 +59,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 - Who has the keys (`OkHold.shown`): the gear key's quick menu can open over the full panel, and its OK
   must not switch the panel's option. So the full panel acts only with
   its own window focus, and the small card acts on no key while any window of this app has the focus (every panel of
-  the shared `OverlayHost` and every activity of the app report their focus to `KeyHook.windowFocus`): over the quick
+  the shared `OverlayHost` and every activity of the app report their focus to `KeyFocus.window`): over the quick
   menu, a keystone page or the Remote buttons screen OK and BACK are theirs, held or not. The long press timer never
   runs before the filter saw the press (`OkHold.timerAt`): a busy main loop cannot turn a short press into a held one.
 - The small card always shows one quiet hint line with the remote's keys as icons: "Hold: (OK) details (Back) hide"

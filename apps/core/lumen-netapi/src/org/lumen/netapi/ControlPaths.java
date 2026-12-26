@@ -12,6 +12,7 @@ import static org.lumen.netapi.Answers.badValue;
 import static org.lumen.netapi.Answers.bool;
 import static org.lumen.netapi.Answers.failed;
 import static org.lumen.netapi.Answers.need;
+import static org.lumen.netapi.Answers.notReady;
 import static org.lumen.netapi.Answers.notSupported;
 import static org.lumen.netapi.Answers.number;
 import static org.lumen.netapi.Answers.ok;
@@ -37,7 +38,11 @@ final class ControlPaths {
         this.projector = projector;
     }
 
-    String power() { return projector.awake() ? ON : STANDBY; }
+    /** Only a projector that answers is on or in standby. */
+    String power() throws Http.Bad {
+        if (!projector.ready()) throw notReady("the projector");
+        return projector.awake() ? ON : STANDBY;
+    }
 
     Http.Response power(Map<String, Object> body) throws Http.Bad {
         String want = text(need(body, "power"));
@@ -92,17 +97,22 @@ final class ControlPaths {
         return outcome(projector.input(id), new Json.Obj().put("input", id));
     }
 
+    /** The level and its top, left out while they are not known: no silence is made of them. */
     Json.Obj volume() {
         int[] v = projector.volume();
-        return new Json.Obj().put("volume", v[1]).put("max", v[0]).put("mute", projector.muted());
+        Json.Obj o = new Json.Obj();
+        if (v[0] > 0) o.put("volume", v[1]).put("max", v[0]);
+        return o.put("mute", projector.muted());
     }
 
     Http.Response volume(Map<String, Object> body) throws Http.Bad {
         int[] v = projector.volume();
+        // a step from a level that nobody knows would end at 0
+        if (v[0] <= 0 && (body.containsKey("volume") || body.containsKey("step"))) throw notReady("the volume");
         if (body.containsKey("mute")) {
             boolean want = bool(body.get("mute"), "mute");
             Boolean now = projector.muted();
-            if (now == null) throw new Http.Bad(503, "not_ready", "the mute state cannot be read now");
+            if (now == null) throw notReady("the mute state");
             if (now != want && !projector.key("mute", "click")) throw failed();
         }
         Integer target = null;

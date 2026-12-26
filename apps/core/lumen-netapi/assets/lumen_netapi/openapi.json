@@ -574,6 +574,9 @@
      },
      "401": {
       "$ref": "#/components/responses/Unauthorized"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
      }
     }
    }
@@ -618,6 +621,9 @@
      },
      "401": {
       "$ref": "#/components/responses/Unauthorized"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
      }
     }
    }
@@ -657,6 +663,9 @@
      },
      "401": {
       "$ref": "#/components/responses/Unauthorized"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
      }
     }
    }
@@ -732,6 +741,9 @@
      },
      "401": {
       "$ref": "#/components/responses/Unauthorized"
+     },
+     "503": {
+      "$ref": "#/components/responses/NotReady"
      }
     }
    },
@@ -3855,6 +3867,14 @@
      },
      "settings": {
       "$ref": "#/components/schemas/Settings"
+     },
+     "unread": {
+      "type": "array",
+      "items": {
+       "type": "string"
+      },
+      "description": "The ids of the settings that this projector has and did not say now. Left out when there are none.",
+      "x-ru": "Идентификаторы настроек, которые у проектора есть, но он сейчас их не сообщил. Нет поля, если таких нет."
      }
     }
    },
@@ -3937,16 +3957,16 @@
    },
    "Volume": {
     "type": "object",
-    "required": [
-     "volume",
-     "max"
-    ],
     "properties": {
      "volume": {
-      "type": "integer"
+      "type": "integer",
+      "description": "Left out while the projector does not say it.",
+      "x-ru": "Нет, пока проектор его не сообщает."
      },
      "max": {
-      "type": "integer"
+      "type": "integer",
+      "description": "Left out with volume.",
+      "x-ru": "Нет вместе с volume."
      },
      "mute": {
       "type": "boolean"
@@ -4091,7 +4111,14 @@
       "type": "string"
      },
      "value": {
-      "type": "string"
+      "type": "string",
+      "description": "The value that the projector reads after the write; the one asked for when it was not read.",
+      "x-ru": "Значение, которое проектор сообщает после записи, а если его не прочитали, то запрошенное."
+     },
+     "confirmed": {
+      "type": "boolean",
+      "description": "The projector has the value that was asked for. False: it took the command and has another one. Left out when the value was not read after the write.",
+      "x-ru": "У проектора то значение, которое просили. false: команду он принял, а значение другое. Нет поля, если после записи значение не прочитали."
      }
     }
    },

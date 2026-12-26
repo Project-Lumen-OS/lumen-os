@@ -128,6 +128,7 @@ class ThroughCoreTest {
 
     @Test fun aCoreThatIsNotThereIsAProjectorNotReady() {
         val gone = CoreProjector { _, _ -> hashMapOf(CoreProtocol.KEY_OK to false, CoreProtocol.KEY_ERROR to CoreProtocol.ERR_NOT_READY) }
+        assertThat(gone.ready()).isFalse()
         assertThat(gone.features()).isEmpty()
         assertThat(gone.read()).isEmpty()
         assertThat(gone.set("eye", "on").kind).isEqualTo(Projector.Outcome.Kind.NOT_READY)

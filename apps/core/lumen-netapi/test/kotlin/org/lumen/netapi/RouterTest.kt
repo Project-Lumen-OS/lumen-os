@@ -179,6 +179,27 @@ class RouterTest {
         assertThat(call("PUT", "/v1/state", "{}").status).isEqualTo(405)
     }
 
+    /** What is there and was not said has its name in the state: a client must not take its old value for the one of now. */
+    @Test fun theStateNamesWhatWasNotSaid() {
+        assertThat(call("GET", "/v1/state").body).doesNotContain("unread")
+        p.values.remove("lamp")
+        p.unread += "lamp"
+        val r = call("GET", "/v1/state").body
+        assertThat(r).contains("\"unread\":[\"lamp\"]")
+        assertThat(r).doesNotContain("\"lamp\":")
+        assertThat(call("GET", "/v1/light").body).isEqualTo("{\"id\":\"lamp\",\"kind\":\"slider\",\"min\":1,\"max\":10}")
+    }
+
+    /** The app of the projector starts again: it is not in standby, it has not nothing, and its sound is not at 0. */
+    @Test fun aProjectorThatDoesNotAnswerIsNotInStandby() {
+        p.ready = false
+        for (path in listOf("/v1/state", "/v1/status", "/v1/power", "/v1/capabilities")) {
+            val r = call("GET", path)
+            assertThat(r.status).isEqualTo(503)
+            assertThat(r.code()).isEqualTo("not_ready")
+        }
+    }
+
     @Test fun settingsLeaveOutActionsAndScreens() {
         p.values["zoom"] = "x"
         p.values["keystone.ak_now"] = "y"
@@ -196,6 +217,15 @@ class RouterTest {
         assertThat(call("PUT", "/v1/light", "{\"value\":3}").status).isEqualTo(200)
         assertThat(p.calls).containsExactly("set picture.mode cinema", "set picture.iris f5_5", "set lamp 3").inOrder()
         assertThat(call("POST", "/v1/iris", "{\"value\":\"f4\"}").status).isEqualTo(405)
+    }
+
+    /** The projector takes the command and has another value then: the answer has the one that is there. */
+    @Test fun aWriteAnswersWithTheValueThatIsThere() {
+        p.outcome = Projector.Outcome.done("cinema")
+        assertThat(call("PUT", "/v1/picture/mode", "{\"value\":\"cinema\"}").body)
+            .isEqualTo("{\"id\":\"picture.mode\",\"value\":\"cinema\",\"confirmed\":true}")
+        assertThat(call("POST", "/v1/picture/mode/game").body)
+            .isEqualTo("{\"id\":\"picture.mode\",\"value\":\"cinema\",\"confirmed\":false}")
     }
 
     @Test fun valuesAreChecked() {
@@ -347,6 +377,17 @@ class RouterTest {
         assertThat(call("PUT", "/v1/volume", "{\"volume\":0}").status).isEqualTo(200)
         assertThat(call("PUT", "/v1/volume", "{\"volume\":15}").status).isEqualTo(200)
         assertThat(p.calls).containsExactly("volume 9", "volume 3", "volume 15", "volume 0", "volume 0", "volume 15").inOrder()
+    }
+
+    /** A step up from a level that nobody could read used to turn the sound off. */
+    @Test fun aVolumeThatIsNotKnownIsNotZero() {
+        p.vol = intArrayOf(0, 0)
+        assertThat(call("GET", "/v1/volume").body).isEqualTo("{\"mute\":false}")
+        for (body in listOf("{\"step\":1}", "{\"volume\":3}")) assertThat(call("PUT", "/v1/volume", body).code()).isEqualTo("not_ready")
+        assertThat(call("POST", "/v1/volume/up").status).isEqualTo(503)
+        assertThat(p.calls).isEmpty()
+        assertThat(call("PUT", "/v1/volume", "{\"mute\":true}").status).isEqualTo(200)
+        assertThat(call("GET", "/v1/capabilities").body).doesNotContain("volume/0")
     }
 
     @Test fun volumeMute() {

@@ -10,6 +10,7 @@ import static org.lumen.netapi.Answers.PREVIOUS;
 import static org.lumen.netapi.Answers.STANDBY;
 import static org.lumen.netapi.Answers.UNMUTE;
 import static org.lumen.netapi.Answers.UP;
+import static org.lumen.netapi.Answers.notReady;
 import static org.lumen.netapi.Answers.notSupported;
 
 import java.util.ArrayList;
@@ -33,7 +34,9 @@ final class StatePaths {
         this.settings = settings;
     }
 
-    Json.Obj capabilities(List<String> addresses) {
+    /** A projector that does not answer now has not nothing: that it is not ready is the answer then. */
+    Json.Obj capabilities(List<String> addresses) throws Http.Bad {
+        if (!projector.ready()) throw notReady("the projector");
         List<Object> features = new ArrayList<>();
         for (Projector.Feature f : projector.features()) features.add(SettingPaths.feature(f));
         List<Object> endpoints = new ArrayList<>(addresses);
@@ -68,7 +71,7 @@ final class StatePaths {
         for (String i : projector.inputs()) out.add("input/" + i);
         for (String v : new String[] {UP, DOWN, MUTE, UNMUTE}) out.add("volume/" + v);
         int[] vol = projector.volume();
-        for (int v = 0; v <= vol[0]; v++) out.add("volume/" + v);
+        if (vol[0] > 0) for (int v = 0; v <= vol[0]; v++) out.add("volume/" + v);
         Map<String, Projector.Feature> fs = settings.features();
         for (Map.Entry<String, String> e : Router.SETTINGS.entrySet()) {
             Projector.Feature f = fs.get(e.getValue());
@@ -92,16 +95,14 @@ final class StatePaths {
         return out;
     }
 
-    Json.Obj state() {
-        return status().put("settings", settings.all());
-    }
+    Json.Obj state() throws Http.Bad { return settings.into(status()); }
 
     /**
      * The quick part of the state for a client that asks often (Home Assistant every few seconds): power, picture
      * off, input and volume, each one cheap Core call; no device read of every menu setting (that is
      * {@code GET /v1/state}, as the menu reads when it opens).
      */
-    Json.Obj status() {
+    Json.Obj status() throws Http.Bad {
         Json.Obj o = new Json.Obj().put("power", control.power());
         Boolean off = projector.pictureOff();
         if (off != null) o.put("picture_mute", off);

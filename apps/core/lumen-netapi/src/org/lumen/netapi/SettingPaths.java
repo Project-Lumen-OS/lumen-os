@@ -10,6 +10,7 @@ import static org.lumen.netapi.Answers.UP;
 import static org.lumen.netapi.Answers.badValue;
 import static org.lumen.netapi.Answers.need;
 import static org.lumen.netapi.Answers.notAllowed;
+import static org.lumen.netapi.Answers.notReady;
 import static org.lumen.netapi.Answers.notSupported;
 import static org.lumen.netapi.Answers.number;
 import static org.lumen.netapi.Answers.ok;
@@ -72,14 +73,23 @@ final class SettingPaths {
         }
     }
 
-    Json.Obj all() {
+    Json.Obj all() { return values(projector.reading()); }
+
+    private Json.Obj values(Projector.Reading now) {
         Map<String, Projector.Feature> fs = features();
         Json.Obj o = new Json.Obj();
-        for (Map.Entry<String, String> e : projector.read().entrySet()) {
+        for (Map.Entry<String, String> e : now.values.entrySet()) {
             Projector.Feature f = fs.get(e.getKey());
-            if (f != null && (f.settable() || Projector.INFO.equals(f.kind))) o.put(e.getKey(), e.getValue());
+            if (f != null && f.readable()) o.put(e.getKey(), e.getValue());
         }
         return o;
+    }
+
+    /** Every value into {@code state}, and beside them the names of those that the projector has and did not say. */
+    Json.Obj into(Json.Obj state) {
+        Projector.Reading now = projector.reading();
+        state.put("settings", values(now));
+        return now.unread.isEmpty() ? state : state.put("unread", new ArrayList<Object>(now.unread));
     }
 
     /** GET of a setting: the feature and its value now. */
@@ -92,8 +102,14 @@ final class SettingPaths {
     Http.Response setting(String id, Map<String, Object> body) throws Http.Bad {
         Projector.Feature f = feature(id);
         if (!f.settable()) throw notAllowed();
-        String v = value(f, need(body, "value"));
-        return outcome(projector.set(id, v), new Json.Obj().put("id", id).put("value", v));
+        return write(id, value(f, need(body, "value")));
+    }
+
+    /** The value in the answer is the one that the projector reads after the write. {@code confirmed} says whether it is the one asked for. */
+    private Http.Response write(String id, String v) throws Http.Bad {
+        Projector.Outcome o = projector.set(id, v);
+        Json.Obj done = new Json.Obj().put("id", id).put("value", o.now != null ? o.now : v);
+        return outcome(o, o.now == null ? done : done.put("confirmed", v.equals(o.now)));
     }
 
     /**
@@ -106,14 +122,14 @@ final class SettingPaths {
         String v;
         if (Projector.CHOICE.equals(feat.kind) && (NEXT.equals(id) || PREVIOUS.equals(id))) {
             int at = feat.options.indexOf(projector.read().get(f)), n = feat.options.size();
-            if (at < 0) throw new Http.Bad(503, "not_ready", f + " cannot be read now");
+            if (at < 0) throw notReady(f);
             v = feat.options.get((at + (NEXT.equals(id) ? 1 : n - 1)) % n);
         } else if (Projector.SLIDER.equals(feat.kind) && (UP.equals(id) || DOWN.equals(id))) {
             int now;
             try {
                 now = Integer.parseInt(projector.read().get(f));
             } catch (RuntimeException e) {
-                throw new Http.Bad(503, "not_ready", f + " cannot be read now");
+                throw notReady(f);
             }
             int want = Math.max(feat.min, Math.min(feat.max, now + (UP.equals(id) ? 1 : -1)));
             if (want == now) return ok(new Json.Obj().put("id", f).put("value", Integer.toString(now)));
@@ -125,7 +141,7 @@ final class SettingPaths {
         } else {
             v = value(feat, id);
         }
-        return outcome(projector.set(f, v), new Json.Obj().put("id", f).put("value", v));
+        return write(f, v);
     }
 
     Http.Response action(String id) throws Http.Bad {

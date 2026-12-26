@@ -77,6 +77,9 @@ final class Answers {
 
     static Http.Bad unauthorized() { return new Http.Bad(401, "unauthorized", "pair first: POST /v1/pair"); }
 
+    /** {@code what} is there and does not say its state now. */
+    static Http.Bad notReady(String what) { return new Http.Bad(503, "not_ready", what + " cannot be read now"); }
+
     static Http.Bad failed() { return new Http.Bad(500, "failed", "the projector did not take it"); }
 
     static Http.Bad notSupported(String what) { return new Http.Bad(501, "not_supported", what + " is not on this projector"); }

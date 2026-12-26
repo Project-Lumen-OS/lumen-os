@@ -85,6 +85,7 @@ public final class CoreProjector implements Projector {
 
     @Override public Map<String, String> read() { return reading().values; }
 
+    /** The Core of an older image does not name what the projector has and did not say. */
     @Override public Reading reading() {
         Map<String, Object> r = call(CoreProtocol.OP_READ, null);
         if (!CorePort.ok(r)) return new Reading(Collections.emptyMap(), Collections.emptySet());
@@ -124,7 +125,9 @@ public final class CoreProjector implements Projector {
         return CorePort.ok(r) ? bool(r, CoreProtocol.KEY_ON) : null;
     }
 
-    /** A projector whose Core does not answer is taken as asleep: it cannot be controlled now. */
+    @Override public boolean ready() { return CorePort.ok(control(CoreProtocol.CONTROL_AWAKE)); }
+
+    /** False also from a Core that does not answer ({@link #ready}). */
     @Override public boolean awake() { return CorePort.b(control(CoreProtocol.CONTROL_AWAKE), CoreProtocol.KEY_ON); }
 
     @Override public Outcome standby() { return outcome(control(CoreProtocol.CONTROL_STANDBY)); }
