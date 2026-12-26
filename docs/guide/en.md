@@ -81,9 +81,10 @@ If the picture is bigger than the screen or not straight, you do not have to mov
 
 1. "Keystone > Fit to screen now": the projector finds the screen frame and fits the picture.
 2. "Keystone > Optical zoom": the lens makes the picture smaller or bigger without losing sharpness.
-3. "Keystone > Picture rotation": Left and Right in 0.5° steps when the picture is slightly tilted. The gear
-   returns to the angle you started with.
+3. "Keystone > Picture rotation": Left and Right in 0.5° steps when the picture is slightly tilted.
 4. "Keystone > Manual keystone": each corner on its own.
+
+On all these pages holding the gear resets: the zoom, the corners, or the angle back to the one you started with.
 
 "Restore screen to default" puts the keystone and the rotation back.
 

@@ -2,7 +2,7 @@
 <!-- The card of the picture rotation (panel.RotatePanel), on every projector that has it -->
 <resources>
     <string name="rot_unavailable">Поворот изображения сейчас недоступен</string>
-    <string name="rot_hint">Вправо / Влево: поворот · Меню: как было · Назад: готово</string>
+    <string name="rot_hint">Вправо / Влево: поворот · Удерживайте кнопку-шестерёнку: как было · Назад: готово</string>
     <string name="rot_limit">Это наибольший угол</string>
     <string name="rot_refused">Проектор не повернул картинку</string>
 </resources>

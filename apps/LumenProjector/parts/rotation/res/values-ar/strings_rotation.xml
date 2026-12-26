@@ -2,7 +2,7 @@
 <!-- The card of the picture rotation (panel.RotatePanel), on every projector that has it -->
 <resources>
     <string name="rot_unavailable">تدوير الصورة غير متاح الآن</string>
-    <string name="rot_hint">يمين / يسار: تدوير · القائمة: كما في البداية · رجوع: تم</string>
+    <string name="rot_hint">يمين / يسار: تدوير · اضغط مطولًا على زر الترس: كما في البداية · رجوع: تم</string>
     <string name="rot_limit">هذه أكبر زاوية</string>
     <string name="rot_refused">لم يدوّر جهاز العرض الصورة</string>
 </resources>
