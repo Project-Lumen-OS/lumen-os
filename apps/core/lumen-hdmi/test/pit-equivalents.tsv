@@ -11,5 +11,5 @@ CecLog	parse	85	140	changed conditional boundary	the line begins with a bracket,
 CecLog	parse	86	155	changed conditional boundary	the end of the name is looked for behind "message=<", so it is never found at 0
 InactiveSleep	read	59	109	changed conditional boundary	the logical address 0 is the projector itself, never a source behind one of its ports
 InputWindow	portOf	323	11	changed conditional boundary	source 0 is the one of the apps, so no port has it and the loop finds none
-SwitchBlank	featureOn	104	60	changed conditional boundary	the value is looked for behind the key, so it is never found at 0
-SwitchBlank	featureOn	106	75	changed conditional boundary	the closing quote is looked for behind the opening one, so it is never found at 0
+SwitchBlank	featureOn	101	60	changed conditional boundary	the value is looked for behind the key, so it is never found at 0
+SwitchBlank	featureOn	103	75	changed conditional boundary	the closing quote is looked for behind the opening one, so it is never found at 0
