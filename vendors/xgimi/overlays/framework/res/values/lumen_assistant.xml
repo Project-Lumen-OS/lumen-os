@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Google Assistant (Katniss) is not in the image, so the ASSISTANT role (roles.xml: defaultHolders = config_defaultAssistant,
+     fallBackToDefaultHolder = true) falls back to org.lumen.projector. Its RecentsActivity takes android.intent.action.ASSIST: a long press on
+     HOME (Lineage action SEARCH, invocation_type 5) opens Recent apps, any other ASSIST the search of Lumen Home. VoiceInteractionManagerService
+     then writes Settings.Secure.assistant to that activity. The part `assistant` of ../../../framework.features. -->
+<resources>
+    <string name="config_defaultAssistant" translatable="false">org.lumen.projector</string>
+</resources>

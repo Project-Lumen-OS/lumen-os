@@ -141,6 +141,9 @@ with no change between them are a mistake. So is a row that asks for a file as a
 The property files: `props-edits` for the system file and for the product file, `props-model` (left out if the model has
 no file for it), `props-vendor`, `props-more` for each further file, `props-word` with value `NAME={NAME}` for each other word. `STATSAPPS` are the packages of the Projector and the Updater, if the image has them.
 
+A file of several models in which one of them has other words: `edit patch` puts a unified diff on the file that an earlier row has placed. It has to fit exactly, so a change of the shared file at that place is noticed, and
+any other one reaches every model. What stands behind a file needs no diff but a row `append`.
+
 The modules: `edit unpack` makes the plain `.apex` out of every `.capex` in the directory, or only of those that its value names. The part `platform_modules` names the four with a package that has the platform certificate:
 signing changes that one, so they lie unpacked in every image but that of the Z9X, whose modules are packed again after it.
 

@@ -36,14 +36,6 @@
     <!-- Power menu entries (config_globalActionsList, "power" and "restart"): res/values/lumen_power_menu.xml of the
          one framework RRO apps/overlays/framework, the same for every model. -->
 
-    <!-- The cached processes, the width of the interface and the default screensaver: vendors/xgimi/overlays/framework-tv.
-         The HDMI-CEC defaults: vendors/xgimi/overlays/framework. -->
-
-    <!-- Speed spec 3.3 / 6.1: the Google Assistant (Katniss) is removed from the image, so the
-         ASSISTANT role (roles.xml: defaultHolders = config_defaultAssistant,
-         fallBackToDefaultHolder = true) falls back to org.lumen.projector. Its RecentsActivity handles
-         android.intent.action.ASSIST: a long press on HOME (Lineage action SEARCH,
-         invocation_type 5) opens Recent apps; any other ASSIST opens Lumen Home search.
-         VoiceInteractionManagerService then writes Settings.Secure.assistant to that activity. -->
-    <string name="config_defaultAssistant" translatable="false">org.lumen.projector</string>
+    <!-- The assistant, the screensaver, the cached processes, the width of the interface and the HDMI-CEC defaults are the values of
+         vendors/xgimi/overlays/framework. -->
 </resources>

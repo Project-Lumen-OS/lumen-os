@@ -7,8 +7,8 @@
      apps back. They need XGIMI's own system frameworks, which Lumen does not ship.
      The stock-firmware rule "never disable com.xgimi.home" is about XGIMI's system, which forces that
      launcher at boot; Lumen's system does not use it.
-     t12: also the framework values of Lumen OS, a fork of the Z9X's
-     LumenFrameworkOverlay without the power-key items and config_maxUiWidth (res/values/config.xml), and
+     It also has the framework values that every projector of XGIMI has or can have
+     (vendors/xgimi/overlays/framework), and
      res/xml/global_keys.xml + res/layout/shutdown_dialog.xml from the one framework RRO apps/overlays/framework
      (remote keys to org.lumen.projector and org.lumen.tvinput, the Lumen shutdown screen).
      Priority 2001: ordered after TvFrameworkOverlay (0) and the Lineage product RRO, so these values win.

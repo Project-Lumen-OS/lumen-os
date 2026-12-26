@@ -26,7 +26,6 @@ prop_namespace = 'ro.lumen'
 keys_dir = '{keys}/{codename}'
 # fastbootd of this family answers product mt5877 like the Z9X: never enough to tell them apart (README.md)
 fastboot_product = 'mt5877'
-forks = 'devices/g0111/forks.tsv'
 # the two apps of the image that talk to the projector HAL, each with the list of its calls: the projector app, and the fail-safe of the
 # eye protection LumenEyeGuard, which also sends the stock boot handshake (decision 2026-11-07, stock analysis). It reads the switch and the
 # mode (DisplayManager 127 and 62) and has no setter of the eye protection. The rules of the packages hold both to these lists

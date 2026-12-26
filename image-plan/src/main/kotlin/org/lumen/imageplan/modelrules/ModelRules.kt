@@ -71,6 +71,8 @@ internal class PlanFile(val model: String, text: String) {
     val rows: List<Row> = lines.drop(lines.indexOfFirst { it.startsWith(HEAD) } + 1).filter { it.isNotEmpty() }.map { Row(it.split('\t')) }.also { if (it.isEmpty() || lines.none { line -> line.startsWith(HEAD) }) throw RuleBroken("image-plan/layer/plans/$model.tsv: no plan") }
     /** Each file of this tree that the image gets, by its place there. What the build makes or fetches is none. */
     val files: Map<String, String> = rows.filter { it.operation == "file" }.associate { it.path to it.sources.single() }.filterValues { !it.startsWith("made/") && !it.startsWith("inputs/") }
+    /** The init files of this tree that the image gets, and what a row puts behind one of them. */
+    val inits: List<String> = rows.filter { it.operation in setOf("file", "append") && it.path.endsWith(".rc") }.flatMap { it.sources }.filter { !it.startsWith("made/") && !it.startsWith("inputs/") }.distinct()
     fun edited(by: String): Boolean = rows.any { it.operation == "edit" && it.by == by }
 
     private companion object { const val HEAD = "operation\tby\tpath\t" }

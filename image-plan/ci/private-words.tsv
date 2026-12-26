@@ -22,6 +22,5 @@ tools/devices/test/ota_tools_test.sh	an address of a host	://x	a made-up address
 tools/kt/src/test/kotlin/org/lumen/kt/netapi/NetApiClientTest.kt	a private host	host.lan	a made-up name for a test, or the name that the server gives itself
 tools/kt/src/test/kotlin/org/lumen/kt/netapi/NetApiClientTest.kt	an address of a host	://p	a made-up address
 tools/release/test/model_test.py	an address of a host	://x	a made-up address
-vendors/xgimi/image/always_on.rc	a computer that only one person has	the Mac	a note in a file whose bytes go into an image, left until that file changes
 vendors/xgimi/modules/lumen-hdr-mt9681/kernel/kernels/5.15.167-g6af14f615a75.env	a key file	5.15.167-g6af14f615a75.env	the settings of a kernel build, without a secret
 vendors/xgimi/modules/lumen-hdr-mt9681/kernel/kernels/5.15.192-gc245c06d4331.env	a key file	5.15.192-gc245c06d4331.env	the settings of a kernel build, without a secret

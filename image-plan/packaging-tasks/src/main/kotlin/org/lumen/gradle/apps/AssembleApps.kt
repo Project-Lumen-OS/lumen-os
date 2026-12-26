@@ -56,19 +56,13 @@ abstract class AssembleApps : DefaultTask() {
     /** Keys of packages, or apps. Empty for all that the images need. */
     @get:Input abstract val names: SetProperty<String>
 
-    /** Refuse a copy whose origin has changed since somebody looked at it, as a release has to. */
-    @get:Input abstract val strict: Property<Boolean>
-
     /** One directory for each package, by its key. */
     @get:OutputDirectory abstract val destination: DirectoryProperty
 
     /** trees.tsv, models.tsv and for each tree its files with their origins. */
     @get:OutputDirectory abstract val reports: DirectoryProperty
 
-    init {
-        names.convention(emptySet())
-        strict.convention(false)
-    }
+    init { names.convention(emptySet()) }
 
     /** The folders and files of [checkout] that apps are made of, without the folders [without] and without outputs. */
     fun takes(places: List<String>, without: List<String>) {
@@ -90,7 +84,7 @@ abstract class AssembleApps : DefaultTask() {
         start("plan", registry.get().asFile.path, packages.get(), named(names.get().sorted()))
         workers.await()
         val trees = about.resolve("trees.tsv").readLines().drop(1).map { it.substringBefore('\t') }
-        for (tree in trees) start("tree", tree, strict.get().toString())
+        for (tree in trees) start("tree", tree)
         workers.await()
         start("join")
         workers.await()

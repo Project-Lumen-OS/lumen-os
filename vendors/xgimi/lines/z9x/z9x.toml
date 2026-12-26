@@ -20,7 +20,6 @@ install_flow = 'live-install'
 prop_namespace = 'ro.lumen'
 keys_dir = '{keys}'
 fastboot_product = 'mt5877'
-forks = 'none'
 # the table names the code table of the stock itself
 hal_calls = 'LumenProjector:devices/g0082/hal/codes.tsv'
 hal_banned = 'vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv'

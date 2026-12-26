@@ -34,22 +34,21 @@ internal object AppSources {
 
     private fun trees(reports: Path): List<Map<String, String>> = Files.readAllLines(reports.resolve(TREES)).drop(1).map { head.zip(it.split('\t')).toMap() }
 
-    /** The tree [name] of the table: its files, if it has a package, and in any case its list. Gives the notes about it. */
-    fun tree(checkout: Checkout, name: String, strict: Boolean, out: Path, reports: Path): List<String> {
+    /** The tree [name] of the table: its files, if it has a package, and in any case its list. */
+    fun tree(checkout: Checkout, name: String, out: Path, reports: Path) {
         val row = trees(reports).single { it["tree"] == name }
         val folders = ModelFolders(checkout)
         val model = row.getValue("models").substringBefore(',').takeIf { it != NONE }
-        val made = Assembler(checkout, folders).assemble(Recipes(checkout, folders).read(row.getValue("recipe"), model), model, strict)
+        val made = Assembler(checkout, folders).assemble(Recipes(checkout, folders).read(row.getValue("recipe"), model), model)
         if (row["key"] != NONE) {
             val root = out.resolve(row.getValue("key"))
-            for ((file, taken) in made.files) root.resolve(file).let { target ->
+            for ((file, taken) in made) root.resolve(file).let { target ->
                 Files.createDirectories(target.parent)
                 Files.write(target, taken.bytes)
             }
             if (row["versionCode"] != NONE) Files.writeString(root.resolve("BUILD_VERSION"), "${row["versionCode"]} ${row["versionName"]}\n")
         }
-        write(list(reports, name), listOf("file", "size", "sha256", "origin"), made.files.map { (file, taken) -> listOf(file, "${taken.bytes.size}", digest(taken.bytes), taken.origin) })
-        return made.notes
+        write(list(reports, name), listOf("file", "size", "sha256", "origin"), made.map { (file, taken) -> listOf(file, "${taken.bytes.size}", digest(taken.bytes), taken.origin) })
     }
 
     private fun list(reports: Path, tree: String) = reports.resolve("lists").resolve("$tree.tsv")
@@ -103,7 +102,7 @@ internal object PackageManifest {
     }
 }
 
-/** `<checkout> <places> <without> <trees> <reports>` and then `plan <registry.toml> <packages.tsv> <names>`, `tree <name> <strict>` or `join`. Lists have commas, and `-` is nothing. */
+/** `<checkout> <places> <without> <trees> <reports>` and then `plan <registry.toml> <packages.tsv> <names>`, `tree <name>` or `join`. Lists have commas, and `-` is nothing. */
 fun main(args: Array<String>) {
     fun list(text: String) = if (text == "-") emptyList() else text.split(',')
     val checkout = Checkout(Path.of(args[0]), list(args[1]), list(args[2]))
@@ -113,7 +112,7 @@ fun main(args: Array<String>) {
             val images = Planner.load(Path.of(args[6])).registry.planned().associate { it.id to it.apps.build }
             AppSources.plan(checkout, images, args[7], list(args[8]).toSet(), reports)
         }
-        "tree" -> for (note in AppSources.tree(checkout, args[6], args[7].toBooleanStrict(), out, reports)) println("NOTE ${args[6]}: $note")
+        "tree" -> AppSources.tree(checkout, args[6], out, reports)
         "join" -> AppSources.join(out, reports)
         else -> throw IllegalArgumentException("unknown word ${args[5]}")
     }

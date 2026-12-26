@@ -7,7 +7,8 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
-import java.util.List;
+import java.util.Set;
+import java.util.TreeSet;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -41,12 +42,29 @@ final class BluetoothVolumeOfTheImagesTest {
         return value;
     }
 
+    private static final String RC = "vendors/xgimi/image/bt_volume.rc";
+
     @Test
-    void theInitFilesObeyTheUsersSwitch() throws Exception {
-        for (String rc : List.of("vendors/xgimi/image/always_on.rc", "devices/g0058/image/lumen_bt_roles.rc", "devices/g0130/image/lumen_bt.rc")) {
-            assertWithMessage(rc + ", as stock").that(afterEarlyBoot(read(rc), false)).isEqualTo("true");
-            assertWithMessage(rc + ", switched on").that(afterEarlyBoot(read(rc), true)).isEqualTo("false");
+    void theInitFileObeysTheUsersSwitch() throws Exception {
+        assertWithMessage("as stock").that(afterEarlyBoot(read(RC), false)).isEqualTo("true");
+        assertWithMessage("switched on").that(afterEarlyBoot(read(RC), true)).isEqualTo("false");
+    }
+
+    /** The images with an init file about Bluetooth have those lines in it. */
+    @Test
+    void theInitFilesOfTheImagesHaveIt() throws Exception {
+        Set<String> found = new TreeSet<>();
+        for (File plan : new File(TREE, "image-plan/layer/plans").listFiles()) {
+            for (String row : read("image-plan/layer/plans/" + plan.getName()).split("\n")) {
+                String[] cells = row.split("\t");
+                if (cells.length < 4) continue;
+                if (cells[3].equals(RC)) found.add(cells[2]);
+                if (cells[2].equals("etc/init/lumen_always_on.rc") || cells[2].equals("etc/init/lumen_bt_roles.rc")) {
+                    assertWithMessage(plan.getName() + ": " + cells[2]).that(read("image-plan/layer/plans/" + plan.getName())).contains("append\t-\t" + cells[2] + "\t" + RC + "\t");
+                }
+            }
         }
+        assertThat(found).containsExactly("etc/init/lumen_always_on.rc", "etc/init/lumen_bt.rc", "etc/init/lumen_bt_roles.rc");
     }
 
     @Test

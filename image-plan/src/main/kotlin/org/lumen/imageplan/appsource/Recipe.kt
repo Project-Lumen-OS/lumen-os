@@ -30,7 +30,7 @@ internal class BuildVersion(val code: String, val name: String)
  * all models. The trees of two models with the same [path] and [folder] are the same tree: nothing nearer had a say.
  */
 internal class Recipe(val path: String, val app: String, val parts: List<Part>, val drops: List<Line>, val patches: List<Line>, val top: Line?, val skips: List<String>,
-    val features: Set<String>, val copies: Boolean, val version: BuildVersion?, val folder: String?)
+    val features: Set<String>, val version: BuildVersion?, val folder: String?)
 
 /** A pattern of a recipe: a folder that ends in `/`, a name, or one with `*` and `?`, which stand for a slash too. */
 internal class Pattern(private val text: String) {
@@ -56,7 +56,6 @@ internal class Recipes(private val checkout: Checkout, private val folders: Mode
         private var app: String? = null
         private var top: Line? = null
         private var version: BuildVersion? = null
-        private var copies = false
         private val parts = mutableListOf<Part>()
         private val drops = mutableListOf<Line>()
         private val patches = mutableListOf<Line>()
@@ -66,7 +65,7 @@ internal class Recipes(private val checkout: Checkout, private val folders: Mode
         fun recipe(): Recipe {
             read(path, emptyList())
             if (parts.isEmpty()) refuse("$path: no base, no module and no file")
-            return Recipe(path, app ?: refuse("$path: no line app"), parts, drops, patches, top, skips, features, copies, version, chain.getOrNull(nearest))
+            return Recipe(path, app ?: refuse("$path: no line app"), parts, drops, patches, top, skips, features, version, chain.getOrNull(nearest))
         }
 
         private fun read(file: String, above: List<String>) {
@@ -91,7 +90,7 @@ internal class Recipes(private val checkout: Checkout, private val folders: Mode
             val said = words.drop(1)
             fun wrong(): Nothing = refuse("$at: cannot read \"${line.text}\"")
             fun need(sound: Boolean) { if (!sound) wrong() }
-            if (above.isNotEmpty() && word in setOf("app", "top", "identical", "version")) refuse("$at: a fragment says nothing about $word")
+            if (above.isNotEmpty() && word in setOf("app", "top", "version")) refuse("$at: a fragment says nothing about $word")
             when (word) {
                 "app" -> { need(said.size == 1 && app == null); app = said[0] }
                 "include" -> {
@@ -112,7 +111,6 @@ internal class Recipes(private val checkout: Checkout, private val folders: Mode
                 "skip" -> { need(said.isNotEmpty()); skips += said }
                 "feature" -> { need(said.isNotEmpty() && said.all(FEATURE::matches)); features += said }
                 "version" -> { need(said.size == 2 && PyText.isDigits(said[0]) && version == null); version = BuildVersion(said[0], said[1]) }
-                "identical" -> { need(said.singleOrNull() in setOf("allow", "error")); copies = said[0] == "allow" }
                 else -> wrong()
             }
         }

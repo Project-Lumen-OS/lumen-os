@@ -5,14 +5,12 @@
      (gmpf_main, midaemon, serial_main, health HAL, ...), which keep running; none of these apps is needed
      to boot. Kept out on purpose: the factory test app, XGIMI's OTA updater (it must never try to install
      XGIMI firmware over Lumen) and the RGBD sensor firmware updater.
-     t12: below the list, the framework values of Lumen OS. That part is
-     a fork of the Z9X family's res/values/config.xml (devices/g0058/forks.tsv:
-     config_defaultAssistant must equal the Z9X value; the HDMI-CEC
-     defaults are those of every XGIMI projector, vendors/xgimi/overlays/framework). Left out on purpose:
+     Below the list: the framework values that only the Play 6 has. The assistant, the screensaver and the HDMI-CEC defaults are those of
+     vendors/xgimi/overlays/framework. Left out on purpose:
        - the KEYCODE_POWER press items (config_shortPressOnPowerBehavior, config_longPressOnPowerBehavior):
          base defaults until open question 12 (body key and IR power on the Play 6) is answered. The power
-         menu entries are the shared res/values/lumen_power_menu.xml (apps/overlays/framework), as on every model. The BT remote's power key is KEYCODE_STB_POWER and reaches
-         org.lumen.projector's KeyReceiver through res/xml/global_keys.xml either way.
+         menu entries are the shared res/values/lumen_power_menu.xml (apps/overlays/framework), as on every model. The BT remote's power
+         key is KEYCODE_STB_POWER and reaches org.lumen.projector's KeyReceiver through res/xml/global_keys.xml either way.
        - config_maxUiWidth: the Play 6 panel is 1080p, TvFrameworkOverlay's 1920 cap is right here. -->
 <resources>
     <string-array name="config_disableApksUnlessMatchedSku_apk_list" translatable="false">
@@ -66,30 +64,13 @@
         <item>com.xgimi.tof</item>
     </string-array>
 
-    <!-- ================= Lumen OS framework values (t12; fork of the Z9X file, see the header) ====
-
-         Speed (plan section 4 item 4): 32 -> 8 cached
+    <!-- Speed (plan section 4 item 4): 32 -> 8 cached
          processes (ActivityManagerConstants CUR_MAX_CACHED_PROCESSES; the empty-process limit becomes 4).
          t10 kept 24 cached processes 9 minutes after boot; on kernel 4.19 they cannot be frozen, so they
          also keep running code. No GMS on the Play 6, so no device_config value overrides this resource
          (the base SimpleDeviceConfig RRO sets no activity_manager key). The Z9X ships 10. The cached-app
          freezer is on by default wherever the kernel has it (CachedAppOptimizer DEFAULT_USE_FREEZER); 4.19 lacks it. -->
     <integer name="config_customizedMaxCachedProcesses">8</integer>
-
-    <!-- As the Z9X: the Google Assistant (Katniss) is not on the image, so the ASSISTANT role (roles.xml:
-         defaultHolders = config_defaultAssistant, fallBackToDefaultHolder = true) falls back to
-         org.lumen.projector. Its RecentsActivity handles android.intent.action.ASSIST: a long press on HOME
-         (Lineage action SEARCH, invocation_type 5) opens Recent apps; any other ASSIST opens Lumen Home
-         search. VoiceInteractionManagerService then writes Settings.Secure.assistant to that activity. -->
-    <string name="config_defaultAssistant" translatable="false">org.lumen.projector</string>
-
-    <!-- Default screensaver, as the Z9X: the living sky of Lumen Home (org.lumen.home.sky.SkyDreamService).
-         TvFrameworkOverlay sets com.android.dreams.basic Colors, and BasicDreams leaves the Play 6 image
-         (tools/play6/compose.sh step 0b, D 6.5), so the old default would point at a missing package.
-         SettingsProvider copies this value into Settings.Secure screensaver_default_component on a fresh
-         userdata only; DreamManagerService falls back to it when screensaver_components is empty or names
-         a missing dream. -->
-    <string name="config_dreamsDefaultComponent" translatable="false">org.lumen.home/org.lumen.home.sky.SkyDreamService</string>
 
     <!-- Play 6 only (plan 1.6): the model has no 3.5 mm
          jack (G0058 feature file: support_wired_headphone false), but the kernel's h2w switch reports a

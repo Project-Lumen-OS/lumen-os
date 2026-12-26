@@ -13,6 +13,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	product/usr/keylayout/Generic.kl	vendors/xgimi/image/keylayout/Generic.kl	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_always_on.rc	vendors/xgimi/image/always_on.rc	-	0644	0	0	u:object_r:system_file:s0
+*	append	-	etc/init/lumen_always_on.rc	vendors/xgimi/image/bt_volume.rc	-	-	-	-	-
 *	directory	-	system_ext/lib	-	-	0755	0	0	u:object_r:system_lib_file:s0
 *	include	-	-	codec_places	-	-	-	-	-
 *	absent	-	system_ext/lib64/libc2plugin_store.so	-	-	-	-	-	-

@@ -30,7 +30,6 @@ keys_dir = '{keys}/play6'
 certs = 'tools/play6/certs'
 channel = 'play6'
 fastboot_product = 'mt5889'
-forks = 'devices/g0058/forks.tsv'
 # the table names the code tables of both firmwares itself
 hal_calls = 'LumenProjector:devices/g0058/hal/codes.tsv'
 hal_banned = 'devices/g0058/hal/banned.tsv'

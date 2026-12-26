@@ -3,31 +3,23 @@ package org.lumen.imageplan.appsource
 
 import org.lumen.imageplan.ProjectorMenu
 import org.lumen.imageplan.UpdaterTargetRenderer
-import org.lumen.imageplan.digest
 
 /** One file of an app. [origin] says where it is from, in the words of the checkout. */
 internal class Taken(val origin: String, read: () -> ByteArray) { val bytes by lazy(LazyThreadSafetyMode.NONE, read) }
 
-/** The files of an app by their names, and what somebody should look at although it stops nobody. */
-internal class SourceTree(val files: Map<String, Taken>, val notes: List<String>)
-
 /**
  * Puts the files of an app together as its recipe says. The parts give their files, then `drop` takes some away, `patch` changes some, and the
- * files of `top` win. What nobody has said on purpose is refused, and all that is wrong is named at once.
+ * files of `top` come last. What nobody has said on purpose is refused, and all that is wrong is named at once.
  */
 internal class Assembler(private val checkout: Checkout, private val folders: ModelFolders) {
-    /** With [strict] a note is a refusal, as for a release. */
-    fun assemble(recipe: Recipe, model: String?, strict: Boolean = false): SourceTree {
+    /** The files of the app by their names. */
+    fun assemble(recipe: Recipe, model: String?): Map<String, Taken> {
         val work = Work(recipe, model)
-        val files = work.files()
-        val problems = work.problems + if (strict) work.notes else emptyList()
-        if (problems.isNotEmpty()) throw SourcesRefused(problems)
-        return SourceTree(files, work.notes)
+        return work.files().also { if (work.problems.isNotEmpty()) throw SourcesRefused(work.problems) }
     }
 
     private inner class Work(private val recipe: Recipe, private val model: String?) {
         val problems = mutableListOf<String>()
-        val notes = mutableListOf<String>()
         private val given = sortedMapOf<String, Taken>()
         private val skips = recipe.skips.map(::Pattern)
         /** The module of each file that one has given. */
@@ -177,37 +169,21 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             return name
         }
 
-        /** The files of the top folder. One that stands in front of another needs its row in the table of the deliberate copies of the model. */
+        /** The files of the top folder. None of them stands in front of another one: a copy would not follow the file that it was made of. */
         private fun top(line: Line, patched: Set<String>): Map<String, Taken> {
             if (!checkout.isFolder(line.text)) refuse("no folder ${line.text}")
-            val forks = forks()
             return chosen(line.text, checkout.files(line.text).filterKeys { name -> skips.none { it.skips(name) } }, null).mapValues { (name, from) ->
                 plain(from).also { file -> given[name]?.let { below ->
-                    val row = forks.rows[from]
-                    when {
-                        name in patched -> problems += "$from stands in front of a file that a patch changes. Put the change into the patch"
-                        name in closed -> problems += "$from stands in front of a file of the module ${closed[name]}. Change the module, or give this file another name"
-                        file.bytes.contentEquals(below.bytes) -> if (!recipe.copies) problems += "$from is the same as ${below.origin}. Delete it"
-                        row == null -> problems += "$from stands in front of ${below.origin}, and ${forks.table ?: "the model, which has no table forks,"} says nothing about it"
-                        row.origin != below.origin -> problems += "${row.at}: $from is a copy of ${row.origin}, and it stands in front of ${below.origin}"
-                        row.sha256 != digest(below.bytes) -> notes += "${row.at}: ${row.origin} has changed since $from was copied from it. Look at the change, take what belongs there too, then write its new SHA-256 ${digest(below.bytes)}"
+                    problems += when {
+                        name in patched -> "$from stands in front of a file that a patch changes. Put the change into the patch"
+                        name in closed -> "$from stands in front of a file of the module ${closed[name]}. Change the module, or give this file another name"
+                        file.bytes.contentEquals(below.bytes) -> "$from is the same as ${below.origin}. Delete it"
+                        else -> "$from stands in front of ${below.origin}. Leave the common part there and keep what is different: in a file of its own, or as a patch"
                     }
                 } }
             }
         }
-
-        private fun forks(): Forks {
-            val table = model?.let { folders.device(it, "forks") }?.takeIf { it != "none" } ?: return Forks(null, emptyMap())
-            return Forks(table, checkout.text(table).lines().withIndex().filter { (_, text) -> text.isNotBlank() && !text.startsWith("#") }.associate { (index, text) ->
-                val cells = text.split('\t')
-                if (cells.size < 3) refuse("$table:${index + 1}: a row is the copy, its origin, the SHA-256 of the origin and a note")
-                cells[0] to Fork(cells[1], cells[2], "$table:${index + 1}")
-            })
-        }
     }
-
-    private class Fork(val origin: String, val sha256: String, val at: String)
-    private class Forks(val table: String?, val rows: Map<String, Fork>)
 
     /** Of every model with updates: its name in them, and whether its vendor keeps the snapshots of an update compressed. */
     private fun snapshots(): List<UpdaterTargetRenderer.SnapshotFact> = checkout.entries("devices").map { "devices/$it" }.associateWith { folders.table("$it/ota.conf") }.filterValues { it.isNotEmpty() }.map { (model, ota) ->

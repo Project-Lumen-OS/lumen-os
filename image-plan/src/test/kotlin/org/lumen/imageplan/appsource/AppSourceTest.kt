@@ -22,9 +22,9 @@ private val plain = mapOf(
     "apps/core/lumen-x/module.conf" to "# shared\nname=lumen-x\npackage=org.lumen.x\n", "apps/core/lumen-x/src/org/lumen/x/X.java" to CLASS,
     "apps/core/lumen-x/res/values/strings.xml" to "<resources><string name=\"lumen_ok\">OK</string></resources>", "apps/core/lumen-x/assets/x/parts.tsv" to "1", "apps/core/lumen-x/known.tsv" to "2",
     "apps/core/lumen-x/test/T.java" to "t",
-    "devices/n1/model.toml" to "extends = 'vendors/v/lines/near'\n[facts]\nk = 'one'\n[device]\ncodename = 'n1'\nforks = 'devices/n1/forks.tsv'\n[ota]\nwire_id = '{k}-x'\n[wallcolor]\nblue = '4'\n",
+    "devices/n1/model.toml" to "extends = 'vendors/v/lines/near'\n[facts]\nk = 'one'\n[device]\ncodename = 'n1'\n[ota]\nwire_id = '{k}-x'\n[wallcolor]\nblue = '4'\n",
     "devices/n2/model.toml" to "extends = 'vendors/v/lines/near'\nwithout = 'ota'\n[device]\ncodename = 'n2'\n", "devices/n3/model.toml" to "[device]\ncodename = 'n3'\n",
-    "vendors/v/lines/near/near.toml" to "extends = 'vendors/v/platforms/bare'\n[device]\nforks = 'none'\n",
+    "vendors/v/lines/near/near.toml" to "extends = 'vendors/v/platforms/bare'\n[device]\nsocket = 'none'\n",
     "vendors/v/platforms/bare/bare.toml" to "extends = 'vendors/v'\n[build]\na = 'b'\n",
     "vendors/v/v.toml" to "[device]\nabi = 'x'\n[ota]\nvabc = 'yes'\n[wallcolor]\n# why\nwhite = '1 2'   # said beside it\nred = '3'\n[cast]\nname = 'z'\n",
 )
@@ -39,11 +39,11 @@ private class SourceLab(val scratch: Path) {
 
     fun checkout(vararg change: Pair<String, String?>) = Checkout(root(change.toMap()), places, listOf("apps/sdk"))
 
-    fun tree(checkout: Checkout, path: String = RECIPE, model: String? = null, strict: Boolean = false): SourceTree =
-        ModelFolders(checkout).let { folders -> Assembler(checkout, folders).assemble(Recipes(checkout, folders).read(path, model), model, strict) }
+    fun tree(checkout: Checkout, path: String = RECIPE, model: String? = null): Map<String, Taken> =
+        ModelFolders(checkout).let { folders -> Assembler(checkout, folders).assemble(Recipes(checkout, folders).read(path, model), model) }
 
     /** The tree of the small app with [lines] at the end of its recipe. */
-    fun small(lines: String, vararg change: Pair<String, String?>, model: String? = null, strict: Boolean = false) = tree(checkout(RECIPE to HEAD + lines, *change), model = model, strict = strict)
+    fun small(lines: String, vararg change: Pair<String, String?>, model: String? = null) = tree(checkout(RECIPE to HEAD + lines, *change), model = model)
 
     fun refused(vararg problems: String, action: () -> Unit) {
         val wrong = runCatching(action).exceptionOrNull() as? SourcesRefused
@@ -51,8 +51,8 @@ private class SourceLab(val scratch: Path) {
     }
 }
 
-private val SourceTree.names get() = files.keys.toList()
-private fun SourceTree.text(name: String) = files.getValue(name).bytes.decodeToString()
+private val Map<String, Taken>.names get() = keys.toList()
+private fun Map<String, Taken>.text(name: String) = getValue(name).bytes.decodeToString()
 
 private const val A = "src/a/A.java"
 private const val B = "src/a/B.java"
@@ -64,7 +64,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         // Neither the recipe nor a note is a part of a package.
         check(small("").names == listOf(MANIFEST, A, B))
         val made = small("base apps/more apps/more.list # some\nfile apps/other/c.txt assets/c.txt\n", "apps/more/src/m/M.java" to "m", "apps/more/src/m/N.java" to "n", "apps/more.list" to "# these\nsrc/m/M.java\n", "apps/other/c.txt" to "c")
-        check(made.names == listOf(MANIFEST, "assets/c.txt", A, B, "src/m/M.java") && made.files.getValue("assets/c.txt").origin == "apps/other/c.txt" && made.text("assets/c.txt") == "c")
+        check(made.names == listOf(MANIFEST, "assets/c.txt", A, B, "src/m/M.java") && made.getValue("assets/c.txt").origin == "apps/other/c.txt" && made.text("assets/c.txt") == "c")
         refused("$AT: $A is given twice, from apps/small/$A and apps/other/c.txt") { small("file apps/other/c.txt $A\n", "apps/other/c.txt" to "c") }
         refused("$AT: no folder apps/none", "$RECIPE:4: no file apps/none.txt", "apps/more.list:1: apps/small has no file src/Z.java") {
             tree(checkout(RECIPE to "app Small\nbase apps/small\nbase apps/none\nfile apps/none.txt assets/n\nbase apps/small apps/more.list\n", "apps/more.list" to "src/Z.java\n"))
@@ -72,7 +72,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("$RECIPE: the app has no $MANIFEST") { small("drop $MANIFEST\n") }
     },
     "words" to {
-        for (line in listOf("frob x", "base", "file a", "skip", "feature Bad", "identical maybe", "version 1.2 12", "version 1 1\nversion 2 2", "app Other")) line.lines().let { lines ->
+        for (line in listOf("frob x", "base", "file a", "skip", "feature Bad", "version 1.2 12", "version 1 1\nversion 2 2", "app Other")) line.lines().let { lines ->
             refused("$RECIPE:${2 + lines.size}: cannot read \"${lines.last()}\"") { small("$line\n") }
         }
         refused("$RECIPE: no line app") { tree(checkout(RECIPE to "base apps/small\n")) }
@@ -132,7 +132,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
     "patch" to {
         fun diff(line: String) = "apps/m.diff" to "--- a/$MANIFEST\n+++ b/$MANIFEST\n@@ -1,3 +1,4 @@\n <manifest/>\n-$line\n+uno\n+due\n two\n"
         val made = small("patch apps/m.diff\n", diff("one"))
-        check(made.text(MANIFEST) == "<manifest/>\nuno\ndue\ntwo\n" && made.files.getValue(MANIFEST).origin == "apps/small/$MANIFEST with apps/m.diff")
+        check(made.text(MANIFEST) == "<manifest/>\nuno\ndue\ntwo\n" && made.getValue(MANIFEST).origin == "apps/small/$MANIFEST with apps/m.diff")
         refused("$AT: apps/m.diff: does not fit at line 2. The shared file has changed: look at it, then make the diff again") { small("patch apps/m.diff\n", diff("eins")) }
         refused("$AT: apps/m.diff changes none.xml, which no part gives") { small("patch apps/m.diff\n", "apps/m.diff" to "+++ b/none.xml\n") }
         refused("apps/top/$MANIFEST stands in front of a file that a patch changes. Put the change into the patch") { small("patch apps/m.diff\ntop apps/top\n", diff("one"), "apps/top/$MANIFEST" to "x") }
@@ -140,17 +140,8 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
     "top" to {
         check(small("top apps/top\n", "apps/top/src/t/T.java" to "t").names == listOf(MANIFEST, A, B, "src/t/T.java"))
         val (own, base) = "apps/top/$A" to "apps/small/$A"
-        fun forks(origin: String, sum: String) = "devices/n1/forks.tsv" to "# copies\n$own\t$origin\t$sum\twhy\n"
-        fun top(text: String, vararg more: Pair<String, String>, model: String? = "n1", strict: Boolean = false) = small("top apps/top\n", own to text, *more, model = model, strict = strict)
-        check(top("other", forks(base, digest("a"))).let { it.text(A) == "other" && it.notes.isEmpty() })
-        refused("$own stands in front of $base, and devices/n1/forks.tsv says nothing about it") { top("other", "devices/n1/forks.tsv" to "") }
-        refused("$own stands in front of $base, and the model, which has no table forks, says nothing about it") { top("other", model = "n2") }
-        refused("devices/n1/forks.tsv:2: $own is a copy of apps/small/$B, and it stands in front of $base") { top("other", forks("apps/small/$B", digest("a"))) }
-        val note = "devices/n1/forks.tsv:2: $base has changed since $own was copied from it. Look at the change, take what belongs there too, then write its new SHA-256 ${digest("a")}"
-        check(top("other", forks(base, digest("before"))).notes == listOf(note))
-        refused(note) { top("other", forks(base, digest("before")), strict = true) }
-        refused("$own is the same as $base. Delete it") { top("a", forks(base, digest("a"))) }
-        check(small("top apps/top\nidentical allow\n", own to "a").names.size == 3)
+        refused("$own stands in front of $base. Leave the common part there and keep what is different: in a file of its own, or as a patch") { small("top apps/top\n", own to "other") }
+        refused("$own is the same as $base. Delete it") { small("top apps/top\n", own to "a") }
         refused("apps/top/src/org/lumen/x/X.java stands in front of a file of the module $X. Change the module, or give this file another name") { small("module lumen-x\ntop apps/top\n", "apps/top/src/org/lumen/x/X.java" to "mine") }
     },
     "places" to {
@@ -169,7 +160,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         val made = small(lines, *files, model = "n1")
         check(made.text("assets/d") == "line" && small(lines, *files, model = "n2").text("assets/d") == "own")
         // A table of the model as a file has the words of all its folders.
-        check(made.text("assets/w") == "blue=4\nred=3\nwhite=1 2\n" && made.files.getValue("assets/w").origin == "devices/n1/wallcolor.conf") { made.text("assets/w") }
+        check(made.text("assets/w") == "blue=4\nred=3\nwhite=1 2\n" && made.getValue("assets/w").origin == "devices/n1/wallcolor.conf") { made.text("assets/w") }
         check(small(lines, *files, model = "n2").text("assets/w") == "red=3\nwhite=1 2\n")
         refused("$AT: no ota.conf in devices/n2 vendors/v/lines/near vendors/v/platforms/bare vendors/v") { small("file {device}/ota.conf assets/o\n", model = "n2") }
         check(small("file devices/{codename}/d.txt assets/d\n", *files, model = "n2").text("assets/d") == "own")
@@ -206,7 +197,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         fun made(vararg change: Pair<String, String?>): Path = checkout(*layers, *change).let { checkout ->
             val out = Files.createTempDirectory(scratch, "out-")
             AppSources.plan(checkout, all, KEYS, emptySet(), out)
-            for (tree in Files.readAllLines(out.resolve("trees.tsv")).drop(1)) AppSources.tree(checkout, tree.substringBefore('\t'), false, out.resolve("made"), out)
+            for (tree in Files.readAllLines(out.resolve("trees.tsv")).drop(1)) AppSources.tree(checkout, tree.substringBefore('\t'), out.resolve("made"), out)
             AppSources.join(out.resolve("made"), out)
             out
         }
@@ -264,7 +255,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         val own = "src/org/lumen/small/Own.java"
         val parts = arrayOf("apps/parts/README.md" to "for people", "apps/parts/b-part/$own" to "b", "apps/parts/b-part/README.md" to "why", "apps/parts/b-part/test/T.java" to "t", "apps/parts/c-part/$own" to "another")
         fun app(lines: String, vararg more: Pair<String, String?>) = small("parts apps/parts\nskip README*.md\n$lines", *parts, *more)
-        check(app("").names == listOf(MANIFEST, A, B) && app("feature b-part\n").run { names == listOf(MANIFEST, A, B, own) && files.getValue(own).origin == "apps/parts/b-part/$own" })
+        check(app("").names == listOf(MANIFEST, A, B) && app("feature b-part\n").run { names == listOf(MANIFEST, A, B, own) && getValue(own).origin == "apps/parts/b-part/$own" })
         refused("$AT: $own is given twice, from apps/parts/b-part/$own and apps/parts/c-part/$own") { app("feature b-part c-part\n") }
         refused("$RECIPE: none of its folders has the feature d-part") { app("feature d-part\n") }
         refused("$RECIPE:6: $own belongs to a feature. Leave out its line feature instead") { app("feature b-part\ndrop $own\n") }
@@ -277,7 +268,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         fun app(fragment: String, lines: String = "feature b-part\n") = small(lines, manifest, table, "apps/small/manifest/b.xml" to fragment)
         fun part(name: String) = "<manifest xmlns:android=\"x\">\n    <!-- why -->\n    <uses-permission android:name=\"u\" />\n    <application>\n        <activity android:name=\"$name\" />\n    </application>\n</manifest>\n"
         val made = app(part(".B"))
-        check(made.names == listOf(MANIFEST, A, B) && made.files.getValue(MANIFEST).origin == "apps/small/$MANIFEST with apps/small/manifest/b.xml")
+        check(made.names == listOf(MANIFEST, A, B) && made.getValue(MANIFEST).origin == "apps/small/$MANIFEST with apps/small/manifest/b.xml")
         check(made.text(MANIFEST) == "<manifest package=\"p\">\n    <application>\n        <activity android:name=\".A\" />\n        <activity android:name=\".B\" />\n    </application>\n    <!-- why -->\n    <uses-permission android:name=\"u\" />\n</manifest>\n") { made.text(MANIFEST) }
         check(".B" !in app(part(".B"), "").text(MANIFEST))
         val from = "$RECIPE: "
@@ -310,7 +301,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         fun made(): Map<String, String> = checkout(named, RECIPE to HEAD + "module lumen-x\n", KEYS to "key\tapp\tmodel\nS\tSmall\tn1\n").let { checkout ->
             val out = Files.createTempDirectory(Files.createTempDirectory(scratch, "place-"), "out-")
             AppSources.plan(checkout, mapOf("n1" to listOf("Small")), KEYS, emptySet(), out)
-            AppSources.tree(checkout, "S", true, out.resolve("made"), out)
+            AppSources.tree(checkout, "S", out.resolve("made"), out)
             AppSources.join(out.resolve("made"), out)
             Files.walk(out).use { all -> all.filter(Files::isRegularFile).toList().associate { "${out.relativize(it)}" to Files.readString(it) } }
         }

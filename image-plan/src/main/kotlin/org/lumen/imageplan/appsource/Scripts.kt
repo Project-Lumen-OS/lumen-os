@@ -31,11 +31,11 @@ internal class Scripts(private val root: Path, private val say: (String) -> Unit
             }
             "folder" -> say(folder(word(1)))
             "modules" -> for (part in recipe(word(1), word(2)).parts.filterIsInstance<Part.Module>()) say(part.from)
-            "files" -> for ((name, file) in assembled(word(1), word(2)).files) say("$name\t${file.origin}")
+            "files" -> for ((name, file) in assembled(word(1), word(2))) say("$name\t${file.origin}")
             "tree" -> tree(word(1), word(2), Path.of(word(3)))
             "image-apps" -> for (profile in Planner.load(root.resolve("image-plan/registry.toml")).registry.planned()) for (app in profile.apps.build) say("${profile.id}\t$app")
             "manifests" -> {
-                fun made(model: String, app: String) = assembled(model, app).files.getValue(MANIFEST).bytes.let { write(Path.of(word(1)).resolve(model).resolve("$app.xml"), it) }
+                fun made(model: String, app: String) = assembled(model, app).getValue(MANIFEST).bytes.let { write(Path.of(word(1)).resolve(model).resolve("$app.xml"), it) }
                 for (model in models) for (app in recipesOf(model).keys) made(model, app)
                 for (app in own.keys) made(NONE, app)
             }
@@ -83,11 +83,9 @@ internal class Scripts(private val root: Path, private val say: (String) -> Unit
 
     private fun tree(model: String, app: String, out: Path) {
         if (Files.exists(out, NOFOLLOW_LINKS) && Files.list(out).use { it.findAny().isPresent }) refuse("$out: there is something already")
-        val made = assembled(model, app)
-        for ((name, file) in made.files) write(out.resolve(name), file.bytes)
+        for ((name, file) in assembled(model, app)) write(out.resolve(name), file.bytes)
         val version = recipe(model, app).version ?: own[app]?.let { "${it.substringBeforeLast('/')}/BUILD_VERSION" }?.takeIf(checkout::isFile)?.let { file -> checkout.lines(file).single().words.let { (code, name) -> BuildVersion(code, name) } }
         if (version != null) write(out.resolve("BUILD_VERSION"), "${version.code} ${version.name}\n")
-        for (note in made.notes) System.err.println("NOTE $note")
     }
 
     private fun menu(name: String): String = ProjectorMenu.text(name, checkout::bytes)

@@ -1,4 +1,4 @@
-# The projector app of the Play 6. Copies of other files that it keeps on purpose have a row in devices/g0058/forks.tsv.
+# The projector app of the Play 6.
 app       LumenProjector
 include   vendors/xgimi/app/LumenProjector.gmpf
 # what the arguments of a call may be, asked by the HIDL transport as by the AIDL one

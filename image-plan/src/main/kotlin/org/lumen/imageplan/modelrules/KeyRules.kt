@@ -4,6 +4,7 @@ package org.lumen.imageplan.modelrules
 import org.lumen.imageplan.profile.TreeModel
 import org.lumen.imageplan.systemlayer.LayerEditKeys
 import org.lumen.imageplan.systemlayer.LayerEditResume
+import org.lumen.imageplan.systemlayer.LayerEdits
 
 /**
  * What the buttons of the remotes do in an image, by its key layouts as the build leaves them. A line of a layout has the label of the stock in its note, `# XGIMI: MENU`. How a
@@ -41,7 +42,8 @@ internal class KeyRules(private val files: RuleFiles) {
     }
 
     private fun finished(plan: PlanFile): Map<String, String> {
-        val placed = plan.files.filterKeys { it.startsWith(FOLDER) && it.endsWith(".kl") }.entries.associate { (path, source) -> path.removePrefix(FOLDER) to files.need(source).encodeToByteArray() }
+        val shared = plan.files.filterKeys { it.startsWith(FOLDER) && it.endsWith(".kl") }.entries.associate { (path, source) -> path.removePrefix(FOLDER) to files.need(source).encodeToByteArray() }
+        val placed = shared + plan.rows.filter { it.operation == "edit" && it.by == "patch" && it.path.startsWith(FOLDER) }.map { it.path.removePrefix(FOLDER) to it.sources.single() }.associate { (name, diff) -> name to LayerEdits.patched(shared.getValue(name), files.need(diff).encodeToByteArray()) }
         val powered = if (plan.edited("power-keys")) placed + LayerEditKeys.apply(placed) else placed
         return (if (plan.edited("resume-key")) powered + (RECEIVER to LayerEditResume.user(powered.getValue(RECEIVER))) else powered).mapValues { it.value.decodeToString() }
     }

@@ -170,6 +170,8 @@ private val cases = linkedMapOf<String, () -> Unit>(
         for (value in listOf("1001", "high", "800 900")) named("oom_score_adjust is one number between -1000 and 1000", "runs as long", change = with(TABLE, "log\t800", "log\t700") + with(rc, "adjust 800", "adjust $value"))
         named("the service drawer is the one of the stock", change = with(rc, "service drawer /system/bin/drawer\n", "service drawer /system/bin/drawer\n    oom_score_adjust 0\n"))
         named("the service once ends by itself", change = with(rc, "log.sh once\n    oneshot", "log.sh once\n    user root"))
+        val behind = with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\nappend\t-\tetc/init/log.rc\t$ONE/image/more.rc\t-")
+        named("$ONE/image/more.rc: the service more has no row in $TABLE", change = behind + ("$ONE/image/more.rc" to "service more /system/bin/more\n"))
         named("the service more has no row in $TABLE", change = with(rc, "service drawer", "service more /system/bin/more\nservice drawer"))
         named("runs \"/system/bin/sh /system/etc/lumen/log.sh watch\", which has no row", "no image has /system/bin/sh /system/etc/lumen/log.sh count any more", change = with(rc, "log.sh count", "log.sh watch"))
         named("$TABLE: no image has gone any more", change = with(TABLE, "short\tonce", "short\tgone\t-\tends\nshort\tonce"))
@@ -187,6 +189,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("t0002: $ir: button 75 (DORMANCY) is the power key of the system", change = with("$KEYS/$ir", "STB_POWER WAKE", "POWER WAKE") + ("$ONE/overlays/framework/res/values/config.xml" to "<integer name=\"config_shortPressOnPowerBehavior\">1</integer>"))
         both("$ir: key 116 is STB_POWER. The vendor presses it after every sleep", with("$KEYS/$ir", "WAKEUP", "STB_POWER WAKE"))
         named("t0002: no key layout $rc", change = with(LIVE, remotes[0], "line\t-\tx\t-\t-"))
+        // One model can have another key in a layout of all, and the rules see it.
+        val own = mapOf("$ONE/image/own.diff" to "@@ -4,1 +4,1 @@\n-key 66 SETTINGS  # XGIMI: MOVE_HOME; the gear\n+key 66 HOME  # XGIMI: MOVE_HOME; the gear\n")
+        named("o0001: $rc: button 66 (MOVE_HOME) is the gear and makes HOME", change = own + with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\nedit\tpatch\tproduct/usr/keylayout/$rc\t$ONE/image/own.diff\t-"))
         // The edit of the Play 6 gives the key back to the user.
         named(change = with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\nedit\tresume-key\tproduct/usr/keylayout\t-\tplay6"))
     },

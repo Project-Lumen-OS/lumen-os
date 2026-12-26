@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.systemlayer
 
+import org.lumen.imageplan.appsource.ExactPatch
+
 /** A layer that does not fit the files of its base stops here, before anything is staged. */
 internal class LayerEditRefused(message: String) : IllegalArgumentException(message)
 
@@ -29,4 +31,9 @@ internal object LayerEdits {
         layerDemand(!zip.contentEquals(end)) { "empty zip: it has no entry already" }
         return end
     }
+
+    /** A file that is for several models, with what one of them has in other words: a unified diff that has to fit exactly. */
+    fun patched(file: ByteArray, diff: ByteArray): ByteArray = try {
+        ExactPatch.apply(layerText("file", file), layerText("diff", diff)).encodeToByteArray()
+    } catch (wrong: IllegalArgumentException) { layerRefuse("diff: ${wrong.message}") }
 }

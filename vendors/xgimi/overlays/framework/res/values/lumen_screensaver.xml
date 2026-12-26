@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The default screensaver: the living sky of Lumen Home (kept enabled in classic-launcher mode). TvFrameworkOverlay names Colors of
+     com.android.dreams.basic, which is not in the image. SettingsProvider copies this value into screensaver_default_component of a fresh
+     userdata only, and DreamManagerService falls back to it when screensaver_components is empty or names a missing dream. The choice itself is
+     with the projector app and the user. The part `screensaver` of ../../../framework.features: the Z9X HB, the RS30 lines, MIRA and AURA
+     never had it, and nobody has measured yet what it would change there. -->
+<resources>
+    <string name="config_dreamsDefaultComponent" translatable="false">org.lumen.home/org.lumen.home.sky.SkyDreamService</string>
+</resources>

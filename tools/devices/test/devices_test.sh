@@ -46,7 +46,6 @@ keys_dir=~/.lumen-keys/$2
 channel=none
 installer_id=$3
 fastboot_product=$2
-forks=none
 hal_calls=${4}Boot:apps/${4}Boot/allowed.tsv
 hal_banned=apps/${4}Boot/banned.tsv
 EOF
@@ -92,7 +91,7 @@ good "$R"; sed -i.bak 's/^slots=.*/slots=single/' "$R/devices/alpha_one/device.c
 expect live_install_needs_ab 1 py --root "$R" validate
 good "$R"; sed -i.bak 's#^keys_dir=.*#keys_dir=~/keys#' "$R/devices/alpha_one/device.conf"
 expect keys_dir_outside 1 py --root "$R" validate
-good "$R"; sed -i.bak 's#^forks=none#forks=devices/alpha_one/forks.tsv#' "$R/devices/alpha_one/device.conf"
+good "$R"; sed -i.bak 's#^hal_banned=.*#hal_banned=devices/alpha_one/none.tsv#' "$R/devices/alpha_one/device.conf"
 expect missing_path 1 py --root "$R" validate
 good "$R"; sed -i.bak '/^hal_banned=/d' "$R/devices/alpha_one/device.conf"
 expect calls_need_banned 1 py --root "$R" validate

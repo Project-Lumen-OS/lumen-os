@@ -64,6 +64,7 @@ file	-	product/etc/default-permissions/z9x-home.xml	platform/image/etc/home-defa
 file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/usr/keylayout/Generic.kl	vendors/xgimi/image/keylayout/Generic.kl	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_always_on.rc	vendors/xgimi/image/always_on.rc	-	0644	0	0	u:object_r:system_file:s0
+append	-	etc/init/lumen_always_on.rc	vendors/xgimi/image/bt_volume.rc	-	-	-	-	-
 directory	-	system_ext/lib	-	-	0755	0	0	u:object_r:system_lib_file:s0
 absent	-	system_ext/lib/libc2plugin_store.so	-	-	-	-	-	-
 absent	-	system_ext/lib/vendor.mediatek.hardware.c2.info@1.0.so	-	-	-	-	-	-

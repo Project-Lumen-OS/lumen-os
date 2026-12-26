@@ -138,6 +138,7 @@ internal object LayerEditors {
         LayerEditor("first-start", 1..1) { it.only(it.tools.firstStart(it.bytes(), it.source)) },
         LayerEditor("power-keys") { call -> layouts(call, call.tools::powerKeys) },
         LayerEditor("zip-empty") { it.only(LayerEdits.emptyZip(it.bytes())) },
+        LayerEditor("patch", 1..1, many = true) { it.only(LayerEdits.patched(it.bytes(), it.source)) },
         LayerEditor(PRIV_APPS, placed = true, files = { framework }) { call -> privileged(call).also { answers(call, mapOf(call.path to it)) }.let(call::only) },
         LayerEditor("props-play6", 2..4, value = true, hands = LayerEditorsPlay6.blockHands, run = LayerEditorsHb::block),
         LayerEditor("props-block", 2..5, value = true, hands = LayerEditorsHb.blockHands, run = LayerEditorsHb::block),

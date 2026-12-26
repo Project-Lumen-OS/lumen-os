@@ -26,7 +26,7 @@ internal class ImageRules(private val files: RuleFiles) {
 
     private fun paths(plan: PlanFile): List<String> {
         val made = plan.rows.filter { it.operation in makers }.map { it.path }.toSet()
-        return plan.files.filterKeys { it.endsWith(".rc") }.values.flatMap { source ->
+        return plan.inits.flatMap { source ->
             // Behind a condition about a property the image decides.
             InitFile(source, files.need(source)).sections.filterNot { it.head.startsWith("on ") && "property:" in it.head }.flatMap { listOf(it.head) + it.lines }.flatMap { line -> named.findAll(line).map { it.groupValues[1].trimEnd('/') } }
                 .filter { path -> path !in made && made.none { it.startsWith("$path/") } }.map { "$source names /system/$it, and no row of the plan makes it" }

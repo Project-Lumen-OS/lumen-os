@@ -45,7 +45,7 @@ internal class ServiceRules(private val files: RuleFiles) {
     private val used = HashSet<String>()
 
     fun faults(plan: PlanFile): List<String> {
-        val inits = plan.files.filterKeys { it.endsWith(".rc") }.values.distinct().map { InitFile(it, files.need(it)) }
+        val inits = plan.inits.map { InitFile(it, files.need(it)) }
         return inits.flatMap { init -> init.sections.flatMap { section -> if (section.head.startsWith("service ")) service(init.name, section) else commands(init.name, section) } }
     }
 

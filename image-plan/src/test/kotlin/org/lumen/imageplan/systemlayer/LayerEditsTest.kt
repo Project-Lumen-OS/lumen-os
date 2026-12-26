@@ -236,6 +236,12 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         refuse("a key is there twice") { first(product, "a=1\na=1\n") }
         refuse("first start line 2: not KEY=VALUE") { first(product, "a=1\nb\n") }
     },
+    "patch" to {
+        val diff = "--- a/k.kl\n+++ b/k.kl\n@@ -2,1 +2,2 @@\n-key 2 B\n+key 2 D  # own\n+# key 3\n"
+        fun patched(file: String) = LayerEdits.patched(file.encodeToByteArray(), diff.encodeToByteArray()).decodeToString()
+        check(patched("key 1 A\nkey 2 B\nkey 4 C\n") == "key 1 A\nkey 2 D  # own\n# key 3\nkey 4 C\n")
+        refuse("diff: does not fit at line 2. The shared file has changed") { patched("key 1 A\nkey 2 E\nkey 4 C\n") }
+    },
     "power-keys" to {
         val other = "Vendor_045e_Product_0719.kl" to "key 1 ESCAPE\n# key 2 STB_POWER WAKE\n"
         // Only changed files come back, and a file without a rule never does.

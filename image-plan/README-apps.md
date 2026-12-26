@@ -46,10 +46,9 @@ One word with its arguments on a line. `#` begins a note. Names are relative to 
 | `skip PATTERN...` | never take these files from any folder |
 | `drop PATTERN` | take these files of the lines above away again |
 | `patch DIFF` | change one file by a unified diff, which has to fit exactly |
-| `top DIR` | a last folder, whose files win over all others |
+| `top DIR` | a last folder, what only this app or model has |
 | `include FILE` | the lines of a fragment, for what several recipes share |
 | `version CODE NAME` | the build version, if the manifest has none. Else the file `BUILD_VERSION` beside `app.layers` counts |
-| `identical allow` | `top` may have files that are the same as those below. Only for a move |
 
 A pattern is a folder that ends in `/`, a name, or one with `*` and `?`. A pattern of `skip` without a slash means the last word of a name, in any folder. In the recipe of a family `{device}/NAME` is the file NAME of the nearest folder of the model that has it, and `{codename}` is the name of the model.
 
@@ -60,7 +59,7 @@ The order is always the same: all lines that give files, then `drop`, then `patc
 Each message names the file and the line. Everything that is wrong in one app is named at once.
 
 * A file that two lines give, a file or folder that is not there, a `drop`, a feature or a row of a list that means nothing.
-* A file of `top` that stands in front of another one. If that is meant, write it into the table of the deliberate copies of the model (`forks` in its TOML file): the copy, its origin, the SHA-256 of the origin and why. When the origin changes later, the task says so. With its property `strict`, which is for releases, it stops.
+* A file of `top` that stands in front of another one. A copy does not follow its origin, so the common part stays there, and what is different gets a file of its own or a `patch`.
 * A patch that does not fit any more, because the shared file has changed. Look at the change, then make the diff again.
 * A file of a module that somebody drops, patches away or stands in front of. A module is taken as a whole.
 * A layer of a menu that repeats what it inherits, or two layers that say the same.

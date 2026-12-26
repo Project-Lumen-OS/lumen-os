@@ -55,11 +55,13 @@ file	-	product/usr/idc/Vendor_000d_Product_3841.idc	vendors/xgimi/image/idc/Vend
 directory	-	etc/xgimi	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0644	0	0	u:object_r:system_file:s0
-file	-	product/usr/keylayout/Vendor_000d_Product_3841.kl	devices/g0058/image/keylayout/Vendor_000d_Product_3841.kl	-	0644	0	0	u:object_r:system_file:s0
+file	-	product/usr/keylayout/Vendor_000d_Product_3841.kl	vendors/xgimi/image/keylayout/Vendor_000d_Product_3841.kl	-	0644	0	0	u:object_r:system_file:s0
+edit	patch	product/usr/keylayout/Vendor_000d_Product_3841.kl	devices/g0058/image/Vendor_000d_Product_3841.diff	-	-	-	-	-
 edit	resume-key	product/usr/keylayout	-	play6	-	-	-	-
 file	-	etc/init/lumen_compat_lens.rc	devices/g0058/image/lumen_compat_lens.rc	-	0644	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen_lens	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_bt_roles.rc	devices/g0058/image/lumen_bt_roles.rc	-	0644	0	0	u:object_r:system_file:s0
+append	-	etc/init/lumen_bt_roles.rc	vendors/xgimi/image/bt_volume.rc	-	-	-	-	-
 file	-	etc/init/lumen_early_mik.rc	devices/g0058/image/lumen_early_mik.rc	-	0644	0	0	u:object_r:system_file:s0
 check	keystone	bin/surfaceflinger	-	-	-	-	-	-
 check	services	.	-	p6	-	-	-	-

@@ -1,9 +1,0 @@
-# Deliberate copies of files of the Z9X in the Play 6 port, checked by tools/devices/check_forks.py. One row per copy, tab-separated,
-# paths from the root of the tree:
-#   copy <TAB> origin <TAB> sha256 of the origin when it was last reviewed <TAB> what differs [<TAB> config_equal=NAME,...: items equal in both]
-# When the check says that an origin has changed: look at the change, take what belongs to the Play 6 into the copy, then write the new
-# sha256 here. A class of the same name that does the work on another vendor interface is no copy and has no row.
-copy	origin	origin_sha256	note
-devices/g0058/overlays/framework/res/values/config.xml	vendors/xgimi/lines/z9x/overlays/framework/res/values/config.xml	ceda6288889af938a21ae4bc0642f39e5a994d054ce24f745a3e063e39522ee2	the hidden vendor apps of the Play 6 and the values of the Z9X without the KEYCODE_POWER items and config_maxUiWidth; cached processes 8	config_equal=config_defaultAssistant
-devices/g0058/image/lumen_bt_roles.rc	vendors/xgimi/image/always_on.rc	119c7a2fb9d529cc725a3e3ea7564a2e5cdb8e4b8ec53e4bc49ad46ac3cb78e1	the lines about Bluetooth alone: the LE privacy and persist.bluetooth.disableabsvol. The Play 6 has the roles of its speaker mode behind them
-devices/g0058/image/keylayout/Vendor_000d_Product_3841.kl	vendors/xgimi/image/keylayout/Vendor_000d_Product_3841.kl	eb2166558c32cf72a12e78e0d03bb2b637df76f2ff4fb70a0318269897d02f2b	scancode 184 is TV_SATELLITE_SERVICE for the ambient speaker, and 185 stays without a key until somebody has read with getevent whether it comes alone. Everything else is equal

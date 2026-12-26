@@ -42,7 +42,6 @@ keys_dir = '{keys}/kd11cn'
 channel = 'none'
 # no fastbootd flow uses it (install_flow live)
 fastboot_product = 'none'
-forks = 'none'
 # LumenProjector calls the shark HAL only through jmgo-shark, whose list of calls is data (vendors/jmgo/hal-tables/shark), and
 # :jmgo-shark:check refuses any other call
 hal_calls = 'none'

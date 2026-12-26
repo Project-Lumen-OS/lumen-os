@@ -61,7 +61,7 @@ private class IsolationLab(private val scratch: Path) {
         val (trees, reports) = root.resolve("sources/trees") to root.resolve("sources/reports")
         Files.createDirectories(reports)
         Files.writeString(reports.resolve("trees.tsv"), "tree\tkey\tapp\tversionCode\tversionName\tmodels\trecipe\n" + recipes.entries.joinToString("") { (id, recipe) -> "T-$id\tP-$id\tProj\t-\t-\t$id\tapps/proj/$recipe.layers\n" })
-        for (id in recipes.keys) check(AppSources.tree(Checkout(top, listOf("apps", "devices", "vendors")), "T-$id", true, trees, reports).isEmpty())
+        for (id in recipes.keys) AppSources.tree(Checkout(top, listOf("apps", "devices", "vendors")), "T-$id", trees, reports)
         Files.writeString(reports.resolve("models.tsv"), "model\tapp\tkey\n" + recipes.keys.joinToString("") { "$it\tProj\tP-$it\n" })
         Built(top, trees, reports).change()
         return Isolation.of(top, root.resolve("sources")).answers()

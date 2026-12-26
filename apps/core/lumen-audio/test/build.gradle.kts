@@ -19,8 +19,8 @@ sourceSets["robolectricTest"].java.srcDir(lumen.core("lumen-testkit").resolve("r
 val models = lumen.models()
 tasks.test {
     lumen.fileProperty(this, "lumen.models", models)
-    lumen.readsTree(this, "apps/core/lumen-audio/assets", "vendors/xgimi/image/always_on.rc", "devices/g0058/image/lumen_bt_roles.rc",
-        "devices/g0130/image/lumen_bt.rc", *listOf("devices", "vendors/xgimi/lines", "vendors/xgimi/platforms").flatMap { top ->
+    lumen.readsTree(this, "apps/core/lumen-audio/assets", "vendors/xgimi/image/bt_volume.rc", "image-plan/layer/plans",
+        *listOf("devices", "vendors/xgimi/lines", "vendors/xgimi/platforms").flatMap { top ->
         lumen.gsi.resolve(top).listFiles()!!.sorted().flatMap { m ->
             listOf("$top/${m.name}/audio") + (m.resolve("image").listFiles { f -> "_prop" in f.name }?.sorted()?.map { "$top/${m.name}/image/${it.name}" } ?: emptyList())
         }
