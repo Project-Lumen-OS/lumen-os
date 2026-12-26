@@ -110,4 +110,31 @@ public final class AutoRuleTest {
         assertThat(AutoRule.restyles(0, "status:1")).isFalse();
         assertWithMessage("the echo of a style").that(AutoRule.restyles(5, "picturemode:4")).isFalse();
     }
+
+    private String line(Why why, Boolean console) throws Exception { return AutoRule.check(vendor, why, 1, console, START).line; }
+
+    /** A report of a user is read by these lines. */
+    @Test
+    void theLineTellsWhoDecided() throws Exception {
+        assertThat(line(Why.ALLM_ON, false)).isEqualTo("started as stock -> true: not running, type Auto, option 0, by ALLM: on");
+        assertThat(line(Why.ALLM_OFF, false)).isEqualTo("ended as stock -> true: running, type Auto, option 0, by ALLM: off");
+        vendor.has.put("switch", 0);
+        assertThat(line(Why.SHOWN, null)).isEqualTo("kept: not running, type Auto, option 0, by the device: not known");
+        assertThat(line(Why.SHOWN, false)).isEqualTo("kept: not running, type Auto, option 0, by the device: no console");
+        vendor.runs = true;
+        assertThat(line(Why.SHOWN, true)).isEqualTo("kept: running, type Auto, option 0, by the device: a console");
+        vendor.auto = false;
+        vendor.has.put("speed", 2);
+        assertThat(GameState.of(vendor.gameProp()).toString()).isEqualTo("running, type Manual, option 2");
+    }
+
+    /** What a family does not tell is not known, and what it does not say it does not do. */
+    @Test
+    void aFamilyThatLeavesACallOut() throws Exception {
+        GameHal bare = new NoGameHal() { };
+        assertThat(bare.refusesAuto()).isFalse();
+        assertThat(bare.stereo()).isFalse();
+        assertThat(bare.ultra120()).isNull();
+        assertThat(bare.fullFrame()).isNull();
+    }
 }

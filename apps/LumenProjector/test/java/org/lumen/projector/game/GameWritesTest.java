@@ -72,9 +72,9 @@ public final class GameWritesTest {
     void theZ9xDoesNotStartAGameThatDoesNotRun() {
         vendor.runs = false;
         speed(on(StockSteps.hidl()), GameState.BASIC);
-        vendor.yes = false;
         lane.run(5_000);
         assertThat(vendor.writes()).containsExactly("speed=0");
+        vendor.yes = false;
         vendor.runs = true;
         speed(on(StockSteps.hidl()), GameState.BASIC_HFR);
         lane.run(5_000);
@@ -177,7 +177,7 @@ public final class GameWritesTest {
             speed(on(s), GameState.TOP);
             lane.run(5_900);
             assertThat(ends).isEmpty();
-            lane.run(400);
+            lane.run(100);
             assertThat(ends).containsExactly(GameState.BASIC);
             lane.run(5_000);
             assertThat(vendor.writes()).doesNotContain("keystone reset");
@@ -332,6 +332,25 @@ public final class GameWritesTest {
         lane.run(150);
         assertThat(ends).containsExactly(1);
         assertThat(w.took(GameItem.VRR, 1, ends.get(0))).isTrue();
+        assertThat(w.took(GameItem.VRR, 1, 0)).isFalse();
+        assertThat(w.took(GameItem.SPEED, GameState.TOP, GameState.TOP)).isTrue();
+        assertThat(w.took(GameItem.SPEED, GameState.TOP, GameState.BASIC)).isFalse();
+    }
+
+    /** A family with something of its own behind the two calls of the stock. */
+    @Test
+    void whatBelongsToTheHdrItemFollowsItsCalls() {
+        int[] all = {GameHdr.OFF, GameHdr.MAPPING, GameHdr.HGIG};
+        item(on(new GameSteps(2).item(GameItem.HDR, all, all).afterHdr(h -> vendor.calls.add("the rest"))), GameItem.HDR, GameHdr.HGIG);
+        assertThat(vendor.writes()).containsExactly("mapping=0", "hgig=1", "the rest").inOrder();
+    }
+
+    @Test
+    void anItemHasItsKeyInTheMenu() {
+        assertThat(GameItem.of("vrr")).isEqualTo(GameItem.VRR);
+        assertThat(GameItem.of("none")).isNull();
+        assertThat(new GameSteps(3).ports()).isEqualTo(3);
+        assertThat(on(StockSteps.aidl()).gate(GameItem.SOUND)).isEqualTo(GameWrites.Gate.UNKNOWN);
     }
 
     @Test
@@ -380,6 +399,28 @@ public final class GameWritesTest {
     }
 
     @Test
+    void aReadHasTheAnswersOfTheVendor() {
+        vendor.has.putAll(Map.of("speed", 2, "vrr", 1, "pic", 2, "dark of 2", 1, "fs", 1, "hdr", 5, "allm", 1));
+        vendor.runs = false;
+        GameRead r = on(Mt9681GameSteps.steps()).read(vendor, 1);
+        assertThat(r.raw(GameItem.SPEED)).isEqualTo(2);
+        assertThat(r.running).isFalse();
+        assertThat(r.value(GameItem.VRR)).isEqualTo(1);
+        assertThat(r.value(GameItem.DARK)).isEqualTo(1);
+        assertThat(r.value(GameItem.FREE_SYNC)).isEqualTo(1);
+        assertThat(r.hdr).isEqualTo(5);
+        assertThat(on(StockSteps.hidl()).read(vendor, 1).allm).isTrue();
+        vendor.has.putAll(Map.of("speed", 9, "dark of 2", 0));
+        vendor.silent.add("hdr");
+        r = on(Mt9681GameSteps.steps()).read(vendor, 1);
+        assertWithMessage("no speed of the four").that(r.raw(GameItem.SPEED)).isNull();
+        assertThat(r.value(GameItem.DARK)).isEqualTo(0);
+        assertThat(r.hdr).isEqualTo(-1);
+        vendor.silent.add("speed");
+        assertThat(on(Mt9681GameSteps.steps()).read(vendor, 1).raw(GameItem.SPEED)).isNull();
+    }
+
+    @Test
     void withoutAPortOnlyTheProjectorIsRead() {
         GameRead r = on(StockSteps.hidl()).read(vendor, 0);
         assertThat(r.running).isTrue();
@@ -394,8 +435,10 @@ public final class GameWritesTest {
         assertThat(on(Mt9681GameSteps.steps()).fps(vendor, 1)).isEqualTo(97);
         assertThat(on(StockSteps.aidl()).fps(vendor, 1)).isEqualTo(97);
         assertWithMessage("the Z9X has no such call").that(on(StockSteps.hidl()).fps(vendor, 1)).isEqualTo(120);
-        vendor.has.put("output rate", 0);
-        assertThat(on(Mt9681GameSteps.steps()).fps(vendor, 1)).isEqualTo(-1);
+        for (int[] rate : new int[][] {{0, -1}, {1, 1}, {500, 500}, {501, -1}}) {
+            vendor.has.put("output rate", rate[0]);
+            assertThat(on(Mt9681GameSteps.steps()).fps(vendor, 1)).isEqualTo(rate[1]);
+        }
         vendor.signal = null;
         assertThat(on(StockSteps.hidl()).fps(vendor, 1)).isEqualTo(-1);
     }
@@ -443,6 +486,7 @@ public final class GameWritesTest {
         w.styleAgain(1, line::add);
         lane.run(5_000);
         assertWithMessage("a reset of the picture mode sends it").that(vendor.writes()).contains("pic=2");
+        assertThat(line).containsExactly("sent pic | game mode [0, 0, 3], style 2");
         vendor.has.put("hdr", 0);
         reassert(w, 1);
         assertWithMessage("the user has changed nothing for SDR").that(vendor.writes()).contains("pic=2");
@@ -486,6 +530,123 @@ public final class GameWritesTest {
         assertWithMessage("closed now").that(vendor.writes()).isEmpty();
     }
 
+    /** Where the game menu has no HDR item, the pick is the row of the tone mapping. */
+    @Test
+    void theToneMappingComesBackWithoutAnHdrItem() {
+        Mem mem = new Mem();
+        GameHdr.install(mem);
+        mem.pick = GameHdr.MAPPING;
+        GameWrites w = on(StockSteps.hidl());
+        assertThat(hdrKeep(w)).isEqualTo("back to tone mapping (vendor had off)");
+        assertThat(vendor.writes()).containsExactly("mapping=1");
+        vendor.has.put("mapping", 0);
+        vendor.deaf.add("mapping");
+        assertThat(hdrKeep(w)).isEqualTo("could not set tone mapping (vendor had off)");
+        vendor.silent.add("game");
+        assertThat(hdrKeep(w)).isEqualTo("nothing sent: the game mode does not answer");
+        lane.away = true;
+        assertThat(hdrKeep(w)).isEqualTo("nothing sent: the HAL is away");
+    }
+
+    /** The HAL goes away while the vendor applies what it got. */
+    @Test
+    void whatIsSentAgainEndsWithTheHal() {
+        vendor.has.put("vrr", 1);
+        vendor.written = () -> {
+            vendor.silent.add("vrr");
+            lane.away = true;
+        };
+        assertThat(reassert(on(Mt9681GameSteps.steps()), 1)).isEqualTo("the HAL went away | not read");
+        assertThat(vendor.writes()).containsExactly("vrr=1");
+    }
+
+    @Test
+    void oneCallThatGetsLostStopsNoOther() {
+        vendor.has.putAll(Map.of("vrr", 1, "pic", 2));
+        vendor.lost.add("vrr");
+        assertThat(reassert(on(Mt9681GameSteps.steps()), 1)).isEqualTo("sent pic | game mode [0, 0, 0], style 2");
+        assertThat(lane.log()).contains("vrr again: java.lang.IllegalStateException: vrr got lost");
+        assertThat(vendor.writes()).containsExactly("vrr=1", "pic=2", "contrast=0").inOrder();
+    }
+
+    // ================================================================== a report of a user is read by these lines
+
+    @Test
+    void theLogTellsWhatBecameOfASpeed() {
+        speed(on(StockSteps.hidl()), GameState.TOP_HFR);
+        lane.run(5_000);
+        assertThat(lane.log()).containsExactly("speed 2 on HDMI 1 -> true, reads 2");
+        vendor.yes = false;
+        vendor.silent.add("speed");
+        speed(on(StockSteps.hidl()), GameState.BASIC);
+        lane.run(7_000);
+        assertThat(lane.log()).containsExactly("speed 0 on HDMI 1 -> false, reads nothing");
+        vendor.lost.add("speed");
+        speed(on(StockSteps.hidl()), GameState.BASIC);
+        lane.run(7_000);
+        assertThat(lane.log()).containsExactly("game speed: java.lang.IllegalStateException: speed got lost");
+        on(StockSteps.hidl()).speed(now -> 7, 1, (h, back) -> { throw new IllegalStateException("the menu is gone"); });
+        lane.run(5_000);
+        assertThat(lane.log()).containsExactly("game speed: not sent, speed 7", "after a write: java.lang.IllegalStateException: the menu is gone").inOrder();
+    }
+
+    @Test
+    void theLogTellsWhatASpeedWentWithout() {
+        vendor.silent.add("vrr");
+        speed(on(StockSteps.aidl()), GameState.BASIC_HFR);
+        lane.run(5_000);
+        assertThat(lane.log().get(0)).isEqualTo("VRR before the game speed: java.lang.IllegalStateException: vrr does not answer");
+        vendor.silent.add("keystone");
+        speed(on(StockSteps.hidl()), GameState.TOP);
+        lane.run(5_000);
+        assertThat(lane.log().get(1)).startsWith("top speed without the keystone reset: ");
+        vendor.silent.clear();
+        vendor.lost.add("keystone");
+        speed(on(StockSteps.hidl()), GameState.TOP);
+        lane.run(5_000);
+        assertThat(lane.log().get(1)).isEqualTo("keystone reset after top speed: java.lang.IllegalStateException: keystone got lost");
+        assertWithMessage("the speed is there all the same").that(ends).containsExactly(GameState.BASIC_HFR, GameState.TOP, GameState.TOP).inOrder();
+    }
+
+    @Test
+    void theLogTellsWhyAnItemWasNotSent() {
+        GameWrites w = on(Mt9681GameSteps.steps());
+        w.item(GameItem.VRR, 1, 1, (h, back) -> { });
+        lane.run(5_000);
+        assertThat(lane.log()).containsExactly("VRR=1: not sent, its getter has not answered in this boot");
+        vendor.deaf.add("vrr");
+        item(w, GameItem.VRR, 1);
+        assertThat(lane.log()).containsExactly("VRR=1 on HDMI 1: reads 0");
+        item(w, GameItem.VRR, 1);
+        assertThat(lane.log()).containsExactly("VRR=1: not sent, a read-back disagreed in this boot");
+        vendor.has.put("ar", 2);
+        assertThat(w.shift(vendor, GameWrites.SHIFT_RESET, 1, 0)).isNull();
+        assertThat(lane.log()).containsExactly("screen shift 2: only with 21:9 and 32:9, not with 2");
+    }
+
+    @Test
+    void theLogTellsWhatAStyleBrought() {
+        item(on(Mt9681GameSteps.steps()), GameItem.PICTURE, 2);
+        assertThat(lane.log()).containsExactly("PICTURE=2 on HDMI 1: reads 2", "3 values of the picture settings are those of style 2").inOrder();
+        assertWithMessage("an open menu reads them").that(lane.moved).isEqualTo(1);
+        vendor.silent.add("contrast");
+        item(new GameWrites(lane, Mt9681GameSteps.steps(), (style, port) -> { throw new IllegalStateException("no table"); }), GameItem.PICTURE, 3);
+        assertThat(lane.log()).containsExactly("dynamic contrast after the style: java.lang.IllegalStateException: contrast does not answer",
+                "PICTURE=3 on HDMI 1: reads 3", "the values of the style: java.lang.IllegalStateException: no table").inOrder();
+        assertThat(lane.moved).isEqualTo(1);
+    }
+
+    @Test
+    void theLogTellsThatAPickIsNotKept() {
+        GameWrites w = on(Mt9681GameSteps.steps());
+        w.read(vendor, 1);
+        vendor.silent.add("game");
+        w.item(GameItem.HDR, GameHdr.MAPPING, 1, (h, back) -> ends.add(back));
+        lane.run(5_000);
+        assertThat(ends).containsExactly(GameHdr.MAPPING);
+        assertThat(lane.log()).contains("the HDR pick is not kept: java.lang.IllegalStateException: the game mode does not answer");
+    }
+
     // ================================================================== the screen shift
 
     @Test
@@ -499,6 +660,8 @@ public final class GameWritesTest {
         assertThat(vendor.writes()).containsExactly("area=8,262,3832,1646");
         for (int top : new int[] {-1, 515}) assertThat(w.shift(vendor, GameWrites.SHIFT_MOVE, 1, top)).isNull();
         assertThat(vendor.writes()).isEmpty();
+        for (int top : new int[] {0, 514}) assertThat(w.shift(vendor, GameWrites.SHIFT_MOVE, 1, top)[1]).isEqualTo(top);
+        vendor.writes();
         assertThat(w.shift(vendor, GameWrites.SHIFT_RESET, 1, 0)[1]).isEqualTo(257);
         assertThat(vendor.writes()).containsExactly("area of 5");
     }
@@ -514,6 +677,14 @@ public final class GameWritesTest {
         assertThat(w.shift(vendor, GameWrites.SHIFT_RESET, 2, 0)).isNull();
         vendor.area = null;
         assertThat(w.shift(vendor, GameWrites.SHIFT_MOVE, 1, 100)).isNull();
+        for (int lines : new int[] {0, 2161}) {
+            vendor.area = new int[] {0, 0, 3840, lines};
+            assertThat(w.shift(vendor, GameWrites.SHIFT_READ, 1, 0)).isNull();
+        }
+        for (int lines : new int[] {1, 2160}) {
+            vendor.area = new int[] {0, 0, 3840, lines};
+            assertThat(w.shift(vendor, GameWrites.SHIFT_READ, 1, 0)[3]).isEqualTo(lines);
+        }
         vendor.area = new int[] {0, 257, 3840, 1646};
         for (int lines : new int[] {0, 4320}) {
             vendor.has.put("lines", lines);

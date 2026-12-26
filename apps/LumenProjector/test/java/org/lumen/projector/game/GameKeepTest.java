@@ -97,4 +97,26 @@ public final class GameKeepTest {
         k.onTvEvent(HDR, "Hdrtype:0");
         assertWithMessage("the apps").that(after(5_000)).isEmpty();
     }
+
+    /** The read-backs of a pass may take seconds, and the vendor tells of each of its writes. */
+    @Test
+    void anEventInTheMiddleOfAPassIsItsEcho() {
+        GameKeep k = of(Mt9681GameSteps.steps());
+        vendor.written = () -> vendor.silent.add("vrr");
+        k.started();
+        after(400);
+        k.onTvEvent(GAME, "0,1,0");
+        List<String> all = after(9_000);
+        assertThat(all.stream().filter("pic=0"::equals).count()).isEqualTo(1);
+        k.onTvEvent(GAME, "0,1,0");
+        assertWithMessage("a new one is heard again").that(after(9_000)).contains("pic=0");
+    }
+
+    /** A report of a user is read by this line. */
+    @Test
+    void theLogTellsWhatCameBack() {
+        of(Mt9681GameSteps.steps()).started();
+        after(5_000);
+        assertThat(lane.log()).contains("HDMI 1 game picture (game mode start): sent vrr pic | game mode [0, 0, 0], style 0; levels; HDR pick: kept: no HDR pick in game yet");
+    }
 }

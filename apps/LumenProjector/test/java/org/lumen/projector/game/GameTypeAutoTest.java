@@ -232,4 +232,20 @@ public final class GameTypeAutoTest {
                 .that(!GameTypeAuto.pending(new Mem(new HashMap<>()), 0)).isTrue();
         assertWithMessage("no store: nothing pending").that(!GameTypeAuto.pending(null, 1)).isTrue();
     }
+
+    // a report of a user is read by these lines
+    @Test
+    void theLinesOfTheLog() {
+        Map<String, Object> disk = new HashMap<>();
+        Model m = new Model();
+        assertWithMessage("moved").that(once(m, new Mem(disk), 1)).isEqualTo("auto: Manual to Auto, once (write true, reads Auto)");
+        m = new Model();
+        m.stuck = true;
+        disk.clear();
+        for (int i = 1; i < GameTypeAuto.TRIES; i++) {
+            assertWithMessage("try " + i).that(once(m, new Mem(disk), 1)).endsWith("reads Manual): again at the next session, " + i + " of 3");
+        }
+        assertWithMessage("the last one").that(once(m, new Mem(disk), 1)).endsWith("reads Manual): left as it is after 3 tries");
+        assertWithMessage("no answer").that(GameTypeAuto.name(GameTypeAuto.UNKNOWN)).isEqualTo("unread");
+    }
 }

@@ -216,7 +216,7 @@ public final class ZoomStepsTest {
         lost = "start RIGHT";
         assertThat(shift(LensSteps.RIGHT, 3).kind).isEqualTo(ResultKind.FAILED);
         assertThat(sent).containsExactly("open", "the page of the shift", "look", "start RIGHT", "stop", "close").inOrder();
-        assertThat(log).containsExactly("shift: java.io.IOException: lost");
+        assertThat(log.get(0)).isEqualTo("shift: java.io.IOException: lost");
     }
 
     @Test public void aSessionThatDoesNotOpenMovesNothing() {

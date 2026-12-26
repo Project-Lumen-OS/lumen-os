@@ -209,4 +209,64 @@ public final class GameSessionTest {
         assertThat(after(0)).containsExactly("speed=0", "game=on").inOrder();
         assertThat(told).containsExactly("on PlayStation 5 chosen");
     }
+
+    // ================================================================== a family that says nothing more
+
+    /** With what every family gets that has nothing of its own. */
+    private GameSession plain(Starts starts) {
+        return new GameSession(lane, lane, new GameSession.Host() {
+            @Override public GamePeer peer(int port) { return behind; }
+            @Override public Starts starts() { return starts; }
+        });
+    }
+
+    @Test
+    void aFamilyWithoutAnythingOfItsOwn() {
+        vendor.has.put("switch", 0);
+        behind = PS5;
+        GameSession s = plain(Starts.ALWAYS);
+        s.shown(1);
+        assertWithMessage("the time of the stock").that(after(AutoRule.AFTER_MS - 1)).isEmpty();
+        assertThat(after(1)).containsExactly("speed=0", "game=on").inOrder();
+        assertThat(lane.log()).containsExactly("HDMI 1 game mode check (it is on the window): started as stock -> true: not running, type Auto, option 0, by the device: a console");
+    }
+
+    @Test
+    void aNoToOneCallOfTheStartIsInTheLog() {
+        vendor.has.put("switch", 0);
+        behind = PS5;
+        for (String call : new String[] {"speed", "game"}) {
+            vendor.runs = false;
+            vendor.refuses.clear();
+            vendor.refuses.add(call);
+            plain(Starts.ALWAYS).shown(1);
+            after(MINUTE);
+            assertThat(lane.log().get(0)).contains("started as stock -> false");
+        }
+    }
+
+    @Test
+    void theLogTellsOfAnotherInputAndOfWhatCameBefore() {
+        vendor.has.put("source", 2);
+        plain(Starts.EVENTS).shown(1);
+        after(MINUTE);
+        assertThat(lane.log()).containsExactly("HDMI 1 game mode check (it is on the window): source 2 is on the window, nothing sent");
+        vendor.has.put("source", 1);
+        new GameSession(lane, lane, new GameSession.Host() {
+            @Override public GamePeer peer(int port) { return behind; }
+            @Override public Starts starts() { return Starts.EVENTS; }
+            @Override public String before(GameHal h, int port) { return "moved to Auto"; }
+        }).shown(1);
+        after(MINUTE);
+        assertThat(lane.log().get(0)).isEqualTo("HDMI 1 game mode type: moved to Auto");
+    }
+
+    /** What the lines of the log call the devices and the link. */
+    @Test
+    void theNamesInTheLog() {
+        assertThat(PS5.toString()).isEqualTo("a PlayStation 5");
+        assertThat(GamePeer.none("[a player]").toString()).isEqualTo("no console among [a player]");
+        assertThat(GamePeer.none("[a player]").isConsole()).isFalse();
+        assertThat(new GameLink(true, 6_000, "60 Hz").toString()).isEqualTo("60 Hz");
+    }
 }

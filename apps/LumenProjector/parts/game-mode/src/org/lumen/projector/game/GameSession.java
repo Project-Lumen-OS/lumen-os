@@ -73,8 +73,7 @@ public final class GameSession {
             port = p;
             turn++;
             tries = 0;
-            if (p == 0) timer.drop(settled);
-            else timer.later(settled, host.after());
+            if (p != 0) timer.later(settled, host.after());
         }, 0);
     }
 

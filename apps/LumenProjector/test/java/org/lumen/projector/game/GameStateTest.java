@@ -45,4 +45,14 @@ public final class GameStateTest {
         assertThat(GameState.of(prop, 1)).isNull();
         assertWithMessage("the option could not be read").that(GameState.of(prop, -1)).isNull();
     }
+
+    @Test
+    void topSpeedKeepsTheHalfWithTheHighFrameRate() {
+        assertThat(GameState.withTopSpeed(GameState.BASIC, true)).isEqualTo(GameState.TOP);
+        assertThat(GameState.withTopSpeed(GameState.TOP, true)).isEqualTo(GameState.TOP);
+        assertThat(GameState.withTopSpeed(GameState.BASIC_HFR, true)).isEqualTo(GameState.TOP_HFR);
+        assertThat(GameState.withTopSpeed(GameState.TOP_HFR, false)).isEqualTo(GameState.BASIC_HFR);
+        assertThat(GameState.withTopSpeed(GameState.BASIC_HFR, false)).isEqualTo(GameState.BASIC_HFR);
+        assertThat(GameState.withTopSpeed(GameState.TOP, false)).isEqualTo(GameState.BASIC);
+    }
 }

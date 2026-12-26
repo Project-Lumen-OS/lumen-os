@@ -18,8 +18,11 @@ final class GameVendor implements GameHal {
     final Map<String, Integer> has = new HashMap<>();
     /** Getters that do not answer, and setters whose value the vendor does not take. */
     final Set<String> silent = new HashSet<>(), deaf = new HashSet<>();
-    /** What the vendor says to a write. */
+    /** What the vendor says to a write, setters to which it says no, and setters that get lost on the way. */
     boolean yes = true;
+    final Set<String> refuses = new HashSet<>(), lost = new HashSet<>();
+    /** Right after every setter. */
+    Runnable written = () -> { };
     /** A new speed is read after this time only: the vendor applies the picture again first. */
     long speedTakes;
     boolean runs = true, auto;
@@ -161,7 +164,16 @@ final class GameVendor implements GameHal {
 
         @Override public long now() { return now; }
 
-        @Override public void log(String line) {}
+        private final List<String> log = new ArrayList<>();
+
+        @Override public void log(String line) { log.add(line); }
+
+        /** The lines since the last look. */
+        List<String> log() {
+            List<String> out = new ArrayList<>(log);
+            log.clear();
+            return out;
+        }
 
         /** How often a menu was told to read again. */
         int moved;
@@ -211,9 +223,15 @@ final class GameVendor implements GameHal {
 
     private boolean set(String what, int value) {
         calls.add(what + "=" + value);
+        arrives(what);
         if (!deaf.contains(what)) has.put(what, value);
-        return yes;
+        written.run();
+        return takes(what);
     }
+
+    private void arrives(String what) { if (lost.contains(what)) throw new IllegalStateException(what + " got lost"); }
+
+    private boolean takes(String what) { return yes && !refuses.contains(what); }
 
     private static int bit(boolean on) { return on ? 1 : 0; }
 
@@ -229,11 +247,12 @@ final class GameVendor implements GameHal {
 
     @Override public boolean gameOptionSet(int option) {
         calls.add("speed=" + option);
+        arrives("speed");
         if (!deaf.contains("speed")) {
             coming = option;
             since = lane.now;
         }
-        return yes;
+        return takes("speed");
     }
 
     @Override public int[] gameProp() {
@@ -246,18 +265,19 @@ final class GameVendor implements GameHal {
         calls.add("game=" + (on ? "on" : "off"));
         if (on || !stays) runs = on;
         if (on && gameEndsUltra) has.put("ultra", 0);
-        return yes;
+        return takes("game");
     }
 
     @Override public boolean gameTypeSet(boolean auto) {
         calls.add("type=" + (auto ? "auto" : "manual"));
         this.auto = auto;
-        return yes;
+        return takes("type");
     }
 
     @Override public void cornerReset() {
         calls.add("keystone reset");
         if (silent.contains("keystone")) throw GameHal.none("setIChipReset");
+        arrives("keystone");
     }
 
     @Override public Boolean fullFrame() { return fullFrame; }

@@ -273,4 +273,16 @@ public final class GamePictureTest {
             GamePicture.installOwn(null);
         }
     }
+
+    /** A setting that does not answer now may have been moved by the user: it is left as it is. */
+    @Test
+    void aSettingThatDoesNotAnswerIsLeftAlone() {
+        Model m = new Model();
+        Mem s = old();
+        List<Integer> sent = new ArrayList<>();
+        m.latency.clear();
+        m.latency.add(new GamePicture.Latency("memc", 0, 5, () -> { throw new IllegalStateException("no answer"); }, v -> sent.add(v)));
+        assertThat(restore(m, s)).isEqualTo("memc moved since, kept");
+        assertThat(sent).isEmpty();
+    }
 }

@@ -130,4 +130,39 @@ public final class PictureResetsTest {
         reset(Part.WHITE, w);
         assertThat(vendor.picture.screen).isEqualTo(vendor.picture.defaults);
     }
+
+    /** The user's own values of the game picture led over the style. They are gone with the reset, and so is their lead. */
+    @Test
+    void aResetGivesTheLeadBackToTheStyle() {
+        Map<String, Integer> own = new java.util.HashMap<>();
+        GamePicture.installOwn(new GamePicture.Store() {
+            @Override public int get(String key) { return own.getOrDefault(key, GamePicture.NONE); }
+            @Override public void put(String key, int value) { own.put(key, value); }
+            @Override public java.util.Set<String> keys() { return new java.util.HashSet<>(own.keySet()); }
+        });
+        try {
+            GameWrites w = on("MT9681", true);
+            GamePicture.edited(1, GameHdr.HDR10, false);
+            assertThat(GamePicture.styleMay(1, vendor::hdrType)).isFalse();
+            reset(Part.WHITE, w);
+            assertWithMessage("one page").that(GamePicture.styleMay(1, vendor::hdrType)).isFalse();
+            reset(Part.MODE, w);
+            assertThat(GamePicture.styleMay(1, vendor::hdrType)).isTrue();
+        } finally {
+            GamePicture.installOwn(null);
+        }
+    }
+
+    /** A report of a user is read by these lines. */
+    @Test
+    void theLogTellsOfTheStyleAndOfWhatDidNotWork() {
+        GameWrites w = on("MT9681", true);
+        vendor.has.put("pic", RPG);
+        reset(Part.MODE, w);
+        assertThat(lane.log()).containsExactly("HDMI 1 game picture style after a reset: sent pic | game mode [0, 0, 0], style 2");
+        vendor.picture.noWhite = true;
+        vendor.silent.add("pic");
+        reset(Part.WHITE, w);
+        assertThat(lane.log().get(0)).isEqualTo("value 4 after a reset: java.lang.IllegalStateException: no such row on this model");
+    }
 }

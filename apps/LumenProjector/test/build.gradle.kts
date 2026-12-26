@@ -70,6 +70,9 @@ lumen.classes("main", app + listOf("gmpf", "gmpf-base", "mt9681-aidl").map { lum
 lumen.classes("main", listOf("vendors/xgimi/hal/hidl-gmpf/src", "vendors/xgimi/hal/gmpf-base/src").map(lumen.gsi::resolve),
     *listOf("AudioPortRules", "EqWrite", "WakeReapply").map { "org/lumen/projector/audio/$it.java" }.toTypedArray())
 
+// what has to be over the picture for the eyes of somebody near the lens
+lumen.classes("main", listOf(lumen.gsi.resolve("vendors/xgimi/hal/gmpf-base/src")), "org/lumen/projector/eye/EyeRequest.java")
+
 // the picture modes and the menu rules of the gmpf families
 lumen.classes("main", app + listOf("gmpf", "hidl-gmpf", "aidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
     "org/lumen/projector/ak/StockPattern.java", "org/lumen/projector/panel/HidlStock.java", "org/lumen/projector/panel/AidlStock.java", "org/lumen/projector/panel/Play6MenuGates.java",
