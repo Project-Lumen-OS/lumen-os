@@ -9,6 +9,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 
+import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
 /**
@@ -451,6 +452,22 @@ public final class SmbTest {
             threw = true;
         }
         assertWithMessage("directory: truncated buffer fails cleanly").that(threw).isTrue();
+    }
+
+    /** Lengths and offsets that no server means: the list fails at once, whatever they add up to. */
+    @Test
+    void aDirectoryWithBrokenNumbersFailsCleanly() {
+        int next = 0, name = 60;
+        for (long broken : new long[] {200, 0x7FFFFFFFL, 0x7FFFFFF0L, 0x80000000L, 0xFFFFFFC0L, 0xFFFFFFFFL}) {
+            for (int field : new int[] {next, name}) {
+                byte[] buf = cat(dirRecord("a", 0x20, 1, false), dirRecord("b", 0x20, 1, true));
+                Le.put32(buf, field, broken);
+                Assertions.assertThrows(java.io.IOException.class, () -> Smb2.parseDirectory(buf, 0, buf.length, new ArrayList<>()), field + ": " + broken);
+            }
+        }
+        for (int[] place : new int[][] {{-1, 64}, {0, -1}, {0, 1 << 20}, {Integer.MAX_VALUE, 64}, {64, Integer.MAX_VALUE}}) {
+            Assertions.assertThrows(java.io.IOException.class, () -> Smb2.parseDirectory(new byte[128], place[0], place[1], new ArrayList<>()));
+        }
     }
 
     @Test

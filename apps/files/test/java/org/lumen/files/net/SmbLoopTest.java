@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.files.net;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.io.ByteArrayOutputStream;
 import java.io.DataInputStream;
@@ -202,6 +204,22 @@ public final class SmbLoopTest {
         s.join(60_000);
     }
 
+    /** A server ends a connection that nobody has used for a while. Files opens another one, but only if this one says that it is over. */
+    @Test
+    void aServerThatHangsUpEndsTheConnection() throws Exception {
+        FakeServer s = new FakeServer(Smb2.D311, false, "user1", "secret", new byte[1]);
+        s.hangsUpAt = Smb2.CREATE;
+        s.start();
+        try (Smb2 c = Smb2.connect("127.0.0.1", s.port(), "user1", "secret")) {
+            int tree = c.treeConnect("Movies");
+            assertThat(c.isClosed()).isFalse();
+            assertThrows(IOException.class, () -> c.list(tree, ""));
+            assertThat(c.isClosed()).isTrue();
+            assertThrows(IOException.class, () -> c.list(tree, ""));
+        }
+        s.join(60_000);
+    }
+
     @Test
     void nobodyAnswers() throws Exception {
         int port;
@@ -280,6 +298,8 @@ public final class SmbLoopTest {
         int signAlg = -1;
         boolean encryptSession, encryptShare;
         int sealedSeen;
+        /** The command at which it closes the connection without an answer. */
+        int hangsUpAt = -1;
         private final ServerSocket ss;
         private byte[] serverChallenge = SmbTest.unhex("0123456789abcdef");
         private byte[] signingKey, c2s, s2c;
@@ -325,6 +345,7 @@ public final class SmbLoopTest {
                         m = unseal(m);
                         if (m == null) return;
                     }
+                    if (Le.u16(m, 12) == hangsUpAt) return;
                     if (!handle(m, out)) return;
                 }
             } catch (IOException e) {
