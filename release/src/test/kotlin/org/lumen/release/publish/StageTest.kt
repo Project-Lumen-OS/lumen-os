@@ -44,10 +44,11 @@ class StageTest {
     }
 
     @Test fun `a signature that is missing is no fault, and everything else is one`() {
-        stands = mapOf("g0111" to Queue.Stand(Step.DIGESTS, Unsigned("/srv/neutral/x")))
+        stands = mapOf("g0111" to Queue.Stand(Step.DIGESTS, Unsigned("/srv/neutral/x", mapOf("digests-g0111-0" to "0"))))
         run(Stage.TAKE).let { report ->
             assertThat(report.lines).containsExactly("g0111 1.0.10-beta5: waits for the signature (digests)", "g0109 1.0.10-beta2: done").inOrder()
             assertThat(report.waits to report.done).isEqualTo(true to false)
+            assertThat(report.questions).containsExactly("digests-g0111-0", "0")
         }
         assertThat(said.first()).contains("/srv/neutral/x") // in the log alone
         for (other in listOf(Refused("all is lost in /srv/neutral"), Waits("room on the disk"), java.io.IOException("x"))) {

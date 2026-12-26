@@ -54,6 +54,18 @@ class SignaturesTest {
         assertThat(questions()).hasSize(2)
     }
 
+    @Test fun `a refusal is said once, and then the question is open again`() {
+        val waits = assertThrows<Unsigned> { sums() }.questions
+        val name = questions().single()
+        assertThat(waits).containsExactly(name, sha256(place.resolve(name).resolve("job.tsv")).hex())
+        Files.writeString(place.resolve(name).resolve("refused.tsv"), "lumen-sign-refused\t1\nwhy\tno run asks it\n")
+        refused("the computer with the keys has refused $name: no run asks it") { sums() }
+        assertThrows<Unsigned> { sums() }
+        answer()
+        Files.writeString(place.resolve(name).resolve("refused.tsv"), "lumen-sign-refused\t1\nwhy\ttoo late\n")
+        sums() // whoever has answered since has the last word
+    }
+
     @Test fun `the digests of an update package are signed as they are`() {
         val out = Files.createDirectory(scene.dir.resolve("out"))
         for (name in listOf("payload", "metadata")) Files.write(out.resolve("$name.hash"), sha256(name.encodeToByteArray()))

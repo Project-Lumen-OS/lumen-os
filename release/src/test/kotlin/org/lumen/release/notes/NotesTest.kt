@@ -93,4 +93,19 @@ class NotesTest {
             assertWithMessage(release.model).that(page).containsMatch("^\\*\\*Бета \\d+ для [A-Z][A-Za-z]+ ")
         }
     }
+
+    @Test fun `behind a wave goes what is new for nobody any more, and nothing else`() {
+        val source = families + "\n[left_out]\n\"untold.md\" = \"a reason\"\n\"later.md\" = \"another\"\n\n" + note("old", more = "from = \"old.md both.md\"") + "\n# a remark\n" + note("young", "2026-12-28", more = "from = \"young.md both.md\"") + note("hb", "2026-12-24", "hb", "from = \"hb.md\"")
+        val before = arrayOf(row("g0111"), row("g0130"))
+        val changed = setOf("old.md", "both.md", "young.md", "hb.md", "untold.md")
+        // Only the X50 is out: the HB still waits for its news.
+        val (half, halfText) = notes(source, *before).told(source, changed, listOf(row("g0111", "2026-12-26"), row("g0130")))
+        assertThat(half).containsExactly("untold.md")
+        assertThat(halfText).isEqualTo(source.replace("\"untold.md\" = \"a reason\"\n", ""))
+        val (all, left) = notes(source, *before).told(source, changed, listOf(row("g0111", "2026-12-26"), row("g0130", "2026-12-26")))
+        assertThat(all).containsExactly("untold.md", "old.md", "hb.md")
+        assertThat(left).contains("# a remark\n[[note]]\nid = \"young\"")
+        for (gone in listOf("id = \"old\"", "id = \"hb\"", "untold.md")) assertThat(left).doesNotContain(gone)
+        assertThat(notes(left, *before).problems(changed - all).filter { "changes/" in it && "later.md" !in it }).isEmpty()
+    }
 }
