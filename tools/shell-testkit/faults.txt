@@ -9,132 +9,102 @@
 == platform/image/lumen_core_watch.sh
 
 # which Core is watched
-
 only one core name
 -s/^package:\(org\.lumen\.\([a-z0-9]*\.\)\{0,1\}projector\)$/\1/p
 +s/^package:\(org\.lumen\.projector\)$/\1/p
-
 look alikes watched
 -s/^package:\(org\.lumen\.\([a-z0-9]*\.\)\{0,1\}projector\)$/\1/p
 +s/^package:\(org\.lumen\..*projector.*\)$/\1/p
-
 image core watched
 -    package:/data/*) ;;
 -    *) return 0 ;;
 +    *) ;;
 
 # the health deadline
-
 later deadline
 -HEALTH_S=180
 +HEALTH_S=200
-
 no deadline
 -    if [ "$healthy" = 0 ] && [ "$t" -ge "$HEALTH_S" ]; then rollback "$pkg" "$vc" no-health; return 0; fi
 +:
-
 any health
 -[ "$(getprop sys.lumen.core.health)" = "$pkg $vc" ] && healthy=1
 +healthy=1
 
 # the crash loop
-
 no crash loop
 -    if [ "$starts" -gt $((MAX_RESTARTS + 1)) ]; then rollback "$pkg" "$vc" crash-loop; return 0; fi
 +:
-
 crash limit off by one
 -if [ "$starts" -gt $((MAX_RESTARTS + 1)) ]
 +if [ "$starts" -gt "$MAX_RESTARTS" ]
-
 empty pid counts
 -    if [ -n "$pid" ] && [ "$pid" != "$last" ]; then
 +    if [ "$pid" != "$last" ]; then
 
 # the boot loop and the confirmation
-
 no boot loop
 -    if [ "$n" -gt "$MAX_BOOTS" ]; then rollback "$pkg" "$vc" boot-loop; return 0; fi
 +:
-
 boot limit off by one
 -if [ "$n" -gt "$MAX_BOOTS" ]
 +if [ "$n" -ge "$MAX_BOOTS" ]
-
 other trial counts
 -    case "$trial" in "$pkg $vc "*) n=${trial##* } ;; esac
 +    n=${trial##* }
-
 confirmed counted
 -  if [ "$(getprop persist.lumen.core.good)" != "$pkg $vc" ]; then
 +  if true; then
-
 not confirmed
 -  setprop persist.lumen.core.good "$pkg $vc"
 +:
-
 short window
 -  while [ "$t" -le "$WINDOW_S" ]; do
 +  while [ "$t" -le 10 ]; do
 
 # the rollback
-
 bare uninstall
 -  out=$(pm uninstall-system-updates "$1" 2>&1)
 +  out=$(pm uninstall-system-updates 2>&1)
-
 failure unseen
 -    *Success*) ;;
 +    *) ;;
-
 core not restarted
 -  content query --uri content://org.lumen.core/info > /dev/null 2>&1
 +:
-
 no restart
 -    setprop sys.powerctl reboot,lumen-core-rescue
 +:
-
 restart every time
 -*) again=1 ;;
 +*) again=0 ;;
-
 never restart
 -*) again=0 ;; esac
 +*) again=1 ;; esac
-
 restart unlogged
 -    log "restart after the rollback of $1 $2"
 +:
-
 look alike refused
 -in *" $2 "*) again=1
 +in *"$2"*) again=1
-
 no refused
 -  setprop persist.lumen.core.refused "$(refused_with "$2")"
 +:
-
 refused dupes
 -    case "$seen" in *" $v "*) continue ;; esac
 +:
-
 refused words
 -    case "$v" in ''|*[!0-9]*) continue ;; esac
 +:
-
 refused unbounded
 -  echo $seen | tr ' ' '\n' | tail -n "$KEEP_REFUSED"
 +  echo $seen | tr ' ' '\n' | tail -n 99
-
 no reason
 -  setprop persist.lumen.core.rollback "$1 $2 $3"
 +:
-
 no log trim
 -  if [ "$(wc -l < "$LOG")" -gt "$KEEP_LOG" ]; then
 +  if false; then
-
 trial kept
 -  setprop persist.lumen.core.trial ""
 -  setprop sys.lumen.core.watch "image"
@@ -143,23 +113,18 @@ trial kept
 == platform/image/lumen_kmod.sh
 
 # who may ask
-
 any package
 -case "$1" in org.lumen.projector|org.lumen.*.projector) ;; *) continue ;; esac
 +case "$1" in *) ;; esac
-
 any signer
 -case "$5" in platform|platform:*) ;; *) continue ;; esac
 +case "$5" in *) ;; esac
-
 any owner
 -[ "$(stat -c %u "$d/req" 2>/dev/null)" = "$2" ] || continue
 +:
-
 any token
 -[ "$(sed -n 1p "$d/req")" = "req $req" ] || continue
 +:
-
 any line
 -      *) return 1 ;;
 -    esac
@@ -169,63 +134,49 @@ any line
 +  done < "$CDIR/req"
 
 # refusals before the insmod
-
 modules disabled ignored
 -[ "$(cat "$R/proc/sys/kernel/modules_disabled" 2>/dev/null)" = 0 ] || { answer refused modules_disabled; return; }
 +:
-
 no profile loads
 -[ -n "$KPROF" ] || { answer refused no_profile; return; }
 +:
-
 other profile loads
 -[ "$KPROF" = "$RPROF" ] || { answer refused profile; return; }
 +:
-
 disabled loads
 -[ "$DISABLED" = 0 ] || { answer refused disabled; return; }
 +:
-
 sha unchecked
 -[ "$got" = "$sha" ] || { unstage; answer refused sha; return; }
 +:
-
 hub sha unchecked
 -hub_row "$KPROF" && [ "$HUB_SHA" = "$sha" ] || { unstage; answer refused hub; return; }
 +hub_row "$KPROF" || { unstage; answer refused hub; return; }
-
 blocked loads
 -[ "$MODE" = auto ] && blocked "$sha" && { unstage; answer refused blocked; return; }
 +:
-
 blocked always
 -[ "$MODE" = auto ] && blocked "$sha"
 +blocked "$sha"
-
 no log loads
 -log_since | grep -q . || { unstage; answer refused kernel_log; return; }
 +:
-
 taken loads
 -        rollback; unstage; answer refused taken; return
 +        :
 
 # the transaction
-
 no rollback
 -  for m in $DONE; do
 -    s=$(state_sha "$m")
 +  for m in ; do
 +    s=$(state_sha "$m")
-
 log unwatched
 -BAD='Oops|BUG:|Unknown symbol|disagrees about version|CFI failure|Internal error'
 +BAD='^never this line'
-
 cfi unwatched
 -BAD='Oops|BUG:|Unknown symbol|disagrees about version|CFI failure|Internal error'
 +BAD='Oops|BUG:|Unknown symbol|disagrees about version|Internal error'
-
 no settle
 -  why=$(bad_word)
 -  if [ -n "$why" ]; then
@@ -233,77 +184,60 @@ no settle
 +  why=
 +  if [ -n "$why" ]; then
 +    for m in $DONE; do
-
 no pending
 -    jadd "pending $BOOT $name $sha"
 +    :
-
 hub order reversed
 -    DONE="$name $DONE"
 +    DONE="$DONE $name"
-
 update keeps old
 -      rmmod "$name" < /dev/null > /dev/null 2>&1
 -      if loaded "$name"; then
 +      if loaded "$name"; then
 
 # the loop guard
-
 pending forgiven
 -grep -qE "^(ok|failed|crashed) $2 $3 $4( |\$)" "$JOURNAL" || jadd "crashed $2 $3 $4 load"
 +:
-
 pstore ignored
 -grep -qF "[$3]" "$f" && jadd "crashed $2 $3 $4 oops"
 +:
-
 pstore linked in
 -grep -qF "[$3]" "$f" && jadd "crashed $2 $3 $4 oops"
 +grep -qF "$3" "$f" && jadd "crashed $2 $3 $4 oops"
-
 guard every run
 -  grep -qx "boot $BOOT" "$JOURNAL" && return 0
 +  :
-
 three crashes
 -[ "$boots" -ge 2 ] && jadd "disabled $CORE"
 +[ "$boots" -ge 3 ] && jadd "disabled $CORE"
-
 same core lifts
 -  if [ "$CORE" -gt "$d" ]; then
 +  if [ "$CORE" -ge "$d" ]; then
 
 # unload, parameters, result, journal
-
 unload not ours
 -    [ -n "$s" ] || continue
 -    if loaded "$name"; then
 +    if loaded "$name"; then
-
 unload busy ok
 -      loaded "$name" && { answer failed busy; return; }
 +      :
-
 param any module
 -    [ -n "$(state_sha "$name")" ] && loaded "$name" || return 1
 +    :
-
 param follows link
 -    [ -f "$p" ] && [ ! -L "$p" ] || return 1
 +    :
-
 result created
 -  [ -n "$CDIR" ] && [ -f "$CDIR/result" ] && [ ! -L "$CDIR/result" ] || return 0
 +  [ -n "$CDIR" ] || return 0
-
 trim drops mark
 -    [ -n "$m" ] && echo "$m"
 +    :
-
 one request only
 -while valid_req "$req" && [ "$k" -lt 4 ]; do
 +while valid_req "$req" && [ "$k" -lt 1 ]; do
-
 answered served again
 -case "$(getprop sys.lumen.kmod.done)" in "$req "*) exit 0 ;; esac
 +:
@@ -311,196 +245,150 @@ answered served again
 == platform/image/lumen_nodes.sh
 
 # the caller
-
 any package
 -    case "$1" in org.lumen.projector|org.lumen.*.projector) ;; *) continue ;; esac
 +:
-
 two word names
 -    case "$1" in org.lumen.*.*.projector) continue ;; esac
 +:
-
 any signer
 -    case "$5" in platform|platform:*) ;; *) continue ;; esac
 +:
-
 any owner
 -    [ "$(stat -c %u "$d/req" 2>/dev/null)" = "$2" ] || continue
 +:
-
 symlinked request
 -    [ -f "$d/req" ] && [ ! -L "$d/req" ] && [ ! -L "$d" ] || continue
 +    [ -f "$d/req" ] || continue
-
 any token
 -    [ "$(sed -n 1p "$d/req")" = "req $req" ] || continue
 +:
-
 answered served again
 -case "$(getprop sys.lumen.nodes.done)" in "$req "*) exit 0 ;; esac
 +:
-
 long token
 -[ ${#1} -le 40 ]; }
 +[ ${#1} -le 41 ]; }
 
 # the declared list
-
 no list
 -  if ! declared; then
 +  if false; then
-
 nodes undeclared
 -  is_declared node "$1" || { why=undeclared; return 1; }
 +:
-
 props undeclared
 -  is_declared prop "$1" || { why=undeclared; return 1; }
 +:
-
 star crosses slash
 -seg='[^\/]*'
 +seg='.*'
-
 star crosses dot
 -seg='[^.]*'
 +seg='.*'
-
 prefix match
 -    printf '%s\n' "$2" | grep -qx -- "$rx" && return 0
 +    printf '%s\n' "$2" | grep -q -- "^$rx" && return 0
-
 any pattern
 -    case "$dpat" in ''|*[!A-Za-z0-9_./*:-]*) continue ;; esac
 +:
 
 # the image's fence
-
 fence roots
 -  case "$1" in /sys/*|/proc/sys/*) ;; *) return 1 ;; esac
 +:
-
 fence dotdot
 -  case "$1" in *..*|*//*) return 1 ;; esac
 +:
-
 fence storage
 -    */block/*|*/mmc*|*/mtd*|*/nvme*|*/sd[a-z]*|*/ufs*|*/scsi*|*/usb_storage*|*/i2c*|*/spi*|*/firmware*|*/debug*) return 1 ;;
-
 fence dlp
 -    *dlp*|*factory*|*calib*|*efuse*|*/otp*|*flash*) return 1 ;;
-
 fence power
 -    */power/state|*/power/disk|*/power/wake_lock*|*/new_device|*/delete_device|*/bind|*/unbind|*/uevent|*/remove|*/rescan) return 1 ;;
-
 fence kernel
 -    */driver_override|*/modules_disabled|*/core_pattern|*/sysrq*|*/kexec*|*reboot*|*usermodehelper*|*panic*|*/modprobe) return 1 ;;
-
 no real path
 -  fenced_node "$real" || { why=fence; return 1; }
 +:
-
 any property
 -  case "$1" in persist.lumen.?*|sys.lumen.?*|vendor.lumen.?*) ;; *) why=fence; return 1 ;; esac
 +:
-
 property chars
 -  case "$1" in *[!a-z0-9_.]*|*..*|*.) why=fence; return 1 ;; esac
 +:
-
 watchdog props
 -  case "$1" in persist.lumen.core.*|sys.lumen.core.*) why=fence; return 1 ;; esac
 +:
 
 # values and lines
-
 long property
 -MAX_PROP_VALUE=91
 +MAX_PROP_VALUE=92
-
 long value
 -MAX_VALUE=256
 +MAX_VALUE=257
-
 more lines
 -MAX_LINES=32
 +MAX_LINES=33
-
 unprintable
 -    printable "$value" && [ -n "$value" ]
 +    [ -n "$value" ]
-
 missing node
 -  [ -f "$R$1" ] && [ -w "$R$1" ] || { why=missing; return 1; }
 +:
-
 short line
 -    [ "$rest" != "$l" ] && [ "$value" != "$rest" ] || { why=line; bad=1; break; }
 +:
-
 any verb
 -      *) why=verb; bad=1; break ;;
 +      *) ;;
 
 # all or nothing, the answer, the journal
-
 half done
 -  if [ "$bad" = 1 ]; then
 +  if [ "$bad" = 2 ]; then
-
 failure unseen
 -      prop) setprop "$name" "$value" || { setprop sys.lumen.nodes.done "$req failed $n"; log "$req failed $n $name"; return; } ;;
 +      prop) setprop "$name" "$value" ;;
-
 no second request
 -  [ "$next" = "$req" ] && break
 +  break
-
 journal unbounded
 -KEEP_LOG=200
 +KEEP_LOG=300
-
 list left
 -rm -f "$TMPD/declared.tsv"
 +:
 
 == platform/image/vendor_display_size.rc
-
 the size of the vendor is not read
 -    setprop ro.lumen.vendor.display_size ${vendor.display-size}
-
 it is read after the file of the base has set its own
 -on init
 -    setprop
 +on late-fs
 +    setprop
-
 it is put back before the file of the base
 -on post-fs && 
 +on early-fs && 
-
 it is put back at the same time, and init reads the system before the product
 -on post-fs && 
 +on fs && 
-
 it is put back too late
 -on post-fs && 
 +on boot && 
-
 it is put back only for one value
 -display_size=*
 +display_size=1
-
 another value than that of the vendor
 -${ro.lumen.vendor.display_size}
 +1920x1080
 
 == image-plan/layer/plans/kd11cn.tsv
-
 the model does not have the file
 -	etc/init/vendor_display_size.rc	
 +	etc/init/vendor_display_size.txt	
-
 init does not read its place
 -	etc/init/vendor_display_size.rc	
 +	etc/lumen/vendor_display_size.rc	
@@ -508,154 +396,121 @@ init does not read its place
 == vendors/xgimi/image/lumen_edid.sh
 
 # who may ask, and what
-
 model gate
 -*" ${model:-none} "*) ;; *) refuse
 +*) ;; x) refuse
-
 capability gate
 -[ "$(getprop ro.lumen.cap.edid_bridge)" = yes ] || refuse
 +true || refuse
-
 req len
 -[ "${#1}" -le 32 ]
 +true
-
 answered served again
 -case "$(getprop sys.lumen.edid.done)" in "$req "*) exit 0 ;; esac
 +:
-
 stock while bound
 -[ -s "$LIST" ] && { n=$(ls
 +false && { n=$(ls
 
 # the gate of a bind
-
 name gate
 -edid_name "$name" || refuse "not an EDID file name: $name"
 +:
-
 size check
 -[ "$(wc -c < "$f")" -eq "$(wc -c < "$s")" ] || refuse "$name: not the stock size"
 +:
-
 max diff
 -MAX_DIFF=5
 +MAX_DIFF=6
-
 base block
 -[ "$2" -eq 0 ] || refuse "$name: a change in the base block"
 +:
-
 max files
 -[ "$n" -le "$MAX_FILES" ] || refuse "more than $MAX_FILES files"
 +:
 
 # the copies' tmpfs and the binds
-
 small tmpfs
 -size=4m,
 +size=64k,
-
 few inodes
 -nr_inodes=64
 +nr_inodes=16
-
 no ro remount
 -mount -o remount,ro "$M" || fail "read-only remount of $M failed"
 +:
-
 bind rw
 -mount -o bind,ro "$M/$name" "$t"
 +mount -o bind "$M/$name" "$t"
-
 fail keeps binds
 -say "$1"
 -  unbind_all
 -  answer failed
 +say "$1"
 +  answer failed
-
 unbind was
 -[ "$was" -eq 1 ] && answer "ok was"
 +:
 
 # the newest request before the exit
-
 no next request
 -[ "$next" != "$req" ] && valid "$next" || break
 +break
 
 # the bridge's own log
-
 request unlogged
 -say "request (model $model)"
 +:
-
 refusal unlogged
 -refuse() {
 -  say "$1"
 +refuse() {
 +  :
-
 stderr unlogged
 -exec 2>> "$LOG"
 +:
-
 log world readable
 -chmod 0640 "$LOG"
 +chmod 0644 "$LOG"
-
 log uncut
 -[ "$(wc -c < "$LOG")" -gt "$LOG_MAX" ]
 +false
 
 # the Dolby Vision layer: only its files' Tmin lines, in range, read-only after a seal, the vendor's paths only
-
 dv tmin gate
 -dv_tmin_only "$DVM/$name" "$f" || refuse
 +true || refuse
-
 dv other line
 -case "$a" in "Tmin = "[0-9].[0-9][0-9][0-9][0-9]) ;; *) r=1; break ;; esac
 +:
-
 dv tmin lo
 -DV_TMIN_LO=1
 +DV_TMIN_LO=0
-
 dv tmin hi
 -DV_TMIN_HI=9999
 +DV_TMIN_HI=49
-
 dv no seal ro
 -mount -o remount,ro "$DVM" || dv_fail
 +: || dv_fail
-
 dv open rw
 -mount -o remount,rw "$DVM" || dv_fail "read-write remount of $DVM failed"
 -        answer
 +:
 +        answer
-
 dv bind ro
 -mount -o bind "$DVM/$name" "$t"
 +mount -o bind,ro "$DVM/$name" "$t"
-
 dv stock while up
 -if dv_up; then
 -        n=$(ls "$DV/stock"
 +if false; then
 +        n=$(ls "$DV/stock"
-
 dv open needs stock
 -[ -s "$DV/files.txt" ] && [ -n "$(ls "$DV/stock" 2>/dev/null)" ] || refuse
 +true || refuse
-
 dv path gate
 -case "$p" in /mnt/vendor/xgimiconfig/"$model"/HDR_BIN/dolby_user_0[1-9].txt) ;; *) continue ;; esac
 +:
-
 dv top readable
 -chmod 0640 "$DV/top/$name"
 +chmod 0644 "$DV/top/$name"
@@ -663,258 +518,199 @@ dv top readable
 == vendors/xgimi/image/lumen_carry.sh
 
 # the statistics choice (choice)
-
 choice wrong block
 -CHOICE_BLOCK=768
 +CHOICE_BLOCK=769
-
 choice any magic
 -CHOICE_MAGIC=LUMEN-CHOICE-V1
 +CHOICE_MAGIC=LUMEN-CHOICE-V
-
 choice always on
 -"$CHOICE_MAGIC
 -stats=0") echo 0 ;;
 +"$CHOICE_MAGIC
 +stats=0") echo 1 ;;
-
 choice misc in live
 -[ "$(prop ro.gsid.image_running)" != 1 ] && [ -e "$MISC" ]
 +[ -e "$MISC" ]
-
 choice not cleared
 -[ -z "$v" ] || dd if=/dev/zero of="$MISC"
 +[ -z "$v" ] || true dd if=/dev/zero of="$MISC"
-
 choice file kept
 -    rm -f "$f"
 -  fi
 -  [ -n "$v" ]
 +  fi
 +  [ -n "$v" ]
-
 choice file wins
 -    [ -n "$v" ] || v=$w
 +    v=${w:-$v}
-
 choice no prop
 -  setprop persist.lumen.choice.stats "$v"
 +  :
-
 choice clears any
 -    [ -z "$v" ] || dd
 +    dd
-
 wrong db
 -DB=xgimidisp.db
 +DB=xgimipq.db
-
 no wal
 -FILES="$DB $DB-wal"
 +FILES="$DB"
-
 shm too
 -FILES="$DB $DB-wal"
 +FILES="$DB $DB-wal $DB-shm"
-
 any setting
 -  for s in $SETTINGS; do [ "$s" = "$1" ] && return 0; done
 +  return 0
-
 no cap
 -[ ${#1} -le 8 ] && [ "$1" -le "$CAP" ]
 +true
-
 no magic
 -[ "$(head -c 15 "$1" 2>/dev/null)" = "SQLite format 3" ]
 +true
-
 save any model
 -*) result none no_model; return 0 ;;
 +*) ;;
-
 save no vendor ok
 -''|*[!A-Za-z0-9._:/+-]*) result none no_vendor_build
 +*[!A-Za-z0-9._:/+-]*) result none no_vendor_build
-
 no stable check
 -if [ "$a" = "$b" ] && [ "$b" = "$c" ]; then ok=1; break; fi
 +ok=1; break
-
 stable before only
 -[ "$a" = "$b" ] && [ "$b" = "$c" ]
 +[ "$a" = "$a" ]
-
 busy keeps temp
 -[ -n "$ok" ] || { rm -rf "$NEW"; result none busy
 +[ -n "$ok" ] || { result none busy
-
 no replace
 -rm -rf "$SNAP"
 -  mv "$NEW" "$SNAP"
 +mv "$NEW" "$SNAP"
-
 folder open
 -mkdir -p "$NEW" && chmod 700 "$NEW"
 +mkdir -p "$NEW" && chmod 755 "$NEW"
-
 no model line
 -    echo "model=$m"
 +    :
-
 no set lines
 -        echo "set=$s $(printf
 +        : "set=$s $(printf
-
 null kept
 -[ -n "$v" ] && [ "$v" != null ] || continue
 +[ -n "$v" ] || continue
-
 load any format
 -[ "$(conf format)" = "$FORMAT" ] || { loaded skipped format; return 0; }
 +:
-
 load any model
 -[ "$(conf model)" = "$(model)" ] || { loaded skipped other_model; return 0; }
 +:
-
 load any vendor
 -[ -n "$(conf vendor)" ] && [ "$(conf vendor)" = "$(vendor_build)" ] || { loaded skipped other_vendor_build; return 0; }
 +:
-
 replace own
 -[ -e "$DATA/$f" ] && { loaded kept own_database; return 0; }
 +:
-
 own db only
 -for f in $FILES; do
 -    [ -e "$DATA/$f" ] && { loaded kept own_database
 +for f in $DB; do
 +    [ -e "$DATA/$f" ] && { loaded kept own_database
-
 ignore in use
 -in_use && { loaded skipped in_use; return 0; }
 +:
-
 in use db only
 -case "$t" in "$DATA/$DB"|"$DATA/$DB"-*) return 0 ;; esac
 +case "$t" in "$DATA/$DB") return 0 ;; esac
-
 no sha
 -size_ok "$n" && [ "$(fsize "$SNAP/$f")" = "$n" ] && [ "$(sha "$SNAP/$f")" = "$s" ]
 +size_ok "$n" && [ "$(fsize "$SNAP/$f")" = "$n" ]
-
 no size
 -size_ok "$n" && [ "$(fsize "$SNAP/$f")" = "$n" ] && [ "$(sha "$SNAP/$f")" = "$s" ]
 +[ "$(sha "$SNAP/$f")" = "$s" ]
-
 any file
 -case " $FILES " in *" $f "*) ;; *) loaded skipped unknown_file; return 0 ;; esac
 +:
-
 no db needed
 -grep -q "^file=$DB " "$SNAP/carry.conf" || { loaded skipped no_database; return 0; }
 +:
-
 load no magic
 -sqlite_file "$SNAP/$DB" || { loaded skipped not_sqlite; return 0; }
 +:
-
 no chown
 -&& chown root:system "$t" && chmod 600 "$t"
 +&& chmod 600 "$t"
-
 mode 644
 -chmod 600 "$t"
 +chmod 644 "$t"
-
 clobber
 -if ! ln "$t" "$DATA/$f" 2>/dev/null; then
 +if ! ln -f "$t" "$DATA/$f" 2>/dev/null; then
-
 first keeps wal
 -      for p in $placed; do rm -f "$DATA/$p"; done
 -      loaded skipped vendor_first
 +      loaded skipped vendor_first
-
 temp left
 -    rm -f "$t"
 -    placed="$placed $f"
 +    placed="$placed $f"
-
 no restorecon
 -for p in $placed; do have restorecon && restorecon "$DATA/$p" 2>/dev/null; done
 +:
-
 no pending
 -grep '^set=' "$SNAP/carry.conf" >"$STATE/settings.pending"
 +: >"$STATE/settings.pending"
-
 copy kept
 -  rm -rf "$SNAP"
 -  result "$1" "$2"
 +  result "$1" "$2"
-
 no prop
 -have setprop && setprop sys.lumen.carry "$1" 2>/dev/null
 +:
-
 no first again
 -setprop sys.lumen.carry none 2>/dev/null; first; result none no_copy
 +setprop sys.lumen.carry none 2>/dev/null; result none no_copy
-
 no first prop
 -  [ -n "$l" ] && have setprop && setprop sys.lumen.carry_first "$l" 2>/dev/null
 +:
-
 first on import only
 -  have setprop && setprop sys.lumen.carry "$1" 2>/dev/null
 -  first
 +  have setprop && setprop sys.lumen.carry "$1" 2>/dev/null
-
 overwrite set
 -[ -z "$cur" ] || [ "$cur" = null ] || continue
 +:
-
 pending kept
 -  rm -f "$p"
 -  result applied "$n"
 +  result applied "$n"
-
 bad b64 ok
 -case "$b" in ''|*[!A-Za-z0-9+/=]*) continue ;; esac
 +:
 
 == platform/kernel/lumen_port/lumen_port_core.c
-
 any major
 -(h->abi >> 16) != LUMEN_PORT_API ||
 +0 ||
-
 any minor
 -(h->abi & 0xffff) > LUMEN_PORT_API_MINOR ||
 +0 ||
-
 any size
 -h->size < sizeof(struct lumen_port_handler))
 +0)
-
 no fn
 -!h || !out || !h->fn
 +!h || !out
-
 register unbound
 -	st = find_stage(h->stage);
 -	if (!st || !st->bound)
 +	st = find_stage(h->stage);
 +	if (!st)
-
 kind unbound
 -if (!st || !st->bound)
 -		return 0;
 +if (!st)
 +		return 0;
-
 run unbound
 -if (!st || !st->bound)
 -		return -ENOENT;
@@ -922,134 +718,105 @@ run unbound
 +if (!st)
 +		return -ENOENT;
 +	if (!stock
-
 run any kind
 -if (!stock || !result || stock->kind != st->kind || result->kind != st->kind)
 +if (!stock || !result)
-
 twice
 -st->r[i]->h.owner == h->owner && st->r[i]->h.fn == h->fn
 +0
-
 no limit
 -if (st->n == LUMEN_PORT_MAX_HANDLERS) {
 +if (st->n == LUMEN_PORT_MAX_HANDLERS + 1) {
 
 # call order
-
 priority desc
 -return a->h.priority < b->h.priority;
 +return a->h.priority > b->h.priority;
-
 install desc
 -return oa < ob;
 +return oa > ob;
-
 unknown first
 -unsigned int oa = a->order ? a->order : ~0u, ob = b->order ? b->order : ~0u;
 +unsigned int oa = a->order, ob = b->order;
-
 newest first
 -return a->seq < b->seq;
 +return a->seq > b->seq;
-
 no install order
 -r->order = install_order(lp_owner_name(h->owner));
 +r->order = 0;
-
 order rows twice
 -if (!strcmp(order_tab[i].module, module))
 -			break;
 +if (0)
 +			break;
-
 order empty name
 -!module || !*module ||
 +!module ||
 
 # the chain
-
 pass is set
 -if (rc == LUMEN_PORT_SET && valid_set(st, &out, nxt)) {
 +if (rc >= LUMEN_PORT_PASS && valid_set(st, &out, nxt)) {
-
 bool any
 -return v->num == 0 || v->num == 1;
 +return 1;
-
 blob any buffer
 -return v->data == buf && (st->fixed
 +return (st->fixed
-
 blob any size
 -(st->fixed ? v->size == st->size : v->size <= st->size)
 +(v->size <= st->size)
-
 out not copy
 -memcpy(nxt, cur, in.size);
 +;
-
 always changed
 -changed = !same(st, &in, stock);
 +changed = 1;
-
 blob same by size
 -return a->size == b->size && !memcmp(a->data, b->data, a->size);
 +return a->size == b->size;
-
 no flags
 -ctx.flags = flags;
 +ctx.flags = 0;
-
 no info
 -ctx.info = info;
 +ctx.info = NULL;
 
 # faults and modules going away
-
 no fault skip
 -if (r->fault_run >= LUMEN_PORT_MAX_FAULTS || !lp_get(r->h.owner))
 +if (!lp_get(r->h.owner))
-
 no pin
 -if (r->fault_run >= LUMEN_PORT_MAX_FAULTS || !lp_get(r->h.owner))
 +if (r->fault_run >= LUMEN_PORT_MAX_FAULTS)
-
 pin kept
 -		lp_put(r->h.owner);
 -		r->calls++;
 +		r->calls++;
-
 fault early
 -++r->fault_run == LUMEN_PORT_MAX_FAULTS
 +(r->fault_run += 2) >= LUMEN_PORT_MAX_FAULTS
 
 # unregister and exit
-
 unregister no wait
 -	lp_rw_write(&lp_lock_all);	/* waits for every running chain */
 +	/* no wait */
-
 handler count kept
 -		st->gen++;
 -		lp_nhandlers--;
 +		st->gen++;
-
 exit keeps bound
 -		stages[i].bound = 0;
 
 # the handlers of a stage (bindings)
-
 gen not on register
 -	st->n++;
 -	st->gen++;
 +	st->n++;
-
 gen not on unregister
 -		st->r[--st->n] = NULL;
 -		st->gen++;
 +		st->r[--st->n] = NULL;
-
 stage count all
 -	n = st->n;
 -	if (gen)
@@ -1059,322 +826,247 @@ stage count all
 == vendors/xgimi/kernel/lumen_port/bind_mt9681.c
 
 # the layout probe
-
 layout bit on
 -if (KDrv_XC_VR_ReadByte(VR_TMO_MODE) & VR_TMO_BIT)
 +if (0)
-
 layout desc
 -if (KDrv_XC_VR_ReadByte(VR_TMO_DESC + k))
 +if (0)
-
 layout 3dlut bit
 -if (!(KDrv_XC_VR_ReadByte(VR_3DLUT_MODE) & VR_3DLUT_BIT))
 +if (0)
-
 layout 3dlut at
 -if (a != VR_3DLUT_AT || s != VR_3DLUT_SIZE)
 +if (s != VR_3DLUT_SIZE)
-
 layout 3dlut size
 -if (a != VR_3DLUT_AT || s != VR_3DLUT_SIZE)
 +if (a != VR_3DLUT_AT)
-
 layout tail
 -if (KDrv_XC_VR_ReadByte(VR_TAIL + k))
 +if (0)
-
 bind any layout
 -	mt.layout = mt_layout_check();
 +	mt.layout = NULL;
 
 # the handler gate and the handler set
-
 runs without handler
 -if (n <= 0 || mt.paused) {
 +if (mt.paused) {
-
 runs while suspended
 -if (n <= 0 || mt.paused) {
 +if (n <= 0) {
-
 refused kept
 -		mt.gen = gen;
 -		mt.refused = 0;
 +		mt.gen = gen;
-
 dead kept
 -		mt.dead = 0;
-
 dead ignored
 -	if (mt.dead)
 -		goto out;
-
 api errors endless
 -if (++mt.api_errs > MT_MAX_API_ERRORS) {
 +if (++mt.api_errs > 100000) {
-
 api errors reset kept
 -	mt.api_errs = 0;
 -	if (type != mt.hdr_type)
 +	if (type != mt.hdr_type)
 
 # reads
-
 reads every signal
 -	if (hdr10)
 -		mt_read_hdr10(now);
 +	if (1)
 +		mt_read_hdr10(now);
-
 meta not at once
 -		mt.meta_seen = 0;	/* the next HDR10 tick
 +		;	/* the next HDR10 tick
-
 meta every tick
 -if (!mt.meta_seen || time_after_eq(
 +if (1 || time_after_eq(
-
 meta once
 -if (!mt.meta_seen || time_after_eq(now, mt.last_meta
 +if (!mt.meta_seen || 0 * time_after_eq(now, mt.last_meta
-
 no bins
 -		mt.info.bins = bins;
-
 no dt
 -	mt.last_tick = now;
-
 hdr10 any
 -hdr10 = hdr10_type >= 0 && type == (u32)hdr10_type;
 +hdr10 = 1;
-
 hdr10 no off
 -hdr10 = hdr10_type >= 0 && type == (u32)hdr10_type;
 +hdr10 = type == (u32)hdr10_type;
 
 # write rules
-
 writes any signal
 -if (!hdr10 || rc == 0 || res.size != sizeof(mt.res)) {
 +if (rc == 0 || res.size != sizeof(mt.res)) {
-
 writes stock
 -if (!hdr10 || rc == 0 || res.size != sizeof(mt.res)) {
 +if (!hdr10 || res.size != sizeof(mt.res)) {
-
 refused writes
 -	if (mt.refused)
 -		goto out;
 -	if (!mt_curve_ok
 +	if (!mt_curve_ok
-
 decreasing written
 -		if (i && c[i] < c[i - 1])
 -			return 0;
-
 no clamp
 -		if (c[i] > LP_PQ_MAX_CODE)
 -			c[i] = LP_PQ_MAX_CODE;
-
 no reassert
 -force = mt_pq_keep();
 +force = 0; mt_pq_keep();
-
 no dedup
 -!memcmp(mt.res, mt.last, sizeof(mt.res))
 +0
-
 always dedup
 -if (!force && mt.last_ok && !memcmp
 +if (!force && !memcmp
-
 lut in linear
 -		mt.lut->in[i] = 4 * i;
 +		mt.lut->in[i] = i;
-
 lut flags lost
 -	mt.lut->flag2 = (lut_flags >> 16) & 0xff;
 +	mt.lut->flag2 = 0;
-
 refusals endless
 -if (++mt.write_fails >= LP_PQ_MAX_REFUSED) {
 +if (++mt.write_fails >= 100000) {
-
 refused no restore
 -			mt_restore("refused");
-
 enter fail retries
 -			mt.refused = 1;	/* no usable customer block
 +			;	/* no usable customer block
-
 info written
 -mt.info.written = mt.last_ok;
 +mt.info.written = 0;
-
 info refused
 -mt.info.refused = mt.refused;
 +mt.info.refused = 0;
 
 # every way back to stock
-
 restore keeps last
 -	mt.last_ok = 0;
 -	if (!mt_pq_active())
 +	if (!mt_pq_active())
-
 no restore without window
 -		mt_restore("no video window");
-
 no restore on stock
 -		mt_restore(hdr10 ? "stock curve" : "not HDR10");
-
 no restore on bad curve
 -		mt_restore("decreasing curve");
-
 suspend no restore
 -		mt.paused = 1;
 -		mt_restore("suspend");
 +		mt.paused = 1;
-
 suspend no pause
 -		mt.paused = 1;
 -		mt_restore
 +		mt_restore
-
 unload no restore
 -		mt_restore("unload");
 
 == vendors/xgimi/modules/lumen-hdr-mt9681/kernel/lumen_hdr_main.c
 
 # when the vendor curve stays
-
 off sets
 -if (!enable || mode <= 0 || !lh_hdr10) {
 +if (mode <= 0 || !lh_hdr10) {
-
 sdr sets
 -if (!enable || mode <= 0 || !lh_hdr10) {
 +if (!enable || mode <= 0) {
-
 hdr10 type ignored
 -lh_hdr10 = hdr10_type < 0 ? i->hdr10 : i->hdr_type == (u32)hdr10_type;
 +lh_hdr10 = i->hdr10;
-
 refused ignored
 -if (i->refused) {
 +if (0) {
-
 old info taken
 -if (!i || i->size < sizeof(*i) || out->size != sizeof(lh_cur))
 +if (!i || out->size != sizeof(lh_cur))
-
 any blob size
 -if (!i || i->size < sizeof(*i) || out->size != sizeof(lh_cur))
 +if (!i || i->size < sizeof(*i))
-
 observe sets
 -if (mode != 3)
 -		goto out;
-
 no data curve
 -if (!i->hist_ok && !lh_c.meta_mode) {
 +if (0) {
-
 scene kept
 -if (lh_have_cur || lh_st.frames)
 -			lh_forget();
 
 # when a curve is due
-
 written ignored
 -due = !lh_have_cur || !i->written || cut ||
 +due = !lh_have_cur || cut ||
-
 always due
 -(lh_curve_diff(lh_next, lh_cur) >= (u32)max(min_delta, 1) &&
 +(1 &&
 
 # the custom LUT, the metadata peak, restore, unload
-
 custom dropped
 -memcpy(out->data, lh_custom, sizeof(lh_custom));
-
 custom falling
 -if (x > 1023 || (i && x < v[i - 1]))
 +if (x > 1023)
-
 mastering units
 -return m->max_lum / 10000;
 +return m->max_lum;
-
 restore noop
 -mutex_lock(&lh_lock);
 -	enable = 0;
 +mutex_lock(&lh_lock);
-
 exit keeps handler
 -lumen_port_unregister(lh_reg);
 
 == release/ota/image/lumen_blobs.sh
-
 trial on installed
 -  [ "$(getprop ro.gsid.image_running)" = 1 ] || fail missing "no $name"
 -
-
 no models check
 -case " $(getprop ro.lumen.models) " in *" $mdl "*) ;;
 +case " $(getprop ro.lumen.models) " in *) ;;
-
 no code check
 -  case $mdl in $MODELC) ;;
 +  case $mdl in *) ;;
-
 stock over partition
 -if ! { [ -b "$dev" ] || { [ -n "$R" ] && [ -f "$dev" ]; }; }; then
 +if true; then
-
 src never
 -[ "$src" = partition ] && [ "$SRCP" = 0 ] || setprop
 +[ "$src" = partition ] || setprop
-
 src always
 -[ "$src" = partition ] && [ "$SRCP" = 0 ] || setprop
 +setprop
-
 no sha
 -  if [ "$got" = "$h" ]; then
 +  if true; then
-
 no lib64 bind
 -0:/vendor/etc/*|0:/apex/com.android.vndk.v*/lib/*|0:/apex/com.android.vndk.v*/lib64/*) ;;
 +0:/vendor/etc/*|0:/apex/com.android.vndk.v*/lib/*) ;;
-
 any bind
 -0:/vendor/etc/*|0:/apex/com.android.vndk.v*/lib/*|0:/apex/com.android.vndk.v*/lib64/*) ;;
 +0:*) ;;
-
 from first only
 -[ "${_fr%%:*}" = "$_ch" ] && { _sc=${_fr#*:}; break; }
 +[ "${_fr%%:*}" = "$_ch" ] && _sc=${_fr#*:}; break
-
 from no sha
 -[ "${_fr%%:*}" = "$_ch" ] && { _sc=${_fr#*:}; break; }
 +{ _sc=${_fr#*:}; break; }
-
 from last wins
 -[ "${_fr%%:*}" = "$_ch" ] && { _sc=${_fr#*:}; break; }
 +_sc=${_fr#*:}
-
 from any script
 -        case "$_sc" in ''|*[!0-9,d\;]*) continue ;; esac
 -
-
 flat no manifest name
 - \
 -            && grep -q -F "$1" "$_d/$_n/apex_manifest.pb" 2>/dev/null; then
 +; then
-
 flat symlinked folder
 -if [ -d "$_d/$_n" ] && [ ! -L "$_d/$_n" ] && stock_regular
 +if [ -d "$_d/$_n" ] && stock_regular
@@ -1386,7 +1078,6 @@ flat symlinked folder
 +}
 -  case "$_rp" in "$_rt"/*) ;; *) return 1 ;; esac
 -
-
 no symlink checks
 -  [ -f "$1" ] && [ ! -L "$1" ] || return 1
 +  [ -f "$1" ] || return 1
@@ -1394,118 +1085,90 @@ no symlink checks
 -}
 +  :
 +}
-
 no maxf stock
 - && [ $(($(wc -c < "$1"))) -le "$MAXF" ]
-
 no umount
 -  for _d in $_mnts; do umount "$_d" 2>/dev/null || { _left=1; say "$_d stays mounted (umount failed)"; }; done
 -
-
 no setro
 -    blockdev --setro "$1" 2>/dev/null
 -
-
 rw mount
 -  _o=ro,nodev,nosuid,noexec
 -
 +  _o=rw,nodev,nosuid,noexec
 +
-
 block ext4 journal
 -|| timeout 3 mount -t ext4 -o "$_o,noload"
 +|| timeout 3 mount -t ext4 -o "$_o"
-
 loop ext4 journal
 -    timeout 3 mount -t ext4 -o "$_o,noload" "$1" "$2" 2>/dev/null || timeout 3 mount -t erofs
 +    timeout 3 mount -t ext4 -o "$_o" "$1" "$2" 2>/dev/null || timeout 3 mount -t erofs
-
 collect fail ignored
 -    || fail missing "no $name, and the stock slot $cur of this trial run was not read ($STOCK_WHY)"
 +    || :
-
 lpdump each call
 -  [ -n "$_lpdone" ] || { _lp=$(timeout 3 lpdump --slot="$_sn" 2>/dev/null); _lpdone=1; }
 +  _lp=$(timeout 3 lpdump --slot="$_sn" 2>/dev/null)
-
 dm not deleted
 -  for _d in $_dms; do timeout 3 dmctl delete "$_d" >/dev/null 2>&1 || say "dm device $_d stays (delete failed)"; done
 -
-
 dm rw
 -timeout 3 dmctl create "lumen_ro_$1" -ro $_t
 +timeout 3 dmctl create "lumen_ro_$1" $_t
-
 apex always flat
 -      if [ "$APEXK" = flat ]; then
 +      if true; then
-
 apex never flat
 -      if [ "$APEXK" = flat ]; then
 +      if false; then
-
 once per boot gone
 -  [ "$(getprop sys.lumen.blobs)" = ok ] && exit 0
 -
-
 eye once gone
 -  [ -n "$(getprop sys.lumen.nui)" ] && exit 0   # a second run must not touch a running drawer's fifos
 -
-
 conf unknown key ok
 -''|\#*) ;; *) cbad=${cbad:-key:$k} ;;
 +*) ;;
-
 conf allow fixed
 -ALLOW=$R/system/etc/lumen/$allown
 +ALLOW=$R/system/etc/lumen/blobs_allow.txt
-
 conf blocks fixed
 -count=$BLOCKS 
 +count=64 
-
 conf maxf fixed
 --size +${MAXF}c
 +-size +4194304c
-
 conf tmpfs fixed
 -size=$TMPFS,nosuid,nodev tmpfs $M
 +size=8m,nosuid,nodev tmpfs $M
-
 conf eye ignored
 -case "$eye" in 0|1) EYE=$eye ;;
 +case "$eye" in 0|1) EYE=0 ;;
-
 conf no apex check
 -case "$APEXK" in zip|flat) ;; *) cbad=${cbad:-stock_apex} ;; esac
 -
-
 eye line on eye0
 -  if [ $e = 1 ] && [ "$EYE" = 0 ]; then bad=${bad:-option:$p}; continue; fi
 -
-
 tag ignored
 -*) TAG=$tag ;; esac
 +*) ;; esac
-
 conf model prop ignored
 -mdl=$(getprop "$MODELP")
 +mdl=$(getprop ro.boot.xgimi.modelname)
-
 conf model code ignored
 -  case $mdl in $MODELC) ;;
 +  case $mdl in [A-Z]*) ;;
-
 conf model code unchecked
 -[ -n "$MODELC" ] && [ -z "$_mc" ] || cbad=${cbad:-model_code}
 -
-
 conf no model prop check
 -case "$MODELP" in [a-z]*[a-z]) case "$MODELP" in *[!a-z0-9._]*) cbad=${cbad:-model_prop} ;; esac ;; *) cbad=${cbad:-model_prop} ;; esac
 -
 
 == vendors/xgimi/lines/hb/image/blobs.conf
-
 hb conf zip
 -stock_apex=flat
 -
@@ -1513,7 +1176,6 @@ hb conf zip
 +
 
 == release/ota/image/blobs.conf
-
 z9x conf flat
 -stock_apex=zip
 -
@@ -1521,13 +1183,11 @@ z9x conf flat
 +
 
 == vendors/xgimi/platforms/mt9681/image/blobs.conf
-
 x50 conf eye0
 -eye=1
 -
 +eye=0
 +
-
 x50 conf src0
 -src_partition=1
 -
@@ -1535,7 +1195,6 @@ x50 conf src0
 +
 
 == devices/g0130/image/hb_prop.txt
-
 hb models short
 -ro.lumen.models=G0130 G0148 G0118
 -
@@ -1543,13 +1202,11 @@ hb models short
 +
 
 == vendors/xgimi/lines/x50/image/x50_prop.txt
-
 x50 models gone
 -+ro.lumen.models=@MODEL@
 -
 
 == image-plan/layer/plans/g0100.tsv
-
 x50max model x50
 -word.MODEL	G0100
 -
@@ -1557,13 +1214,11 @@ x50max model x50
 +
 
 == vendors/xgimi/lines/rs30/image/rs30_prop.txt
-
 rs30 models gone
 -+ro.lumen.models=@MODEL@
 -
 
 == image-plan/layer/plans/g0170.tsv
-
 rs30u model other
 -word.MODEL	G0170
 -
@@ -1571,467 +1226,353 @@ rs30u model other
 +
 
 == devices/g0082/image/z9x_prop.txt
-
 z9x models gone
 -+ro.lumen.models=G0082
 -
 
 == image-plan/layer/plans/g0082.tsv
-
 z9x no settings
 -etc/lumen/blobs.conf	release/ota/image/blobs.conf
 +etc/lumen/x.conf	release/ota/image/blobs.conf
 
 == image-plan/layer/plans/g0130.tsv
-
 hb no list
 -etc/lumen/blobs_allow.txt	vendors
 +etc/lumen/x.txt	vendors
 
 == image-plan/layer/plans/h0062.tsv
-
 titan old reader
 -release/ota/image/lumen_blobs.sh
 +devices/g0111/image/x50_blobs.sh
 
 == lineage/gmsprops/src/gmsprops_conf.c
-
 deny off
 -if (gp_name_denied(name)) return -1;
-
 deny boot
 -{"boot", 
 +{
-
 deny sdk
 -, "sdk"}
 +}
-
 type any
 -strcmp(f.type, "user") || 
-
 tags any
 - || strcmp(f.tags, "release-keys")
-
 unknown key ok
 -if (k < 0) return fail(
 +if (k < 0) continue; if (0) return fail(
-
 dup ok
 -if (seen[k]) return
 +if (0) return
-
 pick tie data
 -d->serial > t->serial
 +d->serial >= t->serial
-
 pick bad data
 -if (dok && (
 +if ((dok || 1) && (
-
 len 92
 -strlen(value) >= GP_VALUE_MAX) return -1;
 +strlen(value) > GP_VALUE_MAX) return -1;
-
 list short
 -k == K_PROCESSES ? LIST_MAX :
 +k == K_PROCESSES ? GP_VALUE_MAX :
-
 no partitions
 -for (int i = 0; i < NPARTS; i++) {
 +for (int i = 0; i < 0; i++) {
-
 no fp needed
 -if (!seen[K_FINGERPRINT] && (
 +if (0 && (
-
 sdk 20
 -atoi(val[K_INITIAL_SDK]) < 21
 +atoi(val[K_INITIAL_SDK]) < 20
-
 serial 0
 -atol(val[K_SERIAL]) < 1
 +atol(val[K_SERIAL]) < 0
-
 no release
 -            gp_add(t, "ro.build.version.release", f.release) ||
 -
-
 procs not required
 -if (seen[K_FINGERPRINT] && !seen[K_PROCESSES]) return
 +if (0) return
-
 procs prefix
 -if (strlen(GP_PROCS[i]) == n && !memcmp
 +if (!memcmp
-
 procs twice
 -if (i < 0 || (mask & (1u << i))) return 0;
 +if (i < 0) return 0;
-
 procs netflix
 -"com.google.android.gms.persistent"};
 +"com.netflix.ninja"};
-
 cmdline any arg
 -if (i == 0) p = proc_index(arg, n);
 +p = proc_index(arg, n); if (p < 0 && 0) {}
-
 extras everywhere
 -if (proc != GP_DROIDGUARD) return 0;
 +if (proc < 0) return 0;
-
 extras off
 -if (proc != GP_DROIDGUARD) return 0;
 +return 0;
-
 switch 0 ignored
 -if (sw && !strcmp(sw, "0")) return 0;
-
 unset is off
 -if (sw && !strcmp(sw, "0")) return 0;
 +if (!sw || strcmp(sw, "1")) return 0;
-
 no google check
 -return gapps_old && (!strcmp(gapps_old, "ok") || !strcmp(gapps_old, "skip"));
 +return 1;
-
 google edition off
 - || !strcmp(gapps_old, "skip")
-
 mounted empty
 - && gapps[8] != 0);
 +);
-
 shared ignored
 -    if (gapps && gapps[0]) return 
 +    if (gapps && gapps[0] && 0) return 
-
 shared builtin off
 -!strcmp(gapps, "builtin") || 
-
 shared empty decides
 -    if (gapps && gapps[0]) return 
 +    if (gapps) return 
-
 old name decides
 -    if (gapps && gapps[0]) return 
 +    if (gapps && gapps[0] && !(gapps_old && gapps_old[0])) return 
-
 old name ignored
 -return gapps_old && (
 +return 0 && gapps_old && (
-
 plan all
 - && (t->procs & (1u << i)) ?
 + ?
-
 plan ignores on
 -out[i] = on && t &&
 +out[i] = t &&
-
 plan inert
 -t && t->count > 0 &&
 +t &&
-
 procs vending netflix
 -"com.android.vending",
 +"com.netflix.ninja",
 
 == lineage/gmsprops/src/gmsprops_conf.h
-
 shared name
 -#define GP_GAPPS "sys.lumen.gapps"
 +#define GP_GAPPS "sys.lumen.gms"
-
 old name
 -#define GP_GAPPS_OLD "sys.z9x.gapps"
 +#define GP_GAPPS_OLD "sys.lumen.gms"
 
 == lineage/gmsprops/src/gmsprops_init.c
-
 init reads old twice
 -__system_property_get(GP_GAPPS, p->gapps);
 +__system_property_get(GP_GAPPS_OLD, p->gapps);
-
 init no old
 -    __system_property_get(GP_GAPPS_OLD, p->gapps_old);
 -
-
 init once per boot off
 -boot_done = 1;
-
 init expired once off
 -if (why == GP_CI_EXPIRED) expired_done = expiry;
-
 init no net wait
 -while (why && !net_up()) {
 +while (0) {
-
 init switch in wait
 -if (!p.wrap[GP_GMS][0]) why = GP_CI_NO;
-
 init no second look
 -why = decide(&p, &v, id, boot_done, expired_done); /* GMS may have checked in by itself */
-
 init on ignored
 -struct gp_ci c = {p->wrap[GP_GMS][0] != 0,
 +struct gp_ci c = {1,
-
 init no marker
 -if (done) write_marker(id);
-
 init marker always
 -if (done) write_marker(id);
 +write_marker(id);
-
 init done always
 -done = last_checkin() > was;
 +done = 1;
-
 init xml name
 -"CheckinService_lastCheckinSuccessTime"
 +"CheckinService_lastCheckinTime"
-
 init reads original
 -{SQLITE, "-batch", COPY_DIR "/g.db",
 +{SQLITE, "-batch", GSERVICES,
-
 init no wal
 -        copy_file(GSERVICES "-wal", COPY_DIR "/g.db-wal");
 -
-
 init copy left
 -    rmdir(COPY_DIR);
-
 init settle 0
 -#define SETTLE_S 60 
 +#define SETTLE_S 0 
-
 init round 60
 -#define ROUND_S 1800 
 +#define ROUND_S 60 
-
 init host
 -#define NET_HOST "android.clients.google.com"
 +#define NET_HOST "example.com"
-
 init marker path
 -#define MARKER "/data/system/lumen/gms_checkin.state"
 +#define MARKER "/data/local/tmp/gms_checkin.state"
-
 init action
 -#define CHECKIN_ACTION "android.server.checkin.CHECKIN"
 +#define CHECKIN_ACTION "android.server.checkin.CHECKIN2"
-
 init pm clear
 -    long long was = last_checkin();
 +    long long was = last_checkin(); char *const argv0[] = {"/system/bin/pm", "clear", "com.google.android.gsf", NULL}; run(argv0, res, sizeof(res), 9);
-
 init delete google
 -    unlink(COPY_DIR "/g.db-journal");
 +    unlink(COPY_DIR "/g.db-journal");
 +    unlink(GSERVICES "-journal");
-
 init write google
 -int in = open(from, O_RDONLY | O_CLOEXEC), out, ok = 1;
 +int in = open(from, O_RDWR | O_CLOEXEC), out, ok = 1;
-
 init wrap netflix
 -snprintf(name, sizeof(name), "wrap.%s", GP_PROCS[i]);
 +snprintf(name, sizeof(name), "wrap.%s", i == 1 ? "com.netflix.ninja" : GP_PROCS[i]);
-
 proc no stop
 -if (p->wrap[i][0]) stopped += each_proc(GP_PROCS[i], kill_unwrapped);
-
 proc stop all
 -each_proc(GP_PROCS[i], kill_unwrapped)
 +each_proc(GP_PROCS[i], kill_pid)
-
 proc map name
 -strstr(line, "liblumen_gmsprops.so")
 +strstr(line, "liblumen_gmsprops.so.x")
 
 == lineage/gmsprops/src/gmsprops_checkin.c
-
 ci off ignored
 -if (!c->on) return GP_CI_NO;
-
 ci 2 allowed
 -int allowed = c->status && !strcmp(c->status, "1");
 +int allowed = c->status && (!strcmp(c->status, "1") || !strcmp(c->status, "2"));
-
 ci 1 prefix
 -int allowed = c->status && !strcmp(c->status, "1");
 +int allowed = c->status && !strncmp(c->status, "1", 1);
-
 ci expiry strict
 -c->now_ms >= c->expiry_ms
 +c->now_ms > c->expiry_ms
-
 ci expiry every round
 -return c->expiry_ms == c->expired_done ? GP_CI_NO : GP_CI_EXPIRED;
 +return GP_CI_EXPIRED;
-
 ci expiry once per boot
 -if (allowed && c->expiry_ms > 0 &&
 +if (allowed && !c->boot_done && c->expiry_ms > 0 &&
-
 ci no expiry is expired
 -c->expiry_ms > 0 && c->now_ms
 +c->now_ms
-
 ci expiry off
 -if (allowed && c->expiry_ms > 0 && c->now_ms >= c->expiry_ms)
 +if (0)
-
 ci boot ignored
 -if (c->boot_done) return GP_CI_NO;
-
 ci identity ignored
 -if (!c->last || !c->identity || strcmp(c->last, c->identity)) return GP_CI_IDENTITY;
-
 ci identity prefix
 -strcmp(c->last, c->identity)
 +strncmp(c->last, c->identity, 1)
-
 ci status ignored
 -return allowed ? GP_CI_NO : GP_CI_STATUS;
 +return GP_CI_NO;
-
 next no grace
 -return expiry_ms + GP_EXPIRY_GRACE_MS;
 +return expiry_ms;
-
 next any status
 -if (status && !strcmp(status, "1") && expiry_ms > now_ms)
 +if (expiry_ms > now_ms)
-
 next past expiry
 -&& expiry_ms > now_ms) return
 +&& expiry_ms >= now_ms) return
-
 id no procs
 -t->serial, t->procs, fp
 +t->serial, 0u, fp
-
 id no serial
 -t->serial, t->procs, fp
 +0L, t->procs, fp
-
 kv prefix
 - && text[i + k] == '='
-
 kv no cr
 -if (end > i && text[end - 1] == '\r') end--;
-
 kv long
 -if (v >= outlen) return -1;
 +if (v > outlen) return -1;
-
 ms 19
 -n > 18
 +n > 19
-
 ms letters
 -if (v[i] < '0' || v[i] > '9') return 0;
-
 xml empty zero
 -return v > 0 || !strcmp(digits, "0") ? v : -1;
 +return v;
-
 xml prefix
 -"<long name=\"%s\" value=\""
 +"<long name=\"%s"
-
 xml unterminated
 -if (j >= len || text[j] != '"') return -1;
 
 == devices/_image/gmsprops/lumen_gmsprops.rc
-
 rc wrap in rc
 -    mkdir /data/system/lumen 0755 system system
 +    mkdir /data/system/lumen 0755 system system
 +    setprop wrap.com.netflix.ninja LD_PRELOAD=liblumen_gmsprops.so
-
 rc switch no restart
 -lumen_gmsprops restart
 +lumen_gmsprops apply
-
 rc no shared
 -on property:sys.lumen.gapps=*
 -    exec_background u:r:su:s0 root root -- /system/bin/lumen_gmsprops apply
 -
-
 rc shared only mounted
 -on property:sys.lumen.gapps=*
 +on property:sys.lumen.gapps=mounted:6
-
 rc third gapps trigger
 -on property:persist.sys.lumen.gms_compat=*
 +on property:sys.lumen.gapps=*
 +    exec_background u:r:su:s0 root root -- /system/bin/lumen_gmsprops apply
 +
 +on property:persist.sys.lumen.gms_compat=*
-
 rc no folder
 -mkdir /data/system/lumen 0755 system system
 +mkdir /data/system/lumen 0777 system system
-
 rc extra command
 -    mkdir /data/system/lumen 0755 system system
 +    mkdir /data/system/lumen 0755 system system
 +    setprop persist.sys.lumen.gms_compat 1
-
 rc no boot start
 -on property:sys.boot_completed=1
 -    start lumen_gmsprops_checkin
 -
-
 rc boot trigger
 -on property:sys.boot_completed=1
 +on boot
-
 rc service not oneshot
 -    oneshot
 -
-
 rc service enabled
 -    oneshot
 -    disabled
 +    oneshot
-
 rc service shell
 -    user root
 -    group root inet
 +    user shell
 +    group shell inet
-
 rc service no inet
 -    group root inet
 +    group root
-
 rc service other mode
 -lumen_gmsprops checkin
 +lumen_gmsprops apply
 
 == devices/_image/gmsprops/gms_props.conf
-
 conf test keys
 -:user/release-keys
 +:user/test-keys
-
 conf no main gms
 -com.android.vending,com.google.android.gms,com.google.android.gms.persistent
 +com.android.vending,com.google.android.gms.persistent
-
 conf no persistent
 -,com.google.android.gms.persistent
-
 conf serial 1
 -serial=2
 +serial=1
-
 conf no print
 -FINGERPRINT=
 +#FINGERPRINT=
