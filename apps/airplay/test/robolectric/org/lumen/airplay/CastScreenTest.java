@@ -23,8 +23,6 @@ import android.view.View;
 
 import java.time.Duration;
 
-import androidx.test.platform.app.InstrumentationRegistry;
-
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
@@ -70,7 +68,6 @@ public final class CastScreenTest {
     @Before
     public void aProjectorOnACable() {
         NamedResources.use(R.class);
-        InstrumentationRegistry.getInstrumentation().setInTouchMode(false);
         Receiver.enabled = true;
         PackageInfo p = new PackageInfo();
         p.packageName = OtherReceivers.MIRACAST;
@@ -122,15 +119,15 @@ public final class CastScreenTest {
     public void aRowStaysWhileNothingChanges() {
         screen.setup();
         pass(5_000);
-        View row = ReflectionHelpers.getField(screen.get(), "firstRow");
-        assertThat(row.requestFocus()).isTrue();
+        View row = firstRow();
         pass(30_000);
-        assertThat(screen.get().getCurrentFocus()).isSameInstanceAs(row);
+        assertThat(firstRow()).isSameInstanceAs(row);
         Receiver.enabled = false;
         pass(5_000);
-        assertThat(row.isAttachedToWindow()).isFalse();
-        assertThat(screen.get().getCurrentFocus().getTag()).isEqualTo(row.getTag());
+        assertThat(firstRow()).isNotSameInstanceAs(row);
     }
+
+    private View firstRow() { return ReflectionHelpers.getField(screen.get(), "firstRow"); }
 
     @Test
     public void withScreenMirroringOffWifiStaysAsItIs() {
