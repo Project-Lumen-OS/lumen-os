@@ -19,6 +19,10 @@ public interface SleepHal extends StrPrepare.Vendor {
     int MODE_STR = StrPrepare.MODE_STR;
     int TYPE_PREPARE = StrPrepare.TYPE_PREPARE;
 
+    /** gotoSleep's mode before a restart (0 before a power off), and its second type there: the vendor stops its parts. */
+    int MODE_RESTART = 1;
+    int TYPE_STOP = 1;
+
     /** gotoSleep's mode and type of the stock light standby (XgimiWindowManagerDomestic SleepThread): laser off, no STR. */
     int MODE_LIGHT = 4;
     int TYPE_LIGHT = 2;
@@ -29,6 +33,9 @@ public interface SleepHal extends StrPrepare.Vendor {
 
     // StrPrepare.Vendor: PowerManager 6 goToSleep(MODE_STR, TYPE_PREPARE), DisplayManager 28 getScreenOnOff(),
     // DisplayManager 27 setScreenOnOff(on)
+
+    /** PowerManager 6 goToSleep(MODE_STR | MODE_RESTART, TYPE_PREPARE | TYPE_STOP), only from {@link SleepSequences#halt}. Refused on a model without the trait halt_stop. */
+    void haltStep(boolean restart, boolean stop) throws Exception;
 
     /** PowerManager 6 goToSleep(MODE_LIGHT, TYPE_LIGHT). */
     void lightSleep() throws Exception;

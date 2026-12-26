@@ -4,17 +4,24 @@ package org.lumen.projector.hal;
 import android.os.Parcel;
 import android.os.RemoteException;
 
+import org.lumen.projector.model.ModelMenu;
+import org.lumen.projector.model.Unit;
 import org.lumen.projector.power.LightHal;
 import org.lumen.projector.power.SleepHal;
 
 /** The vendor's half of a sleep, and the light that goes off and on. */
 public final class PowerGmpf extends Gmpf implements SleepHal, LightHal {
-    @Override public void vendorSleep() throws RemoteException {
-        call(GmpfCall.GO_TO_SLEEP, p -> { p.writeInt(SleepHal.MODE_STR); p.writeInt(SleepHal.TYPE_PREPARE); }, p -> null);
+    private void goToSleep(int mode, int type) throws RemoteException {
+        call(GmpfCall.GO_TO_SLEEP, p -> { p.writeInt(mode); p.writeInt(type); }, p -> null);
     }
 
-    @Override public void lightSleep() throws RemoteException {
-        call(GmpfCall.GO_TO_SLEEP, p -> { p.writeInt(SleepHal.MODE_LIGHT); p.writeInt(SleepHal.TYPE_LIGHT); }, p -> null);
+    @Override public void vendorSleep() throws RemoteException { goToSleep(SleepHal.MODE_STR, SleepHal.TYPE_PREPARE); }
+
+    @Override public void lightSleep() throws RemoteException { goToSleep(SleepHal.MODE_LIGHT, SleepHal.TYPE_LIGHT); }
+
+    @Override public void haltStep(boolean restart, boolean stop) throws RemoteException {
+        if (!ModelMenu.haltStop(Unit.model())) throw new IllegalStateException("haltStep refused on model " + Unit.model() + " (nobody has read the shutdown of its stock)");
+        goToSleep(restart ? SleepHal.MODE_RESTART : SleepHal.MODE_STR, stop ? SleepHal.TYPE_STOP : SleepHal.TYPE_PREPARE);
     }
 
     @Override public void lightWake() throws RemoteException {

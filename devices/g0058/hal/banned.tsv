@@ -49,7 +49,6 @@ IGmpf	getTravelMode	power state
 IGmpf	setTravelMode	power state
 IGmpf	setStandbyStage	power state
 IGmpf	getStandbyStage	power state
-IGmpf	goToSleep	power state
 IGmpf	goToShutdown	power state
 IGmpf	setPowerOnMode	power state
 IGmpf2	setEnergyConMode	power state

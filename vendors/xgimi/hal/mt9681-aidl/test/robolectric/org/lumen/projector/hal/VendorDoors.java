@@ -423,6 +423,7 @@ final class VendorDoors {
         door("getWakeUpSource", "", null, (a, v) -> a.vendor.hdmi.wakeUpSource());
         door("goToSleep", "0,0", null, (a, v) -> { a.vendor.power.vendorSleep(); return 0; });
         door("goToSleep", "4,2", null, (a, v) -> { a.vendor.power.lightSleep(); return 0; });
+        sets("goToSleep", "#,#", "halt_stop", closed(or(0, 0), or(0, 1), or(1, 0), or(1, 1)), (a, v) -> { a.vendor.power.haltStep(v[0] == 1, v[1] == 1); return 0; });
         door("wakeUp", "2", null, (a, v) -> { a.vendor.power.lightWake(); return 0; });
         door("getPJlinkEnable", "", null, (a, v) -> a.vendor.power.pjlinkOn());
         door("getConsoleEnable", "", null, (a, v) -> a.vendor.power.consoleOn());

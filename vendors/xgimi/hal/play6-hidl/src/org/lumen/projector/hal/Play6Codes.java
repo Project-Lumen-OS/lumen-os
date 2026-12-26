@@ -59,6 +59,7 @@ final class Play6Codes {
             .put(GET_UCD_LEVEL, HalCodes.GMPF_GET_UCD_LEVEL)
             .put(GET_ZOOM_STEP_RANGE, HalCodes.GMPF_GET_ZOOM_STEP_RANGE)
             .put(GO_TO_BOOT_COMPLETED, HalCodes.GMPF_GO_TO_BOOT_COMPLETED)
+            .put(GO_TO_SLEEP, HalCodes.GMPF_GO_TO_SLEEP)
             .put(IS_POWER_ON_MUSIC_ENABLED, HalCodes.GMPF_IS_POWER_ON_MUSIC_ENABLED)
             .put(IS_VIDEO_PLAYING, HalCodes.GMPF_IS_VIDEO_PLAYING)
             .put(MANUAL_FOCUS, HalCodes.GMPF_MANUAL_FOCUS)

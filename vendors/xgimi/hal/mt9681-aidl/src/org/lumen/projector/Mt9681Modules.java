@@ -70,6 +70,7 @@ import org.lumen.projector.power.Mt9681LampOff;
 import org.lumen.projector.power.Mt9681SleepPath;
 import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.power.PowerKey;
+import org.lumen.projector.power.VendorHalt;
 import org.lumen.projector.power.VendorSleep;
 import org.lumen.projector.remote.ProjectorRemoteHost;
 import org.lumen.projector.source.Mt9681InputWindow;
@@ -178,6 +179,8 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("DvBlackFamily", () -> dolbyBlack(app)));
         // the stock order of a sleep that Lumen starts: the vendor's sleep step before the power key (the stock prepare)
         s.add(ModuleStep.of("SleepSource", () -> SleepSource.setVendorPrepare(VendorSleep::beforeSleep)));
+        // and its stop before a power off and a restart, on a model whose stock was read
+        s.add(ModuleStep.of("VendorHalt", () -> { if (ModelMenu.haltStop(Unit.model())) VendorHalt.install(app, VendorSleep::halt); }));
         s.add(ModuleStep.of("AiScenes", () -> AiScenes.install(app)));
         // the game mode that goes on and off by itself, and what the user keeps in it
         s.add(ModuleStep.of("Mt9681Game", () -> Mt9681Game.install(app)));

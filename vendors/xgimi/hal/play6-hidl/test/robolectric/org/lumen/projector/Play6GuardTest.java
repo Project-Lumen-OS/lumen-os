@@ -53,13 +53,14 @@ public final class Play6GuardTest {
         guard.sends("resetPqSettings(3)", v -> g.resetCustomPicture());
         guard.sends("setCecWakeUp(1)", v -> g.setCecWakeUp(true));
         guard.sends("getCecWakeUpState()", v -> g.getCecWakeUp());
+        guard.sends("goToSleep(0, 0); goToSleep(0, 1)", v -> g.haltSleep(false));
+        guard.sends("goToSleep(1, 0); goToSleep(1, 1)", v -> g.haltSleep(true));
     }
 
-    /** It has a lamp without a zoom motor, and no sleep of the vendor. */
+    /** It has a lamp without a zoom motor. */
     @Test public void aCallThatThisProjectorDoesNotHaveSendsNothing() {
         guard.never("the way home of the zoom", v -> g.zoomHome());
         guard.never("setOpticalZoomStep", g::setOpticalZoomStep);
-        guard.never("goToSleep", v -> g.strPrepareSleep());
         guard.never("setElderColorLevel", g::setElderColorLevel);
         guard.never("a picture mode of the user", g::setCustomPictureMode);
     }

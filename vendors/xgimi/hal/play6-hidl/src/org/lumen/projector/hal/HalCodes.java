@@ -57,6 +57,7 @@ final class HalCodes {
     static final HidlCode GMPF_IS_ADAPTER_POWERED = new HidlCode(238, "isAdapterPowered", null);
     static final HidlCode GMPF_IS_BATTERY_CHARGED_FULL = new HidlCode(239, "isBatteryChargedFull", null);
     static final HidlCode GMPF_GET_BATTERY_LEVEL = new HidlCode(240, "getBatteryLevel", null);
+    static final HidlCode GMPF_GO_TO_SLEEP = new HidlCode(241, "goToSleep", "0..1,0..1");
     static final HidlCode GMPF_SET_POWER_LISTENER = new HidlCode(242, "setPowerListener", null);
     static final HidlCode GMPF_CONNECT_PROJECTOR_FOCUS_MANAGER = new HidlCode(298, "connectProjectorFocusManager", null);
     static final HidlCode GMPF_MANUAL_FOCUS = new HidlCode(300, "manualFocus", "0|1|2|17");

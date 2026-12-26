@@ -5,6 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
+import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
@@ -101,7 +102,7 @@ public final class PowerPolicy {
         org.lumen.hdmi.SleepSource.setVendorPrepare(c -> {
             if (!SleepEntry.powerOffInsteadOfSleep("before the sleep")) VendorSleep.beforeSleep(c, SleepEntry.strWouldBeAllowed());
         });
-        try { VendorHalt.install(sApp, SafeHandler.newThread("lumen-vendorhalt")); } catch (Throwable t) { Log.e(TAG, "VendorHalt.install", t); }
+        try { if (Family.HALT_STEP) GmpfHalt.install(sApp); } catch (Throwable t) { Log.e(TAG, "GmpfHalt.install", t); }
         sWorker.post(() -> Log.i(TAG, "installed: STR " + (StrGate.allowStr() ? "on" : "off (allow_str=0, standby window "
                 + sQuickWakeMin + " min)") + ", suspend success=" + readSuspendSuccess()));
         sWorker.postDelayed(() -> logDiagnostics(0), DIAG_POLL_MS);

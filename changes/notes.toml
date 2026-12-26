@@ -694,7 +694,7 @@ ru = "Управление по последовательному порту: �
 [[note]]
 id = "vendor-halt"
 day = "2026-12-26"
-for = "z9x rs20 t10"
+for = "z9x rs20 t10 x50"
 from = "vendor-halt-1226.md"
 en = "Power off and restart stop the picture, the sound and the mechanics of the projector first, as the {maker} system does."
 ru = "При выключении и перезагрузке проектор сначала останавливает картинку, звук и механику, как в системе {maker}."

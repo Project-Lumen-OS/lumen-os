@@ -183,8 +183,9 @@ public enum GmpfCall implements AidlTransport.Method {
     SET_SCREEN_ON_OFF(GmpfIface.DISPLAY, HalCodes.DM_SET_SCREEN_ON_OFF, "setScreenOnOff", "0..1"),
     GET_SCREEN_ON_OFF(GmpfIface.DISPLAY, HalCodes.DM_GET_SCREEN_ON_OFF, "getScreenOnOff", "-"),
     // the stock sleep (SleepHal): PowerManagerService.xgimiPrepareSleep -> XgimiSmsController.gotoSleep(0, 0), or the
-    // light standby of XgimiWindowManagerDomestic (gotoSleep(4, 2) ... wakeUp(2)) when needGotoSleep holds
-    GO_TO_SLEEP(GmpfIface.POWER, HalCodes.PM_GO_TO_SLEEP, "goToSleep", "0,0;4,2"),
+    // light standby of XgimiWindowManagerDomestic (gotoSleep(4, 2) ... wakeUp(2)) when needGotoSleep holds; and the stop before a
+    // power off (0, then 1, with mode 0) or a restart (mode 1) of shutdownOrRebootInternal, on a model with the trait halt_stop
+    GO_TO_SLEEP(GmpfIface.POWER, HalCodes.PM_GO_TO_SLEEP, "goToSleep", "0..1,0..1;4,2"),
     WAKE_UP(GmpfIface.POWER, HalCodes.PM_WAKE_UP, "wakeUp", "2"),
     GET_BOOT_MODE(GmpfIface.SYSTEM, HalCodes.SM_GET_BOOT_MODE, "getBootMode", "-"),
     GET_PJLINK_ENABLE(GmpfIface.SYSTEM, HalCodes.SM_GET_PJLINK_ENABLE, "getPJlinkEnable", "-"),

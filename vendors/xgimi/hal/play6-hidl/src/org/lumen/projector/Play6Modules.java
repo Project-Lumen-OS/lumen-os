@@ -41,6 +41,7 @@ import org.lumen.projector.panel.ProfileSound;
 import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.XgimiSystemPage;
 import org.lumen.projector.picture.PictureModes;
+import org.lumen.projector.power.GmpfHalt;
 import org.lumen.projector.power.LampStandby;
 import org.lumen.projector.power.Play6Sleep;
 import org.lumen.projector.power.UiReady17;
@@ -210,6 +211,8 @@ public final class Play6Modules implements ProjectorModules {
             Hal.addConnectedListener(CecVendorWake::again);
         }));
         s.add(ModuleStep.of("CecPolicy", () -> CecPolicy.install(app, why -> LampStandby.exitForCec(app, why))));
+        // before a power off and a restart, as the stock (services.jar shutdownOrRebootInternal of v1.7.116 and v1.1.10)
+        s.add(ModuleStep.of("GmpfHalt", () -> GmpfHalt.install(app)));
         // the picture values of every input: a stable signal or a picture mode event lets the input on screen take what a copy left for it
         s.add(ModuleStep.of("ProjectorMenu.installInputs", () -> {
             ProjectorMenu.installInputs(app);

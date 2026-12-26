@@ -149,6 +149,19 @@ public final class VendorSleep {
         });
     }
 
+    /** The stop of the stock before a power off or a restart ({@link VendorHalt.Vendor}), behind what the HAL thread still does. */
+    public static void halt(boolean restart, VendorHalt.Answer answer) {
+        HalThread.post("vendor stop", g -> {
+            String fault = null;
+            try {
+                SleepSequences.halt(g.power, restart);
+            } catch (Exception e) {
+                fault = e.toString();
+            }
+            answer.done(fault);
+        });
+    }
+
     /** The light back, on the HAL thread: not when the projector sleeps again meanwhile, the next wake brings it. */
     private static void light(Context c, LightHal h) throws Exception {
         if (ScreenState.now(c).isOn()) LightSequences.on(h);

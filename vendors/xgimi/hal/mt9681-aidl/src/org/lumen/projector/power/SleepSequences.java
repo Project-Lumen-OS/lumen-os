@@ -40,6 +40,15 @@ public final class SleepSequences {
         return light;
     }
 
+    /**
+     * What the stock sends before Android goes down, for a power off or a restart: gotoSleep(mode, 0), then gotoSleep(mode, 1), mode 1 before a
+     * restart (services.jar PowerManagerService.shutdownOrRebootInternal, read in G0111 1.2.54, one package with the G0100).
+     */
+    static void halt(SleepHal h, boolean restart) throws Exception {
+        h.haltStep(restart, false);
+        h.haltStep(restart, true);
+    }
+
     /** As stock xgimiPrepareSleep: gotoSleep(0, 0), then the light off when it still reads on (one rule, StrPrepare). */
     static void prepare(SleepHal h) throws Exception {
         StrPrepare.prepare(h);

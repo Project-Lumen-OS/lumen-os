@@ -10,7 +10,9 @@ import android.os.PowerManager;
 import android.provider.Settings;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import org.junit.After;
 import org.junit.Before;
@@ -20,6 +22,8 @@ import org.lumen.hdmi.InputWindow;
 import org.lumen.hdmi.SleepSource;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.FakeVendor.Stock;
+import org.lumen.projector.model.ModelMenu;
+import org.lumen.projector.picture.PictureModes;
 import org.lumen.testkit.AndroidCalls;
 import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.FakeCec;
@@ -56,6 +60,7 @@ public final class VendorSleepTest {
 
     @After public void over() {
         SleepSource.setVendorPrepare(null);
+        ModelMenu.use(Map.of());
         shows(InputWindow.NONE);
         FakeVendor.gone();
         boot();
@@ -174,6 +179,21 @@ public final class VendorSleepTest {
         lumenSleeps();
         assertThat(asked()).containsExactlyElementsIn(and(READS, STR)).inOrder();
         assertThat(VendorSleep.poweringOff()).isFalse();
+    }
+
+    /** Both steps of the stock, with the mode of a restart or of a power off, and nothing on a model whose stock nobody has read. */
+    @Test public void beforeThePowerGoesTheVendorStopsItsParts() throws Exception {
+        List<String> faults = new ArrayList<>();
+        ModelMenu.use(ModelMenu.parse("G0111\ttraits\thalt_stop\nG0100\ttraits\taf_tips\n", PictureModes.parse("")));
+        VendorSleep.halt(false, faults::add);
+        assertThat(asked()).containsExactly("goToSleep 0,0", "goToSleep 0,1").inOrder();
+        VendorSleep.halt(true, faults::add);
+        assertThat(asked()).containsExactly("goToSleep 1,0", "goToSleep 1,1").inOrder();
+        assertThat(faults).isEqualTo(Arrays.asList(null, null));
+        ShadowSystemProperties.override("ro.boot.xgimi.modelname", "G0100");
+        VendorSleep.halt(false, faults::add);
+        assertThat(asked()).isEmpty();
+        assertThat(faults.get(2)).contains("G0100");
     }
 
     // ------------------------------------------------------------------ a projector that must stay reachable
