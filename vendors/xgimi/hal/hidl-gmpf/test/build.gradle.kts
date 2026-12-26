@@ -50,10 +50,10 @@ lumen.classes("main", (adapter + app + modules).map { it.resolve("src") }.filter
 sourceSets["test"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/java"))
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "gmpf/test/eyes", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
 // the models with their finished menus, and the menu in its window
-sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink"))
+sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink") + lumen.core("lumen-system").resolve("test/support"))
 
 val models = lumen.models()
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "lumen.models", models)
-    lumen.readsTree(this, "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0082/hal", "devices/g0092/hal", "devices/g0070/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-hidl", "devices/g0130/image/hb_lumen_prop.txt")
+    lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0082/hal", "devices/g0092/hal", "devices/g0070/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-hidl", "devices/g0130/image/hb_lumen_prop.txt")
 }

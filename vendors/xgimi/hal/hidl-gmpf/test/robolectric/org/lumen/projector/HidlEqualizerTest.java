@@ -23,13 +23,14 @@ import org.lumen.projector.audio.HidlPeq;
 import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.audio.PeqProfile;
 import org.lumen.projector.audio.VendorSoundWatch;
+import org.lumen.system.OldImage;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowApplication;
 import org.robolectric.shadows.ShadowProcess;
 import org.robolectric.util.ReflectionHelpers;
 
 /** The equalizer of the Z9X and the RS 20 line: what the vendor is sent when the user changes it, and when something took it away. */
-@Config(shadows = {FakeHwBinder.class, FakeHwParcel.class})
+@Config(shadows = {FakeHwBinder.class, FakeHwParcel.class, OldImage.class})
 public final class HidlEqualizerTest extends GmpfSession {
     private static final int MOVIE = 1, MUSIC = 2;
     private static final int HARMAN = 2, DTS = 5;
@@ -241,7 +242,10 @@ public final class HidlEqualizerTest extends GmpfSession {
 
     /** The names and the form of the older versions, both ways: an update and its way back keep the curves. */
     @Test public void theCurvesOfAnOlderVersionAreKept() {
-        store().edit().putInt("preset_1", 4).putString("custom_1", "2,-3,0,0,0,0,1").putInt("preset_2", 3).commit();
+        app.createDeviceProtectedStorageContext().getSharedPreferences("z9x_eq", Context.MODE_PRIVATE).edit()
+                .putInt("preset_1", 4).putString("custom_1", "2,-3,0,0,0,0,1").putInt("preset_2", 3).commit();
+        OldImage.replaced();
+        Family.modules().oldPreferences(app);
         assertThat(eq.setting(MOVIE).curve()).isEqualTo(new int[] {2, -3, 0, 0, 0, 0, 1});
         assertThat(eq.setting(MOVIE).preset).isEqualTo(eq.profile.custom());
         assertThat(eq.setting(MUSIC).preset).isEqualTo(PeqProfile.NIGHT);
