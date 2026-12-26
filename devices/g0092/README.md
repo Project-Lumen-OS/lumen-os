@@ -33,8 +33,9 @@ definitions) and calls the same stock action as the Z9X node: `manual_keystone_d
 temperature map). Picture modes: own id table `research/picture_modes.tsv`, the rows the app reads are
 `hal/picture_modes.tsv`; AI 10, sport 9, HDR Vivid 26, colour accuracy 29, office 25 and performance 5 equal the Z9X ids
 and show (the HIDL line layer's list); its Standard is the teleplay id 7 (Z9X: 1), and with Movie 1, Gorgeous 0 and
-Dangbei's picture master 37 it stays out until a unit has shown what they do: read, they are "Other". Projection mode and rear projection are off: stock opens Dangbei's own screen
-(`com.dangbei.lerad.etna`), whose vendor calls are not in a report.
+Dangbei's picture master 37 it stays out until a unit has shown what they do: read, they are "Other". The projection settings of the stock open an app of
+Dangbei (`com.dangbei.lerad.etna`). Its settings app has the put modes of the Z9X beside it, and Lumen uses those. The automatic mode switch is in its tree
+(`image_set_mode_auto_switch`), the style filter is not.
 
 ## Remote
 Dangbei remote, HID 1d5a:c081 (the xgimi_rc_ai ids, `Vendor_1d5a_Product_c081.kl` in /vendor), advertised "Dangbei";
@@ -55,7 +56,8 @@ Why nothing is built on the likeness alone:
   as the AIDL family does, so on another table it would send light, focus and keystone calls to wrong places. At every start
   it sends the two calls that tell the vendor how far the boot is, so an image without the app is no way round it.
 - **The model properties.** The stock `vendor/etc/xgimimodelname/G0092/build.prop` of v6.9.25 differs from the copy in the Z9X
-  firmware, and the values are not here.
+  firmware. Two Lumen Installer reports have the whole file (LR-YPA6TM and LR-7A94V4, `root/build_props.txt`), so it is no question any
+  more: it is taken from there once the first point is answered.
 - **The recipe.** The rows of `image-plan/layer/recipes/z9x.tsv` name the files of the G0082, its properties, its check list
   and its update files among them. A second model needs words in their place.
 
