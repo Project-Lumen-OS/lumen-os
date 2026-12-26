@@ -193,7 +193,9 @@ fun imageGround(image: LocalImage, commit: String?, own: File?, signed: File?): 
     val packages = imageApps.resolve(AppIndex.INDEX).readLines().map { it.split('\t') }.filter { image.model in it[5].split(',') }.map { it.take(6).joinToString(" ") }
     // The files themselves are in inputs.tsv. The table says which ones they are, and without it a signed image would pass for the unsigned one of the same inputs.
     val table = signed?.resolve("${image.model}/signed.tsv")?.let { if (it.isFile) imageDigest(it) else "none" }
-    return imageDigest((ImageTables(projectDir).digests(image.model) + programs + packages + listOf("${image.version} ${image.build} $commit ${own?.resolve("base.tsv")?.readText()} $table")).joinToString("\n").encodeToByteArray())
+    // A checking image has only the minute of its commit in it. So a document that somebody is writing makes no new one.
+    val source = if (AnswerRow.localVersion(image.version)) "-" else commit
+    return imageDigest((ImageTables(projectDir).digests(image.model) + programs + packages + listOf("${image.version} ${image.build} $source ${own?.resolve("base.tsv")?.readText()} $table")).joinToString("\n").encodeToByteArray())
 }
 
 /** One of the processes of an image. */
