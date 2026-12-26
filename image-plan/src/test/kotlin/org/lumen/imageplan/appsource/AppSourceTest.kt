@@ -248,7 +248,8 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
             menu(mapOf(own("n2", """"features": {"pic.b": {"n": 1}}"""))) to "devices/n1/menu.json and devices/n2/menu.json say the same about features.pic.b. Move it into a layer below both",
             menu(mapOf(own("n2", """"features": {"pic.c": {}}"""))) to "devices/n2/menu.json: the menu has no row pic.c, see ${MenuGuard.IDS}",
             menu(mapOf(own("n2", """"hints": {"pic.c": "x"}"""))) to "devices/n2/menu.json: the menu has no row pic.c, see ${MenuGuard.IDS}",
-            menu(mapOf(own("n2", """"sections": {"picture": {"groups": [{"rows": ["pic.a", {"page": "gen.a", "groups": [{"rows": ["pic.d"]}]}]}]}}"""))) to "devices/n2/menu.json: the menu has no row pic.d, see ${MenuGuard.IDS}",
+            menu(mapOf(own("n2", """"sections": {"picture": {"stock": "tree", "groups": [{"rows": ["pic.a", {"page": "gen.a", "groups": [{"rows": ["pic.d"]}]}]}]}}"""))) to "devices/n2/menu.json: the menu has no row pic.d, see ${MenuGuard.IDS}",
+            menu(mapOf(own("n2", """"sections": {"picture": {"groups": [{"rows": ["pic.a"]}]}, "keystone": {"stock": "tree"}}"""))) to "devices/n2/menu.json: sections.picture has an order of its own, and no \"stock\" that says where it was read",
             menu(mapOf(own("n2", """"off": {"net.own pic.c": "x"}"""))) to "devices/n2/menu.json: the menu has no row pic.c, see ${MenuGuard.IDS}",
             menu(java = "case MOD: return;") to "vendors/v/hal/one/src/H.java: handles the row MOD, which belongs to a module",
         )) check(made == listOf(problem)) { "expected $problem, got $made" }

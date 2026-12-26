@@ -10,6 +10,7 @@
   },
   "sections": {
     "keystone": {
+      "stock": "settings_tree_product_athena35ultramax projection_screen, which the three Flagship models share, and the lens memory of Lumen in the group smart",
       "groups": [
         {"rows": ["keystone.ak_now", "keystone.fit_now", "keystone.manual", "focus.af_now", "focus.manual", {"page": "focus.settings", "groups": [{"rows": ["focus.smart", "focus.guide"]}]}]},
         {"header": "auto_correction", "rows": ["keystone.realtime", "keystone.on_power", "keystone.obstacle", "keystone.curtain"]},

@@ -15,6 +15,7 @@
   "game_menu": {"vrr_top_speed": true, "cs": ["native", "bt2020", "adobe", "p3", "bt709"]},
   "sections": {
     "keystone": {
+      "stock": "the order of projection_screen that the trees of the RS30 have in common, each model names its own tree",
       "groups": [
         {"rows": ["keystone.ak_now", "keystone.fit_now", "keystone.manual", "focus.af_now", "focus.manual", {"page": "focus.settings", "groups": [{"rows": ["focus.smart", "focus.guide"]}]}]},
         {"header": "auto_correction", "rows": ["keystone.realtime", "keystone.on_power", "keystone.obstacle", "keystone.curtain"]},
@@ -24,6 +25,7 @@
       ]
     },
     "picture": {
+      "stock": "the order of the page image that the trees of the RS30 have in common, each model names its own tree",
       "groups": [
         {"header": "projector_brightness", "rows": ["lamp", "picture.iris", "picture.iris_light"]},
         {"header": "image", "rows": ["picture.mode", "picture.dv_screen", "picture.custom_new", {"page": "picture.settings", "groups": [{"rows": ["picture.custom_base"]}, {"header": "basic", "rows": ["picture.auto_switch", "picture.pq", "picture.memc"]}, {"header": "colour", "rows": ["picture.color_temp", "picture.wb", "picture.gamut", "picture.color_opt", "picture.cc"]}, {"header": "contrast", "rows": ["picture.gamma", "picture.gamma_index", "picture.hdr", "picture.local_contrast", "picture.dynamic_contrast", "picture.ai_contrast", "picture.dynamic_black", "picture.keep_contrast"]}, {"header": "clarity", "rows": ["picture.noise", "picture.super_res"]}, {"header": "image_more", "rows": ["picture.reset", "picture.inputs", "picture.custom_delete"]}]}, "picture.reset_all"]},

@@ -38,7 +38,7 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
             val family = folders.of(model).drop(1) + BASE.substringBeforeLast('/')
             for (layer in chain.drop(1).dropLast(1)) if (layer.name.substringBeforeLast('/') !in family) problems += "devices/$model/menu.json: builds on ${layer.name}, and that is no family of the model"
         }
-        problems += unknown() + wrongPlaces(chains.values) + copies() + handled()
+        problems += unknown() + unread() + wrongPlaces(chains.values) + copies() + handled()
         return problems
     }
 
@@ -49,6 +49,11 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
             val named = listOf("features", "hints").flatMap { layer.table(it).keys } + layer.off + layer.table("sections").values.flatMap { inOrder((it as? Json.Table)?.of?.get("groups")) }
             named.distinct().filter { it !in known }.map { "${layer.name}: the menu has no row $it, see $IDS" }
         }
+    }
+
+    /** The order of a page without the place where it was read. The app takes no such menu, and a new model would inherit the gap from its family. */
+    private fun unread(): List<String> = layers.values.flatMap { layer ->
+        layer.table("sections").filterValues { it is Json.Table && "groups" in it.of && "stock" !in it.of }.keys.map { "${layer.name}: sections.$it has an order of its own, and no \"stock\" that says where it was read" }
     }
 
     /** The rows in the order of a section, and those on the pages in it. */
