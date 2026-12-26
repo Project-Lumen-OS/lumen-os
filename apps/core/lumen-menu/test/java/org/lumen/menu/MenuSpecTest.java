@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.ArrayList;
@@ -53,6 +54,19 @@ final class MenuSpecTest {
             MenuSpec m = MenuSpec.of(p);
             assertWithMessage("broken profile has a menu: " + b).that(m.sections.isEmpty() && m.rows.isEmpty()).isTrue();
         }
+    }
+
+    /** The sharpness of some stocks ends earlier than the three other sliders of its row. */
+    @Test void theSharpnessMayHaveAnEndOfItsOwn() {
+        String row = "\"picture.pq\": {\"items\": [\"contrast\", \"sharpness\"], \"min\": 0, \"max\": 100%s}";
+        MenuProfile own = Model.made(String.format(row, ", \"sharpness_max\": 20")), one = Model.made(String.format(row, ""));
+        assertThat(own.problems()).isEmpty();
+        assertThat(own.max(FeatureId.PQ_SHARPNESS, 7)).isEqualTo(20);
+        assertThat(own.max(FeatureId.PQ_CONTRAST, 7)).isEqualTo(100);
+        assertThat(one.max(FeatureId.PQ_SHARPNESS, 7)).isEqualTo(100);
+        assertThat(one.max(FeatureId.LAMP, 7)).isEqualTo(7);
+        for (String wrong : new String[] {"0", "100", "\"20\""}) assertWithMessage(wrong).that(Model.made(String.format(row, ", \"sharpness_max\": " + wrong)).ok()).isFalse();
+        assertThat(Model.made("\"picture.cc\": {}, \"picture.cc.hue\": {\"min\": 0, \"max\": 100, \"sharpness_max\": 20}").ok()).isFalse();
     }
 
     @Test void theGameSoundIsNamedByTheModelOrTheUsualThree() {

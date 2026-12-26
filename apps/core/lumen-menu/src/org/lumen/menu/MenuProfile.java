@@ -65,8 +65,10 @@ public final class MenuProfile {
      * and an on switch with no mode used yet goes to it ({@link #stockOption}).
      */
     public static final String STOCK = "stock";
+    /** picture.pq: the end of the sharpness slider where the stock has another one than for brightness, contrast and saturation. */
+    private static final String SHARPNESS_MAX = "sharpness_max";
     private static final Set<String> PARAMS = set("options", "min", "max", "level", "items", "summary", "support", "jack",
-            "name", "iface", "chart", ORDERED, STOCK);
+            "name", "iface", "chart", ORDERED, STOCK, SHARPNESS_MAX);
     /** The vendor hotspot interface of network.hotspot (ro.vendor.wifi.sap.interface of the stock dumps: ap0). */
     private static final java.util.regex.Pattern IFACE = java.util.regex.Pattern.compile("[a-z]+[0-9]+");
     private static final Set<String> GAME_KEYS = set("enabled", "items", "themes", "cec_detect", "gated", "sound",
@@ -185,6 +187,12 @@ public final class MenuProfile {
                 for (String it : items) if (!PQ_ITEMS.contains(it)) problem("picture.pq: unknown item " + it);
                 long mn = num(par.get("min"), "picture.pq.min"), mx = num(par.get("max"), "picture.pq.max");
                 if (mn >= mx) problem("picture.pq: min must be below max");
+                if (par.containsKey(SHARPNESS_MAX)) {
+                    long own = num(par.get(SHARPNESS_MAX), "picture.pq." + SHARPNESS_MAX);
+                    if (own <= mn || own >= mx) problem("picture.pq: sharpness_max must be between min and max");
+                }
+            } else if (par.containsKey(SHARPNESS_MAX)) {
+                problem(id + ": only picture.pq has a sharpness_max");
             }
             if (FeatureId.NETWORK_HOTSPOT == id) {
                 Object nm = par.get("name"), ifc = par.get("iface");
@@ -546,6 +554,12 @@ public final class MenuProfile {
         if (!has(feature)) return fallback;
         Object o = features.get(feature).get(key);
         return o instanceof Long ? (int) (long) (Long) o : fallback;
+    }
+
+    /** The end of the slider {@code f}: that of its row, for the sharpness its own where the profile has one. */
+    public int max(FeatureId f, int fallback) {
+        int row = number(f.row(), "max", fallback);
+        return f == FeatureId.PQ_SHARPNESS ? number(FeatureId.PICTURE_PQ, SHARPNESS_MAX, row) : row;
     }
 
     /**

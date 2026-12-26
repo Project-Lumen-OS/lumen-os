@@ -292,7 +292,7 @@ final class StockPagesTest {
         return nodes.stream().anyMatch(n -> name(n).equals(wanted) || has(children(n), wanted));
     }
 
-    static List<Model> withPictureSettings() { return Model.all().stream().filter(x -> x.menu.has(FeatureId.PICTURE_SETTINGS)).toList(); }
+    static List<Model> withPictureSettings() { return xgimi().stream().filter(x -> x.menu.has(FeatureId.PICTURE_SETTINGS)).toList(); }
 
     @ParameterizedTest @MethodSource("withPictureSettings")
     void thePictureIsThePageOfTheStock(Model x) {

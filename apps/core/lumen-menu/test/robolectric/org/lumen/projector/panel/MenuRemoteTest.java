@@ -51,7 +51,7 @@ public final class MenuRemoteTest {
         NamedResources.use(R.class);
         app = RuntimeEnvironment.getApplication();
         TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\", \"hdr\"], \"support\": {\"hdr\": [\"hdr\"]}},"
-                + " \"picture.pq\": {\"items\": [\"contrast\"], \"min\": 0, \"max\": 50}, \"picture.reset\": {}, \"picture.custom_new\": {},"
+                + " \"picture.pq\": {\"items\": [\"contrast\", \"sharpness\"], \"min\": 0, \"max\": 50, \"sharpness_max\": 20}, \"picture.reset\": {}, \"picture.custom_new\": {},"
                 + " \"keystone.manual\": {}, \"settings.anim_speed\": {\"options\": [\"normal\", \"fast\", \"off\"]},"
                 + " \"dev.network_adb\": {}, \"settings.licences\": {}, \"settings.remote_reminder\": {}" + INPUTS);
         device.holds.put(FeatureId.PICTURE_MODE, "standard");
@@ -102,6 +102,7 @@ public final class MenuRemoteTest {
         assertThat(all.keySet()).containsAtLeast("picture.mode", "picture.pq.contrast", "picture.reset", "picture.inputs.same", "picture.inputs.copy",
                 "settings.anim_speed", "keystone.manual");
         assertThat(all.get("picture.pq.contrast").max).isEqualTo(50);
+        assertThat(all.get("picture.pq.sharpness").max).isEqualTo(20);
         // not from outside, and nothing that only the menu's own window can do
         assertThat(all.keySet()).containsNoneOf("dev.network_adb", "settings.licences", "picture.custom_new", "picture.pq", "picture.inputs");
         for (Projector.Feature f : all.values()) {

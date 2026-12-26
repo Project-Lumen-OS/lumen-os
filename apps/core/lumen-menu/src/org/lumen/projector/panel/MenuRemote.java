@@ -118,7 +118,7 @@ public final class MenuRemote implements Projector {
         if (SLIDER.equals(kind)) {
             boolean lamp = f == FeatureId.LAMP;                  // the menu's light range defaults (MenuController)
             min = profile.number(f.row(), "min", lamp ? 1 : 0);     // a picture slider: its row's range, as the menu
-            max = profile.number(f.row(), "max", lamp ? 10 : 100);
+            max = profile.max(f, lamp ? 10 : 100);
         }
         return new Feature(f.id, kind, options, min, max);
     }

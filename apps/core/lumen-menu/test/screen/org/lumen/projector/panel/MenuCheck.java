@@ -77,7 +77,7 @@ public final class MenuCheck {
                 change(f, menu.options(f).toArray(new String[0]));
                 break;
             case SLIDER:
-                change(f, "" + menu.number(f.row(), "min", 0), "" + menu.number(f.row(), "max", 100));
+                change(f, "" + menu.number(f.row(), "min", 0), "" + menu.max(f, 100));
                 break;
             case ACTION:
                 change(f, f == FeatureId.PICTURE_CUSTOM_NEW ? "Evening" : null);      // the name of the new mode

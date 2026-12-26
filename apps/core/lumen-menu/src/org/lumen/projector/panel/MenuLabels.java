@@ -548,6 +548,8 @@ final class MenuLabels {
             case "picture.gamut|bt709": return R.string.lumen_m_gamut_bt709;
             case "picture.gamut|native": return R.string.lumen_m_gamut_native;
             case "picture.gamut|p3": return R.string.lumen_m_gamut_p3;
+            case "picture.gamut|auto": return R.string.lumen_m_panel_auto;      // a value of the vendor that no list offers
+            case "picture.gamut|srgb": return R.string.lumen_m_gamut_srgb;
             case "picture.memc|high": return R.string.lumen_m_panel_high;
             case "picture.memc|low": return R.string.lumen_m_panel_low;
             case "picture.memc|medium": return R.string.lumen_m_panel_medium;
@@ -615,6 +617,9 @@ final class MenuLabels {
             case "picture.gamma|st2084": return R.string.lumen_m_gamma_st2084;
             case "picture.gamma|hlg": return R.string.lumen_m_gamma_hlg;
             case "picture.gamma|manual": return R.string.lumen_m_gamma_manual;
+            case "picture.gamma_index|low": return R.string.lumen_m_level_low;
+            case "picture.gamma_index|medium": return R.string.lumen_m_level_medium;
+            case "picture.gamma_index|high": return R.string.lumen_m_level_high;
             case "picture.gamma|other": return R.string.lumen_other;        // a curve that no list names
             case "picture.style|standard": return R.string.lumen_m_panel_pm_standard;
             case "picture.style|movie": return R.string.lumen_m_style_movie_d65;

@@ -112,7 +112,7 @@ final class RowBinder {
     /** {min, max} of a slider: the profile's, the steps of the music stream for the volume. */
     int[] range(FeatureId f) {
         if (f.is(Trait.EVERY_MODEL)) return new int[]{0, ModuleScreens.max(app, f)};
-        return new int[]{profile.number(f.row(), "min", 0), profile.number(f.row(), "max", 100)};
+        return new int[]{profile.number(f.row(), "min", 0), profile.max(f, 100)};
     }
 
     /** A slider to both sides has 0 in the middle and says which side it is on. */
