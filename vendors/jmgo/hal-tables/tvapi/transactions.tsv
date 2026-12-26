@@ -1,0 +1,15 @@
+# vendors/jmgo/hal-tables/tvapi/transactions.tsv: what Lumen sends to the TV service of the chip, vendor.mediatek.api.mtktvapi
+# IMtkTvApi/default (stable AIDL, version 1, org.lumen.jmgo.tv.TvWire, checked by TvKeyTest).
+# Source: the client side of the interface in the stock vendor 1.1.52.6, vendor.mediatek.api.mtktvapi-V1-ndk.so: the number in w1 before
+# AIBinder_transact of each method, and the AParcel calls before and after it. The service has no question of its own who calls, and the policy of
+# the vendor lets the apps of the platform find and call it.
+# IMtkTvApi is a door: getExtensionService(string name) gives the binder of a part, named by its descriptor and /default. A part has the methods.
+# Request of config_get_value: int32 group, string key; answer: status, int32 result, then a parcelable (int32 present, int32 size, int32 value).
+# Request of config_set_value: int32 group, string key, int32 value, int32 update; answer: status, int32 result.
+# group -1 is the input on screen, update 3 applies and stores, result 0 is taken: so the stock's own client sends and reads them
+# (libtv_setting_api_impl.so of hippo through vendor.mediatek.api.mtktvapi-aidl-client.so).
+# part	method	code
+IMtkTvApi	getExtensionService	1
+IMtkTvApiConfig	config_get_value	3
+IMtkTvApiConfig	config_set_value	4
+IMtkTvApiConfig	getInterfaceVersion	16777215

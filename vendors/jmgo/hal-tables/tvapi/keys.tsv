@@ -1,0 +1,40 @@
+# vendors/jmgo/hal-tables/tvapi/keys.tsv: the settings of the TV service of the chip that Lumen reads and writes, and every value it may send. One row
+# per entry of the allow list org.lumen.jmgo.tv.TvKey, in its order (TvKeyTest checks the enum against this file).
+# Source: stock 1.1.52.6. The key and the number for each choice of the menu are what libtv_setting_api_impl.so of hippo sends for the function in the
+# third column (native_setImpl and native_getImpl, run with every value of the page). The values are those that the pages of the stock settings
+# (JmGOSetting, module video) send, and the vendor's own ConfigDefaultValue.ini has one of them for every picture mode.
+# Picture modes: 3 vivid, 5 and 6 Dolby Vision bright and dark, 7 standard, 8 office, 9 cinema, 15 movie, 17 soft (hippo PICTURE_MODE_REMAP). The stock has
+# 4 (performance) too: it raises the currents of the lasers and the fans with it (PICTURE_BRIGHTNESS_BIND), and Lumen does neither.
+# Colour space: 0 automatic, 1 off, 3 sRGB, 6 DCI-P3, 7 BT.709 (the legend of ConfigDefaultValue.ini).
+# The numbers of the white balance (g_video__clr_gain_*, clr_offset_*, jmgo_rgb_gain) and the EDID stand here on purpose without a row.
+# key	values	function
+g_video__picture_mode	3,5,6,7,8,9,15,17	14 PICTUREMODE
+g_fusion_picture__pc_mode	0..1	38 PCMODE
+g_fusion_picture__pic_reset_def	3,5,6,7,8,9,15,17	1283 RESET_CURRENT_PICTURE_MODE_CONFIG
+g_video__brightness	0..100	8 BRIGHT
+g_video__contrast	0..100	9 CONTRAST
+g_video__vid_sat	0..100	12 SATURATION
+g_video__vid_shp	0..20	11 SHARPNESS
+g_video__clr_temp	1..3	13 COLORTEMP
+g_video__vid_mjc_effect	0..3	15 MEMCLEVEL
+g_video__vid_gamut_mapping_mode	1,3,6,7	65 VIDEO_COLOR_SPACE
+g_disp__disp_gamma	1..3	48 GAMMA
+g_video__vid_local_contrast	0..3	1281 LOCAL_CONTRAST
+g_video__vid_nr	0..3	16 NOISEREDUCTION
+g_video__vid_hdr	0..1	17 HDRMODE
+g_video__vid_screen_size_of_home_projector	60..300/10	1377 DOLBY_VISION_SCREEN_PARAM
+g_video__vid_screen_gain_of_home_projector	5..20	1377 DOLBY_VISION_SCREEN_PARAM
+g_fusion_picture__color_tuner_hue_red	0..100	1313 HUE_RED
+g_fusion_picture__color_tuner_hue_green	0..100	1314 HUE_GREEN
+g_fusion_picture__color_tuner_hue_blue	0..100	1315 HUE_BLUE
+g_fusion_picture__color_tuner_hue_cyan	0..100	1316 HUE_CYAN
+g_fusion_picture__color_tuner_hue_magenta	0..100	1318 HUE_MAGENTA
+g_fusion_picture__color_tuner_hue_yellow	0..100	1317 HUE_YELLOW
+g_fusion_picture__color_tuner_hue_flesh	0..100	1319 HUE_FLESH
+g_fusion_picture__color_tuner_sat_red	0..100	1297 SATURATION_RED
+g_fusion_picture__color_tuner_sat_green	0..100	1298 SATURATION_GREEN
+g_fusion_picture__color_tuner_sat_blue	0..100	1299 SATURATION_BLUE
+g_fusion_picture__color_tuner_sat_cyan	0..100	1300 SATURATION_CYAN
+g_fusion_picture__color_tuner_sat_magenta	0..100	1302 SATURATION_MAGENTA
+g_fusion_picture__color_tuner_sat_yellow	0..100	1301 SATURATION_YELLOW
+g_fusion_picture__color_tuner_sat_flesh	0..100	1303 SATURATION_FLESH
