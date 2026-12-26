@@ -3,14 +3,4 @@
 <resources>
     <string name="ok">حسنًا</string>
     <string name="app_not_found">لم يتم العثور على تطبيق لهذا الزر</string>
-    <string name="diag_app_version">إصدار التطبيق: %1$s</string>
-    <string name="toast_af">تركيز تلقائي</string>
-    <string name="toast_af_running">جارٍ التركيز التلقائي…</string>
-    <string name="toast_af_failed">تعذّر التركيز التلقائي</string>
-    <string name="toast_kst">جارٍ تصحيح شبه المنحرف…</string>
-    <string name="toast_fit">جارٍ الملاءمة مع الشاشة…</string>
-    <string name="toast_kst_busy">يُرجى الانتظار: جارٍ تصحيح شبه المنحرف</string>
-    <string name="toast_wait_boot">لا يزال جهاز العرض قيد التشغيل، حاول مرة أخرى لاحقًا</string>
-    <string name="toast_need_curtain">فعّل «ملاءمة الشاشة» أولاً</string>
-    <string name="toast_curtain_offer">تحرّكت الصورة: جهاز العرض › تصحيح شبه المنحرف › «ملاءمة الشاشة الآن»</string>
 </resources>

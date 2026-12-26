@@ -57,4 +57,5 @@
     <string name="p6_lens_other">Творчий фільтр</string>
     <string name="p6_lens_hint">Ліворуч / Праворуч: картинка · Вгору / Вниз: яскравість · Назад: вихід</string>
     <string name="p6_lens_missing">Картинки для цієї лінзи недоступні.</string>
+    <string name="panel_reset_keystone_msg">Зображення повернеться до повного кадру без корекції. Продовжити?</string>
 </resources>

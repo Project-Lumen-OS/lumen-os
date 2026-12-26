@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">ゲームモード「最速」では台形補正はオフです</string>
+    <string name="panel_proj_confirm_flip">映像が反転します。続行しますか？</string>
+    <string name="panel_proj_confirm_ceiling">天吊り設置に切り替えますか？映像が反転し、リアルタイム台形補正など一部の機能が使用できなくなります。</string>
+    <string name="panel_pm_performance_msg">通気口がふさがれておらず、室温が 25 °C 以下であることを確認してください。このモードを長時間使用しないでください。</string>
+    <string name="panel_game_hdmi_only">HDMI 入力の表示中のみ使用できます</string>
+    <string name="eye_notice_exit">目の保護：明るさを戻しました</string>
+    <string name="eye_mask_hint">戻るまたは OK：映像を表示</string>
+    <string name="eye_mask_hint_gear_held">歯車キーを長押し：目の保護をオフ</string>
+    <string name="eye_mask_hint_gear">歯車キー：目の保護をオフ</string>
+    <string name="eye_off_done">目の保護をオフにしました</string>
+    <string name="eye_bright_reduced">投写距離が短いため、明るさを自動的に下げました</string>
+    <string name="eye_unavailable">目の保護の準備ができていません。プロジェクターを再起動してもう一度お試しください。</string>
+    <string name="diag_app_version">アプリのバージョン：%1$s</string>
+    <string name="toast_af">オートフォーカス</string>
+    <string name="toast_af_running">オートフォーカス中…</string>
+    <string name="toast_af_failed">オートフォーカスに失敗しました</string>
+    <string name="toast_kst">自動台形補正中…</string>
+    <string name="toast_kst_busy">お待ちください：自動台形補正中です</string>
+    <string name="toast_wait_boot">プロジェクターはまだ起動中です。しばらくしてからもう一度お試しください</string>
+</resources>

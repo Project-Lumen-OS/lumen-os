@@ -9,4 +9,7 @@
     <string name="kst_restore_done_hb">@string/lumen_picture_reset_to_original</string>
     <string name="pro_src_media_hb">Video from apps and files</string>
     <string name="hb_boost_locked">In the %1$s picture mode Boost is part of the mode and cannot be turned off here. Choose another picture mode.</string>
+    <string name="panel_picture_mode">@string/lumen_picture_mode</string>
+    <string name="panel_boost">@string/lumen_boost</string>
+    <string name="boost_blocks_change">Turn off Boost and try again</string>
 </resources>

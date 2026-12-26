@@ -74,9 +74,9 @@ public final class EyeMaskViewTest {
     @Test
     public void everyLanguageSaysWhyThePictureIsGoneAndWhatTheKeysDo() throws Exception {
         List<String> languages = AppTexts.languages(OWN, "lumen_eye_strings.xml");
-        assertThat(languages).containsExactlyElementsIn(AppTexts.languages(PROJECTOR, "strings_panel.xml"));
+        assertThat(languages).containsExactlyElementsIn(AppTexts.languages(PROJECTOR, "strings_gmpf_base.xml"));
         for (String l : languages) {
-            Map<String, String> own = AppTexts.of(OWN, "lumen_eye_strings.xml", l), app = AppTexts.of(PROJECTOR, "strings_panel.xml", l);
+            Map<String, String> own = AppTexts.of(OWN, "lumen_eye_strings.xml", l), app = AppTexts.of(PROJECTOR, "strings_gmpf_base.xml", l);
             for (String gear : new String[] {"eye_mask_hint_gear_held", "eye_mask_hint_gear"}) {
                 for (String s : SCREENS) {
                     EyeMaskView v = window(s, l, own.get("lumen_eye_person"), app.get("eye_mask_hint") + " · " + app.get(gear));

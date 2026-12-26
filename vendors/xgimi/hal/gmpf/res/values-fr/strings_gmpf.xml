@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The words of the sound, the speed and the screen fit that the Z9X, the RS 20 and the Z9X HB share. -->
+<resources>
+    <string name="toast_fit">Ajustement à l\'écran…</string>
+    <string name="toast_need_curtain">Activez d\'abord « Ajuster à l\'écran »</string>
+</resources>

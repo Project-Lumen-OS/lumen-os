@@ -3,14 +3,4 @@
 <resources>
     <string name="ok">Жарайды</string>
     <string name="app_not_found">Бұл түймеге қолданба табылмады</string>
-    <string name="diag_app_version">Қолданба нұсқасы: %1$s</string>
-    <string name="toast_af">Автофокус</string>
-    <string name="toast_af_running">Автофокус…</string>
-    <string name="toast_af_failed">Автофокус орындалмады</string>
-    <string name="toast_kst">Трапеция түзетілуде…</string>
-    <string name="toast_fit">Экранға сыйғызылуда…</string>
-    <string name="toast_kst_busy">Күте тұрыңыз: трапеция түзетілуде</string>
-    <string name="toast_wait_boot">Проектор әлі іске қосылып жатыр, кейінірек қайталап көріңіз</string>
-    <string name="toast_need_curtain">Алдымен «Экранға сыйғызу» параметрін қосыңыз</string>
-    <string name="toast_curtain_offer">Кескін жылжып кетті: Проектор › Трапеция › «Қазір экранға сыйғызу»</string>
 </resources>

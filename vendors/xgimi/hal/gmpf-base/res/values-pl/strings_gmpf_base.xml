@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">W trybie gry Turbo korekcja trapezu jest wyłączona</string>
+    <string name="panel_proj_confirm_flip">Obraz zostanie odwrócony. Kontynuować?</string>
+    <string name="panel_proj_confirm_ceiling">Przełączyć na montaż sufitowy? Obraz zostanie odwrócony, a niektóre funkcje, np. korekcja trapezu na bieżąco, będą niedostępne.</string>
+    <string name="panel_pm_performance_msg">Upewnij się, że otwory wentylacyjne nie są zasłonięte, a temperatura w pokoju nie przekracza 25 °C. Nie używaj tego trybu zbyt długo.</string>
+    <string name="panel_game_hdmi_only">Dostępne tylko podczas wyświetlania wejścia HDMI</string>
+    <string name="eye_notice_exit">Ochrona wzroku: światło przywrócone</string>
+    <string name="eye_mask_hint">Wstecz lub OK: pokaż obraz</string>
+    <string name="eye_mask_hint_gear_held">Przytrzymaj klawisz z kołem zębatym: wyłącz ochronę wzroku</string>
+    <string name="eye_mask_hint_gear">Klawisz z kołem zębatym: wyłącz ochronę wzroku</string>
+    <string name="eye_off_done">Ochrona wzroku wyłączona</string>
+    <string name="eye_bright_reduced">Krótka odległość projekcji: jasność obniżona automatycznie</string>
+    <string name="eye_unavailable">Ochrona wzroku nie jest jeszcze gotowa. Uruchom ponownie projektor i spróbuj jeszcze raz.</string>
+    <string name="diag_app_version">Wersja aplikacji: %1$s</string>
+    <string name="toast_af">Autofokus</string>
+    <string name="toast_af_running">Ustawianie ostrości…</string>
+    <string name="toast_af_failed">Nie udało się ustawić ostrości</string>
+    <string name="toast_kst">Korekcja trapezu…</string>
+    <string name="toast_kst_busy">Poczekaj: trwa korekcja trapezu</string>
+    <string name="toast_wait_boot">Projektor jeszcze się uruchamia. Spróbuj później</string>
+</resources>

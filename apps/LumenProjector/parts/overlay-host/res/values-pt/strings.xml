@@ -3,14 +3,4 @@
 <resources>
     <string name="ok">OK</string>
     <string name="app_not_found">Nenhum app encontrado para este botão</string>
-    <string name="diag_app_version">Versão do app: %1$s</string>
-    <string name="toast_af">Foco automático</string>
-    <string name="toast_af_running">Focando…</string>
-    <string name="toast_af_failed">Falha no foco automático</string>
-    <string name="toast_kst">Corrigindo trapézio…</string>
-    <string name="toast_fit">Ajustando à tela…</string>
-    <string name="toast_kst_busy">Aguarde: correção trapezoidal em andamento</string>
-    <string name="toast_wait_boot">O projetor ainda está iniciando. Tente novamente mais tarde</string>
-    <string name="toast_need_curtain">Primeiro ative “Ajustar à tela”</string>
-    <string name="toast_curtain_offer">A imagem se moveu: Projetor › Correção trapezoidal › “Ajustar à tela agora”</string>
 </resources>

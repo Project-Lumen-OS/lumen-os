@@ -2,7 +2,6 @@
 <!-- Module "power" strings. English base; translations go to
      values-<lang>/strings_power.xml. Prefix every name with "power_". -->
 <resources>
-    <string name="power_sleep_summary">The power key, the sleep timer and the idle time turn the light off and put the projector to sleep. Press power to wake it within seconds, right where you left off.</string>
     <!-- Thin wordmark on the wake / power-off curtain (WakeCurtain). Our own mark, not translated. -->
     <string name="power_wordmark" translatable="false">Lumen</string>
 </resources>

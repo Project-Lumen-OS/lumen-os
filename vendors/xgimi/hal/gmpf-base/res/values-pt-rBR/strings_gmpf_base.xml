@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">O trapézio fica desativado no modo de jogo Turbo</string>
+    <string name="panel_proj_confirm_flip">A imagem será invertida. Continuar?</string>
+    <string name="panel_proj_confirm_ceiling">Mudar para montagem no teto? A imagem será invertida e algumas funções, como o trapézio em tempo real, ficarão indisponíveis.</string>
+    <string name="panel_pm_performance_msg">Verifique se as saídas de ar não estão bloqueadas e se o ambiente não passa de 25 °C. Não use este modo por muito tempo.</string>
+    <string name="panel_game_hdmi_only">Disponível apenas enquanto uma entrada HDMI é exibida</string>
+    <string name="eye_notice_exit">Proteção ocular: luz restaurada</string>
+    <string name="eye_mask_hint">Voltar ou OK: mostrar a imagem</string>
+    <string name="eye_mask_hint_gear_held">Segure a tecla de engrenagem: desativar a proteção ocular</string>
+    <string name="eye_mask_hint_gear">Tecla de engrenagem: desativar a proteção ocular</string>
+    <string name="eye_off_done">Proteção ocular desativada</string>
+    <string name="eye_bright_reduced">Distância de projeção curta: brilho reduzido automaticamente</string>
+    <string name="eye_unavailable">A proteção ocular ainda não está pronta. Reinicie o projetor e tente novamente.</string>
+    <string name="diag_app_version">Versão do app: %1$s</string>
+    <string name="toast_af">Foco automático</string>
+    <string name="toast_af_running">Focando…</string>
+    <string name="toast_af_failed">Falha no foco automático</string>
+    <string name="toast_kst">Corrigindo trapézio…</string>
+    <string name="toast_kst_busy">Aguarde: correção trapezoidal em andamento</string>
+    <string name="toast_wait_boot">O projetor ainda está iniciando. Tente novamente mais tarde</string>
+</resources>

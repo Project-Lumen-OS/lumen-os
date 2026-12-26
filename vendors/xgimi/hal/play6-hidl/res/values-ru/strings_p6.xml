@@ -57,4 +57,5 @@
     <string name="p6_lens_other">Творческий фильтр</string>
     <string name="p6_lens_hint">Влево / Вправо: картинка · Вверх / Вниз: яркость · Назад: выход</string>
     <string name="p6_lens_missing">Картинки для этой линзы недоступны.</string>
+    <string name="panel_reset_keystone_msg">Изображение вернётся к полному кадру без коррекции. Продолжить?</string>
 </resources>

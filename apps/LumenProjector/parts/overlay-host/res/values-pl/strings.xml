@@ -3,14 +3,4 @@
 <resources>
     <string name="ok">OK</string>
     <string name="app_not_found">Nie znaleziono aplikacji dla tego przycisku</string>
-    <string name="diag_app_version">Wersja aplikacji: %1$s</string>
-    <string name="toast_af">Autofokus</string>
-    <string name="toast_af_running">Ustawianie ostrości…</string>
-    <string name="toast_af_failed">Nie udało się ustawić ostrości</string>
-    <string name="toast_kst">Korekcja trapezu…</string>
-    <string name="toast_fit">Dopasowywanie do ekranu…</string>
-    <string name="toast_kst_busy">Poczekaj: trwa korekcja trapezu</string>
-    <string name="toast_wait_boot">Projektor jeszcze się uruchamia. Spróbuj później</string>
-    <string name="toast_need_curtain">Najpierw włącz „Dopasowanie do ekranu”</string>
-    <string name="toast_curtain_offer">Obraz się przesunął: Projektor › Korekcja trapezu › „Dopasuj do ekranu teraz”</string>
 </resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the Z9X and the RS 20 say: 120 Hz, 3D, the questions of the eye protection, the resets. -->
+<resources>
+    <string name="panel_turn_on">@string/lumen_turn_on</string>
+    <string name="panel_turn_off">@string/lumen_turn_off</string>
+    <string name="panel_ak_now">@string/lumen_auto_keystone_now</string>
+    <string name="panel_boost_3d">Turn off 3D and try again</string>
+    <string name="panel_ultra120">@string/lumen_ultra_120_hz</string>
+    <string name="panel_ultra120_msg">The output switches to 1080p at 120 Hz and the screen goes dark for a few seconds. For HDMI games use the game mode instead.</string>
+    <string name="panel_ultra120_3d">Not available in 3D</string>
+    <string name="panel_ultra120_hdmi">Not available for an HDMI input. Use the game mode</string>
+    <string name="panel_ultra120_refused">Ultra 120 Hz is not available for this content</string>
+    <string name="panel_picture_reset_msg">Brightness, contrast, saturation and sharpness go back to their defaults. Continue?</string>
+    <string name="panel_game_mode">@string/lumen_game_mode</string>
+    <string name="panel_harman" translatable="false">Harman Kardon</string>
+    <string name="panel_eye">@string/lumen_eye_protection</string>
+    <string name="panel_eye_on_msg">Turn on eye protection? The light is dimmed when someone is in front of the lens.</string>
+    <string name="panel_eye_off_msg">Turn off eye protection? The light will no longer be dimmed when someone is in front of the lens.</string>
+    <string name="panel_3d">@string/lumen_3d</string>
+    <string name="panel_3d_need_video">3D works while a video plays: start the video first</string>
+    <string name="panel_3d_not_now">3D is not available now (HDR video, game mode or 120 Hz)</string>
+    <string name="toast_curtain_offer">The picture moved: Projector › Keystone › “Fit to screen now”</string>
+    <string name="power_sleep_summary">The power key, the sleep timer and the idle time turn the light off and put the projector to sleep. Press power to wake it within seconds, right where you left off.</string>
+    <string name="game_blocked_dv">Game mode is not available with Dolby Vision content</string>
+    <string name="picture_reset_all">@string/lumen_reset_all_picture_settings</string>
+    <string name="picture_reset_all_msg">Picture mode, basic and professional settings go back to their defaults. Continue?</string>
+    <string name="panel_ct_3">Color temp 3</string>
+    <string name="panel_lamp_mode_locked">Brightness can\'t be changed in %1$s mode</string>
+    <string name="three_d_native_fps">Turn off “Original frame rate” first</string>
+    <string name="sound_not_confirmed">The projector did not confirm it, choose again</string>
+</resources>

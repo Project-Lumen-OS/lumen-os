@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the Z9X and the RS 20 say: 120 Hz, 3D, the questions of the eye protection, the resets. -->
+<resources>
+    <string name="panel_boost_3d">Wyłącz 3D i spróbuj ponownie</string>
+    <string name="panel_ultra120_msg">Wyjście przełączy się na 1080p 120 Hz, a obraz zgaśnie na kilka sekund. Do gier przez HDMI użyj trybu gry.</string>
+    <string name="panel_ultra120_3d">Niedostępne w trybie 3D</string>
+    <string name="panel_ultra120_hdmi">Niedostępne dla wejścia HDMI. Użyj trybu gry</string>
+    <string name="panel_ultra120_refused">Ultra 120 Hz jest niedostępne dla tej treści</string>
+    <string name="panel_picture_reset_msg">Jasność, kontrast, nasycenie i wyostrzenie wrócą do wartości domyślnych. Kontynuować?</string>
+    <string name="panel_eye_on_msg">Włączyć ochronę wzroku? Światło jest przyciemniane, gdy ktoś stoi przed obiektywem.</string>
+    <string name="panel_eye_off_msg">Wyłączyć ochronę wzroku? Światło nie będzie już przyciemniane, gdy ktoś stoi przed obiektywem.</string>
+    <string name="panel_3d_need_video">3D działa podczas odtwarzania filmu: najpierw go włącz</string>
+    <string name="panel_3d_not_now">3D jest teraz niedostępne (film HDR, tryb gry lub 120 Hz)</string>
+    <string name="toast_curtain_offer">Obraz się przesunął: Projektor › Korekcja trapezu › „Dopasuj do ekranu teraz”</string>
+    <string name="power_sleep_summary">Przycisk zasilania, wyłącznik czasowy i bezczynność gaszą światło i usypiają projektor. Naciśnij zasilanie, a w kilka sekund wróci dokładnie tam, gdzie skończyłeś.</string>
+    <string name="game_blocked_dv">Tryb gry jest niedostępny dla treści Dolby Vision</string>
+    <string name="picture_reset_all_msg">Tryb obrazu oraz ustawienia podstawowe i profesjonalne wrócą do domyślnych. Kontynuować?</string>
+    <string name="panel_ct_3">Temperatura 3</string>
+    <string name="panel_lamp_mode_locked">W trybie %1$s nie można zmienić jasności</string>
+    <string name="three_d_native_fps">Najpierw wyłącz oryginalną liczbę klatek</string>
+    <string name="sound_not_confirmed">Projektor tego nie potwierdził, wybierz ponownie</string>
+</resources>

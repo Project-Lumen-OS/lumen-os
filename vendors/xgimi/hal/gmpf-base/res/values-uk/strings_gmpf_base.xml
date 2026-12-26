@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">В ігровому режимі «Турбо» корекцію трапеції вимкнено</string>
+    <string name="panel_proj_confirm_flip">Зображення буде перевернуто. Продовжити?</string>
+    <string name="panel_proj_confirm_ceiling">Перейти на стельовий монтаж? Зображення перевернеться, а деякі функції, як-от трапеція в реальному часі, стануть недоступні.</string>
+    <string name="panel_pm_performance_msg">Переконайтеся, що вентиляційні отвори не закриті, а в кімнаті не тепліше за 25 °C. Не використовуйте цей режим довго.</string>
+    <string name="panel_game_hdmi_only">Доступно лише під час перегляду входу HDMI</string>
+    <string name="eye_notice_exit">Захист очей: світло знову ввімкнено</string>
+    <string name="eye_mask_hint">Назад або OK: показати зображення</string>
+    <string name="eye_mask_hint_gear_held">Утримуйте кнопку-шестірню: вимкнути захист очей</string>
+    <string name="eye_mask_hint_gear">Кнопка-шестірня: вимкнути захист очей</string>
+    <string name="eye_off_done">Захист очей вимкнено</string>
+    <string name="eye_bright_reduced">Коротка відстань проєкції: яскравість знижено автоматично</string>
+    <string name="eye_unavailable">Захист очей ще не готовий. Перезапустіть проєктор і спробуйте знову.</string>
+    <string name="diag_app_version">Версія програми: %1$s</string>
+    <string name="toast_af">Автофокус</string>
+    <string name="toast_af_running">Автофокус…</string>
+    <string name="toast_af_failed">Не вдалося сфокусувати</string>
+    <string name="toast_kst">Автотрапеція…</string>
+    <string name="toast_kst_busy">Зачекайте: триває автотрапеція</string>
+    <string name="toast_wait_boot">Проєктор ще запускається, спробуйте пізніше</string>
+</resources>

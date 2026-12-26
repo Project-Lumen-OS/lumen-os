@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the Z9X and the RS 20 say: 120 Hz, 3D, the questions of the eye protection, the resets. -->
+<resources>
+    <string name="panel_boost_3d">3D ausschalten und erneut versuchen</string>
+    <string name="panel_ultra120_msg">Der Ausgang wechselt auf 1080p mit 120 Hz, das Bild bleibt einige Sekunden dunkel. Für HDMI-Spiele stattdessen den Spielmodus verwenden.</string>
+    <string name="panel_ultra120_3d">In 3D nicht verfügbar</string>
+    <string name="panel_ultra120_hdmi">Für HDMI-Eingänge nicht verfügbar. Den Spielmodus verwenden</string>
+    <string name="panel_ultra120_refused">Ultra 120 Hz ist für diesen Inhalt nicht verfügbar</string>
+    <string name="panel_picture_reset_msg">Helligkeit, Kontrast, Sättigung und Schärfe werden auf die Standardwerte zurückgesetzt. Fortfahren?</string>
+    <string name="panel_eye_on_msg">Augenschutz einschalten? Das Licht wird gedimmt, wenn sich jemand vor dem Objektiv befindet.</string>
+    <string name="panel_eye_off_msg">Augenschutz ausschalten? Das Licht wird dann nicht mehr gedimmt, wenn sich jemand vor dem Objektiv befindet.</string>
+    <string name="panel_3d_need_video">3D funktioniert, während ein Video läuft: zuerst das Video starten</string>
+    <string name="panel_3d_not_now">3D ist gerade nicht verfügbar (HDR-Video, Spielmodus oder 120 Hz)</string>
+    <string name="toast_curtain_offer">Das Bild hat sich verschoben: Projektor › Trapezkorrektur › „Jetzt an Leinwand anpassen“</string>
+    <string name="power_sleep_summary">Ein/Aus-Taste, Sleep-Timer und Inaktivität schalten das Licht aus und versetzen den Projektor in den Ruhemodus. Ein Druck auf Ein/Aus weckt ihn in Sekunden, genau dort, wo er aufgehört hat.</string>
+    <string name="game_blocked_dv">Der Spielmodus ist bei Dolby-Vision-Inhalten nicht verfügbar</string>
+    <string name="picture_reset_all_msg">Bildmodus, Basis- und Profi-Einstellungen werden auf die Standardwerte zurückgesetzt. Fortfahren?</string>
+    <string name="panel_ct_3">Farbtemp. 3</string>
+    <string name="panel_lamp_mode_locked">Im Modus %1$s lässt sich die Helligkeit nicht ändern</string>
+    <string name="three_d_native_fps">Zuerst die originale Bildrate ausschalten</string>
+    <string name="sound_not_confirmed">Der Projektor hat es nicht bestätigt, bitte erneut wählen</string>
+</resources>

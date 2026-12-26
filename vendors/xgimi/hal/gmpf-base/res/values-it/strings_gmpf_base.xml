@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">Il trapezio è disattivato nella modalità gioco Turbo</string>
+    <string name="panel_proj_confirm_flip">L\'immagine verrà capovolta. Continuare?</string>
+    <string name="panel_proj_confirm_ceiling">Passare al montaggio a soffitto? L\'immagine verrà capovolta e alcune funzioni, come il trapezio in tempo reale, non saranno disponibili.</string>
+    <string name="panel_pm_performance_msg">Assicurati che le prese d\'aria non siano ostruite e che la stanza non superi i 25 °C. Non usare questa modalità a lungo.</string>
+    <string name="panel_game_hdmi_only">Disponibile solo mentre è visualizzato un ingresso HDMI</string>
+    <string name="eye_notice_exit">Protezione occhi: luce ripristinata</string>
+    <string name="eye_mask_hint">Indietro o OK: mostra l\'immagine</string>
+    <string name="eye_mask_hint_gear_held">Tieni premuto il tasto ingranaggio: disattiva la protezione occhi</string>
+    <string name="eye_mask_hint_gear">Tasto ingranaggio: disattiva la protezione occhi</string>
+    <string name="eye_off_done">Protezione occhi disattivata</string>
+    <string name="eye_bright_reduced">Distanza di proiezione ridotta: luminosità abbassata automaticamente</string>
+    <string name="eye_unavailable">La protezione occhi non è ancora pronta. Riavvia il proiettore e riprova.</string>
+    <string name="diag_app_version">Versione app: %1$s</string>
+    <string name="toast_af">Autofocus</string>
+    <string name="toast_af_running">Messa a fuoco…</string>
+    <string name="toast_af_failed">Messa a fuoco non riuscita</string>
+    <string name="toast_kst">Correzione trapezio…</string>
+    <string name="toast_kst_busy">Attendi: correzione trapezoidale in corso</string>
+    <string name="toast_wait_boot">Il proiettore si sta ancora avviando, riprova più tardi</string>
+</resources>

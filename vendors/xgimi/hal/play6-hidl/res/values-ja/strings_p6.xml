@@ -57,4 +57,5 @@
     <string name="p6_lens_other">クリエイティブフィルター</string>
     <string name="p6_lens_hint">左 / 右：画像 · 上 / 下：明るさ · 戻る：終了</string>
     <string name="p6_lens_missing">このレンズの画像は利用できません。</string>
+    <string name="panel_reset_keystone_msg">映像は補正前の全画面に戻ります。続行しますか？</string>
 </resources>

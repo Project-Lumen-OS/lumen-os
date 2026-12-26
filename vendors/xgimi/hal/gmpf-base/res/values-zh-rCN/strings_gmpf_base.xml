@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">极速游戏模式下梯形校正已关闭</string>
+    <string name="panel_proj_confirm_flip">画面将翻转。是否继续？</string>
+    <string name="panel_proj_confirm_ceiling">切换为吊装？画面将翻转，实时梯形校正等部分功能将无法使用。</string>
+    <string name="panel_pm_performance_msg">请确保通风口无遮挡，且室温不超过 25 °C。请勿长时间使用此模式。</string>
+    <string name="panel_game_hdmi_only">仅在显示 HDMI 输入时可用</string>
+    <string name="eye_notice_exit">人眼保护：已恢复亮度</string>
+    <string name="eye_mask_hint">返回或 OK：显示画面</string>
+    <string name="eye_mask_hint_gear_held">长按齿轮键：关闭人眼保护</string>
+    <string name="eye_mask_hint_gear">齿轮键：关闭人眼保护</string>
+    <string name="eye_off_done">人眼保护已关闭</string>
+    <string name="eye_bright_reduced">投影距离过近：已自动降低亮度</string>
+    <string name="eye_unavailable">人眼保护尚未就绪。请重启投影仪后重试。</string>
+    <string name="diag_app_version">应用版本：%1$s</string>
+    <string name="toast_af">自动对焦</string>
+    <string name="toast_af_running">正在自动对焦…</string>
+    <string name="toast_af_failed">自动对焦失败</string>
+    <string name="toast_kst">正在自动梯形校正…</string>
+    <string name="toast_kst_busy">请稍候：正在进行自动梯形校正</string>
+    <string name="toast_wait_boot">投影仪仍在启动，请稍后再试</string>
+</resources>

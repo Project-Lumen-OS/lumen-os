@@ -3,14 +3,4 @@
 <resources>
     <string name="ok">确定</string>
     <string name="app_not_found">未找到此按键对应的应用</string>
-    <string name="diag_app_version">应用版本：%1$s</string>
-    <string name="toast_af">自动对焦</string>
-    <string name="toast_af_running">正在自动对焦…</string>
-    <string name="toast_af_failed">自动对焦失败</string>
-    <string name="toast_kst">正在自动梯形校正…</string>
-    <string name="toast_fit">正在对齐幕布…</string>
-    <string name="toast_kst_busy">请稍候：正在进行自动梯形校正</string>
-    <string name="toast_wait_boot">投影仪仍在启动，请稍后再试</string>
-    <string name="toast_need_curtain">请先开启“对齐幕布”</string>
-    <string name="toast_curtain_offer">画面已移动：投影仪 › 梯形校正 › “立即对齐幕布”</string>
 </resources>

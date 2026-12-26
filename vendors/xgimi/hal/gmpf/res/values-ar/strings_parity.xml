@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Arabic translation of res/values/strings_parity.xml. -->
 <resources>
-    <string name="boost_blocks_change">أوقف Boost وحاول مرة أخرى</string>
-    <string name="game_blocked_dv">وضع اللعب غير متاح مع محتوى Dolby Vision</string>
-    <string name="picture_reset_all_msg">سيعود وضع الصورة والإعدادات الأساسية والاحترافية إلى القيم الافتراضية. هل تريد المتابعة؟</string>
-    <string name="panel_ct_3">درجة الحرارة 3</string>
-    <string name="panel_lamp_mode_locked">لا يمكن تغيير السطوع في وضع %1$s</string>
-    <string name="three_d_native_fps">أوقف معدل الإطارات الأصلي أولًا</string>
     <string name="af_init_failed">تعذّر بدء التركيز التلقائي</string>
     <string name="af_done_fine_tune">اكتمل التركيز. اضغط مطولًا على زر التركيز للضبط الدقيق.</string>
 </resources>

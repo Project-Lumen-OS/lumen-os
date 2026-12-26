@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the Z9X and the RS 20 say: 120 Hz, 3D, the questions of the eye protection, the resets. -->
+<resources>
+    <string name="panel_boost_3d">Вимкніть 3D і спробуйте ще раз</string>
+    <string name="panel_ultra120_msg">Вихід перемкнеться на 1080p 120 Гц, екран на кілька секунд згасне. Для ігор через HDMI використовуйте ігровий режим.</string>
+    <string name="panel_ultra120_3d">Недоступно в режимі 3D</string>
+    <string name="panel_ultra120_hdmi">Недоступно для входу HDMI. Використовуйте ігровий режим</string>
+    <string name="panel_ultra120_refused">Ultra 120 Гц недоступний для цього вмісту</string>
+    <string name="panel_picture_reset_msg">Яскравість, контрастність, насиченість і чіткість повернуться до стандартних значень. Продовжити?</string>
+    <string name="panel_eye_on_msg">Увімкнути захист очей? Світло приглушується, коли хтось перед об\'єктивом.</string>
+    <string name="panel_eye_off_msg">Вимкнути захист очей? Світло більше не приглушуватиметься, коли хтось перед об\'єктивом.</string>
+    <string name="panel_3d_need_video">3D працює під час відео: спершу увімкніть його</string>
+    <string name="panel_3d_not_now">3D зараз недоступне (HDR-відео, ігровий режим або 120 Гц)</string>
+    <string name="toast_curtain_offer">Зображення зсунулося: Проєктор › Трапеція › «Вписати в екран зараз»</string>
+    <string name="power_sleep_summary">Кнопка живлення, таймер сну та бездіяльність гасять світло й переводять проєктор у сон. Натисніть кнопку живлення, і він прокинеться за кілька секунд там, де ви зупинилися.</string>
+    <string name="game_blocked_dv">Ігровий режим недоступний для відео Dolby Vision</string>
+    <string name="picture_reset_all_msg">Режим зображення, базові та професійні налаштування повернуться до типових значень. Продовжити?</string>
+    <string name="panel_ct_3">Температура 3</string>
+    <string name="panel_lamp_mode_locked">У режимі «%1$s» яскравість не змінюється</string>
+    <string name="three_d_native_fps">Спершу вимкніть вихідну частоту кадрів</string>
+    <string name="sound_not_confirmed">Проектор не підтвердив вибір, виберіть знову</string>
+</resources>

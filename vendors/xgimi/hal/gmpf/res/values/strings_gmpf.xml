@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The words of the sound, the speed and the screen fit that the Z9X, the RS 20 and the Z9X HB share. -->
+<resources>
+    <string name="panel_color_temp">@string/lumen_color_temperature</string>
+    <string name="panel_speed_top">@string/lumen_top_speed</string>
+    <string name="panel_speed_top_note">@string/lumen_top_speed_keystone_correction_is</string>
+    <string name="panel_sound_mode">@string/lumen_sound_mode</string>
+    <string name="panel_sound_ai">@string/lumen_ai_sound</string>
+    <string name="panel_sound_standard">@string/lumen_standard</string>
+    <string name="panel_sound_movie">@string/lumen_movie</string>
+    <string name="panel_sound_music">@string/lumen_music</string>
+    <string name="panel_sound_sports">@string/lumen_sports</string>
+    <string name="panel_sound_karaoke">@string/lumen_karaoke</string>
+    <string name="panel_dts_vx" translatable="false">DTS Virtual:X</string>
+    <string name="toast_fit">Fitting to the screen…</string>
+    <string name="toast_need_curtain">Turn on “Fit to the screen” first</string>
+</resources>

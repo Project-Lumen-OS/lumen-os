@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">게임 모드 ‘터보’에서는 키스톤 보정이 꺼집니다</string>
+    <string name="panel_proj_confirm_flip">화면이 뒤집힙니다. 계속할까요?</string>
+    <string name="panel_proj_confirm_ceiling">천장 설치로 전환할까요? 화면이 뒤집히고 실시간 키스톤 보정 등 일부 기능을 사용할 수 없게 됩니다.</string>
+    <string name="panel_pm_performance_msg">통풍구가 막혀 있지 않고 실내 온도가 25 °C 이하인지 확인하세요. 이 모드를 오래 사용하지 마세요.</string>
+    <string name="panel_game_hdmi_only">HDMI 입력을 표시하는 동안에만 사용할 수 있습니다</string>
+    <string name="eye_notice_exit">눈 보호: 밝기가 복원되었습니다</string>
+    <string name="eye_mask_hint">뒤로 또는 OK: 화면 표시</string>
+    <string name="eye_mask_hint_gear_held">톱니바퀴 키 길게 누르기: 눈 보호 끄기</string>
+    <string name="eye_mask_hint_gear">톱니바퀴 키: 눈 보호 끄기</string>
+    <string name="eye_off_done">눈 보호가 꺼졌습니다</string>
+    <string name="eye_bright_reduced">투사 거리가 짧아 밝기를 자동으로 낮췄습니다</string>
+    <string name="eye_unavailable">눈 보호가 아직 준비되지 않았습니다. 프로젝터를 다시 시작한 후 다시 시도하세요.</string>
+    <string name="diag_app_version">앱 버전: %1$s</string>
+    <string name="toast_af">자동 초점</string>
+    <string name="toast_af_running">자동 초점 중…</string>
+    <string name="toast_af_failed">자동 초점에 실패했습니다</string>
+    <string name="toast_kst">자동 키스톤 보정 중…</string>
+    <string name="toast_kst_busy">잠시 기다려 주세요. 자동 키스톤 보정 중입니다</string>
+    <string name="toast_wait_boot">프로젝터가 아직 시작 중입니다. 잠시 후 다시 시도하세요</string>
+</resources>

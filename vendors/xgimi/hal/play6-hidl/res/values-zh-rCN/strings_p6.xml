@@ -57,4 +57,5 @@
     <string name="p6_lens_other">创意滤镜</string>
     <string name="p6_lens_hint">左 / 右：画面 · 上 / 下：亮度 · 返回：退出</string>
     <string name="p6_lens_missing">无法读取此镜头的画面。</string>
+    <string name="panel_reset_keystone_msg">画面将恢复为未校正的完整画面。是否继续？</string>
 </resources>

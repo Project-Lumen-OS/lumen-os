@@ -3,14 +3,4 @@
 <resources>
     <string name="ok">OK</string>
     <string name="app_not_found">Aucune application trouvée pour cette touche</string>
-    <string name="diag_app_version">Version de l\'application : %1$s</string>
-    <string name="toast_af">Mise au point auto</string>
-    <string name="toast_af_running">Mise au point…</string>
-    <string name="toast_af_failed">Échec de la mise au point</string>
-    <string name="toast_kst">Correction du trapèze…</string>
-    <string name="toast_fit">Ajustement à l\'écran…</string>
-    <string name="toast_kst_busy">Veuillez patienter : correction du trapèze en cours</string>
-    <string name="toast_wait_boot">Le projecteur démarre encore, réessayez plus tard</string>
-    <string name="toast_need_curtain">Activez d\'abord « Ajuster à l\'écran »</string>
-    <string name="toast_curtain_offer">L\'image a bougé : Projecteur › Trapèze › « Ajuster à l\'écran maintenant »</string>
 </resources>

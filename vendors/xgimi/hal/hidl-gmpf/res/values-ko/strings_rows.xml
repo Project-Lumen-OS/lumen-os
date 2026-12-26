@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the Z9X and the RS 20 say: 120 Hz, 3D, the questions of the eye protection, the resets. -->
+<resources>
+    <string name="panel_boost_3d">3D를 끄고 다시 시도하세요</string>
+    <string name="panel_ultra120_msg">출력이 1080p 120 Hz로 전환되며 몇 초 동안 화면이 꺼집니다. HDMI 게임에는 게임 모드를 사용하세요.</string>
+    <string name="panel_ultra120_3d">3D에서는 사용할 수 없음</string>
+    <string name="panel_ultra120_hdmi">HDMI 입력에서는 사용할 수 없습니다. 게임 모드를 사용하세요</string>
+    <string name="panel_ultra120_refused">이 콘텐츠에서는 Ultra 120 Hz를 사용할 수 없습니다</string>
+    <string name="panel_picture_reset_msg">밝기, 명암, 채도, 선명도가 기본값으로 돌아갑니다. 계속할까요?</string>
+    <string name="panel_eye_on_msg">눈 보호를 켤까요? 렌즈 앞에 사람이 있으면 빛이 어두워집니다.</string>
+    <string name="panel_eye_off_msg">눈 보호를 끌까요? 렌즈 앞에 사람이 있어도 더 이상 빛이 어두워지지 않습니다.</string>
+    <string name="panel_3d_need_video">3D는 동영상 재생 중에 작동합니다. 먼저 동영상을 재생하세요</string>
+    <string name="panel_3d_not_now">지금은 3D를 사용할 수 없습니다(HDR 동영상, 게임 모드 또는 120Hz)</string>
+    <string name="toast_curtain_offer">화면이 이동했습니다: 프로젝터 › 키스톤 보정 › ‘지금 스크린에 맞추기’</string>
+    <string name="power_sleep_summary">전원 버튼, 절전 타이머, 무입력 시간이 지나면 광원이 꺼지고 프로젝터가 절전 상태가 됩니다. 전원 버튼을 누르면 몇 초 만에 멈춘 곳에서 다시 시작합니다.</string>
+    <string name="game_blocked_dv">Dolby Vision 콘텐츠에서는 게임 모드를 사용할 수 없습니다</string>
+    <string name="picture_reset_all_msg">화질 모드, 기본 및 전문가 설정이 기본값으로 돌아갑니다. 계속할까요?</string>
+    <string name="panel_ct_3">색온도 3</string>
+    <string name="panel_lamp_mode_locked">%1$s 모드에서는 밝기를 바꿀 수 없습니다</string>
+    <string name="three_d_native_fps">먼저 원본 프레임 속도를 끄세요</string>
+    <string name="sound_not_confirmed">프로젝터가 확인하지 않았습니다. 다시 선택하세요</string>
+</resources>

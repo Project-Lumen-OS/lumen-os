@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Traditional Chinese (Taiwan) translation of res/values/strings_power.xml. -->
-<resources>
-    <string name="power_sleep_summary">電源鍵、睡眠定時器和閒置時間會關閉光源並讓投影機進入睡眠。按下電源鍵，幾秒內就能從上次停下的地方繼續。</string>
-</resources>

@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Kazakh translation of res/values/strings_power.xml. -->
-<resources>
-    <string name="power_sleep_summary">Қуат түймесі, ұйқы таймері және әрекетсіздік жарықты сөндіріп, проекторды ұйқы режиміне ауыстырады. Қуат түймесін басыңыз: ол бірнеше секундта тоқтаған жерден жалғастырады.</string>
-</resources>

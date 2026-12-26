@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Japanese translation of res/values/strings_power.xml. -->
-<resources>
-    <string name="power_sleep_summary">電源ボタン、スリープタイマー、無操作時間で光源が消え、プロジェクターはスリープします。電源ボタンを押すと数秒で、止めたところから再開します。</string>
-</resources>

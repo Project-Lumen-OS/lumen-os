@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the Z9X and the RS 20 say: 120 Hz, 3D, the questions of the eye protection, the resets. -->
+<resources>
+    <string name="panel_boost_3d">Desactiva el 3D y vuelve a intentarlo</string>
+    <string name="panel_ultra120_msg">La salida cambia a 1080p a 120 Hz y la imagen se queda en negro unos segundos. Para juegos por HDMI, usa el modo de juego.</string>
+    <string name="panel_ultra120_3d">No disponible en 3D</string>
+    <string name="panel_ultra120_hdmi">No disponible para entradas HDMI. Usa el modo de juego</string>
+    <string name="panel_ultra120_refused">Ultra 120 Hz no está disponible para este contenido</string>
+    <string name="panel_picture_reset_msg">El brillo, el contraste, la saturación y la nitidez volverán a sus valores predeterminados. ¿Continuar?</string>
+    <string name="panel_eye_on_msg">¿Activar la protección ocular? La luz se atenúa cuando hay alguien delante del objetivo.</string>
+    <string name="panel_eye_off_msg">¿Desactivar la protección ocular? La luz ya no se atenuará cuando haya alguien delante del objetivo.</string>
+    <string name="panel_3d_need_video">El 3D funciona mientras se reproduce un vídeo: inícialo primero</string>
+    <string name="panel_3d_not_now">El 3D no está disponible ahora (vídeo HDR, modo juego o 120 Hz)</string>
+    <string name="toast_curtain_offer">La imagen se ha movido: Proyector › Corrección trapezoidal › «Ajustar a la pantalla ahora»</string>
+    <string name="power_sleep_summary">El botón de encendido, el temporizador y la inactividad apagan la luz y ponen el proyector en reposo. Pulsa encendido y vuelve en segundos, justo donde lo dejaste.</string>
+    <string name="game_blocked_dv">El modo de juego no está disponible con contenido Dolby Vision</string>
+    <string name="picture_reset_all_msg">El modo de imagen y los ajustes básicos y profesionales vuelven a sus valores predeterminados. ¿Continuar?</string>
+    <string name="panel_ct_3">Temp. color 3</string>
+    <string name="panel_lamp_mode_locked">En el modo %1$s no se puede cambiar el brillo</string>
+    <string name="three_d_native_fps">Primero desactiva la frecuencia de imagen original</string>
+    <string name="sound_not_confirmed">El proyector no lo confirmó, elija de nuevo</string>
+</resources>

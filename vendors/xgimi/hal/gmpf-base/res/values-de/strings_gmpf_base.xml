@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">Im Spielmodus „Turbo“ ist die Trapezkorrektur aus</string>
+    <string name="panel_proj_confirm_flip">Das Bild wird umgedreht. Fortfahren?</string>
+    <string name="panel_proj_confirm_ceiling">Zur Deckenmontage wechseln? Das Bild wird umgedreht, und einige Funktionen wie die Echtzeit-Trapezkorrektur sind dann nicht verfügbar.</string>
+    <string name="panel_pm_performance_msg">Die Lüftungsöffnungen dürfen nicht verdeckt und der Raum nicht wärmer als 25 °C sein. Diesen Modus nicht lange verwenden.</string>
+    <string name="panel_game_hdmi_only">Nur verfügbar, während ein HDMI-Eingang angezeigt wird</string>
+    <string name="eye_notice_exit">Augenschutz: Licht wieder an</string>
+    <string name="eye_mask_hint">Zurück oder OK: Bild anzeigen</string>
+    <string name="eye_mask_hint_gear_held">Zahnradtaste halten: Augenschutz ausschalten</string>
+    <string name="eye_mask_hint_gear">Zahnradtaste: Augenschutz ausschalten</string>
+    <string name="eye_off_done">Augenschutz ist aus</string>
+    <string name="eye_bright_reduced">Kurzer Projektionsabstand: Helligkeit automatisch verringert</string>
+    <string name="eye_unavailable">Augenschutz ist noch nicht bereit. Projektor neu starten und erneut versuchen.</string>
+    <string name="diag_app_version">App-Version: %1$s</string>
+    <string name="toast_af">Autofokus</string>
+    <string name="toast_af_running">Autofokus…</string>
+    <string name="toast_af_failed">Autofokus fehlgeschlagen</string>
+    <string name="toast_kst">Trapezkorrektur…</string>
+    <string name="toast_kst_busy">Bitte warten: Trapezkorrektur läuft</string>
+    <string name="toast_wait_boot">Der Projektor startet noch. Bitte später erneut versuchen</string>
+</resources>

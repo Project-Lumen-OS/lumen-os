@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">تصحيح شبه المنحرف متوقف في وضع اللعب «توربو»</string>
+    <string name="panel_proj_confirm_flip">سيتم قلب الصورة. هل تريد المتابعة؟</string>
+    <string name="panel_proj_confirm_ceiling">هل تريد التبديل إلى التثبيت في السقف؟ سيتم قلب الصورة ولن تتوفر بعض الميزات، مثل تصحيح شبه المنحرف الفوري.</string>
+    <string name="panel_pm_performance_msg">تأكّد من أن فتحات التهوية غير مسدودة وأن حرارة الغرفة لا تتجاوز 25 °C. لا تستخدم هذا الوضع لفترة طويلة.</string>
+    <string name="panel_game_hdmi_only">متاح فقط أثناء عرض دخل HDMI</string>
+    <string name="eye_notice_exit">حماية العين: عاد الضوء</string>
+    <string name="eye_mask_hint">رجوع أو OK: عرض الصورة</string>
+    <string name="eye_mask_hint_gear_held">اضغط مطولًا على زر الترس: إيقاف حماية العين</string>
+    <string name="eye_mask_hint_gear">زر الترس: إيقاف حماية العين</string>
+    <string name="eye_off_done">تم إيقاف حماية العين</string>
+    <string name="eye_bright_reduced">مسافة الإسقاط قصيرة: خُفِّض السطوع تلقائيًا</string>
+    <string name="eye_unavailable">حماية العين غير جاهزة بعد. أعد تشغيل جهاز العرض وحاول مرة أخرى.</string>
+    <string name="diag_app_version">إصدار التطبيق: %1$s</string>
+    <string name="toast_af">تركيز تلقائي</string>
+    <string name="toast_af_running">جارٍ التركيز التلقائي…</string>
+    <string name="toast_af_failed">تعذّر التركيز التلقائي</string>
+    <string name="toast_kst">جارٍ تصحيح شبه المنحرف…</string>
+    <string name="toast_kst_busy">يُرجى الانتظار: جارٍ تصحيح شبه المنحرف</string>
+    <string name="toast_wait_boot">لا يزال جهاز العرض قيد التشغيل، حاول مرة أخرى لاحقًا</string>
+</resources>

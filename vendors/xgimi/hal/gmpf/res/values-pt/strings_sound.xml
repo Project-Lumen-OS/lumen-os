@@ -4,7 +4,6 @@
     <string name="sound_unknown_hint">A melhoria de som atual é desconhecida. Escolha um perfil para aplicá-lo de novo.</string>
     <string name="sound_speaker_only">%1$s funciona apenas no alto-falante integrado</string>
     <string name="sound_output_not_ready">%1$s começa quando a saída de áudio estiver pronta</string>
-    <string name="sound_not_confirmed">O projetor não confirmou, escolha novamente</string>
     <string name="sound_ai_sub">IA · %1$s</string>
     <string name="eq_preset">Predefinição</string>
     <string name="eq_db">dB</string>

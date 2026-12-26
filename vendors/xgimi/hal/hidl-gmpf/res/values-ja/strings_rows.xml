@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the Z9X and the RS 20 say: 120 Hz, 3D, the questions of the eye protection, the resets. -->
+<resources>
+    <string name="panel_boost_3d">3D をオフにしてからもう一度お試しください</string>
+    <string name="panel_ultra120_msg">出力が 1080p 120 Hz に切り替わり、数秒間映像が消えます。HDMI のゲームにはゲームモードを使用してください。</string>
+    <string name="panel_ultra120_3d">3D では使用できません</string>
+    <string name="panel_ultra120_hdmi">HDMI 入力では使用できません。ゲームモードを使用してください</string>
+    <string name="panel_ultra120_refused">このコンテンツでは Ultra 120 Hz を使用できません</string>
+    <string name="panel_picture_reset_msg">明るさ、コントラスト、色の濃さ、シャープネスがデフォルトに戻ります。続行しますか？</string>
+    <string name="panel_eye_on_msg">目の保護をオンにしますか？レンズの前に人がいるときは光を弱めます。</string>
+    <string name="panel_eye_off_msg">目の保護をオフにしますか？レンズの前に人がいても光は弱まらなくなります。</string>
+    <string name="panel_3d_need_video">3Dは動画の再生中に使えます。先に動画を再生してください</string>
+    <string name="panel_3d_not_now">現在3Dは使えません(HDR動画、ゲームモード、120 Hz)</string>
+    <string name="toast_curtain_offer">映像がずれました：プロジェクター › 台形補正 › 「今すぐスクリーンに合わせる」</string>
+    <string name="power_sleep_summary">電源ボタン、スリープタイマー、無操作時間で光源が消え、プロジェクターはスリープします。電源ボタンを押すと数秒で、止めたところから再開します。</string>
+    <string name="game_blocked_dv">Dolby Vision のコンテンツではゲームモードを使用できません</string>
+    <string name="picture_reset_all_msg">映像モード、基本設定、プロ設定が初期値に戻ります。続けますか？</string>
+    <string name="panel_ct_3">色温度 3</string>
+    <string name="panel_lamp_mode_locked">%1$sモードでは明るさを変更できません</string>
+    <string name="three_d_native_fps">先にオリジナルフレームレートをオフにしてください</string>
+    <string name="sound_not_confirmed">プロジェクターが確認できませんでした。もう一度選んでください</string>
+</resources>

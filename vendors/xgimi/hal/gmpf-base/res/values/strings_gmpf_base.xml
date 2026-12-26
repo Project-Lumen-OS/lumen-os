@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_switch">@string/lumen_switch</string>
+    <string name="panel_reset">@string/lumen_reset</string>
+    <string name="panel_kst_game_mode">Keystone is off in the top-speed game mode</string>
+    <string name="panel_projection_mode">@string/lumen_projection_mode</string>
+    <string name="panel_proj_confirm_flip">The picture will be flipped. Continue?</string>
+    <string name="panel_proj_confirm_ceiling">Switch to ceiling mounting? The picture will be flipped and some functions, such as real-time keystone, will not be available.</string>
+    <string name="panel_pm_performance">@string/lumen_performance</string>
+    <string name="panel_pm_performance_msg">Make sure the vents are not blocked and the room is not warmer than 25 °C. Do not use this mode for a long time.</string>
+    <string name="panel_lamp">@string/lumen_brightness</string>
+    <string name="panel_game_hdmi_only">Available only while an HDMI input is shown</string>
+    <string name="panel_picture_reset">@string/lumen_reset_picture_settings</string>
+    <string name="eye_notice_exit">Eye protection: light back on</string>
+    <string name="eye_mask_title">@string/lumen_eye_protection</string>
+    <string name="eye_mask_hint">Back or OK: show the picture</string>
+    <string name="eye_mask_hint_gear_held">Hold the gear key: turn eye protection off</string>
+    <string name="eye_mask_hint_gear">Gear key: turn eye protection off</string>
+    <string name="eye_off_done">Eye protection is off</string>
+    <string name="eye_bright_reduced">Short projection distance: brightness lowered automatically</string>
+    <string name="eye_unavailable">Eye protection is not ready. Restart the projector and try again.</string>
+    <string name="diag_app_version">App version: %1$s</string>
+    <string name="toast_af">Autofocus</string>
+    <string name="toast_af_running">Autofocus…</string>
+    <string name="toast_af_failed">Autofocus failed</string>
+    <string name="toast_kst">Auto keystone…</string>
+    <string name="toast_kst_busy">Please wait: auto keystone is running</string>
+    <string name="toast_wait_boot">The projector is still starting, try again later</string>
+    <string name="toast_not_ready">@string/lumen_the_projector_is_not_ready</string>
+</resources>

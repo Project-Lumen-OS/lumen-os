@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the Z9X and the RS 20 say: 120 Hz, 3D, the questions of the eye protection, the resets. -->
+<resources>
+    <string name="panel_boost_3d">3D\'yi kapatıp tekrar deneyin</string>
+    <string name="panel_ultra120_msg">Çıkış 1080p 120 Hz\'e geçer ve görüntü birkaç saniye kararır. HDMI oyunları için bunun yerine oyun modunu kullanın.</string>
+    <string name="panel_ultra120_3d">3D\'de kullanılamaz</string>
+    <string name="panel_ultra120_hdmi">HDMI girişinde kullanılamaz. Oyun modunu kullanın</string>
+    <string name="panel_ultra120_refused">Ultra 120 Hz bu içerik için kullanılamıyor</string>
+    <string name="panel_picture_reset_msg">Parlaklık, kontrast, doygunluk ve keskinlik varsayılan değerlere döner. Devam edilsin mi?</string>
+    <string name="panel_eye_on_msg">Göz koruma açılsın mı? Merceğin önünde biri olduğunda ışık kısılır.</string>
+    <string name="panel_eye_off_msg">Göz koruma kapatılsın mı? Merceğin önünde biri olduğunda ışık artık kısılmaz.</string>
+    <string name="panel_3d_need_video">3D bir video oynarken çalışır: önce videoyu başlatın</string>
+    <string name="panel_3d_not_now">3D şu anda kullanılamıyor (HDR video, oyun modu veya 120 Hz)</string>
+    <string name="toast_curtain_offer">Görüntü kaydı: Projektör › Yamuk düzeltme › “Şimdi ekrana sığdır”</string>
+    <string name="power_sleep_summary">Güç tuşu, uyku zamanlayıcısı ve hareketsizlik ışığı kapatır ve projektörü uyku moduna alır. Güç tuşuna basın, saniyeler içinde kaldığınız yerden devam eder.</string>
+    <string name="game_blocked_dv">Dolby Vision içerikte oyun modu kullanılamaz</string>
+    <string name="picture_reset_all_msg">Görüntü modu, temel ve profesyonel ayarlar varsayılan değerlere döner. Devam edilsin mi?</string>
+    <string name="panel_ct_3">Renk sıcaklığı 3</string>
+    <string name="panel_lamp_mode_locked">%1$s modunda parlaklık değiştirilemez</string>
+    <string name="three_d_native_fps">Önce orijinal kare hızını kapatın</string>
+    <string name="sound_not_confirmed">Projektör onaylamadı, yeniden seçin</string>
+</resources>

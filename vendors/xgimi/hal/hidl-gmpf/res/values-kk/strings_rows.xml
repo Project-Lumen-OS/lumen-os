@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the Z9X and the RS 20 say: 120 Hz, 3D, the questions of the eye protection, the resets. -->
+<resources>
+    <string name="panel_boost_3d">3D режимін өшіріп, қайталап көріңіз</string>
+    <string name="panel_ultra120_msg">Шығыс 1080p 120 Гц режиміне ауысады, экран бірнеше секундқа қараяды. HDMI арқылы ойнау үшін ойын режимін пайдаланыңыз.</string>
+    <string name="panel_ultra120_3d">3D режимінде қолжетімсіз</string>
+    <string name="panel_ultra120_hdmi">HDMI кірісі үшін қолжетімсіз. Ойын режимін пайдаланыңыз</string>
+    <string name="panel_ultra120_refused">Ultra 120 Гц бұл мазмұн үшін қолжетімсіз</string>
+    <string name="panel_picture_reset_msg">Жарықтық, контраст, қанықтық және анықтық әдепкі мәндерге оралады. Жалғастыру керек пе?</string>
+    <string name="panel_eye_on_msg">Көзді қорғауды қосу керек пе? Объектив алдында адам болғанда жарық күңгірттеледі.</string>
+    <string name="panel_eye_off_msg">Көзді қорғауды өшіру керек пе? Объектив алдында адам болғанда жарық енді күңгірттелмейді.</string>
+    <string name="panel_3d_need_video">3D бейне ойнап тұрғанда жұмыс істейді: алдымен оны қосыңыз</string>
+    <string name="panel_3d_not_now">3D қазір қолжетімсіз (HDR бейне, ойын режимі немесе 120 Гц)</string>
+    <string name="toast_curtain_offer">Кескін жылжып кетті: Проектор › Трапеция › «Қазір экранға сыйғызу»</string>
+    <string name="power_sleep_summary">Қуат түймесі, ұйқы таймері және әрекетсіздік жарықты сөндіріп, проекторды ұйқы режиміне ауыстырады. Қуат түймесін басыңыз: ол бірнеше секундта тоқтаған жерден жалғастырады.</string>
+    <string name="game_blocked_dv">Dolby Vision бейнесінде ойын режимі қолжетімсіз</string>
+    <string name="picture_reset_all_msg">Кескін режимі, негізгі және кәсіби параметрлер әдепкі мәндерге оралады. Жалғастыру керек пе?</string>
+    <string name="panel_ct_3">Температура 3</string>
+    <string name="panel_lamp_mode_locked">«%1$s» режимінде жарықтық өзгермейді</string>
+    <string name="three_d_native_fps">Алдымен бастапқы кадр жиілігін өшіріңіз</string>
+    <string name="sound_not_confirmed">Проектор растамады, қайта таңдаңыз</string>
+</resources>

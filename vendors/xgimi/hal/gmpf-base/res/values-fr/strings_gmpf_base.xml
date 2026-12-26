@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">Le trapèze est désactivé en mode jeu Turbo</string>
+    <string name="panel_proj_confirm_flip">L\'image va être retournée. Continuer ?</string>
+    <string name="panel_proj_confirm_ceiling">Passer en montage au plafond ? L\'image sera retournée et certaines fonctions, comme le trapèze en temps réel, ne seront plus disponibles.</string>
+    <string name="panel_pm_performance_msg">Assurez-vous que les aérations ne sont pas obstruées et que la pièce ne dépasse pas 25 °C. N\'utilisez pas ce mode trop longtemps.</string>
+    <string name="panel_game_hdmi_only">Disponible uniquement pendant l\'affichage d\'une entrée HDMI</string>
+    <string name="eye_notice_exit">Protection des yeux : lumière rétablie</string>
+    <string name="eye_mask_hint">Retour ou OK : afficher l\'image</string>
+    <string name="eye_mask_hint_gear_held">Maintenir la touche engrenage : désactiver la protection des yeux</string>
+    <string name="eye_mask_hint_gear">Touche engrenage : désactiver la protection des yeux</string>
+    <string name="eye_off_done">Protection des yeux désactivée</string>
+    <string name="eye_bright_reduced">Distance de projection courte : luminosité réduite automatiquement</string>
+    <string name="eye_unavailable">La protection des yeux n\'est pas prête. Redémarrez le projecteur et réessayez.</string>
+    <string name="diag_app_version">Version de l\'application : %1$s</string>
+    <string name="toast_af">Mise au point auto</string>
+    <string name="toast_af_running">Mise au point…</string>
+    <string name="toast_af_failed">Échec de la mise au point</string>
+    <string name="toast_kst">Correction du trapèze…</string>
+    <string name="toast_kst_busy">Veuillez patienter : correction du trapèze en cours</string>
+    <string name="toast_wait_boot">Le projecteur démarre encore, réessayez plus tard</string>
+</resources>

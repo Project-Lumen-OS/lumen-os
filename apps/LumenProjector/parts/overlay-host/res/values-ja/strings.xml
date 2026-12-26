@@ -3,14 +3,4 @@
 <resources>
     <string name="ok">OK</string>
     <string name="app_not_found">このボタンに対応するアプリが見つかりません</string>
-    <string name="diag_app_version">アプリのバージョン：%1$s</string>
-    <string name="toast_af">オートフォーカス</string>
-    <string name="toast_af_running">オートフォーカス中…</string>
-    <string name="toast_af_failed">オートフォーカスに失敗しました</string>
-    <string name="toast_kst">自動台形補正中…</string>
-    <string name="toast_fit">スクリーンに合わせています…</string>
-    <string name="toast_kst_busy">お待ちください：自動台形補正中です</string>
-    <string name="toast_wait_boot">プロジェクターはまだ起動中です。しばらくしてからもう一度お試しください</string>
-    <string name="toast_need_curtain">先に「スクリーンに合わせる」をオンにしてください</string>
-    <string name="toast_curtain_offer">映像がずれました：プロジェクター › 台形補正 › 「今すぐスクリーンに合わせる」</string>
 </resources>

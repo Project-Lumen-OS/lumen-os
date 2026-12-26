@@ -8,4 +8,5 @@
     <string name="pro_src_media_hb">Vídeo de apps e arquivos</string>
     <string name="hb_boost_locked">No modo de imagem “%1$s”, o Boost faz parte do modo e não pode ser desligado aqui. Escolha outro modo de imagem.</string>
     <string name="pro_cs_hdr_hb">O espaço de cor não é compatível com conteúdo HDR</string>
+    <string name="boost_blocks_change">Desative o Boost e tente novamente</string>
 </resources>

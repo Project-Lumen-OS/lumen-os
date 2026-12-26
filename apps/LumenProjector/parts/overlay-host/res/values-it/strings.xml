@@ -3,14 +3,4 @@
 <resources>
     <string name="ok">OK</string>
     <string name="app_not_found">Nessuna app trovata per questo tasto</string>
-    <string name="diag_app_version">Versione app: %1$s</string>
-    <string name="toast_af">Autofocus</string>
-    <string name="toast_af_running">Messa a fuoco…</string>
-    <string name="toast_af_failed">Messa a fuoco non riuscita</string>
-    <string name="toast_kst">Correzione trapezio…</string>
-    <string name="toast_fit">Adattamento allo schermo…</string>
-    <string name="toast_kst_busy">Attendi: correzione trapezoidale in corso</string>
-    <string name="toast_wait_boot">Il proiettore si sta ancora avviando, riprova più tardi</string>
-    <string name="toast_need_curtain">Prima attiva «Adatta allo schermo»</string>
-    <string name="toast_curtain_offer">L\'immagine si è spostata: Proiettore › Correzione trapezoidale › «Adatta allo schermo ora»</string>
 </resources>

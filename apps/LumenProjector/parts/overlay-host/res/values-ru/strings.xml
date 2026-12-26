@@ -4,16 +4,4 @@
     <string name="ok">OK</string>
     <string name="app_not_found">Приложение для этой кнопки не найдено</string>
 
-    <string name="diag_app_version">Версия приложения: %1$s</string>
-
-
-    <string name="toast_af">Автофокус</string>
-    <string name="toast_af_running">Автофокус…</string>
-    <string name="toast_af_failed">Автофокус не удался</string>
-    <string name="toast_kst">Автотрапеция…</string>
-    <string name="toast_fit">Вписываю в экран…</string>
-    <string name="toast_kst_busy">Подождите: идёт автотрапеция</string>
-    <string name="toast_wait_boot">Проектор ещё загружается, попробуйте позже</string>
-    <string name="toast_need_curtain">Сначала включите «Вписывать в экран»</string>
-    <string name="toast_curtain_offer">Изображение сдвинулось: Проектор › Трапеция › «Вписать в экран сейчас»</string>
 </resources>

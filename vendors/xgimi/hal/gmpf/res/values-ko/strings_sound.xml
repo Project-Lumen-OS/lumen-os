@@ -4,7 +4,6 @@
     <string name="sound_unknown_hint">현재 사운드 향상 상태를 알 수 없습니다. 다시 적용하려면 프로필을 선택하세요.</string>
     <string name="sound_speaker_only">%1$s은(는) 내장 스피커에서만 작동합니다</string>
     <string name="sound_output_not_ready">%1$s은(는) 오디오 출력이 준비되면 시작됩니다</string>
-    <string name="sound_not_confirmed">프로젝터가 확인하지 않았습니다. 다시 선택하세요</string>
     <string name="sound_ai_sub">AI · %1$s</string>
     <string name="eq_preset">프리셋</string>
     <string name="eq_db">dB</string>

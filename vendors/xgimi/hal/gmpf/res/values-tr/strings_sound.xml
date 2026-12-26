@@ -4,7 +4,6 @@
     <string name="sound_unknown_hint">Geçerli ses iyileştirme bilinmiyor. Yeniden uygulamak için bir profil seçin.</string>
     <string name="sound_speaker_only">%1$s yalnızca dahili hoparlörde çalışır</string>
     <string name="sound_output_not_ready">%1$s, ses çıkışı hazır olduğunda başlar</string>
-    <string name="sound_not_confirmed">Projektör onaylamadı, yeniden seçin</string>
     <string name="sound_ai_sub">AI · %1$s</string>
     <string name="eq_preset">Ön ayar</string>
     <string name="eq_db">dB</string>

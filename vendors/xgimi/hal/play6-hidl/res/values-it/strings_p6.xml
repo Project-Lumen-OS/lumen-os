@@ -57,4 +57,5 @@
     <string name="p6_lens_other">Filtro creativo</string>
     <string name="p6_lens_hint">Sinistra / Destra: immagine · Su / Giù: luminosità · Indietro: esci</string>
     <string name="p6_lens_missing">Le immagini per questa lente non sono disponibili.</string>
+    <string name="panel_reset_keystone_msg">L\'immagine torna al formato pieno senza correzione. Continuare?</string>
 </resources>

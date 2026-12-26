@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">Turbo oyun modunda yamuk düzeltme kapalıdır</string>
+    <string name="panel_proj_confirm_flip">Görüntü ters çevrilecek. Devam edilsin mi?</string>
+    <string name="panel_proj_confirm_ceiling">Tavan montajına geçilsin mi? Görüntü ters çevrilir ve gerçek zamanlı yamuk düzeltme gibi bazı işlevler kullanılamaz.</string>
+    <string name="panel_pm_performance_msg">Havalandırma deliklerinin kapalı olmadığından ve oda sıcaklığının 25 °C\'yi aşmadığından emin olun. Bu modu uzun süre kullanmayın.</string>
+    <string name="panel_game_hdmi_only">Yalnızca bir HDMI girişi gösterilirken kullanılabilir</string>
+    <string name="eye_notice_exit">Göz koruma: ışık yeniden açık</string>
+    <string name="eye_mask_hint">Geri veya OK: görüntüyü göster</string>
+    <string name="eye_mask_hint_gear_held">Dişli tuşunu basılı tutun: göz korumayı kapat</string>
+    <string name="eye_mask_hint_gear">Dişli tuşu: göz korumayı kapat</string>
+    <string name="eye_off_done">Göz koruma kapalı</string>
+    <string name="eye_bright_reduced">Kısa projeksiyon mesafesi: parlaklık otomatik olarak düşürüldü</string>
+    <string name="eye_unavailable">Göz koruma henüz hazır değil. Projektörü yeniden başlatıp tekrar deneyin.</string>
+    <string name="diag_app_version">Uygulama sürümü: %1$s</string>
+    <string name="toast_af">Otomatik odak</string>
+    <string name="toast_af_running">Odaklanıyor…</string>
+    <string name="toast_af_failed">Otomatik odak başarısız</string>
+    <string name="toast_kst">Yamuk düzeltiliyor…</string>
+    <string name="toast_kst_busy">Lütfen bekleyin: yamuk düzeltme sürüyor</string>
+    <string name="toast_wait_boot">Projektör hâlâ başlatılıyor, daha sonra tekrar deneyin</string>
+</resources>

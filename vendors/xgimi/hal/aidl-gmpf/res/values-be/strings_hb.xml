@@ -8,4 +8,5 @@
     <string name="pro_src_media_hb">Відэа з праграм і файлаў</string>
     <string name="hb_boost_locked">У рэжыме выявы «%1$s» Boost уваходзіць у сам рэжым і тут не выключаецца. Выберыце іншы рэжым выявы.</string>
     <string name="pro_cs_hdr_hb">Каляровая прастора не падтрымліваецца для кантэнту HDR</string>
+    <string name="boost_blocks_change">Выключыце Boost і паспрабуйце зноў</string>
 </resources>

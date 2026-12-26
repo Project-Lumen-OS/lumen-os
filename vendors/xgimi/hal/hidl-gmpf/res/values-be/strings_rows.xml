@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the Z9X and the RS 20 say: 120 Hz, 3D, the questions of the eye protection, the resets. -->
+<resources>
+    <string name="panel_boost_3d">Выключыце 3D і паспрабуйце зноў</string>
+    <string name="panel_ultra120_msg">Выхад пераключыцца на 1080p 120 Гц, экран на некалькі секунд згасне. Для гульняў праз HDMI карыстайцеся гульнявым рэжымам.</string>
+    <string name="panel_ultra120_3d">Недаступна ў рэжыме 3D</string>
+    <string name="panel_ultra120_hdmi">Недаступна для ўваходу HDMI. Карыстайцеся гульнявым рэжымам</string>
+    <string name="panel_ultra120_refused">Ultra 120 Гц недаступны для гэтага змесціва</string>
+    <string name="panel_picture_reset_msg">Яркасць, кантраснасць, насычанасць і выразнасць вернуцца да стандартных значэнняў. Працягнуць?</string>
+    <string name="panel_eye_on_msg">Уключыць ахову вачэй? Святло прыглушаецца, калі хтосьці перад аб\'ектывам.</string>
+    <string name="panel_eye_off_msg">Выключыць ахову вачэй? Святло больш не будзе прыглушацца, калі хтосьці перад аб\'ектывам.</string>
+    <string name="panel_3d_need_video">3D працуе падчас відэа: спачатку ўключыце яго</string>
+    <string name="panel_3d_not_now">3D зараз недаступнае (HDR-відэа, гульнявы рэжым або 120 Гц)</string>
+    <string name="toast_curtain_offer">Відарыс зрушыўся: Праектар › Трапецыя › «Упісаць у экран зараз»</string>
+    <string name="power_sleep_summary">Кнопка сілкавання, таймер сну і бяздзейнасць гасяць святло і пераводзяць праектар у сон. Націсніце кнопку сілкавання, і ён прачнецца за некалькі секунд там, дзе вы спыніліся.</string>
+    <string name="game_blocked_dv">Гульнявы рэжым недаступны для відэа Dolby Vision</string>
+    <string name="picture_reset_all_msg">Рэжым відарыса, базавыя і прафесійныя налады вернуцца да прадвызначаных. Працягнуць?</string>
+    <string name="panel_ct_3">Тэмпература 3</string>
+    <string name="panel_lamp_mode_locked">У рэжыме «%1$s» яркасць не мяняецца</string>
+    <string name="three_d_native_fps">Спачатку выключыце зыходную частату кадраў</string>
+    <string name="sound_not_confirmed">Праектар не пацвердзіў выбар, выберыце зноў</string>
+</resources>

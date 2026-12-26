@@ -4,7 +4,6 @@
     <string name="sound_unknown_hint">حالة تحسين الصوت الحالية غير معروفة. اختر ملفًا شخصيًا لتطبيقه من جديد.</string>
     <string name="sound_speaker_only">يعمل %1$s على مكبر الصوت المدمج فقط</string>
     <string name="sound_output_not_ready">يبدأ %1$s عندما يصبح إخراج الصوت جاهزًا</string>
-    <string name="sound_not_confirmed">لم يؤكد جهاز العرض ذلك، اختر مرة أخرى</string>
     <string name="sound_ai_sub">ذكي · %1$s</string>
     <string name="eq_preset">إعداد مسبق</string>
     <string name="eq_db">dB</string>

@@ -93,4 +93,7 @@
     <string name="p6_lens_other">Creative filter</string>
     <string name="p6_lens_hint">Left / Right: picture · Up / Down: brightness · Back: exit</string>
     <string name="p6_lens_missing">The pictures for this lens are not available.</string>
+    <string name="panel_reset_keystone">@string/lumen_reset_keystone</string>
+    <string name="panel_reset_keystone_msg">The picture goes back to the full uncorrected frame. Continue?</string>
+    <string name="panel_reset_keystone_done">@string/lumen_keystone_reset_done</string>
 </resources>

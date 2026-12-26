@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What only the Z9X and the RS 20 say: 120 Hz, 3D, the questions of the eye protection, the resets. -->
+<resources>
+    <string name="panel_boost_3d">أوقف 3D وحاول مرة أخرى</string>
+    <string name="panel_ultra120_msg">سيتحول الإخراج إلى 1080p بتردد 120 Hz وستختفي الصورة لبضع ثوانٍ. لألعاب HDMI استخدم وضع اللعب بدلاً من ذلك.</string>
+    <string name="panel_ultra120_3d">غير متاح في وضع 3D</string>
+    <string name="panel_ultra120_hdmi">غير متاح لمدخل HDMI. استخدم وضع اللعب</string>
+    <string name="panel_ultra120_refused">Ultra 120 Hz غير متاح لهذا المحتوى</string>
+    <string name="panel_picture_reset_msg">سيعود السطوع والتباين والتشبع والحدة إلى القيم الافتراضية. هل تريد المتابعة؟</string>
+    <string name="panel_eye_on_msg">هل تريد تفعيل حماية العين؟ يُخفَّض الضوء عند وجود شخص أمام العدسة.</string>
+    <string name="panel_eye_off_msg">هل تريد إيقاف حماية العين؟ لن يُخفَّض الضوء بعد الآن عند وجود شخص أمام العدسة.</string>
+    <string name="panel_3d_need_video">يعمل 3D أثناء تشغيل فيديو: شغّله أولًا</string>
+    <string name="panel_3d_not_now">3D غير متاح الآن (فيديو HDR أو وضع الألعاب أو 120 هرتز)</string>
+    <string name="toast_curtain_offer">تحرّكت الصورة: جهاز العرض › تصحيح شبه المنحرف › «ملاءمة الشاشة الآن»</string>
+    <string name="power_sleep_summary">زر التشغيل ومؤقت النوم وفترة الخمول تطفئ الضوء وتضع جهاز العرض في وضع السكون. اضغط زر التشغيل ليستيقظ خلال ثوانٍ من حيث توقفت.</string>
+    <string name="game_blocked_dv">وضع اللعب غير متاح مع محتوى Dolby Vision</string>
+    <string name="picture_reset_all_msg">سيعود وضع الصورة والإعدادات الأساسية والاحترافية إلى القيم الافتراضية. هل تريد المتابعة؟</string>
+    <string name="panel_ct_3">درجة الحرارة 3</string>
+    <string name="panel_lamp_mode_locked">لا يمكن تغيير السطوع في وضع %1$s</string>
+    <string name="three_d_native_fps">أوقف معدل الإطارات الأصلي أولًا</string>
+    <string name="sound_not_confirmed">لم يؤكد جهاز العرض ذلك، اختر مرة أخرى</string>
+</resources>

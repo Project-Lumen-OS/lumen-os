@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
+<resources>
+    <string name="panel_kst_game_mode">«Турбо» ойын режимінде трапецияны түзету өшірулі</string>
+    <string name="panel_proj_confirm_flip">Кескін аударылады. Жалғастыру керек пе?</string>
+    <string name="panel_proj_confirm_ceiling">Төбеге орнату режиміне ауысу керек пе? Кескін аударылады және кейбір функциялар, мысалы, трапецияны нақты уақытта түзету, қолжетімсіз болады.</string>
+    <string name="panel_pm_performance_msg">Желдету саңылаулары жабылмағанына және бөлме температурасы 25 °C-тан аспайтынына көз жеткізіңіз. Бұл режимді ұзақ пайдаланбаңыз.</string>
+    <string name="panel_game_hdmi_only">Тек HDMI кірісі көрсетіліп тұрғанда қолжетімді</string>
+    <string name="eye_notice_exit">Көзді қорғау: жарық қайта қосылды</string>
+    <string name="eye_mask_hint">Артқа немесе OK: суретті көрсету</string>
+    <string name="eye_mask_hint_gear_held">Тісті доңғалақ түймесін басып тұрыңыз: көзді қорғауды өшіру</string>
+    <string name="eye_mask_hint_gear">Тісті доңғалақ түймесі: көзді қорғауды өшіру</string>
+    <string name="eye_off_done">Көзді қорғау өшірілді</string>
+    <string name="eye_bright_reduced">Проекция қашықтығы қысқа: жарықтық автоматты түрде төмендетілді</string>
+    <string name="eye_unavailable">Көзді қорғау әлі дайын емес. Проекторды қайта іске қосып, қайталап көріңіз.</string>
+    <string name="diag_app_version">Қолданба нұсқасы: %1$s</string>
+    <string name="toast_af">Автофокус</string>
+    <string name="toast_af_running">Автофокус…</string>
+    <string name="toast_af_failed">Автофокус орындалмады</string>
+    <string name="toast_kst">Трапеция түзетілуде…</string>
+    <string name="toast_kst_busy">Күте тұрыңыз: трапеция түзетілуде</string>
+    <string name="toast_wait_boot">Проектор әлі іске қосылып жатыр, кейінірек қайталап көріңіз</string>
+</resources>

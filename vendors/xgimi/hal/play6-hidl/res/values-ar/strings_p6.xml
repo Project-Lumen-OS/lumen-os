@@ -57,4 +57,5 @@
     <string name="p6_lens_other">مرشح إبداعي</string>
     <string name="p6_lens_hint">يسار / يمين: الصورة · أعلى / أسفل: السطوع · رجوع: خروج</string>
     <string name="p6_lens_missing">صور هذه العدسة غير متوفرة.</string>
+    <string name="panel_reset_keystone_msg">ستعود الصورة إلى الإطار الكامل دون تصحيح. هل تريد المتابعة؟</string>
 </resources>

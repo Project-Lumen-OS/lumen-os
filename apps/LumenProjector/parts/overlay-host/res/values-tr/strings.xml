@@ -3,14 +3,4 @@
 <resources>
     <string name="ok">Tamam</string>
     <string name="app_not_found">Bu tuş için uygulama bulunamadı</string>
-    <string name="diag_app_version">Uygulama sürümü: %1$s</string>
-    <string name="toast_af">Otomatik odak</string>
-    <string name="toast_af_running">Odaklanıyor…</string>
-    <string name="toast_af_failed">Otomatik odak başarısız</string>
-    <string name="toast_kst">Yamuk düzeltiliyor…</string>
-    <string name="toast_fit">Ekrana sığdırılıyor…</string>
-    <string name="toast_kst_busy">Lütfen bekleyin: yamuk düzeltme sürüyor</string>
-    <string name="toast_wait_boot">Projektör hâlâ başlatılıyor, daha sonra tekrar deneyin</string>
-    <string name="toast_need_curtain">Önce “Ekrana sığdır” seçeneğini açın</string>
-    <string name="toast_curtain_offer">Görüntü kaydı: Projektör › Yamuk düzeltme › “Şimdi ekrana sığdır”</string>
 </resources>

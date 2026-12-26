@@ -3,14 +3,4 @@
 <resources>
     <string name="ok">OK</string>
     <string name="app_not_found">Праграма для гэтай кнопкі не знойдзена</string>
-    <string name="diag_app_version">Версія праграмы: %1$s</string>
-    <string name="toast_af">Аўтафокус</string>
-    <string name="toast_af_running">Аўтафокус…</string>
-    <string name="toast_af_failed">Не ўдалося сфакусаваць</string>
-    <string name="toast_kst">Аўтатрапецыя…</string>
-    <string name="toast_fit">Упісванне ў экран…</string>
-    <string name="toast_kst_busy">Пачакайце: ідзе аўтатрапецыя</string>
-    <string name="toast_wait_boot">Праектар яшчэ запускаецца, паспрабуйце пазней</string>
-    <string name="toast_need_curtain">Спачатку ўключыце «Упісваць у экран»</string>
-    <string name="toast_curtain_offer">Відарыс зрушыўся: Праектар › Трапецыя › «Упісаць у экран зараз»</string>
 </resources>

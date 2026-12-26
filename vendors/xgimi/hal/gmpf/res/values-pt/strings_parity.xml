@@ -1,12 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Portuguese (Brazil) translation of res/values/strings_parity.xml. -->
 <resources>
-    <string name="boost_blocks_change">Desative o Boost e tente novamente</string>
-    <string name="game_blocked_dv">O modo de jogo não está disponível com conteúdo Dolby Vision</string>
-    <string name="picture_reset_all_msg">O modo de imagem e as configurações básicas e profissionais voltam ao padrão. Continuar?</string>
-    <string name="panel_ct_3">Temp. de cor 3</string>
-    <string name="panel_lamp_mode_locked">No modo %1$s não é possível alterar o brilho</string>
-    <string name="three_d_native_fps">Primeiro desative a taxa de quadros original</string>
     <string name="af_init_failed">Não foi possível iniciar o foco automático</string>
     <string name="af_done_fine_tune">Foco ajustado. Mantenha o botão de foco pressionado para o ajuste fino.</string>
 </resources>

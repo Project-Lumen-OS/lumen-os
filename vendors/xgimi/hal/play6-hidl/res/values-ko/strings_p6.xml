@@ -57,4 +57,5 @@
     <string name="p6_lens_other">크리에이티브 필터</string>
     <string name="p6_lens_hint">왼쪽 / 오른쪽: 사진 · 위 / 아래: 밝기 · 뒤로: 종료</string>
     <string name="p6_lens_missing">이 렌즈의 이미지를 사용할 수 없습니다.</string>
+    <string name="panel_reset_keystone_msg">화면이 보정 전 전체 화면으로 돌아갑니다. 계속할까요?</string>
 </resources>

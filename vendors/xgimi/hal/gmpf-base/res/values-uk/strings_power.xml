@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<!-- Ukrainian translation of res/values/strings_power.xml. -->
-<resources>
-    <string name="power_sleep_summary">Кнопка живлення, таймер сну та бездіяльність гасять світло й переводять проєктор у сон. Натисніть кнопку живлення, і він прокинеться за кілька секунд там, де ви зупинилися.</string>
-</resources>

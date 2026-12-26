@@ -3,14 +3,4 @@
 <resources>
     <string name="ok">OK</string>
     <string name="app_not_found">Не знайдено програму для цієї кнопки</string>
-    <string name="diag_app_version">Версія програми: %1$s</string>
-    <string name="toast_af">Автофокус</string>
-    <string name="toast_af_running">Автофокус…</string>
-    <string name="toast_af_failed">Не вдалося сфокусувати</string>
-    <string name="toast_kst">Автотрапеція…</string>
-    <string name="toast_fit">Вписування в екран…</string>
-    <string name="toast_kst_busy">Зачекайте: триває автотрапеція</string>
-    <string name="toast_wait_boot">Проєктор ще запускається, спробуйте пізніше</string>
-    <string name="toast_need_curtain">Спершу ввімкніть «Вписувати в екран»</string>
-    <string name="toast_curtain_offer">Зображення зсунулося: Проєктор › Трапеція › «Вписати в екран зараз»</string>
 </resources>
