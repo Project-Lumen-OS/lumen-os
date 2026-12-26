@@ -8,7 +8,7 @@
      POWER cannot bypass Lumen's power policy, as on the Z9X:
        config_shortPressOnPowerBehavior 0  SHORT_PRESS_POWER_NOTHING while awake (from a real sleep POWER still wakes)
        config_longPressOnPowerBehavior  1  LONG_PRESS_POWER_GLOBAL_ACTIONS
-     The power menu entries (config_globalActionsList) are the shared res/values/lumen_power_menu.xml (sync.sh power).
+     The power menu entries (config_globalActionsList) are the shared res/values/lumen_power_menu.xml.
      Names and types as in the Lineage 21 frameworks/base/core/res/res/values/config.xml (see the Z9X file). -->
 <resources>
     <integer name="config_shortPressOnPowerBehavior">0</integer>

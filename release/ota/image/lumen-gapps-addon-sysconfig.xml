@@ -2,9 +2,8 @@
 <!-- Lumen OS without Google, Google services add-on (image path /system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml).
      Not read by itself: lumen_gapps_addon.sh overlays this directory over /system/etc/sysconfig only while the user's
      lumen_gapps_addon<slot> partition is mounted, so SystemConfig sees these lines exactly when the packages they
-     name are there. They are the Google entries of the Google edition's /system/etc/sysconfig/z9x.xml
-     (overlay/v1/z9x-sysconfig.xml minus overlay/v1/z9x-sysconfig-nogms.xml; tools/lumen_v1.sh checks that
-     the three files cannot drift apart):
+     name are there. The Play 6 has the same elements in
+     installer/lib/play6/lumen-gapps.xml:
      - initial-package-state: Lineage 21 starts a first-seen system package with a LAUNCHER activity in the
        "stopped" state (config_stopSystemPackagesByDefault); the Android TV Remote Service starts only from
        BOOT_COMPLETED, Play's boot and auto-update work, GMS / GSF (precaution);

@@ -8,8 +8,7 @@ fake files' hashes.
     blobs_fixture.py allow REAL_ALLOW OUT_ALLOW FILES_DIR [--keep-codec-hashes]
         FILES_DIR/<path> = the fake file of every line; for a from= line also FILES_DIR/<path>.stock, the
         fake stock original that the line's 'N,Md' commands turn into FILES_DIR/<path>.
-        --keep-codec-hashes: placeholder (non-bind=) lines keep their real hashes (tools/lumen_v1.sh checks
-        them against its Codec2 pins); only bind= lines get fake ones.
+        --keep-codec-hashes: placeholder (non-bind=) lines keep their real hashes; only bind= lines get fake ones.
     blobs_fixture.py tar FILES_DIR ALLOW OUT_IMG [--set ID] [--corrupt PATH] [--drop PATH]
                      [--symlink PATH] [--sparse PATH] [--dotdot NAME]
         the lumen_blobs partition image the installer makes: ustar (MANIFEST + files, sorted, root, mtime 0)

@@ -125,7 +125,7 @@ EOF
 FX=$WORK/fx;      mktree "$FX"
 FXON=$WORK/fxon;  mktree "$FXON" 's/^vabc=no$/vabc=yes/'
 FXPRE=$WORK/fxpre; mktree "$FXPRE" "" pre
-# the OTA client files of an HB image (compose_hb.sh step 3e): otacerts.zip of the scratch certificates, an APK
+# the OTA client files of an HB image: otacerts.zip of the scratch certificates, an APK
 py "$OTA/make_otacerts.py" --root "$FX" --device $DEV --out "$OFX/otacerts.zip" > /dev/null || { echo "make_otacerts failed"; exit 1; }
 py -c "import sys, zipfile; zipfile.ZipFile(sys.argv[1], 'w').writestr('AndroidManifest.xml', b'stand-in')" "$OFX/LumenUpdater.apk"
 # the AirPlay receiver (1.0.8): a stand-in APK with one uncompressed armeabi-v7a library

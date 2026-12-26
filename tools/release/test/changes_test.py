@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """changes_test.py: tools/release/changes.py (the notes of the next release, one file per change) in a throwaway git
 repository: two notes added in two commits are shown and folded newest first at the top of CHANGELOG-next.md's list
-and deleted; a note that is no list is red in check. Run by tools/ci/test/lanes_test.sh (the landing's hot files)."""
+and deleted; a note that is no list is red in check."""
 import os
 import subprocess
 import sys

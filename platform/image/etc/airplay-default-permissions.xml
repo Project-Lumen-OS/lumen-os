@@ -5,7 +5,7 @@
      AirPlay settings (the app has no home-screen tile on purpose). Read by
      DefaultPermissionGrantPolicy when the permission defaults are (re)applied: first boot of a
      user or a changed build fingerprint. Without it the settings screen asks once.
-     Installed by tools/z9x_v63.sh together with /system/app/LumenAirPlay. -->
+     Installed together with /system/app/LumenAirPlay. -->
 <exceptions>
     <exception package="org.lumen.airplay">
         <permission name="android.permission.POST_NOTIFICATIONS" fixed="false" />
