@@ -67,8 +67,8 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
         val none = "0".repeat(40)
         /** The name of a file, nothing for a commit or a tag. */
         val names = linkedMapOf<String, String>()
-        val known = HashSet<String>()
-        fun people(vararg there: String) { known += git.run("log", "--format=%an <%ae>%n%cn <%ce>", *there).decodeToString().lines() }
+        val met = HashSet<String>()
+        fun people(vararg there: String) { met += git.run("log", "--format=%an <%ae>%n%cn <%ce>", *there).decodeToString().lines() }
         if (to.isNotEmpty() && git.run("for-each-ref", "--count=1", "refs/remotes/$to").isNotEmpty()) people("--remotes=$to")
         for ((_, ours, _, theirs) in refs.filter { it.isNotBlank() }.map { line -> line.trim().split(' ').also { need(it.size == 4) { "no line of a push: $line" } } }) {
             if (ours == none) continue
@@ -84,7 +84,7 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
             git.objects(names.keys) { id, kind, bytes ->
                 when (kind) {
                     "blob" -> addAll(wrong(names.getValue(id), bytes, then).map { "${names[id]} (${id.take(12)}): $it" })
-                    "commit", "tag" -> addAll(wrongCommit(bytes, known).map { "$kind ${id.take(12)}: $it" })
+                    "commit", "tag" -> addAll(wrongCommit(bytes, met).map { "$kind ${id.take(12)}: $it" })
                 }
             }
         }
