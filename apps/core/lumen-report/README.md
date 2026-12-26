@@ -6,7 +6,7 @@ once: reports on every model, sent automatically to our own server, with an off 
 ## What the user sees
 
 - **General > Send a problem report**, the shared menu row (lumen-menu `FeatureId.SETTINGS_REPORT`, a module screen:
-  the menu opens it itself, no device adapter is involved; every `devices/<c>/menu.json` names `settings.report`).
+  the menu opens it itself, no device adapter is involved; `devices/_menu/base.menu.json` has `settings.report` for every model).
 - The screen (`ReportActivity`) is the shared
   two-pane page of lumen-ui (`org.lumen.ui.page.TwoPane`): on the left where the user is, what a report does and the
   code of the last report (manual or automatic, the newer one), a privacy line at the bottom; on the right the actions
