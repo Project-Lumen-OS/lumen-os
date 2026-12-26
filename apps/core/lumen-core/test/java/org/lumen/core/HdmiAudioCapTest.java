@@ -321,8 +321,8 @@ class HdmiAudioCapTest {
         assertThat(answers.get(2).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
         assertThat(answers.get(answers.size() - 1).get("held")).isEqualTo(true);       // the bind itself went through
         assertThat(u.trace).containsExactly("stock", "bind 6 6ch").inOrder();
-        assertThat(worker).hasSize(1);                                   // the kill switch: queued, never run here
-        worker.get(0).run();
+        assertThat(worker).hasSize(2);                                   // the kill switch, and the end of the call that outlived it: queued, never run here
+        for (Runnable undo : worker) undo.run();                         // the second one finds nothing
         assertThat(u.trace).containsExactly("stock", "bind 6 6ch", "unbind").inOrder();
         assertThat(c.last()).isEqualTo("back: client gone");
         assertThat(k.call(OTHER, "hdmi_audio.pcm", six).get("held")).isEqualTo(true);

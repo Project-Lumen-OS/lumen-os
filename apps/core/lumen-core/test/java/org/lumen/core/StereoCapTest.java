@@ -268,9 +268,9 @@ final class StereoCapTest {
         List<String> found = MainThreadWaits.check(() -> k.call(A, "stereo.set", sbs), unit.writeInside, unit.writeRelease, main);
         assertThat(found).isEmpty();
         assertThat(c.held()).isEqualTo("sbs");                               // the set went through
-        assertThat(worker).hasSize(1);                                       // A's kill switch: queued, never run here
+        assertThat(worker).hasSize(2);                                       // A's kill switch, and the end of A's call that outlived it: queued, never run here
         unit.writeInside = null;
-        worker.get(0).run();
+        for (Runnable undo : worker) undo.run();                             // the second one finds nothing
         assertThat(unit.mode).isEqualTo("off");
         assertThat(unit.sent).containsExactly("sbs", "off").inOrder();
         assertThat(c.held()).isNull();

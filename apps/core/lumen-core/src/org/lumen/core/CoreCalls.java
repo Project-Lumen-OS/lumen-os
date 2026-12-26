@@ -179,14 +179,16 @@ public final class CoreCalls {
     public void clientGone(Object client) {
         Object ended = client instanceof Caller ? ((Caller) client).in(lives.merge(app(client), 1, Integer::sum) - 1) : client;
         gone.execute(() -> {
-            for (Capability c : capabilities.values()) {
-                try {
-                    c.clientGone(ended);
-                } catch (RuntimeException ignored) {
-                    // the next capability still gets it
-                }
-            }
+            for (Capability c : capabilities.values()) undo(c, ended);
         });
+    }
+
+    private static void undo(Capability c, Object ended) {
+        try {
+            c.clientGone(ended);
+        } catch (RuntimeException ignored) {
+            // the next capability still gets it
+        }
     }
 
     /** The family's HAL thread for {@link #clientGone} (none given: the caller's thread). */
@@ -298,7 +300,7 @@ public final class CoreCalls {
         String name = CoreProtocol.capabilityOf(op);
         Capability c = name == null ? null : capabilities.get(name);
         if (c == null) return error(CoreProtocol.ERR_UNKNOWN_OP);
-        Object client = who.in(lives.getOrDefault(who.app(), 0));
+        Caller client = who.in(lives.getOrDefault(who.app(), 0));
         try {
             Map<String, Object> r = c.call(op.substring(name.length() + 1), args, client);
             if (r == null) return error(CoreProtocol.ERR_UNKNOWN_OP);
@@ -307,6 +309,9 @@ public final class CoreCalls {
             return out;
         } catch (Exception e) {
             return error(CoreProtocol.ERR_FAILED);
+        } finally {
+            // The app was switched off, or died, while this call was at work: the undo may have come before what the call took, and no other one ends that life again.
+            if (lives.getOrDefault(who.app(), 0) != client.life) gone.execute(() -> undo(c, client));
         }
     }
 

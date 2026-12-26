@@ -112,6 +112,28 @@ final class ModuleRestartTest {
         assertThat(ask(A, "light.off", null, null).get(CoreProtocol.KEY_BUSY)).isEqualTo(true);
     }
 
+    /** The user switches the module off while its call is at work: Core has undone everything before the call takes the light. */
+    @Test void aCallThatIsStillAtWorkWhenItsModuleEndsKeepsNothing() {
+        core.goneThread(Runnable::run);
+        boolean[] ends = {true};
+        unit(CoreProtocol.CAP_LIGHT, new CoreCalls.Capability() {
+            @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) throws Exception {
+                if (ends[0]) core.clientGone(CoreCalls.Caller.of(A.uid, A.pkg));
+                ends[0] = false;
+                return light.call(verb, args, client);
+            }
+
+            @Override public void clientGone(Object client) { light.clientGone(client); }
+            @Override public String[] verbs() { return light.verbs(); }
+        });
+        dim(300);
+        assertThat(light.heldDim()).isFalse();
+        assertThat(hal.calls).contains("back");
+        now[0] += 100;
+        dim(400);                                                     // on again: a new life, and its light stays
+        assertThat(light.heldDim()).isTrue();
+    }
+
     // ------------------------------------------------------------------ who says that a process has ended
 
     /** Android tells the end of the service on the main thread, here after the new process is at work: its session knows better. */

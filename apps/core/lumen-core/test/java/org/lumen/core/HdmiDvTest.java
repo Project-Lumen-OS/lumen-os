@@ -296,8 +296,8 @@ class HdmiDvTest {
         assertThat(answers.get(1).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
         assertThat(answers.get(2).get(CoreProtocol.KEY_REASON)).isEqualTo(HdmiAudioCap.BUSY);
         assertThat(answers.get(answers.size() - 1).get(CoreProtocol.KEY_HELD)).isEqualTo(true);
-        assertThat(worker).hasSize(1);                                   // the kill switch: queued, never run here
-        worker.get(0).run();
+        assertThat(worker).hasSize(2);                                   // the kill switch, and the end of the call that outlived it: queued, never run here
+        for (Runnable undo : worker) undo.run();                         // the second one finds nothing
         assertThat(u.trace).containsExactly("stock", "bind 2 2ch", "unbind").inOrder();
         assertThat(c.last()).isEqualTo("dolby vision back: client gone");
     }
@@ -384,7 +384,7 @@ class HdmiDvTest {
         Thread binder = new Thread(() -> set(DV, new int[] {2}));
         binder.start();
         assertThat(u.bindInside.await(60, java.util.concurrent.TimeUnit.SECONDS)).isTrue();
-        Thread gone = new Thread(() -> core.clientGone(DV));
+        Thread gone = new Thread(() -> cap.dolby().clientGone(DV));                  // the capability alone, without the second undo of CoreCalls
         gone.start();
         while (gone.isAlive() && gone.getState() != Thread.State.BLOCKED) Thread.onSpinWait();
         u.bindRelease.countDown();
