@@ -14,7 +14,8 @@ import java.util.function.Consumer;
  * the profile (devices/&lt;c&gt;/menu.json, {@code "options"}), a slider is a decimal number. The adapter maps tokens to
  * its own wire values. Threads: {@link #ready()}, {@link #open} and the rule hooks run on the main thread;
  * {@link #read}, {@link #set} and {@link #run} return at once and call back on the main thread when the device
- * answered.
+ * answered. The answers come in the order in which the device was read, so the state that comes last is the newest one; {@link FeatureStore}
+ * keeps it in order with everything else.
  *
  * <p>v3: the stock rules of a device reach the shared menu through the default hooks
  * {@link #blocked}, {@link #blockedPage}, {@link #confirm}, {@link #setConfirmed}, {@link #available}, {@link #setupDone} and

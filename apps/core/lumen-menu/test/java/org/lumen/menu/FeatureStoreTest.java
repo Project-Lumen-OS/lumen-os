@@ -198,6 +198,27 @@ class FeatureStoreTest {
         assertThat(read).hasSize(2);                          // once, not again when the answer comes after all
     }
 
+    /** The projector is there and says nothing: no values are no answer, and what changes by itself makes none of them. */
+    @Test void noValuesAreNoAnswer() {
+        List<Boolean> read = new ArrayList<>();
+        store.fresh(500, 5_000, read::add);
+        device.answer(null);
+        assertThat(read).containsExactly(false);
+        store.live(mode("standard"));
+        assertThat(store.now()).isNull();
+        device.ready = false;
+        store.fresh(500, 5_000, read::add);
+        assertThat(read).containsExactly(false, false);
+    }
+
+    /** What is set already is known only from a read after the last change: here the user is on another input. */
+    @Test void aValueOfBeforeIsSentAgain() {
+        read("movie");
+        store.outdated();
+        assertThat(set(FeatureId.PICTURE_MODE, "movie", Origin.KEY)).isNull();
+        assertThat(device.sent).containsExactly("picture.mode=movie");
+    }
+
     // ------------------------------------------------------------------ who is offered what
     @Test void whatIsOfferedDependsOnTheUnitAndOnWhoAsks() {
         assertThat(store.offers(FeatureId.PICTURE_MODE, Origin.API)).isTrue();

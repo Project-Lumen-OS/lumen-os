@@ -173,11 +173,12 @@ public final class MenuRemote implements Projector {
 
     /**
      * The values that the rules of {@code f} ask are read. False: the projector has not answered within {@link #WAIT_MS}, and nothing
-     * is decided by what it said some time ago. A row that the app keeps itself goes on without it.
+     * is decided by what it said some time ago. A row that the app keeps itself goes on without it, and to a projector that is not
+     * there the store itself says no.
      */
     private boolean current(FeatureId f) {
         if (store.own(f)) return answer(done -> store.fresh(FRESH_MS, () -> done.accept(true))) != null;
-        return Boolean.TRUE.equals(this.<Boolean>answer(done -> store.fresh(FRESH_MS, WAIT_MS, done)));
+        return Boolean.TRUE.equals(this.<Boolean>answer(done -> store.fresh(FRESH_MS, WAIT_MS, read -> done.accept(read || !store.device().ready()))));
     }
 
     /** A screen of this row: the projector's own, else its page in the menu. */

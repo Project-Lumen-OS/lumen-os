@@ -109,6 +109,9 @@ public final class ProjectorMenu {
     static final long INPUTS_SETTLE_MS = 1_500;
     /** Several events of one change are one read. */
     static final long REREAD_MS = 300;
+    private static final Runnable OUTDATED = () -> {
+        if (sStore != null) sStore.outdated();
+    };
     private static final Runnable REREAD = () -> {
         MenuController m = sMenu;
         if (m != null) m.refreshIfShowing();
@@ -129,7 +132,8 @@ public final class ProjectorMenu {
 
     /**
      * A TV event of the vendor HAL (any thread, it only posts): a stable new signal (type 0 "status:3", after an input or
-     * format change), a picture mode (5), an HDR type (13) or a colour event (16): an open menu shows the new values, and
+     * format change), a picture mode (5), an HDR type (13) or a colour event (16): the values read before it count no more, for a
+     * remote key and for Lumen Core too, an open menu shows the new ones, and
      * after a signal or a mode, 1.5 s later, the input on screen takes the picture values a copy left for it (lumen-menu
      * InputPictures), only when one is stored.
      */
@@ -137,6 +141,7 @@ public final class ProjectorMenu {
         if (sInputsApp == null) return;
         boolean stable = type == 0 && msg != null && msg.trim().startsWith("status:3");
         if (!stable && type != 5 && type != 13 && type != 16) return;
+        Ui.main().post(OUTDATED);
         Ui.main().removeCallbacks(REREAD);
         Ui.main().postDelayed(REREAD, REREAD_MS);
         if (!stable && type != 5) return;

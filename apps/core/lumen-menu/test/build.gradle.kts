@@ -4,7 +4,7 @@
 //                    every model     MenuOfModelsTest and QuickMenuOfModelsTest (its finished menu against the text recorded in snapshots/, and the
 //                                    rules that hold for each), StockPagesTest (its pages are those of its stock, stock/), FullPageTest
 //                    the profile     MenuSpecTest (from a profile to a menu), FormerIdsTest, HeaderTest, OffersTest, BesideTest (the rows of modules)
-//                    the values      FeatureStoreTest, RowFormTest, SignalRuleTest, PictureSettingsRuleTest, IrisRuleTest and the other rules, one
+//                    the values      FeatureStoreTest, FeatureStoreOrdersTest (every order in which answers can come), RowFormTest, SignalRuleTest, PictureSettingsRuleTest, IrisRuleTest and the other rules, one
 //                                    class of the module each; InputCopy*Test: what is copied between the inputs
 //                    the keys        KeyEntryTest, KeyToolsTest, GearHoldTest, GearPressTest, PowerPressTest, SliderOffTest, ProKeyRuleTest, BootKeysTest
 //                    the card        MenuLayoutTest, QuickEditorTest, FullLayoutTest
@@ -38,7 +38,7 @@ lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 
-// Model and Strings, and Recorded of the testkit, for both kinds of tests
+// Model and Strings, and Recorded and Orders of the testkit, for both kinds of tests
 for (set in listOf("test", "robolectricTest")) sourceSets[set].java.srcDirs("support", lumen.core("lumen-testkit").resolve("src"))
 // the menu in its window with a remote in front of it, also for the tests of the adapters under it
 sourceSets["robolectricTest"].java.srcDir("screen")
