@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Deep sleep blocked notices (power.StrNotice, the Z9X HB family: Family.STR_NOTICE). -->
+<!-- Why the projector does not sleep deeply (power.StrNotice). -->
 <resources>
     <string name="hb_str_blocked_title">Suspensão profunda desligada</string>
     <string name="hb_str_blocked_usb">Um computador está ligado por USB: em espera, o projetor não suspende por completo e as ventoinhas continuam a funcionar. Desligue o cabo USB para recuperar a suspensão profunda.</string>

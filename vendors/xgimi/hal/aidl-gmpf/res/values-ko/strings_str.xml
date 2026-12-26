@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Deep sleep blocked notices (power.StrNotice, the Z9X HB family: Family.STR_NOTICE). -->
+<!-- Why the projector does not sleep deeply (power.StrNotice). -->
 <resources>
     <string name="hb_str_blocked_title">딥 슬립 꺼짐</string>
     <string name="hb_str_blocked_usb">USB로 컴퓨터가 연결되어 있습니다. 대기 중에도 프로젝터가 완전히 잠들지 않고 팬이 계속 돌아갑니다. 딥 슬립을 되돌리려면 USB 케이블을 분리하세요.</string>

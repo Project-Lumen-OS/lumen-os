@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Deep sleep blocked notices (power.StrNotice, the Z9X HB family: Family.STR_NOTICE). -->
+<!-- Why the projector does not sleep deeply (power.StrNotice). -->
 <resources>
     <string name="hb_str_blocked_title">ディープスリープはオフです</string>
     <string name="hb_str_blocked_usb">USB でコンピューターが接続されています。スタンバイ中もプロジェクターは完全にはスリープせず、ファンは回り続けます。ディープスリープに戻すには USB ケーブルを抜いてください。</string>

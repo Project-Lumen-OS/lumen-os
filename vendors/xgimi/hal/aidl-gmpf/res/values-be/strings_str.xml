@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Deep sleep blocked notices (power.StrNotice, the Z9X HB family: Family.STR_NOTICE). -->
+<!-- Why the projector does not sleep deeply (power.StrNotice). -->
 <resources>
     <string name="hb_str_blocked_title">Поўны сон адключаны</string>
     <string name="hb_str_blocked_usb">Падключаны камп\'ютар праз USB: у рэжыме чакання праектар не засне цалкам, вентылятары будуць працаваць. Адключыце кабель USB, каб вярнуць поўны сон.</string>

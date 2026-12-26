@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Deep sleep blocked notices (power.StrNotice, the Z9X HB family: Family.STR_NOTICE). -->
+<!-- Why the projector does not sleep deeply (power.StrNotice). -->
 <resources>
     <string name="hb_str_blocked_title">深度休眠已關閉</string>
     <string name="hb_str_blocked_usb">已透過 USB 連接電腦：待機時投影機不會完全休眠，風扇會繼續運轉。拔下 USB 線即可恢復深度休眠。</string>
