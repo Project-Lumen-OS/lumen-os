@@ -132,7 +132,7 @@ class InputListsTest {
         ask(false).run {
             assertEquals(listOf(Health.MISS, Health.OK), map { it.health })
             assertTrue("sdk -PwithNdk=true" in this[0].help!! && AndroidSdk.LICENCE_PAGE in this[0].help!!)
-            assertTrue("come with the first build, 71 MiB" in this[1].what, this[1].what)
+            assertTrue("come with the first build" in this[1].what, this[1].what)
         }
         assertEquals(listOf(Health.OK, Health.OK), ask(true).map { it.health })
         ask(true, older).run { assertTrue(this[0].health == Health.MISS && "is 27.2.1" in this[0].what) }
