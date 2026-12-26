@@ -21,7 +21,7 @@ import java.util.Map;
 /**
  * A saved SMB server (Home's own SMB 2/3 client, moved with Files): "/" lists its shares, "/share/a/b" a folder.
  * Read only (copy from it to a drive works). One connection for listing, renewed once when the server dropped the
- * session; every file read opens its own, so a copy can run while the user keeps browsing.
+ * session, until {@link #close}; every file read opens its own, so a copy can run while the user keeps browsing.
  */
 public final class SmbFs implements Fs {
     private interface Op<T> {
@@ -31,7 +31,8 @@ public final class SmbFs implements Fs {
     private final NetServers.Server server;
     private final Map<String, Integer> trees = new HashMap<>();
     private final Map<String, Entry> seen = new HashMap<>();
-    private Smb2 conn;
+    private volatile Smb2 conn;
+    private volatile boolean closed;
 
     public SmbFs(NetServers.Server s) {
         server = s.copy();
@@ -61,23 +62,32 @@ public final class SmbFs implements Fs {
             try {
                 if (conn == null || conn.isClosed()) {
                     trees.clear();
+                    if (closed) throw new IOException("closed");
                     conn = Smb2.connect(server.host, server.port, server.login, server.password);
+                    if (closed) conn.close();              // left while it was being connected
                 }
                 return op.run();
             } catch (SmbException e) {
                 if (attempt > 0 || !e.sessionLost()) throw e;
-                close();
+                hangUp();
             } catch (IOException e) {
                 if (attempt > 0 || conn == null || !conn.isClosed()) throw e;
-                close();
+                hangUp();
             }
         }
     }
 
-    public synchronized void close() {
+    private synchronized void hangUp() {
         if (conn != null) conn.close();
         conn = null;
         trees.clear();
+    }
+
+    @Override
+    public void close() {
+        closed = true;
+        Smb2 c = conn;                                     // not under the lock, which a read holds that waits for the server
+        if (c != null) c.close();
     }
 
     private int tree(String share) throws IOException {

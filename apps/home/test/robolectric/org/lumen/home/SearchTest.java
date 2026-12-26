@@ -88,7 +88,7 @@ public final class SearchTest {
         home.films(1);
         Card film = new Card(Card.FEATURE, "tmdb:movie:1", "Film 1");
         film.watchPkg = HomeOnScreen.KINO;
-        home.outside();
+        while (shadowOf(home.app).getNextStartedActivity() != null) { }
         WatchLaunch.open(search.get(), film);
         assertThat(shadowOf(home.app).getNextStartedActivity().getComponent().getPackageName()).isEqualTo(HomeOnScreen.KINO);
         childMode();

@@ -44,4 +44,7 @@ public interface Fs {
 
     /** True when a move between this store and {@code other} is a rename. */
     boolean same(Fs other);
+
+    /** Nobody reads from it any more: a connection that it holds is closed, also under a read that still waits. Not for the main thread. */
+    default void close() { }
 }

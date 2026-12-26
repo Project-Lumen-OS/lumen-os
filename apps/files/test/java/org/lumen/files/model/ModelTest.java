@@ -172,7 +172,7 @@ public final class ModelTest {
         same(String.join("/", n.crumbs()), "USB/a/b", "crumbs");
         Nav.Loc up = n.up();
         same(up.path + " " + up.focus, "/tmp/a b", "BACK focuses the folder it came from");
-        assertWithMessage("drive in use").that(n.uses(new LocalFs(new File("/tmp"))) && !n.uses(new LocalFs(new File("/other")))).isTrue();
+        assertWithMessage("the store of a step, not another one of the same drive").that(n.holds(fs) && !n.holds(new LocalFs(new File("/tmp")))).isTrue();
     }
 
     static void write(File f, int bytes) throws IOException {

@@ -60,6 +60,10 @@ public class PlayerActivity extends Activity {
     private File mFile;
     private Uri mUri;
     private boolean mAudio, mFailed;
+    /** On screen; and whether the user wants it to play then. Android takes the picture of a hidden player away and prepares the file anew. */
+    private boolean mShown, mPlays;
+    /** Where it was when it was hidden. */
+    private int mAt;
     private final Runnable mHideBar = () -> {
         if (mVideo != null && mVideo.isPlaying() && !mAudio) mBar.animate().alpha(0f).setDuration(Theme.Motion.MS250).start();
     };
@@ -122,7 +126,8 @@ public class PlayerActivity extends Activity {
             return;
         }
         mVideo.setOnPreparedListener(mp -> {
-            mVideo.start();
+            if (mAt > 0) mVideo.seekTo(mAt);
+            if (mShown && mPlays) mVideo.start();
             showBar();
         });
         mVideo.setOnErrorListener((mp, what, extra) -> {
@@ -146,7 +151,7 @@ public class PlayerActivity extends Activity {
     private void play(Uri u) {
         mUri = u;
         mFile = null;
-        mFailed = false;
+        fromTheStart();
         String name = Opener.name(u);
         mAudio = Kinds.of(name) == Kind.MUSIC;
         mMusic.setVisibility(mAudio ? View.VISIBLE : View.GONE);
@@ -160,7 +165,7 @@ public class PlayerActivity extends Activity {
 
     private void play(File f) {
         mFile = f;
-        mFailed = false;
+        fromTheStart();
         mAudio = Kinds.of(f.getName()) == Kind.MUSIC;
         mMusic.setVisibility(mAudio ? View.VISIBLE : View.GONE);
         mTitle.setText(f.getName());
@@ -169,6 +174,12 @@ public class PlayerActivity extends Activity {
         mProgress.setProgress(0);
         mVideo.setVideoPath(f.getAbsolutePath());
         showBar();
+    }
+
+    private void fromTheStart() {
+        mFailed = false;
+        mPlays = true;
+        mAt = 0;
     }
 
     private void nextSong() {
@@ -189,14 +200,18 @@ public class PlayerActivity extends Activity {
     @Override
     protected void onResume() {
         super.onResume();
+        mShown = true;
+        if (mPlays && !mFailed) mVideo.start();              // as soon as it is ready, if it is not yet
         mMain.post(mTick);
     }
 
     @Override
     protected void onPause() {
         super.onPause();
+        mShown = false;
         mMain.removeCallbacks(mTick);
-        if (mVideo.isPlaying()) mVideo.pause();
+        if (mVideo.getCurrentPosition() > 0) mAt = mVideo.getCurrentPosition();
+        mVideo.pause();
     }
 
     @Override
@@ -247,8 +262,9 @@ public class PlayerActivity extends Activity {
 
     private void togglePause() {
         if (mFailed) return;
-        if (mVideo.isPlaying()) mVideo.pause();
-        else mVideo.start();
+        mPlays = !mVideo.isPlaying();
+        if (mPlays) mVideo.start();
+        else mVideo.pause();
         showBar();
     }
 

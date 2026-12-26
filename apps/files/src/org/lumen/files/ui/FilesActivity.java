@@ -62,6 +62,7 @@ public class FilesActivity extends Activity {
     private Words mWords;
     private Browser mBrowser;
     private Network mNetwork;
+    private Errand mCounts;
     private Jobs mJobs;
     private Ask mCard;
     private ThemeFade mFade;
@@ -97,7 +98,8 @@ public class FilesActivity extends Activity {
         Ui.init(this);
         mWords = new Words(this);
         mBrowser = new Browser(this, mMain, mIo, mWords, this::show);
-        mNetwork = new Network(this, mMain, mIo, this::serversChanged);
+        mNetwork = new Network(this, mMain, this::serversChanged);
+        mCounts = new Errand(mMain);
         mCard = new Ask(this, Ui.P);               // one card for the life of the screen: a running job keeps it when the theme changes
         mCard.whenLost(this::focusLost);
         mJobs = new Jobs(this, mMain, mWords, mCard, this::jobDone);
@@ -138,6 +140,8 @@ public class FilesActivity extends Activity {
     protected void onDestroy() {
         super.onDestroy();
         mBrowser.close();
+        mNetwork.close();
+        mCounts.drop();
         mJobs.close();
         mMain.removeCallbacksAndMessages(null);
         mIo.shutdownNow();
@@ -184,8 +188,8 @@ public class FilesActivity extends Activity {
         mSheet.lost = this::focusLost;
         mChanges = new FileChanges(this, mMain, mIo, mWords, mBrowser, mCard, mJobs);
         mOpen = new OpenFile(this, mSheet, mJobs, mChanges::unpack);
-        mRowMenu = new RowMenu(this, mMain, mIo, mWords, mBrowser, mSheet, mCard, mOpen, mChanges, new RowActs());
-        mNetworkPage = new NetworkPage(this, mMain, mIo, mWords, mNetwork, mRows, mSheet, mCard, new Servers());
+        mRowMenu = new RowMenu(this, mCounts, mWords, mBrowser, mSheet, mCard, mOpen, mChanges, new RowActs());
+        mNetworkPage = new NetworkPage(this, mWords, mNetwork, mRows, mSheet, mCard, new Servers());
         mKeys = new FilesKeys(this, mSheet, mCard, mStrip, mList, new KeyActs());
 
         LinearLayout col = new LinearLayout(this);
@@ -503,6 +507,7 @@ public class FilesActivity extends Activity {
         if (end.outcome != Outcome.DONE) TvFocus.toast(this, mWords.failure(end.outcome), true);
         else if (!end.said.isEmpty()) TvFocus.toast(this, end.said, true);
         mBrowser.picked.clear();
+        mBrowser.source = null;
         findDrives(() -> { });
         if (mBrowser.nav.top() != null && !mBrowser.at(LocKind.NETWORK)) mBrowser.load(end.focus);
         else showBottom();
