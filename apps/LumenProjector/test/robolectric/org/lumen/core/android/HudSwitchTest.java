@@ -5,9 +5,12 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
+import android.content.ComponentName;
 import android.content.Context;
+import android.content.ServiceConnection;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
+import android.os.Binder;
 import android.os.Looper;
 import android.view.View;
 
@@ -72,6 +75,11 @@ public final class HudSwitchTest {
     /** The user's switch: what ModuleMenu makes of the row's value. */
     private void row(boolean on) throws InterruptedException {
         runs.apply(on ? Set.of(MODULE) : Set.of());
+        undone();
+    }
+
+    /** Core has come to every undo that is on its way. */
+    private static void undone() throws InterruptedException {
         CountDownLatch heard = new CountDownLatch(1);
         ReflectionHelpers.<Executor>getStaticField(CoreHolder.class, "GONE").execute(heard::countDown);
         heard.await();
@@ -104,6 +112,33 @@ public final class HudSwitchTest {
             assertThat(line().get(CoreProtocol.KEY_REASON)).isEqualTo(CoreProtocol.WHY_ROW_OFF);      // a call that was on its way
             assertThat(onScreen()).isNull();
         }
+    }
+
+    private static void session(String verb, Object token) {
+        Map<String, Object> a = new HashMap<>();
+        if (token != null) a.put(CoreProtocol.KEY_TOKEN, token);
+        assertThat(CoreHolder.calls().call(HUD, CoreProtocol.CAP_SESSION + "." + verb, a).get(CoreProtocol.KEY_OK)).isEqualTo(true);
+    }
+
+    /** Android tells the end of a service on the main thread, here when the next process of the module gives the line already. */
+    @Test public void aLateWordOfTheOldProcessDoesNotTakeTheLineOfTheNew() throws InterruptedException {
+        row(true);
+        ServiceConnection run = shadowOf(app).getBoundServiceConnections().get(0);
+        ComponentName service = new ComponentName(MODULE, MODULE + ".Run");
+        session("open", new Binder());
+        line();
+        session("open", new Binder());
+        line();
+        run.onServiceDisconnected(service);
+        undone();
+        assertThat(onScreen()).isEqualTo(TEXT);
+        session("close", null);
+        undone();
+        assertThat(onScreen()).isNull();
+        line();
+        run.onServiceDisconnected(service);
+        undone();
+        assertThat(onScreen()).isNull();                                      // a module without a session: nothing else tells its end
     }
 
     /** The switch is in the menu, which hides the line while it is open. */

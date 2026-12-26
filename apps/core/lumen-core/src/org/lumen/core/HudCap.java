@@ -154,8 +154,8 @@ public final class HudCap implements CoreCalls.Capability {
         if (t == null || t.length() > CoreProtocol.HUD_LINE_CHARS || t.contains("\n")) return refused(CoreProtocol.WHY_SIZE);
         if (!rowOn.test(client)) return refused(CoreProtocol.WHY_ROW_OFF);
         synchronized (this) {
-            if (holder != null && !holder.equals(client)) tick();       // unless that module is silent, it stays
-            if (holder != null && !holder.equals(client)) return refused(CoreProtocol.WHY_REPLACED);
+            if (holder != null && !CoreCalls.sameApp(holder, client)) tick();       // unless that module is silent, it stays
+            if (holder != null && !CoreCalls.sameApp(holder, client)) return refused(CoreProtocol.WHY_REPLACED);
             boolean began = holder == null;
             holder = client;
             own = t;
@@ -173,7 +173,7 @@ public final class HudCap implements CoreCalls.Capability {
 
     @Override public synchronized void clientGone(Object client) {
         String name = names.remove(client);
-        if (name != null) puts.remove(name);
+        if (name != null && !names.containsValue(name)) puts.remove(name);      // else it is back, and the fields are new ones
         if (client.equals(holder)) end();
     }
 

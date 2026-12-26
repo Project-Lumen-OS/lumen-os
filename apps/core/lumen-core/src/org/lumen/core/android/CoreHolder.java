@@ -37,6 +37,7 @@ final class CoreHolder {
     /** The modules' settings store (LumenCore.start: SharedPreferences per module), null before the start. */
     static volatile ModuleSettings.Store settings;
     private static CoreCalls calls;
+    private static CoreSessions sessions;
     /**
      * Where a gone module's undo runs (CoreCalls.clientGone) until a family hands over its HAL thread
      * (LumenCore.lightThread): one worker of Core's own, never the main thread the unbind and removal notices come on.
@@ -77,11 +78,17 @@ final class CoreHolder {
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_EVENTS, EVENTS);
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SETTINGS, new ModuleSettings(STORE));
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_ROWS, ROWS);
-            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SESSION, new CoreSessions(new CoreDeaths(), c::clientGone));
+            sessions = new CoreSessions(new CoreDeaths(), c::clientGone);
+            CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SESSION, sessions);
             // level 5: the remote's requests for the image's own apps (the network API app), the menu engine's
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_CONTROL, new org.lumen.core.ControlCap(CoreHolder::engine));
         }
         return calls;
+    }
+
+    static synchronized CoreSessions sessions() {
+        calls();
+        return sessions;
     }
 
     /** The modules' settings as Core keeps them (the store LumenCore.start hands over; empty before). */

@@ -7,6 +7,8 @@ import java.util.HashMap;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
+import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Supplier;
 
 import org.lumen.moduleapi.CoreProtocol;
@@ -24,13 +26,17 @@ public final class CoreCalls {
     /** What a family gives modules beyond the menu (one name, several verbs). */
     public interface Capability {
         /**
-         * One verb for {@code client} (the calling app, CoreCalls.Caller.who); null = no such verb. Results under
+         * One verb for {@code client}, the calling app in its life of now ({@link Caller#life}); null = no such verb. Results under
          * CoreProtocol keys; a throw answers "failed". A capability that changes the unit (the light) keeps a lease that
-         * ends by itself when the client stops calling (its own watchdog) and on {@link #clientGone}.
+         * ends by itself when the client stops calling (its own watchdog) and on {@link #clientGone}. An app that is back takes over what
+         * its earlier life still holds: "busy" is only for another app ({@link CoreCalls#sameApp}).
          */
         Map<String, Object> call(String verb, Map<String, Object> args, Object client) throws Exception;
 
-        /** The client died or let go: undo what it left behind (the light back, a capture closed). */
+        /**
+         * The client died or let go: undo what it left behind (the light back, a capture closed). It may come late, when the app is back
+         * and has taken the same thing again: that hold is of a later life, equals none of {@code client} and stays.
+         */
         default void clientGone(Object client) {}
 
         /** The verbs this capability answers on this unit (OP_CAPS); empty = not listed. */
@@ -48,35 +54,45 @@ public final class CoreCalls {
         public final boolean platform;
         /** For the log: the calling uid and package. */
         public final String who;
-        /** The calling uid, -1 unknown: a capability keeps a client's leases under it (equals / hashCode). */
+        /** The calling uid, -1 unknown. */
         public final int uid;
         /** The calling package (the module whose settings Core keeps), null unknown. */
         public final String pkg;
+        /**
+         * Which life of the app this is: a new one begins each time Core hears that the app died or let go ({@link CoreCalls#clientGone}).
+         * A capability keeps the leases under app and life (equals), so the undo of one life leaves alone what the next one has taken.
+         */
+        final int life;
 
         public Caller(boolean module, boolean platform, String who) {
             this(module, platform, who, -1, null);
         }
 
         public Caller(boolean module, boolean platform, String who, int uid, String pkg) {
+            this(module, platform, who, uid, pkg, 0);
+        }
+
+        private Caller(boolean module, boolean platform, String who, int uid, String pkg, int life) {
             this.module = module;
             this.platform = platform;
             this.who = who;
             this.uid = uid;
             this.pkg = pkg;
+            this.life = life;
         }
 
-        /** A client known only by its uid and package (a module's death, its removal): equal to its calls' Caller. */
+        /** A client known only by its uid and package (a module's death, its removal): the same app as its calls' Caller. */
         public static Caller of(int uid, String pkg) {
             return new Caller(false, false, "uid:" + uid + " " + pkg, uid, pkg);
         }
 
-        /** The key a capability keeps this caller's leases under: this Caller (equal by uid, else by its log name). */
-        public Object client() { return this; }
+        private Caller in(int life) { return new Caller(module, platform, who, uid, pkg, life); }
+
+        /** The app itself, whichever life: its uid, without one its log name. */
+        private Object app() { return uid >= 0 ? (Object) uid : who; }
 
         @Override public boolean equals(Object o) {
-            if (!(o instanceof Caller)) return false;
-            Caller c = (Caller) o;
-            return uid == c.uid && (uid >= 0 || java.util.Objects.equals(who, c.who));
+            return o instanceof Caller && life == ((Caller) o).life && Objects.equals(app(), ((Caller) o).app());
         }
 
         @Override public int hashCode() { return uid; }
@@ -88,10 +104,18 @@ public final class CoreCalls {
         }
     }
 
+    /** The app behind a client, the same one in every life of it. */
+    static Object app(Object client) { return client instanceof Caller ? ((Caller) client).app() : client; }
+
+    /** Two clients are the same app, perhaps in two of its lives. */
+    public static boolean sameApp(Object a, Object b) { return Objects.equals(app(a), app(b)); }
+
     private final Supplier<Projector> projector;
     private final Supplier<String> serialSha256;
     private final Supplier<Long> lumenCode;
     private final Map<String, Capability> capabilities;
+    /** The life of now of each app that ended one ({@link Caller#life}); the first one is 0. */
+    private final Map<Object, Integer> lives = new ConcurrentHashMap<>();
     private volatile java.util.function.LongSupplier eventSeq = () -> 0L;
     private volatile java.util.concurrent.Executor gone = Runnable::run;
     private volatile Supplier<String> unit = () -> "", stock = () -> "";
@@ -149,13 +173,15 @@ public final class CoreCalls {
      * A client of the capabilities is gone (its package removed or stopped, its process dead): every capability undoes
      * what it left, on the family's HAL thread ({@link #goneThread}): the undo is vendor calls (the light back, the
      * capture's clear) and the gone notices come on the main thread (an unbind, a package removal), where the vendor's
-     * HAL clients refuse every call.
+     * HAL clients refuse every call. The life of the client ends here and now. Until that thread comes to the undo the app may be back,
+     * and what it takes from now on is of its next life.
      */
     public void clientGone(Object client) {
+        Object ended = client instanceof Caller ? ((Caller) client).in(lives.merge(app(client), 1, Integer::sum) - 1) : client;
         gone.execute(() -> {
             for (Capability c : capabilities.values()) {
                 try {
-                    c.clientGone(client);
+                    c.clientGone(ended);
                 } catch (RuntimeException ignored) {
                     // the next capability still gets it
                 }
@@ -272,7 +298,7 @@ public final class CoreCalls {
         String name = CoreProtocol.capabilityOf(op);
         Capability c = name == null ? null : capabilities.get(name);
         if (c == null) return error(CoreProtocol.ERR_UNKNOWN_OP);
-        Object client = who.client();
+        Object client = who.in(lives.getOrDefault(who.app(), 0));
         try {
             Map<String, Object> r = c.call(op.substring(name.length() + 1), args, client);
             if (r == null) return error(CoreProtocol.ERR_UNKNOWN_OP);

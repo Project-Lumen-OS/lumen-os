@@ -92,7 +92,7 @@ public final class OverlayCap implements CoreCalls.Capability {
             if (why == null && last != null && now - last < CoreProtocol.CARD_RATE_MS) why = CoreProtocol.WHY_RATE;
             if (why == null) {
                 lastShow.put(client, now);
-                if (holder != null && !holder.equals(client)) replaced.add(holder);
+                if (holder != null && !CoreCalls.sameApp(holder, client)) replaced.add(holder);
                 holder = client;
                 card = new HashMap<>(args);
                 card.remove(CoreProtocol.KEY_TOKEN);

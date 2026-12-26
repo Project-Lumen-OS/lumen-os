@@ -189,7 +189,7 @@ class HdmiAudioCapTest {
         Map<String, Object> b = call(OTHER, "back");
         assertThat(b.get("busy")).isEqualTo(true);
         assertThat(b.get("held")).isEqualTo(false);
-        cap.clientGone(OTHER.client());
+        cap.clientGone(OTHER);
         assertThat(u.trace).isEmpty();
         assertThat(call(MOD, "info").get("held")).isEqualTo(true);
         assertThat(call(MOD, "info").get("busy")).isEqualTo(false);

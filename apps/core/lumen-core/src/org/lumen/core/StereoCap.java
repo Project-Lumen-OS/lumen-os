@@ -272,7 +272,7 @@ public final class StereoCap implements CoreCalls.Capability {
         synchronized (this) {
             if (mode != null) r.put(CoreProtocol.KEY_VALUE, mode);
             r.put(CoreProtocol.KEY_HELD, holder != null && holder.equals(client));
-            r.put(CoreProtocol.KEY_BUSY, holder != null && !holder.equals(client));
+            r.put(CoreProtocol.KEY_BUSY, holder != null && !CoreCalls.sameApp(holder, client));
         }
         return r;
     }

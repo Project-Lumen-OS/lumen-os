@@ -90,7 +90,7 @@ of this model has).
 
 | capability | where | verbs | what |
 |---|---|---|---|
-| `session` | Core, every model | open, close | `open` takes a Binder of the module's process; Core links to its death: the kill switch |
+| `session` | Core, every model | open, close | `open` takes a Binder of the module's process; Core links to its death: the kill switch. One session per module: another token ends the one before it, as `close` does |
 | `settings` | Core, every model | get, put, remove, all | a store per module package in the projector app's data; 64 keys, 64-char keys, 4 KB values |
 | `events` | Core, every model | poll | `screen` on/off, `source` (about to change), `feature` ID=VALUE (every write of a menu row, whoever made it), `picture_mode`, `light_back`, `stereo` (the 3D mode now: a mode token or `off`); newest 64 kept |
 | `rows` | Core, every model | value, set | the value of one of the caller's own menu rows (ModuleRows): the user's choice or the row's default; kept in the module's settings store (`row.ID`), each change an event `feature` `PACKAGE/ID=VALUE` (level 4). Level 6: `set ID VALUE` writes one of the caller's own rows (a value the row has; the menu and the module's run follow, an event `feature` as for the user's write). Level 5: a module that runs may write `settings.put note.ID TEXT`; while the row is on the menu shows TEXT under it instead of the row's summary (the network API app: pairing code and address), and removes it when it stops |
@@ -148,7 +148,9 @@ The family hands over the calls it already makes and its limits; Core enforces f
 - one holder per kind, off over dim, another module gets `busy`;
 - lease: a holder silent past `lease_ms` gets its light back; a good frame of that module renews it;
 - kill switch: the module's process dies (session token), Core unbinds it, or the package is removed: what it held
-  comes back at once; a sleep parks it for the standby, the wake gives it back;
+  comes back at once; a sleep parks it for the standby, the wake gives it back. This holds for every capability, and it
+  is about one life of the module (`CoreCalls.Caller.life`): what a restarted module has taken again before the undo of
+  its old process ran stays, and it hears no `busy` because of its old process;
 - RAM marks (`sys.lumen.black_frame.off`, `sys.lumen.dynamic_light.dim`) written before the light goes off or dims: a
   restart of the projector app gives it back, a reboot brings the stored light back by itself; the crash handler gives
   it back first;
@@ -538,7 +540,9 @@ parser clamps ranges (Tmin 0.00001..2, default 0.005).
 - `dv_black.set value=corrected|stock`; refused `busy`, `value`, `no_files` (the unit holds no user file: DV never
   played), `bridge`, `file` (a user file of another shape), `hal` (sealed, the vendor did not rebuild: its next rebuild
   reads it; the holder is kept so the kill switch finds it). `info`: `value`, `tmin`, `files`, `held`, `busy`. `back`
-  and the holder's stop, death or removal seal the stock floor back on Core's worker.
+  and the holder's stop, death or removal seal the stock floor back on Core's worker. When the bridge, the vendor or
+  the EDID copies do not take it, Core asks again after 5 s, then after twice as long each time, at most 5 minutes. A
+  corrected floor that a restart of the projector app finds goes back too, unless the module asks for it within a minute.
 - Families: installed by the MT9681 family (`org.lumen.projector.modules.DvBlackFamily`, wired by its App with the DV
   screen size call) where the menu has the DV screen page and the bridge answers
   `dvstate`; no capability elsewhere. The row is in `dv-input` (beta, Stock by default).

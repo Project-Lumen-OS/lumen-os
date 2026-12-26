@@ -1,3 +1,5 @@
 - Modules of the Store: a module whose process Android starts again within a moment keeps its new session. Before, Core could drop that one together with the old one, and of the two signs that a module has ended, on which Core takes back what it held, only one was left.
 - Modules of the Store: when another module switches 3D off, the module that had switched it on no longer counts as the one that holds it. Before, 3D that you then chose yourself could go off when the first module ended.
+- Modules of the Store: what a module has taken again right after its process started anew stays: the dimmed light, multichannel PCM, inputs without Dolby Vision, the corrected black of Dolby Vision, 3D, its card and its line. Before, the undo of the old process could take it away again.
+- X50, TITAN and RS30, module Dolby Vision on this input: when the way back from the corrected black is refused, Lumen Core asks again until the black of XGIMI is back, also for what the inputs say about it. Before, it stayed until the next restart.
 - Checked by tests, not yet on a projector.

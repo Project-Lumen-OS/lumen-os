@@ -4,7 +4,6 @@ package org.lumen.core;
 import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.TreeMap;
-import java.util.concurrent.Executor;
 
 import org.lumen.moduleapi.CoreProtocol;
 
@@ -32,7 +31,9 @@ import org.lumen.moduleapi.CoreProtocol;
  * So the real files never see a value of Lumen's, and a restart is the full way back.
  *
  * <p>Safety, Core's: one holder; every copy through the gate (the bridge checks it again); the holder's stop, death or
- * removal ({@link #clientGone}) puts the stock floor back on the worker; a DV screen size or gain change from the menu
+ * removal ({@link #clientGone}) puts the stock floor back on the worker, again and again until the bridge, the vendor and the EDID
+ * copies have all taken it ({@link #giveBack}); a corrected floor that an earlier run of the app left is given back too, unless a module
+ * asks for it soon ({@link #LEFT_MS}); a DV screen size or gain change from the menu
  * ({@link #onScreen}) re-applies what is in effect (a sealed layer would keep the old size otherwise); a size the
  * vendor wrote only into the layer is remembered ({@link Unit#stale}) and, at a start with no layer, written by the
  * vendor itself through the same call (its own table, its own floor: what its DV screen size menu does).
@@ -75,8 +76,18 @@ public final class DvBlackCap implements CoreCalls.Capability {
     public static final String BUSY = "busy", VALUE = "value", NO_FILES = CoreProtocol.DV_BLACK_NO_FILES,
             BRIDGE = "bridge", FILE = "file", HAL = CoreProtocol.DV_BLACK_HAL;
 
+    /** The capability's own thread, for what takes the bridge's and the vendor's seconds. */
+    public interface Worker {
+        void post(Runnable job, long afterMs);
+    }
+
+    /** The first pause before a way back that was not taken is tried again; each one after it is twice as long, up to the second. */
+    static final long RETRY_MS = 5_000L, RETRY_MAX_MS = 300_000L;
+    /** So long after a restart of the app the module that held the corrected floor may ask for it again. */
+    static final long LEFT_MS = 60_000L;
+
     private final Unit unit;
-    private final Executor worker;
+    private final Worker worker;
     /** Held across the unit's slow calls, one at a time; never together with a wait for this object's monitor. */
     private final Object io = new Object();
     /** the client whose corrected floor is in effect, null when none */
@@ -88,15 +99,19 @@ public final class DvBlackCap implements CoreCalls.Capability {
     private String applied;
     /** the stock files, read once before the layer */
     private Map<String, byte[]> stock;
+    /** The stock floor is owed: the try that pays it next; null when nothing is owed. */
+    private Object debt;
+    /** The EDID copies did not take the floor of the last apply; under {@link #io} */
+    private boolean edidLeft;
     private String last = "";
 
-    /** Gone holders released on the reporting thread (the host tests). */
+    /** Gone holders released on the reporting thread, once (the host tests). */
     public DvBlackCap(Unit unit) {
-        this(unit, Runnable::run);
+        this(unit, (job, afterMs) -> { if (afterMs == 0) job.run(); });
     }
 
-    /** {@code worker}: where a gone holder's release and a re-apply after a screen size change run. */
-    public DvBlackCap(Unit unit, Executor worker) {
+    /** {@code worker}: where a gone holder's release, its next tries and a re-apply after a screen size change run. */
+    public DvBlackCap(Unit unit, Worker worker) {
         this.unit = unit;
         this.worker = worker;
     }
@@ -129,7 +144,7 @@ public final class DvBlackCap implements CoreCalls.Capability {
         synchronized (this) {
             if (!client.equals(holder) && !client.equals(setting)) return;
         }
-        worker.execute(() -> release("client gone", client));
+        worker.post(() -> release("client gone", client), 0);
     }
 
     /**
@@ -152,6 +167,7 @@ public final class DvBlackCap implements CoreCalls.Capability {
                     synchronized (this) {
                         applied = corrected ? CORRECTED : STOCK;
                     }
+                    if (corrected) owe(LEFT_MS);           // and nobody holds it yet
                     note(null, "layer of an earlier run: " + (corrected ? CORRECTED : STOCK));
                 }
             } catch (Exception e) {
@@ -162,15 +178,18 @@ public final class DvBlackCap implements CoreCalls.Capability {
 
     /** The DV screen size or gain changed from the menu: what the layer holds is applied again with the new size. */
     public void onScreen() {
-        worker.execute(() -> {
+        worker.post(() -> {
             synchronized (io) {
                 String a;
+                boolean owed;
                 synchronized (this) {
                     a = applied;
+                    owed = debt != null;
                 }
-                if (a != null) apply(a);
+                if (owed) giveBack(RETRY_MS);
+                else if (a != null) apply(a);
             }
-        });
+        }, 0);
     }
 
     /** For the log and the tests: what happened last. */
@@ -188,16 +207,17 @@ public final class DvBlackCap implements CoreCalls.Capability {
         if (!CORRECTED.equals(v) && !STOCK.equals(v)) return refused(VALUE);
         String mode = (String) v;
         synchronized (this) {
-            if (holder != null && !holder.equals(client)) return refused(BUSY);
+            if (holder != null && !CoreCalls.sameApp(holder, client)) return refused(BUSY);
             if (steps > 0) return refused(BUSY);
             steps++;
             setting = client;
         }
         try {
             synchronized (io) {
-                String why = apply(mode);
+                String why = CORRECTED.equals(mode) ? apply(mode) : giveBack(RETRY_MS);
                 synchronized (this) {
                     if (why == null || HAL.equals(why)) holder = CORRECTED.equals(mode) ? client : null;
+                    if (holder != null) debt = null;            // its end pays it
                 }
                 return why == null ? info(client) : refused(why);
             }
@@ -220,7 +240,7 @@ public final class DvBlackCap implements CoreCalls.Capability {
                 synchronized (this) {
                     if (!client.equals(holder)) return;         // its set was refused, or an earlier release did it
                 }
-                String r = apply(STOCK);
+                String r = giveBack(RETRY_MS);
                 synchronized (this) {
                     holder = null;
                     last = "back: " + why + (r == null ? "" : " (" + r + ")");
@@ -234,6 +254,48 @@ public final class DvBlackCap implements CoreCalls.Capability {
     }
 
     /**
+     * The stock floor into the layer, for nobody wants the corrected one any more. What did not take it (the bridge, the vendor's rebuild,
+     * the EDID copies while another bind runs) is asked again in {@code next} ms, until all have or a module takes the corrected floor.
+     * Under {@link #io}.
+     */
+    private String giveBack(long next) {
+        String why = apply(STOCK);
+        if (why != null || edidLeft) {
+            owe(next);
+        } else {
+            synchronized (this) {
+                debt = null;
+            }
+        }
+        return why;
+    }
+
+    private void owe(long afterMs) {
+        Object mine = new Object();
+        synchronized (this) {
+            debt = mine;
+        }
+        worker.post(() -> pay(mine, Math.min(2 * afterMs, RETRY_MAX_MS)), afterMs);
+    }
+
+    /** The time of a try has come; nothing when another one took its place or a module holds the corrected floor again. */
+    private void pay(Object mine, long next) {
+        synchronized (io) {
+            synchronized (this) {
+                if (debt != mine) return;
+                steps++;
+            }
+            try {
+                giveBack(next);
+            } finally {
+                synchronized (this) {
+                    steps--;
+                }
+            }
+        }
+    }
+
+    /**
      * The layer holds {@code mode}'s floor with the vendor's current screen size (the steps of the class comment); under
      * {@link #io}. Null, or the refusal: NO_FILES, BRIDGE, FILE (nothing sealed); HAL (sealed, the vendor did not
      * rebuild: it reads the layer at its next rebuild).
@@ -242,7 +304,7 @@ public final class DvBlackCap implements CoreCalls.Capability {
         boolean corrected = CORRECTED.equals(mode);
         try {
             if (!corrected && unit.layered() == 0) {           // no layer: the vendor's own files are the stock floor
-                unit.floor(-1);
+                edidLeft = unit.floor(-1) != null;
                 return note(null, "stock: no layer");
             }
             Map<String, byte[]> s = stock();
@@ -269,6 +331,7 @@ public final class DvBlackCap implements CoreCalls.Capability {
             if (stale) unit.stale(true);
             boolean rebuilt = unit.rebuild();                  // the vendor reads the sealed files
             String fl = unit.floor(corrected ? DvTarget.vsvdbMin(DvTarget.CORRECTED) : -1);
+            edidLeft = fl != null;
             String done = mode + " files " + copies.size() + (fl == null ? "" : ", EDID floor " + fl);
             synchronized (this) {
                 applied = mode;
@@ -299,7 +362,7 @@ public final class DvBlackCap implements CoreCalls.Capability {
             r.put(CoreProtocol.KEY_TMIN, DvTarget.format(DvTarget.CORRECTED));
             r.put(CoreProtocol.KEY_FILES, stock == null ? 0 : stock.size());
             r.put(CoreProtocol.KEY_HELD, client.equals(holder));
-            r.put(CoreProtocol.KEY_BUSY, holder != null && !client.equals(holder));
+            r.put(CoreProtocol.KEY_BUSY, holder != null && !CoreCalls.sameApp(client, holder));
         }
         return r;
     }

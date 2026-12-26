@@ -9,6 +9,7 @@ import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.core.CoreCalls;
 
 /** DBLE of the vendor while a Store module drives the light: off as long as one holds it, back as the user had it, and never against the user. */
 public final class ModuleDbleTest {
@@ -59,6 +60,8 @@ public final class ModuleDbleTest {
     void anOwnerMakesTheOthersWait() {
         busy("clipguard", null);
         assertThat(busy("laser", OWNER)).isFalse();
+        assertThat(lease.holds("clipguard")).isFalse();
+        assertThat(lease.holds("laser")).isTrue();
         assertThat(busy("clipguard", null)).isTrue();
         assertThat(lease.holds("clipguard")).isFalse();
         caps.dble("back", null, "clipguard");
@@ -66,6 +69,21 @@ public final class ModuleDbleTest {
         assertThat(sent()).containsExactly("off");
         caps.dbleGone("laser");
         assertThat(sent()).containsExactly("back");
+        assertWithMessage("nobody drives the light any more").that(busy("clipguard", null)).isFalse();
+    }
+
+    /** One that hangs keeps the others waiting no longer than its lease, and has all of that. */
+    @Test
+    void anOwnerThatFallsSilentIsNoneAnyMore() {
+        busy("laser", OWNER);
+        time += DbleLease.LEASE_MS;
+        lease.tick();
+        assertThat(busy("clipguard", null)).isTrue();
+        sent();
+        time += 1;
+        lease.tick();
+        assertThat(sent()).containsExactly("back");
+        assertThat(busy("clipguard", null)).isFalse();
     }
 
     @Test
@@ -81,6 +99,29 @@ public final class ModuleDbleTest {
         time += 2_500;
         lease.tick();
         assertThat(sent()).containsExactly("back");
+    }
+
+    /** Dynamic laser is back with a new process before Core came to the undo of the old one: DBLE stays off, and the light is its own at once. */
+    @Test
+    void theNewProcessOfAModuleKeepsWhatItTook() {
+        List<Runnable> undo = new ArrayList<>();
+        CoreCalls core = new CoreCalls(() -> null, () -> "", () -> 0L, Map.of("dble", new CoreCalls.Capability() {
+            @Override public Map<String, Object> call(String verb, Map<String, Object> args, Object client) { return caps.dble(verb, args, client); }
+
+            @Override public void clientGone(Object client) { caps.dbleGone(client); }
+        }));
+        core.goneThread(undo::add);
+        CoreCalls.Caller laser = new CoreCalls.Caller(true, false, "laser", 10050, "laser"), guard = new CoreCalls.Caller(true, false, "guard", 10051, "guard");
+        core.call(laser, "dble.off", OWNER);
+        core.clientGone(laser);
+        assertThat(core.call(laser, "dble.off", OWNER)).containsEntry("busy", false);
+        undo.remove(0).run();
+        assertThat(sent()).containsExactly("off");
+        assertThat(core.call(guard, "dble.off", null)).containsEntry("busy", true);
+        core.clientGone(laser);
+        undo.remove(0).run();
+        assertThat(sent()).containsExactly("back");
+        assertThat(core.call(guard, "dble.off", null)).containsEntry("busy", false);
     }
 
     // ------------------------------------------------------------------ the switch under it
@@ -145,6 +186,18 @@ public final class ModuleDbleTest {
             assertThat(on).isFalse();
             assertThat(check(s)).isEqualTo(DbleSwitch.Check.FREE);
         }
+        s.back();
+        assertThat(on).isTrue();
+    }
+
+    /** It is on in this picture and was off in the one before: what the vendor has stored for the picture on the screen comes back. */
+    @Test
+    void theOwnStateOfTheNewPictureComesBack() {
+        on = false;
+        DbleSwitch s = installed();
+        s.off();
+        on = true;
+        s.retake();
         s.back();
         assertThat(on).isTrue();
     }

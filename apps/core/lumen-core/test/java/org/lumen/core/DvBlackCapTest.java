@@ -213,7 +213,7 @@ class DvBlackCapTest {
 
     @Test void theHoldersDeathRunsOnTheWorker() {
         List<Runnable> jobs = new ArrayList<>();
-        DvBlackCap c = new DvBlackCap(u, jobs::add);
+        DvBlackCap c = new DvBlackCap(u, (job, afterMs) -> jobs.add(job));
         c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), A);
         c.clientGone(A);
         dmAims(DvTarget.CORRECTED);                                  // returns at once
@@ -386,7 +386,7 @@ class DvBlackCapTest {
     @Test void whileASetRunsNobodyElseGetsIn() {
         Meanwhile m = new Meanwhile();
         List<Runnable> jobs = new ArrayList<>();
-        DvBlackCap c = new DvBlackCap(m, jobs::add);
+        DvBlackCap c = new DvBlackCap(m, (job, afterMs) -> jobs.add(job));
         List<Object> answers = new ArrayList<>();
         m.during = () -> {
             answers.add(c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, DvBlackCap.CORRECTED), B).get(CoreProtocol.KEY_REASON));
@@ -469,14 +469,173 @@ class DvBlackCapTest {
         assertThat(c.applied()).isNull();
     }
 
-    /** The bridge refuses the way back: the module is out all the same, and the log says why the floor stayed. */
-    @Test void aWayBackThatIsRefused() {
-        set(DvBlackCap.CORRECTED, A);
+    /** The capability's thread on a clock of the test: what is due runs in {@link #pass}. */
+    static final class Later implements DvBlackCap.Worker {
+        final TreeMap<Long, Runnable> jobs = new TreeMap<>();
+        long now;
+
+        @Override public void post(Runnable job, long afterMs) { assertThat(jobs.put(now + afterMs, job)).isNull(); }
+
+        /** Lets {@code ms} go by. Returns when something was due, in seconds. */
+        List<Long> pass(long ms) {
+            List<Long> ran = new ArrayList<>();
+            long end = now + ms;
+            while (!jobs.isEmpty() && jobs.firstKey() <= end) {
+                now = jobs.firstKey();
+                ran.add(now / 1000);
+                jobs.remove(now).run();
+            }
+            now = end;
+            return ran;
+        }
+    }
+
+    final Later later = new Later();
+
+    Map<String, Object> set(DvBlackCap c, String v, Object client) {
+        return c.call(CoreProtocol.DV_BLACK_SET, args(CoreProtocol.KEY_VALUE, v), client);
+    }
+
+    /** The bridge refuses the way back: the module is out all the same, and Core asks again, less and less often, until the floor is stock. */
+    @Test void aWayBackThatTheBridgeRefusesIsAskedAgain() {
+        DvBlackCap c = new DvBlackCap(u, later);
+        set(c, DvBlackCap.CORRECTED, A);
         u.sealRefused = true;
-        cap.clientGone(A);
-        assertThat(cap.holder()).isNull();
-        assertThat(cap.last()).isEqualTo("back: client gone (bridge)");
-        assertThat(cap.applied()).isEqualTo(DvBlackCap.CORRECTED);
+        c.clientGone(A);
+        assertThat(later.pass(0)).containsExactly(0L);
+        assertThat(c.holder()).isNull();
+        assertThat(c.last()).isEqualTo("back: client gone (bridge)");
+        assertThat(c.applied()).isEqualTo(DvBlackCap.CORRECTED);
+        assertThat(later.pass(1_000_000)).containsExactly(5L, 15L, 35L, 75L, 155L, 315L, 615L, 915L).inOrder();
+        assertThat(c.applied()).isEqualTo(DvBlackCap.CORRECTED);
+        u.sealRefused = false;
+        assertThat(later.pass(1_000_000)).containsExactly(1215L);
+        assertThat(c.applied()).isEqualTo(DvBlackCap.STOCK);
+        dmAims(0.1);
+        assertThat(u.edidFloor).isEqualTo(-1);
+    }
+
+    /** The layer is stock again, but the vendor did not read it: its target is still the corrected one. */
+    @Test void aWayBackThatTheVendorDoesNotReadIsAskedAgain() {
+        DvBlackCap c = new DvBlackCap(u, later);
+        set(c, DvBlackCap.CORRECTED, A);
+        u.rebuildRefused = true;
+        assertThat(set(c, DvBlackCap.STOCK, A).get(CoreProtocol.KEY_REASON)).isEqualTo(DvBlackCap.HAL);
+        dmAims(DvTarget.CORRECTED);
+        u.rebuildRefused = false;
+        assertThat(later.pass(100_000)).containsExactly(5L);
+        dmAims(0.1);
+    }
+
+    /** A unit whose EDID copies are busy with another bind for a while, as when one module held both and has ended. */
+    static final class BusyEdid extends Fake {
+        int refusals;
+
+        @Override public String floor(int code) {
+            if (refusals-- > 0) return "busy";
+            return super.floor(code);
+        }
+    }
+
+    @Test void theFloorOfTheInputsFollowsWhenTheirCopiesAreFreeAgain() {
+        BusyEdid e = new BusyEdid();
+        DvBlackCap c = new DvBlackCap(e, later);
+        set(c, DvBlackCap.CORRECTED, A);
+        assertThat(e.edidFloor).isEqualTo(3);
+        e.refusals = 2;
+        c.clientGone(A);
+        assertThat(later.pass(100_000)).containsExactly(0L, 5L, 15L).inOrder();
+        assertThat(e.edidFloor).isEqualTo(-1);
+        assertThat(c.last()).isEqualTo("stock files 2");
+        e.refusals = 1;                                              // the same without a layer, after a restart
+        e.restart();
+        e.edidFloor = 3;
+        c = new DvBlackCap(e, later);
+        assertThat(set(c, DvBlackCap.STOCK, A)).doesNotContainKey(CoreProtocol.KEY_REFUSED);
+        assertThat(later.pass(100_000)).hasSize(1);
+        assertThat(e.edidFloor).isEqualTo(-1);
+    }
+
+    /** A module asks for the corrected floor before the next try: it holds it now, and the old debt is none any more. */
+    @Test void aNewHolderEndsTheTries() {
+        DvBlackCap c = new DvBlackCap(u, later);
+        set(c, DvBlackCap.CORRECTED, A);
+        u.sealRefused = true;
+        c.clientGone(A);
+        later.pass(1_000);
+        u.sealRefused = false;
+        assertThat(set(c, DvBlackCap.CORRECTED, B).get(CoreProtocol.KEY_HELD)).isEqualTo(true);
+        later.pass(1_000_000);
+        dmAims(DvTarget.CORRECTED);
+        assertThat(c.holder()).isEqualTo(B);
+        c.clientGone(B);
+        later.pass(0);
+        dmAims(0.1);
+        assertThat(later.jobs).isEmpty();
+    }
+
+    /** The holder itself asks for stock and is refused: it keeps the corrected floor and hears so, and nothing changes behind its back. */
+    @Test void aHolderThatIsRefusedKeepsWhatItHas() {
+        DvBlackCap c = new DvBlackCap(u, later);
+        set(c, DvBlackCap.CORRECTED, A);
+        u.sealRefused = true;
+        assertThat(set(c, DvBlackCap.STOCK, A).get(CoreProtocol.KEY_REASON)).isEqualTo(DvBlackCap.BRIDGE);
+        u.sealRefused = false;
+        later.pass(1_000_000);
+        assertThat(c.applied()).isEqualTo(DvBlackCap.CORRECTED);
+        assertThat(c.holder()).isEqualTo(A);
+    }
+
+    /** The menu changes the screen size while the way back is still owed: the new size comes with the stock floor, and the tries end. */
+    @Test void aNewScreenSizeBringsTheOwedFloorBack() {
+        DvBlackCap c = new DvBlackCap(u, later);
+        set(c, DvBlackCap.CORRECTED, A);
+        u.sealRefused = true;
+        c.clientGone(A);
+        later.pass(0);
+        u.sealRefused = false;
+        u.size = "169.2000";
+        c.onScreen();
+        assertThat(later.pass(0)).hasSize(1);
+        for (byte[] f : u.layer.values()) assertThat(f).isEqualTo(user("169.2000", "0.1000"));
+        int calls = u.trace.size();
+        later.pass(1_000_000);
+        assertThat(u.trace).hasSize(calls);
+    }
+
+    /** The app starts again and finds a corrected floor: it stays for the module that asks for it again, and goes when nobody does. */
+    @Test void aCorrectedFloorOfAnEarlierRunThatNobodyWants() {
+        set(DvBlackCap.CORRECTED, A);
+        DvBlackCap again = new DvBlackCap(u, later);
+        again.startup();
+        assertThat(later.pass(59_000)).isEmpty();
+        assertThat(set(again, DvBlackCap.CORRECTED, A).get(CoreProtocol.KEY_HELD)).isEqualTo(true);
+        later.pass(1_000_000);
+        assertThat(again.applied()).isEqualTo(DvBlackCap.CORRECTED);
+        again = new DvBlackCap(u, later);
+        again.startup();
+        assertThat(later.pass(60_000)).hasSize(1);
+        assertThat(again.applied()).isEqualTo(DvBlackCap.STOCK);
+        again = new DvBlackCap(u, later);
+        again.startup();                                             // a stock layer owes nothing
+        assertThat(later.jobs).isEmpty();
+    }
+
+    /** A module that asks while a try is at work hears busy, as in every other step of the vendor, and is free to ask after it. */
+    @Test void aSetDuringATryIsBusy() {
+        Meanwhile m = new Meanwhile();
+        DvBlackCap c = new DvBlackCap(m, later);
+        set(c, DvBlackCap.CORRECTED, A);
+        m.sealRefused = true;
+        c.clientGone(A);
+        later.pass(0);
+        m.sealRefused = false;
+        List<Object> answers = new ArrayList<>();
+        m.during = () -> answers.add(set(c, DvBlackCap.CORRECTED, B).get(CoreProtocol.KEY_REASON));
+        later.pass(5_000);
+        assertThat(answers).containsExactly(DvBlackCap.BUSY);
+        assertThat(c.applied()).isEqualTo(DvBlackCap.STOCK);
+        assertThat(set(c, DvBlackCap.CORRECTED, B).get(CoreProtocol.KEY_HELD)).isEqualTo(true);
     }
 
     /** The size only counts as unsaved when the vendor wrote another one than its real file has. */

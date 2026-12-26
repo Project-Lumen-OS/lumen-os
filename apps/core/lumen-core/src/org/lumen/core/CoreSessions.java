@@ -14,9 +14,9 @@ import org.lumen.moduleapi.CoreProtocol;
  * with a token of its own process (a Binder); Core watches the token ({@link Deaths}, Android: IBinder.linkToDeath) and
  * the moment the module's process dies every capability undoes what that module held ({@code gone}: CoreCalls.clientGone
  * = the light back, the capture closed, DBLE back). A module removed or stopped by Android is the same path (ModuleMenu,
- * ModuleRuns). One session per module; a new open replaces the old token. That undo runs later, on the family's HAL thread, and
- * says nothing of the session of now: the module may be back with a new process before it. So a session ends by its token alone,
- * closed, dead or replaced. Plain Java.
+ * ModuleRuns). One session per module: a new open ends the one before it, whose process may be dead without a word yet. That undo runs
+ * later, on the family's HAL thread, and says nothing of the session of now: the module may be back with a new process before it. So a
+ * session ends by its token alone, closed, dead or replaced. Plain Java.
  */
 public final class CoreSessions implements CoreCalls.Capability {
     /** Watches a token for its process's death. */
@@ -29,6 +29,7 @@ public final class CoreSessions implements CoreCalls.Capability {
 
     private final Deaths deaths;
     private final Consumer<Object> gone;
+    /** The token of each app with a session. */
     private final Map<Object, Object> tokens = new HashMap<>();
     private int next;
 
@@ -60,10 +61,13 @@ public final class CoreSessions implements CoreCalls.Capability {
                 Object old;
                 int id;
                 synchronized (this) {
-                    old = tokens.put(client, token);
+                    old = tokens.put(CoreCalls.app(client), token);
                     id = ++next;
                 }
-                if (old != null && old != token) deaths.unwatch(old);
+                if (old != null && old != token) {
+                    deaths.unwatch(old);
+                    gone.accept(client);
+                }
                 if (!deaths.watch(token, () -> died(client, token))) {
                     died(client, token);
                     r.put(CoreProtocol.KEY_OK, false);
@@ -84,8 +88,18 @@ public final class CoreSessions implements CoreCalls.Capability {
     /** The token's process died: if it is still the client's session, everything the client held is undone. */
     private void died(Object client, Object token) {
         synchronized (this) {
-            if (tokens.get(client) != token) return;     // replaced by a newer session meanwhile
-            tokens.remove(client);
+            if (!tokens.remove(CoreCalls.app(client), token)) return;     // replaced by a newer session meanwhile
+        }
+        gone.accept(client);
+    }
+
+    /**
+     * Android says that the process behind the client's service has ended. It says so on the main thread, perhaps when the next process is
+     * already at work. A session of now has a token that tells its own end, so this is news only of a client without a session.
+     */
+    public void serviceDied(Object client) {
+        synchronized (this) {
+            if (tokens.containsKey(CoreCalls.app(client))) return;
         }
         gone.accept(client);
     }
@@ -94,7 +108,7 @@ public final class CoreSessions implements CoreCalls.Capability {
     private void close(Object client) {
         Object token;
         synchronized (this) {
-            token = tokens.remove(client);
+            token = tokens.remove(CoreCalls.app(client));
         }
         if (token != null) deaths.unwatch(token);
         gone.accept(client);

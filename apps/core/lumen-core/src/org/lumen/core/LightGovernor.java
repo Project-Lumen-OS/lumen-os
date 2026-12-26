@@ -198,7 +198,7 @@ public final class LightGovernor implements CoreCalls.Capability {
     private synchronized Map<String, Object> dim(Object client, int ask) throws Exception {
         Map<String, Object> r = new LinkedHashMap<>();
         if (ask == Integer.MIN_VALUE) throw new IllegalArgumentException("no permille");
-        if ((offHolder != null && !client.equals(offHolder)) || (dimHolder != null && !client.equals(dimHolder))) {
+        if ((offHolder != null && !CoreCalls.sameApp(client, offHolder)) || (dimHolder != null && !CoreCalls.sameApp(client, dimHolder))) {
             r.put(CoreProtocol.KEY_BUSY, true);
             return r;
         }
@@ -276,7 +276,7 @@ public final class LightGovernor implements CoreCalls.Capability {
 
     private synchronized Map<String, Object> off(Object client) throws Exception {
         Map<String, Object> r = new LinkedHashMap<>();
-        if (offHolder != null && !client.equals(offHolder)) {
+        if (offHolder != null && !CoreCalls.sameApp(client, offHolder)) {
             r.put(CoreProtocol.KEY_BUSY, true);
             return r;
         }
@@ -341,7 +341,10 @@ public final class LightGovernor implements CoreCalls.Capability {
         }
     }
 
-    /** The kill switch: a module died, stopped or was removed; what it held comes back at once (at the wake if asleep). */
+    /**
+     * The kill switch: a module died, stopped or was removed; what it held comes back at once (at the wake if asleep). What it took since
+     * then, back with a new process, is a hold of its next life and stays.
+     */
     @Override public synchronized void clientGone(Object client) {
         try {
             if (client.equals(offHolder)) on(client);

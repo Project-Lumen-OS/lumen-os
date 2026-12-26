@@ -88,7 +88,7 @@ public final class DvBlackFamily {
                     Log.w(TAG, "stale flag: " + e);
                 }
             }
-        }, h::post);
+        }, h::postDelayed);
         sCap = cap;
         h.post(() -> {
             try {

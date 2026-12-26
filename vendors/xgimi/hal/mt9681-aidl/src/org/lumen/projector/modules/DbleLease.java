@@ -6,6 +6,8 @@ import java.util.Map;
 import java.util.concurrent.Executor;
 import java.util.function.LongSupplier;
 
+import org.lumen.core.CoreCalls;
+
 /**
  * Lumen Core's "dble" lease of the MT9681 family (the family's module capabilities):
  * the vendor's dynamic black off at runtime while at least one module holds it, back when the LAST holder lets go
@@ -52,13 +54,13 @@ public final class DbleLease {
      */
     public synchronized boolean off(Object client, boolean asOwner) {
         long now = clock.getAsLong();
-        if (owner != null && !owner.equals(client)) {
+        if (owner != null && !CoreCalls.sameApp(owner, client)) {
             holders.remove(client);
             return false;
         }
-        if (asOwner && owner == null) {
+        if (asOwner && !client.equals(owner)) {                      // nobody was, or an earlier life of the same module
             owner = client;
-            holders.keySet().removeIf(c -> !c.equals(client));      // the switchers learn busy at their next call
+            holders.clear();                                         // the switchers learn busy at their next call
         }
         holders.put(client, now);
         if (!off) {
@@ -105,7 +107,4 @@ public final class DbleLease {
 
     /** {@code client} holds DBLE off now. */
     public synchronized boolean holds(Object client) { return holders.containsKey(client); }
-
-    /** The number of holders now. */
-    public synchronized int holders() { return holders.size(); }
 }

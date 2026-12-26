@@ -229,7 +229,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         int ch = c instanceof Integer ? (Integer) c : -1;
         if (ch != 6 && ch != 8) return refused(CHANNELS);
         synchronized (this) {
-            if (holder != null && !holder.equals(client)) return refused(BUSY);
+            if (holder != null && !CoreCalls.sameApp(holder, client)) return refused(BUSY);
             if (steps > 0) return refused(BUSY);              // a bind or unbind runs: nobody waits for the bridge
             steps++;
             binding = client;
@@ -252,7 +252,10 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         Set<Integer> off;
         int fl;
         synchronized (this) {                             // nobody else became the holder since: steps keeps them out
-            if (ch == channels) return info(client);
+            if (ch == channels) {
+                holder = client;                          // the copies of its earlier life are its own now, and stay
+                return info(client);
+            }
             off = new TreeSet<>(dvOff);
             fl = floor;
         }
@@ -417,7 +420,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         r.put(CoreProtocol.KEY_ROUTE, route);
         synchronized (this) {
             r.put(CoreProtocol.KEY_HELD, client.equals(holder));
-            r.put(CoreProtocol.KEY_BUSY, holder != null && !client.equals(holder));
+            r.put(CoreProtocol.KEY_BUSY, holder != null && !CoreCalls.sameApp(client, holder));
             r.put(CoreProtocol.KEY_CHANNELS, holder != null ? channels : 2);
             r.put(CoreProtocol.KEY_PORTS, holder != null ? ints(read()) : new int[0]);
         }
@@ -516,7 +519,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
                 off.add(p);
             }
             synchronized (HdmiAudioCap.this) {
-                if (dvHolder != null && !dvHolder.equals(client)) return refused(BUSY);
+                if (dvHolder != null && !CoreCalls.sameApp(dvHolder, client)) return refused(BUSY);
                 if (steps > 0) return refused(BUSY);
                 if (dvPorts != null && !dvPorts.containsAll(off)) return refused(NO_DV);
                 steps++;
@@ -526,7 +529,10 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
                 synchronized (io) {
                     int ch, fl;
                     synchronized (HdmiAudioCap.this) {
-                        if (off.equals(dvOff)) return dvInfo(client);
+                        if (off.equals(dvOff)) {
+                            dvHolder = off.isEmpty() ? null : client;      // as the PCM layer of an earlier life
+                            return dvInfo(client);
+                        }
                         ch = channels;
                         fl = floor;
                     }
@@ -623,7 +629,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
             r.put(CoreProtocol.KEY_OFF, ints(dvOff));
             r.put(CoreProtocol.KEY_PORT, shown);
             r.put(CoreProtocol.KEY_HELD, client.equals(dvHolder));
-            r.put(CoreProtocol.KEY_BUSY, dvHolder != null && !client.equals(dvHolder));
+            r.put(CoreProtocol.KEY_BUSY, dvHolder != null && !CoreCalls.sameApp(client, dvHolder));
         }
         return r;
     }
