@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.WindowManager;
 
 import org.lumen.projector.Hal;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.power.LampLevel;
 import org.lumen.projector.power.LampLoan;
 import org.lumen.projector.power.LevelLoan;
@@ -69,6 +70,7 @@ public final class AmbientLight extends Panel {
     public static void open(Context ctx) {
         Context app = ctx.getApplicationContext();
         if (sOpen != null) return;
+        Screensaver.end("ambient light");                                // the light goes down from the level of the user
         AmbientLight p = new AmbientLight(app);
         p.color = AmbientChoice.colorIndex(app);
         p.mode = AmbientChoice.modeIndex(app);
@@ -85,7 +87,9 @@ public final class AmbientLight extends Panel {
     /** The light window is shown: its next colour (the remote's shortcut key). Main thread. */
     public static void nextColorShown() {
         AmbientLight p = sOpen;
-        if (p != null && p.view != null) p.view.nextColor();
+        if (p == null || p.view == null) return;
+        p.view.nextColor();
+        p.colorChosen();
     }
 
     /** Closes the ambient light if it is shown (the speaker mode, a HOME press). Main thread. */
@@ -206,8 +210,13 @@ public final class AmbientLight extends Panel {
     @Override
     protected boolean onKeyEvent(KeyEvent ev) {
         boolean used = view != null && view.onKey(ev);
-        if (used && LAMP.out() && view.color() != AmbientChoice.NONE) LAMP.giveBack(prefs(app), "color");   // left "None" with UP / DOWN
+        if (used) colorChosen();
         return used;
+    }
+
+    /** From "None" to a colour: it needs the lamp. */
+    private void colorChosen() {
+        if (LAMP.out() && view.color() != AmbientChoice.NONE) LAMP.giveBack(prefs(app), "color");
     }
 
     private static SharedPreferences prefs(Context c) { return AmbientChoice.prefs(c); }

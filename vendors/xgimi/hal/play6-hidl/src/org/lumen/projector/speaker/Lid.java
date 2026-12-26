@@ -6,6 +6,7 @@ import android.util.Log;
 
 import org.lumen.projector.Hal;
 import org.lumen.projector.ambient.AmbientLight;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.lens.LensMode;
 import org.lumen.system.FirstSetup;
 
@@ -60,6 +61,7 @@ public final class Lid {
     private static void closed(Context app) {
         sClosed = true;
         Log.i(TAG, "projector closed (ambient speaker)");
+        Screensaver.end("projector closed");                     // the brightness that is read next is the user's
         Hal.run((g, g2) -> {
             try { sLevel = g.getLampLevel(); Log.i(TAG, "closed: 177 brightness " + sLevel); }
             catch (Throwable t) { sLevel = -1; }

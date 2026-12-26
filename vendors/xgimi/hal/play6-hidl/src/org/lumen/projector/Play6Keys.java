@@ -50,10 +50,7 @@ final class Play6Keys implements KeyActions {
     /** The remote's shortcut key (scancode 184), as the stock has it by default: the ambient speaker, then its next colour. */
     @Override public boolean isShortcut(KeyEvent ev) { return SpeakerMode.isShortcutKey(ev); }
 
-    @Override public void shortcut(Context c) {
-        Screensaver.end("shortcut key");                    // it lowers the light itself: from the level of the user
-        SpeakerMode.shortcutKey(c);
-    }
+    @Override public void shortcut(Context c) { SpeakerMode.shortcutKey(c); }
 
     /** The user's own switch: Android's stays on (dream.IdleOwner). */
     @Override public boolean screensaver(Context c) { return DreamSettings.isEnabled(c); }

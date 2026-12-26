@@ -4,6 +4,7 @@ package org.lumen.projector;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import android.content.Intent;
 import android.provider.Settings;
 
 import java.util.ArrayList;
@@ -13,13 +14,15 @@ import org.junit.After;
 import org.junit.Test;
 import org.lumen.projector.ambient.AmbientChoice;
 import org.lumen.projector.ambient.AmbientLight;
+import org.lumen.projector.dream.LoanedLight;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.speaker.Lid;
 import org.lumen.projector.speaker.SpeakerMode;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.testkit.AppProcess;
 import org.robolectric.util.ReflectionHelpers;
 
-/** The ambient light and the closed projector: the lamp comes back also after the end of the app, and a lid that is open again starts nothing. */
+/** The ambient light and the closed projector: the lamp and the brightness come back, also after the end of the app, and a lid that is open again starts nothing. */
 public final class Play6LightModesTest extends Play6Session {
     private static final AppProcess PROCESS = new AppProcess(AmbientLight.class, SpeakerMode.class, Lid.class, OverlayHost.class);
 
@@ -73,6 +76,33 @@ public final class Play6LightModesTest extends Play6Session {
         startApp();
         run(20_000);
         assertThat(lamp()).isEmpty();
+    }
+
+    /** The key of the remote, not only UP and DOWN: with the lamp out nobody would see the colour. */
+    @Test public void theNextColourLightsTheLamp() {
+        withoutAColour();
+        SpeakerMode.shortcutKey(app);
+        run(1_000);
+        assertThat(lamp()).containsExactly("195(1)");
+    }
+
+    /** Closed during a screensaver, whose lower light is nobody's choice: it would be the brightness of the user from then on. */
+    @Test public void theBrightnessOfTheUserOutlivesALidThatIsClosedInAScreensaver() {
+        theSetupIsOver();
+        Vendor.keeps(176, 177);
+        Vendor.ANSWERS.put("177", 8);
+        ReflectionHelpers.setStaticField(Screensaver.class, "sApp", null);                // the process is new
+        Screensaver.install(app, new LoanedLight(app));
+        AmbientChoice.setLevel(app, 5);
+        app.sendBroadcast(new Intent(Intent.ACTION_DREAMING_STARTED));
+        run(1_000);
+        assertThat(Vendor.answer("177")).isEqualTo(2);
+        lid(1);
+        run(1_000);
+        assertThat(Vendor.answer("177")).isEqualTo(5);
+        lid(0);
+        run(5_000);
+        assertThat(Vendor.answer("177")).isEqualTo(8);
     }
 
     private void theSetupIsOver() {

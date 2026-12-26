@@ -28,6 +28,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.ambient.AmbientChoice;
 import org.lumen.projector.ambient.AmbientLight;
 import org.lumen.projector.ambient.AmbientView;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.power.LampLoan;
 import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.ui.Notify;
@@ -114,11 +115,6 @@ public final class SpeakerMode extends Panel {
         return v == LIGHT_AMBIENT ? LIGHT_AMBIENT : LIGHT_OFF;
     }
 
-    public static void setLight(Context c, int v) {
-        prefs(c).edit().putInt(K_LIGHT, v == LIGHT_AMBIENT ? LIGHT_AMBIENT : LIGHT_OFF).apply();
-        Log.i(TAG, "light while playing: " + (v == LIGHT_AMBIENT ? "ambient" : "off"));
-    }
-
     private static SharedPreferences prefs(Context c) { return LampLoan.file(c, PREFS); }
 
     /**
@@ -162,19 +158,13 @@ public final class SpeakerMode extends Panel {
         open(ctx, false, null);
     }
 
-    /**
-     * Main thread, Lumen 1.0.6: the one "Ambient speaker" mode of the quick panel tile, as stock (stock has no night
-     * light of its own: its ambient speaker is the coloured light plus the Bluetooth speaker, stock analysis 2026-10-24).
-     * The light at once, as when the projector is closed, and a phone can connect as to a speaker; colour "None" =
-     * the picture off. Without the image's A2DP sink role: the light alone.
-     */
+    /** The remote's shortcut key (devices/g0058/image/Vendor_000d_Product_3841.diff: scancode 184 sent as TV_SATELLITE_SERVICE). */
+    public static boolean isShortcutKey(android.view.KeyEvent ev) { return ev != null && ev.getScanCode() == 184; }
+
     /**
      * Main thread, the remote's shortcut key (stock "ambient light switch", the Play 6 default): the mode is on with its
      * light: the next colour (as UP in the mode); otherwise the ambient speaker starts.
      */
-    /** The remote's shortcut key (devices/g0058/image/Vendor_000d_Product_3841.diff: scancode 184 sent as TV_SATELLITE_SERVICE). */
-    public static boolean isShortcutKey(android.view.KeyEvent ev) { return ev != null && ev.getScanCode() == 184; }
-
     public static void shortcutKey(Context ctx) {
         SpeakerMode cur = sActive;
         if (cur != null && cur.ambient != null) { cur.ambient.nextColor(); return; }
@@ -183,6 +173,11 @@ public final class SpeakerMode extends Panel {
         openAmbient(ctx);
     }
 
+    /**
+     * Main thread: the "Ambient speaker" of the quick panel, as stock, whose ambient speaker is the coloured light and the Bluetooth speaker in one.
+     * The light at once, as when the projector is closed, and a phone can connect as to a speaker; colour "None" =
+     * the picture off. Without the image's A2DP sink role: the light alone.
+     */
     public static void openAmbient(Context ctx) {
         Context app = ctx.getApplicationContext();
         if (sActive != null || AmbientLight.isOpen()) return;
@@ -225,6 +220,7 @@ public final class SpeakerMode extends Panel {
         if (sActive != null) return null;
         if (!supported()) { Log.w(TAG, "not supported by this image"); return null; }
         if (!Hal.isGateOpen()) { Ui.toast(app, R.string.toast_not_ready); return null; }
+        Screensaver.end("speaker mode");                                 // its light goes down from the level of the user
         SpeakerMode p = new SpeakerMode(app, lid);
         p.lidLight = lid;
         p.firstPhone = phone;
