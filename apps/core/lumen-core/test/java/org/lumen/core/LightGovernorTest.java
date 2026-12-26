@@ -402,6 +402,21 @@ public final class LightGovernorTest {
         assertThat(marks.owed(LightGovernor.OFF)).isFalse();
     }
 
+    /** Android may say twice that it woke, and the second word may come out of the queue in the middle of the next night. */
+    @Test void aSecondWordOfTheSameWakeEndsNoNewerSleep() throws Exception {
+        g.sleep();
+        Runnable first = g.waking(), second = g.waking();
+        first.run();
+        call(A, "off", null);
+        g.sleep();
+        second.run();
+        assertThat(hal.calls).containsExactly("off");
+        g.waking().run();
+        g.waking().run();                                      // awake already, and it stays awake
+        assertThat(hal.calls).containsExactly("off", "on").inOrder();
+        assertThat(call(B, "dim", 300).get(CoreProtocol.KEY_PERMILLE)).isEqualTo(300);
+    }
+
     @Test void aSourceChangeTakesEverythingBackAndTellsModules() throws Exception {
         call(A, "dim", 300);
         long seq = events.seq();
