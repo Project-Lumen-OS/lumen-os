@@ -70,7 +70,6 @@ public final class Events {
         hear("file", i -> mContent.loadSoon(false), Intent.ACTION_MEDIA_MOUNTED, Intent.ACTION_MEDIA_UNMOUNTED, Intent.ACTION_MEDIA_REMOVED);
         // the updater's nudge (only holders of its OTA_STATE permission receive it): read its state again
         hear(null, i -> mUpdate.refresh(), ProjectorBridge.ACTION_UPDATE_STATE);
-        mUpdate.refresh();
         mApp.setHomeListener(() -> mContent.loadSoon(false));
         // a cable in or out, a device asleep
         mPorts = HdmiPorts.watch(mContext, mMain, () -> mContent.loadSoon(false));
@@ -96,10 +95,11 @@ public final class Events {
         mPorts = null;
     }
 
-    /** Continue watching and the battery. Their providers are not direct boot aware: heard after the unlock only, which calls this again. */
+    /** The update that waits, Continue watching and the battery. Nobody tells of them before the unlock, which calls this again. */
     public void unlocked() {
         if (mUnlockedHeard || !mApp.gate().unlocked()) return;
         mUnlockedHeard = true;
+        mUpdate.refresh();
         observe(TvContract.WatchNextPrograms.CONTENT_URI, true, () -> mContent.loadSoon(false));
         // the projector app of a projector with a battery of its own tells of it, after the unlock too. The others have nobody to ask
         if (!ProjectorBridge.hasDeviceState(mContext)) return;

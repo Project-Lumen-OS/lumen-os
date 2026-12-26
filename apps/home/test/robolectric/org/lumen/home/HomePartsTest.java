@@ -20,6 +20,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.home.model.BootGate;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.ui.LumenTheme;
@@ -97,6 +98,19 @@ public final class HomePartsTest {
         assertWithMessage("just after a key").that(home.dump().get("lumen.words")).isEqualTo(first);
         home.pass(8_000);
         assertWithMessage("nobody does anything").that(home.dump().get("lumen.words")).isNotEqualTo(first);
+    }
+
+    /** After a start Home shows its last screen, and the user is unlocked behind it. An update that waits is on it from then on, not only when Home is opened again. */
+    @Test public void anUpdateThatWaitsAtTheStart() {
+        home.apps(3).open();
+        home.leave();
+        BootGate gate = new BootGate(false, (step, t) -> { throw new AssertionError(step, t); });
+        ReflectionHelpers.setField(home.app, "mGate", gate);
+        home.update("available", "9.9").open();
+        assertThat(home.dump().get("lumen.status")).contains("update=-");
+        gate.unlock();
+        home.pass(1_000);
+        assertThat(home.dump().get("lumen.status")).contains("update=update_chip 9.9");
     }
 
     /** A of a gamepad is OK everywhere, in the side panel too. */
