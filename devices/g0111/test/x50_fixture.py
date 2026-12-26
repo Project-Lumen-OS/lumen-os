@@ -11,9 +11,10 @@ mode= / need= options) with the fake files' hashes.
         for every alt=<firmware>:<sha256> option FILES_DIR/<path>.alt.<firmware>, that firmware's fake copy (its
         sha256 in the test allow-list), and FILES_DIR/<path>.alt = the copy of the line's first alt= firmware
     x50_fixture.py tar FILES_DIR ALLOW OUT_IMG [--set ID] [--corrupt PATH] [--drop PATH] [--symlink PATH]
-                   [--sparse PATH] [--dotdot NAME] [--big PATH] [--alt PATH[,PATH]]
+                   [--sparse PATH] [--dotdot NAME] [--big PATH [--mib N]] [--alt PATH[,PATH]]
         the lumen_blobs partition image the installer makes for the X50 (ustar, MANIFEST + files, padded to 16 MiB);
         the crafted ones of blobs_fixture.py, --big PATH: that member is 9 MiB (more than the X50 maxf),
+        or --mib N,
         --alt: those members are the alt= firmware's copies (<path>.alt, or <path>.alt.<FW> with --altfw FW)
     x50_fixture.py stock FILES_DIR ALLOW OUT_DIR ROOT [--drop PATH] [--corrupt PATH] [--symlink PATH] [--no-apex]
                    [--alt PATH[,PATH]] [--altfw FW]
@@ -145,7 +146,7 @@ def main(a):
             files = os.path.join(tmp, "f")
             if "--big" in opt:
                 with open(os.path.join(files, opt["--big"]), "wb") as f:
-                    f.write(b"b" * (9 << 20))
+                    f.write(b"b" * (int(opt.get("--mib", 9)) << 20))
             for rel in (opt.get("--alt") or "").split(","):
                 if rel:
                     asuf = ".alt" + ("." + opt["--altfw"] if opt.get("--altfw") else "")

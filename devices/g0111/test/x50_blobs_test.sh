@@ -180,7 +180,7 @@ cases() {
     begin ok; run
     expect_prop sys.lumen.blobs ok; expect_prop sys.lumen.blobs.set "$SET"; expect_prop sys.lumen.nui ok
     expect_bound 11; expect_all_bound_but
-    expect_log "ok: 11 files of set $SET bound"
+    expect_log "^x50_blobs: ok: 11 files of set $SET bound"   # under the tag of this line, by which a problem report is read
     grep -q "^u:object_r:nativeui_main_exec:s0 .*/x/$NUI$" "$T/chcon.log" || fail "nativeui is not nativeui_main_exec"
     grep -q "^u:object_r:system_lib_file:s0 .*/x/$LIB$" "$T/chcon.log" || fail "the gmpf ndk library is not system_lib_file"
     grep -q "^u:object_r:system_file:s0 .*audio_policy_configuration.xml$" "$T/chcon.log" || fail "the xml is not system_file"
@@ -356,6 +356,12 @@ cases() {
     begin big_member --big "$NUI"; run
     expect_prop sys.lumen.blobs "bad:entry"; expect_prop sys.lumen.nui "bad:entry"; expect_bound 0
     expect_log "bad:entry: $NUI"; expect_fifos_gone
+    end
+  fi
+  if want large_member; then
+    # 5 MiB is too large for the other models and not for this line: only the digest refuses it, and the other files are bound
+    begin large_member --big lib64/libcodec2_soft_common.so --mib 5; run
+    expect_prop sys.lumen.blobs partial; expect_prop sys.lumen.nui ok; expect_all_bound_but lib64/libcodec2_soft_common.so
     end
   fi
   if want bad_tar; then
