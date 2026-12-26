@@ -72,7 +72,7 @@ class HaltTest {
         assertThat(said.first()).isEqualTo("/data is still in use 24 tenths of a second after vold")
         assertThat(said).containsAtLeast("/data is held by gmpf_main (${open.pid()}): open /data/vendor/tmp/nuififo", "/data is held by player (${mapped.pid()}): mapped /data/app/x/base.apk",
             "/data is held by server (${stands.pid()}): cwd /data", "ended gmpf_main (${open.pid()})", "ended player (${mapped.pid()})", "ended server (${stands.pid()})")
-        assertThat(said.last()).startsWith("/data is free, ")
+        assertThat(said.last()).isEqualTo("/data is free, 2 tenths of a second after the first look")
         assertThat(said.joinToString()).doesNotContain("lights")
         for (one in listOf(open, mapped, stands)) assertThat(ended(one)).isTrue()
     }

@@ -1106,15 +1106,15 @@ halt_end() {
   done
 }
 halt() {
-  t=0 gone=0
+  t=0 gone=0 look=
   while [ "$t" -lt "$HALT_STEPS" ]; do
     if ! halt_mounted; then
-      [ "$gone" -le "$HALT_WAIT" ] || halt_say "/data is free, $(((gone - HALT_WAIT) * 2)) tenths of a second after the first look"
+      [ -z "$look" ] || halt_say "/data is free, $(((t - look) * 2)) tenths of a second after the first look"
       exit 0
     fi
     if [ "$gone" -gt 0 ] || ! pidof vold > /dev/null; then gone=$((gone + 1)); fi
     case "$gone" in
-      "$HALT_WAIT") halt_say "/data is still in use $((HALT_WAIT * 2)) tenths of a second after vold"; halt_holders; halt_end ;;
+      "$HALT_WAIT") look=$t; halt_say "/data is still in use $((HALT_WAIT * 2)) tenths of a second after vold"; halt_holders; halt_end ;;
       "$HALT_AGAIN") halt_say "/data is still in use"; halt_holders ;;
     esac
     sleep 0.2
