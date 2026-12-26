@@ -1,7 +1,9 @@
 # lumen-testkit
 
 Host-test helpers that several modules share. `src` has `Recorded` for plain Java: it compares a text with the one that lies beside the tests
-(the menu of every model, a walk with the remote through Lumen Home and through Files).
+(the menu of every model, a walk with the remote through Lumen Home and through Files). `Orders` plays a scene with several threads once for
+every order in which they can go on, for a class whose answers come later (docs/TESTING.md, "Threads and time"). A module has both with
+`sourceSets["test"].java.srcDir(lumen.core("lumen-testkit").resolve("src"))`.
 
 `robolectric/` holds the shadows that Robolectric tests share (docs/TESTING.md): `NamedResources` answers for the ids of the
 generated `R` classes with their names, and with a picture that the test gives (`NamedResources.picture`), `AppTexts` reads the

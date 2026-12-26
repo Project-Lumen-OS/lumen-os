@@ -90,6 +90,9 @@ A test must give the same answer on a computer that is slow or busy.
 - A test over real downloads or sockets calls `AppProcess.threadsRun()` first, and its threads run by themselves.
 - A thread without a looper (`new Thread`, an executor) always runs by itself. Wait for its end, or for a task of your own
   behind its last one, never for some milliseconds.
+- A class that asks something and gets the answer later is wrong in one order of ten, and a test that answers at once never meets that
+  one. `Orders` of the testkit plays a scene once for every order in which its threads can go on, and names the one that breaks
+  the rule. The class takes its threads from outside for that (`FeatureStore.Threads`, `FeatureStoreOrdersTest`).
 - Real time is only a limit that ends a hang: a minute, not a second. Ask whether something has happened, not how fast. A budget
   counts the work of the thread (`ThreadMXBean.getCurrentThreadCpuTime`), not the time on the clock.
 - A test that hangs ends after five minutes. JUnit 5 ends it alone. For Robolectric `Hangs` of the testkit ends the JVM, and its
