@@ -15,12 +15,12 @@ import org.lumen.ci.releasepick.ModelStock
 import org.lumen.ci.releasepick.StableVersion
 import org.lumen.ci.releasepick.StartSource
 import org.lumen.ci.sourcesOf
-import org.lumen.imageplan.Mark
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Profile
-import org.lumen.imageplan.ReleaseVersion
 import org.lumen.models.Boundary
 import org.lumen.models.Decision
+import org.lumen.models.Mark
+import org.lumen.models.ReleaseVersion
 import org.lumen.models.Verdict
 
 private lateinit var source: Path

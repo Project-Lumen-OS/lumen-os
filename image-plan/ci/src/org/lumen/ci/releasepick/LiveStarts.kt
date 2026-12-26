@@ -10,10 +10,10 @@ import java.time.format.ResolverStyle
 import java.util.Locale
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Registry
-import org.lumen.imageplan.ReleaseVersion
 import org.lumen.imageplan.atRow
 import org.lumen.imageplan.imageanswers.RecordVersion
 import org.lumen.models.Decision
+import org.lumen.models.ReleaseVersion
 
 /** A projector with two slots can try Lumen OS and start its stock again. One with a single slot has no trial, and a computer installs it. */
 internal val Profile.hasTrial get() = capabilities.slots != "single"

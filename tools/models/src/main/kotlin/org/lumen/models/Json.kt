@@ -1,10 +1,20 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.imageplan
+package org.lumen.models
 
 /** A value of a JSON text. Two are equal if they say the same, in whatever order of the keys. */
-internal sealed interface Json {
+sealed interface Json {
     /** Keeps the order of the text. */
-    data class Table(val of: Map<String, Json>) : Json
+    data class Table(val of: Map<String, Json>) : Json {
+        operator fun get(key: String): Json? = of[key]
+        fun text(key: String): String = (of[key] as? Text ?: wrong(key, "text")).of
+        fun number(key: String): Long = (of[key] as? Word)?.of?.toLongOrNull() ?: wrong(key, "number")
+        fun flag(key: String): Boolean = (of[key] as? Word)?.of?.toBooleanStrictOrNull() ?: wrong(key, "true or false")
+        fun table(key: String): Table = of[key] as? Table ?: wrong(key, "table")
+        fun row(key: String): List<Json> = (of[key] as? Row ?: wrong(key, "list")).of
+        /** The same with another value for [key], in its place or at the end. */
+        fun with(key: String, value: Any?): Table = Table(of + (key to of(value)))
+        private fun wrong(key: String, what: String): Nothing = throw IllegalArgumentException("$key is no $what but ${of[key]?.line() ?: "missing"}")
+    }
     data class Row(val of: List<Json>) : Json
     data class Text(val of: String) : Json
 
@@ -13,6 +23,15 @@ internal sealed interface Json {
 
     /** On one line, byte for byte as json.dumps of Python writes it with ensure_ascii off. */
     fun line(): String = StringBuilder().also { write(it) }.toString()
+
+    /** On many lines, each level [indent] signs further in, byte for byte as json.dumps writes it: what the channels of the updates have, and the lists of Lumen OS Live. */
+    fun pretty(indent: Int): String = pretty(" ".repeat(indent), "\n")
+
+    private fun pretty(step: String, end: String): String = when {
+        this is Table && of.isNotEmpty() -> of.entries.joinToString(",", "{", "$end}") { (key, value) -> "$end$step${Text(key).line()}: ${value.pretty(step, end + step)}" }
+        this is Row && of.isNotEmpty() -> of.joinToString(",", "[", "$end]") { "$end$step${it.pretty(step, end + step)}" }
+        else -> line()
+    }
 
     private fun write(out: StringBuilder) {
         when (this) {
@@ -46,6 +65,17 @@ internal sealed interface Json {
             out.append('"')
             for (c in text) out.append(short[c] ?: if (c < ' ') "\\u%04x".format(c.code) else "$c")
             out.append('"')
+        }
+
+        fun table(vararg pairs: Pair<String, Any?>): Table = Table(pairs.associate { (key, value) -> key to of(value) })
+
+        /** A value of Kotlin. */
+        fun of(value: Any?): Json = when (value) {
+            is Json -> value
+            is String -> Text(value)
+            is Boolean, is Int, is Long, null -> Word("$value")
+            is Iterable<*> -> Row(value.map(::of))
+            else -> throw IllegalArgumentException("no value of JSON: $value")
         }
 
         /** Refuses a key that is there twice and a number that json.dumps would write in another way. */

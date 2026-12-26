@@ -4,9 +4,9 @@ package org.lumen.imageplan.imagepolicy
 import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.PatternSyntaxException
 import kotlin.text.RegexOption.IGNORE_CASE
-import org.lumen.imageplan.ReleaseVersion
-import org.lumen.imageplan.VersionCode
 import org.lumen.imageplan.digest
+import org.lumen.models.ReleaseVersion
+import org.lumen.models.VersionCode
 
 /** A table of the policy that nobody can read, or that says something without a meaning. */
 internal class PolicyRefused(where: String) : IllegalArgumentException("BLOCKED: image policy: $where")

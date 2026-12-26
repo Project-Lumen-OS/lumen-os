@@ -1,10 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.imageplan
+package org.lumen.models
 
 enum class Mark { BETA, RC }
 
 /** The version of a release: three numbers, and a mark with its number if something comes before the release itself. */
-data class ReleaseVersion(val major: Int, val minor: Int, val patch: Int, val mark: Mark?, val number: Int) {
+data class ReleaseVersion(val major: Int, val minor: Int, val patch: Int, val mark: Mark?, val number: Int) : Comparable<ReleaseVersion> {
+    /** Without the mark. */
+    val base: String get() = "$major.$minor.$patch"
+
+    /** A beta comes before a candidate, and both before the release itself. */
+    override fun compareTo(other: ReleaseVersion): Int = compareValuesBy(this, other, { it.major }, { it.minor }, { it.patch }, { it.mark?.ordinal ?: Mark.entries.size }, { it.number })
+    override fun toString(): String = if (mark == null) base else "$base-${mark.name.lowercase()}$number"
+
     companion object {
         private val form = Regex("([0-9]{1,3})[.]([0-9]{1,2})[.]([0-9]{1,2})(?:-(beta|rc)([1-9][0-9]?))?")
 

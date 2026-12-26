@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.imageanswers
 
-import org.lumen.imageplan.ReleaseVersion
-import org.lumen.imageplan.VersionCode
+import org.lumen.models.ReleaseVersion
+import org.lumen.models.VersionCode
 
 /**
  * The rules for the version of a release: which names there are, and which of them a model can have. An image has one inside only if `candidates` of its model in

@@ -12,6 +12,7 @@ import org.lumen.models.Boundary
 import org.lumen.models.Decision
 import org.lumen.models.Toml
 import org.lumen.models.TomlValue
+import org.lumen.models.VersionCode
 import org.lumen.models.words
 
 internal fun reviewed(path: Path, label: String, pin: String): String {

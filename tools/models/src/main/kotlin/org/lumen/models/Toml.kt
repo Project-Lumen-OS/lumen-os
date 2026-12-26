@@ -9,28 +9,30 @@ private val blanks = Regex("\\s+")
 /** The words of [text], whatever blanks stand between them. Many keys have a list in this form. */
 fun words(text: String): List<String> = text.split(blanks).filter { it.isNotEmpty() }
 
-/** One value of the TOML subset: a literal string or an array of strings. */
+/** One value of the TOML subset: a string or an array of strings. */
 sealed interface TomlValue {
     data class Str(val value: String) : TomlValue
     data class Strings(val items: List<String>) : TomlValue
 }
 
-/** [top] holds the keys before the first table, [tables] each `[name]` table in file order. */
-class TomlDoc(val top: Map<String, TomlValue>, val tables: Map<String, Map<String, TomlValue>>)
+/** [top] holds the keys before the first table, [tables] each `[name]` table in file order, and [rows] every `[[name]]` in the order of the file. */
+class TomlDoc(val top: Map<String, TomlValue>, val tables: Map<String, Map<String, TomlValue>>, val rows: Map<String, List<Map<String, TomlValue>>>)
 
 /**
  * The subset of TOML the model files of the tree are written in (devices/<code>/model.toml and the family files
- * vendors/<vendor>/<axis>/<family>/<family>.toml): comments, `[table]` headers, bare or 'literal' keys, 'literal'
- * strings and arrays of 'literal' strings, which may go over several lines with a comment behind each. Anything
+ * vendors/<vendor>/<axis>/<family>/<family>.toml), and changes/notes.toml: comments, `[table]` and `[[row]]` headers, bare or quoted keys, strings
+ * in single quotes, or in double ones if nothing in them is escaped, and arrays of strings, which may go over several lines with a comment behind each. Anything
  * else is refused with its line, never skipped: a descriptor read half would plan the wrong image. Key order is file order.
  */
 object Toml {
     private val BARE = Regex("[A-Za-z0-9_-]+")
-    private val HEADER = Regex("\\[([A-Za-z0-9_-]+)\\]\\s*(#.*)?")
+    private val HEADER = Regex("(?:\\[([A-Za-z0-9_-]+)\\]|\\[\\[([A-Za-z0-9_-]+)\\]\\])\\s*(#.*)?")
 
-    fun parse(text: String, path: String): TomlDoc {
+    /** [lists] says that the reader of the text knows [TomlDoc.rows]. For everybody else such a header is one outside the subset. */
+    fun parse(text: String, path: String, lists: Boolean = false): TomlDoc {
         val top = LinkedHashMap<String, TomlValue>()
         val tables = LinkedHashMap<String, LinkedHashMap<String, TomlValue>>()
+        val rows = LinkedHashMap<String, MutableList<Map<String, TomlValue>>>()
         var current: LinkedHashMap<String, TomlValue> = top
         val lines = text.split('\n')
         var next = 0
@@ -39,11 +41,10 @@ object Toml {
             val where = "$path:$next"
             if (line.isEmpty() || line.startsWith("#")) continue
             if (line.startsWith("[")) {
-                val m = HEADER.matchEntire(line) ?: throw TomlException("$where: a table header outside the subset: $line")
-                val name = m.groupValues[1]
-                if (name in tables) throw TomlException("$where: table [$name] twice")
+                val (name, row) = HEADER.matchEntire(line)?.takeIf { lists || it.groupValues[1].isNotEmpty() }?.destructured ?: throw TomlException("$where: a table header outside the subset: $line")
                 current = LinkedHashMap()
-                tables[name] = current
+                if (row.isNotEmpty()) rows.getOrPut(row, ::mutableListOf) += current
+                else if (tables.put(name, current) != null) throw TomlException("$where: table [$name] twice")
                 continue
             }
             val cur = Cursor(line, where) { lines.getOrNull(next)?.trim()?.also { next++ } }
@@ -57,7 +58,7 @@ object Toml {
             if (key in current) throw TomlException("$where: key $key twice")
             current[key] = value
         }
-        return TomlDoc(top, tables)
+        return TomlDoc(top, tables, rows)
     }
 
     /** [more] gives the line below, for an array that is not closed yet. */
@@ -76,17 +77,21 @@ object Toml {
             i++
         }
 
-        fun literal(): String {
-            expect('\'')
-            val end = s.indexOf('\'', i)
-            if (end < 0) throw TomlException("$where: a literal string is not closed")
-            val v = s.substring(i, end)
+        private fun quoted() = !atEnd() && (peek() == '\'' || peek() == '"')
+
+        fun string(): String {
+            if (!quoted()) throw TomlException("$where: expected a string at column ${i + 1}")
+            val quote = peek()
+            val end = s.indexOf(quote, i + 1)
+            if (end < 0) throw TomlException("$where: a string is not closed")
+            val v = s.substring(i + 1, end)
+            if (quote == '"' && '\\' in v) throw TomlException("$where: an escaped sign, which only a string in single quotes can have as it is")
             i = end + 1
             return v
         }
 
         fun key(): String {
-            if (!atEnd() && peek() == '\'') return literal()
+            if (quoted()) return string()
             val m = BARE.matchAt(s, i) ?: throw TomlException("$where: a key outside the subset: $s")
             i += m.value.length
             return m.value
@@ -95,9 +100,9 @@ object Toml {
         fun value(): TomlValue {
             if (atEnd()) throw TomlException("$where: no value")
             return when (peek()) {
-                '\'' -> TomlValue.Str(literal())
+                '\'', '"' -> TomlValue.Str(string())
                 '[' -> stringArray()
-                else -> throw TomlException("$where: a value outside the subset (literal strings only): ${rest()}")
+                else -> throw TomlException("$where: a value outside the subset (strings only): ${rest()}")
             }
         }
 
@@ -106,7 +111,7 @@ object Toml {
             val items = ArrayList<String>()
             skipLines()
             while (peek() != ']') {
-                items.add(literal())
+                items.add(string())
                 skipLines()
                 if (peek() != ',') break
                 i++

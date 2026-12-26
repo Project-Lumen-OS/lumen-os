@@ -4,10 +4,10 @@ package org.lumen.ci.imagerun
 import java.nio.file.Path
 import org.lumen.ci.releasepick.StableVersion
 import org.lumen.ci.releasepick.codeOf
-import org.lumen.imageplan.Mark
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Registry
 import org.lumen.imageplan.imageanswers.RecordVersion
+import org.lumen.models.Mark
 
 /**
  * One version of a model as GitHub has it, see tools/release/known.py. A release is for all stocks of its model. One that is not [out] any more was withdrawn or

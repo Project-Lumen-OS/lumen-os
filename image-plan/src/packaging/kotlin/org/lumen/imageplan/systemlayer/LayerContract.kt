@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.systemlayer
 
-import org.lumen.imageplan.Mark
-import org.lumen.imageplan.ReleaseVersion
-import org.lumen.imageplan.VersionCode
 import org.lumen.imageplan.systemlayer.LayerIssue.CONTRACT
+import org.lumen.models.Mark
+import org.lumen.models.ReleaseVersion
+import org.lumen.models.VersionCode
 
 /** What one row needs before it can run: its [inputs], the [terms] that need a value, the files that it reads as the [base] has them, and the ones of the [tree] that the rows before it left. */
 internal class LayerNeeds(val inputs: List<LayerInput>, val terms: Set<LayerTerm>, val base: Set<String>, val tree: Set<String>)

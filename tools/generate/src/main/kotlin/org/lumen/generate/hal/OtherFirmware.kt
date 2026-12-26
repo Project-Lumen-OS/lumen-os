@@ -4,8 +4,8 @@ package org.lumen.generate.hal
 import org.lumen.generate.LICENCE
 import org.lumen.generate.Refused
 import org.lumen.generate.Tree
-import org.lumen.imageplan.Json
 import org.lumen.imageplan.ProjectorMenu
+import org.lumen.models.Json
 
 /**
  * The calls of an app on a firmware that numbers them in another way. The projectors with the HIDL interface gmpf send the same calls, and a build of the vendor may give every one of them another

@@ -7,7 +7,9 @@ import org.lumen.imageplan.imageanswers.RecordVersion
 import org.lumen.models.Beta
 import org.lumen.models.Boundary
 import org.lumen.models.Decision
+import org.lumen.models.ReleaseVersion
 import org.lumen.models.Verdict
+import org.lumen.models.VersionCode
 
 internal fun Planner.liveChecks() {
     val models = registry.profiles.values

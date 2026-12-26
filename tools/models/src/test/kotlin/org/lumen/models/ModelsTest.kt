@@ -92,9 +92,17 @@ class ModelsTest {
         fun items(text: String) = Toml.parse("a = $text\nb = 'c'\n", "t").run { assertThat(top["b"]).isEqualTo(TomlValue.Str("c")); (top["a"] as TomlValue.Strings).items }
         assertThat(items("[]") + items("[ ]") + items("['x', 'y',]")).containsExactly("x", "y").inOrder()
         assertThat(items("[   # why\n  'x',   # one\n\n  # none\n  'y'\n]   # done")).containsExactly("x", "y").inOrder()
-        for ((text, wrong) in listOf("['x'" to "an array is not closed", "['x' 'y']" to "expected ']'", "[\n 'x',\n y ]" to "expected '''", "\"x\"" to "a value outside the subset", "'x" to "a literal string is not closed", "'x' y" to "text after the value"))
+        for ((text, wrong) in listOf("['x'" to "an array is not closed", "['x' 'y']" to "expected ']'", "[\n 'x',\n y ]" to "expected a string", "x" to "a value outside the subset", "'x" to "a string is not closed", "\"a\\\\nb\"" to "an escaped sign", "'x' y" to "text after the value"))
             assertThat(refusal { Toml.parse("a = $text\n", "t") }).apply { startsWith("t:1: "); contains(wrong) }
         for ((text, wrong) in listOf("a = 'x'\na = 'y'\n" to "t:2: key a twice", "[a]\n[a]\n" to "t:2: table [a] twice", "[a.b]\n" to "t:1: a table header outside the subset: [a.b]", "a\n" to "t:1: expected '=' at column 2"))
             assertThat(refusal { Toml.parse(text, "t") }).isEqualTo(wrong)
+    }
+
+    @Test fun `only a reader that knows lists of tables gets them`() {
+        val text = "[a]\nb = \"it's\"\n[[c]]\nd = '1'\n[[c]]\n\"d e\" = \"2\"\n"
+        val said = Toml.parse(text, "t", lists = true)
+        assertThat(said.tables).containsExactly("a", mapOf("b" to TomlValue.Str("it's")))
+        assertThat(said.rows).containsExactly("c", listOf(mapOf("d" to TomlValue.Str("1")), mapOf("d e" to TomlValue.Str("2"))))
+        assertThat(refusal { Toml.parse(text, "t") }).isEqualTo("t:3: a table header outside the subset: [[c]]")
     }
 }

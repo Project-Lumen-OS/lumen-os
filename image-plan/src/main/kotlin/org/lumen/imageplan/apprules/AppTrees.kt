@@ -3,7 +3,7 @@ package org.lumen.imageplan.apprules
 
 import java.nio.file.Files
 import java.nio.file.Path
-import org.lumen.imageplan.Json
+import org.lumen.models.Json
 
 /** What is wrong, with the file to look at. */
 internal class RuleRefused(problem: String) : IllegalArgumentException(problem)

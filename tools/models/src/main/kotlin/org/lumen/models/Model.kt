@@ -53,6 +53,17 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
     fun editionName(code: String): String = byCode("model_names")[code] ?: name
     /** The name that users see for one of its [codes]: `XGIMI Z9X HB` for the main one, `XGIMI Z9X HB (G0148)` and `XGIMI Z9X Flagship (G0118)` for the others. */
     fun nameOf(code: String): String = editionName(code).let { if (code == codes.first() && it == name) it else "$it ($code)" }
+    /** The names that people see for some of its codes, each with the codes that have it. */
+    fun editions(of: Collection<String> = codes): Map<String, List<String>> = codes.filter { it in of }.groupBy(::editionName)
+    /** The model as every page shows it, or some of its codes: `XGIMI Z9X HB (G0130, G0148), XGIMI Z9X Flagship (G0118)`. */
+    fun label(of: Collection<String> = codes): String = editions(of).entries.joinToString(", ") { (name, codes) -> "$name (${codes.joinToString(", ")})" }
+    /**
+     * What the tags of its releases begin with, the one of new releases first, none for a model that has no releases. A tag that is out never changes, so what the model was called
+     * before stays its own.
+     */
+    val slugs: List<String> get() = listOfNotNull(get(CATALOG, "tag")).plus(words(get(CATALOG, "tags_before").orEmpty())).map { tag ->
+        tag.removeSuffix(VERSION).also { if (it == tag || '{' in it) refuse(CATALOG, "tag", "is a name and then $VERSION, not $tag") }
+    }
     /** What the stock of [code] calls itself, null if nobody has written it down. */
     fun product(code: String): String? = byCode("model_products")[code] ?: get(DEVICE, "product").takeIf { code == codes.first() }
     /** What [key] of [DEVICE] says about some codes of the model, `CODE:text,CODE:text`. */
@@ -124,6 +135,7 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
         val facts = listOf("code", "name", "id", "slug")
         /** The tables whose words come from the nearest folder. */
         val inherited = listOf(DEVICE, CAPABILITIES, IMAGE, BUILD, CATALOG, INSTALLER, OTA, CAST, WALL_COLOR)
+        private const val VERSION = "-{version}"
         private const val KEYS = "keys_dir"
         private const val KEYS_DIRECTORY = "{keys}"
         internal const val NONE = "none"

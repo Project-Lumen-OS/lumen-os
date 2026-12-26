@@ -11,7 +11,7 @@ plugins {
 }
 
 // The menu of a model has one reader, and it lies with the program that makes the packages.
-tasks.compileKotlin { source(listOf("Json", "ProjectorMenu").map { rootDir.resolve("image-plan/src/main/kotlin/org/lumen/imageplan/$it.kt") }) }
+tasks.compileKotlin { source(rootDir.resolve("image-plan/src/main/kotlin/org/lumen/imageplan/ProjectorMenu.kt")) }
 // The app reads the table of HDMI-CEC with the same classes. tokens.json has fractions, which the reader of the menus refuses, and that of the apps does not.
 sourceSets.main {
     java {

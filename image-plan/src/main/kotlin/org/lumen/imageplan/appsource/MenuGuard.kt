@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.appsource
 
-import org.lumen.imageplan.Json
+import org.lumen.models.Json
 
 /**
  * Keeps the one menu of all models from growing copies. ProjectorMenu merges the layers of one model and refuses a layer that repeats what it

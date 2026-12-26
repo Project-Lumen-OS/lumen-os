@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan
 
+import org.lumen.models.Json
+
 /**
  * The menu profile of a model, which its Projector reads. It is made of layers, the widest first: one for everybody, one of a family and
  * the one of the model, which says only what differs. Every layer but the widest names the one below it in its first key, `include`.

@@ -2,7 +2,7 @@
 package org.lumen.ci.releasepick
 
 import org.lumen.imageplan.Profile
-import org.lumen.imageplan.ReleaseVersion
+import org.lumen.models.ReleaseVersion
 
 data class ModelStock(val model: String, val stock: String)
 

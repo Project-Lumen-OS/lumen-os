@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.modelrules
 
-import org.lumen.imageplan.Json
+import org.lumen.models.Json
 import org.lumen.imageplan.ProjectorMenu
 import org.lumen.imageplan.profile.AppTables
 import org.lumen.imageplan.profile.ModelMenus

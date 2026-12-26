@@ -23,11 +23,6 @@ internal class AppTables(private val models: List<Model>, private val menus: Mod
     }
 
 
-    /** `XGIMI Z9X HB (G0130, G0148), XGIMI Z9X Flagship (G0118)`, with [of] for some codes of the model alone. */
-    private fun label(model: Model, of: List<String> = model.codes): String {
-        return of.groupBy(model::editionName).entries.joinToString(", ") { (name, codes) -> "$name (${codes.joinToString(", ")})" }
-    }
-
     /** The name of a projector in the statistics. */
     fun statistics(): String = javaSource("""
         package org.lumen.stats;
@@ -131,13 +126,13 @@ internal class AppTables(private val models: List<Model>, private val menus: Mod
     /** What the server of the statistics knows about the models: device names of the stock with their models, and what a page shows. */
     fun server(): String {
         val families = codes.groupBy({ it.second.deviceName }) { (code, model) -> code to model.knownAs }.mapValues { it.value.toMap() }
-        val labels = models.associate { it.id to label(it) } + codes.associate { (code, model) -> code.lowercase() to label(model, listOf(code)) } + models.associate { it.knownAs to label(it) }
+        val labels = models.associate { it.id to it.label() } + codes.associate { (code, model) -> code.lowercase() to model.label(listOf(code)) } + models.associate { it.knownAs to it.label() }
         return "FAMILIES = ${python(families)}\nNAMES = ${python(models.associate { it.knownAs to it.name })}\nLABELS = ${python(labels)}\n"
     }
 
     /** What the tag of a release begins with, for the counter of the downloads. The longest one comes first, since one can begin like another. */
     fun downloads(): String {
-        val tags = models.flatMap { model -> (listOfNotNull(model[Model.CATALOG, "tag"]) + words(model[Model.CATALOG, "tags_before"].orEmpty())).map { it.substringBefore("-{version}") to model.knownAs } }
+        val tags = models.flatMap { model -> model.slugs.map { it to model.knownAs } }
         val all = (tags + formerTags).distinct().sortedWith(compareBy({ -it.first.length }, { it.first }, { it.second }))
         return "DEVICES = [${all.joinToString { (tag, model) -> "(\"$tag\", \"$model\")" }}]\n"
     }

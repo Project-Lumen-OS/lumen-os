@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.systemlayer
 
-import org.lumen.imageplan.ReleaseVersion
-import org.lumen.imageplan.VersionCode
 import org.lumen.imageplan.systemlayer.LayerIssue.WORD
+import org.lumen.models.ReleaseVersion
+import org.lumen.models.VersionCode
 
 /** The values that a recipe takes from outside. */
 internal data class LayerValues(val recipe: String, val version: String, val buildId: String, val statsApps: String, /** The public commit of a release, null for a local image. */ val sourceCommit: String? = null)

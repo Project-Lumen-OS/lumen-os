@@ -6,6 +6,7 @@ import java.nio.file.Path
 import org.lumen.models.Beta
 import org.lumen.models.Boundary
 import org.lumen.models.Decision
+import org.lumen.models.VersionCode
 
 internal fun rejects(reason: String, action: () -> Unit) {
     val failure = runCatching(action).exceptionOrNull()

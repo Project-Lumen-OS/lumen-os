@@ -3,7 +3,6 @@ package org.lumen.imageplan.profile
 
 import org.lumen.imageplan.LivePolicy
 import org.lumen.imageplan.Registry
-import org.lumen.imageplan.VersionCode
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
@@ -14,6 +13,7 @@ import org.lumen.models.Toml
 import org.lumen.models.TomlException
 import org.lumen.models.TomlValue
 import org.lumen.models.Verdict
+import org.lumen.models.VersionCode
 
 // The tables that are made of a small tree in memory: two models of one line, one that is only started live, and one without an image. No model, code or certificate of it is real.
 
