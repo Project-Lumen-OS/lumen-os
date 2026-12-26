@@ -108,6 +108,13 @@ final class Browser {
         });
     }
 
+    /** Where the drives are, in their order. */
+    List<String> roots() {
+        List<String> out = new ArrayList<>();
+        for (Volumes.Volume v : volumes) out.add(v.place.root);
+        return out;
+    }
+
     /** The drive that holds {@code path}, the innermost one; null for none. */
     Volumes.Volume volumeOf(String path) {
         Volumes.Volume best = null;

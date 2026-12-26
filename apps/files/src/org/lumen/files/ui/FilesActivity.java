@@ -125,6 +125,16 @@ public class FilesActivity extends Activity {
         mFade.start();
     }
 
+    /** Back from a film or another app: nobody has told of a drive that came or went meanwhile. */
+    @Override
+    protected void onRestart() {
+        super.onRestart();
+        final List<String> before = mBrowser.roots();
+        findDrives(() -> {
+            if (!mBrowser.roots().equals(before)) drivesChanged();
+        });
+    }
+
     @Override
     protected void onStop() {
         super.onStop();

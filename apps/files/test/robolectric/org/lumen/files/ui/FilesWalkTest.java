@@ -167,6 +167,18 @@ public final class FilesWalkTest {
         recorded.same("drive.txt", files.walk());
     }
 
+    /** The drive is pulled out while a film from it plays: Files hears of it when it comes back, and does not lead to files that are gone. */
+    @Test public void aDriveThatIsPulledOutBehindTheFilm() throws Exception {
+        files.open(new Intent().putExtra(FilesActivity.EXTRA_PATH, files.usb + "/Photos"));
+        files.screen.pause().stop();
+        files.usb(false).pass(100);
+        files.screen.restart().resume();
+        files.happens("back from the film");
+        String after = files.walk().substring(files.walk().indexOf("(back from the film)"));
+        assertThat(after).contains("says files_drive_removed");
+        assertThat(after).contains("path: files_internal");
+    }
+
     /** The servers: a saved one, a media server, one that does not answer. */
     @Test public void theNetwork() throws Exception {
         NetServers.Server s = NetServers.create();
