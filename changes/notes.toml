@@ -321,6 +321,43 @@ en = "Z9X HB G0148 and Z9X Flagship G0118 with XGIMI firmware V6.17.12: Colour a
 ru = "Z9X HB G0148 и Z9X Flagship G0118 с прошивкой XGIMI V6.17.12: можно выбрать «Точная цветопередача» и цветовое пространство."
 short = ["G0148 and G0118: colour accuracy and colour space.", "G0148 и G0118: точная цветопередача и цветовое пространство."]
 
+# ---------------------------------------------------------------- the repair release of 26 December: Z9X HB
+[[note]]
+id = "hb-61718"
+day = "2026-12-26"
+for = "hb"
+from = "repair-1226.md"
+en = "The new XGIMI firmware V6.17.18 is supported, in Lumen OS Live and installed permanently. Before, Lumen OS could not reach focus, keystone and lamp on it."
+ru = "Поддерживается новая прошивка XGIMI V6.17.18: и в Lumen OS Live, и при установке насовсем. Раньше Lumen OS не управляла на ней фокусом, трапецией и лампой."
+short = ["XGIMI firmware V6.17.18 is supported.", "Поддерживается прошивка XGIMI V6.17.18."]
+
+[[note]]
+id = "hb-begun-update"
+day = "2026-12-26"
+for = "hb"
+from = "repair-1226.md"
+en = "The permanent installation no longer says that there is too little space when XGIMI has begun to download an update of its own. That unfinished update is cancelled."
+ru = "Установка насовсем больше не пишет, что не хватает места, если XGIMI начала скачивать своё обновление. Это незаконченное обновление отменяется."
+short = ["Installing works after an XGIMI update that was only begun.", "Установка работает и после начатого обновления XGIMI."]
+
+[[note]]
+id = "hb-google-every-start"
+day = "2026-12-26"
+for = "hb"
+from = "repair-1226.md"
+en = "Google services are there at every start. Their check sometimes took too long, the projector started without them, and Google apps crashed over and over."
+ru = "Сервисы Google теперь работают после каждого запуска. Раньше их проверка иногда не успевала, проектор запускался без них, и приложения Google постоянно падали."
+short = ["Google services at every start.", "Сервисы Google после каждого запуска."]
+
+[[note]]
+id = "hb-saver-clock"
+day = "2026-12-26"
+for = "hb"
+from = "repair-1226.md"
+en = "Lumen Home no longer crashes when the screensaver ends."
+ru = "Lumen Home больше не падает, когда заканчивается заставка."
+short = ["No crash after the screensaver.", "Нет падения после заставки."]
+
 # ---------------------------------------------------------------- since the beta of 8 December: Z9X
 [[note]]
 id = "full-menu"
