@@ -35,7 +35,8 @@ import java.util.function.Consumer;
  *
  * <p>What is stored is {@link CopiedPictures}, the reads and writes of the page are {@link PicturePass}; here is what is copied when. A pass
  * of many calls belongs to one picture on one input. When another one is on screen before its end it stops, nothing of it is stored as done
- * ({@link #still}), and the news of that other one begins the next look.
+ * ({@link #still}), and the news of that other one begins the next look. What the input had is stored before the first write, so a pass may be
+ * cut anywhere, by the power too.
  *
  * <p>Three user actions: {@link #copy} (this input's values of the mode and signal type on screen go to every other
  * input, with a question in the menu), {@link #undo} (every input that took the copy gets back the values it had
@@ -289,11 +290,12 @@ public final class InputCopy {
                 if (back == null && e.undo > 0) {                          // what Undo gives back: each value as it was before it was taken first
                     Map<String, String> before = e.before.computeIfAbsent(h.input, i -> new LinkedHashMap<>());
                     for (String k : need.keySet()) if (cur.containsKey(k)) before.putIfAbsent(k, cur.get(k));
+                    save();                                                // now: after a power cut in the middle of the writes nobody knows them any more
                 }
                 Map<String, String> want = new LinkedHashMap<>();
                 if (back != null) want.putAll(back);
                 want.putAll(need);
-                page.write(h.st, cur, want, n -> still(h, () -> {
+                page.write(h.st, cur, want, go -> still(h, go), n -> still(h, () -> {
                     e.back.remove(h.input);
                     if (!e.vals.isEmpty()) e.taken.put(h.input, e.ver);
                     if (e.empty()) stored().entries.remove(h.key);
@@ -365,7 +367,7 @@ public final class InputCopy {
             save();
             Map<String, String> mine = back.back.get(h.input);
             if (mine == null) { end(Outcome.DONE, h, null, 0); return; }
-            page.capture(h.st, cur -> still(h, () -> page.write(h.st, cur, mine, n -> still(h, () -> {     // the input on screen gets its values back now
+            page.capture(h.st, cur -> still(h, () -> page.write(h.st, cur, mine, go -> still(h, go), n -> still(h, () -> {     // the input on screen gets its values back now
                 back.back.remove(h.input);
                 if (back.empty()) stored().entries.remove(h.key);
                 save();

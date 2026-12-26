@@ -16,7 +16,8 @@ import java.util.function.Consumer;
  *
  * <p>That takes its time, and the user or the film goes on. Every answer names the picture mode and the signal type that it is from: with
  * another one on screen nothing more is read or written, or its values would become those of the first. Only the choice of a level goes
- * back: it is no value of a picture but the place where the page of the user stands.
+ * back: it is no value of a picture but the place where the page of the user stands. An input may show the same mode and signal type as the
+ * one before it, so that it is still the input of the pass is asked before every value that is written.
  */
 final class PicturePass {
     /** Stands before every answer of the device: a pass that has ended hears nothing more, and one that breaks ends. */
@@ -29,6 +30,8 @@ final class PicturePass {
     /** The choice of a level that this pass has turned, and where it was; null while every one is where it was. */
     private FeatureId turned;
     private String home;
+    /** Goes on while the input that this pass writes for is on screen, else ends the pass. */
+    private Consumer<Runnable> onInput;
 
     /** {@code gone} ends a pass whose picture is not on screen any more. */
     PicturePass(ProjectorFeatures dev, MenuProfile profile, Guard guard, Runnable gone) {
@@ -110,9 +113,10 @@ final class PicturePass {
     /**
      * Writes {@code want} where it differs from {@code cur} (the values of the input now) with the adapter's own setter, in
      * the order of {@link #VALUES}, then the levels; a row stock refuses or asks about now is left as it is.
-     * {@code done} gets the number of values the device took.
+     * {@code still} stands before every value, {@code done} gets the number of values the device took.
      */
-    void write(MenuState st, Map<String, String> cur, Map<String, String> want, Consumer<Integer> done) {
+    void write(MenuState st, Map<String, String> cur, Map<String, String> want, Consumer<Runnable> still, Consumer<Integer> done) {
+        onInput = still;
         List<String[]> singles = new ArrayList<>();
         for (FeatureId f : VALUES) {
             String v = want.get(f.id);
@@ -144,11 +148,11 @@ final class PicturePass {
         FeatureId f = FeatureId.of(todo.get(i)[0]);
         String v = todo.get(i)[1];
         if (!allowed(f, v, st)) { writeSingles(st, todo, i + 1, n, end); return; }
-        dev.set(f, v, guard.of(r -> {
+        onInput.accept(() -> dev.set(f, v, guard.of(r -> {
             if (left(st, r)) return;
             if (r != null && r.kind == ResultKind.DONE) n[0]++;
             writeSingles(st, todo, i + 1, n, end);
-        }));
+        })));
     }
 
     private void writeLevels(MenuState st, Map<String, String> cur, Map<String, String> want, int group, int[] n,

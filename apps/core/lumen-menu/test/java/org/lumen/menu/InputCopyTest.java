@@ -205,7 +205,8 @@ final class InputCopyTest {
         List<InputCopy.Done> told = new ArrayList<>();
         for (int i = 0; i < 50; i++) copies.check(told::add);
         slow.drain();
-        assertThat(slow.inputReads - before).isEqualTo(4);       // two looks, and the one that writes asks twice whether it is still that input
+        // two looks, and the one that writes asks whether it is still that input: after its reads, before its one value and at the end
+        assertThat(slow.inputReads - before).isEqualTo(5);
         assertThat(told).hasSize(50);
         assertThat(told.get(0).outcome).isEqualTo(InputCopy.Outcome.DONE);
         assertThat(told.get(49).outcome).isEqualTo(InputCopy.Outcome.NONE);
@@ -261,8 +262,9 @@ final class InputCopyTest {
                 c.check(x -> last = x);
                 went = d.calls >= at;
                 assertWithMessage(when + ": the levels where the user left them").that(d.wbLevel + " " + d.ccColor).isEqualTo("5 red");
-                Map<String, String> hdr = d.of(2, "movie", HdrFormat.HDR10), fresh = factory();
-                assertWithMessage(when).that(hdr.keySet().stream().filter(k -> !hdr.get(k).equals(fresh.get(k))).count()).isAtMost(1);
+                // the one value that was on its way while the picture changed
+                assertWithMessage(when).that(changed(d.of(2, "movie", HdrFormat.HDR10))).isAtMost(1);
+                assertWithMessage(when).that(changed(d.of(3, "movie", HdrFormat.SDR))).isAtMost(1);
                 d.at = Integer.MAX_VALUE;
                 d.format = HdrFormat.SDR;
                 d.input = 2;
@@ -271,6 +273,49 @@ final class InputCopyTest {
                 c.undo(x -> last = x);
                 assertWithMessage(when).that(two).isEqualTo(own);
             }
+        }
+    }
+
+    /** How many values of an input are not those of the factory. */
+    private static long changed(Map<String, String> of) {
+        Map<String, String> fresh = factory();
+        return of.keySet().stream().filter(k -> !of.get(k).equals(fresh.get(k))).count();
+    }
+
+    /**
+     * The power goes at any one of the calls of an input that takes its copy. After the next start it takes it again, and Undo has the values
+     * from before the first try, not those that this one had written.
+     */
+    @Test void aPowerCutLosesNoValueOfTheInput() {
+        boolean cut = true;
+        for (int at = 1; cut; at++) {
+            String when = "power cut at call " + at;
+            Restless d = new Restless();
+            Mem m = new Mem();
+            Map<String, String> one = d.of(1, "movie", HdrFormat.SDR), two = d.of(2, "movie", HdrFormat.SDR);
+            one.put(FeatureId.PQ_BRIGHTNESS.id, "62");
+            one.put(FeatureId.PICTURE_MEMC.id, "high");
+            one.put(FeatureId.PICTURE_WB11_RED.id + "@50", "44");
+            two.put(FeatureId.PQ_BRIGHTNESS.id, "33");
+            Map<String, String> own = new HashMap<>(two);
+            InputCopy before = new InputCopy(d, p, m);
+            before.copy(x -> last = x);
+            d.input = 2;
+            d.calls = 0;
+            d.at = at;
+            d.goes = () -> { throw new IllegalStateException("no power"); };
+            cut = false;
+            try {
+                before.check(x -> last = x);
+            } catch (IllegalStateException e) {
+                cut = true;
+            }
+            d.at = Integer.MAX_VALUE;
+            InputCopy next = new InputCopy(d, p, m);
+            next.check(x -> last = x);
+            assertWithMessage(when).that(two).isEqualTo(one);
+            next.undo(x -> last = x);
+            assertWithMessage(when).that(two).isEqualTo(own);
         }
     }
 
