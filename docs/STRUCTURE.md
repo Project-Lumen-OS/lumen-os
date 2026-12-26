@@ -33,7 +33,8 @@ the keys of the audio HAL in `HalSink` of `xgimi-audio`.
 
 Some words of the code: the **stock** is the firmware of the maker. **gmpf** is the service of XGIMI for light, motors, picture and power, over HIDL or AIDL. **AK** is the
 auto keystone and **AF** the autofocus. **STR** is the deep sleep, suspend to RAM. **Live** is Lumen OS started from the stock without an installation. The **X50 line** is five
-models, the X50 Ultra, the X50 Ultra Max and the three TITAN Noir. What holds for every projector with their chip, the RS30, MIRA, AURA and Dangbei S9 too, is said of the **MT9681**. A folder `app` has recipes, `apps` has sources.
+models, the X50 Ultra, the X50 Ultra Max and the three TITAN Noir. What holds for every projector with their chip, the RS30, MIRA,
+AURA and Dangbei S9 too, is said of the **MT9681**. A folder `app` has recipes, `apps` has sources.
 
 ## Families
 

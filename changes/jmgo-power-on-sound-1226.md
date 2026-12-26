@@ -1,0 +1,1 @@
+- JMGO N5S Ultra Max (KD11CN): Sound at power-on plays also when the projector wakes from standby, at the volume it was left at, and a volume of zero silences the sound of a start from power off too. The row was in the menu, and only that start obeyed it. Checked by tests, not yet on a projector.

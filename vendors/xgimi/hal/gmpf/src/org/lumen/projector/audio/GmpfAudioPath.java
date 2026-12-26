@@ -15,8 +15,8 @@ import org.lumen.xgimi.audio.VendorCall;
 import org.lumen.xgimi.audio.VendorOutput;
 
 /**
- * The Z9X side of the shared vendor audio path switch and volume split (vendors/xgimi/modules/xgimi-audio PathSwitch, StockVolume;
- * the model data is vendors/xgimi/lines/z9x/audio/chip_volume.tsv). Only how this model reaches its vendor:
+ * How the shared switch of the vendor's audio path and the split of the volume (vendors/xgimi/modules/xgimi-audio PathSwitch, StockVolume)
+ * reach the gmpf service. The volume steps of a model are its audio/chip_volume.tsv. Only how the vendor is reached:
  *  - 59 setAudioOutput / 60 getAudioOutput on the "lumen-hal" thread (Hal), after the boot handshake (237);
  *  - the audio device callback as the family registers it (Family.registerAudioDevices: on the Z9X only while the
  *    audio policy answers, AudioPorts, a trial without the user's audio files; on the HB at once);

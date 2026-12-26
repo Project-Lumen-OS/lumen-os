@@ -569,6 +569,22 @@ from = "smaller-system-1226.md"
 en = "The system is smaller: libraries for other projectors and apps that nothing used are gone."
 ru = "Система стала меньше: из неё убраны библиотеки для других проекторов и приложения, которыми ничего не пользовалось."
 
+id = "jmgo-power-on-sound"
+day = "2026-12-26"
+for = "jmgo"
+from = "jmgo-power-on-sound-1226.md"
+en = "Sound at power-on plays also when the projector wakes from sleep, and it is silent when the volume is at zero."
+ru = "Звук при включении слышен и при выходе из сна, а при нулевой громкости его нет."
+
+[[note]]
+id = "live-keep"
+day = "2026-12-26"
+for = "all -jmgo"
+way = "live"
+from = "live-keep-1226.md"
+en = "Lumen OS Live from a computer: trial.sh keep puts this version into the Live that you have already. Its apps and settings stay."
+ru = "Lumen OS Live с компьютера: trial.sh keep ставит эту версию в уже установленную Live. Приложения и настройки остаются."
+
 # ---------------------------------------------------------------- since the betas of 19 December
 [[note]]
 id = "for-good"

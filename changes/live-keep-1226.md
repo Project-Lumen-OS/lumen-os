@@ -1,0 +1,1 @@
+- Lumen OS Live from a computer on XGIMI projectors: `trial.sh keep` puts another version into the Live that is installed, and its apps and settings stay. On a fault it starts nothing and wipes nothing. The step was used on a G0171, in the new template it is checked by tests.
