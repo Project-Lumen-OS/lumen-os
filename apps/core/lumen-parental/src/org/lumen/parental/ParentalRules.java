@@ -11,6 +11,9 @@ public final class ParentalRules {
     /** Packages that always stay reachable: Lumen Home itself and the parent page's host. */
     public static final String HOME = "org.lumen.home";
 
+    /** Before the id of an input (an HDMI port, another TV input): the key of an app is its package. */
+    public static final String INPUT_PREFIX = "input:";
+
     private ParentalRules() {}
 
     /** True while the controls act: the lock is on and either child mode runs or the range is everywhere. */
@@ -23,7 +26,7 @@ public final class ParentalRules {
         return !s.lockOn || !s.childMode || HOME.equals(key) || s.allowed.contains(key);
     }
 
-    /** Opening the app (or input, key "input:ID") asks the password first. */
+    /** Opening the app (or the input) asks the password first. */
     public static boolean needsPin(ParentalState s, String key) {
         if (!s.lockOn || HOME.equals(key) || s.allowed.contains(key)) return false;
         return s.childMode || s.range == ControlRange.GLOBAL;

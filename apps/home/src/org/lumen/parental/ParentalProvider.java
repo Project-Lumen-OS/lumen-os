@@ -3,17 +3,21 @@ package org.lumen.parental;
 
 import android.content.ContentProvider;
 import android.content.ContentValues;
+import android.content.Context;
+import android.content.Intent;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.Bundle;
-import android.util.Log;
+
+import java.util.function.Predicate;
 
 /**
  * The parental controls of Lumen Home for the projector menu's Parental controls page (lumen-menu ParentalPage), the
  * same on every model: content://org.lumen.parental, permission org.lumen.parental.permission.SETTINGS (signature).
  * Methods: "state" (the state without the password, {@link ParentalSettings#shown}, and "has_pin"), "set" (arg a
  * {@link ParentalSettings} key, extra "value"), "check_pin" and "set_pin" (arg the arrow keys, PinCode letters;
- * set_pin also turns the lock on). Every answer carries "ok".
+ * set_pin also turns the lock on), and "start" (arg the key of an app, extra "then" what starts it: the way of the voice, a key or
+ * the network to an app, {@link ParentalClient#door}). Every answer carries "ok".
  */
 public final class ParentalProvider extends ContentProvider {
 
@@ -21,46 +25,46 @@ public final class ParentalProvider extends ContentProvider {
 
     @Override public Bundle call(String method, String arg, Bundle extras) {
         Bundle out = new Bundle();
-        boolean ok = false;
-        synchronized (ParentalProvider.class) {
-            ParentalState s = Parental.load(getContext());
-            switch (method == null ? "" : method) {
-                case ParentalClient.STATE:
-                    out.putString(ParentalClient.STATE, ParentalSettings.shown(s));
-                    out.putBoolean(ParentalClient.HAS_PIN, s.hasPin());
-                    ok = true;
-                    break;
-                case ParentalClient.SET:
-                    ok = ParentalSettings.apply(s, arg, extras == null ? null : extras.getString(ParentalClient.VALUE));
-                    if (ok) saved(s);
-                    break;
-                case ParentalClient.CHECK_PIN:
-                    ok = arg != null && s.pin(arg);
-                    break;
-                case ParentalClient.SET_PIN:
-                    if (PinCode.complete(arg)) {
-                        s.setPin(arg);
-                        s.lockOn = true;
-                        saved(s);
-                        ok = true;
-                    }
-                    break;
-                default:
-                    break;
-            }
-        }
-        out.putBoolean(ParentalClient.OK, ok);
+        out.putBoolean(ParentalClient.OK, answer(method == null ? "" : method, arg, extras, out));
         return out;
     }
 
-    private void saved(ParentalState s) {
-        Parental.save(getContext(), s);
-        if (!ParentalRules.controlled(s)) return;
-        try {
-            UsageService.start(getContext());
-        } catch (RuntimeException e) {
-            Log.w(Parental.TAG, "time watch not started now (Home starts it when it is in front): " + e);
+    private boolean answer(String method, String arg, Bundle extras, Bundle out) {
+        Context c = getContext();
+        switch (method) {
+            case ParentalClient.STATE: {
+                ParentalState s = Parental.load(c);
+                out.putString(ParentalClient.STATE, ParentalSettings.shown(s));
+                out.putBoolean(ParentalClient.HAS_PIN, s.hasPin());
+                return true;
+            }
+            case ParentalClient.SET:
+                return changed(s -> ParentalSettings.apply(s, arg, extras == null ? null : extras.getString(ParentalClient.VALUE)));
+            case ParentalClient.CHECK_PIN:
+                return arg != null && Parental.load(c).pin(arg);
+            case ParentalClient.SET_PIN:
+                return changed(s -> {
+                    if (!PinCode.complete(arg)) return false;
+                    s.setPin(arg);
+                    s.lockOn = true;
+                    return true;
+                });
+            case ParentalClient.START: {
+                Intent then = extras == null ? null : extras.getParcelable(ParentalClient.THEN, Intent.class);
+                if (arg == null || then == null) return false;
+                out.putBoolean(ParentalClient.ASKED, Parental.guard(c, arg, then));
+                return true;
+            }
+            default:
+                return false;
         }
+    }
+
+    private boolean changed(Predicate<ParentalState> how) {
+        boolean[] kept = {false};
+        ParentalState s = Parental.change(getContext(), now -> kept[0] = how.test(now));
+        if (kept[0] && ParentalRules.controlled(s)) UsageService.start(getContext());          // refused now: Home starts it when it is in front
+        return kept[0];
     }
 
     @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }

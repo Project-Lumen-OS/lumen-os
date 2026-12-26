@@ -49,9 +49,10 @@ public final class RestActivity extends Activity {
 
     @Override protected void onActivityResult(int req, int res, Intent data) {
         if (req != ASK_PIN || res != RESULT_OK) return;
-        ParentalState s = Parental.load(this);
-        ParentalRules.unlockLimit(s, System.currentTimeMillis());
-        Parental.save(this, s);
+        Parental.change(this, s -> {
+            ParentalRules.unlockLimit(s, System.currentTimeMillis());
+            return true;
+        });
         finish();
     }
 

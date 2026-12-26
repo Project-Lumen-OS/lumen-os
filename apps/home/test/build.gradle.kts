@@ -4,6 +4,7 @@
 //                                  sky, the photo screensavers, the requests under "No contact with Lumen servers");
 //                                  robolectricTest: what needs Android (the input chips, also over the HDMI app that the menu asks, the pictures of a program, the labels
 //                                  in every language, Google Play without an account, the keys while Lumen OS is installed);
+//                                  ChildLockTest: the child lock and every way to an app;
 //                                  HomeWalkTest: walks with the remote through every page, recorded/ has what each key does
 //   ./gradlew :home:pitest    the mutation score of org.lumen.home.photos
 plugins {

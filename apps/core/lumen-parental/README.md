@@ -26,5 +26,8 @@ letters, the questions, `ParentalClient` with the provider contract); the Home s
 `PinActivity`, `RestActivity`, `UsageService`, the old address `ParentalActivity`) lives in
 `apps/home/src/org/lumen/parental`, so the projector apps never carry Home's screens and service.
 
+Home asks the lock before it starts an app. Whoever starts one by another way (the voice, a key of the remote, the network) asks
+`ParentalClient.door` right before: `OPEN` starts it, `ASKED` leaves it to the password screen, `UNKNOWN` (Home does not answer) starts nothing.
+
 Storage: Home's device protected preferences (`lumen_parental`), the password only as a salted SHA-256.
 Tests: `./gradlew :lumen-parental:check`.

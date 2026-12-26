@@ -108,6 +108,7 @@ public final class PinActivity extends Activity {
         if (quiz != null) return quizKey(code) || super.onKeyDown(code, e);
         char k = PinCode.letter(code);
         if (k != 0) {
+            if (keys.length() == PinCode.LENGTH) return true;                     // the four are being looked at
             keys += k;
             show();
             if (keys.length() == PinCode.LENGTH) slots.postDelayed(this::entered, 150);
@@ -151,9 +152,10 @@ public final class PinActivity extends Activity {
             show();
             return;
         }
-        s.setPin(k);
-        Parental.save(this, s);
-        done(s);
+        done(Parental.change(this, now -> {
+            now.setPin(k);
+            return true;
+        }));
     }
 
     private void done(ParentalState s) {

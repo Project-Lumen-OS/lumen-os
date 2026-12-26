@@ -11,6 +11,7 @@ import android.util.Log;
 import java.text.SimpleDateFormat;
 import java.util.Date;
 import java.util.Locale;
+import java.util.function.Predicate;
 
 /**
  * The child lock as Lumen Home uses it: the state in Home's device protected preferences, which apps Home shows, which
@@ -20,9 +21,6 @@ import java.util.Locale;
 public final class Parental {
     static final String TAG = "LumenParental";
     private static final String PREFS = "lumen_parental", K_STATE = "state", K_BOOT = "boot_count", K_UNLOCKED = "boot_unlocked";
-    /** Keys of Home's input cards (HDMI ports and other TV inputs) next to package names. */
-    public static final String INPUT_PREFIX = "input:";
-
     private Parental() {}
 
     private static SharedPreferences prefs(Context c) {
@@ -33,8 +31,14 @@ public final class Parental {
         return ParentalState.decode(prefs(c).getString(K_STATE, null));
     }
 
-    public static synchronized void save(Context c, ParentalState s) {
-        prefs(c).edit().putString(K_STATE, s.encode()).apply();
+    /**
+     * The one way to change the state: read, changed and kept in one step, for the time watch counts on one thread while the parent's page
+     * writes on another. {@code how} says whether there is something to keep. The state after it.
+     */
+    public static synchronized ParentalState change(Context c, Predicate<ParentalState> how) {
+        ParentalState s = load(c);
+        if (how.test(s)) prefs(c).edit().putString(K_STATE, s.encode()).apply();
+        return s;
     }
 
     public static boolean visible(Context c, String key) { return ParentalRules.visible(load(c), key); }
@@ -56,8 +60,10 @@ public final class Parental {
         int boot = Settings.Global.getInt(a.getContentResolver(), Settings.Global.BOOT_COUNT, 0);
         if (boot != prefs(a).getInt(K_BOOT, -1)) {
             prefs(a).edit().putInt(K_BOOT, boot).putBoolean(K_UNLOCKED, false).apply();
-            ParentalRules.boot(s);
-            save(a, s);
+            s = change(a, now -> {
+                ParentalRules.boot(now);
+                return true;
+            });
             Log.i(TAG, "power on: lock " + s.lockOn + ", child mode " + s.childMode + ", password " + s.bootPin);
         }
         if (s.lockOn && s.bootPin && !prefs(a).getBoolean(K_UNLOCKED, false)) {

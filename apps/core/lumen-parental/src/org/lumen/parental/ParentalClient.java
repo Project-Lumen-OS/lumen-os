@@ -2,6 +2,7 @@
 package org.lumen.parental;
 
 import android.content.Context;
+import android.content.Intent;
 import android.net.Uri;
 import android.os.Bundle;
 
@@ -13,7 +14,9 @@ public final class ParentalClient {
     /** The contract of Lumen Home's ParentalProvider: its authority, call() methods and result keys. */
     public static final String AUTHORITY = "org.lumen.parental";
     public static final String STATE = "state", SET = "set", CHECK_PIN = "check_pin", SET_PIN = "set_pin";
-    public static final String OK = "ok", VALUE = "value", HAS_PIN = "has_pin";
+    /** arg: the key of the app, extra THEN: the intent that starts it. ASKED: the password screen is up and starts it. */
+    public static final String START = "start";
+    public static final String OK = "ok", VALUE = "value", HAS_PIN = "has_pin", THEN = "then", ASKED = "asked";
 
     private static final Uri URI = Uri.parse("content://" + AUTHORITY);
 
@@ -43,6 +46,19 @@ public final class ParentalClient {
     /** A new password, the lock on. */
     public static boolean setPin(Context c, String keys) {
         return ok(call(c, SET_PIN, keys, null));
+    }
+
+    /**
+     * The one door for every start of an app that does not begin in Home: the voice, a key of the remote, the network. Asked right before
+     * {@code then} is started, on a worker thread.
+     * {@code key}: the package of the app, or {@link ParentalRules#INPUT_PREFIX} and the id of an input.
+     */
+    public static Door door(Context c, String key, Intent then) {
+        if (!present(c)) return Door.OPEN;                    // this image has no child lock
+        Bundle v = new Bundle();
+        v.putParcelable(THEN, then);
+        Bundle b = call(c, START, key, v);
+        return !ok(b) ? Door.UNKNOWN : b.getBoolean(ASKED) ? Door.ASKED : Door.OPEN;
     }
 
     private static boolean ok(Bundle b) {

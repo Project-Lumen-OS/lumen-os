@@ -42,7 +42,7 @@ public final class Launch {
                 case Card.INPUT: {
                     Intent i = new Intent(Intent.ACTION_VIEW, Uri.parse(k.intent)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
                     if (InputSource.TVINPUT_PKG.equals(k.pkg)) i.setPackage(InputSource.TVINPUT_PKG);
-                    if (org.lumen.parental.Parental.guard(c, org.lumen.parental.Parental.INPUT_PREFIX + k.id, i)) return true;
+                    if (org.lumen.parental.Parental.guard(c, org.lumen.parental.ParentalRules.INPUT_PREFIX + k.id, i)) return true;
                     start(c, i, "input " + k.id);
                     return true;
                 }
