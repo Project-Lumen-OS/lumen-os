@@ -2,7 +2,7 @@
 package org.lumen.updater;
 
 /**
- * What follows the end of an update_engine install (UpdateService.onComplete). Plain Java: host test DeltaTest.
+ * What follows the end of an update_engine install (InstallJob.ends). Plain Java: host test DeltaTest.
  * <p>
  * A Lumen payload carries the system only. update_engine copies every other partition of ro.product.ab_ota_partitions
  * (the XGIMI set) from the running half into the other one and checks each copy against the checksum it read of the

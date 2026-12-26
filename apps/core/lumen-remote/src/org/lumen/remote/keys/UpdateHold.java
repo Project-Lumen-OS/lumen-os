@@ -16,7 +16,7 @@ import android.os.SystemProperties;
  * crashed or stale updater can never keep the remote held. Any thread, cheap (one property read).
  */
 public final class UpdateHold {
-    /** Written by org.lumen.updater (UpdateService.finish), read here. */
+    /** Written by org.lumen.updater (InstallJob.finish), read here. */
     public static final String PROP = "sys.lumen.ota.hold";
     /** The longest hold the updater may ask for (its finishing step waits at most this long). */
     public static final long MAX_MS = 120_000L;

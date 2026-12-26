@@ -149,7 +149,7 @@ public final class Store implements Newest.Offers {
     private static final AtomicBoolean sRetry = new AtomicBoolean();
 
     /**
-     * An install job runs (UpdateService.installNewest), from its last check until update_engine ends: the states it
+     * An install job runs (InstallJob.run), from its last check until update_engine ends: the states it
      * passes through before the writing starts are shown as the install (Shown).
      */
     public boolean installQueued() { return sInstallQueued; }

@@ -71,7 +71,7 @@ public final class BootReceiver extends BroadcastReceiver {
                 } else {
                     st.setLastResult("ok:" + v);
                     st.setGateWatch(v);
-                    UpdateService.notifyResult(c, c.getString(R.string.done_ok_title, v), "");
+                    UpdateNotices.result(c, c.getString(R.string.done_ok_title, v), "");
                 }
                 break;
             }
@@ -81,7 +81,7 @@ public final class BootReceiver extends BroadcastReceiver {
                 finish(c, st);
                 st.setGateWatch("");
                 st.setLastResult("rollback:" + v);
-                UpdateService.notifyResult(c, c.getString(R.string.done_rollback_title),
+                UpdateNotices.result(c, c.getString(R.string.done_rollback_title),
                         c.getString(R.string.done_rollback_body, v));
                 break;
             }
@@ -108,7 +108,7 @@ public final class BootReceiver extends BroadcastReceiver {
             Log.w(Ota.TAG, "update to " + st.gateWatch() + " was rolled back after it started; running " + now);
             st.setGateWatch("");
             st.setLastResult("rollback:" + v);
-            UpdateService.notifyResult(c, c.getString(R.string.done_rollback_title),
+            UpdateNotices.result(c, c.getString(R.string.done_rollback_title),
                     c.getString(R.string.done_rollback_body, v));
         }
         // the update's first boot (or a restart before the verdict): ask the gate again in a few minutes
@@ -127,7 +127,7 @@ public final class BootReceiver extends BroadcastReceiver {
     /** The pending update ended (either way): its files, offer and state go. */
     private static void finish(Context c, Store st) {
         st.clearPending();
-        UpdateService.deleteFiles(c);
+        Ota.deleteFiles(c);
         st.clearOffer();
         st.setState(UpdateState.IDLE);
     }
@@ -163,7 +163,7 @@ public final class BootReceiver extends BroadcastReceiver {
         Log.w(Ota.TAG, "update to " + v + " is running, but the boot gate reports a problem: " + why);
         st.setGateWatch("");
         st.setLastResult("unhealthy:" + v, why);
-        UpdateService.notifyResult(c, c.getString(R.string.done_unhealthy_title, v),
+        UpdateNotices.result(c, c.getString(R.string.done_unhealthy_title, v),
                 c.getString(R.string.done_unhealthy_body, problemText(c, why)));
     }
 

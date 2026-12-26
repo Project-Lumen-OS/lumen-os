@@ -71,7 +71,7 @@ final class ViaUpdateEngine implements InstallWay {
             attach(h, st, m, ue);
             return;
         }
-        File src = UpdateService.payloadSource(c, st, p), meta = UpdateService.metaFile(c, p);
+        File src = Ota.payload(c, st, p), meta = Ota.metadata(c, p);
         if (!src.isFile() || !meta.isFile()) {
             st.setState(UpdateState.AVAILABLE);
             return;
@@ -158,7 +158,7 @@ final class ViaUpdateEngine implements InstallWay {
 
     /**
      * The worker waits while the install runs; when update_engine has written the other half without the slot switch,
-     * the last step runs here, on this worker (UpdateService.finish: the last copy, then the switch). The end comes
+     * the last step runs here, on this worker (InstallJob.finish: the last copy, then the switch). The end comes
      * through onComplete either way.
      */
     private static void follow(ServiceHost h, Store st) {
@@ -210,7 +210,7 @@ final class ViaUpdateEngine implements InstallWay {
     @Override
     public String dryRun(ServiceHost h, Store st, UpdateManifest.Pkg p) {
         Context c = h.context();
-        File meta = UpdateService.metaFile(c, p);
+        File meta = Ota.metadata(c, p);
         Preflight.Block b = Preflight.install(c);
         boolean md = Engine.get().verifyMetadata(meta);
         long need = md ? Engine.get().allocateSpace(meta, p) : -2;

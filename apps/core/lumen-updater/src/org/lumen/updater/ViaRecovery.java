@@ -47,7 +47,7 @@ final class ViaRecovery implements InstallWay {
     @Override
     public void install(ServiceHost h, Store st, UpdateManifest m, UpdateManifest.Pkg p) {
         Context c = h.context();
-        File src = UpdateService.payloadSource(c, st, p);
+        File src = Ota.payload(c, st, p);
         if (!src.isFile()) {
             st.setState(UpdateState.AVAILABLE);
             return;
@@ -63,7 +63,7 @@ final class ViaRecovery implements InstallWay {
         }
         // a package on a USB stick is copied to /cache first: the recovery reads only /cache
         if (st.fromUsb()) {
-            File dst = UpdateService.zipFile(c, p);
+            File dst = Ota.zip(c, p);
             try {
                 h.progress(c.getString(R.string.inst_title, h.version()), -1);
                 java.nio.file.Files.copy(src.toPath(), dst.toPath(), java.nio.file.StandardCopyOption.REPLACE_EXISTING);
@@ -131,7 +131,7 @@ final class ViaRecovery implements InstallWay {
     public String dryRun(ServiceHost h, Store st, UpdateManifest.Pkg p) {
         Context c = h.context();
         Preflight.Block b = Preflight.install(c);
-        boolean sig = RecoveryPackage.verify(UpdateService.payloadSource(c, st, p));
+        boolean sig = RecoveryPackage.verify(Ota.payload(c, st, p));
         return "verify-only: preflight=" + (b == null ? "ok" : b.res + ":" + b.arg)
                 + " package_signature=" + (sig ? "ok" : "FAILED")
                 + " consent=" + st.firmwareConsent() + " (nothing written)";

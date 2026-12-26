@@ -71,8 +71,7 @@ public final class CancelFlowTest {
         jobs.start(ServiceJob.OTHER, () -> {
             CancelFlow.await(cancel);
             order.add("status");
-            done.countDown();
-        }, e -> { });
+        }, e -> { }, done::countDown);
         Thread.sleep(300);
         assertWithMessage("the clean-up waits while the engine's cancel blocks").that(order.toString()).isEqualTo("[]");
         engine.countDown();

@@ -148,7 +148,7 @@ public final class CheckJob extends JobService {
         if (AutoMode.downloads(mode) && (s == UpdateState.AVAILABLE || s == UpdateState.PAUSED)) {
             UpdateService.start(this, UpdateService.ACTION_DOWNLOAD, false);   // the newest offer, or the paused one resumed
         } else if (r.outcome == CheckOutcome.OFFER && s != UpdateState.DOWNLOADING) {
-            UpdateService.notifyResult(this, getString(R.string.avail_title, r.manifest.version),
+            UpdateNotices.result(this, getString(R.string.avail_title, r.manifest.version),
                     getString(R.string.n_available_body));
         }
     }

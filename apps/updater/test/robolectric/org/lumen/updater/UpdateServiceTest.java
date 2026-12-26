@@ -49,7 +49,7 @@ public final class UpdateServiceTest extends OnAProjector {
     private String offered() { return offer().fileName(); }
 
     private String told() {
-        Notification n = shadowOf(p.app.getSystemService(NotificationManager.class)).getNotification(UpdateService.NOTIF_RESULT);
+        Notification n = shadowOf(p.app.getSystemService(NotificationManager.class)).getNotification(UpdateNotices.RESULT);
         return n == null ? "nothing" : n.extras.getString(Notification.EXTRA_TITLE);
     }
 

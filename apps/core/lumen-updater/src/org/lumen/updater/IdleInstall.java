@@ -23,7 +23,7 @@ import java.util.List;
  * (Newest.confirmed), so a newer build found at the install's last check waits for the next idle window. update_engine
  * writes the other half in the background and the new version starts at the next restart the user makes (no restart
  * by itself); an install in the recovery (a restart at once) never starts alone (AutoMode.installsAlone). The last
- * copy of such an install (UpdateService.finish, a full-screen notice for seconds) waits for the same window.
+ * copy of such an install (InstallJob.finish, a full-screen notice for seconds) waits for the same window.
  */
 final class IdleInstall {
     private IdleInstall() {}
@@ -70,7 +70,7 @@ final class IdleInstall {
         Log.i(Ota.TAG, "auto install (Install automatically, idle window): Lumen OS " + m.version + " sha256 " + p.sha256);
         st.setConfirmedSha(p.sha256);
         st.setAutoSha(p.sha256);
-        UpdateService.notifyResult(c, c.getString(R.string.n_auto_title, m.version),
+        UpdateNotices.result(c, c.getString(R.string.n_auto_title, m.version),
                 c.getString(R.string.avail_sha256, p.sha256));
         UpdateService.start(c, UpdateService.ACTION_INSTALL, false);
         return true;

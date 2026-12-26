@@ -6,26 +6,19 @@ import android.os.Bundle;
 import android.os.PowerManager;
 import android.text.format.DateUtils;
 import android.text.format.Formatter;
-import android.view.Gravity;
 import android.view.View;
 import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 import android.widget.ScrollView;
-import android.widget.TextView;
 
 import org.json.JSONException;
-import org.lumen.qr.QrView;
 import org.lumen.ui.ThemeFade;
 import org.lumen.ui.page.PillButton;
-import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Theme.Space;
 
 import java.io.File;
-import java.util.ArrayList;
-import java.util.List;
 import java.util.Locale;
-import org.lumen.ui.theme.Theme.Size;
 
 /**
  * "Lumen OS update" (TvSettings > About, android.settings.SYSTEM_UPDATE_SETTINGS). Left: the update
@@ -39,13 +32,10 @@ public final class UpdaterActivity extends Activity {
     private UpdaterScreen screen = UpdaterScreen.MAIN;
     private LinearLayout left, right;
     private String renderedKey = "";
-    private Ui.ProgressLine progress;
+    private UpdatePage page;
     private View betaRow, wantFocus;
-    private TextView progressText, etaText, figure;
     private LinearLayout root;
     private ThemeFade theme;
-    /** The buttons of the screen being built, in their order. */
-    private final List<PillButton> rowButtons = new ArrayList<>();
     private final Runnable onChange = this::refresh;
     private volatile boolean working;
     /** Lumen OS Live's request for the stock system (LiveNext) was refused or not answered: said on the NEWER screen */
@@ -57,7 +47,7 @@ public final class UpdaterActivity extends Activity {
     protected void onCreate(Bundle b) {
         super.onCreate(b);
         live = Ota.T.dsuHandover && Dsu.running();   // Lumen OS Live: the check, never a download (LiveScreen)
-        UpdateService.channel(this);
+        UpdateNotices.channel(this);
         Ui.init(this);
         root = new LinearLayout(this);
         root.setOrientation(LinearLayout.HORIZONTAL);
@@ -87,6 +77,7 @@ public final class UpdaterActivity extends Activity {
         root.setBackground(Ui.page());
         getWindow().setBackgroundDrawable(new android.graphics.drawable.ColorDrawable(Ui.BG));
         setContentView(root);
+        page = new UpdatePage(this, left);
         theme = ThemeFade.activity(this, this::restyle);
         handleIntent(getIntent());
     }
@@ -244,9 +235,9 @@ public final class UpdaterActivity extends Activity {
         }
         try {
             UpdateManifest.Pkg p = UpdateManifest.Pkg.parse(st.packageJson());
-            File src = UpdateService.payloadSource(this, st, p);
+            File src = Ota.payload(this, st, p);
             boolean have = src.isFile() && src.length() == p.size
-                    && (!Ota.T.install.needsMetadata(p) || UpdateService.metaFile(this, p).isFile());
+                    && (!Ota.T.install.needsMetadata(p) || Ota.metadata(this, p).isFile());
             st.setState(have ? UpdateState.DOWNLOADED : UpdateState.AVAILABLE);
         } catch (JSONException e) {
             check();
@@ -262,18 +253,12 @@ public final class UpdaterActivity extends Activity {
     private void toggleBeta() {
         if (working) return;
         Store st = Store.get(this);
-        if (betaLocked(st.state())) return;
+        if (UpdateSide.channelLocked(st.state())) return;
         st.setBeta(!Ota.betaOn());
-        UpdateService.deleteFiles(this);
+        Ota.deleteFiles(this);
         st.clearOffer();
         st.setState(UpdateState.IDLE);
         check();
-    }
-
-    /** While an update is downloaded, installed or waits for the restart the channel stays (the row is hidden). */
-    private static boolean betaLocked(UpdateState s) {
-        return s == UpdateState.DOWNLOADING || s == UpdateState.PAUSED || s == UpdateState.DOWNLOADED
-                || s == UpdateState.INSTALLING || s == UpdateState.READY;
     }
 
     private void reboot() {
@@ -321,17 +306,13 @@ public final class UpdaterActivity extends Activity {
                 + st.errorArg() + "|" + st.lastResult() + "|" + st.autoMode() + "|" + Ota.betaOn()
                 + "|" + working + "|" + nextFailed + "|" + Locale.getDefault();
         if (key.equals(renderedKey)) {
-            updateDynamic(st);
+            page.showProgress(st);
             return;
         }
         renderedKey = key;
         // a toggle keeps the focus on its row, also when the next rebuild comes before the posted requestFocus
         boolean betaFocus = betaRow != null && (betaRow.hasFocus() || wantFocus == betaRow);
-        left.removeAllViews();
-        progress = null;
-        progressText = null;
-        etaText = null;
-        figure = null;
+        page.clear();
         View focus;
         switch (screen) {
             case CONSENT: focus = renderConsent(); break;
@@ -339,7 +320,7 @@ public final class UpdaterActivity extends Activity {
             default: focus = renderMain(st, s);
         }
         renderSide(st);
-        updateDynamic(st);
+        page.showProgress(st);
         if (betaFocus && betaRow != null) focus = betaRow;
         View f = wantFocus = focus;
         if (f != null) f.post(() -> {
@@ -348,85 +329,8 @@ public final class UpdaterActivity extends Activity {
         });
     }
 
-    private void brand() {
-        left.addView(Ui.brand(this), Ui.margins(Ui.wrap(), 0, 0, 0, Ui.px(this, Space.TEXT_GAP_UPDATER_BRAND)));
-    }
-
-    private TextView title(CharSequence s) {
-        TextView t = Ui.text(this, s, Ui.TITLE, Ui.TEXT);
-        left.addView(t, Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.TEXT_GAP_UPDATER_TITLE)));
-        return t;
-    }
-
-    private TextView body(CharSequence s, int color) {
-        TextView t = Ui.text(this, s, Ui.BODY, color);
-        left.addView(t, Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.TEXT_GAP_UPDATER_BODY)));
-        return t;
-    }
-
-    private LinearLayout buttons() {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setClipChildren(false);
-        row.setClipToPadding(false);
-        int p = Ui.px(this, Space.BUTTON_PAD_H_UPDATER_BUTTONS);
-        row.setPadding(0, p, 0, p);
-        left.addView(row, Ui.margins(Ui.match(), 0, Ui.px(this, Space.ROW_GAP), 0, 0));
-        rowButtons.clear();
-        return row;
-    }
-
-    private TextView addButton(LinearLayout row, int label, PillButton.Role role, View.OnClickListener l) {
-        return addButton(row, label, role, 0, l);
-    }
-
-    /** A button of the row; {@code icon} 0 = none. */
-    private TextView addButton(LinearLayout row, int label, PillButton.Role role, int icon, View.OnClickListener l) {
-        return addButton(row, getString(label), role, icon, l);
-    }
-
-    private TextView addButton(LinearLayout row, String label, PillButton.Role role, int icon, View.OnClickListener l) {
-        PillButton b = Ui.button(this, label, role, icon, l);
-        row.addView(b, Ui.margins(Ui.wrap(), 0, 0, Ui.px(this, Space.ITEM_GAP_UPDATER_BUTTON), 0));
-        rowButtons.add(b);
-        return b;
-    }
-
-    /** The button that takes the focus when the screen opens, never one that throws something away. */
-    private View firstFocus() {
-        return PillButton.first(rowButtons);
-    }
-
-    /**
-     * The progress block: the big figure (per cent) beside the bytes and speed over the time left, then the bar. While
-     * checking only the gliding bar.
-     */
-    private void addProgress(boolean withFigure) {
-        if (withFigure) {
-            LinearLayout line = new LinearLayout(this);
-            line.setOrientation(LinearLayout.HORIZONTAL);
-            line.setGravity(Gravity.BOTTOM);
-            figure = Ui.text(this, "", Ui.FIGURE, Ui.TEXT);
-            figure.setTextDirection(View.TEXT_DIRECTION_LTR);   // digits and the per cent sign stay in reading order
-            line.addView(figure, Ui.wrap());
-            LinearLayout col = new LinearLayout(this);
-            col.setOrientation(LinearLayout.VERTICAL);
-            progressText = Ui.text(this, "", Ui.BODY, Ui.DIM);
-            etaText = Ui.text(this, "", Ui.BODY, Ui.TEXT);
-            col.addView(progressText, Ui.match());
-            col.addView(etaText, Ui.match());
-            line.addView(col, Ui.margins(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
-                    Ui.px(this, Space.ITEM_GAP_UPDATER_BUTTON), 0, 0, 0));
-            left.addView(line, Ui.margins(Ui.match(), 0, Ui.px(this, Space.ROW_GAP_UPDATER_CHANGELOG), 0, 0));
-        }
-        progress = new Ui.ProgressLine(this);
-        LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(this, Space.SECTION_GAP));
-        left.addView(progress, Ui.margins(lp, 0, Ui.px(this, withFigure ? Space.ROW_GAP_UPDATER_PROGRESS : Space.ROW_GAP), 0, 0));
-    }
-
     private View renderMain(Store st, UpdateState s) {
-        brand();
+        page.brand();
         UpdateManifest m = manifest();
         UpdateManifest.Pkg p = pkg();
         String ver = m != null ? m.version : "";
@@ -439,55 +343,55 @@ public final class UpdaterActivity extends Activity {
         if (Shown.preparing(s, st.installQueued())) return renderInstalling(st, ver);
         switch (s) {
             case CHECKING:
-                title(getString(R.string.status_checking));
-                addProgress(false);
+                page.title(getString(R.string.status_checking));
+                page.addProgress(false);
                 return null;
             case AVAILABLE:
             case PAUSED:
             case DOWNLOADED: {
-                title(getString(R.string.avail_title, ver));
+                page.title(getString(R.string.avail_title, ver));
                 if (p != null) {
                     String size = Formatter.formatShortFileSize(this, p.size);
-                    body(getString(p.isDelta() ? R.string.avail_size_delta : R.string.avail_size_full, size), Ui.DIM);
+                    page.body(getString(p.isDelta() ? R.string.avail_size_delta : R.string.avail_size_full, size), Ui.DIM);
                     // the whole system after the small update failed here: say why it is that big now
                     if (!p.isDelta() && m != null
                             && DeltaRule.refusedFits(m, Ota.buildId(), Ota.currentVersionCode(), st.refusedDeltas())) {
-                        body(getString(R.string.avail_full_after_delta), Ui.DIM);
+                        page.body(getString(R.string.avail_full_after_delta), Ui.DIM);
                     }
                     // the file's sha256 before the button (2026-12-15: version, what is new and the hash first)
-                    body(getString(R.string.avail_sha256, p.sha256), Ui.DIM);
+                    page.body(getString(R.string.avail_sha256, p.sha256), Ui.DIM);
                 }
                 if (s == UpdateState.PAUSED) {
-                    addProgress(true);
-                    progressText.setText(R.string.dl_paused);
+                    page.addProgress(true);
+                    page.progressSays(R.string.dl_paused);
                 }
-                if (m != null && Preflight.blobsMissing(m)) body(getString(R.string.warn_blobs), Ui.WARN);
+                if (m != null && Preflight.blobsMissing(m)) page.body(getString(R.string.warn_blobs), Ui.WARN);
                 // the buttons before the notes: a long changelog never pushes them off the screen
-                row = buttons();
+                row = page.buttons();
                 if (s == UpdateState.PAUSED) {
-                    addButton(row, R.string.btn_resume, PillButton.Role.PRIMARY, R.drawable.lumen_ic_play,
+                    page.addButton(row, R.string.btn_resume, PillButton.Role.PRIMARY, R.drawable.lumen_ic_play,
                             v -> UpdateService.start(this, UpdateService.ACTION_DOWNLOAD, false));
-                    addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
+                    page.addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
                             v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
                 } else {
-                    addButton(row, s == UpdateState.DOWNLOADED ? R.string.btn_install : R.string.btn_download_install,
+                    page.addButton(row, s == UpdateState.DOWNLOADED ? R.string.btn_install : R.string.btn_download_install,
                             PillButton.Role.PRIMARY, R.drawable.lumen_ic_install, v -> install());
-                    addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> finish());
+                    page.addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> finish());
                 }
-                View first = firstFocus();
-                if (m != null) changelog(m);
+                View first = page.firstFocus();
+                if (m != null) page.changelog(m);
                 return first;
             }
             case DOWNLOADING:
-                title(getString(R.string.dl_title, ver));
-                addProgress(true);
-                row = buttons();
-                addButton(row, R.string.btn_pause, PillButton.Role.SECONDARY, R.drawable.lumen_ic_pause,
+                page.title(getString(R.string.dl_title, ver));
+                page.addProgress(true);
+                row = page.buttons();
+                page.addButton(row, R.string.btn_pause, PillButton.Role.SECONDARY, R.drawable.lumen_ic_pause,
                         v -> UpdateService.start(this, UpdateService.ACTION_PAUSE, false));
-                addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
+                page.addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
                         v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
-                View f = firstFocus();
-                if (m != null) changelog(m);
+                View f = page.firstFocus();
+                if (m != null) page.changelog(m);
                 return f;
             case INSTALLING:
                 return renderInstalling(st, ver);
@@ -495,24 +399,20 @@ public final class UpdaterActivity extends Activity {
                 if (Ota.T.install.installsAfterRestart) {
                     // READY lasts only the seconds between the BCB and the restart into the recovery, which
                     // installs the update: nothing to press (a plain restart here would skip the install)
-                    title(getString(R.string.ready_title_recovery));
-                    body(getString(R.string.ready_body_recovery, ver), Ui.TEXT);
+                    page.title(getString(R.string.ready_title_recovery));
+                    page.body(getString(R.string.ready_body_recovery, ver), Ui.TEXT);
                     return null;
                 }
-                title(getString(R.string.ready_title));
-                body(getString(R.string.ready_body, ver), Ui.TEXT);
-                body(getString(R.string.ready_later_note), Ui.DIM);
-                row = buttons();
-                row.setOrientation(LinearLayout.VERTICAL);    // three actions: stacked, any language fits
-                row.setGravity(Gravity.START);
-                addButton(row, R.string.btn_restart_now, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> reboot());
-                addButton(row, R.string.btn_restart_later, PillButton.Role.SECONDARY, v -> finish());
-                addButton(row, R.string.btn_cancel_update, PillButton.Role.DESTRUCTIVE,
+                page.title(getString(R.string.ready_title));
+                page.body(getString(R.string.ready_body, ver), Ui.TEXT);
+                page.body(getString(R.string.ready_later_note), Ui.DIM);
+                row = page.buttons();
+                page.addButton(row, R.string.btn_restart_now, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> reboot());
+                page.addButton(row, R.string.btn_restart_later, PillButton.Role.SECONDARY, v -> finish());
+                page.addButton(row, R.string.btn_cancel_update, PillButton.Role.DESTRUCTIVE,
                         v -> UpdateService.start(this, UpdateService.ACTION_REVERT, false));
-                for (int i = 0; i < row.getChildCount(); i++) {
-                    ((LinearLayout.LayoutParams) row.getChildAt(i).getLayoutParams()).bottomMargin = Ui.px(this, Space.SECTION_GAP_UPDATER_MAIN);
-                }
-                return firstFocus();
+                page.stack(row);                              // three actions
+                return page.firstFocus();
             case ERROR:
                 return renderError(st);
             default:
@@ -526,16 +426,16 @@ public final class UpdaterActivity extends Activity {
      * screen closed; Cancel throws it away and never has the focus first.
      */
     private View renderInstalling(Store st, String ver) {
-        title(getString(R.string.inst_title, ver));
-        addProgress(true);
+        page.title(getString(R.string.inst_title, ver));
+        page.addProgress(true);
         UpdateManifest.Pkg p = pkg();
-        if (p != null && st.applyFailures(p.sha256) > 0) body(getString(R.string.inst_retry), Ui.TEXT);
-        body(getString(R.string.inst_hint), Ui.DIM);
-        LinearLayout row = buttons();
-        addButton(row, R.string.btn_close, PillButton.Role.SECONDARY, v -> finish());
-        addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
+        if (p != null && st.applyFailures(p.sha256) > 0) page.body(getString(R.string.inst_retry), Ui.TEXT);
+        page.body(getString(R.string.inst_hint), Ui.DIM);
+        LinearLayout row = page.buttons();
+        page.addButton(row, R.string.btn_close, PillButton.Role.SECONDARY, v -> finish());
+        page.addButton(row, R.string.btn_cancel, PillButton.Role.DESTRUCTIVE,
                 v -> UpdateService.start(this, UpdateService.ACTION_CANCEL, false));
-        return firstFocus();
+        return page.firstFocus();
     }
 
     /**
@@ -547,51 +447,46 @@ public final class UpdaterActivity extends Activity {
         LinearLayout row;
         if (v == LiveScreen.NEWER) {
             String nv = m != null ? m.version : "";
-            title(getString(R.string.avail_title, nv));
+            page.title(getString(R.string.avail_title, nv));
             // the version this Lumen OS Live runs, beside the newer one (users ask: "show the
             // current version a unit has")
-            body(getString(R.string.status_version, Ota.currentVersion()), Ui.DIM);
+            page.body(getString(R.string.status_version, Ota.currentVersion()), Ui.DIM);
             // one button: the request for the stock system and the restart; the Lumen OS Live app there prepares that
             // build in place of this one (apps and settings kept when the projector can). The way by hand stays below
             // (an app older than 1.0.16 does not read the request)
             boolean next = LiveNext.ok(nv);
-            if (next) body(getString(R.string.live_next_body, nv), Ui.TEXT);
-            if (next && nextFailed) body(getString(R.string.live_next_failed), Ui.WARN);
-            body(getString(R.string.live_newer_body), next ? Ui.DIM : Ui.TEXT);
-            row = buttons();
-            if (next) {
-                row.setOrientation(LinearLayout.VERTICAL);    // a long label with the version: stacked, any language fits
-                row.setGravity(Gravity.START);
-                addButton(row, getString(R.string.btn_live_next, nv), PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh,
-                        b -> liveNext(nv));
-            }
+            if (next) page.body(getString(R.string.live_next_body, nv), Ui.TEXT);
+            if (next && nextFailed) page.body(getString(R.string.live_next_failed), Ui.WARN);
+            page.body(getString(R.string.live_newer_body), next ? Ui.DIM : Ui.TEXT);
+            row = page.buttons();
+            if (next) page.addButton(row, getString(R.string.btn_live_next, nv), PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, b -> liveNext(nv));
             liveInstall(row);
-            addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, b -> finish());
-            if (next) {
-                for (int i = 0; i < row.getChildCount(); i++) {
-                    ((LinearLayout.LayoutParams) row.getChildAt(i).getLayoutParams()).bottomMargin = Ui.px(this, Space.SECTION_GAP_UPDATER_MAIN);
-                }
-            }
-            View first = firstFocus();
-            if (m != null) changelog(m);
+            page.addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, b -> finish());
+            if (next) page.stack(row);                        // a long label with the version
+            View first = page.firstFocus();
+            if (m != null) page.changelog(m);
             return first;
         }
-        title(getString(R.string.status_up_to_date));
-        body(getString(R.string.status_version, Ota.currentVersion()), Ui.TEXT);
-        body(getString(R.string.live_note), Ui.TEXT);
-        long lc = st.lastCheck();
-        body(lc > 0 ? getString(R.string.status_checked, DateUtils.formatSameDayTime(lc, System.currentTimeMillis(),
-                java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)) : getString(R.string.status_never_checked), Ui.DIM);
-        row = buttons();
-        addButton(row, R.string.btn_check, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, b -> check());
+        page.title(getString(R.string.status_up_to_date));
+        page.body(getString(R.string.status_version, Ota.currentVersion()), Ui.TEXT);
+        page.body(getString(R.string.live_note), Ui.TEXT);
+        lastCheck(st);
+        row = page.buttons();
+        page.addButton(row, R.string.btn_check, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, b -> check());
         liveInstall(row);
-        return firstFocus();
+        return page.firstFocus();
+    }
+
+    private void lastCheck(Store st) {
+        long at = st.lastCheck();
+        page.body(at > 0 ? getString(R.string.status_checked, DateUtils.formatSameDayTime(at, System.currentTimeMillis(),
+                java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)) : getString(R.string.status_never_checked), Ui.DIM);
     }
 
     /** "Install permanently": the in-Live installer, when the image has it */
     private void liveInstall(LinearLayout row) {
         if (Dsu.installer(this)) {
-            addButton(row, R.string.btn_live_install, PillButton.Role.SECONDARY, R.drawable.lumen_ic_install, b -> Dsu.openInstaller(this));
+            page.addButton(row, R.string.btn_live_install, PillButton.Role.SECONDARY, R.drawable.lumen_ic_install, b -> Dsu.openInstaller(this));
         }
     }
 
@@ -619,20 +514,18 @@ public final class UpdaterActivity extends Activity {
             // the gate's verdict came before CheckJob's look (or the result was dismissed): say it anyway
             renderProblem(Ota.currentVersion(), Ota.prop("sys.lumen.ota.why"));
         } else if (res.startsWith("ok:")) {
-            title(getString(R.string.done_ok_title, res.substring(3)));
+            page.title(getString(R.string.done_ok_title, res.substring(3)));
         } else if (res.startsWith("rollback:")) {
-            title(getString(R.string.done_rollback_title));
-            body(getString(R.string.done_rollback_body, res.substring(9)), Ui.TEXT);
+            page.title(getString(R.string.done_rollback_title));
+            page.body(getString(R.string.done_rollback_body, res.substring(9)), Ui.TEXT);
         } else {
-            title(getString(R.string.status_up_to_date));
+            page.title(getString(R.string.status_up_to_date));
         }
-        body(getString(R.string.status_version, Ota.currentVersion()), Ui.TEXT);
-        long lc = st.lastCheck();
-        body(lc > 0 ? getString(R.string.status_checked, DateUtils.formatSameDayTime(lc, System.currentTimeMillis(),
-                java.text.DateFormat.MEDIUM, java.text.DateFormat.SHORT)) : getString(R.string.status_never_checked), Ui.DIM);
-        LinearLayout row = buttons();
-        addButton(row, R.string.btn_check, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> check());
-        return firstFocus();
+        page.body(getString(R.string.status_version, Ota.currentVersion()), Ui.TEXT);
+        lastCheck(st);
+        LinearLayout row = page.buttons();
+        page.addButton(row, R.string.btn_check, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> check());
+        return page.firstFocus();
     }
 
     /**
@@ -641,9 +534,7 @@ public final class UpdaterActivity extends Activity {
      * the gate's own words for support.
      */
     private void renderProblem(String version, String why) {
-        title(getString(R.string.done_unhealthy_title, version));
-        LinearLayout box = new LinearLayout(this);
-        box.setOrientation(LinearLayout.HORIZONTAL);
+        page.title(getString(R.string.done_unhealthy_title, version));
         LinearLayout col = new LinearLayout(this);
         col.setOrientation(LinearLayout.VERTICAL);
         col.addView(Ui.text(this, getString(R.string.done_unhealthy_body, BootReceiver.problemText(this, why)),
@@ -655,100 +546,73 @@ public final class UpdaterActivity extends Activity {
             col.addView(Ui.text(this, getString(R.string.done_details, why.trim()), Ui.BODY, Ui.DIM),
                     Ui.margins(Ui.match(), 0, Ui.px(this, Space.SECTION_GAP_UPDATER_PROBLEM), 0, 0));
         }
-        box.addView(col, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        String url = "ru".equals(Locale.getDefault().getLanguage()) ? Ota.GUIDE_RESCUE_RU : Ota.GUIDE_RESCUE_EN;
-        int s = Ui.px(this, Size.QR);
-        LinearLayout.LayoutParams qp = new LinearLayout.LayoutParams(s, s);
-        qp.setMarginStart(Ui.px(this, Space.ITEM_GAP_UPDATER_PROBLEM));     // the gap stays between text and code in RTL (Arabic)
-        box.addView(new QrView(this, url).corner(org.lumen.ui.theme.Ui.pxf(this, org.lumen.ui.theme.Theme.Radius.CARD)), qp);
-        left.addView(box, Ui.margins(Ui.match(), 0, 0, 0, Ui.px(this, Space.ROW_GAP_UPDATER_PROBLEM)));
+        page.withCode(col, "ru".equals(Locale.getDefault().getLanguage()) ? Ota.GUIDE_RESCUE_RU : Ota.GUIDE_RESCUE_EN, Ui.px(this, Space.ROW_GAP_UPDATER_PROBLEM));
     }
 
     private View renderError(Store st) {
         String res = st.errorRes(), arg = st.errorArg();
         LinearLayout row;
         if ("blk_vbmeta_title".equals(res)) {
-            title(getString(R.string.blk_vbmeta_title));
-            LinearLayout box = new LinearLayout(this);
-            box.setOrientation(LinearLayout.HORIZONTAL);
-            TextView t = Ui.text(this, getString(R.string.blk_vbmeta_body), Ui.BODY, Ui.TEXT);
-            box.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-            String url = "ru".equals(Locale.getDefault().getLanguage()) ? Ota.GUIDE_VBMETA_RU : Ota.GUIDE_VBMETA_EN;
-            QrView q = new QrView(this, url).corner(org.lumen.ui.theme.Ui.pxf(this, org.lumen.ui.theme.Theme.Radius.CARD));
-            int s = Ui.px(this, Size.QR);
-            box.addView(q, Ui.margins(new LinearLayout.LayoutParams(s, s), Ui.px(this, Space.ITEM_GAP_UPDATER_PROBLEM), 0, 0, 0));
-            left.addView(box, Ui.match());
-            row = buttons();
-            addButton(row, R.string.btn_retry, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> retry());
-            addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> finish());
-            return firstFocus();
+            page.title(getString(R.string.blk_vbmeta_title));
+            page.withCode(Ui.text(this, getString(R.string.blk_vbmeta_body), Ui.BODY, Ui.TEXT),
+                    "ru".equals(Locale.getDefault().getLanguage()) ? Ota.GUIDE_VBMETA_RU : Ota.GUIDE_VBMETA_EN, 0);
+            row = page.buttons();
+            page.addButton(row, R.string.btn_retry, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> retry());
+            page.addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> finish());
+            return page.firstFocus();
         }
-        title(str(res, arg));
-        if (hasBody(res)) body(str(res + "_body", arg), Ui.DIM);
-        row = buttons();
-        addButton(row, R.string.btn_retry, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> retry());
-        addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> finish());
-        return firstFocus();
+        page.title(str(res, arg));
+        if (hasBody(res)) page.body(str(res + "_body", arg), Ui.DIM);
+        row = page.buttons();
+        page.addButton(row, R.string.btn_retry, PillButton.Role.PRIMARY, R.drawable.lumen_ic_refresh, v -> retry());
+        page.addButton(row, R.string.btn_later, PillButton.Role.SECONDARY, v -> finish());
+        return page.firstFocus();
     }
 
-    /** The notes of the offer under the buttons: a card with its head; lines of the notes become a list. */
-    private void changelog(UpdateManifest m) {
-        String text = m.changelogFor(Locale.getDefault());
-        if (text.isEmpty()) return;
-        LinearLayout c = Ui.card(this);
-        int p = Ui.px(this, Space.PAGE_PAD_H_UPDATER_CHANGELOG);
-        TextView h = Ui.text(this, getString(R.string.avail_whats_new), Ui.HEAD, Ui.DIM);
-        h.setPaddingRelative(p, p, p, 0);
-        c.addView(h);
-        List<String> lines = Changelog.lines(text);
-        int n = Math.min(lines.size(), Changelog.MAX_LINES);
-        android.text.SpannableStringBuilder sb = new android.text.SpannableStringBuilder();
-        for (int i = 0; i < n; i++) {
-            int start = sb.length();
-            sb.append(lines.get(i));
-            if (i == n - 1 && lines.size() > n) sb.append(" \u2026");
-            if (i < n - 1) sb.append('\n');
-            if (lines.size() > 1) {
-                sb.setSpan(new android.text.style.BulletSpan(Ui.px(this, Space.ICON_GAP), Ui.ACCENT),
-                        start, sb.length(), android.text.Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+    /** Settings and About, on the right; what they ask for is done here. */
+    private void renderSide(Store st) {
+        right.removeAllViews();
+        betaRow = UpdateSide.fill(this, right, st, new UpdateSide.Actions() {
+            @Override public void toggleBeta() { UpdaterActivity.this.toggleBeta(); }
+
+            @Override public void checkUsb() { UpdaterActivity.this.checkUsb(); }
+
+            @Override public void showLicenses() {
+                screen = UpdaterScreen.LICENSES;
+                refresh();
             }
-        }
-        TextView t = Ui.text(this, sb, Ui.BODY, Ui.TEXT);   // the page's one body size
-        t.setLineSpacing(Ui.px(this, Space.TEXT_GAP_UPDATER_NOTES), 1f);
-        t.setPaddingRelative(p, p / 2, p, p);
-        c.addView(t);
-        left.addView(c, Ui.margins(Ui.match(), 0, Ui.px(this, Space.ROW_GAP_UPDATER_CHANGELOG), 0, 0));
+        });
     }
 
     private View renderConsent() {
-        brand();
+        page.brand();
         if (Ota.T.install.installsAfterRestart) {
-            title(getString(R.string.consent_title_recovery));
-            body(getString(R.string.consent_body_recovery), Ui.TEXT);
+            page.title(getString(R.string.consent_title_recovery));
+            page.body(getString(R.string.consent_body_recovery), Ui.TEXT);
         } else {
-            title(getString(R.string.consent_title));
-            body(getString(R.string.consent_body), Ui.TEXT);
+            page.title(getString(R.string.consent_title));
+            page.body(getString(R.string.consent_body), Ui.TEXT);
         }
-        LinearLayout row = buttons();
+        LinearLayout row = page.buttons();
         // the user asked to install a moment ago: the main button first and focused (2026-11-30: the focus on
         // Not now beside a blue Allow looked like Allow was chosen, and OK said Not now)
-        addButton(row, R.string.consent_allow, PillButton.Role.PRIMARY, R.drawable.lumen_ic_install, v -> {
+        page.addButton(row, R.string.consent_allow, PillButton.Role.PRIMARY, R.drawable.lumen_ic_install, v -> {
             Store st = Store.get(this);
             st.setFirmwareConsent(true);
             screen = UpdaterScreen.MAIN;
             startInstall(st.state());
             refresh();
         });
-        addButton(row, R.string.consent_deny, PillButton.Role.SECONDARY, v -> {
+        page.addButton(row, R.string.consent_deny, PillButton.Role.SECONDARY, v -> {
             screen = UpdaterScreen.MAIN;
             refresh();
         });
-        return firstFocus();
+        return page.firstFocus();
     }
 
     private View renderLicenses() {
-        brand();
-        title(getString(R.string.about_licenses));
+        page.brand();
+        page.title(getString(R.string.about_licenses));
         // Google's terms only where Google apps are installed (Lumen OS without Google has none)
         boolean gms = false;
         try {
@@ -761,106 +625,9 @@ public final class UpdaterActivity extends Activity {
                 R.string.lic_icons, R.string.lic_full, R.string.lic_disclaimer}
                 : new int[] {R.string.lic_lumen, R.string.lic_aosp, R.string.lic_thirdparty, R.string.lic_icons,
                 R.string.lic_full, R.string.lic_disclaimer};
-        for (int id : ids) body(getString(id), id == R.string.lic_disclaimer ? Ui.DIM : Ui.TEXT);
+        for (int id : ids) page.body(getString(id), id == R.string.lic_disclaimer ? Ui.DIM : Ui.TEXT);
         if (left.getParent() instanceof ScrollView) ((ScrollView) left.getParent()).scrollTo(0, 0);
         return null;   // BACK returns; focus stays on the Licenses row
     }
 
-    private void renderSide(Store st) {
-        right.removeAllViews();
-        LinearLayout set = Ui.card(this);
-        // Notify only, Download automatically, Install automatically (2026-12-16); Off only as an old saved choice
-        int[] autoNames = {R.string.auto_off, R.string.auto_notify, R.string.auto_download, R.string.auto_install};
-        int mode = AutoMode.shown(st.autoMode());
-        set.addView(Ui.row(this, getString(R.string.row_auto), getString(autoNames[mode]), v -> {
-            st.setAutoMode(AutoMode.next(st.autoMode()));
-            if (AutoMode.checks(st.autoMode())) CheckJob.schedule(this);
-            if (AutoMode.installsAlone(st.autoMode(), Ota.T.install.installsAfterRestart)) IdleInstall.schedule(this);
-            else IdleInstall.cancel(this);
-        }, true), Ui.match());
-        // only an edition with a beta channel shows the switch, only while it is on or a beta is published, and
-        // not while an update is under way
-        boolean beta = Ota.betaAvailable() && (Ota.betaOn() || st.betaPublished()) && !betaLocked(st.state());
-        betaRow = null;
-        if (beta) {
-            betaRow = Ui.row(this, getString(R.string.row_beta),
-                    getString(Ota.betaOn() ? R.string.beta_on : R.string.beta_off), v -> toggleBeta());
-            set.addView(betaRow, Ui.match());
-        }
-        set.addView(Ui.row(this, getString(R.string.row_usb), "", v -> checkUsb()), Ui.match());
-        int p = Ui.px(this, Space.PAGE_PAD_H_UPDATER_SIDE);
-        boolean stats = Stats.configured();
-        int autoHint = AutoMode.installsAlone(mode, Ota.T.install.installsAfterRestart) ? R.string.auto_hint_install
-                : R.string.auto_hint;
-        int[] hints = beta ? (stats ? new int[] {autoHint, R.string.beta_hint, R.string.stats_hint}
-                        : new int[] {autoHint, R.string.beta_hint})
-                : (stats ? new int[] {autoHint, R.string.stats_hint} : new int[] {autoHint});
-        for (int i = 0; i < hints.length; i++) {
-            TextView hint = Ui.text(this, getString(hints[i]), Ui.HINT, Ui.QUIET);
-            hint.setPadding(p, Ui.px(this, Space.ROW_PAD_V_UPDATER_SIDE), p, Ui.px(this, i == hints.length - 1 ? Space.ROW_PAD_V : Space.ROW_PAD_V_UPDATER_SIDE));
-            set.addView(hint);
-        }
-        right.addView(set, Ui.match());
-
-        TextView h = Ui.text(this, getString(R.string.about_header), Ui.HEAD, Ui.DIM);
-        right.addView(h, Ui.margins(Ui.wrap(), Ui.px(this, Space.ICON_GAP_UPDATER_SIDE), Ui.px(this, Space.TEXT_GAP_UPDATER_SIDE), 0, Ui.px(this, Space.TEXT_GAP)));
-        LinearLayout ab = Ui.card(this);
-        ab.addView(Ui.row(this, getString(R.string.about_version), "Lumen OS " + Ota.currentVersion(), null), Ui.match());
-        String build = Ota.buildId().isEmpty() ? Ota.prop("ro.build.display.id") : Ota.buildId();
-        ab.addView(Ui.row(this, getString(R.string.about_build), build, null, true), Ui.match());
-        ab.addView(Ui.row(this, getString(R.string.about_author), Ota.AUTHOR, null), Ui.match());
-        ab.addView(Ui.row(this, getString(R.string.about_project), "github.com/" + Ota.REPO, null, true), Ui.match());
-        LinearLayout qrRow = new LinearLayout(this);
-        qrRow.setOrientation(LinearLayout.HORIZONTAL);
-        qrRow.setGravity(Gravity.CENTER_VERTICAL);
-        qrRow.setPadding(p, Ui.px(this, Space.ROW_PAD_V_UPDATER_QR_ROW), p, Ui.px(this, Space.ROW_PAD_V));
-        int qs = Ui.px(this, Size.QR_SIDE);
-        qrRow.addView(new QrView(this, Ota.PROJECT_URL).corner(org.lumen.ui.theme.Ui.pxf(this, org.lumen.ui.theme.Theme.Radius.CARD)), new LinearLayout.LayoutParams(qs, qs));
-        TextView scan = Ui.text(this, getString(R.string.about_scan), Ui.HINT, Ui.DIM);
-        qrRow.addView(scan, Ui.margins(new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f),
-                Ui.px(this, Space.SECTION_GAP_UPDATER_SIDE), 0, 0, 0));
-        ab.addView(qrRow, Ui.match());
-        ab.addView(Ui.link(this, getString(R.string.about_licenses), v -> {
-            screen = UpdaterScreen.LICENSES;
-            refresh();
-        }), Ui.match());
-        right.addView(ab, Ui.match());
-    }
-
-    private void updateDynamic(Store st) {
-        if (progress == null) return;
-        boolean preparing = Shown.preparing(st.state(), st.installQueued());
-        UpdateState s = preparing ? UpdateState.INSTALLING : st.state();
-        if (s == UpdateState.DOWNLOADING || s == UpdateState.PAUSED) {
-            long b = st.dlBytes(), t = st.dlTotal();
-            float f = t > 0 ? (float) b / t : -1f;
-            progress.set(f);
-            if (figure != null) figure.setText(f >= 0 ? percent(f) : "");
-            if (s == UpdateState.DOWNLOADING && t > 0) {
-                long sp = st.dlSpeed();
-                progressText.setText(getString(R.string.dl_progress, Formatter.formatShortFileSize(this, b),
-                        Formatter.formatShortFileSize(this, t), Formatter.formatShortFileSize(this, sp)));
-                if (sp > 0) {
-                    int min = (int) Math.max(1, (t - b) / sp / 60);
-                    etaText.setText(getResources().getQuantityString(R.plurals.dl_eta, min, min));
-                } else {
-                    etaText.setText(R.string.dl_waiting_network);
-                }
-            }
-        } else if (s == UpdateState.INSTALLING) {
-            // preparing: no per cent yet (the stored one is of the last install), the bar glides
-            float f = st.progress();
-            progress.set(preparing ? -1f : f);
-            if (figure != null) figure.setText(preparing ? "" : percent(f));
-            if (progressText != null) progressText.setText(preparing ? getString(R.string.inst_preparing) : "");
-            if (etaText != null) etaText.setText("");
-        } else if (s == UpdateState.CHECKING) {
-            progress.set(-1f);
-        }
-    }
-
-    /** The share done as the figure: a whole per cent in this language's digits and sign. */
-    private static String percent(float f) {
-        return java.text.NumberFormat.getPercentInstance(Locale.getDefault()).format(Math.max(0f, Math.min(1f, f)));
-    }
 }

@@ -37,7 +37,7 @@ interface InstallWay {
     /** An install request is dropped because the running jobs already do it. */
     boolean dropsInstall(ServiceHost h);
 
-    /** The install of a downloaded package (worker thread), after the shared start of UpdateService.install. */
+    /** The install of a downloaded package (worker thread), after the shared start of InstallJob.install. */
     void install(ServiceHost h, Store st, UpdateManifest m, UpdateManifest.Pkg p);
 
     /** Follows an install the store says is running (the screen sends WATCH at every resume). */

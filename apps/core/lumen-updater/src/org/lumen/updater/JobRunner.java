@@ -5,25 +5,40 @@ import java.util.function.Consumer;
 
 /**
  * The one worker thread of UpdateService. A new job asks the running one to stop and waits for it on its own
- * thread (up to {@link #JOIN_MS}), then runs. Only the newest job may end the service ({@link #mayEnd}): a job
- * that ends because a newer one replaced it must not stop the service under that newer job. Plain Java.
+ * thread (up to {@link #JOIN_MS}), then runs. Whoever ends asks {@link #busy} whether the service may end: a job that ends
+ * because a newer one replaced it must not stop the service under that newer job. Plain Java.
  */
 final class JobRunner {
     static final long JOIN_MS = 10_000;
 
-    private volatile Thread current;
+    private static final class Worker extends Thread {
+        /** Its work is done; only the word about it is still on its way. */
+        volatile boolean finished;
+
+        Worker(Runnable r) { super(r, "updater"); }
+    }
+
+    private final long joinMs;
+    private volatile Worker current;
     private volatile ServiceJob job = ServiceJob.OTHER;
     private volatile boolean stop;
 
-    /** The running job was asked to end (Pause, Cancel, a newer job). */
-    boolean stopRequested() { return stop; }
+    JobRunner() { this(JOIN_MS); }
+
+    JobRunner(long joinMs) { this.joinMs = joinMs; }
+
+    /** The running job was asked to end (Pause, Cancel, a newer job). A job that has been replaced is never let go on, however long its end takes. */
+    boolean stopRequested() {
+        Thread t = Thread.currentThread();
+        return stop || t instanceof Worker && t != current;
+    }
 
     void requestStop() { stop = true; }
 
-    /** A job is started and has not ended (also in the moment before its thread runs). */
+    /** A job is started and has not done its work (also in the moment before its thread runs). */
     boolean busy() {
-        Thread t = current;
-        return t != null && t.getState() != Thread.State.TERMINATED;
+        Worker w = current;
+        return w != null && !w.finished;
     }
 
     /** The request only repeats the job that runs now and is not ending: nothing to start. */
@@ -31,34 +46,32 @@ final class JobRunner {
         return busy() && !stop && requested.repeats(job);
     }
 
-    /** No newer job than the calling thread is alive (any thread). */
-    boolean mayEnd() {
-        Thread t = current;
-        return t == null || t == Thread.currentThread() || t.getState() == Thread.State.TERMINATED;
-    }
-
-    /** Runs {@code body} on a new thread once the previous job ended; a Throwable goes to {@code crash} there. */
-    Thread start(ServiceJob kind, Runnable body, Consumer<Throwable> crash) {
-        final Thread prev = current;
-        Thread t = new Thread(() -> {
+    /** Runs {@code body} on a new thread once the previous job ended, then {@code end}; a Throwable of it goes to {@code crash} there. */
+    Thread start(ServiceJob kind, Runnable body, Consumer<Throwable> crash, Runnable end) {
+        final Worker prev = current;
+        final Worker[] me = new Worker[1];
+        Worker w = me[0] = new Worker(() -> {
             if (prev != null && prev.isAlive()) {
                 try {
-                    prev.join(JOIN_MS);
+                    prev.join(joinMs);
                 } catch (InterruptedException ignored) {
                     Thread.currentThread().interrupt();
                 }
             }
-            stop = false;
+            if (me[0] == current) stop = false;
             try {
                 body.run();
             } catch (Throwable e) {
                 crash.accept(e);
+            } finally {
+                me[0].finished = true;
+                end.run();
             }
-        }, "updater");
+        });
         job = kind;
-        current = t;                                         // first: the replaced job sees a newer one at once
+        current = w;                                         // first: the replaced job sees a newer one at once
         if (prev != null && prev.isAlive()) stop = true;
-        t.start();
-        return t;
+        w.start();
+        return w;
     }
 }

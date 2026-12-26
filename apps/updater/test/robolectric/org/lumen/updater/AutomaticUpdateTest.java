@@ -77,7 +77,7 @@ public final class AutomaticUpdateTest extends OnAProjector {
     }
 
     private String told(String what) {
-        Notification n = shadowOf(p.app.getSystemService(NotificationManager.class)).getNotification(UpdateService.NOTIF_RESULT);
+        Notification n = shadowOf(p.app.getSystemService(NotificationManager.class)).getNotification(UpdateNotices.RESULT);
         return n == null ? "nothing" : n.extras.getCharSequence(what).toString();
     }
 

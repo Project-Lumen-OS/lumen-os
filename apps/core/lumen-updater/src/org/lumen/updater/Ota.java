@@ -172,6 +172,14 @@ public final class Ota {
     /** The folder of the downloaded package (OtaDir of this model). */
     public static File dir(Context c) { return T.dir.get(c); }
 
+    /** The file of the package {@code p} in it. */
+    static File zip(Context c, UpdateManifest.Pkg p) { return new File(dir(c), p.fileName()); }
+
+    static File metadata(Context c, UpdateManifest.Pkg p) { return new File(dir(c), p.fileName() + ".metadata"); }
+
+    /** The file update_engine reads: the download, or the zip on the USB stick. */
+    static File payload(Context c, Store st, UpdateManifest.Pkg p) { return st.fromUsb() ? new File(st.usbPath(), p.fileName()) : zip(c, p); }
+
     /** Every file of the download folder: the offer's package and metadata. */
     static void deleteFiles(Context c) {
         File[] fs = dir(c).listFiles();

@@ -2,8 +2,8 @@
 
 `org.lumen.updater` ("Lumen OS update", the TvSettings About entry through `android.settings.SYSTEM_UPDATE_SETTINGS`)
 is one app on every model. This module holds all of it: the signed channel manifests (Channels, Trust, Checker,
-CheckJob), the download and its checks (UpdateService, PackageDownload over the shared apps/core/lumen-download, Http), the checks before an install (Preflight), the two ways an
-update is installed (InstallWay: ViaUpdateEngine, ViaRecovery), the update screen (UpdaterActivity, Ui; its QR codes come from apps/core/lumen-qr), the
+CheckJob), the download and its checks (DownloadJob, PackageDownload over the shared apps/core/lumen-download, Http), the checks before an install (Preflight), the two ways an
+update is installed (InstallWay: ViaUpdateEngine, ViaRecovery), the update screen (UpdaterActivity, UpdatePage, UpdateSide, Ui; its QR codes come from apps/core/lumen-qr), the
 result after the restart (BootReceiver, Outcome), the one-time notice and the statistics adapter (Notice, Stats over
 lumen-stats), the strings in 18 languages.
 
@@ -148,7 +148,7 @@ that way stays in front of the image's own.
 An image whose `ro.lumen.ota.last_copy` names partitions (the X50 family and the HB: `xgimiconfig`, the vendor's
 read-write config, vendors/xgimi/modules/lumen-fwcopy `FwModel.lastCopy`) keeps them out of `ro.product.ab_ota_partitions`. The
 install then runs with `SWITCH_SLOT_ON_REBOOT=0`: update_engine writes the other half and ends with 52 without the switch
-(ApplyEnd `FINISH`). The worker that follows the install runs the last step (UpdateService `finish`):
+(ApplyEnd `FINISH`). The worker that follows the install runs the last step (InstallJob `finish`):
 
 1. FinishScreen covers the screen ("Finishing the update", do not switch the input or change the picture), an app
    overlay that takes every key a window gets; `sys.lumen.ota.hold` (the hold's end, at most 120 s ahead) makes the
