@@ -10,6 +10,7 @@ import static org.lumen.projector.hal.AidlFeatures.F.BOOST;
 import static org.lumen.projector.hal.AidlFeatures.F.COLOR_TEMP;
 import static org.lumen.projector.hal.AidlFeatures.F.CURTAIN_FIT;
 import static org.lumen.projector.hal.AidlFeatures.F.CUSTOM_PICTURE_MODE;
+import static org.lumen.projector.hal.AidlFeatures.F.DYNAMIC_BLACK;
 import static org.lumen.projector.hal.AidlFeatures.F.EYE_PROTECTION;
 import static org.lumen.projector.hal.AidlFeatures.F.GAME_MODE;
 import static org.lumen.projector.hal.AidlFeatures.F.KEYSTONE_RESET;
@@ -90,6 +91,7 @@ public final class AidlFeaturesTest {
         assertThat(AidlFeatures.modelOff("G0148")).asList().containsExactly(BOOST, CUSTOM_PICTURE_MODE, COLOR_TEMP);
         assertThat(AidlFeatures.modelOff("G0118")).isEqualTo(AidlFeatures.modelOff("G0148"));
         for (String m : MODELS) assertWithMessage(m).that(AidlFeatures.modelOff(m)).isNotSameInstanceAs(AidlFeatures.MODEL_SENSITIVE);
+        assertThat(AidlFeatures.modelOff("G0147")).asList().containsExactly(BOOST, ANTI_RBE, DYNAMIC_BLACK);
         assertThat(AidlFeatures.modelOff("G0119")).isSameInstanceAs(AidlFeatures.MODEL_SENSITIVE);
     }
 

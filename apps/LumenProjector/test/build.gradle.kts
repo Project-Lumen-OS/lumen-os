@@ -80,7 +80,7 @@ lumen.classes("main", listOf(lumen.gsi.resolve("vendors/xgimi/hal/gmpf-base/src"
 // the picture modes and the menu rules of the gmpf families
 lumen.classes("main", app + listOf("gmpf", "hidl-gmpf", "aidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
     "org/lumen/projector/ak/StockPattern.java", "org/lumen/projector/panel/HidlStock.java", "org/lumen/projector/panel/AidlStock.java", "org/lumen/projector/panel/Play6MenuGates.java",
-    "org/lumen/menu/ElderColorRule.java")
+    "org/lumen/menu/ElderColorRule.java", "org/lumen/aipq/DynamicBlack.java")
 
 val manifests = lumen.manifests()
 

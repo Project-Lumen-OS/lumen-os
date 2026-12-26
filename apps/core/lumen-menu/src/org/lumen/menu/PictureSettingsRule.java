@@ -133,7 +133,7 @@ public final class PictureSettingsRule {
                     FeatureId.PICTURE_CC_LIGHTNESS, FeatureId.PICTURE_CC_RESET, FeatureId.PICTURE_GAMMA,
                     FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST,
                     FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
-                    FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NATIVE_FPS,
+                    FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_ULTRA120, FeatureId.PICTURE_NATIVE_FPS,
                     FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES));
 
     /**

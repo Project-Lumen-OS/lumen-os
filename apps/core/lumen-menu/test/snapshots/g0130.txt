@@ -39,6 +39,7 @@ section picture  (stock order: the shared order of the models with picture.pro: 
   choice picture.mode [ai, standard, sport, color_accuracy, hdr_vivid, performance]  support color_accuracy for sdr hdr hdr10, hdr_vivid for hdr_vivid  hint picture picture_mode
   action picture.custom_new
   choice picture.custom_base [standard, sport, color_accuracy]
+  toggle picture.auto_switch
   slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
   choice picture.color_temp [standard, movie]
   choice picture.memc [off, low, medium, high] ordered

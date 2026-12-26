@@ -96,6 +96,7 @@ abstract class MenuSession extends GmpfSession {
         Vendor.ANSWERS.clear();
         Vendor.STRUCTS.clear();
         Vendor.BYTES.clear();
+        Vendor.OTHERS.clear();
         Vendor.otherwise = 1;
         String[] pairs = family.pairs();
         for (int i = 0; i < pairs.length; i += 2) Vendor.keeps(pairs[i], pairs[i + 1]);

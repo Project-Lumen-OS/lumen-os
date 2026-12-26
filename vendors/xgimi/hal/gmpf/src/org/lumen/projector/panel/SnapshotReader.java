@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import android.util.Log;
 
+import org.lumen.aipq.DynamicBlack;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
@@ -98,6 +99,7 @@ final class SnapshotReader {
         s.nativeFps = opt("original frame rate", g2::getNativeFrameRate);
         s.allm = opt("allm", g2::getAllmAutoSwitch);
         s.smartFocus = opt("smart autofocus", g2::getSmartAutofocus);
+        s.autoSwitch = opt("automatic picture mode", g2::getAutoSwitch);
         if (s.gameOption == null) return;
         GameState game = GameState.of(opt("game mode", g2::getGameModeProp), s.gameOption);
         if (game == null) return;
@@ -122,6 +124,8 @@ final class SnapshotReader {
         p.hdrMapping = opt("tone mapping", g2::getHdrDynamicToneMapping);
         p.dynamicContrast = opt("dynamic contrast", g2::getDynamicContrast);
         p.dynamicBlack = opt("dynamic black", g2::getDynamicBlack);
+        if (g2.hasDynamicBlackLevel()) p.blackLevel = opt("dynamic black level", () -> DynamicBlack.token(g2.getDynamicBlackLevel()));
+        if (g2.hasBlackTuning()) p.blackTuning = blackTuning(g2);
         p.holds = ContrastHold.offered(g, g2);
         for (HsyType t : HsyType.values()) {
             p.colors(t, colors(t, g2));
@@ -132,6 +136,8 @@ final class SnapshotReader {
     }
 
     static Integer gain(WbItem i, GmpfClient g) { return opt("white balance " + i, () -> g.getWb(i)); }
+
+    static Integer blackTuning(Gmpf2Client g2) { return opt("black tuning", () -> DynamicBlack.tuning(g2.getBlackTuning())); }
 
     static int[] colors(HsyType t, Gmpf2Client g2) { return opt("colour correction " + t, () -> g2.getHsyColorModel(t)); }
 

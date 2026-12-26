@@ -18,6 +18,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.projector.hal.OwnCalls;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfFeatures;
 import org.lumen.projector.panel.HidlRows;
@@ -34,7 +35,7 @@ import org.robolectric.shadows.ShadowProcess;
  */
 @Config(shadows = {FakeHwBinder.class, FakeHwParcel.class, FakeHwBlob.class})
 public final class HidlPictureTest extends GmpfSession {
-    private static final String Z9X = "devices/g0082/hal", RS20 = "vendors/xgimi/lines/rs20/hal";
+    private static final String Z9X = "devices/g0082/hal", RS20 = "vendors/xgimi/lines/rs20/hal", T10 = "devices/g0070/hal";
     private static final String MODE = "666", LUMENS_MODE = "175";
 
     private GmpfFeatures menu;
@@ -234,5 +235,172 @@ public final class HidlPictureTest extends GmpfSession {
         }
     }
 
-    @After public void theOptionIsOff() { ContrastHold.install(null); }
+    @After public void theOptionIsOff() {
+        ContrastHold.install(null);
+        OwnCalls.ofTheT10(false);
+    }
+
+    // ------------------------------------------------------------------ what comes and goes with the film
+    private static final String HDR = "620", AUTO_SWITCH = "g2 279";
+    private static final int SDR = 0, DOLBY = 2, SPORT = 9, IMAX = 2, VIVID = 26, FILMMAKER = 27;
+
+    /** An RS 20 Ultra that keeps what it is sent. */
+    private void film(int hdr, int mode) {
+        on(RS20);
+        prop("ro.boot.xgimi.modelname", "G0067");
+        Vendor.second = true;
+        new HidlFamily().keepsAll();
+        Vendor.keeps("g2 280", AUTO_SWITCH);
+        Vendor.ANSWERS.put(HDR, hdr);
+        Vendor.ANSWERS.put(MODE, mode);
+    }
+
+    private MenuState now() {
+        MenuState[] out = new MenuState[1];
+        menu.read(s -> out[0] = s);
+        settle();
+        return out[0];
+    }
+
+    /** What the vendor was sent by {@code numbers}, without the reads. */
+    private List<String> sent(String... numbers) {
+        List<String> all = order();
+        all.removeIf(c -> !List.of(numbers).contains(c.substring(0, c.indexOf('('))));
+        return all;
+    }
+
+    @Test public void theDolbyScreenKeepsTheOtherOfItsTwoValues() {
+        film(DOLBY, SPORT);
+        Vendor.ANSWERS.put("621", 12);
+        Vendor.ANSWERS.put("622", 120);
+        assertThat(now().hidden(FeatureId.PICTURE_DV_SCREEN)).isFalse();
+        assertThat(now().get(FeatureId.PICTURE_DV_SCREEN_SIZE)).isEqualTo("120");
+        assertThat(set(FeatureId.PICTURE_DV_SCREEN_SIZE, "88")).isEqualTo(ResultKind.DONE);
+        assertThat(sent("625")).containsExactly("625(12, 88)");
+        assertThat(set(FeatureId.PICTURE_DV_SCREEN_GAIN, "7")).isEqualTo(ResultKind.DONE);
+        assertThat(sent("625")).containsExactly("625(7, 88)");
+        assertThat(set(FeatureId.PICTURE_DV_SCREEN_SIZE, "85")).isEqualTo(ResultKind.FAILED);
+        assertThat(set(FeatureId.PICTURE_DV_SCREEN_GAIN, "21")).isEqualTo(ResultKind.FAILED);
+        assertThat(sent("625")).isEmpty();
+    }
+
+    @Test public void withoutDolbyVisionItsScreenIsNotThere() {
+        film(SDR, SPORT);
+        order();
+        assertThat(now().hidden(FeatureId.PICTURE_DV_SCREEN)).isTrue();
+        assertThat(sent("621", "622")).isEmpty();
+        assertThat(set(FeatureId.PICTURE_DV_SCREEN_SIZE, "88")).isEqualTo(ResultKind.REFUSED);
+        assertThat(sent("625")).isEmpty();
+    }
+
+    /** Left on, it moves the next film to another mode, so it can be turned off in every mode. */
+    @Test public void theAutomaticModeBelongsToItsThreeFormats() {
+        FeatureId row = FeatureId.PICTURE_AUTO_SWITCH;
+        film(SDR, SPORT);
+        Vendor.ANSWERS.put(AUTO_SWITCH, 0);
+        assertThat(now().hidden(row)).isTrue();
+        assertThat(set(row, "on")).isEqualTo(ResultKind.REFUSED);
+        assertThat(sent("g2 280")).isEmpty();
+        for (int mode : new int[] {IMAX, VIVID, FILMMAKER}) {
+            Vendor.ANSWERS.put(MODE, mode);
+            assertThat(now().hidden(row)).isFalse();
+            assertThat(set(row, "on")).isEqualTo(ResultKind.DONE);
+            assertThat(sent("g2 280")).containsExactly("g2 280(0, 1)");
+            assertThat(set(row, "off")).isEqualTo(ResultKind.DONE);
+            assertThat(sent("g2 280")).containsExactly("g2 280(0, 0)");
+        }
+        Vendor.ANSWERS.put(AUTO_SWITCH, 1);
+        Vendor.ANSWERS.put(MODE, SPORT);
+        assertThat(now().hidden(row)).isFalse();
+        Vendor.ANSWERS.put(HDR, DOLBY);
+        assertThat(now().hidden(row)).isTrue();
+    }
+
+    @Test public void aStyleFilterOfTheStockCanOnlyBeTakenAway() {
+        FeatureId row = FeatureId.PICTURE_STYLE_FILTER;
+        film(SDR, SPORT);
+        String original = "/mnt/vendor/xgimiconfig/G0067/HDR/3dlut0.cube";
+        for (String none : new String[] {"", original}) {
+            Vendor.OTHERS.put("g2 289", none);
+            assertThat(now().hidden(row)).isTrue();
+        }
+        Vendor.OTHERS.put("g2 289", HidlFamily.FILTER);
+        assertThat(now().hidden(row)).isFalse();
+        assertThat(now().get(row)).isEqualTo("custom");
+        assertThat(set(row, "custom")).isEqualTo(ResultKind.FAILED);
+        Vendor.ANSWERS.put(MODE, IMAX);
+        assertThat(set(row, "original")).isEqualTo(ResultKind.REFUSED);
+        assertThat(sent("g2 290")).isEmpty();
+        Vendor.ANSWERS.put(MODE, SPORT);
+        assertThat(set(row, "original")).isEqualTo(ResultKind.DONE);
+        assertThat(sent("g2 290")).containsExactly("g2 290(" + original + ")");
+    }
+
+    // ------------------------------------------------------------------ the dynamic black of the T10
+    private static final FeatureId SWITCH = FeatureId.PICTURE_DYNAMIC_BLACK, STEP = FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, TUNING = FeatureId.PICTURE_BLACK_TUNING;
+    private static final String LEVEL = "g2 28";
+
+    private void t10(int type, int level) {
+        OwnCalls.ofTheT10(true);
+        film(SDR, SPORT);
+        PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.gsi"), T10, "picture_modes.tsv")));
+        Vendor.keeps("g2 31", BLACK);
+        for (String write : new String[] {"g2 30", "g2 31"}) Vendor.ANSWERS.put(write, 1);       // it says yes
+        Vendor.ANSWERS.put(BLACK, type);
+        Vendor.ANSWERS.put(LEVEL, level);
+        order();
+    }
+
+    /** The stock has one row of four steps: its Off is the switch, and a level goes out before it. */
+    @Test public void theThreeLevelsStandUnderTheSwitch() {
+        t10(0, 0);
+        assertThat(now().hidden(STEP)).isTrue();
+        assertThat(set(STEP, "low")).isEqualTo(ResultKind.REFUSED);
+        order();
+        assertThat(set(SWITCH, "on")).isEqualTo(ResultKind.DONE);
+        assertWithMessage("from the Off of the stock").that(sent("g2 30", "g2 31")).containsExactly("g2 30(1)", BLACK_ON).inOrder();
+        String[] steps = {"low", "medium", "high"};
+        for (int i = 0; i < steps.length; i++) {
+            assertThat(set(STEP, steps[i])).isEqualTo(ResultKind.DONE);
+            assertThat(sent("g2 30", "g2 31")).containsExactly("g2 30(" + (i + 1) + ")", BLACK_ON).inOrder();
+            assertThat(now().get(STEP)).isEqualTo(steps[i]);
+        }
+        assertThat(set(SWITCH, "off")).isEqualTo(ResultKind.DONE);
+        assertThat(sent("g2 30", "g2 31")).containsExactly("g2 31(0)");
+        assertThat(set(SWITCH, "on")).isEqualTo(ResultKind.DONE);
+        assertWithMessage("the level stays").that(sent("g2 30", "g2 31")).containsExactly(BLACK_ON);
+        assertThat(now().get(STEP)).isEqualTo("high");
+        for (String none : new String[] {"off", "on"}) assertThat(set(STEP, none)).isEqualTo(ResultKind.FAILED);
+        assertThat(sent("g2 30", "g2 31")).isEmpty();
+    }
+
+    @Test public void theLevelIsTunedWhileItIsOn() {
+        t10(0, 2);
+        assertThat(now().hidden(TUNING)).isTrue();
+        assertThat(set(TUNING, "5")).isEqualTo(ResultKind.REFUSED);
+        Vendor.ANSWERS.put(BLACK, 1);
+        Vendor.OTHERS.put("g2 16", 0.01);
+        assertThat(now().hidden(TUNING)).isFalse();
+        assertThat(now().number(TUNING)).isEqualTo(20);
+        order();
+        assertThat(set(TUNING, "-40")).isEqualTo(ResultKind.DONE);
+        assertThat(sent("g2 15")).containsExactly("g2 15(-0.02)");
+        assertThat(set(TUNING, "41")).isEqualTo(ResultKind.FAILED);
+        assertThat(sent("g2 15")).isEmpty();
+        Vendor.OTHERS.put("g2 16", 0.5);
+        assertThat(now().hidden(TUNING)).isTrue();
+    }
+
+    /** The vendor has a level of its own for each picture. With the option on the user's comes along, not only that it is on. */
+    @Test public void sameContrastKeepsTheLevel() {
+        t10(1, 3);
+        for (String no : new String[] {"g2 51", "193"}) Vendor.ANSWERS.put(no, 0);
+        ContrastHold.install(app);
+        assertThat(ContrastHold.option(true)).isTrue();
+        settle();
+        Vendor.ANSWERS.put(BLACK, 0);
+        Vendor.ANSWERS.put(LEVEL, 1);
+        assertThat(looksAgain()).containsAtLeast(BLACK_ON, "g2 30(3)").inOrder();
+        assertThat(now().get(STEP)).isEqualTo("high");
+    }
 }

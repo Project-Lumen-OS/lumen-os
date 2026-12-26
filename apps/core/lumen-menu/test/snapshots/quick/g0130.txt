@@ -73,6 +73,7 @@ catalogue
     picture.mode choice wide/small/round
     picture.custom_new action wide/small/round
     picture.custom_base choice wide/small/round
+    picture.auto_switch toggle small/wide/round
     picture.pq.brightness slider slider/wide/small/round
     picture.pq.contrast slider slider/wide/small/round
     picture.pq.saturation slider slider/wide/small/round

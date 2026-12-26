@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.aipq.DynamicBlack;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.game.GameHdr;
@@ -58,17 +59,23 @@ final class GmpfProRows extends GmpfRows {
                 menu.answer(ContrastHold.option(on) ? null : Result.failed(null), menu.last(), cb);
                 return true;
             }
+            case PICTURE_BLACK_TUNING: return blackTuning(f, v, cb);
             default: return setting(f, v, cb);
         }
+    }
+
+    private boolean notNow(FeatureId f, Consumer<Result> cb) {
+        Snapshot in = menu.last();
+        if (in == null || GmpfRules.fits(stock, f, in)) return false;
+        cb.accept(Result.refused(null, null));
+        return true;
     }
 
     /** A row that the vendor answers yes or no to. */
     private boolean setting(FeatureId f, String v, Consumer<Result> cb) {
         GmpfFeatures.Write w = write(f, v);
         if (w == null) return false;
-        Snapshot in = menu.last();
-        if (in != null && !GmpfRules.fits(stock, f, in)) cb.accept(Result.refused(null, null));     // no such row for this signal
-        else menu.write(f, f + " " + v, w, cb);
+        if (!notNow(f, cb)) menu.write(f, f + " " + v, w, cb);      // no such row for this signal
         return true;
     }
 
@@ -116,15 +123,39 @@ final class GmpfProRows extends GmpfRows {
             case PICTURE_DYNAMIC_BLACK: return on == null ? null : (g, g2) -> {
                 Result no = own.beforeDynamicBlack(g);
                 if (no != null) return no;
+                // the Off of a stock with levels leaves 0 behind, which goes from there to low
+                if (on && g2.hasDynamicBlackLevel() && !DynamicBlack.isLevel(g2.getDynamicBlackLevel())) took(g2.setDynamicBlackLevel(DynamicBlack.LOW));
                 took(g2.setDynamicBlack(on));
                 ContrastHold.chose(ContrastHold.BLACK, g, g2);
                 return null;
             };
+            case PICTURE_DYNAMIC_BLACK_LEVEL: {                                                   // stock: the level, then that it is on
+                final int level = DynamicBlack.level(v);
+                return level < 0 ? null : (g, g2) -> {
+                    Result no = own.beforeDynamicBlack(g);
+                    if (no != null) return no;
+                    took(g2.setDynamicBlackLevel(level));
+                    took(g2.setDynamicBlack(true));
+                    if (g2.getDynamicBlackLevel() != level || !g2.getDynamicBlack()) return Result.failed(null);
+                    ContrastHold.chose(ContrastHold.BLACK, g, g2);
+                    return null;
+                };
+            }
             default: return null;
         }
     }
 
     // ------------------------------------------------------------------ sliders
+
+    private boolean blackTuning(FeatureId f, String v, Consumer<Result> cb) {
+        final Integer n = number(v, DynamicBlack.TUNING_MIN, DynamicBlack.TUNING_MAX);
+        if (n == null) return false;
+        if (!notNow(f, cb)) menu.step(f, "black tuning " + n, (g, g2) -> {
+            g2.setBlackTuning(DynamicBlack.vendor(n));
+            return GmpfFeatures.SEE;
+        }, (p, g, g2) -> p.blackTuning = SnapshotReader.blackTuning(g2), in -> in.pro != null && n.equals(in.pro.blackTuning), cb);
+        return true;
+    }
 
     private boolean gain(FeatureId f, WbItem i, String v, Consumer<Result> cb) {
         final Integer n = number(v, GmpfTables.PQ_MIN, GmpfTables.PQ_MAX);

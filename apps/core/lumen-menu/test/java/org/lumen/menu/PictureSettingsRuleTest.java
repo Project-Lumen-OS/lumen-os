@@ -264,7 +264,7 @@ final class PictureSettingsRuleTest {
         Set<String> hbOff = new HashSet<>(Arrays.asList("picture.mode", "picture.aspect",
                 "picture.reset_all", "picture.anti_rbe", "picture.custom_new"));
         Set<String> z9xOff = new HashSet<>(Arrays.asList("picture.mode", "picture.3d",
-                "picture.dble_off_3d", "picture.native_fps_off_3d", "picture.aspect", "picture.reset_all"));
+                "picture.dble_off_3d", "picture.native_fps_off_3d", "picture.aspect", "picture.reset_all", "picture.style_filter"));
         Set<String> z9xBasic = new HashSet<>(Arrays.asList("picture.pq", "picture.color_temp",
                 "picture.memc", "picture.reset", "picture.auto_switch"));
         for (String in : new String[]{"picture.inputs", "picture.inputs.same", "picture.inputs.copy", "picture.inputs.undo",

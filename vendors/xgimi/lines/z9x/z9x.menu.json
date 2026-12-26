@@ -104,8 +104,7 @@
     "picture.anti_rbe": "no picture_anti_rbe in the trees of this line (devices/_menu/stock_anti_rbe.tsv)",
     "eye.elder_color": "no more_elderly_color_enhancement in the trees of this line",
     "picture.wb2.reset picture.wb11.reset picture.cc.reset": "this line has no reset of one of these pages alone (two_point_white_balance_reset_btn and its like are not in its trees): the ResetPictureToDefault values that Lumen has checked are the basic, the professional and all picture settings (hal/PictureReset)",
-    "picture.style_filter": {"state": "adapter", "why": "the stock settings have it (picture_3d_lut_bt, IGmpf2 getCustomized3DLut and setCustomized3DLut): no code for it in the HIDL adapter"},
-    "game.native_fps": {"state": "adapter", "why": "the option keeps the original frame rate in the game picture of the MT9681 models (org.lumen.aipq.GameOriginalFrame): no code for it in the HIDL adapter"}
+    "game.native_fps": "the option writes the original frame rate into the value that the vendor keeps for its game picture (org.lumen.aipq.GameOriginalFrame, the MT9681 models), and the vendor of this line keeps none for it (picture.inputs.game)"
   },
   "hints": {
     "keystone.curtain": null

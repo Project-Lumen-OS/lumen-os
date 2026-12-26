@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.aipq.AutoSwitch;
+import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
 import org.lumen.menu.MenuSpec;
@@ -125,10 +128,18 @@ public final class GmpfRules {
         optional(r, FeatureId.PICTURE_DBLE_OFF_3D, in.dbleOff3d, ok);
         optional(r, FeatureId.PICTURE_NATIVE_FPS_OFF_3D, in.nativeFpsOff3d, ok);
         optional(r, FeatureId.PICTURE_ANTI_RBE, in.antiRbe, ok);
+        r.on(FeatureId.PICTURE_AUTO_SWITCH, in.autoSwitch).hideIf(FeatureId.PICTURE_AUTO_SWITCH, ok && !autoSwitchShown(in));
+        boolean dolby = in.hdr != null && DolbyScreen.shown(in.hdr);
+        r.number(FeatureId.PICTURE_DV_SCREEN_SIZE, in.dolbySize).number(FeatureId.PICTURE_DV_SCREEN_GAIN, in.dolbyGain).hideIf(FeatureId.PICTURE_DV_SCREEN, ok && !dolby);
+        r.put(FeatureId.PICTURE_STYLE_FILTER, in.styleFilter).hideIf(FeatureId.PICTURE_STYLE_FILTER, !StyleFilter.FILTER.equals(in.styleFilter));
         r.on(FeatureId.PICTURE_ULTRA120, in.ultra120);
         ThreeDMode m = ThreeDMode.read(in.format3d, in.to2d);
         r.put(FeatureId.PICTURE_3D, m == null ? null : m.token);
         r.put(FeatureId.PICTURE_CUSTOM_BASE, modes.token(FeatureId.PICTURE_CUSTOM_BASE, in.customBase));
+    }
+
+    private static boolean autoSwitchShown(Snapshot in) {
+        return in.autoSwitch != null && in.pictureMode != null && in.hdr != null && AutoSwitch.shown(in.pictureMode, in.autoSwitch, in.hdr);
     }
 
     // ------------------------------------------------------------------ the professional picture settings
@@ -160,6 +171,7 @@ public final class GmpfRules {
         r.on(FeatureId.PICTURE_COLOR_OPT, p.colorOpt).on(FeatureId.PICTURE_HDR_MAPPING, p.hdrMapping).on(FeatureId.PICTURE_NATIVE_FPS, in.nativeFps)
                 .on(FeatureId.PICTURE_DYNAMIC_CONTRAST, p.dynamicContrast).on(FeatureId.PICTURE_DYNAMIC_BLACK, p.dynamicBlack)
                 .on(FeatureId.PICTURE_KEEP_CONTRAST, p.holds ? in.holdsContrast : null);
+        r.put(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, p.blackLevel).number(FeatureId.PICTURE_BLACK_TUNING, p.blackTuning);
         r.put(FeatureId.PICTURE_LOCAL_CONTRAST, GmpfTables.LOCAL_CONTRAST.token(p.localContrast)).put(FeatureId.PICTURE_NOISE, GmpfTables.NOISE.token(p.noise));
         String curve = curve(p.gamma);
         r.put(FeatureId.PICTURE_GAMMA, curve).put(FeatureId.PICTURE_GAMMA_INDEX, MANUAL.equals(curve) ? GmpfTables.GAMMA_INDEX.token(p.gamma) : null);
@@ -171,7 +183,8 @@ public final class GmpfRules {
     /** The rows that come and go with their own value. */
     private static final FeatureId[] ROWS = {FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_GAMMA, FeatureId.PICTURE_GAMMA_INDEX,
             FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_DYNAMIC_BLACK,
-            FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_NATIVE_FPS, FeatureId.PICTURE_NOISE};
+            FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_NATIVE_FPS,
+            FeatureId.PICTURE_NOISE};
 
     private static void shown(Rows r, FeatureId f, boolean yes, boolean ok) { r.hideIf(f, ok && !yes); }
 
@@ -188,6 +201,8 @@ public final class GmpfRules {
             case PICTURE_DYNAMIC_CONTRAST: return sdr || hdr10 && in.holdsContrast;
             case PICTURE_HDR_MAPPING: return hdr10;
             case PICTURE_GAMUT: return stock.colorSpaceIn(in.pictureMode);
+            case PICTURE_DYNAMIC_BLACK_LEVEL:
+            case PICTURE_BLACK_TUNING: return in.pro != null && Boolean.TRUE.equals(in.pro.dynamicBlack);     // they belong to its On
             default: return true;
         }
     }

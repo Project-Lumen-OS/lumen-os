@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.aipq.AutoSwitch;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
@@ -44,6 +45,16 @@ final class GmpfPictureRows extends GmpfRows {
                 final Integer w = GmpfTables.MEMC.wire(v);
                 if (w == null) return false;
                 menu.write(f, "memc " + v, (g, g2) -> g.setMemcLevel(MemcLevel.values()[w]) ? null : GmpfFeatures.SEE, in -> w.equals(in.memc), cb);
+                return true;
+            }
+            case PICTURE_AUTO_SWITCH: {
+                final Boolean on = onOff(v);
+                if (on == null) return false;
+                menu.write(f, "automatic picture mode " + v, (g, g2) -> {
+                    if (on && !AutoSwitch.shown(g.getPictureModeRaw(), false, g.getHdrType())) return Result.refused(null, null);
+                    g2.setAutoSwitch(on);
+                    return GmpfFeatures.SEE;
+                }, in -> on.equals(in.autoSwitch), cb);
                 return true;
             }
             default:

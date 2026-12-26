@@ -6,6 +6,8 @@ import static org.lumen.projector.utils.KstFrames.isFullFrame;
 import android.content.Context;
 import android.util.Log;
 
+import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.StyleFilter;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Note;
@@ -26,12 +28,14 @@ import org.lumen.projector.hal.KstPoint;
 import org.lumen.projector.hal.OutputTiming;
 import org.lumen.projector.hal.OutputTimingInfo;
 import org.lumen.projector.picture.ContrastHold;
+import org.lumen.system.UnitModel;
 
 import java.util.function.Consumer;
+import java.util.function.IntPredicate;
 
 /**
  * What only the HIDL gmpf projectors (Z9X, RS 20, T10) have in the menu: 3D with the two options for it, Ultra 120 Hz, the
- * original frame rate, AI contrast, super resolution, the sound enhancement and the volume leveling; and their stock's own calls
+ * original frame rate, AI contrast, super resolution, the style filter, the screen of Dolby Vision, the sound enhancement and the volume leveling; and their stock's own calls
  * around Boost, the colour space, the dynamic black and the restore of the picture.
  */
 public final class HidlRows extends GmpfOwnRows {
@@ -57,16 +61,27 @@ public final class HidlRows extends GmpfOwnRows {
     /** This stock's rear switch ends the auto flip too, and the way to the ceiling switches the push-pull screen off. */
     @Override PlacementRows placement() { return new PlacementRows(PlacementRows.Question.FLIP_OR_CEILING, true, true); }
 
-    /** The options for 3D have a row where the projector has the calls that they switch; no vendor call here. */
+    /** The options for 3D have a row where the projector has the calls that they switch; no vendor call for them. */
     @Override void read(Snapshot in, GmpfClient g, Gmpf2Client g2) {
         in.dbleOff3d = g2.hasDynamicBlack() ? ContrastHold.on3d() : null;
         in.nativeFpsOff3d = g2.hasNativeFrameRate() ? ContrastHold.onFrame3d() : null;
+        String filter = read(g2::getStyleFilter);
+        in.styleFilter = filter == null ? null : StyleFilter.token(filter, UnitModel.code());
+        if (in.hdr == null || !DolbyScreen.shown(in.hdr)) return;
+        in.dolbySize = listed(read(g::dvSize), DolbyScreen::isSize);
+        in.dolbyGain = listed(read(g::dvGain), DolbyScreen::isGain);
     }
+
+    /** A value that the lists of the stock have, else null: the row marks nothing then. */
+    private static Integer listed(Integer v, IntPredicate list) { return v != null && list.test(v) ? v : null; }
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
         switch (f) {
             case PICTURE_3D: return stereo(f, v, cb);
             case SOUND_ENHANCEMENT: return enhancement(f, v, cb);
+            case PICTURE_DV_SCREEN_SIZE: return dolbyScreen(f, v, DolbyScreen::isSize, DolbyScreen::size, cb);
+            case PICTURE_DV_SCREEN_GAIN: return dolbyScreen(f, v, DolbyScreen::isGain, DolbyScreen::gain, cb);
+            case PICTURE_STYLE_FILTER: return styleFilter(f, v, cb);
             default: break;
         }
         final boolean on = "on".equals(v);
@@ -107,6 +122,30 @@ public final class HidlRows extends GmpfOwnRows {
             default:
                 return false;
         }
+    }
+
+    private interface DolbySet { int to(DolbyScreen.Port p, int v) throws Exception; }
+
+    /** The size or the gain of the Dolby Vision screen, done when the vendor has it afterwards. */
+    private boolean dolbyScreen(FeatureId f, String v, IntPredicate list, DolbySet set, Consumer<Result> cb) {
+        final Integer n = number(v, 0, Integer.MAX_VALUE);
+        if (n == null || !list.test(n)) return false;
+        menu.write(f, "dolby vision screen " + f + " " + n, (g, g2) -> {
+            if (!DolbyScreen.shown(g.getHdrType())) return Result.refused(null, null);
+            return set.to(g, n) == n ? null : Result.failed(null);
+        }, cb);
+        return true;
+    }
+
+    /** Lumen has no filter to set, it only takes one of the stock away. */
+    private boolean styleFilter(FeatureId f, String v, Consumer<Result> cb) {
+        if (!StyleFilter.ORIGINAL.equals(v)) return false;
+        menu.write(f, "style filter " + v, (g, g2) -> {
+            if (!StyleFilter.allowed(g.getPictureModeRaw())) return Result.refused("lumen_m_imax_no_filter", null);
+            g2.clearStyleFilter(UnitModel.code());
+            return GmpfFeatures.SEE;
+        }, in -> StyleFilter.ORIGINAL.equals(in.styleFilter), cb);
+        return true;
     }
 
     private static Result stored(boolean yes) { return yes ? null : Result.failed(null); }

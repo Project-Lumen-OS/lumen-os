@@ -1,5 +1,5 @@
 ==== an app, Standard
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181() Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value boost: 'off'
 value eye: 'on'
 value eye.elder_color: 'medium'
@@ -12,6 +12,7 @@ value keystone.on_move: 'on'
 value keystone.on_power: 'on'
 value keystone.realtime: 'on'
 value lamp: '6'
+value picture.auto_switch: 'on'
 value picture.cc.color: 'red'
 value picture.cc.hue: '61'
 value picture.cc.lightness: '61'
@@ -57,7 +58,7 @@ curves: [bt1886, manual]
 label of AI: null
 instead of a colour temperature: null
 equalizer disabled: false
-rows: [eye, keystone.ak_now, keystone.fit_now, keystone.manual, keystone.rotation, keystone.realtime, keystone.on_power, keystone.curtain, keystone.obstacle, keystone.restore, zoom, focus.af_now, focus.manual, focus.smart, lamp, boost, picture.mode, picture.pq, picture.color_temp, picture.memc, picture.pro, picture.pro.reset, picture.reset, picture.reset_all, picture.custom_new, picture.custom_base, picture.custom_delete, picture.aspect, hdmi.range, hdmi.edid, sound.mode, sound.earc, sound.output, sound.format, input, bluetooth, network, mirroring, game.mode, game.speed, game.allm, projection.mode, projection.rear, settings.system, settings.cec, picture.dynamic_contrast, picture.dynamic_black, power.on_ac, keystone.on_move, settings.diagnostics, lamp.off, picture.gamut, picture.gamma, picture.gamma_index, picture.noise, picture.local_contrast, picture.color_opt, picture.hdr_mapping, picture.keep_contrast, picture.wb, picture.wb2, picture.wb2.red_gain, picture.wb2.green_gain, picture.wb2.blue_gain, picture.wb2.red_offset, picture.wb2.green_offset, picture.wb2.blue_offset, picture.wb2.reset, picture.wb11, picture.wb11.level, picture.wb11.red, picture.wb11.green, picture.wb11.blue, picture.wb11.reset, picture.cc, picture.cc.color, picture.cc.hue, picture.cc.saturation, picture.cc.lightness, picture.cc.reset, eye.elder_color, settings.temperature, picture.pq.brightness, picture.pq.contrast, picture.pq.saturation, picture.pq.sharpness]
+rows: [eye, keystone.ak_now, keystone.fit_now, keystone.manual, keystone.rotation, keystone.realtime, keystone.on_power, keystone.curtain, keystone.obstacle, keystone.restore, zoom, focus.af_now, focus.manual, focus.smart, lamp, boost, picture.mode, picture.pq, picture.color_temp, picture.memc, picture.pro, picture.pro.reset, picture.reset, picture.reset_all, picture.custom_new, picture.custom_base, picture.custom_delete, picture.aspect, hdmi.range, hdmi.edid, sound.mode, sound.earc, sound.output, sound.format, input, bluetooth, network, mirroring, game.mode, game.speed, game.allm, projection.mode, projection.rear, settings.system, settings.cec, picture.dynamic_contrast, picture.dynamic_black, power.on_ac, keystone.on_move, settings.diagnostics, lamp.off, picture.gamut, picture.gamma, picture.gamma_index, picture.noise, picture.local_contrast, picture.color_opt, picture.hdr_mapping, picture.keep_contrast, picture.wb, picture.wb2, picture.wb2.red_gain, picture.wb2.green_gain, picture.wb2.blue_gain, picture.wb2.red_offset, picture.wb2.green_offset, picture.wb2.blue_offset, picture.wb2.reset, picture.wb11, picture.wb11.level, picture.wb11.red, picture.wb11.green, picture.wb11.blue, picture.wb11.reset, picture.cc, picture.cc.color, picture.cc.hue, picture.cc.saturation, picture.cc.lightness, picture.cc.reset, picture.auto_switch, eye.elder_color, settings.temperature, picture.pq.brightness, picture.pq.contrast, picture.pq.saturation, picture.pq.sharpness]
 rule page game: row: panel_game_hdmi_only
 rule picture.pro.reset:  asks lumen_m_pro_reset/lumen_m_pro_reset_msg/lumen_m_reset
 rule picture.reset:  asks lumen_m_panel_picture_reset/lumen_m_picture_reset_msg/lumen_m_reset
@@ -184,6 +185,8 @@ set picture.cc.hue=55: DONE | GmTv 118(0, 0, 7) GmTv 117(0, 0, 55, 62, 63, 64, 6
 set picture.cc.saturation=55: DONE | GmTv 118(0, 1, 7) GmTv 117(0, 1, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 118(0, 1, 7)
 set picture.cc.lightness=55: DONE | GmTv 118(0, 2, 7) GmTv 117(0, 2, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 118(0, 2, 7)
 set picture.cc.reset: DONE | Display 174() GmTv 164(0, 0, 851968) Display 174() Display 148() READ
+set picture.auto_switch=on: REFUSED | GmTv 34(0) GmTv 78() READ
+set picture.auto_switch=off: DONE | GmTv 162(0, 0) READ Display 148()
 set eye.elder_color=off: DONE | GmTv 34(0) GmTv 179() GmTv 180(0) GmTv 179() READ
 set eye.elder_color=low: DONE | GmTv 34(0) GmTv 179() GmTv 182(0) GmTv 179() GmTv 181() READ
 set eye.elder_color=medium: DONE | GmTv 34(0) GmTv 179() GmTv 182(1) GmTv 179() GmTv 181() READ
@@ -222,7 +225,7 @@ set picture.color_opt=off: REFUSED |
 set picture.hdr_mapping=on: DONE | GmTv 174(0, 1) Display 148() Display 148() READ
 set picture.hdr_mapping=off: DONE | GmTv 174(0, 0) Display 148() Display 148() READ
 ==== an app in Dolby Vision
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.color_opt, picture.dynamic_contrast, picture.gamma_index, picture.hdr_mapping, picture.local_contrast]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.auto_switch, picture.color_opt, picture.dynamic_contrast, picture.gamma_index, picture.hdr_mapping, picture.local_contrast]
 format: DOLBY_VISION
 signal: DOLBY
 input of the white balance: pro_src_media_hb  lumen_m_fmt_dolby
@@ -267,7 +270,7 @@ set picture.keep_contrast=on: DONE | GmTv 78() GmTv 78() GmTv 78()
 ==== an app in 3D
 ==== an app with the original frame rate
 ==== the picture mode AI
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181()
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181()
 value picture.mode: 'ai'
 hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.cc, picture.color_opt, picture.dynamic_black, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset]
 input of the white balance: null
@@ -401,6 +404,10 @@ rule picture.cc.lightness: lumen_m_ps_ai (toast)
 rule picture.cc.lightness=55: lumen_m_ps_ai (toast)
 rule picture.cc.reset closed: lumen_m_ps_ai (toast)
 rule picture.cc.reset: lumen_m_ps_ai (toast)
+rule picture.auto_switch closed: lumen_m_ps_ai (toast)
+rule picture.auto_switch: lumen_m_ps_ai (toast)
+rule picture.auto_switch=on: lumen_m_ps_ai (toast)
+rule picture.auto_switch=off: lumen_m_ps_ai (toast)
 rule picture.pq.brightness closed: lumen_m_ps_ai (toast)
 rule picture.pq.brightness: lumen_m_ps_ai (toast)
 rule picture.pq.brightness=55: lumen_m_ps_ai (toast)
@@ -470,7 +477,7 @@ set picture.gamut=adobe: REFUSED |
 set picture.gamut=p3: REFUSED | 
 set picture.gamut=bt709: REFUSED | 
 ==== Performance
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181()
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181()
 value boost: 'on'
 value picture.mode: 'performance'
 hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.cc, picture.color_opt, picture.dynamic_black, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset]
@@ -605,6 +612,10 @@ rule picture.cc.lightness: lumen_m_ps_performance (toast)
 rule picture.cc.lightness=55: lumen_m_ps_performance (toast)
 rule picture.cc.reset closed: lumen_m_ps_performance (toast)
 rule picture.cc.reset: lumen_m_ps_performance (toast)
+rule picture.auto_switch closed: lumen_m_ps_performance (toast)
+rule picture.auto_switch: lumen_m_ps_performance (toast)
+rule picture.auto_switch=on: lumen_m_ps_performance (toast)
+rule picture.auto_switch=off: lumen_m_ps_performance (toast)
 rule picture.pq.brightness closed: lumen_m_ps_performance (toast)
 rule picture.pq.brightness: lumen_m_ps_performance (toast)
 rule picture.pq.brightness=55: lumen_m_ps_performance (toast)
@@ -690,7 +701,7 @@ set eye.elder_color=medium: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 set eye.elder_color=high: REFUSED lumen_m_elder_mode_lock | GmTv 34(0) READ
 value picture.color_temp: -
 ==== a picture mode of the user
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() GmTv 198(51) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181() GmTv 198(51) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value picture.custom_base: 'standard'
 value picture.mode: 'custom_51'
 hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.gamma_index, picture.gamut, picture.hdr_mapping]
@@ -704,7 +715,7 @@ set picture.custom_base=sport: DONE | GmTv 34(0) GmTv 197(51, 9) GmTv 198(51) Di
 set picture.custom_delete: DONE | GmTv 34(0) GmTv 196(51) GmTv 34(0) READ
 value picture.gamut: -
 ==== HDMI, the game mode waits
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value game.mode: 'auto'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
@@ -730,7 +741,7 @@ set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
 set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
 rule page game: -
 ==== HDMI, the game mode Auto runs over the user's picture mode
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value game.mode: 'auto'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
@@ -822,13 +833,14 @@ set picture.cc.hue=55: DONE | GmTv 118(0, 0, 7) GmTv 117(0, 0, 55, 62, 63, 64, 6
 set picture.cc.saturation=55: DONE | GmTv 118(0, 1, 7) GmTv 117(0, 1, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 1, 7)
 set picture.cc.lightness=55: DONE | GmTv 118(0, 2, 7) GmTv 117(0, 2, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 2, 7)
 set picture.cc.reset: DONE | Display 174() GmTv 164(0, 0, 851968) Display 174() Display 148() GmTv 4() GmTv 148(1) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) READ
+set picture.auto_switch=off: DONE | GmTv 162(0, 0) READ Display 148() GmTv 4() GmTv 78()
 set picture.pq.brightness=55: DONE | GmTv 7(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.contrast=55: DONE | GmTv 5(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.saturation=55: DONE | GmTv 9(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.sharpness=55: DONE | GmTv 11(0, 55) Display 148() GmTv 4() GmTv 78() READ
 rule page game: -
 ==== HDMI, the game mode On runs at top speed with its own picture
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value game.mode: 'on'
 value game.speed: 'top_speed_hfr'
 value hdmi.edid: 'enhanced'
@@ -925,13 +937,14 @@ set picture.cc.hue=55: DONE | GmTv 118(0, 0, 7) GmTv 117(0, 0, 55, 62, 63, 64, 6
 set picture.cc.saturation=55: DONE | GmTv 118(0, 1, 7) GmTv 117(0, 1, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 1, 7)
 set picture.cc.lightness=55: DONE | GmTv 118(0, 2, 7) GmTv 117(0, 2, 55, 62, 63, 64, 65, 66, 67) Display 148() GmTv 4() GmTv 78() GmTv 118(0, 2, 7)
 set picture.cc.reset: DONE | Display 174() GmTv 164(0, 0, 851968) Display 174() Display 148() GmTv 4() GmTv 148(1) GmTv 118(0, 0, 7) GmTv 117(0, 0, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 1, 7) GmTv 117(0, 1, 61, 62, 63, 64, 65, 66, 67) GmTv 118(0, 2, 7) GmTv 117(0, 2, 61, 62, 63, 64, 65, 66, 67) READ
+set picture.auto_switch=off: DONE | GmTv 162(0, 0) READ Display 148() GmTv 4() GmTv 78()
 set picture.pq.brightness=55: DONE | GmTv 7(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.contrast=55: DONE | GmTv 5(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.saturation=55: DONE | GmTv 9(0, 55) Display 148() GmTv 4() GmTv 78() READ
 set picture.pq.sharpness=55: DONE | GmTv 11(0, 55) Display 148() GmTv 4() GmTv 78() READ
 rule page game: -
 ==== HDMI at 120 Hz, the game mode Off, no HFR speed
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value game.mode: 'off'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
@@ -957,7 +970,7 @@ set game.allm=signal: DONE | GmTv 4() GmTv 129(1) READ
 set game.allm=device: DONE | GmTv 4() GmTv 129(0) READ
 rule page game: -
 ==== HDMI, answers that no list has
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value game.mode: 'off'
 value game.speed: 'top_speed_hfr'
 value hdmi.edid: 'compat'
@@ -1008,7 +1021,7 @@ value picture.memc: -
 value sound.mode: -
 rule page game: -
 ==== HDMI, the vendor says no
-a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() Display 148() GmTv 179() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 166(5)
+a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() Display 103(1, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 166(5)
 value eye: 'off'
 value eye.elder_color: 'off'
 value focus.smart: 'off'
@@ -1021,6 +1034,7 @@ value keystone.on_move: 'off'
 value keystone.on_power: 'off'
 value keystone.realtime: 'off'
 value picture.aspect: 'auto'
+value picture.auto_switch: 'off'
 value picture.color_opt: 'off'
 value picture.dynamic_contrast: 'off'
 value picture.hdr_mapping: 'off'
@@ -1035,7 +1049,7 @@ value picture.wb2.red_offset: '0'
 value power.on_ac: 'off'
 value projection.mode: 'table'
 value sound.earc: 'off'
-hidden: [picture.cc, picture.gamma_index, picture.hdr_mapping, picture.wb11]
+hidden: [picture.auto_switch, picture.cc, picture.gamma_index, picture.hdr_mapping, picture.wb11]
 notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_sdr
 set eye=on: FAILED | Display 61(1) READ
@@ -1146,6 +1160,7 @@ value keystone.on_move: -
 value keystone.on_power: -
 value keystone.realtime: -
 value lamp: -
+value picture.auto_switch: -
 value picture.cc.color: -
 value picture.cc.hue: -
 value picture.cc.lightness: -

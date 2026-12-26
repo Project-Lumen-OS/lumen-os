@@ -23,7 +23,7 @@ public class FakeServices extends ShadowServiceManager {
     private static final String PKG = "xgimi.hardware.gmpf.I", DEFAULT = "/default";
     private static final int GET_VERSION = 0x00FFFFFF, GET_HASH = 0x00FFFFFE;
     private static final String GET_HDMI_INFO = "GmTv 38";
-    private static final int SET_COLORS = 117;
+    private static final int SET_COLORS = 117, GET_EXT_DEC_INFO = 163;
     private static final Map<String, Service> SERVICES = new HashMap<>();
 
     /** The answer to the question which interface this is, that of V6.16.24 unless a test says otherwise. */
@@ -98,6 +98,7 @@ public class FakeServices extends ShadowServiceManager {
                     for (int i = 0; i < 2; i++) all.add(String.valueOf(data.readInt()));
                     for (byte b : data.createByteArray()) all.add(String.valueOf(b));
                 }
+                if (!words && code == GET_EXT_DEC_INFO && name.equals("GmTv")) all.add(data.readString());
                 while (data.dataAvail() > 0) {
                     int w = data.readInt();
                     if (all.isEmpty()) first = w;

@@ -98,6 +98,7 @@ public abstract class PictureTrace extends MenuSession {
             int seen = 0;
             for (FeatureId f : RESETS) {
                 evening(() -> answer(Get.DARK, 1));
+                if (!menu.implemented().contains(FeatureId.PICTURE_DYNAMIC_BLACK)) return;       // the stock of this unit has none
                 if (!menu.implemented().contains(f)) continue;
                 boolean its = WITH_THE_BLACK.contains(f) || f == FeatureId.PICTURE_RESET && oneReset();
                 assertWithMessage(m + " " + f).that(reset(f).get(FeatureId.PICTURE_DYNAMIC_BLACK)).isEqualTo(its ? "off" : "on");

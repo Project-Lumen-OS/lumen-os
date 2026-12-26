@@ -70,6 +70,7 @@ catalogue
     picture.3d choice wide/small/round
     lamp slider slider/wide/small/round
     picture.mode choice wide/small/round
+    picture.auto_switch toggle small/wide/round
     picture.pq.brightness slider slider/wide/small/round
     picture.pq.contrast slider slider/wide/small/round
     picture.pq.saturation slider slider/wide/small/round
@@ -118,6 +119,7 @@ catalogue
     picture.reset_all action wide/small/round
     picture.dble_off_3d toggle small/wide/round
     picture.native_fps_off_3d toggle small/wide/round
+    picture.style_filter choice wide/small/round
     hdmi.range choice wide/small/round
     hdmi.edid choice wide/small/round
     picture.aspect choice wide/small/round

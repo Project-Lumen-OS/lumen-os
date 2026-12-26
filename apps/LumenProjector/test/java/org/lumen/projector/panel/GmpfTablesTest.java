@@ -5,6 +5,9 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.DynamicBlack;
+import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
@@ -18,6 +21,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.IntPredicate;
+import java.util.stream.IntStream;
 
 /** The options of the gmpf menus: the finished menu of every model against the tables, and the values that the vendor gets. */
 public final class GmpfTablesTest {
@@ -36,8 +41,14 @@ public final class GmpfTablesTest {
         out.put(FeatureId.EYE_ELDER_COLOR, List.of(ElderColorRule.TOKENS));
         out.put(FeatureId.PROJECTION_MODE, tokens(Placement.values(), p -> p.token));
         out.put(FeatureId.PICTURE_3D, tokens(ThreeDMode.values(), m -> m.token));
+        out.put(FeatureId.PICTURE_STYLE_FILTER, List.of(StyleFilter.ORIGINAL, StyleFilter.FILTER));
+        out.put(FeatureId.PICTURE_DV_SCREEN_SIZE, numbers(DolbyScreen::isSize));
+        out.put(FeatureId.PICTURE_DV_SCREEN_GAIN, numbers(DolbyScreen::isGain));
+        out.put(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, List.of(DynamicBlack.token(1), DynamicBlack.token(2), DynamicBlack.token(3)));
         return out;
     }
+
+    private static List<String> numbers(IntPredicate list) { return IntStream.rangeClosed(0, 1_000).filter(list).mapToObj(String::valueOf).toList(); }
 
     private static <T> List<String> tokens(T[] all, java.util.function.Function<T, String> token) {
         List<String> out = new ArrayList<>();

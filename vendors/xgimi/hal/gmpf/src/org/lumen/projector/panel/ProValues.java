@@ -11,6 +11,9 @@ import org.lumen.projector.hal.WbItem;
 final class ProValues implements Cloneable {
     Integer colorSpace, gamma, localContrast, noise;
     Boolean colorOpt, hdrMapping, dynamicContrast, dynamicBlack;
+    /** The level of the dynamic black where the stock has it in steps, and the place of its tuning. */
+    String blackLevel;
+    Integer blackTuning;
     /** The projector has a setting that the option Same contrast and DBLE everywhere can hold. */
     boolean holds;
     /** The 2-point white balance, in the order of WbItem. */

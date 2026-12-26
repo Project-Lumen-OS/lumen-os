@@ -13,11 +13,9 @@
     "picture.dv_screen.size": {"options": ["80", "88", "90", "100", "110", "120", "130", "140", "150", "160", "170", "180", "190", "200", "250", "300"], "ordered": true},
     "picture.dv_screen.gain": {"options": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "ordered": true},
     "picture.settings": {},
-    "picture.auto_switch": {},
     "picture.hdr": {},
     "picture.hdr.screen_size": {"options": ["80", "90", "100", "110", "120", "130", "140", "150", "160", "170", "180", "190", "200", "250", "300"], "ordered": true},
-    "picture.hdr.screen_gain": {"options": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "ordered": true},
-    "picture.style_filter": {"options": ["original", "custom"]}
+    "picture.hdr.screen_gain": {"options": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "ordered": true}
   },
   "off": {
     "picture.pro": "the MT9681 models have the stock picture settings page instead (picture.settings)",

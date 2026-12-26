@@ -14,7 +14,7 @@
   "after": {"picture.mode": "settings.colour_vision", "picture.color_temp": "picture.mode"},
   "off": {
     "keystone.realtime": "the stock trees have keystone after a move instead (displacement_autoKeystone_v5, the row keystone.on_move)",
-    "sound.enhancement": {"state": "adapter", "why": "only the G0118 has it (sound_effects_harman in the tree dapenghm): no code for that choice, and nobody has tried it"}
+    "sound.enhancement": "no choice of a sound enhancement in the trees dapengse and dapengfhm. The G0118 (dapenghm) has the switch sound_effects_harman, which its stock shows only while a subwoofer of XGIMI is connected (GmAudioManager device 7), and the properties of the model turn that off (vendor.xgimi.disable.subwoofer=1)"
   },
   "sections": {
     "keystone": {

@@ -22,7 +22,7 @@ final class Snapshot implements Cloneable {
     /** In the order of PqItem: brightness, contrast, saturation, sharpness. */
     final Integer[] pq = new Integer[4];
     Boolean to2d, dts, eye, curtain, obstacle, keystoneOnPower, keystoneOnMove, smartFocus, autoFlip, boost, aiContrast, superRes, ultra120,
-            nativeFps, leveling, earc, allm, powerOnAc;
+            nativeFps, leveling, earc, allm, powerOnAc, autoSwitch;
     /** Whole degrees Celsius. */
     Integer temperature;
     /** The rate of the HDMI signal in 1/100 Hz, null for a signal that cannot be. */
@@ -45,6 +45,9 @@ final class Snapshot implements Cloneable {
     Integer customBase;
     String elderColor;
     Boolean antiRbe;
+    /** The option of the style filter, and the screen of Dolby Vision, read only while that plays. */
+    String styleFilter;
+    Integer dolbySize, dolbyGain;
     /** The options of Lumen for 3D where the projector has the calls behind them. */
     Boolean dbleOff3d, nativeFpsOff3d;
 

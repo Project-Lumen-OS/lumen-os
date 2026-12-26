@@ -87,7 +87,7 @@ final class AidlFamily implements GmpfFamily {
                 "Display 61", "Display 62", "ProjectorFocus 35", "ProjectorFocus 36", "ProjectorFocus 33", "ProjectorFocus 34", "GmFactory 45", "GmFactory 46",
                 "MotionDetection 6", "MotionDetection 7", "Display 2", "Display 3", "MotionDetection 8", "MotionDetection 9", "GmTv 65", "GmTv 66",
                 "GmFactory 36", "GmFactory 37", "Display 151", "Display 152", "GmTv 129", "GmTv 130", "ProjectorFocus 85", "ProjectorFocus 86",
-                "Display 76", "Display 77", "Display 205", "Display 203", "GmTv 180", "GmTv 179", "GmTv 182", "GmTv 181", "GmTv 197", "GmTv 198"};
+                "Display 76", "Display 77", "Display 205", "Display 203", "GmTv 180", "GmTv 179", "GmTv 182", "GmTv 181", "GmTv 197", "GmTv 198", "GmTv 162", "GmTv 163"};
     }
 
     @Override public int[] hdmi(int centiHz) { return new int[] {1920, 1080, 0, 1, centiHz}; }

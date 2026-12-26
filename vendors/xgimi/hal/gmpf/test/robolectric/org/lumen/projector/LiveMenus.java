@@ -14,7 +14,7 @@ import org.robolectric.util.ReflectionHelpers;
 
 /** {@link LiveMenu} of every model of a gmpf family. */
 public abstract class LiveMenus extends MenuSession {
-    private static final int HDR10 = 1, HLG = 4, VIVID = 6;
+    private static final int HDR10 = 1, DOLBY = 2, HLG = 4, VIVID = 6, VIVID_MODE = 26;
 
     private final Model model;
     private LiveMenu menu;
@@ -57,7 +57,8 @@ public abstract class LiveMenus extends MenuSession {
     FeatureId[] sisters() { return new FeatureId[0]; }
 
     @Test public final void everyRowIsAnsweredAndEveryOptionTaken() {
-        MenuCheck check = menu.rows().hides(sisters()).leaves(FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT);       // Android's sound: SoundOutputTest, OutputRowsTest
+        MenuCheck check = menu.rows().hides(sisters()).leaves(FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT)       // Android's sound: SoundOutputTest, OutputRowsTest
+                .shows(FeatureId.PICTURE_STYLE_FILTER, "custom");                                 // set in the stock, here only taken away
         check.in(() -> world.evening(() -> { }));
         check.in(() -> world.evening(() -> world.input(HDMI_1)));
         check.in(() -> world.evening(() -> {
@@ -74,7 +75,12 @@ public abstract class LiveMenus extends MenuSession {
             answer(Get.GAMMA, 3);
         }));
         check.in(() -> world.evening(() -> answer(Get.HDR, HLG)));
-        check.in(() -> world.evening(() -> answer(Get.HDR, VIVID)));
+        check.in(() -> world.evening(() -> {
+            answer(Get.HDR, VIVID);
+            world.pictureMode(VIVID_MODE);
+        }));
+        check.in(() -> world.evening(() -> answer(Get.HDR, DOLBY)));
+        check.in(() -> world.evening(() -> answer(Get.DARK, 1)));
         check.in(() -> world.evening(() -> world.pictureMode(USER_MODE)));
         check.everythingIsAnswered();
     }

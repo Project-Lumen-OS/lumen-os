@@ -22,6 +22,7 @@
     "boost": {"level": 11},
     "lamp.off": {},
     "picture.pq": {"items": ["brightness", "contrast", "saturation", "sharpness"], "min": 0, "max": 100},
+    "picture.auto_switch": {},
     "picture.memc": {"options": ["off", "low", "medium", "high"], "ordered": true},
     "picture.ai_contrast": {},
     "picture.super_res": {},
@@ -139,6 +140,7 @@
     "picture.inputs.undo": {},
     "picture.inputs.game": {"note": "Lumen action Copy into Game (AVS TITAN user 2026-12-15: the Filmmaker look in game mode): the vendor runs its low latency game processing only in its own game picture, so the values of the mode on screen go into the game picture of every input for that signal type instead, with the picture page's own setters while the game mode runs; the rows that add delay and the dynamic black are left out, Undo copy gives them back (lumen-menu InputCopy.copyToGame). Only where the adapter names the game picture while the game mode runs (InputCopy.GAME)"},
     "picture.anti_rbe": {},
+    "picture.style_filter": {"options": ["original", "custom"]},
     "eye.elder_color": {"options": ["off", "low", "medium", "high"], "ordered": true},
     "settings.colour_vision": {"options": ["off", "gray", "red_green", "green_red", "blue_yellow"]},
     "picture.dynamic_contrast": {},
@@ -175,9 +177,7 @@
     "picture.dynamic_black_level": "no steps of the dynamic black in the stock settings (image_mode_set_dynamic_state): a switch, or a page with a level",
     "picture.black_tuning": "no level tuning of the dynamic black in the stock settings (image_mode_vibrant_correct)",
     "picture.hdr picture.hdr.screen_size picture.hdr.screen_gain": "no page for the HDR enhancement in the stock settings (picture_hdr_enhancement)",
-    "picture.dv_screen picture.dv_screen.size picture.dv_screen.gain": "no Dolby Vision (support_dolby_vision in feature.xml)",
-    "picture.auto_switch": {"state": "adapter", "why": "the stock settings have it (image_set_mode_auto_switch, call toggleAutoMode): no code for it in the gmpf adapters"},
-    "picture.style_filter": "no style filter in the stock settings (picture_3d_lut_bt)"
+    "picture.dv_screen picture.dv_screen.size picture.dv_screen.gain": "no Dolby Vision (support_dolby_vision in feature.xml)"
   },
   "hints": {"picture.mode": "picture_mode", "projection.rear": "rear_projection", "focus.guide": "focus_guide_front", "keystone.curtain": "curtain_fit"},
   "keys": {"gear_short": "quick_menu", "gear_long": "game_menu", "eye_gear_short": "restore", "power_short": "power_menu"},
@@ -186,7 +186,7 @@
     "picture": {
       "stock": "the shared order of the models with picture.pro: the rows of the stock basic settings on the page itself, those of image_mode_prof_setting of the Z9X and Z9X HB trees behind it (Color, Contrast, Motion, Clarity, then the reset)",
       "groups": [
-        {"rows": ["picture.mode", "picture.custom_new", "picture.custom_base", "picture.pq", "picture.color_temp", "picture.memc", "picture.ai_contrast", "picture.super_res", "picture.ultra120", {"page": "picture.pro", "groups": [{"header": "colour", "rows": ["picture.wb", "picture.gamut", "picture.color_opt", "picture.cc"]}, {"header": "contrast", "rows": ["picture.gamma", "picture.gamma_index", "picture.hdr_mapping", "picture.local_contrast", "picture.dynamic_contrast", "picture.dynamic_black", "picture.keep_contrast"]}, {"header": "motion", "rows": ["picture.native_fps"]}, {"header": "clarity", "rows": ["picture.noise"]}, {"header": "image_more", "rows": ["picture.pro.reset"]}]}, "picture.reset", "picture.inputs", "picture.custom_delete", "picture.reset_all", "picture.anti_rbe", "picture.3d", "picture.dble_off_3d", "picture.native_fps_off_3d"]},
+        {"rows": ["picture.mode", "picture.dv_screen", "picture.custom_new", "picture.custom_base", "picture.auto_switch", "picture.pq", "picture.color_temp", "picture.memc", "picture.ai_contrast", "picture.super_res", "picture.ultra120", {"page": "picture.pro", "groups": [{"header": "colour", "rows": ["picture.wb", "picture.gamut", "picture.color_opt", "picture.cc"]}, {"header": "contrast", "rows": ["picture.gamma", "picture.gamma_index", "picture.hdr_mapping", "picture.local_contrast", "picture.dynamic_contrast", "picture.dynamic_black", "picture.dynamic_black_level", "picture.black_tuning", "picture.keep_contrast"]}, {"header": "motion", "rows": ["picture.native_fps"]}, {"header": "clarity", "rows": ["picture.noise"]}, {"header": "image_more", "rows": ["picture.pro.reset"]}]}, "picture.reset", "picture.inputs", "picture.custom_delete", "picture.reset_all", "picture.anti_rbe", "picture.3d", "picture.dble_off_3d", "picture.native_fps_off_3d", "picture.style_filter"]},
         {"header": "hdmi", "rows": ["hdmi.range", "hdmi.edid", "picture.aspect"]}
       ]
     }

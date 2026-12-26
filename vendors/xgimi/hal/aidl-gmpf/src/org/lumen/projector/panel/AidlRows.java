@@ -231,8 +231,9 @@ public final class AidlRows extends GmpfOwnRows {
         try { return g.getPictureModeRaw(); } catch (Exception e) { return null; }
     }
 
+    /** Null where the stock has no dynamic black: nothing is said about it then. */
     private static Boolean black(Gmpf2Client g2) {
-        try { return g2.getDynamicBlack(); } catch (Exception e) { return null; }
+        try { return g2.hasDynamicBlack() ? g2.getDynamicBlack() : null; } catch (Exception e) { return null; }
     }
 
     /** Boost belongs to the picture mode in use: only another picture mode ends it. */

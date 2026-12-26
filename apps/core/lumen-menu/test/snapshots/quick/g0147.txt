@@ -68,6 +68,7 @@ catalogue
     picture.mode choice wide/small/round
     picture.custom_new action wide/small/round
     picture.custom_base choice wide/small/round
+    picture.auto_switch toggle small/wide/round
     picture.pq.brightness slider slider/wide/small/round
     picture.pq.contrast slider slider/wide/small/round
     picture.pq.saturation slider slider/wide/small/round
@@ -103,7 +104,6 @@ catalogue
     picture.hdr_mapping toggle small/wide/round
     picture.local_contrast choice wide/small/round
     picture.dynamic_contrast toggle small/wide/round
-    picture.dynamic_black toggle small/wide/round
     picture.keep_contrast toggle small/wide/round
     picture.noise choice wide/small/round
     picture.pro.reset action wide/small/round

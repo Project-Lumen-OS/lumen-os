@@ -1,13 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.game;
 
+import org.lumen.aipq.DynamicBlack;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.HsyType;
 import org.lumen.projector.hal.PqItem;
 import org.lumen.projector.hal.WbItem;
 
-/** {@link PictureValues} over the two clients of the gmpf projectors. Their dynamic black has no level and their HDR no screen. */
+/** {@link PictureValues} over the two clients of the gmpf projectors. Their HDR has no screen. */
 final class GmpfPictureValues implements PictureValues {
     private final GmpfClient g;
     private final Gmpf2Client g2;
@@ -34,10 +35,16 @@ final class GmpfPictureValues implements PictureValues {
 
     @Override public void setColors(int kind, int[] all) throws Exception { g2.setHsyColorModel(HsyType.values()[kind], all); }
 
-    @Override public int[] black() throws Exception { return g2.hasDynamicBlack() ? new int[] {g2.getDynamicBlack() ? 1 : 0} : null; }
+    /** The switch, and the level where the stock has one. */
+    @Override public int[] black() throws Exception {
+        if (!g2.hasDynamicBlack()) return null;
+        int on = g2.getDynamicBlack() ? 1 : 0;
+        return g2.hasDynamicBlackLevel() ? new int[] {on, g2.getDynamicBlackLevel()} : new int[] {on};
+    }
 
     @Override public void setBlack(int[] was) throws Exception {
         boolean on = was[0] == 1;
         if (g2.getDynamicBlack() != on) g2.setDynamicBlack(on);
+        if (was.length > 1 && DynamicBlack.isLevel(was[1]) && g2.getDynamicBlackLevel() != was[1]) g2.setDynamicBlackLevel(was[1]);
     }
 }

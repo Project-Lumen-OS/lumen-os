@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.picture;
 
+import org.lumen.aipq.DynamicBlack;
 import org.lumen.aipq.PictureHold;
 import org.lumen.aipq.ThreeDBlack;
 import org.lumen.aipq.ThreeDOriginalFrame;
@@ -19,8 +20,8 @@ import java.util.List;
  * (devices/_menu/stock_pq_hold.tsv, the parity report rows 24-27):
  *   AI contrast       getAIContrastStatus / toggleAIContrast (Z9X IGmpf2 287 / 288): 0, 1. Not on the HB or Play 6.
  *   dynamic black     getDynamicBlackType / setDynamicBlackType (Z9X IGmpf2 29 / 31, HB DisplayManager 174 / 172):
- *                     0, 1;
- *                     no stock tree of these projectors has its level row. Not on the Play 6.
+ *                     0, 1; on the T10, whose stock has levels, with getDynamicBlackLevel / setDynamicBlackLevel: 1 to 3.
+ *                     Not on the Play 6 and the Z6X Pro Flagship.
  *   local contrast    getUcdLevel / setUcdLevel (IGmpf 651 / 655, HB GmTvManager 49 / 45): 0 off, 1 low, 2 medium,
  *                     3 high.
  *   dynamic contrast  getTvDynamicContrastEnable / setTvDynamicContrastEnable (Z9X IGmpf2 328 / 329, HB GmTvManager
@@ -92,10 +93,19 @@ public final class ContrastFields {
         for (Row r : ROWS) {
             if (r.second && g2 == null || !r.has.has(g, g2)) continue;
             PictureHold.Gate gate = () -> video(g.getHdrType()) && modes.writable(r.name, g.getPictureModeRaw());
-            t.add(new PictureHold.Field(r.name, gate,
-                    new PictureHold.Part(() -> r.get.get(g, g2), v -> r.set.set(g, g2, v), r.values)));
+            PictureHold.Part value = new PictureHold.Part(() -> r.get.get(g, g2), v -> r.set.set(g, g2, v), r.values);
+            boolean level = BLACK.equals(r.name) && g2.hasDynamicBlackLevel();
+            t.add(level ? new PictureHold.Field(r.name, gate, value, level(g2)) : new PictureHold.Field(r.name, gate, value));
         }
         return t.toArray(new PictureHold.Field[0]);
+    }
+
+    /** The level of the dynamic black beside its switch, low for a value that is none. */
+    private static PictureHold.Part level(Gmpf2Base<?> g2) {
+        return new PictureHold.Part(() -> {
+            int now = g2.getDynamicBlackLevel();
+            return DynamicBlack.isLevel(now) ? now : DynamicBlack.LOW;
+        }, g2::setDynamicBlackLevel, DynamicBlack.LOW, DynamicBlack.MEDIUM, DynamicBlack.HIGH);
     }
 
     /** The field {@code name} of this projector's table, null where it has no such row. */
