@@ -42,8 +42,7 @@ val pack = tasks.register<ToolTask>("signerParts") {
     root = rootDir
     program.from(sourceSets.main.get().runtimeClasspath)
     step = "org.lumen.sign.SignerParts"
-    words = listOf("baseTools", "moduleKeys").map { name -> providers.gradleProperty(name).map { file(it).path }.orElse(provider { throw GradleException("signerArchive needs -P$name=..., see tools/sign/README.md") }) }
-        .let { (base, keys) -> base.zip(keys) { one, other -> listOf(one, other, parts.get().asFile.path) } }
+    words = listOf("baseTools", "moduleKeys").map { providers.gradleProperty(it).orNull?.let { place -> file(place).path }.orEmpty() } + parts.get().asFile.path
 }
 tasks.register<Tar>("signerArchive") {
     group = "release"

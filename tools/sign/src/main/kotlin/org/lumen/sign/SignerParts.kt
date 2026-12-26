@@ -12,6 +12,7 @@ import java.util.function.BiFunction
  */
 class SignerParts : BiFunction<File, List<String>, List<String>> {
     override fun apply(root: File, words: List<String>): List<String> {
+        need(words.none { it.isEmpty() }) { "signerArchive needs -PbaseTools=<out/host/linux-x86 of the build of a base> and -PmoduleKeys=<the public AOSP keys of the modules>" }
         val (base, keys, to) = words.map(Path::of)
         to.wipe()
         val tools = to.resolve("apex-tools")
