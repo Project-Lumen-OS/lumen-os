@@ -83,7 +83,7 @@ platform and hardware):
   dlp_controller    optional: the DLP controller as its maker names it (TI DLPC8455), only from a published fact of
                     the model (the maker's spec of its DMD and the chip maker's datasheet pairing), never from the
                     vendor config: its DlpType names the vendor's driver, one for several chips. The task modelTables
-                    writes it for the About rows, installer_catalog.py the catalog key dlp_controller of Lumen OS Live
+                    writes it for the About rows, the lists of Lumen OS Live have it as dlp_controller
   phone_remote      optional: VERSIONCODE VERSIONNAME of the stock phone remote (com.xgimi.vcontrol in /vendor/priv-app),
                     which Lumen hides and answers for (vendors/xgimi/modules/xgimi-phone-remote); further CODE:VERSIONCODE:VERSIONNAME for
                     a model code with another one. Without the key nobody has read one, and Lumen stays silent

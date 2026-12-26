@@ -16,7 +16,6 @@
 @release	release/ota/*.py,tools/devices/*.py,tools/lumen/*.py,tools/release/wave.tsv,vendors/*/modules/lumen-fwcopy/src
 devices-devices	test	-	@models	tools/devices/test/devices_test.sh
 devices-family	test	-	devices,vendors	tools/devices/test/family_test.py
-devices-installer-catalog	test	-	@models,@release,docs/install,keys/public,vendors/*/live.conf	tools/devices/test/installer_catalog_test.py
 devices-ota-tools	simulation	-	@models,@release,apps/sdk/testkeys,image-plan/policy,keys/public,release,tools,vendors	tools/devices/test/ota_tools_test.sh
 nogms-ota	test	-	@models,@release,image-plan/policy	release/ota/test/nogms_ota.py
 release-finished	test	-	@models,@release,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,platform/image,tools/sign/testcerts	release/ota/test/check_finished_test.py

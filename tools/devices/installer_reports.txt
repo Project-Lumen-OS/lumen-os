@@ -1,7 +1,0 @@
-# The report addresses of Lumen Installer's "Send info" (the stock system info, about 100 MB in parts), one per line,
-# tried in this order: our server straight (no Cloudflare: Russian networks freeze a Cloudflare connection after about
-# 20 KB). Only names under lumen-os.net: tools/devices/installer_catalog.py refuses any other, and the app takes only
-# those. installer_catalog.py puts them into the signed catalog as "reports"; Installer 1.0.6 and later in the field
-# take the list from there. No line here: no "reports" key, the app uses its default (the same server). A change needs
-# a new catalog serial like any other catalog change.
-https://stats.lumen-os.net/lumen/v1/report
