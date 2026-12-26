@@ -24,10 +24,12 @@ class OffersCheckTest {
     private val tags = day.out.mapTo(mutableListOf()) { it.tag }
     private val stops = mutableMapOf<String, String>()
     private val lists = HashMap<String, ByteArray>()
+    private var leads = true
     private var page: String? = page("z9x-1.0.10", "z9x-1.0.11-beta9", "z9x-hb-1.0.9", "z9x-hb-1.0.10-beta16", "rs30-1.0.10-beta6", "play6-1.0.10")
     private val outside = object : Outside, Published by day {
         override fun tags() = tags
         override fun latest() = "z9x-1.0.10"
+        override fun former(tag: String, name: String) = if (leads) file(tag, name) else null
         override fun list(name: String) = lists[name]
         override fun site() = page
         override fun stops(tag: String, name: String) = stops["$tag/$name"]
@@ -53,7 +55,8 @@ class OffersCheckTest {
 
     @Test fun `on a good day everything is right for every program`() {
         for (source in Source.entries) assertWithMessage("$source").that(said(source, "g0082", "g0130", "g0155", "g0058")).isEmpty()
-        assertThat(answers(Source.OTA, "g0082").map { "${it.asker}: ${it.choice} ${it.gets}" }).containsExactly("updater without Beta: stable 1.0.10", "updater with Beta: beta 1.0.11-beta9", "older updater, asks the release marked Latest: stable 1.0.10").inOrder()
+        assertThat(answers(Source.OTA, "g0082").map { "${it.asker}: ${it.choice} ${it.gets}" }).containsExactly("updater without Beta: stable 1.0.10", "updater with Beta: beta 1.0.11-beta9", "older updater, asks the release marked Latest: stable 1.0.10",
+            "older updater, asks the former address of the repository: stable 1.0.10").inOrder()
         val live = answers(Source.LIVE, "g0082")
         assertThat(live.map { "${it.asker}: ${it.choice} ${it.gets} on ${it.stocks} for good on ${it.install}" }).containsExactlyElementsIn(listOf("1.0.3", "1.0.4 to 1.0.14", "1.0.15 and later").map { "Lumen OS Live $it: beta 1.0.11-beta9 on [v6.15.58, v6.15.62, v6.15.19] for good on [v6.15.58, v6.15.62]" }).inOrder()
         assertThat(answers(Source.OTA, "g0155", "g0058").map { it.why }).containsExactly("it takes no updates over the air", "it has no release with updates yet")
@@ -105,6 +108,8 @@ class OffersCheckTest {
         assertThat(said(Source.OTA, "g0130", "g0082")).containsExactly(
             "XGIMI Z9X (G0082), older updater, asks the release marked Latest: nothing and not 1.0.10. update-public-nogms.json is not on z9x-1.0.10, and systems of that time find no update any more",
             "XGIMI Z9X HB (G0130 G0148 G0118), older updater, asks hb: nothing and not 1.0.9. update-hb-nogms.json is not on hb, and systems of that time find no update any more")
+        leads = false
+        assertThat(said(Source.OTA, "g0082").last()).endsWith("asks the former address of the repository: nothing and not 1.0.10. kmuradoff/lumen-os does not lead to this repository any more. Nobody may make a new one of this name")
     }
 
     @Test fun `a model that the owner has closed is nowhere`() {

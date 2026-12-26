@@ -26,6 +26,8 @@ interface Outside : Published {
     fun tags(): List<String>
     /** The release that is marked Latest. */
     fun latest(): String
+    /** The same as [file], asked at the address that the repository had under its former owner. The systems of the first months have that one inside, and GitHub leads from there to here. */
+    fun former(tag: String, name: String): ByteArray?
     /** A file beside the lists of Lumen OS Live, null if there is none. */
     fun list(name: String): ByteArray?
     /** The page of the site with the releases, null if it does not answer. */
@@ -46,6 +48,7 @@ class PublicOutside(private val hub: GitHub, private val lists: GitHub, memory: 
     override fun releases(): List<HubRelease> = out
     override fun tags(): List<String> = hub.tags()
     override fun latest(): String = hub.latest().tag
+    override fun former(tag: String, name: String): ByteArray? = GitHub(FORMER).file(tag, name)
     override fun list(name: String): ByteArray? = lists.file(LiveLists.TAG, name)
     override fun file(tag: String, name: String): ByteArray? = (tag to name).let { key -> files[key] ?: Optional.ofNullable(hub.file(tag, name)).also { files[key] = it } }.orElse(null)
     override fun look(tag: String, image: String, size: Long, sha256: String): ImageFacts? = images.look(tag, image, size, sha256)
@@ -74,6 +77,7 @@ class PublicOutside(private val hub: GitHub, private val lists: GitHub, memory: 
 
     companion object {
         const val PAGE = "https://lumen-os.net/releases/"
+        const val FORMER = "kmuradoff/lumen-os"
         private const val AT_ONCE = 8
     }
 }

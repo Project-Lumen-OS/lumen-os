@@ -46,11 +46,11 @@ class GitHubTest {
     }
 
     @Test fun `a release that the list leaves out is there too`() {
-        for (tag in listOf("one", "two", "three")) played.release(tag)
+        for (tag in listOf("one", "two", "three")) played.release(tag, "SHA256SUMS" to "x")
         played.unlisted += "two"
         played.tags["bare"] = "c"
         assertThat(hub.releases().map { it.tag }).containsExactly("one", "three", "two")
-        assertThat(played.asked.filter { "releases/tags" in it }).containsExactly("GET releases/tags/two", "GET releases/tags/bare")
+        assertThat(played.asked.filter { "releases/tags" in it }).containsExactly("GET releases/tags/two")
     }
 
     @Test fun `everybody reads, and a draft is seen by those who may write`() {

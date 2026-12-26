@@ -18,6 +18,7 @@ import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 import org.lumen.models.Json
+import org.lumen.release.SUMS
 
 /** GitHub does not answer, or not to what was asked. */
 class HubFailed(message: String) : Exception(message)
@@ -54,11 +55,12 @@ class GitHub(val repository: String, private val token: String? = null, private 
     fun latest(): HubRelease = releaseOf(read("releases/latest") ?: throw HubFailed("$repository has no release that is marked Latest"))
     /**
      * Every release. The list of GitHub can leave one out for days that everybody sees and downloads, as it did with a beta of 25 December 2026. Nothing in the list says so, and
-     * whoever believes it takes the beta before for the newest. So each tag without a release in the list is asked by itself.
+     * whoever believes it takes the beta before for the newest. So each tag without a release in the list is asked by itself, first for its sums, because GitHub counts the questions to its
+     * API and not those for files. Most of these tags are of releases that were taken away.
      */
     fun releases(): List<HubRelease> = every("releases").map(::releaseOf).let { listed ->
         val there = listed.mapTo(HashSet()) { it.tag }
-        listed + tags().filter { it !in there }.mapNotNull(::release)
+        listed + tags().filter { it !in there && file(it, SUMS) != null }.mapNotNull(::release)
     }
     fun tags(): List<String> = every("tags").map { it.text("name") }
     /** The commit that a tag is on, null without such a tag. */

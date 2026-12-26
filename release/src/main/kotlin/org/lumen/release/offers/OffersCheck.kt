@@ -13,6 +13,7 @@ import org.lumen.models.ReleaseVersion
 import org.lumen.models.words
 import org.lumen.release.Certificate
 import org.lumen.release.Channel
+import org.lumen.release.REPOSITORY
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.ReleaseTags
@@ -147,7 +148,13 @@ class OffersCheck(private val root: Path, private val models: Models, private va
         val higher = listOf(updater to offers[updater], facts.stable to everybody).filter { it.second != null }.maxByOrNull { it.second!!.number("version_code") } ?: (updater to null)
         val answers = mutableListOf(offer("updater without Beta", STABLE, facts.stable, everybody, stable), offer("updater with Beta", BETA, higher.first, higher.second, newest))
         for ((channel, said) in offers) if (!channel.packages) answers += offer("Lumen Installer before 1.0.3", BETA, channel, said, newest)
-        if (stable != null) for (place in words(model[Model.CATALOG, "channels_before"].orEmpty())) answers += before(one, facts, place, stable) { tag -> read(tag, facts.stable.file) }
+        val places = words(model[Model.CATALOG, "channels_before"].orEmpty())
+        if (stable != null) for (place in places) answers += before(one, facts, place, stable) { tag -> read(tag, facts.stable.file) }
+        if (everybody != null && places.isNotEmpty()) {
+            val leads = outside.former(facts.channelTag, facts.stable.file).contentEquals(outside.file(facts.channelTag, facts.stable.file))
+            answers += answer(Source.OTA, model, "older updater, asks the former address of the repository", STABLE, if (leads) everybody.text("version") else null, stable, if (leads) State.RIGHT else State.WRONG,
+                if (leads) "" else "${PublicOutside.FORMER} does not lead to this repository any more. Nobody may make a new one of this name", stocks(everybody))
+        }
         return answers
     }
 
@@ -248,8 +255,8 @@ class OffersCheck(private val root: Path, private val models: Models, private va
         private const val LATEST = "latest"
         /** The site is made anew every night, or when somebody presses its button. */
         val SITE_LATER: Duration = Duration.ofHours(26)
-        /** The repository had another owner once, and GitHub leads from there to the one of today. */
-        private val address = Regex("https://github[.]com/(?:Project-Lumen-OS|kmuradoff)/lumen-os/releases/download/([^/]+)/([^/]+)")
+        /** Files of the time before the repository moved name it with its former owner. */
+        private val address = Regex("https://github[.]com/(?:$REPOSITORY|${PublicOutside.FORMER})/releases/download/([^/]+)/([^/]+)")
         private val block = Regex("<ul class=\"rl\">.*?</ul>", RegexOption.DOT_MATCHES_ALL)
         private val link = Regex("/lumen-os/releases/tag/([A-Za-z0-9._-]+)\"")
 
