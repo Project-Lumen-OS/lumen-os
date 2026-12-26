@@ -13,12 +13,14 @@ import android.os.SystemProperties;
  * with the base's platform key, and it has no updater). The launcher entry {@code .Offer} (an alias of
  * InstallActivity, disabled in the manifest) is switched on at boot only while Lumen OS runs as a DSU try
  * (ro.gsid.image_running=1) and the kill switch ro.lumen.dsu_install is not 0; on every other boot it is switched
- * off again. A real install wipes /data, so the installed system starts with the manifest default: off.
+ * off again. A real install wipes /data, so the installed system starts with the manifest default: off. It never becomes
+ * a try, a try has a /data of its own, so this receiver switches itself off there and the app is not started at every boot.
  */
 public final class OfferReceiver extends BroadcastReceiver {
+    private static boolean trial() { return "1".equals(SystemProperties.get("ro.gsid.image_running", "")); }
+
     public static boolean offered() {
-        return "1".equals(SystemProperties.get("ro.gsid.image_running", ""))
-                && !"0".equals(SystemProperties.get("ro.lumen.dsu_install", ""));
+        return trial() && !"0".equals(SystemProperties.get("ro.lumen.dsu_install", ""));
     }
 
     @Override public void onReceive(Context c, Intent i) {
@@ -26,6 +28,7 @@ public final class OfferReceiver extends BroadcastReceiver {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(a) && !Intent.ACTION_LOCKED_BOOT_COMPLETED.equals(a)) return;
         PackageManager pm = c.getPackageManager();
         set(pm, new ComponentName(c, "org.lumen.dsuinstall.Offer"), offered());
+        if (!trial()) set(pm, new ComponentName(c, OfferReceiver.class), false);
     }
 
     static void set(PackageManager pm, ComponentName n, boolean on) {

@@ -4,7 +4,8 @@
 //                    the recorded sequences of a check, a dry run and an install (SequenceTest, test/recorded)
 //                    and the readers of the formats of a stock system. It needs python3 and mke2fs. RealStockTest wants files of real projectors
 //   robolectricTest  on Android 14 without a device (test/robolectric): its texts (InstallerTextsTest), its screens in every
-//                    language (InstallerScreensTest), the keys and the lock of a running install (InstallKeysTest)
+//                    language (InstallerScreensTest), the keys and the lock of a running install (InstallKeysTest), and the entry on the home
+//                    screen (OfferReceiverTest)
 //   pitCheck         whether the tests see a guard that is gone (pit-equivalents.tsv has the proofs of what no test can see)
 // What the programs of the image and erofs-utils say about what it writes is asked by test/readers.sh, the suite live-installer.
 plugins {
@@ -22,7 +23,8 @@ sourceSets.test { java { srcDir(lumen.core("lumen-download").resolve("test/suppo
 
 val modules = listOf("lumen-snapshot", "lumen-fwcopy", "lumen-icons", "lumen-ui", "lumen-download", "lumen-common-strings", "lumen-privacy", "lumen-stats", "lumen-system").map(lumen::core)
 lumen.androidClasses(listOf(src) + modules.map { it.resolve("src") }.filter { it.isDirectory },
-    "org/lumen/dsuinstall/InstallActivity.java", "org/lumen/dsuinstall/AboutActivity.java", "org/lumen/dsuinstall/WriteActivity.java")
+    "org/lumen/dsuinstall/InstallActivity.java", "org/lumen/dsuinstall/AboutActivity.java", "org/lumen/dsuinstall/WriteActivity.java",
+    "org/lumen/dsuinstall/OfferReceiver.java")
 val res = (modules + lumen.moduleDir).map { it.resolve("res") }.filter { it.isDirectory }
 lumen.resourceNames("org.lumen.dsuinstall", *res.toTypedArray())
 lumen.resourceNames("org.lumen.icons")

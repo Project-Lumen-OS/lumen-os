@@ -9,7 +9,7 @@
   under app_process. Platform-signed priv-app, no sharedUserId; forceQueryable so Setup and the Updater (the only
   callers, both gated on ro.gsid.image_running=1) can find it without a <queries> entry. Images without such a hook
   (the X50) get the home-screen entry .Offer: disabled here, switched on at boot by OfferReceiver only while
-  ro.gsid.image_running=1 and ro.lumen.dsu_install is not 0. See DESIGN.md.
+  ro.gsid.image_running=1 and ro.lumen.dsu_install is not 0. On an installed system the receiver runs once. See DESIGN.md.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.dsuinstall"
