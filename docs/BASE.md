@@ -11,7 +11,7 @@ Every image stands on a system image of LineageOS 21 (Android 14) with a few pat
 | `arm32` | 32 bit, userfaultfd | RS 30, MIRA, AURA, Dangbei S9 Ultra Max, Z9X HB, Z6X Pro |
 | `arm32-legacy` | 32 bit, a kernel without userfaultfd | Play 6 |
 
-A recorded base has the name of its recipe. `layer/models.tsv` of `image-plan` says for each model which one it has and what its kernel is, and `matrixCheck` refuses a base that does not fit. `python3 platform/kernel/tools/kabi.py config BOOT_IMAGE` prints the configuration in a stock boot image: look for `CONFIG_USERFAULTFD=y`. What `ro.dalvik.vm.enable_uffd_gc` says on the stock system is no answer, it belongs to the boot classes of that system.
+A recorded base has the name of its recipe. `layer/models.tsv` of `image-plan` says for each model which one it has and what its kernel is, and `matrixCheck` refuses a base that does not fit. `tools/kt/kt kmod config BOOT_IMAGE` prints the configuration in a stock boot image: look for `CONFIG_USERFAULTFD=y`. What `ro.dalvik.vm.enable_uffd_gc` says on the stock system is no answer, it belongs to the boot classes of that system.
 
 The project does not give the recorded images out. Whoever wants to build an image of Lumen OS builds a base first, from the public sources and the patches here. For the packages alone no base is needed.
 

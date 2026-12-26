@@ -40,7 +40,7 @@ JMGO KD11CN (k192 ABI) has no kernel row and gets no hub (that is a decision of 
    inherit_taint workaround ("a workarond here. must fix!" next to the mainline refusal of a GPL module that uses
    GPL-only symbols and symbols of a proprietary module: kdrv_xc is proprietary); all 17 k192 builds carry it.
 3. The new sha256 into the hub row of kprofiles.tsv; `tools/kt/kt kmod gate` GREEN (hubs and their clients).
-A new stock firmware: profile its boot image into KW/prof (`platform/kernel/tools/kscan.py`), add its kernel row, then step 2
+A new stock firmware: profile its boot image into KW/prof (`tools/kt/kt kmod profile --out KW/prof BOOT`), add its kernel row, then step 2
 for its profile (the gate is red until the record has a build for the new row).
 
 ## What the gate checks in CI (`kt kmod gate`, suite lumen_port_gate)

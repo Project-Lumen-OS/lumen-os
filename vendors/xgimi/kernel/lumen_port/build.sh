@@ -3,7 +3,7 @@
 # build.sh: builds the Lumen kernel hub lumen_port.ko of one kernel profile from this tree (source
 # platform/kernel/lumen_port + the profile's bindings), twice in fresh folders, and keeps it only when both builds give
 # the same bytes. On a build host with docker, KW = the kernel build work folder (the trees, stock
-# configs and Module.symvers of builds.tsv, shim.py of platform/kernel/tools; made by vendors/xgimi/kernel/tools/prep_kw.sh), LB = the LineageOS 21
+# configs and Module.symvers of builds.tsv, shim.sh of platform/kernel/tools; made by vendors/xgimi/kernel/tools/prep_kw.sh), LB = the LineageOS 21
 # prebuilts folder. Output OUT/<profile>/lumen_port.ko (+ its Module.symvers for clients, build.log, SHA256).
 # A profile with bindings imports from the vendor modules its image loads before the hub: their exports (KW/prof/
 # <stock>/vendor/*.ko of the builds.tsv row, tools/kt/kt kmod symvers; KT = another kt; in a tree without tools/kt/kt,
@@ -70,7 +70,7 @@ if [ "$TREE" = "${TREE#p6tree}" ]; then
   X=; [ "$A" = arm ] && X=CROSS_COMPILE=arm-linux-gnueabi-
   if [ ! -f $O/.prepared ] || ! cmp -s /k/prof/$STOCK/config $O/.stock_config; then
     rm -rf $O; mkdir -p $O; cp /k/prof/$STOCK/config $O/.config
-    (cd $K && python3 /k/tools/shim.py $K /k/prof/$STOCK/config $([ "$SKIP" != - ] && echo $SKIP)) >> $L
+    (cd $K && bash /k/tools/shim.sh $K /k/prof/$STOCK/config $([ "$SKIP" != - ] && echo $SKIP)) >> $L
     make -C $K O=$O ARCH=$A LLVM=1 LLVM_IAS=1 $X olddefconfig >> $L 2>&1
     make -C $K O=$O ARCH=$A LLVM=1 LLVM_IAS=1 $X -j$J modules_prepare >> $L 2>&1
     echo "$KREL" > $O/include/config/kernel.release

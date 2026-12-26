@@ -10,21 +10,10 @@
 // -Plumen.out), never into a source folder.
 //
 // Libraries come from Maven Central (androidx.test from the Maven repository of Google, one plugin from the plugin portal of
-// Gradle), each file checked against gradle/verification-metadata.xml. -Plumen.maven=DIR (or LUMEN_MAVEN) names a directory
-// with the same files for a computer without network, see tools/gradle/mirror.py.
+// Gradle), each file checked against gradle/verification-metadata.xml. docs/ENVIRONMENT.md has the way for a computer without network.
 pluginManagement {
     includeBuild("build-logic")
-    val mirror = providers.gradleProperty("lumen.maven").orElse(providers.environmentVariable("LUMEN_MAVEN")).orNull?.let(::File)
     repositories {
-        if (mirror != null) {
-            maven {
-                name = "lumenMirror"
-                url = mirror.toURI()
-                // the mirror holds exactly the files gradle/verification-metadata.xml lists: a library's .module
-                // (Gradle metadata) is read straight, without the .pom that only points at it
-                metadataSources { gradleMetadata(); mavenPom() }
-            }
-        }
         // Google's copy of Maven Central comes first: Maven Central refuses an address that asks for much (429), as those of
         // shared computers do. Every file is compared with gradle/verification-metadata.xml, wherever it comes from.
         maven("https://maven-central.storage-download.googleapis.com/maven2") { name = "mavenCentralCopy" }
@@ -35,15 +24,7 @@ pluginManagement {
 
 dependencyResolutionManagement {
     repositoriesMode = RepositoriesMode.FAIL_ON_PROJECT_REPOS
-    val mirror = providers.gradleProperty("lumen.maven").orElse(providers.environmentVariable("LUMEN_MAVEN")).orNull?.let(::File)
     repositories {
-        if (mirror != null) {
-            maven {
-                name = "lumenMirror"
-                url = mirror.toURI()
-                metadataSources { gradleMetadata(); mavenPom() }
-            }
-        }
         maven("https://maven-central.storage-download.googleapis.com/maven2") { name = "mavenCentralCopy" }
         mavenCentral()
         // Robolectric's androidx.test parts

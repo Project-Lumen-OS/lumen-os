@@ -10,9 +10,8 @@ work folder KW from them and from the public sources, refusing any file that is 
 
 | file | what |
 |---|---|
-| `kscan.py OUTDIR FILE...` | the profile of a stock kernel: banner, module and signing options, config, Module.symvers from its ksymtab/kcrctab (arm64 PREL32, arm32 absolute, 4.19 too) |
-| `kabi.py` | the arm64 kernel identity and export table reader kscan.py uses (`config`, `table`, `mods`) |
-| `shim.py SRC STOCKCFG` | the Kconfig shim: selects every =y stock option the Android common kernel tree defines, so olddefconfig keeps them |
+| `tools/kt/kt kmod profile --out DIR BOOT...` | the profile of a stock kernel (`StockKernel.kt`): banner, config, Module.symvers from its ksymtab/kcrctab (arm64 PREL32, arm32 absolute, 4.19 too), a module of its ramdisk. `kt kmod config BOOT` prints the config alone |
+| `shim.sh SRC STOCKCFG` | the Kconfig shim: selects every =y stock option the Android common kernel tree defines, so olddefconfig keeps them |
 | `Dockerfile.clang11` | the clang 11 container of the 4.19 builds (`lumen-kmod:clang11`) |
 
 The 5.15 builds run in the LineageOS 21 build container with its prebuilt clang (the vendor's `builds.tsv`: r487747c,

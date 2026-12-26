@@ -88,7 +88,7 @@ COMPONENTS = {  # key: (name, SPDX licence, copyright / authors, source, licence
                          "GPL-2.0 like the kernel it is loaded into; the rest of Lumen HDR is under the Lumen licence"),
     "lumen-kernel": ("Lumen kernel modules", "GPL-2.0-only", "Copyright (c) 2026 Kamal Muradov",
                      "this repository: platform/kernel, vendors/<vendor>/kernel and the hub's build tools "
-                     "tools/kt/src/main/kotlin/org/lumen/kt/kmod/{Ko,Symvers}.kt",
+                     "tools/kt/src/main/kotlin/org/lumen/kt/kmod/{Ko,StockKernel,Symvers}.kt",
                      "platform/kernel/lumen_port/LICENSE",
                      "the Lumen kernel hub lumen_port with its vendor bindings, lumen_kexec of the Play 6 line and "
                      "the scripts that build them: GPL-2.0 like the kernel they are loaded into; Linux code they carry "
@@ -115,7 +115,7 @@ RULES = [(re.compile(rx), key) for rx, key in [
     (r"^tools/kt/src/main/kotlin/org/lumen/kt/hdr/", "lumen-hdr-kernel"),
     # the Lumen kernel modules (hub, bindings, lumen_kexec), their build scripts and kernel work folder tools
     (r"^(?:platform/kernel|vendors/[^/]+/kernel)/", "lumen-kernel"),
-    (r"^tools/kt/src/main/kotlin/org/lumen/kt/kmod/(?:Ko|Symvers)\.kt$", "lumen-kernel"),
+    (r"^tools/kt/src/main/kotlin/org/lumen/kt/kmod/(?:Ko|StockKernel|Symvers)\.kt$", "lumen-kernel"),
     (r"^apps/keyboard/(?:AndroidManifest\.xml|LICENSE|res/|src/com/android/)", "aosp"),
     (r"^apps/overlays/framework/res/", "aosp"),
     (r"^(?:devices|vendors/[^/]+/[^/]+)/[^/]+/overlays/[^/]+/(?:AndroidManifest\.xml$|res/)", "aosp"),

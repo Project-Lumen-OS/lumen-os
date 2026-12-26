@@ -15,7 +15,7 @@ import java.util.TreeSet;
  * partition. The format readers of the marks come first; these rows name what they cannot (another packaging, a
  * reader that refuses the bytes).
  *
- * To add a unit: run tools/devices/diag/slot_parts.sh on it, or take the PART lines of the installer's report, and
+ * To add a unit: take the PART lines of the installer's report (size, SHA-256 and the first bytes of each part), and
  * add one row per partition whose build is known (from its marks, or the stock version the unit ran when that slot
  * was written). Rows of one model live together; a new model is a new block.
  */

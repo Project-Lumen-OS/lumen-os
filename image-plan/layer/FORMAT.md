@@ -25,7 +25,7 @@ takes (a family can bring one along that one of its models leaves), a flag that 
 ## models.tsv
 
 The names, the certificate and the update channel of a model may not be those of another one, but any number of models can have the channel `none`. The keys: `recipe`,
-`base` (a row of `bases.tsv`), `uffd` (whether the stock kernel has `CONFIG_USERFAULTFD`: `yes`, `no`, or `unread` if nobody has seen its configuration. `platform/kernel/tools/kabi.py config` prints it from a boot image), `flag` (more than one row, those of the public image: no `stage`, `image`, `test`), `word.<NAME>`, `mark` (comment line
+`base` (a row of `bases.tsv`), `uffd` (whether the stock kernel has `CONFIG_USERFAULTFD`: `yes`, `no`, or `unread` if nobody has seen its configuration. `tools/kt/kt kmod config` prints it from a boot image), `flag` (more than one row, those of the public image: no `stage`, `image`, `test`), `word.<NAME>`, `mark` (comment line
 above the properties of the model), `uuid` (a text with words, from which the UUID follows. For a model with ext4 the UUID itself, with
 `word.hash_seed` and `word.reserve` beside it, the free bytes. The image is compared with these three), `tag` (its {tag}, of the public variant), `epoch`, `budget`, `labels` (`contexts` if
 the labels, modes and owners follow from the file contexts and the rules of Android and not from the recipe. The table has what came out:

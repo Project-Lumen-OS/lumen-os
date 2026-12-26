@@ -131,7 +131,7 @@ finds these files and checks that none of them carries the Lumen licence.
 
 - Licence: GPL-2.0-only (platform/kernel/lumen_port/LICENSE)
 - Copyright: Copyright (c) 2026 Kamal Muradov
-- Source: this repository: platform/kernel, vendors/<vendor>/kernel and the hub's build tools tools/kt/src/main/kotlin/org/lumen/kt/kmod/{Ko,Symvers}.kt
+- Source: this repository: platform/kernel, vendors/<vendor>/kernel and the hub's build tools tools/kt/src/main/kotlin/org/lumen/kt/kmod/{Ko,StockKernel,Symvers}.kt
 - What: the Lumen kernel hub lumen_port with its vendor bindings, lumen_kexec of the Play 6 line and the scripts that build them: GPL-2.0 like the kernel they are loaded into; Linux code they carry (relocate_kernel.S, libfdt) keeps its upstream licence
 - Files (50):
   - `platform/kernel/lumen_port/` (13)

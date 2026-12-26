@@ -21,6 +21,10 @@ import org.lumen.kt.UsageError
  *        the Module.symvers rows of the exports of modules (a binding of the hub builds against the stock vendor
  *        modules it imports from: KBUILD_EXTRA_SYMBOLS of vendors/<vendor>/kernel/lumen_port/build.sh; {@link Symvers},
  *        GPL-2.0 with Ko.kt, also built alone outside this tree)
+ *   kt kmod profile --out DIR BOOT...
+ *        the folder DIR/<release>_<sha256> of each stock kernel, a boot image or a kernel out of one, that accept, record and the builds read ({@link StockKernel})
+ *   kt kmod config BOOT
+ *        the configuration that a stock kernel was built with
  *   kt kmod gate [--root GSI]
  *        every hub row of every vendor's kprofiles.tsv against its prebuilt file and record, and every client kernel
  *        module of a kmod.rows against its record (CI, suite lumen_port_gate)
@@ -29,7 +33,7 @@ object Kmod {
     const val USAGE = "usage: kt kmod (accept --stock DIR [--cmdline F] [--vendor KO|DIR]... [--modsyms F]... [--json OUT] [--label L] KO... | " +
         "record [--root GSI] --vendor V --profile P --stock-root DIR [--cmdline F] [--commit SHA] | " +
         "record-client [--root GSI] --module DIR --stock-root DIR [--cmdline F] [--modsyms F]... [--commit SHA] | " +
-        "symvers --out F KO... | gate [--root GSI])"
+        "symvers --out F KO... | profile --out DIR BOOT... | config BOOT | gate [--root GSI])"
 
     private val MULTI = setOf("--vendor", "--modsyms")
     private val VALUED = setOf("--stock", "--cmdline", "--json", "--label", "--root", "--profile", "--stock-root", "--commit", "--module", "--out") + MULTI
@@ -113,6 +117,17 @@ object Kmod {
                 val text = Symvers.exportRows(pos.map { Ko.read(File(it)) })
                 File(out).writeText(text)
                 io.out.println("symvers rows ${text.count { it == '\n' }}")
+                0
+            }
+            "profile" -> {
+                val out = one("--out") ?: throw UsageError(USAGE, "profile needs --out")
+                if (pos.isEmpty()) throw UsageError(USAGE, "profile needs a boot image")
+                for (file in pos) StockKernel.read(File(file)).let { io.out.println("${it.write(File(out)).name}\t${it.exports.size} exports\t$file") }
+                0
+            }
+            "config" -> {
+                val kernel = StockKernel.read(File(pos.singleOrNull() ?: throw UsageError(USAGE, "config needs one boot image")))
+                io.out.print(kernel.config ?: throw IllegalArgumentException("${pos[0]}: the kernel does not carry its configuration"))
                 0
             }
             "gate" -> {

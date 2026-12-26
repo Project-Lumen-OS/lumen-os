@@ -4,12 +4,12 @@
 # vendors/xgimi/kernel/lumen_kexec/build.sh), from public sources plus the stock firmware of YOUR projector. Nothing of
 # the vendor's comes from this repository: every stock file is yours (the boot image and vendor modules of its official
 # FULL package, or of a dump of your unit), checked against the sha256 pins of
-# vendors/xgimi/kernel/lumen_port/stock_inputs.sha256 before anything uses it. On a Linux build host with git, python3,
-# curl and docker.
+# vendors/xgimi/kernel/lumen_port/stock_inputs.sha256 before anything uses it. On a Linux build host with git, a
+# JDK 21, curl and docker.
 #   prep_kw.sh KW ack PROFILE                      the Android common kernel of the profile (k192, k167, k189: the ACK
 #                                                  tag of the stock sublevel) into KW/<tree of builds.tsv>
 #   prep_kw.sh KW stock PROFILE BOOT [FILE...]     the stock build of builds.tsv from BOOT (your boot image, or its raw
-#                                                  kernel) into KW/prof/<stock> with kscan.py: config, Module.symvers,
+#                                                  kernel) into KW/prof/<stock> with kt kmod profile: config, Module.symvers,
 #                                                  profile.json; refused unless the kernel, config and Module.symvers are
 #                                                  the pinned ones. FILE: the stock modules the profile needs (k192:
 #                                                  kdrv_xc.ko utpa2k.ko mik.ko of the same firmware, KW/prof/<stock>/
@@ -20,7 +20,7 @@
 #                                                  kheaders.ko, the MT5889 machine headers of TCLOpenSource/mt9221
 #                                                  (public, GPL-2.0 OR BSD-3-Clause) and kernel-arm-Makefile.patch (next
 #                                                  to this script), into KW/p6tree/linux-4.19.116
-# kscan.py and shim.py are the generic tools of platform/kernel/tools (README.md there).
+# tools/kt/kt kmod and shim.sh are the generic tools (platform/kernel/tools/README.md).
 # Then: KW=... bash vendors/xgimi/kernel/lumen_port/build.sh PROFILE OUT, or vendors/xgimi/kernel/lumen_kexec/build.sh.
 set -eu
 KW=${1:?usage: prep_kw.sh KW (ack PROFILE | stock PROFILE BOOT [FILE...] | p6tree)}; CMD=${2:?command}
@@ -58,7 +58,7 @@ ack)
   [ -n "$tag" ] || die "$P: tree $TREE is not an Android common kernel (k419: p6tree)"
   [ -f "$KW/$TREE/Makefile" ] || git clone -q --depth 1 -b "$tag" https://android.googlesource.com/kernel/common "$KW/$TREE"
   case " $ACK_COMMITS " in *" $(git -C "$KW/$TREE" rev-parse HEAD) "*) ;; *) die "$TREE: $tag is not one of the pinned commits" ;; esac
-  mkdir -p "$KW/tools"; cp "$PT/shim.py" "$KW/tools/shim.py"   # build.sh runs /k/tools/shim.py in its container
+  mkdir -p "$KW/tools"; cp "$PT/shim.sh" "$KW/tools/shim.sh"   # build.sh runs /k/tools/shim.sh in its container
   echo "ACK_OK $P $TREE $tag $(git -C "$KW/$TREE" rev-parse HEAD)"
   ;;
 stock)
@@ -66,9 +66,9 @@ stock)
   r=$(row "$P"); [ -n "$r" ] || die "no profile $P in builds.tsv"
   STOCK=$(echo "$r" | cut -f6)
   T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
-  python3 "$PT/kscan.py" "$T" "$BOOT" > "$T/kscan.log" || { cat "$T/kscan.log"; die "kscan.py $BOOT"; }
-  [ -d "$T/$STOCK" ] || die "$P: $BOOT is not the stock build $STOCK of builds.tsv (kscan.py: $(ls "$T" | grep -v kscan.log | tr '\n' ' '))"
-  got=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["sha256"])' "$T/$STOCK/profile.json")
+  sh "$G/tools/kt/kt" kmod profile --out "$T" "$BOOT" || die "cannot read $BOOT"
+  [ -d "$T/$STOCK" ] || die "$P: $BOOT is not the stock build $STOCK of builds.tsv, but $(ls "$T")"
+  got=$(sed -n 's/^ "sha256": "\(.*\)"$/\1/p' "$T/$STOCK/profile.json")
   [ "$got" = "$(pin "$P" kernel)" ] || die "$P: kernel sha256 $got is not the pinned one"
   echo "ok $P kernel $got"
   check "$P" config "$T/$STOCK/config"
@@ -107,15 +107,9 @@ cp $S/config .config
 export ARCH=arm CROSS_COMPILE=arm-linux-gnueabihf-
 make -s CC=clang-11 HOSTCC=gcc LOCALVERSION=+ olddefconfig
 make -s CC=clang-11 HOSTCC=gcc LOCALVERSION=+ modules_prepare
-python3 - $S/kheaders.ko <<"PY"
-import io, lzma, sys, tarfile
-d = open(sys.argv[1], "rb").read()
-i = d.find(b"\xfd7zXZ\x00")
-assert i >= 0, "no xz in kheaders.ko"
-raw = lzma.LZMADecompressor(format=lzma.FORMAT_XZ).decompress(d[i:])
-tarfile.open(fileobj=io.BytesIO(raw)).extractall("/tmp/kh")
-print("kheaders: %d bytes of tar" % len(raw))
-PY
+at=$(LC_ALL=C grep -aobP -m1 "\xfd7zXZ\x00" $S/kheaders.ko | head -1 | cut -d: -f1)
+[ -n "$at" ] || { echo "no xz in kheaders.ko" >&2; exit 1; }
+mkdir -p /tmp/kh; tail -c +$((at + 1)) $S/kheaders.ko > /tmp/kh.xz; xz -dc --single-stream < /tmp/kh.xz | tar -x -C /tmp/kh
 cp -a /tmp/kh/include/. include/
 cp -a /tmp/kh/arch/arm/include/. arch/arm/include/
 mkdir -p arch/arm/mach-mt5889/include && cp -a /k/dl/mt5889/. arch/arm/mach-mt5889/include/

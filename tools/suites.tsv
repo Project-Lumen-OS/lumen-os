@@ -25,7 +25,6 @@ devices-lumen-ota-finish	simulation	-	release/ota,vendors/xgimi/modules/lumen-fw
 devices-lumen-ota-finish-mutate	mutants	-	release/ota,vendors/xgimi/modules/lumen-fwcopy/src	tools/devices/test/lumen_ota_finish_mutate.py
 devices-lumen-ota-next-mutate	mutants	-	@models,release/ota	tools/devices/test/lumen_ota_next_mutate.py
 devices-ota-tools	simulation	-	@models,@release,apps/sdk/testkeys,image-plan/policy,keys/public,release,tools,vendors	tools/devices/test/ota_tools_test.sh
-devices-picture-state	test	-	vendors/xgimi/hal-tables/gmpf-hidl	tools/devices/test/picture_state_test.sh
 x50-blobs	simulation	-	release/ota,vendors/xgimi/platforms/mt9681/image	vendors/xgimi/lines/x50/test/x50_blobs_test.sh
 gmsprops	test	program:cc,program:python3	devices/_image/gmsprops	lineage/gmsprops/test/run.sh
 gmsprops-mutate	mutants	program:cc,program:python3	devices/_image/gmsprops	lineage/gmsprops/test/mutate.sh

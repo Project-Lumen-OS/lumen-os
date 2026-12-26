@@ -50,7 +50,7 @@ final class KernelTest {
             md.update(String.format(Locale.ROOT, "%s %s  %08x\n", j < STD_SYMS ? "std" : "gpl",
                     j < STD_SYMS ? String.format(Locale.ROOT, "k_%04d", j) : String.format(Locale.ROOT, "a_%04d", j - STD_SYMS),
                     crcOf(j)).getBytes(StandardCharsets.US_ASCII));
-        assertWithMessage("abi = sha256 of the lines 'std|gpl name namespace crc' (kabi.py prints the same)").that(k.abi).isEqualTo(Bin.hex(md.digest()));
+        assertWithMessage("abi = sha256 of the lines 'std|gpl name namespace crc'").that(k.abi).isEqualTo(Bin.hex(md.digest()));
         assertWithMessage("build number in the stamp").that(Kernel.parse(kernelImage(kern().banner(BANNER.replace(" #1 SMP", " #2 SMP")), s)).stamp).isEqualTo("#2 SMP PREEMPT Wed Aug 20 13:52:29 HKT 2025");
     }
 

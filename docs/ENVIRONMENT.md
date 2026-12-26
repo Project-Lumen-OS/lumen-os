@@ -57,12 +57,8 @@ They are kept in `~/.cache/lumen/inputs`, each under its SHA-256. The variable `
 ./gradlew check --offline
 ```
 
-For a computer that never had a network, make a directory with the libraries on another one, after a `./gradlew check` there, and copy it:
-
-```sh
-LUMEN_MAVEN=/path/to/libraries python3 tools/gradle/mirror.py fill     # where the network is
-LUMEN_MAVEN=/path/to/libraries ./gradlew check --offline               # where it is not
-```
+A computer that never had a network takes both from another one. Copy `~/.gradle/wrapper` and `~/.gradle/caches/modules-2` after a `./gradlew check` there to the same places, and add `--offline`. A copy that many
+computers read, and none of them writes, is a directory with `modules-2` in it that the variable `GRADLE_RO_DEP_CACHE` names.
 
 Every library is compared with `gradle/verification-metadata.xml`, wherever it comes from.
 

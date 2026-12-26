@@ -3,8 +3,8 @@
 # projector, its official FULL package or a dump of your unit). vendors/xgimi/kernel/tools/prep_kw.sh refuses any other.
 # TAB-separated: profile  item  sha256  what
 #   kernel         the raw kernel of the boot image (the stock folder name of builds.tsv ends in its first 8 hex digits)
-#   config         its embedded config (IKCONFIG), as kscan.py writes it
-#   Module.symvers its export table (__ksymtab/__kcrctab), as kscan.py writes it
+#   config         its embedded config (IKCONFIG), as kt kmod profile writes it
+#   Module.symvers its export table (__ksymtab/__kcrctab), as kt kmod profile writes it
 #   vendor/<ko>    a stock vendor module the profile's binding imports from (vendor partition, lib/modules)
 #   kheaders.ko    the stock kheaders module whose headers the 4.19 tree takes (vendor partition, lib/modules)
 k192	kernel	d59cf38beffb2cc9ce300b2c02758c04f67e842ef455a7fec2168e8fbff35e61	X50 Ultra (G0111) stock v1.2.64 boot image (5.15.192-android14-11-gc245c06d4331-dirty; the same kernel ABI as every k192 build of README.md)

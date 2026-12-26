@@ -23,7 +23,7 @@ fact	product	Product_xwgnjy	system.ini ProductName, xgimimodelname ro.product.na
 fact	show_name	T10	the unit's xgimi.bt.name (dump LR-UR3TVV getprop); system.ini DeviceShowName is the product id xwgnjy
 fact	update_bin	XGIMI_HORSEPOPULAR_XR03B.bin	system.ini UpdateBinName (the USB restore file of this code)
 fact	line	MTK9681/xuanwu-home-guonei LIBRA_JY origin/9681_TAG55_XWJY_OTA3_20251105	ro.vendor.xgimi.buildbrach of v1.6.3 (dump getprop), the CDN folder of the package
-fact	kernel	the Z9X kernel build (5.15.167 g6af14f615a75, Wed Aug 20 13:52:29 2025; the banner says CST where the Z9X's says HKT)	boot.img of v1.6.3: IKCONFIG f85b4516 and Module.symvers byte for byte the Z9X 6.15.62 ones (kscan.py), vendors/xgimi/image/kprofiles.tsv k167
+fact	kernel	the Z9X kernel build (5.15.167 g6af14f615a75, Wed Aug 20 13:52:29 2025; the banner says CST where the Z9X's says HKT)	boot.img of v1.6.3: IKCONFIG f85b4516 and Module.symvers byte for byte the Z9X 6.15.62 ones (kt kmod profile), vendors/xgimi/image/kprofiles.tsv k167
 fact	feature_sha256	a1e0c6fb719f5524d16732d8370c00e9f0942d0f06e0678264ef5c7ae372c8cb	xgimiconfig/G0070/feature/feature.xml
 fact	tree	settings_tree_product_xwgnjy a1abacdcbc6d87fc0174b94dbcadf577ccd868ad8a9d6313de1bdfd18b77d8c7	newsettings 6.03.05.13 release_838_newsettings.apk 1b7fc44e45fe2451 raw resource (res/6q.json)
 node	picture.mode	ai teleplay movice_v3 gorgeous sport imax_enhanced hdr_vivid prof_color_accuracy picture_filmmaker_mode performance picture_dolby_bright picture_dolby_soft picture_dolby_curtain	the image_mode_3_state page of the tree (image_mode_ dropped)
