@@ -3,7 +3,7 @@
 # Host test of the boot gate release/ota/image/lumen_ota.sh, of the watch over a start that never completes
 # (lumen_escape.sh) and of the boot rescue of the Z9X (lumen_rescue.sh), with the gate data of every family that has them:
 #   hb    devices/g0130/image/ota_gate.conf             the HIDL boot HAL through bootctl, last=fastbootd
-#   x50   devices/g0111/image/ota_gate.conf             X50, TITAN and RS30: the AIDL boot HAL, last=restart
+#   x50   vendors/xgimi/platforms/mt9681/image/ota_gate.conf             X50, TITAN and RS30: the AIDL boot HAL, last=restart
 #   rs20  vendors/xgimi/lines/rs20/image/ota_gate.conf  RS 20 and T10: the same with gmpf_main
 #   z9x   devices/g0082/image/ota_gate.conf             the same, and the boot rescue runs before the gate
 # The cases of the gate run for hb and z9x, one for each way to the boot HAL. Those of a first start run for all of them.
@@ -79,7 +79,7 @@ family() {  # name -> FAM, its CONF and what the cases ask of it: HK (hal), LAMP
   FAM=$1; RESCUE=
   case "$1" in
     hb) CONF=$G/devices/g0130/image/ota_gate.conf ;;
-    x50) CONF=$G/devices/g0111/image/ota_gate.conf ;;
+    x50) CONF=$G/vendors/xgimi/platforms/mt9681/image/ota_gate.conf ;;
     rs20) CONF=$G/vendors/xgimi/lines/rs20/image/ota_gate.conf ;;
     z9x) CONF=$G/devices/g0082/image/ota_gate.conf; RESCUE=1 ;;
   esac

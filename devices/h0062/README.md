@@ -5,7 +5,7 @@ The overseas X50 Ultra (g0111) on the X50 firmware line: one XGIMI build carries
 (`xgimiconfig/<model>` and `xgimimodelname/<model>` chosen at boot), the official overseas FULL OTAs XR03EOS V1.2.54 and
 V1.2.99 have the X50 kernel, kernel config, boot ramdisk, fstab, boot HAL, super group and partition list. Its `HumanDetect.ini` is the G0111 file (detection process hd_server2).
 
-- No unit was ever read. Own keys `{keys}/h0062`, public certificates in `certs/` (platform, OTA, APEX `certs/apex`).
+- No unit was ever read. Own keys `{keys}/h0062`, public certificates in `certs/` (platform, OTA).
 - Which stock versions Lumen OS Live starts on and where it may be installed for good is in `[release]` of `model.toml`. The image has the
   shared updater as the X50 does: wire id `titanpro`, channel `update-titanpro-test.json` on the tag x50.
 - Image: the X50 line recipe (`image-plan/layer/recipes/x50.tsv`) with this model's identity

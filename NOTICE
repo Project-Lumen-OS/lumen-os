@@ -31,7 +31,7 @@ What this repository does not contain:
     terms. The published system images do not contain them
     either. Users can add them on their own projector from their own MindTheGapps
     download. The install guide names the exact upstream file and its official URL.
-    release/ota/image/gapps_allow.txt, devices/g0130/image/gapps_allow.txt and
+    release/ota/image/gapps_allow.txt, release/ota/image/gapps_allow_arm32.txt and
     installer/lib/play6/gapps_allow.txt hold only the sha256, sizes and paths of that zip and its files.
   - MediaTek or XGIMI binaries. Public images carry 0-byte placeholders. The installer copies the
     nine MediaTek and XGIMI codec and audio files from the user's own projector

@@ -110,7 +110,7 @@ if [ -z "$REAL" ]; then
     [ -f "$c/MindTheGapps-14.0.0-arm-ATV-full-20240523_191930.zip" ] && { REAL=$c/MindTheGapps-14.0.0-arm-ATV-full-20240523_191930.zip; break; }
   done
 fi
-if [ -n "$REAL" ] && [ -f "$REAL" ]; then image "$REAL" "$GSI/devices/g0130/image/gapps_allow.txt" real_hb_zip
+if [ -n "$REAL" ] && [ -f "$REAL" ]; then image "$REAL" "$GSI/release/ota/image/gapps_allow_arm32.txt" real_hb_zip
 else echo "skip real_hb_zip (no MindTheGapps arm ATV zip at lineage/gapps)"; fi
 
 # the Z9X: the real MindTheGapps arm64 ATV zip of release/ota/image/gapps_allow.txt (a local input only, never copied;

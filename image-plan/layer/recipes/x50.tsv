@@ -17,9 +17,9 @@ xgimi	edit	props-word	product/etc/build.prop	-	NAME={NAME}	-	-	-	-
 xgimi	edit	props-word	product/etc/build.prop	-	PREFIX={PREFIX}	-	-	-	-
 xgimi	edit	props-word	product/etc/build.prop	-	CODENAME={codename}	-	-	-	-
 xgimi	edit	props-word	product/etc/build.prop	-	MODEL={MODEL}	-	-	-	-
-xgimi	file	-	etc/init/lumen_nui.rc	devices/g0111/image/lumen_nui.rc	-	0644	0	0	u:object_r:system_file:s0
+xgimi	file	-	etc/init/lumen_nui.rc	vendors/xgimi/lines/x50/image/lumen_nui.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/blobs.conf	{BLOBS_CONF}	-	0644	0	0	u:object_r:system_file:s0
-xgimi	file	-	etc/lumen/x50_blobs_allow.txt	devices/g0111/image/x50_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
+xgimi	file	-	etc/lumen/x50_blobs_allow.txt	vendors/xgimi/lines/x50/image/x50_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 xgimi	empty	-	lib64/xgimi.hardware.gmpf-V1-ndk.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
 xgimi	edit	power-keys	product/usr/keylayout	-	-	-	-	-	-
 xgimi	include	-	-	live_install	-	-	-	-	-
@@ -27,5 +27,5 @@ ota	include	-	-	update_client	-	-	-	-	-
 !xgimi	include	-	-	model_steps	-	-	-	-	-
 *	include	-	-	every_image_end	-	-	-	-	-
 *	check	image-asked	.	platform/image/arm64_verify.tsv,devices/_image/kept_apks.tsv	-	-	-	-	-
-xgimi	check	image-asked	.	devices/g0111/image/verify.tsv,{VPROPF},devices/g0111/image/hal_apps.json	model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-
+xgimi	check	image-asked	.	vendors/xgimi/lines/x50/image/verify.tsv,{VPROPF},vendors/xgimi/lines/x50/image/hal_apps.json	model={MODEL}|prefix={PREFIX}|pcert={PCERT}	-	-	-	-
 !xgimi	check	image-asked	.	devices/kd11cn/image/verify.tsv,{VPROPF}	model={MODEL}|prefix={PREFIX}	-	-	-	-

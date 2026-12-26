@@ -113,8 +113,8 @@ end() {
 }
 
 Z9XC=$G/release/ota/image/blobs.conf; Z9XA=$G/release/ota/image/blobs_allow.txt
-HBC=$G/devices/g0130/image/blobs.conf; HBA=$G/devices/g0130/image/blobs_allow.txt
-X50C=$G/devices/g0111/image/blobs.conf; X50A=$G/devices/g0111/image/x50_blobs_allow.txt
+HBC=$G/vendors/xgimi/lines/hb/image/blobs.conf; HBA=$G/vendors/xgimi/lines/hb/image/blobs_allow.txt
+X50C=$G/vendors/xgimi/platforms/mt9681/image/blobs.conf; X50A=$G/vendors/xgimi/lines/x50/image/x50_blobs_allow.txt
 RS30A=$G/devices/g0155/image/rs30_blobs_allow.txt
 HBM=$(desc_text "$G/devices/g0130/device.conf" | sed -n 's/^models=//p')
 

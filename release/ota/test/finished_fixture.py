@@ -159,7 +159,7 @@ class Fixture:
             "system/system_ext/etc/permissions/privapp-ext.xml": self.words("com.android.tv.settings", PRIVILEGED),
             "system/etc/selinux/plat_mac_permissions.xml": b'<policy><signer signature="%s"/></policy>' % self.platform.hex().encode(),
             "system/etc/init/lumen_compat.rc": tree("release/ota/image/lumen_compat.rc"),
-            "system/etc/init/lumen_adb_net.rc": tree("devices/g0082/image/v1/lumen_adb_net.rc"),
+            "system/etc/init/lumen_adb_net.rc": tree("platform/image/lumen_adb_net.rc"),
         }
         self.folders = {"system/etc/empty_dir"}
         if self.dev["ota_engine"] == "update_engine":
@@ -172,7 +172,7 @@ class Fixture:
                 "system/etc/security/otacerts.zip": b.getvalue(),
                 "system/etc/init/lumen_ota.rc": tree("release/ota/image/lumen_ota.rc"),
                 "system/etc/lumen/lumen_ota.sh": tree("release/ota/image/lumen_ota.sh"),
-                "system/etc/lumen/ota_gate.conf": tree("devices/g0111/image/ota_gate.conf"),
+                "system/etc/lumen/ota_gate.conf": tree("vendors/xgimi/platforms/mt9681/image/ota_gate.conf"),
                 "system/etc/init/lumen_escape.rc": tree("release/ota/image/lumen_escape.rc"),
                 "system/etc/lumen/lumen_escape.sh": tree("release/ota/image/lumen_escape.sh")})
         self.props = props

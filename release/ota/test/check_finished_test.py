@@ -127,7 +127,7 @@ class Finished(unittest.TestCase):
         self.assertEqual(rc, 1, said)
         self.assertIn("LumenHome.apk has the certificate platform of keys/public", said)
         self.assertNotIn("health services", self.ask("g0109", "1.0.10-beta16")[1])
-        health = re.search(rb"^health=(.*)$", fx.tree("devices/g0111/image/ota_gate.conf"), re.M).group(1).decode()
+        health = re.search(rb"^health=(.*)$", fx.tree("vendors/xgimi/platforms/mt9681/image/ota_gate.conf"), re.M).group(1).decode()
         self.assertIn("health services of the vendor, which no image shows: " + health, self.ask("g0111", "1.0.10-beta36")[1])
 
     def test_each_fault_is_named_and_nothing_beside_it(self):

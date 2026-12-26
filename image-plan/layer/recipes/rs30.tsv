@@ -26,7 +26,7 @@ ota	edit	props-more	product/etc/build.prop	vendors/xgimi/image/update_client_pro
 ota	edit	props-word	product/etc/build.prop	-	OTADEV={OTADEV}	-	-	-	-
 ota	edit	props-word	product/etc/build.prop	-	OTACH={ota_channel}	-	-	-	-
 *	file	-	etc/init/xgimi_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	etc/lumen/blobs.conf	devices/g0111/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/lumen/blobs.conf	vendors/xgimi/platforms/mt9681/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/x50_blobs_allow.txt	{ALLOWF}	-	0644	0	0	u:object_r:system_file:s0
 *	absent	-	lib/xgimi.hardware.gmpf-V1-ndk.so	-	-	-	-	-	-
 *	empty	-	lib/xgimi.hardware.gmpf-V1-ndk.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
@@ -41,7 +41,7 @@ ota	include	-	-	gapps_addon	-	-	-	-	-
 ota	append	-	product/etc/build.prop	release/ota/image/gapps_addon_prop.txt	-	-	-	-	-
 ota	check	add-on	.	{GAPPS_ALLOW}	-	-	-	-	-
 *	check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome priv-app/LumenMiracast/LumenMiracast.apk:org.lumen.miracast:nohome priv-app/LumenProjector/LumenProjector.apk:org.lumen.x50.projector:nohome	-	-	-	-
-*	file	-	etc/sysconfig/rs30.xml	devices/g0155/image/rs30-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/sysconfig/rs30.xml	vendors/xgimi/lines/rs30/image/rs30-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 *	include	-	-	every_image_end	-	-	-	-	-
 *	no-name	final	.	-	*.capex	-	-	-	-
 *	link	final	product/media/bootanimation-dark.zip	-	bootanimation.zip	-	-	-	-

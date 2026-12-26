@@ -29,7 +29,7 @@ only (back to stock at the next restart); no install for good, no updater, no ch
   none (Lumen OS Live only), the Lumen OS Live catalog row; `[image]` = the line
   recipe without the flags ota and install, and with `liveonly`: no
   LumenUpdater, gate, bootctl, OTA props, no LumenDsuInstall and no `ro.lumen.dsu_install`, and the base's
-  otacerts.zip (the AOSP test key) removed; `devices/g0130/image/verify.tsv` refuses an image without the flag ota that has any
+  otacerts.zip (the AOSP test key) removed; `vendors/xgimi/lines/hb/image/verify.tsv` refuses an image without the flag ota that has any
   of them or any ro.lumen.ota.* property, and `./gradlew :image-plan:modelRules` a plan that places one.
 - `image/z6xpro_prop.txt`, `image/z6xpro_lumen_prop.txt`: the line's prop blocks with this model's identity
   (`ro.lumen.models=G0147`: the blobs reader of a trial run reads the stock slot only on the codes of the image).

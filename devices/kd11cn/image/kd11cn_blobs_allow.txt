@@ -8,7 +8,7 @@
 #     copy the X50 line binds;
 #   - the vendor audio policy without its three AUDIO_FORMAT_AV3A profiles (a format the Lumen system does not
 #     know, the same edit as the X50 line's), derived from the stock file by deleting those lines.
-# Format: the header of devices/g0111/image/x50_blobs_allow.txt.
+# Format: the header of vendors/xgimi/lines/x50/image/x50_blobs_allow.txt.
 set=kd11cn-v115260-a
 4d848dec4b480ed37690095d67702466bb1d17e924c6af42fa7e2c50e784b0ea system_ext/lib/libc2plugin_store.so /system_ext/lib/libc2plugin_store.so
 4f6d375fb4d7c0aae92ccd901ca01e9a0a8c368c145c1c45a666a8a1c0f66d5c system_ext/lib64/libc2plugin_store.so /system_ext/lib64/libc2plugin_store.so

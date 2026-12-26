@@ -1,8 +1,8 @@
 layer-recipe	2
 when	operation	by	path	source	value	mode	uid	gid	label
 *	include	-	-	nui_fifo	-	-	-	-	-
-*	file	-	etc/init/lumen_bootinfo.rc	devices/g0082/image/v1/lumen_bootinfo.rc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	etc/xgimi/lumen_bootinfo.sh	devices/g0082/image/v1/lumen_bootinfo.sh	-	script	0	0	u:object_r:system_file:s0
+*	file	-	etc/init/lumen_bootinfo.rc	vendors/xgimi/lines/z9x/image/lumen_bootinfo.rc	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/xgimi/lumen_bootinfo.sh	vendors/xgimi/lines/z9x/image/lumen_bootinfo.sh	-	script	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/blobs.conf	release/ota/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/blobs_allow.txt	release/ota/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0

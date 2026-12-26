@@ -697,9 +697,9 @@ if [ -z "$ONLY" ] || [ "$ONLY" = allowlist ]; then
   python3 "$GSI/release/ota/gapps_allow.py" check "$IMG/gapps_allow.txt" "$@" > "$WORK/allow.out" 2>&1 || fail "$(cat "$WORK/allow.out")"
   [ $# -gt 0 ] && echo "     (with the local MindTheGapps zip: $(cat "$WORK/allow.out"))"
   # the other two lists of the tree: 32 bit, and the Play 6
-  python3 "$GSI/release/ota/gapps_allow.py" check "$GSI/devices/g0130/image/gapps_allow.txt" > "$WORK/allow4.out" 2>&1 || fail "$(cat "$WORK/allow4.out")"
+  python3 "$GSI/release/ota/gapps_allow.py" check "$GSI/release/ota/image/gapps_allow_arm32.txt" > "$WORK/allow4.out" 2>&1 || fail "$(cat "$WORK/allow4.out")"
   python3 "$GSI/release/ota/gapps_allow_play6.py" check > "$WORK/allow5.out" 2>&1 || fail "$(cat "$WORK/allow5.out")"
-  grep -q '^zip=.*-arm64-ATV-' "$GSI/devices/g0130/image/gapps_allow.txt" && fail "a zip for 64 bit in the list for 32 bit"
+  grep -q '^zip=.*-arm64-ATV-' "$GSI/release/ota/image/gapps_allow_arm32.txt" && fail "a zip for 64 bit in the list for 32 bit"
   grep '^zip=' "$IMG/gapps_allow.txt" | grep -qv -e '-arm64-ATV-' && fail "a zip for 32 bit in the list for 64 bit"
   python3 "$GSI/release/ota/gapps_allow.py" check "$ALLOW" "$ZIP" > "$WORK/allow2.out" 2>&1 || fail "test list: $(cat "$WORK/allow2.out")"
   # the rules refuse: a file the no-Google edition keeps, gapps.rc, a wrong part=, a path outside the trees, a

@@ -225,12 +225,12 @@ g0100	uffd	yes
 g0100	flag	ota
 g0100	flag	pub
 g0100	flag	xgimi
-g0100	word.BLOBS_CONF	devices/g0111/image/blobs.conf
+g0100	word.BLOBS_CONF	vendors/xgimi/platforms/mt9681/image/blobs.conf
 g0100	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 g0100	word.MODEL	G0100
-g0100	word.MPROPF	devices/g0111/image/x50max_model_prop.txt
+g0100	word.MPROPF	devices/g0100/image/g0100_model_prop.txt
 g0100	word.NAME	XGIMI X50 Ultra Max
-g0100	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+g0100	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 g0100	word.PCERT	9eaca977d74fd750c0ed1f6d4e89579cb93dcc2354eae83d60f9d4694da6ab4d
 g0100	word.PREFIX	x50max
 g0100	word.PROPF	vendors/xgimi/lines/x50/image/x50_prop.txt
@@ -297,12 +297,12 @@ g0111	uffd	yes
 g0111	flag	ota
 g0111	flag	pub
 g0111	flag	xgimi
-g0111	word.BLOBS_CONF	devices/g0111/image/blobs.conf
+g0111	word.BLOBS_CONF	vendors/xgimi/platforms/mt9681/image/blobs.conf
 g0111	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 g0111	word.MODEL	G0111
-g0111	word.MPROPF	devices/g0111/image/x50_model_prop.txt
+g0111	word.MPROPF	devices/g0111/image/g0111_model_prop.txt
 g0111	word.NAME	XGIMI X50 Ultra
-g0111	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+g0111	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 g0111	word.PCERT	3a741e26026295ba510b6135b98294198013e271b8916db50a80a45be6fd76d2
 g0111	word.PREFIX	x50
 g0111	word.PROPF	vendors/xgimi/lines/x50/image/x50_prop.txt
@@ -318,12 +318,12 @@ g0114	uffd	yes
 g0114	flag	ota
 g0114	flag	pub
 g0114	word.ALLOWF	vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt
-g0114	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+g0114	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0114	word.MODEL	G0114
 g0114	word.MPROPF	devices/g0114/image/g0114_model_prop.txt
 g0114	word.NAME	XGIMI RS30 Ultra
 g0114	word.OTADEV	g0114
-g0114	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+g0114	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 g0114	word.PRODUCT	Product_athena3ultra
 g0114	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0114	word.TAGP	rs30ultra-g0114
@@ -339,12 +339,12 @@ g0115	uffd	yes
 g0115	flag	ota
 g0115	flag	pub
 g0115	word.ALLOWF	vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt
-g0115	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+g0115	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0115	word.MODEL	G0115
 g0115	word.MPROPF	devices/g0115/image/g0115_model_prop.txt
 g0115	word.NAME	XGIMI RS30 Ultra Max
 g0115	word.OTADEV	g0115
-g0115	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+g0115	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 g0115	word.PRODUCT	Product_athena3ultramax
 g0115	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0115	word.TAGP	rs30ultramax
@@ -360,12 +360,12 @@ g0124	uffd	yes
 g0124	flag	ota
 g0124	flag	pub
 g0124	word.ALLOWF	vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt
-g0124	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+g0124	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0124	word.MODEL	G0124
 g0124	word.MPROPF	devices/g0124/image/g0124_model_prop.txt
 g0124	word.NAME	XGIMI RS30 Pro Max
 g0124	word.OTADEV	g0124
-g0124	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+g0124	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 g0124	word.PRODUCT	Product_athena3promax
 g0124	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0124	word.TAGP	rs30promax
@@ -381,12 +381,12 @@ g0125	uffd	yes
 g0125	flag	ota
 g0125	flag	pub
 g0125	word.ALLOWF	vendors/xgimi/lines/rs30-v1/image/rs30old_blobs_allow.txt
-g0125	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+g0125	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0125	word.MODEL	G0125
 g0125	word.MPROPF	devices/g0125/image/g0125_model_prop.txt
 g0125	word.NAME	XGIMI RS30 Pro
 g0125	word.OTADEV	g0125
-g0125	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+g0125	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 g0125	word.PRODUCT	Product_athena3pro
 g0125	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0125	word.TAGP	rs30pro
@@ -404,7 +404,7 @@ g0130	flag	lumen
 g0130	flag	ota
 g0130	flag	pub
 g0130	word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
-g0130	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+g0130	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0130	word.LPROPF	devices/g0130/image/hb_lumen_prop.txt
 g0130	word.MODEL_PROPS	devices/g0130/image/hb_model_prop_dapengse.txt,devices/g0130/image/hb_model_prop_dapengfhm.txt,devices/g0130/image/hb_model_prop_dapenghm.txt
 g0130	word.PROPF	devices/g0130/image/hb_prop.txt
@@ -424,7 +424,7 @@ g0147	flag	liveonly
 g0147	flag	lumen
 g0147	flag	pub
 g0147	word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
-g0147	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+g0147	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0147	word.LPROPF	devices/g0147/image/z6xpro_lumen_prop.txt
 g0147	word.MODEL_PROPS	devices/g0147/image/lumen_model_prop_mengqinpro.txt
 g0147	word.PROPF	devices/g0147/image/z6xpro_prop.txt
@@ -460,12 +460,12 @@ g0155	uffd	yes
 g0155	flag	ota
 g0155	flag	pub
 g0155	word.ALLOWF	devices/g0155/image/rs30_blobs_allow.txt
-g0155	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+g0155	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0155	word.MODEL	G0155
 g0155	word.MPROPF	devices/g0155/image/g0155_model_prop.txt
 g0155	word.NAME	XGIMI RS30 Ultra Max Flagship
 g0155	word.OTADEV	rs30
-g0155	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+g0155	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 g0155	word.PRODUCT	Product_athena35ultramax
 g0155	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0155	word.TAGP	rs30ultramaxflagship
@@ -481,12 +481,12 @@ g0168	uffd	yes
 g0168	flag	ota
 g0168	flag	pub
 g0168	word.ALLOWF	devices/g0168/image/g0168_blobs_allow.txt
-g0168	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+g0168	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0168	word.MODEL	G0168
 g0168	word.MPROPF	devices/g0168/image/g0168_model_prop.txt
 g0168	word.NAME	XGIMI RS30 Pro Highlight
 g0168	word.OTADEV	g0168
-g0168	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+g0168	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 g0168	word.PRODUCT	Product_athena35pro
 g0168	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0168	word.TAGP	rs30prohighlight
@@ -502,12 +502,12 @@ g0169	uffd	yes
 g0169	flag	ota
 g0169	flag	pub
 g0169	word.ALLOWF	devices/g0169/image/g0169_blobs_allow.txt
-g0169	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+g0169	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0169	word.MODEL	G0169
 g0169	word.MPROPF	devices/g0169/image/g0169_model_prop.txt
 g0169	word.NAME	XGIMI RS30 Ultra Flagship
 g0169	word.OTADEV	g0169
-g0169	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+g0169	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 g0169	word.PRODUCT	Product_athena35ultrafs
 g0169	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0169	word.TAGP	rs30ultraflagship
@@ -523,12 +523,12 @@ g0170	uffd	yes
 g0170	flag	ota
 g0170	flag	pub
 g0170	word.ALLOWF	devices/g0170/image/g0170_blobs_allow.txt
-g0170	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+g0170	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0170	word.MODEL	G0170
 g0170	word.MPROPF	devices/g0170/image/g0170_model_prop.txt
 g0170	word.NAME	XGIMI RS30 Ultra Highlight
 g0170	word.OTADEV	rs30ultra
-g0170	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+g0170	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 g0170	word.PRODUCT	Product_athena35ultrahl
 g0170	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0170	word.TAGP	rs30ultrahighlight
@@ -544,12 +544,12 @@ g0171	uffd	yes
 g0171	flag	ota
 g0171	flag	pub
 g0171	word.ALLOWF	devices/g0171/image/g0171_blobs_allow.txt
-g0171	word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+g0171	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0171	word.MODEL	G0171
 g0171	word.MPROPF	devices/g0171/image/g0171_model_prop.txt
 g0171	word.NAME	XGIMI RS30 Pro Flagship
 g0171	word.OTADEV	g0171
-g0171	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+g0171	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 g0171	word.PRODUCT	Product_athena35profs
 g0171	word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 g0171	word.TAGP	rs30proflagship
@@ -565,12 +565,12 @@ h0061	uffd	yes
 h0061	flag	ota
 h0061	flag	pub
 h0061	flag	xgimi
-h0061	word.BLOBS_CONF	devices/g0111/image/blobs.conf
+h0061	word.BLOBS_CONF	vendors/xgimi/platforms/mt9681/image/blobs.conf
 h0061	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 h0061	word.MODEL	H0061
 h0061	word.MPROPF	devices/h0061/image/h0061_model_prop.txt
 h0061	word.NAME	XGIMI TITAN Noir
-h0061	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+h0061	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 h0061	word.PCERT	84a69942218749e93265ba907d31af48e5d6a2d4f5957bb874a5975a1c7e7097
 h0061	word.PREFIX	titannoir
 h0061	word.PROPF	vendors/xgimi/lines/x50/image/x50_prop.txt
@@ -586,12 +586,12 @@ h0062	uffd	yes
 h0062	flag	ota
 h0062	flag	pub
 h0062	flag	xgimi
-h0062	word.BLOBS_CONF	devices/g0111/image/blobs.conf
+h0062	word.BLOBS_CONF	vendors/xgimi/platforms/mt9681/image/blobs.conf
 h0062	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 h0062	word.MODEL	H0062
 h0062	word.MPROPF	devices/h0062/image/h0062_model_prop.txt
 h0062	word.NAME	XGIMI TITAN Noir Pro
-h0062	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+h0062	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 h0062	word.PCERT	7102d62c299d30c8aef1f4cd403bd89622ee94e854b320058cf4eb4ccb8efdbf
 h0062	word.PREFIX	titanpro
 h0062	word.PROPF	vendors/xgimi/lines/x50/image/x50_prop.txt
@@ -607,12 +607,12 @@ h0063	uffd	yes
 h0063	flag	ota
 h0063	flag	pub
 h0063	flag	xgimi
-h0063	word.BLOBS_CONF	devices/g0111/image/blobs.conf
+h0063	word.BLOBS_CONF	vendors/xgimi/platforms/mt9681/image/blobs.conf
 h0063	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 h0063	word.MODEL	H0063
 h0063	word.MPROPF	devices/h0063/image/h0063_model_prop.txt
 h0063	word.NAME	XGIMI TITAN Noir Max
-h0063	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+h0063	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 h0063	word.PCERT	a1503e4735cfecb76692c44950cb5dee45f226b2d5de57a0eb52c7634b126da9
 h0063	word.PREFIX	titanmax
 h0063	word.PROPF	vendors/xgimi/lines/x50/image/x50_prop.txt
@@ -631,7 +631,7 @@ kd11cn	word.BLOBS_CONF	devices/kd11cn/image/blobs.conf
 kd11cn	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 kd11cn	word.MODEL	KD11CN
 kd11cn	word.MPROPF	devices/kd11cn/image/kd11cn_model_prop.txt
-kd11cn	word.OTA_GATE	devices/g0111/image/ota_gate.conf
+kd11cn	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 kd11cn	word.PCERT	286a7be5cecbddedf9edd613add693d4755296bb58a726ddd179eb5cb2faa89e
 kd11cn	word.PREFIX	kd11cn
 kd11cn	word.PROPF	devices/kd11cn/image/kd11cn_prop.txt

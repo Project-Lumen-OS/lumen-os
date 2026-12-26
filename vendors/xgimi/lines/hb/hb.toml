@@ -56,7 +56,7 @@ epoch = '{bidepoch}'
 budget = '2021269504'
 labels = 'contexts'
 'word.vname' = '{v}'
-'word.GAPPS_ALLOW' = 'devices/g0130/image/gapps_allow.txt'
+'word.GAPPS_ALLOW' = 'release/ota/image/gapps_allow_arm32.txt'
 'word.BC_SHA' = 'ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4'
 'word.SF_GSI_SHA' = '1c11aeffe96d88f722a8a43acb3b03a17f511ee7c079baf9391eb84523f06f58'
 

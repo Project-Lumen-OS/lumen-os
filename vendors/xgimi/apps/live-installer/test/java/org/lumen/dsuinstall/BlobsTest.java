@@ -38,7 +38,7 @@ final class BlobsTest {
     @Test
     void theListOfTheX50() throws Exception {
         String g = System.getProperty("lumen.gsi");
-        File f = new File(g, "devices/g0111/image/x50_blobs_allow.txt");
+        File f = new File(g, "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt");
         assertWithMessage("no " + f).that(f.isFile()).isTrue();
         Blobs.Allow al = Blobs.parse(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
         assertWithMessage("lines").that(al.lines.size()).isEqualTo(11);
@@ -67,13 +67,13 @@ final class BlobsTest {
     @Test
     void theListsOfTheZ9xAndTheHb() throws Exception {
         String g = System.getProperty("lumen.gsi");
-        for (String a : new String[] {"release/ota/image/blobs_allow.txt", "devices/g0130/image/blobs_allow.txt"}) {
+        for (String a : new String[] {"release/ota/image/blobs_allow.txt", "vendors/xgimi/lines/hb/image/blobs_allow.txt"}) {
             Blobs.Allow al = Blobs.parse(new String(Files.readAllBytes(new File(g, a).toPath()), StandardCharsets.UTF_8));
             assertWithMessage(a + ": " + al.lines.size() + " lines").that(al.lines.size() >= 2).isTrue();
         }
         // the HB audio policy: one from= per stock firmware (V6.16.24 d4783b3e, V6.17.12 93a25325 with the 3 Dusun
         // lines more), both giving the one allow-listed file 1f5cb656
-        Blobs.Allow hb = Blobs.parse(new String(Files.readAllBytes(new File(g, "devices/g0130/image/blobs_allow.txt").toPath()), StandardCharsets.UTF_8));
+        Blobs.Allow hb = Blobs.parse(new String(Files.readAllBytes(new File(g, "vendors/xgimi/lines/hb/image/blobs_allow.txt").toPath()), StandardCharsets.UTF_8));
         Blobs.Line ap = hb.lines.stream().filter(l -> l.rel.equals("etc/xgimi/hb_audio_policy_configuration.xml")).findFirst().orElse(null);
         assertWithMessage("HB audio policy line").that(ap != null && ap.sha256.startsWith("1f5cb656")).isTrue();
         assertWithMessage("HB audio policy sources").that(ap.froms.size()).isEqualTo(2);
@@ -164,7 +164,7 @@ final class BlobsTest {
     @Test
     void theFilesOfTheTitanStock() throws Exception {
         File gsi = new File(System.getProperty("lumen.gsi"));
-        byte[] img = Files.readAllBytes(new File(gsi, "devices/g0111/image/x50_blobs_allow.txt").toPath());
+        byte[] img = Files.readAllBytes(new File(gsi, "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt").toPath());
         Blobs.Allow a = Blobs.parse(new String(img, StandardCharsets.UTF_8));
         assertWithMessage("set of the row").that(a.set).isEqualTo(Scenario.X50_SET);
         for (String m : new String[] {"H0061", "H0062", "H0063"})

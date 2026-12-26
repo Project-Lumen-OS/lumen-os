@@ -14,7 +14,7 @@ lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/fwcopy/
 
 tasks.test {
     lumen.readsTree(this, "release/ota/fwset.py", "release/ota/image/ota_props.txt", "image-plan/layer/models.tsv", "tools/devices/layered.py", "vendors/xgimi/modules/lumen-fwcopy/src",
-        "vendors/xgimi/lines/x50/image/x50_prop.txt", "devices/g0130/image", "devices/g0111/image/verify.tsv",
+        "vendors/xgimi/lines/x50/image/x50_prop.txt", "vendors/xgimi/lines/hb/image", "vendors/xgimi/lines/x50/image/verify.tsv",
         *fileTree(lumen.gsi) { include("devices/*/*.toml", "vendors/*/*.toml", "vendors/*/*/*/*.toml") }.map { it.relativeTo(lumen.gsi).path }.sorted().toTypedArray())
 }
 

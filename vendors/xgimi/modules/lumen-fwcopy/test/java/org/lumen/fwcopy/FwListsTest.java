@@ -40,7 +40,7 @@ final class FwListsTest {
     }
 
     @ParameterizedTest
-    @CsvSource({"G0082, release/ota/image/ota_props.txt", "G0130, devices/g0130/image/hb_ota_props.txt", "G0111, vendors/xgimi/lines/x50/image/x50_prop.txt"})
+    @CsvSource({"G0082, release/ota/image/ota_props.txt", "G0130, vendors/xgimi/lines/hb/image/hb_ota_props.txt", "G0111, vendors/xgimi/lines/x50/image/x50_prop.txt"})
     void theImageSaysTheListOfItsModel(String model, String file) throws IOException {
         Properties p = properties(Files.readString(TREE.resolve(file)));
         assertThat(FwSet.checkUpdateList(model, p.getProperty("ro.product.ab_ota_partitions"))).isNull();
@@ -59,8 +59,8 @@ final class FwListsTest {
     /** What an image is held to before it is released. */
     @Test
     void theChecksOfTheImagesSayItToo() throws IOException {
-        assertThat(rows("devices/g0130/image/verify.tsv")).contains("ro.product.ab_ota_partitions=" + FwSet.updateList(FwModel.HB));
-        assertThat(rows("devices/g0111/image/verify.tsv")).contains("ro.product.ab_ota_partitions=" + FwSet.updateList(FwModel.X50));
+        assertThat(rows("vendors/xgimi/lines/hb/image/verify.tsv")).contains("ro.product.ab_ota_partitions=" + FwSet.updateList(FwModel.HB));
+        assertThat(rows("vendors/xgimi/lines/x50/image/verify.tsv")).contains("ro.product.ab_ota_partitions=" + FwSet.updateList(FwModel.X50));
         assertThat(rows("image-plan/layer/models.tsv")).contains(FwSet.updateList(FwModel.Z9X));
     }
 

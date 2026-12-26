@@ -171,8 +171,8 @@ if kind == "hb":
     OFX = os.environ["OFX"]
     for src, dst in (("release/ota/image/lumen_blobs.rc", "system/etc/init/lumen_blobs.rc"),
                      ("release/ota/image/lumen_blobs.sh", "system/etc/lumen/lumen_blobs.sh"),
-                     ("devices/g0130/image/blobs.conf", "system/etc/lumen/blobs.conf"),
-                     ("devices/g0130/image/blobs_allow.txt", "system/etc/lumen/blobs_allow.txt"),
+                     ("vendors/xgimi/lines/hb/image/blobs.conf", "system/etc/lumen/blobs.conf"),
+                     ("vendors/xgimi/lines/hb/image/blobs_allow.txt", "system/etc/lumen/blobs_allow.txt"),
                      ("release/ota/image/lumen_ota.sh", "system/etc/lumen/lumen_ota.sh"),
                      ("release/ota/image/lumen_ota.rc", "system/etc/init/lumen_ota.rc"),
                      ("release/ota/image/lumen_update_verifier.rc", "system/etc/init/update_verifier.rc"),

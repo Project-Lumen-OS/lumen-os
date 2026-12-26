@@ -43,6 +43,8 @@ uuid = 'lumen-z6xproflagship:{tag}:{base_sha256}'
 'word.LPROPF' = 'devices/g0147/image/z6xpro_lumen_prop.txt'
 'word.MODEL_PROPS' = 'devices/g0147/image/lumen_model_prop_mengqinpro.txt'
 'word.PROPF' = 'devices/g0147/image/z6xpro_prop.txt'
+# no Google services and no updates, so no lists of them
+'word.GAPPS_ALLOW' = ''
 'word.build_id' = 'lumen-z6xproflagship-{v}-{bid}'
 'word.ota_channel' = 'none'
 'word.tag' = 'z6xproflagship-{v}-release'

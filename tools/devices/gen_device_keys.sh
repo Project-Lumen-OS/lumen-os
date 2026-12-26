@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# gen_device_keys.sh: generate the platform key and the OTA key of a device of the registry (once per device, by
-# whoever signs its images). Rule S1, for every device: no image of one projector, and no APK in it, is signed with a certificate that
+# gen_device_keys.sh: generate the platform key and the OTA key of a model, once for each, on the computer that has the
+# other keys. Rule S1, for every model: no image of one projector, and no APK in it, is signed with a certificate that
 # another projector trusts.
 #
 #   bash tools/devices/gen_device_keys.sh [--root DIR] CODENAME [KEYS_DIR]
@@ -11,8 +11,8 @@
 #   --root     the tree whose registry is read and where the public certificates go (default: this tree;
 #              the tests use a scratch copy)
 #   --apex     the APEX keys of the device (below), one pair per module of MODULES_FILE: the APEXes of its base that
-#              its sign stage re-signs (devices/g0058/image/apex_modules.txt for the Play 6 base,
-#              devices/g0111/image/apex_modules.txt for every model composed on the Z9X 1.0.9 image)
+#              its signature changes (`changed` in the last column of tools/sign/keys.tsv, the Play 6 alone:
+#              devices/g0058/image/apex_modules.txt)
 #
 # The public certificates go to devices/<codename>/certs.
 # Platform and OTA keys, written with umask 077:
@@ -200,7 +200,7 @@ real_kd=$KD
 [ -d "$KD" ] && real_kd=$(cd "$KD" && pwd -P)
 # every other device's key folder (one key set per projector), and the Lumen release set itself
 others=$(python3 -B "$H/devices.py" --root "$ROOT" list | cut -f1 | grep -vx -- "$C" || true)
-okd="${LUMEN_KEYS:-$HOME/.lumen-keys} ${LUMEN_KEYS:-$HOME/.lumen-keys}/play6"
+okd=${LUMEN_KEYS:-$HOME/.lumen-keys}
 for o in $others; do
   x=$(python3 -B "$H/devices.py" --root "$ROOT" get "$o" keys_dir)
   case $x in "~/"*) x=$HOME/${x#\~/} ;; esac
@@ -208,7 +208,7 @@ for o in $others; do
 done
 for x in $okd; do
   if same_dir "$KD" "$x" || [ "${real_kd%/}" = "${x%/}" ]; then
-    die "$KD is the key dir of another device ($x); each device has its own (keys_dir in devices/$C/device.conf)"
+    die "$KD is the key dir of another device ($x); each device has its own (keys_dir in devices/$C/model.toml)"
   fi
 done
 for f in platform.pk8 platform.x509.pem ota/ota.pk8 ota/ota.x509.pem ota/ota_next.pk8 ota/ota_next.x509.pem releasekey.pk8 ota.pk8 shared.pk8; do

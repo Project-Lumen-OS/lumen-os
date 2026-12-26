@@ -1,6 +1,6 @@
 # Lumen OS on the XGIMI Z9X HB (goat_elegant, G0130), test builds from t2 on (the image with the Lumen apps).
 # The recipe appends it after the properties of the model to /system/product/etc/build.prop, which init reads last (the
-# rows of devices/g0130/image/props.tsv): a key set here replaces the value of an earlier partition (property_service
+# rows of vendors/xgimi/lines/hb/image/props.tsv): a key set here replaces the value of an earlier partition (property_service
 # "Overriding previous property"). The version, the build id and the About rows are rows of that table, and
 # LumenLineagePlatformOverlay gives their titles. Comment lines are dropped when appended.
 #

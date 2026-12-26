@@ -6,7 +6,7 @@
 
 Each mutant edits a hard-linked scratch copy of the tree (the edited file is a new file, the tree itself is never
 written) and runs, under one shell: tools/devices/test/blobs_trial_test.sh (the trial-run path), release/ota/test/blobs.sh
-(the Z9X settings and partition path) and devices/g0111/test/x50_blobs_test.sh (the X50 line, its trial-run path with
+(the Z9X settings and partition path) and vendors/xgimi/lines/x50/test/x50_blobs_test.sh (the X50 line, its trial-run path with
 lpdump / dmctl). A mutant is killed when one of them fails. Exit 0 only when the unchanged copy is green
 and every mutant is killed. Equivalent mutants are listed with the reason and not run.
 """
@@ -26,7 +26,7 @@ R = "release/ota/image/lumen_blobs.sh"
 Z9X_PROP = re.search(r"^model_prop=(\S+)$", open(os.path.join(G, "release/ota/image/blobs.conf"), encoding="utf-8").read(),
                      re.M).group(1)
 TESTS = [["sh", "tools/devices/test/blobs_trial_test.sh"], ["sh", "release/ota/test/blobs.sh"],
-         ["sh", "devices/g0111/test/x50_blobs_test.sh"]]
+         ["sh", "vendors/xgimi/lines/x50/test/x50_blobs_test.sh"]]
 FROM = '[ "${_fr%%:*}" = "$_ch" ] && { _sc=${_fr#*:}; break; }'
 BINDOK = '0:/vendor/etc/*|0:/apex/com.android.vndk.v*/lib/*|0:/apex/com.android.vndk.v*/lib64/*) ;;'
 
@@ -82,10 +82,10 @@ MUTANTS = [
     ("conf_model_code_unchecked", [(R, "[ -n \"$MODELC\" ] && [ -z \"$_mc\" ] || cbad=${cbad:-model_code}\n", "")]),
     ("conf_no_model_prop_check", [(R, "case \"$MODELP\" in [a-z]*[a-z]) case \"$MODELP\" in *[!a-z0-9._]*) cbad=${cbad:-model_prop} ;; esac ;; *) cbad=${cbad:-model_prop} ;; esac\n", "")]),
     # the per-model data
-    ("hb_conf_zip", [("devices/g0130/image/blobs.conf", "stock_apex=flat\n", "stock_apex=zip\n")]),
+    ("hb_conf_zip", [("vendors/xgimi/lines/hb/image/blobs.conf", "stock_apex=flat\n", "stock_apex=zip\n")]),
     ("z9x_conf_flat", [("release/ota/image/blobs.conf", "stock_apex=zip\n", "stock_apex=flat\n")]),
-    ("x50_conf_eye0", [("devices/g0111/image/blobs.conf", "eye=1\n", "eye=0\n")]),
-    ("x50_conf_src0", [("devices/g0111/image/blobs.conf", "src_partition=1\n", "src_partition=0\n")]),
+    ("x50_conf_eye0", [("vendors/xgimi/platforms/mt9681/image/blobs.conf", "eye=1\n", "eye=0\n")]),
+    ("x50_conf_src0", [("vendors/xgimi/platforms/mt9681/image/blobs.conf", "src_partition=1\n", "src_partition=0\n")]),
     ("hb_models_short", [("devices/g0130/image/hb_prop.txt", "ro.lumen.models=G0130 G0148 G0118\n", "ro.lumen.models=G0130 G0118\n")]),
     ("x50_models_gone", [(layered.vendor_path(G, "lines/x50/image/x50_prop.txt"), "+ro.lumen.models=@MODEL@\n", "")]),
     ("x50max_model_x50", [("image-plan/layer/plans/g0100.tsv", "word.MODEL\tG0100\n", "word.MODEL\tG0111\n")]),
@@ -93,7 +93,7 @@ MUTANTS = [
     ("rs30u_model_other", [("image-plan/layer/plans/g0170.tsv", "word.MODEL\tG0170\n", "word.MODEL\tG0155\n")]),
     ("z9x_models_gone", [("devices/g0082/image/z9x_prop.txt", "+ro.lumen.models=G0082\n", "")]),
     ("z9x_no_settings", [("image-plan/layer/plans/g0082.tsv", "etc/lumen/blobs.conf\trelease/ota/image/blobs.conf", "etc/lumen/x.conf\trelease/ota/image/blobs.conf")]),
-    ("hb_no_list", [("image-plan/layer/plans/g0130.tsv", "etc/lumen/blobs_allow.txt\tdevices", "etc/lumen/x.txt\tdevices")]),
+    ("hb_no_list", [("image-plan/layer/plans/g0130.tsv", "etc/lumen/blobs_allow.txt\tvendors", "etc/lumen/x.txt\tvendors")]),
     ("titan_old_reader", [("image-plan/layer/plans/h0062.tsv", "release/ota/image/lumen_blobs.sh", "devices/g0111/image/x50_blobs.sh")]),
 ]
 EQUIVALENT = {

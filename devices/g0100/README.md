@@ -16,4 +16,4 @@ temperature tables) and calibration files.
 - Stock v1.2.54 (the official FULL OTAs of both versions compared file by file): same kernel and config, boot ramdisk, gsid, vendor init, SELinux and fstab as v1.2.64.
   Differences the image handles: the gmpf hash ecadd76e (v1.2.64's table without DisplayManager 217..223; every call of
   ours is in it), accepted only on v1.2.54 (`org.lumen.hal.HashRule`), and the eye-protection pair nativeui + gmpf ndk,
-  allowed by its own sha256 only on v1.2.54 (`alt=` lines of `devices/g0111/image/x50_blobs_allow.txt`).
+  allowed by its own sha256 only on v1.2.54 (`alt=` lines of `vendors/xgimi/lines/x50/image/x50_blobs_allow.txt`).

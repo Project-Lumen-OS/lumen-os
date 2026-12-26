@@ -1,12 +1,12 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Host tests of the trial-run path of the one blobs reader release/ota/image/lumen_blobs.sh with the data of the Z9X HB
-# (devices/g0130/image/blobs.conf: the flattened VNDK APEX of Android 13, two from= rules for the audio policy of
+# (vendors/xgimi/lines/hb/image/blobs.conf: the flattened VNDK APEX of Android 13, two from= rules for the audio policy of
 # stock 6.16.24 and 6.17.12) and of the Z9X (release/ota/image/blobs.conf: the com.android.vndk.current.apex file, lib and
 # lib64, the codec2 libraries). A trial run on stock has no lumen_blobs partition: without these files the HB's vendor
 # codec2 plugin does not load, IInterTunnel is never registered and the HWC freezes the picture on the first HDMI frame
 # (tester report 2026-11-14, G0148 6.17.12), and neither model has the vendor sound path. The X50 line's trial path:
-# devices/g0111/test/x50_blobs_test.sh (dsu_* cases); the real stock dumps: tools/devices/test/blobs_stock_real_test.sh. POSIX sh, no projector:
+# vendors/xgimi/lines/x50/test/x50_blobs_test.sh (dsu_* cases); the real stock dumps: tools/devices/test/blobs_stock_real_test.sh. POSIX sh, no projector:
 #   sh tools/devices/test/blobs_trial_test.sh          every case under sh, dash, bash and mksh (the ones installed)
 #   sh tools/devices/test/blobs_trial_test.sh hb_      only the cases whose name starts with this
 # Every case gets a fake root (Z9X_ROOT): the test allow-lists keep the real ones' structure with made-up files (no
@@ -20,7 +20,8 @@ HERE=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$HERE/../../.." && pwd)
 . "$G/tools/devices/descriptor.sh"   # a table of a model as a file
 READER=$G/release/ota/image/lumen_blobs.sh
-HBIMG=$G/devices/g0130/image
+HBIMG=$G/vendors/xgimi/lines/hb/image
+HBOWN=$G/devices/g0130/image
 STUBS=$G/release/ota/test/stubs
 ONLY=${1-}
 WORK=$(mktemp -d "${TMPDIR:-/tmp}/blobs_trial_test.XXXXXX") || exit 1
@@ -89,7 +90,7 @@ POLP=etc/xgimi/hb_audio_policy_configuration.xml
 POLT=/vendor/etc/audio_policy_configuration.xml
 LIBH=$(sha256sum "$F/lib" | cut -d' ' -f1)
 POLH=$(sha256sum "$F/pol" | cut -d' ' -f1)
-MODELS=$(sed -n 's/^ro\.lumen\.models=//p' "$HBIMG/hb_prop.txt")
+MODELS=$(sed -n 's/^ro\.lumen\.models=//p' "$HBOWN/hb_prop.txt")
 
 # ---------------------------------------------------------------- Z9X data (the shared fixtures)
 ZF=$WORK/z9x
@@ -151,7 +152,7 @@ z9x_begin() {  # case name [x50_fixture.py stock options]: a trial run on stock 
   printf '%s\n' ro.gsid.image_running=1 ro.boot.slot_suffix=_b ro.boot.xgimi.modelname=G0082 \
     ro.vendor.build.version.incremental=v6.15.62 ro.lumen.models=G0082 > "$T/props"
   logs
-  python3 "$G/devices/g0111/test/x50_fixture.py" stock "$ZF" "$ZALLOW" "$T/lp" "$R" "$@" || fail "stock fixture"
+  python3 "$G/vendors/xgimi/lines/x50/test/x50_fixture.py" stock "$ZF" "$ZALLOW" "$T/lp" "$R" "$@" || fail "stock fixture"
   mv "$T/lp/system.tar" "$R/dev/block/mapper/system_b"; mv "$T/lp/system_ext.tar" "$R/dev/block/mapper/system_ext_b"
   (cd "$T" && sha256sum "$R/dev/block/mapper/system_b" "$R/dev/block/mapper/system_ext_b" "$R$POLT" > "$T/stock.sha")
 }
@@ -377,7 +378,7 @@ if want static; then
   CASE=static; SHN=-; CFAIL=0; T=$WORK; : > "$T/out"; : > "$T/logcat"
   dm=$(desc_text "$G/devices/g0130/device.conf" | sed -n 's/^models=//p')
   [ -n "$MODELS" ] && [ "$MODELS" = "$dm" ] || fail "hb_prop.txt ro.lumen.models '$MODELS' != device.conf models '$dm'"
-  grep -q '^ro.lumen.models=' "$HBIMG/hb_lumen_prop.txt" && fail "ro.lumen.models belongs to hb_prop.txt (every image), not hb_lumen_prop.txt"
+  grep -q '^ro.lumen.models=' "$HBOWN/hb_lumen_prop.txt" && fail "ro.lumen.models belongs to hb_prop.txt (every image), not hb_lumen_prop.txt"
   want="tag=lumen_blobs allow=blobs_allow.txt blocks=64 tmpfs=8m maxf=4194304 eye=0 src_partition=0 stock_apex=flat model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9]"
   [ "$(grep -v '^#' "$HBIMG/blobs.conf" | tr '\n' ' ')" = "$want " ] || fail "HB blobs.conf: $(grep -v '^#' "$HBIMG/blobs.conf")"
   # one reader for every model, with the settings and the list that the image of the model names
@@ -403,7 +404,7 @@ if want static; then
   desc_text "$G/devices/g0082/device.conf" | grep -q "^models=G0082\$" || fail "Z9X device.conf models changed"
   grep -qx "+ro.lumen.models=G0082" "$G/devices/g0082/image/z9x_prop.txt" || fail "z9x_prop.txt: ro.lumen.models is not 'G0082'"
   # every model's reader settings carry exactly the keys the reader takes
-  for f in "$G/release/ota/image/blobs.conf" "$G/devices/g0111/image/blobs.conf" "$HBIMG/blobs.conf"; do
+  for f in "$G/release/ota/image/blobs.conf" "$G/vendors/xgimi/platforms/mt9681/image/blobs.conf" "$HBIMG/blobs.conf"; do
     k=$(grep -v -e '^#' -e '^$' "$f" | cut -d= -f1 | tr '\n' ' ')
     [ "$k" = "tag allow blocks tmpfs maxf eye src_partition stock_apex model_prop model_code " ] || fail "$f keys: $k"
   done

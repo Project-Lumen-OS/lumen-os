@@ -127,7 +127,7 @@ The X50 updater is the neutral recipe (apps/updater/app.layers) and the table `[
 group_oem 4613734400, lz4 snapshots, manifests on the tag x50, ab_ota_partitions = optee owl satf xgimiconfig (what the
 in-trial install itself writes into the Lumen slot). The public image (flag `ota` of its plan)
 carries the updater in /system/app/LumenUpdater, otacerts.zip with the model's OTA certificates, the boot gate
-(lumen_ota.rc / lumen_ota.sh / update_verifier.rc, devices/g0111/image/ota_gate.conf: hal=aidl), and reads update-<wire id>-test.json (beta images; never the installer's update-<wire id>-beta.json). An
+(lumen_ota.rc / lumen_ota.sh / update_verifier.rc, vendors/xgimi/platforms/mt9681/image/ota_gate.conf: hal=aidl), and reads update-<wire id>-test.json (beta images; never the installer's update-<wire id>-beta.json). An
 update goes through update_engine into the other slot, which on an installed X50 is the stock slot a: the first
 update replaces the stock system there, the XGIMI USB stick is the way back. LumenDsuInstall gives the stock vbmeta flags 3 after the switch on every
 model (every image of the family carries the updater) so that first update boots. A TITAN installed from a build before

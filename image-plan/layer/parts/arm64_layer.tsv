@@ -6,7 +6,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	file	-	etc/init/xgimi_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
 *	include	-	-	blobs_reader	-	-	-	-	-
 !liveonly	include	-	-	gapps_addon	-	-	-	-	-
-*	file	-	etc/init/lumen_swappiness.rc	devices/g0082/image/v1/lumen_swappiness.rc	-	0644	0	0	u:object_r:system_file:s0
+*	file	-	etc/init/lumen_swappiness.rc	platform/image/lumen_swappiness.rc	-	0644	0	0	u:object_r:system_file:s0
 *	present	-	product/etc/init/init.lineage.atv.scaling.rc	-	-	-	-	-	-
 *	file	-	product/etc/init/init.lineage.atv.scaling.rc	platform/image/ui_size.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	product/etc/default-permissions/z9x-home.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0

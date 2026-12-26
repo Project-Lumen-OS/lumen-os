@@ -18,7 +18,7 @@ running, so that nobody looks into the light unprotected.
 
 It runs on every projector with the MT9681 chip (X50, TITAN, RS30, MIRA, AURA, Dangbei S9 Ultra Max). On stock, eye follow (eye-protection mode 0, "eye follow") keeps the picture running and the stock program
 `/system/bin/nativeui` draws a black silhouette over a person in front of the lens. On Lumen that program comes from
-the user's own projector (the need=eye lines of `devices/g0111/image/x50_blobs_allow.txt`) and the image reports its state in
+the user's own projector (the need=eye lines of `vendors/xgimi/lines/x50/image/x50_blobs_allow.txt`) and the image reports its state in
 `sys.lumen.nui`. The vendor never checks that the mask was drawn, so
 without the drawer eye follow masks nothing. This app is the fail-safe for that case.
 
@@ -110,7 +110,7 @@ dialogs) and the eye card over the cover, never as a side effect of a safety act
 
 It is not signed. A release signs it with the platform key of the model (`tools/sign/README.md`) and installs it as
 `/system/app/LumenEyeGuard/LumenEyeGuard.apk` (persistent needs the system partition), allowed in
-`devices/g0111/image/hal_apps.json` (HAL_APP: that path, the staged bytes, the g0111 signer, exactly the eight
+`vendors/xgimi/lines/x50/image/hal_apps.json` (HAL_APP: that path, the staged bytes, the g0111 signer, exactly the eight
 calls).
 
 ## Unproven (needs the projector)

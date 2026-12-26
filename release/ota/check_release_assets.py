@@ -434,8 +434,7 @@ def self_test_images(td):
 
 def self_test():
     """Fixtures in a temp dir: every one must be refused, the clean one accepted."""
-    mtk = os.path.normpath(os.path.join(HERE, "..", "..", "devices", "g0082", "image", "v1", "c2store", "system_ext", "lib64", "libc2plugin_store.so"))
-    mtk_bytes = open(mtk, "rb").read() if os.path.isfile(mtk) else b"\x7fELF fake MTK fixture"
+    mtk_bytes = b"\x7fELF fake MTK fixture"
     fails = self_test_personal()
     with tempfile.TemporaryDirectory() as td:
         def mk(name, members):

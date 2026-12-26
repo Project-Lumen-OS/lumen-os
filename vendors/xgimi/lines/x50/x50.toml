@@ -28,9 +28,10 @@ budget = '2500000000'
 'word.PREFIX' = '{id}'
 'word.PCERT' = '{platform_cert}'
 'word.PROPF' = 'vendors/xgimi/lines/x50/image/x50_prop.txt'
+'word.MPROPF' = 'devices/{codename}/image/{codename}_model_prop.txt'
 'word.VPROPF' = 'vendors/xgimi/image/vendor_log_prop.txt'
-'word.BLOBS_CONF' = 'devices/g0111/image/blobs.conf'
-'word.OTA_GATE' = 'devices/g0111/image/ota_gate.conf'
+'word.BLOBS_CONF' = 'vendors/xgimi/platforms/mt9681/image/blobs.conf'
+'word.OTA_GATE' = 'vendors/xgimi/platforms/mt9681/image/ota_gate.conf'
 'word.GAPPS_ALLOW' = 'release/ota/image/gapps_allow.txt'
 
 [capabilities]

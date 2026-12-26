@@ -28,7 +28,7 @@ import org.lumen.projector.ui.OverlayHost;
  * dream) and the screensaver's "turn off after" all call {@link #enter}: the lamp goes off at once (LampControl: motor stop, 196 ->
  * 195(false)) with every playing media session paused and the sound muted, and as soon as the lamp-off is confirmed Android goes to sleep
  * and suspends at once ({@link SleepEntry}). Wake: a remote key (PM51 wake sources keypad0 / ir0 / bt-gpio / mute-gpio, set at boot by
- * devices/g0082/image/v1/lumen_power.rc) wakes the SoC, the vendor power HAL injects KEY_POWER, Android wakes and PowerPolicy's SCREEN_ON
+ * devices/g0082/image/lumen_power.rc) wakes the SoC, the vendor power HAL injects KEY_POWER, Android wakes and PowerPolicy's SCREEN_ON
  * path lights the lamp (no boot animation, the same app resumes). If the lamp-off is not confirmed within {@value #STR_LAMP_WAIT_MS} ms,
  * Android sleeps anyway (the vendor suspend powers the lamp down).
  *

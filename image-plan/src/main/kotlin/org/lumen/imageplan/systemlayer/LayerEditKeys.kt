@@ -15,8 +15,8 @@ internal object LayerEditKeys {
     /** A button that the shared layout leaves out. The same key in a later layout stays as it is. */
     private class Added(val key: String, val note: String) : Rule
 
-    // The notes are part of the image, so they stay as they were.
-    private const val SCRIPT = "(devices/g0111/image/x50_power_keys.py"
+    // The notes are part of the image. They say who has changed the line.
+    private const val SCRIPT = "(LayerEditKeys of image-plan"
     private const val MOVED = " -> org.lumen.x50.projector $SCRIPT)"
     private const val REMOTE_POWER = "STB_POWER WAKE"
     private val system = Power("POWER WAKE", "X50: system power key $SCRIPT)")

@@ -2,11 +2,11 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """bootctl_twin: the boot HAL for tools/devices/test/lumen_ota_test.sh, as a fake /system/bin/bootctl and as a fake
 'service call' of the AIDL HAL. Both keep the slot state the way the HB keeps it: an AOSP bootloader_control struct at offset 0x800 of misc (libboot_control, the vendor's
-boot@1.2 HAL; research/OTA_TWIN.md section 4: misc read at 0x800 with a valid CRC), so the state lasts between
+boot@1.2 HAL: misc read at 0x800 with a valid CRC), so the state lasts between
 simulated boots and a simulated bootloader (U-Boot android_ab ab_select_slot) picks the next slot from it.
 
   bootctl_twin <verb> [args]    the AOSP bootctl verbs the gate uses, with the reply shapes of the real one
-  (system/extras/bootctl/bootctl.cpp of LineageOS 21, devices/g0130/image/BOOTCTL.md):
+  (system/extras/bootctl/bootctl.cpp of LineageOS 21):
     get-number-slots, get-current-slot, get-active-boot-slot, get-suffix N   one line, exit 0
     is-slot-bootable N, is-slot-marked-successful N   yes = "1" and exit 0; no = "0" and exit 70 (EX_SOFTWARE);
                                                       an error or an invalid slot = a message on stderr, exit 70

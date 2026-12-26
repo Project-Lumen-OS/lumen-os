@@ -18,7 +18,7 @@ import java.io.FileReader;
  * A short POWER press, the sleep timer,
  * the power menu's Sleep and the idle timeout switch the lamp off at once and then put Android to sleep,
  * which suspends at once (no quick-wake window, no power-off after a window). The PM51 wake sources
- * are set at boot by init (devices/g0082/image/v1/lumen_power.rc); a remote key wakes, the vendor power HAL injects
+ * are set at boot by init (devices/g0082/image/lumen_power.rc); a remote key wakes, the vendor power HAL injects
  * KEY_POWER, Android wakes and our SCREEN_ON path lights the lamp.
  *
  * <b>Blockers</b> ({@link #blocker}), in order. While one holds, the projector stays in the lamp-only

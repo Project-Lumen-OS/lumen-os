@@ -47,8 +47,8 @@ reads() {
 echo "== the files of the stock, by the list and the settings of each reader"
 B=release/ota/image
 for m in "z9x $B/blobs_allow.txt $B/blobs.conf blobs_allow.txt 4194304" \
-         "hb devices/g0130/image/blobs_allow.txt devices/g0130/image/blobs.conf blobs_allow.txt 4194304" \
-         "x50 devices/g0111/image/x50_blobs_allow.txt devices/g0111/image/blobs.conf x50_blobs_allow.txt 16777216"; do
+         "hb vendors/xgimi/lines/hb/image/blobs_allow.txt vendors/xgimi/lines/hb/image/blobs.conf blobs_allow.txt 4194304" \
+         "x50 vendors/xgimi/lines/x50/image/x50_blobs_allow.txt vendors/xgimi/platforms/mt9681/image/blobs.conf x50_blobs_allow.txt 16777216"; do
   set -- $m
   mkdir -p "$W/$1.files"
   python3 "$GSI/release/ota/test/blobs_fixture.py" allow "$GSI/$2" "$W/$1.allow" "$W/$1.files" && cli blobs "$W/$1.allow" "$W/$1.files" "$W/$1.img" "$5" ||

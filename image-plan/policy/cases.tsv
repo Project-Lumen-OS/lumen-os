@@ -7,7 +7,7 @@ sound	!recipe:rs30	add	system/product/etc/build.prop	persist.sys.usb.config=none
 sound	recipe:rs30	add	system/product/etc/build.prop	persist.sys.usb.config=mtp	-	-
 sound	!recipe:play6	add	system/product/etc/build.prop	ro.lumen.version_code=1001042	-	-
 sound	recipe:play6	add	system/product/etc/build.prop	ro.lumen.version_code=10010	-	-
-sound	*	copy	system/etc/init/lumen_adb_net.rc	devices/g0082/image/v1/lumen_adb_net.rc	-	-
+sound	*	copy	system/etc/init/lumen_adb_net.rc	platform/image/lumen_adb_net.rc	-	-
 sound	*	package	system/priv-app/LumenHome/LumenHome.apk	org.lumen.home	-	-
 sound	*	is	system/lib/libcodec2_soft_common.so	\e	-	-
 sound	*	dir	system/etc/security	-	-	-

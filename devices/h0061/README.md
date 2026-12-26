@@ -6,7 +6,7 @@ Noir Max 7000 with 50) on the very XGIMI build of the TITAN Noir Pro (devices/h0
 overseas FULL OTAs XR03EOS V1.2.54 and V1.2.99 carry `xgimiconfig/H0061` and `xgimimodelname/H0061` next to H0062 and H0063,
 and the download server gives the XR06EOS file of V1.2.99 with the same size and ETag as XR03EOS and XR04EOS.
 
-- No unit was ever read. Own keys `{keys}/h0061`, public certificates in `certs/` (platform, OTA, APEX `certs/apex`).
+- No unit was ever read. Own keys `{keys}/h0061`, public certificates in `certs/` (platform, OTA).
 - Which stock versions Lumen OS Live starts on and where it may be installed for good is in `[release]` of `model.toml`. The image has the
   shared updater as the X50 does: wire id `titannoir`, channel `update-titannoir-test.json` on the tag x50.
 - Image: the X50 line recipe (`image-plan/layer/recipes/x50.tsv`) with this model's identity

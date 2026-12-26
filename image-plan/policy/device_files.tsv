@@ -1,8 +1,8 @@
 image-policy-device-files	1
 kind	what	why
 list	release/ota/image/blobs_allow.txt	what the image of the Z9X takes from the stock system of the projector
-list	devices/g0111/image/x50_blobs_allow.txt	the same for the X50 Ultra and the TITAN models
-list	devices/g0130/image/blobs_allow.txt	the same for the Z9X Highlight and the Z6X Pro
+list	vendors/xgimi/lines/x50/image/x50_blobs_allow.txt	the same for the X50 Ultra and the TITAN models
+list	vendors/xgimi/lines/hb/image/blobs_allow.txt	the same for the Z9X Highlight and the Z6X Pro
 list	devices/g0153/image/g0153_blobs_allow.txt	the same for the Dangbei S9 Ultra Max
 list	devices/g0155/image/rs30_blobs_allow.txt	the same for the RS30 Ultra Max Flagship
 list	devices/g0168/image/g0168_blobs_allow.txt	the same for the RS30 Pro Highlight

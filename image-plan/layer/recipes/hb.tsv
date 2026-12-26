@@ -2,7 +2,7 @@ layer-recipe	2
 when	operation	by	path	source	value	mode	uid	gid	label
 !liveonly	check	add-on-list	.	{GAPPS_ALLOW}	-	-	-	-	-
 ota	check	input-word	.	devices/g0130/image/bootctl.sha256	{BC_SHA} ^([0-9a-f]{64})	-	-	-	-
-ota	check	update-props	.	devices/g0130/image/hb_ota_props.txt	{ota_channel}	-	-	-	-
+ota	check	update-props	.	vendors/xgimi/lines/hb/image/hb_ota_props.txt	{ota_channel}	-	-	-	-
 ota	check	certificates	.	made/devices/g0130/image/otacerts.zip	-	-	-	-	-
 *	line-start	base	build.prop	-	"ro.build.display.id=lineage_gsi_tv_arm-userdebug 14 "	-	-	-	-
 *	line	base	product/etc/build.prop	-	ro.dalvik.vm.enable_uffd_gc=true	-	-	-	-
@@ -22,13 +22,13 @@ lumen	file	-	etc/default-permissions/z9x-home-default-permissions.xml	platform/i
 lumen	file	-	etc/default-permissions/z9x-projector-default-permissions.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/default-permissions/lumen-miracast-default-permissions.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 install	include	-	-	live_install	-	-	-	-	-
-lumen	file	-	etc/init/lumen_audio.rc	devices/g0130/image/lumen_audio.rc	-	0644	0	0	u:object_r:system_file:s0
-lumen	file	-	etc/init/lumen_vendor_services.rc	devices/g0130/image/lumen_vendor_services.rc	-	0644	0	0	u:object_r:system_file:s0
+lumen	file	-	etc/init/lumen_audio.rc	vendors/xgimi/lines/hb/image/lumen_audio.rc	-	0644	0	0	u:object_r:system_file:s0
+lumen	file	-	etc/init/lumen_vendor_services.rc	vendors/xgimi/lines/hb/image/lumen_vendor_services.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/init/vendor_fast_connect.rc	vendors/xgimi/image/vendor_fast_connect.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	check	model-props	.	devices/{codename}/image/lumen_model_props.tsv,{MODEL_PROPS},devices/{codename}/image/lumen_model_props.rc	-	-	-	-	-
 lumen	file	-	etc/init/lumen_model_props.rc	devices/{codename}/image/lumen_model_props.rc	-	0644	0	0	u:object_r:system_file:s0
-lumen,pub	file	-	etc/lumen/blobs.conf	devices/g0130/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
-lumen,pub	file	-	etc/lumen/blobs_allow.txt	devices/g0130/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
+lumen,pub	file	-	etc/lumen/blobs.conf	vendors/xgimi/lines/hb/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
+lumen,pub	file	-	etc/lumen/blobs_allow.txt	vendors/xgimi/lines/hb/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 !liveonly	check	add-on	.	{GAPPS_ALLOW}	-	-	-	-	-
 lumen	check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome priv-app/LumenProjector/LumenProjector.apk:org.lumen.projector:persistent	-	-	-	-
 lumen,install	check	roles	.	-	priv-app/LumenDsuInstall/LumenDsuInstall.apk:org.lumen.dsuinstall:plain	-	-	-	-
@@ -54,9 +54,9 @@ ota	check	roles	.	-	app/LumenUpdater/LumenUpdater.apk:org.lumen.updater:plain	-	
 lumen	file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	script	0	0	u:object_r:system_file:s0
 lumen	file	-	etc/lumen/lumen_port_k189.ko	inputs/lumen-port-k189	-	0644	0	0	u:object_r:system_file:s0
-*	edit	props-block	product/etc/build.prop	devices/g0130/image/props.tsv,{PROPF},{LPROPF},vendors/xgimi/image/vendor_log_prop.txt,devices/g0130/image/hb_ota_props.txt	tag={tag} vname={vname} build_id={build_id} ota_channel={ota_channel}	-	-	-	-
+*	edit	props-block	product/etc/build.prop	vendors/xgimi/lines/hb/image/props.tsv,{PROPF},{LPROPF},vendors/xgimi/image/vendor_log_prop.txt,vendors/xgimi/lines/hb/image/hb_ota_props.txt	tag={tag} vname={vname} build_id={build_id} ota_channel={ota_channel}	-	-	-	-
 *	line	-	product/etc/build.prop	-	ro.build.characteristics=emulator	-	-	-	-
 *	directory	-	/lost+found	-	-	0755	0	0	u:object_r:rootfs:s0
 *	include	-	-	every_image_end	-	-	-	-	-
 *	check	contexts	.	-	etc/selinux/plat_file_contexts system_ext/etc/selinux/system_ext_file_contexts product/etc/selinux/product_file_contexts	-	-	-	-
-*	check	image-asked	.	devices/g0130/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/_image/kept_apks.tsv	otach={ota_channel}	-	-	-	-
+*	check	image-asked	.	vendors/xgimi/lines/hb/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/_image/kept_apks.tsv	otach={ota_channel}	-	-	-	-

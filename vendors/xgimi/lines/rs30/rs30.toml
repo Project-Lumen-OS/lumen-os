@@ -35,8 +35,8 @@ budget = '3037900800'
 'word.PROPF' = 'vendors/xgimi/lines/rs30/image/rs30_prop.txt'
 'word.MPROPF' = 'devices/{codename}/image/{codename}_model_prop.txt'
 'word.ALLOWF' = 'devices/{codename}/image/{codename}_blobs_allow.txt'
-'word.OTA_GATE' = 'devices/g0111/image/ota_gate.conf'
-'word.GAPPS_ALLOW' = 'devices/g0130/image/gapps_allow.txt'
+'word.OTA_GATE' = 'vendors/xgimi/platforms/mt9681/image/ota_gate.conf'
+'word.GAPPS_ALLOW' = 'release/ota/image/gapps_allow_arm32.txt'
 
 [capabilities]
 eye_card = 'lumen'

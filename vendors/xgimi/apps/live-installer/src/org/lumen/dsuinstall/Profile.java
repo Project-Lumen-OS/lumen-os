@@ -148,7 +148,7 @@ public final class Profile {
      * The 32-bit models of the RS30 recipe (RS30 old line, the 3.5 Flagship and Highlight lines): 32-bit userspace on the
      * X50 layout (the RS30 stock dump analysis and the official FULL OTAs of G0171 v1.1.66 and v1.2.11: the same group_oem
      * 4613734400, VABC lz4, 16 partition list, AIDL boot HAL, fstab shape, first stage writer 288c51e8; a G0171 read live
-     * 2026-12-16: slot _a, v1.1.66, the mt5877 by-name pairs), the X50 blobs settings (devices/g0111/image/blobs.conf,
+     * 2026-12-16: slot _a, v1.1.66, the mt5877 by-name pairs), the X50 blobs settings (vendors/xgimi/platforms/mt9681/image/blobs.conf,
      * the model's allow-list at the X50 path: 16 MiB with the eye drawer), the eye guard of the X50 line, no
      * ro.lumen.image_family. Their second slot after a stock update aliases the running system: the normal Virtual A/B
      * state the plan already clears (stale *-cow, CowClearTest), as on the X50 line.

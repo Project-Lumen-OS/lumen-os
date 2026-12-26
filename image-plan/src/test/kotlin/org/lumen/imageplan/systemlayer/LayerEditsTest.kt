@@ -41,7 +41,7 @@ private fun filled(text: String, version: String, buildId: String): String =
     props(inputs("[system]\nro.a=$text\n[product]\n+ro.lumen.version=1\n", version = version, buildId = buildId, more = emptyList())).first
         .lines().single { it.startsWith("ro.a=") }.removePrefix("ro.a=")
 
-private const val NOTE = "devices/g0111/image/x50_power_keys.py"
+private const val NOTE = "LayerEditKeys of image-plan"
 private const val APP = "-> org.lumen.x50.projector ($NOTE)"
 private const val REMOTE = "# XGIMI: KPPOWER (BT remote); the remote power key $APP"
 private const val POWER = "# X50: system power key ($NOTE)"

@@ -327,7 +327,7 @@ final class Ext4Test {
     @Test
     void everySourceOfTheListsIsFound() throws Exception {
         everySource("z9x", "release/ota/image/blobs_allow.txt");
-        everySource("x50", "devices/g0111/image/x50_blobs_allow.txt");
-        everySource("hb", "devices/g0130/image/blobs_allow.txt");
+        everySource("x50", "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt");
+        everySource("hb", "vendors/xgimi/lines/hb/image/blobs_allow.txt");
     }
 }
