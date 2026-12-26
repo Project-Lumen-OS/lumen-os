@@ -34,11 +34,10 @@ final class Prefs {
         }
     }
 
-    /** False: it is not stored, and whoever asked for it hears that. */
+    /** A choice of the user, on the disk when this returns: a projector often loses its power right after. False: it is not stored. */
     static boolean set(Context c, String key, boolean value) {
         try {
-            sp(c).edit().putBoolean(key, value).apply();
-            return true;
+            return sp(c).edit().putBoolean(key, value).commit();
         } catch (RuntimeException e) {
             Log.w(HdmiInputs.TAG, key + " is not stored: " + e);
             return false;

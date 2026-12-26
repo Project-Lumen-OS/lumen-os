@@ -27,7 +27,6 @@ import android.view.WindowManager;
 import android.widget.FrameLayout;
 
 import org.lumen.system.ProjectorApp;
-import org.lumen.ui.Newest;
 import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Theme;
 
@@ -98,11 +97,7 @@ public class PassthroughActivity extends Activity {
     private ViewerCards mCards;
     /** Show the banner again when the picture arrives (set by a tune and when the source was gone). */
     private boolean mBannerOnSignal;
-    private String mInputId;
-    /** The input whose state means "source there" (the parent port of a CEC child input). */
-    private String mStateFor, mStateId;
-    /** The HDMI port of that input. */
-    private int mStatePort = -1;
+    private ShownInput mInput;
     private boolean mStarted;
     private long mStartedAt;
     private boolean mVideoAvailable;
@@ -116,28 +111,22 @@ public class PassthroughActivity extends Activity {
     private boolean mUnplugPending;
     /** uptimeMillis of the last OK wake; 0 = none. */
     private long mWakeAt;
-    /** The port as last shown (OK wakes its device only while it is ASLEEP). */
-    private PortState.Snapshot mSnap;
-    /** The questions about the port: for the state card, for the banner, and at the end of the countdown to the home screen. */
-    private final Newest mStateRead = new Newest(), mBannerRead = new Newest(), mGoneRead = new Newest();
-    /** Somebody asked for the banner since the last one, so its answer shows it even if a change of the names asked after that. */
-    private boolean mBannerWanted;
     private int mRetries;
     private int mDensityDpi;
 
     private final Runnable mUnpluggedGoHome = Safe.wrap(TAG, "unpluggedGoHome", () -> {
         mUnplugPending = false;
-        if (mInputId == null || isFinishing() || !mStarted) return;
-        PortState.read(this, mInputId, mGoneRead.only(s -> {
+        if (mInput.id() == null || isFinishing() || !mStarted) return;
+        mInput.readGone(s -> {
             if (s.state != PortState.DISCONNECTED || !Prefs.get(this, Prefs.RETURN_HOME)) return;
             Log.i(TAG, "source unplugged -> home");
             HdmiInputs.goHome(this);
             finish();
-        }));
+        });
     });
 
     private final Runnable mRetune = Safe.wrap(TAG, "retune", () -> {
-        if (mStarted && mInputId != null) tune(false);
+        if (mStarted && mInput.id() != null) tune(false);
     });
 
     /** PortState changed (also the end of the "Turning on…" time). */
@@ -147,20 +136,20 @@ public class PassthroughActivity extends Activity {
         @Override
         public void onInputStateChanged(String inputId, int state) {
             Safe.run(TAG, "onInputStateChanged", () -> {
-                if (mStarted && inputId != null && mInputId != null && inputId.equals(stateId())) refreshState();
+                if (mStarted && inputId != null && inputId.equals(mInput.portInput())) refreshState();
             });
         }
 
         @Override
         public void onInputRemoved(String inputId) {
             Safe.run(TAG, "onInputRemoved", () -> {
-                if (inputId != null && inputId.equals(mInputId)) {
-                    String port = stateId();
-                    if (mStarted && port != null && !port.equals(inputId) && HdmiInputs.isOurPortInput(PassthroughActivity.this, port)) {
+                if (mInput.is(inputId)) {
+                    String port = mInput.portInput();
+                    if (mStarted && !port.equals(inputId) && HdmiInputs.isOurPortInput(PassthroughActivity.this, port)) {
                         // The CEC device of this child input left the bus: keep the picture
                         // on its HDMI port input
                         Log.i(TAG, "CEC child input " + inputId + " removed: showing " + port);
-                        mInputId = port;
+                        mInput.set(port);
                         tune(false);
                         return;
                     }
@@ -234,15 +223,16 @@ public class PassthroughActivity extends Activity {
         super.onCreate(savedInstanceState);
         try {
             getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
+            mInput = new ShownInput(this);
             mTim = HdmiInputs.tim(this);
             buildUi();
-            mInputId = parseInputId(getIntent());
+            mInput.set(parseInputId(getIntent()));
             quietAfter(getIntent());
         } catch (Throwable t) {
             Log.e(TAG, "onCreate failed", t);
-            mInputId = null;
+            mInput = new ShownInput(this);
         }
-        if (mInputId == null || mTvView == null) {
+        if (mInput.id() == null || mTvView == null) {
             Log.w(TAG, "no usable input in " + getIntent());
             try {
                 HdmiInputs.notify(this, getString(R.string.status_bad_input));
@@ -293,11 +283,11 @@ public class PassthroughActivity extends Activity {
             String id = parseInputId(intent);
             if (id == null) return;
             quietAfter(intent);
-            if (id.equals(mInputId)) {
+            if (mInput.is(id)) {
                 if (!quiet()) showBanner();
                 return;
             }
-            mInputId = id;
+            mInput.set(id);
             if (mStarted) tune(true);
         });
     }
@@ -311,7 +301,7 @@ public class PassthroughActivity extends Activity {
             // the hint once per visit: stock arms it in InputActivity.onCreate, and its viewer is gone after HOME,
             // ours stays (singleTask) and comes back here
             mBackHintShown = false;
-            if (mInputId == null || mTvView == null) return;
+            if (mInput.id() == null || mTvView == null) return;
             if (mTim != null) {
                 try {
                     mTim.registerCallback(mStateCallback, mHandler);
@@ -356,7 +346,7 @@ public class PassthroughActivity extends Activity {
             mUnplugPending = false;
             mWakeAt = 0;                                     // its end is one of the callbacks that go now
             mHandler.removeCallbacksAndMessages(null);
-            forgetPort();
+            mInput.forget();
             PortState.removeListener(mRefresh);
             if (mCards != null) mCards.hideBanner();
             if (mTim != null) {
@@ -375,16 +365,16 @@ public class PassthroughActivity extends Activity {
                     Log.w(TAG, "reset failed: " + t);
                 }
             }
-            if (mInputId != null && mInputId.equals(sShowingInputId)) sShowingInputId = null;
+            if (mInput.is(sShowingInputId)) sShowingInputId = null;
         });
         super.onStop();
     }
 
     private void tune(boolean userVisibleSwitch) {
-        String id = mInputId;
+        String id = mInput.id();
         if (id == null || mTvView == null) return;
         sShowingInputId = id;
-        forgetPort();
+        mInput.forget();
         cancelGoHome();
         mHandler.removeCallbacks(mRetune);
         if (userVisibleSwitch) mRetries = 0;
@@ -413,39 +403,24 @@ public class PassthroughActivity extends Activity {
         mHandler.postDelayed(mRetune, 1500L * mRetries);
     }
 
-    /** Another input, or none: what was asked about the port before is not heard any more. */
-    private void forgetPort() {
-        mSnap = null;
-        mStateRead.drop();
-        mBannerRead.drop();
-        mBannerWanted = false;
-        mGoneRead.drop();
-    }
-
     /** The state card from the picture, a session error and PortState. */
     private void refreshState() {
-        if (!mStarted || mInputId == null || mCards == null) return;
+        if (!mStarted || mInput.id() == null || mCards == null) return;
         if (mVideoAvailable) {
-            mSnap = null;
-            mStateRead.drop();
+            mInput.picture();
             cancelGoHome();
             mCards.picture();
             return;
         }
-        PortState.read(this, mInputId, mStateRead.only(this::showState));
+        mInput.readState(this::showState);
     }
 
     private void showState(PortState.Snapshot s) {
-        mSnap = s;
         boolean gone = s.state == PortState.DISCONNECTED;
         if (!gone) cancelGoHome();
         if (gone || s.state == PortState.ASLEEP) mBannerOnSignal = true;
         boolean waking = mWakeAt != 0 && SystemClock.uptimeMillis() - mWakeAt < WAKE_MS;
-        mCards.state(s, portName(s), mError, waking, canWake(), gone && mError == 0 && scheduleGoHome());
-    }
-
-    private String portName(PortState.Snapshot s) {
-        return s.portLabel != null ? s.portLabel : HdmiInputs.labelOf(this, mInputId);
+        mCards.state(s, mInput.name(s), mError, waking, canWake(), gone && mError == 0 && scheduleGoHome());
     }
 
     /** Starts the "unplugged -> home" countdown once (setting on); true while it runs. */
@@ -460,14 +435,15 @@ public class PassthroughActivity extends Activity {
     }
 
     private void cancelGoHome() {
-        mGoneRead.drop();
+        mInput.stays();
         mHandler.removeCallbacks(mUnpluggedGoHome);
         mUnplugPending = false;
     }
 
     /** OK may wake the asleep source: one is listed and CEC control is on. */
     private boolean canWake() {
-        return mSnap != null && mSnap.device != null && Prefs.get(this, Prefs.CEC_CONTROL);
+        PortState.Snapshot s = mInput.last();
+        return s != null && s.device != null && Prefs.get(this, Prefs.CEC_CONTROL);
     }
 
     /**
@@ -475,7 +451,7 @@ public class PassthroughActivity extends Activity {
      * standby and routes to it; falls back to portSelect), as a tune of its CEC child input does.
      */
     private void wake() {
-        final PortState.Snapshot s = mSnap;
+        final PortState.Snapshot s = mInput.last();
         if (s == null || s.device == null) return;
         final int deviceId = s.device.getId();
         final int port = s.port;
@@ -487,18 +463,6 @@ public class PassthroughActivity extends Activity {
         mHandler.removeCallbacks(mRefresh);
         mHandler.postDelayed(mRefresh, WAKE_MS);
         refreshState();
-    }
-
-    /** Main thread: the port input of a CEC child input, else mInputId itself. Kept for the input once the framework names its port. */
-    private String stateId() {
-        String id = mInputId;
-        if (id == null) return null;
-        if (!id.equals(mStateFor) || mStatePort <= 0) {
-            mStateFor = id;
-            mStateId = HdmiInputs.stateInputId(this, id);
-            mStatePort = HdmiInputs.portOf(HdmiInputs.info(this, mStateId));
-        }
-        return mStateId;
     }
 
     private void showBanner() {
@@ -517,22 +481,13 @@ public class PassthroughActivity extends Activity {
 
     /** The banner for the input on screen; {@code always} false: a device or input info has changed ({@link ViewerCards#banner}). */
     private void showBanner(boolean always) {
-        if (mInputId == null || mCards == null) return;
-        mBannerWanted |= always;
-        PortState.read(this, mInputId, mBannerRead.only(s -> {
-            boolean wanted = mBannerWanted;
-            mBannerWanted = false;
-            mCards.banner(s, portName(s), wanted);
-        }));
+        if (mInput.id() == null || mCards == null) return;
+        mInput.readBanner(always, (s, asked) -> mCards.banner(s, mInput.name(s), asked));
     }
 
     /** An input was added or its TvInputInfo republished: the input on screen, or a CEC child of its port. */
     private void onInputInfo(TvInputInfo info) {
-        if (!mStarted || info == null || mInputId == null) return;
-        if (info.getId().equals(mInputId)
-                || (info.getParentId() != null && info.getParentId().equals(stateId()))) {
-            if (!quiet()) showBanner(false);
-        }
+        if (mStarted && mInput.concerns(info) && !quiet()) showBanner(false);
     }
 
     @Override
@@ -569,7 +524,7 @@ public class PassthroughActivity extends Activity {
                 case KeyEvent.KEYCODE_ENTER:
                 case KeyEvent.KEYCODE_NUMPAD_ENTER:
                     // the state card says "Press OK to turn it on": OK is ours, not the session's
-                    if (!mVideoAvailable && mError == 0 && mSnap != null && mSnap.state == PortState.ASLEEP && canWake()) {
+                    if (!mVideoAvailable && mError == 0 && canWake() && mInput.last().state == PortState.ASLEEP) {
                         if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) wake();
                         return true;
                     }
@@ -598,8 +553,8 @@ public class PassthroughActivity extends Activity {
 
     /** BACK is the source's key: a picture, CEC control on and a CEC source on the port (as HdmiSession forwards). */
     private boolean backGoesToSource() {
-        if (!mVideoAvailable || !Prefs.get(this, Prefs.CEC_CONTROL) || stateId() == null) return false;
-        return CecHelper.sourceKnown(this, mStatePort);
+        if (!mVideoAvailable || !Prefs.get(this, Prefs.CEC_CONTROL)) return false;
+        return CecHelper.sourceKnown(this, mInput.port());
     }
 
     /** Keys the session did not consume (no CEC device / CEC control off). */

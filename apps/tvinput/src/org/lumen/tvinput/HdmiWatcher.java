@@ -133,6 +133,7 @@ final class HdmiWatcher {
                 String action = intent == null ? null : intent.getAction();
                 if (Intent.ACTION_SCREEN_ON.equals(action)) {
                     mScreenOnAt = SystemClock.uptimeMillis();
+                    registerCec();                        // for a unit whose HDMI-CEC came up later than the tries at the start
                     if (mScreenWasOff) scheduleWakeCheck("screen on");
                 } else if (Intent.ACTION_SCREEN_OFF.equals(action)) {
                     mScreenWasOff = true;
