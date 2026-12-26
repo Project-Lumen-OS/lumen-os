@@ -3,8 +3,6 @@ Source code of this AirPlay receiver (GPL-3.0)
 The AirPlay receiver of Lumen OS (org.lumen.airplay) is free software under the GNU General Public License
 version 3. Its complete Corresponding Source (the app, the JNI glue, the patches and the build, which takes
 UxPlay, libplist, BoringSSL and ALAC at the exact commits named in NOTICE.txt) is the public repository
-https://github.com/Project-Lumen-OS/lumen-os at the version of the app. A release of Lumen OS whose system
-image has the app also carries it as lumen-os-<version>-airplay-source.zip, next to the image at
-https://github.com/Project-Lumen-OS/lumen-os/releases. The source stays available there for at least three
-years after the last release that carries this version. You may copy, change and share it under the GPL-3.0
+https://github.com/Project-Lumen-OS/lumen-os at the version of the app. The source stays available there for
+at least three years after the last release that carries this version. You may copy, change and share it under the GPL-3.0
 (GPL-3.0.txt in this list). There is no warranty.

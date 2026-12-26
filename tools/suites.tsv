@@ -14,12 +14,13 @@
 # name	kind	needs	reads	command from the root of the tree
 @models	devices,vendors/*/*.toml,vendors/*/firmware,vendors/*/hal-tables,vendors/*/lines,vendors/*/platforms
 @release	release/ota/*.py,tools/devices/*.py,tools/lumen/*.py,tools/release/*.py,tools/release/wave.tsv,tools/sign/*.py,vendors/*/modules/lumen-fwcopy/src
-airplay-native	test	program:c++	apps/third_party/UxPlay,apps/third_party/libplist	apps/airplay/test/native/run.sh
+airplay-native	test	program:c++	-	apps/airplay/test/native/run.sh
+airplay-notice	test	git	-	apps/airplay/test/notice_test.sh
+airplay-ntp	test	program:cc,program:patch,file:apps/third_party/UxPlay/lib/raop_ntp.c,file:apps/third_party/libplist/include	apps/third_party/UxPlay,apps/third_party/libplist	apps/airplay/test/native/ntp.sh
 brand-brand	test	python:PIL,python:numpy	apps,platform/image/bootanimation.zip,release/ota/licences.py	tools/brand/test/brand_test.py
 devices-blobs-reader-mutate	mutants	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_reader_mutate.py
 devices-blobs-stock-real	hand	-	-	tools/devices/test/blobs_stock_real_test.sh
 devices-blobs-trial	simulation	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_trial_test.sh
-devices-airplay-source	test	git	.gitmodules,android-sdk.lock,android-tools.lock,apps/airplay,apps/core,build-logic,build.gradle.kts,gradle,gradle.properties,gradlew,image-plan/README-apps.md,image-plan/README.md,image-plan/apps,image-plan/build.gradle.kts,image-plan/gradle,image-plan/packaging-tasks,image-plan/registry.toml,image-plan/src/main,inputs.lock,settings.gradle.kts	tools/devices/test/airplay_source_test.py
 devices-devices	test	-	@models	tools/devices/test/devices_test.sh
 devices-family	test	-	devices,vendors	tools/devices/test/family_test.py
 devices-gen-device-keys	test	-	apps/sdk/testkeys,devices,keys/public,tools/sign/testcerts,vendors	tools/devices/test/gen_device_keys_test.sh

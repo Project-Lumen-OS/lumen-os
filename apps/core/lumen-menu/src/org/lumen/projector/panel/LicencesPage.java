@@ -15,14 +15,13 @@ import org.lumen.projector.ui.TextRow;
 final class LicencesPage {
     /**
      * The written offer of the GPL-3.0 AirPlay receiver (org.lumen.airplay, UxPlay based), an app of Lumen Store that
-     * the images carried before: its Corresponding Source is attached to every Lumen OS release
-     * (tools/devices/airplay_source.py), and its licence texts are in the app (Screen casting, Licences).
+     * the images carried before: its Corresponding Source is the public repository, as the SOURCE.txt of the app says too, and its licence
+     * texts are in the app (Screen casting, Licences).
      */
     private static final String AIRPLAY_SOURCE = "The AirPlay receiver (org.lumen.airplay) is free software under the GNU General "
             + "Public License version 3 (GPL-3.0). It is built on UxPlay (https://github.com/FDH2/UxPlay, GPL-3.0) and "
             + "android-airplay-server (GPL-3.0), with libplist (LGPL-2.1), BoringSSL and ALAC (Apache-2.0). Its complete "
-            + "source code is attached to every Lumen OS release as lumen-os-<version>-airplay-source.zip at "
-            + "https://github.com/Project-Lumen-OS/lumen-os/releases, next to the image, and stays there for at least "
+            + "source code is https://github.com/Project-Lumen-OS/lumen-os at the version of the app, and stays there for at least "
             + "three years. The full licence texts are in Screen casting, Licences.";
 
     /** The works in the app of every model. */

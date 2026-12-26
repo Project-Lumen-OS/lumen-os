@@ -65,19 +65,16 @@ the probe's evidence still shows a clean screen.
 
 ## GPL-3.0 obligations (AirPlay)
 
-The receiver is GPL-3.0 (UxPlay). Every image that ships it must offer the Corresponding Source:
-- the source zip `lumen-os-<version>-airplay-source.zip` on every release that carries the app, made by
-  `tools/devices/airplay_source.py OUT.zip` (reproducible, the app, jni with patches and build script, the shared
-  modules, the recipe and the APK build script, no binaries),
-- the written offer in the app (Screen casting, Licences: SOURCE.txt, GPL-3.0.txt, NOTICE.txt) and in the menu's
-  Licences dialog (LicencesPage.AIRPLAY_SOURCE).
-- Release checklist item: attach the zip next to the image for every model release, keep it 3 years.
+The receiver is GPL-3.0 (UxPlay). Its Corresponding Source is this repository at the version of the app: `apps/airplay` with `jni`, its patches and its
+build, the shared modules that the recipe names, the build of the package, and the sources of others as submodules at the commits of `apps/airplay/NOTICE`.
+So a version of the app goes into the Store only from a commit that is public. The offer stands in the app (Screen casting, Licences: SOURCE.txt,
+GPL-3.0.txt, NOTICE.txt) and on the page Licences of the menu (`LicencesPage`).
 
 ## Tests
 
 - `./gradlew :airplay:check` (what the cards say, the model table), `sh apps/airplay/test/native/run.sh` (the sound and picture timing of the
   receiver)
 - `./gradlew :miracast:check` (the protocol of the sink, its page, its question over a picture, its control provider)
-- `python3 tools/devices/test/airplay_source_test.py` (the source zip)
+- `sh apps/airplay/test/notice_test.sh` (NOTICE has the commits of the submodules), `sh apps/airplay/test/native/ntp.sh` (the clock of UxPlay with our patches, needs the submodules)
 - lumen-menu, HB menu, LumenProjector, RS30 image tests (snapshots carry the new tile and row)
 - Renders (headless emulator, demo states): the working notes
