@@ -82,7 +82,7 @@ if [ "$KIND" = ota ]; then
     # ends in a 404 or any other error stops here; the live files that exist are saved in live_before (the rollback)
     rm -rf "$K/live_now"
     python3 -B "$H/channel_guard.py" $(for f in $CHANNELS; do echo "$K/channel/$f"; done) \
-      --live-base "$B/$MANIFEST_TAG" --save-live "$K/live_now" >> "$R" 2>&1 \
+      --pairs --live-base "$B/$MANIFEST_TAG" --save-live "$K/live_now" >> "$R" 2>&1 \
       || die "channel_guard refuses a channel file or cannot read the live state: below its live version_code, another live trial_only, or no exact 404 / readable live file (see $R)"
     # a second run, after the channel has changed already, must not take our own files for those of before
     for f in $CHANNELS; do [ ! -f "$K/live_now/$f" ] || cmp -s "$K/live_now/$f" "$K/channel/$f" || cp "$K/live_now/$f" "$K/live_before/$f"; done
@@ -136,7 +136,7 @@ elif [ "$KIND" = ota ]; then
     # upload by the guard itself: a file that was not live (exact 404) goes up create-only, so a file that appears
     # after this check is not replaced; a live one (version and trial_only just checked) replaces the live file
     python3 -B "$H/channel_guard.py" $(for f in $CHANNELS; do echo "$K/channel/$f"; done) \
-      --live-base "$B/$MANIFEST_TAG" --put "$REPO" "$MANIFEST_TAG" >> "$R" 2>&1 \
+      --pairs --live-base "$B/$MANIFEST_TAG" --put "$REPO" "$MANIFEST_TAG" >> "$R" 2>&1 \
       || die "channel_guard: a channel file is refused, unreadable or appeared meanwhile (see $R; rollback of what went up: gh release upload $MANIFEST_TAG $K/live_before/* --clobber)"
   fi
   for f in $CHANNELS; do

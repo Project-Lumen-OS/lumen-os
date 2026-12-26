@@ -34,8 +34,8 @@
 #       trial.sh out of vendors/<vendor>/trial.sh.in, SHA256SUMS of both (also in OUT) and notes.md. Next: signature.py sums.
 #   Every kit has BUILD_INFO.txt out of the receipt beside IMAGE (build_info.py), which source_gate.sh asks for.
 #   ota.sh installer CODENAME VERSION IMAGE OUT KIT
-#       after the signature: release/ota/pack_installer.sh writes model.py INSTALLER into KIT from the public
-#       export's installer folder (INSTALLER_DIR, default $LUMEN_REPO/installer, LUMEN_REPO default ~/lumen-os) and
+#       after the signature: release/ota/pack_installer.sh writes model.py INSTALLER into KIT from the folder
+#       installer of this checkout, which has to be the commit of the image (INSTALLER_DIR names another one), and
 #       checks the pair (its name, release.conf, the image's version, SHA256SUMS + .sig). Then verify.sh, publish.sh.
 set -uo pipefail
 H=$(cd "$(dirname "$0")" && pwd); G=$(cd "$H/../.." && pwd)
@@ -304,8 +304,8 @@ installer)
   [ "$KIND" = computer ] && [ -n "$K" ] || die "usage: installer CODENAME VERSION IMAGE OUT KIT (a computer release)"
   [ -f "$K/$IMAGE" ] && [ -f "$K/SHA256SUMS" ] && [ -f "$K/SHA256SUMS.sig" ] || die "kit first, then signature.py sums"
   [ "$(sha "$K/$IMAGE")" = "$(sha "$IMG")" ] || die "$K/$IMAGE is not $IMG"
-  ID=${INSTALLER_DIR:-${LUMEN_REPO:-$HOME/lumen-os}/installer}
-  [ -d "$ID" ] || die "no installer folder $ID (the public export)"
+  ID=${INSTALLER_DIR:-$G/installer}
+  [ -d "$ID" ] || die "no installer folder $ID"
   rm -f "$K/$INSTALLER"
   bash release/ota/pack_installer.sh "$K/$IMAGE" "$K" --installer "$ID" > "$K.installer.log" 2>&1 \
     || { tail -5 "$K.installer.log"; die "pack_installer"; }

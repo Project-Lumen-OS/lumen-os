@@ -14,7 +14,7 @@ lower a channel stops here, before any upload.
       --save-live DIR   (with --live-base) also save the live bytes of every file given, .sig included, in DIR (the
                         rollback copies of publish.sh); a file that is not there is not saved
       --pairs           the set must be complete pairs: every .json has its .json.sig and nothing else is in it
-                        (the publish workflow and the kit; without it the .json files alone are fine, a staging check)
+                        (publish.sh; without it the .json files alone are fine)
       --put REPO TAG    (with --live-base) after the check passed, upload every file given (.json and .sig, in the
                         order given) to the release TAG of REPO with gh
 

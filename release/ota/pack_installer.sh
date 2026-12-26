@@ -12,8 +12,8 @@
 #             (lower case letters and digits, e.g. 1.0.7-kst1). It is the version the installer checks: the name,
 #             release.conf VERSION and the image's own version property (VERSION_PROP) must be the same string.
 #   OUTDIR    where lumen-os-<token>-<version>-installer.zip is written
-#   --installer DIR    the installer folder to pack (default: $LUMEN_REPO/installer, LUMEN_REPO defaulting to
-#                      ~/lumen-os: a fresh clone, not the folder you work in). Its installer/tools is never packed:
+#   --installer DIR    the installer folder to pack (default: installer of this checkout, which has to be the commit
+#                      that the image was built from). Its folder tools is never packed:
 #                      Google's Platform-Tools that an installer downloaded for itself must not be passed on
 #   --check ZIP IMAGE  only the pair check below, on an existing zip (before uploading one, or a zip on GitHub)
 #
@@ -115,7 +115,7 @@ if [ "${1:-}" = --check ]; then
 fi
 [ $# -ge 2 ] || usage
 IMG=$1; OUTDIR=$2; shift 2
-SRC=${LUMEN_REPO:-$HOME/lumen-os}/installer
+SRC=$(cd "$(dirname "$0")/../../installer" && pwd)
 while [ $# -gt 0 ]; do
   case "$1" in
     --installer) SRC=${2:?--installer DIR}; shift 2 ;;

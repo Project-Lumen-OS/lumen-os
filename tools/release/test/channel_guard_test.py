@@ -621,7 +621,7 @@ def sig_needs_json_rule():
 
 def pairs_rule():
     """An empty set, or a set with an orphan .sig (no .json of its own beside it), checks no manifest and is refused
-    in every mode; with --pairs (the publish workflow, the kit) every .json also needs its .sig and nothing else may
+    in every mode; with --pairs (publish.sh) every .json also needs its .sig and nothing else may
     be in the set. A draft with a .sig and no .json, or a .json and no .sig, fails the workflow's preflight, which
     runs before the draft is published."""
     t = tempfile.mkdtemp(prefix="channel_guard.pairs.")
