@@ -13,7 +13,6 @@ import org.gradle.api.tasks.Internal
 import org.gradle.api.tasks.Nested
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
-import org.gradle.api.tasks.TaskState
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.UntrackedTask
 import org.gradle.workers.WorkerExecutor
@@ -32,6 +31,7 @@ import org.lumen.gradle.erofs.paxprofile.UNSIGNED
 import org.lumen.gradle.erofs.paxreceipt.PaxReceiptContract
 import org.lumen.gradle.erofs.paxreceipt.PaxReceiptVerify
 import org.lumen.gradle.erofs.stageLock
+import org.lumen.gradle.suite.AnswersFor
 import org.lumen.gradle.suite.handOver
 import java.io.File
 import java.nio.file.FileAlreadyExistsException
@@ -53,7 +53,7 @@ class PaxExt4Published internal constructor(
  * The result is a file system alone, local and unsigned. The Android build put a hash tree and a signed footer behind it.
  */
 @UntrackedTask(because = "Pack and compare in every build. Gradle must not create, restore or reuse the image")
-abstract class PaxExt4Pack : DefaultTask() {
+abstract class PaxExt4Pack : DefaultTask(), AnswersFor {
     /** The only way to the archive: without a confirmed receipt there is none. [bindPaxExt4] sets it. */
     @get:Nested abstract val handover: PaxHandoverInputs
     /** Start value of the directory hashes. The UUID comes from the declaration of the model. */
@@ -73,17 +73,9 @@ abstract class PaxExt4Pack : DefaultTask() {
 
     private var result: PaxExt4Published? = null
 
-    /** For the next task of the same build. The files of an earlier build are never returned. */
-    fun published(): PaxExt4Published {
-        check(ended(state)) { "$path did not pack an image in this build" }
-        return packed()
-    }
-
-    /** For the last action of this task itself, which has no state yet. Every run forgets the result of the one before. */
+    /** For the last actions of this task itself. Every run forgets the result of the one before. */
     internal fun packed() = checkNotNull(result) { "$path has no result" }
-
-    /** Of the public type, see PaxErofsPack.ended. */
-    private fun ended(state: TaskState) = state.executed && state.failure == null && !state.skipped
+    override fun answersFor(): Map<File, String> = packed().let { mapOf(it.image to it.sha256) }
 
     /** The old image and report go first, so that no failure can leave them behind as an answer about the current archive. */
     internal fun forget() {

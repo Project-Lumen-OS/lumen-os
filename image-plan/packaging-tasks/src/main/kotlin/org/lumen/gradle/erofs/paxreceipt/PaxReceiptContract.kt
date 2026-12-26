@@ -19,8 +19,8 @@ internal class PaxReceiptInputs(
     val modelId: String, val epochSeconds: Long, val archiveSha256: String?,
 )
 
-/** Values that were checked against each other. A statement about inputs, never an approval. */
-internal class PaxReceiptBinding(val layoutId: String, val entries: Int, val archiveSize: Long, val archiveSha256: String)
+/** Values that were checked against each other. A statement about inputs, never an approval. [read] has the SHA-256 of every file that was read for it, the archive among them. */
+internal class PaxReceiptBinding(val layoutId: String, val entries: Int, val archiveSize: Long, val archiveSha256: String, val read: Map<Path, String>)
 
 /**
  * /60 keeps its previous archive and receipt when a run fails, and that pair agrees with itself. Therefore the
@@ -36,14 +36,16 @@ internal object PaxReceiptContract {
         require(current.archiveSha256 == null || SHA256.matches(current.archiveSha256)) { "Invalid consumer reference" }
 
         // The expectation is complete before the archive directory is opened.
+        val read = linkedMapOf<Path, String>()
+        fun take(name: String, path: Path) = readPlain(name, path).also { read[path] = sha256(it) }
         val documents = linkedMapOf(
             "inventory" to current.inventory, "declarations" to current.declarations,
             "fs_config" to current.fsConfig, "file_contexts" to current.fileContexts,
-        ).mapValues { (name, path) -> readPlain(name, path) }
-        val plan = PackWirePlan.read(current.planRecord, current.modelId)
-        val layout = PaxReceiptDocuments.layout(readPlain("layout record", current.layoutRecord), plan)
+        ).mapValues { (name, path) -> take(name, path) }
+        val plan = PackWirePlan.read(current.planRecord, current.modelId).also { read[current.planRecord] = it.recordSha256 }
+        val layout = PaxReceiptDocuments.layout(take("layout record", current.layoutRecord), plan)
         val entries = PaxReceiptDocuments.entries(documents, layout)
-        PaxReceiptDocuments.requirePackwire(readPlain("packwire record", current.packwireRecord), layout, entries, current.epochSeconds)
+        PaxReceiptDocuments.requirePackwire(take("packwire record", current.packwireRecord), layout, entries, current.epochSeconds)
 
         requirePair(archiveDirectory)
         val receipt = Files.newInputStream(archiveDirectory.resolve(RECEIPT), NOFOLLOW_LINKS).use { it.readNBytes(RECEIPT_LIMIT) }
@@ -63,7 +65,9 @@ internal object PaxReceiptContract {
         }
         row(1, ARCHIVE, archive.size, archive.sha256)
         require(current.archiveSha256 == null || archive.sha256 == current.archiveSha256) { "Archive differs from the consumer reference" }
-        return PaxReceiptBinding(layout.layoutId, entries.size, archive.size, archive.sha256)
+        read[archiveDirectory.resolve(RECEIPT)] = sha256(receipt)
+        read[archiveDirectory.resolve(ARCHIVE)] = archive.sha256
+        return PaxReceiptBinding(layout.layoutId, entries.size, archive.size, archive.sha256, read)
     }
 
     private fun requirePair(directory: Path) {

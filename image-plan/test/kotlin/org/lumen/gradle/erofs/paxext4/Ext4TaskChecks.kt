@@ -5,8 +5,6 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.gradle.api.Task
-import org.gradle.api.internal.tasks.TaskExecutionOutcome
-import org.gradle.api.internal.tasks.TaskStateInternal
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.testfixtures.ProjectBuilder
 import org.lumen.gradle.erofs.ErofsProfile
@@ -18,6 +16,9 @@ import org.lumen.gradle.erofs.localimage.report
 import org.lumen.gradle.erofs.localimage.summary
 import org.lumen.gradle.erofs.packwire.registerPackWire
 import org.lumen.gradle.erofs.paxreceipt.registerPaxReceipt
+import org.lumen.gradle.suite.StepEnd
+import org.lumen.gradle.suite.buildWitness
+import org.lumen.gradle.suite.witnessed
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.imageanswers.AnswerRow as Row
 import org.lumen.imageplan.packchain.PackChainSample
@@ -33,9 +34,13 @@ import org.lumen.imageplan.systemlayer.LayerModel
 
 /** The real gates and the real task in one project. The producers before them are placeholders, whose files are made by the real code. */
 internal class Ext4TaskChecks(private val lab: Ext4Lab, private val tables: PackChainTables) {
-    private class Wired(val pack: PaxExt4Pack, val tar: Path, val result: Path)
+    private class Wired(val pack: PaxExt4Pack, val tar: Path, val result: Path) {
+        /** What the packer says about itself, which is all that the next step goes by. */
+        val end: StepEnd? get() = pack.project.buildWitness().get().end(pack.path)
+    }
 
-    private fun finish(vararg tasks: TaskProvider<out Task>) = tasks.forEach { (it.get().state as TaskStateInternal).setOutcome(TaskExecutionOutcome.EXECUTED) }
+    /** All actions of these tasks in their order, as Gradle runs them. The last one of each is its word at the witness. */
+    private fun run(vararg tasks: Task) { for (task in tasks) for (action in task.actions.toList()) action.execute(task) }
 
     private fun wired(profile: ErofsProfile = ErofsProfile.PAX_EXT4_V1, revision: String = "unsigned", version: String = E2FS_VERSION, maker: String = MKE2FS.sha, lost: Boolean = true, confirmed: Boolean = true): Wired {
         val sample = PackChainSample(tables, "eye000", true, capabilities = mapOf("bin/neutral-ping" to 0xc0uL, "bin/neutral-run" to 0xc0uL),
@@ -46,16 +51,18 @@ internal class Ext4TaskChecks(private val lab: Ext4Lab, private val tables: Pack
         archive(root)
         val (documents, archives, report) = listOf("documents", "archive", "report.tsv").map(root::resolve)
         val project = ProjectBuilder.builder().withProjectDir(lab.fresh().toFile()).withGradleUserHomeDir(lab.fresh().toFile()).build()
-        fun producer(name: String, output: Path, inputs: List<Path> = emptyList()) = project.tasks.register(name) {
+        fun producer(name: String, output: Path, inputs: List<Path> = emptyList(), files: List<Path> = listOf(output)) = project.tasks.register(name) {
             it.inputs.files(inputs)
             it.outputs.file(output)
+            it.witnessed(files.map(Path::toFile), declared = name == "plan")
         }
         fun document(name: String) = documents.resolve(name).toFile()
+        val read = listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts").map(documents::resolve)
         val planned = producer("plan", plan)
-        val metadata = producer("metadata", documents)
-        val archived = producer("archive", archives, listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts").map(documents::resolve))
+        val metadata = producer("metadata", documents, files = read + documents.resolve("layout.txt"))
+        val archived = producer("archive", archives, read, listOf(archives.resolve("receipt.tsv")))
         val audit = producer("audit", report)
-        finish(planned, metadata, archived)
+        run(planned.get(), metadata.get(), archived.get())
         val identity = PreparedErofsIdentity(PackagingTarget("local", sample.model, revision), EPOCH, UUID, "neutral-${sample.model}", version, version)
         val wire = project.registerPackWire(identity, planned) {
             it.preparedTree.set(root.resolve("tree").toFile())
@@ -82,34 +89,30 @@ internal class Ext4TaskChecks(private val lab: Ext4Lab, private val tables: Pack
             it.reserve.set(1L shl 20)
             it.reader.from(lab.classes.split(':'))
             it.destination.set(root.resolve("ext4").toFile())
+            it.witnessed()
         }.get()
         Files.createDirectories(wire.prepare.get().record.get().asFile.toPath().parent)
-        wire.prepare.get().prepare()
-        finish(wire.prepare)
-        wire.requireMetadata.get().requireMetadata()
-        receipt.get().verify()
+        run(wire.prepare.get(), wire.requireMetadata.get())
+        if (confirmed) run(receipt.get())
         val exact = sample.check(sample.audit(root), archives)
         Files.write(report, listOf(exact.summary()) + exact.rows())
         exact.requireExact()
-        finish(wire.requireMetadata, audit)
-        if (confirmed) finish(receipt)
+        run(audit.get())
         return Wired(pack, archives.resolve("image.tar"), root.resolve("ext4"))
     }
 
-    /** All actions of the task in their order, as Gradle runs them. */
     private fun pack(w: Wired): PaxExt4Published {
-        for (action in w.pack.actions.toList()) action.execute(w.pack)
-        w.pack.state.setOutcome(TaskExecutionOutcome.EXECUTED)
-        return w.pack.published()
+        run(w.pack)
+        return w.pack.packed().also { check(w.end == StepEnd.RAN) }
     }
 
     /** A refusal has to take an earlier result with it, leave no stage and publish nothing. */
     private fun fails(reason: String, w: Wired) {
         if (Files.notExists(w.result)) Files.createDirectory(w.result)
         Files.writeString(w.result.resolve("image.ext4"), "NEUTRAL MARKER OF AN EARLIER RESULT, NOT AN IMAGE\n")
-        lab.refusedAs({ it == reason || it.endsWith(reason) && it.startsWith(":paxReceipt") }, reason) { pack(w) }
+        lab.refusedAs({ it == reason }, reason) { pack(w) }
         val stages = w.pack.temporaryDir.toPath().resolve("stages")
-        check(Files.notExists(w.result, NOFOLLOW_LINKS) && runCatching { w.pack.published() }.isFailure) { "a result is there after '$reason'" }
+        check(Files.notExists(w.result, NOFOLLOW_LINKS) && w.end == StepEnd.FAILED) { "a result is there after '$reason'" }
         check(Files.notExists(stages) || Files.list(stages).use { it.count() } == 0L) { "left behind after '$reason'" }
     }
 
@@ -146,7 +149,7 @@ internal class Ext4TaskChecks(private val lab: Ext4Lab, private val tables: Pack
         fails("Declared tools are not the ones of the profile", wired(version = "1.47.1"))
         fails("Declared tools are not the ones of the profile", wired(maker = "0".repeat(64)))
         // Without its receipt the task is stopped before its own action, and the earlier image has to go all the same.
-        fails(" did not complete in this build: not executed", wired(confirmed = false))
+        fails("BLOCKED: :paxReceiptVerify_eye000 did not run in this build, it was left out", wired(confirmed = false))
         fails(":pack does not implement PAX_LZ4HC_NOINLINE_V1", wired(ErofsProfile.PAX_LZ4HC_NOINLINE_V1))
         fails("mke2fs always makes lost+found, and the documents do not name it", wired(lost = false))
     }

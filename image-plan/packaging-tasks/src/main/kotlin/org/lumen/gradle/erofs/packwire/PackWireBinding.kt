@@ -44,11 +44,12 @@ internal fun PaxErofsProfile.losses(entry: PackWireEntry): Set<PackWireAttribute
     )
 }
 
-/** Values that were checked against each other. A statement about inputs, never an approval. */
+/** Values that were checked against each other. A statement about inputs, never an approval. [planSha256] is that of the approved plan among them. */
 internal class PackWireBinding(
     private val values: Map<String, Any>,
     private val profile: ErofsProfile,
     private val losses: Map<PackWireAttribute, Int>,
+    val planSha256: String,
 ) {
     fun render(): String = buildString {
         appendLine("schema=packwire-v1")
@@ -112,7 +113,7 @@ internal class PackWireSource(
             "fsConfigSha256" to fsHash, "fileContextsSha256" to contextHash,
         )
         plan.capabilitiesSha256?.let { values["capabilitiesSha256"] = it }
-        return PackWireBinding(values, profile, entries.flatMap { profile.losses(it) }.groupingBy { it }.eachCount())
+        return PackWireBinding(values, profile, entries.flatMap { profile.losses(it) }.groupingBy { it }.eachCount(), plan.recordSha256)
     }
 }
 

@@ -169,16 +169,21 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
             extra["imageFreeMib"] = providers.gradleProperty("neutralFreeMib").getOrElse("20000").toLong()
             for (name in listOf("pax-stream", "images")) apply(from = "${source.resolve("image-plan/gradle")}/${'$'}name.gradle.kts")
 
-            // What goes wrong in a build, by the name that its case gives.
+            // What goes wrong in a build, by the name that its case gives. It keeps nothing of this script, as every action here.
+            class Flip(private val made: File) : Action<Task> {
+                override fun execute(task: Task) = made.listFiles()!!.single { it.name.startsWith("image.") }.let { file -> java.io.RandomAccessFile(file, "rw").use { val at = it.length() / 2; it.seek(at); val old = it.read(); it.seek(at); it.write(old xor 1) } }
+            }
+            class Rewrite(private val made: File) : Action<Task> {
+                override fun execute(task: Task) { val old = made.readText(); made.writeText(old.replace(Regex("listed-files\t[0-9]+"), "listed-files\t99999").also { check(it != old) }) }
+            }
             val model = providers.gradleProperty("neutralModel").getOrElse("${MODELS[0]}")
-            fun made(name: String) = layout.buildDirectory.file("images/work/${'$'}model/${'$'}name").get().asFile
-            fun flip() = made("image").listFiles()!!.single { it.name.startsWith("image.") }.let { file -> java.io.RandomAccessFile(file, "rw").use { val at = it.length() / 2; it.seek(at); val old = it.read(); it.seek(at); it.write(old xor 1) } }
+            val made = layout.buildDirectory.dir("images/work/${'$'}model").get().asFile
             when (val wrong = providers.gradleProperty("neutralWrong").orNull) {
                 null -> Unit
-                "image-before-check" -> tasks.named("imagePack-${'$'}model") { doLast { flip() } }
-                "image-after-check" -> tasks.named("imageCheck-${'$'}model") { doLast { flip() } }
+                "image-before-check" -> tasks.named("imagePack-${'$'}model") { doLast(Flip(made.resolve("image"))) }
+                "image-after-check" -> tasks.named("imageCheck-${'$'}model") { doLast(Flip(made.resolve("image"))) }
                 "time-limit" -> tasks.named("imageCheck-${'$'}model") { timeout.set(java.time.Duration.ofMillis(1)) }
-                "stage-text" -> tasks.named("imageStage-${'$'}model") { doLast { made("delivery/stage.tsv").run { val old = readText(); writeText(old.replace(Regex("listed-files\t[0-9]+"), "listed-files\t99999").also { check(it != old) }) } } }
+                "stage-text" -> tasks.named("imageStage-${'$'}model") { doLast(Rewrite(made.resolve("delivery/stage.tsv"))) }
                 else -> error("unknown ${'$'}wrong")
             }
         """.trimIndent() + "\n")

@@ -12,8 +12,6 @@ import java.security.MessageDigest
 import java.time.Duration
 import java.util.HexFormat
 import org.gradle.api.Task
-import org.gradle.api.internal.tasks.TaskExecutionOutcome
-import org.gradle.api.internal.tasks.TaskStateInternal
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.testfixtures.ProjectBuilder
 import org.junit.jupiter.api.BeforeEach
@@ -38,6 +36,9 @@ import org.lumen.gradle.erofs.packwire.registerPackWire
 import org.lumen.gradle.erofs.paxprofile.PaxErofsProfile
 import org.lumen.gradle.erofs.paxreceipt.registerPaxReceipt
 import org.lumen.gradle.erofs.requirePrograms
+import org.lumen.gradle.suite.StepEnd
+import org.lumen.gradle.suite.buildWitness
+import org.lumen.gradle.suite.witnessed
 import org.lumen.imageplan.Here
 import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.packchain.PackChainSample
@@ -87,12 +88,19 @@ internal class Delivery(val root: Path, val sample: PackChainSample) {
 }
 
 /** The real tasks in one project. Only the producers before them are placeholders, whose files are made by the real code. */
-internal class Wired(val delivery: Delivery, val audit: TaskProvider<Task>, val pack: PaxErofsPack) {
+internal class Wired(val delivery: Delivery, val pack: PaxErofsPack) {
     val stages: Path = pack.temporaryDir.toPath().resolve("stages")
+    /** What the packer says about itself, which is all that the next step goes by. */
+    private val witness = pack.project.buildWitness().get()
+    val end: StepEnd? get() = witness.end(pack.path)
+    val answers: Map<java.io.File, String> get() = witness.files(pack.path)
 }
 
-private fun finish(vararg tasks: TaskProvider<out Task>, outcome: TaskExecutionOutcome = TaskExecutionOutcome.EXECUTED) =
-    tasks.forEach { (it.get().state as TaskStateInternal).setOutcome(outcome) }
+/** All actions of this task in their order, as Gradle runs them. The last one is its word at the witness. One that ends otherwise ([how]) has no action, and only the question about its key if Gradle has kept its result. */
+private fun end(task: TaskProvider<out Task>, how: StepEnd? = StepEnd.RAN) = task.get().let { own ->
+    if (how == StepEnd.RAN) for (action in own.actions.toList()) action.execute(own)
+    if (how == StepEnd.KEPT) check("witness" in own.inputs.properties)
+}
 
 internal class PaxErofsLab(private val tables: PackChainTables, private val scratch: Path) {
     private var serial = 0
@@ -125,24 +133,26 @@ internal class PaxErofsLab(private val tables: PackChainTables, private val scra
 
     /**
      * Up to the packing task. Every gate before it has really run.
-     * [checked] is what Gradle says about the receipt check, null for one that was excluded.
+     * [checked] and [audited] are the ends of the receipt check and of the audit, null for one that was left out.
      */
     fun wired(d: Delivery, profile: ErofsProfile = LZ4, maker: String = "1.9", checker: String = "1.9",
               makerSha: String = MKFS_SHA, checkerSha: String = FSCK_SHA,
               target: Pair<String, String> = "local" to "unsigned",
-              checked: TaskExecutionOutcome? = TaskExecutionOutcome.EXECUTED): Wired {
+              checked: StepEnd? = StepEnd.RAN, audited: StepEnd? = StepEnd.RAN): Wired {
         val project = ProjectBuilder.builder().withProjectDir(fresh().toFile()).withGradleUserHomeDir(fresh().toFile()).build()
-        fun producer(name: String, output: Path, inputs: List<Path> = emptyList()) = project.tasks.register(name) {
+        fun producer(name: String, output: Path, inputs: List<Path> = emptyList(), files: List<Path> = listOf(output)) = project.tasks.register(name) {
             it.inputs.files(inputs)
             it.outputs.file(output)
+            it.witnessed(files.map(Path::toFile), declared = name == "plan")
         }
         fun document(name: String) = d.documents.resolve(name)
         val model = d.sample.model
+        val read = listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts").map(::document)
         val planned = producer("plan", d.plan)
-        val metadata = producer("metadata", d.documents)
-        val archived = producer("archive", d.archives, listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts").map(::document))
+        val metadata = producer("metadata", d.documents, files = read + document("layout.txt"))
+        val archived = producer("archive", d.archives, read, listOf(d.archives.resolve("receipt.tsv")))
         val audit = producer("audit", d.report)
-        finish(planned, metadata, archived)
+        for (step in listOf(planned, metadata, archived)) end(step)
         val identity = PreparedErofsIdentity(PackagingTarget(target.first, model, target.second), EPOCH, UUID, "neutral-$model", maker, checker)
         val wire = project.registerPackWire(identity, planned) {
             it.preparedTree.set(d.root.resolve("tree").toFile())
@@ -167,26 +177,24 @@ internal class PaxErofsLab(private val tables: PackChainTables, private val scra
             it.bindPaxErofs(wire, receipt, audit)
             it.reader.from(System.getProperty("java.class.path").split(':'))
             it.destination.set(d.erofs.toFile())
+            it.witnessed()
         }.get()
 
         Files.createDirectories(wire.prepare.get().record.get().asFile.toPath().parent)
-        wire.prepare.get().prepare()
-        finish(wire.prepare)
-        wire.requireMetadata.get().requireMetadata()
-        receipt.get().verify()
+        end(wire.prepare)
+        end(wire.requireMetadata)
+        end(receipt, checked)
         val exact = d.sample.check(d.sample.audit(d.root), d.archives)
         Files.write(d.report, listOf(exact.summary()) + exact.rows())
         exact.requireExact()
-        finish(wire.requireMetadata, audit)
-        checked?.let { finish(receipt, outcome = it) }
-        return Wired(d, audit, pack)
+        end(audit, audited)
+        return Wired(d, pack)
     }
 
-    /** All actions of the task in their order, as Gradle runs them. */
+    /** All actions of the task in their order, as Gradle runs them. It answers for its image and for nothing else. */
     fun pack(w: Wired): PaxErofsPublished {
         for (action in w.pack.actions.toList()) action.execute(w.pack)
-        w.pack.state.setOutcome(TaskExecutionOutcome.EXECUTED)
-        return w.pack.published()
+        return w.pack.packed().also { check(w.end == StepEnd.RAN && w.answers == mapOf(it.image to it.sha256)) { "${w.end} ${w.answers}" } }
     }
 
     /** A refusal has to take an earlier result with it, leave no stage and publish nothing. */
@@ -199,7 +207,7 @@ internal class PaxErofsLab(private val tables: PackChainTables, private val scra
         val error = runCatching { pack(w) }.exceptionOrNull() ?: error("accepted, expected '$reason'")
         check((error is IllegalArgumentException || error is IllegalStateException) && accept(error.message.orEmpty())) { "expected '$reason', got $error" }
         check(Files.notExists(erofs, NOFOLLOW_LINKS)) { "a result is there after '$reason'" }
-        check(runCatching { w.pack.published() }.isFailure) { "a result was handed on after '$reason'" }
+        check(w.end != StepEnd.RAN && w.answers.isEmpty()) { "a result was handed on after '$reason'" }
         check(Files.notExists(w.stages) || names(w.stages) == left) { "left behind after '$reason': ${names(w.stages)}" }
         refusals++
         println("  REFUSED $reason")
@@ -336,7 +344,7 @@ class PaxErofsTest {
     @Test fun packed(): Unit = lab.run {
         val digests = listOf("g0171", "eye000").map { model ->
             val w = wired(chain(model))
-            refused(":pack did not pack an image in this build") { w.pack.published() }
+            check(w.end == null) { "it says ${w.end} before its turn" }
             val first = accepted(w)
             // The one line that may be another one after another run of the program is left out.
             fun said() = Files.readAllLines(w.delivery.erofs.resolve("report.txt")).filterNot { it.startsWith("clearedPaddings=") }
@@ -376,14 +384,11 @@ class PaxErofsTest {
         fails("Receipt 'inventory' does not describe the current input", w)
         Files.write(w.delivery.archives.resolve("receipt.tsv"), own)
         fails("an entry of the archive differs from the current inventory", w) { it.startsWith("Archive entry ") && it.endsWith(" differs from the current inventory") }
-        // A receipt check that did not run in this build, whatever its files say.
-        val receipt = "paxReceiptVerify_g0171"
-        for ((outcome, text) in listOf(null to "not executed", TaskExecutionOutcome.SKIPPED to "SKIPPED")) {
-            fails(":$receipt did not complete in this build: $text", wired(chain(), checked = outcome))
+        // A receipt check or an audit that did not run in this build, whatever its files say.
+        for ((end, how) in listOf(null to "it was left out", StepEnd.KEPT to "Gradle has kept an earlier result")) {
+            fails("BLOCKED: :paxReceiptVerify_g0171 did not run in this build, $how", wired(chain(), checked = end))
+            fails("BLOCKED: :audit did not run in this build, $how. The tree may be laid out for another root", wired(chain(), audited = end))
         }
-        val unaudited = wired(chain())
-        finish(unaudited.audit, outcome = TaskExecutionOutcome.UP_TO_DATE)
-        fails(":audit did not complete in this build, the tree may be laid out for another root", unaudited)
     }
 
     @Test fun profile(): Unit = lab.run {
@@ -711,7 +716,7 @@ class PaxErofsTest {
         fails("Executable SHA-256 mismatch for mkfs.erofs", w) { it.startsWith("Executable SHA-256 mismatch for mkfs.erofs. Wanted: ") }
         w.pack.anyVersion.set(true)
         pack(w)
-        check(w.pack.published().others == listOf("mkfs.erofs is another one than neutral-tools 1, its SHA-256 is ${digest(Files.readAllBytes(other.path))}")) { "${w.pack.published().others}" }
+        check(w.pack.packed().others == listOf("mkfs.erofs is another one than neutral-tools 1, its SHA-256 is ${digest(Files.readAllBytes(other.path))}")) { "${w.pack.packed().others}" }
         // The pinned ones stay the pinned ones, and what is no such program at all is refused all the same.
         check(MKFS.installed() === MKFS && mkfs.installed()!!.run { anyVersion && sha == MKFS_SHA && library === LIBLZ4 } && ToolPin("mkfs.erofs", MKFS_SHA, fresh().toRealPath()).installed() == null)
         w.pack.programs = PaxErofsPrograms(mkfs = ToolPin("mkfs.erofs", MKFS_SHA, standIn("mkfs.erofs", "exit 9", version = "echo neutral; exit 0").path.parent))
@@ -859,13 +864,8 @@ class PaxErofsTest {
             w.pack.programs = PaxErofsPrograms(mkfs = standIn("mkfs.erofs", "/usr/bin/mkdir -p '${d.erofs}'; ${body.replace("D/", "${d.erofs}/")} exec $REAL \"\$@\""))
             refused("Another result appeared while this one was made") { pack(w) }
             check(names(d.erofs) == (if (body.isEmpty()) emptySet() else setOf("image.erofs")) && names(w.stages).isEmpty()) { "${names(d.erofs)} ${names(w.stages)}" }
-            check(runCatching { w.pack.published() }.isFailure) { "a result was handed on" }
+            check(w.end == StepEnd.FAILED && w.answers.isEmpty()) { "a result was handed on" }
         }
-        // An action after the packing fails, so the task did. Its image is there, but nobody gets it from this task.
-        val w = wired(chain())
-        accepted(w)
-        w.pack.state.setOutcome(IllegalStateException("neutral failure of a later action"))
-        refused(":pack did not pack an image in this build") { w.pack.published() }
     }
 
     @Test fun timeout(): Unit = lab.run {

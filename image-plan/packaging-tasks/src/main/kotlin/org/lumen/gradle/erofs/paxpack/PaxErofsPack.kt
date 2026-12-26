@@ -23,7 +23,6 @@ import org.gradle.api.tasks.Nested
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.TaskProvider
-import org.gradle.api.tasks.TaskState
 import org.gradle.api.tasks.UntrackedTask
 import org.gradle.workers.WorkerExecutor
 import org.lumen.gradle.erofs.FSCK
@@ -53,6 +52,7 @@ import org.lumen.gradle.erofs.paxreceipt.PaxReceiptContract
 import org.lumen.gradle.erofs.paxreceipt.PaxReceiptVerify
 import org.lumen.gradle.erofs.stageLock
 import org.lumen.gradle.erofs.verifyImage
+import org.lumen.gradle.suite.AnswersFor
 import org.lumen.gradle.suite.handOver
 
 /** The programs of one task. The defaults are the only ones outside the checks of this package. Null leaves the time to the profile. */
@@ -78,10 +78,11 @@ class PaxErofsPublished internal constructor(
  * the archive in them. PaxErofsProfile concludes from those runs whether everything was kept. The image and its report
  * then appear by one atomic move. Nothing here is an approval: the image is local and unsigned.
  *
- * The declared profile decides about the command, the target and every limit, see PaxErofsBounds.
+ * The declared profile decides about the command, the target and every limit, see PaxErofsBounds. A build that goes on with the image takes it from the words of this task and never from [destination] alone, where
+ * an earlier one may have left another.
  */
 @UntrackedTask(because = "Pack and compare in every build. Gradle must not create, restore or reuse the image")
-abstract class PaxErofsPack : DefaultTask() {
+abstract class PaxErofsPack : DefaultTask(), AnswersFor {
     /** The only way to the archive: without a confirmed receipt there is none. [bindPaxErofs] sets it. */
     @get:Nested abstract val handover: PaxHandoverInputs
 
@@ -106,17 +107,9 @@ abstract class PaxErofsPack : DefaultTask() {
 
     private var result: PaxErofsPublished? = null
 
-    /** For the next task of the same build. The files of an earlier build are never returned. */
-    fun published(): PaxErofsPublished {
-        check(ended(state)) { "$path did not pack an image in this build" }
-        return packed()
-    }
-
-    /** For the last action of this task itself, which has no state yet. Every run forgets the result of the one before. */
+    /** For the last actions of this task itself. Every run forgets the result of the one before. */
     internal fun packed() = checkNotNull(result) { "$path has no result" }
-
-    /** Of the public type: DefaultTask returns an internal one, and the JAR with JavaExec makes the compiler believe that its failure is never null. */
-    private fun ended(state: TaskState) = state.executed && state.failure == null && !state.skipped
+    override fun answersFor(): Map<File, String> = packed().let { mapOf(it.image to it.sha256) }
 
     /** The old image and report go first, so that no failure can leave them behind as an answer about the current archive. */
     internal fun forget() {
@@ -297,7 +290,7 @@ abstract class PaxErofsPack : DefaultTask() {
 /**
  * Binds the archive behind all of its gates, see bindPaxHandover. The first action of the task deletes the result of an
  * earlier build, before the receipt or anything else can refuse. A gate that fails as a task of its own still comes
- * before that. PaxErofsPack.published never returns what such a build left in its place.
+ * before that, and then this task has left no word about the image that is still in its place.
  */
 fun PaxErofsPack.bindPaxErofs(wire: PackWireTasks, receipt: TaskProvider<PaxReceiptVerify>, audit: TaskProvider<out Task>) {
     bindPaxHandover(handover, wire, receipt, audit)

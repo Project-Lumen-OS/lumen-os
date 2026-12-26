@@ -41,8 +41,8 @@ abstract class PaxStreamTask : DefaultTask() {
     @get:Internal abstract val among: Property<Boolean>
 
     // Directory snapshots follow links and ignore link counts. ErofsPax packs the link itself and rejects hard links.
-    // Without this input a file replaced by a link to equal bytes would still be UP-TO-DATE.
-    @get:Input val treeShape: Provider<String> = tree.map { shape(it.asFile.toPath()) }
+    // Without this input a file replaced by a link to equal bytes would still be UP-TO-DATE. It is worked out each time and no provider in a field, whose value would be kept with the configuration.
+    @get:Input val treeShape: String get() = tree.orNull?.let { shape(it.asFile.toPath()) } ?: "absent"
 
     @get:OutputDirectory abstract val destination: DirectoryProperty
 

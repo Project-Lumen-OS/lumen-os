@@ -11,6 +11,7 @@ import org.lumen.gradle.apps.ImagePackages
 import org.lumen.gradle.apps.PackageTable
 import org.lumen.gradle.apps.packagesOf
 import org.lumen.gradle.erofs.compiled.PackageCompile
+import org.lumen.gradle.erofs.localimage.CheckoutCommit
 import org.lumen.gradle.erofs.localimage.ImageNotes
 import org.lumen.gradle.erofs.localimage.ImageSelection
 import org.lumen.gradle.erofs.localimage.LocalImage
@@ -20,7 +21,7 @@ import org.lumen.gradle.erofs.localimage.imageGround
 import org.lumen.gradle.erofs.localimage.imageHost
 import org.lumen.gradle.erofs.localimage.imageNoRoom
 import org.lumen.gradle.erofs.localimage.imageNote
-import org.lumen.gradle.erofs.localimage.notesEnd
+import org.lumen.gradle.erofs.localimage.notesImage
 import org.lumen.gradle.erofs.packwire.registerPackWire
 import org.lumen.gradle.erofs.paxext4.PaxExt4Pack
 import org.lumen.gradle.erofs.paxext4.bindPaxExt4
@@ -29,6 +30,8 @@ import org.lumen.gradle.erofs.paxpack.bindPaxErofs
 import org.lumen.gradle.erofs.paxreceipt.registerPaxReceipt
 import org.lumen.gradle.erofs.paxreceipt.requirePaxReceipt
 import org.lumen.gradle.suite.WorkerExec
+import org.lumen.gradle.suite.goesBy
+import org.lumen.gradle.suite.witnessed
 import org.lumen.imageplan.imageanswers.AnswerRow
 import org.lumen.imageplan.imageanswers.ImageAnswer
 
@@ -44,7 +47,8 @@ buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 // packagingClasses and packagingLibraries come from packaging-adapter.gradle.kts, registerPaxStream from pax-stream.gradle.kts.
 //
 // An action here (doFirst, doLast, onlyIf and what is given to them) takes its values out of local ones and asks no function of the script or the project: with one of those it would keep the
-// whole script, which no configuration cache can write down. What several of them need is in ImageNotes.kt.
+// whole script, which no configuration cache can write down. What several of them need is in ImageNotes.kt. No step asks another task what became of it. Each leaves its own word about that and
+// about the files that the next one takes, see BuildWitness.kt, so a step that somebody leaves out with -x is missed by its name, also in a build whose configuration Gradle has kept.
 val imageRuntime = files(extra["packagingClasses"], extra["packagingLibraries"])
 val imageRoot: Directory = layout.buildDirectory.dir("images").get()
 val imageCheckout: File = projectDir.parentFile
@@ -55,15 +59,6 @@ val imageFree: Long? = if (extra.has("imageFreeMib")) extra["imageFreeMib"] as L
 fun imageTable(name: String): String = providers.fileContents(layout.projectDirectory.file(name)).asText.orNull ?: throw GradleException("BLOCKED: image-plan/$name is missing")
 /** A directory that a property names, outside of the checkout or not. */
 fun imagePlace(name: String): File? = imageWord(name)?.let { File(it).absoluteFile.canonicalFile }?.also { require(it.isDirectory) { "BLOCKED: -P$name=$it is no directory" } }
-
-/** What Git says about the checkout, null without Git, as in an unpacked archive of the sources. */
-fun imageGit(vararg words: String): String? = runCatching {
-    providers.exec {
-        commandLine(listOf("git", "-C", "$imageCheckout") + words)
-        environment("TZ", "UTC")
-        isIgnoreExitValue = true
-    }.run { standardOutput.asText.get().trim().takeIf { result.get().exitValue == 0 } }
-}.getOrNull()
 
 /** What this build is asked for. Nothing of it is looked at before a task or a property of the images is named, and a wrong word stops only those tasks. */
 class ImageRequest {
@@ -76,12 +71,12 @@ class ImageRequest {
      * time. The trees of the bases and the packages stay in build/images.
      */
     val place: File? = imageWord("imagesIn")?.let { word -> File(word).also { require(it.isAbsolute && it.canonicalFile == it && it.isDirectory) { "BLOCKED: -PimagesIn=$word is no directory with its full path" } } }
-    /** Null too for sources that were unpacked inside of another repository. Its commit says nothing about them. */
-    private val head = imageGit("log", "-1", "--format=%H %cd", "--date=format-local:%Y%m%d%H%M")?.split(' ')?.takeIf { imageGit("rev-parse", "--show-toplevel")?.let { File(it).canonicalFile } == imageCheckout.canonicalFile }
+    /** What Git says about the checkout. */
+    private val head = providers.of(CheckoutCommit::class.java) { parameters.checkout.set(imageCheckout) }.orNull?.split(' ')
     /** The commit of the checkout, null if a file is changed or nobody knows it. */
-    val commit = head?.first()?.takeIf { imageGit("status", "--porcelain")?.isEmpty() == true }
+    val commit = head?.takeIf { it.last() == CheckoutCommit.CLEAN }?.first()
     /** The minute that an image shows as its build. It follows from the commit and never from the clock, so the same commit gives the same image, that of a release too. */
-    val build: String = imageWord("buildId") ?: head?.last() ?: throw GradleException("BLOCKED: -PbuildId=yyyyMMddHHmm required, because Git says no commit of this checkout")
+    val build: String = imageWord("buildId") ?: head?.get(1) ?: throw GradleException("BLOCKED: -PbuildId=yyyyMMddHHmm required, because Git says no commit of this checkout")
     val own: File? = imagePlace("base")
     /** What came back from the signing computer for the order of signOrder. Without it the image is an unsigned one. */
     val signed: File? = imagePlace("signedFiles")
@@ -268,6 +263,9 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
     val (summary, inputs) = listOf("summary.tsv", "inputs.tsv").map { place.file(it).asFile }
     val delivery = work.dir("delivery")
     fun document(name: String) = delivery.file("documents/$name")
+    /** What the stage says about its delivery, and the documents that name every node of it. */
+    val (stageFile, filesFile, differencesFile) = listOf("stage.tsv", "files.tsv", "differences.tsv").map { delivery.file(it).asFile }
+    val stageFiles = listOf(stageFile, filesFile, differencesFile) + imageDocuments.map { document(it).asFile }
     // For the actions, see the head of this file.
     val (notes, shop) = imageNotes to imageShop.asFile
     val (module, order, packages) = listOf(projectDir, imageOrderFile, imageApps)
@@ -293,6 +291,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         val (free, apart) = imageFree to (imageShop != imageRoot)
         doLast {
             val note = notes.get().of(model)
+            note.began = System.currentTimeMillis() / 1000
             note.outcome = "not finished"
             val now = imageGround(image, module, programs, packages, commit, own, signed)
             val rows = if (inputs.isFile && summary.isFile && finished.isFile) inputs.readLines().map { it.split('\t') } else emptyList()
@@ -317,12 +316,10 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         step("Put the packages and the system layer into the base and audit the tree of")
         dependsOn(need, base)
         // Only the answers and the documents are outputs for Gradle, as for the tree of a base.
-        imageProcess("PackStageKt", listOf("stage.tsv", "files.tsv", "differences.tsv").map { delivery.file(it).asFile } + imageDocuments.map { document(it).asFile }) {
-            notes.get().of(model).staged = null
+        imageProcess("PackStageKt", stageFiles) {
             clear(delivery, place) // also if somebody has left out the step before
             listOf(module, order, model, delivery.asFile)
         }
-        doLast { notes.get().of(model).staged = imageDigest(delivery.file("stage.tsv").asFile.readBytes()) }
     }
     val archive = registerPaxStream("imageArchive-$model", provider { delivery }, provider { image.identity.epochSeconds }, provider { work.dir("archive") }, "512m", imagesTogether > 1, workshop("archive"))
     archive.configure {
@@ -333,12 +330,12 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         doNotTrackState("a snapshot of a system tree would follow its links out of the tree")
     }
     // What the delivery is compared with. It follows from the registry and the records and never from the delivery, so it neither needs nor reads anything of it.
+    val planFile = work.file("plan.txt").asFile
     val plan = tasks.register<WorkerExec>("imagePlan-$model") {
         step("Write down what the registry and the records require of the tree of")
         dependsOn(need)
         mustRunAfter(stage)
-        val answer = work.file("plan.txt").asFile
-        imageProcess("PackSourcesKt", listOf(answer)) { listOf("plan", module, order, model, answer) }
+        imageProcess("PackSourcesKt", listOf(planFile)) { listOf("plan", module, order, model, planFile) }
     }
     val wire = registerPackWire(image.identity, plan, "image-") {
         unlessCurrent()
@@ -362,12 +359,12 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         packwireRecord.set(wire.prepare.flatMap { it.record })
         epochSeconds.set(image.identity.epochSeconds)
     }
+    val auditFile = work.file("report.tsv").asFile
     val verify = tasks.register<WorkerExec>("imageVerify-$model") {
         step("Audit the tree again and compare every node of its archive with it:")
         dependsOn(stage, archive)
         requirePaxReceipt(receipt)
-        val answer = work.file("report.tsv").asFile
-        imageProcess("PackSourcesKt", listOf(answer)) { listOf("verify", module, order, model, delivery.asFile, work.dir("archive").asFile, answer) }
+        imageProcess("PackSourcesKt", listOf(auditFile)) { listOf("verify", module, order, model, delivery.asFile, work.dir("archive").asFile, auditFile) }
     }
     val packed: TaskProvider<out Task> = if (image.ext4) tasks.register<PaxExt4Pack>("imagePack-$model") {
         step("Pack the verified archive twice into ext4:")
@@ -403,26 +400,33 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         }
         doLast { answer.writeText(notes.get().of(model).report(image, nodes.readText(), header.readText())) }
     }
-    val steps = listOf(need, stage, plan, archive, verify, packed, check)
-    // Behind everything that the steps do themselves.
-    for (task in steps) task.configure { notesEnd(notes, model) }
+    packed.configure { notesImage(notes, model) }
+    // The last word of each step, behind everything that it does itself, with the files that somebody takes from it. The archive goes by its receipt, which has its SHA-256, a packer knows the one
+    // of its image, and the gates between them speak for themselves. The plan also says what it has declared, because it must not see the delivery.
+    val left: Map<TaskProvider<out Task>, List<File>> = mapOf(need to emptyList(), stage to stageFiles, plan to listOf(planFile), archive to listOf(work.file("archive/receipt.tsv").asFile),
+        verify to listOf(auditFile), packed to emptyList(), check to listOf(answer))
+    for ((step, files) in left) step.configure {
+        // Each by itself, so that no older image stays in its place when somebody leaves out a step between.
+        if (step != need) dependsOn(need)
+        witnessed(files, declared = step == plan)
+    }
+    val steps = left.keys
     val made = tasks.register("image-$model") {
         description = "The system image of $model with everything that was asked of it."
-        dependsOn(steps)
+        val every = steps.map { goesBy(it) }
+        val (staging, checking) = goesBy(stage) to goesBy(check)
         usesService(notes)
-        val paths = steps.map { "${project.path}:${it.name}" }
         doLast {
             val note = notes.get().of(model)
             if (!note.current) {
-                note.requireEnded(paths)
-                val stageText = delivery.file("stage.tsv").asFile.readBytes()
-                val text = note.summary(image, stageText, answer.readText())
+                every.forEach { it.requireRan() }
+                val text = note.summary(image, staging.left(stageFile), stageFile.readBytes(), checking.read(answer).decodeToString())
                 val new = work.dir("ready").asFile.also { it.mkdirs() }
                 val (file, sha256) = note.packed()
                 Files.move(file.toPath(), new.resolve(finished.name).toPath(), ATOMIC_MOVE)
                 new.resolve(summary.name).writeText(text)
-                for (name in listOf("stage.tsv", "differences.tsv")) Files.move(delivery.file(name).asFile.toPath(), new.resolve(name).toPath(), ATOMIC_MOVE)
-                new.resolve(inputs.name).writeText("ground\t${note.ground}\n" + delivery.file("files.tsv").asFile.readText() + "$finished\t$sha256\n")
+                for (own in listOf(stageFile, differencesFile)) new.resolve(own.name).writeBytes(staging.read(own))
+                new.resolve(inputs.name).writeText("ground\t${note.ground}\n" + staging.read(filesFile).decodeToString() + "$finished\t$sha256\n")
                 // Last. Until now nobody has seen an image in this place.
                 Files.move(new.toPath(), place.asFile.toPath(), ATOMIC_MOVE)
             }

@@ -5,8 +5,6 @@ import org.gradle.api.Project
 import org.gradle.api.Task
 import org.gradle.api.internal.TaskInternal
 import org.gradle.api.internal.TaskOutputsInternal
-import org.gradle.api.internal.tasks.TaskExecutionOutcome
-import org.gradle.api.internal.tasks.TaskStateInternal
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.testfixtures.ProjectBuilder
 import org.lumen.gradle.erofs.ErofsProfile
@@ -21,6 +19,9 @@ import org.lumen.gradle.erofs.paxreceipt.PaxReceiptContract
 import org.lumen.gradle.erofs.paxreceipt.PaxReceiptInputs
 import org.lumen.gradle.erofs.paxreceipt.PaxReceiptVerify
 import org.lumen.gradle.erofs.paxreceipt.registerPaxReceipt
+import org.lumen.gradle.suite.StepEnd
+import org.lumen.gradle.suite.buildWitness
+import org.lumen.gradle.suite.witnessed
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.packchain.PackChainSample
@@ -109,13 +110,27 @@ internal fun header(tar: ByteArray, at: Int, flag: Char, body: ByteArray? = null
     return header + (body?.run { copyOf((size + BLOCK - 1) / BLOCK * BLOCK) } ?: ByteArray(0))
 }
 
-/** The real tasks in one project. Their producers are placeholders whose outcome the test decides. */
+/** Every end of a step but a good one, with the words of a refusal about it. */
+internal val ENDS = listOf(null to "it was left out", StepEnd.FAILED to "it has not come to its end", StepEnd.KEPT to "Gradle has kept an earlier result")
+
+/** The real tasks in one project. Their producers are placeholders, and the test decides how each of them ends. */
 internal class Wired(
     val project: Project, val plan: TaskProvider<Task>, val audit: TaskProvider<Task>, val wire: PackWireTasks, val receipt: TaskProvider<PaxReceiptVerify>,
 ) {
-    fun finish(vararg tasks: TaskProvider<out Task>, outcome: TaskExecutionOutcome = TaskExecutionOutcome.EXECUTED) =
-        tasks.forEach { (it.get().state as TaskStateInternal).setOutcome(outcome) }
-    fun fail(task: TaskProvider<out Task>, failure: RuntimeException) = (task.get().state as TaskStateInternal).setOutcome(failure)
+    /** Lets [task] end like this by its own words: by all of its actions as Gradle runs them, by the first one alone, by the question about its key alone, or by nothing for one that was left out. */
+    fun end(task: TaskProvider<out Task>, how: StepEnd? = StepEnd.RAN) {
+        val own = task.get()
+        when (how) {
+            StepEnd.RAN -> own.actions.toList().forEach { it.execute(own) }
+            StepEnd.FAILED -> own.actions.first().execute(own)
+            StepEnd.KEPT -> check("witness" in own.inputs.properties) { "no part of its key asks the witness" }
+            null -> Unit
+        }
+        check(project.buildWitness().get().end(own.path) == how) { "${own.path} says another end than $how" }
+    }
+
+    /** As if [task] had run, for a fault that lies before it. */
+    fun pretend(task: TaskProvider<out Task>) = project.buildWitness().get().ended(task.get().path, emptyMap())
 
     val record: Path get() = wire.prepare.get().record.get().asFile.toPath()
     fun prepare() = wire.prepare.get().prepare()
@@ -188,13 +203,14 @@ internal class GatesLab(private val tables: PackChainTables, private val scratch
     /** The tasks of [d], called directly: no nested build and nothing about its up-to-date checks. [reads] are the inputs that the plan task declares. */
     fun wired(d: Delivery, model: String = d.model, plan: Path = d.plan, reads: List<Path> = emptyList()): Wired {
         val project = ProjectBuilder.builder().withProjectDir(fresh().toFile()).withGradleUserHomeDir(fresh().toFile()).build()
-        fun producer(name: String, output: Path, inputs: List<Path>) = project.tasks.register(name) {
+        fun producer(name: String, output: Path, inputs: List<Path>, files: List<Path> = listOf(output)) = project.tasks.register(name) {
             it.inputs.files(inputs)
             it.outputs.file(output)
+            it.witnessed(files.map(Path::toFile), declared = name == "plan")
         }
         val planned = producer("plan", plan, reads)
-        val metadata = producer("metadata", d.documents, emptyList())
-        val archived = producer("archive", d.archives, DOCUMENTS.map(d::document))
+        val metadata = producer("metadata", d.documents, emptyList(), (DOCUMENTS + "layout.txt").map(d::document))
+        val archived = producer("archive", d.archives, DOCUMENTS.map(d::document), listOf(d.archives.resolve("receipt.tsv")))
         fun document(name: String) = d.document(name).toFile()
         val wire = project.registerPackWire(identity(model), planned) {
             it.preparedTree.set(d.tree.toFile())
@@ -217,7 +233,8 @@ internal class GatesLab(private val tables: PackChainTables, private val scratch
         }
         return Wired(project, planned, producer("audit", d.report, emptyList()), wire, receipt).also {
             Files.createDirectories(it.record.parent)
-            it.finish(metadata, archived)
+            it.end(metadata)
+            it.end(archived)
         }
     }
 

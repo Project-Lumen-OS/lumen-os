@@ -19,14 +19,19 @@ import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.api.tasks.UntrackedTask
 import org.lumen.gradle.erofs.packwire.PackWirePlanInput
+import org.lumen.gradle.suite.AnswersFor
+import org.lumen.gradle.suite.Step
+import org.lumen.gradle.suite.goesBy
+import org.lumen.gradle.suite.witnessed
 import java.io.File
 
 /**
- * Refuses unless the metadata stage, /60 and /53 completed in this build for exactly these files, and the archive
- * is the one the current inventory requires. Has no output on purpose: a file could outlive a later refusal.
+ * Refuses unless the metadata stage, /60 and /53 ran in this build and left exactly these files, and the archive
+ * is the one the current inventory requires. Has no output on purpose: a file could outlive a later refusal. It answers for every file that it
+ * has read and accepted, the archive among them, so whoever packs the archive knows whether he has the same ones.
  */
 @UntrackedTask(because = "Read the archive and the current inputs again before every use")
-abstract class PaxReceiptVerify : DefaultTask() {
+abstract class PaxReceiptVerify : DefaultTask(), AnswersFor {
     /** Destination of the /60 task. */
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val archiveDirectory: DirectoryProperty
@@ -58,39 +63,49 @@ abstract class PaxReceiptVerify : DefaultTask() {
     /** The reference declared for /60, from that declaration and not from the receipt. */
     @get:Input @get:Optional abstract val archiveSha256: Property<String>
 
-    private var producers: List<TaskProvider<out Task>> = emptyList()
+    private var metadata: Step? = null
+    private var paxstream: Step? = null
+    private var packwire: Step? = null
+    private var accepted: Map<File, String>? = null
 
-    internal fun bindProducers(vararg tasks: TaskProvider<out Task>) {
-        producers = tasks.toList()
-        dependsOn(*tasks)
-        notCompatibleWithConfigurationCache("Reads the outcome of its producers")
+    internal fun bindSteps(metadata: TaskProvider<out Task>, paxstream: TaskProvider<out Task>, packwire: TaskProvider<out Task>) {
+        this.metadata = goesBy(metadata)
+        this.paxstream = goesBy(paxstream)
+        this.packwire = goesBy(packwire)
     }
 
     @TaskAction
     fun verify() {
-        check(producers.size == 3) { "Use registerPaxReceipt" }
-        val (metadata, paxstream, packwire) = producers.map { it.get() }
-        fun files(vararg properties: RegularFileProperty) = properties.map { it.get().asFile }
+        accepted = null
+        val (metadata, paxstream, packwire) = listOf(metadata, paxstream, packwire).map { checkNotNull(it) { "Use registerPaxReceipt" } }
+        // An excluded or disabled step leaves the files of an earlier build in place, which may agree with each other.
+        for (step in listOf(metadata, paxstream, packwire)) step.requireRan()
         val directory = archiveDirectory.get().asFile
-        metadata.requireProducer(files(inventory, declarations, fsConfig, fileContexts, layoutRecord), emptyList())
-        paxstream.requireProducer(listOf(PaxReceiptContract.ARCHIVE, PaxReceiptContract.RECEIPT).map(directory::resolve),
-            files(inventory, declarations, fsConfig, fileContexts))
-        packwire.requireProducer(files(packwireRecord), files(fsConfig, fileContexts, layoutRecord))
-
         fun path(property: RegularFileProperty) = property.get().asFile.toPath()
         val binding = PaxReceiptContract.verify(directory.toPath(), PaxReceiptInputs(
             path(inventory), path(declarations), path(fsConfig), path(fileContexts), path(layoutRecord),
             plan.current(layoutRecord), path(packwireRecord),
             modelId.get(), epochSeconds.get(), archiveSha256.orNull))
+        // What was read just now is what each step has left in this build. The archive goes by its receipt, which names its SHA-256 and those of the four documents that it was made of, and the
+        // packwire record names those of the metadata. Both were compared above.
+        fun Step.hasLeft(file: File) = requireLeft(file, binding.read.getValue(file.toPath()))
+        for (document in listOf(inventory, declarations, fsConfig, fileContexts, layoutRecord)) metadata.hasLeft(document.get().asFile)
+        paxstream.hasLeft(directory.resolve(PaxReceiptContract.RECEIPT))
+        packwire.hasLeft(packwireRecord.get().asFile)
+        plan.requireLeft(binding.read.getValue(path(plan.record)))
+        accepted = binding.read.mapKeys { (file, _) -> file.toFile() }
         logger.lifecycle("PAXRECEIPT model=${modelId.get()} layout=${binding.layoutId} entries=${binding.entries} " +
             "size=${binding.archiveSize} archive=${binding.archiveSha256} approval=none")
     }
+
+    override fun answersFor(): Map<File, String> = accepted.orEmpty()
 }
 
 /**
  * Registers paxReceiptVerify_<model>. [metadata] writes the inventory, the declarations, both metadata files and the
  * layout record of this model, [paxstream] is its /60 task and [packwire] its packwirePrepare. [plan] writes the approved
- * plan of the model as its only output and runs without the other three. [chain] stands before the model in the name, as in registerPackWire.
+ * plan of the model as its only output and runs without the other three. Each of them is [witnessed] with these files, [paxstream] with its receipt, and [plan] also with what it has declared.
+ * [chain] stands before the model in the name, as in registerPackWire.
  */
 fun Project.registerPaxReceipt(
     modelId: String, plan: TaskProvider<out Task>,
@@ -102,29 +117,18 @@ fun Project.registerPaxReceipt(
         it.description = "Check that the PAX archive of $modelId belongs to the current inventory, not an approval"
         it.modelId.set(modelId)
         it.modelId.disallowChanges()
-        it.plan.bind(plan, layout)
-        it.bindProducers(metadata, paxstream, packwire)
+        it.plan.bind(it, plan)
+        it.bindSteps(metadata, paxstream, packwire)
         configure.execute(it)
+        it.witnessed()
     }
 
-/** For whatever reads the archive next: runs after the check and refuses when the check was excluded or skipped. */
-fun Task.requirePaxReceipt(receipt: TaskProvider<PaxReceiptVerify>) {
-    dependsOn(receipt)
-    notCompatibleWithConfigurationCache("Reads the outcome of the receipt check")
+/** For whatever reads the archive next: runs after the check and refuses when the check was excluded or skipped. A dependency alone is not enough for that. */
+fun Task.requirePaxReceipt(receipt: TaskProvider<PaxReceiptVerify>): Step {
+    val step = goesBy(receipt)
     // Not a lambda: Gradle cannot track the implementation of a Java lambda.
     doFirst(object : Action<Task> {
-        override fun execute(task: Task) = receipt.get().requireCompleted()
+        override fun execute(task: Task) = step.requireRan()
     })
-}
-
-private fun Task.requireCompleted() = check(
-    state.executed && state.failure == null && (!state.skipped || state.upToDate || state.skipMessage == "FROM-CACHE")
-) { "$path did not complete in this build: ${state.skipMessage ?: "not executed"}" }
-
-/** A dependency alone is not enough: an excluded or disabled task leaves the files of an earlier build in place. */
-private fun Task.requireProducer(produced: List<File>, used: List<File>) {
-    requireCompleted()
-    val declared = outputs.files.files
-    check(produced.all { file -> declared.any(file::startsWith) }) { "$path is not the producer of the checked files" }
-    check(used.all(inputs.files::contains)) { "$path was not run for the current documents" }
+    return step
 }

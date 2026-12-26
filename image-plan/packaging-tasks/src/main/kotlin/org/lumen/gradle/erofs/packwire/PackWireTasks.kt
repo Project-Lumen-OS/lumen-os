@@ -21,11 +21,14 @@ import org.gradle.api.tasks.UntrackedTask
 import org.lumen.gradle.erofs.ErofsProfile
 import org.lumen.gradle.erofs.PreparedErofsIdentity
 import org.lumen.gradle.erofs.declarePreparedErofsIdentity
+import org.lumen.gradle.suite.AnswersFor
+import org.lumen.gradle.suite.witnessed
+import java.io.File
 import java.nio.file.Files
 import java.nio.file.StandardOpenOption.CREATE_NEW
 
-/** Inputs common to the record and the refusal. Runs no executable and grants nothing. */
-abstract class PackWireTask : DefaultTask() {
+/** Inputs common to the record and the refusal. Runs no executable and grants nothing. Both answer for the record that they have written or held to the inputs. */
+abstract class PackWireTask : DefaultTask(), AnswersFor {
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE)
     abstract val preparedTree: DirectoryProperty
     @get:InputFile @get:PathSensitive(PathSensitivity.NONE)
@@ -46,19 +49,26 @@ abstract class PackWireTask : DefaultTask() {
     @get:Input val treeCensus: String get() = packWireCensus(preparedTree.get().asFile.toPath())
 
     private var identity: PreparedErofsIdentity? = null
+    private var answers: Map<File, String>? = null
 
     internal fun bindIdentity(value: PreparedErofsIdentity, planned: TaskProvider<out Task>) {
         identity = value
         inputs.declarePreparedErofsIdentity(value)
-        plan.bind(planned, project.layout)
-        notCompatibleWithConfigurationCache("Reads the outcome of the plan task")
+        plan.bind(this, planned)
     }
 
-    internal fun bindInputs() = PackWireSource(
-        preparedTree.get().asFile.toPath(), fsConfig.get().asFile.toPath(), fileContexts.get().asFile.toPath(),
-        layoutRecord.get().asFile.toPath(), plan.current(layoutRecord), checkNotNull(identity) { "Use registerPackWire" },
-        profile.get(), mkfsSha256.get(), fsckSha256.get(),
-    ).bind()
+    internal fun bindInputs(): PackWireBinding {
+        answers = null
+        return PackWireSource(
+            preparedTree.get().asFile.toPath(), fsConfig.get().asFile.toPath(), fileContexts.get().asFile.toPath(),
+            layoutRecord.get().asFile.toPath(), plan.current(layoutRecord), checkNotNull(identity) { "Use registerPackWire" },
+            profile.get(), mkfsSha256.get(), fsckSha256.get(),
+        ).bind().also { plan.requireLeft(it.planSha256) }
+    }
+
+    /** [text] is what stands in [record]. */
+    internal fun answer(record: RegularFileProperty, text: String) { answers = mapOf(record.get().asFile to sha256(text.toByteArray())) }
+    override fun answersFor(): Map<File, String> = answers.orEmpty()
 }
 
 /**
@@ -75,7 +85,9 @@ abstract class PackWirePrepare : PackWireTask() {
         val file = record.get().asFile.toPath()
         // A refused run must not leave the record of an earlier one.
         Files.deleteIfExists(file)
-        Files.writeString(file, bindInputs().render(), CREATE_NEW)
+        val text = bindInputs().render()
+        Files.writeString(file, text, CREATE_NEW)
+        answer(record, text)
     }
 }
 
@@ -87,8 +99,10 @@ abstract class PackWireRequireMetadata : PackWireTask() {
     @TaskAction
     fun requireMetadata() {
         val binding = bindInputs()
-        require(Files.readString(record.get().asFile.toPath()) == binding.render()) { "Stale packwire record" }
+        val text = binding.render()
+        require(Files.readString(record.get().asFile.toPath()) == text) { "Stale packwire record" }
         binding.requireNoLoss()
+        answer(record, text)
     }
 }
 
@@ -100,7 +114,7 @@ class PackWireTasks internal constructor(
 
 /**
  * Registers packwirePrepare_<model> and packwireRequireMetadata_<model> from one declaration. [plan] writes the approved
- * plan of the same model as its only output and runs without the delivery. [chain] stands before the model in every name, for a
+ * plan of the same model as its only output, is [witnessed] with what it has declared, and runs without the delivery. [chain] stands before the model in every name, for a
  * second delivery of a model in the same build.
  */
 fun Project.registerPackWire(
@@ -114,6 +128,7 @@ fun Project.registerPackWire(
         it.bindIdentity(identity, plan)
         configure.execute(it)
         it.record.set(layout.buildDirectory.file("packwire/$chain$model.txt"))
+        it.witnessed()
     }
     val requireMetadata = tasks.register("packwireRequireMetadata_$suffix", PackWireRequireMetadata::class.java) {
         it.group = "verification"
@@ -121,6 +136,7 @@ fun Project.registerPackWire(
         it.bindIdentity(identity, plan)
         configure.execute(it)
         it.record.set(prepare.flatMap { task -> task.record })
+        it.witnessed()
     }
     return PackWireTasks(identity, prepare, requireMetadata)
 }

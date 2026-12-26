@@ -6,11 +6,13 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
 import java.nio.file.attribute.PosixFilePermissions
-import org.gradle.api.internal.tasks.TaskExecutionOutcome
+import org.gradle.api.Task
+import org.gradle.api.tasks.TaskProvider
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 import org.lumen.gradle.erofs.paxhandover.PaxHandoverInputs
 import org.lumen.gradle.erofs.paxhandover.bindPaxHandover
+import org.lumen.gradle.suite.StepEnd
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
@@ -43,12 +45,14 @@ private const val COMMON_BASE = "NEUTRAL BASE OF TWO VERSIONS\n"
 private const val OTHER_PLAN = "Approved plan belongs to another model"
 private const val INVALID_PLAN = "Invalid approved plan"
 private const val NO_PLAN = "Approved plan is missing or linked"
-private const val FROM_DELIVERY = ":plan takes the plan from the delivery"
-private const val NOT_AUDITED = ":audit did not complete in this build, the tree may be laid out for another root"
+private const val FROM_DELIVERY = "BLOCKED: :plan takes what it should know by itself from layout.txt"
 private const val OTHER_ARCHIVE = ":audit did not accept this archive for the requested root"
 
 private fun unplanned(field: String, model: String) = "Layout record '$field' does not follow from the approved plan of $model"
-private fun notPlanned(outcome: String) = ":plan did not calculate the plan in this build: $outcome"
+/** [how] is one of [ENDS]. */
+private fun notRun(task: String, how: String, danger: String = "") = "BLOCKED: :$task did not run in this build, $how$danger"
+private fun notPlanned(how: String) = notRun("plan", how, ". The plans of two versions have the same size, so an earlier one could pass for this one")
+private fun notAudited(how: String) = notRun("audit", how, ". The tree may be laid out for another root")
 
 private fun value(file: Path, name: String) = Files.readAllLines(file).single { it.startsWith("$name=") }.substringAfter('=')
 
@@ -120,31 +124,26 @@ private fun GatesLab.audit(d: Delivery, requested: TreeBindRoot, archives: Path 
     report.requireExact()
 }
 
-/** A consumer behind all gates. Only the outcome of the audit is still open. */
-private fun GatesLab.consumer(d: Delivery): Pair<Wired, PaxHandoverInputs> {
+/** A consumer behind all gates, which have really run. Only the end of the audit is still open, and with [gate] also that of another one, which came to this [end]. */
+private fun GatesLab.consumer(d: Delivery, gate: (Wired) -> TaskProvider<out Task>? = { null }, end: StepEnd? = null): Pair<Wired, PaxHandoverInputs> {
     val tasks = wired(d)
-    tasks.finish(tasks.plan)
-    tasks.prepare()
-    tasks.finish(tasks.wire.prepare)
-    tasks.receipt.get().verify()
-    // The neutral profile never passes this gate for real. Only its outcome is assumed here, not its answer.
-    tasks.finish(tasks.wire.requireMetadata, tasks.receipt)
+    for (task in listOf(tasks.plan, tasks.wire.prepare, tasks.wire.requireMetadata, tasks.receipt)) tasks.end(task, if (task === gate(tasks)) end else StepEnd.RAN)
     val handover = tasks.project.objects.newInstance(PaxHandoverInputs::class.java)
     val consumer = tasks.project.tasks.register("consumer").get()
     consumer.bindPaxHandover(handover, tasks.wire, tasks.receipt, tasks.audit)
     check(tasks.audit.get() in consumer.taskDependencies.getDependencies(consumer)) { "the consumer does not wait for the audit" }
-    check(d.plan.toFile() in handover.documents.files) { "the plan is no input of the consumer" }
-    check(d.report.toFile() in handover.documents.files) { "the report of the audit is no input of the consumer" }
+    check(handover.plan.get().asFile == d.plan.toFile()) { "the plan is no input of the consumer" }
+    check(handover.report.get().asFile == d.report.toFile()) { "the report of the audit is no input of the consumer" }
     return tasks to handover
 }
 
 /** Every action that reads the plan has to stop, and none may leave a record behind. */
 private fun GatesLab.tasksRefuse(reason: String, tasks: Wired) {
-    tasks.finish(tasks.wire.prepare)
-    refused(reason) { tasks.prepare() }
+    refused(reason) { tasks.end(tasks.wire.prepare) }
     check(Files.notExists(tasks.record)) { "a refused run left a record" }
-    refused(reason) { tasks.requireMetadata() }
-    refused(reason) { tasks.receipt.get().verify() }
+    tasks.pretend(tasks.wire.prepare)
+    refused(reason) { tasks.end(tasks.wire.requireMetadata) }
+    refused(reason) { tasks.end(tasks.receipt) }
 }
 
 private fun chainOf(lab: GatesLab, model: String) = lab.deliver(model)
@@ -256,26 +255,19 @@ class PairGatesTest {
 
     @Test fun tasks(): Unit = lab.run {
         val own = deliver(FIRST)
-        val sound = wired(own)
-        // The file of an earlier build is still there when the task was excluded, disabled or found nothing to do.
-        tasksRefuse(notPlanned("not completed"), sound)
-        for ((outcome, text) in listOf(TaskExecutionOutcome.UP_TO_DATE to "UP-TO-DATE", TaskExecutionOutcome.FROM_CACHE to "FROM-CACHE",
-            TaskExecutionOutcome.SKIPPED to "SKIPPED")) {
-            tasksRefuse(notPlanned(text), wired(own).also { it.finish(it.plan, outcome = outcome) })
-        }
-        sound.finish(sound.plan)
-        sound.prepare()
-        sound.receipt.get().verify()
+        // The file of an earlier build is still there when the step was left out, failed or found nothing to do.
+        for ((end, how) in ENDS) tasksRefuse(notPlanned(how), wired(own).also { it.end(it.plan, end) })
+        wired(own).run { for (task in listOf(plan, wire.prepare, wire.requireMetadata, receipt)) end(task) }
 
         for (reads in listOf(own.layout, own.documents, own.root)) {
-            tasksRefuse(FROM_DELIVERY, wired(own, reads = listOf(reads)).also { it.finish(it.plan) })
+            tasksRefuse(FROM_DELIVERY, wired(own, reads = listOf(reads)).also { it.end(it.plan) })
         }
-        tasksRefuse(FROM_DELIVERY, wired(own, plan = own.layout).also { it.finish(it.plan) })
+        tasksRefuse(FROM_DELIVERY, wired(own, plan = own.layout).also { it.end(it.plan) })
 
         val other = deliver(SECOND)
         accept(other)
         rename(other, own.model)
-        tasksRefuse(unplanned("layoutId", own.model), wired(other, own.model, own.plan).also { it.finish(it.plan) })
+        tasksRefuse(unplanned("layoutId", own.model), wired(other, own.model, own.plan).also { it.end(it.plan) })
     }
 
     @Test fun handover(): Unit = lab.run {
@@ -284,7 +276,7 @@ class PairGatesTest {
         accept(other)
         val (tasks, handover) = consumer(own)
         audit(own, TreeBindRoot.PARTITION)
-        tasks.finish(tasks.audit)
+        tasks.end(tasks.audit)
         val stage = fresh()
         check(handover.open(stage).layoutId == layout(FIRST).identity)
         check(Files.readAllBytes(stage.resolve("pax/plan.txt")).contentEquals(Files.readAllBytes(own.plan)))
@@ -292,6 +284,28 @@ class PairGatesTest {
         rename(other, own.model)
         for ((to, from) in places(own, other)) Files.write(to, Files.readAllBytes(from))
         refused(unplanned("layoutId", own.model)) { handover.open(fresh()) }
+    }
+
+    // The same model, plan and root, with one other mode in the tree: the complete delivery of another build, which agrees with itself, its record and its audit. Only the digests of the steps of this build tell it apart.
+    @Test fun anotherBuild(): Unit = lab.run {
+        val own = deliver(FIRST)
+        val later = deliver(FIRST) { path, node -> if (path == "etc/neutral.conf") node.copy(attributes = node.attributes.copy(mode = "0600")) else node }
+        fun audited(d: Delivery) = d.sample.check(d.sample.audit(d.root), d.archives).also { it.requireExact() }.let { Files.write(d.report, listOf(it.summary()) + it.rows()) }
+        for (d in listOf(own, later)) audited(d)
+        val (tasks, handover) = consumer(own)
+        tasks.end(tasks.audit)
+        handover.open(fresh())
+        // Every file alone is found by what it says. All of them together say nothing that is wrong.
+        val places = places(own, later) + (tasks.record to later.record) + (own.report to later.report)
+        for ((to, from) in places) Files.write(to, Files.readAllBytes(from))
+        refused("BLOCKED: declarations.tsv is not as :paxReceiptVerify_$FIRST left it in this build") { handover.open(fresh()) }
+        // The same before the receipt check: what it finds agrees with itself, and no step of this build has left it.
+        val early = deliver(FIRST)
+        val steps = wired(early)
+        for (task in listOf(steps.plan, steps.wire.prepare)) steps.end(task)
+        for ((to, from) in places(early, later)) Files.write(to, Files.readAllBytes(from))
+        Files.writeString(steps.record, wire(early).render())
+        refused("BLOCKED: declarations.tsv is not as :metadata left it in this build") { steps.end(steps.receipt) }
     }
 
     // One model laid out for both roots of the system directory. Their plan is the same file, so everything before the
@@ -309,31 +323,32 @@ class PairGatesTest {
             val failure = runCatching { audit(other, requested) }.exceptionOrNull()
             check(failure is PrepackTreeAudit.Mismatch && Files.notExists(other.report)) { "expected a refused tree, got $failure" }
             println("  REFUSED ${failure.message}")
-            misled.fail(misled.audit, failure)
+            misled.end(misled.audit, StepEnd.FAILED)
             check(!misled.reusable) { "a result was reused after a refused audit" }
-            refused(NOT_AUDITED) { foreign.open(fresh()) }
+            refused(notAudited("it has not come to its end")) { foreign.open(fresh()) }
 
-            // A report alone, excluded, disabled and reused audits: none of them looked at the tree in this build.
-            val (tasks, handover) = consumer(own)
+            // A report alone: an audit that was left out, that failed, or whose result was kept has not looked at the tree in this build.
             audit(own, requested)
-            check(!tasks.reusable) { "a result was reused without an audit" }
-            refused(NOT_AUDITED) { handover.open(fresh()) }
-            for (outcome in listOf(TaskExecutionOutcome.SKIPPED, TaskExecutionOutcome.UP_TO_DATE, TaskExecutionOutcome.FROM_CACHE)) {
-                tasks.finish(tasks.audit, outcome = outcome)
-                check(!tasks.reusable) { "a result was reused after an audit that was $outcome" }
-                refused(NOT_AUDITED) { handover.open(fresh()) }
+            for ((end, how) in ENDS) {
+                val (blind, closed) = consumer(own)
+                blind.end(blind.audit, end)
+                check(!blind.reusable) { "a result was reused after an audit: $how" }
+                refused(notAudited(how)) { closed.open(fresh()) }
             }
-            tasks.finish(tasks.audit)
-            check(tasks.reusable) { "an audited result is never reused" }
             // The same for the two other gates, although every input of the consumer is as before.
-            for (gate in listOf(tasks.wire.requireMetadata, tasks.receipt)) {
-                for (outcome in listOf(TaskExecutionOutcome.SKIPPED, TaskExecutionOutcome.UP_TO_DATE, TaskExecutionOutcome.FROM_CACHE)) {
-                    tasks.finish(gate, outcome = outcome)
-                    check(!tasks.reusable) { "a result was reused after ${gate.name} was $outcome" }
+            for ((end, how) in ENDS) {
+                val (unproven, one) = consumer(own, { it.wire.requireMetadata }, end)
+                val (unchecked, two) = consumer(own, { it.receipt }, end)
+                for (tasks in listOf(unproven, unchecked)) {
+                    tasks.end(tasks.audit)
+                    check(!tasks.reusable) { "a result was reused without a gate: $how" }
                 }
-                tasks.finish(gate)
-                check(tasks.reusable) { "a result is not reused after ${gate.name} has run" }
+                refused(notRun("packwireRequireMetadata_${own.model}", how, ". The profile may lose Android metadata")) { one.open(fresh()) }
+                refused(notRun("paxReceiptVerify_${own.model}", how)) { two.open(fresh()) }
             }
+            val (tasks, handover) = consumer(own)
+            tasks.end(tasks.audit)
+            check(tasks.reusable) { "an audited result is never reused" }
             fun accepted() {
                 val opened = handover.open(fresh())
                 check(Files.readAllBytes(opened.archive).contentEquals(own.tar()) && opened.archiveSha256 == digest(own.tar()))

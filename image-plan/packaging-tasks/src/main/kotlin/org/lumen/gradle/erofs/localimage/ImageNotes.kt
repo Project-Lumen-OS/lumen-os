@@ -20,8 +20,8 @@ import org.lumen.imageplan.imageanswers.AnswerRow
 // What the actions of gradle/images.gradle.kts need at their time. An action that calls a function of its script keeps the whole script, and no configuration cache can write that down.
 
 /**
- * What the steps of the images tell each other in one build. Two actions share no variable once they come out of a configuration cache, but both can ask here. It ends with the build,
- * so nothing of an earlier one is in it.
+ * What the steps of the images tell each other in one build beside the files that they leave: for these there is BuildWitness. Two actions share no variable once they come out of a
+ * configuration cache, but both can ask here. It ends with the build, so nothing of an earlier one is in it.
  */
 abstract class ImageNotes : BuildService<BuildServiceParameters.None> {
     @get:Inject protected abstract val storage: FileSystemOperations
@@ -37,25 +37,15 @@ abstract class ImageNotes : BuildService<BuildServiceParameters.None> {
 
 /** The notes about the image of one model. */
 class ImageNote internal constructor() {
+    /** When this build has turned to the image, in seconds. */
+    @Volatile var began = 0L
     /** Whether the image that is there is still the one of these inputs. */
     @Volatile var current = false
     /** The digest of the ground of this image, once it is known that it has to be made. */
     @Volatile var ground: String? = null
-    /** The digest that stage.tsv had at the end of the stage of this build. */
-    @Volatile var staged: String? = null
     /** What came of it, for the last lines of the build. */
     @Volatile var outcome: String? = null
     @Volatile private var packed: Any? = null
-    private val ended = ConcurrentHashMap.newKeySet<String>()
-
-    internal fun ended(step: String) {
-        ended += step
-    }
-
-    /** A dependency alone is not enough: an excluded step leaves no trace here. [steps] are the paths of the tasks. */
-    fun requireEnded(steps: List<String>) {
-        for (step in steps) check(step in ended) { "BLOCKED: $step did not run in this build" }
-    }
 
     internal fun packed(published: Any) {
         packed = published
@@ -74,27 +64,21 @@ class ImageNote internal constructor() {
     fun report(image: LocalImage, nodes: String, header: String): String =
         if (image.ext4) image.report(published() as PaxExt4Published, nodes, header) else image.report(published() as PaxErofsPublished, nodes, header)
 
-    /** See [LocalImage.summary]. */
-    fun summary(image: LocalImage, stage: ByteArray, report: String): String =
+    /** See [LocalImage.summary]. [staged] is the SHA-256 that stage.tsv had when the stage was done with it, null if there was none in this build. */
+    fun summary(image: LocalImage, staged: String?, stage: ByteArray, report: String): String =
         if (image.ext4) image.summary(published() as PaxExt4Published, staged, stage, report) else image.summary(published() as PaxErofsPublished, staged, stage, report)
 }
 
-/**
- * Notes for [model] that this task ran in this build and came to a good end, and which image it packed. It is the last action, and Gradle waits for a worker before the next action begins.
- * One that is excluded, disabled or passed over has no action.
- */
-fun Task.notesEnd(notes: Provider<ImageNotes>, model: String) {
+/** Notes for [model] what this packer says about its image, for the answers about it. A packer that is left out notes nothing. Gradle waits for a worker before the next action begins. */
+fun Task.notesImage(notes: Provider<ImageNotes>, model: String) {
     usesService(notes)
     // Not a lambda: Gradle cannot track the implementation of a Java lambda.
     doLast(object : Action<Task> {
-        override fun execute(task: Task) {
-            val note = notes.get().of(model)
-            when (task) {
-                is PaxErofsPack -> note.packed(task.packed())
-                is PaxExt4Pack -> note.packed(task.packed())
-            }
-            note.ended(task.path)
-        }
+        override fun execute(task: Task) = notes.get().of(model).packed(when (task) {
+            is PaxErofsPack -> task.packed()
+            is PaxExt4Pack -> task.packed()
+            else -> error("BLOCKED: ${task.path} packs no image")
+        })
     })
 }
 

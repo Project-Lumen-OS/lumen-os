@@ -59,7 +59,7 @@ private fun retype(tar: ByteArray, at: Int, flag: Char, content: ByteArray? = nu
 }
 
 /** The tasks with a record that is current. */
-private fun GatesLab.prepared(d: Delivery): Wired = wired(d).also { it.finish(it.plan); it.prepare() }
+private fun GatesLab.prepared(d: Delivery): Wired = wired(d).also { it.end(it.plan); it.prepare() }
 
 class LinkGatesTest {
     @TempDir lateinit var scratch: Path

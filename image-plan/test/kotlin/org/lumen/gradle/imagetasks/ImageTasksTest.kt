@@ -13,13 +13,16 @@ import org.lumen.gradle.erofs.requirePrograms
 import org.lumen.imageplan.Here
 
 // The tasks of images.gradle.kts as that script connects them, in whole nested builds of a NeutralCheckout with the pinned programs. packInputsTest and paxProfileTest hold the classes
-// behind them and cannot notice a fault in the script: what runs again and what does not, what a refused image leaves, and whether a step can be left out.
+// behind them and cannot notice a fault in the script: what runs again and what does not, what a refused image leaves, and whether a step can be left out. Every build has the configuration
+// cache on, which fails on a task that keeps its script, the project or another task, and the same words again go by the configuration that is kept.
 private const val BUILD_ID = "202612170949"
 private val MODELS = NeutralCheckout.MODELS
 private val steps = listOf("Need", "Stage", "Archive", "Plan", "Verify", "Pack", "Check")
 
 private class Build(val ok: Boolean, val output: String, val tasks: Map<String, TaskOutcome>) {
     fun ran(task: String) = tasks[task] == TaskOutcome.SUCCESS
+    /** Whether Gradle has taken the configuration of an earlier build. */
+    val kept get() = "Reusing configuration cache." in output
     fun requireOk() = check(ok) { output }
     /** Only [task] failed, and for this [reason]. */
     fun requireFailure(task: String, reason: String) {
@@ -52,7 +55,7 @@ private class Lab(private val scratch: Path) {
         val given = mapOf("lumenApps" to "${checkout.packages}", "buildId" to BUILD_ID) + change
         // Gradle takes this word once. One worker, unless the case is about more.
         val workers = if (arguments.any { it.startsWith("--max-workers=") }) emptyList() else listOf("--max-workers=1")
-        val all = listOf("--offline", "--no-build-cache", "--no-configuration-cache", "--console=plain", "--no-watch-fs") + workers +
+        val all = listOf("--offline", "--no-build-cache", "--configuration-cache", "--console=plain", "--no-watch-fs") + workers +
             given.filterValues { it != null }.map { (name, value) -> "-P$name=$value" } + arguments.map { if (it.startsWith("-")) it else ":image-plan:$it" }
         val result = try {
             GradleRunner.create().withProjectDir(checkout.root.toFile()).withGradleInstallation(Given.distribution.toFile()).withTestKitDir(home.toFile()).withArguments(all).run()
@@ -104,13 +107,15 @@ class ImageTasksTest {
         val first = MODELS.map(::requireImage)
         both().run {
             requireOk()
+            check(kept) { "the same build is configured again\n$output" }
             for (model in MODELS) check(steps.none { it != "Need" && ran("image$it-$model") } && "IMAGE $model is unchanged" in output) { "$tasks\n$output" }
         }
         check(MODELS.map(::requireImage) == first)
         // A package of one of them, a file of the layer that both have, then the same bytes as in the beginning.
         val (own, other) = MODELS.map { checkout.taken.getValue(it) }.let { (one, two) -> one.first { it !in two } to MODELS[1] }
         checkout.pack(own, "second")
-        both().run { requireOk(); check(ran("imageStage-${MODELS[0]}") && !ran("imageStage-$other") && "IMAGE $other is unchanged" in output && "is made, because ${checkout.packages.resolve("$own.apk")} is another one" in output) { output } }
+        // A change of a package is none of the configuration. The steps run out of the kept one, and find it.
+        both().run { requireOk(); check(kept && ran("imageStage-${MODELS[0]}") && !ran("imageStage-$other") && "IMAGE $other is unchanged" in output && "is made, because ${checkout.packages.resolve("$own.apk")} is another one" in output) { output } }
         val second = MODELS.map(::requireImage)
         check(second[0] != first[0] && second[1] == first[1])
         checkout.place("neutral/conf.txt", "another line of a layer\n")
@@ -176,16 +181,26 @@ class ImageTasksTest {
         }
     }
 
-    // A step that somebody leaves out is missed by name, and there is no image.
+    // A step that somebody leaves out is missed, by its name where the next one asks for its word, and there is no image. The files of an earlier build are gone in some of these cases, and then Gradle misses them first.
     @Test fun excluded(): Unit = lab.run {
         val model = MODELS[0]
-        for ((step, task, reason) in listOf(Triple("imageNeed", "image", "BLOCKED: :image-plan:imageNeed-$model did not run in this build"), Triple("imagePlan", "packwirePrepare_image", null), Triple("imageVerify", "imagePack", null),
-            Triple("imageCheck", "image", "BLOCKED: :image-plan:imageCheck-$model did not run in this build"))) {
+        fun left(step: String) = "BLOCKED: :image-plan:$step did not run in this build, it was left out"
+        val steps = listOf(Triple("imageNeed-$model", "image-$model", left("imageNeed-$model")), Triple("imageStage-$model", "imageArchive-$model", null), Triple("imageArchive-$model", "paxReceiptVerify_image_$model", null),
+            Triple("imagePlan-$model", "packwirePrepare_image_$model", null), Triple("packwirePrepare_image_$model", "paxReceiptVerify_image_$model", left("packwirePrepare_image_$model")),
+            Triple("paxReceiptVerify_image_$model", "imageVerify-$model", left("paxReceiptVerify_image_$model")), Triple("imageVerify-$model", "imagePack-$model", null),
+            Triple("packwireRequireMetadata_image_$model", "imagePack-$model", left("packwireRequireMetadata_image_$model") + ". The profile may lose Android metadata"),
+            Triple("imagePack-$model", "imageCheck-$model", "BLOCKED: no image was packed in this build"), Triple("imageCheck-$model", "image-$model", left("imageCheck-$model")))
+        // With all of its steps there is an image, and what they leave beside it is there when one of them is missing.
+        build("image", "-Pmodel=g0111").requireOk()
+        for ((step, task, reason) in steps) {
             checkout.place("neutral/conf.txt", "a line without $step\n")
-            val build = build("image", "-Pmodel=g0111", "-x", "$step-$model")
-            check(!build.ok && build.tasks.filterValues { it == TaskOutcome.FAILED }.keys.single().startsWith(task) && (reason == null || reason in build.output)) { "$step\n${build.output}" }
-            println("  REFUSED without $step: ${build.tasks.filterValues { it == TaskOutcome.FAILED }.keys}")
-            requireNone(model)
+            // A step that is left out stays left out in the configuration that Gradle keeps, and is missed again.
+            for (again in listOf(false, true)) if (!again || reason != null) {
+                val build = build("image", "-Pmodel=g0111", "-x", step)
+                check(!build.ok && build.kept == again && build.tasks.filterValues { it == TaskOutcome.FAILED }.keys == setOf(task) && (reason == null || reason in build.output)) { "$step kept=${build.kept}\n${build.output}" }
+                requireNone(model)
+            }
+            println("  REFUSED without $step: $task")
         }
     }
 
