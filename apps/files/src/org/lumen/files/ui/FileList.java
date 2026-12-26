@@ -22,6 +22,8 @@ final class FileList {
     private final LinearLayout mRows;
     /** A place was picked: its rows take the focus once they are read. */
     private boolean mWaits;
+    /** The row that had the focus last, by its name. */
+    private String mLast;
     /** The list scrolls inside its own box: rows below it never run under the bottom line (the ring keeps its 8 px). */
     final FrameLayout view;
 
@@ -74,6 +76,25 @@ final class FileList {
 
     boolean holds() {
         return mScroll.isFocused();
+    }
+
+    /** {@code f} has the focus now. */
+    void passed(View f) {
+        if (f.getTag(R.id.files_name) instanceof String && contains(f)) mLast = (String) f.getTag(R.id.files_name);
+    }
+
+    /** The name of the row that had the focus last, null for none. */
+    String last() {
+        return mLast;
+    }
+
+    /** The row that had the focus last, else the first one; null for none. */
+    View back() {
+        for (int i = 0; i < mRows.getChildCount(); i++) {
+            View r = mRows.getChildAt(i);
+            if (mLast != null && mLast.equals(r.getTag(R.id.files_name))) return r;
+        }
+        return first();
     }
 
     /** The first row that takes the focus, null for none. */

@@ -249,8 +249,8 @@ public class FilesActivity extends Activity {
         mPath.show(mBrowser);
         if (mBrowser.nav.top() == null) return;
         List<View> rows = rows();
-        mBottom.show(mBrowser);
-        mList.show(rows, focus, mBrowser.loading, mSheet.shown() || mCard.shown(), mStrip);
+        boolean orphan = mBottom.show(mBrowser, mList);
+        mList.show(rows, focus == null && orphan ? mList.last() : focus, mBrowser.loading, mSheet.shown() || mCard.shown(), mStrip);
     }
 
     private List<View> rows() {
@@ -486,9 +486,17 @@ public class FilesActivity extends Activity {
 
         @Override
         public void dropClip() {
-            mBrowser.clip = null;
-            mBottom.show(mBrowser);
+            FilesActivity.this.dropClip();
         }
+    }
+
+    private void dropClip() {
+        mBrowser.clip = null;
+        showBottom();
+    }
+
+    private void showBottom() {
+        if (mBottom.show(mBrowser, mList)) mKeys.focusLastRow();
     }
 
     /** A job is over: it is said how, and the place is read anew. */
@@ -498,7 +506,7 @@ public class FilesActivity extends Activity {
         mBrowser.picked.clear();
         findDrives(() -> { });
         if (mBrowser.nav.top() != null && !mBrowser.at(LocKind.NETWORK)) mBrowser.load(end.focus);
-        else mBottom.show(mBrowser);
+        else showBottom();
     }
 
     // ------------------------------------------------------------------ keys
@@ -514,8 +522,7 @@ public class FilesActivity extends Activity {
         @Override
         public void back() {
             if (mBrowser.clip != null) {
-                mBrowser.clip = null;
-                mBottom.show(mBrowser);
+                dropClip();
             } else if (!mBrowser.picked.empty()) {
                 mBrowser.picked.clear();
                 show(focusedRow());

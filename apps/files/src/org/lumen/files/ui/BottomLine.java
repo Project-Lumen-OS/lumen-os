@@ -3,6 +3,7 @@ package org.lumen.files.ui;
 
 import android.content.Context;
 import android.view.Gravity;
+import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -47,11 +48,26 @@ final class BottomLine {
         view.addView(mHint, new LinearLayout.LayoutParams(0, -2, 1f));
     }
 
-    void show(Browser b) {
+    /**
+     * The buttons for what is picked or waits now. The one that was pressed keeps the focus while it is still there; when it is gone
+     * the answer is true, and the {@code list} holds the focus for one of its rows.
+     */
+    boolean show(Browser b, FileList list) {
+        View f = view.findFocus();
+        CharSequence had = f == null ? null : Pills.label((Box) f).getText();
+        if (f != null) list.hold();
         while (view.getChildCount() > 1) view.removeViewAt(1);
         if (b.clip != null) clip(b);
         else if (!b.picked.empty()) picked(b);
         else mHint.setText(b.at(LocKind.NETWORK) ? R.string.net_hint : R.string.files_hint);
+        for (int i = 1; had != null && i < view.getChildCount(); i++) {
+            Box pill = (Box) view.getChildAt(i);
+            if (!had.toString().contentEquals(Pills.label(pill).getText())) continue;
+            pill.requestFocus();
+            list.release();
+            return false;
+        }
+        return had != null;
     }
 
     private void clip(Browser b) {

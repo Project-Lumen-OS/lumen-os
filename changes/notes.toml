@@ -569,6 +569,22 @@ ru = "«Память объектива» с «Восстанавливать б
 short = ["Lens memory always finishes the move.", "«Память объектива» доводит движение до конца."]
 
 [[note]]
+id = "files-focus"
+day = "2026-12-26"
+for = "all"
+from = "home-files-1226.md"
+en = "In Files the focus stays in the list when you press Copy, Move or another button of the bottom line. Before, it jumped to Search."
+ru = "В «Файлах» фокус остаётся в списке, когда вы нажимаете «Копировать», «Переместить» и другие кнопки нижней строки. Раньше он прыгал на поиск."
+
+[[note]]
+id = "home-hero"
+day = "2026-12-26"
+for = "all"
+from = "home-files-1226.md"
+en = "The recommendations of Lumen Home change by themselves again after you close a menu, and folders follow the theme at once."
+ru = "Рекомендации на главном экране снова сменяются сами после закрытия меню, а папки сразу меняют цвет вместе с темой."
+
+[[note]]
 id = "game-consoles"
 day = "2026-12-26"
 for = "x50 titan rs20 t10 rs30 mira aura hb z9x"

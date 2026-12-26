@@ -35,7 +35,7 @@ ok
 ok
     list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
     bar: files_clip_copy 2 | files_paste_here | files_cancel
-    focus: files_search
+    focus: c.mp3, kind_music, 1 KB, Nov 21, 2023
 #files_internal
     focus: files_internal, files_free_of 41.0 GB, 102.4 GB
 right
@@ -118,13 +118,12 @@ hold
 ok
     list: *Movies, kind_folder, <today> | *Photos, kind_folder, Nov 15, 2023 | *a.txt, kind_document, 1 KB, <today> | *b.jpg, kind_photo, 1 KB, <today> | *film.mkv, kind_video, 9 KB, Nov 25, 2023 | *pack.zip, kind_archive, 1 KB, Nov 24, 2023
     bar: files_selected_size 6, 10 KB | files_copy | files_move | files_delete | files_select_all | files_unselect
-    focus: files_search
 #files_unselect
     focus: files_unselect
 ok
     list: Movies, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, <today> | b.jpg, kind_photo, 1 KB, <today> | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
     bar: files_hint
-    focus: files_search
+    focus: pack.zip, kind_archive, 1 KB, Nov 24, 2023
 #film.mkv
     focus: film.mkv, kind_video, 9 KB, Nov 25, 2023
 hold
@@ -147,7 +146,7 @@ ok
     list: Movies, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, <today> | b.jpg, kind_photo, 1 KB, <today> | pack.zip, kind_archive, 1 KB, Nov 24, 2023
     bar: files_hint
     card: 
-    focus: files_search
+    focus: Movies, kind_folder, <today>
     > says files_done_delete 1
     home has Download/ Download/app.apk:50 Download/notes.txt:2000 a.txt:10 b.jpg:20 c.mp3:30
     usb has Movies/ Movies/one.mkv:5000 Movies/two.mp4:3000 Photos/ Photos/p1.jpg:100 Photos/p2.jpg:200 a.txt:10 b.jpg:20 pack.zip:249
@@ -164,6 +163,6 @@ hold
     focus: files_cancel
 ok
     bar: files_hint
-    focus: files_search
+    focus: pack.zip, kind_archive, 1 KB, Nov 24, 2023
 back
     > ends

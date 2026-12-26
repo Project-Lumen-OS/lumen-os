@@ -65,6 +65,7 @@ final class FilesKeys {
             return true;
         }
         View f = mScreen.getCurrentFocus();
+        if (f != null) mList.passed(f);
         Object row = f == null ? null : f.getTag();
         if ((k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER) && row != null) {
             ok(e, f, row);
@@ -138,8 +139,17 @@ final class FilesKeys {
 
     /** The first row takes the focus, or the card of the place when there is none. */
     void focusRows() {
-        View r = mList.first();
-        if (r == null) r = mStrip.active();
-        if (r != null) r.requestFocus();
+        focus(mList.first());
+    }
+
+    /** The row that had the focus last takes it back. */
+    void focusLastRow() {
+        focus(mList.back());
+        mList.release();
+    }
+
+    private void focus(View row) {
+        View v = row != null ? row : mStrip.active();
+        if (v != null) v.requestFocus();
     }
 }
