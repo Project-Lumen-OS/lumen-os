@@ -20,7 +20,6 @@ epoch	{bidepoch}
 budget	2021269504
 labels	contexts
 operation	by	path	source	value	mode	uid	gid	label
-check	add-on-list	.	devices/g0130/image/gapps_allow.txt	-	-	-	-	-
 line-start	base	build.prop	-	"ro.build.display.id=lineage_gsi_tv_arm-userdebug 14 "	-	-	-	-
 line	base	product/etc/build.prop	-	ro.dalvik.vm.enable_uffd_gc=true	-	-	-	-
 check	oat-key	framework/arm/boot.oat	-	concurrent-copying=false	-	-	-	-
@@ -45,11 +44,7 @@ file	-	etc/init/lumen_core_watch.rc	platform/image/lumen_core_watch.rc	-	0644	0	
 file	-	etc/lumen/lumen_core_watch.sh	platform/image/lumen_core_watch.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_nodes.rc	platform/image/lumen_nodes.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_nodes.sh	platform/image/lumen_nodes.sh	-	0644	0	0	u:object_r:system_file:s0
-file	-	lib/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm.so	-	0644	0	0	u:object_r:system_lib_file:s0
-file	-	etc/init/lumen_gmsprops.rc	devices/_image/gmsprops/lumen_gmsprops.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	0	u:object_r:system_file:s0
 edit	unpack	apex	-	-	-	-	-	-
-file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm	-	0755	0	2000	u:object_r:system_file:s0
 file	-	etc/init/lumen_kmod.rc	platform/image/lumen_kmod.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_kmod.sh	platform/image/lumen_kmod.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/kprofiles.tsv	vendors/xgimi/image/kprofiles.tsv	-	0644	0	0	u:object_r:system_file:s0
@@ -76,12 +71,6 @@ file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:o
 file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	0644	0	0	u:object_r:system_file:s0
-directory	-	etc/lumen/gapps	-	-	0755	0	0	u:object_r:system_file:s0
-directory	-	etc/lumen/gapps/sysconfig	-	-	0755	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_gapps_addon.rc	release/ota/image/lumen_gapps_addon.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/gapps_allow.txt	devices/g0130/image/gapps_allow.txt	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	release/ota/image/lumen-gapps-addon-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
 link	-	product/media/bootanimation-dark.zip	-	bootanimation.zip	-	-	-	-
 directory	-	etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
@@ -95,7 +84,6 @@ check	model-props	.	devices/g0147/image/lumen_model_props.tsv,devices/g0147/imag
 file	-	etc/init/lumen_model_props.rc	devices/g0147/image/lumen_model_props.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/blobs.conf	devices/g0130/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/blobs_allow.txt	devices/g0130/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
-check	add-on	.	devices/g0130/image/gapps_allow.txt	-	-	-	-	-
 check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome priv-app/LumenProjector/LumenProjector.apk:org.lumen.projector:persistent	-	-	-	-
 file	-	etc/init/lumen_bt.rc	vendors/xgimi/image/bt_volume.rc	-	0644	0	0	u:object_r:system_file:s0
 remove	-	etc/security/otacerts.zip	-	-	-	-	-	-

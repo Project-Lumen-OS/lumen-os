@@ -13,7 +13,7 @@ adb shell dumpsys package org.lumen.airplay | grep -E 'versionName|versionCode'
 adb shell dumpsys package org.lumen.miracast | grep -E 'versionName|stopped='
 adb shell cmd overlay list | grep -i p2p
 adb shell ip link show p2p0
-adb shell 'ls /system/etc/sysconfig/ | grep -E "z9x|lumen-cast"'
+adb shell 'ls /system/etc/sysconfig/ | grep z9x'
 adb shell dumpsys media.player | grep -i -E 'c2.mtk|OMX.MTK' | head
 adb logcat -d -s LumenCast LumenAirPlay LumenMiracast | tail -50
 ```

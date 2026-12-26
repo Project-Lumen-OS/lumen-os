@@ -14,7 +14,7 @@ import org.lumen.imageplan.systemlayer.LayerModelProps
  * 2. An image has what every image has, the rows of the parts [COMMON], whichever recipe it follows.
  * 3. One that Lumen OS Live can install for good can also get the Google services and has the net under its first start: the watch over a start that never completes, and the
  *    gate with its data that takes the projector back.
- * 4. One that is only started from Lumen OS Live has nothing of the updates and nothing of the installation.
+ * 4. One that is only started from Lumen OS Live has nothing of the updates, nothing of the installation, and nothing for the Google services, which only an installation can bring.
  * 5. Nothing takes compiled files of the framework away. Android would compile them at the first start, before the watchdog of the projector is fed.
  * 6. The properties of the stock model are those of their table, for every code and stock on which Lumen OS may be installed.
  */
@@ -38,7 +38,7 @@ internal class ImageRules(private val files: RuleFiles) {
     private fun installation(plan: PlanFile): List<String> {
         val placed = plan.rows.filter { it.operation in setOf("file", "empty", "link") }.map { it.path }
         val lost = if (INSTALL in placed) (google + net).filter { it !in placed }.map { "it can be installed for good and has no $it" } else emptyList()
-        return lost + if (LIVE in plan.flags) placed.filter(update::containsMatchIn).map { "it is only started from Lumen OS Live and has $it" } else emptyList()
+        return lost + if (LIVE in plan.flags) placed.filter { it in google || update.containsMatchIn(it) }.map { "it is only started from Lumen OS Live and has $it" } else emptyList()
     }
 
     private fun compiled(plan: PlanFile): List<String> = plan.rows.filter { it.operation == "remove" }.flatMap { row -> listOf(row.path) + row.sources.flatMap { files.need(it).lines() }.map { it.substringBefore('\t').trim() } }
@@ -58,7 +58,8 @@ internal class ImageRules(private val files: RuleFiles) {
         val COMMON = listOf("every_image", "every_image_end")
         const val INSTALL = "etc/lumen/lumen_dsu_install.sh"
         const val LIVE = "liveonly"
-        val google = listOf("etc/init/lumen_gapps_addon.rc", "etc/lumen/lumen_gapps_addon.sh", "etc/lumen/gapps_allow.txt", "etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml")
+        val google = listOf("etc/init/lumen_gapps_addon.rc", "etc/lumen/lumen_gapps_addon.sh", "etc/lumen/gapps_allow.txt", "etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml",
+            "bin/lumen_gmsprops", "etc/init/lumen_gmsprops.rc", "etc/lumen/gms_props.conf")
         val net = listOf("etc/init/lumen_escape.rc", "etc/lumen/lumen_escape.sh", "etc/init/lumen_ota.rc", "etc/lumen/lumen_ota.sh", "etc/lumen/ota_gate.conf")
         val makers = setOf("file", "empty", "directory", "link", "edit", "present")
         val named = Regex("/system/(etc/[^\\s;]+)")

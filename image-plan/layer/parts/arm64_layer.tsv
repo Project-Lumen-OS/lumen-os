@@ -1,11 +1,11 @@
 layer-recipe	2
 when	operation	by	path	source	value	mode	uid	gid	label
-*	file	-	lib64/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm64.so	-	0644	0	0	u:object_r:system_lib_file:s0
-*	file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm64	-	0755	0	2000	u:object_r:system_file:s0
+!liveonly	file	-	lib64/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm64.so	-	0644	0	0	u:object_r:system_lib_file:s0
+!liveonly	file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm64	-	0755	0	2000	u:object_r:system_file:s0
 *	directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/xgimi_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
 *	include	-	-	blobs_reader	-	-	-	-	-
-*	include	-	-	gapps_addon	-	-	-	-	-
+!liveonly	include	-	-	gapps_addon	-	-	-	-	-
 *	file	-	etc/init/lumen_swappiness.rc	devices/g0082/image/v1/lumen_swappiness.rc	-	0644	0	0	u:object_r:system_file:s0
 *	present	-	product/etc/init/init.lineage.atv.scaling.rc	-	-	-	-	-	-
 *	file	-	product/etc/init/init.lineage.atv.scaling.rc	platform/image/ui_size.rc	-	0644	0	0	u:object_r:system_file:s0

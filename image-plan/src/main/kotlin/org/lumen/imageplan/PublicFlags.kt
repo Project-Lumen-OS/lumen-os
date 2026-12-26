@@ -7,7 +7,8 @@ package org.lumen.imageplan
 internal val publishedFlags: Map<String, Set<String>> = listOf(
     "ota pub xgimi" to "g0100 g0111 h0061 h0062 h0063",
     "ota pub" to "g0063 g0067 g0070 g0077 g0078 g0079 g0086 g0087 g0088 g0089 g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171",
-    "pub" to "g0058 g0082 g0104 g0109 g0110 kd11cn",
+    "pub" to "g0058 g0082",
+    "liveonly pub" to "g0104 g0109 g0110 g0153 kd11cn",
     "install lumen ota pub" to "g0130",
     "liveonly lumen pub" to "g0147"
 ).flatMap { (flags, models) -> models.split(' ').map { it to flags.split(' ').toSet() } }.toMap()

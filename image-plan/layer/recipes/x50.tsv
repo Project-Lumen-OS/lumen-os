@@ -22,7 +22,6 @@ xgimi	file	-	etc/init/lumen_nui.rc	devices/g0111/image/lumen_nui.rc	-	0644	0	0	u
 xgimi	file	-	etc/lumen/x50_blobs_allow.txt	devices/g0111/image/x50_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 xgimi	empty	-	lib64/xgimi.hardware.gmpf-V1-ndk.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
 xgimi	edit	power-keys	product/usr/keylayout	-	-	-	-	-	-
-*	file	-	etc/sysconfig/lumen-cast.xml	platform/image/etc/lumen-cast-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 xgimi	include	-	-	live_install	-	-	-	-	-
 ota	include	-	-	update_client	-	-	-	-	-
 !xgimi	include	-	-	model_steps	-	-	-	-	-

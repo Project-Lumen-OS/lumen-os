@@ -20,6 +20,6 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	file	-	etc/lumen/lumen_core_watch.sh	platform/image/lumen_core_watch.sh	-	script	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_nodes.rc	platform/image/lumen_nodes.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/lumen_nodes.sh	platform/image/lumen_nodes.sh	-	script	0	0	u:object_r:system_file:s0
-*	file	-	lib/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm.so	-	0644	0	0	u:object_r:system_lib_file:s0
-*	file	-	etc/init/lumen_gmsprops.rc	devices/_image/gmsprops/lumen_gmsprops.rc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	0	u:object_r:system_file:s0
+!liveonly	file	-	lib/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm.so	-	0644	0	0	u:object_r:system_lib_file:s0
+!liveonly	file	-	etc/init/lumen_gmsprops.rc	devices/_image/gmsprops/lumen_gmsprops.rc	-	0644	0	0	u:object_r:system_file:s0
+!liveonly	file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	0	u:object_r:system_file:s0

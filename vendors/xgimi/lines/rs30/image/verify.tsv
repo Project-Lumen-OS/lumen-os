@@ -10,6 +10,7 @@
 ota	prop-is	product/etc/build.prop	ro.lumen.dsu_install=1	ro.lumen.ota.gate=1	ro.lumen.ota.device={otadev}	ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{otach}.json	ro.lumen.ota.last_copy=xgimiconfig
 !ota	prop-only	product/etc/build.prop	ro.lumen.ota.
 !ota	prop-none	product/etc/build.prop	ro.lumen.dsu_install
+!ota	zip-names	etc/security/otacerts.zip	-
 !ota	absent	app/LumenUpdater	priv-app/LumenDsuInstall	etc/init/lumen_ota.rc
 # Every app with a package name of ours is of this build. A copy that a base brings along needs a row of devices/_image/kept_apks.tsv.
 *	own-apks	^(org\.lumen|org\.z9x|com\.xgimiru)(\..*)?$	kept_apks.tsv

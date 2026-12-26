@@ -130,7 +130,6 @@ file	-	etc/lumen/blobs.conf	devices/g0111/image/blobs.conf	-	0644	0	0	u:object_r
 file	-	etc/lumen/x50_blobs_allow.txt	devices/g0111/image/x50_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 empty	-	lib64/xgimi.hardware.gmpf-V1-ndk.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
 edit	power-keys	product/usr/keylayout	-	-	-	-	-	-
-file	-	etc/sysconfig/lumen-cast.xml	platform/image/etc/lumen-cast-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_dsu_install.rc	apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_dsu_install.sh	apps/live-installer/image/lumen_dsu_install.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/security/otacerts.zip	made/devices/h0063/image/otacerts.zip	-	0644	0	0	u:object_r:system_file:s0

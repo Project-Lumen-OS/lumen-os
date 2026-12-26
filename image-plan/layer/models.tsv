@@ -243,6 +243,7 @@ g0100	budget	2500000000
 g0104	recipe	rs30
 g0104	base	arm32
 g0104	uffd	yes
+g0104	flag	liveonly
 g0104	flag	pub
 g0104	word.ALLOWF	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt
 g0104	word.MODEL	G0104
@@ -259,6 +260,7 @@ g0104	budget	3063230464
 g0109	recipe	rs30
 g0109	base	arm32
 g0109	uffd	yes
+g0109	flag	liveonly
 g0109	flag	pub
 g0109	word.ALLOWF	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt
 g0109	word.MODEL	G0109
@@ -275,6 +277,7 @@ g0109	budget	3063230464
 g0110	recipe	rs30
 g0110	base	arm32
 g0110	uffd	yes
+g0110	flag	liveonly
 g0110	flag	pub
 g0110	word.ALLOWF	vendors/xgimi/lines/mira/image/mira_blobs_allow.txt
 g0110	word.MODEL	G0110
@@ -437,6 +440,7 @@ g0147	labels	contexts
 g0153	recipe	rs30
 g0153	base	arm32
 g0153	uffd	yes
+g0153	flag	liveonly
 g0153	flag	pub
 g0153	word.ALLOWF	devices/g0153/image/g0153_blobs_allow.txt
 g0153	word.MODEL	G0153
@@ -621,6 +625,7 @@ h0063	budget	2500000000
 kd11cn	recipe	x50
 kd11cn	base	arm64
 kd11cn	uffd	unread
+kd11cn	flag	liveonly
 kd11cn	flag	pub
 kd11cn	word.BLOBS_CONF	devices/kd11cn/image/blobs.conf
 kd11cn	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt

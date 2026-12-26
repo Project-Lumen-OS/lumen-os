@@ -2,6 +2,7 @@ layer-plan	2
 model	g0153
 recipe	rs30
 base	arm32	eab6179966c6ed886e1f379177c71768463d7735ea156d4d4b997b3e34bde5d9	933ccc8e832f393ef98869713c53d428dca1906c24085b2ae63ec076c28f3e98
+flag	liveonly
 flag	pub
 word.ALLOWF	devices/g0153/image/g0153_blobs_allow.txt
 word.MODEL	G0153
@@ -40,11 +41,7 @@ file	-	etc/init/lumen_core_watch.rc	platform/image/lumen_core_watch.rc	-	0644	0	
 file	-	etc/lumen/lumen_core_watch.sh	platform/image/lumen_core_watch.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_nodes.rc	platform/image/lumen_nodes.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_nodes.sh	platform/image/lumen_nodes.sh	-	0755	0	0	u:object_r:system_file:s0
-file	-	lib/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm.so	-	0644	0	0	u:object_r:system_lib_file:s0
-file	-	etc/init/lumen_gmsprops.rc	devices/_image/gmsprops/lumen_gmsprops.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	0	u:object_r:system_file:s0
 edit	unpack	apex	-	-	-	-	-	-
-file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm	-	0755	0	2000	u:object_r:system_file:s0
 file	-	etc/init/lumen_kmod.rc	platform/image/lumen_kmod.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_kmod.sh	platform/image/lumen_kmod.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/kprofiles.tsv	vendors/xgimi/image/kprofiles.tsv	-	0644	0	0	u:object_r:system_file:s0
@@ -112,6 +109,7 @@ file	-	product/usr/keylayout/Generic.kl	vendors/xgimi/image/keylayout/Generic.kl
 edit	power-keys	product/usr/keylayout	-	-	-	-	-	-
 file	-	product/etc/default-permissions/z9x-home.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
+edit	zip-empty	etc/security/otacerts.zip	-	-	-	-	-	-
 check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome priv-app/LumenMiracast/LumenMiracast.apk:org.lumen.miracast:nohome priv-app/LumenProjector/LumenProjector.apk:org.lumen.x50.projector:nohome	-	-	-	-
 file	-	etc/sysconfig/rs30.xml	devices/g0155/image/rs30-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 append	-	product/etc/build.prop	made/devices/g0153/image/capabilities_prop.txt	-	-	-	-	-

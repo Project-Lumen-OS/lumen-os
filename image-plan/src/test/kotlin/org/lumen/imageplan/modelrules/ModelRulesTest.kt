@@ -16,7 +16,7 @@ private const val FACTS = "$ONE/research/stock_v101.tsv"
 private const val HASH = "1111111111111111111111111111111111111111"
 
 private val installed = listOf("etc/init/lumen_gapps_addon.rc", "etc/lumen/lumen_gapps_addon.sh", "etc/lumen/gapps_allow.txt", "etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml", "etc/init/lumen_escape.rc", "etc/lumen/lumen_escape.sh",
-    "etc/init/lumen_ota.rc", "etc/lumen/lumen_ota.sh", "etc/lumen/ota_gate.conf", "etc/lumen/lumen_dsu_install.sh")
+    "etc/init/lumen_ota.rc", "etc/lumen/lumen_ota.sh", "etc/lumen/ota_gate.conf", "bin/lumen_gmsprops", "etc/init/lumen_gmsprops.rc", "etc/lumen/gms_props.conf", "etc/lumen/lumen_dsu_install.sh")
 private val everywhere = listOf("file\t-\tetc/init/log.rc\tapps/log/log.rc\t-", "file\t-\tetc/lumen/log.sh\tapps/log/log.sh\t-")
 private val remotes = listOf("Vendor_000d_Product_3841.kl", "Vendor_3697_Product_0001.kl").map { "file\t-\tproduct/usr/keylayout/$it\t$KEYS/$it\t-" }
 private fun plan(model: String, vararg flags: String, rows: List<String>) = ("layer-plan\t2\nmodel\t$model\n" + flags.joinToString("") { "flag\t$it\n" } + "operation\tby\tpath\tsource\tvalue\tmode\tuid\tgid\tlabel\n" + (everywhere + remotes + rows).joinToString("") { "$it\t-\t0\t0\t-\n" })
@@ -149,7 +149,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         for (name in installed.dropLast(1)) named("o0001: it can be installed for good and has no $name", change = with(PLAN, "\t$name\t", "\tetc/x\t"))
         named("t0002: the plan has no row \"file - etc/lumen/log.sh apps/log/log.sh\"", "log.rc names /system/etc/lumen/log.sh", change = with(LIVE, everywhere[1], "line\t-\tx\t-\t-"))
         named("o0001: the plan has no row \"file - etc/init/log.rc apps/log/log.rc\"", change = with(PLAN, "apps/log/log.rc", "made/log.rc"))
-        for (name in listOf("etc/lumen/ota_gate.conf", "etc/security/otacerts.zip", "bin/bootctl", "etc/init/lumen_ota.rc", "app/LumenUpdater/LumenUpdater.apk"))
+        for (name in listOf("etc/lumen/ota_gate.conf", "etc/security/otacerts.zip", "bin/bootctl", "etc/init/lumen_ota.rc", "app/LumenUpdater/LumenUpdater.apk", "etc/init/lumen_gapps_addon.rc", "bin/lumen_gmsprops"))
             named("t0002: it is only started from Lumen OS Live and has $name", change = with(LIVE, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\nfile\t-\t$name\tmade/x\t-"))
         named("o0001: it takes compiled files of the framework away: framework/oat/arm/services.odex", change = mapOf("image/away.txt" to "framework/oat/arm/services.odex\n"))
         named("o0001: it takes compiled files of the framework away: framework/oat", change = with(PLAN, "remove\t-\t.", "remove\t-\tframework/oat"))

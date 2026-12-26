@@ -1,8 +1,8 @@
 layer-questions	2
 question	recipe	when	times
-add-on	hb	*	1
+add-on	hb	!liveonly	1
 add-on	rs30	ota	1
-add-on-list	hb	*	1
+add-on-list	hb	!liveonly	1
 boot-animation	hb	*	1
 boot-animation	play6	*	1
 boot-animation	rs20	*	1

@@ -2,6 +2,7 @@ layer-plan	2
 model	kd11cn
 recipe	x50
 base	arm64	ead543d71ea27ab82e9ba4e06b12ad5bc50817b9ebc5b9bb38e6356cc7b57670	ab9d44c1b37be08b8743dff84e8e40548aaeb568b382a3efd7e7090e9fa89142
+flag	liveonly
 flag	pub
 word.BLOBS_CONF	devices/kd11cn/image/blobs.conf
 word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
@@ -38,21 +39,10 @@ file	-	etc/init/lumen_core_watch.rc	platform/image/lumen_core_watch.rc	-	0644	0	
 file	-	etc/lumen/lumen_core_watch.sh	platform/image/lumen_core_watch.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_nodes.rc	platform/image/lumen_nodes.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_nodes.sh	platform/image/lumen_nodes.sh	-	0755	0	0	u:object_r:system_file:s0
-file	-	lib/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm.so	-	0644	0	0	u:object_r:system_lib_file:s0
-file	-	etc/init/lumen_gmsprops.rc	devices/_image/gmsprops/lumen_gmsprops.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/gms_props.conf	devices/_image/gmsprops/gms_props.conf	-	0644	0	0	u:object_r:system_file:s0
-file	-	lib64/liblumen_gmsprops.so	made/gmsprops/liblumen_gmsprops-arm64.so	-	0644	0	0	u:object_r:system_lib_file:s0
-file	-	bin/lumen_gmsprops	made/gmsprops/lumen_gmsprops-arm64	-	0755	0	2000	u:object_r:system_file:s0
 directory	-	product/etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/xgimi_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	0755	0	0	u:object_r:system_file:s0
-directory	-	etc/lumen/gapps	-	-	0755	0	0	u:object_r:system_file:s0
-directory	-	etc/lumen/gapps/sysconfig	-	-	0755	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_gapps_addon.rc	release/ota/image/lumen_gapps_addon.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	0755	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/gapps_allow.txt	release/ota/image/gapps_allow.txt	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	release/ota/image/lumen-gapps-addon-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_swappiness.rc	devices/g0082/image/v1/lumen_swappiness.rc	-	0644	0	0	u:object_r:system_file:s0
 present	-	product/etc/init/init.lineage.atv.scaling.rc	-	-	-	-	-	-
 file	-	product/etc/init/init.lineage.atv.scaling.rc	platform/image/ui_size.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -82,7 +72,6 @@ edit	props-model	product/etc/build.prop	devices/kd11cn/image/kd11cn_model_prop.t
 edit	props-vendor	product/etc/build.prop	platform/image/composer3_prefreeze_prop.txt	-	-	-	-	-
 edit	props-more	product/etc/build.prop	apps/core/lumen-privacy/image/stats_apps_prop.txt	-	-	-	-	-
 file	-	etc/lumen/blobs.conf	devices/kd11cn/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/sysconfig/lumen-cast.xml	platform/image/etc/lumen-cast-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/kd11cn_blobs_allow.txt	devices/kd11cn/image/kd11cn_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/vendor_display_size.rc	platform/image/vendor_display_size.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/usr/keylayout/Vendor_000d_Product_3838.kl	devices/kd11cn/image/keylayout/jmgo_Vendor_000d_Product_3838.kl	-	0644	0	0	u:object_r:system_file:s0
