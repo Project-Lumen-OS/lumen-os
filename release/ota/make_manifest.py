@@ -21,8 +21,8 @@ bytes with the model's OTA key (verified before writing). The updater checks it 
 /system/etc/security/otacerts.zip (ota), then the zip's sha256, then update_engine checks the payload signatures
 itself. For every package: size + sha256 of the zip, the byte offset/size of the STORED payload.bin inside it (what
 UpdateEngine.applyPayload needs), payload_properties.txt lines, and the URL of the side-car
-<name>-payload_metadata.bin (must sit next to the zip; it must equal the payload's metadata prefix). Format:
-ota/update-stable.example.json (schema 1). Nothing is uploaded: publishing is a separate, explicit step.
+<name>-payload_metadata.bin (must sit next to the zip; it must equal the payload's metadata prefix). The
+format is schema 1. Nothing is uploaded: publishing is a separate, explicit step.
 
 The Z9X: key {keys}/ota.pk8 ($KEYS_DIR, --keys). Package URLs point at the release z9x-<version>
 (tools/release/README.md); 1.0.7 and older used v<version>. Refuses PRIVATE packages

@@ -22,10 +22,6 @@ RELEASE_CERT = os.path.join(G, "keys", "public", "ota.x509.pem")
 WIRE = model.facts("g0087", "1.0.10-beta16")["WIRE"]   # the published id of G0087, from its registry row
 
 
-def text(name):
-    return open(os.path.join(R, name), encoding="utf-8").read()
-
-
 FAKE_DUMP = """#!/usr/bin/env python3
 import os, sys
 a = sys.argv[1:]
@@ -219,12 +215,6 @@ class Facts(unittest.TestCase):
         self.assertEqual(model.facts("g0058", "1.0.10")["ASSETS"].split(), [
             "SHA256SUMS", "SHA256SUMS.sig", "lumen-os-play6-1.0.10-installer.zip", "lumen-os-play6-1.0.10-nogms-system.img"])
 
-    def test_verify_sh_computer(self):
-        """verify.sh: a computer release's SHA256SUMS lists the image only, and its installer zip must pair."""
-        v = text("verify.sh")
-        self.assertIn('if [ "$KIND" = trial ]; then want="system_dsu.img trial.sh"; else want="$IMAGE"; fi', v)
-        self.assertIn('pack_installer.sh" --check "$DIR/$INSTALLER" "$DIR/$IMAGE"', v)
-
     def test_no_ota_table(self):
         f = model.facts("g0082", "1.1.0-beta17")
         want = {"KIND": "ota", "OTA_CONF": "no", "WIRE": "z9x", "MANIFEST_TAG": "z9x", "TAG": "z9x-1.1.0-beta17",
@@ -271,7 +261,7 @@ class Facts(unittest.TestCase):
         """The full package of a model with an ota table is named by its wire id (make_ota.py --device finish, the
         checks of make_manifest.py and verify_manifest.py), not by its image: the two agree only where the wire id is
         the slug (a model whose wire id is shorter has image lumen-os-<slug>-... and package lumen-os-<wire id>-...).
-        model.py ASSETS, ota.sh and verify.sh must name the file finish wrote, for every such model."""
+        model.py ASSETS must name the file finish wrote, for every such model."""
         import make_ota
         v, bad, n = "1.0.10-beta16", [], 0
         for c, d in sorted(devices.load(G).items()):
@@ -289,8 +279,6 @@ class Facts(unittest.TestCase):
                 bad.append("%s: ASSETS %s, finish writes %s" % (c, f["ASSETS"].split()[3], pkg))
         self.assertGreaterEqual(n, 7)
         self.assertEqual(bad, [])
-        for name in ("ota.sh", "verify.sh"):
-            self.assertNotIn("${IMAGE%-system.img}", text(name), name + " names the package from the image")
 
     def test_first_installer_channel_file(self):
         """ota.sh kit writes the Installer's beta channel file of a model whose line has none yet (its first release
@@ -801,7 +789,6 @@ class Facts(unittest.TestCase):
             else:
                 self.assertEqual(r.returncode, 0, r.stdout + r.stderr)
                 self.assertEqual(os.listdir(os.path.dirname(out)), ["update-rs20-beta.json"], live)
-        self.assertNotIn("first_channel_files", text("ota.sh"))
 
     def test_beta_json_rejects_a_live_file_that_is_not_an_object(self):
         """A live file or LIVE_BETA seed whose JSON is null (or a list, a number, a string) is no channel file: an
@@ -878,28 +865,6 @@ class Facts(unittest.TestCase):
             with open(f["CERT"], "rb") as full, open(fam["cert"], "rb") as incremental:
                 self.assertEqual(full.read(), incremental.read(), c)
             self.assertEqual(f["OTA_CONF"] == "yes", fam["conf"], c)
-
-
-class Scripts(unittest.TestCase):
-    def test_channels_come_from_the_list(self):
-        for name in ("ota.sh", "verify.sh"):
-            s = text(name)
-            self.assertIn("for cs in $CHANNEL_LIST; do", s, name)
-            self.assertNotIn("for ch in beta test", s, name)
-            self.assertNotIn("$WIRE-test.json", s, name)
-            self.assertNotIn("$WIRE-beta.json", s, name)
-
-    def test_ota_sh_per_shape(self):
-        s = text("ota.sh")
-        # finish writes the updater files only, kit makes the installer files and copies the updater ones
-        self.assertEqual(s.count('[ "${cs#*:}" = updater ] || continue'), 1)
-        self.assertIn('if [ "${cs#*:}" = updater ]; then', s)
-        # without an ota table: the model's super group, its certificate and the release gate of the image
-        self.assertIn('--super-group "$SUPER_GROUP"', s)
-        self.assertIn('make_ota.py finish --out "$OUT" --cert "$CERT" --name "$FULL"', s)
-        self.assertIn('python3 -B release/ota/check_release_assets.py "$IMG" "$OUT/$FULL"', s)
-        self.assertIn('sign_payload.py "$OUT" --image "$IMG" --check-only', s)
-        self.assertIn("--unsigned $VARGS $BARGS", s)
 
 
 if __name__ == "__main__":

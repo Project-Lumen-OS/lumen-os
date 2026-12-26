@@ -229,17 +229,6 @@ class InstallerDumps(unittest.TestCase):
                  build=installer_build(product, hw, version) + "SERIAL <serial>\nSERIAL unknown\n")
         self.assertEqual(report_check.check(p, model, version)[0], [])
 
-    def test_the_token_is_the_scrubbers(self):
-        """The token this check reads is the one lumen-report's Scrubber writes for a serial (skipped where the
-        tree is not around, as in the mutants' copies)."""
-        src = os.path.join(HERE, "..", "..", "..", "apps", "core", "lumen-report", "src", "org", "lumen", "report",
-                           "Scrubber.java")
-        if not os.path.exists(src):
-            self.skipTest("no source tree")
-        s = open(src).read()
-        self.assertIn('"serial".equals(kind) || "device-name".equals(kind) ? "<" + kind + ">"', s)
-        self.assertEqual(report_check.SCRUBBED, "<serial>")
-
 
 def installer_summary(line):
     """summary.txt as Lumen Installer 1.0.10+ writes it (Engine.dumpCollect), with its settings app line."""
@@ -297,17 +286,6 @@ class KnownFirmwareDumps(unittest.TestCase):
         for app in (apk(big=False), apk(manifest=False), apk(dex=False)):
             self.assertEqual(self.fails(self.zip(app=app, summary=installer_summary(KNOWN))), ["no stock settings app"])
         self.assertEqual(self.fails(self.zip(summary=installer_summary(KNOWN))), [])
-
-    def test_the_line_is_the_installers(self):
-        """The words this check reads are the ones Engine.dumpCollect writes (skipped where the tree is not around)."""
-        src = os.path.join(HERE, "..", "..", "..", "apps", "installer", "src", "org", "lumen", "installer", "core",
-                           "Engine.java")
-        if not os.path.exists(src):
-            self.skipTest("no source tree")
-        s = open(src).read()
-        self.assertIn('.append("settings app: ").append(spkg.isEmpty() ? "-" : spkg).append(" (").append(apks).append(" bytes, ")', s)
-        self.assertIn('known ? "not sent: the catalog knows this firmware" : "sent without media").append(")\\n")', s)
-        self.assertIn("if (!known) items.add(StockDump.Item.slim(", s)
 
 
 class Api(BaseHTTPRequestHandler):

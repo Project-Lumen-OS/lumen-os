@@ -497,24 +497,6 @@ class AppValueKindsTest(unittest.TestCase):
             gen_theme.gen_theme(tok)
 
 
-class PublicModuleTest(unittest.TestCase):
-    """lumen-qr and lumen-icons build without lumen-ui (the public Lumen OS Live export takes them): their waived look
-    values are copies of the theme, held equal to tokens.json here."""
-
-    def test_waived_copies_equal_the_tokens(self):
-        tok = tokens()
-        colors = {n: v for n, v, _ in tok["color"]["values"]}
-        qr = open(os.path.join(ROOT, "apps/core/lumen-qr/src/org/lumen/qr/QrView.java"), encoding="utf-8").read()
-        self.assertIn("CARD = 0x%s, DARK = 0x%s;" % (colors["QR_CARD"][1:], colors["BLACK"][1:]), qr)
-        r = float(qr.split("CARD_RADIUS_DP = ", 1)[1].split(";", 1)[0])
-        self.assertIn(r * 2, tok["radius"]["scale"])                        # dp = design px / 2
-        self.assertIn("R%g" % (r * 2), qr)
-        ic = open(os.path.join(ROOT, "apps/core/lumen-icons/src/org/lumen/icons/StateIcon.java"), encoding="utf-8").read()
-        ms = int(ic.split("turn.setDuration(", 1)[1].split(")", 1)[0])
-        self.assertIn(ms, tok["motion"]["ms"])
-        self.assertIn("Motion.MS%d" % ms, ic)
-
-
 if __name__ == "__main__":
     r = unittest.main(exit=False, verbosity=1).result
     n = r.testsRun

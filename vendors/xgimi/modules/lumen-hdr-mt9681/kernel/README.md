@@ -74,5 +74,6 @@ mids brighter than stock), then one row of `support.rows`.
 ## Tests
 `sh test/run_host.sh`: generates the tables, builds `lh_host` from the module's own C file, runs
 `kt lumen-hdr meta-test lh_host test/legacy_golden.json`, then, if LH_CLIP names a test clip (`test/make_clip.py`
-makes one) and LH_INI a stock HDR.ini, `host_test.py` on both. That needs numpy and imageio_ffmpeg (LH_PY). Picture numbers from a
-post-PQ capture: `test/capab.py`, and `test/stockfit.py` on the picture that `test/make_still.py` makes.
+makes one) and LH_INI a stock HDR.ini, `host_test.py` on both. That needs numpy and imageio_ffmpeg (LH_PY).
+For the picture on a unit: `tools/make_still.py` makes a still with patches of known light. `tools/capab.py` reads the numbers
+out of a capture behind the PQ of the vendor, and `tools/stockfit.py` out of one of that still.

@@ -51,12 +51,10 @@ lumen-ui-emu	hand	-	apps/core/lumen-ui/test/emu/run.sh
 modules-lumen-fwcopy-fwsim	hand	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim.sh
 modules-lumen-fwcopy-fwsim-hb	hand	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim_hb.sh
 modules-lumen-hdr-mt9681-guard	test	-	vendors/xgimi/modules/lumen-hdr-mt9681/test/guard_test.sh
-modules-lumen-hdr-mt9681-kernel-capab	hand	-	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/capab.py
 modules-lumen-hdr-mt9681-kernel-client	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_test.sh
 modules-lumen-hdr-mt9681-kernel-client-mutate	mutants	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_mutate.sh
 modules-lumen-hdr-mt9681-kernel-frames	test	program:cc,env:LH_CLIP,env:LH_INI,env:LH_PY	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
 modules-lumen-hdr-mt9681-kernel-host	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
-modules-lumen-hdr-mt9681-kernel-stockfit	hand	-	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/stockfit.py
 nogms-ota	test	-	release/ota/test/nogms_ota.py
 platform-image-core-watch	test	-	platform/image/test/core_watch_test.sh
 platform-image-core-watch-mutate	mutants	-	platform/image/test/core_watch_mutate.sh
