@@ -5,6 +5,7 @@ import android.app.DreamManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.os.SystemProperties;
 import android.provider.Settings;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -18,11 +19,11 @@ import org.lumen.projector.panel.GearEvent;
 import org.lumen.projector.panel.KeyPlaces;
 import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.QuickPanel;
-import org.lumen.projector.sys.InstallGuard;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.remote.LowBattery;
 import org.lumen.remote.keys.KeyBind;
 import org.lumen.source.SourceKey;
+import org.lumen.system.FinalInstall;
 import org.lumen.system.FirstSetup;
 
 /**
@@ -78,7 +79,7 @@ public class KeyReceiver extends BroadcastReceiver {
         int code = ev.getKeyCode();
         // The installer locks its screen while it writes, but these keys never reach it: no page, no source, no sleep in the
         // middle of the write. Only a picture that the eye protection covers comes back, and that leaves the installer alone.
-        if (InstallGuard.active()) {
+        if (FinalInstall.writes(p -> SystemProperties.get(p, ""))) {
             if (!keys.eyeKey(c, ev) && firstDown) Log.i(TAG, "Lumen OS is being installed: key " + code + " ignored");
             return true;
         }

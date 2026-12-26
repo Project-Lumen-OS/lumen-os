@@ -212,7 +212,7 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
   (`toWriteScreen`), so the screens before Install stay as leavable as before.
 - **Keys of the screen**: `dispatchKeyEvent` + `onBackPressed` eat Back, Escape, Menu and every other key on the
   progress (only the volume passes) and on the success screen (volume, D-pad and OK for Restart pass).
-- **Global keys** never reach any screen (GLOBAL_BUTTON broadcasts): the projector app of every model (`sys/InstallGuard`, the
+- **Global keys** never reach any screen (GLOBAL_BUTTON broadcasts): the projector app of every model (`FinalInstall` of lumen-system, the
   first thing `KeyReceiver` checks after the motor stop) ignores them all while `ro.gsid.image_running=1` and
   `sys.lumen.dsu.state=installing`: no quick panel, game menu, source chooser, voice assistant, screensaver, app key,
   focus overlay, no power key (no sleep, no power menu, the progress stays in view). Only a raised eye-protection
@@ -227,9 +227,9 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
   gets `blocked`); a heartbeat that stops for 30 s while the progress shows (the root side died with its wrapper,
   or never started) makes the app end the writing state (`failed`, msg "the installer stopped answering") and show
   the error screen: the keys come back in every case.
-- Proof: `InstallLockTest` (writing rule, key rule over every key code, heartbeat, heartbeat watch), `InstallKeysTest` on Android without
+- Proof: `InstallLockTest` (key rule over every key code, heartbeat, heartbeat watch), `FinalInstallTest` of `./gradlew :lumen-system:check` (the writing rule), `InstallKeysTest` on Android without
   a projector (the question about the copy, the request, the keys on each screen, lock task mode, a root side that dies),
-  `test/wrapper_tests.sh` (wake lock, end states); the projector app (`InstallGuardTest`, `KeyOrderTest` and `Mt9681KeysTest`
+  `test/wrapper_tests.sh` (wake lock, end states); the projector app (`KeyOrderTest` and `Mt9681KeysTest`
   of `./gradlew :LumenProjector:check`) and Lumen Home (`InstallGuardTest` of
   `./gradlew :home:check`: the rule, and every key of Home). Not proven on a projector: the
   lock task mode on the Lumen TV framework (log line "lock task mode 1" of WriteActivity), Home refused while locked,

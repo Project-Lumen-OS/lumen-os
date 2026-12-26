@@ -28,7 +28,7 @@ of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20), 
 | a service or the app starts again | `LiveMenu.afterARestartOfTheVendorTheNewValueStandsEverywhere` | `HidlSessionTest`, `AidlSessionTest`, `Play6HandshakeTest`, `VendorEventsTest`, `OwedStoreTest` |
 | an update does not fit what is installed | `ManifestTest` for the names that older images and other apps use, `matrixCheck` for the version codes, `CoreUpdateTest`, `UpdaterTargetsTest` | the suites of the kind `simulation` |
 | an image has the wrong contents | `modelRules`, `matrixCheck` and the other checks of image-plan, for every model | `PartsTest`, `StockTablesTest`, `ChipTableTest` |
-| a protection does not work | the light: `HidlGuardTest`, `AidlGuardTest`, `Play6GuardTest`, `VendorGuardTest`, `LightGovernorTest`. The eyes: `HidlEyeTest`, `AidlEyeTest`, `Play6EyeTest`, the tests of `eyeguard` | `InstallGuardTest`, `CatalogSigTest`, `ImagePolicyTest` for adb |
+| a protection does not work | the light: `HidlGuardTest`, `AidlGuardTest`, `Play6GuardTest`, `VendorGuardTest`, `LightGovernorTest`. The eyes: `HidlEyeTest`, `AidlEyeTest`, `Play6EyeTest`, the tests of `eyeguard` | `FinalInstallTest`, `InstallGuardTest`, `CatalogSigTest`, `ImagePolicyTest` for adb |
 
 The JMGO adapter keeps no setting and is not in `LiveMenu`. Its calls to the light have `DlpPowerTest`, with lost and refused ones, and the last three rows hold for its image too.
 

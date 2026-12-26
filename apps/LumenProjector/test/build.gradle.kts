@@ -29,8 +29,7 @@
 //                    database like the vendor's
 //                    PlacementRowsTest: the rows Projection and Rear projection against a gmpf vendor
 //                    KeyOrderTest: which key does what on every projector, and what may stop it first; AppTest: the one process of every
-//                    projector app, from its start to the display and the language; InstallGuardTest: when the final install writes; dsuinstall/InstallWordTest: the word of
-//                    the installer in the three apps
+//                    projector app, from its start to the display and the language
 //                    ProjectorRemoteHostTest: what of the remote module may lie over the picture, and who hears of a remote
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    HudSwitchTest: the switch of the module Picture HUD, from its row to the line over the picture
@@ -96,11 +95,9 @@ tasks.named<Test>("test") {
 val adapters = listOf("mt9681-aidl", "gmpf-base", "gmpf", "hidl", "hidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it") }
 lumen.androidClasses(plain + app + adapters.map { it.resolve("src") } + adapters[0].resolve("test/parts"),
     *listOf("App", "BootReceiver", "KeyReceiver", "dream/ClockDream", "eye/EyeKeys", "geometry/OwedStore", "home/HomeScreens", "home/PanelRequestReceiver", "panel/CornerPanel", "panel/GameMenuIo", "panel/PlacementRows",
-        "panel/ZoomPanel", "power/LevelLoan", "power/OtaStateReceiver", "power/PowerKey", "power/SleepRule", "sys/AndroidBoot", "sys/CastOff", "sys/InstallGuard", "video/VideoCards", "video/VideoFormat")
+        "panel/ZoomPanel", "power/LevelLoan", "power/OtaStateReceiver", "power/PowerKey", "power/SleepRule", "sys/AndroidBoot", "sys/CastOff", "video/VideoCards", "video/VideoFormat")
         .map { "org/lumen/projector/$it.java" }.toTypedArray(),
     "org/lumen/aipq/StyleTable.java", "org/lumen/core/android/ModuleMenu.java", "org/lumen/stats/StatsJob.java")
-// the word of the installer, as it stands in three apps
-lumen.androidClasses(listOf("apps/live-installer/src", "apps/home/src").map(lumen.gsi::resolve), "org/lumen/dsuinstall/InstallLock.java", "org/lumen/home/InstallGuard.java")
 lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector + adapters).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")

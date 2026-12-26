@@ -3,12 +3,14 @@ package org.lumen.dsuinstall;
 
 import java.util.function.Consumer;
 
+import org.lumen.system.FinalInstall;
+
 /**
  * The lock of the final install (2026-11-11): from the press on the last "Install" until the install ends (the
  * success screen, then the restart) or stops (the error screen gives the keys back), the remote cannot leave or close
  * the installer by accident. Plain Java, so InstallLockTest runs it as it is; the Android side is
- * WriteActivity (lock task mode), InstallActivity (keys, heartbeat watch) and, in other apps, Lumen Home and the Z9X
- * projector app (their global keys), which read the same two properties.
+ * WriteActivity (lock task mode), InstallActivity (keys, heartbeat watch) and, in other apps, Lumen Home and the
+ * projector app (their global keys), which ask {@link FinalInstall}.
  *
  * The install itself never depends on the screen: the init service lumen_dsu_install (image/lumen_dsu_install.rc)
  * runs RootMain as root under app_process; closing, hiding or killing the app does not stop a running install, and
@@ -18,9 +20,9 @@ final class InstallLock {
     private InstallLock() {}
 
     /** RootMain's progress property; the app itself sets {@link #WRITING} when the user confirms the install. */
-    static final String STATE_PROP = "sys.lumen.dsu.state";
+    static final String STATE_PROP = FinalInstall.STATE;
     /** The final install writes (RootMain keeps it until done, failed or failed_stock_safe). */
-    static final String WRITING = "installing";
+    static final String WRITING = FinalInstall.WRITING;
     static final String DONE = "done";
     /** RootMain's heartbeat during install / dry: a new value every {@link #BEAT_MS} while its process lives. */
     static final String BEAT_PROP = "sys.lumen.dsu.beat";
@@ -45,14 +47,6 @@ final class InstallLock {
     static final int KEYCODE_ENTER = 66;
     static final int KEYCODE_NUMPAD_ENTER = 160;
     static final int KEYCODE_VOLUME_MUTE = 164;
-
-    /**
-     * The final install writes right now: a DSU try (ro.gsid.image_running=1) and the writing state. Lumen Home and
-     * the Z9X projector app apply the same rule to the same two properties.
-     */
-    static boolean writing(String imageRunning, String state) {
-        return "1".equals(imageRunning) && WRITING.equals(state);
-    }
 
     /** The installer keeps its lock on this screen: the progress, then the success screen with only Restart. */
     static boolean lockedScreen(String screen) {

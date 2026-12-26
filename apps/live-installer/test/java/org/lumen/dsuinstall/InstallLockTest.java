@@ -12,17 +12,8 @@ import java.util.concurrent.TimeUnit;
 
 import org.junit.jupiter.api.Test;
 
-/** The lock of the install: when other apps have to ignore their keys, and when a root side that died gives them back. The keys of the screens are in InstallKeysTest. */
+/** The lock of the install: the names that the root side and other apps use, and when a root side that died gives the keys back. The keys of the screens are in InstallKeysTest. */
 final class InstallLockTest {
-    @Test
-    void onlyATrialThatWritesIsWriting() {
-        assertThat(InstallLock.writing("1", "installing")).isTrue();
-        for (String state : new String[] {"", "checking", "ready", "blocked", "done", "dry_done", "failed", "failed_stock_safe", "Installing", "installing ", null})
-            assertWithMessage("state " + state).that(InstallLock.writing("1", state)).isFalse();
-        for (String trial : new String[] {"", "0", "true", "11", null})
-            assertWithMessage("ro.gsid.image_running=" + trial).that(InstallLock.writing(trial, "installing")).isFalse();
-    }
-
     /** Home and the projector app read the same names */
     @Test
     void theNamesThatOtherAppsRead() {

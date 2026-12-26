@@ -97,7 +97,7 @@ public final class RootMain {
                 }
                 case "check": {
                     String consent = d.prop(Engine.FW_CONSENT);   // kept only when this check gives the same plan
-                    d.setProp("sys.lumen.dsu.state", "checking");
+                    d.setProp(InstallLock.STATE_PROP, "checking");
                     d.setProp("sys.lumen.dsu.plan", "");
                     d.setProp("sys.lumen.dsu.live", "0");
                     d.setProp(Engine.FW_PLAN, "");
@@ -115,7 +115,7 @@ public final class RootMain {
                 case "install": {
                     boolean real = "install".equals(cmd);
                     d.setProp("sys.lumen.dsu.fail", "");
-                    d.setProp("sys.lumen.dsu.state", "installing");
+                    d.setProp(InstallLock.STATE_PROP, InstallLock.WRITING);
                     e.install(id, fw, real);
                     d.setProp("sys.lumen.dsu.pct", "100");
                     if (real) writeMarker(d);
@@ -214,7 +214,7 @@ public final class RootMain {
      */
     static void end(Device d, File report, StringBuilder rep, String state) {
         write(report, rep.toString());
-        d.setProp("sys.lumen.dsu.state", state);
+        d.setProp(InstallLock.STATE_PROP, state);
     }
 
     static void writeMarker(Device d) {

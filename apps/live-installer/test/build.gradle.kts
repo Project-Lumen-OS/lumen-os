@@ -15,7 +15,7 @@ plugins {
 }
 
 val src = lumen.moduleDir.resolve("src")
-val plain = listOf("lumen-snapshot", "lumen-fwcopy", "lumen-download", "lumen-icons", "lumen-privacy").map { lumen.core(it).resolve("src") }
+val plain = listOf("lumen-snapshot", "lumen-fwcopy", "lumen-download", "lumen-icons", "lumen-privacy", "lumen-system").map { lumen.core(it).resolve("src") }
 lumen.classes("main", listOf(src) + plain, "org/lumen/dsuinstall/RootMain.java", "org/lumen/dsuinstall/InstallLock.java", "org/lumen/dsuinstall/CheckText.java",
     "org/lumen/dsuinstall/Fetch.java")
 // the server that redirects, of the tests of lumen-download

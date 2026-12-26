@@ -16,8 +16,8 @@ normal boot: every init trigger needs `ro.gsid.image_running=1`.
 The lock of the final install (DESIGN.md 2b) needs nothing more in the image, but: the APK must stay in
 /system/priv-app (Android ignores `lockTaskMode="always"` for an app that is not privileged, then only the app's own
 key rule and Lumen Home's hand-back remain), the wrapper writes `/sys/power/wake_lock` (root, `u:r:su:s0`), and the
-global-key and Home rules come only with a Z9X projector app and a Lumen Home built from a tree that has them
-(`InstallGuard` of `apps/LumenProjector/core` and of `apps/home`).
+global-key and Home rules come only with a projector app and a Lumen Home built from a tree that has them
+(`FinalInstall` of `apps/core/lumen-system`, asked by `KeyReceiver` and by `InstallGuard` of `apps/home`).
 
 Who places them: `image-plan/layer/parts/live_install.tsv` the rc and the script, the list `apps` of the model the package,
 and the property file of the line `ro.lumen.dsu_install=1`. A model with `install_flow = 'live'` has none of it, and

@@ -8,9 +8,6 @@ import static org.robolectric.Shadows.shadowOf;
 import android.content.Intent;
 import android.view.KeyEvent;
 
-import java.util.HashMap;
-import java.util.Map;
-
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.robolectric.Robolectric;
@@ -26,26 +23,6 @@ import org.robolectric.shadows.ShadowSystemProperties;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public final class InstallGuardTest {
-    @Test
-    public void whileTheInstallerWrites() {
-        assertWithMessage("a trial in the writing state").that(InstallGuard.writing("1", "installing")).isTrue();
-        for (String st : new String[] {"", "checking", "ready", "blocked", "done", "dry_done", "failed", "failed_stock_safe",
-                "Installing", "installing ", null})
-            assertWithMessage("state '" + st + "': Home as usual").that(InstallGuard.writing("1", st)).isFalse();
-        for (String run : new String[] {"", "0", "true", "11", null})
-            assertWithMessage("ro.gsid.image_running '" + run + "': Home as usual").that(InstallGuard.writing(run, "installing")).isFalse();
-        Map<String, String> p = new HashMap<>();
-        p.put("ro.gsid.image_running", "1");
-        p.put("sys.lumen.dsu.state", "installing");
-        assertWithMessage("reads ro.gsid.image_running and sys.lumen.dsu.state").that(InstallGuard.writing(k -> p.getOrDefault(k, ""))).isTrue();
-        p.put("sys.lumen.dsu.state", "done");
-        assertWithMessage("the end read from sys.lumen.dsu.state").that(!InstallGuard.writing(k -> p.getOrDefault(k, ""))).isTrue();
-        p.put("sys.lumen.dsu.state", "installing");
-        p.put("ro.gsid.image_running", "0");
-        assertWithMessage("the trial read from ro.gsid.image_running").that(!InstallGuard.writing(k -> p.getOrDefault(k, ""))).isTrue();
-        assertWithMessage("unreadable properties: Home as usual").that(InstallGuard.writing(k -> null)).isFalse();
-    }
-
     @Test
     public void oneHandBackAtATime() {
         long g = InstallGuard.BACK_GAP_MS;

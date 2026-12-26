@@ -2,7 +2,7 @@
 # mutant: class, method, line, bytecode index and description as build/gradle/live-installer/reports/pitest/mutations.xml names them, then the
 # proof. ./gradlew :live-installer:pitCheck: every survivor must be a row here, and every row must still be a survivor.
 class	method	line	index	description	reason
-InstallLock	lambda$beat$0	111	7	Replaced long division with multiplication	the reader only asks whether the value is a new one, and nanoseconds times a million are as new as milliseconds
+InstallLock	lambda$beat$0	105	7	Replaced long division with multiplication	the reader only asks whether the value is a new one, and nanoseconds times a million are as new as milliseconds
 Lp	busy	339	16	changed conditional boundary	the table of a slot behind the last one is refused by slotOffsets, and a table that cannot be read names nothing
 Lp	busy	340	25	changed conditional boundary	a third round reads the first copy again, and the same extents twice take the same space
 Lp	busy	342	32	negated conditional	the first and the second copy change places, and both are read
