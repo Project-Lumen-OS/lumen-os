@@ -7,14 +7,14 @@
 #
 #   ota.sh unsigned CODENAME VERSION IMAGE OUT
 #       release/ota/make_ota.py unsigned -> OUT/{payload.unsigned.bin,payload.hash,metadata.hash,ota.json} (OTA_CONF=yes:
-#       --device; no: the timestamp of now and model.py SUPER_GROUP), then sign_payload.py --check-only: ota.json, the
-#       public-image check and both digests recomputed without a key.
+#       --device; no: the timestamp of now and model.py SUPER_GROUP), then check_payload.py: ota.json, the
+#       public-image check and both digests recomputed.
 #       Next: `signature.py digests CODENAME VERSION OUT HANDOVER` until payload.sig + metadata.sig are in OUT.
 #   ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json
 #       make_ota.py finish (the release names of model.py; OTA_CONF=no: --cert and the release gate
 #       check_release_assets.py on the image and the package), the payload verifies with the model's certificate and
 #       NOT with the sibling's, ota_extractor rebuilds IMAGE byte for byte (both programs are the input ota-tools), then the
-#       unsigned file of every updater channel of model.py CHANNEL_LIST in OUT/channel (make_manifest.py --unsigned).
+#       unsigned file of every updater channel of model.py CHANNEL_LIST in OUT/channel (make_manifest.py).
 #   ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES CHANGELOG.json [MIN_VERSION_CODE]
 #       KIT = the layout publish.sh uploads: the image, the full package and every delta file of OUT as hard links,
 #       SHA256SUMS (the image line), notes.md and one file per channel of CHANNEL_LIST in KIT/channel/: an updater
@@ -157,14 +157,14 @@ unsigned)
   if [ "$OTA_CONF" = yes ]; then
     python3 -B release/ota/make_ota.py --device "$C" unsigned --new "$IMG" --version "$V" --out "$OUT" \
       --threads "${OTA_THREADS:-8}" > "$OUT/make_ota.log" 2>&1 || { tail -20 "$OUT/make_ota.log"; die "make_ota unsigned"; }
-    python3 -B release/ota/sign_payload.py --device "$C" "$OUT" --image "$IMG" --check-only > "$OUT/payload_check.log" 2>&1
+    python3 -B release/ota/check_payload.py --device "$C" "$OUT" --image "$IMG" > "$OUT/payload_check.log" 2>&1
   else
     finished
     # the payload's max timestamp is the time of now: never below the build any unit runs
     python3 -B release/ota/make_ota.py unsigned --new "$IMG" --version "$V" --timestamp "$(date +%s)" \
       --super-group "$SUPER_GROUP" --out "$OUT" --threads "${OTA_THREADS:-8}" > "$OUT/make_ota.log" 2>&1 \
       || { tail -20 "$OUT/make_ota.log"; die "make_ota unsigned"; }
-    python3 -B release/ota/sign_payload.py "$OUT" --image "$IMG" --check-only > "$OUT/payload_check.log" 2>&1
+    python3 -B release/ota/check_payload.py "$OUT" --image "$IMG" > "$OUT/payload_check.log" 2>&1
   fi
   cat "$OUT/payload_check.log"
   grep -qE "^PAYLOAD_CHECK_OK ($C|$WIRE)$" "$OUT/payload_check.log" || die "payload check"
@@ -217,7 +217,7 @@ finish)
     CH=${cs%%:*}; [ "${cs#*:}" = updater ] || continue
     if [ "$OTA_CONF" = yes ]; then
       python3 -B release/ota/make_manifest.py --device "$C" --image "$IMG" --full "$OUT/$FULL" --changelog "$CL" \
-        --channel "$CH" --out "$OUT/channel" --unsigned ${MIN_VERSION_CODE:+--min-version-code "$MIN_VERSION_CODE"} \
+        --channel "$CH" --out "$OUT/channel" ${MIN_VERSION_CODE:+--min-version-code "$MIN_VERSION_CODE"} \
         > "$OUT/manifest_$CH.log" 2>&1 || { tail -20 "$OUT/manifest_$CH.log"; die "make_manifest $CH"; }
     else
       TS=$(python3 -B -c "import json,sys; print(json.load(open(sys.argv[1]))['timestamp'])" "$OUT/ota.json") || die "timestamp of ota.json"
@@ -227,7 +227,7 @@ finish)
       BARGS=$(cd release/ota && python3 -B -c "import make_manifest, sys; print(' '.join('--blobs-set ' + b for b in make_manifest.blobs_sets(sys.argv[1])))" "$IMG")
       # shellcheck disable=SC2086
       python3 -B release/ota/make_manifest.py --version "$V" --version-code "$VCODE" --build-id "$BID" --build-utc "$TS" \
-        --image "$IMG" --full "$OUT/$FULL" --changelog "$CL" --channel "$CH" --out "$OUT/channel" --unsigned $VARGS $BARGS \
+        --image "$IMG" --full "$OUT/$FULL" --changelog "$CL" --channel "$CH" --out "$OUT/channel" $VARGS $BARGS \
         ${MIN_VERSION_CODE:+--min-version-code "$MIN_VERSION_CODE"} > "$OUT/manifest_$CH.log" 2>&1 \
         || { tail -20 "$OUT/manifest_$CH.log"; die "make_manifest $CH"; }
     fi

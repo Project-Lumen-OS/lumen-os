@@ -63,7 +63,7 @@ a link / device / fifo member or any entry that is not a directory or a regular 
 remounts the tmpfs read-only after the binds. Result `sys.lumen.blobs` = `ok` | `missing` | `partial` |
 `bad:<why>` (`tmpfs`, `read`, `path`, `tar`, `entry`, `manifest`, or the first problem file).
 `lumen_blobs_<slot>` survives Lumen updates only because they are PARTIAL payloads (`make_ota.py`,
-enforced by `sign_payload.py`); a non-partial payload would delete it.
+enforced by `check_payload.py`); a non-partial payload would delete it.
 
 The policy of the images (`image-plan/policy`) refuses an image that has a file of these lists with a content, and
 `release/ota/check_finished.py` asks the finished one. Host tests: `sh release/ota/test/blobs.sh`.

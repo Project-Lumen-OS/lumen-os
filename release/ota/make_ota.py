@@ -13,7 +13,7 @@ Which model, which rules (tools/release/README.md):
 - --device CODENAME: a model with the table [ota] (HB, X50 family, TITAN): wire id, super group, VABC, signature size, scanner,
   tags and channels come from the registry and ota.conf (section --device).
 delta_generator of Android comes from $DELTA_GENERATOR, PATH or the input ota-tools of the build (ota_tools.py).
-It never sees a private key: the signing computer signs two 32-byte hashes (sign_payload.py) and 'finish'
+It never sees a private key: the signing computer signs two 32-byte hashes (tools/release/signature.py asks for it) and 'finish'
 inserts them.
 
 Payload (both): --partition_names=system --is_partial_update, major 2, minor 9 (this update_engine's
@@ -31,7 +31,7 @@ Z9X
   1) make_ota.py unsigned --new system.img [--old prev_system.img] --version 1.0.1 \\
          --timestamp <ro.build.date.utc of the new image> --super-group NAME=SIZE --out DIR
         -> DIR/payload.unsigned.bin, DIR/payload.hash, DIR/metadata.hash, DIR/ota.json
-  2): sign_payload.py DIR --image system.img [--old-image prev.img] -> DIR/payload.sig, DIR/metadata.sig
+  2) check_payload.py DIR --image system.img [--old-image prev.img], then the signing computer -> DIR/payload.sig, DIR/metadata.sig
   3) make_ota.py finish --out DIR --cert ota.x509.pem [--name lumen-os-1.0.1-nogms-full-ota.zip]
         -> DIR/<name> + DIR/<name minus -ota.zip>-payload_metadata.bin, verified with the public certificate only
 Dynamic partition info: virtual_ab=true, virtual_ab_compression=true, method lz4 (kCowVersionManifest default = COW
@@ -48,7 +48,7 @@ contains -nogms- if and only if the edition is nogms (default name lumen-os-<ver
 --device
   1) make_ota.py --device CODENAME unsigned --new system.img [--old prev_system.img [--old-published SHA256SUMS]]
          --version 1.0.8-beta1 [--timestamp N] --out DIR
-  2): sign_payload.py --device CODENAME DIR --image system.img [--old-image prev.img]
+  2) check_payload.py --device CODENAME DIR --image system.img [--old-image prev.img], then the signing computer
   3) make_ota.py --device CODENAME finish --out DIR [--name NAME]
         -> DIR/lumen-os-<wire id>-<version>-nogms-full-ota.zip (or ...-nogms-from-<old version>-ota.zip) and its
            -payload_metadata.bin side-car, the payload verified with devices/<codename>/certs/ota.x509.pem
@@ -133,7 +133,7 @@ def build_payload(out, new, old, dpi_text, ts, threads, sig_size, xor=False):
     unsigned = os.path.join(out, "payload.unsigned.bin")
     # --is_partial_update is not optional: a non-partial payload makes libsnapshot delete every target-slot
     # partition it does not list, lumen_blobs_<target> included (public images: no sound, no secure video
-    # after the update); sign_payload.py refuses a payload without it
+    # after the update); check_payload.py refuses a payload without it
     cmd = [dg, "--out_file=" + unsigned, "--partition_names=system", "--new_partitions=" + new,
            "--is_partial_update=true", "--dynamic_partition_info_file=" + dpi,
            "--major_version=2", f"--minor_version={MINOR}", f"--max_timestamp={ts}",
@@ -291,7 +291,7 @@ def cmd_unsigned(a):
         "edition": editions[0][1], "manifest_file": editions[0][2],
     }
     json.dump(info, open(os.path.join(a.out, "ota.json"), "w"), indent=1)
-    print(f"unsigned payload ready in {a.out}. Next: sign_payload.py <dir> --image <the verified system.img>")
+    print(f"unsigned payload ready in {a.out}. Next: check_payload.py <dir> --image <the verified system.img>")
 
 
 def package_name(info, name=None):
@@ -406,9 +406,8 @@ def device_unsigned(a):
         "variant": "public-" + c["wire_id"], "edition": "nogms", "channel": new_ch,
     }
     json.dump(info, open(os.path.join(a.out, "ota.json"), "w"), indent=1)
-    print(f"unsigned payload ready in {a.out} ({info['type']}, vabc={c['vabc']}). Next: copy the WHOLE dir "
-          f"(payload.unsigned.bin included) to the signing computer and run sign_payload.py --device {a.device} "
-          f"<dir> --image <the checked system.img>" + (" --old-image <old>" if a.old else ""))
+    print(f"unsigned payload ready in {a.out} ({info['type']}, vabc={c['vabc']}). Next: "
+          f"check_payload.py --device {a.device} <dir> --image <the checked system.img>" + (" --old-image <old>" if a.old else ""))
 
 
 def device_package_name(info, name=None):

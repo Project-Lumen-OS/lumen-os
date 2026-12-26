@@ -1,16 +1,15 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""sign_payload.py: sign a model's OTA payload with that model's OTA key, after checking it HERE. One
-program for every update_engine model (tools/release/README.md): the checks and the key come from the model.
+"""check_payload.py: check a model's unsigned OTA payload on the build computer, before the signing computer is asked for the
+signatures of its two digests (tools/release/signature.py, tools/sign). It has no key and signs nothing. One program for every
+update_engine model (tools/release/README.md): the checks come from the model.
 
-    sign_payload.py DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img]
-                    [--keys DIR]                                                    the Z9X (no ota.conf)
-    sign_payload.py --device CODENAME [--root DIR] DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img]
-                    [--keys FOLDER]                                     a model with the table [ota]
+    check_payload.py DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img]                the Z9X (no ota.conf)
+    check_payload.py --device CODENAME [--root DIR] DIR --image NEW_SYSTEM.img [--old-image OLD_SYSTEM.img]
+                                                                                   a model with the table [ota]
 
-DIR comes from 'make_ota.py [--device CODENAME] unsigned' on the build host and must hold payload.unsigned.bin (the
-whole unsigned payload, copied to the signing computer), payload.hash, metadata.hash and ota.json. Nothing the build host says is
-trusted (review 2026-10-07, no signing oracle). This script
+DIR comes from 'make_ota.py [--device CODENAME] unsigned' and must hold payload.unsigned.bin (the whole unsigned payload),
+payload.hash, metadata.hash and ota.json. Nothing that they say is trusted. This script
 
   1. checks the image: the Z9X's --image is scanned file by file (check_release_assets.scan_image:
      dump.erofs, the list image-plan/policy/device_files.tsv) and refused when it holds MediaTek / XGIMI content,
@@ -28,39 +27,30 @@ trusted (review 2026-10-07, no signing oracle). This script
      --out_metadata_hash_file (payload_signer.cc HashPayloadForSigning: the manifest gets signatures_offset = data
      length and signatures_size = the 523-byte Signatures blob, the header the same metadata-signature size; metadata
      hash = SHA-256(header + manifest), payload hash = SHA-256(header + manifest + data blobs)), and refuses unless
-     the build host's payload.hash / metadata.hash / ota.json equal them;
-  4. signs the RECOMPUTED digests: RSA-4096 PKCS#1 v1.5 over the SHA-256 DigestInfo (openssl pkeyutl -pkeyopt
-     digest:sha256, what update_engine expects), each verified with the public certificate. Keys: the Z9X's
-     <keys>/ota.pk8 (default {keys}, $KEYS_DIR); a --device model's registry keys_dir + /ota, refusing
-     {keys} and {keys}/ota (the Z9X release set), another device's keys_dir, a folder inside the tree
-     and a key whose certificate is not devices/<codename>/certs/ota.x509.pem.
+     payload.hash / metadata.hash / ota.json equal them.
 
-Writes DIR/payload.sig and DIR/metadata.sig; only these two files go back to the build host; the key never leaves the
-signing computer.
+Prints the recomputed digests as PAYLOAD_DIGEST and METADATA_DIGEST and ends with PAYLOAD_CHECK_OK CODENAME (z9x without
+--device).
 """
 import argparse
 import hashlib
 import json
 import os
 import struct
-import subprocess
 import sys
 
 sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
 import ota_conf  # noqa: E402
+from payload_wire import (MAGIC, dynamic_metadata, enc_varint, fields, partition_info, read_manifest,  # noqa: E402
+                          sha256_file, signature_blob_size, top_fields)
 
 Z9X_SIG_SIZE = 512
 
-# the protobuf wire reader and the image digest are payload_wire.py (re-exported here: make_manifest.py,
-# tools/release/delta.py read them through this module)
-from payload_wire import (MAGIC, enc_varint, fields, partition_info, sha256_file,  # noqa: E402,F401
-                          signature_blob_size, read_manifest, top_fields, dynamic_metadata, ota_new_hash)
-
 
 def die(m):
-    print("sign_payload: ERROR: " + m, file=sys.stderr)
+    print("check_payload: ERROR: " + m, file=sys.stderr)
     sys.exit(1)
 
 
@@ -176,45 +166,35 @@ def recompute(payload_path, info, image, old_image, sig_size, dpi_ok, old_in_inf
     return ph.digest(), meta, nsize, nhash
 
 
-def check_hashes(d, info, ph, mh, who):
-    payload = os.path.join(d, "payload.unsigned.bin")
+def check_hashes(d, info, ph, mh):
     for name, field, mine in (("payload", "payload_hash", ph), ("metadata", "metadata_hash", mh)):
         theirs = open(os.path.join(d, name + ".hash"), "rb").read()
         if theirs != mine or info.get(field) != mine.hex():
-            die(f"{name} hash from the {who} ({theirs.hex()[:16]}...) != recomputed {mine.hex()[:16]}...: not signing")
+            die(f"{name}.hash ({theirs.hex()[:16]}...) != recomputed {mine.hex()[:16]}...")
+
+
+def unsigned_payload(d):
+    payload = os.path.join(d, "payload.unsigned.bin")
+    if not os.path.isfile(payload):
+        die(f"no {payload}: the hashes are recomputed out of it, never taken on trust")
     return payload
 
 
-def sign_digests(d, ph, mh, pk8, pub, sig_size, cert_name, tmp):
-    """Step 4: sign OUR digests (never the build host's files) into DIR/payload.sig and DIR/metadata.sig, each
-    verified with the public key pub before it is kept. tmp: the folder of the digest files."""
-    for name, digest in (("payload", ph), ("metadata", mh)):
-        h = os.path.join(tmp, name + ".hash")
-        open(h, "wb").write(digest)
-        sig = os.path.join(d, name + ".sig")
-        subprocess.run(["openssl", "pkeyutl", "-sign", "-keyform", "DER", "-inkey", pk8,
-                        "-pkeyopt", "digest:sha256", "-in", h, "-out", sig + ".part"], check=True)
-        if os.path.getsize(sig + ".part") != sig_size:
-            os.remove(sig + ".part")
-            die(f"{sig}: signature is not {sig_size} bytes (is ota an RSA-4096 key?)")
-        r = subprocess.run(["openssl", "pkeyutl", "-verify", "-pubin", "-inkey", pub, "-pkeyopt", "digest:sha256",
-                            "-in", h, "-sigfile", sig + ".part"], capture_output=True, text=True)
-        if r.returncode != 0:
-            os.remove(sig + ".part")
-            die(f"{sig}: verification with {cert_name} failed: {r.stdout}{r.stderr}")
-        os.replace(sig + ".part", sig)
-        print(f"signed {name} digest {digest.hex()[:16]}... -> {sig}")
+def passed(what, ph, mh):
+    print("PAYLOAD_DIGEST " + ph.hex())
+    print("METADATA_DIGEST " + mh.hex())
+    print("PAYLOAD_CHECK_OK " + what)
 
 
 # ------------------------------------------------------------------ the Z9X (no ota.conf)
 def need_clean(image):
     """Dies when the image carries MediaTek / XGIMI content, and when the scan itself fails (no dump.erofs, an unreadable
     image): fail closed, never a guess."""
-    import check_release_assets as cra                 # lazy: it imports this module too
+    import check_release_assets as cra                 # only the Z9X needs it
     errs = []
     print(f"scanning {image} (must hold no MediaTek / XGIMI content) ...", flush=True)
     if not cra.scan_image(image, errs):
-        die("--image is not a clean public image, not signing: " + "; ".join(errs[:12]))
+        die("--image is not a clean public image: " + "; ".join(errs[:12]))
 
 
 def z9x_main(argv):
@@ -222,35 +202,17 @@ def z9x_main(argv):
     ap.add_argument("dir")
     ap.add_argument("--image", required=True, help="the new system image as verified (check_finished.py)")
     ap.add_argument("--old-image", help="delta: the exact image on the devices")
-    ap.add_argument("--keys", default=os.environ.get("KEYS_DIR") or os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
-    ap.add_argument("--check-only", action="store_true",
-                    help="every check, no key (the build host, before the signing computer signs): prints the recomputed digests "
-                         "PAYLOAD_DIGEST / METADATA_DIGEST and ends PAYLOAD_CHECK_OK z9x")
     a = ap.parse_args(argv)
     info = json.load(open(os.path.join(a.dir, "ota.json")))
     if info.get("variant") != "public":
         die("ota.json has no variant: rebuild with the current make_ota.py")
     need_clean(a.image)
-    payload = os.path.join(a.dir, "payload.unsigned.bin")
-    if not os.path.isfile(payload):
-        die(f"copy {payload} from the build computer first: the hashes are recomputed here, never taken on trust")
+    payload = unsigned_payload(a.dir)
     ph, mh, nsize, nhash = recompute(payload, info, a.image, a.old_image, Z9X_SIG_SIZE,
                                      lambda top: check_groups(top, info), False)
-    check_hashes(a.dir, info, ph, mh, "build computer")
+    check_hashes(a.dir, info, ph, mh)
     print(f"payload checked: system {nsize} bytes sha256 {nhash[:16]}... = --image; hashes recomputed and equal")
-    if a.check_only:
-        print("PAYLOAD_DIGEST " + ph.hex())
-        print("METADATA_DIGEST " + mh.hex())
-        print("PAYLOAD_CHECK_OK z9x")
-        return
-    try:
-        key = ota_conf.ota_key(a.keys)
-    except ota_conf.OtaError as e:
-        die(str(e))
-    tmp = ota_conf.temp_dir()
-    sign_digests(a.dir, ph, mh, key.pk8, ota_conf.pubkey(key.pem, tmp), Z9X_SIG_SIZE, "ota.x509.pem", tmp)
-    print(f"OK. Copy {a.dir}/payload.sig and metadata.sig back and run: make_ota.py finish --out <dir> "
-          f"--cert ota.x509.pem (cert sha256 {key.sha[:16]}...)")
+    passed("z9x", ph, mh)
 
 
 # ------------------------------------------------------------------ a model with the table [ota]
@@ -275,15 +237,9 @@ def device_main(argv):
     ap.add_argument("dir")
     ap.add_argument("--image", required=True, help="the new system image as checked")
     ap.add_argument("--old-image", help="delta: the exact image on the devices")
-    ap.add_argument("--keys", help="the OTA key folder (default: the registry's keys_dir/ota)")
-    ap.add_argument("--check-only", action="store_true",
-                    help="every check, no key (the build host, before the signing computer signs): prints the recomputed digests "
-                         "PAYLOAD_DIGEST / METADATA_DIGEST and ends PAYLOAD_CHECK_OK <device>")
     a = ap.parse_args(argv)
     try:
         dev = ota_conf.device(os.path.abspath(a.root), a.device)
-        if a.keys:
-            ota_conf.refuse_keys(ota_conf.devices.load(dev["root"]), a.device, a.keys)
         info = json.load(open(os.path.join(a.dir, "ota.json")))
         check_info(dev, info)
         props, _ = ota_conf.check_image(dev, a.image)
@@ -293,30 +249,15 @@ def device_main(argv):
         die(str(e))
     if props.get("ro.lumen.version") != info.get("version"):
         die(f"ota.json version {info.get('version')} != --image ro.lumen.version {props.get('ro.lumen.version')}")
-    payload = os.path.join(a.dir, "payload.unsigned.bin")
-    if not os.path.isfile(payload):
-        die(f"copy {payload} from the build host first: the hashes are recomputed here, never taken on trust")
+    payload = unsigned_payload(a.dir)
     c = dev["ota"]
     ph, mh, nsize, nhash = recompute(payload, info, a.image, a.old_image, c["sig_size"],
                                      lambda top: check_dpi(top, c), True)
-    check_hashes(a.dir, info, ph, mh, "build host")
+    check_hashes(a.dir, info, ph, mh)
     print(f"payload checked: system {nsize} bytes sha256 {nhash[:16]}... = --image; dynamic partition metadata = "
           f"ota.conf (vabc={c['vabc']}); hashes recomputed and equal")
-    if a.check_only:
-        print("PAYLOAD_DIGEST " + ph.hex())
-        print("METADATA_DIGEST " + mh.hex())
-        print(f"VERSION {info['version']} CODE {info.get('version_code')} NEW_SHA256 {info.get('new_sha256')}")
-        print("PAYLOAD_CHECK_OK " + a.device)
-        return
-    try:
-        key = ota_conf.signing_key(dev, a.keys)
-    except ota_conf.OtaError as e:
-        die(str(e))
-    tmp = ota_conf.temp_dir()
-    pub = ota_conf.pubkey(ota_conf.tree_cert(dev), tmp)
-    sign_digests(a.dir, ph, mh, key.pk8, pub, c["sig_size"], f"devices/{a.device}/certs/ota.x509.pem", tmp)
-    print(f"OK. Copy {a.dir}/payload.sig and metadata.sig back and run: make_ota.py --device {a.device} finish "
-          f"--out <dir> (cert sha256 {key.sha[:16]}...)")
+    print(f"VERSION {info['version']} CODE {info.get('version_code')} NEW_SHA256 {info.get('new_sha256')}")
+    passed(a.device, ph, mh)
 
 
 def main(argv):

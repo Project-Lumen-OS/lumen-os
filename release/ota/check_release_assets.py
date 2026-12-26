@@ -212,7 +212,7 @@ def apk_package(data):
 
 def scan_image(img, errs, edition=False):
     """Every regular file of an erofs image: MediaTek / XGIMI content and personal data; with edition=True
-    (the release gate) also the no-Google rules (sign_payload.py / make_manifest.py decide the variant by
+    (the release gate) also the no-Google rules (check_payload.py / make_manifest.py decide the variant by
     MediaTek / XGIMI content alone)."""
     dump = os.environ.get("DUMP") or shutil.which("dump.erofs")
     if not dump:

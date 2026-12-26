@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""make_manifest.py: write and sign a model's update manifest (only on the signing computer; uses the model's OTA key). One program for
-every update_engine model (tools/release/README.md): one package reader, one signed writer; the
-checks, the defaults and the key come from the model.
+"""make_manifest.py: write a model's update manifest on the build computer, unsigned. It has no key: the signing computer signs the exact bytes
+(tools/release/signature.py, tools/sign). One program for every update_engine model (tools/release/README.md): one package reader, one
+writer; the checks and the defaults come from the model.
 
     make_manifest.py --version 1.1.0 --version-code 1010099 --build-id lumen-1.1.0-20261225 \\
         --build-utc 1792490000 --image system.img --full DIR/lumen-os-1.1.0-full-ota.zip \\
@@ -13,18 +13,18 @@ checks, the defaults and the key come from the model.
     make_manifest.py --device CODENAME [--root DIR] --image system.img --channel hb-nogms \\
         --full DIR/lumen-os-<id>-<ver>-nogms-full-ota.zip [--delta DIR/...-nogms-from-<old>-ota.zip=FROM_BUILD_ID ...] \\
         --changelog changelog.json [--version V] [--version-code N] [--build-id ID] [--build-utc N] \\
-        [--vendor INCREMENTAL ...] [--min-version-code N] [--keys FOLDER] --out DIR
+        [--vendor INCREMENTAL ...] [--min-version-code N] --out DIR
                                                                         a model with the table [ota]
 
-Writes DIR/update-<channel>.json and DIR/update-<channel>.json.sig: RSA-4096 PKCS#1 v1.5 SHA-256 over the exact JSON
-bytes with the model's OTA key (verified before writing). The updater checks it with the FIRST certificate in
-/system/etc/security/otacerts.zip (ota), then the zip's sha256, then update_engine checks the payload signatures
-itself. For every package: size + sha256 of the zip, the byte offset/size of the STORED payload.bin inside it (what
-UpdateEngine.applyPayload needs), payload_properties.txt lines, and the URL of the side-car
+Writes DIR/update-<channel>.json. Its signature is to be RSA-4096 PKCS#1 v1.5 SHA-256 over the exact JSON bytes with the
+model's OTA key: the updater checks it with the FIRST certificate in /system/etc/security/otacerts.zip (ota), then the zip's
+sha256, then update_engine checks the payload signatures itself. Here a key that is made for it and thrown away signs the file once
+and the way back is tried; nothing of that signature stays. For every package: size + sha256 of the zip, the byte offset/size of
+the STORED payload.bin inside it (what UpdateEngine.applyPayload needs), payload_properties.txt lines, and the URL of the side-car
 <name>-payload_metadata.bin (must sit next to the zip; it must equal the payload's metadata prefix). The
 format is schema 1. Nothing is uploaded: publishing is a separate, explicit step.
 
-The Z9X: key {keys}/ota.pk8 ($KEYS_DIR, --keys). Package URLs point at the release z9x-<version>
+The Z9X: package URLs point at the release z9x-<version>
 (tools/release/README.md); 1.0.7 and older used v<version>. Refuses PRIVATE packages
 ("-PRIVATE-" in the name or lumen-variant=private in META-INF/com/android/metadata).
 --image (the system image every listed payload installs) is scanned file by file
@@ -38,8 +38,7 @@ come from a no-Google image (one that reads update-public-nogms.json) and their 
 pre-release z9x-<version>, where --version may carry -betaN (only with --channel public-beta). --version-code is the one of
 ota_conf.version_code, so a unit on a beta is offered the next beta and the final.
 
-A --device model: the registry must say ota_engine=update_engine and list the channel; key <keys_dir>/ota/ota.pk8 of
-the registry, verified with devices/<codename>/certs/ota.x509.pem, then the whole file checked again by
+A --device model: the registry must say ota_engine=update_engine and list the channel. The whole file is checked again by
 verify_manifest.check (round trip). The manifest goes on the fixed pre-release tag of ota.conf (manifest_tag;
 publish.sh and stable.py put it there), never on releases/latest. --image passes the device's public-image check here (ota_conf.check_image) and gives the
 defaults: --version (ro.lumen.version), --version-code (ro.lumen.version_code, which must be the O1 code of the
@@ -68,10 +67,10 @@ sys.dont_write_bytecode = True
 HERE = os.path.dirname(os.path.abspath(__file__))
 G = os.path.dirname(os.path.dirname(HERE))
 sys.path.insert(0, HERE)
+import check_payload  # noqa: E402
 import ota_conf  # noqa: E402
-import sign_payload as spl  # noqa: E402
+import payload_wire as wire  # noqa: E402
 import verify_manifest as vm  # noqa: E402
-from payload_wire import sha256_file as sha256  # noqa: E402
 
 
 def die(m):
@@ -79,7 +78,7 @@ def die(m):
     sys.exit(1)
 
 
-# ------------------------------------------------------------------ one package reader, one signed writer
+# ------------------------------------------------------------------ one package reader, one writer
 def payload_location(zpath):
     """(offset, size, metadata size, payload_properties.txt words, payload manifest) of a package's STORED
     payload.bin."""
@@ -122,7 +121,7 @@ def package(zpath, kind, base_url, from_id=None, check=None):
     if from_id:
         p["from_build_id"] = from_id
     p.update({
-        "url": base_url + name, "size": os.path.getsize(zpath), "sha256": sha256(zpath),
+        "url": base_url + name, "size": os.path.getsize(zpath), "sha256": wire.sha256_file(zpath),
         "payload_offset": off, "payload_size": size,
         "metadata_url": base_url + os.path.basename(meta), "metadata_size": msize,
         "metadata_sha256": hashlib.sha256(prefix).hexdigest(),
@@ -134,26 +133,30 @@ def package(zpath, kind, base_url, from_id=None, check=None):
     return p
 
 
-def write_signed(out_dir, channel, m, pk8, pub):
-    """DIR/update-<channel>.json (the exact bytes signed) and its .sig, verified with pub before both are kept.
-    -> (path, data)."""
+def write(out_dir, channel, m, check=lambda out, sig, cert: []):
+    """DIR/update-<channel>.json, once a throwaway signature of its bytes verifies and check(file, signature, certificate) has
+    no complaint. -> (path, size)"""
     data = (json.dumps(m, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
-    os.makedirs(out_dir, exist_ok=True)
-    out = os.path.join(out_dir, f"update-{channel}.json")
-    open(out + ".part", "wb").write(data)
-    subprocess.run(["openssl", "dgst", "-sha256", "-keyform", "DER", "-sign", pk8,
-                    "-out", out + ".sig.part", out + ".part"], check=True)
-    r = subprocess.run(["openssl", "dgst", "-sha256", "-verify", pub(), "-signature", out + ".sig.part", out + ".part"],
+    out, tmp = os.path.join(out_dir, f"update-{channel}.json"), ota_conf.temp_dir()
+    pk8, cert = throwaway_key(tmp)
+    trial, sig = os.path.join(tmp, os.path.basename(out)), os.path.join(tmp, "sig")
+    open(trial, "wb").write(data)
+    subprocess.run(["openssl", "dgst", "-sha256", "-keyform", "DER", "-sign", pk8, "-out", sig, trial], check=True)
+    r = subprocess.run(["openssl", "dgst", "-sha256", "-verify", ota_conf.pubkey(cert, tmp), "-signature", sig, trial],
                        capture_output=True, text=True)
     if r.returncode:
-        die("manifest signature does not verify")
+        die("the manifest does not verify with a signature of its own bytes")
+    errs = check(trial, sig, cert)
+    if errs:
+        die("the manifest does not pass verify_manifest: " + "; ".join(errs))
+    os.makedirs(out_dir, exist_ok=True)
+    open(out + ".part", "wb").write(data)
     os.replace(out + ".part", out)
-    os.replace(out + ".sig.part", out + ".sig")
-    return out, data
+    return out, len(data)
 
 
 def throwaway_key(tmp):
-    """An RSA-4096 key and certificate made in tmp for --unsigned (never the OTA key)."""
+    """An RSA-4096 key and certificate made in tmp, never the OTA key."""
     q = dict(check=True, capture_output=True)
     subprocess.run(["openssl", "genrsa", "-out", tmp + "/k.pem", "4096"], **q)
     subprocess.run(["openssl", "pkcs8", "-topk8", "-nocrypt", "-in", tmp + "/k.pem", "-outform", "DER",
@@ -270,7 +273,7 @@ def bind_to_clean_image(image, zips):
     print(f"scanning {image} (must be clean: no MediaTek / XGIMI content) ...", flush=True)
     if not cra.scan_image(image, errs):
         die("--image is not a clean public image: " + "; ".join(errs[:8]))
-    want = sha256(image)
+    want = wire.sha256_file(image)
     for z in zips:
         e2 = []
         got = cra.ota_new_hash(z, e2)
@@ -311,10 +314,6 @@ def z9x_main(argv):
     ap.add_argument("--channel", required=True, choices=CHANNELS)
     ap.add_argument("--repo", default="Project-Lumen-OS/lumen-os")
     ap.add_argument("--out", required=True)
-    ap.add_argument("--keys", default=os.environ.get("KEYS_DIR") or os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"))
-    ap.add_argument("--unsigned", action="store_true",
-                    help="the build host: write the JSON and check it with a throwaway key made here, then drop that "
-                         ".sig; the signing computer signs these exact bytes with the OTA key (tools/release/signature.py asks for it)")
     a = ap.parse_args(argv)
 
     check_version(a.version, a.channel)
@@ -339,21 +338,8 @@ def z9x_main(argv):
                      "blobs_set": a.blobs_set},
         "changelog": ch, "packages": pk,
     }
-    if a.unsigned:
-        pk8, cert = throwaway_key(ota_conf.temp_dir())
-    else:
-        try:
-            key = ota_conf.ota_key(a.keys)
-        except ota_conf.OtaError as e:
-            die(str(e))
-        pk8, cert = key.pk8, key.pem
-    out, data = write_signed(a.out, a.channel, m, pk8, lambda: ota_conf.pubkey(cert, ota_conf.temp_dir()))
-    if a.unsigned:
-        os.remove(out + ".sig")
-        print(f"OK {out} ({len(data)} bytes), unsigned (the throwaway signature round trip passed); packages: "
-              + summary(pk))
-        return
-    print(f"OK {out} ({len(data)} bytes) + .sig; packages: " + summary(pk))
+    out, size = write(a.out, a.channel, m)
+    print(f"OK {out} ({size} bytes), unsigned; packages: " + summary(pk))
 
 
 # ------------------------------------------------------------------ a model with the table [ota]
@@ -379,17 +365,17 @@ def device_package(dev, zpath, kind, base_url, version, image_sha, from_id=None)
 
     def check(name, manifest):
         try:
-            top = spl.top_fields(manifest)
+            top = wire.top_fields(manifest)
         except ValueError as e:
             die(f"{name}: payload manifest: {e}")
-        spl.system_update(top)
+        check_payload.system_update(top)
         if not top.get(16, [0])[0]:
             die(f"{name}: not a partial update")
-        spl.check_dpi(top, c)
-        got = spl.ota_new_hash(manifest)
+        check_payload.check_dpi(top, c)
+        got = wire.ota_new_hash(manifest)
         if got != image_sha:
             die(f"{name}: its payload installs system sha256 {str(got)[:16]}..., --image is {image_sha[:16]}...")
-        pu = {n: v for n, _, v, _ in spl.fields(top[13][0])}
+        pu = {n: v for n, _, v, _ in wire.fields(top[13][0])}
         if (kind == "delta") != (6 in pu):
             die(f"{name}: a {kind} package, but the payload {'has' if 6 in pu else 'has no'} old_partition_info")
     return package(zpath, kind, base_url, from_id, check)
@@ -500,10 +486,6 @@ def device_main(argv):
     ap.add_argument("--min-version-code", type=int, default=MIN_VERSION_CODE)
     ap.add_argument("--channel", required=True)
     ap.add_argument("--out", required=True)
-    ap.add_argument("--keys", help="the OTA key folder (default: the registry's keys_dir/ota)")
-    ap.add_argument("--unsigned", action="store_true",
-                    help="the build host: write the JSON and check it with a throwaway key made here, then drop that "
-                         ".sig; the signing computer signs these exact bytes with the model's key (tools/release/signature.py asks for it)")
     a = ap.parse_args(argv)
 
     try:
@@ -512,8 +494,6 @@ def device_main(argv):
         if a.channel not in dev["channels"]:
             raise ota_conf.OtaError(f"--channel {a.channel}: {dev['name']}'s channels are {' '.join(dev['channels'])}")
         ota_conf.channel_open(dev, a.channel)
-        if a.keys:
-            ota_conf.refuse_keys(ota_conf.devices.load(dev["root"]), a.device, a.keys)
         props, img_ch = ota_conf.check_image(dev, a.image)
     except ota_conf.OtaError as e:
         die(str(e))
@@ -544,7 +524,7 @@ def device_main(argv):
         die(f"--min-version-code {a.min_version_code}: between {MIN_VERSION_CODE} and {vc}")
     ch = changelog(a.changelog)
     base = vm.base_url(dev, version)
-    image_sha = sha256(a.image)
+    image_sha = wire.sha256_file(a.image)
     pk = [device_package(dev, d.split("=", 1)[0], "delta", base, version, image_sha, d.split("=", 1)[1])
           for d in a.delta if "=" in d]
     if len(pk) != len(a.delta):
@@ -559,28 +539,10 @@ def device_main(argv):
                      "blobs_set": blobs_sets(a.image)},
         "changelog": ch, "packages": pk,
     }
-    if a.unsigned:
-        pk8, cert = throwaway_key(ota_conf.temp_dir())
-    else:
-        try:
-            pk8 = ota_conf.signing_key(dev, a.keys).pk8
-        except ota_conf.OtaError as e:
-            die(str(e))
-        cert = ota_conf.tree_cert(dev)
-    out, data = write_signed(a.out, a.channel, m, pk8, lambda: ota_conf.pubkey(cert, ota_conf.temp_dir()))
     zips = os.path.dirname(os.path.abspath(a.full))
-    errs, _ = vm.check(dev, out, out + ".sig", cert,
-                       zips if all(os.path.dirname(os.path.abspath(d.split("=", 1)[0])) == zips for d in a.delta) else None)
-    if errs:
-        for p in (out, out + ".sig"):
-            os.remove(p)
-        die("the written manifest does not pass verify_manifest: " + "; ".join(errs))
-    if a.unsigned:
-        os.remove(out + ".sig")
-        print(f"OK {out} ({len(data)} bytes), unsigned (the throwaway signature round trip passed); packages: "
-              + summary(pk))
-        return
-    print(f"OK {out} ({len(data)} bytes) + .sig; packages: " + summary(pk))
+    together = all(os.path.dirname(os.path.abspath(d.split("=", 1)[0])) == zips for d in a.delta)
+    out, size = write(a.out, a.channel, m, lambda *files: vm.check(dev, *files, zips if together else None)[0])
+    print(f"OK {out} ({size} bytes), unsigned; packages: " + summary(pk))
 
 
 def main(argv):

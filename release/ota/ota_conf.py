@@ -28,8 +28,8 @@ appears at most once, unknown keys are an error; a list is space-separated. Keys
   stage_channel      optional: a channel that may also list the packages of another channel of this device
                      (staged rollout: test units first; the device itself only checks its own channel)
 The channels themselves are the registry's 'channel' list (devices/<codename>/device.conf); each starts with
-wire_id followed by '-', none is a Z9X channel. The private OTA key is <keys_dir>/ota/ota.pk8 of the registry, on
-the signing computer only; its certificate must be devices/<codename>/certs/ota.x509.pem.
+wire_id followed by '-', none is a Z9X channel. The private OTA key lies in <keys_dir>/ota of the registry on the signing
+computer, and no tool here reads it; its certificate is devices/<codename>/certs/ota.x509.pem.
 
 Public channels: every channel except stage_channel stays closed until devices/<codename>/install/OTA_RESULTS.tsv
 records the device tests of PUBLIC_TESTS as passed (OTA_CLIENT.md, section 6 and R2). The stage channel is always
@@ -576,30 +576,6 @@ def pem_der(pem):
     if r.returncode or not r.stdout:
         raise OtaError("%s is not a certificate" % pem)
     return r.stdout
-
-
-def ota_key(folder):
-    """The key pair ota of a folder, as tools/sign/key_files.py asks it: outside of the tree, closed to others, the key that of its
-    certificate. OtaError if not."""
-    sys.path.insert(0, os.path.join(ROOT, "tools", "sign"))
-    import key_files  # noqa: E402
-    try:
-        key_files.check_folder(expand(folder))
-        return key_files.Key(expand(folder), "ota")
-    except key_files.Refused as e:
-        raise OtaError(str(e))
-
-
-def signing_key(dev, keys=None):
-    """The device's OTA key: the registry's <keys_dir>/ota (or KEYS after the same refusals), whose certificate must be the tree's
-    devices/<codename>/certs/ota.x509.pem."""
-    kd = keys or dev["keys_ota"]
-    refuse_keys(devices.load(dev["root"]), dev["codename"], kd)
-    k = ota_key(kd)
-    if k.der != pem_der(tree_cert(dev)):
-        raise OtaError("%s/ota.x509.pem is not devices/%s/certs/ota.x509.pem: not this device's OTA key"
-                       % (kd, dev["codename"]))
-    return k
 
 
 def pubkey(pem, tmp):

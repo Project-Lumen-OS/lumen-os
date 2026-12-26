@@ -41,6 +41,7 @@ G = os.path.abspath(os.path.join(os.path.dirname(os.path.abspath(__file__)), "..
 sys.path[:0] = [os.path.dirname(os.path.abspath(__file__)), os.path.join(G, "tools", "devices"), os.path.join(G, "release", "ota")]
 import devices  # noqa: E402
 import ota_conf  # noqa: E402  (image_props: dump.erofs, read only)
+import payload_wire  # noqa: E402
 import signature  # noqa: E402
 from payload_wire import sha256_file as sha256  # noqa: E402
 
@@ -131,16 +132,15 @@ def delta_generator():
 
 def payload_parts(path):
     """old and new system sha256 (hex) a CrAU v2 payload names."""
-    import sign_payload as spl  # release/ota: the protobuf wire reader
-    manifest, _ = spl.read_manifest(path)
-    parts = spl.top_fields(manifest).get(13, [])
+    manifest, _ = payload_wire.read_manifest(path)
+    parts = payload_wire.top_fields(manifest).get(13, [])
     if len(parts) != 1:
         die(f"{path}: {len(parts)} partitions, a Lumen payload updates only system")
-    pu = {n: v for n, _, v, _ in spl.fields(parts[0])}
+    pu = {n: v for n, _, v, _ in payload_wire.fields(parts[0])}
     if pu.get(1) != b"system":
         die(f"{path}: updates {pu.get(1)!r}, not system")
-    old = spl.partition_info(pu[6])[1] if 6 in pu else None
-    return old, spl.partition_info(pu[7])[1]
+    old = payload_wire.partition_info(pu[6])[1] if 6 in pu else None
+    return old, payload_wire.partition_info(pu[7])[1]
 
 
 def apply_check(payload, old, new):
@@ -171,12 +171,11 @@ def like_facts(like):
     (post-timestamp of its metadata, the system it installs from its payload)."""
     if os.path.isdir(like):
         return json.load(open(os.path.join(like, "ota.json")))
-    import sign_payload as spl
     with zipfile.ZipFile(like) as zf, tempfile.TemporaryDirectory() as t:
         md = dict(l.split("=", 1) for l in zf.read("META-INF/com/android/metadata").decode().splitlines() if "=" in l)
         zf.extract("payload.bin", t)
-        manifest, _ = spl.read_manifest(os.path.join(t, "payload.bin"))
-        new = spl.ota_new_hash(manifest)
+        manifest, _ = payload_wire.read_manifest(os.path.join(t, "payload.bin"))
+        new = payload_wire.ota_new_hash(manifest)
     v = re.fullmatch(r"lumen-(?:[a-z0-9]+-)?(\d+\.\d+\.\d+(?:-(?:beta|rc)\d+)?)", md.get("post-build-incremental", ""))
     if not (v and new and md.get("post-timestamp", "").isdigit()):
         die(f"{like}: not a Lumen full package (post-build-incremental, post-timestamp, one system payload)")

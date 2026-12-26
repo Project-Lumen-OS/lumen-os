@@ -1,6 +1,6 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# ota_tools_test.sh: host test of release/ota (make_ota, sign_payload, make_manifest, verify_manifest,
+# ota_tools_test.sh: host test of release/ota (make_ota, check_payload, make_manifest, verify_manifest,
 # make_otacerts, ota_conf) and of the separation from the Z9X tools (the design notes,
 # step S6):
 #
@@ -14,7 +14,7 @@
 # images stand in for the system images (a scanner of the test, which knows an HB image by its device, stands in for the check of a public image). Everything happens
 # in a temp dir: a scratch tree (its tools/ link to this tree's, its own registry copies and certificates), a scratch
 # HOME whose ~/.lumen-keys holds THROWAWAY keys made here (a fake Z9X set and a fake device set; the real keys are
-# never read), a stub delta_generator unless DELTA_GENERATOR is given. Nothing outside the temp
+# never read). No tool here has a key: the test signs in the place of the signing computer, a stub delta_generator unless DELTA_GENERATOR is given. Nothing outside the temp
 # dir is written, no projector is contacted. Exit 0 only when every case passes.
 set -u
 G=$(cd "$(dirname "$0")/../../.." && pwd)
@@ -30,7 +30,7 @@ trap 'chmod -R u+w "$WORK" 2>/dev/null; rm -rf "$WORK"' EXIT
 REAL_HOME=$HOME
 export HOME=$WORK/home
 export PYTHONDONTWRITEBYTECODE=1
-unset KEYS_DIR LUMEN_RELEASE_CERTS GH
+unset LUMEN_RELEASE_CERTS GH
 mkdir -p "$HOME" "$WORK/bin"
 PASS=0; FAIL=0; CASE=; OUT=$WORK/out
 
@@ -342,16 +342,25 @@ export DUMP_EROFS=$(command -v dump.erofs)
 echo "ota_tools_test: delta_generator $DGKIND; $(mkfs.erofs --version 2>&1 | head -n 1)"
 
 mo() { py "$OTA/make_ota.py" --device $DEV "$@"; }
-sp() { py "$OTA/sign_payload.py" --device $DEV "$@"; }
+check() { py "$OTA/check_payload.py" --device $DEV "$@"; }
 mm() { py "$OTA/make_manifest.py" --device $DEV "$@"; }
 vf() { py "$OTA/verify_manifest.py" --device $DEV "$@"; }
 oc() { py "$OTA/make_otacerts.py" --device $DEV "$@"; }
 echo '{"en": "test build", "ru": "test"}' > "$WORK/changelog.json"
-# build R OUT VERSION NEW [OLD]: unsigned, sign (throwaway key), finish in the scratch tree R
+# in the place of the signing computer, with the throwaway key of the device: the two digests of DIR, and a file with its .sig
+answer() {
+  local n
+  for n in payload metadata; do
+    openssl pkeyutl -sign -keyform DER -inkey "$HBK/ota.pk8" -pkeyopt digest:sha256 -in "$1/$n.hash" -out "$1/$n.sig" || return 1
+  done
+}
+sig_of() { openssl dgst -sha256 -keyform DER -sign "$HBK/ota.pk8" -out "$1.sig" "$1"; }
+# build R OUT VERSION NEW [OLD]: unsigned, checked, signed, finished in the scratch tree R
 build() {
   local R=$1 out=$2 ver=$3 new=$4 old=${5-}
   mo --root "$R" unsigned --new "$new" ${old:+--old "$old"} --version "$ver" --out "$out" \
-    && sp --root "$R" "$out" --image "$new" ${old:+--old-image "$old"} \
+    && check --root "$R" "$out" --image "$new" ${old:+--old-image "$old"} \
+    && answer "$out" \
     && mo --root "$R" finish --out "$out"
 }
 
@@ -383,8 +392,8 @@ fi
 if want device_; then
   refuse "make_ota --device refuses the Z9X (no ota.conf: its packages are made without --device)" "no ota_conf=yes" \
     py "$OTA/make_ota.py" --root "$FX" --device g0082 unsigned --new "$NEW" --version 1.0.8-beta1 --out "$WORK/x"
-  refuse "sign_payload refuses the Z9X" "no ota_conf=yes" \
-    py "$OTA/sign_payload.py" --root "$FX" --device g0082 "$WORK/x" --image "$NEW"
+  refuse "check_payload refuses the Z9X" "no ota_conf=yes" \
+    py "$OTA/check_payload.py" --root "$FX" --device g0082 "$WORK/x" --image "$NEW"
   refuse "make_manifest refuses the Z9X" "no ota_conf=yes" \
     py "$OTA/make_manifest.py" --root "$FX" --device g0082 --image "$NEW" --full x --changelog x --channel public-nogms --out "$WORK/x"
   refuse "make_otacerts refuses the Z9X" "no ota_conf=yes" \
@@ -446,7 +455,7 @@ if want payload_; then
       || bad "VABC $mode: no package"
     py -c "
 import sys, zipfile
-sys.path.insert(0, '$OTA'); import sign_payload as s
+sys.path.insert(0, '$OTA'); import payload_wire as s
 z = zipfile.ZipFile('$Z'); md = z.read('META-INF/com/android/metadata').decode().splitlines()
 assert 'pre-device=hb' in md and 'lumen-edition=nogms' in md and 'lumen-device=hb' in md, md
 assert all(i.compress_type == zipfile.ZIP_STORED for i in z.infolist())
@@ -465,55 +474,43 @@ else: assert dm['vabc'] == 1 and dm['compression'] == 'lz4', dm
       || bad "VABC $mode: no delta package"
   done
   grep -q -- "--enable_vabc_xor" "$WORK/build.log" && bad "a VABC XOR flag" || ok "never --enable_vabc_xor"
-  # payloads made under one ota.conf never sign under the other
+  # a payload made under one ota.conf does not pass under the other
   D=$WORK/p_full_on2; cp -R "$WORK/p_full_on" "$D"
-  refuse "a VABC-on package dir refused by the VABC-off device (ota.json)" "ota.json vabc" sp --root "$FX" "$D" --image "$NEW"
+  refuse "a VABC-on package dir refused by the VABC-off device (ota.json)" "ota.json vabc" check --root "$FX" "$D" --image "$NEW"
   py -c "import json; p='$D/ota.json'; j=json.load(open(p)); j['vabc']=False; json.dump(j, open(p,'w'))"
-  refuse "a VABC-on payload refused by the VABC-off device (the payload itself)" "ota.conf vabc=no" sp --root "$FX" "$D" --image "$NEW"
+  refuse "a VABC-on payload refused by the VABC-off device (the payload itself)" "ota.conf vabc=no" check --root "$FX" "$D" --image "$NEW"
   for brk in partial postinstall vendor; do
     D=$WORK/p_brk_$brk
     DG_BREAK=$brk DELTA_GENERATOR=$WORK/bin/delta_generator mo --root "$FX" unsigned --new "$NEW" --version 1.0.8-beta1 --out "$D" > "$OUT" 2>&1
-    refuse "sign_payload refuses a payload that is $brk" "ERROR" sp --root "$FX" "$D" --image "$NEW"
+    refuse "check_payload refuses a payload that is $brk" "ERROR" check --root "$FX" "$D" --image "$NEW"
   done
-  D=$WORK/p_tamper; cp -R "$WORK/p_full_off" "$D"; rm -f "$D"/*.sig
+  D=$WORK/p_tamper; cp -R "$WORK/p_full_off" "$D"
   # flip the first byte (writing a fixed 'x' left the hash as it was whenever it began with 0x78: 1 run in 256 went red)
   python3 -c 'import sys; b = bytearray(open(sys.argv[1], "rb").read()); b[0] ^= 0xff; open(sys.argv[1], "wb").write(b)' "$D/payload.hash"
-  refuse "sign_payload refuses a build-host hash that is not the recomputed one" "not signing" sp --root "$FX" "$D" --image "$NEW"
-  refuse "sign_payload refuses a delta without --old-image" "--old-image" sp --root "$FX" "$WORK/p_delta_off" --image "$NEW"
-  # sign_payload and finish leave no lumen-ota-* temp dir, also when they stop with an error
+  refuse "check_payload refuses a hash that is not the recomputed one" "payload.hash (" check --root "$FX" "$D" --image "$NEW"
+  refuse "check_payload refuses a delta without --old-image" "--old-image" check --root "$FX" "$WORK/p_delta_off" --image "$NEW"
+  # check_payload and finish leave no lumen-ota-* temp dir, also when they stop with an error
   T=$WORK/tmpchk; mkdir -p "$T"; D=$WORK/p_tmp; cp -R "$WORK/p_full_off" "$D"; rm -f "$D"/*.sig "$D"/*-ota.zip
-  expect 0 "sign_payload and finish with their own TMPDIR" env TMPDIR="$T" bash -c \
-    'python3 -B "$1/sign_payload.py" --device "$2" --root "$3" "$4" --image "$5" && python3 -B "$1/make_ota.py" --device "$2" --root "$3" finish --out "$4"' \
+  answer "$D"
+  expect 0 "check_payload and finish with their own TMPDIR" env TMPDIR="$T" bash -c \
+    'python3 -B "$1/check_payload.py" --device "$2" --root "$3" "$4" --image "$5" && python3 -B "$1/make_ota.py" --device "$2" --root "$3" finish --out "$4"' \
     _ "$OTA" $DEV "$FX" "$D" "$NEW"
   # flip the first byte (a fixed 'x' left the signature as it was whenever it began with 0x78: 1 run in 256 went red)
   python3 -c 'import sys; b = bytearray(open(sys.argv[1], "rb").read()); b[0] ^= 0xff; open(sys.argv[1], "wb").write(b)' "$D/payload.sig"
   expect 1 "finish stops on a changed payload.sig (after its temp dir is made)" \
     env TMPDIR="$T" python3 -B "$OTA/make_ota.py" --device $DEV --root "$FX" finish --out "$D"
   left=$(find "$T" -maxdepth 1 -name 'lumen-ota-*' | wc -l | tr -d ' ')
-  [ "$left" = 0 ] && ok "no lumen-ota-* temp dir left after sign, finish and a failed finish" \
+  [ "$left" = 0 ] && ok "no lumen-ota-* temp dir left after the check, finish and a failed finish" \
     || { ls -la "$T" > "$OUT"; bad "$left lumen-ota-* temp dir(s) left in TMPDIR"; }
-  refuse "sign_payload refuses the wrong --image" "ota.json version" sp --root "$FX" "$WORK/p_full_off" --image "$OLD"
+  refuse "check_payload refuses the wrong --image" "ota.json version" check --root "$FX" "$WORK/p_full_off" --image "$OLD"
 fi
 
 if want keys_; then
-  D=$WORK/k_dir; cp -R "$WORK/p_full_off" "$D"; rm -f "$D"/*.sig
-  refuse "sign_payload refuses ~/.lumen-keys (the Z9X set)" "the Z9X release keys" sp --root "$FX" "$D" --image "$NEW" --keys "$HOME/.lumen-keys"
-  refuse "sign_payload refuses ~/.lumen-keys/ota" "is its ota folder: never for this device" sp --root "$FX" "$D" --image "$NEW" --keys "$HOME/.lumen-keys/ota"
-  refuse "sign_payload refuses the Play 6 keys" "XGIMI Play 6" sp --root "$FX" "$D" --image "$NEW" --keys "$HOME/.lumen-keys/play6"
-  mkdir -p "$HOME/.lumen-keys/other/ota"; chmod 700 "$HOME/.lumen-keys/other" "$HOME/.lumen-keys/other/ota"
-  cp "$Z9K/ota.pk8" "$Z9K/ota.x509.pem" "$HOME/.lumen-keys/other/ota/"
-  refuse "sign_payload refuses a key that is not devices/$DEV/certs/ota.x509.pem (a copy of the Z9X key)" \
-    "not this device's OTA key" sp --root "$FX" "$D" --image "$NEW" --keys "$HOME/.lumen-keys/other/ota"
-  [ ! -f "$D/payload.sig" ] && ok "nothing signed by the refused keys" || bad "a signature was written"
-  R=$WORK/k_reg; mktree "$R"
-  sed 's#^keys_dir=.*#keys_dir=~/.lumen-keys#' "$R/devices/$DEV/device.conf" > "$WORK/dc"; mv "$WORK/dc" "$R/devices/$DEV/device.conf"
-  refuse "a registry that gives the device ~/.lumen-keys is refused" "the Z9X release keys" sp --root "$R" "$D" --image "$NEW"
-  refuse "make_manifest refuses ~/.lumen-keys" "the Z9X release keys" \
-    mm --root "$FX" --image "$NEW" --full "$WORK/p_full_off/lumen-os-hb-1.0.8-beta1-nogms-full-ota.zip" \
-    --changelog "$WORK/changelog.json" --channel hb-nogms --out "$WORK/x" --keys "$HOME/.lumen-keys"
-  chmod 755 "$HBK"
-  refuse "a key folder that is not mode 700 is refused" "700" sp --root "$FX" "$D" --image "$NEW"
-  chmod 700 "$HBK"
+  D=$WORK/p_full_off; R=$WORK/k_reg; mktree "$R"; cp "$R/devices/$DEV/device.conf" "$WORK/dc"
+  for bad_dir in "~/.lumen-keys|the Z9X release keys" "~/.lumen-keys/ota|is its ota folder: never for this device" "~/.lumen-keys/play6|XGIMI Play 6"; do
+    sed "s#^keys_dir=.*#keys_dir=${bad_dir%%|*}#" "$WORK/dc" > "$R/devices/$DEV/device.conf"
+    refuse "a registry that gives the device the keys of ${bad_dir%%|*} is refused" "${bad_dir##*|}" check --root "$R" "$D" --image "$NEW"
+  done
 fi
 
 M=$WORK/man
@@ -525,6 +522,8 @@ if want manifest_; then
   OLDID=$(dump.erofs --cat --path=/system/product/etc/build.prop "$OLD" | sed -n 's/^ro.lumen.build_id=//p')
   expect 0 "make_manifest writes update-hb-nogms.json (full + delta)" \
     mm --root "$FX" --image "$NEW" --full "$FZ" --delta "$DZ=$OLDID" --changelog "$WORK/changelog.json" --channel hb-nogms --out "$M"
+  [ ! -e "$M/update-hb-nogms.json.sig" ] && ok "and leaves no signature beside it" || bad "make_manifest signed"
+  sig_of "$M/update-hb-nogms.json"
   py -c "
 import json; m = json.load(open('$M/update-hb-nogms.json'))
 assert m['device'] == 'hb' and m['channel'] == 'hb-nogms' and m['version'] == '1.0.8-beta1' and m['version_code'] == 1000801, m
@@ -543,6 +542,7 @@ assert [p['type'] for p in m['packages']] == ['delta', 'full']
   refuse "a manifest under another channel's file name is refused" "file name" vf --root "$FX" "$WORK/rn/update-hb-test.json"
   expect 0 "the staging channel hb-test takes the release image's packages" \
     mm --root "$FX" --image "$NEW" --full "$FZ" --changelog "$WORK/changelog.json" --channel hb-test --out "$M"
+  sig_of "$M/update-hb-test.json"
   expect 0 "update-hb-test.json verifies" vf --root "$FX" "$M/update-hb-test.json" --zips "$WORK/zips"
   refuse "make_manifest refuses a Z9X channel" "--channel public-nogms" \
     mm --root "$FX" --image "$NEW" --full "$FZ" --changelog "$WORK/changelog.json" --channel public-nogms --out "$WORK/x"
@@ -614,6 +614,7 @@ if want gate_; then
     > "$R/devices/$DEV/install/OTA_RESULTS.tsv"
   expect 0 "make_manifest: T5 fail then pass, T6 and T7 pass: hb-nogms taken" \
     mm --root "$R" --image "$NEW" --full "$FZ" --changelog "$WORK/changelog.json" --channel hb-nogms --out "$WORK/g_ok"
+  sig_of "$WORK/g_ok/update-hb-nogms.json"
   expect 0 "the opened hb-nogms manifest verifies" vf --root "$R" "$WORK/g_ok/update-hb-nogms.json" --zips "$WORK/zips"
   R=$WORK/gate_nostage; mktree "$R" '/^stage_channel=/d'; rm "$R/devices/$DEV/install/OTA_RESULTS.tsv"
   refuse "make_manifest: without stage_channel in ota.conf, hb-test is public too" "channel hb-test is public" \
@@ -691,12 +692,10 @@ import json; json.dump({'schema': 1, 'device': 'z9x', 'channel': 'public-nogms',
   # the Z9X rules (no --device) refuse the HB files
   refuse "release/ota/verify_manifest.py refuses an HB manifest even with its own signature valid (device)" "device z9x" \
     py "$G/release/ota/verify_manifest.py" "$M/update-hb-nogms.json" --cert "$WORK/hb_oc.zip"
-  D=$WORK/zsp; cp -R "$WORK/p_full_off" "$D"; rm -f "$D"/*.sig
-  refuse "release/ota/sign_payload.py refuses an HB package dir" "ota.json has no variant" \
-    env KEYS_DIR="$Z9K" DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/sign_payload.py" "$D" --image "$NEW"
-  [ ! -f "$D/payload.sig" ] && ok "the Z9X key signed nothing" || bad "release/ota/sign_payload.py wrote a signature"
+  refuse "release/ota/check_payload.py refuses an HB package dir" "ota.json has no variant" \
+    env DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/check_payload.py" "$WORK/p_full_off" --image "$NEW"
   refuse "release/ota/make_manifest.py refuses an HB image" "its packages belong in --channel hb-nogms" \
-    env KEYS_DIR="$Z9K" DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/make_manifest.py" --version 1.0.8 --version-code 1000899 \
+    env DUMP="$DUMP_EROFS" python3 -B "$G/release/ota/make_manifest.py" --version 1.0.8 --version-code 1000899 \
     --build-id x --build-utc 1 --image "$NEW" --full "$WORK/zips/lumen-os-hb-1.0.8-beta1-nogms-full-ota.zip" \
     --changelog "$WORK/changelog.json" --channel public-nogms --out "$WORK/zmo"
   [ ! -e "$WORK/zmo" ] && ok "release/ota/make_manifest.py wrote nothing" || bad "release/ota/make_manifest.py wrote a manifest"
