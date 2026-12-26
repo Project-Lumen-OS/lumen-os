@@ -674,6 +674,7 @@ L1	apps/live-installer/src/org/lumen/dsuinstall/Revisions.java
 L1	apps/live-installer/src/org/lumen/dsuinstall/RootMain.java
 L1	apps/live-installer/src/org/lumen/dsuinstall/SlotSet.java
 L1	apps/live-installer/test/ApexExt4Tests.java
+L1	apps/live-installer/test/BegunTests.java
 L1	apps/live-installer/test/CheckTextTest.java
 L1	apps/live-installer/test/Cli.java
 L1	apps/live-installer/test/CowClearTests.java

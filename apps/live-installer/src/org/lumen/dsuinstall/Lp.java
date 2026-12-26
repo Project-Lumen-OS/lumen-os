@@ -267,8 +267,8 @@ public final class Lp {
         public Set<String> staleCow = new java.util.TreeSet<>();
         /**
          * COW partitions of the same finished update history in the TARGET slot's old table (an earlier update into
-         * slot t), not mapped: with staleCow proven, no table's COW partition is in use, so their extents in the target
-         * slot's own copies count as free too (Android ignores that old table entirely). Only used with staleCow.
+         * slot t), not mapped: with no update in use (Snapshots.doubt) no table's COW partition is either, so their extents in the target
+         * slot's own copies count as free too (Android ignores that old table entirely).
          */
         public Set<String> staleOld = new java.util.TreeSet<>();
     }
@@ -370,7 +370,6 @@ public final class Lp {
             if (p == null || !c.endsWith(Snapshots.COW) || !Snapshots.COW_GROUP.equals(p.group))
                 throw new LpException("stale COW partition " + c + " is not a -cow partition of group cow in the source table");
         }
-        if (!spec.staleOld.isEmpty() && spec.staleCow.isEmpty()) throw new LpException("COW partitions of the old target table without proven stale ones in the source table");
         for (String c : spec.staleOld)
             if (!c.endsWith(Snapshots.COW)) throw new LpException("old COW partition " + c + " is not a -cow partition");
         if (s.bdevs.size() != 1) throw new LpException("expected one block device (super), found " + s.bdevs.size());
@@ -421,7 +420,7 @@ public final class Lp {
         }
         plan.ignoredOld.addAll(spec.staleOld);
         plan.freeBytesBefore = freeBytes(busy, bd, align);
-        plan.freeBytesKept = spec.staleCow.isEmpty() ? plan.freeBytesBefore : freeBytes(busy(head, g), bd, align);
+        plan.freeBytesKept = spec.staleCow.isEmpty() && spec.staleOld.isEmpty() ? plan.freeBytesBefore : freeBytes(busy(head, g), bd, align);
 
         // the new table: groups as in the source; _s partitions renamed to _t (shared or fresh), _t entries replaced;
         // stale COW partitions left out, and their "cow" group once it holds nothing (SnapshotMetadataUpdater::Update:

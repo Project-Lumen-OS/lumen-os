@@ -115,6 +115,7 @@ public final class DsuTests {
         else SlotSetTests.realKernels(new File(kernels));
         OtaTests.all();
         CowClearTests.all();
+        BegunTests.all();
         ApexExt4Tests.all();
         for (String r : reasons) System.out.println("red: " + r);
         System.out.println(pass + " passed, " + fail + " failed" + (failed.isEmpty() ? "" : ": " + failed));

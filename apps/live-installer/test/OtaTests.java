@@ -260,6 +260,7 @@ final class OtaTests {
             eq(failing(p), null, "plan");
             eq(line(p, "ota").level, Engine.WARN, "ota line");
             check(line(p, "ota").text.contains("initiated"), line(p, "ota").text);
+            eq(p.ending.toString(), "[/metadata/ota/state]", "what the install ends");
         });
 
         t("ota: a state file that cannot be decoded warns and plans (judged by the boot indicator and the snapshots)", () -> {

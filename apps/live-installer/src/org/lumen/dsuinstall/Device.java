@@ -39,6 +39,12 @@ public interface Device {
     /** writes a sysfs switch (/sys/block/mmcblk0boot1/force_ro), the only file write outside /data of the engine */
     void writeSys(String path, String value) throws IOException;
 
+    /**
+     * Ends one file of an update of the stock that was only begun, as libsnapshot does it: the state in /metadata/ota becomes empty, which is
+     * its None, a status file of a snapshot and the table of the old partitions are deleted. No other file, whoever asks.
+     */
+    void endUpdateFile(String path) throws IOException;
+
     /** size in bytes of a block device (sysfs) or file */
     long size(String path) throws IOException;
 

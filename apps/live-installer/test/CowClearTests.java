@@ -399,10 +399,15 @@ final class CowClearTests {
             check(p.lp.cleared.isEmpty() && p.lp.freeBytesKept == p.lp.freeBytesBefore, "cleared " + p.lp.cleared);
         });
 
-        t("ota: clear: an update being prepared (initiated) keeps the refusal", () -> {
+        t("ota: clear: an update was begun since (initiated): Android ends it and clears them, and so does the install", () -> {
             Scenario s = stale("clearinit");
             s.put("/metadata/ota/state", OtaTests.b(0x08, UpdateState.INITIATED));
-            keepsRefusal(s, "update state is initiated, not none");
+            Engine.Plan p = plan(s);
+            eq(failing(p), null, "plan: " + p.checks);
+            eq(p.lp.cleared.toString(), "[system_a-cow, vendor_a-cow]", "cleared");
+            eq(p.ending.toString(), "[/metadata/ota/state]", "ended");
+            s.put("/metadata/ota/snapshots/odm_a", new byte[1]);
+            keepsRefusal(s, "has a snapshot of odm_a, which is not of slot b");
         });
 
         t("ota: clear: state cancelled or undecodable keeps the refusal", () -> {
@@ -903,7 +908,7 @@ final class CowClearTests {
             eq(Snapshots.staleOld(s.d, m, null).toString(), "[system_b-cow]", "old COW");
         });
 
-        t("ota: clear: Lp refuses stale names that are not -cow partitions of group cow, and old ones without proven stale ones", () -> {
+        t("ota: clear: Lp refuses stale names that are not -cow partitions of group cow, and old names that are no -cow partition", () -> {
             Scenario s = stale("clearlp");
             for (String bad : new String[] {"system_a", "odm_a-cow"}) {
                 Lp.Spec sp = z9xSpec("_a", "_b");
@@ -937,13 +942,6 @@ final class CowClearTests {
             boolean r2 = false;
             try { Lp.planInactive(s.head, o); } catch (Lp.LpException x) { r2 = x.getMessage().contains("old COW partition system_b"); }
             check(r2, "old name without -cow accepted");
-            Lp.Spec sp = z9xSpec("_a", "_b");
-            sp.fresh.put(Profile.SYSTEM, 8L << 20);
-            sp.share.clear(); sp.share.addAll(Profile.HB.share); sp.drop.clear();
-            sp.staleOld.add("system_b-cow");
-            boolean refusedIt = false;
-            try { Lp.planInactive(hb("clearlp2").head, sp); } catch (Lp.LpException x) { refusedIt = x.getMessage().contains("without proven stale ones"); }
-            check(refusedIt, "old COW accepted alone");
         });
 
         t("ota: clear: a table with update_engine's alignment of 512 and an odd end: every placement still 4 KiB aligned", () -> {

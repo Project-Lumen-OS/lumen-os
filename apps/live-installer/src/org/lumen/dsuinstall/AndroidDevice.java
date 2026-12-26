@@ -85,6 +85,14 @@ public final class AndroidDevice implements Device {
         }
     }
 
+    @Override public void endUpdateFile(String path) throws IOException {
+        if (!Snapshots.endable(path)) throw new IOException(path + " is no file of an update");
+        if (!path.equals(Snapshots.STATE)) { Files.deleteIfExists(new File(path).toPath()); return; }
+        try (FileOutputStream o = new FileOutputStream(path)) {
+            o.getFD().sync();
+        }
+    }
+
     @Override public long size(String path) throws IOException {
         File f = new File(path).getCanonicalFile();
         File sys = new File("/sys/class/block/" + f.getName() + "/size");

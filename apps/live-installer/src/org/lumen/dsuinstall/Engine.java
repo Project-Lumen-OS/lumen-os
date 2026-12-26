@@ -36,6 +36,7 @@ import org.lumen.snapshot.UpdateState;
  * all on the target slot t, each read back:
  * <ol>
  * <li>slot t is marked unbootable through the boot HAL (a half-written t is never tried by MBOOT),</li>
+ * <li>an update of the stock that was begun for slot t and never applied is ended, as Android does it before the next one,</li>
  * <li>backups of what is overwritten go to the DSU's own /data (for a retry; they are lost with the wipe),</li>
  * <li>the XGIMI set (apps/core/lumen-fwcopy: what XGIMI's own update writes into the other slot) is copied s -> t
  *     where it differs, unchanged, after the user allowed it (2026-11-15; each source read twice, read back),</li>
@@ -128,6 +129,8 @@ public final class Engine {
         public Revisions.Row rev;
         /** what the stock update left in /metadata/ota */
         public Snapshots.Update update;
+        /** the files whose end cancels an update of the stock that was only begun, in this order ({@link Snapshots#ending}) */
+        public final List<String> ending = new ArrayList<>();
 
         public boolean ok() {
             for (Check c : checks) if (c.level == FAIL) return false;
@@ -299,6 +302,7 @@ public final class Engine {
         // plan, as before.
         List<Lp.Partition> cow = Snapshots.cowOf(st);
         java.util.Set<String> staleCow = new java.util.TreeSet<>(), staleOld = new java.util.TreeSet<>();
+        String oldTaken = "";   // why the copies of an update in the old table of slot t stay taken, "" when none do
         if (!cow.isEmpty()) {
             if (p.update.pending()) return;   // the ota line says it already
             Snapshots.leftovers(d, p.update, cow);
@@ -311,7 +315,7 @@ public final class Engine {
             }
             String why;
             try {
-                why = Snapshots.clearable(d, p.update, st, Lp.readSlot(p.head, p.si, true), p.s);
+                why = Snapshots.clearable(d, p.update, st, Lp.readSlot(p.head, p.si, true), p.s, p.t);
             } catch (Lp.LpException e) {
                 why = "the backup copy of the running table does not parse: " + e.getMessage();
             } catch (IOException e) {
@@ -323,12 +327,29 @@ public final class Engine {
                 return;
             }
             staleCow.addAll(names);
-            staleOld.addAll(Snapshots.staleOld(d, slotOrNull(p.head, p.ti, false), slotOrNull(p.head, p.ti, true)));
+            staleOld.addAll(oldCopies(p));
             add(p, "leftover", INFO, "an earlier XGIMI update left " + String.join(", ", names) + " (" + mib(cowBytes) + " MiB of super), finished and unused ("
                     + p.update + "): the install leaves them out of slot " + p.t.substring(1) + "'s new table and uses their space, as Android does when"
                     + " the next update starts; the stock table stays as it is"
                     + (staleOld.isEmpty() ? "" : "; slot " + p.t.substring(1) + "'s old table holds " + String.join(", ", staleOld) + " of an earlier update, its space counts as free too"));
-        } else add(p, "leftover", OK, "no leftovers of an earlier XGIMI update in the stock table");
+        } else {
+            // an update of the stock for slot t that was begun and never applied, or was cancelled. Before its first byte Android gives its copies all
+            // the free space of super in the table of slot t (a G0148 on 6.17.12, the full update to 6.17.18: 1331 of 1331 MB), and they stay
+            // there until the next update makes that table anew. The running table names none of it. No update in use (Snapshots.doubt):
+            // this space is free, as it is for the next update, and what was begun is ended by the install (Plan.ending)
+            java.util.Set<String> old = oldCopies(p);
+            String doubt = p.update.begun() || !old.isEmpty() ? Snapshots.doubt(d, p.update, p.t) : null;
+            if (doubt != null && p.update.begun()) {
+                add(p, "leftover", FAIL, "an XGIMI update for slot " + p.t.substring(1) + " was begun (" + p.update + "), but it cannot be ended safely: " + doubt);
+                return;
+            }
+            if (doubt != null) oldTaken = "; the space of " + String.join(", ", old) + " in slot " + p.t.substring(1) + "'s old table stays taken: " + doubt;
+            else staleOld.addAll(old);
+            if (staleOld.isEmpty()) add(p, "leftover", OK, "no leftovers of an earlier XGIMI update in the stock table");
+            else add(p, "leftover", INFO, "an XGIMI update for slot " + p.t.substring(1) + " that never started left " + String.join(", ", staleOld) + " in that slot's old table ("
+                    + p.update + "): the install replaces that table and uses their space, as Android does when the next update starts");
+        }
+        p.ending.addAll(Snapshots.ending(d, p.update));
 
         // ---- the running image: the dm device under / (DSU: system_gsi, maybe below a -verity device)
         List<String> stack = d.dmStackOf("/");
@@ -386,7 +407,8 @@ public final class Engine {
             p.lp = Lp.planInactive(p.head, spec);
             Lp.Placement sy = p.lp.placed.get("system" + p.t);
             add(p, "super", OK, "room in super: " + mib(p.lp.freeBytesBefore) + " MiB free"
-                    + (p.lp.cleared.isEmpty() ? "" : " (" + mib(p.lp.freeBytesKept) + " MiB without the space of " + String.join(", ", p.lp.cleared) + ")")
+                    + (p.lp.cleared.isEmpty() && p.lp.ignoredOld.isEmpty() ? "" : " (" + mib(p.lp.freeBytesKept) + " MiB without the space of "
+                            + String.join(", ", p.lp.cleared.isEmpty() ? p.lp.ignoredOld : p.lp.cleared) + ")")
                     + ", Lumen OS takes " + mib(sy.bytes() + p.profile.blobsSize + gappsBytes)
                     + " MiB" + (gappsBytes > 0 ? " with Google services (" + mib(gappsBytes) + " MiB)" : "")
                     + (p.lp.reusedOld.isEmpty() ? "" : ", in the space of slot " + p.t.substring(1) + "'s old " + String.join(", ", p.lp.reusedOld)
@@ -397,7 +419,8 @@ public final class Engine {
                     + mib(p.sourceBytes) + " MiB + " + Profile.BLOBS + " " + mib(p.profile.blobsSize) + " MiB"
                     + (gappsBytes > 0 ? " + Google services " + mib(gappsBytes) + " MiB" : "")
                     + (staleCow.isEmpty() ? "" : ", the space of " + String.join(", ", staleCow) + " counted as free")
-                    + (staleOld.isEmpty() ? "" : " and of slot " + p.t.substring(1) + "'s old " + String.join(", ", staleOld)));
+                    + (staleOld.isEmpty() ? "" : (staleCow.isEmpty() ? ", the space" : " and") + " of slot " + p.t.substring(1) + "'s old " + String.join(", ", staleOld)
+                            + (staleCow.isEmpty() ? " counted as free" : "")) + oldTaken);
             return;
         }
 
@@ -903,7 +926,9 @@ public final class Engine {
         b.append("\nbcab=").append(Bin.hex(p.bcab.raw));
         b.append("\nsrc_table=").append(p.lp.sourceTableSha256).append("\ntgt_table=").append(p.lp.currentTargetTableSha256);
         b.append("\nnew_table=").append(p.lp.newTableSha256);
-        if (!p.lp.cleared.isEmpty()) b.append("\ncleared=").append(String.join(",", p.lp.cleared)).append("\nold_cow=").append(String.join(",", p.lp.ignoredOld));
+        if (!p.lp.cleared.isEmpty()) b.append("\ncleared=").append(String.join(",", p.lp.cleared));
+        if (!p.lp.cleared.isEmpty() || !p.lp.ignoredOld.isEmpty()) b.append("\nold_cow=").append(String.join(",", p.lp.ignoredOld));
+        if (!p.ending.isEmpty()) b.append("\nending=").append(String.join(",", p.ending));
         for (Lp.Placement pl : p.lp.placed.values()) b.append("\nplace=").append(pl.name).append(':').append(pl.startSector).append(':').append(pl.numSectors);
         b.append("\nsource=").append(p.sourcePath).append(':').append(p.sourceBytes).append(':')
                 .append(p.hashtree == null ? "-" : Bin.hex(p.hashtree.rootDigest));
@@ -1014,6 +1039,7 @@ public final class Engine {
                 if (!cs.equals(p.bcab.slots[p.si])) throw new Failure("unbootable", "the stock slot changed (" + cs + ")", false);
                 say("slot " + p.t.substring(1) + " marked unbootable: " + now.describe());
             } else say("WOULD: boot HAL setSlotAsUnbootable(" + p.ti + ")");
+            endBegunUpdate(w, p);
 
             // ---- backups (DSU /data): for a retry after a failure; the wipe deletes them
             l.step("backup", ++n, total);
@@ -1153,6 +1179,27 @@ public final class Engine {
             d.dmDelete("lumen_dsu_gapps");
             d.dmDelete("lumen_dsu_check");
         }
+    }
+
+    /**
+     * An update of the stock that was begun for slot t and never applied ends here, before its space is written, the way libsnapshot cancels it
+     * when the next one begins (TryCancelUpdate, RemoveAllUpdateState). Left alone, its status files would name copies that the new table does
+     * not have, and the recovery, which maps every snapshot before it wipes the data, would refuse the wipe (HandleImminentDataWipe). When the install stops
+     * after this, the stock starts as before and begins its update anew.
+     */
+    private void endBegunUpdate(Writer w, Plan p) throws IOException, Failure {
+        for (String f : p.ending) {
+            w.g.allowEnding(f);
+            if (w.real) d.endUpdateFile(f);
+        }
+        if (p.ending.isEmpty()) return;
+        String what = "the XGIMI update that was begun for slot " + p.t.substring(1) + " (" + String.join(", ", p.ending) + ")";
+        if (!w.real) { say("WOULD: end " + what); return; }
+        d.sync();
+        Snapshots.Update now = Snapshots.read(d, p.vab.status(p.si));
+        String doubt = now.state != UpdateState.NONE ? "its state is still " + now.stateName() : Snapshots.doubt(d, now, p.t);
+        if (doubt != null) throw new Failure("leftover", what + " did not end: " + doubt, true);
+        say("ended " + what);
     }
 
     /**
@@ -1388,7 +1435,8 @@ public final class Engine {
      * _gapps over exactly their planned extents in free space (the space of stale COW partitions the plan clears counts
      * as free), vbmeta_s only after slot t read back active (the image's updates go to the stock slot); the boot HAL
      * may mark only slot t unbootable; the only
-     * device-mapper device of stock that may be unmapped is a stale COW partition the plan clears (allowUnmap).
+     * device-mapper device of stock that may be unmapped is a stale COW partition the plan clears (allowUnmap); in /metadata/ota
+     * only the files of an update that was begun for slot t and never applied (allowEnding).
      * Anything of the stock slot s, boot / vendor / recovery / mboot / GPT / uenv / calibration / project_id: refused.
      */
     final class WriteGuard {
@@ -1489,6 +1537,13 @@ public final class Engine {
                 }
             }
             if (why != null) throw new Failure("guard", "refused to unmap " + why, true);
+        }
+
+        /** /metadata/ota: only the files that end the begun update of this plan ({@link Plan#ending}), of slot t and before the switch */
+        void allowEnding(String path) throws Failure {
+            String why = switched ? "the switch is done" : p.update == null || !p.update.begun() || !p.ending.contains(path) ? "is not of an update that this plan ends"
+                    : !Snapshots.endable(path) ? "is no file of an update" : path.startsWith(Snapshots.SNAPSHOTS) && !path.endsWith(p.t) ? "is not of slot " + p.t.substring(1) : null;
+            if (why != null) throw new Failure("guard", "refused to end " + path + ": " + why, !switched);
         }
 
         /**
@@ -1664,6 +1719,9 @@ public final class Engine {
     }
 
     static long mib(long b) { return (b + (1 << 20) - 1) >> 20; }
+
+    /** the copies of an update in the old table of slot t that no device maps */
+    private java.util.Set<String> oldCopies(Plan p) { return Snapshots.staleOld(d, slotOrNull(p.head, p.ti, false), slotOrNull(p.head, p.ti, true)); }
 
     /** a metadata copy of super's head, or null when it does not parse (an empty or never-written copy) */
     static Lp.Metadata slotOrNull(byte[] head, int slot, boolean backup) {
