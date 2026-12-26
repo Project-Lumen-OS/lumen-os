@@ -11,7 +11,8 @@ package org.lumen.imageplan.appsource
 internal object ModuleResources {
     /** A text in a table of `res/values`: its element, its name. */
     val entry = Regex("[ \\t]*<(string-array|string|plurals)(?=\\s)[^>]*?\\bname=\"([^\"]+)\"[^>]*?(?:/>|>.*?</\\1>)[ \\t]*\\n?", RegexOption.DOT_MATCHES_ALL)
-    private val word = Regex("\\blumen_\\w+")
+    private const val START = "lumen_"
+    private val word = Regex("\\b$START\\w+")
     private val group = Regex("\"(lumen_\\w*)\"(\\s*\\+)?")
     private val readable = setOf("java", "xml", "json", "tsv", "txt", "conf", "js", "html")
 
@@ -29,9 +30,11 @@ internal object ModuleResources {
         val live = mutableSetOf<String>()
         while (asking.isNotEmpty()) {
             val text = asking.removeFirst()
+            if (START !in text) continue
             val names = word.findAll(text).map { it.value }.toSet()
             val groups = group.findAll(text).filter { it.groupValues[1].endsWith("_") || it.groupValues[2].isNotEmpty() }.map { it.groupValues[1] }.toSet()
-            for ((name, own) in said) if ((name in names || groups.any(name::startsWith)) && live.add(name)) asking += own
+            val meant = names.filter(said::containsKey) + if (groups.isEmpty()) emptyList() else said.keys.filter { name -> groups.any(name::startsWith) }
+            for (name in meant) if (live.add(name)) asking += said.getValue(name)
         }
         val gone = single.filter { own(it) !in live }.toSet()
         val left = texts.mapValues { (_, table) -> table.replace(entry) { if (it.groupValues[2] in live) it.value else "" } }

@@ -13,25 +13,28 @@ internal class Taken(val origin: String, read: () -> ByteArray) { val bytes by l
  */
 internal class Assembler(private val checkout: Checkout, private val folders: ModelFolders) {
     /** The files of the app by their names. */
-    fun assemble(recipe: Recipe, model: String?): Map<String, Taken> {
-        val work = Work(recipe, model)
-        return work.files().also { if (work.problems.isNotEmpty()) throw SourcesRefused(work.problems) }
-    }
+    fun assemble(recipe: Recipe, model: String?): Map<String, Taken> = Work(recipe, model).run { whole(files()).let { all -> ModuleResources.named(all, shared) } }
+
+    /** Its finished manifest alone, which is the same whatever texts and pictures the app gets. */
+    fun manifest(recipe: Recipe, model: String?): Taken = Work(recipe, model).run { whole(files()).getValue(MANIFEST) }
 
     private inner class Work(private val recipe: Recipe, private val model: String?) {
-        val problems = mutableListOf<String>()
+        private val problems = mutableListOf<String>()
         private val given = sortedMapOf<String, Taken>()
         private val skips = recipe.skips.map(::Pattern)
         /** The module of each file that one has given. */
         private val closed = mutableMapOf<String, String>()
         /** The files of the modules that are shared. A module that is the whole app keeps what it has. */
-        private val shared = mutableSetOf<String>()
+        val shared = mutableSetOf<String>()
         private val features = mutableSetOf<String>()
         /** The files of the optional parts. */
         private val optional = mutableSetOf<String>()
         /** The rows of the menu that a feature is there for. */
         private val rows = sortedMapOf<String, MutableSet<String>>()
 
+        fun whole(files: Map<String, Taken>): Map<String, Taken> = files.also { if (problems.isNotEmpty()) throw SourcesRefused(problems) }
+
+        /** With every resource of its modules. */
         fun files(): Map<String, Taken> {
             for (part in recipe.parts) tried(part.at) { take(part) }
             gameMenu()
@@ -42,7 +45,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             shown()
             val all = joined((given + top).toSortedMap()).filterKeys(::isProduct)
             if (problems.isEmpty() && MANIFEST !in all) problems += "${recipe.path}: the app has no $MANIFEST"
-            return if (problems.isEmpty()) ModuleResources.named(all, shared) else all
+            return all
         }
 
         /** Null if [action] was refused. That is a problem of the recipe, and the others are looked for all the same. */

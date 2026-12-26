@@ -28,7 +28,7 @@ internal class Scripts(root: Path, private val say: (String) -> Unit) {
             }
             "tree" -> tree(word(1), word(2), Path.of(word(3)))
             "manifests" -> {
-                fun made(model: String, app: String) = assembled(model, app).getValue(MANIFEST).bytes.let { write(Path.of(word(1)).resolve(model).resolve("$app.xml"), it) }
+                fun made(model: String, app: String) = assembler.manifest(recipe(model, app), model.takeIf { it != NONE }).bytes.let { write(Path.of(word(1)).resolve(model).resolve("$app.xml"), it) }
                 for (model in models) for (app in recipesOf(model).keys) made(model, app)
                 for (app in own.keys) made(NONE, app)
             }
@@ -49,7 +49,8 @@ internal class Scripts(root: Path, private val say: (String) -> Unit) {
     private fun path(model: String, app: String): String = (if (model == NONE) null else recipesOf(model)[app]) ?: own[app] ?: refuse("$app of $model has no recipe")
 
     private fun recipe(model: String, app: String) = recipes.read(path(model, app), model.takeIf { it != NONE })
-    private fun assembled(model: String, app: String) = Assembler(checkout, folders).assemble(recipe(model, app), model.takeIf { it != NONE })
+    private val assembler = Assembler(checkout, folders)
+    private fun assembled(model: String, app: String) = assembler.assemble(recipe(model, app), model.takeIf { it != NONE })
 
     /** What the recipe says for its model, a word and its names in each line, without comments and with the files that the model really has. A module is there with its folder. */
     private fun lines(recipe: Recipe): List<String> = recipe.run {
