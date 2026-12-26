@@ -46,7 +46,21 @@ its history, and Home keeps no file code.
 | `data` | Android side of the stores: `Volumes` (StorageManager, live), `LocalFiles`, `SmbFs`/`SmbFinder`, `DlnaFs`/`DlnaFinder`, `ServersMove` |
 | `net` | the SMB 2/3 client and `NetServers` (saved servers), `NetFilesProvider` (streams a share's file to a player) |
 | `open` | `Opener` (which app opens what, the apps of a type), `Defaults` (the app kept with Always), `ApkInstall`, `ApkFiles`, `LocalProvider` (read-only content addresses), `PlayerActivity`, `PhotoActivity` |
-| `ui` | `FilesActivity` (strip, list, bar), `Sheet` (actions panel), the card `Ask` of lumen-ui (confirm, progress, name entry), `Ui` (Lumen look over `org.lumen.ui`) |
+| `ui` | the screen, see below; `Ui` is the Lumen look over `org.lumen.ui`, `Box` everything that takes the focus |
+
+`FilesActivity` has the life cycle, puts the parts of the screen together and leads from one place to the next. What a part shows it takes
+from `Browser`, the only owner of where the user is and what lies there.
+
+| class of `ui` | what |
+|---|---|
+| `Browser` | the drives, the way in (`Nav`), the rows and their order, the picked rows, the rows that wait for "paste here"; it reads on its own thread |
+| `PlacesStrip`, `PathLine`, `FileList`, `BottomLine` | the four parts of the screen from the top. `FileList` keeps the focus while its rows are made anew |
+| `FileRows`, `Pills`, `Words` | how a row and a button look, and what Files says of a file, a place and an error |
+| `FilesKeys` | the remote: a held OK, the arrows between the strip and the list and inside a window |
+| `OpenFile` | what OK does with a file, "Open with", an app of a network folder |
+| `RowMenu`, `Sheet` | the panel of a held OK and the details; `Sheet` is the panel itself |
+| `FileChanges`, `Jobs` | new folder, rename, delete, paste, unpack with their questions; the long ones with a card and Cancel. The card is `Ask` of lumen-ui |
+| `Network`, `NetworkPage` | the servers that are saved or found, their rows, their panel and their form |
 
 The look comes from `apps/core/lumen-ui`: palette (dark and Sand light, following the system theme), Inter, the
 focus ring, design px of a 1920x1080 screen. Icons come from `apps/core/lumen-icons`. Strings are English plus
@@ -61,5 +75,7 @@ permissions file. On Z9X and Play 6 it is dexpreopted like Home.
 
 ## Tests
 
-- `./gradlew :files:check`: model rules (`ModelTest`), the SMB client (`SmbTest`, `SmbLoopTest`), and the screens.
+- `./gradlew :files:check`: model rules (`ModelTest`), the SMB client (`SmbTest`, `SmbLoopTest`), and walks with the remote through every page
+  (`FilesWalkTest`): `test/recorded` has under each key what it changed on the screen, opened and said. When a change is meant, copy the new
+  text from `build/gradle/files/recorded` over it.
 - Renders: headless emulator on the build host only (the working notes).

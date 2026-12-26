@@ -557,7 +557,7 @@ public final class Theme {
         @ThemeAlpha public static final float SURFACE_SETUP = 0.92f;
         /** Variant of TINT: PlayCueView. */
         @ThemeAlpha public static final float TINT_CUE_A = 0.18f;
-        /** Variant of TINT: FilesActivity. */
+        /** Variant of TINT: FileRows. */
         @ThemeAlpha public static final float TINT_FILES = 0.16f;
         /** Variant of TINT: GmView. */
         @ThemeAlpha public static final float TINT_GAME_CHIP = 0.08f;
@@ -1322,13 +1322,13 @@ public final class Theme {
         @ThemeDimen public static final int MENU_TITLE_GAP = 10;
         /** Variant of BUTTON_PAD_H: PillButton. */
         @ThemeDimen public static final int BUTTON_PAD_H_PILL = 32;
-        /** Variant of BUTTON_PAD_H: FilesActivity. */
+        /** Variant of BUTTON_PAD_H: Pills. */
         @ThemeDimen public static final int BUTTON_PAD_H_FILES_BAR_PILL = 20;
-        /** Variant of BUTTON_PAD_H: FilesActivity. */
+        /** Variant of BUTTON_PAD_H: Pills. */
         @ThemeDimen public static final int BUTTON_PAD_H_FILES_BAR_PILL_END = 24;
-        /** Variant of BUTTON_PAD_H: FilesActivity. */
+        /** Variant of BUTTON_PAD_H: Pills. */
         @ThemeDimen public static final int BUTTON_PAD_H_FILES_PILL = 22;
-        /** Variant of BUTTON_PAD_H: FilesActivity. */
+        /** Variant of BUTTON_PAD_H: Pills. */
         @ThemeDimen public static final int BUTTON_PAD_H_FILES_PILL_END = 26;
         /** Variant of BUTTON_PAD_H: DetailsView. */
         @ThemeDimen public static final int BUTTON_PAD_H_HOME_DETAILS = 30;
@@ -1362,7 +1362,7 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_H_CAST_CARD = 36;
         /** Variant of CARD_PAD_H: Sheet. */
         @ThemeDimen public static final int CARD_PAD_H_FILES_A = 20;
-        /** Variant of CARD_PAD_H: FilesActivity. */
+        /** Variant of CARD_PAD_H: PlacesStrip. */
         @ThemeDimen public static final int CARD_PAD_H_FILES_CARD = 22;
         /** Variant of CARD_PAD_H: Sheet. */
         @ThemeDimen public static final int CARD_PAD_H_FILES_SHEET = 40;
@@ -1406,9 +1406,9 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_ASK = 40;
         /** Variant of CARD_PAD_V: CastActivity. */
         @ThemeDimen public static final int CARD_PAD_V_CAST = 28;
-        /** Variant of CARD_PAD_V: FilesActivity. */
+        /** Variant of CARD_PAD_V: PlacesStrip. */
         @ThemeDimen public static final int CARD_PAD_V_FILES_CARD = 12;
-        /** Variant of CARD_PAD_V: FilesActivity. */
+        /** Variant of CARD_PAD_V: PlacesStrip. */
         @ThemeDimen public static final int CARD_PAD_V_FILES_CARD_TOP = 14;
         /** Variant of CARD_PAD_V: LanguagesActivity. */
         @ThemeDimen public static final int CARD_PAD_V_LANGUAGES_HINT = 12;
@@ -1466,15 +1466,15 @@ public final class Theme {
         @ThemeDimen public static final int EDGE_SKY_CAPL_A = 110;
         /** Variant of EDGE: EdgeArrowsView. */
         @ThemeDimen public static final int EDGE_ZOOM_ARROWS = 16;
-        /** Variant of ICON_GAP: FilesActivity. */
+        /** Variant of ICON_GAP: Pills. */
         @ThemeDimen public static final int ICON_GAP_FILES_BAR_PILL = 10;
-        /** Variant of ICON_GAP: FilesActivity. */
+        /** Variant of ICON_GAP: FileRows. */
         @ThemeDimen public static final int ICON_GAP_FILES_BASE_ROW = 24;
-        /** Variant of ICON_GAP: FilesActivity. */
+        /** Variant of ICON_GAP: PathLine. */
         @ThemeDimen public static final int ICON_GAP_FILES_CRUMBS = 8;
-        /** Variant of ICON_GAP: FilesActivity, Sheet. */
+        /** Variant of ICON_GAP: FileRows, Sheet. */
         @ThemeDimen public static final int ICON_GAP_FILES_INFO = 20;
-        /** Variant of ICON_GAP: FilesActivity. */
+        /** Variant of ICON_GAP: Pills. */
         @ThemeDimen public static final int ICON_GAP_FILES_PILL = 12;
         /** Variant of ICON_GAP: ShelfView. */
         @ThemeDimen public static final int ICON_GAP_HOME_A = 12;
@@ -1602,7 +1602,7 @@ public final class Theme {
         @ThemeDimen public static final int ITEM_GAP_MT9681 = 96;
         /** Variant of ITEM_GAP: ZoomStage. */
         @ThemeDimen public static final int ITEM_GAP_ZOOM_TAB = 10;
-        /** Variant of LIST_PAD: FilesActivity. */
+        /** Variant of LIST_PAD: PlacesStrip. */
         @ThemeDimen public static final int LIST_PAD_FILES = 12;
         /** Variant of LIST_PAD: ListPanel. */
         @ThemeDimen public static final int LIST_PAD_HOME = 40;
@@ -1708,7 +1708,7 @@ public final class Theme {
         @ThemeDimen public static final int OFFSET_ZOOM_GUIDE = 72;
         /** Variant of OFFSET: ZoomStage. */
         @ThemeDimen public static final int OFFSET_ZOOM_TABS = 72;
-        /** Variant of PAGE_PAD_H: FilesActivity. */
+        /** Variant of PAGE_PAD_H: FileRows. */
         @ThemeDimen public static final int PAGE_PAD_H_FILES = 24;
         /** Variant of PAGE_PAD_H: DetailsView. */
         @ThemeDimen public static final int PAGE_PAD_H_HOME_DETAILS = 48;
@@ -1870,7 +1870,7 @@ public final class Theme {
         @ThemeDimen public static final int ROW_PAD_H_ASK_FIELD = 20;
         /** Variant of ROW_PAD_H: CastActivity. */
         @ThemeDimen public static final int ROW_PAD_H_CAST = 20;
-        /** Variant of ROW_PAD_H: FilesActivity. */
+        /** Variant of ROW_PAD_H: FileRows. */
         @ThemeDimen public static final int ROW_PAD_H_FILES_BASE_ROW = 28;
         /** Variant of ROW_PAD_H: SourceMenu. */
         @ThemeDimen public static final int ROW_PAD_H_HOME = 20;
@@ -1992,9 +1992,9 @@ public final class Theme {
         @ThemeDimen public static final int TEXT_GAP_EYE = 24;
         /** Variant of TEXT_GAP: EyeMaskView. */
         @ThemeDimen public static final int TEXT_GAP_EYE_MASK = 56;
-        /** Variant of TEXT_GAP: FilesActivity. */
+        /** Variant of TEXT_GAP: FileList, PlacesStrip. */
         @ThemeDimen public static final int TEXT_GAP_FILES_CARD = 6;
-        /** Variant of TEXT_GAP: FilesActivity. */
+        /** Variant of TEXT_GAP: PlacesStrip. */
         @ThemeDimen public static final int TEXT_GAP_FILES_CARD_TOP = 10;
         /** Variant of TEXT_GAP: Sheet. */
         @ThemeDimen public static final int TEXT_GAP_FILES_SHEET = 28;

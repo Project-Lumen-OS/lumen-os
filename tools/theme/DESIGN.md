@@ -471,7 +471,7 @@ XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` 
 | `SHADOW_SLIDER` | `SHADOW` | 0.35 | CardSliderRow |
 | `SURFACE_SETUP` | `SURFACE` | 0.92 | SetupActivity |
 | `TINT_CUE_A` | `TINT` | 0.18 | PlayCueView |
-| `TINT_FILES` | `TINT` | 0.16 | FilesActivity |
+| `TINT_FILES` | `TINT` | 0.16 | FileRows |
 | `TINT_GAME_CHIP` | `TINT` | 0.08 | GmView |
 | `TINT_GAME_CHIP_A` | `TINT` | 0.22 | GmView |
 | `TINT_GAME_FILL` | `TINT` | 0.16 | GmView |
@@ -789,10 +789,10 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `MENU_TEXT_GAP` |  | 4 | In a menu over the picture (the quick menu, the game menu, their sheets and cards): between two lines of one item: a name and its meta, a label and its value. |
 | `MENU_TITLE_GAP` |  | 10 | In a menu over the picture (the quick menu, the game menu, their sheets and cards): under a title: to its subtitle or its content. |
 | `BUTTON_PAD_H_PILL` | `BUTTON_PAD_H` | 32 | PillButton |
-| `BUTTON_PAD_H_FILES_BAR_PILL` | `BUTTON_PAD_H` | 20 | FilesActivity |
-| `BUTTON_PAD_H_FILES_BAR_PILL_END` | `BUTTON_PAD_H` | 24 | FilesActivity |
-| `BUTTON_PAD_H_FILES_PILL` | `BUTTON_PAD_H` | 22 | FilesActivity |
-| `BUTTON_PAD_H_FILES_PILL_END` | `BUTTON_PAD_H` | 26 | FilesActivity |
+| `BUTTON_PAD_H_FILES_BAR_PILL` | `BUTTON_PAD_H` | 20 | Pills |
+| `BUTTON_PAD_H_FILES_BAR_PILL_END` | `BUTTON_PAD_H` | 24 | Pills |
+| `BUTTON_PAD_H_FILES_PILL` | `BUTTON_PAD_H` | 22 | Pills |
+| `BUTTON_PAD_H_FILES_PILL_END` | `BUTTON_PAD_H` | 26 | Pills |
 | `BUTTON_PAD_H_HOME_DETAILS` | `BUTTON_PAD_H` | 30 | DetailsView |
 | `BUTTON_PAD_H_HOME_END` | `BUTTON_PAD_H` | 34 | ShelfView |
 | `BUTTON_PAD_H_HOME_START` | `BUTTON_PAD_H` | 26 | ShelfView |
@@ -809,7 +809,7 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `CARD_PAD_H_AIRPLAY_OVERLAYS` | `CARD_PAD_H` | 64 | MirrorActivity |
 | `CARD_PAD_H_CAST_CARD` | `CARD_PAD_H` | 36 | CastActivity |
 | `CARD_PAD_H_FILES_A` | `CARD_PAD_H` | 20 | Sheet |
-| `CARD_PAD_H_FILES_CARD` | `CARD_PAD_H` | 22 | FilesActivity |
+| `CARD_PAD_H_FILES_CARD` | `CARD_PAD_H` | 22 | PlacesStrip |
 | `CARD_PAD_H_FILES_SHEET` | `CARD_PAD_H` | 40 | Sheet |
 | `CARD_PAD_H_HOME` | `CARD_PAD_H` | 14 | FolderFace |
 | `CARD_PAD_H_INPUT_A` | `CARD_PAD_H` | 28 | BrandCard |
@@ -831,8 +831,8 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `CARD_PAD_V_AIRPLAY_OVERLAYS` | `CARD_PAD_V` | 8 | MirrorActivity |
 | `CARD_PAD_V_ASK` | `CARD_PAD_V` | 40 | Ask |
 | `CARD_PAD_V_CAST` | `CARD_PAD_V` | 28 | CastActivity |
-| `CARD_PAD_V_FILES_CARD` | `CARD_PAD_V` | 12 | FilesActivity |
-| `CARD_PAD_V_FILES_CARD_TOP` | `CARD_PAD_V` | 14 | FilesActivity |
+| `CARD_PAD_V_FILES_CARD` | `CARD_PAD_V` | 12 | PlacesStrip |
+| `CARD_PAD_V_FILES_CARD_TOP` | `CARD_PAD_V` | 14 | PlacesStrip |
 | `CARD_PAD_V_LANGUAGES_HINT` | `CARD_PAD_V` | 12 | LanguagesActivity |
 | `CARD_PAD_V_LANGUAGES_HINT_BOTTOM` | `CARD_PAD_V` | 32 | LanguagesActivity |
 | `CARD_PAD_V_LIVE` | `CARD_PAD_V` | 36 | Look |
@@ -861,11 +861,11 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `EDGE_SKY_CAPL` | `EDGE` | 104 | SkyDreamService |
 | `EDGE_SKY_CAPL_A` | `EDGE` | 110 | SkyDreamService |
 | `EDGE_ZOOM_ARROWS` | `EDGE` | 16 | EdgeArrowsView |
-| `ICON_GAP_FILES_BAR_PILL` | `ICON_GAP` | 10 | FilesActivity |
-| `ICON_GAP_FILES_BASE_ROW` | `ICON_GAP` | 24 | FilesActivity |
-| `ICON_GAP_FILES_CRUMBS` | `ICON_GAP` | 8 | FilesActivity |
-| `ICON_GAP_FILES_INFO` | `ICON_GAP` | 20 | FilesActivity, Sheet |
-| `ICON_GAP_FILES_PILL` | `ICON_GAP` | 12 | FilesActivity |
+| `ICON_GAP_FILES_BAR_PILL` | `ICON_GAP` | 10 | Pills |
+| `ICON_GAP_FILES_BASE_ROW` | `ICON_GAP` | 24 | FileRows |
+| `ICON_GAP_FILES_CRUMBS` | `ICON_GAP` | 8 | PathLine |
+| `ICON_GAP_FILES_INFO` | `ICON_GAP` | 20 | FileRows, Sheet |
+| `ICON_GAP_FILES_PILL` | `ICON_GAP` | 12 | Pills |
 | `ICON_GAP_HOME_A` | `ICON_GAP` | 12 | ShelfView |
 | `ICON_GAP_HOME_C` | `ICON_GAP` | 32 | ShelfView |
 | `ICON_GAP_HOME_START` | `ICON_GAP` | 8 | SearchActivity |
@@ -929,7 +929,7 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `ITEM_GAP_WALL_RESULT` | `ITEM_GAP` | 12 | WallColorWindows |
 | `ITEM_GAP_MT9681` | `ITEM_GAP` | 96 | LensMemoryActivity |
 | `ITEM_GAP_ZOOM_TAB` | `ITEM_GAP` | 10 | ZoomStage |
-| `LIST_PAD_FILES` | `LIST_PAD` | 12 | FilesActivity |
+| `LIST_PAD_FILES` | `LIST_PAD` | 12 | PlacesStrip |
 | `LIST_PAD_HOME` | `LIST_PAD` | 40 | ListPanel |
 | `LIST_PAD_SETUP_EMPTY` | `LIST_PAD` | 28 | NetworkStep, ThemeStep |
 | `LIST_PAD_SETUP_LIST_EMPTY` | `LIST_PAD` | 40 | NetworkStep |
@@ -982,7 +982,7 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `OFFSET_HOME` | `OFFSET` | 6 | TileView |
 | `OFFSET_ZOOM_GUIDE` | `OFFSET` | 72 | ZoomStage |
 | `OFFSET_ZOOM_TABS` | `OFFSET` | 72 | ZoomStage |
-| `PAGE_PAD_H_FILES` | `PAGE_PAD_H` | 24 | FilesActivity |
+| `PAGE_PAD_H_FILES` | `PAGE_PAD_H` | 24 | FileRows |
 | `PAGE_PAD_H_HOME_DETAILS` | `PAGE_PAD_H` | 48 | DetailsView |
 | `PAGE_PAD_H_HOME_START` | `PAGE_PAD_H` | 100 | SearchActivity |
 | `PAGE_PAD_H_INPUT` | `PAGE_PAD_H` | 40 | PlugTipWindow |
@@ -1063,7 +1063,7 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `ROW_GAP_WALL` | `ROW_GAP` | 48 | WallColorWindows |
 | `ROW_PAD_H_ASK_FIELD` | `ROW_PAD_H` | 20 | Ask, a typed field |
 | `ROW_PAD_H_CAST` | `ROW_PAD_H` | 20 | CastActivity |
-| `ROW_PAD_H_FILES_BASE_ROW` | `ROW_PAD_H` | 28 | FilesActivity |
+| `ROW_PAD_H_FILES_BASE_ROW` | `ROW_PAD_H` | 28 | FileRows |
 | `ROW_PAD_H_HOME` | `ROW_PAD_H` | 20 | SourceMenu |
 | `ROW_PAD_H_LANGUAGES` | `ROW_PAD_H` | 40 | LanguagesActivity |
 | `ROW_PAD_H_LIVE_GOOGLE_ROW` | `ROW_PAD_H` | 36 | InstallActivity |
@@ -1124,8 +1124,8 @@ Steps `W<value>` (`W1_5` = 1.5): 1.5, 2, 2.2, 2.5, 3, 3.2, 4, 4.5, 5, 6, 7, 8, 1
 | `TEXT_GAP_DREAM_DATE_GAP` | `TEXT_GAP` | 44 | ClockView |
 | `TEXT_GAP_EYE` | `TEXT_GAP` | 24 | NoticeActivity |
 | `TEXT_GAP_EYE_MASK` | `TEXT_GAP` | 56 | EyeMaskView (kept exact) |
-| `TEXT_GAP_FILES_CARD` | `TEXT_GAP` | 6 | FilesActivity |
-| `TEXT_GAP_FILES_CARD_TOP` | `TEXT_GAP` | 10 | FilesActivity |
+| `TEXT_GAP_FILES_CARD` | `TEXT_GAP` | 6 | FileList, PlacesStrip |
+| `TEXT_GAP_FILES_CARD_TOP` | `TEXT_GAP` | 10 | PlacesStrip |
 | `TEXT_GAP_FILES_SHEET` | `TEXT_GAP` | 28 | Sheet |
 | `TEXT_GAP_HOME_CALM` | `TEXT_GAP` | 6 | CalmView |
 | `TEXT_GAP_HOME_SAFE_BUTTON` | `TEXT_GAP` | 12 | SafeModeView |
