@@ -112,6 +112,11 @@ class OffersCheckTest {
         assertThat(said(Source.OTA, "g0082").last()).endsWith("asks the former address of the repository: nothing and not 1.0.10. kmuradoff/lumen-os does not lead to this repository any more. Nobody may make a new one of this name")
     }
 
+    @Test fun `an image that is no release is not public`() {
+        assertThat(said(Source.GITHUB)).containsExactly("play6-1.0.7-diag2, releases: play6-1.0.7-diag2 and not nothing. it is public, and its name is no version of a release",
+            "play6-1.0.7-kst1, releases: play6-1.0.7-kst1 and not nothing. it is public, and its name is no version of a release")
+    }
+
     @Test fun `a model that the owner has closed is nowhere`() {
         val models = Checkout.with("devices/g0082/model.toml") { it.replace("decision = 'OPEN'", "decision = 'NEVER_PUBLISHED'") }
         val said = OffersCheck.lines(OffersCheck(Checkout.root, models, outside, now, Certificate(Neutral.certificate)).answers(setOf(Source.GITHUB), setOf("g0082")), State.WRONG)

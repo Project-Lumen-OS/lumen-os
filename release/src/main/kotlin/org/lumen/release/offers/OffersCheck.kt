@@ -66,7 +66,7 @@ class OffersCheck(private val root: Path, private val models: Models, private va
         ahead(asked, sources)
         return sources.sorted().flatMap { source ->
             when (source) {
-                Source.GITHUB -> asked.flatMap { one -> said(source, one.model, "releases") { github(one) } }
+                Source.GITHUB -> (if (only.isEmpty()) strange() else emptyList()) + asked.flatMap { one -> said(source, one.model, "releases") { github(one) } }
                 Source.OTA -> asked.flatMap { one -> said(source, one.model, "updater") { ota(one) } }
                 Source.LIVE -> live(asked, all = only.isEmpty())
                 Source.SITE -> site(asked)
@@ -96,6 +96,10 @@ class OffersCheck(private val root: Path, private val models: Models, private va
     }
 
     // ---- the releases on GitHub
+
+    /** What is public under the name of a model and is no version of a release, such as an image for our own projectors. */
+    private fun strange(): List<Answer> = models.all.flatMap { it.slugs }.let { slugs -> out.keys.filter { tag -> names.of(tag) == null && slugs.any { Regex("${Regex.escape(it)}-[0-9].*").matches(tag) } } }.sorted()
+        .map { Answer(Source.GITHUB, "*", it, "releases", NEWEST, it, NOTHING, State.WRONG, "it is public, and its name is no version of a release") }
 
     private fun github(one: Released): List<Answer> {
         val model = one.model
@@ -268,9 +272,9 @@ class OffersCheck(private val root: Path, private val models: Models, private va
         }).joinToString("") { cells -> cells.joinToString("\t", postfix = "\n") { it.replace(Regex("\\s+"), " ").ifEmpty { "-" } } }
 
         /** What a person reads, the answers of one kind for several programs or codes in one line. */
-        fun lines(answers: List<Answer>, state: State): List<String> = answers.filter { it.state == state }.groupBy { Triple(it.source, it.codes, it.why) }.map { (key, same) ->
+        fun lines(answers: List<Answer>, state: State): List<String> = answers.filter { it.state == state }.groupBy { listOf(it.source, it.name, it.codes, it.why) }.values.map { same ->
             val one = same.first()
-            "${one.name} (${key.second}), ${same.map { it.asker }.distinct().joinToString(", ")}: ${same.map { if (it.gets == it.should) it.gets else "${it.gets} and not ${it.should}" }.distinct().joinToString(", ")}${if (key.third.isEmpty()) "" else ". ${key.third}"}"
+            "${one.name}${if (one.codes == "*") "" else " (${one.codes})"}, ${same.map { it.asker }.distinct().joinToString(", ")}: ${same.map { if (it.gets == it.should) it.gets else "${it.gets} and not ${it.should}" }.distinct().joinToString(", ")}${if (one.why.isEmpty()) "" else ". ${one.why}"}"
         }
     }
 }
