@@ -5,7 +5,7 @@ module is a plain APK that asks Core. The algorithm lives in the module, the har
 in Core, so that future add-ons need no system update. This file says how it works.
 [LUMEN_CORE_API_REF.md](LUMEN_CORE_API_REF.md) lists every name of the protocol and is generated from the code. The
 modules of the Store are in a repository of their own, [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules),
-which has a copy of both files. No image has a module: Lumen Store brings them, and it can bring a newer Lumen Core too.
+which is built with one named commit of this one and has no copy of anything here. No image has a module: Lumen Store brings them, and it can bring a newer Lumen Core too.
 
 A published module relies on what stands here. So a name, a key, a value or an anchor of the menu that is in use only gets
 company: it does not go away and keeps its meaning. What is new gets a new level.
