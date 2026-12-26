@@ -14,19 +14,10 @@ import android.os.RemoteException;
  * the two clients), and the Z9X calls of its own: the keystone ratio reset, the optical zoom limit position and
  * setKstPrepare of the manual keystone screen. Registered by the same vendor service as IGmpf. Connection:
  * on first use (no death recipient); a failed transaction drops the binder so the next call reconnects. NOT here on
- * purpose: 76 cleanAllCalibrationData, 236 / 237 radar, 303 enableAiPq, 203..206 pan-tilt, 279 getExtDecInfo.
+ * purpose: 76 cleanAllCalibrationData, 236 / 237 radar, 303 enableAiPq, 203..206 pan-tilt.
  */
 public final class Gmpf2Client extends Gmpf2Base<HidlCode> {
     public static final String IGMPF2 = "xgimi.hardware.gmpf@1.0::IGmpf2";
-
-    /** The only 3D LUT files offered (FS 3.6 built-ins; vendor files, read by the HAL in place). */
-    public static final String[] LUT_FILES = {
-            "/mnt/vendor/xgimiconfig/G0082/HDR/3dlut0.cube",   // "Off"
-            "/mnt/vendor/xgimiconfig/G0082/HDR/3dlut1.cube",
-            "/mnt/vendor/xgimiconfig/G0082/HDR/3dlut2.cube",
-            "/mnt/vendor/xgimiconfig/G0082/HDR/3dlut3.cube",
-            "/mnt/vendor/xgimiconfig/G0082/HDR/3dlut4.cube",
-    };
 
     /** setKstPrepare type of the manual keystone screen (stock KeyStoneWind). */
     private static final int KST_PREPARE_KEYSTONE = 0;

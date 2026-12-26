@@ -23,6 +23,12 @@ final class HidlRequest {
     HidlRequest i32(int v) { parcel.writeInt32(v); return word(v); }
     HidlRequest bool(boolean v) { parcel.writeBool(v); return word(v ? 1 : 0); }
     HidlRequest f32(float v) { parcel.writeFloat(v); return word(Float.floatToRawIntBits(v)); }
+    /** Two words for {@link HidlCode#check}, the low half first, as the grammar of its values has it. */
+    HidlRequest f64(double v) {
+        parcel.writeDouble(v);
+        long bits = Double.doubleToRawLongBits(v);
+        return word((int) bits).word((int) (bits >>> 32));
+    }
     HidlRequest str(String v) { parcel.writeString(v); return noWord(); }
     HidlRequest buffer(HwBlob v) { parcel.writeBuffer(v); return noWord(); }
     HidlRequest binder(IHwBinder v) { parcel.writeStrongBinder(v); return noWord(); }

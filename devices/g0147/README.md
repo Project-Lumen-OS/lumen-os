@@ -40,7 +40,7 @@ only (back to stock at the next restart); no install for good, no updater, no ch
 - `hal/picture_modes.tsv`: the mengqinpro picture modes (ai 10, sport 9, dynamics 28 as `bright`, movie v3 1 as
   `movie`, HDR Vivid 26, performance 5), user mode bases (9, 28, 1) and colour temperatures (Movie 16, Balance 17):
   value 1 is Movie here and Standard on the G0130 tree, so the G0130 rows are never sent to this vendor.
-- `hal/model_features.tsv`: G0147 hides BOOST (feature.xml `support_brightness_boost=0`) and ANTI_RBE (no node).
+- `hal/model_features.tsv`: G0147 hides BOOST (feature.xml `support_brightness_boost=0`), ANTI_RBE and DYNAMIC_BLACK (no node).
 - `menu.json` on the line layer `vendors/xgimi/lines/hb/hb.menu.json`: the mengqinpro tree's rows.
 
 ## Shared rows that name G0147

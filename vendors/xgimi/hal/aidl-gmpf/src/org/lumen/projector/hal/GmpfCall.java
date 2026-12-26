@@ -159,7 +159,8 @@ enum GmpfCall implements AidlTransport.Method {
     GET_HGIG_MODE(GmpfIface.TV, HalCodes.TV_GET_HGIG_MODE, "getHGiGMode"),                               // signal panel
     GET_AMD_FREE_SYNC_STATE(GmpfIface.TV, HalCodes.TV_GET_AMD_FREE_SYNC_STATE, "getAmdFreeSyncState"),   // signal panel
     GET_DOLBY_VISION_PIC_MODE(GmpfIface.TV, HalCodes.TV_GET_DOLBY_VISION_PIC_MODE, "getDolbyVisionPicMode"), // signal panel
-    GET_EXT_DEC_INFO(GmpfIface.TV, HalCodes.TV_GET_EXT_DEC_INFO, "getExtDecInfo"),                       // signal panel
+    GET_EXT_DEC_INFO(GmpfIface.TV, HalCodes.TV_GET_EXT_DEC_INFO, "getExtDecInfo"),                       // signal panel, the switch below
+    TOGGLE_AUTO_MODE(GmpfIface.TV, HalCodes.TV_TOGGLE_AUTO_MODE, "toggleAutoMode", "0,0..1"),            // the automatic change of the picture mode
     GET_HDMI_HW_CONFIG(GmpfIface.TV, HalCodes.TV_GET_HDMI_HW_CONFIG, "getHdmiHwConfig"),                 // signal panel
     GET_ELDER_COLOR_TONE(GmpfIface.TV, HalCodes.TV_GET_ELDER_COLOR_TONE, "getElderColorTone"),        // senior colour
     SET_ELDER_COLOR_TONE(GmpfIface.TV, HalCodes.TV_SET_ELDER_COLOR_TONE, "setElderColorTone"),

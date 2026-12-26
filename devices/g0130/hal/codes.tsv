@@ -145,6 +145,7 @@ GmTvManager	TV_SET_DARK_BOOST_ONOFF	149	setDarkBoostOnoff	int(boolean, int, int)
 GmTvManager	TV_GET_DARK_BOOST_STATE	150	getDarkBoostState	boolean(int, int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_DISPLAY_AREA	151	getDisplayArea	boolean(stDisplayArea)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_GET_HDMI_HW_CONFIG	153	getHdmiHwConfig	stHdmiHwCfg(int)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
+GmTvManager	TV_TOGGLE_AUTO_MODE	162	toggleAutoMode	boolean(int, boolean)	call	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client Gmpf2Client: the automatic change of the picture mode (stock image_set_mode_auto_switch); allow allowed.tsv
 GmTvManager	TV_GET_EXT_DEC_INFO	163	getExtDecInfo	int(String)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_RESET_PICTURE_TO_DEFAULT	164	ResetPictureToDefault	boolean(int, int, int)	call	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 GmTvManager	TV_SET_ONE_OF_MULTI_POINT_WB	165	setOneOfMultiPointWB	boolean(int, stOneOfMultiPointWB)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv

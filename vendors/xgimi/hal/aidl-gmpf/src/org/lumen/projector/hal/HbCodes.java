@@ -185,6 +185,7 @@ final class HbCodes {
             .put(SWITCH_INPUT_SOURCE, GmpfCall.SWITCH_INPUT_SOURCE)
             .put(SWITCH_KEYSTONE_MODE, GmpfCall.SWITCH_KEYSTONE_MODE)
             .put(TEMPORARY_SWITCH_TRIGGER, GmpfCall.TEMPORARY_SWITCH_TRIGGER)
+            .put(TOGGLE_AUTO_MODE, GmpfCall.TOGGLE_AUTO_MODE)
             .put(TOGGLE_HDR_DY_TONE_MAPPING, GmpfCall.TOGGLE_HDR_DY_TONE_MAPPING)
             .put(TRANSLATION_KST, GmpfCall.TRANSLATION_KST)
             .put(UI_AK_DISPLAY, GmpfCall.UI_AK_DISPLAY)

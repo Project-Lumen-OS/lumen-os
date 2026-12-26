@@ -7,5 +7,11 @@ ref	IGmpf2	vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv	BpHwGmpf2
 stock	IGmpf	vendors/xgimi/hal-tables/gmpf-hidl/t10-v1.6.3.tsv	BpHwGmpf
 stock	IGmpf2	vendors/xgimi/hal-tables/gmpf-hidl/t10-v1.6.3.tsv	BpHwGmpf2
 java	ProjectorBase@gmpf-hidl-352	vendors/xgimi/hal-tables/gmpf-hidl-352/hal/app/src/org/lumen/projector/hal/HalCodes.java
+# The dynamic black of the T10 has three levels, and they can be tuned (nodes image_mode_set_dynamic_state and
+# image_mode_vibrant_correct of its tree, devices/g0070/stock.tsv). No other model of this interface has either row, so no other table has these calls.
+own	IGmpf2	GMPF2_GET_DYNAMIC_BLACK_LEVEL	getDynamicBlackLevel	W= R=readInt32	get	GET_DYNAMIC_BLACK_LEVEL	client Gmpf2Client: the level, 0 after an Off of the stock	-
+own	IGmpf2	GMPF2_SET_DYNAMIC_BLACK_LEVEL	setDynamicBlackLevel	W=writeInt32 R=readBool	set	SET_DYNAMIC_BLACK_LEVEL	client Gmpf2Client: the level, then setDynamicBlackType (stock PictureViewModel PICTURE_IMAGE_MODE_SET_DYNAMIC_STATE_ACTION)	1..3
+own	IGmpf2	GMPF2_GET_VIBRANT_HDRX_COEFF	getVibrantHDRXCoeff	W= R=readDouble	get	GET_VIBRANT_HDRX_COEFF	client Gmpf2Client: the level tuning (stock VibrantCorrectDialog.getCurValue)	-
+own	IGmpf2	GMPF2_SET_VIBRANT_HDRX_COEFF	setVibrantHDRXCoeff	W=writeDouble R=readBool	set	SET_VIBRANT_HDRX_COEFF	client Gmpf2Client: the level tuning (stock VibrantCorrectDialog.setValue)	d:-0.02..0.02
 map	vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java	vendors/xgimi/hal-tables/gmpf-hidl-352/hal/app/src/org/lumen/projector/hal/OpCodes.java
 menu	vendors/xgimi/hal-tables/gmpf-hidl-352/gmpf-hidl-352.menu.json	vendors/xgimi/lines/rs20/rs20.menu.json

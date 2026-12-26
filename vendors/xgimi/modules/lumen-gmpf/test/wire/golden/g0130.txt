@@ -77,6 +77,18 @@ C checkKeystonePoints(KstPoint)(null) s0
 C checkKeystonePoints(KstPoint)(null) s2
   GATE MANUAL_KEYSTONE checkTrapezoidCoordinate
   ! NullPointerException: null
+C clearStyleFilter(String)(NativeUIWatch) s0
+  ! IllegalArgumentException: model NativeUIWatch
+C clearStyleFilter(String)(NativeUIWatch) s2
+  ! IllegalArgumentException: model NativeUIWatch
+C clearStyleFilter(String)(bad name) s0
+  ! IllegalArgumentException: model bad name
+C clearStyleFilter(String)(bad name) s2
+  ! IllegalArgumentException: model bad name
+C clearStyleFilter(String)(null) s0
+  ! IllegalArgumentException: model null
+C clearStyleFilter(String)(null) s2
+  ! IllegalArgumentException: model null
 C connectFocusManager()() s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 1 f0 1651076708
   = null
@@ -553,6 +565,346 @@ C disableVolumeBalance()() s2
   ! NotOnHbException: setVolumeBalanceEnable: not on the Z9X HB, nothing sent
 C disableVolumeBalance()() s3
   ! NotOnHbException: setVolumeBalanceEnable: not on the Z9X HB, nothing sent
+C dvGain()() s0
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvGain()() s1
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvGain()() s2
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvGain()() s3
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvSet(int,int)(-1,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 -1
+C dvSet(int,int)(-1,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 -1
+C dvSet(int,int)(-1,0) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 0
+C dvSet(int,int)(-1,0) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 0
+C dvSet(int,int)(-1,1) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 1
+C dvSet(int,int)(-1,1) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 1
+C dvSet(int,int)(-1,2) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 2
+C dvSet(int,int)(-1,2) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 2
+C dvSet(int,int)(-1,5) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 5
+C dvSet(int,int)(-1,5) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 5
+C dvSet(int,int)(-1,13) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 13
+C dvSet(int,int)(-1,13) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 13
+C dvSet(int,int)(-1,50) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 50
+C dvSet(int,int)(-1,50) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 50
+C dvSet(int,int)(-1,100) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 100
+C dvSet(int,int)(-1,100) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 100
+C dvSet(int,int)(-1,160) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 160
+C dvSet(int,int)(-1,160) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 160
+C dvSet(int,int)(0,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 -1
+C dvSet(int,int)(0,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 -1
+C dvSet(int,int)(0,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 0
+C dvSet(int,int)(0,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 0
+C dvSet(int,int)(0,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 1
+C dvSet(int,int)(0,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 1
+C dvSet(int,int)(0,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 2
+C dvSet(int,int)(0,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 2
+C dvSet(int,int)(0,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 5
+C dvSet(int,int)(0,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 5
+C dvSet(int,int)(0,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 13
+C dvSet(int,int)(0,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 13
+C dvSet(int,int)(0,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 50
+C dvSet(int,int)(0,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 50
+C dvSet(int,int)(0,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 100
+C dvSet(int,int)(0,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 100
+C dvSet(int,int)(0,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 160
+C dvSet(int,int)(0,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 160
+C dvSet(int,int)(1,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 -1
+C dvSet(int,int)(1,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 -1
+C dvSet(int,int)(1,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 0
+C dvSet(int,int)(1,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 0
+C dvSet(int,int)(1,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 1
+C dvSet(int,int)(1,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 1
+C dvSet(int,int)(1,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 2
+C dvSet(int,int)(1,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 2
+C dvSet(int,int)(1,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 5
+C dvSet(int,int)(1,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 5
+C dvSet(int,int)(1,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 13
+C dvSet(int,int)(1,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 13
+C dvSet(int,int)(1,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 50
+C dvSet(int,int)(1,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 50
+C dvSet(int,int)(1,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 100
+C dvSet(int,int)(1,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 100
+C dvSet(int,int)(1,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 160
+C dvSet(int,int)(1,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 160
+C dvSet(int,int)(2,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 -1
+C dvSet(int,int)(2,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 -1
+C dvSet(int,int)(2,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 0
+C dvSet(int,int)(2,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 0
+C dvSet(int,int)(2,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 1
+C dvSet(int,int)(2,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 1
+C dvSet(int,int)(2,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 2
+C dvSet(int,int)(2,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 2
+C dvSet(int,int)(2,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 5
+C dvSet(int,int)(2,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 5
+C dvSet(int,int)(2,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 13
+C dvSet(int,int)(2,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 13
+C dvSet(int,int)(2,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 50
+C dvSet(int,int)(2,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 50
+C dvSet(int,int)(2,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 100
+C dvSet(int,int)(2,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 100
+C dvSet(int,int)(2,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 160
+C dvSet(int,int)(2,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 160
+C dvSet(int,int)(5,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 -1
+C dvSet(int,int)(5,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 -1
+C dvSet(int,int)(5,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 0
+C dvSet(int,int)(5,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 0
+C dvSet(int,int)(5,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 1
+C dvSet(int,int)(5,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 1
+C dvSet(int,int)(5,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 2
+C dvSet(int,int)(5,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 2
+C dvSet(int,int)(5,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 5
+C dvSet(int,int)(5,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 5
+C dvSet(int,int)(5,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 13
+C dvSet(int,int)(5,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 13
+C dvSet(int,int)(5,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 50
+C dvSet(int,int)(5,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 50
+C dvSet(int,int)(5,100) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(5,100) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(5,160) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(5,160) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 -1
+C dvSet(int,int)(13,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 -1
+C dvSet(int,int)(13,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 0
+C dvSet(int,int)(13,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 0
+C dvSet(int,int)(13,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 1
+C dvSet(int,int)(13,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 1
+C dvSet(int,int)(13,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 2
+C dvSet(int,int)(13,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 2
+C dvSet(int,int)(13,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 5
+C dvSet(int,int)(13,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 5
+C dvSet(int,int)(13,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 13
+C dvSet(int,int)(13,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 13
+C dvSet(int,int)(13,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 50
+C dvSet(int,int)(13,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 50
+C dvSet(int,int)(13,100) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,100) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,160) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,160) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(50,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 -1
+C dvSet(int,int)(50,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 -1
+C dvSet(int,int)(50,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 0
+C dvSet(int,int)(50,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 0
+C dvSet(int,int)(50,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 1
+C dvSet(int,int)(50,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 1
+C dvSet(int,int)(50,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 2
+C dvSet(int,int)(50,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 2
+C dvSet(int,int)(50,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 5
+C dvSet(int,int)(50,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 5
+C dvSet(int,int)(50,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 13
+C dvSet(int,int)(50,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 13
+C dvSet(int,int)(50,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 50
+C dvSet(int,int)(50,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 50
+C dvSet(int,int)(50,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 100
+C dvSet(int,int)(50,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 100
+C dvSet(int,int)(50,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 160
+C dvSet(int,int)(50,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 160
+C dvSet(int,int)(100,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 -1
+C dvSet(int,int)(100,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 -1
+C dvSet(int,int)(100,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 0
+C dvSet(int,int)(100,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 0
+C dvSet(int,int)(100,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 1
+C dvSet(int,int)(100,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 1
+C dvSet(int,int)(100,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 2
+C dvSet(int,int)(100,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 2
+C dvSet(int,int)(100,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 5
+C dvSet(int,int)(100,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 5
+C dvSet(int,int)(100,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 13
+C dvSet(int,int)(100,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 13
+C dvSet(int,int)(100,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 50
+C dvSet(int,int)(100,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 50
+C dvSet(int,int)(100,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 100
+C dvSet(int,int)(100,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 100
+C dvSet(int,int)(100,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 160
+C dvSet(int,int)(100,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 160
+C dvSet(int,int)(160,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 -1
+C dvSet(int,int)(160,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 -1
+C dvSet(int,int)(160,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 0
+C dvSet(int,int)(160,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 0
+C dvSet(int,int)(160,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 1
+C dvSet(int,int)(160,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 1
+C dvSet(int,int)(160,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 2
+C dvSet(int,int)(160,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 2
+C dvSet(int,int)(160,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 5
+C dvSet(int,int)(160,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 5
+C dvSet(int,int)(160,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 13
+C dvSet(int,int)(160,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 13
+C dvSet(int,int)(160,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 50
+C dvSet(int,int)(160,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 50
+C dvSet(int,int)(160,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 100
+C dvSet(int,int)(160,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 100
+C dvSet(int,int)(160,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 160
+C dvSet(int,int)(160,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 160
+C dvSize()() s0
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
+C dvSize()() s1
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
+C dvSize()() s2
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
+C dvSize()() s3
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
 C edidVersions()() s0
   = [0, 1]
 C edidVersions()() s1
@@ -795,6 +1147,26 @@ C getAutoReverse()() s2
 C getAutoReverse()() s3
   TX xgimi.hardware.gmpf.IMotionDetectionManager 9 f0 
   = true
+C getAutoSwitch()() s0
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = true
+C getAutoSwitch()() s1
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = false
+C getAutoSwitch()() s2
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = false
+C getAutoSwitch()() s3
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = false
+C getBlackTuning()() s0
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
+C getBlackTuning()() s1
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
+C getBlackTuning()() s2
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
+C getBlackTuning()() s3
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
 C getBootAnimState()() s0
   TX xgimi.hardware.gmpf.ISystemManager 33 f0 
   = 1
@@ -1617,6 +1989,14 @@ C getDynamicBlack()() s2
 C getDynamicBlack()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
   = false
+C getDynamicBlackLevel()() s0
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
+C getDynamicBlackLevel()() s1
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
+C getDynamicBlackLevel()() s2
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
+C getDynamicBlackLevel()() s3
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
 C getDynamicContrast()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 114 f0 0
   = true
@@ -2028,9 +2408,9 @@ C getHsyColorModel(HsyType)(LIGHTNESS) s2
   TX xgimi.hardware.gmpf.IGmTvManager 118 f0 0 2 7
   ! ReplyException: reply of getHsyColorModel: java.lang.IllegalStateException: byte array of 3, expected 7
 C getHsyColorModel(HsyType)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C getHsyColorModel(HsyType)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C getKeystonePoints()() s0
   GATE MANUAL_KEYSTONE getCorrectKeystoneFullPiont
   TX xgimi.hardware.gmpf.IDisplayManager 16 f0 0
@@ -2364,9 +2744,9 @@ C getPq(PqItem)(SHARPNESS) s2
   TX xgimi.hardware.gmpf.IGmTvManager 12 f0 0
   = 400
 C getPq(PqItem)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "item" is null
 C getPq(PqItem)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "item" is null
 C getPutMode()() s0
   TX xgimi.hardware.gmpf.IDisplayManager 3 f0 
   = CEILING_FRONT
@@ -2555,6 +2935,14 @@ C getSoundProcessRaw()() s2
   ! NotOnHbException: getSoundProcessType: not on the Z9X HB, nothing sent
 C getSoundProcessRaw()() s3
   ! NotOnHbException: getSoundProcessType: not on the Z9X HB, nothing sent
+C getStyleFilter()() s0
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
+C getStyleFilter()() s1
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
+C getStyleFilter()() s2
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
+C getStyleFilter()() s3
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
 C getSuperResolution()() s0
   ! NotOnHbException: getAisrType: not on the Z9X HB, nothing sent
 C getSuperResolution()() s1
@@ -2748,9 +3136,9 @@ C getWb(WbItem)(BLUE_OFFSET) s2
   TX xgimi.hardware.gmpf.IGmTvManager 28 f0 0
   = 400
 C getWb(WbItem)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "item" is null
 C getWb(WbItem)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "item" is null
 C getZoomEndRatio()() s0
   GATE OPTICAL_ZOOM zoomControl(11, 10)
   TX xgimi.hardware.gmpf.IDisplayManager 63 f0 11 10
@@ -2852,9 +3240,9 @@ C goToBootCompleted(BootStage)(AFTER_BOOTANIM) s2
   TX xgimi.hardware.gmpf.IPowerManager 2 f0 1
   = true
 C goToBootCompleted(BootStage)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "s" is null
 C goToBootCompleted(BootStage)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "s" is null
 C hasAiContrast()() s0
   = false
 C hasAiContrast()() s1
@@ -2871,6 +3259,14 @@ C hasAudioListener()() s2
   = true
 C hasAudioListener()() s3
   = true
+C hasBlackTuning()() s0
+  = false
+C hasBlackTuning()() s1
+  = false
+C hasBlackTuning()() s2
+  = false
+C hasBlackTuning()() s3
+  = false
 C hasCecWakeUp()() s0
   = true
 C hasCecWakeUp()() s1
@@ -2887,6 +3283,14 @@ C hasDynamicBlack()() s2
   = true
 C hasDynamicBlack()() s3
   = true
+C hasDynamicBlackLevel()() s0
+  = false
+C hasDynamicBlackLevel()() s1
+  = false
+C hasDynamicBlackLevel()() s2
+  = false
+C hasDynamicBlackLevel()() s3
+  = false
 C hasDynamicContrast()() s0
   = true
 C hasDynamicContrast()() s1
@@ -3116,9 +3520,9 @@ C manualFocus(ManualFocus)(STOP) s2
   TX xgimi.hardware.gmpf.IProjectorFocusManager 2 f0 2
   = null
 C manualFocus(ManualFocus)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C manualFocus(ManualFocus)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C newAutoKst(AutoKstMode)(MISCKEY) s0
   GATE AUTO_KEYSTONE newAutoKst(9)
   TX xgimi.hardware.gmpf.IProjectorFocusManager 53 f0 9
@@ -3244,9 +3648,9 @@ C resetPicture(PictureReset)(COLOR_CORRECTION) s2
   TX xgimi.hardware.gmpf.IGmTvManager 164 f0 0 0 851968
   = true
 C resetPicture(PictureReset)(null) s0
-  ! NullPointerException: Cannot read field "a" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "a" because "r" is null
 C resetPicture(PictureReset)(null) s2
-  ! NullPointerException: Cannot read field "a" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "a" because "r" is null
 C resetRealtimeAkTemporary()() s0
   TX xgimi.hardware.gmpf.IMotionDetectionManager 15 f0 0 0
   = true
@@ -3670,9 +4074,9 @@ C setAspectRatio(AspectRatio)(R32_9) s2
   TX xgimi.hardware.gmpf.IGmTvManager 35 f0 6
   = true
 C setAspectRatio(AspectRatio)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAspectRatio(AspectRatio)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAudioOutput(AudioPath)(SPEAKER) s0
   TX xgimi.hardware.gmpf.IGmAudioManager 2 f0 0
   = null
@@ -3710,9 +4114,9 @@ C setAudioOutput(AudioPath)(SWITCHING) s2
   TX xgimi.hardware.gmpf.IGmAudioManager 2 f0 100
   = null
 C setAudioOutput(AudioPath)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setAudioOutput(AudioPath)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setAutoExposure(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 150 f0 0
   = 1
@@ -3773,6 +4177,18 @@ C setAutoSoundEffect(SoundEffect)(null) s0
   ! IllegalArgumentException: AI sub-mode null has no amp table: not sent
 C setAutoSoundEffect(SoundEffect)(null) s2
   ! IllegalArgumentException: AI sub-mode null has no amp table: not sent
+C setAutoSwitch(boolean)(false) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 0
+  = true
+C setAutoSwitch(boolean)(false) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 0
+  = true
+C setAutoSwitch(boolean)(true) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 1
+  = true
+C setAutoSwitch(boolean)(true) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 1
+  = true
 C setBoost(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 151 f0 0
   = true
@@ -3866,9 +4282,9 @@ C setColorSpace(ColorSpace)(REC709) s2
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 3
   = 400
 C setColorSpace(ColorSpace)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorSpace(ColorSpace)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorTemp(int)(-1) s0
   GATE COLOR_TEMP setDlpLumensMode
   ! IllegalArgumentException: lumens mode -1: not of this model
@@ -5406,17 +5822,101 @@ C setDigitalZoomStep(int)(20000) s2
   GATE ZOOM_SHIFT setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 20000 not in -200..200
 C setDynamicBlack(boolean)(false) s0
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 0
   = true
 C setDynamicBlack(boolean)(false) s2
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 0
   = true
 C setDynamicBlack(boolean)(true) s0
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
   = true
 C setDynamicBlack(boolean)(true) s2
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
   = true
+C setDynamicBlackLevel(int)(-1) s0
+  ! IllegalArgumentException: dynamic black level -1
+C setDynamicBlackLevel(int)(-1) s2
+  ! IllegalArgumentException: dynamic black level -1
+C setDynamicBlackLevel(int)(0) s0
+  ! IllegalArgumentException: dynamic black level 0
+C setDynamicBlackLevel(int)(0) s2
+  ! IllegalArgumentException: dynamic black level 0
+C setDynamicBlackLevel(int)(1) s0
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(1) s2
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(2) s0
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(2) s2
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(3) s0
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(3) s2
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(5) s0
+  ! IllegalArgumentException: dynamic black level 5
+C setDynamicBlackLevel(int)(5) s2
+  ! IllegalArgumentException: dynamic black level 5
+C setDynamicBlackLevel(int)(6) s0
+  ! IllegalArgumentException: dynamic black level 6
+C setDynamicBlackLevel(int)(6) s2
+  ! IllegalArgumentException: dynamic black level 6
+C setDynamicBlackLevel(int)(10) s0
+  ! IllegalArgumentException: dynamic black level 10
+C setDynamicBlackLevel(int)(10) s2
+  ! IllegalArgumentException: dynamic black level 10
+C setDynamicBlackLevel(int)(12) s0
+  ! IllegalArgumentException: dynamic black level 12
+C setDynamicBlackLevel(int)(12) s2
+  ! IllegalArgumentException: dynamic black level 12
+C setDynamicBlackLevel(int)(13) s0
+  ! IllegalArgumentException: dynamic black level 13
+C setDynamicBlackLevel(int)(13) s2
+  ! IllegalArgumentException: dynamic black level 13
+C setDynamicBlackLevel(int)(17) s0
+  ! IllegalArgumentException: dynamic black level 17
+C setDynamicBlackLevel(int)(17) s2
+  ! IllegalArgumentException: dynamic black level 17
+C setDynamicBlackLevel(int)(44) s0
+  ! IllegalArgumentException: dynamic black level 44
+C setDynamicBlackLevel(int)(44) s2
+  ! IllegalArgumentException: dynamic black level 44
+C setDynamicBlackLevel(int)(50) s0
+  ! IllegalArgumentException: dynamic black level 50
+C setDynamicBlackLevel(int)(50) s2
+  ! IllegalArgumentException: dynamic black level 50
+C setDynamicBlackLevel(int)(100) s0
+  ! IllegalArgumentException: dynamic black level 100
+C setDynamicBlackLevel(int)(100) s2
+  ! IllegalArgumentException: dynamic black level 100
+C setDynamicBlackLevel(int)(101) s0
+  ! IllegalArgumentException: dynamic black level 101
+C setDynamicBlackLevel(int)(101) s2
+  ! IllegalArgumentException: dynamic black level 101
+C setDynamicBlackLevel(int)(106) s0
+  ! IllegalArgumentException: dynamic black level 106
+C setDynamicBlackLevel(int)(106) s2
+  ! IllegalArgumentException: dynamic black level 106
+C setDynamicBlackLevel(int)(160) s0
+  ! IllegalArgumentException: dynamic black level 160
+C setDynamicBlackLevel(int)(160) s2
+  ! IllegalArgumentException: dynamic black level 160
+C setDynamicBlackLevel(int)(192) s0
+  ! IllegalArgumentException: dynamic black level 192
+C setDynamicBlackLevel(int)(192) s2
+  ! IllegalArgumentException: dynamic black level 192
+C setDynamicBlackLevel(int)(500) s0
+  ! IllegalArgumentException: dynamic black level 500
+C setDynamicBlackLevel(int)(500) s2
+  ! IllegalArgumentException: dynamic black level 500
+C setDynamicBlackLevel(int)(20000) s0
+  ! IllegalArgumentException: dynamic black level 20000
+C setDynamicBlackLevel(int)(20000) s2
+  ! IllegalArgumentException: dynamic black level 20000
 C setDynamicContrast(boolean)(false) s0
   TX xgimi.hardware.gmpf.IGmTvManager 113 f0 0 0
   = true
@@ -5664,9 +6164,9 @@ C setGameModeOption(GameModeOption)(TOP_SPEED) s2
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 3
   = true
 C setGameModeOption(GameModeOption)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "o" is null
 C setGameModeOption(GameModeOption)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "o" is null
 C setGameModeState(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 146 f0 1
   = true
@@ -5692,9 +6192,9 @@ C setGameModeType(GameModeType)(AUTO) s2
   TX xgimi.hardware.gmpf.IDisplayManager 147 f0 1
   = true
 C setGameModeType(GameModeType)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setGameModeType(GameModeType)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setGamePicture(int,int)(-1,-1) s0
   ! IllegalArgumentException: game picture -1 not in 0..4
 C setGamePicture(int,int)(-1,-1) s2
@@ -6230,9 +6730,9 @@ C setHdmiRange(HdmiRange)(LIMITED) s2
   TX xgimi.hardware.gmpf.IGmTvManager 63 f0 2
   = true
 C setHdmiRange(HdmiRange)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "r" is null
 C setHdmiRange(HdmiRange)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "r" is null
 C setHdrDynamicToneMapping(boolean)(false) s0
   TX xgimi.hardware.gmpf.IGmTvManager 174 f0 0 0
   = true
@@ -6326,13 +6826,13 @@ C setHsyColorModel(HsyType,int[])(null,[]) s0
 C setHsyColorModel(HsyType,int[])(null,[]) s2
   ! IllegalArgumentException: hsy array
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 50]) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 50]) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[0, 100, 20, 30, 40, 50, 60]) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[0, 100, 20, 30, 40, 50, 60]) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 101]) s0
   ! IllegalArgumentException: hsy value 101 not in 0..100
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 101]) s2
@@ -6566,9 +7066,9 @@ C setMemcLevel(MemcLevel)(HIGH) s2
   TX xgimi.hardware.gmpf.IGmTvManager 31 f0 0 3
   = true
 C setMemcLevel(MemcLevel)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "l" is null
 C setMemcLevel(MemcLevel)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "l" is null
 C setMoveAf(boolean)(false) s0
   TX xgimi.hardware.gmpf.IMotionDetectionManager 4 f0 0
   = true
@@ -7970,9 +8470,9 @@ C setNoiseReduction(NoiseReduction)(AUTO) s2
   TX xgimi.hardware.gmpf.IGmTvManager 29 f0 0 4
   = true
 C setNoiseReduction(NoiseReduction)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "n" is null
 C setNoiseReduction(NoiseReduction)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "n" is null
 C setObstacleAvoid(boolean)(false) s0
   GATE OBSTACLE_AVOID setProjScreenAdp
   TX xgimi.hardware.gmpf.IProjectorFocusManager 33 f0 0
@@ -10020,85 +10520,85 @@ C setPq(PqItem,int)(SHARPNESS,20000) s0
 C setPq(PqItem,int)(SHARPNESS,20000) s2
   ! IllegalArgumentException: SHARPNESS 20000 not in 0..100
 C setPq(PqItem,int)(null,-1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,-1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,0) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,0) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,2) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,2) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,3) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,3) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,5) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,5) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,6) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,6) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,10) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,10) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,12) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,12) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,13) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,13) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,17) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,17) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,44) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,44) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,50) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,50) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,100) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,100) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,101) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,101) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,106) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,106) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,160) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,160) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,192) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,192) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,500) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,500) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,20000) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,20000) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPutMode(PutMode)(DESK_FRONT) s0
   TX xgimi.hardware.gmpf.IDisplayManager 2 f0 0
   = null
@@ -10124,9 +10624,9 @@ C setPutMode(PutMode)(CEILING_REAR) s2
   TX xgimi.hardware.gmpf.IDisplayManager 2 f0 3
   = null
 C setPutMode(PutMode)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C setPutMode(PutMode)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C setRainbowReductionStatus(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 205 f0 0
   = true
@@ -10722,41 +11222,41 @@ C setWb(WbItem,int)(BLUE_OFFSET,160) s0
 C setWb(WbItem,int)(BLUE_OFFSET,160) s2
   ! IllegalArgumentException: BLUE_OFFSET 160 not in 0..100
 C setWb(WbItem,int)(null,-1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,-1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,0) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,0) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,2) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,2) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,5) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,5) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,13) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,13) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,50) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,50) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,100) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,100) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,160) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,160) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C shiftChecks()() s0
   GATE ZOOM_SHIFT translationKst
   TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 1
@@ -10863,16 +11363,16 @@ C shiftPicture(ShiftDir,boolean)(RIGHT,true) s2
   = 400
 C shiftPicture(ShiftDir,boolean)(null,false) s0
   GATE ZOOM_SHIFT translationKst
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,false) s2
   GATE ZOOM_SHIFT translationKst
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,true) s0
   GATE ZOOM_SHIFT translationKst
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,true) s2
   GATE ZOOM_SHIFT translationKst
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shutScreen()() s0
   TX xgimi.hardware.gmpf.IDisplayManager 168 f0 0 1
   = true
@@ -11514,6 +12014,18 @@ C checkKeystonePoints(KstPoint)(null) s0
 C checkKeystonePoints(KstPoint)(null) s2
   GATE MANUAL_KEYSTONE checkTrapezoidCoordinate
   ! NullPointerException: null
+C clearStyleFilter(String)(NativeUIWatch) s0
+  ! IllegalArgumentException: model NativeUIWatch
+C clearStyleFilter(String)(NativeUIWatch) s2
+  ! IllegalArgumentException: model NativeUIWatch
+C clearStyleFilter(String)(bad name) s0
+  ! IllegalArgumentException: model bad name
+C clearStyleFilter(String)(bad name) s2
+  ! IllegalArgumentException: model bad name
+C clearStyleFilter(String)(null) s0
+  ! IllegalArgumentException: model null
+C clearStyleFilter(String)(null) s2
+  ! IllegalArgumentException: model null
 C connectFocusManager()() s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 1 f0 1651076708
   = null
@@ -11986,6 +12498,346 @@ C disableVolumeBalance()() s2
   ! NotOnHbException: setVolumeBalanceEnable: not on the Z9X HB, nothing sent
 C disableVolumeBalance()() s3
   ! NotOnHbException: setVolumeBalanceEnable: not on the Z9X HB, nothing sent
+C dvGain()() s0
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvGain()() s1
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvGain()() s2
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvGain()() s3
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvSet(int,int)(-1,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 -1
+C dvSet(int,int)(-1,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 -1
+C dvSet(int,int)(-1,0) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 0
+C dvSet(int,int)(-1,0) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 0
+C dvSet(int,int)(-1,1) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 1
+C dvSet(int,int)(-1,1) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 1
+C dvSet(int,int)(-1,2) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 2
+C dvSet(int,int)(-1,2) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 2
+C dvSet(int,int)(-1,5) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 5
+C dvSet(int,int)(-1,5) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 5
+C dvSet(int,int)(-1,13) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 13
+C dvSet(int,int)(-1,13) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 13
+C dvSet(int,int)(-1,50) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 50
+C dvSet(int,int)(-1,50) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 50
+C dvSet(int,int)(-1,100) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 100
+C dvSet(int,int)(-1,100) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 100
+C dvSet(int,int)(-1,160) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 160
+C dvSet(int,int)(-1,160) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 160
+C dvSet(int,int)(0,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 -1
+C dvSet(int,int)(0,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 -1
+C dvSet(int,int)(0,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 0
+C dvSet(int,int)(0,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 0
+C dvSet(int,int)(0,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 1
+C dvSet(int,int)(0,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 1
+C dvSet(int,int)(0,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 2
+C dvSet(int,int)(0,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 2
+C dvSet(int,int)(0,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 5
+C dvSet(int,int)(0,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 5
+C dvSet(int,int)(0,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 13
+C dvSet(int,int)(0,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 13
+C dvSet(int,int)(0,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 50
+C dvSet(int,int)(0,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 50
+C dvSet(int,int)(0,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 100
+C dvSet(int,int)(0,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 100
+C dvSet(int,int)(0,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 160
+C dvSet(int,int)(0,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 160
+C dvSet(int,int)(1,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 -1
+C dvSet(int,int)(1,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 -1
+C dvSet(int,int)(1,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 0
+C dvSet(int,int)(1,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 0
+C dvSet(int,int)(1,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 1
+C dvSet(int,int)(1,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 1
+C dvSet(int,int)(1,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 2
+C dvSet(int,int)(1,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 2
+C dvSet(int,int)(1,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 5
+C dvSet(int,int)(1,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 5
+C dvSet(int,int)(1,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 13
+C dvSet(int,int)(1,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 13
+C dvSet(int,int)(1,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 50
+C dvSet(int,int)(1,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 50
+C dvSet(int,int)(1,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 100
+C dvSet(int,int)(1,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 100
+C dvSet(int,int)(1,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 160
+C dvSet(int,int)(1,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 160
+C dvSet(int,int)(2,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 -1
+C dvSet(int,int)(2,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 -1
+C dvSet(int,int)(2,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 0
+C dvSet(int,int)(2,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 0
+C dvSet(int,int)(2,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 1
+C dvSet(int,int)(2,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 1
+C dvSet(int,int)(2,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 2
+C dvSet(int,int)(2,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 2
+C dvSet(int,int)(2,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 5
+C dvSet(int,int)(2,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 5
+C dvSet(int,int)(2,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 13
+C dvSet(int,int)(2,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 13
+C dvSet(int,int)(2,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 50
+C dvSet(int,int)(2,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 50
+C dvSet(int,int)(2,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 100
+C dvSet(int,int)(2,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 100
+C dvSet(int,int)(2,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 160
+C dvSet(int,int)(2,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 160
+C dvSet(int,int)(5,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 -1
+C dvSet(int,int)(5,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 -1
+C dvSet(int,int)(5,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 0
+C dvSet(int,int)(5,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 0
+C dvSet(int,int)(5,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 1
+C dvSet(int,int)(5,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 1
+C dvSet(int,int)(5,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 2
+C dvSet(int,int)(5,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 2
+C dvSet(int,int)(5,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 5
+C dvSet(int,int)(5,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 5
+C dvSet(int,int)(5,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 13
+C dvSet(int,int)(5,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 13
+C dvSet(int,int)(5,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 50
+C dvSet(int,int)(5,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 50
+C dvSet(int,int)(5,100) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(5,100) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(5,160) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(5,160) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 -1
+C dvSet(int,int)(13,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 -1
+C dvSet(int,int)(13,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 0
+C dvSet(int,int)(13,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 0
+C dvSet(int,int)(13,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 1
+C dvSet(int,int)(13,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 1
+C dvSet(int,int)(13,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 2
+C dvSet(int,int)(13,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 2
+C dvSet(int,int)(13,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 5
+C dvSet(int,int)(13,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 5
+C dvSet(int,int)(13,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 13
+C dvSet(int,int)(13,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 13
+C dvSet(int,int)(13,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 50
+C dvSet(int,int)(13,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 50
+C dvSet(int,int)(13,100) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,100) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,160) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,160) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(50,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 -1
+C dvSet(int,int)(50,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 -1
+C dvSet(int,int)(50,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 0
+C dvSet(int,int)(50,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 0
+C dvSet(int,int)(50,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 1
+C dvSet(int,int)(50,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 1
+C dvSet(int,int)(50,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 2
+C dvSet(int,int)(50,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 2
+C dvSet(int,int)(50,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 5
+C dvSet(int,int)(50,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 5
+C dvSet(int,int)(50,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 13
+C dvSet(int,int)(50,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 13
+C dvSet(int,int)(50,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 50
+C dvSet(int,int)(50,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 50
+C dvSet(int,int)(50,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 100
+C dvSet(int,int)(50,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 100
+C dvSet(int,int)(50,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 160
+C dvSet(int,int)(50,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 160
+C dvSet(int,int)(100,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 -1
+C dvSet(int,int)(100,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 -1
+C dvSet(int,int)(100,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 0
+C dvSet(int,int)(100,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 0
+C dvSet(int,int)(100,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 1
+C dvSet(int,int)(100,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 1
+C dvSet(int,int)(100,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 2
+C dvSet(int,int)(100,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 2
+C dvSet(int,int)(100,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 5
+C dvSet(int,int)(100,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 5
+C dvSet(int,int)(100,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 13
+C dvSet(int,int)(100,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 13
+C dvSet(int,int)(100,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 50
+C dvSet(int,int)(100,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 50
+C dvSet(int,int)(100,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 100
+C dvSet(int,int)(100,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 100
+C dvSet(int,int)(100,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 160
+C dvSet(int,int)(100,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 160
+C dvSet(int,int)(160,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 -1
+C dvSet(int,int)(160,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 -1
+C dvSet(int,int)(160,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 0
+C dvSet(int,int)(160,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 0
+C dvSet(int,int)(160,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 1
+C dvSet(int,int)(160,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 1
+C dvSet(int,int)(160,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 2
+C dvSet(int,int)(160,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 2
+C dvSet(int,int)(160,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 5
+C dvSet(int,int)(160,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 5
+C dvSet(int,int)(160,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 13
+C dvSet(int,int)(160,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 13
+C dvSet(int,int)(160,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 50
+C dvSet(int,int)(160,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 50
+C dvSet(int,int)(160,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 100
+C dvSet(int,int)(160,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 100
+C dvSet(int,int)(160,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 160
+C dvSet(int,int)(160,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 160
+C dvSize()() s0
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
+C dvSize()() s1
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
+C dvSize()() s2
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
+C dvSize()() s3
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
 C edidVersions()() s0
   = [0, 1]
 C edidVersions()() s1
@@ -12220,6 +13072,26 @@ C getAutoReverse()() s2
 C getAutoReverse()() s3
   TX xgimi.hardware.gmpf.IMotionDetectionManager 9 f0 
   = true
+C getAutoSwitch()() s0
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = true
+C getAutoSwitch()() s1
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = false
+C getAutoSwitch()() s2
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = false
+C getAutoSwitch()() s3
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = false
+C getBlackTuning()() s0
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
+C getBlackTuning()() s1
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
+C getBlackTuning()() s2
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
+C getBlackTuning()() s3
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
 C getBootAnimState()() s0
   TX xgimi.hardware.gmpf.ISystemManager 33 f0 
   = 1
@@ -13042,6 +13914,14 @@ C getDynamicBlack()() s2
 C getDynamicBlack()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
   = false
+C getDynamicBlackLevel()() s0
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
+C getDynamicBlackLevel()() s1
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
+C getDynamicBlackLevel()() s2
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
+C getDynamicBlackLevel()() s3
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
 C getDynamicContrast()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 114 f0 0
   = true
@@ -13453,9 +14333,9 @@ C getHsyColorModel(HsyType)(LIGHTNESS) s2
   TX xgimi.hardware.gmpf.IGmTvManager 118 f0 0 2 7
   ! ReplyException: reply of getHsyColorModel: java.lang.IllegalStateException: byte array of 3, expected 7
 C getHsyColorModel(HsyType)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C getHsyColorModel(HsyType)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C getKeystonePoints()() s0
   GATE MANUAL_KEYSTONE getCorrectKeystoneFullPiont
   TX xgimi.hardware.gmpf.IDisplayManager 16 f0 0
@@ -13785,9 +14665,9 @@ C getPq(PqItem)(SHARPNESS) s2
   TX xgimi.hardware.gmpf.IGmTvManager 12 f0 0
   = 400
 C getPq(PqItem)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "item" is null
 C getPq(PqItem)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "item" is null
 C getPutMode()() s0
   TX xgimi.hardware.gmpf.IDisplayManager 3 f0 
   = CEILING_FRONT
@@ -13976,6 +14856,14 @@ C getSoundProcessRaw()() s2
   ! NotOnHbException: getSoundProcessType: not on the Z9X HB, nothing sent
 C getSoundProcessRaw()() s3
   ! NotOnHbException: getSoundProcessType: not on the Z9X HB, nothing sent
+C getStyleFilter()() s0
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
+C getStyleFilter()() s1
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
+C getStyleFilter()() s2
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
+C getStyleFilter()() s3
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
 C getSuperResolution()() s0
   ! NotOnHbException: getAisrType: not on the Z9X HB, nothing sent
 C getSuperResolution()() s1
@@ -14165,9 +15053,9 @@ C getWb(WbItem)(BLUE_OFFSET) s2
   TX xgimi.hardware.gmpf.IGmTvManager 28 f0 0
   = 400
 C getWb(WbItem)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "item" is null
 C getWb(WbItem)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "item" is null
 C getZoomEndRatio()() s0
   GATE OPTICAL_ZOOM zoomControl(11, 10)
   TX xgimi.hardware.gmpf.IDisplayManager 63 f0 11 10
@@ -14269,9 +15157,9 @@ C goToBootCompleted(BootStage)(AFTER_BOOTANIM) s2
   TX xgimi.hardware.gmpf.IPowerManager 2 f0 1
   = true
 C goToBootCompleted(BootStage)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "s" is null
 C goToBootCompleted(BootStage)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "s" is null
 C hasAiContrast()() s0
   = false
 C hasAiContrast()() s1
@@ -14288,6 +15176,14 @@ C hasAudioListener()() s2
   = true
 C hasAudioListener()() s3
   = true
+C hasBlackTuning()() s0
+  = false
+C hasBlackTuning()() s1
+  = false
+C hasBlackTuning()() s2
+  = false
+C hasBlackTuning()() s3
+  = false
 C hasCecWakeUp()() s0
   = true
 C hasCecWakeUp()() s1
@@ -14304,6 +15200,14 @@ C hasDynamicBlack()() s2
   = true
 C hasDynamicBlack()() s3
   = true
+C hasDynamicBlackLevel()() s0
+  = false
+C hasDynamicBlackLevel()() s1
+  = false
+C hasDynamicBlackLevel()() s2
+  = false
+C hasDynamicBlackLevel()() s3
+  = false
 C hasDynamicContrast()() s0
   = true
 C hasDynamicContrast()() s1
@@ -14533,9 +15437,9 @@ C manualFocus(ManualFocus)(STOP) s2
   TX xgimi.hardware.gmpf.IProjectorFocusManager 2 f0 2
   = null
 C manualFocus(ManualFocus)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C manualFocus(ManualFocus)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C newAutoKst(AutoKstMode)(MISCKEY) s0
   GATE AUTO_KEYSTONE newAutoKst(9)
   TX xgimi.hardware.gmpf.IProjectorFocusManager 53 f0 9
@@ -14661,9 +15565,9 @@ C resetPicture(PictureReset)(COLOR_CORRECTION) s2
   TX xgimi.hardware.gmpf.IGmTvManager 164 f0 0 0 851968
   = true
 C resetPicture(PictureReset)(null) s0
-  ! NullPointerException: Cannot read field "a" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "a" because "r" is null
 C resetPicture(PictureReset)(null) s2
-  ! NullPointerException: Cannot read field "a" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "a" because "r" is null
 C resetRealtimeAkTemporary()() s0
   TX xgimi.hardware.gmpf.IMotionDetectionManager 15 f0 0 0
   = true
@@ -15091,9 +15995,9 @@ C setAspectRatio(AspectRatio)(R32_9) s2
   TX xgimi.hardware.gmpf.IGmTvManager 35 f0 6
   = true
 C setAspectRatio(AspectRatio)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAspectRatio(AspectRatio)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAudioOutput(AudioPath)(SPEAKER) s0
   TX xgimi.hardware.gmpf.IGmAudioManager 2 f0 0
   = null
@@ -15131,9 +16035,9 @@ C setAudioOutput(AudioPath)(SWITCHING) s2
   TX xgimi.hardware.gmpf.IGmAudioManager 2 f0 100
   = null
 C setAudioOutput(AudioPath)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setAudioOutput(AudioPath)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setAutoExposure(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 150 f0 0
   = 1
@@ -15194,6 +16098,18 @@ C setAutoSoundEffect(SoundEffect)(null) s0
   ! IllegalArgumentException: AI sub-mode null has no amp table: not sent
 C setAutoSoundEffect(SoundEffect)(null) s2
   ! IllegalArgumentException: AI sub-mode null has no amp table: not sent
+C setAutoSwitch(boolean)(false) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 0
+  = true
+C setAutoSwitch(boolean)(false) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 0
+  = true
+C setAutoSwitch(boolean)(true) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 1
+  = true
+C setAutoSwitch(boolean)(true) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 1
+  = true
 C setBoost(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 151 f0 0
   = true
@@ -15287,9 +16203,9 @@ C setColorSpace(ColorSpace)(REC709) s2
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 3
   = 400
 C setColorSpace(ColorSpace)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorSpace(ColorSpace)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorTemp(int)(-1) s0
   GATE COLOR_TEMP setDlpLumensMode
   ! IllegalArgumentException: lumens mode -1: not of this model
@@ -16827,17 +17743,101 @@ C setDigitalZoomStep(int)(20000) s2
   GATE ZOOM_SHIFT setDigitalZoomStep
   ! IllegalArgumentException: digital zoom step 20000 not in -200..200
 C setDynamicBlack(boolean)(false) s0
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 0
   = true
 C setDynamicBlack(boolean)(false) s2
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 0
   = true
 C setDynamicBlack(boolean)(true) s0
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
   = true
 C setDynamicBlack(boolean)(true) s2
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
   = true
+C setDynamicBlackLevel(int)(-1) s0
+  ! IllegalArgumentException: dynamic black level -1
+C setDynamicBlackLevel(int)(-1) s2
+  ! IllegalArgumentException: dynamic black level -1
+C setDynamicBlackLevel(int)(0) s0
+  ! IllegalArgumentException: dynamic black level 0
+C setDynamicBlackLevel(int)(0) s2
+  ! IllegalArgumentException: dynamic black level 0
+C setDynamicBlackLevel(int)(1) s0
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(1) s2
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(2) s0
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(2) s2
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(3) s0
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(3) s2
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(5) s0
+  ! IllegalArgumentException: dynamic black level 5
+C setDynamicBlackLevel(int)(5) s2
+  ! IllegalArgumentException: dynamic black level 5
+C setDynamicBlackLevel(int)(6) s0
+  ! IllegalArgumentException: dynamic black level 6
+C setDynamicBlackLevel(int)(6) s2
+  ! IllegalArgumentException: dynamic black level 6
+C setDynamicBlackLevel(int)(10) s0
+  ! IllegalArgumentException: dynamic black level 10
+C setDynamicBlackLevel(int)(10) s2
+  ! IllegalArgumentException: dynamic black level 10
+C setDynamicBlackLevel(int)(12) s0
+  ! IllegalArgumentException: dynamic black level 12
+C setDynamicBlackLevel(int)(12) s2
+  ! IllegalArgumentException: dynamic black level 12
+C setDynamicBlackLevel(int)(13) s0
+  ! IllegalArgumentException: dynamic black level 13
+C setDynamicBlackLevel(int)(13) s2
+  ! IllegalArgumentException: dynamic black level 13
+C setDynamicBlackLevel(int)(17) s0
+  ! IllegalArgumentException: dynamic black level 17
+C setDynamicBlackLevel(int)(17) s2
+  ! IllegalArgumentException: dynamic black level 17
+C setDynamicBlackLevel(int)(44) s0
+  ! IllegalArgumentException: dynamic black level 44
+C setDynamicBlackLevel(int)(44) s2
+  ! IllegalArgumentException: dynamic black level 44
+C setDynamicBlackLevel(int)(50) s0
+  ! IllegalArgumentException: dynamic black level 50
+C setDynamicBlackLevel(int)(50) s2
+  ! IllegalArgumentException: dynamic black level 50
+C setDynamicBlackLevel(int)(100) s0
+  ! IllegalArgumentException: dynamic black level 100
+C setDynamicBlackLevel(int)(100) s2
+  ! IllegalArgumentException: dynamic black level 100
+C setDynamicBlackLevel(int)(101) s0
+  ! IllegalArgumentException: dynamic black level 101
+C setDynamicBlackLevel(int)(101) s2
+  ! IllegalArgumentException: dynamic black level 101
+C setDynamicBlackLevel(int)(106) s0
+  ! IllegalArgumentException: dynamic black level 106
+C setDynamicBlackLevel(int)(106) s2
+  ! IllegalArgumentException: dynamic black level 106
+C setDynamicBlackLevel(int)(160) s0
+  ! IllegalArgumentException: dynamic black level 160
+C setDynamicBlackLevel(int)(160) s2
+  ! IllegalArgumentException: dynamic black level 160
+C setDynamicBlackLevel(int)(192) s0
+  ! IllegalArgumentException: dynamic black level 192
+C setDynamicBlackLevel(int)(192) s2
+  ! IllegalArgumentException: dynamic black level 192
+C setDynamicBlackLevel(int)(500) s0
+  ! IllegalArgumentException: dynamic black level 500
+C setDynamicBlackLevel(int)(500) s2
+  ! IllegalArgumentException: dynamic black level 500
+C setDynamicBlackLevel(int)(20000) s0
+  ! IllegalArgumentException: dynamic black level 20000
+C setDynamicBlackLevel(int)(20000) s2
+  ! IllegalArgumentException: dynamic black level 20000
 C setDynamicContrast(boolean)(false) s0
   TX xgimi.hardware.gmpf.IGmTvManager 113 f0 0 0
   = true
@@ -17089,9 +18089,9 @@ C setGameModeOption(GameModeOption)(TOP_SPEED) s2
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 3
   = true
 C setGameModeOption(GameModeOption)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "o" is null
 C setGameModeOption(GameModeOption)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "o" is null
 C setGameModeState(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 146 f0 1
   = true
@@ -17117,9 +18117,9 @@ C setGameModeType(GameModeType)(AUTO) s2
   TX xgimi.hardware.gmpf.IDisplayManager 147 f0 1
   = true
 C setGameModeType(GameModeType)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setGameModeType(GameModeType)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setGamePicture(int,int)(-1,-1) s0
   ! IllegalArgumentException: game picture -1 not in 0..4
 C setGamePicture(int,int)(-1,-1) s2
@@ -17655,9 +18655,9 @@ C setHdmiRange(HdmiRange)(LIMITED) s2
   TX xgimi.hardware.gmpf.IGmTvManager 63 f0 2
   = true
 C setHdmiRange(HdmiRange)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "r" is null
 C setHdmiRange(HdmiRange)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "r" is null
 C setHdrDynamicToneMapping(boolean)(false) s0
   TX xgimi.hardware.gmpf.IGmTvManager 174 f0 0 0
   = true
@@ -17751,13 +18751,13 @@ C setHsyColorModel(HsyType,int[])(null,[]) s0
 C setHsyColorModel(HsyType,int[])(null,[]) s2
   ! IllegalArgumentException: hsy array
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 50]) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 50]) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[0, 100, 20, 30, 40, 50, 60]) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[0, 100, 20, 30, 40, 50, 60]) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 101]) s0
   ! IllegalArgumentException: hsy value 101 not in 0..100
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 101]) s2
@@ -17991,9 +18991,9 @@ C setMemcLevel(MemcLevel)(HIGH) s2
   TX xgimi.hardware.gmpf.IGmTvManager 31 f0 0 3
   = true
 C setMemcLevel(MemcLevel)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "l" is null
 C setMemcLevel(MemcLevel)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "l" is null
 C setMoveAf(boolean)(false) s0
   TX xgimi.hardware.gmpf.IMotionDetectionManager 4 f0 0
   = true
@@ -19395,9 +20395,9 @@ C setNoiseReduction(NoiseReduction)(AUTO) s2
   TX xgimi.hardware.gmpf.IGmTvManager 29 f0 0 4
   = true
 C setNoiseReduction(NoiseReduction)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "n" is null
 C setNoiseReduction(NoiseReduction)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "n" is null
 C setObstacleAvoid(boolean)(false) s0
   GATE OBSTACLE_AVOID setProjScreenAdp
   TX xgimi.hardware.gmpf.IProjectorFocusManager 33 f0 0
@@ -21445,85 +22445,85 @@ C setPq(PqItem,int)(SHARPNESS,20000) s0
 C setPq(PqItem,int)(SHARPNESS,20000) s2
   ! IllegalArgumentException: SHARPNESS 20000 not in 0..100
 C setPq(PqItem,int)(null,-1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,-1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,0) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,0) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,2) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,2) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,3) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,3) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,5) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,5) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,6) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,6) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,10) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,10) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,12) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,12) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,13) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,13) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,17) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,17) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,44) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,44) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,50) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,50) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,100) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,100) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,101) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,101) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,106) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,106) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,160) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,160) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,192) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,192) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,500) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,500) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,20000) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,20000) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPutMode(PutMode)(DESK_FRONT) s0
   TX xgimi.hardware.gmpf.IDisplayManager 2 f0 0
   = null
@@ -21549,9 +22549,9 @@ C setPutMode(PutMode)(CEILING_REAR) s2
   TX xgimi.hardware.gmpf.IDisplayManager 2 f0 3
   = null
 C setPutMode(PutMode)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C setPutMode(PutMode)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C setRainbowReductionStatus(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 205 f0 0
   = true
@@ -22147,41 +23147,41 @@ C setWb(WbItem,int)(BLUE_OFFSET,160) s0
 C setWb(WbItem,int)(BLUE_OFFSET,160) s2
   ! IllegalArgumentException: BLUE_OFFSET 160 not in 0..100
 C setWb(WbItem,int)(null,-1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,-1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,0) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,0) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,2) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,2) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,5) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,5) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,13) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,13) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,50) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,50) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,100) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,100) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,160) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,160) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C shiftChecks()() s0
   GATE ZOOM_SHIFT translationKst
   TX xgimi.hardware.gmpf.IDisplayManager 72 f0 1 1
@@ -22288,16 +23288,16 @@ C shiftPicture(ShiftDir,boolean)(RIGHT,true) s2
   = 400
 C shiftPicture(ShiftDir,boolean)(null,false) s0
   GATE ZOOM_SHIFT translationKst
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,false) s2
   GATE ZOOM_SHIFT translationKst
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,true) s0
   GATE ZOOM_SHIFT translationKst
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,true) s2
   GATE ZOOM_SHIFT translationKst
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shutScreen()() s0
   TX xgimi.hardware.gmpf.IDisplayManager 168 f0 0 1
   = true
@@ -22927,6 +23927,18 @@ C checkKeystonePoints(KstPoint)(null) s0
 C checkKeystonePoints(KstPoint)(null) s2
   GATE MANUAL_KEYSTONE checkTrapezoidCoordinate
   ! NotOnHbException: checkTrapezoidCoordinate (MANUAL_KEYSTONE is OFF): not on the Z9X HB, nothing sent
+C clearStyleFilter(String)(NativeUIWatch) s0
+  ! IllegalArgumentException: model NativeUIWatch
+C clearStyleFilter(String)(NativeUIWatch) s2
+  ! IllegalArgumentException: model NativeUIWatch
+C clearStyleFilter(String)(bad name) s0
+  ! IllegalArgumentException: model bad name
+C clearStyleFilter(String)(bad name) s2
+  ! IllegalArgumentException: model bad name
+C clearStyleFilter(String)(null) s0
+  ! IllegalArgumentException: model null
+C clearStyleFilter(String)(null) s2
+  ! IllegalArgumentException: model null
 C connectFocusManager()() s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 1 f0 1651076708
   = null
@@ -23335,6 +24347,346 @@ C disableVolumeBalance()() s2
   ! NotOnHbException: setVolumeBalanceEnable: not on the Z9X HB, nothing sent
 C disableVolumeBalance()() s3
   ! NotOnHbException: setVolumeBalanceEnable: not on the Z9X HB, nothing sent
+C dvGain()() s0
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvGain()() s1
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvGain()() s2
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvGain()() s3
+  ! NotOnHbException: getDolbyVisionTmaxGain: not on the Z9X HB, nothing sent
+C dvSet(int,int)(-1,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 -1
+C dvSet(int,int)(-1,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 -1
+C dvSet(int,int)(-1,0) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 0
+C dvSet(int,int)(-1,0) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 0
+C dvSet(int,int)(-1,1) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 1
+C dvSet(int,int)(-1,1) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 1
+C dvSet(int,int)(-1,2) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 2
+C dvSet(int,int)(-1,2) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 2
+C dvSet(int,int)(-1,5) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 5
+C dvSet(int,int)(-1,5) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 5
+C dvSet(int,int)(-1,13) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 13
+C dvSet(int,int)(-1,13) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 13
+C dvSet(int,int)(-1,50) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 50
+C dvSet(int,int)(-1,50) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 50
+C dvSet(int,int)(-1,100) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 100
+C dvSet(int,int)(-1,100) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 100
+C dvSet(int,int)(-1,160) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 160
+C dvSet(int,int)(-1,160) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 160
+C dvSet(int,int)(0,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 -1
+C dvSet(int,int)(0,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 -1
+C dvSet(int,int)(0,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 0
+C dvSet(int,int)(0,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 0
+C dvSet(int,int)(0,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 1
+C dvSet(int,int)(0,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 1
+C dvSet(int,int)(0,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 2
+C dvSet(int,int)(0,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 2
+C dvSet(int,int)(0,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 5
+C dvSet(int,int)(0,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 5
+C dvSet(int,int)(0,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 13
+C dvSet(int,int)(0,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 13
+C dvSet(int,int)(0,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 50
+C dvSet(int,int)(0,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 50
+C dvSet(int,int)(0,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 100
+C dvSet(int,int)(0,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 100
+C dvSet(int,int)(0,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 160
+C dvSet(int,int)(0,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 160
+C dvSet(int,int)(1,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 -1
+C dvSet(int,int)(1,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 -1
+C dvSet(int,int)(1,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 0
+C dvSet(int,int)(1,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 0
+C dvSet(int,int)(1,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 1
+C dvSet(int,int)(1,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 1
+C dvSet(int,int)(1,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 2
+C dvSet(int,int)(1,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 2
+C dvSet(int,int)(1,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 5
+C dvSet(int,int)(1,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 5
+C dvSet(int,int)(1,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 13
+C dvSet(int,int)(1,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 13
+C dvSet(int,int)(1,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 50
+C dvSet(int,int)(1,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 50
+C dvSet(int,int)(1,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 100
+C dvSet(int,int)(1,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 100
+C dvSet(int,int)(1,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 160
+C dvSet(int,int)(1,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 160
+C dvSet(int,int)(2,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 -1
+C dvSet(int,int)(2,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 -1
+C dvSet(int,int)(2,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 0
+C dvSet(int,int)(2,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 0
+C dvSet(int,int)(2,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 1
+C dvSet(int,int)(2,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 1
+C dvSet(int,int)(2,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 2
+C dvSet(int,int)(2,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 2
+C dvSet(int,int)(2,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 5
+C dvSet(int,int)(2,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 5
+C dvSet(int,int)(2,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 13
+C dvSet(int,int)(2,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 13
+C dvSet(int,int)(2,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 50
+C dvSet(int,int)(2,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 50
+C dvSet(int,int)(2,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 100
+C dvSet(int,int)(2,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 100
+C dvSet(int,int)(2,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 160
+C dvSet(int,int)(2,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 160
+C dvSet(int,int)(5,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 -1
+C dvSet(int,int)(5,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 -1
+C dvSet(int,int)(5,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 0
+C dvSet(int,int)(5,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 0
+C dvSet(int,int)(5,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 1
+C dvSet(int,int)(5,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 1
+C dvSet(int,int)(5,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 2
+C dvSet(int,int)(5,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 2
+C dvSet(int,int)(5,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 5
+C dvSet(int,int)(5,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 5
+C dvSet(int,int)(5,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 13
+C dvSet(int,int)(5,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 13
+C dvSet(int,int)(5,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 50
+C dvSet(int,int)(5,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 50
+C dvSet(int,int)(5,100) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(5,100) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(5,160) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(5,160) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 -1
+C dvSet(int,int)(13,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 -1
+C dvSet(int,int)(13,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 0
+C dvSet(int,int)(13,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 0
+C dvSet(int,int)(13,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 1
+C dvSet(int,int)(13,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 1
+C dvSet(int,int)(13,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 2
+C dvSet(int,int)(13,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 2
+C dvSet(int,int)(13,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 5
+C dvSet(int,int)(13,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 5
+C dvSet(int,int)(13,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 13
+C dvSet(int,int)(13,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 13
+C dvSet(int,int)(13,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 50
+C dvSet(int,int)(13,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 50
+C dvSet(int,int)(13,100) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,100) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,160) s0
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(13,160) s2
+  ! NotOnHbException: setDolbyVisionTmax: not on the Z9X HB, nothing sent
+C dvSet(int,int)(50,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 -1
+C dvSet(int,int)(50,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 -1
+C dvSet(int,int)(50,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 0
+C dvSet(int,int)(50,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 0
+C dvSet(int,int)(50,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 1
+C dvSet(int,int)(50,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 1
+C dvSet(int,int)(50,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 2
+C dvSet(int,int)(50,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 2
+C dvSet(int,int)(50,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 5
+C dvSet(int,int)(50,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 5
+C dvSet(int,int)(50,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 13
+C dvSet(int,int)(50,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 13
+C dvSet(int,int)(50,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 50
+C dvSet(int,int)(50,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 50
+C dvSet(int,int)(50,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 100
+C dvSet(int,int)(50,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 100
+C dvSet(int,int)(50,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 160
+C dvSet(int,int)(50,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 160
+C dvSet(int,int)(100,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 -1
+C dvSet(int,int)(100,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 -1
+C dvSet(int,int)(100,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 0
+C dvSet(int,int)(100,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 0
+C dvSet(int,int)(100,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 1
+C dvSet(int,int)(100,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 1
+C dvSet(int,int)(100,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 2
+C dvSet(int,int)(100,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 2
+C dvSet(int,int)(100,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 5
+C dvSet(int,int)(100,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 5
+C dvSet(int,int)(100,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 13
+C dvSet(int,int)(100,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 13
+C dvSet(int,int)(100,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 50
+C dvSet(int,int)(100,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 50
+C dvSet(int,int)(100,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 100
+C dvSet(int,int)(100,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 100
+C dvSet(int,int)(100,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 160
+C dvSet(int,int)(100,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 160
+C dvSet(int,int)(160,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 -1
+C dvSet(int,int)(160,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 -1
+C dvSet(int,int)(160,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 0
+C dvSet(int,int)(160,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 0
+C dvSet(int,int)(160,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 1
+C dvSet(int,int)(160,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 1
+C dvSet(int,int)(160,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 2
+C dvSet(int,int)(160,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 2
+C dvSet(int,int)(160,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 5
+C dvSet(int,int)(160,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 5
+C dvSet(int,int)(160,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 13
+C dvSet(int,int)(160,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 13
+C dvSet(int,int)(160,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 50
+C dvSet(int,int)(160,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 50
+C dvSet(int,int)(160,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 100
+C dvSet(int,int)(160,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 100
+C dvSet(int,int)(160,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 160
+C dvSet(int,int)(160,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 160
+C dvSize()() s0
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
+C dvSize()() s1
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
+C dvSize()() s2
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
+C dvSize()() s3
+  ! NotOnHbException: getDolbyVisionTmaxSize: not on the Z9X HB, nothing sent
 C edidVersions()() s0
   = [0, 1]
 C edidVersions()() s1
@@ -23569,6 +24921,26 @@ C getAutoReverse()() s2
 C getAutoReverse()() s3
   TX xgimi.hardware.gmpf.IMotionDetectionManager 9 f0 
   = true
+C getAutoSwitch()() s0
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = true
+C getAutoSwitch()() s1
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = false
+C getAutoSwitch()() s2
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = false
+C getAutoSwitch()() s3
+  TX xgimi.hardware.gmpf.IGmTvManager 163 f0 22 7667814 6488174 6881396 7209071 6357030 7602293 6226031 7798899 7602281 6815843 7471205 0
+  = false
+C getBlackTuning()() s0
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
+C getBlackTuning()() s1
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
+C getBlackTuning()() s2
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
+C getBlackTuning()() s3
+  ! NotOnHbException: getVibrantHDRXCoeff: not on the Z9X HB, nothing sent
 C getBootAnimState()() s0
   TX xgimi.hardware.gmpf.ISystemManager 33 f0 
   = 1
@@ -24391,6 +25763,14 @@ C getDynamicBlack()() s2
 C getDynamicBlack()() s3
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
   = false
+C getDynamicBlackLevel()() s0
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
+C getDynamicBlackLevel()() s1
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
+C getDynamicBlackLevel()() s2
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
+C getDynamicBlackLevel()() s3
+  ! NotOnHbException: getDynamicBlackLevel: not on the Z9X HB, nothing sent
 C getDynamicContrast()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 114 f0 0
   = true
@@ -24802,9 +26182,9 @@ C getHsyColorModel(HsyType)(LIGHTNESS) s2
   TX xgimi.hardware.gmpf.IGmTvManager 118 f0 0 2 7
   ! ReplyException: reply of getHsyColorModel: java.lang.IllegalStateException: byte array of 3, expected 7
 C getHsyColorModel(HsyType)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C getHsyColorModel(HsyType)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C getKeystonePoints()() s0
   GATE MANUAL_KEYSTONE getCorrectKeystoneFullPiont
   ! NotOnHbException: getCorrectKeystoneFullPiont (MANUAL_KEYSTONE is OFF): not on the Z9X HB, nothing sent
@@ -25126,9 +26506,9 @@ C getPq(PqItem)(SHARPNESS) s2
   TX xgimi.hardware.gmpf.IGmTvManager 12 f0 0
   = 400
 C getPq(PqItem)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "item" is null
 C getPq(PqItem)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "item" is null
 C getPutMode()() s0
   TX xgimi.hardware.gmpf.IDisplayManager 3 f0 
   = CEILING_FRONT
@@ -25313,6 +26693,14 @@ C getSoundProcessRaw()() s2
   ! NotOnHbException: getSoundProcessType: not on the Z9X HB, nothing sent
 C getSoundProcessRaw()() s3
   ! NotOnHbException: getSoundProcessType: not on the Z9X HB, nothing sent
+C getStyleFilter()() s0
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
+C getStyleFilter()() s1
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
+C getStyleFilter()() s2
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
+C getStyleFilter()() s3
+  ! NotOnHbException: getCustomized3DLut: not on the Z9X HB, nothing sent
 C getSuperResolution()() s0
   ! NotOnHbException: getAisrType: not on the Z9X HB, nothing sent
 C getSuperResolution()() s1
@@ -25498,9 +26886,9 @@ C getWb(WbItem)(BLUE_OFFSET) s2
   TX xgimi.hardware.gmpf.IGmTvManager 28 f0 0
   = 400
 C getWb(WbItem)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "item" is null
 C getWb(WbItem)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "item" is null
 C getZoomEndRatio()() s0
   GATE OPTICAL_ZOOM zoomControl(11, 10)
   ! NotOnHbException: zoomControl(11, 10) (OPTICAL_ZOOM is OFF): not on the Z9X HB, nothing sent
@@ -25586,9 +26974,9 @@ C goToBootCompleted(BootStage)(AFTER_BOOTANIM) s2
   TX xgimi.hardware.gmpf.IPowerManager 2 f0 1
   = true
 C goToBootCompleted(BootStage)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "s" is null
 C goToBootCompleted(BootStage)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "s" is null
 C hasAiContrast()() s0
   = false
 C hasAiContrast()() s1
@@ -25605,6 +26993,14 @@ C hasAudioListener()() s2
   = true
 C hasAudioListener()() s3
   = true
+C hasBlackTuning()() s0
+  = false
+C hasBlackTuning()() s1
+  = false
+C hasBlackTuning()() s2
+  = false
+C hasBlackTuning()() s3
+  = false
 C hasCecWakeUp()() s0
   = true
 C hasCecWakeUp()() s1
@@ -25614,13 +27010,21 @@ C hasCecWakeUp()() s2
 C hasCecWakeUp()() s3
   = true
 C hasDynamicBlack()() s0
-  = true
+  = false
 C hasDynamicBlack()() s1
-  = true
+  = false
 C hasDynamicBlack()() s2
-  = true
+  = false
 C hasDynamicBlack()() s3
-  = true
+  = false
+C hasDynamicBlackLevel()() s0
+  = false
+C hasDynamicBlackLevel()() s1
+  = false
+C hasDynamicBlackLevel()() s2
+  = false
+C hasDynamicBlackLevel()() s3
+  = false
 C hasDynamicContrast()() s0
   = true
 C hasDynamicContrast()() s1
@@ -25850,9 +27254,9 @@ C manualFocus(ManualFocus)(STOP) s2
   TX xgimi.hardware.gmpf.IProjectorFocusManager 2 f0 2
   = null
 C manualFocus(ManualFocus)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C manualFocus(ManualFocus)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C newAutoKst(AutoKstMode)(MISCKEY) s0
   GATE AUTO_KEYSTONE newAutoKst(9)
   ! NotOnHbException: newAutoKst(9) (AUTO_KEYSTONE is OFF): not on the Z9X HB, nothing sent
@@ -25958,9 +27362,9 @@ C resetPicture(PictureReset)(COLOR_CORRECTION) s2
   TX xgimi.hardware.gmpf.IGmTvManager 164 f0 0 0 851968
   = true
 C resetPicture(PictureReset)(null) s0
-  ! NullPointerException: Cannot read field "a" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "a" because "r" is null
 C resetPicture(PictureReset)(null) s2
-  ! NullPointerException: Cannot read field "a" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "a" because "r" is null
 C resetRealtimeAkTemporary()() s0
   TX xgimi.hardware.gmpf.IMotionDetectionManager 15 f0 0 0
   = true
@@ -26380,9 +27784,9 @@ C setAspectRatio(AspectRatio)(R32_9) s2
   TX xgimi.hardware.gmpf.IGmTvManager 35 f0 6
   = true
 C setAspectRatio(AspectRatio)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAspectRatio(AspectRatio)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAudioOutput(AudioPath)(SPEAKER) s0
   TX xgimi.hardware.gmpf.IGmAudioManager 2 f0 0
   = null
@@ -26420,9 +27824,9 @@ C setAudioOutput(AudioPath)(SWITCHING) s2
   TX xgimi.hardware.gmpf.IGmAudioManager 2 f0 100
   = null
 C setAudioOutput(AudioPath)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setAudioOutput(AudioPath)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setAutoExposure(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 150 f0 0
   = 1
@@ -26483,6 +27887,18 @@ C setAutoSoundEffect(SoundEffect)(null) s0
   ! IllegalArgumentException: AI sub-mode null has no amp table: not sent
 C setAutoSoundEffect(SoundEffect)(null) s2
   ! IllegalArgumentException: AI sub-mode null has no amp table: not sent
+C setAutoSwitch(boolean)(false) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 0
+  = true
+C setAutoSwitch(boolean)(false) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 0
+  = true
+C setAutoSwitch(boolean)(true) s0
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 1
+  = true
+C setAutoSwitch(boolean)(true) s2
+  TX xgimi.hardware.gmpf.IGmTvManager 162 f0 0 1
+  = true
 C setBoost(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 151 f0 0
   = true
@@ -26574,9 +27990,9 @@ C setColorSpace(ColorSpace)(REC709) s2
   TX xgimi.hardware.gmpf.IDisplayManager 102 f0 3
   = 400
 C setColorSpace(ColorSpace)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorSpace(ColorSpace)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorTemp(int)(-1) s0
   GATE COLOR_TEMP setDlpLumensMode
   ! NotOnHbException: setDlpLumensMode (COLOR_TEMP is OFF): not on the Z9X HB, nothing sent
@@ -28072,17 +29488,97 @@ C setDigitalZoomStep(int)(20000) s2
   GATE ZOOM_SHIFT setDigitalZoomStep
   ! NotOnHbException: setDigitalZoomStep (ZOOM_SHIFT is OFF): not on the Z9X HB, nothing sent
 C setDynamicBlack(boolean)(false) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 172 f0 0
-  = true
+  GATE DYNAMIC_BLACK setDynamicBlackType
+  ! NotOnHbException: setDynamicBlackType (DYNAMIC_BLACK is OFF): not on the Z9X HB, nothing sent
 C setDynamicBlack(boolean)(false) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 172 f0 0
-  = true
+  GATE DYNAMIC_BLACK setDynamicBlackType
+  ! NotOnHbException: setDynamicBlackType (DYNAMIC_BLACK is OFF): not on the Z9X HB, nothing sent
 C setDynamicBlack(boolean)(true) s0
-  TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
-  = true
+  GATE DYNAMIC_BLACK setDynamicBlackType
+  ! NotOnHbException: setDynamicBlackType (DYNAMIC_BLACK is OFF): not on the Z9X HB, nothing sent
 C setDynamicBlack(boolean)(true) s2
-  TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
-  = true
+  GATE DYNAMIC_BLACK setDynamicBlackType
+  ! NotOnHbException: setDynamicBlackType (DYNAMIC_BLACK is OFF): not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(-1) s0
+  ! IllegalArgumentException: dynamic black level -1
+C setDynamicBlackLevel(int)(-1) s2
+  ! IllegalArgumentException: dynamic black level -1
+C setDynamicBlackLevel(int)(0) s0
+  ! IllegalArgumentException: dynamic black level 0
+C setDynamicBlackLevel(int)(0) s2
+  ! IllegalArgumentException: dynamic black level 0
+C setDynamicBlackLevel(int)(1) s0
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(1) s2
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(2) s0
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(2) s2
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(3) s0
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(3) s2
+  ! NotOnHbException: setDynamicBlackLevel: not on the Z9X HB, nothing sent
+C setDynamicBlackLevel(int)(5) s0
+  ! IllegalArgumentException: dynamic black level 5
+C setDynamicBlackLevel(int)(5) s2
+  ! IllegalArgumentException: dynamic black level 5
+C setDynamicBlackLevel(int)(6) s0
+  ! IllegalArgumentException: dynamic black level 6
+C setDynamicBlackLevel(int)(6) s2
+  ! IllegalArgumentException: dynamic black level 6
+C setDynamicBlackLevel(int)(10) s0
+  ! IllegalArgumentException: dynamic black level 10
+C setDynamicBlackLevel(int)(10) s2
+  ! IllegalArgumentException: dynamic black level 10
+C setDynamicBlackLevel(int)(12) s0
+  ! IllegalArgumentException: dynamic black level 12
+C setDynamicBlackLevel(int)(12) s2
+  ! IllegalArgumentException: dynamic black level 12
+C setDynamicBlackLevel(int)(13) s0
+  ! IllegalArgumentException: dynamic black level 13
+C setDynamicBlackLevel(int)(13) s2
+  ! IllegalArgumentException: dynamic black level 13
+C setDynamicBlackLevel(int)(17) s0
+  ! IllegalArgumentException: dynamic black level 17
+C setDynamicBlackLevel(int)(17) s2
+  ! IllegalArgumentException: dynamic black level 17
+C setDynamicBlackLevel(int)(44) s0
+  ! IllegalArgumentException: dynamic black level 44
+C setDynamicBlackLevel(int)(44) s2
+  ! IllegalArgumentException: dynamic black level 44
+C setDynamicBlackLevel(int)(50) s0
+  ! IllegalArgumentException: dynamic black level 50
+C setDynamicBlackLevel(int)(50) s2
+  ! IllegalArgumentException: dynamic black level 50
+C setDynamicBlackLevel(int)(100) s0
+  ! IllegalArgumentException: dynamic black level 100
+C setDynamicBlackLevel(int)(100) s2
+  ! IllegalArgumentException: dynamic black level 100
+C setDynamicBlackLevel(int)(101) s0
+  ! IllegalArgumentException: dynamic black level 101
+C setDynamicBlackLevel(int)(101) s2
+  ! IllegalArgumentException: dynamic black level 101
+C setDynamicBlackLevel(int)(106) s0
+  ! IllegalArgumentException: dynamic black level 106
+C setDynamicBlackLevel(int)(106) s2
+  ! IllegalArgumentException: dynamic black level 106
+C setDynamicBlackLevel(int)(160) s0
+  ! IllegalArgumentException: dynamic black level 160
+C setDynamicBlackLevel(int)(160) s2
+  ! IllegalArgumentException: dynamic black level 160
+C setDynamicBlackLevel(int)(192) s0
+  ! IllegalArgumentException: dynamic black level 192
+C setDynamicBlackLevel(int)(192) s2
+  ! IllegalArgumentException: dynamic black level 192
+C setDynamicBlackLevel(int)(500) s0
+  ! IllegalArgumentException: dynamic black level 500
+C setDynamicBlackLevel(int)(500) s2
+  ! IllegalArgumentException: dynamic black level 500
+C setDynamicBlackLevel(int)(20000) s0
+  ! IllegalArgumentException: dynamic black level 20000
+C setDynamicBlackLevel(int)(20000) s2
+  ! IllegalArgumentException: dynamic black level 20000
 C setDynamicContrast(boolean)(false) s0
   TX xgimi.hardware.gmpf.IGmTvManager 113 f0 0 0
   = true
@@ -28334,9 +29830,9 @@ C setGameModeOption(GameModeOption)(TOP_SPEED) s2
   TX xgimi.hardware.gmpf.IDisplayManager 76 f0 3
   = true
 C setGameModeOption(GameModeOption)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "o" is null
 C setGameModeOption(GameModeOption)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "o" is null
 C setGameModeState(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 146 f0 1
   = true
@@ -28362,9 +29858,9 @@ C setGameModeType(GameModeType)(AUTO) s2
   TX xgimi.hardware.gmpf.IDisplayManager 147 f0 1
   = true
 C setGameModeType(GameModeType)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setGameModeType(GameModeType)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setGamePicture(int,int)(-1,-1) s0
   ! IllegalArgumentException: game picture -1 not in 0..4
 C setGamePicture(int,int)(-1,-1) s2
@@ -28900,9 +30396,9 @@ C setHdmiRange(HdmiRange)(LIMITED) s2
   TX xgimi.hardware.gmpf.IGmTvManager 63 f0 2
   = true
 C setHdmiRange(HdmiRange)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "r" is null
 C setHdmiRange(HdmiRange)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "r" is null
 C setHdrDynamicToneMapping(boolean)(false) s0
   TX xgimi.hardware.gmpf.IGmTvManager 174 f0 0 0
   = true
@@ -28996,13 +30492,13 @@ C setHsyColorModel(HsyType,int[])(null,[]) s0
 C setHsyColorModel(HsyType,int[])(null,[]) s2
   ! IllegalArgumentException: hsy array
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 50]) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 50]) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[0, 100, 20, 30, 40, 50, 60]) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[0, 100, 20, 30, 40, 50, 60]) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 101]) s0
   ! IllegalArgumentException: hsy value 101 not in 0..100
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 101]) s2
@@ -29232,9 +30728,9 @@ C setMemcLevel(MemcLevel)(HIGH) s2
   TX xgimi.hardware.gmpf.IGmTvManager 31 f0 0 3
   = true
 C setMemcLevel(MemcLevel)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "l" is null
 C setMemcLevel(MemcLevel)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "l" is null
 C setMoveAf(boolean)(false) s0
   TX xgimi.hardware.gmpf.IMotionDetectionManager 4 f0 0
   = true
@@ -30636,9 +32132,9 @@ C setNoiseReduction(NoiseReduction)(AUTO) s2
   TX xgimi.hardware.gmpf.IGmTvManager 29 f0 0 4
   = true
 C setNoiseReduction(NoiseReduction)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "n" is null
 C setNoiseReduction(NoiseReduction)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "n" is null
 C setObstacleAvoid(boolean)(false) s0
   GATE OBSTACLE_AVOID setProjScreenAdp
   ! NotOnHbException: setProjScreenAdp (OBSTACLE_AVOID is OFF): not on the Z9X HB, nothing sent
@@ -32682,85 +34178,85 @@ C setPq(PqItem,int)(SHARPNESS,20000) s0
 C setPq(PqItem,int)(SHARPNESS,20000) s2
   ! IllegalArgumentException: SHARPNESS 20000 not in 0..100
 C setPq(PqItem,int)(null,-1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,-1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,0) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,0) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,2) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,2) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,3) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,3) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,5) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,5) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,6) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,6) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,10) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,10) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,12) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,12) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,13) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,13) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,17) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,17) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,44) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,44) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,50) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,50) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,100) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,100) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,101) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,101) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,106) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,106) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,160) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,160) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,192) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,192) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,500) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,500) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,20000) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,20000) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPutMode(PutMode)(DESK_FRONT) s0
   TX xgimi.hardware.gmpf.IDisplayManager 2 f0 0
   = null
@@ -32786,9 +34282,9 @@ C setPutMode(PutMode)(CEILING_REAR) s2
   TX xgimi.hardware.gmpf.IDisplayManager 2 f0 3
   = null
 C setPutMode(PutMode)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C setPutMode(PutMode)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C setRainbowReductionStatus(boolean)(false) s0
   TX xgimi.hardware.gmpf.IDisplayManager 205 f0 0
   = true
@@ -33384,41 +34880,41 @@ C setWb(WbItem,int)(BLUE_OFFSET,160) s0
 C setWb(WbItem,int)(BLUE_OFFSET,160) s2
   ! IllegalArgumentException: BLUE_OFFSET 160 not in 0..100
 C setWb(WbItem,int)(null,-1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,-1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,0) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,0) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,2) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,2) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,5) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,5) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,13) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,13) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,50) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,50) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,100) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,100) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,160) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,160) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C shiftChecks()() s0
   GATE ZOOM_SHIFT translationKst
   GATE ZOOM_SHIFT translationKst

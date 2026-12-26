@@ -77,6 +77,10 @@ public class FakeHwBinder {
         }
 
         private static void answer(String call, FakeHwParcel r) {
+            Object other = Vendor.OTHERS.get(call);
+            if (other instanceof String) r.writeString((String) other);
+            if (other instanceof Double) r.writeDouble((Double) other);
+            if (other != null) return;
             int[] fields = Vendor.STRUCTS.get(call);
             boolean alone = call.equals(GET_CORNERS) || fields != null && call.equals(GET_HDMI_INFO) || Vendor.BYTES.containsKey(call) && (call.equals(GET_COLORS) || call.equals(GET_HASH_CHAIN));
             if (!alone) r.writeInt32(Vendor.answer(call));

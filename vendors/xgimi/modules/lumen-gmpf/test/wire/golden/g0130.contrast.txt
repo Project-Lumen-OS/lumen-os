@@ -36,6 +36,7 @@ C option on (the values on screen are held)
   vendor 0-1-0: dynamic_black=0 local_contrast=2 dynamic_contrast=0
   held {dynamic_black#0=0, dynamic_contrast#0=0, keep_contrast=1, local_contrast#0=2}
 C user rows: AI contrast off, dynamic black on, local contrast 3 (high), dynamic contrast on
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 34 f0 0
@@ -55,6 +56,7 @@ C picture mode Standard (1) -> Sport (9) (event 5 picturemode:9)
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 34 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
@@ -83,6 +85,7 @@ C SDR -> HDR10 (event 0 status:3)
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 34 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
@@ -121,6 +124,7 @@ C Dolby Vision -> SDR on input 1 -> input 2
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 34 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
@@ -149,6 +153,7 @@ C picture mode -> Office (25) (the family's rule: dynamic_black written, local_c
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 34 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
@@ -177,6 +182,7 @@ C picture mode -> Color accuracy (29) (the family's rule: dynamic_black written,
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 34 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 1
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
@@ -238,6 +244,7 @@ C then picture mode Standard (1) -> Sport (9) (no dynamic black back over the li
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 34 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
+  GATE DYNAMIC_BLACK setDynamicBlackType
   TX xgimi.hardware.gmpf.IDisplayManager 172 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 174 f0 
   TX xgimi.hardware.gmpf.IGmTvManager 78 f0 

@@ -109,6 +109,9 @@ final class HalCodes {
     static final HidlCode GMPF_GET_SIGNAL_STATUS = new HidlCode(592, "getSignalStatus", null);
     static final HidlCode GMPF_GET_EARC_STATUS = new HidlCode(619, "getEARCStatus", null);
     static final HidlCode GMPF_GET_HDR_TYPE = new HidlCode(620, "getHdrType", null);
+    static final HidlCode GMPF_GET_DOLBY_VISION_TMAX_GAIN = new HidlCode(621, "getDolbyVisionTmaxGain", null);
+    static final HidlCode GMPF_GET_DOLBY_VISION_TMAX_SIZE = new HidlCode(622, "getDolbyVisionTmaxSize", null);
+    static final HidlCode GMPF_SET_DOLBY_VISION_TMAX = new HidlCode(625, "setDolbyVisionTmax", "5..20,80|88|90|100|110|120|130|140|150|160|170|180|190|200|250|300");
     static final HidlCode GMPF_GET_EARC_ENABLE_STATE = new HidlCode(632, "getEARCEnableState", null);
     static final HidlCode GMPF_SET_EARC_ENABLE = new HidlCode(633, "setEARCEnable", null);
     static final HidlCode GMPF_GET_HDMI_RANGE = new HidlCode(634, "getHdmiRange", null);
@@ -181,12 +184,15 @@ final class HalCodes {
     static final HidlCode GMPF2_GET_AMD_FREE_SYNC_STATE = new HidlCode(268, "getAmdFreeSyncState", null);
     static final HidlCode GMPF2_RESET_PICTURE_TO_DEFAULT = new HidlCode(275, "ResetPictureToDefault", null);
     static final HidlCode GMPF2_GET_EXT_DEC_INFO = new HidlCode(276, "getExtDecInfo", null);
+    static final HidlCode GMPF2_TOGGLE_AUTO_MODE = new HidlCode(277, "toggleAutoMode", "0,0..1");
     static final HidlCode GMPF2_GET_ONE_OF_MULTI_POINT_WB = new HidlCode(278, "getOneOfMultiPointWB", null);
     static final HidlCode GMPF2_SET_ONE_OF_MULTI_POINT_WB = new HidlCode(279, "setOneOfMultiPointWB", null);
     static final HidlCode GMPF2_GET_FD_BOOST_STATUS = new HidlCode(280, "getFDBoostStatus", null);
     static final HidlCode GMPF2_TOGGLE_FD_BOOST = new HidlCode(281, "toggleFDBoost", null);
     static final HidlCode GMPF2_GET_AI_CONTRAST_STATUS = new HidlCode(284, "getAIContrastStatus", null);
     static final HidlCode GMPF2_TOGGLE_AI_CONTRAST = new HidlCode(285, "toggleAIContrast", null);
+    static final HidlCode GMPF2_GET_CUSTOMIZED_3D_LUT = new HidlCode(286, "getCustomized3DLut", null);
+    static final HidlCode GMPF2_SET_CUSTOMIZED_3D_LUT = new HidlCode(287, "setCustomized3DLut", null);
     static final HidlCode GMPF2_GET_DARK_BOOST_STATE = new HidlCode(293, "getDarkBoostState", null);
     static final HidlCode GMPF2_SET_DARK_BOOST_ONOFF = new HidlCode(294, "setDarkBoostOnoff", null);
     static final HidlCode GMPF2_GET_GAME_PICTURE_MODE = new HidlCode(295, "getGamePictureMode", null);

@@ -16,9 +16,9 @@ C applyKeystonePoints(KstPoint)(KstPoint{TL 100,120 TR 3839,0 BR 3839,2159 BL 0,
   TX xgimi.hardware.gmpf@1.0::IGmpf 185 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf blob:000064007800ff0e00000000000000000000000000000000000000000000000000000000000000006f08ff0e6f0800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   = 400
 C applyKeystonePoints(KstPoint)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "p" is null
 C applyKeystonePoints(KstPoint)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "p" is null
 C autoKst()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 326 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 1
@@ -44,9 +44,21 @@ C checkKeystonePoints(KstPoint)(KstPoint{TL 100,120 TR 3839,0 BR 3839,2159 BL 0,
   TX xgimi.hardware.gmpf@1.0::IGmpf 150 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf blob:000064007800ff0e00000000000000000000000000000000000000000000000000000000000000006f08ff0e6f0800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   = true
 C checkKeystonePoints(KstPoint)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "p" is null
 C checkKeystonePoints(KstPoint)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "p" is null
+C clearStyleFilter(String)(NativeUIWatch) s0
+  ! IllegalArgumentException: model NativeUIWatch
+C clearStyleFilter(String)(NativeUIWatch) s2
+  ! IllegalArgumentException: model NativeUIWatch
+C clearStyleFilter(String)(bad name) s0
+  ! IllegalArgumentException: model bad name
+C clearStyleFilter(String)(bad name) s2
+  ! IllegalArgumentException: model bad name
+C clearStyleFilter(String)(null) s0
+  ! IllegalArgumentException: model null
+C clearStyleFilter(String)(null) s2
+  ! IllegalArgumentException: model null
 C connectFocusManager()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 298 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
   = null
@@ -396,6 +408,362 @@ C disableVolumeBalance()() s2
 C disableVolumeBalance()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 42 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
   = true
+C dvGain()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 621 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 1
+C dvGain()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 621 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 0
+C dvGain()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 621 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 400
+C dvGain()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 621 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 5
+C dvSet(int,int)(-1,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 -1
+C dvSet(int,int)(-1,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 -1
+C dvSet(int,int)(-1,0) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 0
+C dvSet(int,int)(-1,0) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 0
+C dvSet(int,int)(-1,1) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 1
+C dvSet(int,int)(-1,1) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 1
+C dvSet(int,int)(-1,2) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 2
+C dvSet(int,int)(-1,2) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 2
+C dvSet(int,int)(-1,5) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 5
+C dvSet(int,int)(-1,5) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 5
+C dvSet(int,int)(-1,13) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 13
+C dvSet(int,int)(-1,13) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 13
+C dvSet(int,int)(-1,50) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 50
+C dvSet(int,int)(-1,50) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 50
+C dvSet(int,int)(-1,100) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 100
+C dvSet(int,int)(-1,100) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 100
+C dvSet(int,int)(-1,160) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 160
+C dvSet(int,int)(-1,160) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 160
+C dvSet(int,int)(0,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 -1
+C dvSet(int,int)(0,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 -1
+C dvSet(int,int)(0,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 0
+C dvSet(int,int)(0,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 0
+C dvSet(int,int)(0,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 1
+C dvSet(int,int)(0,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 1
+C dvSet(int,int)(0,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 2
+C dvSet(int,int)(0,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 2
+C dvSet(int,int)(0,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 5
+C dvSet(int,int)(0,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 5
+C dvSet(int,int)(0,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 13
+C dvSet(int,int)(0,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 13
+C dvSet(int,int)(0,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 50
+C dvSet(int,int)(0,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 50
+C dvSet(int,int)(0,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 100
+C dvSet(int,int)(0,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 100
+C dvSet(int,int)(0,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 160
+C dvSet(int,int)(0,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 160
+C dvSet(int,int)(1,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 -1
+C dvSet(int,int)(1,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 -1
+C dvSet(int,int)(1,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 0
+C dvSet(int,int)(1,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 0
+C dvSet(int,int)(1,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 1
+C dvSet(int,int)(1,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 1
+C dvSet(int,int)(1,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 2
+C dvSet(int,int)(1,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 2
+C dvSet(int,int)(1,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 5
+C dvSet(int,int)(1,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 5
+C dvSet(int,int)(1,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 13
+C dvSet(int,int)(1,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 13
+C dvSet(int,int)(1,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 50
+C dvSet(int,int)(1,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 50
+C dvSet(int,int)(1,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 100
+C dvSet(int,int)(1,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 100
+C dvSet(int,int)(1,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 160
+C dvSet(int,int)(1,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 160
+C dvSet(int,int)(2,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 -1
+C dvSet(int,int)(2,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 -1
+C dvSet(int,int)(2,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 0
+C dvSet(int,int)(2,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 0
+C dvSet(int,int)(2,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 1
+C dvSet(int,int)(2,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 1
+C dvSet(int,int)(2,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 2
+C dvSet(int,int)(2,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 2
+C dvSet(int,int)(2,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 5
+C dvSet(int,int)(2,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 5
+C dvSet(int,int)(2,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 13
+C dvSet(int,int)(2,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 13
+C dvSet(int,int)(2,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 50
+C dvSet(int,int)(2,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 50
+C dvSet(int,int)(2,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 100
+C dvSet(int,int)(2,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 100
+C dvSet(int,int)(2,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 160
+C dvSet(int,int)(2,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 160
+C dvSet(int,int)(5,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 -1
+C dvSet(int,int)(5,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 -1
+C dvSet(int,int)(5,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 0
+C dvSet(int,int)(5,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 0
+C dvSet(int,int)(5,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 1
+C dvSet(int,int)(5,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 1
+C dvSet(int,int)(5,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 2
+C dvSet(int,int)(5,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 2
+C dvSet(int,int)(5,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 5
+C dvSet(int,int)(5,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 5
+C dvSet(int,int)(5,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 13
+C dvSet(int,int)(5,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 13
+C dvSet(int,int)(5,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 50
+C dvSet(int,int)(5,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 50
+C dvSet(int,int)(5,100) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5 i32:100
+  = true
+C dvSet(int,int)(5,100) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5 i32:100
+  = true
+C dvSet(int,int)(5,160) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5 i32:160
+  = true
+C dvSet(int,int)(5,160) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5 i32:160
+  = true
+C dvSet(int,int)(13,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 -1
+C dvSet(int,int)(13,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 -1
+C dvSet(int,int)(13,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 0
+C dvSet(int,int)(13,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 0
+C dvSet(int,int)(13,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 1
+C dvSet(int,int)(13,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 1
+C dvSet(int,int)(13,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 2
+C dvSet(int,int)(13,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 2
+C dvSet(int,int)(13,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 5
+C dvSet(int,int)(13,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 5
+C dvSet(int,int)(13,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 13
+C dvSet(int,int)(13,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 13
+C dvSet(int,int)(13,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 50
+C dvSet(int,int)(13,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 50
+C dvSet(int,int)(13,100) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:100
+  = true
+C dvSet(int,int)(13,100) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:100
+  = true
+C dvSet(int,int)(13,160) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:160
+  = true
+C dvSet(int,int)(13,160) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:160
+  = true
+C dvSet(int,int)(50,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 -1
+C dvSet(int,int)(50,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 -1
+C dvSet(int,int)(50,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 0
+C dvSet(int,int)(50,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 0
+C dvSet(int,int)(50,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 1
+C dvSet(int,int)(50,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 1
+C dvSet(int,int)(50,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 2
+C dvSet(int,int)(50,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 2
+C dvSet(int,int)(50,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 5
+C dvSet(int,int)(50,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 5
+C dvSet(int,int)(50,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 13
+C dvSet(int,int)(50,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 13
+C dvSet(int,int)(50,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 50
+C dvSet(int,int)(50,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 50
+C dvSet(int,int)(50,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 100
+C dvSet(int,int)(50,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 100
+C dvSet(int,int)(50,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 160
+C dvSet(int,int)(50,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 160
+C dvSet(int,int)(100,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 -1
+C dvSet(int,int)(100,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 -1
+C dvSet(int,int)(100,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 0
+C dvSet(int,int)(100,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 0
+C dvSet(int,int)(100,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 1
+C dvSet(int,int)(100,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 1
+C dvSet(int,int)(100,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 2
+C dvSet(int,int)(100,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 2
+C dvSet(int,int)(100,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 5
+C dvSet(int,int)(100,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 5
+C dvSet(int,int)(100,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 13
+C dvSet(int,int)(100,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 13
+C dvSet(int,int)(100,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 50
+C dvSet(int,int)(100,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 50
+C dvSet(int,int)(100,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 100
+C dvSet(int,int)(100,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 100
+C dvSet(int,int)(100,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 160
+C dvSet(int,int)(100,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 160
+C dvSet(int,int)(160,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 -1
+C dvSet(int,int)(160,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 -1
+C dvSet(int,int)(160,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 0
+C dvSet(int,int)(160,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 0
+C dvSet(int,int)(160,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 1
+C dvSet(int,int)(160,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 1
+C dvSet(int,int)(160,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 2
+C dvSet(int,int)(160,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 2
+C dvSet(int,int)(160,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 5
+C dvSet(int,int)(160,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 5
+C dvSet(int,int)(160,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 13
+C dvSet(int,int)(160,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 13
+C dvSet(int,int)(160,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 50
+C dvSet(int,int)(160,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 50
+C dvSet(int,int)(160,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 100
+C dvSet(int,int)(160,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 100
+C dvSet(int,int)(160,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 160
+C dvSet(int,int)(160,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 160
+C dvSize()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 622 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 1
+C dvSize()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 622 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 0
+C dvSize()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 622 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 400
+C dvSize()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 622 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 5
 C edidVersions()() s0
   = [0, 1, 3]
 C edidVersions()() s1
@@ -548,6 +916,26 @@ C getAutoReverse()() s2
 C getAutoReverse()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 579 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = true
+C getAutoSwitch()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 279 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 s:function&auto_switcher
+  = true
+C getAutoSwitch()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 279 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 s:function&auto_switcher
+  = false
+C getAutoSwitch()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 279 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 s:function&auto_switcher
+  = false
+C getAutoSwitch()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 279 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 s:function&auto_switcher
+  = false
+C getBlackTuning()() s0
+  ! RemoteException: getVibrantHDRXCoeff: not on the Z9X, nothing sent
+C getBlackTuning()() s1
+  ! RemoteException: getVibrantHDRXCoeff: not on the Z9X, nothing sent
+C getBlackTuning()() s2
+  ! RemoteException: getVibrantHDRXCoeff: not on the Z9X, nothing sent
+C getBlackTuning()() s3
+  ! RemoteException: getVibrantHDRXCoeff: not on the Z9X, nothing sent
 C getBootAnimState()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 394 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 1
@@ -1354,6 +1742,14 @@ C getDynamicBlack()() s2
 C getDynamicBlack()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf2 29 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = false
+C getDynamicBlackLevel()() s0
+  ! RemoteException: getDynamicBlackLevel: not on the Z9X, nothing sent
+C getDynamicBlackLevel()() s1
+  ! RemoteException: getDynamicBlackLevel: not on the Z9X, nothing sent
+C getDynamicBlackLevel()() s2
+  ! RemoteException: getDynamicBlackLevel: not on the Z9X, nothing sent
+C getDynamicBlackLevel()() s3
+  ! RemoteException: getDynamicBlackLevel: not on the Z9X, nothing sent
 C getDynamicContrast()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 328 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0
   = true
@@ -1483,7 +1879,7 @@ C getGameModeProp()() s0
   = [1, 10, 73]
 C getGameModeProp()() s1
   TX xgimi.hardware.gmpf@1.0::IGmpf2 55 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 55: java.lang.IllegalStateException: 55 returned false
+  ! ReplyException: reply of 55 getGameModeProp: java.lang.IllegalStateException: 55 returned false
 C getGameModeProp()() s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 55 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = [3, 24, 171]
@@ -1753,21 +2149,21 @@ C getHsyColorModel(HsyType)(LIGHTNESS) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 324 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 i32:2
   = [3, 0, 0, 0, 24, 24, 24]
 C getHsyColorModel(HsyType)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C getHsyColorModel(HsyType)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C getKeystonePoints()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 186 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
-  ! ReplyException: reply of 186: java.lang.IllegalArgumentException: x 6465 not in 0..3840; raw mode=1 [0][0]=0,10 [0][1]=0,73 [1][1]=6465,27362 [1][0]=923,22633 [0][2]=0,514 [2][0]=-7917,-17470
+  ! ReplyException: reply of 186 getCorrectKeystoneFullPiont: java.lang.IllegalArgumentException: x 6465 not in 0..3840; raw mode=1 [0][0]=0,10 [0][1]=0,73 [1][1]=6465,27362 [1][0]=923,22633 [0][2]=0,514 [2][0]=-7917,-17470
 C getKeystonePoints()() s1
   TX xgimi.hardware.gmpf@1.0::IGmpf 186 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
-  ! ReplyException: reply of 186: java.lang.IllegalArgumentException: y -12725 not in 0..2160; raw mode=0 [0][0]=0,3 [0][1]=0,24 [1][1]=2155,-12725 [1][0]=307,7544 [0][2]=0,171 [2][0]=19206,-27669
+  ! ReplyException: reply of 186 getCorrectKeystoneFullPiont: java.lang.IllegalArgumentException: y -12725 not in 0..2160; raw mode=0 [0][0]=0,3 [0][1]=0,24 [1][1]=2155,-12725 [1][0]=307,7544 [0][2]=0,171 [2][0]=19206,-27669
 C getKeystonePoints()() s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 186 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
-  ! ReplyException: reply of 186: java.lang.IllegalArgumentException: y 2803 not in 0..2160; raw mode=-112 [0][0]=0,2803 [0][1]=0,19624 [1][1]=22311,31291 [1][0]=-15538,13832 [0][2]=0,6299 [2][0]=-16545,-11301
+  ! ReplyException: reply of 186 getCorrectKeystoneFullPiont: java.lang.IllegalArgumentException: y 2803 not in 0..2160; raw mode=-112 [0][0]=0,2803 [0][1]=0,19624 [1][1]=22311,31291 [1][0]=-15538,13832 [0][2]=0,6299 [2][0]=-16545,-11301
 C getKeystonePoints()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 186 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
-  ! ReplyException: reply of 186: java.lang.IllegalArgumentException: x 23706 not in 0..3840; raw mode=5 [0][0]=0,38 [0][1]=0,269 [1][1]=23706,-8898 [1][0]=3386,17453 [0][2]=0,1886 [2][0]=14663,23326
+  ! ReplyException: reply of 186 getCorrectKeystoneFullPiont: java.lang.IllegalArgumentException: x 23706 not in 0..3840; raw mode=5 [0][0]=0,38 [0][1]=0,269 [1][1]=23706,-8898 [1][0]=3386,17453 [0][2]=0,1886 [2][0]=14663,23326
 C getLampLevel()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 177 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 1
@@ -1874,20 +2270,20 @@ C getMultiPointWb(int)(3) s2
   ! IllegalArgumentException: wb point 3
 C getMultiPointWb(int)(5) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:5
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 5
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 5
 C getMultiPointWb(int)(5) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:5
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 5
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 5
 C getMultiPointWb(int)(6) s0
   ! IllegalArgumentException: wb point 6
 C getMultiPointWb(int)(6) s2
   ! IllegalArgumentException: wb point 6
 C getMultiPointWb(int)(10) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:10
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 10
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 10
 C getMultiPointWb(int)(10) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:10
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 10
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 10
 C getMultiPointWb(int)(12) s0
   ! IllegalArgumentException: wb point 12
 C getMultiPointWb(int)(12) s2
@@ -1906,16 +2302,16 @@ C getMultiPointWb(int)(44) s2
   ! IllegalArgumentException: wb point 44
 C getMultiPointWb(int)(50) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:50
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 50
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 50
 C getMultiPointWb(int)(50) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:50
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 50
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 50
 C getMultiPointWb(int)(100) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:100
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 100
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 100
 C getMultiPointWb(int)(100) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:100
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 100
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 100
 C getMultiPointWb(int)(101) s0
   ! IllegalArgumentException: wb point 101
 C getMultiPointWb(int)(101) s2
@@ -1989,7 +2385,7 @@ C getOutputTimingInfo()() s0
   = user=1 out=3601x25210@176473 timing=514
 C getOutputTimingInfo()() s1
   TX xgimi.hardware.gmpf@1.0::IGmpf 157 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  ! ReplyException: reply of 157: java.lang.IllegalStateException: 157 returned false
+  ! ReplyException: reply of 157 getOutputTimingInfo: java.lang.IllegalStateException: 157 returned false
 C getOutputTimingInfo()() s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 157 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = user=3 out=8403x58824@411771 timing=1200
@@ -2081,9 +2477,9 @@ C getPq(PqItem)(SHARPNESS) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 688 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
   = 400
 C getPq(PqItem)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "item" is null
 C getPq(PqItem)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "item" is null
 C getPutMode()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 173 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = CEILING_FRONT
@@ -2118,16 +2514,16 @@ C getScreenOn()() s3
   = true
 C getScreenRotation()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 199 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 199: java.lang.IllegalStateException: 199 struct 1.4E-45,1.4E-44,1.02E-43,7.2E-43
+  ! ReplyException: reply of 199 getScreenRotationInfo: java.lang.IllegalStateException: 199 struct 1.4E-45,1.4E-44,1.02E-43,7.2E-43
 C getScreenRotation()() s1
   TX xgimi.hardware.gmpf@1.0::IGmpf2 199 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 199: java.lang.IllegalStateException: 199 returned false
+  ! ReplyException: reply of 199 getScreenRotationInfo: java.lang.IllegalStateException: 199 returned false
 C getScreenRotation()() s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 199 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 199: java.lang.IllegalStateException: 199 struct 4.2E-45,3.4E-44,2.4E-43,1.682E-42
+  ! ReplyException: reply of 199 getScreenRotationInfo: java.lang.IllegalStateException: 199 struct 4.2E-45,3.4E-44,2.4E-43,1.682E-42
 C getScreenRotation()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf2 199 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 199: java.lang.IllegalStateException: 199 struct 1.4E-44,1.02E-43,7.2E-43,5.046E-42
+  ! ReplyException: reply of 199 getScreenRotationInfo: java.lang.IllegalStateException: 199 struct 1.4E-44,1.02E-43,7.2E-43,5.046E-42
 C getSensorTemperature(int)(-1) s0
   ! IllegalArgumentException: sensor -1 not in 1..12
 C getSensorTemperature(int)(-1) s2
@@ -2281,6 +2677,18 @@ C getSoundProcessRaw()() s2
   = 400
 C getSoundProcessRaw()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 26 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 5
+C getStyleFilter()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 289 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 1
+C getStyleFilter()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 289 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 0
+C getStyleFilter()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 289 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 400
+C getStyleFilter()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 289 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = 5
 C getSuperResolution()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 321 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
@@ -2475,9 +2883,9 @@ C getWb(WbItem)(BLUE_OFFSET) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 672 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
   = 400
 C getWb(WbItem)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "item" is null
 C getWb(WbItem)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "item" is null
 C getZoomEndRatio()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11 i32:10
   = 1
@@ -2563,9 +2971,9 @@ C goToBootCompleted(BootStage)(AFTER_BOOTANIM) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 237 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
   = true
 C goToBootCompleted(BootStage)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "s" is null
 C goToBootCompleted(BootStage)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "s" is null
 C hasAiContrast()() s0
   = true
 C hasAiContrast()() s1
@@ -2582,6 +2990,14 @@ C hasAudioListener()() s2
   = true
 C hasAudioListener()() s3
   = true
+C hasBlackTuning()() s0
+  = false
+C hasBlackTuning()() s1
+  = false
+C hasBlackTuning()() s2
+  = false
+C hasBlackTuning()() s3
+  = false
 C hasCecWakeUp()() s0
   = true
 C hasCecWakeUp()() s1
@@ -2598,6 +3014,14 @@ C hasDynamicBlack()() s2
   = true
 C hasDynamicBlack()() s3
   = true
+C hasDynamicBlackLevel()() s0
+  = false
+C hasDynamicBlackLevel()() s1
+  = false
+C hasDynamicBlackLevel()() s2
+  = false
+C hasDynamicBlackLevel()() s3
+  = false
 C hasDynamicContrast()() s0
   = true
 C hasDynamicContrast()() s1
@@ -2839,9 +3263,9 @@ C manualFocus(ManualFocus)(STOP) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 300 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:2
   = null
 C manualFocus(ManualFocus)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C manualFocus(ManualFocus)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C newAutoKst(AutoKstMode)(MISCKEY) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 272 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:9
   = 1
@@ -2867,9 +3291,9 @@ C newAutoKst(AutoKstMode)(CURTAIN_ALIGN) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 272 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:12
   = -112
 C newAutoKst(AutoKstMode)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C newAutoKst(AutoKstMode)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C nuiReaderReady()() s0
   = false
 C nuiReaderReady()() s1
@@ -2969,9 +3393,9 @@ C resetPicture(PictureReset)(ALL) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 278 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 i32:-8 i32:0
   = true
 C resetPicture(PictureReset)(null) s0
-  ! NullPointerException: Cannot read field "a" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "a" because "r" is null
 C resetPicture(PictureReset)(null) s2
-  ! NullPointerException: Cannot read field "a" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "a" because "r" is null
 C resetRealtimeAkTemporary()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 573 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 b:false
   = true
@@ -3123,9 +3547,9 @@ C set3DMode(Mode3D)(TOP_BOTTOM) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 190 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:3
   = true
 C set3DMode(Mode3D)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C set3DMode(Mode3D)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C set3DTo2D(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 191 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:2
   = true
@@ -3287,9 +3711,9 @@ C setAspectRatio(AspectRatio)(ORIGINAL) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 665 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4
   = true
 C setAspectRatio(AspectRatio)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAspectRatio(AspectRatio)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAudioOutput(AudioPath)(SPEAKER) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 59 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
   = null
@@ -3327,9 +3751,9 @@ C setAudioOutput(AudioPath)(SWITCHING) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 59 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:100
   = null
 C setAudioOutput(AudioPath)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setAudioOutput(AudioPath)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setAutoExposure(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 53 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 b:false
   = 1
@@ -3390,6 +3814,18 @@ C setAutoSoundEffect(SoundEffect)(null) s0
   ! IllegalArgumentException: AI sub-mode null has no amp table: not sent
 C setAutoSoundEffect(SoundEffect)(null) s2
   ! IllegalArgumentException: AI sub-mode null has no amp table: not sent
+C setAutoSwitch(boolean)(false) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 280 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:false
+  = true
+C setAutoSwitch(boolean)(false) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 280 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:false
+  = true
+C setAutoSwitch(boolean)(true) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 280 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:true
+  = true
+C setAutoSwitch(boolean)(true) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 280 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:true
+  = true
 C setBoost(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 52 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0
   = true
@@ -3469,9 +3905,9 @@ C setColorSpace(ColorSpace)(REC709) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 112 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3
   = 400
 C setColorSpace(ColorSpace)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorSpace(ColorSpace)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorTemp(int)(-1) s0
   ! IllegalArgumentException: lumens mode -1: not of this model
 C setColorTemp(int)(-1) s2
@@ -4770,6 +5206,86 @@ C setDynamicBlack(boolean)(true) s0
 C setDynamicBlack(boolean)(true) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 31 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
   = true
+C setDynamicBlackLevel(int)(-1) s0
+  ! IllegalArgumentException: dynamic black level -1
+C setDynamicBlackLevel(int)(-1) s2
+  ! IllegalArgumentException: dynamic black level -1
+C setDynamicBlackLevel(int)(0) s0
+  ! IllegalArgumentException: dynamic black level 0
+C setDynamicBlackLevel(int)(0) s2
+  ! IllegalArgumentException: dynamic black level 0
+C setDynamicBlackLevel(int)(1) s0
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(1) s2
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(2) s0
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(2) s2
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(3) s0
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(3) s2
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(5) s0
+  ! IllegalArgumentException: dynamic black level 5
+C setDynamicBlackLevel(int)(5) s2
+  ! IllegalArgumentException: dynamic black level 5
+C setDynamicBlackLevel(int)(6) s0
+  ! IllegalArgumentException: dynamic black level 6
+C setDynamicBlackLevel(int)(6) s2
+  ! IllegalArgumentException: dynamic black level 6
+C setDynamicBlackLevel(int)(10) s0
+  ! IllegalArgumentException: dynamic black level 10
+C setDynamicBlackLevel(int)(10) s2
+  ! IllegalArgumentException: dynamic black level 10
+C setDynamicBlackLevel(int)(12) s0
+  ! IllegalArgumentException: dynamic black level 12
+C setDynamicBlackLevel(int)(12) s2
+  ! IllegalArgumentException: dynamic black level 12
+C setDynamicBlackLevel(int)(13) s0
+  ! IllegalArgumentException: dynamic black level 13
+C setDynamicBlackLevel(int)(13) s2
+  ! IllegalArgumentException: dynamic black level 13
+C setDynamicBlackLevel(int)(17) s0
+  ! IllegalArgumentException: dynamic black level 17
+C setDynamicBlackLevel(int)(17) s2
+  ! IllegalArgumentException: dynamic black level 17
+C setDynamicBlackLevel(int)(44) s0
+  ! IllegalArgumentException: dynamic black level 44
+C setDynamicBlackLevel(int)(44) s2
+  ! IllegalArgumentException: dynamic black level 44
+C setDynamicBlackLevel(int)(50) s0
+  ! IllegalArgumentException: dynamic black level 50
+C setDynamicBlackLevel(int)(50) s2
+  ! IllegalArgumentException: dynamic black level 50
+C setDynamicBlackLevel(int)(100) s0
+  ! IllegalArgumentException: dynamic black level 100
+C setDynamicBlackLevel(int)(100) s2
+  ! IllegalArgumentException: dynamic black level 100
+C setDynamicBlackLevel(int)(101) s0
+  ! IllegalArgumentException: dynamic black level 101
+C setDynamicBlackLevel(int)(101) s2
+  ! IllegalArgumentException: dynamic black level 101
+C setDynamicBlackLevel(int)(106) s0
+  ! IllegalArgumentException: dynamic black level 106
+C setDynamicBlackLevel(int)(106) s2
+  ! IllegalArgumentException: dynamic black level 106
+C setDynamicBlackLevel(int)(160) s0
+  ! IllegalArgumentException: dynamic black level 160
+C setDynamicBlackLevel(int)(160) s2
+  ! IllegalArgumentException: dynamic black level 160
+C setDynamicBlackLevel(int)(192) s0
+  ! IllegalArgumentException: dynamic black level 192
+C setDynamicBlackLevel(int)(192) s2
+  ! IllegalArgumentException: dynamic black level 192
+C setDynamicBlackLevel(int)(500) s0
+  ! IllegalArgumentException: dynamic black level 500
+C setDynamicBlackLevel(int)(500) s2
+  ! IllegalArgumentException: dynamic black level 500
+C setDynamicBlackLevel(int)(20000) s0
+  ! IllegalArgumentException: dynamic black level 20000
+C setDynamicBlackLevel(int)(20000) s2
+  ! IllegalArgumentException: dynamic black level 20000
 C setDynamicContrast(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 329 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:false
   = true
@@ -5013,9 +5529,9 @@ C setGameModeOption(GameModeOption)(TOP_SPEED) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3
   = true
 C setGameModeOption(GameModeOption)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "o" is null
 C setGameModeOption(GameModeOption)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "o" is null
 C setGameModeState(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 57 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
   = true
@@ -5041,9 +5557,9 @@ C setGameModeType(GameModeType)(AUTO) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 56 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
   = true
 C setGameModeType(GameModeType)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setGameModeType(GameModeType)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setGamePicture(int,int)(-1,-1) s0
   ! IllegalArgumentException: game picture -1 not in 0..4
 C setGamePicture(int,int)(-1,-1) s2
@@ -5581,9 +6097,9 @@ C setHdmiRange(HdmiRange)(LIMITED) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 635 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:2
   = true
 C setHdmiRange(HdmiRange)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "r" is null
 C setHdmiRange(HdmiRange)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "r" is null
 C setHdrDynamicToneMapping(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 270 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 i32:0
   = true
@@ -5677,13 +6193,13 @@ C setHsyColorModel(HsyType,int[])(null,[]) s0
 C setHsyColorModel(HsyType,int[])(null,[]) s2
   ! IllegalArgumentException: hsy array
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 50]) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 50]) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[0, 100, 20, 30, 40, 50, 60]) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[0, 100, 20, 30, 40, 50, 60]) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 101]) s0
   ! IllegalArgumentException: hsy value 101 not in 0..100
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 101]) s2
@@ -5917,9 +6433,9 @@ C setMemcLevel(MemcLevel)(HIGH) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 669 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:3
   = true
 C setMemcLevel(MemcLevel)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "l" is null
 C setMemcLevel(MemcLevel)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "l" is null
 C setMoveAf(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 587 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
   = true
@@ -7325,9 +7841,9 @@ C setNoiseReduction(NoiseReduction)(AUTO) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 671 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:4
   = true
 C setNoiseReduction(NoiseReduction)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "n" is null
 C setNoiseReduction(NoiseReduction)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "n" is null
 C setObstacleAvoid(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 292 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
   = null
@@ -7513,9 +8029,9 @@ C setOutputTiming(OutputTiming)(ULTRA_120_OFF) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 161 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:6
   = true
 C setOutputTiming(OutputTiming)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setOutputTiming(OutputTiming)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setPeqBand(int,int,int,int)(-1,-1,-1,-1) s0
   ! IllegalArgumentException: peq band -1 not in 1..13
 C setPeqBand(int,int,int,int)(-1,-1,-1,-1) s2
@@ -9295,85 +9811,85 @@ C setPq(PqItem,int)(SHARPNESS,20000) s0
 C setPq(PqItem,int)(SHARPNESS,20000) s2
   ! IllegalArgumentException: SHARPNESS 20000 not in 0..100
 C setPq(PqItem,int)(null,-1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,-1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,0) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,0) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,2) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,2) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,3) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,3) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,5) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,5) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,6) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,6) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,10) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,10) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,12) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,12) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,13) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,13) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,17) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,17) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,44) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,44) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,50) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,50) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,100) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,100) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,101) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,101) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,106) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,106) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,160) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,160) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,192) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,192) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,500) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,500) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,20000) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,20000) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPutMode(PutMode)(DESK_FRONT) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 172 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
   = null
@@ -9399,9 +9915,9 @@ C setPutMode(PutMode)(CEILING_REAR) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 172 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:3
   = null
 C setPutMode(PutMode)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C setPutMode(PutMode)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C setRainbowReductionStatus(boolean)(false) s0
   ! RemoteException: setRainbowReductionStatus: not on the Z9X, nothing sent
 C setRainbowReductionStatus(boolean)(false) s2
@@ -9502,10 +10018,10 @@ C setSoundEnhancement(SoundProcess)(DTS_VIRTUAL_X) s2
   = true
 C setSoundEnhancement(SoundProcess)(null) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 44 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setSoundEnhancement(SoundProcess)(null) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 44 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setSuperResolution(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 322 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0
   = true
@@ -10011,41 +10527,41 @@ C setWb(WbItem,int)(BLUE_OFFSET,160) s0
 C setWb(WbItem,int)(BLUE_OFFSET,160) s2
   ! IllegalArgumentException: BLUE_OFFSET 160 not in 0..100
 C setWb(WbItem,int)(null,-1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,-1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,0) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,0) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,2) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,2) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,5) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,5) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,13) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,13) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,50) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,50) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,100) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,100) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,160) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,160) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C shiftChecks()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:true
   TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2 b:true
@@ -10119,13 +10635,13 @@ C shiftPicture(ShiftDir,boolean)(RIGHT,true) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4 b:true
   = 400
 C shiftPicture(ShiftDir,boolean)(null,false) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,false) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,true) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,true) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shutScreen()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 35 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 b:false i32:1
   = true
@@ -10716,9 +11232,9 @@ C applyKeystonePoints(KstPoint)(KstPoint{TL 100,120 TR 3839,0 BR 3839,2159 BL 0,
   TX xgimi.hardware.gmpf@1.0::IGmpf 185 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf blob:000064007800ff0e00000000000000000000000000000000000000000000000000000000000000006f08ff0e6f0800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   = 400
 C applyKeystonePoints(KstPoint)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "p" is null
 C applyKeystonePoints(KstPoint)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "p" is null
 C autoKst()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 326 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 1
@@ -10744,9 +11260,21 @@ C checkKeystonePoints(KstPoint)(KstPoint{TL 100,120 TR 3839,0 BR 3839,2159 BL 0,
   TX xgimi.hardware.gmpf@1.0::IGmpf 150 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf blob:000064007800ff0e00000000000000000000000000000000000000000000000000000000000000006f08ff0e6f0800000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000000
   = true
 C checkKeystonePoints(KstPoint)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "p" is null
 C checkKeystonePoints(KstPoint)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.KstPoint.toBlob()" because "p" is null
+C clearStyleFilter(String)(NativeUIWatch) s0
+  ! IllegalArgumentException: model NativeUIWatch
+C clearStyleFilter(String)(NativeUIWatch) s2
+  ! IllegalArgumentException: model NativeUIWatch
+C clearStyleFilter(String)(bad name) s0
+  ! IllegalArgumentException: model bad name
+C clearStyleFilter(String)(bad name) s2
+  ! IllegalArgumentException: model bad name
+C clearStyleFilter(String)(null) s0
+  ! IllegalArgumentException: model null
+C clearStyleFilter(String)(null) s2
+  ! IllegalArgumentException: model null
 C connectFocusManager()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 298 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4242 binder:cb
   = null
@@ -11095,6 +11623,362 @@ C disableVolumeBalance()() s2
 C disableVolumeBalance()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 42 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
   = true
+C dvGain()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 621 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 1
+C dvGain()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 621 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 0
+C dvGain()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 621 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 400
+C dvGain()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 621 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 5
+C dvSet(int,int)(-1,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 -1
+C dvSet(int,int)(-1,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 -1
+C dvSet(int,int)(-1,0) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 0
+C dvSet(int,int)(-1,0) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 0
+C dvSet(int,int)(-1,1) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 1
+C dvSet(int,int)(-1,1) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 1
+C dvSet(int,int)(-1,2) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 2
+C dvSet(int,int)(-1,2) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 2
+C dvSet(int,int)(-1,5) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 5
+C dvSet(int,int)(-1,5) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 5
+C dvSet(int,int)(-1,13) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 13
+C dvSet(int,int)(-1,13) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 13
+C dvSet(int,int)(-1,50) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 50
+C dvSet(int,int)(-1,50) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 50
+C dvSet(int,int)(-1,100) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 100
+C dvSet(int,int)(-1,100) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 100
+C dvSet(int,int)(-1,160) s0
+  ! IllegalArgumentException: Dolby Vision screen -1 160
+C dvSet(int,int)(-1,160) s2
+  ! IllegalArgumentException: Dolby Vision screen -1 160
+C dvSet(int,int)(0,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 -1
+C dvSet(int,int)(0,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 -1
+C dvSet(int,int)(0,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 0
+C dvSet(int,int)(0,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 0
+C dvSet(int,int)(0,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 1
+C dvSet(int,int)(0,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 1
+C dvSet(int,int)(0,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 2
+C dvSet(int,int)(0,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 2
+C dvSet(int,int)(0,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 5
+C dvSet(int,int)(0,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 5
+C dvSet(int,int)(0,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 13
+C dvSet(int,int)(0,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 13
+C dvSet(int,int)(0,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 50
+C dvSet(int,int)(0,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 50
+C dvSet(int,int)(0,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 100
+C dvSet(int,int)(0,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 100
+C dvSet(int,int)(0,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 0 160
+C dvSet(int,int)(0,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 0 160
+C dvSet(int,int)(1,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 -1
+C dvSet(int,int)(1,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 -1
+C dvSet(int,int)(1,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 0
+C dvSet(int,int)(1,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 0
+C dvSet(int,int)(1,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 1
+C dvSet(int,int)(1,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 1
+C dvSet(int,int)(1,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 2
+C dvSet(int,int)(1,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 2
+C dvSet(int,int)(1,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 5
+C dvSet(int,int)(1,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 5
+C dvSet(int,int)(1,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 13
+C dvSet(int,int)(1,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 13
+C dvSet(int,int)(1,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 50
+C dvSet(int,int)(1,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 50
+C dvSet(int,int)(1,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 100
+C dvSet(int,int)(1,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 100
+C dvSet(int,int)(1,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 1 160
+C dvSet(int,int)(1,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 1 160
+C dvSet(int,int)(2,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 -1
+C dvSet(int,int)(2,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 -1
+C dvSet(int,int)(2,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 0
+C dvSet(int,int)(2,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 0
+C dvSet(int,int)(2,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 1
+C dvSet(int,int)(2,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 1
+C dvSet(int,int)(2,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 2
+C dvSet(int,int)(2,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 2
+C dvSet(int,int)(2,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 5
+C dvSet(int,int)(2,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 5
+C dvSet(int,int)(2,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 13
+C dvSet(int,int)(2,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 13
+C dvSet(int,int)(2,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 50
+C dvSet(int,int)(2,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 50
+C dvSet(int,int)(2,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 100
+C dvSet(int,int)(2,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 100
+C dvSet(int,int)(2,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 2 160
+C dvSet(int,int)(2,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 2 160
+C dvSet(int,int)(5,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 -1
+C dvSet(int,int)(5,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 -1
+C dvSet(int,int)(5,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 0
+C dvSet(int,int)(5,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 0
+C dvSet(int,int)(5,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 1
+C dvSet(int,int)(5,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 1
+C dvSet(int,int)(5,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 2
+C dvSet(int,int)(5,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 2
+C dvSet(int,int)(5,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 5
+C dvSet(int,int)(5,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 5
+C dvSet(int,int)(5,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 13
+C dvSet(int,int)(5,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 13
+C dvSet(int,int)(5,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 5 50
+C dvSet(int,int)(5,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 5 50
+C dvSet(int,int)(5,100) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5 i32:100
+  = true
+C dvSet(int,int)(5,100) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5 i32:100
+  = true
+C dvSet(int,int)(5,160) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5 i32:160
+  = true
+C dvSet(int,int)(5,160) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:5 i32:160
+  = true
+C dvSet(int,int)(13,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 -1
+C dvSet(int,int)(13,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 -1
+C dvSet(int,int)(13,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 0
+C dvSet(int,int)(13,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 0
+C dvSet(int,int)(13,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 1
+C dvSet(int,int)(13,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 1
+C dvSet(int,int)(13,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 2
+C dvSet(int,int)(13,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 2
+C dvSet(int,int)(13,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 5
+C dvSet(int,int)(13,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 5
+C dvSet(int,int)(13,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 13
+C dvSet(int,int)(13,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 13
+C dvSet(int,int)(13,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 13 50
+C dvSet(int,int)(13,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 13 50
+C dvSet(int,int)(13,100) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:100
+  = true
+C dvSet(int,int)(13,100) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:100
+  = true
+C dvSet(int,int)(13,160) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:160
+  = true
+C dvSet(int,int)(13,160) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 625 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:13 i32:160
+  = true
+C dvSet(int,int)(50,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 -1
+C dvSet(int,int)(50,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 -1
+C dvSet(int,int)(50,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 0
+C dvSet(int,int)(50,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 0
+C dvSet(int,int)(50,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 1
+C dvSet(int,int)(50,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 1
+C dvSet(int,int)(50,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 2
+C dvSet(int,int)(50,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 2
+C dvSet(int,int)(50,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 5
+C dvSet(int,int)(50,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 5
+C dvSet(int,int)(50,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 13
+C dvSet(int,int)(50,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 13
+C dvSet(int,int)(50,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 50
+C dvSet(int,int)(50,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 50
+C dvSet(int,int)(50,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 100
+C dvSet(int,int)(50,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 100
+C dvSet(int,int)(50,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 50 160
+C dvSet(int,int)(50,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 50 160
+C dvSet(int,int)(100,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 -1
+C dvSet(int,int)(100,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 -1
+C dvSet(int,int)(100,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 0
+C dvSet(int,int)(100,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 0
+C dvSet(int,int)(100,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 1
+C dvSet(int,int)(100,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 1
+C dvSet(int,int)(100,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 2
+C dvSet(int,int)(100,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 2
+C dvSet(int,int)(100,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 5
+C dvSet(int,int)(100,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 5
+C dvSet(int,int)(100,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 13
+C dvSet(int,int)(100,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 13
+C dvSet(int,int)(100,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 50
+C dvSet(int,int)(100,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 50
+C dvSet(int,int)(100,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 100
+C dvSet(int,int)(100,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 100
+C dvSet(int,int)(100,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 100 160
+C dvSet(int,int)(100,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 100 160
+C dvSet(int,int)(160,-1) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 -1
+C dvSet(int,int)(160,-1) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 -1
+C dvSet(int,int)(160,0) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 0
+C dvSet(int,int)(160,0) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 0
+C dvSet(int,int)(160,1) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 1
+C dvSet(int,int)(160,1) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 1
+C dvSet(int,int)(160,2) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 2
+C dvSet(int,int)(160,2) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 2
+C dvSet(int,int)(160,5) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 5
+C dvSet(int,int)(160,5) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 5
+C dvSet(int,int)(160,13) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 13
+C dvSet(int,int)(160,13) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 13
+C dvSet(int,int)(160,50) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 50
+C dvSet(int,int)(160,50) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 50
+C dvSet(int,int)(160,100) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 100
+C dvSet(int,int)(160,100) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 100
+C dvSet(int,int)(160,160) s0
+  ! IllegalArgumentException: Dolby Vision screen 160 160
+C dvSet(int,int)(160,160) s2
+  ! IllegalArgumentException: Dolby Vision screen 160 160
+C dvSize()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 622 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 1
+C dvSize()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 622 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 0
+C dvSize()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 622 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 400
+C dvSize()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 622 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 5
 C edidVersions()() s0
   = [0, 1, 3]
 C edidVersions()() s1
@@ -11247,6 +12131,26 @@ C getAutoReverse()() s2
 C getAutoReverse()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 579 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = true
+C getAutoSwitch()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 279 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 s:function&auto_switcher
+  = true
+C getAutoSwitch()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 279 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 s:function&auto_switcher
+  = false
+C getAutoSwitch()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 279 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 s:function&auto_switcher
+  = false
+C getAutoSwitch()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 279 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 s:function&auto_switcher
+  = false
+C getBlackTuning()() s0
+  ! RemoteException: getVibrantHDRXCoeff: not on the Z9X, nothing sent
+C getBlackTuning()() s1
+  ! RemoteException: getVibrantHDRXCoeff: not on the Z9X, nothing sent
+C getBlackTuning()() s2
+  ! RemoteException: getVibrantHDRXCoeff: not on the Z9X, nothing sent
+C getBlackTuning()() s3
+  ! RemoteException: getVibrantHDRXCoeff: not on the Z9X, nothing sent
 C getBootAnimState()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 394 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 1
@@ -12053,6 +12957,14 @@ C getDynamicBlack()() s2
 C getDynamicBlack()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf2 29 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = false
+C getDynamicBlackLevel()() s0
+  ! RemoteException: getDynamicBlackLevel: not on the Z9X, nothing sent
+C getDynamicBlackLevel()() s1
+  ! RemoteException: getDynamicBlackLevel: not on the Z9X, nothing sent
+C getDynamicBlackLevel()() s2
+  ! RemoteException: getDynamicBlackLevel: not on the Z9X, nothing sent
+C getDynamicBlackLevel()() s3
+  ! RemoteException: getDynamicBlackLevel: not on the Z9X, nothing sent
 C getDynamicContrast()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 328 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0
   = true
@@ -12182,7 +13094,7 @@ C getGameModeProp()() s0
   = [1, 10, 73]
 C getGameModeProp()() s1
   TX xgimi.hardware.gmpf@1.0::IGmpf2 55 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 55: java.lang.IllegalStateException: 55 returned false
+  ! ReplyException: reply of 55 getGameModeProp: java.lang.IllegalStateException: 55 returned false
 C getGameModeProp()() s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 55 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = [3, 24, 171]
@@ -12452,21 +13364,21 @@ C getHsyColorModel(HsyType)(LIGHTNESS) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 324 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 i32:2
   = [3, 0, 0, 0, 24, 24, 24]
 C getHsyColorModel(HsyType)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C getHsyColorModel(HsyType)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C getKeystonePoints()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 186 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
-  ! ReplyException: reply of 186: java.lang.IllegalArgumentException: x 6465 not in 0..3840; raw mode=1 [0][0]=0,10 [0][1]=0,73 [1][1]=6465,27362 [1][0]=923,22633 [0][2]=0,514 [2][0]=-7917,-17470
+  ! ReplyException: reply of 186 getCorrectKeystoneFullPiont: java.lang.IllegalArgumentException: x 6465 not in 0..3840; raw mode=1 [0][0]=0,10 [0][1]=0,73 [1][1]=6465,27362 [1][0]=923,22633 [0][2]=0,514 [2][0]=-7917,-17470
 C getKeystonePoints()() s1
   TX xgimi.hardware.gmpf@1.0::IGmpf 186 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
-  ! ReplyException: reply of 186: java.lang.IllegalArgumentException: y -12725 not in 0..2160; raw mode=0 [0][0]=0,3 [0][1]=0,24 [1][1]=2155,-12725 [1][0]=307,7544 [0][2]=0,171 [2][0]=19206,-27669
+  ! ReplyException: reply of 186 getCorrectKeystoneFullPiont: java.lang.IllegalArgumentException: y -12725 not in 0..2160; raw mode=0 [0][0]=0,3 [0][1]=0,24 [1][1]=2155,-12725 [1][0]=307,7544 [0][2]=0,171 [2][0]=19206,-27669
 C getKeystonePoints()() s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 186 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
-  ! ReplyException: reply of 186: java.lang.IllegalArgumentException: y 2803 not in 0..2160; raw mode=-112 [0][0]=0,2803 [0][1]=0,19624 [1][1]=22311,31291 [1][0]=-15538,13832 [0][2]=0,6299 [2][0]=-16545,-11301
+  ! ReplyException: reply of 186 getCorrectKeystoneFullPiont: java.lang.IllegalArgumentException: y 2803 not in 0..2160; raw mode=-112 [0][0]=0,2803 [0][1]=0,19624 [1][1]=22311,31291 [1][0]=-15538,13832 [0][2]=0,6299 [2][0]=-16545,-11301
 C getKeystonePoints()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 186 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
-  ! ReplyException: reply of 186: java.lang.IllegalArgumentException: x 23706 not in 0..3840; raw mode=5 [0][0]=0,38 [0][1]=0,269 [1][1]=23706,-8898 [1][0]=3386,17453 [0][2]=0,1886 [2][0]=14663,23326
+  ! ReplyException: reply of 186 getCorrectKeystoneFullPiont: java.lang.IllegalArgumentException: x 23706 not in 0..3840; raw mode=5 [0][0]=0,38 [0][1]=0,269 [1][1]=23706,-8898 [1][0]=3386,17453 [0][2]=0,1886 [2][0]=14663,23326
 C getLampLevel()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 177 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 1
@@ -12573,20 +13485,20 @@ C getMultiPointWb(int)(3) s2
   ! IllegalArgumentException: wb point 3
 C getMultiPointWb(int)(5) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:5
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 5
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 5
 C getMultiPointWb(int)(5) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:5
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 5
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 5
 C getMultiPointWb(int)(6) s0
   ! IllegalArgumentException: wb point 6
 C getMultiPointWb(int)(6) s2
   ! IllegalArgumentException: wb point 6
 C getMultiPointWb(int)(10) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:10
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 10
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 10
 C getMultiPointWb(int)(10) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:10
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 10
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 10
 C getMultiPointWb(int)(12) s0
   ! IllegalArgumentException: wb point 12
 C getMultiPointWb(int)(12) s2
@@ -12605,16 +13517,16 @@ C getMultiPointWb(int)(44) s2
   ! IllegalArgumentException: wb point 44
 C getMultiPointWb(int)(50) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:50
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 50
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 50
 C getMultiPointWb(int)(50) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:50
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 50
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 50
 C getMultiPointWb(int)(100) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:100
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 100
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 1,10,73,514 for 100
 C getMultiPointWb(int)(100) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:100
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 100
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 3,24,171,1200 for 100
 C getMultiPointWb(int)(101) s0
   ! IllegalArgumentException: wb point 101
 C getMultiPointWb(int)(101) s2
@@ -12688,7 +13600,7 @@ C getOutputTimingInfo()() s0
   = user=1 out=3601x25210@176473 timing=514
 C getOutputTimingInfo()() s1
   TX xgimi.hardware.gmpf@1.0::IGmpf 157 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  ! ReplyException: reply of 157: java.lang.IllegalStateException: 157 returned false
+  ! ReplyException: reply of 157 getOutputTimingInfo: java.lang.IllegalStateException: 157 returned false
 C getOutputTimingInfo()() s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 157 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = user=3 out=8403x58824@411771 timing=1200
@@ -12780,9 +13692,9 @@ C getPq(PqItem)(SHARPNESS) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 688 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
   = 400
 C getPq(PqItem)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "item" is null
 C getPq(PqItem)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.ordinal()" because "item" is null
 C getPutMode()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 173 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = CEILING_FRONT
@@ -12817,16 +13729,16 @@ C getScreenOn()() s3
   = true
 C getScreenRotation()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 199 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 199: java.lang.IllegalStateException: 199 struct 1.4E-45,1.4E-44,1.02E-43,7.2E-43
+  ! ReplyException: reply of 199 getScreenRotationInfo: java.lang.IllegalStateException: 199 struct 1.4E-45,1.4E-44,1.02E-43,7.2E-43
 C getScreenRotation()() s1
   TX xgimi.hardware.gmpf@1.0::IGmpf2 199 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 199: java.lang.IllegalStateException: 199 returned false
+  ! ReplyException: reply of 199 getScreenRotationInfo: java.lang.IllegalStateException: 199 returned false
 C getScreenRotation()() s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 199 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 199: java.lang.IllegalStateException: 199 struct 4.2E-45,3.4E-44,2.4E-43,1.682E-42
+  ! ReplyException: reply of 199 getScreenRotationInfo: java.lang.IllegalStateException: 199 struct 4.2E-45,3.4E-44,2.4E-43,1.682E-42
 C getScreenRotation()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf2 199 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 199: java.lang.IllegalStateException: 199 struct 1.4E-44,1.02E-43,7.2E-43,5.046E-42
+  ! ReplyException: reply of 199 getScreenRotationInfo: java.lang.IllegalStateException: 199 struct 1.4E-44,1.02E-43,7.2E-43,5.046E-42
 C getSensorTemperature(int)(-1) s0
   ! IllegalArgumentException: sensor -1 not in 1..12
 C getSensorTemperature(int)(-1) s2
@@ -12980,6 +13892,18 @@ C getSoundProcessRaw()() s2
   = 400
 C getSoundProcessRaw()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 26 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 5
+C getStyleFilter()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 289 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 1
+C getStyleFilter()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 289 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 0
+C getStyleFilter()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 289 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
+  = 400
+C getStyleFilter()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 289 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = 5
 C getSuperResolution()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 321 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
@@ -13174,9 +14098,9 @@ C getWb(WbItem)(BLUE_OFFSET) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 672 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
   = 400
 C getWb(WbItem)(null) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "item" is null
 C getWb(WbItem)(null) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.ordinal()" because "item" is null
 C getZoomEndRatio()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 153 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:11 i32:10
   = 1
@@ -13262,9 +14186,9 @@ C goToBootCompleted(BootStage)(AFTER_BOOTANIM) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 237 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
   = true
 C goToBootCompleted(BootStage)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "s" is null
 C goToBootCompleted(BootStage)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "s" is null
 C hasAiContrast()() s0
   = true
 C hasAiContrast()() s1
@@ -13281,6 +14205,14 @@ C hasAudioListener()() s2
   = true
 C hasAudioListener()() s3
   = true
+C hasBlackTuning()() s0
+  = false
+C hasBlackTuning()() s1
+  = false
+C hasBlackTuning()() s2
+  = false
+C hasBlackTuning()() s3
+  = false
 C hasCecWakeUp()() s0
   = true
 C hasCecWakeUp()() s1
@@ -13297,6 +14229,14 @@ C hasDynamicBlack()() s2
   = true
 C hasDynamicBlack()() s3
   = true
+C hasDynamicBlackLevel()() s0
+  = false
+C hasDynamicBlackLevel()() s1
+  = false
+C hasDynamicBlackLevel()() s2
+  = false
+C hasDynamicBlackLevel()() s3
+  = false
 C hasDynamicContrast()() s0
   = true
 C hasDynamicContrast()() s1
@@ -13538,9 +14478,9 @@ C manualFocus(ManualFocus)(STOP) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 300 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:2
   = null
 C manualFocus(ManualFocus)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C manualFocus(ManualFocus)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C newAutoKst(AutoKstMode)(MISCKEY) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 272 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:9
   = 1
@@ -13566,9 +14506,9 @@ C newAutoKst(AutoKstMode)(CURTAIN_ALIGN) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 272 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:12
   = -112
 C newAutoKst(AutoKstMode)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C newAutoKst(AutoKstMode)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C nuiReaderReady()() s0
   = true
 C nuiReaderReady()() s1
@@ -13668,9 +14608,9 @@ C resetPicture(PictureReset)(ALL) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 278 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 i32:-8 i32:0
   = true
 C resetPicture(PictureReset)(null) s0
-  ! NullPointerException: Cannot read field "a" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "a" because "r" is null
 C resetPicture(PictureReset)(null) s2
-  ! NullPointerException: Cannot read field "a" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "a" because "r" is null
 C resetRealtimeAkTemporary()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 573 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 b:false
   = true
@@ -13826,9 +14766,9 @@ C set3DMode(Mode3D)(TOP_BOTTOM) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 190 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:3
   = true
 C set3DMode(Mode3D)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C set3DMode(Mode3D)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C set3DTo2D(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 191 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:2
   = true
@@ -13990,9 +14930,9 @@ C setAspectRatio(AspectRatio)(ORIGINAL) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 665 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4
   = true
 C setAspectRatio(AspectRatio)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAspectRatio(AspectRatio)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "a" is null
 C setAudioOutput(AudioPath)(SPEAKER) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 59 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
   = null
@@ -14030,9 +14970,9 @@ C setAudioOutput(AudioPath)(SWITCHING) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 59 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:100
   = null
 C setAudioOutput(AudioPath)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setAudioOutput(AudioPath)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setAutoExposure(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 53 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 b:false
   = 1
@@ -14093,6 +15033,18 @@ C setAutoSoundEffect(SoundEffect)(null) s0
   ! IllegalArgumentException: AI sub-mode null has no amp table: not sent
 C setAutoSoundEffect(SoundEffect)(null) s2
   ! IllegalArgumentException: AI sub-mode null has no amp table: not sent
+C setAutoSwitch(boolean)(false) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 280 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:false
+  = true
+C setAutoSwitch(boolean)(false) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 280 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:false
+  = true
+C setAutoSwitch(boolean)(true) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 280 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:true
+  = true
+C setAutoSwitch(boolean)(true) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf2 280 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:true
+  = true
 C setBoost(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 52 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0
   = true
@@ -14172,9 +15124,9 @@ C setColorSpace(ColorSpace)(REC709) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 112 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3
   = 400
 C setColorSpace(ColorSpace)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorSpace(ColorSpace)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "cs" is null
 C setColorTemp(int)(-1) s0
   ! IllegalArgumentException: lumens mode -1: not of this model
 C setColorTemp(int)(-1) s2
@@ -15473,6 +16425,86 @@ C setDynamicBlack(boolean)(true) s0
 C setDynamicBlack(boolean)(true) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 31 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
   = true
+C setDynamicBlackLevel(int)(-1) s0
+  ! IllegalArgumentException: dynamic black level -1
+C setDynamicBlackLevel(int)(-1) s2
+  ! IllegalArgumentException: dynamic black level -1
+C setDynamicBlackLevel(int)(0) s0
+  ! IllegalArgumentException: dynamic black level 0
+C setDynamicBlackLevel(int)(0) s2
+  ! IllegalArgumentException: dynamic black level 0
+C setDynamicBlackLevel(int)(1) s0
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(1) s2
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(2) s0
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(2) s2
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(3) s0
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(3) s2
+  ! RemoteException: setDynamicBlackLevel: not on the Z9X, nothing sent
+C setDynamicBlackLevel(int)(5) s0
+  ! IllegalArgumentException: dynamic black level 5
+C setDynamicBlackLevel(int)(5) s2
+  ! IllegalArgumentException: dynamic black level 5
+C setDynamicBlackLevel(int)(6) s0
+  ! IllegalArgumentException: dynamic black level 6
+C setDynamicBlackLevel(int)(6) s2
+  ! IllegalArgumentException: dynamic black level 6
+C setDynamicBlackLevel(int)(10) s0
+  ! IllegalArgumentException: dynamic black level 10
+C setDynamicBlackLevel(int)(10) s2
+  ! IllegalArgumentException: dynamic black level 10
+C setDynamicBlackLevel(int)(12) s0
+  ! IllegalArgumentException: dynamic black level 12
+C setDynamicBlackLevel(int)(12) s2
+  ! IllegalArgumentException: dynamic black level 12
+C setDynamicBlackLevel(int)(13) s0
+  ! IllegalArgumentException: dynamic black level 13
+C setDynamicBlackLevel(int)(13) s2
+  ! IllegalArgumentException: dynamic black level 13
+C setDynamicBlackLevel(int)(17) s0
+  ! IllegalArgumentException: dynamic black level 17
+C setDynamicBlackLevel(int)(17) s2
+  ! IllegalArgumentException: dynamic black level 17
+C setDynamicBlackLevel(int)(44) s0
+  ! IllegalArgumentException: dynamic black level 44
+C setDynamicBlackLevel(int)(44) s2
+  ! IllegalArgumentException: dynamic black level 44
+C setDynamicBlackLevel(int)(50) s0
+  ! IllegalArgumentException: dynamic black level 50
+C setDynamicBlackLevel(int)(50) s2
+  ! IllegalArgumentException: dynamic black level 50
+C setDynamicBlackLevel(int)(100) s0
+  ! IllegalArgumentException: dynamic black level 100
+C setDynamicBlackLevel(int)(100) s2
+  ! IllegalArgumentException: dynamic black level 100
+C setDynamicBlackLevel(int)(101) s0
+  ! IllegalArgumentException: dynamic black level 101
+C setDynamicBlackLevel(int)(101) s2
+  ! IllegalArgumentException: dynamic black level 101
+C setDynamicBlackLevel(int)(106) s0
+  ! IllegalArgumentException: dynamic black level 106
+C setDynamicBlackLevel(int)(106) s2
+  ! IllegalArgumentException: dynamic black level 106
+C setDynamicBlackLevel(int)(160) s0
+  ! IllegalArgumentException: dynamic black level 160
+C setDynamicBlackLevel(int)(160) s2
+  ! IllegalArgumentException: dynamic black level 160
+C setDynamicBlackLevel(int)(192) s0
+  ! IllegalArgumentException: dynamic black level 192
+C setDynamicBlackLevel(int)(192) s2
+  ! IllegalArgumentException: dynamic black level 192
+C setDynamicBlackLevel(int)(500) s0
+  ! IllegalArgumentException: dynamic black level 500
+C setDynamicBlackLevel(int)(500) s2
+  ! IllegalArgumentException: dynamic black level 500
+C setDynamicBlackLevel(int)(20000) s0
+  ! IllegalArgumentException: dynamic black level 20000
+C setDynamicBlackLevel(int)(20000) s2
+  ! IllegalArgumentException: dynamic black level 20000
 C setDynamicContrast(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 329 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 b:false
   = true
@@ -15720,9 +16752,9 @@ C setGameModeOption(GameModeOption)(TOP_SPEED) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 648 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:3
   = true
 C setGameModeOption(GameModeOption)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "o" is null
 C setGameModeOption(GameModeOption)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "o" is null
 C setGameModeState(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 57 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
   = true
@@ -15748,9 +16780,9 @@ C setGameModeType(GameModeType)(AUTO) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf2 56 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:1
   = true
 C setGameModeType(GameModeType)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setGameModeType(GameModeType)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setGamePicture(int,int)(-1,-1) s0
   ! IllegalArgumentException: game picture -1 not in 0..4
 C setGamePicture(int,int)(-1,-1) s2
@@ -16288,9 +17320,9 @@ C setHdmiRange(HdmiRange)(LIMITED) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 635 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:2
   = true
 C setHdmiRange(HdmiRange)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "r" is null
 C setHdmiRange(HdmiRange)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "r" is null
 C setHdrDynamicToneMapping(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 270 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 i32:0
   = true
@@ -16384,13 +17416,13 @@ C setHsyColorModel(HsyType,int[])(null,[]) s0
 C setHsyColorModel(HsyType,int[])(null,[]) s2
   ! IllegalArgumentException: hsy array
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 50]) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 50]) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[0, 100, 20, 30, 40, 50, 60]) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[0, 100, 20, 30, 40, 50, 60]) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 101]) s0
   ! IllegalArgumentException: hsy value 101 not in 0..100
 C setHsyColorModel(HsyType,int[])(null,[50, 50, 50, 50, 50, 50, 101]) s2
@@ -16624,9 +17656,9 @@ C setMemcLevel(MemcLevel)(HIGH) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 669 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:3
   = true
 C setMemcLevel(MemcLevel)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "l" is null
 C setMemcLevel(MemcLevel)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "l" is null
 C setMoveAf(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 587 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
   = true
@@ -18032,9 +19064,9 @@ C setNoiseReduction(NoiseReduction)(AUTO) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 671 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0 i32:4
   = true
 C setNoiseReduction(NoiseReduction)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "n" is null
 C setNoiseReduction(NoiseReduction)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "n" is null
 C setObstacleAvoid(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 292 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
   = null
@@ -18220,9 +19252,9 @@ C setOutputTiming(OutputTiming)(ULTRA_120_OFF) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 161 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:6
   = true
 C setOutputTiming(OutputTiming)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setOutputTiming(OutputTiming)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "t" is null
 C setPeqBand(int,int,int,int)(-1,-1,-1,-1) s0
   ! IllegalArgumentException: peq band -1 not in 1..13
 C setPeqBand(int,int,int,int)(-1,-1,-1,-1) s2
@@ -20002,85 +21034,85 @@ C setPq(PqItem,int)(SHARPNESS,20000) s0
 C setPq(PqItem,int)(SHARPNESS,20000) s2
   ! IllegalArgumentException: SHARPNESS 20000 not in 0..100
 C setPq(PqItem,int)(null,-1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,-1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,0) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,0) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,2) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,2) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,3) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,3) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,5) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,5) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,6) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,6) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,10) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,10) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,12) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,12) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,13) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,13) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,17) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,17) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,44) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,44) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,50) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,50) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,100) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,100) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,101) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,101) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,106) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,106) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,160) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,160) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,192) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,192) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,500) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,500) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,20000) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPq(PqItem,int)(null,20000) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.PqItem.name()" because "item" is null
 C setPutMode(PutMode)(DESK_FRONT) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 172 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
   = null
@@ -20106,9 +21138,9 @@ C setPutMode(PutMode)(CEILING_REAR) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 172 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:3
   = null
 C setPutMode(PutMode)(null) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C setPutMode(PutMode)(null) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "m" is null
 C setRainbowReductionStatus(boolean)(false) s0
   ! RemoteException: setRainbowReductionStatus: not on the Z9X, nothing sent
 C setRainbowReductionStatus(boolean)(false) s2
@@ -20209,10 +21241,10 @@ C setSoundEnhancement(SoundProcess)(DTS_VIRTUAL_X) s2
   = true
 C setSoundEnhancement(SoundProcess)(null) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 44 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setSoundEnhancement(SoundProcess)(null) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 44 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf b:false
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "p" is null
 C setSuperResolution(boolean)(false) s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 322 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0
   = true
@@ -20718,41 +21750,41 @@ C setWb(WbItem,int)(BLUE_OFFSET,160) s0
 C setWb(WbItem,int)(BLUE_OFFSET,160) s2
   ! IllegalArgumentException: BLUE_OFFSET 160 not in 0..100
 C setWb(WbItem,int)(null,-1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,-1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,0) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,0) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,1) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,1) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,2) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,2) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,5) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,5) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,13) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,13) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,50) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,50) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,100) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,100) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,160) s0
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C setWb(WbItem,int)(null,160) s2
-  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "<parameter1>" is null
+  ! NullPointerException: Cannot invoke "org.lumen.projector.hal.WbItem.name()" because "item" is null
 C shiftChecks()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1 b:true
   TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:2 b:true
@@ -20826,13 +21858,13 @@ C shiftPicture(ShiftDir,boolean)(RIGHT,true) s2
   TX xgimi.hardware.gmpf@1.0::IGmpf 141 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:4 b:true
   = 400
 C shiftPicture(ShiftDir,boolean)(null,false) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,false) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,true) s0
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shiftPicture(ShiftDir,boolean)(null,true) s2
-  ! NullPointerException: Cannot read field "wire" because "<parameter1>" is null
+  ! NullPointerException: Cannot read field "wire" because "d" is null
 C shutScreen()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf2 35 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 b:false i32:1
   = true
@@ -21671,28 +22703,28 @@ C motion getMotionDetection()
   ! IllegalStateException: 584 getMotionDetection within 80 ms of the last one
 C motion getMotionDetection()
   TX xgimi.hardware.gmpf@1.0::IGmpf 584 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  ! ReplyException: reply of 584: java.util.NoSuchElementException: buffer of 2, expected 14
+  ! ReplyException: reply of 584 getMotionDetection: java.util.NoSuchElementException: buffer of 2, expected 14
 C struct getScreenRotation()
   TX xgimi.hardware.gmpf@1.0::IGmpf2 199 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = [-10.0, 10.0, 0.0, 0.0]
 C struct getScreenRotation()
   TX xgimi.hardware.gmpf@1.0::IGmpf2 199 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 199: java.lang.IllegalStateException: 199 struct -50.0,10.0,0.0,0.0
+  ! ReplyException: reply of 199 getScreenRotationInfo: java.lang.IllegalStateException: 199 struct -50.0,10.0,0.0,0.0
 C struct getScreenRotation()
   TX xgimi.hardware.gmpf@1.0::IGmpf2 199 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 199: java.lang.IllegalStateException: 199 returned false
+  ! ReplyException: reply of 199 getScreenRotationInfo: java.lang.IllegalStateException: 199 returned false
 C struct getGameModeProp()
   TX xgimi.hardware.gmpf@1.0::IGmpf2 55 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
   = [0, 0, 1]
 C struct getGameModeProp()
   TX xgimi.hardware.gmpf@1.0::IGmpf2 55 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2
-  ! ReplyException: reply of 55: java.lang.IllegalStateException: 55 returned false
+  ! ReplyException: reply of 55 getGameModeProp: java.lang.IllegalStateException: 55 returned false
 C struct getMultiPointWb(50)
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:50
   = [10, 20, 30]
 C struct getMultiPointWb(50)
   TX xgimi.hardware.gmpf@1.0::IGmpf2 281 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:50
-  ! ReplyException: reply of 281: java.lang.IllegalStateException: 281 struct 40,10,20,30 for 50
+  ! ReplyException: reply of 281 getOneOfMultiPointWB: java.lang.IllegalStateException: 281 struct 40,10,20,30 for 50
 C struct setMultiPointWb(50,10,20,30)
   TX xgimi.hardware.gmpf@1.0::IGmpf2 282 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:50 blob:320000000a000000140000001e000000
   = true
@@ -21701,10 +22733,10 @@ C struct getHsyColorModel(HUE)
   = [50, 40, 30, 20, 10, 0, 100]
 C struct getHsyColorModel(HUE)
   TX xgimi.hardware.gmpf@1.0::IGmpf2 324 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 i32:0
-  ! ReplyException: reply of 324: java.lang.IllegalStateException: 324 value 101 at 6
+  ! ReplyException: reply of 324 getHsyColorModel: java.lang.IllegalStateException: 324 value 101 at 6
 C struct getHsyColorModel(HUE)
   TX xgimi.hardware.gmpf@1.0::IGmpf2 324 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf2 i32:0 i32:0
-  ! ReplyException: reply of 324: java.util.NoSuchElementException: buffer of 2, expected 7
+  ! ReplyException: reply of 324 getHsyColorModel: java.util.NoSuchElementException: buffer of 2, expected 7
 C struct getHdmiInfo()
   TX xgimi.hardware.gmpf@1.0::IGmpf 662 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 3840x2160p@59.9 hdmi raw=000f0000700800000001000066170000
@@ -21716,7 +22748,7 @@ C struct getOutputTimingInfo()
   = user=4 out=1920x1080@120 timing=4
 C struct getOutputTimingInfo()
   TX xgimi.hardware.gmpf@1.0::IGmpf 157 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
-  ! ReplyException: reply of 157: java.lang.IllegalStateException: 157 returned false
+  ! ReplyException: reply of 157 getOutputTimingInfo: java.lang.IllegalStateException: 157 returned false
 C struct getKeystonePoints()
   TX xgimi.hardware.gmpf@1.0::IGmpf 186 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i8:0
   = KstPoint{TL 0,0 TR 3839,0 BR 3839,2159 BL 0,2159}

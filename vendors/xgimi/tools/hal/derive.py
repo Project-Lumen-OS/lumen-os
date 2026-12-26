@@ -16,6 +16,9 @@ vendors/<v>/<axis>/<f>/hal/), tab separated, '#' comments:
   stock<TAB>IFACE<TAB>STOCK<TAB>PROXY       a stock table of this model (several per interface: every firmware the
                                             table serves; a method must have one code and one argument list in all)
   java<TAB>APP<TAB>PATH                     the generated HalCodes class of this table (as in codes.tsv)
+  own<TAB>IFACE<TAB>NAME<TAB>METHOD<TAB>ARGS<TAB>KIND<TAB>OP<TAB>EVIDENCE<TAB>VALUES   a call that this model has and the
+                                            reference app does not send: the columns of codes.tsv, its code out of the stock
+                                            tables by its name, and OP, the GmpfOp of its row in the map
   map<TAB>SRC<TAB>DEST                      the shared GmpfCodes map SRC (OpCodes.java: GmpfOp -> HalCodes NAME) as DEST
                                             for this table: rows of methods the model lacks are left out
   menu<TAB>DEST<TAB>PARENT                  the menu layer DEST (tools/apps/app menu) on PARENT: every row of
@@ -62,7 +65,7 @@ def specs(root):
 
 
 def read_spec(path):
-    s = {"calls": None, "ref": {}, "stock": [], "java": [], "map": [], "menu": []}
+    s = {"calls": None, "ref": {}, "stock": [], "java": [], "own": [], "map": [], "menu": []}
     for n, line in enumerate(open(path, encoding="utf-8").read().split("\n"), 1):
         if not line or line.startswith("#"):
             continue
@@ -75,6 +78,8 @@ def read_spec(path):
             s["stock"].append((f[1], f[2], f[3]))
         elif f[0] == "java" and len(f) == 3:
             s["java"].append((f[1], f[2]))
+        elif f[0] == "own" and len(f) == 9:
+            s["own"].append(f[1:])
         elif f[0] == "map" and len(f) == 3:
             s["map"].append((f[1], f[2]))
         elif f[0] == "menu" and len(f) == 3:
@@ -153,6 +158,15 @@ def derive(root, label, spec_path):
             code = codes.pop()
             src = "stock %s by name (%s %d)" % (" + ".join(t for t, _ in tgt[r["iface"]]), s["calls"], r["code"])
             rows.append((r, str(code), src))
+    for iface, name, method, args, kind, op, why, values in s["own"]:
+        codes = {st.get(method, (None, ""))[0] for _, st in tgt.get(iface, [])}
+        if any(r["name"] == name for r in calls["rows"]):
+            errs.append("%s: %s has it, so it is no own call" % (name, s["calls"]))
+        elif None in codes or len(codes) != 1:
+            errs.append("%s: %s has codes %s in the stock tables of this table" % (name, method, sorted(codes, key=str)))
+        else:
+            row = {"iface": iface, "name": name, "method": method, "args": args, "kind": kind, "apps": [ref_app], "values": values}
+            rows.append((row, str(codes.pop()), "stock %s by name; %s" % (" + ".join(t for t, _ in tgt[iface]), why)))
     if errs:
         raise DeriveError("%s:\n  %s" % (spec_path, "\n  ".join(errs)))
     rel_spec = os.path.relpath(spec_path, root)
@@ -176,7 +190,7 @@ def derive(root, label, spec_path):
     gone = {r["name"] for r in absent}
     maps = {}
     for src, dest in s["map"]:
-        maps[os.path.join(root, dest)] = map_copy(root, src, kept, gone, rel_spec)
+        maps[os.path.join(root, dest)] = map_copy(root, src, kept, gone, [(o[5], o[1]) for o in s["own"]], rel_spec)
     for dest, parent in s["menu"]:
         maps[os.path.join(root, dest)] = menu_layer(root, parent, {(r["iface"], r["method"]) for r in absent}, rel_spec)
     return table, maps
@@ -237,9 +251,10 @@ def direct_uses(root, calls, gone, maps):
     return out
 
 
-def map_copy(root, src, kept, gone, rel_spec):
-    """SRC without the .put rows of absent NAMEs (the statement end moves to the row before) and without its licence
-    header: the generated mark is the first line, the header goes on top when the copy is written."""
+def map_copy(root, src, kept, gone, own, rel_spec):
+    """SRC without the .put rows of absent NAMEs (the statement end moves to the row before), with those of the [own] calls at the end
+    of the map of their interface, and without its licence header: the generated mark is the first line, the header goes on top when
+    the copy is written."""
     lines = licences.unheaded(open(os.path.join(root, src), encoding="utf-8").read()).split("\n")
     out, unknown = [], []
     for line in lines:
@@ -258,6 +273,11 @@ def map_copy(root, src, kept, gone, rel_spec):
         if name not in kept:
             unknown.append(name)
         out.append(line)
+    for op, name in own:                                      # behind the last row of its interface, which ends the statement
+        j = max(i for i, x in enumerate(out) if PUT.match(x) and PUT.match(x).group(2).startswith(name.split("_")[0] + "_"))
+        end = PUT.match(out[j]).group(3)
+        out[j] = out[j][:-1] if end else out[j]
+        out.insert(j + 1, "%s.put(%s, HalCodes.%s)%s" % (out[j][:len(out[j]) - len(out[j].lstrip())], op, name, end))
     if unknown:
         raise DeriveError("%s names %s, not rows of the reference table" % (src, " ".join(unknown)))
     head = "// GENERATED by vendors/xgimi/tools/hal/gen_codes.py from %s and %s (vendors/xgimi/tools/hal/derive.py): do not edit." % (src, rel_spec)

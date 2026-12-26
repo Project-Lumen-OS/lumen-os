@@ -112,6 +112,21 @@ public interface GmpfWire<K> {
         throw new UnsupportedOperationException(name(k) + ": no string reply on this transport");
     }
 
+    /** One string argument, a boolean reply (setCustomized3DLut). */
+    default boolean strRetBool(K k, String s) throws RemoteException {
+        throw new UnsupportedOperationException(name(k) + ": no string write on this transport");
+    }
+
+    /** No argument, a double reply (getVibrantHDRXCoeff). */
+    default double retF64(K k) throws RemoteException {
+        throw new UnsupportedOperationException(name(k) + ": no double read on this transport");
+    }
+
+    /** One double argument, a boolean reply (setVibrantHDRXCoeff). */
+    default boolean f64RetBool(K k, double v) throws RemoteException {
+        throw new UnsupportedOperationException(name(k) + ": no double write on this transport");
+    }
+
     /** One int argument, a returned parcelable of {@code n} int words (HB getHdmiHwConfig). */
     default int[] i32RetObject(K k, int a, int n) throws RemoteException {
         throw new UnsupportedOperationException(name(k) + ": no parcelable read on this transport");

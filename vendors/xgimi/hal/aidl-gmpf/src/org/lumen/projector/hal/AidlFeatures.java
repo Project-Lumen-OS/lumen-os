@@ -116,9 +116,11 @@ public final class AidlFeatures {
         KEYSTONE_RESET(State.ON, null),
         /** Manual focus: S0 (d) shows the stock HB sends 17 / 0 / 1 / 2 as the Z9X (15 is the Hall calibration). */
         MANUAL_FOCUS(State.ON, null),
-        /** Picture modes, MEMC, basic picture, gamma, WB 2 / 11 point, HSY, gamut, dynamic contrast / black, local
+        /** Picture modes, MEMC, basic picture, gamma, WB 2 / 11 point, HSY, gamut, dynamic contrast, local
          *  contrast, noise reduction, HDR tone mapping, reset: tree image_*. */
         PICTURE(State.ON, null),
+        /** Dynamic black: image_dynamic_black_bit_enhancement on dapengse, dapenghm and dapengfhm; mengqinpro (G0147) has no such node. */
+        DYNAMIC_BLACK(State.ON, null),
         /**
          * Colour temperature: image_mode_4_color_temp_dapengse, lumens mode 0 Standard / 16 Movie (picture.json map;
          * BrightnessViewModel.java:1655-1660, BrightnessRepository.choiceLedMode). AREA picture 2026-10-30.
@@ -211,7 +213,7 @@ public final class AidlFeatures {
      * support_custom_picture_mode=false) and the colour temperature list (dapengse 0 Standard / 16 Movie,
      * dapengfhm 16 Movie / 17 Balance: Lumen's 0 is not in the G0148 list, and the vendor stores it).
      */
-    static final F[] MODEL_SENSITIVE = {F.BOOST, F.CUSTOM_PICTURE_MODE, F.COLOR_TEMP, F.ANTI_RBE};
+    static final F[] MODEL_SENSITIVE = {F.BOOST, F.CUSTOM_PICTURE_MODE, F.COLOR_TEMP, F.ANTI_RBE, F.DYNAMIC_BLACK};
 
     private static volatile java.util.Map<String, F[]> sRows = java.util.Collections.emptyMap();
 

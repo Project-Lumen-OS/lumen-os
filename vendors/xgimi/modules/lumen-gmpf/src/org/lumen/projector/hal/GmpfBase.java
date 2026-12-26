@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.aipq.DolbyScreen;
 import org.lumen.hal.gmpf.GmpfCaller;
 import org.lumen.hal.gmpf.GmpfCodes;
 import org.lumen.hal.gmpf.GmpfGate;
@@ -30,7 +31,7 @@ import org.lumen.hal.gmpf.utils.ReadBudget;
  * RemoteException = not delivered or vendor dead; ReplyException = delivered with a bad reply, never repeat one-shot
  * calls. Method comments name the stock method.
  */
-public abstract class GmpfBase<K> extends GmpfCaller<K> {
+public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyScreen.Port {
     static final String TAG = "LumenGmpf";
 
     /** EDID of the current HDMI input (stock GmTvManager): 0 = 1.4, 1 = 2.0, 2 = auto, 3 = the enhanced 2.1 style. */
@@ -565,6 +566,16 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> {
     // ------------------------------------------------------------------ signal panel reads (lumen-signal)
     /** HB TV 75 getDolbyVisionPicMode(): 0 bright, 1 dark (stock image_mode_picture_dolby_bright / _soft). */
     public int getDolbyVisionPicMode() throws RemoteException { return wire.retI32(key(GET_DOLBY_VISION_PIC_MODE)); }
+
+    /** getDolbyVisionTmaxSize(): the inches of the screen that Dolby Vision is drawn for. */
+    @Override public int dvSize() throws RemoteException { return wire.retI32(key(GET_DOLBY_VISION_TMAX_SIZE)); }
+    /** getDolbyVisionTmaxGain(): its gain times ten. */
+    @Override public int dvGain() throws RemoteException { return wire.retI32(key(GET_DOLBY_VISION_TMAX_GAIN)); }
+    /** setDolbyVisionTmax(gain, size), both of the lists of the stock. */
+    @Override public boolean dvSet(int gain, int size) throws RemoteException {
+        if (!DolbyScreen.isGain(gain) || !DolbyScreen.isSize(size)) throw new IllegalArgumentException("Dolby Vision screen " + gain + " " + size);
+        return wire.i32I32RetBool(key(SET_DOLBY_VISION_TMAX), gain, size);
+    }
 
     /** HB TV 153 getHdmiHwConfig(port 1 | 2) -> {hwPortId, cecEnable, arcEnable, physicalAddr}. */
     public int[] getHdmiHwConfig(int hdmi) throws RemoteException {

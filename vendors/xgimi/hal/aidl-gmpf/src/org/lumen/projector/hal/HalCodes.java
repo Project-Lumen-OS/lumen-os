@@ -154,6 +154,7 @@ final class HalCodes {
     static final int TV_GET_DARK_BOOST_STATE = 150;             // getDarkBoostState  boolean(int, int)
     static final int TV_GET_DISPLAY_AREA = 151;                 // getDisplayArea  boolean(stDisplayArea)
     static final int TV_GET_HDMI_HW_CONFIG = 153;               // getHdmiHwConfig  stHdmiHwCfg(int)
+    static final int TV_TOGGLE_AUTO_MODE = 162;                 // toggleAutoMode  boolean(int, boolean)
     static final int TV_GET_EXT_DEC_INFO = 163;                 // getExtDecInfo  int(String)
     static final int TV_RESET_PICTURE_TO_DEFAULT = 164;         // ResetPictureToDefault  boolean(int, int, int)
     static final int TV_SET_ONE_OF_MULTI_POINT_WB = 165;        // setOneOfMultiPointWB  boolean(int, stOneOfMultiPointWB)

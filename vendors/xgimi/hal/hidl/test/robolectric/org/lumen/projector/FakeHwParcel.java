@@ -62,6 +62,8 @@ public class FakeHwParcel {
 
     @Implementation protected void writeFloat(float v) { values.add(v); }
 
+    @Implementation protected void writeDouble(double v) { values.add(v); }
+
     @Implementation protected void writeString(String v) { values.add(v); }
 
     @Implementation protected void writeStrongBinder(IHwBinder v) { values.add(v); }
@@ -100,6 +102,8 @@ public class FakeHwParcel {
     @Implementation protected int readInt32() { return number(); }
 
     @Implementation protected float readFloat() { return number(); }
+
+    @Implementation protected double readDouble() { return ((Number) values.remove()).doubleValue(); }
 
     @Implementation protected String readString() { return (String) values.remove(); }
 

@@ -117,6 +117,13 @@ final class HidlWire extends HidlCaller implements GmpfWire<HidlCode> {
     /** no argument, hidl_string reply (the proxy's callback string): IGmpf2 getLightUsageInfo. */
     @Override public String retString(HidlCode k) throws RemoteException { return send(k, request(), HwParcel::readString); }
 
+    /** hidl_string argument, bool reply: IGmpf2 setCustomized3DLut. */
+    @Override public boolean strRetBool(HidlCode k, String s) throws RemoteException { return send(k, request().str(s), RET_BOOL); }
+
+    /** The pair of the T10 alone: IGmpf2 getVibrantHDRXCoeff and setVibrantHDRXCoeff. */
+    @Override public double retF64(HidlCode k) throws RemoteException { return send(k, request(), HwParcel::readDouble); }
+    @Override public boolean f64RetBool(HidlCode k, double v) throws RemoteException { return send(k, request().f64(v), RET_BOOL); }
+
     /** u8 argument, float reply: IGmpf 439 getTemperatureFromSensor (W=writeUint8 R=readFloat). */
     @Override public float u8RetF32(HidlCode k, int v) throws RemoteException {
         return send(k, request().i8(v), HwParcel::readFloat);

@@ -7,6 +7,9 @@ import static org.lumen.hal.gmpf.utils.Args.oneOf;
 
 import android.os.RemoteException;
 
+import org.lumen.aipq.AutoSwitch;
+import org.lumen.aipq.DynamicBlack;
+import org.lumen.aipq.StyleFilter;
 import org.lumen.hal.gmpf.GmpfCaller;
 import org.lumen.hal.gmpf.GmpfCodes;
 import org.lumen.hal.gmpf.GmpfGate;
@@ -88,7 +91,7 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
 
     public boolean getAllmAutoSwitch() throws RemoteException { return wire.retBool(key(GET_ALLM_ENABLE_STATE)); }
     // ------------------------------------------------------------------ signal panel reads (lumen-signal)
-    /** getExtDecInfo keys: IMAX Enhanced and Filmmaker Mode content (1 = yes). Only these two are ever sent. */
+    /** getExtDecInfo keys: IMAX Enhanced and Filmmaker Mode content (1 = yes). Beside them only that of {@link #getAutoSwitch} is ever sent. */
     public static final String EXT_IMAX = "format&isimax", EXT_FILMMAKER = "format&isfmm";
 
     /** Z9X IGmpf2 271, HB TV 173 getAmdFreeSyncState(). */
@@ -100,6 +103,10 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
     /** Z9X IGmpf2 279, HB TV 163 getExtDecInfo(EXT_IMAX | EXT_FILMMAKER) -> 1 when the content has it. */
     public int getExtDecInfo(String what) throws RemoteException {
         if (!EXT_IMAX.equals(what) && !EXT_FILMMAKER.equals(what)) throw new IllegalArgumentException("ext dec key " + what);
+        return extDecInfo(what);
+    }
+
+    private int extDecInfo(String what) throws RemoteException {
         wire.ready();
         return wire.strRetI32(key(GET_EXT_DEC_INFO), what);
     }
@@ -287,6 +294,19 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
     /** Whether this projector has both AI contrast calls (a table row of the contrast hold; no vendor call). */
     public boolean hasAiContrast() { return has(GET_AI_CONTRAST_STATUS) && has(TOGGLE_AI_CONTRAST); }
 
+    /** getExtDecInfo of the switch: the vendor changes the picture mode by itself. */
+    public boolean getAutoSwitch() throws RemoteException { return extDecInfo(AutoSwitch.KEY) == AutoSwitch.ON; }
+    /** toggleAutoMode(0, on). */
+    public boolean setAutoSwitch(boolean on) throws RemoteException { return wire.i32BoolRetBool(key(TOGGLE_AUTO_MODE), WINDOW_MAIN, on); }
+
+    /** getCustomized3DLut(): the file of the style filter in use. */
+    public String getStyleFilter() throws RemoteException { return wire.retString(key(GET_CUSTOMIZED_3D_LUT)); }
+    /** setCustomized3DLut(the colours of the model itself), nothing else. */
+    public boolean clearStyleFilter(String model) throws RemoteException {
+        if (model == null || !model.matches("[A-Z][0-9]{4}")) throw new IllegalArgumentException("model " + model);
+        return wire.strRetBool(key(SET_CUSTOMIZED_3D_LUT), StyleFilter.original(model));
+    }
+
     // ------------------------------------------------------------------ professional picture settings (window 0, read back by the panel)
     /** getTvGammaLevel(0) -> 0..8 (gamma 1.8..2.6) or 10..17 (curves). */
     public int getGamma() throws RemoteException { return wire.i32RetI32(key(GET_TV_GAMMA_LEVEL), WINDOW_MAIN); }
@@ -315,7 +335,28 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> {
 
     /** getDynamicBlackType() == 1 ("dynamic black enhancement"). */
     public boolean getDynamicBlack() throws RemoteException { return wire.retI32(key(GET_DYNAMIC_BLACK_TYPE)) == ON; }
-    public boolean setDynamicBlack(boolean on) throws RemoteException { return wire.i32RetBool(key(SET_DYNAMIC_BLACK_TYPE), on ? ON : OFF); }
+    public boolean setDynamicBlack(boolean on) throws RemoteException {
+        gate(GmpfGate.DYNAMIC_BLACK, "setDynamicBlackType");
+        return wire.i32RetBool(key(SET_DYNAMIC_BLACK_TYPE), on ? ON : OFF);
+    }
+    /** Whether the stock of this projector gives its dynamic black levels: only then the two calls are in the table (no vendor call). */
+    public boolean hasDynamicBlackLevel() { return has(GET_DYNAMIC_BLACK_LEVEL) && has(SET_DYNAMIC_BLACK_LEVEL); }
+    /** getDynamicBlackLevel(): 0 after an Off of the stock, else 1 to 3. */
+    public int getDynamicBlackLevel() throws RemoteException { return wire.retI32(key(GET_DYNAMIC_BLACK_LEVEL)); }
+    /** setDynamicBlackLevel(1..3). */
+    public boolean setDynamicBlackLevel(int level) throws RemoteException {
+        if (!DynamicBlack.isLevel(level)) throw new IllegalArgumentException("dynamic black level " + level);
+        return wire.i32RetBool(key(SET_DYNAMIC_BLACK_LEVEL), level);
+    }
+    /** Whether this projector has both calls of the level tuning (no vendor call). */
+    public boolean hasBlackTuning() { return has(GET_VIBRANT_HDRX_COEFF) && has(SET_VIBRANT_HDRX_COEFF); }
+    /** getVibrantHDRXCoeff(): the level tuning of the dynamic black, -0.02 to 0.02. */
+    public double getBlackTuning() throws RemoteException { return wire.retF64(key(GET_VIBRANT_HDRX_COEFF)); }
+    /** setVibrantHDRXCoeff(value). */
+    public boolean setBlackTuning(double value) throws RemoteException {
+        if (!DynamicBlack.isVendor(value)) throw new IllegalArgumentException("black tuning " + value);
+        return wire.f64RetBool(key(SET_VIBRANT_HDRX_COEFF), value);
+    }
     /** Whether this projector has both dynamic black switch calls (a table row of the contrast hold; no vendor call). */
     public boolean hasDynamicBlack() { return has(GET_DYNAMIC_BLACK_TYPE) && has(SET_DYNAMIC_BLACK_TYPE); }
 

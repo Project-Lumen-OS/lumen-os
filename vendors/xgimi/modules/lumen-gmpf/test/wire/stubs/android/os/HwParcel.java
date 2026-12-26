@@ -19,6 +19,7 @@ public class HwParcel {
     public final void writeInt64(long v) { put("i64:" + v); }
     public final void writeBool(boolean v) { put("b:" + v); }
     public final void writeFloat(float v) { put("f:" + Float.floatToIntBits(v)); }
+    public final void writeDouble(double v) { put("d:" + v); }
     public final void writeString(String v) { put("s:" + v); }
     public final void writeStrongBinder(IHwBinder b) { Wire.lastBinder = b; put("binder:" + (b == null ? "null" : "cb")); }
     public final void writeBuffer(HwBlob b) { put("blob:" + b.hex()); }
@@ -37,6 +38,7 @@ public class HwParcel {
     public final int readInt32() { return Wire.nextInt(); }
     public final boolean readBool() { return Wire.nextInt() != 0; }
     public final float readFloat() { return Wire.nextFloat(); }
+    public final double readDouble() { return Wire.nextFloat(); }
     public final String readString() { Object o = Wire.next("str"); return String.valueOf(o); }
     public final ArrayList<String> readStringVector() { return new ArrayList<>(); }
     public final Object readNativeHandle() { return null; }
