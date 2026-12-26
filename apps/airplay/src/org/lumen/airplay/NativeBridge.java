@@ -1,5 +1,5 @@
 /*
- * LumenAirPlay - AirPlay receiver for the XGIMI Z9X.
+ * LumenAirPlay, the AirPlay receiver of Lumen OS.
  * Java side of libz9xairplay.so (jni/glue/z9x_jni.cpp). The natives are bound with
  * RegisterNatives in JNI_OnLoad: names and signatures here must match its table exactly,
  * otherwise System.loadLibrary fails.

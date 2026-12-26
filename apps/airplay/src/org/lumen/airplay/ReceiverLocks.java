@@ -46,12 +46,12 @@ final class ReceiverLocks {
     void holdSession() {
         try {
             if (cpu == null) {
-                cpu = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "z9x-airplay:session");
+                cpu = c.getSystemService(PowerManager.class).newWakeLock(PowerManager.PARTIAL_WAKE_LOCK, "lumen-airplay:session");
                 cpu.setReferenceCounted(false);
             }
             cpu.acquire(SESSION_MAX_MS);
             if (wifi == null) {
-                wifi = c.getSystemService(WifiManager.class).createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "z9x-airplay:session");
+                wifi = c.getSystemService(WifiManager.class).createWifiLock(WifiManager.WIFI_MODE_FULL_LOW_LATENCY, "lumen-airplay:session");
                 wifi.setReferenceCounted(false);
             }
             wifi.acquire();

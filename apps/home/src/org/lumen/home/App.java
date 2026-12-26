@@ -135,7 +135,7 @@ public final class App extends Application {
                 Thread t = new Thread(() -> {
                     Process.setThreadPriority(pri);
                     body.run();
-                }, "z9x-home-" + lane);
+                }, "lumen-home-" + lane);
                 t.setDaemon(true);
                 return t;
             });
