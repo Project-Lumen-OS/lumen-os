@@ -70,7 +70,7 @@ final class OutputRoles {
 
     private static boolean jackListed(AudioManager am) {
         for (AudioDeviceInfo d : am.getDevices(AudioManager.GET_DEVICES_OUTPUTS)) {
-            if (AutoOutput.pathOf(d.getType()) == MediaPath.WIRED) return true;
+            if (OutputDevice.WIRED.equals(OutputScan.kindOf(d.getType()))) return true;
         }
         return false;
     }

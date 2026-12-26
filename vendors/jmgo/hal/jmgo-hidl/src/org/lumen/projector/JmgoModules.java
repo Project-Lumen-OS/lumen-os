@@ -23,7 +23,7 @@ import java.util.List;
 
 /**
  * The parts of the projector app on the JMGO HIDL family: the shared ones that this stock has too (the overlay windows, the menu, the power
- * key with its menu and the sleep timer, the screensaver, the pairing of the remote, Lumen Core, what Android needs after a boot) and JMGO's own, the DLP light
+ * key with its menu and the sleep timer, the power-on sound, the screensaver, the pairing of the remote, Lumen Core, what Android needs after a boot) and JMGO's own, the DLP light
  * of the stock's sleep and wake ({@link DlpLight}). A part that JMGO's stock has and Lumen does not drive yet is not here.
  */
 final class JmgoModules implements ProjectorModules {
@@ -34,6 +34,7 @@ final class JmgoModules implements ProjectorModules {
         return Arrays.asList(
                 ModuleStep.of("OverlayHost", () -> OverlayHost.get(app)),
                 CommonSteps.menuKeys(app),
+                CommonSteps.bootSound(app),
                 ModuleStep.of("DlpLight", () -> DlpLight.get(app)),
                 // a light that Turn off screen has off stays the user's over a restart of the app
                 ModuleStep.of("JmgoLampOff", () -> JmgoLampOff.get(app)),

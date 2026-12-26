@@ -29,15 +29,14 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
-import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.testkit.FakeAudio;
 import org.lumen.testkit.FakeCec;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
-import org.robolectric.util.ReflectionHelpers;
 
 /** Where the sound goes, what the rows say and what HDMI-CEC is told: SoundOutput over Android's own rules (FakeAudio, FakeCec). */
 @RunWith(RobolectricTestRunner.class)
@@ -46,9 +45,14 @@ public final class SoundOutputTest {
     /** The projector of a test. */
     private static final class Unit implements SoundOutput.Adapter {
         Jack jack = Jack.SENSED;
+        boolean optical, onArc;
         long again;
 
         @Override public Jack jack() { return jack; }
+
+        @Override public boolean optical() { return optical; }
+
+        @Override public boolean formatOnArc() { return onArc; }
 
         @Override public long reapplyAfterMs() { return again; }
     }
@@ -66,15 +70,6 @@ public final class SoundOutputTest {
         cec = new FakeCec(app);
         audio.connect(TYPE_BUILTIN_SPEAKER, "", "speaker");
         audio.connect(TYPE_LINE_DIGITAL, "", "Spdif");          // the vendor policy lists it on every model
-    }
-
-    @After
-    public void noModel() { model(null, MediaPath.NONE); }
-
-    /** What PathSwitch knows: the model's chip table and the path the vendor confirmed. */
-    private static void model(ChipTable t, int confirmed) {
-        ReflectionHelpers.setStaticField(PathSwitch.class, "sTable", t);
-        ReflectionHelpers.setStaticField(PathSwitch.class, "sConfirmed", confirmed);
     }
 
     private SharedPreferences stored() {
@@ -195,7 +190,7 @@ public final class SoundOutputTest {
 
     @Test
     public void theOpticalJackPlaysOnlyAsTheChoice() {
-        model(ChipTable.parse("out 6 xgimi_pcm_volume - 1"), MediaPath.NONE);
+        unit.optical = true;
         cec.soundbar = false;
         start();
         assertThat(rows()).containsExactly(AUTO, SPEAKER, OPTICAL).inOrder();
@@ -332,7 +327,7 @@ public final class SoundOutputTest {
     @Test
     public void arcGetsTheFormatOnceWhenItComesBackUnderTheSound() {
         start();
-        model(null, MediaPath.ARC);
+        unit.onArc = true;
         AudioDeviceInfo arc = audio.connect(TYPE_HDMI_ARC, "", "arc");
         settle(0);
         audio.connect(TYPE_USB_DEVICE, "card=1", "DAC");

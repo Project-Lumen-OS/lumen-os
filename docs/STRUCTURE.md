@@ -29,7 +29,7 @@ In the root: `inputs.lock` lists the files that Git cannot hold, `android-sdk.lo
 
 Shared code asks for no maker and no model. It has an interface that the adapter implements, such as `AkHost` or `SleepPath`, and what a maker adds to a shared page its
 adapter installs when the app starts, as in `StockSystemPage`. A name that a vendor really has stands in one class: the property of the model code in `UnitModel` of `lumen-system`,
-the keys of the audio HAL in `HalSink` of `lumen-audio`.
+the keys of the audio HAL in `HalSink` of `xgimi-audio`.
 
 Some words of the code: the **stock** is the firmware of the maker. **gmpf** is the service of XGIMI for light, motors, picture and power, over HIDL or AIDL. **AK** is the
 auto keystone and **AF** the autofocus. **STR** is the deep sleep, suspend to RAM. **Live** is Lumen OS started from the stock without an installation.

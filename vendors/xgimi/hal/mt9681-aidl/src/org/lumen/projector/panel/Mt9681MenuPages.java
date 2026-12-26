@@ -4,8 +4,6 @@ package org.lumen.projector.panel;
 import android.content.Context;
 import android.util.Log;
 
-import org.lumen.audio.MediaPath;
-import org.lumen.audio.PathSwitch;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.cec.CecPage;
@@ -13,6 +11,8 @@ import org.lumen.projector.cec.Mt9681Cec;
 import org.lumen.projector.hal.SoundGmpf;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.ui.Page;
+import org.lumen.xgimi.audio.MediaPath;
+import org.lumen.xgimi.audio.PathSwitch;
 
 /**
  * The pages of an MT9681 projector that are shown inside the shared menu: HDMI-CEC (CecPage over the driver Mt9681Cec, its calls on the

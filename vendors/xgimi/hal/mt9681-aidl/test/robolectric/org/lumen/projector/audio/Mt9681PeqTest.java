@@ -11,14 +11,14 @@ import java.util.function.IntConsumer;
 
 import org.junit.After;
 import org.junit.Test;
-import org.lumen.audio.MediaPath;
-import org.lumen.audio.PathSwitch;
-import org.lumen.audio.VendorAudioEvents;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.Mt9681Unit;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.panel.MenuHost;
+import org.lumen.xgimi.audio.MediaPath;
+import org.lumen.xgimi.audio.PathSwitch;
+import org.lumen.xgimi.audio.VendorAudioEvents;
 import org.robolectric.util.ReflectionHelpers;
 
 /** The equalizer of an MT9681 projector: what the vendor gets when the user chooses a curve, and when it has changed its own sound. */

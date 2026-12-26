@@ -6,14 +6,14 @@ import android.media.AudioDeviceCallback;
 import android.media.AudioManager;
 import android.os.Handler;
 
-import org.lumen.audio.PathSwitch;
-import org.lumen.audio.VendorAudio;
-import org.lumen.audio.VendorCall;
-import org.lumen.audio.VendorOutput;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.xgimi.audio.PathSwitch;
+import org.lumen.xgimi.audio.VendorAudio;
+import org.lumen.xgimi.audio.VendorCall;
+import org.lumen.xgimi.audio.VendorOutput;
 
 /**
- * How the shared switch of the vendor's audio path and the split of the volume (apps/core/lumen-audio PathSwitch, StockVolume) reach this vendor: IGmAudioManager 2
+ * How the shared switch of the vendor's audio path and the split of the volume (vendors/xgimi/modules/xgimi-audio PathSwitch, StockVolume) reach this vendor: IGmAudioManager 2
  * setAudioOutput and 3 getAudioOutput on "lumen-hal". The volume steps of a model are its audio/chip_volume.tsv. The stock's libxgimiaudiopolicy.so sends the same
  * switch, the audio server of AOSP none.
  */

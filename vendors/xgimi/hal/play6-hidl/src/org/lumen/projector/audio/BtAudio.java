@@ -12,18 +12,18 @@ import android.os.Handler;
 import android.os.IBinder;
 import android.util.Log;
 
-import org.lumen.audio.PathSwitch;
-import org.lumen.audio.VendorAudio;
-import org.lumen.audio.VendorCall;
-import org.lumen.audio.VendorOutput;
 import org.lumen.projector.Hal;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Values;
+import org.lumen.xgimi.audio.PathSwitch;
+import org.lumen.xgimi.audio.VendorAudio;
+import org.lumen.xgimi.audio.VendorCall;
+import org.lumen.xgimi.audio.VendorOutput;
 
 import java.lang.reflect.Method;
 
 /**
- * The Play 6 side of the shared vendor audio path switch and volume split (apps/core/lumen-audio PathSwitch,
+ * The Play 6 side of the shared vendor audio path switch and volume split (vendors/xgimi/modules/xgimi-audio PathSwitch,
  * StockVolume; the model data is devices/g0058/audio/chip_volume.tsv: the Android 11 stock keys, every level
  * again after switch_end because the mt5889 HAL keeps no level per sink). Only how this model reaches its vendor
  * (IGmpf 59 / 60 on p6-hal) and one Play 6 fix:

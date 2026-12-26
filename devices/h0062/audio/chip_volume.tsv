@@ -1,4 +1,4 @@
-# Titan H0062 chip volume table (apps/core/lumen-audio ChipTable). Stock v1299 services.jar carries the same
+# Titan H0062 chip volume table (vendors/xgimi/modules/xgimi-audio ChipTable). Stock v1299 services.jar carries the same
 # setDspVolumesToHal keys as the X50 G0111 (spk / headphone / bluetooth with ;device= / usb / xgimi_pcm, 2026-11-15).
 # kind  type  key               device  path
 out     2     spk_volume        -       0     # builtin speaker, DEVICE_OUT_SPEAKER 0x2

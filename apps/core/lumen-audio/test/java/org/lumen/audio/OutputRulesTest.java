@@ -55,6 +55,20 @@ final class OutputRulesTest {
         assertThat(new Facts().with(USB, BT, WIRED, ARC).rows()).containsExactly(AUTO, SPEAKER, ARC, BT, WIRED, USB).inOrder();
     }
 
+    /** Android names ARC and SPDIF beside every other output, in any order. */
+    @Test
+    void ofARouteWithSeveralOutputsTheListenerHearsTheNearestOne() {
+        String[] nearest = {BT, WIRED, USB, ARC, SPEAKER, OPTICAL};
+        for (int i = 0; i < nearest.length; i++) {
+            for (int j = i; j < nearest.length; j++) {
+                assertWithMessage(nearest[i] + " and " + nearest[j]).that(OutputRules.heard(Arrays.asList(null, nearest[i], nearest[j]))).isEqualTo(nearest[i]);
+                assertWithMessage(nearest[j] + " and " + nearest[i]).that(OutputRules.heard(Arrays.asList(nearest[j], nearest[i], null))).isEqualTo(nearest[i]);
+            }
+        }
+        assertThat(OutputRules.heard(Arrays.asList(null, "HDMI"))).isNull();
+        assertThat(OutputRules.heard(new ArrayList<>())).isNull();
+    }
+
     @Test
     void theSoundbarStaysWhileArcIsAway() {
         // HB 2026-11-01 16:48:52: the panel read AudioManager in the gap before ARC came back and lost the soundbar

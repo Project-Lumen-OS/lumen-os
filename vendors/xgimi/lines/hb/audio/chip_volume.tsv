@@ -1,4 +1,4 @@
-# Z9X HB G0130 / G0148 chip volume table (apps/core/lumen-audio ChipTable). Stock G0130 services.jar AudioService
+# Z9X HB G0130 / G0148 chip volume table (vendors/xgimi/modules/xgimi-audio ChipTable). Stock G0130 services.jar AudioService
 # VolumeStreamState.setDspVolumesToHal (the same rows as the Z9X G0082) and the
 # libxgimiaudiopolicy threadInit path table.
 # kind  type  key               device  path

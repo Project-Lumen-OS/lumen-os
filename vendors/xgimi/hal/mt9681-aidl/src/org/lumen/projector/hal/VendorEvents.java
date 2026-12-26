@@ -4,9 +4,9 @@ package org.lumen.projector.hal;
 import android.os.RemoteException;
 import android.util.Log;
 
-import org.lumen.audio.VendorAudioRelay;
 import org.lumen.hdmi.TvEvents;
 import org.lumen.projector.audio.Mt9681Peq;
+import org.lumen.xgimi.audio.VendorAudioRelay;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;

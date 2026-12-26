@@ -22,7 +22,7 @@ ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
 # Bluetooth as stock (x50-parity-core): the stock vendor build.prop sets persist.bluetooth.disableabsvol=true (X50 G0111
-# line 184), the Z9X base's product build.prop false; true again here, so the HAL applies the index (lumen-audio BtVolume)
+# line 184), the Z9X base's product build.prop false; true again here, so the HAL applies the index (xgimi-audio StockVolume)
 +persist.bluetooth.disableabsvol=true
 ro.product.product.model=@NAME@
 +bluetooth.device.default_name=@NAME@

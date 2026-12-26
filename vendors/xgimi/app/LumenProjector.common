@@ -12,6 +12,8 @@ module    lumen-aipq
 module    lumen-hdmi
 # the voice assistant: the mic key, the capsule, its commands and its rows of the menu
 module    lumen-voice
+# the path of the vendor's sound and the volume that its chip keeps
+module    xgimi-audio
 # the remote of the XGIMI phone app
 module    xgimi-phone-remote
 # HDMI-CEC: the page, the vendor's wake flag, what the devices hear of the standby, and the stock defaults of every model

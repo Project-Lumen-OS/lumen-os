@@ -27,9 +27,9 @@ import java.io.InputStream;
  *    it there. The gate is 0 while the music is muted or at 0, written at process start, on a switch change and at
  *    every screen off, so the next power on follows the volume the projector was left at.
  *  - Wake from standby: stock plays its music on every wake too (XgimiBootMusic on the STR path). Here the
- *    persistent projector process plays the bytes on the music stream once the vendor path check after SCREEN_ON is
- *    done (PathSwitch, 3 s), so it sounds at the user's music level on the current output (StockVolume puts that level
- *    on the chip), never while muted or at 0 and never over an app that already plays.
+ *    persistent projector process plays the bytes on the music stream 3.5 s after SCREEN_ON, when an adapter has looked at
+ *    the vendor's path (XGIMI: 3 s), so it sounds at the user's music level on the current output, never while muted or at 0
+ *    and never over an app that already plays.
  *  - The switch {@link #PROP_SWITCH} is the menu row power.on_music (lumen-menu ModuleScreens), unset = on.
  * XGIMI's own music lives in its /system (libbootanimation XgimiBootMusic, bootpoweron.wav), which Lumen replaces, so
  * under Lumen the stock switch plays nothing. It is the SAME switch, though: where the adapter has it,
@@ -101,7 +101,7 @@ public final class BootSound {
         }
     }
 
-    /** Application.onCreate (through PathSwitch.install): screen on and off, the gate now. Idempotent, never throws. */
+    /** Application.onCreate: screen on and off, the gate now. Idempotent, never throws. */
     public static synchronized void install(Context ctx) {
         if (sApp != null) return;
         try {

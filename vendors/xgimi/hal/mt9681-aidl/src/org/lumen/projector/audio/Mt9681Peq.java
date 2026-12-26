@@ -5,11 +5,11 @@ import android.content.Context;
 import android.os.SystemClock;
 import android.util.Log;
 
-import org.lumen.audio.MediaPath;
-import org.lumen.audio.PathSwitch;
-import org.lumen.audio.VendorAudioEvents;
 import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.panel.SoundState;
+import org.lumen.xgimi.audio.MediaPath;
+import org.lumen.xgimi.audio.PathSwitch;
+import org.lumen.xgimi.audio.VendorAudioEvents;
 
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;

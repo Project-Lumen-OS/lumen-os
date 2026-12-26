@@ -16,10 +16,10 @@ import java.util.function.IntConsumer;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.lumen.audio.MediaPath;
-import org.lumen.audio.PathSwitch;
 import org.lumen.projector.audio.AiSoundEngine;
 import org.lumen.projector.audio.VendorSoundWatch;
+import org.lumen.xgimi.audio.MediaPath;
+import org.lumen.xgimi.audio.PathSwitch;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowProcess;
 import org.robolectric.shadows.ShadowSystemClock;

@@ -10,7 +10,9 @@ import static org.lumen.audio.OutputDevice.USB;
 import static org.lumen.audio.OutputDevice.WIRED;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collection;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -34,8 +36,25 @@ public final class OutputRules {
      */
     static final long SETTLE_MS = 5_000;
     private static final String[] KINDS = {AUTO, SPEAKER, OPTICAL, ARC, BT, WIRED, USB};
+    /**
+     * Which output the listener hears when one media route names several: what they wear or plugged in, then the soundbar, then
+     * the projector itself. The optical jack last: the audio policies list it as attached without a plug, so it counts only when
+     * the route is it alone.
+     *
+     * Why not the order of the route: AOSP 14 adds an available HDMI ARC / eARC and SPDIF to every media route (enginedefault
+     * Engine.cpp, STRATEGY_MEDIA, "ARC, SPDIF and AUX_LINE can co-exist with others"), and getDevicesForAttributes returns it
+     * ordered by pointer (managerdefinitions DeviceDescriptor.h). With a soundbar on ARC the route of connected headphones is
+     * {bt_a2dp, hdmi_arc} in any order: the first entry said ARC, and the headphones showed connected and stayed silent.
+     */
+    public static final List<String> HEARD = Collections.unmodifiableList(Arrays.asList(BT, WIRED, USB, ARC, SPEAKER, OPTICAL));
 
     private OutputRules() {}
+
+    /** What the listener hears of the outputs of one route ({@link #HEARD}), null when none of them is known. */
+    static String heard(Collection<String> route) {
+        for (String k : HEARD) if (route.contains(k)) return k;
+        return null;
+    }
 
     /** The stored choice, Auto when there is none or this projector does not have that output. */
     static String kind(String stored, Jack jack, boolean optical) {

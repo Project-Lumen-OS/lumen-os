@@ -17,14 +17,14 @@ import java.util.function.IntConsumer;
 
 import org.junit.Before;
 import org.junit.Test;
-import org.lumen.audio.MediaPath;
-import org.lumen.audio.PathSwitch;
 import org.lumen.projector.audio.GmpfPeq;
 import org.lumen.projector.audio.HidlPeq;
 import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.audio.PeqProfile;
 import org.lumen.projector.audio.VendorSoundWatch;
 import org.lumen.system.OldImage;
+import org.lumen.xgimi.audio.MediaPath;
+import org.lumen.xgimi.audio.PathSwitch;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowApplication;
 import org.robolectric.shadows.ShadowProcess;

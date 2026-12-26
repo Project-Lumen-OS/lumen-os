@@ -24,8 +24,8 @@ import java.util.List;
  * Stock switched in the XGIMI service (GimiAudioService.setAudioDeviceOn: AudioSystem.setForceUse(FOR_MEDIA, c) with
  * XGIMI-only values for ARC, SPDIF and USB, which only XGIMI's patched audioserver accepts). Lumen uses the way of AOSP 14,
  * AudioManager.setPreferredDeviceForStrategy(media strategy, device) (MODIFY_AUDIO_ROUTING). An available preferred device
- * wins over every other rule of the engine, so the media route changes, and the path switch (PathSwitch) and the volume split
- * (StockVolume) follow it: the HDMI input plays there too.
+ * wins over every other rule of the engine, so the media route changes, and what the adapter tells the vendor's audio follows
+ * it: the HDMI input plays there too.
  *
  * Auto is the stock rule of the output connected last ({@link AutoOutput}), made the preferred device like a choice. Bluetooth
  * and USB are kinds, as on stock: the chosen address first, else the first connected device. A chosen output that is away leaves
@@ -54,6 +54,15 @@ public final class SoundOutput {
         }
 
         default Jack jack() { return Jack.SENSED; }
+
+        /** The projector has an optical jack. It senses no plug, so its row is always there. */
+        default boolean optical() { return false; }
+
+        /**
+         * ARC came and has not got the format yet: it goes out now. An adapter that tells the vendor about every new output sends
+         * it there ({@link SoundOutput#resendFormat}) and says true only while the sound is on ARC already.
+         */
+        default boolean formatOnArc() { return true; }
 
         /** The vendor reports the eARC link now. */
         default boolean earcLinked() { return false; }
@@ -86,10 +95,7 @@ public final class SoundOutput {
     }
 
     // ------------------------------------------------------------------ the process
-    /**
-     * The start of the projector app's process, after PathSwitch.install: its chip table says whether the model has the
-     * optical jack. Idempotent, never throws.
-     */
+    /** The start of the projector app's process, after the adapter can answer {@link Adapter#optical}. Idempotent, never throws. */
     public static synchronized void install(Context ctx, Adapter unit) {
         if (sOne != null) return;
         try {
@@ -133,6 +139,12 @@ public final class SoundOutput {
     static boolean earcLinked() {
         SoundOutput o = one();
         return o != null && o.unit.earcLinked();
+    }
+
+    /** The projector has an optical jack. */
+    static boolean opticalJack() {
+        SoundOutput o = one();
+        return o != null && o.unit.optical();
     }
 
     /** The vendor reset its digital output (a path switch, the eARC link): the format goes to the HAL again. */
@@ -181,7 +193,7 @@ public final class SoundOutput {
         OutputDevice.Scan scan = OutputScan.now(app);
         if (scan.soundbar || scan.find(OutputDevice.ARC, null) != null) soundbarSeen = true;
         boolean settling = choseAt > 0 && SystemClock.uptimeMillis() - choseAt < OutputRules.SETTLE_MS;
-        return OutputRules.state(scan, chosen(), prefs().getString(KEY_ADDR, ""), settling, soundbarSeen, unit.jack(), optical(),
+        return OutputRules.state(scan, chosen(), prefs().getString(KEY_ADDR, ""), settling, soundbarSeen, unit.jack(), unit.optical(),
                 format());
     }
 
@@ -208,17 +220,12 @@ public final class SoundOutput {
 
     /** The stored choice, Auto when there is none. */
     private String chosen() {
-        return OutputRules.kind(prefs().getString(KEY_KIND, null), unit.jack(), optical());
+        return OutputRules.kind(prefs().getString(KEY_KIND, null), unit.jack(), unit.optical());
     }
 
     private String format() {
         String f = OutputRules.format(prefs().getString(KEY_FORMAT, null));
         return f == null ? OutputRules.PCM : f;
-    }
-
-    /** This model has the optical jack: its chip table maps SPDIF to the stock path 1 (stock audio.ini spdif_jack_type 1). */
-    private static boolean optical() {
-        return PathSwitch.pathOf(AudioDeviceInfo.TYPE_LINE_DIGITAL) == MediaPath.OPTICAL;
     }
 
     private SharedPreferences prefs() {
@@ -277,7 +284,7 @@ public final class SoundOutput {
     private void arcFormat() {
         boolean arc = find(app.getSystemService(AudioManager.class), OutputDevice.ARC, "") != null;
         if (arc) soundbarSeen = true;
-        if (arc && !arcSeen && MediaPath.formatOnArc(PathSwitch.confirmed(), formatSinceArc)) sendFormat("ARC connected");
+        if (arc && !arcSeen && !formatSinceArc && unit.formatOnArc()) sendFormat("ARC connected");
         if (!arc) formatSinceArc = false;
         arcSeen = arc;
     }

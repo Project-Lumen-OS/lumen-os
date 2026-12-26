@@ -11,7 +11,6 @@ import org.lumen.about.AboutProvider;
 import org.lumen.about.UsageHours;
 import org.lumen.audio.Jack;
 import org.lumen.audio.SoundOutput;
-import org.lumen.audio.VendorAudioRelay;
 import org.lumen.hdmi.HdmiAudio;
 import org.lumen.hdmi.HdmiRelink;
 import org.lumen.hdmi.InputWindow;
@@ -20,8 +19,8 @@ import org.lumen.hdmi.TvEvents;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.audio.AiSoundEngine;
 import org.lumen.projector.audio.AudioPathReporter;
-import org.lumen.projector.audio.VendorSoundWatch;
 import org.lumen.projector.audio.MuteFixer;
+import org.lumen.projector.audio.VendorSoundWatch;
 import org.lumen.projector.cec.CecPolicy;
 import org.lumen.projector.cec.CecStockDefaults;
 import org.lumen.projector.cec.CecVendorWake;
@@ -70,6 +69,8 @@ import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
 import org.lumen.system.UnitModel;
 import org.lumen.voice.Assistant;
+import org.lumen.xgimi.audio.PathSwitch;
+import org.lumen.xgimi.audio.VendorAudioRelay;
 import org.lumen.xgimi.phone.PhoneRemote;
 
 import java.util.ArrayList;
@@ -109,6 +110,7 @@ final class GmpfModules implements ProjectorModules {
         s.add(ModuleStep.of("AudioPathReporter", () -> AudioPathReporter.install(app)));
         // after the path switch
         s.add(ModuleStep.of("SoundOutput", () -> SoundOutput.install(app, sound(app))));
+        s.add(CommonSteps.bootSound(app));
         // the equalizer of the built-in speaker where the family has one, then the AI sound (61(3) + 63 per app)
         s.add(ModuleStep.of("equalizer", () -> Family.installEqualizer(app)));
         s.add(ModuleStep.of("AiSoundEngine", () -> AiSoundEngine.install(app)));
@@ -296,6 +298,10 @@ final class GmpfModules implements ProjectorModules {
             }
 
             @Override public Jack jack() { return Family.hasJack() ? super.jack() : Jack.NONE; }
+
+            @Override public boolean optical() { return PathSwitch.opticalJack(); }
+
+            @Override public boolean formatOnArc() { return PathSwitch.onArc(); }
 
             @Override public boolean earcLinked() { return EarcLink.linked(); }
         };

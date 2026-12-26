@@ -1,21 +1,21 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.audio;
 
-import org.lumen.projector.Family;
 import android.content.Context;
 import android.media.AudioDeviceCallback;
 import android.os.Handler;
+import org.lumen.projector.Family;
 
-import org.lumen.audio.PathSwitch;
-import org.lumen.audio.VendorAudio;
-import org.lumen.audio.VendorCall;
-import org.lumen.audio.VendorOutput;
 import org.lumen.projector.Hal;
 import org.lumen.projector.hal.AudioPath;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.xgimi.audio.PathSwitch;
+import org.lumen.xgimi.audio.VendorAudio;
+import org.lumen.xgimi.audio.VendorCall;
+import org.lumen.xgimi.audio.VendorOutput;
 
 /**
- * The Z9X side of the shared vendor audio path switch and volume split (apps/core/lumen-audio PathSwitch, StockVolume;
+ * The Z9X side of the shared vendor audio path switch and volume split (vendors/xgimi/modules/xgimi-audio PathSwitch, StockVolume;
  * the model data is vendors/xgimi/lines/z9x/audio/chip_volume.tsv). Only how this model reaches its vendor:
  *  - 59 setAudioOutput / 60 getAudioOutput on the "lumen-hal" thread (Hal), after the boot handshake (237);
  *  - the audio device callback as the family registers it (Family.registerAudioDevices: on the Z9X only while the

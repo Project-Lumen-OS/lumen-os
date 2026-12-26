@@ -1,4 +1,4 @@
-# Play 6 G0058 chip volume table (apps/core/lumen-audio ChipTable). Stock V1.7.116 (Android 11) services.jar AudioService
+# Play 6 G0058 chip volume table (vendors/xgimi/modules/xgimi-audio ChipTable). Stock V1.7.116 (Android 11) services.jar AudioService
 # VolumeStreamState.setDspVolumesForHal (no ";device=" on bluetooth_volume), the
 # constructor's sets (527-528: fixed DGTL dock 0x1000, ANLG dock 0x800, AUX_LINE; full empty) and the
 # libxgimiaudiopolicy threadInit path table (switch_start / switch_end strings in the V1.7.116 library).

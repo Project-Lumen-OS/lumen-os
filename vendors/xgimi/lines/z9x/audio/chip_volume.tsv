@@ -1,6 +1,6 @@
-# Z9X G0082 chip volume table (apps/core/lumen-audio ChipTable). Stock V6.15.62 services.jar AudioService
+# Z9X G0082 chip volume table (vendors/xgimi/modules/xgimi-audio ChipTable). Stock V6.15.62 services.jar AudioService
 # VolumeStreamState.setDspVolumesToHal (the same on V6.15.19 / V6.15.58), the constructor's
-# fixed / full volume sets (787-790: full empty, ARC stays AOSP full volume, see the lumen-audio README) and the
+# fixed / full volume sets (787-790: full empty, ARC stays AOSP full volume, see the xgimi-audio README) and the
 # libxgimiaudiopolicy threadInit path table.
 # kind  type  key               device  path
 out     2     spk_volume        -       0     # builtin speaker, DEVICE_OUT_SPEAKER 0x2

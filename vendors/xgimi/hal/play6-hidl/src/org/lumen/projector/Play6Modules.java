@@ -61,6 +61,7 @@ import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
 import org.lumen.stats.StatsJob;
 import org.lumen.voice.Assistant;
+import org.lumen.xgimi.audio.PathSwitch;
 import org.lumen.xgimi.phone.PhoneRemote;
 
 import java.util.ArrayList;
@@ -197,8 +198,11 @@ public final class Play6Modules implements ProjectorModules {
         s.add(ModuleStep.of("BtAudio", () -> BtAudio.install(app)));
         // after the path switch
         s.add(ModuleStep.of("SoundOutput", () -> SoundOutput.install(app, new ProfileSound(app) {
+            @Override public boolean formatOnArc() { return PathSwitch.onArc(); }
+
             @Override public long reapplyAfterMs() { return 30_000; }
         })));
+        s.add(CommonSteps.bootSound(app));
         s.add(ModuleStep.of("EyeGuard", () -> EyeGuard.install(app)));
         // connected and SCREEN_ON hooks: IGmpf 698 follows the HDMI sessions of tvinput
         s.add(ModuleStep.of("Play6Hdmi", () -> Play6Hdmi.install(app)));

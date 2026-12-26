@@ -21,7 +21,7 @@ public final class EventsGmpf extends Gmpf {
 
     /**
      * GmAudioManager 1 setAudioCallback(cb), the stock XgimiServices registerAudioEvent (GmAudioManagerWrapper ->
-     * GmAudioManagerService.setAudioCallback): the events go to sink (lumen-audio VendorAudioRelay). Once per vendor
+     * GmAudioManagerService.setAudioCallback): the events go to sink (xgimi-audio VendorAudioRelay). Once per vendor
      * binder.
      */
     boolean audioCallbackSet(EventSink sink) throws RemoteException {

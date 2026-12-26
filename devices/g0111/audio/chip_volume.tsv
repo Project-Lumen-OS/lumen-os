@@ -1,4 +1,4 @@
-# X50 Ultra G0111 chip volume table (apps/core/lumen-audio ChipTable). Stock services.jar AudioService
+# X50 Ultra G0111 chip volume table (vendors/xgimi/modules/xgimi-audio ChipTable). Stock services.jar AudioService
 # VolumeStreamState.setDspVolumes / setDspVolumesToHal (the Z9X rows; its sys.audio.swvol_active
 # software branch is unused: no stock file sets that property) and the libxgimiaudiopolicy threadInit path table.
 # kind  type  key               device  path

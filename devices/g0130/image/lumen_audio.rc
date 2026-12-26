@@ -4,9 +4,8 @@
 #
 # No click volume file: the stock HB engine file gives the 'system' group (key clicks) FULL_SCALE_VOLUME_CURVE, as
 # every XGIMI stock does, because stock keeps Android at 0 dB and its DSP follows the volume index. Lumen does the
-# same (apps/core/lumen-audio StockVolume / DspOwned: every stream at the top index on each output with a chip key),
-# so a curve copy there changed nothing; the Z9X dropped its copy on 2026-11-15, this HB copy followed
-# (apps/core/lumen-audio ChipVolumeTest: no init file binds a file over the vendor engine volume file).
+# same (vendors/xgimi/modules/xgimi-audio StockVolume / DspOwned: every stream at the top index on each output with a chip key),
+# so a curve copy there would change nothing.
 #
 # t7: the audio policy. The HB vendor /vendor/etc/audio_policy_configuration.xml (sha256 d4783b3e...d077)
 # declares a devicePort of the XGIMI-only type AUDIO_DEVICE_OUT_USB_SUB ("XGIMI SUB Out"). The AOSP 14 parser rejects

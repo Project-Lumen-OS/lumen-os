@@ -84,7 +84,7 @@ tasks.named<Test>("test") {
 
 // the tables of a made-up unit, the sound system of Android, the models with their menus in the window, and the vendor under them as a test plays it
 tasks.named<JavaCompile>("compileRobolectricTestJava") {
-    source(tables, "java/org/lumen/projector/parts/irislight/LaserTables.java", lumen.core("lumen-audio").resolve("test/robolectric/org/lumen/audio/FakeAudio.java"),
+    source(tables, "java/org/lumen/projector/parts/irislight/LaserTables.java",
         *listOf("gmpf/test/vendor/org/lumen/projector/LiveMenu.java", "gmpf/test/vendor/org/lumen/projector/Vendor.java", "aidl-gmpf/test/services/org/lumen/projector/FakeServices.java")
             .map { lumen.moduleDir.resolveSibling(it) }.toTypedArray())
 }

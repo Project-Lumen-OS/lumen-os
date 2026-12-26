@@ -6,8 +6,6 @@ import android.provider.Settings;
 
 import org.junit.After;
 import org.junit.Before;
-import org.lumen.audio.MediaPath;
-import org.lumen.audio.PathSwitch;
 import org.lumen.menu.CustomModes;
 import org.lumen.menu.Model;
 import org.lumen.projector.GmpfFamily.Get;
@@ -16,6 +14,8 @@ import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GmpfGame;
 import org.lumen.projector.hal.GmpfBase;
 import org.lumen.projector.picture.ContrastHold;
+import org.lumen.xgimi.audio.MediaPath;
+import org.lumen.xgimi.audio.PathSwitch;
 import org.robolectric.shadows.ShadowLooper;
 import org.robolectric.util.ReflectionHelpers;
 

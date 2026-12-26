@@ -9,13 +9,13 @@ import java.util.List;
 
 import org.junit.After;
 import org.junit.Test;
-import org.lumen.audio.MediaPath;
 import org.lumen.hdmi.HdmiApp;
 import org.lumen.hdmi.SwitchBlank;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.audio.AudioPath;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.testkit.AppProcess;
+import org.lumen.xgimi.audio.MediaPath;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 

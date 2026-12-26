@@ -3,6 +3,7 @@ package org.lumen.projector.host;
 
 import android.content.Context;
 
+import org.lumen.audio.BootSound;
 import org.lumen.core.android.LumenCore;
 import org.lumen.projector.panel.ProjectorMenu;
 
@@ -12,6 +13,9 @@ public final class CommonSteps {
 
     /** The rows of the professional settings page as actions of the remote's keys. */
     public static ModuleStep menuKeys(Context app) { return ModuleStep.of("ProKeys", () -> ProjectorMenu.installKeys(app)); }
+
+    /** Lumen's power-on sound with its row of the menu: every image has both. */
+    public static ModuleStep bootSound(Context app) { return ModuleStep.of("BootSound", () -> BootSound.install(app)); }
 
     /** Lumen Core, the door of the Lumen Store modules: the values and the pages of the same menu. */
     public static ModuleStep lumenCore(Context app) {

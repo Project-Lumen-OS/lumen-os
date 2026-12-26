@@ -15,7 +15,6 @@ import org.lumen.about.AboutProvider;
 import org.lumen.about.UsageHours;
 import org.lumen.aipq.DolbyScreen;
 import org.lumen.audio.SoundOutput;
-import org.lumen.audio.VendorAudioRelay;
 import org.lumen.hdmi.HdmiAudio;
 import org.lumen.hdmi.HdmiRelink;
 import org.lumen.hdmi.InputWindow;
@@ -86,6 +85,8 @@ import org.lumen.signal.SignalPanel;
 import org.lumen.stats.StatsJob;
 import org.lumen.voice.Assistant;
 import org.lumen.wallcolor.WallColor;
+import org.lumen.xgimi.audio.PathSwitch;
+import org.lumen.xgimi.audio.VendorAudioRelay;
 import org.lumen.xgimi.phone.PhoneRemote;
 
 import java.util.ArrayList;
@@ -140,9 +141,14 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("AudioPath", () -> AudioPath.install(app)));
         // after the path switch
         s.add(ModuleStep.of("SoundOutput", () -> SoundOutput.install(app, new ProfileSound(app) {
+            @Override public boolean optical() { return PathSwitch.opticalJack(); }
+
+            @Override public boolean formatOnArc() { return PathSwitch.onArc(); }
+
             @Override public boolean earcLinked() { return EarcLink.linked(); }
         })));
         s.add(ModuleStep.of("Mt9681Peq", () -> Mt9681Peq.install(app)));
+        s.add(CommonSteps.bootSound(app));
         s.add(ModuleStep.of("HdmiRelink", () -> HdmiRelink.install(app, new Mt9681RelinkHost())));
         // Core API 8: the CEC history and the inputs' EDID, read only
         s.add(ModuleStep.of("HdmiCoreCaps", HdmiCoreCaps::install));

@@ -25,7 +25,7 @@ import java.util.Set;
  * (HdmiControlManager.getConnectedDevices, as the HDMI-CEC page reads it), the Bluetooth alias (BtA2dp.name) and the USB
  * product name; Bluetooth A2DP devices the stack has connected but not made active are listed too (BtA2dp.connected). Paired Bluetooth audio devices that are not connected are the offline
  * rows (a normal A2DP connect through {@link BtA2dp#connect}). Where media plays now: the media route
- * (getDevicesForAttributes) by what the listener hears (MediaPath.heard), never by list order. Any thread; never throws.
+ * (getDevicesForAttributes) by what the listener hears (OutputRules.HEARD), never by list order. Any thread; never throws.
  */
 public final class OutputScan {
     private static final String TAG = "LumenOutScan";
@@ -64,14 +64,11 @@ public final class OutputScan {
                         connected.add(new OutputDevice(k, addr, n, earc, true));
                     }
                 }
-                List<Integer> paths = new ArrayList<>();
+                List<String> kinds = new ArrayList<>();
                 List<AudioDeviceAttributes> route = am.getDevicesForAttributes(MEDIA);
-                for (AudioDeviceAttributes a : route) paths.add(routePath(a.getType()));
-                int heard = MediaPath.heard(paths);
-                playKind = kindOfPath(heard);
-                for (AudioDeviceAttributes a : route) {
-                    if (routePath(a.getType()) == heard) { playAddr = a.getAddress(); break; }
-                }
+                for (AudioDeviceAttributes a : route) kinds.add(routed(a.getType()));
+                playKind = OutputRules.heard(kinds);
+                if (playKind != null) playAddr = route.get(kinds.indexOf(playKind)).getAddress();
             }
         } catch (Throwable t) {
             Log.w(TAG, "audio outputs: " + t);
@@ -141,22 +138,9 @@ public final class OutputScan {
         }
     }
 
-    /** The stock path of a routed type; SPDIF only where the model has the optical jack (its chip table). */
-    private static int routePath(int type) {
-        int p = AutoOutput.pathOf(type);
-        return p == MediaPath.NONE && type == AudioDeviceInfo.TYPE_LINE_DIGITAL ? PathSwitch.pathOf(type) : p;
-    }
-
-    private static String kindOfPath(int path) {
-        switch (path) {
-            case MediaPath.SPEAKER: return OutputDevice.SPEAKER;
-            case MediaPath.OPTICAL: return OutputDevice.OPTICAL;
-            case MediaPath.ARC: return OutputDevice.ARC;
-            case MediaPath.BT: return OutputDevice.BT;
-            case MediaPath.WIRED: return OutputDevice.WIRED;
-            case MediaPath.USB: return OutputDevice.USB;
-            default: return null;
-        }
+    /** The kind of a routed type; SPDIF only where the projector has the optical jack. */
+    private static String routed(int type) {
+        return type == AudioDeviceInfo.TYPE_LINE_DIGITAL && SoundOutput.opticalJack() ? OutputDevice.OPTICAL : kindOf(type);
     }
 
     private static String str(CharSequence s) { return s == null ? null : s.toString(); }

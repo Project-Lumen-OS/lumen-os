@@ -3,7 +3,7 @@
 # as lumen_bt.rc in the images of the HB line. The RS30 lines have the property of their stock in the build.prop.
 #
 # No AVRCP absolute volume, as on stock (persist.bluetooth.disableabsvol=true in the build.prop of the vendor): the headphones keep their own
-# volume and the DSP sets the level from the index (bluetooth_volume, lumen-audio StockVolume). The property is persistent: an installed unit
+# volume and the DSP sets the level from the index (bluetooth_volume, xgimi-audio StockVolume). The property is persistent: an installed unit
 # keeps the false that Lumen OS 1.0.6 to 1.0.11 or the developer option wrote over the value of the vendor. So it is set again at early-boot,
 # behind the init of the vendor and before system_server starts Bluetooth. Only setprop, no exec and no wait: nothing here can delay the start.
 on early-boot
