@@ -167,6 +167,12 @@ test is a planted fault that was found.
 `image-plan/test/build.gradle.kts`, by which Gradle decides whether to ask again. A test that starts the pinned packers says so with `requirePrograms` and is left out where they are missing, but not on GitHub. Each class has a JVM of its own,
 because some of them set what a whole JVM has, and as many run at once as half of the workers of the build.
 
+## Which part may know which
+
+Shared code knows no app and no maker, an adapter knows no other adapter, and a call to the hardware goes through an adapter. The compiler does not see that, because the sources of an app come out of many folders and are compiled together.
+`./gradlew :kt:guardArchitecture`, a part of `guards`, reads what every class names and holds it to [tools/kt/architecture.toml](../tools/kt/architecture.toml), the one place for these rules. Its message says which class names what, and why it may not.
+`tools/kt/kt architecture list` shows every part with the parts that it knows.
+
 ## Libraries
 
 They come from Maven Central, androidx.test from the Maven repository of Google, and one plugin from the plugin portal of

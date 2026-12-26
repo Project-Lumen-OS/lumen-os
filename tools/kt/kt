@@ -4,6 +4,7 @@
 #   kt netapi ...        a client of the network control API of a projector
 #   kt measure ...       how fast a projector starts, what it needs at rest and how smooth it is
 #   kt net-endpoints ... every network address of Lumen code is a row of docs/privacy/endpoints.tsv
+#   kt architecture ...  which part of the Java code may know which other one
 #   kt scripts ...       no Python, and shell only where it is at home
 #   kt sensor-perms ...  no Lumen app asks for a camera or a microphone without its reviewed row
 #   kt kmod ...          Lumen kernel modules against the stock kernels that they load into
@@ -29,7 +30,7 @@ J=${JAVA_HOME:-${JAVA_HOME_21_X64:-}}
 OFF=
 [ "${LUMEN_OFFLINE:-}" != 1 ] || OFF=--offline
 stale() {
-  [ ! -f "$STAMP" ] || [ ! -d "$D/install/kt/lib" ] || [ -n "$(find "$H/src" "$H/build.gradle.kts" "$G/build-logic/src" \
+  [ ! -f "$STAMP" ] || [ ! -d "$D/install/kt/lib" ] || [ -n "$(find "$H/src" "$H/build.gradle.kts" "$G/tools/models/src" "$G/build-logic/src" \
     "$G/build-logic/build.gradle.kts" "$G/settings.gradle.kts" "$G/gradle/libs.versions.toml" -newer "$STAMP" -print \
     2>/dev/null | head -n 1)" ]
 }

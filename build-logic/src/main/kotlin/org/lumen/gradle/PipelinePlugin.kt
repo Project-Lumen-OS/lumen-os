@@ -20,7 +20,7 @@ class PipelinePlugin : Plugin<Project> {
         // the tree guards: every check that reads the tree, not classes, and runs without private inputs
         val allGuards = p.tasks.register("guards") {
             group = "verification"
-            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the notes of the next releases, what may be public and its licences, the places of the scripts, " +
+            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the notes of the next releases, what may be public and its licences, the places of the scripts, which part of the code may know which, " +
                 "network addresses, camera and microphone permissions, windows over a video. Part of check."
             dependsOn(
                 // no committed file that a program makes of a table is behind its table
@@ -40,6 +40,8 @@ class PipelinePlugin : Plugin<Project> {
                 ":kt:guardSensorPermissions",
                 // no window of Lumen may pull a video off its own plane (kt video-plane check)
                 ":kt:guardVideoPlane",
+                // no shared module knows an app or a maker, no adapter another one (kt architecture check, tools/kt/architecture.toml)
+                ":kt:guardArchitecture",
                 // no Python, and shell only where it is at home (kt scripts check)
                 ":kt:guardScripts",
                 // every text that people read is there in every language, once, and written like the others, and every file that a document or a program names is there (kt texts check)
@@ -51,7 +53,7 @@ class PipelinePlugin : Plugin<Project> {
         }
         AppReports.register(p, out)
         Computer.register(p)
-        // `check` and `checkAll` of image-plan have the same names, and Gradle runs a name in every project that has it.
+        // `check` of image-plan has the same name, and Gradle runs a name in every project that has it.
         p.tasks.named("check").configure {
             group = GROUP
             description = "The fast checks: the guards of the tree, the JUnit and Robolectric tests of the modules and the checks of image-plan. No input from outside."
