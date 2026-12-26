@@ -7,6 +7,7 @@ import java.util.concurrent.CountDownLatch
 import java.util.concurrent.TimeUnit
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.lumen.json.Json
 
 /**
  * The one-call commands for home theater controllers: a POST with no body and the value in
@@ -379,8 +380,10 @@ class CommandsTest {
         p.feats.add(Projector.Feature("zoom.memory", Projector.SCREEN, emptyList(), 0, 0))
         p.lens = Projector.LensMemory(listOf(Projector.LensSlot(2, "Wide")), 2, false)
         val r = Router(p, pairing)
-        for (c in r.commands()) {
-            val res = call("POST", "/v1/" + c.replace("{id}", "2"), r = r)
+        val commands = (Json.parse(call("GET", "/v1/capabilities", r = r).body) as Map<*, *>)["commands"] as List<*>
+        assertThat(commands).contains("lens/memory/{id}/recall")
+        for (c in commands) {
+            val res = call("POST", "/v1/" + c.toString().replace("{id}", "2"), r = r)
             assertThat(res.status).isEqualTo(200)
         }
     }

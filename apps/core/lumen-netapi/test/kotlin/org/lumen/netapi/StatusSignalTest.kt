@@ -155,9 +155,9 @@ class StatusSignalTest {
         p.sig = mapOf("port" to "1", "width" to " 1280 ", "height" to "720", "rate_centi" to "5000")
         assertThat(get("/v1/signal").body).contains("\"active\":true")
         assertThat(get("/v1/signal").body).contains("\"width\":1280,\"height\":720,\"refresh\":50.0")
-        assertThat(Router.num("x")).isEqualTo(0)
-        assertThat(Router.num(null)).isEqualTo(0)
-        assertThat(Router.num(7L)).isEqualTo(7)
+        assertThat(StatePaths.num("x")).isEqualTo(0)
+        assertThat(StatePaths.num(null)).isEqualTo(0)
+        assertThat(StatePaths.num(7L)).isEqualTo(7)
     }
 
     @Test fun theSignalIsListedOnlyWhereTheUnitReadsIt() {
