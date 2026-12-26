@@ -30,17 +30,28 @@ jobs:
           # The tables of every model, the plan, the packers, and image.yml and release.yml themselves with neutral files. No base, no package and no image.
           - job: images
             tasks: :image-plan:ciFast
-          # The JUnit and Robolectric tests of the modules, and those of the scripts and C programs of a projector.
-          - job: modules
-            tasks: --continue -PtestsComplete=true moduleTests
+          # The JUnit and Robolectric tests of the modules, and those of the scripts and C programs of a projector, each third of the modules on a machine of its own.
+          - job: modules-1
+            tasks: --continue -PtestsComplete=true -Pshard=1/3 moduleTests
             programs: image tests
             reports: build/gradle/*/reports/tests
-          # Whether these tests see broken code (PIT), each half of the modules on a machine of its own.
+          - job: modules-2
+            tasks: --continue -PtestsComplete=true -Pshard=2/3 moduleTests
+            programs: image tests
+            reports: build/gradle/*/reports/tests
+          - job: modules-3
+            tasks: --continue -PtestsComplete=true -Pshard=3/3 moduleTests
+            programs: image tests
+            reports: build/gradle/*/reports/tests
+          # Whether these tests see broken code (PIT).
           - job: mutants-1
-            tasks: --continue -Pshard=1/2 mutants
+            tasks: --continue -Pshard=1/3 mutants
             reports: build/gradle/*/reports/pit*
           - job: mutants-2
-            tasks: --continue -Pshard=2/2 mutants
+            tasks: --continue -Pshard=2/3 mutants
+            reports: build/gradle/*/reports/pit*
+          - job: mutants-3
+            tasks: --continue -Pshard=3/3 mutants
             reports: build/gradle/*/reports/pit*
           # Every package of every app that goes into an image. The Android SDK is that of the runner, whose licence GitHub has accepted. The build compares its files with android-tools.lock.
           - job: apps
@@ -63,13 +74,14 @@ jobs:
         run: |
           large=$(git ls-tree -r -l HEAD | awk '$4 > 5242880 { print $5 }')
           test -z "$large" || { echo "::error::over 5 MiB: $large"; exit 1; }
-      # Files of Maven Central, Google and Gradle, each one compared with gradle/verification-metadata.xml by the build, whatever a cache holds.
+      # Files of Maven Central, Google and Gradle, each one compared with gradle/verification-metadata.xml by the build, whatever a cache holds. And the JARs that Gradle makes of itself.
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         id: downloads
         with:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
+            ~/.gradle/caches/*/generated-gradle-jars
           key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
           restore-keys: downloads-
       # The results of the tasks of this row on main.
@@ -102,13 +114,14 @@ jobs:
           path: ${{ matrix.reports }}
           if-no-files-found: ignore
           retention-days: 14
-      # The modules need the most libraries.
+      # The tests of the modules need the most libraries.
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && matrix.job == 'modules' && steps.downloads.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && matrix.job == 'modules-1' && steps.downloads.outputs.cache-hit != 'true'
         with:
           path: |
             ~/.gradle/caches/modules-2
             ~/.gradle/wrapper/dists
+            ~/.gradle/caches/*/generated-gradle-jars
           key: ${{ steps.downloads.outputs.cache-primary-key }}
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'

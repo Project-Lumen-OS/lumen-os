@@ -80,9 +80,10 @@ private fun checkWorkflow(text: String) {
 }
 
 private val WANTED = listOf("tree", "images", "host-tests")
-/** What each row asks. The halves of the mutants are the whole, and a test that does not run is an error. */
-private val ASKED = mapOf("tree" to "guards", "images" to ":image-plan:ciFast", "modules" to "--continue -PtestsComplete=true moduleTests", "mutants-1" to "--continue -Pshard=1/2 mutants", "mutants-2" to "--continue -Pshard=2/2 mutants",
-    "apps" to "--continue fetchInputs -Pinputs=framework-headers apps")
+/** What each row asks. All parts of the modules are there, and a test that does not run is an error. */
+private val ASKED = mapOf("tree" to "guards", "images" to ":image-plan:ciFast", "apps" to "--continue fetchInputs -Pinputs=framework-headers apps") +
+    (1..PARTS).associate { "modules-$it" to "--continue -PtestsComplete=true -Pshard=$it/$PARTS moduleTests" } + (1..PARTS).associate { "mutants-$it" to "--continue -Pshard=$it/$PARTS mutants" }
+private const val PARTS = 3
 
 /** Every action of every workflow by its full commit, because a tag can be moved. */
 private fun pinnedActions(place: Path) {

@@ -55,7 +55,7 @@ class, repeats a table, or holds a number that goes up with every model or app.
 ./gradlew :lumen-signal:pitest         # its mutation test, the report is in build/gradle/lumen-signal/reports/pitest
 ./gradlew :lumen-signal:pitCheck       # every survivor is killed or has its proof
 ./gradlew moduleTests                  # the tests of every module
-./gradlew mutants                      # the mutation tests of every module, -Pshard=1/2 for one half
+./gradlew mutants                      # the mutation tests of every module. -Pshard=1/3 is a third of the modules, here and for moduleTests
 ./gradlew hostTests                    # both
 ```
 

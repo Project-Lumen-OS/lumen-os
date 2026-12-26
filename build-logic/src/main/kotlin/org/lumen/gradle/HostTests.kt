@@ -60,8 +60,6 @@ class HostTestPlugin : Plugin<Project> {
             options.compilerArgs.addAll(listOf("-proc:none", "-nowarn"))
         }
         p.tasks.withType(Test::class.java).configureEach { junit(this) }
-        // one of the two lanes of ./gradlew hostTests (PipelinePlugin)
-        p.rootProject.tasks.matching { it.name == "moduleTests" }.configureEach { dependsOn(p.tasks.named("check")) }
     }
 
     companion object {
@@ -225,7 +223,7 @@ open class LumenExtension(private val project: Project) {
  * timestamped folders, and the test JVM's -D files (lumen.fileProperty, lumen.readsTree) given to PIT's test JVMs too.
  * Run: ./gradlew :<module>:pitest (not part of check: a mutation run takes minutes). `pitCheck` reads the report
  * ([MutantReport]): a survivor must be killed or proven equivalent in the module's test/pit-equivalents.tsv
- * (./gradlew mutants asks it of every module, -Pshard=1/2 of the first half of them, as the jobs of check.yml do).
+ * (./gradlew mutants asks it of every module, -Pshard=1/3 of a third of them, as the rows of check.yml do).
  */
 class PitestPlugin : Plugin<Project> {
     override fun apply(p: Project) {
