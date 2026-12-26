@@ -25,12 +25,12 @@ import javax.crypto.spec.GCMParameterSpec;
 
 /**
  * The SMB servers a user saved in Home's old Files panel (1.0.6 to 1.0.10) move to the Files app once: Files calls
- * "take", gets them with their passwords (only Home can read its keystore key), stores them under its own key, and
- * Home forgets them (prefs and key). Only org.lumen.files signed with Home's own key may call. Remove this class
+ * "take", gets them with their passwords (only Home can read its keystore key), stores them under its own key and calls
+ * "taken": now Home forgets them (prefs and key). A power cut in between loses nothing, Files asks again. Only org.lumen.files signed with Home's own key may call. Remove this class
  * with its manifest entry once every published build has Files.
  */
 public final class ServersHandOff extends ContentProvider {
-    static final String FILES = "org.lumen.files", METHOD = "take";
+    static final String FILES = "org.lumen.files", TAKE = "take", TAKEN = "taken";
     static final String PREFS = "net_servers", LIST = "servers", KEY_ALIAS = "lumen_home_net_pw";
     private static final String TAG = "LumenHome";
 
@@ -41,13 +41,15 @@ public final class ServersHandOff extends ContentProvider {
 
     @Override
     public Bundle call(String method, String arg, Bundle extras) {
-        if (!METHOD.equals(method)) return null;
+        if (!TAKE.equals(method) && !TAKEN.equals(method)) return null;
         Context c = getContext();
         if (c == null || !FILES.equals(getCallingPackage())
                 || c.getPackageManager().checkSignatures(c.getPackageName(), FILES) != PackageManager.SIGNATURE_MATCH) {
             throw new SecurityException("only Files");
         }
-        return take(c);
+        if (TAKE.equals(method)) return take(c);
+        forget(c);
+        return Bundle.EMPTY;
     }
 
     static synchronized Bundle take(Context c) {
@@ -80,7 +82,11 @@ public final class ServersHandOff extends ContentProvider {
         } catch (JSONException e) {
             Log.w(TAG, "servers unreadable: " + e);
         }
-        sp.edit().clear().commit();
+        return b;
+    }
+
+    private static synchronized void forget(Context c) {
+        c.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit().clear().commit();
         try {
             KeyStore ks = KeyStore.getInstance("AndroidKeyStore");
             ks.load(null);
@@ -88,7 +94,6 @@ public final class ServersHandOff extends ContentProvider {
         } catch (Exception e) {
             Log.w(TAG, "keystore: " + e);
         }
-        return b;
     }
 
     static String decrypt(String b64) {

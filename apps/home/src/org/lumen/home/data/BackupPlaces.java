@@ -94,10 +94,18 @@ public final class BackupPlaces {
         return out;
     }
 
-    /** Saves the current values into {@code p}; false when the file could not be written. */
+    /**
+     * Saves the current values into {@code p}; false when the file could not be written or a value could not be read: a part that is missing
+     * in a backup means the default, and a restore would take the user's own away.
+     */
     public static boolean save(Context c, Place p) {
         Map<String, String> values = new HashMap<>();
-        for (String k : BackupFile.KEYS) values.put(k, secure(c, k));
+        try {
+            for (String k : BackupFile.KEYS) values.put(k, Settings.Secure.getString(c.getContentResolver(), k));
+        } catch (RuntimeException e) {
+            Log.w(App.TAG, "backup: nothing saved, a value is not readable: " + e);
+            return false;
+        }
         String model = UnitModel.code();
         String text = BackupFile.write(values, model.isEmpty() ? Build.MODEL : model, System.currentTimeMillis());
         AtomicFile af = new AtomicFile(p.file());
@@ -126,14 +134,6 @@ public final class BackupPlaces {
     /** Every menu and Home back to how it came: the values of {@link BackupFile#KEYS} go. */
     public static void reset(Context c) {
         for (String k : BackupFile.KEYS) put(c, k, null);
-    }
-
-    private static String secure(Context c, String k) {
-        try {
-            return Settings.Secure.getString(c.getContentResolver(), k);
-        } catch (Throwable t) {
-            return null;
-        }
     }
 
     private static boolean put(Context c, String k, String v) {

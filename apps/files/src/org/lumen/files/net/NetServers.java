@@ -166,7 +166,7 @@ public final class NetServers {
             Log.w(TAG, "servers not saved: " + e);
             return;
         }
-        sp(c).edit().putString(K_LIST, a.toString()).apply();
+        sp(c).edit().putString(K_LIST, a.toString()).commit();
     }
 
     // ------------------------------------------------------------------ AndroidKeyStore AES-GCM

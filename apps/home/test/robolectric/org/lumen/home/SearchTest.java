@@ -54,7 +54,7 @@ public final class SearchTest {
 
     /** The titles of the first row of results, which has the apps. */
     private List<String> apps() {
-        List<RowView> rows = ReflectionHelpers.getField(search.get(), "mRows");
+        List<RowView> rows = ReflectionHelpers.getField(ReflectionHelpers.getField(search.get(), "mResults"), "rows");
         List<String> out = new ArrayList<>();
         if (!rows.isEmpty()) rows.get(0).tiles().forEach(t -> out.add(String.valueOf(t.getContentDescription())));
         return out;

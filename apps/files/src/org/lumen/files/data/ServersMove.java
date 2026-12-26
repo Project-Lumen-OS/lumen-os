@@ -16,7 +16,7 @@ import org.lumen.files.net.NetServers;
  */
 public final class ServersMove {
     public static final String AUTHORITY = "org.lumen.home.netservers";
-    public static final String METHOD = "take";
+    public static final String TAKE = "take", TAKEN = "taken";
     public static final String[] KEYS = {"id", "name", "host", "login", "password", "share"};
     private static final String PREFS = "files", DONE = "servers_moved", TAG = "LumenFiles";
 
@@ -27,8 +27,9 @@ public final class ServersMove {
         SharedPreferences p = c.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         if (p.getBoolean(DONE, false)) return;
         int n = 0;
+        Uri home = Uri.parse("content://" + AUTHORITY);
         try {
-            Bundle b = c.getContentResolver().call(Uri.parse("content://" + AUTHORITY), METHOD, null, null);
+            Bundle b = c.getContentResolver().call(home, TAKE, null, null);
             String[][] v = new String[KEYS.length][];
             for (int i = 0; b != null && i < KEYS.length; i++) v[i] = b.getStringArray(KEYS[i]);
             int[] ports = b == null ? null : b.getIntArray("port");
@@ -50,6 +51,11 @@ public final class ServersMove {
             Log.i(TAG, "no servers from Home: " + e);
         }
         Log.i(TAG, "servers moved from Home: " + n);
-        p.edit().putBoolean(DONE, true).apply();
+        p.edit().putBoolean(DONE, true).commit();             // on the disk, as the servers are, before Home forgets its own
+        try {
+            c.getContentResolver().call(home, TAKEN, null, null);
+        } catch (IllegalArgumentException | SecurityException e) {
+            // a Home without servers to hand over
+        }
     }
 }

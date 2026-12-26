@@ -3,7 +3,6 @@ package org.lumen.home.search;
 
 import android.app.Activity;
 import android.app.SearchManager;
-import android.content.Context;
 import android.content.Intent;
 import android.graphics.drawable.ColorDrawable;
 import android.net.Uri;
@@ -27,15 +26,12 @@ import org.lumen.home.FilesLink;
 import org.lumen.home.Launch;
 import org.lumen.home.Prefs;
 import org.lumen.home.R;
-import org.lumen.home.Safe;
-import org.lumen.home.data.AppList;
 import org.lumen.home.data.AppSource;
 import org.lumen.home.data.Card;
 import org.lumen.home.img.ArtUrl;
 import org.lumen.home.img.ImageLoader;
 import org.lumen.home.ui.FieldView;
 import org.lumen.home.ui.Keys;
-import org.lumen.home.ui.RowView;
 import org.lumen.home.ui.Theme;
 import org.lumen.home.ui.TileView;
 import org.lumen.ui.theme.Theme.Color;
@@ -68,10 +64,9 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     private static final int Z_MIC = -1, Z_FIELD = 0;
     /** The field's text and the mic sit above the field box, whose own elevation (up to 10) once hid the query. */
     static final int FIELD_Z = Elevation.E12;
-    /** Gap between result rows, and the room under a row of results for the focused tile's two caption lines. */
-    static final int ROW_GAP = Space.ROW_GAP_HOME_ROW_GAP, CAPTION_H = 64;
 
-    private FrameLayout mRoot, mResults;
+    private FrameLayout mRoot;
+    private ResultRows mResults;
     private EditText mField;
     private FieldBox mFieldBg;
     private MicView mMic;
@@ -81,16 +76,8 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     private long mVoiceDown;
     private boolean mVoiceOk = true;
     private int mZone = Z_FIELD;
-    /** Counts what was searched for: only the newest is still asked for and shown. */
-    private volatile int mSeq;
+    private Searcher mSearcher;
     private String mQuery = "";
-    private final ArrayList<RowView> mRows = new ArrayList<>();
-    private final ArrayList<List<Runnable>> mActs = new ArrayList<>();
-    private final ArrayList<Integer> mItem = new ArrayList<>();
-    /** The apps, read once for each time that the search is on screen: meanwhile one may come or go, or child mode begin. */
-    private volatile List<Card> mApps;
-    private volatile List<SearchIn> mSearchIn;
-    private volatile boolean mShown;
     private final Runnable mRun = () -> runSearch(mField.getText().toString());
 
     @Override
@@ -98,6 +85,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         super.onCreate(b);
         Theme.init(this);
         sActive = this;
+        mSearcher = new Searcher(this, this::bindResults);
         getWindow().setBackgroundDrawable(new ColorDrawable(Theme.P.bg));
         build();
         handle(getIntent());
@@ -113,15 +101,13 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     protected void onStart() {
         super.onStart();
-        mShown = true;
+        mSearcher.shown(true);
     }
 
     @Override
     protected void onStop() {
         super.onStop();
-        mShown = false;
-        mApps = null;
-        mSearchIn = null;
+        mSearcher.shown(false);
     }
 
     @Override
@@ -143,7 +129,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     protected void onDestroy() {
         super.onDestroy();
-        mSeq++;
+        mSearcher.cancel();
         if (sActive == this) sActive = null;
         if (mVoice != null) mVoice.destroy();
         mRoot.removeCallbacks(mRun);
@@ -253,9 +239,10 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         sl.setMarginStart(Theme.px(Space.MARGIN + Space.ICON_GAP_HOME_START));
         sl.topMargin = Theme.px(Space.SECTION_GAP_HOME_E);
         mRoot.addView(mStatus, sl);
-        mResults = new FrameLayout(this);
-        mResults.setClipChildren(false);
-        mRoot.addView(mResults, new FrameLayout.LayoutParams(-1, -1));
+        FrameLayout results = new FrameLayout(this);
+        results.setClipChildren(false);
+        mRoot.addView(results, new FrameLayout.LayoutParams(-1, -1));
+        mResults = new ResultRows(results, row -> setZone(row + 1));
         String kbLang = TvKeyboard.nativeLayout(this);
         if (kbLang != null) {
             mField.setShowSoftInputOnFocus(false);
@@ -279,39 +266,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         mMic.setFocusedState(z == Z_MIC);
         if (z == Z_FIELD) mField.requestFocus();
         else mField.clearFocus();
-        for (int r = 0; r < mRows.size(); r++) {
-            RowView rv = mRows.get(r);
-            int it = mItem.get(r);
-            for (int i = 0; i < rv.tiles().size(); i++) rv.tiles().get(i).setFocusedState(z == r + 1 && i == it, true);
-            rv.scrollTo(Math.max(0, Math.min(it, rv.tiles().size() - rv.geometry().visible())), true);
-        }
-        layoutRows();
-    }
-
-    /** A row's height plus the gap; a row of results also keeps room for the focused tile's caption (title, app). */
-    private float pitch(int r) {
-        RowView rv = mRows.get(r);
-        boolean caption = !rv.tiles().isEmpty() && rv.tiles().get(0).kind == TileView.REC;
-        return rv.designHeight() + ROW_GAP + (caption ? CAPTION_H : 0);
-    }
-
-    private void layoutRows() {
-        float y = 240;
-        int focus = mZone - 1;
-        for (int r = 0; r < mRows.size(); r++) {
-            RowView rv = mRows.get(r);
-            float pitch = pitch(r);
-            rv.animate().translationY(Theme.pxf(y)).setDuration(Theme.PAGE_SCROLL_MS).setInterpolator(Theme.EMPHASIZED).start();
-            y += pitch;
-        }
-        float shift = 0;
-        if (focus >= 0) {
-            float top = 240;
-            for (int r = 0; r < focus; r++) top += pitch(r);
-            float bottom = top + mRows.get(focus).designHeight();
-            if (bottom > 1000) shift = 1000 - bottom;
-        }
-        mResults.animate().translationY(Theme.pxf(shift)).setDuration(Theme.PAGE_SCROLL_MS).setInterpolator(Theme.EMPHASIZED).start();
+        mResults.focus(z - 1);
     }
 
     private void showIme() {
@@ -378,49 +333,24 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         runSearch(q);
         hideIme();
         mRoot.postDelayed(() -> {
-            if (!mRows.isEmpty()) setZone(1);
+            if (mResults.size() > 0) setZone(1);
         }, 300);
     }
 
     // ------------------------------------------------------------------ search
 
     private void runSearch(String q) {
-        q = q.trim();
-        final int seq = ++mSeq;
-        mQuery = q;
-        if (q.isEmpty()) {
+        mQuery = q.trim();
+        if (mQuery.isEmpty()) {
+            mSearcher.cancel();
             showRecent();
-            return;
+        } else {
+            mSearcher.start(mQuery);
         }
-        final String fq = q;
-        final Context c = getApplicationContext();
-        App.get().io().post(() -> Safe.run("search", () -> {
-            if (seq != mSeq) return;                          // the user has typed on: the lane is for the newest words
-            List<Card> all = mApps;
-            if (all == null) {
-                all = AppList.load(c, App.get()).shown;
-                if (mShown) mApps = all;
-            }
-            List<Card> apps = AppMatcher.match(all, fq, null, 12);
-            List<SearchIn> in = mSearchIn;
-            if (in == null) {
-                in = SearchIn.all(c);
-                if (mShown) mSearchIn = in;
-            }
-            final List<SearchIn> apart = in;
-            runOnUiThread(() -> {
-                if (seq == mSeq) bindResults(fq, apps, new ArrayList<>(), apart, false);
-            });
-            if (seq != mSeq) return;
-            List<Card> sugg = SuggestProviders.query(c, fq);
-            runOnUiThread(() -> {
-                if (seq == mSeq) bindResults(fq, apps, sugg, apart, true);
-            });
-        }));
     }
 
     private void bindResults(String q, List<Card> apps, List<Card> content, List<SearchIn> in, boolean done) {
-        clearRows();
+        mResults.clear();
         if (!apps.isEmpty()) {
             ArrayList<TileView> t = new ArrayList<>();
             ArrayList<Runnable> a = new ArrayList<>();
@@ -431,7 +361,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
                 t.add(v);
                 a.add(() -> open(k));
             }
-            addRow(getString(R.string.search_apps), null, t, a);
+            mResults.add(getString(R.string.search_apps), null, t, a);
         }
         content = Relevance.rank(content, k -> k.title, q);
         if (!content.isEmpty()) {
@@ -449,7 +379,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
                 t.add(v);
                 a.add(() -> open(k));
             }
-            addRow(getString(R.string.search_from_apps), TextUtils.join(", ", labels.subList(0, Math.min(3, labels.size()))), t, a);
+            mResults.add(getString(R.string.search_from_apps), TextUtils.join(", ", labels.subList(0, Math.min(3, labels.size()))), t, a);
         }
         if (!in.isEmpty()) {
             ArrayList<TileView> t = new ArrayList<>();
@@ -464,16 +394,16 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
                     o.open(this, q);
                 });
             }
-            addRow(getString(R.string.search_in), null, t, a);
+            mResults.add(getString(R.string.search_in), null, t, a);
         }
         if (done && apps.isEmpty() && content.isEmpty()) showStatus(getString(R.string.search_no_results));
         else if (mVoice == null || !mVoice.active()) showStatus("");
-        if (mZone > mRows.size()) mZone = mRows.isEmpty() ? Z_FIELD : 1;
+        if (mZone > mResults.size()) mZone = mResults.size() == 0 ? Z_FIELD : 1;
         setZone(mZone);
     }
 
     private void showRecent() {
-        clearRows();
+        mResults.clear();
         List<String> rec = App.get().prefs().list(Prefs.K_RECENT_SEARCH);
         if (!rec.isEmpty()) {
             ArrayList<TileView> t = new ArrayList<>();
@@ -499,7 +429,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
                 showRecent();
                 setZone(Z_FIELD);
             });
-            addRow(getString(R.string.search_recent), null, t, a);
+            mResults.add(getString(R.string.search_recent), null, t, a);
         }
         if (TvKeyboard.needsKeyboardApp(this)) {
             TileView v = new TileView(this, TileView.INPUT);
@@ -509,38 +439,10 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
             t.add(v);
             ArrayList<Runnable> a = new ArrayList<>();
             a.add(this::openKeyboardApp);
-            addRow(getString(R.string.kb_title), null, t, a);
+            mResults.add(getString(R.string.kb_title), null, t, a);
         }
-        if (mZone > mRows.size()) mZone = Z_FIELD;
+        if (mZone > mResults.size()) mZone = Z_FIELD;
         setZone(mZone);
-    }
-
-    private void clearRows() {
-        mResults.removeAllViews();
-        mRows.clear();
-        mActs.clear();
-        mItem.clear();
-    }
-
-    private void addRow(String title, String sub, List<TileView> tiles, List<Runnable> acts) {
-        RowView rv = new RowView(this);
-        rv.setTitle(title, sub);
-        final int row = mRows.size();
-        for (int i = 0; i < tiles.size(); i++) {
-            final int idx = i;
-            tiles.get(i).setOnClickListener(v -> {
-                mItem.set(row, idx);
-                setZone(row + 1);
-                acts.get(idx).run();
-            });
-        }
-        rv.setTiles(tiles);
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(-1, -2);
-        lp.setMarginStart(Theme.px(Space.MARGIN));
-        mResults.addView(rv, lp);
-        mRows.add(rv);
-        mActs.add(acts);
-        mItem.add(0);
     }
 
     private void load(TileView t, String uri, int kind, String pkg, String label) {
@@ -693,7 +595,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
                 return true;
             case KeyEvent.KEYCODE_DPAD_DOWN:
                 if (mZone == Z_MIC) setZone(Z_FIELD);
-                else if (mZone < mRows.size()) {
+                else if (mZone < mResults.size()) {
                     hideIme();
                     setZone(mZone + 1);
                 }
@@ -703,13 +605,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
                 boolean right = k == KeyEvent.KEYCODE_DPAD_RIGHT;
                 if (mZone == Z_FIELD && !right) setZone(Z_MIC);
                 else if (mZone == Z_MIC && right) setZone(Z_FIELD);
-                else if (mZone >= 1) {
-                    int r = mZone - 1, n = mRows.get(r).tiles().size(), i = mItem.get(r) + (right ? 1 : -1);
-                    if (i >= 0 && i < n) {
-                        mItem.set(r, i);
-                        setZone(mZone);
-                    }
-                }
+                else if (mZone >= 1 && mResults.move(mZone - 1, right ? 1 : -1)) setZone(mZone);
                 return true;
             }
             default:
@@ -724,8 +620,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
             if (kbShown()) return;
             showIme();
         } else {
-            int r = mZone - 1;
-            mActs.get(r).get(mItem.get(r)).run();
+            mResults.press(mZone - 1);
         }
     }
 }

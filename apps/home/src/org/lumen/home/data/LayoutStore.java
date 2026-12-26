@@ -29,6 +29,8 @@ public final class LayoutStore {
     private final java.util.function.Supplier<Prefs> mPrefs;
     private HomeLayout mCached;
     private String mCachedRaw;
+    /** The stored layout could not be read yet: it may be the user's, so nothing is written over it. */
+    private boolean mUnread;
     private List<Looks.Look> mLooks;
 
     /** {@code p} gives the old settings, null before the user is unlocked (they are credential protected). */
@@ -47,7 +49,16 @@ public final class LayoutStore {
      * settings backup, another user); before the unlock without a stored value it is the default, not kept.
      */
     public synchronized HomeLayout current() {
-        String raw = read();
+        String raw;
+        try {
+            raw = Settings.Secure.getString(mApp.getContentResolver(), HomeLayout.KEY);
+        } catch (RuntimeException e) {
+            // not "no layout": the user's own stands there, and a change made on the default would be written over it
+            Log.w(App.TAG, "layout: not readable now: " + e);
+            mUnread = mCached == null;
+            return mCached != null ? mCached : new HomeLayout();
+        }
+        mUnread = false;
         if (mCached != null && same(raw, mCachedRaw)) return mCached;
         HomeLayout l = HomeLayout.parse(raw);
         if (l == null) {
@@ -63,8 +74,9 @@ public final class LayoutStore {
         return l;
     }
 
-    /** Stores {@code l}; false when Android refused (the screen keeps the old layout then). */
+    /** Stores {@code l}; false when Android refused, or what is stored is not known (the screen keeps the old layout then). */
     public synchronized boolean put(HomeLayout l) {
+        if (mUnread) return false;
         String v = l.write();
         try {
             if (!Settings.Secure.putString(mApp.getContentResolver(), HomeLayout.KEY, v)) return false;
@@ -77,14 +89,6 @@ public final class LayoutStore {
         Prefs p = mPrefs.get();
         if (p != null && !p.bool(K_MOVED, false)) p.putBool(K_MOVED, true);   // a reset now gives the default layout
         return true;
-    }
-
-    private String read() {
-        try {
-            return Settings.Secure.getString(mApp.getContentResolver(), HomeLayout.KEY);
-        } catch (Throwable t) {
-            return null;
-        }
     }
 
     private static boolean same(String a, String b) {
