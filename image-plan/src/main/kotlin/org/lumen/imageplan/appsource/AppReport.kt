@@ -12,14 +12,15 @@ internal class AppReport(root: Path) {
     private val folders = ModelFolders(checkout)
     private val recipes = Recipes(checkout, folders)
     private val assembler = Assembler(checkout, folders)
-    private val models get() = checkout.entries("devices").filter { !it.startsWith("_") && folders.isModel(it) }
+    /** Those with a menu. Nobody can make the apps of a model whose stock has not been read yet. */
+    private val models get() = checkout.entries("devices").filter { !it.startsWith("_") && folders.isModel(it) && checkout.isFile("devices/$it/$MENU") }
 
     /**
      * Into [menus] MODEL/menu.json, the finished menu of each model, and recipes.tsv, MODEL, APP and a line of the recipe as it reads for the model, a module with its folder. Into [manifests]
      * MODEL/APP.xml, the finished manifests. An app that is the same for all models has - as its model.
      */
     fun write(menus: Path, manifests: Path) {
-        for (model in models) "devices/$model/$MENU".let { if (checkout.isFile(it)) write(menus.resolve(model).resolve(MENU), ProjectorMenu.text(it, checkout::bytes)) }
+        for (model in models) write(menus.resolve(model).resolve(MENU), ProjectorMenu.text("devices/$model/$MENU", checkout::bytes))
         val all = models.flatMap { model -> recipesOf(model).map { (app, path) -> Triple(model, app, path) } } + own.map { (app, path) -> Triple(NONE, app, path) }
         write(menus.resolve("recipes.tsv"), all.joinToString("") { (model, app, path) -> lines(recipes.read(path, model.takeIf { it != NONE })).joinToString("") { "$model\t$app\t$it\n" } })
         for ((model, app, path) in all) write(manifests.resolve(model).resolve("$app.xml"), model.takeIf { it != NONE }.let { assembler.manifest(recipes.read(path, it), it).bytes })

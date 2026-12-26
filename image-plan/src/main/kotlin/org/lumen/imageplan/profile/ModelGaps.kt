@@ -36,8 +36,11 @@ internal class ModelGaps(private val all: Models, private val read: (String) -> 
         // Models that have only the maker in common are no sisters.
         val sister = model.families.firstOrNull()?.takeIf { it.path.count { sign -> sign == '/' } > 2 }?.let { family -> all.of(family.path).firstOrNull { it.hasImage && it.families.first().path == family.path } }
         return Said(seen.map { it.key }, unread.map { word -> "[${word.table}] ${word.key}" + (model[word.table, word.key]?.let { " = '$it' (${model.origin(word.table, word.key)}): " } ?: ", which no file says: ") + word.where },
-            sister?.let { missing(model, it) }.orEmpty() + menu(model) + base(model), sister)
+            name(model) + sister?.let { missing(model, it) }.orEmpty() + menu(model) + base(model), sister)
     }
+
+    /** Until somebody knows it, the code stands there, which says nothing to users. */
+    private fun name(model: Model) = if (model.name.split(' ').none { it in model.codes }) emptyList() else listOf("[${Model.FACTS}] name: the name under which it is sold, not its code")
 
     private fun missing(model: Model, sister: Model): List<String> {
         val words = Model.inherited.flatMap { table -> sister.own.keys(table).filter { model[table, it] == null }.map { "[$table] $it: words of its own, as in ${sister.own.file}" } }

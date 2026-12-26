@@ -238,6 +238,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         val menu = "devices/none001/menu.json" to """{"include": "devices/_menu/menu.json", "off": {"eye": {"state": "unread", "why": "no dump"}}}"""
         same(gaps(none to near, menu, *certificates.map { it to "x" }.toTypedArray()).missing.drop(5), listOf("the answer of its stock to these rows of the menu: eye", base))
         same(gaps().run { sister to missing }, null to emptyList<String>())
+        same(gaps(none to tree.getValue(none).replace("Neutral None", "Neutral NONE001")).missing, listOf("[facts] name: the name under which it is sold, not its code"))
         same(tables(none to near, facts("soc1")).problems(), emptyList<String>())
         same(tables(none to near, facts("soc9")).problems(), listOf("devices/none001/stock.tsv: platform is soc9, and [device] platform is soc1 ($LINE)"))
     },

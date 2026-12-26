@@ -53,6 +53,7 @@ A word of the family that nobody has read on this projector:
   [device] kernel = 'none' (vendors/jmgo/lines/n5s/n5s.toml): /proc/version, beside image/kprofiles.tsv of the maker
   [image] uffd = 'unread' (devices/kd21cn/model.toml): CONFIG_USERFAULTFD in its boot image, `kt kmod config`
 Not there yet:
+  [facts] name: the name under which it is sold, not its code
   [catalog] note.en: words of its own, as in devices/kd11cn/model.toml
   ...
 ```
@@ -192,7 +193,7 @@ The second model of a maker needs a family first: what both share moves out of t
 |---|---|
 | **1. Find out what both share** | The properties of both stocks side by side, their services, the files `*.kl` of their remotes. A maker often builds one system app for several codes and says so in its name: `hippo_KD11CN_KD21CN_K983CN`. Such an app can have a folder of values for each code, so the dump of one model answers questions about its sister ([what was read](../devices/kd21cn/README.md#what-was-read-and-where)) |
 | **2. Make the family** | `vendors/jmgo/lines/n5s/n5s.toml` has the tables `[device]`, `[image]`, `[capabilities]`, `[cast]`, `[build]` and `[catalog]` of the first model without `vendor_firmware`. Where a text has the name of the model it gets a word in braces: `'{keys}/{codename}'`, `'{id}-{v}-pub'`, `'devices/{codename}/image/{codename}_blobs_allow.txt'`. `projector = 'kd11cn'` stays: it is the name of a build of the app, and all models of the line have the same one |
-| **3. Move the files** | with `git mv`: `app`, `overlays`, `keylayout`, `idc`, `blobs.conf`, `verify.tsv`, the table of the picture modes, `menu.json` as `n5s.menu.json`, and the property edits, in which `@NAME@`, `@MODEL@`, `@CODENAME@` and `@PREFIX@` stand for the model |
+| **3. Move the files** | with `git mv`: `app`, `overlays`, `keylayout`, `idc`, `blobs.conf`, `verify.tsv`, the tables of the picture modes and the thermistors, `menu.json` as `n5s.menu.json`, and the property edits, in which `@NAME@`, `@MODEL@`, `@CODENAME@` and `@PREFIX@` stand for the model |
 | **4. Name the new places** | the part `image-plan/layer/parts/model_steps.tsv`, the last row of `image-plan/layer/recipes/x50.tsv`, the line `patch` in `LumenProjector.layers`, the rows of `image-plan/published/codes.tsv`, which get the name of the line, the paths in the tests of the adapter. `guardTexts` names the documents that still have the old place |
 | **5. Leave in the first model** | `extends`, `[facts]`, `vendor_firmware`, `[release]`, its own words for the catalog, its properties, its light levels, its list of codec files, its certificates, and a `menu.json` with `include`, `device` and `model`. Now do step 3 of this page, before there is a second model: the plan of the first one may differ only in the moved paths and in the rows that put the four words in. This is a pull request of its own |
 | **6. Write the second model** | the files of [step 2](#2-write-its-files), or only those of [a model in preparation](#a-model-in-preparation) |
