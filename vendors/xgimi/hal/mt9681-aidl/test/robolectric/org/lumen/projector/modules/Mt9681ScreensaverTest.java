@@ -3,10 +3,12 @@ package org.lumen.projector.modules;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.robolectric.Shadows.shadowOf;
 
 import android.app.DreamManager;
 import android.content.Context;
 import android.content.ContextWrapper;
+import android.os.PowerManager;
 import android.os.SystemClock;
 
 import java.util.ArrayList;
@@ -40,11 +42,14 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 public final class Mt9681ScreensaverTest extends Mt9681Evening {
     private static final int LEVEL = 7, MODE = 3;
 
+    /** Lumen Core's hand on the light, which the last {@link #light} works with. */
+    private LightGovernor core;
+
     private ScreensaverLight light() { return light(MenuHost.halThread()); }
 
     private ScreensaverLight light(Executor vendorThread) {
         Map<String, Boolean> marks = new HashMap<>();
-        LightGovernor core = new LightGovernor(new CoreLight(new RuntimeLight.Light(CoreLight.dimHal(), () -> false), null), CoreLight.LIMITS,
+        core = new LightGovernor(new CoreLight(new RuntimeLight.Light(CoreLight.dimHal(), () -> false), null), CoreLight.LIMITS,
                 new LightGovernor.Journal() {
                     @Override public boolean owed(String kind) { return marks.getOrDefault(kind, false); }
 
@@ -90,6 +95,30 @@ public final class Mt9681ScreensaverTest extends Mt9681Evening {
             lit();
             assertWithMessage(m).that(screensaver(light())).containsExactly(call(-1, 200), call(LEVEL, 0)).inOrder();
         });
+    }
+
+    /** The vendor sleeps already when the display goes off: it is sent nothing, and the wake brings the light of the user, not the lowered one. */
+    @Test public void aSleepOutOfAScreensaverGivesTheLightBackAtTheWake() {
+        on("g0171");
+        lit();
+        ScreensaverLight light = light();
+        running(true);
+        light.lower(2, () -> { });
+        settle();
+        assertThat(sent()).containsExactly(call(-1, 200));
+        shadowOf(app.getSystemService(PowerManager.class)).turnScreenOn(false);
+        running(false);
+        light.giveBack();
+        core.sleep();
+        settle();
+        assertThat(sent()).isEmpty();
+        shadowOf(app.getSystemService(PowerManager.class)).turnScreenOn(true);
+        MenuHost.halThread().execute(core::wake);
+        settle();
+        assertThat(sent()).containsExactly(call(LEVEL, 0));
+        light.giveBack();
+        settle();
+        assertThat(sent()).isEmpty();
     }
 
     /** What drives the lasers by itself, or holds a level that the way back would not bring. */
