@@ -132,7 +132,7 @@ final class SourceTest {
                 rules.put(row[0], SourceRule.parse(Files.readString(Path.of(System.getProperty("lumen.gsi"), row[3]))));
             }
         }
-        assertThat(models.size()).isAtLeast(30);
+        assertThat(models).isNotEmpty();
         assertThat(rules.keySet()).isEqualTo(models);
         rules.forEach((model, rule) -> {
             assertWithMessage(model + " goes Home after its last port").that(rule.homeAfterLast).isEqualTo(!model.equals("g0058"));

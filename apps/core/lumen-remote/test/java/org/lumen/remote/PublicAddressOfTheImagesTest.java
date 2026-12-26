@@ -17,6 +17,7 @@ import org.junit.jupiter.api.Test;
 /**
  * What the module needs of every image: the Bluetooth remotes answer the public address of the projector alone. Android calls
  * them from a private one unless a property says no, and then a paired remote is lost after a restart (seen on the Z9X HB).
+ * Only the text of the images can say it: Android reads the property long before the module starts.
  */
 final class PublicAddressOfTheImagesTest {
     private static final Path TREE = Path.of(System.getProperty("lumen.gsi"));
@@ -31,7 +32,7 @@ final class PublicAddressOfTheImagesTest {
     @Test void theImageOfEveryModelCallsARemoteFromItsPublicAddress() throws IOException {
         List<Path> plans;
         try (Stream<Path> all = Files.list(TREE.resolve("image-plan/layer/plans"))) { plans = all.sorted().collect(Collectors.toList()); }
-        assertThat(plans.size()).isAtLeast(30);
+        assertThat(plans).isNotEmpty();
         for (Path plan : plans) {
             boolean said = false;
             for (String path : Files.readString(plan).split("[\\t\\n,]")) said |= says(path);

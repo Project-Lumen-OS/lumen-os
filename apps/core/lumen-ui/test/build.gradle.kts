@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // lumen-ui host tests (docs/TESTING.md): ./gradlew :lumen-ui:check
 //   test             JUnit 5 + Truth (test/java): ThemeTest (the choice of the theme, Auto by the sun, the contrast of every pair of
-//                    colours), ThemeApiTest (every token of the theme), ThemeFollowTest (the rules of the cross fade), ToastRuleTest
+//                    colours), ThemeApiTest (the text roles), ThemeFollowTest (the rules of the cross fade), ToastRuleTest
 //                    (who draws a notice and how long)
 //   robolectricTest  AskTest (test/robolectric): the question card with the keys of the remote, on a page, in the window over an
 //                    activity and in the corner over any app; NoticeTest: where a notice shows, for how long, and that none is lost;
