@@ -34,7 +34,7 @@ private const val ATTRIBUTES = 0xea020000L
  * image, and without metadata_csum only the group descriptors have one, so the caller compares the digest of the whole image
  * as well.
  *
- * Not looked at: times, what the journal holds, block and free counts, the hashes of names and attributes, and the copies of
+ * Not judged: times, what the journal holds, block and free counts, the hashes of names and attributes, and the copies of
  * the superblock and of the group descriptors with the blocks kept free behind them. Data of a file in the place of such a
  * copy is not refused.
  */
@@ -415,7 +415,8 @@ internal class Ext4Reader(private val raw: PaxReaderSource, private val limits: 
         }
         return Ext4Inode(number, type, mode and 0xfff, uid, gid, links, size, attributes["selinux"]?.let { label(path, it) },
             attributes["capability"]?.let { capability(path, type, it) } ?: Capability.Absent, runs,
-            if (type == Ext4Type.SYMLINK) target(path, f, mode, size, runs, extents, attributeBlock != 0L) else null, own, hashed)
+            if (type == Ext4Type.SYMLINK) target(path, f, mode, size, runs, extents, attributeBlock != 0L) else null, own, hashed,
+            HexFormat.of().run { formatHex(f.raw, 0x08, 0x14) + if (extra >= 0x18) formatHex(f.raw, 0x84, 0x98) else "" })
     }
 
     /** Written extents in order. The tree is at most five levels deep, and each of its blocks is owned once, so it ends. */

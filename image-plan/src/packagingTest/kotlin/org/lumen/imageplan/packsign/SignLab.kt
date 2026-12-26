@@ -28,7 +28,7 @@ private fun sha(vararg bytes: ByteArray, name: String = "SHA-256"): ByteArray = 
 
 /** A key with a certificate that it has signed itself. */
 internal class SignKey(private val name: String, private val bits: Int = 2048) {
-    private val pair by lazy { KeyPairGenerator.getInstance("RSA").run { initialize(bits); generateKeyPair() } }
+    val pair by lazy { KeyPairGenerator.getInstance("RSA").run { initialize(bits); generateKeyPair() } }
     private val public get() = pair.public as RSAPublicKey
     val encoded: ByteArray get() = pair.public.encoded
     fun sign(bytes: ByteArray, algorithm: String = "SHA256withRSA"): ByteArray = Signature.getInstance(algorithm).run { initSign(pair.private); update(bytes); sign() }

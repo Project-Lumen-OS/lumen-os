@@ -51,6 +51,8 @@ internal class Ext4Inode(
     val label: String?, val capability: Capability, val runs: List<Ext4Run>, val target: String?,
     /** Start value of the checksums of its extent and directory blocks. */
     val seed: Int, val hashed: Boolean,
+    /** Access, change, modification and creation as they lie in it, with their parts of a second. Nobody judges them here, a caller may compare two of them. */
+    val times: String,
 )
 
 internal data class Ext4Name(val path: String, val inode: Ext4Inode)

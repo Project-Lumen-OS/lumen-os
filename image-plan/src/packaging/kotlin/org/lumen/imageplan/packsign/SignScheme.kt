@@ -81,6 +81,13 @@ internal object SignScheme {
         val all = signers(zip)
         signNeed(all.any { it.scheme == V3 }) { "it is not signed by the third scheme" }
         signNeed(all.any { it.scheme == V2 } || (least() ?: 1) >= THIRD) { "it is not signed by the second scheme, which an Android before 9 needs" }
+        return held(zip, all)
+    }
+
+    /** The same for a file that is not ours yet, whichever of the two schemes it has. */
+    fun held(zip: SignZip): SignCertificate = held(zip, signers(zip).also { signNeed(it.isNotEmpty()) { "it has no signature" } })
+
+    private fun held(zip: SignZip, all: List<Signer>): SignCertificate {
         val known = mutableMapOf<String, ByteArray>()
         for (signer in all) {
             signNeed(signer.signatures.isNotEmpty() && signer.signatures.keys == signer.digests.keys) { "its signatures are not those of its digests" }

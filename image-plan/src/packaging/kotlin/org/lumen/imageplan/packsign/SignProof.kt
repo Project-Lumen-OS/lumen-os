@@ -95,10 +95,10 @@ internal object SignProof {
     private fun files(before: SignModule, after: SignModule, inner: Map<String, String>) {
         (before.names.keys - after.names.keys).firstOrNull()?.let { throw SignRefused("the file $it of the module is missing") }
         (after.names.keys - before.names.keys).firstOrNull()?.let { throw SignRefused("the file $it of the module is one too many") }
-        fun said(name: Ext4Name) = name.inode.run { listOf(type, mode, uid, gid, label, capability, target) }
+        fun said(name: Ext4Name) = name.inode.run { listOf(type, mode, uid, gid, label, capability, target, times) }
         for ((path, was) in before.names) {
             val now = after.names.getValue(path)
-            signNeed(said(was) == said(now)) { "/$path in the module has another kind, owner, mode, label or target" }
+            signNeed(said(was) == said(now)) { "/$path in the module has another kind, owner, mode, label, target or time" }
             if (was.inode.type != Ext4Type.REGULAR) continue
             val certificate = inner[path]
             if (certificate != null) try { apk(before.open(path), after.open(path), certificate) } catch (refused: SignRefused) { throw SignRefused("the package $path in the module: ${refused.why}") }
