@@ -39,8 +39,7 @@ internal class NewKeysTest {
             assertThat(Files.readAllBytes(public.resolve(key.pem.fileName))).isEqualTo(Files.readAllBytes(key.pem))
             assertThat(lines).contains("${name.padEnd(13)} ${key.certificate.sha256}")
         }
-        assertThat(public.names()).containsExactly("FINGERPRINTS.txt", "ota.x509.pem", "ota_next.x509.pem", "platform.x509.pem")
-        assertThat(Files.readAllLines(public.resolve("FINGERPRINTS.txt"))).isEqualTo(lines)
+        assertThat(public.names()).containsExactly("ota.x509.pem", "ota_next.x509.pem", "platform.x509.pem")
         assertThat(public.names().map { Files.readString(public.resolve(it)) }.filter { "PRIVATE" in it }).isEmpty()
 
         val before = keys.names().associateWith { FileFact.of(keys.resolve(it)) }

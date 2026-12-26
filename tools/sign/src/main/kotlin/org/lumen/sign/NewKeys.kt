@@ -26,7 +26,7 @@ import org.lumen.imageplan.systemlayer.LayerSigner
  * another one trusts already. [pair] is another maker of keys in a test.
  */
 internal class NewKeys(private val keys: Path, private val rules: SigningRules = SigningRules.packed, private val pair: (Int) -> KeyPair = ::pair) {
-    /** A key for each package of the model, one for its updates and a spare one for the next. Gives the lines of FINGERPRINTS.txt. */
+    /** A key for each package of the model, one for its updates and a spare one for the next. Gives the SHA-256 of each certificate, for the person who asked. */
     fun model(model: String, public: Path): List<String> {
         val folder = folder(model)
         val own = rules.models.getValue(model)
@@ -34,14 +34,12 @@ internal class NewKeys(private val keys: Path, private val rules: SigningRules =
         val wanted = own.roles.sorted().map { it to 2048 } + listOf(OTA, "${OTA}_next").map { "$updates$it" to 4096 }
         for ((name, _) in wanted) for (end in listOf(PK8, Key.CERTIFICATE)) need(Files.notExists(folder.resolve(name + end))) { "${folder.resolve(name + end)} exists. A key is never made twice" }
         Files.createDirectories(public)
-        val lines = listOf("# Lumen OS $model certificates (public). SHA-256 of the DER certificate.") + wanted.map { (name, bits) ->
+        return wanted.map { (name, bits) ->
             val short = name.substringAfterLast('/')
             val certificate = made(folder, name, bits, "Lumen OS $model $short")
             Files.copy(folder.resolve(name + Key.CERTIFICATE), public.resolve(short + Key.CERTIFICATE))
             "${name.padEnd(13)} ${certificate.sha256}"
         }
-        Files.write(public.resolve(PRINTS), lines)
-        return lines
     }
 
     /** The two keys of each of these [modules], for a model that gives keys of their own to its modules. One that has them keeps them. */
@@ -93,7 +91,6 @@ internal class NewKeys(private val keys: Path, private val rules: SigningRules =
     companion object {
         private const val OTA = "ota"
         private const val PK8 = ".pk8"
-        private const val PRINTS = "FINGERPRINTS.txt"
         private val PARTS = listOf(PK8, Key.CERTIFICATE, ModuleKey.PAYLOAD, ModuleKey.PUBLIC)
         private val name = Regex("[A-Za-z0-9_]+(\\.[A-Za-z0-9_]+)+")
         private val LIFE = Duration.ofDays(10000)
