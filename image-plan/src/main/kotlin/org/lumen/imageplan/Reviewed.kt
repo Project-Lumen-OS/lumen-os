@@ -10,16 +10,16 @@ package org.lumen.imageplan
 internal object Reviewed {
     // plan-conventions.gradle.kts reads these rows as text, before this file is compiled.
     val digests = mapOf(
-        "registry.toml" to "653124be805926621a5bfb4e373df000b111ac4bc0565c04d3f3b18835c66935",
+        "registry.toml" to "412606434a6cbebd08a71824634d34e964152a54d5148da27d1ba372d1c87008",
         "app-operations.tsv" to "94e6784d12fe96a28f444fe780d8d75eb5856390553da5b2828bf8d8ef6763e2",
-        "revisions.tsv" to "f6d0174f28b32a68ff5766ef1754b34665edfe548e3a471d260514b7b460a162",
-        "app-labels.tsv" to "4a4824ebe775d0cf208757da09c28ec13fc8fcf7afdded5e96abc2b63a2f4e46",
+        "revisions.tsv" to "b277bd0e1b8bd45e643bcc6793d73afd2db9a9511afa4cdbe6d08c262d199f65",
+        "app-labels.tsv" to "0964f8f2e7e4f360d1d54a9bb40c0edeb2214e81f99c8511de2d0562e0e5e896",
         // The reports of planRegistry.
-        "apps.tsv" to "7eb82854410208e7f4a754747cd0944b0f536015832be577dc98239a778e9fba",
-        "hardware.tsv" to "689fc504977dcf9f6f94d155af126710369ed674974bcf08ea22307e6df71d62",
-        "installer-review.tsv" to "28c796cad0160f30717a1b2622182dabbb7f9ec67b52e0ea7d3754c105fa9d4c",
-        "live-rules.tsv" to "5000d1cd872647f80663444db261ebbdaf4720ae5518f801ac232695176ce660",
-        "trace.tsv" to "ba64fdaea45d005675d7a36a014521528663db64182cb4ad453d4410570f273d",
+        "apps.tsv" to "4d178305dccb1543cad56e4ed8c376ece9ebf4cb76c67f53ebbef71912b5d9d8",
+        "hardware.tsv" to "cc8ce37005b5e66a2855cc5a9881a8d03d583137f48b3060f9f0ff1b05f94593",
+        "installer-review.tsv" to "bc8816d7e13f7830c70868f137e2ddb0e423064ddd6ca22188e2700e3d19c36a",
+        "live-rules.tsv" to "01571d9de3538ff1edd371adf020362ef37f5117447ed48c204d5206113f052b",
+        "trace.tsv" to "fb704d81ad2e900d6ac957f2e0068afa0171ffb982d315d9066fe60c4da9ea3e",
         // What verifyTreeControls stages for every pair. It says the new one itself, because its contents are of the tests.
         "tree-controls" to "7f711c67bebe17de69766106645653a2d36ed40505785399b46cefd0a332b536",
     )
