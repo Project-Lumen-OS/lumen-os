@@ -120,8 +120,8 @@ file	-	product/usr/keylayout/Generic.kl	vendors/xgimi/image/keylayout/Generic.kl
 edit	power-keys	product/usr/keylayout	-	-	-	-	-	-
 file	-	product/etc/default-permissions/z9x-home.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_dsu_install.rc	apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/lumen_dsu_install.sh	apps/live-installer/image/lumen_dsu_install.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_dsu_install.rc	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_dsu_install.sh	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/security/otacerts.zip	made/devices/g0155/image/otacerts.zip	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	0644	0	0	u:object_r:system_file:s0

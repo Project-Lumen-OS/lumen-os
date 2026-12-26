@@ -1,6 +1,6 @@
 # data_fs.tsv: the file systems the stock XGIMI X50 Ultra (G0111, mt9681, v1.2.64) mounts on the partitions the
 # install for good formats, read from a stock dump
-# (2026-11-07). Facts only, no XGIMI file. Profile.x50 of apps/live-installer names this type: fs_mgr reformats a partition only when it is wiped
+# (2026-11-07). Facts only, no XGIMI file. Profile.x50 of vendors/xgimi/apps/live-installer names this type: fs_mgr reformats a partition only when it is wiped
 # (all 0x00 or 0xFF in its first 4 KiB), so an ext4 userdata under an f2fs fstab line stays unmounted and Android
 # never starts.
 # Sources (sha256): first_stage_ramdisk/fstab.mt9681 of boot_a = vendor/etc/fstab.mt9681 077c66f3...12f0,

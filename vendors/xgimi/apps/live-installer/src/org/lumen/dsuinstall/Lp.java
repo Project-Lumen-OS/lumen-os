@@ -11,7 +11,7 @@ import java.util.TreeMap;
 
 /**
  * LP metadata (liblp metadata_format.h v10.x) of super: geometry + per-slot tables in its first MiB. The same
- * reader/writer as apps/live-installer/test/plan_reference.py, which reproduces all six metadata copies of the HB and
+ * reader/writer as vendors/xgimi/apps/live-installer/test/plan_reference.py, which reproduces all six metadata copies of the HB and
  * X50 stock super byte for byte; LpTest asks both for the same table, RealStockTest for the same bytes.
  *
  * The installer only ever writes the INACTIVE slot's table ({@link #planInactive}); the running slot's table is

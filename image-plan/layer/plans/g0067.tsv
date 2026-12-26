@@ -125,8 +125,8 @@ edit	props-word	product/etc/build.prop	-	CODENAME=g0067	-	-	-	-
 edit	props-word	product/etc/build.prop	-	MODEL=G0067	-	-	-	-
 edit	props-word	product/etc/build.prop	-	OTADEV=rs20ultra	-	-	-	-
 edit	props-word	product/etc/build.prop	-	OTACH=rs20ultra-test	-	-	-	-
-file	-	etc/init/lumen_dsu_install.rc	apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/lumen_dsu_install.sh	apps/live-installer/image/lumen_dsu_install.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_dsu_install.rc	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_dsu_install.sh	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/security/otacerts.zip	made/devices/g0067/image/otacerts.zip	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	0644	0	0	u:object_r:system_file:s0

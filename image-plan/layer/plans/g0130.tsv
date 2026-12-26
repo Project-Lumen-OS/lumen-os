@@ -92,8 +92,8 @@ directory	-	etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/default-permissions/z9x-home-default-permissions.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/default-permissions/z9x-projector-default-permissions.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/default-permissions/lumen-miracast-default-permissions.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_dsu_install.rc	apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/lumen_dsu_install.sh	apps/live-installer/image/lumen_dsu_install.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_dsu_install.rc	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_dsu_install.sh	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_audio.rc	devices/g0130/image/lumen_audio.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_vendor_services.rc	devices/g0130/image/lumen_vendor_services.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/vendor_fast_connect.rc	vendors/xgimi/image/vendor_fast_connect.rc	-	0644	0	0	u:object_r:system_file:s0

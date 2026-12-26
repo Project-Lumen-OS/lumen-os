@@ -55,7 +55,7 @@ from payload_wire import sha256_file  # noqa: E402
 devices = ota_conf.devices
 HEX = re.compile(r"[0-9a-f]{64}")
 LUMEN = ("org.lumen.", "org.z9x.")
-INSTALLER = "org.lumen.dsuinstall"   # apps/live-installer, offered by apps/setup unless ro.lumen.dsu_install=0
+INSTALLER = "org.lumen.dsuinstall"   # vendors/xgimi/apps/live-installer, offered by apps/setup unless ro.lumen.dsu_install=0
 PRIVILEGED = 0x10   # android.R.attr.protectionLevel, the flag privileged
 # the rows of the receipt about the signature, each by either of two names
 TABLE, SIGNED_BY = ("signed", "signed-order"), ("signed-by", "certificate")

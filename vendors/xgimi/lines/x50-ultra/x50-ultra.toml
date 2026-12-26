@@ -17,7 +17,7 @@ vendor_firmware = 'v1.2.64 v1.2.54 v1.3.38 v1.2.66'
 hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/g0111/research/aidl_codes_v1338.tsv'
 # device-only apps: LumenEyeGuard in /system/app, the power-key framework RRO LumenPowerOverlay in
 # /system/product/overlay, and (t8) the install-from-DSU app LumenDsuInstall in /system/priv-app (acts only while
-# ro.gsid.image_running=1; a real install on stock 1.2.64 since 2026-11-13, apps/live-installer the design notes),
+# ro.gsid.image_running=1; a real install on stock 1.2.64 since 2026-11-13, vendors/xgimi/apps/live-installer the design notes),
 # and (t11) the projector menu LumenProjector in /system/priv-app (the gear key; its own allow list
 # research/allowed_lumenprojector.tsv, held to by the rules of the packages and in
 # the image by MENU_APP of image/hal_apps.json), which also hosts the remote pairing of t10 (the former X50Remote app:

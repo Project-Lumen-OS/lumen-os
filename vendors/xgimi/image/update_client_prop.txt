@@ -6,7 +6,7 @@
 # channel <wire id>-test of the pair on the fixed channel tag of the MT9681 models; never the installer's
 # <wire id>-beta, never releases/latest).
 [product]
-# install for good from Lumen OS Live (apps/live-installer); 0 is the kill switch. The switch for a real write,
+# install for good from Lumen OS Live (vendors/xgimi/apps/live-installer); 0 is the kill switch. The switch for a real write,
 # ro.lumen.dsu_install.stock_write, is never set by an image
 +ro.lumen.dsu_install=1
 # the boot gate (release/ota/image/lumen_ota.sh with the family's ota_gate.conf), the wire id (the manifest's

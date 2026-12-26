@@ -1,5 +1,5 @@
-# Recipe of LumenDsuInstall: the shared lumen-snapshot module (the stock update
-# state, one reading with Lumen Installer) plus this app.
+# Recipe of LumenDsuInstall, the installer inside of Lumen OS Live, for every XGIMI model whose Live can be installed for good:
+# the app, and the shared lumen-snapshot module (the stock update state, one reading with Lumen Installer).
 app       LumenDsuInstall
 module    lumen-snapshot
 # the XGIMI firmware set and its copy from the running slot (vendors/xgimi/modules/lumen-fwcopy, shared with the updater)
@@ -28,5 +28,5 @@ file      apps/core/lumen-stats/src/org/lumen/stats/StatsState.java src/org/lume
 file      apps/core/lumen-stats/src/org/lumen/stats/StatsClient.java src/org/lumen/stats/StatsClient.java
 # the word that this app says while it writes: Lumen Home and the projector app leave their keys alone then
 file      apps/core/lumen-system/src/org/lumen/system/FinalInstall.java src/org/lumen/system/FinalInstall.java
-top       apps/live-installer
-skip      build/ test/ image/ *.apk CHANGES*.md README*.md DESIGN*.md .DS_Store app.layers build.sh BUILD_VERSION
+top       vendors/xgimi/apps/live-installer
+skip      build/ test/ image/ *.apk CHANGES*.md README*.md DESIGN*.md .DS_Store

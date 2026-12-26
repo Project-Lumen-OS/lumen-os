@@ -43,9 +43,9 @@ vendor.xgimi.system.audio.digital_output_format=pcm
 bluetooth.core.gap.le.privacy.enabled=false
 # t8d: Lumen OS without Google, the Z9X mark (a Google edition has none).
 # The Google services add-on reads it: /system/etc/lumen/lumen_gapps_addon.sh acts only with ro.lumen.gms=0 (else
-# sys.lumen.gapps_addon=skip), and the install for good offers the add-on only with it (apps/live-installer, Google.java).
+# sys.lumen.gapps_addon=skip), and the install for good offers the add-on only with it (vendors/xgimi/apps/live-installer, Google.java).
 ro.lumen.gms=0
-# 1.0.10-beta1: "Install Lumen OS on this projector" from a trial of Lumen OS Live (apps/live-installer, lumen_dsu_install.rc):
+# 1.0.10-beta1: "Install Lumen OS on this projector" from a trial of Lumen OS Live (vendors/xgimi/apps/live-installer, lumen_dsu_install.rc):
 # its init triggers also need ro.gsid.image_running=1, so a normal boot never starts it; 0 here turns it off
 # (the Setup row and the Updater hand-over read it too)
 ro.lumen.dsu_install=1

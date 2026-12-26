@@ -124,8 +124,8 @@ file	-	etc/init/lumen_first_boot.rc	devices/g0082/image/first_boot.rc	-	0644	0	0
 file	-	etc/init/lumen_trapezoid.rc	devices/g0082/image/v1/lumen_trapezoid.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_diag.rc	devices/g0082/image/v1/lumen_diag.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/xgimi/lumen_diag.sh	devices/g0082/image/v1/lumen_diag.sh	-	0755	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_dsu_install.rc	apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/lumen_dsu_install.sh	apps/live-installer/image/lumen_dsu_install.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_dsu_install.rc	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_dsu_install.sh	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/security/otacerts.zip	made/devices/g0082/image/otacerts.zip	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	0644	0	0	u:object_r:system_file:s0

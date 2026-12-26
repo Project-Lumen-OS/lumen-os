@@ -9,5 +9,5 @@ One reading of Android's Virtual A/B update state for every app that judges a st
 - the names libsnapshot leaves: the boot indicator and the other files `RemoveAllUpdateState` deletes, the
   device-mapper names of a partition under update, the `-cow` suffix and the `cow` group of its COW partitions.
 
-Users: `apps/live-installer` (`Snapshots`) and Lumen Installer in its own repository (`core/StockUpdate`), each through its own
+Users: `vendors/xgimi/apps/live-installer` (`Snapshots`) and Lumen Installer in its own repository (`core/StockUpdate`), each through its own
 recipe. Lumen Installer's probe script keeps the same names.

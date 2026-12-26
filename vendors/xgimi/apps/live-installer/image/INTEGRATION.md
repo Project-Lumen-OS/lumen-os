@@ -6,8 +6,8 @@ normal boot: every init trigger needs `ro.gsid.image_running=1`.
 | file in the image | from | mode |
 |---|---|---|
 | /system/priv-app/LumenDsuInstall/LumenDsuInstall.apk | `./gradlew app -Papp=LumenDsuInstall`, signed with the image's platform key | 0644 |
-| /system/etc/init/lumen_dsu_install.rc | `apps/live-installer/image/lumen_dsu_install.rc` | 0644 |
-| /system/etc/lumen/lumen_dsu_install.sh | `apps/live-installer/image/lumen_dsu_install.sh` | 0755 root |
+| /system/etc/init/lumen_dsu_install.rc | `vendors/xgimi/apps/live-installer/image/lumen_dsu_install.rc` | 0644 |
+| /system/etc/lumen/lumen_dsu_install.sh | `vendors/xgimi/apps/live-installer/image/lumen_dsu_install.sh` | 0755 root |
 | prop `ro.lumen.dsu_install=1` (optional; `0` is the kill switch) | build props | |
 | prop `ro.lumen.fiemap.loop_fallback=1` + gsid with the loop patch (only for DSU from Lumen) | `lineage/patches/dsu/` | |
 | the way back of a first start that never completes: `lumen_escape` runs `lumen_ota.sh escape` | `release/ota/image/lumen_escape.{rc,sh}`, `lumen_ota.{rc,sh}` and the model's `ota_gate.conf` (`image-plan/layer/parts/update_client.tsv`) | 0644, scripts 0755 |
@@ -21,7 +21,7 @@ global-key and Home rules come only with a projector app and a Lumen Home built 
 
 Who places them: `image-plan/layer/parts/live_install.tsv` the rc and the script, the list `apps` of the model the package,
 and the property file of the line `ro.lumen.dsu_install=1`. A model with `install_flow = 'live'` has none of it, and
-`./gradlew :image-plan:modelRules` refuses a plan that places one. `apps/live-installer/test/wrapper_tests.sh` asks that every
+`./gradlew :image-plan:modelRules` refuses a plan that places one. `vendors/xgimi/apps/live-installer/test/wrapper_tests.sh` asks that every
 trigger of the rc needs `ro.gsid.image_running=1`. Whether the install is open is decided in `[release]` of the model.
 
 The image already has what the engine runs: `dmctl`, toybox `losetup` / `mount`, `gsi_tool`, `app_process`,

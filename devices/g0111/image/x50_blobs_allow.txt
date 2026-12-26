@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS on the XGIMI X50 Ultra: the MediaTek / XGIMI files the image takes at boot from the user's own
 # lumen_blobs partition (16 MiB on this projector). Hashes only; the files themselves are proprietary and are never
-# in git or in an image. The install for good out of a trial of Lumen OS Live (apps/live-installer, Blobs.java) copies
+# in git or in an image. The install for good out of a trial of Lumen OS Live (vendors/xgimi/apps/live-installer, Blobs.java) copies
 # them from the user's own stock system and refuses any file whose sha256 is not listed here.
 # Image path /system/etc/lumen/x50_blobs_allow.txt, read by that install and by the one blobs reader
 # /system/etc/lumen/lumen_blobs.sh at every start.

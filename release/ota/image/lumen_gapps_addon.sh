@@ -6,7 +6,7 @@
 #
 # The user's own Google services add-on lives in the logical partition lumen_gapps_addon<slot> in super, made from the
 # user's own MindTheGapps download (no Google file is in any Lumen OS image or release): erofs, built by the install
-# for good out of a trial of Lumen OS Live (apps/live-installer, Erofs.java). A projector that was installed from a
+# for good out of a trial of Lumen OS Live (vendors/xgimi/apps/live-installer, Erofs.java). A projector that was installed from a
 # computer, which is no way for these models any more, has an erofs or an ext4 one and keeps it across its updates. Both
 # are accepted, with the same checks; sys.lumen.gapps_addon.fs says which one was mounted. Not in /data, so it survives factory resets; a PARTIAL VAB payload (the only
 # kind make_ota.py builds) keeps every partition it does not list, renamed to the target slot, so it

@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # gapps_image_tests.sh: the Google services add-on image the in-trial installer builds (Erofs.java, Google.java),
 # checked with the real erofs-utils and the image's own lumen_gapps_addon.sh, on macOS or Linux, no projector:
-#   bash apps/live-installer/test/gapps_image_tests.sh CLASSES_DIR
+#   bash vendors/xgimi/apps/live-installer/test/gapps_image_tests.sh CLASSES_DIR
 # For the fake zip of release/ota/test/gapps_fixture.py (always) and the real MindTheGapps arm ATV zip of the HB at
 # lineage/gapps/ (a local input only, never copied; skipped when absent, also LF_GAPPS_ZIP=PATH):
 #   1. Cli gapps builds the image (every file checked against the allow-list);
@@ -15,7 +15,7 @@
 # erofs-utils: LF_EROFS_UTILS=DIR, else PATH.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
-GSI=$(cd "$HERE/../../.." && pwd)
+GSI=$(cd "$HERE/../../../../.." && pwd)
 CLS=${1:?usage: gapps_image_tests.sh CLASSES_DIR}
 JH=${JAVA_HOME:-$(/usr/libexec/java_home -v 17 2>/dev/null || /usr/libexec/java_home -v 21 2>/dev/null || true)}
 IMGDIR=$GSI/release/ota/image

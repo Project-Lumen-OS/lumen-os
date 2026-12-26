@@ -5,10 +5,10 @@
 #   - release/ota/image/lumen_blobs.sh takes the partition with the files of the stock, for the list of every reader, and after a whole install
 #   - fsck.erofs, dump.erofs and lumen_gapps_addon.sh take the image of Google services (gapps_image_tests.sh)
 #   - lumen_ota.sh goes back to the stock that an install has recorded, when the new system never starts
-#   sh apps/live-installer/test/readers.sh
+#   sh vendors/xgimi/apps/live-installer/test/readers.sh
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
-GSI=$(cd "$HERE/../../.." && pwd)
+GSI=$(cd "$HERE/../../../../.." && pwd)
 JH=${JAVA_HOME:-$(/usr/libexec/java_home -v 21 2>/dev/null)}
 [ -x "$JH/bin/javac" ] || { echo "no JDK 21"; exit 1; }
 W=$(mktemp -d "${TMPDIR:-/tmp}/readers.XXXXXX") || exit 1

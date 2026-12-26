@@ -85,7 +85,7 @@ internal class InstallTables(policies: Map<TreeModel, ReleasePolicy>) {
     private fun literals(vararg texts: String?) = texts.joinToString { text -> if (text == null) "null" else "\"${text.replace("\\", "\\\\").replace("\"", "\\\"")}\"" }
 
     companion object {
-        const val FILE = "apps/live-installer/src/org/lumen/dsuinstall/InstallModels.java"
+        const val FILE = "vendors/xgimi/apps/live-installer/src/org/lumen/dsuinstall/InstallModels.java"
         const val CODES = "vendors/xgimi/modules/lumen-fwcopy/src/org/lumen/fwcopy/FwCodes.java"
         private const val LAYOUT = "layout"
         private const val BLOBS = "blobs_set"

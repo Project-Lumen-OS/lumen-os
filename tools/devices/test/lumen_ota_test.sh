@@ -1463,9 +1463,9 @@ case_first_record_refused() {   # the record does not prove a stock system in sl
   escape_no_stock "vbmeta_a flags 2"
   end
 }
-case_first_engine() {   # the in-DSU engine's own install (apps/live-installer/test/readers.sh)
+case_first_engine() {   # the in-DSU engine's own install (vendors/xgimi/apps/live-installer/test/readers.sh)
   if [ -z "${LF_ENGINE_FIXTURE:-}" ]; then
-    echo "skip $FAM:first_engine (no LF_ENGINE_FIXTURE: apps/live-installer/test/readers.sh runs it)"; return 0
+    echo "skip $FAM:first_engine (no LF_ENGINE_FIXTURE: vendors/xgimi/apps/live-installer/test/readers.sh runs it)"; return 0
   fi
   for c in plain table; do
     if [ $c = plain ]; then begin first_engine; else begin first_engine_table; fi

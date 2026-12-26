@@ -336,7 +336,7 @@ final class Updates {
 
     /** what plan_reference.py says, which knows nothing of the installer */
     static String reference(String... args) throws Exception {
-        List<String> cmd = new ArrayList<>(Arrays.asList("python3", "-B", new File(System.getProperty("lumen.gsi"), "apps/live-installer/test/plan_reference.py").getPath()));
+        List<String> cmd = new ArrayList<>(Arrays.asList("python3", "-B", new File(System.getProperty("lumen.gsi"), "vendors/xgimi/apps/live-installer/test/plan_reference.py").getPath()));
         cmd.addAll(Arrays.asList(args));
         Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
         return new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();

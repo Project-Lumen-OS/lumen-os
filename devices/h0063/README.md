@@ -12,7 +12,7 @@ V1.2.99 have the X50 kernel, kernel config, boot ramdisk, fstab, boot HAL, super
 - Image: the X50 family recipe (`image-plan/layer/recipes/x50.tsv`) with this model's identity
   (`vendors/xgimi/lines/x50/image/x50_prop.txt`, one text for the whole line, and `image/h0063_model_prop.txt` = the stock H0063 file by the rule of `tools/devices/model_props.py`). No tool names
   this model.
-- Every other image is refused on it by the install for good (`apps/live-installer`), whose table is made of `[release]`.
+- Every other image is refused on it by the install for good (`vendors/xgimi/apps/live-installer`), whose table is made of `[release]`.
 - HAL: the X50 apps and allow lists unchanged, `org.lumen.hal.GmpfModel` row with `GmpfHash.TITAN_RULE` (the X50 rule plus
   the v1.2.99 hash ad74d059 on exactly v1.2.99). The v1.2.99 table `devices/h0062/research/aidl_codes_v1299.tsv` is the
   v1.2.64 table plus 20 appended methods, none of them ours. Blobs: set `x50-v1264-c` (the v1.2.99 eye-protection pair).

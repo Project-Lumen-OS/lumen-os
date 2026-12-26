@@ -35,7 +35,7 @@ where there is one.
 ## 2. The files of the manufacturer
 
 No image has a file of MediaTek or XGIMI. The projector gives them itself: the install for good out of a trial of Lumen OS Live
-(`apps/live-installer`, `Blobs.java`) copies them from the user's own stock system into the logical partition
+(`vendors/xgimi/apps/live-installer`, `Blobs.java`) copies them from the user's own stock system into the logical partition
 `lumen_blobs_<slot>`, a trial reads them from the stock half, and `lumen_blobs.sh` bind-mounts them at boot (post-fs-data exec,
 after init.rc's part: default mount namespace, APEXes active; before `on boot`, where audioserver, the vendor audio HAL and the
 codecs start). The table is the one of the Z9X. Every other model has the same reader with a `blobs.conf` and a list of its own
@@ -74,7 +74,7 @@ Implemented 2026-10-10 (only "Lumen OS без Google" is published, and the guid
 to add Google services himself). The user downloads the official MindTheGapps Android 14 ATV arm64 zip, or lets Lumen
 OS Live download it. The install accepts it only when its sha256 has a block in `gapps_allow.txt`, builds an erofs image of
 exactly the listed files (each checked by sha256, owner root, 0755 / 0644, `system_file` on every inode, then `MANIFEST`) and
-writes it into the logical partition `lumen_gapps_addon_<slot>` (`apps/live-installer`, `Google.java` and `Erofs.java`).
+writes it into the logical partition `lumen_gapps_addon_<slot>` (`vendors/xgimi/apps/live-installer`, `Google.java` and `Erofs.java`).
 
 The installer for a computer made that partition until 2026-12: as ext4, filled on the projector, or as the same erofs image. Such
 projectors keep it across updates, so `lumen_gapps_addon.sh` mounts erofs (with `context=`, then without), then ext4, with the

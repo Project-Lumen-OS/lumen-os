@@ -3,7 +3,7 @@
 # partition: the Codec2 libs (secure video, e.g. Kinopoisk HD) and the two files the audio needs
 # (MediaTek's VNDK libstagefright_foundation for the vendor audio HAL, the vendor audio policy without
 # XGIMI's enums). Hashes only; the files themselves are proprietary and are never in git or in a public
-# image. The install for good out of a trial of Lumen OS Live (apps/live-installer, Blobs.java) copies them from the
+# image. The install for good out of a trial of Lumen OS Live (vendors/xgimi/apps/live-installer, Blobs.java) copies them from the
 # user's own stock system and refuses any file whose sha256 is not listed here.
 # Image path /system/etc/lumen/blobs_allow.txt, read by that install and by lumen_blobs.sh at every start.
 #

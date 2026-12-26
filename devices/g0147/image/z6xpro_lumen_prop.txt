@@ -44,7 +44,7 @@ vendor.xgimi.system.audio.digital_output_format=pcm
 bluetooth.core.gap.le.privacy.enabled=false
 # t8d: Lumen OS without Google, the Z9X mark (a Google edition has none).
 # The Google services add-on reads it: /system/etc/lumen/lumen_gapps_addon.sh acts only with ro.lumen.gms=0 (else
-# sys.lumen.gapps_addon=skip), and the install for good offers the add-on only with it (apps/live-installer, Google.java).
+# sys.lumen.gapps_addon=skip), and the install for good offers the add-on only with it (vendors/xgimi/apps/live-installer, Google.java).
 ro.lumen.gms=0
 # the HDMI input app's one-time "BACK controls the device, HOME leaves" hint stays on: tested on the HB 2026-11-03; stock
 # gates it with ro.vendor.xgimi.system.isatv (the HB value is not read yet)

@@ -5,7 +5,7 @@
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 APP=$(cd "$HERE/.." && pwd)
-GSI=$(cd "$APP/../.." && pwd)
+GSI=$(cd "$APP/../../../.." && pwd)
 SCRIPT=$APP/image/lumen_dsu_install.sh
 RCF=$APP/image/lumen_dsu_install.rc
 W=$(mktemp -d "${TMPDIR:-/tmp}/dsu_wrap.XXXXXX") || exit 1

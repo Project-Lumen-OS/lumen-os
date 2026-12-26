@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """gapps_fixture.py: a fake MindTheGapps zip and its test allow-list for the host tests of the Google services
-add-on (release/ota/test/gapps.sh, apps/live-installer/test/gapps_image_tests.sh). Never reads or writes a Google file: every member is
+add-on (release/ota/test/gapps.sh, vendors/xgimi/apps/live-installer/test/gapps_image_tests.sh). Never reads or writes a Google file: every member is
 made-up text; the zip has the real block's file name and member paths (plus members the add-on must leave out:
 gapps.rc, Katniss, the zip's own installer and toybox), so release/ota/gapps_allow.py 'gen' makes the test block
 of it by the real rules.

@@ -45,7 +45,7 @@ ro.product.product.model=@NAME@
 +ro.lumen.models=@MODEL@
 +ro.lumen.family=horse_popular
 +ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-ab9d44c1b37b
-# install from Lumen OS Live (apps/live-installer): on, 0 switches it off. No image sets the maintainer switch for a real
+# install from Lumen OS Live (vendors/xgimi/apps/live-installer): on, 0 switches it off. No image sets the maintainer switch for a real
 # write, ro.lumen.dsu_install.stock_write
 +ro.lumen.dsu_install=1
 # updates: the updater org.lumen.updater (apps/core/lumen-updater) reads these. The version code of this release, the

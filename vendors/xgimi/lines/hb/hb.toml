@@ -43,7 +43,7 @@ hal_unbanned = 'LumenProjector:devices/g0130/research/unbanned_lumenprojector.ts
 # 1.0.10-beta1: LumenSetup (org.lumen.setup, apps/setup: the
 #   DSU-try offer "Install Lumen OS on this projector") in place of the LumenSetup build, same image path and package
 #   (2026-11-18: the offer is shared by every model, LumenSetup is the plain shared app under its HB APK name);
-#   LumenDsuInstall (org.lumen.dsuinstall, apps/live-installer: the install from a DSU try into the inactive slot),
+#   LumenDsuInstall (org.lumen.dsuinstall, vendors/xgimi/apps/live-installer: the install from a DSU try into the inactive slot),
 #   /system/priv-app/LumenDsuInstall, the HB platform key
 apps = 'LumenProjector LumenFrameworkOverlay LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 

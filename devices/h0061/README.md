@@ -19,7 +19,7 @@ config folder comparison: the design notes.
 - Own: the light engine tables (`dlp/dlp.ini`, `dlp01.ini`, `dispcomm.ini`), no `dlp/FlashImage.img` and no `dlp/cali`
   per colour space calibration LUTs, calibration files, EDID files, temperature control tables, and the stock default light
   level 3 (`env/CustomerEnvTbl.xml` prepare_env_lumen_level, the Pro 2). None of these is a Lumen setting.
-- Every other image is refused on it by the install for good (`apps/live-installer`), whose table is made of `[release]`.
+- Every other image is refused on it by the install for good (`vendors/xgimi/apps/live-installer`), whose table is made of `[release]`.
 - HAL: the X50 apps and allow lists unchanged, `gmpf_hash = 'titan'` (`GmpfHash.TITAN_RULE`) (one build with
   the Pro). Blobs: set `x50-v1264-c` (the v1.2.99 eye-protection pair).
 - Menu: `menu.json` = the Pro's rows (the same stock tree and feature.xml), picture modes `vendors/xgimi/lines/titan/hal/picture_modes.tsv`.

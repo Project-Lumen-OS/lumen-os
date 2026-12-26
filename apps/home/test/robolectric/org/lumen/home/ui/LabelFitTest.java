@@ -42,7 +42,7 @@ public final class LabelFitTest {
 
     @Test
     public void theNameOfTheInstaller() throws Exception {
-        File res = new File(TREE, "apps/live-installer/res");
+        File res = new File(TREE, "vendors/xgimi/apps/live-installer/res");
         List<String> languages = AppTexts.languages(SHARED, "lumen_strings.xml");
         assertThat(languages).isNotEmpty();
         float widest = 0;

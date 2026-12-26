@@ -24,7 +24,7 @@ stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/downloa
 
 [installer]
 # what Lumen OS Live is told about the model (tools/devices/installer_index.py has the keys): the certificates of its
-# releases, and the profile of the installer in a trial. A family adds the layout of its partitions (Profile.java of apps/live-installer)
+# releases, and the profile of the installer in a trial. A family adds the layout of its partitions (Profile.java of vendors/xgimi/apps/live-installer)
 # and, where one image serves several stock versions, the set of codec files that it has to carry
 status = 'supported'
 profile = '{codename}'

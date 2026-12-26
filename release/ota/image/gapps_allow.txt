@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS without Google: the Google services add-on. When the user asks for Google services, the install for good out of
-# a trial of Lumen OS Live (apps/live-installer, Google.java) downloads the MindTheGapps zip from its official URL (url=
+# a trial of Lumen OS Live (vendors/xgimi/apps/live-installer, Google.java) downloads the MindTheGapps zip from its official URL (url=
 # below); no Google file is in any Lumen OS image or release. Hashes, sizes and paths only. It accepts only a zip whose
 # sha256 has a zip= line here, copies exactly that zip's files listed below into the logical partition
 # lumen_gapps_addon<slot> (erofs) and checks each one by sha256; /system/etc/lumen/lumen_gapps_addon.sh checks the partition against the same lines at

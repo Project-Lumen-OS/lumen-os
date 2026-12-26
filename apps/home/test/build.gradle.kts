@@ -50,6 +50,6 @@ file("../R_EXTRA_PACKAGES").readLines().filter { it.isNotBlank() && !it.startsWi
 
 sourceSets["robolectricTest"].java.srcDir(lumen.core("lumen-testkit").resolve("src"))
 tasks.named<Test>("robolectricTest") {
-    lumen.readsTree(this, "apps/core/lumen-common-strings/res", "apps/live-installer/res", "apps/core/lumen-ui/assets/fonts/InterVariable.ttf", "apps/home/assets", "apps/home/res", "apps/home/test/recorded")
+    lumen.readsTree(this, "apps/core/lumen-common-strings/res", "vendors/xgimi/apps/live-installer/res", "apps/core/lumen-ui/assets/fonts/InterVariable.ttf", "apps/home/assets", "apps/home/res", "apps/home/test/recorded")
     systemProperty("lumen.recorded", layout.buildDirectory.dir("recorded").get().asFile.relativeTo(rootDir).path)
 }
