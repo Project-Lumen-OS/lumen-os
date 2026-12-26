@@ -1,12 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.suite
 
-import java.io.File
 import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import org.gradle.api.file.DirectoryProperty
-import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
@@ -39,14 +37,6 @@ abstract class WorkerExec : JavaExec() {
         }
     }
 }
-
-/** The same for one JVM of a task that has another type. */
-fun WorkerExecutor.startJava(classpath: FileCollection, main: String, options: List<String>, arguments: List<Any>, place: File) =
-    noIsolation().submit(WorkerProcess::class.java) {
-        it.command.set(listOf("${System.getProperty("java.home")}/bin/java") + options + listOf("-cp", classpath.asPath, main) + arguments.map { word -> "$word" })
-        it.environment.set(System.getenv())
-        it.directory.set(place)
-    }
 
 /**
  * Gives the [work] of a task to a worker of this process, as its last word in an action. Gradle waits for it behind the action and has the lock of the project back meanwhile, so tasks of one
