@@ -2,9 +2,9 @@
 package org.lumen.voice;
 
 import android.media.AudioAttributes;
-import android.media.AudioFormat;
-import android.media.AudioTrack;
-import android.util.Log;
+
+import java.nio.ByteBuffer;
+import java.nio.ByteOrder;
 
 /**
  * The assistant's two short sounds: a soft rising pair of bell-like notes
@@ -14,17 +14,19 @@ import android.util.Log;
 final class Chime {
     static final int START = 0, DONE = 1;
     private static final int RATE = 44_100;
-    private static final short[][] SOUNDS = new short[2][];
-    private static AudioTrack sTrack;
+    private static final byte[][] SOUNDS = new byte[2][];
+    private static final OneTrack TRACK = new OneTrack("LumenChime", AudioAttributes.USAGE_ASSISTANCE_SONIFICATION, AudioAttributes.CONTENT_TYPE_SONIFICATION, RATE);
 
     private Chime() {}
 
-    private static short[] make(float f1, float f2) {
+    private static byte[] make(float f1, float f2) {
         int noteLen = (int) (RATE * 0.16f), gap = (int) (RATE * 0.075f);
         short[] out = new short[gap + noteLen * 2];
         add(out, 0, f1, noteLen);
         add(out, gap, f2, noteLen + noteLen / 2 > out.length - gap ? out.length - gap : noteLen + noteLen / 2);
-        return out;
+        ByteBuffer pcm = ByteBuffer.allocate(out.length * 2).order(ByteOrder.LITTLE_ENDIAN);
+        pcm.asShortBuffer().put(out);
+        return pcm.array();
     }
 
     private static void add(short[] out, int at, float f, int len) {
@@ -40,24 +42,9 @@ final class Chime {
 
     static void play(int which) {
         new Thread(() -> {
-            try {
-                synchronized (SOUNDS) {
-                    if (SOUNDS[which] == null) SOUNDS[which] = which == START ? make(784f, 1175f) : make(1047f, 784f);
-                    short[] pcm = SOUNDS[which];
-                    if (sTrack != null) { try { sTrack.release(); } catch (Throwable ignored) { } }
-                    AudioTrack tr = new AudioTrack.Builder()
-                            .setAudioAttributes(new AudioAttributes.Builder()
-                                    .setUsage(AudioAttributes.USAGE_ASSISTANCE_SONIFICATION)
-                                    .setContentType(AudioAttributes.CONTENT_TYPE_SONIFICATION).build())
-                            .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                    .setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                            .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(pcm.length * 2).build();
-                    tr.write(pcm, 0, pcm.length);
-                    tr.play();
-                    sTrack = tr;
-                }
-            } catch (Throwable t) {
-                Log.w("LumenChime", "play: " + t);
+            synchronized (SOUNDS) {
+                if (SOUNDS[which] == null) SOUNDS[which] = which == START ? make(784f, 1175f) : make(1047f, 784f);
+                TRACK.play(SOUNDS[which]);
             }
         }, "lumen-chime").start();
     }

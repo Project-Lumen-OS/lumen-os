@@ -4,19 +4,20 @@ package org.lumen.voice;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.media.AudioAttributes;
-import android.media.AudioFormat;
-import android.media.AudioTrack;
+import android.os.SystemClock;
 import android.speech.tts.TextToSpeech;
 import android.util.Base64;
 import android.util.Log;
 
 import org.json.JSONArray;
+import org.json.JSONException;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileOutputStream;
+import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.net.HttpURLConnection;
@@ -48,12 +49,15 @@ public final class Speaker {
     private static final int TIMEOUT_MS = 10_000;
     /** A failed Gemini call is not retried for this long (region / quota / network): the device voice speaks. */
     private static final long BACKOFF_MS = 10 * 60_000L;
+    /** elapsedRealtime, which no network sets and which goes on in a sleep; 0 = not blocked. */
     private static volatile long sGeminiBlockedUntil;
     private static volatile String sLastError;
 
     private static TextToSpeech sTts;
     private static boolean sTtsReady;
-    private static AudioTrack sTrack;
+    /** The engine did not start or takes nothing any more: the next reply gets a new one. */
+    private static boolean sTtsBroken;
+    private static final OneTrack REPLY = new OneTrack(TAG, AudioAttributes.USAGE_ASSISTANT, AudioAttributes.CONTENT_TYPE_SPEECH, RATE);
     private static final Object LOCK = new Object();
     /** Counts what is to be said and what was stopped, under LOCK. A voice that comes from the network after the next press of the mic says nothing: the mic would hear it. */
     private static int sTurn;
@@ -91,10 +95,16 @@ public final class Speaker {
     /** Warms the device engine so the first fallback reply is not late. Main thread. */
     public static void prepare(Context c) {
         synchronized (LOCK) {
-            if (sTts != null) return;
+            if (sTts != null && !sTtsBroken) return;
+            if (sTts != null) sTts.shutdown();
+            sTts = null;
+            sTtsReady = sTtsBroken = false;
             try {
-                sTts = new TextToSpeech(c.getApplicationContext(), status -> {
-                    synchronized (LOCK) { sTtsReady = status == TextToSpeech.SUCCESS; }
+                sTts = new TextToSpeech(c.getApplicationContext(), status -> {              // may come before the constructor is over
+                    synchronized (LOCK) {
+                        sTtsReady = status == TextToSpeech.SUCCESS;
+                        sTtsBroken = !sTtsReady;
+                    }
                     Log.i(TAG, "device voice " + (status == TextToSpeech.SUCCESS ? "ready" : "failed " + status));
                 });
             } catch (Throwable t) {
@@ -107,9 +117,8 @@ public final class Speaker {
     public static void stop() {
         synchronized (LOCK) {
             sTurn++;
-            try { if (sTts != null) sTts.stop(); } catch (Throwable ignored) { }
-            try { if (sTrack != null) { sTrack.pause(); sTrack.flush(); sTrack.release(); } } catch (Throwable ignored) { }
-            sTrack = null;
+            REPLY.drop();
+            if (sTts != null) sTts.stop();                      // an engine that is gone answers with an error, it does not throw
         }
     }
 
@@ -123,7 +132,7 @@ public final class Speaker {
         new Thread(() -> {
             byte[] pcm = null;
             String key = key(c);
-            if (!key.isEmpty() && System.currentTimeMillis() >= sGeminiBlockedUntil) pcm = gemini(c, key, text);
+            if (!key.isEmpty() && SystemClock.elapsedRealtime() >= sGeminiBlockedUntil) pcm = gemini(c, key, text);
             if (pcm != null && pcm.length > 0) play(pcm, turn);
             else device(text, locale, turn);
         }, "lumen-voice").start();
@@ -134,7 +143,7 @@ public final class Speaker {
         String voice = prefs(c).getString(K_VOICE, DEFAULT_VOICE);
         File cache = new File(c.getCacheDir(), "voice/" + sha(voice + "\n" + text) + ".pcm");
         if (cache.isFile() && cache.length() > 0) {
-            try (InputStream in = new FileInputStream(cache)) { return readAll(in); } catch (Throwable ignored) { }
+            try (InputStream in = new FileInputStream(cache)) { return readAll(in); } catch (IOException e) { Log.w(TAG, "cached phrase: " + e); }     // asked again
         }
         HttpURLConnection con = null;
         try {
@@ -159,10 +168,10 @@ public final class Speaker {
             String s = new String(resp, StandardCharsets.UTF_8);
             if (code >= 400) {
                 String msg = s;
-                try { msg = new JSONObject(s).getJSONObject("error").optString("message", s); } catch (Throwable ignored) { }
+                try { msg = new JSONObject(s).getJSONObject("error").optString("message", s); } catch (JSONException e) { /* no JSON: the text itself is the message */ }
                 String low = msg.toLowerCase(Locale.ROOT);
                 sLastError = code == 429 ? "quota" : low.contains("location") ? "region" : low.contains("api key") ? "bad key" : "HTTP " + code;
-                sGeminiBlockedUntil = System.currentTimeMillis() + BACKOFF_MS;
+                sGeminiBlockedUntil = SystemClock.elapsedRealtime() + BACKOFF_MS;
                 Log.w(TAG, "gemini " + code + " (" + sLastError + "): " + msg);
                 return null;
             }
@@ -176,12 +185,14 @@ public final class Speaker {
                 File half = new File(cache.getPath() + ".half");             // must not be the phrase from then on
                 try (OutputStream o = new FileOutputStream(half)) { o.write(pcm); }
                 if (!half.renameTo(cache)) half.delete();
-            } catch (Throwable ignored) { }
+            } catch (IOException e) {
+                Log.w(TAG, "phrase not cached: " + e);
+            }
             Log.i(TAG, "gemini voice " + voice + ": " + pcm.length + " bytes");
             return pcm;
         } catch (Throwable t) {
             sLastError = "network";
-            sGeminiBlockedUntil = System.currentTimeMillis() + 60_000L;
+            sGeminiBlockedUntil = SystemClock.elapsedRealtime() + 60_000L;
             Log.w(TAG, "gemini: " + t);
             return null;
         } finally {
@@ -191,21 +202,7 @@ public final class Speaker {
 
     private static void play(byte[] pcm, int turn) {
         synchronized (LOCK) {
-            if (turn != sTurn) return;
-            try {
-                if (sTrack != null) { sTrack.release(); sTrack = null; }
-                AudioTrack t = new AudioTrack.Builder()
-                        .setAudioAttributes(new AudioAttributes.Builder().setUsage(AudioAttributes.USAGE_ASSISTANT)
-                                .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH).build())
-                        .setAudioFormat(new AudioFormat.Builder().setEncoding(AudioFormat.ENCODING_PCM_16BIT)
-                                .setSampleRate(RATE).setChannelMask(AudioFormat.CHANNEL_OUT_MONO).build())
-                        .setTransferMode(AudioTrack.MODE_STATIC).setBufferSizeInBytes(pcm.length).build();
-                t.write(pcm, 0, pcm.length);
-                t.play();
-                sTrack = t;
-            } catch (Throwable e) {
-                Log.w(TAG, "play: " + e);
-            }
+            if (turn == sTurn) REPLY.play(pcm);
         }
     }
 
@@ -222,8 +219,10 @@ public final class Speaker {
                 }
                 sTts.setSpeechRate(1.0f);
                 sTts.setPitch(1.0f);
-                sTts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "lumen");
-            } catch (Throwable t) {
+                sTtsBroken = sTts.speak(text, TextToSpeech.QUEUE_FLUSH, null, "lumen") != TextToSpeech.SUCCESS;
+                if (sTtsBroken) Log.w(TAG, "device voice: not said, a new engine next time");
+            } catch (RuntimeException t) {
+                sTtsBroken = true;
                 Log.w(TAG, "device voice: " + t);
             }
         }
@@ -252,7 +251,7 @@ public final class Speaker {
         return v.getQuality() * 2 + (v.isNetworkConnectionRequired() ? 0 : 1);
     }
 
-    private static byte[] readAll(InputStream in) throws java.io.IOException {
+    private static byte[] readAll(InputStream in) throws IOException {
         if (in == null) return new byte[0];
         try (InputStream i = in) {
             ByteArrayOutputStream b = new ByteArrayOutputStream();
