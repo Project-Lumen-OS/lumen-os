@@ -71,7 +71,7 @@ choose and move the tiles.
 - **Game mode**: HDMI only. Game mode, game speed, auto game mode, consoles.
 - **Eye protection**: the projector blanks the picture when someone stands in front of the lens. The X50 and TITAN can
   darken only the place where the person stands, on the RS 20 the whole picture goes black. Back or OK brings it back.
-  Nobody has tried it on an RS 20 yet. It does not work yet on the T10, MIRA, AURA and JMGO, and their menu does not show
+  Nobody has tried it on an RS 20 or a T10 yet. It does not work yet on the MIRA, AURA and JMGO, and their menu does not show
   it: do not look into the lens.
 - **All settings**: every setting of the projector on one page, General first.
 

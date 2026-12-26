@@ -7,6 +7,7 @@ import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.content.Intent;
+import android.graphics.drawable.ColorDrawable;
 import android.os.PowerManager;
 import android.view.KeyEvent;
 import android.view.View;
@@ -19,6 +20,7 @@ import java.util.List;
 
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.ui.theme.Theme;
 import org.robolectric.shadow.api.Shadow;
 import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.shadows.ShadowWindowManagerImpl;
@@ -344,6 +346,30 @@ final class Eyes {
         uncovered("the user wants the picture");
         assertThat(sent()).contains(world.light());
     }
+
+    /** A camera that sees nobody in the dark gives the light back into the eyes: its window is grey as the second card of the stock, that of the sensor black. */
+    void theCameraOfTheVendorCanSeeWhoIsThere() {
+        world.event(500, "humDetByMultTof");
+        world.pass(AT_ONCE);
+        assertThat(ground()).isEqualTo(Theme.Color.BLACK);
+        world.event(500, "setHumanDetectScreenOnOffCamera");
+        world.event(500, "ResultByCamera");
+        world.pass(AT_ONCE);
+        covered("the camera has seen somebody, too");
+        assertThat(ground()).isEqualTo(Theme.Color.EYE_MASK_SEEN);
+        sent();
+        press(KeyEvent.KEYCODE_BACK);
+        uncovered("the user wants the picture");
+        assertThat(sent()).contains(world.light());
+        world.event(500, "ResultByCamera");
+        world.pass(AT_ONCE);
+        covered("somebody else comes");
+        world.event(601, "ResultByCamera");
+        world.pass(AT_ONCE);
+        uncovered("nobody is there any more");
+    }
+
+    private int ground() { return ((ColorDrawable) ((ViewGroup) window()).getChildAt(0).getBackground()).getColor(); }
 
     /** An app from the Store on an older image. */
     void anImageThatRefusesTheVendorHasNoSwitch() {

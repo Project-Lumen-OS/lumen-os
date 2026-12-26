@@ -46,7 +46,6 @@
     "focus.guide": {"note": "remote_focus_img_guide; its remote is a B970C with the focus key at the front (vendors/xgimi/remotes/focus_guide.tsv)"}
   },
   "off": {
-    "eye": {"state": "unread", "why": "its detector is source mode 7 (xgimiconfig/G0070/xlab/HumanDetect.ini of v1.6.3). In the library of the Z9X 6.15.62 this mode speaks to the screen as mode 4 does (focus events 500, 501 and 601), but nobody has read that in the libxgimi of the T10 itself, which is in its official package v1.6.3 (fact zip in stock.tsv). A guard that may miss somebody is not offered"},
     "boost": "the T10 stock has no Boost light level: feature.xml support_brightness_boost=0 and its brightness_adjustment page has no brightness_adjustment_only_boost_back node (the Z9X: 2 and the node)",
     "picture.ultra120": "the T10 tree has no image_mode_prefect_120 node (devices/g0070/stock.tsv diff rows)",
     "keystone.realtime": "the T10 tree has no keystone_non_inductive_real_time node (devices/g0070/stock.tsv diff rows)",

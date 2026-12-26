@@ -33,7 +33,7 @@ import java.util.function.Consumer;
  *
  * | event           | meaning                                         | window                               |
  * |-----------------|-------------------------------------------------|--------------------------------------|
- * | 500 until 601   | the vendor dims its light (Z9X, HB, Play 6)     | black, eats keys                     |
+ * | 500 until 601   | the vendor dims its light (Z9X, HB, Play 6, T10)| black, or grey for a camera; eats keys|
  * | 502 until 602   | the vendor wants a silhouette drawn (RS 20)     | the same, over the whole picture     |
  * | 503 until 603   | the vendor switched its light off (its other mode)| transparent, BACK restores         |
  * | 501             | statistics JSON                                 | none, but see EyeRequest             |
@@ -212,7 +212,7 @@ public final class EyeGuard {
 
     private static void pictureOff(String why) {
         try {
-            if (sShown == Cover.LIGHT_DOWN) sRestoreAtLampOn = true;
+            if (sShown.lightDown()) sRestoreAtLampOn = true;
             sRequest.pictureOff();
             hide(why);
         } catch (Throwable t) {
@@ -241,7 +241,7 @@ public final class EyeGuard {
             try {
                 if (!sRestoreAtLampOn) return;
                 sRestoreAtLampOn = false;
-                if (sShown == Cover.LIGHT_DOWN) {
+                if (sShown.lightDown()) {
                     Log.i(TAG, "lamp on: a new mask is up, no 148 (Back restores)");
                     return;
                 }
@@ -296,7 +296,7 @@ public final class EyeGuard {
         sShown = what;
         KEYS.reset();
         v.requestFocus();
-        Family.eyeWatchdog(what == Cover.LIGHT_DOWN);
+        Family.eyeWatchdog(what.lightDown());
     }
 
     private static void remove(View v) {
@@ -320,7 +320,7 @@ public final class EyeGuard {
      * 152(false) after it and shows "turned off". Main thread.
      */
     private static void restoreByUser(String why, final boolean turnOff) {
-        final boolean light = sShown == Cover.LIGHT_DOWN || sShown == Cover.LIGHT_OFF;
+        final boolean light = sShown.lightDown() || sShown == Cover.LIGHT_OFF;
         sRequest.takeBack();
         hide(why);
         if (!light && !turnOff) return;
@@ -418,7 +418,7 @@ public final class EyeGuard {
             setDefaultFocusHighlightEnabled(false);
             boolean unheard = what == Cover.UNHEARD;                  // the switch cannot be written then
             addView(new EyeMaskView(c, c.getText(R.string.eye_mask_title), c.getText(unheard ? R.string.eye_unavailable : R.string.lumen_eye_person),
-                    unheard ? c.getText(R.string.eye_mask_hint) : hint(c)));
+                    unheard ? c.getText(R.string.eye_mask_hint) : hint(c), what == Cover.LIGHT_DOWN_SEEN));
         }
 
         @Override public boolean dispatchKeyEvent(KeyEvent e) {

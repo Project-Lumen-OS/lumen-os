@@ -35,6 +35,21 @@ public final class EyeRequestTest {
         assertThat(after(603)).isEqualTo(Cover.NONE);
     }
 
+    /** The camera of the T10 names itself, before and after its light goes down, and its sensor is another one that ends alike. */
+    @Test void aCameraNeedsAWindowThatItCanSeeSomebodyBy() {
+        for (String camera : new String[] {"setHumanDetectScreenOnOffCamera", "ResultByCamera"}) {
+            eye.event(500, camera);
+            assertWithMessage(camera).that(eye.cover()).isEqualTo(Cover.LIGHT_DOWN_SEEN);
+            eye.event(500, "humDetByMultTof");
+            assertThat(eye.cover()).isEqualTo(Cover.LIGHT_DOWN);
+            eye.event(500, camera);
+            assertWithMessage(camera).that(after(601)).isEqualTo(Cover.NONE);
+            eye.event(500, camera);
+            eye.pictureOff();
+            assertWithMessage("the light went off").that(eye.cover()).isEqualTo(Cover.NONE);
+        }
+    }
+
     /** The end of another kind says nothing about the one that is on. */
     @Test void onlyItsOwnEndTakesACoverAway() {
         for (int end : new int[] {602, 603}) assertWithMessage("%s", end).that(coverAfter(500, end)).isEqualTo(Cover.LIGHT_DOWN);

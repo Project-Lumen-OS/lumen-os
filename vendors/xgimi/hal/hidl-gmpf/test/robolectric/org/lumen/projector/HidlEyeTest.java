@@ -7,12 +7,12 @@ import org.junit.runner.RunWith;
 import org.robolectric.ParameterizedRobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
-/** The eye protection of the Z9X, and of an RS 20 of each build of its vendor. */
+/** The eye protection of the Z9X, of an RS 20 of each build of its vendor, and of the T10. */
 @RunWith(ParameterizedRobolectricTestRunner.class)
 @Config(shadows = {FakeHwBinder.class, FakeHwParcel.class, FakeHwBlob.class})
 public final class HidlEyeTest extends EyeEvenings {
     @ParameterizedRobolectricTestRunner.Parameters(name = "{0}")
-    public static List<Object[]> models() { return List.of(new Object[] {"g0082"}, new Object[] {"g0063"}, new Object[] {"g0088"}); }
+    public static List<Object[]> models() { return List.of(new Object[] {"g0082"}, new Object[] {"g0063"}, new Object[] {"g0088"}, new Object[] {"g0070"}); }
 
     public HidlEyeTest(String model) { super(new HidlFamily(), model); }
 

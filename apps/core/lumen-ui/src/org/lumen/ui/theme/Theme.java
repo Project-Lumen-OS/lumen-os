@@ -121,6 +121,8 @@ public final class Theme {
         @ThemeColor public static final int KEY_HINT_BG = 0xE6121A26;
         /** 1.x: hairline edge of the manual focus key hint pill. */
         @ThemeColor public static final int KEY_HINT_EDGE = 0x556FB1FF;
+        /** The stock eye protection mask for a camera (HDNativeUI_Light): its field, which lights whoever stands there. */
+        @ThemeColor public static final int EYE_MASK_SEEN = 0xFF282828;
         /** The stock eye protection mask (HDNativeUI_MultTof): the disc behind the eye. */
         @ThemeColor public static final int EYE_MASK_DISC = 0xFF242424;
         /** The stock eye protection mask: the eye on the disc. */

@@ -46,5 +46,7 @@ public abstract class EyeEvenings extends MenuSession implements Eyes.World {
 
     @Test public final void theVendorThatTurnsItsLightDownIsAskedForIt() { eyes.theVendorThatTurnsItsLightDownIsAskedForIt(); }
 
+    @Test public final void theCameraOfTheVendorCanSeeWhoIsThere() { eyes.theCameraOfTheVendorCanSeeWhoIsThere(); }
+
     @Test public final void anImageThatRefusesTheVendorHasNoSwitch() { eyes.anImageThatRefusesTheVendorHasNoSwitch(); }
 }

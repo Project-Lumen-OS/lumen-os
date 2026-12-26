@@ -587,6 +587,14 @@ en = "The keystone page shows which key of the remote starts the autofocus."
 ru = "На странице трапеции показано, какая кнопка пульта запускает автофокус."
 
 [[note]]
+id = "eye-t10"
+day = "2026-12-26"
+for = "t10"
+from = "eye-t10-1226.md"
+en = "Eye protection: the light goes down when somebody stands in front of the lens. The switch is in the quick menu."
+ru = "Защита глаз: свет гаснет, когда перед объективом кто-то стоит. Переключатель в быстром меню."
+
+[[note]]
 id = "hdr-screen-t10"
 day = "2026-12-26"
 for = "t10"
