@@ -10,7 +10,8 @@
     "picture.iris": {"options": ["f2", "f3_5", "f5", "dynamic"], "ordered": true}
   },
   "off": {
-    "boost": "no Boost step in the light of the RS30: support_brightness_boost is 0 in its feature.xml"
+    "boost": "no Boost step in the light of the RS30: support_brightness_boost is 0 in its feature.xml",
+    "keystone.angle_h": "the angle dialog of the stock (angle_monitor) shows the vertical angle alone on a projector with a pan-tilt head: support_pantilt_type is 1 in its feature.xml"
   },
   "game_menu": {"vrr_top_speed": true, "cs": ["native", "bt2020", "adobe", "p3", "bt709"]},
   "sections": {

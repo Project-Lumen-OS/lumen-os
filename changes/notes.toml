@@ -169,6 +169,14 @@ ru = "Страница трапеции показывает вертикаль�
 short = ["The vertical angle on the Keystone page.", "Вертикальный угол на странице трапеции."]
 
 [[note]]
+id = "level-angle-rs30"
+day = "2026-12-26"
+for = "rs30"
+from = "wishset-1226.md"
+en = "The Keystone page shows the vertical angle alone, as the system of XGIMI does on a projector that turns by itself."
+ru = "Страница трапеции показывает только вертикальный угол, как и система XGIMI на проекторе, который поворачивается сам."
+
+[[note]]
 id = "level-angles"
 day = "2026-12-26"
 for = "t10"

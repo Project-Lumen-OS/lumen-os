@@ -5,6 +5,8 @@
 # RS30 Ultra G0170 (Product_athena35ultrahl) and RS30 Pro Highlight G0168 (Product_athena35pro): one build, V1.2.5.
 # rows: the screen displacement with the pan-tilt head (move_only).
 G0170 G0168	rows	zoom.move
+# absent: the angle dialog (angle_monitor) hides the horizontal angle on a projector with a pan-tilt head (support_pantilt_type 1).
+G0170 G0168	absent	keystone.angle_h
 G0170 G0168	traits	dolby_modes
 # picture_gamut_athenaultra
 G0170 G0168	picture.gamut	native bt2020 adobe p3 bt709

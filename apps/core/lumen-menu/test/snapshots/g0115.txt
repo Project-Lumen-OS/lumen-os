@@ -23,7 +23,6 @@ section keystone  (stock order: settings_tree_product_athena3ultramax projection
   screen zoom
   screen zoom.move
   screen keystone.rotation
-  info keystone.angle_h
   info keystone.angle_v
   -- smart
   screen keystone.wall_color
@@ -231,7 +230,6 @@ popup keystone (rows with a tile of their own left out)
   -- size_position
   zoom.move
   keystone.rotation
-  keystone.angle_h
   keystone.angle_v
   -- smart
   keystone.wall_color

@@ -176,6 +176,20 @@ public final class Mt9681ProjectionRowsTest extends Mt9681Evening {
         assertThat(live).hasSize(seen);
     }
 
+    /** The dialog of the stock hides the horizontal angle on a projector that stands on a pan-tilt head. */
+    @Test public void overAPanTiltHeadTheVerticalAngleStandsAlone() {
+        for (String m : new String[] {"g0125", "g0155", "g0168"}) {
+            on(m);
+            assertWithMessage(m).that(menu.implemented()).contains(FeatureId.KEYSTONE_ANGLE_V);
+            assertWithMessage(m).that(menu.implemented()).doesNotContain(FeatureId.KEYSTONE_ANGLE_H);
+            leans(0f, 2.25f);
+            live.clear();
+            page(MenuSpec.KEYSTONE);
+            page(null);
+            assertWithMessage(m).that(live.get(0).get(FeatureId.KEYSTONE_ANGLE_V)).isEqualTo("2.3°");
+        }
+    }
+
     /** The vendor keeps one byte for the switch and for the pause, so it says off while the angles are read. The row on the same page says what the user has chosen. */
     @Test public void theSwitchOfTheKeystoneIsNotThePause() {
         on("g0111");

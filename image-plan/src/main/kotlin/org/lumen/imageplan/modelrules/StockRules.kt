@@ -166,11 +166,13 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         val options = listOf(Triple("support_dolby_vision", "picture.mode", "dv_bright"), Triple("support_dolby_vision", "picture.mode", "dv_dark"), Triple("support_dts_vx_effect", "sound.enhancement", "dts_vx"))
             .flatMap { (key, row, option) -> shown("$option of $row", option in menu.options(row), on(key), key) }
         val lines = listOf("support_filmmaker" to "filmmaker", "support_imax" to "imax", "support_amd_free_sync_premium" to "freesync", "hgig_mode" to "hgig", "support_dolby_vision" to "dv_mode").flatMap { (key, item) -> shown("$item of the signal panel", item in signal, on(key), key) }
+        // The dialog of the level angles has the vertical one alone where the projector stands on a pan-tilt head, whatever its type.
+        val head = if (said("support_pantilt_type") in setOf("0", "-")) emptyList() else shown("the row keystone.angle_h", "keystone.angle_h" in menu, false, "support_pantilt_type")
         // Each version of the stock can say it in another way, and the menu keeps the strictest for a unit whose own file cannot be read.
         val speed = on(SPEED) || facts.firmware.values.any { it["vrr_top_speed"] in setOf("true", "1") }
         val detector = said("support_human_detect_source_type")
         val eye = if (detector == "0") shown("the row eye", "eye" in menu, false, "support_human_detect_source_type") else if (said("support_human_detect_type") == "1") same("the choice of eye", menu.options("eye"), listOf("off", "on")) else emptyList()
-        return rows + options + lines + eye + shown("the original frame of picture.memc", "original" in menu.options("picture.memc"), said("real_cinema_mode") !in setOf("-", "0", "false"), "real_cinema_mode") +
+        return rows + options + lines + head + eye + shown("the original frame of picture.memc", "original" in menu.options("picture.memc"), said("real_cinema_mode") !in setOf("-", "0", "false"), "real_cinema_mode") +
             shown("hfr of the game menu", "hfr" in menu.gameItems, on("support_hfr"), "support_hfr") + same("vrr_top_speed of the game menu", menu.topSpeedOnly, speed) +
             // Lumen has no row for the optical output of the MIRA projectors.
             (if (on("support_spdif")) emptyList() else shown("spdif of sound.output", "spdif" in menu.options("sound.output"), false, "support_spdif")) +

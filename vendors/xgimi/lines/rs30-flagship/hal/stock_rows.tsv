@@ -6,6 +6,8 @@
 # are the G0155 ones).
 # rows: the screen displacement with the pan-tilt head (move_only).
 G0155 G0169 G0171	rows	zoom.move
+# absent: the angle dialog (angle_monitor) hides the horizontal angle on a projector with a pan-tilt head (support_pantilt_type 1).
+G0155 G0169 G0171	absent	keystone.angle_h
 # original_frame: image_mode_motion_compensation_v4 offers it, on every firmware
 G0155 G0169 G0171	traits	dolby_modes original_frame
 # picture_gamut_athenaultra

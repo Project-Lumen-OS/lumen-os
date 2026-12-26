@@ -245,6 +245,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("hgig of the signal panel is there", change = mapOf("$ONE/signal.model.tsv" to null))
         named("the ports of the signal panel is 1:2,2:0, and the stock says 1:1,2:0", change = with(FACTS, "1:2,2:0", "1:1,2:0"))
         named("the row eye is there, and its stock has no such thing", change = with(FACTS, "source_type\t4", "source_type\t0"))
+        // The one angle that the stock hides over a pan-tilt head, of either type, and the shift of the screen that comes with the head.
+        val angles = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"zoom.move\": {}, \"keystone.angle_h\": {}, \"keystone.angle_v\": {}") + second("zoom.move", "keystone.angle_h", "keystone.angle_v")
+        named("the row keystone.angle_h is there, and its stock has no such thing (support_pantilt_type)", change = angles + with(FACTS, "feature\tsupport_hfr", "feature\tsupport_pantilt_type\t1\tx\nfeature\tsupport_hfr"))
         named("a [device] person_detector is missing", change = with(FACTS, "source_type\t4", "source_type\t2"))
         named("the choice of hdmi.edid is [hdmi_1_4]", change = with("$ONE/menu.json", ", \"hdmi_2_0\"", ""))
         named("Boost is there, and its stock has no such thing", "the row boost on t0002", change = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"boost\": {}"))

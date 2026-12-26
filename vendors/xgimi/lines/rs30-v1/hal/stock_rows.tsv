@@ -5,6 +5,8 @@
 # RS30 Pro G0125, Pro Max G0124, Ultra G0114 and Ultra Max G0115 of the old line (Product_athena3pro, athena3promax, athena3ultra, athena3ultramax).
 # rows: the screen displacement with the pan-tilt head (move_only).
 G0125 G0124 G0114 G0115	rows	zoom.move
+# absent: the angle dialog (angle_monitor) hides the horizontal angle on a projector with a pan-tilt head (support_pantilt_type 1).
+G0125 G0124 G0114 G0115	absent	keystone.angle_h
 G0125 G0124 G0114 G0115	traits	dolby_modes
 # picture_gamut_athenaultra
 G0125 G0124 G0114 G0115	picture.gamut	native bt2020 adobe p3 bt709
