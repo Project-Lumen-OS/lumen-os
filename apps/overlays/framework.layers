@@ -1,6 +1,6 @@
 # apps/overlays/framework.layers: the lines every framework RRO recipe shares (an include fragment of
 # image-plan/README-apps.md). The shared resources once, from apps/overlays/framework: the Android power menu's
-# entries, the power off / restart screen and its theme values, the shared remote key routing (feature
+# entries, the power off / restart screen and its theme values, the default screensaver, the shared remote key routing (feature
 # projector-keys, apps/overlays/framework.features). Each model's recipe adds its own data folder as the top layer
 # ({device}/overlays/framework: AndroidManifest.xml with its package, version and priority, res/values/config.xml),
 # and a projector of XGIMI has vendors/xgimi/overlays/framework as a base. apps/overlays/framework/README.md

@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- XGIMI Play 6 vendor apps hidden under Lumen OS (list from a test unit, v1.7.116:
-     logs/play6_*/v1.7.116/packages.txt, every package installed from /vendor). See AndroidManifest.xml.
+<!-- XGIMI Play 6 vendor apps hidden under Lumen OS (every package that a unit on v1.7.116 has from /vendor). See AndroidManifest.xml.
      Hardware protection (fan, LED, battery, motors, keystone servers) is done by native vendor services
      (gmpf_main, midaemon, serial_main, health HAL, ...), which keep running; none of these apps is needed
      to boot. Kept out on purpose: the factory test app, XGIMI's OTA updater (it must never try to install
      XGIMI firmware over Lumen) and the RGBD sensor firmware updater.
-     Below the list: the framework values that only the Play 6 has. The assistant, the screensaver and the HDMI-CEC defaults are those of
+     Below the list: the framework values that only the Play 6 has. The assistant and the HDMI-CEC defaults are those of
      vendors/xgimi/overlays/framework. Left out on purpose:
        - the KEYCODE_POWER press items (config_shortPressOnPowerBehavior, config_longPressOnPowerBehavior):
-         base defaults until open question 12 (body key and IR power on the Play 6) is answered. The power
+         nobody has read yet what the key on the body and an IR remote send on the Play 6. The power
          menu entries are the shared res/values/lumen_power_menu.xml (apps/overlays/framework), as on every model. The BT remote's power
          key is KEYCODE_STB_POWER and reaches org.lumen.projector's KeyReceiver through res/xml/global_keys.xml either way.
        - config_maxUiWidth: the Play 6 panel is 1080p, TvFrameworkOverlay's 1920 cap is right here. -->
@@ -64,19 +63,18 @@
         <item>com.xgimi.tof</item>
     </string-array>
 
-    <!-- Speed (plan section 4 item 4): 32 -> 8 cached
-         processes (ActivityManagerConstants CUR_MAX_CACHED_PROCESSES; the empty-process limit becomes 4).
-         t10 kept 24 cached processes 9 minutes after boot; on kernel 4.19 they cannot be frozen, so they
+    <!-- 8 cached processes in place of 32 (ActivityManagerConstants CUR_MAX_CACHED_PROCESSES; the empty-process limit becomes 4).
+         A unit kept 24 of them 9 minutes after boot; on kernel 4.19 they cannot be frozen, so they
          also keep running code. No GMS on the Play 6, so no device_config value overrides this resource
          (the base SimpleDeviceConfig RRO sets no activity_manager key). The Z9X ships 10. The cached-app
          freezer is on by default wherever the kernel has it (CachedAppOptimizer DEFAULT_USE_FREEZER); 4.19 lacks it. -->
     <integer name="config_customizedMaxCachedProcesses">8</integer>
 
-    <!-- Play 6 only (plan 1.6): the model has no 3.5 mm
+    <!-- The model has no 3.5 mm
          jack (G0058 feature file: support_wired_headphone false), but the kernel's h2w switch reports a
-         plugged headphone at boot, so on t10 AudioService routed every stream to headphone(8). With true,
+         plugged headphone at boot, and AudioService would route every stream to headphone(8). With true,
          WiredAccessoryManager ignores the h2w switch and listens for input switch events
-         (SW_HEADPHONE_INSERT), which this device does not have: no wired headset, music on the speaker.
-         t10 left the speaker's music index at 0; org.lumen.projector (Play6Modules) sets it to 8 once (test A3). -->
+         (SW_HEADPHONE_INSERT), which this device does not have: no wired headset, music on the speaker,
+         whose index org.lumen.projector (Play6Modules) sets to 8 once. -->
     <bool name="config_useDevInputEventForAudioJack">true</bool>
 </resources>

@@ -1,13 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- MT9681 projectors (g0111, g0100, g0155): static RRO on framework-res ("android") for the power key and the remote keys
-     of an image that has no org.lumen.projector (README.md). Priority 2100: above the Z9X base's
-     org.lumen.overlay.framework (2000) of the X50 images and the LineageOS TvFrameworkOverlay (0) of the RS30 image in
-     /system/product/overlay, which has no overlay config.xml, so static overlays on "android" are ordered by priority
-     and this one wins (its res/xml/global_keys.xml replaces the base file as a whole; its two config values replace
-     the base ones).
-     Install: /system/product/overlay/LumenPowerOverlay.apk (root 0644 system_file).
-     Signed with the device's platform key (./gradlew apps); a preinstalled overlay on the product
-     partition passes the overlayable policy of framework-res (no <overlayable> for these resources).
+<!-- Static RRO on framework-res ("android") of the MT9681 projectors, for the power key and the keys of the remote: their projector app is
+     org.lumen.x50.projector. Priority 2100: above TvFrameworkOverlay (0) and the product RRO of Lineage in /system/product/overlay, which has no
+     config.xml, so static overlays on "android" are ordered by priority and this one wins (its res/xml/global_keys.xml stands for theirs as a whole).
+     Install: /system/product/overlay/LumenPowerOverlay.apk (root 0644 system_file), signed with the platform key of the model (./gradlew apps). A
+     preinstalled overlay on the product partition passes the overlayable policy of framework-res (no <overlayable> for these resources).
      No code, no permissions, no sharedUserId. The build gives min and target SDK 34. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.x50.overlay.power"

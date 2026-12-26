@@ -1,41 +1,17 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Z9X v6.1 / v6.2 power-key configuration (org.lumen.overlay.framework, static RRO on "android",
-     priority 2000, so these values win over TvFrameworkOverlay (0) and the Lineage product RRO (1)).
-     Names, types and values checked in the Lineage 21 source (~/lineage on the build computer):
-       frameworks/base/core/res/res/values/config.xml:1150 config_longPressOnPowerBehavior (integer)
-       frameworks/base/core/res/res/values/config.xml:3641 config_globalActionsList (string-array,
-         translatable="false"); symbols.xml:453 / 1268.
-     Requirements: v6.1 requirements "Power, long press";
-     stock analysis (verdict.corrected_decisions) and
-     stock analysis -->
+<!-- The power keys of the Z9X and the RS 20 line (org.lumen.overlay.framework). Names and types are those of frameworks/base/core/res/res/values/config.xml
+     of LineageOS 21. Every power key of a remote is KEYCODE_STB_POWER, which res/xml/global_keys.xml gives to org.lumen.projector (short press: its standby,
+     long press: its power menu). What is still KEYCODE_POWER serves the two values here: the factory remotes, a phone app with a remote, and
+     KEYCODE_TV_POWER, which PhoneWindowManager turns into POWER on a television. They also work when org.lumen.projector is down.
+     The entries of the power menu (config_globalActionsList) are in res/values/lumen_power_menu.xml of apps/overlays/framework, the assistant, the cached
+     processes, the width of the interface and the HDMI-CEC defaults in vendors/xgimi/overlays/framework. -->
 <resources>
-    <!-- v6.5 (review 6.5, PowerKey): 0 = SHORT_PRESS_POWER_NOTHING (Lineage 21 config.xml
-         config_shortPressOnPowerBehavior, PhoneWindowManager SHORT_PRESS_POWER_NOTHING). Every
-         user power key is KEYCODE_STB_POWER (org.lumen.projector: lamp-only standby, the display stays
-         on). What is still KEYCODE_POWER (the factory remotes, a phone remote app's POWER, and
-         KEYCODE_TV_POWER, which PhoneWindowManager turns into POWER on a leanback TV) used to call
-         goToSleep while Android is awake, also during our standby: a display-off sleep, and the next
-         wake power-cycles the display chain (LightsHAL panel off/on, PNL_CUST / VB1 / TCON, DLPC
-         re-lock), which leaves block noise in one quadrant. With 0 a short POWER while awake does
-         nothing; from a real sleep POWER still wakes (wake key, interceptKeyBeforeQueueing), and the
-         long press still opens the power menu (config_longPressOnPowerBehavior 1 below).
-         Accepted: the factory remotes and phone remote apps lose short-press sleep. Earlier note:
-         v6.1-6.4 kept the live value 1 (SHORT_PRESS_POWER_GO_TO_SLEEP). -->
+    <!-- 0 = SHORT_PRESS_POWER_NOTHING. With 1 a short POWER calls goToSleep while Android is awake, also during the standby of Lumen, in which only the lamp
+         is off: the display goes off, and the next wake power-cycles the display chain (LightsHAL panel off and on, PNL_CUST, VB1, TCON, a new lock of the
+         DLPC), which leaves block noise in one quadrant. From a real sleep POWER still wakes (interceptKeyBeforeQueueing). The factory remotes and phone
+         apps have no sleep on a short press because of it. -->
     <integer name="config_shortPressOnPowerBehavior">0</integer>
 
-    <!-- User decision (2026-10-04): short press = sleep (live value 1, lamp off through
-         org.lumen.projector PowerPolicy); long press = power menu with "Power off" and "Restart".
-         1 = LONG_PRESS_POWER_GLOBAL_ACTIONS (Lineage 21 config.xml:1150). Known issue to fix next:
-         a real shutdown on the Z9X powers itself back on after 20-40 s (a wake source; under test).
-         v6.2: these values now serve only KEYCODE_POWER, i.e. the IR remote, the keypad and the
-         factory remotes: the IR / keypad POWER fallback, which also works when org.lumen.projector is
-         down. The BT remote power key is KEYCODE_STB_POWER -> org.lumen.projector (own fade + sleep,
-         own 3-item power menu; res/xml/global_keys.xml). Values unchanged. -->
+    <!-- 1 = LONG_PRESS_POWER_GLOBAL_ACTIONS, the power menu with "Power off" and "Restart". -->
     <integer name="config_longPressOnPowerBehavior">1</integer>
-
-    <!-- Power menu entries (config_globalActionsList, "power" and "restart"): res/values/lumen_power_menu.xml of the
-         one framework RRO apps/overlays/framework, the same for every model. -->
-
-    <!-- The assistant, the screensaver, the cached processes, the width of the interface and the HDMI-CEC defaults are the values of
-         vendors/xgimi/overlays/framework. -->
 </resources>

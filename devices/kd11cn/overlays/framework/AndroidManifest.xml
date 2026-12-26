@@ -2,8 +2,7 @@
 <!-- Lumen OS for the JMGO N5S Ultra Max (KD11CN): static RRO on framework-res ("android"), the one framework RRO of
      apps/overlays/framework (devices/kd11cn/app/LumenFrameworkOverlay.layers): the Lumen power menu list (power,
      restart), the Lumen power off / restart screen and the keys of the remote for the projector app. No power key
-     values: a short press of the power button on the projector sleeps, as in Android. In place of the Z9X 1.0.8 framework RRO of the image base, whose Z9X
-     values (keys routed to org.lumen.projector, power key short press nothing) never fit this model. Install:
+     values: a short press of the power button on the projector sleeps, as in Android. Install:
      /system/product/overlay/LumenFrameworkOverlay.apk (0644), signed with this model's platform key. No code. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.overlay.jmgo"

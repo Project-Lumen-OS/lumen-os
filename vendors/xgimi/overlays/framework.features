@@ -2,5 +2,4 @@
 # FEATURE PATTERN... (relative to vendors/xgimi/overlays/framework); a file named here is in a framework RRO only when its recipe says
 # 'feature NAME'. lumen_cec.xml is in every one.
 assistant    res/values/lumen_assistant.xml
-screensaver  res/values/lumen_screensaver.xml
 panel-4k     res/values/lumen_panel_4k.xml

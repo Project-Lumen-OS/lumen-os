@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The default screensaver of every model: the Gallery of Lumen Home, which the classic launcher keeps too. TvFrameworkOverlay names Colors of
+     com.android.dreams.basic, which is in no image. SettingsProvider copies this value into screensaver_default_component of a fresh userdata
+     only, and DreamManagerService falls back to that when screensaver_components is empty or names a missing dream. Lumen Home puts the same one
+     in once on a projector that comes from an older image (sky/DreamDefault), and the choice itself is with the projector app and the user. -->
+<resources>
+    <string name="config_dreamsDefaultComponent" translatable="false">org.lumen.home/org.lumen.home.photos.GalleryDreamService</string>
+</resources>

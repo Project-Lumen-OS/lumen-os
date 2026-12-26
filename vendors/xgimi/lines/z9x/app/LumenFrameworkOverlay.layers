@@ -4,5 +4,5 @@
 app       LumenFrameworkOverlay
 include   apps/overlays/framework.layers
 base      vendors/xgimi/overlays/framework
-feature   projector-keys assistant screensaver panel-4k
+feature   projector-keys assistant panel-4k
 top       {device}/overlays/framework

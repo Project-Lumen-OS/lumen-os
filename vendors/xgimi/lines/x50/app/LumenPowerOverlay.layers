@@ -6,5 +6,5 @@
 app       LumenPowerOverlay
 include   apps/overlays/framework.layers
 base      vendors/xgimi/overlays/framework
-feature   screensaver panel-4k
+feature   panel-4k
 top       {device}/overlays/framework
