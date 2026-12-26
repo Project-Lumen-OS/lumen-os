@@ -42,6 +42,7 @@ jmgo = "kd11cn"
 "module-ends-1226.md" = "it takes two modules at once, or one that ends and begins within a moment"
 "parity-rows-1218.md" = "RS 20 and T10 have it since their last beta"
 "phone-remote-device-1225.md" = "a word between the projector and the phone app of XGIMI, and nobody has seen a difference yet"
+"play6-lamp-1226.md" = "that model is not in this wave"
 "rs30-guide-1225.md" = "it is about the guide, which everybody reads as it is now"
 "rs-public-1216.md" = "a check of ours, nobody sees it"
 "rs232-keys-1217.md" = "X50 and TITAN have it since their last beta"
@@ -1034,6 +1035,30 @@ for = "x50 titan rs30 mira aura dangbei hb rs20 t10 jmgo"
 from = "setup-names-1226.md"
 en = "The first setup offers your projector its own name. Before, it offered the name of the Z9X."
 ru = "Первая настройка предлагает проектору его собственное имя. Раньше она предлагала имя Z9X."
+
+[[note]]
+id = "setup-wifi"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10 jmgo"
+from = "setup-wifi-1226.md"
+en = "First setup: you can choose another Wi-Fi network while the projector still tries the first one."
+ru = "Первая настройка: можно выбрать другую сеть Wi-Fi, пока проектор ещё подключается к первой."
+
+[[note]]
+id = "network-folders"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10 jmgo"
+from = "network-folders-1226.md"
+en = "Files: a network folder opens again after a long pause. Before, it could show an error until you closed the app."
+ru = "Файлы: сетевая папка снова открывается после долгой паузы. Раньше она могла показывать ошибку, пока вы не закроете приложение."
+
+[[note]]
+id = "presses-kept"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10 jmgo"
+from = "presses-kept-1226.md"
+en = "Lumen Store shows the download as soon as you press Install, also while another app is being installed. Pause and Install in the system update are never lost."
+ru = "Lumen Store показывает загрузку сразу после нажатия «Установить», даже если ставится другое приложение. Нажатия «Пауза» и «Установить» в обновлении системы больше не теряются."
 
 [[note]]
 id = "hb-texts"

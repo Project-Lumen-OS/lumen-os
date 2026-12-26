@@ -1,0 +1,1 @@
+- Files, every projector: a network folder opens again after the server has closed a connection that nobody used for a while. Before, it showed an error until Files was closed. A broken answer of a server ends in an error and no longer stops Files. Checked by tests, not yet on a projector.

@@ -1,0 +1,6 @@
+- Lumen OS update, every projector that takes updates: a press at the very end of a download or an install is no longer lost, and neither is Pause while the next step still waits for the one before it. Checked by tests, not yet on a projector.
+- Lumen Store: an app or a module says that it is being downloaded from the moment you press Install, also while the Store still works on another one. Checked by tests, not yet on a projector.
+- HDMI: a console that did not wake up is called asleep again also when you left the input for a moment. Before, the card could stay on "Turning on". Checked by tests, not yet on a projector.
+- Same settings on all inputs: an error of one copy no longer stops all later ones until the next restart. Checked by tests, not yet on a projector.
+- X50, TITAN, RS30, MIRA and AURA with a short throw: during the auto keystone the camera never sees the board of an earlier step. Checked by tests, not yet on a projector.
+- Screen mirroring: after Wi-Fi Direct stopped answering, the projector waits long enough before it opens it again. Checked by tests, not yet on a projector.

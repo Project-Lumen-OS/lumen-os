@@ -1,0 +1,1 @@
+- Play 6: when the projector app ends while the ambient light has put the lamp out (colour None), the lamp comes on again with the next start of the app. A projector that is closed and opened again at once no longer starts the ambient speaker. Checked by tests, not yet on a projector.

@@ -1,0 +1,1 @@
+- Every projector, first setup: when you choose another Wi-Fi network while the projector still tries the one before, the answer about the first one no longer ends the second try. The page of a network that asks you to sign in keeps its buttons after a new language or theme, and the pages keep their margins. Checked by tests, not yet on a projector.
