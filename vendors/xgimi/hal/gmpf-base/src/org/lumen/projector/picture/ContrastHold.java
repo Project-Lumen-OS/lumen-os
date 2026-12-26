@@ -16,7 +16,7 @@ import org.lumen.projector.hal.GmpfBase;
 /**
  * The user's option "Same contrast and DBLE everywhere" on the gmpf projectors (Z9X, RS 20, Z9X HB, Play 6): the one
  * engine org.lumen.aipq.PictureHold over the one table ContrastFields, the app's own preferences (PictureHoldPrefs, off
- * = stock: nothing read or written) and the same triggers as the X50 family's: the GmTvManager event 5 "picturemode:N"
+ * = stock: nothing read or written) and the same triggers as the MT9681 projectors': the GmTvManager event 5 "picturemode:N"
  * and event 0 "status:3" (AiScenePolicy, the vendor callback), the screen on, every HAL connection (the boot) and the
  * app's own picture mode write. Each trigger schedules the engine's checks on the family's HAL thread. The rows call
  * {@link #option}, {@link #chose} and {@link #mutex}. Where the family's stock refuses a row in a picture mode is its

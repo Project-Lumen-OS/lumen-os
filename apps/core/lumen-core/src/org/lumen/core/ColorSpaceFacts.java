@@ -19,7 +19,7 @@ import org.lumen.signal.SignalState;
 public final class ColorSpaceFacts {
     /** The module looks twice, 500 ms apart: the second look must be a new one. */
     static final long FRESH_MS = 400;
-    /** Except where a report stalls the picture (Z9X HB): there both looks share one. */
+    /** Except where a report stalls the picture: there both looks share one. */
     static final long COSTLY_MS = 2_000;
     private static final long WAIT_MS = 1_500, REPORT_WAIT_MS = 9_000;
     private static final Need READ = Need.of(FRESH_MS, SignalItem.HDR, SignalItem.COLOR_SPACE, SignalItem.HDMI_INFO, SignalItem.GAME);

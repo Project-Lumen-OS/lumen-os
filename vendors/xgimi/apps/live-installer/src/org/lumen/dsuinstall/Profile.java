@@ -27,8 +27,8 @@ public final class Profile {
     /** the allow-list of the codec / audio files in the running image (the file its blobs reader checks at boot) */
     public final String allowList;
     /**
-     * true: the image's eye guard keeps the picture dark while the stock eye-protection switch is off (the X50
-     * family: LumenEyeGuard, the switch published by its projector app in {@link Engine#EYE_PROP}), so the install
+     * true: the image's eye guard keeps the picture dark while the stock eye-protection switch is off (the MT9681
+     * projectors: LumenEyeGuard, the switch published by its projector app in {@link Engine#EYE_PROP}), so the install
      * needs that switch on.
      */
     public final boolean eyeSwitch;
@@ -66,7 +66,7 @@ public final class Profile {
     public static final String VBMETA = "vbmeta";
     /** the allow-list of the shared blobs reader's settings (no eye drawer) */
     public static final String ALLOW_SHARED = "/system/etc/lumen/blobs_allow.txt";
-    /** the allow-list path of the images with the eye drawer (the X50 family's, the RS30 recipe's) */
+    /** the allow-list path of the images with the eye drawer (the X50 line's, the RS30 recipe's) */
     public static final String ALLOW_WITH_EYE = "/system/etc/lumen/x50_blobs_allow.txt";
     public static final String SYSTEM = "system", BLOBS = "lumen_blobs";
     /** the stock per-model config partition as the vendor mounts it (one folder per model code, e.g. G0130/) */
@@ -109,7 +109,7 @@ public final class Profile {
 
     /**
      * A model whose image is built for it alone (ro.lumen.device = the model code in small letters) on the partition rules
-     * of the X50 family: AIDL boot HAL (vendor android.hardware.boot-service.default = AOSP libboot_control, A/B block at
+     * of the X50 line: AIDL boot HAL (vendor android.hardware.boot-service.default = AOSP libboot_control, A/B block at
      * misc+0x800), f2fs /data, system and the blobs fresh. The rest is the image's: its ABI, the blobs size and allow-list
      * its reader uses, the eye guard, the ro.lumen.image_family it sets.
      */
@@ -120,7 +120,7 @@ public final class Profile {
     }
 
     /**
-     * The X50 family: the X50 Ultra and Ultra Max and the three TITAN Noir. Facts from the full dump of a G0111 on 1.2.64
+     * The X50 line: the X50 Ultra and Ultra Max and the three TITAN Noir. Facts from the full dump of a G0111 on 1.2.64
      * (DESIGN.md section 4.1), the others run the same firmware build and are told apart at boot by their model code: super
      * holds only the _a partitions; boot, dtbo, mboot, tvconfig, tvservice, bootdata equal in both slots; optee, owl, satf
      * carry the same image in both slots and differ only past its end, xgimiconfig is the same tree (slot a mounted, b
@@ -135,7 +135,7 @@ public final class Profile {
 
     /**
      * The HIDL models of the RS 20 recipe (the RS 20 codes and the T10): the Z9X chip, fstab and AIDL boot HAL, the X50
-     * family's arm64 base, the Z9X blobs reader settings (release/ota/image/blobs.conf, blobs_allow.txt: 4 MiB, no eye
+     * line's arm64 base, the Z9X blobs reader settings (release/ota/image/blobs.conf, blobs_allow.txt: 4 MiB, no eye
      * drawer). Stock layout: super 4617928704 with group_oem 4613734400 (a user report lpdump), Virtual A/B with
      * compression, the mt5877 partition pairs; first stage writer 303152c9 (RS 20 v1.6.52, T10 v1.6.3 vendors). Their
      * image says the image family of the Z9X, so it is told by its device and ABI alone.
@@ -149,9 +149,9 @@ public final class Profile {
      * X50 layout (the RS30 stock dump analysis and the official FULL OTAs of G0171 v1.1.66 and v1.2.11: the same group_oem
      * 4613734400, VABC lz4, 16 partition list, AIDL boot HAL, fstab shape, first stage writer 288c51e8; a G0171 read live
      * 2026-12-16: slot _a, v1.1.66, the mt5877 by-name pairs), the X50 blobs settings (devices/g0111/image/blobs.conf,
-     * the model's allow-list at the X50 path: 16 MiB with the eye drawer), the eye guard of the X50 family, no
+     * the model's allow-list at the X50 path: 16 MiB with the eye drawer), the eye guard of the X50 line, no
      * ro.lumen.image_family. Their second slot after a stock update aliases the running system: the normal Virtual A/B
-     * state the plan already clears (stale *-cow, CowClearTest), as on the X50 family.
+     * state the plan already clears (stale *-cow, CowClearTest), as on the X50 line.
      */
     static Profile rs30(String id, String model, String name) {
         return ownImage(id, model, name, false, 16 << 20, ALLOW_WITH_EYE, true, "");

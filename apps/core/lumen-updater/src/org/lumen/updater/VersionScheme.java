@@ -70,7 +70,7 @@ public enum VersionScheme {
 
     /**
      * True for a beta or a release candidate: the version name ends in -betaN or -rcN (1.0.10-beta21,
-     * 1.0.11-rc1, x50-1.0.10-beta4). The same on every model whatever the scheme, so the Z9X betas (LEGACY codes)
+     * 1.0.11-rc1, x50-1.0.10-beta4). The same on every model whatever the scheme, so betas with LEGACY codes
      * count too. A final (1.0.10) and an unreadable name are no prerelease.
      */
     static boolean prerelease(String version) {

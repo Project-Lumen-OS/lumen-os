@@ -16,7 +16,7 @@ final class ToastRuleTest {
     }
 
     @Test void whoDrawsIt() {
-        // the system uid (X50 family's app, sharedUserId android.uid.system): the system shows its toast from anywhere
+        // the system uid (MT9681 projectors' app, sharedUserId android.uid.system): the system shows its toast from anywhere
         eq("system uid keeps the toast", ToastRule.Way.TOAST, ToastRule.way(1000, true, false));
         eq("system uid without overlay right keeps the toast", ToastRule.Way.TOAST, ToastRule.way(1000, false, false));
         eq("system uid of another user keeps the toast", ToastRule.Way.TOAST, ToastRule.way(10 * 100_000 + 1000, true, false));

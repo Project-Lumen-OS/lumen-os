@@ -57,7 +57,7 @@ final class FocusGuideTest {
             String want = token(rules, remote);
             assertWithMessage(x + ": focus.guide = " + want + " (remote " + remote + "), has " + hint).that(hint).isEqualTo(want);
         }
-        assertWithMessage("the X50 family profiles were checked (" + checked + ")").that(checked >= 5).isTrue();
+        assertWithMessage("the MT9681 profiles were checked (" + checked + ")").that(checked >= 5).isTrue();
     }
 
     /** Stock RemoteFocusCell: the first rule whose any substring the upper-case version contains, '*' takes the rest. */

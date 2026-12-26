@@ -314,7 +314,7 @@ final class KeysTest {
                 "do:keystone", "do:focus", "do:quick")));
         FakeContext three = apps(ctx("ru"));
         three.tv.inputs.add(new android.media.tv.TvInputInfo(android.media.tv.TvInputInfo.TYPE_HDMI, null));
-        ok("three HDMI ports (X50 family): HDMI 3 offered right after HDMI 2", KeyActions.hdmiInputs(three) == 3
+        ok("three HDMI ports (MT9681 projectors): HDMI 3 offered right after HDMI 2", KeyActions.hdmiInputs(three) == 3
                 && ids(KeyActions.available(three)).subList(1, 4).equals(Arrays.asList("do:hdmi_1", "do:hdmi_2", "do:hdmi_3"))
                 && "HDMI 3".equals(KeyActions.label(three, "do:hdmi_3")) && KeyIcons.action("do:hdmi_3") == KeyIcons.action("do:hdmi_1"));
         ok("action texts", KeyActions.available(apps(ctx(""))).get(1).label.equals("HDMI 1")

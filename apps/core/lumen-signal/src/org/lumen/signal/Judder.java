@@ -4,9 +4,9 @@ package org.lumen.signal;
 /**
  * The answer of the judder line: does the chip show every source frame for the same time. The two rates are compared
  * as the ranges their reads allow, never as the printed numbers. Our vendors read the input in steps of 0.1 Hz
- * (MI_EXTIN timing: a PS5 at 59.94 Hz reads 5990 on the Z9X and the Z9X HB, a 23.976 Hz film reads 2390 or 2400) and
- * the chip in whole Hz cut down (libxgimi DispDispatchV3 getDispOutputFps is the chip's mHz / 1000 on the Z9X and the
- * X50 family, so a 23.976 Hz chip reads 23). A warning comes only when no whole multiple of the source fits the chip
+ * (MI_EXTIN timing: a PS5 at 59.94 Hz reads 5990, a 23.976 Hz film reads 2390 or 2400) and
+ * the chip in whole Hz cut down (libxgimi DispDispatchV3 getDispOutputFps is the chip's mHz / 1000,
+ * so a 23.976 Hz chip reads 23). A warning comes only when no whole multiple of the source fits the chip
  * inside those ranges: 23.976 against 24 warns only where both reads are fine enough to tell them apart.
  */
 public enum Judder {

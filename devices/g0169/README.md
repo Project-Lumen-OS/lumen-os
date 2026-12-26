@@ -34,7 +34,7 @@ one object per version (the model chosen at boot):
 ## What it shares with the G0155 and the G0171
 The G0155's data with its own identity, through the Flagship line file `vendors/xgimi/lines/rs30-flagship` (on the RS30
 family): the same base `arm32` (`docs/BASE.md`), the same recipe (`image-plan/layer/recipes/rs30.tsv`,
-this model's files and identity as `model.toml` vars), the same X50 family apps. Read from v1.1.66:
+this model's files and identity as `model.toml` vars), the same MT9681 apps. Read from v1.1.66:
 - settings tree `settings_tree_product_athena35ultrafs` = the `athena35ultramax` file (the line README);
 - gmpf code table = `devices/g0155/research/aidl_codes.tsv` (0 rows differ), interface hash of the build GmpfHash.RS30;
 - feature.xml = a link to the G0155 file of the same build (xgimiconfig G0169/feature/feature.xml): wall colour type 5

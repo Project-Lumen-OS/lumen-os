@@ -13,7 +13,7 @@ import android.view.KeyEvent;
  * "android"): KEYCODE_TV_INPUT_HDMI_1 (243), _2 (244) and _3 (245), the direct HDMI keys.
  *
  * <p>v6.1: the Source key (KEYCODE_TV_INPUT, 178) belongs to the projector app (apps/core/lumen-source: the next
- * input and a small card, as stock; X50 family: org.lumen.x50.projector), and every image's RRO routes it there.
+ * input and a small card, as stock; MT9681 projectors: org.lumen.x50.projector), and every image's RRO routes it there.
  *
  * <p>Manifest: android:exported="false", no intent-filter. system_server (uid 1000) may deliver
  * to non-exported receivers; GLOBAL_BUTTON is a protected broadcast. The action is checked here.

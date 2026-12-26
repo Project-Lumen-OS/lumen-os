@@ -97,8 +97,8 @@ final class GmControllerTest {
     private static int redraws(GmController c) { return c.gmView().invalidations; }
 
     /**
-     * The menu takes the key focus itself (TITAN report 2026-11-28: the D-pad did nothing in the game menu). In the X50
-     * family's activity host a key reaches the panel only down the focus chain, so the drawn view must be focusable,
+     * The menu takes the key focus itself (without it the D-pad does nothing in the game menu). In an
+     * activity host a key reaches the panel only down the focus chain, so the drawn view must be focusable,
      * also in touch mode, without the default focus highlight, and ask for the focus when it shows.
      */
     @Test void theMenuTakesTheFocus() {

@@ -55,7 +55,7 @@ and the table `[ota]` of its `model.toml` adds its wire id to the compressed-sna
 `./gradlew :updater:check` assembles the updater of three models and runs `UpdaterTargetsTest` on each of them, one class with a row
 of facts for each target: the Z9X (a fixed release tag with its beta file), the neutral target with an image of the HB, and the Play 6
 (its own tag, no beta, the recovery). It asks which manifest is read, what is offered and what never is, the rules of a manifest, the
-links of the guide, and what the system knows the app by. The neutral target has three classes of its own: the X50 family and the
+links of the guide, and what the system knows the app by. The neutral target has three classes of its own: the X50 line and the
 recipe copies, the install checks, and the boot gate.
 
 `robolectricTest` runs the neutral updater on Android 14 without a device. `Projector` is made up around it: the properties of the image,

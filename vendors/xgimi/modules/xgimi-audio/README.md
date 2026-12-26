@@ -10,7 +10,7 @@ is decided in [lumen-audio](../../../../apps/core/lumen-audio/README.md), and th
   after a newer A2DP end (HB rig 2026-11-14: HAL sink "speaker" with the route on Bluetooth, A2DP never played).
 - `StockVolume` (Android) with `ChipTable`, `ChipKey`, `ChipLevels` (plain Java) and `DspOwned`: the stock volume split,
   one implementation for every model. Stock XGIMI AudioService (VolumeStreamState.setDspVolumes / setDspVolumesToHal,
-  the same code on the Z9X, HB, X50 family and, in its Android 11 form, the Play 6) keeps Android's index of every
+  the same code on the Z9X, HB, MT9681 projectors and, in its Android 11 form, the Play 6) keeps Android's index of every
   stream on every device at the maximum and sends each device's music index to the vendor DSP with that device's key.
   Here every output with a key in the model's table gets AudioService's absolute volume behaviour (`DspOwned`: mixer
   and offload gain at 0 dB for every stream, the UI clicks included, the index still moving with the keys), and each

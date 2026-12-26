@@ -31,5 +31,5 @@ session was recorded onto the shared one. Every transaction (interface, code, fl
 `<codename>.contrast.txt`, word for word. The sessions of the last run are in `build/gradle/lumen-gmpf/wire`: after a change of the calls that is
 meant, copy the new one over the recorded one.
 
-`HdmiLink` and the HDMI relink moved to `apps/core/lumen-hdmi` (every model, X50 family too); this module keeps
+`HdmiLink` and the HDMI relink moved to `apps/core/lumen-hdmi` (every model, MT9681 projectors too); this module keeps
 `getSignalStatus` and `edidVersions()`, the calls the gmpf apps' relink host (`source/GmpfRelinkHost`) makes.

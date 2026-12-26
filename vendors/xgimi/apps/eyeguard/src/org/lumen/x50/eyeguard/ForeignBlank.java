@@ -8,7 +8,7 @@ import android.os.Looper;
 import android.util.Log;
 
 /**
- * An X50 family image on another model (Fit.FOREIGN): its eye protection belongs to another vendor and drawer, so the
+ * An MT9681 image on another model (Fit.FOREIGN): its eye protection belongs to another vendor and drawer, so the
  * cover stays up for the whole boot with the reason on it. No vendor call, no way out but a restart into the system
  * made for this projector. Thread "lumen-eye-foreign" puts the cover back whenever another window hides it.
  */

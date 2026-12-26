@@ -74,7 +74,7 @@ public final class Device {
 
     /**
      * The release of an image without an updater: ro.lumen.version (x50-1.0.10-beta3), its version code
-     * (ro.lumen.version_code, else Ping.versionCode of the version: the Z9X base of the X50 image keeps the Z9X's
+     * (ro.lumen.version_code, else Ping.versionCode of the version: an image on the base of another model can keep that one's
      * ro.lumen.version_code), ro.lumen.build_id; the ro.lumen names only on an image without any ro.lumen version.
      */
     public static Release release() {

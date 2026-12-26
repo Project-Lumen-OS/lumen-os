@@ -1,6 +1,6 @@
 # Files (org.lumen.files)
 
-The file manager of every Lumen model (Z9X, Z9X HB, X50 family, TITAN, RS30, Play 6), in place of XGIMI's
+The file manager of every Lumen model, in place of XGIMI's
 `com.xgimi.filemanager`. Free on every model, like the stock one. Its own tile on Home (LEANBACK_LAUNCHER), and Home's USB
 card opens it at that drive. Until 1.1.0 this was a side panel inside Home (1.0.4 to 1.0.10). The code moved here with
 its history, and Home keeps no file code.

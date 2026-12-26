@@ -3,7 +3,7 @@ package org.lumen.hdmi;
 
 /**
  * The display area check of the stock HDMI player's start (xhplayer InputActivity.onCreate -> checkAndResetDisplayArea;
- * in the X50 / TITAN 1.2.64 and 1.3.38, RS30 G0155 / G0170 and HB G0148 players, not in the Z9X player): read the
+ * the player of the Z9X has none): read the
  * vendor's video area (GmTvManager getDisplayArea, panel pixels), scale it to the screen with the factors
  * screen / output timing (DisplayManager getOutputTimingInfo disp_width / disp_height) and, when it is narrower or lower
  * than the screen, send restoreWinByAspRatio(getAspectRatio()): a shifted picture (the game menu's screen shift) comes
@@ -13,8 +13,7 @@ package org.lumen.hdmi;
  *
  * <p>The other stock area call, InputActivity.setDisplayArea (signal in, picture mode event 5, aspect event 17,
  * configuration change; the 4:3 box when the ratio is 0), never reaches the vendor on any shipped firmware: its window
- * rect comes from ActivityManager.getBoundsByPackageName by reflection, a method no stock framework.jar has (Z9X
- * V6.15.62, HB G0130 / G0148, X50 1.2.64 / 1.3.38, MIRA 1.3.1, RS30 G0170, fw 1.1.66), so it returns null and nothing
+ * rect comes from ActivityManager.getBoundsByPackageName by reflection, a method no stock framework.jar has, so it returns null and nothing
  * is sent. Lumen sends nothing there either.
  *
  * <p>Plain Java (host-tested); the model's {@link Host} makes the HAL calls on its HAL thread.

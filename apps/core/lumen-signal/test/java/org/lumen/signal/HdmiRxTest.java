@@ -390,7 +390,7 @@ public final class HdmiRxTest {
     }
 
     /**
-     * No HDR capture of the Z9X or the X50 family exists: whatever layout their receiver prints, the packet decodes
+     * No HDR capture of the Z9X or the MT9681 projectors exists: whatever layout their receiver prints, the packet decodes
      * only when it proves that layout, and to the same values; a broken checksum or a foreign buffer gives nothing.
      */
     @Test

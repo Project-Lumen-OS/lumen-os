@@ -12,7 +12,7 @@ import java.util.function.Predicate;
  * byte-swapped 16-bit words from header byte 1 (1a 01 02 0d 34 00 aa 21 ..: length 26, version 1, EOTF 2 = PQ, checksum
  * 0x0d, BT.2020 primaries, D65 white, 1000 and 0.005 cd/m2); the Z9X capture prints its SPD packet from PB1 ("SCEI",
  * "PS5", source kind 8 = game) and its VS packet with the header and a pad byte in front. No HDR capture of the Z9X or
- * of the X50 family (the Z9X's platform, the same receiver driver) exists yet, so a layout counts only when the packet
+ * of the MT9681 projectors (the same receiver driver) exists yet, so a layout counts only when the packet
  * fits it: the header bytes (version 1, length 26) where the layout prints them, the checksum when every byte is printed
  * (the HB's 28 bytes end one byte early: that byte, MaxFALL's high byte, follows from the checksum), and every field
  * inside the standard's ranges. A packet that no layout explains shows nothing.

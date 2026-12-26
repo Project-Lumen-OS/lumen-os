@@ -1,5 +1,5 @@
 # unbanned_lumenprojector.tsv: the maintainer's per-app exception to devices/g0130/research/banned.tsv for the app
-# LumenProjector ONLY (the gmpf families' stock sleep, 2026-11-27, same rule as the X50 family's of 2026-11-26: a code change
+# LumenProjector ONLY (the gmpf families' stock sleep, 2026-11-27, same rule as the MT9681 projectors' of 2026-11-26: a code change
 # that does exactly what stock does). Read by the rules of the packages (./gradlew :image-plan:appRules)
 # for the app that hal_unbanned of the model names. Each row: the app, the BANNED row
 # (service, code, method) and its argument range (args, org.lumen.hal.ArgSpec), which must equal the Call in

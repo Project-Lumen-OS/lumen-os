@@ -10,7 +10,7 @@ config folder comparison: the design notes.
 - No unit was ever read. Own keys `{keys}/h0061`, public certificates in `certs/` (platform, OTA, APEX `certs/apex`).
 - Which stock versions Lumen OS Live starts on and where it may be installed for good is in `[release]` of `model.toml`. The image has the
   shared updater as the X50 does: wire id `titannoir`, channel `update-titannoir-test.json` on the tag x50.
-- Image: the X50 family recipe (`image-plan/layer/recipes/x50.tsv`) with this model's identity
+- Image: the X50 line recipe (`image-plan/layer/recipes/x50.tsv`) with this model's identity
   (`vendors/xgimi/lines/x50/image/x50_prop.txt`, one text for the whole line, and `image/h0061_model_prop.txt` = the stock H0061 file by the rule of `tools/devices/model_props.py`; the stock file
   is the H0062 one with product dianahy).
 - Same as the Pro: feature.xml, keypad.ini, the eye detection file `xlab/HumanDetect.ini` (only its own path differs:

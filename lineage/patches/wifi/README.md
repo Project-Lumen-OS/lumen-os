@@ -1,7 +1,7 @@
 # Wi-Fi module patches (every LineageOS 21 base)
 
 `0001-p2p-supplicant-v3-snapshot.patch`: packages/modules/Wifi (pinned revision 6f6ab02c in
-`lineage/manifests/lumen-lineage-21.xml`). The MediaTek TV vendors (Z9X, X50 family, TITAN, RS30 Ultra Max) ship a
+`lineage/manifests/lumen-lineage-21.xml`). The MediaTek TV vendors (Z9X, X50 line, RS30 Ultra Max) ship a
 supplicant that answers AIDL version 3 from a snapshot taken before V3 froze (interface hash 4652398b...): the V2
 calls sit at their frozen codes, a vendor call sits where frozen V3 has connectWithParams, nothing above it. The P2P HAL
 now decides each V3 call (connectWithParams, findWithParams, configureExtListenWithParams) from the interface hash:

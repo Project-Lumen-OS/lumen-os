@@ -298,8 +298,8 @@ public final class Preflight {
      * The static partitions update_engine copies to the other slot: it reads the vendor list first, then the
      * product one. The vendor list must be empty, the product one must be this build's own (a stock product
      * partition lists vbmeta and the logical partitions), and it must be exactly this model's update list of
-     * vendors/xgimi/modules/lumen-fwcopy (the boot chain with it, never vbmeta, never the HB mboot): the set the installer copied,
-     * on the HB without the mboot the installer has made the same in both slots.
+     * vendors/xgimi/modules/lumen-fwcopy (the boot chain with it, never vbmeta): the set the installer copied,
+     * without what the installer has made the same in both slots, as the mboot of the HB.
      * The block names the first entry that is not in the set, or the set's entry that is missing.
      */
     static Block partitions(String vendor, String product, String own, String model) {

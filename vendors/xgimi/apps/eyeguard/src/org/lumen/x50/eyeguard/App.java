@@ -9,7 +9,7 @@ import android.util.Log;
 import org.lumen.hal.GmpfModel;
 
 /**
- * Process start (persistent: during boot). On the Lumen X50 family image of this model the watch starts; on another
+ * Process start (persistent: during boot). On the Lumen MT9681 image of this model the watch starts; on another
  * model the picture stays covered (ForeignBlank); anything else leaves the app idle (Device.fit).
  */
 public final class App extends Application {

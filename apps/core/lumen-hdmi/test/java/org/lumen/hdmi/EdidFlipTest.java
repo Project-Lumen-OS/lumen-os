@@ -19,7 +19,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
  * Either way an input had kept the flipped Compatible (HDMI 1.4: no HDR in the EDID, but Dolby Vision).
  */
 public final class EdidFlipTest {
-    /** X50 family and HB TV 39 / 40, Z9X 660 / 661: Compatible 0 (HDMI 1.4), Enhanced 1 (HDMI 2.0). */
+    /** MT9681 projectors and HB TV 39 / 40, Z9X 660 / 661: Compatible 0 (HDMI 1.4), Enhanced 1 (HDMI 2.0). */
     private static final int COMPATIBLE = 0, ENHANCED = 1;
     private static final int APPS = InputWindow.MEDIA, HDMI_1 = 1, HDMI_2 = 2;
 

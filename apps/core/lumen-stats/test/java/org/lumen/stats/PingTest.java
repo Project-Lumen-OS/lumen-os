@@ -168,7 +168,7 @@ final class PingTest {
         }
     }
 
-    /** The X50 family reports the product device of the Z9X. */
+    /** The MT9681 projectors report the product device of the Z9X. */
     @Test void theModelFromTheRegistry() {
         eq("Z9X", "horse_popular", Device.model("G0082", "", "mt5877"));
         eq("X50 Ultra on the Z9X base", "g0111", Device.model("G0111", "horse_popular", "mt5877"));

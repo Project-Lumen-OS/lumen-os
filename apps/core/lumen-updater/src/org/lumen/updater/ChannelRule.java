@@ -30,7 +30,6 @@ public enum ChannelRule {
      * The image's own channel pair: ro.lumen.ota.manifest_url (https, and only with a wire id), and beside it
      * update-&lt;device&gt;-nogms.json (stable) and update-&lt;device&gt;-test.json (beta) when the image reads one of
      * the two; any other manifest file is read alone. No default: without a wire id or a URL nothing is checked.
-     * The HB and the X50 family.
      */
     PAIR {
         @Override

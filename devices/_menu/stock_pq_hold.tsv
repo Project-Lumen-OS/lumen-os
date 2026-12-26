@@ -1,5 +1,5 @@
 # devices/_menu/stock_pq_hold.tsv: why the MT9681 models offer the Lumen option "Same contrast and DBLE everywhere"
-# (picture.keep_contrast, off = stock; engine org.lumen.aipq.PictureHold, X50 family table PictureHolds). The vendor
+# (picture.keep_contrast, off = stock; engine org.lumen.aipq.PictureHold, table PictureHolds of the MT9681 adapter). The vendor
 # keeps its picture settings per key "window-input-mode-videotype" (xgimiconfig/<model>/pq/xgimipq.db table
 # settings_field_info row 5, field_type 2: ai_contrast_sw, dynamic_black_sw, dynamic_black (the level), local_contrast,
 # dy_contrast_sw, each for the picture modes of its owner regex) with defaults per key (settings_default, e.g. H0063

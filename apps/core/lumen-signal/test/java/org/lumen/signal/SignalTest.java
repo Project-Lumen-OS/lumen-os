@@ -667,7 +667,7 @@ public final class SignalTest {
     /**
      * One Color space row (TITAN report 2026-11-30: it stood twice, once from the receiver's AVI InfoFrame and again
      * after the HDR kind from the stock OSD's vendor read, GmTvManager 204, which reads the same AVI colorimetry): for
-     * every pair of reads a family has (Z9X, HB: the receiver; the X50 family on v1.3.38: both; TITAN H0061 or a
+     * every pair of reads a family has (Z9X, HB: the receiver; the MT9681 projectors on v1.3.38: both; TITAN H0061 or a
      * receiver report of another signal: the vendor's; Play 6: none), the card and the full panel.
      */
     @Test
@@ -799,7 +799,7 @@ public final class SignalTest {
     }
 
     /**
-     * The X50 family's two rate reads (a tester's X50 Ultra beta24 with a PGenerator+ on HDMI 3, 2026-12-01
+     * The MT9681 projectors' two rate reads (a tester's X50 Ultra beta24 with a PGenerator+ on HDMI 3, 2026-12-01
      * fps_b24 and log_2398): getVideoInfo rounds to 0.1 Hz, getDispOutputFps is the receiver's mHz cut to whole Hz.
      * {source, input read, chip read}: the card shows the source's rate.
      */

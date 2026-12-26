@@ -10,7 +10,7 @@ import org.junit.jupiter.api.Test;
 /** The format of the signal that the picture page names (stock PictureUtils.getCurrentHdrType over the vendor's getHdrType), and the kind of content that the lists of modes ask about. */
 final class HdrFormatTest {
     @Test void whatTheVendorsNumbersMean() {
-        // every vendor value of every model (Z9X / Play 6 IGmpf 620, HB / X50 family GmTvManager 78)
+        // every vendor value of every model (Z9X / Play 6 IGmpf 620, HB / MT9681 projectors GmTvManager 78)
         Object[][] table = {
                 {null, null, null}, {-1, null, null}, {0, HdrFormat.SDR, ContentKind.SDR}, {1, HdrFormat.HDR10, ContentKind.HDR10},
                 {2, HdrFormat.DOLBY_VISION, ContentKind.DOLBY}, {3, HdrFormat.HDR, ContentKind.HDR}, {4, HdrFormat.HLG, ContentKind.HDR},

@@ -798,7 +798,7 @@ public final class HomeModelTest {
         assertWithMessage("5 inputs, 2 ports: 3 chips").that(Vitrina.chips(5, 2)).isEqualTo(3);
         assertWithMessage("two ports: the last chip lists them all from 4 inputs").that(!Vitrina.moreChip(3, 2) && Vitrina.moreChip(4, 2)).isTrue();
         assertWithMessage("2 chips and 3 round buttons (All apps, Customize Home, Settings)").that(Vitrina.bottomCenters(2, 2).length).isEqualTo(5);
-        // X50 family: three HDMI ports keep a chip each (a tester 2026-11-19: HDMI 3 missing from Home)
+        // MT9681 projectors: three HDMI ports keep a chip each (a tester 2026-11-19: HDMI 3 missing from Home)
         assertWithMessage("three ports only: three chips of three columns").that(Vitrina.chips(3, 3)).isEqualTo(3);
         assertWithMessage("three chips keep the grid width").that(Vitrina.chipW(3)).isEqualTo(Grid.CHIP_W);
         assertWithMessage("three ports and a USB drive: four chips, nothing hidden").that(Vitrina.chips(4, 3)).isEqualTo(4);
@@ -808,7 +808,7 @@ public final class HomeModelTest {
         assertWithMessage("four chips start on the margin").that(Vitrina.chipX(0, 4)).isEqualTo(Grid.MARGIN);
         assertWithMessage("four chips end a gutter before the round buttons")
                 .that(Vitrina.chipX(3, 4) + Vitrina.chipW(4) + Grid.GUTTER <= Vitrina.roundX(0)).isTrue();
-        // 316 with three round buttons: an icon and "PlayStation 5" at 22 px still fit (the X50 family only)
+        // 316 with three round buttons: an icon and "PlayStation 5" at 22 px still fit (the MT9681 projectors only)
         assertWithMessage("four chips are narrower, still wide enough for a name")
                 .that(Vitrina.chipW(4) >= 300 && Vitrina.chipW(4) < Grid.CHIP_W).isTrue();
         assertWithMessage("four chips one gutter apart").that(Vitrina.chipX(1, 4) - Vitrina.chipX(0, 4)).isEqualTo(Vitrina.chipW(4) + Grid.GUTTER);

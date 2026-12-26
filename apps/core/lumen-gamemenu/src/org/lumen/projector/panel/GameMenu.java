@@ -41,8 +41,8 @@ import java.util.function.Consumer;
  * answered is not shown (GmModel.Caps), and every write is read back.
  *
  * <p>Windows: through the PanelHost given to {@link #install}, the overlay host unless the
- * device gives its activity host; the crosshair and frame counter layers need a host with static layers (the X50
- * activity host has them through CoverLayers, off while the eye-guard cover is in front).
+ * device gives its activity host; the crosshair and frame counter layers need a host with static layers (an
+ * activity host can have them through CoverLayers, off while the eye protection's cover is in front).
  *
  * <p>Only the app of a model whose profile has game_menu takes this module (README.md). The projector menu knows it as
  * {@link GameMenuEntry}, and nothing else of the module is named there.
@@ -94,7 +94,7 @@ public final class GameMenu {
         /** The frame rate the overlay shows (GmModel.fpsShown of the HDMI signal), -1 = none; cb on the main thread. */
         void fps(Consumer<Integer> cb);
 
-        /** HDMI ports 1..n of this projector (Z9X, HB: 2; X50: 3, stock TV.inputToInt HDMI1..3). */
+        /** HDMI ports 1..n of this projector (stock TV.inputToInt HDMI1..3). */
         default int hdmiPorts() { return 2; }
 
         /**
@@ -316,7 +316,7 @@ public final class GameMenu {
 
     /**
      * The tiles of the profile this host can serve: the crosshair and the frame counter are layers over the game
-     * (PanelHost.addStatic), so a host without such layers (the X50 activity host) never shows those two tiles.
+     * (PanelHost.addStatic), so a host without such layers never shows those two tiles.
      */
     static java.util.List<String> items(java.util.List<String> profile, boolean staticLayers) {
         if (staticLayers) return profile;

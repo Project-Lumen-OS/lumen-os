@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  *     a run still going (init ignores the start: waited for, or asked once more), the 20 s limit, a refused
  *     setprop, pending, an interrupt; then slotState() on what the fake gate published;</li>
  * <li>storage() and partitions(): Virtual A/B on, without compression for an image whose wire id is not in the
- *     compressed-snapshot table (NeutralTargetTest has the X50 family), the vendor list empty, the product list
+ *     compressed-snapshot table (NeutralTargetTest has the X50 line), the vendor list empty, the product list
  *     the build's own, no vbmeta or mboot; buildList() of a build.prop.</li>
  * </ul>
  * The fake gate runs in Preflight.pause: it sees the request in the stand-in's set log and answers after a few
@@ -316,7 +316,7 @@ public final class PreflightGateTest {
                 arg(Preflight.partitions("", HB_LIST_BEFORE, HB_LIST_BEFORE, hb)));
         // the last copy (Finish): the vendor's read-write xgimiconfig, copied by the updater itself, the model's own list
         eq("last copy of the HB", "ok", res(Preflight.lastCopy("xgimiconfig", hb)));
-        eq("last copy of the X50 family", "ok", res(Preflight.lastCopy(" xgimiconfig ", "H0063")));
+        eq("last copy of the X50 line", "ok", res(Preflight.lastCopy(" xgimiconfig ", "H0063")));
         eq("no last copy on the HB", "last copy", arg(Preflight.lastCopy("", hb)));
         eq("no last copy: blk_partitions", "blk_partitions", res(Preflight.lastCopy("", hb)));
         eq("no last copy prop at all", "last copy", arg(Preflight.lastCopy(null, "G0111")));

@@ -44,7 +44,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 
 ## The models
 
-| | Z9X G0082 | HB G0130/G0148 | Play 6 G0058 | X50 family G0111/G0100/H0061/H0062/H0063 |
+| | Z9X G0082 | HB G0130/G0148 | Play 6 G0058 | X50 line G0111/G0100/H0061/H0062/H0063 |
 |---|---|---|---|---|
 | target spec | devices/g0082/apps/updater/target.spec | apps/updater/target.spec (neutral) | devices/g0058/apps/updater/target.spec | apps/updater/target.spec (neutral) |
 | manifest file | apps/updater | apps/updater | devices/g0058/apps/updater (system uid, RECOVERY) | apps/updater |
@@ -119,7 +119,7 @@ earlier builds (shown as Off, no check by itself, the next press goes to Notify 
 
 Tests: `AutoModeTest` (the rule), `AutomaticUpdateTest` of `apps/updater/test` (the jobs, the idle window, the last copy).
 
-## X50 family (active since 2026-11-14 on the X50 Ultra and Ultra Max, since an earlier change on the three TITAN)
+## X50 line (active since 2026-11-14 on the X50 Ultra and Ultra Max, since an earlier change on the three TITAN)
 
 The X50 updater is the neutral recipe (apps/updater/app.layers) and the table `[ota]` of its `model.toml`
 (like the HB): wire id x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062) or titanmax
@@ -145,7 +145,7 @@ that way stays in front of the image's own.
 
 ## The last copy (Finish, 2026-12-02)
 
-An image whose `ro.lumen.ota.last_copy` names partitions (the X50 family and the HB: `xgimiconfig`, the vendor's
+An image whose `ro.lumen.ota.last_copy` names partitions (the X50 line and the HB: `xgimiconfig`, the vendor's
 read-write config, vendors/xgimi/modules/lumen-fwcopy `FwModel.lastCopy`) keeps them out of `ro.product.ab_ota_partitions`. The
 install then runs with `SWITCH_SLOT_ON_REBOOT=0`: update_engine writes the other half and ends with 52 without the switch
 (ApplyEnd `FINISH`). The worker that follows the install runs the last step (InstallJob `finish`):

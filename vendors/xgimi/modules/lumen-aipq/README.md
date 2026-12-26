@@ -5,7 +5,7 @@ picture mode AI (10) only, and this module turns it into the AI scene the model 
 film = 16) whenever the vendor reports a picture mode change, at start and at every screen on.
 
 - `AiPq`: the stock logic, plain Java (tested by `AiPqTest`).
-- `AiPqVendor`: the HAL calls, one implementation per projector family (gmpf apps: `AiScenePolicy`, X50 family: `AiScenes`).
+- `AiPqVendor`: the HAL calls, one implementation per projector family (gmpf apps: `AiScenePolicy`, MT9681 projectors: `AiScenes`).
 - `AiPqDriver`: the Android side (video type broadcasts, the 1.5 s video monitor, one lock over every call).
 
 The user's option Same contrast and DBLE everywhere (`picture.keep_contrast`, off = stock) lives here too:
@@ -15,7 +15,7 @@ The user's option Same contrast and DBLE everywhere (`picture.keep_contrast`, of
   change, a new signal, the wake or the boot loads another value. With the option on, the user's last choice of each
   setting (switch and level) is the one value for all of them; the same triggers as `AiPq` (picture mode event, stable
   signal, screen on, boot) run a check: read, write only what differs, read back. Each family gives a data table of
-  fields over its own calls (X50 family: `PictureHoldTable`, `PictureHolds`); a value its stock row never writes, Dolby
+  fields over its own calls (MT9681 projectors: `PictureHoldTable`, `PictureHolds`); a value its stock row never writes, Dolby
   Vision, HLG and the picture modes where stock refuses a setting are left to the vendor. Tested by
   `PictureHoldTest`.
 

@@ -7,16 +7,16 @@ package org.lumen.sensors;
  * devices/&lt;c&gt;/sensors.tsv (assets/lumen_sensors/items.tsv).
  */
 public enum SensorItem {
-    /** temperature inside the projector, degrees C (Z9X / Play 6 IGmpf 438, HB / X50 TEMPERATURE 6) */
+    /** temperature inside the projector, degrees C (IGmpf 438, TEMPERATURE 6) */
     TEMP_SYSTEM("temp_system", true, true, 4_000L),
-    /** light source temperature, degrees C (Z9X LED sensor 5 of IGmpf 439, X50 family red laser sensor 5 of TEMPERATURE 7) */
+    /** light source temperature, degrees C (sensor 5 of IGmpf 439 and TEMPERATURE 7: the LED, the red laser) */
     TEMP_LIGHT("temp_light", true, true, 4_000L),
     /** DMD temperature, degrees C: entry 2 "DMD" of the vendor's own sensor list (tempctrl_pid.json), the sensor its
-     *  fan loop follows (Z9X IGmpf 439 sensor 2, X50 family TEMPERATURE 7 sensor 2); full sheet only */
+     *  fan loop follows (sensor 2 of IGmpf 439 and TEMPERATURE 7); full sheet only */
     TEMP_DMD("temp_dmd", true, false, 4_000L),
-    /** distance to the wall in mm (Z9X IGmpf 279): one active measurement of about 0.6 s, so at most once a minute */
+    /** distance to the wall in mm (IGmpf 279): one active measurement of about 0.6 s, so at most once a minute */
     TOF("tof", true, false, 60_000L),
-    /** accelerometer and gyroscope (Z9X IGmpf 584): the projector's position */
+    /** accelerometer and gyroscope (IGmpf 584): the projector's position */
     MOTION("motion", true, false, 10_000L),
     /** processor temperature from the kernel's first thermal zone: no vendor call */
     TEMP_SOC("temp_soc", false, true, 2_000L),

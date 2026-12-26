@@ -96,7 +96,7 @@ final class PictureSettingsRuleTest {
     }
 
     @Test void everyRowOfTheOnePage() throws Exception {
-        // one image_mode_setting page (HB and X50 family trees): every row with the professional texts
+        // one image_mode_setting page (HB and MT9681 trees): every row with the professional texts
         for (FeatureId f : new FeatureId[]{FeatureId.PICTURE_PQ, FeatureId.PQ_BRIGHTNESS, FeatureId.PQ_CONTRAST,
                 FeatureId.PQ_SATURATION, FeatureId.PQ_SHARPNESS, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_COLOR_TEMP,
                 FeatureId.PICTURE_PRO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_WB2_RED_GAIN, FeatureId.PICTURE_GAMMA,

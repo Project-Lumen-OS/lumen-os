@@ -140,7 +140,7 @@ public final class HdmiLinkTest {
     @Test
     void edidFlipOfMt9681() {
         int[] z9x = {EDID_14, EDID_20, EDID_21};
-        // X50 family: TV 40 takes the two stock HDMI mode values 0 and 1 (EdidModes, Mt9681RelinkHost.EDID_VERSIONS), the
+        // MT9681 projectors: TV 40 takes the two stock HDMI mode values 0 and 1 (EdidModes, Mt9681RelinkHost.EDID_VERSIONS), the
         // value 2 that Lumen beta 7 wrote for Enhanced is not written back
         EdidModes m = EdidModes.of(EdidModes.FEATURE_HDMI_20);
         int[] x50 = m.wires();

@@ -46,7 +46,7 @@ from the others.
   data: that feature value. The vendor picks the game files (edid21, edid20 with 120 Hz, FreeSync) itself from the
   game mode, its speed, VRR and FreeSync: no row writes them (the design notes).
 - `RelinkHost`: what a model supplies, data and plumbing only: its HAL thread, getSignalStatus / get / setEdidVersion
-  with its stock values. Z9X and HB: `source/GmpfRelinkHost` (IGmpf 592 / TV 106, EDID values 0 / 1), X50 family: `Mt9681RelinkHost` (TV 106, TV 39 / 40 with HdmiHal.EDID, 0 / 1).
+  with its stock values. Z9X and HB: `source/GmpfRelinkHost` (IGmpf 592 / TV 106, EDID values 0 / 1), MT9681 projectors: `Mt9681RelinkHost` (TV 106, TV 39 / 40 with HdmiHal.EDID, 0 / 1).
 - `HdmiAudioKeys` (plain Java): the audio HAL keys stock XRMService sends for the HDMI input from the GmTvManager
   events. Signal status 3 sends `xgimi_source_hdmi=1`, any other status `xgimi_source_hdmi=0` and 500 ms later
   `xgimi_source_hdmi_delay=0`, event 4 and a cable out of the current source send `xgimi_source_hdmi=0`
@@ -54,7 +54,7 @@ from the others.
 - `HdmiAudio` (Android): sends those keys with AudioManager.setParameters at the vendor event, as stock does inside its
   GmTvManager listener, on its own thread "lumen-hdmi-audio" in the vendor's order, never behind the model's HAL thread
   (a user report). An app installs it with a reader of getCurrentInputSource that works off its HAL thread (Z9X and
-  HB: `Hal.readNow`, X50 family: `Mt9681RelinkHost.audioSource`) and hands it the vendor events. Every family: the stock
+  HB: `Hal.readNow`, MT9681 projectors: `Mt9681RelinkHost.audioSource`) and hands it the vendor events. Every family: the stock
   XRMService of the Z9X, HB, X50, RS30 and Titan sends the same keys.
 
 The Play 6 installs neither the relink nor the audio keys: nobody has checked its signal status call. The Z9X / HB
@@ -87,8 +87,8 @@ missing (`test/fixtures/cec_x50_live_sleep.txt`). `SleepSource.goToSleep` is the
 (standby, power key, idle, CEC veto, the watched device turning off): with CEC on and an HDMI port on screen (or on
 screen when the standby began, `standbyBegins`), `HdmiTvClient.selectDevice(ADDR_INTERNAL)` first (the framework
 sends the frame only while a device is the active source), then goToSleep at once; the framework's standby frames
-follow when the display is off. The X50 family presses the system power key for its standby: `tvTakesSource` before
-the key. A sleep the framework starts itself (the remote's KEYCODE_POWER on the X50 family) is covered by the HDMI input app (apps/tvinput)
+follow when the display is off. The MT9681 projectors press the system power key for their standby: `tvTakesSource` before
+the key. A sleep the framework starts itself (the remote's KEYCODE_POWER on the MT9681 projectors) is covered by the HDMI input app (apps/tvinput)
 (ExitSelect: the internal source at once when the session ends while Android is not interactive). Independent of the
 standby switch, as stock. The Play 6 sleeps with the lamp-only standby unless its STR switch is on, so its watched device
 puts it to sleep the way its power key does (`SourceFollow.install(ctx, sleep)`). Tests: `SleepCecTest` (both traces, the AOSP standby model checked on the live trace).

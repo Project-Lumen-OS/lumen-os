@@ -5,7 +5,7 @@
 # userspace), /system/etc/lumen/gms_props.conf 0644; signed data updates in /data/system/lumen/gms_props.conf.
 # ON by default while Google services are there; persist.sys.lumen.gms_compat=0 turns it off. "There" is ONE signal
 # on every model, sys.lumen.gapps, which the image's Google services add-on reader sets at every start, before any app
-# runs (release/ota/image/lumen_gapps_addon.sh on the Z9X, Z9X HB, X50 family, TITAN and RS 20: the add-on the computer install
+# runs (release/ota/image/lumen_gapps_addon.sh on the Z9X, Z9X HB, X50 line and RS 20: the add-on the computer install
 # or the install from Lumen OS Live writes; devices/g0058/image/lumen_gapps.sh on the Play 6): mounted:<n> or builtin = on,
 # any other word = off (lineage/gmsprops/src/gmsprops_conf.h GP_GAPPS; its compiled-in fallback GP_GAPPS_OLD, read only
 # while the signal is unset, is the result name of an add-on reader older than the shared signal, which no image of

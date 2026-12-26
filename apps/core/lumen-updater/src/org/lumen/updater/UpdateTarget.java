@@ -11,7 +11,7 @@ import java.util.TreeSet;
  * data). Every field is a value; the ways an update is installed (InstallKind, InstallWay), the install checks (InstallChecks),
  * the channel rules (ChannelRule) and the version schemes (VersionScheme) are written once in this module and a
  * model only names them. Each updater recipe supplies one {@code Target.SPEC} (the app's
- * src/org/lumen/updater/Target.java): the Z9X, the Play 6, and the neutral one of the HB and the X50 family, whose
+ * src/org/lumen/updater/Target.java): one of a model alone, or the neutral one of most models, whose
  * facts come from the image's ro.lumen.ota.* properties. README.md has the table of every model.
  */
 public final class UpdateTarget {

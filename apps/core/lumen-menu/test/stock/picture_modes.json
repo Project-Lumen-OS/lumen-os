@@ -1,5 +1,5 @@
 {
-  "note": "The picture mode list of each X50 family stock tree with its support lists (newsettings res raw settings_tree_product_<tree>.json, node image_mode_4_state; the TITAN dianahy* list sits under signal/signal_list/signal_setting), read on 2026-11-26 from the X50 v1.3.38 newsettings. The image_mode_imax_enhanced entry is [IMAX, HDR10] in every build (X50 v1.2.64 and v1.3.38, RS30 v1.1.42, TITAN v1.2.99 and v1.3.38, MIRA v1.3.1). support_imax: feature.xml line and value per model code (stock xgimiconfig/<G>/feature/feature.xml).",
+  "note": "The picture mode list of each MT9681 stock tree with its support lists (newsettings res raw settings_tree_product_<tree>.json, node image_mode_4_state; the TITAN dianahy* list sits under signal/signal_list/signal_setting), read on 2026-11-26 from the X50 v1.3.38 newsettings. The image_mode_imax_enhanced entry is [IMAX, HDR10] in every build (X50 v1.2.64 and v1.3.38, RS30 v1.1.42, TITAN v1.2.99 and v1.3.38, MIRA v1.3.1). support_imax: feature.xml line and value per model code (stock xgimiconfig/<G>/feature/feature.xml).",
   "trees": {
     "dianapro": [
       ["image_mode_ai", ["SDR", "HDR", "HDR10", "IMAX", "HdrVivid", "Filmmaker"]],

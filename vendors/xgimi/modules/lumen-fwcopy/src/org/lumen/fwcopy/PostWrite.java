@@ -83,7 +83,7 @@ public final class PostWrite {
             new long[] {0x46000, 0x46300}, new long[] {0x6cc00, 0x6d000});
 
     /**
-     * The mt5877 line (Z9X, X50 family). postinst_mtk 303152c9 (134000 B, arm64) of G0082 6.15.19, 6.15.58, 6.15.62,
+     * The mt5877 line (Z9X, X50 line). postinst_mtk 303152c9 (134000 B, arm64) of G0082 6.15.19, 6.15.58, 6.15.62,
      * G0111 1.2.64, H0062 1.2.54 and 1.2.99: the same code path (no package magic in any of their files: the whole file
      * at 0). Areas = the vendor file outside 0x66c00-0x67000 (0x66c04-0x66d36, 0x66e78-0x66fa6 seen) and 0x9a400-0x9a800
      * (0x9a400-0x9a413, 0x9a6f4-0x9a7ff seen): G0082 6.15.62, G0111 1.2.64 (and G0155 1.1.42, another writer).

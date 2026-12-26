@@ -3,7 +3,7 @@
 # model's settings tree has the picture_anti_rbe node AND its feature.xml says supported_rainbow_reduction=true
 # (PictureFactory: FeatureUtils.getSupportAntiRainbow, absent = false); the switch is DisplayManager 205
 # setRainbowReductionStatus(on ? 1 : 0), read back 203 == 1. Trees: each model's own newsettings and the newsettings of
-# the X50 family firmwares v1.2.64, v1.2.99, v1.3.38 and RS30 Ultra v1.2.5 (they carry every tree); feature.xml of the
+# the MT9681 firmwares v1.2.64, v1.2.99, v1.3.38 and RS30 Ultra v1.2.5 (they carry every tree); feature.xml of the
 # xgimiconfig partition of each firmware. Columns: profile, model code, stock tree, node (yes/no), feature.xml value
 # (- = absent), lumen (open, or closed = Lumen does not run on this code yet), evidence, mode page (yes: the tree's
 # picture_anti_rbe_entrance page holds the switch and the standard / enhanced mode, picture.anti_rbe_mode: DisplayManager

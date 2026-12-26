@@ -1,4 +1,4 @@
-# The model properties the stock X50 family system loads at every boot (stock /system/bin/init reads
+# The model properties the stock X50 line system loads at every boot (stock /system/bin/init reads
 # /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop, LineageOS init does not), for the TITAN Noir
 # image (h0061): the rule of x50max_model_prop.txt over the stock H0061 file of the overseas OTAs V1.2.54 and V1.2.99
 # and the X50 1.2.64 build (the same bytes in all three, the H0062 file with product dianahy, sha256 59f03b0e0958df6c4b5ef3a172489d61ad4289ab0c062fafe364f545df8795b3): every line except the identity keys

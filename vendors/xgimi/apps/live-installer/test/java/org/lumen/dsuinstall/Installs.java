@@ -60,7 +60,7 @@ final class Installs {
     /** an X50 Ultra on a stock that is open for trials only */
     static Scenario x50() throws Exception { return scenario("x50", false); }
 
-    /** the models of the X50 family: model code, image, stock product */
+    /** the models of the X50 line: model code, image, stock product */
     static final String[][] X50_FAMILY = {{"G0111", "g0111", "Product_dianapro"}, {"G0100", "g0100", "Product_dianamax"},
             {"H0061", "h0061", "Product_dianahy"}, {"H0062", "h0062", "Product_dianahypro"}, {"H0063", "h0063", "Product_dianahymax"}};
 

@@ -457,7 +457,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyScreen.P
                 checkRange("ai scene", scene, AI_SCENE_FIRST, AI_SCENE_LAST));
     }
     /**
-     * User picture modes (stock newsettings CustomizeDataManager, Z9X HB G0130 and the X50 family): TV 195
+     * User picture modes (stock newsettings CustomizeDataManager, Z9X HB G0130 and the MT9681 projectors): TV 195
      * CreateNewCustomImageMode(-1) makes one from the mode in use and returns its id (-1 = none).
      */
     public int createCustomPictureMode() throws RemoteException {

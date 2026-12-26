@@ -300,7 +300,7 @@ final class GmModelTest {
         h.hdr = GmModel.HDR_SDR;
         for (String k : new String[] {GmModel.VRR, GmModel.PIC, GmModel.SND, GmModel.DARK, GmModel.LAT})
             eq(GmModel.popupRefused(k, h), GmModel.OK, k + " opens without HDR10 (only the HDR item has the rule)");
-        // 21:9 / 32:9 with the X50 family's wire values (profile ar_wide, TV 35: 5 / 6): offered without a 4K rule (stock
+        // 21:9 / 32:9 with the MT9681 projectors' wire values (profile ar_wide, TV 35: 5 / 6): offered without a 4K rule (stock
         // shows only the tip), refused while VRR is on (picking the item) and turning VRR / FreeSync on with a wide format
         GmModel.setWideWire(java.util.Arrays.asList(5, 6));
         eq(GmModel.options(GmModel.AR).toString(), "[0, 1, 2, 3]", "X50: Auto, 16:9, 21:9, 32:9");

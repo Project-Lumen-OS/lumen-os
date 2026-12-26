@@ -4,8 +4,7 @@ package org.lumen.hdmi;
 /**
  * What the projector says on HDMI-CEC before it goes to sleep (plain Java, SleepSource runs it).
  *
- * <p>Stock: every sleep is XgimiWindowManagerDomestic.reallyGoToSleep, which goes Home first and then calls goToSleep
- * (X50 stock services.jar). The HDMI picture leaves the screen, so the TV is the active source again: a tester's bus
+ * <p>Stock: every sleep is XgimiWindowManagerDomestic.reallyGoToSleep, which goes Home first and then calls goToSleep. The HDMI picture leaves the screen, so the TV is the active source again: a tester's bus
  * sniffer shows {@code <Active Source> 0F:82:00:00} 274 ms before the framework's standby frames (ARC termination,
  * then {@code <Standby>}, test/cec_stock_x50_sleep.txt). Lumen sleeps with the HDMI picture still up, so that frame
  * was missing (test/cec_x50_live_sleep.txt). A box with power_state_change_on_active_source_lost=standby_now goes to

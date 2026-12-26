@@ -2,7 +2,7 @@
 
 The TV look of every Lumen app: the theme (`org.lumen.ui.theme`, `Palette`), the parts that are drawn once
 (`org.lumen.ui.page`: `PillButton`, `PaneRow`, `Ask`, `TwoPane`) and `org.lumen.ui.TvFocus` (the one notice, and the 1.x button of
-the lens memory of the X50 family, the wall colour windows and the HDMI report).
+the lens memory of the MT9681 projectors, the wall colour windows and the HDMI report).
 
 ## Button and row
 
@@ -17,7 +17,7 @@ end stands a switch (`withSwitch`) or a mark (`withMark`: a chevron, a radio but
 their own, for speed over a video.
 
 Notices (`TvFocus.toast`): the one short notice of every app. The system shows an app's own toast view only while the app
-has a screen in front, or for the system uid. The X50 family's app is the system uid and keeps the toast. The gmpf
+has a screen in front, or for the system uid. The MT9681 projectors' app is the system uid and keeps the toast. The gmpf
 projector app (org.lumen.projector on Z9X, HB, Play 6) is not, and posts most notices from its overlay panels, so it shows
 the same card in an overlay window of its own (`ToastRule`, `ToastCard`: bottom centre, the toast's fade, 2 s or 3.5 s, a
 new notice replaces the last, never focusable, a trusted overlay with INTERNAL_SYSTEM_WINDOW so it keeps full colour). An
@@ -78,4 +78,4 @@ its current entry (`Choice`), and the arrows stay on the card. Three places: an 
 (Files, Lumen Setup), `AskDialog.show` puts it into a window over any activity
 (Lumen AirPlay, the installer, the voice key, the page of screen mirroring), `AskWindow.show` into the corner over any app,
 dark and larger, for a service (the screen mirroring receiver). Its buttons are `PillButton`. No app builds an AlertDialog
-of its own; the two that are left, on the lens memory page of the X50 family (`TvFocus.dialog`), go with that page.
+of its own; the two that are left, on the lens memory page of the MT9681 projectors (`TvFocus.dialog`), go with that page.

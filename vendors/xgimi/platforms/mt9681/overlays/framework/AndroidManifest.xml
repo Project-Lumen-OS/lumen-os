@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- X50 family (g0111, g0100, g0155): static RRO on framework-res ("android") for the power key and the remote keys
+<!-- MT9681 projectors (g0111, g0100, g0155): static RRO on framework-res ("android") for the power key and the remote keys
      of an image that has no org.lumen.projector (README.md). Priority 2100: above the Z9X base's
      org.lumen.overlay.framework (2000) of the X50 images and the LineageOS TvFrameworkOverlay (0) of the RS30 image in
      /system/product/overlay, which has no overlay config.xml, so static overlays on "android" are ordered by priority

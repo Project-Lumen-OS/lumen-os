@@ -43,7 +43,7 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
     }
 
     /**
-     * A family with a control of its own beside the menu's row (the Z9X and the HB, whose stock closes the row in the AI
+     * A family with a control of its own beside the menu's row (its stock closes the row in the AI
      * picture modes), handed to Core by the family (LumenCore.colorSpace). The reads of the label, the HDR type and the
      * picture's size are the signal reader's, the label from the receiver's report where the stock has no label call.
      * Every call runs on Core's thread, one at a time.

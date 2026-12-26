@@ -42,7 +42,7 @@
 # The Projector app shows its window by the vendor's focus events and by "mask" (eye/EyeRequest); on the MT9681 family LumenEyeGuard
 # shows it by this property alone. That holds only on a model whose window Lumen draws, in the system language:
 # ro.lumen.cap.eye_card is "lumen" ([capabilities] in its model.toml or its family). On any
-# other model (the X50 family draws its mask with the stock nativeui, nobody has read yet what a T10 asks for), and on a projector that
+# other model (the MT9681 projectors draw their mask with the stock nativeui, nobody has read yet what a T10 asks for), and on a projector that
 # the image is not for (ro.lumen.models), the fifos are still held and drained, so the vendor never blocks, but every command is
 # refused and sys.lumen.nui_fifo never reads ready: the vendor is never told that a mask nobody draws is up.
 # Never touches a vendor service or property; the fifo directory belongs to the vendor (it is never

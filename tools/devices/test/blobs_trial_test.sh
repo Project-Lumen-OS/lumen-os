@@ -5,7 +5,7 @@
 # stock 6.16.24 and 6.17.12) and of the Z9X (release/ota/image/blobs.conf: the com.android.vndk.current.apex file, lib and
 # lib64, the codec2 libraries). A trial run on stock has no lumen_blobs partition: without these files the HB's vendor
 # codec2 plugin does not load, IInterTunnel is never registered and the HWC freezes the picture on the first HDMI frame
-# (tester report 2026-11-14, G0148 6.17.12), and neither model has the vendor sound path. The X50 family's trial path:
+# (tester report 2026-11-14, G0148 6.17.12), and neither model has the vendor sound path. The X50 line's trial path:
 # devices/g0111/test/x50_blobs_test.sh (dsu_* cases); the real stock dumps: tools/devices/test/blobs_stock_real_test.sh. POSIX sh, no projector:
 #   sh tools/devices/test/blobs_trial_test.sh          every case under sh, dash, bash and mksh (the ones installed)
 #   sh tools/devices/test/blobs_trial_test.sh hb_      only the cases whose name starts with this

@@ -6,10 +6,9 @@ package org.lumen.hdmi;
  * (apps/core/lumen-hdmi/test). Evidence: stock analysis
  *
  * <p>Stock rows (newsettings settings tree, page signal_setting_hdmi_version): Compatible (HDMI 1.4) and Enhanced
- * (HDMI 2.0), nothing else. The chain is the same on the Z9X, the HB and the X50 family (X50 Ultra and Ultra Max, Titan,
- * RS30): SignalManager.setHdmiVersion sends SignalEnum HDMI1_4 = 1 or HDMI2_0 = 2 (4 when the model's feature
+ * (HDMI 2.0), nothing else. The chain is the same on every model: SignalManager.setHdmiVersion sends SignalEnum HDMI1_4 = 1 or HDMI2_0 = 2 (4 when the model's feature
  * edid_2_version_val is "3") to gmuiapi GmTvManager.setEDIDVersion, which writes {@code version - 1} to the vendor
- * (getEdidVersion / setEdidVersion: X50 family and HB TV 39 / 40, Z9X IGmpf 661 / 660). The read adds 1 back and
+ * (getEdidVersion / setEdidVersion: TV 39 / 40 over AIDL, IGmpf 661 / 660 over HIDL). The read adds 1 back and
  * getHdmiVersion shows Enhanced only for the Enhanced value, Compatible for every other one.
  *
  * <p>The vendor (libxgimi Msrv_Tv_Control::_setEdidVersion) turns the raw value of the input on screen into a file
@@ -18,8 +17,7 @@ package org.lumen.hdmi;
  * edid21_freesync, edid20 with 120 Hz, their _120hz variants) whenever game mode, its speed, VRR or FreeSync change:
  * no menu row writes those.
  *
- * <p>Model data: the model's edid_2_version_val (feature.xml): 1 (HDMI 2.0) on the Z9X G0082, the HB G0130 and the
- * X50 family (G0111, G0100, H0062, H0063, G0155).
+ * <p>Model data: the model's edid_2_version_val (feature.xml), 1 (HDMI 2.0) on every model read so far.
  */
 public final class EdidModes {
     /** The rows, in the stock order. */

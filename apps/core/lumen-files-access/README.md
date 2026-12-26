@@ -50,8 +50,7 @@ same name signed with any other key never gets it. The media permissions follow 
 `setMode(String, int, String, int)` as the second way. The media permissions: `PackageManager.grantRuntimePermission`
 (system API, needs `GRANT_RUNTIME_PERMISSIONS`), read back with `checkPermission`. Both are called directly: the apps compile against the
 framework headers of the base, which have them (no reflection, as
-the rules of the packages demand). The projector apps are platform signed (Z9X, Play 6) or `android.uid.system` (Z9X HB, X50
-family), so the permission is theirs. Nothing is logged about other apps beyond the package name and the result.
+the rules of the packages demand). The projector apps are platform signed or `android.uid.system`, so the permission is theirs. Nothing is logged about other apps beyond the package name and the result.
 
 Lumen Play keeps its own prompts for both switches as the way on other systems.
 

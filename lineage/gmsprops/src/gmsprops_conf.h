@@ -73,7 +73,7 @@ int gp_proc_of_cmdline(const char *cmdline, size_t len);
 int gp_extras(struct gp_table *t, int proc);
 
 /* The Google services properties. GP_GAPPS is the one signal of every model's Google services add-on reader
- * (release/ota/image/lumen_gapps_addon.sh: Z9X, Z9X HB, X50 family, TITAN, RS 20; devices/g0058/image/lumen_gapps.sh: Play 6):
+ * (release/ota/image/lumen_gapps_addon.sh: Z9X, Z9X HB, X50 line, RS 20; devices/g0058/image/lumen_gapps.sh: Play 6):
  * mounted:<n> = an add-on is mounted over /system, builtin = the image carries Google services itself, any other word
  * (none, off, mount_failed, bad:<why>) = they are not there. GP_GAPPS_OLD is the Z9X reader's own result (ok, skip =
  * the Google edition), read only while GP_GAPPS is unset: a reader older than the shared signal says it only there. */

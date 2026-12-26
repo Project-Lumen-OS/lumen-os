@@ -8,7 +8,7 @@ import java.util.Locale;
  * table (RemoteCatalog): a remote matches when its advertised name CONTAINS one of the names of a BLE_REMOTE row,
  * ignoring case and reading '-' and '_' as spaces (the stock RcPair rule of every XGIMI model is String.contains of
  * "XGIMI RC" / "BLuetooth 4.0 RC", case-sensitive; Lumen OS 1.0 matched the prefix "XGIMI RC" ignoring case; both stay
- * accepted; the remotes of the X50 and HB families advertise "Xgimi-RC-X50", "Xgimi-RC-Z9XHB"). A bonded device is
+ * accepted; some remotes advertise "Xgimi-RC-X50", "Xgimi-RC-Z9XHB"). A bonded device is
  * also the remote when its input device has the HID ids of a BLE_REMOTE row (isRemoteHid, RemotePairing).
  *
  * Unattended windows (first-run setup, no remote bonded, the remote-lost prompt, a bonded remote's reconnect window):
@@ -16,7 +16,7 @@ import java.util.Locale;
  *  - the stock RcPair pairing advertisement (BluRemConService RC_PAIR_ADV_HEX): the HID service 0x1812 and the
  *    manufacturer data of company 0x000D starting 38 38 02 00 00, whatever the flags, with a table name or no name;
  *  - a table remote in pairing mode: the LE Limited (0x01) or General (0x02) Discoverable flag, or the HID service
- *    while no remote is bonded and either no flags AD (the X50 rule) or the first-run setup (stock checks no flags).
+ *    while no remote is bonded and either no flags AD or the first-run setup (stock checks no flags).
  * Another XGIMI product ("XGIMI X50 Ultra", "XGIMI Sound 2"), the music controller, a sleeping remote after the setup
  * or a stranger is never bonded.
  *
@@ -35,7 +35,7 @@ public final class RemoteMatch {
 
     /**
      * The table row of a BLE remote whose name the advertised name contains, ignoring case and reading '-' and '_' as
-     * spaces (the remotes of the X50 and HB families advertise "Xgimi-RC-&lt;model&gt;"); the longest such name wins,
+     * spaces (some remotes advertise "Xgimi-RC-&lt;model&gt;"); the longest such name wins,
      * else null.
      */
     public static RemoteCatalog.Row byName(String name) {

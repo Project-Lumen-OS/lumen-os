@@ -57,7 +57,7 @@ public final class FwModel {
         return csv.isEmpty() ? Collections.emptyList() : Collections.unmodifiableList(Arrays.asList(csv.split(",")));
     }
 
-    /** The mt5877 layout (Z9X, X50 family, RS30: one XGIMI product image, the same 37 partitions). */
+    /** The mt5877 layout (Z9X, X50 line, RS30: one XGIMI product image, the same 37 partitions). */
     static final List<String> MT5877_STOCK = list("boot,bootdata,dtbo,mboot,optee,owl,product,satf,system,system_ext,"
             + "tvconfig,tvservice,vbmeta,vbmeta_system,vendor,xgimiconfig");
     static final List<String> MT5877_PAIRS = list("boot,bootdata,dtbo,mboot,optee,owl,rom_emmc_boot,satf,tvconfig,tvservice,"
@@ -90,7 +90,7 @@ public final class FwModel {
      * The RS30 lines (2026-12-16: install for good on every RS model). Its stock writes the first stage the same
      * way (postinst_mtk 288c51e8, the HB's code built again, and the area of the dumps is the vendor file outside the
      * mt5877 ranges); a unit whose writer has another sha256 (the old line's 1.1.47 vendor was not read) is refused by the
-     * plan, nothing written. The vendor keeps xgimiconfig mounted read-write as on the X50 family: the updater copies it last.
+     * plan, nothing written. The vendor keeps xgimiconfig mounted read-write as on the X50 line: the updater copies it last.
      */
     public static final FwModel RS30 = new FwModel("rs30", MT5877_STOCK, MT5877_PAIRS, list(""),
             "G0155 dump: getprop.txt, by-name.txt (G0170: its ab_ota_partitions in a Lumen Installer report; the old line: "
@@ -98,7 +98,7 @@ public final class FwModel {
             + "2026-12-16), 1.1.78, 1.2.11, G0168 and G0170 1.2.5, the old line's 1.2.27", list(""), list("xgimiconfig"), PostWrite.MT5877_ARM32_FIRST_STAGE);
     /**
      * The HIDL models on the X50 base (the RS 20 line and the T10, 2026-12-16): the mt5877 layout of the Z9X
-     * product image, the X50 family's update rules (xgimiconfig last), first stage writer 303152c9.
+     * product image, the X50 line's update rules (xgimiconfig last), first stage writer 303152c9.
      */
     public static final FwModel RS20 = new FwModel("rs20",
             MT5877_STOCK, MT5877_PAIRS, list(""), "T10 v1.6.3 official FULL OTA: product build.prop ro.product.ab_ota_partitions, "

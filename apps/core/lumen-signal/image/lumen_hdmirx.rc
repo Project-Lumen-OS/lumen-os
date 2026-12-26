@@ -1,7 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen HDMI receiver bridge (install as /system/etc/init/lumen_hdmirx.rc; script /system/etc/lumen/lumen_hdmirx.sh
-# 0755). Shipped only in images whose model lists hdmi_format in devices/<c>/signal.tsv (Z9X, Z9X HB, the X50
-# family); the script checks the model code as well.
+# 0755). Shipped only in images whose model lists hdmi_format in its signal.tsv; the script checks the model code as well.
 #
 # The signal panel of org.lumen.projector (system uid) sets sys.lumen.hdmirx.req to a new token; this oneshot asks
 # the MStar receiver once and answers in sys.lumen.hdmirx.done with the info lines in /dev/lumen_hdmirx/info.txt. A request that comes while one runs is

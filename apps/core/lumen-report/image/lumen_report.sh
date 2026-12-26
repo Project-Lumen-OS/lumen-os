@@ -31,8 +31,8 @@
 # That awk (version 20231124 on Android 14, 20240311 on Android 15) leaks on every regular expression match: its
 # set_gototab() appends a transition instead of inserting it, so the table of a DFA state grows by one entry for
 # nearly every character it reads and the lookups miss (each one recomputes the state). A long-running awk that
-# matches every line grows by about a kilobyte a line and slows down (the logkeep writer reached 566 MB in 12 h on a
-# Z9X, 148 MB in 6 minutes on an X50). Hence: the scrub runs a regular expression only when a plain index() test
+# matches every line grows by about a kilobyte a line and slows down (the logkeep writer reached 566 MB in 12 h on one
+# projector, 148 MB in 6 minutes on another). Hence: the scrub runs a regular expression only when a plain index() test
 # shows that it can match, the writer parses its lines with substr/index, and no awk that reads a stream lives long
 # (the keep section). Also never match(tolower(x), re): that awk frees the tolower() result before it computes
 # RSTART from it (a use after free, upstream fix of 2023-12-24), so the first argument is always a variable.

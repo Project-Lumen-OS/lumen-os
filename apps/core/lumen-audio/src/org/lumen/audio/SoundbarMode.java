@@ -16,10 +16,10 @@ package org.lumen.audio;
  *
  * The soundbar choice always asks. An LG soundbar switched to its Bluetooth input leaves ARC and comes back only on a &lt;System Audio
  * Mode Request&gt; from the TV: SK8 18:41:53 &lt;Set System Audio Mode&gt; off and &lt;Terminate ARC&gt; on its BT key,
- * 18:45:58 back on our request; SQ80R on the X50 rig 23:17:22 off on its BT input, 23:17:51 back on a request. The
+ * 18:45:58 back on our request; SQ80R 23:17:22 off on its BT input, 23:17:51 back on a request. The
  * framework's System Audio flag is only what the soundbar broadcast last, not the input it listens to.
  * HdmiTvClient.setSystemAudioMode always starts SystemAudioActionFromTv, which sends the request whatever the flag says
- * (Lumen HB 1.0.10-beta14 and stock G0130 services.jar), the soundbar answers &lt;Set System Audio Mode&gt; on and ARC is
+ * (AOSP and stock services.jar), the soundbar answers &lt;Set System Audio Mode&gt; on and ARC is
  * initiated again when it is down.
  */
 final class SoundbarMode {

@@ -24,8 +24,8 @@ public final class WakeRules {
 
     /**
      * The vendor's wake source id of a CEC wake: stock getWakeUpSource returns the hex id of /sys/mtk_pm/wakeup_reason/id
-     * unchanged (libporting PlatformSys::getWakeupSource), and the dtbo's wakeup-source/cec0 node has id 4 on G0082, the RS 20
-     * line and G0130. XRMService of the stock reads the same 4.
+     * unchanged (libporting PlatformSys::getWakeupSource), and the dtbo's wakeup-source/cec0 node has id 4, which
+     * XRMService of the stock reads too.
      */
     public static final int CEC_WAKE_SOURCE = 4;
     /** The SoC was suspended during the sleep when elapsedRealtime - uptimeMillis grew by at least this much. */

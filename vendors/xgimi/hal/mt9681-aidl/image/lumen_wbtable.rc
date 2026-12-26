@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen laser table copy (install as /system/etc/init/lumen_wbtable.rc; script /system/etc/lumen/lumen_wbtable.sh 0755).
-# Shipped in the images of the models whose stock locks the light at f/5.5 and f/7 (the X50 family image steps).
+# Shipped in the images of the models whose stock locks the light at f/5.5 and f/7 (the MT9681 recipes).
 #
 # The option "Allow lowering brightness at F5.5 and F7" of org.lumen.projector (system uid) needs this unit's own laser
 # tables, which the vendor keeps in /mnt/vendor/xgimisps/whitebalance (0700 root). Once per boot, before any app runs,

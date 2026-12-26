@@ -75,7 +75,7 @@ final class Scenario {
 
     /** the projectors that the fakes stand for */
     static final Profile HB = Profile.of("G0130"), Z9X = Profile.of("G0082"), X50 = Profile.of("G0111"), X50MAX = Profile.of("G0100");
-    /** the set of codec files that the images of the Z9X and of the X50 family carry */
+    /** the set of codec files that the images of the Z9X and of the X50 line carry */
     static final String Z9X_SET = Revisions.lookup(Z9X.id, "G0082", "6.15.58").blobsSet, X50_SET = Revisions.lookup(X50.id, "G0111", "1.2.64").blobsSet;
 
     Scenario(File root) throws Exception { this(root, false); }

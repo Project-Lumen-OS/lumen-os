@@ -9,7 +9,7 @@ import java.nio.ByteBuffer;
  * (IMtkVssCapture$Stub$Proxy, CaptureInfo, CropRect, NativeHandle, PrepareRet, CaptureRet). The same V1 interface and
  * hash on every MT9681 line (X50, TITAN, RS30 old and 3.5, RS30 flagship, MIRA, AURA) and the service running on the
  * MT5877 lines (stock getprop init.svc.tv-mtkvsscapture-hal-1-0). Plain Java over {@link Out} / {@link In}, so host
- * tests read every byte position. The calls go only through the family's one HAL client (the X50 family's Gmpf,
+ * tests read every byte position. The calls go only through the family's one HAL client (the MT9681 projectors' Gmpf,
  * interface MTK_VSS with its own guard: version 1 and that hash; codes in its HalCodes, proven against
  * vendors/xgimi/hal-tables/mtk-vss-aidl/aidl_codes_vss_v1.tsv), which puts this wire on its parcels.
  */

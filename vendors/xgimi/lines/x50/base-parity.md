@@ -1,4 +1,4 @@
-# X50 family on the arm64 base of this tree: parity proof (stage 10)
+# X50 line on the arm64 base of this tree: parity proof (stage 10)
 
 > A record of 2026-12: what one test build of that day differed in from the published one. The tools and files that it names are those of that day.
 > How two images are compared today is in [BUILD.md](../../../../docs/BUILD.md).
@@ -61,7 +61,7 @@ comment text. Intended (one remote layout set for every XGIMI image); not tried 
   (key clicks at low volume may sound louder than on beta29), not tried on a unit.
 - `z9x_power_cec.rc` + `etc/xgimi/z9x_power_wake.sh`: the Z9X CEC wake reason helper; only the Z9X projector app's
   `cec/CecPolicy` reads it and X50Projector has none (`tools/devices/test/wake_helper_test.py`), so on the X50 it never
-  ran. It moved to `image-plan/layer/recipes/z9x.tsv` with the other Z9X HIDL line files the X50 family must not
+  ran. It moved to `image-plan/layer/recipes/z9x.tsv` with the other Z9X HIDL line files the X50 line must not
   have (the ACK-only native UI fifo reader, the Z9X OTA gate, the Z9X blobs list, the Z9X projector permissions). The
   plan of a model says that it has none of them, and `verify.tsv` asks for the fifo reader once more, because the eye
   protection rests on it. Since 2026-12-11 no image has the wake helper (the vendor's own `setCecWakeUp` and

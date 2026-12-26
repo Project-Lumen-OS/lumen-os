@@ -14,8 +14,8 @@ the design notes.
 ## What it shares with the G0155
 The XGIMI build of the RS30 3.5 line serves G0155, G0157 and G0167 to G0171 (one xgimiconfig, the model chosen at boot).
 So this model is the G0155's data with its own identity: the same base `arm32` (`docs/BASE.md`),
-the same recipe (`image-plan/layer/recipes/rs30.tsv`, this model's files and identity as words of `[image]`), the same X50
-family apps under its own recipes (`app/`). Its own data: `menu.json` from its stock tree
+the same recipe (`image-plan/layer/recipes/rs30.tsv`, this model's files and identity as words of `[image]`), the same MT9681
+apps under its own recipes (`app/`). Its own data: `menu.json` from its stock tree
 (settings_tree_product_athena35ultrahl: the G0155 tree but the single iris f/2.0, f/3.5, f/5.0, dynamic, motion
 compensation without the original frame, colour temperature warm for vendor mode 17), the gmpf interface hash of its
 stock v1.2.5 (`research/aidl_codes_v125.tsv`), its model props (`image/g0170_model_prop.txt`) and its blobs allow-list

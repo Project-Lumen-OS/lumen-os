@@ -33,7 +33,7 @@ public final class Commands {
 
     /**
      * Cyrillic counts as letters for \\b and \\w: on Android (ICU) that is the default and the flag is refused
-     * ("UNICODE_CHARACTER_CLASS flag not supported", crash on a test Z9X 2026-10-22); the JVM tests need it.
+     * ("UNICODE_CHARACTER_CLASS flag not supported", a crash); the JVM tests need it.
      */
     private static final int U = unicodeFlag();
 

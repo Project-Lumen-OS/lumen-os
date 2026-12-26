@@ -11,11 +11,9 @@ import org.lumen.ui.TvFocus;
 
 /**
  * The projector remotes' low battery report, which is not a key. With weak batteries a Bluetooth remote sends scancode 88
- * (HID keyboard F12) about 1 ms after almost every key release and now and then alone (TITAN Noir Max, 000d:3843,
- * getevent -lt: after 61 of 64 keys); the IR remote sends 81. Stock maps it RC_LOW_BATTERY / IR_LOW_BATTERY, and where its
+ * (HID keyboard F12) about 1 ms after almost every key release and now and then alone (000d:3843: after 61 of 64 keys); the IR remote sends 81. Stock maps it RC_LOW_BATTERY / IR_LOW_BATTERY, and where its
  * layout has no line (3843) it is KEYCODE_UNKNOWN; the stock window manager consumes both before any window
- * (interceptKeyBeforeDispatch: 2109 logged only, keyCode 0 dropped; Z9X G0082, HB G0130 / G0148, X50 G0111, TITAN H0062,
- * RS30 G0155 services.jar). Lumen's framework hands an unmapped scancode to the window in front as KEYCODE_UNKNOWN, so
+ * (interceptKeyBeforeDispatch: 2109 logged only, keyCode 0 dropped). Lumen's framework hands an unmapped scancode to the window in front as KEYCODE_UNKNOWN, so
  * the manual focus overlay closed after every step ("any other key closes"). The Lumen layouts map the report to
  * KEYCODE_TV_DATA_SERVICE, a global key of the projector app on every family, and each KeyReceiver asks {@link #take}
  * before any other rule: the report stops no motor, aborts no fade, wakes no screensaver and is never a Remote

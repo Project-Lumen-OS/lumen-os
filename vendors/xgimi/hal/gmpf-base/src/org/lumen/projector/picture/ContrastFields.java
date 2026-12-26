@@ -69,7 +69,7 @@ public final class ContrastFields {
         }
     }
 
-    /** The table, in the order of the X50 family's (AI, dynamic black, local, dynamic); second = an IGmpf2 call. */
+    /** The table, in the order of the MT9681 adapter's (AI, dynamic black, local, dynamic); second = an IGmpf2 call. */
     private static final Row[] ROWS = {
             new Row(AI, true, (g, g2) -> g2.hasAiContrast(), (g, g2) -> g2.getAiContrast() ? 1 : 0,
                     (g, g2, v) -> g2.setAiContrast(v == 1), 0, 1),

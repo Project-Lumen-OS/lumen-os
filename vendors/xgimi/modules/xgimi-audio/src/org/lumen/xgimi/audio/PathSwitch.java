@@ -40,7 +40,7 @@ import java.util.function.IntConsumer;
  *  - nothing is sent when ready == 1 and 60 already reads P; 1.5 s after 59(P) the same check, else retries with
  *    backoff; SCREEN_ON and a HAL reconnect check again (Msrv GoToShutdown resets the path), the audio server coming
  *    back and an A2DP sink added again select the sink again;
- *  - 1 (SPDIF) only where the model's chip table maps the optical jack to it (stock threadInit of the X50 family
+ *  - 1 (SPDIF) only where the model's chip table maps the optical jack to it (stock threadInit of the MT9681 projectors
  *    sends 1 for a SPDIF sink, audio.ini spdif_jack_type 1); never on the main thread.
  * Threads: device callbacks, the debounce and the sink on "lumen-audiopath"; vendor calls on the model's HAL thread.
  * Log tag LumenPathSwitch.

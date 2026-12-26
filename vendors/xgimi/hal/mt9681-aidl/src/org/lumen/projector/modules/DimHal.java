@@ -2,8 +2,8 @@
 package org.lumen.projector.modules;
 
 /**
- * The calls of the option "Dynamic laser (beta)" (org.lumen.aipq.DynamicLight) on the X50
- * family, implemented by {@code Gmpf} and faked by the host tests. The light: DisplayManager 116
+ * The calls of the option "Dynamic laser (beta)" (org.lumen.aipq.DynamicLight) on the MT9681
+ * projectors, implemented by {@code Gmpf} and faked by the host tests. The light: DisplayManager 116
  * setUserLumensModeAndLevel, always runtime only; what pauses the rule: HDR, 3D, game mode, the light off, the vendor's
  * own dynamic black. Off the main thread only.
  */

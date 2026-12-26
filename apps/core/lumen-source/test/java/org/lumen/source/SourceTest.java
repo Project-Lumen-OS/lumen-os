@@ -21,7 +21,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 /** The remote's Source key: the cycle of the stock, quick presses, the text of the card, and the table of every model. */
 final class SourceTest {
     private static final int H = SourceCycle.HOME, N = SourceCycle.NONE;
-    /** After the last port the Z9X, the HB, the X50 family and the others go Home, the Play 6 stays among its ports. */
+    /** After the last port the Z9X, the HB, the MT9681 projectors and the others go Home, the Play 6 stays among its ports. */
     private static final SourceRule HOME = rule("home"), FIRST = rule("first");
 
     private static SourceRule rule(String afterLast) {

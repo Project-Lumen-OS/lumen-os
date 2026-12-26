@@ -7,11 +7,11 @@ package org.lumen.source;
  */
 public final class SourceRule {
     public static final String ASSET = "lumen_source/source.tsv";
-    /** XRMService jumpToHdmi on Z9X, HB, X50, RS30, Titan; xhplayer SIGNAL_DIALOG_SHOW_TIME. */
+    /** XRMService jumpToHdmi; xhplayer SIGNAL_DIALOG_SHOW_TIME. */
     public static final SourceRule STOCK = new SourceRule(true, 3000);
     static final long MIN_MS = 1000, MAX_MS = 10_000;
 
-    /** After the last port: the home screen (true) or the first port again (false, Play 6). */
+    /** After the last port: the home screen (true) or the first port again (false). */
     public final boolean homeAfterLast;
     /** Time on screen after the last press (ms). */
     public final long osdMs;

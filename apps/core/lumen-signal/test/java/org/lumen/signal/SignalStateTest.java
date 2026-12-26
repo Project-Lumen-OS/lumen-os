@@ -521,7 +521,7 @@ class SignalStateTest {
     @Test
     void theNominalRateOnBothVendors() throws Exception {
         sim.waits = 100;
-        // {source, read of the gmpf families (cut to 0.1 Hz), read of the X50 family (rounded), its chip read}
+        // {source, read of the gmpf families (cut to 0.1 Hz), read of the MT9681 projectors (rounded), its chip read}
         int[][] rates = {{2397, 2390, 2400, 23}, {2400, 2400, 2400, 24}, {5994, 5990, 5990, 59}, {6000, 6000, 6000, 60},
                 {2997, 2990, 3000, 29}, {5000, 5000, 5000, 50}, {11988, 11980, 11990, 119}, {12000, 12000, 12000, 120}};
         for (int[] r : rates) {

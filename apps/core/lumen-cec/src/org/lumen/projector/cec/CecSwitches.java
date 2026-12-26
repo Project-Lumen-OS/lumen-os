@@ -11,8 +11,8 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 
 /**
- * The HDMI-CEC page of the projectors whose vendor flag follows the two switches of Android ({@link CecVendorWake.Writer#SWITCHES}:
- * the Z9X, the RS 20 line, the Z9X HB, the Play 6): every row but the two notes of the MT9681 projectors.
+ * The HDMI-CEC page of the projectors whose vendor flag follows the two switches of Android ({@link CecVendorWake.Writer#SWITCHES}):
+ * every row but the two notes, which stand where the page writes the flag.
  */
 public final class CecSwitches implements CecDriver {
     private static final Set<CecRow> ROWS = EnumSet.complementOf(EnumSet.of(CecRow.MASTER_NOTE, CecRow.WAKE_NOTE));

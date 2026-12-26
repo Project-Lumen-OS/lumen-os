@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host tests of the one blobs reader release/ota/image/lumen_blobs.sh with the X50 family's data (devices/g0111/image/
+# Host tests of the one blobs reader release/ota/image/lumen_blobs.sh with the X50 line's data (devices/g0111/image/
 # blobs.conf and x50_blobs_allow.txt: the user's own codec / audio files
 # and the stock eye-protection drawer nativeui from lumen_blobs<slot> at post-fs-data), of lumen_nui.rc and
 # x50_blobs.rc, and of the format of x50_blobs_allow.txt. POSIX sh, no projector:
@@ -683,7 +683,7 @@ PY
       grep -E '^ *(user|group|seclabel|capabilities|exec|setenv) ' "$IMG/lumen_nui.rc" && fail "lumen_nui.rc changes the stock user, label or environment"
       [ "$(grep -v '^#' "$G/release/ota/image/lumen_blobs.rc" | grep .)" = "$(printf '%s\n' 'on post-fs-data' '    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_blobs.sh')" ] \
         || fail "lumen_blobs.rc is not only the post-fs-data exec of lumen_blobs.sh"
-      # the X50 family's reader settings: the 16 MiB partition (256 x 64 KiB), 8 MiB members, the eye group, the zip APEX
+      # the X50 line's reader settings: the 16 MiB partition (256 x 64 KiB), 8 MiB members, the eye group, the zip APEX
       want="tag=x50_blobs allow=x50_blobs_allow.txt blocks=256 tmpfs=32m maxf=8388608 eye=1 src_partition=1 stock_apex=zip model_prop=ro.boot.xgimi.modelname model_code=[A-Z][0-9][0-9][0-9][0-9]"
       [ "$(grep -v '^#' "$IMG/blobs.conf" | tr '\n' ' ')" = "$want " ] || fail "blobs.conf: $(grep -v '^#' "$IMG/blobs.conf")"
       # nothing but rm and the reader names the fifo; no file of ours opens it

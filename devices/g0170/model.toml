@@ -5,7 +5,7 @@
 # too. This entry gives the pair (horse_popular, G0170) its own name g0170, its own keys and its own image. First stock
 # read: a Lumen Installer report of 2026-11-21 (stock v1.2.5, ro.build.date Thu Nov 12 17:38:12 CST 2026, branch
 # MT9681_YDN3.5_2-3Q_MP_20260729, Product_athena35ultrahl, board mt9681, 32-bit userspace armeabi-v7a only, kernel
-# 5.15.192, VNDK 34). The G0155 data with its own identity: the same arm32 base and recipe, the X50 family apps, its own
+# 5.15.192, VNDK 34). The G0155 data with its own identity: the same arm32 base and recipe, the MT9681 apps, its own
 # stock settings tree (athena35ultrahl = the athena35ultramax tree with the single iris, motion compensation without the
 # original frame and the warm colour temperature).
 extends = 'vendors/xgimi/lines/rs30'

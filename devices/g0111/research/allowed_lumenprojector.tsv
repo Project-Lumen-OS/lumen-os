@@ -267,7 +267,7 @@ GmTvManager	41	setDisplayArea	boolean(int, int, int, int)	args:0..3840,0..2160,1
 GmTvManager	171	restoreWinByAspRatio	boolean(int)	args:0..2;4..6	x50 game menu screen shift: stock ScreenOffsetDialog long OK resetDisplayArea = restoreWinByAspRatio(getAspectRatio()), only with 21:9 / 32:9 (36 reads 5 / 6); stamp-hdmi-1129 the stock player start's checkAndResetDisplayArea (lumen-hdmi AreaReset): 171 with the value 36 reads
 GmTvManager	199	SetIrisLevel	int(int)	args:0;20;30;35;40;50;55;70	the iris row: stock tree node picture_iris_ring_adjustment_diana / _athena3ultramax (map 0 dynamic, 20 / 30 / 40 / 55 / 70 = f/2.0 .. f/7.0), the single iris _athena3 of the RS30 Ultra (20 / 35 / 50 / 0) -> PictureViewModel ACTION_PICTURE_IRIS_RING_ADJUSTMENT_CHILD -> PictureRepository.setIrisRing -> MiddleWareApi.setIrisRing -> GmDisplayManager.SetIrisLevel -> GmTvManager.SetIrisLevel(value); read back by 200; only where Menu.laserRows allows it (the vendor pq chain aperture_f_num -> lumens_level moves the light level)
 GmTvManager	200	GetIrisLevel	int()	args:-	read: stock MiddleWareApi.getIrisRingValue = GmDisplayManager.GetIrisLevel (vendor GM_DISP_SCENE_V4 GetApertureFNum: 0 / 20 / 30 / 40 / 55 / 70); the iris row value and the light level refusal
-# quick-3d-x50: the stock 3D of the X50 family, the shared menu's picture.3d (X50ThreeD over ThreeDHal). Stock path, the
+# quick-3d-x50: the stock 3D of the MT9681 projectors, the shared menu's picture.3d (X50ThreeD over ThreeDHal). Stock path, the
 # same bytecode on the X50 newsettings 1.2.64, TITAN 1.2.99 and (but for the Off exemption, X50ThreeD) RS30 1.1.42:
 # PictureRepository$setImage3D$1 (refusal order), PictureManager.set3dMode / get3dMode, GmDisplayManager wrappers,
 # gmuiapi V3DisplayManager. Formats = the stock tree nodes' "other" values (image_3d_close
@@ -283,7 +283,7 @@ DisplayManager	57	getOutputTimingInfo	boolean(OutputTimingInfo)	args:-	read: sto
 GmTvManager	78	getHdrType	int()	args:-	read: the HDR refusal (three_d_hdr_video_tip) on the signal's HDR type, SDR 0, in place of the banned 26 isPlayingHDRVideo; rs30-parity-picture: the content kind (PictureUtils isSdr 0, HDR10 1, Dolby 2, HLG 4, HDR10+ 5, HDR Vivid 6): which gamma curves stock offers (freshGammaValue) and the HDR10-only tone mapping rule
 GmTvManager	204	getHdmiColorSpaceInfo	int(int)	args:1..3	fw:HDMI_COLOR_SPACE	read only, the signal panel's colour space line on XGIMI v1.3.38 and on the RS30 Flagship line (G0155 v1.1.42, G0169 and G0171 v1.1.66 / v1.1.78 / v1.2.11, one gmpf hash 3a8aa5e6: the stock HDMI input activity reads it, xhplayer InputActivity.showSignalInfoDialog -> PictureUtils.getCurrentColorSpaceName -> GmDeviceManager.getHdmiColorSpaceInfo(source), once when the signal information dialog shows and every 4000 ms while it shows; the xhplayer of v1.1.66 and v1.1.78 is one file, sha256 223ad11f, and the v1.2.11 one has the same call); the stock signal information OSD: 1 BT.2020, 2 DCI-P3, 3 Rec.709, 4 native, 7 Adobe RGB, HDMI 1..3, at most every 4 s while the panel is on screen (SignalBudget)
 GmTvManager	38	getHdmiInfo	stHdmiInfo()	args:-	read on an HDMI input only: stock isHDMI120Hz = u32FrameRate > 9500 (1/100 Hz), refusal 6 (hight_not_3d)
-# rs30-parity-system: the stock sound page rows of every X50 family tree (dianapro, dianamax, athena35ultramax): the
+# rs30-parity-system: the stock sound page rows of every MT9681 tree (dianapro, dianamax, athena35ultramax): the
 # strong effect and the volume balance, newsettings v1.1.42 com/xgimi/sound/{SoundHelper,SoundRepository,SoundViewModel}.java
 GmAudioManager	23	getDtsEffectsEnable	boolean()	args:-	read: stock gmuiapi GmAudioManager.getSoundProcessTypeFusion (100 while on); the strong effect row reads it first
 GmAudioManager	22	setDtsEffectsEnable	boolean(boolean)	args:0	(false) only: stock setSoundProcessTypeFusion sends it before Harman Kardon 2 / DTS Virtual:X 5 (newsettings SoundHelper.setDtsModeV5, node sound_strong_effect)
@@ -296,14 +296,14 @@ GmAudioManager	24	setVolumeBalanceEnable	boolean(boolean)	args:0..1	volume balan
 # them; the same calls and the same code behind them as IGmpf 50 / 51 of the Z9X, the RS 20 and the Play 6
 GmAudioManager	15	SetPEQEnable	int(boolean)	args:0..1	turns the 13 filters on with what 16 stored, or off; the answer 1 is all there is to confirm it (no getter)
 GmAudioManager	16	SetPEQ	int(int, int, int, int)	args:1..13,-120..60,50..20000,5..160	one filter: number, gain in 0.1 dB (the vendor takes -180..180, Lumen no more than on the other families), frequency in Hz, Q in tenths
-# rs30-parity-system2: the stock About page system temperature (every X50 family tree, device_info_state sys_tempe),
+# rs30-parity-system2: the stock About page system temperature (every MT9681 tree, device_info_state sys_tempe),
 # newsettings v1.1.42 com/xgimi/sysinfo/info/SysInfoRepository getDeviceUsedTime / getLightUsedTime (Settings > About)
 SystemManager	206	getMachineUsageTime	int(int)	args:1	read only: the projector hours of Settings > About (lumen-about AboutHost; stock SysInfoRepository.getDeviceUsedTime: GmSystemManager.getMachineUsageTime(1), minutes, shown as hours "%.1fh")
 DisplayManager	176	getLightUsageInfo	String()	args:-	read only: the light source hours of Settings > About (lumen-about AboutHost; stock SysInfoRepository.getLightUsedTime: GmDisplayManager.getLightUsageInfo JSON, light_id 0 usage_time in seconds, shown as hours "%.1fh")
 # newsettings v1.1.42 com/xgimi/sysinfo/info/SysInfoRepository tempLiveData -> GmDeviceManager.getSystemTemperature
 TemperatureManager	6	getSystemTemperature	byte()	args:-	read only: the General page temperature row (stock SysInfoRepository.tempLiveData, "N℃")
 TemperatureManager	7	getTemperatureFromSensor	byte(byte)	args:2|5	read of sensor 5 (the red laser) and 2 (the DMD) only, entries of the vendor's sensor list xgimiconfig tempctrl_pid.json (libxgimi Msrv_Temperature_Control_Pid::GetTemperatureFromSensor indexes it): the signal panel's light source row, the sensor card's light source and DMD rows (DMD read live on G0111 2026-11-30: 36 C)
-# cec-core: the stock HDMI-CEC page of every X50 family tree (dianapro, dianamax, athena35ultramax: node
+# cec-core: the stock HDMI-CEC page of every MT9681 tree (dianapro, dianamax, athena35ultramax: node
 # signal_setting_control_cec), newsettings v1.1.42 com/xgimi/signal/SignalRepository.java setCEC / setDeviceAutoStart /
 # isDeviceAutoStart -> gmuiapi device/GmDeviceManager.setCecWakeUp / getCecWakeUpState = GmTvManager; the framework
 # half (hdmi_control_enabled, tv_send_standby_on_sleep, tv_wake_on_one_touch_play) is HdmiControlManager, not gmpf

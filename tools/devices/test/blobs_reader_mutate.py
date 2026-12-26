@@ -6,7 +6,7 @@
 
 Each mutant edits a hard-linked scratch copy of the tree (the edited file is a new file, the tree itself is never
 written) and runs, under one shell: tools/devices/test/blobs_trial_test.sh (the trial-run path), release/ota/test/blobs.sh
-(the Z9X settings and partition path) and devices/g0111/test/x50_blobs_test.sh (the X50 family, its trial-run path with
+(the Z9X settings and partition path) and devices/g0111/test/x50_blobs_test.sh (the X50 line, its trial-run path with
 lpdump / dmctl). A mutant is killed when one of them fails. Exit 0 only when the unchanged copy is green
 and every mutant is killed. Equivalent mutants are listed with the reason and not run.
 """

@@ -242,7 +242,7 @@ public final class LumenCore {
     }
 
     /**
-     * A family with a colour space control of its own beside the menu's row (the Z9X and the HB: their stock closes the row
+     * A family with a colour space control of its own beside the menu's row (its stock closes the row
      * in the AI picture modes) for the capability "colorspace" (Core API 12), before {@link #start}; every other family gets
      * the menu's row there. Offered only where the model's signal rows have the HDMI receiver bridge (its label of the source).
      */

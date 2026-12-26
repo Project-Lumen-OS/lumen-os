@@ -22,7 +22,7 @@ import java.util.TreeSet;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 
-/** The X50 family: product and system_ext of the stock stay, and the eye protection has to be on. */
+/** The X50 line: product and system_ext of the stock stay, and the eye protection has to be on. */
 @ExtendWith(FreshFolder.class)
 final class X50Test {
     /** 16 MiB for the files, all three partitions of the stock shared, and the stock vbmeta only after the switch */

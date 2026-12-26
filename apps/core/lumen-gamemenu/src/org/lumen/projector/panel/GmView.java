@@ -585,7 +585,7 @@ final class GmView extends View implements Gm3dView.Listener {
     private final Map<String, StaticLayout> titleCache = new HashMap<>();
 
     /**
-     * A tile title: two lines at the largest size from 17 down to 12, else three lines (15 tiles on the X50 leave 74 px
+     * A tile title: two lines at the largest size from 17 down to 12, else three lines (15 tiles leave 74 px
      * for long single words: Russian, German, French). A line may end only at a space, a hyphen, a soft hyphen or a
      * hyphen the layout drew itself (the paint carries the UI language, so its hyphenator splits a long word), never a
      * word cut in the middle.

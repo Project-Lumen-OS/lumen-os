@@ -1,4 +1,4 @@
-# Stock X50 family (OSD name XGIMI TV DOHKO) going to sleep with HDMI 2 (Box R 4K Plus) on screen and the LG bar on HDMI 1:
+# A stock MT9681 projector (OSD name XGIMI TV DOHKO) going to sleep with HDMI 2 (Box R 4K Plus) on screen and the LG bar on HDMI 1:
 # a tester's bus sniffer (ESPHome hdmi_cec), 2026-11-26, power off pressed on the projector after 11:49:09. Lines as logged.
 [11:49:09.081][D][hdmi_cec:109]: [received] 04:8F => TV to PlaybackDev1: <Give Device Power Status>[]
 [11:49:09.082][D][hdmi_cec:109]: [received] 40:90:00 => PlaybackDev1 to TV: <Report Power Status>[On]

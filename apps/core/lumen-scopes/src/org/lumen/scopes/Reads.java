@@ -12,14 +12,14 @@ import org.lumen.moduleapi.CorePort;
  * period (every read costs the vendor service time; Core limits them again): the signal (signal.info: the input's size,
  * rate and HDR kind, the picture on the chip, and the receiver's format and HDR metadata where Core gives them), the
  * user's light level (light.user, per mille of full: the laser level the projector is set to), and the dynamic black
- * switch (the menu's read of the first of {@link #DBLE_ROWS} this unit's menu has: the dynamic black page's switch of
- * the X50 and TITAN firmware v1.3.38, else the older single row). Vendor reads only: nothing here writes a setting. A
+ * switch (the menu's read of the first of {@link #DBLE_ROWS} this unit's menu has: the switch of the page dynamic black,
+ * else the single row of an older firmware). Vendor reads only: nothing here writes a setting. A
  * value Core does not give stays absent and its field is hidden. Plain Java, one thread.
  */
 public final class Reads {
     /** How often each value is read again. */
     public static final long SIGNAL_MS = 2000, LIGHT_MS = 2000, DBLE_MS = 5000;
-    /** The menu's dynamic black switch: the v1.3.38 page's switch, the single row of the other firmware. */
+    /** The menu's dynamic black switch: the switch of its page, the single row of an older firmware. */
     public static final String[] DBLE_ROWS = {"picture.db_page.switch", "picture.dynamic_black"};
 
     private Map<String, Object> signal = new HashMap<>();

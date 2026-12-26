@@ -5,7 +5,7 @@ package org.lumen.hdmi;
  * Is the picture of the HDMI input on screen up, and may Lumen act on it. Plain Java, host tested
  * (apps/core/lumen-hdmi/test). The rules of every model.
  *
- * Vendor facts (Z9X stock dump 6.15.62: libporting PlatformInputSource, libxgimi Msrv_Tv_Control, the stock HDMI
+ * Vendor facts (libporting PlatformInputSource, libxgimi Msrv_Tv_Control, the stock HDMI
  * player xhplayer InputActivity, tvconfig Customer_Module.ini):
  * <ul>
  *   <li>getSignalStatus answers {@link #STABLE} (3) for a stable picture, the value the stock player waits for
@@ -55,7 +55,7 @@ public final class HdmiLink {
 
     /**
      * A getSignalStatus read is due: only while the picture is not known to be stable. The stock HDMI player
-     * (xhplayer InputActivity, Z9X 6.15.62) asks once a second only while it has no signal and hears the loss from the
+     * (xhplayer InputActivity) asks once a second only while it has no signal and hears the loss from the
      * vendor's signal event. A read during a stable picture is not free: with a console every other
      * 2 s read held the vendor 0.3 to 0.6 s (getSignalStatus CALLJUDGE times, log 2026-11-16).
      */

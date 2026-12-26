@@ -10,7 +10,7 @@ Which model, which rules (tools/release/README.md):
 - no --device: the Z9X (g0082, no ota.conf). Props ro.lumen.*, --super-group and
   --timestamp on the command line, the certificate by --cert and the editions
   (section Z9X);
-- --device CODENAME: a model with the table [ota] (HB, X50 family, TITAN): wire id, super group, VABC, signature size, scanner,
+- --device CODENAME: a model with the table [ota] (HB, X50 line, RS models): wire id, super group, VABC, signature size, scanner,
   tags and channels come from the registry and ota.conf (section --device).
 delta_generator of Android comes from $DELTA_GENERATOR, PATH or the input ota-tools of the build (ota_tools.py).
 It never sees a private key: the signing computer signs two 32-byte hashes (tools/release/signature.py asks for it) and 'finish'

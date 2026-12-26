@@ -601,7 +601,7 @@ def restore_cases(c):
 
 def trial_cases(c, t):
     """a trial starts from the newest beta, and only from a build whose image carries the reader of the projector's
-    own vendor files (the shared one or the X50 family's older one), else the build stops"""
+    own vendor files (the shared one or the X50 line's older one), else the build stops"""
     def b(ch, way, *stock):
         return {"channel": ch, "way": way, "version": ch, "stock": list(stock)}
     for what, got, want in (
@@ -634,7 +634,7 @@ def trial_cases(c, t):
     check(not dies(lambda: ic.check_readers(entry(("stable", "computer", "t-c"), ("beta", "trial", "t-b")), n)) and n.asked == ["t-b"],
           "reader guard: a trial build with the shared reader passes, a computer build is not looked up: %s" % n.asked)
     check(not dies(lambda: ic.check_readers(entry(("beta", "trial", "t-x")), Net({"t-x": "x50 reader"}))),
-          "reader guard: the X50 family's older reader passes")
+          "reader guard: the X50 line's older reader passes")
     check(dies(lambda: ic.check_readers(entry(("stable", "trial", "t-s"), ("beta", "trial", "t-b")), Net({"t-b": "shared reader"})),
                "G0000: stable 1.0.s (t-s) has no reader"), "reader guard: a stable trial build without the reader stops the build")
     check(dies(lambda: ic.check_readers(entry(("beta", "trial", "t-n")), Net({})), "G0000: beta 1.0.n (t-n) has no reader"),
@@ -734,7 +734,7 @@ def reader_cases(t, mk):
     got = {k: net.reader("tag-" + k, k, "%064x" % i) for i, k in enumerate(names)}
     check(got == {"shared": "shared reader", "x50": "x50 reader", "both": "shared reader", "none": "",
                   "legacy": "shared reader"}
-          and all(u.startswith(GH + "tag-") for u in reads), "reader over ranges: shared, X50 family, both, none, an image of the old folder: %s" % got)
+          and all(u.startswith(GH + "tag-") for u in reads), "reader over ranges: shared, X50 line, both, none, an image of the old folder: %s" % got)
     for k in ("junk", "noprop"):
         check(dies(lambda: net.reader("tag-" + k, k, "f" * 64), "cannot be read"), "reader over ranges: %s image stops the build" % k)
     want = {"%064x" % i: got[k] for i, k in enumerate(names)}

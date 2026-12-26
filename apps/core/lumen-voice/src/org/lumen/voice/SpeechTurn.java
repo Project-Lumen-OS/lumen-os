@@ -9,7 +9,7 @@ import java.util.List;
  * <ul>
  * <li>The key ends the turn, not silence: a recogniser that gives up while the key is held listens again.</li>
  * <li>Offline first, then once online: a language without an offline pack may have an online model.</li>
- * <li>A recogniser without the pack of a language says "nothing heard" at once (Google's on a Z9X, ru-RU, 2026-10-22):
+ * <li>A recogniser without the pack of a language says "nothing heard" at once (Google's, ru-RU):
  *     it is asked which packs it has, and the turn ends with {@link End#LANGUAGE} instead.</li>
  * <li>What counts is the final text, else the last words shown while speaking.</li>
  * <li>A turn ends once: with {@link Listener#onText} or {@link Listener#onEnd}, or without a word after {@link #cancel}.</li>
@@ -289,7 +289,7 @@ public final class SpeechTurn {
 
     /**
      * The best text of an answer: its result list, else the first text in any other list of it. Google's recogniser
-     * answered with an empty result list while it had found text (a Z9X, 2026-10-22).
+     * answered with an empty result list while it had found text.
      */
     static String text(List<String> results, Iterable<?> rest) {
         String s = first(results);

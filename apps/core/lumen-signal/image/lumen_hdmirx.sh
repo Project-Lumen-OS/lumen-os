@@ -7,7 +7,7 @@
 #
 # Asking the receiver: the node prints its info dump into the kernel log (at EMERG level, nothing comes back to the
 # reader). First the read the stock XGIMI log collector uses (vendor/bin/autolog/modules/bsp/hdmirx: cat of the node);
-# only if no dump follows, the one command proven live on the Z9X on 2026-11-18: the exact bytes "help" (it prints the
+# only if no dump follows, the one command proven live: the exact bytes "help" (it prints the
 # command list and the dump). Never anything else: every other command of the node (fixedeq, hdmiloglevel, hpddelay,
 # rst, ptg, set_edid) and the conf node write the hardware (test/hdmirx_bridge_test.sh holds this file to it).
 # Cost of one dump (MUTEX_INFO lines in the captures): the Z9X holds the receiver's lock for 7-11 ms, the Z9X HB for
@@ -16,17 +16,9 @@
 # 5 s, or every 1 s when the user chose Fast), for its other readers seldom (ReceiverReport); this script refuses requests
 # closer than MIN_GAP_CS on its own.
 # The node has no cheaper read: its help lists only write commands (fixedeq, hdmiloglevel, hpddelay, rst, ptg) and a
-# read always prints every port and every receiver (MDBCMD_GETINFO), on the Z9X and on the HB.
-# The X50 family (X50 Ultra G0111, Ultra Max G0100, RS30 Ultra Max G0155, RS30 Ultra G0170, RS30 Pro Flagship G0171,
-# RS30 Ultra Flagship G0169, RS30 Pro Highlight G0168, the Dangbei S9 Ultra Max G0153 (the G0171 kernel build),
-# Titan H0061 / H0062 / H0063) runs the Z9X's MT5877 platform with the same receiver driver: its vendor utpa2k.ko
-# carries the same node, dump lines and help text (gsi-stock analysis), so the same two steps run there.
-# Its cost per dump is not measured yet.
-# The RS 20 line (G0063 G0067 G0077 G0078 G0079 G0086 G0087 G0088 G0089, the Z9X family app) has the same node: its
-# stock utpa2k.ko v1.6.50 / v1.6.52 / v1.6.55 creates /proc/utopia_mdb/HDMIRX the Z9X way and prints every line KEEP
-# takes, its stock log collector reads it (the working notes). Cost per dump not measured.
-# The T10 (G0070, the Z9X family app on the RS 20 recipe) runs the Z9X kernel build and vendor line (its utpa2k.ko
-# loads into the same kernel ABI, devices/g0070/stock.tsv): the same node and read path, not live-checked.
+# read always prints every port and every receiver (MDBCMD_GETINFO).
+# The same receiver driver, with the same node, dump lines and help text, is in the vendor of every model with hdmi_receiver = 'yes'
+# in its [capabilities]. The cost of a dump is measured on the Z9X and the HB alone.
 #
 # Output /dev/lumen_hdmirx/info.txt 0644 (tmpfs, gone at reboot): "token <t>", "trigger read|help", then only the
 # whitelisted info lines without the time stamps (receiver blocks, colour space and depth, AVI / VS / GC / HDR / SPD

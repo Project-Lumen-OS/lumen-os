@@ -4,7 +4,7 @@ package org.lumen.report;
 /**
  * The sign of life of this start event by event (AliveWatch feeds it): UP while the picture is on, CLEAN after every
  * normal way out. Screen off (sleep, the deadline of a standby), lamp-only standby (the STANDBY_CHANGED broadcast of
- * Z9X, HB and Play 6, or the standby screen of Z9X and HB in front, which an update restart shows from the boot on),
+ * the projector app, or its standby screen in front, which an update restart shows from the boot on),
  * shutdown and reboot. After a shutdown or reboot nothing is written any more: that start is over. Plain Java.
  */
 final class AliveState {

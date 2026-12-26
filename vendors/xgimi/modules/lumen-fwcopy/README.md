@@ -37,7 +37,7 @@ A partition is copied only when all of these hold (`FwSet.of`):
 5. it is not `keepEqual` on the model (compared, never written, a difference refuses). No model has such a
    partition now: the HB mboot was one until 2026-11-17.
 
-`lastCopy` (the vendor's read-write `xgimiconfig` on the X50 family and the HB, 2026-12-02) changes nothing in the
+`lastCopy` (the vendor's read-write `xgimiconfig` on the X50 line and the HB, 2026-12-02) changes nothing in the
 install copy either. It takes the partition out of the list a Lumen image gives update_engine (update_engine checks its
 copy against the checksum it read when the install began, and the vendor writes `xgimiconfig` on every input or picture
 change, so an input switch during the install failed it with code 20) and names it in `ro.lumen.ota.last_copy`: the
@@ -49,7 +49,7 @@ gate can do it since it has the common one, but nobody has tried it on that proj
 image gives update_engine, so Lumen's own update never writes a bootloader on the HB: the install has made both halves
 the same and an update has nothing to change there.
 
-| partition | `z9x`: Z9X | `x50`: X50 family | `hb`: Z9X HB | `rs30`: RS30 lines | `rs20`: RS 20 line and T10 | why |
+| partition | `z9x`: Z9X | `x50`: X50 line | `hb`: Z9X HB | `rs30`: RS30 lines | `rs20`: RS 20 line and T10 | why |
 |---|---|---|---|---|---|---|
 | boot | copy | copy | copy | copy | copy | kernel, in the stock list |
 | bootdata | copy | copy | copy | copy | copy | XGIMI boot data (dtbo mapping, PM51 signature) |
@@ -71,7 +71,7 @@ the same and an update has nothing to change there.
 Evidence: G0082 6.15.62 `v61562` product build.prop and lumendump by-name; G0111 1.2.64
 full dump 2026-11-08 (getprop, parts, by-name); G0130 6.16.24 and G0148 6.17.12 product build.prop and by-name;
 G0155 getprop and by-name. The RS30 lines and the HIDL models on the X50 base (RS 20 line and T10) copy like the X50
-family since the owner opened the install on every RS model (2026-12-16). A model without an install has no row, so
+line. A model without an install has no row, so
 nothing is ever copied there: MIRA, AURA and the other models of Lumen OS Live alone, and the Play 6, which has no A/B.
 
 ### The other half holds another stock build
@@ -81,7 +81,7 @@ After XGIMI's own update the other half still holds the build before it. What th
 | family | the install |
 |---|---|
 | HB G0130 G0118 G0148 | copies the whole set from the running half (boot, dtbo, mboot and the rest). No slot-set rule: the two HB stock builds have different kernels |
-| X50 family G0111 G0100 H0062 H0063 | copies the whole set from the running half |
+| X50 line G0111 G0100 H0062 H0063 | copies the whole set from the running half |
 | Z9X G0082 | the older build is one of the known builds of the same boot chain: its own chain stays, nothing of it is written (the installer's `SlotSet`). Anything else: the whole set is copied from the running half |
 
 No family refuses because the halves differ. A refusal is left for a stock version that `[release]` of the model
@@ -101,7 +101,7 @@ install does not either: it writes the first stage of the other half the same wa
 |---|---|---|
 | HB G0130 G0118 G0148 | d57af229 (arm32, 6020 B), G0130 6.16.24 and G0148 6.17.12, disassembled | yes |
 | Z9X G0082 | 303152c9 (arm64, 134000 B), 6.15.19, 6.15.58, 6.15.62, disassembled: the multi-chip branch is not taken for these files (no `MOPF`) | yes |
-| X50 family G0111 G0100 H0062 H0063 | 303152c9, G0111 1.2.64 and H0062 1.2.54 / 1.2.99 (G0100, H0063: no dump, the sha256 is checked on the unit) | yes |
+| X50 line G0111 G0100 H0062 H0063 | 303152c9, G0111 1.2.64 and H0062 1.2.54 / 1.2.99 (G0100, H0063: no dump, the sha256 is checked on the unit) | yes |
 | RS30 lines G0155 G0169 G0171 G0168 G0170 G0114 G0115 G0124 G0125 | 288c51e8 (arm32, 6024 B), the HB's code built again: G0155 1.1.42, G0171 1.1.66 / 1.1.78 / 1.2.11 / 1.2.28, G0168 / G0170 1.2.5, the old line's 1.2.27 (`PostWrite.MT5877_ARM32_FIRST_STAGE`, mt5877 ranges); the old line's 1.1.47 vendor was not read, a unit with another sha256 is refused | yes |
 | RS 20 line and T10 (`rs20`) | 303152c9: RS 20 v1.6.52, T10 v1.6.3 (the 1.6.50 and 1.6.55 vendors not read: a unit with another sha256 is refused) | yes |
 | Play 6 G0058 | no A/B | no |

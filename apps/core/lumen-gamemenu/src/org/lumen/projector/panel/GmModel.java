@@ -23,15 +23,15 @@ import java.util.Map;
  *   pic  game picture     IGmpf2 298/299 (mode 0..4, source 1/2)                                   NEW, gated
  *   dark dark scenes      IGmpf2 296/297 (on, picture mode 0..4, source 1/2)                       NEW, gated
  *   snd  game sound       IGmpf2 1/2 (190 off, 191 surround, 192 story; 0 reads as off)            NEW, gated
- *                         (X50 stock also 193 clarity, 194 balanced: profile game_menu.sound, setSounds)
+ *                         (where the stock has them also 193 clarity, 194 balanced: profile game_menu.sound, setSounds)
  *   aim  crosshair        no vendor call, our own window
  *   fps  frame counter    no write, our own window, the frame rate of 662 (proven)
- *   fs   AMD FreeSync Premium (X50 stock xhplayer AMD_FREE_SYNC_PREMIUM: TV 172 / 173)              NEW, gated
+ *   fs   AMD FreeSync Premium (stock xhplayer AMD_FREE_SYNC_PREMIUM: TV 172 / 173)                  NEW, gated
  * A gated item is shown only after its getter answered a value inside the stock range on this unit (capability
  * check), and every write is read back: a read-back that disagrees hides the item for the rest of this boot.
  * 21:9 and 32:9 (stock common values 6 / 7) are offered where the profile names their wire values (game_menu.ar_wide:
- * the X50 family's TV 35 setAspectRatio 5 / 6, stock GmDisplayManager.getVideoRatioFromCommonVal on GMPF2); the Z9X
- * profile names none (its 665 values for them were never read live). Stock rules: VRR and FreeSync not with a wide
+ * TV 35 setAspectRatio 5 / 6, stock GmDisplayManager.getVideoRatioFromCommonVal on GMPF2); a profile that names none does not
+ * have them (the 665 values for them were never read live). Stock rules: VRR and FreeSync not with a wide
  * format, the item refused while VRR is on; a wide option only shows the stock tip (source at 3840 x 2160).
  */
 final class GmModel {
@@ -47,7 +47,7 @@ final class GmModel {
      */
     static final String FS = "fs";
     /**
-     * HB stock game bar items (v3): colour space (menu values 0 Native, 1 BT.2020, 2 Adobe RGB, 3 DCI-P3, 4 Rec.709; the
+     * Items of the stock game bar of some models: colour space (menu values 0 Native, 1 BT.2020, 2 Adobe RGB, 3 DCI-P3, 4 Rec.709; the
      * device Io maps its wire values) and HDR (0 off, 1 dynamic tone mapping, 2 HGIG; offered only while the device
      * answers, e.g. HDR10 content). Gated like VRR: shown only after the device's getter answered.
      */
@@ -74,7 +74,7 @@ final class GmModel {
 
     static final int BAD = Integer.MIN_VALUE;
 
-    /** Snap.hdr codes (stock getHdrType, Z9X 620); every device's GameMenu.Io fills Snap.hdr in these. */
+    /** Snap.hdr codes (stock getHdrType); every device's GameMenu.Io fills Snap.hdr in these. */
     static final int HDR_SDR = 0, HDR_HDR10 = 1, HDR_DOLBY_VISION = 2, HDR_HLG = 4, HDR_HDR10_PLUS = 5, HDR_VIVID = 6;
     /** Snap.ar raw aspect codes (stock 664: 0 4:3, 1 16:9, 2 Auto, 4 Original); the Io fills Snap.ar in these. */
     static final int AR_4_3 = 0, AR_16_9 = 1, AR_AUTO = 2, AR_ORIGINAL = 4;
@@ -193,7 +193,7 @@ final class GmModel {
     /** The stock game sound values in menu order: wire SND_OFF + index (190 off, 191 surround, 192 story, 193, 194). */
     static final String[] SOUNDS = {"off", "surround", "story", "clarity", "balanced"};
     static final int SND_OFF = 190;
-    /** How many of SOUNDS this device offers (profile game_menu.sound; the Z9X and the HB: the first 3). */
+    /** How many of SOUNDS this device offers (profile game_menu.sound, at least the first 3). */
     private static int sounds = 3;
 
     /** GameMenu.install: the device profile's game sound list (a prefix of SOUNDS, at least off, surround, story). */
@@ -204,7 +204,7 @@ final class GmModel {
 
     /**
      * Wire value of setGamingSoundEffectMode for a menu value: 190 off, 191 surround, 192 story, and on a device whose
-     * stock has them (X50) 193 clarity, 194 balanced.
+     * stock has them 193 clarity, 194 balanced.
      */
     static int sndWire(int v) {
         if (v < 0 || v >= sounds) throw new IllegalArgumentException("sound " + v);
@@ -252,7 +252,7 @@ final class GmModel {
 
     /** Colour space menu values (0 Native, 1 BT.2020, 2 Adobe RGB, 3 DCI-P3, 4 Rec.709) in GmView order. */
     static final String[] CS_TOKENS = {"native", "bt2020", "adobe", "p3", "bt709"};
-    /** The colour spaces this device's stock offers (profile game_menu.cs; X50 COLOR_SPACE_V2: no Adobe RGB). */
+    /** The colour spaces this device's stock offers (profile game_menu.cs; stock COLOR_SPACE_V2 has no Adobe RGB). */
     private static boolean[] csOffered = {true, true, true, true, true};
 
     /** GameMenu.install: the device profile's colour space list (tokens of CS_TOKENS, null or empty: all five). */
@@ -315,7 +315,7 @@ final class GmModel {
     /**
      * Stock refusal (xhplayer MutexManager / OtherViewModel, prototype setItem): OK or the reason a change is refused.
      *  VRR on while a wide format is shown; any aspect change while VRR is on; a wide format without a 3840 x 2160
-     *  signal; HFR off while VRR is on; a value the Z9X does not offer; VRR on below top speed where the stock allows it
+     *  signal; HFR off while VRR is on; a value that this device does not offer; VRR on below top speed where the stock allows it
      *  only there (xhplayer MutexManager: Feature.getVrrRequiresTopSpeed() and not isTopSpeedMode, toast
      *  vrr_requires_top_speed); the HDR item without an HDR10 signal ({@link #popupRefused}).
      */
@@ -567,7 +567,7 @@ final class GmModel {
     /**
      * What the HDMI-CEC device list says about the device behind the port (HdmiDeviceInfo of the first source device
      * on that port). The PS5 first shows up as "Playback_1" with an unknown vendor, then about a second later as
-     * Sony 0x080046 "PlayStation 5" (Play 6 log): read it again while the menu is
+     * Sony 0x080046 "PlayStation 5": read it again while the menu is
      * open instead of keeping the first answer.
      */
     static final class Source {

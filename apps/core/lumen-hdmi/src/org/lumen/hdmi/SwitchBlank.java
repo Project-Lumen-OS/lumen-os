@@ -2,8 +2,7 @@
 package org.lumen.hdmi;
 
 /**
- * The screen blank around an HDMI source switch, the stock HDMI player's rule (xhplayer InputActivity, X50 1.3.38 and
- * TITAN H0063, behind the model's feature {@value #FEATURE}, default false):
+ * The screen blank around an HDMI source switch, the stock HDMI player's rule (xhplayer InputActivity, behind the model's feature {@value #FEATURE}, default false):
  * <ul>
  *   <li>checkInSignal (the player tunes an input): cancel the pending screen-on, setScreenOnOffWithAction(false,
  *       {@value #ACTION_SWITCH_SOURCE}) ("screen off, waiting for signal") and a screen-on after
@@ -15,9 +14,7 @@ package org.lumen.hdmi;
  *   <li>exitSignal (the player leaves the input): screen on at once.</li>
  * </ul>
  * Stock reads the feature from the model's feature.xml at run time (GimiConfigManager, Feature.isTrue: exactly
- * "true"); in the mt9681 xgimiconfig of fw 1.1.66 it is true on G0100, G0111, G0112, G0177, G0178, H0061, H0062,
- * H0063, H0113, H0114 and absent (false) on every other model (RS30, MIRA, RS 20, Z9X, HB; the Z9X player has no such
- * code at all). Plain Java (host-tested): the model's host makes the HAL call and the timers ({@link Out}),
+ * "true"): only the X50 line has it on. Plain Java (host-tested): the model's host makes the HAL call and the timers ({@link Out}),
  * all on one thread.
  */
 public final class SwitchBlank {

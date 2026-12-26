@@ -11,7 +11,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 /**
- * The neutral Target (apps/updater/target.spec) with the image properties of each model that ships it: the X50 family
+ * The neutral Target (apps/updater/target.spec) with the image properties of each model that ships it: the X50 line
  * (G0111 wire id x50, G0100 x50max) reads its own channel pair on the tag x50: update-&lt;id&gt;-test.json (beta, what the beta images
  * read) beside update-&lt;id&gt;-nogms.json (stable), never the installer's update-&lt;id&gt;-beta.json and never another
  * model's manifest, and its storage check accepts the compressed snapshots its vendor declares (the HB's refuses

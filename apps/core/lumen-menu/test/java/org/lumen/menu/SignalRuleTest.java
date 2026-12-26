@@ -85,7 +85,7 @@ final class SignalRuleTest {
     }
 
     @Test void dolbyVisionOpensItsOwnModesAndClosesTheOthers() {
-        // ---- the X50 family: Dolby Vision Bright and Dark inside the picture mode list (stock image_mode_4_state nodes
+        // ---- the MT9681 projectors: Dolby Vision Bright and Dark inside the picture mode list (stock image_mode_4_state nodes
         //      image_mode_picture_dolby_bright / _soft, support DOLBY), the only open modes while Dolby Vision plays
         for (String dev : new String[]{"g0111", "g0100", "g0155", "g0170", "h0061", "h0062", "h0063"}) {
             MenuProfile p = Model.of(dev).menu;

@@ -138,7 +138,7 @@ final class RootLogs {
 
     /**
      * Why a request got no answer in time, one line for the report's summary: init's state of the helper service
-     * ({@code svc}, PROP_SVC) and the helper's last answer ({@code done}, PROP_DONE) in the helper's own words. Three Z9X
+     * ({@code svc}, PROP_SVC) and the helper's last answer ({@code done}, PROP_DONE) in the helper's own words. Three
      * units sent every report of a week without the system log and the report said only "timeout": whether the helper
      * never started, still ran or answered another request decides where the fix goes. Never prints another request's
      * token, and a value that is not one of the words init or the helper write is called unreadable.

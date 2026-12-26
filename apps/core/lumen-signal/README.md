@@ -13,7 +13,7 @@ and through them every Store module and the network API, look at its `Signal`. N
 - **Who wants what.** A client names the items it wants and how old each may be (`Need`): the panel while it is open, a
   module for 5 s after each question. The state reads the union, each item once. With no client nothing is read and
   nothing is known. An item that nobody wants any more is forgotten.
-- **Two calls a second for everybody.** `SignalBudget` counts the real vendor calls (`SignalReader.calls`: the X50 family's
+- **Two calls a second for everybody.** `SignalBudget` counts the real vendor calls (`SignalReader.calls`: the MT9681 projectors'
   timing is three). A client that has to wait for its first answer gets everything it lacks in one task at once, and the
   periodic reads wait until that is paid for.
 - **One signal, one generation.** Another input, the vendor's event 0 (`status:3` stable, `status:1` gone), another size
@@ -98,7 +98,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
   step of the read (`Rate`). Every family today reads the input in 0.1 Hz steps (MI_EXTIN timing,
   59.94 Hz reads 5990 live on the Z9X and the Z9X HB) and the chip in whole Hz cut down (getDispOutputFps = chip mHz /
   1000 in libxgimi), so 23.976 against 24 can never be told apart there and never warns, while 24 on 60 or 50 on 60 do.
-- The input rate where the input read is rounded (`Rate.narrowed`): the X50 family's getVideoInfo rounds to
+- The input rate where the input read is rounded (`Rate.narrowed`): the MT9681 projectors' getVideoInfo rounds to
   0.1 Hz, so a 23.976 or 29.97 Hz source reads 24.0 or 30.0 like a true 24 or 30 Hz one (both the 122 and the 38 read,
   a tester's X50 Ultra with a PGenerator+, 2026-12-01). Its 179 getDispOutputFps is the receiver's mHz cut to whole Hz
   (vendor log for 23.976: "get VRR freq:23977", "FinalFps: 23 Hz"), so the X50 reader reads it with the input and the
@@ -132,11 +132,11 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 | HDR mastering display and MaxCLL / MaxFALL (HDR10, HDR10+) | HDMI receiver bridge | HDMI receiver bridge | HDMI receiver bridge | no |
 | source device name and kind (SPD InfoFrame), HDMI link rate (FRL or TMDS) | HDMI receiver bridge | HDMI receiver bridge | HDMI receiver bridge | no |
 
-### The HDMI receiver report (Z9X, Z9X HB and the X50 family, item `hdmi_format`)
+### The HDMI receiver report (Z9X, Z9X HB and the MT9681 projectors, item `hdmi_format`)
 
 - Source: the MStar receiver's debug node `/proc/utopia_mdb/HDMIRX` (0600 root) prints its info dump into the kernel
   log. The image's root oneshot `image/lumen_hdmirx.rc` + `.sh` (every XGIMI recipe but that of the Play 6; it works on the
-  models with `hdmi_receiver = 'yes'` in their `[capabilities]`: the X50 family runs the Z9X's MT5877 platform and its vendor `utpa2k.ko` prints the same dump) asks it on request
+  models with `hdmi_receiver = 'yes'` in their `[capabilities]`: the MT9681 projectors run the Z9X's MT5877 platform and their vendor `utpa2k.ko` prints the same dump) asks it on request
   (`sys.lumen.hdmirx.req` = token): first the stock XGIMI log collector's plain read, only if no dump follows the exact
   bytes `help` (proven live), never any other command (`test/hdmirx_bridge_test.sh`). It keeps only the info lines
   (`/dev/lumen_hdmirx/info.txt`, no EDID, no HDCP) and answers in `sys.lumen.hdmirx.done`. Floor 0.9 s between dumps.
@@ -208,7 +208,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 | `SignalPanel`, `SignalWindow`, `SignalReceiver` | the panel: controller (a client of the state), overlay window, the intent `SIGNAL_PANEL` |
 | `OkHold`, `CardHold`, `PanelMotion` | holding OK on a card (pure rules, the key filter hook, the grow and fold motion), shared with lumen-sensors |
 
-Readers (no new HAL client, the apps' own getters): `GmpfSignalReader` of `vendors/xgimi/hal/gmpf` (Z9X, RS 20 and HB), `Mt9681SignalReader` of `vendors/xgimi/hal/mt9681-aidl` (X50 family) and `Play6SignalReader` of `vendors/xgimi/hal/play6-hidl`.
+Readers (no new HAL client, the apps' own getters): `GmpfSignalReader` of `vendors/xgimi/hal/gmpf` (Z9X, RS 20 and HB), `Mt9681SignalReader` of `vendors/xgimi/hal/mt9681-aidl` (MT9681 projectors) and `Play6SignalReader` of `vendors/xgimi/hal/play6-hidl`.
 The projector apps' clients are the shared ones (lumen-gmpf).
 
 Never read: IGmpf 194, IGmpf 275, IGmpf2 252 on the Z9X (`vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv` forbids the calls).

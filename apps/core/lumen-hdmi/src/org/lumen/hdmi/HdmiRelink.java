@@ -20,8 +20,8 @@ import java.util.List;
 
 /**
  * Lumen OS 1.0.11: the HDMI cable replug, made by the projector, the same on every model (one per-model
- * {@link RelinkHost}: its HAL thread, its codes, its stock EDID values). On 2026-11-14 the maintainer's PS5 woke after the
- * Z9X rebooted and never got a picture (the vendor's getSignalStatus said no picture, getHdmiInfo failed with
+ * {@link RelinkHost}: its HAL thread, its codes, its stock EDID values). On 2026-11-14 a PS5 woke after the
+ * projector rebooted and never got a picture (the vendor's getSignalStatus said no picture, getHdmiInfo failed with
  * fail[3], CEC worked: power on, Active Source, remote keys) until the cable was pulled out and put back. Stock has no
  * call that pulses HPD on its own (HdmiLink): its HDMI player only switches the source, which Lumen does too
  * (InputWindow). The vendor pulls HPD low when it writes another EDID, so this class writes the other stock EDID

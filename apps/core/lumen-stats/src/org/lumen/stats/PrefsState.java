@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * The statistics state of an app without an updater (the projector app of the Play 6, the X50 and the RS30) in its
+ * The statistics state of an app without an updater (then the projector app has it) in its
  * own preferences file lumen_stats. Consent belongs to the device, not this state.
  */
 public final class PrefsState implements StatsState {

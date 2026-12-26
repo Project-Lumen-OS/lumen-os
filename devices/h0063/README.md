@@ -9,7 +9,7 @@ V1.2.99 have the X50 kernel, kernel config, boot ramdisk, fstab, boot HAL, super
 - No unit was ever read. Own keys `{keys}/h0063`, public certificates in `certs/` (platform, OTA, APEX `certs/apex`).
 - Which stock versions Lumen OS Live starts on and where it may be installed for good is in `[release]` of `model.toml`. The image has the
   shared updater as the X50 does: wire id `titanmax`, channel `update-titanmax-test.json` on the tag x50.
-- Image: the X50 family recipe (`image-plan/layer/recipes/x50.tsv`) with this model's identity
+- Image: the X50 line recipe (`image-plan/layer/recipes/x50.tsv`) with this model's identity
   (`vendors/xgimi/lines/x50/image/x50_prop.txt`, one text for the whole line, and `image/h0063_model_prop.txt` = the stock H0063 file by the rule of `tools/devices/model_props.py`). No tool names
   this model.
 - Every other image is refused on it by the install for good (`vendors/xgimi/apps/live-installer`), whose table is made of `[release]`.

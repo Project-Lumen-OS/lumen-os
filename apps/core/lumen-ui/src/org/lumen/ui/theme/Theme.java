@@ -60,7 +60,7 @@ public final class Theme {
         @ThemeColor public static final int STOCK_TEXT_DIM = 0xB2FFFFFF;
         /** The stock panel: text on a focused (white) row. */
         @ThemeColor public static final int STOCK_TEXT_FOCUSED = 0xE5000000;
-        /** 1.x dark look (installers, X50 apps): an unfocused button. */
+        /** 1.x dark look (installers, the screens of the MT9681 projectors): an unfocused button. */
         @ThemeColor public static final int IDLE = 0xFF262D38;
         /** 1.x: text of an unfocused button. */
         @ThemeColor public static final int IDLE_TEXT = 0xFFA9B2BF;
@@ -116,7 +116,7 @@ public final class Theme {
         @ThemeColor public static final int ACCENT_1X = 0xFF8AB4F8;
         /** Selected text in Home's text fields (XML lumen_night_text_highlight). */
         @ThemeColor public static final int TEXT_HIGHLIGHT = 0x662A5CC4;
-        /** 1.x: the cards of the X50 screens over the picture. */
+        /** 1.x: the cards of the MT9681 screens over the picture. */
         @ThemeColor public static final int SHEET_1X = 0xF2101418;
         /** 1.x: text of the key hint pill at the bottom of the manual focus screen. */
         @ThemeColor public static final int KEY_HINT_TEXT = 0xFFF2F5FA;
@@ -881,12 +881,12 @@ public final class Theme {
          */
         public static final TextStyle LABEL_UPDATER_ROW = new TextStyle(34, Weight.REGULAR, 1.18f, 0f);
         /**
-         * Variant of LABEL: LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or
+         * Variant of LABEL: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or
          * more away (open question) (40 px, regular 400)
          */
         public static final TextStyle LABEL_MT9681_ROW = new TextStyle(40, Weight.REGULAR);
         /**
-         * Variant of LABEL: LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or
+         * Variant of LABEL: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or
          * more away (open question) (40 px, bold 700)
          */
         public static final TextStyle LABEL_MT9681_ROW_CURRENT = new TextStyle(40, Weight.BOLD);
@@ -921,7 +921,7 @@ public final class Theme {
          */
         public static final TextStyle TITLE_WALL = new TextStyle(40, Weight.MEDIUM);
         /**
-         * Variant of TITLE: LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or
+         * Variant of TITLE: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or
          * more away (open question) (48 px, bold 700)
          */
         public static final TextStyle TITLE_MT9681_MEMORY = new TextStyle(48, Weight.BOLD);

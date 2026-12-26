@@ -42,7 +42,7 @@ public final class UpdaterTargetsTest {
         /** The Z9X: a fixed release tag, and a beta file beside the one edition that is published. */
         Z9X("z9x", "z9x", "update-public-nogms.json", "update-public-beta.json",
                 List.of("update-stable.json", "update-public.json"), "update-stable.json", true, "docs/install/hidl/", "blk_vbmeta_unknown"),
-        /** The HB, the X50 family and the RS models: everything out of the image, and nothing without it. */
+        /** The HB, the X50 line and the RS models: everything out of the image, and nothing without it. */
         NEUTRAL("hb", "z9x-hb", "update-hb-nogms.json", "update-hb-test.json",
                 List.of("update-hb-lab.json", "update-x50-nogms.json"), "", false, "docs/install/", "blk_vbmeta_unknown"),
         /** The Play 6: its own tag, the recovery installs, no beta channel. */

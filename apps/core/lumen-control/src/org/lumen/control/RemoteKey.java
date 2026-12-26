@@ -6,7 +6,7 @@ package org.lumen.control;
  * (Vendor_3697_Product_0002: the projector's own buttons and the vendor phone-remote device ucontrol_key), so the
  * model's Lumen key layout gives it exactly the meaning the same remote button has; a key without such a scancode
  * uses the Android key code Lumen routes. Scancodes: stock /vendor/usr/keylayout/Vendor_3697_Product_0002.kl of
- * every model (the Z9X, HB, X50, RS30 and Titan files differ only in key 171).
+ * every model (the files differ only in key 171).
  */
 public enum RemoteKey {
     LEFT(50, 21),

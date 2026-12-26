@@ -79,8 +79,8 @@ public final class SignalFormat {
 
     /**
      * The HDR kind the panel names: the vendor's read, except where the HDMI receiver's report of the signal on screen
-     * holds an HDR packet (CTA-861.3) whose EOTF names a kind the vendor did not: PQ is HDR10, HLG is HLG. On a tester's
-     * X50 the vendor's getHdrType, its display layer's HDR type (libporting PlatformPicture::getHdrType,
+     * holds an HDR packet (CTA-861.3) whose EOTF names a kind the vendor did not: PQ is HDR10, HLG is HLG. On an MT9681
+     * projector the vendor's getHdrType, its display layer's HDR type (libporting PlatformPicture::getHdrType,
      * MI_DISP attribute 0x303), read SDR for 10-bit RGB and YUV 4:4:4 HDR10 while the packet came in and the picture
      * took the PQ curve. A kind the vendor names stays (Dolby Vision, HDR10+, HDR Vivid, HLG): the packet cannot tell
      * those apart. {@code rx}: the report of the signal on screen, null when there is none.

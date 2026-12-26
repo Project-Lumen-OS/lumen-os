@@ -104,8 +104,8 @@ final class GmController {
         if (root == null) {
             view = new GmView(app, this);
             // The menu is one drawn view with no focusable child. A host whose window hands keys down the focus chain
-            // (ActivityPanelHost, the X50 family's menu activity) gives a key only to a focused view, so the menu
-            // takes the focus itself; without it the D-pad and OK reached nothing on TITAN and only BACK worked.
+            // (ActivityPanelHost) gives a key only to a focused view, so the menu
+            // takes the focus itself; without it the D-pad and OK reach nothing and only BACK works.
             view.setFocusableInTouchMode(true);              // focusable, also after a mouse or touch input
             view.setDefaultFocusHighlightEnabled(false);
             view.setSoundEffectsEnabled(false);              // as before: the host's OK click never sounded here
@@ -161,12 +161,12 @@ final class GmController {
         state.set(GmModel.LAT, GmModel.latOf(s.opt));
         state.set(GmModel.HFR, GmModel.hfrOf(s.opt));
         state.set(GmModel.SR, s.sr == 0 || s.sr == 1 ? s.sr : GmModel.BAD);
-        if (c.cap.containsKey(GmModel.SR)) {                   // the profile gates it (X50: 121 must answer 0 / 1 first)
+        if (c.cap.containsKey(GmModel.SR)) {                   // the profile gates it (it must answer 0 / 1 first)
             if (s.sr == 0 || s.sr == 1) c.onRead(GmModel.SR, s.sr);
             else c.onNoAnswer(GmModel.SR);
         }
         arRaw = s.ar;
-        if (c.cap.containsKey(GmModel.AR)) {                   // the profile gates it (X50: 36 must answer first)
+        if (c.cap.containsKey(GmModel.AR)) {                   // the profile gates it (it must answer first)
             if (s.ar != GmModel.BAD) c.onRead(GmModel.AR, s.ar);
             else c.onNoAnswer(GmModel.AR);
         }
@@ -243,7 +243,7 @@ final class GmController {
             Log.w(GameMenu.TAG, "key " + code + ": " + t);
         }
         // every handled key redraws: nothing else repaints a popup on a computer or a console without ALLM (the
-        // focused row stayed where it was on a test Z9X while UP / DOWN moved the hidden focus)
+        // focused row would stay where it was while UP / DOWN move the hidden focus)
         invalidate();
         return true;
     }

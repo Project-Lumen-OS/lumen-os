@@ -12,7 +12,7 @@
 # getLcosPalnRegionPoints, resetLcosPalnEx; SystemManager 265..268 getBootCount, getShutdownCount, updateBootCount,
 # updateShutdownCount; TemperatureManager 22 GetSensorsTemperatureInfo) and one parcelable (LcosPalnCell_st); every
 # other method and read/writeToParcel of com.xgimi.middle.jar is the same bytecode. stock analysis
-# Every X50 family app that accepts this firmware checks its allow list against this table too.
+# Every MT9681 app that accepts this firmware checks its allow list against this table too.
 # service	code	method	signature	ndk_proxy_args	kind	source
 AudioCallback	1	audioEvent	void(int, String)	int, std::string const&	callback	ndk+java
 AudioCallback	16777214	getInterfaceHash	String()	std::string*	meta	java

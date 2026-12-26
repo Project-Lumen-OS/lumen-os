@@ -8,7 +8,7 @@
 # for the Z9X, devices/<codename>/image/blobs.conf for the others) and the allow-list that file names.
 #
 # The user's own MediaTek / XGIMI files (codecs, the VNDK libstagefright_foundation the vendor codec2 plugin and audio
-# HAL need, the audio policy without XGIMI's enums; on the X50 family also the stock eye-protection drawer) are never
+# HAL need, the audio policy without XGIMI's enums; on the MT9681 projectors also the stock eye-protection drawer) are never
 # in the image. An installed unit has them in the logical partition lumen_blobs<slot> (made by the install for good
 # out of a trial of Lumen OS Live from the user's own stock system), which survives factory resets and partial OTA
 # payloads (they rename the untouched lumen_blobs_<source> to lumen_blobs_<target>).
@@ -36,7 +36,7 @@
 # when no lumen_blobs partition is there (a trial on a unit with Lumen OS installed reads the partition).
 # Results: sys.lumen.blobs = ok | missing | bad:<why> | partial, sys.lumen.blobs.set = <set id>, sys.lumen.blobs.src =
 # partition (written only with src_partition=1) | stock_a | stock_b (a trial run), and with eye=1 sys.lumen.nui =
-# ok | missing | bad:<why> (the X50 family's lumen_nui.rc starts the drawer only on ok).
+# ok | missing | bad:<why> (the MT9681 projectors' lumen_nui.rc starts the drawer only on ok).
 # Without the files the system still boots: no vendor sound path, no secure video, and where the vendor codec2 plugin
 # needs MediaTek's own libstagefright_foundation (Z9X HB) no hardware video decoders and a frozen first HDMI frame.
 # Never writes any partition. Bounded, since init waits for this exec and the vendor PWM watchdog reboots when

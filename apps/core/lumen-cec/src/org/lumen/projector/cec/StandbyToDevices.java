@@ -22,9 +22,9 @@ import java.util.function.BooleanSupplier;
  *   <li>as it ends, with "Turn on the soundbar with the projector" on: {@code <System Audio Mode Request>}, and if the soundbar is
  *       still off after that, {@code <User Control Pressed>} Power On.</li>
  * </ul>
- * After a sleep of Android nothing is asked of the soundbar: the framework does it when its discovery is done, 12.5 s after the wake
- * on a stock X50. A request while the discovery runs makes AOSP turn System Audio off and end ARC (HdmiCecLocalDeviceTv
- * .changeSystemAudioMode), and every end and start of ARC rewrites the EDID of the inputs on the HB.
+ * After a sleep of Android nothing is asked of the soundbar: the framework does it when its discovery is done, 12.5 s after the wake.
+ * A request while the discovery runs makes AOSP turn System Audio off and end ARC (HdmiCecLocalDeviceTv
+ * .changeSystemAudioMode), and every end and start of ARC may make the vendor write the EDID of the inputs anew.
  *
  * <p>The work runs on the thread of {@link CecVendorWake}. {@code dark} says whether the standby still holds.
  */
