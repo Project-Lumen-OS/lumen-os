@@ -1044,6 +1044,23 @@ en = "When you lower the light, Dynamic laser keeps to the new level at once."
 ru = "Когда вы убавляете яркость света, «Динамический лазер» сразу держится нового уровня."
 
 [[note]]
+id = "aic-sleep"
+day = "2026-12-26"
+for = "hb"
+from = "aic-sleep-1226.md"
+en = "Some of these projectors restart instead of waking up, because their Wi-Fi and Bluetooth module gets lost in the sleep. This version has a new attempt to keep it. If yours still restarts, please send a problem report."
+ru = "Некоторые из этих проекторов вместо пробуждения перезапускаются: во сне теряется модуль Wi-Fi и Bluetooth. В этой версии новая попытка его удержать. Если ваш всё ещё перезапускается, отправьте, пожалуйста, отчёт о проблеме."
+short = ["New attempt against restarts at wake-up.", "Новая попытка убрать перезапуск при пробуждении."]
+
+[[note]]
+id = "mirroring-after-wake"
+day = "2026-12-26"
+for = "all"
+from = "aic-sleep-1226.md"
+en = "After waking up the projector first connects to your Wi-Fi. Phones find it for screen mirroring (Miracast) about 15 seconds later."
+ru = "После пробуждения проектор сначала подключается к вашему Wi-Fi. Телефоны находят его для дублирования экрана (Miracast) секунд через 15."
+
+[[note]]
 id = "hb-first-start"
 day = "2026-12-26"
 for = "hb"
