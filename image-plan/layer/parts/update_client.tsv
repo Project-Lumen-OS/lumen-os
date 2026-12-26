@@ -5,6 +5,4 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	file	-	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh	-	script	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/ota_gate.conf	{OTA_GATE}	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0
-*	file	-	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	script	0	0	u:object_r:system_file:s0
 *	file	-	product/etc/default-permissions/lumen-updater.xml	release/ota/image/lumen-updater-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0

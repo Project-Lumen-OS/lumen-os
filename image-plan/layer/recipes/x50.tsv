@@ -24,6 +24,7 @@ xgimi	empty	-	lib64/xgimi.hardware.gmpf-V1-ndk.so	-	-	0644	0	0	u:object_r:system
 xgimi	edit	power-keys	product/usr/keylayout	-	-	-	-	-	-
 xgimi	include	-	-	live_install	-	-	-	-	-
 ota	include	-	-	update_client	-	-	-	-	-
+*	include	-	-	start_watch	-	-	-	-	-
 !xgimi	include	-	-	model_steps	-	-	-	-	-
 *	include	-	-	every_image_end	-	-	-	-	-
 *	check	image-asked	.	platform/image/arm64_verify.tsv,devices/_image/kept_apks.tsv	-	-	-	-	-

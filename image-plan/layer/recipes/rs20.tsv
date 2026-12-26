@@ -21,6 +21,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	edit	props-word	product/etc/build.prop	-	OTACH={ota_channel}	-	-	-	-
 *	include	-	-	live_install	-	-	-	-	-
 *	include	-	-	update_client	-	-	-	-	-
+*	include	-	-	start_watch	-	-	-	-	-
 *	include	-	-	every_image_end	-	-	-	-	-
 *	check	image-asked	.	platform/image/arm64_verify.tsv,devices/_image/kept_apks.tsv	-	-	-	-	-
 *	check	image-asked	.	vendors/xgimi/lines/rs20/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt	model={MODEL}|name={NAME}|otadev={OTADEV}|otach={ota_channel}	-	-	-	-

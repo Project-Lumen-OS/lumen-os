@@ -36,6 +36,7 @@ ota	edit	props-word	product/etc/build.prop	-	OTACH={ota_channel}	-	-	-	-
 *	file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 ota	include	-	-	live_install	-	-	-	-	-
 ota	include	-	-	update_client	-	-	-	-	-
+*	include	-	-	start_watch	-	-	-	-	-
 !ota	edit	zip-empty	etc/security/otacerts.zip	-	-	-	-	-	-
 ota	include	-	-	gapps_addon	-	-	-	-	-
 ota	append	-	product/etc/build.prop	release/ota/image/gapps_addon_prop.txt	-	-	-	-	-

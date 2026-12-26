@@ -21,6 +21,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	file	-	etc/xgimi/lumen_diag.sh	devices/g0082/image/lumen_diag.sh	-	script	0	0	u:object_r:system_file:s0
 *	include	-	-	live_install	-	-	-	-	-
 *	include	-	-	update_client	-	-	-	-	-
+*	include	-	-	start_watch	-	-	-	-	-
 *	file	-	etc/init/lumen_rescue.rc	release/ota/image/lumen_rescue.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/lumen_rescue.sh	release/ota/image/lumen_rescue.sh	-	script	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_power.rc	devices/g0082/image/lumen_power.rc	-	0644	0	0	u:object_r:system_file:s0

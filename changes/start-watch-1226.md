@@ -1,0 +1,1 @@
+- MIRA 4K, MIRA 4K Pro, AURA 3 Max, Dangbei S9 Ultra Max and JMGO N5S Ultra Max: a try of Lumen OS Live that hangs at its start goes back to the original system by itself, after 15 minutes or 8 failed starts of Android. Before, it stayed there until the power was cut. The other projectors had this already. Checked by tests, not yet on a projector.

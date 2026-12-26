@@ -114,6 +114,7 @@ changes something. The end puts the settings of the first start behind all other
 | `nui_fifo` | the models on which our own program reads the eye protection of the vendor |
 | `blobs_reader`, `codec_places` | the files that a projector brings along itself, and the empty places for them |
 | `gapps_addon`, `live_install`, `update_client` | Google services from the installer, the installation out of Lumen OS Live, the updates |
+| `start_watch` | the way back from a start that never completes, for every projector with two system halves, also where only Lumen OS Live starts |
 | `model_steps` | the KD11CN |
 
 `when` is the condition (`*`, `flag`, `!flag`, `,` and, `|` or). `path` is below the
