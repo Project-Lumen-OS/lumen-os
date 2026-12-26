@@ -9,7 +9,7 @@ import java.util.HexFormat
  * What the caller expects of an image. Nothing in the image chooses it: a compressed image is refused under
  * [UNCOMPRESSED], and one without compression under the others.
  */
-enum class PaxReaderProfile(internal val packed: Boolean, internal val limits: PaxReaderLimits, internal val narrow: Boolean = false, internal val firstInode: Long = 1) {
+enum class PaxReaderProfile(internal val packed: Boolean, internal val limits: PaxReaderLimits, internal val narrow: Boolean = false, internal val firstInode: Long = 1, /** The largest cluster in blocks, where the profile is narrow. */ internal val clusters: Int = 1) {
     /** The images of the neutral gates: 32-byte inodes, plain or inline data, one label on every inode and nothing else. */
     UNCOMPRESSED(false, PaxReaderLimits()),
 
@@ -24,6 +24,9 @@ enum class PaxReaderProfile(internal val packed: Boolean, internal val limits: P
      * final NUL as an archive has them, and no link that Linux 5.15 refuses. For a caller that knows the command and the kernel.
      */
     LZ4_NOINLINE_4K(true, LZ4_NOINLINE.limits, narrow = true),
+
+    /** The same command with -C65536: clusters of up to sixteen blocks, and everything else as in [LZ4_NOINLINE_4K]. */
+    LZ4_NOINLINE_64K(true, LZ4_NOINLINE.limits, narrow = true, clusters = 16),
 
     /** An image that went out before this build made them. The packer of that time numbered the inodes from zero. Only for a list of what is in it. */
     LZ4_PUBLISHED(true, LZ4_NOINLINE.limits, firstInode = 0),

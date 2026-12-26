@@ -152,6 +152,7 @@ internal class MatrixCheck(private val layer: Path, private val scratch: Path, p
         if (model.id !in broken) for ((fact, value) in there) if (value == null) wrong(MatrixIssue.FACT, null, "no ${fact.key}")
         // The UUID of an ext4 image follows from nothing in the tables, so it stands there as it is. Any other one has the text that it is made of.
         profile.capabilities.fs.let { fs -> if (model.uuid != null && model.ext4 != (fs == "ext4")) wrong(MatrixIssue.FACT, LayerFact.UUID.key, "the uuid of an image with $fs is ${if (model.ext4) "a text without a word" else "a text with words"}") }
+        if (model.clusters && model.ext4) wrong(MatrixIssue.FACT, LayerFact.CLUSTER.key, "an image with ext4 has no clusters")
         // What the registry says too, and what a new model takes over from its sister by mistake.
         if (profile.recipe != model.recipe) wrong(MatrixIssue.FACT, LayerFact.RECIPE.key, "the recipe is ${model.recipe}, and the registry has ${profile.recipe}")
         // The programs of a base have to be those of the vendor. On a kernel with userfaultfd Android 14 uses that collector whatever a property says, and throws away boot classes that are compiled for

@@ -137,7 +137,7 @@ internal object PackAudit {
     fun image(sources: PackSources, delivery: Path, image: Path, recorded: String): Pair<PackReadCompare.Report, PackImageFacts> {
         var facts: PackImageFacts? = null
         val report = admitted(sources, delivery).run {
-            PackHandoff.checkImage(layout, checked.tree, evidence, recorded, image, PaxReaderProfile.LZ4_NOINLINE_4K) { facts = PackImageFacts(it) }
+            PackHandoff.checkImage(layout, checked.tree, evidence, recorded, image, if (sources.layer.plan.model.clusters) PaxReaderProfile.LZ4_NOINLINE_64K else PaxReaderProfile.LZ4_NOINLINE_4K) { facts = PackImageFacts(it) }
         }
         return report to checkNotNull(facts)
     }

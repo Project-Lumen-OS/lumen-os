@@ -558,6 +558,7 @@ g0171	uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 g0171	tag	{TAGP}-{v}-pub
 g0171	epoch	{bidepoch}
 g0171	budget	3035316224
+g0171	cluster	65536
 h0061	recipe	x50
 h0061	base	arm64
 h0061	uffd	yes

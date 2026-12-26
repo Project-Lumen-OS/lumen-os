@@ -28,6 +28,7 @@ internal fun ErofsProfile.losses(entry: PackWireEntry): Set<PackWireAttribute> =
     // Read from the declaration of the profile, for any entry. That is what this gate can know before there is an image:
     // PaxErofsPack publishes one only if PaxErofsProfile.conclude finds every attribute of the archive in it again.
     ErofsProfile.PAX_LZ4HC_NOINLINE_V1 -> PaxErofsProfile.PAX_LZ4HC_NOINLINE_V1.losses(entry)
+    ErofsProfile.PAX_LZ4HC_NOINLINE_64K_V1 -> PaxErofsProfile.PAX_LZ4HC_NOINLINE_64K_V1.losses(entry)
     // debugfs sets each of them for every node, and Ext4Read refuses an image in which one of them is another one.
     ErofsProfile.PAX_EXT4_V1 -> emptySet()
 }

@@ -36,7 +36,7 @@ devices/g0111  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/lines/x50  -
 | `[facts]` | who the model is: `code`, `name` (what users see), `id` (its name in downloads and updates, never changed once it was shipped), `slug` (the short name in tags and files) |
 | `[device]` | the projector: chip, interface to the hardware, file system, slots, stock versions (`vendor_firmware`), the one list of its `apps`. [DeviceKey.kt](../tools/models/src/main/kotlin/org/lumen/models/DeviceKey.kt) has every key |
 | `[capabilities]` | what a script of the image has to know and cannot see on the projector, see below |
-| `[image]` | what its image is made of: `recipe`, `base`, `uffd`, `projector`, `flags`, `budget` and the words of the recipe, see [FORMAT.md](../image-plan/layer/FORMAT.md#modelstsv) |
+| `[image]` | what its image is made of: `recipe`, `base`, `uffd`, `projector`, `flags`, `budget`, `cluster` and the words of the recipe, see [FORMAT.md](../image-plan/layer/FORMAT.md#modelstsv) |
 | `[release]` | the decisions of the owner. No family can have it, because nothing follows from a sister |
 | `[build]` | `tag`, what the names of its releases begin with |
 | `[catalog]` `[installer]` `[ota]` | where its builds and updates are. They follow from `[facts]`. Of the model itself is only the way back to the original system: `restore_file`, `restore_files`, `restore_stock`. `layout` in `[installer]` is a word of the family: the rules for its partitions, in `Profile.java` of the installer and in `FwModel.java`. |

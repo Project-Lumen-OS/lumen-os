@@ -62,6 +62,7 @@ private const val REAL = "/usr/bin/mkfs.erofs"
 private const val STALE = "NEUTRAL MARKER OF AN EARLIER RESULT, NOT AN IMAGE\n"
 
 private val LZ4 = ErofsProfile.PAX_LZ4HC_NOINLINE_V1
+private val LARGE = ErofsProfile.PAX_LZ4HC_NOINLINE_64K_V1
 /** Longer than a block and easy to compress. */
 private const val MOST = 2_500_000_000L
 private val LONG = mapOf("etc/long.conf" to "a neutral line that is repeated\n".repeat(2000), "etc/longer.conf" to "and another one\n".repeat(9000))
@@ -254,14 +255,15 @@ private fun requireStandIns(w: Wired, report: Map<String, String>) {
 }
 
 /** The published pair of files, compared with the archive by the reader of the test itself. What its report says about the files is counted again here. */
-private fun PaxErofsLab.accepted(w: Wired, compressed: Int = 0): PaxErofsPublished {
+private fun PaxErofsLab.accepted(w: Wired, compressed: Int = 0, profile: ErofsProfile = LZ4): PaxErofsPublished {
+    val reader = if (profile == LARGE) PaxReaderProfile.LZ4_NOINLINE_64K else PaxReaderProfile.LZ4_NOINLINE_4K
     val d = w.delivery
     val published = pack(w)
     check(names(d.erofs) == setOf("image.erofs", "report.txt") && names(w.stages).isEmpty()) { "${names(d.erofs)} ${names(w.stages)}" }
     val image = d.erofs.resolve("image.erofs").toRealPath()
     val raw = Files.readAllBytes(image)
     val sha256 = digest(raw)
-    val parsed = readPaxReaderImage(raw, PaxReaderProfile.LZ4_NOINLINE_4K)
+    val parsed = readPaxReaderImage(raw, reader)
     val files = parsed.entries.filter { it.type == PaxReaderType.FILE }
     val capabilities = Files.readAllLines(d.documents.resolve("inventory.tsv")).count { it.startsWith("capability\t") }
     check(image == published.image.toPath().toRealPath() && "${parsed.uuid}" == UUID && parsed.epoch == EPOCH && parsed.entries.none(parsed::ownTime) && files.none { it.layout == 2 })
@@ -271,15 +273,15 @@ private fun PaxErofsLab.accepted(w: Wired, compressed: Int = 0): PaxErofsPublish
     val lines = Files.readAllLines(d.erofs.resolve("report.txt"))
     val report = lines.associate { it.substringBefore('=') to it.substringAfter('=') }
     val wanted = mapOf("schema" to "pax-erofs-pack-v1", "purpose" to "local-unsigned-image-not-an-approval", "archiveSha256" to published.archiveSha256, "imageSha256" to sha256,
-        "imageBytes" to "${raw.size}", "mkfsSha256" to MKFS_SHA, "fsckSha256" to FSCK_SHA, "profile" to "PAX_LZ4HC_NOINLINE_V1",
-        "arguments" to "--workers=4 -b4096 -zlz4hc -E noinline_data -T$EPOCH --all-time -U$UUID --tar=f out.erofs in.tar",
+        "imageBytes" to "${raw.size}", "mkfsSha256" to MKFS_SHA, "fsckSha256" to FSCK_SHA, "profile" to "$profile",
+        "arguments" to "--workers=4 -b4096 -zlz4hc ${if (profile == LARGE) "-C65536 " else ""}-E noinline_data -T$EPOCH --all-time -U$UUID --tar=f out.erofs in.tar",
         "equalContents" to "${files.size}", "compressedFiles" to "$compressed", "imageBudget" to "2500000000",
         "conclusion.modelId" to d.sample.model, "conclusion.imageSha256" to sha256, "conclusion.entries" to "${d.sample.nodes}")
     check(report.size == lines.size && wanted.all { (name, value) -> report[name] == value }) { "$report" }
     check(report["conclusion.CAPABILITY"] == if (capabilities == 0) null else "KEPT nodes=$capabilities different=0 unread=0") { "$report" }
     requireStandIns(w, report)
     check(listOf("UID", "GID", "MODE", "LABEL", "LINK_TARGET").all { report["conclusion.$it"]!!.startsWith("KEPT ") } && "conclusion.objection" !in report) { "$report" }
-    val exact = PackHandoff.checkImage(d.sample.layout, d.sample.audit(d.root), d.sample.evidence, published.sha256, image, PaxReaderProfile.LZ4_NOINLINE_4K)
+    val exact = PackHandoff.checkImage(d.sample.layout, d.sample.audit(d.root), d.sample.evidence, published.sha256, image, reader)
     exact.requireExact()
     println("  PACKED ${exact.summary()} compressed=$compressed")
     return published
@@ -390,6 +392,15 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         accepted(making("exec $REAL \"\$@\"", local()), 2)
         // Every kind of loss is known from the declaration, and this one has none.
         check(LZ4.losses(PackWireEntry("bin/tool", 'F', "0 2000", "0750", 0xc0uL)).isEmpty())
+    },
+    // The same tree in clusters of 64 KiB. The links that Linux 5.15 refuses are moved there too: the reader of the profile would not take the image with one of them.
+    "lz4hc-clusters" to {
+        val small = accepted(wired(local(links = 1200)), 2)
+        val large = accepted(wired(local(links = 1200), LARGE), 2, LARGE)
+        println("  CLUSTERS ${small.size} -> ${large.size} moved=${large.movedLinks}")
+        check(large.size <= small.size && checkNotNull(large.movedLinks) >= 5 && large.sha256 != small.sha256)
+        check(LARGE.losses(PackWireEntry("bin/tool", 'F', "0 2000", "0750", 0xc0uL)).isEmpty())
+        refused("No command is known for clusters of 5000 bytes") { PaxErofsProfile.PAX_LZ4HC_NOINLINE_V1.copy(clusterSize = 5000).mkfsArguments("a", "b") }
     },
     "lz4hc-limits" to {
         val local = checkNotNull(PaxErofsBounds.of(LZ4))

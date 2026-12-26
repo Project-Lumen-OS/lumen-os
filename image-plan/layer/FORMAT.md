@@ -29,7 +29,8 @@ The names, the certificate and the update channel of a model may not be those of
 above the properties of the model), `uuid` (a text with words, from which the UUID follows. For a model with ext4 the UUID itself, with
 `word.hash_seed` and `word.reserve` beside it, the free bytes. The image is compared with these three), `tag` (its {tag}, of the public variant), `epoch`, `budget`, `labels` (`contexts` if
 the labels, modes and owners follow from the file contexts and the rules of Android and not from the recipe. The table has what came out:
-0755 0 2000 for a file in `bin/` of the system, product or system_ext directory, 0644 0 0 for any other one, 0755 0 0 for a directory, 0751 0 2000 for one of `bin/`, and every label).
+0755 0 2000 for a file in `bin/` of the system, product or system_ext directory, 0644 0 0 for any other one, 0755 0 0 for a directory, 0751 0 2000 for one of `bin/`, and every label),
+`cluster` (`65536`: the packer compresses up to 64 KiB of an EROFS image into one piece instead of 4 KiB, which makes it an eighth smaller. The stock kernel has to be Linux 5.13 or newer).
 
 `uuid`, `tag`, `epoch` and `budget` are about the image and not about a row. The time and the UUID of an image are worked out from them and from its version, build id and base (`LocalImage.kt`).
 The packer refuses an image over the budget. Whether they are the right ones is for the person who reviews the plan: they are its first lines.

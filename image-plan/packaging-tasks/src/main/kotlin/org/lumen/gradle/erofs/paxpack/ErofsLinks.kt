@@ -108,8 +108,8 @@ private class ErofsLinks(private val file: FileChannel) {
         return end + node.attributes + node.size > BLOCK && node.tail % BLOCK + node.size <= BLOCK
     }
 
-    /** 4 KiB blocks, a checksum, and LZ4 as the only incompatible feature. */
-    private fun known() = head.getInt(SUPER) == MAGIC && head.get(SUPER + 12).toInt() == 12 && head.getInt(SUPER + 8) and 1 == 1 && head.getInt(SUPER + 80) == 1 &&
+    /** 4 KiB blocks, a checksum, and as the only incompatible features LZ4 and its clusters of more than one block, which change nothing about an inode, a link or the length of an index. */
+    private fun known() = head.getInt(SUPER) == MAGIC && head.get(SUPER + 12).toInt() == 12 && head.getInt(SUPER + 8) and 1 == 1 && head.getInt(SUPER + 80) in setOf(1, 3) &&
         blocks * BLOCK == length && checksum() == head.getInt(SUPER + 4)
 
     private fun walk(visit: (Node) -> Unit) {

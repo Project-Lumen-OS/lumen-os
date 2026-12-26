@@ -25,10 +25,11 @@ internal data class LayerGround(val name: String, val image: String, val source:
  * What models.tsv says about one model. [words] have the names of [LayerTerm], [mark] is the comment line above its properties, [uuid] the template of the old
  * descriptor. It needs the [tag]. [contexts] is true if the labels, modes and owners of the files come from the contexts and the
  * rules of Android and not from the recipe. [uffd] is whether the stock kernel has CONFIG_USERFAULTFD: yes, no, or [UNREAD] if nobody has seen its configuration.
+ * [clusters] is true if its EROFS image is packed in clusters of 64 KiB.
  */
-internal class LayerModel(val id: String, val recipe: String, val base: LayerGround, val flags: Set<String>, val words: Map<String, String>, val mark: String?, val uuid: String?, val tag: String?, val epoch: String?, val budget: Long?, val contexts: Boolean, val uffd: String? = null) {
+internal class LayerModel(val id: String, val recipe: String, val base: LayerGround, val flags: Set<String>, val words: Map<String, String>, val mark: String?, val uuid: String?, val tag: String?, val epoch: String?, val budget: Long?, val contexts: Boolean, val uffd: String? = null, val clusters: Boolean = false) {
     val facts: List<Pair<String, String>> = listOf("layer-plan" to LAYER_FORMAT, "model" to id, "recipe" to recipe, "base" to base.run { "$name\t$image\t$source" }) + flags.sorted().map { "flag" to it } + words.toSortedMap().map { "word.${it.key}" to it.value } +
-        listOfNotNull(mark?.let { "mark" to it }, uuid?.let { "uuid" to it }, tag?.let { "tag" to it }, epoch?.let { "epoch" to it }, budget?.let { "budget" to "$it" }, if (contexts) "labels" to "contexts" else null)
+        listOfNotNull(mark?.let { "mark" to it }, uuid?.let { "uuid" to it }, tag?.let { "tag" to it }, epoch?.let { "epoch" to it }, budget?.let { "budget" to "$it" }, if (contexts) "labels" to "contexts" else null, if (clusters) "cluster" to CLUSTER else null)
 
     /** The mode of a script below `etc/`, for which the tables say [SCRIPT]. init starts each one as `/system/bin/sh FILE`, so it makes no difference on a projector. */
     val script get() = if (contexts) "0644" else "0755"
@@ -46,6 +47,8 @@ internal class LayerModel(val id: String, val recipe: String, val base: LayerGro
     companion object {
         const val UNREAD = "unread"
         const val SCRIPT = "script"
+        /** The only other size of a cluster than one block, in bytes. */
+        const val CLUSTER = "65536"
         /** Flags of images for a trial. No model of the tables has one. */
         val tried = setOf("stage", "image", "test")
         val condition = Regex("\\*|!?[a-z][a-z0-9_]*([,|]!?[a-z][a-z0-9_]*)*")
@@ -61,7 +64,7 @@ internal fun layerFlags(condition: String): Set<String> = condition.split(',', '
 /** The keys of models.tsv beside the words, with the shape of a value. */
 internal enum class LayerFact(shape: String) {
     /** As the records of an image can name them. */ RECIPE("[a-z][a-z0-9-]*"), BASE("[a-z][a-z0-9-]{0,19}"), /** Of the stock kernel. */ UFFD("yes|no|${LayerModel.UNREAD}"), FLAG("[a-z][a-z0-9_]*"), MARK("# .+"), UUID(".+"), TAG(".+"),
-    EPOCH("[1-9][0-9]{0,11}|\\{[a-z]+}"), BUDGET("[1-9][0-9]{0,11}"), LABELS("recipe|contexts");
+    EPOCH("[1-9][0-9]{0,11}|\\{[a-z]+}"), BUDGET("[1-9][0-9]{0,11}"), LABELS("recipe|contexts"), /** Of the packed image. */ CLUSTER(LayerModel.CLUSTER);
 
     val key = name.lowercase()
     val shape = Regex(shape)

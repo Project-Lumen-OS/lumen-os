@@ -240,7 +240,7 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
     // The neutral profile refuses each compressed image at the superblock, and a compressed file even without that mark.
     "profiles" to {
         for (golden in goldens) refused(SUPERBLOCK, "unsupported incompatible features", raw(golden), UNCOMPRESSED)
-        check(PaxReaderProfile.entries.size == 4 && outcome { readPaxReaderImage(raw(golden("compact"))) } == outcome { readPaxReaderImage(raw(golden("compact")), UNCOMPRESSED) })
+        check(PaxReaderProfile.entries.size == 5 && outcome { readPaxReaderImage(raw(golden("compact"))) } == outcome { readPaxReaderImage(raw(golden("compact")), UNCOMPRESSED) })
         for (name in listOf("compact", "full")) {
             val patch = Patch(raw(golden(name)), both(raw(golden(name))))
             val format = patch.u16(patch.inode("/aligned"))
@@ -255,6 +255,9 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
             else -> check(readPaxReaderImage(raw(golden), LZ4_NOINLINE_4K) == both(raw(golden))).also { narrow++ }
         }
         check(narrow >= 3) { "$narrow" }
+        // The other narrow profile is for one size of clusters, and an image without them is none of its own.
+        refused(SUPERBLOCK, "unsupported clusters of 4 blocks", raw(golden("large")), PaxReaderProfile.LZ4_NOINLINE_64K)
+        refused(SUPERBLOCK, "unsupported clusters of one block", raw(golden("compact")), PaxReaderProfile.LZ4_NOINLINE_64K)
         // A whole target at the start of the block after its inode. Only the narrow profile knows the kernel that refuses it.
         // Its attributes begin there too if the inode ends the block, as one at 4064 does: head and attributes have 84 bytes.
         fun linked(place: Long?) = NeutralImage(listOf(NeutralNode("/", null, mode = 0x1ed), NeutralNode("/link", NeutralBytes("neutral".toByteArray()), true, mode = 0x1ff, link = true)),

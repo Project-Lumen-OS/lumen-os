@@ -20,6 +20,7 @@ uuid	lumen-{TAGP}:{tag}:{bid}:{base_sha256}
 tag	{TAGP}-{v}-pub
 epoch	{bidepoch}
 budget	3035316224
+cluster	65536
 type	nativeui_main_exec
 operation	by	path	source	value	mode	uid	gid	label
 line	base	build.prop	-	ro.system.product.cpu.abilist=armeabi-v7a,armeabi	-	-	-	-
