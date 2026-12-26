@@ -49,6 +49,5 @@ class KotlinCliPlugin : Plugin<Project> {
         p.tasks.withType(Test::class.java).configureEach { HostTestPlugin.junit(this) }
         // one of the two lanes of ./gradlew hostTests (PipelinePlugin)
         p.rootProject.tasks.matching { it.name == "moduleTests" }.configureEach { dependsOn(p.tasks.named("check")) }
-        HostTestPlugin.testInputs(p)
     }
 }

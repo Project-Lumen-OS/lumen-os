@@ -64,6 +64,7 @@ class PipelinePlugin : Plugin<Project> {
             // a plan forgets nothing, and a menu shows what the stock of the model has (ModelRules.kt)
             if (p.findProject(":image-plan") != null) dependsOn(":image-plan:modelRules")
         }
+        AppReports.register(p, File(out))
         HostSuites.register(p, File(out))
         allGuards.configure { if (p.tasks.findByName("guardSuites") != null) dependsOn("guardSuites") }
         val images = p.gradle.includedBuilds.firstOrNull { it.name == "image-plan" }

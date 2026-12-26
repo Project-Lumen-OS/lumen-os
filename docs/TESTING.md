@@ -106,7 +106,7 @@ program that makes the packages.
 
 ## Tests that are scripts
 
-`tools/suites.tsv` has one row for each of them: its name, its kind, what it needs, and the command. Each is a task:
+`tools/suites.tsv` has one row for each of them: its name, its kind, what it needs, what it reads, and the command. Each is a task:
 
 ```sh
 ./gradlew suite-release-blobs          # one suite

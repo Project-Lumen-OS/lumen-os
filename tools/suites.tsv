@@ -5,104 +5,110 @@
 #       simulation  whole installations and updates on made-up partitions: ./gradlew simulations
 #       hand        somebody starts it, because it wants an emulator, the files of a projector or a server
 # A script that one of these or a Gradle module starts needs no row. ./gradlew guards names a test script that nothing starts.
-# needs: - or a list with commas: headers, sdk, kernel, fonts, network, program:NAME, python:MODULE, file:PATH, env:VARIABLE. What this computer lacks is
-# named, and the suite does not run (with -PsuitesComplete=true, as on GitHub, that is an error unless the need is file, env or kernel). copy: the suite writes into the tree and gets a copy of it. room:GB is the most that a suite writes at a time, 1 if the row does not say it: it waits until so much of the disk is free.
-# name	kind	needs	command from the root of the tree
-airplay-native	test	program:c++	apps/airplay/test/native/run.sh
-brand-brand	test	python:PIL,python:numpy	tools/brand/test/brand_test.py
-devices-blobs-reader-mutate	mutants	-	tools/devices/test/blobs_reader_mutate.py
-devices-blobs-stock-real	hand	-	tools/devices/test/blobs_stock_real_test.sh
-devices-blobs-trial	simulation	-	tools/devices/test/blobs_trial_test.sh
-devices-airplay-source	test	-	tools/devices/test/airplay_source_test.py
-devices-devices	test	-	tools/devices/test/devices_test.sh
-devices-family	test	-	tools/devices/test/family_test.py
-devices-gen-device-keys	test	-	tools/devices/test/gen_device_keys_test.sh
-devices-installer-catalog	test	-	tools/devices/test/installer_catalog_test.py
-devices-lumen-ota	simulation	-	tools/devices/test/lumen_ota_test.sh
-devices-lumen-ota-finish	simulation	-	tools/devices/test/lumen_ota_finish_test.sh
-devices-lumen-ota-finish-mutate	mutants	-	tools/devices/test/lumen_ota_finish_mutate.py
-devices-lumen-ota-next-mutate	mutants	-	tools/devices/test/lumen_ota_next_mutate.py
-devices-ota-tools	simulation	-	tools/devices/test/ota_tools_test.sh
-devices-picture-state	test	-	tools/devices/test/picture_state_test.sh
-g0111-x50-blobs	simulation	-	devices/g0111/test/x50_blobs_test.sh
-gmsprops	test	program:cc,program:python3	lineage/gmsprops/test/run.sh
-gmsprops-mutate	mutants	program:cc,program:python3	lineage/gmsprops/test/mutate.sh
-home-ui	hand	-	apps/home/test/ui/run.sh
-image-edid-bridge	test	-	vendors/xgimi/image/test/edid_bridge_test.sh
-image-edid-bridge-mutate	mutants	-	vendors/xgimi/image/test/edid_bridge_mutate.sh
-image-lumen-carry	test	-	vendors/xgimi/image/test/lumen_carry_test.sh
-image-lumen-carry-mutate	mutants	-	vendors/xgimi/image/test/lumen_carry_mutate.sh
-image-nui-fifo	test	-	vendors/xgimi/image/test/nui_fifo_test.sh
-image-test-play6-early-mik	test	-	vendors/xgimi/image/test/test_play6_early_mik.sh
-image-vendor-fast-connect	test	-	vendors/xgimi/image/test/vendor_fast_connect_test.sh
-installer-messages	test	-	tools/devices/test/installer_msgs.py
-kernel-lumen-port	test	program:cc	vendors/xgimi/kernel/lumen_port/test/run.sh
-kernel-lumen-port-mutate	mutants	program:cc	vendors/xgimi/kernel/lumen_port/test/mutate.sh
-keyboard-render	hand	-	apps/keyboard/test/render.sh
-lineage-patches-wifi	test	network,program:curl,program:patch	lineage/patches/wifi/test/run.sh
-live-installer	simulation	program:fsck.erofs	apps/live-installer/test/readers.sh
-live-installer-wrapper	test	-	apps/live-installer/test/wrapper_tests.sh
-lumen-download-bench	hand	-	apps/core/lumen-download/test/bench/run.sh
-lumen-port-gate	test	kernel,file:vendors/xgimi/modules/lumen-hdr-mt9681/assets/lumen_kmod/lumen_hdr_k192.ko	platform/kernel/lumen_port/test/gate.sh
-lumen-report-logkeep	test	program:gawk	apps/core/lumen-report/test/logkeep_test.sh
-lumen-report-logkeep-rss	test	program:bison,network,program:cc,program:curl	apps/core/lumen-report/test/logkeep_rss_test.sh
-lumen-report-report-helper	test	-	apps/core/lumen-report/test/report_helper_test.sh
-lumen-ui-emu	hand	-	apps/core/lumen-ui/test/emu/run.sh
-modules-lumen-fwcopy-fwsim	hand	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim.sh
-modules-lumen-fwcopy-fwsim-hb	hand	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim_hb.sh
-modules-lumen-hdr-mt9681-guard	test	-	vendors/xgimi/modules/lumen-hdr-mt9681/test/guard_test.sh
-modules-lumen-hdr-mt9681-kernel-client	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_test.sh
-modules-lumen-hdr-mt9681-kernel-client-mutate	mutants	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_mutate.sh
-modules-lumen-hdr-mt9681-kernel-frames	test	program:cc,env:LH_CLIP,env:LH_INI,env:LH_PY	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
-modules-lumen-hdr-mt9681-kernel-host	test	program:cc	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
-nogms-ota	test	-	release/ota/test/nogms_ota.py
-platform-image-core-watch	test	-	platform/image/test/core_watch_test.sh
-platform-image-core-watch-mutate	mutants	-	platform/image/test/core_watch_mutate.sh
-platform-image-kmod-init	test	-	platform/image/test/kmod_init_test.py
-platform-image-kmod-loader	test	-	platform/image/test/kmod_loader_test.sh
-platform-image-kmod-loader-mutate	mutants	-	platform/image/test/kmod_loader_mutate.sh
-platform-image-migrate	test	-	platform/image/test/migrate_test.sh
-platform-image-nodes	test	program:zip	platform/image/test/nodes_test.sh
-platform-image-nodes-mutate	mutants	program:zip	platform/image/test/nodes_mutate.sh
-platform-image-vendor-display-size	test	-	platform/image/test/vendor_display_size_test.sh
-platform-kernel-lumen-port	test	program:cc	platform/kernel/lumen_port/test/run.sh
-platform-kernel-lumen-port-mutate	mutants	program:cc	platform/kernel/lumen_port/test/mutate.sh
-release-blobs	test	-	release/ota/test/blobs.sh
-release-catalogue	test	-	tools/release/test/catalogue_test.py
-release-changes	test	-	tools/release/test/changes_test.py
-release-channel-guard	test	-	tools/release/test/channel_guard_test.py
-release-delta	test	-	tools/release/test/delta_test.py
-release-finished	test	-	release/ota/test/check_finished_test.py
-release-gapps	test	-	release/ota/test/gapps.sh
-release-image-policy	test	-	release/ota/test/image_policy_test.py
-release-installer-play6	simulation	-	release/ota/test/installer_play6.sh
-release-installer-play6-gapps	simulation	-	release/ota/test/installer_play6_gapps.sh
-release-installer-ps1-play6	simulation	program:pwsh	release/ota/test/installer_ps1_play6.sh
-release-kit	test	-	tools/release/test/kit_test.py
-release-known	test	-	tools/release/test/known_test.py
-release-model	test	-	tools/release/test/model_test.py
-release-naming	test	-	tools/release/test/naming_test.py
-release-notes	test	-	tools/release/test/notes_test.py
-release-ota-gapps-mutate	mutants	-	release/ota/test/gapps_mutate.py
-release-ota-licences	test	-	release/ota/test/licences_test.py
-release-ota-tools	test	-	release/ota/test/ota_tools_test.py
-release-pack-installer	test	program:zip,program:unzip	release/ota/test/pack_installer.sh
-release-prune	test	-	tools/release/test/prune_test.py
-release-publish	test	-	tools/release/test/publish_test.py
-release-signature	test	program:openssl	tools/release/test/signature_test.py
-release-stable	test	-	tools/release/test/stable_test.py
-release-stage	test	-	tools/release/test/stage_test.py
-release-store-gate	test	-	tools/release/test/store_gate_test.py
-release-trust-kit	hand	-	release/ota/block/test_trust_kit.py
-release-wave	test	-	tools/release/test/wave_test.py
-release-withdraw	test	-	tools/release/test/withdraw_test.py
-sign-job-far	test	program:rsync	tools/sign/test/sign_job_far_test.py
-sign-order	test	sdk,program:openssl	tools/sign/test/sign_order_test.py
-sign-order-module	test	sdk,program:openssl,env:LUMEN_APEX_TOOLS,env:LUMEN_MODULE_KEYS,env:LUMEN_MODULE	tools/sign/test/sign_order_module_test.py
-sign-order-mutate	mutants	sdk,program:openssl	tools/sign/test/sign_order_mutate.py
-stats-server	test	-	tools/stats/server/test_lumen_stats.py
-stats-server-hdmi	test	-	tools/stats/server/test_lumen_hdmi.py
-stats-server-report-check	test	-	tools/stats/server/test_report_check.py
-stats-server-reports	test	-	tools/stats/server/test_lumen_reports.py
-theme-theme	test	-	tools/theme/test/theme_test.py
-tvinput-emu	hand	-	apps/tvinput/test/emu/run.sh
+# needs: - or a list with commas: sdk, kernel, fonts, network, git, tool:NAME, program:NAME, python:MODULE, file:PATH, env:VARIABLE. What this computer lacks is
+# named, and the suite does not run (with -PsuitesComplete=true, as on GitHub, that is an error unless the need is file, env or kernel). room:GB is the most that a suite writes at a
+# time, 1 if the row does not say it: it waits until so much of the disk is free.
+# reads: what it opens beside the folder of its script, or the one above its test folder: - or a list with commas of folders, files and patterns, or @NAME, one of the
+# groups below. It runs in a copy that has these files and no other one: what is missing here is not there for the suite either. Its good answer stands until one of them changes.
+# A document (.md) is only there if it is named itself, as in changes/*.md, or lies in docs/. By hand a suite runs in the checkout.
+# name	kind	needs	reads	command from the root of the tree
+@models	devices,vendors/*/*.toml,vendors/*/firmware,vendors/*/hal-tables,vendors/*/lines,vendors/*/platforms
+@release	release/ota/*.py,tools/devices/*.py,tools/lumen/*.py,tools/release/*.py,tools/release/wave.tsv,tools/sign/*.py,vendors/*/modules/lumen-fwcopy/src
+airplay-native	test	program:c++	apps/third_party/UxPlay,apps/third_party/libplist	apps/airplay/test/native/run.sh
+brand-brand	test	python:PIL,python:numpy	release/ota/licences.py	tools/brand/test/brand_test.py
+devices-blobs-reader-mutate	mutants	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_reader_mutate.py
+devices-blobs-stock-real	hand	-	-	tools/devices/test/blobs_stock_real_test.sh
+devices-blobs-trial	simulation	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_trial_test.sh
+devices-airplay-source	test	git	.gitmodules,android-sdk.lock,android-tools.lock,apps/airplay,apps/core,build-logic,build.gradle.kts,gradle,gradle.properties,gradlew,image-plan/README-apps.md,image-plan/README.md,image-plan/apps,image-plan/build.gradle.kts,image-plan/gradle,image-plan/packaging-tasks,image-plan/registry.toml,image-plan/src/main,inputs.lock,settings.gradle.kts	tools/devices/test/airplay_source_test.py
+devices-devices	test	-	@models	tools/devices/test/devices_test.sh
+devices-family	test	-	devices,vendors	tools/devices/test/family_test.py
+devices-gen-device-keys	test	-	apps/sdk/testkeys,devices,keys/public,tools/play6/certs,tools/sign/testcerts,vendors	tools/devices/test/gen_device_keys_test.sh
+devices-installer-catalog	test	-	@models,@release,docs/install,installer/certs,keys/public,vendors/*/live.conf	tools/devices/test/installer_catalog_test.py
+devices-lumen-ota	simulation	-	@models,release/ota	tools/devices/test/lumen_ota_test.sh
+devices-lumen-ota-finish	simulation	-	release/ota,vendors/xgimi/modules/lumen-fwcopy/src	tools/devices/test/lumen_ota_finish_test.sh
+devices-lumen-ota-finish-mutate	mutants	-	release/ota,vendors/xgimi/modules/lumen-fwcopy/src	tools/devices/test/lumen_ota_finish_mutate.py
+devices-lumen-ota-next-mutate	mutants	-	@models,release/ota	tools/devices/test/lumen_ota_next_mutate.py
+devices-ota-tools	simulation	-	@models,@release,apps/sdk/testkeys,image-plan/policy,keys/public,release,tools,vendors	tools/devices/test/ota_tools_test.sh
+devices-picture-state	test	-	vendors/xgimi/hal-tables/gmpf-hidl	tools/devices/test/picture_state_test.sh
+g0111-x50-blobs	simulation	-	release/ota	devices/g0111/test/x50_blobs_test.sh
+gmsprops	test	program:cc,program:python3	devices/_image/gmsprops	lineage/gmsprops/test/run.sh
+gmsprops-mutate	mutants	program:cc,program:python3	devices/_image/gmsprops	lineage/gmsprops/test/mutate.sh
+home-ui	hand	-	-	apps/home/test/ui/run.sh
+image-edid-bridge	test	-	apps/core/lumen-report/image,apps/core/lumen-report/src/org/lumen/report/ReportCollector.java	vendors/xgimi/image/test/edid_bridge_test.sh
+image-edid-bridge-mutate	mutants	-	apps/core/lumen-report/image,apps/core/lumen-report/src/org/lumen/report/ReportCollector.java	vendors/xgimi/image/test/edid_bridge_mutate.sh
+image-lumen-carry	test	-	-	vendors/xgimi/image/test/lumen_carry_test.sh
+image-lumen-carry-mutate	mutants	-	-	vendors/xgimi/image/test/lumen_carry_mutate.sh
+image-nui-fifo	test	-	-	vendors/xgimi/image/test/nui_fifo_test.sh
+image-test-play6-early-mik	test	-	@models,image-plan/layer/plans,tools/devices	vendors/xgimi/image/test/test_play6_early_mik.sh
+image-vendor-fast-connect	test	-	image-plan/layer/plans	vendors/xgimi/image/test/vendor_fast_connect_test.sh
+installer-messages	test	-	installer	tools/devices/test/installer_msgs.py
+kernel-lumen-port	test	program:cc	platform/kernel/lumen_port	vendors/xgimi/kernel/lumen_port/test/run.sh
+kernel-lumen-port-mutate	mutants	program:cc	platform/kernel/lumen_port	vendors/xgimi/kernel/lumen_port/test/mutate.sh
+keyboard-render	hand	-	-	apps/keyboard/test/render.sh
+lineage-patches-wifi	test	network,program:curl,program:patch	lineage/manifests	lineage/patches/wifi/test/run.sh
+live-installer	simulation	program:fsck.erofs	@models,apps/core/lumen-download/src,apps/core/lumen-icons/src,apps/core/lumen-privacy/src,apps/core/lumen-snapshot/src,release/ota,tools/devices,tools/lumen/nogms_remove.txt,tools/sign/third_party,vendors/xgimi/modules/lumen-fwcopy/src	apps/live-installer/test/readers.sh
+live-installer-wrapper	test	-	release/ota/test	apps/live-installer/test/wrapper_tests.sh
+lumen-download-bench	hand	-	-	apps/core/lumen-download/test/bench/run.sh
+lumen-port-gate	test	kernel,file:vendors/xgimi/modules/lumen-hdr-mt9681/assets/lumen_kmod/lumen_hdr_k192.ko,tool:kt	tools/kt/kt,vendors	platform/kernel/lumen_port/test/gate.sh
+lumen-report-logkeep	test	program:gawk	-	apps/core/lumen-report/test/logkeep_test.sh
+lumen-report-logkeep-rss	test	program:bison,network,program:cc,program:curl	-	apps/core/lumen-report/test/logkeep_rss_test.sh
+lumen-report-report-helper	test	-	-	apps/core/lumen-report/test/report_helper_test.sh
+lumen-ui-emu	hand	-	-	apps/core/lumen-ui/test/emu/run.sh
+modules-lumen-fwcopy-fwsim	hand	-	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim.sh
+modules-lumen-fwcopy-fwsim-hb	hand	-	-	vendors/xgimi/modules/lumen-fwcopy/test/fwsim_hb.sh
+modules-lumen-hdr-mt9681-guard	test	-	-	vendors/xgimi/modules/lumen-hdr-mt9681/test/guard_test.sh
+modules-lumen-hdr-mt9681-kernel-client	test	program:cc,tool:kt	platform/kernel/lumen_port,tools/kt/kt	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_test.sh
+modules-lumen-hdr-mt9681-kernel-client-mutate	mutants	program:cc,tool:kt	platform/kernel/lumen_port,tools/kt/kt	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_mutate.sh
+modules-lumen-hdr-mt9681-kernel-frames	test	program:cc,env:LH_CLIP,env:LH_INI,env:LH_PY,tool:kt	tools/kt/kt	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
+modules-lumen-hdr-mt9681-kernel-host	test	program:cc,tool:kt	tools/kt/kt	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
+nogms-ota	test	-	@models,@release,image-plan/policy	release/ota/test/nogms_ota.py
+platform-image-core-watch	test	-	-	platform/image/test/core_watch_test.sh
+platform-image-core-watch-mutate	mutants	-	-	platform/image/test/core_watch_mutate.sh
+platform-image-kmod-init	test	-	-	platform/image/test/kmod_init_test.py
+platform-image-kmod-loader	test	-	vendors/xgimi/image	platform/image/test/kmod_loader_test.sh
+platform-image-kmod-loader-mutate	mutants	-	vendors/xgimi/image	platform/image/test/kmod_loader_mutate.sh
+platform-image-migrate	test	-	devices/_image,devices/g0082/image/first_boot.rc,release/ota/image	platform/image/test/migrate_test.sh
+platform-image-nodes	test	program:zip	apps/core/lumen-core	platform/image/test/nodes_test.sh
+platform-image-nodes-mutate	mutants	program:zip	apps/core/lumen-core	platform/image/test/nodes_mutate.sh
+platform-image-vendor-display-size	test	-	apps/core/*/image,apps/*/image,devices,image-plan/layer/plans,release/ota/image,vendors/*/hal/*/image,vendors/*/image	platform/image/test/vendor_display_size_test.sh
+platform-kernel-lumen-port	test	program:cc	-	platform/kernel/lumen_port/test/run.sh
+platform-kernel-lumen-port-mutate	mutants	program:cc	-	platform/kernel/lumen_port/test/mutate.sh
+release-blobs	test	-	-	release/ota/test/blobs.sh
+release-catalogue	test	-	@models,@release	tools/release/test/catalogue_test.py
+release-changes	test	-	-	tools/release/test/changes_test.py
+release-channel-guard	test	-	-	tools/release/test/channel_guard_test.py
+release-delta	test	-	@models,@release	tools/release/test/delta_test.py
+release-finished	test	-	@models,@release,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,tools/play6/certs,tools/sign/testcerts	release/ota/test/check_finished_test.py
+release-gapps	test	-	devices/g0130/image/gapps_allow.txt,installer/lib/play6,tools/lumen/nogms_remove.txt	release/ota/test/gapps.sh
+release-image-policy	test	-	@release,devices,image-plan/layer/plans,image-plan/policy,image-plan/policy/README.md,tools/play6/certs,tools/sign/testcerts,vendors	release/ota/test/image_policy_test.py
+release-installer-play6	simulation	-	installer	release/ota/test/installer_play6.sh
+release-installer-play6-gapps	simulation	-	devices/g0058,installer	release/ota/test/installer_play6_gapps.sh
+release-installer-ps1-play6	simulation	program:pwsh	installer	release/ota/test/installer_ps1_play6.sh
+release-kit	test	-	@models,@release,NOTICE,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,release/ota,tools/play6/certs,tools/sign/testcerts,tools/sign/third_party,vendors/xgimi/trial.sh.in	tools/release/test/kit_test.py
+release-known	test	-	@models,@release	tools/release/test/known_test.py
+release-model	test	-	@release,NOTICE,devices,image-plan/contracts/version_codes.tsv,image-plan/layer/plans,image-plan/policy,installer/certs,keys/public,release/ota,vendors	tools/release/test/model_test.py
+release-naming	test	-	@models,@release,README.md,README.ru.md,docs/install,tools/stats	tools/release/test/naming_test.py
+release-notes	test	-	@models,@release,changes,changes/*.md,docs/install,keys/public	tools/release/test/notes_test.py
+release-ota-gapps-mutate	mutants	-	devices/g0130/image/gapps_allow.txt,installer/lib/play6,tools/lumen/nogms_remove.txt	release/ota/test/gapps_mutate.py
+release-ota-licences	test	-	docs/repo	release/ota/test/licences_test.py
+release-ota-tools	test	-	@models,@release,inputs.lock,tools/release	release/ota/test/ota_tools_test.py
+release-pack-installer	test	program:zip,program:unzip,program:openssl,program:debugfs	installer,installer/README.md	release/ota/test/pack_installer.sh
+release-prune	test	-	@models,@release	tools/release/test/prune_test.py
+release-publish	test	-	-	tools/release/test/publish_test.py
+release-signature	test	program:openssl	@models,@release,keys/public	tools/release/test/signature_test.py
+release-stable	test	-	@models,@release	tools/release/test/stable_test.py
+release-stage	test	-	@models,@release	tools/release/test/stage_test.py
+release-store-gate	test	-	devices/_image,keys/public	tools/release/test/store_gate_test.py
+release-trust-kit	hand	-	-	release/ota/block/test_trust_kit.py
+release-wave	test	-	@models,@release	tools/release/test/wave_test.py
+release-withdraw	test	-	@models,@release	tools/release/test/withdraw_test.py
+sign-job-far	test	program:rsync	-	tools/sign/test/sign_job_far_test.py
+sign-order	test	sdk,program:openssl	apps/sdk/testkeys	tools/sign/test/sign_order_test.py
+sign-order-module	test	sdk,program:openssl,env:LUMEN_APEX_TOOLS,env:LUMEN_MODULE_KEYS,env:LUMEN_MODULE	apps/sdk/testkeys	tools/sign/test/sign_order_module_test.py
+sign-order-mutate	mutants	sdk,program:openssl	apps/sdk/testkeys	tools/sign/test/sign_order_mutate.py
+stats-server	test	-	@models,@release,tools/stats	tools/stats/server/test_lumen_stats.py
+stats-server-hdmi	test	-	-	tools/stats/server/test_lumen_hdmi.py
+stats-server-report-check	test	-	apps/core/lumen-report	tools/stats/server/test_report_check.py
+stats-server-reports	test	-	-	tools/stats/server/test_lumen_reports.py
+theme-theme	test	-	apps,devices,tools/devices,tools/theme/DESIGN.md,vendors	tools/theme/test/theme_test.py
+tvinput-emu	hand	-	-	apps/tvinput/test/emu/run.sh

@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle
 
+import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
 import java.nio.file.FileVisitResult
@@ -10,23 +11,41 @@ import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.StandardCopyOption
 import java.nio.file.attribute.BasicFileAttributes
+import java.security.MessageDigest
+import java.util.HexFormat
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import org.gradle.api.DefaultTask
 import org.gradle.api.GradleException
 import org.gradle.api.Project
+import org.gradle.api.Task
+import org.gradle.api.file.ConfigurableFileCollection
+import org.gradle.api.file.FileCollection
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
+import org.gradle.api.provider.SetProperty
+import org.gradle.api.provider.ValueSource
+import org.gradle.api.provider.ValueSourceParameters
+import org.gradle.api.specs.Spec
+import org.gradle.api.tasks.CacheableTask
+import org.gradle.api.tasks.Classpath
+import org.gradle.api.tasks.IgnoreEmptyDirectories
+import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.api.tasks.UntrackedTask
+import org.gradle.process.ExecOperations
 import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
 import org.gradle.workers.WorkerExecutor
 import org.lumen.gradle.inputs.AndroidSdk
 import org.lumen.gradle.inputs.HostProgram
-import org.lumen.gradle.inputs.InputLock
 import org.lumen.gradle.inputs.InputStore
 
 /**
@@ -38,22 +57,47 @@ import org.lumen.gradle.inputs.InputStore
  *   ./gradlew mutantSuites      the suites of the kind `mutants`: they break the code on purpose and ask whether the tests see it
  *   ./gradlew simulations       the long ones: whole installations and updates on made-up partitions
  *
- * A suite runs from the root of the tree with a temporary folder and an empty home of its own, so it cannot lean on a file
- * that only one developer has. What it needs and this computer lacks makes it a named SKIP and never a silent one. With
- * -PsuitesComplete=true it is an error, so that a computer that has to run everything cannot lose a suite unseen.
+ * A suite runs with a temporary folder and an empty home of its own, in a tree that has only the files its row names. So it cannot lean on a file that only one
+ * developer has or that nobody has declared, it can write there as it likes, and its good answer stands until one of these files, a program of the computer or
+ * this plugin is another one. What it needs and this computer lacks makes it a named SKIP and never a silent one. With -PsuitesComplete=true it is an error, so
+ * that a computer that has to run everything cannot lose a suite unseen.
  */
-data class Suite(val name: String, val kind: String, val needs: List<String>, val command: List<String>) {
+data class Suite(val name: String, val kind: String, val needs: List<String>, val reads: List<String>, val command: List<String>) {
+    /** The folder of the script, or the one above its test folder. */
+    val home: String get() = command[0].substringBeforeLast('/').split('/').takeWhile { it != "test" && it != "tests" }.joinToString("/")
+
+    /** Everything in [root] that the suite may open, see [tree]. */
+    fun files(p: Project, root: File): FileCollection = p.files((reads + home).map { tree(p, root, it) })
+
     companion object {
         const val TABLE = "tools/suites.tsv"
         val KINDS = listOf("test", "mutants", "simulation", "hand")
 
+        /**
+         * The files of [place] in [root], a file, a folder or a pattern with stars. A document is only there if it is named itself or lies in docs/, so a word in one of
+         * the others starts no test. Neither is what a build and a program leave in a source folder, nor the sources of others.
+         */
+        internal fun tree(p: Project, root: File, place: String): FileCollection {
+            val fixed = place.split('/').takeWhile { '*' !in it }.joinToString("/")
+            val file = File(root, fixed)
+            if (file.isFile) return p.files(file)
+            return p.fileTree(file) {
+                place.removePrefix(fixed).removePrefix("/").let { rest -> if (rest.isNotEmpty()) include(rest, "$rest/**") }
+                exclude("**/build/**", "**/.gradle/**", "**/__pycache__/**")
+                if (!place.startsWith("docs/") && !place.endsWith(".md")) exclude("**/*.md")
+                if (place == "apps") exclude("third_party/**")
+            }
+        }
+
         fun read(root: File): List<Suite> {
-            val rows = File(root, TABLE).readLines().withIndex().filter { (_, l) -> l.isNotBlank() && !l.startsWith("#") }.map { (i, l) ->
+            val (named, table) = File(root, TABLE).readLines().withIndex().filter { (_, l) -> l.isNotBlank() && !l.startsWith("#") }.partition { it.value.startsWith("@") }
+            val groups = named.associate { (i, l) -> l.split("\t").let { f -> if (f.size == 2) f[0] to f[1].split(",") else throw GradleException("$TABLE:${i + 1}: want @name and its places") } }
+            val rows = table.map { (i, l) ->
                 val f = l.split("\t")
-                if (f.size != 4 || f.any { it.isBlank() } || f[1] !in KINDS) throw GradleException("$TABLE:${i + 1}: want name, kind (${KINDS.joinToString()}), needs or -, command")
-                val needs = if (f[2] == "-") emptyList() else f[2].split(",")
+                if (f.size != 5 || f.any { it.isBlank() } || f[1] !in KINDS) throw GradleException("$TABLE:${i + 1}: want name, kind (${KINDS.joinToString()}), needs or -, reads or -, command")
+                val (needs, reads) = listOf(f[2], f[3]).map { if (it == "-") emptyList() else it.split(",") }
                 needs.firstOrNull { it.substringBefore(":") !in Needs.KNOWN }?.let { throw GradleException("$TABLE:${i + 1}: unknown need $it") }
-                Suite(f[0], f[1], needs, f[3].split(" "))
+                Suite(f[0], f[1], needs, reads.flatMap { if (it.startsWith("@")) groups[it] ?: throw GradleException("$TABLE:${i + 1}: unknown group $it") else listOf(it) }.distinct(), f[4].split(" "))
             }
             val twice = rows.groupBy { it.name }.filterValues { it.size > 1 }.keys
             if (twice.isNotEmpty()) throw GradleException("$TABLE: two rows for $twice")
@@ -65,7 +109,6 @@ data class Suite(val name: String, val kind: String, val needs: List<String>, va
 /** What a suite can need beyond Python, a shell and the JDK of the build, and how somebody gets it. */
 object Needs {
     val KNOWN = mapOf(
-        "headers" to "the framework header jar: ./gradlew fetchInputs -Pinputs=framework-headers, or -PlumenHeaders=FILE",
         "sdk" to "the Android SDK: ./gradlew sdk, or ANDROID_HOME",
         "kernel" to "the built modules of the kernel hub (lumen-port-* of inputs.lock) in kernel/lumen_port/prebuilt of the vendor",
         "program" to "a program of this computer",
@@ -73,7 +116,8 @@ object Needs {
         "fonts" to "the libraries that draw text for Java: sudo apt install libfreetype6 libfontconfig1",
         "network" to "a file from the network, and this build is offline",
         "room" to "GB of free disk where TMPDIR is (/tmp without it)",
-        "copy" to "a copy of the tree, because the suite writes into it",
+        "tool" to "a program that this build makes: kt (tools/kt/kt)",
+        "git" to "Git and the checkout",
         "file" to "a file that Git does not hold",
         "env" to "a variable with the place of files of a stock firmware, see the head of the test")
 
@@ -81,16 +125,22 @@ object Needs {
     private val PRIVATE = setOf("file", "env", "kernel")
     fun isPrivate(need: String) = need.substringBefore(":") in PRIVATE
 
+    /** An answer about a private file or about Git is about that moment, and no other run may take it. */
+    fun isMoment(need: String) = isPrivate(need) || need == "git"
+
+    /** The program [name] in the folders of [path], null if none of them has it. */
+    fun program(name: String, path: String): File? = path.split(File.pathSeparator).map { File(it, name) }.firstOrNull { it.isFile && it.canExecute() }
+
     fun missing(need: String, root: File, env: Map<String, String>): String? {
         val what = need.substringAfter(":", "")
         val there = when (need.substringBefore(":")) {
-            "headers" -> env["HEADERS_JAR"]?.let { File(it).isFile } == true
             "sdk" -> env["ANDROID_HOME"]?.let { File(it, "build-tools").isDirectory && File(it, "platforms").isDirectory } == true
             "kernel" -> File(root, "vendors").listFiles()?.any { v -> File(v, "kernel/lumen_port/prebuilt").listFiles()?.any { it.name.endsWith(".ko") } == true } == true
-            "program" -> env.getValue("PATH").split(File.pathSeparator).any { File(it, what).canExecute() }
+            "program" -> program(what, env.getValue("PATH")) != null
             "network" -> env[OFFLINE] == null
             "room" -> true   // SuiteRoom asks for it, because it depends on what runs beside the suite
-            "copy" -> true   // RunSuite makes it
+            "tool" -> true   // the task waits for it
+            "git" -> File(root, ".git").exists()
             "fonts" -> listOf("libfreetype.so.6", "libfontconfig.so.1").all { name -> LIBRARIES.any { File(it, name).isFile } }
             "python" -> ProcessBuilder("python3", "-c", "import $what").redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor() == 0
             "env" -> !env[what].isNullOrBlank()
@@ -151,29 +201,14 @@ internal fun File.erase() {
     })
 }
 
-/**
- * The tree for a suite that writes into it. In the checkout, the suites beside it would read what this one breaks on purpose, and one that somebody stops would
- * leave it there. Without what Git and Gradle keep in a tree. The sources of others are links, because no test changes them.
- */
-internal fun File.copyTree(to: File) {
-    val from = toPath()
-    Files.walkFileTree(from, object : SimpleFileVisitor<Path>() {
-        private fun there(place: Path): Path = to.toPath().resolve(from.relativize(place).toString())
-
-        override fun preVisitDirectory(folder: Path, attributes: BasicFileAttributes): FileVisitResult {
-            val name = folder.fileName.toString()
-            if (folder != from && name in LEFT) return FileVisitResult.SKIP_SUBTREE
-            if (name == "third_party") return FileVisitResult.SKIP_SUBTREE.also { Files.createSymbolicLink(there(folder), folder) }
-            return FileVisitResult.CONTINUE.also { Files.createDirectories(there(folder)) }
-        }
-
-        override fun visitFile(file: Path, attributes: BasicFileAttributes) = FileVisitResult.CONTINUE.also {
-            Files.copy(file, there(file), StandardCopyOption.COPY_ATTRIBUTES, LinkOption.NOFOLLOW_LINKS)
-        }
-    })
+/** Lays [files] of this tree down in [to], each in its place. */
+internal fun File.layOut(files: Iterable<File>, to: File) {
+    for (file in files) {
+        val target = to.toPath().resolve(toPath().relativize(file.toPath()))
+        Files.createDirectories(target.parent)
+        Files.copy(file.toPath(), target, StandardCopyOption.COPY_ATTRIBUTES)
+    }
 }
-
-private val LEFT = setOf(".git", ".gradle", ".kotlin", "build", "__pycache__")
 
 /** The same behind a program that was just stopped: a child of it can still write for a moment. */
 internal fun File.eraseWritten() {
@@ -186,6 +221,9 @@ internal fun File.eraseWritten() {
 interface SuiteParameters : WorkParameters {
     val name: Property<String>
     val root: Property<File>
+    /** What the suite gets of [root]. Without a word it runs in [root] itself, because somebody has started it by hand. */
+    val files: ConfigurableFileCollection
+    val byHand: Property<Boolean>
     val command: ListProperty<String>
     val needs: ListProperty<String>
     val env: MapProperty<String, String>
@@ -195,21 +233,65 @@ interface SuiteParameters : WorkParameters {
     val complete: Property<Boolean>
 }
 
-/** One row of the table. It may read any file of the tree, so no answer of it is kept. */
-@UntrackedTask(because = "a script may read every file of the tree")
+/** The packages of this computer with their versions, by a digest, and the image of a runner of GitHub. Null where no program keeps such a list. */
+abstract class Computer : ValueSource<String, ValueSourceParameters.None> {
+    @get:Inject abstract val processes: ExecOperations
+
+    override fun obtain(): String? = runCatching {
+        val list = ByteArrayOutputStream()
+        processes.exec { commandLine("dpkg-query", "-W", "-f", "\${Package} \${Architecture} \${Version} \${db:Status-Abbrev}\n"); standardOutput = list }
+        val text = list.toString().lines().sorted().joinToString("\n")
+        "${System.getenv("ImageVersion").orEmpty()} ${HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(text.toByteArray()))}"
+    }.getOrNull()
+}
+
+/** One row of the table. */
+@CacheableTask
 abstract class HostSuite : DefaultTask() {
     @get:Internal abstract val root: Property<File>
-    @get:Internal abstract val command: ListProperty<String>
-    @get:Internal abstract val needs: ListProperty<String>
+    @get:Input abstract val command: ListProperty<String>
+    @get:Input abstract val needs: ListProperty<String>
+
+    /** The places of [files] in the tree. */
+    @get:Input abstract val reads: ListProperty<String>
+    @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories abstract val files: ConfigurableFileCollection
+
+    /** Gradle does not look at this bit of a file, and a script does. */
+    @get:Input val programsOfTree: List<String> get() = files.filter { it.canExecute() }.map { it.relativeTo(root.get()).invariantSeparatorsPath }.sorted()
+
+    /** The programs that this build makes for the suite. */
+    @get:Classpath abstract val tools: ConfigurableFileCollection
+
+    /** The programs that the row names, out of the folders [searched], and everything else that is installed here. */
+    @get:InputFiles @get:PathSensitive(PathSensitivity.NONE)
+    val programs: List<File> get() = needs.get().filter { it.startsWith("program:") }.mapNotNull { Needs.program(it.removePrefix("program:"), searched.get())?.canonicalFile }
+    @get:Input @get:Optional abstract val computer: Property<String>
+    @get:Input abstract val searched: Property<String>
+    @get:Input val java: String = Runtime.version().toString()
+
+    /** Somebody starts it with what he has. It runs in the checkout, and nothing of it is kept. */
+    @get:Input abstract val byHand: Property<Boolean>
     @get:Internal abstract val env: MapProperty<String, String>
     @get:Internal abstract val work: Property<File>
-    @get:Internal abstract val log: Property<File>
+    @get:OutputFile abstract val log: Property<File>
 
     /** One line for the summary: `ok`, `SKIP` or `RED`, the seconds, and why. */
-    @get:Internal abstract val answer: Property<File>
+    @get:OutputFile abstract val answer: Property<File>
 
     /** Whether a suite that does not run is an error. */
     @get:Internal abstract val complete: Property<Boolean>
+
+    init {
+        outputs.upToDateWhen(Kept)
+        outputs.cacheIf("a good answer about the files and programs that its row names", Kept)
+    }
+
+    /** A suite that this computer lacks something for does not run, so it has no answer that could stand for another run. */
+    private object Kept : Spec<Task> {
+        override fun isSatisfiedBy(task: Task) = (task as HostSuite).run {
+            !byHand.get() && computer.isPresent && needs.get().none { Needs.isMoment(it) || Needs.missing(it, root.get(), env.get()) != null }
+        }
+    }
 
     @get:Inject abstract val workers: WorkerExecutor
 
@@ -220,6 +302,8 @@ abstract class HostSuite : DefaultTask() {
         workers.noIsolation().submit(RunSuite::class.java) {
             name.set(task.name.removePrefix("suite-"))
             root.set(task.root)
+            files.from(task.files)
+            byHand.set(task.byHand)
             command.set(task.command)
             needs.set(task.needs)
             env.set(task.env)
@@ -240,10 +324,6 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
         val vars = p.env.get() + mapOf("TMPDIR" to tmp.path, "HOME" to File(dir, "home").apply { mkdirs() }.path)
         val lacks = p.needs.get().mapNotNull { need -> Needs.missing(need, p.root.get(), vars)?.let { need to it } }
         if (lacks.isNotEmpty()) return skip(0, "needs " + lacks.joinToString("; ") { it.second }, lacks.any { Needs.isPrivate(it.first) })
-        // The store names a file by its SHA-256, and d8 takes a library only under a name that ends in .jar.
-        val headers = File(vars.getValue("HEADERS_JAR"))
-        val named = if (headers.name.endsWith(".jar") || !headers.isFile) headers
-        else Files.createSymbolicLink(File(dir, "framework-headers.jar").toPath(), headers.toPath()).toFile()
         val out = p.log.get().apply { parentFile.mkdirs() }
         val room = SuiteRoom.of(dir.parentFile)
         val gigabytes = SuiteRoom.need(p.needs.get())
@@ -260,10 +340,11 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
         Runtime.getRuntime().addShutdownHook(clean)
         var began = System.nanoTime()
         val rc = try {
-            val tree = if ("copy" in p.needs.get()) File(dir, "tree").also { p.root.get().copyTree(it) } else p.root.get()
+            val tree = if (p.byHand.get()) p.root.get() else File(dir, "tree").also { p.root.get().layOut(p.files, it) }
+            if ("git" in p.needs.get() && !p.byHand.get()) File(tree, ".git").writeText("gitdir: ${gitOf(p.root.get())}\n")
             began = System.nanoTime()
             val started = ProcessBuilder(words()).directory(tree).redirectErrorStream(true).redirectInput(File("/dev/null")).redirectOutput(out)
-                .apply { environment().clear(); environment().putAll(vars + ("HEADERS_JAR" to named.path)) }.start()
+                .apply { environment().clear(); environment().putAll(vars) }.start()
             process = started
             started.waitFor()
         } finally {
@@ -276,7 +357,8 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
         val last = lines.lastOrNull()?.take(160) ?: ""
         when (rc) {
             0 -> say("ok", seconds, last)
-            77 -> skip(seconds, last)
+            // What a suite cannot do without stands in its row, or its answer would be kept for a computer that has it.
+            77 -> if (p.byHand.get()) skip(seconds, last) else throw GradleException("suite ${p.name.get()}: it needs something that its row in ${Suite.TABLE} does not name: $last".also { say("RED", seconds, last) })
             else -> {
                 say("RED", seconds, "exit $rc, $last")
                 val told = lines.filter { it.startsWith("FAIL") || "ERROR" in it || "rror:" in it }.take(20).ifEmpty { lines.takeLast(20) }
@@ -284,6 +366,9 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
             }
         }
     }
+
+    /** The folder of Git behind [root], also of a second work tree, where .git is a file with the place. */
+    private fun gitOf(root: File): String = File(root, ".git").let { if (it.isFile) it.readText().trim().removePrefix("gitdir: ") else it.path }
 
     private fun words(): List<String> {
         val c = parameters.command.get()
@@ -308,8 +393,8 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
     }
 }
 
-/** What a group of suites came to: how many are ok, and each one that did not run with its reason. */
-@UntrackedTask(because = "prints the answers of the suites of this run")
+/** What a group of suites came to: how many are ok, those with a kept answer among them, and each one that did not run with its reason. */
+@UntrackedTask(because = "prints the answers of the suites")
 abstract class SuiteSummary : DefaultTask() {
     @get:Internal abstract val answers: ListProperty<File>
 
@@ -317,7 +402,7 @@ abstract class SuiteSummary : DefaultTask() {
     fun run() {
         val rows = answers.get().filter { it.isFile }.map { it.nameWithoutExtension to it.readText().trimEnd().split("\t", limit = 3) }
         val skipped = rows.filter { it.second[0] == "SKIP" }
-        logger.lifecycle("$name: ${rows.count { it.second[0] == "ok" }} suites ok, ${skipped.size} not run here, ${rows.sumOf { it.second[1].toLong() }} s of work")
+        logger.lifecycle("$name: ${rows.count { it.second[0] == "ok" }} suites ok, ${skipped.size} not run here")
         skipped.groupBy({ it.second[2] }, { it.first }).forEach { (why, names) -> logger.lifecycle("  not run: ${names.joinToString(", ")}: $why") }
     }
 }
@@ -351,30 +436,19 @@ internal fun lostScripts(root: File, rows: List<Suite>): List<String> {
 abstract class SuiteTableGuard : DefaultTask() {
     @get:Internal abstract val root: Property<File>
 
+    /** Those that the rows name and that are there. */
+    @get:Internal abstract val places: SetProperty<String>
+
     @TaskAction
     fun run() {
         val top = root.get()
         val rows = Suite.read(top)
-        val gone = rows.map { it.command[0] }.filter { !File(top, it).isFile }.map { "$it has a row and is not in the tree" }
+        val there = places.get()
+        val gone = rows.map { it.command[0] }.filter { !File(top, it).isFile }.map { "$it has a row and is not in the tree" } +
+            rows.flatMap { row -> row.reads.filter { it !in there }.map { "${row.name} reads $it, which is not in the tree" } }
         val problems = gone.ifEmpty { lostScripts(top, rows).map { "nothing starts $it: give it a row, or delete it" } }
         if (problems.isNotEmpty()) throw GradleException("${Suite.TABLE}: " + problems.joinToString("\n  ", "\n  "))
         logger.lifecycle("$name: ${rows.size} rows, and nobody has forgotten a test script")
-    }
-}
-
-/** The program behind tools/apps/app, for every test that is a script. image-plan compiles it, unless `-Plumen.apps=CLASSPATH` names one that is there already. */
-object AppsProgram {
-    const val VARIABLE = "LUMEN_APPS"
-
-    private fun given(p: Project): String? = p.providers.gradleProperty("lumen.apps").orNull
-
-    /** What a test that needs the program waits for. */
-    fun tasks(p: Project): List<String> = if (given(p) == null) listOf(":image-plan:scriptsProgram") else emptyList()
-
-    fun classPath(p: Project): String {
-        given(p)?.let { return it }
-        val library = requireNotNull(p.gradle.gradleHomeDir).resolve("lib").listFiles().orEmpty().single { Regex("kotlin-stdlib-[0-9.]+\\.jar").matches(it.name) }
-        return listOf(File(p.rootDir, "image-plan/build/classes/plan.jar"), library).joinToString(File.pathSeparator)
     }
 }
 
@@ -385,34 +459,42 @@ object HostSuites {
         if (!File(root, Suite.TABLE).isFile) return
         val pr = p.providers
         val java = System.getProperty("java.home")
-        // Where ./gradlew sdk and ./gradlew fetchInputs put them, unless somebody says another place.
-        val kept = InputStore.cache(System.getenv("LUMEN_CACHE"), System.getProperty("user.home"))
-        val sdk = AndroidSdk.place(pr.gradleProperty("androidSdk").orNull, System::getenv, kept).path
-        val jar = pr.gradleProperty("lumenHeaders").orElse(pr.environmentVariable("HEADERS_JAR")).getOrElse(
-            InputStore(File(kept, "inputs")).place(InputLock.read(File(root, InputLock.FILE)).select(listOf("framework-headers")).single()).path)
-        val vars = mapOf(
-            "PATH" to listOf("$java/bin", pr.environmentVariable("PATH").getOrElse("/usr/bin:/bin"), "/usr/sbin", "/sbin").joinToString(File.pathSeparator),
-            "JAVA_HOME" to java, "GRADLE_USER_HOME" to p.gradle.gradleUserHomeDir.path, "LANG" to "C.UTF-8", "PYTHONDONTWRITEBYTECODE" to "1", "HEADERS_JAR" to jar, "ANDROID_HOME" to sdk, "ANDROID_SDK" to sdk,
-            "LUMEN_KT_LIB" to File(out, "kt/install/kt/lib").path, AppsProgram.VARIABLE to AppsProgram.classPath(p)) + (if (p.gradle.startParameter.isOffline) mapOf(Needs.OFFLINE to "1") else emptyMap())
+        // Where ./gradlew sdk puts it, unless somebody says another place.
+        val sdk = AndroidSdk.place(pr.gradleProperty("androidSdk").orNull, System::getenv, InputStore.cache(System.getenv("LUMEN_CACHE"), System.getProperty("user.home"))).path
+        val path = listOf("$java/bin", pr.environmentVariable("PATH").getOrElse("/usr/bin:/bin"), "/usr/sbin", "/sbin").joinToString(File.pathSeparator)
         val room = HostRoom.of(p)
+        val computer = pr.of(Computer::class.java) {}
+        val kt = p.fileTree(File(out, "kt/install/kt/lib")).builtBy(":kt:installDist")
         // Beside the tree and not below it: the key tools refuse a folder inside of the tree, and so should everything else.
         val scratch = File(pr.environmentVariable("TMPDIR").getOrElse("/tmp"), "lumen-suites-${Integer.toHexString(root.path.hashCode())}")
         val rows = Suite.read(root)
         for (s in rows) p.tasks.register("suite-${s.name}", HostSuite::class.java) {
             group = "suites"
             description = "${s.kind}: ${s.command.joinToString(" ")}"
+            val hand = s.kind == "hand"
+            val given = mutableMapOf("PATH" to path, "JAVA_HOME" to java, "LANG" to "C.UTF-8", "PYTHONDONTWRITEBYTECODE" to "1")
+            if (hand || "sdk" in s.needs) given += mapOf("ANDROID_HOME" to sdk, "ANDROID_SDK" to sdk)
+            if (hand || "tool:kt" in s.needs) { tools.from(kt); given["LUMEN_KT_LIB"] = kt.dir.path }
+            if (hand) {
+                tools.from(AppsProgram.files(p))
+                given += mapOf(AppsProgram.VARIABLE to AppsProgram.classPath(p), "GRADLE_USER_HOME" to p.gradle.gradleUserHomeDir.path)
+            }
+            if (p.gradle.startParameter.isOffline) given[Needs.OFFLINE] = "1"
+            for (name in s.needs.filter { it.startsWith("env:") }.map { it.removePrefix("env:") }) given[name] = pr.environmentVariable(name).getOrElse("")
             this.root.set(root)
             command.set(s.command)
             needs.set(s.needs)
-            env.set(vars + s.needs.filter { it.startsWith("env:") }.map { it.removePrefix("env:") }.associateWith { pr.environmentVariable(it).getOrElse("") })
+            byHand.set(hand)
+            if (!hand) { reads.set(s.reads + s.home); files.from(s.files(p, root)) }
+            this.computer.set(computer)
+            searched.set(path)
+            env.set(given)
             work.set(File(scratch, s.name))
             log.set(File(out, "suites/log/${s.name}.log"))
             answer.set(File(out, "suites/answer/${s.name}.tsv"))
             complete.set(pr.gradleProperty("suitesComplete").map { it == "true" }.orElse(false))
             usesService(room)
-            if (p.findProject(":kt") != null) dependsOn(":kt:installDist")
-            dependsOn(AppsProgram.tasks(p))
-            mustRunAfter(p.tasks.named { it in setOf("fetchInputs", "sdk") }) // the same build may only be bringing what a suite needs
+            mustRunAfter(p.tasks.named { it == "sdk" }) // the same build may only be bringing what a suite needs
         }
         fun all(task: String, kind: String, what: String) = p.tasks.register(task, SuiteSummary::class.java) {
             group = "verification"
@@ -428,6 +510,8 @@ object HostSuites {
             group = "verification"
             description = "Every test script of the tree has its row in ${Suite.TABLE}, or one that has a row starts it."
             this.root.set(root)
+            // The folder of a submodule is there, and it may be empty.
+            places.set(p.provider { rows.flatMap { it.reads }.distinct().filter { File(root, it).exists() || !Suite.tree(p, root, it).isEmpty }.toSet() })
         }
     }
 }

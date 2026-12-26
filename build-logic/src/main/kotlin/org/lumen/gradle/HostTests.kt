@@ -15,7 +15,6 @@ import org.gradle.api.plugins.JavaPlugin
 import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Classpath
-import org.gradle.api.tasks.Exec
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.SourceSet
 import org.gradle.api.tasks.SourceSetContainer
@@ -68,33 +67,9 @@ class HostTestPlugin : Plugin<Project> {
         p.tasks.withType(Test::class.java).configureEach { junit(this) }
         // one of the two lanes of ./gradlew hostTests (PipelinePlugin)
         p.rootProject.tasks.matching { it.name == "moduleTests" }.configureEach { dependsOn(p.tasks.named("check")) }
-        testInputs(p)
     }
 
     companion object {
-        /**
-         * ./gradlew -q testInputs: every input file and folder of the project's tasks that declare outputs (the test
-         * and PIT tasks, a script check with an output folder), one line each (project folder, path). The build cache
-         * and the up-to-date check serve such a task by these inputs only, so a process working in the project folder
-         * (a test JVM, a script check) must open no other file of the tree: kt suite-cache trace-check --gradle holds
-         * a trace of them against this list.
-         */
-        fun testInputs(p: Project) {
-            p.tasks.register("testInputs") {
-                group = "help"
-                description = "prints the input files of the project's test and PIT tasks (kt suite-cache trace-check --gradle)"
-                notCompatibleWithConfigurationCache("reads the inputs of the other tasks of the project")
-                // PIT's inputs map the compiled classes: they exist only after the compile tasks
-                dependsOn(p.tasks.matching { it.name == "classes" || it.name.endsWith("Classes") })
-                doLast {
-                    val seen = sortedSetOf<String>()
-                    val tasks = p.tasks.toList().filter { it.name != "testInputs" && it.outputs.hasOutput }
-                    for (t in tasks) t.inputs.files.files.forEach { seen.add(it.path) }
-                    for (f in seen) println(p.projectDir.path + "\t" + f)
-                }
-            }
-        }
-
         /** JUnit Platform, one FAIL line per failed test, a summary line per test task. */
         fun junit(t: Test) {
             t.useJUnitPlatform()
@@ -124,8 +99,7 @@ class HostTestPlugin : Plugin<Project> {
 }
 
 /**
- * The `lumen` block of a module's test/build.gradle.kts: where the module and the tree are, the file checks (python,
- * shell) that stay scripts, the files a test JVM reads.
+ * The `lumen` block of a module's test/build.gradle.kts: where the module and the tree are, and the files a test JVM reads.
  */
 open class LumenExtension(private val project: Project) {
     /** The gsi tree (the root of the test build). */
@@ -149,23 +123,6 @@ open class LumenExtension(private val project: Project) {
         if (own.isDirectory) return own
         return File(gsi, "vendors").listFiles()?.sortedBy { it.name }?.map { File(it, "modules/$name") }
             ?.firstOrNull { it.isDirectory } ?: own
-    }
-
-    /**
-     * A check that stays a script (a python file check, a shell test): runs from the gsi tree with every line of its
-     * output shown, part of `check`; red when it exits non-zero.
-     */
-    fun script(name: String, vararg commandLine: Any): TaskProvider<Exec> {
-        val t = project.tasks.register(name, Exec::class.java) {
-            group = "verification"
-            description = "script check: " + commandLine.contentToString()
-            workingDir = gsi
-            commandLine(*commandLine)
-            dependsOn(AppsProgram.tasks(project))
-            environment(AppsProgram.VARIABLE, AppsProgram.classPath(project))
-        }
-        project.tasks.named("check").configure { dependsOn(t) }
-        return t
     }
 
     /**
@@ -198,39 +155,13 @@ open class LumenExtension(private val project: Project) {
         test.jvmArgumentProviders.add(arg)
     }
 
-    /**
-     * What the packages of the models are made of, by the program that assembles them: MODEL/menu.json, the finished menu of each model, and
-     * recipes.tsv, every recipe as it reads for each. A test gets the folder with [fileProperty].
-     */
-    fun models(): Provider<Directory> {
-        val out = project.layout.buildDirectory.dir("models")
-        val write = script("models", "sh", "-c",
-            "rm -rf \"\$1\" && mkdir -p \"\$1\" && sh tools/apps/app menus \"\$1\" && sh tools/apps/app every-recipe > \"\$1/recipes.tsv\"",
-            "models", out.get().asFile.path)
-        write.configure {
-            inputs.files(project.fileTree(gsi) { include("devices/**", "vendors/**/*.json", "vendors/**/*.toml", "vendors/**/*.tsv", "vendors/**/app/*", "apps/*/app.*") })
-                .withPathSensitivity(PathSensitivity.RELATIVE)
-            outputs.dir(out)
-        }
-        return write.map { out.get() }
-    }
+    /** What the packages of the models are made of, see [AppReports.models]. A test gets the folder with [fileProperty]. */
+    fun models(): Provider<Directory> = reports().flatMap { it.models }
 
-    /**
-     * The finished manifests of the apps, by the program that assembles them: MODEL/APP.xml, and -/APP.xml of an app that is the same for all models. A test gets
-     * the folder with [fileProperty].
-     */
-    fun manifests(): Provider<Directory> {
-        val out = project.layout.buildDirectory.dir("manifests")
-        val write = script("manifests", "sh", "-c", "rm -rf \"\$1\" && sh tools/apps/app manifests \"\$1\"", "manifests", out.get().asFile.path)
-        write.configure {
-            inputs.files(project.fileTree(gsi) {
-                for (top in listOf("apps", "devices", "vendors")) include(listOf("AndroidManifest.xml", "manifest/*.xml", "*.manifest.xml", "*.manifest.diff", "module.conf", "*.features", "*.toml", "*menu.json", "app/*", "app.*").map { "$top/**/$it" })
-                exclude("**/test/**", "**/build/**", "apps/sdk/**", "apps/third_party/**")
-            }).withPathSensitivity(PathSensitivity.RELATIVE)
-            outputs.dir(out)
-        }
-        return write.map { out.get() }
-    }
+    /** The finished manifests of the apps, see [AppReports.manifests]. A test gets the folder with [fileProperty]. */
+    fun manifests(): Provider<Directory> = reports().flatMap { it.manifests }
+
+    private fun reports() = project.rootProject.tasks.named(AppReports.TASK, AppReports::class.java)
 
     /**
      * The classes under test of source set [set] by their files, for a class that needs many others: javac takes those
