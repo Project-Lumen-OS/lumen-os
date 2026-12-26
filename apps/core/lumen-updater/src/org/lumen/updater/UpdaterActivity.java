@@ -127,7 +127,7 @@ public final class UpdaterActivity extends Activity {
         UpdateState s = st.state();
         if (s == UpdateState.INSTALLING) {
             UpdateService.start(this, UpdateService.ACTION_WATCH, false);
-        } else if (s != UpdateState.READY && s != UpdateState.CHECKING && !Shown.preparing(s, st.installQueued())
+        } else if (!working && s != UpdateState.READY && s != UpdateState.CHECKING && !Shown.preparing(s, st.installQueued())
                 && autoCheckDue()) {
             // every opening reads the manifests again, also with an offer found, downloading, paused or downloaded,
             // so the screen never shows an older build than the newest published one; a result after a restart stays;

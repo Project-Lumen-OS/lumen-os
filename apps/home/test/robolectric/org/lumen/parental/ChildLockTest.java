@@ -23,6 +23,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowContentResolver;
 
 /** The child lock of a projector: every way to an app meets it, and what the parent has set is not lost. */
 @RunWith(RobolectricTestRunner.class)
@@ -42,7 +43,7 @@ public final class ChildLockTest {
         p.applicationInfo = new ApplicationInfo();
         p.applicationInfo.packageName = p.packageName;
         shadowOf(app.getPackageManager()).addOrUpdateProvider(p);
-        Robolectric.setupContentProvider(ParentalProvider.class, ParentalClient.AUTHORITY);
+        ShadowContentResolver.registerProviderInternal(ParentalClient.AUTHORITY, Robolectric.setupContentProvider(ParentalProvider.class, ParentalClient.AUTHORITY));
     }
 
     private void childMode() {
@@ -72,7 +73,8 @@ public final class ChildLockTest {
     @Test
     public void aMinuteTakesNoSettingBack() throws Exception {
         childMode();
-        Thread parent = new Thread(() -> IntStream.range(0, 200).forEach(i -> ParentalClient.set(app, ParentalSettings.ALLOW, "app" + i)));
+        Thread parent = new Thread(() -> IntStream.range(0, 200).forEach(i ->
+                Parental.change(app, s -> ParentalSettings.apply(s, ParentalSettings.ALLOW, "app" + i))));
         parent.start();
         for (int i = 0; i < 200; i++) {
             Parental.change(app, s -> {
