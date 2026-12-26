@@ -16,7 +16,7 @@ lumen.classes("main", listOf(lumen.moduleDir, lumen.core("lumen-light-rules")).m
     *listOf("AiPq", "AutoSwitch", "DolbyMode", "DolbyScreen", "DynamicBlack", "FrameStats", "GameOriginalFrame", "HdrScreen", "PictureHold", "StyleFilter", "ThreeDBlack", "ThreeDOriginalFrame", "VssWire").map { "org/lumen/aipq/$it.java" }.toTypedArray())
 
 pitest {
-    targetClasses = listOf("AiPq", "AutoSwitch", "DolbyMode", "DolbyScreen", "DynamicBlack", "GameOriginalFrame", "HdrScreen", "PictureHold", "StyleFilter", "ThreeDBlack", "ThreeDOriginalFrame", "VssWire")
+    targetClasses = listOf("AiPq", "AutoSwitch", "DolbyMode", "DolbyScreen", "DynamicBlack", "GameOriginalFrame", "HdrScreen", "LentValue", "PictureHold", "StyleFilter", "ThreeDBlack", "ThreeDOriginalFrame", "VssWire")
         .flatMap { listOf("org.lumen.aipq.$it", "org.lumen.aipq.$it\$*") }.toSet()
     targetTests = setOf("org.lumen.aipq.*Test")
 }
