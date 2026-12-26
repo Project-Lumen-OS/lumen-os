@@ -111,7 +111,7 @@ public final class FilesAccessPolicy {
     public static String sha256(byte[] cert) {
         try {
             byte[] d = MessageDigest.getInstance("SHA-256").digest(cert);
-            StringBuilder b = new StringBuilder(d.length * 2);
+            StringBuilder b = new StringBuilder();
             for (byte x : d) b.append(String.format(Locale.ROOT, "%02x", x & 0xff));
             return b.toString();
         } catch (NoSuchAlgorithmException e) {

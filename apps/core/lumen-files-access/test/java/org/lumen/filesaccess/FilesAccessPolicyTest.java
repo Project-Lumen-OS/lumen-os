@@ -28,6 +28,8 @@ final class FilesAccessPolicyTest {
         assertThat(granted(PLAY, KEY)).isTrue();
         assertThat(granted(PLAY, KEY.toUpperCase())).isTrue();
         assertThat(granted("com.example.player", KEY)).isFalse();
+        assertThat(granted("com.example.player", "")).isFalse();                   // nor an app whose certificate nobody could read
+        assertThat(granted(PLAY, "")).isFalse();
     }
 
     @Test void neverWithAnotherCertificate() {
