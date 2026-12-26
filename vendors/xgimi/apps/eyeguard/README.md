@@ -72,7 +72,8 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   Switched on again (`StockSwitch.Edge`), the vendor starts `hd_server2` from that moment: PENDING (picture on) for
   30 s to start plus 12 s to run steadily, then the normal rules (not running = blank, fail closed).
 - Not armed = a blank episode (`Guard`): the cover goes on (`Cover`, `CoverActivity`: black, opaque, full screen,
-  Back swallowed, read back), every 60 s again, and a hidden cover (Home, another app) is put back within 2 s. The notice
+  Back swallowed, read back), every 60 s again, and a hidden cover (Home, another app) is put back within 2 s. A screensaver, which
+  Android keeps over every window, ends for the cover, and none starts while the cover or the window for a person is there. The notice
   stands on the cover in the same eye window, the text once (no dialog over it): BLANKED "human detection is not
   running: <reason> ... the picture was turned off" (the reason of the latest NOT_ARMED check in plain words,
   `BlankCause` -> `Notice.causeRes`: the projector did not answer, took too long to start, its control program
