@@ -4,7 +4,8 @@
 //                    JmgoFeaturesTest: each row of the light engine over a vendor that keeps what it is sent; JmgoPictureTest: the picture rows
 //                    over the TV service of the chip; JmgoLiveMenuTest: the finished menu over both, no row and no option is dead, and nothing is
 //                    said to be done that is not; FirstLightTest: the limit of the
-//                    light over a restart of the app; JmgoDreamLightTest: what a screensaver borrows of it; JmgoStartTest: the parts of the app, the display that goes off and on, the power key
+//                    light over a restart of the app; JmgoDreamLightTest: what a screensaver borrows of it; JmgoSensorsTest: the sensor card and the diagnostics;
+//                    JmgoStartTest: the parts of the app, the display that goes off and on, the power key
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
@@ -25,5 +26,5 @@ sourceSets["robolectricTest"].java.srcDirs(listOf("jmgo-shark", "jmgo-tv").map {
 val models = lumen.models()
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "lumen.models", models)
-    lumen.readsTree(this, "devices/kd11cn/hal")
+    lumen.readsTree(this, "devices/kd11cn/hal", "devices/kd11cn/sensors.tsv")
 }

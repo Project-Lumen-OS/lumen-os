@@ -7,6 +7,7 @@
 # DisplayClient has a second id for each call, for displayDevice 1, an LCoS unit (the actuator there is 470). The log of a
 # KD11CN says "displayDevice = 0", so its actuator is 208. The nodes behind the ids are in /sys/class/jmgo_dlp
 # (libjmgohw_m_generic.so). The light currents are one text, R<red>G<green>B<blue>C<white> (BaseDisplayPolicy.toBrightnessValueStr).
+# IIO.getVoltages has the name of the converter as its key and the channel as its one number; the answer is one number, 0 to 1023 for 0 to 3.3 V.
 # A row is added only with the stock caller named in the code that uses it.
 # client	method	id	wire
 Display	setEnable	205	putInt
@@ -18,3 +19,4 @@ Display	setFreeze	204	putInt
 Display	setFlip	202	putInt
 Display	getFlip	202	getInt
 Amp	setChannelSwitch	261	putInt
+IIO	getVoltages	530	getIntArray

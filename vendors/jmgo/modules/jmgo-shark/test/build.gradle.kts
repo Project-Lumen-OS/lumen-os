@@ -2,7 +2,7 @@
 // jmgo-shark host tests (docs/TESTING.md): ./gradlew :jmgo-shark:check
 //   test             JUnit 5 + Truth: DlpPowerTest (the stock sleep / wake light sequence, Turn off screen), SharkCallTest (the
 //                    allow list and wire codes = vendors/jmgo/hal-tables/shark), LightTableTest, DlpBrightnessTest (the light level, never
-//                    brighter than at the start), DlpFlipTest (the projection mode)
+//                    brighter than at the start), DlpFlipTest (the projection mode), DlpHeatTest (the temperatures)
 //   android          SharkHidl compiled against Android 14 (the hwbinder transport; no host test can reach a HAL)
 //   pitest           ./gradlew :jmgo-shark:pitest (mutation score of the plain classes)
 plugins {
@@ -35,6 +35,7 @@ tasks.test {
     lumen.fileProperty(this, "shark.functions", tables.resolve("functions.tsv"))
     lumen.fileProperty(this, "shark.transactions", tables.resolve("transactions.tsv"))
     lumen.fileProperty(this, "jmgo.light", lumen.root.resolve("devices/kd11cn/hal/light.tsv"))
+    lumen.fileProperty(this, "jmgo.heat", lumen.root.resolve("devices/kd11cn/hal/heat.tsv"))
 }
 
 pitest {

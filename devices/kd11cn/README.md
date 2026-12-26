@@ -103,7 +103,7 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   duty 230, sleep level 35) and lowers the laser when hot; Lumen writes no fan value until a unit shows what the fan does
   without hippo. This is why Lumen never makes the light brighter than it was at the start.
 - The one projector app on this model: `app/LumenProjector.layers` (what the app of every maker has,
-  `apps/LumenProjector` with seven of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`, `jmgo-tv`; manifest
+  `apps/LumenProjector` with eight of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`, `jmgo-tv`; manifest
   `app/LumenProjector.manifest.diff`: sharedUserId system as stock's hippo). It has the menu, the keys, the power menu with
   the sleep timer, the screensaver, the pairing of the remote and the DLP light of sleep and wake (`DlpLight`: light off at screen off under
   a wake lock, on 1000 ms after screen on; no real wake check, Lumen has no JMGO step that sends Android back to sleep).
@@ -119,10 +119,11 @@ property of the stock that says it. What goes to the hardware, all of it untried
 | Brightness | `LightCfg70`, ten levels, hippo `set(512)` -> `BaseDisplayPolicy.setBrightness`: the currents of the lasers as one text, call 201, in steps of 20 % | `DlpBrightness` with the table `hal/light.tsv`. Only downwards from the light that the projector had when Lumen started, and back. No row at level 1 |
 | Projection, Rear projection | `ProjectionModelCfg`, hippo `set(108)` -> `DlpDevicePolicy.setProjectionModelImpl`: freeze 204, flip 202, loudspeakers 261, freeze off | `DlpFlip`. The choice Auto follows the position sensor in the stock and is not offered |
 | Picture mode | hippo `set(14)` -> `JmGOTvSettingService.setPictureMode`: the mode, the text of a computer in Office, 100 ms later the motion compensation, which is one for all modes in the stock | `TvPicture.mode` with the table `hal/picture_modes.tsv`. Without performance and vivid-bright, which come with more current for the lasers. While Dolby Vision plays only its bright and its dark mode, as the stock |
-| Brightness, contrast, saturation, sharpness, colour temperature, motion compensation, colour space, the seven colours, gamma, HDR, local contrast, noise reduction | one setting of the TV service each (`vendors/jmgo/hal-tables/tvapi/keys.tsv`), which it keeps for every picture mode by itself | `TvPicture.set`, read back. Office has no sharpness, noise reduction, local contrast and motion compensation, as the stock |
+| Brightness, contrast, saturation, sharpness, colour temperature, motion compensation, colour space, the seven colours, gamma, HDR, local, dynamic and AI contrast, noise reduction, super resolution | one setting of the TV service each (`vendors/jmgo/hal-tables/tvapi/keys.tsv`), which it keeps for every picture mode by itself | `TvPicture.set`, read back. Office has no sharpness, noise reduction, local and dynamic contrast and motion compensation, as the stock. Super resolution is a switch: the stock hides two of its strengths (`AisrCfg`) |
 | Reset of the picture mode | hippo `set(1283)`: the settings of this mode, the screen of Dolby Vision, then the mode once more | `TvPicture.reset`, asked before |
 | Dolby Vision settings | `ScreenSizeCfg`, `ScreenGainCfg`: size and gain of the screen, always both | `TvPicture.screen`, there while Dolby Vision plays |
 | Turn off screen | the stock's power menu, `shut_light` -> hippo `set(120, 1)` -> `DlpDevicePolicy.setDlpPowerImpl`: light 205, actuator 208 | `DlpPower.dark` and `relight` |
+| Sensor card, Diagnostics | `TemperaturePolicy`: the voltages of the thermistors at the lasers and at the lens, call 530 | `DlpHeat` with the table `hal/heat.tsv`: the hottest laser on the card, all of them in the diagnostics. Lumen only looks: it dims nothing and writes no fan |
 
 Off for want of a proven limit or call, in short:
 
@@ -131,8 +132,8 @@ Off for want of a proven limit or call, in short:
 - Keystone: the warp tables of the calls 217 to 219 and 427 come out of the closed `libkeystone_impl`.
 - White balance: the stock writes the gains that the factory measured for each colour temperature at every start, and
   Lumen writes none. Whether the picture is warmer or colder for it has to be seen on a unit.
-- Dynamic contrast, AI contrast, super resolution: the calls are known, but the stock has three strengths where the row of
-  Lumen is a switch.
+- 3D: the stock switches the light off, changes the resolution and the light engine and lights again, with up to five tries. A try that
+  fails leaves the projector dark, so nobody starts it before one unit has shown each step.
 - HDMI: the picture of an input comes from the stock app MtkTvInput over the same TV service and the TV input HAL, and no app
   of Lumen has that session for this chip.
 - Sound modes and ARC: see above, neither is a setting of the TV service.

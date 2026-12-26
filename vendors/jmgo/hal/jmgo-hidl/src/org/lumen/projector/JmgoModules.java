@@ -4,11 +4,14 @@ package org.lumen.projector;
 import android.content.Context;
 
 import org.lumen.jmgo.power.DlpLight;
+import org.lumen.jmgo.shark.SharkHidl;
 import org.lumen.projector.dream.JmgoDreamLight;
 import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.host.CommonSteps;
 import org.lumen.projector.host.ModuleStep;
 import org.lumen.projector.host.ProjectorModules;
+import org.lumen.projector.light.JmgoHeat;
+import org.lumen.projector.panel.JmgoSensorReader;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.JmgoLampOff;
 import org.lumen.projector.power.JmgoSleep;
@@ -18,6 +21,7 @@ import org.lumen.projector.remote.JmgoRemoteHost;
 import org.lumen.projector.sys.AndroidBoot;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.remote.RemotePairing;
+import org.lumen.sensors.SensorPanel;
 
 import java.util.Arrays;
 import java.util.List;
@@ -44,6 +48,7 @@ final class JmgoModules implements ProjectorModules {
                 // after the power actions: what follows a screensaver is their sleep
                 ModuleStep.of("Screensaver", () -> Screensaver.install(app, JmgoDreamLight.of(app))),
                 ModuleStep.of("RemotePairing", () -> RemotePairing.install(app, new JmgoRemoteHost())),
+                ModuleStep.of("SensorPanel", () -> SensorPanel.install(app, new JmgoSensorReader(JmgoHeat.of(app, new SharkHidl()), DlpLight.get(app).thread(), r -> Ui.main().post(r)))),
                 CommonSteps.lumenCore(app));
     }
 

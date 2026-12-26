@@ -8,10 +8,12 @@ module    jmgo-shark
 module    jmgo-tv
 base      vendors/jmgo/hal/jmgo-hidl
 file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
-feature   overlay-host icon menu-requests placement power-key screensaver picture-modes
-# the data of the model: its menu, its picture modes and the currents of its light levels
+feature   overlay-host icon menu-requests placement power-key screensaver picture-modes diagnostics
+# the data of the model: its menu, its picture modes, the currents of its light levels, its thermistors and the rows of the sensor card
 menu      {device}/menu.json assets/lumen_menu/menu.json
 file      {device}/hal/light.tsv assets/lumen_jmgo/light.tsv
+file      {device}/hal/heat.tsv assets/lumen_jmgo/heat.tsv
+file      {device}/sensors.tsv assets/lumen_sensors/items.tsv
 file      {device}/hal/picture_modes.tsv assets/lumen_hal/picture_modes.tsv
 # sharedUserId system as stock's hippo, no component of a class this app lacks
 patch     devices/kd11cn/app/LumenProjector.manifest.diff

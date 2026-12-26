@@ -4,8 +4,8 @@ package org.lumen.jmgo.shark;
 /**
  * The allow list of the calls Lumen makes on JMGO's vendor HAL (shark): the only type {@link Shark} accepts. Each row
  * is a stock call of hippo's SharkClient by its client and method name, with the function id and wire of
- * vendors/jmgo/hal-tables/shark/functions.tsv (SharkCallTest keeps the two equal). Module 0 and an empty key for
- * every row, as stock on a DLP unit.
+ * vendors/jmgo/hal-tables/shark/functions.tsv (SharkCallTest keeps the two equal). Module 0 for every row, as stock on a DLP unit, and an
+ * empty key for all but the voltages.
  */
 public enum SharkCall {
     /** DisplayClient.setEnable: the DLP light on (1) or off (0); stock DlpDisplayPolicy.setEnable */
@@ -25,7 +25,9 @@ public enum SharkCall {
     /** DisplayClient.getFlip */
     DISPLAY_GET_FLIP("Display", "getFlip", 202, SharkWire.GET_INT),
     /** AmpClient.setChannelSwitch: left and right changed (1) under the ceiling; stock DlpDevicePolicy.setProjectionModelImpl */
-    AMP_SET_CHANNEL_SWITCH("Amp", "setChannelSwitch", 261, SharkWire.PUT_INT);
+    AMP_SET_CHANNEL_SWITCH("Amp", "setChannelSwitch", 261, SharkWire.PUT_INT),
+    /** IIOClient.getVoltages: what a converter of the board (the key) measures on a channel; stock TemperaturePolicy over JmGONodesHelper.getSarAdcLevelMux */
+    IIO_GET_VOLTAGES("IIO", "getVoltages", 530, SharkWire.GET_INT_ARRAY);
 
     /** module of every call (stock SharkClient: SharkClientNativeWrapper.putInt(0, id, null, v)) */
     public static final int MODULE = 0;

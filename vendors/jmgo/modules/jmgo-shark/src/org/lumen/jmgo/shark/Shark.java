@@ -19,6 +19,9 @@ public interface Shark {
     /** getString of a {@link SharkWire#GET_STRING} row. */
     String getText(SharkCall call) throws SharkException;
 
+    /** getIntArray of a {@link SharkWire#GET_INT_ARRAY} row: what {@code key} says for {@code what}. */
+    int[] getArray(SharkCall call, String key, int what) throws SharkException;
+
     /** The wire check every transport makes before it sends: a row goes only on its own wire. */
     static void require(SharkCall call, SharkWire wire) {
         if (call.wire != wire) {

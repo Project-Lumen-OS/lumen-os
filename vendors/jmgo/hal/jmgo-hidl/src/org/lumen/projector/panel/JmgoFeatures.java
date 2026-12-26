@@ -19,7 +19,10 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.diag.DiagnosticsRow;
+import org.lumen.projector.diag.JmgoDiagnostics;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.light.JmgoHeat;
 import org.lumen.projector.light.JmgoLight;
 import org.lumen.projector.power.JmgoLampOff;
 import org.lumen.projector.ui.ScreenReturnActivity;
@@ -45,7 +48,7 @@ public final class JmgoFeatures implements ProjectorFeatures {
     private static final Set<FeatureId> ROWS;
     static {
         EnumSet<FeatureId> rows = EnumSet.of(FeatureId.LAMP, FeatureId.LAMP_OFF, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.BLUETOOTH,
-                FeatureId.NETWORK, FeatureId.MIRRORING, FeatureId.SETTINGS_SYSTEM);
+                FeatureId.NETWORK, FeatureId.MIRRORING, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_DIAGNOSTICS);
         rows.addAll(JmgoPicture.ROWS);
         ROWS = Collections.unmodifiableSet(rows);
     }
@@ -58,6 +61,7 @@ public final class JmgoFeatures implements ProjectorFeatures {
     private final DlpBrightness light;
     private final DlpFlip flip;
     private final JmgoPicture picture;
+    private final DiagnosticsRow diagnostics;
 
     public JmgoFeatures(Context app) {
         this(app, new SharkHidl(), JmgoLight.get(app), new TvPicture(new TvBinder(), SystemClock::sleep, m -> Log.i(TAG, m)), DlpLight.get(app).thread(),
@@ -71,6 +75,7 @@ public final class JmgoFeatures implements ProjectorFeatures {
         this.main = main;
         this.light = light;
         picture = new JmgoPicture(tv);
+        diagnostics = new DiagnosticsRow(app, new JmgoDiagnostics(app, shark, JmgoHeat.of(app, shark), thread, main));
         flip = new DlpFlip(shark, SystemClock::sleep, SystemClock::elapsedRealtime, m -> Log.i(TAG, m));
     }
 
@@ -159,6 +164,7 @@ public final class JmgoFeatures implements ProjectorFeatures {
 
     /** Bluetooth, the network and the mirroring are tiles whose pages the menu opens itself. */
     @Override public boolean open(FeatureId screen, Runnable back) {
+        if (screen == FeatureId.SETTINGS_DIAGNOSTICS) return diagnostics.open(screen, back);
         if (screen != FeatureId.SETTINGS_SYSTEM) return false;
         if (!setupDone()) {
             Ui.toast(app, R.string.toast_setup_running);
