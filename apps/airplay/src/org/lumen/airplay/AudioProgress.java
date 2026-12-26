@@ -36,8 +36,8 @@ final class AudioProgress {
 
     /** The user pressed play or pause here; the phone follows. */
     void play(boolean on, long now) {
+        posMs = positionMs(now);
         playing = on;
-        if (!on) posMs = positionMs(now);
         at = now;
     }
 

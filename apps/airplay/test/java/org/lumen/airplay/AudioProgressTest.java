@@ -26,6 +26,19 @@ final class AudioProgressTest {
         assertThat(p.positionMs(T + 999_000)).isEqualTo(180_000);
     }
 
+    /** A pause stays where the music is, not where the phone last told it. */
+    @Test void aPauseStaysWhereTheMusicIs() {
+        tenSecondsIn();
+        p.play(false, T + 30_000);
+        assertThat(p.playing()).isFalse();
+        assertThat(p.positionMs(T + 30_000)).isEqualTo(40_000);
+        assertThat(p.positionMs(T + 90_000)).isEqualTo(40_000);
+        p.play(true, T + 90_000);
+        assertThat(p.positionMs(T + 95_000)).isEqualTo(45_000);
+        p.play(true, T + 95_000);                                // the key Play while it plays
+        assertThat(p.positionMs(T + 96_000)).isEqualTo(46_000);
+    }
+
     /** The clock of a phone has 32 bits and runs over in the middle of a piece. */
     @Test void theClockOfThePhoneRunsOver() {
         long start = 0xFFFFFFFFL - SECOND;

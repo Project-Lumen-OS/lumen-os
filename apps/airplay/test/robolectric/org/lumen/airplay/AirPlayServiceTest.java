@@ -335,9 +335,11 @@ public final class AirPlayServiceTest {
         AppProcess.run(5_000, 500);
         Session.keys.onPause();
         assertThat(Session.state.getState()).isEqualTo(PlaybackState.STATE_PAUSED);
+        assertThat(Session.state.getPosition()).isEqualTo(15_000);
         AppProcess.run(5_000, 500);
         Session.keys.onPlay();
         assertThat(Session.state.getState()).isEqualTo(PlaybackState.STATE_PLAYING);
+        assertThat(Session.state.getPosition()).isEqualTo(15_000);
         Native.phone.onProgress(44_100, 44_100, 44_100);         // what a phone sends around a pause
         AppProcess.run(400_000, 1_000);
         s.togglePlay(null);

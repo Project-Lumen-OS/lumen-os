@@ -1,0 +1,1 @@
+- Lumen AirPlay (Store): Pause on the remote of the projector stops the music where it is. The line of the music jumped back to the place that the phone had told last, often the start of the song, and Play while it played did the same. Checked by tests, not yet on a projector.
