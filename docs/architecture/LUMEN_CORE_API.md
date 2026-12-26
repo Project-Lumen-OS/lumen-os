@@ -535,7 +535,7 @@ parser clamps ranges (Tmin 0.00001..2, default 0.005).
   played), `bridge`, `file` (a user file of another shape), `hal` (sealed, the vendor did not rebuild: its next rebuild
   reads it; the holder is kept so the kill switch finds it). `info`: `value`, `tmin`, `files`, `held`, `busy`. `back`
   and the holder's stop, death or removal seal the stock floor back on Core's worker.
-- Families: installed by the MT9681 family (`org.lumen.projector.dv.DvBlackFamily`, wired by its App with the DV
+- Families: installed by the MT9681 family (`org.lumen.projector.modules.DvBlackFamily`, wired by its App with the DV
   screen size call) where the menu has the DV screen page and the bridge answers
   `dvstate`; no capability elsewhere. The row is in `dv-input` (beta, Stock by default).
 

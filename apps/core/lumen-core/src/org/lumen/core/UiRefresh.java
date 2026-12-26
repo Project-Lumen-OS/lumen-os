@@ -9,7 +9,7 @@ import java.util.Set;
 /**
  * The stock rule for the UI refresh rate, as plain Java (host-tested, UiRefreshTest). Android side:
  * {@link org.lumen.core.android.UiRefreshDriver}; the family that has the rule names the vendor's two properties
- * (its vendor layer, org.lumen.projector.refresh.UiRateFamily).
+ * (its vendor layer, org.lumen.projector.sys.UiRateFamily).
  *
  * What a stock with a 120 Hz UI does (read in the stock trees and on a live stock unit, 2026-12-17):
  * <ul>
