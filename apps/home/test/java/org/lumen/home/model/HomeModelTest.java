@@ -840,8 +840,6 @@ public final class HomeModelTest {
         assertWithMessage("apps page: first line, no scroll").that(Vitrina.gridOffset(0, 40, 6)).isEqualTo(0);
         assertWithMessage("apps page: the last line comes up")
                 .that(Vitrina.gridY(36, 6) - Vitrina.gridOffset(36, 40, 6) + Grid.DOCK_H < Grid.BOTTOM).isTrue();
-        assertWithMessage("consoles").that(Vitrina.console("PlayStation 5") && Vitrina.console("Xbox Series X") && Vitrina.console("PS5")).isTrue();
-        assertWithMessage("not consoles").that(!Vitrina.console("Apple TV") && !Vitrina.console(null) && !Vitrina.console("Upstairs")).isTrue();
     }
 
     /** Shelf heights (ShelfView.designHeight): eyebrow, title, season line, progress line, buttons. */

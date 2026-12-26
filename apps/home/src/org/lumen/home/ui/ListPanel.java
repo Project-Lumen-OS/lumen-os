@@ -342,6 +342,7 @@ public class ListPanel extends ViewGroup {
     /** Returns true if the key was used. BACK is left to the owner unless an item is picked up. */
     public boolean onKey(int keyCode, KeyEvent e) {
         if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
+        if (Keys.ok(keyCode)) return press(e);
         switch (keyCode) {
             case KeyEvent.KEYCODE_DPAD_UP: {
                 if (mPicked >= 0) {
@@ -372,25 +373,6 @@ public class ListPanel extends ViewGroup {
             case KeyEvent.KEYCODE_DPAD_LEFT:
             case KeyEvent.KEYCODE_DPAD_RIGHT:
                 return mFocus >= 0; // in the editor they move the cursor
-            case KeyEvent.KEYCODE_DPAD_CENTER:
-            case KeyEvent.KEYCODE_ENTER:
-            case KeyEvent.KEYCODE_NUMPAD_ENTER: {
-                if (mFocus < 0 || mFocus >= mItems.size()) return false; // editor: the EditText shows the IME
-                if (e.getRepeatCount() > 0) return true; // a held OK (the long press that opened us) never clicks
-                KeySound.click(this);
-                Item it = mItems.get(mFocus);
-                if (it.kind == REORDER) {
-                    if (mPicked >= 0) drop();
-                    else {
-                        mPicked = mFocus;
-                        mViews.get(mFocus).setPicked(true);
-                    }
-                    return true;
-                }
-                // a switch shows what its action stored (the owner fills the page again), never a flip of its own
-                if (it.action != null) it.action.run();
-                return true;
-            }
             case KeyEvent.KEYCODE_BACK:
                 if (mPicked >= 0) {
                     drop();
@@ -400,6 +382,25 @@ public class ListPanel extends ViewGroup {
             default:
                 return false;
         }
+    }
+
+    /** OK on the item with the focus. */
+    private boolean press(KeyEvent e) {
+        if (mFocus < 0 || mFocus >= mItems.size()) return false; // editor: the EditText shows the IME
+        if (e.getRepeatCount() > 0) return true; // a held OK (the long press that opened us) never clicks
+        KeySound.click(this);
+        Item it = mItems.get(mFocus);
+        if (it.kind == REORDER) {
+            if (mPicked >= 0) drop();
+            else {
+                mPicked = mFocus;
+                mViews.get(mFocus).setPicked(true);
+            }
+            return true;
+        }
+        // a switch shows what its action stored (the owner fills the page again), never a flip of its own
+        if (it.action != null) it.action.run();
+        return true;
     }
 
     private void movePicked(int dir) {

@@ -78,13 +78,6 @@ public final class Vitrina {
         return c;
     }
 
-    /** A device on an input that is a game console (its CEC name): the chip shows a gamepad, not the HDMI plug. */
-    public static boolean console(String device) {
-        if (device == null) return false;
-        String d = device.toLowerCase(java.util.Locale.ROOT);
-        return d.contains("playstation") || d.contains("xbox") || d.contains("nintendo") || d.matches(".*\\bps[345]\\b.*");
-    }
-
     /** Items of a sliding row fully on screen: from the margin to the right safe edge. */
     public static int visible(int itemW, int gap) {
         return Math.max(1, (Grid.W - Grid.SAFE_Y - Grid.MARGIN + gap) / (itemW + gap));

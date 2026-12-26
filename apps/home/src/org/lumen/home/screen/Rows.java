@@ -166,7 +166,8 @@ public final class Rows {
             return t;
         }
         t.setTitle(k.title, k.meta);
-        int icon = Vitrina.console(k.meta) ? org.lumen.icons.R.drawable.lumen_ic_gamepad
+        // a console is what the HDMI app calls one (lumen-hdmiports GameDevice), whatever name the user gave the input
+        int icon = k.icon == R.drawable.ic_gamepad ? org.lumen.icons.R.drawable.lumen_ic_gamepad
                 : k.icon == 0 || k.icon == R.drawable.ic_hdmi ? org.lumen.icons.R.drawable.lumen_ic_hdmi : k.icon;
         t.setIcon(mContext.getDrawable(icon).mutate());
         t.setOff(off(k));

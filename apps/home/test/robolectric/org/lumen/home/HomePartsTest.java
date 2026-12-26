@@ -4,10 +4,15 @@ package org.lumen.home;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import android.graphics.Bitmap;
+import android.graphics.drawable.ColorDrawable;
+import android.graphics.drawable.Drawable;
 import android.media.tv.TvContract;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.KeyEvent;
+
+import java.util.Map;
 
 import org.junit.After;
 import org.junit.Before;
@@ -15,12 +20,17 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
+import org.lumen.ui.LumenTheme;
+import org.lumen.ui.ThemeMode;
 import org.lumen.ui.theme.Theme.Motion;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.util.ReflectionHelpers;
 
 /** What the walks (HomeWalkTest) do not reach: keys that are held or taken away, a hero that turns by itself, a list that Android does not change. */
 @RunWith(RobolectricTestRunner.class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = App.class, qualifiers = "w1920dp-h1080dp-mdpi", shadows = {NamedResources.class, NoVirtualDevices.class, HomeOnScreen.Clicks.class})
 public final class HomePartsTest {
     private HomeOnScreen home;
@@ -73,16 +83,53 @@ public final class HomePartsTest {
         assertThat(home.dump().get("lumen.panel")).startsWith("open=false");
     }
 
-    /** The hero turns by itself, but not under somebody's hands: on its buttons, or just after a key. */
+    /** The hero turns by itself, but not under somebody's hands: on its buttons, under a panel, or just after a key. */
     @Test public void whenTheHeroTurns() throws Exception {
         home.apps(9).films(3).open();
         String first = home.dump().get("lumen.words");
         home.press("up").pass(20_000);
         assertWithMessage("its buttons have the focus").that(home.dump().get("lumen.words")).isEqualTo(first);
-        home.press("down").pass(5_000);
+        home.press("down menu").pass(20_000);
+        assertWithMessage("a panel").that(home.dump().get("lumen.words")).startsWith(first.substring(0, first.length() - 1));
+        home.press("back").pass(5_000);
         assertWithMessage("just after a key").that(home.dump().get("lumen.words")).isEqualTo(first);
         home.pass(8_000);
         assertWithMessage("nobody does anything").that(home.dump().get("lumen.words")).isNotEqualTo(first);
+    }
+
+    /** A of a gamepad is OK everywhere, in the side panel too. */
+    @Test public void aGamepad() {
+        home.apps(3).open().press("menu");
+        home.key(KeyEvent.KEYCODE_BUTTON_A, 0);
+        home.pass(1_000);
+        assertThat(home.dump().get("lumen.panel")).startsWith("open=false");
+        assertThat(String.join(" ", home.outside())).contains("org.test.app01/.Main");
+    }
+
+    /** What a console is says the HDMI app, not the name that the user gave the input. */
+    @Test public void aConsoleWithANameOfTheUser() {
+        Drawable pad = new ColorDrawable(), plug = new ColorDrawable();
+        NamedResources.picture("lumen_ic_gamepad", () -> pad);
+        NamedResources.picture("lumen_ic_hdmi", () -> plug);
+        home.app.prefs().putMap(Prefs.K_INPUT_LABELS, Map.of("org.lumen.tvinput/.HdmiInputService/HW2", "Living room", "org.lumen.tvinput/.HdmiInputService/HW1", "PlayStation shelf"));
+        home.apps(1).open();
+        assertThat(home.dump().get("lumen.chips")).contains("HDMI 1 (ARC)|PlayStation shelf|on;HDMI 2|Living room|on");
+        assertThat((Drawable) ReflectionHelpers.getField(home.tile("HDMI 2"), "mIcon")).isSameInstanceAs(pad);
+        assertThat((Drawable) ReflectionHelpers.getField(home.tile("HDMI 1 (ARC)"), "mIcon")).isSameInstanceAs(plug);
+    }
+
+    /** The face of a folder is a picture that Home draws itself: it changes with the theme, on the dock and on the page All apps. */
+    @Test public void aFolderTakesTheColoursOfTheTheme() {
+        home.apps(3).open().press("menu @app:folder @pick:new @name:0");
+        for (String page : new String[] {"", "down right right right ok"}) {
+            if (!page.isEmpty()) home.press(page);
+            for (ThemeMode mode : new ThemeMode[] {ThemeMode.DARK, ThemeMode.LIGHT}) {
+                LumenTheme.setMode(home.app, mode);
+                home.pass(1_000);
+                Bitmap face = ReflectionHelpers.getField(home.tile("folder_video"), "mBitmap");
+                assertWithMessage("%s %s", page, mode).that(face.getPixel(1, 1)).isEqualTo((mode == ThemeMode.DARK ? LumenTheme.DARK : LumenTheme.LIGHT).surface);
+            }
+        }
     }
 
     /** Android has not taken a deleted card out of its list: it stays away from Home all the same, whatever is loaded anew. */

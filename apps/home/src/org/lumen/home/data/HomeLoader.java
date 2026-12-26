@@ -194,7 +194,7 @@ public final class HomeLoader {
         for (Card k : InputSource.inputs(c, p.map(Prefs.K_INPUT_LABELS))) {
             // the port's name over the device's or the state's word (the one wording, lumen-hdmiports)
             PortChip.lines(k, state -> HdmiPorts.words(c, state));
-            k.icon = R.drawable.ic_hdmi;
+            if (k.icon != R.drawable.ic_gamepad) k.icon = R.drawable.ic_hdmi;
             d.inputs.add(k);
         }
         if (MirrorReceiver.offered(c)) {

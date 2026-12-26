@@ -287,7 +287,9 @@ public class HomeActivity extends Activity {
         }
         if (plain()) return super.dispatchKeyEvent(e);
         if (e.getAction() == KeyEvent.ACTION_DOWN) mHero.input();
-        return mKeys.key(e) || super.dispatchKeyEvent(e);
+        boolean taken = mKeys.key(e) || super.dispatchKeyEvent(e);
+        if (e.getAction() == KeyEvent.ACTION_UP) mHero.schedule();     // the key may have closed what held the hero still
+        return taken;
     }
 
     // ------------------------------------------------------------------ putting it together
@@ -431,6 +433,7 @@ public class HomeActivity extends Activity {
         mHero.restyle();
         mCorner.restyle();
         mBigClock.restyle();
+        mTiles.restyle();
         mRows.restyle();
         mApps.restyle();
         mPanel.restyle();
@@ -679,7 +682,7 @@ public class HomeActivity extends Activity {
         int focus = 0;
         for (Card k : inputs) {
             if (k.showing) focus = l.size();
-            l.add(new SourceMenu.Entry(k.icon != 0 ? k.icon : R.drawable.ic_hdmi, k.title, k.meta, k.showing, false, () -> openInput(k)));
+            l.add(new SourceMenu.Entry(k.kind == Card.INPUT || k.icon == 0 ? R.drawable.ic_hdmi : k.icon, k.title, k.meta, k.showing, false, () -> openInput(k)));
         }
         if (focus == 0 && l.size() > 1) focus = 1;
         // sources only (tester report 2026-12-09): the projector settings are the remote's menu key and Home's

@@ -16,6 +16,8 @@ import org.lumen.home.ui.Theme;
 import org.lumen.home.ui.TileView;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
 
 /** Makes the tiles of the start page and loads their pictures: an app or a folder of the dock and of the Apps page, a card of the Continue row. */
 public final class Tiles {
@@ -23,6 +25,8 @@ public final class Tiles {
     private final App mApp;
     private final ContinueText.Words mWords;
     private final ArrayList<ImageLoader.Request> mWaiting = new ArrayList<>();
+    /** The folders on screen with their apps: their faces are drawn in the colours of the theme. */
+    private final HashMap<TileView, List<Card>> mFolders = new HashMap<>();
 
     public Tiles(Context c, App app) {
         mContext = c;
@@ -30,18 +34,32 @@ public final class Tiles {
         mWords = HomeLoader.words(c.getResources());
     }
 
-    /** The pictures that have not come yet belong to tiles that are about to go. */
+    /** The tiles are about to go, and pictures that have not come yet with them. */
     public void forget() {
         for (ImageLoader.Request r : mWaiting) r.cancel();
         mWaiting.clear();
+        mFolders.clear();
+    }
+
+    /** The theme changed. */
+    public void restyle() {
+        mFolders.forEach(this::face);
+    }
+
+    private void face(TileView t, List<Card> apps) {
+        FolderFace.bind(t, apps, mApp.images(), mWaiting);
     }
 
     /** An app or a folder of {@code d}. */
     TileView app(Card k, HomeData d) {
         TileView t = new TileView(mContext, TileView.DOCK);
         t.setTitle(k.title, null);
-        if (k.kind == Card.FOLDER) FolderFace.bind(t, d.members(k), mApp.images(), mWaiting);
-        else picture(t, k.image, ImageLoader.KIND_BANNER, k);
+        if (k.kind == Card.FOLDER) {
+            mFolders.put(t, d.members(k));
+            face(t, d.members(k));
+        } else {
+            picture(t, k.image, ImageLoader.KIND_BANNER, k);
+        }
         return t;
     }
 

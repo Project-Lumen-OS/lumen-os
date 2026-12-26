@@ -15,6 +15,7 @@ import android.view.inputmethod.InputMethodManager;
 import android.view.inputmethod.InputMethodSubtype;
 
 import org.lumen.home.R;
+import org.lumen.home.ui.Keys;
 import org.lumen.home.ui.Theme;
 import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Theme.Stroke;
@@ -330,7 +331,7 @@ final class TvKeyboard extends View {
                 mL.onKbBackspace();
                 return true;
             default:
-                if (!(code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER || code == KeyEvent.KEYCODE_NUMPAD_ENTER || code == KeyEvent.KEYCODE_BUTTON_A)) return false;
+                if (!Keys.ok(code)) return false;
                 Key k = mRows.get(mRow).get(mCol);
                 if (e.getRepeatCount() > 0 && k.type != T_BKSP && k.type != T_TEXT) return true;
                 press(k);

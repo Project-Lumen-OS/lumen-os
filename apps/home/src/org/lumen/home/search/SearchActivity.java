@@ -43,6 +43,7 @@ import org.lumen.home.data.HomeLoader;
 import org.lumen.home.img.ArtUrl;
 import org.lumen.home.img.ImageLoader;
 import org.lumen.home.ui.FieldView;
+import org.lumen.home.ui.Keys;
 import org.lumen.home.ui.RowView;
 import org.lumen.home.ui.Theme;
 import org.lumen.home.ui.TileView;
@@ -707,11 +708,6 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
 
     // ------------------------------------------------------------------ keys
 
-    private static boolean isOk(int k) {
-        return k == KeyEvent.KEYCODE_DPAD_CENTER || k == KeyEvent.KEYCODE_ENTER || k == KeyEvent.KEYCODE_NUMPAD_ENTER
-                || k == KeyEvent.KEYCODE_BUTTON_A;
-    }
-
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
         int k = e.getKeyCode();
@@ -728,13 +724,13 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
             else if (!down) finish();
             return true;
         }
-        if (mZone == Z_FIELD && !isOk(k) && k != KeyEvent.KEYCODE_DPAD_UP && k != KeyEvent.KEYCODE_DPAD_DOWN
+        if (mZone == Z_FIELD && !Keys.ok(k) && k != KeyEvent.KEYCODE_DPAD_UP && k != KeyEvent.KEYCODE_DPAD_DOWN
                 && !(k == KeyEvent.KEYCODE_DPAD_LEFT && mField.getSelectionStart() == 0 && mVoiceOk)) {
             return super.dispatchKeyEvent(e);
         }
         if (!down) {
-            if (isOk(k)) ok();
-            return isOk(k) || k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN
+            if (Keys.ok(k)) ok();
+            return Keys.ok(k) || k == KeyEvent.KEYCODE_DPAD_UP || k == KeyEvent.KEYCODE_DPAD_DOWN
                     || k == KeyEvent.KEYCODE_DPAD_LEFT || k == KeyEvent.KEYCODE_DPAD_RIGHT || super.dispatchKeyEvent(e);
         }
         switch (k) {
@@ -763,7 +759,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
                 return true;
             }
             default:
-                return isOk(k) || super.dispatchKeyEvent(e);
+                return Keys.ok(k) || super.dispatchKeyEvent(e);
         }
     }
 

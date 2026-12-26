@@ -11,6 +11,7 @@ import org.lumen.home.model.FocusMap;
 import org.lumen.home.model.KeyPress;
 import org.lumen.home.ui.ContextPanel;
 import org.lumen.home.ui.DetailsView;
+import org.lumen.home.ui.Keys;
 import org.lumen.home.ui.SourceMenu;
 import org.lumen.home.ui.Theme;
 import org.lumen.ui.KeySound;
@@ -91,14 +92,14 @@ public final class HomeKeys {
                 return mPanel.onKey(code, e);
             case KeyPress.DETAILS:
                 if (down && (dir == FocusMap.LEFT || dir == FocusMap.RIGHT)) mDetails.key(dir == FocusMap.RIGHT);
-                else if (!down && ok(code)) {
+                else if (!down && Keys.ok(code)) {
                     KeySound.click(mWindow);
                     mDetails.act();
                 } else if (!down && dir == FocusMap.BACK) mDetails.close();
                 return true;
             case KeyPress.SOURCE:
                 if (down && (dir == FocusMap.UP || dir == FocusMap.DOWN)) mSources.key(dir == FocusMap.UP ? 0 : 1);
-                else if (!down && ok(code)) {
+                else if (!down && Keys.ok(code)) {
                     KeySound.click(mWindow);
                     mSources.pick();
                 } else if (!down && (dir == FocusMap.BACK || dir == FocusMap.LEFT)) mSources.close();
@@ -115,12 +116,12 @@ public final class HomeKeys {
     private boolean mine(KeyEvent e, int code, boolean down) {
         if (down && e.getRepeatCount() == 0) {
             mPress.down(code, e.getDownTime(), layer());
-            if (ok(code)) mOks++;
+            if (Keys.ok(code)) mOks++;
             return true;
         }
         if (down) return mPress.held(code, e.getDownTime());   // else held since another window
         if (mPress.upActs(code, e.getDownTime(), layer())) return true;
-        if (ok(code)) release();
+        if (Keys.ok(code)) release();
         return false;
     }
 
@@ -129,7 +130,7 @@ public final class HomeKeys {
             if (!down) mPage.sources();
             return true;
         }
-        if (ok(code)) {
+        if (Keys.ok(code)) {
             if (down && e.getRepeatCount() == 0) {
                 mOkDown = true;
                 mOkHeld = false;
@@ -180,14 +181,9 @@ public final class HomeKeys {
 
     // ------------------------------------------------------------------ which key is what
 
-    /** OK of a remote, Enter of a keyboard, A of a gamepad. */
-    public static boolean ok(int key) {
-        return KeySound.isOk(key) || key == KeyEvent.KEYCODE_BUTTON_A;
-    }
-
     /** Keys that act when they come up: their release needs a press that this window saw. */
     private static boolean actsOnRelease(int key) {
-        return ok(key) || key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_ESCAPE || key == KeyEvent.KEYCODE_MENU
+        return Keys.ok(key) || key == KeyEvent.KEYCODE_BACK || key == KeyEvent.KEYCODE_ESCAPE || key == KeyEvent.KEYCODE_MENU
                 || key == KeyEvent.KEYCODE_TV_INPUT;
     }
 
