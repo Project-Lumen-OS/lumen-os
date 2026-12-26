@@ -142,7 +142,7 @@
     "eye.elder_color": {"options": ["off", "low", "medium", "high"], "ordered": true},
     "settings.colour_vision": {"options": ["off", "gray", "red_green", "green_red", "blue_yellow"]},
     "picture.dynamic_contrast": {},
-    "settings.screensaver": {"note": "Lumen: the rows of the app's own screensaver module (core dream): the switch, the light level while it runs, when its standby comes, the photos. Where the app has it, all rows of the screensaver stand in a group of their own"},
+    "settings.screensaver": {"note": "Lumen: the rows of the screensaver part of the app (apps/LumenProjector/parts/screensaver): the switch, the light level while it runs, when its standby comes, the photos. Where the app has it, all rows of the screensaver stand in a group of their own"},
     "settings.screensaver_light": {"options": ["lowest", "low", "unchanged"], "ordered": true},
     "settings.screensaver_standby": {"options": ["m60", "m240", "m480", "m720", "m1440"], "ordered": true},
     "settings.screensaver_photos": {},

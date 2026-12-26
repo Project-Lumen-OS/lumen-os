@@ -15,6 +15,7 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
 import org.lumen.projector.battery.Battery;
 import org.lumen.projector.cec.CecPolicy;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 
@@ -115,6 +116,7 @@ public final class LampStandby {
         QuietSession.install(app);
         QuietSession.begin();
         try { WakeCurtain.onScreenOff(app); } catch (Throwable t) { Log.w(TAG, "curtain: " + t); }   // black now
+        Screensaver.end("standby");                                 // the level of the user back under the black, before the lamp goes off
         showCatcher(app);
         Lamp.off("standby", on -> {
             if (!StandbyState.isActive()) return;

@@ -40,6 +40,7 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | `setup-bridge` | what Lumen Setup may ask | a subclass of `SetupBridge` | |
 | `remote-host` | the pairing of the remote | | `power-key`, `setup-bridge` |
 | `voice` | the host of the voice assistant | `KeyActions` | |
+| `screensaver` | the idle time, the clock, the light while a screensaver runs, the sleep after it, and its rows of the menu | `ScreensaverLight`, `SleepPath` | `power-key` |
 
 ## A projector of another maker
 

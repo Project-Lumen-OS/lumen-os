@@ -50,6 +50,8 @@ public final class ScreensaverDreamsTest {
 
     private boolean manager = true;
     private final Context app = new ContextWrapper(RuntimeEnvironment.getApplication()) {
+        @Override public String getPackageName() { return "org.lumen.projector"; }
+
         @Override public Object getSystemService(String name) {
             if (!name.equals("dream")) return super.getSystemService(name);
             return manager ? ReflectionHelpers.callConstructor(DreamManager.class, ClassParameter.from(Context.class, getBaseContext())) : null;

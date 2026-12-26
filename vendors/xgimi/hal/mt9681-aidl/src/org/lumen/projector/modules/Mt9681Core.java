@@ -10,9 +10,18 @@ import org.lumen.aipq.BlackFrame;
 import org.lumen.core.CoreCalls;
 import org.lumen.core.LightGovernor;
 import org.lumen.core.android.LumenCore;
+import org.lumen.menu.FeatureId;
+import org.lumen.menu.IrisRule;
 import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.projector.dream.GovernedLight;
+import org.lumen.projector.dream.Screensaver;
+import org.lumen.projector.hal.PictureGmpf;
+import org.lumen.projector.model.StockLight;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.MenuHost;
+import org.lumen.projector.panel.MenuTokens;
+import org.lumen.projector.picture.PicturePageHal;
+import org.lumen.projector.picture.PicturePageSequences;
 import org.lumen.projector.power.Mt9681LampOff;
 
 import java.io.BufferedReader;
@@ -58,6 +67,10 @@ public final class Mt9681Core {
                     @Override public void owe(String kind, boolean held) { SystemProperties.set(mark(kind), held ? "1" : "0"); }
                 });
         CoreLight.governedBy(light);
+        PictureGmpf vendor = new PictureGmpf();
+        // a model whose light calls nobody has read has no light row, and its light stays as it is
+        Screensaver.install(app, StockLight.has(Unit.model(), FeatureId.LAMP)
+                ? new GovernedLight(app, light, MenuHost.halThread(), () -> screensaverStays(vendor)) : null);
         LumenCore.lightThread(MenuHost.halThread(), firstStartOfBoot());
         RuntimeLight.install(hal, new RuntimeLight.Mark() {
             @Override public String get() { return SystemProperties.get(DYNAMIC_LIGHT_DBLE, ""); }
@@ -95,6 +108,21 @@ public final class Mt9681Core {
         new Timer("LumenModuleCaps", true).schedule(new TimerTask() {
             @Override public void run() { caps.tick(); }
         }, 1000L, 1000L);
+    }
+
+    /**
+     * Why a screensaver leaves the light as it is, null when it may lower it. The Boost and the vendor's dynamic black drive the lasers by
+     * themselves, and the dynamic black is stored by the vendor, so nobody takes it off for this. With the dynamic iris and at the small stops
+     * the vendor holds a level of its own (the stock refuses the light row there, IrisRule), and the call that gives the user's level back
+     * would leave another light than before.
+     */
+    static String screensaverStays(PictureGmpf g) throws Exception {
+        String model = Unit.model();
+        if (!g.screenOn()) return "it is off";
+        if (StockLight.boost(model) && g.lensDispMode() == PicturePageHal.LENS_DISP_BOOST) return "Boost is on";
+        if (StockLight.has(model, FeatureId.PICTURE_DYNAMIC_BLACK) && PicturePageSequences.dynamicBlackOn(g.dynamicBlack())) return "the dynamic black is on";
+        boolean held = StockLight.has(model, FeatureId.PICTURE_IRIS) && IrisRule.heldNote(MenuTokens.irisToken(g.irisLevel())) != null;
+        return held ? "the iris holds it" : null;
     }
 
     /** The RAM mark of what a module holds: off (Turn off light on black frames) or dimmed (Dynamic laser). */

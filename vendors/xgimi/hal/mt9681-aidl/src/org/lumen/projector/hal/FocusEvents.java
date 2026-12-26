@@ -10,6 +10,7 @@ import org.lumen.projector.AfCardOverlay;
 import org.lumen.projector.AfTipsOverlay;
 import org.lumen.projector.Mt9681AfCardHost;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.wallcolor.WallColor;
 
@@ -71,6 +72,7 @@ public final class FocusEvents {
     public static void onEvent(int type, String value) {
         if (WallColor.onFocusEvent(type, value)) return;
         MAIN.post(() -> {
+            Screensaver.onFocusEvent(type);
             try {
                 if (AkOverlay.onFocusEvent(type, value)) return;
             } catch (Throwable t) {

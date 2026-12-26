@@ -317,7 +317,7 @@ final class ModuleScreens implements ValueSource {
         java.util.List<String> opts = ScreensaverDreams.options(c);
         b.options(FeatureId.SETTINGS_SCREENSAVER_SHOW, opts);
         for (String t : opts) {
-            CharSequence l = ScreensaverDreams.label(c, ScreensaverShow.dream(t));
+            CharSequence l = ScreensaverDreams.label(c, ScreensaverShow.dream(t, c.getPackageName()));
             if (l != null) b.label(FeatureId.SETTINGS_SCREENSAVER_SHOW, t, l.toString());
         }
     }

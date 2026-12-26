@@ -52,6 +52,32 @@ jmgo = "kd11cn"
 
 # ---------------------------------------------------------------- since the betas of 25 December
 [[note]]
+id = "screensaver-everywhere"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura"
+from = "screensaver-everywhere-1226.md"
+en = "The screensaver comes by itself now, lowers the light and lets the projector sleep after it. All settings, General has its switch, its light, its time and a clock."
+ru = "Заставка теперь включается сама, убавляет яркость, а потом проектор засыпает. В разделе «Все настройки», «Общие» есть её выключатель, яркость, время и часы."
+short = ["Screensaver with its own light and a clock.", "Заставка со своей яркостью и часами."]
+
+[[note]]
+id = "screensaver-dangbei"
+day = "2026-12-26"
+for = "dangbei"
+from = "screensaver-everywhere-1226.md"
+en = "The screensaver comes by itself now and lets the projector sleep after it. All settings, General has its switch, its time and a clock."
+ru = "Заставка теперь включается сама, а потом проектор засыпает. В разделе «Все настройки», «Общие» есть её выключатель, время и часы."
+short = ["Screensaver with a clock.", "Заставка с часами."]
+
+[[note]]
+id = "music-goes-on"
+day = "2026-12-26"
+for = "z9x hb rs20 t10"
+from = "screensaver-everywhere-1226.md"
+en = "With the screensaver switched off, the projector no longer falls asleep while music plays."
+ru = "Если заставка выключена, проектор больше не засыпает, пока играет музыка."
+
+[[note]]
 id = "hdmi-mode-kept"
 day = "2026-12-26"
 for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10"

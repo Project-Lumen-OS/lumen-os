@@ -12,6 +12,7 @@ import org.lumen.menu.GearPress;
 import org.lumen.menu.LampOff;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.projector.cec.HdmiWake;
+import org.lumen.projector.dream.DreamSettings;
 import org.lumen.projector.eye.EyeCardActivity;
 import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.geometry.FocusPanel;
@@ -79,6 +80,9 @@ public final class Mt9681Keys implements KeyActions {
     private static void card(Context c, EyeCover.Front front, GearPress.Press press) {
         if (press != GearPress.Press.NONE && front == EyeCover.Front.COVER) EyeCardActivity.toggle(c);
     }
+
+    /** The user's own switch: Android's stays on (dream.IdleOwner). */
+    @Override public boolean screensaver(Context c) { return DreamSettings.isEnabled(c); }
 
     @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep, boolean setupDone) { MicKey.key(c, ev, beganAsleep, setupDone); }
 

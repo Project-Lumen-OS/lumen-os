@@ -9,6 +9,7 @@ import android.util.Log;
 import android.view.KeyEvent;
 
 import org.lumen.projector.Hal;
+import org.lumen.projector.dream.Screensaver;
 
 /**
  * The events of the power module on the families with a wake curtain ({@link CurtainSleep}): the display on and off, the
@@ -79,13 +80,12 @@ public final class PowerUi {
     }
 
     /** Auto keystone and autofocus of the vendor: they need the light and a free picture. */
-    static boolean needsLight(int type) {
-        return type >= 105 && type <= 118 || type == 120 || type >= 333 && type <= 335 || type == 1003 || type == 1004;
-    }
+    static boolean needsLight(int type) { return Screensaver.needsLight(type); }
 
     private static void onFocusEvent(int type, String value) {
         part("focus event " + type, () -> {
             if (sPath.standbyEvent(type)) return;
+            Screensaver.onFocusEvent(type);
             if (needsLight(type) && PowerActions.interactive(sApp)) somebodyIsThere("focus event " + type);
         });
     }

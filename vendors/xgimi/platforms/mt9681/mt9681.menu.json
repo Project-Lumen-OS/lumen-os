@@ -25,8 +25,7 @@
     "picture.pro.reset": "a row of picture.pro, off with its page: picture.reset takes the professional settings along",
     "sound.eq": {"state": "adapter", "why": "no equalizer in the X50 port"},
     "settings.diagnostics": {"state": "adapter", "why": "the diagnostics text of Z9X, HB and Play 6 is their HalController readout: the X50 adapter has no such reader yet, and its sensors and signal readouts are on the For developers page already"},
-    "game.auto_console game.hfr_consoles game.input_console": {"state": "adapter", "why": "the console recognition of core game/GameHold is not in the app of the MT9681 models: their own firmware starts the game mode by the signal"},
-    "settings.screensaver settings.screensaver_light settings.screensaver_standby settings.screensaver_photos": {"state": "adapter", "why": "the screensaver module (core dream) is not in the app of the MT9681 models: Android's own screensaver, its stock rows stand in Display and menu"}
+    "game.auto_console game.hfr_consoles game.input_console": {"state": "adapter", "why": "the console recognition of core game/GameHold is not in the app of the MT9681 models: their own firmware starts the game mode by the signal"}
   },
   "hints": {"picture.dynamic_black": "dynamic_black"},
   "keys": {"eye_gear_short": null},

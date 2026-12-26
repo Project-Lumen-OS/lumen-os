@@ -29,7 +29,7 @@ import org.lumen.ui.theme.Ui;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * MODULE "screensaver" (v6.2). The clock + date of {@link ClockDream}, drawn on Canvas (no XML,
+ * The clock + date of {@link ClockDream}, drawn on Canvas (no XML,
  * no AndroidX, no bitmaps, no bundled fonts).
  *
  * Cost budget (DREAM_SPEC section 5): the strings are rebuilt once a minute (and on a time /

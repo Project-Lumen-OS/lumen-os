@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The screensavers of the projector app. Android stores the names of both services in the settings of a projector: they never change -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <application>
+        <!-- The clock. BIND_DREAM_SERVICE is required by DreamManagerService.validateDream (targetSdk >= 21); exported so
+             system_server can bind it. Runs in the persistent process. The TV settings list it as "Clock" -->
+        <service
+            android:name="org.lumen.projector.dream.ClockDream"
+            android:directBootAware="false"
+            android:exported="true"
+            android:label="@string/dream_label"
+            android:permission="android.permission.BIND_DREAM_SERVICE">
+            <intent-filter>
+                <action android:name="android.service.dreams.DreamService" />
+                <category android:name="android.intent.category.DEFAULT" />
+            </intent-filter>
+            <meta-data
+                android:name="android.service.dream"
+                android:resource="@xml/dream_clock" />
+        </service>
+        <!-- The black stand-in while the user has the screensaver off (dream.IdleOwner): it leads to the sleep at once. No DreamService
+             intent-filter, so the TV settings do not list it; DreamManagerService binds it by component -->
+        <service
+            android:name="org.lumen.projector.dream.StandbyIdleDream"
+            android:directBootAware="false"
+            android:exported="true"
+            android:permission="android.permission.BIND_DREAM_SERVICE" />
+    </application>
+</manifest>

@@ -29,6 +29,8 @@ import org.lumen.projector.cec.CecPolicy;
 import org.lumen.projector.cec.CecVendorWake;
 import org.lumen.projector.cec.Play6CecWake;
 import org.lumen.projector.diag.Probe;
+import org.lumen.projector.dream.LoanedLight;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.host.CommonSteps;
 import org.lumen.projector.host.ModuleStep;
@@ -72,7 +74,7 @@ import java.util.List;
  * then 2 s more. There is no limit: a handshake that never ends keeps the gate closed, and the log says so every 30 s. Until
  * then the Hal facade refuses every call.
  *
- * <p>Before the gate only what needs no vendor: the power key, the microphone key, the phone's remote, Lumen Core. Behind it the
+ * <p>Before the gate only what needs no vendor: the power key, the microphone key, the screensaver, the phone's remote, Lumen Core. Behind it the
  * parts that hook into the connection, then the connection itself (the focus listener 298 / 306 and the power listener 235 / 242
  * first, power/UiReady17 with 307(17) last, so that the events of the autofocus that 17 starts are heard), then what needs
  * Android: the step after a boot, the remote, the end of an interrupted first setup, names and volume, once.
@@ -124,6 +126,8 @@ public final class Play6Modules implements ProjectorModules {
         Hal.worker().post(() -> ModuleStep.run("provisioning", () -> provisionIfNoSetup(app)));
         // the power key, the sleep timer, the wake curtain and the display
         Ui.main().post(() -> Play6Sleep.install(app));
+        // the idle time is ours, so it needs no vendor; the light waits for the connection
+        ModuleStep.run("Screensaver", () -> Screensaver.install(app, new LoanedLight(app)));
         app.listenToScreen();
         // the microphone key opens the search before the gate too
         ModuleStep.run("Assistant", () -> Assistant.install(app, new AssistantHost(true)));

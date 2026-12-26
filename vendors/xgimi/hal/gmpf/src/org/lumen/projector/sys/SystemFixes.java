@@ -63,9 +63,8 @@ public final class SystemFixes {
             try { watchRestrictedNetworking(app); } catch (Throwable t) { Log.w(TAG, "restricted observer: " + t); }
             try { reenableSoundEffectsOnce(app); } catch (Throwable t) { Log.w(TAG, "sound effects: " + t); }
         });
-        // ===== v6.2 module "screensaver": one-shot defaults (1.0.1: Lumen Home's sky while none or only an
-        // earlier default was chosen; untouched 24 h sleep_timeout -> 4 h). Runs on thread "lumen-lamp". =====
-        try { org.lumen.projector.dream.DreamSettings.applyDefaultsOnce(app); } catch (Throwable t) { Log.w(TAG, "dream defaults: " + t); }
+        // which screensaver earlier images left as the default, once; on its own thread
+        try { org.lumen.projector.dream.DreamDefaultsOnce.apply(app); } catch (Throwable t) { Log.w(TAG, "dream defaults: " + t); }
     }
 
     // ------------------------------------------------------------------ 1. restricted networking

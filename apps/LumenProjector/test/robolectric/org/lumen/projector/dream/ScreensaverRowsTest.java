@@ -2,6 +2,7 @@
 package org.lumen.projector.dream;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
@@ -21,19 +22,21 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /**
- * The rows of the screensaver module: each says what the module does, and a write is done once the module has it.
- * The module stays installed for the life of a process, so the test has classes of its own (instrumentedPackages).
+ * The rows of the screensaver: each says what it does, and a write is done once it is stored.
+ * It stays installed for the life of a process, so the test has classes of its own (instrumentedPackages).
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, instrumentedPackages = "org.lumen.alone")
 public final class ScreensaverRowsTest {
     private final Application app = RuntimeEnvironment.getApplication();
-    private final ScreensaverRows rows = new ScreensaverRows(app);
+    private final ScreensaverRows rows = new ScreensaverRows(app, true);
     private final List<ResultKind> done = new ArrayList<>();
 
-    private MenuState read() {
+    private MenuState read() { return read(MenuState.builder().build()); }
+
+    private MenuState read(MenuState device) {
         MenuState.Builder b = MenuState.builder();
-        rows.read(MenuState.builder().build(), b);
+        rows.read(device, b);
         return b.build();
     }
 
@@ -41,19 +44,26 @@ public final class ScreensaverRowsTest {
 
     /** The module writes on its own thread. */
     private static void work() {
-        shadowOf(DreamLamp.worker().getLooper()).idle();
+        shadowOf(Screensaver.worker().getLooper()).idle();
         shadowOf(Looper.getMainLooper()).idle();
     }
 
     @Test
     public void everyRowFollowsTheModule() {
-        IdleOwner.install(app);
+        Screensaver.install(app, null);
         work();
         MenuState now = read();
         assertThat(now.on(FeatureId.SETTINGS_SCREENSAVER)).isTrue();
         assertThat(now.get(FeatureId.SETTINGS_SCREENSAVER_LIGHT)).isEqualTo("low");
         assertThat(now.get(FeatureId.SETTINGS_SCREENSAVER_STANDBY)).isEqualTo("m240");
         assertThat(now.disabled(FeatureId.SETTINGS_SCREENSAVER_LIGHT)).isFalse();
+
+        // the vendor holds the light at these stops of the iris, for a screensaver too
+        for (String iris : new String[] {"dynamic", "f5", "f5_5", "f7", "f2", null}) {
+            now = read(MenuState.builder().put(FeatureId.PICTURE_IRIS, iris).build());
+            assertWithMessage("" + iris).that(now.disabled(FeatureId.SETTINGS_SCREENSAVER_LIGHT)).isEqualTo(iris != null && !iris.equals("f2"));
+        }
+        assertThat(new ScreensaverRows(app, false).available(FeatureId.SETTINGS_SCREENSAVER_LIGHT)).isFalse();
 
         set(FeatureId.SETTINGS_SCREENSAVER_LIGHT, "lowest");
         assertThat(DreamSettings.lampLevel()).isEqualTo(DreamSettings.LAMP_LOWEST);

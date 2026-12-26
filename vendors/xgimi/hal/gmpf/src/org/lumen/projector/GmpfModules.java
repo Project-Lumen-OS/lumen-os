@@ -29,7 +29,7 @@ import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.cec.GmpfCecWake;
 import org.lumen.projector.cec.HdmiCoreCaps;
 import org.lumen.projector.dream.DreamLamp;
-import org.lumen.projector.dream.IdleOwner;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.game.GamePrefs;
 import org.lumen.projector.game.GmpfGame;
@@ -141,7 +141,7 @@ final class GmpfModules implements ProjectorModules {
         s.add(CommonSteps.menuKeys(app));
         // the light that a screensaver dimmed comes back; the idle time is ours (a screensaver, never a sleep of Android)
         s.add(ModuleStep.of("DreamLamp", () -> DreamLamp.install(app)));
-        s.add(ModuleStep.of("IdleOwner", () -> IdleOwner.install(app)));
+        s.add(ModuleStep.of("Screensaver", () -> Screensaver.install(app, DreamLamp.LIGHT)));
         // the removed option Allow picture mode in game mode and the menu's copies of vendor values: their old entries go
         s.add(ModuleStep.of("old game values", () -> {
             GamePictureFreePrefs.forget(app);

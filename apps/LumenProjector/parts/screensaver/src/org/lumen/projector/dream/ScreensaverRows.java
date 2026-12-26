@@ -4,6 +4,7 @@ package org.lumen.projector.dream;
 import android.content.Context;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.IrisRule;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ValueSource;
@@ -26,12 +27,18 @@ final class ScreensaverRows implements ValueSource {
     private static final String[] LIGHTS = {"unchanged", "lowest", "low"};
 
     private final Context app;
+    private final boolean light;
 
-    ScreensaverRows(Context app) { this.app = app; }
+    /** {@code light}: Lumen can lower the light of this projector. */
+    ScreensaverRows(Context app, boolean light) {
+        this.app = app;
+        this.light = light;
+    }
 
     @Override public Set<FeatureId> features() { return ROWS; }
 
     @Override public boolean available(FeatureId f) {
+        if (f == FeatureId.SETTINGS_SCREENSAVER_LIGHT) return light;
         return f != FeatureId.SETTINGS_SCREENSAVER_PHOTOS || DreamSettings.photosInstalled(app);
     }
 
@@ -39,7 +46,8 @@ final class ScreensaverRows implements ValueSource {
         boolean on = DreamSettings.isEnabled(app);
         b.on(FeatureId.SETTINGS_SCREENSAVER, on);
         b.put(FeatureId.SETTINGS_SCREENSAVER_LIGHT, LIGHTS[DreamSettings.lampLevel()]);
-        if (!on) b.disable(FeatureId.SETTINGS_SCREENSAVER_LIGHT);
+        // where the iris holds the light the row of the light itself is closed too
+        if (!on || IrisRule.heldNote(now.get(FeatureId.PICTURE_IRIS)) != null) b.disable(FeatureId.SETTINGS_SCREENSAVER_LIGHT);
         b.put(FeatureId.SETTINGS_SCREENSAVER_STANDBY, ScreensaverDelay.token(IdleOwner.turnOffMs()));
     }
 

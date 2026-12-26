@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.dream;
 
-import android.app.DreamManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
 import android.content.SharedPreferences;
-import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
@@ -17,23 +15,12 @@ import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.power.LampRules;
 import org.lumen.projector.power.StandbyState;
 
-import java.util.ArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * MODULE "screensaver" (v6.2). Crash-safe "dim the lamp while the screensaver runs, then give the
- * user's level back". stock analysis (there called LampGuard; it lives
- * in the dream package here because the power module owns org.lumen.projector.power).
- *
- * <b>Any screensaver</b> (Lumen OS 1.0.1; before, only our clock dimmed): this persistent process
- * follows ACTION_DREAMING_STARTED / _STOPPED, so Lumen Home's living sky (another process) and every
- * other dream get the "Screensaver light" too. One dim per screensaver run, {@value #DREAM_DIM_DELAY_MS}
- * ms after the start (the dream's window is up); ClockDream asks for the same run's dim itself to time
- * its fade-in ({@link #dimForDream}), and whichever comes first does it. Not for the blank standby
- * dream (screensaver off: it turns the lamp off at once) nor during standby. The run ends at the first
- * of the clock's own wake / stop and ACTION_DREAMING_STOPPED ({@link #onDreamEnded}): the restore below
- * runs exactly then, once. A user change always wins: a level raised meanwhile is kept, the setting
- * applies from the next screensaver, and nothing is dimmed when the user's level is already that low.
+ * The light of the gmpf families (Z9X, RS 20, HB) while a screensaver runs ({@link Screensaver}): crash-safe down to its level, then
+ * the user's level back. A user change always wins: a level raised meanwhile is kept, and nothing is dimmed when the user's level is
+ * already that low.
  *
  * <b>HAL calls</b> (typed whitelist only): IGmpf 177 getDlpLumensLevel, 176 setDlpLumensLevel
  * (range-checked 1..10 by GmpfClient), 196 getScreenOnOff (read-only, so 176 is never sent while
@@ -56,40 +43,35 @@ import java.util.concurrent.atomic.AtomicInteger;
  * back. The dim counts as done before its 176 is answered: the vendor may have taken a 176 whose reply is lost.
  *
  * <b>Ordering against PowerPolicy's lamp-off</b> (SCREEN_OFF -> lumen-power -> lumen-hal: motor stop,
- * 196, 195(false)): this class registers its own SCREEN_OFF receiver one step above App's
- * (SYSTEM_HIGH_PRIORITY vs. SYSTEM_HIGH_PRIORITY - 1, ordered broadcast), and queues the restore
- * on lumen-hal directly from the main thread, so it runs before PowerPolicy's task in the FIFO.
+ * 196, 195(false)): {@link Screensaver} hears SCREEN_OFF one step before the app's receiver, on the main thread, and the restore
+ * is queued on lumen-hal at once, so it runs before PowerPolicy's task in the FIFO.
  * If the lamp is already off when the restore runs (196 false), 176 is NOT sent; the restore is
- * retried after the next SCREEN_ON once 196 reads true (1 s steps, 12 tries). For a strict order
- * PowerPolicy may also call {@link #restoreOnHalThread} at the start of its lamp-off task
- * (optional, power module decision).
+ * retried after the next SCREEN_ON once 196 reads true (1 s steps, 12 tries). LampControl also calls
+ * {@link #restoreOnHalThread} at the start of its lamp-off task.
  *
- * <b>AK/AF safety.</b> While our dream runs (1.0.1: or any screensaver with the lamp dimmed by us), any
- * AK/AF focus event (105..118, 120, 333..335, 1003, 1004) ends the dream (Ui.wakeFromDream), which
- * restores the lamp before the AK pattern needs light.
- *
- * Threads: main (API, receivers, focus events), "lumen-hal" (all HAL work, sSaved / sDimLevel),
- * "lumen-lamp" (prefs: marker, light-level setting, Settings writes of DreamSettings).
+ * Threads: main (API, receivers), "lumen-hal" (all HAL work, sSaved / sDimLevel), "lumen-lamp" (the marker).
  * Everything is wrapped: the persistent process must never crash.
  */
 public final class DreamLamp {
     static final String TAG = "LumenLamp";
 
-    /** Device-protected prefs shared with DreamSettings (marker + settings). */
-    static final String PREFS = "lumen_lamp";
+    /** The marker, in the preferences of the screensaver ({@link Screensaver#prefs}). */
     private static final String K_SAVED = "saved";
     private static final String K_DIM = "dim";
     private static final String K_TS = "ts";
 
-    private static final long DONE_TIMEOUT_MS = 700;     // the UI never waits longer for the HAL
     private static final long RETRY_MS = 300;            // one retry after a 177 / 176 RemoteException
     private static final long LAMP_ON_POLL_MS = 1_000;   // deferred restore after SCREEN_ON
     private static final int LAMP_ON_POLL_TRIES = 12;    // PowerPolicy STR path polls up to 7 s
-    /** Dim this long after ACTION_DREAMING_STARTED (as ClockDream's own DIM_DELAY_MS). */
-    private static final long DREAM_DIM_DELAY_MS = 300;
 
     private static Context sApp;
-    private static SafeHandler sLamp;
+
+    /** This light, as the screensaver asks for it. */
+    public static final ScreensaverLight LIGHT = new ScreensaverLight() {
+        @Override public void lower(int level, Runnable done) { dim(level, done); }
+
+        @Override public void giveBack() { restore(); }
+    };
 
     /** Incremented by every dim/restore; a dim task of an older generation does nothing. */
     private static final AtomicInteger sGen = new AtomicInteger();
@@ -111,204 +93,42 @@ public final class DreamLamp {
     private static volatile int sMarkerDim;
     private static volatile boolean sMarkerLoaded;
 
-    // ---- one screensaver run (any dream; main thread writes, volatile for the lumen-hal readers)
-    /** A screensaver runs: ACTION_DREAMING_STARTED or ClockDream's start, until {@link #onDreamEnded}. */
-    private static volatile boolean sInDream;
-    /** Counts the runs: a late dim callback of an ended run is ignored. */
-    private static int sDreamRun;
-    /** This run's dim was asked for / is done (or skipped). */
-    private static boolean sDreamDimAsked, sDreamDimDone;
-    /** Waiting for this run's dim (ClockDream's fade-in). */
-    private static final ArrayList<Runnable> sDimWaiters = new ArrayList<>();
-    private static final Runnable DREAM_DIM = DreamLamp::dimForAnyDream;
-
     private DreamLamp() {}
 
     // =================================================================== install (main)
 
-    /** App.onCreate. Cheap: no HAL call here. Idempotent. */
+    /** Process start, before {@link Screensaver#install}. Cheap: no HAL call here. Idempotent. */
     public static synchronized void install(Context ctx) {
         if (sApp != null) return;
         sApp = ctx.getApplicationContext();
-        sLamp = SafeHandler.newThread("lumen-lamp");
-        sLamp.post(DreamLamp::loadMarker);
-        sLamp.post(() -> DreamSettings.loadPrefs(sApp));
+        worker().post(DreamLamp::loadMarker);
         Hal.addConnectedListener(DreamLamp::onHalConnected);
-        Hal.addFocusEventListener(DreamLamp::onFocusEvent);
-        try {
-            BroadcastReceiver r = new BroadcastReceiver() {
-                @Override public void onReceive(Context c, Intent i) {
-                    try {
-                        String a = i == null ? null : i.getAction();
-                        if (Intent.ACTION_SCREEN_OFF.equals(a)) onScreenOff();
-                        else if (Intent.ACTION_SCREEN_ON.equals(a)) onScreenOn();
-                    } catch (Throwable t) {
-                        Log.w(TAG, "screen receiver: " + t);
-                    }
+        sApp.registerReceiver(new BroadcastReceiver() {
+            @Override public void onReceive(Context c, Intent i) {
+                try {
+                    onScreenOn();
+                } catch (Throwable t) {
+                    Log.w(TAG, "screen on: " + t);
                 }
-            };
-            IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
-            f.addAction(Intent.ACTION_SCREEN_ON);
-            // One above App's receiver (SYSTEM_HIGH_PRIORITY - 1): our restore is queued on lumen-hal
-            // before PowerPolicy's lamp-off task.
-            f.setPriority(IntentFilter.SYSTEM_HIGH_PRIORITY);
-            sApp.registerReceiver(r, f, Context.RECEIVER_EXPORTED);
-        } catch (Throwable t) {
-            Log.w(TAG, "register screen receiver: " + t);
-        }
-        try {
-            // Lumen OS 1.0.1: the screensaver light for every dream (main-thread delivery, in order)
-            BroadcastReceiver d = new BroadcastReceiver() {
-                @Override public void onReceive(Context c, Intent i) {
-                    try {
-                        String a = i == null ? null : i.getAction();
-                        if (Intent.ACTION_DREAMING_STARTED.equals(a)) {
-                            onDreamStarted("system");
-                            Ui.main().removeCallbacks(DREAM_DIM);
-                            Ui.main().postDelayed(DREAM_DIM, DREAM_DIM_DELAY_MS);
-                        } else if (Intent.ACTION_DREAMING_STOPPED.equals(a)) {
-                            onDreamEnded(c, "screensaver stopped");
-                        }
-                    } catch (Throwable t) {
-                        Log.w(TAG, "dreaming receiver: " + t);
-                    }
-                }
-            };
-            IntentFilter f = new IntentFilter(Intent.ACTION_DREAMING_STARTED);
-            f.addAction(Intent.ACTION_DREAMING_STOPPED);
-            sApp.registerReceiver(d, f, Context.RECEIVER_EXPORTED);
-        } catch (Throwable t) {
-            Log.w(TAG, "register dreaming receiver: " + t);
-        }
-        org.lumen.projector.panel.AppStore.add(new ScreensaverRows(sApp));
+            }
+        }, new IntentFilter(Intent.ACTION_SCREEN_ON), Context.RECEIVER_EXPORTED);
         Log.i(TAG, "installed");
     }
 
-    static SafeHandler worker() {
-        if (sLamp == null) {
-            synchronized (DreamLamp.class) {
-                if (sLamp == null) sLamp = SafeHandler.newThread("lumen-lamp");
-            }
-        }
-        return sLamp;
-    }
-
-    /** Any thread: we hold the lamp dimmed right now. */
-    public static boolean isDimmed() {
-        return sDimmed;
-    }
-
-    /** Any thread: a screensaver runs (ours or any other; see the class comment). */
-    private static boolean inDream() {
-        return sInDream || ClockDream.isRunning();
-    }
-
-    // =================================================================== screensaver runs (main)
-
-    /** Main thread: a screensaver started (the system broadcast, or ClockDream itself). Once per run. */
-    static void onDreamStarted(String who) {
-        if (sInDream) return;                                 // the other path started this run
-        sInDream = true;
-        sDreamRun++;
-        sDreamDimAsked = false;
-        sDreamDimDone = false;
-        sDimWaiters.clear();
-        Log.i(TAG, "screensaver started (" + who + ")");
-    }
-
-    /**
-     * Main thread: the dim of this screensaver run at the "Screensaver light" level (once per run).
-     * {@code onDone} (may be null) runs on the main thread when it is done or skipped, at once when the
-     * run ended or its dim is already done.
-     */
-    static void dimForDream(Context ctx, Runnable onDone) {
-        if (sApp == null) install(ctx);
-        if (!sInDream || sDreamDimDone) {
-            runSafe(onDone);
-            return;
-        }
-        if (onDone != null) sDimWaiters.add(onDone);
-        if (sDreamDimAsked) return;
-        sDreamDimAsked = true;
-        final int run = sDreamRun;
-        int lvl = DreamSettings.lampLevel();
-        if (lvl == DreamSettings.LAMP_UNCHANGED) {
-            Log.i(TAG, "screensaver light: unchanged");
-            dreamDimDone(run);
-            return;
-        }
-        dim(ctx, lvl, () -> dreamDimDone(run));
-    }
-
-    /** Main, {@value #DREAM_DIM_DELAY_MS} ms after ACTION_DREAMING_STARTED: any dream but the blank standby one. */
-    private static void dimForAnyDream() {
-        if (!sInDream || sDreamDimAsked || sApp == null) return;
-        try {
-            DreamManager dm = sApp.getSystemService(DreamManager.class);
-            if (dm != null && !dm.isDreaming()) return;       // already over (its STOPPED follows)
-        } catch (Throwable t) {
-            Log.w(TAG, "isDreaming: " + t);
-        }
-        String comps = null;
-        try {
-            comps = Settings.Secure.getString(sApp.getContentResolver(), "screensaver_components");
-        } catch (Throwable ignored) {
-        }
-        if (DreamDefaults.isIdle(comps)) {
-            Log.i(TAG, "blank standby dream (screensaver off): no dim");
-            return;
-        }
-        if (StandbyState.isActive()) return;            // the lamp is off
-        dimForDream(sApp, null);
-    }
-
-    private static void dreamDimDone(int run) {
-        if (run != sDreamRun || !sInDream) return;
-        sDreamDimDone = true;
-        ArrayList<Runnable> w = new ArrayList<>(sDimWaiters);
-        sDimWaiters.clear();
-        for (Runnable r : w) runSafe(r);
-    }
-
-    /**
-     * Main thread: the screensaver ended (ClockDream woken / stopped / detached, or
-     * ACTION_DREAMING_STOPPED for any dream): the user's level back, at once. Idempotent.
-     */
-    static void onDreamEnded(Context ctx, String why) {
-        endRun(why);
-        restore(ctx);
-    }
-
-    /** Main thread: forget the current screensaver run (no restore here). */
-    private static void endRun(String why) {
-        Ui.main().removeCallbacks(DREAM_DIM);
-        if (sInDream) Log.i(TAG, "screensaver ended (" + why + ")");
-        sInDream = false;
-        sDreamDimAsked = false;
-        sDreamDimDone = false;
-        sDimWaiters.clear();
-    }
-
-    private static void runSafe(Runnable r) {
-        if (r == null) return;
-        try { r.run(); } catch (Throwable t) { Log.w(TAG, "onDone: " + t); }
-    }
+    private static SafeHandler worker() { return Screensaver.worker(); }
 
     // =================================================================== dim (main)
 
     /**
      * Main thread. Dims the lamp to {@code level} (clamped 1..10) unless Boost is on or unknown,
-     * the HAL is not ready, or the user's level is already at or below it. {@code onDone} runs once
-     * on the main thread when the dim is done, skipped, or after at most 700 ms. May be null.
+     * the HAL is not ready, or the user's level is already at or below it. {@code done} runs
+     * on the main thread when the dim is done or skipped.
      */
-    public static void dim(Context ctx, int level, Runnable onDone) {
-        if (sApp == null) install(ctx);
+    private static void dim(int level, Runnable done) {
         final int lvl = Math.max(1, Math.min(10, level));
         final int gen = sGen.incrementAndGet();
-        final Runnable done = once(onDone);
-        Ui.main().postDelayed(done, DONE_TIMEOUT_MS);
-        if (!Hal.isReady()) {
-            Log.i(TAG, "dim: HAL not ready, lamp left as is");
+        if (!Hal.isReady() || StandbyState.isActive()) {        // in the standby the lamp is off
+            Log.i(TAG, "dim: HAL not ready or in standby, lamp left as is");
             done.run();
             return;
         }
@@ -400,8 +220,8 @@ public final class DreamLamp {
         }
     }
 
-    /** A dim was asked for and has neither written its 176 nor given up yet (package: the host tests read it). */
-    static boolean dimInFlight() {
+    /** A dim was asked for and has neither written its 176 nor given up yet. */
+    private static boolean dimInFlight() {
         return sInFlightGen != 0;
     }
 
@@ -413,7 +233,7 @@ public final class DreamLamp {
     // =================================================================== restore
 
     /** Main (or any) thread. Idempotent; cancels a dim still in flight. */
-    public static void restore(Context ctx) {
+    private static void restore() {
         sGen.incrementAndGet();
         if (!sDimmed && !dimInFlight() && !sRestoreDeferred) return;
         // ifSkipped: the HAL is not connected (gmpf_main restarting). Keep the state and mark the
@@ -492,7 +312,7 @@ public final class DreamLamp {
      * the lamp off runs now instead of waiting for the SCREEN_ON poll.
      */
     public static void onLampOn() {
-        if (!sRestoreDeferred || inDream()) return;
+        if (!sRestoreDeferred || Screensaver.running()) return;
         sGen.incrementAndGet();
         Hal.runDelayed((g, g2) -> restoreCore(g, "lamp on"), 0, DreamLamp::onRestoreSkipped);
     }
@@ -506,15 +326,7 @@ public final class DreamLamp {
         postClearMarker();
     }
 
-    // =================================================================== screen / HAL / AK hooks
-
-    /** Main, SCREEN_OFF (before App's receiver): restore while the lamp is still on. */
-    private static void onScreenOff() {
-        endRun("screen off");                                 // no screensaver outlives the screen
-        if (!sDimmed && !dimInFlight()) return;
-        sGen.incrementAndGet();
-        Hal.run((g, g2) -> restoreCore(g, "screen off"));
-    }
+    // =================================================================== screen / HAL hooks
 
     /** Main, SCREEN_ON: a restore that found the lamp off waits for 196 true. */
     private static void onScreenOn() {
@@ -544,7 +356,7 @@ public final class DreamLamp {
             // gmpf_main restarted while we hold a dim. During the dream: keep our state. After it
             // (a restore task was skipped while the HAL was down): restore now; restoreCore defers
             // again if the lamp is off.
-            if (!inDream() && !dimInFlight()) {
+            if (!Screensaver.running() && !dimInFlight()) {
                 sGen.incrementAndGet();
                 Hal.run((g, g2) -> restoreCore(g, "reconnect"));
             }
@@ -584,27 +396,12 @@ public final class DreamLamp {
         });
     }
 
-    /** Main thread (Hal focus listener). AK/AF during our dream: end the dream gently. */
-    private static void onFocusEvent(int type, String value) {
-        if (!ClockDream.isRunning() && !(sInDream && (sDimmed || dimInFlight()))) return;
-        boolean ak = (type >= 105 && type <= 118) || type == 120
-                || (type >= 333 && type <= 335) || type == 1003 || type == 1004;
-        if (!ak) return;
-        Log.i(TAG, "focus event " + type + " during the screensaver: waking it");
-        if (sApp != null) Ui.wakeFromDream(sApp);
-    }
-
     // =================================================================== marker (lumen-lamp)
-
-    static SharedPreferences prefs(Context c) {
-        Context dp = c.createDeviceProtectedStorageContext();
-        return dp.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-    }
 
     private static void loadMarker() {
         try {
             if (sApp == null) return;
-            SharedPreferences p = prefs(sApp);
+            SharedPreferences p = Screensaver.prefs(sApp);
             sMarkerSaved = p.getInt(K_SAVED, 0);
             sMarkerDim = p.getInt(K_DIM, 0);
             if (!sMarkerLoaded && sMarkerSaved != 0) {
@@ -620,7 +417,7 @@ public final class DreamLamp {
     /** lumen-lamp: write-ahead (commit, synchronous). */
     private static void commitMarker(int saved, int dim) {
         try {
-            prefs(sApp).edit().putInt(K_SAVED, saved).putInt(K_DIM, dim)
+            Screensaver.prefs(sApp).edit().putInt(K_SAVED, saved).putInt(K_DIM, dim)
                     .putLong(K_TS, System.currentTimeMillis()).commit();
             sMarkerSaved = saved;
             sMarkerDim = dim;
@@ -635,7 +432,7 @@ public final class DreamLamp {
 
     private static void clearMarker() {
         try {
-            prefs(sApp).edit().remove(K_SAVED).remove(K_DIM).remove(K_TS).commit();
+            Screensaver.prefs(sApp).edit().remove(K_SAVED).remove(K_DIM).remove(K_TS).commit();
             sMarkerSaved = 0;
             sMarkerDim = 0;
         } catch (Throwable t) {
@@ -665,23 +462,5 @@ public final class DreamLamp {
         } catch (Throwable t) {
             return -1;
         }
-    }
-
-    private static Runnable once(Runnable r) {
-        return new Runnable() {
-            private boolean mRan;
-            @Override public void run() {
-                if (Thread.currentThread() != Ui.main().getLooper().getThread()) {
-                    Ui.main().post(this);
-                    return;
-                }
-                if (mRan) return;
-                mRan = true;
-                Ui.main().removeCallbacks(this);
-                if (r != null) {
-                    try { r.run(); } catch (Throwable t) { Log.w(TAG, "onDone: " + t); }
-                }
-            }
-        };
     }
 }

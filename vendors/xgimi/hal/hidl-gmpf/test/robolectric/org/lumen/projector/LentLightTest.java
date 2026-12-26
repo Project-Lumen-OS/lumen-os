@@ -16,6 +16,8 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.projector.dream.DreamLamp;
 import org.lumen.projector.dream.DreamSettings;
+import org.lumen.projector.dream.IdleOwner;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.power.TimerLamp;
 import org.lumen.projector.ui.OverlayHost;
@@ -40,7 +42,7 @@ public final class LentLightTest {
     private static final int USER = 8, SCREENSAVER = 2, LAST = 1;
     private static final int FADE_MS = 18_000;
     private static final String SET = "176", LEVEL = "177", LAMP_ON = "196", BOOST = "g2 51", DYNAMIC_BLACK = "g2 29";
-    private static final AppProcess PROCESS = new AppProcess(HalController.class, Hal.class, Ui.class, DreamLamp.class, DreamSettings.class, TimerLamp.class);
+    private static final AppProcess PROCESS = new AppProcess(HalController.class, Hal.class, Ui.class, DreamLamp.class, Screensaver.class, IdleOwner.class, DreamSettings.class, TimerLamp.class);
 
     private final Context app = RuntimeEnvironment.getApplication();
 
@@ -65,6 +67,7 @@ public final class LentLightTest {
         ReflectionHelpers.setStaticField(OverlayHost.class, "sInstance", null);
         Vendor.DEATHS.clear();
         DreamLamp.install(app);
+        Screensaver.install(app, DreamLamp.LIGHT);
         ReflectionHelpers.callStaticMethod(TimerLamp.class, "install", ClassParameter.from(Context.class, app), ClassParameter.from(SafeHandler.class, SafeHandler.newThread("test-power")));
         AppProcess.settle();
         DreamSettings.setLampLevel(app, SCREENSAVER);

@@ -13,8 +13,7 @@ import java.util.List;
 
 /**
  * The Android side of {@link ScreensaverShow}: which dreams are installed, their own names, the active one
- * (Settings.Secure screensaver_components) and the write (DreamManager.setActiveDream, else the setting itself, as the
- * Z9X HB DreamSettings did). Writing needs WRITE_DREAM_STATE or WRITE_SECURE_SETTINGS (the projector apps run as
+ * (Settings.Secure screensaver_components) and the write (DreamManager.setActiveDream, else the setting itself). Writing needs WRITE_DREAM_STATE or WRITE_SECURE_SETTINGS (the projector apps run as
  * system or platform).
  */
 public final class ScreensaverDreams {
@@ -50,7 +49,7 @@ public final class ScreensaverDreams {
 
     /** The Show choices this unit has: ScreensaverShow's, each while its dream is installed. */
     public static List<String> options(Context c) {
-        return ScreensaverShow.options(flat -> installed(c, flat));
+        return ScreensaverShow.options(c.getPackageName(), flat -> installed(c, flat));
     }
 
     /** Settings.Secure screensaver_components, null when it cannot be read. */
@@ -70,7 +69,7 @@ public final class ScreensaverDreams {
 
     /** Makes the dream of a Show token the active one, then the read; false for a token no installed dream has. */
     public static boolean set(Context c, String token) {
-        String flat = ScreensaverShow.dream(token);
+        String flat = ScreensaverShow.dream(token, c.getPackageName());
         if (flat == null || !installed(c, flat)) return false;
         return activate(c, flat) && token.equals(get(c));
     }

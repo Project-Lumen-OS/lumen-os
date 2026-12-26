@@ -6,6 +6,7 @@
 //                    Play6EqualizerTest, panel/Play6PeqPageTest: the equalizer; Play6SensorsTest: the sensors;
 //                    Play6EventsTest: how the vendor is asked for its events; Play6LightModesTest: the lamp and the light of the closed projector
 //                    Play6CornersTest, Play6ZoomTest: the calls of the four corners and of zoom and shift
+//                    Play6ScreensaverTest: the light while a screensaver runs
 //                    Play6HandshakeTest: what the vendor hears first in a boot
 //                    Play6UpdateTest: the settings after an update
 //                    Play6GuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number

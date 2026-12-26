@@ -10,7 +10,7 @@
 //                    AidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
 //                    AidlLiveMenusTest (gmpf/test/robolectric LiveMenus): the menu of both models over the vendor: no row and no option is
 //                    dead, and the picture mode has one name on the card, in its list and on its page
-//                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
+//                    ConsoleRowsTest (there too): the rows of the consoles in the menu
 //                    GamePrefsTest (there too): the settings for consoles as an older version left them
 //                    AidlGameTest (gmpf/test/robolectric GameDoorsTrace): a speed of the game mode from the projector menu and the game menu
 //                    AidlRelinkTest (gmpf/test/robolectric RelinkTrace, lumen-hdmi/test/relink): every HDMI input keeps the HDMI mode of its user
@@ -33,7 +33,7 @@ val adapter = listOf("gmpf-base", "gmpf", "aidl-gmpf").map { lumen.moduleDir.res
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/App.java",
     "org/lumen/projector/power/PowerPolicy.java",
     "org/lumen/projector/device/DeviceStateProvider.java", "org/lumen/projector/panel/GmpfSensorReader.java", "org/lumen/projector/power/StrNoticeRules.java",
-    "org/lumen/projector/dream/ScreensaverRows.java", "org/lumen/projector/game/ConsoleRows.java")
+    "org/lumen/projector/dream/Screensaver.java", "org/lumen/projector/game/ConsoleRows.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")

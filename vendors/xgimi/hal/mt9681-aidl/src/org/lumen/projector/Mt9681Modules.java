@@ -3,7 +3,6 @@ package org.lumen.projector;
 
 import android.Manifest;
 import android.content.Context;
-import android.content.SharedPreferences;
 import android.content.pm.PackageManager;
 import android.os.Handler;
 import android.os.Looper;
@@ -80,7 +79,6 @@ import org.lumen.remote.RemotePairing;
 import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
 import org.lumen.stats.StatsJob;
-import org.lumen.system.ScreensaverIdle;
 import org.lumen.voice.Assistant;
 import org.lumen.wallcolor.WallColor;
 import org.lumen.xgimi.phone.PhoneRemote;
@@ -123,13 +121,13 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("GeometryOwed", () -> GeometryOwed.install(OwedStore.calls(app))));
         // the user's option Same contrast and DBLE everywhere
         s.add(ModuleStep.of("PictureHolds", () -> PictureHolds.use(new PictureHoldStore(app))));
+        // the light under Lumen Core, and the screensaver that lowers it
         s.add(ModuleStep.of("Mt9681Core", () -> Mt9681Core.install(app)));
         s.add(ModuleStep.of("settle geometry", () -> MenuHost.halThread().execute(() -> settleGeometry(SETTLE_TRIES))));
         s.add(ModuleStep.of("RemotePairing", () -> RemotePairing.install(app, new ProjectorRemoteHost())));
         // the vendor's focus events (stock SystemUI at its start): the auto keystone screen, the autofocus card, the wall colour
         s.add(ModuleStep.of("FocusEvents", () -> FocusEvents.install(app)));
         s.add(ModuleStep.of("EyeSwitch", () -> EyeSwitch.follow("process start")));
-        s.add(ModuleStep.of("screensaver at idle", () -> new Thread(() -> screensaverAtIdleOnce(app), "lumen-screensaver-idle").start()));
         // the vendor's own HDMI-CEC wake flag (TV 52 / 53, written by the HDMI-CEC page as stock): a power off holds it off, the
         // next start puts it back; before it, once after an update, the stock defaults of the switches
         s.add(ModuleStep.of("CecVendorWake", () -> CecVendorWake.install(app, Mt9681Cec.vendorWake(), CecVendorWake.Writer.PAGE, 0,
@@ -266,13 +264,6 @@ public final class Mt9681Modules implements ProjectorModules {
 
             @Override public void onScreen(Runnable r) { ColorSequences.afterDvSet = r; }
         });
-    }
-
-    /** The idle time starts the screensaver, once per data partition (device protected: the app starts before the user unlocks). */
-    private static void screensaverAtIdleOnce(Context app) {
-        SharedPreferences p = app.createDeviceProtectedStorageContext().getSharedPreferences("lumen_screensaver", Context.MODE_PRIVATE);
-        if (p.getBoolean("idle_v1", false)) return;
-        if (ScreensaverIdle.apply(app)) p.edit().putBoolean("idle_v1", true).apply();
     }
 
     /** What the geometry pages and motors of a dead process still owe, HAL thread. */

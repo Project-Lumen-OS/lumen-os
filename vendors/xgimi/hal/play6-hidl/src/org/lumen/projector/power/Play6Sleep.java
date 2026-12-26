@@ -16,6 +16,7 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.cec.CecPolicy;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.ui.OverlayHost;
 
@@ -79,6 +80,7 @@ public final class Play6Sleep extends CurtainSleep {
             // stays black while the light is definitely off: the curtain has its own limit
             if (!Boolean.FALSE.equals(on)) WakeCurtain.onLampOn();
             part("eye protection", EyeGuard::onLampOn);
+            part("screensaver light", () -> Screensaver.end("lamp on"));   // what a sleep of Android's left lowered
         }));
     }
 
@@ -121,6 +123,7 @@ public final class Play6Sleep extends CurtainSleep {
             sent[0] = true;
             goToSleep(app);
         };
+        Screensaver.end("STR");                                         // no level is sent with the lamp off
         Lamp.off("before STR", on -> go.run());
         Ui.main().postDelayed(go, STR_LAMP_WAIT_MS);
     }

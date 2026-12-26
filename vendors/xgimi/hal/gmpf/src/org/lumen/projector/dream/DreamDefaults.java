@@ -8,9 +8,8 @@ import java.util.HashSet;
 import java.util.Set;
 
 /**
- * MODULE "screensaver", Lumen OS 1.0.1: which screensaver the one-shot default (DreamSettings
- * .applyDefaultsOnce, marker dream_defaults_v2) chooses. Plain Java (component names as "pkg/cls"
- * strings, no Android calls): host test test/dream/DreamDefaultsTest (sh test/dream/run.sh). Which dream each choice is
+ * Which screensaver the one-shot default ({@link DreamDefaultsOnce}) chooses. Plain Java (component names as "pkg/cls"
+ * strings, no Android calls). Which dream each choice is
  * and which one is active is the one shared list of every projector, lumen-system ScreensaverShow (also the menu's
  * settings.screensaver_show row); the one-shot default stays here.
  *
@@ -24,13 +23,15 @@ import java.util.Set;
 final class DreamDefaults {
     private DreamDefaults() {}
 
-    static final String SKY = ScreensaverShow.dream(ScreensaverShow.SKY);
-    static final String CLOCK = ScreensaverShow.dream(ScreensaverShow.CLOCK);
+    /** The projector app of these projectors. */
+    private static final String APP = "org.lumen.projector";
+    static final String SKY = ScreensaverShow.dream(ScreensaverShow.SKY, APP);
+    static final String CLOCK = ScreensaverShow.dream(ScreensaverShow.CLOCK, APP);
     static final String IDLE = "org.lumen.projector/org.lumen.projector.dream.StandbyIdleDream";
     /** Lumen Home's Gallery screensaver: the default (2026-12-07). */
-    static final String GALLERY = ScreensaverShow.dream(ScreensaverShow.GALLERY);
+    static final String GALLERY = ScreensaverShow.dream(ScreensaverShow.GALLERY, APP);
     /** Lumen Home's Photos screensaver (1.1): only ever the user's choice, never a default. */
-    static final String PHOTOS = ScreensaverShow.dream(ScreensaverShow.PHOTOS);
+    static final String PHOTOS = ScreensaverShow.dream(ScreensaverShow.PHOTOS, APP);
 
     /** Defaults of earlier images: the living sky (1.0.1), the v1 clock, and the dreams Android / Android TV images name. */
     private static final Set<String> PREVIOUS = new HashSet<>(Arrays.asList(

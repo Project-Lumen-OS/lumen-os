@@ -11,77 +11,54 @@ import android.content.SharedPreferences;
 import android.app.DreamManager;
 import android.content.res.Resources;
 import android.database.ContentObserver;
-import android.os.PowerManager;
+import android.media.AudioManager;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.text.TextUtils;
 import android.util.Log;
 
 import org.lumen.projector.Ui;
-import org.lumen.projector.power.StandbyController;
+import org.lumen.projector.power.PowerActions;
 
 /**
- * MODULE "screensaver" (v6.5): the idle timeout is ours, so it never turns Android's display off
- * (stock analysis decision: a display power cycle without STR leaves block noise after the wake; the
- * lamp-only standby of {@link StandbyController} keeps the display on).
+ * The idle time of the projector is ours: it starts a screensaver and never a sleep of Android, and after a screensaver comes the
+ * sleep of the family ({@link PowerActions#sleepNow}), with the steps that the vendor wants before it. Android's own sleep would leave
+ * them out, and on the families whose standby switches off the light alone a display that goes off and on again leaves block noise.
  *
- * PowerManagerService, as configured here, would put Android to sleep at the idle time
- * (screensaver_activate_on_sleep was 0) and end a screensaver after Secure sleep_timeout. Instead:
- *  - Secure screensaver_activate_on_sleep = 1: the idle time always starts a dream;
- *  - Secure sleep_timeout = -1: PowerManagerService never ends the dream; the "Turn off after" value
- *    (screensaver section of the quick panel, pref dream_turn_off_ms; a value TvSettings writes to
- *    sleep_timeout is taken over and the setting reset to -1) is timed here from
- *    ACTION_DREAMING_STARTED for any screensaver (our clock, Backdrop, Colors), and then
- *    StandbyController.enter runs (lamp off, display on; the power-off deadline follows);
- *  - "Screensaver off" (quick panel, or screensaver_enabled = 0 written by TvSettings) is kept as our
- *    pref dream_user_off; Android's screensaver_enabled stays 1 and the active dream becomes the
- *    blank {@link StandbyIdleDream}, which enters standby at once. The chosen screensaver is saved and
- *    comes back when the screensaver is turned on again (or the user picks one in TvSettings).
- *  - first start (one-shot marker idle_migrated_v65): the screensaver stays on, i.e. the default dream
- *    (Home's live sky) runs at the idle time. (The v6.5 migration that turned it off when
- *    activate_on_sleep was not 1 is gone: on a fresh install it read the ATV default as a choice.)
- *    A positive sleep_timeout is adopted as "Turn off after" (the ATV default 24 h as 4 h). Later
- *    sleep_timeout writes (TvSettings) are the user's choice and are always adopted;
- *  - Secure attentive_timeout (TvSettings "Energy saver" / "Turn off display"; config default if the
- *    setting is unset) is observed too: PowerManagerService enforces it even while wakelocks are held,
- *    also our SCREEN_BRIGHT standby lock, i.e. a foreign sleep with a display power cycle (block noise
- *    after the wake) and the attentive warning dialog. A positive value is adopted as "Turn off after"
- *    and the setting reset to -1. Difference: our value starts with the screensaver at the idle time,
- *    so video that keeps the display awake without any key press is not turned off by it (KNOWN GAP).
- *  - review 6.5: "Turn off after" (label "Standby after") has no "Never" any more (a dream keeps the lamp
- *    on, only dimmed: more heat than the lamp-off standby, whose "Never" was removed for thermal
- *    reasons); a stored -1 becomes the longest choice ({@link #LONGEST_TURN_OFF_MS}). A process start
- *    while a screensaver already runs (no ACTION_DREAMING_STARTED for this process) arms the timer
- *    from that moment ({@link #checkAlreadyDreaming}).
- *  - Lumen OS 1.0.3: Global stay_on_while_plugged_in = 0. This base defaults it to 1 (stay awake on AC,
- *    package "android"), and a projector is always on mains power, so PowerManagerService never reached
- *    the idle time and the screensaver (and the standby after it) never started. SetupWraith's finish
- *    writes it; our first-run (LumenSetup Finisher) leaves it to this class. Written at every process start
- *    (so once per boot) and when anything changes it, only when it is not 0 already (Developer options
- *    "Stay awake" does not stick: the idle time is ours).
- * Every Secure / Global write runs on "lumen-lamp" and is idempotent; a ContentObserver re-applies the rules
- * when anything else changes these keys. If the dream cannot start or standby cannot be entered,
- * PowerManagerService's own sleep follows (PowerPolicy's sleep path: lamp off, no STR, power-off).
+ * <p>The stock does the same once per projector (its services write screensaver_activate_on_sleep 1 and sleep_timeout -1, and
+ * stay_on_while_plugged_in reads 0 there); this Android has the values of a tablet on its charger:
+ * <ul>
+ * <li>Global stay_on_while_plugged_in 1: with mains power the idle time never came. It is 0 here.
+ * <li>Secure screensaver_activate_on_sleep 0: the idle time was Android's sleep. It is 1 here.
+ * <li>Secure sleep_timeout 24 h and attentive_timeout: Android would end the screensaver with its own sleep, the second one even over
+ *     the wake lock of a standby. Both are -1 here, and the time is counted here from the start of the screensaver, whichever it is:
+ *     the row "Standby after". A value that the TV settings write there is taken over as its time. There is no "never": a
+ *     screensaver keeps the light on, and that is more heat than any sleep; a stored one became the longest time.
+ * <li>Secure screensaver_enabled stays 1 also while the user has the screensaver switched off, since only a screensaver keeps Android's
+ *     sleep away: the active one is then the black {@link StandbyIdleDream}, and the chosen one is kept and comes back with the switch,
+ *     or when the user picks one in the TV settings. A 0 that the TV settings write is that switch.
+ * </ul>
+ * The process may start while a screensaver runs already ({@link #checkAlreadyDreaming}): its time counts from then. If a screensaver
+ * cannot start, Android's sleep follows, and the family hears of it with the display.
+ *
+ * <p>Every write runs on "lumen-lamp" and only when the value differs; an observer looks again when anybody else changes one.
+ * Whatever keeps the display on, an HDMI picture, a film, keeps the idle time away: that is Android's.
  */
 public final class IdleOwner {
     private static final String TAG = "LumenIdle";
 
-    public static final ComponentName IDLE_DREAM =
-            new ComponentName("org.lumen.projector", "org.lumen.projector.dream.StandbyIdleDream");
-
     private static final String SCREENSAVER_ENABLED = "screensaver_enabled";
-    private static final String SCREENSAVER_COMPONENTS = "screensaver_components";
+    static final String SCREENSAVER_COMPONENTS = "screensaver_components";
     private static final String ACTIVATE_ON_SLEEP = "screensaver_activate_on_sleep";
     private static final String SLEEP_TIMEOUT = "sleep_timeout";
     private static final String ATTENTIVE_TIMEOUT = "attentive_timeout";
-    /** Settings.Global, Lumen OS 1.0.3 (class comment). */
     private static final String STAY_ON_WHILE_PLUGGED_IN = Settings.Global.STAY_ON_WHILE_PLUGGED_IN;
 
     static final String K_USER_OFF = "dream_user_off";
     private static final String K_SAVED = "dream_saved_components";
     static final String K_TURN_OFF_MS = "dream_turn_off_ms";
     private static final String K_ADOPTED = "dream_turn_off_adopted_v1";
-    /** One-shot v6.5 migration of the v6.4 idle behaviour (see the class comment). */
+    /** The first start was seen (the log says once what Android had). */
     private static final String K_MIGRATED = "idle_migrated_v65";
 
     /** ATV default sleep_timeout (24 h) and the 4 h the v6.2 defaults used for a forgotten screensaver. */
@@ -100,20 +77,19 @@ public final class IdleOwner {
 
     private IdleOwner() {}
 
-    /** App.onCreate (main thread), after DreamLamp.install. */
-    public static synchronized void install(Context ctx) {
-        if (sApp != null) return;
-        sApp = ctx.getApplicationContext();
-        DreamLamp.worker().post(() -> {
+    /** {@link Screensaver#install}, main thread. */
+    static void install(Context app) {
+        sApp = app;
+        Screensaver.worker().post(() -> {
             loadPrefs();
             enforce("install", false);
             Ui.main().post(IdleOwner::checkAlreadyDreaming);    // after the prefs (sTurnOffMs)
         });
         try {
-            ContentObserver obs = new ContentObserver(DreamLamp.worker()) {
+            ContentObserver obs = new ContentObserver(Screensaver.worker()) {
                 @Override public void onChange(boolean selfChange) {
-                    DreamLamp.worker().removeCallbacks(sEnforce);
-                    DreamLamp.worker().postDelayed(sEnforce, ENFORCE_DEBOUNCE_MS);
+                    Screensaver.worker().removeCallbacks(sEnforce);
+                    Screensaver.worker().postDelayed(sEnforce, ENFORCE_DEBOUNCE_MS);
                 }
             };
             ContentResolver cr = sApp.getContentResolver();
@@ -175,7 +151,7 @@ public final class IdleOwner {
     // =================================================================== Secure settings (lumen-lamp)
 
     private static SharedPreferences prefs() {
-        return DreamLamp.prefs(sApp);
+        return Screensaver.prefs(sApp);
     }
 
     private static void loadPrefs() {
@@ -194,10 +170,17 @@ public final class IdleOwner {
         }
     }
 
-    private static boolean isIdle(String comps) {
+    /** The first of {@code comps}, the one that Android starts, is the black stand-in: the user has the screensaver switched off. */
+    static boolean isIdle(String comps) {
         if (TextUtils.isEmpty(comps)) return false;
         ComponentName cn = ComponentName.unflattenFromString(comps.split(",")[0].trim());
-        return IDLE_DREAM.equals(cn);
+        return cn != null && StandbyIdleDream.class.getName().equals(cn.getClassName());
+    }
+
+    /** A sound is on the way to the loudspeaker: music goes on without a picture. */
+    static boolean soundPlays(Context c) {
+        AudioManager am = c.getSystemService(AudioManager.class);
+        return am != null && am.isMusicActive();
     }
 
     private static int enabledDefault() {
@@ -237,12 +220,7 @@ public final class IdleOwner {
         try {
             ContentResolver cr = sApp.getContentResolver();
             SharedPreferences p = prefs();
-            boolean keepUserOff = userAction;
-            boolean adoptSleepTimeout = true;
-            // 0. first start: the screensaver stays ON (the Lumen default dream, Home's live sky). The v6.5
-            //    migration turned it off here when Android's activate_on_sleep was not 1, to keep the v6.4
-            //    behaviour on early builds; on every fresh install (all public ones) that read
-            //    the ATV default 0 as a user choice, so the sky never ran (Lumen OS 1.0.1 device test).
+                        // 0. first start: the screensaver is on; Android's activate_on_sleep 0 is its default, no choice of the user
             if (!p.getBoolean(K_MIGRATED, false)) {
                 int aos = Settings.Secure.getInt(cr, ACTIVATE_ON_SLEEP, activateOnSleepDefault());
                 Log.i(TAG, "first start: " + ACTIVATE_ON_SLEEP + "=" + aos + ": screensaver on (default dream)");
@@ -251,7 +229,7 @@ public final class IdleOwner {
             // 1. sleep_timeout: take a positive value over as our "turn off after", then never again
             long st = Settings.Secure.getLong(cr, SLEEP_TIMEOUT, Long.MIN_VALUE);
             if (st != -1) {
-                if (st > 0 && adoptSleepTimeout) {
+                if (st > 0) {
                     long adopt = st;
                     if (!p.getBoolean(K_ADOPTED, false) && st == ATV_DEFAULT_SLEEP_MS) adopt = DEFAULT_TURN_OFF_MS;
                     sTurnOffMs = adopt;
@@ -282,8 +260,8 @@ public final class IdleOwner {
             int en = Settings.Secure.getInt(cr, SCREENSAVER_ENABLED, enabledDefault());
             String comps = Settings.Secure.getString(cr, SCREENSAVER_COMPONENTS);
             boolean off = sUserOff;
-            if (keepUserOff) {
-                // keep sUserOff as the panel (or the v6.5 migration) set it
+            if (userAction) {
+                // as the row set it
             } else if (en == 0 && !off) {
                 off = true;
                 Log.i(TAG, "screensaver_enabled=0 written elsewhere (TvSettings): screensaver off");
@@ -298,12 +276,12 @@ public final class IdleOwner {
             if (off) {
                 if (!isIdle(comps)) {
                     if (!TextUtils.isEmpty(comps)) p.edit().putString(K_SAVED, comps).commit();
-                    boolean ok = Settings.Secure.putString(cr, SCREENSAVER_COMPONENTS, IDLE_DREAM.flattenToString());
+                    boolean ok = Settings.Secure.putString(cr, SCREENSAVER_COMPONENTS, new ComponentName(sApp, StandbyIdleDream.class).flattenToString());
                     Log.i(TAG, "screensaver off: blank standby dream active (saved " + comps + "): " + ok);
                 }
             } else if (isIdle(comps)) {
                 String back = p.getString(K_SAVED, "");
-                if (TextUtils.isEmpty(back) || isIdle(back)) back = DreamSettings.CLOCK.flattenToString();
+                if (TextUtils.isEmpty(back) || isIdle(back)) back = DreamSettings.unchosen(sApp);
                 boolean ok = Settings.Secure.putString(cr, SCREENSAVER_COMPONENTS, back);
                 Log.i(TAG, "screensaver on: " + back + " active again: " + ok);
             }
@@ -314,7 +292,7 @@ public final class IdleOwner {
         } catch (Throwable t) {
             Log.w(TAG, "enforce (" + why + "): " + t);
         }
-        // 4. Lumen OS 1.0.3: PowerManagerService's idle time must run on mains power too (class comment);
+        // 4. PowerManagerService's idle time must run on mains power too (class comment);
         //    its own try, so a failure above never keeps the screensaver from starting
         try {
             ContentResolver cr = sApp.getContentResolver();
@@ -384,15 +362,6 @@ public final class IdleOwner {
     private static void onTurnOffTime() {
         sDreamStartedAt = -1;
         Log.i(TAG, "screensaver ran for " + sTurnOffMs / 60_000L + " min: standby");
-        if (!StandbyController.enter(sApp, "screensaver turn off after")) {
-            try {
-                PowerManager pm = sApp.getSystemService(PowerManager.class);
-                if (pm != null && pm.isInteractive()) {
-                    org.lumen.hdmi.SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_TIMEOUT, 0);
-                }
-            } catch (Throwable t) {
-                Log.w(TAG, "goToSleep: " + t);
-            }
-        }
+        PowerActions.sleepNow("screensaver, standby after");
     }
 }

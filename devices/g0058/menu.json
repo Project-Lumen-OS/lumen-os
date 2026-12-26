@@ -25,11 +25,10 @@
     "picture.gamma": "its stock lists the gamma values alone (picture.gamma_index), no curves",
     "sound.format": {"state": "adapter", "why": "the stock settings have it (voice_arc_format_auto_sound_v5): no code for it in the Play 6 adapter"},
     "game.speed": "its stock has one switch for the game mode (game_mode_state) and no choice of the speed (game_enhance_mode)",
-    "network.wifi network.hotspot network.hotspot_name network.hotspot_password network.hotspot_reset": {"state": "adapter", "why": "the Play 6 hotspot (AIC Wi-Fi chip) waits for its live check (MenuSpecTest hotspot rule), and the Network rows come as a set: Wi-Fi stays on the Network tile, which opens Android's Wi-Fi page"},
+    "network.wifi network.hotspot network.hotspot_name network.hotspot_password network.hotspot_reset": {"state": "adapter", "why": "the stock tree has the four hotspot rows and its vendor has hostapd with the interface ap0, but only the MediaTek Wi-Fi chip has the stock driver: with the AIC chip of newer units Lumen loads its own, and nobody has started a hotspot on either under Lumen yet. The Network rows come as a set, so Wi-Fi stays on the Network tile, which opens Android's Wi-Fi page"},
     "picture.inputs picture.inputs.same picture.inputs.copy picture.inputs.undo": {"state": "unread", "why": "Picture on all inputs stays off on the Play 6: no stock picture database of this model was read, so a per-input copy cannot be proven (copy-inputs-1130 RESULT, 2026-11-30)"},
     "picture.inputs.game": {"state": "unread", "why": "a row of picture.inputs, off with its page; besides, the stock picture values of this model exist only in Custom (stock dayao tree: brightness, contrast, saturation, sharpness IGmpf 688-695, colour temperature 685, dynamic contrast only while 666 reads 3; research/play6-notes/SETTINGS_PLAN.md picture rows), so its game picture 4 has no user value to copy into"},
-    "game.auto_console game.hfr_consoles game.input_console": {"state": "adapter", "why": "the console recognition of core game/GameHold is not in the Play 6 app"},
-    "settings.screensaver settings.screensaver_light settings.screensaver_standby settings.screensaver_photos": {"state": "adapter", "why": "the screensaver module (core dream) is not in the Play 6 app: Android's own screensaver, its stock rows stand in Display and menu"}
+    "game.auto_console game.hfr_consoles game.input_console": {"state": "adapter", "why": "the console recognition of core game/GameHold is not in the Play 6 app"}
   },
   "hints": {"game.mode": "game_mode"},
   "keys": {"gear_long": "none"},

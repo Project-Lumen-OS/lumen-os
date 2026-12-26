@@ -5,7 +5,7 @@
 //                    update replaces
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
-//                    ScreensaverRowsTest and ConsoleRowsTest (there too): the rows that these two modules have in the menu
+//                    ConsoleRowsTest (there too): the rows of the consoles in the menu
 //                    GamePrefsTest (there too): the settings for consoles as an older version left them
 //                    GmpfStartTest (there too): what has to start before what; FormatMarkTest: the marks of HDR10+ and of the Dolby sound
 //                    StandbyTraceTest: the standby, every call to the light and to Android with its time;
@@ -39,7 +39,7 @@ val adapter = listOf("gmpf-base", "gmpf", "hidl", "hidl-gmpf").map { lumen.modul
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/App.java", "org/lumen/projector/KeyReceiver.java",
     "org/lumen/projector/power/PowerPolicy.java", "org/lumen/projector/display/HidlStereo.java",
     "org/lumen/projector/power/StandbyStateProvider.java", "org/lumen/report/AliveWatch.java",
-    "org/lumen/projector/dream/ScreensaverRows.java", "org/lumen/projector/game/ConsoleRows.java")
+    "org/lumen/projector/dream/Screensaver.java", "org/lumen/projector/game/ConsoleRows.java")
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/audio/HidlPeq.java",
     "org/lumen/projector/panel/GmpfSensorReader.java", "org/lumen/projector/power/StrGate.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())

@@ -1,0 +1,6 @@
+- X50 Ultra, Ultra Max, TITAN Noir, Noir Pro, Noir Max, every RS30, MIRA 4K, MIRA 4K Pro, AURA 3 Max, Dangbei S9 Ultra Max and Play 6: the screensaver has all its rows, as on the Z9X. New are the switch Screensaver, Screensaver light, Standby after, Choose photos and the screensaver Clock. They stand in a group of their own in General.
+- The same models: the screensaver comes by itself after the time in Start after. Android kept these projectors awake for ever, because it takes them for a tablet on its charger, so only Start now showed one. After it the projector goes to sleep in its usual way, 4 hours later unless you choose another time.
+- The same models: the light goes down while a screensaver runs and is back with the first key. It stays as it is with Boost or the dynamic black on, and where the iris holds the light. Not on the Dangbei S9 Ultra Max, whose light calls are not read yet: it has no such row.
+- Every projector: with the screensaver switched off, music that plays is no longer cut off at the idle time. The projector goes to sleep when the music ends, or after the time in Standby after.
+- X50, TITAN and RS30: the black cover of the eye protection ends a running screensaver, and none starts over it. Before, a screensaver could lie over the cover.
+- Checked by tests, not yet on a projector.

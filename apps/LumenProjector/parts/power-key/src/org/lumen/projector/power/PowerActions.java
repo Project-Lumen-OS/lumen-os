@@ -84,8 +84,8 @@ public final class PowerActions {
         if (!sPath.darken(sApp, false, () -> sPath.sleep(sApp, why))) sPath.sleep(sApp, why);
     }
 
-    /** The picture is black already (the end of the sleep timer's fade): the family's sleep at once. */
-    static void sleepNow(String why) {
+    /** The picture is black already (the end of the sleep timer's fade), or a screensaver's: the family's sleep at once. */
+    public static void sleepNow(String why) {
         if (sBusy) return;
         begin(SLEEP_BUSY_MS);
         Log.i(TAG, "sleep (" + why + ")");

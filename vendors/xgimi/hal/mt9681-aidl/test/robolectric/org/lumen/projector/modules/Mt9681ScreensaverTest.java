@@ -1,0 +1,114 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.modules;
+
+import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
+
+import android.os.SystemClock;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+import org.junit.After;
+import org.junit.Test;
+import org.lumen.core.LightGovernor;
+import org.lumen.menu.FeatureId;
+import org.lumen.projector.Mt9681Evening;
+import org.lumen.projector.dream.GovernedLight;
+import org.lumen.projector.dream.Screensaver;
+import org.lumen.projector.dream.ScreensaverLight;
+import org.lumen.projector.hal.FakeVendor;
+import org.lumen.projector.hal.PictureGmpf;
+import org.lumen.projector.model.StockLight;
+import org.lumen.projector.panel.MenuHost;
+import org.lumen.projector.panel.MenuTokens;
+import org.robolectric.util.ReflectionHelpers;
+
+/** What the vendor of an MT9681 projector gets when a screensaver lowers the light, and when it leaves the light alone. */
+public final class Mt9681ScreensaverTest extends Mt9681Evening {
+    private static final int LEVEL = 7, MODE = 3;
+
+    private ScreensaverLight light() {
+        Map<String, Boolean> marks = new HashMap<>();
+        LightGovernor core = new LightGovernor(new CoreLight(new RuntimeLight.Light(CoreLight.dimHal(), () -> false), null), CoreLight.LIMITS,
+                new LightGovernor.Journal() {
+                    @Override public boolean owed(String kind) { return marks.getOrDefault(kind, false); }
+
+                    @Override public void owe(String kind, boolean held) { marks.put(kind, held); }
+                }, SystemClock::uptimeMillis, null);
+        PictureGmpf vendor = new PictureGmpf();
+        return new GovernedLight(app, core, MenuHost.halThread(), () -> Mt9681Core.screensaverStays(vendor));
+    }
+
+    private static void running(boolean on) { ReflectionHelpers.setStaticField(Screensaver.class, "sRunning", on); }
+
+    @After public void over() { running(false); }
+
+    /** Lit, no Boost, no dynamic black, the iris open. */
+    private static void lit() {
+        FakeVendor.answers("getScreenOnOff", 1);
+        FakeVendor.answers("getDlpLumensMode", MODE);
+        FakeVendor.answers("getDlpLumensLevel", LEVEL);
+        FakeVendor.answers("getLensDispMode", 0);
+        FakeVendor.answers("getDynamicBlackType", 0);
+        FakeVendor.answers("GetIrisLevel", 20);
+    }
+
+    /** The runtime call that the vendor does not store (the last words): a share of the full light, or the level of the user; no colour has a level. */
+    private static String call(int level, int thousandth) {
+        return "setUserLumensModeAndLevel " + MODE + ",1,80,1,52," + level + "," + thousandth + ",1,36,-1,-1,-1,-1,-1,-1,-1,-1,0,0,0,0,0";
+    }
+
+    private List<String> screensaver(ScreensaverLight light) {
+        int[] done = {0};
+        running(true);
+        light.lower(2, () -> done[0]++);
+        settle();
+        assertThat(done[0]).isEqualTo(1);
+        running(false);
+        light.giveBack();
+        settle();
+        return sent();
+    }
+
+    @Test public void downToAFifthAndBackToTheLevelOfTheUser() {
+        everyModelWith(FeatureId.LAMP, m -> {
+            lit();
+            assertWithMessage(m).that(screensaver(light())).containsExactly(call(-1, 200), call(LEVEL, 0)).inOrder();
+        });
+    }
+
+    /** What drives the lasers by itself, or holds a level that the way back would not bring. */
+    @Test public void whereTheVendorHoldsTheLightNothingIsSent() {
+        everyModelWith(FeatureId.LAMP, m -> {
+            StockLight stock = StockLight.of(code(m));
+            Map<String, int[]> holds = new HashMap<>(Map.of("getScreenOnOff", new int[] {0}));
+            if (stock.has(FeatureId.BOOST)) holds.put("getLensDispMode", new int[] {1});
+            if (stock.has(FeatureId.PICTURE_DYNAMIC_BLACK)) holds.put("getDynamicBlackType", new int[] {1});
+            if (stock.has(FeatureId.PICTURE_IRIS)) holds.put("GetIrisLevel", stock.irisTokens().stream().mapToInt(MenuTokens::irisValue).filter(v -> v == 0 || v >= 50).toArray());
+            for (Map.Entry<String, int[]> h : holds.entrySet()) {
+                for (int value : h.getValue()) {
+                    lit();
+                    FakeVendor.answers(h.getKey(), value);
+                    assertWithMessage(m + " " + h.getKey() + " " + value).that(screensaver(light())).isEmpty();
+                }
+            }
+            lit();
+            FakeVendor.answers("getDlpLumensLevel", 2);
+            assertWithMessage(m + ": dark already").that(screensaver(light())).isEmpty();
+        });
+    }
+
+    @Test public void aScreensaverThatEndsBeforeTheVendorAnsweredLeavesNothing() {
+        on("g0111");
+        lit();
+        ScreensaverLight light = light();
+        running(true);
+        light.lower(2, () -> { });
+        running(false);
+        light.giveBack();
+        settle();
+        assertThat(sent()).isEmpty();
+    }
+}

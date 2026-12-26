@@ -33,6 +33,7 @@
 //                    geometry         Mt9681CardsTest: the calls of the corners and the rotation, when a page may open, and how the lens stops; FocusPanelTest
 //                    hal              VendorGuardTest: every call to the vendor (VendorDoors) with every number, on every model and firmware: what goes out and
 //                                     what is refused before; VendorEventsTest: the callbacks of a vendor that starts, and of one that starts again
+//                    modules          Mt9681ScreensaverTest: what the vendor gets for the light of a screensaver, and when it is left alone
 //                    sys              UiRateTest: the 120 Hz of Lumen Home on the images that have it
 //                    Mt9681StartTest: what has to start before what; Mt9681KeysTest, Mt9681VoiceTest: the keys; ForeignModelTest: a start on another model;
 //                    Mt9681UpdateTest: what the app of an older image left

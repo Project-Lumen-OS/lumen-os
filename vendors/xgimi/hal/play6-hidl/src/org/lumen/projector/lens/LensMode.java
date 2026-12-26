@@ -23,6 +23,7 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.power.LampLevel;
 import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.power.LevelLoan;
@@ -188,6 +189,7 @@ public final class LensMode extends Panel {
                     Log.i(TAG, "lens " + lens + ": not started (state changed while the content was read)");
                     return;
                 }
+                Screensaver.end("lens mode");                       // its light steps begin at the level of the user
                 Ui.wakeFromDream(app);
                 LensMode p = new LensMode(app, lens, fc, fl);
                 if (!OverlayHost.get(app).show(p)) {

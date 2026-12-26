@@ -104,14 +104,19 @@ section general
   screen settings.sleep_timer
   -- display_menu
   choice eye [off, follow, rest] ordered  hint picture eye_follow
-  screen settings.screensaver_now
-  choice settings.screensaver_delay [never, m1, m5, m10, m30, m60] ordered
-  choice settings.screensaver_show [sky, gallery, photos, clock]
   choice eye.elder_color [off, low, medium, high] ordered
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
   choice settings.menu_side [left, right] ordered
   choice settings.menu_density [normal, compact]
   choice settings.anim_speed [normal, fast, off]
+  -- screensaver
+  toggle settings.screensaver
+  choice settings.screensaver_delay [never, m1, m5, m10, m30, m60] ordered
+  choice settings.screensaver_light [lowest, low, unchanged] ordered
+  choice settings.screensaver_standby [m60, m240, m480, m720, m1440] ordered
+  choice settings.screensaver_show [sky, gallery, photos, clock]
+  screen settings.screensaver_photos
+  screen settings.screensaver_now
   -- remote_voice
   screen settings.remote
   screen settings.remote_keys

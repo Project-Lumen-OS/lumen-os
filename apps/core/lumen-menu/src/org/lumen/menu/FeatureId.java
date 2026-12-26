@@ -436,11 +436,11 @@ public enum FeatureId {
     SETTINGS_COLOUR_VISION("settings.colour_vision", FeatureKind.CHOICE, Trait.OWN),
     /** the system temperature the vendor reports, as text (the stock About page's sys_tempe row) */
     SETTINGS_TEMPERATURE("settings.temperature", FeatureKind.INFO),
-    /** the screensaver comes at the idle time; off: the projector goes into its own standby then (core dream/IdleOwner) */
+    /** the screensaver comes at the idle time; off: the projector goes into its own standby then (dream/IdleOwner of the projector app) */
     SETTINGS_SCREENSAVER("settings.screensaver", FeatureKind.TOGGLE, Trait.MODULE),
-    /** the light level while a screensaver runs (core dream/DreamLamp); options lowest, low, unchanged */
+    /** the light level while a screensaver runs (dream/ScreensaverLight); options lowest, low, unchanged */
     SETTINGS_SCREENSAVER_LIGHT("settings.screensaver_light", FeatureKind.CHOICE, Trait.MODULE),
-    /** how long a screensaver runs before the projector goes into standby (core dream/IdleOwner); options are times */
+    /** how long a screensaver runs before the projector goes into standby (dream/IdleOwner); options are times */
     SETTINGS_SCREENSAVER_STANDBY("settings.screensaver_standby", FeatureKind.CHOICE, Trait.MODULE),
     /** the photos of Lumen Home's Photos screensaver, while it is installed */
     SETTINGS_SCREENSAVER_PHOTOS("settings.screensaver_photos", FeatureKind.SCREEN, Trait.MODULE, Trait.CLOSE_FIRST),

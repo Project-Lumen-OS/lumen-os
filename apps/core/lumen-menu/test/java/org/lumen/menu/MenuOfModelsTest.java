@@ -262,36 +262,33 @@ public final class MenuOfModelsTest {
     /** The screensaver rows of each model. That the menu's own rows are there and keep what they are given: ModuleRowsTest. */
     @Test void theScreensaverRowsOfEachModel() {
         // stock trees (stock analysis): screen_saver_simple on Z9X, HB, X50, X50 Max, RS30, Play 6, not
-        // TITAN; TITAN has the rows as its X50 Ultra twin (2026-12-07: Gallery and Photos on every model). The gmpf families
-        // have the switch of their screensaver module too, and then all its rows in a group of their own
-        String[][] saver = {{"g0111", "0"}, {"g0100", "0"}, {"g0155", "0"}, {"g0170", "0"}, {"g0058", "0"}, {"h0061", "0"},
-                {"h0062", "0"}, {"h0063", "0"}, {"g0082", "1"}, {"g0092", "1"}, {"g0063", "1"}, {"g0130", "1"}, {"g0147", "1"}};
-        for (String[] d : saver) {
-            MenuProfile p = Model.of(d[0]).menu;
-            assertWithMessage(d[0] + ": the screensaver rows of every model")
+        // TITAN; TITAN has the rows as its X50 Ultra twin (2026-12-07: Gallery and Photos on every model). The app of every one has the
+        // screensaver part, and so all the rows stand in a group of their own; the light only where the app may touch it
+        for (String model : Arrays.asList("g0111", "g0100", "g0155", "g0170", "g0104", "g0153", "g0058", "h0061", "h0062", "h0063",
+                "g0082", "g0092", "g0063", "g0130", "g0147")) {
+            MenuProfile p = Model.of(model).menu;
+            assertWithMessage(model + ": the screensaver rows of every model")
                     .that(p.has(FeatureId.SETTINGS_SCREENSAVER_NOW) && p.has(FeatureId.SETTINGS_SCREENSAVER_DELAY)
                             && p.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)).isTrue();
-            boolean tv = Arrays.asList("g0082", "g0092", "g0063").contains(d[0]);
-            assertWithMessage(d[0] + ": the start after list")
+            boolean tv = Arrays.asList("g0082", "g0092", "g0063").contains(model);
+            assertWithMessage(model + ": the start after list")
                     .that(p.options(FeatureId.SETTINGS_SCREENSAVER_DELAY)).isEqualTo(tv ? Arrays.asList("m5", "m15", "m30", "m60", "m120") : Arrays.asList("never", "m1", "m5", "m10", "m30", "m60"));
             List<String> own = new ArrayList<>(), shared = new ArrayList<>();
-            for (MenuSpec.Group g : Model.of(d[0]).spec.sections.get(MenuSpec.GENERAL)) {
+            for (MenuSpec.Group g : Model.of(model).spec.sections.get(MenuSpec.GENERAL)) {
                 for (FeatureId f : g.rows) if (f.id.startsWith("settings.screensaver")) (MenuSpec.SCREENSAVER.equals(g.header) ? own : shared).add(f.id);
             }
-            boolean module = "1".equals(d[1]);
-            assertWithMessage(d[0] + ": the rows of the screensaver stand together").that((module ? shared : own).isEmpty()).isTrue();
-            assertWithMessage(d[0] + ": in their order " + own + shared)
-                    .that((module ? own : shared)).isEqualTo(module ? Arrays.asList("settings.screensaver", "settings.screensaver_delay", "settings.screensaver_light", "settings.screensaver_standby", "settings.screensaver_show", "settings.screensaver_photos", "settings.screensaver_now") : Arrays.asList("settings.screensaver_now", "settings.screensaver_delay", "settings.screensaver_show"));
-            assertWithMessage(d[0] + ": the console rows where the app finds consoles").that(p.has(FeatureId.GAME_AUTO_CONSOLE) == module).isTrue();
-            assertWithMessage(d[0] + ": the system temperature row (sys_tempe, every tree)").that(p.features().contains(FeatureId.SETTINGS_TEMPERATURE)).isTrue();
-            assertWithMessage(d[0] + ": Show lists the four screensavers, a named list that goes round")
+            assertWithMessage(model + ": the rows of the screensaver stand together").that(shared).isEmpty();
+            List<String> all = new ArrayList<>(Arrays.asList("settings.screensaver", "settings.screensaver_delay", "settings.screensaver_light", "settings.screensaver_standby",
+                    "settings.screensaver_show", "settings.screensaver_photos", "settings.screensaver_now"));
+            if (!p.has(FeatureId.LAMP)) all.remove("settings.screensaver_light");
+            assertWithMessage(model + ": in their order").that(own).isEqualTo(all);
+            boolean consoles = Arrays.asList("g0082", "g0092", "g0063", "g0130", "g0147").contains(model);
+            assertWithMessage(model + ": the console rows where the app finds consoles").that(p.has(FeatureId.GAME_AUTO_CONSOLE)).isEqualTo(consoles);
+            assertWithMessage(model + ": the system temperature row (sys_tempe, every tree)").that(p.features().contains(FeatureId.SETTINGS_TEMPERATURE)).isTrue();
+            assertWithMessage(model + ": Show lists the four screensavers, a named list that goes round")
                     .that(p.options(FeatureId.SETTINGS_SCREENSAVER_SHOW).equals(Arrays.asList("sky", "gallery", "photos", "clock"))
                             && !p.ordered(FeatureId.SETTINGS_SCREENSAVER_SHOW)).isTrue();
         }
-        List<FeatureId> general = Model.of("g0111").spec.rowsOf("general");
-        assertWithMessage("General: Show right under Start after")
-                .that(general.indexOf(FeatureId.SETTINGS_SCREENSAVER_SHOW) > 0
-                        && general.indexOf(FeatureId.SETTINGS_SCREENSAVER_SHOW) == general.indexOf(FeatureId.SETTINGS_SCREENSAVER_DELAY) + 1).isTrue();
     }
 
     /**
