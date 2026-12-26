@@ -6,6 +6,8 @@
 //   ./gradlew :kt:guardVideoPlane          no window of Lumen takes a video off its hardware plane
 //   ./gradlew :kt:guardTexts               every text that people read is there in every language, once, and written like the others
 // The guards are part of ./gradlew guards.
+import org.lumen.gradle.TreeArg
+
 plugins {
     id("lumen.kotlin-cli")
 }
@@ -43,9 +45,9 @@ guard("guardTexts", "Every text that people read is there in every language, onc
 
 // KmodTest reads the files of the kernel hub and its first client, and checks the gates on a copy of them.
 tasks.named<Test>("test") {
-    inputs.dir(rootDir.resolve("platform/kernel/lumen_port")).withPropertyName("kmodHubSource").withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.dir(rootDir.resolve("vendors/xgimi/kernel/lumen_port")).withPropertyName("kmodHubPrebuilt").withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.file(rootDir.resolve("vendors/xgimi/image/kprofiles.tsv")).withPropertyName("kmodProfiles").withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.dir(rootDir.resolve("vendors/xgimi/modules/lumen-hdr-mt9681")).withPropertyName("kmodClient").withPathSensitivity(PathSensitivity.RELATIVE)
-    systemProperty("lumen.kmod.root", rootDir.path)
+    jvmArgumentProviders.add(objects.newInstance<TreeArg>().apply {
+        key = "lumen.kmod.root"
+        tree = rootDir.path
+        reads.from(listOf("platform/kernel/lumen_port", "vendors/xgimi/kernel/lumen_port", "vendors/xgimi/image/kprofiles.tsv", "vendors/xgimi/modules/lumen-hdr-mt9681").map(rootDir::resolve))
+    })
 }
