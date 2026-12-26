@@ -1,0 +1,4 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="diag_app_version">App version: %1$s</string>
+</resources>

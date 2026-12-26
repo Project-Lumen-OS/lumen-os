@@ -28,6 +28,8 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.audio.AiSoundEngine;
 import org.lumen.projector.audio.AudioPathReporter;
+import org.lumen.projector.audio.StockMelody;
+import org.lumen.projector.diag.DiagnosticsRow;
 import org.lumen.projector.eye.EyeGuard;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GameState;
@@ -62,7 +64,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     private final GmpfOwnRows own;
     private final GmpfProRows professional;
     private final GmpfRows[] sections;
-    private final SettingsRows settings;
+    private final DiagnosticsRow diagnostics;
     /** For a caller that is not given a state: a screen, a page, the game rows. The rules answer from the state itself. */
     private volatile Snapshot last;
     /** HAL thread: what the vendor answered last, and when it was asked for everything. */
@@ -78,7 +80,8 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         professional = new GmpfProRows(this, own);
         sections = new GmpfRows[] {own, new GmpfGeneralRows(this), new GmpfGeometryRows(this, own), new GmpfPictureRows(this, own), professional,
                 new GmpfHdmiRows(this), new GmpfSoundRows(this), new GmpfGameRows(this, own)};
-        settings = new SettingsRows(app, new SettingsDevice(app));
+        diagnostics = SettingsDevice.diagnostics(app);
+        StockMelody.follow(app, SettingsDevice.melody());
     }
 
     /** What the last read found, null when the vendor did not answer. */
@@ -89,7 +92,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
 
     @Override public Set<FeatureId> implemented() { return stock.features(); }
 
-    @Override public List<ValueSource> sources() { return Collections.singletonList(settings); }
+    @Override public List<ValueSource> sources() { return Collections.singletonList(diagnostics); }
 
     @Override public boolean ready() { return Hal.isReady(); }
 

@@ -10,6 +10,7 @@ import org.lumen.projector.AfCardOverlay;
 import org.lumen.projector.AfTipsOverlay;
 import org.lumen.projector.Mt9681AfCardHost;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.diag.FocusLog;
 import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.wallcolor.WallColor;
@@ -30,6 +31,8 @@ public final class FocusEvents {
     static final long START_POLL_MS = 2_000;
     static final long START_MAX_MS = 60_000;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
+    /** What came last, for the diagnostics. */
+    public static final FocusLog LOG = new FocusLog();
     /** The app, for the tips window; set by {@link #install}. */
     private static volatile Context sApp;
 
@@ -71,6 +74,7 @@ public final class FocusEvents {
     /** A vendor focus event, on a binder thread: only posts. */
     public static void onEvent(int type, String value) {
         if (WallColor.onFocusEvent(type, value)) return;
+        LOG.add(type, value);
         MAIN.post(() -> {
             Screensaver.onFocusEvent(type);
             try {

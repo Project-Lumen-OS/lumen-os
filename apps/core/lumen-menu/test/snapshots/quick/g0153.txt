@@ -153,6 +153,7 @@ catalogue
     sensors.panel action wide/small
     signal.pin toggle small/wide
     signal.refresh choice wide/small
+    settings.diagnostics action wide/small
     dev.mirror_diag action wide/small
     dev.network_adb toggle small/wide
     dev.android action wide/small

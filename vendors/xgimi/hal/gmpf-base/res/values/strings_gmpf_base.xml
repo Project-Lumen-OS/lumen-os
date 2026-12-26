@@ -20,7 +20,6 @@
     <string name="eye_off_done">Eye protection is off</string>
     <string name="eye_bright_reduced">Short projection distance: brightness lowered automatically</string>
     <string name="eye_unavailable">Eye protection is not ready. Restart the projector and try again.</string>
-    <string name="diag_app_version">App version: %1$s</string>
     <string name="toast_af">Autofocus</string>
     <string name="toast_af_running">Autofocus…</string>
     <string name="toast_af_failed">Autofocus failed</string>

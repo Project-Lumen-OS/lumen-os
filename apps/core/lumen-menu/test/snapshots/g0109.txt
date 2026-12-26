@@ -124,6 +124,7 @@ section developer
   toggle signal.pin
   choice signal.refresh [normal, fast] ordered
   info settings.temperature
+  screen settings.diagnostics
   screen dev.mirror_diag
   -- system
   toggle dev.network_adb

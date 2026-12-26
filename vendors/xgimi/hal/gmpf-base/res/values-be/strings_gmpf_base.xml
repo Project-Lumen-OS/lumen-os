@@ -13,7 +13,6 @@
     <string name="eye_off_done">Ахова вачэй выключана</string>
     <string name="eye_bright_reduced">Кароткая адлегласць праекцыі: яркасць зніжана аўтаматычна</string>
     <string name="eye_unavailable">Ахова вачэй пакуль не гатовая. Перазапусціце праектар і паспрабуйце зноў.</string>
-    <string name="diag_app_version">Версія праграмы: %1$s</string>
     <string name="toast_af">Аўтафокус</string>
     <string name="toast_af_running">Аўтафокус…</string>
     <string name="toast_af_failed">Не ўдалося сфакусаваць</string>

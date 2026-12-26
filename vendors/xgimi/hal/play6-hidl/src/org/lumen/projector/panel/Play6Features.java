@@ -15,8 +15,11 @@ import org.lumen.menu.ValueSource;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.Device;
 import org.lumen.projector.Hal;
+import org.lumen.projector.Play6SettingsDevice;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.audio.StockMelody;
+import org.lumen.projector.diag.DiagnosticsRow;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
@@ -66,8 +69,8 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     private final Play6ProjectionRows projection;
     /** The sections a write or an action goes to; each answers {@link Play6Rows#OTHER} / false for another's feature. */
     private final Play6Rows[] sections;
-    /** The rows of the old Projector settings page (power-on, voice, statistics, diagnostics). */
-    private final SettingsRows rows;
+    /** The diagnostics, in test builds only. */
+    private final List<ValueSource> diagnostics;
 
     public Play6Features(Context ctx, boolean eyeReady) {
         app = ctx.getApplicationContext();
@@ -80,7 +83,9 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         projection = new Play6ProjectionRows(this);
         sections = new Play6Rows[]{general, new Play6KeystoneRows(this), new Play6FocusRows(this), picture, hdmi, sound,
                 projection};
-        rows = new SettingsRows(app, new org.lumen.projector.Play6SettingsDevice(app));
+        Play6SettingsDevice device = new Play6SettingsDevice(app);
+        diagnostics = Device.isTestBuild() ? Collections.singletonList(new DiagnosticsRow(app, device)) : Collections.emptyList();
+        StockMelody.follow(app, device);
     }
 
     Play6MenuGates.Read last() { return last; }
@@ -94,7 +99,7 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     public Set<FeatureId> implemented() { return Play6MenuGates.implemented(); }
 
     @Override
-    public List<ValueSource> sources() { return Collections.singletonList(rows); }
+    public List<ValueSource> sources() { return diagnostics; }
 
     @Override
     public boolean ready() { return Hal.isReady(); }

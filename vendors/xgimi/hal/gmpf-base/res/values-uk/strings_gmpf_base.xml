@@ -13,7 +13,6 @@
     <string name="eye_off_done">Захист очей вимкнено</string>
     <string name="eye_bright_reduced">Коротка відстань проєкції: яскравість знижено автоматично</string>
     <string name="eye_unavailable">Захист очей ще не готовий. Перезапустіть проєктор і спробуйте знову.</string>
-    <string name="diag_app_version">Версія програми: %1$s</string>
     <string name="toast_af">Автофокус</string>
     <string name="toast_af_running">Автофокус…</string>
     <string name="toast_af_failed">Не вдалося сфокусувати</string>

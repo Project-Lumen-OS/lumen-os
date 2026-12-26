@@ -13,7 +13,6 @@
     <string name="eye_off_done">تم إيقاف حماية العين</string>
     <string name="eye_bright_reduced">مسافة الإسقاط قصيرة: خُفِّض السطوع تلقائيًا</string>
     <string name="eye_unavailable">حماية العين غير جاهزة بعد. أعد تشغيل جهاز العرض وحاول مرة أخرى.</string>
-    <string name="diag_app_version">إصدار التطبيق: %1$s</string>
     <string name="toast_af">تركيز تلقائي</string>
     <string name="toast_af_running">جارٍ التركيز التلقائي…</string>
     <string name="toast_af_failed">تعذّر التركيز التلقائي</string>

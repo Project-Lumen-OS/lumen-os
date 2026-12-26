@@ -18,7 +18,6 @@ import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.util.EnumMap;
-import java.util.List;
 import java.util.Map;
 
 /**
@@ -357,10 +356,7 @@ final class HalController {
                 }
             }
             line(sb, "Focus motor", motor.describe());
-            List<String> ev = focus.recentEvents();
-            sb.append("Recent focus events:");
-            if (ev.isEmpty()) sb.append(" none");
-            for (int i = ev.size() - 1, n = 0; i >= 0 && n < 8; i--, n++) sb.append('\n').append("  ").append(ev.get(i));
+            sb.append(focus.log);
             String text = sb.toString();
             Ui.main().post(() -> cb.onText(text));
         });

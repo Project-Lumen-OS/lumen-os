@@ -5,15 +5,10 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.diag.FocusLog;
 import org.lumen.projector.hal.AutoKstMode;
 import org.lumen.projector.setup.SetupEvents;
 
-import java.text.SimpleDateFormat;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Date;
-import java.util.List;
-import java.util.Locale;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -29,13 +24,13 @@ final class GmpfFocus {
     private static final int MAX_CURTAIN_OFFERS = 5;
     private static final long AF_DEBOUNCE_MS = 1_000;
     private static final long AF_BUSY_MS = 15_000;
-    private static final int MAX_EVENTS = 20;
 
     private final HalController hc;
     /** "lumen-kst": the calls that take seconds inside the vendor. */
     private final SafeHandler kst = SafeHandler.newThread("lumen-kst");
     private final AtomicBoolean kstInFlight = new AtomicBoolean();
-    private final ArrayDeque<String> events = new ArrayDeque<>();
+    /** What came last, for the diagnostics. */
+    final FocusLog log = new FocusLog();
     // hal thread
     private int curtainOffers;
     private long lastCurtainEventAt = -100_000L;
@@ -60,13 +55,8 @@ final class GmpfFocus {
 
     /** MAIN thread, in arrival order. */
     void event(int type, String value) {
-        String line = new SimpleDateFormat("HH:mm:ss", Locale.US).format(new Date()) + "  " + type
-                + (value == null || value.isEmpty() ? "" : " \"" + value + "\"");
         Log.i(TAG, "focusEvent type=" + type + " value=" + value);
-        synchronized (events) {
-            events.addLast(line);
-            while (events.size() > MAX_EVENTS) events.removeFirst();
-        }
+        log.add(type, value);
         boolean handled = false;
         // Lumen 1.0.8: the AF card (stock AutoMaticFA) opens on 4/8/10/333/334/335 and sends sendFocusStatus(4) after its
         // first frame (without it the vendor waits 3 s and ends the AF with an error); it closes on 5/7/2
@@ -151,12 +141,6 @@ final class GmpfFocus {
             }
         } catch (Throwable t) {
             Log.w(TAG, "curtain event: " + t);
-        }
-    }
-
-    List<String> recentEvents() {
-        synchronized (events) {
-            return new ArrayList<>(events);
         }
     }
 

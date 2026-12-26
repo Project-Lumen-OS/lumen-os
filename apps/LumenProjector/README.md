@@ -41,6 +41,7 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | `remote-host` | the pairing of the remote | | `power-key`, `setup-bridge` |
 | `voice` | the host of the voice assistant | `KeyActions` | |
 | `screensaver` | the idle time, the clock, the light while a screensaver runs, the sleep after it, and its rows of the menu | `ScreensaverLight`, `SleepPath` | `power-key` |
+| `diagnostics` | the row Diagnostics and the lines of its text | a `DiagPanel.Source` with the text | |
 
 ## A projector of another maker
 

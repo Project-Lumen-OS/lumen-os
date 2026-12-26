@@ -13,7 +13,6 @@
     <string name="eye_off_done">Augenschutz ist aus</string>
     <string name="eye_bright_reduced">Kurzer Projektionsabstand: Helligkeit automatisch verringert</string>
     <string name="eye_unavailable">Augenschutz ist noch nicht bereit. Projektor neu starten und erneut versuchen.</string>
-    <string name="diag_app_version">App-Version: %1$s</string>
     <string name="toast_af">Autofokus</string>
     <string name="toast_af_running">Autofokus…</string>
     <string name="toast_af_failed">Autofokus fehlgeschlagen</string>

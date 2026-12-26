@@ -3,4 +3,5 @@
 - The same models: the light goes down while a screensaver runs and is back with the first key. It stays as it is with Boost or the dynamic black on, and where the iris holds the light. Not on the Dangbei S9 Ultra Max, whose light calls are not read yet: it has no such row.
 - Every projector: with the screensaver switched off, music that plays is no longer cut off at the idle time. The projector goes to sleep when the music ends, or after the time in Standby after.
 - X50, TITAN and RS30: the black cover of the eye protection ends a running screensaver, and none starts over it. Before, a screensaver could lie over the cover.
+- X50, TITAN, RS30, MIRA, AURA and Dangbei: For developers has the page Diagnostics, as on the Z9X.
 - Checked by tests, not yet on a projector.

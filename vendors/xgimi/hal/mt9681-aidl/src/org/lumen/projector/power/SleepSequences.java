@@ -7,7 +7,7 @@ import java.util.function.BooleanSupplier;
  * The stock sleep's vendor sequence on the MT9681 family ({@link SleepHal}). Plain Java, HAL thread, host-tested
  * (VendorSleepTest).
  */
-final class SleepSequences {
+public final class SleepSequences {
     private SleepSequences() {}
 
     /**
@@ -17,7 +17,7 @@ final class SleepSequences {
      * at boot (xgimi.ota.update.onboot 2). Stock reads every flag first, in this order. Its fourth case, the power key
      * defined as fake suspend (power_key_definition 4), has no Lumen setting, so it never holds here.
      */
-    static String lightStandby(SleepHal h, boolean temperatureErr, boolean otaOnBoot) throws Exception {
+    public static String lightStandby(SleepHal h, boolean temperatureErr, boolean otaOnBoot) throws Exception {
         boolean pjlink = h.pjlinkOn();
         boolean console = h.consoleOn();
         int boot = h.bootMode();

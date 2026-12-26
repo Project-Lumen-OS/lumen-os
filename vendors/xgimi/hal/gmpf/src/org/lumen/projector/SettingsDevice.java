@@ -2,56 +2,45 @@
 package org.lumen.projector;
 
 import android.content.Context;
-import android.content.pm.PackageInfo;
 
-import org.lumen.projector.panel.SettingsRows;
+import org.lumen.projector.audio.StockMelody;
+import org.lumen.projector.diag.DiagnosticsRow;
+import org.lumen.projector.diag.DiagnosticsText;
 
 import java.util.function.Consumer;
 
-/**
- * The Z9X and (through the recipe) Z9X HB part of the shared settings rows: IGmpf 420 / 419 through the app's gmpf
- * client, HalController's diagnostics.
- */
-public final class SettingsDevice implements SettingsRows.Device {
-    private final Context app;
+/** What the shared settings ask of a gmpf family (Z9X, RS 20, HB): the stock's power-on music, and the text of the diagnostics. */
+public final class SettingsDevice {
+    private SettingsDevice() {}
 
-    public SettingsDevice(Context c) { app = c.getApplicationContext(); }
+    /** The diagnostics of the {@link HalController}. */
+    public static DiagnosticsRow diagnostics(Context app) {
+        return new DiagnosticsRow(app, cb -> HalController.get(app).readDiagnostics(text -> cb.accept(text + "\n" + DiagnosticsText.appVersion(app))));
+    }
 
-    @Override public void music(Consumer<Boolean> cb) {
-        Hal.query((g, g2) -> {
-            try {
-                return g.getPowerOnMusic();
-            } catch (Throwable t) {
-                return null;
+    /** IGmpf 420 reads, 419 writes. */
+    public static StockMelody.Vendor melody() {
+        return new StockMelody.Vendor() {
+            @Override public void music(Consumer<Boolean> cb) {
+                Hal.query((g, g2) -> {
+                    try {
+                        return g.getPowerOnMusic();
+                    } catch (Throwable t) {
+                        return null;
+                    }
+                }, cb::accept);
             }
-        }, cb::accept);
-    }
 
-    @Override public void setMusic(boolean on, Consumer<Boolean> cb) {
-        Hal.query((g, g2) -> {
-            try {
-                g.setPowerOnMusic(on);
-                return g.getPowerOnMusic();
-            } catch (Throwable t) {
-                return null;
+            @Override public void setMusic(boolean on, Consumer<Boolean> cb) {
+                Hal.query((g, g2) -> {
+                    try {
+                        g.setPowerOnMusic(on);
+                        return g.getPowerOnMusic();
+                    } catch (Throwable t) {
+                        return null;
+                    }
+                }, cb::accept);
             }
-        }, cb::accept);
-    }
-
-
-    @Override public boolean diagnostics() { return true; }
-
-    @Override public void readDiagnostics(Consumer<String> cb) {
-        HalController.get(app).readDiagnostics(text -> cb.accept(text + "\n"
-                + app.getString(R.string.diag_app_version, versionName(app))));
-    }
-
-    static String versionName(Context c) {
-        try {
-            PackageInfo pi = c.getPackageManager().getPackageInfo(c.getPackageName(), 0);
-            return pi.versionName + " (" + pi.getLongVersionCode() + ")";
-        } catch (Throwable t) {
-            return "?";
-        }
+        };
     }
 }

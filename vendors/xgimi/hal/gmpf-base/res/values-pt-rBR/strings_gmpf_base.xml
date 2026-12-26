@@ -13,7 +13,6 @@
     <string name="eye_off_done">Proteção ocular desativada</string>
     <string name="eye_bright_reduced">Distância de projeção curta: brilho reduzido automaticamente</string>
     <string name="eye_unavailable">A proteção ocular ainda não está pronta. Reinicie o projetor e tente novamente.</string>
-    <string name="diag_app_version">Versão do app: %1$s</string>
     <string name="toast_af">Foco automático</string>
     <string name="toast_af_running">Focando…</string>
     <string name="toast_af_failed">Falha no foco automático</string>

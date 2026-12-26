@@ -13,7 +13,6 @@
     <string name="eye_off_done">Göz koruma kapalı</string>
     <string name="eye_bright_reduced">Kısa projeksiyon mesafesi: parlaklık otomatik olarak düşürüldü</string>
     <string name="eye_unavailable">Göz koruma henüz hazır değil. Projektörü yeniden başlatıp tekrar deneyin.</string>
-    <string name="diag_app_version">Uygulama sürümü: %1$s</string>
     <string name="toast_af">Otomatik odak</string>
     <string name="toast_af_running">Odaklanıyor…</string>
     <string name="toast_af_failed">Otomatik odak başarısız</string>

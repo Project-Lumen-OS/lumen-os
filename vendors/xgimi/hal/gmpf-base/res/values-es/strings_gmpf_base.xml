@@ -13,7 +13,6 @@
     <string name="eye_off_done">Protección ocular desactivada</string>
     <string name="eye_bright_reduced">Distancia de proyección corta: brillo reducido automáticamente</string>
     <string name="eye_unavailable">La protección ocular aún no está lista. Reinicia el proyector y vuelve a intentarlo.</string>
-    <string name="diag_app_version">Versión de la aplicación: %1$s</string>
     <string name="toast_af">Autoenfoque</string>
     <string name="toast_af_running">Enfocando…</string>
     <string name="toast_af_failed">No se ha podido enfocar</string>

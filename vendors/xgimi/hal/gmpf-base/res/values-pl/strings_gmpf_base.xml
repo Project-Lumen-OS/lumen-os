@@ -13,7 +13,6 @@
     <string name="eye_off_done">Ochrona wzroku wyłączona</string>
     <string name="eye_bright_reduced">Krótka odległość projekcji: jasność obniżona automatycznie</string>
     <string name="eye_unavailable">Ochrona wzroku nie jest jeszcze gotowa. Uruchom ponownie projektor i spróbuj jeszcze raz.</string>
-    <string name="diag_app_version">Wersja aplikacji: %1$s</string>
     <string name="toast_af">Autofokus</string>
     <string name="toast_af_running">Ustawianie ostrości…</string>
     <string name="toast_af_failed">Nie udało się ustawić ostrości</string>

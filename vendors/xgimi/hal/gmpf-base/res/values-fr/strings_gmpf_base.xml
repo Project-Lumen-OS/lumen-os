@@ -13,7 +13,6 @@
     <string name="eye_off_done">Protection des yeux désactivée</string>
     <string name="eye_bright_reduced">Distance de projection courte : luminosité réduite automatiquement</string>
     <string name="eye_unavailable">La protection des yeux n\'est pas prête. Redémarrez le projecteur et réessayez.</string>
-    <string name="diag_app_version">Version de l\'application : %1$s</string>
     <string name="toast_af">Mise au point auto</string>
     <string name="toast_af_running">Mise au point…</string>
     <string name="toast_af_failed">Échec de la mise au point</string>

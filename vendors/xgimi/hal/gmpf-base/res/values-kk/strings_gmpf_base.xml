@@ -13,7 +13,6 @@
     <string name="eye_off_done">Көзді қорғау өшірілді</string>
     <string name="eye_bright_reduced">Проекция қашықтығы қысқа: жарықтық автоматты түрде төмендетілді</string>
     <string name="eye_unavailable">Көзді қорғау әлі дайын емес. Проекторды қайта іске қосып, қайталап көріңіз.</string>
-    <string name="diag_app_version">Қолданба нұсқасы: %1$s</string>
     <string name="toast_af">Автофокус</string>
     <string name="toast_af_running">Автофокус…</string>
     <string name="toast_af_failed">Автофокус орындалмады</string>

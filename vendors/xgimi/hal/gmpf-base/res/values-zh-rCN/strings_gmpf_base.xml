@@ -13,7 +13,6 @@
     <string name="eye_off_done">人眼保护已关闭</string>
     <string name="eye_bright_reduced">投影距离过近：已自动降低亮度</string>
     <string name="eye_unavailable">人眼保护尚未就绪。请重启投影仪后重试。</string>
-    <string name="diag_app_version">应用版本：%1$s</string>
     <string name="toast_af">自动对焦</string>
     <string name="toast_af_running">正在自动对焦…</string>
     <string name="toast_af_failed">自动对焦失败</string>

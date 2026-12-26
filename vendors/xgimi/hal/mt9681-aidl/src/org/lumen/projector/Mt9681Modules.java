@@ -29,6 +29,8 @@ import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.cec.HdmiCoreCaps;
 import org.lumen.projector.cec.HdmiWake;
 import org.lumen.projector.cec.Mt9681Cec;
+import org.lumen.projector.diag.DiagnosticsRow;
+import org.lumen.projector.diag.Mt9681Diagnostics;
 import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.eye.EyeSwitch;
 import org.lumen.projector.game.Mt9681Game;
@@ -47,6 +49,7 @@ import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.DvBlackFamily;
 import org.lumen.projector.modules.EarcPcm;
 import org.lumen.projector.modules.Mt9681Core;
+import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.CustomPictures;
 import org.lumen.projector.panel.GameMenu;
 import org.lumen.projector.panel.MenuHost;
@@ -170,6 +173,7 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("GameMenu", () -> GameMenu.install(app, Family.gameIo(app), MenuHost.host(app))));
         s.add(ModuleStep.of("SignalPanel", () -> SignalPanel.install(app, new Mt9681SignalReader(() -> CustomPictures.ids(app)), new MenuSignalText())));
         s.add(ModuleStep.of("SensorPanel", () -> SensorPanel.install(app, new Mt9681SensorReader())));
+        s.add(ModuleStep.of("diagnostics", () -> AppStore.add(new DiagnosticsRow(app, new Mt9681Diagnostics(app, FocusEvents.LOG)))));
         s.add(ModuleStep.of("WallColor", () -> {
             WallColor.install(app, new Mt9681WallColor());
             if (WallColor.available(app)) WallColorEntry.enter(WallColor::open);

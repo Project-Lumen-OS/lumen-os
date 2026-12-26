@@ -13,7 +13,6 @@
     <string name="eye_off_done">Protezione occhi disattivata</string>
     <string name="eye_bright_reduced">Distanza di proiezione ridotta: luminosità abbassata automaticamente</string>
     <string name="eye_unavailable">La protezione occhi non è ancora pronta. Riavvia il proiettore e riprova.</string>
-    <string name="diag_app_version">Versione app: %1$s</string>
     <string name="toast_af">Autofocus</string>
     <string name="toast_af_running">Messa a fuoco…</string>
     <string name="toast_af_failed">Messa a fuoco non riuscita</string>

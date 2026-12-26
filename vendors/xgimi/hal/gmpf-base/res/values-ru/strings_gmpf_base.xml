@@ -13,7 +13,6 @@
     <string name="eye_off_done">Защита глаз выключена</string>
     <string name="eye_bright_reduced">Короткое расстояние проекции: яркость снижена автоматически</string>
     <string name="eye_unavailable">Защита глаз пока не готова. Перезапустите проектор и попробуйте снова.</string>
-    <string name="diag_app_version">Версия приложения: %1$s</string>
     <string name="toast_af">Автофокус</string>
     <string name="toast_af_running">Автофокус…</string>
     <string name="toast_af_failed">Автофокус не удался</string>
