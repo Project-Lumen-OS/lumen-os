@@ -120,6 +120,13 @@ internal class AnswersTest {
         Lab.refused("there is no question sums-g0111-nothing") { answer("sums-g0111-nothing") }
     }
 
+    /** Every projector out there checks an update with a key of 4096 bits. */
+    @Test fun `a shorter key signs no update`() {
+        val short = Lab.lay(keys.resolve("short").also(Lab::closed).resolve("ota"), "ota", Lab.key("short"))
+        ask(QuestionKind.SUMS, short, "SHA256SUMS" to "x")
+        assertThat(answer().second).contains("SHA256SUMS: the signature has 256 bytes, not 512")
+    }
+
     /** Whoever asked looks for each signed file under the name of the unsigned one, and for the table in the place of the order. */
     @Test fun `the files of an order come back under their names`() {
         val objects = listOf("one", "two").associateBy { FileFact.of(Lab.write(t.resolve(it), it)).sha256 }

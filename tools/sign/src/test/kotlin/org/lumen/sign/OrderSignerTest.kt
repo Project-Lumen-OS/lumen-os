@@ -165,6 +165,8 @@ internal class OrderSignerTest {
         val with = SignLab.zip(Lab.items("org.home") + SignItem(SignProof.FILM, "another-key-of-somebody"))
         assertThat(entry(sign("keeps", order("keeps", File(lumenHome, with))).getValue(lumenHome), SignProof.FILM)).isEqualTo("another-key-of-somebody")
 
+        refused("this is no plain package without a signature", "keeps", order("keeps", File(lumenHome, Lab.packed("org.home", aosp))))
+
         Lab.mode(film, "rw-r--r--")
         refused("must have the mode 600", "keeps", order("keeps", *files))
         Lab.write(film, "two\nlines of something\n")
@@ -208,6 +210,17 @@ internal class OrderSignerTest {
         wrong("the packed module does not name the payload in it", packed("neutral.module", good, system(shared)), "system/apex/neutral.module.capex")
         wrong("the package ${SignLab.INNER} in it has the AOSP certificate that platform replaces, and the order does not name it", module("neutral.module", system(aosp)))
         wrong("the package ${SignLab.INNER} in it: the certificate ${foreign.sha256}", module("neutral.module", system(foreign)))
+        Lab.lay(keys.resolve("apex"), "neutral.module", Lab.key("neutral.module"), Lab.key("short payload"))
+        wrong("or no RSA key of 4096 bits", good)
+        Lab.lay(keys.resolve("apex"), "neutral.module", Lab.key("neutral.module"), theirPayload)
+        Files.write(keys.resolve("apex/neutral.module.avbpubkey"), Lab.key("module payload", 4096).payload)
+        wrong("is not the public half of", good)
+        Files.delete(keys.resolve("apex/neutral.module.pem"))
+        wrong("no key file", good)
+        Lab.lay(keys.resolve("apex"), "neutral.module", Lab.key("neutral.module"), Lab.key("module payload", 4096))
+        Lab.mode(keys.resolve("apex/neutral.module.pem"), "rw-r--r--")
+        wrong("must have the mode 600", good)
+        Lab.mode(keys.resolve("apex/neutral.module.pem"), "rw-------")
         val salted = Lab.write(t.resolve("payload"), files).also { AvbFooter.append(it, theirPayload.pair.private as RSAPrivateKey, ByteArray(32)) }
         wrong("it has no payload as apexer makes it", SignLab.sign(SignLab.zip(listOf(SignItem("AndroidManifest.xml", Lab.about("neutral.module", 34), stored = false), SignItem(SignModule.PAYLOAD, Files.readAllBytes(salted), step = 4096),
             SignItem(SignModule.KEY, theirPayload.payload, stored = false), SignItem(SignModule.MANIFEST, SignLab.manifest("neutral.module"), stored = false))), theirs))

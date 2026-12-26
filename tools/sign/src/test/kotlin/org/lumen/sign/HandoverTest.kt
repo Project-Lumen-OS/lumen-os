@@ -75,6 +75,8 @@ internal class HandoverTest {
         spoiled("is not a whole") { Files.writeString(it.resolve("job.tsv"), Files.readString(it.resolve("job.tsv")).replace("END\t1", "END\t2")) }
         spoiled("says something else than") { Files.writeString(it.resolve("job.tsv"), Files.readString(it.resolve("job.tsv")).replace("model\t", "colour\t")) }
         spoiled("has a damaged line") { Files.writeString(it.resolve("job.tsv"), Files.readString(it.resolve("job.tsv")).replace("\tSHA256SUMS", "\t../SHA256SUMS")) }
+        spoiled("names no file, or not in their order") { folder -> folder.resolve("job.tsv").let { table -> Files.writeString(table, Files.readString(table).replace("END\t1", "file\tA\t${"a".repeat(64)}\t1\nEND\t2")) } }
+        spoiled("is missing or no table") { Files.delete(it.resolve("job.tsv")) }
         val named = ask("named")
         Files.move(handover.folder(named), place.resolve("sums-g0100-${named.sha256.take(16)}"))
         refused("has another name than its question") { handover.read("sums-g0100-${named.sha256.take(16)}") }
