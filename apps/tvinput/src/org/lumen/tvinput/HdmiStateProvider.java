@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * Copyright (C) 2026 Z9X project.
- */
 package org.lumen.tvinput;
 
 import android.content.ContentProvider;
@@ -54,7 +51,7 @@ public final class HdmiStateProvider extends ContentProvider {
     private static final String[] HDMI_KEYS = {Prefs.AUTO_SWITCH, Prefs.RETURN_HOME, Prefs.BACK_LEAVES};
     private static final String[] CEC_KEYS = {Prefs.CEC_ONE_TOUCH_PLAY, Prefs.CEC_CONTROL, Prefs.CEC_INTERNAL_ON_EXIT};
 
-    /** Open-session count per HDMI port (index = port id; the Z9X has ports 1 and 2). */
+    /** Open-session count per HDMI port (index = port id). */
     private static final int[] sCount = new int[8];
     /** Streaming-session count per HDMI port (a picture is up), guarded by sCount. */
     private static final int[] sStreams = new int[8];

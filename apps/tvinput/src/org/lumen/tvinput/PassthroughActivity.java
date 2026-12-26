@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * Copyright (C) 2026 Z9X project.
- */
 package org.lumen.tvinput;
 
 import android.app.Activity;
@@ -47,7 +44,7 @@ import java.util.List;
  * HDMI audio patch only exist while the viewer is visible.
  *
  * <p>Keys: BACK goes to the source while a CEC source on the port gives the picture (stock xhplayer
- * InputActivity.dispatchKeyEvent: hasSignal and isCEC, the same on the Z9X and the HB; the hint "HOME leaves" once per
+ * InputActivity.dispatchKeyEvent: hasSignal and isCEC; the hint "HOME leaves" once per
  * visit where stock shows it, {@link #PROP_BACK_HINT}: stock gates it with ro.vendor.xgimi.system.isatv), else BACK
  * leaves at the UP of a press the viewer saw, also when the source did not take it, unless the HDMI option "Back leaves
  * the input" is off (BackKey, Prefs.BACK_LEAVES: then only HOME leaves); MENU opens the source list; INFO (or OK

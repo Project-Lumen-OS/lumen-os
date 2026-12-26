@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * Copyright (C) 2026 Z9X project.
- */
 package org.lumen.tvinput;
 
 import android.content.Context;
@@ -56,7 +53,7 @@ final class CecHelper {
         }
     }
 
-    /** Port info from the HDMI connection HAL via HdmiControlService (ids 1 and 2 on the Z9X). May be empty early in boot. */
+    /** Port info from the HDMI connection HAL via HdmiControlService (ids 1 and 2, on some models 3). May be empty early in boot. */
     static HdmiPortInfo portInfo(Context c, int portId) {
         try {
             HdmiControlManager m = manager(c);

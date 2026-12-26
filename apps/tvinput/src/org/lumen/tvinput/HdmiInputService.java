@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * Copyright (C) 2026 Z9X project.
- */
 package org.lumen.tvinput;
 
 import android.content.Context;
@@ -22,7 +19,7 @@ import java.util.Map;
 
 /**
  * Hardware TvInputService for the HDMI ports reported by the vendor AIDL HAL
- * android.hardware.tv.input (XGIMI implementation: deviceId == portId, 1 and 2, type HDMI,
+ * android.hardware.tv.input (the implementation of the vendor: deviceId == portId, 1 and 2, type HDMI,
  * audio = IN_DEVICE/CONNECTION_HDMI, cable status CONNECTED/DISCONNECTED on hotplug).
  *
  * <p>TvInputManagerService binds this service at boot (isHardware && neverConnected), calls
@@ -116,7 +113,7 @@ public class HdmiInputService extends TvInputService {
     // processes a source's <Active Source> once a TvInputInfo carrying that device's HdmiDeviceInfo exists
     // (isInputReady); without it the message stays buffered forever and One Touch Play never fires.
     // So every CEC source device (playback / tuner / recorder) behind one of our ports gets a child input
-    // (AOSP pattern, as the stock XGIMI tvinput did): parent = that port's input, label below.
+    // (AOSP pattern, as the stock one did): parent = that port's input, label below.
     // Audio systems (soundbar / AVR) and devices on unknown ports get none. Our port lists ignore children
     // (HdmiInputs.isOurPortInput); Lumen Home groups them under their port. The v6.2
     // ProjectorEvents sends (game module) are kept.

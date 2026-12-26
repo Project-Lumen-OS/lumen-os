@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * Copyright (C) 2026 Z9X project.
- */
 package org.lumen.tvinput;
 
 import android.app.Activity;
@@ -248,7 +245,7 @@ final class HdmiInputs {
     }
 
     /**
-     * A status message on the shared XGIMI-style card of the projector app (V61 decision "one shared card for all
+     * A status message on the shared card of the projector app (V61 decision "one shared card for all
      * notifications"); a notice of our own where the projector app does not take it. Any thread.
      */
     static void notify(Context c, CharSequence text) {

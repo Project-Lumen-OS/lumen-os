@@ -119,6 +119,15 @@ public final class SetupScreensTest {
         return f instanceof PaneRow ? ((PaneRow) f).title().toString() : f instanceof TextView ? ((TextView) f).getText().toString() : String.valueOf(f);
     }
 
+    /** The step Done once offered every projector the name of one model. */
+    @Test
+    public void theProjectorHasItsOwnNames() {
+        assertThat(DoneStep.ownNames("XGIMI X50 Ultra")).containsExactly("XGIMI X50 Ultra", "X50 Ultra").inOrder();
+        assertThat(DoneStep.ownNames("JMGO  N5S Ultra Max")).containsExactly("JMGO N5S Ultra Max", "N5S Ultra Max").inOrder();
+        assertThat(DoneStep.ownNames("Projector")).containsExactly("Projector");
+        assertThat(DoneStep.ownNames(" ")).isEmpty();
+    }
+
     @Test
     public void everyStepCanBeReadInEveryLanguage() throws Exception {
         List<String> faults = new ArrayList<>();

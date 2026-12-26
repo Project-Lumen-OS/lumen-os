@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * Copyright (C) 2026 Z9X project.
- */
 package org.lumen.tvinput;
 
 import android.content.BroadcastReceiver;
@@ -66,7 +63,7 @@ public class GlobalKeyReceiver extends BroadcastReceiver {
             case KeyEvent.KEYCODE_TV_INPUT_HDMI_2:
                 openPort(c, 2);
                 break;
-            case KeyEvent.KEYCODE_TV_INPUT_HDMI_3:            // a remote button given HDMI 3 (X50 family)
+            case KeyEvent.KEYCODE_TV_INPUT_HDMI_3:            // a remote button given HDMI 3
                 openPort(c, 3);
                 break;
             default:

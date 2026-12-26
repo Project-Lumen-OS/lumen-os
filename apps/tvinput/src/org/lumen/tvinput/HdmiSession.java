@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * Copyright (C) 2026 Z9X project.
- */
 package org.lumen.tvinput;
 
 import android.content.Context;
@@ -246,7 +243,7 @@ final class HdmiSession extends TvInputService.Session {
         }
         TvStreamConfig config = pickConfig(mConfigs);
         if (config == null) {
-            // Cable out (the XGIMI HAL reports 0 configs while disconnected). setSurface(null)
+            // Cable out (the HAL reports 0 configs while disconnected). setSurface(null)
             // also clears a stale TvInputHardwareImpl.mActiveConfig from the old generation
             // (returns true at once when there is none).
             setSurfaceSafe(null, null);

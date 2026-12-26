@@ -1,7 +1,4 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * Copyright (C) 2026 Z9X project.
- */
 package org.lumen.tvinput;
 
 import android.content.BroadcastReceiver;
@@ -43,7 +40,7 @@ import java.util.Map;
  *   <li><b>Source at power-on</b> (BootSource, the stock choice home / HDMI 1 / HDMI 2, home by default): once
  *       per boot as soon as TvInputManager lists the chosen port (BootWindow: stock opens it at USER_UNLOCKED, the
  *       settle window below does not hold it), and {@value #WAKE_CHECK_DELAY_MS} ms after every wake (screen on after
- *       off: the Z9X STR; the projector's lamp-only standby left: the HB), as stock XRMService BootControlService
+ *       off, or the lamp-only standby left), as stock XRMService BootControlService
  *       (acon start and xgimi.intent.action.STR_ON); the chosen port even without a signal yet (stock enters it
  *       and shows no signal); an input a CEC source opened or is about to open wins, as stock says
  *       (signal_boot_source_info_tips).</li>

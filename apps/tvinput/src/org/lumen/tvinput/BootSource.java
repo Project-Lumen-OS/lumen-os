@@ -8,7 +8,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 /**
- * The source the projector opens at power-on, as the stock signal settings of the Z9X and the HB offer it (newsettings
+ * The source the projector opens at power-on, as the stock signal settings offer it (newsettings
  * SignalRepository.getSupportBootSignalSourceList, SignalManager.setBootSourcePro, persist.sys.hdmi.bootsource):
  * 0 the home screen, 1 HDMI 1, 2 HDMI 2. Stock XRMService BootControlService applies it at power-on and on every
  * wake from sleep (HdmiWatcher). Kept in this app's own preferences (the lumen_hdmi file of Prefs). The old Lumen check box "open HDMI at

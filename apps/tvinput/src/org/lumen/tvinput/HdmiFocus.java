@@ -2,7 +2,7 @@
 package org.lumen.tvinput;
 
 /**
- * Audio focus of the HDMI viewer, as the stock HDMI player of every XGIMI family takes it (xhplayer InputActivity:
+ * Audio focus of the HDMI viewer, as the stock HDMI player takes it (xhplayer InputActivity:
  * onResume requestAudioFocus(AudioFocusRequest GAIN, usage MEDIA, content MOVIE, no listener), onStop
  * abandonAudioFocusRequest(the same request); Z9X V6.15.62 :2331-2341 / :2463-2468, HB G0148 :2601-2611 /
  * :2737-2742, X50 1.3.38 :3465-3475 / :3630-3635, TITAN H0063 the same; live stock Z9X with a PS5 on HDMI 1:

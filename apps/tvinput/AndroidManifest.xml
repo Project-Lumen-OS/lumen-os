@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  org.lumen.tvinput: clean-room HDMI input for the Z9X Android TV image (LineageOS 21 TV GSI).
-  Contains no XGIMI code and makes no IGmpf / vendor HwBinder calls; it talks only to
+  org.lumen.tvinput: the clean-room HDMI input of every projector.
+  Contains no code of a maker and makes no IGmpf / vendor HwBinder calls; it talks only to
   system_server (TvInputManager, HdmiControlManager).
 
   Install: /system/app/LumenTvInput/LumenTvInput.apk (dir 0755, apk 0644, system_file). NOT priv-app.
@@ -58,7 +58,7 @@
          takes the keys while the tip is up. signature|setup|appop|installer|pre23|development: granted with the
          platform key. -->
     <uses-permission android:name="android.permission.SYSTEM_ALERT_WINDOW" />
-    <!-- Before the tip the open Lumen menus close (stock sendXgimiMenuHide): ACTION_CLOSE_SYSTEM_DIALOGS from an app
+    <!-- Before the tip the open Lumen menus close (as the stock does): ACTION_CLOSE_SYSTEM_DIALOGS from an app
          with no visible window needs it since Android 12. signature|privileged. -->
     <uses-permission android:name="android.permission.BROADCAST_CLOSE_SYSTEM_DIALOGS" />
 
