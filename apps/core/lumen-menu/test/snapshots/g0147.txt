@@ -13,9 +13,11 @@ section keystone  (stock order: settings_tree_product_mengqinpro projection_scre
   screen focus.manual
   page focus.settings
   -- auto_correction
+  toggle keystone.realtime
   toggle keystone.on_power
   -- size_position
   screen zoom
+  screen keystone.rotation
   -- more
   action keystone.restore
   choice projection.mode [auto, table, ceiling]
@@ -189,7 +191,10 @@ page focus.settings
 popup keystone (rows with a tile of their own left out)
   keystone.manual
   -- auto_correction
+  keystone.realtime
   keystone.on_power
+  -- size_position
+  keystone.rotation
   -- more
   keystone.restore
 all settings: general keystone picture network source bluetooth sound developer

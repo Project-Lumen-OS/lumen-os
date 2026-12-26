@@ -67,9 +67,10 @@ public final class AidlFeatures {
         VOLUME_BALANCE(State.OFF, null),
         /** Harman / DTS Virtual:X / DTS effect. support_dts_effect=false, support_dts_vx_effect=false. */
         SOUND_ENHANCEMENT(State.OFF, "support_dts_effect", "false"),
-        /** Real-time keystone: the Z9X keystone_non_inductive_real_time is not in the HB tree. */
-        REALTIME_KEYSTONE(State.OFF, null),
-        /** Auto keystone after a move (MOTION 6 / 7): displacement_autoKeystone_v5; stock ResetAkUtils, KeyStoneManager. */
+        /**
+         * Auto keystone after a move (MOTION 6 / 7): displacement_autoKeystone_v5 (stock ResetAkUtils, KeyStoneManager), on the tree of the
+         * Z6X Pro keystone_non_inductive_real_time, the same call (KeyStoneViewModel -> KeyStoneRepository.setAccTriggerAK).
+         */
         MOVE_AK(State.ON, "support_kst_adjust_type", "0", "1", "3"),
         /** One-press auto keystone (FOCUS 27 autoKst): support_kst_adjust_type=2. */
         AUTO_KEYSTONE(State.ON, "support_kst_adjust_type", "0", "1", "3"),
@@ -96,8 +97,12 @@ public final class AidlFeatures {
         MANUAL_KEYSTONE(State.ON, null),
         /** Digital zoom and shift: support_screen_zoom=0 (0 = supported); 9.2 / 9.3 and a device check. */
         ZOOM_SHIFT(State.PENDING, "support_screen_zoom", "1"),
-        /** Picture rotation: picture_screen_rotation; struct and sign check on the device, 9.2. */
-        ROTATION(State.PENDING, null),
+        /**
+         * Picture rotation (SYSTEM 142 / 134 in a session of 147 and MOTION 15): picture_screen_rotation on every tree of the line, stock
+         * newsettings RotateWind. An answer to 142 that is no range of angles opens nothing. Not sent, as with the four corners: 185 type 0
+         * and DISPLAY 56.
+         */
+        ROTATION(State.ON, null),
         /**
          * Optical zoom: support_optical_zoom=true, zoom.ini ZoomControlEn=1. hb-t5 (the device test of hb-t4, 2026-10-29: no
          * zoom row anywhere): ON with DISPLAY 185 setKstPrepare(enter, 2) (9.3, zoom case), 93 / 94, 97 / 98, 95 (+-1

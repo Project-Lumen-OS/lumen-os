@@ -72,6 +72,8 @@ public final class AidlGuardTest {
         guard.only("enable3D(#)", to(1, 3), g::enable3DRuntime);
         guard.only("restoreWinByAspRatio(#)", of(0, 1, 2, 4, 5, 6), g::restoreWinByAspRatio);
         guard.only("uiAkDisplay(#)", of(106, 107, 109, 113, 114, 115, 116, 118), g::uiAkDisplay);
+        guard.only("setScreenRotation(5, *", to(1, 100), v -> g2.rotateScreen(true, v / 10f));
+        guard.only("setScreenRotation(6, *", to(1, 100), v -> g2.rotateScreen(false, v / 10f));
         guard.sends("setCecWakeUp(1)", v -> g.setCecWakeUp(true));
         guard.sends("getCecWakeUpState()", v -> g.getCecWakeUp());
         guard.sends("goToSleep(0, 0)", v -> g.strPrepareSleep());
@@ -97,6 +99,8 @@ public final class AidlGuardTest {
         off("COLOR_TEMP", v -> g.setColorTemp(0));
         off("KEYSTONE_RESET", v -> g.resetKeystoneStock());
         off("MANUAL_KEYSTONE", v -> g.getKeystonePoints());
+        off("ROTATION", v -> g2.getScreenRotation());
+        off("ROTATION", v -> g2.rotateScreen(true, 1f));
     }
 
     /** The sounds of a game are no calls of this line, and the others nobody has proven on a unit of it. */
@@ -104,7 +108,6 @@ public final class AidlGuardTest {
         guard.never("the sound of a game", g2::setGameSound);
         guard.never("the digital zoom", g::setDigitalZoomStep);
         guard.never("the shift of the picture", v -> g.shiftPicture(ShiftDir.UP, false));
-        guard.never("the rotation", v -> g2.rotateScreen(true, 1f));
         guard.never("the distance sensor", v -> g.getTofDistance());
     }
 

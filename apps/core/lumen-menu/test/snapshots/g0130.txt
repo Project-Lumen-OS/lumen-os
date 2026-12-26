@@ -20,6 +20,7 @@ section keystone  (stock order: settings_tree_product_dapengse = settings_tree_p
   toggle keystone.curtain  hint picture curtain_fit
   -- size_position
   screen zoom
+  screen keystone.rotation
   -- smart
   screen keystone.wall_color
   -- more
@@ -203,6 +204,8 @@ popup keystone (rows with a tile of their own left out)
   keystone.on_move
   keystone.obstacle
   keystone.curtain
+  -- size_position
+  keystone.rotation
   -- smart
   keystone.wall_color
   -- more

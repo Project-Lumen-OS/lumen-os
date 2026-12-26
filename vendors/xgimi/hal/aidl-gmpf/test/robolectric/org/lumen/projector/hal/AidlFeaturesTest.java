@@ -97,8 +97,8 @@ public final class AidlFeaturesTest {
         Map<F, State> table = states();
         assertThat(unit("G0130", g0130)).isEqualTo(without(table, ANTI_RBE));
         for (F f : new F[] {AUTO_KEYSTONE, MOVE_AK, MANUAL_FOCUS, PICTURE, BOOST, COLOR_TEMP, CURTAIN_FIT, OBSTACLE_AVOID, MANUAL_KEYSTONE, GAME_MODE, EYE_PROTECTION,
-                OPTICAL_ZOOM, KEYSTONE_RESET, WIRED_HEADPHONE}) assertWithMessage("" + f).that(AidlFeatures.on(f)).isTrue();
-        for (F f : new F[] {ZOOM_SHIFT, ROTATION, MOTION}) assertWithMessage("" + f).that(AidlFeatures.state(f)).isEqualTo(State.PENDING);
+                OPTICAL_ZOOM, KEYSTONE_RESET, ROTATION, WIRED_HEADPHONE}) assertWithMessage("" + f).that(AidlFeatures.on(f)).isTrue();
+        for (F f : new F[] {ZOOM_SHIFT, MOTION}) assertWithMessage("" + f).that(AidlFeatures.state(f)).isEqualTo(State.PENDING);
         assertThat(AidlFeatures.state(THREE_D)).isEqualTo(State.OFF);
     }
 

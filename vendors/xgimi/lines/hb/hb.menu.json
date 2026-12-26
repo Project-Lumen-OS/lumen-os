@@ -8,7 +8,6 @@
     "game.speed": {"options": ["basic_hfr", "top_speed_hfr"], "ordered": true}
   },
   "off": {
-    "keystone.rotation": {"state": "adapter", "why": "the stock tree has it (picture_screen_rotation): off until its calls are checked on a unit of this HAL"},
     "picture.ai_contrast picture.super_res sound.eq sound.leveling": "no node of it in the trees of this line (image_ai_contrast, picture_super_resolution_switch, an equalizer, sound_volume_balance)",
     "zoom.digital": {"state": "adapter", "why": "the zoom of the stock goes on with digital steps behind those of the lens (zoom_and_move, DisplayManager 96): not proven on a unit of this HAL"}
   },

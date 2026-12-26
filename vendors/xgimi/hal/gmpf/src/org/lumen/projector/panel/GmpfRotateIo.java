@@ -17,7 +17,8 @@ import org.lumen.projector.ui.OverlayPanelHost;
  * The gmpf HAL steps of the screen rotation card (RotatePanel, Lumen OS 1.0.4, the stock RotateWind of the Z9X).
  * Open: IGmpf2 194(1) and, while real-time keystone is on, IGmpf 573(2, false); IGmpf2 199 getScreenRotationInfo
  * {min, max, current, start} (checked by the client before anything moves); a turn is IGmpf2 207 setScreenRotation(5
- * clockwise | 6 counter-clockwise, deg); close: 158(0) when the angle changed, 194(0), 573(2, true). A marker in
+ * clockwise | 6 counter-clockwise, deg); close: 158(0) when the angle changed (not on the HB, whose client has no such call), 194(0),
+ * 573(2, true). A marker in
  * device-protected storage says a card is open: after every HAL (re)connect a card a dead process left open is closed.
  */
 public final class GmpfRotateIo implements RotateIo {

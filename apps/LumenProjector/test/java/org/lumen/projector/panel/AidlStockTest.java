@@ -51,9 +51,10 @@ public final class AidlStockTest {
         List<FeatureId> gates = new ArrayList<>();
         for (Object[] g : AidlStock.GATES) gates.add((FeatureId) g[0]);
         assertThat(gates).containsNoDuplicates();
-        assertThat(gates).containsExactlyElementsIn(served(g0130));
+        Set<FeatureId> line = EnumSet.copyOf(served(g0130));
+        line.addAll(served(ModelTables.menu("g0147")));
+        assertThat(gates).containsExactlyElementsIn(line);
         assertThat(without().features()).containsExactlyElementsIn(gates);
-        assertThat(without().features()).containsAtLeastElementsIn(served(ModelTables.menu("g0147")));
     }
 
     @Test

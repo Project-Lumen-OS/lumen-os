@@ -10,7 +10,6 @@
     "picture.custom_base": {"options": ["sport", "bright", "movie"]}
   },
   "off": {
-    "keystone.realtime": {"state": "adapter", "why": "the stock tree has it (keystone_non_inductive_real_time): off until it is checked on a unit of this HAL"},
     "sound.enhancement": "no choice of a sound enhancement in the G0147 stock tree (settings_tree_product_mengqinpro)",
     "boost": "G0147 feature.xml support_brightness_boost=0: no Boost on its stock",
     "keystone.fit_now": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no projection_area_self_adapt; feature.xml support_Adaptived_AK=0",

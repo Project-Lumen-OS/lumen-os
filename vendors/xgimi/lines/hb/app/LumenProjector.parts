@@ -1,3 +1,3 @@
-# The optional parts of the projector app on the Z9X HB and its sisters (vendors/xgimi/hal/gmpf.features): none. Their stock turns the picture, and
-# the row stays away until its calls are checked on such a projector (menu.json)
+# The optional parts of the projector app on the Z9X HB and its sisters (vendors/xgimi/hal/gmpf.features)
+feature rotation
 base    vendors/xgimi/lines/hb/app/parts

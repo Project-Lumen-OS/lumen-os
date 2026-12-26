@@ -297,12 +297,10 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         switch (s) {
             case KEYSTONE_MANUAL: GmpfCorners.open(app, back); return true;
             case ZOOM:
-                if (topSpeedHoldsZoom()) {
-                    Notify.show(app, app.getString(R.string.panel_kst_game_mode));
-                    return false;
-                }
+                if (refusedByTopSpeed()) return false;
                 GmpfZoom.open(app, back);
                 return true;
+            case KEYSTONE_ROTATION: return !refusedByTopSpeed() && openPart(s, back);
             case FOCUS_MANUAL: Hal.openManualFocus(app); return true;
             case SETTINGS_SYSTEM: return androidSettings(back);
             default: return openPart(s, back);
@@ -317,9 +315,16 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         return false;
     }
 
-    private boolean topSpeedHoldsZoom() {
+    /** The stock moves no picture while a game runs at top speed. */
+    private boolean topSpeedHolds() {
         Snapshot in = last;
         return stock.topSpeedHoldsKeystone() && in != null && in.topSpeedRuns();
+    }
+
+    /** A screen that moves the picture does not open then, and the user is told why. */
+    private boolean refusedByTopSpeed() {
+        if (topSpeedHolds()) Notify.show(app, app.getString(R.string.panel_kst_game_mode));
+        return topSpeedHolds();
     }
 
     private boolean androidSettings(Runnable back) {
@@ -341,6 +346,6 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
 
     @Override public Result lensStep(String motor, String dir, int steps) {
         if (!ZOOM.equals(motor)) return MotorSteps.step(app, motor, dir, steps);
-        return topSpeedHoldsZoom() ? Result.refused("panel_kst_game_mode", null) : GmpfZoom.step(app, dir, steps);
+        return topSpeedHolds() ? Result.refused("panel_kst_game_mode", null) : GmpfZoom.step(app, dir, steps);
     }
 }
