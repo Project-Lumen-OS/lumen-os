@@ -8,6 +8,7 @@ import android.util.Log;
 import java.io.File;
 import java.io.IOException;
 import java.io.InputStream;
+import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.security.cert.X509Certificate;
@@ -72,8 +73,7 @@ final class SignedCatalog {
         Log.i(Engine.TAG, "catalog serial " + c.serial + ", " + c.modules.size() + " entries" + (keep ? "" : " (the kept copy)"));
         if (keep) {
             try {
-                Files.write(new File(app.getFilesDir(), "catalog.json").toPath(), json);
-                Files.write(new File(app.getFilesDir(), "catalog.json.sig").toPath(), sig);
+                Engine.write(copy(), ByteBuffer.allocate(4 + sig.length + json.length).putInt(sig.length).put(sig).put(json).array());
                 prefs.edit().putLong("serial", c.serial).apply();
             } catch (IOException e) {
                 Log.w(Engine.TAG, "catalog copy: " + e);
@@ -82,13 +82,18 @@ final class SignedCatalog {
         return c;
     }
 
+    /** The catalog with its signature in one file: the length of the signature, the signature, the catalog. So a power cut leaves both of the same catalog. */
+    private File copy() { return new File(app.getFilesDir(), "catalog.signed"); }
+
     /** The copy of the last catalog that was accepted, checked again; null without one. */
     Catalog kept() {
         try {
-            byte[] json = Files.readAllBytes(new File(app.getFilesDir(), "catalog.json").toPath());
-            byte[] sig = Files.readAllBytes(new File(app.getFilesDir(), "catalog.json.sig").toPath());
+            ByteBuffer b = ByteBuffer.wrap(Files.readAllBytes(copy().toPath()));
+            byte[] sig = new byte[b.getInt()];
+            byte[] json = new byte[b.get(sig).remaining()];
+            b.get(json);
             return accept(json, sig, false);
-        } catch (IOException e) {
+        } catch (IOException | RuntimeException e) {            // none, or no copy of ours
             return null;
         }
     }

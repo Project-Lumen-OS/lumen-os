@@ -180,7 +180,7 @@ public final class ArtRowsTest {
             byte[] data = java.nio.file.Files.readAllBytes(root.resolve(m + "/store/art.png"));
             assertThat(data.length).isAtMost(Catalog.ART_MAX_BYTES);
             assertThat(Catalog.Art.png(data)).isNull();
-            // a catalog row of it passes the Store's whole check: what kt store-catalog row writes for it
+            // a catalog row of it passes the Store's whole check
             String row = "\"url\": \"https://api.lumen-os.net/store/v3/art/x.png\", \"sha256\": \"" + Signers.sha256Hex(data)
                     + "\", \"size\": " + data.length;
             assertThat(build(art(row)).art.problem(data)).isNull();

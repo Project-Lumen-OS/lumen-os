@@ -73,7 +73,7 @@ public final class StoreViewTest {
         assertThat(dd.line).isEqualTo(StoreView.Line.REMOVING);
         assertThat(dd.version).isEqualTo("0.9");
         assertThat(ee.line).isEqualTo(StoreView.Line.FAILED);
-        assertThat(StoreView.actions(aa)).containsExactly(StoreView.Action.BACK);
+        assertThat(StoreView.actions(aa)).containsExactly(StoreView.Action.BACK, StoreView.Action.CANCEL).inOrder();      // Back has the focus
         assertThat(StoreView.actions(bb)).containsExactly(StoreView.Action.BACK);
         assertThat(StoreView.actions(dd)).containsExactly(StoreView.Action.BACK);
         assertThat(StoreView.actions(ee)).containsExactly(StoreView.Action.INSTALL, StoreView.Action.BACK).inOrder();

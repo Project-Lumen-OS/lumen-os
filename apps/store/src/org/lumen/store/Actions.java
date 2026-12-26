@@ -11,10 +11,10 @@ import org.lumen.moduleapi.ModuleRows;
  * (install, update, the Lumen Core update a module waits for, remove), the restart that a staged Core waits for, plus, for an installed entry, Open (its own
  * screen, its menu page or the app) and the two places its menu row may go (decision: the user can pin a
  * module's row to the quick menu or a favourite remote key, rows.tsv {@code pin ID quick keys}); Back when nothing else
- * applies or an operation runs.
+ * applies or an operation runs, and beside it Cancel while a file is still on its way.
  */
 final class Actions {
-    enum Action { INSTALL, UPDATE, UPDATE_CORE, RESTART, OPEN, PIN_QUICK, PIN_KEY, REMOVE, BACK }
+    enum Action { INSTALL, UPDATE, UPDATE_CORE, RESTART, OPEN, PIN_QUICK, PIN_KEY, REMOVE, CANCEL, BACK }
 
     /** What the installed package offers beyond the catalog: its menu rows and whether Android can launch it. */
     static final class Facts {
@@ -63,6 +63,7 @@ final class Actions {
         }
         if (remove) out.add(Action.REMOVE);
         if (out.isEmpty()) out.add(Action.BACK);
+        if (it.line == StoreView.Line.DOWNLOADING) out.add(Action.CANCEL);
         return out;
     }
 

@@ -53,7 +53,7 @@ final class StoreView {
     enum Line { INSTALLED, UPDATE, AVAILABLE, REFUSED, DOWNLOADING, INSTALLING, REMOVING, FAILED, NEEDS_OS, NEEDS_CORE, RESTART }
 
     /** KEPT: not a button, the line that says why the module stays (Access.Kept). UPDATE_CORE: the Core update first. */
-    enum Action { INSTALL, UPDATE, UPDATE_CORE, REMOVE, KEPT, BACK }
+    enum Action { INSTALL, UPDATE, UPDATE_CORE, REMOVE, KEPT, CANCEL, BACK }
 
     /** One entry of the list. */
     static final class Item {
@@ -143,6 +143,7 @@ final class StoreView {
             if (installed && !it.offer.removable && it.offer.kept != Access.Kept.NONE) a.add(Action.KEPT);
         }
         a.add(Action.BACK);
+        if (it.line == Line.DOWNLOADING) a.add(Action.CANCEL);      // not the first one: it would come under the thumb that has just pressed Install
         return a;
     }
 }

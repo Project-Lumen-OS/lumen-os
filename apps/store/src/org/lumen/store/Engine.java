@@ -10,18 +10,23 @@ import android.graphics.Bitmap;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
+import android.util.AtomicFile;
 import android.util.Log;
 
 import java.io.File;
 import java.io.FileInputStream;
+import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.security.MessageDigest;
+import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.HexFormat;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -30,6 +35,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.Executors;
 
+import org.lumen.download.HttpRequest;
+import org.lumen.download.ParallelDownload;
 import org.lumen.moduleapi.CoreClient;
 import org.lumen.privacy.NoContact;
 import org.lumen.moduleapi.CoreProtocol;
@@ -62,6 +69,8 @@ final class Engine implements PassportView.Extras {
     private final Handler main = new Handler(Looper.getMainLooper());
     private final List<Listener> listeners = new CopyOnWriteArrayList<>();
     private final Map<String, StoreView.Op> ops = new ConcurrentHashMap<>();
+    /** The downloads that go on or wait for the worker, by package. Each has an object of its own, so one that was cancelled is not taken for the next. */
+    private final Map<String, Object> downloads = new HashMap<>();
     private volatile Phase phase = Phase.IDLE;
     private volatile Catalog catalog;
     private volatile Access.Unit unit = new Access.Unit("", 0, CoreProtocol.API, "");
@@ -117,9 +126,22 @@ final class Engine implements PassportView.Extras {
     /** The page says so at once: an install that waits for the one before it is not pressed a second time. */
     void install(Access.Offer o) {
         if (o.build == null) return;
-        ops.put(o.module.pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, 0));
+        Object me = new Object();
+        synchronized (downloads) {
+            downloads.put(o.module.pkg, me);
+            ops.put(o.module.pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, 0));
+        }
         changed();
-        work.execute(() -> installNow(o));
+        work.execute(() -> installNow(o, me));
+    }
+
+    /** The user has changed his mind before Android got the file: the page is as before at once, and nothing of the file stays. */
+    void cancel(Access.Offer o) {
+        synchronized (downloads) {
+            if (downloads.remove(o.module.pkg) == null) return;
+            ops.remove(o.module.pkg);
+        }
+        changed();
     }
 
     /**
@@ -243,6 +265,7 @@ final class Engine implements PassportView.Extras {
         }
         if (fresh != null) {
             art.prune(fresh);
+            prune();
             prefs.edit().putLong("last_check", System.currentTimeMillis()).apply();
         }
         phase = !online ? Phase.OFFLINE : bad ? Phase.BAD : Phase.READY;
@@ -376,7 +399,7 @@ final class Engine implements PassportView.Extras {
                 both.add(token);
                 String keep = Entitlement.best(both, e.item, unitId, unit.model, now, signed.certs());
                 Files.createDirectories(f.getParentFile().toPath());
-                Files.write(f.toPath(), keep.getBytes(StandardCharsets.UTF_8));
+                write(f, keep.getBytes(StandardCharsets.UTF_8));
                 Log.i(TAG, "entitlement for " + e.item + " kept, until " + e.expires);
                 Catalog c = catalog;
                 if (c != null) offers = decide(c);
@@ -392,26 +415,66 @@ final class Engine implements PassportView.Extras {
     }
 
     // ------------------------------------------------------------------ install
-    private void installNow(Access.Offer o) {
+    private File file(String pkg, Catalog.Build b) { return new File(app.getCacheDir(), pkg + "-" + b.versionCode + ".apk"); }
+
+    /** What downloads have left that no offer of the catalog names any more. */
+    private void prune() {
+        Set<String> named = new HashSet<>();
+        for (Access.Offer o : offers) if (o.build != null) named.add(file(o.module.pkg, o.build).getName());
+        File[] left = app.getCacheDir().listFiles((dir, name) -> name.contains(".apk") && !named.contains(name.substring(0, name.indexOf(".apk") + 4)));
+        if (left != null) for (File f : left) if (!f.delete()) Log.w(TAG, "left " + f);
+    }
+
+    /** The download {@code me} goes on and shows {@code percent}; false when the user has cancelled it. */
+    private boolean downloading(String pkg, Object me, int percent) {
+        synchronized (downloads) {
+            if (downloads.get(pkg) != me) return false;
+            StoreView.Op was = ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, percent));
+            if (was != null && was.kind == StoreView.Op.Kind.DOWNLOADING && was.percent == percent) return true;
+        }
+        changed();
+        return true;
+    }
+
+    /** From here on it is Android's and nobody can cancel it; false when somebody has. */
+    private boolean installing(String pkg, Object me) {
+        synchronized (downloads) {
+            if (!downloads.remove(pkg, me)) return false;
+            ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.INSTALLING, 0));
+        }
+        changed();
+        return true;
+    }
+
+    /** The page says where it stopped; false when it was cancelled before that. */
+    private boolean failed(String pkg, Object me, StoreView.Op.Why stage) {
+        synchronized (downloads) {
+            if (!downloads.remove(pkg, me) && stage != StoreView.Op.Why.INSTALL) return false;
+            ops.put(pkg, StoreView.Op.failed(stage));
+        }
+        changed();
+        return true;
+    }
+
+    private void installNow(Access.Offer o, Object me) {
         Catalog.Build b = o.build;
         String pkg = o.module.pkg;
-        File apk = new File(app.getCacheDir(), pkg + "-" + b.versionCode + ".apk");
+        File apk = file(pkg, b);
         StoreView.Op.Why stage = StoreView.Op.Why.DOWNLOAD;     // where a failure stops (the page says why)
+        boolean keep = false;
         try {
+            if (!downloading(pkg, me, 0)) return;               // cancelled while it waited
             boolean entitled = o.module.access == Catalog.Terms.ENTITLED;
             String token = entitled ? entitlement(o.module) : null;
             if (entitled && token == null) {                    // held when offered, gone since (expired, removed)
                 stage = StoreView.Op.Why.CHECK;
                 throw new IOException("no entitlement for " + o.module.id + " on this unit");
             }
-            String sha = StoreNet.download(b.url, apk, b.size, token, pct -> {
-                ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, pct));
-                changed();
-            });
+            StoreNet.download(b.url, apk, b.size, b.sha256, token, percent -> downloading(pkg, me, percent));
             stage = StoreView.Op.Why.CHECK;
             int flags = PackageManager.GET_SIGNING_CERTIFICATES | PackageManager.GET_PERMISSIONS;
             PackageInfo pi = app.getPackageManager().getPackageArchiveInfo(apk.getPath(), flags);
-            String why = Access.check(o.module, b, sha, apk.length(), pi == null ? null : pi.packageName,
+            String why = Access.check(o.module, b, sha256(apk), apk.length(), pi == null ? null : pi.packageName,
                     pi == null ? -1 : pi.getLongVersionCode(), signers(pi));
             if (why == null && entitled) {                      // GPL: an entitled APK never carries a kernel part
                 try (InputStream in = new FileInputStream(apk)) {
@@ -421,22 +484,47 @@ final class Engine implements PassportView.Extras {
             boolean core = o.module.kind == Catalog.Kind.CORE;
             if (why == null && core) why = Access.checkCore(b, requested(pi), factoryPermissions(pkg));
             if (why != null) throw new IOException("check failed: " + why);
+            if (!installing(pkg, me)) return;
             stage = StoreView.Op.Why.INSTALL;
-            ops.put(pkg, new StoreView.Op(StoreView.Op.Kind.INSTALLING, 0));
-            changed();
             if (core) {                       // a persistent system app: Android takes its update only as a staged install
                 prefs.edit().putLong("staging." + pkg, b.versionCode).apply();
                 Installer.stage(app, pkg, apk);
             } else {
                 Installer.install(app, pkg, apk);
             }
+        } catch (HttpRequest.Stopped e) {
+            Log.i(TAG, "install " + pkg + ": cancelled");
         } catch (IOException | RuntimeException e) {
             Log.w(TAG, "install " + pkg + ": " + e);
-            ops.put(pkg, StoreView.Op.failed(stage));
-            changed();
+            // what has come of the file stays, and the next try goes on from there
+            keep = failed(pkg, me, stage) && stage == StoreView.Op.Why.DOWNLOAD;
         } finally {
-            if (!apk.delete() && apk.exists()) Log.w(TAG, "left " + apk);
+            if (!keep) ParallelDownload.discard(apk);
         }
+    }
+
+    private static String sha256(File f) throws IOException {
+        try (InputStream in = new FileInputStream(f)) {
+            MessageDigest md = MessageDigest.getInstance("SHA-256");
+            byte[] buf = new byte[65536];
+            for (int n; (n = in.read(buf)) > 0; ) md.update(buf, 0, n);
+            return HexFormat.of().formatHex(md.digest());
+        } catch (NoSuchAlgorithmException e) {
+            throw new IOException(e);
+        }
+    }
+
+    /** {@code data} in {@code f}, whole or not at all, also after a power cut. */
+    static void write(File f, byte[] data) throws IOException {
+        AtomicFile to = new AtomicFile(f);
+        FileOutputStream out = to.startWrite();
+        try {
+            out.write(data);
+        } catch (IOException e) {
+            to.failWrite(out);
+            throw e;
+        }
+        to.finishWrite(out);
     }
 
     /** The permissions an APK requests (its uses-permission rows), null when Android could not read it. */

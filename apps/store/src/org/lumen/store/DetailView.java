@@ -30,8 +30,14 @@ final class DetailView extends FrameLayout {
         void act(Actions.Action a, Shelf.Card card);
     }
 
+    private final Shelf.Card card;
+    /** What moves while a file is on its way. */
+    private TextView running;
+    private Bar bar;
+
     DetailView(Context c, Palette p, String lang, Shelf.Card card, ModulePackage mp, PassportView.Extras ex, Listener l) {
         super(c);
+        this.card = card;
         setBackground(ShowcaseView.field(c, p));
         setClipChildren(false);
         setClipToPadding(false);
@@ -109,6 +115,18 @@ final class DetailView extends FrameLayout {
         if (first != null) first.post(first::requestFocus);
     }
 
+    /**
+     * The same download has gone on: only its number and its bar are other ones. False: the page has to be made anew. A page that is made anew under a key that is held down
+     * loses the press, and here is a button to cancel.
+     */
+    boolean goesOn(Shelf.Card now) {
+        if (bar == null || card.state != Shelf.State.DOWNLOADING || now.state != card.state || !now.pkg().equals(card.pkg())
+                || now.item.offer.build.versionCode != card.item.offer.build.versionCode) return false;
+        running.setText(Looks.state(getContext(), now));
+        bar.to(Steps.progress(now.item));
+        return true;
+    }
+
     /** "Installed 1.1" and "Available 1.2 · 58 kB", or the state line of an entry that is not installed. */
     private static LinearLayout chips(Context c, Palette p, Shelf.Card card) {
         LinearLayout l = Widgets.row(c);
@@ -153,6 +171,7 @@ final class DetailView extends FrameLayout {
             case PIN_QUICK: return R.drawable.lumen_ic_pin;
             case PIN_KEY: return R.drawable.lumen_ic_remote;
             case REMOVE: return R.drawable.lumen_ic_delete;
+            case CANCEL: return R.drawable.lumen_ic_close;
             default: return R.drawable.lumen_ic_arrow_back;
         }
     }
@@ -169,16 +188,17 @@ final class DetailView extends FrameLayout {
             case PIN_QUICK: return c.getString(R.string.store_pin_quick);
             case PIN_KEY: return c.getString(R.string.store_pin_keys);
             case REMOVE: return c.getString(R.string.store_action_remove);
+            case CANCEL: return c.getString(R.string.lumen_cancel);
             default: return c.getString(R.string.lumen_back);
         }
     }
 
     /** The install steps: title and "step N of M", the bar, the steps with their marks (or why it failed). */
-    private static LinearLayout progress(Context c, Palette p, Shelf.Card card, Steps.Step step, boolean menuRow) {
+    private LinearLayout progress(Context c, Palette p, Shelf.Card card, Steps.Step step, boolean menuRow) {
         LinearLayout col = Widgets.column(c);
         LinearLayout head = Widgets.row(c);
         head.setGravity(Gravity.BOTTOM);
-        TextView title = StoreStyle.text(c, StoreStyle.PROGRESS, card.state == Shelf.State.FAILED ? p.error : p.text1);
+        TextView title = running = StoreStyle.text(c, StoreStyle.PROGRESS, card.state == Shelf.State.FAILED ? p.error : p.text1);
         // a failure says where it stopped ("The file did not pass the Lumen signature check."), else the running state
         title.setText(card.state == Shelf.State.FAILED ? why(c, card.item.why) : Looks.state(c, card));
         title.setSingleLine(true);
@@ -190,7 +210,8 @@ final class DetailView extends FrameLayout {
             head.addView(n, Widgets.after(c, Widgets.WRAP, Widgets.WRAP, StoreStyle.STATE_GAP));
         }
         col.addView(head, new LinearLayout.LayoutParams(Widgets.MATCH, Widgets.WRAP));
-        col.addView(new Bar(c, p, card.state == Shelf.State.REMOVING ? Steps.INSTALLING : Steps.progress(card.item)),
+        bar = new Bar(c, p, card.state == Shelf.State.REMOVING ? Steps.INSTALLING : Steps.progress(card.item));
+        col.addView(bar,
                 Widgets.below(c, Widgets.MATCH, Ui.px(c, StoreStyle.BAR_H), StoreStyle.BAR_GAP));
         if (card.state == Shelf.State.REMOVING) return col;
         LinearLayout row = Widgets.row(c);
@@ -347,13 +368,18 @@ final class DetailView extends FrameLayout {
     private static final class Bar extends View {
         private final android.graphics.Paint paint = new android.graphics.Paint(android.graphics.Paint.ANTI_ALIAS_FLAG);
         private final Palette pal;
-        private final float done;
+        private float done;
 
         Bar(Context c, Palette p, float done) {
             super(c);
             this.pal = p;
             this.done = done;
             setImportantForAccessibility(IMPORTANT_FOR_ACCESSIBILITY_NO);
+        }
+
+        void to(float done) {
+            this.done = done;
+            invalidate();
         }
 
         @Override

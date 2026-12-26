@@ -325,7 +325,7 @@ public final class ShowcaseTest {
         ops.put("org.lumen.module.aa", new StoreView.Op(StoreView.Op.Kind.DOWNLOADING, 10));
         ops.put("org.lumen.module.bb", new StoreView.Op(StoreView.Op.Kind.INSTALLING, 0));
         ops.put("org.lumen.module.cc", new StoreView.Op(StoreView.Op.Kind.REMOVING, 0));
-        assertThat(Actions.of(listed(avail, ops), rows)).containsExactly(Actions.Action.BACK);
+        assertThat(Actions.of(listed(avail, ops), rows)).containsExactly(Actions.Action.BACK, Actions.Action.CANCEL).inOrder();
         assertThat(Actions.of(listed(upd, ops), rows)).containsExactly(Actions.Action.BACK);
         assertThat(Actions.of(listed(inst, ops), rows)).containsExactly(Actions.Action.BACK);
         Map<String, StoreView.Op> failed = Collections.singletonMap("org.lumen.module.aa", StoreView.Op.failed(StoreView.Op.Why.DOWNLOAD));

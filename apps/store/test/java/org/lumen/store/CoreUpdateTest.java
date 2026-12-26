@@ -16,6 +16,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
@@ -24,8 +27,8 @@ import org.lumen.core.CoreHealth;
 /**
  * Lumen Core through the Store: catalog format 3 and its kind core, what the Store offers for Core
  * (only an update of the image's own Core, by its signer, never without the image's watchdog, never a version the
- * watchdog rolled back here), Core first for a module whose min_core the unit lacks, the permission rule (the catalog
- * check against the image table, the Store's check against the unit's own image Core), the image table against the
+ * watchdog rolled back here), Core first for a module whose min_core the unit lacks, the permission rule (the Store's
+ * check against the unit's own image Core), the image table against the
  * manifests of the tree, and the watchdog of the image over a made-up projector: what it writes is what Core and the
  * Store read.
  */
@@ -305,45 +308,6 @@ public final class CoreUpdateTest {
         assertThat(CoreUpdate.newPermissions(set("a.b.C"), null)).containsExactly("a.b.C");
     }
 
-    static final String TABLE = "# t\n"
-            + "family\tcore\tg0082\tg0063\n"
-            + "perm\tcore\tandroid.permission.DUMP\n"
-            + "perm\tcore\tandroid.permission.HDMI_CEC\n"
-            + "family\thost\tg0111\n"
-            + "perm\thost\tandroid.permission.DUMP\n";
-
-    @Test
-    public void theCatalogCheckRefusesANewImagePermission() throws Exception {
-        CoreUpdate.ImagePermissions t = CoreUpdate.ImagePermissions.parse(TABLE);
-        assertThat(t.familyOf("G0082")).isEqualTo("core");
-        assertThat(t.familyOf("g0130")).isNull();
-        assertThat(CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"g0082\", \"g0063\"", 7, DUMP + ", " + CEC))), t)).isEmpty();
-        assertThat(CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"g0111\"", 7, DUMP))), t)).isEmpty();
-        List<String> p = CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"g0111\"", 7, DUMP + ", " + CEC))), t);
-        assertThat(p).hasSize(1);
-        assertThat(p.get(0)).contains("android.permission.HDMI_CEC");
-        assertThat(CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"g0082\", \"g0111\"", 7, DUMP))), t).get(0))
-                .contains("2 Core recipes");
-        assertThat(CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"g0130\"", 7, DUMP))), t).get(0)).contains("g0130");
-        assertThat(CoreUpdate.problems(v3(coreModule("", coreBuild(201, "\"*\"", 7, DUMP))), t).get(0)).contains("names its models");
-        // other kinds are not Core's matter
-        assertThat(CoreUpdate.problems(v3(moduleNeeding(7)), t)).isEmpty();
-        // the table itself, strictly
-        for (String badRow : Arrays.asList("perm\tnope\tandroid.permission.DUMP\n", "family\tcore\tg0082\n",
-                "family\tx\tg0082\n", "perm\tcore\tandroid.permission.DUMP\n", "perm\tcore\tnot one\n", "what\tcore\tg1\n",
-                "family\tY\tg0001\n", "family\tz\tG0001\n")) {
-            Catalog.Bad e = assertThrows(Catalog.Bad.class, () -> CoreUpdate.ImagePermissions.parse(TABLE + badRow), badRow);
-            assertThat(e).hasMessageThat().contains("core_permissions.tsv:7");     // the line behind the table
-        }
-    }
-
-    @Test
-    public void requestedPermissionsOfAManifest() {
-        String mf = "<manifest>\n  <uses-permission android:name=\"a.b.ONE\" />\n  <uses-permission-sdk-23 android:name=\"a.b.TWO\" />\n"
-                + "  <permission android:name=\"a.b.OWN\" />\n</manifest>\n";
-        assertThat(CoreUpdate.requested(mf)).containsExactly("a.b.ONE", "a.b.TWO");
-    }
-
     // ------------------------------------------------------------------ the tree
     static Path root() {
         return Paths.get(System.getProperty("lumen.root"));            // lumen.readsTree in test/build.gradle.kts
@@ -353,21 +317,31 @@ public final class CoreUpdateTest {
         return new String(Files.readAllBytes(root().resolve(rel)), StandardCharsets.UTF_8);
     }
 
-    /** The image table equals what every Core manifest of the tree requests: a new uses-permission needs its row. */
+    private static final Pattern USES = Pattern.compile("<uses-permission(?:-sdk-23)?\\s+android:name=\"([^\"]+)\"");
+
+    /** The image table says of every model what its finished Core manifest requests: a new uses-permission needs its row, and a new model its recipe. */
     @Test
     public void theImageTableIsTheTreesCoreManifests() throws Exception {
-        CoreUpdate.ImagePermissions t = CoreUpdate.ImagePermissions.parse(read("apps/store/core_permissions.tsv"));
-        assertThat(t.modelsOf.keySet()).containsExactly("core", "host", "g0058", "g0130", "kd11cn");
-        for (String f : t.modelsOf.keySet()) {
-            for (String model : t.modelsOf.get(f)) {
-                String manifest = Files.readString(Paths.get(System.getProperty("lumen.manifests"), model, "LumenProjector.xml"));
-                assertWithMessage(model).that(CoreUpdate.requested(manifest)).containsExactlyElementsIn(t.permissionsOf.get(f));
+        Map<String, String> recipe = new HashMap<>();
+        Map<String, Set<String>> asks = new HashMap<>();
+        for (String line : read("apps/store/core_permissions.tsv").split("\n")) {
+            String[] f = line.split("\t");
+            if (f[0].equals("family")) for (String model : Arrays.asList(f).subList(2, f.length)) assertWithMessage(model + " twice").that(recipe.put(model, f[1])).isNull();
+            if (f[0].equals("perm")) asks.computeIfAbsent(f[1], k -> new TreeSet<>()).add(f[2]);
+        }
+        Set<String> models = new TreeSet<>();
+        try (Stream<Path> all = Files.list(Paths.get(System.getProperty("lumen.manifests")))) {
+            for (Path model : (Iterable<Path>) all.sorted()::iterator) {
+                Path core = model.resolve("LumenProjector.xml");
+                if (!Files.isRegularFile(core)) continue;
+                String name = model.getFileName().toString();
+                models.add(name);
+                Set<String> requested = new TreeSet<>();
+                for (Matcher m = USES.matcher(Files.readString(core)); m.find(); ) requested.add(m.group(1));
+                assertWithMessage(name).that(asks.get(recipe.get(name))).isEqualTo(requested);
             }
         }
-        // every model with an image Core is in one recipe (the device folders of the projectors)
-        for (String model : Arrays.asList("g0082", "g0111", "g0155", "g0058", "g0130", "kd11cn", "g0067", "h0062")) {
-            assertWithMessage(model).that(t.familyOf(model)).isNotNull();
-        }
+        assertThat(models).isEqualTo(recipe.keySet());
     }
 
     // ------------------------------------------------------------------ the watchdog of the image

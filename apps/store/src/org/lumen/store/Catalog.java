@@ -101,7 +101,7 @@ public final class Catalog {
 
         private static final byte[] PNG = {(byte) 0x89, 'P', 'N', 'G', '\r', '\n', 0x1a, '\n', 0, 0, 0, 13, 'I', 'H', 'D', 'R'};
 
-        /** Null for a PNG of an allowed picture size (its signature and IHDR), else why not (kt store-catalog row too). */
+        /** Null for a PNG of an allowed picture size (its signature and IHDR), else why not (checkLumenOs of lumen-modules asks it of every picture before it is published). */
         public static String png(byte[] d) {
             if (d.length < 24) return "not a PNG";
             for (int i = 0; i < PNG.length; i++) if (d[i] != PNG[i]) return "not a PNG";
@@ -146,8 +146,8 @@ public final class Catalog {
      * The terms an entry is offered on (format 4 {@code access}): FREE to every unit its builds name (the default), or
      * ENTITLED, only to a unit that holds a valid entitlement for it (Entitlement). Only an entry the Store installs
      * and the user may remove can be entitled: never Lumen Core, an entry the image carries or a required one. An
-     * entitled entry never carries a kernel part: every kernel module Lumen ships is GPL-2.0 and public (the Store, kt
-     * store-catalog check and the download endpoint refuse an entitled APK that carries one, Entitlement.kernelPart).
+     * entitled entry never carries a kernel part: every kernel module Lumen ships is GPL-2.0 and public (the Store refuses an
+     * entitled APK that carries one, Entitlement.kernelPart).
      */
     public enum Terms {
         FREE, ENTITLED;

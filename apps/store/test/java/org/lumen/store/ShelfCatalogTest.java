@@ -8,8 +8,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Catalog format 3, the showcase's keys: a module's category (the Store's tab, a default by kind when none) and a
- * build's changes. Earlier Stores refuse unknown keys, so format 2 refuses them too (kt store-catalog check runs this
- * same reader): they never reach store/v2.
+ * build's changes. Earlier Stores refuse unknown keys, so format 2 refuses them too: they never reach store/v2.
  */
 public final class ShelfCatalogTest {
     static final String KEY = CatalogTest.KEY;
