@@ -94,7 +94,8 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(sources.sources.map { it.name }, "A.java", "B.java")
         same(sources.assets.map { it.first }, "f.ttf", "x/one.tsv")
         check(sources.version == "7" to "0.7" && sources.resourcePackages == listOf("org.lumen.icons") && AppTree("Home", tree()).version == "1" to "1.0")
-        same(sources.code().keys.toList(), "AndroidManifest.xml", "R_EXTRA_PACKAGES", "res/values/s.xml", "src/a/A.java", "src/a/B.java")
+        same(sources.resources().keys.toList(), "AndroidManifest.xml", "R_EXTRA_PACKAGES", "res/values/s.xml")
+        same(sources.code().keys.toList(), "src/a/A.java", "src/a/B.java")
         val parts = "would not get into the package. It is made of AndroidManifest.xml, R_EXTRA_PACKAGES, BUILD_VERSION, res, assets, src, stub, and in src are only Java sources"
         refused("Home: lib $parts") { AppTree("Home", tree("lib/arm64-v8a/x.so" to "x")) }
         refused("Home: sound.wav, src/a/C.kt $parts") { AppTree("Home", tree("sound.wav" to "x", "src/a/C.kt" to "x")) }
@@ -114,9 +115,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         check(!work.exists() && kept.list()!!.toList() == listOf("source"))
     },
     "shared code" to {
-        val (mine, theirs) = listOf(tree("assets/x/one.tsv" to "2"), tree()).map { AppTree("Home", it).code() }
+        fun whole(root: File) = AppTree("Home", root).run { resources() + code() }
+        val (mine, theirs) = listOf(tree("assets/x/one.tsv" to "2"), tree()).map(::whole)
         same(PackageCheck.shared(mine, theirs))
-        val other = AppTree("Home", tree("src/a/A.java" to "other", "res/values/more.xml" to "m", "src/a/B.java" to null)).code()
+        val other = whole(tree("src/a/A.java" to "other", "res/values/more.xml" to "m", "src/a/B.java" to null))
         same(PackageCheck.shared(other, theirs), "res/values/more.xml", "src/a/A.java", "src/a/B.java")
     },
     // The classes stand last and uncompressed, and the entries of aapt2 keep their bytes.

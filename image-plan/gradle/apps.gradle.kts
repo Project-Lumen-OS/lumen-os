@@ -3,6 +3,7 @@ import org.lumen.gradle.apps.AndroidPlatform
 import org.lumen.gradle.apps.AppCode
 import org.lumen.gradle.apps.AppIndex
 import org.lumen.gradle.apps.AppPackage
+import org.lumen.gradle.apps.AppResources
 import org.lumen.gradle.apps.AppRules
 import org.lumen.gradle.apps.AssembleApps
 import org.lumen.gradle.apps.GmsProps
@@ -84,14 +85,28 @@ tasks.register<SuiteRun>("appRulesTest") {
     maxHeapSize = "128m"
     takes(listOf(scratch.get().asFile, selection.get()))
 }
-val codes = table.rows.groupBy { it.code }.mapValues { (code, rows) ->
-    tasks.register<AppCode>("code$code") {
-        description = "Compile the classes and the resources of $code."
+// Any package of a code will do, for each one is held to the sources of its code.
+val treeOfCode = table.rows.groupBy { it.code }.mapValues { (code, rows) ->
+    trees.zip(asked.map { all -> all.firstOrNull { it.code == code } ?: rows.first() }.orElse(rows.first())) { all, row -> all.dir(row.key) }
+}
+val resourceTasks = treeOfCode.mapValues { (code, tree) ->
+    tasks.register<AppResources>("resources$code") {
+        description = "Compile the resources of $code, and make the classes R that its sources name."
         dependsOn(appRules)
-        // Any of them will do, for each package is held to the sources of its code.
-        val first = asked.map { all -> all.firstOrNull { it.code == code } ?: rows.first() }.orElse(rows.first())
         key.set(code)
-        tree.set(trees.zip(first) { all, row -> all.dir(row.key) })
+        this.tree.set(tree)
+        sdk.set(androidPlatform.flatMap { it.sdk })
+        compiled.set(out.map { it.dir("resources/$code") })
+        generated.set(out.map { it.dir("generated/$code") })
+    }
+}
+val codes = treeOfCode.mapValues { (code, tree) ->
+    tasks.register<AppCode>("code$code") {
+        description = "Compile the classes of $code."
+        dependsOn(appRules)
+        key.set(code)
+        this.tree.set(tree)
+        generated.set(resourceTasks.getValue(code).flatMap { it.generated })
         platform.set(androidPlatform.flatMap { it.destination })
         sdk.set(androidPlatform.flatMap { it.sdk })
         destination.set(out.map { it.dir("code/$code") })
@@ -133,6 +148,7 @@ val made: Map<PackageRow, TaskProvider<AppPackage>> = table.rows.associateWith {
         app.set(row.app)
         tree.set(trees.map { it.dir(row.key) })
         code.set(codes.getValue(row.code).flatMap { it.destination })
+        resources.set(resourceTasks.getValue(row.code).flatMap { it.compiled })
         sdk.set(androidPlatform.flatMap { it.sdk })
         if (row.app == AIR_PLAY) libraries.set(nativeAirPlay.flatMap { it.destination })
         if (row.app == AppIndex.HOME) named("tmdbKeyFile")?.let(tmdbKey::set)
@@ -180,9 +196,17 @@ tasks.register<ShowPackages>("app") {
 val testSources = named("tree")
 if (testSources != null) {
     val own = out.map { it.dir("test") }
+    val compiled = tasks.register<AppResources>("resourcesTree") {
+        key.set("tree")
+        tree.set(testSources)
+        sdk.set(androidPlatform.flatMap { it.sdk })
+        this.compiled.set(own.map { it.dir("resources") })
+        generated.set(own.map { it.dir("generated") })
+    }
     val code = tasks.register<AppCode>("codeTree") {
         key.set("tree")
         tree.set(testSources)
+        generated.set(compiled.flatMap { it.generated })
         platform.set(androidPlatform.flatMap { it.destination })
         sdk.set(androidPlatform.flatMap { it.sdk })
         destination.set(own.map { it.dir("code") })
@@ -193,6 +217,7 @@ if (testSources != null) {
         app.set("tree")
         tree.set(testSources)
         this.code.set(code.flatMap { it.destination })
+        resources.set(compiled.flatMap { it.compiled })
         sdk.set(androidPlatform.flatMap { it.sdk })
         apk.set(requireNotNull(named("out")) { "packageTree needs -Pout=<file>" })
         facts.set(own.map { it.file("facts.tsv") })

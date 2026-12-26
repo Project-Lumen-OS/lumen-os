@@ -18,7 +18,7 @@ Every row of `check` runs for every pull request, and Gradle decides what there 
 | a change of | runs again |
 |---|---|
 | a document | the guards of the tree, and the few tests that name this document |
-| a translation | the guards, the resources and the packages of the apps that have the text. No Java is compiled |
+| a translation | the guards, and the resources and packages of the apps that have the text. No Java is compiled |
 | one app | its packages, its tests and mutants, and the tests of others that read its files |
 | a shared module, such as `lumen-hdmi` | the same for every app that has it |
 | a table of the models | the checks of image-plan that read the real tables, and the scripts that do |

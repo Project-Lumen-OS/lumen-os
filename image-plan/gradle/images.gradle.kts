@@ -5,6 +5,7 @@ import org.lumen.gradle.apps.AndroidPlatform
 import org.lumen.gradle.apps.AppCode
 import org.lumen.gradle.apps.AppIndex
 import org.lumen.gradle.apps.AppPackage
+import org.lumen.gradle.apps.AppResources
 import org.lumen.gradle.apps.AppRules
 import org.lumen.gradle.apps.ImagePackages
 import org.lumen.gradle.apps.PackageTable
@@ -134,6 +135,7 @@ if (imageWord("lumenApps") == null) {
         fun Task.onlyFor(keys: List<String>) = onlyIf("no image that is asked for has it") { packagesOf(file.readText(), models).any { it in keys } }
         tasks.withType<AppPackage>().configureEach { onlyFor(listOf(name.removePrefix("package"))) }
         tasks.withType<AppCode>().configureEach { onlyFor(packagesByCode.getValue(name.removePrefix("code"))) }
+        tasks.withType<AppResources>().configureEach { onlyFor(packagesByCode.getValue(name.removePrefix("resources"))) }
     }
 }
 

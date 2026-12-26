@@ -34,9 +34,12 @@ internal class AppTree(private val key: String, val root: File) {
         if (foreign.isNotEmpty()) throw GradleException("$key: ${foreign.take(5).joinToString(", ")} would not get into the package. It is made of ${parts.joinToString(", ")}, and in src are only Java sources")
     }
 
-    /** What decides the classes and the resources, with its digests. Two packages with the same answer can share both. */
-    fun code(): Map<String, String> = (listOf(MANIFEST to manifest, PACKAGES to root.resolve(PACKAGES)).filter { it.second.isFile } + root.resolve("res").sorted().map { "res/${it.first}" to it.second } +
-        root.resolve("src").sorted { it.endsWith(".java") }.map { "src/${it.first}" to it.second }).associate { (name, file) -> name to sha256(file) }
+    /** What decides the resources and the classes R, with its digests. Two packages with the same answer can share both. */
+    fun resources(): Map<String, String> = (listOf(MANIFEST to manifest, PACKAGES to root.resolve(PACKAGES)).filter { it.second.isFile } + root.resolve("res").sorted().map { "res/${it.first}" to it.second })
+        .associate { (name, file) -> name to sha256(file) }
+
+    /** The same for the classes, beside R. */
+    fun code(): Map<String, String> = root.resolve("src").sorted { it.endsWith(".java") }.associate { (name, file) -> "src/$name" to sha256(file) }
 
     companion object {
         const val MANIFEST = "AndroidManifest.xml"
@@ -48,8 +51,9 @@ internal class AppTree(private val key: String, val root: File) {
         private val beside = setOf("test", "tools", "image", "share")
         private val note = Regex("^(LICENSE|NOTICE)|[.](md|tsv|layers|conf)$")
 
-        /** The files of [code], for the inputs of a task. */
-        val codeFiles = listOf(MANIFEST, PACKAGES, "res/**", "src/**/*.java")
+        /** The files of [resources] and of [code], for the inputs of a task. */
+        val resourceFiles = listOf(MANIFEST, PACKAGES, "res/**")
+        val codeFiles = listOf("src/**/*.java")
         val packageFiles = listOf(VERSION, "assets/**", "stub/**")
     }
 }

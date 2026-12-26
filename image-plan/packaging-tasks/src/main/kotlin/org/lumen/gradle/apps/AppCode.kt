@@ -23,7 +23,7 @@ import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
 import org.gradle.workers.WorkerExecutor
 
-/** Classes and resources of an app without its assets: `classes.dex` if it has Java sources, `res.zip` as aapt2 compiles it, and `code.tsv`, the sources of both with their digests. */
+/** The classes of an app: `classes.dex` if it has Java sources, and `code.tsv`, these sources with their digests. A changed text or picture is none of them. */
 @CacheableTask
 abstract class AppCode : DefaultTask() {
     @get:Inject protected abstract val workers: WorkerExecutor
@@ -34,6 +34,9 @@ abstract class AppCode : DefaultTask() {
 
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories
     val sources: Provider<FileTree> get() = tree.map { it.asFileTree.matching { files -> files.include(AppTree.codeFiles) } }
+
+    /** The classes R of AppResources. */
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories abstract val generated: DirectoryProperty
 
     /** The output of AndroidPlatform, which has looked at the tools too. Their digests are in its key. */
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val platform: DirectoryProperty
@@ -46,6 +49,7 @@ abstract class AppCode : DefaultTask() {
     fun compile() = workers.noIsolation().submit(AppCodeWork::class.java) {
         it.key.set(key)
         it.tree.set(tree)
+        it.generated.set(generated)
         it.platform.set(platform)
         it.sdk.set(sdk)
         it.scratch.set(temporaryDir)
@@ -56,6 +60,7 @@ abstract class AppCode : DefaultTask() {
 internal interface AppCodeParameters : WorkParameters {
     val key: Property<String>
     val tree: DirectoryProperty
+    val generated: DirectoryProperty
     val platform: DirectoryProperty
     val sdk: DirectoryProperty
     val scratch: DirectoryProperty
@@ -71,15 +76,11 @@ internal abstract class AppCodeWork : WorkAction<AppCodeParameters> {
         val out = destination.get().asFile.fresh()
         val programs = Programs(work)
         try {
-            val compiled = out.resolve("res.zip")
-            val generated = work.resolve("gen").fresh()
-            val resources = Resources(android, programs, sources).apply { compile(compiled) }
-            out.resolve(LIST).writeText(sources.code().entries.joinToString("") { (file, sha) -> "$file\t$sha\n" })
+            out.resolve(LIST).writeText(sources.code().listed())
             // An overlay has only resources.
             if (sources.sources.isEmpty()) return@run
-            resources.link(compiled, work.resolve("linked.apk"), java = generated)
             // The order is a part of the program: javac numbers what it makes itself. So first the sources, then what is generated, each by its path.
-            val java = sources.sources + generated.sorted().map { it.second }
+            val java = sources.sources + generated.get().asFile.sorted().map { it.second }
             val classes = work.resolve("classes").fresh()
             val hidden = platform.get().asFile.resolve("hidden-api.jar")
             programs.java("javac", "-J-Xmx1g", "-J-XX:ActiveProcessorCount=2", "-J-XX:+UseSerialGC", "--system", platform.get().asFile.resolve("system"), "-XDstringConcat=inline", "-source", "17", "-target", "17",
@@ -103,3 +104,7 @@ internal abstract class AppCodeWork : WorkAction<AppCodeParameters> {
     private fun words(scratch: File, name: String, files: List<File>, line: (File) -> String = File::getPath) =
         "@" + scratch.resolve("$name.txt").apply { writeText(files.joinToString("") { line(it) + "\n" }) }
 }
+
+/** A list of files with their digests, as [AppTree.code] gives it, and the same out of its text. */
+internal fun Map<String, String>.listed() = entries.joinToString("") { (file, sha) -> "$file\t$sha\n" }
+internal fun File.listedFiles(): Map<String, String> = readLines().associate { line -> line.split('\t').let { it[0] to it[1] } }

@@ -27,7 +27,7 @@ import org.gradle.workers.WorkAction
 import org.gradle.workers.WorkParameters
 import org.gradle.workers.WorkerExecutor
 
-/** One unsigned package out of its sources, with the classes and resources of [code] if the app has any. It is checked here, so none that is wrong lies in the output. */
+/** One unsigned package out of its sources, with the classes of [code] if the app has any and with [resources]. It is checked here, so none that is wrong lies in the output. */
 @CacheableTask
 abstract class AppPackage : DefaultTask() {
     @get:Inject protected abstract val workers: WorkerExecutor
@@ -36,10 +36,13 @@ abstract class AppPackage : DefaultTask() {
     @get:Internal abstract val tree: DirectoryProperty
 
     @get:InputFiles @get:PathSensitive(PathSensitivity.RELATIVE) @get:IgnoreEmptyDirectories
-    val sources: Provider<FileTree> get() = tree.map { it.asFileTree.matching { files -> files.include(AppTree.codeFiles + AppTree.packageFiles) } }
+    val sources: Provider<FileTree> get() = tree.map { it.asFileTree.matching { files -> files.include(AppTree.resourceFiles + AppTree.codeFiles + AppTree.packageFiles) } }
 
-    /** The output of AppCode. Every app has one, and for an app without Java sources it has only the resources. */
+    /** The output of AppCode. Every app has one, and for an app without Java sources there are no classes in it. */
     @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val code: DirectoryProperty
+
+    /** [AppResources.compiled] */
+    @get:InputDirectory @get:PathSensitive(PathSensitivity.RELATIVE) abstract val resources: DirectoryProperty
 
     /** The output of NativeLibraries for the one app that has code for the processor. */
     @get:InputDirectory @get:Optional @get:PathSensitive(PathSensitivity.RELATIVE) abstract val libraries: DirectoryProperty
@@ -66,6 +69,7 @@ abstract class AppPackage : DefaultTask() {
         it.app.set(app)
         it.tree.set(tree)
         it.code.set(code)
+        it.resources.set(resources)
         it.libraries.set(libraries)
         it.sdk.set(sdk)
         it.tmdbKey.set(tmdbKey)
@@ -80,6 +84,7 @@ internal interface AppPackageParameters : WorkParameters {
     val app: Property<String>
     val tree: DirectoryProperty
     val code: DirectoryProperty
+    val resources: DirectoryProperty
     @get:Optional val libraries: DirectoryProperty
     val sdk: DirectoryProperty
     @get:Optional val tmdbKey: RegularFileProperty
@@ -99,14 +104,14 @@ internal abstract class AppPackageWork : WorkAction<AppPackageParameters> {
         Files.deleteIfExists(out.toPath())
         fun demand(faults: List<String>) { if (faults.isNotEmpty()) throw GradleException("$name: ${faults.joinToString("; ")}") }
         try {
-            val compiled = code.get().asFile
-            val shared = compiled.resolve(AppCodeWork.LIST).readLines().associate { line -> line.split('\t').let { it[0] to it[1] } }
-            demand(PackageCheck.shared(sources.code(), shared).map { "$it is not the one of the package whose classes it takes, by registry.toml they are the same" })
-            val dex = compiled.resolve("classes.dex").takeIf { it.isFile }
+            val (classes, compiled) = code.get().asFile to resources.get().asFile
+            val shared = compiled.resolve(AppResourcesWork.LIST).listedFiles() + classes.resolve(AppCodeWork.LIST).listedFiles()
+            demand(PackageCheck.shared(sources.resources() + sources.code(), shared).map { "$it is not the one of the package whose classes it takes, by registry.toml they are the same" })
+            val dex = classes.resolve("classes.dex").takeIf { it.isFile }
             val own: File? = if (tmdbKey.isPresent) secret(tmdbKey.get().asFile, work) else null
             val linked = work.resolve("linked.apk")
             Resources(android, programs, sources).run {
-                link(compiled.resolve("res.zip"), linked, assets = listOfNotNull(sources.root.resolve(AppTree.ASSETS).takeIf { sources.assets.isNotEmpty() }, own), library = sources.stub?.let { library(it, work) })
+                link(compiled.resolve(AppResourcesWork.ZIP), linked, assets = listOfNotNull(sources.root.resolve(AppTree.ASSETS).takeIf { sources.assets.isNotEmpty() }, own), library = sources.stub?.let { library(it, work) })
             }
             val native = if (libraries.isPresent) libraries.get().asFile.sorted().associate { (path, file) -> "lib/$path" to file } else emptyMap()
             val packed = work.resolve("packed.apk").apply { writeBytes(ApkArchive(linked.readBytes()).with(native.map { it.key to it.value.readBytes() } + listOfNotNull(dex?.let { "classes.dex" to it.readBytes() }))) }
