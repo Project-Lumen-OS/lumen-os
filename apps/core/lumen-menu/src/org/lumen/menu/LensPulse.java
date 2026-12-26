@@ -7,8 +7,7 @@ package org.lumen.menu;
  * own start and stop (the vendor calls its screen or its focus key sends).
  *
  * <p>{@link #FOCUS_MS}: the stock settings' focus step, newsettings FocusViewModel MANUAL_FOCUS_LEFT
- * and RIGHT: manualFocus(1 or 0), delay(400), manualFocus(2) (X50 newsettings 155-305, stock analysis
- * the design notes; the Z9X HB newsettings the same 400 ms, stock analysis). The lens shift
+ * and RIGHT: manualFocus(1 or 0), delay(400), manualFocus(2). The lens shift
  * has no step of its own in stock (it moves while the arrow is held), so its step is a press as long as the focus
  * step ({@link #SHIFT_MS}). A stop always follows a start, also when the start failed half way or the wait was cut.
  */

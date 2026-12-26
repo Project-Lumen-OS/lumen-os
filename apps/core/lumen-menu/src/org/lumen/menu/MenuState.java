@@ -97,7 +97,7 @@ public final class MenuState {
 
     /**
      * True: the device closes option {@code token} of a choice now (listed greyed, never chosen: {@link SignalRule}),
-     * as stock greys a choice cell, e.g. the TITAN enhanced rainbow reduction in the Boost brightness.
+     * as stock greys a choice cell, e.g. the enhanced rainbow reduction in the Boost brightness.
      */
     public boolean greyed(FeatureId feature, String token) { return greyed.contains(feature + "|" + token); }
 

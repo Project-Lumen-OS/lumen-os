@@ -110,7 +110,7 @@ public final class MenuSpec {
     private static final Object[] ROUND_TILES = {FeatureId.NETWORK, THEME, GENERAL};
     /**
      * {tile, the tile it pushes off the card}: on a model with stock 3D the 3D tile takes the network place on the card
-     * and network becomes a round button on top (a Z9X user, 2026-11-14: 3D for every film without the settings).
+     * and network becomes a round button on top (3D for every film without the settings).
      */
     private static final FeatureId[][] PUSHES_UP = {{FeatureId.PICTURE_3D, FeatureId.NETWORK}};
     /** Places of one card row: one wide tile and two small ones (stock structure). */
@@ -129,7 +129,7 @@ public final class MenuSpec {
     };
     /**
      * The slider tiles under the tile rows, top to bottom, each where the profile has its feature: the light level
-     * (brightness), then the lens iris right under it (X50 family tester request 2026-11-18: the stock iris row of the
+     * (brightness), then the lens iris right under it (the stock iris row of the
      * picture page, one step per stock option). A number slider spans the profile's range, a choice slider steps
      * through the profile's options in their stock order.
      */
@@ -220,7 +220,7 @@ public final class MenuSpec {
             // 2026-11-19: the developer tools are one page of their own, the last of All settings (as on Android),
             // never rows of General, a section tile or a round button; option B 2026-11-26: the Android developer
             // screens are its System group
-            // the temperature is a readout (X50 live audit 2026-11-24: the Sensors card shows the same value)
+            // the temperature is a readout (the Sensors card shows the same value)
             {DEVELOPER, new Object[][]{{null, FeatureId.SIGNAL_PANEL, FeatureId.SENSORS_PANEL, FeatureId.SIGNAL_PIN,
                     FeatureId.SIGNAL_REFRESH, FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_DIAGNOSTICS,
                     FeatureId.MIRROR_DIAG},
@@ -235,7 +235,7 @@ public final class MenuSpec {
             {KEYSTONE, FeatureId.FOCUS_MANUAL}, {KEYSTONE, FeatureId.FOCUS_SMART}, {KEYSTONE, FeatureId.FOCUS_GUIDE},
             {KEYSTONE, FeatureId.PROJECTION_MODE}, {KEYSTONE, FeatureId.PROJECTION_REAR}};
     /**
-     * Sections whose rows a profile may move onto another section's page (TITAN testers 2026-11-19: auto and manual
+     * Sections whose rows a profile may move onto another section's page (auto and manual
      * focus on the Image correction page with a smart focus sub page, as the keystone rows). The section keeps its card
      * tile and popup, the other popup leaves the moved rows out (the card reaches each row once), and All settings
      * drops the section's own category once every row of it stands on the other page.
@@ -262,7 +262,7 @@ public final class MenuSpec {
 
     /**
      * All settings, the category rail in this order: General first (option B 2026-11-26), then the stock 1.3.38
-     * rail (X50 live audit 2026-11-24): Picture correction (Keystone with focus and the projection rows where the
+     * rail: Picture correction (Keystone with focus and the projection rows where the
      * profile's stock order has them), Brightness and display (Picture), Network, Input source, Bluetooth and
      * accessories, Sound, then For developers last. A {@link #MOVABLE} section whose rows all stand on another page has
      * no category of its own.
@@ -278,8 +278,8 @@ public final class MenuSpec {
      * Pages of the menu's own rows ({@link FeatureKind#PAGE}): {page, header-or-null, rows...} groups, in the stock
      * order of each page (newsettings image_mode_setting). A page is there when the profile names it and at least
      * one of its rows (a page row counts when its own page is there); a row of a page needs that page in the profile
-     * (MenuProfile). A page that holds pages is listed after them. The white balance of a model without the 11 points (the
-     * Play 6) shows the rows of the 2 points itself.
+     * (MenuProfile). A page that holds pages is listed after them. The white balance of a model without the 11 points
+     * shows the rows of the 2 points itself.
      */
     private static final Object[][] PAGES = {
             {FeatureId.SETTINGS_SERIAL, new Object[][]{{null, FeatureId.SERIAL_SWITCH, FeatureId.SERIAL_ID_GROUP,

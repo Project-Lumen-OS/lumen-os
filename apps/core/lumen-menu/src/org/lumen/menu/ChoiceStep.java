@@ -4,7 +4,7 @@ package org.lumen.menu;
 /**
  * A choice row that was stepped (LEFT / RIGHT, then the commit after a short delay) and the device's answer to it.
  *
- * Why (HB rig 2026-11-14, a tester): the output row listed "Bluetooth" while no Bluetooth output could be chosen, the HB
+ * Why: the output row listed "Bluetooth" while no Bluetooth output could be chosen, the
  * refused the step ("output bt: not offered now") and sent its real value back (Headphones) inside the step window, so
  * the row kept showing "Bluetooth" over the stored choice. Rule: on every answer that did not take the step (refused,
  * failed, not ready) the row forgets the step at once and shows the device's value; a done step or a question keeps it
@@ -17,11 +17,11 @@ public final class ChoiceStep {
      * The rest after the last step of a pick that starts a long device action, before it is sent: the picture mode
      * (the vendor runs its whole picture chain) and the lens iris (a motor). Stock moves the iris once per pick: its
      * page only shows a tip while the focus moves and sends one SetIrisLevel on OK (newsettings
-     * BottomHorizontalListCell$adapter$2, PictureViewModel picture_iris_ring_adjustment_CHILD; G0171, G0169 1.1.66).
+     * BottomHorizontalListCell$adapter$2, PictureViewModel picture_iris_ring_adjustment_CHILD).
      * Here the arrows pick, so the pick is the option the keys rest on. Sent after the usual rest (card slider 200 ms,
      * page row 500 ms) every stop of a calm sweep moved the motor: the vendor drives every fixed stop at the motor's
      * full speed with no ramp (DeviceApertureFpga.setApertureMode 0 puts MotorRunPPS back, setAperturePerMill isSync 0
-     * does not wait) and a move of some 20 steps takes about 0.4 s on the X50 (live log, MotorRunPPS 2000), the RS30
+     * does not wait) and a move of some 20 steps takes about 0.4 s on one model (MotorRunPPS 2000), another one
      * Flagship runs at MotorRunPPS 1000 (its aperture.ini).
      */
     public static final long SLOW_COMMIT_MS = 700;

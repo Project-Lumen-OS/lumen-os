@@ -2,14 +2,13 @@
 package org.lumen.menu;
 
 /**
- * The remote power key while the projector is still starting (what refuses a {@link PowerPress} first). Stock (G0148 services.jar PhoneWindowManager
+ * The remote power key while the projector is still starting (what refuses a {@link PowerPress} first). Stock (PhoneWindowManager
  * interceptKeyBeforeQueueing): no key acts before the system is booted, and every key is dropped while the boot
  * animation runs ("bootanim is running, ignore key"), so a start never ends in the power menu, a sleep or a power off.
  * Lumen holds the key until Android has finished the start: {@link #BOOT_COMPLETED} 1 AND the user unlocked. Android sets
  * {@code sys.boot_completed} in ActivityManagerService.finishBooting right after boot phase 1000, while the user unlock
- * and "Posting BOOT_COMPLETED" (UserController) follow 1 to 2 s later: the press that opened the power menu on testers'
- * HBs came exactly in that gap (a user report; a user report at every start of the report, the BT remote's power press delivered
- * right after the remote reconnected), and the menu's 15 s count then powered the projector off by itself. A press that
+ * and "Posting BOOT_COMPLETED" (UserController) follow 1 to 2 s later. A press in that gap (a Bluetooth
+ * remote delivers one right after it has connected again) would open the power menu, whose 15 s count powers the projector off. A press that
  * went down during the start does nothing, held or not; the next press acts. Plain Java: the callers read the two
  * system properties and UserManager.isUserUnlocked.
  */

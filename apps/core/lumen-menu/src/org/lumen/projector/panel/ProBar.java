@@ -26,8 +26,8 @@ import org.lumen.ui.theme.Ui;
  * low on the picture, nothing else (2026-11-30: "минимальный, чтоб прям не отвлекало"). LEFT / RIGHT change the
  * setting through its own menu row (the menu's setters, locks and notes, as the menu's picture adjustment strip,
  * AdjustMode), the bar goes 3 s after the last key; BACK, OK, UP and DOWN close it, and the keys belong to the film
- * again (ProKeyRule). Its window takes the keys only while it shows (the menu's host: an overlay on Z9X, HB, Play 6, the
- * menu activity on the X50 family). Two looks for the choice ({@link Look}): the thin bar at the bottom centre
+ * again (ProKeyRule). Its window takes the keys only while it shows (the menu's host: an overlay or the
+ * menu activity). Two looks for the choice ({@link Look}): the thin bar at the bottom centre
  * (default) and the compact pill at the bottom start; the one he does not pick goes.
  */
 final class ProBar extends Panel {
@@ -54,7 +54,7 @@ final class ProBar extends Panel {
 
     final String key;
     private final Row row;
-    /** The host it shows on: closes it (Panel.dismiss reaches only an OverlayHost, not the X50 menu activity). */
+    /** The host it shows on: closes it (Panel.dismiss reaches only an OverlayHost, not a menu activity). */
     private final PanelHost host;
     private final Look shown = look;
     private BarView view;
@@ -75,7 +75,7 @@ final class ProBar extends Panel {
     protected View onCreateView(Context c) {
         view = new BarView(c, shown);
         // one drawn view with no focusable child: a host that hands keys down the focus chain (ActivityPanelHost, the
-        // X50 family's menu activity) gives a key only to a focused view, so the bar takes the focus (as GmController)
+        // the menu activity) gives a key only to a focused view, so the bar takes the focus (as GmController)
         view.setFocusableInTouchMode(true);
         view.setDefaultFocusHighlightEnabled(false);
         view.setSoundEffectsEnabled(false);

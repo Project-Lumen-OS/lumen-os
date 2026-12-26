@@ -22,10 +22,10 @@ import org.lumen.ui.theme.Ui;
 
 /**
  * Hint block at the top of a popup: a picture and a short text. Only for the items the stock settings show a hint
- * picture for (picture mode image_mode_3_state, rear projection projection_settings.rearProject, the X50 family focus_tab
+ * picture for (picture mode image_mode_3_state, rear projection projection_settings.rearProject, focus_tab
  * remote_focus_img_guide: the remote's side focus key), and the Lumen options Full frame to black (beta) and Dynamic
  * laser (beta) (2026-12-07: their rows explain themselves with a picture); every other popup is text rows only. The pictures are our own
- * drawings (XGIMI drawables are not shipped): simple shapes in Lumen colours. The projection picture is the setup read
+ * drawings (those of the stock are not shipped): simple shapes in Lumen colours. The projection picture is the setup read
  * back now, redrawn by {@link #show} on every change.
  */
 final class HintBlock extends View {

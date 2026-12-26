@@ -29,7 +29,7 @@ public final class KeyTools {
         void onMenuKey(boolean held);
 
         /**
-         * Stock shows this screen without its menu (the X50 subtitle mask editor: the picture must be seen whole), so
+         * Stock shows this screen without its menu (the subtitle mask editor: the picture must be seen whole), so
          * the panel that waits under it is not seen either. false (manual focus): the menu stays seen under it.
          */
         default boolean hidesMenu() { return false; }

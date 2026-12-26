@@ -33,10 +33,10 @@ import org.lumen.menu.Rehost;
  * the panel closes when another window takes the focus (300 ms grace), on screen off / HOME (the activity stops) and
  * on the auto-hide timeout. What differs: the activity opens on the first show and finishes when the last panel is
  * gone; the app below is paused while the menu is up (an activity, not an overlay); static layers only through the
- * device's {@link Layers} (X50: CoverLayers, off under the eye-guard cover), else none; notes go to the app's own
+ * device's {@link Layers} (CoverLayers, off under the cover of the eye protection), else none; notes go to the app's own
  * {@link Notes} (the overlay Notify card is an overlay window too).
  *
- * <p>Tool screens (org.lumen.menu.KeyTools): while a tool activity is in front (the X50 manual focus) the panel stays
+ * <p>Tool screens (org.lumen.menu.KeyTools): while a tool activity is in front (the manual focus) the panel stays
  * under it instead of closing on the focus loss, its timer waiting, and has the keys again when the tool goes; the
  * remote's menu key goes to a tool panel ({@link #menuKey}), as in the overlay host.
  *
@@ -51,13 +51,13 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
     /** A panel back from aside that has not got the window focus again by then closes (another window keeps it). */
     static final long BACK_FOCUS_MS = 1_000;
 
-    /** How the app shows a short note and a toast (X50: its own TvFocus toast; never an overlay window). */
+    /** How the app shows a short note and a toast (never an overlay window). */
     public interface Notes {
         void note(Context c, CharSequence text);
     }
 
     /**
-     * The device's check before a NEW panel comes on screen (main thread, cheap). X50: never over LumenEyeGuard's
+     * The device's check before a NEW panel comes on screen (main thread, cheap). Never over LumenEyeGuard's
      * cover, nothing when the activity in front is unknown. False, or a throw, = not shown (fail closed).
      */
     public interface Gate {
@@ -78,7 +78,7 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
 
     /**
      * Layers over the game this host may draw (the game menu's crosshair and frame counter): windows of the app that
-     * the device keeps under its cover (X50: CoverLayers, off while LumenEyeGuard's cover is in front). None by default.
+     * the device keeps under its cover (CoverLayers, off while LumenEyeGuard's cover is in front). None by default.
      */
     public interface Layers {
         boolean add(View v, WindowManager.LayoutParams lp);
@@ -242,8 +242,8 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
     // ================================================================== tool screens (org.lumen.menu.KeyTools)
 
     /**
-     * {@code on}: a tool activity came over the menu activity (the X50 manual focus). The panel stays under it, seen as
-     * the stock X50 menu under its focus bar (not seen under a tool that hides the menu, KeyTools.Tool.hidesMenu: the
+     * {@code on}: a tool activity came over the menu activity (the manual focus). The panel stays under it, seen as
+     * the stock menu under its focus bar (not seen under a tool that hides the menu, KeyTools.Tool.hidesMenu: the
      * subtitle mask editor), and neither the focus loss nor the timer closes it. false: the tool went, the panel is
      * seen again and has the keys where it was, with a fresh timer.
      */
@@ -390,8 +390,8 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
 
     /**
      * A panel that waited for its window (a new show, or one kept for Rehost) and will not get one closes as a shown
-     * one does: its owner hears it (onDismissed). TITAN Noir Max user, beta25: without it the quick menu kept a window
-     * that had gone as its own, with its editor and strip, and its tiles did nothing (lumen-menu TileGate).
+     * one does: its owner hears it (onDismissed). Without it the quick menu keeps a window
+     * that has gone as its own, with its editor and strip, and its tiles do nothing (lumen-menu TileGate).
      */
     private void closedWaiting(Panel p) {
         boolean was = p.showing;

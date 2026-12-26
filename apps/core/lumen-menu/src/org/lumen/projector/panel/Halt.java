@@ -9,10 +9,10 @@ import android.util.Log;
  * The real power off and restart of every Lumen projector: Android's ShutdownThread with the system menu's reason
  * (sys.powerctl "shutdown,userrequested" / "reboot,userrequested"), the call of Android TV Settings' Shutdown
  * (TvSettings ShutdownConfirmFragment, pm.shutdown) and of the stock power menu's own real power off (待机 /
- * REQUEST_SHUTDOWN). The stock 关机 item injects the power key, which the XGIMI framework turns into STR (goToSleep
+ * REQUEST_SHUTDOWN). The stock 关机 item injects the power key, which the stock framework turns into STR (goToSleep
  * reason 100, getShutdownMode): the user wants Power off to really power off, so no family sends the power key for
- * it. Every family's power menu Power off and Restart and the stock power off of a sleep on the X50 family and the
- * Play 6 (the core's power.SleepRule; the gmpf families' StandbyController makes the same shutdown call) end here.
+ * it. Every family's power menu Power off and Restart and the stock power off of a sleep
+ * (power.SleepRule) end here.
  * Blocks until the system goes down: call it on a worker thread. Needs REBOOT (platform signature).
  */
 public final class Halt {

@@ -29,8 +29,8 @@ public final class MenuRequest {
     /** A place that is the whole page of the section named after it (MenuController.showPage). */
     public static final String PAGE = "page:";
     /**
-     * The place of the picture's professional settings (stock image/mode_setting, the page under the picture mode: the
-     * X50 family's picture.settings, the picture.pro page of Z9X, HB and Play 6), MenuWindow.showProPage.
+     * The place of the picture's professional settings (stock image/mode_setting, the page under the picture mode:
+     * picture.settings or picture.pro of the profile), MenuWindow.showProPage.
      */
     public static final String PRO_PAGE = "picture.pro_page";
     /** A place that is one row of the menu (ROW + its feature id), focused where its section shows it. */

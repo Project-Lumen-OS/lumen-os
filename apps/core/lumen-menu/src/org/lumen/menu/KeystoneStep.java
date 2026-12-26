@@ -4,16 +4,16 @@ package org.lumen.menu;
 /**
  * The step of one arrow press on the card of the four corners (core CornerPanel), in the units of the vendor call that each
  * family sends: the KstPoint corner coordinates, whole output pixels (3840 x 2160 on
- * the 4K models, 1920 x 1080 on the Play 6).
+ * the 4K models, 1920 x 1080 on a Full HD one).
  * <ul>
  *   <li>Standard (the screen opens so) = the stock step: newsettings KeyStoneManager TRAPEZOIDADJUST_X_2 / _Y_2 =
  *       GmFeatureSupportUtils.getFeatureValue("user_manu_keystone_step_x" / "_y") of the unit's feature.xml as a float,
- *       default 6.0 / 3.375 (no stock feature list sets it except the MIRA 4K: 6.0 / 3.0), added to the coordinate
+ *       default 6.0 / 3.375 (few stock feature lists set it, one says 6.0 / 3.0), added to the coordinate
  *       and rounded by the screen.</li>
  *   <li>Pixel = {@link #PIXEL} on both axes: the smallest move the call can carry. Its coordinates are whole numbers
  *       (AIDL PointCoordinate S16X / S16Y, HIDL KstPoint int) and the vendor writes them as whole output pixels: the
- *       MT9681 FPGA warp registers 0xCD0..0xCDF hold each corner as a 16-bit integer (the vendor library's
- *       DeviceFpga160T::SetWarpMap, live X50 log t13: x 48 -> 54 -> 60 per stock press), the DLPC8445 warp map
+ *       FPGA warp registers hold each corner as a 16-bit integer (the vendor library's
+ *       DeviceFpga160T::SetWarpMap: x 48 -> 54 -> 60 per stock press), the DLPC8445 warp map
  *       takes int16 corners over I2C (Dlp8445ChipBase::SetWarpMapQueued). Nothing finer exists in any family's
  *       call; the warp still resamples the picture, so the inside of the picture moves by fractions of a pixel.</li>
  * </ul>
@@ -39,7 +39,7 @@ public final class KeystoneStep {
         this.stockY = stockY;
     }
 
-    /** The stock defaults 6.0 / 3.375: the families whose feature lists set no step (Z9X, RS 20, Z9X HB, Play 6). */
+    /** The stock defaults 6.0 / 3.375: for models whose feature lists set no step. */
     public static KeystoneStep stock() { return new KeystoneStep(STOCK_X, STOCK_Y); }
 
     /**

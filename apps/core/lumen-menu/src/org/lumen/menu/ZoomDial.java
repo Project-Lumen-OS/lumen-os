@@ -10,14 +10,14 @@ import java.util.List;
  * ZoomDialView: a white ring, a red needle at 12 o'clock, and a scale that turns under the needle as the picture gets
  * smaller. Stock geometry (CompositeDialView.setParams / getTarget / resetFgDial):
  *   the limit positions take (limit ratio - end ratio) / 0.05 x 12 degrees, the lens steps (end ratio - 1.0) / 0.05 x 12
- *   (the Z9X and HB zoom.ini: 1.32 and 1.30, so 4.8 and 72 degrees, 6 a lens step), each digital step 2 degrees;
+ *   (zoom.ini: 1.32 and 1.30, so 4.8 and 72 degrees, 6 a lens step), each digital step 2 degrees;
  *   fine ticks every 1.2 degrees on the lossless part, a long one at every 0.05x of the lens part labelled with its
  *   ratio (\"1.3x\" at the lens start down to \"1.0x\" at the lens end), one short tick per digital step and no label
  *   (the digital part is the scale past 1.0x), then the rest of the circle grey, a tick a degree, every tenth long.
  * The scale is bright (#E5FFFFFF, color_7), the rest grey (#80FFFFFF, color_79), the lower half fades out (the stock
  * mask), and the turn eases a tenth of the way per frame (the stock animator). Without the vendor's ratios (a failed
  * read) every lossless position gets 6 degrees with a long tick and the scale has no labels. A lens whose end ratio is no
- * mark itself (the X50 Ultra starts at 2.07x) has its long ticks and labels at the marks after it, and a scale that would
+ * mark itself (one starts at 2.07x) has its long ticks and labels at the marks after it, and a scale that would
  * be longer than the circle is drawn closer. Pure Java.
  */
 public final class ZoomDial {

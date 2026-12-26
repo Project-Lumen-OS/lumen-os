@@ -10,9 +10,9 @@ import android.view.WindowManager;
  * in either host:
  * <ul>
  *   <li>{@link OverlayPanelHost}: the projector's overlay windows ({@link OverlayHost}, TYPE_APPLICATION_OVERLAY, the
- *       app underneath keeps running). The default; the Z9X and the HB use it.</li>
+ *       app underneath keeps running). The default.</li>
  *   <li>{@link ActivityPanelHost}: the same Panel views inside one translucent activity window of the app
- *       ({@link PanelActivity}), for a projector app that adds no overlay windows (the X50).</li>
+ *       ({@link PanelActivity}), for a projector app that adds no overlay windows.</li>
  * </ul>
  * Main thread only.
  */

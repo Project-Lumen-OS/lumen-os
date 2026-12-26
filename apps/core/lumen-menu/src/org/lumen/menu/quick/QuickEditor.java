@@ -56,7 +56,7 @@ public final class QuickEditor {
      * Adds {@code id} where the card has room (the editor then moves it): its preferred look first, then each smaller
      * look it allows; per look first after the last tile, then into a free place of an earlier tile line (the gap a
      * removed tile left), a circle into a free place of the top row. FULL only when no look fits anywhere, so one free
-     * small place takes a new item whatever its preferred look (a TITAN user saw «the menu is full» beside a gap).
+     * small place takes a new item whatever its preferred look.
      */
     public EditResult add(String id) {
         QuickItem it = cat.get(id);

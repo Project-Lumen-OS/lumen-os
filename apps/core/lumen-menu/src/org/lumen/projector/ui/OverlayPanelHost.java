@@ -10,7 +10,7 @@ import org.lumen.projector.Ui;
 /**
  * The overlay host of the shared menu (PanelHost): every call goes to the projector's {@link OverlayHost} as the menu
  * made it before the host existed (show, Panel.dismiss, dismissAll(true), current, addStatic / removeStatic,
- * Notify.show, Ui.toast). The default host of MenuController and GameMenu, so the Z9X and the HB run unchanged.
+ * Notify.show, Ui.toast). The default host of MenuController and GameMenu.
  */
 public final class OverlayPanelHost implements PanelHost {
     private static OverlayPanelHost sInstance;

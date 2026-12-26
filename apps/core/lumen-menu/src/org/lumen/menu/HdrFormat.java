@@ -5,7 +5,7 @@ package org.lumen.menu;
  * The signal format on screen as the picture page names it (stock newsettings PictureUtils.getCurrentHdrType, shown
  * by the picture title image_title_v4 and by the two line title of the picture mode list and of the professional
  * settings, image_mode_two_title): Dolby Vision, HDR Vivid, HLG, HDR10, HDR10+, any other HDR, SDR. Read from the
- * vendor getHdrType of every XGIMI model (Z9X / Play 6 IGmpf 620, HB / X50 family GmTvManager 78): 0 SDR, 1 HDR10,
+ * getHdrType of the vendor: 0 SDR, 1 HDR10,
  * 2 Dolby Vision, 4 HLG, 5 HDR10+, 6 HDR Vivid, another value above 0 = HDR. Plain Java.
  */
 public enum HdrFormat {

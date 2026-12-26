@@ -9,8 +9,8 @@ import java.util.EnumSet;
 import java.util.Set;
 
 /**
- * The stock picture settings page refusal of every XGIMI newsettings (SettingMutexManager.mutex; the HB
- * G0148 v6.17.12, the Z9X G0082 v6.15.62 and the X50 v1.2.64 newsettings, the same bytecode in the RS30 and Titan
+ * The stock picture settings page refusal (newsettings SettingMutexManager.mutex, the same
+ * bytecode in every
  * ones). Stock checks it when a page opens, so none of its rows moves while it refuses: the game mode on
  * (DisplayManager getGameModeProp state 0, toast image_mode_mutex_game_run), then the picture mode AI (GmTvManager
  * getPictureMode reads exactly 10, ai_image_mode_mutex_*_setting), then Performance (reads 5,
@@ -85,15 +85,13 @@ public final class PictureSettingsRule {
     }
 
     /**
-     * Node image_mode_setting, one page with the professional texts (image_mode_prof_setting shares its block): the
-     * HB dapengse / dapenghm / dapengfhm trees and the X50 family dianapro / dianamax / dianahy / athena35ultramax
-     * trees, the same children. Brightness / contrast / saturation / sharpness, motion compensation, colour
+     * Node image_mode_setting, one page with the professional texts (image_mode_prof_setting shares its block). Brightness / contrast / saturation / sharpness, motion compensation, colour
      * temperature, white balance and its pages, gamut, colour optimisation, colour correction and its rows, gamma and
      * its value, HDR tone mapping and the HDR page with its rows, local and dynamic contrast, AI contrast, dynamic black
-     * and its level tuning (image_mode_vibrant_correct, X50 family), the Lumen option Same contrast and DBLE everywhere (MT9681
-     * family), the dynamic black page and its rows (dynamic_black_setting, X50 family
-     * on v1.3.38), noise reduction, super resolution, the auto mode switch, reset this picture mode, and the professional page that holds such rows on
-     * the HB. Not on it: the picture mode, the light, Boost, reset all, aspect ratio, the HDMI rows.
+     * and its level tuning (image_mode_vibrant_correct), the Lumen option Same contrast and DBLE everywhere,
+     * the dynamic black page and its rows (dynamic_black_setting),
+     * noise reduction, super resolution, the auto mode switch, reset this picture mode, and the professional page that holds such rows on
+     * some models. Not on it: the picture mode, the light, Boost, reset all, aspect ratio, the HDMI rows.
      */
     public static final Layout ONE_PAGE = new Layout(new Page(NOTE_AI, NOTE_PERFORMANCE,
             FeatureId.PICTURE_PQ, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_COLOR_TEMP,
@@ -115,7 +113,7 @@ public final class PictureSettingsRule {
             FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_AUTO_SWITCH, FeatureId.PICTURE_CUSTOM_BASE, FeatureId.PICTURE_CUSTOM_DELETE));
 
     /**
-     * Picture mode 3.0, two pages with their own texts (the Z9X dapeng tree). image_mode_basic_setting: the auto mode
+     * Picture mode 3.0, two pages with their own texts (some stocks). image_mode_basic_setting: the auto mode
      * switch, brightness / contrast / saturation / sharpness, colour temperature, motion compensation, reset the basic
      * settings. image_mode_prof_setting: white balance and its pages, gamut, colour optimisation, colour correction and
      * its rows, gamma and its value, HDR tone mapping, local and dynamic contrast, AI contrast, dynamic black, the Lumen
@@ -155,7 +153,7 @@ public final class PictureSettingsRule {
     }
 
     /**
-     * The rows that stay closed while the game mode runs (TITAN testers 2026-11-19: the picture settings open in game
+     * The rows that stay closed while the game mode runs (the picture settings open in game
      * mode): the ones that add frames of delay, motion compensation, noise reduction, super resolution and Ultra 120 Hz.
      * Every other row of the page is written in game mode like any time and read back, so a value the vendor does not
      * take shows as not applied. Stock refuses the whole page (image_mode_mutex_game_run).
@@ -171,8 +169,7 @@ public final class PictureSettingsRule {
     /**
      * The picture mode list, closed while the game mode runs on every family: stock SettingMutexManager.mutex refuses the
      * entry image_mode_4_state / image_mode_3_state (image_mode_mutex_game_run) and the older image_mode_state
-     * (image_mode_mutex_close_game) when getGameModeProp reads state 0, in the X50 / TITAN / RS30 1.3.38, G0170, HB
-     * G0148 / G0130, Z9X 6.15.62 and Play 6 newsettings. The vendor itself refuses only the game picture mode 4
+     * (image_mode_mutex_close_game) when getGameModeProp reads state 0, in every stock. The vendor itself refuses only the game picture mode 4
      * (DispDispatchV4::_setPictureMode), so any other mode written in game mode loads that mode's own picture (its
      * motion compensation too) under the running game mode and leaves the game picture, the only picture that carries
      * the vendor's low latency game processing on every line (LumenProjector core game/GamePicture): the menu is the

@@ -81,7 +81,7 @@ public final class ProKeyRule {
     }
 
     /**
-     * The rows a key can take on a professional page built from the profile (the X50 family's picture.settings), by the row
+     * The rows a key can take on a professional page built from the profile (picture.settings), by the row
      * the menu makes for {@code f} there: null for none and for a row that takes no key (a list or radio rows, a reset, a
      * readout).
      */

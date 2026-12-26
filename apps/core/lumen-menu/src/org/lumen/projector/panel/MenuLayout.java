@@ -43,7 +43,7 @@ final class MenuLayout {
 
     /**
      * The scrim's darkness at {@code t} (0 at the menu's side, 1 where it ends): an eased fall whose slope is 0 where
-     * it ends, so no line is seen there (X50 tester 2026-11-23: the straight ramp ended in a visible vertical edge on
+     * it ends, so no line is seen there (a straight ramp ended in a visible vertical edge on
      * a dark picture, the eye sees the bend of a linear ramp as a line).
      */
     static float scrimAlpha(float t) {
@@ -106,8 +106,8 @@ final class MenuLayout {
 
     /**
      * The eye protection tile's OK (2026-11-13): on turns it off, off turns on the mode used last (a model
-     * with modes, X50 follow / rest), else the factory mode where the profile names one (MenuProfile.stockOption: the
-     * RS30, whose stock keeps its mode without a row), else the first one after off. Null while the value is unknown
+     * with modes, follow / rest), else the factory mode where the profile names one (MenuProfile.stockOption: a
+     * stock that keeps its mode without a row), else the first one after off. Null while the value is unknown
      * (nothing is sent).
      */
     static String eyeToggle(String now, List<String> options, String lastOn, String factory) {
@@ -154,7 +154,7 @@ final class MenuLayout {
     /**
      * The grid move with the cells' places on the card ({@code span}: key -> {left, right} design px, QuickCardView.span):
      * UP / DOWN between two grid rows go to the cell under the middle of the focused one (QuickPacker.under: two wide
-     * tiles over a row of four squares, a test TITAN user 2026-12-01); the header row and a cell without a place keep
+     * tiles over a row of four squares); the header row and a cell without a place keep
      * the move by column.
      */
     static int[] move(List<List<String>> rows, int r, int c, int dir, java.util.function.Predicate<String> hasPopup,
@@ -254,7 +254,7 @@ final class MenuLayout {
     /**
      * Builds the grid rows: header buttons, then per row one wide tile (in order) with the next small tiles, two at
      * most, then one row per slider tile, top to bottom (the light level, the iris under it). A row without a wide
-     * tile takes up to three small ones (never happens on the Z9X).
+     * tile takes up to three small ones (rare).
      */
     static java.util.List<java.util.List<String>> rows(List<String> header, List<String> wides, List<String> smalls,
                                                        List<String> sliders) {
@@ -445,8 +445,8 @@ final class MenuLayout {
 
     /**
      * All settings, BACK with {@code depth} pages stacked (the card, the category page, the pages it opened): one
-     * level up, as stock newsettings. A page the list opened closes back to that list wherever the focus is (TITAN
-     * tester 2026-11-30: a page with no row to focus left the focus on the rail and BACK closed All settings at once),
+     * level up, as stock newsettings. A page the list opened closes back to that list wherever the focus is (a page
+     * with no row to focus leaves it on the rail),
      * the category list goes to the rail, the rail leaves All settings for the card.
      */
     static int backStep(int depth, boolean inList) {

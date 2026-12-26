@@ -7,7 +7,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 /**
- * The items of the power menu of every projector, in this order: the stock ones (com.xgimi.shutdown res/raw
+ * The items of the power menu of every projector, in this order: the stock ones (its res/raw
  * systemui_*.json, the same four on every family: 关屏 Turn off screen, 关机 Power off, 重启 Restart, 定时关机 Sleep timer)
  * plus Sleep (stock 关机 only sleeps; Lumen's Power off really powers off, decision, so the sleep keeps its own
  * item). An item backed by a menu feature is there only where the menu offers that feature; Sleep, Power off and Restart

@@ -21,10 +21,10 @@ import org.lumen.projector.ui.RoundTilePanel;
 import org.lumen.projector.ui.PanelTheme;
 
 /**
- * The power menu of every projector (stock com.xgimi.shutdown), opened by the remote's power key
+ * The power menu of every projector (as the one of the stock), opened by the remote's power key
  * ({@link org.lumen.menu.PowerPress}): the {@link PowerItem}s this model has, in the stock order, as round tiles over the
  * dimmed picture ({@link RoundTilePanel}), in the window host of this projector (so a device's gate, e.g. the
- * eye protection cover of the X50 family, holds for it too). As stock, the focus starts on Power off (on the timer while
+ * eye protection cover of an activity host, holds for it too). As stock, the focus starts on Power off (on the timer while
  * one runs) and Power off counts 15 s down and powers off unless the focus leaves it; the power key again while the menu
  * is open is its Sleep at once ({@link #sleepNow}: stock sends the power key, the standby; Lumen's Power off would also
  * hold the HDMI-CEC wake off). The timer tile opens {@link SleepTimerPage} as a card, Back returns to the tiles;

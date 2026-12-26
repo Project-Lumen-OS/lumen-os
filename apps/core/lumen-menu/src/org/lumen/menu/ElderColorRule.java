@@ -5,9 +5,9 @@ package org.lumen.menu;
  * Senior colour (stock more_elderly_color_enhancement, newsettings ElderlyColorDialog over MoreManager): one switch
  * (GmTvManager 180 setElderColorTone) and a strength 0..2 (182 setElderColorLevel) sent only while the switch is on,
  * then the read (179 / 181). Stock SettingMutexManager refuses it in the office, performance and colour accuracy
- * picture modes. The stock code is the same on the Z9X HB and the X50 family: each adapter only gives the four calls.
- * The dialog's second switch (auto senior colour in XGIMI's elder home mode, persist.sys.home.mode 2) is a Secure flag
- * read only by XGIMI's launcher, so Lumen has no such row.
+ * picture modes. An adapter only gives the four calls.
+ * The dialog's second switch (auto senior colour in the elder home mode of the stock launcher) is a Secure flag
+ * read only by that launcher, so Lumen has no such row.
  */
 public final class ElderColorRule {
     private ElderColorRule() {}
@@ -35,12 +35,12 @@ public final class ElderColorRule {
     public static final String NOTE = "lumen_m_elder_mode_lock";
     /** getElderColorTone of the switch on. */
     public static final int ON = 1;
-    /** Stock picture mode ids of the mutex: office (6, the X50 family's 25), performance, colour accuracy. */
-    public static final int MODE_OFFICE = 6, MODE_OFFICE_X50 = 25, MODE_PERFORMANCE = 5, MODE_COLOR_ACCURACY = 29;
+    /** Stock picture mode ids of the mutex: office (6 or 25), performance, colour accuracy. */
+    public static final int MODE_OFFICE = 6, MODE_OFFICE_2 = 25, MODE_PERFORMANCE = 5, MODE_COLOR_ACCURACY = 29;
 
     /** An office picture mode (stock image_mode_office_mutex_*). */
     public static boolean officeMode(int pictureMode) {
-        return pictureMode == MODE_OFFICE || pictureMode == MODE_OFFICE_X50;
+        return pictureMode == MODE_OFFICE || pictureMode == MODE_OFFICE_2;
     }
 
     /** Stock SettingMutexManager: no senior colour in the office, performance and colour accuracy modes. */

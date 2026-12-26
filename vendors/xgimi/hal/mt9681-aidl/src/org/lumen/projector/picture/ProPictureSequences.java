@@ -43,7 +43,7 @@ public final class ProPictureSequences {
     /** getHdrType values (stock PictureUtils / PictureManager): SDR, HDR10, HLG. */
     static final int HDR_SDR = 0, HDR_HDR10 = 1, HDR_HLG = 4;
     /** Picture mode ids of the stock rules: office (6, 25), performance, IMAX enhanced, professional colour accuracy. */
-    static final int MODE_OFFICE = ElderColorRule.MODE_OFFICE, MODE_OFFICE_X50 = ElderColorRule.MODE_OFFICE_X50,
+    static final int MODE_OFFICE = ElderColorRule.MODE_OFFICE, MODE_OFFICE_2 = ElderColorRule.MODE_OFFICE_2,
             MODE_PERFORMANCE = ElderColorRule.MODE_PERFORMANCE, MODE_IMAX = 2, MODE_COLOR_ACCURACY = ElderColorRule.MODE_COLOR_ACCURACY;
 
     /** The token at {@code index}, null outside the list. */
@@ -55,7 +55,7 @@ public final class ProPictureSequences {
 
     /** Stock SettingMutexManager image_mode_office_mutex_color_temp: no colour temperature in an office mode. */
     public static boolean colorTempAllowed(int pictureMode) {
-        return pictureMode != MODE_OFFICE && pictureMode != MODE_OFFICE_X50;
+        return pictureMode != MODE_OFFICE && pictureMode != MODE_OFFICE_2;
     }
 
     /** The colour temperature of the light-source mode on this model, null when its tree does not name the mode. */

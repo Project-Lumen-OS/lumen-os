@@ -27,7 +27,7 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * The menu's Bluetooth page on every model (stock Bluetooth and accessories, X50 live audit 2026-11-24: the tile opened
+ * The menu's Bluetooth page (stock Bluetooth and accessories: the tile once opened
  * Android's Remotes and accessories and BACK did not come back to the menu): the section's own rows (Add more
  * devices), then the paired devices under a My devices title, each with its state. OK on a device opens its page:
  * Connect or Disconnect, Forget. Add more devices opens the search page: what a scan finds, OK pairs it (the device's

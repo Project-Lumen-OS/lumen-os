@@ -405,8 +405,7 @@ final class MenuView extends PagedPanel {
         if (card.getParent() instanceof ViewGroup) ((ViewGroup) card.getParent()).removeView(card);
         card.setBar(bar);
         // a direct open into All settings (the settings button set to Picture, an outside address) never shows the
-        // card: it stood at full alpha and faded out under All settings, so the quick menu flashed first (TITAN Noir
-        // Max user, beta19: "the quick settings menu still flashes on screen for a second")
+        // card, which would stand at full alpha and fade out under All settings: a flash of the quick menu
         boolean direct = isAllMode();
         card.setVisibility(direct ? View.INVISIBLE : View.VISIBLE);
         card.setAlpha(direct ? 0f : 1f);
@@ -446,7 +445,7 @@ final class MenuView extends PagedPanel {
             card.setAlpha(0f);
             card.setTranslationX(edge(Ui.pxf(ctx, 30)));
             // in a hardware layer, as the close: the card's rows are drawn once, not again with alpha on every frame
-            // while the full-screen shade fades in under it (RS30 Ultra Max tester 2026-12-09: the open stuttered)
+            // while the full-screen shade fades in under it (else the opening stutters)
             card.animate().alpha(1f).translationX(0f).setDuration(OPEN_MS).setInterpolator(Curves.EASE_OUT).withLayer().start();
         }
         if (root.getBackground() != null) {
@@ -634,7 +633,7 @@ final class MenuView extends PagedPanel {
     void retheme() {
         card.retheme();
         if (popup != null) popup.retheme();
-        if (all != null) all.retheme();                  // All settings of the same window (X50 live audit 2026-11-24)
+        if (all != null) all.retheme();                  // All settings of the same window
         if (root != null) root.invalidate();
     }
 

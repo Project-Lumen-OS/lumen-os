@@ -3,8 +3,8 @@ package org.lumen.menu;
 
 /**
  * What a short press of the remote power key does (All settings, General, "Short press of the power key"); holding the
- * key does the other one. Stock on every XGIMI family (vendor/etc/xgimi_action_config.xml keycode 2100 KPPOWER,
- * pressBehaver 0 -> com.xgimi.systemui power menu, held to repeat 20 = sleep in kPPowerPress) is {@link #POWER_MENU}:
+ * key does the other one. Stock (a press opens the power menu, held to
+ * repeat 20 it sleeps) is {@link #POWER_MENU}:
  * the default of a profile without keys.power_short ({@link MenuProfile#powerShort}). {@link PowerPress} asks it.
  */
 public enum PowerKeyChoice {
@@ -33,12 +33,11 @@ public enum PowerKeyChoice {
 
     /**
      * What a short press does while the power menu is open or not: open, it is the menu's Sleep, whatever the setting;
-     * the hold keeps its action. Stock com.xgimi.shutdown PowerUI.dispatchAction (G0130 release_838_shutdown
-     * PowerUI.java:63-77, stock analysis 3.3): the power key again while PowerDialog
+     * the hold keeps its action. Stock (PowerUI.dispatchAction): the power key again while PowerDialog
      * shows = PowerUtils.shutDown = shutDownsendKeyCode, the power key, i.e. the projector's standby, which is Lumen's
-     * Sleep item (PowerItem.SLEEP); Lumen's Power off item is the maintainer's real power off, which also holds the HDMI-CEC
+     * Sleep item (PowerItem.SLEEP); Lumen's Power off item is a real power off, which also holds the HDMI-CEC
      * wake off until the next start (lumen-cec CecWakeFlag.holdOff). A double press that powered off left "Alice, turn
-     * on the projector" without effect until the remote started it (a user report, Z9X HB).
+     * on the projector" without effect until the remote started it.
      */
     public PowerAction shortPress(boolean menuOpen) {
         return menuOpen ? PowerAction.MENU_SLEEP : shortPress();

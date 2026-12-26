@@ -33,8 +33,7 @@ public enum ThreeDMode {
     }
 
     /**
-     * The mode the projector reads, as stock get3dModeToResult (the same bytecode in the X50 1.2.64, TITAN 1.2.99 and
-     * RS30 newsettings): format 2 side by side, 3 top and bottom, each "to 2D" when 3D to 2D is on, 4 frame packing,
+     * The mode the projector reads, as stock get3dModeToResult: format 2 side by side, 3 top and bottom, each "to 2D" when 3D to 2D is on, 4 frame packing,
      * anything else off, whatever the flag says. Null while either value is unknown (the menu then shows no mode,
      * never a guessed one).
      */

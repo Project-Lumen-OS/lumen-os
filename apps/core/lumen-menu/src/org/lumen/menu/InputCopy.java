@@ -16,12 +16,12 @@ import java.util.TreeMap;
 import java.util.function.Consumer;
 
 /**
- * The picture values of every input (a TITAN user on AVS, 2026-11-30: "copy calibration settings across all inputs
+ * The picture values of every input (what users ask for as "copy calibration settings across all inputs
  * for the same picture mode"; rule 2.0: a user wish is an option, off = stock).
  *
  * <p>Stock keeps every picture value the user sets per input, picture mode and signal type: the vendor's user store
- * (/data/xgimidisp.db, table disp_settings, owner key window-input-mode-video_type) on every XGIMI line Lumen runs on
- * (xgimipq.db settings_field_info of Z9X, RS 20, HB, X50, TITAN, RS30, MIRA; the live Z9X store). Only the light
+ * (table disp_settings, owner key window-input-mode-video_type) on every line
+ * (settings_field_info of its picture database). Only the light
  * level, the lens mode, the iris, the HDR screen size and gain and, on some models, Ultra 120 Hz are one value for
  * every input; stock has no menu to copy between inputs. The vendor stores a value for the input, picture mode and
  * signal type on screen only, so a copy is written with the vendor's own setters (this adapter's
@@ -42,8 +42,8 @@ import java.util.function.Consumer;
  * once the user changes it, never because of another one ({@link #goesAlong}). Plain Java on the main thread, the adapter
  * answers there too. With no copy stored and the switch off nothing reads or writes anything: stock.
  *
- * <p>A fourth, Copy into Game ({@link #copyToGame}, AVS TITAN 2026-12-15: the Filmmaker look in game mode): the
- * vendor runs its low latency game processing only in its own game picture (libxgimi PQCfg game=1 of picture 4 only,
+ * <p>A fourth, Copy into Game ({@link #copyToGame}: the look of a film mode in game mode): the
+ * vendor runs its low latency game processing only in its own game picture (PQCfg game=1 of picture 4 only,
  * libporting PlatformPicture::setPqMode m_bGameModeEnable), so another picture mode in game mode leaves it. The values
  * of the mode on screen go into the game picture instead, for this signal type on every input, with the same setters
  * as a press while that game picture is on screen (game mode on: {@link PictureNow#GAME}). The rows that
@@ -88,7 +88,7 @@ public final class InputCopy {
     }
 
     /**
-     * The single value rows, in the order they are written: the vendor links some of them (xgimipq.db
+     * The single value rows, in the order they are written: the vendor links some of them (its picture database,
      * settings_t_chain: the HDR tone mapping sets the AI contrast, the dynamic black switch its level), so the one a
      * link moves comes after the one that moves it, the colour temperature before its white balance, the gamma curve
      * before its value.

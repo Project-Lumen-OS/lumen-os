@@ -51,16 +51,16 @@ import java.util.Map;
  * the pages ({@link MenuPages}, {@link OwnPages}), their rows and what they show ({@link RowBinder}), the card with the user's
  * tiles ({@link QuickCard}) and the window with its keys and its ways in ({@link MenuWindow}).
  *
- * <p>Windows: through a {@link PanelHost}: the overlay host by default (Z9X, HB), or the
- * activity host of a device app that adds no overlay windows (X50). The views and every rule are the same in both.
+ * <p>Windows: through a {@link PanelHost}: the overlay host by default, or the
+ * activity host of a device app that adds no overlay windows. The views and every rule are the same in both.
  * An adapter that also implements {@link ProjectorFeatures.Live} is told the section on screen and may push live
- * values for it (the X50 level angles).
+ * values for it (the level angles).
  */
 public final class MenuController {
     static final String TAG = "LumenMenu";
     /** Where the recipe puts the device profile: file devices/&lt;c&gt;/menu.json assets/lumen_menu/menu.json. */
     public static final String PROFILE_ASSET = "lumen_menu/menu.json";
-    /** Preferences of the menu (the Z9X panel's file, so the last tile survives the switch to the shared menu). */
+    /** Preferences of the menu (the name is older than this class: users have their last tile there). */
     public static final String PREFS = "lumen_panel";
     /** The eye protection mode used last (a model with modes): the tile's OK turns it back on. */
     private static final String KEY_EYE_ON = "eye_on";
@@ -86,7 +86,7 @@ public final class MenuController {
         default void onMenuGone() {}
     }
 
-    /** An owner that is short of memory (Play 6) lets the menu go when nothing of it is left. Main thread. */
+    /** An owner that is short of memory lets the menu go when nothing of it is left. Main thread. */
     public interface Owner {
         /** A window of this menu opens, also of one that was let go (BACK of a screen that it opened). */
         void opens(MenuController m);
@@ -152,7 +152,7 @@ public final class MenuController {
     private boolean attached;
     private ProKeys proKeys;
 
-    /** The menu in {@code host} (null: the overlay host); the X50 gives its ActivityPanelHost. {@link #dispose} ends it. */
+    /** The menu in {@code host} (null: the overlay host). {@link #dispose} ends it. */
     public MenuController(Context c, FeatureStore store, Pages devicePages, PanelHost host) {
         this.app = c.getApplicationContext();
         this.prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
@@ -419,7 +419,7 @@ public final class MenuController {
         }
         Page p = pages.devicePage(f);
         if (p != null) { pushFirst(p); return; }
-        // a screen row of a page inside a section (the X50 dynamic black page's subtitle masks): the panel waits under
+        // a screen row of a page inside a section (the dynamic black page's subtitle masks): the panel waits under
         // the screen (KeyTools) and is back on that page and row by itself, BACK opens nothing, the card only when the
         // panel is gone by then
         final Runnable row = window.backTo(f), back = row != null ? row : () -> { if (!window.ours()) show(null); };

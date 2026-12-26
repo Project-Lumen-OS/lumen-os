@@ -2,8 +2,7 @@
 package org.lumen.menu;
 
 /**
- * The 15 s power off of the power menu, as stock (com.xgimi.shutdown PowerDialog, one code on every family: Z9X, HB,
- * X50, RS30, MIRA, Titan, Play 6). Stock: when the menu's enter animation ends with the focus on Power off and no sleep
+ * The 15 s power off of the power menu, as stock (its PowerDialog). When the menu's enter animation ends with the focus on Power off and no sleep
  * timer running (onAnimationEnd: setTimeDown(true), MSG_SHUT_DOWN_15_SECOND 1 s later), the Power off tile reads
  * "关机 15s" and counts down once a second (handleShutDown15Second); one second after it read 0 the projector powers
  * off, if Power off still has the focus. The focus leaving Power off stops it for the rest of that show (onFocusChange:

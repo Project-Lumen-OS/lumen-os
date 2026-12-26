@@ -6,9 +6,8 @@ import org.lumen.projector.R;
 
 /**
  * Labels and icons of the shared menu (apps/core/lumen-menu): feature titles, option
- * tokens, section and tile names, tile icons. Every text is the Z9X app's own text with its 17 translations
- * (lumen_strings_menu.xml in res/values and the 17 locale folders, names lumen_m_); a device never brings menu texts of its own. A token without
- * a label here cannot be shown: request it from the lumen-menu lead.
+ * tokens, section and tile names, tile icons. The texts are in lumen_strings_*.xml (names
+ * lumen_m_), in every language; a device never brings menu texts of its own. A token without a label here cannot be shown.
  */
 final class MenuLabels {
     private MenuLabels() {}

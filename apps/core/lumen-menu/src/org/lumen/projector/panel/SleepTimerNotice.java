@@ -15,7 +15,7 @@ import org.lumen.projector.ui.TextRow;
 
 /**
  * What the sleep timer says before its end. {@link #oneMinute}: a note on screen. {@link #fiveMinutes} and
- * {@link #countdown}: the stock warnings of com.xgimi.shutdown NoticeDialogProxy, "Turning off in 5 minutes" (gone after
+ * {@link #countdown}: the stock warnings (NoticeDialogProxy), "Turning off in 5 minutes" (gone after
  * 10 s) and the seconds of the last ten; their one button has the focus: OK stops the timer (stock key 23 ->
  * setTimePowerOff(0)), BACK only closes the notice and the timer goes on. The countdown turns nothing off by itself.
  * Main thread.

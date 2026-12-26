@@ -18,7 +18,7 @@ import java.util.function.BooleanSupplier;
  * While the menu is open, every audio device change reads the sound rows again (OutputRefresh), from AudioService's
  * and the Bluetooth stack's own broadcasts: the HDMI audio plug (sent for HDMI, ARC and eARC alike), the headset plug,
  * the devices of a stream changing (the media route: ARC joins every route, USB, the jack), Bluetooth A2DP connection
- * and active device. No AudioDeviceCallback here: device callbacks go through the app's AudioPorts only (Z9X rule, no
+ * and active device. No AudioDeviceCallback here: device callbacks go through the app's AudioPorts only (no
  * port list loop while the audio policy is down). A change of eARC or of the output reads the rows again over the time
  * the link needs. Stops by itself once the menu is closed. Main thread.
  */

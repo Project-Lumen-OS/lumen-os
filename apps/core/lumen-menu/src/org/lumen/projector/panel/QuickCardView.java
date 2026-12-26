@@ -222,7 +222,7 @@ final class QuickCardView extends ViewGroup {
 
     /**
      * A tile's name changed (the theme button after a press): the line under the clock shows the focused round
-     * button's name, so it changes with it (X50 live audit 2026-11-24: the line kept the old mode while the button showed the new one).
+     * button's name, so it changes with it .
      */
     void titleChanged(CardTile t) {
         if (t.kind == CardTile.ROUND && t.hasFocus()) clock.setLine(t.title());

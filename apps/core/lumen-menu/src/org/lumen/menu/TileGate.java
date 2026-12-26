@@ -2,11 +2,10 @@
 package org.lumen.menu;
 
 /**
- * What a tile's OK does when the quick menu's own idea of its window and the window on screen disagree. TITAN Noir Max
- * user, beta25 (twice): the card opened, its sliders moved, every tile (picture, Settings, Network) did nothing and
- * nothing was logged until a restart. The tile's press reached MenuWindow.onTile, which returned silently while its
- * window field was not the window on screen (a window of the activity host dropped while it waited for its activity
- * never told the menu it closed) or while a pencil editor whose sheet was gone still claimed the OK.
+ * What a tile's OK does when the quick menu's own idea of its window and the window on screen disagree: the card is
+ * open, its sliders move, and every tile would do nothing until a restart, because MenuWindow.onTile returns while its
+ * window field is not the window on screen (a window of the activity host dropped while it waited for its activity
+ * never told the menu it closed) or while a pencil editor whose sheet is gone still claims the OK.
  *
  * <p>The press itself is the proof: a tile is only pressed in the window on screen that holds the card. So that window
  * is taken as the menu's own ({@link Act#ADOPT}), an editor without its sheet ends ({@link Act#END_EDITOR}), and an

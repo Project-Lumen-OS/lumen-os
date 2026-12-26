@@ -6,9 +6,8 @@ import java.util.Set;
 import java.util.function.Consumer;
 
 /**
- * The device side of the shared projector menu. One small class per
- * device implements it with that device's own HAL calls (Z9X HIDL IGmpf/IGmpf2, HB and X50 AIDL gmpf through
- * lumen-hal); the menu never calls a HAL itself and never asks which projector it runs on.
+ * The device side of the shared projector menu. The adapter of each interface to the
+ * hardware implements it with its own calls; the menu never calls a HAL itself and never asks which projector it runs on.
  *
  * <p>Features cross this interface as {@link FeatureId} (a picture slider is its own id, e.g.
  * {@link FeatureId#PQ_CONTRAST}); values as text: a toggle is {@code "on"} / {@code "off"}, a choice is one option token of
@@ -37,7 +36,7 @@ public interface ProjectorFeatures {
      * The gate every adapter puts before a write, an action or a screen: {@code f} belongs to a row it implements, a
      * picture slider by its {@link FeatureId#PICTURE_PQ} row ({@link FeatureId#row()}). {@link #implemented()} names
      * rows, never the slider items: a gate on the item itself refused every brightness, contrast, saturation and
-     * sharpness step without a word while the slider stayed where the user left it (Z9X HB, 2026-11-30).
+     * sharpness step without a word while the slider stayed where the user left it .
      */
     static boolean offers(Set<FeatureId> implemented, FeatureId f) {
         return f != null && implemented != null && implemented.contains(f.row());
@@ -218,7 +217,7 @@ public interface ProjectorFeatures {
     /**
      * Optional, for an adapter whose values change by themselves while a page is open (v3.2
      * and 11): the menu says which section page is on screen, and the adapter may send fresh values of that page's rows to
-     * {@code live} (a partial state: only the features it names change) until the next call. The X50 uses it for the
+     * {@code live} (a partial state: only the features it names change) until the next call. An adapter uses it for the
      * level angles (INFO rows): the stock angle dialog's calls run only while the keystone page is open, and the
      * angles are read again every 500 ms there. Main thread; {@code live} is null when {@code section} is null.
      */

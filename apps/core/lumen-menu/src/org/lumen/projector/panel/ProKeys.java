@@ -26,7 +26,7 @@ import java.util.List;
 /**
  * A remote key given one setting of the professional settings page (2026-11-30: every option of the professional
  * menu may be given a remote button). The list is the page itself as the menu built it from the profile of this model
- * (picture.settings of the MT9681 models, picture.pro of the gmpf projectors and the Play 6): every row with a
+ * (picture.settings or picture.pro of the profile): every row with a
  * key ({@link Row#key}) that holds a setting is a "Remote buttons" action (lumen-remote KeyActions.More, saved as
  * do:pro:&lt;row key&gt;), no list per model. A press acts on the row itself, so the menu's setters, locks, notes and
  * commits stay the one path:
@@ -113,7 +113,7 @@ final class ProKeys {
      * App start (every projector app): the professional settings rows become "Remote buttons" actions of this app, its
      * menu answers them. Cheap: nothing is built until the list or a key needs the menu. One more source next to the
      * others (KeyActions.addMore): the Store modules' rows (AddOnRows) stay offered whichever of the two the app's
-     * start registers first (the MT9681 app registered the modules first, and this one used to replace every source).
+     * start registers first (an adapter may have registered the modules first).
      */
     static void install(Context c, Menus m) {
         menus = m;

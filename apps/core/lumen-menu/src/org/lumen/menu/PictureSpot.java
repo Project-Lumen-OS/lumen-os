@@ -3,7 +3,7 @@ package org.lumen.menu;
 
 /**
  * Where the picture stands inside the projector's panel, for the shift pad of the zoom and shift screen. The corners
- * are the vendor's own (getCorrectKeystoneFullPiont mode 0, 186 on the Z9X: the four corners of the picture in panel
+ * are the vendor's own (getCorrectKeystoneFullPiont mode 0: the four corners of the picture in panel
  * pixels, 3840 x 2160; stock PtzViewModel reads the same at open and close), so the pad shows the picture where it
  * really is: smaller than the panel after the digital zoom or a keystone, moved by the digital shift. The ways the
  * picture can still go are the stock four way check (PtzViewModel.refresh: 141 translationKst(dir, true) per

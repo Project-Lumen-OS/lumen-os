@@ -5,7 +5,7 @@ package org.lumen.projector.panel;
  * What the Sound page shows for "Sound enhancement" and the equalizer, from the vendor reads (plain Java).
  *
  * Stock (settings SoundHelper.getDtsModeV5 over GmAudioManager.getSoundProcessTypeFusion): 43 on reads as 100 (the
- * old DTS switch, no row of the Z9X list), 26 == 5 is DTS Virtual:X, every other process is Harman Kardon; the row
+ * old DTS switch, no row of the list), 26 == 5 is DTS Virtual:X, every other process is Harman Kardon; the row
  * shows what is STORED, whether or not it plays yet. Lumen showed DTS only once the output path was reported (59) and
  * Harman otherwise. On the maintainer's trial (no audio at all, so never reported) he chose DTS: the row went back to
  * "Harman Kardon" while the equalizer said "Off (DTS)", and choosing Harman Kardon was no change of the row, so
@@ -18,7 +18,7 @@ package org.lumen.projector.panel;
 public final class SoundState {
     private SoundState() {}
 
-    /** IGmpf 26 process values (GmpfClient.SoundProcess). */
+    /** The process values of getSoundProcessType. */
     static final int HARMAN = 2, DTS_VX = 5;
     /** Indexes of the Sound enhancement row (SoundProfiles.ORDER). */
     static final int ROW_HARMAN = 0, ROW_DTS = 1;

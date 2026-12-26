@@ -19,7 +19,7 @@ import java.util.Set;
  * <p>Model data: {@code model} is the stock output list of the projector (menu.json sound.output options, stock
  * voice_output), so a model never shows an output its stock lacks. {@code offered} is what the device's own output
  * choice lists now (the soundbar while it is known, the stored choice even while its device is missing), null = the
- * outputs connected now. {@code jackSensed} false (the HB kernel senses no 3.5 mm plug, menu.json "jack": "manual",
+ * outputs connected now. {@code jackSensed} false (the kernel senses no 3.5 mm plug, menu.json "jack": "manual",
  * MenuProfile.jackSensed):
  * the headphones row is always listed, as stock lists it, and says it is chosen by hand. The optical jack (menu.json
  * "optical", only models whose stock audio.ini has spdif_jack_type 1) is always listed like the speaker: the plug cannot

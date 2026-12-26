@@ -3,9 +3,9 @@ package org.lumen.menu;
 
 /**
  * The test chart of the stock manual focus window (SystemUI FocusAdjust.initFocusAdjustView, the same code in the
- * Z9X and HB 838 and the X50 and Titan 848 builds). The window background is cp01_focus_bk: a white page, a black star
+ * the same in every build). The window background is cp01_focus_bk: a white page, a black star
  * in each corner (rings cut by white bars, then spokes) and one black line across near the bottom. Where the model's
- * feature.xml has support_af_type 2 (the MIRA line) it is bg_manuel_focus_short instead: a clear page with white ringed
+ * feature.xml has support_af_type 2 (short throw) it is bg_manuel_focus_short instead: a clear page with white ringed
  * stars in the corners. In the middle sits the dial img_logo_focus3 with its two rings xgimi_focus_lefta_new and
  * righta_new, turned 10 degrees per lens step (FocusAdjust onKey rotationBy). The drawables are byte-equal in every
  * build named; the numbers here are measured from them in px of the 1920 x 1080 design. Our own drawing, no stock

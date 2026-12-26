@@ -13,11 +13,11 @@ import java.util.Set;
  *
  * <p>An option without a support list is offered for every kind but Dolby Vision: the stock trees give every normal
  * picture mode every kind except DOLBY, and PictureFactory.handleDolbyVideo closes the rest (user picture modes too)
- * while Dolby Vision plays. So with Dolby Vision only the options whose list names it stay open (the X50 family's
- * Dolby Vision Bright and Dark). A profile without support lists (a stock tree that does not follow the content,
- * Play 6) keeps every option.
+ * while Dolby Vision plays. So with Dolby Vision only the options whose list names it stay open (the
+ * Dolby Vision Bright and Dark). A profile without support lists (a stock tree that does not follow the content)
+ * keeps every option.
  *
- * <p>The device closes options too ({@link MenuState#greyed}: the TITAN enhanced rainbow reduction in the Boost
+ * <p>The device closes options too ({@link MenuState#greyed}: the enhanced rainbow reduction in the Boost
  * brightness, stock PictureViewModel antiRbeModeEnhancedEnabled); they are greyed by the same rule.
  */
 public final class SignalRule {

@@ -30,7 +30,7 @@ import java.util.concurrent.Executors;
 import java.util.function.Consumer;
 
 /**
- * Parental controls (settings.parental, General), the stock parent page of XGIMI Home (家长设置) as a page of the menu
+ * Parental controls (settings.parental, General), the parent page of the stock launcher (家长设置) as a page of the menu
  * on every model that has the row: the state is Lumen Home's (apps/core/lumen-parental ParentalProvider). With the
  * lock on it opens only after the password (PinPage). Rows in the stock order: child lock, control range, time per
  * session, time per day, password at power on, child mode at power on; then child mode, its apps, the password change

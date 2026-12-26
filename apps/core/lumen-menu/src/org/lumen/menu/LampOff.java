@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 /**
  * The stock "Turn off screen" (power menu 关屏, PowerUtils.shutScreen), one rule for every projector that offers
  * lamp.off: the light goes off while the sound and the app in front keep running. While it is off (stock
- * XgimiWindowManagerDomestic): the power key gives the light back and does nothing else, the focus keys are eaten,
+ * the window manager of the stock): the power key gives the light back and does nothing else, the focus keys are eaten,
  * every other key works as usual and leaves the light off. Lumen on top: no power press (held or not) puts the
  * projector to sleep while the light is off, and a sleep, a reboot or a restart of the app never leaves it off.
  *

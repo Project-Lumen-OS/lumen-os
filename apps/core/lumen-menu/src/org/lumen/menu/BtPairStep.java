@@ -6,11 +6,10 @@ import java.util.Locale;
 /**
  * A Bluetooth pairing request that comes while a panel of ours is on screen.
  *
- * <p>Why (a tester, Z9X HB beta38): pairing headphones from the menu's Add more devices page opened Android's Pair /
+ * <p>Why: pairing headphones from the menu's Add more devices page opened Android's Pair /
  * Cancel prompt (TvSettings BluetoothPairingDialog) BEHIND the menu window, which keeps the focus; three BACKs, and the
  * All settings window still covered the right third where the prompt's buttons are. The stock firmware answers the request in
- * its own window (newsettings BluPairRequestReceiver -> BluInputPairDialog / BluetoothDevicesPairDialog on the Z9X and
- * the HB, after closing the other system windows), so the menu does the same: the request becomes a page of the menu
+ * its own window (newsettings BluPairRequestReceiver -> BluInputPairDialog / BluetoothDevicesPairDialog, after closing the other system windows), so the menu does the same: the request becomes a page of the menu
  * and the broadcast stops there (Android 14 sends ACTION_PAIRING_REQUEST ordered, BondStateMachine.sendDisplayPinIntent).
  * A code typed on the projector (PIN or passkey entry) stays with Android's prompt and its keyboard: our panel closes so
  * that prompt is in front with the keys. Any other panel of ours (game menu, power menu, brightness bar) closes for

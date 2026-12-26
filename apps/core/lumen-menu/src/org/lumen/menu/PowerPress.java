@@ -14,9 +14,9 @@ import java.util.function.Supplier;
  * Sleep (stock, {@link PowerKeyChoice#shortPress(boolean)}). A canceled UP, a repeat or an UP of a press that began
  * elsewhere do nothing; every UP ends the armed press (as {@link GearPress}).
  *
- * <p>The wake (stock XgimiWindowManager: mSystemActive false from the sleep until checkWakeUpStatus reads the light on,
+ * <p>The wake (stock window manager: mSystemActive false from the sleep until checkWakeUpStatus reads the light on,
  * 1 s after the wake and then every 1 s, the 7th check ends it; until then PhoneWindowManager only wakes on a power key
- * and xgimiGotoSleep refuses): a press that goes down after {@link #onSleep} and before the wake is over does nothing,
+ * and its sleep refuses): a press that goes down after {@link #onSleep} and before the wake is over does nothing,
  * held or not, so a second key event of the waking press never sleeps the projector again. The wake ends when
  * {@link #lightCheck} reads the light on, never before {@link #WAKE_ECHO_MS}, at the latest {@link #WAKE_MAX_MS} after
  * {@link #onWake}, also when no check ran. A projector whose wake curtain covers the picture until the light is on says
@@ -33,7 +33,7 @@ public final class PowerPress {
     public static final long HOLD_MS = 700;
     /** Stock checkWakeUpStatus: the first light check this long after the wake, then one every this long. */
     public static final long WAKE_CHECK_MS = 1000;
-    /** The shortest wake: a press this soon after it belongs to the wake (seen on the Z9X HB). */
+    /** The shortest wake: a press this soon after it belongs to the wake . */
     public static final long WAKE_ECHO_MS = 1500;
     /** The longest wake: the 7th stock check ends it (mCheckCount > 6), the light read on or not. */
     public static final long WAKE_MAX_MS = 7000;

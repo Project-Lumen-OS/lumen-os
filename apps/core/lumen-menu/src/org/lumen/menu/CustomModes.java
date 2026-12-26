@@ -9,8 +9,7 @@ import java.util.List;
 import java.util.Set;
 
 /**
- * The user picture modes as the stock menu keeps them (newsettings CustomizeDataManager, the same on HB G0130 and
- * the X50 family): a list of name and vendor id in Settings.System {@link #SETTING} as
+ * The user picture modes as the stock menu keeps them (newsettings CustomizeDataManager): a list of name and vendor id in Settings.System {@link #SETTING} as
  * {@code [{"pictureName":"..","value":N}]}. The vendor keeps each mode's picture values under its id; this list only
  * names them. Immutable: every change returns a new list.
  */

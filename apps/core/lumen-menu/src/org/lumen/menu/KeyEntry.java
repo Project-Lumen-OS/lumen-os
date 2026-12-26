@@ -5,8 +5,7 @@ package org.lumen.menu;
  * BACK on the page a remote key opened closes the menu at once (a key action of the stock custom keys, the picture keys,
  * the keystone key: MenuRequest.KEY). Stock newsettings SettingTreeCell.pageBack closes the settings window when its page
  * stack holds the one page an outside caller opened (OpenPageFactory.isOpenSingleFromOut, log "pageStack ... page opened
- * by a third party: settings closed"); a page the user opens from there goes back to it first. TITAN Noir Max user,
- * beta19: "the quick settings buttons 1-4 work, but BACK has to be pressed twice, it returns to the main menu first".
+ * by a third party: settings closed"); a page the user opens from there goes back to it first.
  *
  * <p>The menu window's page stack counts the card as depth 1. {@link #opened} names the depth of the key's page, BACK
  * there closes ({@link #backCloses(int)}); a pop below it (LEFT back to the card, a new open of the window's stack)

@@ -222,8 +222,7 @@ final class MenuWindow {
      * A place a remote key opened (MenuRequest.KEY: a key action of the stock custom keys, the picture keys, the keystone
      * key): as {@link #show(String)}, and BACK on the page it opened closes the menu at once; a page the user opens from
      * there goes back to it first (MenuView KeyEntry). Stock newsettings SettingTreeCell.pageBack closes the settings
-     * window when its stack holds the one page an outside caller opened. TITAN Noir Max user, beta19: BACK went to the
-     * card first, a second BACK closed.
+     * window when its stack holds the one page an outside caller opened.
      */
     private void showByKey(String place) {
         int before = opens;
@@ -241,7 +240,7 @@ final class MenuWindow {
 
     /**
      * The full page of a section, above its popup (BACK goes to the popup): what a remote key for a section's expert
-     * settings opens (the RS30 PRO_SETTING key, stock image mode_setting). A section without its own full page opens
+     * settings opens (the PRO_SETTING key of a remote, stock image mode_setting). A section without its own full page opens
      * as {@link #show(String)}.
      */
     void showPage(String section) {
@@ -255,7 +254,7 @@ final class MenuWindow {
 
     /**
      * The picture's professional settings (stock image/mode_setting: the remote's Professional settings action, the
-     * RS30 PRO_SETTING key): that page above the picture page on its row, so BACK goes there. Its stock refusal (the AI
+     * PRO_SETTING key): that page above the picture page on its row, so BACK goes there. Its stock refusal (the AI
      * picture mode) shows on that row instead. A model without the page gets the picture page.
      */
     private void showProPage() {
@@ -316,11 +315,10 @@ final class MenuWindow {
     }
 
     /**
-     * All settings on Picture with the focus on its first row (the stock settings window opened on a section, TITAN
-     * stock); closes the menu when it is open. A model without a Picture page, or a picture page the device refuses
+     * All settings on Picture with the focus on its first row (as the stock settings window opened on a
+     * section); closes the menu when it is open. A model without a Picture page, or a picture page the device refuses
      * now (its note), gets the card / the note as {@link #show(String)}. The page is the one the settings button
      * opened: ONE BACK closes the menu, as the stock window (KeyEntry); a page opened from it goes back to it first.
-     * TITAN Noir Max user, beta19: BACK went to the quick menu instead of back to the picture of the input.
      */
     void togglePicture() {
         if (full()) {

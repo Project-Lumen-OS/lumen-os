@@ -18,7 +18,7 @@ import java.util.Set;
  * item of {@link #PICTURE_PQ}, never named by a profile. {@link #toString()} is the id text.
  */
 public enum FeatureId {
-    /** eye protection; options off/on (Z9X) or off/follow/rest (HB, X50) */
+    /** eye protection; options off/on or off/follow/rest */
     EYE("eye", FeatureKind.CHOICE),
     /** Auto keystone now (wide Autocorrect tile + keystone row) */
     KEYSTONE_AK_NOW("keystone.ak_now", FeatureKind.ACTION, Trait.CLOSE_FIRST),
@@ -76,7 +76,7 @@ public enum FeatureId {
     /** 120 Hz output */
     PICTURE_ULTRA120("picture.ultra120", FeatureKind.TOGGLE),
     /**
-     * the stock professional settings of the gmpf projectors and the Play 6: a page whose rows and groups the profile gives
+     * the stock professional settings: a page whose rows and groups the profile gives
      * (sections.picture), beside the rows of the basic settings; {@link #PICTURE_SETTINGS} is the one page of both
      */
     PICTURE_PRO("picture.pro", FeatureKind.PAGE, Trait.PRO_PAGE),
@@ -177,7 +177,7 @@ public enum FeatureId {
     /** ALLM handling; options */
     GAME_ALLM("game.allm", FeatureKind.CHOICE),
     /**
-     * Lumen option (a tester, a TITAN Noir Max 2026-12-02; off = stock): the user's Original frame rate
+     * Lumen option (off = stock): the user's Original frame rate
      * (the output follows the source's frame rate, no frame blended or made up) stays on when the game mode starts, the
      * other motion levels stay off (org.lumen.aipq.GameOriginalFrame); where the model's motion row has the Original frame
      */
@@ -209,7 +209,7 @@ public enum FeatureId {
     /** dynamic black level enhancement */
     PICTURE_DYNAMIC_BLACK("picture.dynamic_black", FeatureKind.TOGGLE),
     /**
-     * The dynamic black page of XGIMI v1.3.38 (stock dynamic_black_setting, picture settings, above the dynamic black
+     * The dynamic black page (stock dynamic_black_setting, picture settings, above the dynamic black
      * row, org.lumen.hal.GmpfFirmware): its switch, level, the two subtitle masks and their reset.
      */
     PICTURE_DB_PAGE("picture.db_page", FeatureKind.PAGE),
@@ -229,8 +229,8 @@ public enum FeatureId {
      */
     PICTURE_IRIS("picture.iris", FeatureKind.CHOICE),
     /**
-     * the user's option "Allow lowering brightness at F5.5 and F7" (MT9681 models whose stock iris has f5.5 and f7,
-     * whose xgimipq.db forces the light level 10 there: settings_t_chain aperture_f_num 55 / 70 -> lumens_level 10, and
+     * the user's option "Allow lowering brightness at F5.5 and F7" (models whose stock iris has f5.5 and f7,
+     * whose picture database forces the light level 10 there: settings_t_chain aperture_f_num 55 / 70 -> lumens_level 10, and
      * whose unit's own laser tables are read there: the lumens_mode rows of the model's hal/stock_rows.tsv): on, the light level row stays open
      * at f5.5 and f7 from 1 up to the device's top level there (MenuState.top: never above the stock light) and the
      * adapter sends the user's one level for the narrow iris after each forced 10; the dynamic iris keeps holding it;
@@ -249,7 +249,7 @@ public enum FeatureId {
     SETTINGS_REMOTE("settings.remote", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.CLOSE_FIRST),
     /** auto keystone after the projector was moved (a row of its own where the stock lists it apart from focus) */
     KEYSTONE_ON_MOVE("keystone.on_move", FeatureKind.TOGGLE),
-    /** digital zoom and shift (Play 6 zoom_and_displacement): the tile slot and keystone row of zoom, no optical claim */
+    /** digital zoom and shift (stock zoom_and_displacement): the tile slot and keystone row of zoom, no optical claim */
     ZOOM_DIGITAL("zoom.digital", FeatureKind.SCREEN),
     /** power saving (stock eco_mode_switch, battery models); the vendor changes the light level with it */
     LAMP_ECO("lamp.eco", FeatureKind.TOGGLE),
@@ -278,7 +278,7 @@ public enum FeatureId {
     SIGNAL_PIN("signal.pin", FeatureKind.TOGGLE, Trait.OWN),
     /**
      * How often the visible panel reads the HDMI receiver: normal (a change and every 5 s, the default) or fast (every
-     * second, rare frame stutter possible). Only where the model reads the receiver (lumen-signal HDMI_FORMAT, Z9X). A
+     * second, rare frame stutter possible). Only where the model reads the receiver (lumen-signal HDMI_FORMAT). A
      * module setting ({@link Trait#OWN})
      */
     SIGNAL_REFRESH("signal.refresh", FeatureKind.CHOICE, Trait.OWN),
@@ -300,7 +300,7 @@ public enum FeatureId {
      * bond went (RemotePairing.reminderOn); off as it comes, stock never asks. Every model with the remote module.
      */
     SETTINGS_REMOTE_REMINDER("settings.remote_reminder", FeatureKind.TOGGLE, Trait.OWN),
-    /** the stock power-on melody (IGmpf 420 / 419 on Z9X, HB and Play 6), from the old Projector settings page */
+    /** the stock power-on melody */
     POWER_ON_MUSIC("power.on_music", FeatureKind.TOGGLE, Trait.OWN),
     /** the voice assistant's speech language (mic key), only where a speech recogniser exists; options system, ru, en ... */
     VOICE_LANGUAGE("voice.language", FeatureKind.CHOICE, Trait.OWN),
@@ -323,17 +323,17 @@ public enum FeatureId {
      * it back ({@link LampOff})
      */
     LAMP_OFF("lamp.off", FeatureKind.ACTION, Trait.QUICK_ONLY, Trait.CLOSE_FIRST),
-    /** colour gamut (native, BT.2020, DCI-P3, BT.709, Adobe RGB: the RS30 stock picture_gamut) */
+    /** colour gamut (native, BT.2020, DCI-P3, BT.709, Adobe RGB: the stock picture_gamut) */
     PICTURE_GAMUT("picture.gamut", FeatureKind.CHOICE),
-    /** rainbow reduction (the DLP colour wheel's rainbow effect, the RS30 stock picture_anti_rbe) */
+    /** rainbow reduction (the DLP colour wheel's rainbow effect, the stock picture_anti_rbe) */
     PICTURE_ANTI_RBE("picture.anti_rbe", FeatureKind.TOGGLE),
     /**
-     * the rainbow reduction mode, standard or enhanced (the TITAN stock picture_anti_rbe_entrance page: its
+     * the rainbow reduction mode, standard or enhanced (the stock picture_anti_rbe_entrance page: its
      * picture_anti_rbe_mode_standard / _enhanced cells, shown while rainbow reduction is on, enhanced greyed in the
      * Boost brightness); options
      */
     PICTURE_ANTI_RBE_MODE("picture.anti_rbe_mode", FeatureKind.CHOICE, Trait.SKIP_SAME, Trait.INLINE_RADIO),
-    /** gamma curve (X50 family stock image_mode_gamma: BT.1886, ST 2084, HLG by content, or manual); options */
+    /** gamma curve (stock image_mode_gamma: BT.1886, ST 2084, HLG by content, or manual); options */
     PICTURE_GAMMA("picture.gamma", FeatureKind.CHOICE),
     /** manual gamma value 1.8 .. 2.6 (stock image_mode_custom_gamma, only with the manual gamma); options */
     PICTURE_GAMMA_INDEX("picture.gamma_index", FeatureKind.CHOICE),
@@ -346,9 +346,9 @@ public enum FeatureId {
     /** HDR dynamic tone mapping, HDR10 content only (stock picture_enhanced_hdr_mapping) */
     PICTURE_HDR_MAPPING("picture.hdr_mapping", FeatureKind.TOGGLE),
     /**
-     * the user's option "Same contrast and DBLE everywhere" (MT9681 family, org.lumen.aipq.PictureHold): on, AI contrast,
+     * the user's option "Same contrast and DBLE everywhere" (org.lumen.aipq.PictureHold): on, AI contrast,
      * dynamic black and its level, local contrast and dynamic contrast keep the user's values in every picture mode,
-     * for SDR and HDR10, on every input (the vendor stores them per key and moves them through its links: xgimipq.db,
+     * for SDR and HDR10, on every input (the vendor stores them per key and moves them through the links of its picture database,
      * devices/_menu/stock_pq_hold.tsv), and the AI contrast and local contrast rows stay with HDR10 content; off = stock
      */
     PICTURE_KEEP_CONTRAST("picture.keep_contrast", FeatureKind.TOGGLE),
@@ -417,7 +417,7 @@ public enum FeatureId {
     EYE_ELDER_COLOR("eye.elder_color", FeatureKind.CHOICE),
     /**
      * screen displacement: the arrows shift the picture digitally, past its edge a pan-tilt head turns the projector
-     * (the RS30 stock move_only page)
+     * (the stock move_only page)
      */
     ZOOM_MOVE("zoom.move", FeatureKind.SCREEN),
     /** key sounds: Android's sound_effects_enabled (the stock sound page's voice_key_tone switch) */
@@ -465,7 +465,7 @@ public enum FeatureId {
      */
     SETTINGS_HIGH_ALTITUDE("settings.high_altitude", FeatureKind.TOGGLE),
     /**
-     * the stock General page serial port control (serial_port_control_state_diana, X50 Ultra, Ultra Max, TITAN): a USB
+     * the stock General page serial port control (serial_port_control_state_diana): a USB
      * to RS-232 adapter drives the projector; the vendor service owns the port, the rows are its stock switches
      */
     SETTINGS_SERIAL("settings.serial", FeatureKind.PAGE),
@@ -482,7 +482,7 @@ public enum FeatureId {
     /** serial_port_control.master_mode: SystemManager setConsoleSeriesHost / getConsoleSeriesHost */
     SERIAL_MASTER("serial.master", FeatureKind.TOGGLE),
     /**
-     * the stock General row parental settings (parental_settings, data.backup.parental_settings: XGIMI Home's parent
+     * the stock General row parental settings (parental_settings, data.backup.parental_settings: the stock launcher's parent
      * page): the shared parental controls of apps/core/lumen-parental, hosted by Lumen Home. A module screen
      */
     SETTINGS_PARENTAL("settings.parental", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.LOCAL_ONLY, Trait.WINDOW),
@@ -492,14 +492,14 @@ public enum FeatureId {
      */
     SETTINGS_CASTING("settings.casting", FeatureKind.SCREEN, Trait.OWN_SCREEN),
     /**
-     * lens memory: stored zoom and lens shift positions to go back to, save, rename and delete (the X50 stock
+     * lens memory: stored zoom and lens shift positions to go back to, save, rename and delete (the stock
      * lens_memory list)
      */
     ZOOM_MEMORY("zoom.memory", FeatureKind.SCREEN),
     /** how the remote focuses (the stock remote_focus_img_guide row: a picture and one sentence, nothing to set) */
     FOCUS_GUIDE("focus.guide", FeatureKind.INFO, Trait.OWN),
     /**
-     * the focus rows of the Image correction page (TITAN testers 2026-11-19, mirroring the keystone rows): auto focus
+     * the focus rows of the Image correction page (mirroring the keystone rows): auto focus
      * now and manual focus on the page itself, smart auto focus and the remote picture on this sub page of the profile
      */
     FOCUS_SETTINGS("focus.settings", FeatureKind.PAGE, Trait.OWN),
@@ -509,7 +509,7 @@ public enum FeatureId {
      */
     PICTURE_SETTINGS("picture.settings", FeatureKind.PAGE, Trait.PRO_PAGE),
     /**
-     * the stock General page Advanced settings (newsettings more_setting, every XGIMI tree): the power on and off page
+     * the stock General page Advanced settings (newsettings more_setting): the power on and off page
      * and the model's own system switches (high altitude), a page of the menu's own rows on every model
      */
     SETTINGS_ADVANCED("settings.advanced", FeatureKind.PAGE, Trait.OWN),
@@ -528,7 +528,7 @@ public enum FeatureId {
     /** the menu's size (General, MenuLook: normal / compact, more rows on a page), a module setting of every model */
     SETTINGS_MENU_DENSITY("settings.menu_density", FeatureKind.CHOICE, Trait.OWN),
     /**
-     * "Animation speed" (General, approved 2026-12-15, TITAN Noir Max user): Android's three animation scales as one
+     * "Animation speed" (General): Android's three animation scales as one
      * choice, normal / fast / off (lumen-system AnimationSpeed); a module setting of every model.
      */
     SETTINGS_ANIM_SPEED("settings.anim_speed", FeatureKind.CHOICE, Trait.OWN),
@@ -563,7 +563,7 @@ public enum FeatureId {
     /** Android's developer options page (For developers, System), every model */
     DEV_ANDROID("dev.android", FeatureKind.SCREEN, Trait.OWN_SCREEN, Trait.LOCAL_ONLY, Trait.CLOSE_FIRST, Trait.SETUP_GATED),
     /**
-     * The picture settings of every input (TITAN user wish 2026-11-30, an option, off = stock): stock keeps every
+     * The picture settings of every input (an option, off = stock): stock keeps every
      * picture value per input, picture mode and signal type ({@link InputCopy}). A page of the menu's own rows.
      */
     PICTURE_INPUTS("picture.inputs", FeatureKind.PAGE, Trait.OWN),
@@ -581,11 +581,11 @@ public enum FeatureId {
     PICTURE_INPUTS_GAME("picture.inputs.game", FeatureKind.ACTION, Trait.OWN),
     /** the original frame rate, a switch of the professional settings: the picture without added frames */
     PICTURE_NATIVE_FPS("picture.native_fps", FeatureKind.TOGGLE),
-    /** HDR by the content, or never (the Play 6 stock HDR switch) */
+    /** HDR by the content, or never (a stock HDR switch) */
     PICTURE_HDR_AUTO("picture.hdr_auto", FeatureKind.TOGGLE),
-    /** the picture style of the Custom picture mode (Play 6); options */
+    /** the picture style of the Custom picture mode; options */
     PICTURE_STYLE("picture.style", FeatureKind.CHOICE),
-    /** the light of one colour in the picture style Custom (Play 6); min, max */
+    /** the light of one colour in the picture style Custom; min, max */
     PICTURE_LIGHT_RED("picture.light.red", FeatureKind.SLIDER),
     PICTURE_LIGHT_GREEN("picture.light.green", FeatureKind.SLIDER),
     PICTURE_LIGHT_BLUE("picture.light.blue", FeatureKind.SLIDER),
@@ -628,7 +628,7 @@ public enum FeatureId {
     private static final Map<String, FeatureId> BY_ID = new HashMap<>();
     /** Names of professional settings rows that remote keys were saved with before the rows had ids. */
     private static final Map<String, FeatureId> OLD_KEYS = new HashMap<>();
-    /** The page of the Play 6 called its gamma values by the name of the curve. */
+    /** An older page called its gamma values by the name of the curve. */
     private static final String GAMMA_VALUES = "gamma";
 
     static {
@@ -645,7 +645,7 @@ public enum FeatureId {
         OLD_KEYS.put("dynamic_black", PICTURE_DYNAMIC_BLACK);
         OLD_KEYS.put("native_fps", PICTURE_NATIVE_FPS);
         OLD_KEYS.put("noise", PICTURE_NOISE);
-        // the names of the Play 6 page
+        // the names of that older page
         OLD_KEYS.put("hdr", PICTURE_HDR_AUTO);
         OLD_KEYS.put("style", PICTURE_STYLE);
         OLD_KEYS.put("light_red", PICTURE_LIGHT_RED);
@@ -674,7 +674,7 @@ public enum FeatureId {
     /**
      * The rows that {@code key} may mean, the likeliest first: a remote key and the place of a Store module's row name a feature by
      * its id, or a row of the professional settings by the name that it had before it was a feature ({@code dynamic_black}, or
-     * {@code picture.hdr} for the HDR row of the Play 6). A model has one of them or none.
+     * {@code picture.hdr} for the HDR row of others). A model has one of them or none.
      */
     public static List<FeatureId> ofKey(String key) {
         Set<FeatureId> out = new LinkedHashSet<>();

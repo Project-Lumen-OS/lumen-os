@@ -31,7 +31,7 @@ public final class MenuProfile {
     public static final Set<String> GEAR_LONG = set("game_menu", "keystone_reset", "none");
     /**
      * What a short gear press does on the eye-protection mask (keys.eye_gear_short, optional): restore = give the
-     * picture back (the default; Z9X and Play 6 stock), restore_off = also turn eye protection off (HB stock SystemUI).
+     * picture back (the default), restore_off = also turn eye protection off.
      */
     public static final Set<String> EYE_GEAR_SHORT = set("restore", "restore_off");
     /** Game menu dock items in their fixed order (lumen-gamemenu GmModel.ORDER) and controller themes (GmModel.TH_*). */
@@ -44,7 +44,7 @@ public final class MenuProfile {
     public static final Set<String> BOOST_SUMMARIES = set("paler", "brighter");
     /**
      * Stock game sound values in menu order (wire 190 + index); a profile's game_menu.sound is a prefix of this list
-     * with at least the first three (Z9X / HB stock: off, surround, story; X50 stock adds clarity 193, balanced 194).
+     * with at least the first three (off, surround, story; some stocks add clarity 193, balanced 194).
      */
     public static final List<String> GAME_SOUNDS = Collections.unmodifiableList(Arrays.asList(
             "off", "surround", "story", "clarity", "balanced"));
@@ -60,7 +60,7 @@ public final class MenuProfile {
     public static final String ORDERED = "ordered";
     /**
      * The option of a choice the projector's own system keeps as its factory value while that system offers no row to
-     * choose it again ({"stock": "rest"}: the RS30 eye protection mode, which the stock menu never shows but the vendor
+     * choose it again ({"stock": "rest"}: an eye protection mode, which the stock menu never shows but the vendor
      * stores outside /data for both systems). The menu names it as the factory setting, so the user sees the way back,
      * and an on switch with no mode used yet goes to it ({@link #stockOption}).
      */
@@ -519,7 +519,7 @@ public final class MenuProfile {
 
     /**
      * True for a choice of named modes (no "ordered" key): LEFT / RIGHT go round, past the last option the first and
-     * before the first the last (ChoiceStep.next; TITAN user 2026-12-01). False for an ordered choice, anything else and
+     * before the first the last (ChoiceStep.next). False for an ordered choice, anything else and
      * a feature the profile lacks.
      */
     public boolean wraps(FeatureId feature) {
@@ -545,7 +545,7 @@ public final class MenuProfile {
     }
 
     /**
-     * The kernel reports a plug of the 3.5 mm jack (sound.output "jack", default sensed). "manual" (HB): the headphones
+     * The kernel reports a plug of the 3.5 mm jack (sound.output "jack", default sensed). "manual": the headphones
      * row is always listed and chosen by hand, Auto never moves to it.
      */
     public boolean jackSensed() {
@@ -595,7 +595,7 @@ public final class MenuProfile {
 
     public List<String> gameItems() { return gameMenu() ? Collections.unmodifiableList(gameItems) : Collections.emptyList(); }
 
-    /** game_menu.gated: items hidden until their getter answered in range on this unit (X50 super resolution). */
+    /** game_menu.gated: items hidden until their getter answered in range on this unit (super resolution). */
     public List<String> gameGated() { return gameMenu() ? Collections.unmodifiableList(gameGated) : Collections.emptyList(); }
 
     /** game_menu.sound: the game sound values this model's stock offers (default off, surround, story). */
@@ -628,7 +628,7 @@ public final class MenuProfile {
     /** Where the section's stock order comes from (sections.&lt;s&gt;.stock), null without one. */
     public String orderSource(String section) { return ok() ? orderSources.get(section) : null; }
 
-    /** The Boost hint of this model (features.boost.summary): "paler" (Z9X stock, default) or "brighter" (HB stock). */
+    /** The Boost hint of this model (features.boost.summary): "paler" (default) or "brighter". */
     public String boostSummary() {
         Map<String, Object> b = features.get(FeatureId.BOOST);
         Object s = b == null ? null : b.get("summary");

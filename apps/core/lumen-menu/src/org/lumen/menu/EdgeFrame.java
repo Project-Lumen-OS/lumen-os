@@ -5,7 +5,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * The picture edge frame of the stock geometry screens (newsettings keystone windows on the Z9X, HB, X50 and Titan
+ * The picture edge frame of the stock geometry screens (newsettings keystone windows, the same in all
  * builds, byte-equal drawables): the window is opaque black (color_33 #000000) and its background drawable runs along
  * the window's outer pixels. The window is composed before the projector scales, shifts or warps the picture, so the
  * frame is always where the picture ends on the wall, live. Two stock drawables, measured in px of the 1920 x 1080

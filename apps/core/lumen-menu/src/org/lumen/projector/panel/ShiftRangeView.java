@@ -20,13 +20,13 @@ import org.lumen.ui.theme.Ui;
  * The range picture of the zoom and shift screen, drawn as the stock newsettings DisplacementCell (its 460 design px scene,
  * centred in a 520 px square; the arrows stand at the edges of the screen, {@link EdgeArrowsView}). Two kinds, one look:
  *
- * LENS ({@link #show(LensSpot)}, the X50 lens shift): the axes with their ticks (horizontal every 18 px, the reachable
+ * LENS ({@link #show(LensSpot)}, the lens shift): the axes with their ticks (horizontal every 18 px, the reachable
  * 72 px bright, the rest at 30 %; vertical every 8 px, the reachable 96 px bright), the picture as a 290 x 166 frame
  * moved by the vendor's position (LensSpot: x * 72, y * 96). Lumen adds a faint dashed outline of the whole travel, so the
  * end is visible before the frame reaches it (tester 2026-11-14: no shift boundaries shown). The frame is white while the
  * vendor says that the lens moves and blue when it stands; without a position there is no frame at all.
  *
- * PICTURE ({@link #show(PictureSpot)}, the digital zoom and shift, the screen shift of the RS30): the stock round grid
+ * PICTURE ({@link #show(PictureSpot)}, the digital zoom and shift, the screen shift): the stock round grid
  * (displacement_view_bg: a 460 px disc with a fine grid and its cross), the projector's panel as a 16:9 outline (all its
  * pixels: the room the picture can move in) and the picture inside it where the vendor's corners put it, animated from
  * where it was. The frame is the Lumen blue in the lossless part and white in the digital one (stock: yellow and white,
