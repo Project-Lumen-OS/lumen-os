@@ -2,9 +2,10 @@
 include   vendors/xgimi/app/LumenProjector.common
 # the shared clients of the interface. The adapters have the transport, the codes and the rules
 module    lumen-gmpf
-# what all of them have over these clients: the eye protection, the focus motor, the equalizer, the TV events
+# what all of them have over these clients: the eye protection, the focus motor, the TV events
 base      vendors/xgimi/hal/gmpf-base
 # menu and tools are overlay windows here
 feature   overlay-host
+feature   equalizer
 # the eye protection window, the same as in LumenEyeGuard
 module    lumen-eye

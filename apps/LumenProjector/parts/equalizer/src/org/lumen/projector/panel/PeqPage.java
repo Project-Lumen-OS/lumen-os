@@ -56,6 +56,36 @@ final class PeqPage {
     /** The text resource that names a preset, {@link PeqProfile#custom} included. */
     static String name(int preset) { return PRESETS[preset]; }
 
+    /** The name of the preset of sound mode {@code mode}, a string resource; null while the equalizer cannot work. */
+    static String preset(Integer mode, Integer process, Boolean dts) {
+        PeqEngine e = PeqEngine.get();
+        if (e == null || mode == null || !e.profile.hasMode(mode)) return null;
+        return SoundState.eqUsable(process, dts) ? name(e.setting(mode).preset) : null;
+    }
+
+    /** What its row says: {@link #preset}, that DTS has the equalizer, or null. */
+    static String value(Context c, Integer mode, Integer process, Boolean dts) {
+        String preset = preset(mode, process, dts);
+        return preset != null ? text(c, preset) : SoundState.dtsStored(process, dts) ? text(c, "eq_off_dts") : null;
+    }
+
+    /**
+     * The page after a read of the sound process, the DTS switch and the sound mode, on a projector with a curve for every mode: the
+     * line above the rows says for what the curve is saved, or why there is none. {@code speaker}: the sound does not go elsewhere;
+     * {@code modeName}: of {@code mode}.
+     */
+    void show(Integer mode, Integer process, Boolean dts, boolean speaker, CharSequence modeName) {
+        int now = mode != null && eq.profile.hasMode(mode) ? mode : -1;
+        boolean works = SoundState.eqUsable(process, dts);
+        String line;
+        if (SoundState.dtsStored(process, dts)) line = text(app, "eq_dts_note");
+        else if (!works) line = text(app, "sound_unknown_hint");
+        else if (now < 0) line = text(app, "eq_no_mode");
+        else if (!speaker) line = text(app, "eq_speaker_only");
+        else line = String.format(text(app, "eq_hint_mode"), modeName);
+        show(now, works, line);
+    }
+
     Page page() { return page; }
 
     private void addCurve() {

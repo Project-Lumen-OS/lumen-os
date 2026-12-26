@@ -13,7 +13,7 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
-import org.lumen.projector.audio.PeqEngine;
+import org.lumen.projector.audio.GmpfPeq;
 import org.lumen.projector.display.HidlStereo;
 import org.lumen.projector.display.StereoRun;
 import org.lumen.projector.game.GamePrefs;
@@ -99,7 +99,7 @@ public final class HidlRows extends GmpfOwnRows {
                 prefs.edit().putBoolean(SoundProfiles.KEY_VOLUME_LEVELING, on).apply();
                 menu.write(f, "volume leveling " + v, (g, g2) -> {
                     boolean yes = g.setVolumeBalance(on);
-                    PeqEngine.afterVendorCall(g, "volume leveling " + on);
+                    GmpfPeq.afterVendorCall(g, "volume leveling " + on);
                     if (!yes) throw new IllegalStateException("the vendor said no");
                     return null;
                 }, cb);

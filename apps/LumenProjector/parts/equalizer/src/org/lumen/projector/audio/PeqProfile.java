@@ -4,11 +4,11 @@ package org.lumen.projector.audio;
 import java.util.Arrays;
 
 /**
- * What the equalizer of a projector can do, and the maths of its curves (plain Java). The vendor's PEQ of the built-in
- * speaker runs peaking filters (RBJ, 48 kHz); a curve has one gain for each of the {@link #centres}, all with Q 1.0.
+ * What the equalizer of a projector can do, and the maths of its curves (plain Java). The vendor's filters of the built-in
+ * speaker are peaking filters (RBJ, 48 kHz); a curve has one gain for each of the {@link #centres}, all with Q 1.0.
  * Gains are counted in half decibels, as the user steps them.
  *
- * <p>The PEQ has no preamp of its own, so a curve goes out lowered as a whole: 0.5 dB at a time until the filters
+ * <p>The filters have no preamp of their own, so a curve goes out lowered as a whole: 0.5 dB at a time until the filters
  * together lift nothing by more than +3 dB, and by at most 6 dB (the vendor's own DTS curve peaks at +5.5 dB). A curve
  * of the user may lift by up to +6 dB together, however far each band could go alone.
  */
@@ -16,7 +16,7 @@ public final class PeqProfile {
     /** The presets of every projector, in the order of their choice; {@link #custom} follows them. */
     public static final int FLAT = 0, BASS = 1, VOICE = 2, NIGHT = 3;
     /** The one curve of a projector that has the same for every sound mode. */
-    static final int ANY_MODE = 0;
+    public static final int ANY_MODE = 0;
     static final int Q_TENTH = 10;
     private static final int LOWEST_HALF = -12;
     private static final double OWN_CAP_DB = 6.0, SENT_PEAK_DB = 3.0, TOLERANCE_DB = 0.05, RATE = 48_000.0;
@@ -44,7 +44,7 @@ public final class PeqProfile {
     /**
      * @param centres the filters, Hz
      * @param presets their gains in the order of {@link #FLAT} to {@link #NIGHT}, half dB
-     * @param modes   the sound modes (IGmpf 62) that have a curve each, none = one curve for all
+     * @param modes   the sound modes, as the vendor numbers them, that have a curve each, none = one curve for all
      * @param highest how far the user may lift each band of a curve of their own, half dB; null = presets only
      */
     public PeqProfile(String store, int[] centres, int[][] presets, int[] modes, int[] highest) {
@@ -53,6 +53,19 @@ public final class PeqProfile {
         this.presets = presets;
         this.modes = modes;
         this.highest = highest;
+    }
+
+    /**
+     * Seven bands from 60 Hz, a curve for each of {@code modes}, the user may draw one. The first band goes up to +3 dB only: the
+     * amplifier tables of the built-in speakers cut 60 Hz by 13 to 21 dB, and more would only eat the headroom.
+     */
+    public static PeqProfile drawn(String store, int... modes) {
+        return new PeqProfile(store, new int[] {60, 150, 400, 1_000, 2_400, 6_000, 15_000}, new int[][] {
+                {0, 0, 0, 0, 0, 0, 0},
+                {4, 9, 3, 0, 0, 0, 1},
+                {-4, -4, -1, 3, 6, 3, 0},
+                {-8, -6, -2, 0, 3, 2, 0},
+        }, modes, new int[] {6, 12, 12, 12, 12, 12, 12});
     }
 
     public int bands() { return centres.length; }

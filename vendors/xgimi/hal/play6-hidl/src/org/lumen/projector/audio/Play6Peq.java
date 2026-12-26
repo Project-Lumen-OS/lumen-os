@@ -15,7 +15,7 @@ import org.lumen.projector.panel.SoundState;
  * <p>This projector always runs the amplifier process (26 is 2, 43 is off), which leaves the bands alone in every sound
  * mode. The output is asked before every write (60): it has no listener of its own here.
  */
-public final class Play6Peq implements PeqEngine.Vendor {
+public final class Play6Peq extends GmpfPeq {
     static final PeqProfile PROFILE = new PeqProfile("p6_eq", new int[] {100, 150, 400, 1_000, 2_400, 6_000, 12_000}, new int[][] {
             {0, 0, 0, 0, 0, 0, 0},
             {6, 3, 0, 0, 0, 0, 0},
@@ -42,7 +42,7 @@ public final class Play6Peq implements PeqEngine.Vendor {
         if (eq != null) eq.again("sound mode", AFTER_SOUND_MODE_MS);
     }
 
-    @Override public PeqEngine.Gate gate(GmpfBase<?> g, boolean user, String why) {
+    @Override PeqEngine.Gate gate(GmpfBase<?> g, boolean user, String why) {
         try {
             int process = g.getSoundProcessRaw();
             boolean dts = g.getDtsEffects();
@@ -54,8 +54,6 @@ public final class Play6Peq implements PeqEngine.Vendor {
         }
         return PeqEngine.Gate.OTHER_OUTPUT;
     }
-
-    @Override public int mode(GmpfBase<?> g, String why) { return PeqProfile.ANY_MODE; }
 
     @Override public long[] afterConnect(boolean first) { return AFTER_CONNECT_MS.clone(); }
 

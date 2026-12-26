@@ -9,29 +9,29 @@ import android.content.SharedPreferences;
 import android.os.SystemClock;
 import android.util.Log;
 
-import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
-import org.lumen.projector.hal.GmpfBase;
 
 import java.util.Arrays;
+import java.util.function.Consumer;
 
 /**
  * The equalizer of the built-in speaker, which the stock firmware does not have: the one that stores the user's curve,
  * decides when it is written, and writes it. What a projector can do is its {@link PeqProfile}, how its vendor is asked
  * its {@link Vendor}; {@link #get} is null on a projector without an equalizer.
  *
- * <p>The vendor's PEQ (IGmpf 50 sets one of 13 bands, 51 turns them on) sits on the way to the amplifier of the built-in
- * speaker, so it also covers HDMI, and Bluetooth, ARC and USB do not pass it. It has no getter: the answer to 50 and 51
- * is all there is to confirm a write. A curve is written whole, the bands beyond it at 0 dB, and 51(true) only after all
- * 13 were taken. The vendor turns the PEQ off when its sound process changes, at its own restore after a start and a
- * wake, when the sound comes back to the speaker, and with its process. So the curve is written again after each of
- * these, once, and a second time only when the vendor refused it.
+ * <p>The vendor's filters sit on the way to the amplifier of the built-in speaker, so they also cover HDMI, and Bluetooth,
+ * ARC and USB do not pass them. They have no getter: the answer to a write is all there is to confirm it. A curve is
+ * written whole, the bands beyond it at 0 dB, and turned on only after all {@value #BANDS} were taken. The vendor turns
+ * the filters off when its sound process changes, at its own restore after a start and a wake, when the sound comes back
+ * to the speaker, and with its process. So the curve is written again after each of these, once, and a second time only
+ * when the vendor refused it.
  *
- * <p>Never 45 to 49: they set the limiter and the volume. Vendor calls run on the HAL thread, the user's changes come on
- * the main thread.
+ * <p>Vendor calls run on the thread of the vendor, the user's changes come on the main thread.
  */
 public final class PeqEngine {
     static final String TAG = "LumenEq";
+    /** The filters of the vendor, numbered from 1. */
+    static final int BANDS = 13;
     private static final String ON = "enabled_by_us";
     private static final int IDLE_HZ = 1_000;
     /** The same curve is not written again within this time: each write loads the DSP and may click. */
@@ -39,7 +39,7 @@ public final class PeqEngine {
     /** The user holds an arrow: one write for all of it. */
     private static final long USER_MS = 200;
 
-    /** Who has the bands of the PEQ now. */
+    /** Who has the filters now. */
     public enum Gate {
         LUMEN,
         /** Nobody hears them: the sound goes elsewhere. */
@@ -48,13 +48,31 @@ public final class PeqEngine {
         VENDOR
     }
 
-    /** How the vendor of a projector is asked, on the HAL thread. */
-    public interface Vendor {
-        /** Who has the bands; {@code user}: the user changes the curve right now. */
-        Gate gate(GmpfBase<?> g, boolean user, String why);
+    /** The vendor during one job on the thread of its calls. */
+    public interface Calls {
+        /** Sets one filter; 1 when the vendor took it. */
+        int band(int band, int gainTenthDb, int hz, int qTenth) throws Exception;
+
+        /** Turns the filters on with what was set, or off; 1 when the vendor took it. */
+        int enable(boolean on) throws Exception;
+
+        /** {@code user}: the user changes the curve right now. */
+        Gate gate(boolean user, String why);
 
         /** The sound mode, asked where every mode has its curve. */
-        int mode(GmpfBase<?> g, String why);
+        int mode(String why);
+    }
+
+    /** How the vendor of a projector is reached. */
+    public interface Vendor {
+        /** Runs {@code job} on the thread of the vendor's calls in {@code ms}; it is dropped when the vendor is away then. */
+        void post(Consumer<Calls> job, long ms);
+
+        /** The vendor's own start is over. */
+        boolean ready();
+
+        /** {@code r} runs after every new connection to the vendor. */
+        void onConnected(Runnable r);
 
         /** How long after the connection to the vendor the curve is written again, {@code first}: of this process. */
         long[] afterConnect(boolean first);
@@ -81,10 +99,10 @@ public final class PeqEngine {
 
     public final PeqProfile profile;
     private final Context app;
-    private final Vendor vendor;
+    final Vendor vendor;
     private boolean userQueued;
 
-    // HAL thread
+    // thread of the vendor's calls
     private boolean connected;
     private int[] sent;
     private long sentAt;
@@ -99,7 +117,7 @@ public final class PeqEngine {
     public static synchronized PeqEngine install(Context c, PeqProfile profile, Vendor vendor) {
         if (sEngine != null) return sEngine;
         PeqEngine e = new PeqEngine(c.getApplicationContext(), profile, vendor);
-        Hal.addConnectedListener(e::connected);
+        vendor.onConnected(e::connected);
         e.app.registerReceiver(new BroadcastReceiver() {
             @Override public void onReceive(Context context, Intent i) {
                 for (long ms : vendor.afterWake()) e.again("screen on", ms);
@@ -112,11 +130,8 @@ public final class PeqEngine {
     /** Null on a projector without an equalizer. */
     public static synchronized PeqEngine get() { return sEngine; }
 
-    /** HAL thread, right after a call of Lumen that may have turned the PEQ off (27, 42, 61). */
-    public static void afterVendorCall(GmpfBase<?> g, String why) {
-        PeqEngine e = get();
-        if (e != null) e.apply(g, why, EqWrite.Reason.VENDOR_CALL);
-    }
+    /** Thread of the vendor's calls, right after a call of Lumen that may have turned the filters off. */
+    public void afterVendorCall(Calls c, String why) { apply(c, why, EqWrite.Reason.VENDOR_CALL); }
 
     // ------------------------------------------------------------------ what the user chose
     public Setting setting(int mode) {
@@ -164,7 +179,7 @@ public final class PeqEngine {
         userQueued = true;
         Ui.main().postDelayed(() -> {
             userQueued = false;
-            Hal.run((g, g2) -> apply(g, "user", EqWrite.Reason.USER));
+            vendor.post(c -> apply(c, "user", EqWrite.Reason.USER), 0);
         }, USER_MS);
     }
 
@@ -180,18 +195,18 @@ public final class PeqEngine {
     public void again(String why, long ms) { again(why, ms, 0); }
 
     private void again(String why, long ms, int attempt) {
-        Hal.runDelayed((g, g2) -> {
-            if (!Hal.isHandshakeDone()) {
+        vendor.post(c -> {
+            if (!vendor.ready()) {
                 Log.i(TAG, why + ": the vendor's start is not over, skipped");
                 return;
             }
-            int outcome = apply(g, why, EqWrite.Reason.AGAIN);
+            int outcome = apply(c, why, EqWrite.Reason.AGAIN);
             if (WakeReapply.retry(outcome, attempt)) again(why + " (once more, the vendor refused)", WakeReapply.RETRY_MS, attempt + 1);
         }, ms);
     }
 
-    // ------------------------------------------------------------------ HAL thread
-    /** Lumen turned the PEQ on. It is stored: a restart of the app leaves the vendor's process as it is. */
+    // ------------------------------------------------------------------ thread of the vendor's calls
+    /** Lumen turned the filters on. It is stored: a restart of the app leaves the vendor's process as it is. */
     private boolean on() { return prefs().getBoolean(ON, false); }
 
     private void on(boolean now) {
@@ -205,18 +220,18 @@ public final class PeqEngine {
     }
 
     /** One of the outcomes of {@link WakeReapply}. */
-    private int apply(GmpfBase<?> g, String why, EqWrite.Reason reason) {
+    private int apply(Calls c, String why, EqWrite.Reason reason) {
         try {
             // one curve for all and nothing to do for it: not even a read
             if (!profile.perMode() && EqWrite.of(reason, PeqProfile.flat(setting(PeqProfile.ANY_MODE).curve), on(), false) == EqWrite.NOTHING) {
                 return WakeReapply.NOTHING;
             }
-            Gate gate = vendor.gate(g, reason == EqWrite.Reason.USER, why);
+            Gate gate = c.gate(reason == EqWrite.Reason.USER, why);
             if (gate != Gate.LUMEN) {
                 if (gate == Gate.VENDOR || reason == EqWrite.Reason.VENDOR_CALL) lost();
                 return WakeReapply.NOTHING;
             }
-            int mode = profile.perMode() ? vendor.mode(g, why) : PeqProfile.ANY_MODE;
+            int mode = profile.perMode() ? c.mode(why) : PeqProfile.ANY_MODE;
             if (!profile.hasMode(mode)) {
                 Log.i(TAG, why + ": no curve for sound mode " + mode + ", nothing sent");
                 return WakeReapply.NOTHING;
@@ -226,8 +241,8 @@ public final class PeqEngine {
             long now = SystemClock.elapsedRealtime();
             boolean justSent = Arrays.equals(sent, tenths) && now - sentAt < JUST_SENT_MS;
             switch (EqWrite.of(reason, PeqProfile.flat(chosen.curve), on(), justSent)) {
-                case OFF: return off(g, why, mode);
-                case CURVE: return curve(g, why, mode, tenths, now);
+                case OFF: return off(c, why, mode);
+                case CURVE: return curve(c, why, mode, tenths, now);
                 default: return WakeReapply.NOTHING;
             }
         } catch (Exception e) {
@@ -236,27 +251,27 @@ public final class PeqEngine {
         }
     }
 
-    private int off(GmpfBase<?> g, String why, int mode) throws Exception {
-        int r = g.setPeqEnabled(false);
-        Log.i(TAG, why + ": mode " + mode + " flat, 51(false) -> " + r);
+    private int off(Calls c, String why, int mode) throws Exception {
+        int r = c.enable(false);
+        Log.i(TAG, why + ": mode " + mode + " flat, off -> " + r);
         lost();
         return r == 1 ? WakeReapply.WRITTEN : WakeReapply.REFUSED;
     }
 
-    private int curve(GmpfBase<?> g, String why, int mode, int[] tenths, long now) throws Exception {
-        for (int b = 1; b <= GmpfBase.PEQ_BANDS; b++) {
+    private int curve(Calls c, String why, int mode, int[] tenths, long now) throws Exception {
+        for (int b = 1; b <= BANDS; b++) {
             boolean used = b <= tenths.length;
-            int r = g.setPeqBand(b, used ? tenths[b - 1] : 0, used ? profile.centre(b - 1) : IDLE_HZ, PeqProfile.Q_TENTH);
+            int r = c.band(b, used ? tenths[b - 1] : 0, used ? profile.centre(b - 1) : IDLE_HZ, PeqProfile.Q_TENTH);
             if (r != 1) {
-                Log.w(TAG, why + ": mode " + mode + ", band " + b + " -> " + r + ", stopped before 51");
+                Log.w(TAG, why + ": mode " + mode + ", band " + b + " -> " + r + ", not turned on");
                 return WakeReapply.REFUSED;
             }
         }
-        int r = g.setPeqEnabled(true);
+        int r = c.enable(true);
         on(r == 1);
         sent = r == 1 ? tenths : null;
         sentAt = now;
-        Log.i(TAG, why + ": mode " + mode + ", " + Arrays.toString(tenths) + " (0.1 dB), 51(true) -> " + r);
+        Log.i(TAG, why + ": mode " + mode + ", " + Arrays.toString(tenths) + " (0.1 dB), on -> " + r);
         return r == 1 ? WakeReapply.WRITTEN : WakeReapply.REFUSED;
     }
 }

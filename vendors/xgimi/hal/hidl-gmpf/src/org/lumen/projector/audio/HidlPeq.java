@@ -10,6 +10,7 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.projector.Ui;
+import org.lumen.projector.hal.AudioPath;
 import org.lumen.projector.hal.GmpfBase;
 import org.lumen.projector.hal.SoundEffect;
 import org.lumen.projector.panel.SoundState;
@@ -19,20 +20,12 @@ import org.lumen.projector.panel.SoundState;
  * Harman Kardon process only (26 is 2 and 43 is off): in DTS Virtual:X the vendor loads its own tuning into the same
  * bands.
  *
- * <p>The first band, 60 Hz, goes up to +3 dB only: every amplifier table of these projectors cuts 60 Hz by 13 to 21 dB,
- * and more would only eat the headroom.
- *
  * <p>The vendor restores its sound at a start, at a wake and when the sound comes back to the speaker. VendorSoundWatch
  * sees that restore; where it cannot, the curve is written at the times when the restore has run by experience.
  */
-public final class HidlPeq implements PeqEngine.Vendor {
-    static final PeqProfile PROFILE = new PeqProfile("lumen_eq", new int[] {60, 150, 400, 1_000, 2_400, 6_000, 15_000}, new int[][] {
-            {0, 0, 0, 0, 0, 0, 0},
-            {4, 9, 3, 0, 0, 0, 1},
-            {-4, -4, -1, 3, 6, 3, 0},
-            {-8, -6, -2, 0, 3, 2, 0},
-    }, new int[] {SoundEffect.AI.wire, SoundEffect.MOVIE.wire, SoundEffect.MUSIC.wire, SoundEffect.SPORTS.wire, SoundEffect.KARAOKE.wire},
-            new int[] {6, 12, 12, 12, 12, 12, 12});
+public final class HidlPeq extends GmpfPeq {
+    static final PeqProfile PROFILE = PeqProfile.drawn("lumen_eq", SoundEffect.AI.wire, SoundEffect.MOVIE.wire, SoundEffect.MUSIC.wire,
+            SoundEffect.SPORTS.wire, SoundEffect.KARAOKE.wire);
 
     /** Set once the vendor has restored the sound after a start. */
     private static final String RESTORED = "vendor.xgimi.audio.current.effect_process";
@@ -66,8 +59,8 @@ public final class HidlPeq implements PeqEngine.Vendor {
         for (long ms : AFTER_BOOT_MS) eq.again("boot +" + ms / 1_000 + " s", ms);
     }
 
-    @Override public PeqEngine.Gate gate(GmpfBase<?> g, boolean user, String why) {
-        if (!user && WakeReapply.skipOutput(AudioPathReporter.confirmedPath())) return PeqEngine.Gate.OTHER_OUTPUT;
+    @Override PeqEngine.Gate gate(GmpfBase<?> g, boolean user, String why) {
+        if (!user && AudioPathReporter.confirmedPath() == AudioPath.ARC.wire) return PeqEngine.Gate.OTHER_OUTPUT;
         Boolean dts = null;
         Integer process = null;
         try { dts = g.getDtsEffects(); } catch (Exception e) { Log.w(PeqEngine.TAG, why + ": 43 " + e); }
@@ -77,7 +70,7 @@ public final class HidlPeq implements PeqEngine.Vendor {
         return PeqEngine.Gate.VENDOR;
     }
 
-    @Override public int mode(GmpfBase<?> g, String why) {
+    @Override int mode(GmpfBase<?> g, String why) {
         try {
             return g.getSoundEffectRaw();
         } catch (Exception e) {

@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ukrainian translation of res/values/strings_equalizer.xml. -->
+<resources>
+    <string name="sound_unknown_hint">Поточне покращення звуку невідоме. Виберіть профіль, щоб застосувати його знову.</string>
+    <string name="eq_preset">Пресет</string>
+    <string name="eq_db">дБ</string>
+    <string name="eq_hint_select">◀ ▶ смуга · OK налаштувати</string>
+    <string name="eq_hint_adjust">▲ ▼ змінити · OK готово</string>
+    <string name="eq_reset">Скинути еквалайзер</string>
+    <string name="eq_reset_done">Еквалайзер скинуто на «Рівний»</string>
+    <string name="eq_limit">Межа: загальне підсилення обмежене +6 дБ</string>
+    <string name="eq_bass_limit">60 Гц обмежено +3 дБ: вбудований динамік не відтворює такий глибокий бас</string>
+    <string name="eq_dts_note">DTS Virtual:X використовує еквалайзер для власного налаштування. Виберіть Harman Kardon, щоб ним користуватися.</string>
+    <string name="eq_off_dts">Вимк. (DTS)</string>
+    <string name="eq_no_mode">Спочатку виберіть режим звуку</string>
+    <string name="eq_speaker_only">Еквалайзер працює лише на вбудованому динаміку</string>
+    <string name="eq_hint_mode">Зберігається для режиму «%1$s» · вбудований динамік</string>
+</resources>

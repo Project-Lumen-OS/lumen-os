@@ -30,11 +30,12 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | `zoom-steps` | the steps of a motor zoom without a screen, for the network API | | `zoom` |
 | `autofocus-card` | the card and the tips of an autofocus | `AfCardHost` | |
 | `auto-keystone` | the pattern and the steps of the auto keystone | `AkHost` | |
-| `game-mode` | the game mode that goes on and off by itself | `GameHal`, `GameSession.Host` | |
+| `game-mode` | the game mode that goes on and off by itself, and what a console gets | `GameHal`, `GameSession.Host`, `GameHold.Host` | |
 | `game-items` | the values of the game menu on their way to the vendor and back | `GameMenuIo.Unit` | `game-mode` |
 | `quick-3d` | the one run of 3D | `StereoRun.Unit` | |
 | `video-format` | the cards of HDR, Dolby Vision and Dolby sound | `VideoFormat.Hal` | |
 | `picture-modes` | the picture modes and colour temperatures of the model, `hal/picture_modes.tsv` | | |
+| `equalizer` | the equalizer of the built-in speaker: the curves of the user, when they are written, the page | `PeqEngine.Vendor` | |
 | `earc` | the sound format over eARC | `Family.earcStatus` | |
 | `hdmi-core-caps` | what Lumen Core reads of CEC and EDID | | |
 | `device-state` | the battery and the tiles that Lumen Home hides | `Family.battery` | |

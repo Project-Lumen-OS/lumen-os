@@ -76,12 +76,6 @@
     <string name="hdmi_mode">@string/lumen_hdmi_mode</string>
     <string name="hdmi_mode_note">@string/lumen_the_source_reconnects_if_the</string>
     <!-- 2026-10-21: the Night light tile and page -->
-    <!-- 2026-10-21: the equalizer, the texts of the Z9X rows with the same names -->
-    <string name="eq_title">@string/lumen_equalizer</string>
-    <string name="eq_preset_flat">@string/lumen_flat</string>
-    <string name="eq_preset_bass">@string/lumen_bass</string>
-    <string name="eq_preset_voice">@string/lumen_voice</string>
-    <string name="eq_preset_night">@string/lumen_night</string>
 
     <!-- the magnetic lens mode (lens/LensMode; stock com.xgimi.starmirror "Creative optical filter"): the lens names
          of the stock covers (Lunar, Dreamscape, Ripple, Sunset Filter), another lens id, the key hint, and the card

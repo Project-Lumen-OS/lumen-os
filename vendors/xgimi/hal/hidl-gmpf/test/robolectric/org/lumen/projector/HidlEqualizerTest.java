@@ -19,6 +19,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.lumen.audio.MediaPath;
 import org.lumen.audio.PathSwitch;
+import org.lumen.projector.audio.GmpfPeq;
 import org.lumen.projector.audio.HidlPeq;
 import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.audio.PeqProfile;
@@ -115,7 +116,7 @@ public final class HidlEqualizerTest extends GmpfSession {
         vendorRestoredItsSound();
         outputConfirmed(MediaPath.SPEAKER);
         run(5_000);
-        Hal.run((g, g2) -> PeqEngine.afterVendorCall(g, "42(true)"));
+        Hal.run((g, g2) -> GmpfPeq.afterVendorCall(g, "42(true)"));
         settle();
         assertThat(writes(order())).isEmpty();
         eq.choose(MOVIE, PeqProfile.FLAT);
@@ -129,12 +130,12 @@ public final class HidlEqualizerTest extends GmpfSession {
         run(5_000);
         Vendor.calls();
         Vendor.ANSWERS.put("62", MUSIC);
-        Hal.run((g, g2) -> PeqEngine.afterVendorCall(g, "61(2)"));
+        Hal.run((g, g2) -> GmpfPeq.afterVendorCall(g, "61(2)"));
         settle();
         assertThat(writes(order())).isEqualTo(NIGHT);
         Vendor.ANSWERS.put("62", 12);                            // Sports, flat: what Music had must go
-        Hal.run((g, g2) -> PeqEngine.afterVendorCall(g, "61(12)"));
-        Hal.run((g, g2) -> PeqEngine.afterVendorCall(g, "61(12)"));
+        Hal.run((g, g2) -> GmpfPeq.afterVendorCall(g, "61(12)"));
+        Hal.run((g, g2) -> GmpfPeq.afterVendorCall(g, "61(12)"));
         settle();
         assertThat(writes(order())).containsExactly(OFF);
     }
@@ -142,12 +143,12 @@ public final class HidlEqualizerTest extends GmpfSession {
     @Test public void inDtsTheBandsAreTheVendors() {
         chosen(PeqProfile.BASS);
         Vendor.ANSWERS.put("26", DTS);
-        Hal.run((g, g2) -> PeqEngine.afterVendorCall(g, "27(5)"));
+        Hal.run((g, g2) -> GmpfPeq.afterVendorCall(g, "27(5)"));
         eq.choose(MOVIE, PeqProfile.NIGHT);
         run(1_000);
         assertThat(writes(order())).isEmpty();
         Vendor.ANSWERS.put("26", HARMAN);
-        Hal.run((g, g2) -> PeqEngine.afterVendorCall(g, "27(2)"));
+        Hal.run((g, g2) -> GmpfPeq.afterVendorCall(g, "27(2)"));
         settle();
         assertThat(writes(order())).isEqualTo(NIGHT);
     }
@@ -231,7 +232,7 @@ public final class HidlEqualizerTest extends GmpfSession {
         chosen(PeqProfile.BASS);
         startApp();
         Vendor.ANSWERS.put("62", MUSIC);
-        Hal.run((g, g2) -> PeqEngine.afterVendorCall(g, "61(2)"));
+        Hal.run((g, g2) -> GmpfPeq.afterVendorCall(g, "61(2)"));
         settle();
         assertThat(writes(order())).containsExactly(OFF);
     }

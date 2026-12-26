@@ -43,11 +43,7 @@ public final class GmpfMenuPages implements MenuController.Pages {
     // ================================================================== equalizer
 
     /** The name of the preset of the sound mode in use, a string resource; null while the equalizer cannot work. */
-    static String preset(Snapshot in) {
-        PeqEngine e = PeqEngine.get();
-        if (e == null || in.soundEffect == null || !e.profile.hasMode(in.soundEffect)) return null;
-        return SoundState.eqUsable(in.soundProcess, in.dts) ? PeqPage.name(e.setting(in.soundEffect).preset) : null;
-    }
+    static String preset(Snapshot in) { return PeqPage.preset(in.soundEffect, in.soundProcess, in.dts); }
 
     private Page equalizer() {
         if (equalizer == null) {
@@ -62,18 +58,12 @@ public final class GmpfMenuPages implements MenuController.Pages {
     /** After every read: the curve of the sound mode in use, or why there is none. */
     private void showEqualizer(Snapshot in) {
         if (equalizer == null) return;
-        int mode = in != null && in.soundEffect != null && PeqEngine.get().profile.hasMode(in.soundEffect) ? in.soundEffect : -1;
-        boolean works = in != null && SoundState.eqUsable(in.soundProcess, in.dts);
-        equalizer.show(mode, works, hint(in, works, mode));
+        if (in == null) {
+            equalizer.show(-1, false, dev.text("toast_not_ready"));
+        } else {
+            boolean speaker = !in.pathReported || in.path == GmpfRules.SPEAKER;
+            equalizer.show(in.soundEffect, in.soundProcess, in.dts, speaker, in.soundEffect == null ? "" : dev.text(GmpfRules.soundName(in.soundEffect)));
+        }
         menu.refreshPage(equalizer.page());
-    }
-
-    private String hint(Snapshot in, boolean works, int mode) {
-        if (in == null) return dev.text("toast_not_ready");
-        if (SoundState.dtsStored(in.soundProcess, in.dts)) return dev.text("eq_dts_note");
-        if (!works) return dev.text("sound_unknown_hint");
-        if (mode < 0) return dev.text("eq_no_mode");
-        if (in.pathReported && in.path != GmpfRules.SPEAKER) return dev.text("eq_speaker_only");
-        return dev.text("eq_hint_mode", dev.text(GmpfRules.soundName(mode)));
     }
 }

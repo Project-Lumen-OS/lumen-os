@@ -7,7 +7,7 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.sound.OutputRows;
 import org.lumen.projector.audio.AiSoundEngine;
-import org.lumen.projector.audio.PeqEngine;
+import org.lumen.projector.audio.GmpfPeq;
 import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.hal.SoundEffect;
 
@@ -51,7 +51,7 @@ final class GmpfSoundRows extends GmpfRows {
                 AiSoundEngine.noteMode(e.wire, "user");
             }
             SoundProfiles.rememberMode(app, e);
-            PeqEngine.afterVendorCall(g, "sound mode " + e.wire);
+            GmpfPeq.afterVendorCall(g, "sound mode " + e.wire);
             return stock.tellsSound() ? Result.done(null, Note.text(text("panel_sound_mode") + ": " + name(e), false)) : null;
         }, cb);
         return true;

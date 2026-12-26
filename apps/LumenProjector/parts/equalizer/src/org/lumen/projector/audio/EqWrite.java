@@ -4,12 +4,11 @@ package org.lumen.projector.audio;
 /**
  * What the equalizer sends for one reason (plain Java).
  *
- * <p>The stock firmware has no equalizer for the user, so a flat curve costs no call that stock does not make: stock's
- * volume levelling is 42 alone, its choice of Harman Kardon or DTS is 44 and 27 alone. With a flat curve only the user
- * writes 51(false); every other reason writes it only when Lumen had turned the equalizer on.
+ * <p>The stock firmware has no equalizer for the user, so a flat curve costs no call that stock does not make. With a flat
+ * curve only the user turns the filters off; every other reason does it only when Lumen had turned them on.
  */
 enum EqWrite {
-    /** No call, the equalizer off (51), the curve (13 times 50, then 51). */
+    /** No call, the filters off, the whole curve and then the filters on. */
     NOTHING, OFF, CURVE;
 
     /** Why it is looked at: something may have taken the curve away, a vendor call just did, the user changed it. */

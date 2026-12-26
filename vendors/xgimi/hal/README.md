@@ -2,7 +2,7 @@
 
 | folder | who has it |
 | --- | --- |
-| `gmpf-base` | every projector with the gmpf interface: Z9X, RS 20, Z9X HB, Play 6. The eye protection, the focus motor, the equalizer, the setup, all over the clients of `../modules/lumen-gmpf` |
+| `gmpf-base` | every projector with the gmpf interface: Z9X, RS 20, Z9X HB, Play 6. The eye protection, the focus motor, the setup, the vendor side of the equalizer, all over the clients of `../modules/lumen-gmpf` |
 | `gmpf` | Z9X, RS 20 and Z9X HB: one menu, one session with the vendor, one standby |
 | `hidl` | the HIDL transport of the Z9X, the RS 20 and the Play 6, and what their clients send alike |
 | `hidl-gmpf` | Z9X and RS 20: clients, codes, what only their stock has |

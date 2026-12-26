@@ -71,7 +71,7 @@ lumen.classes("main", app + listOf("gmpf", "gmpf-base", "mt9681-aidl").map { lum
     *listOf("GameState", "GameHold", "GameKeep", "GameSession", "GameTypeAuto", "GameSwitch", "Mt9681GameSteps", "PictureResets").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
 
 // when a sound setting is written again, and how often an absent audio policy is asked
-lumen.classes("main", listOf("vendors/xgimi/hal/hidl-gmpf/src", "vendors/xgimi/hal/gmpf-base/src").map(lumen.gsi::resolve),
+lumen.classes("main", app + lumen.gsi.resolve("vendors/xgimi/hal/hidl-gmpf/src"),
     *listOf("AudioPortRules", "EqWrite", "WakeReapply").map { "org/lumen/projector/audio/$it.java" }.toTypedArray())
 
 // what has to be over the picture for the eyes of somebody near the lens
