@@ -74,7 +74,7 @@ public final class PowerMenu {
         return isShowing() || tiles(false);
     }
 
-    /** The sleep timer alone (Lumen Home's tile): Back closes it. */
+    /** The sleep timer alone: Back closes it. */
     public boolean showTimer() {
         return SleepTimerPage.timer() != null && mayShow() && host.show(new TimerCard(false));
     }

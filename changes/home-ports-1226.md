@@ -1,0 +1,4 @@
+- Every model with HDMI: Lumen Home, the input list of the menu, the page HDMI, the source at power-on and the card of the Source key name a port in one way: the name that you gave it in the TV settings, else "HDMI 1 (ARC)" or "HDMI 2", then a dot and the device on it. A port with nothing on it no longer keeps the name of the device that was there. Checked by tests, not yet on a projector.
+- Gallery screensaver with "No contact with Lumen servers" on, in a build that asks a Lumen server for Unsplash: the photos come from Wikimedia Commons then. Before there were none.
+- Remote buttons offers the focus only on a projector whose focus Lumen can move, the source only with an HDMI input, the game menu only where there is one (the Play 6 has none).
+- Dangbei S9 Ultra Max: "brightness", said to the voice assistant, opens the picture page. Its menu has no light level.

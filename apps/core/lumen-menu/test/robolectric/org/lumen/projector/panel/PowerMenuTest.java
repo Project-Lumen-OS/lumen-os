@@ -327,7 +327,7 @@ public final class PowerMenuTest {
         assertThat(did).containsExactly("sleep over the menu");
     }
 
-    /** Lumen Home's tile opens the timer and no power menu. */
+    /** Asked from outside: the timer and no power menu. */
     @Test
     public void theTimerAloneClosesOnBack() {
         menu.showTimer();
@@ -381,7 +381,7 @@ public final class PowerMenuTest {
         assertThat(focus()).isEqualTo(TIMER);
     }
 
-    /** Network control and add-ons ask for the screen: the timer alone, as Home's tile. */
+    /** Network control and add-ons ask for the screen: the timer alone. */
     @Test
     public void aRequestFromOutsideShowsTheTimerAlone() throws Exception {
         MenuRemote remote = new MenuRemote(app, AppStore.of(app, new Device(), new OneThread()), f -> false);

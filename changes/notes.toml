@@ -1155,12 +1155,12 @@ en = "The Lumen menu is here: light level, projection from the ceiling or from b
 ru = "Появилось меню Lumen: яркость, проекция с потолка и на просвет, меню питания с таймером сна, кнопки пульта, заставка, родительский контроль. Яркость можно только уменьшить от той, что выбрана в системе JMGO. На проекторе меню ещё никто не пробовал, поэтому напишите, как всё прошло."
 
 [[note]]
-id = "jmgo-tiles"
+id = "hdmi-names"
 day = "2026-12-26"
-for = "jmgo"
-from = "jmgo-tiles-1226.md"
-en = "Lumen Home no longer shows projector tiles that did nothing."
-ru = "На главном экране больше нет плиток проектора, которые ничего не открывали."
+for = "x50 titan rs30 mira aura dangbei hb rs20 t10 z9x"
+from = "home-ports-1226.md"
+en = "Lumen Home, the menu and the Source key call an HDMI port by the same name, also the one that you gave it yourself."
+ru = "Главный экран, меню и кнопка источника называют вход HDMI одинаково, в том числе именем, которое вы дали ему сами."
 
 [[note]]
 id = "setup-names"

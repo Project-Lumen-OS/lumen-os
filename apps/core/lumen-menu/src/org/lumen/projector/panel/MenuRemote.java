@@ -47,7 +47,7 @@ import java.util.function.Predicate;
 /**
  * The projector for callers without a screen (Lumen Core with the Store modules and the network API): the {@link FeatureStore}
  * with its values, refusals and writes, the remote's keys and volume (lumen-control), Turn off screen ({@link LampOff}), the
- * Source key's input switch (lumen-source) and Lumen Home's Sleep and Autofocus requests (SHOW_PANEL, answered by the family's
+ * Source key's input switch (lumen-source), and sleep and autofocus as requests from outside (SHOW_PANEL, answered by the family's
  * own receiver). A row that had another id in a released build answers to that one too ({@link FormerIds}). No HAL call and no
  * view of its own. Called on the caller's threads; the store works on the main thread and is
  * waited for at most {@link #WAIT_MS}, once for the values and once for the write.
@@ -248,7 +248,7 @@ public final class MenuRemote implements Projector {
     /** Without the row there is no focus motor behind it: said, not sent to nobody. */
     @Override public Outcome autofocus() { return has(FeatureId.FOCUS_AF_NOW) ? panel("autofocus") : Outcome.FAILED; }
 
-    /** Lumen Home's tile request (SHOW_PANEL action): the family's own receiver runs it as the tile does. */
+    /** The request that is no page (SHOW_PANEL action): the receiver of the app runs it, with its gates. */
     private Outcome panel(String action) {
         app.sendBroadcast(new Intent(MenuRequest.SHOW_PANEL).setPackage(app.getPackageName()).putExtra("action", action));
         return Outcome.DONE;

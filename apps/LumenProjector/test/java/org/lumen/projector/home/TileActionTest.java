@@ -12,23 +12,20 @@ public final class TileActionTest {
     /** The Z9X HB of the device test: OK woke it, and 357 ms later the same OK came as a press of the Sleep tile. */
     @Test
     public void thePressThatWokeTheProjectorDoesNotPutItToSleepAgain() {
-        for (String tile : new String[] {TileAction.SLEEP, TileAction.SLEEP_TIMER}) {
-            assertThat(TileAction.refused(tile, false, 357)).isNotNull();
-            assertThat(TileAction.refused(tile, false, TileAction.WAKE_GUARD_MS)).isNull();
-            assertThat(TileAction.refused(tile, false, NEVER)).isNull();
-        }
+        assertThat(TileAction.refused(TileAction.SLEEP, false, 357)).isNotNull();
+        assertThat(TileAction.refused(TileAction.SLEEP, false, TileAction.WAKE_GUARD_MS)).isNull();
+        assertThat(TileAction.refused(TileAction.SLEEP, false, NEVER)).isNull();
     }
 
     @Test
     public void theOtherTilesAndThePagesOfTheMenuNeedNoGuard() {
         assertThat(TileAction.refused(TileAction.AUTOFOCUS, false, 0)).isNull();
-        assertThat(TileAction.refused(TileAction.RECENTS, false, 0)).isNull();
         assertThat(TileAction.refused(null, false, 0)).isNull();
     }
 
     @Test
     public void nothingRunsInTheStandby() {
-        for (String tile : new String[] {null, TileAction.AUTOFOCUS, TileAction.SLEEP, TileAction.SLEEP_TIMER, TileAction.RECENTS}) {
+        for (String tile : new String[] {null, TileAction.AUTOFOCUS, TileAction.SLEEP}) {
             assertThat(TileAction.refused(tile, true, NEVER)).isNotNull();
         }
     }

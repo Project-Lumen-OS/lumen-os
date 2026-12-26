@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.home;
 
-/** The tiles of Lumen Home that are no page of the menu, and when a request is not run. Plain Java (TileActionTest). */
+/** The requests from outside that are no page of the menu, and when one is not run. Plain Java (TileActionTest). */
 final class TileAction {
     private TileAction() {}
 
-    static final String AUTOFOCUS = "autofocus", SLEEP_TIMER = "sleep_timer", RECENTS = "recents";
-    /** The short press of the power key (the id is older than its meaning, Lumen Home of every image sends it). */
+    static final String AUTOFOCUS = "autofocus";
+    /** The short press of the power key (the id is older than its meaning). */
     static final String SLEEP = "lamp_standby";
 
     /**
@@ -19,7 +19,6 @@ final class TileAction {
     /** Why a request ({@code action} null: a place of the menu) is not run now, null when it is. */
     static String refused(String action, boolean standby, long msSinceWake) {
         if (standby) return "standby";
-        boolean power = SLEEP.equals(action) || SLEEP_TIMER.equals(action);
-        return power && msSinceWake < WAKE_GUARD_MS ? msSinceWake + " ms after a standby wake" : null;
+        return SLEEP.equals(action) && msSinceWake < WAKE_GUARD_MS ? msSinceWake + " ms after a standby wake" : null;
     }
 }

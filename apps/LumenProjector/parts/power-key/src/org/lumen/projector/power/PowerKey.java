@@ -76,7 +76,7 @@ public final class PowerKey {
         else powerMenu(sApp).show();
     }
 
-    /** The sleep timer on its own (Lumen Home's tile). */
+    /** The sleep timer on its own, for somebody outside of the menu. */
     public static void showTimer(Context c) { powerMenu(c.getApplicationContext()).showTimer(); }
 
     private static PowerMenu powerMenu(Context app) {

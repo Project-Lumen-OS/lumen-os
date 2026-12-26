@@ -8,7 +8,7 @@
 //                    its steps and its boards; AfAfterTest, AfTipsTest: what follows the autofocus, and the tip of a slow one
 //                    AkRunTest: an auto keystone whose screen the user has hidden; EarcRulesTest: the output of an eARC soundbar; VideoFormatRulesTest: the tips and the logos of the video formats;
 //                    StrPrepareTest: one deep sleep after the other
-//                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu and for
+//                    TileActionTest: when a request from outside is not run; ManifestTest: what each app declares for the menu and for
 //                    older images
 //                    PartsTest: the optional parts that the recipe of a family takes are the ones that its class Parts names
 //                    game (parts game-mode, game-items): the rules of the game mode against vendors that record their calls; GameWritesTest: what each

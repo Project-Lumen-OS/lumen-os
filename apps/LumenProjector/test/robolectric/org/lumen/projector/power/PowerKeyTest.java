@@ -131,7 +131,6 @@ public final class PowerKeyTest extends Projector {
         assertThat(did).isEmpty();
     }
 
-    /** Lumen Home's tile. */
     @Test
     public void theTimerOpensOnItsOwn() {
         PowerKey.showTimer(app);
