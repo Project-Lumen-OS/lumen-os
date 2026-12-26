@@ -35,7 +35,7 @@ class Finding(val health: Health, val what: String, val help: String? = null) {
 object Doctor {
     /** Free space for one image beside its packages, and for a base from the Android sources. */
     const val IMAGE_GIB = 14L
-    const val BASE_GIB = 400L
+    const val BASE_GIB = 250L
     private const val MEMORY_GIB = 8L
 
     fun system(os: String, arch: String): Finding =

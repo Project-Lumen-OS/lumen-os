@@ -65,7 +65,7 @@ In `image-plan/build/images/<model>` lie then:
 | `summary.tsv` | what it was made from, with the SHA-256 of every package, and what was asked of it |
 | `differences.tsv` | the paths in which it differs from the state that a person has reviewed |
 
-The first image takes three minutes on 20 cores and 13 GB of free disk while it is made. 3 GB of that stay. The same command without a change ends after ten seconds with `is unchanged`. A failed build leaves no image there, not even an older one.
+The first image takes three minutes on 20 cores and 14 GB of free disk while it is made. 3 GB of that stay. The same command without a change ends after ten seconds with `is unchanged`. A failed build leaves no image there, not even an older one.
 
 **The image is not signed.** No projector starts it, and there is no command here that installs it. How the signatures get into one is in [image-plan/README.md](../image-plan/README.md#signed-files), and what comes after it in [RELEASE.md](RELEASE.md).
 
@@ -83,7 +83,3 @@ diff a/apps.tsv b/apps.tsv                           # the packages alone, from 
 ```
 
 The build time in the image is the time of the commit. `-PbuildId=<yyyyMMddHHmm>` gives another one, to compare the images of two commits.
-
-### An Android base of your own
-
-`./gradlew image -Pmodel=g0082 -Pbase=<directory>`, see [BASE.md](BASE.md) and [SELFBUILD.md](../image-plan/SELFBUILD.md).
