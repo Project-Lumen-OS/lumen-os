@@ -62,6 +62,7 @@ devices/g0111  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/lines/x50  -
 ## The menu
 
 The menu of a model is made of layers, `devices/_menu/base.menu.json` first, then those of its families, then `menu.json`. Each one names the one below it with `include` and says only what is different.
+What projectors of several makers have in common, such as `no_game_menu.menu.json`, lies in `devices/_menu` too.
 
 | key | what it does |
 | --- | --- |

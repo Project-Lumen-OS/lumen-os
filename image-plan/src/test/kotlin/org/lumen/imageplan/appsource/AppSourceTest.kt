@@ -238,6 +238,8 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
             "devices/n1/menu.json" to """{"include": "vendors/v/lines/near/near.menu.json", "features": {"pic.b": {"n": 1}}}""", "devices/n2/menu.json" to """{"include": "vendors/v/lines/near/near.menu.json"}""",
         ) + change).toList().toTypedArray()).let { MenuGuard(it, ModelFolders(it)).problems() }
         check(menu().isEmpty()) { menu() }
+        val common = "devices/_menu/common.menu.json"
+        menu(mapOf(common to """{"include": "${MenuGuard.BASE}", "features": {"pic.b": {}}}""", "devices/n3/menu.json" to """{"include": "$common"}""")).let { check(it.isEmpty()) { it } }
         fun own(model: String, text: String, below: String = "vendors/v/lines/near/near.menu.json") = "devices/$model/menu.json" to """{"include": "$below", $text}"""
         for ((made, problem) in listOf(
             menu(mapOf("devices/n1/menu.json" to """{"features": {}}""")) to "devices/n1/menu.json: the menu of a model begins at ${MenuGuard.BASE}, this one at devices/n1/menu.json",

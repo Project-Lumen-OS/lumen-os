@@ -624,7 +624,7 @@ h0063	epoch	{bidepoch}
 h0063	budget	2500000000
 kd11cn	recipe	x50
 kd11cn	base	arm64
-kd11cn	uffd	unread
+kd11cn	uffd	yes
 kd11cn	flag	liveonly
 kd11cn	flag	pub
 kd11cn	word.BLOBS_CONF	devices/kd11cn/image/blobs.conf

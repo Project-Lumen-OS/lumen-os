@@ -1,5 +1,5 @@
 {
-  "include": "devices/_menu/base.menu.json",
+  "include": "devices/_menu/no_game_menu.menu.json",
   "device": "kd11cn",
   "model": "KD11CN",
   "note": "JMGO N5S Ultra Max (KD11CN, stock 1.1.52.6). The rows of the light and of the projection are those of the stock whose calls its own classes show (vendors/jmgo/hal-tables/shark), the others are Android's or Lumen's own. The reasons in off name the class or the property of the stock: hippo (com.jmgo.hippo), JmGOSetting (com.jmgo.setting.x) and image/kd11cn_model_prop.txt. Nothing of this menu has run on a unit yet: devices/kd11cn/README.md.",
@@ -43,7 +43,5 @@
     "settings.ambient_speaker": {"state": "adapter", "why": "the stock can be a Bluetooth loudspeaker (jmgo.enable.bt.a2dpsink, its app JmGOA2dpSinkService): the role of the Bluetooth stack has to be tried on a unit"},
     "power.on_ac": "it decides what a cold start does, and after one the stock runs again: its own setting counts (jmgo.option.general powerboot)"
   },
-  "keys": {"gear_long": "none"},
-  "game_menu": {"enabled": false, "themes": null, "cec_detect": null},
   "sections": {"keystone": {"stock": "jmgo.option.projection of the stock names prjMode among the rows of the projection, the others are off", "groups": [{"rows": ["projection.mode", "projection.rear"]}]}}
 }

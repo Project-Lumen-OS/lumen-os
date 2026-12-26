@@ -1,0 +1,6 @@
+{
+  "include": "devices/_menu/base.menu.json",
+  "note": "for a projector without the game menu: the held settings button opens the settings of Android",
+  "keys": {"gear_long": "none"},
+  "game_menu": {"enabled": false, "themes": null, "cec_detect": null}
+}

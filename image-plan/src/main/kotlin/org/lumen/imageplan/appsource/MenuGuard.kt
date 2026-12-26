@@ -34,7 +34,8 @@ internal class MenuGuard(private val checkout: Checkout, private val folders: Mo
         val chains = checkout.entries("devices").filter { folders.isModel(it) && checkout.isFile("devices/$it/menu.json") }.associateWith { chain("devices/$it/menu.json") }
         for ((model, chain) in chains) {
             if (chain.first().name != BASE) problems += "devices/$model/menu.json: the menu of a model begins at $BASE, this one at ${chain.first().name}"
-            val family = folders.of(model).drop(1)
+            // beside its families, what projectors of several makers have in common lies with the widest layer
+            val family = folders.of(model).drop(1) + BASE.substringBeforeLast('/')
             for (layer in chain.drop(1).dropLast(1)) if (layer.name.substringBeforeLast('/') !in family) problems += "devices/$model/menu.json: builds on ${layer.name}, and that is no family of the model"
         }
         problems += unknown() + wrongPlaces(chains.values) + copies() + handled()
