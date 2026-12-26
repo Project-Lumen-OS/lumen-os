@@ -20,16 +20,14 @@ import java.util.Set;
 /**
  * lumen-hal: the one raw Binder path from a Lumen app to XGIMI's stable AIDL vendor services
  * "xgimi.hardware.gmpf.I*Manager/default" (format aidl). Transactions laid out as the stock Java proxies:
- * writeInterfaceToken + arguments -> transact -> readException + value. Taken from the two transports of
- * LumenEyeGuard and LumenProjector (Gmpf).
+ * writeInterfaceToken + arguments -> transact -> readException + value.
  *
  * Allow list: an app subclasses this class once (its Gmpf) with its own enum Call implementing {@link Method}. That enum
  * is the app's allow list (= devices/<c>/research/allowed_<app>.tsv, held to it by the rules of the packages, ./gradlew
  * :image-plan:appRules on the sources and dexRules on the classes) and the only type {@link #call} accepts (the type parameter), so nothing outside the list can be
  * sent. The subclass fixes every value a setter may carry; this class adds no call of its own beyond the two meta calls
  * of the guard. A Call with an argument range (Method.args, ArgSpec) is also refused here when its written words fall
- * outside that range (t20: the calls the owner unbanned for one app carry one each, stock analysis
- * unbanned_lumenprojector.tsv).
+ * outside that range.
  *
  * Guard: before the first call on an interface getInterfaceVersion must be the app's version and getInterfaceHash a
  * hash its {@link HashRule} accepts on the running stock firmware (the base hash anywhere, an extra hash only on its
@@ -38,12 +36,12 @@ import java.util.Set;
  * gets nothing). checkService only (never the blocking getService); calls on the main thread are refused. Every call gets a
  * paced INFO line under the app's tag (HalLog).
  *
- * Callbacks (ai-mode-stock): {@link #registerCallback} sends the stock setXxxCallback(cb) of a Call of the list with the
+ * Callbacks: {@link #registerCallback} sends the stock setXxxCallback(cb) of a Call of the list with the
  * process's one callback object of a vendor callback interface (IGmTvCallback: the GmTvManager events of the stock AI
  * picture quality), once per vendor binder, so a vendor restart gets it again. {@link #sendCallback} sends it on every
  * call (the HB stock wrappers register again at each connect).
  *
- * Family rules (the HB, 2026-11-25): a family whose callers must tell a delivered failure from a lost one returns its own
+ * Family rules (the HB): a family whose callers must tell a delivered failure from a lost one returns its own
  * {@link #replyError} (unimplemented, a bad reply, a refused interface), closes an interface whose guard call failed
  * after delivery ({@link #closesOnFailedGuard}), and links its binders to death ({@link #watchesDeath}): the first
  * death notice of a vendor generation drops every interface, opens the closed ones again (a restarted service runs the
@@ -289,7 +287,7 @@ public abstract class AidlTransport<C extends Enum<C> & AidlTransport.Method> {
 
     // ---------------------------------------------------------------- the stock proxy layout of stable parcelables
     /*
-     * For a subclass whose calls carry stable parcelables (the HB, from its AidlCaller, 2026-11-25): byte = writeByte
+     * For a subclass whose calls carry stable parcelables (the HB, from its AidlCaller): byte = writeByte
      * (one int32), boolean = writeBoolean (int32 0 / 1), in parcelable = int32 1 + the framed fields, out parcelable
      * after the return value. Every parse error is an IllegalStateException, the reply error of proxyCall. Only
      * proxyCall makes Out and In, so the subclass never holds a Parcel.

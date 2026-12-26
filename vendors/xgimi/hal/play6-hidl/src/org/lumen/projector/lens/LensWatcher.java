@@ -23,7 +23,7 @@ import org.lumen.system.FirstSetup;
  * ("1" in, "0" out) to the listeners of IGmpf 414 connectSystemManager + 428 setSystemListener (stock XRMService
  * MachineStateService); the lens id is IGmpf2 75 getConvexLensType, the state IGmpf2 84 isConvexLensIn. Lumen
  * registers no system listener yet (the Hal facade has the focus 298 / 306, power 235 / 242 and music player
- * 215 / 227 listeners only; 414 / 428 would need a reviewed hwbinder callback of their own), so this class polls
+ * 215 / 227 listeners only; 414 / 428 would need a hwbinder callback of their own), so this class polls
  * the existing guarded reads instead:
  *  - IGmpf2 84 every {@value #POLL_MS} ms on p6-hal (Hal.query), only while the screen is on, the setup is
  *    complete, the IGmpf2 guard is open and no long HAL call (326 auto keystone, 404) runs; SCREEN_OFF stops the
@@ -37,7 +37,7 @@ import org.lumen.system.FirstSetup;
  *  - out: LensMode ends, then its removal hooks run (LensMode.addOnLensRemoved);
  *  - a lens that stays in: the mode comes back by itself after a screen off or the lamp-only standby, not after
  *    the user left it (BACK, HOME, another panel) or its content was missing: then only a new insert starts it.
- * HAL: the existing Play6Gmpf2 methods isConvexLensIn (84) and getConvexLensType (75), read only. Log tag P6Lens.
+ * HAL: the existing Play6Gmpf2 methods isConvexLensIn (84) and getConvexLensType (75), read only.
  */
 public final class LensWatcher {
     private static final String TAG = LensMode.TAG;

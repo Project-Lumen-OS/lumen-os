@@ -14,7 +14,7 @@ import org.lumen.projector.hal.ReplyException;
 import org.lumen.projector.ui.OverlayPanelHost;
 
 /**
- * The gmpf HAL steps of the screen rotation card (RotatePanel, Lumen OS 1.0.4, the stock RotateWind of the Z9X).
+ * The gmpf HAL steps of the screen rotation card (RotatePanel, the stock RotateWind of the Z9X).
  * Open: IGmpf2 194(1) and, while real-time keystone is on, IGmpf 573(2, false); IGmpf2 199 getScreenRotationInfo
  * {min, max, current, start} (checked by the client before anything moves); a turn is IGmpf2 207 setScreenRotation(5
  * clockwise | 6 counter-clockwise, deg); close: 158(0) when the angle changed (not on the HB, whose client has no such call), 194(0),

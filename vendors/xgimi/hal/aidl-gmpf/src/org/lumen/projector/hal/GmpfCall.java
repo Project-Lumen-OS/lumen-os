@@ -64,7 +64,7 @@ enum GmpfCall implements AidlTransport.Method {
     GET_CURRENT_ZOOM_LIMIT_STEP(GmpfIface.DISPLAY, HalCodes.DM_GET_CURRENT_ZOOM_LIMIT_STEP, "GetCurrentZoomLimitStep"),
     GET_RAINBOW_REDUCTION_STATUS(GmpfIface.DISPLAY, HalCodes.DM_GET_RAINBOW_REDUCTION_STATUS, "getRainbowReductionStatus"), // dapengfhm tree
     SET_RAINBOW_REDUCTION_STATUS(GmpfIface.DISPLAY, HalCodes.DM_SET_RAINBOW_REDUCTION_STATUS, "setRainbowReductionStatus"),
-    // the wall colour adaptation (apps/core/lumen-wallcolor, 2026-11-19): the four stock calls, never 111 / 112 / 113 / 122
+    // the wall colour adaptation (apps/core/lumen-wallcolor): the four stock calls, never 111 / 112 / 113 / 122
     START_AUTO_COLOR(GmpfIface.DISPLAY, HalCodes.DM_START_AUTO_COLOR, "startAutoColor"),
     SET_AUTO_COLOR_DEFAULT(GmpfIface.DISPLAY, HalCodes.DM_SET_AUTO_COLOR_DEFAULT, "setAutoColorDefault"),
     SET_AUTO_COLOR_CALIBRATION(GmpfIface.DISPLAY, HalCodes.DM_SET_AUTO_COLOR_CALIBRATION, "setAutoColorCalibration"),
@@ -188,7 +188,7 @@ enum GmpfCall implements AidlTransport.Method {
     SET_PROJ_CURTAIN_ADP(GmpfIface.FOCUS, HalCodes.PF_SET_PROJ_CURTAIN_ADP, "setProjCurtainAdp"),
     GET_PROJ_CURTAIN_ADP(GmpfIface.FOCUS, HalCodes.PF_GET_PROJ_CURTAIN_ADP, "getProjCurtainAdp"),
     GET_TOF_DISTANCE(GmpfIface.FOCUS, HalCodes.PF_GET_TOF_DISTANCE, "getTofDistance"),          // fit to screen size: the distance (read)
-    NEW_AUTO_KST(GmpfIface.FOCUS, HalCodes.PF_NEW_AUTO_KST, "newAutoKst"),          // 2026-10-29 (9.1): mode 9 / 10 / 11, + 12 hb-t7 (GmpfClient)
+    NEW_AUTO_KST(GmpfIface.FOCUS, HalCodes.PF_NEW_AUTO_KST, "newAutoKst"),          // mode 9 / 10 / 11 / 12 (GmpfClient)
     SET_POWER_ON_AF_USE_DISTANCE(GmpfIface.FOCUS, HalCodes.PF_SET_POWER_ON_AF_USE_DISTANCE, "setPowerOnAFUseDistance"),
     GET_POWER_ON_AF_USE_DISTANCE(GmpfIface.FOCUS, HalCodes.PF_GET_POWER_ON_AF_USE_DISTANCE, "getPowerOnAFUseDistance"),
     ENABLE_POWER_ON_MUSIC(GmpfIface.SYSTEM, HalCodes.SM_ENABLE_POWER_ON_MUSIC, "enablePowerOnMusic"),

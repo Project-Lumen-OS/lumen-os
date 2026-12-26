@@ -2,7 +2,7 @@
 package org.lumen.projector.game;
 
 /**
- * The game mode type of every HDMI input moved once from Manual to Auto, the stock default (2026-11-30).
+ * The game mode type of every HDMI input moved once from Manual to Auto, the stock default.
  *
  * <h3>Why</h3> Lumen builds of the gmpf families (Z9X, RS 20, Z9X HB) before integ 8b0d93eac wrote setGameModeType(0)
  * Manual on every console session. The vendor keeps that type per input and answers getAllmEnableState

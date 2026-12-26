@@ -28,11 +28,11 @@ import java.lang.reflect.Method;
  * again after switch_end because the mt5889 HAL keeps no level per sink). Only how this model reaches its vendor
  * (IGmpf 59 / 60 on p6-hal) and one Play 6 fix:
  *
- * Route (Lumen 1.0.5, tester bug on play6-beta1: Bluetooth headphones connect, their keys work, the sound stays on the
- * speaker). On t10 the media force-use was FORCE_NO_BT_A2DP (10): AudioService set it with setBluetoothA2dpOn(false)
- * when a phantom wired headset (h2w) connected, and Android 14 then keeps media on the speaker even with A2DP up. When
+ * Route (Bluetooth headphones connect, their keys work, the sound stays on the
+ * speaker): the media force-use is FORCE_NO_BT_A2DP (10) then. AudioService sets it with setBluetoothA2dpOn(false)
+ * when a phantom wired headset (h2w) connects, and Android 14 keeps media on the speaker even with A2DP up. When
  * an A2DP sink appears and the force-use is still 10, AudioService itself is asked to turn it back
- * (IAudioService.setBluetoothA2dpOn(true), MODIFY_AUDIO_SETTINGS), so its own state stays consistent. Log tag P6BtAudio.
+ * (IAudioService.setBluetoothA2dpOn(true), MODIFY_AUDIO_SETTINGS), so its own state stays consistent.
  */
 public final class Play6AudioPath implements VendorAudio {
     private static final String TAG = "LumenBtAudio";

@@ -359,7 +359,7 @@ public final class Play6Modules implements ProjectorModules {
     /**
      * Once per data: Settings.Global device_name becomes ro.product.model, only while it is empty or names
      * a Z9X, so Lumen Home's Z9X fallback name is never reached and no Z9X name is advertised over
-     * Cast, AirPlay or Bluetooth (plan 1.1). A name the user chose is kept.
+     * Cast, AirPlay or Bluetooth. A name the user chose is kept.
      */
     private static void fixDeviceNameOnce(Context app) {
         SharedPreferences p = prefs(app);
@@ -378,8 +378,7 @@ public final class Play6Modules implements ProjectorModules {
     }
 
     /**
-     * Stock parity 2026-10-21 (device test: device_name the stock TV name, Bluetooth name "我的Play 6", both left by the stock
-     * firmware): once per data, a device name that is a stock or base default becomes ro.product.model (stock
+     * After the stock firmware device_name is the stock TV name and the Bluetooth name "我的Play 6": once per data, a device name that is a stock or base default becomes ro.product.model (stock
      * system.ini DeviceShowName / BluetoothDeviceName, the model name), and a Bluetooth name that is a stock default
      * becomes the device name. A name the user typed is never touched (only the listed defaults). Nothing of
      * factory data is read or written: only Settings.Global device_name and BluetoothAdapter.setName. The flag is
@@ -425,8 +424,8 @@ public final class Play6Modules implements ProjectorModules {
             Family.STOCK_BT_NAMES;
 
     /**
-     * Once per data, after the audio-jack fix of LumenFrameworkOverlay (plan section 4, C 5.1): t10 routed
-     * all media to a phantom wired headphone and left the speaker index at 0, so the first boot with the
+     * Once per data, after the audio-jack fix of LumenFrameworkOverlay (without it Android routed
+     * all media to a phantom wired headphone and left the speaker index at 0), because the first boot with the
      * fix would be silent. When media plays on the built-in speaker and its STREAM_MUSIC index is 0, set
      * {@link #SPEAKER_INIT_INDEX}. Decided only once the speaker is the active device (a boot that still
      * plays on the headphone checks again next boot).

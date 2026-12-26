@@ -24,13 +24,13 @@ import org.lumen.projector.hal.SoundEffect;
 import java.util.List;
 
 /**
- * v6.4 "AI sound", as stock: sound mode 3 (AUTO) + a per-app sub-mode, i.e. switching between the 4
+ * "AI sound", as stock: sound mode 3 (AUTO) + a per-app sub-mode, i.e. switching between the 4
  * real G0082 amp tables (1 Movie, 2 Music, 12 Sports, 4 Karaoke). It is not a self-adjusting EQ.
  *
  * Vendor mechanism (stock analysis, libxgimi disassembly + live GSI log):
  *  - 61 setSoundeffect(3): Msrv::setSoundEffectsMode reads property xgimi.pkg.effect.mod (0 = unset)
  *    and stores (pkgMod ? pkgMod : 1) as the pending AUTO sub-mode, saves 3 in its DB; on our GSI
- *    nothing set the property, so v6.3 AI was always Movie ("pkgMod:0", movie_5805.cfg written).
+ *    nothing but us sets the property, and without it AI is always Movie.
  *  - 63 setAutoSoundeffect(u8): Msrv_AudioManage_Control::setAutoSoundEffectsMode only stores the
  *    value at [this+0x178]; the "aud2_effect" thread (100 ms poll) applies a change with
  *    _setSoundEffectsMode(mode, 0) = one amp table write with ~60 ms amp mute. Same value = no write

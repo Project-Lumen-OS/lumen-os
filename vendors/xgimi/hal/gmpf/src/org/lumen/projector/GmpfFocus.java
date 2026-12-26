@@ -58,7 +58,7 @@ final class GmpfFocus {
         Log.i(TAG, "focusEvent type=" + type + " value=" + value);
         log.add(type, value);
         boolean handled = false;
-        // Lumen 1.0.8: the AF card (stock AutoMaticFA) opens on 4/8/10/333/334/335 and sends sendFocusStatus(4) after its
+        // The AF card (stock AutoMaticFA) opens on 4/8/10/333/334/335 and sends sendFocusStatus(4) after its
         // first frame (without it the vendor waits 3 s and ends the AF with an error); it closes on 5/7/2
         try {
             AfCardOverlay.onFocusEvent(type);

@@ -16,7 +16,7 @@ import org.lumen.projector.Ui;
 import org.lumen.ui.theme.Theme;
 
 /**
- * MODULE "power" (v6.5): the opaque black screen of the lamp-only standby ({@link StandbyController}).
+ * The opaque black screen of the lamp-only standby ({@link StandbyController}).
  * It keeps the picture black under the lamp (the wake curtain is above it anyway), takes the focus so
  * the app underneath gets onPause / onStop (players pause) and no D-pad key reaches it, and turns
  * the wake keys into {@link StandbyController#exit}:
@@ -28,19 +28,16 @@ import org.lumen.ui.theme.Theme;
  * When another activity covers it without a wake (cast, AirPlay, a dialog, tvinput's HDMI viewer
  * after a plug / HPD / CEC &lt;Active Source&gt;) StandbyWatch brings it back 1 s after onStop, at
  * once for an HDMI session and from its 15 s watchdog, at most 3 times per minute. HDMI never ends
- * standby (v6.5 review: no self power-on).
+ * standby: the projector never switches itself on.
  *
  * singleInstance, own task affinity, excludeFromRecents, no animation, FLAG_KEEP_SCREEN_ON.
  * Started only by StandbyController (not exported).
  *
- * Wake hold (Family.WAKE_HOLD_MS, the HB: hb-t5, the device test of hb-t4 on 2026-10-29; 0 on the Z9X family, where the
- * window closes at once): after a wake by OK this window stays on top and keeps
+ * Wake hold (Family.WAKE_HOLD_MS, the HB; 0 on the Z9X family, where the window closes at once): after a wake by OK this window stays on top and keeps
  * the focus until the waking press is released and at least {@link #WAKE_HOLD_MS} have passed (cap
- * {@link #WAKE_HOLD_MAX_MS}); every key in that time is swallowed. Before, {@link #finishIfShown} closed it
- * inside the DOWN, so Lumen Home got the focus while the press was still going on, and the Home of that time acted on an OK
- * UP without having seen its DOWN: on the "Sleep" tile that started the
- * standby again 357 ms after the wake (live log 19:04:59.765 exit, 19:05:00.122 action:lamp_standby, three
- * times in a row). {@link StandbyState#msSinceWake} lets home.PanelRequestReceiver refuse a power tile right after a
+ * {@link #WAKE_HOLD_MAX_MS}); every key in that time is swallowed. Closed
+ * inside the DOWN, it would leave the UP of the press to the screen below, and a "Sleep" tile that has the focus there would start the
+ * standby again. {@link StandbyState#msSinceWake} lets home.PanelRequestReceiver refuse a power tile right after a
  * wake as a second guard. A finish for a sleep (SCREEN_OFF) is never held.
  */
 public final class StandbyActivity extends Activity {

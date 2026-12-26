@@ -29,7 +29,7 @@ import org.lumen.ui.theme.Theme.Weight;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * MODULE "power" (v6.2). One full-screen black "curtain" window for the power transitions
+ * One full-screen black "curtain" window for the power transitions
  * (stock analysis, WakeCurtain reference, adapted):
  *  - fade to black before sleep (short press, 400 ms), power off / restart (with the wordmark) and
  *    at the end of the sleep timer (slow fade);
@@ -72,7 +72,7 @@ public final class WakeCurtain {
     private static CurtainView sView;
     private static ValueAnimator sAnim;
     private static boolean sAwaitingLamp;
-    /** v6.5: the wait is a standby wake: reveal without the wordmark (picture back in well under 1 s). */
+    /** The wait is a standby wake: reveal without the wordmark (picture back in well under 1 s). */
     private static boolean sQuickReveal;
     /** Standby wake: lamp settle + fade (no wordmark). */
     private static final long STANDBY_REVEAL_MS = 350;
@@ -117,7 +117,7 @@ public final class WakeCurtain {
         return true;
     }
 
-    /** PowerUi, SCREEN_OFF (v6.5: also standby enter): every wake starts from black. Main thread. */
+    /** PowerUi, SCREEN_OFF (also standby enter): every wake starts from black. Main thread. */
     static void onScreenOff(Context ctx) {
         cancelTimers();
         sAwaitingLamp = false;
@@ -136,7 +136,7 @@ public final class WakeCurtain {
         awaitLamp();
     }
 
-    /** v6.5 PowerUi, standby exit: the same wait, then a short reveal without the wordmark. Main thread. */
+    /** PowerUi, standby exit: the same wait, then a short reveal without the wordmark. Main thread. */
     static void onStandbyWake() {
         awaitLamp();
         sQuickReveal = true;

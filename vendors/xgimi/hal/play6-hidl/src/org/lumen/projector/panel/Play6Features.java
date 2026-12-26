@@ -34,10 +34,9 @@ import java.util.function.Consumer;
 
 /**
  * XGIMI Play 6 (dragon_healthy): the device adapter of the shared projector menu (apps/core/lumen-menu
- * sections 4 and 10; profile devices/g0058/menu.json; facts the design notes). It
- * replaces the old Play 6 quick panel (Play6PanelController) and keeps its calls and rules: every read and write
+ * sections 4 and 10; profile devices/g0058/menu.json). Every read and write
  * goes through the Play 6 HIDL facade (Hal.query on p6-hal: IGmpf / IGmpf2 through Play6Gmpf / Play6Gmpf2, the start
- * gate, the IGmpf2 identity guard all or nothing), no HAL code the old panel did not send.
+ * gate, the IGmpf2 identity guard all or nothing).
  *  - values: Play6Snapshot (one read of every part the menu shows), mapped by Play6MenuGates.state: a row the
  *    current picture mode or input does not have is hidden (rule: never a value of another mode);
  *  - before a press: Play6MenuGates.blocked (the game page off HDMI, the picture mode in Game) and .confirm (the

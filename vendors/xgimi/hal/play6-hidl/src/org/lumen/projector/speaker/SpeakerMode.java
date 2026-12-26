@@ -44,8 +44,7 @@ import org.lumen.ui.theme.Theme.Text;
  * The Bluetooth speaker mode of the Play 6: the picture goes off and the projector plays the
  * music of a phone over Bluetooth (A2DP sink).
  *
- * How stock v1.7.116 does it (the stock sounder mode service NewSounderMode + its Bluetooth service, stock analysis
- * in design notes "P3 stock features"): Bluetooth runs A2DP source and sink at once; a phone that connects
+ * How stock v1.7.116 does it (the stock sounder mode service NewSounderMode + its Bluetooth service): Bluetooth runs A2DP source and sink at once; a phone that connects
  * as A2DP sink starts the mode (setCurrentSoundMode(24)); the vendor side is IGmpf 217 setMusicPlayerMode(0 / 2)
  * (MCU status LED effects 20 / 19), 219 syncMusicPlayerStatus and, only from the power menu's Screen off, the light
  * off; IGmpf2 113 / 114 are not used. Pairing is confirmed by a dialog (the screen is lit for it).
@@ -66,7 +65,7 @@ import org.lumen.ui.theme.Theme.Text;
  *     BACK (or HOME, or another window) ends the mode;
  *  5. end: receivers off, scan mode back, Lamp.on (not while the lamp-only standby takes over), "Leaving speaker
  *     mode", BtRole.toNormal (headphones work again).
- * Log tag P6Speaker.
+ *
  */
 public final class SpeakerMode extends Panel {
     static final String TAG = "LumenSpeaker";
@@ -470,7 +469,7 @@ public final class SpeakerMode extends Panel {
 
     /**
      * BACK ends the mode, except while the projector is closed: then only opening it ends the light
-     * (2026-10-24: "while it is closed I must not be able to turn the light off, only change its modes").
+     * (while the projector is closed the light can be changed, not turned off).
      */
     @Override
     protected boolean onBack() {

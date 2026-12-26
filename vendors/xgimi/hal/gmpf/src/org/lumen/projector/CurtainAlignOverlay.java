@@ -10,7 +10,7 @@ import org.lumen.projector.ak.CurtainAlignView;
 import org.lumen.projector.ui.OverlayHost;
 
 /**
- * Z9X HB hb-t7 (2026-10-30): the stock "fit to screen" hint window.
+ * Z9X HB: the stock "fit to screen" hint window.
  *
  * With "Fit to screen" on, the first "Fit to screen now" (newAutoKst(11)) makes the HB vendor reset the keystone to
  * the full frame, send focusEvent 105 "AK_Curtain_Fit_Guide" and wait. Stock HB SystemUI:

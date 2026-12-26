@@ -13,9 +13,9 @@ import org.lumen.system.UnitModel;
  * {@link #isPlay6()} guards every Lumen module of this app that talks to the vendor HAL: all three
  * properties must say Play 6 (the vendor's model property G0058 from the bootloader, ro.board.platform
  * mt5889 from the vendor, ro.lumen.device play6 from our own image). If this APK ever ran on another
- * projector (rule S1 broken, plan 2.1), Play6Modules starts nothing and the Hal facade stays closed. The
+ * projector (the package belongs to this image alone), Play6Modules starts nothing and the Hal facade stays closed. The
  * stock boot handshake (org.lumen.play6.BootHandshake) is not covered by this guard and may not
- * change (check K). Any thread; the properties are read once.
+ * change. Any thread; the properties are read once.
  */
 public final class Device {
     private static final String TAG = "LumenHal";
@@ -42,7 +42,7 @@ public final class Device {
     }
 
     /**
-     * The G0058 has an internal battery (G58 feature_2.xml support_battery=true, plan 3.4); Diagnostics
+     * The G0058 has an internal battery (G58 feature_2.xml support_battery=true); Diagnostics
      * cross-checks it against support_battery of IGmpf 404 getAllFeatureList.
      */
     public static boolean hasBattery() {
@@ -55,8 +55,8 @@ public final class Device {
     }
 
     /**
-     * Eye protection can be offered: while the image's NUI fifo reader is up (lumen_nui_fifo, sys.lumen.nui_fifo=ready;
-     * stock parity 2026-10-21). The stock Play 6 supports it (stock analysis 4), IGmpf 152
+     * Eye protection can be offered: while the image's NUI fifo reader is up (lumen_nui_fifo, sys.lumen.nui_fifo=ready).
+     * The stock Play 6 supports it, IGmpf 152
      * is sent only with that reader, and on the Play 6 nothing unsupported is shown, not even disabled: without
      * the reader the menu builds no Eye protection tile or page.
      */

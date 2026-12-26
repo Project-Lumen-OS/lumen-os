@@ -8,12 +8,12 @@ import java.util.regex.Pattern;
  *
  * The Play 6 autofocus is the vendor ToF + Hall AF (G0058 Autofocus.ini focusTypeTable 8). It reports only
  * 330 (report JSON, "action" start / end), 12, 5, 18 and 302, never the Z9X camera-AF set 4 / 8 / 333-335
- * (logs of a Play 6: 330 x88, 12 x44, 5 x44, 18 x14, 302 x6, 0 x2). So the AF busy window is armed
+ * (as seen in the logs). So the AF busy window is armed
  * by a 330 AutoFocusing start and cleared by its end (and by 5, 2 or 18).
  *
  * Stock sysui FocusUIV2.onProjectorFocusEventAfCall: type 18 with value "AF_Success_Into_Adjust" shows a
  * short "focus done, fine-tune by hand" notice, unless the starry sky lens is in (isConvexLensIn). It comes
- * only after a remote-key AF (t17 22:19:54), not after the AF that follows an auto keystone.
+ * only after a remote-key AF, not after the AF that follows an auto keystone.
  */
 final class P6AfRules {
     private P6AfRules() {}

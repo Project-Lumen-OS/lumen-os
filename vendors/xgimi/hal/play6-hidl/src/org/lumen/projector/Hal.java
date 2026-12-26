@@ -33,7 +33,7 @@ import java.util.concurrent.atomic.AtomicBoolean;
  * and a user action shows R.string.toast_not_ready: a Focus key, a Home tile or a Source key during
  * the boot animation sends nothing.
  *
- * Threads (plan 2.2):
+ * Threads:
  *  - "p6-hal": {@link #run}, {@link #query} and the connection; FIFO, short calls, never the main
  *    thread (the clients refuse the main thread too);
  *  - "p6-long": {@link #runLong}, one short-lived thread per call and one at a time, for the calls that
@@ -44,19 +44,18 @@ import java.util.concurrent.atomic.AtomicBoolean;
  *
  * Connection: getService + linkToDeath after the gate; then the IGmpf2 identity check (all or nothing:
  * {@link #hasGmpf2}), the focus listener (298 then 306, the client's one focus callback) and the vendor power
- * listener (235 then 242, one Play6PowerCallback; stock analysis 6.1 B3
- * a project decision reversed). After an IGmpf death: reconnect with backoff, identity, 298 / 306 and 235 / 242
+ * listener (235 then 242, one Play6PowerCallback). After an IGmpf death: reconnect with backoff, identity, 298 / 306 and 235 / 242
  * again, then the connected listeners.
  *
  * Power events (Play6PowerCallback replies at once and posts here): MAIN thread, in arrival order, to
- * every PowerEventListener (battery/Battery logs one P6Battery line per event and reads). Nothing here
+ * every PowerEventListener (battery/Battery logs one line per event and reads). Nothing here
  * acts on them: they are only triggers for reads and cards, never a reason to turn anything off. Kill
  * switch {@value #POWER_LISTENER_SWITCH} (default 1; 0 = no 235 / 242 at the next connect, the battery
  * then falls back to its 30 s watchdog read).
  *
  * Focus events (the focus callback replies at once and posts here): MAIN thread, in arrival order. AK
- * events (105-118, 120) go to AkOverlay first (P1: logged with their timing, AkOverlay.isActive() is
- * false); every other event is logged once (tag P6Focus). Then every FocusEventListener, then the AF
+ * events (105-118, 120) go to AkOverlay first (logged with their timing, AkOverlay.isActive() is
+ * false); every other event is logged once. Then every FocusEventListener, then the AF
  * busy window as on the Z9X: 4 / 8 / 333..335 busy, 5 done, 2 failed.
  */
 public final class Hal {
@@ -67,7 +66,7 @@ public final class Hal {
     private static final String POWER_TAG = "LumenPower";
     private static final String MUSIC_TAG = "LumenMusic";
     /**
-     * Kill switch of the music-player listener (IGmpf 215 / 227, stock parity 2026-10-21: the ambient speaker's
+     * Kill switch of the music-player listener (IGmpf 215 / 227: the ambient speaker's
      * device-closed event): anything but "0" registers (default 1).
      */
     public static final String MUSIC_LISTENER_SWITCH = "persist.lumen.p6.music_listener";

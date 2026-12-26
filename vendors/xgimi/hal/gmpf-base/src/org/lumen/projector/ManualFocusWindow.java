@@ -116,7 +116,7 @@ public final class ManualFocusWindow extends ToolWindow {
     }
 
     /**
-     * 2026-11-04 (stock systemui FocusAdjust.java:586-603 and its messages 3 / 4): a mouse wheel moves the lens for
+     * As the stock (systemui FocusAdjust.java:586-603 and its messages 3 / 4): a mouse wheel moves the lens for
      * 200 ms per notch, re-armed by the next notch. Wheel down (VSCROLL < 0) or right (HSCROLL > 0) = stock RIGHT
      * (manualFocus 0), the other way stock LEFT (1); with SHIFT the vertical wheel counts as horizontal.
      */

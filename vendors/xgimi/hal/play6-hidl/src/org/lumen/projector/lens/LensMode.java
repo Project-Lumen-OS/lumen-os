@@ -72,7 +72,7 @@ import org.lumen.ui.theme.Theme.Text;
  *  - no IGmpf / IGmpf2 code beyond the existing methods 84, 75 (watcher), 207 / 130 / 129, 177, 176.
  * The picture is {@link LensStage}'s, the soundtrack {@link LensSound}'s; this class decides which item is on and hears the keys.
  * The ambient speaker and the speaker mode hook in through {@link #isActive()} and {@link #addOnLensRemoved}
- * (their files call these; this class does not reach into them). Log tag P6Lens.
+ * (their files call these; this class does not reach into them).
  */
 public final class LensMode extends Panel {
     public static final String TAG = "LumenLens";

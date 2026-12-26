@@ -91,7 +91,7 @@ public final class GmpfSignalReader implements SignalReader {
                         if (o != null && o.vfreq > 0) {
                             v.chipWidth = o.currWidth;
                             v.chipHeight = o.currHeight;
-                            v.chipRate = Rate.wholeHz(o.vfreq);   // a 24p film on the chip reads 23 (tester, 2026-11-25)
+                            v.chipRate = Rate.wholeHz(o.vfreq);   // a 24p film on the chip reads 23
                         }
                         break;
                     }

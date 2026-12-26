@@ -12,7 +12,7 @@ import org.lumen.projector.hal.GmpfClient;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * MODULE "power" (v6.2): the lamp part of the sleep-timer fade-out. Steps IGmpf 176
+ * The lamp part of the sleep-timer fade-out. Steps IGmpf 176
  * setDlpLumensLevel down to level 1 while the curtain fades the picture, and gives the user's
  * level back before the lamp goes off (PowerPolicy's lamp-off task calls
  * {@link #restoreOnHalThread}), so the next wake comes up at the user's brightness.
@@ -107,7 +107,7 @@ public final class TimerLamp {
         Hal.query((g, g2) -> {
             int boost;
             try { boost = g2.isBoost() ? 1 : 0; } catch (Throwable t) { boost = -1; }
-            // 2026-11-04: a 176 turns dynamic black off for good (vendor libxgimi DB_OFF:setlumenslevel)
+            // A 176 turns dynamic black off for good (vendor libxgimi DB_OFF:setlumenslevel)
             int db;
             try { db = g2.getDynamicBlack() ? 1 : 0; } catch (Throwable t) { db = -1; }
             return new int[]{g.getLampLevel(), boost, db};

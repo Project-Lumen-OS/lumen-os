@@ -25,7 +25,7 @@ import java.util.Arrays;
  * keystone engine makes the picture smaller and moves it inside the panel, in the bracket of {@link Play6AdjustSession}.
  *
  * <p>The size: 117 the range and 116 the step, 0 = the whole picture; one press is 118 to the step beside 116, as the stock
- * setScreenResolutions. The vendor decides where the end is, the range of 117 is no limit (2026-10-24). The optical step never moves
+ * setScreenResolutions. The vendor decides where the end is, the range of 117 is no limit. The optical step never moves
  * here: when it does, the answers are not what they seem, and the screen closes.
  *
  * <p>The place: 141 as a check, then 141, and 186 with the four checks where the picture stands. The vendor counts its sizes anew from

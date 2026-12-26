@@ -19,7 +19,7 @@ import org.lumen.projector.hal.ReplyException;
  * IGmpf 553). BootHandshake does not send it: this class does, once per boot_id, from Play6Modules after the
  * start gate (Hal connected), on p6-hal. The only caller of Play6Gmpf.sendPowerOnUiReady (the HAL check).
  *
- * Kill switch: persist.lumen.p6.ui_ready17=0 (default on). One log line (tag P6Power).
+ * Kill switch: persist.lumen.p6.ui_ready17=0 (default on). One log line.
  * boot_id guard as BootHandshake's, fail-open: the boot id is stored (device-protected prefs) only after
  * the call reached the HAL; a ReplyException counts as delivered and is never repeated; an unreadable
  * boot id sends without storing. A call that was not delivered is tried once more after 1 s.

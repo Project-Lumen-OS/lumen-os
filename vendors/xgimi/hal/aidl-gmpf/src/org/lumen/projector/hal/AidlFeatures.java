@@ -5,20 +5,19 @@
  *
  * Sources: the stock switches /mnt/vendor/xgimiconfig/<model>/feature/feature.xml (the model code of this unit, from
  * the core's UnitModel: one stock build serves G0118, G0130 and G0148, each with its own folder), the stock
- * settings tree settings_tree_product_dapengse.json, stock analysis, and the S0 values in
- * stock analysis States:
+ * settings tree settings_tree_product_dapengse.json and what the stock apps send. States:
  *   ON       present and proven: rows built.
  *   OFF      absent on the HB: rows never built, the HAL methods send nothing (NotOnHbException).
  *   PENDING  present on the HB but a value or a struct is not proven: rows not built until the check named in the
- *            table passes; then one line here changes to ON (a reviewed fork change).
+ *            table passes; then one line here changes to ON.
  * Lumen rule: never show a disabled row; fail toward hiding.
  *
  * At start init() reads the feature.xml of this unit's model once when it is readable and logs every key that
  * disagrees with the table; a key that says "off" where the table says ON or PENDING turns that feature OFF for the
  * process. On top of the file, MODEL_SENSITIVE lists the features whose stock rows differ between the HB model codes
- * (stock analysis): the menu was ported from the G0130 (dapengse) tree only, so
+ * and which the menu has as the G0130 (dapengse) tree has them, so
  * G0148 (dapengfhm: support_brightness_boost=0, support_custom_picture_mode=false, colour temperature list 16 / 17
- * instead of 0 / 16) hides them until its own menu is ported, and so does any model code this table does not know
+ * instead of 0 / 16) hides them, and so does any model code this table does not know
  * or a feature.xml that cannot be read (fail toward hiding). Everything else keeps the table. Which model codes the
  * menu was checked against and what each hides is model data: devices/g0130/hal/model_features.tsv, shipped
  * as the asset MODEL_TABLE.
@@ -78,21 +77,21 @@ public final class AidlFeatures {
          * Obstacle avoidance (FOCUS 33 / 34). G0130 feature.xml support_Adaptived_AK=5: stock SystemUI FeatureUtils
          * reads a value of "4" or more as the AK4 family (supportAk4), stock newsettings refuses the obstacle switch
          * only for "2" (KeyStoneRepository.setAutoAdjustAreaAdp, curtain only), and the dapengse settings tree shows
-         * projection_area_self_adapt with no feature condition. ON with fit to screen (9.1, 2026-10-29):
+         * projection_area_self_adapt with no feature condition. ON with fit to screen:
          * fit ON also turns this ON, as the stock setAutoAdjustScreenAdp does.
          */
         OBSTACLE_AVOID(State.ON, "support_Adaptived_AK", "0"),
         /**
-         * Fit to screen (curtain, FOCUS 35 / 36) and "Fit to screen now" (FOCUS 53 newAutoKst(11), approved 9.1 on
-         * 2026-10-29). Stock G0130: the dapengse tree shows curtain_projection_self_adapt with no feature
+         * Fit to screen (curtain, FOCUS 35 / 36) and "Fit to screen now" (FOCUS 53
+         * newAutoKst(11)). Stock G0130: the dapengse tree shows curtain_projection_self_adapt with no feature
          * condition, and SystemUI CurtainAdaptManager.autoKeystone sends newAutoKst(11).
          */
         CURTAIN_FIT(State.ON, "support_Adaptived_AK", "0"),
         /**
-         * Manual keystone (16 read / 64 check / 15 apply). ON since hb-t8c (2026-10-30): the 5.2 rule 4 read check
-         * passed on the device (81 points, r * 9 + c, corners TL [0][0] TR [0][1] BR [1][1] BL [1][0] inside the
+         * Manual keystone (16 read / 64 check / 15 apply). The read check
+         * passed on a unit (81 points, r * 9 + c, corners TL [0][0] TR [0][1] BR [1][1] BL [1][0] inside the
          * panel, vendor full frame 0,0 / 3839,2159) and one corner moved one step and back with 64 + 15 (HW warp,
-         * no setKstPrepare). 9.2 (158) and 9.3 type 0 stay refused: the panel sends neither (device tests).
+         * no setKstPrepare). 158 and setKstPrepare type 0 stay refused: the panel sends neither.
          */
         MANUAL_KEYSTONE(State.ON, null),
         /**
@@ -101,7 +100,7 @@ public final class AidlFeatures {
          * session of OPTICAL_ZOOM. support_screen_zoom=0 (0 = supported). No motor moves.
          */
         DIGITAL_ZOOM(State.ON, "support_screen_zoom", "1"),
-        /** Shift of the picture (translationKst): the stock moves no picture on its zoom page; 9.2 / 9.3 and a device check. */
+        /** Shift of the picture (translationKst): the stock moves no picture on its zoom page; 158, setKstPrepare type 0 and a check on a unit are open. */
         ZOOM_SHIFT(State.PENDING, "support_screen_zoom", "1"),
         /**
          * Picture rotation (SYSTEM 142 / 134 in a session of 147 and MOTION 15): picture_screen_rotation on every tree of the line, stock
@@ -110,17 +109,17 @@ public final class AidlFeatures {
          */
         ROTATION(State.ON, null),
         /**
-         * Optical zoom: support_optical_zoom=true, zoom.ini ZoomControlEn=1. hb-t5 (the device test of hb-t4, 2026-10-29: no
-         * zoom row anywhere): ON with DISPLAY 185 setKstPrepare(enter, 2) (9.3, zoom case), 93 / 94, 97 / 98, 95 (+-1
+         * Optical zoom: support_optical_zoom=true, zoom.ini ZoomControlEn=1. With DISPLAY 185
+         * setKstPrepare(enter, 2), 93 / 94, 97 / 98, 95 (+-1
          * from the last 98, inside the last 97 range) and 63 zoomControl(5, 10) only; stock newsettings ZoomStateView.
          */
         OPTICAL_ZOOM(State.ON, "support_optical_zoom", "false"),
         /**
-         * Keystone reset (hb-t5: the only way back after "Fit to screen"): the stock HB V3DisplayManager.setIChipReset
-         * sequence, DISPLAY 38(0), 84, 85(0, 0) only when 84 returned 6 (9.7), plus 63(5, 10) with OPTICAL_ZOOM.
+         * Keystone reset (the only way back after "Fit to screen"): the stock HB V3DisplayManager.setIChipReset
+         * sequence, DISPLAY 38(0), 84, 85(0, 0) only when 84 returned 6, plus 63(5, 10) with OPTICAL_ZOOM.
          */
         KEYSTONE_RESET(State.ON, null),
-        /** Manual focus: S0 (d) shows the stock HB sends 17 / 0 / 1 / 2 as the Z9X (15 is the Hall calibration). */
+        /** Manual focus: the stock HB sends 17 / 0 / 1 / 2 as the Z9X (15 is the Hall calibration). */
         MANUAL_FOCUS(State.ON, null),
         /** Picture modes, MEMC, basic picture, gamma, WB 2 / 11 point, HSY, gamut, dynamic contrast, local
          *  contrast, noise reduction, HDR tone mapping, reset: tree image_*. */
@@ -129,7 +128,7 @@ public final class AidlFeatures {
         DYNAMIC_BLACK(State.ON, null),
         /**
          * Colour temperature: image_mode_4_color_temp_dapengse, lumens mode 0 Standard / 16 Movie (picture.json map;
-         * BrightnessViewModel.java:1655-1660, BrightnessRepository.choiceLedMode). AREA picture 2026-10-30.
+         * BrightnessViewModel.java:1655-1660, BrightnessRepository.choiceLedMode).
          */
         COLOR_TEMP(State.ON, null),
         /** Brightness levels and Boost: support_brightness_boost=2 (G0130). G0148 has 0: no Boost on its stock. */
@@ -144,11 +143,11 @@ public final class AidlFeatures {
         ELDER_COLOR(State.ON, "support_elder_color", "false"),
         /** Rainbow reduction: picture_anti_rbe only in the G0148 tree (dapengfhm), DisplayManager 203 / 205; model data. */
         ANTI_RBE(State.ON, null),
-        /** Sound modes: HB SoundEnum values equal the Z9X ones (S0). */
+        /** Sound modes: HB SoundEnum values equal the Z9X ones. */
         SOUND_MODES(State.ON, null),
         /**
-         * The 3.5 mm headphone / line output as a sound output row (2026-11-10, 4PDA: HDMI sound never reached a soundbar
-         * or headphones on the jack). Stock GimiAudioService.getSupportWiredHeadphone: listed unless the feature
+         * The 3.5 mm headphone / line output as a sound output row, for HDMI sound on a soundbar
+         * or headphones on the jack. Stock GimiAudioService.getSupportWiredHeadphone: listed unless the feature
          * support_wired_headphone is "false" (absent in the G0130 file); the HB kernel reports no plug, so the row is
          * always there and its output is kept connected (lumen-audio OutputRoles).
          */
@@ -159,14 +158,13 @@ public final class AidlFeatures {
          * Eye protection (stock "eye radiation protection": newsettings MoreRepository.setHumanDetectOnOff -> DISPLAY 61;
          * focusEvent 500 / 601 -> SystemUI HumanDetectManager -> com.xgimi.config EyeProjectionService: the mask, BACK =
          * 66(true), gear = 66(true) + 61(false); the vendor dims the light itself, 66(false) is only in a debug activity).
-         * The same flow as the Z9X EyeGuard; the image runs the NUI fifo reader since hb-t6 (lumen_nui_fifo.rc,
+         * The same flow as the Z9X EyeGuard; the image runs the NUI fifo reader (lumen_nui_fifo.rc,
          * sys.lumen.nui_fifo=ready), and EyeGuard still sends nothing while it is not ready. The vendor watchdog (99 / 100
-         * uiHeartBeatSet("NativeUIWatch", 1|0, 1500) and uiHeartBeatDo every 1 s) stays refused (9.4, owner).
-         * ON in the public 1.0.8 (2026-11-05: "Защита глаз должна быть в релизе"), not yet tested live on the HB.
+         * uiHeartBeatSet("NativeUIWatch", 1|0, 1500) and uiHeartBeatDo every 1 s) stays refused.
          */
         EYE_PROTECTION(State.ON, "support_eye_protect_brightness_mode", "false"),
         /**
-         * Game mode: display_gamemode_version=3, support_hfr=true. ON since 2026-11-04: the stock HB wires (newsettings
+         * Game mode: display_gamemode_version=3, support_hfr=true. The stock HB wires (newsettings
          * PictureViewModel, gmuiapi DisplayManager) are the Z9X ones; stock sends option 1 (standard) and 2 (top speed).
          */
         GAME_MODE(State.ON, "display_gamemode_version", "0"),
@@ -214,8 +212,8 @@ public final class AidlFeatures {
     }
 
     /**
-     * The features whose stock rows differ between the HB model codes and are ported from the G0130 tree only
-     *: Boost (G0148 support_brightness_boost=0), user picture modes (G0148
+     * The features whose stock rows differ between the HB model codes and which the menu has as the G0130 tree has them:
+     * Boost (G0148 support_brightness_boost=0), user picture modes (G0148
      * support_custom_picture_mode=false) and the colour temperature list (dapengse 0 Standard / 16 Movie,
      * dapengfhm 16 Movie / 17 Balance: Lumen's 0 is not in the G0148 list, and the vendor stores it).
      */

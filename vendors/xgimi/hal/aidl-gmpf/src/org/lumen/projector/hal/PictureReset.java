@@ -2,7 +2,7 @@
 package org.lumen.projector.hal;
 
 /**
- * ResetPictureToDefault triples used by stock (FS 3.4/3.5); no other combination is sent. Z9X HB adds the three
+ * ResetPictureToDefault triples used by stock; no other combination is sent. Z9X HB adds the three
  * reset buttons of the dapengse tree (newsettings PictureViewModel.postAction): two_point_white_balance_reset_btn
  * (0, 0, 458752) :3283, eleven_point_white_balance_reset_btn (0, 0, 393216) :3558,
  * image_mode_custom_color_correction_reset (0, 0, 851968) :3544.

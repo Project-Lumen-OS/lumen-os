@@ -41,7 +41,7 @@ import java.util.Arrays;
  * <p>The other page moves the picture into the pixels that the digital zoom left free: 141 as a check, 141, while the real-time
  * keystone is paused; then 186 and the four checks say where it stands. A picture that was moved gets its boot logo at the end (158).
  *
- * <p>The reset is the one of the zoom alone (2026-10-30): the digital steps back to 0, then 153(5, 10), which leaves the lens in the
+ * <p>The reset is the one of the zoom alone: the digital steps back to 0, then 153(5, 10), which leaves the lens in the
  * limit position. The whole reset of the stock is a row of the menu.
  *
  * <p>Autofocus after the closing calls, only when the step of the lens (116) is another one than at the opening, as the stock

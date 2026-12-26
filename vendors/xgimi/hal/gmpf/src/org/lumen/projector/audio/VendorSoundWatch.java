@@ -19,7 +19,7 @@ import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * v6.4: notices when the vendor runs its own sound-effect restore (wake / boot / output change), so
+ * Notices when the vendor runs its own sound-effect restore (wake / boot / output change), so
  * the equalizer and AiSoundEngine re-apply when the vendor actually wrote, not only on guessed delays.
  *
  * Signal (libxgimi disassembly, stock analysis + this build's notes):
@@ -35,7 +35,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *    read from the shared property area /dev/__properties__/u:object_r:vendor_default_prop:s0
  *    (getprop -Z of the property; the file is 0444 and mapped by every process anyway): prop_info =
  *    {u32 serial; char value[92]; char name[]} (bionic system_properties/prop_info.h), found once by
- *    its name and checked against SystemProperties.get. Live 2026-10-06: serial 0x01000000, value "0".
+ *    its name and checked against SystemProperties.get.
  *  - Other writers of the same property (SetOutputType @0x159bba8, Resume @0x159f15c, ...) are
  *    vendor sound activity too, which is what we want to react to.
  *

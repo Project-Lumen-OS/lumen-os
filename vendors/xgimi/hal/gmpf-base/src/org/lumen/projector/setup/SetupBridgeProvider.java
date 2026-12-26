@@ -98,7 +98,7 @@ public final class SetupBridgeProvider extends SetupBridge {
     // ------------------------------------------------------------------ state bundles (also SetupEvents)
 
     /**
-     * remote_state fields: bonded, connected, name, scanning, mode; Lumen OS 1.0 adds pairing and found.
+     * remote_state fields: bonded, connected, name, scanning, mode, pairing and found.
      * connected = a bonded XGIMI remote whose link AND HID input device are up (its keys work). Any thread.
      */
     static Bundle remoteBundle(Context app) {

@@ -12,8 +12,7 @@ import android.os.SystemProperties;
 import android.util.Log;
 
 /**
- * The Bluetooth A2DP role of the Play 6 for the speaker mode (design notes "P3 stock
- * features", risk notes there).
+ * The Bluetooth A2DP role of the Play 6 for the speaker mode.
  *
  * Stock v1.7.116 (Android 11) runs A2DP source AND sink at once (dumpsys bluetooth_manager: "A2DP Source State:
  * Enabled", "A2DP Sink State: Enabled", a phone with A2DP_SINK=100 next to headphones with A2DP=100). The
@@ -29,8 +28,8 @@ import android.util.Log;
  *           the new sysprops) -> wait ON -> the A2DP sink profile must answer getProfileProxy.
  *  normal:  sys.lumen.p6.bt_role=normal -> the image values back (source true, sink and controller false) ->
  *           the same restart. Headphones work again.
- * Already both roles at boot (opt-in persist.lumen.p6.bt_coexist=1, devices/g0058/image/lumen_bt_roles.rc; the default from
- * 2026-10-21 to 1.0.6, dropped because AVRCP to BlueZ speakers broke): nothing is switched.
+ * Already both roles at boot (opt-in persist.lumen.p6.bt_coexist=1, devices/g0058/image/lumen_bt_roles.rc; no default, because AVRCP to BlueZ speakers
+ * breaks with it): nothing is switched.
  * The image without the rc lines (sys.lumen.p6.bt_roles is not 1): {@link #supported} is false and the speaker
  * mode is hidden (rule: nothing unsupported is shown).
  *
@@ -39,7 +38,7 @@ import android.util.Log;
  * and the role goes back to normal); our sys.* write needs the property permission of the projector app
  * (SELinux is permissive on the Play 6 today, ro.boot.selinux).
  *
- * All work on the "p6-btrole" thread; the result comes back on that thread. Log tag P6BtRole.
+ * All work on the "p6-btrole" thread; the result comes back on that thread.
  */
 public final class BtRole {
     static final String TAG = "LumenBtRole";

@@ -1,6 +1,6 @@
 # lumen-gmpf
 
-The client of XGIMI's gmpf vendor HAL for every projector app built on the Z9X app: the Z9X (HIDL IGmpf / IGmpf2),
+The client of XGIMI's gmpf vendor HAL for every gmpf projector: the Z9X, the RS 20 and the T10 (HIDL IGmpf / IGmpf2),
 the Z9X HB (stable AIDL services) and the Play 6 (HIDL, its IGmpf2 behind an identity guard). One body, the device
 differences as data:
 
@@ -25,11 +25,11 @@ The boot handshake is the session `handshake` of `Play6WireTest`.
 patterns of answers, then they play sessions of the app: zoom, game option, sensor budgets, struct replies, calls that fail, the callbacks. The Play 6
 does it once for each IGmpf2 vendor table, with the boot handshake and the identity guard before; `P6Api` maps each member as it was named when the
 session was recorded onto the shared one. Every transaction (interface, code, flags, argument words) and every result has to be that of
-`test/wire/golden/<codename>.txt`, recorded from the clients before they shared one body. Only the text of an exception may change.
+`test/wire/golden/<codename>.txt`, recorded from the clients of the three. Only the text of an exception may change.
 `HidlTableTest` holds the transport to the values of the table.
 `PictureOptionsTest` plays Same contrast and DBLE everywhere and the two options for 3D over a vendor that keeps its settings, against
 `<codename>.contrast.txt`, word for word. The sessions of the last run are in `build/gradle/lumen-gmpf/wire`: after a change of the calls that is
 meant, copy the new one over the recorded one.
 
-`HdmiLink` and the HDMI relink moved to `apps/core/lumen-hdmi` (every model, MT9681 projectors too); this module keeps
-`getSignalStatus` and `edidVersions()`, the calls the gmpf apps' relink host (`source/GmpfRelinkHost`) makes.
+The HDMI relink itself is in `apps/core/lumen-hdmi`, for every model. Here are the calls that its host in the gmpf apps
+(`source/GmpfRelinkHost`) makes, `getSignalStatus` and `edidVersions()`.

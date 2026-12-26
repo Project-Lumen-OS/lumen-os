@@ -13,9 +13,9 @@ import android.util.Log;
 import org.lumen.projector.SafeHandler;
 
 /**
- * MODULE "sys". Idempotent runtime fixes after BOOT_COMPLETED:
+ * Idempotent runtime fixes after BOOT_COMPLETED:
  *
- * 1. <b>Settings.Global restricted_networking_mode = 0</b> (v6.1 requirements item 11). Lineage's
+ * 1. <b>Settings.Global restricted_networking_mode = 0</b>. Lineage's
  *    LineageDatabaseHelper.loadRestrictedNetworkingModeSetting() writes 1 whenever the Lineage
  *    settings DB is created (first boot after the settings reset) or upgraded to v15 (VERIFIED,
  *    lineage-sdk LineageDatabaseHelper.java:247-251, 382-389, 473-476). With mode 1, the stale
@@ -24,7 +24,7 @@ import org.lumen.projector.SafeHandler;
  *    So: at boot, if != 0, set 0; and for the rest of this boot a ContentObserver sets it back to 0
  *    if the Lineage provider writes 1 later (its DB may be created after BOOT_COMPLETED).
  *    Consequence (by design of the requirement): Lineage's per-app "network access" switch has no
- *    effect while the mode is 0. Live device (read-only, 2026-10-03): mode 0, 28 uids still carry
+ *    effect while the mode is 0. Live device (read-only): mode 0, 28 uids still carry
  *    REJECT_ALL from the stock netpolicy.xml; the image's first-run reset deletes that file.
  *    Permission: WRITE_SECURE_SETTINGS (signature|privileged|development|role|installer, VERIFIED
  *    core/res/AndroidManifest.xml:4734) - granted by the platform key.

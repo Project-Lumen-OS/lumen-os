@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 /*
  * Play6PowerCallback: our Java xgimi.hardware.gmpf@1.0::IPowerCallback for IGmpf 235 / 242 on the XGIMI
- * Play 6, built like the Z9X HidlFocusCallback (stock analysis 1.1 and 6.1 B1;
- * a project decision reversed: Lumen registers with the vendor power manager, as every stock process that
- * shows the power state does).
+ * Play 6, built like the Z9X HidlFocusCallback: Lumen registers with the vendor power manager, as every stock process that
+ * shows the power state does.
  *
  * powerEvent = transaction 1: token, i32 type, hidl_string value. The stock proxy
  * (BpHwPowerCallback::_hidl_powerEvent, transact(1, ..., flags 0)) makes it a two-way call with a void
@@ -11,9 +10,9 @@
  * at once, also on a parse error. The callback never calls the HAL and never blocks; it only hands the
  * event to the Sink, which must just post it. The IBase-reserved codes are answered like the hidl-gen Java
  * IBase.Stub; getHashChain returns the IPowerCallback hash recorded offline from the stock v1.7.116
- * library (stock analysis, plan 2.1: 9f7cbc16...94ab) and the IBase hash as element 1.
+ * library (stock analysis: 9f7cbc16...94ab) and the IBase hash as element 1.
  *
- * Event types (libxgimi.so POWER_XEVENT, stock analysis 1.2): 0 adapter, 1 battery level or a low-battery
+ * Event types (libxgimi.so POWER_XEVENT): 0 adapter, 1 battery level or a low-battery
  * string, 3 power source type, 4 stand level, 5 power saving, 6 usage statistics, 7 power source number.
  */
 package org.lumen.projector.hal;
@@ -27,7 +26,7 @@ public final class Play6PowerCallback extends HidlCallback {
 
     static final int POWER_EVENT = 1;
 
-    /** Recorded offline (plan 2.1): IPowerCallback, then IBase. */
+    /** Recorded offline: IPowerCallback, then IBase. */
     private static final byte[] HASH_SELF = hex("9f7cbc169c8bb9d1478335b858d370a51ab61d9425c901ab85bc645b4e0e94ab");
 
     /** Receives power events. Called on the hwbinder thread AFTER the reply was sent: only post. */

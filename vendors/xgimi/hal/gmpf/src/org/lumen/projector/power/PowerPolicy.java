@@ -14,9 +14,9 @@ import java.io.BufferedReader;
 import java.io.FileReader;
 
 /**
- * MODULE "power": lamp handling around an Android screen-off / screen-on.
+ * Lamp handling around an Android screen-off / screen-on.
  *
- * Lumen OS 1.0: real STR (StandbyController, SleepEntry, StrGate). Our own "off" (short POWER, sleep timer, power
+ * Real STR (StandbyController, SleepEntry, StrGate). Our own "off" (short POWER, sleep timer, power
  * menu Sleep, idle) switches the lamp off in StandbyController and then puts Android to sleep; every
  * other sleep (CEC standby, adb, a factory remote's system POWER) arrives here as a plain SCREEN_OFF.
  *
@@ -30,7 +30,7 @@ import java.io.FileReader;
  *  4. the STR gate (SleepEntry.onSleepGate): a blocker (USB host, update, allow_str=0) keeps the
  *     CPU awake with "z9x:quickwake" until it clears; once STR is allowed and our lamp-off is done the
  *     stock vendor step goToSleep(0, 0) goes out ({@link VendorSleep}, "lumen:strprepare" at most 10 s);
- *  5. only with the kill switch allow_str=0 (v6.5 behaviour): the power-off deadline (pref
+ *  5. only with the kill switch allow_str=0: the power-off deadline (pref
  *     "quick_wake_min", default 30 min) and the 65 s lamp give-up (power off).
  *
  * <b>SCREEN_ON</b>: deadline canceled, wakelocks released, a dropped USB gadget restored; then
@@ -39,7 +39,7 @@ import java.io.FileReader;
  * after a real STR resume (the normal wake now) -> poll 196 (persist.lumen.str_lamp_polls, default 3, 1 s
  * apart), then 195(true).
  *
- * CEC: Lumen OS 1.0 hands "wake on One Touch Play" to the cec module (org.lumen.projector.cec: the
+ * CEC: "wake on One Touch Play" belongs to the cec module (org.lumen.projector.cec: the
  * panel's "Turn on with an HDMI device", default on through LumenFrameworkOverlay, guarded and mirrored
  * into the PM51 wake source cec0).
  *
@@ -48,7 +48,7 @@ import java.io.FileReader;
  * Wol/Wow/Cec setters, fan control (IGmpf 434 has no physical effect). 148 is only ever sent with true.
  * Read-only diagnostics (230, 639, 196) are logged once after the HAL connected.
  *
- * The standby window of v6.5 ({@link #quickWakeMinutesNow}) counts only with allow_str=0; no row shows it any more. Read
+ * The standby window ({@link #quickWakeMinutesNow}) counts only with allow_str=0; no row shows it any more. Read
  * synchronously in {@link #install}.
  */
 public final class PowerPolicy {
@@ -56,12 +56,12 @@ public final class PowerPolicy {
 
     private static final String PREFS = "lumen_power";
     private static final String KEY_QUICK_WAKE_MIN = "quick_wake_min";
-    /** One-shot marker of the v6.5 migration of a stored v6.4 value 0. */
+    /** One-shot marker: a stored 0 of the first releases, which meant "STR at once", is moved to the default. */
     private static final String KEY_QUICK_WAKE_V65 = "quick_wake_v65";
 
     /**
      * "Never": stay in standby / sleep (wakelock held, no power-off). Still understood by
-     * StandbyDeadline.arm, but NOT offered in v6.5 (review): with only the lamp off the
+     * StandbyDeadline.arm, but not offered: with only the lamp off the
      * MT9681, GOP, VB1 and DLPC / DMD stay powered and compositing, and the thermal / fan behaviour of
      * that state is not logged yet; a long window also leaves HDMI sources and CEC audio devices on
      * (CEC &lt;Standby&gt; is not sent at enter). A stored "Never" becomes {@link #QUICK_WAKE_LONGEST_MIN}.
@@ -71,7 +71,7 @@ public final class PowerPolicy {
     public static final int QUICK_WAKE_OFF = 0;
     /** Default standby window in minutes. */
     public static final int QUICK_WAKE_DEFAULT_MIN = 30;
-    /** The longest offered window (a stored v6.5-beta "Never" is capped to it). */
+    /** The longest offered window (a stored "Never" is capped to it). */
     static final int QUICK_WAKE_LONGEST_MIN = 240;
     private static final int[] QUICK_WAKE_CHOICES = {QUICK_WAKE_OFF, 5, 15, 30, 60, 120, QUICK_WAKE_LONGEST_MIN};
 
@@ -108,7 +108,7 @@ public final class PowerPolicy {
         sWorker.postDelayed(() -> logDiagnostics(0), DIAG_POLL_MS);
         // the power key, the power menu, the sleep timer and the wake curtain
         try { StandbySleep.install(sApp); } catch (Throwable t) { Log.e(TAG, "StandbySleep.install", t); }
-        // v6.5 lamp-only standby + power-off deadline (also restores them after a process restart)
+        // the lamp-only standby + power-off deadline (also restores them after a process restart)
         try { StandbyController.install(sApp); } catch (Throwable t) { Log.e(TAG, "StandbyController.install", t); }
         // the stock "Turn off screen": an off light of this boot stays ours, a mark from an earlier boot relights
         try { LampOffHal.get(sApp); } catch (Throwable t) { Log.e(TAG, "LampOffHal", t); }
@@ -150,11 +150,11 @@ public final class PowerPolicy {
             if (StrGate.blocker(sApp) == null) StandbyLocks.holdPrep();
             LampControl.lampOff("screen off", PowerPolicy::screenOff,
                     (ok, detail) -> Ui.main().post(() -> onSleepLampOff(ok, detail)));
-            // review 6.5: the give-up never waits for a HAL result (it only acts while the CPU is held)
+            // The give-up never waits for a HAL result (it only acts while the CPU is held)
             StandbyController.armSleepGiveUp();
         }
         if (!StrGate.allowStr()) {
-            // kill switch: v6.5 sleep window, then the real power-off
+            // kill switch: the standby window, then the real power-off
             if (restoreWall > 0) {
                 StandbyDeadline.restore(restoreWall, "sleep (restored)");
             } else {
@@ -204,7 +204,7 @@ public final class PowerPolicy {
         try { PowerUi.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "PowerUi.onScreenOn: " + t); }
         try { StandbyController.onScreenOn(); } catch (Throwable t) { Log.w(TAG, "standby screen on: " + t); }
         if (StandbyState.shutdownInFlight()) {
-            // review 6.5: a wake while our power-off runs would light the lamp for the shutdown
+            // A wake while our power-off runs would light the lamp for the shutdown
             Log.i(TAG, "SCREEN_ON while our power-off is in progress: lamp stays off");
             return;
         }
@@ -234,7 +234,7 @@ public final class PowerPolicy {
         });
     }
 
-    // =================================================================== the standby window of v6.5
+    // =================================================================== the standby window
 
     /** The standby window in minutes (0 = right away); loads the pref first if that has not happened yet. */
     static int quickWakeMinutesNow(Context ctx) {
@@ -261,7 +261,7 @@ public final class PowerPolicy {
             if (!p.getBoolean(KEY_QUICK_WAKE_V65, false)) {
                 SharedPreferences.Editor e = p.edit().putBoolean(KEY_QUICK_WAKE_V65, true);
                 if (p.contains(KEY_QUICK_WAKE_MIN) && v == QUICK_WAKE_OFF) {
-                    // v6.4: 0 = STR at once; v6.5: 0 = power off at once on every short press
+                    // 0 was "STR at once", now it is "power off at once" on every short press
                     v = QUICK_WAKE_DEFAULT_MIN;
                     e.putInt(KEY_QUICK_WAKE_MIN, v);
                     Log.w(TAG, "v6.4 standby window 0 ('STR at once') migrated to " + v + " min");

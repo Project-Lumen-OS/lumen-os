@@ -216,7 +216,7 @@ public final class GmpfCorners implements CornersIo {
     /**
      * 18(true, 0), which lets the vendor choose between the bend of its light engine and the quicker one of the display processor,
      * as the stock does. Off with persist.lumen.kst_prepare=0. 18(false, 0) goes out only after it: without it the vendor takes
-     * the correction away and still reports the corners (2026-10-08). The RS 20 with v1.6.52 has no such call.
+     * the correction away and still reports the corners. The RS 20 with v1.6.52 has no such call.
      */
     @Override public void prepare() {
         if (!Family.KST_PREPARE || !SystemProperties.getBoolean("persist.lumen.kst_prepare", true) || !g2.hasKstPrepare()) {

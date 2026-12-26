@@ -55,7 +55,7 @@ public final class Family {
     }
 
     /**
-     * power.StandbyActivity (hb-t5): after a wake by OK the window keeps the focus until the waking press is released
+     * power.StandbyActivity: after a wake by OK the window keeps the focus until the waking press is released
      * and this long has passed, so Lumen Home never acts on the OK UP of the wake (the lamp needs ~300 ms anyway).
      */
     public static final long WAKE_HOLD_MS = 600;
@@ -65,14 +65,14 @@ public final class Family {
     /** dream.DreamSettings: the stock default is Never (def_screen_off_timeout 2147483647), applied once. */
     public static final boolean DREAM_DEFAULT_NEVER = true;
 
-    /** ManualFocusWindow: not ported to the HB (its stock wheel path is not read yet). */
+    /** ManualFocusWindow: none on the HB (its stock wheel path is not read yet). */
     public static final boolean FOCUS_WHEEL = false;
 
     /** GmpfModules: none. Its stock has no such row, and nobody has traced the way of the sound to the speaker here. */
     static void installEqualizer(Context app) {
     }
 
-    /** audio.GmpfAudioPath, GmpfModules.sound: an audio device callback, registered at once (an HB trial review is pending). */
+    /** audio.GmpfAudioPath, GmpfModules.sound: an audio device callback, registered at once. */
     public static void registerAudioDevices(Context app, AudioDeviceCallback cb, Handler h, String tag) {
         AudioManager am = app.getSystemService(AudioManager.class);
         if (am != null) am.registerAudioDeviceCallback(cb, h);
@@ -104,7 +104,7 @@ public final class Family {
 
     /** panel.GmpfCorners: the stock title (newsettings KeyStoneWind.resetView :1733, keystone_txt_title). */
     public static final int KST_TITLE = R.string.lumen_fine_corner_adjustment;
-    /** panel.GmpfCorners: setKstPrepare(x, 0) is the refused REVIEW row 9.3 (type 0): HW warp only (hb-t8c). */
+    /** panel.GmpfCorners: setKstPrepare(x, 0) is refused (type 0): HW warp only. */
     public static final boolean KST_PREPARE = false;
 
     /** panel.GmpfCorners, HAL thread, 647 is top speed: the HDMI input alone locks the screen (no 55 / 666 read). */
@@ -122,7 +122,7 @@ public final class Family {
     }
 
     /**
-     * panel.GmpfCorners, HAL thread (hb-t8b): the stock "precise correction" reset KeyStoneWind.onKey
+     * panel.GmpfCorners, HAL thread: the stock "precise correction" reset KeyStoneWind.onKey
      * :1203-1212 -> setIChipReset = 38(0), 84, 85(0,0) only after 84 returned 6 (GmpfClient.resetKeystoneStock), the
      * corners only. Null with KEYSTONE_RESET off (the full frame path runs alone); refused in top-speed game mode by
      * resetKeystoneStock itself (it throws: nothing else runs).
@@ -206,7 +206,7 @@ public final class Family {
         return GmpfFeatureList.boostStepForModel(sModel);
     }
 
-    // ---- GmpfZoom: the HB lens (hb-t5 / hb-t6, stock G0130 newsettings ZoomStateView)
+    // ---- GmpfZoom: the HB lens (stock G0130 newsettings ZoomStateView)
     /** The dial goes on with the digital zoom (96 over the digital range of 97) behind the last step of the lens, as the stock. */
     public static boolean zoomDigital() { return AidlFeatures.on(AidlFeatures.F.DIGITAL_ZOOM); }
 

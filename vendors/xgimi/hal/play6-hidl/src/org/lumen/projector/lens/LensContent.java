@@ -54,7 +54,7 @@ import java.util.List;
  * first item of their category), no music. A still is a 1 s HEVC clip of one picture; LensMode shows its first
  * frame instead of looping the clip.
  *
- * Threads: {@link #get} and {@link #open} do file I/O, the p6-lens worker of LensMode only. Log tag P6Lens.
+ * Threads: {@link #get} and {@link #open} do file I/O, the p6-lens worker of LensMode only.
  */
 final class LensContent {
     private static final String TAG = LensMode.TAG;

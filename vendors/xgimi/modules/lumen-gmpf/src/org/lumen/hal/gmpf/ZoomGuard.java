@@ -4,7 +4,7 @@ package org.lumen.hal.gmpf;
 import static org.lumen.hal.gmpf.utils.Args.checkRange;
 
 /**
- * The optical zoom session guard of every Z9X family projector (stock ZoomStateView / ZoomUtils, zoom audit F1 / F2):
+ * The optical zoom session guard of every Z9X family projector (stock ZoomStateView / ZoomUtils):
  * a lens step is sent only inside a prepared session (setKstPrepare(true, 2), zoomStart) with a range and a step read
  * of the session, as the neighbour of that read; each step uses the read up. The limit position beyond optical index
  * 0 is entered and left only as the neighbour of a fresh limit read, at optical index 0, inside [-count, 0] of the

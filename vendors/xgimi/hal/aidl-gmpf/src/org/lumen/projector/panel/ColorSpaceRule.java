@@ -3,8 +3,8 @@ package org.lumen.projector.panel;
 
 /**
  * The colour space of the Z9X HB (stock picture_gamut_athenaultra of the dapengse / dapenghm / dapengfhm trees). The stock binds
- * the row with no HDR condition (newsettings PictureFactory), so it stays while an HDR10 / HLG / Dolby Vision source plays (a
- * tester on HDMI 2 forced to 4K 60 Hz HDR10 found it missing). It is away only in the AI picture modes 10..17, where the vendor
+ * the row with no HDR condition (newsettings PictureFactory), so it stays while an HDR10 / HLG / Dolby Vision source plays (seen with
+ * HDMI 2 forced to 4K 60 Hz HDR10). It is away only in the AI picture modes 10..17, where the vendor
  * refuses 102 ("cs not support change for 0-0-16-0", device log) and the row would jump back after every choice. While HDR plays
  * and the read-back after a write disagrees, the row says why (the stock picture_gamut_athenaultra_mutex case). Plain Java.
  */

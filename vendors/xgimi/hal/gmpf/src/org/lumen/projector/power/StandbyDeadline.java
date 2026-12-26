@@ -7,7 +7,7 @@ import android.util.Log;
 import org.lumen.projector.Ui;
 
 /**
- * When a dark projector powers itself off: with the kill switch allow_str=0 at the end of the standby window (v6.5), and after a power-off
+ * When a dark projector powers itself off: with the kill switch allow_str=0 at the end of the standby window, and after a power-off
  * that failed again and again. {@link PowerMarks} keep the time over a restart of the app in the same boot. Main thread.
  */
 final class StandbyDeadline {
@@ -74,7 +74,7 @@ final class StandbyDeadline {
     private static void over() {
         sAt = -1;
         if (StrGate.allowStr()) {
-            // the kill switch was lifted while a v6.5 window ran: STR instead of the power-off
+            // the kill switch was lifted while a standby window ran: STR instead of the power-off
             Log.i(TAG, "deadline (" + sWhy + "): allow_str is on again, STR gate instead of a power-off");
             SleepEntry.onGateChanged(null, "deadline");
             return;

@@ -6,7 +6,7 @@
  * Wire (stock IDisplayType$KstPoint.writeToParcel @054514 / readFromParcel @0543fc of com.xgimi.middle.jar, read
  * through AidlWire): stable parcelable frame { byte kstMode (writeByte), PointCoordinate[] pointData
  * (writeTypedArray) }, PointCoordinate = frame { int S16X, int S16Y }.
- * Array length and order (S0, stock analysis (a)): the stock wrapper
+ * Array length and order (stock analysis): the stock wrapper
  * com.xgimi.middle.DisplayManagerWrapper builds 81 elements, index r * 9 + c of the Z9X 9x9 grid
  * (correctKeystone @02fd6c, checkTrapezoidCoordinate @02d334, getCorrectKeystone @02ff74), the same
  * KeyStoneFullCoordinates grid the Z9X stock sends; correctKeystone sends setCorrectKeystoneFullPiont(kstMode, kst).
@@ -14,12 +14,12 @@
  * Mode 0 corners: [0][0] top-left, [0][1] top-right, [1][1] bottom-right, [1][0] bottom-left, as on the Z9X
  * (same UNVERIFIED mapping; the first device read of 16 must show corners inside the panel before the gate opens).
  *
- * Rule 3 of the design notes: a set that is sent always starts from a grid read with 16
+ * A set that is sent always starts from a grid read with 16
  * getCorrectKeystoneFullPiont(0): its own (a read set and its copies) or, for a set built with new KstPoint(), the last
  * grid read in this process. A
  * read of another length is rejected, and a set with no read grid behind it is refused before sending
  * (IllegalStateException); only fullFrame() may fall back to an all-zero grid of the confirmed length, as the Z9X
- * blob did. Only the four corners are sent; every other element is 0 (hb-t8c: 16 returns uninitialised memory there).
+ * blob did. Only the four corners are sent; every other element is 0 (16 returns uninitialised memory there).
  */
 package org.lumen.projector.hal;
 
@@ -93,7 +93,7 @@ public final class KstPoint extends Corners {
         if (bx == null || bx.length != WIRE_POINTS || by.length != WIRE_POINTS) {
             throw new IllegalStateException("keystone set without a grid read from the projector: not sent");
         }
-        // hb-t8c device read: 16 fills only the four corners; the other 77 elements of its reply are uninitialised
+        // 16 fills only the four corners; the other 77 elements of its reply are uninitialised
         // vendor memory (they change from read to read). They are sent as 0, the set proven with 64 + 15.
         final int[] gx = new int[WIRE_POINTS], gy = new int[WIRE_POINTS];
         for (int c = 0; c < 4; c++) {

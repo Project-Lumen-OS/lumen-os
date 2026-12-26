@@ -20,10 +20,9 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 
 /**
- * The lamp-only standby of the Play 6: the stock power menu's "Screen off" (关屏), now the default
- * short press of the remote power key (stock analysis 1, 4 and 9). The user saw the
- * t12 short press (Android sleep, the vendor's STR) come back only as a cold boot; until the STR test
- * passes, Android stays awake and only the lamp goes off (IGmpf 195 through power/Lamp), so any remote key
+ * The lamp-only standby of the Play 6: the stock power menu's "Screen off" (关屏), the default
+ * short press of the remote power key while STR is not proven on the unit (Play6Sleep; the vendor's STR has come back as a cold boot).
+ * Android stays awake and only the lamp goes off (IGmpf 195 through power/Lamp), so any remote key
  * brings the picture back in well under a second. It has no STR gate (Play6Sleep decides STR first), no lamp watchdog and
  * does not enter again after a start of the app; {@link StandbyState}, {@link QuietSession} and what the HDMI devices hear
  * ({@link CecPolicy}) are those of every standby.
@@ -42,7 +41,7 @@ import org.lumen.projector.ui.Panel;
  * menu's own Power off (PowerActions.powerOff). The lamp is not relit.
  * A SCREEN_OFF or ACTION_SHUTDOWN while active ends the state without touching the lamp.
  *
- * The HDMI source is never switched by the standby (t14): the TIF session stays while Android is awake, and
+ * The HDMI source is never switched by the standby: the TIF session stays while Android is awake, and
  * lumen-hdmi InputWindow holds a switch to HDMI that comes during the standby until {@link #exit}.
  * Log tag LumenStandby. Main thread only.
  */
@@ -127,7 +126,7 @@ public final class LampStandby {
         StandbyState.tell(app);
     }
 
-    /** An HDMI device turned the projector on over CEC (cec.CecPolicy, stock parity 2026-10-21). Main thread. */
+    /** An HDMI device turned the projector on over CEC (cec.CecPolicy, as the stock). Main thread. */
     public static void exitForCec(Context ctx, String why) {
         exit(ctx, why);
     }
@@ -148,7 +147,6 @@ public final class LampStandby {
         try { TimerFade.restoreVolume(app); } catch (Throwable t) { Log.w(TAG, "volume: " + t); }
         CecPolicy.onStandbyExit(app, why);                              // the soundbar
         org.lumen.hdmi.InputWindow.get().onStandbyEnd();                // a switch to HDMI that waited
-        // stock parity 2026-10-21: "Open at power-on" (the HDMI input, if chosen)
         StandbyState.tell(app);
     }
 

@@ -10,11 +10,9 @@ import org.lumen.projector.hal.GmpfClient;
 import java.util.function.BooleanSupplier;
 
 /**
- * MODULE "power" (v6.5): the one place that switches the projector lamp off and on (IGmpf 196 / 195,
+ * The one place that switches the projector lamp off and on (IGmpf 196 / 195,
  * 147 / 148), shared by {@link PowerPolicy} (Android screen off / on, the "foreign" sleeps) and
- * {@link StandbyController} (our lamp-only standby, the display stays on). Moved here unchanged from
- * PowerPolicy v6.4 (lamp-off task, no-STR and STR lamp-on paths, HAL reconnect re-runs); new are the
- * owner guard, the 60 s escalation and the lamp re-check.
+ * {@link StandbyController} (our lamp-only standby, the display stays on).
  *
  * <b>Generations.</b> Every {@link #lampOff} / {@link #lampOn} call starts a new generation; queued
  * work of an older one is dropped. Work also stops when its {@link Guard} says the request is no
@@ -29,7 +27,7 @@ import java.util.function.BooleanSupplier;
  * lamp must never stay lit behind a "sleeping" projector). The request stays pending until it
  * succeeded, so a HAL (re)connect runs it again. That result only comes when an attempt fails or is
  * skipped: an attempt that BLOCKS in a gmpf binder call (gmpf_main hung, not dead) or a wedged lumen-hal
- * queue gives no result at all, so the callers do not rely on it (review 6.5): StandbyController
+ * queue gives no result at all, so the callers do not rely on it: StandbyController
  * arms the deadline and a main-thread give-up timer ({@link #isOffPending} still true after
  * {@link #OFF_GIVE_UP_MS} + 5 s -> power off) when the lamp-off starts.
  *
@@ -65,7 +63,7 @@ final class LampControl {
     private static final int FAST_OFF_TRIES = 3;
     private static final long STR_POLL_MS = 1_000;          // stock checkWakeUpStatus: 1 s
     /**
-     * Lumen OS 1.0: STR is the normal "off", so the resume path decides how long the picture stays black
+     * STR is the normal "off", so the resume path decides how long the picture stays black
      * after a wake. Stock checkWakeUpStatus polled 196 up to 7 times; we poll
      * persist.lumen.str_lamp_polls times (default 3, 1..7), then force 195(true).
      */

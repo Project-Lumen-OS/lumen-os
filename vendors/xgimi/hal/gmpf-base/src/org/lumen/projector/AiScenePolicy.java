@@ -15,9 +15,8 @@ import org.lumen.projector.picture.ContrastHold;
  * menu writes picture mode AI (10) only, the vendor answers every picture mode change with GmTvManager event 5
  * "picturemode:N" (lumen-hdmi TvEvents) and AiPq turns AI 10 into the default scene (ro.xgimi.default.aipq film = 16, Play 6
  * persist.xgimi.default.aipq 16), also when the vendor itself reloads AI (source switch, HDR change, boot). Start at
- * the first HAL connection, reset at every screen on, the video types of com.xgimi.ai.NOTIFICATION. Lumen OS 1.0.8
- * only wrote 16 from the menu, at connect and at screen on: every vendor reload of AI stayed at scene 10 ("tv"), the
- * pale picture of the reports. One file for the three apps: Hal is each app's own HAL thread, its clients extend the
+ * the first HAL connection, reset at every screen on, the video types of com.xgimi.ai.NOTIFICATION. A reload
+ * that nobody answers stays at scene 10 ("tv"), a pale picture. One file for the three apps: Hal is each app's own HAL thread, its clients extend the
  * shared GmpfBase. The same triggers run the checks of the user's option Same contrast and DBLE everywhere
  * (picture/ContrastHold): the events 5 and 0, the screen on, every HAL connection and the app's own picture mode write.
  */

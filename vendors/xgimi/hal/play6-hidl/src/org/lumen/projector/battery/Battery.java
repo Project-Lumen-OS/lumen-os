@@ -22,26 +22,24 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicInteger;
 
 /**
- * The internal battery and power saving of the XGIMI Play 6 (design notes section 3;
- * stock analysis 6.1 B4). Event driven since t13: Lumen reversed
- * a project decision, so the Hal facade registers our IPowerCallback with the vendor power manager (IGmpf 235 /
+ * The internal battery and power saving of the XGIMI Play 6. Event driven: the Hal facade registers our IPowerCallback with the vendor power manager (IGmpf 235 /
  * 242, as stock) and every vendor power event reaches {@link #onPowerEvent} on the main thread. No
  * automatic shutdown. Nothing here writes: the reads are typed getters of the Play 6 clients (IGmpf 240
  * level, 238 adapter, 239 full, 327 power saving; IGmpf2 52 power source only while the identity guard is
  * open, IGmpf2 51 stand battery only for the cancel rule of BatteryNotices).
  *
- * Events (types of stock analysis 1.2), one P6Battery line each, then a read on the p6-hal thread with no 5 s
+ * Events, one log line each, then a read on the p6-hal thread with no 5 s
  * confirm (the vendor already filtered it): type 0 adapter, 3 source type and 7 source number read 240,
  * 238, 239, IGmpf2 52 and 327; type 1 (a level or a low-battery string) reads 240; type 5 (power saving)
  * reads 327 and 177 (the light level, logged: the vendor changes it together with power saving). The
  * events of one burst (the vendor sends 3, 5, 7, 6 and 0 within 0.6 s on a plug change) share one read,
- * 200 ms after the first of them. Types 3 and 5 also refresh an open quick panel at once (B7: the
+ * 200 ms after the first of them. Types 3 and 5 also refresh an open quick panel at once (the
  * brightness slider shows the vendor's new level), and every event goes on to BatteryNotices (cards).
  *
  * Watchdog, all on the p6-hal thread through the Hal facade, never an alarm or a wake lock:
  *  - the first read 5 s after every IGmpf connect (the first one comes right after the start gate);
  *  - then every 5 min while the screen is on and the power listener is registered, every 30 s while it
- *    is not (kill switch or a failed registration; plan 3.2), every 10 s while the 5 % notice or the
+ *    is not (kill switch or a failed registration), every 10 s while the 5 % notice or the
  *    countdown is up and no listener cancels it; none while the screen is off, one at once on SCREEN_ON;
  *  - a watchdog read that differs from the one before is confirmed 5 s later (one extra read per change),
  *    so it counts after two consecutive reads that agree ({@link #stable()}).
@@ -51,26 +49,26 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * Plausibility: a level of 0 (or above 100) is ignored, the field is then unknown; BatteryNotices runs no
  * threshold logic in the first 3 minutes after boot (the vendor's MCU thread fills the values). This app
- * shows no battery level itself any more (the Battery page, tile and info line moved to the corner of Lumen Home, B8):
+ * shows no battery level itself, Lumen Home does (in its corner):
  * the state is served to Home by device/DeviceStateProvider, which is told about every change. Logging:
- * one P6Battery line per event and one per change of the agreed state, never per watchdog read.
+ * one line per event and one per change of the agreed state, never per watchdog read.
  */
 public final class Battery {
     static final String TAG = "LumenBattery";
 
     /**
      * Stock thresholds of G58/powerSupply/powerSupply.ini (lowPowerSaving = 30, lowPower = 10, powerOff = 5,
-     * percent of the internal battery; plan 3.3): cards at the first two, the notice at the third.
+     * percent of the internal battery): cards at the first two, the notice at the third.
      */
     public static final int LOW = 30, VERY_LOW = 10, EMPTY = 5;
 
-    /** IGmpf2 52 getCopowerDeviceType (stock GmPowerManager constants, plan 3.1). */
+    /** IGmpf2 52 getCopowerDeviceType (stock GmPowerManager constants). */
     public static final int SRC_ADAPTER = 0, SRC_STAND = 1, SRC_LOW_POWER = 2, SRC_INTERNAL = 3,
             SRC_STAND_ADAPTER = 4;
 
     /**
      * Vendor power event types, IPowerCallback.powerEvent(type, value) (libxgimi.so POWER_XEVENT order,
-     * stock analysis 1.2): adapter, level or low-battery string, source type string, stand level, power saving,
+     * stock analysis): adapter, level or low-battery string, source type string, stand level, power saving,
      * usage statistics, source number (IGmpf2 52).
      */
     public static final int EV_ADAPTER = 0, EV_LEVEL = 1, EV_SOURCE_TYPE = 3, EV_STAND_LEVEL = 4, EV_ECO = 5,
@@ -78,7 +76,7 @@ public final class Battery {
 
     static final long FIRST_READ_MS = 5_000;
     static final long POLL_MS = 30_000;
-    /** Watchdog interval while the vendor power listener is registered (stock analysis 6.1 B4). */
+    /** Watchdog interval while the vendor power listener is registered. */
     static final long LISTENING_POLL_MS = 300_000;
     static final long CONFIRM_MS = 5_000;
     static final long FAST_POLL_MS = 10_000;
@@ -86,13 +84,13 @@ public final class Battery {
     static final long EVENT_READ_MS = 200;
     /** A queued event read older than this was dropped by the facade (not connected): queue a new one. */
     static final long EVENT_READ_LOST_MS = 3_000;
-    /** No threshold logic before this much uptime (plan 3.2). */
+    /** No threshold logic before this much uptime. */
     static final long SETTLE_MS = 180_000;
 
     // what an event read reads (bit flags)
     private static final int READ_FULL = 1, READ_LEVEL = 1 << 1, READ_ECO = 1 << 2;
 
-    /** One read (plan 3.1). Immutable. */
+    /** One read. Immutable. */
     public static final class State {
         /** IGmpf 240 percent 1..100; null = not readable, or 0 / above 100 (ignored). */
         public final Integer level;
@@ -144,13 +142,13 @@ public final class Battery {
             return Boolean.TRUE.equals(adapter) && !Boolean.TRUE.equals(full);
         }
 
-        /** On the internal battery: adapter out and IGmpf2 52 reports the internal battery (plan 3.3). */
+        /** On the internal battery: adapter out and IGmpf2 52 reports the internal battery. */
         public boolean discharging() {
             return Boolean.FALSE.equals(adapter) && source != null && source == SRC_INTERNAL;
         }
 
         /**
-         * The stock cancel set of the countdown and the 5 % notice (plan 3.3, BatteryHelper): 238 reads
+         * The stock cancel set of the countdown and the 5 % notice: 238 reads
          * true; or the power source is the standard adapter, a low power source (power bank, other
          * adapter) or the battery stand with more than 5 %. The stand with adapter and the internal
          * battery do not cancel.
@@ -162,7 +160,7 @@ public final class Battery {
             return source == SRC_STAND && standLevel != null && standLevel > EMPTY;
         }
 
-        /** "level=87 adapter=true full=false source=0 eco=false" (the P6Battery line of device test C1). */
+        /** "level=87 adapter=true full=false source=0 eco=false" (the line of the log). */
         public String describe() {
             String lv = level != null ? String.valueOf(level)
                     : rawLevel < 0 ? "- (240 failed)" : "- (240 read " + rawLevel + ", ignored)";
@@ -260,7 +258,7 @@ public final class Battery {
         return s != null ? s : sLast;
     }
 
-    /** True once the first 3 minutes after boot are over (plan 3.2). Any thread. */
+    /** True once the first 3 minutes after boot are over. Any thread. */
     static boolean settled() {
         return SystemClock.elapsedRealtime() >= SETTLE_MS;
     }
@@ -286,7 +284,7 @@ public final class Battery {
     // ================================================================== vendor power events
     /**
      * A vendor power event (Hal's PowerEventListener; {@code test}: BatteryTestReceiver on test builds, the
-     * same path). MAIN thread. One P6Battery line, a read of what the event changed, the quick panel
+     * same path). MAIN thread. One log line, a read of what the event changed, the quick panel
      * refresh on types 3 and 5, then the cards (BatteryNotices).
      */
     static void onPowerEvent(int type, String value, boolean test) {
@@ -421,7 +419,7 @@ public final class Battery {
         try { adapter = g.isAdapterPowered(); } catch (Throwable ignored) { }          // 238
         try { full = g.isBatteryFull(); } catch (Throwable ignored) { }                // 239
         Integer source = null, stand = null;
-        if (g2.isIdentityOpen()) {                               // all or nothing (plan 2.1)
+        if (g2.isIdentityOpen()) {                               // all or nothing
             try { source = g2.getPowerSourceType(); } catch (Throwable ignored) { }    // IGmpf2 52
             if (source != null && source == SRC_STAND && BatteryNotices.isUp()) {
                 try { stand = g2.getStandBatteryLevel(); } catch (Throwable ignored) { } // IGmpf2 51
@@ -448,7 +446,7 @@ public final class Battery {
         }
     }
 
-    /** 1..100, else null: 0 is ignored (plan 3.2), so is anything above 100 or a failed read. */
+    /** 1..100, else null: 0 is ignored, so is anything above 100 or a failed read. */
     private static Integer plausible(int raw) {
         return raw >= 1 && raw <= 100 ? raw : null;
     }

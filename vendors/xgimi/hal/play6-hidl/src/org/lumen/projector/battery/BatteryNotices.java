@@ -21,10 +21,8 @@ import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * Battery cards and low-battery warnings of the Play 6 (design notes 3.3;
- * stock analysis 1.4 and 6.1 B5). Cards and notices only: Lumen never
- * turns the projector off by itself (the setting of plan 3.3, persist.lumen.p6.batt_shutdown, is
- * a project decision and is not built). Main thread only.
+ * Battery cards and low-battery warnings of the Play 6. Cards and notices only: Lumen never
+ * turns the projector off by itself. Main thread only.
  *
  * Power source cards, as stock SystemUI (BatteryHelper), from the vendor power event type 3 (Battery
  * passes every event on; no card on type 0, no 3-minute rule: the vendor sends no source event at boot).
@@ -69,7 +67,7 @@ public final class BatteryNotices {
     /** The source card waits this long for the vendor's power saving change (type 5, about 0.5 s later). */
     private static final long CARD_DELAY_MS = 1_500;
 
-    // Vendor power event strings (stock GmPowerManager, IPowerCallback.powerEvent(type, value); stock analysis 1.2).
+    // Vendor power event strings (stock GmPowerManager, IPowerCallback.powerEvent(type, value)).
     static final String V_LOW = "LumensPowerSaving", V_VERY_LOW = "LowPowerAlarm", V_POWER_OFF = "LowPowerPoweroff";
     static final String V_ECO_OFF_BY_LEVEL = "false_by_level";
     private static final String COPOWER = "ENUM_COPOWER_DEVICE_";
@@ -253,7 +251,7 @@ public final class BatteryNotices {
     }
 
     /**
-     * The threshold logic of plan 3.3 on the agreed state. {@code cancel}: the last read says the
+     * The threshold logic on the agreed state. {@code cancel}: the last read says the
      * adapter (or another cancelling source) is in, so no warning now.
      */
     private static void evaluate(Context app, boolean cancel) {

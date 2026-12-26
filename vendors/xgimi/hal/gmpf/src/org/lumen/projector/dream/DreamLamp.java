@@ -149,7 +149,7 @@ public final class DreamLamp {
                 return;
             }
             if (r[2] != 0) {
-                // 2026-11-04 (as the HB fork): any 176 turns dynamic black off (Z9X libxgimi DB_OFF:setlumenslevel,
+                // any 176 turns dynamic black off (Z9X libxgimi DB_OFF:setlumenslevel,
                 // libxgimi.str:157309); stock never dims, so with dynamic black on (or unknown) the lamp stays
                 Log.i(TAG, "dim: dynamic black " + (r[2] < 0 ? "unknown" : "on") + ", no dim");
                 endInFlight(gen);

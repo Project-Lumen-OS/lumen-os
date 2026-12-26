@@ -10,7 +10,7 @@ import org.lumen.moduleapi.CoreProtocol;
 
 /**
  * The 3D of this family for Lumen Core's capability stereo (Core API 6): the stock menu hides 3D (support_3D=0), but
- * the vendor shows it at runtime (live G0130 2026-11-19, skill hardware-3d-levers): DisplayManager 22 enable3D(2 side by
+ * the vendor shows it at runtime (seen on a G0130): DisplayManager 22 enable3D(2 side by
  * side | 3 top and bottom), read back with 24 getCurrent3DFormat, DLP-Link glasses. Only the modes the vendor took live
  * ({@link #MODES}; frame packing is unproven here). The vendor's own conditions are checked BEFORE its call, because a
  * refused call still leaves the light level raised: a video must play (DM 10), the signal must be SDR (TV getHdrType)
@@ -20,7 +20,7 @@ import org.lumen.moduleapi.CoreProtocol;
  *
  * <p>The graphics plane: the vendor's 3D splits and stretches the WHOLE output, the menus and every overlay with the
  * video (PlatformPanel::enable3D keeps the 1080p OSD, MI_DISP_SetAttr converts the mixed picture), so a menu opened in
- * top and bottom showed its top half stretched twice as tall (a G0148 report, 2026-12-15). Stock never meets this
+ * top and bottom showed its top half stretched twice as tall (a G0148 report). Stock never meets this
  * (its menu hides 3D) and no stock code lays the plane out for 3D. The vendor's composer does it when told
  * ({@link Vendor#osdLayout}: it draws the plane at half size into both halves, so each eye gets the whole menu), so the
  * layout follows the format the vendor reads back: set once 3D shows, flat once the vendor reads 2D, and put right on

@@ -20,7 +20,7 @@ public final class Lid {
     private Lid() {}
 
     /**
-     * The stock ambient speaker (stock parity 2026-10-21): the vendor reports closing the projector as IGmpf 227
+     * The stock ambient speaker: the vendor reports closing the projector as IGmpf 227
      * event type 4 status 1 (only while IGmpf2 70 says "ambient speaker"; with "shut down" the vendor powers off by
      * itself) and opening as type 4 with another status (stock XRM MachineStateService; the same event twice is
      * ignored, as stock). Closed: the speaker mode with the ambient light of the Ambient light settings (stock
@@ -55,7 +55,7 @@ public final class Lid {
     /** The projector is closed (lid event type 4 status 1, until the next "opened"). */
     private static volatile boolean sClosed;
 
-    /** The projector is closed now: BACK does not turn the light off (2026-10-24). */
+    /** The projector is closed now: BACK does not turn the light off. */
     public static boolean isClosed() { return sClosed; }
 
     private static void closed(Context app) {
@@ -77,7 +77,7 @@ public final class Lid {
     }
 
     /**
-     * Device 2026-10-21: after an ambient speaker session the user found the brightness at 3 (it was 10). Not
+     * After an ambient speaker session the brightness was at 3 instead of 10. Not
      * written by Lumen (the ambient brightness stays "As set"), so the vendor lowers it while the projector is
      * closed. Opening: 3 s later, when 177 reads lower than at closing, power saving is off (327) and the adapter
      * is in (238), the level of the closing is written back (176). On battery the vendor's own lowering stays.

@@ -73,7 +73,7 @@ public final class Hal {
     }
 
     /**
-     * v6.3.1: true once the boot handshake is complete (237 goToBootCompleted(1) sent, so the vendor
+     * True once the boot handshake is complete (237 goToBootCompleted(1) sent, so the vendor
      * audio thread may start). Any thread.
      */
     public static boolean isHandshakeDone() {
@@ -210,7 +210,7 @@ public final class Hal {
     public static void addConnectedListener(Runnable r) { CONNECT_LISTENERS.addIfAbsent(r); }
 
     // ------------------------------------------------------------------ existing user actions
-    /** Request results (Lumen OS 1.0, SetupBridge). */
+    /** Request results (SetupBridge). */
     public static final int REQ_OK = HalController.REQ_OK, REQ_BUSY = HalController.REQ_BUSY,
             REQ_NOT_READY = HalController.REQ_NOT_READY, REQ_UNSUPPORTED = HalController.REQ_UNSUPPORTED;
 
@@ -222,7 +222,7 @@ public final class Hal {
     /**
      * Runs {@code r} once the autofocus card closed (not when LEFT / RIGHT on it opened the manual focus window),
      * or once the AF ended without a card (vendor events 5 / 7 / 2 / 18), or after {@code startWaitMs} when neither
-     * came (the AF never started), whichever is first, only once. Main thread. 2026-10-31: the optical zoom's BACK
+     * came (the AF never started), whichever is first, only once. Main thread. The optical zoom's BACK
      * exit reopens the quick panel this way after its close AF.
      */
     public static void runAfterAutofocus(Runnable r, long startWaitMs) {

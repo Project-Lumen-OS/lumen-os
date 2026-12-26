@@ -130,7 +130,7 @@ final class HalController {
 
     boolean isConnected() { return connected; }
 
-    /** v6.3.1: true once the boot handshake (incl. goToBootCompleted(1)) is complete. Any thread. */
+    /** True once the boot handshake (incl. goToBootCompleted(1)) is complete. Any thread. */
     boolean isHandshakeDone() { return handshake.done(); }
 
     // ================================================================== start / handshake
@@ -270,7 +270,7 @@ final class HalController {
         });
     }
 
-    /** Result of a user request (Lumen OS 1.0: the SetupBridge reports it; the other callers ignore it). */
+    /** Result of a user request (the SetupBridge reports it; the other callers ignore it). */
     static final int REQ_OK = 0, REQ_BUSY = 1, REQ_NOT_READY = 2, REQ_UNSUPPORTED = 3;
 
     // ================================================================== toggles

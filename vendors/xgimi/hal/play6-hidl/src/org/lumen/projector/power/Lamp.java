@@ -18,7 +18,7 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * All HAL I/O goes through Hal.query on the p6-hal thread, and only while the start gate is open (before
  * it nothing is sent and the result is null). Results come back on the MAIN thread. Every off / on starts
- * a new generation; the polling of an older one stops. Log tag P6Lamp. Callers: power/LampStandby (the
+ * a new generation; the polling of an older one stops. Callers: power/LampStandby (the
  * lamp-only standby) and speaker/SpeakerMode (the light off of the Bluetooth speaker modeit never
  * runs together with the standby: entering the standby closes the speaker mode's window first).
  *  - {@link #off}: 196, then 195(false) when it does not read off, then 196 again; tried again 1 s apart

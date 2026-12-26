@@ -1,8 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The texts that only the Play 6 shows -->
 <resources>
-    <!-- low-battery cards and notices (plan 3.3, battery/BatteryNotices); %1$d = the battery level. The Battery
-         tile and page are gone since t13 (stock analysis 6.1 B8: Lumen Home shows the battery) -->
+    <!-- low-battery cards and notices (battery/BatteryNotices); %1$d = the battery level, which Lumen Home shows -->
     <string name="p6_batt_low">Battery low: %1$d %% left</string>
     <string name="p6_batt_very_low">Battery very low: %1$d %% left</string>
     <string name="p6_batt_connect">Connect the power adapter.</string>
@@ -13,7 +12,7 @@
     <!-- countdown band after the vendor's "battery empty" event; %1$d = seconds left (10..1) -->
     <string name="p6_batt_countdown_title">Battery empty</string>
     <string name="p6_batt_countdown_msg">The projector turns off in %1$d s. Connect the power adapter to keep watching.</string>
-    <!-- power source cards after a vendor power event (stock SystemUI BatteryHelper, stock analysis 1.4 and 6.1 B5):
+    <!-- power source cards after a vendor power event (stock SystemUI BatteryHelper):
          the title, then the power saving line when it applies -->
     <string name="p6_card_internal">Powered by the internal battery</string>
     <string name="p6_card_adapter">Power adapter connected</string>
@@ -21,9 +20,9 @@
     <string name="p6_card_stand">Battery stand connected</string>
     <string name="p6_card_eco_on">Power saving is on</string>
     <string name="p6_card_eco_off">Power saving is off</string>
-    <!-- quick panel: picture modes of the Play 6 (plan 1.4) -->
+    <!-- quick panel: picture modes of the Play 6 -->
     <string name="p6_pic_game_hint">Game mode sets the picture. Turn game mode off to choose another picture mode.</string>
-    <!-- notices of game mode Auto on HDMI (t18, game/GameMode): Auto turned game mode on by itself for a console
+    <!-- notices of game mode Auto on HDMI (game/GameMode): Auto turned game mode on by itself for a console
          (the console's CEC name below it when known, wording as the Z9X game_cue_title), and off again once the
          console has gone -->
     <string name="p6_game_on">@string/lumen_game_mode_on</string>
@@ -32,7 +31,7 @@
          starry sky lens in -->
     <string name="p6_af_fine_tune">Focus done. Hold the focus key to fine-tune it.</string>
     <!-- quick panel: Brightness page, the vendor's power saving and its switch (stock eco_mode_switch, IGmpf
-         327 / 328, stock analysis 1.4 and 6.1 B6); the two confirmations come the first time each way -->
+         327 / 328); the two confirmations come the first time each way -->
     <!-- ambient light (ambient/AmbientLight, quick panel Ambient light page; stock colors and effects) -->
     <string name="p6_amb_color">Light color</string>
     <string name="p6_amb_c_orange">Orange</string>
@@ -56,7 +55,7 @@
     <string name="p6_spk_keys">OK: play / pause · Left / Right: previous / next track · Volume keys: volume · Back: leave speaker mode</string>
     <string name="p6_spk_ending">Leaving speaker mode…</string>
     <string name="p6_spk_failed">Speaker mode could not start. Bluetooth headphones work as before.</string>
-    <!-- stock parity (2026-10-21): the Speaker tile and page, the lid row, the picture and HDMI rows of the stock dayao tree -->
+    <!-- stock parity: the Speaker tile and page, the lid row, the picture and HDMI rows of the stock dayao tree -->
     <string name="p6_spk_page">@string/lumen_ambient_speaker</string>
     <string name="p6_ambsp_on">@string/lumen_turn_on_2</string>
     <string name="p6_amb_desc_one">The picture turns off and the projector glows with soft colored light; your phone can play music to it over Bluetooth (\"XGIMI Play 6\"). Up / Down: color · Left / Right: track · OK: play / pause · Back: exit. Hold OK on the tile for these settings.</string>
@@ -69,7 +68,7 @@
     <!-- stock parity: the texts of the Z9X rows with the same names (strings_stock.xml), same wording -->
     <string name="hdmi_mode">@string/lumen_hdmi_mode</string>
     <string name="hdmi_mode_note">@string/lumen_the_source_reconnects_if_the</string>
-    <!-- 2026-10-21: the Night light tile and page -->
+    <!-- the Night light tile and page -->
 
     <!-- the magnetic lens mode (lens/LensMode; stock com.xgimi.starmirror "Creative optical filter"): the lens names
          of the stock covers (Lunar, Dreamscape, Ripple, Sunset Filter), another lens id, the key hint, and the card

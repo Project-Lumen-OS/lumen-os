@@ -21,10 +21,10 @@ import org.lumen.projector.hal.WbItem;
  *
  * Rules kept here: the Custom items 688 / 690 / 692 / 694 are read only while 666 reads 3 (Custom), the
  * motion smoothing level 668 only while 666 reads 1, 7 or 3; IGmpf2 values only while the identity guard
- * is open (Play6Gmpf2.isIdentityOpen: no call is even tried otherwise, all or nothing, plan 2.1). Nothing
+ * is open (Play6Gmpf2.isIdentityOpen: no call is even tried otherwise, all or nothing). Nothing
  * here writes.
  *
- * Battery (plan 3): not read here (battery/Battery, events and watchdog). The Brightness page reads power
+ * Battery: not read here (battery/Battery, events and watchdog). The Brightness page reads power
  * saving (327) with the light level and hands it to Battery.noteEco, so Lumen Home's provider sees it
  * without another call.
  */
@@ -49,7 +49,7 @@ final class Play6Snapshot {
     int[] rgb;
     /** Custom items in row order: brightness 692, contrast 694, saturation 690, sharpness 688. */
     final Integer[] pq = new Integer[4];
-    // GAME (t15: read only while HDMI is the current source, 696 == 1)
+    // GAME (read only while HDMI is the current source, 696 == 1)
     Integer aspect;
     /** IGmpf2 33 {state, type, option} (also on the first page, for the Game tile); null = not read. */
     int[] gameProp;
@@ -63,7 +63,7 @@ final class Play6Snapshot {
     Boolean zoomOk;
     /** IGmpf2 130 (picture rotation). */
     Boolean rotationOk;
-    // PICTURE, stock parity (2026-10-21): read only in the modes whose stock page has the row
+    // PICTURE, stock parity: read only in the modes whose stock page has the row
     /** 670 noise reduction, 684 colour temperature, 175 picture style (Custom only). */
     Integer nr, colorTemp, style;
     /** Gains 682 / 680 / 678 and offsets 676 / 674 / 672 (Custom with colour temperature Custom only). */

@@ -12,17 +12,16 @@ import org.lumen.projector.hal.SoundEffect;
 import org.lumen.projector.hal.SoundProcess;
 
 /**
- * v6.3.1 "Sound enhancement" row of the quick panel: Harman Kardon / DTS Virtual:X (stock values),
- * plus the sound-mode list and the boot safety check. stock analysis (decoded TAS5805M tables,
- * TI SLOA263A map) is binding:
+ * The "Sound enhancement" row of the quick panel: Harman Kardon / DTS Virtual:X (stock values),
+ * plus the sound-mode list and the boot safety check, by the decoded TAS5805M tables of the stock:
  *
- *  - The v6.3 "Z9X" profile is removed. It left the amp on its INIT table only, and INIT is the
+ *  - No profile leaves the amp on its INIT table alone: INIT is the
  *    thinnest speaker table (4th-order high-pass at 110-115 Hz; 13-15 dB less than Harman MOVIE at
  *    80-100 Hz). Harman MOVIE is the bassiest protected table and the default here.
  *  - Sound modes = the 61 values with a real G0082 *_5805 table: 1 Movie (movie_5805), 2 Music,
- *    12 Sports (sport_5805), 4 Karaoke (ktv_5805), and v6.4 AI (3) first, as stock: the vendor AUTO
+ *    12 Sports (sport_5805), 4 Karaoke (ktv_5805), and AI (3) first, as stock: the vendor AUTO
  *    path over those 4 tables, with the sub-mode per foreground app from audio.AiSoundEngine
- *    (63 + xgimi.pkg.effect.mod; v6.3.x hid it because nothing chose the sub-mode, so it was always
+ *    (63 + xgimi.pkg.effect.mod; without one it would always be
  *    Movie). Standard (20) is "TI58XX mode err" (nothing written; after a reboot the amp keeps INIT
  *    only). Never sent: 61 = 5, 6, 7, 8, 10, 11, 13, 14, 15, 16, 20, 50-53, 194, 200; 39; the
  *    persist.vendor.xgimi.amptest hook. 61(3) on a user action only.
@@ -40,21 +39,21 @@ import org.lumen.projector.hal.SoundProcess;
  *
  * Boot safety ({@link #bootCheckOnce}): once per process after the boot handshake (and before the
  * first 59 report), 62 is read; when it is 20 or any value that is not one of the 5 modes above,
- * 61(1) Movie is sent (3 = AI is valid since v6.4: the vendor restores AUTO itself). That fixes this unit's current DB (mode 20 from the v6.3 Z9X sequence), which would load the
+ * 61(1) Movie is sent (3 = AI is valid, the vendor restores AUTO itself). The first releases left mode 20 in the vendor's DB, which loads the
  * INIT table only at the next boot or wake.
  *
  * Volume levelling (41/42): the stock default is off (this unit's DB read enable:0 before our app
  * ever sent 42; volume_balance_enable is not in CustomerEnvTbl). A sound-enhancement choice sends
  * 42(false) only while 41 reads true (42 mutes the amp ~750 ms on the speaker path).
  *
- * v6.4 equalizer: every 27 / 44 here is followed by audio.GmpfPeq.afterVendorCall (the vendor's
+ * Equalizer: every 27 / 44 here is followed by audio.GmpfPeq.afterVendorCall (the vendor's
  * setAdvSnd turns the SoC PEQ off on a process change); that forced apply also covers a 61 sent by
  * ensureMode in the same task.
  *
  * All HAL work runs on the "lumen-hal" thread; setters on a user action, except the boot check.
  */
 public final class SoundProfiles {
-    /** Lumen OS 1.0.4: the user turned volume leveling on (Sound page); a profile choice then keeps it. */
+    /** The user turned volume leveling on (Sound page); a profile choice then keeps it. */
     static final String KEY_VOLUME_LEVELING = "volume_leveling";
     private static final String TAG = "LumenSound";
 
@@ -153,7 +152,7 @@ public final class SoundProfiles {
      */
     static SoundResult apply(Context app, GmpfClient g, SoundProfile p) throws Exception {
         // 41/42: back to the stock default "off" only when it is on and the user did not turn it on
-        // (Lumen OS 1.0.4: the Sound page's Volume leveling switch, KEY_VOLUME_LEVELING).
+        // (the Sound page's Volume leveling switch, KEY_VOLUME_LEVELING).
         Boolean vb = null;
         try { vb = g.getVolumeBalance(); } catch (Throwable t) { Log.w(TAG, "41: " + t); }
         boolean userOn = app != null && app.getSharedPreferences(QuickPanel.PREFS, android.content.Context.MODE_PRIVATE)
@@ -166,7 +165,7 @@ public final class SoundProfiles {
                 ? SoundProcess.DTS_VIRTUAL_X : SoundProcess.HARMAN;
         boolean ok = g.setSoundEnhancement(proc);                                  // 44(false), 27(2|5)
         ensureMode(app, g);
-        // v6.4: the process change ran setAdvSnd (SoC PEQ off); the EQ of the mode is re-applied in AMP
+        // The process change ran setAdvSnd (SoC PEQ off); the EQ of the mode is re-applied in AMP
         // mode, nothing is sent in DTS (the vendor's own DTS bands live there).
         org.lumen.projector.audio.GmpfPeq.afterVendorCall(g, "27(" + proc.wire + ")");
         Integer process = null;

@@ -13,8 +13,8 @@ import java.util.Set;
  * and which one is active is the one shared list of every projector, lumen-system ScreensaverShow (also the menu's
  * settings.screensaver_show row); the one-shot default stays here.
  *
- * The default is Lumen Home's Gallery (2026-12-07: random photos by itself, nothing to choose: landscapes from
- * the internet, the saved Photos and a plugged-in USB stick; before it the living sky, Lumen OS 1.0.1). Projectors
+ * The default is Lumen Home's Gallery (random photos by itself, nothing to choose: landscapes from
+ * the internet, the saved Photos and a plugged-in USB stick). Projectors
  * upgraded over the air keep what an earlier image chose in Settings.Secure screensaver_components (the sky, the 1.0
  * clock, an Android TV default). Only those values, or none at all, are replaced (once, marker dream_defaults_v3);
  * anything else is the user's choice and stays. A pick of the sky or the clock looks the same as an earlier default and
@@ -28,7 +28,7 @@ final class DreamDefaults {
     static final String SKY = ScreensaverShow.dream(ScreensaverShow.SKY, APP);
     static final String CLOCK = ScreensaverShow.dream(ScreensaverShow.CLOCK, APP);
     static final String IDLE = "org.lumen.projector/org.lumen.projector.dream.StandbyIdleDream";
-    /** Lumen Home's Gallery screensaver: the default (2026-12-07). */
+    /** Lumen Home's Gallery screensaver: the default. */
     static final String GALLERY = ScreensaverShow.dream(ScreensaverShow.GALLERY, APP);
     /** Lumen Home's Photos screensaver (1.1): only ever the user's choice, never a default. */
     static final String PHOTOS = ScreensaverShow.dream(ScreensaverShow.PHOTOS, APP);

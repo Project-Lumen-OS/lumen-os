@@ -13,9 +13,9 @@ import java.io.File;
 import java.io.FileReader;
 
 /**
- * MODULE "power" (Lumen OS 1.0): may the SoC enter real STR (suspend to RAM) right now?
+ * May the SoC enter real STR (suspend to RAM) right now?
  *
- * Lumen OS 1.0 (VERIFIED on the device 2026-10-06): real STR works. A short POWER press, the sleep timer,
+ * A short POWER press, the sleep timer,
  * the power menu's Sleep and the idle timeout switch the lamp off at once and then put Android to sleep,
  * which suspends at once (no quick-wake window, no power-off after a window). The PM51 wake sources
  * are set at boot by init (devices/g0082/image/v1/lumen_power.rc); a remote key wakes, the vendor power HAL injects
@@ -25,7 +25,7 @@ import java.io.FileReader;
  * standby (display on, lamp off: StandbyController) or, after a foreign sleep, display off with a
  * partial wakelock; nothing resets:
  * <ol>
- * <li>{@value #PROP_ALLOW_STR}=0: the kill switch, v6.5 behaviour (lamp-only standby, then the real
+ * <li>{@value #PROP_ALLOW_STR}=0: the kill switch (lamp-only standby, then the real
  *     power-off after the standby window). Default (unset / 1): STR.</li>
  * <li>an update is at work ({@link UpdateBusy}: update_engine needs the CPU).</li>
  * <li>the updated system slot is not confirmed yet (first {@value #OTA_UNMARKED_MAX_MS} ms after boot
@@ -33,7 +33,7 @@ import java.io.FileReader;
  *     on probation; the health gate needs about 90 s of running system to mark it). Every
  *     other value (none, marked, merging = marked slot with a snapshot merge still running, rollback,
  *     rolledback = back on the old, confirmed slot) is a confirmed slot.</li>
- * <li>a USB host is connected (ROOT CAUSE of every self-reboot on 2026-10-06: with adb of a computer on
+ * <li>a USB host is connected (with adb of a computer on
  *     the cable, the USB device controller keeps a clock on, PM51 logs "can not power down because clk
  *     is enable" and resets the chip 20 s later, boot_reason 0xF1): the UDC state is "configured", or
  *     the sticky USB_STATE says configured, or it says connected while the USB config contains adb.</li>
@@ -70,7 +70,7 @@ public final class StrGate {
 
     private StrGate() {}
 
-    /** Kill switch: only an explicit 0 disables STR (Lumen OS 1.0 default: allowed). */
+    /** Kill switch: only an explicit 0 disables STR (default: allowed). */
     public static boolean allowStr() {
         return !"0".equals(SystemProperties.get(PROP_ALLOW_STR, ""));
     }

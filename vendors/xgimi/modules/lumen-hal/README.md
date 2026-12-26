@@ -1,8 +1,7 @@
 # lumen-hal
 
 The one raw Binder path from a Lumen app to XGIMI's stable AIDL vendor services (`xgimi.hardware.gmpf.I*Manager/default`,
-format aidl): `AidlTransport` and the paced call log `HalLog`. Taken on 2026-11-10 from the two transports of
-`vendors/xgimi/apps/eyeguard` and the MT9681 adapter `vendors/xgimi/hal/mt9681-aidl` (`Gmpf`), whose transport parts were the same code.
+format aidl): `AidlTransport` and the paced call log `HalLog`.
 
 - An app subclasses `AidlTransport<GmpfCall>` once (its `Gmpf`). Two top-level enums of the app go with it:
   `GmpfIface implements AidlTransport.Service` names the interfaces, `GmpfCall implements AidlTransport.Method` is its
@@ -21,8 +20,7 @@ format aidl): `AidlTransport` and the paced call log `HalLog`. Taken on 2026-11-
 - `./gradlew :image-plan:appRules` checks the app with this transport on the sources and `dexRules` on
   the dex (one transact site, here; the allow list in the app).
 
-Consumers: LumenEyeGuard (8 calls), LumenProjector (the menu) and the HB projector app (aidl-gmpf `AidlWire`, since
-2026-11-25: the HB rules as the family hooks `replyError` (ReplyException for a delivered failure), `closesOnFailedGuard`,
+Consumers: LumenEyeGuard (8 calls), LumenProjector (the menu) and the HB projector app (aidl-gmpf `AidlWire`: the HB rules as the family hooks `replyError` (ReplyException for a delivered failure), `closesOnFailedGuard`,
 `watchesDeath` / `vendorDied`, the stable parcelables of its calls through `proxyCall` with `Out` / `In`, the callbacks
 it registers at every connect through `sendCallback`). LumenEyeGuard has a `replyError` of its own too, so that its boot handshake tells a call that has arrived
 from one that was lost.

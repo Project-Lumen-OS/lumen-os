@@ -17,7 +17,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Audio device callbacks only while the audio policy answers (Z9X trial on stock, 2026-11-11).
+ * Audio device callbacks only while the audio policy answers (Z9X trial on stock).
  *
  * Seen live: in a trial on a stock unit there is no lumen_blobs partition (sys.lumen.blobs=missing; the user's own
  * audio files are copied only by the real install), so the vendor audio policy file keeps XGIMI's enums, audioserver

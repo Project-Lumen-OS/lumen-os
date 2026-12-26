@@ -25,9 +25,9 @@ public final class DreamDefaultsOnce {
     private static final String K_DELAY_STOCK = "hb_delay_stock_v1";
 
     private static final String K_DEFAULTS = "dream_defaults_v1";
-    /** Lumen OS 1.0.1: the living sky as the screensaver default, once (also on upgraded projectors). */
+    /** The living sky as the screensaver default, once (also on upgraded projectors). */
     private static final String K_DEFAULTS_V2 = "dream_defaults_v2";
-    /** The Gallery as the screensaver default, once (2026-12-07; the sky is an earlier default now). */
+    /** The Gallery as the screensaver default, once (the sky is an earlier default now). */
     private static final String K_DEFAULTS_V3 = "dream_defaults_v3";
     /** IdleOwner's saved choice (its private K_SAVED, same prefs file): what "screensaver on" brings back. */
     private static final String K_IDLE_SAVED = "dream_saved_components";

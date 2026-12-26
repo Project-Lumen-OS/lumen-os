@@ -19,7 +19,7 @@ import org.lumen.projector.ui.Panel;
 import org.lumen.ui.theme.Theme;
 
 /**
- * Play 6 ambient light (stock analysis of the stock v1.7.116 path, design notes "P3 stock features").
+ * The ambient light of the Play 6, as the stock v1.7.116 has it.
  *
  * What stock does on the G0058: the stand has NO separate atmosphere LED (system.ini has no atmosLightCfgPath, so
  * the vendor library creates no AtmosLightControl; lamplight.ini is the single MCU status LED). The "ambient speaker" light
@@ -32,10 +32,8 @@ import org.lumen.ui.theme.Theme;
  * made by stock on the Play 6, and none is made here (the setters reach a NULL device on the G0058; status 4 is
  * a factory state).
  *
- * Lumen opens it from the quick panel (Ambient light page) instead of the closing of the device (that trigger is
- * the vendor music-player event, IGmpf 227, not reviewed: see design notes). The same Global key and values are used,
- * so a choice survives the way stock keeps it. Differences: "none" is not offered here (the Bluetooth speaker
- * mode has its own "light off"); the music pulse follows a fixed beat while media plays (AudioManager.isMusicActive,
+ * Lumen opens it from the quick panel and when the projector is closed (speaker/Lid). The same Global key and values are used,
+ * so a choice survives the way stock keeps it. Differences: the music pulse follows a fixed beat while media plays (AudioManager.isMusicActive,
  * no RECORD_AUDIO for a Visualizer); the night light use: an optional lower projector brightness while the light
  * shows (IGmpf 176, only ever lower than the level read with 177 before, so the vendor's battery power saving is
  * never turned off by it), the level read back and restored at the end only while it is still ours (a marker
@@ -43,7 +41,7 @@ import org.lumen.ui.theme.Theme;
  *
  * The choice is kept by {@link AmbientChoice}, the light itself is drawn by {@link AmbientView}; this is their window.
  *
- * HAL: IGmpf 177 read, 176(1..10) write, both existing Play6Gmpf methods, on p6-hal. Log tag P6Ambient.
+ * HAL: IGmpf 177 read, 176(1..10) write, both existing Play6Gmpf methods, on p6-hal.
  */
 public final class AmbientLight extends Panel {
     static final String TAG = "LumenAmbient";
@@ -117,7 +115,7 @@ public final class AmbientLight extends Panel {
     private static volatile boolean sHeldBySpeaker;
 
     /**
-     * Lumen 1.0.6, one "Ambient speaker" mode (stock parity, 2026-10-24): the speaker mode's ambient light uses
+     * One "Ambient speaker" mode (stock parity): the speaker mode's ambient light uses
      * the same brightness choice as this window. On: 176 to the chosen level when lower (marker first, as here); off:
      * the level back when this window is not open either.
      */
@@ -196,7 +194,7 @@ public final class AmbientLight extends Panel {
         }
     }
 
-    /** BACK closes the light, except while the projector is closed (2026-10-24): then only opening it does. */
+    /** BACK closes the light, except while the projector is closed: then only opening it does. */
     @Override
     protected boolean onBack() {
         if (org.lumen.projector.speaker.Lid.isClosed()) {

@@ -22,7 +22,7 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 
 /**
- * MODULE "power": the projector's own "off": the lamp off at once, then real STR (VERIFIED on the device 2026-10-06).
+ * The projector's own "off": the lamp off at once, then real STR.
  *
  * A short POWER press (BT / IR / keypad STB_POWER after the fade), the sleep timer, the power menu's Sleep, the idle timeout (blank idle
  * dream) and the screensaver's "turn off after" all call {@link #enter}: the lamp goes off at once (LampControl: motor stop, 196 ->

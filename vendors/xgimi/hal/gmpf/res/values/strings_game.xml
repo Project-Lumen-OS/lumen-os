@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Module "game" strings (v6.2). English base; translations go to
+<!-- The game mode. English base; translations go to
      values-<lang>/strings_game.xml. Prefix every name with "game_". -->
 <resources>
 

@@ -19,7 +19,7 @@ public final class HdmiEvents {
     private HdmiEvents() {}
 
     public static void onEvent(Context ctx, Intent intent) {
-        // v6.5: during the lamp-only standby an HDMI session is covered again, never a wake
+        // During the lamp-only standby an HDMI session is covered again, never a wake
         try {
             StandbyWatch.onHdmiEvent(intent.getIntExtra("port", -1),
                     intent.getBooleanExtra("active", false), intent.getStringExtra("reason"));

@@ -14,15 +14,12 @@ import org.lumen.projector.hal.Play6KstPoint;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Read-only HAL probe of the XGIMI Play 6 test builds (design notes section 5 step 11,
- * device test A5 / A6): only when ro.lumen.version starts with play6-t AND persist.lumen.p6.probe=1.
- * Once per process, after the first IGmpf connect (so after 307(17)): one log line (tag P6Probe) per
- * read-only getter of A5, then the live IGmpf2 hash chain next to the recorded one. Every call is a typed
+ * Read-only HAL probe of the XGIMI Play 6 test builds: only when ro.lumen.version starts with play6-t AND persist.lumen.p6.probe=1.
+ * Once per process, after the first IGmpf connect (so after 307(17)): one log line per
+ * read-only getter, then the live IGmpf2 hash chain next to the recorded one. Every call is a typed
  * getter of Play6Gmpf / Play6Gmpf2; nothing is written. 404 getAllFeatureList runs on the p6-long thread.
  *
- * The live IGmpf chain is not read: the HAL check allows the IBase getHashChain code only in Play6Gmpf2 (Note B
- * rule 2), so the IGmpf line shows the recorded value only (plan conflict noted in
- * the design notes).
+ * The live IGmpf chain is not read: only Play6Gmpf2 may send the IBase getHashChain code, so the IGmpf line shows the recorded value.
  *
  * Turn on: adb shell setprop persist.lumen.p6.probe 1; adb reboot. Turn off: setprop ... 0.
  */
@@ -30,8 +27,8 @@ public final class Probe {
     private static final String TAG = "LumenProbe";
     private static final String SWITCH = "persist.lumen.p6.probe";
     /**
-     * IGmpf hash recorded offline, the same on vendor v1.7.116 and v1.1.67 (stock analysis,
-     * plan 2.1); also Projector settings > Diagnostics.
+     * IGmpf hash recorded offline, the same on vendor v1.7.116 and v1.1.67 (stock analysis);
+     * also Projector settings > Diagnostics.
      */
     public static final String IGMPF_RECORDED = "ac4dd3bdeb689d0b403474cc775cd2ced3ad887b600291315b1e41d4b5fa84dc";
 

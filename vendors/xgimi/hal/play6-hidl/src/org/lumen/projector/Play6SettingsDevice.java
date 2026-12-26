@@ -18,7 +18,7 @@ import java.util.function.Consumer;
 
 /**
  * What the shared settings ask of the Play 6: the stock's power-on music, IGmpf 420 / 419 through its HIDL facade, and the
- * diagnostics of test builds only (ro.lumen.version play6-t..., stock analysis 6.4): the start gate,
+ * diagnostics of test builds only (ro.lumen.version play6-t...): the start gate,
  * IGmpf / IGmpf2 and the guard, the hash chains, 588, 402, 438, the battery raw values, the vendor power listener,
  * standby, HDMI and the 404 feature list on p6-long.
  */
@@ -98,7 +98,7 @@ public final class Play6SettingsDevice implements StockMelody.Vendor, DiagPanel.
                 .add(DiagnosticsText.appVersion(app)).toString();
     }
 
-    /** p6-hal: the read-only values of plan 1.1 and 3.4. */
+    /** p6-hal: the read-only values of the diagnostics. */
     private static String readOnHal(Play6Gmpf g, Play6Gmpf2 g2) {
         DiagnosticsText t = new DiagnosticsText()
                 .read("390 / 394 systemUIState / bootAnimState", () -> g.getSystemUiState() + " / " + g.getBootAnimState())

@@ -55,7 +55,7 @@ final class Play6Focus {
             Log.i(HAL_TAG, "autofocus ignored: a long call (keystone) runs or the focus motor moves");
             return Hal.REQ_BUSY;
         }
-        // ported from the Z9X 1.0.8 (parity focus item 10): the focus key closes the manual focus window first,
+        // as on the Z9X: the focus key closes the manual focus window first,
         // as stock FocusAdjust does; its exit then sends no manualFocus(2), which would interrupt the AF
         ManualFocusWindow.closeForAutofocus();
         Ui.toast(app, R.string.toast_af);
@@ -76,7 +76,7 @@ final class Play6Focus {
     }
 
     /**
-     * "Auto keystone now" (326 autoKst) on the p6-long thread (plan 1.3). User action only, main thread.
+     * "Auto keystone now" (326 autoKst) on the p6-long thread. User action only, main thread.
      * The busy flag is claimed here, so a second request while one is queued or running shows "Please
      * wait" instead of running again, and a manual focus move started after this point is refused by
      * MotorController. On p6-long: 390 == 1 and 394 == 2 right now (the vendor UI is up), then a confirmed
@@ -124,7 +124,7 @@ final class Play6Focus {
     }
 
     /**
-     * Smart autofocus (plan 1.2): one switch, the stock order of FocusRepository.setSmartAutoFocus: IGmpf2
+     * Smart autofocus: one switch, the stock order of FocusRepository.setSmartAutoFocus: IGmpf2
      * 64 setPowerOnAFUseDistance, then IGmpf 587 setAngTriggerAF. 587 is sent only when 64 was delivered
      * (the IGmpf2 guard is open). p6-hal only (inside a Task); the quick panel and Projector settings.
      */

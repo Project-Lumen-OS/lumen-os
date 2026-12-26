@@ -33,7 +33,7 @@ import java.util.List;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * MODULE "game" (v6.2): the "Play" cue. A minimal capsule at the bottom centre of the screen,
+ * The "Play" cue. A minimal capsule at the bottom centre of the screen,
  * about 1.5 s, shown once when Lumen starts the game mode for a console:
  *
  *   0-280 ms    capsule fades in, rises 24 px and scales 0.94 -> 1   PathInterpolator(0.2,0,0,1)

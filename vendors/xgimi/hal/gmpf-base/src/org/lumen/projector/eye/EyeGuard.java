@@ -65,7 +65,7 @@ import org.lumen.projector.ui.OverlayHost;
  * silhouette comes without its event, in a process that has just started and while the reader is dead.
  *
  * The vendor UI watchdog (114 / 115) is the family's (Family.eyeWatchdog: eye/EyeWatchdog on the HIDL gmpf
- * family). The Z9X HB and the Play 6 have none, its calls are banned there until their own review: if the process
+ * family). The Z9X HB and the Play 6 have none, its calls are banned there: if the process
  * dies while the mask is up, the light stays dimmed until the next 148(true) at lamp-on or the vendor's own 601.
  * Gate (Family.nuiReaderReady, sys.lumen.nui_fifo == ready, set by the lumen_nui_fifo service): 148, 152, 114
  * and 115 are sent only while the fifo reader is up, because without it they block a HAL thread
@@ -202,7 +202,7 @@ public final class EyeGuard {
     }
 
     /**
-     * v6.5 StandbyController (main thread): lamp-only standby started / ended. The display stays on in
+     * StandbyController (main thread): lamp-only standby started / ended. The display stays on in
      * standby, so there is no SCREEN_OFF: entering it is handled like one (mask removed without 148,
      * 148(true) at the next lamp-on if the mask was up), and {@link #interactive} reports false while
      * it lasts, so a 500 in standby raises no mask.

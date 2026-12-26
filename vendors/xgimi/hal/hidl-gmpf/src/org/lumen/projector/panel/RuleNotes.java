@@ -13,7 +13,7 @@ import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.ui.Notify;
 
 /**
- * Lumen OS 1.0.8 Z9X sweep: the note of each {@link RefusalReason} (our words, stock meaning). Stock has two 3D
+ * The note of each {@link RefusalReason} (our words, stock meaning). Stock has two 3D
  * texts: "turn off 3D and try again" (picture mode, colour temperature, Ultra 120, game, brightness) and "not
  * supported in 3D" (keystone family, aspect ratio, original frame rate); the caller says which one.
  */

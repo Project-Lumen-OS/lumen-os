@@ -16,11 +16,11 @@ import org.lumen.projector.hal.ReplyException;
 import java.util.List;
 
 /**
- * The vendor session of the three Play 6 cards that adjust the picture (design notes 1.3): the corners ({@link CornerPanel},
+ * The vendor session of the three Play 6 cards that adjust the picture: the corners ({@link CornerPanel},
  * stock KeyStoneWind), zoom and shift ({@link Play6Zoom}, stock ZoomDisplacementWind) and {@link RotatePanel} (stock RotateWind).
  * The stock windows bracket their work the same way, and so do we:
  *   open:  IGmpf2 125(1) setPushPullScreenState (stock GmSystemManager.setPushPullScreenState(1), first); when it
- *          is not delivered the card closes BEFORE any IGmpf write (plan 1.3);
+ *          is not delivered the card closes BEFORE any IGmpf write;
  *          586 real-time keystone, and only when it is on 573(2,false) (stock mAkStatus); the zoom card then
  *          121 zoomStart(0).
  *   close: the zoom card 120 zoomFinish(0); 573(2,true) only when this session paused it; IGmpf2 125(0).
@@ -128,7 +128,7 @@ public final class Play6AdjustSession {
     /**
      * HAL thread. 120 zoomFinish(0) then 121 zoomStart(0): a fresh zoom session (stock initZoom(stepChange = true)).
      * The zoom card runs it after a move: the vendor re-bases 116 to 0 on a move but keeps the 117 range of the
-     * session start, so the last steps back to the full picture were refused (2026-10-24, device test); a fresh
+     * session start, so the last steps back to the full picture were refused (device test); a fresh
      * session answers the true range.
      */
     static void zoomRestart(Context app, Play6Gmpf g, String who) throws Exception {

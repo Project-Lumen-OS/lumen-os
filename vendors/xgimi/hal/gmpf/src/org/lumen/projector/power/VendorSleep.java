@@ -9,7 +9,7 @@ import org.lumen.projector.Family;
 import org.lumen.projector.Hal;
 
 /**
- * MODULE "power": the vendor step of the stock STR sleep on the families of the one projector core (Z9X, Z9X HB,
+ * The vendor step of the stock STR sleep on the families of the one projector core (Z9X, Z9X HB,
  * RS 20), the rule in {@link StrPrepare}; the family adapter gives the calls (Family.strVendor, null = none). Sent once
  * per Android sleep, in the stock order where Lumen starts the sleep: before PowerManager.goToSleep and so before the
  * framework's CEC standby, ARC termination and {@code <Standby>} (the stock prepare runs inside goToSleep;

@@ -12,7 +12,7 @@ import org.lumen.projector.picture.PictureModes;
 /**
  * The HB rules of the shared gmpf calls: every gate is a row of the feature table (AidlFeatures, off wins), a call the
  * HB does not have throws NotOnHbException, the two stock dapengse EDID values, and an optical
- * zoom step only after a limit position read of 0 (hb-t6).
+ * zoom step only after a limit position read of 0.
  */
 final class HbRules implements GmpfRules {
     static final HbRules RULES = new HbRules();

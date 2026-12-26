@@ -9,7 +9,7 @@ import android.os.RemoteException;
  * the feature table AidlFeatures, NotOnHbException for what the HB does not have), and the HB calls of its own: the
  * handshake connect, the boot animation row A, newAutoKst with the stock modes, the 81-point keystone parcelable, the
  * temporary switch reset, the stock HB keystone reset and the HDMI parcelable (5, 9).
- * Every argument is fixed or range-checked before anything is sent; REVIEW rows of banned.tsv stay refused.
+ * Every argument is fixed or range-checked before anything is sent; the rows of banned.tsv stay refused.
  */
 public final class GmpfClient extends GmpfBase<GmpfCall> {
     public static final String IGMPF = "xgimi.hardware.gmpf.IGmpf";
@@ -17,8 +17,8 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
 
     private static final int BOOT_ANIM_STATE_RUNNING = 1;    // libbootanimation "set boot anim running to gmpf!"
     /**
-     * The only newAutoKst modes on the HB (allowed.tsv ProjectorFocusManager 53, 9.1): 9 newsettings autoKeystone,
-     * 10 KeyStoneWind, 11 the curtain re-fit, 12 the stock curtain align hint window (2026-10-30, hb-t7).
+     * The only newAutoKst modes on the HB (allowed.tsv ProjectorFocusManager 53): 9 newsettings autoKeystone,
+     * 10 KeyStoneWind, 11 the curtain re-fit, 12 the stock curtain align hint window.
      */
     static final int[] NEW_AUTO_KST_MODES = {9, 10, 11, 12};
     private static final int NEW_AUTO_KST_CURTAIN = 11;
@@ -54,7 +54,7 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
 
     // ------------------------------------------------------------------ keystone
     /**
-     * FOCUS 53 newAutoKst(mode) (2026-10-29, 9.1): only the stock modes of NEW_AUTO_KST_MODES; any other value is
+     * FOCUS 53 newAutoKst(mode): only the stock modes of NEW_AUTO_KST_MODES; any other value is
      * refused and nothing is sent. 11 and 12 need CURTAIN_FIT ON, 9 and 10 AUTO_KEYSTONE. May block: keystone thread only.
      */
     public byte newAutoKst(AutoKstMode m) throws RemoteException {
@@ -69,7 +69,7 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
     static int checkedAutoKstMode(AutoKstMode m) {
         if (m == null) throw new IllegalArgumentException("newAutoKst: no mode");
         for (int v : NEW_AUTO_KST_MODES) if (v == m.wire) return v;
-        throw new IllegalArgumentException("newAutoKst: mode " + m.wire + " is not 9, 10, 11 or 12 (9.1)");
+        throw new IllegalArgumentException("newAutoKst: mode " + m.wire + " is not 9, 10, 11 or 12");
     }
 
     /**
@@ -101,7 +101,7 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
     }
 
     /**
-     * hb-t5 keystone reset (9.7): the stock dapengse V3DisplayManager.setIChipReset body alone (not the stock
+     * Keystone reset: the stock dapengse V3DisplayManager.setIChipReset body alone (not the stock
      * correctKeystone(50), banned, and no 158). Refused in top-speed game mode (that has its own path). Returns the 84
      * mode. HAL thread.
      */
@@ -114,7 +114,7 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
         return chipReset();
     }
 
-    // ------------------------------------------------------------------ optical zoom limit position (hb-t6)
+    // ------------------------------------------------------------------ optical zoom limit position
     /** DISPLAY 190 GetCurrentZoomLimitStep -> {ret, limit, digital}: on the HB next to the other zoom calls. */
     public int[] getZoomLimitStep() throws RemoteException { return readZoomLimitStep(); }
 

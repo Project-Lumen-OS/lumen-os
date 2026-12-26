@@ -219,7 +219,7 @@ public final class Family {
 
     /** The picture is then smaller than the panel, so the other page can move it (141). */
     public static final boolean ZOOM_SHIFT = true;
-    /** A lens whose read-back jumps more than one place ends the session (zoom audit F4). */
+    /** A lens whose read-back jumps more than one place ends the session. */
     public static final boolean ZOOM_JUMP_STOP = true;
     /** A place at the end that the lens refuses stays on the dial. */
     public static final boolean ZOOM_END_SHRINK = false;

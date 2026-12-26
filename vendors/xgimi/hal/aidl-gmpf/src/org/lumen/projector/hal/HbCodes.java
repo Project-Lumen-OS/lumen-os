@@ -8,7 +8,7 @@ import org.lumen.hal.gmpf.GmpfCodes;
 /**
  * The HB codes of the shared gmpf calls: the allow-list Calls (GmpfCall) of both clients, one connection state. The
  * shared calls without a row are not on the HB (support_3D=0, no Harman / DTS:X, no volume levelling, no Ultra 120 Hz,
- * no super resolution, AI contrast or original frame rate, the REVIEW rows of banned.tsv): they throw NotOnHbException
+ * no super resolution, AI contrast or original frame rate, the rows of banned.tsv): they throw NotOnHbException
  * and send nothing.
  */
 final class HbCodes {

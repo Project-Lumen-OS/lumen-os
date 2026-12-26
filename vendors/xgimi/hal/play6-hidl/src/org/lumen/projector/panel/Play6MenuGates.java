@@ -21,11 +21,9 @@ import java.util.Set;
 
 /**
  * Play 6 (dragon_healthy): the plain-Java rules of the Play 6 adapter of the shared projector menu
- * (apps/core/lumen-menu, profile devices/g0058/menu.json, facts
- * the design notes). No Android and no HAL here, so host tests (test/menu) check every
- * table and gate: the profile's option tokens to the Play 6 HIDL wire values (IGmpf / IGmpf2 by name, codes of
- * the design notes), which values the menu may show in the current picture mode and input (the
- * stock dayao tree rules the old Play 6 panel kept), and which screens a device screen returns to.
+ * (apps/core/lumen-menu, profile devices/g0058/menu.json). No Android and no HAL here, so host tests (test/menu) check every
+ * table and gate: the profile's option tokens to the Play 6 HIDL wire values (IGmpf / IGmpf2 by name), which values the menu may show in the current picture mode and input (the
+ * rules of the stock dayao tree), and which screens a device screen returns to.
  *
  * Lumen rule on the Play 6: a row the current mode or input does not have is never shown (MenuState.hide, never a
  * disabled row, never a value of another mode), a row whose getter failed neither, and a write to it is refused
