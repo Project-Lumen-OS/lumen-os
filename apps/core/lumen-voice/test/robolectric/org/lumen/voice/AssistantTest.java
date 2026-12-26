@@ -8,9 +8,17 @@ import static org.robolectric.Shadows.shadowOf;
 import android.Manifest;
 import android.app.Application;
 import android.content.ComponentName;
+import android.content.ContentProvider;
+import android.content.ContentValues;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
+import android.content.pm.ActivityInfo;
+import android.content.pm.ApplicationInfo;
+import android.content.pm.PackageManager;
+import android.content.pm.ProviderInfo;
+import android.database.Cursor;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Looper;
 import android.os.PowerManager;
@@ -40,12 +48,16 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.GeneralChoices;
+import org.lumen.parental.ParentalClient;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.testkit.NamedResources;
+import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowContentResolver;
+import org.robolectric.shadows.ShadowPackageManager;
 import org.robolectric.shadows.ShadowSpeechRecognizer;
 
 /**
@@ -106,6 +118,7 @@ public final class AssistantTest {
         NamedResources.use(R.class);
         app = RuntimeEnvironment.getApplication();
         shadowOf(app).grantPermissions(Manifest.permission.RECORD_AUDIO);
+        Assistant.door = Runnable::run;
         Assistant.install(app, host);
     }
 
@@ -256,6 +269,95 @@ public final class AssistantTest {
         say("настройки");
         assertThat(done).containsExactly("keystone", "menu sound", "menu null").inOrder();
         assertThat(windows).isEmpty();               // the menu is on screen now
+    }
+
+    /** Lumen Home with the child lock. */
+    public static final class Home extends ContentProvider {
+        /** Whether it answers, and whether the password screen is up then. */
+        static boolean answers, asks;
+        /** Null before the assistant has come to the door. */
+        static Intent then;
+
+        @Override public Bundle call(String method, String app, Bundle in) {
+            assertThat(method + " " + app).isEqualTo("start " + FILMS);
+            then = in.getParcelable(ParentalClient.THEN, Intent.class);
+            Bundle b = new Bundle();
+            b.putBoolean(ParentalClient.OK, answers);
+            b.putBoolean(ParentalClient.ASKED, asks);
+            return b;
+        }
+
+        @Override public boolean onCreate() { return true; }
+        @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
+        @Override public String getType(Uri u) { return null; }
+        @Override public Uri insert(Uri u, ContentValues v) { return null; }
+        @Override public int delete(Uri u, String s, String[] a) { return 0; }
+        @Override public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }
+    }
+
+    private static final String FILMS = "org.example.films";
+
+    private void films() {
+        ShadowPackageManager pm = shadowOf(app.getPackageManager());
+        ActivityInfo a = new ActivityInfo();
+        a.packageName = FILMS;
+        a.name = FILMS + ".Main";
+        a.nonLocalizedLabel = "Films";
+        a.applicationInfo = new ApplicationInfo();
+        a.applicationInfo.packageName = FILMS;
+        pm.addOrUpdateActivity(a);
+        IntentFilter f = new IntentFilter(Intent.ACTION_MAIN);
+        f.addCategory(Intent.CATEGORY_LAUNCHER);
+        f.addCategory(Intent.CATEGORY_DEFAULT);
+        try {
+            pm.addIntentFilterForActivity(new ComponentName(FILMS, a.name), f);
+        } catch (PackageManager.NameNotFoundException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private void home(boolean answers, boolean asks) {
+        Home.answers = answers;
+        Home.asks = asks;
+        Home.then = null;
+        ProviderInfo p = new ProviderInfo();
+        p.packageName = app.getPackageName();
+        p.name = Home.class.getName();
+        p.authority = ParentalClient.AUTHORITY;
+        p.applicationInfo = new ApplicationInfo();
+        p.applicationInfo.packageName = p.packageName;
+        shadowOf(app.getPackageManager()).addOrUpdateProvider(p);
+        ShadowContentResolver.registerProviderInternal(ParentalClient.AUTHORITY, Robolectric.setupContentProvider(Home.class, ParentalClient.AUTHORITY));
+    }
+
+    /** A child that asks the projector for an app gets the password screen, as with its tile in Lumen Home. */
+    @Test
+    public void anAppIsOpenedThroughTheChildLock() {
+        installed(GOOGLE);
+        films();
+        say("открой Films");
+        idle(0);
+        assertWithMessage("an image without the lock").that(shadowOf(app).getNextStartedActivity().getComponent().getPackageName()).isEqualTo(FILMS);
+        home(true, false);
+        say("открой Films");
+        idle(0);
+        assertThat(shadowOf(app).getNextStartedActivity().getComponent().getPackageName()).isEqualTo(FILMS);
+        home(true, true);
+        say("открой Films");
+        idle(0);
+        assertWithMessage("the password screen starts it").that(shadowOf(app).getNextStartedActivity()).isNull();
+        assertThat(Home.then.getComponent().getPackageName()).isEqualTo(FILMS);
+        assertThat(windows).isEmpty();
+        home(false, false);
+        say("открой Films");
+        idle(0);
+        assertWithMessage("nobody knows whether it may").that(shadowOf(app).getNextStartedActivity()).isNull();
+        assertThat(windows).hasSize(1);
+        home(true, false);
+        say("открой Films");
+        covered = true;                              // the eye protection comes while Lumen Home is asked
+        idle(0);
+        assertThat(shadowOf(app).getNextStartedActivity()).isNull();
     }
 
     @Test

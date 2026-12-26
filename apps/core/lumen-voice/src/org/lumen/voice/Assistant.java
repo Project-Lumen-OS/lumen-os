@@ -18,6 +18,8 @@ import android.view.KeyEvent;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
+import org.lumen.parental.Door;
+import org.lumen.parental.ParentalClient;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.VoiceRows;
@@ -29,6 +31,8 @@ import java.util.Date;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 /**
  * The voice assistant: it listens while the mic key is held and shows it on the screen.
@@ -61,6 +65,8 @@ public final class Assistant {
     /** What was heard (shown small above the answer). */
     private static String sHeard;
     private static final Runnable HIDE = Assistant::hide;
+    /** Lumen Home answers for the child lock, so the main thread does not wait for it. */
+    static Executor door = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-voice-door"));
 
     private Assistant() {}
 
@@ -170,11 +176,9 @@ public final class Assistant {
             switch (cmd.kind) {
                 case OPEN_APP: {
                     AppMatcher.App a = AppMatcher.match(cmd.arg, apps(c));
-                    if (a != null && launch(c, a.pkg)) {
-                        say(text(R.string.lumen_voice_opening, a.label), loc);
-                    } else if (cmd.n == 1 || a == null) {
-                        search(c, cmd.arg, loc);
-                    }
+                    Intent start = a == null ? null : launcher(c, a.pkg);
+                    if (start != null) open(c, a.pkg, start, text(R.string.lumen_voice_opening, a.label), loc);
+                    else if (cmd.n == 1 || a == null) search(c, cmd.arg, loc);
                     break;
                 }
                 case VOLUME_UP: case VOLUME_DOWN: {
@@ -195,7 +199,7 @@ public final class Assistant {
                     AudioManager am = c.getSystemService(AudioManager.class);
                     am.adjustStreamVolume(AudioManager.STREAM_MUSIC, cmd.kind == CommandKind.MUTE
                             ? AudioManager.ADJUST_MUTE : AudioManager.ADJUST_UNMUTE, AudioManager.FLAG_SHOW_UI);
-                    show(text(cmd.kind == CommandKind.MUTE ? R.string.lumen_voice_muted : R.string.lumen_voice_unmuted));
+                    show(text(am.isStreamMute(AudioManager.STREAM_MUSIC) ? R.string.lumen_voice_muted : R.string.lumen_voice_unmuted));
                     break;
                 }
                 case PAUSE: media(c, KeyEvent.KEYCODE_MEDIA_PAUSE); show(text(R.string.lumen_voice_paused)); break;
@@ -266,14 +270,40 @@ public final class Assistant {
         return out;
     }
 
-    private static boolean launch(Context c, String pkg) {
+    /** The TV entry of an app first, then the normal one; null when it has none. */
+    private static Intent launcher(Context c, String pkg) {
         PackageManager pm = c.getPackageManager();
         Intent i = pm.getLeanbackLaunchIntentForPackage(pkg);
-        if (i == null) i = pm.getLaunchIntentForPackage(pkg);
-        if (i == null) return false;
-        Ui.wakeFromDream(c);
-        c.startActivity(i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-        return true;
+        return i != null ? i : pm.getLaunchIntentForPackage(pkg);
+    }
+
+    /** Starts {@code i} of the app {@code pkg} once the child lock lets it, and says {@code opening} then. */
+    private static void open(Context c, String pkg, Intent i, String opening, Locale loc) {
+        i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
+        door.execute(() -> {
+            Door answer = ParentalClient.door(c, pkg, i);
+            Ui.main().post(() -> open(c, answer, i, opening, loc));
+        });
+    }
+
+    private static void open(Context c, Door answer, Intent i, String opening, Locale loc) {
+        Log.i(TAG, "the child lock says " + answer);
+        if (sHost.covered(sApp) || answer == Door.ASKED) {            // the eye protection, or the password screen, which starts it
+            hideNow();
+            return;
+        }
+        if (answer == Door.UNKNOWN) {
+            reply(text(R.string.lumen_try_again), false, 1800);
+            return;
+        }
+        try {
+            Ui.wakeFromDream(c);
+            c.startActivity(i);
+            say(opening, loc);
+        } catch (RuntimeException e) {
+            Log.w(TAG, "open: " + e);
+            reply(text(R.string.lumen_voice_failed), false, 1800);
+        }
     }
 
     private static void search(Context c, String q, Locale loc) {
@@ -285,20 +315,13 @@ public final class Assistant {
     }
 
     private static void youtube(Context c, String q, Locale loc) {
-        Intent i = new Intent(Intent.ACTION_SEARCH).setPackage(YT_PKG).putExtra(SearchManager.QUERY, q)
-                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-        try {
-            c.startActivity(i);
-        } catch (Throwable t) {
-            try {
-                c.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query="
-                        + Uri.encode(q))).setPackage(YT_PKG).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));
-            } catch (Throwable t2) {
-                search(c, q, loc);
-                return;
-            }
+        PackageManager pm = c.getPackageManager();
+        Intent i = new Intent(Intent.ACTION_SEARCH).setPackage(YT_PKG).putExtra(SearchManager.QUERY, q);
+        if (i.resolveActivity(pm) == null) {
+            i = new Intent(Intent.ACTION_VIEW, Uri.parse("https://www.youtube.com/results?search_query=" + Uri.encode(q))).setPackage(YT_PKG);
         }
-        say(text(R.string.lumen_voice_youtube, q), loc);
+        if (i.resolveActivity(pm) == null) search(c, q, loc);
+        else open(c, YT_PKG, i, text(R.string.lumen_voice_youtube, q), loc);
     }
 
     // ================================================================== overlay
