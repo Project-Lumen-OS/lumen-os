@@ -16,8 +16,8 @@ import org.lumen.sign.QuestionKind
 
 /** What stands behind the steps of the queue: the parts of this project, for the checkout [root] and the real GitHub. */
 class Works(private val root: Path, private val models: Models, private val wave: Wave, private val certificates: Certificates, private val hub: GitHub, private val signatures: Signatures,
-    private val files: ReleaseFiles = ReleaseFiles(root, models, wave, certificates, hub::file), private val store: (String) -> List<String> = { StoreGate(root).lacks(it) },
-    private val field: FieldUpdates = FieldUpdates()) : Work {
+    private val files: ReleaseFiles = ReleaseFiles(root, models, wave, certificates, hub::file), private val field: FieldUpdates = FieldUpdates(),
+    private val store: (String) -> List<String> = { StoreGate(root).lacks(it) }) : Work {
     override fun finished(facts: ReleaseFacts, image: Path, say: (String) -> Unit): String = files.finished(facts, image, say)
 
     override fun notes(facts: ReleaseFacts, to: Path, say: (String) -> Unit) {
