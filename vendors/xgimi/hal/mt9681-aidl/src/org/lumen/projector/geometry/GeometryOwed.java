@@ -68,6 +68,9 @@ public final class GeometryOwed {
         owe(key);
     }
 
+    /** It is on and paused, by a page or by the angles, also of a dead process: the vendor answers that it is off then. */
+    public static boolean moveAkPaused() { return owed(MOVE_AK) || owed(ANGLES_AK); }
+
     /** The close of a page or of the angles. While the other one is open it still needs the pause; else this pays what is left of it too. */
     public static void resumeMoveAk(String key, OwedCalls.Call resume) throws Exception {
         PAUSES.remove(key);

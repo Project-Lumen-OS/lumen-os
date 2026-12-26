@@ -59,7 +59,7 @@ public final class GeometrySession {
         keyed = false;
         GeometryOwed.owe(GeometryOwed.SCREEN);
         h.pushPullScreenState(1);
-        akPaused = h.moveAk();
+        akPaused = GeometryOwed.moveAkPaused() || h.moveAk();
         if (akPaused) {
             GeometryOwed.pauseMoveAk(GeometryOwed.MOVE_AK);
             h.moveAkTriggerSet(false);

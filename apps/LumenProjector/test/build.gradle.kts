@@ -3,7 +3,7 @@
 //   test             JUnit 5 + Truth: geometry (parts geometry, corners, zoom): the rules of keystone, zoom and motors; CornerSessionTest: the four corners against
 //                    a projector that refuses, loses or changes them; ZoomSessionTest, ZoomStepsTest: the same for the zoom, with and without
 //                    its screen; AcceptedLineTest: the corners that a vendor took; ZoomDialTest, LensSpotTest: the numbers on the ring of
-//                    the zoom, and where the picture stands
+//                    the zoom, and where the picture stands; LevelAnglesTest: when the level angles are read
 //                    StereoRunTest: 3D from the pick to the end of its video
 //                    AkPatternSpecTest: the unit of the corners that the vendor reports for the auto keystone pattern; AkStepsTest, AkBoardsTest:
 //                    its steps and its boards; AfAfterTest, AfTipsTest: what follows the autofocus, and the tip of a slow one
@@ -56,7 +56,7 @@ val plain = modules.map { it.resolve("src") }.filter { it.isDirectory }
 val app = lumen.projector.map { it.resolve("src") }.filter { it.isDirectory }
 
 lumen.classes("main", app + plain,
-    *listOf("CornerSession", "GeometryOwner", "HeldMotor", "LensSpot", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
+    *listOf("CornerSession", "GeometryOwner", "HeldMotor", "LensSpot", "LevelAngles", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
     "org/lumen/projector/home/TileAction.java", "org/lumen/projector/panel/ZoomDial.java", "org/lumen/projector/ui/LayerSet.java", "org/lumen/projector/display/StereoRun.java",
     *listOf("AfAfter", "AfTips", "ak/AkBoards", "ak/AkPatternSpec", "ak/AkRun", "ak/AkSteps", "cec/EarcRules", "power/StrPrepare",
         "video/VideoFormatRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
@@ -79,7 +79,7 @@ lumen.classes("main", app + lumen.gsi.resolve("vendors/xgimi/hal/hidl-gmpf/src")
 lumen.classes("main", listOf(lumen.gsi.resolve("vendors/xgimi/hal/gmpf-base/src")), "org/lumen/projector/eye/EyeRequest.java")
 
 // the picture modes and the menu rules of the gmpf families
-lumen.classes("main", app + listOf("gmpf", "hidl-gmpf", "aidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
+lumen.classes("main", app + listOf("gmpf", "gmpf-base", "hidl-gmpf", "aidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
     "org/lumen/projector/ak/StockPattern.java", "org/lumen/projector/panel/HidlStock.java", "org/lumen/projector/panel/AidlStock.java", "org/lumen/projector/panel/Play6MenuGates.java",
     "org/lumen/menu/ElderColorRule.java", "org/lumen/aipq/DynamicBlack.java")
 

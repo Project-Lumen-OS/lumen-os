@@ -13,6 +13,7 @@ GameHold	onTick	370	77	Replaced integer addition with subtraction	only the remai
 GameKeep	lambda$again$2	51	18	Replaced integer addition with subtraction	the number is only compared with an older one: counted down it is another one just as well
 GamePicture$Latency	read	75	14	changed conditional boundary	an answer of exactly as many as there are levels is no level, and restore() asks only whether the answer is the level that is off, which is one of the levels: no, either way
 GameSession	lambda$shown$1	75	12	Replaced integer addition with subtraction	the number is only compared with an older one: counted down it is another one just as well
+LevelAngles	onScreen	62	7	Replaced integer addition with subtraction	the number is only compared with an older one: counted down it is another one just as well
 ZoomScale	<init>	62	37	changed conditional boundary	a limit of 0 gives 0 either way
 ZoomScale	<init>	64	59	changed conditional boundary	a count of 0 gives 0 either way
 ZoomSession	press	318	31	changed conditional boundary	a press is +1 or -1, never 0

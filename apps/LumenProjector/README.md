@@ -22,7 +22,7 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | `power-key` | the power key and its menu, sleep, the sleep timer | `SleepPath` | |
 | `update-state` | hears that an update is at work | | `power-key` |
 | `deep-sleep` | what the vendor wants to be told before the chip sleeps | `StrPrepare.Vendor` | |
-| `geometry` | who has the motors, held motors, closes owed to the vendor | `CardIo`, `CardVendor` | |
+| `geometry` | who has the motors, held motors, closes owed to the vendor, the level angles of the keystone page | `CardIo`, `CardVendor`, `LevelAngles.Vendor` | |
 | `placement` | how the projector stands: table or ceiling, in front of the screen or behind it | | |
 | `focus` | the card of the manual focus | `FocusCard.Lens` | |
 | `corners` | the card of the four corners | `CornersIo` | `geometry` |

@@ -89,7 +89,7 @@ public final class PanTiltMove {
 
     /** PtzViewModel.init: getAccTriggerAK(); when on, temporarySwitchTrigger(2, false) while the page is open. */
     public void open() throws Exception {
-        ak = h.moveAk();
+        ak = GeometryOwed.moveAkPaused() || h.moveAk();
         if (!ak) return;
         GeometryOwed.pauseMoveAk(GeometryOwed.MOVE_AK);
         h.moveAkTriggerSet(false);

@@ -176,6 +176,28 @@ public final class Mt9681ProjectionRowsTest extends Mt9681Evening {
         assertThat(live).hasSize(seen);
     }
 
+    /** The vendor keeps one byte for the switch and for the pause, so it says off while the angles are read. The row on the same page says what the user has chosen. */
+    @Test public void theSwitchOfTheKeystoneIsNotThePause() {
+        on("g0111");
+        FakeVendor.answers("getAccTriggerAK", 1);
+        Consumer<String> keeps = FakeVendor.effect;
+        FakeVendor.effect = call -> {
+            keeps.accept(call);
+            if (call.startsWith("temporarySwitchTrigger 2,")) FakeVendor.answers("getAccTriggerAK", call.endsWith("1") ? 1 : 0);
+        };
+        leans(0f, 0f);
+        page(MenuSpec.KEYSTONE);
+        assertThat(shows(FeatureId.KEYSTONE_REALTIME)).isEqualTo("on");
+        FakeVendor.asked();
+        Result r = choose(FeatureId.KEYSTONE_REALTIME, "off");
+        assertThat(r.kind).isEqualTo(ResultKind.DONE);
+        assertThat(r.after.on(FeatureId.KEYSTONE_REALTIME)).isFalse();
+        assertThat(sent()).containsAtLeast("temporarySwitchTrigger 2,1", "setAccTriggerAK 0").inOrder();
+        page(null);
+        assertWithMessage("the end of the page does not switch it on again").that(sentOf("temporarySwitchTrigger")).isEmpty();
+        assertThat(shows(FeatureId.KEYSTONE_REALTIME)).isEqualTo("off");
+    }
+
     @Test public void aKeystoneAfterAMoveThatIsOffStaysOff() {
         on("g0111");
         FakeVendor.answers("getAccTriggerAK", 0);

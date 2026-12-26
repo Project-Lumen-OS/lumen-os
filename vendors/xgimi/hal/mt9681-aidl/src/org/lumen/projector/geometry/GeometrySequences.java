@@ -194,37 +194,19 @@ public final class GeometrySequences {
     }
 
     /**
-     * Stock newsettings AngleMonitorDialog.refreshAngle (X50 settings tree node angle_monitor, title
-     * horizontal_level_installation_assistance): GmDeviceManager.getMotionAttitude() = MotionDetectionManager 25, a
-     * value above 180 has 360 taken off, the horizontal angle (horizontal_angle) is the roll and the vertical angle
-     * (vertical_angle, 俯仰角度) the pitch. Returns {horizontal, vertical}, null when the vendor has no reading.
-     */
-    public static float[] levelAngles(GeometryHal h) throws Exception {
-        float[] a = h.attitude();
-        if (a == null || a.length < 2) return null;
-        return new float[] {wrapAngle(a[0]), wrapAngle(a[1])};
-    }
-
-    static float wrapAngle(float a) {
-        return a > 180.0f ? a - 360.0f : a;
-    }
-
-    /** Stock AngleMonitorDialog reads the angles every 500 ms while it is open. */
-    public static final long ANGLE_REFRESH_MS = 500;
-
-    /** Stock AngleMonitorDialog.keepHeartBeat: setMotionACalEnable(true) again every 5 s while it is open. */
-    public static final long ANGLE_HEARTBEAT_MS = 5_000;
-
-    /**
      * The calls stock newsettings AngleMonitorDialog sends around its level angles, one watch per
      * menu: {@link #start} when the angle rows come on screen = show(): getAccTriggerAK() (MotionDetectionManager 7)
      * and, when it reads on, temporarySwitchTrigger(2, false) (the move-triggered auto keystone paused), then
-     * setMotionACalEnable(true); {@link #beat} every ANGLE_HEARTBEAT_MS = keepHeartBeat: setMotionACalEnable(true);
-     * {@link #stop} when they leave the screen or the menu = dismiss(): setMotionACalEnable(false), then
-     * temporarySwitchTrigger(2, true) only if start paused it. Plain Java, host-tested; the menu calls it on its one
-     * worker thread.
+     * setMotionACalEnable(true); {@link #beat} = keepHeartBeat: setMotionACalEnable(true); {@link #read} = refreshAngle:
+     * getMotionAttitude() (MotionDetectionManager 25); {@link #stop} when they leave the screen or the menu = dismiss():
+     * setMotionACalEnable(false), then temporarySwitchTrigger(2, true) only if start paused it. Plain Java, host-tested; the
+     * menu calls it on its one worker thread.
+     *
+     * <p>The pause switches the value that getAccTriggerAK() answers (MotionDetectionControl of the vendor library keeps one byte for both), and its row is on the same
+     * page: {@link GeometryOwed#moveAkPaused} says that the user has it on all the same, and a press on the row ends the pause first
+     * ({@link #resume}).
      */
-    public static final class AngleWatch {
+    public static final class AngleWatch implements LevelAngles.Vendor {
         private final GeometryHal h;
         private boolean active;
         private boolean akPaused;
@@ -233,14 +215,15 @@ public final class GeometrySequences {
             this.h = h;
         }
 
-        public boolean active() {
-            return active;
+        /** Null while no page shows the angles: outside of these calls the vendor's reading is not corrected. */
+        @Override public float[] read() throws Exception {
+            return active ? h.attitude() : null;
         }
 
-        public void start() throws Exception {
+        @Override public void start() throws Exception {
             if (active) return;
             active = true;
-            akPaused = h.get(HalToggle.MOVE_AK);
+            akPaused = GeometryOwed.moveAkPaused() || h.get(HalToggle.MOVE_AK);
             if (akPaused) {
                 GeometryOwed.pauseMoveAk(GeometryOwed.ANGLES_AK);
                 h.moveAkTriggerSet(false);
@@ -248,19 +231,24 @@ public final class GeometrySequences {
             h.motionCalSet(true);
         }
 
-        public void beat() throws Exception {
+        @Override public void beat() throws Exception {
             if (active) h.motionCalSet(true);
         }
 
-        public void stop() throws Exception {
+        /** The end of the pause, before the page ends or the user switches the keystone. */
+        public void resume() throws Exception {
+            if (!akPaused) return;
+            akPaused = false;
+            GeometryOwed.resumeMoveAk(GeometryOwed.ANGLES_AK, () -> h.moveAkTriggerSet(true));
+        }
+
+        @Override public void stop() throws Exception {
             if (!active) return;
             active = false;
-            boolean resume = akPaused;
-            akPaused = false;
             try {
                 h.motionCalSet(false);
             } finally {
-                if (resume) GeometryOwed.resumeMoveAk(GeometryOwed.ANGLES_AK, () -> h.moveAkTriggerSet(true));
+                resume();
             }
         }
     }

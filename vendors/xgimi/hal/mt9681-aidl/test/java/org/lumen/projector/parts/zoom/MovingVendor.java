@@ -39,6 +39,8 @@ public final class MovingVendor implements InvocationHandler {
     public final Set<Integer> free = new HashSet<>();
     /** The dial: its steps, where it stands, how many limit positions there are, and the ratio at the first step. */
     int opticalMax = 10, digitalMin = 0, digitalMax = 6, limits = 3, optical = 3, digital = 0, limit = 0, ratio = 130;
+    /** The auto keystone after a move. The vendor has one byte for the switch of the user and for the pause. */
+    boolean moveAk = true;
     /** The reads of the dial are written down too. */
     boolean tellsReads;
 
@@ -69,7 +71,7 @@ public final class MovingVendor implements InvocationHandler {
             case "shiftPosition": return answer((int) args[0] == 0 ? horizontal : vertical);
             case "shiftMoving": return answer((int) args[0] == 0 ? movesH : movesV);
             case "keystoneGet": return grid(answer(corners));
-            case "moveAk": return true;
+            case "moveAk": return moveAk;
             case "zoomRange": return read(m, args, new int[] {0, 0, opticalMax, digitalMin, digitalMax});
             case "zoomStep": return read(m, args, new int[] {0, optical, digital});
             case "zoomLimitStep": return read(m, args, new int[] {0, limit, 0});
@@ -80,6 +82,8 @@ public final class MovingVendor implements InvocationHandler {
         if (m.getName().equals("translate") && (boolean) args[1] && !lost.contains(call)) return free.contains(args[0]) ? PanTiltHal.CAN_MOVE : PanTiltHal.AT_EDGE;
         sent.add(call);
         if (lost.contains(call)) throw new IOException("lost");
+        if (m.getName().equals("get")) return moveAk;                      // the only switch that anything here asks for
+        if (m.getName().equals("moveAkTriggerSet") && !refused.contains(call)) moveAk = (boolean) args[0];
         if (m.getReturnType() == int.class) return refused.contains(call) ? -1 : step(m.getName(), args);
         return m.getReturnType() == boolean.class ? !refused.contains(call) : null;
     }

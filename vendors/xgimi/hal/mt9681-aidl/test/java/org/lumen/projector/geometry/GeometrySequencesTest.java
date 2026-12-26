@@ -29,7 +29,7 @@ public final class GeometrySequencesTest {
     /** The vendor turns its auto flip after so many reads. */
     private int slow;
     private boolean wanted;
-    private float[] attitude = {0f, 0f};
+    private final float[] attitude = {1f, 2f};
     private final Set<HalToggle> on = EnumSet.noneOf(HalToggle.class);
     private final GeometryHal vendor = (GeometryHal) Proxy.newProxyInstance(GeometryHal.class.getClassLoader(), new Class<?>[] {GeometryHal.class}, (proxy, m, args) -> {
         switch (m.getName()) {
@@ -187,18 +187,6 @@ public final class GeometrySequencesTest {
     }
 
     // ------------------------------------------------------------------ the level angles
-    @Test
-    void anAngleIsCountedFromTheHorizon() throws Exception {
-        attitude = new float[] {359.5f, 180f, 7f};
-        assertThat(GeometrySequences.levelAngles(vendor)).isEqualTo(new float[] {-0.5f, 180f});
-        attitude = new float[] {1.5f, 181f};
-        assertThat(GeometrySequences.levelAngles(vendor)).isEqualTo(new float[] {1.5f, -179f});
-        for (float[] none : new float[][] {null, {}, {1f}}) {
-            attitude = none;
-            assertThat(GeometrySequences.levelAngles(vendor)).isNull();
-        }
-    }
-
     /** The vendor measures only while it is told to every few seconds, and the row that is off the screen says nothing. */
     @Test
     void theAnglesAreMeasuredWhileTheyAreOnTheScreen() throws Exception {
@@ -206,15 +194,31 @@ public final class GeometrySequencesTest {
         watch.beat();
         watch.stop();
         assertThat(sent()).isEmpty();
-        assertThat(watch.active()).isFalse();
+        assertThat(watch.read()).isNull();
         watch.start();
         watch.start();
-        assertThat(watch.active()).isTrue();
+        assertThat(watch.read()).isEqualTo(attitude);
         watch.beat();
         assertThat(sent()).containsExactly("motionCalSet [true]", "motionCalSet [true]");
         watch.stop();
         watch.beat();
-        assertThat(watch.active()).isFalse();
+        assertThat(watch.read()).isNull();
+        assertThat(sent()).containsExactly("motionCalSet [false]");
+    }
+
+    /** The row of the keystone after a move is on the same page: a press on it ends the pause first, and the end of the page adds nothing. */
+    @Test
+    void aPressOnTheKeystoneEndsItsPause() throws Exception {
+        GeometryOwed.install(GeometryOwed.memory());
+        on.add(HalToggle.MOVE_AK);
+        GeometrySequences.AngleWatch watch = new GeometrySequences.AngleWatch(vendor);
+        watch.start();
+        assertThat(GeometryOwed.moveAkPaused()).isTrue();
+        assertThat(sent()).containsExactly("moveAkTriggerSet [false]", "motionCalSet [true]").inOrder();
+        watch.resume();
+        assertThat(GeometryOwed.moveAkPaused()).isFalse();
+        assertThat(sent()).containsExactly("moveAkTriggerSet [true]");
+        watch.stop();
         assertThat(sent()).containsExactly("motionCalSet [false]");
     }
 }

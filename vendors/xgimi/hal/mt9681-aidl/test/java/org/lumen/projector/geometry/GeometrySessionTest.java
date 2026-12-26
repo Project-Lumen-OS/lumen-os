@@ -123,6 +123,21 @@ public final class GeometrySessionTest {
         }
     }
 
+    /** While the level angles pause it the vendor says that the keystone after a move is off. The page needs the pause until it closes. */
+    @Test
+    void aPageTakesOverThePauseOfTheLevelAngles() throws Exception {
+        keystoneAfterAMove = false;
+        GeometryOwed.pauseMoveAk(GeometryOwed.ANGLES_AK);
+        GeometrySession s = new GeometrySession(vendor, GeometrySession.Kind.KEYSTONE);
+        s.open();
+        assertThat(sent).containsExactly(SCREEN_ON, PAUSE).inOrder();
+        GeometryOwed.resumeMoveAk(GeometryOwed.ANGLES_AK, () -> sent.add("too early"));
+        sent.clear();
+        s.close();
+        assertThat(sent).containsExactly(RESUME, SCREEN_OFF).inOrder();
+        assertThat(GeometryOwed.moveAkPaused()).isFalse();
+    }
+
     /** At its top speed the vendor bypasses its picture engine, and a keystone would do nothing or break the picture. */
     @Test
     void theTopSpeedOfAGameHasNoKeystone() throws Exception {
