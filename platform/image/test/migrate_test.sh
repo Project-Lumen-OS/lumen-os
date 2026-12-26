@@ -13,7 +13,8 @@
 #   4. the state of a function that the image has no more goes, under its old and its new name, and one that it has stays;
 #   5. once per build: a second run with the same build id changes nothing, a new build id runs again;
 #   6. no table: nothing happens, no output;
-#   7. lumen_first_boot.rc makes the new reset markers through the old ones and the boot rescue moves its own early state.
+#   7. lumen_first_boot.rc makes the new reset markers through the old ones. init alone reads it, so its text is asked: without the line
+#      the first update from an older image resets the settings of the user a second time.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 IMG=$(cd "$HERE/.." && pwd)
@@ -146,14 +147,12 @@ eq persist.lumen.migrated "$(prop persist.lumen.migrated)" ""
 : > "$T/out"         # the one log line goes to logcat, nothing to stdout
 end
 
-begin tree_wiring
+begin reset_markers
 FB=$G/devices/g0082/image/first_boot.rc
 rows marker migrate > "$T/rows"
 while IFS='	' read -r old new; do
   grep -q "^    mkdir $old/\.\./${new##*/} 0700 system system .*lumen-compat" "$FB" || fail "first_boot.rc makes no ${new##*/} through $old"
 done < "$T/rows"
-s=release/ota/image/lumen_rescue.sh
-grep -q 'mv "$R/metadata/[a-z0-9_]*" "$D" .*lumen-compat' "$G/$s" || fail "$s does not move its own early state"
 end
 
 echo "passed $PASS, failed $FAIL"

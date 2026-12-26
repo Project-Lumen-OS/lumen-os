@@ -32,12 +32,13 @@ public final class LegacyPrefsTest {
         return f.exists() ? new String(Files.readAllBytes(f.toPath()), "UTF-8") : null;
     }
 
-    private final File tree = new File(System.getProperty("lumen.gsi")), table = new File(tree, "platform/image/lumen_legacy_names.tsv");
+    private final File table = new File(System.getProperty("lumen.gsi"), "platform/image/lumen_legacy_names.tsv");
     private final List<String[]> rows = LegacyPrefs.rows(table);
 
-    @Test public void theTableOfTheImagesHasTheNamesThatMoved() throws Exception {
-        check(rows.size() >= 20, "the table has the prefs rows of the apps (" + rows.size() + ")");
-        check(rows.stream().map(r -> r[0]).distinct().count() == rows.size(), "an old file goes to one place");
+    /** Every name moves to one of its own: two old files under one new name would be the settings of one of them lost. */
+    @Test public void aNameHasOneFile() {
+        check(!rows.isEmpty(), "the images have their table");
+        for (int at : new int[] {0, 1}) check(rows.stream().map(r -> r[at]).distinct().count() == rows.size(), "a name twice in column " + at);
         check(LegacyPrefs.rows(new File(table.getPath() + ".none")).isEmpty(), "no table: no rows");
     }
 

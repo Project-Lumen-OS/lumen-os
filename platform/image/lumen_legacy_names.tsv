@@ -1,6 +1,10 @@
-# platform/image/lumen_legacy_names.tsv: the names that images before the rename used and that a projector may still have saved
+# platform/image/lumen_legacy_names.tsv: names that earlier images used and that a projector may still have saved, with the name of today.
 # KIND<TAB>OLD<TAB>NEW<TAB>HOW. The one file that names the old names;
-# every reader of it carries lumen-compat(VERSION) and goes with that version.
+# every reader of it carries lumen-compat(VERSION) and goes with that version. HOW:
+#   migrate   moved once at the first start: a setting, a log, the marker of a reset that must not run again
+#   fallback  still read under the old name: a partition keeps it through every update, and so does the reason of a boot that an older image asked for
+#   mirror    written under both: an older image that an update goes back to reads its own name
+#   none      read by the same image only
 marker	/data/system/z9x_netpolicy_reset	/data/system/lumen_netpolicy_reset	migrate
 marker	/data/system/z9x_settings_reset	/data/system/lumen_settings_reset	migrate
 part	z9x_blobs	lumen_blobs	fallback
