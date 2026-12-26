@@ -75,7 +75,7 @@ final class AliveTest {
         }
 
         Incident take() {
-            return Alive.incident(AliveFile.take(pending), MSK);
+            return Alive.incident(AliveFile.take(pending), StartEnd.UNKNOWN, MSK);
         }
     }
 
@@ -132,7 +132,7 @@ final class AliveTest {
         // the incident and its text
         String pending = a.line() + "\nfound=" + (t0 + 600_000) + "\nsys.boot.reason.last=reboot\nsys.boot.reason=reboot"
                 + "\nro.boot.bootreason=reboot\npersist.sys.boot.reason=-\n";
-        Incident i = Alive.incident(pending, MSK);
+        Incident i = Alive.incident(pending, StartEnd.UNKNOWN, MSK);
         check(i != null && Alive.STOP_TAG.equals(i.tag) && i.kind == ReportKind.BOOT && i.time == t0
                 && "boot:unexpected_stop".equals(i.key()), "stop incident: kind boot, time of the last sign of life");
         String txt = i == null ? "" : i.detail;
@@ -142,8 +142,8 @@ final class AliveTest {
                 && txt.contains("sys.boot.reason.last=reboot sys.boot.reason=reboot ro.boot.bootreason=reboot persist.sys.boot.reason=none"),
                 "stop text: time, app, input, screensaver, boot reasons\n" + txt);
         check(!txt.contains(";") && !txt.contains("\u2014") && !txt.contains("\u2013"), "stop text: plain, no semicolons or dashes");
-        check(Alive.incident(null, MSK) == null && Alive.incident("garbage\nfound=1", MSK) == null, "no or damaged pending stop");
-        Incident fromApp = Alive.incident(new Alive(Alive.UP, "beat", t0, 60_000, boot1, HOME, false).line() + "\nfound=x\n", MSK);
+        check(Alive.incident(null, StartEnd.UNKNOWN, MSK) == null && Alive.incident("garbage\nfound=1", StartEnd.UNKNOWN, MSK) == null, "no or damaged pending stop");
+        Incident fromApp = Alive.incident(new Alive(Alive.UP, "beat", t0, 60_000, boot1, HOME, false).line() + "\nfound=x\n", StartEnd.UNKNOWN, MSK);
         check(fromApp != null && fromApp.detail.contains("Input: an app") && fromApp.detail.contains("Screensaver: off")
                 && !fromApp.detail.contains("Noticed at"), "stop text of an app, damaged lines skipped");
         // consent and the clock (AutoReports.scan)
@@ -157,9 +157,9 @@ final class AliveTest {
         check(AutoPolicy.pick(Collections.singletonList(i), AutoPolicy.record("", p, t0), t0 + 1000).isEmpty(),
                 "one stop report per day");
         // DropBox records after a stop
-        check(IncidentScan.autoTags(false).length == 9 && IncidentScan.autoTags(true).length == 10
-                && Arrays.asList(IncidentScan.autoTags(true)).contains("SYSTEM_BOOT")
-                && !Arrays.asList(IncidentScan.autoTags(false)).contains("SYSTEM_BOOT"), "SYSTEM_BOOT only after a stop");
+        List<String> stop = Arrays.asList(IncidentScan.autoTags(true, true)), restart = Arrays.asList(IncidentScan.autoTags(true, false));
+        check(IncidentScan.autoTags(false, false).length == 9 && stop.contains("SYSTEM_BOOT") && !restart.contains("SYSTEM_BOOT")
+                && stop.contains("SYSTEM_TOMBSTONE") && restart.contains("SYSTEM_TOMBSTONE"), "SYSTEM_BOOT only after a stop, native crashes after any restart");
         check(IncidentScan.bootRecord("SYSTEM_BOOT", t0, t0) && IncidentScan.bootRecord("SYSTEM_LAST_KMSG", t0 + 1, t0)
                 && !IncidentScan.bootRecord("SYSTEM_BOOT", t0 - 1, t0) && !IncidentScan.bootRecord("system_app_crash", t0, t0),
                 "start records of this start only");
@@ -307,6 +307,39 @@ final class AliveTest {
             check(c.start(CUT), "a reset clock at the next start: stop");
             Incident ci = c.take();
             check(ci != null && ci.time == beat && ci.time > c.clock, "the stop keeps the time of the last beat");
+        } finally {
+            deleteTree(dir);
+        }
+    }
+
+    /** Two of three automatic reports of a start were about a plug that somebody had pulled. */
+    @Test void aPulledPlugIsNoFault() throws Exception {
+        String ends = "boot-1 power\nboot-2 asleep\nboot-3 silent\nboot-4 kept\nboot-5 unknown\nboot-6 odd\nboot-10 kept\n";
+        check(StartEnd.of(ends, "boot-1") == StartEnd.POWER && StartEnd.of(ends, "boot-2") == StartEnd.ASLEEP && StartEnd.of(ends, "boot-3") == StartEnd.SILENT
+                && StartEnd.of(ends, "boot-10") == StartEnd.KEPT, "the word of the very start");
+        for (String boot : new String[] {"boot-5", "boot-6", "boot-7", "", null}) check(StartEnd.of(ends, boot) == StartEnd.UNKNOWN, "nothing is known about " + boot);
+        check(StartEnd.of(null, "boot-1") == StartEnd.UNKNOWN, "an image without the file");
+        check(!StartEnd.POWER.fault() && !StartEnd.ASLEEP.fault() && StartEnd.SILENT.fault() && StartEnd.KEPT.fault() && StartEnd.UNKNOWN.fault(), "what gets a report");
+
+        File dir = Files.createTempDirectory("plug").toFile();
+        try {
+            Unit u = new Unit(dir);
+            u.start(CUT);
+            u.beats(2);
+            check(u.start(CUT), "the record still says UP");
+            // it is on for a moment and goes off in the usual way before anybody looks, so two starts lie behind the look
+            u.ev(AliveState.SHUTDOWN);
+            check(!u.start("shutdown,userrequested", "", "", ""), "the start between ended in order");
+            String pending = AliveFile.read(u.pending);
+            Alive stopped = Alive.parse(pending);
+            check(stopped != null && "boot-1".equals(stopped.boot), "it is still about the first of the three");
+            check(!Alive.fault(pending, StartEnd.of("boot-1 power\nboot-2 kept\n", stopped.boot)), "the plug, whatever the start between left in memory");
+            check(Alive.fault(pending, StartEnd.of("boot-1 kept\nboot-2 power\n", stopped.boot)), "a freeze");
+            check(Alive.fault(pending.replace("sys.boot.reason=reboot", "sys.boot.reason=kernel_panic,null"), StartEnd.POWER), "a panic that the boot reason names");
+            Incident i = Alive.incident(pending, StartEnd.KEPT, MSK);
+            check(i != null && "boot-1".equals(i.boot) && i.ofAnEarlierStart() && i.detail.contains("the power was never gone"), "the report knows the start and that it had power");
+            Incident silent = Alive.incident(pending, StartEnd.SILENT, MSK);
+            check(silent != null && silent.detail.contains("Android stopped writing its log"), "a freeze, and then the plug");
         } finally {
             deleteTree(dir);
         }

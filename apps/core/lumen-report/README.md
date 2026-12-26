@@ -42,8 +42,7 @@ unsent; manually requested reports still work, subject to the separate No contac
 
 ## Unexpected stops (a freeze, then the plug)
 
-A projector that froze and was unplugged leaves no crash record, and on X50 every start reads a bare `reboot` (the
-pstore is lost with the power). So the projector app keeps a sign of life of each start (`AliveWatch`, file
+A projector that froze and was unplugged leaves no crash record, and every start behind a plug reads a bare `reboot`. So the projector app keeps a sign of life of each start (`AliveWatch`, file
 `files/report_alive`, one line, written atomically with fsync):
 
 - **UP** with a fresh time while the picture is on: at the process start, screen on, the end of a standby, the
@@ -60,18 +59,35 @@ anything else in the process, also when it came back in the same start) an UP re
 id) and no orderly reason in `sys.boot.reason.last` (else `sys.boot.reason`: `reboot,<why>`, `shutdown,<why>`,
 shutdown, bootloader, recovery, fastboot; not the hardware reasons longkey, undervoltage, powerloss, thermal, and
 not `reboot,<x>` that bootstat made of an unknown bootloader reason x) leave `files/report_stop`. The record is
-rewritten for this start right away, so there is at most one per start. The next scan takes it (also while the
-switch is off, then it is dropped) and adds the incident `boot unexpected_stop` with the time of the last sign of
+rewritten for this start right away, so there is at most one per start.
+
+**A pulled plug is no fault.** Two of three reports about a start were about one (136 of 213, 26 November to 26 December 2026). The kernel keeps its log in
+memory (pstore), and it outlives every warm start, so `lumen_report.sh` (`lk_end`) looks at the next start how the one before it ended and writes a word for each kept
+start into `/data/misc/lumen_logs/ends.txt`, which `StartEnd` reads:
+
+| word | what the script found | what happens |
+|---|---|---|
+| `kept` | the log of the kernel is there | a report: the power was never gone |
+| `power` | it is gone, or broken in many places as after a moment without power | counted: `power cuts` in the summary of the next report |
+| `asleep` | the same, and the last thing in the kept log of the kernel is `PM: suspend entry` | counted. The MT9681 sleeps some milliseconds after the screen goes off, so the record can still say UP |
+| `silent` | the same, but the kept log of Android ended a minute or more before that of the kernel | a report: it froze, and then somebody pulled the plug |
+| `unknown` | this projector has never shown such a log | a report, as before |
+
+A boot reason that names a panic or a watchdog is always a fault. The record names the start by its boot id, so a report about it takes the log of that very start
+(`BootLogs.ended`), also when the projector started and ended once more before anybody looked.
+
+The next scan takes the record (also while the switch is off, then it is dropped) and adds the incident `boot unexpected_stop` with the time of the last sign of
 life, also when the clock went back after the power cut. The report (kind `boot`) holds `unexpected_stop.txt` in
 plain English (last sign of life, time after that start, app in front, input, screensaver, boot reasons),
-`previous_boot/` (logcat -L filtered the automatic way, pstore console, /proc/last_kmsg) and the
-SYSTEM_BOOT and SYSTEM_LAST_KMSG records of this start even without a panic. The usual limits hold (one a day,
-consent).
+the end of the kept log of that start with what the kernel had in memory (`boots/start-N/pstore`), `previous_boot/` (logcat -L filtered the automatic way,
+pstore console, /proc/last_kmsg; only when no other start lies between) and the SYSTEM_BOOT and SYSTEM_LAST_KMSG records since even
+without a panic. The usual limits hold (one a day, consent). A report about a panic that only the boot reason tells of has the same logs, and every report
+about a restart the crashes of native programs of the image, SurfaceFlinger above all (`Tombstone`: the stacks, never the memory, the open files or
+the end of the log that Android writes behind them).
 
-Never reported: standby of any kind then the plug, an update restart, the user's restart or power off, an init
+Never reported: a pulled plug, standby of any kind then the plug, an update restart, the user's restart or power off, an init
 reboot (`adb reboot`, the boot gates), a damaged or missing record. Known gaps: a freeze while already in standby
-is not reported (by design), and "picture off" (the lamp off with the screen on, `LampOff`) then the plug is
-reported as a stop.
+is not reported (by design), and a freeze of Android and the kernel in the same moment, ended with the plug, looks like the plug alone.
 
 ## What a report holds, what is removed
 
@@ -95,6 +111,11 @@ names of paired, connected and found devices, the projector's own name, account 
 (android_id, gsf_id, gaia_id), tokens, passwords, cookies, mDNS host names. The install id of reports is random
 (not the serial, not the statistics id).
 
+A name goes as a whole or not at all. It may hold blanks, commas, quotes and brackets, so a value behind the key of a name ends only where the next key
+begins (`Scrubber.nameEnd`, and `name_end` in the script, which would else cut a name in half before the app sees it). The names that the system has
+stored come from the log helper (`names.txt`, `KnownNames`): Android tells an app without a system permission no saved network, and nobody a paired
+device while Bluetooth is off. The apps of Lumen write no name of a device into the log.
+
 ## The log helper (always the full system log, never a dialog)
 
 The report app is not the system uid on every model (Z9X: an app uid), and Android 13+ gives such an app only its own
@@ -113,11 +134,6 @@ passes the logs through `LogcatFilter` and `Scrubber` as before and the dumps th
 whole audio dump lists the apps that played sound and stays out). Without an answer in 30 s (90 s for a manual report: a
 busy unit can take longer) the app runs logcat itself
 (often its own lines only; summary.txt says which source it was; a run the time limit stops keeps what it read) and
-A name goes as a whole or not at all. It may hold blanks, commas, quotes and brackets, so a value behind the key of a name ends only where the next key
-begins (`Scrubber.nameEnd`, and `name_end` in the script, which would else cut a name in half before the app sees it). The names that the system has
-stored come from the log helper (`names.txt`, `KnownNames`): Android tells an app without a system permission no saved network, and nobody a paired
-device while Bluetooth is off. The apps of Lumen write no name of a device into the log.
-
 hdmi.txt names both parts not readable. When the helper answers while the app read its own log, its files replace the
 app's ("answered late" in summary.txt).
 
@@ -138,8 +154,9 @@ not readable, so `image/lumen_report.sh keep` (service `lumen_logkeep` of `lumen
 restarted by init) keeps the log of this start and the 5 before it in `/data/misc/lumen_logs/bNNNNNN/`: logcat main,
 system, events, crash and radio (`log.N`), its important lines (`imp.N`: crash buffer, errors, system life cycle,
 power, HDMI-CEC, sound, input, updates, Lumen tags), `dmesg -w` (`kernel.N`), dumpsys hdmi_control, audio, power
-and input with the 40 largest processes 1 minute after boot completed and then every 15 minutes (30 on a low-RAM unit) (`snap.N`), pstore
-of a hard stop (read at the next start) and info.txt (boot id, build, the next start's boot reason). Every line is
+and input with the 40 largest processes 1 minute after boot completed and then every 15 minutes (30 on a low-RAM unit) (`snap.N`), the stacks of
+system_server at the moment when an app of the image did not answer (`anr.N`, at most 3 a start: Android writes only those of the app
+in the first ten minutes of a start, where most of these freezes are), pstore of a hard stop (read at the next start) and info.txt (boot id, build, the next start's boot reason). Every line is
 scrubbed when written (the helper's rules); after the first 3 minutes of a start a tag that is not important keeps at
 most 600 lines a minute, the rest is one counted line. Chunks of 4 MiB (1 MiB for the other streams) are gzipped once
 finished; the open one is synced every 2 s, so a power cut loses about the last 2 seconds (emulator: kill -9 of the
@@ -204,7 +221,7 @@ comes from the log helper (above), so no app ever shows Android's log access dia
 
 - `./gradlew :lumen-report:check`: redaction, the texts about HDMI, the settings and power, incidents, consent and limits, the
   queue, the addresses, the zip, the way in parts, the switch No contact in every request, the log helper's token, answer and
-  file rules (RootLogs), the unexpected stop: a freeze against every normal way out over several simulated starts.
+  file rules (RootLogs), the unexpected stop: a freeze against every normal way out over several simulated starts, and against the plug.
 - `./gradlew :lumen-report-image:check`: the helper on a made-up projector (tokens, refusals, scrub, caps, modes, cleanup) and the log of the last starts. What the module needs in the manifest of an app it brings itself (`manifest/lumen-report.xml`), and
   `./gradlew :image-plan:appRules` asks whether the helper serves the app.
 

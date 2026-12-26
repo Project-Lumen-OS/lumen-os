@@ -27,7 +27,8 @@ import java.util.concurrent.TimeUnit;
  * job. Its first step is the boot check (Alive.bootCheck: an unexpected stop of the start before leaves
  * files/report_stop for the next scan), then it feeds AliveState: a beat every AliveState.BEAT_MS while the screen is on, and
  * the broadcasts of every way out. ACTION_SHUTDOWN (ShutdownThread waits for it, every Lumen reboot and power off
- * goes through PowerManager) and SCREEN_OFF (the suspend waits for it) are written before onReceive returns.
+ * goes through PowerManager) and SCREEN_OFF are written before onReceive returns. The MT9681 sleeps some milliseconds after the screen goes
+ * off and can lose its power with an UP record then: the log of its kernel knows better (StartEnd.ASLEEP).
  * STANDBY_CHANGED: the lamp-only standby (FLAG_RECEIVER_REGISTERED_ONLY, sent by this app).
  */
 final class AliveWatch {
@@ -79,9 +80,16 @@ final class AliveWatch {
         }
     }
 
-    /** The unexpected stop the boot check left, or null; read and removed, so it is handled once. */
+    /** The unexpected stop that the boot check left, or null; read and removed, so it is handled once. A pulled plug is only counted. */
     static Incident takeStop(Context c) {
-        return Alive.incident(AliveFile.take(new File(c.getApplicationContext().getFilesDir(), PENDING)), TimeZone.getDefault());
+        String pending = AliveFile.take(new File(c.getApplicationContext().getFilesDir(), PENDING));
+        Alive prev = Alive.parse(pending);
+        if (prev == null) return null;
+        StartEnd end = StartEnd.of(AliveFile.read(new File(StartEnd.FILE)), prev.boot);
+        if (Alive.fault(pending, end)) return Alive.incident(pending, end, TimeZone.getDefault());
+        ReportPrefs.countPowerCut(c, end == StartEnd.ASLEEP, prev.time);
+        Log.i(TAG, "the last start lost its power" + (end == StartEnd.ASLEEP ? " asleep" : "") + ": counted, no report");
+        return null;
     }
 
     private void begin() {
@@ -135,8 +143,7 @@ final class AliveWatch {
             String[] reasons = new String[Alive.REASON_PROPS.length];
             for (int i = 0; i < reasons.length; i++) reasons[i] = ReportConfig.prop(Alive.REASON_PROPS[i]);
             if (Alive.bootCheck(marker, pending, boot, up, System.currentTimeMillis(), reasons)) {
-                Log.i(TAG, "the last start ended without a shutdown (last sign of life " + prev.time + ", " + prev.why
-                        + "): one automatic report");
+                Log.i(TAG, "the last start ended without a shutdown (last sign of life " + prev.time + ", " + prev.why + ")");
             }
             state = new AliveState(prev, boot, up);
         } catch (Throwable t) {

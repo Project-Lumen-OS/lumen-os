@@ -42,9 +42,10 @@ import java.util.Set;
  * An automatic report (ReportKind CRASH / ANR / BOOT) is smaller: summary.txt with the incidents, props.txt,
  * logcat.txt and logcat_crash.txt (the newest lines that fit its zip) and dropbox/ of the last day, all of them
  * limited to the system and the image's own apps (crash records of apps the user installed stay out too).
- * After an unexpected stop of the last start (Alive) it also holds unexpected_stop.txt (last sign of life, app in
- * front, input, boot reasons, in plain English), previous_boot/ (its log lines filtered the automatic way) and the
- * SYSTEM_BOOT and SYSTEM_LAST_KMSG records of this start even without a panic.
+ * A report about a restart holds the crashes of native programs of the image (SurfaceFlinger, without their memory), and about a start that ended
+ * hard the end of its kept log with what the kernel had in memory (BootLogs.ended) and previous_boot/ (its log lines filtered the automatic way).
+ * After an unexpected stop (Alive) unexpected_stop.txt comes on top (last sign of life, app in front, input, boot reasons, in plain English)
+ * with the SYSTEM_BOOT and SYSTEM_LAST_KMSG records since, even without a panic.
  * The logs, the kernel log and the dumpsys texts come from the image's root log helper (RootLogs, never a dialog
  * to the user); only when it gives no answer the app runs logcat itself (then logcat.txt may hold this app's lines
  * only, summary.txt says so).
@@ -61,17 +62,17 @@ final class ReportCollector {
     private final Context c;
     private final ReportKind kind;
     private final List<Incident> incidents;
-    /** The unexpected stop among the incidents, or null. */
     /** What happened, in the words of the user; empty without any. */
     private final String note;
+    /** The unexpected stop among the incidents, or null. */
     private final Incident stop;
     private final ReportDraft r;
 
     ReportCollector(Context c, File dir, ReportDraft.Progress progress, ReportKind kind, List<Incident> incidents, String note) {
         this.c = c.getApplicationContext();
         this.kind = kind;
-        this.r = new ReportDraft(dir, !kind.automatic(), progress);
         this.note = note;
+        this.r = new ReportDraft(dir, !kind.automatic(), progress);
         this.incidents = incidents == null ? Collections.emptyList() : incidents;
         Incident s = null;
         for (Incident i : this.incidents) if (Alive.STOP_TAG.equals(i.tag)) s = i;
@@ -86,7 +87,7 @@ final class ReportCollector {
 
         r.step(ReportView.STEP_PERSONAL);
         String bluetooth = PersonalValues.feed(c, r);
-        ReportLogs logs = new ReportLogs(r, imageAppIds(), stop != null);
+        ReportLogs logs = new ReportLogs(r, imageAppIds(), incidents);
         ReportRecords records = new ReportRecords(c, r);
 
         r.step(ReportView.STEP_PROPS);
@@ -114,14 +115,16 @@ final class ReportCollector {
             miracastDiag();
             hdmi(logs);
             settings(logs);
-        } else if (stop != null) {
-            r.text("unexpected_stop.txt", stop.detail);
-            r.note("unexpected_stop.txt: the last start ended without a shutdown");
-            logs.previousBoot();
+        } else {
+            if (stop != null) {
+                r.text("unexpected_stop.txt", stop.detail);
+                r.note("unexpected_stop.txt: a start ended without a shutdown");
+            }
+            if (incidents.stream().anyMatch(Incident::ofAnEarlierStart) && !logs.between) logs.previousBoot();
         }
 
         r.step(ReportView.STEP_DROPBOX);
-        records.dropbox(now, stop != null);
+        records.dropbox(now, incidents.stream().anyMatch(i -> i.kind == ReportKind.BOOT), stop);
 
         if (r.manual) {
             r.step(ReportView.STEP_EXITS);

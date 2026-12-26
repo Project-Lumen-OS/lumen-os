@@ -25,7 +25,8 @@ import java.util.zip.GZIPOutputStream;
  * The persistent log of the last starts (image/lumen_report.sh keep) in a report. The log helper hands the app hard
  * links of the kept chunks in {@link #DIR} and their list in persist.txt ("&lt;start&gt;.&lt;file&gt; &lt;bytes&gt;"):
  * per start (bNNNNNN, the newest is this start) log.N (logcat main, system, events, crash, radio), imp.N (its
- * important lines), kernel.N (dmesg), snap.N (dumpsys snapshots), pstore files of its hard stop and info.txt.
+ * important lines), kernel.N (dmesg), snap.N (dumpsys snapshots), anr.N (system_server while an app did not answer), pstore files of its
+ * hard stop and info.txt.
  * {@link Caps} says how much of each stream a report takes per start age (0 = this start, 1 = the one before, ...):
  * the whole stream when it fits, else its first chunks (the boot) and its last ones (the moments before the end), with
  * one line naming what was left out between them. Every line passes the report's filter (LogcatFilter for everything of
@@ -37,12 +38,12 @@ final class BootLogs {
     static final String LIST = "persist.txt";
     /** The chunk sizes of lumen_report.sh (CHUNK_LOG, CHUNK_SMALL): a finished chunk holds about this much text. */
     static final long CHUNK_LOG = 4L << 20, CHUNK_SMALL = 1L << 20;
-    static final String[] STREAMS = {"log", "imp", "kernel", "snap"};
+    static final String[] STREAMS = {"log", "imp", "kernel", "snap", "anr"};
 
-    /** Raw bytes per stream and start age (index 0, 1, then 2 for every older start): head + tail. */
+    /** Raw bytes per stream and place in the list of starts (0 = this one, 1, then 2 for every other): head + tail. */
     static final class Caps {
         final int starts;
-        final long[][] head = new long[4][3], tail = new long[4][3];
+        final long[][] head = new long[STREAMS.length][3], tail = new long[STREAMS.length][3];
 
         Caps(int starts) {
             this.starts = starts;
@@ -73,11 +74,11 @@ final class BootLogs {
             Caps c = new Caps(6);
             c.set("log", 0, 8L << 20, 40L << 20).set("log", 1, 8L << 20, 24L << 20);
             for (int age = 0; age < 2; age++) c.set("imp", age, 2L << 20, 6L << 20).set("kernel", age, 1L << 20, 3L << 20);
-            c.set("snap", 0, 0, 4L << 20).set("snap", 1, 0, 2L << 20);
+            c.set("snap", 0, 0, 4L << 20).set("snap", 1, 0, 2L << 20).set("anr", 0, 0, 3L << 20).set("anr", 1, 0, 3L << 20);
             return c.set("imp", 2, 1L << 20, 3L << 20).set("kernel", 2, 0, 1L << 20).set("snap", 2, 0, 1L << 20);
         }
 
-        /** An automatic report of an unexpected stop: the end of the start that stopped. */
+        /** An automatic report of a start that ended hard: its end, and how this one began. */
         static Caps stop() {
             return new Caps(2).set("log", 1, 2L << 20, 14L << 20).set("imp", 1, 1L << 20, 3L << 20)
                     .set("kernel", 1, 0, 2L << 20).set("snap", 1, 0, 1L << 20).set("imp", 0, 1L << 20, 0)
@@ -86,7 +87,19 @@ final class BootLogs {
 
         /** An automatic crash or ANR report: the minutes before it in this start. */
         static Caps crash() {
-            return new Caps(1).set("log", 0, 0, 4L << 20).set("imp", 0, 0, 2L << 20).set("kernel", 0, 0, 1L << 20);
+            return new Caps(1).set("log", 0, 0, 4L << 20).set("imp", 0, 0, 2L << 20).set("kernel", 0, 0, 1L << 20).set("anr", 0, 0, 3L << 20);
+        }
+
+        /** Both, for a report with incidents of both. */
+        Caps and(Caps o) {
+            Caps c = new Caps(Math.max(starts, o.starts));
+            for (int s = 0; s < STREAMS.length; s++) {
+                for (int age = 0; age < 3; age++) {
+                    c.head[s][age] = Math.max(head[s][age], o.head[s][age]);
+                    c.tail[s][age] = Math.max(tail[s][age], o.tail[s][age]);
+                }
+            }
+            return c;
         }
     }
 
@@ -124,6 +137,8 @@ final class BootLogs {
         final List<List<Item>> streams = new ArrayList<>();
         final List<Item> pstore = new ArrayList<>();
         Item info;
+        /** 0 = this start, 1 = the one before it. */
+        int age;
 
         Start(String id) {
             this.id = id;
@@ -169,7 +184,30 @@ final class BootLogs {
         }
         List<Start> out = new ArrayList<>(by.values());
         for (Start s : out) for (List<Item> c : s.streams) c.sort((a, b) -> Integer.compare(a.index, b.index));
+        for (int i = 0; i < out.size(); i++) out.get(i).age = i;
         return out;
+    }
+
+    /**
+     * This start and the one that ended hard, which is not always the one before: the projector may have started and ended again before anybody
+     * looked. {@code boot} is its id of the kernel. Without one it is the newest start with the record of a panic, else the one before.
+     */
+    static List<Start> ended(File exportDir, List<Start> starts, String boot) {
+        Start found = null;
+        for (Start s : starts) {
+            if (s.age == 0 || found != null) continue;
+            if (boot.isEmpty() ? s.pstore.stream().anyMatch(i -> i.name.contains(".pstore.dmesg-")) : boot.equals(bootId(exportDir, s))) found = s;
+        }
+        if (found == null && boot.isEmpty() && starts.size() > 1) found = starts.get(1);
+        List<Start> out = new ArrayList<>(starts.subList(0, Math.min(1, starts.size())));
+        if (found != null) out.add(found);
+        return out;
+    }
+
+    private static String bootId(File exportDir, Start s) {
+        String info = s.info == null ? null : AliveFile.read(new File(exportDir, s.info.name));
+        if (info != null) for (String l : info.split("\n")) if (l.startsWith("boot_id=")) return l.substring(8);
+        return "";
     }
 
     /** The chunks a report takes of one stream: the first ones up to head, the last ones up to tail. */
@@ -228,16 +266,16 @@ final class BootLogs {
     static List<Out> write(File exportDir, List<Start> starts, Caps caps, Supplier<LineFilter> logFilters, Scrub scrub,
                            File outDir, Cancel cancel, List<String> notes) throws IOException {
         List<Out> out = new ArrayList<>();
-        for (int age = 0; age < Math.min(caps.starts, starts.size()); age++) {
-            Start s = starts.get(age);
-            String zipDir = "boots/start-" + age + "/";
+        for (int at = 0; at < Math.min(caps.starts, starts.size()); at++) {
+            Start s = starts.get(at);
+            String zipDir = "boots/start-" + s.age + "/";
             boolean any = false;
             for (int st = 0; st < STREAMS.length; st++) {
-                long head = caps.head(st, age), tail = caps.tail(st, age);
+                long head = caps.head(st, at), tail = caps.tail(st, at);
                 List<Item> chunks = s.streams.get(st);
                 if (head + tail <= 0 || chunks.isEmpty()) continue;
                 Pick p = pick(chunks, head, tail);
-                File f = new File(outDir, "start" + age + "_" + STREAMS[st] + ".txt.gz");
+                File f = new File(outDir, "start" + s.age + "_" + STREAMS[st] + ".txt.gz");
                 LineFilter lf = st <= 1 && logFilters != null ? logFilters.get() : null;
                 long[] kept = new long[3];
                 try (Writer w = new BufferedWriter(new OutputStreamWriter(new GZIPOutputStream(new FileOutputStream(f),
@@ -256,7 +294,7 @@ final class BootLogs {
                 notes.add(String.format(Locale.US, "%s%s.txt.gz: %s, chunks %d first + %d last of %d, %d lines, %d left out",
                         zipDir, STREAMS[st], s.id, p.head.size(), p.tail.size(), chunks.size(), kept[0], kept[1]));
             }
-            if (!any && age > 0) continue;
+            if (!any && s.age > 0 && s.pstore.isEmpty()) continue;
             List<Item> plain = new ArrayList<>(s.pstore);
             if (s.info != null) plain.add(0, s.info);
             for (Item i : plain) {

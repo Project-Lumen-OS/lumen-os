@@ -58,6 +58,10 @@ final class ReportSummary {
         line(sb, "uptime", duration(SystemClock.elapsedRealtime()) + " (awake " + duration(SystemClock.uptimeMillis()) + ")");
         line(sb, "boot reason", "sys.boot.reason=" + prop("sys.boot.reason") + " ro.boot.bootreason="
                 + prop("ro.boot.bootreason") + " persist.sys.boot.reason=" + prop("persist.sys.boot.reason"));
+        int[] cuts = ReportPrefs.powerCuts(c);
+        if (cuts[0] + cuts[1] > 0) {
+            line(sb, "power cuts", cuts[0] + " with the picture on, " + cuts[1] + " asleep, the last one " + utc.format(new Date(ReportPrefs.lastPowerCut(c))));
+        }
         line(sb, "lumen apps", lumenApps(c));
         line(sb, "language", Locale.getDefault().toLanguageTag());
         memory(c, sb);

@@ -10,7 +10,8 @@ import java.security.SecureRandom;
 
 /**
  * Report preferences (file lumen_report): the random install id of the reports (made on the first report, never
- * derived from a hardware id, not the statistics id), the last manual and automatic report codes, the log of sent automatic reports and the time of the last DropBox scan.
+ * derived from a hardware id, not the statistics id), the last manual and automatic report codes, the log of sent automatic reports, the time of the last DropBox scan
+ * and how often the power went away.
  */
 final class ReportPrefs {
     private static final String PREFS = "lumen_report";
@@ -74,6 +75,22 @@ final class ReportPrefs {
 
     static void setBootHandled(Context c, int boot) {
         prefs(c).edit().putInt(K_BOOT, boot).apply();
+    }
+
+    /** The projector lost its power at {@code timeMs}: no fault and no report, but the next report says how often. */
+    static void countPowerCut(Context c, boolean asleep, long timeMs) {
+        SharedPreferences p = prefs(c);
+        String k = asleep ? "power_cuts_asleep" : "power_cuts";
+        p.edit().putInt(k, p.getInt(k, 0) + 1).putLong("power_cut_last", timeMs).apply();
+    }
+
+    /** {while the picture was on, asleep}. */
+    static int[] powerCuts(Context c) {
+        return new int[] {prefs(c).getInt("power_cuts", 0), prefs(c).getInt("power_cuts_asleep", 0)};
+    }
+
+    static long lastPowerCut(Context c) {
+        return prefs(c).getLong("power_cut_last", 0);
     }
 
     static void setLast(Context c, ReportKind kind, String code, long timeMs) {

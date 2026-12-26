@@ -37,17 +37,28 @@ final class ReportLogs {
 
     private final ReportDraft r;
     private final Set<Integer> imageAppIds;
-    /** the last start ended without a shutdown */
-    private final boolean stop;
+    /** The kernel's id of the start that ended hard, empty if only the boot reason or the log of the kernel tells of it; null: the report is not about one. */
+    private final String ended;
+    /** Something of this start is in the report too. */
+    private final boolean ofThisStart;
+    /** Another start lies between the one that ended hard and this one: what the kernel holds now is of that one. */
+    boolean between;
     /** The log helper's dumpsys texts by service (RootLogs.DUMPSYS); empty without its answer. */
     final Map<String, String> dumps = new HashMap<>();
     /** The CEC messages of logcat.txt for hdmi.txt (CecJournal), fed while logcat.txt is written. */
     CecJournal cec = new CecJournal();
 
-    ReportLogs(ReportDraft r, Set<Integer> imageAppIds, boolean stop) {
+    ReportLogs(ReportDraft r, Set<Integer> imageAppIds, List<Incident> incidents) {
         this.r = r;
         this.imageAppIds = imageAppIds;
-        this.stop = stop;
+        String boot = null;
+        boolean here = false;
+        for (Incident i : incidents) {
+            if (!i.ofAnEarlierStart()) here = true;
+            else if (boot == null || boot.isEmpty()) boot = i.boot;
+        }
+        ended = boot;
+        ofThisStart = here;
     }
 
     /** The root log helper's properties (RootLogs). */
@@ -109,6 +120,7 @@ final class ReportLogs {
     /** The helper's files of {@code token} into the report, then its acknowledgement (it removes them). */
     private void helperFiles(File root, String token) throws IOException {
         try {
+            KnownNames.feed(readText(new File(root, KnownNames.FILE), 64 << 10), r.scrubber);
             r.step(ReportView.STEP_SYSTEM_LOG);
             filtered("logcat.txt", ReportConfig.CAP_LOGCAT, new File(root, RootLogs.LOGCAT), true);
             filtered("logcat_crash.txt", ReportConfig.CAP_CRASH, new File(root, RootLogs.CRASH), false);
@@ -120,14 +132,13 @@ final class ReportLogs {
             keptStarts(root);
         } finally {
             RootLogs.ack(PROPS, token);
-            KnownNames.feed(readText(new File(root, KnownNames.FILE), 64 << 10), r.scrubber);
         }
     }
 
     /**
      * The persistent log of the last starts (BootLogs), read while the helper's export is there (before its ack): a
      * manual report takes this start and the one before in full or their first and last chunks, the important lines,
-     * kernel log and snapshots of every start; an unexpected stop the end of the start that stopped; a crash the
+     * kernel log and snapshots of every start; a start that ended hard its end and what the kernel had in memory; a crash the
      * minutes before it.
      */
     private void keptStarts(File root) throws IOException {
@@ -136,11 +147,18 @@ final class ReportLogs {
             r.note("kept starts: none (this image keeps no log of its starts)");
             return;
         }
-        BootLogs.Caps caps = r.manual ? BootLogs.Caps.manual() : stop ? BootLogs.Caps.stop() : BootLogs.Caps.crash();
+        BootLogs.Caps caps = r.manual ? BootLogs.Caps.manual() : ended == null ? BootLogs.Caps.crash()
+                : ofThisStart ? BootLogs.Caps.stop().and(BootLogs.Caps.crash()) : BootLogs.Caps.stop();
         try {
             BootLogs.Item[] budget = new BootLogs.Item[1];
             List<BootLogs.Start> starts = BootLogs.parse(Files.readAllLines(list.toPath(),
                     StandardCharsets.UTF_8), budget);
+            final int kept = starts.size();
+            if (!r.manual && ended != null) {
+                starts = BootLogs.ended(new File(BootLogs.DIR), starts, ended);
+                between = starts.size() > 1 ? starts.get(1).age > 1 : kept > 1;
+                r.note(starts.size() < 2 ? "kept starts: the log of the start that stopped is gone" : "kept starts: start-" + starts.get(1).age + " is the one that stopped");
+            }
             File out = new File(r.dir, "boots");
             if (!out.isDirectory() && !out.mkdirs()) throw new IOException("no dir " + out);
             List<String> lines = new ArrayList<>();
@@ -152,7 +170,7 @@ final class ReportLogs {
                 r.add(ReportZip.Part.raw(o.zipName, o.file));
             }
             if (budget[0] != null) textFile("boots/budget.txt", new File(BootLogs.DIR, "budget.txt").getPath(), 4096);
-            r.note("kept starts: " + starts.size() + " on the projector (start-0 = this one), "
+            r.note("kept starts: " + kept + " on the projector (start-0 = this one), "
                     + Math.min(starts.size(), caps.starts) + " in this report");
             for (String l : lines) r.note(l);
         } catch (CanceledException e) {

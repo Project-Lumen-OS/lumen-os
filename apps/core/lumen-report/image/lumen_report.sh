@@ -298,7 +298,7 @@ index($0, "Name = ") == 1 || index($0, "Aliase = ") == 1 { print "bluetooth " su
 names() {
   set --
   for f in "$R/data/misc/apexdata/com.android.wifi/WifiConfigStore.xml" "$R/data/misc/apexdata/com.android.wifi/WifiConfigStoreSoftAp.xml" \
-      "$R/data/misc/bluedroid/bt_config.conf"; do
+      "$R/data/misc_ce/0/apexdata/com.android.wifi/WifiConfigStore.xml" "$R/data/misc/bluedroid/bt_config.conf"; do
     [ -f "$f" ] && set -- "$@" "$f"
   done
   : > "$OUT/names.txt.new"
@@ -423,7 +423,9 @@ serve() {
 #                             a report can take them for every start
 #   bNNNNNN/kernel.NNNNNN.txt dmesg -w (the kernel ring from the start of this boot on)
 #   bNNNNNN/snap.NNNNNN.txt   dumpsys SNAP_SERVICES and the SNAP_PROCESSES largest processes at SNAP_FIRST_S after boot completed, then every SNAP_S
+#   bNNNNNN/anr.NNNNNN.txt    the stacks of system_server at the moment when an app of the image did not answer (anr_trace)
 #   bNNNNNN/pstore/           pstore / last_kmsg read at the NEXT start (the kernel's own record of a hard stop)
+#   ends.txt                  "<kernel boot id> <word>" for every start before this one, how it ended (lk_end), for the report app
 # Every line is scrubbed when written (SCRUB_LIB). After the first OPEN_MIN minutes of a start, a tag that is not
 # important keeps at most TAG_CAP lines a minute (the rest is one counted line), so the vendor flood can neither fill the budget nor push out our lines. A chunk ends
 # at CHUNK_LOG / CHUNK_SMALL bytes and is gzipped once finished (written whole, synced, then renamed); the open chunk
@@ -463,6 +465,12 @@ SNAP_CAP=262144
 SNAP_SERVICES="hdmi_control audio power input"
 SNAP_PROCESSES=40
 PSTORE_CAP=2097152
+# a kernel log in memory with more than this share of odd bytes (percent) has been without power for a moment: an intact one has 0.3 at most, a
+# broken one 20 and more. Android fell silent when its last line is this much older than that of the kernel
+ODD_PCT=5
+SILENT_S=60
+ANR_MAX=3
+ANR_CAP=1048576
 LOGCAT_ARGS="-b main,system,events,crash,radio -D -v threadtime -v uid"
 # the awk leak (top of this file): a writer awk lives for ROTATE_LINES lines, then the relay starts the next one; the
 # guard restarts a stream whose relay or writer still gets over RSS_K kB resident (RSS_K_LOWRAM on a low-RAM unit)
@@ -557,6 +565,11 @@ function newest(st, k) {
   while (seen(sprintf("%s/%s.%06d.txt", dir, st, k + 1)) || seen(sprintf("%s/%s.%06d.txt.gz", dir, st, k + 1))) k++
   return k
 }
+# an app of the image did not answer: "am_anr  : [0,<pid>,<process>,...". Its stacks are in the DropBox, those of system_server are not (anr_trace)
+function frozen(s,   a) {
+  if (split(substr(s, index(s, "[")), a, ",") < 3 || (index(a[3], "org.lumen.") != 1 && index(a[3], "com.android.") != 1)) return
+  system("sh \047" self "\047 anr \047" dir "\047 > /dev/null 2>&1 &")
+}
 function save(   t, co, ci) {
   co = cur != "" ? 1 : 0; ci = icur != "" ? 1 : 0
   printf "s\034%d\034%d\034%d\034%d\034%d\034%d\034%d\034%d\034%s\034%s\034%s\n", n, bytes, co, ni, ibytes, ci, win, wins, buf, last, stamp > state
@@ -606,6 +619,7 @@ BEGIN {
     if (ts <= after) next
     w = int(ts / 60); tag = substr(cut(substr(line, h + 2)), 1, 32)
   }
+  if (tag == "am_anr") frozen(rest)
   if (w != win) { if (win >= 0) capped(); win = w; wins++ }
   if (stamp != "") last = stamp
   keep = buf == "crash" || (tag != "" && isimp(tag))
@@ -691,21 +705,68 @@ lk_start() {
       echo "$p=$(getprop "$p")"
     done
   } > "$D/info.txt"
-  [ -n "$prev" ] && lk_pstore "$prev"
+  if [ -n "$prev" ]; then
+    echo "end=$(lk_end "$prev")" >> "$prev/info.txt"
+    lk_pstore "$prev"
+  fi
+  lk_ends
   # this start and the KEEP_BOOTS - 1 before it
   lk_starts | sort -r | awk -v k="$KEEP_BOOTS" 'NR > k' | while read -r old; do rm -rf "$old"; done
   return 0
 }
 
+# How the start before this one (its folder) ended, one word. The kernel keeps its log in memory, and it is there after every warm start:
+#   kept     it is there: a freeze, a panic or a restart, the plug was in
+#   power    it is gone, or broken as memory is after a moment without power: somebody pulled the plug
+#   asleep   the same, and the last thing the kernel said was that it goes to sleep
+#   silent   the same, but Android wrote nothing any more while the kernel went on (SILENT_S): it froze before the plug
+#   unknown  this projector has never shown such a log (LK/.ram), so a missing one says nothing
+lk_end() {
+  c=
+  for f in "$R"/sys/fs/pstore/console-ramoops* "$R/proc/last_kmsg"; do [ -f "$f" ] && [ -s "$f" ] && c=$f; done
+  if [ -n "$c" ]; then
+    : > "$LK/.ram"
+    all=$(wc -c < "$c") odd=$(tr -d ' -~\n\r\t' < "$c" | wc -c)
+    # nearly everything odd is a tr that cannot do this, not a broken log
+    if [ $((odd * 100)) -le $((all * ODD_PCT)) ] || [ $((odd * 100)) -ge $((all * 90)) ]; then echo kept; return; fi
+  elif [ ! -f "$LK/.ram" ]; then
+    echo unknown
+    return
+  fi
+  l=$(lk_last "$1" log) k=$(lk_last "$1" kernel)
+  if [ -n "$k" ]; then
+    case "$k" in *.gz) gzip -dc "$k" 2> /dev/null ;; *) cat "$k" ;; esac \
+      | awk 'index($0, "PM: suspend entry") { s = 1 } index($0, "PM: suspend exit") { s = 0 } END { exit !s }' && { echo asleep; return; }
+    if [ -n "$l" ] && [ $(($(stat -c %Y "$k") - $(stat -c %Y "$l"))) -ge "$SILENT_S" ]; then echo silent; return; fi
+  fi
+  echo power
+}
+
+# ends.txt, readable for the report app alone
+lk_ends() {
+  awk 'index($0, "boot_id=") == 1 { id = substr($0, 9) } index($0, "end=") == 1 { print id, substr($0, 5) }' "$LK"/b[0-9]*/info.txt > "$LK/ends.txt.new"
+  g=$(host_gid) && chown "0:$g" "$LK/ends.txt.new" && chmod 0640 "$LK/ends.txt.new"
+  mv -f "$LK/ends.txt.new" "$LK/ends.txt"
+}
+
 # the kernel's own record of the previous start (pstore console and dmesg-ramoops, last_kmsg on older kernels; the
-# binary pmsg-ramoops as text through logcat -L)
+# binary pmsg-ramoops as text through logcat -L). The record of a panic (dmesg-ramoops) stays in memory over several warm starts and belongs to the
+# start that a look found it behind first (.panics: the sums of those that were there at the last look)
 lk_pstore() {
   mkdir -p "$1/pstore" && chmod 0700 "$1/pstore" || return 0
+  known=$(cat "$LK/.panics" 2> /dev/null)
+  : > "$LK/.panics.new"
   for f in "$R"/sys/fs/pstore/* "$R/proc/last_kmsg"; do
     [ -f "$f" ] && [ -s "$f" ] || continue
     case "${f##*/}" in pmsg-*) continue ;; esac
+    case "${f##*/}" in dmesg-*)
+      sum=$(cksum < "$f")
+      echo "$sum" >> "$LK/.panics.new"
+      case "$known" in *"$sum"*) continue ;; esac
+    esac
     head -c "$PSTORE_CAP" "$f" | awk "$SCRUB_AWK" > "$1/pstore/${f##*/}.txt"
   done
+  mv -f "$LK/.panics.new" "$LK/.panics"
   if ls "$R"/sys/fs/pstore/pmsg-* > /dev/null 2>&1; then
     logcat -L -d -b all -D -v threadtime -v uid 2> /dev/null | tail -c "$PSTORE_CAP" | awk "$SCRUB_AWK" > "$1/pstore/logcat_pmsg.txt"
     [ -s "$1/pstore/logcat_pmsg.txt" ] || rm -f "$1/pstore/logcat_pmsg.txt"
@@ -862,7 +923,20 @@ writer() {
   case "$1" in log) c=$CHUNK_LOG ;; kernel) c=$CHUNK_SMALL ;; *) exit 1 ;; esac
   echo "$$" > "$LK/.wpid.$1"
   exec awk -v dir="$7" -v stream="$1" -v chunk="$c" -v ichunk="$CHUNK_SMALL" -v n0="$3" -v i0="$4" -v cap="$TAG_CAP" \
-    -v open="$5" -v after="$6" -v imp="$IMP" -v state="$LK/.wstate.$1" -v gen="$2" "$SCRUB_LIB$WRITER_AWK"
+    -v open="$5" -v after="$6" -v imp="$IMP" -v state="$LK/.wstate.$1" -v gen="$2" -v self="$SELF" "$SCRUB_LIB$WRITER_AWK"
+}
+
+# The stacks of system_server into DIR/anr.NNNNNN.txt (sh lumen_report.sh anr DIR, started by the writer at am_anr). An app often waits for it, and
+# Android writes only the stacks of the app itself in the first ten minutes of a start (AnrHelper, SELF_ONLY_AFTER_BOOT_MS), where most of these
+# freezes are. It asks as Android does later on (SIGQUIT), ANR_MAX times a start at most, one at a time.
+anr_trace() {
+  mkdir "$1/.anr" 2> /dev/null || exit 0
+  i=$(lk_num "$(lk_last "$1" anr)") pid=$(pidof system_server)
+  if [ "$i" -lt "$ANR_MAX" ] && [ -n "$pid" ]; then
+    timeout 20 debuggerd -j "${pid%% *}" 2>&1 | head -c "$ANR_CAP" | awk "$SCRUB_AWK" > "$1/.anr/part"
+    [ -s "$1/.anr/part" ] && mv "$1/.anr/part" "$1/anr.$(printf '%06d' $((i + 1))).txt"
+  fi
+  rm -rf "$1/.anr"
 }
 
 # PID's resident memory (kB) and parent from /proc: RSS and PPID, 0 and empty when it is gone
@@ -955,6 +1029,7 @@ lk_drain() {
 
 [ "${1:-}" = keep ] && keep
 [ "${1:-}" = writer ] && { shift; writer "$@"; }
+[ "${1:-}" = anr ] && { umask 077; anr_trace "$2"; exit 0; }
 
 req=$(getprop sys.lumen.report.req)
 valid "$req" || exit 0

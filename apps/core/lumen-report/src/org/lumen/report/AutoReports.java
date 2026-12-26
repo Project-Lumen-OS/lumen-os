@@ -18,7 +18,7 @@ import java.util.List;
  * Automatic reports: looks at the DropBox entries written since the last look (IncidentScan), at the boot reason of
  * this start and at an unexpected stop of the last start (AliveWatch), and queues ONE report for the incidents
  * AutoPolicy lets through. The first look after an install only remembers the time: old history is never sent. An
- * unexpected stop goes in also when the clock went back (a power cut can reset it). Worker thread (ReportService).
+ * unexpected stop goes in also when the clock went back (a power cut can reset it). A pulled plug is no incident (StartEnd). Worker thread (ReportService).
  */
 final class AutoReports {
     private static final String TAG = ReportConfig.TAG;

@@ -129,6 +129,14 @@ en = "With the screensaver switched off, the projector no longer falls asleep wh
 ru = "Если заставка выключена, проектор больше не засыпает, пока играет музыка."
 
 [[note]]
+id = "reports"
+day = "2026-12-26"
+for = "all"
+from = "reports-1226.md"
+en = "A problem report has room for a line of your own: what happened. No part of the name of a network or a device stays in it, and a projector that was only unplugged sends none."
+ru = "В отчёте о проблеме можно своими словами написать, что случилось. Части названий сетей и устройств в нём больше не остаются, а если проектор просто выключили из розетки, он ничего не отправляет."
+
+[[note]]
 id = "hdmi-mode-kept"
 day = "2026-12-26"
 for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10"
