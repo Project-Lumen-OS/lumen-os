@@ -322,7 +322,7 @@ class KeptLogTest {
         other.destroy()
     }
 
-    @Test fun initKeepsItFromTheFirstMomentAndGivesItsMemoryAwayFirst() {
+    @Test fun initKeepsItFromTheFirstMomentBehindEverythingElse() {
         val rc = Rc(Tree.text("apps/core/lumen-report/image/lumen_report.rc"))
         assertThat(rc.at("post-fs-data")).containsExactly("mkdir /data/misc/lumen_logs 0711 root root", "start lumen_logkeep").inOrder()
         val service = rc.services.getValue("lumen_logkeep")
@@ -337,3 +337,4 @@ class KeptLogTest {
         const val MAIL = "anna.k" + "@" + "example.org"
     }
 }
+        assertThat(service.options).containsAtLeast("priority 10", "ioprio be 7")   // a start of the projector has the processor and the disk first

@@ -25,6 +25,8 @@
 # it and it resumes from its last kept line. Without the line init runs it at -1000, which nothing may kill: on
 # one projector its awk held ~3 GB and the kernel killed Bluetooth and the projector app instead.
 # ./gradlew :image-plan:modelRules checks this place of every service of every image.
+# priority 10 and ioprio be 7 (its children inherit both): its awk took a third of a core in the first minute of a start, when everything else
+# waits for the processor and the disk. It gets what is left, and not the idle class of the disk: then a busy start would lose its last lines.
 
 on early-init
     setprop log.tag.HDMI D
@@ -57,4 +59,6 @@ service lumen_logkeep /system/bin/sh /system/etc/lumen/lumen_report.sh keep
     group root system log
     seclabel u:r:su:s0
     oom_score_adjust 800
+    priority 10
+    ioprio be 7
     disabled

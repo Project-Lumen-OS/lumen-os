@@ -153,7 +153,8 @@ that matches nothing, feeding a writer awk that ends after 10,000 lines and hand
 the minute, the tag counts) to the next one: the files are the ones a single writer would write. The writer parses
 with substr/index and runs a scrub rule's expression only when an `index()` test finds what the rule needs. A guard
 checks the resident memory of every relay and writer every round: over 32 MiB (16 MiB on a low-RAM unit) it logs one
-`lumen-logkeep` line and starts that stream again after its last kept line.
+`lumen-logkeep` line and starts that stream again after its last kept line. The service has a low priority for the processor and the disk
+(`priority 10`, `ioprio be 7`): a start of the projector comes first.
 A report request also gets the kept files: hard links in `/data/misc/lumen_logs/export` (0750, group = the report app)
 listed in `persist.txt`; the app (`BootLogs`) picks the chunks per start, filters (`LogcatFilter`) and scrubs
 (`Scrubber`) every line again, and the helper waits up to 10 minutes for its ack. A report over 5 MB goes in parts
