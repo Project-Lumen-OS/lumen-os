@@ -68,6 +68,7 @@ tasks.test {
     jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED") // ProjectBuilder on JDK 21
     // Nothing of a terminal or of one run of a workflow, which the programs would take for their own.
     setEnvironment(listOf("PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "TZ").mapNotNull { name -> providers.environmentVariable(name).orNull?.let { name to it } }.toMap() + ("JAVA_HOME" to System.getProperty("java.home")))
+    systemProperty("lumen.complete", providers.gradleProperty("testsComplete").getOrElse("false"))
     // bash, git and the packers of this computer have their part in the answer.
     @Suppress("UNCHECKED_CAST") inputs.property("computer", rootProject.extra["computer"] as Provider<String>).optional(true)
     jvmArgumentProviders.add(objects.newInstance<TreeArg>().apply {
