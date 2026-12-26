@@ -51,7 +51,7 @@ LAST fallback, from a published fact of the model, the key `dlp_controller` of i
 file of its family, the evidence in its comment, `2 x` for two chips). It reaches the code only as data, the code names no
 model: the task `modelTables` makes the module's table `assets/lumen_about/dlp_parts.tsv` of the keys
 (a line per model code, code TAB part), which the About page reads through `DlpParts`; Lumen OS Live on the XGIMI system does not take the table, the same key reaches it in its
-model's row of the signed catalog (`dlp_controller`, written by `tools/devices/installer_catalog.py`, read from 1.0.14
+model's row of the signed catalog (`dlp_controller`, written by `CatalogueMaker.kt` in `release`, read from 1.0.14
 on). Every other model shows the maker, Texas Instruments, which the enum names. What the chip does report is its firmware: the controller firmware comes from the chip (below), the
 image info file is only the fallback.
 
@@ -100,7 +100,7 @@ projector changes: the way back stays the XGIMI recovery USB stick, Lumen OS its
   Project-Lumen-OS/lumen-installer, verified with the list certificate `assets/lumen_about/index.x509.pem`, the same
   file as in the app itself). Each model entry may carry
   `"restore": {"file": NAME, "files": [{"stock": "v6.15.58", "version": "v6.15.62", "size": N, "url": URL}]}`, made
-  by `tools/devices/installer_catalog.py` from the keys `restore_*` in the table `[catalog]` of `devices/<codename>/model.toml`. A row is used
+  by `WayBack.kt` in `release` from the keys `restore_*` in the table `[catalog]` of `devices/<codename>/model.toml`. A row is used
   only when its address is on XGIMI's firmware server and ends in the stick name, when that name is the one the
   unit's own config names and when its version is not older than the unit's firmware: the stick may refuse a file
   older than the projector's firmware (XGIMI's anti-rollback). The generator keeps the same rule: each stock goes back
@@ -132,4 +132,4 @@ each adapter installs them (step About). Texts: `res/values*/lumen_strings_about
 
 `./gradlew :lumen-about:check`: XgimiFacts (properties,
 firmware forms, system.ini forms), the rows, the catalog (signature, frame, size cap, official addresses, version
-mapping, which copy is kept, the published catalog with the real certificate in `test/live/`), WayBack. The catalog side: `tools/devices/test/installer_catalog_test.py`.
+mapping, which copy is kept, the published catalog with the real certificate in `test/live/`), WayBack. The catalog side: `WayBackTest` in `release`.

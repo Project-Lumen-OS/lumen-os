@@ -15,7 +15,7 @@ ota_wire_id = '{id}'
 hdmi_receiver = 'yes'
 
 [catalog]
-# where the builds of the model are published (tools/devices/installer_catalog.py). A person writes the stable manifest, once a
+# where the builds of the model are published (CatalogueMaker.kt in release). A person writes the stable manifest, once a
 # build is approved for everybody
 tag = '{slug}-{version}'
 image = 'lumen-os-{slug}-{version}-nogms-system.img'
@@ -23,7 +23,7 @@ beta_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/
 stable_manifest = 'https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-{id}-nogms.json'
 
 [installer]
-# what Lumen OS Live is told about the model (tools/devices/installer_index.py has the keys): the certificates of its
+# what Lumen OS Live is told about the model (CatalogueMaker.kt in release has the keys): the certificates of its
 # releases, and the profile of the installer in a trial. A family adds the layout of its partitions (Profile.java of vendors/xgimi/apps/live-installer)
 # and, where one image serves several stock versions, the set of codec files that it has to carry
 status = 'supported'

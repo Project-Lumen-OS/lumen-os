@@ -34,7 +34,7 @@ fastboot_product = 'none'
 image = 'none'
 
 [catalog]
-# Lumen OS Live catalog row (tools/devices/installer_catalog.py), from the first published Live build of this model.
+# Lumen OS Live catalog row (CatalogueMaker.kt in release), from the first published Live build of this model.
 # Live only, as the KD11CN: the image carries no installer (the row says install false) and there is no way back row
 # (no official Dangbei or XGIMI restore file; restarting the projector goes back to the stock system).
 tag = '{slug}-{version}'

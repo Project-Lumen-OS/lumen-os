@@ -53,7 +53,7 @@ uuid = 'lumen-z6xproflagship:{tag}:{base_sha256}'
 tag = '{slug}-{v}'
 
 [catalog]
-# Lumen OS Live catalog row (tools/devices/installer_catalog.py), from the first published Live build of this model.
+# Lumen OS Live catalog row (CatalogueMaker.kt in release), from the first published Live build of this model.
 # Live only: the image carries no installer (the row says install false) and no way back row is needed (nothing is
 # written; restarting the projector goes back to the XGIMI system).
 tag = '{slug}-{version}'

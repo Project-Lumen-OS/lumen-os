@@ -79,7 +79,7 @@ miracast = '1'
 tag = 'kd11cn-{v}-pub'
 
 [catalog]
-# Lumen OS Live app catalog (tools/devices/installer_catalog.py): where the Lumen OS Live builds of this projector are
+# Lumen OS Live app catalog (CatalogueMaker.kt in release): where the Lumen OS Live builds of this projector are
 # published. The builds come from the releases (newest beta). Its row is in catalog-v3.json only (Lumen OS Live app 1.0.15
 # and later: a model code of another form, the stock version 1.1.52.6 without a v, the stock system facts of
 # vendors/jmgo/live.conf: its match rule, maker, stock version property, root over adb).

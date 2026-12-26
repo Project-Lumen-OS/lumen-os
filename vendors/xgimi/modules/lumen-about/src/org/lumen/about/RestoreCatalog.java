@@ -13,7 +13,7 @@ import java.util.regex.Pattern;
 
 /**
  * The way back of each model as Lumen Installer's signed catalog says it (catalog-v2.json on the release 'index' of
- * Project-Lumen-OS/lumen-installer, made by tools/devices/installer_catalog.py from devices/&lt;codename&gt;/catalog.conf):
+ * Project-Lumen-OS/lumen-installer, made by WayBack.kt in release from the table [catalog] of devices/&lt;codename&gt;/model.toml):
  * per model code the stick file name and, per stock version, the official XGIMI file to put back.
  * <pre>
  *   ENTRY ... "restore": {"file": "XGIMI_X.bin", "files": [{"stock": "v6.15.58", "version": "v6.15.62",

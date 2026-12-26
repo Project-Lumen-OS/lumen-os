@@ -36,6 +36,20 @@ interface Published {
  * A model is offered its newest beta and its newest stable. A release counts only with its image and the signed sums, and the update channel has to name the same version: else a
  * projector would hear two things, and all of this stops. A trial starts from the newest beta, because the apps 1.0.3 to 1.0.5 take the stable one unless their user chooses Beta. So a
  * stable is offered for a trial only on stocks that no beta takes.
+ *
+ * What a model says for this in its table `[catalog]`:
+ *  - `tag`, and `tags_before` for the names that its releases had once, see [Model.slugs],
+ *  - `image`, and `images_before` for the name in its releases of Lumen OS Live alone. Nobody is offered an installation out of such a release,
+ *  - `beta_manifest` and `stable_manifest`: the files of the two update channels,
+ *  - `leftovers_cleared_from`: the first version whose installer takes away what a finished update of the maker has left,
+ *  - `restore_file`, `restore_files` and `restore_stock`, see [WayBack], and `note.<language>`: words that the app shows with the model, always in English too.
+ *
+ * And in `[installer]`:
+ *  - `status`: supported, or not_yet for a model onto which no way is open,
+ *  - `certs`: the certificates that sign its releases, the one in use first. A model without this table has them in `[catalog]`,
+ *  - `config_check`: yes if the stock has a folder of settings for each code, and the app has to look for that of the projector,
+ *  - `refused_<CODE>_<stock>_en` and `_ru`: what a user reads on a stock that the owner has refused,
+ *  - `profile`, `layout` and `blobs_set` are for the installer in the trial.
  */
 class CatalogueMaker(private val root: Path, private val models: Models, private val published: Published, private val say: (String) -> Unit) {
     private val systems = StockSystem.all(root)
