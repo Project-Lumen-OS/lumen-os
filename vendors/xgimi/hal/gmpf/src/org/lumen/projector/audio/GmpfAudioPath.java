@@ -24,14 +24,14 @@ import org.lumen.xgimi.audio.VendorOutput;
  * {@link #isActive} = path reporting is active this boot (SoundProfiles shows DTS only then: 27 / 44 apply only with
  * path 0).
  */
-public final class AudioPathReporter implements VendorAudio {
-    private static final AudioPathReporter VENDOR = new AudioPathReporter();
+public final class GmpfAudioPath implements VendorAudio {
+    private static final GmpfAudioPath VENDOR = new GmpfAudioPath();
     private static Context sApp;
 
     /** Run on the HAL thread after a 59(P) of this process was confirmed (the equalizer and AiSoundEngine write again). */
     public interface PathListener { void onPathConfirmed(int path); }
 
-    private AudioPathReporter() {}
+    private GmpfAudioPath() {}
 
     public static void addPathListener(PathListener l) {
         if (l != null) PathSwitch.addConfirmedListener(l::onPathConfirmed);
@@ -77,7 +77,7 @@ public final class AudioPathReporter implements VendorAudio {
     }
 
     @Override public void registerDevices(Context app, AudioDeviceCallback cb, Handler h) {
-        Family.registerAudioDevices(app, cb, h, "AudioPathReporter");
+        Family.registerAudioDevices(app, cb, h, "GmpfAudioPath");
     }
 
     /** IGmpf 59 / 60 of one HAL thread call. */

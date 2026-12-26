@@ -22,7 +22,7 @@ devices-blobs-trial	simulation	-	@models,image-plan/layer/plans,release/ota	tool
 devices-airplay-source	test	git	.gitmodules,android-sdk.lock,android-tools.lock,apps/airplay,apps/core,build-logic,build.gradle.kts,gradle,gradle.properties,gradlew,image-plan/README-apps.md,image-plan/README.md,image-plan/apps,image-plan/build.gradle.kts,image-plan/gradle,image-plan/packaging-tasks,image-plan/registry.toml,image-plan/src/main,inputs.lock,settings.gradle.kts	tools/devices/test/airplay_source_test.py
 devices-devices	test	-	@models	tools/devices/test/devices_test.sh
 devices-family	test	-	devices,vendors	tools/devices/test/family_test.py
-devices-gen-device-keys	test	-	apps/sdk/testkeys,devices,keys/public,tools/play6/certs,tools/sign/testcerts,vendors	tools/devices/test/gen_device_keys_test.sh
+devices-gen-device-keys	test	-	apps/sdk/testkeys,devices,keys/public,tools/sign/testcerts,vendors	tools/devices/test/gen_device_keys_test.sh
 devices-installer-catalog	test	-	@models,@release,docs/install,installer/certs,keys/public,vendors/*/live.conf	tools/devices/test/installer_catalog_test.py
 devices-lumen-ota	simulation	-	@models,release/ota	tools/devices/test/lumen_ota_test.sh
 devices-lumen-ota-finish	simulation	-	release/ota,vendors/xgimi/modules/lumen-fwcopy/src	tools/devices/test/lumen_ota_finish_test.sh
@@ -78,13 +78,13 @@ release-catalogue	test	-	@models,@release	tools/release/test/catalogue_test.py
 release-changes	test	-	-	tools/release/test/changes_test.py
 release-channel-guard	test	-	-	tools/release/test/channel_guard_test.py
 release-delta	test	-	@models,@release	tools/release/test/delta_test.py
-release-finished	test	-	@models,@release,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,tools/play6/certs,tools/sign/testcerts	release/ota/test/check_finished_test.py
+release-finished	test	-	@models,@release,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,tools/sign/testcerts	release/ota/test/check_finished_test.py
 release-gapps	test	-	devices/g0130/image/gapps_allow.txt,installer/lib/play6,tools/lumen/nogms_remove.txt	release/ota/test/gapps.sh
-release-image-policy	test	-	@release,devices,image-plan/layer/plans,image-plan/policy,image-plan/policy/README.md,tools/play6/certs,tools/sign/testcerts,vendors	release/ota/test/image_policy_test.py
+release-image-policy	test	-	@release,devices,image-plan/layer/plans,image-plan/policy,image-plan/policy/README.md,tools/sign/testcerts,vendors	release/ota/test/image_policy_test.py
 release-installer-play6	simulation	-	installer	release/ota/test/installer_play6.sh
 release-installer-play6-gapps	simulation	-	devices/g0058,installer	release/ota/test/installer_play6_gapps.sh
 release-installer-ps1-play6	simulation	program:pwsh	installer	release/ota/test/installer_ps1_play6.sh
-release-kit	test	-	@models,@release,NOTICE,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,release/ota,tools/play6/certs,tools/sign/testcerts,tools/sign/third_party,vendors/xgimi/trial.sh.in	tools/release/test/kit_test.py
+release-kit	test	-	@models,@release,NOTICE,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,release/ota,tools/sign/testcerts,tools/sign/third_party,vendors/xgimi/trial.sh.in	tools/release/test/kit_test.py
 release-known	test	-	@models,@release	tools/release/test/known_test.py
 release-model	test	-	@release,NOTICE,devices,image-plan/contracts/version_codes.tsv,image-plan/layer/plans,image-plan/policy,installer/certs,keys/public,release/ota,vendors	tools/release/test/model_test.py
 release-naming	test	-	@models,@release,README.md,README.ru.md,docs/install,tools/stats	tools/release/test/naming_test.py

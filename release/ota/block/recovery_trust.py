@@ -61,7 +61,7 @@ import aosp_verify as av  # noqa: E402
 OTACERTS = "system/etc/security/otacerts.zip"
 XGIMI_CERT_SHA256 = "3e5ac1ba269d1b429d93fcee5f6c4941306160634c814521bf89355769432817"
 RECOVERY_PARTITION_SIZE = 0x4B00000            # fastbootd getvar partition-size:recovery (2026-10-11)
-DEFAULT_CERT = os.path.join(G, "tools", "play6", "certs", "ota.x509.pem")
+DEFAULT_CERT = os.path.join(G, "devices", "g0058", "certs", "ota.x509.pem")
 KNOWN = {  # SHA-256 of the used boot image (header .. end of the last section, page aligned)
     "71d53985e8dd83dcf8cfb23bf5dab5b77a5704e19f8b180dbc060e3ae10dc0be":
         "XGIMI recovery V1.7.116 (G0058, ro.build.date.utc 1764061970, 29,466,624 bytes, SHA-1 "
@@ -626,7 +626,7 @@ def main():
     p = sub.add_parser("patch")
     p.add_argument("input")
     p.add_argument("--out", required=True)
-    p.add_argument("--cert", action="append", help="public certificate to add (default tools/play6/certs/ota.x509.pem)")
+    p.add_argument("--cert", action="append", help="public certificate to add (default devices/g0058/certs/ota.x509.pem)")
     p.add_argument("--reference", help="the stock backup to compare the input with (recorded in the manifest)")
     p.add_argument("--allow-unknown", action="store_true")
     v = sub.add_parser("verify")

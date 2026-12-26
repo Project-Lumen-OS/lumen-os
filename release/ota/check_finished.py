@@ -104,7 +104,7 @@ class Keys:
     """Which certificate may be on what in the image of one model."""
 
     def __init__(self, root, dev, reg):
-        own = os.path.join(root, dev.get("certs") or "devices/%s/certs" % dev["codename"])
+        own = os.path.join(root, "devices", dev["codename"], "certs")
         release = os.path.join(root, "keys", "public")
         # the model whose keys are those of the directory itself signs everything with release keys and has no folder of its own
         self.everything = not os.path.isdir(own)
@@ -117,7 +117,7 @@ class Keys:
         self.test_platform_der = der(os.path.join(root, "tools", "sign", "testcerts", "platform.x509.pem"))
         self.tests = set(tests.values()) | self.test_platform
         self.foreign = {}
-        folders = [release, os.path.join(root, "tools", "play6", "certs")] + [os.path.join(root, "devices", c, "certs") for c in sorted(reg)]
+        folders = [release] + [os.path.join(root, "devices", c, "certs") for c in sorted(reg)]
         for f in folders:
             for name, sha in pems(f).items():
                 if sha not in mine.values() and sha not in self.tests:

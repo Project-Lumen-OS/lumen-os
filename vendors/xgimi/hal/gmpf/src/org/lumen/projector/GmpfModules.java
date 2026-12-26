@@ -18,7 +18,7 @@ import org.lumen.hdmi.SourceFollow;
 import org.lumen.hdmi.TvEvents;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.audio.AiSoundEngine;
-import org.lumen.projector.audio.AudioPathReporter;
+import org.lumen.projector.audio.GmpfAudioPath;
 import org.lumen.projector.audio.MuteFixer;
 import org.lumen.projector.audio.VendorSoundWatch;
 import org.lumen.projector.cec.CecPolicy;
@@ -107,7 +107,7 @@ final class GmpfModules implements ProjectorModules {
         List<ModuleStep> s = new ArrayList<>();
         s.add(ModuleStep.of("MuteFixer", () -> MuteFixer.install(app)));
         // the path that the media take, told to the vendor as the stock audioserver does (IGmpf 59)
-        s.add(ModuleStep.of("AudioPathReporter", () -> AudioPathReporter.install(app)));
+        s.add(ModuleStep.of("GmpfAudioPath", () -> GmpfAudioPath.install(app)));
         // after the path switch
         s.add(ModuleStep.of("SoundOutput", () -> SoundOutput.install(app, sound(app))));
         s.add(CommonSteps.bootSound(app));
@@ -208,7 +208,7 @@ final class GmpfModules implements ProjectorModules {
         ModuleStep.run("power-on source", () -> BootSourceMove.onBootCompleted(c));
         AndroidBoot.run(c, "boot completed");
         ModuleStep.run("audio", () -> MuteFixer.onBootCompleted(c));
-        ModuleStep.run("audio path", () -> AudioPathReporter.onBootCompleted(c));
+        ModuleStep.run("audio path", () -> GmpfAudioPath.onBootCompleted(c));
         ModuleStep.run("sound output", SoundOutput::onBootCompleted);
         ModuleStep.run("AI sound", () -> AiSoundEngine.onBootCompleted(c));           // after the vendor restored its own
         ModuleStep.run("SystemFixes", () -> SystemFixes.onBoot(c.getApplicationContext()));
@@ -228,7 +228,7 @@ final class GmpfModules implements ProjectorModules {
     @Override public void screenOn(Context c) {
         ModuleStep.run("PowerPolicy on", () -> PowerPolicy.onScreenOn(c.getApplicationContext()));
         ModuleStep.run("CecPolicy on", CecPolicy::onScreenOn);
-        ModuleStep.run("AudioPathReporter on", AudioPathReporter::onScreenOn);
+        ModuleStep.run("GmpfAudioPath on", GmpfAudioPath::onScreenOn);
         ModuleStep.run("AiSoundEngine on", AiSoundEngine::onScreenOn);
         ModuleStep.run("VendorSoundWatch on", VendorSoundWatch::onScreenOn);
         ModuleStep.run("InputWindow on", () -> InputWindow.get().onScreenOn());

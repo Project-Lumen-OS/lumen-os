@@ -8,7 +8,7 @@ apps and on the server is made of it. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.
 | `model.toml` | what the model is, see below |
 | `menu.json` | its layer of the menu, see [the menu](#the-menu) |
 | `image/` | the files that only its image has: the properties of its stock (`<code>_model_prop.txt`), the list of the codec files that its image may take from the projector, and what its recipe names |
-| `certs/` | the public certificates. There is no private key in this repository |
+| `certs/` | the public certificates of its keys: `platform`, `ota`, and `apex/` if its modules have keys of their own. There is no private key in this repository |
 | `hal/` `signal.tsv` `source.tsv` `sensors.tsv` | tables of its app: picture modes, rows of the original menu, the signal panel, the inputs, the sensors. Most models take those of their family |
 | `app/` | a recipe or an optional part of an app that only this model has |
 | `stock.tsv` `research/` | the evidence: facts of the original firmware, each with the file that it was read from. Never a file of the firmware itself |

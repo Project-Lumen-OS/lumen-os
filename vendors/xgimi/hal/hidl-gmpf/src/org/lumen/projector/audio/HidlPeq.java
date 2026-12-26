@@ -37,10 +37,10 @@ public final class HidlPeq extends GmpfPeq {
 
     private HidlPeq() {}
 
-    /** At the start of the app, after AudioPathReporter; no vendor call. */
+    /** At the start of the app, after GmpfAudioPath; no vendor call. */
     public static void install(Context app) {
         PeqEngine eq = PeqEngine.install(app, PROFILE, new HidlPeq());
-        AudioPathReporter.addPathListener(path -> eq.again("output " + path + " confirmed", AFTER_OUTPUT_MS));
+        GmpfAudioPath.addPathListener(path -> eq.again("output " + path + " confirmed", AFTER_OUTPUT_MS));
         VendorSoundWatch.addListener(why -> eq.again(why, 0));
         app.registerReceiver(new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) { booted(eq); }
@@ -60,7 +60,7 @@ public final class HidlPeq extends GmpfPeq {
     }
 
     @Override PeqEngine.Gate gate(GmpfBase<?> g, boolean user, String why) {
-        if (!user && AudioPathReporter.confirmedPath() == AudioPath.ARC.wire) return PeqEngine.Gate.OTHER_OUTPUT;
+        if (!user && GmpfAudioPath.confirmedPath() == AudioPath.ARC.wire) return PeqEngine.Gate.OTHER_OUTPUT;
         Boolean dts = null;
         Integer process = null;
         try { dts = g.getDtsEffects(); } catch (Exception e) { Log.w(PeqEngine.TAG, why + ": 43 " + e); }

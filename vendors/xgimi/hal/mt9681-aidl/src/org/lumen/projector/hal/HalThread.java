@@ -6,7 +6,7 @@ import android.os.HandlerThread;
 import android.util.Log;
 
 /**
- * The background thread "lumen-hal" of the HDMI / sound modules (AudioPath, Mt9681InputWindow): one HAL call at a time, never
+ * The background thread "lumen-hal" of the HDMI / sound modules (Mt9681AudioPath, Mt9681InputWindow): one HAL call at a time, never
  * on the main thread (Gmpf refuses that). The menu has its own (MenuHost.halThread).
  */
 public final class HalThread {

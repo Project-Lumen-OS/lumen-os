@@ -19,7 +19,6 @@ import org.lumen.hal.gmpf.GmpfOp;
 import org.lumen.hal.gmpf.GmpfRules;
 import org.lumen.hal.gmpf.GmpfWire;
 import org.lumen.hal.gmpf.TvEventSink;
-import org.lumen.hal.gmpf.AudioEventSink;
 import org.lumen.hal.gmpf.ZoomGuard;
 import org.lumen.hal.gmpf.utils.ReadBudget;
 
@@ -813,7 +812,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyScreen.P
     /** SetPEQEnable(bool): true pushes the stored bands, false bypasses them. No getter. */
     public int setPeqEnabled(boolean on) throws RemoteException { return wire.boolRetI32(key(SET_PEQ_ENABLE), on); }
 
-    /** setAudioOutput(path): the audioserver report of the current media output. Caller: audio.AudioPathReporter only. */
+    /** setAudioOutput(path): the audioserver report of the current media output. Caller: audio.GmpfAudioPath only. */
     public void setAudioOutput(AudioPath p) throws RemoteException { wire.u8(key(SET_AUDIO_OUTPUT), p.wire); }
 
     /** getAudioOutput(): the path the vendor saved at its last SetOutputType, 0 before its audio thread runs. */

@@ -2,7 +2,7 @@
 <!--
   org.lumen.home "Lumen Home": the Google TV style launcher of Lumen OS (author kmuradoff).
   Install: /system/priv-app/LumenHome/LumenHome.apk, platform-signed (the platform key of the model),
-  NOT persistent, no sharedUserId. Image files: image/default-permissions-z9xhome.xml, and
+  NOT persistent, no sharedUserId. Image files: platform/image/etc/home-default-permissions.xml, and
   initial-package-state stopped=false.
 
   Components marked [launcher] are switched by org.lumen.projector's LauncherSwitcher and are

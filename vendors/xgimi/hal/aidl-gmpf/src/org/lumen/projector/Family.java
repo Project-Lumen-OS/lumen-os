@@ -9,9 +9,9 @@ import android.util.Log;
 
 import org.lumen.menu.PictureNow;
 import org.lumen.projector.display.RuntimeStereoHal;
+import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
-import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ModuleStep;
@@ -73,7 +73,7 @@ public final class Family {
     static void installEqualizer(Context app) {
     }
 
-    /** audio.AudioPathReporter, GmpfModules.sound: an audio device callback, registered at once (an HB trial review is pending). */
+    /** audio.GmpfAudioPath, GmpfModules.sound: an audio device callback, registered at once (an HB trial review is pending). */
     public static void registerAudioDevices(Context app, AudioDeviceCallback cb, Handler h, String tag) {
         AudioManager am = app.getSystemService(AudioManager.class);
         if (am != null) am.registerAudioDeviceCallback(cb, h);

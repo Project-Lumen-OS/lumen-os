@@ -26,7 +26,7 @@ public final class GmpfStartTest {
 
     @Test public void whatOthersNeedComesFirst() {
         for (ModuleStep s : Family.modules().steps(null)) order.add(s.name);
-        for (String path : new String[] {"MuteFixer", "AudioPathReporter"}) before(path, "SoundOutput", "the output is chosen on the path");
+        for (String path : new String[] {"MuteFixer", "GmpfAudioPath"}) before(path, "SoundOutput", "the output is chosen on the path");
         before("equalizer", "AiSoundEngine", "the AI sound is written over it");
         for (String hears : new String[] {"GmpfGame", "EarcLink", "SignalPanel", "HdmiRelink", "HdmiAudio", "VideoFormat", "ProjectorMenu.installInputs"}) {
             before("GmpfTvEvents", hears, "the vendor gets its callback at the first connection");

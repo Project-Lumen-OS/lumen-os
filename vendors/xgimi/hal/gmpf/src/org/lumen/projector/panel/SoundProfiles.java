@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 import android.util.Log;
 
-import org.lumen.projector.audio.AudioPathReporter;
+import org.lumen.projector.audio.GmpfAudioPath;
 import org.lumen.projector.hal.AudioPath;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
@@ -27,12 +27,12 @@ import org.lumen.projector.hal.SoundProcess;
  *    only). Never sent: 61 = 5, 6, 7, 8, 10, 11, 13, 14, 15, 16, 20, 50-53, 194, 200; 39; the
  *    persist.vendor.xgimi.amptest hook. 61(3) on a user action only.
  *  - 27 setSoundProcessType / 44 apply only while the vendor output path is 0 (speaker). Our GSI
- *    reports the path with {@link AudioPathReporter} (IGmpf 59, as stock audioserver did); before
+ *    reports the path with {@link GmpfAudioPath} (IGmpf 59, as stock audioserver did); before
  *    that, the vendor path is 100, every effect is forced to the AMP (Harman) process and 27 only
  *    writes the DB.
  *
  * State mapping (UI): 43 == true -> unknown ("—", choosing re-applies); 26 == 2 -> Harman;
- * 26 == 5 -> DTS only when path reporting is active ({@link AudioPathReporter#isActive}: 59 sent,
+ * 26 == 5 -> DTS only when path reporting is active ({@link GmpfAudioPath#isActive}: 59 sent,
  * vender.xgimi.audio.ready == 1 and 60 getAudioOutput == that path), otherwise Harman (that is what
  * plays: the amp runs the Harman process) with a hint; anything else -> unknown.
  * DTS sub-options (TruBass 24/25, Dialog Clarity 18/19, TruSurround 22/23, TruVolume 20/21) are not
@@ -115,7 +115,7 @@ public final class SoundProfiles {
     }
 
     /**
-     * Boot safety, HAL thread, once per process (callers: AudioPathReporter after the boot handshake,
+     * Boot safety, HAL thread, once per process (callers: GmpfAudioPath after the boot handshake,
      * right before its first 59 report). 62 == 20 or a value that is not one of {@link #MODES} ->
      * 61(1) Movie. 62 == 3 (AI) is valid and starts audio.AiSoundEngine. A failed read is retried at
      * the next call. Never throws.
@@ -173,8 +173,8 @@ public final class SoundProfiles {
         Boolean dts = null;
         try { process = g.getSoundProcessRaw(); } catch (Throwable t) { Log.w(TAG, "26: " + t); }
         try { dts = g.getDtsEffects(); } catch (Throwable t) { Log.w(TAG, "43: " + t); }
-        boolean active = AudioPathReporter.isActive(g);
-        int path = AudioPathReporter.confirmedPath();
+        boolean active = GmpfAudioPath.isActive(g);
+        int path = GmpfAudioPath.confirmedPath();
         Log.i(TAG, "apply " + p + ": 27(" + proc.wire + ") -> " + ok + ", read-back 26=" + process
                 + " 43=" + dts + ", path active=" + active + " (" + path + ")");
         if (!ok || process == null || process != proc.wire || !Boolean.FALSE.equals(dts)) return SoundResult.NOT_CONFIRMED;

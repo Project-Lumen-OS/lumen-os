@@ -27,7 +27,7 @@
 set -euo pipefail
 H=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$H/../../.." && pwd)
-P=$G/tools/play6
+C=$G/devices/g0058/certs/ota.x509.pem
 IN=${1:-${RECOVERY_IN:-}}
 REF=${RECOVERY_REF:-}
 R=$G/build/play6/recovery
@@ -42,13 +42,13 @@ die() { echo "make_trust_kit: ERROR: $*" >&2; exit 1; }
 [ -f "$IN" ] || die "no recovery image $IN"
 [ -z "$REF" ] || [ -f "$REF" ] || die "no reference image $REF (RECOVERY_REF)"
 [ -f "$KEY" ] && [ -f "$CERT" ] || die "no Play 6 OTA key; run: bash tools/devices/gen_device_keys.sh"
-cmp -s "$CERT" "$P/certs/ota.x509.pem" || die "tools/play6/certs/ota.x509.pem is not the certificate of $KEY"
+cmp -s "$CERT" "$C" || die "$C is not the certificate of $KEY"
 
 echo "== 1. recovery: add the Play 6 OTA certificate"
 extra=()
 [ "${ALLOW_UNKNOWN:-0}" = 1 ] && extra+=(--allow-unknown)
 [ -n "$REF" ] && extra+=(--reference "$REF")
-python3 "$P/recovery_trust.py" patch "$IN" --out "$R" --cert "$P/certs/ota.x509.pem" ${extra[@]+"${extra[@]}"}
+python3 "$H/recovery_trust.py" patch "$IN" --out "$R" --cert "$C" ${extra[@]+"${extra[@]}"}
 
 echo "== 2. no-op package, signed twice"
 mkdir -p "$O"; chmod 700 "$O"

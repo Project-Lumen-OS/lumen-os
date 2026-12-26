@@ -169,7 +169,7 @@ public final class AiSoundEngine {
                     }
                 }, sH);
             }
-            AudioPathReporter.addPathListener(path -> {
+            GmpfAudioPath.addPathListener(path -> {
                 if (path == AudioPath.SPEAKER.wire) {
                     sConfirmed = false;                         // SetOutputType re-resolved AUTO
                     resend("speaker path confirmed", PATH_RESEND_MS);
@@ -362,7 +362,7 @@ public final class AiSoundEngine {
 
     /** The confirmed output path is the built-in speaker (cached, no HAL call). Any thread. */
     private static boolean speakerPath() {
-        return AudioPathReporter.confirmedPath() == AudioPath.SPEAKER.wire;
+        return GmpfAudioPath.confirmedPath() == AudioPath.SPEAKER.wire;
     }
 
     /** Engine thread: queue 63 now (respecting the 10 s gap) for an idempotent re-send of the last sub-mode. */
@@ -449,8 +449,8 @@ public final class AiSoundEngine {
                 noteMode(m, "62 read");
                 return false;
             }
-            if (!AudioPathReporter.isActive(g) || AudioPathReporter.confirmedPath() != AudioPath.SPEAKER.wire) {
-                Log.i(TAG, why + ": output is not the reported speaker path (" + AudioPathReporter.confirmedPath() + "), 63 not sent");
+            if (!GmpfAudioPath.isActive(g) || GmpfAudioPath.confirmedPath() != AudioPath.SPEAKER.wire) {
+                Log.i(TAG, why + ": output is not the reported speaker path (" + GmpfAudioPath.confirmedPath() + "), 63 not sent");
                 return false;
             }
             if (Boolean.TRUE.equals(HdmiPorts.showing(sApp))) {

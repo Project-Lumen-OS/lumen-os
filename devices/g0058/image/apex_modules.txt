@@ -3,7 +3,7 @@
 # framework-res, so its payload is rebuilt and signed with a Play 6 APEX payload key, and the container with a Play 6
 # APEX container key (image-plan/layer/signing.tsv, tools/sign/README.md). None of them may be removed (classpath jars).
 # Every other APEX of the base stays byte for byte as built. signOrder refuses a base with one more such module, because
-# tools/play6/certs/apex has no certificate of it: add it here and make its keys first.
+# certs/apex of this model has no certificate of it: add it here and make its keys first.
 com.android.configinfrastructure
 com.android.devicelock
 com.android.ondevicepersonalization

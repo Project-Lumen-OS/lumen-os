@@ -22,7 +22,7 @@ import org.lumen.hdmi.SleepSource;
 import org.lumen.hdmi.SourceFollow;
 import org.lumen.hdmi.TvEvents;
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.audio.AudioPath;
+import org.lumen.projector.audio.Mt9681AudioPath;
 import org.lumen.projector.audio.Mt9681Peq;
 import org.lumen.projector.cec.CecStockDefaults;
 import org.lumen.projector.cec.CecVendorWake;
@@ -138,7 +138,7 @@ public final class Mt9681Modules implements ProjectorModules {
         // next start puts it back; before it, once after an update, the stock defaults of the switches
         s.add(ModuleStep.of("CecVendorWake", () -> CecVendorWake.install(app, Mt9681Cec.vendorWake(), CecVendorWake.Writer.PAGE, 0,
                 () -> CecStockDefaults.applyOnce(app))));
-        s.add(ModuleStep.of("AudioPath", () -> AudioPath.install(app)));
+        s.add(ModuleStep.of("Mt9681AudioPath", () -> Mt9681AudioPath.install(app)));
         // after the path switch
         s.add(ModuleStep.of("SoundOutput", () -> SoundOutput.install(app, new ProfileSound(app) {
             @Override public boolean optical() { return PathSwitch.opticalJack(); }
@@ -201,7 +201,7 @@ public final class Mt9681Modules implements ProjectorModules {
         ModuleStep.run("statistics", () -> StatsJob.schedule(c));             // where no updater does it
         AndroidBoot.run(c, "boot completed");
         ModuleStep.run("sound output", SoundOutput::onBootCompleted);
-        ModuleStep.run("audio path", () -> AudioPath.onBootCompleted(c));
+        ModuleStep.run("audio path", () -> Mt9681AudioPath.onBootCompleted(c));
         ModuleStep.run("eye switch", () -> EyeSwitch.follow("boot completed"));
     }
 
@@ -216,7 +216,7 @@ public final class Mt9681Modules implements ProjectorModules {
     @Override public void screenOn(Context c) {
         ModuleStep.run("HdmiWake on", HdmiWake::onScreenOn);
         ModuleStep.run("InputWindow on", () -> InputWindow.get().onScreenOn());
-        ModuleStep.run("AudioPath on", AudioPath::onScreenOn);
+        ModuleStep.run("Mt9681AudioPath on", Mt9681AudioPath::onScreenOn);
         ModuleStep.run("Mt9681Game on", () -> Mt9681Game.screen(true));
         ModuleStep.run("Mt9681LampOff on", () -> Mt9681LampOff.onScreenOn(c));
         ModuleStep.run("VendorEvents on", VendorEvents::onScreenOn);

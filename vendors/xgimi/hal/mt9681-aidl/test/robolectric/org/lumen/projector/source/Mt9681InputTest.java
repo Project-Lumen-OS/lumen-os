@@ -12,7 +12,7 @@ import org.junit.Test;
 import org.lumen.hdmi.HdmiApp;
 import org.lumen.hdmi.SwitchBlank;
 import org.lumen.projector.Mt9681Evening;
-import org.lumen.projector.audio.AudioPath;
+import org.lumen.projector.audio.Mt9681AudioPath;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.testkit.AppProcess;
 import org.lumen.xgimi.audio.MediaPath;
@@ -96,7 +96,7 @@ public final class Mt9681InputTest extends Mt9681Evening {
         on("h0063");
         FakeVendor.answers("getAudioOutput", MediaPath.OPTICAL);
         List<Integer> read = new ArrayList<>();
-        ReflectionHelpers.<AudioPath>getStaticField(AudioPath.class, "VENDOR").post("path", out -> {
+        ReflectionHelpers.<Mt9681AudioPath>getStaticField(Mt9681AudioPath.class, "VENDOR").post("path", out -> {
             out.select(MediaPath.SWITCHING);
             out.select(MediaPath.OPTICAL);
             read.add(out.read());

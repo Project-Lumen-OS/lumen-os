@@ -30,7 +30,7 @@ is decided in [lumen-audio](../../../../apps/core/lumen-audio/README.md), and th
   once, 59(P) after `MediaPath.switchDelayMs`, then `switch_end=P` for every path with that path's levels stored first
   (`StockVolume.store`), through `HalSink`; confirmation by `vender.xgimi.audio.ready` and 60, retries, a check again
   on screen on and HAL reconnect, the sink again after an audio server restart or an A2DP sink coming back. Adapters:
-  gmpf `AudioPathReporter` (IGmpf 59 / 60), MT9681 `AudioPath` (AUDIO 2 / 3), Play 6 `BtAudio` (IGmpf 59 / 60
+  gmpf `GmpfAudioPath` (IGmpf 59 / 60), MT9681 `Mt9681AudioPath` (AUDIO 2 / 3), Play 6 `Play6AudioPath` (IGmpf 59 / 60
   and its A2DP force-use fix).
 - `VendorAudioRelay` (Android) with `VendorAudioEvents` (plain Java): the vendor's audio events for the audio HAL, as the stock system service passes them on.
 

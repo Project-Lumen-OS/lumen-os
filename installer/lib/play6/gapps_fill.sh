@@ -23,7 +23,7 @@
 # system/system/<path> for the rest (app/, etc/...), as release/ota/gapps_allow_play6.py makes them.
 # Output: 'OK ...' or 'FAIL <why>' (exit 1). Writes only lumen_gapps and /cache/lumen_gapps_off.
 set -u
-R=${LUMEN_ROOT:-}      # empty on the projector; tools/ota/test/installer_play6_gapps.sh points it at a temp dir
+R=${LUMEN_ROOT:-}      # empty on the projector; release/ota/test/installer_play6_gapps.sh points it at a temp dir
 W=$R/data/local/tmp/lumen-gapps
 Z=$W/gapps.zip
 ALLOW=$W/allow.txt

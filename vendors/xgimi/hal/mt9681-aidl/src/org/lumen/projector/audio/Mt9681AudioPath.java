@@ -17,10 +17,10 @@ import org.lumen.xgimi.audio.VendorOutput;
  * setAudioOutput and 3 getAudioOutput on "lumen-hal". The volume steps of a model are its audio/chip_volume.tsv. The stock's libxgimiaudiopolicy.so sends the same
  * switch, the audio server of AOSP none.
  */
-public final class AudioPath implements VendorAudio {
-    private static final AudioPath VENDOR = new AudioPath();
+public final class Mt9681AudioPath implements VendorAudio {
+    private static final Mt9681AudioPath VENDOR = new Mt9681AudioPath();
 
-    private AudioPath() {}
+    private Mt9681AudioPath() {}
 
     /** Process start. No HAL call here. */
     public static void install(Context ctx) {

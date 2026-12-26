@@ -14,7 +14,7 @@
 #              its sign stage re-signs (devices/g0058/image/apex_modules.txt for the Play 6 base,
 #              devices/g0111/image/apex_modules.txt for every model composed on the Z9X 1.0.9 image)
 #
-# The public certificates go to the device's certs folder: the registry key certs, else devices/<codename>/certs.
+# The public certificates go to devices/<codename>/certs.
 # Platform and OTA keys, written with umask 077:
 #   KEYS_DIR/platform.pk8            RSA-2048 PKCS#8 DER private key, mode 600
 #   KEYS_DIR/platform.x509.pem       its certificate, CN=Lumen OS <codename> platform                [public]
@@ -32,7 +32,7 @@
 # of any other device of the registry ({keys}/play6, {keys}/goat_elegant, ...: one key set per
 # projector), any existing key or certificate in KEYS_DIR (it never overwrites: replacing a platform key means a
 # data wipe on every projector that ran an image signed with the old one), and a certificate equal to one of
-# keys/public, tools/sign/testcerts, apps/sdk/testkeys/platform.x509.pem, tools/play6/certs, the
+# keys/public, tools/sign/testcerts, apps/sdk/testkeys/platform.x509.pem, the
 # devices/<other>/certs of every other device, or any *.x509.pem under {keys} outside KEYS_DIR.
 #
 # APEX keys (--apex; Play 6 p0-2-signing Finding A, X50 t12): in KEYS_DIR/apex (mode 700), per module <m>:
@@ -68,8 +68,7 @@ spki() { "$OPENSSL" x509 -in "$1" -pubkey -noout | "$OPENSSL" pkey -pubin -outfo
 reg() { python3 -B "$H/devices.py" --root "$ROOT" get "$C" "$1"; }
 
 reg codename > /dev/null || die "unknown device $C"
-CERTS=$(reg certs 2>/dev/null || true)
-CERTS=$ROOT/${CERTS:-devices/$C/certs}
+CERTS=$ROOT/devices/$C/certs
 der_sha() { "$OPENSSL" x509 -in "$1" -outform DER | sha256in; }
 rsa4096() { case "$("$OPENSSL" pkey "$@" -noout -text 2>/dev/null | head -n1)" in
               "Private-Key: (4096 bit, 2 primes)"|"RSA Private-Key: (4096 bit)") return 0 ;; *) return 1 ;; esac; }
@@ -119,11 +118,11 @@ PY
   mkdir -p "$AK"; chmod 700 "$AK"
   # every certificate and payload key another projector trusts, and this device's own platform and OTA certificates
   FOREIGN=$(mktemp); trap 'rm -f "$FOREIGN"' EXIT
-  { find "$ROOT/keys/public" "$ROOT/tools/sign/testcerts" "$ROOT/tools/play6/certs" "$ROOT/devices" \
+  { find "$ROOT/keys/public" "$ROOT/tools/sign/testcerts" "$ROOT/devices" \
          -path "$PUB" -prune -o -name '*.x509.pem' -print 2>/dev/null
     printf '%s\n' "$ROOT/apps/sdk/testkeys/platform.x509.pem" "${LUMEN_KEYS:-$HOME/.lumen-keys}"/*.x509.pem "${LUMEN_KEYS:-$HOME/.lumen-keys}"/apex/*.x509.pem
   } | while IFS= read -r c; do if [ -f "$c" ]; then der_sha "$c"; fi; done >> "$FOREIGN"
-  { find "$ROOT/keys/public" "$ROOT/tools/play6/certs" "$ROOT/devices" -path "$PUB" -prune -o \
+  { find "$ROOT/keys/public" "$ROOT/devices" -path "$PUB" -prune -o \
          -name '*.avbpubkey' -print 2>/dev/null
     printf '%s\n' "${LUMEN_KEYS:-$HOME/.lumen-keys}"/apex/*.avbpubkey
   } | while IFS= read -r a; do if [ -f "$a" ]; then sha256in < "$a"; fi; done >> "$FOREIGN"
@@ -222,7 +221,7 @@ s1_cert() {  # cert-file [also-refuse-these-digests...]: prints the SHA-256 of t
   fp=$("$OPENSSL" x509 -in "$f" -outform DER | sha256in)
   pk=$(spki "$f")
   { printf '%s\n' "$G/apps/sdk/testkeys/platform.x509.pem" "$G"/tools/sign/testcerts/*.x509.pem
-    find "$G/keys/public" "$G/tools/play6/certs" -name '*.x509.pem'
+    find "$G/keys/public" -name '*.x509.pem'
     for o in $others; do
       for r in "$G" "$ROOT"; do [ ! -d "$r/devices/$o/certs" ] || find "$r/devices/$o/certs" -name '*.x509.pem'; done
     done
@@ -233,11 +232,11 @@ s1_cert() {  # cert-file [also-refuse-these-digests...]: prints the SHA-256 of t
     [ "$("$OPENSSL" x509 -in "$c" -outform DER | sha256in)" != "$fp" ] || die "$f equals $c (rule S1)"
     [ "$(spki "$c")" != "$pk" ] || die "$f has the public key of $c (rule S1)"
   done || exit 1
-  if grep -rqi "$fp" "$G/keys/public" "$G/tools/play6/certs" --include=FINGERPRINTS.txt; then
+  if grep -rqi "$fp" "$G/keys/public" --include=FINGERPRINTS.txt; then
     die "$f is listed in a FINGERPRINTS.txt of another key set (rule S1)"
   fi
   for o in $others; do
-    [ ! -f "$ROOT/devices/$o/certs/FINGERPRINTS.txt" ] || ! grep -qi "$fp" "$ROOT/devices/$o/certs/FINGERPRINTS.txt" \
+    [ ! -d "$ROOT/devices/$o/certs" ] || ! grep -rqi "$fp" "$ROOT/devices/$o/certs" --include=FINGERPRINTS.txt \
       || die "$f is listed in devices/$o/certs/FINGERPRINTS.txt (rule S1)"
   done
   for d in "$@"; do

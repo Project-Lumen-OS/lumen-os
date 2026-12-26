@@ -67,7 +67,7 @@ public final class Family {
         org.lumen.projector.audio.HidlPeq.install(app);
     }
 
-    /** audio.AudioPathReporter, GmpfModules.sound: an audio device callback, only while the audio policy answers (AudioPorts). */
+    /** audio.GmpfAudioPath, GmpfModules.sound: an audio device callback, only while the audio policy answers (AudioPorts). */
     public static void registerAudioDevices(Context app, AudioDeviceCallback cb, Handler h, String tag) {
         AudioPorts.registerDeviceCallback(app, cb, h, tag);
     }

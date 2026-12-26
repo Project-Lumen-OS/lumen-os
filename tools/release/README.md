@@ -7,7 +7,7 @@ every repository, in one directory, `{keys}` in the descriptors. No program here
 
 | what | where |
 |---|---|
-| the keys of a model and the signing of the files that the build orders | `tools/sign/`, `tools/devices/gen_device_keys.sh`, the public certificates in `keys/public`, `devices/*/certs` and `tools/play6/certs` |
+| the keys of a model and the signing of the files that the build orders | `tools/sign/`, `tools/devices/gen_device_keys.sh`, the public certificates in `keys/public` and `devices/*/certs` |
 | update packages, their payload, manifests and checks | `release/ota/` without `image/`, `licences.py` and `check_publish.py` |
 | the kit, the names, the channels, the publication, what stays online | `tools/release/` |
 | the catalog of the installer | `tools/devices/installer_catalog.py`, `installer_msgs_lang.py`. They need a table of the separate Lumen Installer that is not here |

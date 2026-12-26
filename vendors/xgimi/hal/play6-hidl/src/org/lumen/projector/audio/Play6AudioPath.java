@@ -34,13 +34,13 @@ import java.lang.reflect.Method;
  * an A2DP sink appears and the force-use is still 10, AudioService itself is asked to turn it back
  * (IAudioService.setBluetoothA2dpOn(true), MODIFY_AUDIO_SETTINGS), so its own state stays consistent. Log tag P6BtAudio.
  */
-public final class BtAudio implements VendorAudio {
+public final class Play6AudioPath implements VendorAudio {
     private static final String TAG = "LumenBtAudio";
     private static final int FOR_MEDIA = 1;
     private static final int FORCE_NO_BT_A2DP = 10;
-    private static final BtAudio VENDOR = new BtAudio();
+    private static final Play6AudioPath VENDOR = new Play6AudioPath();
 
-    private BtAudio() {}
+    private Play6AudioPath() {}
 
     /** Play6Modules: the shared path switch and levels with this vendor, SCREEN_ON checks the path again. No HAL call here. */
     public static void install(Context ctx) {

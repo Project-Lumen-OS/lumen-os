@@ -22,7 +22,7 @@ import android.util.Log;
 import org.lumen.audio.SoundOutput;
 import org.lumen.play6.VendorStart;
 import org.lumen.projector.ambient.AmbientLight;
-import org.lumen.projector.audio.BtAudio;
+import org.lumen.projector.audio.Play6AudioPath;
 import org.lumen.projector.audio.Play6Peq;
 import org.lumen.projector.battery.Battery;
 import org.lumen.projector.cec.CecPolicy;
@@ -195,7 +195,7 @@ public final class Play6Modules implements ProjectorModules {
         s.add(ModuleStep.of("Battery", () -> Battery.install(app)));
         // the vendor path switch and the chip levels, the A2DP force-use fix; behind the gate sys.boot_completed is 1, so
         // PathSwitch.install runs its boot step itself
-        s.add(ModuleStep.of("BtAudio", () -> BtAudio.install(app)));
+        s.add(ModuleStep.of("Play6AudioPath", () -> Play6AudioPath.install(app)));
         // after the path switch
         s.add(ModuleStep.of("SoundOutput", () -> SoundOutput.install(app, new ProfileSound(app) {
             @Override public boolean formatOnArc() { return PathSwitch.onArc(); }
