@@ -11,7 +11,7 @@ vendor modules: vermagic equal to stock mik.ko, struct module 896 bytes with ini
 imports (vmlinux 40, mik 4, utpa2k 1, kdrv_xc 2) all CRC-equal, `__cfi_check` present: GATE GREEN.
 
 TITAN overseas v1.3.44 (the build of 2026-12-04 for H0061, H0062 and H0063; official FULL OTA, md5 4da4d1f2..., and the
-stock dump of a TITAN Noir Max on it, a user report), checked offline on 2026-12-11 against v1.3.38:
+stock dump of a TITAN Noir Max on it), checked offline against v1.3.38:
 - the three driver modules the file imports from and writes through (kdrv_xc 7c9d72ba..., utpa2k 5ce28a2b..., mik
   89c8d923...) are byte-equal; of the vendor modules only kdrv_ldm_sys, mali_kbase_mt5877 and mdla were rebuilt (build
   stamps and local symbol names), none of them an import or a dependency of this file;

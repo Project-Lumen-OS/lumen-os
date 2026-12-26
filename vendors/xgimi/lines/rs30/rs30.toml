@@ -12,7 +12,7 @@ abi = 'arm32'
 # the stock phone remote: official package v1.2.11 and dump of a G0155 v1.1.42 (apk sha256 350d0640), Lumen Installer
 # reports of a G0168 and G0170 on v1.2.5 and of a G0169 on v1.1.66
 phone_remote = '20500502 v2.5.5.2'
-# the RS30 models install for good and take updates (2026-12-16): the installer and the updater; the MIRA and AURA
+# the RS30 models install for good and take updates: the installer and the updater; the MIRA and AURA
 # line (vendors/xgimi/lines/mira) gives its own list without them
 apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenTvInput LumenSetup LumenHome LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay'
 

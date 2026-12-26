@@ -1,11 +1,7 @@
 # XGIMI RS30 Ultra Max Flagship (G0155): Lumen codename g0155
 
-Status (2026-11-12): TEST images only (`rs30-tN-net`), trial only. Nothing has been written to any RS30 unit.
-
-Decisions (2026-11-12): Lumen OS reaches this model only as a trial, like the X50 (no
-install for good); features exist in its menu only where its stock has them; the pan-tilt head, 3D and the 29 calls
-new against the X50 come later. 3D is in the menu since branch quick-3d-x50 (the X50 calls, its five stock
-modes).
+On which stock versions Lumen OS Live starts here and may be installed for good is said by `[release]` in `model.toml`. Its menu has only what
+its stock has, with the pan-tilt head and the five 3D modes.
 
 ## Identity
 `ro.boot.xgimi.modelname` G0155, `ro.product.name` Product_athena35ultramax, `ro.product.device` horse_popular (as the
@@ -23,12 +19,11 @@ LumenEyeGuard, LumenPowerOverlay (gear, its hold, projector keys and power), Lum
 the HDMI inputs behind the input, HDMI and game rows: the same tv.input AIDL HAL as the X50) under their own recipes
 (`app/`), the same code as the X50: every HAL code they send is
 proven against this model's stock table (`research/aidl_codes.tsv`); only the interface hash differs
-(`org.lumen.hal.GmpfModel`). The menu profile `menu.json` offers only what the stock settings tree has
-(the design notes), Performance (id 5) included behind the stock overheating warning (this model has no
+(`org.lumen.hal.GmpfModel`). The menu profile `menu.json` offers only what the stock settings tree has, Performance (id 5) included behind the stock overheating warning (this model has no
 Boost).
 
 ## Stock firmware: v1.2.28, v1.1.42, v1.1.78, v1.1.66
-Its own build is v1.1.42 (the tester's dump = the official FULL OTA of folder `MTK9681_DOHKO_1.1.42_20261007-134216`
+Its own build is v1.1.42 (a dump of a unit = the official FULL OTA of folder `MTK9681_DOHKO_1.1.42_20261007-134216`
 file for file, `research/stock_v1142.tsv`). XGIMI's updater then gives it the athenathirtyfiveultramax builds v1.1.66
 and v1.1.78, one object for XR08C (this model), XR05C (G0171) and XR06C (G0169) per version (`research/stock_v1166.tsv`,
 `research/stock_v1178.tsv`). Against v1.1.42 every input of the trial image is the same on both: the gmpf interface hash
@@ -44,13 +39,12 @@ v1.1.42 and allows it on v1.1.66 and v1.1.78, as each stock does; the profile's 
 be read. The other files (xgimipq.db settings_t_chain rows 41 / 42 / 210, aperture.ini, the DLP dispcomm / disppatch /
 dynamicBlack files, the temperature tables, the keypad MCU image, the edid20_non_hrr EDIDs with one extension block less)
 are read by the vendor itself; Lumen only picks the EDID set (EdidModes) and reads the audio blocks of the unit's own
-files. `vendor_firmware` lists them, each goes back with its own official XR08C.bin. Analysis:
-the design notes.
+files. `vendor_firmware` lists them, each goes back with its own official XR08C.bin.
 
 v1.2.28 (built 2026-12-17, folder `MTK9681_DOHKO_1.2.28_20261217-140855`) is the next build of that project and again one
 object for XR08C, XR05C and XR06C: XR08C.bin 2442924800 B, ETag 0285b02ac05255b83efb135f122bdd54. The inputs of the trial
 image are the same once more, and feature.xml is the v1.1.78 file (`research/stock_v1228.tsv`). In xgimiconfig/G0155 the
 files of the light engine, its colour and temperature tables and xgimipq.db are newer; the rows of that database that
 Lumen depends on are there. The vendor image is larger, and the size budget of the system image follows it. No G0155 unit
-was read on it: a G0171 with this build has the files of the official one. Decision of 2026-12-25: it is supported on every
+was read on it: a G0171 with this build has the files of the official one. It is supported on every
 model that it was made for, and is the recommended one here. v1.2.11 stays closed on this model, no unit was seen on it.

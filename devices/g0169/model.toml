@@ -1,7 +1,7 @@
 # XGIMI RS30 Ultra 旗舰版 (Flagship edition, G0169, Lumen codename g0169; devices/g0169/README.md). The RS30 3.5 line of
 # the shared MT9681 image (the model chosen at boot from ro.boot.xgimi.modelname): the XGIMI build of the
 # athenathirtyfiveultramax project, whose v1.1.66 and v1.2.11 are each one object for XR05C (G0171), XR06C (G0157,
-# G0169) and XR08C (G0155). First stock read: a Lumen Installer report (a user report, stock v1.1.66, built 2026-10-21
+# G0169) and XR08C (G0155). First stock read: a Lumen Installer report (stock v1.1.66, built 2026-10-21
 # 03:26:58 CST, Product_athena35ultrafs, board mt9681, 32-bit userspace), then the official v1.1.66 FULL OTA
 # (XR06C_FULL_V1.1.66.zip = XR08C_FULL_V1.1.66.zip, one ETag). Not a revision of the G0155: another model of the same
 # build line. The G0155's data with its own identity (the Flagship line file): its settings tree athena35ultrafs is the

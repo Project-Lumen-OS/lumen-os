@@ -1,15 +1,14 @@
 # XGIMI RS30 Ultra 高亮版 (G0170): Lumen codename g0170
 
-Status (2026-11-21): trial images only (`rs30ultra-tN-net`, published as a beta trial), trial only. Nothing has been
-written to any RS30 unit.
+Released as `rs30ultra-<version>`. On which stock versions Lumen OS Live starts here and may be installed for good is
+said by `[release]` in `model.toml`.
 
 ## Identity
 `ro.boot.xgimi.modelname` G0170, `ro.product.name` Product_athena35ultrahl, `ro.product.device` horse_popular (as the
 Z9X, the X50 and the RS30 Ultra Max G0155), board mt5877 / mt9681, 32-bit userspace (armeabi-v7a only), VNDK 34. First
 stock read: a Lumen Installer report of a unit on stock v1.2.5 (built 2026-11-12 17:38:12 CST, branch
 MT9681_YDN3.5_2-3Q_MP_20260729, kernel 5.15.192, remote B872C). The image says `ro.lumen.device=g0170`,
-`ro.lumen.model=G0170`; its own keys live in `{keys}/g0170`. Analysis:
-the design notes.
+`ro.lumen.model=G0170`; its own keys live in `{keys}/g0170`.
 
 ## What it shares with the G0155
 The XGIMI build of the RS30 3.5 line serves G0155, G0157 and G0167 to G0171 (one xgimiconfig, the model chosen at boot).

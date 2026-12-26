@@ -1,13 +1,13 @@
 # XGIMI RS30 Pro 旗舰版 (G0171): Lumen codename g0171
 
-Status (2026-12-04): trial images only (`rs30proflagship-tN-net`, released as `rs30proflagship-<version>`, Lumen OS Live), trial
-only. Nothing has been written to any RS30 unit and no image has run on a G0171 yet.
+Released as `rs30proflagship-<version>`. Lumen OS Live has run on a unit. On which stock versions it starts and may be installed for good is said by
+`[release]` in `model.toml`; an install for good was not tried on a G0171 yet.
 
 ## Identity
 `ro.boot.xgimi.modelname` G0171, `ro.product.name` Product_athena35profs (xgimiconfig `system.ini` DeviceShowName
 "RS30 Pro 旗舰版": RS30 Pro Flagship), `ro.product.device` horse_popular, board mt5877 / mt9681, 32-bit userspace
 (armeabi-v7a only), VNDK 34, slot `_b`, dynamic partitions. First stock read: a Lumen Installer report of a unit on
-stock v1.2.11 (a user report, built 2026-11-16 16:14:58 CST, branch MT9681_YND3.5_4K120HZ_MP_Release_20260903, remote
+stock v1.2.11 (built 2026-11-16 16:14:58 CST, branch MT9681_YND3.5_4K120HZ_MP_Release_20260903, remote
 B872C). The image says `ro.lumen.device=g0171`,
 `ro.lumen.model=G0171`; its own keys live in `{keys}/g0171`.
 
@@ -44,12 +44,11 @@ slot `_a`), the official build of folder `MTK9681_DOHKO_1.1.66_20261021-022104` 
 against v1.2.11 input by input (`research/stock_v1166.tsv`, read on the unit over adb and from the OTA): the gmpf
 interface hash and its 1228 codes, the gmpf libraries, the blobs set, the vendor sepolicy and VINTF, the kernel config
 (one kernel build), the model files, the hardware ini files and the settings tree are the same. The differences are vendor
-internals that run as the unit's own vendor in stock and in Lumen OS Live alike. So the one image serves both firmwares:
-`vendor_firmware` lists v1.2.11 (recommended) and v1.1.66, the catalog row offers the trial on both, and each goes back
-with its own official file.
+internals that run as the unit's own vendor in stock and in Lumen OS Live alike. So the one image serves both firmwares,
+and each goes back with its own official file.
 
 ## Stock v1.1.78 (XGIMI's update of the v1.1.66 branch)
-Units on v1.1.66 got v1.1.78 from XGIMI's updater (a Lumen Installer stock dump, a user report, 2026-12-12: built
+Units on v1.1.66 got v1.1.78 from XGIMI's updater (built
 2026-11-04 15:58:11 CST, branch MT9681_YDN3.5_4K120_ALL_TAG_Temp_20261020, slot `_a`, bootloader 01.01.261104). The
 official build sits in folder `MTK9681_DOHKO_1.1.78_20261104-153435` (23.6 min before the build; XR05C.bin 2360873728 B,
 ETag 9c641376ef8aea51c918299ed90d77b2, one object with XR06C and XR08C; FULL zip 1734301468 B, md5 = ETag
@@ -60,11 +59,11 @@ VINTF, the kernel build, the model files, xgimipq.db and the settings app (the v
 internals: libxgimi.so (a projection mode refresh before the light comes on at boot, the support of a second LED driver
 board, two more colour coordinates in its white balance sample record), the PMU firmware, the first stage, mboot, optee, owl, the Mali, Wi-Fi,
 MDLA and local dimming modules, and in xgimiconfig G0171 `dlp/dispcomm.ini` (the second driver board), `whitebalance.ini`
-(the duv window) and a new empty `dlp2` folder. `vendor_firmware` lists it next to the other two, and it goes back with
+(the duv window) and a new empty `dlp2` folder. It goes back with
 its own file (the bootloader images changed: a USB flash back to v1.1.66 was never proven).
 
 ## Stock v1.2.28 (XGIMI's update of the v1.2.11 branch)
-A test unit got v1.2.28 from XGIMI's updater (2026-12-25: built 2026-12-17 14:24:31 CST, branch
+A test unit got v1.2.28 from XGIMI's updater (built 2026-12-17 14:24:31 CST, branch
 MT9681_YND3.5_4K120HZ_OTA1_Release_20261117, slot `_a`, bootloader 01.01.261217). The official build sits in folder
 `MTK9681_DOHKO_1.2.28_20261217-140855` (15.6 min before the build; XR05C.bin 2442924800 B, ETag
 0285b02ac05255b83efb135f122bdd54; FULL zip 1818875052 B, md5 = ETag c13e5639dd469e596b9a31d23eb246f7, its post-timestamp
@@ -77,8 +76,8 @@ much smaller. What changed are vendor internals: libxgimi.so, the factory servic
 modules, the PMU firmware, the first stage, mboot, optee, owl, some XGIMI apps, and in xgimiconfig G0171 nine colour
 tables and the images of the two DLP controllers (11.6.27 and 11.8.9).
 
-Decision of 2026-12-25: v1.2.28 is supported on every model that it was made for, as v1.2.11 is, and is the recommended
-one. Lumen OS Live starts on it (the test unit, the same day). An install for good on it was not tried yet. It goes back
+v1.2.28 is supported on every model that it was made for, as v1.2.11 is, and is the recommended
+one. Lumen OS Live starts on it (a test unit). It goes back
 with its own official file (whether the stick takes an older one was never proven, and v1.2.11 has older DLP controller
 images).
 

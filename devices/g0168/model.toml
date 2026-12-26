@@ -4,7 +4,7 @@
 # G0157, G0167, G0168 and G0170), the model chosen at boot from ro.boot.xgimi.modelname. Its official file XR04C2.bin is
 # the XR07C object of the same folder (one ETag, one FULL zip). This entry gives the model G0168 (on that device) its
 # own name g0168, its own keys and its own image. First stock read: five Lumen Installer reports of two units on stock
-# v1.2.5 (a user report 2026-12-01 ... a user report 2026-12-15; Product_athena35pro, board mt9681, 32-bit userspace,
+# v1.2.5 (Product_athena35pro, board mt9681, 32-bit userspace,
 # kernel 5.15.192, VNDK 34). The G0170 data with its own identity: its feature.xml rows Lumen reads, the hardware ini
 # types, remote and phone control app are the G0170's; its stock settings tree athena35pro is the G0170 tree
 # athena35ultrahl but the colour temperature (image_mode_4_color_temp_athena35: 17 named balanced, as the G0155) and

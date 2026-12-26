@@ -13,7 +13,7 @@
     <!-- TvFrameworkOverlay original: <key keyCode="KEYCODE_TV_INPUT" component="com.google.android.tv/.receiver.GlobalKeyReceiver" /> -->
     <!-- Source: the projector app, the same Source key module as every model (apps/core/lumen-source) -->
     <key keyCode="KEYCODE_TV_INPUT" component="org.lumen.x50.projector/.KeyReceiver" />
-    <!-- t11: the gear key opens the X50 projector menu (apps/LumenProjector KeyReceiver) -->
+    <!-- the gear opens the menu -->
     <key keyCode="KEYCODE_SETTINGS" component="org.lumen.x50.projector/.KeyReceiver" />
     <!-- the stock gear MOVE_HOME of any input device (stock xgimi_action_config.xml keycode 122): the gear -->
     <key keyCode="KEYCODE_MOVE_HOME" component="org.lumen.x50.projector/.KeyReceiver" />
@@ -24,7 +24,7 @@
     <key keyCode="KEYCODE_TV_INPUT_HDMI_2" component="org.lumen.tvinput/.GlobalKeyReceiver" />
     <key keyCode="KEYCODE_TV_INPUT_HDMI_3" component="org.lumen.tvinput/.GlobalKeyReceiver" />
 
-    <!-- t12: the projector keys, to the X50 projector app -->
+    <!-- the other keys of the projector -->
     <!-- the mic key: a press that wakes the projector opens the search (lumen-voice MicKey) -->
     <key keyCode="KEYCODE_SEARCH" component="org.lumen.x50.projector/.KeyReceiver" dispatchWhenNonInteractive="true" />
     <key keyCode="KEYCODE_FOCUS" component="org.lumen.x50.projector/.KeyReceiver" />

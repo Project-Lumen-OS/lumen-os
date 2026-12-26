@@ -1,9 +1,9 @@
 # RS30 old line (RS30 Pro G0125, Pro Max G0124, Ultra G0114, Ultra Max G0115)
 
 One XGIMI build (`MTK9681/athenathirdultra`, job DOHKO, branch `MTK9681_YDN3_FACTORY_release_*`) serves the four
-models, the model chosen at boot from `ro.boot.xgimi.modelname`. Lumen OS reaches them only as a trial on their stock
-v1.1.47 or v1.2.27 (the two versions users run). Nothing was ever written to one of these units, and no dump of one
-exists: every fact comes from the official FULL OTAs, unpacked and `v1227`
+models, the model chosen at boot from `ro.boot.xgimi.modelname`. Lumen OS supports their stock
+v1.1.47 and v1.2.27 (the two versions users run). No dump of one of these units
+exists: every fact comes from the official FULL OTAs, unpacked
 (`research/stock_v1147.tsv`, `stock_v1227.tsv`). The G0170 proved this route: its trial built from the official zip
 was later byte-identical to a full dump of a unit.
 

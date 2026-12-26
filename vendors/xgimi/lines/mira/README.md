@@ -16,8 +16,7 @@ The files of v1.3.1 are one object on the CDN (equal plain ETag and size), each 
 build also serves the AURA 3 Pro G0106 (oscar4q, XR06F): not a Lumen model yet.
 
 v1.4.3 (folder `MTK9681_OSCAR_1.4.3_20260825-142412`, the next build of the same branch, 2026-08-25) reached units
-through XGIMI's updater: two Lumen Installer dumps of a MIRA 4K Pro on it (user reports) were refused as
-an unknown stock. Its XR06G and XR03G files are one object, XR03F has the same size and its FULL zip the same sha256
+through XGIMI's updater: two Lumen Installer dumps of a MIRA 4K Pro have it. Its XR06G and XR03G files are one object, XR03F has the same size and its FULL zip the same sha256
 as the XR06G one. Unpacked (`research/stock_v143.tsv`): every
 input of the trial image is the v1.3.1 one (gmpf hash and its 1164 codes, settings app, framework-res, model files,
 picture database, blobs sources, fstab, kernel release and banner); vendor internals, services.jar and the DLP files
@@ -32,7 +31,6 @@ allow list (`image/mira_blobs_allow.txt`), each model's stock model props, wall 
 projector app needs to know of the stock (`hal/picture_modes.tsv`, `hal/stock_rows.tsv`, the AURA 3 Max has its own in `devices/g0104/hal`).
 
 Open, needs a unit: eye protection (feature.xml support_human_detect_source_type 0: what the stock switch watches), the
-stock rows Lumen has none for (auxiliary curtain alignment, flat wall adaptation, focus at power on and after a move,
-keystone after a move, silent mode, the AURA 3 Dolby soundtrack), the HDR Vivid and IMAX
-Enhanced picture modes (signal modes, left out as on the X50), the f/2.0 picture modes of the AURA 3 pq database, the
+stock rows Lumen has none for (flat wall adaptation, focus at power on and after a move, silent mode, the AURA 3 Dolby
+soundtrack), the HDR Vivid and IMAX Enhanced picture modes (signal modes, left out as on the X50), the f/2.0 picture modes of the AURA 3 pq database, the
 remote (remote.txt names the 3838 and c081 voice remotes, the recipe ships the RS30 3840 layout).

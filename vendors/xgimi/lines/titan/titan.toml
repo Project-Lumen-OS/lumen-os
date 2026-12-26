@@ -2,23 +2,22 @@ extends = 'vendors/xgimi/lines/x50'
 
 [device]
 # The three TITANs (H0061 Noir, H0062 Noir Pro, H0063 Noir Max) on the X50 recipe: one XGIMI build
-# v1.2.99 (2026-09-07, the newest overseas build) and v1.2.54: gmpf hash ad74d059 (the X50 v1.2.64 table plus 20
+# v1.2.99 and v1.2.54: gmpf hash ad74d059 (the X50 v1.2.64 table plus 20
 # appended methods) on v1.2.99 and the X50 v1.2.54 hash ecadd76e on v1.2.54, each accepted only on that firmware
 # (org.lumen.hal.GmpfHash.TITAN_RULE, the TITAN Noir Pro's: one build)
-# v1.3.38 (2026-11-25, the overseas build of 2026-11-16, one file for all three TITANs, stock analysis):
+# v1.3.38 (the overseas build of 2026-11-16, one file for all three TITANs):
 # the gmpf library, com.xgimi.middle.jar and code table of the X50 v1.3.38 (hash dda0c216), the same kernel, dtb, boot
 # first stage, fstab, gsid, vendor init, VINTF, vendor SELinux and blobs sources as the X50 v1.3.38; accepted only there
-# v1.3.44 (2026-12-11, the overseas build of 2026-12-04, one file for all three TITANs; official FULL OTA and a rooted stock
-# dump of a TITAN Noir Max, a user report, stock analysis): the same kernel build, dtb, fstab, boot HAL,
+# v1.3.44 (the overseas build of 2026-12-04, one file for all three TITANs): the same kernel build, dtb, fstab, boot HAL,
 # super layout and first stage writer as v1.3.38; its own gmpf hash 5eae3414 (the v1.3.38 table plus 10 appended
 # methods, vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv) and eye-protection pair; accepted only there
-# v1.3.38 is open for the install since 2026-11-29 without a dump of a unit: its official update has the partitions, the boot HAL, the fstab, the
+# v1.3.38 is open for the install without a dump of a unit: its official update has the partitions, the boot HAL, the fstab, the
 # first stage writer, the codec files and the config folders of the X50 v1.3.38
 vendor_firmware = 'v1.2.99 v1.2.54 v1.3.38 v1.3.44'
 gmpf_hash = 'titan'
 hal_codes_also = 'devices/g0111/research/aidl_codes_v1254.tsv devices/h0062/research/aidl_codes_v1299.tsv devices/g0111/research/aidl_codes_v1338.tsv vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv'
 apps = 'LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenUpdater LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay'
-# DLP controller (2026-11-30, vendors/xgimi/modules/lumen-about DlpParts): TI DLPC8455. XGIMI's spec of all three TITAN Noir models
+# DLP controller (vendors/xgimi/modules/lumen-about DlpParts): TI DLPC8455. XGIMI's spec of all three TITAN Noir models
 # names a 0.47 inch DMD (SST), the overseas X50 Ultra line on TI's SST DMD DLP473TE (X50 Ultra launch 2026-04-29); TI's DLP473TE datasheet (DLPS282) and the DLPC84x5
 # datasheet (DLPS253): the DLP473TE works only with the DLPC8455 (or the dual DLPC8555), the DLPC8445 and DLPC8445V
 # drive the DLP472TP and DLP391TP; the unit's DLP image is TI's single DLPC84xx application (dlpc8430_app, strings of

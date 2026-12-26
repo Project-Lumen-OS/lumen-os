@@ -4,8 +4,7 @@ Model H0061 (`ro.boot.xgimi.modelname`), product Product_dianahy, stock update f
 The smallest model of the overseas TITAN Noir line (XGIMI: TITAN Noir 4800 ISO lumens with 30 laser chips, Noir Pro 6000 with 40,
 Noir Max 7000 with 50) on the very XGIMI build of the TITAN Noir Pro (devices/h0062) and Max (devices/h0063): the official
 overseas FULL OTAs XR03EOS V1.2.54 and V1.2.99 carry `xgimiconfig/H0061` and `xgimimodelname/H0061` next to H0062 and H0063,
-and the download server gives the XR06EOS file of V1.2.99 with the same size and ETag as XR03EOS and XR04EOS. Evidence and the
-config folder comparison: the design notes.
+and the download server gives the XR06EOS file of V1.2.99 with the same size and ETag as XR03EOS and XR04EOS.
 
 - No unit was ever read. Own keys `{keys}/h0061`, public certificates in `certs/` (platform, OTA, APEX `certs/apex`).
 - Which stock versions Lumen OS Live starts on and where it may be installed for good is in `[release]` of `model.toml`. The image has the

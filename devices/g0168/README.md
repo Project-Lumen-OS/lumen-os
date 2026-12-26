@@ -1,12 +1,12 @@
 # XGIMI RS30 Pro 高亮版 (G0168): Lumen codename g0168
 
-Status (2026-12-15): trial images only (`rs30prohighlight-tN-net`, released as `rs30prohighlight-<version>`, Lumen OS
-Live), trial only. Nothing has been written to any RS30 unit and no image has run on a G0168 yet.
+Released as `rs30prohighlight-<version>`. On which stock versions Lumen OS Live starts here and may be installed for good is
+said by `[release]` in `model.toml`.
 
 ## Identity
 `ro.boot.xgimi.modelname` G0168, `ro.product.name` Product_athena35pro (xgimiconfig `system.ini` UpdateBinName XR04C2),
 `ro.product.device` horse_popular, board mt5877 / mt9681, 32-bit userspace (armeabi-v7a only), VNDK 34. First stock
-read: five Lumen Installer reports of two units on stock v1.2.5 (a user report 2026-12-01 to a user report 2026-12-15: built
+read: five Lumen Installer reports of two units on stock v1.2.5 (built
 2026-11-12 17:38:12 CST, branch MT9681_YDN3.5_2-3Q_MP_20260729, kernel 5.15.192 g556dfa37d275, remote
 B872C_CY07_CY_V1.0.5). The image says `ro.lumen.device=g0168`, `ro.lumen.model=G0168`; its own keys live in
 `{keys}/g0168`, the certificates in `certs/`.

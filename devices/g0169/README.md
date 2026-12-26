@@ -1,13 +1,13 @@
 # XGIMI RS30 Ultra 旗舰版 (G0169): Lumen codename g0169
 
-Status (2026-12-07): trial images only (`rs30ultraflagship-tN-net`, released as `rs30ultraflagship-<version>`, Lumen OS
-Live), trial only. Nothing has been written to any RS30 unit and no image has run on a G0169 yet.
+Released as `rs30ultraflagship-<version>`. On which stock versions Lumen OS Live starts here and may be installed for good is
+said by `[release]` in `model.toml`.
 
 ## Identity
 `ro.boot.xgimi.modelname` G0169, `ro.product.name` Product_athena35ultrafs (xgimiconfig `system.ini` UpdateBinName
 `XGIMI_HORSEPOPULAR_XR06C.bin`: RS30 Ultra Flagship), `ro.product.device` horse_popular, board mt9681, 32-bit
 userspace (armeabi-v7a only), dynamic partitions. First stock read: a Lumen Installer report of a unit on stock v1.1.66
-(a user report, built 2026-10-21 03:26:58 CST, kernel 5.15.192, security patch 2026-06-05). Not a revision of the RS30 Ultra
+(built 2026-10-21 03:26:58 CST, kernel 5.15.192, security patch 2026-06-05). Not a revision of the RS30 Ultra
 Max Flagship G0155 (athena35ultramax, XR08C): another model of the same build line. The image says
 `ro.lumen.device=g0169`, `ro.lumen.model=G0169`; its own keys live in `{keys}/g0169`.
 
@@ -52,8 +52,8 @@ them itself in stock and in Lumen OS Live alike. Its own: the model props, the h
 Needs a live check on a unit (not provable from the OTA): the remote, eye protection with the vendor's ToF detection,
 the iris, zoom, shift and pan-tilt rows, the wall colour camera.
 
-## A test unit (a user report, 2026-12-12, stock v1.1.66)
-A Lumen Installer stock dump with root (verdict NO_BUILD: the catalog row exists, no trial was published yet). The
+## A unit on stock v1.1.66
+Read with a Lumen Installer stock dump. The
 official v1.1.66 build: `ro.build.date.utc` 1792524418 = the FULL OTA post-timestamp, vendor fingerprint
 `xgimi10210326`, branch `MT9681_YDN3.5_4K120_ALL_TAG_Temp_20261020`, bootloader 01.01.261021, slot `_a`, the kernel of
 that build (Tue Jun 16 15:08:50 CST 2026). Its 18 xgimiconfig G0169 files and the vendor config files it read match the

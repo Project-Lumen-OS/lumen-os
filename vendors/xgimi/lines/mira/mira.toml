@@ -11,9 +11,8 @@ ota_wire_id = 'none'
 channel = 'none'
 # MIRA 4K G0109, MIRA 4K Pro G0110 and AURA 3 Max G0104 (vendors/xgimi/lines/mira/README.md). One XGIMI build serves them, the model is
 # chosen at boot from ro.boot.xgimi.modelname. Facts from the official FULL OTAs, no dump: research/stock_v*.tsv
-# v1.4.3 (2026-12-15, the build of 2026-08-25 on the same branch MTK9681_BollywoodGN_Release_MP_20260417; XR06G = XR03G
-# = XR03F; official FULL OTA and two Lumen Installer dumps of a G0110 on it, user reports,
-# research/stock_v143.tsv, stock analysis): the v1.3.1 gmpf hash and its 1164 codes, the same settings
+# v1.4.3 (the build of 2026-08-25 on the same branch MTK9681_BollywoodGN_Release_MP_20260417; XR06G = XR03G
+# = XR03F; research/stock_v143.tsv): the v1.3.1 gmpf hash and its 1164 codes, the same settings
 # app, framework-res, model files, picture database, blobs sources, fstab, kernel build line (banner of v1.3.1)
 vendor_firmware = 'v1.3.1 v1.4.3'
 hal_codes = 'vendors/xgimi/lines/mira/research/aidl_codes_v131.tsv'
