@@ -137,7 +137,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
   log. The image's root oneshot `image/lumen_hdmirx.rc` + `.sh` (every XGIMI recipe but that of the Play 6; it works on the
   models with `hdmi_receiver = 'yes'` in their `[capabilities]`: the MT9681 projectors run the Z9X's MT5877 platform and their vendor `utpa2k.ko` prints the same dump) asks it on request
   (`sys.lumen.hdmirx.req` = token): first the stock XGIMI log collector's plain read, only if no dump follows the exact
-  bytes `help` (proven live), never any other command (`test/hdmirx_bridge_test.sh`). It keeps only the info lines
+  bytes `help` (proven live), never any other command (`ReceiverScriptTest`). It keeps only the info lines
   (`/dev/lumen_hdmirx/info.txt`, no EDID, no HDCP) and answers in `sys.lumen.hdmirx.done`. Floor 0.9 s between dumps.
 - `HdmiRxInfo` decodes the active receiver block: "Color space", "Color depth", AVI InfoFrame bytes (dump Byte k = PB(k+1))
   per CTA-861: Y, C / EC (BT.601, BT.709, BT.2020, DCI-P3 only when PB14 is printed), Q / YQ with the format's default,
@@ -216,7 +216,7 @@ Never read: IGmpf 194, IGmpf 275, IGmpf2 252 on the Z9X (`vendors/xgimi/hal-tabl
 
 `./gradlew :lumen-signal:check` (on a builder): `SignalStateTest` runs the state against a simulated projector (`Sim`: the
 vendor, the bridge and the clock), `ReceiverReportTest`, `RateTest`, `HdmiRxTest` with the real captures of three receivers,
-the panel's sheet and keys, the rows of every model (`ModelRowsTest`), the bridge script on a fake root (`hdmirx_bridge_test.sh`),
+the panel's sheet and keys, the rows of every model (`ModelRowsTest`), the bridge script on a fake root (`ReceiverScriptTest`),
 the texts (`SignalTextsTest`), and the card and the full panel in every
 language (`SignalLanguagesTest`: nothing cut, no word broken, from right to left in Arabic). That the table of a model names only rows
 of the panel, and that its image has the bridge: `./gradlew :image-plan:appRules`. What modules hear is `SignalInfoTest` of lumen-core.

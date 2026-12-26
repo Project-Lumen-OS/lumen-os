@@ -6,7 +6,6 @@
 //   robolectricTest  PanelMotion, HomeScreen and PlaybackEvidence on Android 14 without a device (test/robolectric), the texts
 //                    (SignalTextsTest), the card and the full panel in every language (SignalLanguagesTest), who gets the keys while
 //                    a card is on screen (CardKeysTest)
-//   script           the HDMI receiver bridge on a fake root
 //   pitest           ./gradlew :lumen-signal:pitest (mutation score of the plain classes)
 plugins {
     id("lumen.host-test")
@@ -45,28 +44,10 @@ tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "inter", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }
 
-// the HDMI receiver bridge (image/lumen_hdmirx.sh) on a fake root with the real Z9X and HB captures; its output files
-// are what HdmiRxTest decodes
 val fixtures = layout.projectDirectory.dir("fixtures")
-val bridgeOut = layout.buildDirectory.dir("hdmirx")
-val bridge = tasks.register<Exec>("hdmirxBridge") {
-    group = "verification"
-    description = "test/hdmirx_bridge_test.sh: the bridge script on a fake root"
-    inputs.files("hdmirx_bridge_test.sh", lumen.moduleDir.resolve("image/lumen_hdmirx.sh"), fixtures)
-        .withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.property("computer", rootProject.extra["computer"]).optional(true) // the shell and the programs that the script starts
-    outputs.dir(bridgeOut)
-    outputs.cacheIf("a function of the script, the fake root and the programs of this computer") { inputs.properties["computer"] != null }
-    val dir = bridgeOut.get().asFile
-    doFirst { dir.mkdirs() }
-    commandLine("bash", file("hdmirx_bridge_test.sh"), File(dir, "bridge_info.txt"), File(dir, "bridge_info_hb.txt"))
-}
-
 tasks.test {
     lumen.fileProperty(this, "fixture", fixtures.file("z9x_hdmirx_ps5_4k60.txt"))
     lumen.fileProperty(this, "hb.fixture", fixtures.file("hb_hdmirx_yuv420_4k60.txt"))
-    lumen.fileProperty(this, "bridge.out", bridge.map { bridgeOut.get().file("bridge_info.txt") })
-    lumen.fileProperty(this, "hb.bridge.out", bridge.map { bridgeOut.get().file("bridge_info_hb.txt") })
     lumen.fileProperty(this, "x50.fixtures", fixtures)
     lumen.readsTree(this, "devices/g0058/signal.tsv", "devices/g0104/signal.model.tsv", "devices/g0171/signal.model.tsv",
         "vendors/xgimi/platforms/mt9681/signal.tsv", *listOf("z9x/signal.tsv", "hb/signal.tsv", "x50/signal.model.tsv", "rs30/signal.model.tsv",

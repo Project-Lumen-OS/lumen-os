@@ -16,8 +16,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Host tests of the HDMI receiver report: the parser against the real Z9X and Z9X HB captures and synthetic dumps, the
  * pinned card (PanelToggle), the rows of the sheet, the port map (when it is asked: ReceiverReportTest).
- * System properties (test/build.gradle.kts): fixture = test/fixtures/z9x_hdmirx_ps5_4k60.txt, bridge.out = the bridge's
- * output on that capture (hdmirx_bridge_test.sh), hb.fixture = test/fixtures/hb_hdmirx_yuv420_4k60.txt, hb.bridge.out,
+ * System properties (test/build.gradle.kts): fixture = test/fixtures/z9x_hdmirx_ps5_4k60.txt, hb.fixture = test/fixtures/hb_hdmirx_yuv420_4k60.txt,
  * x50.fixtures = test/fixtures (the X50 generator captures x50_hdmirx_*.txt).
  */
 public final class HdmiRxTest {
@@ -40,11 +39,6 @@ public final class HdmiRxTest {
     }
 
     @Test
-    void z9xBridgeOutput() throws Exception {
-        bridgeOutput(capture, "bridge.out");
-    }
-
-    @Test
     void hbCaptureGiven() {
         assertWithMessage("the HB capture is given").that(hb != null).isTrue();
     }
@@ -52,11 +46,6 @@ public final class HdmiRxTest {
     @Test
     void hbCapture() {
         if (hb != null) hbCapture(hb);
-    }
-
-    @Test
-    void hbBridgeOutput() throws Exception {
-        if (hb != null) bridgeOutput(hb, "hb.bridge.out");
     }
 
     @Test
@@ -485,20 +474,6 @@ public final class HdmiRxTest {
                 + "[ 1.0] HDE: 1920  VDE: 1080\n" + ip0));
         assertWithMessage("another port's size line is not taken")
                 .that(other.width + "x" + other.height).isEqualTo("3840x2160");
-    }
-
-    /** The bridge's filtered file (test/hdmirx_bridge_test.sh wrote it from the same capture) decodes the same. */
-    static void bridgeOutput(String capture, String prop) throws Exception {
-        String p = System.getProperty(prop);
-        if (p == null) return;
-        String f = new String(Files.readAllBytes(Paths.get(p)), StandardCharsets.UTF_8);
-        assertWithMessage("bridge file starts with its token").that(f.startsWith("token ")).isTrue();
-        assertWithMessage("bridge file: no EDID rows, no HDCP, no other driver")
-                .that(!f.matches("(?s).*\\n[0-9A-F]{2}: [0-9A-F]{2} .*")
-                && !f.contains("HDCP") && !f.contains("PQ_DBG") && !f.contains("avc:")).isTrue();
-        assertWithMessage("bridge file decodes like the capture")
-                .that(String.valueOf(HdmiRxInfo.parse(f))).isEqualTo(String.valueOf(HdmiRxInfo.parse(capture)));
-        assertWithMessage("bridge file is small").that(f.length() < 6000).isTrue();
     }
 
     /** The EDID rows of a port section joined (the VSDB may wrap to the next row, as on the HB). */

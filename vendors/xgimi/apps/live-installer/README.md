@@ -14,7 +14,7 @@ the catalog of Lumen OS Live is made of the same lines.
 - Whether these tests see a guard that is gone: `./gradlew :live-installer:pitCheck`. A new mutant that survives needs a test, or its
   proof in `test/pit-equivalents.tsv`.
 - What the programs of an image and erofs-utils say about what the installer writes: `./gradlew suite-live-installer`. The root wrapper:
-  `./gradlew suite-live-installer-wrapper`.
+  `./gradlew :live-installer-image:check`.
 - Files of real projectors are never in the tree. Who has them runs `RealStockTest`, which names the variable for each.
 - The check details on screen are plain words (`CheckText`, `res/values*/strings_details.xml`). The app speaks every
   language of Lumen OS, from right to left where the language does: `./gradlew :live-installer:check` reads its texts and draws its

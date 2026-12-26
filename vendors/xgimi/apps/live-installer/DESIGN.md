@@ -220,7 +220,7 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
   the error screen: the keys come back in every case.
 - Proof: `InstallLockTest` (key rule over every key code, heartbeat, heartbeat watch), `FinalInstallTest` of `./gradlew :lumen-system:check` (the writing rule), `InstallKeysTest` on Android without
   a projector (the question about the copy, the request, the keys on each screen, lock task mode, a root side that dies),
-  `test/wrapper_tests.sh` (wake lock, end states); the projector app (`KeyOrderTest` and `Mt9681KeysTest`
+  `InstallScriptTest` (wake lock, end states); the projector app (`KeyOrderTest` and `Mt9681KeysTest`
   of `./gradlew :LumenProjector:check`) and Lumen Home (`InstallGuardTest` of
   `./gradlew :home:check`: the rule, and every key of Home). Not proven on a projector: the
   lock task mode on the Lumen TV framework (log line "lock task mode 1" of WriteActivity), Home refused while locked,

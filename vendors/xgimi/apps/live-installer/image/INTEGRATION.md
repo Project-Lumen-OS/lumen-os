@@ -21,7 +21,7 @@ global-key and Home rules come only with a projector app and a Lumen Home built 
 
 Who places them: `image-plan/layer/parts/live_install.tsv` the rc and the script, the list `apps` of the model the package,
 and the property file of the line `ro.lumen.dsu_install=1`. A model with `install_flow = 'live'` has none of it, and
-`./gradlew :image-plan:modelRules` refuses a plan that places one. `vendors/xgimi/apps/live-installer/test/wrapper_tests.sh` asks that every
+`./gradlew :image-plan:modelRules` refuses a plan that places one. `InstallScriptTest` asks that every
 trigger of the rc needs `ro.gsid.image_running=1`. Whether the install is open is decided in `[release]` of the model.
 
 The image already has what the engine runs: `dmctl`, toybox `losetup` / `mount`, `gsi_tool`, `app_process`,

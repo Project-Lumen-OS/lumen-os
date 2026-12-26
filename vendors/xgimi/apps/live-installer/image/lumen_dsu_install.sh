@@ -15,7 +15,7 @@
 # own /data, wiped with everything else at the next start). The run does not depend on the app's screen: closing or
 # killing the app never stops it. install / dry hold the kernel wake lock lumen_dsu, and a RootMain that ends without
 # its final state (killed, crashed) leaves failed (blocked for a check), never a state the app would wait on for ever.
-R=${LUMEN_DSU_ROOT:-}       # empty on the projector; test/wrapper_tests.sh points it at a temp dir
+R=${LUMEN_DSU_ROOT:-}       # empty on the projector; the test InstallScriptTest points it at a folder
 APK=${LUMEN_DSU_APK:-$R/system/priv-app/LumenDsuInstall/LumenDsuInstall.apk}
 W=$R/data/lumen_dsu
 MODE=${1:-}

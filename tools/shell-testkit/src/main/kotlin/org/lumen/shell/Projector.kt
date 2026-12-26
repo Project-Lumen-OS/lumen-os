@@ -26,8 +26,8 @@ import kotlin.io.path.readText
 import kotlin.io.path.writeBytes
 import kotlin.io.path.writeText
 
-/** One call of a program that the test stands in for. */
-class Call(val program: String, val args: List<String>) {
+/** One call of a program that the test stands in for, with the class path that a program of Java is given. */
+class Call(val program: String, val args: List<String>, val classPath: String = "") {
     override fun toString() = (listOf(program) + args).joinToString(" ")
 }
 
@@ -105,8 +105,11 @@ class Projector(shell: String = "sh") : AutoCloseable {
 
     /** [does] stands in for the program [name], with its arguments. */
     fun program(name: String, does: (List<String>) -> Answer) {
-        if (answers.put(name, does) == null) programs.resolve(name).let { it.writeText(STAND_IN.replace("PORT", "${door.localPort}")); it.toFile().setExecutable(true) }
+        if (answers.put(name, does) == null) programs.resolve(name).let { it.writeText(STAND_IN.replace("PORT", "${door.localPort}").replace("COPY", "${real("cat")}")); it.toFile().setExecutable(true) }
     }
+
+    /** The file of a stand-in, for a test that makes up the whole PATH. */
+    fun standIn(name: String): Path = programs.resolve(name)
 
     /** What the script has called, in its order, getprop and sleep left out. */
     val calls: List<Call> get() = made.toList()
@@ -117,7 +120,8 @@ class Projector(shell: String = "sh") : AutoCloseable {
     private fun answer(line: Socket) {
         val from = DataInputStream(line.getInputStream().buffered())
         fun word(): String = generateSequence { from.read().takeIf { it > 0 } }.map { it.toByte() }.toList().toByteArray().decodeToString()
-        val call = Call(word(), List(word().toInt()) { word() })
+        val classPath = word()
+        val call = Call(word(), List(word().toInt()) { word() }, classPath)
         val number = synchronized(answers) { ++asked }
         val answer = try {
             before(number, call)
@@ -182,24 +186,24 @@ class Projector(shell: String = "sh") : AutoCloseable {
 
     // ---- the script
 
-    /** Runs [script] to its end. [first] is a folder with programs that come before all others. */
-    fun run(script: Path, vararg args: String, with: Map<String, String> = emptyMap(), first: Path? = null): Ended {
-        val running = Running(script, args.toList(), with, first)
+    /** Runs [script] to its end. */
+    fun run(script: Path, vararg args: String, with: Map<String, String> = emptyMap()): Ended {
+        val running = Running(script, args.toList(), with)
         check(running.process.waitFor(HANG, TimeUnit.SECONDS)) { "$script has not ended after $HANG s: ${running.said}" }
         return Ended(running.process.exitValue(), running.said)
     }
 
-    /** Starts [script], and returns when it sleeps for the first time. */
-    fun start(script: Path, vararg args: String, with: Map<String, String> = emptyMap()): Running {
+    /** Starts [script], and returns when it sleeps for the first time, or for one that waits for something else, when it is [ready]. */
+    fun start(script: Path, vararg args: String, with: Map<String, String> = emptyMap(), ready: (() -> Boolean)? = null): Running {
         lock.withLock { held = true }
-        return Running(script, args.toList(), with, null).also { started += it; rest() }
+        return Running(script, args.toList(), with).also { started += it; if (ready == null) rest() else until("$script is ready", ready) }
     }
 
     /** A script that goes on. */
-    inner class Running internal constructor(script: Path, args: List<String>, with: Map<String, String>, first: Path?) {
+    inner class Running internal constructor(script: Path, args: List<String>, with: Map<String, String>) {
         private val out = Files.createTempFile(beside, "out", "")
         internal val process: Process = ProcessBuilder(listOf(shell, "$script") + args).redirectErrorStream(true).redirectOutput(out.toFile()).redirectInput(java.io.File("/dev/null"))
-            .apply { environment().run { clear(); put("PATH", listOfNotNull(first, programs, HOST).joinToString(":")); put("LANG", "C.UTF-8"); put("HOME", "$beside"); put("TMPDIR", "$beside"); putAll(with) } }.start()
+            .apply { environment().run { clear(); put("PATH", "$programs:$HOST"); put("LANG", "C.UTF-8"); put("HOME", "$beside"); put("TMPDIR", "$beside"); putAll(with) } }.start()
         val pid: Long get() = process.pid()
         val goesOn: Boolean get() = process.isAlive
         val said: String get() = out.readText()
@@ -207,7 +211,7 @@ class Projector(shell: String = "sh") : AutoCloseable {
         /** The signal [name], TERM or KILL, and its end. A script that sleeps on a projector hears it at once, so here time goes by for it. */
         fun signal(name: String) {
             ProcessBuilder("kill", "-$name", "$pid").start().waitFor()
-            if (name != "KILL") pass(100.0)
+            if (name != "KILL" && sleepers.isNotEmpty()) pass(100.0)
             ended()
         }
 
@@ -232,7 +236,11 @@ class Projector(shell: String = "sh") : AutoCloseable {
 
     companion object {
         /** A shell as on the projector, mksh, if this computer has one. Else [other]. */
-        fun found(other: String): String = if (HOST.split(':').any { Files.isExecutable(Path.of(it, "mksh")) }) "mksh" else other
+        fun found(other: String): String = if (program("mksh") != null) "mksh" else other
+
+        /** A program of this computer, whatever stands in for it. */
+        fun real(name: String): Path = checkNotNull(program(name)) { "this computer has no $name" }
+        private fun program(name: String): Path? = HOST.split(':').map { Path.of(it, name) }.firstOrNull { Files.isExecutable(it) }
 
         private val HOST = System.getenv("PATH") ?: "/usr/bin:/bin"
         private const val HANG = 120L
@@ -243,11 +251,11 @@ class Projector(shell: String = "sh") : AutoCloseable {
         private val STAND_IN = """
             |#!/bin/bash
             |exec 3<>/dev/tcp/127.0.0.1/PORT || exit 98
-            |printf '%s\0' "${'$'}{0##*/}" ${'$'}# "${'$'}@" >&3
+            |printf '%s\0' "${'$'}CLASSPATH" "${'$'}{0##*/}" ${'$'}# "${'$'}@" >&3
             |IFS= read -r -d '' code <&3; IFS= read -r -d '' out <&3; IFS= read -r -d '' err <&3; IFS= read -r -d '' file <&3
             |printf %s "${'$'}err" >&2
             |printf %s "${'$'}out"
-            |[ -z "${'$'}file" ] || { exec 3>&-; exec cat "${'$'}file"; }
+            |[ -z "${'$'}file" ] || { exec 3>&-; exec COPY "${'$'}file"; }
             |exit "${'$'}{code:-97}"
             |""".trimMargin()
     }

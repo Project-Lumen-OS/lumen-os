@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen EDID bridge (vendors/xgimi/image; install as /system/etc/init/lumen_edid.rc, script /system/etc/lumen/lumen_edid.sh
-# 0755; host test vendors/xgimi/image/test/edid_bridge_test.sh). Shipped
+# 0755; test EdidBridgeTest in vendors/xgimi/image/test). Shipped
 # in the images of the MT9681 families (the recipes x50.tsv and rs30.tsv of image-plan/layer/recipes); the script checks the model code as well.
 #
 # Lumen Core's hdmi_audio (multichannel PCM from the HDMI inputs to an eARC receiver, a Store module asks it) needs the

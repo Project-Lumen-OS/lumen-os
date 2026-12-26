@@ -2,7 +2,7 @@
 # (devices/g0058/image/lumen_early_mik.rc). init.fusion.rc loads the driver chain
 # kheaders ... mik at early-boot, init.xgimi.gmpf.rc starts gmpf_main at post-fs, libporting.so holds its DrvWdt
 # thread (30 tries once a second), mik.ko makes /dev/mik!wdt, init.mt5889.rc mounts what the modules read at fs.
-# vendors/xgimi/image/test/test_play6_early_mik.sh fails when a firmware of the registry or the installer has no rows here, and
+# StockFactsTest fails when a firmware of the model has no rows here, and
 # checks a stock vendor dump against them: a new XGIMI firmware is supported only after its boot path is compared.
 # Sources: official FULL OTA V1.7.116 and the LumenDump of a G0058 on V1.8.127 (2026-11-12), equal file by file.
 # firmware	file	sha256

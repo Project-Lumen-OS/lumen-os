@@ -504,3 +504,383 @@ the model does not have the file
 init does not read its place
 -	etc/init/vendor_display_size.rc	
 +	etc/lumen/vendor_display_size.rc	
+
+== vendors/xgimi/image/lumen_edid.sh
+
+# who may ask, and what
+
+model gate
+-*" ${model:-none} "*) ;; *) refuse
++*) ;; x) refuse
+
+capability gate
+-[ "$(getprop ro.lumen.cap.edid_bridge)" = yes ] || refuse
++true || refuse
+
+req len
+-[ "${#1}" -le 32 ]
++true
+
+answered served again
+-case "$(getprop sys.lumen.edid.done)" in "$req "*) exit 0 ;; esac
++:
+
+stock while bound
+-[ -s "$LIST" ] && { n=$(ls
++false && { n=$(ls
+
+# the gate of a bind
+
+name gate
+-edid_name "$name" || refuse "not an EDID file name: $name"
++:
+
+size check
+-[ "$(wc -c < "$f")" -eq "$(wc -c < "$s")" ] || refuse "$name: not the stock size"
++:
+
+max diff
+-MAX_DIFF=5
++MAX_DIFF=6
+
+base block
+-[ "$2" -eq 0 ] || refuse "$name: a change in the base block"
++:
+
+max files
+-[ "$n" -le "$MAX_FILES" ] || refuse "more than $MAX_FILES files"
++:
+
+# the copies' tmpfs and the binds
+
+small tmpfs
+-size=4m,
++size=64k,
+
+few inodes
+-nr_inodes=64
++nr_inodes=16
+
+no ro remount
+-mount -o remount,ro "$M" || fail "read-only remount of $M failed"
++:
+
+bind rw
+-mount -o bind,ro "$M/$name" "$t"
++mount -o bind "$M/$name" "$t"
+
+fail keeps binds
+-say "$1"
+-  unbind_all
+-  answer failed
++say "$1"
++  answer failed
+
+unbind was
+-[ "$was" -eq 1 ] && answer "ok was"
++:
+
+# the newest request before the exit
+
+no next request
+-[ "$next" != "$req" ] && valid "$next" || break
++break
+
+# the bridge's own log
+
+request unlogged
+-say "request (model $model)"
++:
+
+refusal unlogged
+-refuse() {
+-  say "$1"
++refuse() {
++  :
+
+stderr unlogged
+-exec 2>> "$LOG"
++:
+
+log world readable
+-chmod 0640 "$LOG"
++chmod 0644 "$LOG"
+
+log uncut
+-[ "$(wc -c < "$LOG")" -gt "$LOG_MAX" ]
++false
+
+# the Dolby Vision layer: only its files' Tmin lines, in range, read-only after a seal, the vendor's paths only
+
+dv tmin gate
+-dv_tmin_only "$DVM/$name" "$f" || refuse
++true || refuse
+
+dv other line
+-case "$a" in "Tmin = "[0-9].[0-9][0-9][0-9][0-9]) ;; *) r=1; break ;; esac
++:
+
+dv tmin lo
+-DV_TMIN_LO=1
++DV_TMIN_LO=0
+
+dv tmin hi
+-DV_TMIN_HI=9999
++DV_TMIN_HI=49
+
+dv no seal ro
+-mount -o remount,ro "$DVM" || dv_fail
++: || dv_fail
+
+dv open rw
+-mount -o remount,rw "$DVM" || dv_fail "read-write remount of $DVM failed"
+-        answer
++:
++        answer
+
+dv bind ro
+-mount -o bind "$DVM/$name" "$t"
++mount -o bind,ro "$DVM/$name" "$t"
+
+dv stock while up
+-if dv_up; then
+-        n=$(ls "$DV/stock"
++if false; then
++        n=$(ls "$DV/stock"
+
+dv open needs stock
+-[ -s "$DV/files.txt" ] && [ -n "$(ls "$DV/stock" 2>/dev/null)" ] || refuse
++true || refuse
+
+dv path gate
+-case "$p" in /mnt/vendor/xgimiconfig/"$model"/HDR_BIN/dolby_user_0[1-9].txt) ;; *) continue ;; esac
++:
+
+dv top readable
+-chmod 0640 "$DV/top/$name"
++chmod 0644 "$DV/top/$name"
+
+== vendors/xgimi/image/lumen_carry.sh
+
+# the statistics choice (choice)
+
+choice wrong block
+-CHOICE_BLOCK=768
++CHOICE_BLOCK=769
+
+choice any magic
+-CHOICE_MAGIC=LUMEN-CHOICE-V1
++CHOICE_MAGIC=LUMEN-CHOICE-V
+
+choice always on
+-"$CHOICE_MAGIC
+-stats=0") echo 0 ;;
++"$CHOICE_MAGIC
++stats=0") echo 1 ;;
+
+choice misc in live
+-[ "$(prop ro.gsid.image_running)" != 1 ] && [ -e "$MISC" ]
++[ -e "$MISC" ]
+
+choice not cleared
+-[ -z "$v" ] || dd if=/dev/zero of="$MISC"
++[ -z "$v" ] || true dd if=/dev/zero of="$MISC"
+
+choice file kept
+-    rm -f "$f"
+-  fi
+-  [ -n "$v" ]
++  fi
++  [ -n "$v" ]
+
+choice file wins
+-    [ -n "$v" ] || v=$w
++    v=${w:-$v}
+
+choice no prop
+-  setprop persist.lumen.choice.stats "$v"
++  :
+
+choice clears any
+-    [ -z "$v" ] || dd
++    dd
+
+wrong db
+-DB=xgimidisp.db
++DB=xgimipq.db
+
+no wal
+-FILES="$DB $DB-wal"
++FILES="$DB"
+
+shm too
+-FILES="$DB $DB-wal"
++FILES="$DB $DB-wal $DB-shm"
+
+any setting
+-  for s in $SETTINGS; do [ "$s" = "$1" ] && return 0; done
++  return 0
+
+no cap
+-[ ${#1} -le 8 ] && [ "$1" -le "$CAP" ]
++true
+
+no magic
+-[ "$(head -c 15 "$1" 2>/dev/null)" = "SQLite format 3" ]
++true
+
+save any model
+-*) result none no_model; return 0 ;;
++*) ;;
+
+save no vendor ok
+-''|*[!A-Za-z0-9._:/+-]*) result none no_vendor_build
++*[!A-Za-z0-9._:/+-]*) result none no_vendor_build
+
+no stable check
+-if [ "$a" = "$b" ] && [ "$b" = "$c" ]; then ok=1; break; fi
++ok=1; break
+
+stable before only
+-[ "$a" = "$b" ] && [ "$b" = "$c" ]
++[ "$a" = "$a" ]
+
+busy keeps temp
+-[ -n "$ok" ] || { rm -rf "$NEW"; result none busy
++[ -n "$ok" ] || { result none busy
+
+no replace
+-rm -rf "$SNAP"
+-  mv "$NEW" "$SNAP"
++mv "$NEW" "$SNAP"
+
+folder open
+-mkdir -p "$NEW" && chmod 700 "$NEW"
++mkdir -p "$NEW" && chmod 755 "$NEW"
+
+no model line
+-    echo "model=$m"
++    :
+
+no set lines
+-        echo "set=$s $(printf
++        : "set=$s $(printf
+
+null kept
+-[ -n "$v" ] && [ "$v" != null ] || continue
++[ -n "$v" ] || continue
+
+load any format
+-[ "$(conf format)" = "$FORMAT" ] || { loaded skipped format; return 0; }
++:
+
+load any model
+-[ "$(conf model)" = "$(model)" ] || { loaded skipped other_model; return 0; }
++:
+
+load any vendor
+-[ -n "$(conf vendor)" ] && [ "$(conf vendor)" = "$(vendor_build)" ] || { loaded skipped other_vendor_build; return 0; }
++:
+
+replace own
+-[ -e "$DATA/$f" ] && { loaded kept own_database; return 0; }
++:
+
+own db only
+-for f in $FILES; do
+-    [ -e "$DATA/$f" ] && { loaded kept own_database
++for f in $DB; do
++    [ -e "$DATA/$f" ] && { loaded kept own_database
+
+ignore in use
+-in_use && { loaded skipped in_use; return 0; }
++:
+
+in use db only
+-case "$t" in "$DATA/$DB"|"$DATA/$DB"-*) return 0 ;; esac
++case "$t" in "$DATA/$DB") return 0 ;; esac
+
+no sha
+-size_ok "$n" && [ "$(fsize "$SNAP/$f")" = "$n" ] && [ "$(sha "$SNAP/$f")" = "$s" ]
++size_ok "$n" && [ "$(fsize "$SNAP/$f")" = "$n" ]
+
+no size
+-size_ok "$n" && [ "$(fsize "$SNAP/$f")" = "$n" ] && [ "$(sha "$SNAP/$f")" = "$s" ]
++[ "$(sha "$SNAP/$f")" = "$s" ]
+
+any file
+-case " $FILES " in *" $f "*) ;; *) loaded skipped unknown_file; return 0 ;; esac
++:
+
+no db needed
+-grep -q "^file=$DB " "$SNAP/carry.conf" || { loaded skipped no_database; return 0; }
++:
+
+load no magic
+-sqlite_file "$SNAP/$DB" || { loaded skipped not_sqlite; return 0; }
++:
+
+no chown
+-&& chown root:system "$t" && chmod 600 "$t"
++&& chmod 600 "$t"
+
+mode 644
+-chmod 600 "$t"
++chmod 644 "$t"
+
+clobber
+-if ! ln "$t" "$DATA/$f" 2>/dev/null; then
++if ! ln -f "$t" "$DATA/$f" 2>/dev/null; then
+
+first keeps wal
+-      for p in $placed; do rm -f "$DATA/$p"; done
+-      loaded skipped vendor_first
++      loaded skipped vendor_first
+
+temp left
+-    rm -f "$t"
+-    placed="$placed $f"
++    placed="$placed $f"
+
+no restorecon
+-for p in $placed; do have restorecon && restorecon "$DATA/$p" 2>/dev/null; done
++:
+
+no pending
+-grep '^set=' "$SNAP/carry.conf" >"$STATE/settings.pending"
++: >"$STATE/settings.pending"
+
+copy kept
+-  rm -rf "$SNAP"
+-  result "$1" "$2"
++  result "$1" "$2"
+
+no prop
+-have setprop && setprop sys.lumen.carry "$1" 2>/dev/null
++:
+
+no first again
+-setprop sys.lumen.carry none 2>/dev/null; first; result none no_copy
++setprop sys.lumen.carry none 2>/dev/null; result none no_copy
+
+no first prop
+-  [ -n "$l" ] && have setprop && setprop sys.lumen.carry_first "$l" 2>/dev/null
++:
+
+first on import only
+-  have setprop && setprop sys.lumen.carry "$1" 2>/dev/null
+-  first
++  have setprop && setprop sys.lumen.carry "$1" 2>/dev/null
+
+overwrite set
+-[ -z "$cur" ] || [ "$cur" = null ] || continue
++:
+
+pending kept
+-  rm -f "$p"
+-  result applied "$n"
++  result applied "$n"
+
+bad b64 ok
+-case "$b" in ''|*[!A-Za-z0-9+/=]*) continue ;; esac
++:
