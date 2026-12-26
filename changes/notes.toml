@@ -133,6 +133,50 @@ en = "A style filter that was set in the system of XGIMI has a row in the pictur
 ru = "Если в системе XGIMI был включён фильтр стиля, в настройках изображения теперь есть строка, где его можно убрать."
 
 [[note]]
+id = "level-angle"
+day = "2026-12-26"
+for = "rs20"
+from = "wishset-1226.md"
+en = "The Keystone page shows the vertical angle of the projector while you set it up, and its rows stand as in the system of XGIMI."
+ru = "Страница трапеции показывает вертикальный угол проектора, пока вы его ставите, а её строки идут в том же порядке, что и в системе XGIMI."
+short = ["The vertical angle on the Keystone page.", "Вертикальный угол на странице трапеции."]
+
+[[note]]
+id = "level-angles"
+day = "2026-12-26"
+for = "t10"
+from = "wishset-1226.md"
+en = "The Keystone page shows how the projector stands: the horizontal and the vertical angle."
+ru = "Страница трапеции показывает, как стоит проектор: горизонтальный и вертикальный угол."
+short = ["The level angles on the Keystone page.", "Углы наклона на странице трапеции."]
+
+[[note]]
+id = "high-altitude"
+day = "2026-12-26"
+for = "t10 dangbei"
+from = "wishset-1226.md"
+en = "All settings, General has the switch High altitude mode: the fans run faster where the air is thin."
+ru = "В разделе «Все настройки», «Общие» есть «Режим большой высоты»: вентиляторы работают быстрее там, где воздух разрежен."
+short = ["High altitude mode.", "Режим большой высоты."]
+
+[[note]]
+id = "digital-zoom"
+day = "2026-12-26"
+for = "hb"
+from = "wishset-1226.md"
+en = "The zoom goes on when the lens has reached its end: the picture gets smaller digitally, as in the system of XGIMI."
+ru = "Зум продолжается, когда объектив дошёл до конца: дальше картинка уменьшается цифровым способом, как в системе XGIMI."
+short = ["Digital zoom behind the optical one.", "Цифровой зум после оптического."]
+
+[[note]]
+id = "keystone-switch-kept"
+day = "2026-12-26"
+for = "x50 titan rs30"
+from = "wishset-1226.md"
+en = "Real-time keystone that you switch off on the Keystone page stays off."
+ru = "Если выключить «Трапецию в реальном времени» на странице трапеции, она остаётся выключенной."
+
+[[note]]
 id = "first-start-net"
 day = "2026-12-26"
 for = "x50 titan rs30 rs20 t10 z9x"
