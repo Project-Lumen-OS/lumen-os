@@ -21,6 +21,7 @@ import org.lumen.release.sha256
 
 /**
  * An update for one of our own projectors, as the folder `lumen-os` of a USB stick: "Install from a USB stick" on the update screen takes it. Nothing of it goes out, and no step of a release takes it.
+ * [live] is the other way onto a projector: the image with the script that starts it beside the stock.
  *
  *  - [trial] is the way there, out of the image of a trial such as 1.1.0-beta21-trial1.
  *  - [back] is the way back from it to the release before, 1.1.0-beta20, out of the image that everybody has. No byte of that one is another, so the projector goes on like every other one.
@@ -30,7 +31,7 @@ import org.lumen.release.sha256
  *
  * Android takes no package that is older than the running system. So each one is made for everything that was built until now, whatever day its image has.
  */
-class OwnUpdates internal constructor(private val root: Path, models: Models, private val certificates: Certificates, private val read: (Path) -> ImageTree, private val programs: () -> OtaPrograms, private val sign: Sign, private val say: (String) -> Unit) {
+class OwnUpdates internal constructor(private val root: Path, private val models: Models, private val certificates: Certificates, private val read: (Path) -> ImageTree, private val programs: () -> OtaPrograms, private val sign: Sign, private val say: (String) -> Unit) {
     constructor(root: Path, models: Models, certificates: Certificates, sign: Sign, say: (String) -> Unit) : this(root, models, certificates, { ImageTree.read(it) }, { AndroidOtaPrograms.find(root) }, sign, say)
 
     /** Brings the signatures of the computer with the keys, or refuses as long as there are none: the same call goes on later. */
@@ -44,11 +45,29 @@ class OwnUpdates internal constructor(private val root: Path, models: Models, pr
     // The table of the next releases says nothing about a trial.
     private val finished = FinishedCheck(root, models, Wave(emptyList()), read)
 
-    /** The stick with the trial in [image], which the build has left with its receipt. [follows] refuses a version that does not come next. */
-    fun trial(model: Model, image: Path, work: Path, follows: (Model, ReleaseVersion) -> Unit): Path {
+    private fun asked(model: Model, image: Path): Pair<FinishedImage, TrialVersion> {
         val one = finished.ask(model, image, trial = true)
         one.notes.forEach { say("note $it") }
-        val facts = ReleaseFacts.trial(model, TrialVersion.read(one.property("ro.lumen.version").orEmpty()) ?: throw Refused("$image is no trial"))
+        return one to (TrialVersion.read(one.property("ro.lumen.version").orEmpty()) ?: throw Refused("$image is no trial"))
+    }
+
+    /** The two files that start the trial in [image] on the stock of a projector, in the new folder [work]. Nothing is installed: a restart brings the stock back. So there is nothing to sign. */
+    fun live(model: Model, image: Path, work: Path): Path {
+        val (one, trial) = asked(model, image)
+        val facts = ReleaseFacts.trialLive(model, trial)
+        val sealed = Files.createDirectories(work).resolve(facts.image)
+        need(Files.notExists(sealed)) { "$work has a trial already, give a new -Pwork" }
+        val files = ReleaseFiles(root, models, Wave(emptyList()), certificates, read, programs) { _, _ -> null }
+        files.live(facts, one, sealed)
+        val script = files.script(facts, one, sealed)
+        say("ok   ${facts.image} and ${script.fileName} in $work start ${facts.name}, build ${one.property("ro.lumen.build_id")}, on a ${model.name}. The first lines of ${script.fileName} say how")
+        return work
+    }
+
+    /** The stick with the trial in [image], which the build has left with its receipt. [follows] refuses a version that does not come next. */
+    fun trial(model: Model, image: Path, work: Path, follows: (Model, ReleaseVersion) -> Unit): Path {
+        val (one, trial) = asked(model, image)
+        val facts = ReleaseFacts.trial(model, trial)
         follows(model, facts.version)
         val rules = UpdateRules(root, facts)
         return stick(rules, rules.accept(one), facts.code, work, "Trial ${facts.name}. It is not published.", "Пробная сборка ${facts.name}. Она не опубликована.")

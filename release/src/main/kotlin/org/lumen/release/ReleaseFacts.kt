@@ -31,8 +31,8 @@ sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion, /** Wha
     val certificate: String get() = model.certificates.firstOrNull() ?: throw IllegalArgumentException("${model.id} has no certificate for its releases")
     open val title: String get() = "Lumen OS $name \u00b7 ${model.label().replace("XGIMI ", "")}"
 
-    /** One of Lumen OS Live alone: the image with the script that starts it. */
-    class Live internal constructor(model: Model, version: ReleaseVersion) : ReleaseFacts(model, version) {
+    /** One of Lumen OS Live alone: the image with the script that starts it. That of a [trial] goes nowhere. */
+    class Live internal constructor(model: Model, version: ReleaseVersion, trial: TrialVersion? = null) : ReleaseFacts(model, version, "${trial ?: version}") {
         override val image = "system_dsu.img"
         override val files = listOf("trial.sh", image)
         override val title get() = "${super.title} \u00b7 Live"
@@ -77,8 +77,14 @@ sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion, /** Wha
     companion object {
         /** A trial of a [model] whose installed systems update themselves. Only OwnUpdates asks for one, and no step of a release. */
         fun trial(model: Model, trial: TrialVersion): Updates {
-            if (model.engine != OtaEngine.UPDATE_ENGINE || !model.hasImage) model.refuse(Model.DEVICE, "ota_engine", "is ${model.engine.word}, so a trial of ${model.id} is started by Lumen OS Live and is no update")
+            if (model.engine != OtaEngine.UPDATE_ENGINE || !model.hasImage) model.refuse(Model.DEVICE, "ota_engine", "is ${model.engine.word}, so a trial of ${model.id} is started by Lumen OS Live and is no update (trialLive)")
             return Updates(model, trial.tries, trial)
+        }
+
+        /** The same started by Lumen OS Live, on any model that has a way onto its projector. */
+        fun trialLive(model: Model, trial: TrialVersion): Live {
+            if (!model.hasImage || model.flow == InstallFlow.NONE) model.refuse(Model.DEVICE, "install_flow", "is ${model.flow.word}: no way onto the projector is open")
+            return Live(model, trial.tries, trial)
         }
 
         /** [wave] can give out a version of a model with updates as one of Lumen OS Live alone. */

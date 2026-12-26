@@ -95,6 +95,19 @@ class OwnUpdatesTest {
         refused("is not the file of SHA256SUMS") { back(TRIAL) }
     }
 
+    @Test fun `the trial beside the stock`() {
+        val image = image(TRIAL)
+        own().live(model, image.file, work)
+        assertThat(files(work)).containsExactly("system_dsu.img", "trial.sh").inOrder()
+        val sealed = work.resolve("system_dsu.img")
+        assertThat(Slice(sealed, 0, MadeImage.SIZE.toLong()).sha256()).isEqualTo(sha256(image.file).hex())
+        val script = Files.readString(work.resolve("trial.sh"))
+        assertThat(script).contains("image $TRIAL (${image.properties["ro.lumen.build_id"]})")
+        assertThat(script.lines()).containsAtLeast("SIZE=${Files.size(sealed)}", "SUM=${sha256(sealed).hex()}", "MODEL=G0082")
+        assertThat(asked).isEmpty()
+        refused("has a trial already") { own().live(model, image.file, work) }
+    }
+
     @Test fun `no release is a trial, and no trial a release`() {
         refused("1.1.0-beta21 is no trial") { trial(image("1.1.0-beta21")) }
         refused("1.1.0-beta21-trial1 is no trial") { trial(image(TRIAL) { receipt += listOf("release-candidate", "a decision") }) }

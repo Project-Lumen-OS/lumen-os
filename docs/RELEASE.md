@@ -103,9 +103,10 @@ A build for one of our own projectors takes no number of a beta. Its name is tha
 ./gradlew signOrder -Pmodel=g0082 -PimageVersion=1.1.0-beta21-trial1                         # then signedFiles and image, as for a beta. Or the button image with the kind trial
 ./gradlew trialUpdate -Pmodel=g0082 -Pimage=image-plan/build/images/g0082/system.img -Pwork=<new dir> -Phandover=<dir>
 ./gradlew wayBack -Pmodel=g0082 -PimageVersion=1.1.0-beta21-trial1 -Pwork=<another new dir> -Phandover=<dir>
+./gradlew trialLive -Pmodel=g0171 -Pimage=image-plan/build/images/g0171/system.img -Pwork=<new dir>       # beside the stock, with Lumen OS Live
 ```
 
-Both of the last two leave the folder `lumen-os` in their work folder. It goes onto a USB stick as it is, and the update screen has "Install from a USB stick". Each waits twice for the computer with the keys, and the same command goes on. A model without updates over the air has no such stick, Lumen OS Live starts its trial.
+`trialUpdate` and `wayBack` leave the folder `lumen-os` in their work folder. It goes onto a USB stick as it is, and the update screen has "Install from a USB stick". Each waits twice for the computer with the keys, and the same command goes on. `trialLive` needs no signature. It leaves the image with the script that starts it from a computer, and a restart brings the stock back. A model without updates over the air has only this way.
 
 `wayBack` is made before anybody installs the trial. It takes the image that everybody has of the release before, byte for byte, and only its package is new, because Android refuses one that is older than the running system. Apps and settings stay. So the projector is back on the published version and not on a copy of it.
 

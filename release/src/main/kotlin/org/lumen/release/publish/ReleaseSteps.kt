@@ -119,6 +119,7 @@ internal class Release(private val root: Path, private val given: Given, private
             shown(facts, really)
         }
         "trialUpdate" -> given.need("model", "image", "work").let { (model, image, work) -> own(root.resolve(work)).trial(models[model], root.resolve(image), root.resolve(work), ::follows) }
+        "trialLive" -> given.need("model", "image", "work").let { (model, image, work) -> own(root.resolve(work)).live(models[model], root.resolve(image), root.resolve(work)) }
         "wayBack" -> given.need("model", "imageVersion", "work").let { (model, over, work) ->
             val trial = TrialVersion.read(over) ?: throw Refused("-PimageVersion names the trial that the projector has now, such as 1.0.12-beta3-trial1, not $over")
             val place = root.resolve(work)
