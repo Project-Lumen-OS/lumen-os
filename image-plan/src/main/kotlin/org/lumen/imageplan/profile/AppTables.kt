@@ -13,15 +13,14 @@ internal fun javaSource(text: String, vararg blocks: List<String>): String = "//
 internal fun javaItems(items: List<String>): List<String> = items.mapIndexed { index, item -> "    $item" + if (index == items.lastIndex) "" else "," }
 
 /**
- * What the apps and the two programs of the statistics have to know about every model, because they meet a projector that tells them its model code alone. They have no
- * checkout to look into, so each one carries its table. [read] gives a file of the checkout.
+ * What the apps have to know about every model, because they meet a projector that tells them its model code alone. They have no checkout to look into, so each one carries
+ * its table. [published] is the one for programs that are not in this repository.
  */
-internal class AppTables(private val models: List<Model>, private val menus: ModelMenus, private val read: (String) -> String?) {
+internal class AppTables(private val models: List<Model>, private val menus: ModelMenus) {
     /** Each code with its model. A code that two models had would get the wrong name from one of them. */
     private val codes: List<Pair<String, Model>> = models.flatMap { model -> model.codes.map { it to model } }.sortedBy { it.first }.also { all ->
         all.groupBy { it.first }.values.firstOrNull { it.size > 1 }?.let { (first, second) -> throw ModelRefused(second.second.own.file, "the code ${first.first} belongs to ${first.second.id} too") }
     }
-
 
     /** The name of a projector in the statistics. */
     fun statistics(): String = javaSource("""
@@ -123,33 +122,15 @@ internal class AppTables(private val models: List<Model>, private val menus: Mod
         "new GmpfModel(\"${model.id}\", \"$code\", GmpfHash.${rule.uppercase().replace('-', '_')}_RULE, \"${model[Model.DEVICE, DETECTOR].orEmpty()}\")"
     } }.let(::javaItems))
 
-    /** What the server of the statistics knows about the models: device names of the stock with their models, and what a page shows. */
-    fun server(): String {
-        val families = codes.groupBy({ it.second.deviceName }) { (code, model) -> code to model.knownAs }.mapValues { it.value.toMap() }
-        val labels = models.associate { it.id to it.label() } + codes.associate { (code, model) -> code.lowercase() to model.label(listOf(code)) } + models.associate { it.knownAs to it.label() }
-        return "FAMILIES = ${python(families)}\nNAMES = ${python(models.associate { it.knownAs to it.name })}\nLABELS = ${python(labels)}\n"
-    }
-
-    /** What the tag of a release begins with, for the counter of the downloads. The longest one comes first, since one can begin like another. */
-    fun downloads(): String {
-        val tags = models.flatMap { model -> model.slugs.map { it to model.knownAs } }
-        val all = (tags + formerTags).distinct().sortedWith(compareBy({ -it.first.length }, { it.first }, { it.second }))
-        return "DEVICES = [${all.joinToString { (tag, model) -> "(\"$tag\", \"$model\")" }}]\n"
-    }
-
-    /** A dictionary as json.dumps writes it with an indent of four and sorted keys. */
-    private fun python(of: Map<String, Any>, indent: String = ""): String = of.toSortedMap().entries.joinToString(",\n", "{\n", "\n$indent}") { (key, value) ->
-        @Suppress("UNCHECKED_CAST") val said = if (value is Map<*, *>) python(value as Map<String, Any>, "$indent    ") else "\"$value\""
-        "$indent    \"$key\": $said"
-    }
-
-    /** The file [name] with [block] between its two marks. */
-    private fun within(name: String, block: String): String {
-        val now = read(name) ?: throw ModelRefused(name, "is not there")
-        val (from, to) = now.indexOf(BEGIN) to now.indexOf(END)
-        if (from < 0 || to < from) throw ModelRefused(name, "has no lines \"${BEGIN.trim()}\" and \"${END.trim()}\"")
-        return now.take(from + BEGIN.length) + block + now.drop(to)
-    }
+    /**
+     * The one table for whoever meets a projector from outside of this repository: a model code with the name that the statistics have always had for its model, the
+     * device name of the stock, what users see, and what the tags of its releases begin with or began with. The main code of a model comes before its other ones.
+     */
+    fun published(): String = "# Every model code of a projector, for programs outside of this repository. The server of the statistics has a copy of this table.\n# $NOTE\n" +
+        "code\tknown\tdevice\tname\ttags\n" + models.joinToString("") { model ->
+            val tags = model.slugs.joinToString(" ").ifEmpty { "-" }
+            model.codes.joinToString("") { code -> listOf(code, model.knownAs, model.deviceName, model.editionName(code), tags).joinToString("\t") + "\n" }
+        }
 
     /** Every table by its name in the checkout. */
     fun all(): Map<String, String> = linkedMapOf(
@@ -158,8 +139,7 @@ internal class AppTables(private val models: List<Model>, private val menus: Mod
         "vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/GmpfModels.java" to interfaces(),
         "apps/airplay/assets/cast/models.tsv" to casting(),
         "vendors/xgimi/modules/lumen-about/assets/lumen_about/dlp_parts.tsv" to controllers(),
-        SERVER to within(SERVER, server()),
-        DOWNLOADS to within(DOWNLOADS, downloads()))
+        PUBLISHED to published())
 
     companion object {
         private const val REMOTE = "phone_remote"
@@ -167,12 +147,7 @@ internal class AppTables(private val models: List<Model>, private val menus: Mod
         /** The service of the vendor that looks for a person in front of the projector, if it has one of its own. */
         private const val DETECTOR = "person_detector"
         private val ruleName = Regex("[a-z0-9]+(-[a-z0-9]+)*")
-        const val SERVER = "tools/stats/server/lumen_stats.py"
-        const val DOWNLOADS = "tools/stats/github_downloads.py"
+        const val PUBLISHED = "devices/models.tsv"
         const val NOTE = "Made of the files model.toml by ${ModelTables.WRITER}. Do not edit it."
-        const val BEGIN = "# BEGIN GENERATED by ${ModelTables.WRITER}: do not edit\n"
-        const val END = "# END GENERATED\n"
-        /** Tags that no model names: Lumen OS Live, the HB before 1.0.8 and the Z9X up to 1.0.7. */
-        private val formerTags = listOf("lumen-installer" to "installer", "hb" to "goat_elegant", "v" to "horse_popular")
     }
 }

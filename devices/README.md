@@ -114,8 +114,8 @@ out of the files above.
 | `keys.tsv` in `tools/sign` | the computer that signs: where the keys of a model lie and what gets one |
 | `GmpfModels.java` | the apps for the stable AIDL interface of XGIMI: which hashes a firmware may answer with |
 | `Models.java` `VcontrolModels.java` `cast/models.tsv` `dlp_parts.tsv` | statistics, the phone remote, screen mirroring, the page About |
-| the marked blocks of `lumen_stats.py` and `github_downloads.py` | the server |
 | `lumen_model_props.rc` beside `lumen_model_props.tsv` | an image that serves several codes or stock versions: the properties that the stock sets for each |
+| `models.tsv` in this folder | whoever meets a projector from outside of this repository: each model code with its name for users, its name in the statistics and the tags of its releases. The server of the statistics has a copy |
 
 They are committed, so a change of a family is read there model by model. Nobody edits them, and `guards` refuses one that says something else. Two files are only made for an image, by `modelFiles`:
 `capabilities_prop.txt` and `otacerts.zip`.

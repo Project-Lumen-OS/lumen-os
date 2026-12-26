@@ -121,10 +121,6 @@ class Registry(unittest.TestCase):
                 seen[s] = c
 
     def test_consumers_show_the_name_with_the_code(self):
-        sys.path.insert(0, os.path.join(G, "tools", "stats"))
-        import github_downloads
-        sys.path.insert(0, os.path.join(G, "tools", "stats", "server"))
-        import lumen_stats
         sys.path.insert(0, os.path.join(G, "tools", "devices"))
         import installer_catalog as ic
         for c in self.models():
@@ -137,16 +133,6 @@ class Registry(unittest.TestCase):
             rx = ic.tag_re(conf)
             for p in naming.tag_patterns(c):
                 self.assertEqual(rx.match(p.replace("{version}", "1.0.10-beta3")).group(1), "1.0.10-beta3", (c, p))
-        labels, tags = lumen_stats.LABELS, dict(github_downloads.DEVICES)
-        for c in self.models():
-            d = naming.devices.get(G, c)
-            for k in [naming.devices.layered.old_name(G, c)] + [m.lower() for m in d["models"]]:
-                self.assertIn(k, labels, c)
-                self.assertRegex(labels[k], r"^(XGIMI|JMGO|Dangbei) .+ \([A-Z0-9, ]+\)$", k)
-            self.assertEqual(labels[naming.devices.layered.old_name(G, c)], naming.brand_label(d), c)
-            # the counter of the downloads finds the model by every tag that it has or had
-            for p in naming.tag_patterns(c):
-                self.assertEqual(tags[p.split("-{version}")[0]], naming.devices.layered.old_name(G, c), (c, p))
 
 
 class Table(unittest.TestCase):

@@ -66,7 +66,7 @@ release-image-policy	test	-	@release,devices,image-plan/layer/plans,image-plan/p
 release-kit	test	-	@models,@release,NOTICE,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,platform/image,release/ota,tools/sign/testcerts,tools/sign/third_party,vendors/xgimi/trial.sh.in	tools/release/test/kit_test.py
 release-known	test	-	@models,@release	tools/release/test/known_test.py
 release-model	test	-	@release,NOTICE,devices,image-plan/contracts/version_codes.tsv,image-plan/layer/plans,image-plan/policy,keys/public,release/ota,vendors	tools/release/test/model_test.py
-release-naming	test	-	@models,@release,README.md,README.ru.md,docs/install,tools/stats	tools/release/test/naming_test.py
+release-naming	test	-	@models,@release,README.md,README.ru.md,docs/install	tools/release/test/naming_test.py
 release-notes	test	-	@models,@release,changes,changes/*.md,docs/install,keys/public	tools/release/test/notes_test.py
 release-ota-gapps-mutate	mutants	-	tools/lumen/nogms_remove.txt	release/ota/test/gapps_mutate.py
 release-ota-licences	test	-	docs/repo	release/ota/test/licences_test.py
@@ -84,8 +84,4 @@ sign-job-far	test	program:rsync	-	tools/sign/test/sign_job_far_test.py
 sign-order	test	sdk,program:openssl	apps/sdk/testkeys	tools/sign/test/sign_order_test.py
 sign-order-module	test	sdk,program:openssl,env:LUMEN_APEX_TOOLS,env:LUMEN_MODULE_KEYS,env:LUMEN_MODULE	apps/sdk/testkeys	tools/sign/test/sign_order_module_test.py
 sign-order-mutate	mutants	sdk,program:openssl	apps/sdk/testkeys	tools/sign/test/sign_order_mutate.py
-stats-server	test	-	tools/stats	tools/stats/server/test_lumen_stats.py
-stats-server-hdmi	test	-	-	tools/stats/server/test_lumen_hdmi.py
-stats-server-report-check	test	-	apps/core/lumen-report	tools/stats/server/test_report_check.py
-stats-server-reports	test	-	-	tools/stats/server/test_lumen_reports.py
 tvinput-emu	hand	-	-	apps/tvinput/test/emu/run.sh

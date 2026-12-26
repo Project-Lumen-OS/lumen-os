@@ -142,8 +142,6 @@ private val tree = mapOf(
     "devices/one001/menu.json" to "{\"include\": \"devices/_menu/menu.json\", \"off\": {\"focus.now\": \"no motor\"}}",
     "devices/_menu/menu.json" to "{\"features\": {\"focus.af_now\": {}, \"focus.now\": {}, \"eye\": {}}}",
     "devices/ALIASES.tsv" to "# old name, code\nfar_neutral\ttwo001\n",
-    AppTables.SERVER to "import sys\n${AppTables.BEGIN}OLD = 1\n${AppTables.END}print(FAMILIES)\n",
-    AppTables.DOWNLOADS to "${AppTables.BEGIN}${AppTables.END}",
     KeyTable.SIGNING to "layer-signing\t2\nrecipe\tfound\twhat\trole\tpublic\nrs20,x50\tunsigned\tours\tplatform\t-\nx50\taa\tanother\tmedia\t-\nrs20\taa\tanother\t-\t-\nx50\tmodule\tall\trelease\t-\nrs20\tmodule\tall\tmodule\t-\n",
     PACKAGES to "key\tapp\tmodel\nHome\tLumenHome\tone001\nProjector-gone\tLumenProjector\tgone\nAirPlay\tLumenAirPlay\t-\n",
 ).mapValues { (name, text) -> if (name.endsWith(".toml")) text.trimIndent() + "\n" else text }
@@ -215,14 +213,15 @@ private val cases = linkedMapOf<String, () -> Unit>(
         for (wrong in listOf("10", "ten v1.0", "10 1.0", "10 v1.0 TWO001:20:v2.0", "10 v1.0 ONE002:20")) check(runCatching { tables(edit(ONE, "10 v1.0 ONE002:20:v2.0", wrong)).all() }.exceptionOrNull()?.message.orEmpty().startsWith("$ONE: [device] phone_remote has \"")) { wrong }
         same(table("cast/models.tsv").lines().drop(1), listOf("ONE001\tone001\tarm64\t1", "ONE002\tone001\tarm64\t1", "TWO001\tfar_neutral\tarm64\t1", ""))
         same(table("dlp_parts.tsv").lines().filter { !it.startsWith("#") }, listOf("ONE001", "ONE002", "TWO001").map { "$it\tNEUTRAL 1" } + "")
-        val server = made.getValue(AppTables.SERVER)
-        same(server.startsWith("import sys\n${AppTables.BEGIN}FAMILIES = {\n    \"live001\": {\n        \"LIVE001\": \"live001\"\n    },\n") && server.endsWith("\n}\n${AppTables.END}print(FAMILIES)\n") && "OLD" !in server, true)
-        val labels = server.substringAfter("LABELS = ")
-        same(listOf("one001", "one002", "far_neutral", "two001").map { name -> labels.lines().single { it.startsWith("    \"$name\"") }.substringAfter(": ").trim('"', ',') }, listOf("Neutral One (ONE001), Neutral Other (ONE002)", "Neutral Other (ONE002)", "Neutral Two (TWO001)", "Neutral Two (TWO001)"))
-        same(made.getValue(AppTables.DOWNLOADS).lines()[1], "DEVICES = [(\"lumen-installer\", \"installer\"), (\"second\", \"far_neutral\"), (\"first\", \"one001\"), (\"live\", \"live001\"), (\"none\", \"none001\"), (\"hb\", \"goat_elegant\"), (\"v\", \"horse_popular\")]")
+        // The one for programs outside: each code with the name of its own edition, the main one first, and every tag that the releases have or had.
+        fun published(vararg change: Pair<String, String?>) = tables(*change).all().getValue(AppTables.PUBLISHED).lines().filter { !it.startsWith("#") }
+        val rows = listOf("LIVE001\tlive001\tlive001\tNeutral Live\tlive", "NONE001\tnone001\tnone001\tNeutral None\tnone", "ONE001\tone001\tneutral_family\tNeutral One\tfirst",
+            "ONE002\tone001\tneutral_family\tNeutral Other\tfirst", "TWO001\tfar_neutral\tneutral_family\tNeutral Two\tsecond")
+        same(published(), listOf("code\tknown\tdevice\tname\ttags") + rows + "")
+        same(published(LIVE to tree.getValue(LIVE) + "[catalog]\ntags_before = 'old-{version} live-{version}'\n")[1], rows[0] + " old")
+        same(published("devices/none001/model.toml" to "without = 'catalog'\n" + tree.getValue("devices/none001/model.toml"))[2], rows[1].removeSuffix("none") + "-")
         same(tables(*made.toList().toTypedArray()).all(), made)
         refused("$TWO: the code ONE002 belongs to one001 too") { tables(edits(TWO, "[device]" to "[device]\nmodels = '{code} ONE002'", "'TWO001 v2.0.0 refuse'" to "'TWO001 v2.0.0 refuse', 'ONE002 v2.0.0 refuse'")).all() }
-        refused("${AppTables.SERVER}: has no lines \"${AppTables.BEGIN.trim()}\" and \"${AppTables.END.trim()}\"") { tables(AppTables.SERVER to "import sys\n").all() }
     },
     // An image that serves several codes or stock versions sets the properties of each one with an init file, which is made of the files that its plan names before it.
     "properties" to {

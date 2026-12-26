@@ -189,14 +189,14 @@ class NetEndpointsTest {
         put("apps/b/test/T.java", "String U = \"https://${D}/lumen/v1/ping\";")
         put("docs/privacy/x.md", "the old address\nsee ${DM} for it\n")
         put("tools/devices/r.txt", "https://a.${D}/lumen/v1/report\n")
-        put("tools/stats/server/deploy/nginx-gate-forward.conf", "server_name ${D};")
+        put("tools/server/deploy/nginx-gate-forward.conf", "server_name ${D};")
         put("CHANGELOG-next.md", "- moved off ${D}")
         put("apps/c/src/C.java", "\"https://${D}ure.example\" + \"x${D}\" + \"${P}-${Z}\"")
         File(g, "apps/d/lib.so").apply { parentFile.mkdirs(); writeBytes(byteArrayOf(0, 1) + "${D}".toByteArray()) }
         trackAll()
         // the NUL-containing apps/d/lib.so is searched by bytes like the text files; no path is exempt
         assertThat(red()).containsExactly("CHANGELOG-next.md:1", "apps/b/test/T.java:1", "apps/d/lib.so:1",
-            "docs/privacy/x.md:2", "tools/devices/r.txt:1", "tools/stats/server/deploy/nginx-gate-forward.conf:1").inOrder()
+            "docs/privacy/x.md:2", "tools/devices/r.txt:1", "tools/server/deploy/nginx-gate-forward.conf:1").inOrder()
         // the message does not spell the name itself
         val first = NetEndpoints.retiredInTree(g)[0]
         assertThat(first).contains("names a retired domain: every Lumen server is a name under lumen-os.net")
@@ -206,16 +206,16 @@ class NetEndpointsTest {
     @Test
     fun noPathIsExempt() {
         // the old alias files, a stray note beside them, the changelog and the guard's own files are red like any other
-        put("tools/stats/server/deploy/NOTES.md", "the alias:\nhttps://${D}/lumen/v1/ping\n")
-        put("tools/stats/server/deploy/gate-forward.sh.bak", "server_name ${D};")
-        put("tools/stats/server/deploy/sub/nginx-gate-forward.conf", "server_name ${D};")
-        put("tools/stats/server/deploy/gate-forward.sh", "server_name ${D};")
+        put("tools/server/deploy/NOTES.md", "the alias:\nhttps://${D}/lumen/v1/ping\n")
+        put("tools/server/deploy/gate-forward.sh.bak", "server_name ${D};")
+        put("tools/server/deploy/sub/nginx-gate-forward.conf", "server_name ${D};")
+        put("tools/server/deploy/gate-forward.sh", "server_name ${D};")
         put("CHANGELOG-next.md", "- moved off ${D}")
         put("tools/kt/src/main/kotlin/org/lumen/kt/privacy/NetEndpoints.kt", "val RETIRED = listOf(\"${D}\")")
         trackAll()
         assertThat(red()).containsExactly("CHANGELOG-next.md:1", "tools/kt/src/main/kotlin/org/lumen/kt/privacy/NetEndpoints.kt:1",
-            "tools/stats/server/deploy/NOTES.md:2", "tools/stats/server/deploy/gate-forward.sh:1",
-            "tools/stats/server/deploy/gate-forward.sh.bak:1", "tools/stats/server/deploy/sub/nginx-gate-forward.conf:1")
+            "tools/server/deploy/NOTES.md:2", "tools/server/deploy/gate-forward.sh:1",
+            "tools/server/deploy/gate-forward.sh.bak:1", "tools/server/deploy/sub/nginx-gate-forward.conf:1")
             .inOrder()
     }
 
