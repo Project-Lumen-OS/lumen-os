@@ -649,7 +649,6 @@ public final class DreamLamp {
 
     // =================================================================== helpers
 
-    /** IGmpf2 51: 1 = Boost on, 0 = off, -1 = unknown (never throws). lumen-hal. */
     /** Gmpf2Client.getDynamicBlack, the model's own call: 1 = on, 0 = off, -1 = unknown (never throws). lumen-hal. */
     private static int dynamicBlackState(org.lumen.projector.hal.Gmpf2Client g2) {
         try {
@@ -659,6 +658,7 @@ public final class DreamLamp {
         }
     }
 
+    /** IGmpf2 51: 1 = Boost on, 0 = off, -1 = unknown (never throws). lumen-hal. */
     private static int boostState(org.lumen.projector.hal.Gmpf2Client g2) {
         try {
             return g2 != null && g2.isBoost() ? 1 : (g2 == null ? -1 : 0);
