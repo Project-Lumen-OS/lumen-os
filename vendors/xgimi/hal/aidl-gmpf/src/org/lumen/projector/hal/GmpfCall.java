@@ -176,7 +176,7 @@ enum GmpfCall implements AidlTransport.Method {
     TEMPORARY_SWITCH_TRIGGER(GmpfIface.MOTION, HalCodes.MD_TEMPORARY_SWITCH_TRIGGER, "temporarySwitchTrigger"),
     GO_TO_BOOT_COMPLETED(GmpfIface.POWER, HalCodes.PM_GO_TO_BOOT_COMPLETED, "goToBootCompleted"),
     // the stock sleep: PowerManagerService.xgimiPrepareSleep -> XgimiSmsController.gotoSleep(0, 0) only (power/StrPrepare)
-    GO_TO_SLEEP(GmpfIface.POWER, HalCodes.PM_GO_TO_SLEEP, "goToSleep", "0,0"),
+    GO_TO_SLEEP(GmpfIface.POWER, HalCodes.PM_GO_TO_SLEEP, "goToSleep", "0..1,0..1"),
     SET_FOCUS_CALLBACK(GmpfIface.FOCUS, HalCodes.PF_SET_FOCUS_CALLBACK, "setFocusCallback"),
     MANUAL_FOCUS(GmpfIface.FOCUS, HalCodes.PF_MANUAL_FOCUS, "manualFocus"),
     POWER_ON_AF_ENABLE(GmpfIface.FOCUS, HalCodes.PF_POWER_ON_AF_ENABLE, "powerOnAFEnable"),

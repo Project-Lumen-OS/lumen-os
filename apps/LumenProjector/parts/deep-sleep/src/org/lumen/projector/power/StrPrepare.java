@@ -8,7 +8,7 @@ package org.lumen.projector.power;
  * getScreenOnOff reads true. In the vendor service type 0 sets the standby stage (1 for
  * mode 0), runs its shutdown step, music, TV, eye protection and audio, and on the AIDL services releases
  * the wake lock that every vendor wakeUp takes (the power HAL sends one on each STR resume). No other argument pair
- * releases it: type 1 is the power HAL's own step at the suspend entry, type 2 the light standby. Without type 0 the
+ * releases it: type 1 is the power HAL's own step at the suspend entry and the last step before a power off, type 2 the light standby. Without type 0 the
  * kernel never suspends again after the first STR wake. The family adapter supplies {@link Vendor};
  * only these stock values are ever sent.
  */

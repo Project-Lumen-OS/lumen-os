@@ -173,6 +173,21 @@ public final class StandbyTraceTest {
         soon();
     }
 
+    /** Android goes down, whoever asked for it: the vendor gets both steps of the stock, once. */
+    private List<String> goesDown(String requested) {
+        ShadowSystemProperties.override("sys.shutdown.requested", requested);
+        began();
+        RuntimeEnvironment.getApplication().sendOrderedBroadcast(new Intent(Intent.ACTION_SHUTDOWN), null);
+        run(1_000);
+        List<String> out = new ArrayList<>();
+        for (String c : Vendor.calls()) if (c.contains(" 241(")) out.add(c.substring(c.indexOf(' ') + 1));
+        return out;
+    }
+
+    @Test public void theVendorStopsItsPartsBeforeAPowerOff() { assertThat(goesDown("0userrequested")).containsExactly("241(0, 0)", "241(0, 1)").inOrder(); }
+
+    @Test public void theVendorStopsItsPartsBeforeARestart() { assertThat(goesDown("1lumen-ota")).containsExactly("241(1, 0)", "241(1, 1)").inOrder(); }
+
     @Test public void aUsbHostKeepsTheLampOnlyStandby() {
         standbyWithUsbHost();
         assertThat(StandbyState.isActive()).isTrue();

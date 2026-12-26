@@ -43,7 +43,8 @@ import java.io.FileReader;
  * panel's "Turn on with an HDMI device", default on through LumenFrameworkOverlay, guarded and mirrored
  * into the PM51 wake source cec0).
  *
- * IGmpf 241 goToSleep only as the stock prepare, (0, 0) once per STR sleep ({@link VendorSleep}, GitHub issue 5).
+ * IGmpf 241 goToSleep only as the stock sends it: (0, 0) once per STR sleep ({@link VendorSleep}, GitHub issue 5), and before a power off or a
+ * restart both of its steps ({@link VendorHalt}).
  * Never: any other 241 / 422 goToShutdown / 229 / 233 / 543, PowerManager.forceSuspend,
  * Wol/Wow/Cec setters, fan control (IGmpf 434 has no physical effect). 148 is only ever sent with true.
  * Read-only diagnostics (230, 639, 196) are logged once after the HAL connected.
@@ -103,6 +104,7 @@ public final class PowerPolicy {
         org.lumen.hdmi.SleepSource.setVendorPrepare(c -> {
             if (!SleepEntry.powerOffInsteadOfSleep("before the sleep")) VendorSleep.beforeSleep(c, SleepEntry.strWouldBeAllowed());
         });
+        try { VendorHalt.install(sApp, SafeHandler.newThread("lumen-vendorhalt")); } catch (Throwable t) { Log.e(TAG, "VendorHalt.install", t); }
         sWorker.post(() -> Log.i(TAG, "installed: STR " + (StrGate.allowStr() ? "on" : "off (allow_str=0, standby window "
                 + sQuickWakeMin + " min)") + ", suspend success=" + readSuspendSuccess()));
         sWorker.postDelayed(() -> logDiagnostics(0), DIAG_POLL_MS);
