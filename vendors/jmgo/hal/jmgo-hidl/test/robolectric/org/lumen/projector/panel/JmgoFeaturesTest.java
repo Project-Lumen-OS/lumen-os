@@ -12,6 +12,7 @@ import java.util.List;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.jmgo.light.DlpBrightness;
 import org.lumen.jmgo.light.LightTable;
 import org.lumen.jmgo.power.FakeShark;
 import org.lumen.jmgo.shark.SharkCall;
@@ -19,6 +20,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
+import org.lumen.projector.light.FirstLight;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -50,7 +52,10 @@ public final class JmgoFeaturesTest {
         }
     }
 
-    private JmgoFeatures menu(LightTable table) { return new JmgoFeatures(app, hal, table, thread::add, Runnable::run); }
+    private JmgoFeatures menu(LightTable table) {
+        DlpBrightness light = table == null ? null : new DlpBrightness(hal, table, new FirstLight(app), ms -> { }, hal.log::add);
+        return new JmgoFeatures(app, hal, light, thread::add, Runnable::run);
+    }
 
     private void work() { while (!thread.isEmpty()) thread.poll().run(); }
 

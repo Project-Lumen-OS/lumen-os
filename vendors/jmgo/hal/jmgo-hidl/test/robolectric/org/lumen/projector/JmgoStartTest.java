@@ -28,7 +28,7 @@ public final class JmgoStartTest {
     @Test public void theLightComesBeforeThePowerKey() {
         List<String> names = new ArrayList<>();
         Family.modules().steps(null).forEach(s -> names.add(s.name));
-        assertThat(names).containsAtLeast("DlpLight", "JmgoLampOff", "PowerActions", "RemotePairing", "LumenCore.start").inOrder();
+        assertThat(names).containsAtLeast("DlpLight", "JmgoLampOff", "PowerActions", "Screensaver", "RemotePairing", "LumenCore.start").inOrder();
     }
 
     @Test public void theSleepIsAndroidsOwn() {

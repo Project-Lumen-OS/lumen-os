@@ -35,10 +35,9 @@
     "sound.eq": {"state": "adapter", "why": "the vendor has Android's effect for it (dynamics_processing in vendor/etc/audio_effects.xml), and the equalizer of Lumen writes the bands of XGIMI's amplifier"},
     "network.wifi network.hotspot network.hotspot_name network.hotspot_password network.hotspot_reset": "the settings of the stock have Wi-Fi alone (jmgo.option.net=wlan). Without a hotspot the tile Network opens the page of Android",
     "voice.language voice.speak voice.key": {"state": "adapter", "why": "the microphone key of these remotes is a label of the stock framework (MIC_KEY, CUSTOM_KEY), and nobody knows yet how its sound arrives"},
-    "settings.screensaver settings.screensaver_light settings.screensaver_standby settings.screensaver_photos": {"state": "adapter", "why": "the switch, the light level, the standby and the photos belong to the screensaver of the gmpf projectors"},
     "settings.update": "Lumen OS Live has no updates: it starts from the memory of the projector, and the next version is started like the first",
     "settings.temperature sensors.panel": {"state": "adapter", "why": "hippo TemperaturePolicy reads them with call 460 and the number of the sensor as its key. Which number is which laser has to be seen on a unit"},
-    "settings.diagnostics": "the recorder of the gmpf projectors: it reads their vendor service",
+    "settings.diagnostics": {"state": "adapter", "why": "the row needs the lines of this vendor (DiagPanel.Source): which values of the light engine and the lasers help in a report has to be seen on a unit"},
     "settings.high_altitude settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master": "the settings of the stock have no such row (jmgo.option.sys, general and advance)",
     "settings.ambient_speaker": {"state": "adapter", "why": "the stock can be a Bluetooth loudspeaker (jmgo.enable.bt.a2dpsink, its app JmGOA2dpSinkService): the role of the Bluetooth stack has to be tried on a unit"},
     "power.on_ac": "it decides what a cold start does, and after one the stock runs again: its own setting counts (jmgo.option.general powerboot)"

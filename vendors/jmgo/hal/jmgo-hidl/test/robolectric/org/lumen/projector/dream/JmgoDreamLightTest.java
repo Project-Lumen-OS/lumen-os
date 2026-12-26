@@ -1,0 +1,94 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.projector.dream;
+
+import static com.google.common.truth.Truth.assertThat;
+
+import android.app.Application;
+
+import java.util.concurrent.atomic.AtomicInteger;
+
+import org.junit.After;
+import org.junit.Test;
+import org.junit.runner.RunWith;
+import org.lumen.jmgo.light.DlpBrightness;
+import org.lumen.jmgo.light.LightTable;
+import org.lumen.jmgo.power.FakeShark;
+import org.lumen.projector.light.FirstLight;
+import org.robolectric.RobolectricTestRunner;
+import org.robolectric.RuntimeEnvironment;
+import org.robolectric.annotation.Config;
+
+/** The light that a screensaver borrows comes back, whatever happens to the app. */
+@RunWith(RobolectricTestRunner.class)
+@Config(sdk = 34)
+public final class JmgoDreamLightTest {
+    private static final String LOW = "R300G300B300C0", MIDDLE = "R400G350B380C0", HIGH = "R500G400B460C0";
+    private static final LightTable TABLE = LightTable.parse("1\t300\t300\t300\t0\n2\t400\t350\t380\t0\n3\t500\t400\t460\t0\n");
+
+    private final Application app = RuntimeEnvironment.getApplication();
+    private final FakeShark hal = new FakeShark();
+    private final DlpBrightness level = new DlpBrightness(hal, TABLE, new FirstLight(app), ms -> { }, hal.log::add);
+    private final AtomicInteger done = new AtomicInteger();
+
+    private JmgoDreamLight start(String boot) { return new JmgoDreamLight(app, level, boot, Runnable::run, Runnable::run); }
+
+    @After public void over() { Screensaver.end("test"); }
+
+    @Test public void itGoesDownAndComesBack() {
+        hal.currents = HIGH;
+        JmgoDreamLight light = start("boot 1");
+        Screensaver.started("test");
+        light.lower(1, done::incrementAndGet);
+        assertThat(hal.currents).isEqualTo(LOW);
+        assertThat(done.get()).isEqualTo(1);
+        light.giveBack();
+        assertThat(hal.currents).isEqualTo(HIGH);
+        hal.calls.clear();
+        light.giveBack();
+        assertThat(hal.calls).isEmpty();
+    }
+
+    @Test public void itNeverGoesUp() {
+        hal.currents = HIGH;
+        level.read();
+        hal.currents = MIDDLE;
+        JmgoDreamLight light = start("boot 1");
+        Screensaver.started("test");
+        light.lower(3, done::incrementAndGet);
+        light.lower(2, done::incrementAndGet);
+        light.giveBack();
+        assertThat(hal.currents).isEqualTo(MIDDLE);
+        assertThat(hal.calls).isEmpty();
+        assertThat(done.get()).isEqualTo(2);
+    }
+
+    @Test public void aRunThatIsOverLowersNothing() {
+        hal.currents = HIGH;
+        start("boot 1").lower(1, done::incrementAndGet);
+        assertThat(hal.currents).isEqualTo(HIGH);
+        assertThat(done.get()).isEqualTo(1);
+    }
+
+    @Test public void anAppThatDiedGivesItBackInTheSameBootAlone() {
+        hal.currents = HIGH;
+        JmgoDreamLight light = start("boot 1");
+        Screensaver.started("test");
+        light.lower(1, done::incrementAndGet);
+        start("boot 2");
+        assertThat(hal.currents).isEqualTo(LOW);
+        start("boot 1");
+        assertThat(hal.currents).isEqualTo(HIGH);
+    }
+
+    @Test public void aLightThatDidNotComeBackIsOwedStill() {
+        hal.currents = HIGH;
+        JmgoDreamLight light = start("boot 1");
+        Screensaver.started("test");
+        light.lower(1, done::incrementAndGet);
+        hal.dead = true;
+        light.giveBack();
+        hal.dead = false;
+        light.giveBack();
+        assertThat(hal.currents).isEqualTo(HIGH);
+    }
+}

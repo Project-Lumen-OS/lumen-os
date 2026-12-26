@@ -5,6 +5,7 @@ import android.content.Context;
 import android.view.KeyEvent;
 
 import org.lumen.menu.LampOff;
+import org.lumen.projector.dream.DreamSettings;
 import org.lumen.projector.home.HomeSearch;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.power.JmgoLampOff;
@@ -30,6 +31,8 @@ final class JmgoKeys implements KeyActions {
         if (ev.getAction() == KeyEvent.ACTION_DOWN) HomeSearch.open(c, !beganAsleep, "mic down");
         else HomeSearch.micUp(c);
     }
+
+    @Override public boolean screensaver(Context c) { return DreamSettings.isEnabled(c); }
 
     @Override public void appSlot(Context c, int slot) { AppSlots.launch(c, slot); }
 }

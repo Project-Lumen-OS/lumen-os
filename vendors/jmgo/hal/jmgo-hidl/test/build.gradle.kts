@@ -2,7 +2,7 @@
 // Host tests of the JMGO adapter on Gradle (docs/TESTING.md): ./gradlew :jmgo-hidl:check
 //   robolectricTest  JmgoMenuTest: the menu of every model with this adapter names the rows that the adapter serves, and Lumen Home hides the
 //                    tiles of the others; JmgoFeaturesTest: each row over a vendor that keeps what it is sent; FirstLightTest: the limit of the
-//                    light over a restart of the app; JmgoStartTest: the parts of the app, the display that goes off and on, the power key
+//                    light over a restart of the app; JmgoDreamLightTest: what a screensaver borrows of it; JmgoStartTest: the parts of the app, the display that goes off and on, the power key
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")

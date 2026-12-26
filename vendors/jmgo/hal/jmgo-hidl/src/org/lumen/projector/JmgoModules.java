@@ -4,6 +4,8 @@ package org.lumen.projector;
 import android.content.Context;
 
 import org.lumen.jmgo.power.DlpLight;
+import org.lumen.projector.dream.JmgoDreamLight;
+import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.host.CommonSteps;
 import org.lumen.projector.host.ModuleStep;
 import org.lumen.projector.host.ProjectorModules;
@@ -21,7 +23,7 @@ import java.util.List;
 
 /**
  * The parts of the projector app on the JMGO HIDL family: the shared ones that this stock has too (the overlay windows, the menu, the power
- * key with its menu and the sleep timer, the pairing of the remote, Lumen Core, what Android needs after a boot) and JMGO's own, the DLP light
+ * key with its menu and the sleep timer, the screensaver, the pairing of the remote, Lumen Core, what Android needs after a boot) and JMGO's own, the DLP light
  * of the stock's sleep and wake ({@link DlpLight}). A part that JMGO's stock has and Lumen does not drive yet is not here.
  */
 final class JmgoModules implements ProjectorModules {
@@ -36,6 +38,8 @@ final class JmgoModules implements ProjectorModules {
                 // a light that Turn off screen has off stays the user's over a restart of the app
                 ModuleStep.of("JmgoLampOff", () -> JmgoLampOff.get(app)),
                 ModuleStep.of("PowerActions", () -> PowerActions.install(app, new JmgoSleep())),
+                // after the power actions: what follows a screensaver is their sleep
+                ModuleStep.of("Screensaver", () -> Screensaver.install(app, JmgoDreamLight.of(app))),
                 ModuleStep.of("RemotePairing", () -> RemotePairing.install(app, new JmgoRemoteHost())),
                 CommonSteps.lumenCore(app));
     }

@@ -47,7 +47,7 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 ## A projector of another maker
 
 The smallest recipe is `include apps/LumenProjector/app.modules`, the adapter of the maker, and `feature overlay-host icon`. It gives an app that starts, takes keys and opens its menu. Then the
-adapter answers one interface after the other, and each answer is one more word behind `feature`. `devices/kd11cn/app/LumenProjector.layers` has gone four steps so far: `power-key`, `menu-requests`, `device-state` and `placement`. Nothing of `vendors/xgimi` is needed for it.
+adapter answers one interface after the other, and each answer is one more word behind `feature`. `devices/kd11cn/app/LumenProjector.layers` has gone five steps so far: `power-key`, `menu-requests`, `device-state`, `placement` and `screensaver`. Nothing of `vendors/xgimi` is needed for it.
 
 A part that only one adapter serves stays in the folder of that adapter. It moves here on the day a second one does.
 

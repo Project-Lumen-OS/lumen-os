@@ -7,7 +7,7 @@ include   apps/LumenProjector/app.modules
 module    jmgo-shark
 base      vendors/jmgo/hal/jmgo-hidl
 file      apps/LumenProjector/AndroidManifest.xml AndroidManifest.xml
-feature   overlay-host icon device-state menu-requests placement power-key
+feature   overlay-host icon device-state menu-requests placement power-key screensaver
 # the data of the model: its menu and the currents of its light levels
 menu      {device}/menu.json assets/lumen_menu/menu.json
 file      {device}/hal/light.tsv assets/lumen_jmgo/light.tsv

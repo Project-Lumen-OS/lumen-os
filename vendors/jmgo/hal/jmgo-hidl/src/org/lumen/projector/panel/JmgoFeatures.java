@@ -6,7 +6,6 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.jmgo.light.DlpBrightness;
-import org.lumen.jmgo.light.LightTable;
 import org.lumen.jmgo.picture.DlpFlip;
 import org.lumen.jmgo.power.DlpLight;
 import org.lumen.jmgo.shark.Shark;
@@ -17,13 +16,11 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.geometry.Placement;
-import org.lumen.projector.light.FirstLight;
+import org.lumen.projector.light.JmgoLight;
 import org.lumen.projector.power.JmgoLampOff;
 import org.lumen.projector.ui.ScreenReturnActivity;
 import org.lumen.system.FirstSetup;
 
-import java.io.InputStream;
-import java.nio.charset.StandardCharsets;
 import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
@@ -38,8 +35,6 @@ import java.util.function.Consumer;
  */
 public final class JmgoFeatures implements ProjectorFeatures {
     private static final String TAG = "LumenJmgoMenu";
-    /** The table of the model: devices/&lt;code&gt;/hal/light.tsv. */
-    private static final String LIGHT_TABLE = "lumen_jmgo/light.tsv";
     private static final Set<FeatureId> ROWS = Collections.unmodifiableSet(EnumSet.of(FeatureId.LAMP, FeatureId.LAMP_OFF, FeatureId.PROJECTION_MODE,
             FeatureId.PROJECTION_REAR, FeatureId.BLUETOOTH, FeatureId.NETWORK, FeatureId.MIRRORING, FeatureId.SETTINGS_SYSTEM));
     /** The put modes of {@link Placement} in the numbers of this vendor, and back: the two in the middle change places. */
@@ -51,23 +46,14 @@ public final class JmgoFeatures implements ProjectorFeatures {
     private final DlpBrightness light;
     private final DlpFlip flip;
 
-    public JmgoFeatures(Context app) { this(app, new SharkHidl(), table(app), DlpLight.get(app).thread(), r -> Ui.main().post(r)); }
+    public JmgoFeatures(Context app) { this(app, new SharkHidl(), JmgoLight.get(app), DlpLight.get(app).thread(), r -> Ui.main().post(r)); }
 
-    JmgoFeatures(Context app, Shark shark, LightTable table, Executor thread, Executor main) {
+    JmgoFeatures(Context app, Shark shark, DlpBrightness light, Executor thread, Executor main) {
         this.app = app;
         this.thread = thread;
         this.main = main;
-        light = table == null ? null : new DlpBrightness(shark, table, new FirstLight(app), SystemClock::sleep, m -> Log.i(TAG, m));
+        this.light = light;
         flip = new DlpFlip(shark, SystemClock::sleep, SystemClock::elapsedRealtime, m -> Log.i(TAG, m));
-    }
-
-    private static LightTable table(Context app) {
-        try (InputStream in = app.getAssets().open(LIGHT_TABLE)) {
-            return LightTable.parse(new String(in.readAllBytes(), StandardCharsets.UTF_8));
-        } catch (Exception e) {
-            Log.e(TAG, "no light level: " + e);
-            return null;
-        }
     }
 
     @Override public Set<FeatureId> implemented() { return ROWS; }
