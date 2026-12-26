@@ -53,7 +53,7 @@ final class FocusGuideTest {
             if (hint == null) continue;
             checked++;
             String remote = remotes.get(p.model());
-            assertWithMessage(x + " (" + p.model() + "): its remote is in focus_guide.tsv").that(remote).isNotNull();
+            assertWithMessage("%s: vendors/xgimi/remotes/focus_guide.tsv has no row \"model\" with the remote of %s", x, p.model()).that(remote).isNotNull();
             String want = token(rules, remote);
             assertWithMessage(x + ": focus.guide = " + want + " (remote " + remote + "), has " + hint).that(hint).isEqualTo(want);
         }

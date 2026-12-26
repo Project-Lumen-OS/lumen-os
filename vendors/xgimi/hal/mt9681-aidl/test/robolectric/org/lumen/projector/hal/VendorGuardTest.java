@@ -331,7 +331,7 @@ public final class VendorGuardTest {
                 });
             }
         });
-        assertThat(new TreeSet<>(wrong)).isEmpty();
+        assertWithMessage("calls behind a row of the menu that GmpfCall or the stock of the model does not let out").that(new TreeSet<>(wrong)).isEmpty();
         assertThat(firmwares).containsExactlyElementsIn(Stock.values());
         assertThat(rows.size()).isAtLeast(18);
     }

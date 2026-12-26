@@ -70,8 +70,7 @@ The policy of the images (`image-plan/policy`) refuses an image that has a file 
 
 ## 2b. The Google services add-on
 
-Implemented 2026-10-10 (only "Lumen OS без Google" is published, and the guide tells a user how
-to add Google services himself). The user downloads the official MindTheGapps Android 14 ATV arm64 zip, or lets Lumen
+No published image has Google services. The user downloads the official MindTheGapps Android 14 ATV arm64 zip, or lets Lumen
 OS Live download it. The install accepts it only when its sha256 has a block in `gapps_allow.txt`, builds an erofs image of
 exactly the listed files (each checked by sha256, owner root, 0755 / 0644, `system_file` on every inode, then `MANIFEST`) and
 writes it into the logical partition `lumen_gapps_addon_<slot>` (`vendors/xgimi/apps/live-installer`, `Google.java` and `Erofs.java`).

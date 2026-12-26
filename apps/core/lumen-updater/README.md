@@ -49,7 +49,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 | target spec | devices/g0082/apps/updater/target.spec | apps/updater/target.spec (neutral) | devices/g0058/apps/updater/target.spec | apps/updater/target.spec (neutral) |
 | manifest file | apps/updater | apps/updater | devices/g0058/apps/updater (system uid, RECOVERY) | apps/updater |
 | props | ro.lumen | ro.lumen | ro.lumen | ro.lumen |
-| wire id | z9x | ro.lumen.ota.device = hb | play6 | ro.lumen.ota.device = x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062), titanmax (H0063), and since an earlier change every RS model (RS30, RS 20, T10: devices/<code>/model.toml [ota] wire_id): the registry installer_id |
+| wire id | z9x | ro.lumen.ota.device = hb | play6 | ro.lumen.ota.device = x50 (G0111), x50max (G0100), titannoir (H0061), titanpro (H0062), titanmax (H0063), and every RS model (RS30, RS 20, T10: devices/<code>/model.toml [ota] wire_id): the registry installer_id |
 | versions | LEGACY | O1 | LEGACY | O1 (ro.lumen.version_code) |
 | channel | FIXED: z9x/update-public-nogms.json, beta z9x/update-public-beta.json | PAIR: z9x-hb/update-hb-nogms.json + update-hb-test.json | FIXED: play6/update-play6.json, no beta | PAIR: x50/update-x50-test.json (beta, what beta images read) + update-x50-nogms.json; never the installer's update-x50-beta.json |
 | install | UPDATE_ENGINE | UPDATE_ENGINE | RECOVERY | UPDATE_ENGINE |

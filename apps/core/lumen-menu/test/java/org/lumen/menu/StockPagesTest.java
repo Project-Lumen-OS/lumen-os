@@ -68,10 +68,10 @@ final class StockPagesTest {
         return of.get(node);
     }
 
-    /** The page of the profile as its layers give it, or null. */
     /** The trees are those of the settings of XGIMI. */
     static Collection<Model> xgimi() { return Model.by("xgimi"); }
 
+    /** The page of the profile as its layers give it, or null. */
     private static Map<?, ?> page(Model x, String section) {
         Object all = ((Map<?, ?>) MenuJson.parse(x.json)).get("sections");
         return all == null ? null : (Map<?, ?>) ((Map<?, ?>) all).get(section);
@@ -95,8 +95,8 @@ final class StockPagesTest {
         List<String> out = new ArrayList<>();
         Matcher m = TREE.matcher((String) page.get("stock"));
         while (m.find()) out.add(m.group(1));
-        assertWithMessage(x + ": the tree that \"%s\" names", page.get("stock")).that(out).isNotEmpty();
-        for (String tree : out) assertWithMessage(x + ": the nodes of the stock").that(known).containsKey(tree);
+        assertWithMessage("%s: \"stock\" of this page names no settings_tree_product_... of its own: %s", x, page.get("stock")).that(out).isNotEmpty();
+        for (String tree : out) assertWithMessage("%s: %sstock/ has no nodes of the tree %s", x, TEST, tree).that(known).containsKey(tree);
         return out;
     }
 
