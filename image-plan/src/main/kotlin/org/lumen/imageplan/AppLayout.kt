@@ -3,6 +3,7 @@ package org.lumen.imageplan
 
 import java.security.MessageDigest
 import java.util.HexFormat
+import org.lumen.models.Boundary
 
 internal fun digest(bytes: ByteArray): String = HexFormat.of().formatHex(
     MessageDigest.getInstance("SHA-256").digest(bytes)

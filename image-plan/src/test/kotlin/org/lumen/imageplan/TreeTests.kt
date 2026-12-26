@@ -5,6 +5,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.FileTime
 import java.nio.file.attribute.PosixFilePermissions
+import org.lumen.models.Beta
+import org.lumen.models.Boundary
 
 // Every case by name, apart from the code that runs it: one that is no longer reached is still declared here.
 private val modelCases = listOf("held-model", "unlisted-model", "absent-model")

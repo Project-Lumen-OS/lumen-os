@@ -5,7 +5,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.AppTree
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Content
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.Planner
@@ -32,6 +31,7 @@ import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReview
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootReview
+import org.lumen.models.Boundary
 
 // Neutral text only: no APK, image, real inventory or policy. The base file is never a file system.
 private const val OTHER = "etc/sysconfig/neutral.xml"

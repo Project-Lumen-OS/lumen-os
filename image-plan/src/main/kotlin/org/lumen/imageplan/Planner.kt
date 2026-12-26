@@ -4,6 +4,7 @@ package org.lumen.imageplan
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
+import org.lumen.models.Boundary
 
 internal enum class Action { need, listed, place, install, same, include }
 internal data class Rule(

@@ -4,13 +4,10 @@ package org.lumen.imageplan.packchain
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.Security
-import org.lumen.imageplan.taken
 import org.lumen.imageplan.AppProjection
 import org.lumen.imageplan.Bench
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.ImageVariant
 import org.lumen.imageplan.StandIns
-import org.lumen.imageplan.teachingModule
 import org.lumen.imageplan.createPrivateDirectory
 import org.lumen.imageplan.dirbind49.DirBindIssue
 import org.lumen.imageplan.dirbind49.DirBindRejected
@@ -24,11 +21,14 @@ import org.lumen.imageplan.packchain.PackRouteIssue.*
 import org.lumen.imageplan.projectionbind.ProjectionBindIssue
 import org.lumen.imageplan.projectionbind.ProjectionBindRejected
 import org.lumen.imageplan.receiptbind.ReceiptBindRefused
+import org.lumen.imageplan.taken
+import org.lumen.imageplan.teachingModule
 import org.lumen.imageplan.treebind.TreeBindIssue
 import org.lumen.imageplan.treebind.TreeBindRejected
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootIssue
 import org.lumen.imageplan.treebind.TreeBindRootRejected
+import org.lumen.models.Boundary
 
 // The complete route from published producers to a compared archive, in one JVM. One model of each recipe: most declare every
 // attribute of their apps, the others stop before the documents. The trees of all models are worked out by matrixStage from the real

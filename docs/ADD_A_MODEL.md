@@ -129,14 +129,13 @@ A word that neither the model nor a family of it says is never guessed. These ar
 
 | what is missing | who says it | the answer |
 |---|---|---|
-| `vendor_firmware`, or another word of `[device]` that every model has | `modelTables`, `guardRegistry` | `neither this file nor a family of it has [device] vendor_firmware` |
+| `vendor_firmware`, `kernel`, or another word of `[device]` that every model has | `modelTables` | `neither this file nor a family of it has [device] vendor_firmware` |
 | `[release]` | `modelTables` | `[release] has no decision` |
 | a word of `[capabilities]` | `modelTables` | `neither this file nor a family of it has [capabilities] hdmi_receiver` |
 | a line in `install` for a stock version | `modelTables` | `install: no line for CODE STOCK` |
-| `kernel` in `[device]` | `isolation` | `neither this file nor a family of it has [device] kernel` |
 | `uffd` in `[image]` | `matrixCheck` | `FACT <code> layer/models.tsv no uffd` |
 | `projector` in `[image]` | every task that reads the packages | `registry.toml names no projector for <code>` |
-| the interface in `families` of `vendor.conf` | `guardRegistry` | `hal_family 'x' is not one of the families= of vendors/<maker>/vendor.conf` |
+| the interface in `families` of `vendor.conf` | `modelTables` | `[device] hal_family is one of the families in vendors/<maker>/vendor.conf, not x` |
 | a file that the recipe names, such as `<code>_model_prop.txt` | `matrixCheck` | `INPUT_UNKNOWN <code>`, the table, its line and the path |
 | `certs/platform.x509.pem` | `modelTables` | `[image] word.PCERT has {platform_cert}, and <code> has no such word` |
 | `certs/ota.x509.pem` or `certs/ota_next.x509.pem` of a model with updates | `modelFiles`, a part of `image` | `no certificate devices/<code>/certs/ota_next.x509.pem` |
@@ -213,7 +212,7 @@ For a projector whose hardware nobody here can speak to yet, of a new maker or a
 Nothing below `vendors/xgimi` is needed, and nothing there may be taken into the app of another maker: if two makers need a class, it moves to `apps/LumenProjector/parts` or `apps/core`.
 
 **1. Say who the maker is.** `vendors/<maker>/vendor.conf` has `name`, `model_prop` (the property with the model code) and `families` (the names of its interfaces). `live.conf` says to the app Lumen OS Live how it finds out the
-model and the stock version and how it gets root, and `trial.sh.in` is the start from a computer. Both formats are explained at the head of the files of XGIMI. Without the first one `guardRegistry` says `vendor <maker> has no vendors/<maker>/vendor.conf`,
+model and the stock version and how it gets root, and `trial.sh.in` is the start from a computer. Both formats are explained at the head of the files of XGIMI. Without the first one `modelTables` says `[device] vendor is <maker>, and there is no vendors/<maker>/vendor.conf with its families`,
 without `trial.sh.in` the kit of a release stops with `the start of a trial on the stock system of this vendor`.
 
 **2. Write down the calls.** `vendors/<maker>/hal-tables/<table>` has one row for each call that Lumen may send: its number, its arguments, and the class of the stock that sends it. Name the firmware that you have read. A number belongs to this firmware alone until somebody has compared it
@@ -247,7 +246,7 @@ whose part is not in the app, and a part whose rows no menu shows.
 7. **The power key of a remote and the one on the projector are two keys.** Give the first the label `STB_POWER WAKE` for Lumen's power menu, and leave the second `POWER`, so that the projector can be switched off without the app.
 
 **5. Give the build of the app its name.** `projector` in `[image]` says which build of the projector app a model has. All models with one word have the same classes and differ only in their tables. A new word is a line in `image-plan/src/main/kotlin/org/lumen/imageplan/ProjectorCase.kt`, with the interface that this build
-speaks. `hal_transport` in `[device]` is `hidl` or `aidl`, and a third way is a word in `ENUMS` of `tools/devices/devices.py`. Without the line `reviewedReport` says `unknown Projector build`, and with the word of another interface `Projector build for another vendor interface`. The recipe is `app/LumenProjector.layers` in the folder of the model or of its family.
+speaks. `hal_transport` in `[device]` is `hidl` or `aidl`, and a third way is a word of `Transport` in `Model.kt` of `tools/models`. Without the line `reviewedReport` says `unknown Projector build`, and with the word of another interface `Projector build for another vendor interface`. The recipe is `app/LumenProjector.layers` in the folder of the model or of its family.
 
 **6. Give models with one interface their optional parts.** Not before the second model has less or more than the first. There are two ways, and the first is the better one:
 

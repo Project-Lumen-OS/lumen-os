@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.modelrules
 
-import org.lumen.imageplan.profile.ModelTree
+import org.lumen.models.Models
 
 // Two projectors of a made-up vendor. The first one can be installed for good and its stock has been read, the second one is only started live. Every case plants one fault into sound
 // files and wants it named, and nothing else.
@@ -28,7 +28,7 @@ private val profile = """
     models = 'O0001'
     vendor = 'v'
     vendor_firmware = 'v1.0.1 v1.0.2'
-    install_flow = 'over-usb'
+    install_flow = 'live-install'
     apps = 'LumenHome LumenMiracast LumenWifiP2pOverlay'
     product = 'Product_one'
     phone_remote = '205 v2.5'
@@ -138,8 +138,8 @@ private class Fake(private val hash: String? = HASH, private val rainbow: Boolea
 private fun faults(change: Map<String, String?>, firmware: AppFirmware): List<String> {
     val files = (sound + change).filterValues { it != null }.mapValues { it.value!! }
     val list = { folder: String -> files.keys.filter { it.startsWith("$folder/") }.map { it.removePrefix("$folder/").substringBefore('/') }.distinct() }
-    val rules = ModelRules(ModelTree(files::get).models(listOf("o0001", "t0002")), files::get, list, firmware)
-    return try { rules.faults() } catch (refused: RuleBroken) { listOf(refused.message!!) }
+    val rules = ModelRules(Models(listOf("o0001", "t0002"), files::get), files::get, list, firmware)
+    return try { rules.faults() } catch (refused: IllegalArgumentException) { listOf(refused.message!!) }
 }
 
 /** With this [change] every one of the [problems] is named, and nothing else. */

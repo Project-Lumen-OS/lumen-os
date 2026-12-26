@@ -4,11 +4,11 @@ package org.lumen.ci.pool
 import java.nio.file.Path
 import java.time.Instant
 import org.lumen.imageplan.AppLayout
-import org.lumen.imageplan.Boundary
-import org.lumen.imageplan.Decision
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Target
+import org.lumen.models.Boundary
+import org.lumen.models.Decision
 
 private val start = Instant.parse("2026-01-01T00:00:00Z")
 private const val x64 = "g0082"

@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.profile
 
-import org.lumen.imageplan.PyText
+import org.lumen.models.Model
+import org.lumen.models.ModelRefused
+import org.lumen.models.words
 
 /** [text] of a class in Java with each one of [blocks] in the place of a line `#`. */
 internal fun javaSource(text: String, vararg blocks: List<String>): String = "// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0\n// ${AppTables.NOTE}\n" +
@@ -14,23 +16,16 @@ internal fun javaItems(items: List<String>): List<String> = items.mapIndexed { i
  * What the apps and the two programs of the statistics have to know about every model, because they meet a projector that tells them its model code alone. They have no
  * checkout to look into, so each one carries its table. [read] gives a file of the checkout.
  */
-internal class AppTables(private val models: List<TreeModel>, private val menus: ModelMenus, private val read: (String) -> String?) {
-    /** The names that units and servers have used since before a folder had the name of its model code. They are never changed. */
-    private val oldNames: Map<String, String> = read(ALIASES).orEmpty().lines().filter { it.isNotBlank() && !it.startsWith("#") }.associate { line -> line.split('\t').let { it[1] to it[0] } }
-    private fun known(model: TreeModel): String = oldNames[model.id] ?: model.id
+internal class AppTables(private val models: List<Model>, private val menus: ModelMenus, private val read: (String) -> String?) {
     /** Each code with its model. A code that two models had would get the wrong name from one of them. */
-    private val codes: List<Pair<String, TreeModel>> = models.flatMap { model -> model.codes.map { it to model } }.sortedBy { it.first }.also { all ->
-        all.groupBy { it.first }.values.firstOrNull { it.size > 1 }?.let { (first, second) -> throw TreeRefused(second.second.own.file, "the code ${first.first} belongs to ${first.second.id} too") }
+    private val codes: List<Pair<String, Model>> = models.flatMap { model -> model.codes.map { it to model } }.sortedBy { it.first }.also { all ->
+        all.groupBy { it.first }.values.firstOrNull { it.size > 1 }?.let { (first, second) -> throw ModelRefused(second.second.own.file, "the code ${first.first} belongs to ${first.second.id} too") }
     }
 
-    private fun name(model: TreeModel) = model.need(TreeModel.DEVICE, "name")
-    /** What the stock says as Build.DEVICE. Several models of one build say the same. */
-    private fun device(model: TreeModel) = model[TreeModel.DEVICE, "family"] ?: model.id
 
     /** `XGIMI Z9X HB (G0130, G0148), XGIMI Z9X Flagship (G0118)`, with [of] for some codes of the model alone. */
-    private fun label(model: TreeModel, of: List<String> = model.codes): String {
-        val own = model.byCode(NAMES)
-        return of.groupBy { own[it] ?: name(model) }.entries.joinToString(", ") { (name, codes) -> "$name (${codes.joinToString(", ")})" }
+    private fun label(model: Model, of: List<String> = model.codes): String {
+        return of.groupBy(model::editionName).entries.joinToString(", ") { (name, codes) -> "$name (${codes.joinToString(", ")})" }
     }
 
     /** The name of a projector in the statistics. */
@@ -49,9 +44,9 @@ internal class AppTables(private val models: List<TreeModel>, private val menus:
                 }
             }
         }
-    """, codes.map { (code, model) -> "case \"$code\": return \"${known(model)}\";" })
+    """, codes.map { (code, model) -> "case \"$code\": return \"${model.knownAs}\";" })
 
-    /** What the stock phone remote of a model told the phone, `phone_remote` in [TreeModel.DEVICE]. */
+    /** What the stock phone remote of a model told the phone, `phone_remote` in [Model.DEVICE]. */
     fun phoneRemotes(): String = javaSource("""
         package org.lumen.xgimi.phone;
 
@@ -80,24 +75,24 @@ internal class AppTables(private val models: List<TreeModel>, private val menus:
                 }
             }
         }
-    """, codes.mapNotNull { (code, model) -> remote(model, code)?.let { (version, name) -> "case \"$code\": return new VcontrolModels(\"${device(model)}\", $version, \"$name\", ${autofocus(model)});" } })
+    """, codes.mapNotNull { (code, model) -> remote(model, code)?.let { (version, name) -> "case \"$code\": return new VcontrolModels(\"${model.deviceName}\", $version, \"$name\", ${autofocus(model)});" } })
 
     /** The version code and the version name for [code]: the first two words, or `CODE:code:name` behind them. */
-    private fun remote(model: TreeModel, code: String): Pair<String, String>? {
-        val words = PyText.words(model[TreeModel.DEVICE, REMOTE] ?: return null)
-        val rows = listOf(words.take(2)) + words.drop(2).map { it.split(':') }.onEach { row -> if (row.size != 3 || row[0] !in model.codes) wrongRemote(model, row.joinToString(":")) }.map { it.drop(1) }
-        for (row in rows) if (row.size != 2 || !PyText.isDigits(row[0]) || !row[1].startsWith("v")) wrongRemote(model, row.joinToString(" "))
-        val own = words.drop(2).indexOfFirst { it.startsWith("$code:") }
+    private fun remote(model: Model, code: String): Pair<String, String>? {
+        val all = words(model[Model.DEVICE, REMOTE] ?: return null)
+        val rows = listOf(all.take(2)) + all.drop(2).map { it.split(':') }.onEach { row -> if (row.size != 3 || row[0] !in model.codes) wrongRemote(model, row.joinToString(":")) }.map { it.drop(1) }
+        for (row in rows) if (row.size != 2 || row[0].toUIntOrNull() == null || !row[1].startsWith("v")) wrongRemote(model, row.joinToString(" "))
+        val own = all.drop(2).indexOfFirst { it.startsWith("$code:") }
         return rows[own + 1].let { it[0] to it[1] }
     }
 
-    private fun wrongRemote(model: TreeModel, what: String): Nothing = throw TreeRefused(checkNotNull(model.origin(TreeModel.DEVICE, REMOTE)), "[${TreeModel.DEVICE}] $REMOTE: \"$what\" is no version code and version name")
+    private fun wrongRemote(model: Model, what: String): Nothing = model.refuse(Model.DEVICE, REMOTE, "has \"$what\", which is no version code and version name")
 
-    private fun autofocus(model: TreeModel): Boolean = "focus.af_now" in menus.of(model)?.on.orEmpty()
+    private fun autofocus(model: Model): Boolean = "focus.af_now" in menus.of(model)?.on.orEmpty()
 
     /** Which quality of screen mirroring the casting screen offers. */
     fun casting(): String = "# model\tcodename\tabi\tmirror_4k. $NOTE\n" + codes.mapNotNull { (code, model) ->
-        model[CAST, "mirror_4k"]?.let { listOf(code, known(model), model.need(TreeModel.DEVICE, "abi"), it).joinToString("\t") + "\n" }
+        model[Model.CAST, "mirror_4k"]?.let { listOf(code, model.knownAs, model.device("abi"), it).joinToString("\t") + "\n" }
     }.joinToString("")
 
     /**
@@ -105,7 +100,7 @@ internal class AppTables(private val models: List<TreeModel>, private val menus:
      * chip that reads its part number. So it comes from a published fact, which stands beside the key in the file of the model.
      */
     fun controllers(): String = "# The DLP controller of each model code, read by DlpParts of lumen-about.\n# $NOTE\n" + codes.mapNotNull { (code, model) ->
-        model[TreeModel.DEVICE, "dlp_controller"]?.let { "$code\t$it\n" }
+        model[Model.DEVICE, "dlp_controller"]?.let { "$code\t$it\n" }
     }.joinToString("")
 
     /**
@@ -128,21 +123,21 @@ internal class AppTables(private val models: List<TreeModel>, private val menus:
                 );
             }
         }
-    """, codes.mapNotNull { (code, model) -> model[TreeModel.DEVICE, GMPF_HASH]?.let { rule ->
-        if (!ruleName.matches(rule)) throw TreeRefused(checkNotNull(model.origin(TreeModel.DEVICE, GMPF_HASH)), "[${TreeModel.DEVICE}] $GMPF_HASH: $rule is no name of a rule")
-        "new GmpfModel(\"${model.id}\", \"$code\", GmpfHash.${rule.uppercase().replace('-', '_')}_RULE, \"${model[TreeModel.DEVICE, DETECTOR].orEmpty()}\")"
+    """, codes.mapNotNull { (code, model) -> model[Model.DEVICE, GMPF_HASH]?.let { rule ->
+        if (!ruleName.matches(rule)) model.refuse(Model.DEVICE, GMPF_HASH, "has $rule, which is no name of a rule")
+        "new GmpfModel(\"${model.id}\", \"$code\", GmpfHash.${rule.uppercase().replace('-', '_')}_RULE, \"${model[Model.DEVICE, DETECTOR].orEmpty()}\")"
     } }.let(::javaItems))
 
     /** What the server of the statistics knows about the models: device names of the stock with their models, and what a page shows. */
     fun server(): String {
-        val families = codes.groupBy({ device(it.second) }) { (code, model) -> code to known(model) }.mapValues { it.value.toMap() }
-        val labels = models.associate { it.id to label(it) } + codes.associate { (code, model) -> code.lowercase() to label(model, listOf(code)) } + models.associate { known(it) to label(it) }
-        return "FAMILIES = ${python(families)}\nNAMES = ${python(models.associate { known(it) to name(it) })}\nLABELS = ${python(labels)}\n"
+        val families = codes.groupBy({ it.second.deviceName }) { (code, model) -> code to model.knownAs }.mapValues { it.value.toMap() }
+        val labels = models.associate { it.id to label(it) } + codes.associate { (code, model) -> code.lowercase() to label(model, listOf(code)) } + models.associate { it.knownAs to label(it) }
+        return "FAMILIES = ${python(families)}\nNAMES = ${python(models.associate { it.knownAs to it.name })}\nLABELS = ${python(labels)}\n"
     }
 
     /** What the tag of a release begins with, for the counter of the downloads. The longest one comes first, since one can begin like another. */
     fun downloads(): String {
-        val tags = models.flatMap { model -> (listOfNotNull(model[CATALOG, "tag"]) + PyText.words(model[CATALOG, "tags_before"].orEmpty())).map { it.substringBefore("-{version}") to known(model) } }
+        val tags = models.flatMap { model -> (listOfNotNull(model[Model.CATALOG, "tag"]) + words(model[Model.CATALOG, "tags_before"].orEmpty())).map { it.substringBefore("-{version}") to model.knownAs } }
         val all = (tags + formerTags).distinct().sortedWith(compareBy({ -it.first.length }, { it.first }, { it.second }))
         return "DEVICES = [${all.joinToString { (tag, model) -> "(\"$tag\", \"$model\")" }}]\n"
     }
@@ -155,9 +150,9 @@ internal class AppTables(private val models: List<TreeModel>, private val menus:
 
     /** The file [name] with [block] between its two marks. */
     private fun within(name: String, block: String): String {
-        val now = read(name) ?: throw TreeRefused(name, "is not there")
+        val now = read(name) ?: throw ModelRefused(name, "is not there")
         val (from, to) = now.indexOf(BEGIN) to now.indexOf(END)
-        if (from < 0 || to < from) throw TreeRefused(name, "has no lines \"${BEGIN.trim()}\" and \"${END.trim()}\"")
+        if (from < 0 || to < from) throw ModelRefused(name, "has no lines \"${BEGIN.trim()}\" and \"${END.trim()}\"")
         return now.take(from + BEGIN.length) + block + now.drop(to)
     }
 
@@ -172,16 +167,11 @@ internal class AppTables(private val models: List<TreeModel>, private val menus:
         DOWNLOADS to within(DOWNLOADS, downloads()))
 
     companion object {
-        private const val ALIASES = "devices/ALIASES.tsv"
         private const val REMOTE = "phone_remote"
         const val GMPF_HASH = "gmpf_hash"
         /** The service of the vendor that looks for a person in front of the projector, if it has one of its own. */
         private const val DETECTOR = "person_detector"
         private val ruleName = Regex("[a-z0-9]+(-[a-z0-9]+)*")
-        /** The own names of some codes of a model. */
-        const val NAMES = "model_names"
-        private const val CAST = "cast"
-        private const val CATALOG = "catalog"
         const val SERVER = "tools/stats/server/lumen_stats.py"
         const val DOWNLOADS = "tools/stats/github_downloads.py"
         const val NOTE = "Made of the files model.toml by ${ModelTables.WRITER}. Do not edit it."

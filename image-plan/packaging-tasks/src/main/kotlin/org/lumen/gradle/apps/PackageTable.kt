@@ -2,8 +2,8 @@
 package org.lumen.gradle.apps
 
 import org.gradle.api.GradleException
-import org.lumen.imageplan.Toml
-import org.lumen.imageplan.TomlValue
+import org.lumen.models.Toml
+import org.lumen.models.TomlValue
 
 /** The Projector is the one app whose packages differ only in their data for many models. */
 private const val PROJECTOR = "LumenProjector"

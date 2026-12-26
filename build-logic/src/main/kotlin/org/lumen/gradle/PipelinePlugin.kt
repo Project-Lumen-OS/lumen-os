@@ -17,13 +17,9 @@ class PipelinePlugin : Plugin<Project> {
         p.pluginManager.apply(BasePlugin::class.java)
         val out = p.outputs()
 
-        task(p, "models", "the model codes and the names users see (tools/devices/devices.py names)",
-            listOf("python3", "-B", "tools/devices/devices.py", "names")).configure { group = "help" }
-
         // the tree guards: every check that reads the tree, not classes, and runs without private inputs
         val guards = mutableListOf<TaskProvider<LumenTask>>()
         guard(p, guards, "guardTheme", "tools/theme/check_theme.py")
-        guard(p, guards, "guardRegistry", "tools/devices/devices.py", "validate")
         // no script deletes below a temporary folder that it never checked
         guard(p, guards, "guardTmpGlobs", "tools/gradle/tmp_glob_check.py")
         // no committed file that a program makes of a table is behind its table
@@ -35,9 +31,8 @@ class PipelinePlugin : Plugin<Project> {
         }
         p.tasks.register("guardGenerated") {
             group = "verification"
-            description = "Every committed file that a program makes is what the program makes now: the theme, the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings."
+            description = "Every committed file that a program makes is what the program makes now: the theme, the icons, the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings."
             dependsOn(files)
-            if (p.findProject(":generate") != null) dependsOn(":generate:guardGenerated")
         }
         val allGuards = p.tasks.register("guards") {
             group = "verification"
@@ -57,7 +52,7 @@ class PipelinePlugin : Plugin<Project> {
                 // every text that people read is there in every language, once, and written like the others, and every file that a document or a program names is there (kt texts check)
                 ":kt:guardTexts")
             if (p.findProject(":image-plan") != null) dependsOn(
-                // the tables about every model are those that the files model.toml give
+                // what the models say holds together, and the tables about them are those that their files give
                 ":image-plan:modelTables",
                 // a plan forgets nothing, and a menu shows what the stock of the model has (ModelRules.kt)
                 ":image-plan:modelRules")
@@ -104,6 +99,15 @@ class PipelinePlugin : Plugin<Project> {
         /** The programs that make files which are committed, with the word that only compares. Each one says how it writes them. The tables about the models are a task of image-plan. */
         private val generated = linkedMapOf(
             "Theme" to listOf("tools/theme/gen_theme.py", "--check"),
+            "Icons" to listOf("tools/icons/gen_icons.py", "check", "--offline"),
+            "ReportIcons" to listOf("apps/core/lumen-report/tools/report_icons.py", "check"),
+            "MenuIcons" to listOf("apps/core/lumen-menu/tools/qpd_icons.py", "--check"),
+            "GameIcons" to listOf("apps/core/lumen-gamemenu/tools/gm_icons.py", "--check"),
+            "HomeIcons" to listOf("apps/home/tools/gen_icons.py", "--check"),
+            "Brand" to listOf("tools/brand/gen_drawables.py", "--check"),
+            "Remotes" to listOf("tools/remotes/gen_catalog.py", "--check"),
+            "HalCodes" to listOf("vendors/xgimi/tools/hal/gen_codes.py", "--check"),
+            "Keyboard" to listOf("apps/keyboard/tools/gen_layouts.py", "check"),
             "Cec" to listOf("tools/devices/cec_defaults.py", "check"),
         )
 

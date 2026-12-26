@@ -14,7 +14,7 @@
 | `release/`, `tools/release/`, `tools/sign/` | what follows an image: signature, update package, publication ([RELEASE.md](RELEASE.md)) |
 | `installer/` | the installer for a computer. Only the Play 6 needs it |
 | `keys/public/` | public certificates. There is no private key here but the test key that Android itself publishes |
-| `tools/` | generators and checks. `tools/container` is the environment of the build, `tools/suites.tsv` the list of all tests that are scripts |
+| `tools/` | generators and checks. `tools/models` reads what a model is, for all of them. `tools/container` is the environment of the build, `tools/suites.tsv` the list of all tests that are scripts |
 | `docs/` | these guides, and the guides for people who only use Lumen OS (`docs/install`, `docs/guide`) |
 
 In the root: `inputs.lock` lists the files that Git cannot hold, `android-sdk.lock` and `android-tools.lock` the parts of the Android SDK, `gradle/libs.versions.toml` the libraries of the tests.

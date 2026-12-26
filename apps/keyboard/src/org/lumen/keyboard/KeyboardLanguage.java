@@ -7,7 +7,7 @@ import java.util.Locale;
  * The languages Lumen Keyboard types, in the order the language key walks them and the languages screen lists
  * them. One subtype each in res/xml/method.xml (same locale and id, test/run.sh checks it) and one page in
  * res/xml (LATIN keeps the AOSP page of the system language, the others are lumen_[tag].xml of
- * ./gradlew generateKeyboard). A language without a page here is never offered.
+ * tools/gen_layouts.py). A language without a page here is never offered.
  */
 public enum KeyboardLanguage {
     LATIN("en", "en_US", 0x4c4b0001, true),

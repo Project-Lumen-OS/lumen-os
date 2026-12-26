@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.ci.pool
 
-import org.lumen.imageplan.Beta
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Target
+import org.lumen.models.Beta
+import org.lumen.models.Boundary
 
 /** Only computes a preview. No I/O, runner contact, commands, leases, or retry decisions. */
 class PoolPlanner(private val planner: Planner) {

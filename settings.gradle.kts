@@ -87,11 +87,13 @@ for ((name, test) in found) {
     project(":$name").projectDir = test
 }
 
-// the Kotlin projects of our own tools, each named after its folder: the command line :kt, the makers of the committed files :generate
-for (name in listOf("generate", "kt")) if (file("tools/$name/build.gradle.kts").isFile) {
-    include(":$name")
-    project(":$name").projectDir = file("tools/$name")
-}
+// The Kotlin projects around the images: the command line kt, the reader of the models, the generators of committed files, the steps of a release, the program of the computer
+// with the keys, and the harness for the tests of a shell program. The test of one module in a copy of the tree has none of them.
+for ((name, folder) in listOf("kt" to "tools/kt", "models" to "tools/models", "generate" to "tools/generate", "release" to "release", "signer" to "tools/sign", "shell-testkit" to "tools/shell-testkit"))
+    if (file("$folder/build.gradle.kts").isFile) {
+        include(":$name")
+        project(":$name").projectDir = file(folder)
+    }
 
 // the root project's own outputs (configuration cache and problem reports) next to the modules', not in build/
 gradle.rootProject {

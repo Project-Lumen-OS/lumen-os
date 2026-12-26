@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.modelrules
 
-import org.lumen.imageplan.profile.TreeModel
 import org.lumen.imageplan.systemlayer.LayerEditKeys
 import org.lumen.imageplan.systemlayer.LayerEditResume
 import org.lumen.imageplan.systemlayer.LayerEdits
+import org.lumen.models.Model
+import org.lumen.models.PlanFile
 
 /**
  * What the buttons of the remotes do in an image, by its key layouts as the build leaves them. A line of a layout has the label of the stock in its note, `# XGIMI: MENU`. How a
@@ -19,10 +20,10 @@ import org.lumen.imageplan.systemlayer.LayerEdits
 internal class KeyRules(private val files: RuleFiles) {
     private class Key(val name: String, val wakes: Boolean, val label: String?)
 
-    fun faults(model: TreeModel, plan: PlanFile): List<String> {
-        val remotes = "vendors/${model.need(TreeModel.DEVICE, "vendor")}/remotes/remotes.tsv".takeIf { files.text(it) != null }?.let(files::rows) ?: return emptyList()
+    fun faults(model: Model, plan: PlanFile): List<String> {
+        val remotes = "vendors/${model.vendor}/remotes/remotes.tsv".takeIf { files.text(it) != null }?.let(files::rows) ?: return emptyList()
         val layouts = finished(plan).mapValues { (_, text) -> keys(text) }
-        val sleeps = short.find(files.nearest(model, FRAMEWORK)?.let(files::need).orEmpty())?.groupValues?.get(1) == "1"
+        val sleeps = short.find(model.file(FRAMEWORK)?.let(files::need).orEmpty())?.groupValues?.get(1) == "1"
         val head = remotes.first()
         val own = remotes.drop(1).filter { it[head.indexOf("lumen_kl")] == "1" }.associate { row -> "Vendor_${row[head.indexOf("vid_pid")].replace(":", "_Product_")}.kl" to row[head.indexOf("kind")] }
         val lost = own.keys.filter { it !in layouts }.map { "no key layout $it, so the buttons of that remote are lost" }

@@ -4,6 +4,10 @@ package org.lumen.imageplan
 import java.nio.file.Files
 import java.nio.file.Path
 import org.lumen.imageplan.imageanswers.RecordVersion
+import org.lumen.models.Beta
+import org.lumen.models.Boundary
+import org.lumen.models.Decision
+import org.lumen.models.Verdict
 
 internal fun Planner.liveChecks() {
     val models = registry.profiles.values

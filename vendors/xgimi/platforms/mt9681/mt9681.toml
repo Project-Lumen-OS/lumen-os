@@ -3,7 +3,6 @@ extends = 'vendors/xgimi'
 [device]
 # What every MT9681 model shares: the X50, TITAN, RS30, MIRA and AURA lines
 family = 'horse_popular'
-status = 'supported'
 platform = 'mt5877'
 hardware = 'mt9681'
 vendor_sdk = '34'

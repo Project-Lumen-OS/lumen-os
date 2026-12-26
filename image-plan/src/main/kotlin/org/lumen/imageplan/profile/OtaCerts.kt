@@ -5,16 +5,11 @@ import java.io.ByteArrayOutputStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder.LITTLE_ENDIAN
 import java.util.zip.CRC32
-import org.lumen.imageplan.PyText
 
 /**
- * The otacerts.zip of a system image: the certificates whose updates the system takes. They are public and lie in the repository, and `certs` of a model names its own (in the
- * table installer, or in catalog for a model that the installer does not know). Two files with the same certificates have the same bytes: no compression, one fixed time.
+ * The otacerts.zip of a system image: the certificates whose updates the system takes, [org.lumen.models.Model.certificates]. Two files with the same certificates have the same bytes: no compression, one fixed time.
  */
 internal object OtaCerts {
-    /** The names of the certificates of [model], none for one that has no keys of its own yet. */
-    fun of(model: TreeModel): List<String> = PyText.words(listOf("installer", "catalog").firstNotNullOfOrNull { model[it, "certs"] }.orEmpty())
-
     /** A file with the [certificates], which are texts by the names of their files. */
     fun zip(certificates: List<Pair<String, String>>): ByteArray = stored(certificates.map { (name, text) ->
         require("PRIVATE KEY" !in text) { "$name has a private key, only a certificate belongs here" }

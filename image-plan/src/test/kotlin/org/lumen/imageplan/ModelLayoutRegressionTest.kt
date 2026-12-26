@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan
 
+import org.lumen.models.Beta
+import org.lumen.models.Boundary
+
 private data class LayoutAbi(
     val model: String, val system: String, val primary: String, val boundary: Boundary
 )

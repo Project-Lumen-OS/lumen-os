@@ -11,8 +11,8 @@ import java.nio.file.StandardOpenOption.READ
 import java.nio.file.attribute.BasicFileAttributes
 import java.security.MessageDigest
 import java.util.HexFormat
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Registry
+import org.lumen.models.Boundary
 
 /** An in-memory row from an independently checked source of truth, never supplied by the image. */
 data class ReviewedSystemBase(

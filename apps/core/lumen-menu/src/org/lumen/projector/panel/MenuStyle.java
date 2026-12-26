@@ -101,7 +101,7 @@ final class MenuStyle {
 
 
     /**
-     * An animated tile icon (an AnimatedVectorDrawable). At rest it draws the vector's own
+     * An animated tile icon (AnimatedVectorDrawable from tools/qpd_icons.py). At rest it draws the vector's own
      * values, which are the icon at rest; focus plays the animation. AnimatedVectorDrawable.reset() would
      * leave it on the animation's FIRST frame (the picture circles collapsed, draw-on waves hidden), so rest() swaps
      * in a fresh, never started copy instead.

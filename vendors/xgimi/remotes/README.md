@@ -1,12 +1,12 @@
 # Remote table
 
 `remotes.tsv` lists every XGIMI remote and remote-like input device found in the stock dumps.
-The columns are described in the file header. `./gradlew generateRemotes`
+The columns are described in the file header. `tools/remotes/gen_catalog.py`
 turns it into `apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java`; `./gradlew :image-plan:modelRules`
 asks that every image has a Lumen key layout for each row with `lumen_kl=1`, and what its power buttons and its gear do.
 
 "Remote buttons" (apps/core/lumen-remote README) reads three more tables here, also turned into Java by
-the same task (`org/lumen/remote/keys/KeyTable.java`): `keys.tsv` (the shortcut keys of each remote, what stock does with them and
+`gen_catalog.py` (`org/lumen/remote/keys/KeyTable.java`): `keys.tsv` (the shortcut keys of each remote, what stock does with them and
 whether a user may give them an app or action), `fixed_keys.tsv` (keys never changed: arrows, OK, Home, Back, the
 gear, the microphone, the focus key, power, volume) and `key_actions.tsv` (projector actions a key can do: the stock
 custom-key functions Lumen has, each with its icon). Stock evidence: `xgimi_action_config.xml` (`custom_key_v2`),

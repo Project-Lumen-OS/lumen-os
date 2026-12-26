@@ -4,8 +4,7 @@
 //   lumen.pipeline                                   the root build: every task of group lumen
 //   lumen.inputs                                     files from outside, doctor, SDK, own base (docs/ENVIRONMENT.md)
 //   lumen.release                                    the steps of a release behind the signed images (docs/RELEASE.md)
-//   lumen.kotlin                                     a Kotlin project of our own tools (tools/generate)
-//   lumen.kotlin-cli                                 the same with a command line (tools/kt)
+//   lumen.kotlin, lumen.kotlin-cli                   a project in Kotlin (tools/models), and one that is a program (tools/kt)
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {

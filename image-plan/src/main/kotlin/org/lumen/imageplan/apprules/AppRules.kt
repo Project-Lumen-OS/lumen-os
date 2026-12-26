@@ -6,8 +6,8 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.lumen.imageplan.appsource.AppManifest
 import org.lumen.imageplan.profile.Capability
-import org.lumen.imageplan.profile.ModelTree
-import org.lumen.imageplan.profile.TreeModel
+import org.lumen.models.Model
+import org.lumen.models.Models
 
 /**
  * What has to hold for the sources of the apps before a package is made of them. Each question has a class of its own:
@@ -24,13 +24,12 @@ import org.lumen.imageplan.profile.TreeModel
  */
 internal class AppRules(private val root: Path, private val trees: List<AppTree>, private val every: Boolean) {
     private val texts = HashMap<String, String?>()
-    private fun text(name: String): String? = texts.getOrPut(name) { ModelTree.reader(root)(name) }
+    private fun text(name: String): String? = texts.getOrPut(name) { Models.reader(root)(name) }
     private fun table(name: String) = Table(name, text(name) ?: throw RuleRefused("$name: no such file"))
     private fun folder(name: String): List<String> = root.resolve(name).let { folder -> if (Files.isDirectory(folder, NOFOLLOW_LINKS)) Files.list(folder).use { all -> all.map { "$name/${it.fileName}" }.toList() }.sorted() else emptyList() }
 
-    private val models = ModelTree(::text)
-    private val known = HashMap<String, TreeModel>()
-    private fun model(id: String) = known.getOrPut(id) { models.model(id) }
+    private val models = Models(Models.folders(root), ::text)
+    private fun model(id: String) = models.model(id)
 
     /** Everything that is wrong, one line for each problem. */
     fun faults(): List<String> = listOf<() -> List<String>>({ HalCalls(trees, ::model, ::table).faults(every) }, ::keys, { Components(trees).faults() }, { trees.flatMap { ModuleTables(it).faults() } }, { PowerMenu(trees).faults(every) }, { ImageHelpers(trees, ::model, ::text).faults() }).flatMap { question ->
@@ -44,7 +43,7 @@ internal class AppRules(private val root: Path, private val trees: List<AppTree>
         val projectors = trees.filter { it.app == PROJECTOR }
         for (vendor in folder("vendors").map { it.substringAfterLast('/') }.filter { text("vendors/$it/remotes/keys.tsv") != null }) {
             val remotes = RemoteKeys(vendor) { name -> text(name)?.let { Table(name, it) } }
-            fun ours(id: String) = model(id)[TreeModel.DEVICE, "vendor"] == vendor
+            fun ours(id: String) = model(id)[Model.DEVICE, "vendor"] == vendor
             problems += remotes.layouts()
             val shared = folder("vendors/$vendor/image/keylayout")
             for ((tree, list) in lists) for (id in tree.models.filter(::ours)) {
@@ -98,7 +97,7 @@ internal class ModuleTables(private val tree: AppTree) {
 }
 
 /** Two services of the image do for the projector app what only root may do. One has a list of the apps that it serves, the other asks for a property of the model, and they say nothing to anybody else. */
-internal class ImageHelpers(private val trees: List<AppTree>, private val model: (String) -> TreeModel, private val text: (String) -> String?) {
+internal class ImageHelpers(private val trees: List<AppTree>, private val model: (String) -> Model, private val text: (String) -> String?) {
     fun faults(): List<String> = reports() + receiver()
 
     /** The logs of the system for a problem report. */
@@ -122,7 +121,7 @@ internal class ImageHelpers(private val trees: List<AppTree>, private val model:
                     (row != null) != placed -> listOf("${tree.key} of $id: the signal panel ${if (row == null) "has no" else "has the"} row hdmi_format, and the image ${if (placed) "has" else "does not have"} $RECEIVER")
                     row == null -> emptyList()
                     !ports.containsMatchIn(row[1]) -> listOf("${tree.key} of $id: hdmi_format does not say which port of the receiver each HDMI input is")
-                    !Capability.HDMI_RECEIVER.has(model(id)) -> listOf("$id: [${Capability.TABLE}] ${Capability.HDMI_RECEIVER.key} is '${Capability.HDMI_RECEIVER.of(model(id))}', so $RECEIVER refuses, and the signal panel would never show the format")
+                    !Capability.HDMI_RECEIVER.has(model(id)) -> listOf("$id: [${Model.CAPABILITIES}] ${Capability.HDMI_RECEIVER.key} is '${Capability.HDMI_RECEIVER.of(model(id))}', so $RECEIVER refuses, and the signal panel would never show the format")
                     else -> emptyList()
                 }
             }

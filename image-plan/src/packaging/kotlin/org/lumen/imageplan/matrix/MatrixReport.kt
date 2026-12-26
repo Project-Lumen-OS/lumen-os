@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.matrix
 
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.packinputs.PackInputsRefused
 import org.lumen.imageplan.receiptbind.ReceiptBindRefused
 import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerRow
 import org.lumen.imageplan.treebind.TreeBindRejected
+import org.lumen.models.Boundary
 
 /** What the matrix asks beside the loaders and the layer. Those have causes of their own, LayerIssue and PackInputsIssue. */
 internal enum class MatrixIssue {

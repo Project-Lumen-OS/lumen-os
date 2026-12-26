@@ -9,7 +9,7 @@ val profileClasses = files(layout.buildDirectory.file("classes/plan.jar"), requi
 
 tasks.register<JavaExec>("modelTables") {
     group = "planning"
-    description = "Compare every table about the models, those of this module and those of the apps and of the statistics, and what tools/devices/layered.py reads with the files model.toml, or write the tables with -PmodelTablesWrite=true."
+    description = "Ask whether the descriptions of the models hold together, and compare every table about them, those of this module and those of the apps and of the statistics, with the files model.toml, or write the tables with -PmodelTablesWrite=true."
     dependsOn("compileImagePlan")
     classpath = profileClasses
     mainClass.set("org.lumen.imageplan.profile.ModelTablesKt")

@@ -14,7 +14,7 @@ import org.lumen.imageplan.appsource.Pattern
 import org.lumen.imageplan.appsource.Recipe
 import org.lumen.imageplan.appsource.Recipes
 import org.lumen.imageplan.digest
-import org.lumen.imageplan.profile.TreeModel
+import org.lumen.models.Model
 
 /**
  * The optional parts of the apps: the folders that a recipe takes with `parts`, the tables `<folder>.features`, and the module with the game menu.
@@ -106,7 +106,7 @@ internal class AppParts(private val checkout: Checkout, images: List<ModelImage>
  * it lies in the folder of the model or of a family of it, or it is a text or a picture of a shared module, which an app gets if it names it. Any other one got into the app of one projector by accident, or was forgotten in that of its sisters.
  */
 internal class Sisters(private val parts: AppParts, images: List<ModelImage>) : Side {
-    private fun key(image: ModelImage, tree: AppTree) = image.model[TreeModel.DEVICE, "hal_family"] to tree.app
+    private fun key(image: ModelImage, tree: AppTree) = image.model[Model.DEVICE, "hal_family"] to tree.app
     /** The files of the app by their names there, and the origin of each one that is not the model's own. */
     private fun shared(image: ModelImage, tree: AppTree): Map<String, String?> = (listOf(image.model.own) + image.model.families).map { "${it.path}/" }.let { own ->
         tree.files.mapValues { (_, file) -> file.origin.substringBefore(" with ").takeIf { from -> own.none(from::startsWith) } }

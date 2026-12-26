@@ -4,7 +4,6 @@ package org.lumen.imageplan.bind
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.baseproof.BaseProofReason
 import org.lumen.imageplan.baseproof.BaseProofReason.*
 import org.lumen.imageplan.baseproof.BaseProofResult
@@ -31,6 +30,7 @@ import org.lumen.imageplan.inputreceipt.PresentedInput
 import org.lumen.imageplan.inputreceipt.RefusedInput
 import org.lumen.imageplan.inputreceipt.RevisionRecord
 import org.lumen.imageplan.inputreceipt.SourceInput
+import org.lumen.models.Boundary
 
 // SHA-256 of the three contents below, written down and not computed here.
 private const val ORIGINAL = "3c48f2dd254b904a3507b43834bd8019b65de7116c26e900abf3a7dcc47683c3"

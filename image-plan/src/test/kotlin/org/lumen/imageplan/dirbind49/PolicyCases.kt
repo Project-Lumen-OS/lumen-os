@@ -2,7 +2,6 @@
 package org.lumen.imageplan.dirbind49
 
 import org.lumen.imageplan.AppLayout
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter
 import org.lumen.imageplan.ImageMetadataWriter.Issue
@@ -32,6 +31,7 @@ import org.lumen.imageplan.dirpolicy.dirPolicyRegister
 import org.lumen.imageplan.dirpolicy.report
 import org.lumen.imageplan.rejects
 import org.lumen.imageplan.treebind.TreeBindRoot
+import org.lumen.models.Boundary
 
 // Layouts of the teaching tables and the real metadata writer. Base images, policies and exceptions below are synthetic, and the norm is a proposal.
 private val baseSha = digest("synthetic base image")

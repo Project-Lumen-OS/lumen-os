@@ -3,6 +3,9 @@ package org.lumen.imageplan
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.lumen.models.Beta
+import org.lumen.models.Boundary
+import org.lumen.models.Decision
 
 internal fun rejects(reason: String, action: () -> Unit) {
     val failure = runCatching(action).exceptionOrNull()

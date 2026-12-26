@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.modelrules
 
-import org.lumen.imageplan.Verdict
-import org.lumen.imageplan.profile.ReleasePolicy
-import org.lumen.imageplan.profile.TreeModel
 import org.lumen.imageplan.systemlayer.LayerModelProps
+import org.lumen.models.Model
+import org.lumen.models.PlanFile
+import org.lumen.models.Release
+import org.lumen.models.Verdict
 
 /**
  * The build proves that a plan is what its recipe gives, and asks the finished image many things. These are about what a plan forgets.
@@ -22,7 +23,7 @@ internal class ImageRules(private val files: RuleFiles) {
     /** Operation, by, path and source of each row. */
     private val common: List<List<String>> by lazy { COMMON.flatMap { files.rows("image-plan/layer/parts/$it.tsv") }.filter { it.size > 5 && it[0] == "*" && it[1] != "include" }.map { it.subList(1, 5) }.also { if (it.isEmpty()) throw RuleBroken("the parts ${COMMON.joinToString(" and ")} have no row") } }
 
-    fun faults(model: TreeModel, plan: PlanFile): List<String> = (paths(plan) + everywhere(plan) + installation(plan) + compiled(plan)).map { "${plan.model}: $it" } + properties(model, plan)
+    fun faults(model: Model, plan: PlanFile): List<String> = (paths(plan) + everywhere(plan) + installation(plan) + compiled(plan)).map { "${plan.model}: $it" } + properties(model, plan)
 
     private fun paths(plan: PlanFile): List<String> {
         val made = plan.rows.filter { it.operation in makers }.map { it.path }.toSet()
@@ -44,14 +45,14 @@ internal class ImageRules(private val files: RuleFiles) {
     private fun compiled(plan: PlanFile): List<String> = plan.rows.filter { it.operation == "remove" }.flatMap { row -> listOf(row.path) + row.sources.flatMap { files.need(it).lines() }.map { it.substringBefore('\t').trim() } }
         .filter(framework::containsMatchIn).map { "it takes compiled files of the framework away: $it" }
 
-    private fun properties(model: TreeModel, plan: PlanFile): List<String> = plan.rows.filter { it.operation == "check" && it.by == "model-props" }.flatMap { row ->
+    private fun properties(model: Model, plan: PlanFile): List<String> = plan.rows.filter { it.operation == "check" && it.by == "model-props" }.flatMap { row ->
         // The table comes first and the init file last, as in the build.
         val texts = row.sources.associate { it.substringAfterLast('/') to files.need(it).encodeToByteArray() }
         LayerModelProps.check(texts)
         val table = row.sources.first()
         val known = files.rows(table).map { it[0] to it[1] }.toSet()
         (if (plan.files.values.none { it == row.sources.last() }) listOf("${plan.model}: the image does not have ${row.sources.last()}") else emptyList()) +
-            ReleasePolicy.of(model).install.filter { it.verdict != Verdict.REFUSE && (it.code to it.stock) !in known }.map { "$table has no row for ${it.code} on ${it.stock}" }
+            model.release.install.filter { it.verdict != Verdict.REFUSE && (it.code to it.stock) !in known }.map { "$table has no row for ${it.code} on ${it.stock}" }
     }
 
     private companion object {

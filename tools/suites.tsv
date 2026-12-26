@@ -17,6 +17,7 @@
 airplay-native	test	program:c++	-	apps/airplay/test/native/run.sh
 airplay-notice	test	git	-	apps/airplay/test/notice_test.sh
 airplay-ntp	test	program:cc,program:patch,file:apps/third_party/UxPlay/lib/raop_ntp.c,file:apps/third_party/libplist/include	apps/third_party/UxPlay,apps/third_party/libplist	apps/airplay/test/native/ntp.sh
+brand-brand	test	python:PIL,python:numpy	apps,platform/image/bootanimation.zip,release/ota/licences.py	tools/brand/test/brand_test.py
 devices-blobs-reader-mutate	mutants	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_reader_mutate.py
 devices-blobs-stock-real	hand	-	-	tools/devices/test/blobs_stock_real_test.sh
 devices-blobs-trial	simulation	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_trial_test.sh

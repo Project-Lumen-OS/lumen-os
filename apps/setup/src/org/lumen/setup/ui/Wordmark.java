@@ -19,7 +19,7 @@ import java.util.List;
 
 /**
  * The real Lumen logo (8.1): the mark "2A Aperture, facets" and the "lumen" word mark, drawn from the
- * paths of res/drawable/lumen_mark.xml and lumen_wordmark.xml
+ * paths of res/drawable/lumen_mark.xml and lumen_wordmark.xml (copies of apps/core/lumen-ui/share/brand, written by tools/brand/gen_drawables.py)
  * in the colours of the theme: facet A, facet B, the warm core, the word. The word's x-height centre sits on the
  * mark's centre. Sizes: 52 / 30 in the corner, 120 / 64 on the language step.
  */

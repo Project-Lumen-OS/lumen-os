@@ -8,7 +8,7 @@ import java.security.Security
 import java.util.HexFormat
 import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
-import org.lumen.imageplan.Decision
+import org.lumen.imageplan.PACKAGES
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.PrepackTreeAudit.Node
@@ -19,12 +19,11 @@ import org.lumen.imageplan.StandIns
 import org.lumen.imageplan.Target
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.imagepolicy.ImagePolicy
-import org.lumen.imageplan.PACKAGES
-import org.lumen.imageplan.publishedPackages
 import org.lumen.imageplan.packinputs.Desk
 import org.lumen.imageplan.packinputs.InputsLab
 import org.lumen.imageplan.packinputs.PackInputsIssue
 import org.lumen.imageplan.packinputs.PackReviews
+import org.lumen.imageplan.publishedPackages
 import org.lumen.imageplan.quietly
 import org.lumen.imageplan.systemlayer.LayerDesk
 import org.lumen.imageplan.systemlayer.LayerFiles
@@ -32,6 +31,7 @@ import org.lumen.imageplan.systemlayer.LayerIssue
 import org.lumen.imageplan.systemlayer.LayerTables
 import org.lumen.imageplan.systemlayer.LayerTools
 import org.lumen.imageplan.systemlayer.sister
+import org.lumen.models.Decision
 
 // Faults of every kind in the neutral tables of LayerDesk, more than one at a time, and all of them have to be named with their lines
 // in one run. Then the neutral base of PackInputsTest for the trees. No real table, base, package or record is read here.

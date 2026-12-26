@@ -3,6 +3,8 @@ package org.lumen.imageplan
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.lumen.models.Beta
+import org.lumen.models.Boundary
 
 internal fun Registry.brandBoundaryChecks() {
     // The Xgimi vendor layer does not make the Dangbei model part of the Xgimi brand.

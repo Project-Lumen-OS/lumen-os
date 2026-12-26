@@ -2,11 +2,11 @@
 package org.lumen.imageplan.isolation
 
 import org.lumen.imageplan.profile.Capability
-import org.lumen.imageplan.profile.TreeModel
 import org.lumen.imageplan.systemlayer.LayerDebloat
+import org.lumen.models.Model
 
 /** The adapter of a vendor interface, and the folder of the vendor's own code table if a family of the model has one. */
-private fun adapter(model: TreeModel): String? = model[TreeModel.DEVICE, "hal_family"]?.let { "vendors/${model.need(TreeModel.DEVICE, "vendor")}/hal/$it" }
+private fun adapter(model: Model): String? = model[Model.DEVICE, "hal_family"]?.let { "vendors/${model.vendor}/hal/$it" }
 
 /**
  * The programs of the image that are there for one thing: the reader of a [Capability], what an adapter of a vendor interface brings for the image, and the loader of the kernel
@@ -15,10 +15,10 @@ private fun adapter(model: TreeModel): String? = model[TreeModel.DEVICE, "hal_fa
  */
 internal class SystemParts(private val read: (String) -> String?, private val list: (String) -> List<String>, images: List<ModelImage>) : Side {
     /** [files] of the checkout, and the reason why a model needs them, null if it does not. */
-    private class Program(val part: String, val files: List<String>, val why: (TreeModel) -> String?)
+    private class Program(val part: String, val files: List<String>, val why: (Model) -> String?)
 
     private val programs: List<Program> = Capability.entries.filter { it.alone }.map { capability ->
-        Program(capability.key, beside(capability.reader)) { model -> if (capability.has(model)) "[${Capability.TABLE}] ${capability.key} is ${capability.of(model)}" else null }
+        Program(capability.key, beside(capability.reader)) { model -> if (capability.has(model)) "[${Model.CAPABILITIES}] ${capability.key} is ${capability.of(model)}" else null }
     } + images.mapNotNull { adapter(it.model) }.distinct().mapNotNull { folder -> list("$folder/image").takeIf { it.isNotEmpty() }?.let { names ->
         Program("${folder.substringAfterLast('/')}-programs", names.map { "$folder/image/$it" }) { model -> if (adapter(model) == folder) "its hal_family is ${folder.substringAfterLast('/')}" else null }
     } } + Program("kernel-modules", beside(LOADER)) { model -> if (kernel(model) != NONE) "its kernel is ${kernel(model)}" else null }
@@ -27,14 +27,14 @@ internal class SystemParts(private val read: (String) -> String?, private val li
     private val modules: Map<String, String> = list("vendors").mapNotNull { read("vendors/$it/image/kprofiles.tsv") }.flatMap { it.lines() }.map { it.split('\t') }.filter { it.first() == "hub" }.associate { it[1] to it[3] }
     private val sizes: Map<String, Long> by lazy { read("inputs.lock").orEmpty().lines().map { it.split('\t') }.filter { it.size > 2 }.mapNotNull { row -> row[2].toLongOrNull()?.let { "inputs/${row[0]}" to it } }.toMap() }
 
-    private fun kernel(model: TreeModel) = model.need(TreeModel.DEVICE, "kernel")
+    private fun kernel(model: Model) = model.device("kernel")
     /** A script and the init file that starts it. */
     private fun beside(script: String) = listOf(script, script.removeSuffix(".sh") + ".rc")
     private fun size(source: String): Long = sizes[source] ?: read(source)?.encodeToByteArray()?.size?.toLong() ?: 0
 
     override fun needs(image: ModelImage): Map<Item, String> {
         val kernel = kernel(image.model)
-        val module = if (kernel == NONE) null else modules[kernel] ?: throw IllegalArgumentException("${image.model.origin(TreeModel.DEVICE, "kernel")}: no vendor has a module for the kernel $kernel")
+        val module = if (kernel == NONE) null else modules[kernel] ?: throw IllegalArgumentException("${image.model.origin(Model.DEVICE, "kernel")}: no vendor has a module for the kernel $kernel")
         return programs.flatMap { program -> program.why(image.model)?.let { why -> program.files.map { Item(Kind.SERVICE, program.part, it) to why } }.orEmpty() }.toMap() +
             listOfNotNull(module?.let { Item(Kind.KERNEL, it, it) to "the kernel of its stock is $kernel" })
     }
@@ -60,7 +60,7 @@ internal class VendorParts(private val list: (String) -> List<String>, images: L
     private val adapters = images.mapNotNull { adapter(it.model) }.toSet()
     private val tables = images.flatMap { tables(it.model) }.toSet()
 
-    private fun tables(model: TreeModel) = model.families.map { it.path }.filter { list("$it/hal/app").isNotEmpty() }
+    private fun tables(model: Model) = model.families.map { it.path }.filter { list("$it/hal/app").isNotEmpty() }
     private fun item(folder: String) = Item(Kind.HAL, folder.substringAfterLast('/'), folder)
 
     override fun needs(image: ModelImage): Map<Item, String> = listOfNotNull(adapter(image.model)?.let { item(it) to "it is the hal_family of the model" }).toMap() + tables(image.model).associate { item(it) to "its model.toml extends this table" }
@@ -72,7 +72,7 @@ internal class VendorParts(private val list: (String) -> List<String>, images: L
 
 /** The apps of the image, against the one list `apps` of the model. */
 internal class Packages : Side {
-    override fun needs(image: ModelImage): Map<Item, String> = image.model.need(TreeModel.DEVICE, "apps").split(' ').filter { it.isNotEmpty() }.associate { Item(Kind.PACKAGE, it, it) to "its list apps has it" }
+    override fun needs(image: ModelImage): Map<Item, String> = image.model.apps.associate { Item(Kind.PACKAGE, it, it) to "its list apps has it" }
     override fun has(image: ModelImage): Map<Item, Found> = image.packages.associate { tree -> Item(Kind.PACKAGE, tree.app, tree.app) to Found("the package ${tree.key}", tree.files.values.sumOf { it.size }) }
 }
 
@@ -90,10 +90,10 @@ internal class BaseParts(private val read: (String) -> String?) : Side {
         read("image-plan/bases/$base/inventory.tsv").orEmpty().lineSequence().filter { VENDOR in it }.map { it.split('\t') }.associate { it[0].removePrefix("system/") to (it[7].toLongOrNull() ?: 0) }
     }[path] ?: 0
 
-    override fun needs(image: ModelImage): Map<Item, String> = image.model.need(TreeModel.DEVICE, "vendor_sdk").let { mapOf(item("system_ext/apex/$VENDOR$it.apex") to "vendor_sdk of its stock is $it") }
+    override fun needs(image: ModelImage): Map<Item, String> = image.model.device("vendor_sdk").let { mapOf(item("system_ext/apex/$VENDOR$it.apex") to "vendor_sdk of its stock is $it") }
 
-    override fun has(image: ModelImage): Map<Item, Found> = image.model.need(TreeModel.IMAGE, "recipe").let { recipe ->
-        list.kept(recipe).associate { item(it) to Found("$LIST, which keeps it for the recipe $recipe", size(image.model.need(TreeModel.IMAGE, "base"), it)) }
+    override fun has(image: ModelImage): Map<Item, Found> = image.model.need(Model.IMAGE, "recipe").let { recipe ->
+        list.kept(recipe).associate { item(it) to Found("$LIST, which keeps it for the recipe $recipe", size(image.model.need(Model.IMAGE, "base"), it)) }
     }
 
     private companion object {

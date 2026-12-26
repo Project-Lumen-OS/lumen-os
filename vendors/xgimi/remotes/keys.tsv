@@ -1,7 +1,7 @@
 # The shortcut keys of every remote in remotes.tsv and the keyboard keys a user may give an app ("Remote buttons",
 # apps/core/lumen-remote keys package, README.md "Rebind a button"). One row per key a remote sends that is neither a
-# control key (fixed_keys.tsv) nor a plain picture or system key. Read by ./gradlew generateRemotes, which writes
-# apps/core/lumen-remote/src/org/lumen/remote/keys/KeyTable.java (never edit that file: edit this table, run the task).
+# control key (fixed_keys.tsv) nor a plain picture or system key. Read by tools/remotes/gen_catalog.py, which writes
+# apps/core/lumen-remote/src/org/lumen/remote/keys/KeyTable.java (never edit that file: edit this table, run the script).
 # Columns (tab separated, '-' = none):
 #  remote        id of a remotes.tsv row, or 'keyboard' (any Bluetooth or USB keyboard)
 #  scancode      what the remote sends (the stock vendor .kl line), '-' for keyboard rows

@@ -44,8 +44,8 @@ fun packagingCheck(name: String, property: String?, entry: String, about: String
     }
 }
 
-packagingCheck("modelTreeTest", "modelTreeCase", "profile.ModelTreeTestKt",
-    "Put a model together out of the files of a small tree, refuse one that is not whole, and read the tables that are made of it. No real model.") { _, case -> listOf(case) }
+packagingCheck("modelTablesTest", "modelTablesCase", "profile.ModelTablesTestKt",
+    "Read the tables that are made of the files of a small tree, and refuse words that no table takes. No real model.") { _, case -> listOf(case) }
 packagingCheck("prepackTreeTest", "prepackTreeCase", "PrepackTreeAuditSuiteKt",
     "Compare a staged tree with its base inventory, approved delta and policy.") { scratch, case -> listOf(scratch, case) }
 packagingCheck("bindTest", "bindCase", "bind.BindTestKt",

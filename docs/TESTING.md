@@ -131,8 +131,8 @@ A new test for plain Java or Kotlin is a JUnit test of a module.
 
 ## Files that a program makes
 
-The theme, the tables of the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings are made by programs and committed. `./gradlew guardGenerated`, a part of
-`guards`, compares each of them and names the task that writes it anew, such as `./gradlew generateRemotes`. The programs are in `tools/generate`, one package and one task for each subject.
+The theme, the icons, the tables of the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings are made by programs and committed. `./gradlew guardGenerated`, a part of
+`guards`, compares each of them and says which program writes it anew. A new program with such files needs its line in `PipelinePlugin.kt`.
 The texts of the apps are asked by `./gradlew :kt:guardTexts`, see [lumen-common-strings](../apps/core/lumen-common-strings/README.md). It also asks whether every file, folder, link and Gradle
 task that a document or a comment of the tree names is there (`Documents.kt` in `tools/kt`). A path that a document only invents gets a row `example` in `tools/i18n/rules.tsv`.
 

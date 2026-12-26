@@ -16,17 +16,17 @@ import org.lumen.ci.releasepick.LiveStarts
 import org.lumen.ci.releasepick.ModelStock
 import org.lumen.ci.releasepick.StableVersion
 import org.lumen.ci.releasepick.hasTrial
-import org.lumen.imageplan.Beta
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Request
-import org.lumen.imageplan.Verdict
 import org.lumen.imageplan.betaCandidates
 import org.lumen.imageplan.systemlayer.LAYER_FORMAT
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
 import org.lumen.imageplan.systemlayer.LayerStamps
+import org.lumen.models.Beta
+import org.lumen.models.Boundary
+import org.lumen.models.Verdict
 
 /** The version inside of an image that is made for a look and never for a release. */
 internal const val LOCAL = "0.0.0"

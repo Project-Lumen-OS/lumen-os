@@ -4,7 +4,6 @@ package org.lumen.imageplan.packread
 import java.nio.file.Files
 import java.nio.file.Path
 import org.lumen.imageplan.AppLayout
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter
 import org.lumen.imageplan.ImageMetadataWriter.Kind
@@ -45,6 +44,7 @@ import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReceipt
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootReview
+import org.lumen.models.Boundary
 
 // From the audited tree of one model to the comparison with what was read back: PackManifest hands the tree over as the reference,
 // PackReadCompare holds a reading against it. The tree is the one of PackChainSample. Most readings are values written here, some come

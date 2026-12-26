@@ -12,9 +12,9 @@ import org.lumen.ci.pool.Demand
 import org.lumen.ci.pool.PoolPlanner
 import org.lumen.ci.releasepick.LiveStarts
 import org.lumen.ci.releasepick.StableVersion
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Target
+import org.lumen.models.Boundary
 
 private const val RESULTS = "imageresults-v1"
 private const val NOTHING = ":image-plan:imageNothing"

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.apprules
 
-import org.lumen.imageplan.profile.TreeModel
+import org.lumen.models.Model
 
 /**
  * An app sends a projector only what somebody has reviewed. A wrong number there is another call of the vendor: it moves a motor, writes the calibration or resets the unit. An
  * app reaches a HAL through one class of ours alone, that class takes only the calls of a typed list, and here the list is compared with the tables of every model that has the app.
  */
-internal class HalCalls(private val trees: List<AppTree>, private val model: (String) -> TreeModel, private val table: (String) -> Table) {
+internal class HalCalls(private val trees: List<AppTree>, private val model: (String) -> Model, private val table: (String) -> Table) {
     /** The transports of an app. More than one is right only where each leads to another HAL and has its own list with a test. */
     private fun transports(tree: AppTree): Map<String, Kind> = of(tree).also { if (it.size > 1 && it.values.any { kind -> kind != Kind.OWN_TEST }) throw RuleRefused("${tree.key}: ${it.keys.joinToString(" and ")}, an app has one way to a HAL") }
 

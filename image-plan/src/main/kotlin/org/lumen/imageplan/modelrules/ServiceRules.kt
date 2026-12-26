@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.modelrules
 
+import org.lumen.models.PlanFile
+
 /** An init file by its sections, without comments and with the lines that go on in the next one put together. */
 internal class InitFile(val name: String, text: String) {
     class Section(val head: String, val lines: List<String>) {

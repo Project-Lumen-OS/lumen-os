@@ -8,12 +8,12 @@ import kotlin.system.exitProcess
 import org.lumen.imageplan.apprules.AppTree
 import org.lumen.imageplan.appsource.Checkout
 import org.lumen.imageplan.appsource.SourcesRefused
-import org.lumen.imageplan.modelrules.PlanFile
-import org.lumen.imageplan.profile.ModelTree
-import org.lumen.imageplan.profile.TreeModel
+import org.lumen.models.Model
+import org.lumen.models.Models
+import org.lumen.models.PlanFile
 
 /** What the image of a model is put together from: the assembled [packages] and the [plan] of its system layer. */
-internal class ModelImage(val model: TreeModel, val packages: List<AppTree>, val plan: PlanFile) {
+internal class ModelImage(val model: Model, val packages: List<AppTree>, val plan: PlanFile) {
     val id get() = model.id
 }
 
@@ -72,12 +72,11 @@ internal class Isolation(private val images: List<ModelImage>, private val sides
 
         /** Everything out of the [checkout] at [root] and what assembleApps has left in [sources]. */
         fun of(root: Path, sources: Path): Isolation {
-            val read = ModelTree.reader(root)
+            val read = Models.reader(root)
             val list = { name: String -> root.resolve(name).let { folder -> if (Files.isDirectory(folder, NOFOLLOW_LINKS)) Files.list(folder).use { all -> all.map { "${it.fileName}" }.sorted().toList() } else emptyList() } }
             val packages = AppTree.read(sources, emptySet())
-            val images = ModelTree(read).models(ModelTree.folders(root)).mapNotNull { model ->
-                read("image-plan/layer/plans/${model.id}.tsv")?.let { ModelImage(model, packages.filter { tree -> model.id in tree.models }, PlanFile(model.id, it)) }
-            }
+            val models = Models(Models.folders(root), read)
+            val images = models.all.mapNotNull { model -> models.plan(model)?.let { ModelImage(model, packages.filter { tree -> model.id in tree.models }, it) } }
             if (images.isEmpty()) throw IllegalArgumentException("no model has a plan")
             val parts = AppParts(Checkout(root, listOf("apps", "devices", "vendors"), listOf("apps/sdk", "apps/third_party")), images)
             return Isolation(images, listOf(parts, Sisters(parts, images), SystemParts(read, list, images), VendorParts(list, images), Packages(), BaseParts(read), Leftovers(packages)))
@@ -89,7 +88,7 @@ internal class Isolation(private val images: List<ModelImage>, private val sides
 internal object IsolationTables {
     fun images(answers: List<Isolation.Answer>): String = table(listOf("model", "stock", "base", "image", "file system", "optional bytes"), answers.flatMap { answer ->
         val model = answer.image.model
-        stocks(model).map { stock -> listOf(model.id, stock, base(model), image(model), model.need(TreeModel.DEVICE, "image_fs"), "${answer.parts.values.sum()}") }
+        model.stocks.map { stock -> listOf(model.id, stock, base(model), image(model), model.fileSystem.word, "${answer.parts.values.sum()}") }
     })
 
     fun parts(answers: List<Isolation.Answer>): String = table(listOf("model", "kind", "part", "bytes"), answers.flatMap { answer ->
@@ -97,12 +96,11 @@ internal object IsolationTables {
     })
 
     fun line(answer: Isolation.Answer): String = answer.image.model.let { model ->
-        "ISOLATION ${model.id} ${stocks(model).joinToString(" ")} -> ${base(model)} -> ${image(model)}: " + answer.parts.entries.sortedByDescending { it.value }.joinToString(", ") { "${it.key.second} ${(it.value + 1023) / 1024}K" }.ifEmpty { "no optional part" }
+        "ISOLATION ${model.id} ${model.stocks.joinToString(" ")} -> ${base(model)} -> ${image(model)}: " + answer.parts.entries.sortedByDescending { it.value }.joinToString(", ") { "${it.key.second} ${(it.value + 1023) / 1024}K" }.ifEmpty { "no optional part" }
     }
 
-    private fun stocks(model: TreeModel) = model.need(TreeModel.DEVICE, "vendor_firmware").split(' ').filter { it.isNotEmpty() }
-    private fun base(model: TreeModel) = model.need(TreeModel.IMAGE, "base")
-    private fun image(model: TreeModel) = "images/${model.id}/system.img"
+    private fun base(model: Model) = model.need(Model.IMAGE, "base")
+    private fun image(model: Model) = "images/${model.id}/system.img"
     private fun table(head: List<String>, rows: List<List<String>>) = (listOf(head) + rows).joinToString("") { it.joinToString("\t") + "\n" }
 }
 

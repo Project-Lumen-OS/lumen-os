@@ -158,6 +158,8 @@ class PlanConventions @Inject constructor(private val listener: BuildEventsListe
         }
         fun compile(name: String, kind: String, output: Provider<RegularFile>, cp: FileCollection) = tasks.register<KotlinJar>(name) {
             sources.from(fileTree("src/$kind/kotlin") { include("**/*.kt") })
+            // The reader of the models, which is the project :models of the root build. No part of an image waits for a library of that build.
+            if (kind == "main") sources.from(fileTree("../tools/models/src/main/kotlin") { include("**/*.kt") })
             libraries.from(cp)
             if (kind == "test") friends.from(mainOut)
             jar.set(output)

@@ -2,6 +2,8 @@
 package org.lumen.imageplan
 
 import java.nio.file.Path
+import org.lumen.models.Beta
+import org.lumen.models.Verdict
 
 enum class Target(val system: String, val primary: String) {
     ARM32("arm32", "armeabi-v7a"), ARM64("arm64", "arm64-v8a");
@@ -18,11 +20,6 @@ enum class Target(val system: String, val primary: String) {
     }
 }
 
-/**
- * What may be written for good on a stock, as the old installer had it: LIVE is the installation, DRY only a check and a dry run of it. None of
- * them says whether Lumen Live may start there. That is a question of its own, see ci/live-starts.tsv.
- */
-enum class Verdict { LIVE, DRY, REFUSE, EXPLICIT_REFUSAL, NO_PROFILE }
 /** What revisions.tsv says about a [version] of one [member] of an installer [profile]. */
 data class Revision(val profile: String, val member: String, val version: String, val verdict: Verdict)
 

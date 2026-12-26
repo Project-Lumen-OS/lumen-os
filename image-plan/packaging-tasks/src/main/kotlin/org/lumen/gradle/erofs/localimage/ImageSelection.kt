@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.erofs.localimage
 
-import org.lumen.imageplan.Toml
-import org.lumen.imageplan.TomlValue
+import org.lumen.models.Toml
+import org.lumen.models.TomlValue
 
 /**
  * Which images somebody means, out of the text of registry.toml. A model has one image, whatever its stock is, so an image is named by its model. A build asks it before its first task, only to know which tasks there are: what the registry

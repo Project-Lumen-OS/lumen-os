@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""The recipes and the menus of the apps, for the generators that are Python (tools/devices/cec_defaults.py).
+"""The recipes and the menus of the apps, for the generators that are Python (tools/devices/cec_defaults.py, vendors/xgimi/tools/hal/derive.py).
 Every answer comes from tools/apps/app, so there is one reader of a recipe and of a menu, the one that the packages are built with."""
 import json
 import os

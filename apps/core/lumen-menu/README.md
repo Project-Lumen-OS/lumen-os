@@ -73,12 +73,4 @@ still find it.
 3. The adapter reads it into the `MenuState` and writes it in `set`. A feature without a vendor call goes into a `ValueSource`.
 4. `./gradlew :lumen-menu:check`. It writes the menu of every model as text; compare it with `test/snapshots` and copy what you meant.
 
-## A new icon
-
-`res/drawable/lumen_qpd_ic_*.xml` are animated vectors on a grid of 24 x 24. What stands in the vector is the look at rest. `CardTile` starts the animation when the focus comes
-and puts it back when the focus goes. The head of each file says what moves, and names Lucide where the path is from there.
-
-* Lines are white, 2.1 wide, with round ends. A filled part behind them has 0.18.
-* A line that draws itself moves `trimPathEnd` from 0 to 1. What turns or grows stands in a group with its middle as the pivot.
-* What begins later first jumps to its start value with a duration of 0, otherwise it would show its rest until then.
-* `lumen_qpd_spring` and `lumen_qpd_ease` are the curves of the theme.
+The icons are generated: `python3 tools/qpd_icons.py` in this folder.

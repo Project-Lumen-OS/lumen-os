@@ -1,8 +1,8 @@
 # lumen-icons
 
 The one icon set of every Lumen app: Material Symbols Rounded (weight 400, grade 0, optical size 24; filled only where
-the stock pattern is filled) as Android vector drawables. The head of each `res/drawable/lumen_ic_*.xml` says what the icon means and which file of
-Google's repository, at which commit, its path is from. Apache License 2.0: the Licences screen of the updater
+the stock pattern is filled) as Android vector drawables, generated from Google's official source at a pinned commit
+by `tools/icons/gen_icons.py` (table `tools/icons/icons.tsv`). Apache License 2.0: the Licences screen of the updater
 (`lic_icons`) and the About screen of Lumen Installer (`about_lic_icons`) name it.
 
 A text glyph is never an icon: a tick, an arrow or a bullet character drawn by the font looks cheap next to the stock
@@ -31,7 +31,6 @@ right to left UI; the remote key arrows never do.
 
 ## Change the set
 
-Take the SVG with 24 px, weight 400 and grade 0 out of `symbols/web/<name>/materialsymbolsrounded/` of
-[google/material-design-icons](https://github.com/google/material-design-icons), copy one of the drawables under a name that says what the icon means,
-and put in the path of the SVG and its head: name, fill, commit, SHA-256, meaning. The box of 960 units and the tint stay.
-`android:autoMirrored="true"` belongs only to an arrow along the reading direction.
+Add a row to `tools/icons/icons.tsv` (our name by meaning, the Material Symbols name, fill, `-`, meaning), run
+`python3 tools/icons/gen_icons.py write`, commit the drawable and the recorded sha256. A new pin: change `PIN`, set every
+sha256 to `-`, write, review the diff of every drawable.

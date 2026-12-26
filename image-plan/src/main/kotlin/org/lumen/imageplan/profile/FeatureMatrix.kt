@@ -5,12 +5,14 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.system.exitProcess
 import org.lumen.imageplan.ProjectorMenu
-import org.lumen.imageplan.PyText
-import org.lumen.imageplan.Verdict
 import org.lumen.imageplan.appsource.Checkout
 import org.lumen.imageplan.appsource.ModelFolders
 import org.lumen.imageplan.appsource.Part
 import org.lumen.imageplan.appsource.Recipes
+import org.lumen.models.Model
+import org.lumen.models.Models
+import org.lumen.models.Release
+import org.lumen.models.Verdict
 
 /** Whether a model has a function. */
 internal enum class Cell {
@@ -29,7 +31,7 @@ internal enum class Cell {
  * capabilities and the decisions about a release. It is an answer and no table that anybody keeps. [parts] are the modules and features of the Projector of a model, and
  * [offered] says whether the firmware of a model has the calls behind a row of the menu: row, model code, stock version.
  */
-internal class FeatureMatrix(private val models: List<TreeModel>, private val menus: ModelMenus, private val parts: (TreeModel) -> Set<String>, private val offered: (String, String, String) -> Boolean) {
+internal class FeatureMatrix(private val models: List<Model>, private val menus: ModelMenus, private val parts: (Model) -> Set<String>, private val offered: (String, String, String) -> Boolean) {
     /** [why] is the reason, or the stock versions of [Cell.ON]. */
     data class Said(val cell: Cell, val why: String = "") {
         val text get() = if (why.isEmpty()) cell.word else if (cell == Cell.ON) "${cell.word} $why" else "${cell.word}: $why"
@@ -37,40 +39,39 @@ internal class FeatureMatrix(private val models: List<TreeModel>, private val me
 
     class Row(val kind: String, val name: String, val said: Map<String, Said>)
 
-    private fun stocks(model: TreeModel) = PyText.words(model.need(TreeModel.DEVICE, "vendor_firmware"))
 
     /** [on] are those of [all] that have it. */
     private fun some(all: List<String>, on: List<String>, none: String) = if (on.isEmpty()) Said(Cell.NO, none) else if (on.size == all.size) Said(Cell.YES) else Said(Cell.ON, on.joinToString(" "))
 
-    private fun menu(model: TreeModel, row: String): Said {
+    private fun menu(model: Model, row: String): Said {
         val rows = menus.of(model) ?: return Said(Cell.UNREAD, "no menu.json")
-        if (row in rows.on) return stocks(model).let { all -> some(all, all.filter { stock -> model.codes.any { offered(row, it, stock) } }, "no stock version has its calls") }
+        if (row in rows.on) return model.stocks.let { all -> some(all, all.filter { stock -> model.codes.any { offered(row, it, stock) } }, "no stock version has its calls") }
         val off = rows.off[row] ?: return Said(Cell.OPEN)
         return Said(when (off.state) { ProjectorMenu.Off.ABSENT -> Cell.NO; ProjectorMenu.Off.ADAPTER -> Cell.ADAPTER; ProjectorMenu.Off.UNREAD -> Cell.UNREAD }, off.why)
     }
 
-    private fun capability(model: TreeModel, one: Capability) = one.of(model).let { word -> if (one.has(model)) Said(Cell.YES, if (word == Cell.YES.word) "" else word) else Said(Cell.NO) }
+    private fun capability(model: Model, one: Capability) = one.of(model).let { word -> if (one.has(model)) Said(Cell.YES, if (word == Cell.YES.word) "" else word) else Said(Cell.NO) }
 
-    private fun release(model: TreeModel): Map<String, Said> {
-        val policy = ReleasePolicy.of(model)
-        val pairs = model.codes.flatMap { code -> stocks(model).map { "$code $it" } }
+    private fun release(model: Model): Map<String, Said> {
+        val policy = model.release
+        val pairs = model.codes.flatMap { code -> model.stocks.map { "$code $it" } }
         // The code says something only where the model has more than one.
         fun which(on: List<String>, none: String) = some(pairs, pairs.filter(on::contains), none).let { if (model.codes.size == 1) it.copy(why = it.why.replace("${model.codes.single()} ", "")) else it }
-        val engine = model.need(TreeModel.DEVICE, "ota_engine")
+        val engine = model.device("ota_engine")
         return linkedMapOf("live" to which(policy.starts.map { "${it.code} ${it.stock}" }, "no start is recorded"),
             "install" to which(policy.install.filter { it.verdict == Verdict.LIVE }.map { "${it.code} ${it.stock}" }, "not open"),
             "updates" to if (engine == "none") Said(Cell.NO) else Said(Cell.YES, engine))
     }
 
     val rows: List<Row> by lazy {
-        fun <T> table(kind: String, of: (TreeModel) -> Set<T>, name: (T) -> String): List<Row> = models.associateWith(of).let { sets ->
+        fun <T> table(kind: String, of: (Model) -> Set<T>, name: (T) -> String): List<Row> = models.associateWith(of).let { sets ->
             sets.values.flatten().distinct().sortedBy(name).map { one -> Row(kind, name(one), models.associate { it.id to Said(if (one in sets.getValue(it)) Cell.YES else Cell.NO) }) }
         }
         val shown = models.mapNotNull(menus::of).flatMap { it.on + it.off.keys }.distinct().sorted()
         val releases = models.associateWith(::release)
         shown.map { row -> Row(MENU, row, models.associate { it.id to menu(it, row) }) } +
             table("projector", parts) { it } +
-            table("app", { PyText.words(it.need(TreeModel.DEVICE, "apps")).toSet() }) { it } +
+            table("app", { it.apps.toSet() }) { it } +
             Capability.entries.map { one -> Row("capability", one.key, models.associate { it.id to capability(it, one) }) } +
             releases.values.first().keys.map { what -> Row("release", what, models.associate { it.id to releases.getValue(it).getValue(what) }) }
     }
@@ -87,7 +88,7 @@ internal class FeatureMatrix(private val models: List<TreeModel>, private val me
         // Nothing can be said about a row of a menu that nobody has written yet, so such a model counts there for one gap and not for one in each row.
         val blank = models.filter { menus.of(it) == null }.map { it.id }.toSet()
         fun of(row: Row) = if (row.kind == MENU) row.said - blank else row.said
-        for (column in columns) text.append("| ${column.first().id} | ${column.joinToString(", ") { "${it.need(TreeModel.DEVICE, "name")} (${it.codes.joinToString(" ")})" }} |\n")
+        for (column in columns) text.append("| ${column.first().id} | ${column.joinToString(", ") { "${it.name} (${it.codes.joinToString(" ")})" }} |\n")
         for ((kind, all) in rows.groupBy { it.kind }) {
             val different = all.filter { row -> of(row).values.any { it.cell != Cell.YES || it.why.isNotEmpty() } }
             text.append("\n## $kind\n\n${all.size - different.size} of ${all.size} are on every model${if (kind == MENU && blank.isNotEmpty()) " that has a `menu.json`, and ${blank.joinToString(" ")} has none" else ""}. The others:\n\n")
@@ -105,8 +106,8 @@ internal class FeatureMatrix(private val models: List<TreeModel>, private val me
     }
 
     companion object {
-        private val FACTS: List<Pair<String, (TreeModel) -> String>> = listOf<Pair<String, (TreeModel) -> String>>("name" to { it.need(TreeModel.DEVICE, "name") }, "codes" to { it.codes.joinToString(" ") }) +
-            listOf("vendor_firmware", "vendor", "platform", "abi", "hal_family").map { key -> key to { model: TreeModel -> model.need(TreeModel.DEVICE, key) } }
+        private val FACTS: List<Pair<String, (Model) -> String>> = listOf<Pair<String, (Model) -> String>>("name" to { it.name }, "codes" to { it.codes.joinToString(" ") }) +
+            listOf("vendor_firmware", "vendor", "platform", "abi", "hal_family").map { key -> key to { model: Model -> model.device(key) } }
         private val MEANING = """
             | cell | what it says |
             | --- | --- |
@@ -122,7 +123,7 @@ internal class FeatureMatrix(private val models: List<TreeModel>, private val me
         private const val MENU = "menu"
 
         /** The modules and features of the Projector by the recipe of each model. */
-        fun projectorParts(root: Path): (TreeModel) -> Set<String> {
+        fun projectorParts(root: Path): (Model) -> Set<String> {
             val checkout = Checkout(root, listOf("apps", "devices", "keys/public", "vendors"))
             val folders = ModelFolders(checkout)
             val recipes = Recipes(checkout, folders)
@@ -133,9 +134,9 @@ internal class FeatureMatrix(private val models: List<TreeModel>, private val me
         }
 
         /** The table of the firmwares is the one of the app, GmpfFirmware.java of lumen-hal, which the task has compiled. A model on another interface has none. */
-        fun firmware(models: List<TreeModel>): (String, String, String) -> Boolean {
+        fun firmware(models: List<Model>): (String, String, String) -> Boolean {
             val ask = Class.forName("org.lumen.hal.GmpfFirmware").getMethod("offered", String::class.java, String::class.java, String::class.java)
-            val codes = models.filter { it[TreeModel.DEVICE, AppTables.GMPF_HASH] != null }.flatMap { it.codes }.toSet()
+            val codes = models.filter { it[Model.DEVICE, AppTables.GMPF_HASH] != null }.flatMap { it.codes }.toSet()
             return { row, code, stock -> code !in codes || ask.invoke(null, row, code, stock) as Boolean }
         }
     }
@@ -146,8 +147,8 @@ fun main(args: Array<String>) {
     require(args.size == 2) { "BLOCKED: a checkout and a directory" }
     val (root, out) = args.map { Path.of(it) }
     try {
-        val models = ModelTables.of(root).models
-        val matrix = FeatureMatrix(models, ModelMenus(ModelTree.reader(root)), FeatureMatrix.projectorParts(root), FeatureMatrix.firmware(models))
+        val models = Models.of(root).built
+        val matrix = FeatureMatrix(models, ModelMenus(Models.reader(root)), FeatureMatrix.projectorParts(root), FeatureMatrix.firmware(models))
         Files.createDirectories(out)
         Files.writeString(out.resolve("features.tsv"), matrix.table())
         Files.writeString(out.resolve("features.md"), matrix.page())

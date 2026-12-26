@@ -53,7 +53,8 @@ final class BootSoundTest {
         assertWithMessage("asset: 48 kHz").that(p[2]).isEqualTo(48000);
         assertWithMessage("asset: stereo").that(p[3]).isEqualTo(2);
         assertWithMessage("asset: 3.0 s of PCM 16 bit").that(p[1]).isEqualTo(48000 * 4 * 3);
-        int peak = peak(w, p);
+        int peak = 0;
+        for (int i = p[0]; i + 1 < p[0] + p[1]; i += 2) peak = Math.max(peak, Math.abs((short) (w[i] & 0xff | w[i + 1] << 8)));
         assertWithMessage("asset: peak below -6 dBFS (-18 LUFS master, " + peak + ")").that(peak < 32768 / 2).isTrue();
         assertWithMessage("asset: first and last sample zero")
                 .that(w[p[0]] == 0 && w[p[0] + 1] == 0 && w[p[0] + p[1] - 1] == 0
@@ -62,13 +63,6 @@ final class BootSoundTest {
         assertWithMessage("refuses 44.1 kHz").that(refuses(patch(w, 24, 44100))).isTrue();
         assertWithMessage("refuses 8 bit").that(refuses(patch(w, 34, 8))).isTrue();
         assertWithMessage("refuses no RIFF").that(refuses(patch(w, 0, 0))).isTrue();
-    }
-
-    /** The loudest sample of the sound that {@link BootSoundRules#pcm} found. */
-    static int peak(byte[] w, int[] pcm) {
-        int peak = 0;
-        for (int i = pcm[0]; i + 1 < pcm[0] + pcm[1]; i += 2) peak = Math.max(peak, Math.abs((short) (w[i] & 0xff | w[i + 1] << 8)));
-        return peak;
     }
 
     private static byte[] patch(byte[] w, int at, int v) {

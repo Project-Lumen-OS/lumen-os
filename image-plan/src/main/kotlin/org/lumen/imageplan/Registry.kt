@@ -7,6 +7,12 @@ import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.HexFormat
 import org.lumen.imageplan.imageanswers.RecordVersion
+import org.lumen.models.Beta
+import org.lumen.models.Boundary
+import org.lumen.models.Decision
+import org.lumen.models.Toml
+import org.lumen.models.TomlValue
+import org.lumen.models.words
 
 internal fun reviewed(path: Path, label: String, pin: String): String {
     require(Files.isRegularFile(path, NOFOLLOW_LINKS)) { "$label missing or linked" }
@@ -14,23 +20,6 @@ internal fun reviewed(path: Path, label: String, pin: String): String {
     val digest = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256").digest(bytes))
     require(digest == pin) { "unreviewed $label" }
     return bytes.decodeToString(throwOnInvalidSequence = true)
-}
-
-// A review ceiling and an independent beta policy. Neither is installation authority.
-enum class Boundary { DECLARATION_ONLY, LIVE_ONLY, HOLD }
-enum class Beta { REVIEW_ONLY, OUTSIDE_WAVE, DENY_BETA, HOLD }
-
-/** What the owner has decided about a model, in its table `release`. Everything else asks the words that follow from it and no model by its name. */
-enum class Decision(val boundary: Boundary, val beta: Beta) {
-    OPEN(Boundary.DECLARATION_ONLY, Beta.REVIEW_ONLY),
-    /** Only for Lumen Live, never installed. */
-    LIVE_ONLY(Boundary.LIVE_ONLY, Beta.REVIEW_ONLY),
-    /** Built, and in no beta. */
-    OUTSIDE_WAVE(Boundary.DECLARATION_ONLY, Beta.OUTSIDE_WAVE),
-    /** Built, and published nowhere. */
-    NEVER_PUBLISHED(Boundary.DECLARATION_ONLY, Beta.DENY_BETA),
-    /** Neither built nor planned until its reference is approved. */
-    HOLD(Boundary.HOLD, Beta.HOLD)
 }
 
 // Which image a plan is for. A test image is never the default, and only a model with apps of its own for it has one.
@@ -117,17 +106,17 @@ class Registry private constructor(val profiles: Map<String, Profile>, val exclu
                 require((id == EXCLUDED && entries.keys == setOf("members") || model.matches(id)) && entries.isNotEmpty()) { "invalid table" }
                 (entries - CANDIDATES).mapValues { (key, node) ->
                     require(node is TomlValue.Str) { "invalid value type" }
-                    val words = PyText.words(node.value)
-                    require(words.isNotEmpty() && words.toSet().size == words.size && words.all(word::matches)) { "invalid list" }
-                    require(words.joinToString(" ") == node.value) { "invalid spacing" }
+                    val all = words(node.value)
+                    require(all.isNotEmpty() && all.toSet().size == all.size && all.all(word::matches)) { "invalid list" }
+                    require(all.joinToString(" ") == node.value) { "invalid spacing" }
                     when (key) {
-                        "stock" -> require(words.all { Stock.read(it) != null }) { "invalid stock" }
-                        !in lists -> require(words.size == 1) { "invalid scalar" }
+                        "stock" -> require(all.all { Stock.read(it) != null }) { "invalid stock" }
+                        !in lists -> require(all.size == 1) { "invalid scalar" }
                     }
                     node.value
                 }
             }
-            val excluded = tables[EXCLUDED]?.getValue("members")?.let(PyText::words).orEmpty().toSet()
+            val excluded = tables[EXCLUDED]?.getValue("members")?.let(::words).orEmpty().toSet()
             require(excluded.all { ModelId.read(it) != null }) { "invalid list" }
             val profiles = sortedMapOf<String, Profile>()
             val seen = mutableSetOf<String>()
@@ -139,14 +128,14 @@ class Registry private constructor(val profiles: Map<String, Profile>, val exclu
                 val capabilities = Capabilities(Target.of(field("abi")), field("fs"), Component(field("hal"), field("transport")), field("slots"))
                 val routes = DeclaredRoutes(field("flow"), field("engine"), field("revision"), p["image"])
                 val decision = named<Decision>(field("decision"), "decision")
-                val apps = AppLists(PyText.words(field("buildApps")), PyText.words(p["testApps"].orEmpty()))
-                val members = PyText.words(field("members"))
+                val apps = AppLists(words(field("buildApps")), words(p["testApps"].orEmpty()))
+                val members = words(field("members"))
                 require(id in members && members.all { ModelId.read(it) != null && it !in excluded && seen.add(it) }) { "conflicting member" }
                 if (decision == Decision.HOLD) require(routes.image == "none" && routes.flow == "live" && routes.engine == "none") { "hold contract" }
                 else require(routes.image == null) { "unknown image policy" }
                 val parts = Parts(p["projector"]?.let(ProjectorCase::of), p["versionCode"]?.let { named<VersionCode>(it, "version rule") } ?: VersionCode.ORDERED)
                 requireParts(apps, capabilities, parts)
-                val stocks = PyText.words(field("stock"))
+                val stocks = words(field("stock"))
                 val candidates = doc.tables.getValue(key)[CANDIDATES]?.let { candidates(it, id, decision, parts.versionCode) }.orEmpty()
                 profiles[id] = Profile(id, hardware, capabilities, routes, stocks, apps, members, field("recipe"), decision, parts, candidates)
             }

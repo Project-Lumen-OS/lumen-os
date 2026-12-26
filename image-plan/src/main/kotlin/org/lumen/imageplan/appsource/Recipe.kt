@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.appsource
 
-import org.lumen.imageplan.PyText
 
 /** What a line of a recipe gives to its app. [at] is that line. */
 internal sealed interface Part {
@@ -110,7 +109,7 @@ internal class Recipes(private val checkout: Checkout, private val folders: Mode
                 "top" -> { need(said.size == 1 && top == null); top = Line(said[0].removeSuffix("/"), at) }
                 "skip" -> { need(said.isNotEmpty()); skips += said }
                 "feature" -> { need(said.isNotEmpty() && said.all(FEATURE::matches)); features += said }
-                "version" -> { need(said.size == 2 && PyText.isDigits(said[0]) && version == null); version = BuildVersion(said[0], said[1]) }
+                "version" -> { need(said.size == 2 && said[0].isNotEmpty() && said[0].all { it in '0'..'9' } && version == null); version = BuildVersion(said[0], said[1]) }
                 else -> wrong()
             }
         }

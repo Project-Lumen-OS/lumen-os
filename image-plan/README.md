@@ -51,7 +51,7 @@ The compiled code that the Play 6 has beside six packages is made from the packa
 | `src/main/kotlin/org/lumen/imageplan/Reviewed.kt` | the digests of the reviewed tables. `reviewedReport` writes it |
 
 Nobody writes `registry.toml`, `revisions.tsv`, `ci/live-starts.tsv`, `layer/models.tsv` and the Projectors in `apps/packages.tsv` by hand. What a model is stands in `devices/<model>/model.toml` and in the files of its families ([devices/README.md](../devices/README.md)), and
-`./gradlew :image-plan:modelTables -PmodelTablesWrite=true` makes the tables of them (`ModelTree.kt`, `ModelTables.kt`). Without the property the task compares them, as `guards` and `check` do.
+`./gradlew :image-plan:modelTables -PmodelTablesWrite=true` makes the tables of them (`ModelTables.kt`, and the reader of the files in `tools/models`). Without the property the task compares them, as `guards` and `check` do.
 
 `matrixCheck` asks everything about them that needs no base: some seconds, a part of `check`. It names each wrong row with its line and the models that take it. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.md) says what a
 new model needs, and [the last chapter](#what-a-message-means) what the messages mean. The suites about packaging run on [tables of their own](src/test/fixtures/registry/README.md), so a model that is not finished turns only the checks of the models red.

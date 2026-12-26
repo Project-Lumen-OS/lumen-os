@@ -506,7 +506,7 @@ public final class Catalog {
      */
     public static final String ENTITLED_PATH = "/entitled/";
 
-    /** A lumen-icons name (apps/core/lumen-icons); a Store without that glyph shows the category's. */
+    /** A lumen-icons name (tools/icons/icons.tsv); a Store without that glyph shows the category's. */
     static final String ICON = "[a-z0-9][a-z0-9_]{0,39}";
 
     private static Build build(Object o, String at, int format, Kind kind) throws Bad {

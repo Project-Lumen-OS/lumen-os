@@ -34,7 +34,7 @@ devices/g0111  ->  vendors/xgimi/lines/x50-ultra  ->  vendors/xgimi/lines/x50  -
 | table | what it says |
 | --- | --- |
 | `[facts]` | who the model is: `code`, `name` (what users see), `id` (its name in downloads and updates, never changed once it was shipped), `slug` (the short name in tags and files) |
-| `[device]` | the projector: chip, interface to the hardware, file system, slots, stock versions (`vendor_firmware`), the one list of its `apps`. The head of [devices.py](../tools/devices/devices.py) has every key |
+| `[device]` | the projector: chip, interface to the hardware, file system, slots, stock versions (`vendor_firmware`), the one list of its `apps`. [DeviceKey.kt](../tools/models/src/main/kotlin/org/lumen/models/DeviceKey.kt) has every key |
 | `[capabilities]` | what a script of the image has to know and cannot see on the projector, see below |
 | `[image]` | what its image is made of: `recipe`, `base`, `uffd`, `projector`, `flags`, `budget` and the words of the recipe, see [FORMAT.md](../image-plan/layer/FORMAT.md#modelstsv) |
 | `[release]` | the decisions of the owner. No family can have it, because nothing follows from a sister |

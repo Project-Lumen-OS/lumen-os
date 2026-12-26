@@ -29,7 +29,7 @@ internal class HidlCalls(private val tree: AppTree, private val list: Table) {
         val source = tree.source(name)
         val made = constant.findAll(source.text).associate { it.groupValues[1] to listOf(it.groupValues[2], it.groupValues[3], it.groupValues[4]) }
         val wanted = calls.associate { call -> call.name to listOf(call.row[2], call.method, (if (call.variant == null) call.values else calls.first { it.name == call.name.removeSuffix("_${call.variant}") }.values)?.let { "\"$it\"" } ?: "null") }
-        return (made.keys + wanted.keys).filter { made[it] != wanted[it] }.sorted().map { "$from: $it is not the one of ${list.name}. Run ./gradlew generateHalCodes" }
+        return (made.keys + wanted.keys).filter { made[it] != wanted[it] }.sorted().map { "$from: $it is not the one of ${list.name}. Run vendors/xgimi/tools/hal/gen_codes.py --write" }
     }
 
     /** Every number is the call that it says it is, in the code table of its firmware. */

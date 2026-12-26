@@ -144,7 +144,7 @@ AOSP_TEST_PUBKEYS = {
 }
 # the licence text of another project, which has to stay as it is: the addresses in it are those of its authors
 LICENCE_TEXT = re.compile(r"^lineage/licences/[a-z0-9-]+\.txt$")
-# the Gradle wrapper, the start animation (own work, apps/core/lumen-audio/README.md) and small made-up files that the tests read
+# the Gradle wrapper, the start animation (own work, tools/brand) and small made-up files that the tests read
 ALLOWED_BINARY = re.compile(r"(^|/)gradle-wrapper\.jar$|^platform/image/bootanimation\.zip$|"
                             r"^tools/devices/test/privapp/\w+\.bin$")
 DER_KEY_MAX = 16 << 10

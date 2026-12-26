@@ -3,6 +3,9 @@ package org.lumen.imageplan
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.lumen.models.Beta
+import org.lumen.models.Boundary
+import org.lumen.models.Verdict
 
 // Writes Reviewed.kt as the tables would need it now, for a person who compares it with the one in the sources and copies it. It reads the tables without asking for their review, so nothing here is a plan, and only this program may do that.
 

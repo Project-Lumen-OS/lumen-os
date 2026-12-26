@@ -5,7 +5,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import kotlin.system.exitProcess
 import org.lumen.imageplan.AppLayout
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.systemlayer.LayerContract
 import org.lumen.imageplan.systemlayer.LayerFact
@@ -18,6 +17,7 @@ import org.lumen.imageplan.systemlayer.LayerRow
 import org.lumen.imageplan.systemlayer.LayerTables
 import org.lumen.imageplan.systemlayer.LayerTerm
 import org.lumen.imageplan.systemlayer.layerNames
+import org.lumen.models.Boundary
 
 /** What the repository gives one model. All of it is worked out by the loaders of a real build. */
 internal class MatrixModel(val profile: Profile, val plan: LayerPlan, val layout: AppLayout)

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.apprules
 
-import org.lumen.imageplan.PyText
-import org.lumen.imageplan.profile.TreeModel
+import org.lumen.models.Model
+import org.lumen.models.words
 
 /**
  * What a model says about the calls to its vendor HAL, in the table `[device]`:
@@ -15,10 +15,10 @@ import org.lumen.imageplan.profile.TreeModel
  */
 internal data class HalFacts(val calls: Map<String, String>, val banned: String?, val unbanned: Map<String, String>, val codes: List<String>, val beside: List<String>) {
     companion object {
-        fun of(model: TreeModel): HalFacts {
-            fun said(key: String) = model[TreeModel.DEVICE, key]?.takeIf { it != "none" }.orEmpty()
-            fun lists(key: String) = PyText.words(said(key)).associate { word -> if (word.count { it == ':' } != 1) throw RuleRefused("${model.origin(TreeModel.DEVICE, key)}: $key has $word, and it takes APP:LIST"); word.substringBefore(':') to word.substringAfter(':') }
-            return HalFacts(lists("hal_calls"), said("hal_banned").ifEmpty { null }, lists("hal_unbanned"), PyText.words(said("hal_codes")) + PyText.words(said("hal_codes_also")), PyText.words(said("hal_codes_iface")))
+        fun of(model: Model): HalFacts {
+            fun said(key: String) = model[Model.DEVICE, key]?.takeIf { it != "none" }.orEmpty()
+            fun lists(key: String) = words(said(key)).associate { word -> if (word.count { it == ':' } != 1) throw RuleRefused("${model.origin(Model.DEVICE, key)}: $key has $word, and it takes APP:LIST"); word.substringBefore(':') to word.substringAfter(':') }
+            return HalFacts(lists("hal_calls"), said("hal_banned").ifEmpty { null }, lists("hal_unbanned"), words(said("hal_codes")) + words(said("hal_codes_also")), words(said("hal_codes_iface")))
         }
     }
 }

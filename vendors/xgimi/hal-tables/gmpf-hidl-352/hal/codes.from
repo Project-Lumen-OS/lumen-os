@@ -1,7 +1,9 @@
 # vendors/xgimi/hal-tables/gmpf-hidl-352/hal/codes.from: the HIDL gmpf codes of the firmwares of the 352-method IGmpf2 library (stock table of
-# the T10 v1.6.3), derived BY METHOD NAME from the Z9X call list (OtherFirmware.kt in tools/generate, ./gradlew
-# generateHalCodes): no number here is written by hand.
+# the T10 v1.6.3), derived BY METHOD NAME from the Z9X call list (vendors/xgimi/tools/hal/derive.py, python3
+# vendors/xgimi/tools/hal/gen_codes.py --write): no number here is written by hand.
 calls	devices/g0082/hal/codes.tsv
+ref	IGmpf	vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv	BpHwGmpf
+ref	IGmpf2	vendors/xgimi/hal-tables/gmpf-hidl/z9x-v6.15.62.tsv	BpHwGmpf2
 stock	IGmpf	vendors/xgimi/hal-tables/gmpf-hidl/t10-v1.6.3.tsv	BpHwGmpf
 stock	IGmpf2	vendors/xgimi/hal-tables/gmpf-hidl/t10-v1.6.3.tsv	BpHwGmpf2
 java	ProjectorBase@gmpf-hidl-352	vendors/xgimi/hal-tables/gmpf-hidl-352/hal/app/src/org/lumen/projector/hal/HalCodes.java

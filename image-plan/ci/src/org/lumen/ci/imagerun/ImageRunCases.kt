@@ -16,13 +16,13 @@ import org.lumen.ci.releasepick.StableVersion
 import org.lumen.ci.releasepick.StartSource
 import org.lumen.ci.releasepick.hasTrial
 import org.lumen.ci.sourcesOf
-import org.lumen.imageplan.Boundary
-import org.lumen.imageplan.Decision
 import org.lumen.imageplan.Mark
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.ReleaseVersion
-import org.lumen.imageplan.Verdict
+import org.lumen.models.Boundary
+import org.lumen.models.Decision
+import org.lumen.models.Verdict
 
 private lateinit var source: Path
 private lateinit var work: Path

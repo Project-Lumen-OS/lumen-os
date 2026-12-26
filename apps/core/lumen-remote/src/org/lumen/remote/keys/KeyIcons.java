@@ -4,7 +4,7 @@ package org.lumen.remote.keys;
 import org.lumen.projector.R;
 
 /**
- * The icons of "Remote buttons": Material Symbols of the Lumen icon set (apps/core/lumen-icons),
+ * The icons of "Remote buttons": Material Symbols of the Lumen icon set (apps/core/lumen-icons, tools/icons/icons.tsv),
  * the icon of each projector action (KeyTable ACTION_ICON) and the marks of the rows.
  */
 final class KeyIcons {

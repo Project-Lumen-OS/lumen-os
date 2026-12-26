@@ -31,11 +31,11 @@ build keep it as their selected keyboard.
 
 ## Pages
 
-`Keyboard.kt` in `tools/generate` holds the Cyrillic and Arabic pages as data and makes their XML. Every page has
+`tools/gen_layouts.py` holds the Cyrillic and Arabic pages as data and puts the language key into every AOSP page:
 four rows of 11 keys, then mode, shift, language (2 columns), space (5 columns), left, right. The Cyrillic pages
 follow the standard ЙЦУКЕН layouts, so a letter row can have 12 keys (ъ, ї or the apostrophe after х): that row gets
 a narrower gap and ends where the others end, and the D-pad goes by the keys' rectangles (`KeyGrid`). Edit the
-table, run `./gradlew generateKeyboard`, commit the XML. An AOSP page is edited by hand, and has the same bottom row.
+table, run `python3 tools/gen_layouts.py write`, commit the XML.
 
 Long presses (the key shows the first one small in its corner, as Gboard for Android TV puts ё on е):
 

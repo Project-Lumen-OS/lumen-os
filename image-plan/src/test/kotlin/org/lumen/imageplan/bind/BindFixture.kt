@@ -6,7 +6,6 @@ import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
 import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Content
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter
@@ -47,6 +46,7 @@ import org.lumen.imageplan.treebind.TreeBindReceipt
 import org.lumen.imageplan.treebind.TreeBindReview
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootReview
+import org.lumen.models.Boundary
 
 // What bindTest, appLabelsTest and dirBindTest stand on: the models, places and attributes of the teaching tables over neutral text. No real table, image, APK or inventory
 // of a real base is read. Whatever a person would review, record or decide is made up here and is evidence of nothing.

@@ -5,7 +5,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
 import org.lumen.imageplan.AppLayout
-import org.lumen.imageplan.Boundary
 import org.lumen.imageplan.Content
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter
@@ -40,6 +39,7 @@ import org.lumen.imageplan.packwire.PackWireLayout
 import org.lumen.imageplan.treebind.TreeBindIssue.*
 import org.lumen.imageplan.treebind.TreeBindPart.*
 import org.lumen.imageplan.treebind.TreeBindRootIssue.*
+import org.lumen.models.Boundary
 
 // Layouts of the teaching tables over neutral text files, under both roots. No image, app or observed base is read. Which root
 // a real base has is not known here: every root below is stated by the test, as a reviewer would state it.
