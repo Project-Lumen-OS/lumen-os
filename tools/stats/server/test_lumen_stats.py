@@ -150,22 +150,6 @@ class T(unittest.TestCase):
         self.assertNotIn("city", cols)
         self.assertEqual(con.execute("SELECT country FROM pings2").fetchone(), ("RU",))
 
-    def test_registry(self):
-        """FAMILIES and NAMES are the device registry (devices/<codename>/device.conf), every supported device."""
-        sys.path.insert(0, os.path.join(GSI, "tools", "devices"))
-        import devices
-        fam, names = {}, {}
-        for code, e in devices.load(GSI).items():
-            old = devices.layered.old_name(GSI, code)   # the names units already send (goat_elegant)
-            for m in e["models"]:
-                fam.setdefault(devices.family(e), {})[m] = old
-                # every model code (reports and licences carry it) has its label: the name with the code
-                self.assertRegex(ls.LABELS[m.lower()], r"^\S+ .+ \((.+, )?%s(, .+)?\)$" % m)
-            names[old] = e["name"]
-            self.assertTrue(ls.LABELS[old].startswith(e["name"].split()[0] + " "), old)
-        self.assertEqual(ls.FAMILIES, fam)
-        self.assertEqual(ls.NAMES, names)
-
     def test_counts_and_updates(self):
         t = 1000 * DAY
         s = self.store

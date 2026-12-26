@@ -10,7 +10,7 @@ and the download server gives the XR06EOS file of V1.2.99 with the same size and
 - Which stock versions Lumen OS Live starts on and where it may be installed for good is in `[release]` of `model.toml`. The image has the
   shared updater as the X50 does: wire id `titannoir`, channel `update-titannoir-test.json` on the tag x50.
 - Image: the X50 line recipe (`image-plan/layer/recipes/x50.tsv`) with this model's identity
-  (`vendors/xgimi/lines/x50/image/x50_prop.txt`, one text for the whole line, and `image/h0061_model_prop.txt` = the stock H0061 file by the rule of `tools/devices/model_props.py`; the stock file
+  (`vendors/xgimi/lines/x50/image/x50_prop.txt`, one text for the whole line, and `image/h0061_model_prop.txt` = the stock H0061 file without its identity keys, `persist.sys.*` and the first-start keys; the stock file
   is the H0062 one with product dianahy).
 - Same as the Pro: feature.xml, keypad.ini, the eye detection file `xlab/HumanDetect.ini` (only its own path differs:
   detection process hd_server2), the HDMI port map, the newsettings tree (`settings_tree_product_dianahy` is res/FP.json, the

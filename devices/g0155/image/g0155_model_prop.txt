@@ -1,9 +1,9 @@
 # The model properties the stock RS30 Ultra Max system loads at every boot: the stock /system/bin/init (XGIMI build)
 # reads /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop; LineageOS init does not. The recipe
 # appends these lines to the image's product build.prop, so they are set from the first second of boot, as on stock.
-# Rule (tools/devices/model_props.py model_rule): every line of the stock G0155 file except the identity keys and
+# Rule: every line of the stock G0155 file except the identity keys and
 # persist.sys.*. Stock file: vendor/etc/xgimimodelname/G0155/build.prop of v1.1.42, sha256
-# d4038dfdd6eeeabcb63b8c357dec7b96ccf4dfc8eec316c11a6a6e2f4eaf7faf (tools/devices/model_props.py check compares it).
+# d4038dfdd6eeeabcb63b8c357dec7b96ccf4dfc8eec316c11a6a6e2f4eaf7faf.
 # Against the X50: its own product name, the blue boot style, the 3 GB RAM heap / hwui / lmkd tuning and 120 Hz UI.
 ro.xgimi.product.name=Product_athena35ultramax
 persist.vendor.xgimi.hd_server=2

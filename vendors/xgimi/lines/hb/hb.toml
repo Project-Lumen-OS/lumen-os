@@ -3,7 +3,7 @@ extends = 'vendors/xgimi'
 [device]
 # The XGIMI Z9X HB line: the MT9660 projectors XGIMI sells as G0130, G0148 and G0118 on one
 # product image, stock ro.product.device goat_elegant, the gmpf AIDL HAL on an Android 13 vendor with 32-bit userspace.
-# devices/g0130 is their one image, and devices/g0148/model.conf and devices/g0118/model.conf name it. devices/g0147 has its own.
+# devices/g0130 is their one image. devices/g0147 has its own.
 # the stock codename the unit reports (ro.product.device): data, never a folder name (devices/ALIASES.tsv)
 family = 'goat_elegant'
 platform = 'mt5873'

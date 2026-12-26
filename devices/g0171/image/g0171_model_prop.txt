@@ -1,9 +1,9 @@
 # The model properties the stock RS30 Pro Flagship system loads at every boot: the stock /system/bin/init (XGIMI build)
 # reads /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop; LineageOS init does not. The recipe
 # (image-plan/layer/recipes/rs30.tsv) appends these lines to the image's product build.prop, so they are set from the first second of boot, as on stock.
-# Rule (tools/devices/model_props.py model_rule): every line of the stock G0171 file except the identity keys and
+# Rule: every line of the stock G0171 file except the identity keys and
 # persist.sys.*. Stock file: vendor/etc/xgimimodelname/G0171/build.prop of v1.2.11 (official FULL OTA), sha256
-# 5cc8162fdece6f31b1f8b561fd1f8426db2ec07222df0468b9aa78be9b399fc6 (tools/devices/model_props.py check compares it).
+# 5cc8162fdece6f31b1f8b561fd1f8426db2ec07222df0468b9aa78be9b399fc6.
 # Against the G0155 (RS30 Ultra Max Flagship, v1.1.42): the same lines but its own product name.
 ro.xgimi.product.name=Product_athena35profs
 persist.vendor.xgimi.hd_server=2

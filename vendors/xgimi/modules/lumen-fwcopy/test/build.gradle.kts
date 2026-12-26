@@ -12,10 +12,13 @@ plugins {
 
 lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/fwcopy/*.java")
 
+// What a model says about its updates.
+dependencies { testImplementation(project(":models")) }
+
 tasks.test {
-    lumen.readsTree(this, "release/ota/fwset.py", "release/ota/image/ota_props.txt", "image-plan/layer/models.tsv", "tools/devices/layered.py", "vendors/xgimi/modules/lumen-fwcopy/src",
+    lumen.readsTree(this, "release/ota/fwset.py", "release/ota/image/ota_props.txt", "image-plan/layer/models.tsv", "vendors/xgimi/modules/lumen-fwcopy/src",
         "vendors/xgimi/lines/x50/image/x50_prop.txt", "vendors/xgimi/lines/hb/image", "vendors/xgimi/lines/x50/image/verify.tsv",
-        *fileTree(lumen.gsi) { include("devices/*/*.toml", "vendors/*/*.toml", "vendors/*/*/*/*.toml") }.map { it.relativeTo(lumen.gsi).path }.sorted().toTypedArray())
+        *fileTree(lumen.gsi) { include("devices/ALIASES.tsv", "devices/*/*.toml", "vendors/*/*.toml", "vendors/*/*/*/*.toml") }.map { it.relativeTo(lumen.gsi).path }.sorted().toTypedArray())
 }
 
 pitest {

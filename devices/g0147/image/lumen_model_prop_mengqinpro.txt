@@ -1,7 +1,7 @@
 # The stock model properties of G0147 (Z6X Pro Flagship, stock tree mengqinpro) on v3.2.1: the lines of
-# vendor/etc/xgimimodelname/G0147/build.prop that the model rule of tools/devices/model_props.py keeps (every line except the identity keys,
+# vendor/etc/xgimimodelname/G0147/build.prop that an image takes over (every line except the identity keys,
 # persist.sys.* and the first-start keys), in the stock order. lumen_model_props.tsv names the model, firmware and stock
-# sha256; tools/devices/model_props.py check holds this file to the stock file of the official v3.2.1 FULL package.
+# sha256, the file of the official v3.2.1 FULL package.
 # Among them ro.xgimi.mem.policy=1P5G: the vendor's init.fusion.rc sets the memory watermark of a 1.5 GB unit
 # (watermark_scale_factor 250; the G0130 file says 2G, 210), the RAM of this model (MemTotal 1406936 kB).
 ro.xgimi.product.name=Product_mengqinpro

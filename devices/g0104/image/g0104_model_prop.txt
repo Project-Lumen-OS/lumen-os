@@ -1,9 +1,9 @@
 # The model properties the stock XGIMI AURA 3 Max system loads at every boot: the stock /system/bin/init (XGIMI build)
 # reads /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop; LineageOS init does not. The recipe
 # (image-plan/layer/recipes/rs30.tsv) appends these lines to the image's product build.prop, so they are set from the first second of boot, as on stock.
-# Rule (tools/devices/model_props.py model_rule): every line of the stock G0104 file except the identity keys and
+# Rule: every line of the stock G0104 file except the identity keys and
 # persist.sys.*. Stock file: vendor/etc/xgimimodelname/G0104/build.prop of v1.3.1 (official FULL OTA), sha256
-# 8f2b4da851d6c817464e43af2c0ec695cd4a27c168d4655e9c0fa99b83b5aa64 (tools/devices/model_props.py check compares it).
+# 8f2b4da851d6c817464e43af2c0ec695cd4a27c168d4655e9c0fa99b83b5aa64.
 ro.xgimi.product.name=Product_oscar
 persist.vendor.xgimi.hd_server=2
 ro.xgimi.fun.hidesystemapp=com.yunos.tv.alitvasr

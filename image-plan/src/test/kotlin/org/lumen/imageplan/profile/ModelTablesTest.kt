@@ -224,6 +224,14 @@ private val cases = linkedMapOf<String, () -> Unit>(
         refused("$TWO: the code ONE002 belongs to one001 too") { tables(edits(TWO, "[device]" to "[device]\nmodels = '{code} ONE002'", "'TWO001 v2.0.0 refuse'" to "'TWO001 v2.0.0 refuse', 'ONE002 v2.0.0 refuse'")).all() }
         refused("${AppTables.SERVER}: has no lines \"${AppTables.BEGIN.trim()}\" and \"${AppTables.END.trim()}\"") { tables(AppTables.SERVER to "import sys\n").all() }
     },
+    // An image that serves several codes or stock versions sets the properties of each one with an init file, which is made of the files that its plan names before it.
+    "properties" to {
+        val (plan, place) = "image-plan/layer/plans/one001.tsv" to "devices/one001/image"
+        val files = arrayOf(plan to "layer-plan\t2\nmodel\tone001\noperation\tby\tpath\tsource\tvalue\tmode\tuid\tgid\tlabel\ncheck\tmodel-props\t.\t$place/a_model_props.tsv,$place/a_model_prop_one.txt,$place/a_model_props.rc\t-\t-\t-\t-\t-\n",
+            "$place/a_model_props.tsv" to "ONE01\tv1.0.1\ta_model_prop_one.txt\t${"0".repeat(64)}\tD1\trule\n", "$place/a_model_prop_one.txt" to "a.b=1\n")
+        same("    setprop a.b 1" in tables(*files).all().getValue("$place/a_model_props.rc").lines(), true)
+        refused("$plan: $place/a_model_prop_one.txt is not there") { tables(files[0], files[1]).all() }
+    },
     // The installer in a trial has the decisions of the owner, and what it needs to tell a projector from its sister. A version without a row is refused there.
     "installer" to {
         fun items(vararg change: Pair<String, String?>) = tables(*change).all().getValue(InstallTables.FILE).lines().map { it.trim().removeSuffix(",") }.filter { it.startsWith("Profile.") || it.startsWith("new ") }

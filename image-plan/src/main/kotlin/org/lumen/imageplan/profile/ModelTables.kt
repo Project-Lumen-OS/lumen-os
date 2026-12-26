@@ -9,6 +9,7 @@ import org.lumen.imageplan.ModelId
 import org.lumen.imageplan.systemlayer.LAYER_FORMAT
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
+import org.lumen.imageplan.systemlayer.LayerModelProps
 import org.lumen.imageplan.systemlayer.LayerTerm
 import org.lumen.models.Decision
 import org.lumen.models.InstallFlow
@@ -23,7 +24,7 @@ import org.lumen.models.words
  * The tables about every model that the planner, the packers, the scripts of a runner and the apps read, made of the files of the models. They are committed, because a changed model is read there line by line,
  * and nobody writes them by hand. What a table may say is asked by whoever reads it. Here only what no reader would notice is refused: a word that nothing takes.
  */
-internal class ModelTables(all: Models, private val read: (String) -> String?) {
+internal class ModelTables(private val all: Models, private val read: (String) -> String?) {
     private val described = all.all
     private val models = all.built
     private val menus = ModelMenus(read)
@@ -87,10 +88,17 @@ internal class ModelTables(all: Models, private val read: (String) -> String?) {
         return (rows.take(at) + made + rows.drop(at).filterIndexed { index, _ -> at + index !in old }).joinToString("\n", postfix = "\n")
     }
 
+    /** The init files that set what the stock of a model sets for itself, each one made of the files that its plan names before it. */
+    private fun properties(): Map<String, String> = models.mapNotNull(all::plan).flatMap { plan -> plan.rows.filter { it.by == "model-props" }.map { row ->
+        val files = row.sources.dropLast(1).associate { it.substringAfterLast('/') to (read(it) ?: throw ModelRefused(plan.name, "$it is not there")).encodeToByteArray() }
+        val (name, table) = files.entries.first()
+        row.sources.last() to LayerModelProps.rc(name, table, files - name).decodeToString()
+    } }.toMap()
+
     /** Every table by its name in the checkout. */
     fun all(): Map<String, String> = linkedMapOf("$MODULE/registry.toml" to registry(), "$MODULE/revisions.tsv" to revisions(), "$MODULE/layer/models.tsv" to layer(), "$MODULE/ci/live-starts.tsv" to starts(),
         "$MODULE/$PACKAGES".let { it to packages(read(it) ?: throw ModelRefused(it, "is not there")) },
-    ) + InstallTables(models).all() + KeyTable(models, read).all() + AppTables(described, menus, read).all()
+    ) + InstallTables(models).all() + KeyTable(models, read).all() + AppTables(described, menus, read).all() + properties()
 
     private fun table(head: List<String>, rows: List<List<String>>) = (listOf(head) + rows).joinToString("") { it.joinToString("\t") + "\n" }
 

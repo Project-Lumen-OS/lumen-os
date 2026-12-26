@@ -273,7 +273,7 @@ say so about `PROPF`, `MODEL_PROPS`, `ALLOWF` and `budget`, which two models may
 | `rs20` | `lines/rs20`, by the stock version | none | `<code>_model_prop.txt` |
 | `rs30` | `lines/rs30` or one of its lines | `budget` if it is another one, `word.ALLOWF` if another model has the same list | `<code>_model_prop.txt`, and `<code>_blobs_allow.txt` if no other model has it |
 | `rs30` without updates | `lines/mira` | the same. A model of another line takes the words about updates away as `devices/g0153` does | the same |
-| `hb` without updates | `lines/hb` | `flags` `uuid` `word.MODEL_PROPS` `word.PROPF` `word.LPROPF` `word.build_id` `word.ota_channel` `word.tag`, as `devices/g0147` | the property files of `PROPF` and `LPROPF`, `lumen_model_props.tsv` with every file that it names, and `lumen_model_props.rc`, byte for byte what `LayerModelProps.rc` gives for that table |
+| `hb` without updates | `lines/hb` | `flags` `uuid` `word.MODEL_PROPS` `word.PROPF` `word.LPROPF` `word.build_id` `word.ota_channel` `word.tag`, as `devices/g0147` | the property files of `PROPF` and `LPROPF`, `lumen_model_props.tsv` with every file that it names, and `lumen_model_props.rc`, which `modelTables` writes |
 
 Three families are not only data yet. The recipes `z9x` and `play6` have one model each, and their rows name the files of G0082 and of G0058. A second model of the recipe `hb` with updates needs code: the certificates and the address of the updates are those of G0130 there, and
 `matrixCheck` refuses another channel.

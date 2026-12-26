@@ -1,5 +1,5 @@
-# The stock model property files of the Z9X (G0082) the image sets (tools/devices/model_props.py,
-# lumen_model_props.rc): one row per vendor firmware whose file the stock dumps have (Z19 = the v6.15.19 dump, Z58 =
+# The stock model property files of the Z9X (G0082) the image sets (LayerModelProps.kt in image-plan makes
+# lumen_model_props.rc of it): one row per vendor firmware whose file the stock dumps have (Z19 = the v6.15.19 dump, Z58 =
 # the v6.15.58 dump, Z62 = the v6.15.62 dump, build.conf). v6.15.58 and v6.15.62 ship the same file, v6.15.19 differs
 # in one line the image does not set (persist.vendor.xgimi.animation.style is commented out there).
 # Only the lines a Lumen Z9X image reads (lines = read): /vendor/app and /vendor/priv-app are hidden at boot

@@ -102,7 +102,7 @@ sign-job-far	test	program:rsync	-	tools/sign/test/sign_job_far_test.py
 sign-order	test	sdk,program:openssl	apps/sdk/testkeys	tools/sign/test/sign_order_test.py
 sign-order-module	test	sdk,program:openssl,env:LUMEN_APEX_TOOLS,env:LUMEN_MODULE_KEYS,env:LUMEN_MODULE	apps/sdk/testkeys	tools/sign/test/sign_order_module_test.py
 sign-order-mutate	mutants	sdk,program:openssl	apps/sdk/testkeys	tools/sign/test/sign_order_mutate.py
-stats-server	test	-	@models,@release,tools/stats	tools/stats/server/test_lumen_stats.py
+stats-server	test	-	tools/stats	tools/stats/server/test_lumen_stats.py
 stats-server-hdmi	test	-	-	tools/stats/server/test_lumen_hdmi.py
 stats-server-report-check	test	-	apps/core/lumen-report	tools/stats/server/test_report_check.py
 stats-server-reports	test	-	-	tools/stats/server/test_lumen_reports.py

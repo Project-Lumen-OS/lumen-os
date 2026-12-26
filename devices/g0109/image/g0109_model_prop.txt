@@ -1,9 +1,9 @@
 # The model properties the stock XGIMI MIRA 4K system loads at every boot: the stock /system/bin/init (XGIMI build)
 # reads /vendor/etc/xgimimodelname/<ro.boot.xgimi.modelname>/build.prop; LineageOS init does not. The recipe
 # (image-plan/layer/recipes/rs30.tsv) appends these lines to the image's product build.prop, so they are set from the first second of boot, as on stock.
-# Rule (tools/devices/model_props.py model_rule): every line of the stock G0109 file except the identity keys and
+# Rule: every line of the stock G0109 file except the identity keys and
 # persist.sys.*. Stock file: vendor/etc/xgimimodelname/G0109/build.prop of v1.3.1 (official FULL OTA), sha256
-# 5e7f014cc35864dcdfb4d7d81f5c7676609f0c68246a17e5642911566f56e606 (tools/devices/model_props.py check compares it).
+# 5e7f014cc35864dcdfb4d7d81f5c7676609f0c68246a17e5642911566f56e606.
 ro.xgimi.product.name=Product_bollywood
 persist.vendor.xgimi.hd_server=2
 ro.xgimi.fun.hidesystemapp=com.yunos.tv.alitvasr

@@ -10,11 +10,14 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 import java.util.Properties;
 
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.CsvSource;
+import org.lumen.models.Model;
+import org.lumen.models.Models;
 
 /** The lists that an image carries for update_engine and for the updater are those of the model, wherever they are written down. */
 final class FwListsTest {
@@ -50,10 +53,10 @@ final class FwListsTest {
     /** What the program that makes an update takes for each model. */
     @ParameterizedTest
     @CsvSource({"G0130, g0130", "G0111, g0111", "G0100, g0100", "H0061, h0061", "H0062, h0062", "H0063, h0063"})
-    void theUpdateOfAModelSaysItToo(String model, String device) throws Exception {
-        Properties p = properties(python("tools/devices/layered.py", "devices/" + device + "/ota.conf"));
-        assertThat(FwSet.checkUpdateList(model, p.getProperty("ab_ota_partitions").replaceAll("[ ,]+", ","))).isNull();
-        assertThat(FwSet.checkLastList(model, p.getProperty("last_copy", ""))).isNull();
+    void theUpdateOfAModelSaysItToo(String model, String device) {
+        Map<String, String> ota = Models.Companion.of(TREE).get(device).table(Model.OTA);
+        assertThat(FwSet.checkUpdateList(model, ota.get("ab_ota_partitions").replaceAll("[ ,]+", ","))).isNull();
+        assertThat(FwSet.checkLastList(model, ota.getOrDefault("last_copy", ""))).isNull();
     }
 
     /** What an image is held to before it is released. */

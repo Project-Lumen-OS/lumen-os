@@ -13,7 +13,7 @@ apps and on the server is made of it. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.
 | `app/` | a recipe or an optional part of an app that only this model has |
 | `stock.tsv` `research/` | the evidence: facts of the original firmware, each with the file that it was read from. Never a file of the firmware itself |
 
-`g0118` and `g0148` have no `model.toml` but a `model.conf`: they are sold with the image of `g0130`. `_menu` and `_image` have what is the same for all, and `ALIASES.tsv` the names that folders had before.
+A code that is sold with the image of another one has no folder: `models` of that model names it, as `g0130` does with G0148 and G0118. `_menu` and `_image` have what is the same for all, and `ALIASES.tsv` the names that folders had before.
 
 ## Families
 
@@ -115,6 +115,7 @@ out of the files above.
 | `GmpfModels.java` | the apps for the stable AIDL interface of XGIMI: which hashes a firmware may answer with |
 | `Models.java` `VcontrolModels.java` `cast/models.tsv` `dlp_parts.tsv` | statistics, the phone remote, screen mirroring, the page About |
 | the marked blocks of `lumen_stats.py` and `github_downloads.py` | the server |
+| `lumen_model_props.rc` beside `lumen_model_props.tsv` | an image that serves several codes or stock versions: the properties that the stock sets for each |
 
 They are committed, so a change of a family is read there model by model. Nobody edits them, and `guards` refuses one that says something else. Two files are only made for an image, by `modelFiles`:
 `capabilities_prop.txt` and `otacerts.zip`.

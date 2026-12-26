@@ -1,4 +1,4 @@
-# The stock model property file of the Z6X Pro G0147 image (tools/devices/model_props.py, lumen_model_props.rc): one
+# The stock model property file of the Z6X Pro G0147 image (LayerModelProps.kt in image-plan makes lumen_model_props.rc of it): one
 # row per model code and vendor firmware whose file the stock dump has (DUMP = the image's own stock dump: the official
 # G0147 v3.2.1 FULL package unpacked on the build host, model.toml var.DUMP). Every line of the model rule (lines = rule).
 ## The Z6X Pro G0147 image serves only G0147 on v3.2.1 (the one firmware of the official server). Among the lines:

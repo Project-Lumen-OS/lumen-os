@@ -1,5 +1,3 @@
-# The model folders of the HB line are devices/g0130 (this entry: the one image of the line), devices/g0148 and
-# devices/g0118 (model.conf); the stock facts the three model codes share are in vendors/xgimi/lines/hb.
 extends = 'vendors/xgimi/lines/hb'
 
 [facts]
