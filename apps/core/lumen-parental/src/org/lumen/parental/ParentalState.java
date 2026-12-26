@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.parental;
 
-import java.util.Collections;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -90,8 +89,6 @@ public final class ParentalState {
         if (!p.hasPin()) p.lockOn = false;
         return p;
     }
-
-    public Set<String> allowedView() { return Collections.unmodifiableSet(allowed); }
 
     private static int choice(int[] options, int v) {
         for (int o : options) if (o == v) return v;
