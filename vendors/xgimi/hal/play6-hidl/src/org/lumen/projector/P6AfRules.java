@@ -43,9 +43,4 @@ final class P6AfRules {
     static boolean fineTuneHint(int type, String value) {
         return type == 18 && HALL_DONE.equals(value);
     }
-
-    /** An AF end event that clears the busy window (330 end is handled by report330). */
-    static boolean clearsBusy(int type) {
-        return type == 5 || type == 2 || type == 18;
-    }
 }

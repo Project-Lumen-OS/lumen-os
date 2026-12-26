@@ -322,7 +322,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
     /**
      * Power On Auto Boot (stock 通电自动开机): the projector starts when the mains comes on. Stock newsettings
      * GmDeviceManager.setPowerOnMode(on ? 1 : 0) and getPowerOnMode() == 1; the vendor keeps it in its boot loader
-     * environment. Read with the menu, written only when the user flips the row (2026-11-19).
+     * environment. Read with the menu, written only when the user flips the row.
      */
     public boolean getPowerOnMode() throws RemoteException { return wire.retU8(key(GET_POWER_ON_MODE)) == POWER_ON_MODE_ON; }
 
@@ -873,8 +873,6 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
      */
     public boolean getCecWakeUp() throws RemoteException { return wire.retBool(key(GET_CEC_WAKE_UP_STATE)); }
     public void setCecWakeUp(boolean on) throws RemoteException { wire.boolRetBool(key(SET_CEC_WAKE_UP), on); }
-    /** Whether this projector's HAL has the flag (both rows of its code table). */
-    public boolean hasCecWakeUp() { return has(GET_CEC_WAKE_UP_STATE) && has(SET_CEC_WAKE_UP); }
 
     // ------------------------------------------------------------------ power diagnostics (read-only, logging only)
     public int getBootReason() throws RemoteException { return wire.retI8(key(GET_BOOT_REASON)); }

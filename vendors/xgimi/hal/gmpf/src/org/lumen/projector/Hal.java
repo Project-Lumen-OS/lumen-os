@@ -240,14 +240,6 @@ public final class Hal {
         return c != null && c.focus().isAfBusy();
     }
 
-    /** Toggle names of {@link #readToggles} / {@link #setToggle} (HalToggle). */
-    public static String[] toggleNames() {
-        HalToggle[] v = HalToggle.values();
-        String[] out = new String[v.length];
-        for (int i = 0; i < v.length; i++) out[i] = v[i].name();
-        return out;
-    }
-
     /** Reads every toggle on lumen-hal; {@code cb} gets name -> value (null = unknown) on the main thread. */
     public static void readToggles(Context ctx, java.util.function.Consumer<java.util.Map<String, Boolean>> cb) {
         HalController.get(ctx).readToggles(m -> cb.accept(byName(m)));

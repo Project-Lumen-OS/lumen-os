@@ -2,7 +2,7 @@
 package org.lumen.projector.panel;
 
 /**
- * Lumen OS 1.0.8 (parity brightness item 13): no brightness change in 3D, as stock. Stock common.json rule list
+ * No brightness change in 3D, as stock. Stock common.json rule list
  * "dlpLumensLevel", rule iRISDeviceNotThreeDimension (DisplayHelper.java:150-152), action 2 (DispatchFun.java:123-125,
  * 222-225): on a model without IRIS (G0082: support_ambient_light_version 3) the brightness page does not open and
  * a slider step does nothing; the press shows "Turn off 3D and try again"; the row is neither greyed nor hidden.
@@ -11,9 +11,6 @@ package org.lumen.projector.panel;
  * the same rule list ({@link #modeLocks}). Plain Java.
  */
 final class Lamp3d {
-    /** KeyEvent.KEYCODE_DPAD_LEFT / KEYCODE_DPAD_RIGHT (plain Java, no android.view import). */
-    static final int KEY_LEFT = 21, KEY_RIGHT = 22;
-
     private Lamp3d() {}
 
     /** True when a brightness change must be refused (fmt3d = IGmpf 192, is3dTo2d = IGmpf 193). */
@@ -29,10 +26,5 @@ final class Lamp3d {
      */
     static boolean modeLocks(Integer lumensMode) {
         return lumensMode != null && (lumensMode == 6 || lumensMode == 12 || lumensMode == 15);
-    }
-
-    /** A step key of the slider. Both directions are refused, so RTL mirroring does not matter. */
-    static boolean isStepKey(int keyCode) {
-        return keyCode == KEY_LEFT || keyCode == KEY_RIGHT;
     }
 }

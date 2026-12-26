@@ -4,14 +4,13 @@ package org.lumen.projector.panel;
 import java.util.concurrent.Callable;
 
 /**
- * Lumen OS 1.0.8 Z9X sweep (2026-11-04): the stock refusal rules of the Z9X settings (SettingMutexManager.mutex per
+ * The stock refusal rules of the Z9X settings (SettingMutexManager.mutex per
  * node, plus common.json rule lists; Z9X G0082 feature.xml:
  * support_Trapezoid_3D=0, display_gamemode_version=3, display_picture_mode_version=2). Each rule returns the FIRST
  * reason in the stock order, or {@link RefusalReason#NONE}. Raw vendor values, tested exactly as stock tests them. The
  * picture settings pages (basic and professional) follow the shared lumen-menu PictureSettingsRule (the Z9X adapter's stock rules).
  * A value that could not be read never refuses. Plain Java, no Android, no HAL: the
  * callers read the values (Snapshot on the main thread, or fresh reads on the HAL thread), this class only decides.
- * sh test/rules/run.sh
  * <p>
  * Only on the HIDL gmpf projectors: HidlStock, HidlRows, the keystone screens and
  * display.HidlStereo.
@@ -184,15 +183,4 @@ public final class PanelRules {
         if (!in.hdmi) return RefusalReason.NOT_HDMI;
         return RefusalReason.NONE;
     }
-
-    // ---- wire values (Z9X G0082: getHdmi2_1() false, so the stock Enhanced index is raw 1)
-
-    /** HDMI mode row index -> 660 wire: 0 Compatible = 0 (1.4), 1 Enhanced = 1 (2.0). Never 2 or 3 on G0082. */
-    public static int edidWire(int index) { return index == 1 ? 1 : 0; }
-
-    /** 661 read -> row index: only raw 1 is Enhanced (stock SignalManager.java:147-151), every other read Compatible. */
-    public static int edidIndex(int raw) { return raw == 1 ? 1 : 0; }
-
-    /** Aspect ratio rows in the stock Z9X order Auto, 4:3, 16:9, Original (GMPF2 wires 2, 0, 1, 4). */
-    public static final int[] ASPECT_WIRES = {2, 0, 1, 4};
 }

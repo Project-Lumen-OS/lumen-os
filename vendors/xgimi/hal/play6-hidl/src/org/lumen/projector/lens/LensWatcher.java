@@ -60,9 +60,6 @@ public final class LensWatcher {
     /** A lens is on the projector (last confirmed read; false before the first one). Any thread. */
     public static boolean isLensIn() { return Boolean.TRUE.equals(sIn); }
 
-    /** The id of the lens that is in (IGmpf2 75), or -1. Any thread. */
-    public static int lensType() { return isLensIn() ? sType : -1; }
-
     /**
      * Play6Modules at the start gate (p6-hal): the connected hook (the first read, then the loop), the screen hooks and
      * LensMode's brightness recovery. No HAL call here.

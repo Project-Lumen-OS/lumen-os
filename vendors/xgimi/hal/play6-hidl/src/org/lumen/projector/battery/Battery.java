@@ -144,11 +144,6 @@ public final class Battery {
             return Boolean.TRUE.equals(adapter) && !Boolean.TRUE.equals(full);
         }
 
-        /** Adapter in and full. */
-        public boolean charged() {
-            return Boolean.TRUE.equals(adapter) && Boolean.TRUE.equals(full);
-        }
-
         /** On the internal battery: adapter out and IGmpf2 52 reports the internal battery (plan 3.3). */
         public boolean discharging() {
             return Boolean.FALSE.equals(adapter) && source != null && source == SRC_INTERNAL;

@@ -43,10 +43,4 @@ public final class P6AfRulesTest {
         for (String s : new String[] {null, "", "AF_Fail", "af_success_into_adjust"}) assertThat(P6AfRules.fineTuneHint(18, s)).isFalse();
         for (int type : new int[] {0, 2, 5, 12, 302, 330}) assertThat(P6AfRules.fineTuneHint(type, "AF_Success_Into_Adjust")).isFalse();
     }
-
-    @Test
-    public void onlyTheEndEventsClearTheBusyTime() {
-        for (int type : new int[] {5, 2, 18}) assertThat(P6AfRules.clearsBusy(type)).isTrue();
-        for (int type : new int[] {0, 1, 4, 8, 12, 302, 330, 333}) assertThat(P6AfRules.clearsBusy(type)).isFalse();
-    }
 }

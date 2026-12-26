@@ -10,7 +10,6 @@ public final class HdmiSignal {
     private static final int WIDTH_MIN = 640, WIDTH_MAX = 7680, HEIGHT_MIN = 480, HEIGHT_MAX = 4320;
     private static final int RATE_MIN_CENTI = 2300, RATE_MAX_CENTI = 24500;
     /** 100 Hz (stock hdmi_game_bt_toast: top speed is meant for inputs above 100 Hz). */
-    private static final int HIGH_RATE_CENTI = 10000;
     private static final float CENTI = 100f;
 
     public final int width, height, frameRateCenti;
@@ -32,9 +31,6 @@ public final class HdmiSignal {
         return width >= WIDTH_MIN && width <= WIDTH_MAX && height >= HEIGHT_MIN && height <= HEIGHT_MAX
                 && frameRateCenti >= RATE_MIN_CENTI && frameRateCenti <= RATE_MAX_CENTI;
     }
-
-    /** >= 100 Hz. */
-    public boolean isHighFrameRate() { return plausible() && frameRateCenti >= HIGH_RATE_CENTI; }
 
     @Override
     public String toString() {

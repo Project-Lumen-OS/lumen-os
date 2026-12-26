@@ -127,14 +127,4 @@ public final class PanelRulesTest {
         assertWithMessage("game page: 3D before HDMI").that(PanelRules.gamePage(base().fmt(2).hdmi(false))).isEqualTo(RefusalReason.THREE_D);
         assertWithMessage("game page: not HDMI").that(PanelRules.gamePage(base().hdmi(false))).isEqualTo(RefusalReason.NOT_HDMI);
     }
-
-    @Test void theNumbersOfTheHdmiModeAndTheAspectRatio() {
-        assertWithMessage("edid wire compat").that(PanelRules.edidWire(0)).isEqualTo(0);
-        assertWithMessage("edid wire enhanced").that(PanelRules.edidWire(1)).isEqualTo(1);
-        assertWithMessage("edid read 1 = Enhanced").that(PanelRules.edidIndex(1)).isEqualTo(1);
-        assertWithMessage("edid read 0 = Compatible").that(PanelRules.edidIndex(0)).isEqualTo(0);
-        assertWithMessage("edid read 2 = Compatible").that(PanelRules.edidIndex(2)).isEqualTo(0);
-        assertWithMessage("edid read 3 = Compatible").that(PanelRules.edidIndex(3)).isEqualTo(0);
-        assertWithMessage("aspect order").that(java.util.Arrays.toString(PanelRules.ASPECT_WIRES)).isEqualTo("[2, 0, 1, 4]");
-    }
 }

@@ -32,14 +32,4 @@ public final class Lamp3dTest {
         assertWithMessage("colour temp 1 17").that(Lamp3d.modeLocks(17)).isFalse();
         assertWithMessage("175 failed").that(Lamp3d.modeLocks(null)).isFalse();
     }
-
-    /** Both arrows: the slider is mirrored in a language that is read from the right. */
-    @Test void bothArrowsAreSteps() {
-        assertWithMessage("LEFT").that(Lamp3d.isStepKey(21)).isTrue();
-        assertWithMessage("RIGHT").that(Lamp3d.isStepKey(22)).isTrue();
-        assertWithMessage("UP").that(Lamp3d.isStepKey(19)).isFalse();
-        assertWithMessage("DOWN").that(Lamp3d.isStepKey(20)).isFalse();
-        assertWithMessage("OK").that(Lamp3d.isStepKey(23)).isFalse();
-        assertWithMessage("BACK").that(Lamp3d.isStepKey(4)).isFalse();
-    }
 }
