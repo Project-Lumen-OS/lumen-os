@@ -25,15 +25,16 @@ import android.widget.TextView;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
+import org.lumen.projector.ambient.AmbientChoice;
 import org.lumen.projector.ambient.AmbientLight;
-import org.lumen.projector.power.Lamp;
+import org.lumen.projector.ambient.AmbientView;
+import org.lumen.projector.power.LampLoan;
 import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
-import org.lumen.ui.theme.Theme.Type;
 
 import java.time.Duration;
 import org.lumen.ui.theme.Theme.Text;
@@ -58,7 +59,7 @@ import org.lumen.ui.theme.Theme.Text;
  *     and the user just started the mode; the system dialog would take the focus and end the mode);
  *  3. A2DP sink connected: "Connected: <phone>", 8 s later the light: Off = Lamp.off (196, 195(false), 196; a
  *     device-protected marker first, so a process death relights it at the next connect) or the ambient light
- *     (ambient/AmbientLight.AmbientView inside this window, lamp on);
+ *     (ambient/AmbientView inside this window, lamp on);
  *  4. keys: volume keys and media keys stay with the system; OK / LEFT / RIGHT = play-pause / previous / next to
  *     the phone (AVRCP); UP / DOWN = ambient colour; any other key while the light is off shows the card for 10 s;
  *     BACK (or HOME, or another window) ends the mode;
@@ -71,21 +72,20 @@ public final class SpeakerMode extends Panel {
     private static final String PREFS = "p6_speaker";
     /** Light while a phone plays: 0 off, 1 ambient light. */
     private static final String K_LIGHT = "light";
-    /** Marker: this mode turned the lamp off (Lamp.on owed). */
-    private static final String K_LAMP_OFF = "lamp_off";
+    /** The lamp is out while a phone plays. */
+    private static final LampLoan LAMP = new LampLoan(TAG, "speaker mode");
     public static final int LIGHT_OFF = 0, LIGHT_AMBIENT = 1;
 
     private static final int DISCOVERABLE_S = 300;
     private static final long LIGHT_DELAY_MS = 8_000;
     private static final long PEEK_MS = 10_000;
-    private static final long RECOVER_DELAY_MS = 6_000;
     private static final int STARTING = 0, WAITING = 1, CONNECTED = 2, FAILED = 3;
 
     private static volatile SpeakerMode sActive;
 
     private final Context app;
     private int state = STARTING;                                        // main thread
-    private boolean closed, lampOff, receivers;
+    private boolean closed, receivers;
     /** Opened by closing the projector (the stock ambient speaker, IGmpf 227 event type 4 status 1). */
     private final boolean lid;
     private int prevScanMode = -1;
@@ -93,7 +93,7 @@ public final class SpeakerMode extends Panel {
     private FrameLayout root;
     private LinearLayout card;
     private TextView status, hint;
-    private AmbientLight.AmbientView ambient;
+    private AmbientView ambient;
     private final Runnable applyLight = this::applyLight;
     private final Runnable hidePeek = this::hidePeek;
 
@@ -119,17 +119,7 @@ public final class SpeakerMode extends Panel {
         Log.i(TAG, "light while playing: " + (v == LIGHT_AMBIENT ? "ambient" : "off"));
     }
 
-    private static SharedPreferences prefs(Context c) {
-        try {
-            return c.getApplicationContext().createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        } catch (Throwable t) {
-            return c.getApplicationContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE);
-        }
-    }
-
-    private static void markLampOff(Context app, boolean on) {
-        try { prefs(app).edit().putBoolean(K_LAMP_OFF, on).commit(); } catch (Throwable t) { Log.w(TAG, "marker: " + t); }
-    }
+    private static SharedPreferences prefs(Context c) { return LampLoan.file(c, PREFS); }
 
     /**
      * Play6Modules at the start gate: after every IGmpf (re)connect, a lamp a dead speaker mode left off is lit again
@@ -138,12 +128,7 @@ public final class SpeakerMode extends Panel {
     public static void install(Context ctx) {
         final Context app = ctx.getApplicationContext();
         BtRole.recoverIfNeeded(app);
-        Hal.addConnectedListener(() -> Ui.main().postDelayed(() -> {
-            if (sActive != null || !prefs(app).getBoolean(K_LAMP_OFF, false)) return;
-            if (StandbyState.isActive()) { markLampOff(app, false); return; }
-            Log.w(TAG, "connect: the lamp was left off by a speaker mode: on again");
-            Lamp.on("speaker recovery", on -> { if (Boolean.TRUE.equals(on)) markLampOff(app, false); });
-        }, RECOVER_DELAY_MS));
+        LAMP.recover(() -> prefs(app), () -> sActive != null);
         // Stock parity (the stock Bluetooth service's BluetoothReceiver: a phone connecting as A2DP sink starts the
         // sound mode, setCurrentSoundMode(24)): with both A2DP roles at once (coexist image) a known phone can
         // connect at any time; then the speaker mode opens with that phone, as stock. BACK ends it as usual.
@@ -206,103 +191,22 @@ public final class SpeakerMode extends Panel {
         open(app, true, null);
     }
 
-    /**
-     * The stock ambient speaker (stock parity 2026-10-21): the vendor reports closing the projector as IGmpf 227
-     * event type 4 status 1 (only while IGmpf2 70 says "ambient speaker"; with "shut down" the vendor powers off by
-     * itself) and opening as type 4 with another status (stock XRM MachineStateService; the same event twice is
-     * ignored, as stock). Closed: the speaker mode with the ambient light of the Ambient light settings (stock
-     * doubanfm AtmosphereLightService; colour "None" = the picture off), unless the setup is not finished or the
-     * starry sky lens is in (stock toggleAtmosphereState). Opened: a speaker mode the lid started ends.
-     * No IGmpf 174 / 175 lumens-mode change and no keystone reset on entry (stock does both; the reset would wipe
-     * the user's keystone). Called once from Play6Modules (connected listener on the main thread).
-     */
-    public static void installLidTrigger(Context ctx) {
-        final Context app = ctx.getApplicationContext();
-        Hal.addMusicPlayerEventListener(new Hal.MusicPlayerEventListener() {
-            private int lastKey = -1, lastStatus = -1;
-            @Override public void onMusicPlayerEvent(int type, int keycode, int status) {
-                if (type != LID_EVENT_TYPE) return;
-                if (keycode == lastKey && status == lastStatus) return;      // stock: the same event twice is ignored
-                lastKey = keycode;
-                lastStatus = status;
-                if (status == LID_CLOSED) onLidClosed(app); else onLidOpened(app);
-            }
-        });
-        // a lens taken off while the projector is closed: the ambient speaker again, as stock
-        org.lumen.projector.lens.LensMode.addOnLensRemoved(() -> {
-            if (sLidClosed && sActive == null && !AmbientLight.isOpen() && org.lumen.system.FirstSetup.done(app)) {
-                if (supported()) open(app, true, null); else AmbientLight.open(app);
-            }
-        });
-    }
+    /** Main thread ({@link Lid}): the projector was closed: the ambient speaker with its light at once. */
+    static void openForLid(Context app) { open(app, true, null); }
 
-    private static final int LID_EVENT_TYPE = 4, LID_CLOSED = 1;
-
-    /** Brightness (IGmpf 177) read when the projector was closed; -1 = none. p6-hal writes, p6-hal reads. */
-    private static volatile int sLidLevel = -1;
-
-    /** The projector is closed (lid event type 4 status 1, until the next "opened"). */
-    private static volatile boolean sLidClosed;
-
-    /** The projector is closed now: BACK does not turn the light off (2026-10-24). */
-    public static boolean isLidClosed() { return sLidClosed; }
-
-    private static void onLidClosed(Context app) {
-        sLidClosed = true;
-        Log.i(TAG, "projector closed (ambient speaker)");
-        Hal.run((g, g2) -> {
-            try { sLidLevel = g.getLampLevel(); Log.i(TAG, "closed: 177 brightness " + sLidLevel); }
-            catch (Throwable t) { sLidLevel = -1; }
-        });
-        if (!org.lumen.system.FirstSetup.done(app)) { Log.i(TAG, "setup not complete: ignored"); return; }
-        Hal.query((g, g2) -> g2.isIdentityOpen() && g2.isConvexLensIn(), lens -> {
-            if (Boolean.TRUE.equals(lens)) { Log.i(TAG, "starry sky lens in: no ambient speaker (as stock)"); return; }
-            SpeakerMode cur = sActive;
-            if (cur != null) {
-                cur.lidTookOver();
-                return;
-            }
-            if (!supported()) {
-                Log.i(TAG, "no A2DP sink on this image: the ambient light only");
-                AmbientLight.open(app);
-                return;
-            }
-            open(app, true, null);
-        });
-    }
-
-    /**
-     * Device 2026-10-21: after an ambient speaker session the user found the brightness at 3 (it was 10). Not
-     * written by Lumen (the ambient brightness stays "As set"), so the vendor lowers it while the projector is
-     * closed. Opening: 3 s later, when 177 reads lower than at closing, power saving is off (327) and the adapter
-     * is in (238), the level of the closing is written back (176). On battery the vendor's own lowering stays.
-     */
-    private static void restoreLidLevel() {
-        final int saved = sLidLevel;
-        sLidLevel = -1;
-        if (saved < 1 || saved > 10) return;
-        Hal.runDelayed((g, g2) -> {
-            try {
-                int now = g.getLampLevel();
-                boolean eco = g.getEcoState(), adapter = g.isAdapterPowered();
-                Log.i(TAG, "opened: 177 brightness " + now + " (closed at " + saved + "), eco " + eco + ", adapter " + adapter);
-                if (now >= 1 && now < saved && !eco && adapter) {
-                    g.setLampLevel(saved);
-                    Log.i(TAG, "opened: brightness back to " + saved + " (177 now " + g.getLampLevel() + ")");
-                }
-            } catch (Throwable t) {
-                Log.w(TAG, "opened: brightness: " + t);
-            }
-        }, 3_000);
-    }
-
-    private static void onLidOpened(Context app) {
-        sLidClosed = false;
-        Log.i(TAG, "projector opened");
-        restoreLidLevel();
+    /** The projector was closed: a speaker mode that is on already shows its light now. False: none is on. */
+    static boolean closedWhileOn() {
         SpeakerMode cur = sActive;
-        if (cur != null && cur.lid) cur.dismiss();
-        else if (AmbientLight.isOpen() && !supported()) AmbientLight.close();
+        if (cur != null) cur.lidTookOver();
+        return cur != null;
+    }
+
+    /** The projector was opened: a speaker mode that the lid started ends. False: none was on that it started. */
+    static boolean openedAgain() {
+        SpeakerMode cur = sActive;
+        if (cur == null || !cur.lid) return false;
+        cur.dismiss();
+        return true;
     }
 
     /** A manual speaker mode is on and the projector was closed: show the ambient light now, as stock. */
@@ -400,10 +304,10 @@ public final class SpeakerMode extends Panel {
     /** The light while a phone plays: off (lamp) or the ambient light (lamp on). */
     private void applyLight() {
         if (closed || (state != CONNECTED && !(lidLight && state == WAITING))) return;
-        boolean ambientLight = lidLight ? AmbientLight.colorIndex(app) != AmbientLight.NONE : light(app) == LIGHT_AMBIENT;
+        boolean ambientLight = lidLight ? AmbientChoice.colorIndex(app) != AmbientChoice.NONE : light(app) == LIGHT_AMBIENT;
         if (ambientLight) {
             if (ambient == null) {
-                ambient = new AmbientLight.AmbientView(app, AmbientLight.colorIndex(app), AmbientLight.modeIndex(app));
+                ambient = new AmbientView(app, AmbientChoice.colorIndex(app), AmbientChoice.modeIndex(app));
                 root.addView(ambient, 0, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
                         ViewGroup.LayoutParams.MATCH_PARENT));
                 ambient.start();
@@ -414,11 +318,7 @@ public final class SpeakerMode extends Panel {
             return;
         }
         card.setVisibility(View.GONE);
-        if (lampOff) return;
-        if (StandbyState.isActive()) return;
-        lampOff = true;
-        markLampOff(app, true);
-        Lamp.off("speaker mode", on -> Log.i(TAG, "lamp off -> 196 reads " + on));
+        if (!LAMP.out() && !StandbyState.isActive()) LAMP.putOut(prefs(app));
     }
 
     /** Relights the lamp this mode turned off (the card is shown again). */
@@ -429,12 +329,7 @@ public final class SpeakerMode extends Panel {
             ambient = null;
             AmbientLight.holdLevel(app, false);
         }
-        if (!lampOff) return;
-        lampOff = false;
-        Lamp.on("speaker " + why, on -> {
-            Log.i(TAG, "lamp on (" + why + ") -> 196 reads " + on);
-            if (Boolean.TRUE.equals(on) && !lampOff) markLampOff(app, false);
-        });
+        LAMP.giveBack(prefs(app), why);
     }
 
     /** A key while the light is off: the card for PEEK_MS, then dark again. */
@@ -568,12 +463,12 @@ public final class SpeakerMode extends Panel {
         if (state == CONNECTED && (code == KeyEvent.KEYCODE_DPAD_CENTER || code == KeyEvent.KEYCODE_ENTER
                 || code == KeyEvent.KEYCODE_DPAD_LEFT || code == KeyEvent.KEYCODE_DPAD_RIGHT)) {
             if (ev.getAction() == KeyEvent.ACTION_UP) {
-                AmbientLight.sendMedia(app, code == KeyEvent.KEYCODE_DPAD_LEFT ? KeyEvent.KEYCODE_MEDIA_PREVIOUS
+                AmbientView.sendMedia(app, code == KeyEvent.KEYCODE_DPAD_LEFT ? KeyEvent.KEYCODE_MEDIA_PREVIOUS
                         : code == KeyEvent.KEYCODE_DPAD_RIGHT ? KeyEvent.KEYCODE_MEDIA_NEXT : KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE);
             }
             return true;
         }
-        if (ev.getAction() == KeyEvent.ACTION_DOWN && (lampOff || card.getVisibility() != View.VISIBLE)) peek();
+        if (ev.getAction() == KeyEvent.ACTION_DOWN && (LAMP.out() || card.getVisibility() != View.VISIBLE)) peek();
         return true;
     }
 
@@ -583,9 +478,9 @@ public final class SpeakerMode extends Panel {
      */
     @Override
     protected boolean onBack() {
-        if (sLidClosed) {
+        if (Lid.isClosed()) {
             Log.i(TAG, "BACK ignored: the projector is closed");
-            if (lampOff || card.getVisibility() != View.VISIBLE) peek();
+            if (LAMP.out() || card.getVisibility() != View.VISIBLE) peek();
             return true;
         }
         return false;
@@ -602,15 +497,7 @@ public final class SpeakerMode extends Panel {
             receivers = false;
         }
         if (ambient != null) { ambient.stop(); AmbientLight.holdLevel(app, false); }
-        if (lampOff && !StandbyState.isActive()) {
-            lampOff = false;
-            Lamp.on("speaker end", on -> {
-                Log.i(TAG, "lamp on (end) -> 196 reads " + on);
-                if (Boolean.TRUE.equals(on)) markLampOff(app, false);
-            });
-        } else if (lampOff) {
-            markLampOff(app, false);                                     // the standby owns the lamp now
-        }
+        LAMP.giveBack(prefs(app), "end");
         BluetoothAdapter a = BtRole.adapter(app);
         if (a != null && prevScanMode >= 0) {
             try { Log.i(TAG, "scan mode back to " + prevScanMode + " -> " + a.setScanMode(prevScanMode)); } catch (Throwable t) { Log.w(TAG, "scan mode: " + t); }

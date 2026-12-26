@@ -128,15 +128,15 @@ final class Play6MenuPages implements MenuController.Pages {
         ambColor = p.add(new P6ChoiceRow(app, s(R.string.p6_amb_color), labels(app, R.string.p6_amb_c_orange,
                 R.string.p6_amb_c_blue, R.string.p6_amb_c_yellow, R.string.p6_amb_c_green, R.string.p6_amb_c_pink,
                 R.string.p6_amb_c_purple, R.string.p6_amb_c_colorful, R.string.p6_amb_c_none),
-                (row, i) -> org.lumen.projector.ambient.AmbientLight.setColor(app, i)));
+                (row, i) -> org.lumen.projector.ambient.AmbientChoice.setColor(app, i)));
         ambEffect = p.add(new P6ChoiceRow(app, s(R.string.p6_amb_effect), labels(app, R.string.p6_amb_e_standard,
                 R.string.p6_amb_e_always, R.string.p6_amb_e_rhythm),
-                (row, i) -> org.lumen.projector.ambient.AmbientLight.setMode(app, i)));
+                (row, i) -> org.lumen.projector.ambient.AmbientChoice.setMode(app, i)));
         CharSequence[] levels = new CharSequence[11];
         levels[0] = s(R.string.p6_amb_level_same);
         for (int i = 1; i <= 10; i++) levels[i] = Integer.toString(i);
         ambLevel = p.add(new P6ChoiceRow(app, s(R.string.p6_amb_level), levels,
-                (row, i) -> org.lumen.projector.ambient.AmbientLight.setLevel(app, i)));
+                (row, i) -> org.lumen.projector.ambient.AmbientChoice.setLevel(app, i)));
         ambLevel.setCommitDelay(CHOICE_COMMIT_MS);
         ambColor.setWraps(true);                     // named colours and effects go round, the level stops
         ambEffect.setWraps(true);
@@ -163,9 +163,9 @@ final class Play6MenuPages implements MenuController.Pages {
         visible(spkOn, spk || amb);
         visible(ambDesc, spk || amb);
         for (View v : new View[] {ambColor, ambEffect, ambLevel}) visible(v, amb);
-        ambColor.setSelected(org.lumen.projector.ambient.AmbientLight.colorIndex(app));
-        ambEffect.setSelected(org.lumen.projector.ambient.AmbientLight.modeIndex(app));
-        ambLevel.setSelected(org.lumen.projector.ambient.AmbientLight.level(app));
+        ambColor.setSelected(org.lumen.projector.ambient.AmbientChoice.colorIndex(app));
+        ambEffect.setSelected(org.lumen.projector.ambient.AmbientChoice.modeIndex(app));
+        ambLevel.setSelected(org.lumen.projector.ambient.AmbientChoice.level(app));
         Integer lid = amb ? snap.slideFunc : null;
         visible(lidRow, lid != null);
         if (lid != null) lidRow.setSelected(lid == 0 ? 0 : 1);

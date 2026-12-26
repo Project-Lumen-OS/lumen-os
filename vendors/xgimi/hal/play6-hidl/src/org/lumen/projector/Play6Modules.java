@@ -49,6 +49,7 @@ import org.lumen.projector.setup.SetupBridgeProvider;
 import org.lumen.projector.setup.SetupEvents;
 import org.lumen.projector.source.GmpfTvEvents;
 import org.lumen.projector.source.Play6Hdmi;
+import org.lumen.projector.speaker.Lid;
 import org.lumen.projector.speaker.SpeakerMode;
 import org.lumen.projector.sys.AndroidBoot;
 import org.lumen.projector.voice.AssistantHost;
@@ -181,7 +182,7 @@ public final class Play6Modules implements ProjectorModules {
         // connected and SCREEN_ON hooks: the equalizer of the built-in speaker
         s.add(ModuleStep.of("Play6Peq", () -> Play6Peq.install(app)));
         // as stock: closing / opening the projector (IGmpf 227 event type 4) starts / ends the ambient speaker
-        s.add(ModuleStep.of("SpeakerMode lid", () -> SpeakerMode.installLidTrigger(app)));
+        s.add(ModuleStep.of("SpeakerMode lid", () -> Lid.install(app)));
         // connected and screen hooks: the magnetic lens mode, IGmpf2 84 / 75 polled while lit
         s.add(ModuleStep.of("LensWatcher", () -> LensWatcher.install(app)));
         // connected, power event and screen hooks

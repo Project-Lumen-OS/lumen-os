@@ -4,7 +4,6 @@ package org.lumen.projector;
 import android.content.Context;
 import android.os.IHwBinder;
 import android.os.SystemClock;
-import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.projector.ak.AkOverlay;
@@ -13,7 +12,6 @@ import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6MusicPlayerCallback;
 import org.lumen.projector.hal.Play6PowerCallback;
-import org.lumen.projector.hal.ReplyException;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -63,13 +61,9 @@ import java.util.concurrent.atomic.AtomicBoolean;
  */
 public final class Hal {
     private static final String TAG = "LumenHal";
-    private static final String FOCUS_TAG = "LumenFocus";
-    private static final long AF_DEBOUNCE_MS = 1_000;
-    private static final long AF_BUSY_MS = 15_000;
     private static final long RECONNECT_MIN_MS = 500;
     private static final long RECONNECT_MAX_MS = 10_000;
     private static final long REFUSED_NOTICE_GAP_MS = 2_000;
-    private static final int LISTENER_TRIES = 3;
     private static final String POWER_TAG = "LumenPower";
     private static final String MUSIC_TAG = "LumenMusic";
     /**
@@ -102,12 +96,12 @@ public final class Hal {
         void onFocusEvent(int type, String value);
     }
 
-    /** Vendor power events (IPowerCallback.powerEvent), on the MAIN thread in arrival order. Must not block. */
     /** Vendor music-player events (type 4 = the projector closed (status 1) / opened), on the MAIN thread. */
     public interface MusicPlayerEventListener {
         void onMusicPlayerEvent(int type, int keycode, int status);
     }
 
+    /** Vendor power events (IPowerCallback.powerEvent), on the MAIN thread in arrival order. Must not block. */
     public interface PowerEventListener {
         void onPowerEvent(int type, String value);
     }
@@ -115,18 +109,19 @@ public final class Hal {
     /** Request results (as the Z9X Hal). */
     public static final int REQ_OK = 0, REQ_BUSY = 1, REQ_NOT_READY = 2, REQ_UNSUPPORTED = 3;
 
-    private static final CopyOnWriteArrayList<FocusEventListener> LISTENERS = new CopyOnWriteArrayList<>();
     private static final CopyOnWriteArrayList<PowerEventListener> POWER_LISTENERS = new CopyOnWriteArrayList<>();
     private static final CopyOnWriteArrayList<MusicPlayerEventListener> MUSIC_LISTENERS = new CopyOnWriteArrayList<>();
-    private static Play6MusicPlayerCallback sMusicCallback;
-    private static boolean sRegistered215, sRegistered227;
-    private static int sMusicTries;
     private static final CopyOnWriteArrayList<Runnable> CONNECT_LISTENERS = new CopyOnWriteArrayList<>();
-    private static final Play6Gmpf GMPF = new Play6Gmpf((type, value) -> Ui.main().post(() -> dispatchEvent(type, value)));
+    private static final Play6Gmpf GMPF = new Play6Gmpf((type, value) -> Ui.main().post(() -> Play6Focus.event(type, value)));
     private static final Play6Gmpf2 GMPF2 = new Play6Gmpf2();
     private static final AtomicBoolean LONG_IN_FLIGHT = new AtomicBoolean();
-    /** An auto keystone (326) is queued or running: claimed by requestKeystone, released when it ends. */
-    private static final AtomicBoolean KST_IN_FLIGHT = new AtomicBoolean();
+    /** Kept here for as long as the process lives: the vendor holds only a binder reference. */
+    private static final Play6PowerCallback POWER_CALLBACK = new Play6PowerCallback((type, value) -> Ui.main().post(() -> dispatchPowerEvent(type, value)));
+    private static final Play6MusicPlayerCallback MUSIC_CALLBACK = new Play6MusicPlayerCallback((type, key, status) -> Ui.main().post(() -> dispatchMusicEvent(type, key, status)));
+    /** The events of the vendor, in the order in which their calls are sent at every connection. */
+    private static final Registration FOCUS = new Registration("LumenFocus", "298", GMPF::connectFocusManager, "306", GMPF::setFocusListener, null),
+            POWER = new Registration(POWER_TAG, "235", () -> GMPF.connectPowerManager(POWER_CALLBACK), "242", () -> GMPF.setPowerListener(POWER_CALLBACK), POWER_LISTENER_SWITCH),
+            MUSIC = new Registration(MUSIC_TAG, "215", () -> GMPF.connectMusicPlayer(MUSIC_CALLBACK), "227", () -> GMPF.setMusicPlayerListener(MUSIC_CALLBACK), MUSIC_LISTENER_SWITCH);
     private static final IHwBinder.DeathRecipient DEATH = cookie -> worker().post(() -> onDied(cookie));
 
     private static SafeHandler sHal;
@@ -134,25 +129,11 @@ public final class Hal {
     private static volatile Context sApp;
     private static volatile boolean sGateOpen;
     private static volatile boolean sConnected;
-    private static volatile long sAfBusyUntil;
-    /** Strong reference (the HAL keeps only a binder reference): the power listener of 235 / 242. */
-    private static Play6PowerCallback sPowerCallback;
-    /** 235 and 242 both returned normally on the current connection (the vendor sends us its events). */
-    private static volatile boolean sPowerListening;
-    /** Why the power listener is not registered, for Diagnostics; null while it is. */
-    private static volatile String sPowerState = "not registered yet";
     // p6-hal thread state
     private static long sGeneration;
     private static long sReconnectDelay = RECONNECT_MIN_MS;
     private static Runnable sFirstConnected;
-    /** 298 / 306 reached the HAL on this connection (reset in connectOnce): neither is sent twice. */
-    private static boolean sRegistered298, sRegistered306;
-    private static int sListenerTries;
-    /** 235 / 242 reached the HAL on this connection (reset in connectOnce): neither is sent twice. */
-    private static boolean sRegistered235, sRegistered242;
-    private static int sPowerTries;
     // main thread state
-    private static long sLastAfRequestAt = -100_000L;
     private static long sLastRefusedNoticeAt = -100_000L;
 
     // ================================================================== start (Play6Modules)
@@ -214,16 +195,9 @@ public final class Hal {
         Log.i(TAG, "connected (IGmpf, generation " + gen + ")");
         if (GMPF2.verifyIdentity()) Log.i(TAG, "IGmpf2 guard open");
         else Log.w(TAG, "IGmpf2 guard closed: every IGmpf2 feature stays unavailable");
-        sRegistered298 = sRegistered306 = false;
-        sListenerTries = 0;
-        registerFocusListener();
-        sRegistered235 = sRegistered242 = false;
-        sPowerListening = false;
-        sPowerTries = 0;
-        registerPowerListener();
-        sRegistered215 = sRegistered227 = false;
-        sMusicTries = 0;
-        registerMusicListener();
+        FOCUS.connected(gen);
+        POWER.connected(gen);
+        MUSIC.connected(gen);
         Context app = sApp;
         if (app != null) {
             try { Play6Motor.onConnected(app); } catch (Throwable t) { Log.w(TAG, "motor: " + t); }
@@ -237,145 +211,18 @@ public final class Hal {
         return d;
     }
 
-    /**
-     * p6-hal: 298 connectProjectorFocusManager then 306 setProjectorFocusListener with the same callback,
-     * each at most once per connection, as the Z9X HalController: a call that reached the HAL (also one
-     * with a bad reply) is never sent again, and a retry sends only the call that was not delivered (up to
-     * LISTENER_TRIES tries per connection, 1 s apart).
-     */
-    private static void registerFocusListener() {
-        if (!sConnected) return;
-        final long gen = sGeneration;
-        try {
-            if (!sRegistered298) {
-                GMPF.connectFocusManager();                    // 298
-                sRegistered298 = true;
-            }
-            if (!sRegistered306) {
-                GMPF.setFocusListener();                       // 306, same callback object
-                sRegistered306 = true;
-            }
-            Log.i(FOCUS_TAG, "listener registered (298, 306)");
-        } catch (ReplyException e) {
-            // reached the HAL: do not send it again
-            String code = sRegistered298 ? "306" : "298";
-            if (!sRegistered298) sRegistered298 = true; else sRegistered306 = true;
-            Log.w(FOCUS_TAG, "listener: " + code + " delivered, bad reply (not repeated): " + e.getMessage());
-            if (!sRegistered306) worker().postDelayed(() -> retryFocusListener(gen), 1_000);
-        } catch (Throwable t) {
-            Log.w(FOCUS_TAG, "listener failed (" + (sListenerTries + 1) + "/" + LISTENER_TRIES + "): " + t);
-            if (++sListenerTries < LISTENER_TRIES) worker().postDelayed(() -> retryFocusListener(gen), 1_000);
-        }
-    }
+    /** p6-hal: the vendor is still the one of the {@code gen}th connection. */
+    static boolean connectedAs(long gen) { return sConnected && gen == sGeneration; }
 
-    /** p6-hal: a delayed listener retry, only on the connection it was made for. */
-    private static void retryFocusListener(long gen) {
-        if (sConnected && gen == sGeneration) registerFocusListener();
-    }
-
-    /**
-     * p6-hal: 235 connectPowerManager then 242 setPowerListener with the same callback, as stock
-     * com.xgimi.gmpf.api.PowerManager, each at most once per connection with the retry rule of the focus
-     * listener (a call that reached the HAL is never sent again). Skipped while the kill switch says 0.
-     * {@link #isPowerListenerRegistered} is true only when both returned normally.
-     */
-    private static void registerPowerListener() {
-        if (!sConnected) return;
-        if (!powerListenerEnabled()) {
-            sPowerState = "off (" + POWER_LISTENER_SWITCH + "=0)";
-            Log.i(POWER_TAG, "listener not registered: " + POWER_LISTENER_SWITCH + "=0");
-            return;
-        }
-        if (sPowerCallback == null) {
-            sPowerCallback = new Play6PowerCallback((type, value) -> Ui.main().post(() -> dispatchPowerEvent(type, value)));
-        }
-        final long gen = sGeneration;
-        try {
-            if (!sRegistered235) {
-                GMPF.connectPowerManager(sPowerCallback);      // 235
-                sRegistered235 = true;
-            }
-            if (!sRegistered242) {
-                GMPF.setPowerListener(sPowerCallback);         // 242, same callback object
-                sRegistered242 = true;
-            }
-            sPowerListening = true;
-            sPowerState = null;
-            Log.i(POWER_TAG, "listener registered (235, 242)");
-        } catch (ReplyException e) {
-            // reached the HAL: do not send it again
-            String code = sRegistered235 ? "242" : "235";
-            if (!sRegistered235) sRegistered235 = true; else sRegistered242 = true;
-            sPowerState = code + " delivered with a bad reply";
-            Log.w(POWER_TAG, "listener: " + code + " delivered, bad reply (not repeated): " + e.getMessage());
-            if (!sRegistered242) worker().postDelayed(() -> retryPowerListener(gen), 1_000);
-        } catch (Throwable t) {
-            sPowerState = "failed: " + t;
-            Log.w(POWER_TAG, "listener failed (" + (sPowerTries + 1) + "/" + LISTENER_TRIES + "): " + t);
-            if (++sPowerTries < LISTENER_TRIES) worker().postDelayed(() -> retryPowerListener(gen), 1_000);
-        }
-    }
-
-    /**
-     * p6-hal: 215 connectMusicPlayerManager then 227 setMusicPlayerListener with the same callback, as stock
-     * MusicPlayerManager.native_setup, with the retry rule of the focus listener (a call that reached the HAL is
-     * never sent again). The events only reach {@link #addMusicPlayerEventListener} listeners on the main thread.
-     */
-    private static void registerMusicListener() {
-        if (!sConnected) return;
-        boolean on;
-        try { on = !"0".equals(SystemProperties.get(MUSIC_LISTENER_SWITCH, "1").trim()); } catch (Throwable t) { on = true; }
-        if (!on) {
-            Log.i(MUSIC_TAG, "listener not registered: " + MUSIC_LISTENER_SWITCH + "=0");
-            return;
-        }
-        if (sMusicCallback == null) {
-            sMusicCallback = new Play6MusicPlayerCallback((type, key, status) -> Ui.main().post(() -> {
-                Log.i(MUSIC_TAG, "event type " + type + " keycode " + key + " status " + status);
-                for (MusicPlayerEventListener l : MUSIC_LISTENERS) {
-                    try { l.onMusicPlayerEvent(type, key, status); } catch (Throwable e) { Log.w(MUSIC_TAG, "listener: " + e); }
-                }
-            }));
-        }
-        final long gen = sGeneration;
-        try {
-            if (!sRegistered215) {
-                GMPF.connectMusicPlayer(sMusicCallback);       // 215
-                sRegistered215 = true;
-            }
-            if (!sRegistered227) {
-                GMPF.setMusicPlayerListener(sMusicCallback);   // 227, same callback object
-                sRegistered227 = true;
-            }
-            Log.i(MUSIC_TAG, "listener registered (215, 227)");
-        } catch (ReplyException e) {
-            String code = sRegistered215 ? "227" : "215";
-            if (!sRegistered215) sRegistered215 = true; else sRegistered227 = true;
-            Log.w(MUSIC_TAG, "listener: " + code + " delivered, bad reply (not repeated): " + e.getMessage());
-            if (!sRegistered227) worker().postDelayed(() -> { if (sConnected && gen == sGeneration) registerMusicListener(); }, 1_000);
-        } catch (Throwable t) {
-            Log.w(MUSIC_TAG, "listener failed (" + (sMusicTries + 1) + "/" + LISTENER_TRIES + "): " + t);
-            if (++sMusicTries < LISTENER_TRIES) {
-                worker().postDelayed(() -> { if (sConnected && gen == sGeneration) registerMusicListener(); }, 1_000);
-            }
+    /** MAIN thread, in arrival order. */
+    private static void dispatchMusicEvent(int type, int key, int status) {
+        Log.i(MUSIC_TAG, "event type " + type + " keycode " + key + " status " + status);
+        for (MusicPlayerEventListener l : MUSIC_LISTENERS) {
+            try { l.onMusicPlayerEvent(type, key, status); } catch (Throwable e) { Log.w(MUSIC_TAG, "listener: " + e); }
         }
     }
 
     public static void addMusicPlayerEventListener(MusicPlayerEventListener l) { MUSIC_LISTENERS.addIfAbsent(l); }
-
-    /** p6-hal: a delayed power listener retry, only on the connection it was made for. */
-    private static void retryPowerListener(long gen) {
-        if (sConnected && gen == sGeneration) registerPowerListener();
-    }
-
-    /** The kill switch: anything but "0" registers (default 1). */
-    private static boolean powerListenerEnabled() {
-        try {
-            return !"0".equals(SystemProperties.get(POWER_LISTENER_SWITCH, "1").trim());
-        } catch (Throwable t) {
-            return true;
-        }
-    }
 
     private static void fireConnected() {
         for (Runnable r : CONNECT_LISTENERS) {
@@ -388,8 +235,9 @@ public final class Hal {
         if (cookie != sGeneration) return;                     // a stale notice of an older binder
         Log.w(TAG, "IGmpf died");
         sConnected = false;
-        sPowerListening = false;                               // registered again after the reconnect
-        sPowerState = "IGmpf died, waiting for the reconnect";
+        FOCUS.lost();                                          // registered again after the reconnect
+        POWER.lost();
+        MUSIC.lost();
         GMPF.dropConnection();
         GMPF2.dropConnection();                                // same vendor process (gmpfHw)
         Play6Motor.onHalDied();                                // the stop stays owed for the reconnect
@@ -430,17 +278,22 @@ public final class Hal {
 
     /** An auto keystone (326, {@link #requestKeystone}) is queued or running. Any thread. */
     public static boolean isKeystoneRunning() {
-        return KST_IN_FLIGHT.get();
+        return Play6Focus.keystoneRuns();
     }
 
-    /** The IGmpf client of this facade, for Play6Motor only (it runs on its own thread p6-motor). */
+    static boolean isConnected() { return sConnected; }
+
+    /** The application, null before {@link #init}. */
+    static Context app() { return sApp; }
+
+    /** The IGmpf client of this facade, for Play6Focus and for Play6Motor (it runs on its own thread p6-motor). */
     static Play6Gmpf client() {
         return GMPF;
     }
 
     /** An autofocus is running (vendor focus events). Any thread. */
     public static boolean isAfBusy() {
-        return SystemClock.elapsedRealtime() < sAfBusyUntil;
+        return Play6Focus.isBusy();
     }
 
     /** /proc/sys/kernel/random/boot_id of this boot, or null when unreadable. Any thread. */
@@ -461,13 +314,13 @@ public final class Hal {
      * normally on this connection. Any thread.
      */
     public static boolean isPowerListenerRegistered() {
-        return isReady() && sPowerListening;
+        return isReady() && POWER.done();
     }
 
     /** One line for Projector settings > Diagnostics. Any thread. */
     public static String describePowerListener() {
         if (isPowerListenerRegistered()) return "registered (235, 242), " + POWER_LISTENER_SWITCH + "=1";
-        String why = sPowerState;
+        String why = POWER.missing();
         return "not registered: " + (why != null ? why : isReady() ? "unknown" : "IGmpf not connected");
     }
 
@@ -476,9 +329,9 @@ public final class Hal {
 
     public static void addPowerEventListener(PowerEventListener l) { POWER_LISTENERS.addIfAbsent(l); }
 
-    public static void addFocusEventListener(FocusEventListener l) { LISTENERS.addIfAbsent(l); }
+    public static void addFocusEventListener(FocusEventListener l) { Play6Focus.LISTENERS.addIfAbsent(l); }
 
-    public static void removeFocusEventListener(FocusEventListener l) { LISTENERS.remove(l); }
+    public static void removeFocusEventListener(FocusEventListener l) { Play6Focus.LISTENERS.remove(l); }
 
     // ================================================================== work
     /** Runs {@code t} on p6-hal. False when refused (gate closed, not a Play 6) or not queued. */
@@ -535,7 +388,7 @@ public final class Hal {
      * {@link #runLong(Task)}; {@code after} (may be null) runs on the p6-long thread when the call ended,
      * also when the task was skipped because IGmpf dropped meanwhile. Not called when this returns false.
      */
-    private static boolean runLong(Task t, Runnable after) {
+    static boolean runLong(Task t, Runnable after) {
         if (!admit("runLong")) return false;
         if (!sConnected) return false;
         if (!LONG_IN_FLIGHT.compareAndSet(false, true)) {
@@ -583,7 +436,7 @@ public final class Hal {
      * False (refused, dropped) on another device or while the start gate is closed; then logs and shows
      * toast_not_ready (at most every 2 s, so a burst of reads shows one notice). Any thread.
      */
-    private static boolean admit(String what) {
+    static boolean admit(String what) {
         if (!Device.isPlay6()) {
             Log.w(TAG, "refused (not a Play 6): " + what);
             return false;
@@ -601,51 +454,9 @@ public final class Hal {
     }
 
     // ================================================================== user actions
-    /**
-     * Remote-style autofocus (307 sendFocusStatus(44)): the Focus key, the Home tile, the panel. Main
-     * thread. Debounced (1 s); refused while an AF runs (focus events), while the AK overlay is up and
-     * while a long call (keystone) runs. Returns REQ_*.
-     */
-    public static int requestAutofocus(Context ctx) {
-        if (!admit("autofocus")) return REQ_NOT_READY;
-        final Context app = ctx.getApplicationContext();
-        long now = SystemClock.elapsedRealtime();
-        if (now - sLastAfRequestAt < AF_DEBOUNCE_MS) return REQ_BUSY;
-        sLastAfRequestAt = now;
-        if (now < sAfBusyUntil) { Log.i(TAG, "autofocus key ignored: AF running"); return REQ_BUSY; }
-        if (AkOverlay.isActive()) { Log.i(TAG, "autofocus key ignored: auto keystone overlay active"); return REQ_BUSY; }
-        if (!sConnected) { Ui.toast(app, R.string.toast_not_ready); return REQ_NOT_READY; }
-        if (LONG_IN_FLIGHT.get() || Play6Motor.isMoving()) {
-            Log.i(TAG, "autofocus ignored: a long call (keystone) runs or the focus motor moves");
-            return REQ_BUSY;
-        }
-        // ported from the Z9X 1.0.8 (parity focus item 10): the focus key closes the manual focus window first,
-        // as stock FocusAdjust does; its exit then sends no manualFocus(2), which would interrupt the AF
-        ManualFocusWindow.closeForAutofocus();
-        Ui.toast(app, R.string.toast_af);
-        worker().post(() -> {
-            if (!sConnected || LONG_IN_FLIGHT.get() || Play6Motor.isMoving() || AkOverlay.isActive()) {
-                Log.i(TAG, "autofocus skipped: not connected, keystone, motor or AK busy");
-                return;
-            }
-            try {
-                GMPF.sendRemoteAutofocus();
-                Log.i(TAG, "307(44) sent");
-            } catch (Throwable t) {
-                Log.w(TAG, "307(44): " + t);
-                Ui.toast(app, R.string.toast_failed);
-            }
-        });
-        return REQ_OK;
-    }
+    /** Remote-style autofocus: the Focus key, the Home tile, the panel ({@link Play6Focus#autofocus}). Main thread. Returns REQ_*. */
+    public static int requestAutofocus(Context ctx) { return Play6Focus.autofocus(ctx); }
 
-    /**
-     * "Auto keystone now" (326 autoKst) on the p6-long thread (plan 1.3). User action only, main thread.
-     * The busy flag is claimed here, so a second request while one is queued or running shows "Please
-     * wait" instead of running again, and a manual focus move started after this point is refused by
-     * MotorController. On p6-long: 390 == 1 and 394 == 2 right now (the vendor UI is up), then a confirmed
-     * motor stop, then 326. Returns REQ_*.
-     */
     /** The light level of the lamp (177 read, 176 write) for a page that dims it (power/LampLevel), on p6-hal. */
     public static org.lumen.projector.power.LampLevel lampLevel(Play6Gmpf g) {
         return new org.lumen.projector.power.LampLevel() {
@@ -690,46 +501,8 @@ public final class Hal {
         return true;
     }
 
-    public static int requestKeystone(Context ctx) {
-        if (!admit("keystone")) return REQ_NOT_READY;
-        final Context app = ctx.getApplicationContext();
-        if (!sConnected) { Ui.toast(app, R.string.toast_not_ready); return REQ_NOT_READY; }
-        if (AkOverlay.isActive() || isAfBusy()) { Ui.toast(app, R.string.toast_kst_busy); return REQ_BUSY; }
-        if (!KST_IN_FLIGHT.compareAndSet(false, true)) { Ui.toast(app, R.string.toast_kst_busy); return REQ_BUSY; }
-        if (!runLong((g, g2) -> runKeystone(app, g), () -> KST_IN_FLIGHT.set(false))) {
-            KST_IN_FLIGHT.set(false);
-            Ui.toast(app, R.string.toast_kst_busy);                // another long call (404) still runs
-            return REQ_BUSY;
-        }
-        return REQ_OK;
-    }
-
-    /** p6-long; KST_IN_FLIGHT is released by requestKeystone's after-hook. */
-    private static void runKeystone(Context app, Play6Gmpf g) {
-        try {
-            int ui = g.getSystemUiState();                         // 390
-            int anim = g.getBootAnimState();                       // 394
-            if (ui != 1 || anim != 2) {
-                Log.w(TAG, "keystone refused: systemUIState=" + ui + " bootAnimState=" + anim);
-                Ui.toast(app, R.string.toast_wait_boot);
-                return;
-            }
-            // Through the motor thread: queues behind a start that is already posted (it then sees the
-            // stop), sends manualFocus(2) only if something may be moving; then a confirmed idle motor.
-            MotorController m = Play6Motor.peek();
-            if (m != null && (!m.stopAndWait(2_000) || !m.isIdleConfirmed())) {
-                Log.w(TAG, "keystone refused: motor stop not confirmed (" + m.describe() + ")");
-                Ui.toast(app, R.string.toast_failed);
-                return;
-            }
-            Ui.toast(app, R.string.toast_kst);
-            byte r = g.autoKst();                                  // 326, seconds inside the HAL
-            Log.i(TAG, "326 autoKst() -> " + r);
-        } catch (Throwable t) {
-            Log.w(TAG, "keystone: " + t);
-            Ui.toast(app, R.string.toast_failed);
-        }
-    }
+    /** "Auto keystone now" ({@link Play6Focus#keystone}). User action only, main thread. Returns REQ_*. */
+    public static int requestKeystone(Context ctx) { return Play6Focus.keystone(ctx); }
 
     /** Stops a manual focus move (screen off, power key): posts to p6-motor, sends 2 only if moving. Any thread. */
     public static void stopMotor() {
@@ -741,107 +514,14 @@ public final class Hal {
         ManualFocusWindow.open(ctx);
     }
 
-
-    /**
-     * Smart autofocus (plan 1.2): one switch, the stock order of FocusRepository.setSmartAutoFocus: IGmpf2
-     * 64 setPowerOnAFUseDistance, then IGmpf 587 setAngTriggerAF. 587 is sent only when 64 was delivered
-     * (the IGmpf2 guard is open). p6-hal only (inside a Task); the quick panel and Projector settings.
-     */
-    public static void setSmartAutofocus(Play6Gmpf g, Play6Gmpf2 g2, boolean on) throws Exception {
-        boolean r64;
-        try {
-            r64 = g2.setSmartAutofocus(on);                        // IGmpf2 64
-        } catch (ReplyException e) {
-            r64 = false;                                           // delivered: go on as stock does
-            Log.w(TAG, "IGmpf2 64(" + on + ") reply: " + e.getMessage());
-        }
-        boolean r587 = g.setMoveAf(on);                            // IGmpf 587
-        Log.i(TAG, "smart autofocus " + on + ": IGmpf2 64 -> " + r64 + ", 587 -> " + r587);
-    }
+    /** Smart autofocus: one switch for two calls ({@link Play6Focus#setSmartAutofocus}). p6-hal only (inside a Task). */
+    public static void setSmartAutofocus(Play6Gmpf g, Play6Gmpf2 g2, boolean on) throws Exception { Play6Focus.setSmartAutofocus(g, g2, on); }
 
     // ================================================================== power events
     /** MAIN thread, in arrival order: every PowerEventListener (they log and read; nothing here acts). */
     private static void dispatchPowerEvent(int type, String value) {
         for (PowerEventListener l : POWER_LISTENERS) {
             try { l.onPowerEvent(type, value); } catch (Throwable t) { Log.w(POWER_TAG, "power listener: " + t); }
-        }
-    }
-
-    // ================================================================== focus events
-    /** AK overlay event range (stock spec 1.1 / 2.6 of the Z9X; 120 = curtain). */
-    static boolean isAkEvent(int type) {
-        return (type >= 105 && type <= 118) || type == 120;
-    }
-
-    /** MAIN thread, in arrival order. */
-    private static void dispatchEvent(int type, String value) {
-        boolean handled = false;
-        if (isAkEvent(type)) {
-            try {
-                handled = AkOverlay.onFocusEvent(type, value);
-            } catch (Throwable t) {
-                Log.w(FOCUS_TAG, "AkOverlay.onFocusEvent(" + type + "): " + t);
-            }
-        } else {
-            Log.i(FOCUS_TAG, "focusEvent type=" + type + (value == null || value.isEmpty() ? "" : " value=" + value));
-        }
-        for (FocusEventListener l : LISTENERS) {
-            try { l.onFocusEvent(type, value); } catch (Throwable t) { Log.w(FOCUS_TAG, "focus listener: " + t); }
-        }
-        if (!handled) onFocusEvent(type, value);
-    }
-
-    /**
-     * MAIN thread: the AF busy window and its notices. The Z9X camera-AF set (4 / 8 / 333-335) is kept; the
-     * Play 6 hall AF sends 330 start / end and 5, 18 instead (P6AfRules).
-     */
-    private static void onFocusEvent(int type, String value) {
-        Context app = sApp;
-        long now = SystemClock.elapsedRealtime();
-        switch (type) {
-            case 330: {
-                // vendor AF report: no toast and no window close here (stock shows no AF window on the hall path)
-                int r = P6AfRules.report330(value);
-                if (r == P6AfRules.REPORT_AF_START) {
-                    sAfBusyUntil = now + AF_BUSY_MS;
-                    Log.i(FOCUS_TAG, "AF busy: 330 start");
-                } else if (r == P6AfRules.REPORT_AF_END) {
-                    sAfBusyUntil = 0;
-                    Log.i(FOCUS_TAG, "AF busy cleared: 330 end");
-                }
-                break;
-            }
-            case 18:
-                sAfBusyUntil = 0;
-                if (app != null && P6AfRules.fineTuneHint(type, value)) {
-                    // stock FocusUIV2: the notice only without the starry sky lens (IGmpf2 84)
-                    query((g, g2) -> g2.isConvexLensIn(), lensIn -> {
-                        if (Boolean.TRUE.equals(lensIn)) {
-                            Log.i(FOCUS_TAG, "AF done, fine-tune notice skipped: lens in");
-                        } else {
-                            Log.i(FOCUS_TAG, "AF done, fine-tune notice shown");
-                            Ui.toast(app, R.string.p6_af_fine_tune);
-                        }
-                    });
-                }
-                break;
-            case 4: case 8: case 333: case 334: case 335:
-                ManualFocusWindow.closeForAutofocus();           // stock: an AF start closes the manual focus window
-                sAfBusyUntil = now + AF_BUSY_MS;
-                if (app != null) Ui.toast(app, R.string.toast_af_running);
-                break;
-            case 5:
-                sAfBusyUntil = 0;
-                break;
-            case 2:
-                sAfBusyUntil = 0;
-                if (app != null) Ui.toast(app, R.string.toast_af_failed);
-                break;
-            case 0: case 1:
-                Play6Motor.stop();                       // motor limit reached
-                break;
-            default:
-                break;
         }
     }
 }
