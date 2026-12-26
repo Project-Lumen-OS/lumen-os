@@ -5,6 +5,7 @@ import android.os.Parcel;
 import android.os.RemoteException;
 
 import org.lumen.aipq.AutoSwitch;
+import org.lumen.aipq.DolbyMode;
 import org.lumen.aipq.DolbyScreen;
 import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.FeatureId;
@@ -143,7 +144,7 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
 
     @Override public boolean dvModeSet(int mode) throws RemoteException {
         dolbyGuard("dvModeSet");
-        if (!ColorSequences.dvMode(mode)) throw new IllegalArgumentException("Dolby Vision picture mode " + mode);
+        if (!DolbyMode.isMode(mode)) throw new IllegalArgumentException("Dolby Vision picture mode " + mode);
         return call(GmpfCall.SET_DOLBY_VISION_PIC_MODE, p -> p.writeInt(mode), Parcel::readBoolean);
     }
 

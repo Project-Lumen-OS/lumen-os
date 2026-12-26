@@ -151,38 +151,6 @@ public final class ColorSequences {
 
     // ------------------------------------------------------------------ Dolby Vision screen (picture_dolby_curtain)
 
-    /**
-     * The Dolby Vision picture modes of the stock picture mode list (support DOLBY, nodes image_mode_picture_dolby_bright
-     * other 0 and image_mode_picture_dolby_soft other 1, \"Dolby Vision Bright\" / \"Dolby Vision Dark\"); the tree of this
-     * family has no Dolby custom node (other 2).
-     */
-    static final int DV_MODE_BRIGHT = 0, DV_MODE_DARK = 1;
-
-    public static boolean dvMode(int mode) {
-        return mode == DV_MODE_BRIGHT || mode == DV_MODE_DARK;
-    }
-
-    /** The picture.mode tokens of the Dolby Vision picture modes, at their stock other value (DV_MODE_BRIGHT, DV_MODE_DARK). */
-    public static final String[] DV_PICTURE_MODES = {"dv_bright", "dv_dark"};
-
-    /** The picture.mode token of a 75 read, null for a value outside the stock list. */
-    static String dvPictureToken(int mode) {
-        return dvMode(mode) ? DV_PICTURE_MODES[mode] : null;
-    }
-
-    /** The stock other value of a picture.mode token, -1 when it is no Dolby Vision mode. */
-    public static int dvPictureMode(String token) {
-        for (int i = 0; i < DV_PICTURE_MODES.length; i++) if (DV_PICTURE_MODES[i].equals(token)) return i;
-        return -1;
-    }
-
-    /** Stock PictureViewModel: setDolbyVisionPicMode(other), then the 75 read back is what shows. */
-    public static int dvModeSet(ColorHal c, int mode) throws Exception {
-        if (!dvMode(mode)) throw new IllegalArgumentException("Dolby Vision picture mode " + mode);
-        c.dvModeSet(mode);
-        return c.dvMode();
-    }
-
     /** Another size of the Dolby Vision screen, and Lumen Core hears of it. */
     public static int dvSizeSet(ColorHal h, int size) throws Exception {
         try {

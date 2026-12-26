@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.picture;
 
+import org.lumen.aipq.DolbyMode;
 import org.lumen.aipq.DolbyScreen;
 import org.lumen.menu.PictureNow;
 import org.lumen.projector.model.ModelMenu;
@@ -55,7 +56,7 @@ public final class Mt9681PictureNow {
     /** HAL thread: the Dolby Vision mode while it plays (75), null while it does not. */
     public static String dolby(ModelMenu menu, ColorHal color) throws Exception {
         if (!dolbyPlays(menu, color)) return null;
-        String token = ColorSequences.dvPictureToken(color.dvMode());
+        String token = DolbyMode.token(color.dvMode());
         return token != null ? token : PictureNow.OTHER;
     }
 }

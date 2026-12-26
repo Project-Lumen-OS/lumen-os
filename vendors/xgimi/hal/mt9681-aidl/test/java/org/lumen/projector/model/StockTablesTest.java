@@ -5,17 +5,16 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.ArrayList;
-import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.aipq.DolbyMode;
 import org.lumen.hal.GmpfModel;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuProfile;
-import org.lumen.projector.picture.ColorSequences;
 import org.lumen.projector.picture.ModelTables;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.picture.PictureSequences;
@@ -59,7 +58,7 @@ public final class StockTablesTest {
     void thePictureOptionsAreThoseOfTheMenu() {
         everyModel((model, menu, table, modes) -> {
             List<String> list = new ArrayList<>(table.pictureTokens());
-            if (table.dolbyModes) list.addAll(Arrays.asList(ColorSequences.DV_PICTURE_MODES));
+            if (table.dolbyModes) list.addAll(List.of(DolbyMode.token(DolbyMode.BRIGHT), DolbyMode.token(DolbyMode.DARK)));
             assertWithMessage(model + " picture modes").that(options(menu, FeatureId.PICTURE_MODE)).containsExactlyElementsIn(list).inOrder();
             assertWithMessage(model + " bases").that(table.pictureTokens()).containsAtLeastElementsIn(options(menu, FeatureId.PICTURE_CUSTOM_BASE));
             assertWithMessage(model + " colour temperatures").that(options(menu, FeatureId.PICTURE_COLOR_TEMP))

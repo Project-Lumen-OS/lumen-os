@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.aipq.DolbyMode;
 import org.lumen.aipq.DynamicBlack;
 import org.lumen.aipq.PictureHold;
 import org.lumen.menu.CustomModes;
@@ -14,7 +15,6 @@ import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.display.Mt9681Stereo;
 import org.lumen.projector.display.StereoRun;
 import org.lumen.projector.model.ModelMenu;
-import org.lumen.projector.picture.ColorSequences;
 import org.lumen.projector.picture.Mt9681PictureNow;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHoldTable;
@@ -222,7 +222,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
     /** Stock image_mode_picture_dolby_bright / _soft: setDolbyVisionPicMode(other), the 75 read back. */
     private Result dolbyModeSet(int mode) throws Exception {
         if (!dolbyPlays()) return Result.refused(R_UNAVAILABLE, readNow());
-        return check(ColorSequences.dvModeSet(env.color, mode) == mode);
+        return check(DolbyMode.set(env.color, mode));
     }
 
     /** Is {@code f} one of this model's rows, with a client to send it? */
@@ -460,7 +460,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
             }
             case PICTURE_MODE: {
                 if (CustomModes.value(value) != null) return null;         // a user mode: Mt9681CustomRows
-                int dv = dolbyModes() ? ColorSequences.dvPictureMode(value) : -1;
+                int dv = dolbyModes() ? DolbyMode.mode(value) : -1;
                 if (dv >= 0) return dolbyModeSet(dv);
                 int id = env.menu.pictureId(value);
                 if (id < 0) throw new IllegalArgumentException("picture mode " + value);
