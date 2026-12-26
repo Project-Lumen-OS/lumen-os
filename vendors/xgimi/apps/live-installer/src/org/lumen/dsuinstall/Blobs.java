@@ -127,7 +127,7 @@ public final class Blobs {
         public List<String> rels = new ArrayList<>();
         public List<byte[]> data = new ArrayList<>();
         public List<String> sources = new ArrayList<>();
-        /** 1.0.10-beta6: more MANIFEST lines (the stock-slot record of the in-DSU install), null = none. */
+        /** More MANIFEST lines (the stock-slot record of the in-DSU install), null = none. */
         public String extra;
     }
 

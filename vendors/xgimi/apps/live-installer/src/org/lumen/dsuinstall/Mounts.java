@@ -10,7 +10,7 @@ import java.util.Set;
 
 /**
  * Which mount point of the running system is backed by a block device, directly or through device-mapper layers.
- * Live HB (beta3 trial, G0130 6.16.24): the stock vendor_a is the running /vendor through a dm-verity device (the
+ * On the HB the stock vendor_a is the running /vendor through a dm-verity device (the
  * stock vbmeta verifies), so the canonical path of /dev/block/mapper/vendor_a never appears in /proc/mounts while
  * the kernel refuses a second mount of it as busy. Devices are compared by major:minor (sysfs
  * /sys/class/block/NAME/dev), the stack by the slaves of each layer. root is "/" on the projector and a fake tree

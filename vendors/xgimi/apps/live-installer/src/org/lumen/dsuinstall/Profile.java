@@ -136,7 +136,7 @@ public final class Profile {
     /**
      * The HIDL models of the RS 20 recipe (the RS 20 codes and the T10): the Z9X chip, fstab and AIDL boot HAL, the X50
      * line's arm64 base, the Z9X blobs reader settings (release/ota/image/blobs.conf, blobs_allow.txt: 4 MiB, no eye
-     * drawer). Stock layout: super 4617928704 with group_oem 4613734400 (a user report lpdump), Virtual A/B with
+     * drawer). Stock layout: super 4617928704 with group_oem 4613734400, Virtual A/B with
      * compression, the mt5877 partition pairs; first stage writer 303152c9 (RS 20 v1.6.52, T10 v1.6.3 vendors). Their
      * image says the image family of the Z9X, so it is told by its device and ABI alone.
      */

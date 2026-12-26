@@ -444,10 +444,10 @@ final class Planner {
         add("gsi", gs.rc == 0 ? Check.OK : Check.WARN, gs.rc == 0 ? "gsid answers (" + firstLine(gs.out) + ")" : "gsi_tool status failed (" + gs.rc + "): the DSU is removed by the data wipe anyway");
 
         if (p.profile.eyeSwitch) {
-            // t12 (review P0.2): the stock eye-protection switch must be on, in any of its modes (follow or be at ease):
+            // the stock eye-protection switch must be on, in any of its modes (follow or be at ease):
             // the trial then proves the vendor's human detection runs under Lumen on this unit before the stock half is
             // left. The vendor keeps the switch (62, Env HumanDetect_OnOff) for every system; org.lumen.x50.projector
-            // copies every 62 read into sys.lumen.eye (Sequences.eyeSwitch), also right after the quick menu changed it
+            // copies every 62 read into sys.lumen.eye (EyeSequences.eyeSwitch), also right after the quick menu changed it
             String eye = d.prop(Engine.EYE_PROP);
             if ("1".equals(eye)) add("eye", Check.OK, "eye protection (stock switch) is on");
             else add("eye", Check.FAIL, "eye protection is " + ("0".equals(eye) ? "off" : "not known yet (" + Engine.EYE_PROP + " unset)")

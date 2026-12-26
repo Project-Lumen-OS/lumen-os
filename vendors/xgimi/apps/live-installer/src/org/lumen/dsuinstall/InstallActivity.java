@@ -156,7 +156,7 @@ public class InstallActivity extends Activity {
 
     // ------------------------------------------------------------------------------------------- screens
     void showNotDsu() {
-        screen("notdsu", R.string.app_name);  // the screen says what the app is called (X50 live audit 2026-11-24)
+        screen("notdsu", R.string.app_name);  // the screen says what the app is called
         page.body(getString(R.string.not_dsu));
         page.buttons(page.button(R.string.btn_close, true, v -> finish()));
     }

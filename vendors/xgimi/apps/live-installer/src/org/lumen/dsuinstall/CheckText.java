@@ -81,7 +81,7 @@ final class CheckText {
     /**
      * The lines on screen, each {level, string resource}, in report order: one line per text. Two checks of the
      * engine may say the same thing in plain words (the product and the config folder both read "XGIMI firmware: made
-     * for this projector", X50 live audit 2026-11-24: the line showed twice), so a line whose text already stands is
+     * for this projector"), so a line whose text already stands is
      * left out, and an OK line gives way to the unusual line of the same subject ("could not be fully checked"). A
      * failed check always keeps its own line: it names its own cause.
      */

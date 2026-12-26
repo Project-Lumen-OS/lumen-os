@@ -255,9 +255,9 @@ public final class Engine {
                     say("the statistics choice was not kept: " + e.getMessage());
                 }
             }
-            // ---- 1.0.10-beta6: the stock slot's vbmeta with verification off too, only now (install committed): the
+            // ---- the stock slot's vbmeta with verification off too, only now (install committed): the
             // first update goes to slot s and must boot. Same bytes but the 4 flag bytes; stock starts with it.
-            // A failure here leaves the beta5 layout (stock vbmeta verifies, updates refused by the updater), no undo.
+            // A failure here leaves a stock vbmeta that verifies (the updater then refuses updates), no undo.
             if (p.vbmetaStockNew != null) {
                 try {
                     w.put(d.byName(Profile.VBMETA + p.s), 0, p.vbmetaStockNew, "vbmeta" + p.s + " (flags " + Avb.flags(p.vbmetaStockNew)

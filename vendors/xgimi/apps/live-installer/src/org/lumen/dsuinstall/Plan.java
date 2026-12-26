@@ -45,9 +45,8 @@ public final class Plan {
     public byte[] vbmetaNew;
     public long vbmetaFlagsStock, vbmetaFlagsTarget;
     /**
-     * 1.0.10-beta6 (2026-11-10): vbmeta_s after the switch = the stock vbmeta with flags 3 too, so the first
-     * OTA (it goes to slot s and never writes vbmeta, ota.conf) boots; stock starts with it (both slots
-     * flags 3 on 2026-10-29). null = vbmeta_s already has flags 3.
+     * vbmeta_s after the switch = the stock vbmeta with flags 3 too, so the first
+     * OTA (it goes to slot s and never writes vbmeta, ota.conf) boots; stock starts with it. null = vbmeta_s already has flags 3.
      */
     public byte[] vbmetaStockNew;
     /** The record of the stock system kept in slot s (MANIFEST of lumen_blobs_t, read by lumen_ota.sh stock_fallback). */

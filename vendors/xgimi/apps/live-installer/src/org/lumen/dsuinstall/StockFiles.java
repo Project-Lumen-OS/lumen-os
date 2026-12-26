@@ -55,10 +55,10 @@ final class StockFiles implements Blobs.StockView {
                 for (Lp.Extent e : lp.extents) ex.add(new long[] {e.targetData, e.numSectors});
                 dev = d.dmCreate("lumen_dsu_ro_" + base, ex, true);
             }
-            // t12 (t11 live, X50): the running Lumen uses the stock vendor_a as its /vendor, and a second mount of it
+            // the running Lumen uses the stock vendor_a as its /vendor, and a second mount of it
             // is refused ("Device or resource busy"): read the files where it is already mounted (read-only)
             // only a stock vendor / odm is read where the running DSU system uses it; its system, system_ext and
-            // product are the GSI's own (live HB beta4): those are mounted from the stock slot or not read at all
+            // product are the GSI's own: those are mounted from the stock slot or not read at all
             String run = RUNNING_STOCK.contains(base) ? d.runningMountOf(dev) : null;
             if (run != null) {
                 d.log("stock " + base + slot + " is the running " + run + ": read there, not mounted again");
@@ -67,7 +67,7 @@ final class StockFiles implements Blobs.StockView {
                 try {
                     dir = d.mountRo(dev, base);
                 } catch (IOException e) {
-                    // live HB (beta3 trial): "Device or resource busy" for vendor_a, which the running /vendor holds
+                    // on the HB "Device or resource busy" for vendor_a, which the running /vendor holds
                     // through a dm-verity layer; read where it runs when that mount stacks exactly this partition
                     String held = RUNNING_STOCK.contains(base) ? heldBy(e, base) : null;
                     if (held == null) throw e;
@@ -112,8 +112,8 @@ final class StockFiles implements Blobs.StockView {
      * A stock absolute path to its file in the stock slot's own mounts, or null. The stock system image is the
      * stock root (system-as-root), its partitions sit at /system_ext, /product, /vendor, /odm, an APEX at
      * /apex/NAME. Symbolic links are followed by hand inside that stock tree (an absolute target is a stock path
-     * again), never through the running system: live HB beta4, the stock /system/system_ext -> /system_ext link
-     * led the APEX search into the running DSU's own /system_ext and the GSI's VNDK v33 copy.
+     * again), never through the running system: there the stock /system/system_ext -> /system_ext link leads
+     * into the running DSU's own /system_ext and to the GSI's VNDK v33 copy.
      */
     File stockFile(String path, int depth) throws IOException {
         if (depth > 16 || !path.startsWith("/")) return null;

@@ -1,4 +1,4 @@
-# LumenDsuInstall: install Lumen OS from a DSU try, without a computer (design, 2026-11-08)
+# LumenDsuInstall: install Lumen OS from a DSU try, without a computer
 
 > **Rules.** A real write is open for a model code on an exact stock version, and nobody but the table `[release]` of
 > `devices/<code>/model.toml` says which ones: `live` installs, `dry` checks and tries only, `refuse` stops at the check, and a
@@ -9,7 +9,7 @@
 > the first installs, its lists of versions are not kept up: the file of the model has them.
 
 Labels: **PROVEN** = live on a unit (date), or a host test against real stock bytes / the real image scripts.
-**LIKELY** = follows from proven facts and AOSP source. **UNPROVEN** = needs the HB live test (section 8).
+**LIKELY** = follows from proven facts and AOSP source. **UNPROVEN** = no unit has shown it yet (section 6).
 
 ## 1. What it does
 
@@ -61,8 +61,7 @@ written, host test).
 3. **backup**: LP metadata area, misc head, `vbmeta_t`, every slot-t partition about to change, to `/data/lumen_dsu`
    (the DSU's own /data; for a retry, lost with the wipe).
 4. **slots**: per-model partitions that differ are copied s -> t and read back (HB: optee, armfw, xgimiconfig;
-   Z9X since 2026-11-11 the HB rule: optee, owl, satf, xgimiconfig). Neither copies
-   vbmeta_system since 1.0.10-beta4: vbmeta_t has verification off, so neither MBOOT nor first-stage init reads the
+   Z9X: optee, owl, satf, xgimiconfig). Neither copies vbmeta_system: vbmeta_t has verification off, so neither MBOOT nor first-stage init reads the
    chained vbmeta_system_t, and it is never written on the HB.
    Must-be-same (HB and Z9X: boot, dtbo, mboot, tvconfig, tvservice, bootdata): any difference
    stops the check (never ours to write; boot/bootloader stay untouched).
@@ -72,7 +71,7 @@ written, host test).
 6. **system**: `system_t` = the running image incl. its footer, through `dmctl create lumen_dsu_system linear` over
    exactly the planned extent of super; read back by sha256.
 7. **blobs**: `lumen_blobs_t` (4 MiB, group `default`, as fastbootd creates it) = ustar of MANIFEST + the files.
-   Since 1.0.10-beta6 MANIFEST also holds the record of the stock system kept in slot s: `stock_slot=_s`,
+   MANIFEST also holds the record of the stock system kept in slot s: `stock_slot=_s`,
    `stock_system=<first sector of system_s in super>:<sha256 of the 4096 bytes there>` and
    `stock_table=<byte offset of slot s's primary LP metadata>:<sha256 of its first 80 bytes>` (magic, versions,
    header and tables checksums: any rewrite of slot s's table changes them). Sectors, not bytes: the device shell
@@ -87,8 +86,8 @@ written, host test).
    `lumen_blobs.sh` checks at boot (host test: that script accepts our partition with the real Z9X and HB lists).
    A stock partition the running DSU system already uses (the stock `vendor_s` is the DSU's `/vendor`) is never
    mounted a second time: `Mounts` finds the mount point whose device is it or stacks it (major:minor from sysfs,
-   through every device-mapper layer: live HB beta3 trial, `/vendor` = dm-verity over `vendor_a`, the second mount
-   failed with "Device or resource busy"), and if a mount is still refused as busy while the device-mapper stack
+   through every device-mapper layer: on the HB `/vendor` = dm-verity over `vendor_a`, and a second mount
+   fails with "Device or resource busy"), and if a mount is still refused as busy while the device-mapper stack
    mounted at `/<name>` holds exactly that partition, the files are read there. Same rule for system, system_ext and
    product (normally not mounted in a DSU try: the image's skip_mount.cfg and the DSU's own system); the sha256
    check of the allow-list stays.
@@ -97,19 +96,12 @@ written, host test).
    hand (an absolute target is a stock path again: the stock `/system/system_ext -> /system_ext` is the stock
    system_ext_a, never the running one), and the file must lie under a stock mount. An APEX is found as an .apex /
    .capex file (ext4 payload read in-process, else mounted read-only) or as a FLATTENED folder matched by its apex_manifest name: the stock HB
-   (Android 13, ro.apex.updatable unset) has `/system/apex/com.android.vndk.current` = com.android.vndk.v33. Live HB
-   beta4 trial: before this the search skipped that folder, followed the absolute system_ext link into the running
-   Lumen and found the GSI's VNDK v33 copy (sha256 1c11aeff..., refused by the allow-list, nothing written).
-   Live Z9X trial 2026-11-11 (first install from a trial on stock 6.15.58): the check failed with
-   `etc/xgimi/libstagefright_foundation.so: not found in the stock slot`. The stock VNDK APEX is
-   `/system/apex/com.android.vndk.current.apex` (com.android.vndk.v34, stored, ext4 payload at offset 4096) and was
-   reachable only through `losetup` + `mount` of that payload, a path no unit had run before; the message carried no
-   reason. Now an ext4 payload is read in-process (`Ext4`: extents and block maps, 32/64-bit descriptors, hashed
-   folders, links; refuses inline data, encryption, compression, meta_bg, a pending journal), its file copied under
+   (Android 13, ro.apex.updatable unset) has `/system/apex/com.android.vndk.current` = com.android.vndk.v33. An ext4
+   payload is read in-process (`Ext4`: extents and block maps, 32/64-bit descriptors, hashed folders, links; refuses
+   inline data, encryption, compression, meta_bg, a pending journal), its file copied under
    the work dir's `apex/files/<name>/`, which counts as a stock root, and the blobs line names the reason when a stock
    APEX or a file in it cannot be read. Host proof: the real stock 6.15.58 VNDK APEX gives both allow-listed
-   libstagefright_foundation files (d6cd92ce..., 8e36f8ea...) (`RealStockTest`, real file from the maintainer's stock
-   dump, never committed).
+   libstagefright_foundation files (`RealStockTest`, real file from the maintainer's stock dump, never committed).
 7b. **google** (section 2a): `lumen_gapps_addon_t` = the checked add-on image, only when Google services are Yes.
 8. **table**: LP metadata slot t, primary + backup, then read back, the running slot's table re-hashed (must be
    unchanged), `system_t` / `lumen_blobs_t` re-mapped **through the new table** and compared again.
@@ -117,7 +109,7 @@ written, host test).
    that leaves no room, once more with slot t's OWN old table counted as free, its COW partitions excepted unless
    `staleOld` proves them: an earlier install into t that never started keeps system_t, lumen_blobs_t and lumen_gapps_addon_t
    in that table, and without this a retry needs super twice over; on the real factory Z9X 6.15.62 head 415 of
-   4404 MiB were left, a user report 2026-11-28. Slot t is unbootable before the first write, the running and the spare
+   4404 MiB were left. Slot t is unbootable before the first write, the running and the spare
    tables stay taken, the WriteGuard still refuses any write over the running table, and every plan that fits
    without it is unchanged byte for byte: replay of the real HB, X50, RS30 and Z9X heads, `Lp.Plan.reusedOld`);
    HB shares `vendor/product/system_ext` extents of s (KEEP, the image skips them), Z9X shares `vendor` and drops
@@ -129,13 +121,12 @@ written, host test).
     s keeps its successful bit and tries. Otherwise: stock active again and t unbootable, judged ONLY by the A/B
     block read back (a "no" or a timeout of the HAL proves nothing); the wipe request and the slot-t table are taken
     back only when that read-back shows stock active and t unbootable. If t may be active, both stay (MBOOT must
-    never meet an active t without its table) and the failure is reported as "check the slots" (review F1).
-10a. **stock vbmeta** (1.0.10-beta6, decision 2026-11-10): only after step 10 read back slot t active,
+    never meet an active t without its table) and the failure is reported as "check the slots".
+10a. **stock vbmeta**: only after step 10 read back slot t active,
     `vbmeta_s` = the same stock vbmeta with flags 3 (only the 4 flag bytes differ; skipped when it has 3 already).
     The first update goes to slot s and never writes vbmeta (`ota.conf` `ab_ota_partitions`), so without this the
-    updated system would not verify and the updater refuses every update. Stock still starts with flags 3 (
-    test of both slots with flags 3, 2026-10-29), so the way back stays. A failed write here is reported and leaves
-    the beta5 layout (stock vbmeta verifying, updates refused, way back as before); nothing is undone.
+    updated system would not verify and the updater refuses every update. Stock still starts with flags 3, so the way back stays. A failed write here is reported and leaves
+    the stock vbmeta verifying (updates refused, way back as before); nothing is undone.
 11. **dsu**: `gsi_tool wipe` (scheduled while running; `disable` as fallback); the recovery wipe of /data and
     /metadata removes it anyway.
 
@@ -147,7 +138,7 @@ Failure handling (host tests for each): check fails / stale id / not live -> not
 switch -> t stays unbootable, the slot-t table is restored from the backup, the wipe request is taken back; stock
 boots as before. HAL "success" with an unchanged A/B block -> back to stock. Anything else: the XGIMI stick.
 
-## 2a. Google services: yes or no (2026-11-11, request)
+## 2a. Google services: yes or no
 
 The welcome screen has one switch, **Google services: Yes / No**. Lumen OS publishes one system image per projector,
 without Google (rules: no Google edition is built or published); Google services are the add-on partition
@@ -191,10 +182,10 @@ So the choice never picks another system image (`Google.java`):
   image's lumen_gapps_addon.sh `check` and boot run accept the add-on built from the fixture zip AND from the real
   MindTheGapps arm ATV zip of the HB).
 - Not proven on a projector: the HB kernel mounting this writer's erofs (fsck.erofs and the script accept it; the
-  computer installer's mkfs.erofs image is the one proven live on hb-t9), Google sign-in after an in-trial install,
+  computer installer's mkfs.erofs image is the one proven live), Google sign-in after an in-trial install,
   an update keeping the add-on made this way.
 
-## 2b. The lock of the final install (2026-11-11, request)
+## 2b. The lock of the final install
 
 From the press on the confirm dialog's Install until the install ends (the success screen, then Restart) or stops
 (the error screen), the remote must not leave or close the installer by accident. The install itself never depends on
@@ -255,15 +246,15 @@ slots and was already verified byte for byte against liblp on the HB and X50 sup
 |---|---|---|---|
 | image check | `ro.lumen.device=goat_elegant`, no abilist64 | `ro.lumen.version`, `ro.lumen.image_family=z9x`, no `ro.lumen.device`, abilist64 | `ro.lumen.device=g0111`, `ro.lumen.image_family=x50`, abilist64 |
 | shared / dropped | vendor, product, system_ext / lumen_gapps_addon | vendor / product, system_ext, lumen_gapps_addon | vendor, product, system_ext / lumen_gapps_addon |
-| copied s -> t if different | optee, armfw, xgimiconfig | optee, owl, satf, xgimiconfig | optee, owl, satf, xgimiconfig (vbmeta_system dropped 2026-11-13, HB review F5) |
-| vbmeta of the stock slot | flags 3 after the switch (updates go there) | flags 3 after the switch | never written (no updater; an image with an update channel is refused) |
+| copied s -> t if different | optee, armfw, xgimiconfig | optee, owl, satf, xgimiconfig | optee, owl, satf, xgimiconfig |
+| vbmeta of the stock slot | flags 3 after the switch (updates go there) | flags 3 after the switch | flags 3 after the switch |
 | must be equal | boot, dtbo, mboot, tvconfig, tvservice, bootdata | boot, dtbo, mboot, tvconfig, tvservice, bootdata | boot, dtbo, mboot, tvconfig, tvservice, bootdata |
 | blobs | 4 MiB, `blobs_allow.txt` | 4 MiB, `blobs_allow.txt` | 16 MiB, `x50_blobs_allow.txt` (need=eye: nativeui) |
 | boot HAL | `bootctl` (HIDL 1.2) | AIDL `service call` | AIDL `service call` (vendor `android.hardware.boot-service.default`) |
 | /data | ext4 | f2fs | f2fs |
 | offer | Setup welcome row + Updater (HB layers) + home-screen entry `.Offer` | home-screen entry `.Offer` (OfferReceiver) | home-screen entry `.Offer` (OfferReceiver) |
 
-### 4.2 HB: model code x stock version (2026-11-09)
+### 4.2 HB: model code x stock version
 The Z9X HB (goat_elegant, MT9660) ships under three model codes, **G0130, G0118, G0148**, on stock **6.16.24** and
 **6.17.12**. The HB profile (partition layout, HAL, blobs size) is shared; what each code may do on a stock version is a line
 of `[release]` in `devices/g0130/model.toml`. `Profile.of` maps every model code of the rows to the HB profile; a goat_elegant code
@@ -271,17 +262,7 @@ without rows (e.g. G0101) is "not supported". The stock version is `ro.vendor.bu
 running vendor (`v6.16.24`; in a DSU try `/vendor` is the stock vendor), fallback: the `v<x.y.z>:` segment of
 `ro.vendor.build.fingerprint`; the Lumen Installer reads the same property on stock.
 
-The verdicts are the support matrix of the design notes (section 5, 2026-11-09) applied to
-THIS image. The maintainer's first rule ("real writes only for G0130 on 6.17.12 until the matrix says otherwise") was
-replaced by the matrix: G0130 on 6.16.24 is the verified combination; 6.17.12 is "allow with changes" that this image
-does not have yet (the 6.17.12 vendor gmpf HAL hash 715affd0 instead of 908de964, so LumenProjector / HbBoot
-latch closed: no menu, no boot handshake; and the 6.17.12 audio policy source 93a25325 the blobs list cannot derive).
-
-| model | stock 6.16.24 | stock 6.17.12 | any other / unknown |
-|---|---|---|---|
-| G0130 (Product_dapengse) | **LIVE** (real install) | **LIVE** (2026-11-10, the 6.17.12 changes in the image) | REFUSE |
-| G0148 (Product_dapengfhm) | REFUSE (cross-flashed: 6.16.24 has no G0148 config) | **LIVE** (2026-11-11, beta9, before a live G0148 test; was DRY) | REFUSE |
-| G0118 (Product_dapenghm, the Z9X Flagship) | REFUSE (no unit on it was ever read) | **LIVE** (2026-12-01: boot chain, super layout and vendor byte-equal to the G0148 6.17.12 dump in six stock reports; only its own amplifier config differs, read by the vendor) | REFUSE |
+The words of a line:
 
 - **LIVE**: check, dry run, real install. **DRY**: check and dry run; `sys.lumen.dsu.live=0`, a real install is refused
   before any write with a text naming the model, the stock version and the cleared rows; no switch opens it (the X50
@@ -296,14 +277,13 @@ latch closed: no menu, no boot handshake; and the 6.17.12 audio policy source 93
   x {6.16.24, 6.17.12, other, unknown} through with the verdict of its row, `InstallTest` installs on each open one. The rules of the
   lookup are in `RevisionsTest`.
 
-### 4.1 X50 (G0111): facts from the full dump (2026-11-08)
+### 4.1 X50 (G0111): facts from the full dump
 Real bytes used by the host tests (never committed): the super head (first MiB = the earlier `x50_super_head.bin`,
 sha256 `67d133c5...57a6`) and the misc A/B block. Everything else read on the builder.
 - **Slots.** Stock runs `_a`; misc+0x800 is the AOSP `bootloader_control` (magic BCAB, CRC ok) with exactly the HB
   bytes: a priority 15, tries 2, successful; b priority 14, tries 3, not successful. misc[0..2048] (BCB) is zero.
 - **Boot HAL.** vendor `android.hardware.boot-service.default` (rc `vendor.boot-default`, VINTF
-  `IBootControl/default`, AIDL) = AOSP libboot_control on that block; it ran in the t7 DSU trial (pid 263,
-  `IBootControl/default` in `dumpsys -l`). Codes 9 setActiveBootSlot, 10 setSlotAsUnbootable (AIDL order).
+  `IBootControl/default`, AIDL) = AOSP libboot_control on that block; it runs during a DSU trial. Codes 9 setActiveBootSlot, 10 setSlotAsUnbootable (AIDL order).
 - **super.** All three metadata slots equal; only `system_a` 942546944, `vendor_a` 1543102464, `product_a`
   131313664, `system_ext_a` 33144832 bytes have extents, every `_b` is empty; groups `group_oem_a/_b` max 4613734400.
   Plan for the X50 DSU image (1006141440 bytes with its footer) + 16 MiB blobs: `system_b` at sector 5181440,
@@ -327,13 +307,13 @@ sha256 `67d133c5...57a6`) and the misc A/B block. Everything else read on the bu
   the A/B fallback (slot b fails its 6 tries -> MBOOT boots a, stock, on wiped data), plus the XR04E stick (the maintainer
   says it works; unverified).
   A Lumen that boots but is unusable is not a failed boot: from its adb root, `service call
-  android.hardware.boot.IBootControl/default 9 i32 0` + reboot returns to stock (the design notes).
+  android.hardware.boot.IBootControl/default 9 i32 0` + reboot returns to stock.
 
 
-### 4.3 Z9X G0082 live (decision 2026-11-11) and the write guard
+### 4.3 Z9X G0082 and the write guard
 
 Our own Z9X (G0082, horse_popular, MT9952, stock 6.15.58 in slot a after a stick restore, bootloader unlocked
-from the factory, MBOOT not ours) is the second live unit. Open are 6.15.58 and 6.15.62 (the two stocks the Z9X computer install and OTA already support; the design notes: the 20
+from the factory, MBOOT not ours) is the second live unit. Open are 6.15.58 and 6.15.62 (the two stocks the Z9X computer install and OTA already support; the 20
 applied dtbo overlays, kernel, first stage, vbmeta keys and chains, VNDK APEX, c2 libs and the vendor HALs Lumen uses
 are byte-identical), 6.15.19 DRY (older vendor, no dump of its super), every other version REFUSE. Stock product
 `Product_dapeng`, blobs set `z9x-v61558-b` (the image's `/system/etc/lumen/blobs_allow.txt`, the same file since 1.0.8).
@@ -347,7 +327,7 @@ What the Z9X install writes, all of it on slot b (t) unless said otherwise:
   does); `system_b` / `lumen_blobs_b` / `lumen_gapps_addon_b` content through dm-linear devices over free extents only;
 - `optee_b`, `owl_b`, `satf_b`, `xgimiconfig_b` = their `_a` copies, only where they differ;
 - `vbmeta_b` = stock `vbmeta_a` with flags 3; `vbmeta_a` = the same, written only after slot b read back active (both
-  open, as HB 1.0.10-beta6: an OTA from slot b writes slot a, whose vbmeta must already let any system boot);
+  open, as on the HB: an OTA from slot b writes slot a, whose vbmeta must already let any system boot);
 - misc: the BCB wipe request (bytes 0..2047) and, through the boot HAL only, slot b unbootable first and active last.
 Never written, by any code path: boot, dtbo, mboot, recovery, vendor (shared, never mapped writable), tvconfig,
 tvservice, bootdata (must be equal in both slots, else refused), vbmeta_system (verification is off), GPT / the eMMC
@@ -368,10 +348,10 @@ Way back on the Z9X:
 - the computer: `fastboot set_active a` + the stock recovery wipe, or the XGIMI USB-stick restore (proven on this
   unit), both untouched by the install (MBOOT, boot, recovery are never written).
 
-## 5. After the install (open, not built here)
-- **Updates** (1.0.10-beta6). The first Lumen OS OTA targets s (stock). Since step 10a `vbmeta_s` has flags 3, so
+## 5. After the install
+- **Updates.** The first Lumen OS OTA targets s (stock). Since step 10a `vbmeta_s` has flags 3, so
   LumenUpdater's `Preflight.vbmeta()` (flags bit 2 of `sys.lumen.vbmeta_other.flags`) lets the update start and the
-  updated slot s boots. An install made by beta4 / beta5 (stock `vbmeta_s` with flags 0) is still refused at that
+  updated slot s boots. An install whose stock `vbmeta_s` still has flags 0 (step 10a did not get through) is refused at that
   step until its stock vbmeta gets flags 3. The stock system in slot s is known by the MANIFEST record of step 7:
   `lumen_ota.sh stock_record` accepts slot `$other` as stock only while the record names it, slot `$other`'s LP
   table header in super is byte-equal to the recorded one and the recorded sector still starts with the recorded
@@ -380,40 +360,21 @@ Way back on the Z9X:
   does not act. Host proof: `test/readers.sh` installs the fake HB with the engine and runs the gate's
   `hb:first_engine` cases on its super, lumen_blobs_b and vbmeta_a (a hung first start goes back to stock,
   refused after one byte of slot a's table changes). Not yet run on a projector.
-- Texts: all 17 languages, plain words, no semicolons, no long dashes, no technical words (`InstallerTextsTest`). The check
+- Texts: all 18 languages, plain words, no semicolons, no long dashes, no technical words (`InstallerTextsTest`). The check
   list shows `chk_<id>` texts, the engine's own lines stand in no screen.
-- The DSU guards of the design notes 4.1 (lumen_escape, OTA gate under `ro.gsid.image_running`).
-- **First-start escape** (1.0.10-beta4 on the HB, every model that can be installed for good since 2026-12-25;
-  `release/ota/image/lumen_escape.sh` and `lumen_ota.sh escape`, review F4). A start that never completes (8 system_server
+- **First-start escape** (every model that can be installed for good; `release/ota/image/lumen_escape.sh` and
+  `lumen_ota.sh escape`). A start that never completes (8 system_server
   starts, or 15 min awake) of a slot that is not marked successful goes back to the stock slot, when that one is a proven
-  fallback: its vbmeta with verification on, or since 1.0.10-beta6 flags 3 with a matching stock record; marked successful
+  fallback: its vbmeta with verification on, or flags 3 with a matching stock record; marked successful
   with tries, no update pending or merging. It writes only the BCB wipe request (read back) and the boot HAL, in this
   order, then `reboot,recovery`, so stock never starts on Lumen OS's data. Without a proven way back (a computer install, a
   boot HAL that does not answer, a marked slot) the last step of the model comes, `last=` of its `ota_gate.conf`:
   `fastbootd` on the HB; `restart` on all others, at most three in a row and only for a slot that never completed a start,
   so that MBOOT takes its tries of it. During a DSU try the same watch ends in a plain reboot into the stock system.
-- **No way back on request.** 2026-11-13: an installed Lumen OS offers no "go back to the XGIMI system" entry
-  (the 1.0.10-beta4 `ReturnActivity` / `.Return` and `lumen_ota.sh tostock check|go` are removed). Whoever wants the
+- **No way back on request.** An installed Lumen OS offers no "go back to the XGIMI system" entry. Whoever wants the
   stock system back restores it with the XGIMI recovery USB stick (`docs/install/en.md#stock`).
 
-## 6. Gated changes outside this app (listed, separate commits)
-- Setup welcome row and Updater hand-over (no OTA work under DSU; opens the installer): the row is shared by every
-  model since 2026-11-18 (`apps/setup` `InstallOffer`, first row of the language step), the updater
-  hand-over lives in the shared `apps/core/lumen-updater` (`Dsu.java`, behind `UpdateTarget.dsuHandover`); active only
-  with `ro.gsid.image_running=1`, no kill switch `ro.lumen.dsu_install=0` AND the installer app present. The Z9X updater
-  (`devices/g0082/apps/updater/target.spec`, dsu_handover false) is not changed.
-- `lineage/patches/dsu/0001-libfiemap-loop-fallback-for-dsu.patch`: Lumen's own gsid gets the loop-device
-  fallback back, only for `/data/gsi/dsu/` images and only with `ro.lumen.fiemap.loop_fallback=1` (section 7).
-
-## 7. Loop fallback in Lumen's gsid (separate, gated)
-LineageOS 21 (android-14.0.0_r50 libfiemap, `image_manager.cpp` `MapImageDevice`) refuses to map an image when /data
-is not on device-mapper ("/data must be mounted on top of device-mapper"); android-14.0.0_r1 still fell back to
-`MapWithLoopDevice` (XGIMI's stock gsid behaves like r1: "Created loop device", PROVEN on the Z9X). The patch
-restores that fallback only for DSU images (`IsSubdir(data_dir_, "/data/gsi/dsu/")`) and only when the image sets
-`ro.lumen.fiemap.loop_fallback=1`, so OTA snapshot images (`/data/gsi/ota`) keep today's behaviour. Built into gsid
-on the builder (not done here); the patch header names the pinned system/core revision.
-
-## 8. Proven vs needs the HB
+## 6. What is proven
 | claim | status |
 |---|---|
 | DSU of Lumen 1.0.9 boots on XGIMI with the stock gsid, next boot back | PROVEN live, a test Z9X, 2026-11-08 |
@@ -427,30 +388,8 @@ on the builder (not done here); the patch header names the pinned system/core re
 | stock APEX files (Z9X / X50 VNDK v34, ext4 payload) without a loop device, real 6.15.58 APEX | PROVEN host (real file); live check pending |
 | DSU boot on the HB (stock product/system_ext present; skip_mount.cfg) | UNPROVEN |
 | MBOOT honours the BCB wipe request + `reboot,recovery` on the HB, recovery wipes /data and /metadata | UNPROVEN |
-| MBOOT boots a slot whose vbmeta is the stock vbmeta with flags 3 | PROVEN on this HB (Visit 1 2026-10-29 wrote stock vbmeta + flags 3 to both slots; stock and Lumen booted, OTA T7 switched a -> b -> a) |
+| MBOOT boots a slot whose vbmeta is the stock vbmeta with flags 3 | PROVEN on an HB (stock vbmeta + flags 3 in both slots; stock and Lumen booted, an update switched a -> b -> a) |
 | slot t boots with copied optee/armfw/xgimiconfig; A/B fallback to s | LIKELY (the copies are byte-equal to s on the dump except filler) |
 | first-start escape: BCB, set-active read-back, refusals, the last step of each family | PROVEN host (`tools/devices/test/lumen_ota_test.sh` first_*); live UNPROVEN |
 | X50: dump facts of 4.1, plan on the real X50 head, fake X50 install end to end (every model of the family: `X50Test`), the image's lumen_blobs.sh accepts the engine's 16 MiB partition (11 of 11, sys.lumen.nui=ok) | PROVEN host |
-| X50: boot HAL in the DSU, MBOOT with flag-3 vbmeta_b, slot b first boot, recovery wipe via BCB, A/B fallback | UNPROVEN (the maintainer's T1-T3, the design notes) |
-
-## 9. First HB test (exact)
-See the design notes for review's version. Steps, each a separate OK:
-0. Restore stick: `XGIMI_GOATELEGANT_XR03D.bin`, 2160464496 bytes, md5 `b7eae2c74341a4e0b62764a4093dd8c7`,
-   `V_0.0.0` at 0x100, REE line at 0x300, `MTK` at 0x500; MBR + one FAT32, empty `factory.txt`, `cp -X`. Builder with
-   fastboot and the A-A cable at hand (a failed DSU boot can end in stock fastbootd: `fastboot reboot`).
-1. **T1 probe, read-only, on the HB as it runs now** (Lumen 1.0.9, adb root over the network from the builder):
-   `adb push LumenDsuInstall.apk /data/local/tmp/` then
-   `adb shell 'CLASSPATH=/data/local/tmp/LumenDsuInstall.apk app_process /system/bin org.lumen.dsuinstall.RootMain probe'`.
-   Pass: model G0130, LP table parses, PLACE lines, A/B block decodes with the running slot successful, slot hashes,
-   vbmeta parses, blobs found (from `lumen_blobs_<slot>`), `boot HAL bootctl`. Writes nothing (`/data/lumen_dsu` only).
-2. **T2 DSU boot on the HB** (writes only `/data/gsi`, `/metadata/gsi`; one reboot undoes): the HB 1.0.9 image +
-   AVB hashtree footer (own RSA4096 key), gsid with the loop fallback (section 7, or the
-   stock-gsid bind the maintainer used on the Z9X), `gsi_tool install --gsi-size N --userdata-size 8G --no-reboot`,
-   `gsi_tool enable --single-boot`, reboot. Pass: `ro.gsid.image_running=1`, boot completed, picture, sound off is
-   expected (no blobs in DSU). Next reboot: back to the installed system.
-3. **T3 check + dry run in the DSU**: `RootMain check`, then `RootMain dry <plan id>`. Pass: every check ok, the
-   verify step recomputes the hash tree, every write printed as WOULD.
-4. **T4 real install** (the tester agrees that the HB data is wiped): from the app or
-   `RootMain install <plan id>`, then `RootMain reboot`. Pass: recovery wipes, slot switched, Lumen setup,
-   `sys.lumen.blobs=ok`, sound, `bootctl get-current-slot` = t. Fallback check (optional): `bootctl set-active-boot-slot s`.
-5. Way back at any point: the XGIMI stick (power button 6-7 s).
+| X50: boot HAL in the DSU, MBOOT with flag-3 vbmeta_b, slot b first boot, recovery wipe via BCB, A/B fallback | UNPROVEN |

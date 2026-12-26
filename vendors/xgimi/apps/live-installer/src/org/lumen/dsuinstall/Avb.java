@@ -10,7 +10,7 @@ import java.util.List;
  * AVB (libavb / avbtool 1.3) pieces the installer needs, read-only except {@link #withFlags}:
  * <ul>
  * <li>the 64-byte "AVBf" footer at the end of the running system image (the DSU image carries one: stock vbmeta
- *     accepts the DSU only with it, see stock analysis) and the "AVB0" vbmeta it points at,</li>
+ *     accepts the DSU only with it) and the "AVB0" vbmeta it points at,</li>
  * <li>its hashtree descriptor and a full dm-verity tree recomputation ({@link #verifyHashtree}): proves the bytes
  *     copied into the new slot are the ones the footer describes (no corruption of the file in /data),</li>
  * <li>the vbmeta header flags at offset 120 (big endian): the target slot's vbmeta gets HASHTREE_DISABLED (1) and

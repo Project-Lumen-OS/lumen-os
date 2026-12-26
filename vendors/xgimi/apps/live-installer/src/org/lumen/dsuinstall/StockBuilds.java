@@ -43,7 +43,7 @@ final class StockBuilds {
     /** the build fingerprint of a Z9X stock boot and dtbo image (AVB footer property), around its build stamp */
     static final String FP = "MediaTek/mt5877_an64_db/mt5877:14/UQ1A.240105.004.A1/xgimi", FP_END = ":user/test-keys";
     /**
-     * The boot chain of Z9X stock 6.15.19, 6.15.58 and 6.15.62 (stock analysis): MBoot of one source
+     * The boot chain of Z9X stock 6.15.19, 6.15.58 and 6.15.62: MBoot of one source
      * (U-Boot2019.04-g656d6b1d), one kernel build (5.15.167-android14-11-g6af14f615a75, #1 SMP PREEMPT Wed Aug 20
      * 13:52:29 HKT 2025, the binaries differ only in build id and the build-time module key, no module is signed), the
      * same dtb, the same 280 dtbo overlays (only renumbered, the mapping file of tvconfig and bootdata renumbered with
@@ -53,13 +53,13 @@ final class StockBuilds {
     static final String CHAIN = "z9x mboot g656d6b1d + kernel 5.15.167-g6af14f615a75 (2025-08-20)";
 
     /**
-     * A Z9X factory build known only as the other slot's set of a real unit (2026-11-13: a G0082 that took the
-     * 6.15.58 OTA into slot b, the beta4 refusal). Its version number is nowhere in the static set, so it is named
-     * by its build date. The same chain as 6.15.19 / 58 / 62 (stock analysis): tvconfig, tvservice
+     * A Z9X factory build known only as the other slot's set of a real unit (a G0082 that took the
+     * 6.15.58 OTA into slot b). Its version number is nowhere in the static set, so it is named
+     * by its build date. The same chain as 6.15.19 / 58 / 62: tvconfig, tvservice
      * and bootdata file for file equal to a 6.15.58 unit apart from the renumbered dtbo_mapping.ini (the same 280
      * keys), libdirectfb (built 2025-10-21 06:40) and the PM51 signature; boot with the same kernel size, dtbo with
      * the same 280 overlays and size, MBoot with the 6.15.19 header. Its kernel is compared live as for every row
-     * ({@link Kernel}). The unit's banners (2026-11-13): the same release, compiler and build second as the OTA kernels,
+     * ({@link Kernel}). The unit's banners: the same release, compiler and build second as the OTA kernels,
      * only "CST" where they say "HKT". It is no stock version that a vendor reports, so nobody can install on it.
      */
     static final String FACTORY_251021 = "factory-2025-10-21";

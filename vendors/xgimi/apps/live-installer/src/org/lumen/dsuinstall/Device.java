@@ -81,7 +81,7 @@ public interface Device {
     /**
      * Where the running system has this very block device mounted (the same device node after resolving links, e.g.
      * /dev/block/mapper/vendor_a = /dev/block/dm-N mounted at /vendor while Lumen runs from DSU), or null. A second
-     * mount of a mounted device fails with "Device or resource busy" (t11 live, X50).
+     * mount of a mounted device fails with "Device or resource busy".
      */
     String runningMountOf(String device) throws IOException;
 

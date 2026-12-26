@@ -19,8 +19,7 @@ import java.util.zip.GZIPInputStream;
  * built against. The Z9X proves it: 24 of the 176 modules its vendor loads were built in another kernel tree
  * (vermagic 5.15.167-android14-11-g3d764660fc5b-dirty) and load on every stock kernel, none is signed and signatures
  * are not forced (CONFIG_MODULE_SIG_FORCE off). So two kernels with the same config and the same table run the same
- * vendor modules; {@link #differsFrom} asks for the same release, compiler and build second on top
- * (stock analysis).
+ * vendor modules; {@link #differsFrom} asks for the same release, compiler and build second on top.
  *
  * <p>The table is read in the layout of a 5.15 arm64 Image (include/asm-generic/vmlinux.lds.h, include/linux/export.h):
  * __ksymtab then __ksymtab_gpl, each sorted by name, entries of three 32-bit offsets relative to themselves (value,
