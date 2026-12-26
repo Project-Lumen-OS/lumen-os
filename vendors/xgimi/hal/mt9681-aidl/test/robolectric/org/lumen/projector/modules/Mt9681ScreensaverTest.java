@@ -4,6 +4,9 @@ package org.lumen.projector.modules;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import android.app.DreamManager;
+import android.content.Context;
+import android.content.ContextWrapper;
 import android.os.SystemClock;
 
 import java.util.ArrayList;
@@ -16,16 +19,22 @@ import org.junit.After;
 import org.junit.Test;
 import org.lumen.core.LightGovernor;
 import org.lumen.menu.FeatureId;
+import org.lumen.projector.AfTips;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.dream.GovernedLight;
 import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.dream.ScreensaverLight;
 import org.lumen.projector.hal.FakeVendor;
+import org.lumen.projector.hal.FocusEvents;
 import org.lumen.projector.hal.PictureGmpf;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.panel.MenuTokens;
+import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
 import org.robolectric.util.ReflectionHelpers;
+import org.robolectric.util.ReflectionHelpers.ClassParameter;
 
 /** What the vendor of an MT9681 projector gets when a screensaver lowers the light, and when it leaves the light alone. */
 public final class Mt9681ScreensaverTest extends Mt9681Evening {
@@ -102,6 +111,41 @@ public final class Mt9681ScreensaverTest extends Mt9681Evening {
             FakeVendor.answers("getDlpLumensLevel", 2);
             assertWithMessage(m + ": dark already").that(screensaver(light())).isEmpty();
         });
+    }
+
+    /** Android's screensaver, as far as the app asks it. */
+    @Implements(DreamManager.class)
+    public static final class Dreams {
+        static boolean runs;
+
+        @Implementation protected void __constructor__(Context c) { }
+
+        @Implementation protected boolean isDreaming() { return runs; }
+
+        @Implementation protected void stopDream() { runs = false; }
+    }
+
+    /** The projector was moved. An X50 focuses without a test picture and says so with an event of its own, and it cannot measure a lowered light. */
+    @Config(shadows = Dreams.class)
+    @Test public void whatMeasuresThePictureEndsIt() {
+        ReflectionHelpers.setStaticField(Screensaver.class, "sApp", new ContextWrapper(app) {
+            @Override public Object getSystemService(String name) {
+                return name.equals("dream") ? ReflectionHelpers.callConstructor(DreamManager.class, ClassParameter.from(Context.class, app)) : super.getSystemService(name);
+            }
+        });
+        running(true);
+        String[][] events = {{"106", ""}, {"333", ""}, {String.valueOf(AfTips.EVENT), "{\"imgID\":1,\"cmd\":1,\"dust_percent\":0}"}};
+        for (String[] e : events) {
+            Dreams.runs = true;
+            FocusEvents.onEvent(Integer.parseInt(e[0]), e[1]);
+            settle();
+            assertWithMessage("event " + e[0]).that(Dreams.runs).isFalse();
+        }
+        Dreams.runs = true;
+        FocusEvents.onEvent(601, "");
+        settle();
+        assertThat(Dreams.runs).isTrue();
+        ReflectionHelpers.setStaticField(Screensaver.class, "sApp", null);
     }
 
     @Test public void aScreensaverThatEndsBeforeTheVendorAnsweredLeavesNothing() {

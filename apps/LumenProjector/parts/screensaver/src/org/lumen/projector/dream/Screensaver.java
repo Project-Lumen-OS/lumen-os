@@ -161,9 +161,9 @@ public final class Screensaver {
     /** Settings.Secure screensaver_components. */
     static String active(Context c) { return Settings.Secure.getString(c.getContentResolver(), IdleOwner.SCREENSAVER_COMPONENTS); }
 
-    /** The vendor's auto keystone and autofocus: they measure the picture and need the light. */
+    /** The vendor's auto keystone and autofocus: they measure the picture and need the light. 336 is an autofocus without a test picture (AfTips). */
     public static boolean needsLight(int focusEvent) {
-        return focusEvent >= 105 && focusEvent <= 118 || focusEvent == 120 || focusEvent >= 333 && focusEvent <= 335
+        return focusEvent >= 105 && focusEvent <= 118 || focusEvent == 120 || focusEvent >= 333 && focusEvent <= 336
                 || focusEvent == 1003 || focusEvent == 1004;
     }
 
