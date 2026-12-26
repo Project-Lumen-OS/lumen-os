@@ -104,8 +104,10 @@ are here: [the Android base](docs/BASE.md), then [an image on it](image-plan/SEL
 for looking into and not for installing.
 
 - [What the build needs](docs/ENVIRONMENT.md), [apps and images](docs/BUILD.md), [when something does not work](docs/TROUBLESHOOTING.md)
-- [Where things are](docs/STRUCTURE.md), [how to change something](CONTRIBUTING.md), [the tests](docs/TESTING.md)
-- [Add a projector](docs/ADD_A_MODEL.md), [the Android base](docs/BASE.md), [from an image to a release](docs/RELEASE.md)
+- [How it is built up, with a scheme](docs/ARCHITECTURE.md), [where things are](docs/STRUCTURE.md), [how to change something](CONTRIBUTING.md)
+- [The tests](docs/TESTING.md), [how fast it runs on a projector](docs/PERFORMANCE.md)
+- [Add a projector](docs/ADD_A_MODEL.md), [the Android base](docs/BASE.md), [the workflows](docs/CI.md), [from an image to a release](docs/RELEASE.md)
+- [Write a module for Lumen Store](https://github.com/Project-Lumen-OS/lumen-modules), in a repository of its own
 
 ## Links
 

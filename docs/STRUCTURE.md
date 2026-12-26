@@ -1,5 +1,7 @@
 # The map of the repository
 
+What the parts do and how they hold together is on one page with a scheme, [ARCHITECTURE.md](ARCHITECTURE.md). This one says where they are.
+
 | folder | what is in it |
 |---|---|
 | `apps/` | the apps of Lumen OS, one folder for each: `home`, `setup`, `files`, `store`, `updater`, `tvinput`, `miracast`, `airplay`, `keyboard`, and `LumenProjector`, which has the quick menu and all settings of the projector |
@@ -13,8 +15,8 @@
 | `build-logic/` | the plugins of the root build: tests, guards of the tree, files from outside |
 | `release/`, `tools/release/`, `tools/sign/` | what follows an image: signature, update package, publication ([RELEASE.md](RELEASE.md)) |
 | `keys/public/` | public certificates. There is no private key here but the test key that Android itself publishes |
-| `tools/` | generators and checks. `tools/models` reads what a model is, for all of them. `tools/container` is the environment of the build, `tools/shell-testkit` the made-up projector for the tests of its scripts |
-| `docs/` | these guides, and the guides for people who only use Lumen OS (`docs/install`, `docs/guide`) |
+| `tools/` | generators and checks. `tools/models` reads what a model is, for all of them. `tools/kt` is the command line for whoever works on a projector or reads a stock, `tools/container` the environment of the build, `tools/shell-testkit` the made-up projector for the tests of its scripts |
+| `docs/` | these guides, among them [how fast it has to be and how that is measured](PERFORMANCE.md), and the guides for people who only use Lumen OS (`docs/install`, `docs/guide`) |
 
 The server that counts the projectors and takes their problem reports is not here, because it belongs to no projector and no build. What the apps say to it is described beside them:
 [lumen-stats](../apps/core/lumen-stats/README.md), [lumen-report](../apps/core/lumen-report/README.md), [lumen-hdmi-report](../apps/core/lumen-hdmi-report/README.md). What it keeps is in [docs/privacy](privacy/PAGE_EN.md).
