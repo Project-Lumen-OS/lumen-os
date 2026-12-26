@@ -768,11 +768,11 @@ class KernelModulesTest {
     @Test void removalTakesTheModulesOutAndForgetsTheWishes() throws Exception {
         unit.store.put("param." + PKG + ".lumen_test.mode", "200");
         call("load", MODULE);
-        unit.rows.remove(PKG);                                      // Android tells it when the package and its files are gone
-        unit.gone.add(PKG);
+        String rows = unit.rows.remove(PKG);                        // Android tells it when the package and its files are gone
         cap.removed(PKG);
         assertThat(unit.loaded).isEmpty();
         assertThat(unit.store.keySet()).isEmpty();
+        unit.rows.put(PKG, rows);
         noAnswer();
         unit.answer = false;
         unit.requests.clear();

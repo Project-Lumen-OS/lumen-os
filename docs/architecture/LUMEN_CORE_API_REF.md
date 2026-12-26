@@ -256,4 +256,4 @@ works it out of the finished classes.
 | 11 | `dv_black.info`, `dv_black.set`, `dv_black.back` |
 | 12 | `colorspace.info`, `colorspace.set`, `colorspace.auto` |
 | 13 | `hud.line` |
-| 15 | `read` with `unread`, `kmod.param` with `keys` |
+| 15 | `kmod.param` with `keys` |

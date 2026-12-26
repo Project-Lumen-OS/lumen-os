@@ -1,7 +1,7 @@
 # apps/core/lumen-module-api/published.tsv: what each version of a module says to Lumen Core that the Store has published, read out of the packages themselves.
 # A package stays on a projector for as long as its owner likes, also through an update of Lumen OS, so nobody may take one of these words out of the
-# protocol or give it another meaning: CoreApiTest of lumen-core asks for each of them. A row never goes and never changes. ./gradlew storeDraft of
-# lumen-modules writes this file with the rows of the versions that a release of the Store brings (build/store/published.tsv).
+# protocol or give it another meaning: CoreApiTest of lumen-core asks for each of them. A row never goes and never changes. The build of
+# lumen-modules (its task storeDraft) writes this file with the rows of the versions that a release of the Store brings.
 #   MODULE	VERSION	OPERATIONS	OTHER WORDS OF CoreProtocol (capabilities, keys, events, reasons)
 auto3d	1.1	caps events.poll hud.info hud.put run session.close session.open signal.info stereo.back stereo.info stereo.receiver stereo.set	denied error event_seq failed height hud interlaced keys limits names not_ready off ok on options org.lumen.core port rate_centi reason refused screen seq since stereo structure token value values width
 black-frame	3.0	events.poll frames.close frames.info frames.lit light.off light.on run session.close session.open	allowance black busy denied error event_seq failed frames height keys level light_back limited lit names noise_max not_ready off ok on org.lumen.core point screen seq since source token user_off values width
