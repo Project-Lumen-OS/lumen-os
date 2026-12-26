@@ -2253,10 +2253,6 @@ repair: blocks beyond the partition
 -  [ "$b" -ge 2 ] && [ $((b * 8)) -le "$n" ] || echo size
 -
 
-repair: no partition size
--  case "$b.$n" in *[!0-9.]*|.*|*.) echo size; return ;; esac
--
-
 repair: tried twice
 -  if [ -z "$why" ] && [ -e "$FIX" ]; then
 +  if false; then

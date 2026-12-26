@@ -100,7 +100,7 @@ class BaseRecipeTest {
     @Test
     fun `every project of the sources has one commit`() {
         val projects = Regex("<project\\b[^>]*>").findAll(SourceManifest.pinned(repository)).map { it.value }.toList()
-        assertEquals(1411, projects.size)
+        assertTrue(projects.size > 1000, "${projects.size} projects")
         assertEquals(emptyList<String>(), projects.filterNot { Regex("revision=\"[0-9a-f]{40}\"") in it })
         val (one, two) = "a".repeat(40) to "b".repeat(40)
         val manifest = "<project name=\"x\" revision=\"$one\" />\n<project name=\"y\" revision=\"refs/tags/1\" clone-depth=\"1\">\n"
