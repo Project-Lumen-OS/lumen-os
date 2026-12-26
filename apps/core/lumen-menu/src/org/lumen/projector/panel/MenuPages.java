@@ -2,12 +2,10 @@
 package org.lumen.projector.panel;
 
 import android.content.Context;
-import android.content.Intent;
 import android.util.Log;
 import android.view.View;
 
 import org.lumen.icons.IconText;
-import org.lumen.menu.Beside;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuProfile;
@@ -16,12 +14,9 @@ import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectionSetup;
 import org.lumen.menu.RowForm;
 import org.lumen.menu.Trait;
-import org.lumen.menu.quick.FullLayout;
 import org.lumen.menu.quick.QuickCatalog;
-import org.lumen.menu.quick.QuickStore;
 import org.lumen.menu.utils.Texts;
 import org.lumen.projector.R;
-import org.lumen.projector.panel.MenuController.Extension;
 import org.lumen.projector.ui.CheckRow;
 import org.lumen.projector.ui.HeaderRow;
 import org.lumen.projector.ui.NavRow;
@@ -41,19 +36,20 @@ import java.util.Set;
 
 /**
  * The pages of the menu, built once from the profile ({@link MenuSpec}): the section pages of All settings, the pages behind
- * their rows, the popups of the card's tiles; the rows that Store modules put on them beside the model's own; and the order the
- * user gave to All settings. The rows and their values are the {@link RowBinder}'s.
+ * their rows, the popups of the card's tiles. The rows that Store modules put on them are {@link GuestRows}, the order that the user gave
+ * to All settings is {@link AllSettingsOrder}. The rows and their values are the {@link RowBinder}'s.
  */
 final class MenuPages {
     private static final String TAG = MenuController.TAG;
-    /** Lumen Home's Customize Home (its backup page holds the file of the quick menu, All settings and Home). */
-    private static final String HOME_CUSTOMIZE = "org.lumen.home.action.CUSTOMIZE";
 
     private final MenuController menu;
     private final Context app;
     private final MenuProfile profile;
     private final MenuSpec spec;
     private final RowBinder rows;
+    /** The rows of Store modules, and the order of the user: each keeps its own state. */
+    final GuestRows guests;
+    final AllSettingsOrder order;
     /** section -> its full page */
     private final Map<String, Page> pages = new LinkedHashMap<>();
     /** PAGE row -> its page */
@@ -77,7 +73,8 @@ final class MenuPages {
         this.profile = menu.profile;
         this.spec = menu.spec;
         this.rows = menu.rows;
-        this.fullStore = new SecureQuickStore(app, FullLayout.KEY);
+        this.guests = new GuestRows(menu, this);
+        this.order = new AllSettingsOrder(menu, this);
     }
 
     void build() {
@@ -86,11 +83,10 @@ final class MenuPages {
     }
 
     /** After the card, whose tiles they leave out: the popups of the sections, the user's order, the modules' rows. */
-    void finish(Map<String, List<Placed>> guests) {
-        for (Map.Entry<String, List<Placed>> e : guests.entrySet()) for (Placed x : e.getValue()) place(e.getKey(), x);
+    void finish(Map<String, List<GuestRows.Placed>> placed) {
+        for (Map.Entry<String, List<GuestRows.Placed>> e : placed.entrySet()) for (GuestRows.Placed x : e.getValue()) guests.place(e.getKey(), x);
         for (String sec : spec.popups.keySet()) tilePopup(sec);
-        fullEditRow = fullEditRow();
-        loadFull(true);
+        order.begin();
     }
 
     // ================================================================== which page is what
@@ -124,7 +120,7 @@ final class MenuPages {
     }
 
     /** The section whose full page {@code p} is, else null (a page of the profile or a family's own page). */
-    private String fullPageOf(Page p) {
+    String fullPageOf(Page p) {
         for (Map.Entry<String, Page> e : pages.entrySet()) if (e.getValue() == p) return e.getKey();
         return null;
     }
@@ -166,7 +162,7 @@ final class MenuPages {
         Page p = new Page(menu.s(MenuLabels.page(sec)));
         FullPageRows rec = new FullPageRows();
         rec.head(rows.note(p, null, sec));                       // the section's note line (state.note(sec))
-        fullRows.put(sec, rec);
+        order.built(sec, rec);
         List<FeatureId> above = new ArrayList<>();
         HeaderRow picture = null;
         for (MenuSpec.Group g : spec.sections.get(sec)) {
@@ -225,7 +221,7 @@ final class MenuPages {
             HeaderRow h = firstTitle(p);
             rows.format(p, h != null ? h : formatHead(p));
         }
-        p.setOnShown(() -> { menu.refresh(); menu.watchSignal(); guestsShown(p, page.id); });
+        p.setOnShown(() -> { menu.refresh(); menu.watchSignal(); guests.shown(p, page.id); });
         return p;
     }
 
@@ -351,7 +347,7 @@ final class MenuPages {
         menu.window.live(sec);
         menu.watchSignal();
         menu.watchOutputs();
-        guestsShown(pages.get(sec), sec);
+        guests.shown(pages.get(sec), sec);
     }
 
     /** OK on a page row: the stock refusal of the page (a note, nothing opens), else the page above this one. */
@@ -473,7 +469,7 @@ final class MenuPages {
      * without Auto keystone now and zoom): the full page's rows minus those, the same views. All settings keeps them.
      * A section of All settings only (General with its eye protection row) never opens as a popup ({@link #popup}).
      */
-    private void tilePopup(String sec) {
+    void tilePopup(String sec) {
         Page full = pages.get(sec), p = popups.get(sec);
         List<FeatureId> keep = spec.popupRowsOf(sec);
         if (full == null || MenuSpec.allSettingsOnly(sec) || keep.isEmpty() || keep.equals(spec.rowsOf(sec))
@@ -526,215 +522,12 @@ final class MenuPages {
         return menu.devicePages == null ? null : menu.devicePages.page(f, menu);
     }
 
-    // ================================================================== rows other modules add, beside their anchors
-
-    /** Rows another module adds and the menu rows they stand beside (a Store module's places, empty: none). */
-    static final class Placed {
-        final Extension x;
-        final List<String> beside;
-
-        Placed(Extension x, List<String> beside) {
-            this.x = x;
-            this.beside = beside;
-        }
-    }
-
-    /** The rows each extension placed on a page (each page shown tells them: values read, a removed module's rows hide). */
-    private final Map<Page, List<Extension>> placedOn = new IdentityHashMap<>();
-    /** Per anchor row: the keys of the module rows standing beside it (their order, Beside.insertAt). */
-    private final Map<View, Set<String>> besides = new IdentityHashMap<>();
-    private final Map<String, Row> guests = new HashMap<>();
-
-    /** The row of a Store module by its key (PACKAGE/ID), null when it is on no page of this menu. */
-    Row guest(String key) { return guests.get(key); }
-
-    /** The menu goes: the modules let the rows go that they made for it. */
-    void gone() { for (List<Extension> l : placedOn.values()) for (Extension x : l) MenuController.safe("extension gone", x::onMenuGone); }
-
-    /** An anchor this menu shows: its row, its page and its feature. */
-    private static final class Anchor {
-        final FeatureId feature;
-        final View row;
-        final Page page;
-
-        Anchor(FeatureId feature, View row, Page page) {
-            this.feature = feature;
-            this.row = row;
-            this.page = page;
-        }
-    }
-
-    /**
-     * Adds {@code px}'s rows where they stand: right after the first of its anchors this menu shows (Beside), else at
-     * the end of {@code sec}. The page they went on, null for none.
-     */
-    private Page place(String sec, Placed px) {
-        Anchor a = anchor(px.beside);
-        Page on = a != null ? a.page : pages.get(sec);
-        if (on == null) {
-            Log.w(TAG, "extension for " + sec + " not shown: this profile has no such section");
-            return null;
-        }
-        Page scratch = new Page("");
-        MenuController.safe("extension rows " + sec, () -> px.x.addRows(app, scratch));
-        List<View> views = new ArrayList<>(scratch.rows());
-        for (View v : views) if (v instanceof Row && ((Row) v).key() != null) guests.put(((Row) v).key(), (Row) v);
-        placedOn.computeIfAbsent(on, k -> new ArrayList<>()).add(px.x);
-        if (a == null) {
-            for (View v : views) on.add(v);
-            return on;
-        }
-        if (views.isEmpty()) return on;
-        String key = firstKey(views);
-        Set<String> beside = besides.computeIfAbsent(a.row, k -> new HashSet<>());
-        String home = fullPageOf(on);
-        FullPageRows rec = home == null ? null : fullRows.get(home);
-        List<View> list = rec != null ? rec.viewsOf(a.feature) : null;
-        if (list != null) {                               // a section page: they ride with the anchor (the user's order)
-            int at = Beside.insertAt(owners(list), list.indexOf(a.row), beside, key);
-            rec.ride(a.feature, at < 0 ? list.size() : at, views);
-        } else {
-            int at = Beside.insertAt(owners(on.rows()), on.rows().indexOf(a.row), beside, key);
-            on.rows().addAll(at < 0 ? on.rows().size() : at, views);
-        }
-        for (View v : views) if (v instanceof Row && ((Row) v).key() != null) beside.add(((Row) v).key());
-        Log.i(TAG, key + " beside " + ((Row) a.row).key());
-        return on;
-    }
-
     /** A module's rows while the menu stands: the page that has them shows them at once. */
-    void add(String sec, Placed px) {
-        Page p = place(sec, px);
+    void add(String sec, GuestRows.Placed px) {
+        Page p = guests.place(sec, px);
         if (p == null) return;
         String home = fullPageOf(p);
-        if (home != null) arrange(home);                     // the user's order, the editor's row stays last
+        if (home != null) order.arrange(home);                     // the user's order, the editor's row stays last
         menu.window.changed(p, home == null ? null : popups.get(home));
     }
-
-    /** The first of {@code beside} this menu shows a row for (Beside.pick), null for none. */
-    private Anchor anchor(List<String> beside) {
-        if (beside.isEmpty()) return null;
-        String k = Beside.pick(beside, b -> findAnchor(b) != null);
-        return k == null ? null : findAnchor(k);
-    }
-
-    /** The row of {@code key} on the page it was built on, null when this menu has none. */
-    private Anchor findAnchor(String key) {
-        for (FeatureId f : FeatureId.ofKey(key)) if (rows.row(f) != null) return new Anchor(f, rows.row(f), rows.pageOf(f));
-        return null;
-    }
-
-    /** What each view of a page belongs to (Beside.insertAt): its feature or row key, a header, a row of its own, or the row above. */
-    private List<String> owners(List<View> views) {
-        List<String> out = new ArrayList<>();
-        for (View v : views) {
-            FeatureId f = rows.of(v);
-            if (f != null) out.add(f.id);
-            else if (v instanceof HeaderRow) out.add(Beside.HEADER);
-            else if (v instanceof Row) out.add(((Row) v).key() != null ? ((Row) v).key() : Beside.ROW);
-            else out.add(v instanceof TextRow ? null : Beside.ROW);
-        }
-        return out;
-    }
-
-    private static String firstKey(List<View> views) {
-        for (View v : views) if (v instanceof Row && ((Row) v).key() != null) return ((Row) v).key();
-        return "";
-    }
-
-    /** {@code p} shows: the rows other modules placed on it read their values (and hide when their module went). */
-    private void guestsShown(Page p, String what) {
-        List<Extension> l = p == null ? null : placedOn.get(p);
-        if (l != null) for (Extension x : new ArrayList<>(l)) MenuController.safe("extension shown " + what, x::onPageShown);
-    }
-
-    // ================================================================== All settings as the user arranged it
-
-    /**
-     * The stock rows of each section page, the layout shown and its stored text (FullLayout in Settings.Secure
-     * lumen_full_menu, read again whenever All settings opens: Lumen Home's settings backup may have restored it), the
-     * editor's row at the end of the General page and the editor.
-     */
-    private final Map<String, FullPageRows> fullRows = new HashMap<>();
-    private final QuickStore fullStore;
-    private FullLayout full = FullLayout.EMPTY;
-    private String fullRaw;
-    private NavRow fullEditRow;
-    private FullEditPages fullEdit;
-
-    /** The editor of All settings, null in a menu without a General page. */
-    FullEditPages editor() { return fullEdit; }
-
-    /** Reads the stored layout of All settings and lays every section page out for it ({@code force}: also unchanged). */
-    void loadFull(boolean force) {
-        String raw = fullStore.load();
-        if (!force && (raw == null ? fullRaw == null : raw.equals(fullRaw))) return;
-        fullRaw = raw;
-        FullLayout l = FullLayout.parse(raw);
-        full = l != null ? l : FullLayout.EMPTY;
-        for (String sec : fullRows.keySet()) arrange(sec);
-    }
-
-    /** One section page in the user's order without his hidden rows; its tile popup and the game popup follow. */
-    private void arrange(String sec) {
-        Page p = pages.get(sec);
-        FullPageRows r = fullRows.get(sec);
-        if (p == null || r == null) return;
-        r.apply(p, sec, full, MenuSpec.GENERAL.equals(sec) ? fullEditRow : null);
-        if (MenuSpec.GAME.equals(sec)) layGamePopup();
-        tilePopup(sec);
-    }
-
-    /** The editor's row at the end of the General page (null without one): not a feature row, so never hidden. */
-    private NavRow fullEditRow() {
-        if (pages.get(MenuSpec.GENERAL) == null) return null;
-        fullEdit = new FullEditPages(app, fullHost);
-        return new NavRow(app, menu.s(R.string.lumen_fe_edit), () -> MenuController.safe("all settings editor", () -> menu.push(fullEdit.top())));
-    }
-
-    private final FullEditPages.Host fullHost = new FullEditPages.Host() {
-        @Override public List<String> categories() {
-            List<String> out = new ArrayList<>();
-            for (String c : spec.allSettings) if (fullRows.containsKey(c)) out.add(c);
-            return out;
-        }
-
-        @Override public CharSequence category(String sec) { return menu.s(MenuLabels.category(sec)); }
-
-        @Override public List<List<FeatureId>> groups(String sec) {
-            FullPageRows r = fullRows.get(sec);
-            return r == null ? Collections.emptyList() : r.groups();
-        }
-
-        @Override public CharSequence title(String sec, FeatureId f) {
-            FullPageRows r = fullRows.get(sec);
-            CharSequence t = r == null ? null : r.title(f);
-            return t != null ? t : menu.s(MenuLabels.title(f));
-        }
-
-        @Override public FullLayout layout() { return full; }
-
-        @Override public void save(FullLayout l, String sec) {
-            full = l;
-            fullRaw = l.isEmpty() ? null : l.write();
-            if (!(fullRaw == null ? fullStore.clear() : fullStore.save(fullRaw))) Log.w(TAG, "all settings layout not stored");
-            arrange(sec);
-        }
-
-        @Override public void push(Page p) { menu.push(p); }
-
-        @Override public void refresh(int index) { menu.window.redraw(index); }
-
-        @Override public void openBackup() {
-            menu.closeThen(() -> {
-                Intent i = new Intent(HOME_CUSTOMIZE).putExtra("page", "backup").addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
-                try {
-                    app.startActivity(i);
-                } catch (RuntimeException e) {
-                    Log.w(TAG, "home backup: " + e);
-                    menu.host.toast(R.string.lumen_m_toast_failed);
-                }
-            });
-        }
-    };
 }

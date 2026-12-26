@@ -47,7 +47,7 @@ final class AllSettingsView extends ViewGroup {
     private final TextView title;
     private final ScrollView scroll;
     private final LinearLayout list;
-    private final MenuView.Frames frames = new MenuView.Frames(MenuRowFrame.LIST);
+    private final RowList frames = new RowList(MenuRowFrame.LIST);
     private final FrameLayout tipCard;
     private View tipShown;
     private int current = -1;
@@ -170,7 +170,7 @@ final class AllSettingsView extends ViewGroup {
             list.animate().cancel();
             list.setTranslationX(0f);
             list.setAlpha(1f);
-            MenuView.stagger(list, getContext(), panel.isRight());
+            RowList.stagger(list, getContext(), panel.isRight());
         }
     }
 
@@ -196,11 +196,11 @@ final class AllSettingsView extends ViewGroup {
     }
 
     void focusList(int idx) {
-        View t = MenuView.target(list, idx);
+        View t = RowList.target(list, idx);
         if (t != null && t.requestFocus()) return;
         // not attached / laid out yet: pick the row again when the focus can be applied
         list.post(() -> {
-            View r = MenuView.target(list, idx);
+            View r = RowList.target(list, idx);
             if (r != null && r.isAttachedToWindow()) r.requestFocus();
         });
     }

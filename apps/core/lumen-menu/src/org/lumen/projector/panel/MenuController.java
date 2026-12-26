@@ -22,7 +22,7 @@ import org.lumen.menu.Trait;
 import org.lumen.menu.sound.OutputRefresh;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
-import org.lumen.projector.panel.MenuPages.Placed;
+import org.lumen.projector.panel.GuestRows.Placed;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.PanelHost;
@@ -194,7 +194,7 @@ public final class MenuController {
         close();
         attached = false;
         store.unlisten(values);
-        pages.gone();
+        pages.guests.gone();
         BtPairing.gone(pairing);
         outputWatch.stop();
         stopHotspotWatch();

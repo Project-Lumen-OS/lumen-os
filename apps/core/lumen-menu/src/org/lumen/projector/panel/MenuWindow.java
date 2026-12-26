@@ -4,20 +4,15 @@ package org.lumen.projector.panel;
 import android.content.Context;
 import android.content.Intent;
 import android.content.SharedPreferences;
-import android.os.SystemClock;
 import android.util.Log;
 import android.view.KeyEvent;
 import android.view.View;
 
-import org.lumen.icons.IconText;
 import org.lumen.menu.FeatureId;
-import org.lumen.menu.IrisRule;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
-import org.lumen.menu.PressAgain;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Note;
-import org.lumen.menu.SliderOff;
 import org.lumen.menu.TileGate;
 import org.lumen.menu.quick.QuickCatalog;
 import org.lumen.projector.R;
@@ -33,10 +28,8 @@ import org.lumen.projector.ui.SliderRow;
 import org.lumen.system.SettingsPage;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
-import org.lumen.ui.theme.Theme;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 import java.util.Locale;
 import java.util.function.Consumer;
@@ -50,7 +43,6 @@ import java.util.function.Supplier;
 final class MenuWindow {
     private static final String TAG = MenuController.TAG;
     private static final String KEY_LAST_TILE = "last_tile";
-    private static final long BOOST_PRESS_WINDOW_MS = 3_000;
     /** Values older than this are read again before a closed menu says no: they are those of the last time it was open. */
     static final long FRESH_MS = 2_000;
 
@@ -62,6 +54,8 @@ final class MenuWindow {
     private final QuickCard quick;
     private final PanelHost host;
     private final SharedPreferences prefs;
+    private final LightKeys light;
+    private final PictureStrip strip;
     private MenuView panel;
     /** The category that All settings showed last. */
     private String lastAllCat;
@@ -82,6 +76,8 @@ final class MenuWindow {
         this.pages = menu.pages;
         this.quick = menu.quick;
         this.host = menu.host;
+        this.light = new LightKeys(menu);
+        this.strip = new PictureStrip(menu, () -> panel);
         this.prefs = app.getSharedPreferences(MenuController.PREFS, Context.MODE_PRIVATE);
     }
 
@@ -144,7 +140,7 @@ final class MenuWindow {
     /** New values stand on the rows: a list that was opened before its value was read lands on the marked row now. */
     void valuesShown() {
         if (showing()) repaint(null, MenuLayout.popupFocus(untouched && !panel.isAllMode(), checkedIndex(panel.currentPage()), -1));
-        if (adjust != null) adjust.sync();                    // the strip shows the values read back
+        strip.sync();
     }
 
     /** A question on top of the page that is shown; the focus starts on Cancel, or on its yes where stock has it there. */
@@ -330,7 +326,7 @@ final class MenuWindow {
             return;
         }
         unlessRefused(MenuSpec.PICTURE, () -> {
-            pages.loadFull(false);                            // the user's own order: its first row
+            pages.order.load(false);                            // the user's own order: its first row
             List<View> first = pages.page(MenuSpec.PICTURE).rows();
             int before = opens;
             openAll(MenuSpec.PICTURE, first.isEmpty() ? null : first.get(0));
@@ -398,7 +394,7 @@ final class MenuWindow {
     void openAll(String category, View focusRow) {
         untouched = false;
         opens++;
-        pages.loadFull(false);
+        pages.order.load(false);
         List<MenuView.Cat> cats = new ArrayList<>();
         for (String c : spec.allSettings) {
             Page p = pages.page(c);
@@ -443,7 +439,7 @@ final class MenuWindow {
     private void leaving(MenuView old) {
         if (old == null) return;
         quick.endEditor(old);
-        if (stripPanel == old) stopStrip();
+        if (strip.isIn(old)) strip.stop();
     }
 
     private static int checkedIndex(Page p) {
@@ -565,49 +561,13 @@ final class MenuWindow {
         quick.edit(panel);
     }
 
-    // ================================================================== the picture strip
-
-    /** The stock picture adjustment: the menu hides, a three row strip adjusts (null until first used). */
-    private AdjustMode adjust;
-    /** The window the strip shows in, null without one. It ends with that window. */
-    private MenuView stripPanel;
-
-    private AdjustMode strip() {
-        if (adjust == null) adjust = new AdjustMode(app, new AdjustMode.Menu() {
-            @Override public void showStrip(AdjustStrip strip) {
-                if (strip != null) stripPanel = panel;
-                MenuView in = strip == null && stripPanel != null ? stripPanel : panel;
-                if (strip == null) stripPanel = null;
-                if (in != null) in.showStrip(strip);
-            }
-            @Override public List<View> pageRows() {
-                Page p = panel == null ? null : panel.currentPage();
-                return p == null ? Collections.emptyList() : p.rows();
-            }
-        }, this::adjustable);
-        return adjust;
-    }
-
-    /** OK on a setting of the picture pages opens the strip (stock type 54 rows), never on the light slider. */
-    private boolean adjustable(View v) {
-        if (!AdjustMode.adjustableKind(v)) return false;
-        FeatureId f = rows.of(v);
-        return f != null && f != FeatureId.LAMP && f.id.startsWith(MenuSpec.PICTURE + ".");
-    }
-
-    /** The strip on {@code row} from its tile: it walks the page of the full menu that has the row, else the row alone. */
-    void adjust(Row row) {
-        Page p = pages.with(row);
-        strip().startOn(row, p == null ? Collections.singletonList(row) : p.rows());
-    }
-
-    private void stopStrip() { if (adjust != null && adjust.active()) adjust.stop(); }
+    /** The picture strip on {@code row} from its tile. */
+    void adjust(Row row) { strip.on(row); }
 
     // ================================================================== keys
 
-    private final PressAgain boostAsk = new PressAgain(BOOST_PRESS_WINDOW_MS);
-    /** LEFT at the lowest brightness asks while its hint is on screen (the note's slide in and hold). */
-    private final SliderOff sliderOff = new SliderOff(Theme.Motion.STOCK_NOTIFY_SLIDE + Theme.Motion.STOCK_NOTIFY_HOLD);
+    /** A light slider is pressed past its end. */
+    void lampEdge(SliderRow row, int dir) { light.edge(row, dir); }
 
     /** Every key of the menu window, before the rows (MenuView.onKeyEvent). */
     private boolean onKey(KeyEvent ev) {
@@ -615,16 +575,11 @@ final class MenuWindow {
         boolean down = ev.getAction() == KeyEvent.ACTION_DOWN, first = down && ev.getRepeatCount() == 0;
         if (down) untouched = false;                         // the user's own focus from now on
         View f = focusedView();
-        boolean onLamp = rows.isLamp(f);
-        int towardsStart = onLamp && ((SliderRow) f).isRtl() ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;
-        if (down) sliderOff.key(onLamp && k == towardsStart);    // any other key drops the light-off question
-        int towardsEnd = towardsStart == KeyEvent.KEYCODE_DPAD_LEFT ? KeyEvent.KEYCODE_DPAD_RIGHT : KeyEvent.KEYCODE_DPAD_LEFT;
-        int sliderDir = !onLamp ? 0 : k == towardsEnd ? 1 : k == towardsStart ? -1 : 0;
-        if (down) boostAsk.key(sliderDir);    // any other key drops the Boost question too
+        if (down) light.heard(f, k);
         QuickEditMode editor = quick.editor(panel);
         if (editor != null) return editor.onKey(ev);          // the pencil editor's keys
-        if (pages.editor() != null && panel != null && pages.editor().onKey(ev, panel.currentPage())) return true;   // a row taken in the All settings editor
-        if (strip().onKey(ev, f)) return true;                // OK on a picture setting: the strip, its UP / DOWN / OK / BACK
+        if (pages.order.editor() != null && panel != null && pages.order.editor().onKey(ev, panel.currentPage())) return true;   // a row taken in the All settings editor
+        if (strip.onKey(ev, f)) return true;                // OK on a picture setting: the strip, its UP / DOWN / OK / BACK
         // BACK while an equalizer band is being adjusted only ends adjusting
         if (f instanceof EqBandsRow && ((EqBandsRow) f).isEditing() && (k == KeyEvent.KEYCODE_BACK || k == KeyEvent.KEYCODE_ESCAPE)) {
             if (ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled()) ((EqBandsRow) f).stopEditing();
@@ -640,12 +595,7 @@ final class MenuWindow {
             }
             if (down) rows.stepped(f);                        // the option list the user steps through stays until commit
         }
-        // leaving Boost: at "Boost" a press towards the start arms, a second one within 3 s turns it off
-        if (onLamp && k == towardsStart && rows.boostOn()) {
-            if (first) boostPress(-1);
-            return true;
-        }
-        return false;
+        return light.leavesBoost(f, k, first);
     }
 
     private View focusedView() {
@@ -658,35 +608,6 @@ final class MenuWindow {
         if (p == null) return null;
         for (View v : p.rows()) if (v.isFocused()) return v;
         return null;
-    }
-
-    /** Boost: two presses beyond the top level to enter, two below Boost to leave. dir +1 enter, -1 leave. */
-    private void boostPress(int dir) {
-        if (boostAsk.press(dir, SystemClock.uptimeMillis())) {
-            menu.change(FeatureId.BOOST, dir > 0 ? "on" : "off");
-            return;
-        }
-        host.note(IconText.keys(app, menu.s(dir > 0 ? R.string.lumen_m_panel_boost_press_again
-                : R.string.lumen_m_panel_boost_leave_press_again)));
-    }
-
-    /**
-     * A light slider is pressed past its end. LEFT at the lowest level asks like Boost, then goes the way of the "Turn off
-     * screen" row (the menu closes first). RIGHT at the top is the step to Boost, only where this projector reads it: never a
-     * dead step, never past a device top below the profile's (f/5.5 and f/7 under Allow lowering brightness: the end there is
-     * the stock light).
-     */
-    void lampEdge(SliderRow row, int dir) {
-        switch (sliderOff.edge(menu.has(FeatureId.LAMP_OFF), row.isKnown() ? row.getValue() : null, row.getMin(), dir, 0,
-                SystemClock.uptimeMillis())) {
-            case HINT: host.note(IconText.keys(app, menu.s(R.string.lumen_m_lamp_off_press_again))); return;
-            case OFF: MenuController.safe("lamp off", () -> menu.action(FeatureId.LAMP_OFF)); return;
-            default: break;
-        }
-        if (dir > 0 && spec.boostLevel() > 0 && menu.has(FeatureId.BOOST) && "off".equals(menu.value(FeatureId.BOOST))
-                && IrisRule.boostPastEnd(menu.now(), rows.lampMin(), rows.lampMax())) {
-            MenuController.safe("boost", () -> boostPress(1));
-        }
     }
 
     // ================================================================== the way back
@@ -762,10 +683,9 @@ final class MenuWindow {
 
     private void closed(MenuView p) {
         quick.endEditor(p);                                    // closed while editing: as Готово
-        if (panel == p || stripPanel == p) stopStrip();       // closed while adjusting: the strip goes too
+        if (panel == p || strip.isIn(p)) strip.stop();       // closed while adjusting: the strip goes too
         if (p.allCategory() != null) lastAllCat = p.allCategory();
-        boostAsk.cancel();
-        sliderOff.cancel();
+        light.drop();
         quick.card.settle();
         String last = quick.card.lastKey();
         if (last != null && !last.equals(prefs.getString(KEY_LAST_TILE, null))) prefs.edit().putString(KEY_LAST_TILE, last).apply();

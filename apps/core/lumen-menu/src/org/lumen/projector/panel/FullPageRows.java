@@ -87,7 +87,7 @@ final class FullPageRows {
     }
 
     /**
-     * Rows another module stands beside row {@code f} (MenuPages.place, a Store module's places): they ride with
+     * Rows another module stands beside row {@code f} (GuestRows.place, a Store module's places): they ride with
      * it at {@code at} of its views, so the user's order moves them with it and never to the page's end.
      */
     void ride(FeatureId f, int at, List<View> views) {

@@ -7,13 +7,11 @@ import android.graphics.ColorMatrixColorFilter;
 import android.graphics.LinearGradient;
 import android.graphics.Paint;
 import android.graphics.Shader;
-import android.graphics.drawable.GradientDrawable;
 import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.RectShape;
 import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
-import android.util.TypedValue;
 import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
@@ -22,11 +20,8 @@ import android.view.ViewTreeObserver;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 import android.widget.LinearLayout;
-import android.widget.ScrollView;
-import android.widget.TextView;
 
 import org.lumen.menu.KeyEntry;
-import org.lumen.projector.R;
 import org.lumen.projector.ui.ChoiceRow;
 import org.lumen.projector.ui.EqBandsRow;
 import org.lumen.projector.ui.OverlayHost;
@@ -42,14 +37,14 @@ import org.lumen.ui.theme.Ui;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.WeakHashMap;
 
 /**
  * The view of the menu in its window. The card (tiles, slider) sits top left; every page the controller pushes
  * (section pages, their sub-pages, confirmations) opens in a popup card beside the tile it belongs to. It is a
  * PagedPanel for the controller (push / pop / currentPage / refreshPage, DialogPanel.confirmPage), with its own page
  * stack: the root page is the card, pages above it are the popup. The rows themselves are the controller's, and
- * {@link MenuRowFrame} draws them.
+ * {@link MenuRowFrame} draws them; {@link PopupCard} and {@link AllSettingsView} are the two places for a page. This class holds the stack,
+ * hears the keys and moves from one page to the next.
  *
  * All settings (the round gear button): the card gives way to the prototype's All settings screen, a rail of round
  * category buttons (the section pages), the list of the chosen page and a hint card for a row that has a stock hint
@@ -111,7 +106,7 @@ final class MenuView extends PagedPanel {
     private FrameLayout root;
     /** Follows the shared theme live while the window shows (lumen-ui ThemeFade cross fade). */
     private ThemeFade fade;
-    private Popup popup;
+    private PopupCard popup;
     /**
      * Set when the side panel starts its fade out (hidePopup), cleared when it is shown again (showPopup). A key action
      * that takes the menu back to the card and pushes a page in the same turn (the remote's 3D action over the
@@ -181,42 +176,6 @@ final class MenuView extends PagedPanel {
 
     /** A page level change slides in from the deeper side: right of the menu, left of a mirrored one. */
     private int deeper(int direction) { return right ? -direction : direction; }
-
-    /**
-     * The compact menu (MenuLook): the page is laid out larger by 1 / scale and drawn at the scale from the menu's side,
-     * so the same rows take less room and more of them fit. Keys and focus are untouched.
-     */
-    static final class LookFrame extends FrameLayout {
-        private final View inner;
-        private final float scale;
-        private final boolean right;
-
-        LookFrame(Context c, View inner, float scale, boolean right) {
-            super(c);
-            this.inner = inner;
-            this.scale = scale;
-            this.right = right;
-            setClipChildren(false);
-            addView(inner);
-        }
-
-        @Override protected void onMeasure(int wSpec, int hSpec) {
-            int w = MeasureSpec.getSize(wSpec), h = MeasureSpec.getSize(hSpec);
-            inner.measure(MeasureSpec.makeMeasureSpec(Math.round(w / scale), MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(Math.round(h / scale), MeasureSpec.EXACTLY));
-            setMeasuredDimension(w, h);
-        }
-
-        @Override protected void onLayout(boolean changed, int l, int t, int r, int b) {
-            int iw = inner.getMeasuredWidth(), ih = inner.getMeasuredHeight();
-            int left = right ? (r - l) - iw : 0;
-            inner.layout(left, 0, left + iw, ih);
-            inner.setPivotX(right ? iw : 0);
-            inner.setPivotY(0);
-            inner.setScaleX(scale);
-            inner.setScaleY(scale);
-        }
-    }
 
     /** True while All settings is shown (or about to be). */
     boolean isAllMode() { return cats != null && stack.size() > 1; }
@@ -415,7 +374,7 @@ final class MenuView extends PagedPanel {
         side(lp, MenuLayout.CARD_X);
         lp.topMargin = px(MenuLayout.CARD_Y);
         root.addView(card, lp);
-        popup = new Popup(c);
+        popup = new PopupCard(c);
         popup.setVisibility(View.GONE);
         FrameLayout.LayoutParams pp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
                 ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -435,7 +394,7 @@ final class MenuView extends PagedPanel {
         root.getViewTreeObserver().addOnGlobalFocusChangeListener(focusWatch);
         render(0);
         float scale = MenuLookPrefs.scale(c);
-        return scale < 1f ? new LookFrame(c, root, scale, right) : root;
+        return scale < 1f ? new CompactFrame(c, root, scale, right) : root;
     }
 
     @Override
@@ -690,7 +649,8 @@ final class MenuView extends PagedPanel {
         }
         card.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         boolean wasOpen = popup.getVisibility() == View.VISIBLE && !popupLeaving;   // on its way out: comes back in
-        popup.fill(top, host.tipFor(top));
+        clearAccent();
+        popup.fill(top, host.tipFor(top), host.iconFor(top), host.valueFor(top));
         place(anchor);
         // a popup pushed before the window was laid out (direct opens: KEYSTONE key, restorer, BACK from zoom) would
         // stay at the top margin: place it again beside its tile once the card has its layout
@@ -842,7 +802,7 @@ final class MenuView extends PagedPanel {
         fade.setDuration(MenuLayout.POP_FADE_MS);
         fade.setInterpolator(Curves.EASE_OUT);
         fade.start();
-        popup.staggerRows();
+        popup.staggerRows(right);
     }
 
     private void hidePopup() {
@@ -858,21 +818,6 @@ final class MenuView extends PagedPanel {
                         popup.list.removeAllViews();
                     }
                 }).start();
-    }
-
-    /** Rows of a new popup or list come in one after the other (prototype rowin: 260 ms, 22 ms apart, 8 px). */
-    static void stagger(LinearLayout list, Context c, boolean right) {
-        float dx = (right ? 1 : -1) * Ui.pxf(c, MenuLayout.ROW_SHIFT);
-        int k = 0;
-        for (int i = 0; i < list.getChildCount(); i++) {
-            View r = list.getChildAt(i);
-            if (r.getVisibility() != View.VISIBLE || r.getHeight() == 0 && r.getMeasuredHeight() == 0) continue;
-            r.animate().cancel();
-            r.setTranslationX(dx);
-            r.setAlpha(0f);
-            r.animate().translationX(0f).alpha(1f).setStartDelay(k++ * MenuLayout.ROW_STAGGER_MS)
-                    .setDuration(MenuLayout.ROW_IN_MS).setInterpolator(Curves.EASE_OUT).start();
-        }
     }
 
     // ------------------------------------------------------------------ focus watch
@@ -899,153 +844,6 @@ final class MenuView extends PagedPanel {
         if (accentRow != null) {
             accentRow.setLayerType(View.LAYER_TYPE_NONE, null);
             accentRow = null;
-        }
-    }
-
-    /** Frames of rows, one per row object and container, so a refresh keeps each row's focus and switch state. */
-    static final class Frames {
-        private final WeakHashMap<View, MenuRowFrame> map = new WeakHashMap<>();
-        private final MenuRowFrame.Look look;
-
-        Frames(MenuRowFrame.Look look) { this.look = look; }
-
-        MenuRowFrame of(Context c, View row) {
-            MenuRowFrame f = map.get(row);
-            if (f == null) {
-                f = new MenuRowFrame(c, row, look);
-                map.put(row, f);
-            } else {
-                f.bind();
-            }
-            return f;
-        }
-
-        /**
-         * Fills {@code list} with the frames of {@code rows}; a link row right after a radio list gets a divider, and so
-         * does a line header (the stock line between two groups).
-         */
-        void fill(Context c, LinearLayout list, List<View> rows) {
-            list.removeAllViews();
-            int prev = -1;
-            for (View v : rows) {
-                MenuRowFrame f = of(c, v);
-                if (f.getParent() instanceof ViewGroup) ((ViewGroup) f.getParent()).removeView(f);
-                f.setDivider(prev == MenuRowFrame.RADIO && f.kind == MenuRowFrame.NAV || f.isLine());
-                f.setTranslationX(0f);
-                f.setAlpha(1f);
-                list.addView(f, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT));
-                if (v.getVisibility() != View.GONE) prev = f.kind;
-            }
-        }
-    }
-
-    /** Focus target of a list of frames: the row at {@code idx} when it can take focus, else the first one. */
-    static View target(LinearLayout list, int idx) {
-        if (idx >= 0 && idx < list.getChildCount()) {
-            View c = list.getChildAt(idx);
-            if (c instanceof MenuRowFrame && ((MenuRowFrame) c).isFocusableRow()) return ((MenuRowFrame) c).row;
-        }
-        for (int k = 0; k < list.getChildCount(); k++) {
-            View c = list.getChildAt(k);
-            if (c instanceof MenuRowFrame && ((MenuRowFrame) c).isFocusableRow()) return ((MenuRowFrame) c).row;
-        }
-        return null;
-    }
-
-    /**
-     * The side panel (2026-11-18, decision 1: every popup is the full height panel right of the card): optional
-     * header (the tile's icon, the page title, its value), the hint, the page's rows in the prototype look
-     * (MenuRowFrame) inside a scroll view, the key hints at the bottom. 600 x 1000 px at 1920 x 1080.
-     */
-    private final class Popup extends ViewGroup {
-        final LinearLayout body;
-        final PopupParts.Header head;
-        final ScrollView scroll;
-        final LinearLayout list;
-        final PopupParts.Keys keys;
-        final Frames frames = new Frames(MenuRowFrame.POPUP);
-        final GradientDrawable bg = new GradientDrawable();
-        View tip;
-        int maxH = Integer.MAX_VALUE;
-
-        Popup(Context c) {
-            super(c);
-            bg.setColor(MenuStyle.PANEL);
-            bg.setCornerRadius(Ui.pxf(c, MenuLayout.SIDE_RADIUS));
-            setBackground(bg);
-            setElevation(Ui.pxf(c, Theme.Elevation.E30));
-            setPadding(Ui.px(c, MenuLayout.SIDE_PAD_H), Ui.px(c, MenuLayout.SIDE_PAD_TOP), Ui.px(c, MenuLayout.SIDE_PAD_H),
-                    Ui.px(c, MenuLayout.SIDE_PAD_BOTTOM));
-            setFocusable(false);
-            setDescendantFocusability(FOCUS_AFTER_DESCENDANTS);
-            body = new LinearLayout(c);
-            body.setOrientation(LinearLayout.VERTICAL);
-            head = new PopupParts.Header(c);
-            list = new LinearLayout(c);
-            list.setOrientation(LinearLayout.VERTICAL);
-            scroll = new ScrollView(c);
-            scroll.setVerticalScrollBarEnabled(false);
-            scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
-            scroll.setVerticalFadingEdgeEnabled(true);
-            scroll.setFadingEdgeLength(Ui.px(c, 48));
-            scroll.setClipChildren(false);
-            scroll.addView(list, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT));
-            keys = new PopupParts.Keys(c);
-            keys.set(c.getText(R.string.lumen_qe_select), c.getText(R.string.lumen_qe_close_panel));
-            body.addView(head, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT));
-            FrameLayout clip = new FrameLayout(c);          // the scrolled rows never draw over the header or the hints
-            clip.setClipChildren(true);
-            clip.addView(scroll, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT));
-            body.addView(clip, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, 0, 1f));
-            body.addView(keys, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.WRAP_CONTENT));
-            addView(body);
-        }
-
-        void setMaxHeight(int h) { maxH = h; }
-
-        void retheme() {
-            bg.setColor(MenuStyle.PANEL);
-            head.invalidate();
-            keys.invalidate();
-            for (int i = 0; i < list.getChildCount(); i++) list.getChildAt(i).invalidate();
-        }
-
-        void fill(Page page, View newTip) {
-            if (tip != null && tip != newTip) body.removeView(tip);
-            if (newTip != null && newTip.getParent() != body) {
-                if (newTip.getParent() instanceof ViewGroup) ((ViewGroup) newTip.getParent()).removeView(newTip);
-                body.addView(newTip, 1, new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                        ViewGroup.LayoutParams.WRAP_CONTENT));      // under the header (mock 08)
-            }
-            tip = newTip;
-            bg.setColor(MenuStyle.PANEL);
-            head.set(host.iconFor(page), page.getTitle(), host.valueFor(page), null);
-            clearAccent();
-            frames.fill(getContext(), list, page.rows());
-            scroll.scrollTo(0, 0);
-        }
-
-        View target(int idx) { return MenuView.target(list, idx); }
-
-        void staggerRows() { stagger(list, getContext(), right); }
-
-        @Override
-        protected void onMeasure(int wSpec, int hSpec) {
-            int w = Ui.px(getContext(), MenuLayout.SIDE_W);
-            int h = Math.min(maxH, Ui.px(getContext(), MenuLayout.SIDE_H));
-            body.measure(MeasureSpec.makeMeasureSpec(w - getPaddingLeft() - getPaddingRight(), MeasureSpec.EXACTLY),
-                    MeasureSpec.makeMeasureSpec(h - getPaddingTop() - getPaddingBottom(), MeasureSpec.EXACTLY));
-            setMeasuredDimension(w, h);
-        }
-
-        @Override
-        protected void onLayout(boolean changed, int l, int t, int r, int b) {
-            body.layout(getPaddingLeft(), getPaddingTop(), getPaddingLeft() + body.getMeasuredWidth(),
-                    getPaddingTop() + body.getMeasuredHeight());
         }
     }
 }

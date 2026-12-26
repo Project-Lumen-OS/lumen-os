@@ -261,7 +261,7 @@ final class QuickCard {
 
     /** A Store module's row: Core flips it, steps it or opens its screen; a slider has the strip where its page is in the menu. */
     private void pressGuest(String key) {
-        Row row = menu.pages.guest(key);
+        Row row = menu.pages.guests.row(key);
         if (row instanceof SliderRow && AddOnRows.value(app, key) != null) menu.window.adjust(row);
         else if (!AddOnRows.press(app, key)) menu.host.toast(R.string.lumen_qe_unavailable);
         items(menu.now());

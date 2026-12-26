@@ -28,6 +28,7 @@ import org.junit.runner.RunWith;
 import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.FakeCec;
 import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
@@ -37,7 +38,7 @@ import org.robolectric.annotation.Implements;
 
 /** The HDMI viewer while its input has no picture: what it says, what OK does, and when it goes back to the home screen. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, qualifiers = "w960dp-h540dp-xhdpi", shadows = {NamedResources.class, ViewerTest.Ports.class, ViewerTest.Inputs.class, ViewerTest.Picture.class, ViewerTest.Cec.class})
+@Config(sdk = 34, qualifiers = "w960dp-h540dp-xhdpi", shadows = {NamedResources.class, NoVirtualDevices.class, ViewerTest.Ports.class, ViewerTest.Inputs.class, ViewerTest.Picture.class, ViewerTest.Cec.class})
 public final class ViewerTest {
     @Implements(value = PortState.class, isInAndroidSdk = false)
     public static final class Ports {

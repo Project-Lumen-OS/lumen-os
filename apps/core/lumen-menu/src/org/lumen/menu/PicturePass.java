@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu;
 
+import static org.lumen.menu.InputCopy.LEVELS;
+import static org.lumen.menu.InputCopy.VALUES;
+
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
