@@ -157,7 +157,7 @@ public class HdmiInputService extends TvInputService {
             final Context app = getApplicationContext();
             final int deviceId = device.getId();
             sMain.postDelayed(Safe.wrap(TAG, "child recheck",
-                    () -> updateChild(app, CecHelper.device(app, deviceId), "recheck")), CHILD_RECHECK_MS);
+                    () -> PortState.ask(() -> CecHelper.device(app, deviceId), d -> updateChild(app, d, "recheck"))), CHILD_RECHECK_MS);
             return info;
         } catch (Throwable t) {
             Log.w(TAG, "onHdmiDeviceAdded: " + t);

@@ -3,7 +3,6 @@ package org.lumen.tvinput;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
-import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
 import android.content.Intent;
@@ -17,7 +16,6 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.TextView;
 
-import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -43,8 +41,18 @@ public final class ViewerTest {
     @Implements(value = PortState.class, isInAndroidSdk = false)
     public static final class Ports {
         static PortState.Snapshot now;
+        /** Who asked on the main thread. The framework may let each question wait for seconds. */
+        static final List<String> onMain = new ArrayList<>();
 
-        @Implementation protected static PortState.Snapshot of(Context c, String input) { return now; }
+        @Implementation protected static PortState.Snapshot of(Context c, String input) {
+            if (Looper.getMainLooper().isCurrentThread()) onMain.add(input);
+            return now;
+        }
+
+        @Implementation protected static List<PortState.Snapshot> all(Context c) {
+            if (Looper.getMainLooper().isCurrentThread()) onMain.add("all");
+            return List.of(now);
+        }
     }
 
     @Implements(value = HdmiInputs.class, isInAndroidSdk = false)
@@ -57,7 +65,9 @@ public final class ViewerTest {
     @Implements(TvView.class)
     public static final class Picture extends org.robolectric.shadows.ShadowViewGroup {
         static final List<String> calls = new ArrayList<>();
+        static TvView.TvInputCallback callback;
 
+        @Implementation protected void setCallback(TvView.TvInputCallback c) { callback = c; }
         @Implementation protected void tune(String input, Uri channel) { calls.add("tune " + input); }
         @Implementation(methodName = "reset") protected void noInput() { calls.add("reset"); }
     }
@@ -75,14 +85,21 @@ public final class ViewerTest {
         NamedResources.use(R.class);
         Picture.calls.clear();
         Cec.woken.clear();
+        Ports.onMain.clear();
         port(PortState.ASLEEP);
         Ports.now.device = FakeCec.device(4, 1, HdmiDeviceInfo.DEVICE_PLAYBACK, "Console");
         Ports.now.title = "Console";
         viewer = Robolectric.buildActivity(PassthroughActivity.class,
-                new Intent(Intent.ACTION_VIEW, Uri.parse("content://android.media.tv/passthrough/in1"))).setup();
+                input("in1")).setup();
+        AppProcess.settle();
     }
 
-    @After public void gone() { viewer.close(); }
+    private static Intent input(String id) { return new Intent(Intent.ACTION_VIEW, Uri.parse("content://android.media.tv/passthrough/" + id)); }
+
+    @After public void gone() {
+        viewer.close();
+        assertThat(Ports.onMain).isEmpty();
+    }
 
     private static void port(int state) {
         Ports.now = new PortState.Snapshot();
@@ -91,7 +108,7 @@ public final class ViewerTest {
         Ports.now.state = state;
     }
 
-    private static void pass(long ms) { shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(ms)); }
+    private static void pass(long ms) { AppProcess.run(ms, 250); }
 
     /** The port has changed, as the framework tells it. */
     private void changed() {
@@ -173,5 +190,28 @@ public final class ViewerTest {
         assertThat(says()).containsAtLeast("status_device_disconnected", "HDMI 1");
         pass(60_000);
         assertThat(viewer.get().isFinishing()).isFalse();
+    }
+
+    /** The framework answers late while the vendor's HDMI-CEC is busy. The picture has come meanwhile: no card over it, and nobody goes home. */
+    @Test public void aLateAnswerSaysNothingOverThePicture() {
+        port(PortState.DISCONNECTED);
+        PortState.changed(viewer.get(), "test");
+        Picture.callback.onVideoAvailable("in1");
+        AppProcess.settle();
+        pass(60_000);
+        assertThat(says()).doesNotContain("status_device_disconnected");
+        assertThat(viewer.get().isFinishing()).isFalse();
+    }
+
+    /** Another input is opened before the first one was read: the banner is that of the new one, and it comes though a name changed after it was asked for. */
+    @Test public void theBannerIsThatOfTheInputOnScreen() {
+        pass(5_000);
+        viewer.newIntent(input("in2"));
+        port(PortState.ON);
+        Ports.now.title = "Player";
+        Picture.callback.onVideoAvailable("in2");
+        AppProcess.settle();
+        assertThat(says()).containsAtLeast("Player", "HDMI 1");
+        assertThat(says()).doesNotContain("Console");
     }
 }

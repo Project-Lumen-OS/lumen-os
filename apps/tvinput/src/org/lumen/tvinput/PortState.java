@@ -8,6 +8,7 @@ import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
 import android.net.Uri;
 import android.os.Handler;
+import android.os.HandlerThread;
 import android.os.Looper;
 import android.util.Log;
 
@@ -15,6 +16,8 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
  * One state per HDMI port and the device behind it, for the viewer and for other apps (HdmiStateProvider
@@ -38,8 +41,12 @@ import java.util.Map;
  *
  * <p>Changes: {@link #changed} is called on every event the state depends on (port and child input states,
  * CEC device added / updated / removed, session video, an ARC / eARC audio device added or removed). It runs the
- * in-process listeners and notifies {@link #URI} for other apps, coalesced to one main-thread pass, and logs each
+ * in-process listeners and notifies {@link #URI} for other apps, coalesced to one pass, and logs each
  * port's transitions. Nothing polls in the background.
+ *
+ * <p>Threads: the framework holds the lock of its HDMI-CEC service while it waits for the vendor's HAL, which may be busy sending for
+ * seconds, and whoever asks for the devices waits as long. So the ports are read on a thread of their own ({@link #ask}, {@link #read}), never
+ * on the main thread, where Android stops an app that lets a key wait for 5 s, and never on the one of the streams.
  */
 final class PortState {
     private static final String TAG = "LumenHdmiPortState";
@@ -93,7 +100,7 @@ final class PortState {
         return PortRule.name(state);
     }
 
-    /** The port of {@code inputId} (a port input or a CEC child input). Any thread; binder calls; never throws. */
+    /** The port of {@code inputId} (a port input or a CEC child input). Not on the main thread (it may wait); never throws. */
     static Snapshot of(Context c, String inputId) {
         Snapshot s = new Snapshot();
         try {
@@ -127,20 +134,46 @@ final class PortState {
         return s;
     }
 
-    /** Every HDMI port input of ours, by port id. */
+    /** Every HDMI port input of ours, by port id. Not on the main thread. */
     static List<Snapshot> all(Context c) {
         List<Snapshot> out = new ArrayList<>();
         for (TvInputInfo i : HdmiInputs.portInputs(c)) out.add(of(c, i.getId()));
         return out;
     }
 
+    // ------------------------------------------------------------------ questions
+
+    /** Made with the first question (the rule table above stays usable without a Looper). */
+    private static final class Threads {
+        static final Handler MAIN = new Handler(Looper.getMainLooper());
+        static final Handler PORTS;
+
+        static {
+            HandlerThread t = new HandlerThread("lumen-hdmi-ports");
+            t.start();
+            PORTS = new Handler(t.getLooper());
+        }
+    }
+
+    /** {@code question} on the thread of the ports, then {@code answer} on the main thread. Whoever asks may be gone by then (Newest). */
+    static <T> void ask(Supplier<T> question, Consumer<T> answer) {
+        Threads.PORTS.post(Safe.wrap(TAG, "question", () -> {
+            T now = question.get();
+            Threads.MAIN.post(Safe.wrap(TAG, "answer", () -> answer.accept(now)));
+        }));
+    }
+
+    /** {@link #of}, for the main thread. */
+    static void read(Context c, String inputId, Consumer<Snapshot> to) {
+        Context app = c.getApplicationContext();
+        ask(() -> of(app, inputId), to);
+    }
+
     // ------------------------------------------------------------------ change notification
 
-    /** Created on the first change (the rule table above stays usable without a Looper). */
-    private static Handler sMain;
     /** Main thread only. */
     private static final List<Runnable> sListeners = new ArrayList<>();
-    /** Main thread only: last logged state per port. */
+    /** The thread of the ports only: last logged state per port. */
     private static final Map<Integer, Integer> sLast = new HashMap<>();
     private static volatile Context sApp;
 
@@ -158,7 +191,7 @@ final class PortState {
                         + (s.picture ? ", picture" : "") + ")");
             }
         }
-        for (Runnable r : new ArrayList<>(sListeners)) r.run();
+        Threads.MAIN.post(Safe.wrap(TAG, "listeners", () -> { for (Runnable r : new ArrayList<>(sListeners)) r.run(); }));
         try {
             c.getContentResolver().notifyChange(Uri.parse(URI), null);
         } catch (Throwable t) {
@@ -169,12 +202,9 @@ final class PortState {
     /** Any thread: something a port state depends on changed ({@code why} for the log only). */
     static void changed(Context c, String why) {
         try {
-            synchronized (PortState.class) {
-                if (sMain == null) sMain = new Handler(Looper.getMainLooper());
-            }
             if (sApp == null) sApp = c.getApplicationContext();
-            sMain.removeCallbacks(sNotify);
-            sMain.postDelayed(sNotify, COALESCE_MS);
+            Threads.PORTS.removeCallbacks(sNotify);
+            Threads.PORTS.postDelayed(sNotify, COALESCE_MS);
         } catch (Throwable t) {
             Log.w(TAG, "changed (" + why + "): " + t);
         }

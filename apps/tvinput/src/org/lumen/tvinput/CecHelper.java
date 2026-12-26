@@ -11,6 +11,7 @@ import android.util.Log;
 import android.view.KeyEvent;
 
 import java.util.List;
+import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.function.Predicate;
 
 /**
@@ -25,9 +26,16 @@ final class CecHelper {
     /** How old the device list may be for {@link #audioFor}: PortState asks right after sourceFor fetched it. */
     private static final long AUDIO_LIST_AGE_MS = 1000;
 
+    /** How old the device list may be for a key ({@link #sourceKnown}) before it is read again for the next one. */
+    private static final long KEY_LIST_AGE_MS = 2000;
+
+    /** One question for the devices at a time. The framework may let it wait for seconds (PortState), so the main thread never takes this lock. */
     private static final Object sLock = new Object();
-    private static long sDeviceListTime;
-    private static List<HdmiDeviceInfo> sDeviceList;
+    private static volatile long sDeviceListTime;
+    private static volatile List<HdmiDeviceInfo> sDeviceList;
+    private static final AtomicBoolean sAskedForKey = new AtomicBoolean();
+    /** The HDMI ports of the projector, which stay the same; null until the framework names them. */
+    private static volatile List<HdmiPortInfo> sPorts;
 
     /** uptimeMillis of our last portSelect(); 0 = never. Lets the watcher ignore self-caused routing. */
     private static volatile long sLastPortSelectAt;
@@ -56,10 +64,13 @@ final class CecHelper {
     /** Port info from the HDMI connection HAL via HdmiControlService (ids 1 and 2, on some models 3). May be empty early in boot. */
     static HdmiPortInfo portInfo(Context c, int portId) {
         try {
-            HdmiControlManager m = manager(c);
-            if (m == null) return null;
-            List<HdmiPortInfo> ports = m.getPortInfo();
-            if (ports == null) return null;
+            List<HdmiPortInfo> ports = sPorts;
+            if (ports == null) {
+                HdmiControlManager m = manager(c);
+                ports = m == null ? null : m.getPortInfo();
+                if (ports == null || ports.isEmpty()) return null;
+                sPorts = ports;
+            }
             for (HdmiPortInfo p : ports) {
                 if (p != null && p.getId() == portId) return p;
             }
@@ -133,6 +144,7 @@ final class CecHelper {
         }
     }
 
+    /** Not on the main thread. */
     private static List<HdmiDeviceInfo> devices(Context c, long maxAgeMs) {
         synchronized (sLock) {
             long now = SystemClock.uptimeMillis();
@@ -196,10 +208,17 @@ final class CecHelper {
         return best;
     }
 
-    /** True if a CEC source device is known behind {@code portId} (cached 2 s; binder call to system_server). */
-    static boolean hasCecSourceOnPort(Context c, int portId) {
+    /**
+     * True if a CEC source device is known behind {@code portId}: for a key on the main thread, at once, from the list as it was read last
+     * (PortState reads it at every change). An old one is read again on the thread of the ports, for the next key.
+     */
+    static boolean sourceKnown(Context c, int portId) {
         if (portId <= 0) return false;
-        List<HdmiDeviceInfo> list = devices(c, 2000);
+        List<HdmiDeviceInfo> list = sDeviceList;
+        if ((list == null || SystemClock.uptimeMillis() - sDeviceListTime > KEY_LIST_AGE_MS) && sAskedForKey.compareAndSet(false, true)) {
+            Context app = c.getApplicationContext();
+            PortState.ask(() -> devices(app, KEY_LIST_AGE_MS), read -> sAskedForKey.set(false));
+        }
         if (list == null) return false;
         try {
             for (HdmiDeviceInfo d : list) {
