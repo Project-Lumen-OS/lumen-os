@@ -1,4 +1,4 @@
-# Play 6 G0058 stock v1.1.67 vendor/lib/xgimi.hardware.gmpf@1.0.so: stock HIDL code table read by tools/hal/hidl_stock.py (code = position of the proxy function)
+# Play 6 G0058 stock v1.1.67 vendor/lib/xgimi.hardware.gmpf@1.0.so: stock HIDL code table read by kt hal-codes (code = position of the proxy function)
 # library xgimi.hardware.gmpf@1.0.so sha256 4bcb67c88f184110c2285d0e3a2a45318391e89754f46b404dc754132ab4be83
 # BpHwGmpf: 702 methods
 # BpHwGmpf2: 230 methods

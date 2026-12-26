@@ -1,4 +1,4 @@
-# T10 G0070 stock v1.6.3 (XR03B) vendor/lib64/xgimi.hardware.gmpf@1.0.so: stock HIDL code table read by tools/hal/hidl_stock.py (code = position of the proxy function)
+# T10 G0070 stock v1.6.3 (XR03B) vendor/lib64/xgimi.hardware.gmpf@1.0.so: stock HIDL code table read by kt hal-codes (code = position of the proxy function)
 # library xgimi.hardware.gmpf@1.0.so sha256 635b586c08c7716bc0a74a3d9aab0c775704e13e2d505e522c08c29934f37017
 # BpHwGmpf: 702 methods
 # BpHwGmpf2: 352 methods

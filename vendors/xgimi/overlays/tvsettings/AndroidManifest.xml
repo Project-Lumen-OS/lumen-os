@@ -3,7 +3,7 @@
      res/values/config.xml here gives array/config_deviceSupportedHdrFormats without Dolby Vision ({2, 3, 4} of {dolby_vision 1, hdr10 2, hlg 3, hdr10plus 4}):
      the Z9X has none (HWC reports dv=false, no DV decoder, SKU hashkey mode 8), so Display > HDR does not list it under "Unsupported formats".
      From apps/overlays/tvsettings comes the fix of the SwitchPreferenceCompat rows whose switch never moved (res/values/switch.xml). These resources name
-     the style, the id and the strings of TvSettings through the link-time stub in stub/ (ids.txt = the real ids; tools/lumen/check_stub_ids.sh asks).
+     the style, the id and the strings of TvSettings through the link-time stub in stub/ (ids.txt = the real ids; tools/kt/kt stub-ids asks).
      Install: /system/product/overlay/LumenTvSettingsOverlay.apk (0644). TvSettings declares no <overlayable>, so idmap2 accepts a preinstalled product
      overlay whatever its signature. Lineage's auto-generated TvSettings RRO has priority 1 and does not touch this resource. No code, no permissions. -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"

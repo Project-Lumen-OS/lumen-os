@@ -1,7 +1,7 @@
 # JMGO KD11CN (N5S Ultra Max)
 
 The first projector of another vendor (docs/ADD_A_MODEL.md tells how a second one is added): vendor `vendors/jmgo`
-(vendor.conf and the dump reader `vendors/jmgo/tools/dump_reader.py`; with one model the vendor's and the family's keys stay in
+(vendor.conf; with one model the vendor's and the family's keys stay in
 `model.toml`), this model
 as data. LUMEN OS LIVE ONLY: betas for a start from memory (`image-plan/registry.toml` says `LIVE_ONLY`), no install, no OTA, no
 update channel. Restarting the projector goes back to JMGO.
@@ -27,7 +27,7 @@ The shared MT9681 recipe (`image-plan/layer/recipes/x50.tsv`) without the flags 
 (boot animation, first start settings, the blobs reader)
 and this model's rows (`image-plan/layer/parts/model_steps.tsv`, `image/verify.tsv`): the codec and audio files read
 read-only from the stock slot (`image/kd11cn_blobs_allow.txt`), the stock key layouts without JMGO's own key
-labels (`image/keylayout`, made by `vendors/jmgo/tools/dump_reader.py keylayouts`) and the settings of its two Bluetooth
+labels (`image/keylayout`, made by `tools/kt/kt key-layouts`) and the settings of its two Bluetooth
 remotes (`image/idc`: only the power key wakes the projector). The layouts of XGIMI's remotes are not in this image.
 
 ## Display (Lumen OS Live beta 2 boot loop, fixed in beta 3)
@@ -82,7 +82,7 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   tester's unit says 0). No sleep of this stock becomes a power off: its `PowerManagerService` has neither the setup check
   nor the count of sleeps of XGIMI's, so Lumen's `SleepRule` counts nothing here.
 - Remote: JMGO's remotes send labels of JMGO's framework, which Android refuses. `vendors/jmgo/keylayout_map.tsv` puts
-  the keys whose stock action Lumen has under a label Lumen knows (`dump_reader.py keylayouts --map`): the power key of a
+  the keys whose stock action Lumen has under a label Lumen knows (`vendors/jmgo/keylayout_map.tsv`): the power key of a
   remote `JMGO_STATUS` is STB_POWER, which opens Lumen's power menu as the stock opens its own, the power key of the
   projector `JMGO_POWER` stays Android's POWER (sleep), and the quick menu key `FAST_MENU` is SETTINGS (the quick menu of
   Lumen on a short press, Android's settings when held, as the stock). Dropped: the focus keys `FOUCS_POSITIVE` /

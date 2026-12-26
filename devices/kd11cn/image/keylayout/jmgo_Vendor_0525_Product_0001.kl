@@ -1,4 +1,4 @@
-# Vendor_0525_Product_0001.kl of the stock JMGO vendor (dump_reader.py keylayouts): the lines whose key label the Lumen
+# Vendor_0525_Product_0001.kl of the stock JMGO vendor (kt key-layouts): the lines whose key label the Lumen
 # system knows; dropped: CUSTOM_KEY FOUCS_POSITIVE FOUCS_REVERSE HOT_KEY_0 HOT_KEY_1 HOT_KEY_2 HOT_KEY_3 HOT_KEY_4 LUNA_SLEEP MIC_KEY NEW_LUNA PTZ
 # JMGO keys under the Lumen label of their stock action (vendors/jmgo/keylayout_map.tsv): FAST_MENU=SETTINGS JMGO_STATUS=STB_POWER WAKE
 # Copyright (C) 2010 The Android Open Source Project

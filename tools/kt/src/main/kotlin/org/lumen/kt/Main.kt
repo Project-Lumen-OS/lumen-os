@@ -11,6 +11,9 @@ import org.lumen.kt.kmod.Kmod
 import org.lumen.kt.netapi.NetApiClient
 import org.lumen.kt.privacy.NetEndpoints
 import org.lumen.kt.privacy.SensorPermissions
+import org.lumen.kt.stock.HalCodes
+import org.lumen.kt.stock.KeyLayouts
+import org.lumen.kt.stock.StubIds
 import org.lumen.kt.texts.AppTexts
 import org.lumen.kt.video.VideoPlane
 
@@ -26,6 +29,9 @@ import org.lumen.kt.video.VideoPlane
  *   kt texts [--root DIR] (check | list)   every text that people read is there in every language, once, and written like the others
  *   kt kmod (accept | record | record-client | symvers | gate) ...   Lumen kernel modules against every stock kernel
  *                                                   that they load into (platform/kernel/lumen_port/README.md)
+ *   kt hal-codes (hidl | aidl) ...   the number of every call of a vendor HAL out of the files of a stock firmware
+ *   kt key-layouts VENDOR LABELS OUT [MAP]   the key layouts of a stock vendor with the keys that Android knows
+ *   kt stub-ids APK...   the numbers of the resources that our overlays name, against the apps of a new Android base
  *   kt lumen-hdr (tables | symvers | verify-ko | meta-test) ...   the build and the checks of the Lumen HDR kernel module
  *
  * The tree is --root, else -Dlumen.root (the launcher's own checkout), else the current folder. Exit 0 = done,
@@ -50,7 +56,7 @@ class UsageError(val usage: String, message: String) : Exception(message)
 class ToolError(message: String) : Exception(message)
 
 object Kt {
-    const val USAGE = "usage: kt (netapi | net-endpoints | sensor-perms | video-plane | texts | kmod | lumen-hdr) [ARGS]"
+    const val USAGE = "usage: kt (netapi | net-endpoints | sensor-perms | video-plane | texts | kmod | hal-codes | key-layouts | stub-ids | lumen-hdr) [ARGS]"
 
     /** The tree a command works on when no --root is given. */
     fun defaultRoot(): File = File(System.getProperty("lumen.root") ?: ".")
@@ -60,6 +66,9 @@ object Kt {
             "netapi" -> NetApiClient.main(args.drop(1), io)
             "lumen-hdr" -> LumenHdr.run(args.drop(1), io.out, io.err)
             "kmod" -> Kmod.main(args.drop(1), io)
+            "hal-codes" -> HalCodes().main(args.drop(1), io)
+            "key-layouts" -> KeyLayouts.main(args.drop(1), io)
+            "stub-ids" -> StubIds.main(args.drop(1), io)
             "sensor-perms" -> SensorPermissions.main(args.drop(1), io)
             "video-plane" -> VideoPlane.main(args.drop(1), io)
             "texts" -> AppTexts.main(args.drop(1), io)

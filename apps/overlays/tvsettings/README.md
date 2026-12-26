@@ -6,7 +6,7 @@ folder plus the model's data:
 | file | what |
 |---|---|
 | `res/values/switch.xml`, `res/layout/z9x_preference_widget_switch_compat.xml` | the fix for SwitchPreferenceCompat rows whose switch never moved (Install unknown apps, accessibility services, some developer options) |
-| `stub/` | the link-time stub of TvSettings' style, id and strings the fix points at (`stub/ids.txt` = TvSettings' real ids, `tools/lumen/check_stub_ids.sh` checks them against the TvSettings of a base); ./gradlew app links against it, it never ships |
+| `stub/` | the link-time stub of TvSettings' style, id and strings the fix points at (`stub/ids.txt` = TvSettings' real ids, `tools/kt/kt stub-ids` checks them against the TvSettings of a base); ./gradlew app links against it, it never ships |
 
 Each recipe takes `apps/overlays/tvsettings.layers` and gives the manifest (package, version, priority) and the values
 as its top layer: a model's own `devices/<code>/overlays/tvsettings`, else its family's or vendor's folder. A model

@@ -1,4 +1,4 @@
-# RS 20 stock v1.6.55 (XR03C) vendor/lib64/xgimi.hardware.gmpf@1.0.so: stock HIDL code table read by tools/hal/hidl_stock.py (code = position of the proxy function)
+# RS 20 stock v1.6.55 (XR03C) vendor/lib64/xgimi.hardware.gmpf@1.0.so: stock HIDL code table read by kt hal-codes (code = position of the proxy function)
 # library xgimi.hardware.gmpf@1.0.so sha256 842a571006eb593feb2c628ba4140a7c73f0d4cc6b136db1f3dbba7085caacab
 # BpHwGmpf: 702 methods
 # BpHwGmpf2: 330 methods

@@ -23,7 +23,7 @@ What you may do with the image is another question. It is not signed and has the
 | `ro.vndk.version` | `vendor_sdk` in `[device]`: the Android version of the vendor part, and so which libraries of the base the image keeps for its programs |
 | `/proc/version` (`adb shell cat /proc/version`) | `kernel` in `[device]`: the name of the row with this line in `vendors/<maker>/image/kprofiles.tsv` |
 | `CONFIG_USERFAULTFD` in its boot image (`tools/kt/kt kmod config BOOT_IMAGE`) | `uffd` in `[image]`, and with it the Android base ([BASE.md](BASE.md)) |
-| the library of the interface `gmpf` in its vendor partition (`python3 tools/hal/hidl_stock.py LIB`, or `bash tools/hal/aidl_stock.sh LIB JAR OUT`) | the numbers of its calls, to compare them with the table of the nearest family |
+| the library of the interface `gmpf` in its vendor partition (`tools/kt/kt hal-codes hidl LIB > TABLE.tsv`, or `tools/kt/kt hal-codes aidl LIB JAR > TABLE.tsv`) | the numbers of its calls, to compare them with the table of the nearest family |
 
 **A fact that nobody has read has a word of its own.** `uffd = 'unread'`, `kernel = 'none'` (then no module of Lumen is in the image), `hdmi_receiver = 'no'`, a row of the menu that is off with the state `unread`
 ([the menu](../devices/README.md#the-menu)). Never write the value of a sister because it is probably the same: two firmwares with one name for an interface can have other numbers for its calls, and a wrong number moves a motor or switches a laser.
@@ -162,7 +162,7 @@ goes, and not what it is: every word that the family gives is a question to the 
 
 | step | files |
 |---|---|
-| **1. Reused as it is**, by both | `vendors/jmgo/vendor.conf`, `live.conf` and `trial.sh.in` (which property has the model code, how Lumen OS Live gets in), the adapter `vendors/jmgo/hal/jmgo-hidl` with its two bridges in `vendors/jmgo/modules`, the tables of their calls in `vendors/jmgo/hal-tables`, `vendors/jmgo/keylayout_map.tsv`, the reader of a dump in `vendors/jmgo/tools`, the recipe `x50` without the flag `xgimi`, the base `arm64`, and all apps. Of the projector app that is [`apps/LumenProjector`](../apps/LumenProjector/README.md) with `core` and the parts that the adapter serves, and nothing of `vendors/xgimi` |
+| **1. Reused as it is**, by both | `vendors/jmgo/vendor.conf`, `live.conf` and `trial.sh.in` (which property has the model code, how Lumen OS Live gets in), the adapter `vendors/jmgo/hal/jmgo-hidl` with its two bridges in `vendors/jmgo/modules`, the tables of their calls in `vendors/jmgo/hal-tables`, `vendors/jmgo/keylayout_map.tsv`, the recipe `x50` without the flag `xgimi`, the base `arm64`, and all apps. Of the projector app that is [`apps/LumenProjector`](../apps/LumenProjector/README.md) with `core` and the parts that the adapter serves, and nothing of `vendors/xgimi` |
 | **2. Move into it** | `vendors/jmgo/lines/n5s/n5s.toml` gets the tables `[device]`, `[image]`, `[capabilities]`, `[build]` and `[catalog]` of `devices/kd11cn/model.toml`, without `vendor_firmware` and `mark`. Where a text has the name of the model it gets a word in braces: `'{keys}/{codename}'`, `'devices/{codename}/image/{codename}_prop.txt'`, `'{id}-{v}-pub'`. `projector = 'kd11cn'` stays: it is the name of a build of the app, and both models have the same one. The folders `app` and `overlays` and from `image` `keylayout`, `idc`, `blobs.conf` and `verify.tsv` go to the folder of the family too, and `menu.json` becomes `n5s.menu.json` there |
 | **3. Name the new places** | `image-plan/layer/parts/model_steps.tsv`, the last row of `image-plan/layer/recipes/x50.tsv`, the line `patch` in `LumenProjector.layers`, and the path of that patch in `ManifestTest.java` and `build.gradle.kts` of `apps/LumenProjector/test`. The allow list of the codec files in `model_steps.tsv` becomes `devices/{codename}/image/{codename}_blobs_allow.txt`. The rows `kd11cn` of `image-plan/published/codes.tsv` get the name of the line, `n5s`. `guardTexts` names the documents that still have the old place |
 | **4. Left in `devices/kd11cn`** | `extends = 'vendors/jmgo/lines/n5s'`, `[facts]`, `vendor_firmware`, `mark`, `[release]`, its properties, its light levels `hal/light.tsv`, its picture modes `hal/picture_modes.tsv`, its list of codec files, its certificates, and a `menu.json` with `include`, `device` and `model`. Now do step 3 of this page, before there is a second model: the plan of the KD11CN may differ in nothing but the moved paths. This is a pull request of its own |
@@ -198,7 +198,7 @@ What its stock has to answer before the first start, because no table can know i
 | Is the boot loader unlocked, and does its first stage start a system from memory? | `devices/kd11cn/README.md`, "Stock facts" | `[release]`: a model that cannot start one stays without `starts` |
 | Which size does its composer work with, and does it know the calls of Android 14? | the same file, "Display" | `word.VPROPF` in `[image]`, the row `vendor_display_size.rc` in `model_steps.tsv` |
 | Which currents has each level of its light? | `DISPLAY_BRIGHTNESS_INTERPOLATOR` of its own folder in the assets of hippo, and whether a log of the unit has another `display.brightness_value` at level 1 | `hal/light.tsv`. Without the file the light has no row |
-| Which remotes does it have? | `python3 vendors/jmgo/tools/dump_reader.py remotes DUMP`, `keylayouts DUMP` | its own `image/keylayout`, if they are not those of the family |
+| Which remotes does it have? | the files `Vendor_<vendor>_Product_<product>.kl` in `usr/keylayout` of its vendor partition. `tools/kt/kt key-layouts VENDOR LABELS OUT vendors/jmgo/keylayout_map.tsv` makes ours of them | its own `image/keylayout`, if they are not those of the family |
 | Which kernel does it have? | `/proc/version` and the boot image | `kernel` and `uffd`, `none` and `unread` until then |
 
 ## Another vendor interface
@@ -212,7 +212,7 @@ For a projector whose hardware nobody here can speak to yet, of a new maker or a
 | **Android base** | `lineage/`, one of the three bases | nothing | the words `base` and `uffd` |
 | **Lumen OS Live** | the app and its catalog | `vendor.conf`, `live.conf`, `trial.sh.in` | `[catalog]`, `[release]` |
 | **Kernel** | the hub in `platform/kernel` | `vendors/<maker>/image/kprofiles.tsv`, and only if a module of Lumen shall load | `kernel` in `[device]` |
-| **Tools, tests, releases** | all | a reader of a dump in `vendors/<maker>/tools`, if you want one | nothing |
+| **Tools, tests, releases** | all | nothing | nothing |
 
 Nothing below `vendors/xgimi` is needed, and nothing there may be taken into the app of another maker: if two makers need a class, it moves to `apps/LumenProjector/parts` or `apps/core`.
 

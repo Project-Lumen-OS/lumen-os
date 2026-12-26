@@ -5,6 +5,9 @@
 #   kt net-endpoints ... every network address of Lumen code is a row of docs/privacy/endpoints.tsv
 #   kt sensor-perms ...  no Lumen app asks for a camera or a microphone without its reviewed row
 #   kt kmod ...          Lumen kernel modules against the stock kernels that they load into
+#   kt hal-codes ...     the number of every call of a vendor HAL out of a stock firmware
+#   kt key-layouts ...   the key layouts of a stock vendor for our image
+#   kt stub-ids ...      the numbers of the resources that our overlays name, against a new Android base
 #   kt lumen-hdr ...     the build and the checks of the Lumen HDR kernel module
 # The program is built by ./gradlew :kt:installDist when one of its sources (or the build files it depends on) is
 # newer than the last build (one build at a time, Gradle's output on stderr); it then runs on the JDK that

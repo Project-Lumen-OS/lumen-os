@@ -1,4 +1,4 @@
-# Z9X G0082 stock v6.15.62 vendor/lib64/xgimi.hardware.gmpf@1.0.so: stock HIDL code table read by tools/hal/hidl_stock.py (code = position of the proxy function)
+# Z9X G0082 stock v6.15.62 vendor/lib64/xgimi.hardware.gmpf@1.0.so: stock HIDL code table read by kt hal-codes (code = position of the proxy function)
 # library z9x_gmpf@1.0.so sha256 8171dc93c01ba176e9b31eea6e93fb6dd34cc454ca330333efce93f78692b571
 # BpHwGmpf: 702 methods
 # BpHwGmpf2: 333 methods

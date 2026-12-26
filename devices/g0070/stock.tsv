@@ -11,7 +11,7 @@ fact	zip	XGIMI_HORSEPOPULAR_XR03B_FULL_V1.6.3.zip 1913609321 b24a7fbb1c9371b1815
 fact	build_utc	1792564953	post-timestamp = ro.build.date.utc
 fact	vendor_fingerprint	MediaTek/mt5877_an64_db/mt5877:14/UQ1A.240105.004.A1/xgimi10211438:user/test-keys	vendor/build.prop
 fact	gmpf_lib64	635b586c08c7716bc0a74a3d9aab0c775704e13e2d505e522c08c29934f37017	vendor/lib64/xgimi.hardware.gmpf@1.0.so
-fact	hal_table	vendors/xgimi/hal-tables/gmpf-hidl/t10-v1.6.3.tsv	tools/hal/hidl_stock.py of that library: IGmpf 702 methods = the Z9X v6.15.62 interface (0 renumbered), IGmpf2 352
+fact	hal_table	vendors/xgimi/hal-tables/gmpf-hidl/t10-v1.6.3.tsv	kt hal-codes hidl of that library: IGmpf 702 methods = the Z9X v6.15.62 interface (0 renumbered), IGmpf2 352
 fact	vendor_remotes	000d:3838 1d5a:c081	vendor/etc/remote.txt voice remotes
 fact	keylayouts	22	vendor/usr/keylayout .kl files; all equal the Z9X v6.15.62 files but Vendor_000d_Product_3843.kl (as on the RS 20)
 fact	blobs	z9x-v61558-b	the nine files of release/ota/image/blobs_allow.txt byte for byte: system_ext libc2plugin_store and c2.info, system libcodec2_soft_common, the VNDK APEX libstagefright_foundation (32 and 64 bit), vendor audio_policy_configuration.xml = its from= source 19b9d27d
