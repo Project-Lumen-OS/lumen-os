@@ -35,6 +35,8 @@ class PitestPlugin : Plugin<Project> {
         pit.threads.set(p.providers.gradleProperty("shard").map { p.gradle.startParameter.maxWorkerCount }.orElse(maxOf(1, p.gradle.startParameter.maxWorkerCount / 2)))
         val alone = HostRoom.forMutants(p)
         pit.verbose.set(false)
+        // a set that nobody gave has no value, and what is added to it below would be lost with it
+        pit.excludedClasses.convention(emptySet())
         // explicit heaps for PIT's own JVMs (without one a JVM takes a quarter of the memory it sees, 8 GiB under a
         // 32 GiB job cap): the test JVMs run the module's tests like the test task's 512 MB workers
         pit.mainProcessJvmArgs.add("-Xmx1g")

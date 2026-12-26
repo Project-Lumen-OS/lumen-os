@@ -414,10 +414,10 @@ public final class LensRestoreTest {
     /** The clock of the app, which every other test here replaces. */
     @Test
     void theRealClockWaits() throws Exception {
-        long before = System.nanoTime(), now = System.currentTimeMillis();
+        long before = System.nanoTime(), now = LensSnapshot.REAL.now();
         LensSnapshot.REAL.sleep(3);
         assertThat(System.nanoTime() - before).isAtLeast(3_000_000L);
-        assertThat(LensSnapshot.REAL.now()).isAtLeast(now);
+        assertWithMessage("a clock that no change of the date moves").that(LensSnapshot.REAL.now() - now).isAtLeast(2L);
     }
 
     @Test

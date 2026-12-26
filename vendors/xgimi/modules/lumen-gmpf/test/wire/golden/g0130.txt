@@ -3335,6 +3335,16 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "s" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "s" is null
+C haltSleep(boolean)(false) s0
+  TX xgimi.hardware.gmpf.IPowerManager 6 f0 0 0
+  ! IllegalArgumentException: goToSleep 0, 1 is outside its allowed arguments 0,0
+C haltSleep(boolean)(false) s2
+  TX xgimi.hardware.gmpf.IPowerManager 6 f0 0 0
+  ! IllegalArgumentException: goToSleep 0, 1 is outside its allowed arguments 0,0
+C haltSleep(boolean)(true) s0
+  ! IllegalArgumentException: goToSleep 1, 0 is outside its allowed arguments 0,0
+C haltSleep(boolean)(true) s2
+  ! IllegalArgumentException: goToSleep 1, 0 is outside its allowed arguments 0,0
 C hasAiContrast()() s0
   = false
 C hasAiContrast()() s1
@@ -15692,6 +15702,16 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "s" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "s" is null
+C haltSleep(boolean)(false) s0
+  TX xgimi.hardware.gmpf.IPowerManager 6 f0 0 0
+  ! IllegalArgumentException: goToSleep 0, 1 is outside its allowed arguments 0,0
+C haltSleep(boolean)(false) s2
+  TX xgimi.hardware.gmpf.IPowerManager 6 f0 0 0
+  ! IllegalArgumentException: goToSleep 0, 1 is outside its allowed arguments 0,0
+C haltSleep(boolean)(true) s0
+  ! IllegalArgumentException: goToSleep 1, 0 is outside its allowed arguments 0,0
+C haltSleep(boolean)(true) s2
+  ! IllegalArgumentException: goToSleep 1, 0 is outside its allowed arguments 0,0
 C hasAiContrast()() s0
   = false
 C hasAiContrast()() s1
@@ -27949,6 +27969,16 @@ C goToBootCompleted(BootStage)(null) s0
   ! NullPointerException: Cannot read field "wire" because "s" is null
 C goToBootCompleted(BootStage)(null) s2
   ! NullPointerException: Cannot read field "wire" because "s" is null
+C haltSleep(boolean)(false) s0
+  TX xgimi.hardware.gmpf.IPowerManager 6 f0 0 0
+  ! IllegalArgumentException: goToSleep 0, 1 is outside its allowed arguments 0,0
+C haltSleep(boolean)(false) s2
+  TX xgimi.hardware.gmpf.IPowerManager 6 f0 0 0
+  ! IllegalArgumentException: goToSleep 0, 1 is outside its allowed arguments 0,0
+C haltSleep(boolean)(true) s0
+  ! IllegalArgumentException: goToSleep 1, 0 is outside its allowed arguments 0,0
+C haltSleep(boolean)(true) s2
+  ! IllegalArgumentException: goToSleep 1, 0 is outside its allowed arguments 0,0
 C hasAiContrast()() s0
   = false
 C hasAiContrast()() s1

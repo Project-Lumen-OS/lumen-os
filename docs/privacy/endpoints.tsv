@@ -56,7 +56,6 @@ t.me	-	ref	third	none	the link to the Telegram bot that tells the state of a sen
 schemas.android.com	-	ref	third	none	the Android XML namespace	never contacted	Android resources and manifests
 schemas.xmlsoap.org	-	ref	third	none	the SOAP namespace of DLNA in Files	never contacted	apps/files model/Upnp
 www.w3.org	-	ref	third	none	XML and SVG namespaces	never contacted	SVG art, audio policy XML
-apache.org	-	ref	third	none	an XML namespace	never contacted	apps/files model/Xml
 www.apache.org	-	ref	third	none	licence texts and headers	never contacted	apps/keyboard, apps/airplay licences
 www.gnu.org	-	ref	third	none	licence texts	never contacted	LICENSE files
 fsf.org	-	ref	third	none	licence texts	never contacted	LICENSE files

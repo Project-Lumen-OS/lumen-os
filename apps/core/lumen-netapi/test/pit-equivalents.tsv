@@ -4,4 +4,4 @@
 # ./gradlew :lumen-netapi:pitCheck: every survivor must
 # be a row here, every row must still be a survivor (a row that a code change moved or a new test killed is stale).
 class	method	line	index	description	reason
-HttpServer	start	68	19	removed call to java/net/ServerSocket::setReuseAddress	Java leaves the first value of this option open, and on Linux every server socket has it from the start: the call changes nothing there
+HttpServer	start	73	27	removed call to java/net/ServerSocket::setReuseAddress	Java leaves the first value of this option open, and on Linux every server socket has it from the start: the call changes nothing there

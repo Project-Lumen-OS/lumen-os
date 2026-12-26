@@ -33,6 +33,13 @@ class RouterTest {
 
     // ---------------------------------------------------------------- pairing and tokens
 
+    /** The tables of addresses are made with it before any test begins, and the documentation lists them in their order. */
+    @Test
+    fun `a table keeps its pairs in order`() {
+        assertThat(Router.map("b", "2", "a", "1").toList()).containsExactly("b" to "2", "a" to "1").inOrder()
+        assertThat(Router.map()).isEmpty()
+    }
+
     @Test fun infoIsOpen() {
         val r = call("GET", "/v1/info", auth = null)
         assertThat(r.status).isEqualTo(200)

@@ -65,8 +65,9 @@ class DlpHeatTest {
     @Test
     void aTableThatIsNoneIsRefused() {
         for (String bad : new String[] {"", "converter\tx", "laser1\t2\t10\t3413\t10", "converter\tx\nlaser1\t2\t10", "converter\tx\nlaser1\t-1\t10\t3413\t10",
-                "converter\tx\nlaser1\t2\t0\t3413\t10", "converter\tx\na\t2\t10\t3413\t10\na\t3\t10\t3413\t10"}) {
+                "converter\tx\nlaser1\t2\t0\t3413\t10", "converter\tx\nlaser1\t2\t10\t0\t10", "converter\tx\nlaser1\t2\t10\t3413\t0", "converter\tx\na\t2\t10\t3413\t10\na\t3\t10\t3413\t10"}) {
             assertThrows(IllegalArgumentException.class, () -> HeatTable.parse(bad), bad);
         }
+        assertThat(HeatTable.parse("converter\tx\nlaser1\t0\t10\t3413\t10").sensors.get("laser1").channel).isEqualTo(0);
     }
 }
