@@ -62,7 +62,7 @@ not `reboot,<x>` that bootstat made of an unknown bootloader reason x) leave `fi
 rewritten for this start right away, so there is at most one per start.
 
 **A pulled plug is no fault.** Two of three reports about a start were about one (136 of 213, 26 November to 26 December 2026). The kernel keeps its log in
-memory (pstore), and it outlives every warm start, so `lumen_report.sh` (`lk_end`) looks at the next start how the one before it ended and writes a word for each kept
+memory (pstore), and it outlives every warm start, so `lumen_logkeep.sh` (`lk_end`) looks at the next start how the one before it ended and writes a word for each kept
 start into `/data/misc/lumen_logs/ends.txt`, which `StartEnd` reads:
 
 | word | what the script found | what happens |
@@ -151,14 +151,14 @@ guard, output choice, one-time steps), as key=value lines. The CEC journal leave
 
 Init unmounts `/data` at the end of a power-off. If somebody still uses it, init tries for 6 s, writes some seconds of debug output and tries once more: 12 s in place of 4 on X50,
 TITAN and T10 (18 of 25 power-offs in the reports up to 26 December 2026). Nobody knows yet who that is: the debug output pushes its own answer out of the 16 KB that the kernel keeps.
-So init starts `lumen_report.sh halt` (service `lumen_halt`, `shutdown critical`) by itself. 2.4 s after vold has ended it writes the programs, mounts and loop devices that hold `/data`
+So init starts `lumen_halt.sh` (service `lumen_halt`, `shutdown critical`) by itself. 2.4 s after vold has ended it writes the programs, mounts and loop devices that hold `/data`
 (tag `lumen-halt`, in `pstore/logcat_pmsg.txt` of the next report) and sends those programs the KILL that init sends some seconds later. A usual power-off is over before that and
 says nothing. The last line tells whether that was the cause: `/data is free` behind `ended NAME`, or `the kernel itself keeps it`.
 
 ## The persistent log of the last starts
 
 The logcat ring of these images holds about a minute next to the vendor's log flood and the previous start's log is
-not readable, so `image/lumen_report.sh keep` (service `lumen_logkeep` of `lumen_report.rc`, from post-fs-data on,
+not readable, so `image/lumen_logkeep.sh` (service `lumen_logkeep` of `lumen_report.rc`, from post-fs-data on,
 restarted by init) keeps the log of this start and the 5 before it in `/data/misc/lumen_logs/bNNNNNN/`: logcat main,
 system, events, crash and radio (`log.N`), its important lines (`imp.N`: crash buffer, errors, system life cycle,
 power, HDMI-CEC, sound, input, updates, Lumen tags), `dmesg -w` (`kernel.N`), dumpsys hdmi_control, audio, power

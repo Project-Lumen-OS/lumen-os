@@ -156,6 +156,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
     "sound" to { named() },
     "files of an image" to {
         named("o0001: apps/log/log.rc names /system/etc/empty_dir, and no row", change = with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/other\t-\t-"))
+        val part = "apps/log/log.sh" to "  . \"\$R/system/etc/lumen/log_part.sh\"\n"
+        named("o0001: apps/log/log.sh reads /system/etc/lumen/log_part.sh, and no row", "t0002: apps/log/log.sh reads /system/etc/lumen/log_part.sh, and no row", change = mapOf(part))
+        val placed = "file\t-\tetc/lumen/log_part.sh\tmade/log_part.sh\t-\t-\t0\t0\t-\n${everywhere[1]}"
+        named(change = mapOf(part) + with(PLAN, everywhere[1], placed) + with(LIVE, everywhere[1], placed))
         for (name in installed.dropLast(1)) named("o0001: it can be installed for good and has no $name", change = with(PLAN, "\t$name\t", "\tetc/x\t"))
         named("t0002: the plan has no row \"file - etc/lumen/log.sh apps/log/log.sh\"", "log.rc names /system/etc/lumen/log.sh", change = with(LIVE, everywhere[1], "line\t-\tx\t-\t-"))
         named("o0001: the plan has no row \"file - etc/init/log.rc apps/log/log.rc\"", change = with(PLAN, "apps/log/log.rc", "made/log.rc"))

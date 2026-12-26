@@ -21,7 +21,7 @@ when	operation	by	path	source	value	mode	uid	gid	label
 *	file	-	product/etc/default-permissions/lumen-miracast.xml	platform/image/etc/lumen-miracast-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/init/lumen_gapps.rc	devices/g0058/image/lumen_gapps.rc	-	0644	0	0	u:object_r:system_file:s0
 *	file	-	etc/xgimi/lumen_gapps.sh	devices/g0058/image/lumen_gapps.sh	-	script	0	0	u:object_r:system_file:s0
-*	file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	script	0	0	u:object_r:system_file:s0
+*	file	-	etc/lumen/lumen_gapps_rights.sh	release/ota/image/lumen_gapps_rights.sh	-	script	0	0	u:object_r:system_file:s0
 *	file	-	etc/lumen/lumen_port_k419.ko	inputs/lumen-port-k419	-	0644	0	0	u:object_r:system_file:s0
 *	check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome	-	-	-	-
 *	check	boot-files	framework/arm	-	2672aa8355d7c6c48e2cb9609d563a701b42fa0c55be61a8b58709ee556c428e	-	-	-	-

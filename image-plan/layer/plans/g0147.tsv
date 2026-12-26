@@ -36,6 +36,9 @@ file	-	etc/init/lumen_device_config.rc	platform/image/lumen_device_config.rc	-	0
 file	-	etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_report.rc	apps/core/lumen-report/image/lumen_report.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_report.sh	apps/core/lumen-report/image/lumen_report.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_logkeep.sh	apps/core/lumen-report/image/lumen_logkeep.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_halt.sh	apps/core/lumen-report/image/lumen_halt.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_scrub.sh	apps/core/lumen-report/image/lumen_scrub.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_migrate.rc	platform/image/lumen_migrate.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_migrate.sh	platform/image/lumen_migrate.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/legacy_names.tsv	platform/image/lumen_legacy_names.tsv	-	0644	0	0	u:object_r:system_file:s0
@@ -70,6 +73,7 @@ file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:o
 file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_blobs_stock.sh	release/ota/image/lumen_blobs_stock.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
 link	-	product/media/bootanimation-dark.zip	-	bootanimation.zip	-	-	-	-
 directory	-	etc/default-permissions	-	-	0755	0	0	u:object_r:system_file:s0

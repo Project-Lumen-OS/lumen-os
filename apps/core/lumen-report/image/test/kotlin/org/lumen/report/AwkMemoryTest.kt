@@ -9,6 +9,7 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.HexFormat
+import kotlin.io.path.copyTo
 import kotlin.io.path.createDirectories
 import kotlin.io.path.createParentDirectories
 import kotlin.io.path.exists
@@ -30,7 +31,7 @@ import org.lumen.shell.Tree
  */
 class AwkMemoryTest {
     @TempDir lateinit var place: Path
-    private val script = Tree.file("apps/core/lumen-report/image/lumen_report.sh")
+    private val script = Tree.file("apps/core/lumen-report/image/lumen_logkeep.sh")
     private fun number(name: String) = Regex("(?m)^$name=(?:\\$\\{[A-Z_]*:-)?(\\d+)}?$").find(script.readText())!!.groupValues[1].toInt()
     private val limit = number("RSS_K_LOWRAM")
     private val rotate = number("ROTATE_LINES")
@@ -41,6 +42,7 @@ class AwkMemoryTest {
     private fun run(awk: Path, count: Int, rotate: Int): Run {
         val home = place.resolve("$rotate")
         val chunks = home.resolve("root/data/misc/lumen_logs/b000001").createDirectories()
+        Tree.file("apps/core/lumen-report/image/lumen_scrub.sh").copyTo(home.resolve("root/system/etc/lumen/lumen_scrub.sh").createParentDirectories())
         val writers = home.resolve("writers").also { it.writeText("") }
         val bin = home.resolve("bin").createDirectories()
         bin.resolve("awk").let { it.writeText("#!/bin/sh\necho \$\$ >> '$writers'\nexec '$awk' \"\$@\"\n"); it.toFile().setExecutable(true) }

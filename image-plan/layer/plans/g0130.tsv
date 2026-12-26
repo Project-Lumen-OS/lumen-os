@@ -42,6 +42,9 @@ file	-	etc/init/lumen_device_config.rc	platform/image/lumen_device_config.rc	-	0
 file	-	etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_report.rc	apps/core/lumen-report/image/lumen_report.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_report.sh	apps/core/lumen-report/image/lumen_report.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_logkeep.sh	apps/core/lumen-report/image/lumen_logkeep.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_halt.sh	apps/core/lumen-report/image/lumen_halt.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_scrub.sh	apps/core/lumen-report/image/lumen_scrub.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_migrate.rc	platform/image/lumen_migrate.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_migrate.sh	platform/image/lumen_migrate.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/legacy_names.tsv	platform/image/lumen_legacy_names.tsv	-	0644	0	0	u:object_r:system_file:s0
@@ -80,10 +83,12 @@ file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:o
 file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_blobs.rc	release/ota/image/lumen_blobs.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_blobs.sh	release/ota/image/lumen_blobs.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_blobs_stock.sh	release/ota/image/lumen_blobs_stock.sh	-	0644	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen/gapps	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen/gapps/sysconfig	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_gapps_addon.rc	release/ota/image/lumen_gapps_addon.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_gapps_rights.sh	release/ota/image/lumen_gapps_rights.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps_allow.txt	release/ota/image/gapps_allow_arm32.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	release/ota/image/lumen-gapps-addon-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -114,6 +119,9 @@ absent	-	etc/init/lumen_ota.rc	-	-	-	-	-	-
 absent	-	app/LumenUpdater	-	-	-	-	-	-
 check	certificates-base	etc/security/otacerts.zip	made/devices/g0130/image/otacerts.zip	-	-	-	-	-
 file	-	etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_ota_hal.sh	release/ota/image/lumen_ota_hal.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_ota_escape.sh	release/ota/image/lumen_ota_escape.sh	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_ota_finish.sh	release/ota/image/lumen_ota_finish.sh	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/ota_gate.conf	devices/g0130/image/ota_gate.conf	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	0644	0	0	u:object_r:system_file:s0

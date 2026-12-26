@@ -6,6 +6,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
+import kotlin.io.path.copyTo
 import kotlin.io.path.exists
 import kotlin.io.path.fileSize
 import kotlin.io.path.readLines
@@ -36,6 +37,7 @@ class ReportScriptTest {
         "power" to "Wake Locks: size=1\n  PARTIAL_WAKE_LOCK \"*sync*/com.google/$MAIL\" ACQ=-1s")
 
     init {
+        Tree.file("apps/core/lumen-report/image/lumen_scrub.sh").copyTo(unit.write("/system/etc/lumen/lumen_scrub.sh", ""), overwrite = true)
         unit.properties["ro.lumen.report.url"] = "https://stats.lumen-os.net/lumen/v1/report"
         packages("org.lumen.projector 10057 0 /data/user/0/org.lumen.projector platform:privapp:targetSdkVersion=34 3003")
         unit.folder("/dev")
@@ -142,9 +144,8 @@ class ReportScriptTest {
         assertThat(lines.last()).isEqualTo(NEWEST)
         assertThat(lines.takeLast(3).first()).endsWith("TSI.rPA(cap)@AAw\uD83D\uDD12 owner <email>")
         assertThat(lines.takeLast(2).first()).endsWith("Сеть SSID=<ssid> psk=<secret>")
-        val script = Tree.text("apps/core/lumen-report/image/lumen_report.sh")
-        assertThat(script.lines()).contains("scrub() { awk \"\$SCRUB_AWK\"; }")
-        assertThat(script).doesNotContainMatch("sed -E|grep -E")
+        assertThat(Tree.text("apps/core/lumen-report/image/lumen_scrub.sh").lines()).contains("scrub() { awk \"\$SCRUB_AWK\"; }")
+        for (script in listOf("scrub", "report", "logkeep")) assertWithMessage(script).that(Tree.text("apps/core/lumen-report/image/lumen_$script.sh")).doesNotContainMatch("sed -E|grep -E")
     }
 
     @Test fun whatCannotBeCleanedIsLeftOut() {

@@ -5,6 +5,9 @@
 # (lumen_update_verifier.rc) and lumen_escape.sh, as root, u:r:su:s0). It takes an update back that does not start, and
 # it is the way out of a start that never completes. What differs between the models is data: ota_gate.conf below.
 #
+# Beside it lie the parts that only some of these words need: lumen_ota_hal.sh (ota_gate.conf and the boot HAL),
+# lumen_ota_escape.sh and lumen_ota_finish.sh. 'count' and 'verifier', for which init waits, read none of them.
+#
 #   lumen_ota.sh count     exec at post-fs-data: file reads and writes only, zero boot HAL calls, no conf. Counts
 #                          the boot attempts of an update slot and publishes only 'pending' there, never a rollback
 #   lumen_ota.sh decide    background (started by sys.lumen.ota=pending, and by sys.lumen.ota.request=probe): reads
@@ -21,10 +24,10 @@
 #                          parse cache that count set aside
 #   lumen_ota.sh finish    background on request (sys.lumen.ota.request=finish, the updater's last install step):
 #                          copies the image's last copy (ro.lumen.ota.last_copy, the vendor's read-write
-#                          xgimiconfig) from the running half into the other one and checks it (see "finish" below)
+#                          xgimiconfig) from the running half into the other one and checks it (lumen_ota_finish.sh)
 #   lumen_ota.sh escape    from lumen_escape.sh only: this start never completes. The first start of a Lumen OS that
 #                          was installed from a DSU try goes back to the stock system in the other slot on wiped data
-#                          (see "first start" below). Without a proven way back: the last step of the model, last= of
+#                          (lumen_ota_escape.sh). Without a proven way back: the last step of the model, last= of
 #                          ota_gate.conf. No user way back: that is the XGIMI recovery USB stick
 #   lumen_ota.sh next      background on request (sys.lumen.ota.request=next), in Lumen OS Live (a DSU try) only: the
 #                          updater's "Restart and reinstall with VERSION" leaves its request for the stock system in
@@ -79,14 +82,8 @@
 R=${LUMEN_OTA_ROOT:-}  # empty on the projector, a folder of the test in :ota-image
 D=$R/metadata/lumen_ota
 CONF=$R/system/etc/lumen/ota_gate.conf
-HAL=android.hardware.boot.IBootControl/default
-HAL_TIMEOUT=2          # s per boot HAL / bootctl call
-BOOTCTL=$R/system/bin/bootctl
-RESTARTS_MAX=3         # restarts in a row of last=restart
 LOG_MAX=65536
 TAG=lumen_ota
-NL='
-'
 
 say() { log -t "$TAG" "$*"; echo "$(date +%m%d-%H%M%S) $*" 2>/dev/null >> "$D/log.txt"; }
 
@@ -109,8 +106,6 @@ firstword() { fw=; read -r fw _ 2>/dev/null < "$1"; echo "$fw"; }
 
 setwhy() { setprop sys.lumen.ota.why "$(printf '%.90s' "$1")"; }
 
-suffix() { case "$1" in 0) echo _a ;; 1) echo _b ;; esac; }
-
 put() {  # file text -> 0 when written: a temp file in the same folder (one per process), then one rename over the old
   put_t=$1.$$.tmp   # a name of its own: the callers use t, n and the like
   printf '%s\n' "$2" 2>/dev/null > "$put_t" && mv -f "$put_t" "$1" 2>/dev/null && return 0
@@ -131,240 +126,6 @@ same_state() {  # from to: the three state files of one folder, or their absence
   done
 }
 mirror() { [ -z "$OLD" ] || same_state "$D" "$OLD"; }
-
-# ---- ota_gate.conf, strict: any doubt is 'invalid' (CONF_WHY says why), never a guess
-num_in() {  # value min max -> 0 when a plain decimal (no sign, no leading zero, at most 4 digits) in range
-  case "$1" in ''|*[!0-9]*|0?*|?????*) return 1 ;; esac
-  [ "$1" -ge "$2" ] && [ "$1" -le "$3" ]
-}
-name_ok() { case "$1" in ''|*[!a-z0-9_.-]*) return 1 ;; esac; [ ${#1} -le 40 ]; }
-load_conf() {  # -> HK HEALTH LAMP MAX_ATTEMPTS DEADLINE HEALTH_DELAY START_MAX; 1 = missing or invalid
-  HK=; HEALTH=; LAMP=; NSV=; MAX_ATTEMPTS=; DEADLINE=; HEALTH_DELAY=; START_MAX=; LAST=; CONF_WHY=; seen=' '; ln=0
-  [ -f "$CONF" ] || { CONF_WHY="missing"; return 1; }
-  while IFS= read -r line || [ -n "$line" ]; do
-    ln=$((ln + 1))
-    case "$line" in ''|'#'*) continue ;; *=*) ;; *) CONF_WHY="line $ln: no key=value"; return 1 ;; esac
-    k=${line%%=*}; v=${line#*=}
-    case "$seen" in *" $k "*) CONF_WHY="line $ln: $k given twice"; return 1 ;; esac
-    seen="$seen$k "
-    case "$k" in
-      hal) case "$v" in bootctl|aidl) HK=$v ;; esac ;;
-      health)
-        set -f; set -- $v; set +f
-        [ $# -ge 1 ] && [ $# -le 8 ] && [ "$*" = "$v" ] || { CONF_WHY="line $ln: health: 1 to 8 names, one space apart"; return 1; }
-        for w in "$@"; do name_ok "$w" || { CONF_WHY="line $ln: health: bad name"; return 1; }; done
-        HEALTH=$v ;;
-      lamp) name_ok "$v" && LAMP=$v ;;
-      ns) [ "$v" = ro.lumen ] && NSV=$v ;;
-      max_attempts) num_in "$v" 1 9 && MAX_ATTEMPTS=$v ;;
-      deadline) num_in "$v" 60 840 && DEADLINE=$v ;;  # below the 900 s limit of lumen_escape.sh
-      health_delay) num_in "$v" 0 600 && HEALTH_DELAY=$v ;;
-      start_count_max) num_in "$v" 2 20 && START_MAX=$v ;;
-      last) case "$v" in fastbootd|restart) LAST=$v ;; esac ;;
-      *) CONF_WHY="line $ln: unknown key"; return 1 ;;
-    esac
-    case "$k" in
-      hal) v2=$HK ;; health) v2=$HEALTH ;; lamp) v2=$LAMP ;; ns) v2=$NSV ;; max_attempts) v2=$MAX_ATTEMPTS ;;
-      deadline) v2=$DEADLINE ;; health_delay) v2=$HEALTH_DELAY ;; last) v2=$LAST ;; *) v2=$START_MAX ;;
-    esac
-    [ -n "$v2" ] || { CONF_WHY="line $ln: $k: bad value"; return 1; }
-  done < "$CONF"
-  for k in hal health ns max_attempts deadline health_delay start_count_max last; do
-    case "$seen" in *" $k "*) ;; *) CONF_WHY="$k missing"; return 1 ;; esac
-  done
-  if [ -n "$LAMP" ]; then
-    case " $HEALTH " in *" $LAMP "*) ;; *) CONF_WHY="lamp is not in health"; return 1 ;; esac
-  fi
-  return 0
-}
-
-# ---- boot HAL, hal=aidl (AIDL android.hardware.boot.IBootControl/default through
-# 'service call', transaction = method order in the AIDL: 1 getActiveBootSlot, 2 getCurrentSlot,
-# 4 getSnapshotMergeStatus, 6 isSlotBootable(i32), 7 isSlotMarkedSuccessful(i32), 8 markBootSuccessful,
-# 9 setActiveBootSlot(i32)). A good reply is exactly one line (measured on a Z9X):
-#   Result: Parcel(<tab>00000000 00000001   '........')    status EX_NONE + one value
-#   Result: Parcel(<tab>00000000    '....')                status EX_NONE, void
-# Anything else is a failure: logged, and the caller treats the answer as unknown. bootctl is used only where
-# a HAL call fails and /system/bin/bootctl exists.
-hal() {  # code [i32 arg] -> HV = the value (one digit) or 'void'; 1 on a failed call
-  hc="$*"
-  if [ $# -gt 1 ]; then out=$(timeout $HAL_TIMEOUT service call $HAL "$1" i32 "$2" 2>&1)
-  else out=$(timeout $HAL_TIMEOUT service call $HAL "$1" 2>&1); fi
-  rc=$? HV=
-  case "$out" in
-    *"$NL"*) ;;
-    "Result: Parcel("*"')")
-      w=${out#"Result: Parcel("}; w=${w%")"}   # quoted: a bare '(' opens a pattern group in ksh
-      set -f; set -- $w; set +f
-      if [ "$rc" = 0 ] && [ "${1-}" = 00000000 ]; then
-        case "$#:${2-}:${3-}" in
-          "2:'....':") HV=void ;;
-          3:0000000[0-9]:"'........'") HV=${2#0000000} ;;
-        esac
-      fi ;;
-  esac
-  [ -n "$HV" ] && return 0
-  say "boot HAL call $hc failed (rc $rc): $(printf '%s\n' "$out" | tr '\t\n' '  ' | cut -c1-160)"
-  return 1
-}
-
-slot_flag() {  # code bootctl-verb slot -> 0 yes, 1 no, 2 unknown
-  if hal "$1" "$3"; then
-    case "$HV" in 1) return 0 ;; 0) return 1 ;; esac
-    say "boot HAL call $1 $3: '$HV' is not a boolean"; return 2
-  fi
-  [ -x "$BOOTCTL" ] || return 2
-  bc_flag "$2" "$3"   # the strict bootctl reply shapes below
-}
-
-set_active_aidl() {  # slot -> 0 when accepted and the active slot does not read back as something else
-  if hal 9 "$1" && [ "$HV" = void ]; then :
-  elif hal 1 && [ "$HV" = "$1" ]; then
-    # a reply of a shape not measured yet, but the switch happened: finish the rollback. Going on would
-    # leave the old slot active behind this one, which vold then marks and update_engine merges.
-    say "setActiveBootSlot($1): reply not understood, but the active slot reads $1"; return 0
-  elif [ -x "$BOOTCTL" ] && timeout $HAL_TIMEOUT "$BOOTCTL" set-active-boot-slot "$1" >/dev/null 2>&1; then :
-  else return 1; fi
-  hal 1 || return 0      # accepted; no read-back available
-  [ "$HV" = "$1" ] && return 0
-  say "active slot reads $HV after setActiveBootSlot($1)"
-  return 1
-}
-
-mark_ok_aidl() {  # markBootSuccessful -> 0 marked (read back), 1 not accepted, 2 accepted but not read back as marked
-  if hal 8 && [ "$HV" = void ]; then :
-  elif [ -x "$BOOTCTL" ] && timeout $HAL_TIMEOUT "$BOOTCTL" mark-boot-successful >/dev/null 2>&1; then :
-  else return 1; fi
-  mark_readback
-}
-
-# ---- boot HAL, hal=bootctl: the pinned AOSP bootctl, every call under 'timeout'. Strict replies (stdout and
-# stderr together):
-#   get-current-slot, get-active-boot-slot   exit 0 and exactly '0' or '1'
-#   is-slot-bootable, is-slot-marked-successful N   exit 0 and exactly '1' = yes; exit 70 (EX_SOFTWARE) and exactly
-#                                            '0' = no; an error is exit 70 with a message or with nothing: unknown
-#   get-snapshot-merge-status                exit 0 and exactly one of none unknown snapshotted merging cancelled
-#   mark-boot-successful, set-active-boot-slot N   exit 0 and nothing = accepted
-# Anything else (another exit status, a timeout = 124, any text, an extra line) is "unknown": logged, never acted on.
-bc() {  # verb [slot] -> BO = what bootctl printed, BRC = its exit status
-  if [ -x "$BOOTCTL" ]; then BO=$(timeout $HAL_TIMEOUT "$BOOTCTL" "$@" 2>&1); BRC=$?
-  else BO="no $BOOTCTL"; BRC=127; fi
-}
-bc_bad() { say "bootctl $* failed (rc $BRC): $(printf '%s\n' "$BO" | tr '\t\n' '  ' | cut -c1-160)"; }
-bc_slot() {  # verb -> HV = 0 or 1; 1 = unknown
-  bc "$1"; HV=
-  [ "$BRC" = 0 ] && case "$BO" in 0|1) HV=$BO ;; esac
-  [ -n "$HV" ] && return 0
-  bc_bad "$1"; return 1
-}
-bc_flag() {  # verb slot -> 0 yes, 1 no, 2 unknown (bootctl.cpp handle_return: printf("%d") of the bool)
-  bc "$1" "$2"
-  case "$BRC:$BO" in
-    0:1) return 0 ;;
-    70:0) return 1 ;;
-  esac
-  bc_bad "$1" "$2"; return 2
-}
-bc_void() {  # verb [slot] -> 0 accepted
-  bc "$@"
-  [ "$BRC" = 0 ] && [ -z "$BO" ] && return 0
-  bc_bad "$@"; return 1
-}
-
-set_active_bc() {  # slot -> 0 when accepted and the active slot does not read back as something else
-  if bc_void set-active-boot-slot "$1"; then
-    if bc_slot get-active-boot-slot; then
-      [ "$HV" = "$1" ] && return 0
-      say "active slot reads $HV after set-active-boot-slot $1"; return 1
-    fi
-    say "set-active-boot-slot $1 accepted, the active slot cannot be read back"; return 0
-  fi
-  if bc_slot get-active-boot-slot && [ "$HV" = "$1" ]; then
-    # the switch happened although the reply is not the expected one: finish the rollback (see set_active_aidl)
-    say "set-active-boot-slot $1: reply not understood, but the active slot reads $1"; return 0
-  fi
-  return 1
-}
-
-mark_ok_bc() {  # mark-boot-successful -> 0 marked (read back), 1 not accepted, 2 accepted but not read back as marked
-  bc_void mark-boot-successful || return 1
-  mark_readback
-}
-
-mark_readback() {  # after an accepted mark: 0 only when the slot reads back as marked (an exit 0 alone proves nothing)
-  is_marked "$curn"
-  case $? in
-    0) return 0 ;;
-    1) say "mark accepted, but slot $cur reads back as not marked" ;;
-    *) say "mark accepted, but whether slot $cur is marked cannot be read back" ;;
-  esac
-  return 2
-}
-
-# ---- one interface for both routes (HK from ota_gate.conf)
-is_marked() {
-  if [ "$HK" = bootctl ]; then bc_flag is-slot-marked-successful "$1"; else slot_flag 7 is-slot-marked-successful "$1"; fi
-}
-is_bootable() {
-  if [ "$HK" = bootctl ]; then bc_flag is-slot-bootable "$1"; else slot_flag 6 is-slot-bootable "$1"; fi
-}
-merge_state() {  # -> MS = none | snapshotted | merging | cancelled | other, or empty when unknown
-  MS=
-  if [ "$HK" = bootctl ]; then
-    bc get-snapshot-merge-status
-    if [ "$BRC" = 0 ]; then
-      case "$BO" in none|snapshotted|merging|cancelled) MS=$BO ;; unknown) MS=other ;; esac
-    fi
-    [ -n "$MS" ] || bc_bad get-snapshot-merge-status
-  elif hal 4; then
-    case "$HV" in 0) MS=none ;; 2) MS=snapshotted ;; 3) MS=merging ;; 4) MS=cancelled ;; *) MS=other ;; esac
-  elif [ -x "$BOOTCTL" ]; then
-    case "$(timeout $HAL_TIMEOUT "$BOOTCTL" get-snapshot-merge-status 2>/dev/null)" in
-      none) MS=none ;; snapshotted) MS=snapshotted ;; merging) MS=merging ;; cancelled) MS=cancelled ;;
-      unknown) MS=other ;;
-    esac
-  fi
-}
-slot_read() {  # active|current -> HV = slot number; 1 = unknown
-  if [ "$HK" = bootctl ]; then
-    if [ "$1" = active ]; then bc_slot get-active-boot-slot; else bc_slot get-current-slot; fi
-    return
-  fi
-  if [ "$1" = active ]; then hal 1; else hal 2; fi || return 1
-  case "$HV" in 0|1) return 0 ;; esac
-  say "boot HAL: $1 slot '$HV' is not a slot"; HV=; return 1
-}
-set_active() { if [ "$HK" = bootctl ]; then set_active_bc "$1"; else set_active_aidl "$1"; fi; }
-mark_ok() { if [ "$HK" = bootctl ]; then mark_ok_bc; else mark_ok_aidl; fi; }
-
-yn() { case "$1" in 0) echo 1 ;; 1) echo 0 ;; *) echo '?' ;; esac; }
-
-probe() {  # read every slot fact once -> M_CUR (0 yes, 1 no, 2 unknown) + the sys.lumen.ota.hal/.marked/.merge/.active props
-  hw=; cs=; as=; b0=2; b1=2; m0=2; m1=2; MS=
-  if [ -z "$curn" ]; then hw="no slot suffix"
-  elif [ "$HK" = bootctl ] && [ ! -x "$BOOTCTL" ]; then hw="no bootctl"
-  else
-    slot_read current && cs=$HV
-    slot_read active && as=$HV
-    is_bootable 0; b0=$?; is_bootable 1; b1=$?
-    is_marked 0; m0=$?; is_marked 1; m1=$?
-    merge_state
-    if [ -z "$cs" ]; then hw="current slot unknown"
-    elif [ "$cs" != "$curn" ]; then hw="current slot $cs, slot suffix $cur"
-    elif [ -z "$as" ]; then hw="active slot unknown"
-    elif [ $b0 = 2 ] || [ $b1 = 2 ]; then hw="bootable unknown"
-    elif [ $m0 = 2 ] || [ $m1 = 2 ]; then hw="marked unknown"
-    elif [ -z "$MS" ]; then hw="merge status unknown"
-    fi
-  fi
-  if [ "$curn" = 1 ]; then M_CUR=$m1; else M_CUR=$m0; fi
-  case $M_CUR in 0) mp=1 ;; 1) mp=0 ;; *) mp= ;; esac
-  setprop sys.lumen.ota.marked "$mp"
-  setprop sys.lumen.ota.merge "$MS"
-  setprop sys.lumen.ota.active "$(suffix "$as")"
-  if [ -n "$hw" ]; then setprop sys.lumen.ota.hal "$(printf 'bad:%.80s' "$hw")"; else setprop sys.lumen.ota.hal ok; fi
-  say "boot HAL ($HK): current ${cs:-?} active ${as:-?} bootable a=$(yn $b0) b=$(yn $b1) marked a=$(yn $m0) b=$(yn $m1) merge ${MS:-?}: ${hw:-ok}"
-}
 
 # ---- gate actions
 confirmed() {  # who: the update slot is marked successful, no rollback any more
@@ -456,168 +217,12 @@ health_ok() {  # prints the failed check, returns 1 on failure (services from ot
   return 0
 }
 
-# ---- first start
-# An installed Lumen OS that was written from a DSU try keeps the stock system in the other slot until the first
-# update. When the first start of this slot (not marked successful) never completes, lumen_escape.sh runs 'escape',
-# which goes back there. Users have no way back from inside Lumen OS: the XGIMI recovery USB stick brings
-# the stock system back.
-# A stock fallback: vbmeta<other> has AVB flags 0 (verification on: no Lumen OS system starts from that slot, so it
-# is the stock system the in-DSU installer kept; the computer installer disables verification in both slots), no
-# update pending (/metadata/ota/snapshot-boot) and merge status none, the boot HAL reads the current slot as this
-# one and the other slot as marked successful and bootable (tries left: the bootloader skips a slot without tries
-# even when it is marked successful). Order of the writes:
-#   1. the recovery wipe request in misc bytes 0..2047 ("boot-recovery", "recovery --wipe_data --reason=..."),
-#      read back: whichever slot starts next, its recovery (the stock recovery in both boot slots: the installer
-#      refuses boot_a != boot_b) formats /data and /metadata first, so stock never starts on Lumen OS's data;
-#   2. set-active-boot-slot <stock>, read back (set_active);
-#   3. reboot,recovery (init keeps a BCB whose command is set).
-MISC=$R/dev/block/by-name/misc
-# Since 1.0.10-beta6 the in-DSU installer also gives the stock slot's vbmeta flags 3 after the switch,
-# so the first update (it goes to that slot and never writes vbmeta) boots; stock starts with it (device test of both
-# slots with flags 3). Such a stock slot is known by the installer's record in the MANIFEST of this
-# slot's lumen_blobs partition: stock_slot=<that slot>, stock_system=<first sector of its system in super>:<sha256 of
-# the 4096 bytes there> and stock_table=<byte offset of its primary LP metadata in super>:<sha256 of the first 80
-# bytes>. The running slot's own LP table names only its own partitions (system<other> is not mapped here), so both
-# are read from super. The record holds only while that slot's table and the start of its system are unchanged: an
-# update to slot <other> rewrites its table first (the record, carried over in lumen_blobs, then also names the running
-# slot). A computer install leaves no record: the last step of the model there.
-stock_record() {  # -> 0 when the record names slot $other and its table and system still match; SR_WHY says why not
-  SR_WHY=
-  bl=$R/dev/block/mapper/lumen_blobs$cur
-  sp=$R/dev/block/by-name/super
-  [ -e "$bl" ] || { SR_WHY="no lumen_blobs$cur"; return 1; }
-  man=$(timeout 3 dd if="$bl" bs=65536 count=64 2>/dev/null | timeout 3 tar -xOf - MANIFEST 2>/dev/null)
-  rs=$(printf '%s\n' "$man" | sed -n 's/^stock_slot=//p' | head -n 1)
-  rsys=$(printf '%s\n' "$man" | sed -n 's/^stock_system=//p' | head -n 1)
-  rtab=$(printf '%s\n' "$man" | sed -n 's/^stock_table=//p' | head -n 1)
-  ssec=${rsys%%:*} toff=${rtab%%:*}
-  case "$rsys:$rtab" in
-    [0-9]*:????????????????????????????????????????????????????????????????:[0-9]*:????????????????????????????????????????????????????????????????) ;;
-    *) SR_WHY="no record of a stock system in slot $other"; return 1 ;; esac
-  case "$ssec$toff" in *[!0-9]*) SR_WHY="no record of a stock system in slot $other"; return 1 ;; esac
-  # the table offset is small (12288 + slot * metadata size); 32-bit shell arithmetic only on it
-  if [ ${#toff} -gt 9 ] || [ $((toff % 16)) != 0 ]; then SR_WHY="no record of a stock system in slot $other"; return 1; fi
-  [ "$rs" = "$other" ] || { SR_WHY="the record names slot ${rs:-none}, not $other"; return 1; }
-  [ -e "$sp" ] || { SR_WHY="no super"; return 1; }
-  th=$(timeout 3 dd if="$sp" bs=16 skip=$((toff / 16)) count=5 2>/dev/null | sha256sum | cut -d' ' -f1)
-  [ "$th" = "${rtab#*:}" ] || { SR_WHY="the partition table of slot $other changed since the install (an update)"; return 1; }
-  hd=$(timeout 3 dd if="$sp" bs=512 skip="$ssec" count=8 2>/dev/null | sha256sum | cut -d' ' -f1)
-  [ "$hd" = "${rsys#*:}" ] || { SR_WHY="system$other is no longer the stock system the installer recorded"; return 1; }
-  return 0
-}
-stock_fallback() {  # -> 0 when slot $other is a stock fallback; TS_WHY says why not (vbmeta first: no HAL call then)
-  TS_WHY=
-  if [ -z "$othern" ]; then TS_WHY="no slot suffix"; return 1; fi
-  vf=$(avb_flags "vbmeta$other")
-  case "$vf" in
-    0) ;;
-    3) stock_record || { TS_WHY="vbmeta$other flags 3, $SR_WHY: no stock system in slot $other"; return 1; } ;;
-    *) TS_WHY="vbmeta$other flags $vf: no stock system in slot $other"; return 1 ;;
-  esac
-  if [ -e "$R/metadata/ota/snapshot-boot" ]; then TS_WHY="an update is pending"; return 1; fi
-  if ! load_conf; then TS_WHY="gate conf: $CONF_WHY"; return 1; fi
-  if [ "$HK" = bootctl ] && [ ! -x "$BOOTCTL" ]; then TS_WHY="no bootctl"; return 1; fi
-  if ! slot_read current; then TS_WHY="current slot unknown (boot HAL)"; return 1; fi
-  if [ "$HV" != "$curn" ]; then TS_WHY="current slot $HV, slot suffix $cur"; return 1; fi
-  merge_state
-  if [ "$MS" != none ]; then TS_WHY="snapshot merge status ${MS:-unknown}"; return 1; fi
-  is_marked "$othern"
-  case $? in
-    0) ;;
-    1) TS_WHY="slot $other is not marked successful (or has no tries left)"; return 1 ;;
-    *) TS_WHY="cannot read whether slot $other is marked (boot HAL)"; return 1 ;;
-  esac
-  is_bootable "$othern"
-  case $? in
-    0) ;;
-    1) TS_WHY="slot $other is not bootable"; return 1 ;;
-    *) TS_WHY="cannot read whether slot $other is bootable (boot HAL)"; return 1 ;;
-  esac
-  return 0
-}
-bcb_wipe() {  # reason -> 0 when misc bytes 0..2047 read back as the wipe request; the old bytes in $D/bcb.old
-  [ -e "$MISC" ] || { say "escape: no $MISC"; return 1; }
-  ba="recovery${NL}--wipe_data${NL}--reason=$1${NL}"
-  { printf 'boot-recovery'; head -c 51 /dev/zero; printf '%s' "$ba"; head -c $((1984 - ${#ba})) /dev/zero; } 2>/dev/null > "$D/bcb.new"
-  [ $(( $(wc -c < "$D/bcb.new" 2>/dev/null) + 0 )) -eq 2048 ] || { say "escape: wipe request not built"; rm -f "$D/bcb.new"; return 1; }
-  dd if="$MISC" of="$D/bcb.old" bs=2048 count=1 2>/dev/null
-  [ $(( $(wc -c < "$D/bcb.old" 2>/dev/null) + 0 )) -eq 2048 ] || { say "escape: misc not readable"; rm -f "$D/bcb.new" "$D/bcb.old"; return 1; }
-  dd if="$D/bcb.new" of="$MISC" bs=2048 count=1 conv=notrunc 2>/dev/null
-  sync
-  if dd if="$MISC" bs=2048 count=1 2>/dev/null | cmp -s - "$D/bcb.new"; then rm -f "$D/bcb.new"; return 0; fi
-  say "escape: the wipe request does not read back"
-  bcb_restore
-  rm -f "$D/bcb.new"
-  return 1
-}
-bcb_restore() {  # the bytes bcb_wipe found -> 0 when they read back
-  [ -f "$D/bcb.old" ] || return 1
-  dd if="$D/bcb.old" of="$MISC" bs=2048 count=1 conv=notrunc 2>/dev/null
-  sync
-  dd if="$MISC" bs=2048 count=1 2>/dev/null | cmp -s - "$D/bcb.old" && { rm -f "$D/bcb.old"; return 0; }
-  say "escape: the old BCB does not read back"
-  return 1
-}
-completed() {  # 0 = the start completed while this script asked its questions: asked last before anything is written
-  [ "$(getprop sys.boot_completed)" = 1 ] || return 1
-  say "escape: slot $cur completed its start after all"
-}
-tostock() {  # -> 0 when the restart into the stock system is requested (or not needed), 1 when the way back is not proven
-  if [ "$(getprop ro.lumen.tostock)" = 0 ]; then say "escape: the way back to stock is turned off (ro.lumen.tostock=0)"; return 1; fi
-  if ! stock_fallback; then say "escape: no way back to stock: $TS_WHY"; return 1; fi
-  is_marked "$curn"
-  case $? in
-    1) ;;
-    0) say "escape: slot $cur is marked successful: not a first start"; return 1 ;;
-    *) say "escape: cannot read whether slot $cur is marked (boot HAL)"; return 1 ;;
-  esac
-  completed && return 0
-  if ! bcb_wipe lumen-firstboot; then say "escape: the wipe request could not be written"; return 1; fi
-  rm -f "$D/bcb.old"
-  if set_active "$othern"; then
-    say "escape: first start of $cur never completed: slot $other active, wipe request set"
-  else
-    say "escape: setActiveBootSlot($othern) failed: the wipe request stays; the bootloader's tries end on slot $other"
-  fi
-  setprop sys.powerctl reboot,recovery
-  return 0
-}
-last_step() {  # last= of ota_gate.conf, read alone: another line that is broken does not take the way out away
-  completed && return
-  case "$(sed -n 's/^last=//p' "$CONF" 2>/dev/null)" in
-    fastbootd)
-      say "escape: this start of $cur never completed: rebooting into fastbootd"
-      setprop sys.powerctl reboot,fastboot
-      return ;;
-    restart) ;;
-    *) say "escape: $CONF names no last step: slot $cur stays as it is"; return ;;
-  esac
-  if ! load_conf; then say "escape: gate conf: $CONF_WHY: slot $cur stays as it is"; return; fi
-  is_marked "$curn"
-  case $? in
-    1) ;;
-    0) say "escape: slot $cur completed a start before (marked successful): it stays as it is"; return ;;
-    *) say "escape: cannot read whether slot $cur is marked (boot HAL): it stays as it is"; return ;;
-  esac
-  n=; s=
-  read -r n s 2>/dev/null < "$D/restarts"
-  case "$n" in [1-9]) ;; *) n=0 ;; esac
-  [ "$s" = "$cur" ] || n=0
-  if [ "$n" -ge $RESTARTS_MAX ]; then
-    say "escape: slot $cur restarted $n times and never completed a start: no more restarts, the bootloader's tries decide"
-    return
-  fi
-  completed && return
-  n=$((n + 1))
-  if ! put "$D/restarts" "$n $cur"; then say "escape: $D/restarts cannot be written: no restart"; return; fi
-  sync
-  say "escape: this start of $cur never completed: restart $n of $RESTARTS_MAX (reboot,lumen-ota-stuck)"
-  setprop sys.powerctl reboot,lumen-ota-stuck
-}
 if [ "$1" = escape ]; then
   # a DSU try runs on top of the stock slots: its next boot is stock anyway
   [ "$(getprop ro.gsid.image_running)" = 1 ] && exit 0
   mkdir -p "$D" 2>/dev/null
+  . "$R/system/etc/lumen/lumen_ota_hal.sh"
+  . "$R/system/etc/lumen/lumen_ota_escape.sh"
   tostock || last_step
   exit 0
 fi
@@ -663,89 +268,9 @@ if [ "$(getprop ro.gsid.image_running)" = 1 ]; then
 fi
 [ "$1" = next ] && next_bad not_live
 
-# ---- finish: the last copy. update_engine copies every partition of ro.product.ab_ota_partitions and checks each copy
-# against the checksum it read of the running half when the install began. The vendor keeps xgimiconfig mounted
-# read-write and writes it on an input or picture change, so a switch during the multi-minute install failed it with
-# code 20 (seen on an X50). An image that names it in ro.lumen.ota.last_copy keeps it out of that list; the
-# updater installs without the slot switch (SWITCH_SLOT_ON_REBOOT=0), then asks for this copy while its full-screen
-# notice holds the remote's input and picture keys (seconds), and lets update_engine switch only after 'ok'.
-# Per partition, at most twice: sync (the vendor's pending writes reach the partition), flush the block caches,
-# sha256 of the running half, dd into the other half, sync, flush, sha256 of the copy and of the running half again.
-# All three equal = the copy is the running half as it was during the whole step. Anything else: once more, then
-# 'bad:changed <name>' (the updater shows its error and leaves the slot alone).
-# Answer: sys.lumen.ota.finish = copying, then ok or bad:<why>. Refuses: no slot suffix, an update slot still pending,
-# no list, a name that is not a plain partition name or one FwSet never copies, a missing half, halves of other sizes.
-FINISH_TRIES=2
-FINISH_TIMEOUT=300      # s per read or write of one partition (150 MB on the X50: about 2 s)
-# vendors/xgimi/modules/lumen-fwcopy FwSet.NEVER, POST_ONLY and DYNAMIC (LastCopyTest asks for each of them)
-FINISH_NEVER=" vbmeta mmcblk0 mmcblk0boot0 mmcblk0boot1 uenv recovery init_boot vendor_boot xgimicri xgimisps \
-xgimidatabase persist project_id tvcertificate tvcustomer factory calibration frp misc metadata userdata cache super \
-rom_emmc_boot system system_ext product vendor odm vendor_dlkm odm_dlkm system_dlkm "
-
-fin_bad() { setprop sys.lumen.ota.finish "bad:$(printf '%.80s' "$1")"; say "finish: refused or failed: $1"; exit 0; }
-
-fin_size() {  # block device or (host test) file -> bytes, empty when unreadable
-  z=$(blockdev --getsize64 "$1" 2>/dev/null) || z=
-  case "$z" in ''|*[!0-9]*) [ -f "$1" ] && z=$(wc -c < "$1" | tr -d ' ') || z= ;; esac
-  echo "$z"
-}
-
-fin_sha() { timeout $FINISH_TIMEOUT sha256sum "$1" 2>/dev/null | { read -r h _; echo "$h"; }; }
-
-fin_flush() { for f in "$@"; do blockdev --flushbufs "$f" >/dev/null 2>&1; done; return 0; }
-
-fin_one() {  # name -> 0 when the other half holds the running half's bytes, checked; FWHY on failure
-  src=$R/dev/block/by-name/$1$cur; dst=$R/dev/block/by-name/$1$other
-  [ -e "$src" ] && [ -e "$dst" ] || { FWHY="no $1 in both halves"; return 2; }
-  zs=$(fin_size "$src"); zd=$(fin_size "$dst")
-  [ -n "$zs" ] && [ "$zs" -gt 0 ] && [ "$zs" = "$zd" ] || { FWHY="$1 sizes $zs/$zd"; return 2; }
-  t=0; fw=changed
-  while [ $t -lt $FINISH_TRIES ]; do
-    t=$((t + 1))
-    sync; fin_flush "$src" "$dst"
-    h1=$(fin_sha "$src")
-    if [ ${#h1} = 64 ] && timeout $FINISH_TIMEOUT dd if="$src" of="$dst" bs=1048576 2>/dev/null; then
-      sync; fin_flush "$dst" "$src"
-      h2=$(fin_sha "$dst"); h3=$(fin_sha "$src")
-      if [ "$h1" = "$h2" ] && [ "$h1" = "$h3" ]; then
-        say "finish: $1$cur -> $1$other copied and checked, try $t, sha256 $h1"
-        return 0
-      fi
-      fw=changed
-      say "finish: $1 try $t: before $h1, copy $h2, after $h3 (the running half changed or the copy differs)"
-    else
-      fw=write
-      say "finish: $1 try $t: read or write failed"
-    fi
-  done
-  FWHY="$fw $1"
-  return 1
-}
-
-finish() {
-  setprop sys.lumen.ota.finish copying
-  [ -n "$other" ] || fin_bad "no slot suffix"
-  [ "$(getprop sys.lumen.ota)" = pending ] && fin_bad "pending"
-  list=$(getprop ro.lumen.ota.last_copy)
-  [ -n "$list" ] || fin_bad "no last copy"
-  names=
-  for n in $(echo "$list" | tr ',' ' '); do
-    case "$n" in *[!a-z0-9_]*|*_a|*_b) fin_bad "name $n" ;; esac
-    [ ${#n} -le 40 ] || fin_bad "name $n"
-    case "$FINISH_NEVER" in *" $n "*) fin_bad "never $n" ;; esac
-    names="$names $n"
-  done
-  [ -n "$names" ] || fin_bad "no last copy"
-  for n in $names; do
-    FWHY=
-    fin_one "$n" || fin_bad "$FWHY"
-  done
-  setprop sys.lumen.ota.finish ok
-  say "finish: last copy done ($list), $cur -> $other"
-}
-
 case "$1" in
 finish)
+  . "$R/system/etc/lumen/lumen_ota_finish.sh"
   finish
   ;;
 verifier)
@@ -822,6 +347,7 @@ count)
   exit 0
   ;;
 decide)
+  . "$R/system/etc/lumen/lumen_ota_hal.sh"
   # first run of this boot (sys.* props start empty): the only one that acts; a later run (probe request)
   # only reads the HAL again and publishes what it read
   first=; [ -z "$(getprop sys.lumen.ota.hal)" ] && first=1
@@ -882,6 +408,7 @@ decide)
   exit 0
   ;;
 watch)
+  . "$R/system/etc/lumen/lumen_ota_hal.sh"
   if ! load_conf; then say "watch: $CONF: $CONF_WHY (nothing watched)"; exit 0; fi
   t=0; sct=
   while [ $t -lt $DEADLINE ]; do
@@ -911,6 +438,7 @@ watch)
 health|mark)
   [ "$(getprop sys.lumen.ota)" = pending ] || exit 0
   ota_slot || exit 0
+  . "$R/system/etc/lumen/lumen_ota_hal.sh"
   if ! load_conf; then
     say "$1: $CONF: $CONF_WHY"
     unhealthy "gate conf missing or invalid: not checked, not marked"

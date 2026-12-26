@@ -18,7 +18,7 @@ import org.lumen.shell.refuse
 import org.lumen.shell.say
 
 /**
- * What a start leaves to be put right for the apps of Google (`lumen_gapps_addon.sh rights`, behind the start): permissions that Android gives only once for a build, and apps that cannot run
+ * What a start leaves to be put right for the apps of Google (`lumen_gapps_rights.sh`, behind the start): permissions that Android gives only once for a build, and apps that cannot run
  * without the add-on. PackageManager is played here, with the words of Android 14.
  */
 class GappsRightsTest {
@@ -82,9 +82,8 @@ class GappsRightsTest {
         unit.properties.clear()
         unit.properties += mapOf("sys.lumen.gapps" to signal, "ro.lumen.build_id" to build)
         Init(listOf(Rc(Tree.text(rc))), unit.properties) { service ->
-            val (_, script, word) = service.command.split(' ')
-            assertThat(script).isEqualTo("/system/etc/lumen/lumen_gapps_addon.sh")
-            val ended = unit.run(Tree.file("$IMAGE/lumen_gapps_addon.sh"), word, with = mapOf("Z9X_ROOT" to "${unit.root}"))
+            assertThat(service.command).isEqualTo("/system/bin/sh /system/etc/lumen/lumen_gapps_rights.sh")
+            val ended = unit.run(Tree.file("$IMAGE/lumen_gapps_rights.sh"), with = mapOf("Z9X_ROOT" to "${unit.root}"))
             assertThat(ended.said to ended.exit).isEqualTo("" to 0)
         }.set("sys.boot_completed", "1")
         return unit.properties["sys.lumen.gapps_addon.rights"].orEmpty()

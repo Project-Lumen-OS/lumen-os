@@ -478,7 +478,7 @@ class UpdateGateTest {
 
     /** The shell of the projector writes such a text into a file of TMPDIR, and none can be written before /data is there. */
     @Test fun noTextStandsInTheScriptsOfTheFirstSeconds() {
-        for (script in listOf("lumen_ota", "lumen_escape", "lumen_rescue"))
+        for (script in TwoSlots.GATE + listOf("lumen_escape", "lumen_rescue"))
             assertWithMessage(script).that(Tree.text("${TwoSlots.IMAGE}/$script.sh").lines().filter { !it.startsWith("#") && Regex("<<-?\\s*['\"]?[A-Za-z_]").containsMatchIn(it) }).isEmpty()
     }
 

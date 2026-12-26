@@ -1121,6 +1121,56 @@ no lib64 bind
 any bind
 -0:/vendor/etc/*|0:/apex/com.android.vndk.v*/lib/*|0:/apex/com.android.vndk.v*/lib64/*) ;;
 +0:*) ;;
+collect fail ignored
+-    || fail missing "no $name, and the stock slot $cur of this trial run was not read ($STOCK_WHY)"
++    || :
+once per boot gone
+-  [ "$(getprop sys.lumen.blobs)" = ok ] && exit 0
+-
+eye once gone
+-  [ -n "$(getprop sys.lumen.nui)" ] && exit 0   # a second run must not touch a running drawer's fifos
+-
+conf unknown key ok
+-''|\#*) ;; *) cbad=${cbad:-key:$k} ;;
++*) ;;
+conf allow fixed
+-ALLOW=$R/system/etc/lumen/$allown
++ALLOW=$R/system/etc/lumen/blobs_allow.txt
+conf blocks fixed
+-count=$BLOCKS 
++count=64 
+conf maxf fixed
+--size +${MAXF}c
++-size +4194304c
+conf tmpfs fixed
+-size=$TMPFS,nosuid,nodev tmpfs $M
++size=8m,nosuid,nodev tmpfs $M
+conf eye ignored
+-case "$eye" in 0|1) EYE=$eye ;;
++case "$eye" in 0|1) EYE=0 ;;
+conf no apex check
+-case "$APEXK" in zip|flat) ;; *) cbad=${cbad:-stock_apex} ;; esac
+-
+eye line on eye0
+-  if [ $e = 1 ] && [ "$EYE" = 0 ]; then bad=${bad:-option:$p}; continue; fi
+-
+tag ignored
+-*) TAG=$tag ;; esac
++*) ;; esac
+conf model prop ignored
+-mdl=$(getprop "$MODELP")
++mdl=$(getprop ro.boot.xgimi.modelname)
+conf model code ignored
+-  case $mdl in $MODELC) ;;
++  case $mdl in [A-Z]*) ;;
+conf model code unchecked
+-[ -n "$MODELC" ] && [ -z "$_mc" ] || cbad=${cbad:-model_code}
+-
+conf no model prop check
+-case "$MODELP" in [a-z]*[a-z]) case "$MODELP" in *[!a-z0-9._]*) cbad=${cbad:-model_prop} ;; esac ;; *) cbad=${cbad:-model_prop} ;; esac
+-
+
+== release/ota/image/lumen_blobs_stock.sh
 from first only
 -[ "${_fr%%:*}" = "$_ch" ] && { _sc=${_fr#*:}; break; }
 +[ "${_fr%%:*}" = "$_ch" ] && _sc=${_fr#*:}; break
@@ -1174,9 +1224,6 @@ block ext4 journal
 loop ext4 journal
 -    timeout 3 mount -t ext4 -o "$_o,noload" "$1" "$2" 2>/dev/null || timeout 3 mount -t erofs
 +    timeout 3 mount -t ext4 -o "$_o" "$1" "$2" 2>/dev/null || timeout 3 mount -t erofs
-collect fail ignored
--    || fail missing "no $name, and the stock slot $cur of this trial run was not read ($STOCK_WHY)"
-+    || :
 lpdump each call
 -  [ -n "$_lpdone" ] || { _lp=$(timeout 3 lpdump --slot="$_sn" 2>/dev/null); _lpdone=1; }
 +  _lp=$(timeout 3 lpdump --slot="$_sn" 2>/dev/null)
@@ -1192,51 +1239,6 @@ apex always flat
 apex never flat
 -      if [ "$APEXK" = flat ]; then
 +      if false; then
-once per boot gone
--  [ "$(getprop sys.lumen.blobs)" = ok ] && exit 0
--
-eye once gone
--  [ -n "$(getprop sys.lumen.nui)" ] && exit 0   # a second run must not touch a running drawer's fifos
--
-conf unknown key ok
--''|\#*) ;; *) cbad=${cbad:-key:$k} ;;
-+*) ;;
-conf allow fixed
--ALLOW=$R/system/etc/lumen/$allown
-+ALLOW=$R/system/etc/lumen/blobs_allow.txt
-conf blocks fixed
--count=$BLOCKS 
-+count=64 
-conf maxf fixed
---size +${MAXF}c
-+-size +4194304c
-conf tmpfs fixed
--size=$TMPFS,nosuid,nodev tmpfs $M
-+size=8m,nosuid,nodev tmpfs $M
-conf eye ignored
--case "$eye" in 0|1) EYE=$eye ;;
-+case "$eye" in 0|1) EYE=0 ;;
-conf no apex check
--case "$APEXK" in zip|flat) ;; *) cbad=${cbad:-stock_apex} ;; esac
--
-eye line on eye0
--  if [ $e = 1 ] && [ "$EYE" = 0 ]; then bad=${bad:-option:$p}; continue; fi
--
-tag ignored
--*) TAG=$tag ;; esac
-+*) ;; esac
-conf model prop ignored
--mdl=$(getprop "$MODELP")
-+mdl=$(getprop ro.boot.xgimi.modelname)
-conf model code ignored
--  case $mdl in $MODELC) ;;
-+  case $mdl in [A-Z]*) ;;
-conf model code unchecked
--[ -n "$MODELC" ] && [ -z "$_mc" ] || cbad=${cbad:-model_code}
--
-conf no model prop check
--case "$MODELP" in [a-z]*[a-z]) case "$MODELP" in *[!a-z0-9._]*) cbad=${cbad:-model_prop} ;; esac ;; *) cbad=${cbad:-model_prop} ;; esac
--
 
 == vendors/xgimi/lines/hb/image/blobs.conf
 hb conf zip
@@ -1686,16 +1688,6 @@ taken back without knowing the mark
 -      2) nr="cannot read whether slot $cur is marked (boot HAL)" ;;
 -
 
-the switch not read back
--  [ "$HV" = "$1" ] && return 0
--  say "active slot reads $HV after setActiveBootSlot($1)"
--  return 1
-+  return 0
-
-the switch of bootctl not read back
--      say "active slot reads $HV after set-active-boot-slot $1"; return 1
-+      return 0
-
 the restart forgotten
 -  setprop sys.powerctl "reboot,lumen-ota-rollback"
 -
@@ -1747,10 +1739,6 @@ a crash of system_server is healthy
 -    *) [ "$sc" -le 1 ] || {
 +    *) [ "$sc" -le 9 ] || {
 
-the mark not read back
--    1) say "mark accepted, but slot $cur reads back as not marked" ;;
-+    1) return 0 ;;
-
 the verifier marks the update
 -      pending|rollback) say "update_verifier: not run
 +      never) say "update_verifier: not run
@@ -1759,57 +1747,12 @@ no wait before the health
 -  [ "$1" = health ] && sleep $HEALTH_DELAY
 -
 
-# the answers of the boot HAL
-
-yes with something behind it
--    0:1) return 0 ;;
-+    0:1*) return 0 ;;
-
-no without a word
--    70:0) return 1 ;;
-+    70:*) return 1 ;;
-
-no time limit for the HAL
--  say "boot HAL call $hc failed (rc $rc): 
-+  say "boot HAL call $hc failed: 
-
-bootctl never helps
--  [ -x "$BOOTCTL" ] || return 2
--  bc_flag "$2" "$3"
-+  return 2
-
 the count asks the HAL
 -  if gate_off; then setprop sys.lumen.ota none; exit 0; fi
 -  if ota_slot; then
 +  HK=aidl; is_marked 0 >/dev/null 2>&1
 +  if gate_off; then setprop sys.lumen.ota none; exit 0; fi
 +  if ota_slot; then
-
-# ota_gate.conf
-
-a key twice
--    case "$seen" in *" $k "*) CONF_WHY="line $ln: $k given twice"; return 1 ;; esac
--
-
-an unknown key
--      *) CONF_WHY="line $ln: unknown key"; return 1 ;;
-+      *) continue ;;
-
-a number with a zero in front
--  case "$1" in ''|*[!0-9]*|0?*|?????*) return 1 ;; esac
-+  case "$1" in ''|*[!0-9]*|?????*) return 1 ;; esac
-
-a lamp that nobody watches
--    case " $HEALTH " in *" $LAMP "*) ;; *) CONF_WHY="lamp is not in health"; return 1 ;; esac
-+    :
-
-a service with any name
--name_ok() { case "$1" in ''|*[!a-z0-9_.-]*) return 1 ;; esac
-+name_ok() { case "$1" in ''|*[!a-z0-9_.-]*) return 0 ;; esac
-
-a missing key
--    case "$seen" in *" $k "*) ;; *) CONF_WHY="$k missing"; return 1 ;; esac
-+    :
 
 # the files of its own
 
@@ -1837,6 +1780,118 @@ init waits for the delete of the cache
 a cache that stays counts as gone
 -|| { timeout 2 rm -rf "$pc" 2>/dev/null; [ ! -e "$pc" ]; }; then
 +|| true; then
+
+the way back in a trial
+-  [ "$(getprop ro.gsid.image_running)" = 1 ] && exit 0
+-  mkdir
++  mkdir
+
+the gate acts in a trial
+-if [ "$(getprop ro.gsid.image_running)" = 1 ]; then
+-  case
++if false; then
++  case
+
+# Lumen OS Live asks to be written again
+
+any version
+-  printf '%s\n' "$v" | grep -qxE '[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-z]+)*' || next_bad
++  true || next_bad
+
+a version without end
+-  [ ${#v} -le 40 ] || next_bad "version too long"
+-
+
+any model
+-  case "$m" in ''|*[!A-Z0-9,]*) next_bad "models
++  case "$m" in x) next_bad "models
+
+models with spaces
+-$(getprop ro.lumen.models | tr ' ' ',')
++$(getprop ro.lumen.models)
+
+models in small letters
+-*[!A-Z0-9,]*) next_bad "models
++*[!A-Za-z0-9,]*) next_bad "models
+
+a request without models
+-printf 'version=%s\nmodels=%s\n' "$v" "$m"
++printf 'version=%s\n' "$v"
+
+a request that all can read
+-chmod 600 "$t"
++chmod 644 "$t"
+
+an installed system asks
+-[ "$1" = next ] && next_bad not_live
+-
+
+no answer to the updater
+-    setprop sys.lumen.ota.next ok
+-
+
+== release/ota/image/lumen_ota_hal.sh
+
+the switch not read back
+-  [ "$HV" = "$1" ] && return 0
+-  say "active slot reads $HV after setActiveBootSlot($1)"
+-  return 1
++  return 0
+
+the switch of bootctl not read back
+-      say "active slot reads $HV after set-active-boot-slot $1"; return 1
++      return 0
+
+the mark not read back
+-    1) say "mark accepted, but slot $cur reads back as not marked" ;;
++    1) return 0 ;;
+
+# the answers of the boot HAL
+
+yes with something behind it
+-    0:1) return 0 ;;
++    0:1*) return 0 ;;
+
+no without a word
+-    70:0) return 1 ;;
++    70:*) return 1 ;;
+
+no time limit for the HAL
+-  say "boot HAL call $hc failed (rc $rc): 
++  say "boot HAL call $hc failed: 
+
+bootctl never helps
+-  [ -x "$BOOTCTL" ] || return 2
+-  bc_flag "$2" "$3"
++  return 2
+
+# ota_gate.conf
+
+a key twice
+-    case "$seen" in *" $k "*) CONF_WHY="line $ln: $k given twice"; return 1 ;; esac
+-
+
+an unknown key
+-      *) CONF_WHY="line $ln: unknown key"; return 1 ;;
++      *) continue ;;
+
+a number with a zero in front
+-  case "$1" in ''|*[!0-9]*|0?*|?????*) return 1 ;; esac
++  case "$1" in ''|*[!0-9]*|?????*) return 1 ;; esac
+
+a lamp that nobody watches
+-    case " $HEALTH " in *" $LAMP "*) ;; *) CONF_WHY="lamp is not in health"; return 1 ;; esac
++    :
+
+a service with any name
+-name_ok() { case "$1" in ''|*[!a-z0-9_.-]*) return 1 ;; esac
++name_ok() { case "$1" in ''|*[!a-z0-9_.-]*) return 0 ;; esac
+
+a missing key
+-    case "$seen" in *" $k "*) ;; *) CONF_WHY="$k missing"; return 1 ;; esac
++    :
+
+== release/ota/image/lumen_ota_escape.sh
 
 # the first start after an installation
 
@@ -1906,16 +1961,7 @@ a half that has started is restarted
 -    0) say "escape: slot $cur completed a start before (marked successful): it stays as it is"; return ;;
 +    0) ;;
 
-the way back in a trial
--  [ "$(getprop ro.gsid.image_running)" = 1 ] && exit 0
--  mkdir
-+  mkdir
-
-the gate acts in a trial
--if [ "$(getprop ro.gsid.image_running)" = 1 ]; then
--  case
-+if false; then
-+  case
+== release/ota/image/lumen_ota_finish.sh
 
 # the last copy before the switch
 
@@ -1983,44 +2029,6 @@ ok after a failure
 a write error called a change
 -      fw=write
 +      fw=changed
-
-# Lumen OS Live asks to be written again
-
-any version
--  printf '%s\n' "$v" | grep -qxE '[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-z]+)*' || next_bad
-+  true || next_bad
-
-a version without end
--  [ ${#v} -le 40 ] || next_bad "version too long"
--
-
-any model
--  case "$m" in ''|*[!A-Z0-9,]*) next_bad "models
-+  case "$m" in x) next_bad "models
-
-models with spaces
--$(getprop ro.lumen.models | tr ' ' ',')
-+$(getprop ro.lumen.models)
-
-models in small letters
--*[!A-Z0-9,]*) next_bad "models
-+*[!A-Za-z0-9,]*) next_bad "models
-
-a request without models
--printf 'version=%s\nmodels=%s\n' "$v" "$m"
-+printf 'version=%s\n' "$v"
-
-a request that all can read
--chmod 600 "$t"
-+chmod 644 "$t"
-
-an installed system asks
--[ "$1" = next ] && next_bad not_live
--
-
-no answer to the updater
--    setprop sys.lumen.ota.next ok
--
 
 == release/ota/image/lumen_ota.rc
 
@@ -2459,21 +2467,27 @@ rights: not noted that a start had no add-on
 -  if [ -e "$RIGHTS" ]; then rm -f "$RIGHTS"; fi   # PackageManager forgets
 +  : # PackageManager forgets
 
-rights: the Play 6 does not note it
--      rm -f "$RIGHTS"   # the reader
-+      : # the reader
 
-rights: asked at every start
--      elif [ "$was" != "$this" ]; then if give
-+      else if give
 
-rights: a failure counts as done
--  case "$did" in given:*)
-+  case "$did" in given:*|failed)
 
-rights: Google of the image asked too
--  case "$word" in ''|builtin) exit 0 ;; esac
-+
+
+repair: no fail marker
+-    echo "fail $cur $bid $why" 2>/dev/null > "$FIX"
+-
+
+repair: at every start
+-mnt || { sbfix && mnt; } ||
++{ sbfix; mnt; } ||
+
+repair: not said in the ok line
+-glog "ok: $n files ($fs${REP:+, $REP})"
++glog "ok: $n files ($fs)"
+
+repair: not said in the failure
+-fail bad:mount "$dev${REP:+ ($REP)}"
++fail bad:mount "$dev"
+
+== release/ota/image/lumen_gapps_rights.sh
 
 rights: a no of the user is overruled
 -/USER_SET|USER_FIXED|POLICY_FIXED|SYSTEM_FIXED/
@@ -2532,19 +2546,15 @@ rights: told once only
 -    todo=
 +  for try in 1; do
 +    todo=
-
-repair: no fail marker
--    echo "fail $cur $bid $why" 2>/dev/null > "$FIX"
--
-
-repair: at every start
--mnt || { sbfix && mnt; } ||
-+{ sbfix; mnt; } ||
-
-repair: not said in the ok line
--glog "ok: $n files ($fs${REP:+, $REP})"
-+glog "ok: $n files ($fs)"
-
-repair: not said in the failure
--fail bad:mount "$dev${REP:+ ($REP)}"
-+fail bad:mount "$dev"
+rights: the Play 6 does not note it
+-    rm -f "$RIGHTS"   # the reader
++    : # the reader
+rights: asked at every start
+-    elif [ "$was" != "$this" ]; then if give
++    else if give
+rights: a failure counts as done
+-case "$did" in given:*)
++case "$did" in given:*|failed)
+rights: Google of the image asked too
+-case "$word" in ''|builtin) exit 0 ;; esac
++

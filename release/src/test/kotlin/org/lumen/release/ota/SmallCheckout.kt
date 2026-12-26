@@ -142,7 +142,7 @@ internal class MadeImage(private val dir: Path, private val checkout: SmallCheck
             properties += mapOf("ro.lumen.ota.gate" to "1", "ro.product.ab_ota_partitions" to (about["ota", "ab_ota_partitions"]?.replace(' ', ',') ?: about.image("word.AB_OTA")!!))
             if (facts != null) properties += mapOf("ro.lumen.ota.device" to facts.wire, "ro.lumen.ota.manifest_url" to "https://github.com/Project-Lumen-OS/lumen-os/releases/download/${facts.channelTag}/${facts.stable.file}")
             files += mapOf("system/etc/security/otacerts.zip" to zip("ota.x509.pem" to Keys.updates.pem, "ota_next.x509.pem" to Keys.updatesNext.pem), "system/etc/lumen/ota_gate.conf" to treeFile("vendors/xgimi/platforms/mt9681/image/ota_gate.conf"))
-            for ((place, name) in listOf("init" to "lumen_ota.rc", "lumen" to "lumen_ota.sh", "init" to "lumen_escape.rc", "lumen" to "lumen_escape.sh")) files["system/etc/$place/$name"] = treeFile("release/ota/image/$name")
+            for ((place, name) in listOf("init" to "lumen_ota.rc", "lumen" to "lumen_ota.sh", "lumen" to "lumen_ota_hal.sh", "lumen" to "lumen_ota_escape.sh", "lumen" to "lumen_ota_finish.sh", "init" to "lumen_escape.rc", "lumen" to "lumen_escape.sh")) files["system/etc/$place/$name"] = treeFile("release/ota/image/$name")
             files["system/etc/lumen/blobs_allow.txt"] = "set=neutral-a\n".toByteArray()
         }
         for (path in files.keys.filter { it.endsWith(".apk") && it != VIEWER }) receipt += listOf("signed-file", path, "a".repeat(64), "")

@@ -9,6 +9,7 @@ line). Nothing here touches boot, vbmeta, vendor or any XGIMI partition, but for
 | Source (`release/ota/image/`) | Image path | Why |
 |---|---|---|
 | `lumen_ota.rc`, `lumen_ota.sh` | `system/etc/init/lumen_ota.rc`, `system/etc/lumen/lumen_ota.sh` | the boot gate: takes an update back that does not start, tells the updater what it sees, and is the way out of a start that never completes |
+| `lumen_ota_hal.sh`, `lumen_ota_escape.sh`, `lumen_ota_finish.sh` | `system/etc/lumen/` | the parts of the gate that it reads when it needs them: the boot HAL and the settings of the model, the way out of a start that never completes, the last copy of an update |
 | the model's `ota_gate.conf` | `system/etc/lumen/ota_gate.conf` | what differs between the models: the way to the boot HAL, the services that must run, the limits, the last step |
 | `lumen_escape.rc`, `lumen_escape.sh` | `system/etc/init/lumen_escape.rc`, `system/etc/lumen/lumen_escape.sh` | the watch over a start that never completes |
 | `lumen_update_verifier.rc` | `system/etc/init/update_verifier.rc` | **replaces** the base member (same service name; stock behaviour on normal boots) |
@@ -43,6 +44,7 @@ codecs start). The table is the one of the Z9X. Every other model has the same r
 | Source | Image path | Mode | Label |
 |---|---|---|---|
 | `lumen_blobs.sh` | `system/etc/lumen/lumen_blobs.sh` | 0755 | system_file |
+| `lumen_blobs_stock.sh` | `system/etc/lumen/lumen_blobs_stock.sh`, read in a trial alone | 0755 | system_file |
 | `lumen_blobs.rc` | `system/etc/init/lumen_blobs.rc` | 0644 | system_file |
 | `blobs_allow.txt` | `system/etc/lumen/blobs_allow.txt` | 0644 | system_file |
 | `lumen_compat.rc` | `system/etc/init/xgimi_compat.rc` (**replaces** the base member) | 0644 | system_file |
@@ -81,6 +83,7 @@ same checks; `sys.lumen.gapps_addon.fs` says which.
 | Source | Image path | Mode | Label |
 |---|---|---|---|
 | `lumen_gapps_addon.sh` | `system/etc/lumen/lumen_gapps_addon.sh` | 0755 | system_file |
+| `lumen_gapps_rights.sh` | `system/etc/lumen/lumen_gapps_rights.sh` | 0755 | system_file |
 | `lumen_gapps_addon.rc` | `system/etc/init/lumen_gapps_addon.rc` | 0644 | system_file |
 | `gapps_allow.txt` | `system/etc/lumen/gapps_allow.txt` | 0644 | system_file |
 | `lumen-gapps-addon-sysconfig.xml` | `system/etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml` (dirs `gapps`, `gapps/sysconfig` 0755) | 0644 | system_file |
@@ -123,7 +126,7 @@ broken.hex into fixed.hex; the Lumen OS Live writer's own host test holds both t
 Bounded: no step begins once 4 s are over (`bad:slow`), and a try to mount or the listing ends after 2 s, so init waits
 6 s at most (the PWM watchdog margin is ~7 s). A slow start is not kept, the next one tries again. The Z9X HB took
 1.9 to 2.15 s with a process for each file, and the limit was 2 s: that is why the listing is one process now.
-Behind the start the service `lumen_gapps_rights` (the same script with `rights`, on the Play 6 too) puts right what is left:
+Behind the start the service `lumen_gapps_rights` (`lumen_gapps_rights.sh`, on the Play 6 too) puts right what is left:
 Android gives the add-on's `default-permissions` only at the first start with a new `ro.build.fingerprint`, so apps that were
 away in that start, or in any later one, are without them; the script gives what nobody has decided, once for each build and
 after each start without the add-on (`/data/lumen/gapps_rights`). In a start without it, Google Play services and the remote

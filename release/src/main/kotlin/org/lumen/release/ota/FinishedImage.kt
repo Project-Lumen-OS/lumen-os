@@ -185,6 +185,7 @@ class FinishedCheck internal constructor(private val root: Path, private val mod
             }
             val script = tree.text(GATE)
             if (script == null) add("gate: no /$GATE") else if (!has(script, "mark-boot-successful|mark_ok") || "reboot,lumen-ota-rollback" !in script) add("gate: /$GATE does not keep a good start or does not go back from a bad one")
+            for (part in parts.findAll(script.orEmpty()).map { it.groupValues[1] }.distinct()) if (tree.text(part) == null) add("gate: no /$part, which /$GATE reads")
             // the first start after an installation for good has no other way back
             if (!has(inits[ESCAPE_RC], "^on post-fs-data\\n(?:[ \\t]+.*\\n)*?[ \\t]+start lumen_escape$") || tree.text(ESCAPE) == null) add("gate: nobody watches a start that never completes: no /$ESCAPE_RC that starts /$ESCAPE")
             if (Regex("^last=(?:fastbootd|restart)$", RegexOption.MULTILINE).findAll(tree.text(GATE_CONF).orEmpty()).count() != 1) add("gate: /$GATE_CONF does not say what ends a start that never completes (last=)")
@@ -240,6 +241,7 @@ class FinishedCheck internal constructor(private val root: Path, private val mod
         const val OTACERTS = "system/etc/security/otacerts.zip"
         const val GATE_RC = "system/etc/init/lumen_ota.rc"
         const val GATE = "system/etc/lumen/lumen_ota.sh"
+        val parts = Regex("(?m)^\\s*\\. \"\\\$R/(system/etc/[^\"]+)\"")
         const val GATE_CONF = "system/etc/lumen/ota_gate.conf"
         const val ESCAPE_RC = "system/etc/init/lumen_escape.rc"
         const val ESCAPE = "system/etc/lumen/lumen_escape.sh"

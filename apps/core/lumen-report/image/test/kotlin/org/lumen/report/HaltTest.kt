@@ -15,12 +15,12 @@ import org.lumen.shell.refuse
 import org.lumen.shell.say
 
 /**
- * The power goes off, and init cannot unmount /data because somebody still uses it: 12 s in place of 4. `lumen_report.sh halt` says who that is, in the part of the log that outlives
+ * The power goes off, and init cannot unmount /data because somebody still uses it: 12 s in place of 4. `lumen_halt.sh` says who that is, in the part of the log that outlives
  * the restart, and ends it, as init itself does some seconds later.
  */
 class HaltTest {
     @AutoClose private val unit = Projector()
-    private val script = Tree.file("apps/core/lumen-report/image/lumen_report.sh")
+    private val script = Tree.file("apps/core/lumen-report/image/lumen_halt.sh")
     private val holders = mutableListOf<Process>()
     private var vold = 0.4   // seconds until init has ended it
     private val from = unit.clock
@@ -47,7 +47,7 @@ class HaltTest {
     }
 
     private fun halt(): List<String> = try {
-        assertThat(unit.run(script, "halt", with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}")).exit).isEqualTo(0)
+        assertThat(unit.run(script, with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}")).exit).isEqualTo(0)
         unit.calls("log").onEach { assertThat(it).startsWith("-p w -t lumen-halt ") }.map { it.removePrefix("-p w -t lumen-halt ") }
     } finally {
         holders.forEach { it.destroyForcibly() }
@@ -113,7 +113,7 @@ class HaltTest {
 
     @Test fun initStartsItWhenThePowerGoesOffAndLeavesItToTheEnd() {
         val service = Rc(Tree.text("apps/core/lumen-report/image/lumen_report.rc")).services.getValue("lumen_halt")
-        assertThat(service.command).isEqualTo("/system/bin/sh /system/etc/lumen/lumen_report.sh halt")
+        assertThat(service.command).isEqualTo("/system/bin/sh /system/etc/lumen/lumen_halt.sh")
         assertThat(service.options).containsAtLeast("shutdown critical", "oneshot", "disabled", "user root", "seclabel u:r:su:s0")
     }
 

@@ -130,7 +130,7 @@ internal class ImageHelpers(private val trees: List<AppTree>, private val model:
     }
 
     private companion object {
-        const val LOGS = "apps/core/lumen-report/image/lumen_report.sh"
+        const val LOGS = "apps/core/lumen-report/image/lumen_scrub.sh"
         val RECEIVER = Capability.HDMI_RECEIVER.reader
         const val ITEMS = "assets/lumen_signal/items.tsv"
         const val OWN = "assets/lumen_signal/model.tsv"

@@ -11,7 +11,7 @@ import org.lumen.models.Verdict
  * The build proves that a plan is what its recipe gives, and asks the finished image many things. These are about what a plan forgets.
  *
  * 1. A path below /system/etc that an init file of the plan names is made by the plan. An image without /system/etc/empty_dir once started and went back to the other half of the
- *    storage after 45 seconds, because a bind mount failed.
+ *    storage after 45 seconds, because a bind mount failed. So is a part that a script of the plan reads (`. "$R/system/etc/lumen/lumen_ota_hal.sh"`).
  * 2. An image has what every image has, the rows of the parts [COMMON], whichever recipe it follows.
  * 3. One that Lumen OS Live can install for good can also get the Google services and has the net under its first start: the watch over a start that never completes, and the
  *    gate with its data that takes the projector back.
@@ -33,7 +33,7 @@ internal class ImageRules(private val files: RuleFiles) {
             // Behind a condition about a property the image decides.
             InitFile(source, files.need(source)).sections.filterNot { it.head.startsWith("on ") && "property:" in it.head }.flatMap { listOf(it.head) + it.lines }.flatMap { line -> named.findAll(line).map { it.groupValues[1].trimEnd('/') } }
                 .filter { path -> path !in made && made.none { it.startsWith("$path/") } }.map { "$source names /system/$it, and no row of the plan makes it" }
-        }
+        } + plan.files.values.filter { it.endsWith(".sh") }.flatMap { source -> part.findAll(files.text(source).orEmpty()).map { it.groupValues[1] }.filter { it !in made }.map { "$source reads /system/$it, and no row of the plan makes it" } }
     }
 
     private fun everywhere(plan: PlanFile): List<String> = plan.rows.map { it.first }.toSet().let { own -> common.map { row -> row.map { it.replace("{codename}", plan.model) } }.filter { it !in own } }.map { "the plan has no row \"${it.joinToString(" ")}\", which every image has" }
@@ -90,6 +90,7 @@ internal class ImageRules(private val files: RuleFiles) {
         val net = listOf("etc/init/lumen_escape.rc", "etc/lumen/lumen_escape.sh", "etc/init/lumen_ota.rc", "etc/lumen/lumen_ota.sh", "etc/lumen/ota_gate.conf")
         val makers = setOf("file", "empty", "directory", "link", "edit", "present")
         val named = Regex("/system/(etc/[^\\s;]+)")
+        val part = Regex("(?m)^\\s*\\. \"[^\"/]*/system/(etc/[^\"]+)\"")
         val update = Regex("(^|/)(lumen_ota[^/]*|ota_gate\\.conf|otacerts\\.zip|bootctl|lumen_dsu_install[^/]*|LumenUpdater|LumenDsuInstall)(/|$)")
         val framework = Regex("(^|/)framework/oat(/|$)")
     }

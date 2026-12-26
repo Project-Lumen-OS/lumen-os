@@ -9,6 +9,7 @@ import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
 import java.util.zip.GZIPInputStream
 import java.util.zip.GZIPOutputStream
+import kotlin.io.path.copyTo
 import kotlin.io.path.exists
 import kotlin.io.path.inputStream
 import kotlin.io.path.outputStream
@@ -25,12 +26,12 @@ import org.lumen.shell.done
 import org.lumen.shell.say
 
 /**
- * A projector froze or lost its power, and the next report has to say what was before: `lumen_report.sh keep` writes the log of this start and of the five before it, clean, within
+ * A projector froze or lost its power, and the next report has to say what was before: `lumen_logkeep.sh` writes the log of this start and of the five before it, clean, within
  * a part of the free space, and a flood of one part of the vendor pushes nothing out.
  */
 class KeptLogTest {
     @AutoClose private val unit = Projector()
-    private val script = Tree.file("apps/core/lumen-report/image/lumen_report.sh")
+    private val script = Tree.file("apps/core/lumen-report/image/lumen_logkeep.sh")
     private var free = 20971520
     /** logcat goes on until somebody closes this pipe, as the log does while a projector runs. */
     private val logcat = pipe("logcat")
@@ -39,6 +40,7 @@ class KeptLogTest {
     private lateinit var says: FileOutputStream
 
     init {
+        Tree.file("apps/core/lumen-report/image/lumen_scrub.sh").copyTo(unit.write("/system/etc/lumen/lumen_scrub.sh", ""), overwrite = true)
         for (folder in listOf("/data/misc", "/dev", "/sys/fs/pstore")) unit.folder(folder)
         unit.write("/proc/uptime", "120.50 100.00\n")
         memory(3906000)
@@ -61,7 +63,7 @@ class KeptLogTest {
     }
 
     private fun goesOn(vararg lines: String, with: Map<String, String> = emptyMap()) {
-        keeper = unit.start(script, "keep", with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}", "LUMEN_LOGKEEP_SYNC_S" to "1", "LUMEN_LOGKEEP_HOUSE_S" to "1", "LUMEN_LOGKEEP_SNAP_FIRST_S" to "1",
+        keeper = unit.start(script, with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}", "LUMEN_LOGKEEP_SYNC_S" to "1", "LUMEN_LOGKEEP_HOUSE_S" to "1", "LUMEN_LOGKEEP_SNAP_FIRST_S" to "1",
             "LUMEN_LOGKEEP_CHUNK" to "65536", "LUMEN_LOGKEEP_CHUNK_SMALL" to "16384") + with)
         says = FileOutputStream(logcat.toFile())
         if (lines.isNotEmpty()) {
@@ -312,7 +314,7 @@ class KeptLogTest {
             done
         }
         unit.properties["sys.lumen.report.req"] = "tok-1"
-        unit.start(script, with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}")).ended()
+        unit.start(Tree.file("apps/core/lumen-report/image/lumen_report.sh"), with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}")).ended()
         assertThat(unit.properties["sys.lumen.report.done"]).isEqualTo("tok-1 ok")
         assertThat(given).contains("b000001.log.000000.txt.gz ${packed.readBytes().size}")
         assertThat(given.map { it.substringBefore(' ') }).containsAtLeast("b000001.info.txt", "budget.txt")
@@ -323,7 +325,7 @@ class KeptLogTest {
 
     @Test fun whoeverTurnsItOffKeepsNothing() {
         unit.properties["persist.lumen.logkeep"] = "off"
-        unit.start(script, "keep", with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}"))
+        unit.start(script, with = mapOf("LUMEN_REPORT_ROOT" to "${unit.root}"))
         unit.pass(100_000.0)
         assertThat(unit.has(KEPT)).isFalse()
     }
@@ -391,7 +393,7 @@ class KeptLogTest {
         val rc = Rc(Tree.text("apps/core/lumen-report/image/lumen_report.rc"))
         assertThat(rc.at("post-fs-data")).containsExactly("mkdir /data/misc/lumen_logs 0711 root root", "start lumen_logkeep").inOrder()
         val service = rc.services.getValue("lumen_logkeep")
-        assertThat(service.command).isEqualTo("/system/bin/sh /system/etc/lumen/lumen_report.sh keep")
+        assertThat(service.command).isEqualTo("/system/bin/sh /system/etc/lumen/lumen_logkeep.sh")
         assertThat(service.options).containsAtLeast("user root", "seclabel u:r:su:s0")
         assertThat(service.options).doesNotContain("oneshot")   // init starts it again
         assertThat(service.options.filter { it.startsWith("oom_score") }).containsExactly("oom_score_adjust 800")

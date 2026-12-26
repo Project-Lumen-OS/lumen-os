@@ -60,6 +60,7 @@ class LastCopyTest {
         }
         for (half in listOf("a", "b")) unit.write("$BLOCK/xgimiconfig_$half", Random.nextBytes(SIZE))
         unit.folder("/metadata/lumen_ota")
+        TwoSlots.layGate(unit)
     }
 
     private fun part(name: String) = unit.file("$BLOCK/$name")
