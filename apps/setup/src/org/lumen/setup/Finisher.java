@@ -2,135 +2,129 @@
 package org.lumen.setup;
 
 import android.Manifest;
-import android.content.ComponentName;
-import android.content.ContentResolver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.os.Bundle;
-import android.provider.Settings;
+import android.os.SystemClock;
+
+import org.lumen.system.FirstSetup;
+import org.lumen.system.HomeApp;
+import org.lumen.system.SetupWizard;
+
+import java.util.function.Supplier;
 
 /**
- * The end state of setup. Every step is idempotent and logged
- * ("finish step=<n> ok"); state=finishing is written first so a crash or power cut re-runs the finish
- * headless at the next HOME start instead of showing the UI again.
- *
- * Steps 1-6 run on a worker thread ({@link #runBackground}); 7-8 (disable our activity, start HOME,
- * leave) run on the main thread in SetupActivity.
+ * The end of the setup, step by step ("finish home screen: DONE" in the log). What the setup promises comes first and is read back: the home
+ * screen that the user chose, then the flags that say that the setup is over. While one of them is missing the wizard stays on, and the
+ * user is asked ({@link Missing}). "finishing" is written before all of it and "done" after it, so a power cut in between runs it again at
+ * the next start, and every step may run twice.
  */
 public final class Finisher {
-    /** Full finish after the UI (or a headless re-run of an interrupted finish). */
-    public static final int FULL = 0;
-    /** Upgrade over existing data, flags already 1: launcher step only, then steps 2, 6-8. */
-    public static final int LAUNCHER_ONLY = 1;
-    /** Flags 1 and launcher applied: steps 6-8 only. */
-    public static final int TAIL = 2;
+    /** What became of a step. */
+    private enum Did { DONE, NOT_NEEDED, FAILED }
 
-    private static final String ACTION_TV_SETTINGS_POST_SETUP =
-            "com.google.android.tungsten.setupwraith.TV_SETTINGS_POST_SETUP";
-    private static final String ACTION_SETUP_WIZARD_FINISHED =
-            "com.google.android.setupwizard.SETUP_WIZARD_FINISHED";
+    /** What the setup could not do. */
+    public enum Missing { NOTHING, HOME_SCREEN, END }
+
+    private static final String ACTION_TV_SETTINGS_POST_SETUP = "com.google.android.tungsten.setupwraith.TV_SETTINGS_POST_SETUP";
+    private static final String ACTION_SETUP_WIZARD_FINISHED = "com.google.android.setupwizard.SETUP_WIZARD_FINISHED";
+    /** The projector app comes back within seconds when it is just being restarted. */
+    private static final int HOME_TRIES = 3;
+    private static final long HOME_AGAIN_MS = 1_500;
 
     private Finisher() {}
 
-    /** Steps 1-6. Worker thread only (the bridge call can take seconds). */
-    public static void runBackground(Context c, SetupState st, int mode, String reason) {
-        long t0 = android.os.SystemClock.elapsedRealtime();
-        L.i("finish begin mode=" + mode + (reason != null ? " reason=" + reason : ""));
-        // 1. persist state=finishing (FULL only; LAUNCHER_ONLY keeps the flags-1 re-entry rule)
-        if (mode == FULL) {
-            st.setState(SetupState.STATE_FINISHING);
-            L.i("finish step=1 ok");
+    /**
+     * Worker thread only (the projector app can take seconds). {@code withoutHome}: the user goes on although the home screen could not be
+     * switched; the choice is written down, and the projector app follows it at the next start.
+     */
+    public static Missing run(Context c, SetupState st, boolean withoutHome) {
+        long t0 = SystemClock.elapsedRealtime();
+        // over already (an update of a projector in use): the home screen is all that is asked, and nobody is told of an end
+        boolean ends = SetupState.STATE_FINISHING.equals(st.state()) || !FirstSetup.done(c);
+        if (ends) st.setState(SetupState.STATE_FINISHING);
+        if (step("home screen", () -> homeScreen(c, st)) == Did.FAILED) {
+            if (!withoutHome) return Missing.HOME_SCREEN;
+            step("home screen, written down", () -> writeDown(c, st));
         }
-        // 2. launcher through LumenProjector LauncherSwitcher (C1: no local copy of the switch)
-        if (mode == FULL || mode == LAUNCHER_ONLY) {
-            applyLauncher(c, st);
-        }
-        // 3. the setup flags (KeyReceiver, PhoneWindowManager HOME, our other apps gate on them)
-        if (mode == FULL) {
-            ContentResolver cr = c.getContentResolver();
-            boolean ok = Settings.Global.putInt(cr, Settings.Global.DEVICE_PROVISIONED, 1)
-                    & Settings.Secure.putInt(cr, Settings.Secure.USER_SETUP_COMPLETE, 1)
-                    & Settings.Secure.putInt(cr, Settings.Secure.TV_USER_SETUP_COMPLETE, 1);
-            L.i("finish step=3 " + (ok ? "ok" : "partial"));
-            // 4. what SetupWraith's performFinishingTasks broadcasts (not copied: screensaver_* and
-            //    stay_on_while_plugged_in, which LumenProjector IdleOwner owns; deferred job, PAI, Edu)
-            broadcasts(c);
-            L.i("finish step=4 ok");
-        }
-        // 6. belt and braces: SetupWraith's own wizard stays off (sysconfig component-override too)
-        try {
-            if (Sys.installed(c, Sys.PKG_SETUPWRAITH)) {
-                c.getPackageManager().setComponentEnabledSetting(Sys.SETUPWRAITH_MAIN,
-                        PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
-            }
-            L.i("finish step=6 ok");
-        } catch (Throwable t) {
-            L.w("finish step=6 failed", t);
-        }
+        if (step("end", () -> SetupWizard.end(c) ? Did.DONE : Did.FAILED) == Did.FAILED) return Missing.END;
+        // the setup is over: what follows tidies up and promises nothing, a failure is only in the log
+        step("Google's wizard off", () -> googlesWizardOff(c));
+        step("told", () -> ends ? tell(c) : Did.NOT_NEEDED);
         st.setState(SetupState.STATE_DONE);
-        L.i("finish background done ms=" + (android.os.SystemClock.elapsedRealtime() - t0));
+        step("off", () -> SetupWizard.off(c) ? Did.DONE : Did.FAILED);
+        L.i("finish over ms=" + (SystemClock.elapsedRealtime() - t0));
+        return Missing.NOTHING;
     }
 
-    private static void applyLauncher(Context c, SetupState st) {
-        String choice = st.launcher();
-        if (choice == null) choice = Sys.defaultLauncher(c);
-        if (choice == null) {
-            L.w("finish step=2 skipped: no launcher installed");
-            st.setLauncherApplied(true);
-            return;
-        }
-        Bundle r = Bridge.setLauncherSync(c, choice);
-        if (!Bridge.ok(r)) {
-            // one retry: LumenProjector may be restarting (persistent app, comes back in seconds)
-            try {
-                Thread.sleep(1500);
-            } catch (InterruptedException ignored) {
-            }
-            r = Bridge.setLauncherSync(c, choice);
-        }
-        if (Bridge.ok(r)) {
-            st.setLauncherApplied(true);
-            L.i("finish step=2 ok target=" + choice + " holder=" + r.getString("holder", "?"));
-        } else {
-            // Record the choice so LauncherSwitcher.ensure() applies it at the next boot (it runs once
-            // setup is complete, C2). HOME still resolves meanwhile: Lumen Home (prio 3) or tvlauncher.
-            try {
-                Settings.Secure.putString(c.getContentResolver(), Sys.KEY_LAUNCHER, choice);
-            } catch (Throwable t) {
-                L.w("z9x_launcher write", t);
-            }
-            L.w("finish step=2 bridge failed err=" + Bridge.err(r) + "; recorded z9x_launcher=" + choice);
-        }
-    }
-
-    private static void broadcasts(Context c) {
+    private static Did step(String what, Supplier<Did> step) {
+        Did did;
         try {
-            if (Sys.installed(c, Sys.PKG_TVSETTINGS)) {
-                Intent i = new Intent(ACTION_TV_SETTINGS_POST_SETUP).setPackage(Sys.PKG_TVSETTINGS);
-                c.sendBroadcast(i, Manifest.permission.WRITE_SECURE_SETTINGS);
-            }
-            if (Sys.installed(c, Sys.PKG_GMS)) {
-                c.sendBroadcast(new Intent(ACTION_SETUP_WIZARD_FINISHED).setPackage(Sys.PKG_GMS));
-            }
-        } catch (Throwable t) {
-            L.w("finish step=4 broadcast", t);
+            did = step.get();
+        } catch (RuntimeException e) {
+            L.w("finish " + what, e);
+            did = Did.FAILED;
         }
+        L.i("finish " + what + ": " + did);
+        return did;
     }
 
-    /** Step 7a: our HOME activity off for good (0 RAM, never started again). Main or worker thread. */
-    public static void disableSelf(Context c) {
+    /** The one to switch to, null when there is nothing to do: it was switched before, or there is no home screen at all. */
+    private static HomeApp wanted(Context c, SetupState st) {
+        if (st.launcherApplied() || SetupState.STATE_DONE.equals(st.state())) return null;
+        HomeApp choice = st.launcher();
+        return choice != null ? choice : HomeApp.first(c);
+    }
+
+    /** The projector app switches it and says which home screen Android has then. */
+    private static Did homeScreen(Context c, SetupState st) {
+        HomeApp h = wanted(c, st);
+        if (h == null) return Did.NOT_NEEDED;
+        for (int i = 1; i <= HOME_TRIES; i++) {
+            Bundle r = Bridge.setLauncherSync(c, h);
+            if (Bridge.ok(r) && h.pkg.equals(r.getString("holder"))) {
+                st.setLauncherApplied(true);
+                return Did.DONE;
+            }
+            L.w("home screen " + h.id + ", try " + i + ": " + (Bridge.ok(r) ? "the holder is " + r.getString("holder") : Bridge.err(r)));
+            if (i < HOME_TRIES) SystemClock.sleep(HOME_AGAIN_MS);
+        }
+        return Did.FAILED;
+    }
+
+    private static Did writeDown(Context c, SetupState st) {
+        HomeApp h = wanted(c, st);
+        HomeApp.choose(c, h);
+        return HomeApp.chosen(c) == h ? Did.DONE : Did.FAILED;
+    }
+
+    /** It ends by itself once the flags are written, and the image has it off too. */
+    private static Did googlesWizardOff(Context c) {
+        PackageManager pm = c.getPackageManager();
         try {
-            c.getPackageManager().setComponentEnabledSetting(new ComponentName(c, SetupActivity.class),
-                    PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
-            L.i("finish step=7 ok");
-        } catch (Throwable t) {
-            L.w("finish step=7 failed", t);
+            pm.getActivityInfo(Sys.SETUPWRAITH_MAIN, PackageManager.MATCH_DISABLED_COMPONENTS);
+        } catch (PackageManager.NameNotFoundException e) {
+            return Did.NOT_NEEDED;
         }
+        pm.setComponentEnabledSetting(Sys.SETUPWRAITH_MAIN, PackageManager.COMPONENT_ENABLED_STATE_DISABLED, PackageManager.DONT_KILL_APP);
+        return pm.getComponentEnabledSetting(Sys.SETUPWRAITH_MAIN) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED ? Did.DONE : Did.FAILED;
     }
 
-    public static Intent homeIntent() {
-        return new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
+    /** What SetupWraith's performFinishingTasks broadcasts (not its screensaver and its stay-awake: IdleOwner of the projector app has them). */
+    private static Did tell(Context c) {
+        if (Sys.installed(c, Sys.PKG_TVSETTINGS)) {
+            c.sendBroadcast(new Intent(ACTION_TV_SETTINGS_POST_SETUP).setPackage(Sys.PKG_TVSETTINGS), Manifest.permission.WRITE_SECURE_SETTINGS);
+        }
+        if (Sys.installed(c, Sys.PKG_GMS)) c.sendBroadcast(new Intent(ACTION_SETUP_WIZARD_FINISHED).setPackage(Sys.PKG_GMS));
+        return Did.DONE;
+    }
+
+    /** The way out. While the wizard is on, HOME would lead back to it, so the home screen is named. */
+    public static Intent homeIntent(Context c, SetupState st) {
+        Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        HomeApp h = st.launcher() != null ? st.launcher() : HomeApp.first(c);
+        return h == null || !SetupWizard.on(c) ? home : home.setPackage(h.pkg);
     }
 }

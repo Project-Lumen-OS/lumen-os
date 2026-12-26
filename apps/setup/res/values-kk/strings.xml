@@ -92,6 +92,9 @@
     <string name="skip_setup_title">Баптауды өткізіп жіберу керек пе?</string>
     <string name="skip_setup_text">Проектор әдепкі параметрлермен іске қосылады. Барлығын кейін параметрлерде өзгертуге болады.</string>
     <string name="skip_setup_confirm">Өткізіп жіберу</string>
+    <string name="finish_failed_title">Баптау аяқталған жоқ</string>
+    <string name="finish_failed_home">Проектор таңдалған басты экранға ауыса алмады. Жалғастырсаңыз, ол келесі іске қосылғанда қайта әрекет етеді.</string>
+    <string name="finish_failed_end">Проектор баптаудың аяқталғанын сақтай алмады. Жалғастырсаңыз, пульттің кейбір түймелері жұмыс істемейді, ал баптау келесі іске қосылғанда қайта ашылады.</string>
     <string name="tz_all">Барлық уақыт белдеулері</string>
     <string name="name_living_room">Қонақ бөлме</string>
     <string name="name_bedroom">Жатын бөлме</string>

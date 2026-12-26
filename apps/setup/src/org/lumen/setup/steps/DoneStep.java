@@ -20,12 +20,12 @@ import org.lumen.setup.L;
 import org.lumen.setup.Langs;
 import org.lumen.setup.R;
 import org.lumen.setup.SetupActivity;
-import org.lumen.setup.SetupState;
 import org.lumen.setup.Sys;
 import org.lumen.setup.net.TimeZones;
 import org.lumen.setup.ui.Field;
 import org.lumen.setup.ui.ScrollBox;
 import org.lumen.setup.ui.Ui;
+import org.lumen.system.HomeApp;
 import org.lumen.ui.page.Ask;
 import org.lumen.ui.page.PaneRow;
 import org.lumen.ui.page.PillButton;
@@ -110,12 +110,11 @@ public class DoneStep extends Step {
         list.addView(mName, rowLp());
         bindName();
 
-        if (Sys.hasLumenHome(host) || Sys.hasClassic(host)) {
-            String l = host.state.launcher();
-            if (l == null) l = Sys.defaultLauncher(host);
+        HomeApp chosen = host.state.launcher() != null ? host.state.launcher() : HomeApp.first(host);
+        if (chosen != null) {
             PaneRow home = Ui.fact(ctx(), s(R.string.done_home),
-                    SetupState.LAUNCHER_CLASSIC.equals(l) ? s(R.string.launcher_classic) : s(R.string.launcher_lumen));
-            if (Sys.hasLumenHome(host) && Sys.hasClassic(host)) {
+                    chosen == HomeApp.CLASSIC ? s(R.string.launcher_classic) : s(R.string.launcher_lumen));
+            if (HomeApp.choice(host)) {
                 home.withMark(Ui.chevron(ctx()));
                 home.setOnClickListener(x -> host.goTo(LauncherStep.ID));
             } else {

@@ -92,6 +92,9 @@
     <string name="skip_setup_title">Пропустить настройку?</string>
     <string name="skip_setup_text">Проектор запустится с настройками по умолчанию. Всё можно изменить позже в настройках.</string>
     <string name="skip_setup_confirm">Пропустить</string>
+    <string name="finish_failed_title">Настройка не завершена</string>
+    <string name="finish_failed_home">Проектор не смог переключиться на выбранный главный экран. Если продолжить, он попробует ещё раз при следующем запуске.</string>
+    <string name="finish_failed_end">Проектор не смог сохранить завершение настройки. Если продолжить, некоторые кнопки пульта не будут работать, а настройка откроется снова при следующем запуске.</string>
     <string name="tz_all">Все часовые пояса</string>
     <string name="name_living_room">Гостиная</string>
     <string name="name_bedroom">Спальня</string>

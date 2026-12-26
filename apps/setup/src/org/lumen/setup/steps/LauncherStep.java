@@ -14,11 +14,10 @@ import org.lumen.icons.StateIcon;
 import org.lumen.setup.L;
 import org.lumen.setup.R;
 import org.lumen.setup.SetupActivity;
-import org.lumen.setup.SetupState;
-import org.lumen.setup.Sys;
 import org.lumen.setup.ui.LauncherPreview;
 import org.lumen.setup.ui.Ring;
 import org.lumen.setup.ui.Ui;
+import org.lumen.system.HomeApp;
 import org.lumen.ui.theme.Theme;
 
 /**
@@ -42,7 +41,7 @@ public class LauncherStep extends Step {
     public String id() { return ID; }
 
     @Override
-    public boolean available() { return Sys.hasLumenHome(host) && Sys.hasClassic(host); }
+    public boolean available() { return HomeApp.choice(host); }
 
     @Override
     public int layout() { return WIDE; }
@@ -62,11 +61,11 @@ public class LauncherStep extends Step {
         v.addView(sub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TITLE_GAP));
         LinearLayout cards = Ui.hbox(ctx());
         cards.setGravity(Gravity.TOP | Gravity.START);
-        boolean classic = SetupState.LAUNCHER_CLASSIC.equals(host.state.launcher());
+        boolean classic = host.state.launcher() == HomeApp.CLASSIC;
         mLumenCard = card(homePreview(), s(R.string.launcher_lumen), s(R.string.launcher_lumen_desc), true,
-                !classic, SetupState.LAUNCHER_LUMEN);
+                !classic, HomeApp.LUMEN);
         mClassicCard = card(new LauncherPreview(ctx()), s(R.string.launcher_classic), s(R.string.launcher_classic_desc),
-                false, classic, SetupState.LAUNCHER_CLASSIC);
+                false, classic, HomeApp.CLASSIC);
         int in = Ui.px(Ring.INSET);
         cards.addView(mLumenCard, new LinearLayout.LayoutParams(Ui.px(CARD_W) + 2 * in, ViewGroup.LayoutParams.WRAP_CONTENT));
         LinearLayout.LayoutParams cl = new LinearLayout.LayoutParams(Ui.px(CARD_W) + 2 * in, ViewGroup.LayoutParams.WRAP_CONTENT);
@@ -91,7 +90,7 @@ public class LauncherStep extends Step {
         return iv;
     }
 
-    private View card(View p, String title, String desc, boolean recommended, boolean chosen, String value) {
+    private View card(View p, String title, String desc, boolean recommended, boolean chosen, HomeApp value) {
         Card c = new Card(ctx());
         c.setOrientation(LinearLayout.VERTICAL);
         c.setFocusable(true);
@@ -141,7 +140,7 @@ public class LauncherStep extends Step {
         c.addView(dd, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_TOP));
         c.setOnClickListener(x -> {
             host.state.setLauncher(value);
-            L.i("launcher choice=" + value);
+            L.i("launcher choice=" + value.id);
             host.next("next");
         });
         return c;
@@ -149,7 +148,7 @@ public class LauncherStep extends Step {
 
     @Override
     public View initialFocus() {
-        return SetupState.LAUNCHER_CLASSIC.equals(host.state.launcher()) ? mClassicCard : mLumenCard;
+        return host.state.launcher() == HomeApp.CLASSIC ? mClassicCard : mLumenCard;
     }
 
     /** A launcher card: scale 1.03 on focus, its preview frame draws the ring (duplicateParentState). */

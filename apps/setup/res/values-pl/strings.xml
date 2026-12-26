@@ -92,6 +92,9 @@
     <string name="skip_setup_title">Pominąć konfigurację?</string>
     <string name="skip_setup_text">Projektor uruchomi się z ustawieniami domyślnymi. Wszystko możesz później zmienić w ustawieniach.</string>
     <string name="skip_setup_confirm">Pomiń</string>
+    <string name="finish_failed_title">Konfiguracja nie została ukończona</string>
+    <string name="finish_failed_home">Projektor nie mógł przełączyć się na wybrany ekran główny. Jeśli przejdziesz dalej, spróbuje ponownie przy następnym uruchomieniu.</string>
+    <string name="finish_failed_end">Projektor nie mógł zapisać zakończenia konfiguracji. Jeśli przejdziesz dalej, niektóre przyciski pilota nie będą działać, a konfiguracja otworzy się ponownie przy następnym uruchomieniu.</string>
     <string name="tz_all">Wszystkie strefy czasowe</string>
     <string name="name_living_room">Salon</string>
     <string name="name_bedroom">Sypialnia</string>

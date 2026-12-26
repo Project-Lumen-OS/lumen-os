@@ -92,6 +92,9 @@
     <string name="skip_setup_title">Прапусціць наладжванне?</string>
     <string name="skip_setup_text">Праектар запусціцца з наладамі па змаўчанні. Усё можна змяніць пазней у наладах.</string>
     <string name="skip_setup_confirm">Прапусціць</string>
+    <string name="finish_failed_title">Наладка не завершана</string>
+    <string name="finish_failed_home">Праектар не змог пераключыцца на выбраны галоўны экран. Калі працягнуць, ён паспрабуе яшчэ раз пры наступным запуску.</string>
+    <string name="finish_failed_end">Праектар не змог захаваць завяршэнне наладкі. Калі працягнуць, некаторыя кнопкі пульта не будуць працаваць, а наладка адкрыецца зноў пры наступным запуску.</string>
     <string name="tz_all">Усе часавыя паясы</string>
     <string name="name_living_room">Гасцёўня</string>
     <string name="name_bedroom">Спальня</string>

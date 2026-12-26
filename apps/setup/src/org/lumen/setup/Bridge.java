@@ -9,6 +9,8 @@ import android.os.Handler;
 import android.os.Looper;
 import android.os.SystemClock;
 
+import org.lumen.system.HomeApp;
+
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.HashSet;
@@ -216,13 +218,10 @@ public final class Bridge {
         return callSync(c, M_SET_DEVICE_NAME, null, e, TIMEOUT_MS);
     }
 
-    /** target = z9x | classic. Reply: ok, holder. */
-    public static Bundle setLauncherSync(Context c, String target) {
-        if (!SetupState.LAUNCHER_LUMEN.equals(target) && !SetupState.LAUNCHER_CLASSIC.equals(target)) {
-            return fail("denied");
-        }
+    /** Reply: ok, and the holder of Android's HOME role; ok without a holder: the projector app is still at it. */
+    public static Bundle setLauncherSync(Context c, HomeApp target) {
         Bundle e = new Bundle();
-        e.putString("target", target);
+        e.putString("target", target.id);
         return callSync(c, M_SET_LAUNCHER, null, e, LAUNCHER_TIMEOUT_MS);
     }
 }

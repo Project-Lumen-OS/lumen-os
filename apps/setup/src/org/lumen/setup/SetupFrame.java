@@ -37,7 +37,7 @@ final class SetupFrame {
     private LinearLayout split, left;
     private TextView title, sub, foot;
     private FrameLayout leftExtra, leftHead, right, full;
-    private Ask ask;
+    private final Ask ask;
     /** The views of the step on screen, null before the first one. */
     private View content;
     private View working;
@@ -49,6 +49,8 @@ final class SetupFrame {
         root = new FrameLayout(a);
         aurora = new AuroraView(a);
         root.addView(aurora, match());
+        ask = new Ask(a, Ui.P);
+        root.addView(ask, match());
     }
 
     /**
@@ -105,8 +107,7 @@ final class SetupFrame {
         lf.setMarginStart(Ui.px(Theme.Space.MARGIN));
         lf.bottomMargin = Ui.px(Theme.Space.TEXT_GAP_SETUP_E);
         root.addView(foot, lf);
-        ask = new Ask(a, Ui.P);
-        root.addView(ask, match());
+        ask.bringToFront();
         return this;
     }
 
@@ -272,9 +273,9 @@ final class SetupFrame {
         ask.hide();
         View before = root.findFocus();
         ViewGroup[] below = {split, full};
-        for (ViewGroup g : below) g.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
+        for (ViewGroup g : below) if (g != null) g.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
         ask.whenClosed(() -> {
-            for (ViewGroup g : below) g.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
+            for (ViewGroup g : below) if (g != null) g.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
             Ask.giveBack(before, () -> {
                 if (content != null) content.requestFocus();
             });
@@ -282,10 +283,10 @@ final class SetupFrame {
         return ask;
     }
 
-    void hideAsk() { if (ask != null) ask.hide(); }
+    void hideAsk() { ask.hide(); }
 
     /** The question card, null while none is asked. */
-    Ask asked() { return ask != null && ask.shown() ? ask : null; }
+    Ask asked() { return ask.shown() ? ask : null; }
 
     /** Spinner + "Getting things ready…" over everything (finish, headless re-runs). */
     void working() {
@@ -304,5 +305,11 @@ final class SetupFrame {
         root.addView(w, match());
         w.animate().alpha(1f).setDuration(Theme.Motion.MS200).start();
         w.requestFocus();
+    }
+
+    /** The cover goes: the end of the setup has a question. */
+    void waiting() {
+        if (working != null) root.removeView(working);
+        working = null;
     }
 }

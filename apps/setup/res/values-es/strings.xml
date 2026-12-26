@@ -92,6 +92,9 @@
     <string name="skip_setup_title">¿Omitir la configuración?</string>
     <string name="skip_setup_text">El proyector se iniciará con los ajustes predeterminados. Puedes cambiarlo todo más tarde en Ajustes.</string>
     <string name="skip_setup_confirm">Omitir</string>
+    <string name="finish_failed_title">La configuración no ha terminado</string>
+    <string name="finish_failed_home">El proyector no ha podido cambiar a la pantalla de inicio elegida. Si continúas, lo intentará de nuevo en el próximo inicio.</string>
+    <string name="finish_failed_end">El proyector no ha podido guardar el final de la configuración. Si continúas, algunos botones del mando no funcionarán y la configuración se abrirá de nuevo en el próximo inicio.</string>
     <string name="tz_all">Todas las zonas horarias</string>
     <string name="name_living_room">Salón</string>
     <string name="name_bedroom">Dormitorio</string>

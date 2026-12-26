@@ -92,6 +92,9 @@
     <string name="skip_setup_title">Ignorer la configuration ?</string>
     <string name="skip_setup_text">Le projecteur démarrera avec les paramètres par défaut. Vous pourrez tout modifier plus tard dans les paramètres.</string>
     <string name="skip_setup_confirm">Ignorer</string>
+    <string name="finish_failed_title">Configuration non terminée</string>
+    <string name="finish_failed_home">Le projecteur n’a pas pu passer à l’écran d’accueil choisi. Si vous continuez, il réessaiera au prochain démarrage.</string>
+    <string name="finish_failed_end">Le projecteur n’a pas pu enregistrer la fin de la configuration. Si vous continuez, certaines touches de la télécommande ne fonctionneront pas et la configuration s’ouvrira de nouveau au prochain démarrage.</string>
     <string name="tz_all">Tous les fuseaux horaires</string>
     <string name="name_living_room">Salon</string>
     <string name="name_bedroom">Chambre</string>

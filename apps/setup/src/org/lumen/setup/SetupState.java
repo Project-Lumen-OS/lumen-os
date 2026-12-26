@@ -4,6 +4,8 @@ package org.lumen.setup;
 import android.content.Context;
 import android.content.SharedPreferences;
 
+import org.lumen.system.HomeApp;
+
 /**
  * Wizard state in device-protected storage (survives a power cut, wiped with /data, so a factory
  * reset or the wipe-on-flash brings the wizard back). Nothing setup-related lives outside /data.
@@ -12,9 +14,6 @@ public final class SetupState {
     public static final String STATE_UI = "ui";
     public static final String STATE_FINISHING = "finishing";
     public static final String STATE_DONE = "done";
-
-    public static final String LAUNCHER_LUMEN = "z9x";
-    public static final String LAUNCHER_CLASSIC = "classic";
 
     private static final String K_STATE = "state";
     private static final String K_STEP = "step";
@@ -45,9 +44,11 @@ public final class SetupState {
 
     public void setStep(String id) { p.edit().putString(K_STEP, id).apply(); }
 
-    public String launcher() { return p.getString(K_LAUNCHER, null); }
+    /** The home screen that the user chose, null while nobody has. */
+    public HomeApp launcher() { return HomeApp.of(p.getString(K_LAUNCHER, null)); }
 
-    public void setLauncher(String l) { p.edit().putString(K_LAUNCHER, l).apply(); }
+    /** A new choice is not switched to yet. */
+    public void setLauncher(HomeApp h) { p.edit().putString(K_LAUNCHER, h.id).remove(K_LAUNCHER_APPLIED).apply(); }
 
     public boolean launcherApplied() { return p.getBoolean(K_LAUNCHER_APPLIED, false); }
 
