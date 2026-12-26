@@ -118,6 +118,7 @@ public final class CoreCalls {
     private final Map<Object, Integer> lives = new ConcurrentHashMap<>();
     private volatile java.util.function.LongSupplier eventSeq = () -> 0L;
     private volatile java.util.concurrent.Executor gone = Runnable::run;
+    private volatile java.util.function.Consumer<Object> heard = client -> { };
     private volatile Supplier<String> unit = () -> "", stock = () -> "";
 
     /**
@@ -189,6 +190,11 @@ public final class CoreCalls {
         } catch (RuntimeException ignored) {
             // the next capability still gets it
         }
+    }
+
+    /** Who hears of each client that has called a capability (CoreSessions.heard: one without a session ends by its silence). */
+    public void heard(java.util.function.Consumer<Object> h) {
+        if (h != null) heard = h;
     }
 
     /** The family's HAL thread for {@link #clientGone} (none given: the caller's thread). */
@@ -312,6 +318,7 @@ public final class CoreCalls {
         } finally {
             // The app was switched off, or died, while this call was at work: the undo may have come before what the call took, and no other one ends that life again.
             if (lives.getOrDefault(who.app(), 0) != client.life) gone.execute(() -> undo(c, client));
+            if (!CoreProtocol.CAP_SESSION.equals(name)) heard.accept(client);
         }
     }
 

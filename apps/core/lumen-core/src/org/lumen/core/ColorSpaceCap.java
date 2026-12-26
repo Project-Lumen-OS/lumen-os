@@ -17,9 +17,11 @@ import org.lumen.moduleapi.CoreProtocol;
  *
  * <p>Rules: (1) a read is at most once per {@link Unit#minMs} (a faster ask gets the last one, marked
  * {@link CoreProtocol#KEY_LIMITED}), because every read costs vendor service time; (2) a write takes only a token of
- * {@link Unit#options} and answers with the value read back, never a guess; (3) nothing is held: the vendor saves a
+ * {@link Unit#options} and answers with the value read back, never a guess; (3) the value is not held: the vendor saves a
  * colour space per input, picture mode and HDR type, so a write is the user's own kind of change and needs no lease,
- * the module remembers the value it replaced and gives it back itself; (4) one read or write at a time.
+ * the module remembers the value it replaced and gives it back itself; (4) one read or write at a time; (5) one module
+ * steers: while one says what its Auto stands for ({@link CoreProtocol#COLORSPACE_AUTO}), a write or a mark of another is
+ * refused {@link CoreProtocol#KEY_BUSY}, or each would take the write of the other for the user's.
  */
 public final class ColorSpaceCap implements CoreCalls.Capability {
     /** What one read of the input on screen found. */
@@ -98,7 +100,7 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
         return t != null && unit.options().contains(t) ? t : null;
     }
 
-    @Override public void clientGone(Object client) {
+    @Override public synchronized void clientGone(Object client) {
         if (client.equals(autoClient)) {
             autoToken = null;
             autoClient = null;
@@ -122,7 +124,7 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
         if (unit.options().isEmpty()) return null;
         switch (verb) {
             case CoreProtocol.COLORSPACE_INFO: return info(args != null && Boolean.TRUE.equals(args.get(CoreProtocol.KEY_ON)));
-            case CoreProtocol.COLORSPACE_SET: return set(args);
+            case CoreProtocol.COLORSPACE_SET: return taken(client) ? refused(CoreProtocol.KEY_BUSY) : set(args);
             case CoreProtocol.COLORSPACE_AUTO: return auto(args, client);
             default: return null;
         }
@@ -133,9 +135,18 @@ public final class ColorSpaceCap implements CoreCalls.Capability {
         Object v = args == null ? null : args.get(CoreProtocol.KEY_VALUE);
         String token = v instanceof String && !((String) v).isEmpty() ? (String) v : null;
         if (token != null && !unit.options().contains(token)) return refused(CoreProtocol.COLORSPACE_NOT_A_VALUE);
-        autoToken = token;
-        autoClient = client;
+        synchronized (this) {
+            if (taken(client)) return refused(CoreProtocol.KEY_BUSY);
+            autoToken = token;
+            autoClient = token == null ? null : client;
+        }
         return Collections.emptyMap();
+    }
+
+    /** Another module than {@code client} steers the colour space now. */
+    private boolean taken(Object client) {
+        Object steers = autoClient;
+        return steers != null && !CoreCalls.sameApp(steers, client);
     }
 
     private Map<String, Object> info(boolean withValue) throws Exception {

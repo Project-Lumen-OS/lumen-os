@@ -16,12 +16,9 @@ import java.nio.charset.StandardCharsets;
 import java.security.SecureRandom;
 import java.util.Collections;
 import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.Map;
 
 import org.lumen.control.utils.LanAddress;
-import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.moduleapi.CorePort;
 import org.lumen.moduleapi.ModuleLink;
 import org.lumen.moduleapi.ModuleService;
 import org.lumen.moduleweb.WebAccess;
@@ -50,12 +47,6 @@ public abstract class WebService extends ModuleService {
     /** The module's /api/ paths, through Lumen Core. */
     protected abstract WebAccess.Api api(ModuleLink link);
 
-    /** The line under the row while the page is served: the code and the address (lumen_web_note). */
-    private String note(String code, String address) {
-        int id = getResources().getIdentifier("lumen_web_note", "string", getPackageName());
-        return id == 0 ? code + ", " + address : getString(id, code, address);
-    }
-
     @Override protected void begin() {
         SharedPreferences p = getSharedPreferences("lumen_web", Context.MODE_PRIVATE);
         pairing = new Pairing(new Pairing.Store() {
@@ -79,12 +70,12 @@ public abstract class WebService extends ModuleService {
         HttpServer s = server;
         server = null;
         if (s != null) s.stop();
-        if (pairing != null && !rowOn(link, row())) pairing.reset();      // the row off forgets every client
-        note(link, row(), null);
+        if (pairing != null && "off".equals(link.row(row()))) pairing.reset();      // the row off forgets every client, a Core that does not answer none
+        link.note(row(), null);
     }
 
     private void showCode() {
-        note(link, row(), note(pairing.pin(), address() + ":" + port()));
+        link.note(row(), text("lumen_web_note", pairing.pin(), address() + ":" + port()));
     }
 
     /** {address, code} of the module's page while it is served, else null (the module's screen shows them). */
@@ -125,25 +116,5 @@ public abstract class WebService extends ModuleService {
         } catch (IOException e) {
             return null;
         }
-    }
-
-    /** The row is on (a Core that does not answer counts as on: forget nothing on a doubt). */
-    static boolean rowOn(CorePort core, String row) {
-        Map<String, Object> a = new LinkedHashMap<>();
-        a.put(CoreProtocol.KEY_ID, row);
-        Map<String, Object> r = core.call(CoreProtocol.CAP_ROWS + CoreProtocol.CAPABILITY_SEPARATOR + "value", a);
-        return !CorePort.ok(r) || !"off".equals(r.get(CoreProtocol.KEY_VALUE));
-    }
-
-    /** The live line under the row (CoreProtocol.noteKey); null gives the row's own summary back. */
-    static void note(CorePort core, String row, String text) {
-        Map<String, Object> a = new LinkedHashMap<>();
-        a.put(CoreProtocol.KEY_KEY, CoreProtocol.noteKey(row));
-        if (text == null) {
-            core.call(CoreProtocol.CAP_SETTINGS + CoreProtocol.CAPABILITY_SEPARATOR + "remove", a);
-            return;
-        }
-        a.put(CoreProtocol.KEY_VALUE, text);
-        core.call(CoreProtocol.CAP_SETTINGS + CoreProtocol.CAPABILITY_SEPARATOR + "put", a);
     }
 }

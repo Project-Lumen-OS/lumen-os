@@ -235,13 +235,12 @@ class ThroughCoreTest {
         assertThat(CoreProjector.rowOn(s)).isTrue()
     }
 
-    @Test fun theLineUnderTheRowIsTheAppsWhileItRuns() {
+    @Test fun theLineUnderTheRowIsOfTheRowOfTheApp() {
         val s = AppStore()
-        CoreProjector.note(s, "Pairing code 123456. Address 192.0.2.9")
-        assertThat(s.settings).containsExactly(CoreProtocol.noteKey(Projector.ROW), "Pairing code 123456. Address 192.0.2.9")
-        CoreProjector.note(s, null)
+        s.note(Projector.ROW, "Pairing code 123456. Address 192.0.2.9")
+        assertThat(s.settings).containsExactly("note.network_control", "Pairing code 123456. Address 192.0.2.9")
+        s.note(Projector.ROW, null)
         assertThat(s.settings).isEmpty()
-        assertThat(CoreProtocol.noteKey(Projector.ROW)).isEqualTo("note.network_control")
     }
 
     @Test fun theAppKeepsThePairingUnderTheNamesTheProjectorAppUsed() {

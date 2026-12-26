@@ -2,7 +2,7 @@
 package org.lumen.scopes;
 
 /**
- * The texts of a scope card, by the name of a string resource of the module (ResWords on a unit; host tests read the
+ * The texts of a scope card, by the name of a string resource of the module (ModuleService.text on a unit; host tests read the
  * English resource file). Arguments follow the resource's format specifiers.
  */
 public interface Words {

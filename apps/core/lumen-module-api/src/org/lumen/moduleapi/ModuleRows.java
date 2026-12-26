@@ -180,6 +180,12 @@ public final class ModuleRows {
             return pkg + "/" + id;
         }
 
+        /** The new value of the row {@code id} of the module {@code pkg} when Core's event {@code name}, {@code value} is about it, else null. */
+        public static String chosen(String pkg, String id, String name, String value) {
+            String row = key(pkg, id) + "=";
+            return CoreProtocol.EV_FEATURE.equals(name) && value != null && value.startsWith(row) ? value.substring(row.length()) : null;
+        }
+
         /** The package of a row key, or null when {@code key} is none. */
         public static String pkgOf(String key) {
             int slash = key == null ? -1 : key.indexOf('/');

@@ -3,12 +3,15 @@ package org.lumen.moduleapi;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import java.util.ArrayList;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.junit.jupiter.api.Test;
 
-/** CorePort: how a module reads an answer of Core, also one that is not there or has something else under the key. */
+/** CorePort and ModuleLink: how a module asks Core and reads its answer, also one that is not there or has something else under the key. */
 public final class CorePortTest {
     private static Map<String, Object> answer(Object value) {
         Map<String, Object> r = new HashMap<>();
@@ -36,5 +39,81 @@ public final class CorePortTest {
         assertThat(CorePort.i(answer("7"), "k", -1)).isEqualTo(-1);
         assertThat(CorePort.i(answer(7), "other", -1)).isEqualTo(-1);
         assertThat(CorePort.i(null, "k", -1)).isEqualTo(-1);
+    }
+
+    @Test
+    public void texts() {
+        assertThat(CorePort.s(answer("on"), "k")).isEqualTo("on");
+        assertThat(CorePort.s(answer(1), "k")).isNull();
+        assertThat(CorePort.s(null, "k")).isNull();
+    }
+
+    /** What Core has been asked, and one answer for all of it. */
+    private static final class Asked implements CorePort {
+        final List<String> calls = new ArrayList<>();
+        Map<String, Object> answer = answer(true);
+
+        @Override public Map<String, Object> call(String op, Map<String, Object> args) {
+            calls.add(op + new TreeMap<>(args));
+            return answer;
+        }
+    }
+
+    @Test
+    public void aModuleAsksForItsRowsAndItsStoreByName() {
+        Asked core = new Asked();
+        core.answer.put(CoreProtocol.KEY_VALUE, "5.1");
+        assertThat(core.row("mcpcm")).isEqualTo("5.1");
+        assertThat(core.row("mcpcm", "off")).isTrue();
+        assertThat(core.setting("slots")).isEqualTo("5.1");
+        assertThat(core.setting("slots", "a")).isTrue();
+        assertThat(core.setting("slots", null)).isTrue();
+        core.note("mcpcm", "eARC");
+        core.note("mcpcm", null);
+        core.call(CoreProtocol.OP_INFO);
+        assertThat(core.calls).containsExactly("rows.value{id=mcpcm}", "rows.set{id=mcpcm, value=off}", "settings.get{key=slots}",
+                "settings.put{key=slots, value=a}", "settings.remove{key=slots}", "settings.put{key=note.mcpcm, value=eARC}",
+                "settings.remove{key=note.mcpcm}", "info{}").inOrder();
+    }
+
+    @Test
+    public void aCoreThatDoesNotAnswerHasNoValue() {
+        Asked core = new Asked();
+        core.answer = answer(false);
+        assertThat(core.row("mcpcm")).isNull();
+        assertThat(core.row("mcpcm", "off")).isFalse();
+        assertThat(core.setting("slots")).isNull();
+        assertThat(core.setting("slots", "a")).isFalse();
+        assertThat(core.setting("slots", null)).isFalse();
+    }
+
+    @Test
+    public void whatThisProjectorHas() {
+        Map<String, Object> caps = new HashMap<>();
+        caps.put(CoreProtocol.KEY_NAMES, new String[] {"frames", "hud", "light"});
+        caps.put(CoreProtocol.KEY_VERBS, new String[] {"info|feed", "info|line"});
+        assertThat(CorePort.has(caps, "frames", "feed")).isTrue();
+        assertThat(CorePort.has(caps, "hud", "line")).isTrue();
+        assertThat(CorePort.has(caps, "frames", "line")).isFalse();
+        assertThat(CorePort.has(caps, "frames", "fee")).isFalse();
+        assertThat(CorePort.has(caps, "stereo", "info")).isFalse();
+        assertThat(CorePort.has(caps, "light", "dim")).isFalse();             // a name without its verbs
+        assertThat(CorePort.has(answer(false), "frames", "feed")).isFalse();
+        assertThat(CorePort.has(Map.of(CoreProtocol.KEY_NAMES, new String[] {"frames"}), "frames", "feed")).isFalse();
+        assertThat(CorePort.has(null, "frames", "feed")).isFalse();
+    }
+
+    /** A thread of the module that is still at work when the session ends would take something that nobody gives back. */
+    @Test
+    public void nothingGoesToCoreAfterTheEndOfTheSession() {
+        Asked core = new Asked();
+        ModuleLink link = new ModuleLink(core);
+        assertThat(link.open("token")).isTrue();
+        link.close();
+        link.close();
+        assertThat(CorePort.ok(link.call("stereo.set", CoreProtocol.KEY_VALUE, "sbs"))).isFalse();
+        assertThat(link.open("token")).isFalse();
+        assertThat(link.events()).isEmpty();
+        assertThat(core.calls).containsExactly("session.open{token=token}", "session.close{}").inOrder();
     }
 }

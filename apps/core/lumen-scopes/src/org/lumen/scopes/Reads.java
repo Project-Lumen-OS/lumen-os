@@ -31,21 +31,19 @@ public final class Reads {
     public void refresh(CorePort core, long now) {
         if (due(signalAt, SIGNAL_MS, now)) {
             signalAt = now;
-            Map<String, Object> r = core.call(CoreProtocol.CAP_SIGNAL + ".info", new HashMap<>());
+            Map<String, Object> r = core.call(CoreProtocol.CAP_SIGNAL + ".info");
             signal = CorePort.ok(r) ? r : new HashMap<>();
         }
         if (due(lightAt, LIGHT_MS, now)) {
             lightAt = now;
-            Map<String, Object> r = core.call(CoreProtocol.CAP_LIGHT + ".user", new HashMap<>());
+            Map<String, Object> r = core.call(CoreProtocol.CAP_LIGHT + ".user");
             int u = CorePort.ok(r) ? CorePort.i(r, CoreProtocol.KEY_USER, -1) : -1;
             light = u < 0 || u > 1000 ? -1 : u;
         }
         if (due(dbleAt, DBLE_MS, now)) {
             dbleAt = now;
             for (String row : DBLE_ROWS) {
-                Map<String, Object> a = new HashMap<>();
-                a.put(CoreProtocol.KEY_ID, row);
-                Map<String, Object> r = core.call(CoreProtocol.OP_READ, a);
+                Map<String, Object> r = core.call(CoreProtocol.OP_READ, CoreProtocol.KEY_ID, row);
                 Object v = CorePort.ok(r) ? r.get(CoreProtocol.KEY_VALUE) : null;
                 dble = "on".equals(v) ? Boolean.TRUE : "off".equals(v) ? Boolean.FALSE : null;
                 if (dble != null) break;

@@ -6,18 +6,19 @@ import java.lang.reflect.Modifier;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
+import java.util.TreeMap;
 
 import org.lumen.moduleapi.CoreProtocol;
 
 /**
  * Writes the generated reference of Lumen Core's protocol (docs/architecture/LUMEN_CORE_API_REF.md): every
- * constant of lumen-module-api CoreProtocol by group, and Core's own capabilities with the verbs and limits a "caps"
- * call answers. CoreApiTest checks the file against it; a change of the protocol regenerates it (the test prints how).
+ * constant of lumen-module-api CoreProtocol by group, Core's own capabilities with the verbs and limits a "caps"
+ * call answers, and the level that brought each operation (levels.tsv). CoreApiTest checks the file against it; a change of the protocol regenerates it (the test prints how).
  */
 final class CoreApiReference {
     private CoreApiReference() {}
 
-    static String render(Map<String, Object> caps) throws IllegalAccessException {
+    static String render(Map<String, Object> caps, List<String> levels) throws IllegalAccessException {
         StringBuilder b = new StringBuilder();
         b.append("# Lumen Core API reference (generated)\n\n");
         b.append("Generated from `apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java` and the `caps` answer of\n");
@@ -40,6 +41,19 @@ final class CoreApiReference {
             b.append("| `").append(names[k]).append("` | `").append(verbs[k].replace("|", ", ")).append("` | `")
                     .append(limits[k].isEmpty() ? "-" : limits[k]).append("` |\n");
         }
+        b.append("\n## The level of each operation\n\nFrom `apps/core/lumen-module-api/levels.tsv`. A module needs the highest level of what it asks for. The build of lumen-modules\n");
+        b.append("works it out of the finished classes.\n\n| level | operations |\n|---|---|\n");
+        Map<Integer, List<String>> by = new TreeMap<>();
+        for (String line : levels) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] f = line.split("\t");
+            by.computeIfAbsent(Integer.valueOf(f[1]), l -> new ArrayList<>()).add("`" + f[0] + "`");
+            for (int k = 2; k < f.length; k++) {
+                String[] key = f[k].split("=");
+                by.computeIfAbsent(Integer.valueOf(key[1]), l -> new ArrayList<>()).add("`" + f[0] + "` with `" + key[0] + "`");
+            }
+        }
+        by.forEach((level, ops) -> b.append("| ").append(level).append(" | ").append(String.join(", ", ops)).append(" |\n"));
         return b.toString();
     }
 

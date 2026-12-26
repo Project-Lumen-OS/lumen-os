@@ -42,7 +42,7 @@ final class CoreHolder {
      * Where a gone module's undo runs (CoreCalls.clientGone) until a family hands over its HAL thread
      * (LumenCore.lightThread): one worker of Core's own, never the main thread the unbind and removal notices come on.
      */
-    private static final java.util.concurrent.Executor GONE = java.util.concurrent.Executors.newSingleThreadExecutor(r -> {
+    private static final java.util.concurrent.ScheduledExecutorService GONE = java.util.concurrent.Executors.newSingleThreadScheduledExecutor(r -> {
         Thread t = new Thread(r, "lumen-core-gone");
         t.setDaemon(true);
         return t;
@@ -78,7 +78,9 @@ final class CoreHolder {
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_EVENTS, EVENTS);
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SETTINGS, new ModuleSettings(STORE));
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_ROWS, ROWS);
-            sessions = new CoreSessions(new CoreDeaths(), c::clientGone);
+            sessions = new CoreSessions(new CoreDeaths(), c::clientGone, android.os.SystemClock::uptimeMillis,
+                    (ms, look) -> GONE.schedule(look, ms, java.util.concurrent.TimeUnit.MILLISECONDS));
+            c.heard(sessions::heard);
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_SESSION, sessions);
             // level 5: the remote's requests for the image's own apps (the network API app), the menu engine's
             CAPABILITIES.put(org.lumen.moduleapi.CoreProtocol.CAP_CONTROL, new org.lumen.core.ControlCap(CoreHolder::engine));

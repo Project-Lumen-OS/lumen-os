@@ -20,6 +20,7 @@ final class CoreDeaths implements CoreSessions.Deaths {
     @Override public synchronized boolean watch(Object token, Runnable died) {
         if (!(token instanceof IBinder)) return false;
         IBinder b = (IBinder) token;
+        unwatch(token);                                       // the same process opens its session again: one watch is enough
         IBinder.DeathRecipient r = () -> {
             synchronized (this) {
                 watched.remove(token);                        // or every process of every module would stay here

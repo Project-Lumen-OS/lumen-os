@@ -53,33 +53,23 @@ public final class ScopeLoop {
     /** Checks what this unit's Core gives and reads the scope's rows; false: nothing to do here. */
     public boolean start() {
         started = true;
-        Map<String, Object> info = core.call(CoreProtocol.OP_INFO, new HashMap<>());
+        Map<String, Object> info = core.call(CoreProtocol.OP_INFO);
         supported = CorePort.ok(info) && CorePort.i(info, CoreProtocol.KEY_API, 0) >= 9 && caps();
         if (!supported) return false;
         for (String id : scope.rows()) {
-            Map<String, Object> r = core.call(CoreProtocol.CAP_ROWS + "." + CoreProtocol.ROWS_VALUE, one(CoreProtocol.KEY_ID, id));
-            Object v = CorePort.ok(r) ? r.get(CoreProtocol.KEY_VALUE) : null;
-            if (v instanceof String) scope.row(id, (String) v);
+            String v = core.row(id);
+            if (v != null) scope.row(id, v);
         }
-        Map<String, Object> o = core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_INFO, new HashMap<>());
+        Map<String, Object> o = core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_INFO);
         if (CorePort.ok(o)) rateMs = Math.max(MIN_MS, CorePort.i(o, CoreProtocol.KEY_RATE_MS, (int) MIN_MS));
         return true;
     }
 
-    /** The feed and the overlay host are listed by caps (frames with its feed verb, overlay with show; verbs "a|b"). */
+    /** The feed and the overlay host are there on this unit. */
     private boolean caps() {
-        Map<String, Object> c = core.call(CoreProtocol.OP_CAPS, new HashMap<>());
-        if (!CorePort.ok(c)) return false;
-        Object names = c.get(CoreProtocol.KEY_NAMES), verbs = c.get(CoreProtocol.KEY_VERBS);
-        if (!(names instanceof String[]) || !(verbs instanceof String[])) return false;
-        String[] n = (String[]) names, v = (String[]) verbs;
-        boolean feed = false, overlay = false;
-        for (int i = 0; i < n.length && i < v.length; i++) {
-            java.util.List<String> vs = java.util.Arrays.asList(v[i].split("\\|"));
-            if (CoreProtocol.CAP_FRAMES.equals(n[i])) feed = vs.contains(CoreProtocol.FRAMES_FEED);
-            if (CoreProtocol.CAP_OVERLAY.equals(n[i])) overlay = vs.contains(CoreProtocol.OVERLAY_SHOW);
-        }
-        return feed && overlay;
+        Map<String, Object> c = core.call(CoreProtocol.OP_CAPS);
+        return CorePort.ok(c) && CorePort.has(c, CoreProtocol.CAP_FRAMES, CoreProtocol.FRAMES_FEED)
+                && CorePort.has(c, CoreProtocol.CAP_OVERLAY, CoreProtocol.OVERLAY_SHOW);
     }
 
     public boolean supported() { return supported; }
@@ -149,7 +139,7 @@ public final class ScopeLoop {
     }
 
     private long whileHidden(long now) {
-        Map<String, Object> o = core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_INFO, new HashMap<>());
+        Map<String, Object> o = core.call(CoreProtocol.CAP_OVERLAY + "." + CoreProtocol.OVERLAY_INFO);
         Object by = CorePort.ok(o) ? o.get(CoreProtocol.KEY_HIDDEN_BY) : null;
         if (CorePort.b(o, CoreProtocol.KEY_SHOWN) || (CorePort.ok(o) && (by == null || "".equals(by)))) {
             hidden = false;
@@ -166,17 +156,11 @@ public final class ScopeLoop {
     private void closeFeed() {
         if (!feeding) return;
         feeding = false;
-        core.call(CoreProtocol.CAP_FRAMES + ".close", new HashMap<>());
+        core.call(CoreProtocol.CAP_FRAMES + ".close");
     }
 
     /** Cards handed to Core so far (host tests). */
     public int shows() { return shows; }
 
     public boolean hidden() { return hidden; }
-
-    private static Map<String, Object> one(String k, Object v) {
-        Map<String, Object> m = new HashMap<>();
-        m.put(k, v);
-        return m;
-    }
 }

@@ -234,3 +234,25 @@ API level 15, oldest level answered 1.
 | `rows` | `value, set` | `-` |
 | `session` | `open, close` | `per_module=1;token=binder` |
 | `settings` | `get, put, remove, all` | `max_key=64;max_keys=64;max_value=4096` |
+
+## The level of each operation
+
+From `apps/core/lumen-module-api/levels.tsv`. A module needs the highest level of what it asks for. The build of lumen-modules
+works it out of the finished classes.
+
+| level | operations |
+|---|---|
+| 1 | `info`, `features`, `read`, `set`, `run`, `open`, `frames.level`, `dble.off`, `dble.back` |
+| 2 | `caps`, `session.open`, `session.close`, `settings.get`, `settings.put`, `settings.remove`, `settings.all`, `events.poll`, `light.info`, `light.user`, `light.dim`, `light.back`, `light.off`, `light.on`, `light.state`, `frames.info`, `frames.lit`, `frames.stats`, `frames.close`, `signal.info`, `sensors.read` |
+| 3 | `hdmi_audio.info`, `hdmi_audio.pcm`, `hdmi_audio.back` |
+| 4 | `rows.value` |
+| 5 | `control.key`, `control.volume`, `control.volume_set`, `control.awake`, `control.standby`, `control.picture_off`, `control.picture_off_set`, `control.inputs`, `control.input`, `control.input_set`, `control.autofocus`, `control.notice`, `control.lens_memory`, `control.lens_busy`, `control.lens_motors`, `control.lens_step`, `control.lens_recall` |
+| 6 | `rows.set`, `stereo.info`, `stereo.set`, `stereo.back`, `stereo.receiver` |
+| 7 | `kmod.info`, `kmod.load`, `kmod.unload`, `kmod.param` |
+| 8 | `cec.info`, `cec.devices`, `cec.history`, `cec.send`, `edid.info`, `edid.read` |
+| 9 | `frames.feed`, `overlay.info`, `overlay.show`, `overlay.hide`, `hud.info`, `hud.put` |
+| 10 | `hdmi_dv.info`, `hdmi_dv.set`, `hdmi_dv.back` |
+| 11 | `dv_black.info`, `dv_black.set`, `dv_black.back` |
+| 12 | `colorspace.info`, `colorspace.set`, `colorspace.auto` |
+| 13 | `hud.line` |
+| 15 | `kmod.param` with `keys` |

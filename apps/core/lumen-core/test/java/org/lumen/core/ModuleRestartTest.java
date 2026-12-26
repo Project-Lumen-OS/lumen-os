@@ -24,10 +24,10 @@ final class ModuleRestartTest {
     /** The threads that Core hands its undo to, as a test holds them: nothing runs before {@link #late}. */
     final List<Runnable> vendor = new ArrayList<>(), bridge = new ArrayList<>();
     final CoreApiTest.Deaths deaths = new CoreApiTest.Deaths();
+    final long[] now = {5_000};
     final Map<String, CoreCalls.Capability> caps = new LinkedHashMap<>();
     final CoreCalls core = new CoreCalls(() -> null, () -> "", () -> 0L, caps);
-    final CoreSessions sessions = new CoreSessions(deaths, core::clientGone);
-    final long[] now = {5_000};
+    final CoreSessions sessions = new CoreSessions(deaths, core::clientGone, () -> now[0], (ms, look) -> { });
 
     ModuleRestartTest() {
         core.goneThread(vendor::add);

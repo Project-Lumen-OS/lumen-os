@@ -10,16 +10,18 @@ import java.util.Map;
  * A module's line to Lumen Core: every call through one {@link CorePort}, the
  * session with the module's death token ({@link #open}: Core gives back what the module holds the moment its process
  * dies), and the events: each answer carries Core's newest event number, so {@link #events} asks Core only when
- * something happened. Plain Java, any thread.
+ * something happened. After {@link #close} nothing goes to Core any more: a thread of the module that is still at work
+ * would take something again that nobody gives back. Plain Java, any thread.
  */
 public final class ModuleLink implements CorePort {
     private final CorePort port;
     private volatile long latest, seen = -1;
+    private volatile boolean closed;
 
     public ModuleLink(CorePort port) { this.port = port; }
 
     @Override public Map<String, Object> call(String op, Map<String, Object> args) {
-        Map<String, Object> r = port.call(op, args == null ? new HashMap<>() : args);
+        Map<String, Object> r = closed ? null : port.call(op, args == null ? new HashMap<>() : args);
         if (r == null) {
             r = new HashMap<>();
             r.put(CoreProtocol.KEY_OK, false);
@@ -31,20 +33,18 @@ public final class ModuleLink implements CorePort {
         return r;
     }
 
-    public Map<String, Object> call(String op) { return call(op, null); }
-
-    /** One argument call. */
-    public Map<String, Object> call(String op, String key, Object value) {
-        Map<String, Object> a = new HashMap<>();
-        a.put(key, value);
-        return call(op, a);
-    }
-
-    /** Opens the session with {@code token} (Android: a Binder of this process); true when Core watches it. */
+    /**
+     * Opens the session with {@code token} (Android: a Binder of this process); true when Core watches it. A module that Core does not
+     * bind opens it again before it takes something: Core may have started anew since and knows nothing of the old session.
+     */
     public boolean open(Object token) { return CorePort.ok(call(CoreProtocol.CAP_SESSION + ".open", CoreProtocol.KEY_TOKEN, token)); }
 
-    /** Lets go: Core gives back what this module holds now. */
-    public void close() { call(CoreProtocol.CAP_SESSION + ".close"); }
+    /** Lets go: Core gives back what this module holds now, and this link is at its end. */
+    public void close() {
+        if (closed) return;
+        closed = true;                                       // before Core hears of it: what another thread asks from now on stays here
+        port.call(CoreProtocol.CAP_SESSION + ".close", new HashMap<>());
+    }
 
     /** The events since the last look, oldest first, each {name, value}; empty without a call to Core when none came. */
     public List<String[]> events() {
