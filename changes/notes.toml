@@ -11,7 +11,7 @@
 #                had   only for models whose last beta is of this day or younger: the note changes something that this beta had
 #                way   only for releases with updates (ota) or of Lumen OS Live alone (live)
 #                from  the files of changes/ that it tells about
-#                en ru        the line of the notes
+#                en ru        the line of the notes. {maker} stands for the maker of the projector, for a line that XGIMI and Dangbei share
 #                short        [English, Russian]: the words for the updater, which has little room. Without them the updater says nothing about it
 #
 # notes.py check holds this file against changes/, wave.tsv and the languages. The order here is the order in the notes.
@@ -85,8 +85,8 @@ id = "hdmi-mode-kept"
 day = "2026-12-26"
 for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10"
 from = "hdmi-mode-kept-1226.md"
-en = "HDR10 from a player on HDMI no longer turns into SDR for good. An input could stay in the Compatible mode (HDMI 1.4) after a restart or a quick way out of it, in the system of XGIMI too. If yours is in it already, open this input and choose All settings, Picture, HDMI mode, Enhanced."
-ru = "HDR10 от приставки по HDMI больше не превращается в SDR насовсем. Вход мог остаться в совместимом режиме (HDMI 1.4) после перезапуска или быстрого выхода из него, в том числе в системе XGIMI. Если это уже случилось, откройте этот вход и выберите «Все настройки», «Изображение», «Режим HDMI», «Улучшенный»."
+en = "HDR10 from a player on HDMI no longer turns into SDR for good. An input could stay in the Compatible mode (HDMI 1.4) after a restart or a quick way out of it, in the system of {maker} too. If yours is in it already, open this input and choose All settings, Picture, HDMI mode, Enhanced."
+ru = "HDR10 от приставки по HDMI больше не превращается в SDR насовсем. Вход мог остаться в совместимом режиме (HDMI 1.4) после перезапуска или быстрого выхода из него, в том числе в системе {maker}. Если это уже случилось, откройте этот вход и выберите «Все настройки», «Изображение», «Режим HDMI», «Улучшенный»."
 short = ["HDR10 over HDMI stays HDR10.", "HDR10 по HDMI не теряется."]
 
 [[note]]
@@ -247,8 +247,8 @@ id = "one-mover"
 day = "2026-12-26"
 for = "x50 titan rs30 mira aura dangbei"
 from = "lens-motors-1226.md"
-en = "While auto keystone runs, manual focus, zoom and corners wait for its end and no longer disturb it."
-ru = "Пока идёт автокоррекция трапеции, ручной фокус, масштаб и углы ждут её конца и больше ей не мешают."
+en = "While auto keystone runs, manual focus and the screens of the lens and of the corners wait for its end and no longer disturb it."
+ru = "Пока идёт автотрапеция, ручной фокус и экраны объектива и углов ждут её конца и больше ей не мешают."
 
 [[note]]
 id = "corner-keys"
@@ -279,8 +279,8 @@ id = "console-input"
 day = "2026-12-26"
 for = "x50 titan rs30 mira aura dangbei"
 from = "rows-of-the-stock-1226.md"
-en = "Mark an HDMI input as a console on the page Game mode, and the game mode starts there by itself."
-ru = "Отметьте вход HDMI как консоль на странице игрового режима, и игровой режим будет включаться на нём сам."
+en = "Turn on This input is a console on the page Game mode, and the game mode starts on this HDMI input by itself."
+ru = "Включите на странице игрового режима «Консоль на этом входе», и на этом входе HDMI игровой режим будет включаться сам."
 
 [[note]]
 id = "screen-fit-now"
@@ -310,9 +310,9 @@ ru = "На странице трапеции можно повернуть ка�
 id = "subtitle-masks-reset"
 day = "2026-12-26"
 for = "x50 titan"
-from = "rows-of-the-stock-1226.md"
-en = "The page of the dynamic black takes both subtitle masks away with one press."
-ru = "На странице динамического чёрного обе маски субтитров убираются одним нажатием."
+from = "dead-rows-1226.md"
+en = "Reset subtitle masks on the page Dynamic black takes both masks away with one press. Before, it only answered that it is not available."
+ru = "«Сбросить маски субтитров» на странице «Динамический черный» убирает обе маски одним нажатием. Раньше эта строка только отвечала, что недоступна."
 
 [[note]]
 id = "zoom-screen"
@@ -358,7 +358,7 @@ day = "2026-12-26"
 for = "all -jmgo"
 from = "signal-state-1226.md"
 en = "The signal card, Picture HUD, the picture scopes and network control now always say the same about the signal, with exact rates such as 23.976 and 59.94 Hz. After a change of the input nothing of the old signal stays on screen."
-ru = "Карточка сигнала, Picture HUD, графики картинки и управление по сети теперь всегда говорят о сигнале одно и то же, с точной частотой: 23,976 или 59,94 Гц. После смены входа на экране не остаётся ничего от старого сигнала."
+ru = "Карточка сигнала, «HUD изображения», графики картинки и управление по сети теперь всегда говорят о сигнале одно и то же, с точной частотой: 23,976 или 59,94 Гц. После смены входа на экране не остаётся ничего от старого сигнала."
 short = ["Exact signal rates everywhere.", "Точная частота сигнала везде."]
 
 [[note]]
@@ -421,7 +421,7 @@ short = ["Sleep timer up to 4 hours.", "Таймер сна до 4 часов."]
 [[note]]
 id = "hdmi-picture-sooner"
 day = "2026-12-26"
-for = "x50 titan rs30 mira aura"
+for = "x50 titan rs30 mira aura dangbei"
 from = "input-window-1226.md"
 en = "The picture of an HDMI input comes up sooner after you choose it, and the messages of the HDMI input look like all others."
 ru = "Картинка входа HDMI появляется быстрее после выбора, а сообщения этого входа выглядят так же, как все остальные."
@@ -468,14 +468,6 @@ from = "menu-rows-1226.md"
 en = "OK on a slider of the professional picture settings hides the menu and leaves a small strip, so you see the picture while you change it."
 ru = "Кнопка OK на ползунке профессиональных настроек изображения убирает меню и оставляет узкую полоску: картинку видно, пока вы её меняете."
 short = ["Picture settings on a small strip.", "Настройка картинки на узкой полоске."]
-
-[[note]]
-id = "dynamic-black-reset"
-day = "2026-12-26"
-for = "x50 titan"
-from = "dead-rows-1226.md"
-en = "The page Dynamic black no longer shows a Reset that only answered that it is not available."
-ru = "На странице «Динамический черный» больше нет сброса, который только отвечал, что он недоступен."
 
 [[note]]
 id = "voice-search"
@@ -647,48 +639,6 @@ from = "update-chip-1226.md"
 en = "A projector without a name of its own appears under its model in screen mirroring. Files can be closed while it copies."
 ru = "Проектор без своего имени виден под названием модели при повторе экрана. «Файлы» можно закрыть во время копирования."
 
-# ---------------------------------------------------------------- since the betas of 19 December
-[[note]]
-id = "for-good"
-day = "2026-12-25"
-for = "rs30"
-way = "ota"
-from = "rs-install-1216.md rs-install2-1216.md parity-gapps-1218.md"
-en = "Lumen OS can be installed permanently. Start Lumen OS Live, then choose Install Lumen OS permanently. After that new versions come over the air. It erases the apps and the settings of the XGIMI system. The way back is the official firmware of XGIMI on a USB stick. This is new on the RS30, so make sure that you have such a stick before you install."
-ru = "Lumen OS теперь можно установить на проектор насовсем. Запустите Lumen OS Live и выберите «Установить Lumen OS насовсем». Дальше новые версии приходят по воздуху. Приложения и настройки системы XGIMI при этом стираются. Вернуться можно официальной прошивкой XGIMI с флешки. На RS30 это впервые, поэтому подготовьте такую флешку до установки."
-
-[[note]]
-id = "name"
-day = "2026-12-25"
-for = "rs30 mira aura"
-en = "The page About calls the system Lumen OS and no longer LineageOS."
-ru = "На странице «Об устройстве» система называется Lumen OS, а не LineageOS."
-
-[[note]]
-id = "dangbei-first"
-day = "2026-12-25"
-for = "dangbei"
-from = "dangbei-live-1225.md"
-en = "Nobody has started Lumen OS Live on this projector yet, so please write how it went. The light level, the iris, zoom, lens shift, lens memory and the four corners are left out until we know the values of this model."
-ru = "На этом проекторе Lumen OS Live ещё никто не запускал, поэтому напишите, как всё прошло. Яркости света, диафрагмы, зума, сдвига и памяти объектива и коррекции по углам пока нет: сначала нужны данные этой модели."
-
-[[note]]
-id = "jmgo-live"
-day = "2026-12-25"
-for = "jmgo"
-from = "jmgo-live-1225.md plain-version-1225.md"
-en = "A new Lumen OS Live for the JMGO N5S Ultra Max with everything that Lumen OS got since beta 5. It runs from the memory of the projector, and a restart brings the JMGO system back."
-ru = "Новый Lumen OS Live для JMGO N5S Ultra Max со всем, что появилось в Lumen OS после беты 5. Он работает из памяти проектора, и после перезапуска возвращается система JMGO."
-
-[[note]]
-id = "lens-memory"
-day = "2026-12-24"
-for = "x50 titan g0155 g0169 g0171"
-from = "lens-memory-restore-1224.md"
-en = "Lens memory with Restore without autofocus always finishes the move now. Before, the zoom came back but the lens shift could stay where it was. If the page says that the projector's own recall was used, save the position once more."
-ru = "«Память объектива» с «Восстанавливать без автофокуса» теперь всегда доводит движение до конца. Раньше зум возвращался, а сдвиг объектива мог остаться на месте. Если страница пишет, что сработало восстановление самого проектора, сохраните положение ещё раз."
-short = ["Lens memory always finishes the move.", "«Память объектива» доводит движение до конца."]
-
 [[note]]
 id = "files-focus"
 day = "2026-12-26"
@@ -708,7 +658,7 @@ ru = "Рекомендации на главном экране снова см�
 [[note]]
 id = "game-consoles"
 day = "2026-12-26"
-for = "x50 titan rs20 t10 rs30 mira aura hb z9x"
+for = "x50 titan rs20 t10 rs30 mira aura dangbei hb z9x"
 from = "game-consoles-1226.md"
 en = "Steam Deck counts as a game console now, next to PlayStation, Xbox and Nintendo Switch, and its game mode no longer goes off by itself."
 ru = "Steam Deck теперь тоже считается игровой приставкой, как PlayStation, Xbox и Nintendo Switch, и игровой режим с ней больше не выключается сам."
@@ -726,7 +676,7 @@ short = ["The picture mode says Game during a game.", "Во время игры 
 [[note]]
 id = "game-speed"
 day = "2026-12-26"
-for = "x50 titan rs20 t10 rs30 mira aura hb z9x"
+for = "x50 titan rs20 t10 rs30 mira aura dangbei hb z9x"
 from = "game-writes-1226.md"
 en = "The game speed changes the same way from All settings and from the game menu. While it changes, turning the light off or fixing the picture no longer has to wait."
 ru = "Скорость в игре теперь переключается одинаково из «Всех настроек» и из игрового меню. Пока она меняется, выключение света и трапеция больше не ждут."
@@ -750,7 +700,7 @@ ru = "Игровой режим «Авто» включается сразу, к
 [[note]]
 id = "picture-names"
 day = "2026-12-26"
-for = "x50 titan rs20 t10 rs30 mira aura hb z9x"
+for = "x50 titan rs20 t10 rs30 mira aura dangbei hb z9x"
 from = "picture-names-1226.md"
 en = "The signal card names the same picture mode as the menu now, during a game and with Dolby Vision too. A mode that is not in the list is called Other."
 ru = "Карточка сигнала теперь называет тот же режим изображения, что и меню, в том числе во время игры и с Dolby Vision. Режим, которого нет в списке, называется «Прочее»."
@@ -766,7 +716,7 @@ ru = "Меню больше не называет режим изображен�
 [[note]]
 id = "reset-asks"
 day = "2026-12-26"
-for = "hb x50 titan rs30 mira aura"
+for = "hb x50 titan rs30 mira aura dangbei"
 from = "gmpf-menu-1226.md"
 en = "Reset picture settings asks first now."
 ru = "Сброс настроек изображения теперь сначала спрашивает."
@@ -799,7 +749,7 @@ short = ["Professional picture settings over the picture and as tiles.", "Про
 [[note]]
 id = "game-style-rows"
 day = "2026-12-26"
-for = "x50 titan rs30 mira aura z9x rs20 t10 hb"
+for = "x50 titan rs30 mira aura dangbei z9x rs20 t10 hb"
 from = "game-style-rows-1226.md"
 en = "The picture settings show what the picture style of the game menu has set, and the style stays after Home and back and after game mode was off. A value that you change on top of it stays too."
 ru = "Настройки изображения показывают то, что задал стиль картинки из игрового меню, и стиль остаётся после выхода на главный экран и после выключения игрового режима. Значение, которое вы поменяли поверх него, тоже сохраняется."
@@ -831,37 +781,10 @@ ru = "Профессиональная настройка изображения
 [[note]]
 id = "vendor-restart"
 day = "2026-12-26"
-for = "x50 titan rs30 mira aura"
+for = "x50 titan rs30 mira aura dangbei"
 from = "gmpf-menu-1226.md"
-en = "When a part of the XGIMI system restarts by itself, picture modes, the game mode, HDR and eARC are followed again at once."
-ru = "Если часть системы XGIMI сама перезапустилась, режимы изображения, игровой режим, HDR и eARC снова отслеживаются сразу."
-
-[[note]]
-id = "game-over"
-day = "2026-12-24"
-for = "x50 titan rs30 mira aura"
-from = "game-picture-1224.md"
-en = "After a game on HDMI the picture mode no longer goes on saying Game on Home and in apps, and you can choose every mode there again. While game mode runs, dynamic contrast, AI contrast and dynamic black can be switched, and a game picture style no longer turns dynamic contrast on behind your back."
-ru = "После игры по HDMI режим изображения на главном экране и в приложениях больше не остаётся «Игра», и там снова можно выбрать любой режим. В игровом режиме переключаются динамический контраст, AI-контраст и динамический чёрный, а стиль игровой картинки больше не включает динамический контраст сам."
-short = ["The game picture ends with the game.", "Игровая картинка заканчивается вместе с игрой."]
-
-[[note]]
-id = "stock-1228"
-day = "2026-12-25"
-for = "g0155 g0169 g0171"
-from = "stock-1228.md"
-en = "XGIMI firmware V1.2.28 is supported."
-ru = "Поддерживается прошивка XGIMI V1.2.28."
-short = ["Works on XGIMI firmware V1.2.28.", "Работает на прошивке XGIMI V1.2.28."]
-
-[[note]]
-id = "hdmi-relink"
-day = "2026-12-24"
-for = "all"
-from = "hdmi-relink-1225.md"
-en = "HDMI: the picture of a console no longer goes away for long when game mode is switched on."
-ru = "HDMI: картинка приставки больше не пропадает надолго при включении игрового режима."
-short = ["No long black screen when game mode starts.", "Нет долгого чёрного экрана при старте игры."]
+en = "When a part of the {maker} system restarts by itself, picture modes, the game mode, HDR and eARC are followed again at once."
+ru = "Если часть системы {maker} сама перезапустилась, режимы изображения, игровой режим, HDR и eARC снова отслеживаются сразу."
 
 [[note]]
 id = "eye-window"
@@ -875,7 +798,7 @@ short = ["HDMI stays on when somebody passes the lens.", "HDMI не пропад
 [[note]]
 id = "eye-window-look"
 day = "2026-12-26"
-for = "x50 titan mira aura"
+for = "x50 titan"
 from = "eye-window-1226.md"
 en = "The notice of eye protection looks the same as on the other projectors."
 ru = "Сообщение защиты глаз выглядит так же, как на других проекторах."
@@ -883,7 +806,7 @@ ru = "Сообщение защиты глаз выглядит так же, к�
 [[note]]
 id = "eye-cover"
 day = "2026-12-26"
-for = "x50 titan rs30 mira aura dangbei"
+for = "x50 titan rs30 dangbei"
 from = "eye-cover-1226.md"
 en = "While the eye protection covers the picture, only the gear key and the power key work. The gear asks whether to turn the protection off. Source, voice and the other keys no longer open anything over it."
 ru = "Пока защита глаз закрывает изображение, работают только шестерёнка и кнопка питания. Шестерёнка спрашивает, выключить ли защиту. Кнопки источника, голоса и другие больше ничего поверх не открывают."
@@ -891,10 +814,18 @@ ru = "Пока защита глаз закрывает изображение, 
 [[note]]
 id = "keys-wait"
 day = "2026-12-26"
-for = "x50 titan rs30 mira aura dangbei"
+for = "x50 titan rs30"
 from = "one-process-1226.md"
 en = "While Lumen OS is being installed, during an auto keystone and in the first setup the remote no longer opens anything over the screen. An update is no longer cut off by a projector that turns off instead of going to sleep."
 ru = "Пока ставится Lumen OS, идёт автотрапеция или первая настройка, пульт больше ничего не открывает поверх экрана. Обновление больше не обрывается из-за того, что проектор выключился вместо сна."
+
+[[note]]
+id = "keys-wait-live"
+day = "2026-12-26"
+for = "mira aura dangbei"
+from = "one-process-1226.md"
+en = "During an auto keystone and in the first setup the remote no longer opens anything over the screen."
+ru = "Пока идёт автотрапеция или первая настройка, пульт больше ничего не открывает поверх экрана."
 
 [[note]]
 id = "eye-rs20"
@@ -903,7 +834,7 @@ for = "rs20"
 from = "eye-rs20-1226.md"
 en = "Eye protection now works here: when somebody stands in front of the lens, the whole picture goes black until they have gone. Back or OK brings it back. Nobody has tried it on a projector yet, so still do not look into the lens."
 ru = "«Защита глаз» теперь работает и здесь: когда перед объективом кто-то стоит, всё изображение становится чёрным, пока человек не отойдёт. «Назад» или OK вернут картинку. На проекторе этого ещё никто не проверил, поэтому в объектив по-прежнему не смотрите."
-short = ["Eye protection works, please try it.", "Защита глаз работает, попробуйте."]
+short = ["Eye protection to try out. Still do not look into the lens.", "Защита глаз на пробу. В объектив по-прежнему не смотрите."]
 
 [[note]]
 id = "eye-not-yet"
@@ -971,6 +902,175 @@ from = "sound-output-1226.md"
 en = "Choose the soundbar in Sound output, and it comes back from its Bluetooth input by itself. It stays in the list while it is away, and the volume keys change the projector while the projector plays."
 ru = "Выберите саундбар на странице «Вывод звука», и он сам вернётся со своего входа Bluetooth. Он остаётся в списке, пока его звука нет, а кнопки громкости меняют громкость проектора, пока играет сам проектор."
 short = ["The soundbar comes back by itself.", "Саундбар возвращается сам."]
+
+[[note]]
+id = "mirroring-page"
+day = "2026-12-26"
+for = "all"
+from = "screen-mirroring-page-1226.md"
+en = "Screen mirroring has its own page again: turn it on or off, change the name, the picture quality and the question before connecting. It opens from the tile of Lumen Home and from the quick menu."
+ru = "У повтора экрана снова есть своя страница: включение, имя, качество картинки и вопрос перед подключением. Она открывается с плитки Lumen Home и из быстрого меню."
+short = ["Screen mirroring has its own page.", "У повтора экрана есть своя страница."]
+
+[[note]]
+id = "one-look"
+day = "2026-12-26"
+for = "all"
+from = "question-card-1226.md one-button-1226.md one-font-1226.md"
+en = "Buttons, lists, questions and short notices look the same in every Lumen app, in the font of the menu. Only the chosen button is filled, and in a question Back always means No."
+ru = "Кнопки, списки, вопросы и короткие сообщения выглядят одинаково во всех приложениях Lumen и набраны шрифтом меню. Закрашена только выбранная кнопка, а «Назад» в вопросе всегда значит «Нет»."
+
+[[note]]
+id = "signal-languages"
+day = "2026-12-26"
+for = "all -jmgo"
+from = "all-languages-1226.md"
+en = "The signal panel and the sensor card speak your language. They were in English and Russian only."
+ru = "Панель «Сигнал» и карточка датчиков теперь на вашем языке. Раньше они были только на английском и русском."
+
+[[note]]
+id = "installer-languages"
+day = "2026-12-26"
+for = "x50 titan rs20 t10 rs30 hb z9x"
+from = "all-languages-1226.md"
+en = "Installing Lumen OS from Lumen OS Live speaks your language, from the first question to Restart."
+ru = "Установка Lumen OS из Lumen OS Live теперь на вашем языке, от первого вопроса до перезагрузки."
+
+[[note]]
+id = "jmgo-menu"
+day = "2026-12-26"
+for = "jmgo"
+from = "jmgo-menu-1226.md"
+en = "The Lumen menu is here: light level, projection from the ceiling or from behind, power menu with sleep timer, remote buttons, screensaver, parental controls. The light can only be lowered from the level that you set in the JMGO system. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Появилось меню Lumen: яркость, проекция с потолка и на просвет, меню питания с таймером сна, кнопки пульта, заставка, родительский контроль. Яркость можно только уменьшить от той, что выбрана в системе JMGO. На проекторе меню ещё никто не пробовал, поэтому напишите, как всё прошло."
+
+[[note]]
+id = "jmgo-picture"
+day = "2026-12-26"
+for = "jmgo"
+from = "jmgo-picture-1226.md"
+en = "Picture settings in the menu: picture mode, brightness, contrast, saturation, sharpness, color temperature, motion, color space, gamma, HDR, noise reduction, reset. The projector keeps them itself, so the JMGO system has them too after a restart. Nobody has tried it on a projector yet."
+ru = "Настройки изображения в меню: режим, яркость, контраст, насыщенность, резкость, цветовая температура, плавность движения, цветовое пространство, гамма, HDR, шумоподавление, сброс. Их хранит сам проектор, поэтому после перезапуска они останутся и в системе JMGO. На проекторе это ещё никто не пробовал."
+short = ["Picture settings.", "Настройки изображения."]
+
+[[note]]
+id = "hdmi-names"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb rs20 t10 z9x"
+from = "home-ports-1226.md"
+en = "Lumen Home, the menu and the Source key call an HDMI port by the same name, also the one that you gave it yourself."
+ru = "Главный экран, меню и кнопка источника называют вход HDMI одинаково, в том числе именем, которое вы дали ему сами."
+
+[[note]]
+id = "setup-names"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb rs20 t10 jmgo"
+from = "setup-names-1226.md"
+en = "The first setup offers your projector its own name. Before, it offered the name of the Z9X."
+ru = "Первая настройка предлагает проектору его собственное имя. Раньше она предлагала имя Z9X."
+
+[[note]]
+id = "setup-wifi"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10 jmgo"
+from = "setup-wifi-1226.md"
+en = "First setup: you can choose another Wi-Fi network while the projector still tries the first one."
+ru = "Первая настройка: можно выбрать другую сеть Wi-Fi, пока проектор ещё подключается к первой."
+
+[[note]]
+id = "network-folders"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10 jmgo"
+from = "network-folders-1226.md"
+en = "Files: a network folder opens again after a long pause. Before, it could show an error until you closed the app."
+ru = "Файлы: сетевая папка снова открывается после долгой паузы. Раньше она могла показывать ошибку, пока вы не закроете приложение."
+
+[[note]]
+id = "presses-kept"
+day = "2026-12-26"
+for = "all"
+way = "ota"
+from = "presses-kept-1226.md"
+en = "Lumen Store shows the download as soon as you press Install, also while another app is being installed. Pause and Install in the system update are never lost."
+ru = "Lumen Store показывает загрузку сразу после нажатия «Установить», даже если ставится другое приложение. Нажатия «Пауза» и «Установить» в обновлении системы больше не теряются."
+
+[[note]]
+id = "presses-kept-live"
+day = "2026-12-26"
+for = "all"
+way = "live"
+from = "presses-kept-1226.md"
+en = "Lumen Store shows the download as soon as you press Install, also while another app is being installed."
+ru = "Lumen Store показывает загрузку сразу после нажатия «Установить», даже если ставится другое приложение."
+
+# ---------------------------------------------------------------- since the betas of 19 December
+[[note]]
+id = "for-good"
+day = "2026-12-25"
+for = "rs30"
+way = "ota"
+from = "rs-install-1216.md rs-install2-1216.md parity-gapps-1218.md"
+en = "Lumen OS can be installed permanently. Start Lumen OS Live, then choose Install Lumen OS permanently. After that new versions come over the air. It erases the apps and the settings of the XGIMI system. The way back is the official firmware of XGIMI on a USB stick. This is new on the RS30, so make sure that you have such a stick before you install."
+ru = "Lumen OS теперь можно установить на проектор насовсем. Запустите Lumen OS Live и выберите «Установить Lumen OS насовсем». Дальше новые версии приходят по воздуху. Приложения и настройки системы XGIMI при этом стираются. Вернуться можно официальной прошивкой XGIMI с флешки. На RS30 это впервые, поэтому подготовьте такую флешку до установки."
+
+[[note]]
+id = "name"
+day = "2026-12-25"
+for = "rs30 mira aura"
+en = "The page About calls the system Lumen OS and no longer LineageOS."
+ru = "На странице «Об устройстве» система называется Lumen OS, а не LineageOS."
+
+[[note]]
+id = "dangbei-first"
+day = "2026-12-25"
+for = "dangbei"
+from = "dangbei-live-1225.md"
+en = "Nobody has started Lumen OS Live on this projector yet, so please write how it went. The light level, the iris, zoom, lens shift, lens memory and the four corners are left out until we know the values of this model."
+ru = "На этом проекторе Lumen OS Live ещё никто не запускал, поэтому напишите, как всё прошло. Яркости света, диафрагмы, зума, сдвига и памяти объектива и коррекции по углам пока нет: сначала нужны данные этой модели."
+
+[[note]]
+id = "jmgo-live"
+day = "2026-12-25"
+for = "jmgo"
+from = "jmgo-live-1225.md plain-version-1225.md"
+en = "A new Lumen OS Live for the JMGO N5S Ultra Max with everything that Lumen OS got since beta 5. It runs from the memory of the projector, and a restart brings the JMGO system back."
+ru = "Новый Lumen OS Live для JMGO N5S Ultra Max со всем, что появилось в Lumen OS после беты 5. Он работает из памяти проектора, и после перезапуска возвращается система JMGO."
+
+[[note]]
+id = "lens-memory"
+day = "2026-12-24"
+for = "x50 titan g0155 g0169 g0171"
+from = "lens-memory-restore-1224.md"
+en = "Lens memory with Restore without autofocus always finishes the move now. Before, the zoom came back but the lens shift could stay where it was. If the page says that the projector's own recall was used, save the position once more."
+ru = "«Память объектива» с «Восстанавливать без автофокуса» теперь всегда доводит движение до конца. Раньше зум возвращался, а сдвиг объектива мог остаться на месте. Если страница пишет, что сработало восстановление самого проектора, сохраните положение ещё раз."
+short = ["Lens memory always finishes the move.", "«Память объектива» доводит движение до конца."]
+
+[[note]]
+id = "game-over"
+day = "2026-12-24"
+for = "x50 titan rs30 mira aura"
+from = "game-picture-1224.md"
+en = "After a game on HDMI the picture mode no longer goes on saying Game on Home and in apps, and you can choose every mode there again. While game mode runs, dynamic contrast, AI contrast and dynamic black can be switched, and a game picture style no longer turns dynamic contrast on behind your back."
+ru = "После игры по HDMI режим изображения на главном экране и в приложениях больше не остаётся «Игра», и там снова можно выбрать любой режим. В игровом режиме переключаются динамический контраст, AI-контраст и динамический чёрный, а стиль игровой картинки больше не включает динамический контраст сам."
+short = ["The game picture ends with the game.", "Игровая картинка заканчивается вместе с игрой."]
+
+[[note]]
+id = "stock-1228"
+day = "2026-12-25"
+for = "g0155 g0169 g0171"
+from = "stock-1228.md"
+en = "XGIMI firmware V1.2.28 is supported."
+ru = "Поддерживается прошивка XGIMI V1.2.28."
+short = ["Works on XGIMI firmware V1.2.28.", "Работает на прошивке XGIMI V1.2.28."]
+
+[[note]]
+id = "hdmi-relink"
+day = "2026-12-24"
+for = "all"
+from = "hdmi-relink-1225.md"
+en = "HDMI: the picture of a console no longer goes away for long when game mode is switched on."
+ru = "HDMI: картинка приставки больше не пропадает надолго при включении игрового режима."
+short = ["No long black screen when game mode starts.", "Нет долгого чёрного экрана при старте игры."]
 
 [[note]]
 id = "ai-contrast"
@@ -1181,113 +1281,6 @@ from = "boost-step-1217.md"
 en = "Z9X HB G0148 and Z9X Flagship G0118 with XGIMI firmware V6.17.12: Colour accuracy and the colour space can be chosen."
 ru = "Z9X HB G0148 и Z9X Flagship G0118 с прошивкой XGIMI V6.17.12: можно выбрать «Точная цветопередача» и цветовое пространство."
 short = ["G0148 and G0118: colour accuracy and colour space.", "G0148 и G0118: точная цветопередача и цветовое пространство."]
-
-[[note]]
-id = "mirroring-page"
-day = "2026-12-26"
-for = "all"
-from = "screen-mirroring-page-1226.md"
-en = "Screen mirroring has its own page again: turn it on or off, change the name, the picture quality and the question before connecting. It opens from the tile of Lumen Home and from the quick menu."
-ru = "У повтора экрана снова есть своя страница: включение, имя, качество картинки и вопрос перед подключением. Она открывается с плитки Lumen Home и из быстрого меню."
-short = ["Screen mirroring has its own page.", "У повтора экрана есть своя страница."]
-
-[[note]]
-id = "one-question"
-day = "2026-12-26"
-for = "all"
-from = "question-card-1226.md"
-en = "Questions and short notices look the same in every Lumen app. Back always means No."
-ru = "Вопросы и короткие сообщения выглядят одинаково во всех приложениях Lumen. Кнопка «Назад» всегда значит «Нет»."
-
-[[note]]
-id = "signal-languages"
-day = "2026-12-26"
-for = "all -jmgo"
-from = "all-languages-1226.md"
-en = "The signal panel and the sensor card speak your language. They were in English and Russian only."
-ru = "Панель «Сигнал» и карточка датчиков теперь на вашем языке. Раньше они были только на английском и русском."
-
-[[note]]
-id = "one-button"
-day = "2026-12-26"
-for = "all"
-from = "one-button-1226.md"
-en = "Buttons, lists and questions look the same in setup, updates, the Store and the parental pages, and only the chosen button is filled."
-ru = "Кнопки, списки и вопросы одинаковы в первой настройке, обновлении, Store и родительском контроле, закрашена только выбранная кнопка."
-
-[[note]]
-id = "installer-languages"
-day = "2026-12-26"
-for = "all"
-way = "live"
-from = "all-languages-1226.md"
-en = "Installing Lumen OS from Lumen OS Live speaks your language, from the first question to Restart."
-ru = "Установка Lumen OS из Lumen OS Live теперь на вашем языке, от первого вопроса до перезагрузки."
-
-[[note]]
-id = "one-font"
-day = "2026-12-26"
-for = "all"
-from = "one-font-1226.md"
-en = "Short notices, the update screen and the installer are in the same font as the menu."
-ru = "Короткие сообщения, экран обновления и установщик теперь набраны тем же шрифтом, что и меню."
-
-[[note]]
-id = "jmgo-menu"
-day = "2026-12-26"
-for = "jmgo"
-from = "jmgo-menu-1226.md"
-en = "The Lumen menu is here: light level, projection from the ceiling or from behind, power menu with sleep timer, remote buttons, screensaver, parental controls. The light can only be lowered from the level that you set in the JMGO system. Nobody has tried it on a projector yet, so please write how it went."
-ru = "Появилось меню Lumen: яркость, проекция с потолка и на просвет, меню питания с таймером сна, кнопки пульта, заставка, родительский контроль. Яркость можно только уменьшить от той, что выбрана в системе JMGO. На проекторе меню ещё никто не пробовал, поэтому напишите, как всё прошло."
-
-[[note]]
-id = "jmgo-picture"
-day = "2026-12-26"
-for = "jmgo"
-from = "jmgo-picture-1226.md"
-en = "Picture settings in the menu: picture mode, brightness, contrast, saturation, sharpness, color temperature, motion, color space, gamma, HDR, noise reduction, reset. The projector keeps them itself, so the JMGO system has them too after a restart. Nobody has tried it on a projector yet."
-ru = "Настройки изображения в меню: режим, яркость, контраст, насыщенность, резкость, цветовая температура, плавность движения, цветовое пространство, гамма, HDR, шумоподавление, сброс. Их хранит сам проектор, поэтому после перезапуска они останутся и в системе JMGO. На проекторе это ещё никто не пробовал."
-short = ["Picture settings.", "Настройки изображения."]
-
-[[note]]
-id = "hdmi-names"
-day = "2026-12-26"
-for = "x50 titan rs30 mira aura dangbei hb rs20 t10 z9x"
-from = "home-ports-1226.md"
-en = "Lumen Home, the menu and the Source key call an HDMI port by the same name, also the one that you gave it yourself."
-ru = "Главный экран, меню и кнопка источника называют вход HDMI одинаково, в том числе именем, которое вы дали ему сами."
-
-[[note]]
-id = "setup-names"
-day = "2026-12-26"
-for = "x50 titan rs30 mira aura dangbei hb rs20 t10 jmgo"
-from = "setup-names-1226.md"
-en = "The first setup offers your projector its own name. Before, it offered the name of the Z9X."
-ru = "Первая настройка предлагает проектору его собственное имя. Раньше она предлагала имя Z9X."
-
-[[note]]
-id = "setup-wifi"
-day = "2026-12-26"
-for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10 jmgo"
-from = "setup-wifi-1226.md"
-en = "First setup: you can choose another Wi-Fi network while the projector still tries the first one."
-ru = "Первая настройка: можно выбрать другую сеть Wi-Fi, пока проектор ещё подключается к первой."
-
-[[note]]
-id = "network-folders"
-day = "2026-12-26"
-for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10 jmgo"
-from = "network-folders-1226.md"
-en = "Files: a network folder opens again after a long pause. Before, it could show an error until you closed the app."
-ru = "Файлы: сетевая папка снова открывается после долгой паузы. Раньше она могла показывать ошибку, пока вы не закроете приложение."
-
-[[note]]
-id = "presses-kept"
-day = "2026-12-26"
-for = "x50 titan rs30 mira aura dangbei hb z9x rs20 t10 jmgo"
-from = "presses-kept-1226.md"
-en = "Lumen Store shows the download as soon as you press Install, also while another app is being installed. Pause and Install in the system update are never lost."
-ru = "Lumen Store показывает загрузку сразу после нажатия «Установить», даже если ставится другое приложение. Нажатия «Пауза» и «Установить» в обновлении системы больше не теряются."
 
 [[note]]
 id = "hb-texts"

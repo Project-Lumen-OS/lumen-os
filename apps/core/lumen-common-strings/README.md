@@ -12,7 +12,7 @@ module that holds an alias names it in `depends=`.
 
 `./gradlew :kt:guardTexts`, a part of `./gradlew guards`, asks about every text of every app and module:
 
-- it is there in all 17 languages, with the same placeholders and the plural forms of the language, and every alias names a text;
+- it is there in all 18 languages, with the same placeholders and the plural forms of the language, and every alias names a text;
 - it is written like the others: American spelling, one capital in a label, no long dash, no word of the machinery behind an installation
   (`tools/i18n/names.txt` and `tools/i18n/rules.tsv` have the words);
 - it does not stand twice with the same translations. The same English with another translation is another text. `tools/kt/kt texts list` shows

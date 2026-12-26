@@ -2,6 +2,5 @@
 - X50 Ultra, TITAN, RS 30, MIRA, AURA 3 Max and Dangbei S9: the console rows of the page Game mode. "This input is a console" starts the game mode for a console that cannot be found, "120 Hz for consoles" gives it Standard + HFR, "Auto for consoles" starts it by the name of the console. The last one is off as it comes, because the stock starts the game mode by the signal of the console. Checked by tests, not yet on a projector.
 - Play 6: "This input is a console" on the page Game mode. A marked input counts for Auto as a console. Checked by tests, not yet on a projector.
 - X50 Ultra, TITAN, RS 30, MIRA and AURA 3 Max: Fit to the screen now, with the calls of the stock and its hint window on the way. On the MIRA and the AURA it starts with a reset of the keystone, as there. Checked by tests, not yet on a projector.
-- X50 Ultra and TITAN with XGIMI 1.3.38 or newer: the row that takes both subtitle masks away on the page of the dynamic black. Checked by tests, not yet on a projector.
 - AURA 3 Max: the dynamic black with its three levels, its tuning, and Turn off DBLE in 3D. Checked by tests, not yet on a projector.
 - Z9X HB and Z6X Pro Flagship: the rotation of the picture. Z6X Pro Flagship: the auto keystone after a move. The calls are those of the stock settings. Checked by tests, not yet on a projector.
