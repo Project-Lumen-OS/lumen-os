@@ -92,6 +92,26 @@ final class LiveMenu {
         });
     }
 
+    /** The binder of the vendor fails with every write, or the vendor answers no. */
+    void aWriteThatTheVendorDoesNotTakeIsNotDone() {
+        dropped(Vendor.Fate.LOST, APPS);
+        dropped(Vendor.Fate.REFUSED, HDMI_1);
+    }
+
+    private void dropped(Vendor.Fate fate, int input) {
+        int failed = rows().onlyWhatIsDoneIsSaidToBe(() -> {
+            Vendor.writes = Vendor.Fate.ANSWERED;
+            world.evening(() -> world.input(input));
+        }, () -> Vendor.writes = fate);
+        assertWithMessage("%s, %s", model, fate).that(failed).isGreaterThan(0);
+    }
+
+    /** A row or a question is open, and before the user presses OK a console takes the screen, or the input goes. */
+    void aChoiceForAnotherInputIsNotDoneOnThisOne() {
+        rows().onlyWhatIsDoneIsSaidToBe(() -> world.evening(() -> world.input(HDMI_1)), () -> world.input(APPS));
+        rows().onlyWhatIsDoneIsSaidToBe(() -> world.evening(() -> world.input(APPS)), () -> world.input(HDMI_1));
+    }
+
     // ------------------------------------------------------------------ one value everywhere
 
     private void open() {

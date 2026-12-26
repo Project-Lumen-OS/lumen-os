@@ -38,6 +38,8 @@ final class Vendor {
     private static final Map<String, Object[]> FIELDS = Collections.synchronizedMap(new HashMap<>());
     /** What else a call does to this vendor before its answer, told as {@link #CALLS} has it without the time; null: nothing. */
     static volatile Consumer<String> effect;
+    /** What becomes of every write that {@link #keeps} and {@link #keepsField} name, when a test says nothing of the call itself. */
+    static volatile Fate writes = Fate.ANSWERED;
     private static final Map<String, Fate> FATES = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Integer> TIMES = Collections.synchronizedMap(new HashMap<>());
     private static final Map<String, Runnable> MEANWHILE = Collections.synchronizedMap(new HashMap<>());
@@ -59,6 +61,7 @@ final class Vendor {
         SHOWS.clear();
         FIELDS.clear();
         effect = null;
+        writes = Fate.ANSWERED;
         FATES.clear();
         TIMES.clear();
         MEANWHILE.clear();
@@ -109,7 +112,8 @@ final class Vendor {
     /** One call arrives: it is written down, and the test's word on it. */
     static Fate asked(String call) {
         int left = TIMES.getOrDefault(call, 0);
-        Fate f = left > 0 ? FATES.get(call) : Fate.ANSWERED;
+        String name = call.substring(0, call.indexOf('('));
+        Fate f = left > 0 ? FATES.get(call) : SHOWS.containsKey(name) || FIELDS.containsKey(name) ? writes : Fate.ANSWERED;
         if (left > 0) TIMES.put(call, left - 1);
         CALLS.add((SystemClock.elapsedRealtime() - began) + " " + call
                 + (f == Fate.LOST ? " lost" : f == Fate.REFUSED ? " refused" : ""));

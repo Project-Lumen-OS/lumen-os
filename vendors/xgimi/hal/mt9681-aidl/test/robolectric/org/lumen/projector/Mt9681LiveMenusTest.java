@@ -236,6 +236,10 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
         check.everythingIsAnswered();
     }
 
+    @Test public void aWriteThatTheVendorDoesNotTakeIsNotDone() { menu.aWriteThatTheVendorDoesNotTakeIsNotDone(); }
+
+    @Test public void aChoiceForAnotherInputIsNotDoneOnThisOne() { menu.aChoiceForAnotherInputIsNotDoneOnThisOne(); }
+
     @Test public void thePictureModeHasOneNameOnTheCardInItsListAndOnItsPage() { menu.thePictureModeHasOneName(); }
 
     @Test public void anOpenMenuFollowsTheVendor() { menu.anOpenMenuFollowsTheVendor(); }

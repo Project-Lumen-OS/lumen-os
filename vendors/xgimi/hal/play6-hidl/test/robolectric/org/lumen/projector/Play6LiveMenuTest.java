@@ -140,6 +140,10 @@ public final class Play6LiveMenuTest extends Play6Session implements LiveMenu.Wo
         check.everythingIsAnswered();
     }
 
+    @Test public void aWriteThatTheVendorDoesNotTakeIsNotDone() { menu.aWriteThatTheVendorDoesNotTakeIsNotDone(); }
+
+    @Test public void aChoiceForAnotherInputIsNotDoneOnThisOne() { menu.aChoiceForAnotherInputIsNotDoneOnThisOne(); }
+
     @Test public void thePictureModeHasOneNameOnTheCardInItsListAndOnItsPage() { menu.thePictureModeHasOneName(); }
 
     @Test public void anOpenMenuFollowsTheVendor() { menu.anOpenMenuFollowsTheVendor(); }

@@ -79,6 +79,10 @@ public abstract class LiveMenus extends MenuSession {
         check.everythingIsAnswered();
     }
 
+    @Test public final void aWriteThatTheVendorDoesNotTakeIsNotDone() { menu.aWriteThatTheVendorDoesNotTakeIsNotDone(); }
+
+    @Test public final void aChoiceForAnotherInputIsNotDoneOnThisOne() { menu.aChoiceForAnotherInputIsNotDoneOnThisOne(); }
+
     @Test public final void thePictureModeHasOneNameOnTheCardInItsListAndOnItsPage() { menu.thePictureModeHasOneName(); }
 
     @Test public final void anOpenMenuFollowsTheVendor() { menu.anOpenMenuFollowsTheVendor(); }

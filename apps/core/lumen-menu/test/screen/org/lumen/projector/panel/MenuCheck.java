@@ -8,6 +8,7 @@ import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 import java.util.Set;
 
 import org.lumen.menu.Answer;
@@ -144,6 +145,38 @@ public final class MenuCheck {
         for (int i = 0; got[0] == null && i < SECONDS; i++) projector.second();
         return got[0];
     }
+
+    /**
+     * Every option and both ends of every slider once more, from {@code fresh}. While the user chooses, or while the question about it is open, {@code meanwhile}
+     * comes over the projector. Nobody is told that it is done when it is not, and after a write the row shows what the projector has.
+     *
+     * @return how many of the changes failed
+     */
+    public int onlyWhatIsDoneIsSaidToBe(Runnable fresh, Runnable meanwhile) {
+        List<String> wrong = new ArrayList<>();
+        int failed = 0;
+        for (Change c : changes) {
+            look(fresh);
+            if (c.f.kind == FeatureKind.ACTION || !store.offers(c.f, Origin.MENU)) continue;
+            Answer question = store.check(c.f, c.value, Origin.MENU);
+            if (question != null && question.kind != ResultKind.ASK) continue;
+            meanwhile.run();
+            Answer a = send(c, question);
+            if (a != null && a.kind == ResultKind.ASK) a = send(c, a);
+            if (a != null && a.kind == ResultKind.FAILED) failed++;
+            String shown = value(c.f);
+            store.refresh();
+            projector.settle();
+            String has = value(c.f);
+            if (a == null) wrong.add(c + ": no answer");
+            else if (a.done() && !c.value.equals(has)) wrong.add(c + ": said to be done, and the projector has " + has);
+            else if (a.kind != ResultKind.REFUSED && !Objects.equals(shown, has)) wrong.add(c + ": shown as " + shown + ", and the projector has " + has);
+        }
+        assertWithMessage(menu.model() + ": rows that say more than the projector does").that(wrong).isEmpty();
+        return failed;
+    }
+
+    private String value(FeatureId f) { return store.now() == null ? null : store.now().get(f); }
 
     /** Rows that this unit does not have, only a sister in the same image: they are not in its menu at all. */
     public MenuCheck hides(FeatureId... rows) {
