@@ -122,13 +122,14 @@ public final class CastScreenTest {
     public void aRowStaysWhileNothingChanges() {
         screen.setup();
         pass(5_000);
-        View row = screen.get().getCurrentFocus();
+        View row = ReflectionHelpers.getField(screen.get(), "firstRow");
+        assertThat(row.requestFocus()).isTrue();
         pass(30_000);
         assertThat(screen.get().getCurrentFocus()).isSameInstanceAs(row);
         Receiver.enabled = false;
         pass(5_000);
         assertThat(row.isAttachedToWindow()).isFalse();
-        assertThat(screen.get().getCurrentFocus()).isNotNull();
+        assertThat(screen.get().getCurrentFocus().getTag()).isEqualTo(row.getTag());
     }
 
     @Test

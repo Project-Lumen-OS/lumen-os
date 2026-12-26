@@ -21,6 +21,7 @@ import java.util.function.Predicate;
 public final class Parental {
     static final String TAG = "LumenParental";
     private static final String PREFS = "lumen_parental", K_STATE = "state", K_BOOT = "boot_count", K_UNLOCKED = "boot_unlocked";
+
     private Parental() {}
 
     private static SharedPreferences prefs(Context c) {

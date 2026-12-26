@@ -110,7 +110,15 @@ public final class ParallelDownload {
                 state.delete();
                 return "";
             }
-            dst.delete();                                     // of another size: not this file
+            // a shorter file under the final name is the beginning of it (Lumen Installer hands over what its former download has left)
+            part.delete();
+            if (dst.length() < total && dst.length() > 0 && dst.renameTo(part)) {
+                List<long[]> rest = new ArrayList<>();
+                rest.add(new long[] {part.length(), total});
+                new Saved(key, total, "", rest).write(state);
+            } else {
+                dst.delete();
+            }
         }
         boolean ranges = true;
         for (int round = 0; ; round++) {

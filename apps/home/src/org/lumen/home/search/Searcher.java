@@ -7,7 +7,7 @@ import android.content.Context;
 import org.lumen.home.App;
 import org.lumen.home.Safe;
 import org.lumen.home.data.AppList;
-import org.lumen.home.model.Card;
+import org.lumen.home.data.Card;
 
 import java.util.ArrayList;
 import java.util.List;

@@ -527,6 +527,21 @@ final class DownloadTest {
         s.stop();
     }
 
+    @Test void aFileOfAnOlderAppGoesOn() throws Exception {
+        byte[] d = random(4 << 20, 8);
+        ReleaseServer s = new ReleaseServer(d);
+        File f = fresh("legacy.zip");
+        Files.write(f.toPath(), Arrays.copyOf(d, 1 << 20));
+        dl(FAST).run(s.url(), f, d.length, sha(d), (b, t, sp) -> true);
+        ok("one-connection partial: content", same(f, d));
+        long first = Long.MAX_VALUE;
+        synchronized (s.rangeStarts) {
+            for (long a : s.rangeStarts) first = Math.min(first, a);
+        }
+        ok("one-connection partial: continues after its bytes (" + first + ")", first >= 1 << 20);
+        s.stop();
+    }
+
     /**
      * One connection crawls (8 KB/s) while the others get 2 MB/s: the end of the file must not wait for it. Every range
      * is too small to halve (1 MB each, minSplit 1 MB), so only the takeover of its unread rest by a connection at least

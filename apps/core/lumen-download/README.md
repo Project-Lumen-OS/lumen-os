@@ -42,7 +42,8 @@ The data goes to `<file>.part`, the missing ranges to `<file>.part.state` (the c
 expects, the size, the ETag, one `pos end` line per range), written after an fsync of the data every 2 s and at every
 stop, so a network loss, a pause or a restart continues each range where it stopped. A state file of another key or
 size is ignored. The file appears under its own name only when every byte is in. It gets that name before
-the state file goes, so a power cut between the two costs nothing. `ParallelDownload.have` counts the bytes on disk,
+the state file goes, so a power cut between the two costs nothing. A shorter file under the final name (what the former download of Lumen Installer
+left) continues as one missing range. `ParallelDownload.have` counts the bytes on disk,
 `discard` removes the file with its partial download.
 
 A server that ignores Range gets one plain connection from the first byte (no resume). A cut connection tries again

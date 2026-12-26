@@ -71,7 +71,6 @@ for = "all"
 from = "setup-late-1227.md"
 en = "The first setup no longer leaves out the picture step on a projector that is slow at its very first start, and it asks for the time zone again when the first answer does not come."
 ru = "Первая настройка больше не пропускает шаг с изображением, если проектор при самом первом включении отвечает не сразу, и ещё раз спрашивает часовой пояс, если первый ответ не пришёл."
-short = ["The first setup always has the picture step.", "Шаг с изображением в первой настройке есть всегда."]
 
 [[note]]
 id = "setup-end"
