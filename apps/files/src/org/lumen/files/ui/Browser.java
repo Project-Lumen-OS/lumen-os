@@ -33,7 +33,8 @@ import java.util.function.Predicate;
 
 /**
  * Where Files is and what lies there: the drives, the way in ({@link Nav}), the rows of the place in their order, those that
- * are picked and those that wait to be pasted. It reads on the thread that it is given; everything else is the main thread's.
+ * are picked and those that wait to be pasted. It looks for the drives on the thread that it is given and reads a place as an
+ * {@link Errand}; everything else is the main thread's.
  */
 final class Browser {
     static final int MAX_ROWS = 500, FOUND_LIMIT = 1000;
