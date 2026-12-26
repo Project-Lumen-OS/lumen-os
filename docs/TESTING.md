@@ -130,7 +130,7 @@ ends. The scripts run with `mksh`, the shell of Android, if this computer has it
 `tools/suites.tsv` has one row for each of them: its name, its kind, what it needs, what it reads, and the command. Each is a task:
 
 ```sh
-./gradlew suite-release-wave           # one suite
+./gradlew suite-devices-family         # one suite
 ./gradlew mutantSuites                 # those that break the code on purpose and ask whether the tests see it
 ./gradlew simulations                  # whole installations and updates on made-up partitions
 ```

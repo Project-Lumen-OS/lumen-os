@@ -81,7 +81,6 @@ class GappsAddonTest {
             if (mount == null) refuse() else done.also { mounts -= mount; undone += at.short(); if (mount.type != "overlay") Path.of(at).toFile().run { deleteRecursively(); mkdir() } }
         }
         unit.program("blockdev") { (what, _) -> if (what == "--getsz") sectors?.let { Answer(out = "$it\n") } ?: refuse() else done.also { onBlockdev(what) } }
-        unit.standIn("timeout").script("shift; exec \"$@\"")   // the limits of time are those of the script's own clock here
         for (folder in listOf("/mnt", "/metadata", "/system/etc/lumen/gapps/sysconfig", "/dev/block/mapper/$NAME/lost+found") + TARGETS) unit.folder(folder)
         unit.write("$ETC/gapps_allow.txt", list)
         Tree.file("$IMAGE/lumen-gapps-addon-sysconfig.xml").copyTo(unit.file("$ETC/gapps/sysconfig/lumen-gapps-addon.xml"))

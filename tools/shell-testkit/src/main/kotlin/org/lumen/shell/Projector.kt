@@ -88,6 +88,8 @@ class Projector(shell: String = "sh") : AutoCloseable {
         program("sleep") { (seconds) -> sleep(seconds.toDouble()); done }
         program("date") { args -> say(date(args.lastOrNull { it.startsWith("+") }.orEmpty())) }
         for (quiet in listOf("log", "sync", "chown", "chcon", "restorecon")) program(quiet) { done }
+        // The time limit of a script is for hardware that hangs. A program of this computer only takes longer when the computer is busy, and a stand-in that hangs answers with 124.
+        standIn("timeout").let { it.writeText("#!/bin/sh\nshift\nexec \"$@\"\n"); it.toFile().setExecutable(true) }
     }
 
     // ---- its files

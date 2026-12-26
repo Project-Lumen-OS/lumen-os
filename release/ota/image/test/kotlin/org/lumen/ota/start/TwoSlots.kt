@@ -10,7 +10,6 @@ import kotlin.io.path.copyTo
 import kotlin.io.path.isRegularFile
 import kotlin.io.path.readBytes
 import kotlin.io.path.relativeTo
-import kotlin.io.path.writeText
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.EnumSource
 import org.lumen.shell.Init
@@ -79,8 +78,6 @@ class TwoSlots(val family: Family) : AutoCloseable {
         unit.program("update_verifier") { verified = true; done }
         unit.program("blockdev") { refuse() }
         unit.before = { _, call -> if (call.program == "sleep") sleeps += call.args[0].toInt() }
-        // The time limit of a busy computer is another one than that of a HAL that hangs.
-        unit.standIn("timeout").let { it.writeText("#!/bin/sh\nshift\nexec \"$@\"\n"); it.toFile().setExecutable(true) }
         for (folder in listOf("/metadata/ota", "/metadata/lumen_ota", "/data/system", "/system/bin")) unit.folder(folder)
         unit.write("/proc/uptime", "12.34 5.67\n")
         unit.write(CONF, family.settings)
