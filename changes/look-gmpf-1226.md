@@ -1,0 +1,5 @@
+- RS 20 Ultra, Pro Master, Ultra Master, Pro, Pro Max Highlight and T10: while Dolby Vision plays, the picture mode has Dolby Vision Bright and Dark, as in the system of XGIMI. Before, every mode was grey then.
+- RS 20, all nine models: the Keystone page has Wall color adaptation, as in the system of XGIMI.
+- Play 6: the remote shortcut key turns the light on again when it goes from no color to a color.
+- Play 6: a projector that is closed while the screensaver runs has its own brightness again after it is opened.
+- Checked by tests, not yet on a projector.

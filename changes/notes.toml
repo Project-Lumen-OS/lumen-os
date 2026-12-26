@@ -117,6 +117,24 @@ ru = "Пока идёт Dolby Vision, в настройках изображен
 short = ["Screen size and gain for Dolby Vision.", "Размер и усиление экрана для Dolby Vision."]
 
 [[note]]
+id = "dolby-vision-modes"
+day = "2026-12-26"
+for = "g0067 g0077 g0078 g0088 g0089 t10"
+from = "look-gmpf-1226.md"
+en = "While Dolby Vision plays, you can choose between the picture modes Dolby Vision Bright and Dolby Vision Dark, as in the system of XGIMI."
+ru = "Пока идёт Dolby Vision, можно выбрать режим изображения Dolby Vision Bright или Dolby Vision Dark, как в системе XGIMI."
+short = ["Dolby Vision Bright and Dark.", "Режимы Dolby Vision Bright и Dark."]
+
+[[note]]
+id = "wall-color-rs20"
+day = "2026-12-26"
+for = "rs20"
+from = "look-gmpf-1226.md"
+en = "The Keystone page has Wall color adaptation, as in the system of XGIMI: the projector looks at the wall and corrects the colors for it."
+ru = "На странице трапеции появилась «Адаптация к цвету стены», как в системе XGIMI: проектор смотрит на стену и поправляет под неё цвета."
+short = ["Wall color adaptation.", "Адаптация к цвету стены."]
+
+[[note]]
 id = "t10-dynamic-black"
 day = "2026-12-26"
 for = "t10"
