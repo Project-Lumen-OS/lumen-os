@@ -33,7 +33,9 @@ import java.util.function.Consumer;
  * switch (it changes the mode while the values are written), Ultra 120 Hz (output timing), 3D, aspect ratio and the
  * HDMI rows, and nothing of the factory calibration: the adapters have no such call.
  *
- * <p>What is stored is {@link CopiedPictures}, the reads and writes of the page are {@link PicturePass}; here is what is copied when.
+ * <p>What is stored is {@link CopiedPictures}, the reads and writes of the page are {@link PicturePass}; here is what is copied when. A pass
+ * of many calls belongs to one picture on one input. When another one is on screen before its end it stops, nothing of it is stored as done
+ * ({@link #still}), and the news of that other one begins the next look.
  *
  * <p>Three user actions: {@link #copy} (this input's values of the mode and signal type on screen go to every other
  * input, with a question in the menu), {@link #undo} (every input that took the copy gets back the values it had
@@ -153,7 +155,7 @@ public final class InputCopy {
         this.profile = profile;
         this.source = source;
         this.store = store;
-        this.page = new PicturePass(dev, profile, this::guarded);
+        this.page = new PicturePass(dev, profile, this::guarded, () -> end(Outcome.FAILED, null, null, 0));
     }
 
     // ================================================================== what the menu shows
@@ -240,7 +242,7 @@ public final class InputCopy {
                 finish();
             };
             if (e == null || reset) {                       // a new mode or a reset: the whole set of values once
-                page.capture(h.st, go);
+                page.capture(h.st, vals -> still(h, () -> go.accept(vals)));
                 return;
             }
             Map<String, String> vals = page.singles(after);      // a write can move other values (the stock links)
@@ -283,7 +285,7 @@ public final class InputCopy {
             if (back == null && need.isEmpty()) { end(Outcome.NONE, h, null, 0); return; }
             ProjectorFeatures.Note lock = page.lockOf(h.st);
             if (lock != null) { end(Outcome.LOCKED, h, lock, 0); return; }   // later, when the page is open
-            page.capture(h.st, cur -> {
+            page.capture(h.st, cur -> still(h, () -> {
                 if (back == null && e.undo > 0) {                          // what Undo gives back: each value as it was before it was taken first
                     Map<String, String> before = e.before.computeIfAbsent(h.input, i -> new LinkedHashMap<>());
                     for (String k : need.keySet()) if (cur.containsKey(k)) before.putIfAbsent(k, cur.get(k));
@@ -291,14 +293,14 @@ public final class InputCopy {
                 Map<String, String> want = new LinkedHashMap<>();
                 if (back != null) want.putAll(back);
                 want.putAll(need);
-                page.write(h.st, cur, want, n -> {
+                page.write(h.st, cur, want, n -> still(h, () -> {
                     e.back.remove(h.input);
                     if (!e.vals.isEmpty()) e.taken.put(h.input, e.ver);
                     if (e.empty()) stored().entries.remove(h.key);
                     save();
                     end(Outcome.DONE, h, null, n);
-                });
-            });
+                }));
+            }));
         });
     }
 
@@ -307,7 +309,7 @@ public final class InputCopy {
             if (h == null) { end(Outcome.FAILED, null, null, 0); return; }
             ProjectorFeatures.Note lock = page.lockOf(h.st);
             if (lock != null) { end(Outcome.LOCKED, h, lock, 0); return; }
-            page.capture(h.st, vals -> {
+            page.capture(h.st, vals -> still(h, () -> {
                 if (vals.isEmpty()) { end(Outcome.FAILED, h, null, 0); return; }
                 CopiedPictures.Entry old = stored().entries.get(h.key);
                 CopiedPictures.Entry e = new CopiedPictures.Entry();
@@ -322,7 +324,7 @@ public final class InputCopy {
                 }
                 save();
                 end(Outcome.DONE, h, null, vals.size());
-            });
+            }));
         });
     }
 
@@ -332,7 +334,7 @@ public final class InputCopy {
             if (!canGame(h.st)) { end(Outcome.NONE, h, null, 0); return; }   // the game picture itself
             ProjectorFeatures.Note lock = page.lockOf(h.st);
             if (lock != null) { end(Outcome.LOCKED, h, lock, 0); return; }   // AI, Performance: the stock note
-            page.capture(h.st, vals -> {
+            page.capture(h.st, vals -> still(h, () -> {
                 vals.keySet().removeIf(k -> NOT_INTO_GAME.contains(FeatureId.of(k.split("@", 2)[0])));
                 if (vals.isEmpty()) { end(Outcome.FAILED, h, null, 0); return; }
                 String key = PictureNow.GAME + "|" + h.st.format().name();
@@ -344,7 +346,7 @@ public final class InputCopy {
                 stored().entries.put(key, e);
                 save();
                 end(Outcome.DONE, h, null, vals.size());
-            });
+            }));
         });
     }
 
@@ -363,12 +365,12 @@ public final class InputCopy {
             save();
             Map<String, String> mine = back.back.get(h.input);
             if (mine == null) { end(Outcome.DONE, h, null, 0); return; }
-            page.capture(h.st, cur -> page.write(h.st, cur, mine, n -> {     // the input on screen gets its values back now
+            page.capture(h.st, cur -> still(h, () -> page.write(h.st, cur, mine, n -> still(h, () -> {     // the input on screen gets its values back now
                 back.back.remove(h.input);
                 if (back.empty()) stored().entries.remove(h.key);
                 save();
                 end(Outcome.DONE, h, null, n);
-            }));
+            }))));
         });
     }
 
@@ -394,6 +396,14 @@ public final class InputCopy {
         source.read(guarded(input -> {
             if (input == null || input < 0 || !dev.ready()) { cb.accept(null); return; }
             dev.read(guarded(st -> cb.accept(here(input, st))));
+        }));
+    }
+
+    /** {@code go} while the input of {@code h} is on screen, else the pass is over: what it read, or wrote, was perhaps the next one's. */
+    private void still(Here h, Runnable go) {
+        source.read(guarded(input -> {
+            if (input != null && input == h.input) go.run();
+            else end(Outcome.FAILED, null, null, 0);
         }));
     }
 
