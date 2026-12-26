@@ -118,14 +118,14 @@ public class RowView extends FrameLayout {
 
     public void restyle() {
         mTitle.setVisibility(mTitleText.length() == 0 ? GONE : VISIBLE);
-        Theme.text(mTitle, Text.TITLE, Theme.TEXT1);
+        Theme.text(mTitle, Text.TITLE, Theme.P.text1);
         mTitle.setLineHeight(Theme.px(TITLE_H));
         if (mTitleSub.length() > 0) {
             SpannableStringBuilder b = new SpannableStringBuilder(mTitleText).append("  ");
             int s = b.length();
             b.append(mTitleSub);
             b.setSpan(new AbsoluteSizeSpan(Theme.px(22)), s, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
-            b.setSpan(new ForegroundColorSpan(Theme.TEXT3), s, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+            b.setSpan(new ForegroundColorSpan(Theme.P.text3), s, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             mTitle.setText(b);
         } else {
             mTitle.setText(mTitleText);

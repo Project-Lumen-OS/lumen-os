@@ -20,7 +20,7 @@ final class FieldBox extends View {
         super(c);
         GradientDrawable g = new GradientDrawable();
         g.setCornerRadius(Theme.pxf(Radius.FIELD_HOME));
-        g.setColor(Theme.SURFACE);
+        g.setColor(Theme.P.surface);
         setBackground(g);
     }
 

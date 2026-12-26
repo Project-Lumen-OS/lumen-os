@@ -180,8 +180,8 @@ public class ShelfView extends LinearLayout {
     }
 
     public void restyle() {
-        int t1 = mOnArt ? Theme.WHITE : Theme.TEXT1, t2 = mOnArt ? Color.WHITE_MUTED_HOME_B : Theme.TEXT2,
-                t3 = mOnArt ? Color.WHITE_MUTED_HOME_A : Theme.TEXT2;
+        int t1 = mOnArt ? Theme.WHITE : Theme.P.text1, t2 = mOnArt ? Color.WHITE_MUTED_HOME_B : Theme.P.text2,
+                t3 = mOnArt ? Color.WHITE_MUTED_HOME_A : Theme.P.text2;
         Theme.text(mEyebrowText, Text.SECTION, t2);
         mEyebrowText.setLineHeight(Theme.px(28));
         setEyebrowText();
@@ -211,7 +211,7 @@ public class ShelfView extends LinearLayout {
             if (b.length() > 0) {
                 int s = b.length();
                 b.append("  ·  ");
-                int col = mOnArt ? Color.WHITE_MUTED_HOME_EYEBROW_TEXT : Theme.TEXT3;
+                int col = mOnArt ? Color.WHITE_MUTED_HOME_EYEBROW_TEXT : Theme.P.text3;
                 b.setSpan(new ForegroundColorSpan(col), s, b.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
             }
             b.append(mEyebrowTail);
@@ -280,8 +280,8 @@ public class ShelfView extends LinearLayout {
                 bg = f ? Theme.WHITE : Color.WHITE_TINT_HOME_BUTTON_FOCUS;
                 fg = f ? Color.INK_ON_WHITE : Theme.WHITE;
             } else {
-                bg = f ? Theme.FOCUS : Theme.dark() ? Color.WHITE_TINT : Theme.SURFACE;
-                fg = f ? Theme.ON_FOCUS : Theme.TEXT1;
+                bg = f ? Theme.P.focus : Theme.dark() ? Color.WHITE_TINT : Theme.P.surface;
+                fg = f ? Theme.P.onFocus : Theme.P.text1;
             }
             g.setColor(bg);
             b.setBackground(g);
@@ -368,7 +368,7 @@ public class ShelfView extends LinearLayout {
             float h = getHeight(), r = h / 2, x = 0;
             for (int i = 0; i < mPages; i++) {
                 float w = Theme.pxf(i == mPage ? 34 : 10);
-                int on = mOnArt ? Theme.WHITE : Theme.TEXT1, off = mOnArt ? Color.WHITE_TRACK_HOME_OFF_A : Theme.alpha(Theme.TEXT1, Alpha.TRACK);
+                int on = mOnArt ? Theme.WHITE : Theme.P.text1, off = mOnArt ? Color.WHITE_TRACK_HOME_OFF_A : Theme.alpha(Theme.P.text1, Alpha.TRACK);
                 mP.setColor(i == mPage ? on : off);
                 mR.set(x, 0, x + w, h);
                 c.drawRoundRect(mR, r, r, mP);
@@ -395,11 +395,11 @@ public class ShelfView extends LinearLayout {
         @Override
         protected void onDraw(Canvas c) {
             float w = getWidth(), h = getHeight(), r = h / 2f;
-            mP.setColor(mOnArt ? Color.WHITE_TRACK : Theme.alpha(Theme.TEXT1, Alpha.TRACK_HOME_A));
+            mP.setColor(mOnArt ? Color.WHITE_TRACK : Theme.alpha(Theme.P.text1, Alpha.TRACK_HOME_A));
             mR.set(0, 0, w, h);
             c.drawRoundRect(mR, r, r, mP);
             if (mPermille < 0) return;
-            mP.setColor(mOnArt ? Theme.WHITE : Theme.PROGRESS);
+            mP.setColor(mOnArt ? Theme.WHITE : Theme.P.progress);
             mR.set(0, 0, w * Math.min(1000, mPermille) / 1000f, h);
             c.drawRoundRect(mR, r, r, mP);
         }

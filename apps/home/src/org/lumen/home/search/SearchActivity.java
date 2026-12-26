@@ -98,7 +98,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         super.onCreate(b);
         Theme.init(this);
         sActive = this;
-        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.BG));
+        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.P.bg));
         build();
         handle(getIntent());
     }
@@ -212,8 +212,8 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         mRoot.addView(mMic, ml);
         mField = new EditText(this);
         mField.setBackground(null);
-        Theme.text(mField, Text.BODY, Theme.TEXT1);
-        mField.setHintTextColor(Theme.TEXT3);
+        Theme.text(mField, Text.BODY, Theme.P.text1);
+        mField.setHintTextColor(Theme.P.text3);
         mField.setHint(R.string.search_hint);
         mField.setSingleLine(true);
         mField.setInputType(InputType.TYPE_CLASS_TEXT | InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS);
@@ -246,7 +246,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         mField.setElevation(Theme.pxf(FIELD_Z));
         mRoot.addView(mField, fl);
         mStatus = new TextView(this);
-        Theme.text(mStatus, Text.BODY, Theme.TEXT2);
+        Theme.text(mStatus, Text.BODY, Theme.P.text2);
         mStatus.setSingleLine(true);
         mStatus.setEllipsize(TextUtils.TruncateAt.END);
         FrameLayout.LayoutParams sl = new FrameLayout.LayoutParams(Theme.px(1728), -2);
@@ -599,7 +599,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         if (upUptime - mVoiceDown < TAP_MS) {
             mVoice.cancel();
             mMic.setListening(false);
-            mField.setTextColor(Theme.TEXT1);
+            mField.setTextColor(Theme.P.text1);
             showStatus(getString(R.string.voice_hold));
             showIme();
             return;
@@ -620,7 +620,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
 
     @Override
     public void onPartial(String text) {
-        mField.setTextColor(Theme.TEXT2);
+        mField.setTextColor(Theme.P.text2);
         mField.setText(text);
         mField.setSelection(text.length());
     }
@@ -628,7 +628,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     public void onFinal(String text) {
         mMic.setListening(false);
-        mField.setTextColor(Theme.TEXT1);
+        mField.setTextColor(Theme.P.text1);
         mField.setText(text);
         mField.setSelection(text.length());
         remember(text);
@@ -640,7 +640,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     public void onFailed(boolean remembered) {
         mMic.setListening(false);
-        mField.setTextColor(Theme.TEXT1);
+        mField.setTextColor(Theme.P.text1);
         showStatus(getString(R.string.voice_unavailable));
         showIme();
     }
@@ -648,7 +648,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     public void onPack(boolean question) {
         mMic.setListening(false);
-        mField.setTextColor(Theme.TEXT1);
+        mField.setTextColor(Theme.P.text1);
         showStatus(getString(R.string.lumen_voice_downloading));
         if (!question) showIme();
     }
@@ -656,7 +656,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     public void onEnd() {
         mMic.setListening(false);
-        mField.setTextColor(Theme.TEXT1);
+        mField.setTextColor(Theme.P.text1);
         if (mField.length() == 0) showStatus(getString(R.string.voice_nothing_heard));
     }
 

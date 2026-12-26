@@ -122,12 +122,12 @@ public class SourceMenu extends FrameLayout {
         mPanel.removeAllViews();
         mRows.clear();
         GradientDrawable bg = new GradientDrawable();
-        bg.setColor(Theme.PANEL);
+        bg.setColor(Theme.P.panel);
         bg.setCornerRadius(Theme.pxf(Radius.PANEL));
-        bg.setStroke(Math.max(1, Theme.px(1)), Theme.PANEL_LINE);
+        bg.setStroke(Math.max(1, Theme.px(1)), Theme.P.panelLine);
         mPanel.setBackground(bg);
         TextView h = new TextView(c);
-        Theme.text(h, Text.SECTION, Theme.PTEXT3);
+        Theme.text(h, Text.SECTION, Theme.P.ptext3);
         h.setText(R.string.source_title);
         h.setPadding(Theme.px(Space.INSET_HOME_A), Theme.px(Space.SECTION_GAP), Theme.px(Space.INSET_HOME_A), Theme.px(Space.TITLE_GAP_HOME));
         mPanel.addView(h);
@@ -135,7 +135,7 @@ public class SourceMenu extends FrameLayout {
             Entry e = mEntries.get(i);
             if (e.chevron && i > 0) {
                 View sep = new View(c);
-                sep.setBackgroundColor(Theme.PANEL_LINE);
+                sep.setBackgroundColor(Theme.P.panelLine);
                 LinearLayout.LayoutParams sp = new LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, Math.max(1, Theme.px(1)));
                 sp.setMargins(Theme.px(Space.INSET_HOME_A), Theme.px(Space.SECTION_GAP_HOME_A), Theme.px(Space.INSET_HOME_A), Theme.px(Space.SECTION_GAP_HOME_A));
                 mPanel.addView(sep, sp);
@@ -188,7 +188,7 @@ public class SourceMenu extends FrameLayout {
             GradientDrawable g = null;
             if (f) {
                 g = new GradientDrawable();
-                g.setColor(Theme.PFOCUS);
+                g.setColor(Theme.P.pfocus);
                 g.setCornerRadius(Theme.pxf(Radius.ROW));
             }
             row.setBackground(g);
@@ -196,15 +196,15 @@ public class SourceMenu extends FrameLayout {
             float s = f && Theme.animations() ? Focus.ROW : 1f;
             row.animate().scaleX(s).scaleY(s).setDuration(f ? Theme.FOCUS_IN_MS : Theme.FOCUS_OUT_MS).start();
             ImageView ic = (ImageView) row.getChildAt(0);
-            ic.getDrawable().setTint(f ? Theme.ON_PFOCUS : Theme.PTEXT2);
+            ic.getDrawable().setTint(f ? Theme.P.onPfocus : Theme.P.ptext2);
             LinearLayout tx = (LinearLayout) row.getChildAt(1);
-            Theme.text((TextView) tx.getChildAt(0), Text.LABEL, f ? Theme.ON_PFOCUS : Theme.PTEXT1);
+            Theme.text((TextView) tx.getChildAt(0), Text.LABEL, f ? Theme.P.onPfocus : Theme.P.ptext1);
             if (tx.getChildCount() > 1) {
-                Theme.text((TextView) tx.getChildAt(1), Text.CAPTION, f ? Theme.ON_PFOCUS : Theme.PTEXT2);
+                Theme.text((TextView) tx.getChildAt(1), Text.CAPTION, f ? Theme.P.onPfocus : Theme.P.ptext2);
             }
             if (row.getChildCount() > 2) {
                 Drawable d = ((ImageView) row.getChildAt(2)).getDrawable();
-                d.setTint(f ? Theme.ON_PFOCUS : e.current ? Theme.ACCENT : Theme.PTEXT2);
+                d.setTint(f ? Theme.P.onPfocus : e.current ? Theme.P.accent : Theme.P.ptext2);
             }
         }
     }

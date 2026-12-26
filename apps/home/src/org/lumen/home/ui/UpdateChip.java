@@ -95,8 +95,8 @@ public class UpdateChip extends TextView {
             bg = mFocused ? Theme.WHITE : Color.WHITE_TINT_HOME_BUTTON_FOCUS;
             fg = mFocused ? Color.INK_ON_WHITE : Theme.WHITE;
         } else {
-            bg = mFocused ? Theme.FOCUS : Theme.dark() ? Color.WHITE_TINT : Theme.SURFACE;
-            fg = mFocused ? Theme.ON_FOCUS : Theme.TEXT1;
+            bg = mFocused ? Theme.P.focus : Theme.dark() ? Color.WHITE_TINT : Theme.P.surface;
+            fg = mFocused ? Theme.P.onFocus : Theme.P.text1;
         }
         Theme.text(this, Text.LABEL, fg);
         setTextAlignment(TEXT_ALIGNMENT_GRAVITY);

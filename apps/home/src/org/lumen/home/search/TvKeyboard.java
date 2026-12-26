@@ -104,7 +104,7 @@ final class TvKeyboard extends View {
         mSym = build(SYM);
         mRows = mNative;
         mActionLabel = c.getString(R.string.search);
-        mBgP.setColor(Theme.SURFACE);
+        mBgP.setColor(Theme.P.surface);
         mLetterFace = Ui.font(c, LETTER);
         mWordFace = Ui.font(c, WORD);
         mTextP.setTextAlign(Paint.Align.CENTER);
@@ -250,8 +250,8 @@ final class TvKeyboard extends View {
             for (int j = 0; j < row.size(); j++) {
                 Key k = row.get(j);
                 boolean f = i == mRow && j == mCol;
-                int fill = f ? Theme.FOCUS : (k.type == T_ACTION ? Theme.ACCENT : (k.type == T_TEXT ? Theme.SURFACE2 : Theme.SURFACE3));
-                int ink = f || k.type == T_ACTION ? Theme.ON_FOCUS : Theme.TEXT1;
+                int fill = f ? Theme.P.focus : (k.type == T_ACTION ? Theme.P.accent : (k.type == T_TEXT ? Theme.P.surface2 : Theme.P.panelLine));
+                int ink = f || k.type == T_ACTION ? Theme.P.onFocus : Theme.P.text1;
                 mKeyP.setColor(fill);
                 if (f) {
                     float g = Theme.pxf(3);

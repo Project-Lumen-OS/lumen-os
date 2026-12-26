@@ -84,7 +84,7 @@ public class StatusView extends LinearLayout {
     }
 
     public void restyle() {
-        int t1 = mOnArt ? Theme.WHITE : Theme.TEXT1, t2 = mOnArt ? Color.WHITE_MUTED_HOME_C : Theme.TEXT2;
+        int t1 = mOnArt ? Theme.WHITE : Theme.P.text1, t2 = mOnArt ? Color.WHITE_MUTED_HOME_C : Theme.P.text2;
         Theme.text(mWx, Text.CAPTION, t2);
         mWx.setFontFeatureSettings("tnum");
         Theme.text(mClock, Text.VALUE_HOME_CLOCK, t1);

@@ -44,13 +44,13 @@ final class MicView extends View {
     protected void onDraw(Canvas c) {
         float w = getWidth(), r = w / 2f;
         if (mListening) {
-            mP.setColor(Theme.alpha(Theme.ACCENT, Alpha.TINT_HOME_B));
+            mP.setColor(Theme.alpha(Theme.P.accent, Alpha.TINT_HOME_B));
             c.drawCircle(r, r, r * (0.9f + 0.25f * mLevel), mP);
         }
-        mP.setColor(mFocused || mListening ? Theme.FOCUS : Theme.alpha(Theme.TEXT1, Alpha.TINT_HOME_A));
+        mP.setColor(mFocused || mListening ? Theme.P.focus : Theme.alpha(Theme.P.text1, Alpha.TINT_HOME_A));
         c.drawCircle(r, r, r * 0.86f, mP);
         int s = Theme.px(34), o = (int) (r - s / 2f);
-        mIcon.setTint(mFocused || mListening ? Theme.ON_FOCUS : Theme.TEXT1);
+        mIcon.setTint(mFocused || mListening ? Theme.P.onFocus : Theme.P.text1);
         mIcon.setBounds(o, o, o + s, o + s);
         mIcon.draw(c);
     }

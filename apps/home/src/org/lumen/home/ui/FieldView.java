@@ -20,11 +20,11 @@ public class FieldView extends View {
     @Override
     protected void onDraw(Canvas c) {
         float w = getWidth(), h = getHeight();
-        c.drawColor(Theme.BG);
-        mP.setShader(new RadialGradient(w * 0.92f, -h * 0.05f, w * 0.62f, Theme.BG_GLOW, Theme.BG_GLOW & 0x00FFFFFF,
+        c.drawColor(Theme.P.bg);
+        mP.setShader(new RadialGradient(w * 0.92f, -h * 0.05f, w * 0.62f, Theme.P.bgGlow, Theme.P.bgGlow & 0x00FFFFFF,
                 Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, mP);
-        mP.setShader(new LinearGradient(0, h, w * 0.45f, h * 0.45f, Theme.BG_LOW, Theme.BG_LOW & 0x00FFFFFF,
+        mP.setShader(new LinearGradient(0, h, w * 0.45f, h * 0.45f, Theme.P.bgLow, Theme.P.bgLow & 0x00FFFFFF,
                 Shader.TileMode.CLAMP));
         c.drawRect(0, 0, w, h, mP);
         mP.setShader(null);

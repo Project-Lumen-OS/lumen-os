@@ -178,7 +178,7 @@ public class BackdropView extends FrameLayout {
     protected void dispatchDraw(Canvas c) {
         super.dispatchDraw(c);
         if (mVeil > 0f) {
-            mVeilPaint.setColor(Theme.alpha(Theme.BG, Alpha.SCRIM_HOME_VEIL_PAINT * mVeil));
+            mVeilPaint.setColor(Theme.alpha(Theme.P.bg, Alpha.SCRIM_HOME_VEIL_PAINT * mVeil));
             c.drawRect(0, 0, getWidth(), getHeight(), mVeilPaint);
         }
     }
@@ -232,7 +232,7 @@ public class BackdropView extends FrameLayout {
             float w = getWidth(), h = getHeight();
             if (w <= 0 || h <= 0) return;
             mP.setAlpha(255);   // the frame's hairline leaves mP at 12 %: every gradient here is opaque
-            c.drawColor(Theme.BG);
+            c.drawColor(Theme.P.bg);
             if (mMode == ArtRule.NONE) return;
             if (mMode == ArtRule.FULL) {
                 if (mSharp != null) cover(c, mSharp, w, h, 1f, false, mBmp);
@@ -275,7 +275,7 @@ public class BackdropView extends FrameLayout {
         private void fade(Canvas c, float w, float h) {
             float y0 = Theme.pxf(Grid.ART_FADE_FROM), y2 = Theme.pxf(Grid.ART_FADE_TO);
             float mid = (Grid.ART_FADE_MID - Grid.ART_FADE_FROM) / (float) (Grid.ART_FADE_TO - Grid.ART_FADE_FROM);
-            int bg = Theme.BG;
+            int bg = Theme.P.bg;
             int[] col = { Theme.alpha(bg, 0f), Theme.alpha(bg, Theme.dark() ? FADE_MID_DARK : FADE_MID_LIGHT), bg };
             mP.setShader(new LinearGradient(0, y0, 0, y2, col, new float[] { 0f, mid, 1f }, Shader.TileMode.CLAMP));
             c.drawRect(0, y0, w, h, mP);

@@ -296,7 +296,7 @@ public class HomeActivity extends Activity {
     // ------------------------------------------------------------------ putting it together
 
     private void build(FirstFrame start) {
-        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.BG));
+        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.P.bg));
         mPage = layer();
         mCorner = new StatusView(this);
         mBigClock = new CalmView(this);
@@ -428,7 +428,7 @@ public class HomeActivity extends Activity {
     private void restyle(Palette p) {
         if (p == Theme.P) return;
         Theme.apply(p);
-        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.BG));
+        getWindow().setBackgroundDrawable(new ColorDrawable(Theme.P.bg));
         mHero.restyle();
         mCorner.restyle();
         mBigClock.restyle();
