@@ -849,6 +849,15 @@ en = "If you named an HDMI input in Lumen Home before 18 November, the name is n
 ru = "Если до 18 ноября вы назвали вход HDMI в Lumen Home, это имя теперь видно везде: на главном экране, в меню и на карточке кнопки «Источник». Изменить его можно в настройках Android, в разделе входов."
 
 [[note]]
+id = "bluetooth-comes-back"
+day = "2026-12-26"
+for = "all"
+from = "base-faults-1226.md"
+en = "Bluetooth comes back by itself when its chip is away for a moment, for example after waking up. Settings no longer closes with an error when a Wi-Fi network does not connect."
+ru = "Bluetooth сам возвращается, если его чип ненадолго пропал, например после пробуждения. Настройки больше не закрываются с ошибкой, когда сеть Wi-Fi не подключилась."
+short = ["Bluetooth comes back by itself.", "Bluetooth сам возвращается."]
+
+[[note]]
 id = "home-hero"
 day = "2026-12-26"
 for = "all"
