@@ -11,7 +11,7 @@ import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
 
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 import org.lumen.moduleapi.ModuleRows;
 import org.lumen.moduleapi.Signers;
 

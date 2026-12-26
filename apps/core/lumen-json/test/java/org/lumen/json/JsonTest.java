@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.control.vcontrol;
+package org.lumen.json;
 
 import static com.google.common.truth.Truth.assertWithMessage;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import org.junit.jupiter.api.Test;
 
-/** The JSON of the phone, as lenient as that of the stock app, and never nested deeper than the reader can go. */
+/** JSON as lenient as Gson reads it, and never nested deeper than the reader can go. */
 final class JsonTest {
     @Test void readsWhatGsonReads() throws Json.BadJson {
         assertWithMessage("lenient json").that(String.valueOf(Json.parse("{'a': [1, -2.5e3, true, null], b: \"q\\\"\\u0041\\n\"}"))).isEqualTo("{a=[1, -2.5e3, true, null], b=q\"A\n}");

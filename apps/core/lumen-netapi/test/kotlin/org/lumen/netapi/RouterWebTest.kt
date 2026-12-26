@@ -138,10 +138,10 @@ class RouterWebTest {
     }
 
     @Test fun pathsMatch() {
-        val exact = Router.Op("GET", "/v1/state", true, { true }) { _, _ -> Router.ok(org.lumen.control.vcontrol.Json.Obj()) }
+        val exact = Router.Op("GET", "/v1/state", true, { true }) { _, _ -> Router.ok(org.lumen.json.Json.Obj()) }
         assertThat(exact.match("/v1/state")).isEmpty()
         assertThat(exact.match("/v1/states")).isNull()
-        val tpl = Router.Op("GET", "/v1/settings/{id}", true, { true }) { _, _ -> Router.ok(org.lumen.control.vcontrol.Json.Obj()) }
+        val tpl = Router.Op("GET", "/v1/settings/{id}", true, { true }) { _, _ -> Router.ok(org.lumen.json.Json.Obj()) }
         assertThat(tpl.match("/v1/settings/picture.mode")).isEqualTo("picture.mode")
         assertThat(tpl.match("/v1/settings")).isNull()
         assertThat(tpl.match("/v1/actions/x")).isNull()

@@ -11,7 +11,7 @@ import java.util.Map;
 import java.util.regex.Pattern;
 import java.util.zip.GZIPOutputStream;
 
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 import org.lumen.privacy.LumenServers;
 
 /**

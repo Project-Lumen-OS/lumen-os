@@ -13,6 +13,7 @@ plugins {
 
 val src = lumen.moduleDir.resolve("src")
 val control = lumen.core("lumen-control").resolve("src")
+val json = lumen.core("lumen-json").resolve("src")
 val api = lumen.core("lumen-module-api").resolve("src")
 val core = lumen.core("lumen-core").resolve("src")
 
@@ -21,10 +22,10 @@ val core = lumen.core("lumen-core").resolve("src")
 // in its own app, netapi of lumen-modules, answers as the engine itself)
 sourceSets.main {
     java {
-        srcDirs(src, control, api, core)
+        srcDirs(src, control, json, api, core)
         include("org/lumen/netapi/*.java")
         include("org/lumen/control/KeyAction.java", "org/lumen/control/RemoteKey.java",
-            "org/lumen/control/vcontrol/Json.java", "org/lumen/control/utils/LanAddress.java")
+            "org/lumen/control/utils/LanAddress.java", "org/lumen/json/Json.java")
         include("org/lumen/moduleapi/CoreProtocol.java", "org/lumen/moduleapi/CorePort.java")
         include("org/lumen/core/CoreCalls.java", "org/lumen/core/ControlCap.java")
     }

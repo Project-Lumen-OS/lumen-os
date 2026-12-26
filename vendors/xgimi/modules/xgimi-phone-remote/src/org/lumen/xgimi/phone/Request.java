@@ -3,7 +3,7 @@ package org.lumen.xgimi.phone;
 
 import java.util.Collections;
 import java.util.Map;
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 
 /**
  * One message of the phone (stock com.xgimi.common.entity.VcontrolCmd), only the fields Lumen answers. Fields are

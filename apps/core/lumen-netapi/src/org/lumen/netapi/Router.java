@@ -13,7 +13,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.Supplier;
 import org.lumen.control.KeyAction;
 import org.lumen.control.RemoteKey;
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 
 /**
  * The endpoints of the API: one table of operations ({@link #operations}), the only

@@ -12,7 +12,7 @@ import java.util.function.BooleanSupplier;
 import java.util.function.LongSupplier;
 import java.util.function.Supplier;
 
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 import org.lumen.moduleweb.WebAccess;
 import org.lumen.netapi.Http;
 

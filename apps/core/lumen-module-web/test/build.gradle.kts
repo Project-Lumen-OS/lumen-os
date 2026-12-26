@@ -9,7 +9,7 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = listOf("lumen-module-web", "lumen-netapi", "lumen-control", "lumen-module-api", "lumen-qr", "lumen-ui").map { lumen.core(it).resolve("src") }
+val src = listOf("lumen-module-web", "lumen-netapi", "lumen-control", "lumen-json", "lumen-module-api", "lumen-qr", "lumen-ui").map { lumen.core(it).resolve("src") }
 lumen.classes("main", src,
     "org/lumen/moduleweb/WebAccess.java", "org/lumen/netapi/HttpServer.java", "org/lumen/netapi/Pairing.java")
 

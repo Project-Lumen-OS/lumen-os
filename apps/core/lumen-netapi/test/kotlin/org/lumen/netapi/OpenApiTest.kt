@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.lumen.control.KeyAction
 import org.lumen.control.RemoteKey
-import org.lumen.control.vcontrol.Json
+import org.lumen.json.Json
 
 /**
  * The OpenAPI document the projector serves and the Lumen site shows (assets/lumen_netapi/openapi.json) against the

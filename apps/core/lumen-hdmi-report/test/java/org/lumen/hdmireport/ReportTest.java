@@ -25,7 +25,7 @@ import java.util.concurrent.atomic.AtomicReference;
 import java.util.zip.GZIPInputStream;
 
 import org.junit.jupiter.api.Test;
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleweb.WebAccess;
 import org.lumen.netapi.Http;

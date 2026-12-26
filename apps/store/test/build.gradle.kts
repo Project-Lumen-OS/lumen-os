@@ -21,22 +21,22 @@ plugins {
 
 val src = lumen.moduleDir.resolve("src")
 val api = lumen.core("lumen-module-api").resolve("src")
-val control = lumen.core("lumen-control").resolve("src")
+val json = lumen.core("lumen-json").resolve("src")
 
 sourceSets.main {
     java {
-        srcDirs(src, api, control, lumen.core("lumen-core").resolve("src"))
+        srcDirs(src, api, json, lumen.core("lumen-core").resolve("src"))
         include("org/lumen/store/Catalog.java", "org/lumen/store/CatalogSig.java", "org/lumen/store/Access.java",
             "org/lumen/store/StoreView.java", "org/lumen/store/CoreUpdate.java", "org/lumen/store/Shelf.java",
             "org/lumen/store/ShelfFocus.java", "org/lumen/store/Steps.java", "org/lumen/store/Actions.java",
             "org/lumen/store/RowPreview.java", "org/lumen/store/ArtFit.java", "org/lumen/store/Entitlement.java")
-        include("org/lumen/moduleapi/Signers.java", "org/lumen/moduleapi/ModuleRows.java", "org/lumen/control/vcontrol/Json.java")
+        include("org/lumen/moduleapi/Signers.java", "org/lumen/moduleapi/ModuleRows.java", "org/lumen/json/Json.java")
         // what Core and the watchdog of the image say to each other
         include("org/lumen/core/CoreHealth.java")
     }
 }
 
-lumen.androidClasses(listOf(src, api, control) + listOf("lumen-ui", "lumen-icons", "lumen-privacy").map { lumen.core(it).resolve("src") },
+lumen.androidClasses(listOf(src, api, json) + listOf("lumen-ui", "lumen-icons", "lumen-privacy").map { lumen.core(it).resolve("src") },
     "org/lumen/store/Engine.java", "org/lumen/store/InstallReceiver.java", "org/lumen/store/Restart.java")
 val res = (listOf("lumen-ui", "lumen-icons", "lumen-common-strings").map(lumen::core) + lumen.moduleDir).map { it.resolve("res") }.toTypedArray()
 lumen.resourceNames("org.lumen.store", *res)

@@ -8,7 +8,7 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 import org.lumen.moduleapi.CoreProtocol;
 
 /**

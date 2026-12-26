@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.control.vcontrol;
+package org.lumen.json;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
@@ -7,15 +7,15 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The JSON of the stock protocol, read and written the way stock vcontrol's Gson does: reading is lenient (single
- * quotes and bare words, as Gson.fromJson reads them; the open Home Assistant client sends Python's str(dict)), a
+ * JSON, read and written the way Gson does by default, which the clients of the projector expect: reading is lenient (single
+ * quotes and bare words; the open Home Assistant client sends Python's str(dict)), a
  * number keeps its text ({@link Num}), and the whole text must be one value. Writing keeps the field order it is
  * given, leaves out nulls and escapes like Gson's default writer (HTML characters as \\u00XX). Nesting deeper than
  * {@link #MAX_DEPTH} is refused: the reader recurses, and any LAN host could otherwise end the projector app's
  * process with a deep enough message.
  */
 public final class Json {
-    /** Stock messages nest 3 deep. */
+    /** The messages of the clients nest 3 deep. */
     static final int MAX_DEPTH = 32;
 
     private final String s;
@@ -26,7 +26,7 @@ public final class Json {
         this.s = s;
     }
 
-    /** A number of the text, kept as written (stock coerces it per field: int, String or Double). */
+    /** A number of the text, kept as written: the reader of a field says whether it is an int, a text or a double. */
     public static final class Num {
         public final String text;
 
@@ -176,7 +176,7 @@ public final class Json {
 
     /**
      * An object written in the order its fields are put; a null field is left out, as Gson leaves it out. A List value
-     * is written as an array (the network API's lists; the stock protocol never puts one).
+     * is written as an array.
      */
     public static final class Obj {
         private final StringBuilder b = new StringBuilder("{");

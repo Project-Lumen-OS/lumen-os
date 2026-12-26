@@ -18,12 +18,12 @@ application {
 }
 
 // kt net-endpoints asks LumenServers of lumen-privacy what the switch "No contact with Lumen servers" cuts, the same
-// class that every Lumen client asks, and kt kmod reads its records with the JSON reader of lumen-control.
+// class that every Lumen client asks, and kt kmod reads its records with lumen-json.
 sourceSets.main {
     java {
-        srcDir("../../apps/core/lumen-control/src")
+        srcDir("../../apps/core/lumen-json/src")
         srcDir("../../apps/core/lumen-privacy/src")
-        include("org/lumen/control/vcontrol/Json.java", "org/lumen/privacy/LumenServers.java")
+        include("org/lumen/json/Json.java", "org/lumen/privacy/LumenServers.java")
     }
 }
 

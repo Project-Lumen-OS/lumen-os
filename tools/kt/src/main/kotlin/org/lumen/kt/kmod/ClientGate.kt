@@ -2,7 +2,7 @@
 package org.lumen.kt.kmod
 
 import java.io.File
-import org.lumen.control.vcontrol.Json
+import org.lumen.json.Json
 import org.lumen.kt.hdr.Py
 
 /**

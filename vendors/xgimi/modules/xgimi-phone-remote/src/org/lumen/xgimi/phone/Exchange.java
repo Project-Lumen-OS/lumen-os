@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.xgimi.phone;
 
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 
 /** One message being answered: what came in, from whom, and the TCP port while it listens (stock Params). */
 final class Exchange {

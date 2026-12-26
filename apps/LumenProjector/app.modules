@@ -39,6 +39,7 @@ module    lumen-privacy
 module    lumen-audio
 # the keys and the volume for somebody outside of the remote
 module    lumen-control
+module    lumen-json
 # the menu engine's face for Lumen Core (Core API: features, read, set, run, open, control); the network control API
 # itself is an app of its own now (netapi of lumen-modules), reaching it through Core
 file      apps/core/lumen-netapi/src/org/lumen/netapi/Projector.java src/org/lumen/netapi/Projector.java

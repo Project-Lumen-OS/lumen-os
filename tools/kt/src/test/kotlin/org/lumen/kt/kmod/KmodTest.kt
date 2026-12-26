@@ -52,7 +52,7 @@ class KmodTest {
     /** The recorded stock builds of the k192 hub. */
     @Suppress("UNCHECKED_CAST")
     private fun k192Builds(): List<Map<String, Any?>> {
-        val rec = org.lumen.control.vcontrol.Json.parse(File(hubDir, "prebuilt/lumen_port_k192.ko.gate.json").readText()) as Map<String, Any?>
+        val rec = org.lumen.json.Json.parse(File(hubDir, "prebuilt/lumen_port_k192.ko.gate.json").readText()) as Map<String, Any?>
         return rec["builds"] as List<Map<String, Any?>>
     }
 
@@ -107,7 +107,7 @@ class KmodTest {
     @Test
     fun theModelRefusesAnotherProfilesHubAndAnUnknownSymbol() {
         @Suppress("UNCHECKED_CAST")
-        val rec = org.lumen.control.vcontrol.Json.parse(File(hubDir, "prebuilt/lumen_port_k192.ko.gate.json").readText()) as Map<String, Any?>
+        val rec = org.lumen.json.Json.parse(File(hubDir, "prebuilt/lumen_port_k192.ko.gate.json").readText()) as Map<String, Any?>
         @Suppress("UNCHECKED_CAST")
         val b = (rec["builds"] as List<Map<String, Any?>>).first()
         val s = HubGate.stockOf(b)

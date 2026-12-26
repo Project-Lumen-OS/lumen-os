@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.parts.irislight;
 
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 
 import java.io.File;
 import java.io.IOException;

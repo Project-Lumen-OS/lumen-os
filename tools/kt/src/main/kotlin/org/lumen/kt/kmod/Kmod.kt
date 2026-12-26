@@ -67,7 +67,7 @@ object Kmod {
         } catch (e: java.io.IOException) {
             io.err.println("kt kmod: ERROR ${e.message}")
             1
-        } catch (e: org.lumen.control.vcontrol.Json.BadJson) {
+        } catch (e: org.lumen.json.Json.BadJson) {
             io.err.println("kt kmod: ERROR a gate record is no JSON: ${e.message}")
             1
         }

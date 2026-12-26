@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.xgimi.phone;
 
-import org.lumen.control.vcontrol.Json;
+import org.lumen.json.Json;
 
 /**
  * Stock FeedbackInfo as Gson writes it: its own fields by name (action, deviceInfo, endScreenCapTime, extraInfo,

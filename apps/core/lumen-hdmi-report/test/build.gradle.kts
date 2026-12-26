@@ -9,7 +9,7 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = listOf("lumen-hdmi-report", "lumen-module-web", "lumen-netapi", "lumen-control", "lumen-module-api", "lumen-privacy", "lumen-qr", "lumen-ui")
+val src = listOf("lumen-hdmi-report", "lumen-module-web", "lumen-netapi", "lumen-control", "lumen-json", "lumen-module-api", "lumen-privacy", "lumen-qr", "lumen-ui")
     .map { lumen.core(it).resolve("src") }
 lumen.classes("main", src,
     *listOf("HdmiReport", "Texts", "Upload", "ReportApi").map { "org/lumen/hdmireport/$it.java" }.toTypedArray())
