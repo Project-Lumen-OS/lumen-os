@@ -5,7 +5,7 @@
 ; MediaTek's VSS capture HAL (hal_mtkvsscapture_default) and hands it a buffer the graphics allocator made
 ; (hal_graphics_allocator_default owns the dmabuf fd; heap mtk_mali_gop_uncached since the composer usage).
 ; Stock gives only platform_app (its own client, which allocates the buffer itself) the server side, and no domain
-; the client attribute. The TITAN Noir Max beta22 log showed the two denials this file covers:
+; the client attribute. The two denials that this file covers:
 ;   avc: denied { call } scontext=system_app tcontext=hal_mtkvsscapture_default tclass=binder
 ;   avc: denied { use } path="/dmabuf:system-uncached" scontext=hal_mtkvsscapture_default
 ;        tcontext=hal_graphics_allocator_default tclass=fd

@@ -6,7 +6,7 @@ import java.util.regex.Pattern;
 
 /**
  * A stored lens position as Lumen keeps it beside the vendor's, for the per-position option "restore without autofocus"
- * (AVS TITAN owners: the recall focuses even when only the shift changed). The vendor's recall
+ * (the recall focuses even when only the shift changed). The vendor's recall
  * (ProjectorFocusManager 107, libxgimi v1.3.44 NimbleOpt_Process::executeNimbleOpticalPos) always ends in an autofocus
  * (Request_Xlab_Trigger_AF = AF2_Process::startAutoFocusBlocking, no flag skips it), and the values it stored cannot be
  * read back (111 lists ids and names only). So Lumen reads the same values with the stock pages' own reads whenever a
@@ -20,8 +20,8 @@ import java.util.regex.Pattern;
  * The vendor's own recall zooms in one smooth run, but it leaves the focus where it is, so the picture is sharp only
  * after its autofocus. The steps of the zoom page take the focus along, so the restore without autofocus uses them.
  *
- * The zoom moves one step per vendor call (a user report: one setOpticalZoomStep(49) from 64 moved the
- * lens to 63 and no further). libxgimi v1.3.44 Msrv_Zooming_Control::SetOpticalZoomStep sends ONE zoomControl(dir, 10,
+ * The zoom moves one step per vendor call (one setOpticalZoomStep(49) from 64 moves the lens to 63 and
+ * no further). libxgimi v1.3.44 Msrv_Zooming_Control::SetOpticalZoomStep sends ONE zoomControl(dir, 10,
  * 1) toward the asked step whatever the distance, SetOpticalZoomLimitStep one zoomControl(8 | 9, 10, 1) and
  * SetDigitalZoomStep one step of its direction; the stock zoom page (ZoomStateView, KeyStoneManager.zoomControl(0 | 1,
  * 10)) asks for the current step +- 1 per press. So each zoom axis walks one step per call, as the page's presses do,
@@ -47,7 +47,7 @@ public final class LensSnapshot {
     public static final int HALL_STILL = 5;
     /**
      * A zoom step counts as lost when the reads do not show it within this (one step takes about 0.3 s with the
-     * vendor's focus tracking, a user report: 95 sent at 09:49:50.189, the motor stopped at .376, the call returned at .461).
+     * vendor's focus tracking).
      */
     public static final long STEP_WAIT_MS = 3_000;
     /** No zoom walk is longer (the widest vendor range: optical 0..200). */

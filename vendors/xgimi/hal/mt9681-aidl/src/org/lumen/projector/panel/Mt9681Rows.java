@@ -11,7 +11,7 @@ import org.lumen.projector.source.HdmiHal;
 import java.util.Set;
 
 /**
- * One section of the X50 adapter ({@link Mt9681Features}): reads its rows and writes its features with the stock
+ * One section of the menu ({@link Mt9681Features}): reads its rows and writes its features with the stock
  * sequences, on the HAL thread unless noted. A section never sends a call for a feature of another section.
  */
 public abstract class Mt9681Rows {

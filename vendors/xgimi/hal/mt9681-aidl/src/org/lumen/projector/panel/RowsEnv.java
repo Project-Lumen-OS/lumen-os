@@ -26,7 +26,7 @@ import java.util.Set;
 import java.util.concurrent.Executor;
 import java.util.function.Supplier;
 
-/** What every section of the X50 adapter shares: HAL clients, threads, the Android side, the model's features. */
+/** What every section of the menu shares: HAL clients, threads, the Android side, the model's features. */
 public final class RowsEnv {
     final EyeHal eye;
     public final GeometryHal geometry;

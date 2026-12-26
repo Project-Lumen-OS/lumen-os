@@ -29,7 +29,7 @@ import java.util.Set;
  * below the level 10 entry on red, green and blue ({@link #cap}) in every table this unit's vendor may drive at that
  * stop: its own pre-generated tables of every zoom segment, lumens mode and table type, read at the app's start
  * ({@link UnitLaserTables}; they come from each unit's factory calibration, so the top differs per unit and per zoom:
- * a tester's X50 Ultra gives f/5.5 5, f/7 7 over all zoom segments). No readable tables: the option is not offered and the
+ * one X50 Ultra gives f/5.5 5, f/7 7 over all zoom segments). No readable tables: the option is not offered and the
  * stock lock stays. A level kept above the top of the stop on screen (the other stop's top is higher, a level of an
  * older build) is lowered to it. Only in a picture mode whose lumens mode (the vendor's pick of the table:
  * StockLight.lumensMode, the model's xgimipq.db) has tables on this unit ({@link #free}): in any other (performance, PC, office,
@@ -268,9 +268,8 @@ public final class IrisLight {
      * most the top of the stop the light is still at) goes to the vendor's store BEFORE the iris opens. The vendor puts
      * its stored level on when the iris opens (settings_t_chain aperture_f_num 20 / 30 / 40 -> lumens_level, extend 5),
      * and that stored level is the narrow one the light row sent (DisplayManager 6 stores at any iris). Sent the other
-     * way round (iris first, open level after, as before this change) the narrow level runs for a moment at the open
-     * iris: a light flash whenever the narrow level is above the open one (only possible with an open level below the
-     * stop's top; X50 Ultra beta 27 report: flashes only when F2..F4 is below 5 and F5.5 / F7 is another level).
+     * way round (iris first, open level after) the narrow level runs for a moment at the open iris: a light flash
+     * whenever the narrow level is above the open one (only possible with an open level below the stop's top).
      * This order only moves the light down at the narrow stop and then up to the open level: no step above either.
      * The user's narrow level stays kept (the stock setter, not {@link #lightSend}).
      */

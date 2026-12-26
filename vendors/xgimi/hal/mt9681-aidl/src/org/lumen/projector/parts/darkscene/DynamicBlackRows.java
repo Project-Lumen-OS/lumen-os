@@ -19,7 +19,7 @@ import static org.lumen.projector.panel.MenuTokens.R_UNAVAILABLE;
 import static org.lumen.projector.panel.MenuTokens.dynamicBlackBlocked;
 
 /**
- * The dynamic black page of XGIMI v1.3.38 (newsettings picture.dynamic_black.*, stock analysis), on
+ * The dynamic black page of XGIMI v1.3.38 (newsettings picture.dynamic_black.*), on
  * the models whose stock tree has it and only on a firmware whose gmpf hash has its calls (FirmwareRows,
  * ModelRows.of, the transport refuses the calls everywhere else). Stock: the switch is the dynamic
  * black type (172 / 174, the picture settings row's setting and refusals), the level arrows send 173 with 1 low or

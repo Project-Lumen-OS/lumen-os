@@ -67,7 +67,7 @@ public final class Mt9681MenuPages implements MenuController.Pages {
         });
     }
 
-    /** The shared HDMI-CEC page (apps/core/lumen-cec) with the stock X50 rows of its driver Mt9681Cec. */
+    /** The shared HDMI-CEC page (apps/core/lumen-cec) with the stock rows of its driver Mt9681Cec. */
     private Page cec(MenuController menu) {
         if (cec == null) cec = CecPage.of(app, menu, new Mt9681Cec(MenuHost.halThread()));
         return cec;

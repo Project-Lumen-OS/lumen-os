@@ -80,7 +80,7 @@ public final class GeometrySequences {
     /**
      * The chip half of the keystone reset: stock gmuiapi V3DisplayManager.setIChipReset() = correctKeystoneReset(0),
      * then switchKeystoneMode(0, 0) only if getCurrentKeystoneMode() reads 6. Alone it is the four-corner screen's
-     * reset key ({@link #cornerReset}) and the top speed of a game (Gmpf.cornerReset); the menu's Reset row
+     * reset key ({@link #cornerReset}) and the top speed of a game (GameGmpf.cornerReset); the menu's Reset row
      * sends the whole stock reset ({@link #keystoneReset}).
      */
     public static boolean iChipReset(GeometryHal h) throws Exception {

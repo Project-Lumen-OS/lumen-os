@@ -30,12 +30,12 @@ public final class UnitGmpf extends Gmpf {
     public String dlpImageVersion() throws RemoteException {
         return call(GmpfCall.GET_DLP_IMAGE_VERSION, null, Parcel::readString);
     }
-    /** TemperatureManager sensor 5: the red laser (xgimiconfig tempctrl_pid.json, LumenSensors X50HalSource). */
+    /** TemperatureManager sensor 5: the red laser (xgimiconfig tempctrl_pid.json). */
     private static final byte RED_LASER_SENSOR = 5;
     /** TemperatureManager sensor 2: the DMD (entry 2 "DMD" of tempctrl_pid.json on every MT9681 model, 36 C on G0111). */
     private static final byte DMD_SENSOR = 2;
 
-    /** TemperatureManager 7 getTemperatureFromSensor(5): the red laser in degrees C (LumenSensors X50HalSource). */
+    /** TemperatureManager 7 getTemperatureFromSensor(5): the red laser in degrees C. */
     public int laserTemperature() throws RemoteException {
         return call(GmpfCall.GET_TEMPERATURE_FROM_SENSOR, p -> p.writeByte(RED_LASER_SENSOR), Parcel::readByte);
     }

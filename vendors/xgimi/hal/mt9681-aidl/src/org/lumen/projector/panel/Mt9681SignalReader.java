@@ -68,7 +68,7 @@ public final class Mt9681SignalReader implements SignalReader {
 
     /**
      * The colour space line (GmTvManager 204) only where the running firmware has the call (org.lumen.hal.GmpfFirmware;
-     * Gmpf.hdmiColorSpace checks the guarded hash again).
+     * HdmiGmpf.hdmiColorSpace checks the guarded hash again).
      */
     @Override public Set<SignalItem> items() {
         if (!GmpfFirmware.HDMI_COLOR_SPACE.offered(GmpfModel.ruleOf(Unit.model()),

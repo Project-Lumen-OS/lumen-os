@@ -139,7 +139,7 @@ public final class ColorSequences {
 
     /**
      * After a picture reset with the HDR screen page on screen: 186, then 185 with the gain and size it read (the
-     * vendor's reset re-applies the screen metadata per HDR type and leaves HDR10 with none; TITAN Noir Max beta25 log
+     * vendor's reset re-applies the screen metadata per HDR type and leaves HDR10 with none, its log says
      * "Cleared HDR panel nits for type 1", while 186 still reads the user's values). False when nothing was sent.
      */
     public static boolean screenAgain(ColorHal h) throws Exception {

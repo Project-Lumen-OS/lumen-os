@@ -22,7 +22,7 @@ import static org.lumen.menu.utils.MenuValues.read;
 import static org.lumen.projector.panel.MenuTokens.*;
 
 /**
- * The family's stock picture rows beyond the X50 tree's first page (ModelMenu rows): colour temperature, colour
+ * The family's stock picture rows beyond the first page of the stock tree (ModelMenu rows): colour temperature, colour
  * optimisation, gamma and its manual value, HDR tone mapping, local contrast, noise reduction, the senior colour row
  * of the general page and the two resets, with the stock rules that refuse or hide them in a mode or for a content.
  */

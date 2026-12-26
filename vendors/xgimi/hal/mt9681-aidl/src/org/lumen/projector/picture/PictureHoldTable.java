@@ -167,7 +167,7 @@ public final class PictureHoldTable {
      * cube and puts the saved values back only when IMAX goes off; stock newsettings hides the contrast rows there
      * (SettingMutexManager imaxRunning). A held value written back over IMAX (a picture mode event, the signal, the
      * checks after a menu write) gave the IMAX picture the contrast processing it had turned off: colour blotches and
-     * banding until IMAX was turned off and on (beta34, X50 Ultra). The held values come back when IMAX goes off.
+     * banding until IMAX was turned off and on. The held values come back when IMAX goes off.
      */
     static PictureHold.Gate notImax(PicturePageHal h) {
         int[] mode = {Integer.MIN_VALUE};                       // read once per table (one check)

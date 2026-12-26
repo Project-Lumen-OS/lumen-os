@@ -21,7 +21,7 @@ import org.lumen.projector.video.Mt9681VideoFormat;
  * (lumen-hdmi TvEvents) and AiPq turns AI 10 into the default scene (ro.xgimi.default.aipq film = 16), also when the
  * vendor itself reloads AI (source switch, HDR change, boot). Start once the vendor answers and after a restart of it
  * (VendorEvents), reset at every screen on, the video types of com.xgimi.ai.NOTIFICATION. Every vendor call on the lumen-hal thread (HalThread), the menu's own write on its worker
- * (Gmpf.pictureModeWritten). The X50 vendor reads AI 10 for every scene 11..17 (34), so the menu shows AI as before.
+ * (PictureGmpf.pictureModeWritten). The vendor reads AI 10 for every scene 11..17 (34), so the menu shows AI.
  */
 public final class AiScenes {
     private static final String TAG = "LumenAiPq";
@@ -70,14 +70,14 @@ public final class AiScenes {
         PictureChecks.onTvEvent(type, msg, AiScenes::holdCheck);
     }
 
-    /** Right after the menu's own 33 (Gmpf.pictureModeWritten, the menu worker): the vendor event of that write. */
+    /** Right after the menu's own 33 (PictureGmpf.pictureModeWritten, the menu worker): the vendor event of that write. */
     public static void afterOwnWrite(PictureGmpf g, int mode) {
         AiPqDriver d = sDriver;
         if (d != null) d.afterOwnWrite(new Vendor(g), mode);
     }
 
     /**
-     * The HAL calls of AiPq over the X50 Gmpf (each one its allow list's stock call). HDR Vivid and IMAX read as not
+     * The HAL calls of AiPq (each one a stock call of the allow list). HDR Vivid and IMAX read as not
      * playing, as on the gmpf projectors (no Chinese firmware content on Lumen).
      */
     private static final class Vendor implements AiPqVendor {

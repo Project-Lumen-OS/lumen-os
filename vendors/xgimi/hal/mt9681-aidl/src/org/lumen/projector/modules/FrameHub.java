@@ -28,14 +28,13 @@ import org.lumen.core.FrameFeed;
  * while a light module runs, five of six frames carry none, and a client that looks four times a second must not have to
  * hit the sixth one (its numbers were gone for seconds).
  *
- * <p>Before: each module's call captured under one monitor of the module capabilities (captureOneSync plus a full stats
- * pass per call, two passes for the lit and the stats), ClipGuard polled every 16 ms, and a DBLE switch waited behind a
- * capture (a user report, X50 Ultra: "Long monitor contention" on the capabilities' lit "in off() for 105ms", the projector
- * process at 62 % CPU). Plain Java: {@link #step} is the loop's body and host tests drive it with their own clock.
+ * <p>No module captures by itself or under a common monitor: a switch of the dynamic black would wait behind a capture of 100 ms, and
+ * the process would work for each module again. Plain Java: {@link #step} is the loop's body and host tests drive it with
+ * their own clock.
  */
 public final class FrameHub {
     /** The capture's pace: one frame every 40 ms at most (25 a second, the film rate; the vendor's own capture
-     *  delivered about 20 a second on a TITAN Noir Max, a tester 2026-12-13). */
+     *  delivers about 20 a second on a TITAN Noir Max). */
     public static final long PACE_MS = 40L;
     /** A call waits at most this long for a frame newer than its last one (the first frame of a session too). */
     public static final long WAIT_MS = 300L;

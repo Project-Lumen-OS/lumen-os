@@ -7,7 +7,7 @@ package org.lumen.projector.modules;
  * dma-heaps"); the stock client takes mtk_dip_capture_uncached (libvsscapture.so DmaBuffer::allocate). The stock gralloc
  * of every MT9681 line (allocator-V1-arm.so: X50 and TITAN 1.2.99 and 1.3.38, the 32-bit RS30, MIRA and G0171 build)
  * puts a buffer with the composer usage into mtk_mali_gop_uncached, the IOMMU heap of every window buffer, and a CPU and
- * GPU only buffer into system-uncached, which the IOMMU refuses: the TITAN beta22 log had "MDIOMMU_IOC_GETIOVA failed",
+ * GPU only buffer into system-uncached, which the IOMMU refuses: the log then has "MDIOMMU_IOC_GETIOVA failed",
  * "invalid phyBufIova" and captureOneSync 3 on every frame. Plain Java: the host tests hold it to the stock rule.
  */
 final class VssBuffer {

@@ -15,12 +15,12 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * The stock lens memory list of the X50 Ultra and Ultra Max (newsettings DataRepository / DataViewModel), plain Java over
+ * The stock lens memory list (newsettings DataRepository / DataViewModel), plain Java over
  * {@link LensMemoryHal} on the page's HAL thread (host-tested, LensMemoryTest). Save = 109 with the next id (the
  * largest id + 1, 1 for an empty list, stock getLensMemoryNewId) and a name the user typed (stock refuses an empty or a
  * taken name); rename = 108 rename_only; save here again = 108 update_all; delete = 110; OK on a position = 107: the
  * vendor moves zoom and lens shift back and puts back what it stored with them (keystone corners, light level, iris)
- * and focuses by itself (libxgimi NimbleOpt_Process, stock analysis). The same list serves the
+ * and focuses by itself (libxgimi NimbleOpt_Process). The same list serves the
  * network API without the page (Mt9681Features as ProjectorFeatures.LensPositions): one move at a time, whoever asks.
  */
 final class LensMemory {

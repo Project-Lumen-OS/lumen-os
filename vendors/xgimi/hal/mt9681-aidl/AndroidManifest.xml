@@ -26,7 +26,7 @@
         android:persistent="true"
         android:allowBackup="false"
         android:supportsRtl="true">
-        <!-- The shared quick menu D (apps/core/lumen-menu, MenuHost) and the cards of the corners, the rotation and the manual focus in
+        <!-- The shared menu (apps/core/lumen-menu, MenuHost) and the cards of the corners, the rotation and the manual focus in
              their activity host: the lumen-menu module's window activity (ActivityPanelHost), translucent, own task; never an
              overlay window. -->
         <activity

@@ -197,7 +197,7 @@ public enum GmpfCall implements AidlTransport.Method {
     TOGGLE_FD_BOOST(GmpfIface.TV, HalCodes.TV_TOGGLE_FD_BOOST, "toggleFDBoost", "0,0..1"),
     GET_FD_BOOST_STATUS(GmpfIface.TV, HalCodes.TV_GET_FD_BOOST_STATUS, "getFDBoostStatus", "0"),
     // the original frame's stock timing step where the unit needs it (the TITAN v1.2.99, RealCinema.timingStep) and the
-    // read of its stock toast after a refusal, behind Gmpf.timingGuard
+    // read of its stock toast after a refusal, behind PictureGmpf.timingGuard
     SET_OUTPUT_TIMING(GmpfIface.DISPLAY, HalCodes.DM_SET_OUTPUT_TIMING, "setOutputTiming", "6"),
     GET_IMAX_TYPE(GmpfIface.TV, HalCodes.TV_GET_IMAX_TYPE, "getImaxType", "-"),
     TOGGLE_AI_CONTRAST(GmpfIface.TV, HalCodes.TV_TOGGLE_AI_CONTRAST, "toggleAIContrast", "0,0..1"),

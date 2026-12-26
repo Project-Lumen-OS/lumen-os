@@ -4,7 +4,7 @@ package org.lumen.projector.cec;
 import org.lumen.cec.CecWakeFlag;
 
 /**
- * The stock X50 HDMI-CEC switches (plain Java, host-tested by Mt9681CecTest), exactly as stock newsettings
+ * The stock HDMI-CEC switches (plain Java, host-tested by Mt9681CecTest), exactly as stock newsettings
  * signal/SignalRepository sends them on every tree of the family (dianapro, dianamax, athena35ultramax: node
  * signal_setting_control_cec). Its framework calls go through XgimiService GimiCommonService to HdmiControlManager; Lumen
  * makes the same HdmiControlManager calls itself ({@link Framework}). Worker thread only. A step that fails does not stop

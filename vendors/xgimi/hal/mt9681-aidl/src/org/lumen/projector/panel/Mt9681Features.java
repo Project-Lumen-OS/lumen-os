@@ -387,7 +387,7 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
     /**
      * After the user's write of a picture settings page row (HAL thread): while the game mode runs, the value is the
      * user's own in the game picture, so the game picture style is not sent over it any more (core GamePicture: the
-     * style writes its own table over the values of picture 4; TITAN Noir Max beta25). Nothing read before the app's
+     * style writes its own table over the values of picture 4). Nothing read before the app's
      * store is there or for a row of another page.
      */
     private void gameValue(FeatureId feature) {

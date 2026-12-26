@@ -11,14 +11,14 @@ import org.lumen.projector.picture.PictureItem;
 import org.lumen.projector.picture.PicturePageSequences;
 import org.lumen.projector.source.HdmiHal;
 
-/** Tokens of the X50 menu profiles and their stock wire values: plain data and pure mappings. */
+/** The tokens of the rows as the menu profiles name them, and their stock wire values: plain data and pure mappings. */
 public final class MenuTokens {
     private MenuTokens() {}
 
     /** eye options (stock more_eye_state: switch, follow, be at ease; the RS30 old line more_eye: the switch only). */
     public static final String EYE_OFF = "off", EYE_ON = "on", EYE_FOLLOW = "follow", EYE_REST = "rest";
 
-    /** sound.mode tokens in the X50 tree order (sound_effect) and their values (SoundSequences.SOUND_MODES). */
+    /** sound.mode tokens in the order of the stock tree (sound_effect) and their values (SoundSequences.SOUND_MODES). */
     static final String[] SOUND_TOKENS = {"ai", "music", "movie", "karaoke", "sports", "standard"};
 
     /** sound.enhancement tokens in the stock sound_strong_effect order (Harman Kardon v5, DTS Virtual:X) and their process types. */
@@ -77,8 +77,6 @@ public final class MenuTokens {
         for (int i = 0; i < PicturePageSequences.IRIS_LEVELS.length; i++) if (PicturePageSequences.IRIS_LEVELS[i] == v) return IRIS_TOKENS[i];
         return null;
     }
-
-    /** picture.pq items as the menu names them and the X50 picture items. */
 
     /** Refusal notes (string resource names of this app). */
     public static final String R_HDMI_ONLY = "hdmi_only", R_UNAVAILABLE = "unavailable", R_BOOST = "light_boost",
@@ -153,6 +151,7 @@ public final class MenuTokens {
         }
     }
 
+    /** The picture item behind a slider of picture.pq, null for any other row. */
     static PictureItem pqItem(FeatureId key) {
         if (key == null || key.parent != FeatureId.PICTURE_PQ) return null;
         switch (key.item) {

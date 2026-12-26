@@ -9,7 +9,7 @@ import org.lumen.projector.game.GameState;
 public final class HdmiRules {
     private HdmiRules() {}
 
-    /** tvinput port (TV input hardware hdmi_port 1..3) -> vendor source of TV 3 / 4; -1 for a port the X50 lacks. */
+    /** tvinput port (TV input hardware hdmi_port 1..3) -> vendor source of TV 3 / 4; -1 for a port that no model has. */
     static int sourceOfPort(int port) {
         return port >= HdmiHal.SOURCE_HDMI1 && port <= HdmiHal.SOURCE_HDMI3 ? port : -1;
     }

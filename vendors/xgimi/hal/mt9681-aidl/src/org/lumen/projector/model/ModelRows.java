@@ -24,8 +24,7 @@ public final class ModelRows {
 
     /**
      * Every feature of the profiles of the family except the light level, the iris and the dynamic black (those where the
-     * model's stock has them, {@link StockLight}) and screen mirroring (only where {@link ModelMenu#mirroring}); the
-     * lens memory only where the firmware has its calls (FirmwareRows: GmpfFirmware.LENS_MEMORY), shown where the
+     * model's stock has them, {@link StockLight}); the lens memory only where the firmware has its calls (FirmwareRows: GmpfFirmware.LENS_MEMORY), shown where the
      * model's menu layer names zoom.memory (the x50 line, the RS30 Flagships). settings.cec is the shared
      * HDMI-CEC page with the stock rows of every tree of the family (Mt9681Cec).
      */
@@ -45,7 +44,7 @@ public final class ModelRows {
     /**
      * The features of this model: {@link #BASE}, plus the light rows its stock has ({@link StockLight}, none on a model
      * without a row), 3D where its stock tree has it ({@link ModelMenu#threeD}), plus the family picture
-     * rows and the model's own stock rows (ModelMenu.extras: the X50's high altitude, the RS30's screen displacement), less
+     * rows and the model's own stock rows (ModelMenu.extras: the high altitude of the X50 line, the screen displacement of the RS30), less
      * the family rows its stock lacks (ModelMenu.absent: no zoom, no eye protection on MIRA and AURA 3).
      */
     public static Set<FeatureId> of(String bootModel) { return of(bootModel, ""); }

@@ -87,7 +87,7 @@ public final class Mt9681SetupBridge extends SetupBridge {
             case "toggle_set": {
                 String name = x.getString("name");
                 if (name == null || !x.containsKey("on")) return err("denied");
-                if (!"MOVE_AK".equals(name)) return err("denied");    // the only Setup switch the X50 has
+                if (!"MOVE_AK".equals(name)) return err("denied");    // the only switch of Setup that this family has
                 GeometrySequences.toggle(hal, HalToggle.MOVE_AK, x.getBoolean("on"));
                 return toggles(hal);
             }

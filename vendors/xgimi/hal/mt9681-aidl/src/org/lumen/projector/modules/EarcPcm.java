@@ -24,7 +24,6 @@ import org.lumen.projector.cec.EarcLink;
  * {@value #WATCH_MS} ms tells the capability when eARC goes (the PCM copies go at once) and which input is on screen
  * once it stayed there {@value #SETTLE_MS} ms (a due reload). At install, binds an earlier run of the app left are taken
  * away, then the stock files are read once (which inputs carry Dolby Vision).
- * Today: the MT9681 families (X50 Ultra, Ultra Max, TITAN, RS30, MIRA, AURA: X50 App).
  */
 public final class EarcPcm {
     public static final String TAG = "LumenEarcPcm";

@@ -44,7 +44,7 @@ public final class CoreLight implements LightGovernor.Hal {
 
     static void governedBy(LightGovernor g) { sGovernor = g; }
 
-    /** The user's light level was written (Gmpf.lightLevelSet, the one place that does it): Core holds modules to it at once. */
+    /** The user's light level was written (PictureGmpf.lightLevelSet, the one place that does it): Core holds modules to it at once. */
     public static void userChanged() {
         LightGovernor g = sGovernor;
         if (g != null) g.userChanged();

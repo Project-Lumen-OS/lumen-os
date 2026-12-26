@@ -32,8 +32,8 @@ public final class EyeSequences {
     /**
      * The one read of the stock switch in this app (62 getHumanDetectOnOff, Env HumanDetect_OnOff, shared by every
      * system on the unit): every reader goes through here and publishes what it read in {@link #EYE_STATE_PROP}, so the
-     * installer's copy is never older than the menu's last read (beta13: switched on in the quick menu, the copy still
-     * said off from the boot and the installer refused).
+     * installer's copy is never older than the menu's last read: with an old one it would refuse somebody who has just
+     * switched the protection on.
      */
     public static boolean eyeSwitch(EyeHal h, Props p) throws Exception {
         boolean on = h.eyeSwitch();

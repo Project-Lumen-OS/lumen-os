@@ -57,7 +57,7 @@ import java.util.concurrent.Executors;
 public final class MenuHost {
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     /** The menu's HAL thread (Gmpf refuses the main thread); one call at a time, in order. */
-    private static final ExecutorService HAL = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-menu-d"));
+    private static final ExecutorService HAL = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-menu-hal"));
 
     private MenuHost() {}
 
@@ -74,7 +74,7 @@ public final class MenuHost {
     }
 
     /**
-     * The one activity host of the app (the quick menu D and the game menu): every new panel asks the eye cover rule
+     * The one activity host of the app (the quick menu and the game menu): every new panel asks the eye cover rule
      * ({@link EyeCover}), also one that does not start at a key, e.g. the game menu's first show.
      */
     public static ActivityPanelHost host(Context c) {
