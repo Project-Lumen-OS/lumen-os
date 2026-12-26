@@ -16,7 +16,7 @@ import java.io.FileReader;
 /**
  * MODULE "power": lamp handling around an Android screen-off / screen-on.
  *
- * Lumen OS 1.0: real STR (StandbyController / StrGate). Our own "off" (short POWER, sleep timer, power
+ * Lumen OS 1.0: real STR (StandbyController, SleepEntry, StrGate). Our own "off" (short POWER, sleep timer, power
  * menu Sleep, idle) switches the lamp off in StandbyController and then puts Android to sleep; every
  * other sleep (CEC standby, adb, a factory remote's system POWER) arrives here as a plain SCREEN_OFF.
  *
@@ -27,7 +27,7 @@ import java.io.FileReader;
  *  3. otherwise {@link LampControl#lampOff}: confirmed focus-motor stop, lamp level restore, 196 ->
  *     195(false) (stock xgimiPrepareSleep step 7). With STR allowed a short partial wakelock
  *     "z9x:sleepprep" (at most 10 s) lets it finish before the suspend;
- *  4. the STR gate (StandbyController.onSleepGate): a blocker (USB host, update, allow_str=0) keeps the
+ *  4. the STR gate (SleepEntry.onSleepGate): a blocker (USB host, update, allow_str=0) keeps the
  *     CPU awake with "z9x:quickwake" until it clears; once STR is allowed and our lamp-off is done the
  *     stock vendor step goToSleep(0, 0) goes out ({@link VendorSleep}, "lumen:strprepare" at most 10 s);
  *  5. only with the kill switch allow_str=0 (v6.5 behaviour): the power-off deadline (pref
@@ -61,7 +61,7 @@ public final class PowerPolicy {
 
     /**
      * "Never": stay in standby / sleep (wakelock held, no power-off). Still understood by
-     * StandbyController.armDeadline, but NOT offered in v6.5 (review): with only the lamp off the
+     * StandbyDeadline.arm, but NOT offered in v6.5 (review): with only the lamp off the
      * MT9681, GOP, VB1 and DLPC / DMD stay powered and compositing, and the thermal / fan behaviour of
      * that state is not logged yet; a long window also leaves HDMI sources and CEC audio devices on
      * (CEC &lt;Standby&gt; is not sent at enter). A stored "Never" becomes {@link #QUICK_WAKE_LONGEST_MIN}.
@@ -101,7 +101,7 @@ public final class PowerPolicy {
         loadPrefs(sApp);                                    // synchronous: the deadline needs it
         // the stock order of a sleep Lumen starts: the vendor's sleep step before goToSleep (the stock prepare)
         org.lumen.hdmi.SleepSource.setVendorPrepare(c -> {
-            if (!StandbyController.powerOffInsteadOfSleep("before the sleep")) VendorSleep.beforeSleep(c, StandbyController.strWouldBeAllowed());
+            if (!SleepEntry.powerOffInsteadOfSleep("before the sleep")) VendorSleep.beforeSleep(c, SleepEntry.strWouldBeAllowed());
         });
         sWorker.post(() -> Log.i(TAG, "installed: STR " + (StrGate.allowStr() ? "on" : "off (allow_str=0, standby window "
                 + sQuickWakeMin + " min)") + ", suspend success=" + readSuspendSuccess()));
@@ -121,7 +121,8 @@ public final class PowerPolicy {
         boolean lampOff = false;
         try {
             lampOff = StandbyController.onScreenOff();
-            StandbyController.markSleep("screen off");
+            // remembered at once (the deadline follows once the lamp is off)
+            if (!StandbyDeadline.armed()) PowerMarks.state(PowerMarks.SLEEP, -1, "screen off");
         } catch (Throwable t) {
             Log.w(TAG, "standby hand-over: " + t);
         }
@@ -133,7 +134,7 @@ public final class PowerPolicy {
     }
 
     /**
-     * The process (re)started while the display is off (StandbyController marker restore): the same
+     * The process (re)started while the display is off (StandbyStart): the same
      * as SCREEN_OFF, keeping this boot's deadline (wall clock, -1 = none; allow_str=0 only). Main thread.
      */
     static void resumeSleep(Context ctx, long deadlineWall) {
@@ -146,7 +147,7 @@ public final class PowerPolicy {
         if (lampAlreadyOff) {
             Log.i(TAG, "sleep: lamp already off by the standby, nothing sent before the suspend");
         } else {
-            if (StrGate.blocker(sApp) == null) StandbyController.acquireSleepPrep();
+            if (StrGate.blocker(sApp) == null) StandbyLocks.holdPrep();
             LampControl.lampOff("screen off", PowerPolicy::screenOff,
                     (ok, detail) -> Ui.main().post(() -> onSleepLampOff(ok, detail)));
             // review 6.5: the give-up never waits for a HAL result (it only acts while the CPU is held)
@@ -155,26 +156,26 @@ public final class PowerPolicy {
         if (!StrGate.allowStr()) {
             // kill switch: v6.5 sleep window, then the real power-off
             if (restoreWall > 0) {
-                StandbyController.restoreSleepDeadline(restoreWall);
+                StandbyDeadline.restore(restoreWall, "sleep (restored)");
             } else {
-                StandbyController.armDeadline(quickWakeMinutesNow(sApp), "sleep", true);
+                StandbyDeadline.arm(quickWakeMinutesNow(sApp), "sleep", true);
             }
         }
-        StandbyController.onSleepGate("screen off");
+        SleepEntry.onSleepGate("screen off");
     }
 
     /** Main thread: lamp-off outcome of a foreign sleep. */
     private static void onSleepLampOff(boolean ok, String detail) {
         // the lamp-off ran first; the vendor step follows it, before the sleep-prep hold ends (STR allowed only)
         if (screenOff()) VendorSleep.maybeSend(sApp, "lamp off " + (ok ? "done" : "not confirmed"), StrGate.blocker(sApp) == null);
-        StandbyController.releaseSleepPrep();
+        StandbyLocks.letPrep();
         if (!screenOff()) return;
         if (!ok) {
             if (StrGate.blocker(sApp) == null) {
                 Log.w(TAG, "sleep: lamp-off not confirmed (" + detail + "); STR powers the lamp down");
                 return;
             }
-            StandbyController.powerOffNow("lamp still on " + LampControl.OFF_GIVE_UP_MS / 1000
+            PowerOff.now("lamp still on " + LampControl.OFF_GIVE_UP_MS / 1000
                     + " s after the display went off (" + detail + ")");
             return;
         }

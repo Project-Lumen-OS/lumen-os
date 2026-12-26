@@ -56,7 +56,7 @@ final class StandbySleep extends CurtainSleep {
     /** An update at work keeps the projector out of STR, and its end lets a standby go on into it ({@link StrGate}). */
     @Override public void updateState(Context app, Boolean restartWhenOff) {
         if (restartWhenOff != null) UpdateRestart.ask(app, restartWhenOff);
-        StandbyController.onGateChanged(app, "updater");
+        SleepEntry.onGateChanged(app, "updater");
     }
 
     /** The menu's Sleep would not sleep deep while a blocker holds: the family may say why. */
@@ -91,8 +91,8 @@ final class StandbySleep extends CurtainSleep {
      */
     @Override protected boolean standbyEvent(int type) {
         if (!StandbyState.isActive()) return false;
-        if (type == 500 || type == 501 || type == 601 || type == 608) StandbyController.onVendorLampEvent(type);
-        else if (PowerUi.needsLight(type)) StandbyController.onVendorMotionEvent(type);
+        if (type == 500 || type == 501 || type == 601 || type == 608) StandbyWatch.onVendorLampEvent(type);
+        else if (PowerUi.needsLight(type)) StandbyWatch.onVendorMotionEvent(type);
         return true;
     }
 

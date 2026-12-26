@@ -198,7 +198,7 @@ public final class AkScreen {
      * Main thread. true = handled (HalController skips its own handling).
      * v6.5: during the lamp-only standby (AkHost.standby) nothing is shown or acked and
      * no notice card appears: the event is swallowed (an un-acked vendor AK times out), the overlay is
-     * hidden if it was up; StandbyController re-checks the lamp (PowerUi focus listener).
+     * hidden if it was up; StandbyWatch re-checks the lamp (PowerUi focus listener).
      */
     public static boolean onFocusEvent(int type, String value) {
         if (sApp == null) return false;

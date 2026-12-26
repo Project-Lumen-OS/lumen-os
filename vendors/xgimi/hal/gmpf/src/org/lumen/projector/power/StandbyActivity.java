@@ -26,7 +26,7 @@ import org.lumen.ui.theme.Theme;
  *  - every other key that reaches this window is swallowed (BACK included: the projector is "off").
  * HOME never reaches a window; StandbyController watches the "homekey" close-system-dialogs broadcast.
  * When another activity covers it without a wake (cast, AirPlay, a dialog, tvinput's HDMI viewer
- * after a plug / HPD / CEC &lt;Active Source&gt;) StandbyController brings it back 1 s after onStop, at
+ * after a plug / HPD / CEC &lt;Active Source&gt;) StandbyWatch brings it back 1 s after onStop, at
  * once for an HDMI session and from its 15 s watchdog, at most 3 times per minute. HDMI never ends
  * standby (v6.5 review: no self power-on).
  *
@@ -175,7 +175,7 @@ public final class StandbyActivity extends Activity {
     protected void onStop() {
         super.onStop();
         try {
-            if (!isFinishing() && StandbyState.isActive()) StandbyController.onActivityCovered();
+            if (!isFinishing() && StandbyState.isActive()) StandbyWatch.onActivityCovered();
         } catch (Throwable t) {
             Log.w(TAG, "onStop: " + t);
         }

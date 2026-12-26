@@ -15,7 +15,7 @@ import org.lumen.projector.Hal;
  * framework's CEC standby, ARC termination and {@code <Standby>} (the stock prepare runs inside goToSleep;
  * {@link #beforeSleep} through org.lumen.hdmi.SleepSource), when STR would be allowed and no lamp-off of ours runs.
  * Otherwise (a sleep Lumen did not start, a blocker that cleared later) when the kernel is let suspend
- * (StandbyController.onSleepGate "STR allowed": SCREEN_OFF, a process restart while asleep, a blocker that cleared)
+ * (SleepEntry.onSleepGate "STR allowed": SCREEN_OFF, a process restart while asleep, a blocker that cleared)
  * and our own lamp-off has finished (PowerPolicy.onSleepLampOff); never while an STR blocker keeps the CPU awake, a
  * restart for an update follows or our power off runs (stock sends it only when its shutdown mode is STR, SleepRule).
  * A partial wake lock (at most
@@ -36,7 +36,7 @@ final class VendorSleep {
 
     /** Main thread: the kernel may suspend now (strAllowed: no STR blocker); sends the prepare if this sleep has none. */
     static void maybeSend(Context app, String why, boolean strAllowed) {
-        if (app == null || StandbyController.poweringOff()) return;   // a power off (SleepRule) gets no prepare
+        if (app == null || PowerOff.going()) return;   // a power off (SleepRule) gets no prepare
         PowerManager pm = app.getSystemService(PowerManager.class);
         boolean asleep;
         try { asleep = pm != null && !pm.isInteractive(); } catch (Throwable t) { asleep = false; }
@@ -57,12 +57,12 @@ final class VendorSleep {
 
     /**
      * Before a Lumen sleep (SleepSource.beforeSleep; any thread but the HAL thread): the prepare now, in the stock
-     * order, when STR would be allowed (strAllowed: StandbyController.strWouldBeAllowed) and no lamp-off of ours runs.
+     * order, when STR would be allowed (strAllowed: SleepEntry.strWouldBeAllowed) and no lamp-off of ours runs.
      * Waits for the vendor's answer, at most {@link #BEFORE_WAIT_MS}. A HAL that is not connected leaves it to the
      * SCREEN_OFF path.
      */
     static void beforeSleep(Context app, boolean strAllowed) {
-        if (app == null || StandbyController.poweringOff()) return;
+        if (app == null || PowerOff.going()) return;
         if (!ONCE.takeBefore(strAllowed, LampControl.isOffPending())) return;
         PowerManager pm = app.getSystemService(PowerManager.class);
         hold(pm);

@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the HIDL gmpf adapter (Z9X, RS 20 line) on Gradle (docs/TESTING.md): ./gradlew :hidl-gmpf:check
 //   test             PanelRulesTest, KstGameLockTest, Lamp3dTest: what the stock refuses
-//                    BoostRulesTest and DreamDefaultsTest (gmpf/test/java): the Boost of the user and of a picture mode; which screensaver an
-//                    update replaces
+//                    BoostRulesTest, DreamDefaultsTest and RecentCountTest (gmpf/test/java): the Boost of the user and of a picture mode; which
+//                    screensaver an update replaces; how often something happened lately
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time
 //                    TimerFadeTest (gmpf/test/robolectric): the last 20 seconds of the sleep timer
 //                    ConsoleRowsTest (there too): the rows of the consoles in the menu
@@ -46,7 +46,7 @@ lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.r
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 lumen.classes("main", (adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory },
-    *listOf("dream/DreamDefaults", "panel/BoostRules", "panel/KstGameLock", "panel/Lamp3d", "panel/PanelRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
+    *listOf("dream/DreamDefaults", "panel/BoostRules", "panel/KstGameLock", "panel/Lamp3d", "panel/PanelRules", "power/RecentCount").map { "org/lumen/projector/$it.java" }.toTypedArray())
 sourceSets["test"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/java"))
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "gmpf/test/eyes", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
 // the models with their finished menus, and the menu in its window

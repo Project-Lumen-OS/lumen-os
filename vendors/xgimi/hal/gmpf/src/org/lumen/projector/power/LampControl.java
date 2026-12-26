@@ -40,7 +40,7 @@ import java.util.function.BooleanSupplier;
  * calls {@link #lit} (wake curtain reveal, lamp level / eye restore hooks).
  *
  * <b>Re-check</b> ({@link #recheckOff}): while the lamp should stay off, 196 true -> 195(false); used
- * by StandbyController's lamp watchdog and on every HAL reconnect (a gmpf_main restart may light it).
+ * by the lamp watchdog of StandbyWatch and on every HAL reconnect (a gmpf_main restart may light it).
  *
  * Never: IGmpf 422 / 229 / 233 / 543, PowerManager.forceSuspend; 148 only with true; 241 only as VendorSleep's
  * stock goToSleep(0, 0).
