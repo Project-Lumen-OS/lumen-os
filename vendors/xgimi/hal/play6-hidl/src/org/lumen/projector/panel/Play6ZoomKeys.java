@@ -15,7 +15,7 @@ import org.lumen.projector.geometry.ShiftIo;
  * {@link #UNTIL}, a lease that is renewed while the screen is up and runs out by itself if the process dies. An image without the
  * patch ({@link #PATCHED}) keeps the two pages of the other projectors.
  *
- * <p>The gear asks before the reset, as the stock's side menu: it takes the keystone away too.
+ * <p>The held gear asks before the reset, as the stock's side menu: it takes the keystone away too.
  */
 final class Play6ZoomKeys implements ZoomKind {
     private static final String TAG = "LumenZoom", PATCHED = "ro.lumen.volkeys", UNTIL = "sys.lumen.volkeys_until";

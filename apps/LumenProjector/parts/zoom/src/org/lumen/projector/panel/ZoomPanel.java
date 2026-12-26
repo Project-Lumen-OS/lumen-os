@@ -31,7 +31,8 @@ import org.lumen.projector.ui.PanelTheme;
  * projector has, and the windows are those of the shared menu ({@link PanelHost}: an overlay or an activity).
  *
  * <p>Keys: on the page of the size RIGHT and UP make the picture bigger, LEFT and DOWN smaller; on the other page the arrows move it. A
- * held OK turns the page, OK shows the test chart, the gear is the kind's ({@link ZoomKind.Gear}). BACK leads back to the menu.
+ * held OK turns the page, OK shows the test chart, a held gear resets or does what the kind says ({@link ZoomKind.Gear}), and a short one
+ * switches the small steps where the lens moves the picture. BACK leads back to the menu.
  */
 public final class ZoomPanel extends Panel implements ZoomSession.Card {
     private static final String TAG = "LumenZoom";
@@ -117,10 +118,14 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
     @Override protected boolean takesMenuKey() { return true; }
 
     @Override protected void onMenuHeld() {
-        if (kind.gear() == ZoomKind.Gear.STOPS) session.stop();
-        if (kind.gear() != ZoomKind.Gear.HELD) return;
-        session.key();
-        session.reset();
+        switch (kind.gear()) {
+            case RESETS:
+                session.key();
+                session.reset();
+                break;
+            case ASKS: if (!asks && session.state() == State.READY) question(false); break;
+            default: session.stop(); break;
+        }
     }
 
     @Override protected boolean onKeyEvent(KeyEvent ev) {
@@ -135,7 +140,7 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
             return true;
         }
         if (code == KeyEvent.KEYCODE_MENU) {
-            if (up && !ev.isCanceled()) gear();
+            if (up && !ev.isCanceled()) shortGear();
             return true;
         }
         int size = !kind.volumeSizes() ? 0 : code == KeyEvent.KEYCODE_VOLUME_UP || code == BIGGER_TOO ? -1
@@ -166,13 +171,10 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
         }
     }
 
-    private void gear() {
-        switch (kind.gear()) {
-            case RESETS: session.reset(); break;
-            case ASKS: if (session.state() == State.READY) question(false); break;
-            case HELD: if (session.position()) session.toggleFine(); break;
-            default: session.stop(); break;
-        }
+    private void shortGear() {
+        if (asks) question(false);
+        else if (kind.gear() == ZoomKind.Gear.STOPS) session.stop();
+        else if (session.position()) session.toggleFine();
         redraw();
     }
 
@@ -207,7 +209,7 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
                 : kind.volumeSizes() ? ZoomStage.Pages.BOTH : ZoomStage.Pages.TABS);
         stage.setFocusableInTouchMode(true);                              // the activity host gives the keys to a view with the focus
         stage.setDefaultFocusHighlightEnabled(false);
-        stage.resetKey(kind.gear() == ZoomKind.Gear.STOPS ? ZoomStage.NO_KEY : kind.gear() == ZoomKind.Gear.HELD ? KeyCap.HOLD_MENU : KeyCap.MENU);
+        stage.resets(kind.gear() != ZoomKind.Gear.STOPS);
         if (kind.shift() == ShiftIo.Kind.LENS) stage.lens(LensSpot.UNKNOWN);
         picture = null;
         redraw();

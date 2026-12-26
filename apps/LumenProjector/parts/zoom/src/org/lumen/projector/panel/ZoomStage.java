@@ -54,9 +54,6 @@ public final class ZoomStage extends FrameLayout {
         boolean position() { return this != SIZE; }
     }
 
-    /** {@link #resetKey}: no key resets. */
-    public static final int NO_KEY = -1;
-
     /** Page fade (stock AlphaToAction 300 ms) and the other page's strength (ZoomMoveView: alpha 0.4 / 102). */
     static final long FADE_MS = Motion.MS300;
     static final float OTHER_PAGE = 0.4f;
@@ -82,8 +79,8 @@ public final class ZoomStage extends FrameLayout {
     /** What the projector has, and what of it can be used now. */
     private final Pages all;
     private Pages pages;
-    private boolean position, digital, shown, lensless, asks;
-    private int sizeWays, ways, resetKey = KeyCap.MENU;
+    private boolean position, digital, shown, lensless, asks, resets = true;
+    private int sizeWays, ways;
     private CharSequence note = "", number = "", positionTitle, positionLine = "";
 
     public ZoomStage(Context c, Pages pages) {
@@ -249,9 +246,9 @@ public final class ZoomStage extends FrameLayout {
         showTitle(false);
     }
 
-    /** The key that resets: {@link KeyCap#MENU}, {@link KeyCap#HOLD_MENU} or {@link #NO_KEY}. */
-    public void resetKey(int cap) {
-        resetKey = cap;
+    /** Whether a held gear resets; the key row says so. */
+    public void resets(boolean on) {
+        resets = on;
         showGuide();
     }
 
@@ -322,7 +319,7 @@ public final class ZoomStage extends FrameLayout {
 
     /**
      * The key row: hold OK to the other page (where there is one), the arrows (zoom on Size, move on
-     * Position) and the volume keys where they change the size, OK the test chart, the gear the reset.
+     * Position) and the volume keys where they change the size, OK the test chart, the held gear the reset.
      */
     private void showGuide() {
         List<Integer> keys = new ArrayList<>();
@@ -335,7 +332,7 @@ public final class ZoomStage extends FrameLayout {
             if (position || pages == Pages.BOTH) hint(keys, words, KeyCap.ARROWS, R.string.lumen_move);
             if (!position) hint(keys, words, pages == Pages.BOTH ? KeyCap.VOLUME : KeyCap.LEFT_RIGHT, R.string.lumen_qpd_zoom);
             hint(keys, words, KeyCap.OK, R.string.lumen_test_chart);
-            if (resetKey != NO_KEY) hint(keys, words, resetKey, R.string.lumen_reset);
+            if (resets) hint(keys, words, KeyCap.HOLD_MENU, R.string.lumen_reset);
         }
         int[] caps = new int[keys.size()];
         for (int i = 0; i < caps.length; i++) caps[i] = keys.get(i);

@@ -50,7 +50,7 @@ public final class ZoomPanelTest {
 
     /** The kinds of the projectors that have the screen. */
     private final ZoomKind lensAndPanel = kind(true, ShiftIo.Kind.DIGITAL, ZoomKind.Gear.RESETS, false), lensAlone = kind(true, ShiftIo.Kind.NONE, ZoomKind.Gear.RESETS, false),
-            volumeKeys = kind(true, ShiftIo.Kind.DIGITAL, ZoomKind.Gear.ASKS, true), lensShift = kind(true, ShiftIo.Kind.LENS, ZoomKind.Gear.HELD, false),
+            volumeKeys = kind(true, ShiftIo.Kind.DIGITAL, ZoomKind.Gear.ASKS, true), lensShift = kind(true, ShiftIo.Kind.LENS, ZoomKind.Gear.RESETS, false),
             head = kind(false, ShiftIo.Kind.HEAD, ZoomKind.Gear.STOPS, false);
 
     private final Application app = RuntimeEnvironment.getApplication();
@@ -257,7 +257,7 @@ public final class ZoomPanelTest {
         hold(KeyEvent.KEYCODE_DPAD_CENTER);
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         assertThat(did).containsExactly("smaller");
-        assertThat(stage().said()).isEqualTo("lumen_optical_zoom / lumen_zoom_lossless / LEFT_RIGHT lumen_qpd_zoom | OK lumen_test_chart | MENU lumen_reset");
+        assertThat(stage().said()).isEqualTo("lumen_optical_zoom / lumen_zoom_lossless / LEFT_RIGHT lumen_qpd_zoom | OK lumen_test_chart | HOLD_MENU lumen_reset");
     }
 
     @Test public void okShowsTheChart() {
@@ -279,26 +279,50 @@ public final class ZoomPanelTest {
 
     // ------------------------------------------------------------------ the gear
 
-    @Test public void aShortGearResetsTheZoomAlone() {
-        open(lensAndPanel);
-        gear(true);
-        assertThat(did).isEmpty();
-        gear(false);
-        assertThat(did).containsExactly("reset");
-        assertThat(stage().said()).contains(" / zoom_reset_done / ");
+    /** On every page of every projector, as on the page of the corners. */
+    @Test public void aShortGearResetsNothingAndTheKeysSayThatAHeldOneDoes() {
+        for (ZoomKind k : new ZoomKind[] {lensAndPanel, lensAlone, volumeKeys, lensShift}) {
+            open(k);
+            for (int page = 0; page < 2; page++) {
+                String keys = stage().said().substring(stage().said().lastIndexOf(" / "));
+                assertThat(keys).endsWith(" | HOLD_MENU lumen_reset");
+                gear(false);
+                gear(false);
+                assertThat(did).isEmpty();
+                assertThat(stage().said()).endsWith(keys);
+                hold(KeyEvent.KEYCODE_DPAD_CENTER);
+            }
+            OverlayHost.get(app).dismissAll(false);
+            pass(1_000);
+        }
     }
 
-    @Test public void whereTheResetTakesTheKeystoneAwayTheGearAsks() {
+    @Test public void aHeldGearResetsTheZoomAlone() {
+        for (ZoomKind k : new ZoomKind[] {lensAndPanel, lensAlone}) {
+            open(k);
+            gear(true);
+            assertThat(did).containsExactly("reset");
+            assertThat(stage().said()).contains(" / zoom_reset_done / ");
+            OverlayHost.get(app).dismissAll(false);
+            pass(1_000);
+        }
+    }
+
+    @Test public void whereTheResetTakesTheKeystoneAwayTheHeldGearAsks() {
         open(volumeKeys);
-        gear(false);
-        assertThat(stage().said()).isEqualTo("lumen_reset / lumen_zoom_lossless / OK lumen_reset | MENU lumen_cancel");
+        gear(true);
+        String asked = "lumen_reset / lumen_zoom_lossless / OK lumen_reset | MENU lumen_cancel";
+        assertThat(stage().said()).isEqualTo(asked);
+        gear(true);
+        assertThat(stage().said()).isEqualTo(asked);
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         press(KeyEvent.KEYCODE_BACK);
         assertThat(card()).isNotNull();
+        gear(true);
         gear(false);
-        gear(false);
+        assertThat(stage().said()).endsWith(" | HOLD_MENU lumen_reset");
         assertThat(did).isEmpty();
-        gear(false);
+        gear(true);
         press(KeyEvent.KEYCODE_DPAD_CENTER);
         assertThat(did).containsExactly("reset");
         assertThat(stage().chartShown()).isFalse();
@@ -338,7 +362,7 @@ public final class ZoomPanelTest {
         hold(KeyEvent.KEYCODE_DPAD_CENTER);
         press(KeyEvent.KEYCODE_DPAD_UP);
         assertThat(did).containsExactly("bigger", "smaller", "LEFT", "UP").inOrder();
-        assertThat(stage().said()).endsWith("ARROWS lumen_move | VOLUME lumen_qpd_zoom | OK lumen_test_chart | MENU lumen_reset");
+        assertThat(stage().said()).endsWith("ARROWS lumen_move | VOLUME lumen_qpd_zoom | OK lumen_test_chart | HOLD_MENU lumen_reset");
         did.clear();
         press(KeyEvent.KEYCODE_BACK);
         assertThat(did).containsExactly("gives the volume keys back", "closed").inOrder();
@@ -453,11 +477,11 @@ public final class ZoomPanelTest {
     @Test public void withoutSizesOnlyThePlaceIsLeft() {
         sizes = false;
         open(lensAndPanel);
-        assertThat(stage().said()).isEqualTo("lumen_digital_shift /  / ARROWS lumen_move | OK lumen_test_chart | MENU lumen_reset");
+        assertThat(stage().said()).isEqualTo("lumen_digital_shift /  / ARROWS lumen_move | OK lumen_test_chart | HOLD_MENU lumen_reset");
         press(KeyEvent.KEYCODE_DPAD_LEFT);
         assertThat(did).containsExactly("LEFT");
         sizes = true;
-        gear(false);
+        gear(true);
         assertThat(stage().said()).contains("HOLD_OK lumen_size");       // the reset brought them back
         hold(KeyEvent.KEYCODE_DPAD_CENTER);
         assertThat(stage().said()).startsWith("lumen_optical_zoom / ");

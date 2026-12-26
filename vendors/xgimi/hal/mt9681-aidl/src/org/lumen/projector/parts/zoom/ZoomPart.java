@@ -42,7 +42,7 @@ public final class ZoomPart implements Mt9681Part {
     private static final ZoomKind KIND = new ZoomKind() {
         @Override public ShiftIo.Kind shift() { return ShiftIo.Kind.LENS; }
 
-        @Override public Gear gear() { return Gear.HELD; }
+        @Override public Gear gear() { return Gear.RESETS; }
 
         @Override public int shiftTitle() { return R.string.lens_shift; }
 

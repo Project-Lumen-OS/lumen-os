@@ -146,13 +146,16 @@ public final class HidlZoomTest extends GmpfSession {
         assertThat(order()).containsExactly("116()", "158(0)", "573(2, 1)", "120(0)", "g2 18(0, 2)", "g2 194(0)").inOrder();
     }
 
-    @Test public void theGearTakesTheZoomBackAndNoKeystone() {
+    @Test public void theHeldGearTakesTheZoomBackAndNoKeystone() {
         boot();
         step[0] = 12;
         step[1] = 2;
         open();
         order();
         assertThat(KeyTools.menuKey(false)).isTrue();
+        settle();
+        assertThat(order()).isEmpty();
+        assertThat(KeyTools.menuKey(true)).isTrue();
         settle();
         List<String> sent = order();
         assertThat(sent).containsAtLeast("116()", "118(1)", "118(0)", "153(5, 10)").inOrder();

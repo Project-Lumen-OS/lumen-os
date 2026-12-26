@@ -109,7 +109,7 @@ public final class Play6ZoomTest extends Play6Session {
     @Test public void theResetAsksFirstAndBeginsTheDialAnew() {
         open();
         order();
-        assertThat(KeyTools.menuKey(false)).isTrue();
+        assertThat(KeyTools.menuKey(true)).isTrue();
         settle();
         assertThat(order()).isEmpty();
         press(KeyEvent.KEYCODE_DPAD_CENTER);

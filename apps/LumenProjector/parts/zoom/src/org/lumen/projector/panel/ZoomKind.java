@@ -6,15 +6,13 @@ import org.lumen.projector.geometry.ShiftIo;
 
 /** What the zoom screen of one kind of projector has, and which keys: known before the vendor is asked. Main thread. */
 public interface ZoomKind {
-    /** The remote's gear. */
+    /** The remote's gear while it is held, as on the page of the corners. A short press resets nothing on any projector. */
     enum Gear {
-        /** A short press resets. */
+        /** The reset. */
         RESETS,
-        /** A short press asks for it. */
+        /** The question whether to reset. */
         ASKS,
-        /** A held one resets, a short one switches the small steps of the lens. */
-        HELD,
-        /** It stops what moves; there is no reset. */
+        /** It stops what moves, short or held; there is no reset. */
         STOPS
     }
 

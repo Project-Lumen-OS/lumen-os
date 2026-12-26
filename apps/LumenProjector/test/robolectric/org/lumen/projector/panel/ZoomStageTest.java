@@ -56,7 +56,6 @@ public final class ZoomStageTest {
         z9x.scale(1, 13, 49, 130, 132);
         z9x.zoom(20, 49, true);
         z9x.picture(MOVED);
-        x50.resetKey(KeyCap.HOLD_MENU);
         x50.scale(1, 95, 135, 207, 209);
         x50.zoom(40, 135, false);
         x50.lens(LensSpot.of("0,0.5", "0.99,0", 0, LensSpot.Motion.MOVES));
@@ -65,7 +64,7 @@ public final class ZoomStageTest {
         play6.scale(0, 0, 20, 0, 0);
         play6.zoom(4, 20, true);
         play6.picture(MOVED);
-        rs30.resetKey(ZoomStage.NO_KEY);
+        rs30.resets(false);
         rs30.positionText(c.getString(R.string.lumen_m_zoom_move), c.getString(R.string.lumen_m_move_hint));
         rs30.picture(MOVED);
         return new ZoomStage[] {z9x, x50, play6, rs30};

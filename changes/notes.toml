@@ -358,6 +358,14 @@ en = "Zoom and shift has a new screen: a dial with the zoom ratio, the place of 
 ru = "У «Масштаба и сдвига» новый экран: шкала с кратностью зума, внутри неё положение объектива, а внизу подсказки по кнопкам. Размер меняют и стрелки вверх и вниз."
 
 [[note]]
+id = "zoom-reset-held"
+day = "2026-12-26"
+for = "z9x rs20 t10 hb"
+from = "zoom-screen-1226.md"
+en = "Optical zoom: hold the gear key to reset it, as with the four corners. A short press does not reset it any more."
+ru = "Оптический зум сбрасывается удержанием шестерёнки, как и четыре угла. Короткое нажатие его больше не сбрасывает."
+
+[[note]]
 id = "menu-addresses"
 day = "2026-12-26"
 for = "all -jmgo -dangbei"
