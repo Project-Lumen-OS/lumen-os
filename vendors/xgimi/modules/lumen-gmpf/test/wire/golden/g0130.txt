@@ -2033,6 +2033,18 @@ C getEarcStatus()() s2
 C getEarcStatus()() s3
   TX xgimi.hardware.gmpf.IGmTvManager 79 f0 
   = 5
+C getEcoState()() s0
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = true
+C getEcoState()() s1
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = false
+C getEcoState()() s2
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = true
+C getEcoState()() s3
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = true
 C getEdidVersion()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 39 f0 
   = 1
@@ -5941,6 +5953,18 @@ C setEarc(boolean)(true) s0
 C setEarc(boolean)(true) s2
   TX xgimi.hardware.gmpf.IGmTvManager 65 f0 1
   = true
+C setEcoState(boolean)(false) s0
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 0
+  = null
+C setEcoState(boolean)(false) s2
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 0
+  = null
+C setEcoState(boolean)(true) s0
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 1
+  = null
+C setEcoState(boolean)(true) s2
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 1
+  = null
 C setEdidVersion(int)(-1) s0
   ! IllegalArgumentException: edid -1: not a stock value here
 C setEdidVersion(int)(-1) s2
@@ -13958,6 +13982,18 @@ C getEarcStatus()() s2
 C getEarcStatus()() s3
   TX xgimi.hardware.gmpf.IGmTvManager 79 f0 
   = 5
+C getEcoState()() s0
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = true
+C getEcoState()() s1
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = false
+C getEcoState()() s2
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = true
+C getEcoState()() s3
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = true
 C getEdidVersion()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 39 f0 
   = 1
@@ -17862,6 +17898,18 @@ C setEarc(boolean)(true) s0
 C setEarc(boolean)(true) s2
   TX xgimi.hardware.gmpf.IGmTvManager 65 f0 1
   = true
+C setEcoState(boolean)(false) s0
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 0
+  = null
+C setEcoState(boolean)(false) s2
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 0
+  = null
+C setEcoState(boolean)(true) s0
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 1
+  = null
+C setEcoState(boolean)(true) s2
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 1
+  = null
 C setEdidVersion(int)(-1) s0
   ! IllegalArgumentException: edid -1: not a stock value here
 C setEdidVersion(int)(-1) s2
@@ -25807,6 +25855,18 @@ C getEarcStatus()() s2
 C getEarcStatus()() s3
   TX xgimi.hardware.gmpf.IGmTvManager 79 f0 
   = 5
+C getEcoState()() s0
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = true
+C getEcoState()() s1
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = false
+C getEcoState()() s2
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = true
+C getEcoState()() s3
+  TX xgimi.hardware.gmpf.ISystemManager 100 f0 
+  = true
 C getEdidVersion()() s0
   TX xgimi.hardware.gmpf.IGmTvManager 39 f0 
   = 1
@@ -29603,6 +29663,18 @@ C setEarc(boolean)(true) s0
 C setEarc(boolean)(true) s2
   TX xgimi.hardware.gmpf.IGmTvManager 65 f0 1
   = true
+C setEcoState(boolean)(false) s0
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 0
+  = null
+C setEcoState(boolean)(false) s2
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 0
+  = null
+C setEcoState(boolean)(true) s0
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 1
+  = null
+C setEcoState(boolean)(true) s2
+  TX xgimi.hardware.gmpf.ISystemManager 99 f0 1
+  = null
 C setEdidVersion(int)(-1) s0
   ! IllegalArgumentException: edid -1: not a stock value here
 C setEdidVersion(int)(-1) s2

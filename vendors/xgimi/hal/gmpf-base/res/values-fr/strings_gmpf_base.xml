@@ -19,4 +19,9 @@
     <string name="toast_kst">Correction du trapèze…</string>
     <string name="toast_kst_busy">Veuillez patienter : correction du trapèze en cours</string>
     <string name="toast_wait_boot">Le projecteur démarre encore, réessayez plus tard</string>
+    <string name="eco_on_title">Activer l\'économie d\'énergie ?</string>
+    <string name="eco_on_msg">L\'économie d\'énergie réduit la luminosité et le son pour que la batterie dure plus longtemps. Recommandé sur le support à batterie XGIMI ou une batterie externe.</string>
+    <string name="eco_off_title">Désactiver l\'économie d\'énergie ?</string>
+    <string name="eco_off_msg">Sur le support à batterie XGIMI ou une batterie externe, désactiver l\'économie d\'énergie peut augmenter la consommation ou éteindre le projecteur.</string>
+    <string name="eco_turn_on">Activer</string>
 </resources>

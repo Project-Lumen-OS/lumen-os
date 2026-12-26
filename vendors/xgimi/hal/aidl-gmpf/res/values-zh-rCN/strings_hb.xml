@@ -9,4 +9,5 @@
     <string name="hb_boost_locked">在“%1$s”图像模式下，Boost 属于该模式，无法在此关闭。请选择其他图像模式。</string>
     <string name="pro_cs_hdr_hb">HDR片源下不支持色彩空间</string>
     <string name="boost_blocks_change">请关闭 Boost 后重试</string>
+    <string name="eco_blocks_performance">请关闭节能模式后重试</string>
 </resources>

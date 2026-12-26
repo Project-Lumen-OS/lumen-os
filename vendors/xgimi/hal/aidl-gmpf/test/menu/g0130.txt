@@ -49,7 +49,7 @@ value projection.rear: 'off'
 value settings.temperature: '41 °C'
 value sound.earc: 'on'
 value sound.mode: 'movie'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.gamma_index, picture.hdr_mapping]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, lamp.eco, picture.aspect, picture.gamma_index, picture.hdr_mapping]
 format: SDR
 signal: SDR
 notes: game=panel_game_hdmi_only, sound.enhancement=null
@@ -58,7 +58,7 @@ curves: [bt1886, manual]
 label of AI: null
 instead of a colour temperature: null
 equalizer disabled: false
-rows: [eye, keystone.ak_now, keystone.fit_now, keystone.manual, keystone.rotation, keystone.realtime, keystone.on_power, keystone.curtain, keystone.obstacle, keystone.restore, zoom, focus.af_now, focus.manual, focus.smart, lamp, boost, picture.mode, picture.pq, picture.color_temp, picture.memc, picture.pro, picture.pro.reset, picture.reset, picture.reset_all, picture.custom_new, picture.custom_base, picture.custom_delete, picture.aspect, hdmi.range, hdmi.edid, sound.mode, sound.earc, sound.output, sound.format, input, bluetooth, network, mirroring, game.mode, game.speed, game.allm, projection.mode, projection.rear, settings.system, settings.cec, picture.dynamic_contrast, picture.dynamic_black, power.on_ac, keystone.on_move, settings.diagnostics, lamp.off, picture.gamut, picture.gamma, picture.gamma_index, picture.noise, picture.local_contrast, picture.color_opt, picture.hdr_mapping, picture.keep_contrast, picture.wb, picture.wb2, picture.wb2.red_gain, picture.wb2.green_gain, picture.wb2.blue_gain, picture.wb2.red_offset, picture.wb2.green_offset, picture.wb2.blue_offset, picture.wb2.reset, picture.wb11, picture.wb11.level, picture.wb11.red, picture.wb11.green, picture.wb11.blue, picture.wb11.reset, picture.cc, picture.cc.color, picture.cc.hue, picture.cc.saturation, picture.cc.lightness, picture.cc.reset, picture.auto_switch, eye.elder_color, settings.temperature, picture.pq.brightness, picture.pq.contrast, picture.pq.saturation, picture.pq.sharpness]
+rows: [eye, keystone.ak_now, keystone.fit_now, keystone.manual, keystone.rotation, keystone.realtime, keystone.on_power, keystone.curtain, keystone.obstacle, keystone.restore, zoom, focus.af_now, focus.manual, focus.smart, lamp, boost, picture.mode, picture.pq, picture.color_temp, picture.memc, picture.pro, picture.pro.reset, picture.reset, picture.reset_all, picture.custom_new, picture.custom_base, picture.custom_delete, picture.aspect, hdmi.range, hdmi.edid, sound.mode, sound.earc, sound.output, sound.format, input, bluetooth, network, mirroring, game.mode, game.speed, game.allm, projection.mode, projection.rear, settings.system, settings.cec, picture.dynamic_contrast, picture.dynamic_black, power.on_ac, keystone.on_move, lamp.eco, settings.diagnostics, lamp.off, picture.gamut, picture.gamma, picture.gamma_index, picture.noise, picture.local_contrast, picture.color_opt, picture.hdr_mapping, picture.keep_contrast, picture.wb, picture.wb2, picture.wb2.red_gain, picture.wb2.green_gain, picture.wb2.blue_gain, picture.wb2.red_offset, picture.wb2.green_offset, picture.wb2.blue_offset, picture.wb2.reset, picture.wb11, picture.wb11.level, picture.wb11.red, picture.wb11.green, picture.wb11.blue, picture.wb11.reset, picture.cc, picture.cc.color, picture.cc.hue, picture.cc.saturation, picture.cc.lightness, picture.cc.reset, picture.auto_switch, eye.elder_color, settings.temperature, picture.pq.brightness, picture.pq.contrast, picture.pq.saturation, picture.pq.sharpness]
 rule page game: row: panel_game_hdmi_only
 rule picture.pro.reset:  asks lumen_m_pro_reset/lumen_m_pro_reset_msg/lumen_m_reset
 rule picture.reset:  asks lumen_m_panel_picture_reset/lumen_m_picture_reset_msg/lumen_m_reset
@@ -144,6 +144,8 @@ set power.on_ac=on: DONE | GmFactory 36(1) GmFactory 37() READ
 set power.on_ac=off: DONE | GmFactory 36(0) GmFactory 37() READ
 set keystone.on_move=on: DONE | MotionDetection 6(1) READ
 set keystone.on_move=off: DONE | MotionDetection 6(0) READ
+set lamp.eco=on: FAILED | 
+set lamp.eco=off: FAILED | 
 set lamp.off: FAILED | Display 168(0, 1) Display 28()
 set picture.gamut=native: DONE | Display 152() Display 174() Display 102(4) GmTv 78() Display 148() READ
 set picture.gamut=bt2020: DONE | Display 152() Display 174() Display 102(1) GmTv 78() Display 148() READ
@@ -198,7 +200,7 @@ set picture.pq.sharpness=55: DONE | GmTv 11(0, 55) Display 148() READ
 ==== an app in HDR10 with the user's Boost and dynamic black
 value boost: 'on'
 value picture.dynamic_black: 'on'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.color_opt, picture.dynamic_contrast, picture.gamma_index, picture.local_contrast]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, lamp.eco, picture.aspect, picture.color_opt, picture.dynamic_contrast, picture.gamma_index, picture.local_contrast]
 format: HDR10
 signal: HDR10
 input of the white balance: pro_src_media_hb  lumen_m_fmt_hdr10
@@ -225,7 +227,7 @@ set picture.color_opt=off: REFUSED |
 set picture.hdr_mapping=on: DONE | GmTv 174(0, 1) Display 148() Display 148() READ
 set picture.hdr_mapping=off: DONE | GmTv 174(0, 0) Display 148() Display 148() READ
 ==== an app in Dolby Vision
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.auto_switch, picture.color_opt, picture.dynamic_contrast, picture.gamma_index, picture.hdr_mapping, picture.local_contrast]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, lamp.eco, picture.aspect, picture.auto_switch, picture.color_opt, picture.dynamic_contrast, picture.gamma_index, picture.hdr_mapping, picture.local_contrast]
 format: DOLBY_VISION
 signal: DOLBY
 input of the white balance: pro_src_media_hb  lumen_m_fmt_dolby
@@ -247,7 +249,7 @@ set picture.keep_contrast=on: DONE | GmTv 78() GmTv 78() GmTv 78()
 ==== an app in HLG with a gamma of its own
 value picture.gamma: 'manual'
 value picture.gamma_index: 'g2_1'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.color_opt, picture.dynamic_contrast, picture.hdr_mapping, picture.local_contrast]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, lamp.eco, picture.aspect, picture.color_opt, picture.dynamic_contrast, picture.hdr_mapping, picture.local_contrast]
 format: HLG
 signal: HDR
 input of the white balance: pro_src_media_hb  lumen_m_fmt_hlg
@@ -272,7 +274,7 @@ set picture.keep_contrast=on: DONE | GmTv 78() GmTv 78() GmTv 78()
 ==== the picture mode AI
 a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181()
 value picture.mode: 'ai'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.cc, picture.color_opt, picture.dynamic_black, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, lamp.eco, picture.aspect, picture.cc, picture.color_opt, picture.dynamic_black, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset]
 input of the white balance: null
 curves: null
 rule picture.pq closed: lumen_m_ps_ai (toast)
@@ -468,7 +470,7 @@ value picture.wb2.red_gain: -
 value picture.wb2.red_offset: -
 ==== the scene Film of AI
 value picture.mode: 'ai'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.gamma_index, picture.gamut, picture.hdr_mapping]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, lamp.eco, picture.aspect, picture.gamma_index, picture.gamut, picture.hdr_mapping]
 set picture.mode=ai: DONE | GmTv 34(0) READ
 set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
 set picture.gamut=native: REFUSED | 
@@ -480,7 +482,7 @@ set picture.gamut=bt709: REFUSED |
 a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181()
 value boost: 'on'
 value picture.mode: 'performance'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.cc, picture.color_opt, picture.dynamic_black, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, lamp.eco, picture.aspect, picture.cc, picture.color_opt, picture.dynamic_black, picture.dynamic_contrast, picture.gamma, picture.gamma_index, picture.gamut, picture.hdr_mapping, picture.keep_contrast, picture.local_contrast, picture.noise, picture.wb11, picture.wb2, picture.wb2.blue_gain, picture.wb2.blue_offset, picture.wb2.green_gain, picture.wb2.green_offset, picture.wb2.red_gain, picture.wb2.red_offset]
 input of the white balance: null
 curves: null
 rule picture.pq closed: lumen_m_ps_performance (toast)
@@ -704,7 +706,7 @@ value picture.color_temp: -
 a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181() GmTv 198(51) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 value picture.custom_base: 'standard'
 value picture.mode: 'custom_51'
-hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, picture.aspect, picture.gamma_index, picture.gamut, picture.hdr_mapping]
+hidden: [game.allm, game.mode, game.speed, hdmi.edid, hdmi.range, lamp.eco, picture.aspect, picture.gamma_index, picture.gamut, picture.hdr_mapping]
 set picture.mode=ai: DONE | GmTv 34(0) GmTv 33(0, 10) GmTv 78() GmTv 34(0) GmTv 33(0, 16) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
 set picture.mode=sport: DONE | GmTv 34(0) GmTv 33(0, 9) GmTv 78() GmTv 34(0) READ Display 103(0, its mode) GmTv 49(0) GmTv 30(0) GmTv 18(0) GmTv 20(0) GmTv 22(0) GmTv 24(0) GmTv 26(0) GmTv 28(0) GmTv 116(0) GmTv 112(0) GmTv 175(0) GmTv 114(0) Display 174() GmTv 118(0, 0, 7) GmTv 118(0, 1, 7) GmTv 118(0, 2, 7) GmTv 166(5)
@@ -720,7 +722,7 @@ value game.mode: 'auto'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
-hidden: [picture.gamma_index, picture.hdr_mapping]
+hidden: [lamp.eco, picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_sdr
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
@@ -746,7 +748,7 @@ value game.mode: 'auto'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
-hidden: [picture.gamma_index, picture.hdr_mapping]
+hidden: [lamp.eco, picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_sdr
 rule picture.mode closed: lumen_m_ps_game (toast)
@@ -847,7 +849,7 @@ value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
 value picture.mode: 'game'
-hidden: [picture.gamma_index, picture.hdr_mapping]
+hidden: [lamp.eco, picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_sdr
 rule picture.mode closed: lumen_m_ps_game (toast)
@@ -949,7 +951,7 @@ value game.mode: 'off'
 value hdmi.edid: 'enhanced'
 value hdmi.range: 'auto'
 value picture.aspect: 'auto'
-hidden: [picture.gamma_index, picture.hdr_mapping]
+hidden: [lamp.eco, picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_sdr
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
@@ -977,7 +979,7 @@ value hdmi.edid: 'compat'
 value picture.gamma: 'other'
 value picture.gamut: ''
 value picture.mode: 'other'
-hidden: [hdmi.range, picture.aspect, picture.color_opt, picture.dynamic_contrast, picture.gamma_index, picture.hdr_mapping, picture.local_contrast, picture.memc]
+hidden: [hdmi.range, lamp.eco, picture.aspect, picture.color_opt, picture.dynamic_contrast, picture.gamma_index, picture.hdr_mapping, picture.local_contrast, picture.memc]
 format: HDR
 signal: HDR
 notes: game=null, sound.enhancement=null
@@ -1049,7 +1051,7 @@ value picture.wb2.red_offset: '0'
 value power.on_ac: 'off'
 value projection.mode: 'table'
 value sound.earc: 'off'
-hidden: [picture.auto_switch, picture.cc, picture.gamma_index, picture.hdr_mapping, picture.wb11]
+hidden: [lamp.eco, picture.auto_switch, picture.cc, picture.gamma_index, picture.hdr_mapping, picture.wb11]
 notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_sdr
 set eye=on: FAILED | Display 61(1) READ

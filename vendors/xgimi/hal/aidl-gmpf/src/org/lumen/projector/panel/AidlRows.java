@@ -29,7 +29,7 @@ import java.util.function.Consumer;
 
 /**
  * What only the AIDL gmpf projectors (Z9X HB, Z6X Pro Flagship) have in the menu: the user's own picture modes, the colours for
- * older eyes, the rainbow reduction and the resets of the white balance and the colour correction; and their stock's own calls
+ * older eyes, the rainbow reduction, power saving and the resets of the white balance and the colour correction; and their stock's own calls
  * around the light, Boost, a picture mode, the colour space and the restore of the picture. Boost counts by what the vendor reads afterwards ({@link BoostRules}), never by its answer.
  */
 public final class AidlRows extends GmpfOwnRows {
@@ -78,6 +78,7 @@ public final class AidlRows extends GmpfOwnRows {
     @Override void read(Snapshot in, GmpfClient g, Gmpf2Client g2) {
         in.elderColor = read(FeatureId.EYE_ELDER_COLOR, () -> ElderColorRule.read(elderPort(g)));
         in.antiRbe = read(FeatureId.PICTURE_ANTI_RBE, () -> g.getRainbowReductionStatus() == YES);
+        if (menu.has(FeatureId.LAMP_ECO)) in.eco = read(FeatureId.LAMP_ECO, g::getEcoState);
         if (in.picture.kind == PictureNow.Kind.USER) in.customBase = read(FeatureId.PICTURE_CUSTOM_BASE, () -> g.customPictureBase(in.pictureMode));
     }
 
@@ -112,6 +113,20 @@ public final class AidlRows extends GmpfOwnRows {
                     g.setRainbowReductionStatus(on);
                     return g.getRainbowReductionStatus() == YES == on ? null : Result.failed(null);
                 }, cb);
+                return true;
+            }
+            case LAMP_ECO: {
+                final Boolean on = onOff(v);
+                if (on == null || !menu.has(f)) return false;
+                if (!confirmed && !prefs.getBoolean(EcoQuestion.answered(on), false)) {
+                    cb.accept(Result.ask(EcoQuestion.of(on), null));
+                    return true;
+                }
+                if (confirmed) prefs.edit().putBoolean(EcoQuestion.answered(on), true).apply();
+                menu.write(f, "power saving " + v, (g, g2) -> {
+                    g.setEcoState(on);
+                    return GmpfFeatures.SEE;
+                }, in -> on.equals(in.eco), cb);
                 return true;
             }
             case EYE_ELDER_COLOR:

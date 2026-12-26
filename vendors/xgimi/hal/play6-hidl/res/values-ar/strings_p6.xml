@@ -19,11 +19,6 @@
     <string name="p6_pic_game_hint">يحدد وضع اللعب الصورة. أوقف وضع اللعب لاختيار وضع صورة آخر.</string>
     <string name="p6_game_off">وضع اللعب متوقف</string>
     <string name="p6_af_fine_tune">اكتمل التركيز. اضغط مطولًا على زر التركيز لضبطه بدقة.</string>
-    <string name="p6_eco_on_title">تشغيل توفير الطاقة؟</string>
-    <string name="p6_eco_on_msg">يخفض توفير الطاقة السطوع والصوت لتدوم البطارية مدة أطول. يُنصح به على حامل البطارية من XGIMI أو مع بنك طاقة.</string>
-    <string name="p6_eco_off_title">إيقاف توفير الطاقة؟</string>
-    <string name="p6_eco_off_msg">على حامل البطارية من XGIMI أو مع بنك طاقة، قد يؤدي إيقاف توفير الطاقة إلى زيادة الاستهلاك أو إيقاف جهاز العرض.</string>
-    <string name="p6_eco_turn_on">تشغيل</string>
     <string name="p6_amb_color">لون الإضاءة</string>
     <string name="p6_amb_c_orange">برتقالي</string>
     <string name="p6_amb_c_blue">أزرق</string>

@@ -197,6 +197,8 @@ enum GmpfCall implements AidlTransport.Method {
     GET_BOOT_ANIM_STATE(GmpfIface.SYSTEM, HalCodes.SM_GET_BOOT_ANIM_STATE, "getBootAnimState"),
     SET_SYSTEM_UI_STATE(GmpfIface.SYSTEM, HalCodes.SM_SET_SYSTEM_UI_STATE, "setSystemUIState"),
     GET_SYSTEM_UI_STATE(GmpfIface.SYSTEM, HalCodes.SM_GET_SYSTEM_UI_STATE, "getSystemUIState"),
+    SET_ECO_STATE(GmpfIface.SYSTEM, HalCodes.SM_SET_ECO_STATE, "setEcoState"),
+    GET_ECO_STATE(GmpfIface.SYSTEM, HalCodes.SM_GET_ECO_STATE, "getEcoState"),
     SET_SCREEN_ROTATION(GmpfIface.SYSTEM, HalCodes.SM_SET_SCREEN_ROTATION, "setScreenRotation"),
     SET_PUSH_PULL_SCREEN_ON_OFF(GmpfIface.SYSTEM, HalCodes.SM_SET_PUSH_PULL_SCREEN_ON_OFF, "setPushPullScreenOnOff"),
     GET_SCREEN_ROTATION_INFO(GmpfIface.SYSTEM, HalCodes.SM_GET_SCREEN_ROTATION_INFO, "getScreenRotationInfo"),

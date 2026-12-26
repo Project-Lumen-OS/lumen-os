@@ -9,4 +9,5 @@
     <string name="hb_boost_locked">En el modo de imagen «%1$s», Boost forma parte del modo y no se puede desactivar aquí. Elige otro modo de imagen.</string>
     <string name="pro_cs_hdr_hb">El espacio de color no es compatible con el contenido HDR</string>
     <string name="boost_blocks_change">Desactiva Boost y vuelve a intentarlo</string>
+    <string name="eco_blocks_performance">Desactiva el ahorro de energía y vuelve a intentarlo</string>
 </resources>

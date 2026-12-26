@@ -86,6 +86,7 @@ section general
   -- power
   choice settings.power_key [power_menu, sleep]
   screen settings.sleep_timer
+  toggle lamp.eco
   -- display_menu
   choice eye [off, on] ordered
   choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]

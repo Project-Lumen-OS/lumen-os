@@ -9,4 +9,5 @@
     <string name="hb_boost_locked">في وضع الصورة «%1$s» يكون Boost جزءًا من الوضع ولا يمكن إيقافه هنا. اختر وضع صورة آخر.</string>
     <string name="pro_cs_hdr_hb">مساحة الألوان غير مدعومة في محتوى HDR</string>
     <string name="boost_blocks_change">أوقف Boost وحاول مرة أخرى</string>
+    <string name="eco_blocks_performance">أوقف توفير الطاقة وحاول مرة أخرى</string>
 </resources>

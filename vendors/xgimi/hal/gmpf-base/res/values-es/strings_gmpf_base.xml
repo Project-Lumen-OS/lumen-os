@@ -19,4 +19,9 @@
     <string name="toast_kst">Corrigiendo trapecio…</string>
     <string name="toast_kst_busy">Espera: se está corrigiendo el trapecio</string>
     <string name="toast_wait_boot">El proyector aún se está iniciando. Inténtalo más tarde</string>
+    <string name="eco_on_title">¿Activar el ahorro de energía?</string>
+    <string name="eco_on_msg">El ahorro de energía reduce el brillo y el sonido para que la batería dure más. Recomendado en la base con batería XGIMI o con una batería externa.</string>
+    <string name="eco_off_title">¿Desactivar el ahorro de energía?</string>
+    <string name="eco_off_msg">En la base con batería XGIMI o con una batería externa, desactivar el ahorro de energía puede aumentar el consumo o apagar el proyector.</string>
+    <string name="eco_turn_on">Activar</string>
 </resources>

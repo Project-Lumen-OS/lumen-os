@@ -19,4 +19,9 @@
     <string name="toast_kst">自動台形補正中…</string>
     <string name="toast_kst_busy">お待ちください：自動台形補正中です</string>
     <string name="toast_wait_boot">プロジェクターはまだ起動中です。しばらくしてからもう一度お試しください</string>
+    <string name="eco_on_title">省電モードをオンにしますか？</string>
+    <string name="eco_on_msg">省電モードでは、バッテリーを長持ちさせるために明るさと音を抑えます。XGIMIバッテリースタンドやモバイルバッテリーでの使用時におすすめです。</string>
+    <string name="eco_off_title">省電モードをオフにしますか？</string>
+    <string name="eco_off_msg">XGIMIバッテリースタンドやモバイルバッテリーで使用中に省電モードをオフにすると、消費電力が増えたり、プロジェクターの電源が切れたりすることがあります。</string>
+    <string name="eco_turn_on">オンにする</string>
 </resources>

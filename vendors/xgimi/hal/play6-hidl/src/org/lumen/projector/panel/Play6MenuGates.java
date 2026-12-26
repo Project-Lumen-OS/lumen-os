@@ -385,8 +385,7 @@ public final class Play6MenuGates {
             case LAMP_ECO: {
                 boolean on = "on".equals(value);
                 if (on == Boolean.TRUE.equals(r.eco) || (on ? ecoOnAsked : ecoOffAsked)) return null;
-                return on ? new Confirm("p6_eco_on_title", "p6_eco_on_msg", "p6_eco_turn_on")
-                        : new Confirm("p6_eco_off_title", "p6_eco_off_msg", "p6_eco_turn_off");
+                return EcoQuestion.of(on);
             }
             default:
                 return null;

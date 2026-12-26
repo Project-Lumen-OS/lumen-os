@@ -19,4 +19,9 @@
     <string name="toast_kst">Korekcja trapezu…</string>
     <string name="toast_kst_busy">Poczekaj: trwa korekcja trapezu</string>
     <string name="toast_wait_boot">Projektor jeszcze się uruchamia. Spróbuj później</string>
+    <string name="eco_on_title">Włączyć oszczędzanie energii?</string>
+    <string name="eco_on_msg">Oszczędzanie energii zmniejsza jasność i dźwięk, aby bateria działała dłużej. Zalecane na podstawce z baterią XGIMI lub przy zasilaniu z powerbanku.</string>
+    <string name="eco_off_title">Wyłączyć oszczędzanie energii?</string>
+    <string name="eco_off_msg">Na podstawce z baterią XGIMI lub przy zasilaniu z powerbanku wyłączenie oszczędzania energii może zwiększyć zużycie energii lub spowodować wyłączenie projektora.</string>
+    <string name="eco_turn_on">Włącz</string>
 </resources>

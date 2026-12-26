@@ -211,6 +211,8 @@ final class HalCodes {
     static final int SM_GET_BOOT_ANIM_STATE = 33;               // getBootAnimState  int()
     static final int SM_SET_SYSTEM_UI_STATE = 36;               // setSystemUIState  void(int)
     static final int SM_GET_SYSTEM_UI_STATE = 37;               // getSystemUIState  int()
+    static final int SM_SET_ECO_STATE = 99;                     // setEcoState  void(boolean)
+    static final int SM_GET_ECO_STATE = 100;                    // getEcoState  boolean()
     static final int SM_SET_SCREEN_ROTATION = 134;              // setScreenRotation  boolean(int, float)
     static final int SM_SET_PUSH_PULL_SCREEN_ON_OFF = 140;      // setPushPullScreenOnOff  boolean(boolean)
     static final int SM_GET_SCREEN_ROTATION_INFO = 142;         // getScreenRotationInfo  boolean(ScreenRotationInfo_st)

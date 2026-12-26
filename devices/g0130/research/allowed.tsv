@@ -190,6 +190,8 @@ SystemManager	32	setBootAnimState	setBootAnimFinished [Z9X IGmpf 395]; HbBoot ro
 SystemManager	33	getBootAnimState	getBootAnimState [Z9X IGmpf 394]
 SystemManager	36	setSystemUIState	setSystemUiReady [Z9X IGmpf 391]; HbBoot row B (1)
 SystemManager	37	getSystemUIState	getSystemUiState [Z9X IGmpf 390]
+SystemManager	99	setEcoState	setEcoState [Play 6 IGmpf 328]: the row Power saving of the G0147 (eco_mode_switch in its tree), stock newsettings MoreRepository.setEcoMode, nothing else sent
+SystemManager	100	getEcoState	getEcoState [Play 6 IGmpf 327]: read only, the same row
 SystemManager	134	setScreenRotation	rotateScreen [Z9X IGmpf2 207]
 SystemManager	140	setPushPullScreenOnOff	disablePushPullScreenForCeiling [Z9X IGmpf2 201]
 SystemManager	142	getScreenRotationInfo	getScreenRotation [Z9X IGmpf2 199]

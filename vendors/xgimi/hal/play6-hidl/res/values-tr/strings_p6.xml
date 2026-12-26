@@ -19,11 +19,6 @@
     <string name="p6_pic_game_hint">Görüntüyü oyun modu belirler. Başka bir görüntü modu seçmek için oyun modunu kapatın.</string>
     <string name="p6_game_off">Oyun modu kapalı</string>
     <string name="p6_af_fine_tune">Odaklama tamam. İnce ayar için odak tuşunu basılı tutun.</string>
-    <string name="p6_eco_on_title">Güç tasarrufu açılsın mı?</string>
-    <string name="p6_eco_on_msg">Güç tasarrufu, pilin daha uzun dayanması için parlaklığı ve sesi düşürür. XGIMI pilli stantta veya powerbank ile kullanılması önerilir.</string>
-    <string name="p6_eco_off_title">Güç tasarrufu kapatılsın mı?</string>
-    <string name="p6_eco_off_msg">XGIMI pilli stantta veya powerbank ile güç tasarrufunu kapatmak tüketimi artırabilir veya projektörün kapanmasına neden olabilir.</string>
-    <string name="p6_eco_turn_on">Aç</string>
     <string name="p6_amb_color">Işık rengi</string>
     <string name="p6_amb_c_orange">Turuncu</string>
     <string name="p6_amb_c_blue">Mavi</string>

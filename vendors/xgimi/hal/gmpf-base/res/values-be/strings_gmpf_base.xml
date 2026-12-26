@@ -19,4 +19,9 @@
     <string name="toast_kst">Аўтатрапецыя…</string>
     <string name="toast_kst_busy">Пачакайце: ідзе аўтатрапецыя</string>
     <string name="toast_wait_boot">Праектар яшчэ запускаецца, паспрабуйце пазней</string>
+    <string name="eco_on_title">Уключыць энергазберажэнне?</string>
+    <string name="eco_on_msg">Энергазберажэнне змяншае яркасць і гук, каб батарэя працавала даўжэй. Рэкамендуецца на падстаўцы XGIMI з батарэяй або ад павербанка.</string>
+    <string name="eco_off_title">Выключыць энергазберажэнне?</string>
+    <string name="eco_off_msg">На падстаўцы XGIMI з батарэяй або ад павербанка выключэнне энергазберажэння можа павялічыць расход энергіі або прывесці да выключэння праектара.</string>
+    <string name="eco_turn_on">Уключыць</string>
 </resources>

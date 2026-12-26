@@ -40,6 +40,7 @@ final class AidlStock implements GmpfStock {
             {FeatureId.FOCUS_MANUAL, "MANUAL_FOCUS"},
             {FeatureId.FOCUS_SMART, null},
             {FeatureId.LAMP, null},
+            {FeatureId.LAMP_ECO, null},
             {FeatureId.BOOST, "BOOST"},
             {FeatureId.LAMP_OFF, null},
             {FeatureId.PICTURE_MODE, "PICTURE"},
@@ -182,7 +183,11 @@ final class AidlStock implements GmpfStock {
 
     @Override public boolean topSpeedHoldsKeystone() { return true; }
 
-    @Override public Note refusal(FeatureId f, String value, Snapshot in) { return GmpfRules.page(this, f, in); }
+    /** The picture mode Performance is not to be had with power saving (common.json pictureModePerformance, ecoState). */
+    @Override public Note refusal(FeatureId f, String value, Snapshot in) {
+        if (f == FeatureId.PICTURE_MODE && "performance".equals(value) && in != null && Boolean.TRUE.equals(in.eco)) return Note.titledBy("panel_pm_performance", "eco_blocks_performance");
+        return GmpfRules.page(this, f, in);
+    }
 
     @Override public Note gamePage(Snapshot in) { return in == null || in.onHdmi() ? null : Note.titled("panel_game_hdmi_only"); }
 

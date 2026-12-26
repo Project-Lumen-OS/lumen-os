@@ -54,8 +54,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     private static final int PARTS = Play6Snapshot.ROOT | Play6Snapshot.FOCUS | Play6Snapshot.LAMP
             | Play6Snapshot.PICTURE | Play6Snapshot.SOUND | Play6Snapshot.PROJECTION | Play6Snapshot.GAME
             | Play6Snapshot.EYE;
-    /** boolean: the user confirmed turning power saving on (off) once; stock asks the first time only. */
-    private static final String KEY_ECO_ON_CONFIRMED = "eco_on_confirmed", KEY_ECO_OFF_CONFIRMED = "eco_off_confirmed";
 
     final Context app;
     final SharedPreferences prefs;
@@ -120,16 +118,14 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
 
     @Override
     public Confirm confirm(FeatureId feature, String value, MenuState now) {
-        return Play6MenuGates.confirm(feature, value, last, prefs.getBoolean(KEY_ECO_ON_CONFIRMED, false),
-                prefs.getBoolean(KEY_ECO_OFF_CONFIRMED, false));
+        return Play6MenuGates.confirm(feature, value, last, prefs.getBoolean(EcoQuestion.answered(true), false),
+                prefs.getBoolean(EcoQuestion.answered(false), false));
     }
 
     @Override
     public void setConfirmed(FeatureId feature, String value, Consumer<Result> cb) {
         // power saving: stock asks the first time each way only
-        if (FeatureId.LAMP_ECO == feature) {
-            prefs.edit().putBoolean("on".equals(value) ? KEY_ECO_ON_CONFIRMED : KEY_ECO_OFF_CONFIRMED, true).apply();
-        }
+        if (FeatureId.LAMP_ECO == feature) prefs.edit().putBoolean(EcoQuestion.answered("on".equals(value)), true).apply();
         set(feature, value, true, cb);
     }
 

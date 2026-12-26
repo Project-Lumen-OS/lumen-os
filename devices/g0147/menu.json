@@ -7,7 +7,8 @@
     "picture.mode": {"options": ["ai", "sport", "bright", "movie", "hdr_vivid", "performance"], "support": {"hdr_vivid": ["hdr_vivid"]}},
     "picture.color_temp": {"options": ["movie", "balanced"]},
     "network.hotspot": {"name": "Lumen Z6X Pro", "iface": "ap0"},
-    "picture.custom_base": {"options": ["sport", "bright", "movie"]}
+    "picture.custom_base": {"options": ["sport", "bright", "movie"]},
+    "lamp.eco": {}
   },
   "off": {
     "sound.enhancement": "no choice of a sound enhancement in the G0147 stock tree (settings_tree_product_mengqinpro)",
@@ -18,8 +19,7 @@
     "keystone.wall_color": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no wall_color_calibration; feature.xml support_wall_color_adjust=false",
     "eye.elder_color": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no more_elderly_color_enhancement, no support_elder_color key in feature.xml",
     "picture.dynamic_black": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no image_dynamic_black_bit_enhancement (model_features.tsv DYNAMIC_BLACK)",
-    "picture.anti_rbe": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no picture_anti_rbe (model_features.tsv ANTI_RBE)",
-    "lamp.eco": {"state": "adapter", "why": "the stock settings have it (eco_mode_switch, SystemManager 99 and 100): no code for it in the AIDL gmpf adapter"}
+    "picture.anti_rbe": "not on the G0147 stock tree (settings_tree_product_mengqinpro): no picture_anti_rbe (model_features.tsv ANTI_RBE)"
   },
   "sections": {
     "keystone": {

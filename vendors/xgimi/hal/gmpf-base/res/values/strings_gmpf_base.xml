@@ -27,4 +27,10 @@
     <string name="toast_kst_busy">Please wait: auto keystone is running</string>
     <string name="toast_wait_boot">The projector is still starting, try again later</string>
     <string name="toast_not_ready">@string/lumen_the_projector_is_not_ready</string>
+    <string name="eco_on_title">Turn power saving on?</string>
+    <string name="eco_on_msg">Power saving lowers brightness and sound so the battery lasts longer. Recommended on the XGIMI battery stand or a power bank.</string>
+    <string name="eco_off_title">Turn power saving off?</string>
+    <string name="eco_off_msg">On the XGIMI battery stand or a power bank, turning power saving off can increase consumption or make the projector turn off.</string>
+    <string name="eco_turn_on">Turn on</string>
+    <string name="eco_turn_off">@string/lumen_turn_off</string>
 </resources>

@@ -424,11 +424,11 @@ public final class Play6MenuGatesTest {
         // power saving: the first time each way
         r.eco = false;
         asks("power saving on", Play6MenuGates.confirm(FeatureId.LAMP_ECO, "on", r, false, false),
-                "p6_eco_on_title", "p6_eco_on_msg", "p6_eco_turn_on");
+                "eco_on_title", "eco_on_msg", "eco_turn_on");
         check(Play6MenuGates.confirm(FeatureId.LAMP_ECO, "on", r, true, false) == null, "power saving on asked once");
         r.eco = true;
         asks("power saving off", Play6MenuGates.confirm(FeatureId.LAMP_ECO, "off", r, true, false),
-                "p6_eco_off_title", "p6_eco_off_msg", "p6_eco_turn_off");
+                "eco_off_title", "eco_off_msg", "eco_turn_off");
         check(Play6MenuGates.confirm(FeatureId.LAMP_ECO, "off", r, true, true) == null, "power saving off asked once");
         // nothing else asks
         for (FeatureId f : new FeatureId[] {FeatureId.LAMP, FeatureId.SOUND_MODE, FeatureId.PICTURE_MEMC, FeatureId.HDMI_RANGE, FeatureId.GAME_MODE,

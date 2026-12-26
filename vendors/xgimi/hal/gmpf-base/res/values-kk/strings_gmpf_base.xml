@@ -19,4 +19,9 @@
     <string name="toast_kst">Трапеция түзетілуде…</string>
     <string name="toast_kst_busy">Күте тұрыңыз: трапеция түзетілуде</string>
     <string name="toast_wait_boot">Проектор әлі іске қосылып жатыр, кейінірек қайталап көріңіз</string>
+    <string name="eco_on_title">Қуат үнемдеуді қосу керек пе?</string>
+    <string name="eco_on_msg">Қуат үнемдеу батарея ұзағырақ жұмыс істеуі үшін жарықтық пен дыбысты азайтады. XGIMI батареялы тұғырында немесе пауэрбанкпен ұсынылады.</string>
+    <string name="eco_off_title">Қуат үнемдеуді өшіру керек пе?</string>
+    <string name="eco_off_msg">XGIMI батареялы тұғырында немесе пауэрбанкпен қуат үнемдеуді өшірсеңіз, қуат шығыны артуы немесе проектор өшіп қалуы мүмкін.</string>
+    <string name="eco_turn_on">Қосу</string>
 </resources>

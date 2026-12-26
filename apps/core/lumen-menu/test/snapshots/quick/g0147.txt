@@ -13,6 +13,7 @@ catalogue
     voice.language choice wide/small/round
     settings.power_key choice wide/small/round
     settings.sleep_timer action wide/small/round
+    lamp.eco toggle small/wide/round
     settings.colour_vision choice wide/small/round
     settings.menu_side choice wide/small/round
     settings.menu_density choice wide/small/round

@@ -19,4 +19,9 @@
     <string name="toast_kst">正在自動梯形校正…</string>
     <string name="toast_kst_busy">請稍候：正在進行自動梯形校正</string>
     <string name="toast_wait_boot">投影機仍在啟動中，請稍後再試</string>
+    <string name="eco_on_title">開啟節能模式？</string>
+    <string name="eco_on_msg">節能模式會降低亮度和音效，讓電池使用更久。建議在使用 XGIMI 電池支架或行動電源供電時開啟。</string>
+    <string name="eco_off_title">關閉節能模式？</string>
+    <string name="eco_off_msg">使用 XGIMI 電池支架或行動電源供電時，關閉節能模式可能會增加耗電量或導致投影機關機。</string>
+    <string name="eco_turn_on">開啟</string>
 </resources>

@@ -64,8 +64,7 @@ only (back to stock at the next restart); no install for good, no updater, no ch
 - Stock rows the mengqinpro tree lacks: fit to the projection area, AK on move, obstacle avoidance, curtain fit, wall
   colour (feature.xml `support_Adaptived_AK=0`, `support_wall_color_adjust=false`), senior colour, rainbow reduction,
   Boost.
-- Stock rows Lumen has no row for: real-time keystone (`keystone_non_inductive_real_time`), curtain alignment by the
-  camera (`camera_curtain_alignment`), eco mode (`eco_mode_switch`).
+- The stock row that Lumen has no row for: curtain alignment by the camera (`camera_curtain_alignment`).
 - Not checked against this tree: the gamut list of the professional page (mengqinpro names `picture_gamut_diana`,
   the G0130 tree `picture_gamut_athenaultra`); the line's values are sent as on the G0130.
 - Not proven live (no unit): the boot of the line image in 1.34 GiB RAM, the remote pairing, the picture mode values

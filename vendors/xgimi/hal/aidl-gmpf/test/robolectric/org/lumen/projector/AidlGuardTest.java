@@ -78,6 +78,7 @@ public final class AidlGuardTest {
         guard.sends("getCecWakeUpState()", v -> g.getCecWakeUp());
         guard.sends("goToSleep(0, 0)", v -> g.strPrepareSleep());
         guard.only("setDigitalZoomStep(#)", to(-200, 200), g::setDigitalZoomStep);
+        guard.sends("setEcoState(1)", v -> g.setEcoState(true));
     }
 
     @Test public void theZ6xProHasNoBoost() throws Exception {

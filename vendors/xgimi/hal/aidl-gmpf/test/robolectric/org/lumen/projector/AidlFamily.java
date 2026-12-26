@@ -87,7 +87,8 @@ final class AidlFamily implements GmpfFamily {
                 "Display 61", "Display 62", "ProjectorFocus 35", "ProjectorFocus 36", "ProjectorFocus 33", "ProjectorFocus 34", "GmFactory 45", "GmFactory 46",
                 "MotionDetection 6", "MotionDetection 7", "Display 2", "Display 3", "MotionDetection 8", "MotionDetection 9", "GmTv 65", "GmTv 66",
                 "GmFactory 36", "GmFactory 37", "Display 151", "Display 152", "GmTv 129", "GmTv 130", "ProjectorFocus 85", "ProjectorFocus 86",
-                "Display 76", "Display 77", "Display 205", "Display 203", "GmTv 180", "GmTv 179", "GmTv 182", "GmTv 181", "GmTv 197", "GmTv 198", "GmTv 162", "GmTv 163"};
+                "Display 76", "Display 77", "Display 205", "Display 203", "GmTv 180", "GmTv 179", "GmTv 182", "GmTv 181", "GmTv 197", "GmTv 198", "GmTv 162", "GmTv 163",
+                "System 99", "System 100"};
     }
 
     @Override public int[] hdmi(int centiHz) { return new int[] {1920, 1080, 0, 1, centiHz}; }
@@ -97,6 +98,7 @@ final class AidlFamily implements GmpfFamily {
                 "GmTv 45", "GmTv 49", "GmTv 113", "GmTv 114", "GmTv 115", "GmTv 116", "GmTv 119", "GmTv 112", "GmTv 174", "GmTv 175", "Display 102", "Display 103",
                 "Display 172", "Display 174"};
         for (int i = 0; i < pairs.length; i += 2) Vendor.keeps(pairs[i], pairs[i + 1]);
+        Vendor.ANSWERS.put("System 100", 0);                       // power saving is off: with it there is no picture mode Performance
         Map<Integer, int[]> points = new HashMap<>();
         Map<Integer, byte[]> colors = new HashMap<>();
         Vendor.effect = call -> {

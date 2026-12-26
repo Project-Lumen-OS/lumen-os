@@ -19,4 +19,9 @@
     <string name="toast_kst">Trapezkorrektur…</string>
     <string name="toast_kst_busy">Bitte warten: Trapezkorrektur läuft</string>
     <string name="toast_wait_boot">Der Projektor startet noch. Bitte später erneut versuchen</string>
+    <string name="eco_on_title">Energiesparmodus einschalten?</string>
+    <string name="eco_on_msg">Der Energiesparmodus verringert Helligkeit und Ton, damit der Akku länger hält. Empfohlen am XGIMI Akku-Ständer oder an einer Powerbank.</string>
+    <string name="eco_off_title">Energiesparmodus ausschalten?</string>
+    <string name="eco_off_msg">Am XGIMI Akku-Ständer oder an einer Powerbank kann das Ausschalten des Energiesparmodus den Verbrauch erhöhen oder den Projektor ausschalten.</string>
+    <string name="eco_turn_on">Einschalten</string>
 </resources>

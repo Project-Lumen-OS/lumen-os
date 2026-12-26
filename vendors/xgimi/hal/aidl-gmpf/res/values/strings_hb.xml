@@ -12,4 +12,5 @@
     <string name="panel_picture_mode">@string/lumen_picture_mode</string>
     <string name="panel_boost">@string/lumen_boost</string>
     <string name="boost_blocks_change">Turn off Boost and try again</string>
+    <string name="eco_blocks_performance">Turn off power saving and try again</string>
 </resources>

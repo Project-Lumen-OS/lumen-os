@@ -17,6 +17,7 @@
 //                    AidlPictureTest: the names and the values of the picture modes and colour temperatures
 //                    AidlGuardTest (gmpf/test/vendor SetterGuard): what a setter sends for every number, and nothing for a feature that is off
 //                    AidlEyeTest (gmpf/test/robolectric EyeEvenings): somebody in front of the lens, with both kinds of detectors
+//                    AidlEcoTest: power saving on the Z6X Pro Flagship
 //                    AidlSensorsTest: the sensors; AidlZoomTest, AidlRotationTest: the calls of the zoom and the rotation
 //                    hal/AidlFeaturesTest: what each model of the line has
 plugins {

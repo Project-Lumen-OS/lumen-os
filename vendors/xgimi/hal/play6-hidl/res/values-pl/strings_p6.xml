@@ -19,11 +19,6 @@
     <string name="p6_pic_game_hint">Tryb gry ustawia obraz. Wyłącz tryb gry, aby wybrać inny tryb obrazu.</string>
     <string name="p6_game_off">Tryb gry wyłączony</string>
     <string name="p6_af_fine_tune">Ostrość ustawiona. Przytrzymaj klawisz ostrości, aby ją dostroić.</string>
-    <string name="p6_eco_on_title">Włączyć oszczędzanie energii?</string>
-    <string name="p6_eco_on_msg">Oszczędzanie energii zmniejsza jasność i dźwięk, aby bateria działała dłużej. Zalecane na podstawce z baterią XGIMI lub przy zasilaniu z powerbanku.</string>
-    <string name="p6_eco_off_title">Wyłączyć oszczędzanie energii?</string>
-    <string name="p6_eco_off_msg">Na podstawce z baterią XGIMI lub przy zasilaniu z powerbanku wyłączenie oszczędzania energii może zwiększyć zużycie energii lub spowodować wyłączenie projektora.</string>
-    <string name="p6_eco_turn_on">Włącz</string>
     <string name="p6_amb_color">Kolor światła</string>
     <string name="p6_amb_c_orange">Pomarańczowy</string>
     <string name="p6_amb_c_blue">Niebieski</string>

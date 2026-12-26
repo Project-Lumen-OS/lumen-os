@@ -19,4 +19,9 @@
     <string name="toast_kst">Correzione trapezio…</string>
     <string name="toast_kst_busy">Attendi: correzione trapezoidale in corso</string>
     <string name="toast_wait_boot">Il proiettore si sta ancora avviando, riprova più tardi</string>
+    <string name="eco_on_title">Attivare il risparmio energetico?</string>
+    <string name="eco_on_msg">Il risparmio energetico riduce luminosità e audio per far durare di più la batteria. Consigliato sul supporto con batteria XGIMI o con un power bank.</string>
+    <string name="eco_off_title">Disattivare il risparmio energetico?</string>
+    <string name="eco_off_msg">Sul supporto con batteria XGIMI o con un power bank, disattivare il risparmio energetico può aumentare i consumi o spegnere il proiettore.</string>
+    <string name="eco_turn_on">Attiva</string>
 </resources>

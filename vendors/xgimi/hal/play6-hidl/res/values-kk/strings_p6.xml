@@ -19,11 +19,6 @@
     <string name="p6_pic_game_hint">Кескінді ойын режимі орнатады. Басқа кескін режимін таңдау үшін ойын режимін өшіріңіз.</string>
     <string name="p6_game_off">Ойын режимі өшірулі</string>
     <string name="p6_af_fine_tune">Фокус бапталды. Дәлірек баптау үшін фокус түймесін басып тұрыңыз.</string>
-    <string name="p6_eco_on_title">Қуат үнемдеуді қосу керек пе?</string>
-    <string name="p6_eco_on_msg">Қуат үнемдеу батарея ұзағырақ жұмыс істеуі үшін жарықтық пен дыбысты азайтады. XGIMI батареялы тұғырында немесе пауэрбанкпен ұсынылады.</string>
-    <string name="p6_eco_off_title">Қуат үнемдеуді өшіру керек пе?</string>
-    <string name="p6_eco_off_msg">XGIMI батареялы тұғырында немесе пауэрбанкпен қуат үнемдеуді өшірсеңіз, қуат шығыны артуы немесе проектор өшіп қалуы мүмкін.</string>
-    <string name="p6_eco_turn_on">Қосу</string>
     <string name="p6_amb_color">Жарық түсі</string>
     <string name="p6_amb_c_orange">Қызғылт сары</string>
     <string name="p6_amb_c_blue">Көк</string>

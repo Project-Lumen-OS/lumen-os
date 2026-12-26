@@ -19,11 +19,6 @@
     <string name="p6_pic_game_hint">遊戲模式決定影像。關閉遊戲模式後才能選擇其他影像模式。</string>
     <string name="p6_game_off">遊戲模式已關閉</string>
     <string name="p6_af_fine_tune">對焦完成。長按對焦鍵可進行微調。</string>
-    <string name="p6_eco_on_title">開啟節能模式？</string>
-    <string name="p6_eco_on_msg">節能模式會降低亮度和音效，讓電池使用更久。建議在使用 XGIMI 電池支架或行動電源供電時開啟。</string>
-    <string name="p6_eco_off_title">關閉節能模式？</string>
-    <string name="p6_eco_off_msg">使用 XGIMI 電池支架或行動電源供電時，關閉節能模式可能會增加耗電量或導致投影機關機。</string>
-    <string name="p6_eco_turn_on">開啟</string>
     <string name="p6_amb_color">燈光顏色</string>
     <string name="p6_amb_c_orange">橙</string>
     <string name="p6_amb_c_blue">藍</string>

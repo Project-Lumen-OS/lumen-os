@@ -19,4 +19,9 @@
     <string name="toast_kst">Автотрапеція…</string>
     <string name="toast_kst_busy">Зачекайте: триває автотрапеція</string>
     <string name="toast_wait_boot">Проєктор ще запускається, спробуйте пізніше</string>
+    <string name="eco_on_title">Увімкнути енергозбереження?</string>
+    <string name="eco_on_msg">Енергозбереження зменшує яскравість і звук, щоб батарея працювала довше. Рекомендовано на підставці XGIMI з батареєю або від павербанка.</string>
+    <string name="eco_off_title">Вимкнути енергозбереження?</string>
+    <string name="eco_off_msg">На підставці XGIMI з батареєю або від павербанка вимкнення енергозбереження може збільшити витрату енергії або призвести до вимкнення проєктора.</string>
+    <string name="eco_turn_on">Увімкнути</string>
 </resources>

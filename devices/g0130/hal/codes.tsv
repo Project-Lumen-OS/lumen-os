@@ -194,6 +194,8 @@ SystemManager	SM_SET_BOOT_ANIM_STATE	32	setBootAnimState	void(int)	set	LumenProj
 SystemManager	SM_GET_BOOT_ANIM_STATE	33	getBootAnimState	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 SystemManager	SM_SET_SYSTEM_UI_STATE	36	setSystemUIState	void(int)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 SystemManager	SM_GET_SYSTEM_UI_STATE	37	getSystemUIState	int()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
+SystemManager	SM_SET_ECO_STATE	99	setEcoState	void(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client GmpfClient; allow allowed.tsv; the row Power saving of the G0147 (stock newsettings MoreRepository.setEcoMode)
+SystemManager	SM_GET_ECO_STATE	100	getEcoState	boolean()	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client GmpfClient; allow allowed.tsv; the row Power saving of the G0147
 SystemManager	SM_SET_SCREEN_ROTATION	134	setScreenRotation	boolean(int, float)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 SystemManager	SM_SET_PUSH_PULL_SCREEN_ON_OFF	140	setPushPullScreenOnOff	boolean(boolean)	set	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv
 SystemManager	SM_GET_SCREEN_ROTATION_INFO	142	getScreenRotationInfo	boolean(ScreenRotationInfo_st)	get	LumenProjector	stock devices/g0130/research/aidl_codes.tsv; client AidlCaller; allow allowed.tsv

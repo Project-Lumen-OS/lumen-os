@@ -19,4 +19,9 @@
     <string name="toast_kst">جارٍ تصحيح شبه المنحرف…</string>
     <string name="toast_kst_busy">يُرجى الانتظار: جارٍ تصحيح شبه المنحرف</string>
     <string name="toast_wait_boot">لا يزال جهاز العرض قيد التشغيل، حاول مرة أخرى لاحقًا</string>
+    <string name="eco_on_title">تشغيل توفير الطاقة؟</string>
+    <string name="eco_on_msg">يخفض توفير الطاقة السطوع والصوت لتدوم البطارية مدة أطول. يُنصح به على حامل البطارية من XGIMI أو مع بنك طاقة.</string>
+    <string name="eco_off_title">إيقاف توفير الطاقة؟</string>
+    <string name="eco_off_msg">على حامل البطارية من XGIMI أو مع بنك طاقة، قد يؤدي إيقاف توفير الطاقة إلى زيادة الاستهلاك أو إيقاف جهاز العرض.</string>
+    <string name="eco_turn_on">تشغيل</string>
 </resources>

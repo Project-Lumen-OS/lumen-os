@@ -19,4 +19,9 @@
     <string name="toast_kst">Yamuk düzeltiliyor…</string>
     <string name="toast_kst_busy">Lütfen bekleyin: yamuk düzeltme sürüyor</string>
     <string name="toast_wait_boot">Projektör hâlâ başlatılıyor, daha sonra tekrar deneyin</string>
+    <string name="eco_on_title">Güç tasarrufu açılsın mı?</string>
+    <string name="eco_on_msg">Güç tasarrufu, pilin daha uzun dayanması için parlaklığı ve sesi düşürür. XGIMI pilli stantta veya powerbank ile kullanılması önerilir.</string>
+    <string name="eco_off_title">Güç tasarrufu kapatılsın mı?</string>
+    <string name="eco_off_msg">XGIMI pilli stantta veya powerbank ile güç tasarrufunu kapatmak tüketimi artırabilir veya projektörün kapanmasına neden olabilir.</string>
+    <string name="eco_turn_on">Aç</string>
 </resources>

@@ -19,4 +19,9 @@
     <string name="toast_kst">Corrigindo trapézio…</string>
     <string name="toast_kst_busy">Aguarde: correção trapezoidal em andamento</string>
     <string name="toast_wait_boot">O projetor ainda está iniciando. Tente novamente mais tarde</string>
+    <string name="eco_on_title">Ativar a economia de energia?</string>
+    <string name="eco_on_msg">A economia de energia reduz o brilho e o som para a bateria durar mais. Recomendado na base com bateria XGIMI ou com um power bank.</string>
+    <string name="eco_off_title">Desativar a economia de energia?</string>
+    <string name="eco_off_msg">Na base com bateria XGIMI ou com um power bank, desativar a economia de energia pode aumentar o consumo ou desligar o projetor.</string>
+    <string name="eco_turn_on">Ativar</string>
 </resources>

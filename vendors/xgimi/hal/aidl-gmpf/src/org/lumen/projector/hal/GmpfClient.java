@@ -121,6 +121,13 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
     /** DISPLAY 189 SetOpticalZoomLimitStep(step), guarded as on the Z9X IGmpf2 14 (ZoomGuard.checkLimitStep). */
     public int setOpticalZoomLimitStep(int step) throws RemoteException { return writeZoomLimitStep(step); }
 
+    // ------------------------------------------------------------------ power saving (Z6X Pro Flagship)
+    /** SYSTEM 100 getEcoState: power saving is on. */
+    public boolean getEcoState() throws RemoteException { return wire.retBool(GmpfCall.GET_ECO_STATE); }
+
+    /** SYSTEM 99 setEcoState(on), which answers nothing: the user's switch only. The vendor lowers the light and the sound with it. */
+    public void setEcoState(boolean on) throws RemoteException { wire.bool(GmpfCall.SET_ECO_STATE, on); }
+
     // ------------------------------------------------------------------ runtime 3D (Lumen Core stereo)
     /**
      * DISPLAY 22 enable3D(format) for Lumen Core's capability stereo (display/RuntimeStereo): 1 off, 2 side by side, 3 top
