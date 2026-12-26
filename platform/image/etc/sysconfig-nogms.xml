@@ -29,5 +29,8 @@
         <component class="org.lineageos.lineageparts.lineagestats.ReportingServiceManager" enabled="false" />
         <component class="org.lineageos.lineageparts.lineagestats.ReportingService" enabled="false" />
         <component class="org.lineageos.lineageparts.lineagestats.StatsUploadJobService" enabled="false" />
+        <!-- At every boot it puts back the choices about the keys and the touch screen of a phone and unpacks the list of the
+             contributors, whose page the TV settings do not open. Without it the app is started only for the page Trust. -->
+        <component class="org.lineageos.lineageparts.BootReceiver" enabled="false" />
     </component-override>
 </config>
