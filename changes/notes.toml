@@ -65,6 +65,14 @@ ru = "Заставка теперь включается сама, убавля�
 short = ["Screensaver with its own light and a clock.", "Заставка со своей яркостью и часами."]
 
 [[note]]
+id = "start-watch"
+day = "2026-12-26"
+for = "mira aura dangbei jmgo"
+from = "start-watch-1226.md"
+en = "If a try of Lumen OS Live hangs at its start, the projector goes back to its own system by itself. Before, you had to cut the power."
+ru = "Если пробный запуск Lumen OS Live завис, проектор сам вернётся в свою систему. Раньше приходилось выключать его из розетки."
+
+[[note]]
 id = "screensaver-dangbei"
 day = "2026-12-26"
 for = "dangbei"

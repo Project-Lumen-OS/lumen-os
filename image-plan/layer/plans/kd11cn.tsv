@@ -70,6 +70,8 @@ edit	props-model	product/etc/build.prop	devices/kd11cn/image/kd11cn_model_prop.t
 edit	props-vendor	product/etc/build.prop	platform/image/composer3_prefreeze_prop.txt	-	-	-	-	-
 edit	props-more	product/etc/build.prop	apps/core/lumen-privacy/image/stats_apps_prop.txt	-	-	-	-	-
 file	-	etc/lumen/blobs.conf	devices/kd11cn/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/kd11cn_blobs_allow.txt	devices/kd11cn/image/kd11cn_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/vendor_display_size.rc	platform/image/vendor_display_size.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/usr/keylayout/Vendor_000d_Product_3838.kl	devices/kd11cn/image/keylayout/jmgo_Vendor_000d_Product_3838.kl	-	0644	0	0	u:object_r:system_file:s0
