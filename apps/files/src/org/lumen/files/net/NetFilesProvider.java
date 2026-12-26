@@ -111,7 +111,7 @@ public class NetFilesProvider extends ContentProvider {
         if (p == null || c == null) throw new FileNotFoundException(String.valueOf(u));
         NetServers.Server s = NetServers.get(c, p[0]);
         if (s == null || s.password == null) throw new FileNotFoundException("no server for " + u);
-        HandlerThread t = new HandlerThread("Z9xHomeNetRead");
+        HandlerThread t = new HandlerThread("lumen-files-net");
         t.start();
         Reader r = new Reader(s, p[1], p[2], sizeHint(u), t);
         try {

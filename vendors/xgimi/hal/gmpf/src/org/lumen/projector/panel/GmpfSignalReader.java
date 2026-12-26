@@ -41,7 +41,7 @@ public final class GmpfSignalReader implements SignalReader {
             SignalItem.FREESYNC, SignalItem.IMAX, SignalItem.FILMMAKER, SignalItem.PORT_HW, SignalItem.DV_MODE,
             SignalItem.GAME, SignalItem.HGIG, SignalItem.TONE_MAP, SignalItem.TEMP_LIGHT, SignalItem.TEMP_SYSTEM,
             SignalItem.PICTURE_MODE, SignalItem.MEMC));
-    /** Z9X 439 sensor 5: the LED board (LumenSensors Z9xHalSource folds 4 and 8 into it). */
+    /** Z9X 439 sensor 5: the LED board. */
     private static final int LED_SENSOR = 5;
     /** getHdmiHwConfig fields: hwPortId, cecEnable, arcEnable, physicalAddr. */
     private static final int HW_CEC = 1, HW_ARC = 2, HW_ADDRESS = 3, HW_FIELDS = 4;

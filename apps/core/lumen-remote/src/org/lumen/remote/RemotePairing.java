@@ -59,7 +59,7 @@ import java.util.Set;
  * every 25 min (Android moves a regular scan that runs longer than 30 min to opportunistic);
  * starts are at least 7 s apart (Android throttles more than 5 starts per 30 s). The scan has no
  * ScanFilter: ScanFilter cannot match a name prefix and the remote's advertisement is not
- * verified to carry the HID UUID 0x1812 (Z9xBtPair, proven, is unfiltered); instead the binder
+ * verified to carry the HID UUID 0x1812; instead the binder
  * callback posts only what RemoteMatch.worthPosting keeps (an XGIMI or table name, the XGIMI company data,
  * the HID service), and each address gets one "advert" log line with the match's verdict per scan.
  *
