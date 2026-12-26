@@ -69,7 +69,7 @@ public final class App extends Application {
         Thread.setDefaultUncaughtExceptionHandler((t, e) -> {
             try {
                 recordCrash(e);
-            } catch (Throwable e) {
+            } catch (Throwable x) {
                 // the process ends all the same
             }
             if (def != null) def.uncaughtException(t, e);

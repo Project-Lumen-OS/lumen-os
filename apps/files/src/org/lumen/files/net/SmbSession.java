@@ -144,14 +144,14 @@ final class SmbSession {
         } catch (UnknownHostException | ConnectException | NoRouteToHostException | SocketTimeoutException e) {
             try {
                 s.close();
-            } catch (IOException e) {
+            } catch (IOException x) {
                 // never connected
             }
             throw new SmbException("server not reachable: " + e, SmbException.UNREACHABLE, e);
         } catch (IOException | IllegalArgumentException e) {
             try {
                 s.close();
-            } catch (IOException e) {
+            } catch (IOException x) {
                 // never connected
             }
             throw new SmbException("connect: " + e, SmbException.UNREACHABLE, e);

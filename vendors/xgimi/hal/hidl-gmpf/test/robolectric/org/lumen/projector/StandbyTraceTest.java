@@ -408,7 +408,7 @@ public final class StandbyTraceTest {
         assertWithMessage("no sleep step and no power off on a guess").that(told("shutdown")).isEmpty();
         PowerPolicy.onScreenOn(app);
         run(10_000);
-        assertThat(light()).isEmpty();
+        assertThat(light()).containsExactly("5000 196()");                 // the diagnostics look once after the start
         Screen.silent = false;
         screen(false);
         run(1_000);
