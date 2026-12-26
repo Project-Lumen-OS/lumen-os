@@ -45,6 +45,7 @@ final class Models {
             case "H0062": return "h0062";
             case "H0063": return "h0063";
             case "KD11CN": return "kd11cn";
+            case "KD21CN": return "kd21cn";
             default: return "";
         }
     }

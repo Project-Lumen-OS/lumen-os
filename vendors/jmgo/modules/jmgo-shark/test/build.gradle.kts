@@ -13,6 +13,8 @@ plugins {
 
 val src = lumen.moduleDir.resolve("src")
 val tables = lumen.moduleDir.resolve("../../hal-tables/shark")
+// the light levels of every model that has them
+val lights = fileTree(lumen.root) { include("devices/*/hal/light.tsv") }.map { it.relativeTo(lumen.root).path }.sorted().toTypedArray()
 
 sourceSets.main {
     java {
@@ -34,8 +36,8 @@ sourceSets.named("android") {
 tasks.test {
     lumen.fileProperty(this, "shark.functions", tables.resolve("functions.tsv"))
     lumen.fileProperty(this, "shark.transactions", tables.resolve("transactions.tsv"))
-    lumen.fileProperty(this, "jmgo.light", lumen.root.resolve("devices/kd11cn/hal/light.tsv"))
-    lumen.fileProperty(this, "jmgo.heat", lumen.root.resolve("devices/kd11cn/hal/heat.tsv"))
+    lumen.fileProperty(this, "jmgo.heat", lumen.root.resolve("vendors/jmgo/lines/n5s/hal/heat.tsv"))
+    lumen.readsTree(this, *lights)
 }
 
 pitest {

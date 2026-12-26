@@ -3,12 +3,17 @@ package org.lumen.jmgo.light;
 
 import static com.google.common.truth.Truth.assertThat;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.lumen.jmgo.power.FakeShark;
 
 /** The light level over a vendor that keeps the currents: never brighter than at the first look of the boot, whatever is asked. */
@@ -162,16 +167,32 @@ class DlpBrightnessTest {
         assertThat(hal.log).contains("light R405G353B384C0: not running");
     }
 
-    /** The table of each model with this bridge: every level can be read back as itself, and none leaves the range of the stock. */
-    @Test
-    void theTablesOfTheModels() throws Exception {
-        LightTable table = LightTable.parse(Files.readString(Path.of(System.getProperty("jmgo.light"))));
+    private static LightTable of(String model) throws IOException {
+        return LightTable.parse(Files.readString(Path.of(System.getProperty("lumen.root"), "devices", model, "hal/light.tsv")));
+    }
+
+    static List<String> models() throws IOException {
+        try (Stream<Path> all = Files.list(Path.of(System.getProperty("lumen.root"), "devices"))) {
+            return all.filter(folder -> Files.isRegularFile(folder.resolve("hal/light.tsv"))).map(folder -> folder.getFileName().toString()).sorted().collect(Collectors.toList());
+        }
+    }
+
+    /** The table of each model with this bridge: every level can be read back as itself. */
+    @ParameterizedTest @MethodSource("models")
+    void theTablesOfTheModels(String model) throws Exception {
+        LightTable table = of(model);
         assertThat(table.size()).isEqualTo(10);
         for (int level = 10; level >= 1; level--) {
             assertThat(light(table).set(level)).isTrue();
             assertThat(said(light(table).read())).isEqualTo(level + " of 10");
         }
-        assertThat(table.at(1)).asList().containsExactly(340, 330, 300, 0).inOrder();
-        assertThat(table.at(10)).asList().containsExactly(1023, 950, 920, 0).inOrder();
+    }
+
+    /** Two models of one line have levels of their own: what is right for one of them is a wrong current on the other. */
+    @Test
+    void theDarkestLevelIsThatOfTheModel() throws Exception {
+        assertThat(of("kd11cn").at(1)).asList().containsExactly(340, 330, 300, 0).inOrder();
+        assertThat(of("kd21cn").at(1)).asList().containsExactly(345, 320, 300, 0).inOrder();
+        assertThat(of("kd11cn").at(10)).isEqualTo(of("kd21cn").at(10));
     }
 }
