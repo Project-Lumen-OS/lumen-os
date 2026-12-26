@@ -59,11 +59,14 @@ public interface SleepPath {
     /** The power key asks for the power menu: clears its way (a timer that fades out, a screensaver), or says why it may not open. */
     default String menuRefused(Context app) { return null; }
 
+    /** The updater or the Store spoke ({@link OtaStateReceiver}): an update begins or ends ({@link UpdateBusy}), or {@link #restartWhenOff} was asked for. */
+    default void updateState(Context app) { }
+
     /**
-     * The updater or the Store spoke ({@link OtaStateReceiver}): an update begins or ends ({@link UpdateBusy}), or a restart is asked
-     * for in place of the next sleep ({@code restartWhenOff}, null: nothing about it).
+     * An update waits for a restart, and the next sleep of this boot is to become one ({@code ask}), or no longer. False where turning the
+     * projector off is only a sleep, as on every family without a boot that stays dark: nothing is kept, and the update waits until its user restarts.
      */
-    default void updateState(Context app, Boolean restartWhenOff) { }
+    default boolean restartWhenOff(Context app, boolean ask) { return false; }
 
     /** One read of the light for the end of a wake (stock checkWakeUpStatus), the answer on the main thread; never asked with a curtain. */
     default void readLight(Context app, Consumer<Boolean> answer) { answer.accept(true); }

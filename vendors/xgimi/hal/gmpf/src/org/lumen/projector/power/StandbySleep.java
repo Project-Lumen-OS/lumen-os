@@ -54,9 +54,12 @@ final class StandbySleep extends CurtainSleep {
     }
 
     /** An update at work keeps the projector out of STR, and its end lets a standby go on into it ({@link StrGate}). */
-    @Override public void updateState(Context app, Boolean restartWhenOff) {
-        if (restartWhenOff != null) UpdateRestart.ask(app, restartWhenOff);
-        SleepEntry.onGateChanged(app, "updater");
+    @Override public void updateState(Context app) { SleepEntry.onGateChanged(app, "updater"); }
+
+    /** The boot after it stays dark ({@link BootDark}), so for the user it is a sleep. */
+    @Override public boolean restartWhenOff(Context app, boolean ask) {
+        UpdateRestart.ask(app, ask);
+        return true;
     }
 
     /** The menu's Sleep would not sleep deep while a blocker holds: the family may say why. */

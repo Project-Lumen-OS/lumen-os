@@ -22,6 +22,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.projector.power.MotionHold;
+import org.lumen.projector.power.OtaStateReceiver;
 import org.lumen.projector.power.PowerPolicy;
 import org.lumen.projector.power.SleepRule;
 import org.lumen.projector.power.StandbyActivity;
@@ -399,7 +400,7 @@ public final class StandbyTraceTest {
     }
 
     @Test public void theUpdateRestartsInPlaceOfTheSleepAndTheNextBootIsDark() {
-        marks().edit().putBoolean("ota_reboot_when_off", true).putString("ota_reboot_when_off_boot", Hal.bootId()).commit();
+        update(true);
         began();
         enter("power key");
         soon();
@@ -411,6 +412,23 @@ public final class StandbyTraceTest {
         soon();
         assertThat(marks().getBoolean("pw_dark_next_boot", true)).isFalse();
         assertThat(AndroidCalls.calls()).contains("20 sleep 4 0");
+    }
+
+    /** The update is gone, or Lumen OS Live runs, which a restart would end. */
+    @Test public void aRequestThatIsTakenBackLeavesTheSleepASleep() {
+        update(true);
+        update(false);
+        began();
+        enter("power key");
+        soon();
+        assertThat(told("reboot")).isEmpty();
+        assertThat(told("sleep ")).hasSize(1);
+    }
+
+    /** The Store says that an update waits for a restart, or no longer does. */
+    private void update(boolean waits) {
+        new OtaStateReceiver().onReceive(app, new Intent("org.lumen.projector.action.OTA_STATE").putExtra("reboot_when_off", waits));
+        AppProcess.settle();
     }
 
     // ------------------------------------------------------------------ the limit of the stock

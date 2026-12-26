@@ -2,8 +2,13 @@
 package org.lumen.projector.power;
 
 import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.Shadows.shadowOf;
 
+import android.app.Application;
 import android.app.Instrumentation;
+import android.content.Context;
+import android.content.Intent;
+import android.os.Looper;
 import android.view.KeyEvent;
 
 import java.util.ArrayList;
@@ -65,5 +70,17 @@ public final class Mt9681SleepPathTest {
         SleepSource.setVendorPrepare(c -> ReflectionHelpers.setStaticField(VendorSleep.class, "sPoweringOff", true));
         sleep();
         assertThat(DID).isEmpty();
+    }
+
+    /** No boot of this family stays dark: the request of a ready update is not kept, and the update waits for the restart that its page offers. */
+    @Test
+    public void anUpdateThatWaitsLeavesTheSleepASleep() throws Exception {
+        Application app = RuntimeEnvironment.getApplication();
+        PowerActions.install(app, new Mt9681SleepPath());
+        new OtaStateReceiver().onReceive(app, new Intent(OtaStateReceiver.ACTION).putExtra(OtaStateReceiver.EXTRA_REBOOT_WHEN_OFF, true));
+        shadowOf(Looper.getMainLooper()).idle();
+        assertThat(app.getSharedPreferences("lumen_power", Context.MODE_PRIVATE).contains("ota_reboot_when_off")).isFalse();
+        sleep();
+        assertThat(DID).containsExactly("vendor sleep", "power key").inOrder();
     }
 }

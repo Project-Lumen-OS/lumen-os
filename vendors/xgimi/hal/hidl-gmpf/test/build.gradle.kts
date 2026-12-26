@@ -43,7 +43,7 @@ lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter 
     "org/lumen/projector/power/StandbyStateProvider.java", "org/lumen/report/AliveWatch.java",
     "org/lumen/projector/dream/Screensaver.java", "org/lumen/projector/game/ConsoleRows.java")
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/audio/HidlPeq.java",
-    "org/lumen/projector/panel/GmpfSensorReader.java", "org/lumen/projector/power/StrGate.java")
+    "org/lumen/projector/panel/GmpfSensorReader.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/power/StrGate.java")
 lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
