@@ -484,9 +484,23 @@ private fun room() {
     host.job("imageSharedBack")
     check(Files.notExists(lease)) { "the room of the packages stays taken" }
     check(Duration.ofMinutes(100) == HostRoom.HOLD)
+    // A job with several images makes as many at a time as this computer has room for, and holds that much.
+    val many = OneHost("room-many", real = true)
+    many.start(form("choose", models = "g0111 g0063 g0155 g0171"))
+    for (abi in listOf("arm64", "arm32")) makeCommon(many.planned, abi, null, LocalRunner.neutralPackage(many.root.resolve("packages-$abi/neutral/Neutral.apk"), "neutral").parent.parent, many.hand.resolve("common/common-$abi.tsv"))
+    for ((free, together) in listOf(free(20_000, 100_000) to 3, free(20_000, 24_000) to 2, free(4_000, 100_000) to 1)) {
+        many.free = free
+        many.job("imageInputs", "imageModels" to "g0111 g0063 g0155 g0171", "imageBatch" to "1")
+        val call = Files.readAllLines(many.root.resolve("work/calls/1/image.args"))
+        check("-PimagesTogether=$together" in call && "-Pmodels=g0111,g0063,g0155,g0171" in call) { "$free: $call" }
+        same(Table.read("hostroom-v2", many.state.resolve("room/77.1.tsv")).one("disk"), "${imagesDemand(together).diskMib}")
+        many.job("imageRoomBack", "imageBatch" to "1")
+    }
+    many.free = free(20_000, 5_000)
+    refused("no room for g0111 g0063 on r_1: INSUFFICIENT_DISK. 5000 MiB of disk and 20000 MiB of memory are free before what other jobs there hold, 14336 and 3072 are needed") { many.job("imageInputs", "imageModels" to "g0111 g0063", "imageBatch" to "1") }
 }
 
-private val MADE = MadeOn("r_1", 1, 90, TaskCounts(3, 2, 1), "store")
+private val MADE = MadeOn("r_1", 1, 90, "store")
 
 /** A plan of two models with their common part and results, as the jobs leave them. */
 private class Handed(name: String, models: Map<String, String> = mapOf("g0111" to "arm64", "g0155" to "arm32")) {
@@ -502,7 +516,7 @@ private class Handed(name: String, models: Map<String, String> = mapOf("g0111" t
         same(planned.plan.table.text, plan.table.text)
         for (abi in plan.abis) makeCommon(planned, abi, given, given.packages, commons.resolve("common-$abi.tsv"))
         for (image in plan.images) {
-            same(call(image, given), listOf(":image-plan:imageStandIn", "-PimageModel=${image.model}"))
+            compare(image, given)
             takeResult(planned, image, true, common(image), left(image, "neutral ${image.model}"), MADE, results.resolve("image-${image.model}"))
         }
     }
@@ -513,7 +527,7 @@ private class Handed(name: String, models: Map<String, String> = mapOf("g0111" t
         Files.writeString(place.resolve("differences.tsv"), "neutral\n")
         Files.writeString(place.resolve("summary.tsv"), standInAnswer(image, look(bytes), REVISION))
     }
-    fun call(image: PlannedImage, own: NeutralInputs) = standInImage(planned, image, own, common(image))
+    fun compare(image: PlannedImage, own: NeutralInputs) = requireNeutral(planned, image, own, common(image))
     fun common(image: PlannedImage): Path = commons.resolve("common-${image.abi}.tsv")
     fun reasons() = checkResults(planned, commons, results).outcomes.models.mapValues { it.value.outcome }.filterValues { it.status != Status.PASS }.mapValues { "${it.value.status} ${it.value.reasons}" }
     fun facts(old: String, new: String): Path = given.root.resolve("models.tsv").let { file -> Files.writeString(file, Files.readString(file).also { check(old in it) }.replace(old, new)) }
@@ -527,7 +541,7 @@ private fun handover() {
     checked.table.write(good.root.resolve("accepted.tsv"))
     same(readAccepted(good.planned, good.root.resolve("accepted.tsv")).keys, setOf("g0111", "g0155"))
     check("may be a beta" in report(good.planned.plan, null))
-    check("| g0111 | built | r_1 | 1.5 | 3 / 2 | ${checked.images.first { it[0] == "g0111" }[1]} | store |\n" in report(good.planned.plan, checked)) { report(good.planned.plan, checked) }
+    check("| g0111 | built | r_1 | 1.5 | ${checked.images.first { it[0] == "g0111" }[1]} | store |\n" in report(good.planned.plan, checked)) { report(good.planned.plan, checked) }
 
     // One spoiled thing, and exactly the images that it concerns are named. The other one stays good.
     fun spoiled(name: String, model: String?, reason: String, damage: Handed.() -> Unit) {
@@ -539,7 +553,7 @@ private fun handover() {
     spoiled("missing", "g0111", "no result from the image job") { LocalRunner.wipe(root.resolve(one)) }
     spoiled("digest", "g0111", "wrong digest") { change("$one/differences.tsv", "neutral", "changed") }
     spoiled("record", "g0111", "names another image") { change("$one/result.tsv", look(root.resolve("images/g0111/$IMAGE_FILE")).sha256, sha(1)) }
-    spoiled("cut", "g0111", "not a whole imageresult-v2") { change("$one/result.tsv", "END\t", "EN") }
+    spoiled("cut", "g0111", "not a whole imageresult-v3") { change("$one/result.tsv", "END\t", "EN") }
     spoiled("run", "g0111", "from another run or another plan") { change("$one/result.tsv", "run\t9001", "run\t9002") }
     spoiled("plan", "g0111", "from another run or another plan") { change("$one/result.tsv", planned.sha256, sha(2)) }
     spoiled("swapped", "g0111", "about another model") { change("$one/result.tsv", "model\tg0111", "model\tg0155") }
@@ -548,6 +562,25 @@ private fun handover() {
     val stranger = Handed("handed-stranger")
     LocalRunner.copy(stranger.root.resolve(one), stranger.results.resolve("image-g0082"))
     refused("a result that the plan does not have") { stranger.reasons() }
+    // Each job leaves the results of its images in one artifact, and GitHub unpacks several of them into folders of their own. A result that is there twice is none.
+    Handed("handed-jobs").run {
+        for ((i, name) in listOf("image-g0111", "image-g0155").withIndex()) Files.move(results.resolve(name), Files.createDirectories(results.resolve("image-${i + 1}")).resolve(name))
+        same(reasons(), emptyMap<String, String>())
+        LocalRunner.copy(results.resolve("image-1/image-g0111"), results.resolve("image-2/image-g0111"))
+        refused("two results of one image") { reasons() }
+    }
+    // The second attempt of a job takes over what the first one has made, but only for this plan and this common part, and only if the store has the image still.
+    Handed("handed-earlier").run {
+        val image = planned.plan.images.first()
+        val store = ImageStore(root.resolve("store").also(Files::createDirectory), 1)
+        fun earlier(store: ImageStore?) = earlierResult(planned, image, common(image), results, store)
+        same(earlier(null) to earlier(store), null to null)
+        val file = left(image).resolve(IMAGE_FILE)
+        store.put(file, look(file), Kind.CHECK, image.model)
+        same(earlier(store), results.resolve("image-${image.model}"))
+        change("common/common-${image.abi}.tsv", "\nEND\t", "\nmore\tneutral\nEND\t")
+        same(earlier(store), null)
+    }
     // One that waits for its signature is told from one that failed, and a result that came later counts.
     Handed("handed-waits").run {
         val waits = Files.createDirectories(root.resolve("waits"))
@@ -567,7 +600,7 @@ private fun handover() {
     fun differs(name: String, reason: String, damage: Handed.() -> Unit) = Handed("handed-$name").run {
         val image = planned.plan.images.first()
         damage()
-        refused(reason) { call(image, NeutralInputs(given.root, emptyMap())) }
+        refused(reason) { compare(image, NeutralInputs(given.root, emptyMap())) }
     }
     differs("base", "base arm64 of this runner has another SHA-256") { Files.writeString(given.base("arm64"), "neutral base arm65\n") }
     differs("layer", "layer input") { filesOf(given.layer).values.forEach { Files.writeString(it, "other") } }
@@ -618,13 +651,15 @@ private fun handover() {
         val planned = Planned(ImagePlan.read(file, look(file).sha256), look(file).sha256)
         val packages = LocalRunner.neutralPackage(root.resolve("packages/neutral/Neutral.apk"), "neutral").parent.parent
         makeCommon(planned, "arm64", null, packages, root.resolve("common.tsv"))
-        checkoutImage(planned, planned.plan.images.single(), root.resolve("common.tsv")) to orderCall(planned.plan.images.single(), neutral = false)
+        readCommon(planned, "arm64", root.resolve("common.tsv"))
+        checkoutImages(planned.plan.images, 3) to orderCall(planned.plan.images, neutral = false)
     }
     // A check has no order. That of a trial or a beta is asked with the same words as its image, or the signed files would answer another order.
-    val words = listOf("-Pmodel=g0111")
-    same(calls, listOf(listOf(IMAGE_CALL) + words to null) + listOf("1.0.10-beta1-trial1", "1.0.10-beta1").map { version -> (words + "-PimageVersion=$version").let { listOf(IMAGE_CALL) + it to listOf(ORDER_CALL) + it } })
+    val words = listOf("-Pmodels=g0111")
+    val images = listOf(IMAGES_CALL, RESULTS_CALL, "--continue")
+    same(calls, listOf(images + words + "-PimagesTogether=3" to null) + listOf("1.0.10-beta1-trial1", "1.0.10-beta1").map { version -> (words + "-PimageVersion=$version").let { images + it + "-PimagesTogether=3" to listOf(ORDER_CALL) + it } })
     val script = Files.readString(module.resolve("gradle/images.gradle.kts"))
-    for (name in (calls.last().first.drop(1) + "-PsignedFiles=x").map { it.substringBefore('=').removePrefix("-P") }) check("\"$name\"" in script) { "image does not know $name" }
+    for (name in (calls.last().first.filter { it.startsWith("-P") } + "-PsignedFiles=x").map { it.substringBefore('=').removePrefix("-P") }) check("\"$name\"" in script) { "image does not know $name" }
     for (name in listOf(IMAGE_FILE, "summary.tsv", "differences.tsv", IMAGES.removePrefix("build/"))) check("\"$name\"" in script) { "image leaves no $name" }
     // The Play 6 has ext4, and its answer has to say so.
     Handed("handed-ext4", mapOf("g0058" to "arm32-legacy")).run {
@@ -707,7 +742,7 @@ private fun calls() {
     val scripts = Files.list(module.resolve("ci")).use { it.toList() }.filter { "$it".endsWith(".sh") }.joinToString("") { file -> Files.readAllLines(file).filterNot { it.startsWith("#") }.joinToString("\n", postfix = "\n") }
     val named = Regex("(?:step\\.sh |call=\\()(:[\\w:-]+)").findAll(workflowText + stageText + releaseText + scripts).map { it.groupValues[1] }.toSet()
     check(named.size > 5 && listOf(":release:releaseKnown", ":release:releaseStage", ":release:signedFiles").all(named::contains))
-    val started = named + SHARED_CALL + IMAGE_CALL + ORDER_CALL
+    val started = named + SHARED_CALL + IMAGES_CALL + RESULTS_CALL + ORDER_CALL
     val unknown = started - tasks
     check(unknown.isEmpty()) { "no task of this build: $unknown" }
     // And step.sh lets them through.
@@ -737,15 +772,19 @@ private fun workflowFile() {
         for (job in workflow.jobs) {
             check(job.minutes in 1..350)
             val checkout = job.steps.singleOrNull { "${it["uses"]}".startsWith("actions/checkout@") }?.get("with") as Map<*, *>?
-            if (checkout == null) { same(workflow to job.name, release to "ask"); continue }
+            if (checkout == null) {
+                if (workflow != image) { same(workflow to job.name, release to "ask"); continue }
+                // On the computers of the project one job asks GitHub for the history of main, and the others take the commit that it has named, out of the file that it has kept.
+                val own = job.steps.filter { it["name"] in listOf("Only a commit of main", "Get the sources") }.map { it["name"] to (it["env"] as Map<*, *>)["REVISION"] }
+                same(own, listOf(if (job.name == "plan") "Only a commit of main" to "\${{ fromJSON(inputs.form).revision }}" else "Get the sources" to "\${{ needs.plan.outputs.revision }}"))
+                continue
+            }
             same(checkout["persist-credentials"], "false")
             // The buttons take their own commit, a called workflow never the repository of its caller.
             val from = checkout["repository"] to checkout["ref"]
             same(from, when (job.name) {
                 "ask", in behind -> null to null
-                "plan" -> "\${{ job.workflow_repository }}" to "\${{ fromJSON(inputs.form).revision }}"
-                "stage" -> "\${{ job.workflow_repository }}" to "\${{ job.workflow_sha }}"
-                else -> "\${{ job.workflow_repository }}" to "\${{ needs.plan.outputs.revision }}"
+                else -> "\${{ job.workflow_repository }}" to "\${{ job.workflow_sha }}"
             })
         }
         // One secret, and only in a job behind an environment, which starts one script and nothing of Gradle.
@@ -763,9 +802,11 @@ private fun workflowFile() {
     same(Regex("secrets\\.(\\w+)").findAll(workflowText + stageText + releaseText + formText).map { it.groupValues[1] }.toSet(), setOf("LUMEN_INFRA_TOKEN"))
     // The first job that is called lets only a commit of main through, and before that nothing of the checkout runs.
     image.jobs.single { it.name == "plan" }.steps.let { first ->
-        val names = first.map { it["name"] ?: it["uses"] }
-        val (out, main) = names.indexOfFirst { "$it".startsWith("actions/checkout@") } to names.indexOf("Only a commit of main")
-        check(main == out + 1 && "Only the main form" in names.take(out) && "git merge-base --is-ancestor HEAD refs/remotes/origin/main" in "${first[main]["run"]}" && first.take(main).none { ".sh" in "${it["run"]}" }) { "a commit beside main could run" }
+        val (main, history) = listOf("Only a commit of main", "Get the history of main").map { name -> first.indexOfFirst { it["name"] == name } }
+        val lines = "${first[main]["run"]}".lines()
+        fun line(text: String) = lines.indexOfFirst { text in it }
+        check(first.first()["name"] == "Only the main form" && history == 1 && main == 2 && first.take(main).none { "checkout" in "$it" || ".sh" in "${it["run"]}" }) { "something of the sources could run before the question about their commit" }
+        check(line("git merge-base --is-ancestor \"\$commit\" refs/remotes/origin/main ||") in 0 until line("git checkout") && line("git checkout") < line("revision=\$commit")) { "a commit beside main could run" }
     }
     // A stage asks for its approval before its one task, and an old commit brings no old rules with it.
     stage.jobs.single().steps.let { steps ->
@@ -791,8 +832,11 @@ private fun workflowFile() {
     // The base of an image comes from the repository that has started the run, into the one job that needs it.
     same(image.jobs.filter { job -> job.steps.any { "bases.sh" in "${it["run"]}" } }.map { it.name }, listOf("image"))
     same(image.jobs.map { it.runsOn }.toSet(), setOf("ubuntu-26.04", on("runner"), on("common_runner")))
-    // One job alone writes what the others trust, and it has a runner and an account for itself.
-    same(image.jobs.filter { it.runsOn == on("common_runner") }.map { it.name } to image.jobs.filter { job -> job.steps.any { "LUMEN_SHARED_CACHE_PUSH" in "$it" || "seed.sh keep" in "$it" } }.map { it.name }, listOf("common") to listOf("common"))
+    // Two jobs alone write what the others trust, and they have a runner and an account for themselves. Both write in every step: what the first call of a job compiles is up to date for the next one,
+    // which would not store it any more, and every later job would compile it again.
+    val writers = image.jobs.filter { job -> "LUMEN_SHARED_CACHE_PUSH" in job.env || job.steps.any { "LUMEN_SHARED_CACHE_PUSH" in "$it" || "seed.sh keep" in "$it" } }
+    same(image.jobs.filter { it.runsOn == on("common_runner") }.map { it.name } to writers.map { it.name }, listOf("plan", "common").let { it to it })
+    check(writers.all { it.env["LUMEN_SHARED_CACHE_PUSH"] == "yes" }) { "a job keeps only a part of what it compiles" }
     same(image.jobs.filter { it.runsOn == "ubuntu-26.04" }.map { it.name } to release.jobs.map { it.runsOn }.toSet(), listOf("ask", "lumen") to setOf("ubuntu-26.04"))
     fun before(workflow: Workflow, name: String): Set<String> = workflow.jobs.single { it.name == name }.needs.let { needs -> needs.toSet() + needs.flatMap { before(workflow, it) } }
     check(Approval.TAKE in before(release, "release") && "release" in before(release, "ota") && "ota" in before(release, "live-catalogue") && Approval.STAGES.all { "ask" in before(release, it) } && "ask" in before(image, "lumen"))
@@ -801,10 +845,10 @@ private fun workflowFile() {
     // Every task that a step names is registered, and every job of the script is used by a step or made for a person or a rehearsal.
     val named = Regex(":image-plan:(\\w+)").findAll(workflowText + stageText + releaseText).map { it.groupValues[1] }.toSet()
     val registered = Regex("^    \"(image\\w+)\" to ", RegexOption.MULTILINE).findAll(Files.readString(module.resolve("ci/image-run.gradle.kts"))).map { it.groupValues[1] }.toSet()
-    same(registered - named, setOf("imageStandIn", "imageNothing"))
+    same(registered - named, setOf("imageStandIn", "imageNothing", "imageCommon"))
     // The question about all tables stands in a script of its own, and the plan comes after it.
     same(named - registered, setOf("matrixCheck"))
-    check(image.jobs.single { it.name == "plan" }.steps.mapNotNull { it["run"] as? String }.let { runs -> runs.indexOfFirst { "matrixCheck" in it } in 0 until runs.indexOfFirst { "imagePlan" in it } })
+    check(":image-plan:matrixCheck :image-plan:imagePlan" in workflowText)
 
     for (bad in listOf("a: 1\na: 2\n", "a:\n  b: 1\n    c: 2\n", "a: {b: 1}\n", "a: \"x\n", "a: b # c\n", "a: [b, {c}]\n", "a:\n", "- a: 1\n   b: 2\n", "a: &x 1\n")) refused("workflow") { Yaml.read(bad) }
     val scope = Scope(mapOf("a" to jsonOf(mapOf("b" to "x", "none" to ""))), mapOf("success" to false, "always" to true, "cancelled" to false, "failure" to true))
@@ -855,7 +899,7 @@ private fun graphCheckout() {
     val own = LocalRunner(source, place("graph-checkout"), stub, null, 3, REHEARSED).start(LocalStart(mapOf("models" to "g0111 g0155"), 1), REVISION)
     own.states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
     own.said("IMAGE CHECK PASS images=2 published=nothing")
-    check(own.log.none { "imageCommon" in it } && own.log.count { "IMAGE COMMON " in it } == 2) // one record for each ABI
+    check(own.log.count { "IMAGE COMMON " in it } == 2) // one record for each ABI
     same(own.results.filterValues { it == "skipped" }.keys, setOf("ask", "lumen"))
     // A package that is made in another way than in the common part is found where the image was made.
     val other = LocalRunner(source, place("graph-other"), stub, null, 2, REHEARSED) { job, artifacts ->
@@ -866,17 +910,20 @@ private fun graphCheckout() {
 }
 private val REHEARSED = mapOf("LUMEN_IMAGE_REHEARSAL" to "yes")
 
+/** Takes the result of [model] away from what its job has left. */
+private fun lose(artifacts: Path, model: String) = Files.walk(artifacts, 2).use { it.toList() }.single { "${it.fileName}" == "image-$model" }.let(LocalRunner::wipe)
+
 /** One image fails. The button of GitHub makes it again in the same run, and the field repeat does it in a new one. The good images are not made twice. */
 private fun graphRepeat() {
     val root = place("graph-repeat")
     val given = LocalRunner.neutralInputs(place("graph-repeat-inputs"), small)
     val lost = "g0155"
     var broken = true
-    val run = hosts(root, given, spoil = { job, artifacts -> if (job == "image" && broken) LocalRunner.wipe(artifacts.resolve("image-$lost")) }).images(LocalStart(mapOf("target" to "all"), 1), REVISION)
+    val run = hosts(root, given, spoil = { job, artifacts -> if (job == "image" && broken) lose(artifacts, lost) }).images(LocalStart(mapOf("target" to "all"), 1), REVISION)
     run.upTo(null).states("plan" to "success", "common" to "success", "image" to "success", "report" to "failure")
     val next = graph("", LocalStart(mapOf("repeat" to "9001"), 2), given, root)
     next.states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
-    same(next.hosts.keys.filter { it.startsWith("image ") }.map { it.split(' ')[1] }, listOf(lost))
+    same(next.hosts.keys.filter { it.startsWith("image ") }.map { it.split(' ')[2] }, listOf(lost))
     same(Table.read("imageresults-v1", next.artifacts.resolve("results/results.tsv")).all("result", 3).map { it.take(2) }, listOf(listOf(lost, "PASS")))
     broken = false
     val after = graph("", LocalStart(mapOf("repeat" to "9002"), 3), given, root)
@@ -889,6 +936,94 @@ private fun graphRepeat() {
     full = false
     Files.move(spoiled.resolve("away"), spoiled.resolve("artifacts-1/common"))
     again.again().states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
+    // Of the images of one job only the one that has failed is made again. That job begins with what its first attempt has left, wherever it runs.
+    val part = place("graph-part")
+    var bad = true
+    val jobs = hosts(part, LocalRunner.neutralInputs(place("graph-part-inputs"), small), spoil = { job, artifacts ->
+        if (job == "common" && bad) artifacts.resolve("common/common-arm32.tsv").let { Files.copy(it, part.resolve("good")); Files.writeString(it, "damaged\n") }
+    }).images(LocalStart(mapOf("models" to "g0111 g0155"), 1), REVISION)
+    val batches = part.resolve("artifacts-1")
+    jobs.upTo(null).states("plan" to "success", "common" to "success", "image" to "failure", "report" to "failure")
+    same(Table.read("imageresults-v1", batches.resolve("results/results.tsv")).all("result", 3).associate { it[0] to it[1] }.getValue("g0111"), "PASS")
+    bad = false
+    Files.move(part.resolve("good"), batches.resolve("common/common-arm32.tsv"), java.nio.file.StandardCopyOption.REPLACE_EXISTING)
+    jobs.again().run { states("plan" to "success", "common" to "success", "image" to "success", "report" to "success"); check(log.count { "IMAGE BUILT g0111 " in it } == 1 && log.any { "1 made before" in it }) { "$log" } }
+}
+
+/** Which images a job makes: every one once, those of one version and one base together, and all jobs about as long as each other. */
+private fun batches() {
+    val given = inputs("batches-inputs")
+    fun rows(models: List<String>, slots: Int, versions: Map<String, String> = emptyMap()): List<List<String>> {
+        val plan = plan(form("choose", models = models.joinToString(" ")), given)
+        val images = plan.images.map { image -> versions[image.model]?.let { image.copy(made = image.made + ("version" to it)) } ?: image }
+        return ImagePlan(plan.run, plan.kind, plan.version, true, slots, plan.releases, images, emptyMap()).batches().map { batch -> batch.map { it.model } }
+    }
+    val all = registry.planned().map { it.id }
+    rows(all, 3).let { jobs ->
+        same(jobs.flatten().sorted(), all.sorted())
+        same(jobs.size, (all.size + ImagePlan.MOST - 1) / ImagePlan.MOST)
+        val long = jobs.map { job -> plan(form("choose", models = job.joinToString(" ")), given).images.sumOf { it.seconds } }
+        check(long == long.sortedDescending() && long.first() < long.last() * 1.5) { "$long" }
+    }
+    // As many jobs as there are places, but none without an image.
+    same(rows(listOf("g0111"), 3), listOf(listOf("g0111")))
+    same(rows(listOf("g0111", "g0063", "g0155"), 3).map { it.size }, listOf(1, 1, 1))
+    same(rows(listOf("g0111", "g0063", "g0155", "g0171"), 1).size, 1)
+    // Images of one version stand together, because one call makes them.
+    same(rows(listOf("g0063", "g0067", "g0070", "g0111"), 2, mapOf("g0063" to "1.0.10-beta2", "g0067" to "1.0.10-beta1", "g0070" to "1.0.10-beta2", "g0111" to "1.0.10-beta1")).map { it.toSet() }.toSet(), setOf(setOf("g0067", "g0111"), setOf("g0063", "g0070")))
+    val handed = plan(form("choose", models = "g0111 g0155"), given).outputs(sha(1)).getValue("images")
+    same(rowsOf(com.google.gson.JsonParser.parseString(handed)).map { it.keySet() }, List(2) { setOf("batch", "models") })
+}
+
+/** The lines of image.yml that bring the sources, with a GitHub that is a folder here: only a commit of main gets in, and only `plan` asks GitHub. */
+private fun sources() {
+    val root = place("sources")
+    val hub = Files.createDirectories(root.resolve("hub/${ImageCaller.PUBLIC}"))
+    val seed = Files.createDirectory(root.resolve("seed"))
+    val quiet = mapOf("PATH" to "/usr/bin:/bin", "HOME" to "$root", "LUMEN_SEED" to "$seed", "REPOSITORY" to ImageCaller.PUBLIC, "GIT_AUTHOR_NAME" to "n", "GIT_AUTHOR_EMAIL" to "n@n", "GIT_COMMITTER_NAME" to "n", "GIT_COMMITTER_EMAIL" to "n@n", "GIT_CONFIG_NOSYSTEM" to "1")
+    val reached = mapOf("GIT_CONFIG_COUNT" to "1", "GIT_CONFIG_KEY_0" to "url.file://$root/hub/.insteadOf", "GIT_CONFIG_VALUE_0" to "https://github.com/")
+    val away = mapOf("GIT_ALLOW_PROTOCOL" to "file") // whoever asks GitHub now gets a refusal at once
+    fun bash(place: Path, text: String, env: Map<String, String>): Pair<Int, String> {
+        val builder = ProcessBuilder("/usr/bin/bash", "--noprofile", "--norc", "-eo", "pipefail", "-c", text).directory(place.toFile()).redirectErrorStream(true)
+        builder.environment().run { clear(); putAll(quiet + env) }
+        return builder.start().let { process -> process.outputStream.close(); val said = String(process.inputStream.readAllBytes()); process.waitFor() to said }
+    }
+    fun git(place: Path, text: String) = bash(place, text, emptyMap()).let { (exit, said) -> check(exit == 0) { said }; said.trim() }
+    for (name in listOf("seed.sh", "signed.sh")) Files.copy(module.resolve("ci/$name"), Files.createDirectories(hub.resolve("image-plan/ci")).resolve(name))
+    for (name in listOf("gradle/wrapper/gradle-wrapper.properties", "gradle/libs.versions.toml", "gradle/verification-metadata.xml", "build-logic/build.gradle.kts")) hub.resolve(name).let { Files.createDirectories(it.parent); Files.writeString(it, "neutral\n") }
+    git(hub, "git -c init.defaultBranch=main init --quiet . && git add . && git commit --quiet -m one && git tag good && git checkout --quiet -b side && git commit --quiet --allow-empty -m beside && git tag beside && git checkout --quiet main")
+    val (one, beside) = listOf("main", "side").map { git(hub, "git rev-parse $it") }
+    val steps = images.jobs.associate { job -> job.name to job.steps.filter { "git " in "${it["run"]}" }.associate { "${it["name"]}" to "${it["run"]}" } }
+    var number = 0
+    fun begin(revision: String, env: Map<String, String> = reached): Triple<Int, String, Path> {
+        val place = Files.createDirectories(root.resolve("work-${number++}/checkout"))
+        val own = env + mapOf("REVISION" to revision, "GITHUB_OUTPUT" to "${place.resolveSibling("output")}")
+        for (name in listOf("Get the history of main", "Only a commit of main")) bash(place, steps.getValue("plan").getValue(name), own).let { (exit, said) -> if (exit != 0) return Triple(exit, said, place) }
+        return Triple(0, Files.readString(place.resolveSibling("output")).trim(), place)
+    }
+    for (word in listOf("main", "good", one)) same(begin(word).run { first to second }, 0 to "revision=$one")
+    for ((word, reason) in listOf("beside" to "this commit is not on main", beside to "this commit is not on main", "gone" to "main has no such commit", "--upload-pack=x" to "revision is main, a tag or a commit")) {
+        val (exit, said, place) = begin(word)
+        check(exit != 0 && reason in said && Files.notExists(place.resolve("image-plan"))) { "$word: $said" }
+    }
+    // What it keeps is enough for every other job, and nobody asks GitHub any more.
+    fun keep(place: Path) = bash(place, "./image-plan/ci/seed.sh keep", mapOf("GRADLE_USER_HOME" to "$root/none")).let { (exit, said) -> check(exit == 0) { said } }
+    keep(begin("main").third)
+    fun get(job: String, revision: String, env: Map<String, String>): Pair<Int, Path> = Files.createDirectories(root.resolve("work-${number++}/checkout")).let { place -> bash(place, steps.getValue(job).getValue("Get the sources"), env + ("REVISION" to revision)).first to place }
+    for (job in listOf("common", "image", "report")) get(job, one, away).let { (exit, place) -> same(listOf(exit, git(place, "git rev-parse HEAD"), git(place, "git status --porcelain")), listOf(0, one, "")) }
+    // The next commit: only what is new comes from GitHub, and the kept files do not become more and more.
+    val later = (1..6).map { n -> git(hub, "git commit --quiet --allow-empty -m $n && git rev-parse HEAD").also { begin("main").let { (exit, said, place) -> same(exit to said, 0 to "revision=$it"); keep(place) } } }
+    same(Files.list(seed).use { all -> all.map { "${it.fileName}" }.toList() }.size, 4)
+    get("image", later.last(), away).let { (exit, place) -> same(exit to git(place, "git rev-parse HEAD"), 0 to later.last()) }
+    // A damaged file gives nothing, and neither does one with another commit under this name. Then GitHub is asked.
+    val kept = seed.resolve("sources-${later.last()}.bundle")
+    for (damage in listOf<() -> Unit>({ Files.write(kept, Files.readAllBytes(kept).also { it[it.size / 2] = (it[it.size / 2] + 1).toByte() }) }, { Files.delete(kept) })) {
+        damage()
+        check(get("image", later.last(), away).first != 0) { "a damaged history was taken" }
+        get("image", later.last(), reached).let { (exit, place) -> same(exit to git(place, "git rev-parse HEAD"), 0 to later.last()) }
+    }
+    Files.copy(seed.resolve("sources-${later[4]}.bundle"), kept)
+    check(get("image", later.last(), away).first != 0) { "another commit was taken for this one" }
 }
 
 private fun graphRefused() {
@@ -1169,13 +1304,22 @@ private fun scripts() {
     }
     step(":image-plan:imagePlan").let { said -> check(offers.all { (name, value) -> "$name=$value" in said } && "--build-cache" in said.last { it.startsWith("CALL ") }) { "$said" } }
     step(":image-plan:imageStageBack").let { said -> check(said.any { it.startsWith("GRADLE_USER_HOME=") && "stage-gradle-" in it }) }
-    // One home gives its downloads, another empty one gets them. What a job has left beside them, such as a script for every build, does not go along.
+    // One home gives its downloads and its compiled scripts, another empty one gets them. What a job has left beside them, such as a script for every build, does not go along.
     val (giver, taker, seed) = listOf("giver", "taker", "seed").map { Files.createDirectory(root.resolve(it)) }
-    for (name in listOf("caches/modules-2/files/a.jar", "caches/modules-2/modules-2.lock", "caches/build-cache-1/x", "wrapper/dists/gradle/ok", "init.d/evil.gradle", "gradle.properties")) giver.resolve(name).let { Files.createDirectories(it.parent); Files.writeString(it, "x") }
-    fun seed(what: String, home: Path) = ask(emptyMap(), mapOf("LUMEN_SEED" to "$seed", "GRADLE_USER_HOME" to "$home"), "seed.sh", what).let { (exit, text, _) -> check(exit == 0) { text } }
+    val goes = setOf("caches/modules-2/files/a.jar", "wrapper/dists/gradle/ok", "caches/9.8.0/generated-gradle-jars/api.jar", "caches/9.8.0/kotlin-dsl/scripts/x", "caches/9.8.0/transforms/y", "caches/jars-9/z")
+    for (name in goes + listOf("caches/modules-2/modules-2.lock", "caches/build-cache-1/x", "caches/9.8.0/workerMain/x", "init.d/evil.gradle", "gradle.properties")) giver.resolve(name).let { Files.createDirectories(it.parent); Files.writeString(it, "x") }
+    fun seed(what: String, home: Path, revision: String = REVISION) = ask(emptyMap(), mapOf("LUMEN_SEED" to "$seed", "GRADLE_USER_HOME" to "$home", "LUMEN_REVISION" to revision), "seed.sh", what).let { (exit, text, _) -> check(exit == 0) { text } }
+    fun kept(kind: String) = Files.list(seed).use { all -> all.map { "${it.fileName}" }.filter { it.startsWith(kind) }.toList() }
     seed("keep", giver); seed("give", taker)
-    same(filesOf(taker).keys, setOf("caches/modules-2/files/a.jar", "wrapper/dists/gradle/ok"))
-    same(Files.list(seed).use { all -> all.map { Files.getPosixFilePermissions(it).size to "${it.fileName}".endsWith(".tar") }.toList() }, listOf(4 to true))
+    same(filesOf(taker).keys, goes)
+    check(Files.list(seed).use { all -> all.toList() }.let { all -> all.size == 2 && all.all { Files.getPosixFilePermissions(it).size == 4 } }) { "others could not read it" }
+    // The scripts of another commit help too. The kept files do not become more and more.
+    for (n in 1..6) { seed("keep", giver, sha(n).takeLast(40)); Thread.sleep(20) }
+    same(kept("scripts-").size, 4)
+    Files.createDirectory(root.resolve("later")).let { later -> seed("give", later, sha(9).takeLast(40)); same(filesOf(later).keys, goes) }
+    // A damaged one leaves nothing half unpacked.
+    seed.resolve(kept("scripts-").max()).let { file -> Files.write(file, ByteArray(20_000) { 7 }) }
+    Files.createDirectory(root.resolve("empty")).let { empty -> seed("give", empty, kept("scripts-").max().removePrefix("scripts-").removeSuffix(".tar")); same(filesOf(empty).keys, emptySet<String>()) }
 }
 
 /** The script that has the token. */
@@ -1385,7 +1529,7 @@ private fun gates() {
     refused("g0111: 1.1.0-beta50 has no code: a beta goes to 49 and a candidate to 48. Name a higher number in the field version of the form, such as 1.1.1") { raised.start(beta) }
     refused("registry.toml gives its image the version 1.1.1-beta1, not a beta of 1.1.2") { raised.start(form("g0111", "beta", version = "1.1.2")) }
     raised.start(form("g0111", "beta", version = "1.1.1"))
-    refused("a stand-in only in a rehearsal") { host.job("imageStandIn", "imageModel" to "g0111") }
+    refused("a stand-in only in a rehearsal") { host.job("imageStandIn", "imageModels" to "g0111") }
 
     // A plan of a rehearsal on a real runner, and a real plan on one with neutral inputs.
     for (real in listOf(true, false)) {
@@ -1394,7 +1538,7 @@ private fun gates() {
         mixed.state.resolve(NeutralInputs.MARK).let { if (real) Files.createFile(it) else Files.delete(it) }
         mixed.real = !real
         for (job in listOf("imageStage", "imageCheck")) refused("the plan and this runner are not both for a rehearsal or both real") { mixed.job(job, more = mapOf("LUMEN_STAGE" to "take")) }
-        refused("the plan and this runner are not both") { mixed.job("imageInputs", "imageModel" to "g0111") }
+        refused("the plan and this runner are not both") { mixed.job("imageInputs", "imageModels" to "g0111", "imageBatch" to "1") }
     }
     // What is known today counts, not what the plan knew.
     val list = OneHost("gates-releases", real = false)
@@ -1408,7 +1552,7 @@ private fun gates() {
 private fun graphSpoiled() {
     val beta = LocalStart(mapOf("target" to "g0111", "kind" to "beta"), 1)
     val before = arrayOf("plan" to "success", "common" to "success")
-    val missing = graph("spoil-missing", beta) { job, artifacts -> if (job == "image") LocalRunner.wipe(artifacts.resolve("image-g0111")) }
+    val missing = graph("spoil-missing", beta) { job, artifacts -> if (job == "image") lose(artifacts, "g0111") }
     missing.states(*before, "image" to "success", "report" to "failure")
     missing.said("no result from the image job")
     val common = graph("spoil-common", beta) { job, artifacts -> if (job == "common") artifacts.resolve("common/common-arm64.tsv").let { Files.writeString(it, Files.readString(it).replace(Regex("(package\t\\S+\t)[0-9a-f]{8}"), "$1ffffffff")) } }
@@ -1430,7 +1574,7 @@ private fun graphSpoiled() {
 
 private val cases: Map<String, () -> Unit> = linkedMapOf("form" to ::formIsOne, "form-refusals" to ::formRefuses, "answers" to ::answers, "live-starts" to ::liveStarts, "channels" to ::channels,
     "numbers" to ::numbers, "room" to ::room, "handover" to ::handover, "real-answers" to ::realAnswers, "gates" to ::gates, "approvals" to ::approvals, "scripts" to ::scripts, "token" to ::token, "store" to ::store, "hosts" to ::hostsNow, "workflow-file" to ::workflowFile, "calls" to ::calls, "graph-check" to ::graphCheck, "graph-checkout" to ::graphCheckout, "graph-repeat" to ::graphRepeat, "graph-button" to ::graphButton, "graph-refused" to ::graphRefused,
-    "graph-release" to ::graphRelease, "graph-waits" to ::graphWaits, "graph-raised" to ::graphRaised, "graph-spoiled" to ::graphSpoiled)
+    "graph-release" to ::graphRelease, "graph-waits" to ::graphWaits, "graph-raised" to ::graphRaised, "batches" to ::batches, "sources" to ::sources, "graph-spoiled" to ::graphSpoiled)
 
 /** CHECKOUT WORK, the cases to run or all, and the tasks of this build. */
 fun main(args: Array<String>) {

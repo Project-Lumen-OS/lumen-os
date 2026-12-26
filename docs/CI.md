@@ -3,7 +3,7 @@
 | workflow | who starts it | where | what it does |
 |---|---|---|---|
 | [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper and the guards of the tree, every check of `image-plan` that needs no input, the host tests with their mutants, every package of every app |
-| [image](../.github/workflows/image.yml) | a person with write access here, or a private repository by a call | the computers of the project, or your own | builds images: plan, common part, one job for each image, report |
+| [image](../.github/workflows/image.yml) | a person with write access here, or a private repository by a call | the computers of the project, or your own | builds images: plan, common part, some jobs with up to about six images each, report |
 | [release](../.github/workflows/release.yml) | a person with write access here | runners of GitHub, which start each stage on the computer of the project that publishes | take, release, ota, live-catalogue, each behind an approval of the owner. **Not connected yet**: the form of the private repository names no commit, and no computer has the token that publishes |
 | [stage](../.github/workflows/stage.yml) | only a call from the private repository of the project | the computers of the project | one stage of a release, after it has asked GitHub about the approval itself |
 
@@ -51,7 +51,7 @@ You need a **private** repository of the same owner as your fork or this reposit
 
 1. `./gradlew :image-plan:imageForms -PimageForms=<repository>/.github/workflows -PimageFormsWrite=true` writes the two forms there, and the list of the models into `image.yml` here. Change `Project-Lumen-OS/lumen-os` in them to your fork, and the label if yours has another name. Without the second property the task only compares, and the words of the list come from [registry.toml](../image-plan/registry.toml). A form that is behind does no harm: the field `models` takes every word, and the plan refuses what the sources do not have.
 2. Bring the Android bases to your runners. This repository does not give them out. Either every runner has them in its `LUMEN_CACHE` already, or your private repository has them in a release `build-inputs-1`, under the names of `inputs.lock`: [bases.sh](../image-plan/ci/bases.sh) takes them from there with the token of the run. An image on a base that you have built yourself is made with `./gradlew image -Pbase=…` ([SELFBUILD.md](../image-plan/SELFBUILD.md)), the workflow does not do that.
-3. Give your runners the label `lumen-infra`, and one of them `lumen-infra-common`: it runs the job `common`, which alone may write into the shared cache. If other people may start builds too, give that runner an account of its own. The runners need these variables:
+3. Give your runners the label `lumen-infra`, and one of them `lumen-infra-common`: it runs the jobs `plan` and `common`, which alone may write what all others take, the shared cache and the seed. If other people may start builds too, give that runner an account of its own. The runners need these variables:
 
 | variable | |
 |---|---|
@@ -63,7 +63,7 @@ You need a **private** repository of the same owner as your fork or this reposit
 | `LUMEN_HANDOVER` | the folder for the questions to the computer with the keys, needed for a beta or a stable. One for all computers |
 | `LUMEN_CACHE` | where `fetchInputs` keeps what Git cannot hold, the bases too, needed |
 | `LUMEN_BUILD_CACHE`, `LUMEN_SHARED_CACHE` | results of tasks on this computer, and for all of them, see [CACHE.md](../image-plan/CACHE.md) |
-| `LUMEN_SEED` | a directory with the downloads of Gradle. `common` writes it, and every job begins with them in an empty Gradle home. A stage of a release never takes it |
+| `LUMEN_SEED` | a directory for all computers that `plan` writes and the later jobs read: the history of `main`, the downloads of Gradle and the compiled build scripts, see [seed.sh](../image-plan/ci/seed.sh). It keeps the newest four files of each kind, up to about 3 GB. A stage of a release never takes it |
 | `LUMEN_GRADLE_HOME`, `LUMEN_WORKERS` | an unpacked Gradle in the place of the wrapper, tasks at a time (2) |
 | `LUMEN_GRADLE_USER_HOME` | a Gradle home that stays. Only for somebody who builds alone: a job could leave something in it for the next one |
 
@@ -89,15 +89,19 @@ The form has these fields:
 
 ## What the jobs do
 
-`plan` checks the commit, the tables of every model and the form, counts the computers and says which images are made. `common` runs `fetchInputs` and `apps` once and fills the build cache.  `image` asks its computer for 14 GB of disk and 3 GB of memory, waits up to 30 minutes for them, brings the base of the model out of the private repository if the store of the runner lacks it, takes the signed files of a trial, a beta or a stable, runs `image -Pmodel=…`, compares the packages with those of `common` and puts the image into the store. `report` compares every result with the plan and gives one table: pair, computer, minutes, tasks made and taken from the cache, SHA-256.
+`plan` checks the commit, the tables of every model and the form, counts the computers and says which images are made and by which job. `common` makes the packages once. `image` makes the images of its job: it asks its computer for 14 GB of disk and 3 GB of memory for the first image and for 8 and 3 GB for each further one at the same time, up to three, takes less if there is less, and waits up to 30 minutes for the first place. It brings the bases out of the private repository if the store of the runner lacks them, takes the signed files of a trial, a beta or a stable, runs `images -Pmodels=…`, compares the packages with those of `common` and lays each image into the store as soon as it is made. `report` compares every result with the plan and gives one table: model, computer, minutes, SHA-256.
 
-A job depends only on the commit, the plan and the artifacts before it. So **Re-run failed jobs** makes just what failed, for as long as GitHub keeps the artifacts (14 days). For another commit use `repeat`.
+**What a commit needs is done once.** Only `plan` asks GitHub for sources, and only for what its computer does not have yet. It leaves the history in one file, and git proves each source by the commit when a later job unpacks it. A later job goes to GitHub only if that file is not there. `plan` and `common` keep every result of a task, so nobody compiles the build again. The images of one base and one version stand in one job, which reads the tree of the base once. The jobs take about as long as each other, and there are more jobs than computers if there are many images, so a slow computer takes fewer. If one goes away its jobs go to the others. Only the one with the label `lumen-infra-common` cannot be replaced: it has the seed and the store too.
+
+Every job begins in an empty folder with an empty home. What it takes from an earlier job or run is a source that its commit proves, a library that is compared with its digest, or something that `plan` or `common` have made out of a commit of `main`. For a build that takes nothing from anybody see [CACHE.md](../image-plan/CACHE.md#a-clean-build).
+
+A job depends only on the commit, the plan and the artifacts before it. So **Re-run failed jobs** makes just what failed, for as long as GitHub keeps the artifacts (14 days). An image that fails or waits does not stop the others of its job, and the next attempt takes over those that are done. For another commit use `repeat`.
 
 For a beta or a stable `plan` also asks GitHub whether `check` of this commit ended well on `main`, and which versions of each model are out (`releaseKnown`). The version of an image has to be the next one, and its code above all of them. A version that was withdrawn keeps its number.
 
 ## Signatures
 
-An image is packed with files that are signed already ([README of image-plan](../image-plan/README.md#signed-files)), so the signature comes before the image and not behind it. The job `image` of a beta or a stable works out which files need one, and lays them into `LUMEN_HANDOVER`. If the answer is there, it goes on. If not, it ends with `waits for its signature`, and the report names every image that does.
+An image is packed with files that are signed already ([README of image-plan](../image-plan/README.md#signed-files)), so the signature comes before the image and not behind it. The job `image` of a beta or a stable works out which files need one, and lays them into `LUMEN_HANDOVER`. A model whose answer is there goes on. For the others the job ends with `waits for its signature`, and the report names every image that does.
 
 ```sh
 # on the computer with the keys, out of the archive that signerArchive makes (tools/sign)

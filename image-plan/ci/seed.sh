@@ -1,24 +1,47 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The downloads of Gradle for a job that begins with an empty home: its distribution and the libraries, as one file in LUMEN_SEED. No job uses the home of
-# another one, because a file in it could change every build after it. So `common` keeps this file, and the others only read it. Every library is compared with
-# gradle/verification-metadata.xml again by each build, the distribution is not. So a stage of a release never gets this file, see step.sh.
-# usage: seed.sh give|keep, with GRADLE_USER_HOME, or LUMEN_GRADLE_USER_HOME and RUNNER_TEMP as step.sh has them
+# What the jobs of image.yml have in common beside the results of tasks, each as one file in LUMEN_SEED. Only the job `plan` keeps them, and the others read them.
+#   sources-<commit>.bundle  the history of main up to this commit, so one job of a run asks GitHub for sources and no other. git works the digest of every object out while it unpacks them
+#   <digest>.tar             the downloads of Gradle: its distribution and the libraries, and the JARs that it makes of itself. Every library is compared with gradle/verification-metadata.xml
+#                            again by each build, the distribution is not
+#   scripts-<commit>.tar     the build scripts as Gradle has compiled them for this commit. It names each by the digest of what it was made of, so those of another commit help too and do no harm
+# No job uses the home of another one: a file in it, such as a script for every build, could change whatever is built later. So a job begins with an empty home and these parts alone.
+# A stage of a release gets none of them, see step.sh.
+# usage: seed.sh give|keep, with GRADLE_USER_HOME, or LUMEN_GRADLE_USER_HOME and RUNNER_TEMP as step.sh has them. Outside of Git LUMEN_REVISION names the commit
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 [[ -n ${LUMEN_SEED:-} ]] || exit 0
 home=${GRADLE_USER_HOME:-${LUMEN_GRADLE_USER_HOME:-${RUNNER_TEMP:?}/image-gradle}}
-key=$(sha256sum gradle/wrapper/gradle-wrapper.properties gradle/libs.versions.toml gradle/verification-metadata.xml build-logic/build.gradle.kts | sha256sum | cut -c 1-32)
-file=$LUMEN_SEED/$key.tar
+key=$({ echo 2; sha256sum gradle/wrapper/gradle-wrapper.properties gradle/libs.versions.toml gradle/verification-metadata.xml build-logic/build.gradle.kts; } | sha256sum | cut -c 1-32)
+downloads=$LUMEN_SEED/$key.tar
+commit=${LUMEN_REVISION:-}; if [[ -z $commit && -d .git ]]; then commit=$(git rev-parse HEAD); fi # a rehearsal has no Git of its own
+# The newest files of one kind, the newest first. Another job may take one away meanwhile.
+newest() { find "$LUMEN_SEED" -maxdepth 1 -name "$1" -printf '%T@ %p\n' 2> /dev/null | sort -rn | cut -d ' ' -f 2-; }
+# usage: keep KIND FILE COMMAND..., which writes to the place in $draft. It comes to its own place when it is whole, and the newest four of its kind stay.
+keep() {
+  local kind=$1 file=$2; shift 2
+  [[ ! -e $file ]] || return 0
+  "$@"; chmod 644 "$draft"; mv "$draft" "$file"
+  newest "$kind" | tail -n +5 | xargs -r -d '\n' rm -f --
+}
+parts() { (cd "$home" && find . -mindepth 1 -maxdepth 3 -type d \( "$@" \) -printf '%P\n' | sort); }
+pack() { parts "$@" | tar --create --file "$draft" --exclude='*.lock' --exclude=gc.properties --directory "$home" --files-from -; }
 case ${1:?} in
-  give) if [[ -f $file && ! -e $home/caches ]]; then mkdir -p "$home"; tar --extract --file "$file" --directory "$home" || rm -rf "$home"; fi ;;
+  give)
+    [[ ! -e $home/caches ]] || exit 0
+    scripts=$LUMEN_SEED/scripts-$commit.tar
+    [[ -f $scripts ]] || scripts=$(newest 'scripts-*.tar' | sed -n 1p)
+    mkdir -p "$home"
+    for part in "$downloads" "$scripts"; do
+      if [[ -f $part ]] && ! tar --extract --file "$part" --directory "$home"; then echo "$part is damaged, this job goes on with an empty home"; rm -rf "$home"; mkdir -p "$home"; break; fi
+    done ;;
   keep)
-    [[ ! -e $file && -d $home/caches/modules-2 && -d $home/wrapper/dists ]] || exit 0
     mkdir -p "$LUMEN_SEED"
     draft=$(mktemp "$LUMEN_SEED/.draft-XXXXXX")
     trap 'rm -f "$draft"' EXIT
-    tar --create --file "$draft" --exclude='*.lock' --exclude=gc.properties --directory "$home" caches/modules-2 wrapper/dists
-    chmod 644 "$draft"; mv "$draft" "$file"
-    find "$LUMEN_SEED" -name '*.tar' -mtime +30 ! -name "$key.tar" -delete ;;
+    if [[ -d .git ]]; then keep 'sources-*.bundle' "$LUMEN_SEED/sources-$commit.bundle" git bundle create --quiet "$draft" HEAD refs/remotes/origin/main; fi
+    [[ -d $home/caches/modules-2 && -d $home/wrapper/dists ]] || exit 0
+    keep '[0-9a-f]*.tar' "$downloads" pack -path ./caches/modules-2 -o -path ./wrapper/dists -o -path './caches/*/generated-gradle-jars'
+    if [[ -n $commit ]]; then keep 'scripts-*.tar' "$LUMEN_SEED/scripts-$commit.tar" pack -path './caches/*/kotlin-dsl' -o -path './caches/*/transforms' -o -path './caches/jars-*'; fi ;;
   *) exit 2 ;;
 esac

@@ -20,6 +20,7 @@ enum class Mode { DECLARATION_REVIEW, LIVE_REVIEW, LOCAL_IMAGE }
 
 data class Demand(val memoryMib: Long, val diskMib: Long) {
     init { require(memoryMib > 0 && diskMib > 0) }
+    operator fun plus(other: Demand) = Demand(memoryMib + other.memoryMib, diskMib + other.diskMib)
 }
 
 data class Job(

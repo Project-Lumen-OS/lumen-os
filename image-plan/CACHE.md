@@ -44,9 +44,13 @@ The root build has it on. It works for `check`, for the packages, for every task
 
 * `LUMEN_BUILD_CACHE` is the usual directory cache of Gradle for one computer.
 * `LUMEN_SHARED_CACHE` is one directory for several computers, also on a network file system. An entry begins with the SHA-256 of its rest, is written beside its place and moved there in one step, and is never written again. A damaged entry is no entry. There is no server, no port and no lock.
-* Only the job `common` writes there, with `LUMEN_SHARED_CACHE_PUSH=yes`, and it builds only commits of `main`. The digest finds damage, it does not stop somebody who may write into the directory. So on the computers of the project `common` has a runner and an account for itself, and the directory belongs to that account. All other jobs only read it, and no pull request ever runs on a computer that sees it.
-* No job uses the Gradle home of another one, because a script in it would run in every later build. Each one begins with an empty home and gets the distribution and the libraries out of one file that `common` has written, see [ci/seed.sh](ci/seed.sh). A stage of a release gets neither that file nor a cache: whatever `common` writes would run there with other rights.
+* Only the jobs `plan` and `common` write there, with `LUMEN_SHARED_CACHE_PUSH=yes`, and they build only commits of `main`. The digest finds damage, it does not stop somebody who may write into the directory. So on the computers of the project the two have a runner and an account for themselves, and the directory belongs to that account. All other jobs only read it, and no pull request ever runs on a computer that sees it. The word stands for the whole job: what its first call compiles is up to date for the second one, which would not store it any more.
+* No job uses the Gradle home of another one, because a script in it would run in every later build. Each one begins with an empty home and gets three parts of it out of files that `plan` has written, see [ci/seed.sh](ci/seed.sh): the distribution, the libraries, and the build scripts of this commit as Gradle has compiled them. A stage of a release gets neither those files nor a cache: whatever `plan` writes would run there with other rights.
 * `--offline` switches a shared cache off, that is how Gradle works.
 * On another computer `check` took 137 s without a cache and 33 s with the shared one.
 
 On runners of GitHub a pull request reads the cache of `main`, and only `main` writes it, from a build that has read none ([CI.md](../docs/CI.md#what-a-pull-request-runs)).
+
+## A clean build
+
+`./gradlew images -Pmodels=... --rerun-tasks --no-build-cache` in a new clone with an empty `GRADLE_USER_HOME` and an empty `LUMEN_CACHE` takes nothing from any earlier build: Gradle comes from its address and is compared with `distributionSha256Sum`, the libraries with `gradle/verification-metadata.xml`, the bases with `inputs.lock`. The images have the same bytes as those of the workflow, because the build id follows from the commit. In the workflow a computer whose settings name no `LUMEN_SEED` and no `LUMEN_SHARED_CACHE` works like that.

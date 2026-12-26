@@ -1,5 +1,5 @@
 name: image
-# Builds images from one commit: the plan, the parts that all images share, every image on its own runner, one report. The image of a trial, a beta or a stable is packed with signed files,
+# Builds images from one commit: the plan, the parts that all images share, the images in some jobs that run at the same time, one report. The image of a trial, a beta or a stable is packed with signed files,
 # which the computer with the keys gives. That one is no runner, and no job waits for it, see signed.sh of image-plan. There are two ways to start this workflow.
 # By hand, only in the repository of the project: on its computers. The owner approves it in the environment lumen-build, and then the job lumen starts the form
 # of the private repository that has these computers, waits and shows its report.
@@ -134,36 +134,47 @@ jobs:
         run: ./image-plan/ci/lumen.sh image.yml lumen-build
 
   plan:
+    # Beside `common` the only job that asks GitHub for sources and that writes what the later ones take: the sources, the downloads and the compiled programs of the build. Both have the
+    # same runner and account, so nothing is fetched or compiled twice for one commit.
     if: inputs.form
-    runs-on: ${{ fromJSON(format('["self-hosted","{0}"]', inputs.runner)) }}
+    runs-on: ${{ fromJSON(format('["self-hosted","{0}"]', inputs.common_runner)) }}
     timeout-minutes: 20
     outputs:
       revision: ${{ steps.revision.outputs.revision }}
       plan: ${{ steps.plan.outputs.plan }}
       slots: ${{ steps.plan.outputs.slots }}
       images: ${{ steps.plan.outputs.images }}
+    env:
+      LUMEN_SHARED_CACHE_PUSH: "yes"
     steps:
       - name: Only the main form
         shell: bash
         run: test "$GITHUB_REF" = refs/heads/main
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ fromJSON(inputs.form).revision }}
-          persist-credentials: false
-          fetch-depth: 0
-          submodules: false
-          lfs: false
-      # GitHub gives the commits of a fork under the address of this repository too. Nothing of the checkout has run before this step.
-      - name: Only a commit of main
+      # What this computer has of the history does not come over the internet again. git works the digest of every object out anew, so a damaged file gives nothing.
+      - name: Get the history of main
         shell: bash
+        env:
+          REPOSITORY: ${{ job.workflow_repository }}
         run: |
-          git fetch --quiet --no-tags origin +refs/heads/main:refs/remotes/origin/main
-          git merge-base --is-ancestor HEAD refs/remotes/origin/main || { echo "::error::this commit is not on main"; exit 1; }
-      - name: Name the commit
+          git -c init.defaultBranch=main init --quiet .
+          kept=$(ls -t "${LUMEN_SEED:-/nowhere}"/sources-*.bundle 2> /dev/null | head -n 1 || true)
+          [[ -z $kept ]] || git fetch --quiet "$kept" refs/remotes/origin/main:refs/kept/main || echo "the kept history is of no use, all of it comes from GitHub"
+          git remote add origin "https://github.com/$REPOSITORY"
+          git fetch --quiet --tags origin +refs/heads/main:refs/remotes/origin/main
+      # Nothing of the sources has run before this step, and nothing of them is there before it has ended well.
+      - name: Only a commit of main
         id: revision
         shell: bash
-        run: echo "revision=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
+        env:
+          REVISION: ${{ fromJSON(inputs.form).revision }}
+        run: |
+          [[ $REVISION =~ ^[A-Za-z0-9][A-Za-z0-9._/-]{0,99}$ ]] || { echo "::error::revision is main, a tag or a commit"; exit 1; }
+          if [[ $REVISION == main ]]; then REVISION=refs/remotes/origin/main; fi
+          commit=$(git rev-parse --verify --quiet "$REVISION^{commit}") || { echo "::error::main has no such commit"; exit 1; }
+          git merge-base --is-ancestor "$commit" refs/remotes/origin/main || { echo "::error::this commit is not on main"; exit 1; }
+          git checkout --quiet --detach "$commit"
+          grep -qx '# usage: signed.sh' image-plan/ci/signed.sh || { echo "::error::sources from before several images in one job are not built by this workflow any more. ./gradlew images makes them on a computer of your own"; exit 1; }
+          echo "revision=$commit" >> "$GITHUB_OUTPUT"
       - name: Get the plan of the earlier run
         if: fromJSON(env.LUMEN_IMAGE_FORM).repeat
         uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
@@ -196,15 +207,15 @@ jobs:
           REPOSITORY: ${{ job.workflow_repository }}
           COMMIT: ${{ steps.revision.outputs.revision }}
         run: ./image-plan/ci/checked.sh
-      - name: Ask the tables of every model
-        shell: bash
-        run: ./image-plan/ci/step.sh :image-plan:matrixCheck
-      - name: Check the form and write the plan
+      - name: Ask the tables of every model, check the form and write the plan
         id: plan
         shell: bash
         run: |
-          ./image-plan/ci/step.sh :image-plan:imagePlan
+          ./image-plan/ci/step.sh :image-plan:matrixCheck :image-plan:imagePlan
           cat image-plan/build/image-run/outputs.txt >> "$GITHUB_OUTPUT"
+      - name: Keep the sources and the downloads for the other jobs
+        shell: bash
+        run: ./image-plan/ci/seed.sh keep
       - name: Show the plan or the refusal
         if: always()
         shell: bash
@@ -228,21 +239,24 @@ jobs:
           overwrite: true
 
   common:
-    # Once for all images: what Git cannot hold, the packages, and where it can be asked already the finished tree of every image.
+    # Once for all images: the packages, and what Git cannot hold.
     needs: [plan]
     runs-on: ${{ fromJSON(format('["self-hosted","{0}"]', inputs.common_runner)) }}
     timeout-minutes: 90
     env:
       LUMEN_IMAGE_PLAN: ${{ needs.plan.outputs.plan }}
+      LUMEN_SHARED_CACHE_PUSH: "yes"
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ needs.plan.outputs.revision }}
-          persist-credentials: false
-          fetch-depth: 1
-          submodules: false
-          lfs: false
+      # `plan` has laid the history of main into one file. git works the digest of every object out while it unpacks them, so the commit that was approved proves each source.
+      - name: Get the sources
+        shell: bash
+        env:
+          REPOSITORY: ${{ job.workflow_repository }}
+          REVISION: ${{ needs.plan.outputs.revision }}
+        run: |
+          git -c init.defaultBranch=main init --quiet .
+          git fetch --quiet "${LUMEN_SEED:-/nowhere}/sources-$REVISION.bundle" HEAD || git fetch --quiet --depth=1 "https://github.com/$REPOSITORY" "$REVISION"
+          git checkout --quiet --detach "$REVISION"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: plan
@@ -250,17 +264,9 @@ jobs:
       - name: Ask for room and say what is shared
         shell: bash
         run: ./image-plan/ci/step.sh :image-plan:imageShared -PimageRoomMinutes=10
-      - name: Make the packages
+      - name: Make the packages and record them
         shell: bash
-        env:
-          LUMEN_SHARED_CACHE_PUSH: "yes"
         run: ./image-plan/ci/step.sh @image-plan/build/image-run/shared.args
-      - name: Record them
-        shell: bash
-        run: ./image-plan/ci/step.sh :image-plan:imageCommon
-      - name: Keep the downloads for the other jobs
-        shell: bash
-        run: ./image-plan/ci/seed.sh keep
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: common
@@ -274,7 +280,7 @@ jobs:
         run: ./image-plan/ci/step.sh :image-plan:imageSharedBack
 
   image:
-    # GitHub gives each image to a runner that is online and free. The step for the inputs asks that computer for room.
+    # Some images in each job, see batches in ImagePlan.kt. GitHub gives a job to a runner that is online and free. The step for the inputs asks that computer for room.
     needs: [plan, common]
     runs-on: ${{ fromJSON(format('["self-hosted","{0}"]', inputs.runner)) }}
     timeout-minutes: 90
@@ -284,22 +290,23 @@ jobs:
       matrix: ${{ fromJSON(needs.plan.outputs.images) }}
     env:
       LUMEN_IMAGE_PLAN: ${{ needs.plan.outputs.plan }}
-      MODEL: ${{ matrix.model }}
-      CONTAINER: ${{ matrix.container }}
+      BATCH: ${{ matrix.batch }}
+      MODELS: ${{ matrix.models }}
     steps:
       # The values of the plan are data here as everywhere: they reach a command only through the environment, and only in their one form.
-      - name: One model and one file system
+      - name: Models and nothing else
         shell: bash
         run: |
-          [[ $MODEL =~ ^[a-z0-9]{3,17}$ && $CONTAINER =~ ^(erofs|ext4)$ ]] || { echo "::error::the plan names no model. Sources from before one image for each model are not built by this workflow any more"; exit 1; }
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ needs.plan.outputs.revision }}
-          persist-credentials: false
-          fetch-depth: 1
-          submodules: false
-          lfs: false
+          [[ $BATCH =~ ^[1-9][0-9]?$ && $MODELS =~ ^[a-z0-9]{3,17}(\ [a-z0-9]{3,17}){0,19}$ ]] || { echo "::error::the plan names no models"; exit 1; }
+      - name: Get the sources
+        shell: bash
+        env:
+          REPOSITORY: ${{ job.workflow_repository }}
+          REVISION: ${{ needs.plan.outputs.revision }}
+        run: |
+          git -c init.defaultBranch=main init --quiet .
+          git fetch --quiet "${LUMEN_SEED:-/nowhere}/sources-$REVISION.bundle" HEAD || git fetch --quiet --depth=1 "https://github.com/$REPOSITORY" "$REVISION"
+          git checkout --quiet --detach "$REVISION"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: plan
@@ -308,45 +315,58 @@ jobs:
         with:
           name: common
           path: ${{ runner.temp }}/handover/common
+      # `Re-run failed jobs` makes only what this job has not made before. A pattern, because there may be nothing.
+      - name: Get what an earlier attempt of this job has made
+        if: github.run_attempt != '1'
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
+        with:
+          pattern: image-${{ matrix.batch }}
+          path: ${{ runner.temp }}/handover/made
       - name: Compare the inputs of this runner and ask for room
         shell: bash
-        run: ./image-plan/ci/step.sh :image-plan:imageInputs "-PimageModel=$MODEL" -PimageRoomMinutes=30
-      # The base is in a release of the private repository, which the token of this run may read. Only what this runner lacks comes from there. An older commit of
-      # main has no such script and can be built where its base is in the store already.
+        run: ./image-plan/ci/step.sh :image-plan:imageInputs "-PimageBatch=$BATCH" "-PimageModels=$MODELS" -PimageRoomMinutes=30
+      # The base is in a release of the private repository, which the token of this run may read. Only what this runner lacks comes from there.
       - name: Get the base of the project
         shell: bash
         env:
           TOKEN: ${{ github.token }}
-        run: if test -f image-plan/ci/bases.sh; then ./image-plan/ci/bases.sh "$MODEL"; else echo "this commit is older than the script, its base has to be in the store"; fi
-      # An older commit of main has no such script, and can still be built as a check.
+        run: ./image-plan/ci/bases.sh "$MODELS"
       - name: Take the signed files of a trial, a beta or a stable, or ask for them
         shell: bash
-        run: if test -f image-plan/ci/signed.sh; then ./image-plan/ci/signed.sh "$MODEL"; fi
+        run: ./image-plan/ci/signed.sh
+      # One call for each version, as the two steps before have written them. An image that fails or waits for its signature does not stop the others, and the job is red for it at the end.
+      - name: Make the images and lay them into the store
+        shell: bash
+        run: |
+          failed=''
+          for call in image-plan/build/image-run/calls/*/image.args; do
+            if [[ -f $call ]]; then ./image-plan/ci/step.sh "@$call" || failed=yes; fi
+          done
+          for model in image-plan/build/image-run/waits/*; do
+            if [[ -f $model ]]; then echo "::error::${model##*/} waits for its signature. Start signer.jar on the computer with the keys, and then the failed jobs of this run again"; failed=yes; fi
+          done
+          [[ -z $failed ]]
+      # Also behind an image that failed or waits: the others of this job are done.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: failure()
+        if: always()
         with:
-          name: waits-${{ matrix.model }}
-          path: image-plan/build/image-run/waits
+          name: image-${{ matrix.batch }}
+          path: image-plan/build/image-run/images
           if-no-files-found: ignore
           retention-days: 14
           overwrite: true
-      - name: Make the image
-        shell: bash
-        run: ./image-plan/ci/step.sh @image-plan/build/image-run/image.args
-      - name: Record the result
-        shell: bash
-        run: ./image-plan/ci/step.sh :image-plan:imageResult "-PimageModel=$MODEL"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        if: always()
         with:
-          name: image-${{ matrix.model }}
-          path: image-plan/build/image-run/image-${{ matrix.model }}
-          if-no-files-found: error
+          name: waits-${{ matrix.batch }}
+          path: image-plan/build/image-run/waits
+          if-no-files-found: ignore
           retention-days: 14
           overwrite: true
       - name: Take the trees away and give the room back
         if: always()
         shell: bash
-        run: ./image-plan/ci/step.sh :image-plan:imageRoomBack "-PimageModel=$MODEL"
+        run: ./image-plan/ci/step.sh :image-plan:imageRoomBack "-PimageBatch=$BATCH"
 
   report:
     # Also when an image failed: the answer names every image of the plan, and what is missing can be repeated.
@@ -357,14 +377,15 @@ jobs:
     env:
       LUMEN_IMAGE_PLAN: ${{ needs.plan.outputs.plan }}
     steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          repository: ${{ job.workflow_repository }}
-          ref: ${{ needs.plan.outputs.revision }}
-          persist-credentials: false
-          fetch-depth: 1
-          submodules: false
-          lfs: false
+      - name: Get the sources
+        shell: bash
+        env:
+          REPOSITORY: ${{ job.workflow_repository }}
+          REVISION: ${{ needs.plan.outputs.revision }}
+        run: |
+          git -c init.defaultBranch=main init --quiet .
+          git fetch --quiet "${LUMEN_SEED:-/nowhere}/sources-$REVISION.bundle" HEAD || git fetch --quiet --depth=1 "https://github.com/$REPOSITORY" "$REVISION"
+          git checkout --quiet --detach "$REVISION"
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333
         with:
           name: plan

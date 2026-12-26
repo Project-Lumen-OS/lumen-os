@@ -1,19 +1,21 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Brings the Android base of one image into the store of this runner: the files of inputs.lock without an address. They are in the release build-inputs-1 of the
+# Brings the Android bases of some images into the store of this runner: the files of inputs.lock without an address. They are in the release build-inputs-1 of the
 # private repository that has started this run, and TOKEN, the token of the run, may read it. It goes to curl through a pipe. The build compares every file with
 # inputs.lock before it stores it. What the store has already is not asked for, so most runs end here at once.
-# usage: bases.sh MODEL, such as g0111
+# usage: bases.sh 'MODEL ...', such as 'g0111 g0063'
 set -euo pipefail
 cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.."
 : "${TOKEN:?}" "${GITHUB_API_URL:?}" "${GITHUB_REPOSITORY:?}" "${RUNNER_TEMP:?}"
-model=$1
-[[ $model =~ ^[a-z0-9]+$ ]]
-base=$(awk -F '\t' -v model="$model" '$1 == model && $2 == "base" { print $3 }' image-plan/layer/models.tsv)
-[[ $base =~ ^[a-z0-9-]+$ ]] || { echo "::error::image-plan/layer/models.tsv has no base of $model"; exit 1; }
-wanted=" base-$base base-$base-files "
-# An image with code that is compiled for the boot classes of its base takes the compiler too, see imageInputs in image-plan/gradle/images.gradle.kts.
-if grep -qE "[[:space:],]made/$base/" "image-plan/layer/plans/$model.tsv"; then wanted+="compiler-$base "; fi
+wanted=' '
+for model in $1; do
+  [[ $model =~ ^[a-z0-9]+$ ]]
+  base=$(awk -F '\t' -v model="$model" '$1 == model && $2 == "base" { print $3 }' image-plan/layer/models.tsv)
+  [[ $base =~ ^[a-z0-9-]+$ ]] || { echo "::error::image-plan/layer/models.tsv has no base of $model"; exit 1; }
+  wanted+="base-$base base-$base-files "
+  # An image with code that is compiled for the boot classes of its base takes the compiler too, see imageInputs in image-plan/gradle/images.gradle.kts.
+  if grep -qE "[[:space:],]made/$base/" "image-plan/layer/plans/$model.tsv"; then wanted+="compiler-$base "; fi
+done
 store=${LUMEN_CACHE:?BLOCKED: the runner names no LUMEN_CACHE, see docs/CI.md}/inputs
 names=() files=()
 while IFS=$'\t' read -r name file size sha256 inside content _ address _; do
@@ -22,7 +24,7 @@ while IFS=$'\t' read -r name file size sha256 inside content _ address _; do
   # The build reads the whole file again and takes a wrong one away. One of a wrong size is fetched at once.
   [[ $(stat --dereference --format=%s -- "$store/$content" 2> /dev/null) == "$inside" ]] || { names+=("$name"); files+=("$file"); }
 done < <(grep -v '^#' inputs.lock)
-[[ ${#names[@]} -gt 0 ]] || { echo "the base $base is in the store of this runner"; exit 0; }
+[[ ${#names[@]} -gt 0 ]] || { echo "every base of $1 is in the store of this runner"; exit 0; }
 ask() { curl --fail --silent --show-error --location --retry 3 --header @- "$@" <<< "Authorization: Bearer $TOKEN"; }
 release=$(ask --max-time 60 "$GITHUB_API_URL/repos/$GITHUB_REPOSITORY/releases/tags/build-inputs-1") ||
   { echo "::error::${names[*]} are not in the store of this runner, and this repository has no release build-inputs-1 that brings them, see docs/CI.md"; exit 1; }

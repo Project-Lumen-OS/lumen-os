@@ -12,6 +12,12 @@ import org.lumen.imageplan.imageanswers.IMAGE_DISK_MIB
 /** What one image needs beside the sources: the disk that its first step asks for, and the heap of the packer. */
 internal val IMAGE_DEMAND = Demand(memoryMib = 3072, diskMib = IMAGE_DISK_MIB)
 
+/**
+ * What [count] images need that one job makes at the same time. The first one asks for the room of [IMAGE_DEMAND], and so does each later one when it begins. Three of them with the trees of two bases have
+ * filled 15.5 GB at most, so 8 GB more for each further one leave that room free at any moment.
+ */
+internal fun imagesDemand(count: Int): Demand = (2..count).fold(IMAGE_DEMAND) { all, _ -> all + Demand(memoryMib = 3072, diskMib = 8192) }
+
 /** What the job needs that makes the packages of all images: Gradle with its compilers, the inputs of inputs.lock and what it leaves. */
 internal val SHARED_DEMAND = Demand(memoryMib = 3072, diskMib = 6144)
 

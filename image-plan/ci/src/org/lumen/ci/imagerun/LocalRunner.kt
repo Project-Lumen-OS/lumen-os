@@ -97,7 +97,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
     private fun count(kind: String): Long = generateSequence(1L) { it + 1 }.first { Files.notExists(place.resolve("artifacts-$kind-$it")) }
 
     /** One start that can stand still behind a job, so the jobs of another start can run there. Every job has the whole machine until its end. */
-    inner class Begun(private val workflow: Workflow, private val given: Map<String, String>, github: Map<String, Any>, private val number: Long, private val attempt: Int, private val artifacts: Path,
+    inner class Begun(private val workflow: Workflow, private val given: Map<String, String>, github: Map<String, Any>, private val number: Long, private var attempt: Int, private val artifacts: Path,
         private val revision: String, private val button: Boolean = false, private val approved: Set<String> = setOf("lumen-build"), private val stage: LocalStage? = null) {
         private val results = linkedMapOf<String, String>()
         private val outputs = mutableMapOf<String, Map<String, String>>()
@@ -116,12 +116,12 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
         }
 
         /** What the button "Re-run failed jobs" does: the good jobs and their artifacts stay, and each failed or skipped one runs again. */
-        fun again(): Ran { results.entries.removeIf { it.value != "success" }; return upTo(null) }
+        fun again(): Ran { attempt++; results.entries.removeIf { it.value != "success" }; return upTo(null) }
 
         private fun run(job: WorkflowJob) {
             val needs = jsonOf(job.needs.associateWith { mapOf("result" to results.getValue(it), "outputs" to outputs[it].orEmpty()) })
             val states = mapOf("success" to job.needs.all { results[it] == "success" }, "failure" to job.needs.any { results[it] == "failure" }, "always" to true, "cancelled" to false)
-            val scope = mapOf("inputs" to jsonOf(given), "needs" to needs, "github" to github)
+            val scope = mapOf("inputs" to jsonOf(given), "needs" to needs, "github" to github.deepCopy().apply { addProperty("run_attempt", "$attempt") })
             if (!Expression.holds(job.condition, Scope(scope, states))) { results[job.name] = "skipped"; note("JOB ${job.name} skipped"); return }
             val rows = job.matrix?.let { rowsOf(com.google.gson.JsonParser.parseString(Expression.fill(it, Scope(scope)))) } ?: listOf(JsonObject())
             need(rows.isNotEmpty(), "job ${job.name} has an empty matrix")
@@ -158,9 +158,9 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
             if (button) return rows.withIndex().associate { (i, row) -> row to "github-$number-$name-${i + rows.size}" }
             if (label != IMAGES && label != COMMON) return mapOf(rows.first() to label)
             if (pool.isEmpty()) return rows.take(3).withIndex().associate { (i, row) -> row to "r_${i + 1}" }
-            if (rows.first().get("container") == null) return rows.zip(pool).associate { (row, host) -> row to host.id }
+            if (rows.first().get("batch") == null) return rows.zip(pool).associate { (row, host) -> row to host.id }
             val jobs = rows.mapIndexed { i, row ->
-                Job("j_$i", row.get("model").asString, Mode.LOCAL_IMAGE, Instant.EPOCH, -i, IMAGE_DEMAND, requiresTrustedRunner = true)
+                Job("j_$i", row.get("models").asString.substringBefore(' '), Mode.LOCAL_IMAGE, Instant.EPOCH, -i, IMAGE_DEMAND, requiresTrustedRunner = true)
             }
             val seen = PoolPlanner(planner).place(Snapshot(Origin.INTERNAL, Instant.EPOCH, jobs, PoolInventory.validated(pool)))
             need(seen.assignments.isNotEmpty(), "no host takes a job: ${seen.blocked.map { it.reason }.distinct()}")
@@ -192,8 +192,10 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                     val uses = step["uses"] as? String
                     when {
                         // These ask git or GitHub, and here is neither.
-                        name in listOf("Only the main form", "Only a commit of main", "Only main of the project", "Only main of the project and one whole word", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project", "Ask GitHub what is out", "Only a commit that main has asked everything") -> Unit
+                        name in listOf("Only the main form", "Get the history of main", "Only main of the project", "Only main of the project and one whole word", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project", "Ask GitHub what is out", "Only a commit that main has asked everything") -> Unit
                         name == "Name the commit" -> steps[step["id"] as String] = mapOf("revision" to revision)
+                        name == "Only a commit of main" -> { checkOut(checkout); steps[step["id"] as String] = mapOf("revision" to revision) }
+                        name == "Get the sources" -> { need(Expression.fill((step["env"] as Map<*, *>)["REVISION"] as String, seen(true)) == revision, "the sources of something else"); checkOut(checkout) }
                         name == "Ask the public repository about the approval" -> later["LUMEN_APPROVAL_PLACE"] = "${answers(Files.createDirectories(temp.resolve("approval")), stage!!, revision, given.getValue("images"))}"
                         name == "Ask whether the stages before were done" -> for (before in Approval.before(stage!!.stage)) need("$before ${given["images"]}" in stages, "the stage $before was not done for these images")
                         name == "Start it on the computers of the project and show its report" -> startImages(FlatJson(Expression.fill((step["env"] as Map<*, *>)["LUMEN_START"] as String, seen(true))).parse().mapValues { "${it.value}" })
@@ -217,7 +219,8 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                             fun run() = bash(Expression.fill(step["run"] as String, seen(true)), checkout, whole, job.minutes)
                             try {
                                 // Between two starts of a job somebody goes to the computer with the keys. Here that is at once.
-                                if (inputs != null && "signed.sh" in "${step["run"]}" && signs()) runCatching(::run).onFailure { neutralSigner(questions); run() } else run()
+                                run()
+                                if (inputs != null && "signed.sh" in "${step["run"]}" && Files.isDirectory(checkout.resolve("image-plan/build/image-run/waits")) && signs()) { neutralSigner(questions); run() }
                             } finally {
                                 // As on GitHub, a step that fails keeps the outputs that it has written before.
                                 (step["id"] as? String)?.let { id -> steps[id] = if (Files.exists(said)) Files.readAllLines(said).associate { it.substringBefore('=') to it.substringAfter('=') } else emptyMap() }

@@ -122,7 +122,10 @@ internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val
 }
 
 /** What the plan of one start says about one image. [made] is what [NeutralInputs.made] gave on the runner of the plan. */
-internal data class PlannedImage(val model: String, val abi: String, val base: String, val container: String, val ways: Set<Way>, val beta: String, val stable: String, val made: Map<String, String>)
+internal data class PlannedImage(val model: String, val abi: String, val base: String, val container: String, val ways: Set<Way>, val beta: String, val stable: String, val made: Map<String, String>) {
+    /** How long one image takes, measured on 26 December 2026 with all 33 of them. It follows from the size of the base, and ext4 is packed more slowly. Only the order and the size of the jobs hang on it. */
+    val seconds: Int get() = if (container == "ext4") 125 else if (abi == "arm64") 95 else 75
+}
 
 /**
  * The plan of one start. Every later job reads this file and compares its SHA-256 with the output of the plan job, so all of them
@@ -137,15 +140,29 @@ internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val 
         images.flatMap { image -> image.made.map { (name, value) -> listOf("made", image.model, name, value) } } +
         left.map { (model, reason) -> listOf("left", model, reason) })
 
-    /** Matrices for the later jobs. The packages of one ABI, its bases and layer inputs are looked at once for all of its images. */
+    /** What the later jobs get: the digest of this plan, how many jobs with images may run at a time, and which images each of them makes. */
     fun outputs(sha256: String): Map<String, String> {
-        fun matrix(rows: List<Map<String, String>>) = Gson().toJson(mapOf("include" to rows))
-        return linkedMapOf("plan" to sha256, "slots" to "$slots", "common" to matrix(abis.map { mapOf("abi" to it) }),
-            "images" to matrix(images.map { mapOf("model" to it.model, "abi" to it.abi, "container" to it.container) }))
+        val rows = batches().mapIndexed { i, batch -> mapOf("batch" to "${i + 1}", "models" to batch.joinToString(" ") { it.model }) }
+        return linkedMapOf("plan" to sha256, "slots" to "$slots", "images" to Gson().toJson(mapOf("include" to rows)))
+    }
+
+    /**
+     * The images of each job. What a job does before its first image, from the sources to the tree of the base, takes as long as an image, so it makes about [MOST] of them. There is a job for each
+     * place of a computer, and more of them for many images: then a slow computer takes one less, and one that goes away has little to give back. Images of one version and one base stand together, because
+     * one call of Gradle makes them out of one tree. All jobs take about as long as each other, and the longest one is the first.
+     */
+    fun batches(): List<List<PlannedImage>> {
+        val count = maxOf(minOf(slots, images.size), (images.size + MOST - 1) / MOST)
+        val total = images.sumOf { it.seconds }
+        var before = 0
+        return images.sortedWith(compareBy({ it.made["version"] }, { it.base }, { it.model })).groupBy { image -> ((2 * before + image.seconds) * count / (2 * total)).also { before += image.seconds } }
+            .values.sortedByDescending { batch -> batch.sumOf { it.seconds } }
     }
 
     companion object {
         const val KIND = "imageplan-v2"
+        /** With six of them a job is over in some minutes, also where one image is made at a time. */
+        const val MOST = 6
         private val WORD = Regex("[a-z0-9]{1,20}")
 
         fun read(file: Path, sha256: String?): ImagePlan {

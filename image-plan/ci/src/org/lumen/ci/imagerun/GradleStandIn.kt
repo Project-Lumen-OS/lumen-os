@@ -18,12 +18,14 @@ fun main(args: Array<String>) {
     fun job(name: String, options: Map<String, String>) = ImageJob(module, module.resolve("build/image-run"), options, System.getenv(), ::println) { NEUTRAL_HOST }.run(name)
     try {
         when (name) {
-            "matrixCheck" -> println("MATRIX CHECK stands in the build and is no job of this one")
-            "fetchInputs+apps+gmsProps" -> apps(module)
+            // The question about the tables stands in the build and is no job of this one.
+            "matrixCheck+imagePlan" -> job("imagePlan", options)
+            "fetchInputs+apps+gmsProps+imageCommon" -> { apps(module); job("imageCommon", options) }
+            "imageNothing+imageCommon" -> called.forEach { job(it, options) }
             // The one step of the project release that a rehearsal does for real. Its answer comes from the neutral signer.
             "release:signedFiles" -> releaseStep("signedFiles", options)
-            "signOrder" -> job("imageStandIn", mapOf("imageModel" to "${options["model"]}", "imageOrder" to "yes"))
-            "image" -> { apps(module); job("imageStandIn", mapOf("imageModel" to "${options["model"]}")) }
+            "signOrder" -> job("imageStandIn", mapOf("imageModels" to "${options["models"]}", "imageOrder" to "yes"))
+            "images+imageResults" -> { apps(module); job("imageStandIn", mapOf("imageModels" to "${options["models"]}")) }
             else -> job(name, options)
         }
     } catch (refused: ImageRefused) {
