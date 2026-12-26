@@ -9,7 +9,8 @@ G0155 G0169 G0171	rows	zoom.move
 # absent: the angle dialog (angle_monitor) hides the horizontal angle on a projector with a pan-tilt head (support_pantilt_type 1).
 G0155 G0169 G0171	absent	keystone.angle_h
 # original_frame: image_mode_motion_compensation_v4 offers it, on every firmware
-G0155 G0169 G0171	traits	dolby_modes original_frame
+# pan_tilt: support_pantilt_type 1
+G0155 G0169 G0171	traits	dolby_modes original_frame pan_tilt
 # picture_gamut_athenaultra
 G0155 G0169 G0171	picture.gamut	native bt2020 adobe p3 bt709
 # image_3d_info_state: no frame packing
@@ -20,8 +21,13 @@ G0155 G0169 G0171	light	lamp picture.iris picture.dynamic_black
 G0155 G0169 G0171	picture.iris	f2 f3 f4 f5_5 f7 dynamic
 # The picture modes in which the vendor takes no iris but f/2.0: xgimiconfig/G0155/pq/xgimipq.db settings_interceptor (aperture_f_num, picmode).
 G0155 G0169 G0171	iris_f2_modes	5 25 40
-# No lumens_mode rows, so no "Allow lowering brightness at F5.5 and F7": the vendor locks the light at these stops too (settings_t_chain rows
-# 22 / 23), but its laser tables name a stop by its per mille value (wbElecsEN_LENS_THREE_SEG_iris0LvL0_iris1LvL400.json), a key that no log
-# of this vendor has shown yet.
+# The lumens mode of the picture modes (vendors/xgimi/lines/x50/hal/stock_rows.tsv says what it is for): settings_default rows 19 to 21 of
+# V1.1.42 and V1.1.66. The vendor locks the light at f/5.5 and f/7 as the X50 does (settings_t_chain rows 22 / 23) and drives the unit's own
+# tables there: a G0171 V1.1.66 on f/7 logged "getWBInsKey ratio:1407 1350, userIrisLvl:200 key:EN_LENS_THREE_SEG_iris0LvL1350_iris1LvL200",
+# the name of its file, and "Get pre-generated white balance table". Not here: PC, office and bright (5, 6, 25, 40), whose lumens mode is not
+# the same in every firmware (V1.2.11 has 18 for performance) and which take no iris but f/2.0 anyway.
+G0155 G0169 G0171	lumens_mode.0	4 9 0 16 11 15 13 14 17 10 12
+G0155 G0169 G0171	lumens_mode.16	1
+G0155 G0169 G0171	lumens_mode.24	27 38 39 29 26 2 21 22 23
 # The stock of these models sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES).
 G0155 G0169 G0171	proven	zoom projection.mode projection.rear keystone.manual keystone.restore keystone.fit_now

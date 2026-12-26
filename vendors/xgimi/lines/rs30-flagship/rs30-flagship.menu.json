@@ -19,8 +19,5 @@
         {"header": "more", "rows": ["keystone.restore", "projection.mode", "projection.rear"]}
       ]
     }
-  },
-  "off": {
-    "picture.iris_light": {"state": "unread", "why": "the stock forces level 10 at f/5.5 and f/7, but its units keep their laser tables named by the per mille value of a stop (as wbElecsEN_LENS_THREE_SEG_iris0LvL0_iris1LvL400.json), a key no live log of the V1.1.42 vendor has shown, so the tables the vendor drives there are not proven and the stock lock stays (vendors/xgimi/lines/rs30-flagship/hal/stock_rows.tsv)"}
   }
 }
