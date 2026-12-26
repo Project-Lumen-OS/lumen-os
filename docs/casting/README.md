@@ -52,7 +52,6 @@ GPL-3.0.txt, NOTICE.txt) and on the page Licences of the menu (`LicencesPage`).
 
 ## Tests
 
-- `./gradlew :airplay:check` (what the cards say, the model table), `sh apps/airplay/test/native/run.sh` (the sound and picture timing of the
-  receiver)
+- `./gradlew :airplay:check` (what the cards say, the model table, the sound and picture timing of the receiver, the commits of the submodules in NOTICE and, where the
+  submodules are there, the clock of UxPlay with our patches)
 - `./gradlew :miracast:check` (the protocol of the sink, its page, its question over a picture, its control provider)
-- `sh apps/airplay/test/notice_test.sh` (NOTICE has the commits of the submodules), `sh apps/airplay/test/native/ntp.sh` (the clock of UxPlay with our patches, needs the submodules)

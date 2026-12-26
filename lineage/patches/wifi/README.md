@@ -14,5 +14,5 @@ Delivery: in the list of patches of every base (`lineage/bases/sets.toml`), so t
 (service-wifi.jar) and its compiled code with it. All recorded bases have it.
 
 Checks:
-- `sh lineage/patches/wifi/test/run.sh`: the patch applies to the pinned source (fetched read-only from GitHub), and
-  SupplicantP2pV3Calls out of the patch itself passes its test (host JDK only).
+- `./gradlew basePatches`, a part of every build of a base: the patch applies to the pinned source exactly, without fuzz.
+- `WifiPatchTest` (`./gradlew -p build-logic test`): SupplicantP2pV3Calls out of the patch, with the supplicants that we know.

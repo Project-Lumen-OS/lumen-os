@@ -19,7 +19,7 @@
  * Every scenario: frames fed and not yet shown never exceed FeedPacer::kMaxAhead (the output
  * surface buffers).
  *
- * Build: test/native/run.sh
+ * NativeServerTest compiles it.
  * Copyright (C) 2026 Z9X project
  * SPDX-License-Identifier: GPL-3.0-or-later
  */

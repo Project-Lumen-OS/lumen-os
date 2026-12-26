@@ -23,7 +23,7 @@
  *               NTP client never published the sender's clock (lumen-0012): underruns every second,
  *               the maintainer's 9-17 underruns and 0.9-1.8 s of skipped sound per 5 s.
  *
- * Build: test/native/run.sh (c++17). -DOLD_TIMELINE='"<file>"' builds the same scenarios
+ * NativeServerTest compiles it (c++17). -DOLD_TIMELINE='"<file>"' builds the same scenarios
  * against a copy of the 1.0.11 PcmTimeline (writer API write(pcm, frames, T, lost, extra)): the
  * jitter scenario then shows the maintainer's numbers (concealed 2.1-2.8 s and 8-11 realigns per
  * 5 s with no packet lost).

@@ -14,9 +14,6 @@
 # name	kind	needs	reads	command from the root of the tree
 @models	devices,vendors/*/*.toml,vendors/*/firmware,vendors/*/hal-tables,vendors/*/lines,vendors/*/platforms
 @release	release/ota/*.py,tools/devices/*.py,tools/lumen/*.py,tools/release/*.py,tools/release/wave.tsv,tools/sign/*.py,vendors/*/modules/lumen-fwcopy/src
-airplay-native	test	program:c++	-	apps/airplay/test/native/run.sh
-airplay-notice	test	git	-	apps/airplay/test/notice_test.sh
-airplay-ntp	test	program:cc,program:patch,file:apps/third_party/UxPlay/lib/raop_ntp.c,file:apps/third_party/libplist/include	apps/third_party/UxPlay,apps/third_party/libplist	apps/airplay/test/native/ntp.sh
 devices-blobs-reader-mutate	mutants	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_reader_mutate.py
 devices-blobs-trial	simulation	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_trial_test.sh
 devices-devices	test	-	@models	tools/devices/test/devices_test.sh
@@ -35,7 +32,6 @@ gmsprops-mutate	mutants	program:cc,program:python3	devices/_image/gmsprops	linea
 image-play6-gapps	test	-	devices/g0058/image,release/ota/test/stubs	vendors/xgimi/image/test/play6_gapps_test.sh
 kernel-lumen-port	test	program:cc	platform/kernel/lumen_port	vendors/xgimi/kernel/lumen_port/test/run.sh
 kernel-lumen-port-mutate	mutants	program:cc	platform/kernel/lumen_port	vendors/xgimi/kernel/lumen_port/test/mutate.sh
-lineage-patches-wifi	test	network,program:curl,program:patch	lineage/manifests	lineage/patches/wifi/test/run.sh
 live-installer	simulation	program:fsck.erofs	@models,apps/core/lumen-download/src,apps/core/lumen-icons/src,apps/core/lumen-privacy/src,apps/core/lumen-snapshot/src,apps/core/lumen-system/src,release/ota,tools/devices,tools/lumen/nogms_remove.txt,tools/sign/third_party,vendors/xgimi/modules/lumen-fwcopy/src	vendors/xgimi/apps/live-installer/test/readers.sh
 lumen-port-gate	test	kernel,file:vendors/xgimi/modules/lumen-hdr-mt9681/assets/lumen_kmod/lumen_hdr_k192.ko,tool:kt	tools/kt/kt,vendors	platform/kernel/lumen_port/test/gate.sh
 lumen-report-logkeep	test	program:gawk	-	apps/core/lumen-report/test/logkeep_test.sh

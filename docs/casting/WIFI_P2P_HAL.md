@@ -32,7 +32,7 @@ draft, a hash that could not be read) gets the V2 calls `connect`, `find`, `conf
 answers "unimplemented" is switched off for the life of the interface and the V2 call is made, the interface is kept.
 V1/V2 supplicants and frozen V3 ones get exactly the calls they got before.
 
-Tests: `sh lineage/patches/wifi/test/run.sh` (the patch applies to the pinned source, and the class out of it passes 63 checks).
+Tests: `WifiPatchTest` of `build-logic` takes the class out of the patch. That the patch applies to the pinned source is asked by every build of a base (`basePatches`).
 
 ## Build and delivery
 

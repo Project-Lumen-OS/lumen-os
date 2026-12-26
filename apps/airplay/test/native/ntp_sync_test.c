@@ -7,8 +7,7 @@
  * and picture at their arrival time instead, so Wi-Fi jitter reaches the output (lumen-0012
  * report on the RS30 Pro Flagship 2026-12-07: 18-36 % of the sound skipped with no packet lost).
  *
- * test/native/run.sh compiles it with UxPlay/lib (patched copy) when the sources are present
- * (apps/third_party is not in git: a runner without them prints SKIP).
+ * NativeServerTest compiles it with a patched copy of UxPlay/lib, where the submodules are there.
  *
  * Copyright (C) 2026 Lumen OS project
  * SPDX-License-Identifier: GPL-3.0-or-later
