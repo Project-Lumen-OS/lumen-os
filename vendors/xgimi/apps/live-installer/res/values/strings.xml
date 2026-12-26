@@ -63,6 +63,9 @@
     <string name="chk_leftover">An earlier XGIMI update left its own working files in the projector\'s memory. Lumen OS normally clears them by itself during the install, but on this projector something about them is unusual, so Lumen OS leaves them alone. Restoring the XGIMI system with the recovery USB stick removes them. Right after that, start Lumen OS Live again and install Lumen OS. How to make the stick is in the guide on the project page.</string>
     <string name="chk_super">The projector\'s memory is laid out in a way Lumen OS does not know yet. Nothing was changed. Send a problem report right now, so we can see how it is laid out: All settings, General, Send a problem report.</string>
     <string name="chk_super_room">Lumen OS does not fit into the free part of the projector\'s memory. Something else takes the place. Nothing was changed. Send a problem report right now, so we can see what takes it: All settings, General, Send a problem report.</string>
+    <string name="chk_need">It needs %1$s MB, and %2$s MB are free.</string>
+    <string name="chk_super_google">Without Google services there is enough space. Go back and turn them off.</string>
+    <string name="chk_data">Lumen OS Live has too little free space for the installation. Remove apps or files that you added here, then try again.</string>
     <string name="chk_stock">The XGIMI system was not found where it should be.</string>
     <string name="chk_source">The running Lumen OS could not be read.</string>
     <string name="chk_slots">The projector\'s own firmware is not the same in both places. Lumen OS does not touch it.</string>

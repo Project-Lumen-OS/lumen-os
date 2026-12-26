@@ -492,6 +492,14 @@ public final class Lp {
         return plan;
     }
 
+    /** The free space of super that a plan of this kind may use at most: the old table of its slot counted as free, as {@link #planInactive} does in the end. */
+    static long freeFor(byte[] head, Spec spec) throws LpException {
+        Geometry g = geometry(head);
+        int src = slotIndex(spec.sourceSuffix), dst = slotIndex(spec.targetSuffix);
+        BlockDevice bd = readSlot(head, src, false).bdevs.get(0);
+        return freeBytes(busy(head, g, src, spec.staleCow, dst, spec.staleOld, true), bd, Math.max(bd.alignment, g.blockSize) / SECTOR);
+    }
+
     /** place spec's fresh partitions first-fit into the gaps of taken (each one aligned extent), into plan.placed */
     private static void place(Plan plan, Spec spec, List<Range> busy, BlockDevice bd, Geometry g, long align, long end) throws LpException {
         List<Range> taken = new ArrayList<>(busy);

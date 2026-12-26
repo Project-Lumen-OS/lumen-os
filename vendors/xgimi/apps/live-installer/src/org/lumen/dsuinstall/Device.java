@@ -108,6 +108,9 @@ public interface Device {
     /** A private work directory on the DSU's own /data (lost with the wipe; nothing there must survive). */
     String workDir();
 
+    /** The bytes that are free on the file system of {@link #workDir}, which is the /data of the trial. */
+    long workFree();
+
     /** gsi_tool &lt;args&gt;: rc and output */
     Result gsiTool(String... args);
 

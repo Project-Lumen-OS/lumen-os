@@ -209,6 +209,8 @@ public final class AndroidDevice implements Device {
 
     @Override public String workDir() { return work; }
 
+    @Override public long workFree() { return new File(work).getUsableSpace(); }
+
     @Override public File file(String path) { return new File(path); }
 
     @Override public Result gsiTool(String... args) {

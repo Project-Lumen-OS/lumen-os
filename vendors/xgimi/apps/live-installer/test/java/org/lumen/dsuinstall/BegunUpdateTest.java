@@ -80,6 +80,7 @@ final class BegunUpdateTest {
         assertThat(CheckText.failKey("super", why)).isEqualTo("chk_super_room");
         sp.staleOld.addAll(Arrays.asList("system_b-cow", "vendor_b-cow"));
         Lp.Plan p = Lp.planInactive(head, sp);
+        assertThat(Lp.freeFor(head, sp)).isEqualTo(p.freeBytesBefore);
         assertThat(p.freeBytesKept).isEqualTo(0);
         assertThat(p.freeBytesBefore / 1000000).isEqualTo(1329);
         Updates.noCowIn(p.table);

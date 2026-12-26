@@ -221,7 +221,7 @@ public class InstallActivity extends Activity {
                 if (download != this) return;
                 download = null;
                 if (r == null) startCheck();
-                else downloadFailed(Fetch.BAD.equals(r), r);
+                else downloadFailed(r);
             });
         }
 
@@ -239,9 +239,10 @@ public class InstallActivity extends Activity {
         @Override public boolean cancelled() { return cancelled; }
     }
 
-    void downloadFailed(boolean damaged, String why) {
+    void downloadFailed(String why) {
         screen("dlfailed", R.string.dl_title);
-        page.body(getString(damaged ? R.string.dl_bad : R.string.dl_failed));
+        page.body(getString(Fetch.BAD.equals(why) ? R.string.dl_bad : why.startsWith(Fetch.SPACE) ? R.string.chk_data : R.string.dl_failed));
+        room(why);
         saveForHelp("download", why);
         page.buttons(page.button(R.string.btn_retry, true, v -> showDownload()), page.button(R.string.btn_back, false, v -> showIntro()));
     }
@@ -267,6 +268,7 @@ public class InstallActivity extends Activity {
         planId = SystemProperties.get(P + "plan", "");
         boolean live = "1".equals(SystemProperties.get(P + "live", ""));
         String[] rep = report();
+        boolean back = false;   // to the switch of the Google services, when they are what does not fit
         if (ready) {
             page.body(getString(R.string.ready_body));
             String g = SystemProperties.get(Google.PLAN_PROP, "");
@@ -282,7 +284,13 @@ public class InstallActivity extends Activity {
             page.body(getString(R.string.blocked_body));
             for (String line : rep) {
                 String[] f = CheckText.parse(line);
-                if (f != null && "2".equals(f[0])) page.body(reason(f[1], f[2]));
+                if (f == null || !"2".equals(f[0])) continue;
+                page.body(reason(f[1], f[2]));
+                room(f[2]);
+                if (f[2].contains(CheckText.WITHOUT_GOOGLE)) {
+                    page.body(getString(R.string.chk_super_google));
+                    back = true;
+                }
             }
             String gate = SystemProperties.get(P + "gate", "");
             if ("refuse".equals(gate)) page.body(gateText());
@@ -291,7 +299,14 @@ public class InstallActivity extends Activity {
         page.details(plainDetails(rep));
         if (ready && live && planId.length() == 64)
             page.buttons(page.button(R.string.btn_install, false, v -> confirm()), page.button(R.string.btn_cancel, true, v -> finish()));
+        else if (back) page.buttons(page.button(R.string.btn_back, true, v -> showIntro()), page.button(R.string.btn_close, false, v -> finish()));
         else page.buttons(page.button(R.string.btn_close, true, v -> finish()));
+    }
+
+    /** How much is needed and how much is free, when a refusal says it. */
+    private void room(String text) {
+        String[] room = CheckText.room(text);
+        if (room != null) page.body(getString(R.string.chk_need, room[0], room[1]));
     }
 
     /** One refusal of the check in plain words (CheckText.failKey: chk_<id>, the Google ones by their cause). */

@@ -47,6 +47,9 @@
     <string name="chk_leftover">以前の XGIMI アップデートの作業ファイルがプロジェクターのメモリに残っています。通常は Lumen OS がインストール中に自動で片付けますが、このプロジェクターでは普段と違う点があるため、Lumen OS は触れません。復元用 USB メモリで XGIMI システムを復元すると削除されます。その直後に Lumen OS Live をもう一度起動し、Lumen OS をインストールしてください。USB メモリの作り方はプロジェクトページのガイドにあります。</string>
     <string name="chk_super">プロジェクターのメモリが、Lumen OS のまだ知らない構成になっています。何も変更されていません。構成を確認できるよう、すぐに問題レポートを送信してください：すべての設定、全般、問題レポートを送信。</string>
     <string name="chk_super_room">プロジェクターのメモリの空き部分に Lumen OS が入りません。別のものが場所を使っています。何も変更されていません。何が使っているか確認できるよう、すぐに問題レポートを送信してください：すべての設定、全般、問題レポートを送信。</string>
+    <string name="chk_need">必要な容量は %1$s MB、空きは %2$s MB です。</string>
+    <string name="chk_super_google">Google サービスなしなら容量は足ります。前の画面に戻ってオフにしてください。</string>
+    <string name="chk_data">Lumen OS Live の空き容量がインストールには足りません。ここで追加したアプリやファイルを削除して、もう一度お試しください。</string>
     <string name="chk_stock">XGIMI システムがあるべき場所に見つかりませんでした。</string>
     <string name="chk_source">動作中の Lumen OS を読み取れませんでした。</string>
     <string name="chk_slots">プロジェクター自身のファームウェアが 2 か所で一致していません。Lumen OS は触れません。</string>

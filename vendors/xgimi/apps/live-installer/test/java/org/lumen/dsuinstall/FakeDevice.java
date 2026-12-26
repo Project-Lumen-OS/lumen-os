@@ -310,6 +310,10 @@ final class FakeDevice implements Device {
         return w.getPath();
     }
 
+    long workFree = 7L << 30;
+
+    @Override public long workFree() { return workFree; }
+
     @Override public Result gsiTool(String... args) {
         gsiCalls.add(String.join(" ", args));
         if (throwOnGsiWipe && args.length > 0 && "wipe".equals(args[0])) throw new IllegalStateException("gsi_tool wipe crashed");

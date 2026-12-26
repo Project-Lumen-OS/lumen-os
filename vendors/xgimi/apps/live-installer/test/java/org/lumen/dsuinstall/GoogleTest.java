@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.dsuinstall;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 import static org.lumen.dsuinstall.GoogleKit.*;
 import static org.lumen.dsuinstall.Installs.checkOk;
@@ -109,6 +110,46 @@ final class GoogleTest {
         assertWithMessage("zip sha256").that(o.zip.sha256).isEqualTo("b8d81621106d045cb85bb7e540cb9a09eacd883fa5f1b24a67e7181d687a9623");
         assertWithMessage("official URL " + o.zip.url).that(o.zip.url.startsWith("https://github.com/MindTheGapps/")).isTrue();
         assertWithMessage("files").that(o.zip.files.size() > 10).isTrue();
+    }
+
+    // ------------------------------------------------------------------------------- the space they take
+    /** they are what does not fit: said, with the numbers, for without them the same install goes */
+    @Test
+    void theInstallFitsWithoutThem() throws Exception {
+        Scenario s = hb();
+        kit(s, true);
+        s.d.props.put(Google.PROP, "on");
+        Plan p = plan(s);
+        assertWithMessage("plan: " + p.checks).that(failing(p)).isNull();
+        // the spare table takes what is behind the system and the files of the stock
+        Lp.Placement last = p.lp.placed.get(Google.PART + "_b");
+        Lp.Geometry g = Lp.geometry(s.head);
+        Lp.Metadata spare = Lp.readSlot(s.head, 2, false);
+        spare.parts.add(Scenario.part("lumen_test_fill", "default", last.startSector, spare.bdevs.get(0).size / 512 - last.startSector));
+        Updates.writeSlot(s.head, g, 2, spare, true, true);
+        try (java.io.RandomAccessFile r = new java.io.RandomAccessFile(s.d.f(s.d.byName("super")), "rw")) { r.write(s.head); }
+        refused(s, "super", CheckText.WITHOUT_GOOGLE);
+        s.d.props.put(Google.PROP, "off");
+        assertThat(failing(plan(s))).isNull();
+    }
+
+    /** the add-on and the copies of what is overwritten lie in the /data of the trial, which the user can fill */
+    @Test
+    void theSpaceOfTheTrialIsAskedForBeforeTheInstall() throws Exception {
+        Scenario s = hb();
+        kit(s, true);
+        s.d.props.put(Google.PROP, "on");
+        s.d.workFree = 64L << 20;
+        refused(s, "data", "too little space in ");
+        assertThat(new File(s.d.workDir(), "gapps.img").exists()).isFalse();
+        s.d.workFree = 7L << 30;
+        assertThat(failing(plan(s))).isNull();
+        File image = new File(s.d.workDir(), "gapps.img");
+        assertThat(image.exists()).isTrue();
+        // no longer wanted: its space is free again
+        s.d.props.put(Google.PROP, "off");
+        assertThat(failing(plan(s))).isNull();
+        assertThat(image.exists()).isFalse();
     }
 
     // ------------------------------------------------------------------------------- updates follow the choice

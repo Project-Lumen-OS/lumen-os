@@ -58,7 +58,7 @@ final class Planner {
 
     private boolean steps() throws IOException {
         return projector() && trial() && bootRecord() && stockUpdate() && runningTable() && leftovers() && runningImage() && google()
-                && room() && xgimiSet() && vbmeta() && codecs() && services() && addOn();
+                && room() && xgimiSet() && vbmeta() && codecs() && services() && workRoom() && addOn();
     }
 
     private void add(String id, int level, String text) { p.checks.add(new Check(id, level, text)); }
@@ -320,11 +320,49 @@ final class Planner {
                     + (gappsBytes > 0 ? " + Google services " + Bin.mib(gappsBytes) + " MiB" : "")
                     + (staleCow.isEmpty() ? "" : ", the space of " + String.join(", ", staleCow) + " counted as free")
                     + (staleOld.isEmpty() ? "" : (staleCow.isEmpty() ? ", the space" : " and") + " of slot " + p.t.substring(1) + "'s old " + String.join(", ", staleOld)
-                            + (staleCow.isEmpty() ? " counted as free" : "")) + oldTaken);
+                            + (staleCow.isEmpty() ? " counted as free" : "")) + oldTaken + shortOf(spec));
             return false;
         }
         return true;
     }
+
+    /** For the user: how much is missing, and whether the choice of Google services is what does not fit. "" when the space is there and only in pieces. */
+    private String shortOf(Lp.Spec spec) {
+        long need = 0;
+        for (long bytes : spec.fresh.values()) need += bytes;
+        String said = "";
+        try {
+            long free = Lp.freeFor(p.head, spec);
+            if (free < need) said = CheckText.needs(need, free);
+            if (spec.fresh.remove(Google.PART) == null) return said;
+            Lp.planInactive(p.head, spec);
+            return said + CheckText.WITHOUT_GOOGLE;
+        } catch (Lp.LpException e) {
+            return said;
+        }
+    }
+
+    /**
+     * The install keeps the add-on image and a copy of what it overwrites in the /data of the trial, which has 8 GB of its own and is the user's
+     * as well. A line only when that is too little: asked here, for a disk that fills up later stops an install that has begun. What an
+     * earlier try left is written over, so its space counts, and an add-on that nobody wants any more goes at once.
+     */
+    private boolean workRoom() throws IOException {
+        File work = new File(d.workDir()), image = new File(work, ADDON_IMAGE), backup = new File(work, "backup");
+        if (p.gappsLayout == null) image.delete();
+        long need = WORK_MARGIN + d.size(d.byName(Profile.VBMETA + p.t)) + p.head.length, there = d.workFree() + image.length();
+        if (p.gappsLayout != null && !probe) need += p.gappsLayout.bytes();
+        for (String c : p.copy) need += d.size(d.byName(c + p.t));
+        File[] old = backup.listFiles();
+        if (old != null) for (File f : old) there += f.length();
+        if (there >= need) return true;
+        add("data", Check.FAIL, "too little space in " + work + " for what the install keeps there" + CheckText.needs(need, there));
+        return false;
+    }
+
+    private static final String ADDON_IMAGE = "gapps.img";
+    /** for the files of a stock APEX, the report and the logs */
+    private static final long WORK_MARGIN = 64 << 20;
 
     /**
      * the XGIMI set (vendors/xgimi/modules/lumen-fwcopy): what XGIMI's own update writes into the other slot, compared in
@@ -496,7 +534,7 @@ final class Planner {
             File zf = d.file(Google.zipPath(z));
             String bad = Google.checkZip(zf, z);
             if (bad != null) { add("google", Check.FAIL, bad); return false; }
-            File img = new File(d.workDir(), "gapps.img");
+            File img = new File(d.workDir(), ADDON_IMAGE);
             try (ZipFile zip = new ZipFile(zf)) {
                 p.gappsSha = Erofs.build(p.gappsLayout, member -> {
                     ZipEntry e = zip.getEntry(member);
