@@ -1303,11 +1303,6 @@ def strict(c, v=1, ours=False):
                  code + " app update")
 
 
-def openssl(*a):
-    r = subprocess.run(["openssl"] + list(a), capture_output=True)
-    return r.returncode, r.stdout + r.stderr
-
-
 def arg(args, k, default=None):
     return args[args.index(k) + 1] if k in args else default
 
