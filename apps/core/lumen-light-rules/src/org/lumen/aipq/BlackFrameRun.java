@@ -79,8 +79,10 @@ public final class BlackFrameRun {
 
     /** Every this many ms of a session one line with its frame rate and counts (the real rate per model). */
     static final long STATS_MS = 30_000;
-    /** The longest wait for the light lock; past it the light comes back without the lock (a hung vendor call). */
-    static final long LOCK_MS = 2_000;
+    /** The longest wait for the light lock; past it the light comes back without the lock (a hung vendor call). A test sets its own. */
+    long lockMs = 2_000;
+    /** The longest wait of a start for the end of the session before it. */
+    long endMs = 3_000;
 
     private final BlackFrame rule;
     private final BlackFrame.Tuning t;
@@ -147,7 +149,7 @@ public final class BlackFrameRun {
     }
 
     /**
-     * The app's crash handler: a light this option has off comes back first (the lock waits at most {@link #LOCK_MS}),
+     * The app's crash handler: a light this option has off comes back first (the lock waits at most {@link #lockMs}),
      * then {@code next} (the system's handler, which ends the process).
      */
     public Thread.UncaughtExceptionHandler onCrash(Thread.UncaughtExceptionHandler next) {
@@ -167,7 +169,7 @@ public final class BlackFrameRun {
         Thread old = ending;
         if (old != null) {
             try {
-                old.join(3000);                       // the last session gives its light back and closes first
+                old.join(endMs);                      // the last session gives its light back and closes first
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
             }
@@ -192,7 +194,7 @@ public final class BlackFrameRun {
             if (thread != null) {
                 relightOnExit = relight;
                 thread.interrupt();
-                if (watcher != null) watcher.interrupt();
+                watcher.interrupt();
                 ending = thread;
                 thread = null;
                 watcher = null;
@@ -375,7 +377,7 @@ public final class BlackFrameRun {
             return;
         }
         int n = t.steps(t.fadeInMs);
-        if (fadeStep + 1 < n && fadeLow > 0 && fadeStep(rise(fadeStep + 1, n))) return;
+        if (fadeStep + 1 < n && fadeStep(rise(fadeStep + 1, n))) return;
         giveBackDim();
     }
 
@@ -441,27 +443,24 @@ public final class BlackFrameRun {
     }
 
     /**
-     * The light lock, at most {@link #LOCK_MS}; false = not taken (the light still comes back, without it). A stop
+     * The light lock, at most {@link #lockMs}; false = not taken (the light still comes back, without it). A stop
      * interrupts the session's thread: that interrupt is no reason to go without the lock, so it is put aside for the
      * wait and set again after it (else every stop logged the lock as held and switched without it).
      */
     private boolean lock() {
-        boolean interrupted = false;
-        try {
-            long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(LOCK_MS);
-            while (true) {
-                try {
-                    if (lightLock.tryLock(Math.max(0, until - System.nanoTime()), TimeUnit.NANOSECONDS)) return true;
-                    break;
-                } catch (InterruptedException e) {
-                    interrupted = true;                     // the flag is cleared now: wait again for the rest
-                }
+        long until = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(lockMs);
+        boolean asked = false, locked = false, interrupted = false;
+        while (!asked) {
+            try {
+                locked = lightLock.tryLock(until - System.nanoTime(), TimeUnit.NANOSECONDS);
+                asked = true;
+            } catch (InterruptedException e) {
+                interrupted = true;                         // the flag is cleared now: wait again for the rest
             }
-        } finally {
-            if (interrupted) Thread.currentThread().interrupt();
         }
-        log.log("black frame: the light lock is held past " + LOCK_MS + " ms, going on without it");
-        return false;
+        if (interrupted) Thread.currentThread().interrupt();
+        if (!locked) log.log("black frame: the light lock is held past " + lockMs + " ms, going on without it");
+        return locked;
     }
 
     /** The session ends: the light back ({@code relight}) or left marked for the wake, the frame source closed. */

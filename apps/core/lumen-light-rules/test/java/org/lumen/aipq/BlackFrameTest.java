@@ -182,6 +182,8 @@ final class BlackFrameTest {
         assertThat(wrong).isEmpty();
         assertThat(level(file("level mine 20 80 100", "preset mine").level)).isEqualTo("mine 20 80 100");
         assertThat(level(file("level strict 1 1 0", "preset strict").level)).isEqualTo("strict 1 1 0");
+        assertThat(level(file("level least 0 0 0", "preset least").level)).isEqualTo("least 0 0 0");
+        assertThat(level(file("level most 64 254 20000", "preset most").level)).isEqualTo("most 64 254 20000");
         assertThat(wrong).isEmpty();
     }
 

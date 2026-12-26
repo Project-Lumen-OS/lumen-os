@@ -101,6 +101,51 @@ final class DynamicLightTest {
         assertThat(f.locked()).isLessThan(start);
     }
 
+    /** Scenes that look alike, with the light that a strength of one level gives them. */
+    private static void levels(DynamicLight r, int... permille) {
+        for (int level : permille) {
+            r.preset(new DynamicLight.Preset("one", level, 450, 100, 0));
+            r.frame(scene(0), 0);
+        }
+    }
+
+    /** The light stays while a scene wants no more than 20 % more or less, and 10 is added to both, so that this holds in the dark too. */
+    @Test
+    void aSmallChangeInTheDarkIsNone() {
+        DynamicLight r = rule(DEEP);
+        levels(r, 0, 1, 1, 1, 1, 1);
+        assertThat(r.locked()).isEqualTo(0);
+        levels(r, 5, 5, 5, 5, 5);
+        assertThat(r.locked()).isEqualTo(5);
+        r = new DynamicLight(DynamicLight.Tuning.parse(List.of("lock_band 70"), null), DEEP);
+        levels(r, 190, 204, 204, 204, 204, 204);                                   // 214 is 200 and 7 %: just within
+        assertThat(r.locked()).isEqualTo(190);
+        levels(r, 205, 205, 205, 205, 205);
+        assertThat(r.locked()).isEqualTo(205);
+    }
+
+    /** The middle one of the last frames counts, whenever the odd one came. */
+    @Test
+    void oneOddFrameIsNotFollowed() {
+        DynamicLight r = rule(DEEP);
+        for (int level : new int[] {500, 100, 500, 500, 100, 500, 500}) {
+            levels(r, level);
+            assertThat(r.locked()).isEqualTo(500);
+        }
+    }
+
+    /** So far apart as the file says is a cut already. */
+    @Test
+    void theDistanceOfACut() {
+        for (int distance : new int[] {240, 239}) {
+            DynamicLight r = new DynamicLight(DynamicLight.Tuning.parse(List.of("cut_delta 240"), null), DEEP);
+            r.frame(dissolve(500), 0);
+            int before = r.locked();
+            r.frame(dissolve(500 - distance), 100);
+            assertThat(r.locked()).isEqualTo(distance == 240 ? DynamicLight.target(DEEP, dissolve(260)) : before);
+        }
+    }
+
     // ------------------------------------------------------------------ the way there
     /** How much of the way, as the eye sees it, the light has gone 300 ms after the scene has changed. */
     private static double after300ms(int from, int to) {
@@ -146,6 +191,9 @@ final class DynamicLightTest {
             double share = cut == 0 ? 1 : 1 - Math.exp(-100.0 / cut);
             assertThat((double) r.level()).isWithin(1).of(Math.exp(from + (to - from) * share) - 10);
         }
+        DynamicLight same = new DynamicLight(DynamicLight.Tuning.parse(List.of("cut_ms 0"), null), DEEP);
+        same.frame(scene(200), 7);
+        assertThat(same.frame(scene(60), 7)).isEqualTo(DynamicLight.target(DEEP, scene(60)));     // two frames in one millisecond
     }
 
     @Test

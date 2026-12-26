@@ -120,7 +120,8 @@ public final class FrameStats {
     }
 
     /**
-     * One pass over {@code w} x {@code h} little endian RGBA8888 pixels (R in the low byte), {@code pitch} bytes a row.
+     * One pass over {@code w} x {@code h} little endian RGBA8888 pixels (R in the low byte), {@code pitch} bytes a row
+     * (whole pixels, so a multiple of 4).
      *
      * <p>Stats ({@code barLuma} &gt;= 0): a row is a bar when no pixel of it is above {@code barLuma}; bars are counted
      * from the top and the bottom edge only (a dark row inside the picture is picture). The bottom
@@ -137,7 +138,7 @@ public final class FrameStats {
         boolean stats = barLuma >= 0, countLit = black >= 0;
         IntBuffer px = ints(b);
         int[] row = new int[w];
-        int top = 0, bottom = h - 1, sceneBottom = h - 1;
+        int top = 0, bottom = h - 1, sceneBottom = bottom;
         boolean allBars = false;
         if (stats) {
             while (top < h && barRow(px, row, w, top, pitch, barLuma)) top++;
@@ -147,10 +148,9 @@ public final class FrameStats {
             } else {
                 int maxBar = (int) ((long) h * MAX_BAR_PERMILLE / 1000);
                 top = Math.min(top, maxBar);                       // a dark picture under its bars is picture, not bar
-                while (bottom > top && h - 1 - bottom < maxBar && barRow(px, row, w, bottom, pitch, barLuma)) bottom--;
+                while (h - 1 - bottom < maxBar && barRow(px, row, w, bottom, pitch, barLuma)) bottom--;
                 int rows = bottom - top + 1;
                 sceneBottom = bottom - (int) ((long) rows * Math.max(0, Math.min(500, subtitlePermille)) / 1000);
-                if (sceneBottom < top) sceneBottom = top;
             }
         }
         int[] codes = new int[256], brightest = new int[256];
@@ -222,14 +222,10 @@ public final class FrameStats {
         return d.order(ByteOrder.LITTLE_ENDIAN).asIntBuffer();
     }
 
-    /** Row {@code y} into {@code row}: a bulk read when the rows are int aligned, else pixel by pixel. */
+    /** Row {@code y} into {@code row}. */
     private static void load(IntBuffer px, int[] row, int w, int y, int pitch) {
-        if ((pitch & 3) == 0) {
-            px.position(y * (pitch >> 2));
-            px.get(row, 0, w);
-        } else {
-            for (int x = 0; x < w; x++) row[x] = px.get((y * pitch + x * 4) >> 2);
-        }
+        px.position(y * (pitch >> 2));
+        px.get(row, 0, w);
     }
 
     private static int[] emptyBlack(int n) {

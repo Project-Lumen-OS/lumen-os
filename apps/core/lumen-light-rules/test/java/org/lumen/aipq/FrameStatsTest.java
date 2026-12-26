@@ -148,6 +148,14 @@ final class FrameStatsTest {
         assertThat(new FrameStats(0, 0, 0, 0, new int[FrameStats.BINS], 0).bright(5)).isEqualTo(0);
     }
 
+    /** The frame that the tests of the modules use. */
+    @Test
+    void aFlatFrame() {
+        FrameStats white = FrameStats.flat(FrameStats.WHITE_MIN, 10), grey = FrameStats.flat(FrameStats.WHITE_MIN - 1, 10);
+        assertThat(new int[] {white.mean, white.high, white.peak, white.top, white.bottom, white.white, white.area}).asList().containsExactly(250, 250, 250, 0, 9, 1000, 1000).inOrder();
+        assertThat(grey.white).isEqualTo(0);
+    }
+
     // ------------------------------------------------------------------ the count for black frames
     @Test
     void thePointsThatAreNotBlack() {
@@ -158,7 +166,10 @@ final class FrameStatsTest {
         assertThat(FrameStats.lit(f, 20, 10, 80, 5, 50, 3)).isEqualTo(4);
         assertThat(FrameStats.lit(f, 20, 10, 80, 5, 50, 2)).isEqualTo(3);
         assertThat(FrameStats.lit(f, 20, 10, 80, 30, 50, 0)).isEqualTo(0);
+        assertThat(FrameStats.lit(f, 20, 10, 80, 5, 30, 9)).isEqualTo(4);          // 30 may still be noise
         assertThat(FrameStats.lit(f, 20, 10, 80, 5, 29, 9)).isEqualTo(BlackFrame.PICTURE);
+        FrameStats only = FrameStats.scan(f, 20, 10, 80, -1, 0, 5, 50, 4);
+        assertThat(new int[] {only.lit, only.top, only.bottom, only.pixels}).asList().containsExactly(4, 0, 9, 0).inOrder();
         paint(f, 20, 4, 2, 1, 1, grey(200));
         assertThat(FrameStats.lit(f, 20, 10, 80, 5, 50, 3)).isEqualTo(4);          // too many before the picture is seen
         assertThat(FrameStats.lit(f, 20, 10, 80, 5, 50, 4)).isEqualTo(BlackFrame.PICTURE);

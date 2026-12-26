@@ -7,6 +7,8 @@ import static org.lumen.aipq.BlackFrame.PICTURE;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Queue;
+import java.util.concurrent.ConcurrentLinkedQueue;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
 
@@ -22,11 +24,16 @@ final class BlackFrameRunTest {
         final BlackFrame rule;
         /** The next frame: its lit pixels, -1: no frame, -2: the capture breaks. */
         int frame = PICTURE;
-        boolean opens = true, lampBreaks, onBreaks, userOff, owed;
+        boolean opens = true, lampBreaks, onBreaks, userOff, owed, fadeBreaks, dimBreaks, backBreaks, closeBreaks;
         /** The light of the user, -1: it does not fade now. */
         int light = -1;
         boolean dims = true;
         volatile long now;
+        /** The threads of the option, in a test that starts them. */
+        Sleepers threads;
+        /** The time that each capture takes, 0 when there is none left; and what holds up the call that is said behind it. */
+        final Queue<Long> takes = new ConcurrentLinkedQueue<>();
+        volatile CountDownLatch reached, holdsOff, holdsClose;
 
         Room(BlackFrame.Tuning t) {
             rule = new BlackFrame(t);
@@ -43,14 +50,35 @@ final class BlackFrameRunTest {
 
         @Override public int next() {
             if (frame == -2) throw new IllegalStateException("process died");
+            Long ms = takes.poll();
+            if (ms != null) now += ms;
             return frame;
         }
 
-        @Override public void close() { heard.add("close"); }
+        @Override public void close() {
+            hang(holdsClose);
+            heard.add("close");
+            if (closeBreaks) throw new IllegalStateException("process died");
+        }
 
         @Override public void off() {
             heard.add("off");
+            hang(holdsOff);
             if (lampBreaks) throw new IllegalStateException("vendor");
+        }
+
+        /** A call of the vendor that does not come back before the test says so, and hears no interrupt. */
+        private void hang(CountDownLatch until) {
+            if (until == null) return;
+            reached.countDown();
+            while (true) {
+                try {
+                    until.await();
+                    return;
+                } catch (InterruptedException e) {
+                    // it does not care
+                }
+            }
         }
 
         @Override public void on() {
@@ -59,14 +87,21 @@ final class BlackFrameRunTest {
         }
 
         @Override public boolean userOff() { return userOff; }
-        @Override public int fadeFrom() { return light; }
+        @Override public int fadeFrom() {
+            if (fadeBreaks) throw new IllegalStateException("vendor");
+            return light;
+        }
 
         @Override public boolean dim(int permille) {
+            if (dimBreaks) throw new IllegalStateException("vendor");
             heard.add((dims ? "dim " : "no dim ") + permille);
             return dims;
         }
 
-        @Override public void back() { heard.add("back"); }
+        @Override public void back() {
+            heard.add("back");
+            if (backBreaks) throw new IllegalStateException("vendor");
+        }
         @Override public boolean owed() { return owed; }
 
         @Override public void owe(boolean off) {
@@ -75,7 +110,7 @@ final class BlackFrameRunTest {
         }
 
         @Override public long now() { return now; }
-        @Override public void sleep(long ms) { now += ms; }
+        @Override public void sleep(long ms) throws InterruptedException { threads.sleep(ms); }
         @Override public void log(String line) { log.add(line); }
 
         /** So many frames with these lit pixels. */
@@ -104,6 +139,12 @@ final class BlackFrameRunTest {
             assertThat(heard).containsExactlyElementsIn(what).inOrder();
             heard.clear();
         }
+
+        /** The lines of a problem report since the last time. */
+        void says(String... lines) {
+            assertThat(log).containsExactlyElementsIn(lines).inOrder();
+            log.clear();
+        }
     }
 
     private final Room r = new Room();
@@ -126,6 +167,7 @@ final class BlackFrameRunTest {
         r.hears("on", "paid");
         r.shows(223, 9);
         r.hears();
+        r.says();                                                                  // a film needs no lines
     }
 
     @Test
@@ -147,6 +189,8 @@ final class BlackFrameRunTest {
         r.hears();
         assertThat(r.shows(-2, 1)).isEqualTo(2000);
         r.hears("on", "paid", "close");
+        r.says("black frame: capture: java.lang.IllegalStateException: process died", "black frame: 5 failed captures, the light back, again in 2000 ms",
+                "black frame: light on (session end)");
         r.shows(0, 4);
         r.hears("open");                                                           // black, but no picture yet
         r.shows(-1, 4);
@@ -161,6 +205,7 @@ final class BlackFrameRunTest {
         r.shows(PICTURE, 1);
         r.shows(0, 9);
         r.hears("open", "owed", "off", "on", "paid");
+        r.says("black frame: light off: java.lang.IllegalStateException: vendor", "black frame: light on (light off failed)");
     }
 
     @Test
@@ -169,6 +214,7 @@ final class BlackFrameRunTest {
         r.onBreaks = true;
         r.shows(PICTURE, 1);
         r.hears();
+        r.says("black frame: light on (picture): java.lang.IllegalStateException: vendor");
         assertThat(r.owed).isTrue();
         r.onBreaks = false;
         r.now += 1501;
@@ -313,11 +359,12 @@ final class BlackFrameRunTest {
 
     @Test
     void aReportHasALineForEachHalfMinute() {
+        r.now = 100_000;
         r.dark();
-        r.at(29_999, 0);
+        r.at(129_999, 0);
         assertThat(r.log).isEmpty();
-        r.at(30_000, PICTURE);
-        r.at(60_000, 0);
+        r.at(130_000, PICTURE);
+        r.at(160_000, 0);
         assertThat(r.log).containsExactly("black frame: 6 frames in 30000 ms, black 4, light off 1", "black frame: 1 frames in 30000 ms, black 1, light off 0").inOrder();
     }
 
@@ -452,7 +499,208 @@ final class BlackFrameRunTest {
         r.hears("back");
     }
 
+    /** The capture hangs before the light is off: it was never switched, so only the dim goes. */
+    @Test
+    void aCaptureThatHangsInAFadeGivesTheLightBack() {
+        fading();
+        r.now += 1501;
+        assertThat(r.run.watch()).isEqualTo(1500);
+        r.hears("back");
+        r.says("black frame: no frame for 1501 ms, the light back", "black frame: light on (watchdog)");
+    }
+
+    /** The lowest light has no half: 0 is a level that is held as any other one. */
+    @Test
+    void aLightNearlyOutFadesToo() {
+        r.light = 1;
+        for (long t : new long[] {0, 16, 32, 48}) r.at(t, t == 0 ? PICTURE : 0);
+        r.at(64, PICTURE);
+        r.hears("open", "dim 0", "back");
+        r.light = 2;
+        for (long t : new long[] {80, 96, 112, 212, 312, 412}) r.at(t, 0);
+        r.hears("dim 1", "dim 0", "dim 0", "owed", "off");
+    }
+
+    @Test
+    void aFadeThatFailsIsASwitch() {
+        r.light = 1000;
+        r.fadeBreaks = true;
+        r.dark();
+        r.shows(PICTURE, 1);
+        r.fadeBreaks = false;
+        r.dimBreaks = true;
+        r.shows(0, 3);
+        r.shows(PICTURE, 1);
+        r.hears("on", "paid", "owed", "off", "on", "paid");
+        r.dimBreaks = false;
+        r.backBreaks = true;
+        r.shows(0, 3);
+        r.run.release("source change");
+        r.hears("dim 500", "back");
+        r.says("black frame: fade: java.lang.IllegalStateException: vendor", "black frame: fade step: java.lang.IllegalStateException: vendor",
+                "black frame: light on (source change)", "black frame: light back: java.lang.IllegalStateException: vendor");
+    }
+
+    /** A family that says nothing about a fade has none, and one that only names its light is switched. */
+    @Test
+    void aFamilyWithoutAFade() throws Exception {
+        BlackFrameRun.Light plain = new BlackFrameRun.Light() {
+            @Override public void off() {}
+            @Override public void on() {}
+            @Override public boolean userOff() { return false; }
+        };
+        assertThat(plain.fadeFrom()).isLessThan(0);
+        assertThat(plain.dim(500)).isFalse();
+        plain.back();
+    }
+
+    @Test
+    void aCaptureThatBreaksAtItsEndIsOver() {
+        r.shows(PICTURE, 1);
+        r.closeBreaks = true;
+        r.shows(-1, 5);
+        r.hears("open", "close");
+        assertThat(r.log).contains("black frame: close: java.lang.IllegalStateException: process died");
+        r.shows(PICTURE, 1);
+        r.hears("open");
+    }
+
+    // ------------------------------------------------------------------ two threads at the light
+    /** Whoever has switched the light lets go of it. */
+    @Test
+    void theNextOneFindsTheLightFree() throws Exception {
+        r.run.lockMs = 1;
+        r.dark();
+        Sleepers.elsewhere(() -> r.run.release("source change"));
+        r.run.release("source change");
+        Sleepers.elsewhere(() -> r.run.restore(true));
+        r.run.restore(true);
+        Sleepers.elsewhere(() -> r.shows(PICTURE, 1));
+        r.hears("on", "paid", "on", "on");
+        r.says("black frame: light on (source change)", "black frame: light on (boot)", "black frame: light on (boot)");
+    }
+
+    /** The light goes off in a call that hangs: the one that brings it back waits for it, also when it is interrupted, but not for ever. */
+    @Test
+    void aCallThatHangsKeepsTheLightForAWhile() throws Exception {
+        for (long patience : new long[] {600_000, 1}) {
+            Room room = new Room();
+            room.run.lockMs = patience;
+            room.reached = new CountDownLatch(1);
+            room.holdsOff = new CountDownLatch(1);
+            room.shows(PICTURE, 1);
+            Thread film = new Thread(() -> room.shows(0, 3));
+            film.start();
+            assertThat(room.reached.await(60, TimeUnit.SECONDS)).isTrue();
+            boolean[] stillMarked = new boolean[1];
+            Thread user = new Thread(() -> {
+                room.run.release("option off");
+                stillMarked[0] = Thread.currentThread().isInterrupted();
+            });
+            List<Throwable> failed = Collections.synchronizedList(new ArrayList<>());
+            user.setUncaughtExceptionHandler((t, e) -> failed.add(e));
+            user.start();
+            if (patience > 1) {
+                assertThat(Sleepers.waits(user)).isTrue();
+                user.interrupt();
+                Thread.sleep(1);
+                assertThat(Sleepers.waits(user)).isTrue();
+                room.hears("open", "owed", "off");
+                room.holdsOff.countDown();
+                Sleepers.ended(user);
+                assertThat(stillMarked[0]).isTrue();
+                room.hears("on", "paid");
+                room.says("black frame: light on (option off)");
+            } else {
+                Sleepers.ended(user);
+                room.hears("open", "owed", "off", "on", "paid");
+                String held = "black frame: the light lock is held past 1 ms, going on without it";
+                room.says(held, held, "black frame: light on (option off)");
+                room.holdsOff.countDown();
+            }
+            Sleepers.ended(film);
+            assertThat(failed).isEmpty();
+        }
+    }
+
     // ------------------------------------------------------------------ on its own threads
+    private static final String CAPTURE = "lumen-black-frame", WATCH = "lumen-black-frame-watch";
+
+    /** A capture for each 16 ms, however long it takes, and a look at the light when a second and a half without one could be over. */
+    @Test
+    void itsThreadsSleepBetweenTheFrames() throws Exception {
+        Sleepers s = r.threads = new Sleepers();
+        r.now = 5_000;
+        r.run.start();
+        assertThat(s.sleepOf(CAPTURE)).isEqualTo(16);
+        assertThat(s.sleepOf(WATCH)).isEqualTo(1501);
+        r.takes.add(6L);
+        assertThat(s.next(CAPTURE)).isEqualTo(10);
+        r.takes.addAll(List.of(16L, 40L, 1L));                                     // two that leave no time to sleep
+        assertThat(s.next(CAPTURE)).isEqualTo(15);
+        r.frame = 0;
+        for (int i = 0; i < 3; i++) assertThat(s.next(CAPTURE)).isEqualTo(16);
+        r.hears("open", "owed", "off");
+        r.now += 1501;                                                             // the next frame does not come
+        assertThat(s.next(WATCH)).isEqualTo(1500);
+        r.hears("on", "paid");
+        r.run.stop(true);
+        Sleepers.ended(s.thread(CAPTURE));
+        Sleepers.ended(s.thread(WATCH));
+        r.hears("close");
+        r.says("black frame: start, level video_black (black 16, noise 222 px up to 64), frames 3, 640x360 at point 9, watchdog 1500 ms",
+                "black frame: no frame for 1501 ms, the light back", "black frame: light on (watchdog)", "black frame: stop");
+    }
+
+    /** The option off and on again: the session before gives its light back and closes first, and no step of it counts any more. */
+    @Test
+    void aNewSessionWaitsForTheEndOfTheLastOne() throws Exception {
+        Sleepers s = r.threads = new Sleepers();
+        r.run.endMs = 600_000;
+        r.run.start();
+        s.sleepOf(CAPTURE);
+        int first = r.run.session();
+        Thread old = s.thread(CAPTURE);
+        r.reached = new CountDownLatch(1);
+        r.holdsClose = new CountDownLatch(1);
+        r.run.stop(false);
+        assertThat(r.reached.await(60, TimeUnit.SECONDS)).isTrue();
+        Thread user = new Thread(r.run::start);
+        user.start();
+        assertThat(Sleepers.waits(user)).isTrue();
+        r.hears("open");
+        r.holdsClose.countDown();
+        Sleepers.ended(user);
+        Sleepers.ended(old);
+        s.sleepOf(CAPTURE);
+        r.hears("close", "open");
+        assertThat(r.run.session()).isNotEqualTo(first);
+        r.run.stop(false);
+        Sleepers.ended(s.thread(CAPTURE));
+    }
+
+    /** Whoever is told to stop while it waits for that end starts it all the same, and keeps the mark. */
+    @Test
+    void anInterruptedStartIsAStart() throws Exception {
+        Sleepers s = r.threads = new Sleepers();
+        r.run.start();
+        s.sleepOf(CAPTURE);
+        Thread old = s.thread(CAPTURE);
+        r.reached = new CountDownLatch(1);
+        r.holdsClose = new CountDownLatch(1);
+        r.run.stop(false);
+        assertThat(r.reached.await(60, TimeUnit.SECONDS)).isTrue();
+        Thread.currentThread().interrupt();
+        r.run.start();
+        assertThat(Thread.interrupted()).isTrue();
+        assertThat(r.run.running()).isTrue();
+        s.sleepOf(CAPTURE);
+        r.holdsClose.countDown();
+        Sleepers.ended(old);
+        r.run.stop(false);
+        Sleepers.ended(s.thread(CAPTURE));
+    }
+
     /** The app starts it, the capture runs by itself, and the option goes off while the light is out. */
     @Test
     void itRunsByItselfUntilItIsStopped() throws Exception {

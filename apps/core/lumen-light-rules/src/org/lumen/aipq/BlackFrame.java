@@ -138,10 +138,7 @@ public final class BlackFrame {
                 String[] kv = row.split("\\s+");
                 if (kv[0].equals("level")) {
                     Level l = level(kv, bad);
-                    if (l != null) {
-                        levels.removeIf(x -> x.name.equals(l.name));
-                        levels.add(l);
-                    }
+                    if (l != null) levels.add(l);                 // of two with one name the last one counts
                     continue;
                 }
                 if (kv[0].equals("preset") && kv.length == 2) {
@@ -254,8 +251,7 @@ public final class BlackFrame {
             return Act.ON;
         }
         if (!armed) return Act.NONE;
-        if (black < t.frames) black++;
-        if (black < t.frames || off) return Act.NONE;
+        if (off || ++black < t.frames) return Act.NONE;
         off = true;
         return Act.OFF;
     }

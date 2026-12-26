@@ -61,7 +61,7 @@ public final class DynamicLightRun {
     /** The family said the rule must not act at the last frame (HDR, 3D, game, the light off, a DBLE turned on). */
     private volatile boolean paused;
     private int fails, written = -1, user = -1;
-    private long writtenAt = -1, userAt = -1;
+    private long writtenAt = -1, userAt;
     private volatile long frameAt = -1;
     private Thread thread, watchdog;
     private volatile int session;
@@ -197,18 +197,16 @@ public final class DynamicLightRun {
         int u = userLight(now);
         if (u < 0) return t.frameMs;
         int rel = rule.frame(s, now);
-        int want = Math.max(t.floor, (int) ((long) u * rel / DynamicLight.FULL));
-        if (want > u) want = u;
-        write(want, u, now);
+        write(Math.min(u, Math.max(t.floor, (int) ((long) u * rel / DynamicLight.FULL))), u, now);
         return t.frameMs;
     }
 
     private int userLight(long now) {
-        if (user >= 0 && userAt >= 0 && now - userAt < USER_MS) return user;
+        if (user >= 0 && now - userAt < USER_MS) return user;
         try {
             int u = light.user();
             if (u >= 0) {
-                if (user >= 0 && u != user) written = -1;     // he changed his light: write the next level anew
+                if (u != user) written = -1;                  // he changed his light: write the next level anew
                 user = Math.min(DynamicLight.FULL, u);
                 userAt = now;
             }
