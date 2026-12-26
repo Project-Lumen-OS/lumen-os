@@ -85,6 +85,7 @@ public final class GameMenuTest {
         @Override public void later(Runnable r, long ms) { new Handler(Looper.getMainLooper()).postDelayed(r, ms); }
         @Override public void work(Runnable r) { r.run(); }
         @Override public long now() { return SystemClock.uptimeMillis(); }
+        @Override public boolean setupDone() { return true; }
     }
 
     /** The overlay windows of the app, with the notes written down. */

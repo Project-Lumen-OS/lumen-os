@@ -68,7 +68,7 @@ public final class VendorRestartTest {
     private void appStarts() throws Exception {
         NamedResources.use(R.class);
         for (String p : new String[] {"sys.boot_completed", "vender.xgimi.audio.ready"}) ShadowSystemProperties.override(p, "1");
-        Settings.Secure.putInt(system.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(system.getContentResolver(), flag, 1);
         FakeAudio.of(system).connect(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, "", "speaker");
         system.createDeviceProtectedStorageContext().getSharedPreferences("lumen_eq", 0).edit().putInt("preset_" + STANDARD, PeqProfile.BASS).commit();
         HdmiApp.install(system);

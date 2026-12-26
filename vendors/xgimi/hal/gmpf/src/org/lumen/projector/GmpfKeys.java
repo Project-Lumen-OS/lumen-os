@@ -23,7 +23,7 @@ final class GmpfKeys implements KeyActions {
 
     @Override public boolean eyeKey(Context c, KeyEvent ev) { return EyeGuard.onGlobalKey(ev); }
 
-    @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep, boolean setupDone) { MicKey.key(c, ev, beganAsleep, setupDone); }
+    @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep) { MicKey.key(c, ev, beganAsleep); }
 
     /** Two presses within a second are one. */
     @Override public void autofocus(Context c) { Hal.requestAutofocus(c); }

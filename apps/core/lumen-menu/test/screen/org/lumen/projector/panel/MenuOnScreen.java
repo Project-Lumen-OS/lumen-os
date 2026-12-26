@@ -7,6 +7,7 @@ import android.app.Application;
 import android.app.Instrumentation;
 import android.content.Context;
 import android.os.Looper;
+import android.provider.Settings;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.ViewGroup;
@@ -51,7 +52,7 @@ public final class MenuOnScreen {
     /** The values of {@code projector} for this menu, all of it on the thread of the test. */
     public static FeatureStore store(Application app, ProjectorFeatures projector) { return AppStore.of(app, projector, new OneThread()); }
 
-    /** Makes {@code profile} the menu.json of the app. */
+    /** Makes {@code profile} the menu.json of the app, on a projector whose first setup is over. */
     public static void install(Context app, String profile) throws Exception {
         File assets = File.createTempFile("profile", ".zip", app.getCacheDir());     // the last one added is the one read
         try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(assets))) {
@@ -60,6 +61,7 @@ public final class MenuOnScreen {
             z.closeEntry();
         }
         if (app.getAssets().addAssetPath(assets.getPath()) == 0) throw new AssertionError("no profile");
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         if (!MenuController.profile(app).ok()) throw new AssertionError(MenuController.profile(app).problems().toString());
     }
 

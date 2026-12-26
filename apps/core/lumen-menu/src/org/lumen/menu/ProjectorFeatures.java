@@ -18,8 +18,8 @@ import java.util.function.Consumer;
  * keeps it in order with everything else.
  *
  * <p>v3: the stock rules of a device reach the shared menu through the default hooks
- * {@link #blocked}, {@link #blockedPage}, {@link #confirm}, {@link #setConfirmed}, {@link #available} and
- * {@link #setupDone}, and through the runtime parts of {@link MenuState} (hidden rows, option subsets, labels, tile
+ * {@link #blocked}, {@link #blockedPage}, {@link #confirm}, {@link #setConfirmed} and {@link #available},
+ * and through the runtime parts of {@link MenuState} (hidden rows, option subsets, labels, tile
  * values, notes). Every hook has a neutral default, so an adapter only implements the rules its stock has.
  */
 public interface ProjectorFeatures {
@@ -121,12 +121,6 @@ public interface ProjectorFeatures {
      * no tile (never a disabled one).
      */
     default boolean available(FeatureId feature) { return true; }
-
-    /**
-     * False while the first-run setup runs: the menu then refuses everything that leaves it for another screen
-     * (Android pages, the input list, recent apps, the home screen choice) with the "setup running" note.
-     */
-    default boolean setupDone() { return true; }
 
     /**
      * The signal format on screen now, read alone (one getter, the vendor getHdrType) so the open menu follows a

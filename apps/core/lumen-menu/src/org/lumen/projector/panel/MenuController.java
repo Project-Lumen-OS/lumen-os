@@ -457,7 +457,7 @@ public final class MenuController {
 
     /** False (and the "finish the setup first" note) while the first-run setup runs. */
     public boolean setupDone(String what) {
-        if (dev.setupDone()) return true;
+        if (store.setupDone()) return true;
         Log.i(TAG, "setup not complete: " + what + " ignored");
         host.toast(R.string.lumen_m_toast_setup_running);
         return false;

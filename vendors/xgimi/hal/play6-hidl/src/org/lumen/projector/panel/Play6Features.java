@@ -25,7 +25,6 @@ import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.ui.ScreenReturnActivity;
-import org.lumen.system.FirstSetup;
 
 import java.util.Collections;
 import java.util.List;
@@ -103,9 +102,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
 
     @Override
     public boolean available(FeatureId feature) { return Play6MenuGates.available(feature, eyeReady, Device.hasBattery()); }
-
-    @Override
-    public boolean setupDone() { return FirstSetup.done(app); }
 
     @Override
     public Note blocked(FeatureId feature, String value, MenuState now) { return Play6MenuGates.blocked(feature, value, last); }
@@ -313,7 +309,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
                 Hal.openManualFocus(app);
                 return true;
             case SETTINGS_SYSTEM:
-                if (!setupDone("system settings")) return false;
                 Ui.wakeFromDream(app);
                 if (ScreenReturnActivity.androidSettings(app, back)) return true;
                 Ui.toast(app, R.string.toast_failed);
@@ -342,13 +337,6 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     }
 
     // ================================================================== helpers
-
-    private boolean setupDone(String what) {
-        if (FirstSetup.done(app)) return true;
-        Log.i(TAG, "setup not complete: " + what + " ignored");
-        Ui.toast(app, R.string.toast_setup_running);
-        return false;
-    }
 
     // ------------------------------------------------------------------ lens steps (ProjectorFeatures.LensSteps)
 

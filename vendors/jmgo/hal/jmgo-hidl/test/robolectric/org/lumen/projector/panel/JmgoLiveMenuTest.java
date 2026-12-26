@@ -69,7 +69,7 @@ public final class JmgoLiveMenuTest {
     @Before public void menu() throws Exception {
         PictureModes.load(() -> Files.newInputStream(model.asset(PictureModes.ASSET)));
         MenuOnScreen.install(app, model.json);
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
         LightTable table = LightTable.parse(Files.readString(model.asset("lumen_jmgo/light.tsv")));
         DlpBrightness light = new DlpBrightness(engine, table, new FirstLight(app), ms -> { }, engine.log::add);

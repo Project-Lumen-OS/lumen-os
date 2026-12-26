@@ -29,7 +29,7 @@ class FeatureStoreTest {
         final List<Consumer<MenuState>> reads = new ArrayList<>();
         final List<String> sent = new ArrayList<>();
         final List<Consumer<Result>> writes = new ArrayList<>();
-        boolean ready = true, setup = true;
+        boolean ready = true;
         Note blocked, locked;
         Confirm question;
 
@@ -37,7 +37,6 @@ class FeatureStoreTest {
             return EnumSet.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_PQ, FeatureId.PICTURE_RESET, FeatureId.GAME_SPEED, FeatureId.INPUT);
         }
         @Override public boolean ready() { return ready; }
-        @Override public boolean setupDone() { return setup; }
         @Override public Note blocked(FeatureId f, String value, MenuState now) { return blocked; }
         @Override public Note locked(FeatureId f, MenuState now) { return locked; }
         @Override public Confirm confirm(FeatureId f, String value, MenuState now) { return question; }
@@ -76,12 +75,14 @@ class FeatureStoreTest {
     private final List<Runnable> later = new ArrayList<>();
     private final List<Answer> answers = new ArrayList<>();
     private long clock = 1_000;
+    private boolean setup = true;
 
     private final FeatureStore store = new FeatureStore(device, PROFILE, List.of(voice), new FeatureStore.Threads() {
         @Override public void main(Runnable r) { r.run(); }
         @Override public void later(Runnable r, long ms) { later.add(r); }
         @Override public void work(Runnable r) { r.run(); }
         @Override public long now() { return clock; }
+        @Override public boolean setupDone() { return setup; }
     }, (f, v) -> events.add(f + "=" + v));
 
     private static MenuState mode(String token) { return MenuState.builder().put(FeatureId.PICTURE_MODE, token).hdr(HdrFormat.SDR).build(); }
@@ -297,8 +298,9 @@ class FeatureStoreTest {
         for (Origin o : Origin.values()) assertThat(set(FeatureId.PQ_CONTRAST, "40", o).reason).isEqualTo("in_ai");
         device.locked = null;
         for (Origin o : Origin.values()) assertThat(set(FeatureId.PICTURE_MODE, "hdr", o).reason).isEqualTo(Answer.NOT_NOW);
-        device.setup = false;
+        setup = false;
         for (Origin o : Origin.values()) assertThat(set(FeatureId.SETTINGS_LAUNCHER, "other", o).reason).isEqualTo(Answer.SETUP);
+        assertThat(store.open(FeatureId.INPUT, () -> { })).isFalse();
         assertThat(device.sent).isEmpty();
     }
 

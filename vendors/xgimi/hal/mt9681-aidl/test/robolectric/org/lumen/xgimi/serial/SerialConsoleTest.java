@@ -65,6 +65,7 @@ public final class SerialConsoleTest {
                 @Override public void later(Runnable r, long ms) { }
                 @Override public void work(Runnable r) { r.run(); }
                 @Override public long now() { return 0; }
+                @Override public boolean setupDone() { return true; }
             }, (f, v) -> told.add(f + "=" + v));
 
     private void command(String text, boolean onHdmi) {

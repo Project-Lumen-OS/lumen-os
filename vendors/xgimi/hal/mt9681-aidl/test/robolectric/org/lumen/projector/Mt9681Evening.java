@@ -117,7 +117,7 @@ public abstract class Mt9681Evening {
         } catch (Exception e) {
             throw new AssertionError(e);
         }
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         app.getSharedPreferences("lumen_panel", Context.MODE_PRIVATE).edit().clear().commit();
         ReflectionHelpers.setStaticField(CustomPictures.class, "made", null);
         boolean realCinema = !firmware.version.equals("v1.2.99") && !firmware.version.equals("v1.2.54");

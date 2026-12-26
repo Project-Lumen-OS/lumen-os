@@ -100,7 +100,7 @@ public final class StandbyTraceTest {
         NamedResources.use(R.class);
         AndroidCalls.reset();
         app = new AndroidCalls.App(RuntimeEnvironment.getApplication());
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         ShadowSystemProperties.override("sys.boot_completed", "1");
         ShadowSystemProperties.override("vendor.xgimi.ledOn", "true");
         ShadowSystemProperties.override("init.svc.bootanim", "stopped");

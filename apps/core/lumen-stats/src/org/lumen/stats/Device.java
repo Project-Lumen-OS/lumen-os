@@ -100,13 +100,4 @@ public final class Device {
             return 0;
         }
     }
-
-    /** Nothing is sent before the first-run setup ends (user_setup_complete is set at its end). */
-    public static boolean setupDone(Context c) {
-        try {
-            return Settings.Secure.getInt(c.getContentResolver(), Settings.Secure.USER_SETUP_COMPLETE, 0) == 1;
-        } catch (Throwable t) {
-            return false;
-        }
-    }
 }

@@ -128,16 +128,16 @@ public final class AssistantTest {
 
     private long pressed;
 
-    private void down(boolean beganAsleep, boolean setupDone) {
+    private void down(boolean beganAsleep) {
         pressed = SystemClock.uptimeMillis();
-        MicKey.key(app, new KeyEvent(pressed, pressed, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SEARCH, 0), beganAsleep, setupDone);
-        MicKey.key(app, new KeyEvent(pressed, pressed + 400, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SEARCH, 1), beganAsleep, setupDone);
+        MicKey.key(app, new KeyEvent(pressed, pressed, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SEARCH, 0), beganAsleep);
+        MicKey.key(app, new KeyEvent(pressed, pressed + 400, KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_SEARCH, 1), beganAsleep);
         idle(0);
     }
 
-    private void down() { down(false, true); }
+    private void down() { down(false); }
 
-    private void up() { MicKey.key(app, new KeyEvent(pressed, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SEARCH, 0), false, true); }
+    private void up() { MicKey.key(app, new KeyEvent(pressed, SystemClock.uptimeMillis(), KeyEvent.ACTION_UP, KeyEvent.KEYCODE_SEARCH, 0), false); }
 
     private static ShadowSpeechRecognizer recogniser() { return shadowOf(ShadowSpeechRecognizer.getLatestSpeechRecognizer()); }
 
@@ -173,15 +173,6 @@ public final class AssistantTest {
         down();
         up();
         assertThat(done).containsExactly("search, listening");
-    }
-
-    @Test
-    public void theKeyIsDeadWhileTheFirstSetupRuns() {
-        installed(GOOGLE);
-        down(false, false);
-        up();
-        assertThat(done).isEmpty();
-        assertThat(windows).isEmpty();
     }
 
     @Test
@@ -222,11 +213,11 @@ public final class AssistantTest {
     public void aPressFromSleepOpensTheSearchWithoutTheVoice() {
         installed(GOOGLE);
         shadowOf(app.getSystemService(PowerManager.class)).turnScreenOn(false);
-        down(true, true);
+        down(true);
         up();
         assertThat(done).containsExactly("search");
         shadowOf(app.getSystemService(PowerManager.class)).turnScreenOn(true);
-        down(true, true);                            // the screen was already on again when the key arrived
+        down(true);                            // the screen was already on again when the key arrived
         up();
         assertThat(done).containsExactly("search", "search");
         assertThat(windows).isEmpty();

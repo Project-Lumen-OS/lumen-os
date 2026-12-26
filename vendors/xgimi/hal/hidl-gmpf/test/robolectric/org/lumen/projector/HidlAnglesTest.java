@@ -71,7 +71,7 @@ public final class HidlAnglesTest extends GmpfSession {
         PictureModes.load(() -> Files.newInputStream(model.asset(PictureModes.ASSET)));
         MenuOnScreen.install(app, model.json);
         boot();
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         menu = Family.menu().features(app);
         settle();
         order();

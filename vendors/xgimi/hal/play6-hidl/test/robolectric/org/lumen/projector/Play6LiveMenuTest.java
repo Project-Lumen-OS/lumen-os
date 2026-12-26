@@ -52,7 +52,7 @@ public final class Play6LiveMenuTest extends Play6Session implements LiveMenu.Wo
         PictureModes.load(() -> Files.newInputStream(model.asset(PictureModes.ASSET)));
         MenuOnScreen.install(app, model.json);
         ShadowSystemProperties.override("sys.lumen.nui_fifo", "ready");
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
         Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
         TestWindow.open();
         Play6Game.install(app);

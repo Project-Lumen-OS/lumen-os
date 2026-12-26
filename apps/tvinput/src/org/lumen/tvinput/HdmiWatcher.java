@@ -18,6 +18,8 @@ import android.os.SystemClock;
 import android.util.ArrayMap;
 import android.util.Log;
 
+import org.lumen.system.FirstSetup;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -339,7 +341,7 @@ final class HdmiWatcher {
         if (screenOnGrace && mScreenOnAt != 0 && now - mScreenOnAt < SCREEN_ON_GRACE_MS) {
             return "within 10 s after screen on";
         }
-        if (!HdmiInputs.isSetupComplete(mContext)) return "setup not complete";
+        if (!FirstSetup.done(mContext)) return "setup not complete";
         return null;
     }
 
@@ -430,7 +432,7 @@ final class HdmiWatcher {
             Log.i(TAG, "ignore CEC input change: caused by our own routing " + since + " ms ago");
             return;
         }
-        boolean setup = HdmiInputs.isSetupComplete(mContext);
+        boolean setup = FirstSetup.done(mContext);
         boolean source = info.isCecDevice() && HdmiInputService.isSourceType(info.getDeviceType())
                 && info.getLogicalAddress() > 0 && info.getLogicalAddress() < 15;
         String portInput = HdmiInputs.findInputIdForPort(mContext, port);

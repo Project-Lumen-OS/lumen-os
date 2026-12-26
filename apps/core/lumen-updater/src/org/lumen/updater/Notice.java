@@ -6,6 +6,7 @@ import android.content.ComponentName;
 import android.content.Context;
 
 import org.lumen.privacy.StatisticsConsent;
+import org.lumen.system.FirstSetup;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
@@ -46,7 +47,7 @@ final class Notice {
             if (st.noticeDue()) st.setNoticeDue(false);
             return;
         }
-        if (NoticeRule.dueAtBoot(Stats.setupDone(c), st.statsSeen(), StatisticsConsent.on(c), st.noticeVc(), vc)) st.setNoticeDue(true);
+        if (NoticeRule.dueAtBoot(FirstSetup.done(c), st.statsSeen(), StatisticsConsent.on(c), st.noticeVc(), vc)) st.setNoticeDue(true);
         st.setNoticeVc(vc);
         if (!st.noticeDue()) return;
         if (st.statsSeen() || !StatisticsConsent.on(c)) {

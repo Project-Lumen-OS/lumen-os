@@ -26,7 +26,7 @@ public final class IdleTimeTest {
     private final SharedPreferences prefs = app.getSharedPreferences("idle", Context.MODE_PRIVATE);
     private int asked;
 
-    @Before public void aProjectorInUse() { Settings.Secure.putInt(app.getContentResolver(), Settings.Secure.USER_SETUP_COMPLETE, 1); }
+    @Before public void aProjectorInUse() { for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1); }
 
     private void stored(long ms) { Settings.System.putLong(app.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, ms); }
 
@@ -83,7 +83,7 @@ public final class IdleTimeTest {
     }
 
     @Test public void aNewProjectorNeedsNoAnswer() {
-        Settings.Secure.putInt(app.getContentResolver(), Settings.Secure.USER_SETUP_COMPLETE, 0);
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 0);
         stored(15 * MINUTE);
         assertThat(afterAStart("")).isEqualTo(5 * MINUTE);
         assertThat(asked).isEqualTo(0);

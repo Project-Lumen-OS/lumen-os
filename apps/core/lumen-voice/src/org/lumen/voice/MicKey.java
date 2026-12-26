@@ -27,10 +27,10 @@ public final class MicKey {
     private MicKey() {}
 
     /** @param beganAsleep the press began while the screen was off (the window manager's extra of the key) */
-    public static void key(Context c, KeyEvent ev, boolean beganAsleep, boolean setupDone) {
+    public static void key(Context c, KeyEvent ev, boolean beganAsleep) {
         if (ev.getAction() == KeyEvent.ACTION_DOWN && ev.getRepeatCount() == 0) {
             sDownTime = ev.getDownTime();
-            sPress = down(c, beganAsleep, setupDone);
+            sPress = down(c, beganAsleep);
         } else if (ev.getAction() == KeyEvent.ACTION_UP && ev.getDownTime() == sDownTime) {
             Press p = sPress;
             sPress = Press.NONE;
@@ -39,10 +39,10 @@ public final class MicKey {
         }
     }
 
-    private static Press down(Context c, boolean beganAsleep, boolean setupDone) {
+    private static Press down(Context c, boolean beganAsleep) {
         VoiceHost host = Assistant.host();
-        if (host == null || !setupDone) {
-            Log.i(TAG, "mic key ignored: " + (setupDone ? "not started yet" : "the first setup runs"));
+        if (host == null) {
+            Log.i(TAG, "mic key ignored: not started yet");
             return Press.NONE;
         }
         if (host.covered(c)) {

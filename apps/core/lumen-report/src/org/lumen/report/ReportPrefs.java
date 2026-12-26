@@ -3,7 +3,6 @@ package org.lumen.report;
 
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.provider.Settings;
 
 import java.io.File;
 import java.security.SecureRandom;
@@ -40,15 +39,6 @@ final class ReportPrefs {
         id = sb.toString();
         p.edit().putString(K_INSTALL_ID, id).apply();
         return id;
-    }
-
-    /** The same first-run rule as the statistics (lumen-stats Device.setupDone). */
-    static boolean setupDone(Context c) {
-        try {
-            return Settings.Secure.getInt(c.getContentResolver(), Settings.Secure.USER_SETUP_COMPLETE, 0) == 1;
-        } catch (Throwable t) {
-            return false;
-        }
     }
 
     static String autoLog(Context c) {

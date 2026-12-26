@@ -102,7 +102,7 @@ public class KeyReceiver extends BroadcastReceiver {
         if (firstDown && !Keys.focusStep(code)) keys.motorStop(c);
         if (taken(c, keys, ev, firstDown, beganAsleep)) {
             // somebody may be listening since before: the release always ends it
-            if (code == Keys.VOICE && ev.getAction() == KeyEvent.ACTION_UP) keys.mic(c, ev, beganAsleep, FirstSetup.done(c));
+            if (code == Keys.VOICE && ev.getAction() == KeyEvent.ACTION_UP) keys.mic(c, ev, beganAsleep);
             return;
         }
         // no key reaches the window of a screensaver, and it stays over whatever opens
@@ -146,7 +146,9 @@ public class KeyReceiver extends BroadcastReceiver {
                 if (first && setupDone(c, "source")) SourceKey.press(c, "key");
                 return;
             case Keys.VOICE:
-                keys.mic(c, ev, beganAsleep, FirstSetup.done(c));
+                // a release always goes on: somebody may be listening since before
+                if (!down || FirstSetup.done(c)) keys.mic(c, ev, beganAsleep);
+                else if (first) Log.i(TAG, "first setup: mic ignored");
                 return;
             case Keys.AUTOFOCUS:
                 if (pressed) keys.focusKey(c);

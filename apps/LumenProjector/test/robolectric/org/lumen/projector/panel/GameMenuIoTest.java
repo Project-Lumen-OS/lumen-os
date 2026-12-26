@@ -78,6 +78,7 @@ public final class GameMenuIoTest {
         @Override public void later(Runnable r, long ms) {}
         @Override public void work(Runnable r) { r.run(); }
         @Override public long now() { return 0; }
+        @Override public boolean setupDone() { return true; }
     }, (row, value) -> told.add(row + "=" + value));
 
     private final GameMenuIo io = new GameMenuIo(new GameWrites(new GameLane() {

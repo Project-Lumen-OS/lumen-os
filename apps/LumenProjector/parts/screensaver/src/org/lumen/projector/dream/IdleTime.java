@@ -9,6 +9,8 @@ import android.os.ParcelFileDescriptor;
 import android.provider.Settings;
 import android.util.Log;
 
+import org.lumen.system.FirstSetup;
+
 import java.io.BufferedReader;
 import java.io.IOException;
 import java.io.InputStreamReader;
@@ -40,7 +42,7 @@ final class IdleTime {
         long ms = Settings.System.getLong(cr, Settings.System.SCREEN_OFF_TIMEOUT, ANDROID_MS);
         if (ms == ANDROID_MS) {
             // before the end of the first setup nobody has been in any settings
-            String by = Settings.Secure.getInt(cr, Settings.Secure.USER_SETUP_COMPLETE, 0) == 0 ? ANDROID : writer(dump);
+            String by = FirstSetup.done(c) ? writer(dump) : ANDROID;
             if (by == null) {
                 Log.w(TAG, "nobody says who wrote the time until the screensaver: it stays, the next start asks again");
                 return;

@@ -13,7 +13,6 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.util.DisplayMetrics;
 import android.util.Log;
 import android.view.KeyEvent;
@@ -27,6 +26,7 @@ import org.lumen.projector.SafeHandler;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.system.FirstSetup;
 import org.lumen.ui.theme.Theme;
 
 
@@ -300,7 +300,7 @@ public final class AkScreen {
         long delay = CURTAIN_DELAY_MS;
         if (sFirstTrigger) {
             sFirstTrigger = false;
-            if (setupRunning()) delay = CURTAIN_DELAY_SETUP_MS;
+            if (!FirstSetup.done(sApp)) delay = CURTAIN_DELAY_SETUP_MS;      // stock getDelayAKAnimateTime: the first one while the wizard runs
         }
         sMain.postDelayed(() -> { if (tok == sToken && sShown) set.start(); }, delay);
     }
@@ -617,14 +617,5 @@ public final class AkScreen {
             return null;
         }
         return out;
-    }
-
-    /** Stock getDelayAKAnimateTime: the first AK while the setup wizard runs waits 400 ms. */
-    private static boolean setupRunning() {
-        try {
-            return Settings.Secure.getInt(sApp.getContentResolver(), "user_setup_complete", 1) == 0;
-        } catch (Throwable t) {
-            return false;
-        }
     }
 }

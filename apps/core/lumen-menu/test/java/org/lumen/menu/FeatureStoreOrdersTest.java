@@ -60,6 +60,7 @@ class FeatureStoreOrdersTest {
         @Override public void work(Runnable r) { on(worker, r); }
         @Override public void later(Runnable r, long ms) { on(clock, r); }
         @Override public long now() { return 1_000; }
+        @Override public boolean setupDone() { return true; }
 
         // the projector
         @Override public Set<FeatureId> implemented() { return EnumSet.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_PQ); }

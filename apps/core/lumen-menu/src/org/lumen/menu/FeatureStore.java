@@ -41,7 +41,7 @@ public final class FeatureStore {
         void changed(MenuState now);
     }
 
-    /** The main thread, one worker thread for the settings of Android, and a clock. */
+    /** What the store needs of Android: the main thread, one worker thread for the settings, a clock, and whether the first setup is over. */
     public interface Threads {
         void main(Runnable r);
 
@@ -51,6 +51,9 @@ public final class FeatureStore {
         void work(Runnable r);
 
         long now();
+
+        /** False while the first setup runs: nothing that leaves the menu for another screen opens over it ({@link Trait#SETUP_GATED}). */
+        boolean setupDone();
     }
 
     /** A read that has not come by then is given up: the next one starts, and a key that waited goes on without it. */
@@ -248,7 +251,7 @@ public final class FeatureStore {
         if (value != null && f.is(Trait.SKIP_SAME) && holds(f, value)) return Answer.same(f, value, who);
         if (value != null && SignalRule.greyed(profile, f, now).contains(value)) return Answer.refused(f, value, who, null, Answer.NOT_NOW);
         if (now != null && now.disabled(f)) return Answer.refused(f, value, who, null, Answer.NOT_NOW);
-        if (f.is(Trait.SETUP_GATED) && !dev.setupDone()) {
+        if (f.is(Trait.SETUP_GATED) && !threads.setupDone()) {
             return Answer.refused(f, value, who, Note.toast("lumen_m_toast_setup_running"), Answer.SETUP);
         }
         Note n = refusal(f, value);
@@ -346,8 +349,12 @@ public final class FeatureStore {
         for (ValueSource s : sources) s.wrote(f, value, after);
     }
 
+    /** The first setup is over: the same answer for the menu, for a caller from outside and for the pages of every adapter. */
+    public boolean setupDone() { return threads.setupDone(); }
+
     /** Opens the screen {@code f}, {@code back} brings the menu back on BACK. False when it cannot open now. */
     public boolean open(FeatureId f, Runnable back) {
+        if (f.is(Trait.SETUP_GATED) && !setupDone()) return false;
         ValueSource own = owners.get(f.row());
         return own != null ? own.open(f, back) : dev.open(f, back);
     }

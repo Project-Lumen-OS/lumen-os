@@ -26,7 +26,6 @@ import org.lumen.projector.light.JmgoHeat;
 import org.lumen.projector.light.JmgoLight;
 import org.lumen.projector.power.JmgoLampOff;
 import org.lumen.projector.ui.ScreenReturnActivity;
-import org.lumen.system.FirstSetup;
 
 import java.util.Collections;
 import java.util.EnumSet;
@@ -83,8 +82,6 @@ public final class JmgoFeatures implements ProjectorFeatures {
 
     /** Each call finds its service of the vendor by itself. */
     @Override public boolean ready() { return true; }
-
-    @Override public boolean setupDone() { return FirstSetup.done(app); }
 
     /** Both services, each on its thread, and then the answer. */
     @Override public void read(Consumer<MenuState> cb) {
@@ -166,10 +163,6 @@ public final class JmgoFeatures implements ProjectorFeatures {
     @Override public boolean open(FeatureId screen, Runnable back) {
         if (screen == FeatureId.SETTINGS_DIAGNOSTICS) return diagnostics.open(screen, back);
         if (screen != FeatureId.SETTINGS_SYSTEM) return false;
-        if (!setupDone()) {
-            Ui.toast(app, R.string.toast_setup_running);
-            return false;
-        }
         Ui.wakeFromDream(app);
         if (ScreenReturnActivity.androidSettings(app, back)) return true;
         Ui.toast(app, R.string.toast_failed);

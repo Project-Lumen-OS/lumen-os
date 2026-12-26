@@ -40,7 +40,6 @@ import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.ui.ScreenReturnActivity;
-import org.lumen.system.FirstSetup;
 
 import java.util.Collections;
 import java.util.List;
@@ -112,8 +111,6 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         if (f == FeatureId.EYE) return EyeGuard.offered();
         return f != FeatureId.BOOST || Family.boostStep();
     }
-
-    @Override public boolean setupDone() { return FirstSetup.done(app); }
 
     String text(String name, Object... args) {
         int id = app.getResources().getIdentifier(name, "string", app.getPackageName());
@@ -324,10 +321,6 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     }
 
     private boolean androidSettings(Runnable back) {
-        if (!setupDone()) {
-            Ui.toast(app, R.string.toast_setup_running);
-            return false;
-        }
         Ui.wakeFromDream(app);
         if (ScreenReturnActivity.androidSettings(app, back)) return true;
         Ui.toast(app, R.string.toast_failed);

@@ -79,8 +79,8 @@ public final class KeyOrderTest {
             return eyeCovers;
         }
 
-        @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep, boolean setupDone) {
-            did.add("mic " + (ev.getAction() == KeyEvent.ACTION_DOWN ? "down" : "up") + (beganAsleep ? " asleep" : "") + (setupDone ? "" : " in the setup"));
+        @Override public void mic(Context c, KeyEvent ev, boolean beganAsleep) {
+            did.add("mic " + (ev.getAction() == KeyEvent.ACTION_DOWN ? "down" : "up") + (beganAsleep ? " asleep" : ""));
         }
 
         @Override public void autofocus(Context c) { did.add("autofocus"); }
@@ -291,7 +291,7 @@ public final class KeyOrderTest {
         nothingOf("the first setup", KeyEvent.KEYCODE_TV_TERRESTRIAL_ANALOG, Keys.SOURCE, Keys.AMBIENT, Keys.GEAR_HOLD);
         assertThat(press(Keys.AUTOFOCUS)).containsExactly("autofocus");
         assertThat(press(Keys.MANUAL_FOCUS)).containsExactly("manual focus");
-        assertThat(press(Keys.VOICE)).containsExactly("mic down in the setup", "mic up in the setup").inOrder();
+        assertThat(press(Keys.VOICE)).containsExactly("mic up");
     }
 
     @Test public void aPressThatBeganAsleepIsNoGear() {
