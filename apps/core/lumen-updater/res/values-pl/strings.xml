@@ -15,10 +15,6 @@
     <string name="row_beta">Aktualizacje beta</string>
     <string name="beta_on">Wł.</string>
     <string name="beta_hint">Wersje beta pojawiają się wcześniej, ale są mniej przetestowane. Po wyłączeniu obecna wersja zostaje, dopóki nie wyjdzie nowsza zwykła wersja.</string>
-    <string name="notice_title">Anonimowe statystyki</string>
-    <string name="notice_body">Przy każdym uruchomieniu i raz dziennie Lumen OS przesyła model, wersję, kompilację, dane o aktualizacji i kraj, a także losowy numer instalacji i numer seryjny (serwer przechowuje tylko jego skrót). Adres IP nie jest zapisywany, a to, co oglądasz, nie jest wysyłane.</string>
-    <string name="notice_where">Możesz to zmienić w sekcji „%1$s”.</string>
-    <string name="notice_ok">OK</string>
     <string name="avail_title">Dostępny jest Lumen OS %1$s</string>
     <string name="avail_size_full">Pełna aktualizacja · %1$s</string>
     <string name="avail_size_delta">Aktualizacja · %1$s</string>

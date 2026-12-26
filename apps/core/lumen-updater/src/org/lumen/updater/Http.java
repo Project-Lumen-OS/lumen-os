@@ -5,7 +5,6 @@ import android.content.Context;
 
 import org.lumen.download.HttpError;
 import org.lumen.download.HttpRequest;
-import org.lumen.download.ParallelDownload;
 import org.lumen.privacy.NoContact;
 import org.lumen.privacy.OneConnection;
 

@@ -15,10 +15,6 @@
     <string name="row_beta">Бета жаңартулар</string>
     <string name="beta_on">Қосулы</string>
     <string name="beta_hint">Бета нұсқалар ертерек шығады, бірақ аз тексерілген. Оларды өшірсеңіз, жаңарақ қалыпты нұсқа шыққанша ағымдағы нұсқа сақталады.</string>
-    <string name="notice_title">Анонимді статистика</string>
-    <string name="notice_body">Lumen OS әр қосылған сайын және күніне бір рет модельді, нұсқаны, жинақты, жаңарту туралы мәліметті және елді, сондай-ақ кездейсоқ орнату нөмірі мен сериялық нөмірді хабарлайды (сервер тек оның хэшін сақтайды). IP мекенжайы сақталмайды, ал сіз көретін нәрсе жіберілмейді.</string>
-    <string name="notice_where">Мұны «%1$s» бөлімінде өзгертуге болады.</string>
-    <string name="notice_ok">Жарайды</string>
     <string name="avail_title">Lumen OS %1$s қолжетімді</string>
     <string name="avail_size_full">Толық жаңарту · %1$s</string>
     <string name="avail_size_delta">Жаңарту · %1$s</string>

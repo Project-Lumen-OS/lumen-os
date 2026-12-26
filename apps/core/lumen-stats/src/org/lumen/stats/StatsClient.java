@@ -25,10 +25,10 @@ public final class StatsClient {
     public static final String TAG = "LumenStats";
     private static final int TIMEOUT_MS = 10000;
 
-    /** hold: the host's own rule against a send now (the updater: the one-time notice after an update is due). */
-    public static void maybeSend(Context c, StatsState st, Release rel, boolean hold) {
+    /** The daily ping, on a thread of its own, when it is due and allowed. Never blocks, never throws. */
+    public static void maybeSend(Context c, StatsState st, Release rel) {
         try {
-            if (!Ping.allowed(Ping.configured(), StatisticsConsent.on(c), FirstSetup.done(c), hold, Device.trial(), NoContact.on(c))) return;
+            if (!Ping.allowed(Ping.configured(), StatisticsConsent.on(c), FirstSetup.done(c), Device.trial(), NoContact.on(c))) return;
             long now = System.currentTimeMillis();
             String today = Ping.day(now);
             int vc = rel.versionCode, boot = Device.bootCount(c), lastVc = st.sentVc();

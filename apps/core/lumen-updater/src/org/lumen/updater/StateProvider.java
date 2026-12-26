@@ -17,8 +17,7 @@ import org.lumen.privacy.StatisticsConsent;
  * error), busy (boolean), ready (boolean), available (boolean), version (offered version or ""),
  * current (running Lumen OS version), progress (0..1 of the current phase).
  * Compatibility calls for older projector settings: call("stats") -> {on, available}, and
- * call("stats_set", "1" | "0") -> the same after writing the shared setting;
- * the setup's Done page also calls "stats_seen" (no one-time notice after a later update, Notice).
+ * call("stats_set", "1" | "0") -> the same after writing the shared setting.
  */
 public final class StateProvider extends ContentProvider {
     @Override
@@ -28,9 +27,8 @@ public final class StateProvider extends ContentProvider {
     public Bundle call(String method, String arg, Bundle extras) {
         getContext().enforceCallingOrSelfPermission(Ota.PERM_STATE, "OTA state");
         Store st = Store.get(getContext());
-        if ("stats".equals(method) || "stats_set".equals(method) || "stats_seen".equals(method)) {
+        if ("stats".equals(method) || "stats_set".equals(method)) {
             if ("stats_set".equals(method) && ("1".equals(arg) || "0".equals(arg))) StatisticsConsent.set(getContext(), "1".equals(arg));
-            if ("stats_seen".equals(method)) st.setStatsSeen(true);
             Bundle b = new Bundle();
             b.putBoolean("on", StatisticsConsent.on(getContext()));
             // false: no statistics server in this build; Setup and the projector settings then show no switch

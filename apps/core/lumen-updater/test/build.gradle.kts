@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // The rules of the shared updater in plain Java (docs/TESTING.md): ./gradlew :lumen-updater:check
 //   the modes and the idle window (AutoModeTest), the jobs of the service (JobRunnerTest, CancelFlowTest), what is shown
-//   (ShownTest, LiveScreenTest, ChangelogTest, NoticeTest), the download of a package (PackageDownloadTest), the last copy of
+//   (ShownTest, LiveScreenTest, ChangelogTest), the download of a package (PackageDownloadTest), the last copy of
 //   an install and the request to the boot gate (FinishTest, LiveNextTest), what a restart brought (OutcomeTest), the
 //   translations (UpdaterTextsTest)
 //   pitest   ./gradlew :lumen-updater:pitest (mutation score of these classes: they say what is installed and when)

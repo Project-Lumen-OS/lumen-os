@@ -15,10 +15,6 @@
     <string name="row_beta">Beta 版更新</string>
     <string name="beta_on">開啟</string>
     <string name="beta_hint">Beta 版會更早推出，但測試較少。關閉後，目前的版本會保留，直到有更新的正式版發布。</string>
-    <string name="notice_title">匿名統計</string>
-    <string name="notice_body">Lumen OS 在每次開機時及每天回報一次型號、版本、組建、更新資訊和國家，以及隨機安裝編號和序號（伺服器只保存其雜湊值）。不會儲存 IP 位址，也不會傳送你觀看的內容。</string>
-    <string name="notice_where">可在「%1$s」中變更。</string>
-    <string name="notice_ok">好</string>
     <string name="avail_title">Lumen OS %1$s 已推出</string>
     <string name="avail_size_full">完整更新 · %1$s</string>
     <string name="avail_size_delta">更新 · %1$s</string>

@@ -23,20 +23,23 @@ public final class BootReceiver extends BroadcastReceiver {
         if (!Intent.ACTION_BOOT_COMPLETED.equals(a) && !Intent.ACTION_MY_PACKAGE_REPLACED.equals(a)) return;
         PendingResult pr = goAsync();
         new Thread(() -> {
-            try {
-                // import this app's old statistics opt-out at every boot (the shared switch stays off until every
-                // installed app has done it; lumen-privacy StatisticsConsent)
-                org.lumen.privacy.StatisticsConsent.on(c);
-                evaluate(c);
-                CheckJob.schedule(c);
-                Notice.onBoot(c);
-                CheckJob.scheduleStats(c);
-            } catch (Throwable t) {
-                Log.w(Ota.TAG, "boot", t);
-            } finally {
-                pr.finish();
-            }
+            // import this app's old statistics opt-out at every boot (the shared switch stays off until every
+            // installed app has done it; lumen-privacy StatisticsConsent)
+            step("consent", () -> org.lumen.privacy.StatisticsConsent.on(c));
+            step("result", () -> evaluate(c));
+            step("checks", () -> CheckJob.schedule(c));
+            step("statistics", () -> CheckJob.scheduleStats(c));
+            pr.finish();
         }, "updater-boot").start();
+    }
+
+    /** Each by itself: without the one the projector still looks for updates. */
+    private static void step(String what, Runnable r) {
+        try {
+            r.run();
+        } catch (Throwable t) {
+            Log.w(Ota.TAG, "boot: " + what, t);
+        }
     }
 
     /**

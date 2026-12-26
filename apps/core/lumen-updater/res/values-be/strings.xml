@@ -15,10 +15,6 @@
     <string name="row_beta">Бэта-абнаўленні</string>
     <string name="beta_on">Укл</string>
     <string name="beta_hint">Бэта-версіі выходзяць раней, але правераныя менш. Калі іх выключыць, бягучая версія застанецца, пакуль не выйдзе навейшая звычайная версія.</string>
-    <string name="notice_title">Ананімная статыстыка</string>
-    <string name="notice_body">Пры кожным уключэнні і раз на дзень Lumen OS паведамляе мадэль, версію, зборку, звесткі пра абнаўленне і краіну, а таксама выпадковы нумар усталёўкі і серыйны нумар (сервер захоўвае толькі яго хэш). IP-адрас не захоўваецца, а тое, што вы глядзіце, не адпраўляецца.</string>
-    <string name="notice_where">Змяніць гэта можна ў раздзеле «%1$s».</string>
-    <string name="notice_ok">Добра</string>
     <string name="avail_title">Даступна Lumen OS %1$s</string>
     <string name="avail_size_full">Поўнае абнаўленне · %1$s</string>
     <string name="avail_size_delta">Абнаўленне · %1$s</string>

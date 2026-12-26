@@ -24,6 +24,7 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeSet;
+import java.util.concurrent.CountDownLatch;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -131,6 +132,29 @@ public final class UpdaterScreenTest extends OnAProjector {
         Intent i = started();
         assertThat(i.getAction()).isEqualTo(UpdateService.ACTION_DOWNLOAD);
         assertThat(i.getBooleanExtra(UpdateService.EXTRA_THEN_INSTALL, false)).isTrue();
+    }
+
+    /** The screen looks for a newer version when it opens. A press in these seconds is not lost: it is done when the look is over. */
+    @Test
+    public void aPressDuringTheCheckCounts() throws Exception {
+        offered("1.0.11");
+        CountDownLatch answers = new CountDownLatch(1), asked = new CountDownLatch(1);
+        p.github.onRead = () -> {
+            asked.countDown();
+            try {
+                answers.await();
+            } catch (InterruptedException e) {
+                throw new IllegalStateException(e);
+            }
+        };
+        ReflectionHelpers.setStaticField(UpdaterActivity.class, "sAutoCheck", -1L);
+        screen = Robolectric.buildActivity(UpdaterActivity.class).setup().get();
+        p.until("the server is asked", () -> asked.getCount() == 0);
+        press("btn_download_install");
+        assertThat(words()).doesNotContain("consent_allow");
+        p.github.onRead = null;
+        answers.countDown();
+        p.until("the question", () -> words().contains("consent_allow"));
     }
 
     @Test

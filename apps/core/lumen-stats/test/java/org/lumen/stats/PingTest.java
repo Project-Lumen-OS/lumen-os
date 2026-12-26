@@ -94,13 +94,12 @@ final class PingTest {
 
     /** allowed(configured, on, setupDone, hold, trial, noContact) */
     @Test void whenAPingMayGo() {
-        eq("all set", true, Ping.allowed(true, true, true, false, false, false));
-        eq("held by the host", false, Ping.allowed(true, true, true, true, false, false));
-        eq("switch off", false, Ping.allowed(true, false, true, false, false, false));
-        eq("setup running", false, Ping.allowed(true, true, false, false, false, false));
-        eq("no server", false, Ping.allowed(false, true, true, false, false, false));
-        eq("no daily ping from a Lumen OS Live trial", false, Ping.allowed(true, true, true, false, true, false));
-        eq("no contact with Lumen servers", false, Ping.allowed(true, true, true, false, false, true));
+        eq("all set", true, Ping.allowed(true, true, true, false, false));
+        eq("switch off", false, Ping.allowed(true, false, true, false, false));
+        eq("setup running", false, Ping.allowed(true, true, false, false, false));
+        eq("no server", false, Ping.allowed(false, true, true, false, false));
+        eq("no daily ping from a Lumen OS Live trial", false, Ping.allowed(true, true, true, true, false));
+        eq("no contact with Lumen servers", false, Ping.allowed(true, true, true, false, true));
     }
 
     /** eventAllowed(configured, on, noContact, event) */

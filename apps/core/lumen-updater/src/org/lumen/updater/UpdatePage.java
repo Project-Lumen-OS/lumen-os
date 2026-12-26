@@ -25,7 +25,7 @@ import java.util.Locale;
 
 /**
  * What the left side of the update screen is drawn of: title, text, buttons, the progress, the notes of a version. It knows no state of
- * an update; {@link UpdaterActivity} says what stands on it.
+ * an update; {@link UpdateScreens} says what stands on it.
  */
 final class UpdatePage {
     private final Activity a;
@@ -188,6 +188,9 @@ final class UpdatePage {
         c.addView(t);
         left.addView(c, Ui.margins(Ui.match(), 0, Ui.px(a, Space.ROW_GAP_UPDATER_CHANGELOG), 0, 0));
     }
+
+    /** The first line in sight again: the page before was longer. */
+    void toTop() { if (left.getParent() instanceof View) ((View) left.getParent()).scrollTo(0, 0); }
 
     /** The words beside the figure of a progress that stands still. */
     void progressSays(int res) { progressText.setText(res); }
