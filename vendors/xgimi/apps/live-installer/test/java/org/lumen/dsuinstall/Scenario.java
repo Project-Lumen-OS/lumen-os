@@ -8,6 +8,7 @@ import java.io.IOException;
 import java.io.RandomAccessFile;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.LinkedHashMap;
@@ -22,8 +23,8 @@ import java.util.zip.ZipOutputStream;
  * A fake Z9X HB (G0130) on stock, slot a, running Lumen OS as a DSU: the HB stock table shape (system/vendor/product/
  * system_ext _a filled, _b empty, VAB flag), the HB misc A/B block bytes, static per-slot partitions where optee,
  * armfw, xgimiconfig, vbmeta and vbmeta_system differ between the slots (as in the HB dump), a stock VNDK APEX and
- * a vendor audio policy for the codec/audio files, and the DSU system image (with an AVB hashtree footer when the
- * repo's avbtool runs). Sizes are small, so that every test writes for real in a fraction of a second.
+ * a vendor audio policy for the codec/audio files, and the DSU system image with its
+ * AVB hashtree footer. Sizes are small, so that every test writes for real in a fraction of a second.
  */
 final class Scenario {
     static final byte[] HB_BCAB = Bin.unhex("61000000" + "42434142" + "01" + "0200" + "00" + "af00" + "3e00" + "0000" + "0000" + "0000000000000000" + "18ae382f");
@@ -219,23 +220,18 @@ final class Scenario {
 
     private static byte[] trial;
 
-    /** the image of the running trial with the footer of avbtool, the other reader and writer of that format: made once, for avbtool takes the longest */
-    private static synchronized byte[] trial() throws Exception {
+    /**
+     * The image of the running trial, with the footer that avbtool, the other writer of that format, has put behind these very bytes: recorded/trial.avb, by
+     * add_hashtree_footer --partition_name system --do_not_generate_fec --hash_algorithm sha256 --algorithm NONE --salt 5eed
+     */
+    private static synchronized byte[] trial() throws IOException {
         if (trial != null) return trial;
         byte[] img = new byte[IMAGE];
         new Random(8).nextBytes(img);
-        File f = File.createTempFile("trial", ".img");
-        try {
-            Files.write(f.toPath(), img);
-            Process pr = new ProcessBuilder("python3", System.getProperty("avbtool"), "add_hashtree_footer", "--image", f.getPath(),
-                    "--partition_name", "system", "--do_not_generate_fec", "--hash_algorithm", "sha256", "--algorithm", "NONE",
-                    "--salt", "5eed").redirectErrorStream(true).start();
-            String out = new String(pr.getInputStream().readAllBytes(), StandardCharsets.UTF_8);
-            if (pr.waitFor() != 0) throw new IOException("avbtool: " + out);
-            return trial = Files.readAllBytes(f.toPath());
-        } finally {
-            Files.delete(f.toPath());
-        }
+        byte[] footer = Files.readAllBytes(Path.of(System.getProperty("installer.recorded"), "trial.avb"));
+        trial = Arrays.copyOf(img, IMAGE + footer.length);
+        System.arraycopy(footer, 0, trial, IMAGE, footer.length);
+        return trial;
     }
 
     byte[] random(int n) {

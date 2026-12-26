@@ -28,7 +28,7 @@ devices-ota-tools	simulation	-	@models,@release,apps/sdk/testkeys,image-plan/pol
 x50-blobs	simulation	-	release/ota,vendors/xgimi/platforms/mt9681/image	vendors/xgimi/lines/x50/test/x50_blobs_test.sh
 gmsprops	test	program:cc,program:python3	devices/_image/gmsprops	lineage/gmsprops/test/run.sh
 gmsprops-mutate	mutants	program:cc,program:python3	devices/_image/gmsprops	lineage/gmsprops/test/mutate.sh
-live-installer	simulation	program:fsck.erofs	@models,apps/core/lumen-download/src,apps/core/lumen-icons/src,apps/core/lumen-privacy/src,apps/core/lumen-snapshot/src,apps/core/lumen-system/src,release/ota,tools/devices,tools/lumen/nogms_remove.txt,tools/sign/third_party,vendors/xgimi/modules/lumen-fwcopy/src	vendors/xgimi/apps/live-installer/test/readers.sh
+live-installer	simulation	program:fsck.erofs	@models,apps/core/lumen-download/src,apps/core/lumen-icons/src,apps/core/lumen-privacy/src,apps/core/lumen-snapshot/src,apps/core/lumen-system/src,release/ota,tools/devices,tools/lumen/nogms_remove.txt,vendors/xgimi/modules/lumen-fwcopy/src	vendors/xgimi/apps/live-installer/test/readers.sh
 nogms-ota	test	-	@models,@release,image-plan/policy	release/ota/test/nogms_ota.py
 release-blobs	test	-	-	release/ota/test/blobs.sh
 release-catalogue	test	-	@models,@release	tools/release/test/catalogue_test.py

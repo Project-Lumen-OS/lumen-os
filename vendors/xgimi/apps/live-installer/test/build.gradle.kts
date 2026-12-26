@@ -34,7 +34,6 @@ tasks.test {
     lumen.fileProperty(this, "installer.res", lumen.moduleDir.resolve("res"))
     lumen.fileProperty(this, "installer.recorded", lumen.moduleDir.resolve("test/recorded"))
     systemProperty("lumen.recorded", layout.buildDirectory.dir("recorded").get().asFile.path)
-    lumen.fileProperty(this, "avbtool", lumen.gsi.resolve("tools/sign/third_party/avbtool.py"))
     lumen.readsTree(this, "vendors/xgimi/apps/live-installer/test/plan_reference.py", "release/ota/image/blobs_allow.txt", "release/ota/image/gapps_allow.txt",
         "release/ota/test/gapps_heads", "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt", "vendors/xgimi/lines/hb/image/blobs_allow.txt", "release/ota/image/gapps_allow_arm32.txt")
     for (stock in listOf("LF_SUPER_HEADS", "LF_SLOT_PARTS", "LF_KERNELS", "LF_STOCK_VNDK_APEX"))

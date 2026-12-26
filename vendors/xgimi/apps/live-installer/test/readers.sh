@@ -22,7 +22,7 @@ P=org/lumen/dsuinstall; M=$GSI/apps/core
 "$JH/bin/javac" -nowarn -implicit:class -d "$C" \
   -sourcepath "$HERE/../src:$HERE/java:$M/lumen-snapshot/src:$M/lumen-download/src:$M/lumen-icons/src:$M/lumen-privacy/src:$M/lumen-system/src:$GSI/vendors/xgimi/modules/lumen-fwcopy/src" \
   "$HERE/java/$P/Cli.java" 2> "$W/javac" || { cat "$W/javac"; exit 1; }
-cli() { "$JH/bin/java" -Djava.io.tmpdir="$W" -Davbtool="$GSI/tools/sign/third_party/avbtool.py" -cp "$C" org.lumen.dsuinstall.Cli "$@"; }
+cli() { "$JH/bin/java" -Djava.io.tmpdir="$W" -Dinstaller.recorded="$HERE/recorded" -cp "$C" org.lumen.dsuinstall.Cli "$@"; }
 
 mkdir -p "$BIN"
 for f in getprop setprop log timeout mount chcon chown; do cp "$GSI/release/ota/test/stubs/$f" "$BIN/$f"; chmod 755 "$BIN/$f"; done
