@@ -13,7 +13,7 @@ import android.view.ViewOutlineProvider;
 import org.lumen.ui.theme.Curves;
 
 /**
- * The developer cards' open and fold motion (2026-11-19: smooth, calm): the full panel's rounded box grows out
+ * The developer cards' open and fold motion (smooth, calm): the full panel's rounded box grows out
  * of the small card's place and its content fades in, folding runs it backwards. One rounded clip that moves, no
  * scaling of text. Off when the user removed animations (animator duration scale 0): then the windows just swap.
  */

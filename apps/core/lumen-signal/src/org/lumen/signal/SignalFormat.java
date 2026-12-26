@@ -11,7 +11,7 @@ public final class SignalFormat {
     static final int DV_BRIGHT = 0, DV_DARK = 1;
     /** Plausible temperatures in degrees C (a sensor that is not there answers 0). */
     static final int TEMP_MIN = 1, TEMP_MAX = 150;
-    /** "3840×2160 @ 23.976 Hz": the maintainer's format (2026-11-18), the size sign and the spaced at sign. */
+    /** "3840×2160 @ 23.976 Hz": the size sign and the spaced at sign. */
     public static final String TIMES = "\u00d7", AT = " @ ";
 
     /** Aspect tokens: the signal's own (from its size) and the setting (vendor getAspectRatio values). */

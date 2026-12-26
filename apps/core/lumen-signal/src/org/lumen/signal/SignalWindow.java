@@ -30,7 +30,7 @@ import org.lumen.ui.theme.TextStyle;
  * screen, colours the shared Lumen 2.0 palette (SignalLook).
  */
 final class SignalWindow {
-    /** Type of the small card (design px): small and calm, 2026-11-18. */
+    /** Type of the small card (design px): small and calm. */
     private static final TextStyle CARD_PORT = Theme.Text.MENU_CAPTION, CARD_BIG = Theme.Text.TITLE,
             CHIP = Theme.Text.MENU_CHIP, CARD_LINE = Theme.Text.MENU_VALUE,
             CARD_LABEL = Theme.Text.MENU_CAPTION;

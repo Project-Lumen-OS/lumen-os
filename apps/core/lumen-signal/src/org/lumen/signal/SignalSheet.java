@@ -9,7 +9,7 @@ import java.util.Set;
 /**
  * What the panel draws, built from the values alone (no Android): the small card's lines and the full panel's
  * sections. A row whose item this model does not read, or whose value did not come, is not there at all. Sizes and
- * rates read "3840×2160 @ 23.976 Hz" everywhere (2026-11-18). Pure, host tested ({@link #build}).
+ * rates read "3840×2160 @ 23.976 Hz" everywhere. Pure, host tested ({@link #build}).
  */
 public final class SignalSheet {
     /** One line of the full panel: a section header (label only, section = true) or label and value. */
@@ -63,7 +63,7 @@ public final class SignalSheet {
     public String sound;
     public final List<Row> rows = new ArrayList<>();
     /**
-     * The small card's lines under the input line, in the maintainer's order (2026-11-18): aspect, colour format and chroma,
+     * The small card's lines under the input line, in this order: aspect, colour format and chroma,
      * range, colorimetry, bit depth, HDR kind, then the picture mode (last, as on the stock card). A line this model
      * cannot read is not there (colour format, colorimetry and bit depth only where the image has the HDMI receiver
      * bridge, HDMI_FORMAT).
@@ -161,7 +161,7 @@ public final class SignalSheet {
             space = w.get(SignalText.COLOR_AUTO, auto);
         }
         String depth = rx == null || rx.depth <= 0 ? null : w.get(SignalText.DEPTH_BITS, rx.depth);
-        // the maintainer's order (2026-11-18): aspect, colour format and chroma, range, colorimetry, bit depth, HDR kind
+        // the order of the card: aspect, colour format and chroma, range, colorimetry, bit depth, HDR kind
         if (aspect != null) s.cardRows.add(aspect);
         if (format != null) s.cardRows.add(row(w, SignalText.R_COLOR_FORMAT, format, null, RowTone.PLAIN));
         if (range != null) s.cardRows.add(row(w, SignalText.R_RANGE, w.get(range), null, RowTone.PLAIN));
@@ -171,7 +171,7 @@ public final class SignalSheet {
         // the picture mode and motion smoothing as the menu reads and names them (over apps too)
         Row picture = menuRow(w, items, SignalItem.PICTURE_MODE, MENU_PICTURE_MODE, v.pictureMode);
         Row memc = menuRow(w, items, SignalItem.MEMC, MENU_MEMC, v.memc);
-        // Over the apps, three different rates, each on its own labelled row (2026-12-18): the video (only where the
+        // Over the apps, three different rates, each on its own labelled row: the video (only where the
         // model reads it, and "unknown" until it is trustworthy: LocalVideo), Android's screen, the panel's own timing
         Row videoRow = hdmi || !items.contains(SignalItem.VIDEO) ? null
                 : row(w, SignalText.R_VIDEO, v.videoRate.known()

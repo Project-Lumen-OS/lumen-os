@@ -2,12 +2,12 @@
 package org.lumen.signal;
 
 /**
- * The one button of the panel (2026-11-18, variant A): first press the small card, second press the full panel,
+ * The one button of the panel: first press the small card, second press the full panel,
  * third press hides. BACK closes the full panel at once. With the user's option on, a new signal shows the small card
- * by itself for {@link #POPUP_MS} and it hides again. With the option "keep the card on screen" on (2026-11-18,
- * for people who film the screen) the small card stays over any HDMI input, through signal changes and input switches;
+ * by itself for {@link #POPUP_MS} and it hides again. With the option "keep the card on screen" on (for people
+ * who film the screen) the small card stays over any HDMI input, through signal changes and input switches;
  * it goes only when the option is turned off or the user presses the key (then it waits for the next time an HDMI input
- * comes on screen). Holding OK on the small card opens the full panel (OkHold, 2026-11-19); holding it again or
+ * comes on screen). Holding OK on the small card opens the full panel (OkHold); holding it again or
  * BACK folds it back into the card it came from. Pure state machine, host tested.
  */
 public final class PanelToggle {
@@ -68,7 +68,7 @@ public final class PanelToggle {
     }
 
     /**
-     * BACK held on the small card (2026-11-21, from anywhere): the card goes. A card the pin keeps on screen
+     * BACK held on the small card (from anywhere): the card goes. A card the pin keeps on screen
      * stays away like after the panel's key, until no HDMI input was on screen for a moment (the option stays on).
      */
     public PanelMode dismiss() {

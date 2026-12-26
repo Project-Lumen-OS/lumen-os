@@ -2,9 +2,9 @@
 package org.lumen.signal;
 
 /**
- * Holding OK while a developer card is on screen (2026-11-19): the small card opens into its full panel, holding
- * OK again folds it back. Holding BACK hides the small card from anywhere (2026-11-21), and over the home screen,
- * which has no use for BACK, any BACK does (2026-11-30). Pure state machine over the key filter's events (CardHold
+ * Holding OK while a developer card is on screen: the small card opens into its full panel, holding
+ * OK again folds it back. Holding BACK hides the small card from anywhere, and over the home screen,
+ * which has no use for BACK, any BACK does. Pure state machine over the key filter's events (CardHold
  * feeds it, host tested).
  *
  * The film or the console must never lose an OK press. A short press on the small card passes at once and unchanged:
@@ -46,9 +46,8 @@ public final class OkHold {
     }
 
     /**
-     * What the key filter may treat as on screen for a key (2026-11-21: with the full panel open, OK on the
-     * gear of the quick menu opened over it switched the panel's option instead of opening the menu; 2026-11-23 the
-     * same over the sensor card). One rule for every overlay: nothing is the overlay's while a Lumen panel is in front
+     * What the key filter may treat as on screen for a key (with the full panel open, OK on the
+     * gear of the quick menu opened over it switched the panel's option instead of opening the menu). One rule for every overlay: nothing is the overlay's while a Lumen panel is in front
      * ({@code appHasKeys}: the quick menu shown, a keystone page or the Remote buttons screen resumed, a window of this
      * app with the focus). Otherwise the full panel takes OK only while its own window has the input focus
      * ({@code panelHasKeys}) and the small card's hold acts on the keys that go to another app.

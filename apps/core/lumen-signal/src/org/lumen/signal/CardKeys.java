@@ -7,7 +7,7 @@ import android.view.View;
 import android.view.WindowManager;
 
 /**
- * BACK held on a small developer card (2026-11-21): the card's window takes the keys, so the app in front gets
+ * BACK held on a small developer card: the card's window takes the keys, so the app in front gets
  * that press cancelled (as when a held OK opens the full panel) and never acts on its release; the card goes on the
  * press's UP, which then reaches the card. The filter never takes the UP of a BACK whose DOWN the app saw: a taken UP
  * would leave Android repeating the key to the app (over the home screen it takes the whole press, OkHold). Main thread.

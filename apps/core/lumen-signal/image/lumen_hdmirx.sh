@@ -12,7 +12,7 @@
 # rst, ptg, set_edid) and the conf node write the hardware (test/hdmirx_bridge_test.sh holds this file to it).
 # Cost of one dump (MUTEX_INFO lines in the captures): the Z9X holds the receiver's lock for 7-11 ms, the Z9X HB for
 # 359 and 393 ms right after the read (the picture can stall about 0.4 s), and its dump takes 1.6 s to print. Both
-# models run the same way (2026-11-18): the app asks on a timer only while its panel is on screen (on a change and every
+# models run the same way: the app asks on a timer only while its panel is on screen (on a change and every
 # 5 s, or every 1 s when the user chose Fast), for its other readers seldom (ReceiverReport); this script refuses requests
 # closer than MIN_GAP_CS on its own.
 # The node has no cheaper read: its help lists only write commands (fixedeq, hdmiloglevel, hpddelay, rst, ptg) and a

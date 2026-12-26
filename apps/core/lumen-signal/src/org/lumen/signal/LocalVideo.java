@@ -12,7 +12,7 @@ package org.lumen.signal;
  *       the evidence is at most {@link #EVIDENCE_MS} old, and it has held for the same playback without a break
  *       since before the read was asked (a pause, a resume, a new session or another app starts a new run, so an
  *       answer to an older question never counts);</li>
- *   <li>the answer is ok and one of the rates measured on a real unit ({@link #VERIFIED}: Flagship Live beta7, Lumen
+ *   <li>the answer is ok and one of the rates measured on a real unit ({@link #VERIFIED}: Lumen
  *       Play, 24000 and 23976 in 20 of 20 reads; the idle default 60000 is not among them, any other rate stays
  *       unknown until it is measured);</li>
  *   <li>{@link #AGREE} reads in a row name the same rate, and the last one is at most {@link #READ_MS} old; another

@@ -12,8 +12,8 @@ import java.util.regex.Pattern;
  * colorimetry, the quantization the signal asks for and the picture aspect. Source: the receiver's debug node
  * /proc/utopia_mdb/HDMIRX, which prints into the kernel log; the root bridge image/lumen_hdmirx.sh keeps only the info
  * lines (no EDID, no HDCP) and HdmiRxBridge hands them here. Pure, host tested against two real captures
- * (test/fixtures/z9x_hdmirx_ps5_4k60.txt, Z9X 2026-11-18, PS5 3840x2160 60 Hz RGB 12 bit, and
- * test/fixtures/hb_hdmirx_yuv420_4k60.txt, Z9X HB G0130 2026-11-18, 3840x2160 60 Hz YUV 4:2:0 10 bit BT.2020).
+ * (test/fixtures/z9x_hdmirx_ps5_4k60.txt, Z9X, PS5 3840x2160 60 Hz RGB 12 bit, and
+ * test/fixtures/hb_hdmirx_yuv420_4k60.txt, Z9X HB G0130, 3840x2160 60 Hz YUV 4:2:0 10 bit BT.2020).
  *
  * <p>Dump layout: per receiver one block "Mstar HDMI IP&lt;n&gt; Info", "Signal invalid" when it has no input; the active
  * one prints HDE / VDE, "Color space RGB444", "Color depth 12bit", "AVI packet Byte 0..12" and a part "HDMI Utopia

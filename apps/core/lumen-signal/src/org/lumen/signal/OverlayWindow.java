@@ -39,7 +39,7 @@ import org.lumen.ui.theme.TextStyle;
  * full sheet on the right side, grown out of the card and folded back into it (PanelMotion). The callers only build
  * what the window shows from the parts here (type, icons, rows, the hint line).
  *
- * <p>One key rule for all of them (2026-11-23: with the sensor card on screen OK on the gear of the quick menu
+ * <p>One key rule for all of them (with the sensor card on screen OK on the gear of the quick menu
  * did nothing): an overlay takes no key and no focus while a Lumen panel is in front (KeyHook.appHasKeys: a menu
  * panel shown, a screen of the app resumed, a window of the app with the focus). Then the sheet's window is not
  * focusable, so the menu has the keys even where it sits below the overlay (an activity host), and
@@ -324,7 +324,7 @@ public final class OverlayWindow {
         return box;
     }
 
-    /** Always on the small card (2026-11-21): hold OK for the full sheet, hold BACK to hide the card. */
+    /** Always on the small card: hold OK for the full sheet, hold BACK to hide the card. */
     public View cardHint(SignalLook look) {
         LinearLayout l = new LinearLayout(c);
         l.setOrientation(LinearLayout.HORIZONTAL);

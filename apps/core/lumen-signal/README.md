@@ -2,7 +2,6 @@
 
 What is known of the signal on screen, kept in one place for the whole projector (`SignalState`), and the signal panel of
 every Lumen projector (Z9X, RS 20, T10, Z9X HB, Play 6, X50 Ultra, Ultra Max, RS30, MIRA, AURA, TITAN), built once.
-Design of the panel: the design notes variant A, approved on 2026-11-18.
 
 ## The one signal state
 
@@ -39,10 +38,10 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 - One button, three states (`PanelToggle`): first press the small card in the top right corner (keys stay with the
   film or the console), second press the full panel on the right side (keys are the panel's: BACK closes, OK switches
   the option row), third press hides it.
-- Hold OK on the small card (2026-11-19, `OkHold`, `CardHold`): held for 600 ms it opens the full panel, which
+- Hold OK on the small card (`OkHold`, `CardHold`): held for 600 ms it opens the full panel, which
   grows out of the card (`PanelMotion`, 280 ms, none when Android's animations are removed); OK held again or BACK
-  folds it back into the card it came from (a popup card gets its 5 s again). Hold BACK on the small card
-  (2026-11-21): held for 600 ms the card's window takes the keys (the app gets that press cancelled, so it never acts
+  folds it back into the card it came from (a popup card gets its 5 s again). Hold BACK on the small card:
+  held for 600 ms the card's window takes the keys (the app gets that press cancelled, so it never acts
   on the release) and the card goes on the release (`CardKeys`, at the latest after 1.5 s); a card the pin keeps on
   screen stays away until no HDMI input was on screen for a moment, the option stays on (`PanelToggle.dismiss`).
   Only while a card is on screen does the key filter run (lumen-remote `KeyHook` over KeyFilterService, the
@@ -51,27 +50,27 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
   once (the filter answers "not mine" at once, Android passes the same event on). A held press's DOWN has reached the
   app too (nothing can know at DOWN that the press will be long). In the full panel OK is the panel's (short = its own
   OK, held = fold back), but only while the panel's own window has the input focus.
-- BACK over the home screen (2026-11-30, X50 beta24: the sensor card stayed on Home and BACK did nothing): the
-  home screen has nothing to go back to, so there the whole BACK press is the card's, short or held (the filter takes
+- BACK over the home screen: it
+  has nothing to go back to, so there the whole BACK press is the card's, short or held (the filter takes
   its DOWN, repeats and UP, Home sees none of it) and the small card goes on the release (`OkHold.Shown.HOME_CARD`,
   `Act.CLOSE`). Home = the default home activity is the activity in front (`HomeScreen`, the task list, read only at a
   BACK press's first DOWN); a Lumen panel in front still keeps every key its own. Over any other app or input a short
   BACK stays the app's and a held BACK hides the card, as above.
-- Who has the keys (2026-11-21, `OkHold.shown`): the gear key's quick menu opened over the full panel took no OK
-  before this rule (every OK switched the panel's option and the gear never opened). Now the full panel acts only with
+- Who has the keys (`OkHold.shown`): the gear key's quick menu can open over the full panel, and its OK
+  must not switch the panel's option. So the full panel acts only with
   its own window focus, and the small card acts on no key while any window of this app has the focus (every panel of
   the shared `OverlayHost` and every activity of the app report their focus to `KeyHook.windowFocus`): over the quick
   menu, a keystone page or the Remote buttons screen OK and BACK are theirs, held or not. The long press timer never
   runs before the filter saw the press (`OkHold.timerAt`): a busy main loop cannot turn a short press into a held one.
 - The small card always shows one quiet hint line with the remote's keys as icons: "Hold: (OK) details (Back) hide"
-  (no counter, 2026-11-21); the full panel shows its own close or fold hint. A pinned card shows a pin mark in
+  (no counter); the full panel shows its own close or fold hint. A pinned card shows a pin mark in
   its top line, so switching the pin is never silent. Host tests `OkHoldTest`.
-- A developer feature (2026-11-18): opened by the remote action "signal" of "Remote buttons"
+- A developer feature: opened by the remote action "signal" of "Remote buttons"
   (`vendors/xgimi/remotes/key_actions.tsv`, any key the user gives it) and by its one row on the For developers page,
   the last page of All settings (lumen-menu `FeatureId.SIGNAL_PANEL`, a module screen). No round button on the quick menu.
 - "Show when the signal changes": off by default, switched in the full panel. When on, a stable new HDMI signal
   (vendor event 0 `status:3`) shows the card for 5 s, only while an HDMI input is on screen (never over Home or apps).
-- "Keep the signal card on screen" (All settings, For developers, off by default, 2026-11-18 for people
+- "Keep the signal card on screen" (All settings, For developers, off by default, for people
   who film the screen): the small card stays over every HDMI input, through signal changes and input switches (no HDMI
   input for 3 s takes it away, the next one brings it back); the panel's key or the option closes it (`PanelToggle.pin`).
 - Values change in place: the card window stays, only the changed line is redrawn.
@@ -79,7 +78,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 - The 1000/1001 rates print in full (`23.976`, `59.94`), whole rates stay whole.
 - The small card reads VRR too (every 10 s and at every new signal): under VRR the reads move, and only who knows that can
   say "VRR" instead of the first rate it saw.
-- Over the projector's apps the card has three different rates, each on its own labelled row (2026-12-18, Flagship Live beta7): **Video** (the film's frame rate, `23.976 fps` / `24 fps`), **Android screen** (the display
+- Over the projector's apps the card has three different rates, each on its own labelled row: **Video** (the film's frame rate, `23.976 fps` / `24 fps`), **Android screen** (the display
   mode, 60 Hz) and **Panel timing** (the panel's own timing, 119 or 120 Hz). The card has no big mode line there: the
   Android 60 is the screen, never the content. Video and Panel timing exist only where the model's rows have
   `video` / `panel` (a unit whose local rates were measured: today `devices/g0171/signal.model.tsv`; the other Flagship
@@ -100,7 +99,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
   1000 in libxgimi), so 23.976 against 24 can never be told apart there and never warns, while 24 on 60 or 50 on 60 do.
 - The input rate where the input read is rounded (`Rate.narrowed`): the MT9681 projectors' getVideoInfo rounds to
   0.1 Hz, so a 23.976 or 29.97 Hz source reads 24.0 or 30.0 like a true 24 or 30 Hz one (both the 122 and the 38 read,
-  a tester's X50 Ultra with a PGenerator+, 2026-12-01). Its 179 getDispOutputFps is the receiver's mHz cut to whole Hz
+  measured on an X50 Ultra with a PGenerator+). Its 179 getDispOutputFps is the receiver's mHz cut to whole Hz
   (vendor log for 23.976: "get VRR freq:23977", "FinalFps: 23 Hz"), so the X50 reader reads it with the input and the
   card shows the table rate a whole multiple of which fits that chip read, only where the input read leaves two
   (24.0: 23.976 or 24, 30.0: 29.97 or 30, 48.0: 47.952 or 48). A read of 59.9 or 60.0 leaves one and stays as read.
@@ -152,7 +151,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
   event and the dump has no change flag. A new signal, a failed read, an answer for another port (`signal.tsv`
   `ports=1:2,2:0`: HDMI 1 is MStar port 2 by its EDID address 1.0.0.0) or of another size hides the rows at once. A dump
   holds the receiver's lock 7-11 ms on the Z9X (may cost a frame now and then) and 359 + 393 ms on the HB (the picture can
-  stall about 0.4 s per read). The panel's refresh is the same on both models (2026-11-18), the HB map is `ports=1:0,2:1`
+  stall about 0.4 s per read). The panel's refresh is the same on both models, the HB map is `ports=1:0,2:1`
   (HDMI 1 = MStar port 0, EDID 1.0.0.0, eARC port). No cheaper read exists: the node's help lists only write commands and
   every read prints all ports and receivers.
 
@@ -163,7 +162,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
   PB1 and its VS packet with the header in front). A packet counts only in a layout its header bytes, checksum (when
   every byte is printed) and field ranges prove. Mastering and light rows show only beside an HDR kind and a PQ packet.
   The HB capture proves BT.2020, 1000 and 0.005 cd/m2, the Z9X capture "SCEI PS5", a game console, the X50 captures
-  (`test/fixtures/x50_hdmirx_*`, a tester's X50 Ultra with a PGenerator+ on HDMI 3) DCI-P3, 1000 and 0.005 cd/m2, MaxCLL
+  (`test/fixtures/x50_hdmirx_*`, an X50 Ultra with a PGenerator+ on HDMI 3) DCI-P3, 1000 and 0.005 cd/m2, MaxCLL
   1000, MaxFALL 400, its HDR packet printed from header byte 1.
 - The HDR kind (`SignalFormat.hdrType`): the vendor's read (getHdrType), except where it says SDR and the receiver's
   report of the signal on screen holds an HDR packet with the PQ (HDR10) or HLG transfer: then the packet's kind, and
@@ -182,7 +181,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
   stock menu names it (Compatible = HDMI 1.4, Enhanced = HDMI 2.0, getEdidVersion), except that an FRL link reads
   HDMI 2.1 (FRL exists only in HDMI 2.1). In game mode the vendor puts its own 2.1 EDID on the port and a console
   links on FRL while getEdidVersion still reads Enhanced: a TITAN Noir Max user saw FRL 10 Gbit/s × 4 next to
-  "HDMI 2.0" (2026-11-30), the Z9X capture (PS5, FRL 8 Gbit/s × 4) shows the same. One rule in the shared sheet, so
+  "HDMI 2.0", the Z9X capture (PS5, FRL 8 Gbit/s × 4) shows the same. One rule in the shared sheet, so
   every model with the receiver report gets it; TMDS links and models without the report keep the setting. The stock
   signal panel (RS30 xhplayer SignalInfoDialog) and the stock game menu's HDMI cell name no HDMI version at all.
   Host tests `SignalTest.hdmiMode`, `HdmiRxTest` (both captures).
@@ -201,7 +200,7 @@ Threads: the state lives on the main thread, `now()`, `read`, `follow`, `lease` 
 | `SignalHost` | the Android side of the state: main thread, clock, display mode, sound output |
 | `SignalPlace` | where the card and the full panel sit (title safe, below the header) |
 | `Judder` | the judder line: chip rate a whole multiple of the source rate or not |
-| `SteadyRate` | the input rate that may be shown: the nominal timing table rate once two reads agree (three outside the table), "VRR" while VRR reads move, the size alone while a new mode settles (a tester saw 133 Hz once in game mode on the HB) |
+| `SteadyRate` | the input rate that may be shown: the nominal timing table rate once two reads agree (three outside the table), "VRR" while VRR reads move, the size alone while a new mode settles (133 Hz was read once in game mode on the HB) |
 | `LocalVideo`, `PlaybackEvidence` | the frame rate of the film an app plays (apps only, mHz): what may show and the evidence it needs: the app in front's own PLAYING media session, and a video (content type MOVIE, video category or fast forward/rewind; music never), named by app and session so another playback starts a new run; other apps' sessions and started players (background music) are no evidence, an unreadable source is "unknown" |
 | `SignalSheet`, `SignalFormat`, `SignalText` | what to draw, numbers and texts, a row this model cannot read is not there |
 | `SignalItems` | the model's rows as data: `signal.tsv` of the model or its family, in the app as `assets/lumen_signal/items.tsv`. The MT9681 projectors share one (`vendors/xgimi/platforms/mt9681`), and `signal.model.tsv` of the line or the model says what it has otherwise (`model.tsv` in the app): `-item` takes a row away, a row of the same item takes its place, another one comes on top |

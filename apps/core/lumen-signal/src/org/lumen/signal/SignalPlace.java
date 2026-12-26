@@ -4,8 +4,8 @@ package org.lumen.signal;
 import org.lumen.ui.theme.Theme;
 
 /**
- * Where the panel sits, in design px of the 1920x1080 interface (scaled to the screen by SignalWindow). Owner
- * 2026-11-18: a compact card with small, calm type (a 100 inch picture reads it well), inside the title safe area and
+ * Where the panel sits, in design px of the 1920x1080 interface (scaled to the screen by SignalWindow):
+ * a compact card with small, calm type (a 100 inch picture reads it well), inside the title safe area and
  * below an app's header (the first card covered the Lumen Home clock and gear). Pure, host tested.
  */
 public final class SignalPlace {
