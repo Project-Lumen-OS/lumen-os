@@ -520,8 +520,6 @@ final class GmModelTest {
     }
 
     @Test void theTimers() {
-        eq(GmModel.autoHideMs(true), 30_000L, "first time 30 s");
-        eq(GmModel.autoHideMs(false), 10_000L, "then 10 s");
         eq(GmModel.fpsShown(5990), 60, "59.90 Hz shows 60");
         eq(GmModel.fpsShown(11988), 120, "119.88 Hz shows 120");
         eq(GmModel.fpsShown(2397), 24, "23.97 Hz shows 24");

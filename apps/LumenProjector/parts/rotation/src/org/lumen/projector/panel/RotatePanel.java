@@ -22,6 +22,7 @@ import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.projector.ui.Stay;
 
 import java.util.Locale;
 import org.lumen.ui.theme.Theme.Text;
@@ -45,7 +46,6 @@ public final class RotatePanel extends Panel {
     private static final float TURN_MAX = 10f, SLOW_TURN_MAX = 45f;
     private static final long MIN_STEP_GAP_MS = 150;
     private static final long RESYNC_MS = 1_500;
-    private static final long IDLE_MS = 60_000;
     /** The vendor went away before it was asked, or with the closing calls: nobody waits for it for ever. */
     private static final long START_MS = 6_000, LEAVE_MS = 10_000;
 
@@ -227,7 +227,7 @@ public final class RotatePanel extends Panel {
     // =================================================================== keys and window (main thread)
 
     @Override
-    protected long autoHideMs() { return vendor.closesIdle() ? IDLE_MS : 0; }
+    protected Stay stay() { return vendor.closesIdle() ? Stay.ADJUSTMENT : Stay.OPEN; }
 
     /**
      * The remote's gear is this card's MENU: back to the start (stock RotateWind: MENU opens its side menu with the

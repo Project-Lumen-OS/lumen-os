@@ -31,8 +31,6 @@ public final class ProKeyRule {
     /** Android key codes the bar answers (KeyEvent, inlined: this class runs without Android). */
     public static final int DPAD_UP = 19, DPAD_DOWN = 20, DPAD_LEFT = 21, DPAD_RIGHT = 22, DPAD_CENTER = 23, ENTER = 66,
             NUMPAD_ENTER = 160;
-    /** The bar goes this long after the last key ("через ~3 с"). */
-    public static final long HIDE_MS = 3_000;
 
     /**
      * What a row is to a key: a switch; a slider or a choice that steps in place ({@code adjustable}: no list of its

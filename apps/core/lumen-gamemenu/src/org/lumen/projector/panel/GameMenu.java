@@ -22,6 +22,7 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.OverlayPanelHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
+import org.lumen.projector.ui.Stay;
 
 import java.util.List;
 import java.util.function.Consumer;
@@ -171,7 +172,7 @@ public final class GameMenu {
                     Gravity.TOP | Gravity.START);
         }
 
-        @Override protected long autoHideMs() { return GmModel.autoHideMs(ctl.first); }
+        @Override protected Stay stay() { return ctl.first ? Stay.GAME_MENU_FIRST : Stay.GAME_MENU; }
 
         @Override protected boolean onBack() { return ctl.back(); }
 

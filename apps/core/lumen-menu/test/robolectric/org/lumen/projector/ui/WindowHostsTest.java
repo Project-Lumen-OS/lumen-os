@@ -265,7 +265,7 @@ public final class WindowHostsTest {
         ActivityController<FocusScreen> tool = front(FocusScreen.class);
         later(5_000);
         gone(tool);
-        later(Panel.DEFAULT_AUTO_HIDE_MS - 1_000);
+        later(Stay.MENU.ms - 1_000);
         assertThat(menu.isShowing()).isTrue();
         later(1_200);
         assertThat(menu.isShowing()).isFalse();

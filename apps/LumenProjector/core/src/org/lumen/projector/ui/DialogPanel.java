@@ -24,7 +24,7 @@ public class DialogPanel extends Panel {
     private final CharSequence title, message, okLabel, cancelLabel;
     private final Result result;
     private boolean delivered;
-    private long autoHide = 30_000;
+    private Stay stay = Stay.QUESTION;
 
     /** cancelLabel null = single-button notice. */
     public DialogPanel(CharSequence title, CharSequence message, CharSequence okLabel,
@@ -36,10 +36,10 @@ public class DialogPanel extends Panel {
         this.result = result;
     }
 
-    public DialogPanel setAutoHideMs(long ms) { autoHide = ms; return this; }
+    public DialogPanel stays(Stay s) { stay = s; return this; }
 
     @Override
-    protected long autoHideMs() { return autoHide; }
+    protected Stay stay() { return stay; }
 
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {

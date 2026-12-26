@@ -19,6 +19,7 @@ import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.RoundTile;
 import org.lumen.projector.ui.RoundTilePanel;
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.projector.ui.Stay;
 
 /**
  * The power menu of every projector (as the one of the stock), opened by the remote's power key
@@ -55,7 +56,6 @@ public final class PowerMenu {
     }
 
     private static final String TAG = "PowerMenu";
-    private static final long CARD_STAYS_MS = 30_000;
 
     private final Context app;
     private final PanelHost host;
@@ -188,7 +188,7 @@ public final class PowerMenu {
             return lp;
         }
 
-        @Override protected long autoHideMs() { return CARD_STAYS_MS; }
+        @Override protected Stay stay() { return Stay.QUESTION; }
 
         @Override protected boolean onKeyEvent(KeyEvent ev) { return power.blocked() != null; }
 

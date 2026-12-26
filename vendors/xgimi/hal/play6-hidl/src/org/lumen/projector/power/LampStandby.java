@@ -18,6 +18,7 @@ import org.lumen.projector.cec.CecPolicy;
 import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
+import org.lumen.projector.ui.Stay;
 
 /**
  * The lamp-only standby of the Play 6: the stock power menu's "Screen off" (关屏), the default
@@ -296,7 +297,7 @@ public final class LampStandby {
             return lp;
         }
 
-        @Override protected long autoHideMs() { return 0; }
+        @Override protected Stay stay() { return Stay.OPEN; }
 
         @Override protected void onShown(View root) { }
 

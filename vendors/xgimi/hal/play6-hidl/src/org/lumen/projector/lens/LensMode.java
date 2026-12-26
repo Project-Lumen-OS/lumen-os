@@ -31,6 +31,7 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.projector.ui.Stay;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Elevation;
 import org.lumen.ui.theme.Theme.Motion;
@@ -251,7 +252,7 @@ public final class LensMode extends Panel {
     }
 
     @Override
-    protected long autoHideMs() { return 0; }                             // until BACK, HOME or the lens leaves
+    protected Stay stay() { return Stay.OPEN; }                             // until BACK, HOME or the lens leaves
 
     /** The picture, and above it the caption and the brightness level. */
     @Override

@@ -28,9 +28,6 @@ import android.view.WindowManager;
  * code, no XML inflation in hot paths), no blocking work on the main thread.
  */
 public abstract class Panel {
-    /** Default auto-hide: stock SettingActionContract.SHOW_TIME = 60000. */
-    public static final long DEFAULT_AUTO_HIDE_MS = 60_000;
-
     OverlayHost host;
     View root;
     boolean showing;
@@ -46,8 +43,8 @@ public abstract class Panel {
         return OverlayHost.params(w, ViewGroup.LayoutParams.MATCH_PARENT, Gravity.END | Gravity.TOP);
     }
 
-    /** Milliseconds without a key after which the panel closes; 0 = never. */
-    protected long autoHideMs() { return DEFAULT_AUTO_HIDE_MS; }
+    /** How long the panel stays without a key. */
+    protected Stay stay() { return Stay.MENU; }
 
     /** BACK pressed. Return true when consumed (e.g. went up one page); false closes the panel. */
     protected boolean onBack() { return false; }

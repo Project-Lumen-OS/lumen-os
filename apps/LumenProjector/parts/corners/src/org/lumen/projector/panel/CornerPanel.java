@@ -21,6 +21,7 @@ import org.lumen.projector.geometry.Way;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.projector.ui.Stay;
 
 /**
  * The manual keystone by four corners, one card for every projector: {@link CornerSession} moves the corners, {@link CornerView}
@@ -32,7 +33,7 @@ import org.lumen.projector.ui.PanelTheme;
  */
 public final class CornerPanel extends Panel implements CornerSession.Card {
     private static final String TAG = "LumenCorners";
-    private static final long IDLE_MS = 120_000, SAME_NOTE_MS = 2_000;
+    private static final long SAME_NOTE_MS = 2_000;
     /** The vendor went away before it was asked: the card must not wait for ever. */
     private static final long START_MS = 6_000;
     /** The same for the closing calls: the motors are free again after it. */
@@ -185,7 +186,7 @@ public final class CornerPanel extends Panel implements CornerSession.Card {
 
     // ------------------------------------------------------------------ the window
 
-    @Override protected long autoHideMs() { return closesIdle ? IDLE_MS : 0; }
+    @Override protected Stay stay() { return closesIdle ? Stay.CORNERS : Stay.OPEN; }
 
     @Override protected boolean onBack() {
         leadsBack = true;

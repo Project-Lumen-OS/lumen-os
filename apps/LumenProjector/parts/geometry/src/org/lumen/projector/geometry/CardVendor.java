@@ -14,6 +14,6 @@ public interface CardVendor<I extends CardIo> {
     /** In the order of the calls. False: it was not queued. A job that waits while the vendor goes away never runs. */
     boolean run(Job<I> job);
 
-    /** Without a key for a while the card closes by itself. */
+    /** This stock closes its cards after a while without a key (ui.Stay). */
     default boolean closesIdle() { return true; }
 }

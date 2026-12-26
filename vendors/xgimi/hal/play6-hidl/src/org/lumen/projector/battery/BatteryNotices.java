@@ -18,6 +18,7 @@ import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.projector.ui.Stay;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
@@ -303,7 +304,7 @@ public final class BatteryNotices {
                 app.getString(R.string.p6_batt_empty_msg), app.getString(R.string.p6_batt_turn_off),
                 app.getString(R.string.p6_batt_keep_watching),
                 ok -> onNoticeResult(app, self[0], ok));
-        self[0].setAutoHideMs(0);                                // stays until the adapter is in or the user acts
+        self[0].stays(Stay.OPEN);                                // stays until the adapter is in or the user acts
         if (!host.show(self[0])) {
             Log.w(TAG, "notice could not be shown");
             return;

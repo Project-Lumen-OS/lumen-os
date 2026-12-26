@@ -34,6 +34,7 @@ import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.projector.ui.Stay;
 import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
 
@@ -400,7 +401,7 @@ public final class SpeakerMode extends Panel {
     }
 
     @Override
-    protected long autoHideMs() { return 0; }
+    protected Stay stay() { return Stay.OPEN; }
 
     @Override
     protected View onCreateView(Context c) {

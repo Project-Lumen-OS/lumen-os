@@ -28,6 +28,7 @@ import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.PagedPanel;
 import org.lumen.projector.ui.SliderRow;
+import org.lumen.projector.ui.Stay;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
 import org.lumen.ui.theme.Curves;
@@ -273,7 +274,7 @@ final class MenuView extends PagedPanel {
     }
 
     @Override
-    protected long autoHideMs() { return bar ? MenuLayout.BAR_HIDE_MS : DEFAULT_AUTO_HIDE_MS; }
+    protected Stay stay() { return bar ? Stay.KEY_BAR : Stay.MENU; }
 
     @Override
     protected WindowManager.LayoutParams onCreateLayoutParams(Context c) {

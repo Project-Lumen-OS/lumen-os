@@ -701,10 +701,7 @@ final class GmModel {
     /** The still picture of a console among the assets. */
     static String picturePath(String theme) { return "gamemenu/" + theme + ".webp"; }
 
-    // ================================================================== timers, frame counter
-    /** Stock: the menu hides 10 s after the last key, 30 s the first time it opened by itself. */
-    static long autoHideMs(boolean first) { return first ? 30_000 : 10_000; }
-
+    // ================================================================== frame counter
     static final int FPS_OFF = 0, FPS_LEFT = 1, FPS_CENTRE = 2, FPS_RIGHT = 3;
 
     /** Frames per second shown by the counter from 662's frame rate (1/100 Hz), -1 when there is no signal. */

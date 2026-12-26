@@ -15,6 +15,7 @@ import org.lumen.projector.panel.QuickPanel;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
+import org.lumen.projector.ui.Stay;
 
 /**
  * The manual focus of the MT9681 family ({@link FocusCard}) in the window of the menu, an activity, so the cover of the eye protection
@@ -86,7 +87,7 @@ public final class FocusPanel extends Panel {
 
     @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context c) { return OverlayHost.fullscreenParams(); }
 
-    @Override protected long autoHideMs() { return 0; }
+    @Override protected Stay stay() { return Stay.OPEN; }
 
     @Override protected void onShown(View root) { card.view().requestFocus(); }
 

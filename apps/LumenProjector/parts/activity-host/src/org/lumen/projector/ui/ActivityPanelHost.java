@@ -477,7 +477,7 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
     void resetAutoHide(Panel p) {
         if (p != current || p == aside) return;
         main.removeCallbacks(autoHide);
-        long ms = p.autoHideMs();
+        long ms = p.stay().ms;
         if (ms > 0) main.postDelayed(autoHide, ms);
     }
 

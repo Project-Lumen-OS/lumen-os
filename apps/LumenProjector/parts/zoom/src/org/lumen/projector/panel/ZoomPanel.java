@@ -25,6 +25,7 @@ import org.lumen.projector.geometry.ZoomSession.Why;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.PanelTheme;
+import org.lumen.projector.ui.Stay;
 
 /**
  * Zoom and shift, one screen for every projector: {@link ZoomSession} works, {@link ZoomStage} draws, {@link ZoomKind} says what the
@@ -36,7 +37,6 @@ import org.lumen.projector.ui.PanelTheme;
  */
 public final class ZoomPanel extends Panel implements ZoomSession.Card {
     private static final String TAG = "LumenZoom";
-    private static final long IDLE_MS = 60_000;
     /** The vendor went away before it was asked, or with the closing calls: nobody waits for it for ever. */
     private static final long START_MS = 6_000, LEAVE_MS = 10_000;
     /** What the stock's screens take beside the arrows and the volume keys. */
@@ -198,7 +198,7 @@ public final class ZoomPanel extends Panel implements ZoomSession.Card {
 
     // ------------------------------------------------------------------ the window
 
-    @Override protected long autoHideMs() { return closesIdle ? IDLE_MS : 0; }
+    @Override protected Stay stay() { return closesIdle ? Stay.ADJUSTMENT : Stay.OPEN; }
 
     /** The edge of the window is the edge of the picture on the wall, so it has to have every pixel of the display. */
     @Override protected WindowManager.LayoutParams onCreateLayoutParams(Context c) { return EdgeGrid.fullscreen(c, TAG); }

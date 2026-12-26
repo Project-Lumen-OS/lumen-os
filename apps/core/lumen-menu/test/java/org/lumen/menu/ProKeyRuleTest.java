@@ -73,7 +73,6 @@ final class ProKeyRuleTest {
         assertWithMessage("bar: LEFT, RIGHT, BACK (4) and media keys are not its close keys")
                 .that(!ProKeyRule.closes(ProKeyRule.DPAD_LEFT) && !ProKeyRule.closes(ProKeyRule.DPAD_RIGHT) && !ProKeyRule.closes(4)
                         && !ProKeyRule.closes(85)).isTrue();
-        assertWithMessage("the bar goes 3 s after the last key").that(ProKeyRule.HIDE_MS).isEqualTo(3_000);
     }
 
     @Test void aChoiceOfOffAndOnIsASwitch() {
