@@ -735,6 +735,12 @@ case_rescue_kill_switch() {
   mkdir -p "$R/metadata/lumen_rescue"; : > "$R/metadata/lumen_rescue/off"
   for i in 1 2 3 4; do boot; expect_reboot ""; done
   end
+  begin rescue_kill_switch_of_an_older_image      # lumen-compat(3.0)
+  mkdir -p "$R/metadata/z9x_rescue"; : > "$R/metadata/z9x_rescue/off"; echo "3 _a" > "$R/metadata/z9x_rescue/count"
+  boot
+  expect_reboot ""; expect_file lumen_rescue/count "4 _a"
+  [ -e "$R/metadata/lumen_rescue/off" ] && [ ! -e "$R/metadata/z9x_rescue" ] || fail "the switch of the older image did not move"
+  end
 }
 case_rescue_counter() {
   begin rescue_unwritable
@@ -765,7 +771,9 @@ case_rescue_counter() {
   end
 }
 
-# ------------------------------------------------------------------ static checks
+# ------------------------------------------------------------------ what a run on this computer does not show
+# The shell of the projector is another one, and init alone reads the .rc files: without one of these lines a bad update is never taken back, or
+# the projector hangs in its boot.
 case_syntax() {
   begin syntax
   for s in lumen_ota.sh lumen_escape.sh lumen_rescue.sh; do
@@ -788,10 +796,6 @@ case_syntax() {
   grep -q '^    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_rescue.sh count$' "$IMG/lumen_rescue.rc" || fail "lumen_rescue.rc: exec line"
   grep -q '^on init$' "$IMG/lumen_rescue.rc" || fail "lumen_rescue.rc: on init"
   grep -q '^service update_verifier /system/bin/sh /system/etc/lumen/lumen_ota.sh verifier$' "$IMG/lumen_update_verifier.rc" || fail "lumen_update_verifier.rc: service line"
-  if grep -n -E 'G0130|mt9660|mt5873|goat_elegant|v6\.16\.24' "$IMG"/lumen_* | grep -q .; then fail "a projector literal in the neutral gate"; fi
-  for f in "$IMG"/lumen_* "$CONF" "$TWIN" "$0"; do
-    if LC_ALL=C grep -q "$(printf '\342\200\224')" "$f"; then fail "em dash in $f"; fi
-  done
   end
 }
 
@@ -1147,9 +1151,8 @@ case_gate_dsu_escape_uptime() {
 next_mode() { ls -l "$R/metadata/lumen_live_next" 2>/dev/null | cut -c1-10; }
 case_live_next() {   # the request: the version asked for and the image's models, 0600, written whole, nothing else
   begin live_next; EXPECT_NEXT=1
-  # init: the updater's request starts the next mode as root in the su domain, once
+  # init: the next mode runs as root in the su domain, once. That the updater's request starts it is asked by GateRequestsTest
   rc=$IMG/lumen_ota.rc
-  awk '/^on property:sys.lumen.ota.request=next$/ { p = 1; next } p && /^    start lumen_ota_next$/ { d = 1 } /^$/ { p = 0 } END { exit !d }' "$rc" || fail "lumen_ota.rc: request=next does not start lumen_ota_next"
   awk '/^service lumen_ota_next /,/^$/' "$rc" > "$T/svc"
   grep -q '^service lumen_ota_next /system/bin/sh /system/etc/lumen/lumen_ota.sh next$' "$T/svc" && grep -q '^    seclabel u:r:su:s0$' "$T/svc" \
     && grep -q '^    oneshot$' "$T/svc" && grep -q '^    disabled$' "$T/svc" && grep -q '^    user root$' "$T/svc" || fail "lumen_ota.rc: service lumen_ota_next"

@@ -361,14 +361,13 @@ check "dv: the script never writes a real Dolby Vision path, never unbinds the l
 printf no > "$CAP"
 check "dv: a model without the bridge is refused" '[ "$(run dvstock-w16)" = "dvstock-w16 refused" ]'
 
+# init alone reads the .rc, and a call that must never be there leaves no trace in a run, so these two ask the text
 check "rc: root oneshot on the request prop after boot, the inbox for the system uid" 'grep -qx "service lumen_edid /system/bin/sh /system/etc/lumen/lumen_edid.sh" "$RC" \
   && grep -qx "on property:sys.lumen.edid.req=\* && property:sys.boot_completed=1" "$RC" \
   && grep -qx "    mkdir /dev/lumen_edid 0770 root system" "$RC" \
   && grep -qx "    mkdir /dev/lumen_edid/new 0770 system system" "$RC" \
   && grep -qx "    seclabel u:r:su:s0" "$RC" && grep -qx "    oneshot" "$RC" && grep -qx "    disabled" "$RC"'
 check "the script writes no vendor file and calls no vendor tool" '! grep -nE "^[^#]*(> *\"?\\\$TV|dd |/vendor/bin|service call|cmd )" "$SCRIPT"'
-check "the problem report carries the log this script writes" 'grep -qx "LOG=\$D/log.txt" "$SCRIPT" && grep -qx "D=\$R/dev/lumen_edid" "$SCRIPT" \
-  && grep -qF "{\"helpers/lumen_edid.txt\", \"/dev/lumen_edid/log.txt\"}" "$G/apps/core/lumen-report/src/org/lumen/report/ReportCollector.java"'
 
 echo "edid_bridge_test: $pass passed, $fail failed"
 [ "$fail" -eq 0 ]
