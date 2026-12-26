@@ -158,6 +158,7 @@ The same task refuses a list of global keys that Android would not read, a butto
 | kind | needed | found |
 | --- | --- | --- |
 | classes, components and resources | the folders that a recipe takes with `parts`, and the parts of the tables `<folder>.features`: by the row of the menu that a part serves (`row:NAME`), else by the line `feature` of the recipe. The game menu by the menu itself | files from there or a copy of them, and what the manifest declares |
+| texts and pictures | the ones that some app names: `R.string.x`, `@string/x`, a word of a table in the assets, or `"x"` in a class. A name that is put together at run time begins with one text in quotes that ends with `_` | the resources of the apps, without the overlays |
 | the rest of an app | nothing: what only some of the models with one vendor interface have is a part, or lies in the folder of the model or of a family | files that a sister lacks or has from another place |
 | programs of the image | `[capabilities]`, `hal_family` and `kernel` of the model | the sources in its plan |
 | kernel modules | `kernel` in `[device]`, by the table `image/kprofiles.tsv` of the vendor | every `.ko` in the plan and in the apps |
