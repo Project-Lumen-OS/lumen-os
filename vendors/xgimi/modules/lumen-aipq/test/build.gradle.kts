@@ -3,7 +3,8 @@
 //   test     JUnit 5 + Truth (test/java), each option over a vendor that the test plays:
 //            AiPqTest (the AI picture mode of the stock), PictureHoldTest (Same contrast and DBLE everywhere), ThreeDBlackTest (Turn off DBLE and Turn off
 //            rainbow reduction in 3D), ThreeDOriginalFrameTest and GameOriginalFrameTest (the original frame rate in 3D and in games),
-//            VssWireTest (the frame capture of MediaTek)
+//            AutoSwitchTest, StyleFilterTest, DolbyScreenTest, DynamicBlackTest (rows that more than one family has), VssWireTest (the frame capture of
+//            MediaTek)
 //   pitest   ./gradlew :lumen-aipq:pitCheck
 // The light rules that read the captured frames are those of apps/core/lumen-light-rules, with tests of their own.
 plugins {
@@ -12,9 +13,10 @@ plugins {
 }
 
 lumen.classes("main", listOf(lumen.moduleDir, lumen.core("lumen-light-rules")).map { it.resolve("src") },
-    *listOf("AiPq", "FrameStats", "GameOriginalFrame", "PictureHold", "ThreeDBlack", "ThreeDOriginalFrame", "VssWire").map { "org/lumen/aipq/$it.java" }.toTypedArray())
+    *listOf("AiPq", "AutoSwitch", "DolbyScreen", "DynamicBlack", "FrameStats", "GameOriginalFrame", "PictureHold", "StyleFilter", "ThreeDBlack", "ThreeDOriginalFrame", "VssWire").map { "org/lumen/aipq/$it.java" }.toTypedArray())
 
 pitest {
-    targetClasses = listOf("AiPq", "GameOriginalFrame", "PictureHold", "ThreeDBlack", "ThreeDOriginalFrame", "VssWire").flatMap { listOf("org.lumen.aipq.$it", "org.lumen.aipq.$it\$*") }.toSet()
+    targetClasses = listOf("AiPq", "AutoSwitch", "DolbyScreen", "DynamicBlack", "GameOriginalFrame", "PictureHold", "StyleFilter", "ThreeDBlack", "ThreeDOriginalFrame", "VssWire")
+        .flatMap { listOf("org.lumen.aipq.$it", "org.lumen.aipq.$it\$*") }.toSet()
     targetTests = setOf("org.lumen.aipq.*Test")
 }

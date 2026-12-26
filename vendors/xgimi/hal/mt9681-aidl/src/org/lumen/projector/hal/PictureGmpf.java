@@ -4,6 +4,7 @@ package org.lumen.projector.hal;
 import android.os.Parcel;
 import android.os.RemoteException;
 
+import org.lumen.aipq.DynamicBlack;
 import org.lumen.menu.ElderColorRule;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.model.ModelMenu;
@@ -58,8 +59,7 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
 
     @Override public boolean blackTuningSet(double value) throws RemoteException {
         stockGuard(FeatureId.PICTURE_BLACK_TUNING, "blackTuningSet");
-        double lim = PicturePageHal.BLACK_TUNING_MAX / PicturePageHal.BLACK_TUNING_SCALE;
-        if (!(value >= -lim && value <= lim)) throw new IllegalArgumentException("black tuning " + value);
+        if (!DynamicBlack.isVendor(value)) throw new IllegalArgumentException("black tuning " + value);
         return call(GmpfCall.SET_VIBRANT_HDRX_COEFF, p -> p.writeDouble(value), Parcel::readBoolean);
     }
 

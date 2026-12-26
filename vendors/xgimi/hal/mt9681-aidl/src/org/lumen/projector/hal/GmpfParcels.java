@@ -23,9 +23,7 @@ public final class GmpfParcels {
     static final int HSY_BYTES = 7;
     /** Reply words read back: 166 (return, marker, the 5 fields), 118 (return, the array), 186 (return, marker, 22). */
     static final int WB_POINT_REPLY = 7, HSY_REPLY = 1 + 1 + (HSY_BYTES + 3) / 4, SCREEN_REPLY = 2 + SCREEN_META_SIZE / 4;
-    /** The key of the stock auto mode switch read (GmTvManager 163 getExtDecInfo). */
-    static final String AUTO_SWITCH_KEY = "function&auto_switcher";
-    /** The keys of the signal panel's reads (the same call): IMAX Enhanced and Filmmaker Mode content, 1 = yes. */
+    /** The keys of the signal panel's reads (GmTvManager 163 getExtDecInfo): IMAX Enhanced and Filmmaker Mode content, 1 = yes. */
     public static final String IMAX_KEY = "format&isimax", FILMMAKER_KEY = "format&isfmm";
     /** stHdmiHwCfg (GmTvManager 153): hwPortId, cecEnable, arcEnable, physicalAddr, after the marker and SIZE. */
     static final int HDMI_HW_FIELDS = 4;

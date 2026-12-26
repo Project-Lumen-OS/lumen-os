@@ -4,6 +4,9 @@ package org.lumen.projector.hal;
 import android.os.Parcel;
 import android.os.RemoteException;
 
+import org.lumen.aipq.AutoSwitch;
+import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.Unit;
@@ -108,7 +111,7 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
 
     @Override public int screenSet(int gain, int size) throws RemoteException {
         extraGuard(FeatureId.PICTURE_HDR, "screenSet");
-        if (!ColorSequences.gain(gain) || !ColorSequences.contains(ColorSequences.HDR_SIZES, size)) {
+        if (!DolbyScreen.isGain(gain) || !ColorSequences.contains(ColorSequences.HDR_SIZES, size)) {
             throw new IllegalArgumentException("screen " + gain + " " + size);
         }
         int[] w = GmpfParcels.screenMeta(gain, size);
@@ -127,7 +130,7 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
 
     @Override public boolean dvSet(int gain, int size) throws RemoteException {
         extraGuard(FeatureId.PICTURE_DV_SCREEN, "dvSet");
-        if (!ColorSequences.gain(gain) || !ColorSequences.contains(ColorSequences.DV_SIZES, size)) {
+        if (!DolbyScreen.isGain(gain) || !DolbyScreen.isSize(size)) {
             throw new IllegalArgumentException("Dolby Vision " + gain + " " + size);
         }
         return call(GmpfCall.SET_DOLBY_VISION_TMAX, p -> { p.writeInt(gain); p.writeInt(size); }, Parcel::readBoolean);
@@ -151,7 +154,7 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
 
     @Override public int autoSwitch() throws RemoteException {
         extraGuard(FeatureId.PICTURE_AUTO_SWITCH, "autoSwitch");
-        int[] w = GmpfParcels.string(GmpfParcels.AUTO_SWITCH_KEY);
+        int[] w = GmpfParcels.string(AutoSwitch.KEY);
         return call(GmpfCall.GET_EXT_DEC_INFO, p -> write(p, w), Parcel::readInt);
     }
 
@@ -167,7 +170,7 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
 
     @Override public boolean lutOriginalSet() throws RemoteException {
         extraGuard(FeatureId.PICTURE_STYLE_FILTER, "lutOriginalSet");
-        int[] w = GmpfParcels.string(ColorSequences.lutOriginal(Unit.model()));
+        int[] w = GmpfParcels.string(StyleFilter.original(Unit.model()));
         return call(GmpfCall.SET_CUSTOMIZED_3D_LUT, p -> write(p, w), Parcel::readBoolean);
     }
 }

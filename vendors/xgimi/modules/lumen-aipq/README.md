@@ -19,6 +19,9 @@ The user's option Same contrast and DBLE everywhere (`picture.keep_contrast`, of
   Vision, HLG and the picture modes where stock refuses a setting are left to the vendor. Tested by
   `PictureHoldTest`.
 
+Rules of stock rows that more than one family of projectors has: `AutoSwitch` (the automatic change of the picture mode),
+`StyleFilter`, `DolbyScreen` (the size and the gain of the screen for Dolby Vision) and `DynamicBlack` (its three levels and the level tuning).
+
 And `StyleTable`: what each style of the game picture puts on the screen, read from the unit's own picture database (`xgimiconfig/<model>/pq/xgimipq.db`),
 so that the picture settings can show it (`GameStyles` in `apps/LumenProjector/parts/game-items`). Tested by `StyleTableTest` of the projector app.
 

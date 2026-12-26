@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.aipq.DynamicBlack;
 import org.lumen.aipq.PictureHold;
 import org.lumen.menu.CustomModes;
 import org.lumen.menu.FeatureId;
@@ -203,11 +204,11 @@ final class Mt9681PictureRows extends Mt9681Rows {
                 if (dynamicBlack()) x.on(FeatureId.PICTURE_DYNAMIC_BLACK, PicturePageSequences.dynamicBlackOn(type));
                 if (blackSteps()) {
                     if (!PicturePageSequences.dynamicBlackOn(type)) x.hide(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL);
-                    else x.put(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, MenuTokens.blackStep(page.dynamicBlackLevel()));
+                    else x.put(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, DynamicBlack.token(page.dynamicBlackLevel()));
                 }
                 if (blackTuning()) {
                     if (type == 0) x.hide(FeatureId.PICTURE_BLACK_TUNING);
-                    else x.number(FeatureId.PICTURE_BLACK_TUNING, PicturePageSequences.blackTuningRead(page));
+                    else x.number(FeatureId.PICTURE_BLACK_TUNING, DynamicBlack.tuning(page.blackTuning()));
                 }
             });
         }
@@ -437,7 +438,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
             case PICTURE_BLACK_TUNING: {                                  // stock VibrantCorrectDialog
                 if (!blackTuning()) return Result.refused(R_UNAVAILABLE, readNow());
                 int v = Integer.parseInt(value.trim());
-                if (v < PicturePageHal.BLACK_TUNING_MIN || v > PicturePageHal.BLACK_TUNING_MAX) throw new IllegalArgumentException("black tuning " + v);
+                if (!DynamicBlack.isTuning(v)) throw new IllegalArgumentException("black tuning " + v);
                 if (page.dynamicBlack() == 0) return Result.refused(R_UNAVAILABLE, readNow());   // stock: no row then
                 Integer back = PicturePageSequences.blackTuningSend(page, v);
                 return check(back != null && back == v);
@@ -484,7 +485,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
             }
             case PICTURE_DYNAMIC_BLACK_LEVEL: {                           // stock image_mode_set_dynamic_state: 173, then 172(1)
                 if (!blackSteps()) return Result.refused(R_UNAVAILABLE, readNow());
-                int level = MenuTokens.blackStep(value);
+                int level = DynamicBlack.level(value);
                 if (level < 0) throw new IllegalArgumentException("dynamic black level " + value);
                 int mode = page.pictureMode();
                 if (!PicturePageSequences.dynamicBlackAllowed(mode)) return Result.refused(dynamicBlackBlocked(mode), readNow());

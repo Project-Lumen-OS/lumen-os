@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.picture;
 
+import org.lumen.aipq.DolbyScreen;
+
 /**
  * The colour and screen pages of the stock (newsettings v1.1.42 PictureViewModel): the white balance with 2 and with 11 points, the colour correction, the HDR and
- * the Dolby Vision screen, the auto mode switch and the original cube of the style filter. One method for one call. The values, their order and the rules of the stock
- * are in ColorSequences, the layouts of the parcels in GmpfParcels, and the client sends a call only where ModelMenu names its row. Every GmTvManager call that takes a
+ * the Dolby Vision screen (GmTvManager 73, 76 and 77), the auto mode switch and the original cube of the style filter. One method for one call. The values, their
+ * order and the rules of the stock are in ColorSequences and, where other adapters need them too, in DolbyScreen, AutoSwitch and StyleFilter. The layouts of the parcels are in GmpfParcels, and the client sends a call only where ModelMenu names its row. Every GmTvManager call that takes a
  * window gets 0, as from the stock.
  */
-public interface ColorHal {
+public interface ColorHal extends DolbyScreen.Port {
     /** The window argument of the GmTvManager calls here (stock eWindow 0). */
     int WINDOW = 0;
 
@@ -32,7 +34,7 @@ public interface ColorHal {
     /** GmTvManager 164 ResetPictureToDefault(0, 0, paramClass): one of ColorSequences.RESET_* only. */
     boolean colorReset(int paramClass) throws Exception;
 
-    /** GmTvManager 78 getHdrType(): the content kind (ProPictureSequences.HDR_*, ColorSequences.HDR_DOLBY). */
+    /** GmTvManager 78 getHdrType(): the content kind (ProPictureSequences.HDR_*, DolbyScreen.HDR_DOLBY). */
     int hdrType() throws Exception;
 
     /** GmTvManager 186 GetScreenMetaData: {gain, size} the HDR tone mapping assumes, null when not filled. */
@@ -40,15 +42,6 @@ public interface ColorHal {
 
     /** GmTvManager 185 SetScreenMetaData(0, 0, gain, size, 0, 0, 54 zero bytes). */
     int screenSet(int gain, int size) throws Exception;
-
-    /** GmTvManager 76 getDolbyVisionTmaxSize(). */
-    int dvSize() throws Exception;
-
-    /** GmTvManager 77 getDolbyVisionTmaxGain(). */
-    int dvGain() throws Exception;
-
-    /** GmTvManager 73 setDolbyVisionTmax(gain, size). */
-    boolean dvSet(int gain, int size) throws Exception;
 
     /** GmTvManager 75 getDolbyVisionPicMode(): ColorSequences.DV_MODE_* (0 Dolby Vision Bright, 1 Dolby Vision Dark). */
     int dvMode() throws Exception;
@@ -65,6 +58,6 @@ public interface ColorHal {
     /** GmTvManager 155 getCustomized3DLut(): the cube file in use. */
     String lut() throws Exception;
 
-    /** GmTvManager 154 setCustomized3DLut(the model's own original cube, ColorSequences.lutOriginal), nothing else. */
+    /** GmTvManager 154 setCustomized3DLut(the model's own original cube, org.lumen.aipq.StyleFilter.original), nothing else. */
     boolean lutOriginalSet() throws Exception;
 }

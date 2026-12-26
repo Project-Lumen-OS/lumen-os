@@ -108,16 +108,6 @@ public final class MenuTokens {
     /** A level angle as the stock dialog shows it: one decimal and a degree sign (AngleMonitorDialog "%.1f" + "°"). */
     static String angleText(float deg) { return String.format(java.util.Locale.ROOT, "%.1f°", deg); }
 
-    /** The levels 1, 2, 3 of a dynamic black with four steps, null and -1 for another one. */
-    private static final String[] BLACK_STEPS = {"low", "medium", "high"};
-
-    static String blackStep(int level) { return level >= 1 && level <= BLACK_STEPS.length ? BLACK_STEPS[level - 1] : null; }
-
-    static int blackStep(String token) {
-        for (int i = 0; i < BLACK_STEPS.length; i++) if (BLACK_STEPS[i].equals(token)) return i + 1;
-        return -1;
-    }
-
     /** Why the dynamic black is refused in a picture mode: the office / PC mode, else (HDR Vivid) just "not available". */
     public static String dynamicBlackBlocked(int pictureMode) { return pictureMode == 6 || pictureMode == 25 ? R_NOT_OFFICE : R_UNAVAILABLE; }
 

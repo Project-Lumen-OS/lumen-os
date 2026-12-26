@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.picture;
 
+import org.lumen.aipq.DolbyScreen;
 import org.lumen.menu.PictureNow;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.source.HdmiHal;
@@ -45,7 +46,7 @@ public final class Mt9681PictureNow {
      */
     public static boolean dolbyPlays(ModelMenu menu, ColorHal color) {
         try {
-            return menu.dolbyModes && color != null && ColorSequences.dvShown(color.hdrType());
+            return menu.dolbyModes && color != null && DolbyScreen.shown(color.hdrType());
         } catch (Exception e) {
             return false;
         }

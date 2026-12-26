@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.aipq.AutoSwitch;
+import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
@@ -35,15 +38,15 @@ final class Mt9681ColorRows extends Mt9681Rows {
     public void readRows(MenuState.Builder b) {
         ColorHal c = env.color;
         if (has(FeatureId.PICTURE_DV_SCREEN)) {
-            read(b, x -> { if (!ColorSequences.dvShown(c.hdrType())) x.disable(FeatureId.PICTURE_DV_SCREEN); });
-            if (has(FeatureId.PICTURE_DV_SCREEN_SIZE)) read(b, x -> x.put(FeatureId.PICTURE_DV_SCREEN_SIZE, token(ColorSequences.DV_SIZES, c.dvSize())));
+            read(b, x -> { if (!DolbyScreen.shown(c.hdrType())) x.disable(FeatureId.PICTURE_DV_SCREEN); });
+            if (has(FeatureId.PICTURE_DV_SCREEN_SIZE)) read(b, x -> x.put(FeatureId.PICTURE_DV_SCREEN_SIZE, sizeToken(c.dvSize())));
             if (has(FeatureId.PICTURE_DV_SCREEN_GAIN)) read(b, x -> x.put(FeatureId.PICTURE_DV_SCREEN_GAIN, gainToken(c.dvGain())));
         }
         if (has(FeatureId.PICTURE_AUTO_SWITCH)) {
             read(b, x -> {
-                boolean on = c.autoSwitch() == ColorSequences.AUTO_ON;
+                boolean on = c.autoSwitch() == AutoSwitch.ON;
                 x.on(FeatureId.PICTURE_AUTO_SWITCH, on);
-                x.hideIf(FeatureId.PICTURE_AUTO_SWITCH, !ColorSequences.autoSwitchShown(page.pictureMode(), on, c.hdrType()));
+                x.hideIf(FeatureId.PICTURE_AUTO_SWITCH, !AutoSwitch.shown(page.pictureMode(), on, c.hdrType()));
             });
         }
         for (int i = 0; i < ColorSequences.WB2_ROWS.length; i++) {
@@ -80,15 +83,15 @@ final class Mt9681ColorRows extends Mt9681Rows {
                 if (has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) x.put(FeatureId.PICTURE_HDR_SCREEN_SIZE, token(ColorSequences.HDR_SIZES, s[1]));
                 if (has(FeatureId.PICTURE_HDR_SCREEN_GAIN)) {
                     x.put(FeatureId.PICTURE_HDR_SCREEN_GAIN, ColorSequences.hdrGainAllowed(mode) ? gainToken(s[0])
-                            : String.valueOf(ColorSequences.GAIN_DEFAULT));
+                            : String.valueOf(DolbyScreen.GAIN_DEFAULT));
                 }
             });
         }
         if (has(FeatureId.PICTURE_STYLE_FILTER)) {
             read(b, x -> {
-                String t = ColorSequences.lutToken(c.lut(), env.bootModel);
+                String t = StyleFilter.token(c.lut(), env.bootModel);
                 x.put(FeatureId.PICTURE_STYLE_FILTER, t);
-                x.hideIf(FeatureId.PICTURE_STYLE_FILTER, ColorSequences.LUT_ORIGINAL.equals(t));
+                x.hideIf(FeatureId.PICTURE_STYLE_FILTER, StyleFilter.ORIGINAL.equals(t));
             });
         }
     }
@@ -147,35 +150,35 @@ final class Mt9681ColorRows extends Mt9681Rows {
             }
             case PICTURE_HDR_SCREEN_GAIN: {
                 int gain = Integer.parseInt(value.trim());
-                if (!ColorSequences.gain(gain)) throw new IllegalArgumentException("screen gain " + value);
+                if (!DolbyScreen.isGain(gain)) throw new IllegalArgumentException("screen gain " + value);
                 if (!ColorSequences.hdrPageShown(c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
                 if (!ColorSequences.hdrGainAllowed(page.pictureMode())) return Result.refused(R_IMAX_GAIN, readNow());
                 return check(ColorSequences.screenGainSet(c, gain) == gain);
             }
             case PICTURE_DV_SCREEN_SIZE: {
                 int size = Integer.parseInt(value.trim());
-                if (!ColorSequences.contains(ColorSequences.DV_SIZES, size)) throw new IllegalArgumentException("Dolby Vision size " + value);
-                if (!ColorSequences.dvShown(c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
+                if (!DolbyScreen.isSize(size)) throw new IllegalArgumentException("Dolby Vision size " + value);
+                if (!DolbyScreen.shown(c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
                 return check(ColorSequences.dvSizeSet(c, size) == size);
             }
             case PICTURE_DV_SCREEN_GAIN: {
                 int gain = Integer.parseInt(value.trim());
-                if (!ColorSequences.gain(gain)) throw new IllegalArgumentException("Dolby Vision gain " + value);
-                if (!ColorSequences.dvShown(c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
+                if (!DolbyScreen.isGain(gain)) throw new IllegalArgumentException("Dolby Vision gain " + value);
+                if (!DolbyScreen.shown(c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
                 return check(ColorSequences.dvGainSet(c, gain) == gain);
             }
             case PICTURE_AUTO_SWITCH: {
                 boolean want = onOff(value);
-                if (want && !ColorSequences.autoSwitchShown(page.pictureMode(), false, c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
+                if (want && !AutoSwitch.shown(page.pictureMode(), false, c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
                 return check(ColorSequences.autoSwitchSet(c, want) == want);
             }
             default: {                                                    // PICTURE_STYLE_FILTER
-                if (!ColorSequences.LUT_ORIGINAL.equals(value)) {
-                    if (ColorSequences.LUT_FILTER.equals(value)) return Result.refused(R_UNAVAILABLE, readNow());
+                if (!StyleFilter.ORIGINAL.equals(value)) {
+                    if (StyleFilter.FILTER.equals(value)) return Result.refused(R_UNAVAILABLE, readNow());
                     throw new IllegalArgumentException("style filter " + value);
                 }
-                if (!ColorSequences.filterAllowed(page.pictureMode())) return Result.refused(R_IMAX_FILTER, readNow());
-                return check(ColorSequences.LUT_ORIGINAL.equals(ColorSequences.lutOriginalSet(c, env.bootModel)));
+                if (!StyleFilter.allowed(page.pictureMode())) return Result.refused(R_IMAX_FILTER, readNow());
+                return check(StyleFilter.ORIGINAL.equals(ColorSequences.lutOriginalSet(c, env.bootModel)));
             }
         }
     }
@@ -215,8 +218,10 @@ final class Mt9681ColorRows extends Mt9681Rows {
     }
 
     private static String gainToken(int v) {
-        return ColorSequences.gain(v) ? String.valueOf(v) : null;
+        return DolbyScreen.isGain(v) ? String.valueOf(v) : null;
     }
+
+    private static String sizeToken(int v) { return DolbyScreen.isSize(v) ? String.valueOf(v) : null; }
 
     private static List<String> tokens(int[] list) {
         List<String> out = new ArrayList<>();

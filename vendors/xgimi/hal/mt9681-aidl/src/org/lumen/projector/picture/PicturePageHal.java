@@ -19,14 +19,6 @@ public interface PicturePageHal {
     int LENS_DISP_BOOST = 1;
     /** DisplayManager 151 setLensDispMode: 0 leaves the Boost (stock BrightnessCell.exitBoostMode). */
     int LENS_DISP_NORMAL = 0;
-    /**
-     * The stock dynamic black level tuning (VibrantCorrectDialog): steps -40..40 of the two-way slider, the vendor
-     * value is the step / 2000 (setVibrantHDRXCoeff -0.02..0.02), 0 in the middle.
-     */
-    int BLACK_TUNING_MIN = -40;
-    int BLACK_TUNING_MAX = 40;
-    double BLACK_TUNING_SCALE = 2000.0;
-
     /** DisplayManager 7 getDlpLumensLevel(). */
     int lightLevel() throws Exception;
 
@@ -42,7 +34,7 @@ public interface PicturePageHal {
     /** DisplayManager 192 getVibrantHDRXCoeff(): the dynamic black level tuning as the vendor keeps it. */
     double blackTuning() throws Exception;
 
-    /** DisplayManager 193 setVibrantHDRXCoeff(value), value within +-BLACK_TUNING_MAX / BLACK_TUNING_SCALE only. */
+    /** DisplayManager 193 setVibrantHDRXCoeff(value), one of the slider only (DynamicBlack.isVendor). */
     boolean blackTuningSet(double value) throws Exception;
 
     int pictureGet(PictureItem item) throws Exception;

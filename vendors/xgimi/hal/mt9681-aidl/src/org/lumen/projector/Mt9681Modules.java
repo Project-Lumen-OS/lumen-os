@@ -13,6 +13,7 @@ import android.util.Log;
 import org.lumen.about.AboutHost;
 import org.lumen.about.AboutProvider;
 import org.lumen.about.UsageHours;
+import org.lumen.aipq.DolbyScreen;
 import org.lumen.audio.SoundOutput;
 import org.lumen.audio.VendorAudioRelay;
 import org.lumen.hdmi.HdmiAudio;
@@ -271,7 +272,7 @@ public final class Mt9681Modules implements ProjectorModules {
         DvBlackFamily.install(app, new DvBlackFamily.Vendor() {
             @Override public boolean screenPage() { return ModelMenu.of(Unit.model()).has(FeatureId.PICTURE_DV_SCREEN); }
 
-            @Override public boolean rebuild() throws Exception { return ColorSequences.dvRebuild(new ColorGmpf()); }
+            @Override public boolean rebuild() throws Exception { return DolbyScreen.again(new ColorGmpf()); }
 
             @Override public void onScreen(Runnable r) { ColorSequences.afterDvSet = r; }
         });

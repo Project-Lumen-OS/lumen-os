@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.aipq.DolbyScreen;
 import org.lumen.menu.CustomModes;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Result;
-import org.lumen.projector.picture.ColorSequences;
 import org.lumen.projector.picture.CustomPictureHal;
 import org.lumen.projector.picture.Mt9681PictureNow;
 
@@ -82,7 +82,7 @@ final class Mt9681CustomRows extends Mt9681Rows {
     /** Dolby Vision plays: the vendor reads its own Dolby Vision mode id, the picture mode is Mt9681PictureRows'. */
     private boolean dolbyPlays() {
         try {
-            return ColorSequences.dvShown(env.color.hdrType());
+            return DolbyScreen.shown(env.color.hdrType());
         } catch (Exception e) {
             return false;
         }

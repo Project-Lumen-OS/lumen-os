@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.picture;
 
+import org.lumen.aipq.AutoSwitch;
+import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.FeatureId;
 
 /**
@@ -32,21 +35,9 @@ public final class ColorSequences {
     /** ResetPictureToDefault(0, 0, class) of the three pages: 2-point 0x70000, 11-point 0x60000, colour correction 0xD0000. */
     public static final int RESET_WB2 = 0x70000, RESET_WB11 = 0x60000, RESET_CC = 0xD0000;
 
-    /** getHdrType of Dolby Vision content (PictureUtils). */
-    static final int HDR_DOLBY = 2;
     /** HDR screen sizes in inches (picture_hdr_curtain_size), and the only ones in IMAX Enhanced (imax_supported_screen_sizes). */
     public static final int[] HDR_SIZES = {80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 250, 300};
     static final int[] IMAX_SIZES = {80, 120, 150};
-    /** Dolby Vision screen sizes (picture_dolby_curtain_size map). */
-    public static final int[] DV_SIZES = {80, 88, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 250, 300};
-    /** Screen gain x10, 0.5 .. 2.0 (picture_hdr_curtain_gain, picture_dolby_curtain_gain); stock's fallbacks 10 and 100. */
-    public static final int GAIN_MIN = 5, GAIN_MAX = 20, GAIN_DEFAULT = 10, DV_SIZE_DEFAULT = 100;
-
-    /** getExtDecInfo answers 1 while the auto mode switch is on. */
-    public static final int AUTO_ON = 1;
-    /** picture.style_filter tokens: the original cube, or a filter set on stock. */
-    public static final String LUT_ORIGINAL = "original", LUT_FILTER = "custom";
-
     public static boolean inRange(int v) { return v >= MIN && v <= MAX; }
 
     /** The value for a slider, null outside 0..100 (the row then shows none). */
@@ -56,8 +47,6 @@ public final class ColorSequences {
         for (int x : list) if (x == v) return true;
         return false;
     }
-
-    public static boolean gain(int v) { return v >= GAIN_MIN && v <= GAIN_MAX; }
 
     // ------------------------------------------------------------------ 2-point white balance
 
@@ -115,7 +104,7 @@ public final class ColorSequences {
      * too: feature capacity_hdr_screen has bit 8 on every family model).
      */
     public static boolean hdrPageShown(int hdrType) {
-        return hdrType > ProPictureSequences.HDR_SDR && hdrType != HDR_DOLBY;
+        return hdrType > ProPictureSequences.HDR_SDR && hdrType != DolbyScreen.HDR_DOLBY;
     }
 
     /** The sizes offered: in IMAX Enhanced only its own three. */
@@ -132,7 +121,7 @@ public final class ColorSequences {
     public static int screenSizeSet(ColorHal h, int size) throws Exception {
         if (!contains(HDR_SIZES, size)) throw new IllegalArgumentException("screen size " + size);
         int[] now = h.screen();
-        if (now == null || !gain(now[0])) return -1;
+        if (now == null || !DolbyScreen.isGain(now[0])) return -1;
         h.screenSet(now[0], size);
         int[] back = h.screen();
         return back == null ? -1 : back[1];
@@ -140,7 +129,7 @@ public final class ColorSequences {
 
     /** Stock gain step: 186 for the size, 185 with the new gain and that size, then 186. -1 when nothing was sent. */
     public static int screenGainSet(ColorHal h, int gain) throws Exception {
-        if (!gain(gain)) throw new IllegalArgumentException("screen gain " + gain);
+        if (!DolbyScreen.isGain(gain)) throw new IllegalArgumentException("screen gain " + gain);
         int[] now = h.screen();
         if (now == null || !contains(HDR_SIZES, now[1])) return -1;
         h.screenSet(gain, now[1]);
@@ -155,7 +144,7 @@ public final class ColorSequences {
      */
     public static boolean screenAgain(ColorHal h) throws Exception {
         int[] now = h.screen();
-        if (now == null || !gain(now[0]) || !contains(HDR_SIZES, now[1])) return false;
+        if (now == null || !DolbyScreen.isGain(now[0]) || !contains(HDR_SIZES, now[1])) return false;
         h.screenSet(now[0], now[1]);
         return true;
     }
@@ -194,30 +183,22 @@ public final class ColorSequences {
         return c.dvMode();
     }
 
-    /** Stock PictureFactory setEnabled(isDolbyVideo): the page works only while Dolby Vision plays. */
-    public static boolean dvShown(int hdrType) {
-        return hdrType == HDR_DOLBY;
-    }
-
-    /**
-     * Stock picture_dolby_curtain_size: setDolbyVisionTmax(the gain shown or 10, size), then 76. (The (12, size) calls
-     * of the picture_dolby_88_size / _100_size nodes are in no tree of this family.)
-     */
+    /** Another size of the Dolby Vision screen, and Lumen Core hears of it. */
     public static int dvSizeSet(ColorHal h, int size) throws Exception {
-        if (!contains(DV_SIZES, size)) throw new IllegalArgumentException("Dolby Vision size " + size);
-        int g = h.dvGain();
-        h.dvSet(gain(g) ? g : GAIN_DEFAULT, size);
-        afterDv();
-        return h.dvSize();
+        try {
+            return DolbyScreen.size(h, size);
+        } finally {
+            afterDv();
+        }
     }
 
-    /** Stock picture_dolby_curtain_gain: setDolbyVisionTmax(gain, the size shown or 100), then 77. */
+    /** Another gain of it. */
     public static int dvGainSet(ColorHal h, int gain) throws Exception {
-        if (!gain(gain)) throw new IllegalArgumentException("Dolby Vision gain " + gain);
-        int s = h.dvSize();
-        h.dvSet(gain, contains(DV_SIZES, s) ? s : DV_SIZE_DEFAULT);
-        afterDv();
-        return h.dvGain();
+        try {
+            return DolbyScreen.gain(h, gain);
+        } finally {
+            afterDv();
+        }
     }
 
     /**
@@ -231,58 +212,17 @@ public final class ColorSequences {
         if (r != null) r.run();
     }
 
-    /**
-     * dv_black's vendor rebuild: the stock DV screen size call (TV 73) with the current gain (77) and size (76), as the
-     * stock DV screen page sends it: the vendor writes its table into the user files and regenerates its DM target.
-     * The caller hands the HAL (the app's vendor transport), so this file stays free of the transport class.
-     */
-    public static boolean dvRebuild(ColorHal h) throws Exception {
-        int gain = h.dvGain(), size = h.dvSize();
-        return h.dvSet(gain(gain) ? gain : GAIN_DEFAULT, contains(DV_SIZES, size) ? size : DV_SIZE_DEFAULT);
-    }
-
     // ------------------------------------------------------------------ auto mode switch, style filter
 
-    /**
-     * The picture modes the stock auto mode switch belongs to: the tree node image_set_mode_auto_switch has the support
-     * list IMAX, HdrVivid, Filmmaker (every tree of the family), so stock shows the row only while one of these modes is
-     * the current one (IMAX Enhanced 2, HDR Vivid 26, Filmmaker 27).
-     */
-    static final int[] AUTO_SWITCH_MODES = {ProPictureSequences.MODE_IMAX, 26, 27};
-
-    /**
-     * The auto mode switch row is shown in an auto switch mode, as on stock, and also while the vendor reads it on in
-     * any other mode (an older Lumen build offered the row in every mode), so it can be turned off there. Never while
-     * Dolby Vision plays (the node's support list has no DOLBY).
-     */
-    public static boolean autoSwitchShown(int pictureMode, boolean on, int hdrType) {
-        return !dvShown(hdrType) && (on || contains(AUTO_SWITCH_MODES, pictureMode));
-    }
-
-    /** Stock image_set_mode_auto_switch: toggleAutoMode(0, on), then getExtDecInfo == 1. */
+    /** Stock image_set_mode_auto_switch: toggleAutoMode(0, on), then what the vendor has. */
     public static boolean autoSwitchSet(ColorHal h, boolean on) throws Exception {
         h.autoSwitchSet(on);
-        return h.autoSwitch() == AUTO_ON;
-    }
-
-    /** The stock Original style filter (lens id -1): the model's own cube in its vendor config. */
-    public static String lutOriginal(String model) {
-        return "/mnt/vendor/xgimiconfig/" + model + "/HDR/3dlut0.cube";
-    }
-
-    /** The style filter token of a cube path: a filter set on stock, else (original, empty, nothing read) the original. */
-    public static String lutToken(String path, String model) {
-        return path == null || path.isEmpty() || path.equals(lutOriginal(model)) ? LUT_ORIGINAL : LUT_FILTER;
-    }
-
-    /** Stock: IMAX Enhanced does not take a style filter. */
-    public static boolean filterAllowed(int pictureMode) {
-        return pictureMode != ProPictureSequences.MODE_IMAX;
+        return h.autoSwitch() == AutoSwitch.ON;
     }
 
     /** Back to the original cube: 154 with the model's original path, then the read. */
     public static String lutOriginalSet(ColorHal h, String model) throws Exception {
         h.lutOriginalSet();
-        return lutToken(h.lut(), model);
+        return StyleFilter.token(h.lut(), model);
     }
 }

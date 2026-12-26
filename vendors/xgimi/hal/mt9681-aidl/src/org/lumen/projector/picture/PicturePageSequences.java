@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.picture;
 
+import org.lumen.aipq.DynamicBlack;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.modules.DbleSwitch;
@@ -141,24 +142,10 @@ public final class PicturePageSequences {
         return lightRead(h, boost);
     }
 
-    /**
-     * The dynamic black level tuning as the stock slider shows it (VibrantCorrectDialog.getCurValue:
-     * getVibrantHDRXCoeff() * 2000, a two-way slider -40..40): the step, or null outside it (no value invented).
-     */
-    public static Integer blackTuningRead(PicturePageHal h) throws Exception {
-        double d = h.blackTuning() * PicturePageHal.BLACK_TUNING_SCALE;
-        if (Double.isNaN(d) || d < PicturePageHal.BLACK_TUNING_MIN - 0.5 || d > PicturePageHal.BLACK_TUNING_MAX + 0.5) return null;
-        return (int) Math.round(d);
-    }
-
-    /**
-     * One step of the tuning slider sent as stock does on each LEFT / RIGHT (setValue(step / 2000)), then read back.
-     * Steps outside -40..40 are not sent.
-     */
+    /** One step of the tuning slider sent as stock does on each LEFT / RIGHT (VibrantCorrectDialog), then read back. */
     public static Integer blackTuningSend(PicturePageHal h, int step) throws Exception {
-        if (step < PicturePageHal.BLACK_TUNING_MIN || step > PicturePageHal.BLACK_TUNING_MAX) return blackTuningRead(h);
-        h.blackTuningSet(step / PicturePageHal.BLACK_TUNING_SCALE);
-        return blackTuningRead(h);
+        if (DynamicBlack.isTuning(step)) h.blackTuningSet(DynamicBlack.vendor(step));
+        return DynamicBlack.tuning(h.blackTuning());
     }
 
     /**
