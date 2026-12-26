@@ -36,6 +36,7 @@ class KernelModulesTest {
         final Map<String, Integer> order = new LinkedHashMap<>();
         final List<byte[]> stock = new ArrayList<>();
         final List<String> untrusted = new ArrayList<>();
+        final List<String> gone = new ArrayList<>();
         String profiles, banner = BANNER;
         boolean modulesDisabled, answer = true, disabledLock;
         /** the loader's state: name -> sha256 */
@@ -52,6 +53,7 @@ class KernelModulesTest {
         @Override public boolean modulesDisabled() { return modulesDisabled; }
         @Override public List<byte[]> stockModules() { return stock; }
         @Override public boolean trusted(String pkg) { return !untrusted.contains(pkg); }
+        @Override public boolean installed(String pkg) { return !gone.contains(pkg); }
         @Override public String rows(String pkg) { return rows.get(pkg); }
         @Override public byte[] asset(String pkg, String path) { return assets.get(pkg + "/" + path); }
         @Override public byte[] hub(String file) { return hubs.get(file); }
@@ -766,6 +768,8 @@ class KernelModulesTest {
     @Test void removalTakesTheModulesOutAndForgetsTheWishes() throws Exception {
         unit.store.put("param." + PKG + ".lumen_test.mode", "200");
         call("load", MODULE);
+        unit.rows.remove(PKG);                                      // Android tells it when the package and its files are gone
+        unit.gone.add(PKG);
         cap.removed(PKG);
         assertThat(unit.loaded).isEmpty();
         assertThat(unit.store.keySet()).isEmpty();
@@ -775,6 +779,38 @@ class KernelModulesTest {
         cap.removed(PKG);                                           // no answer: nothing thrown
         cap.clientGone(MODULE);                                     // a process death changes nothing
         assertThat(unit.requests).containsExactly("req REQ\ncore 100\nprofile k64\nmode auto\n");      // only the state asked
+    }
+
+    /** The other module stays, and the hub that it needs. */
+    @Test void removalLeavesTheKernelModulesOfAnotherPackage() throws Exception {
+        other(1);
+        call("load", MODULE);
+        cap.load(OTHER, false);
+        unit.rows.remove(PKG);
+        cap.removed(PKG);
+        assertThat(unit.loaded.keySet()).containsExactly("lumen_port", "lumen_other");
+        unit.rows.remove(OTHER);
+        cap.removed(OTHER);
+        assertThat(unit.loaded).isEmpty();
+    }
+
+    /** Nobody heard of the removal, because no Core was there: the next one forgets the wish, or the module would load by itself when it is installed again. */
+    @Test void aModuleThatWentWhileCoreWasAway() throws Exception {
+        call("load", MODULE);
+        unit.rows.remove(PKG);
+        unit.gone.add(PKG);
+        assertThat(new KernelModules(unit).bootLoad()).isEmpty();
+        assertThat(unit.loaded).isEmpty();
+        assertThat(unit.store).isEmpty();
+    }
+
+    /** The new build of a module has nothing for this kernel: what the build before it has loaded goes. */
+    @Test void anUpdateWithoutAKernelModuleTakesTheOldOneOut() throws Exception {
+        call("load", MODULE);
+        unit.rows.put(PKG, "");
+        cap.updated(PKG);
+        assertThat(unit.loaded).isEmpty();
+        assertThat(unit.store).containsExactly("want." + PKG, "1");      // the wish stays for the build after that
     }
 
     @Test void afterTheBootTheWantedModulesLoadAutomaticallyInInstallOrder() throws Exception {

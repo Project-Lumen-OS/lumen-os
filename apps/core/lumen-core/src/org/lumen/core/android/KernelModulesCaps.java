@@ -151,6 +151,15 @@ final class KernelModulesCaps {
             }
         }
 
+        @Override public boolean installed(String pkg) {
+            try {
+                app.getPackageManager().getPackageInfo(pkg, 0);
+                return true;
+            } catch (PackageManager.NameNotFoundException e) {
+                return false;
+            }
+        }
+
         @Override public String rows(String pkg) {
             byte[] b = asset(pkg, CoreProtocol.KMOD_ASSET, MAX_ROWS_BYTES);
             return b == null ? null : new String(b, StandardCharsets.UTF_8);
