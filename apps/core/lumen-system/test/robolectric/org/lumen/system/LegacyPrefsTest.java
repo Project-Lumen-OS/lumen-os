@@ -35,17 +35,9 @@ public final class LegacyPrefsTest {
     private final File tree = new File(System.getProperty("lumen.gsi")), table = new File(tree, "platform/image/lumen_legacy_names.tsv");
     private final List<String[]> rows = LegacyPrefs.rows(table);
 
-    @Test public void theTableOfTheImagesHasEveryNameThatMoved() throws Exception {
+    @Test public void theTableOfTheImagesHasTheNamesThatMoved() throws Exception {
         check(rows.size() >= 20, "the table has the prefs rows of the apps (" + rows.size() + ")");
-        int want = 0, have = 0;
-        for (String l : Files.readAllLines(new File(tree, "tools/rename/names.tsv").toPath())) {
-            String[] f = l.split("\t");
-            if (f.length >= 5 && f[0].equals("compat") && f[1].equals("prefs") && f[4].equals("migrate")) {
-                want++;
-                for (String[] r : rows) if (r[0].equals(f[2]) && r[1].equals(f[3])) { have++; break; }
-            }
-        }
-        check(want > 0 && want == have, "every prefs row of names.tsv is in the table (" + have + "/" + want + ")");
+        check(rows.stream().map(r -> r[0]).distinct().count() == rows.size(), "an old file goes to one place");
         check(LegacyPrefs.rows(new File(table.getPath() + ".none")).isEmpty(), "no table: no rows");
     }
 

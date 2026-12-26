@@ -80,7 +80,7 @@ object SensorPermissions {
     data class Row(val path: String, val permission: String, val app: String, val why: String, val owner: String, val line: Int) {
         /**
          * The row's place: its path, where `*` stands for any part of one file or folder name (a file whose name holds a
-         * model word is written with `*` there, so the table names no model: kt rename guard).
+         * model word is written with `*` there, so the table names no model).
          */
         fun names(h: Hit): Boolean = h.permission == permission && glob(path).matches(h.path)
     }

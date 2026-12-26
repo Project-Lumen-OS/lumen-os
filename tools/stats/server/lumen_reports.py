@@ -694,8 +694,8 @@ def summary_of(zip_path, limit=12000):
         return [], ""
 
 
-# the log tags of Lumen's apps before the rename by function (tools/rename/names.tsv `tag` and `apk` rows: a family
-# prefix, then the function; JMGO and Play 6 had their own prefix) and after it (Lumen + the function)
+# the log tags of Lumen's apps before the rename by function (a family prefix, then the function; JMGO
+# and Play 6 had their own prefix) and after it (Lumen + the function)
 OLD_TAG_RE = re.compile(r"^(?:Play6|Z9x|X50|Hb|P6|Jmgo)(?=[A-Z0-9]|$)")
 # a threadtime logcat line: date time pid tid level tag: message
 LOG_LINE_RE = re.compile(r"^\S+\s+\S+\s+\d+\s+\d+\s+[VDIWEFA]\s+(.+?)\s*: ")

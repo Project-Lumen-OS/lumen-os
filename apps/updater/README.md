@@ -2,7 +2,7 @@
 
 Every model's updater is this app: the shared module `apps/core/lumen-updater` (the whole app: screens, checks,
 download, install, statistics) plus three pieces of model data. Every model ships it as one APK,
-`/system/app/LumenUpdater/LumenUpdater.apk` (the names the first builds had are rows of `apps/app_aliases.tsv`); the
+`/system/app/LumenUpdater/LumenUpdater.apk`; the
 package `org.lumen.updater`, its signer and the OTA wire ids never change, so an installed unit keeps the app's data
 and grants across the update that moves the APK.
 

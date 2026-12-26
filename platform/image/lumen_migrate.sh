@@ -8,8 +8,7 @@
 # rule at load_bpf_programs, the apps, the services). The /metadata state of the boot rescue is read earlier
 # ('on init'): that script moves its own folder first.
 #
-# The names come from the one table of old names, /system/etc/lumen/legacy_names.tsv (written by
-# tools/kt/kt rename compat from the compat rows of tools/rename/names.tsv): KIND OLD NEW HOW, rows with HOW migrate:
+# The names come from the one table of old names, /system/etc/lumen/legacy_names.tsv: KIND OLD NEW HOW, rows with HOW migrate:
 #   prop  a persistent property: a value under OLD becomes the value of NEW, OLD is emptied. A value under OLD is
 #         always the newest one: only an image before the rename writes it (the first update, or a rollback to such
 #         an image and an update again), so it wins over NEW (which may only be the image's build.prop default).

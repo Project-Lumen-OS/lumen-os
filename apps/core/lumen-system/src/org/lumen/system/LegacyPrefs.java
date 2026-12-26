@@ -15,8 +15,8 @@ import java.util.List;
  * move to their names by function, once: {@link #migrate} is the first call of the app's
  * Application.onCreate, before any getSharedPreferences, so no SharedPreferencesImpl holds a file while it moves.
  *
- * <p>The names come from the one table of old names the image carries, {@link #TABLE} (written by tools/kt/kt rename
- * compat from tools/rename/names.tsv): rows {@code prefs OLD NEW migrate}. A file under the old name is always the
+ * <p>The names come from the one table of old names the image carries, {@link #TABLE}: rows
+ * {@code prefs OLD NEW migrate}. A file under the old name is always the
  * newest one (only an app of an image before the rename writes it: the first update, or a rollback to such an image
  * and an update again), so it replaces a file under the new name. Its backup ({@code OLD.xml.bak}, which
  * SharedPreferencesImpl restores over the file at load) is the file when it is there. Both storages: the credential

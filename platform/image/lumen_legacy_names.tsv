@@ -1,4 +1,4 @@
-# platform/image/lumen_legacy_names.tsv: the compat rows of tools/rename/names.tsv
+# platform/image/lumen_legacy_names.tsv: the names that images before the rename used and that a projector may still have saved
 # KIND<TAB>OLD<TAB>NEW<TAB>HOW. The one file that names the old names;
 # every reader of it carries lumen-compat(VERSION) and goes with that version.
 marker	/data/system/z9x_netpolicy_reset	/data/system/lumen_netpolicy_reset	migrate

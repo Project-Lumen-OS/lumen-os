@@ -13,8 +13,7 @@
 #   4. the state of a function that the image has no more goes, under its old and its new name, and one that it has stays;
 #   5. once per build: a second run with the same build id changes nothing, a new build id runs again;
 #   6. no table: nothing happens, no output;
-#   7. every migrate prop and path row of names.tsv is in the table the images carry, lumen_first_boot.rc makes the new reset
-#      markers through the old ones and the boot rescue moves its own early state.
+#   7. lumen_first_boot.rc makes the new reset markers through the old ones and the boot rescue moves its own early state.
 set -u
 HERE=$(cd "$(dirname "$0")" && pwd)
 IMG=$(cd "$HERE/.." && pwd)
@@ -148,11 +147,6 @@ eq persist.lumen.migrated "$(prop persist.lumen.migrated)" ""
 end
 
 begin tree_wiring
-# every migrate prop/path row of names.tsv is in the table
-awk -F'\t' '$1 == "compat" && $5 == "migrate" { print $2 "\t" $3 "\t" $4 }' "$G/tools/rename/names.tsv" | sort > "$T/want"
-awk -F'\t' '$4 == "migrate" { print $1 "\t" $2 "\t" $3 }' "$TABLE" | sort > "$T/have"
-comm -23 "$T/want" "$T/have" > "$T/missing"
-[ ! -s "$T/missing" ] || fail "names.tsv migrate rows not in the table: $(head -3 "$T/missing" | tr '\n' ' ')"
 FB=$G/devices/g0082/image/first_boot.rc
 rows marker migrate > "$T/rows"
 while IFS='	' read -r old new; do

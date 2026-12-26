@@ -15,5 +15,5 @@ fun names(vararg classes: String) = classes.map { "org/lumen/system/$it.java" }.
 lumen.classes("main", src, *names("HotspotProblem", "HotspotRules", "ScreensaverShow", "SettingsPage", "SystemIntent"))
 lumen.androidClasses(src, *names("AnimationSpeed", "ColourVision", "LegacyPrefs", "ProjectorApp", "ScreensaverDelay", "ScreensaverDreams", "ScreensaverIdle", "SystemPages", "UnitModel"))
 
-tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "tools/rename/names.tsv",
+tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv",
     *lumen.gsi.resolve("vendors").listFiles()!!.map { "vendors/${it.name}/vendor.conf" }.filter { lumen.gsi.resolve(it).isFile }.sorted().toTypedArray()) }
