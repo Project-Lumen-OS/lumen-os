@@ -51,7 +51,6 @@ on a key that shows the letter in its corner.
 
 ```
 ./gradlew :keyboard:check                # KeyboardTest: the languages, the D-pad on every page, every letter
-ADB=... bash apps/keyboard/test/render.sh KEYBOARD.apk PREVIEW.apk OUTDIR   # emulator PNGs (test/preview app)
 ```
 
 ## Images

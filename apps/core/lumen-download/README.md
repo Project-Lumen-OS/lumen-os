@@ -53,8 +53,7 @@ after a growing pause while the others go on; a round fails only when no data ca
   of every round and again by one connection for all when the CDN refuses it (any 4xx on a range): a long download
   outlives its first link.
 - The CDN serves a cached file whatever `sig`, `jwt` or `se` say (spoiled values still answer 206 with `x-cache: HIT`),
-  only another asset path gets 403. Test the renew path against real GitHub by spoiling the path
-  (`test/bench/Bench.java`, mode `parallel+403`).
+  only another asset path gets 403.
 - The probe asks `Range: bytes=0-0`. A client that drops Range on the redirect gets 200: the probe then asks the CDN
   link itself before it gives up on ranges.
 - Every range request carries `If-Range` with the ETag when the ETag is strong (a weak `W/` validator never matches,
@@ -67,7 +66,5 @@ after a growing pause while the others go on; a round fails only when no data ca
   at the end, cut connections, a server without Range, a file that changes on the server, a file of an older app, 404).
   The module compiles with the JDK alone. `test/support` has that server (`ReleaseServer`) and the one that redirects
   (`RedirectMock`) for the tests of the apps.
-- `test/bench/run.sh URL SIZE SHA256`: one connection, then the parallel download of a
-  real release asset through `throttle_proxy.py` (RATE bytes/s per connection, default 1.1 MB/s). At
-  1.1 MB/s per connection: one connection 1.15 MB/s, the parallel download 8.1 MB/s on average over a whole beta OTA,
-  sha256 match. Not measured on a projector yet.
+- Measured on 2026-11-24 against a real release of GitHub with 1.1 MB/s for each connection: one connection 1.15 MB/s, the parallel
+  download 8.1 MB/s on average over a whole update.

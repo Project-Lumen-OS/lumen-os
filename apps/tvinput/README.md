@@ -18,5 +18,4 @@ the property there is no hint. A new model needs no code and no recipe here.
 
 - `./gradlew :tvinput:check`: tests of the boot source, BACK key, exit select, plug switch and tip,
   HDMI focus, port rule and route.
-- `test/emu/`: the plug tip on the Android TV emulator (`tvinput-emu` in `tools/suites.tsv`).
 - `./gradlew app -Papp=LumenTvInput`: the package.

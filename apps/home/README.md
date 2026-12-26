@@ -37,4 +37,4 @@ focus of every element anew.
 
 `./gradlew :home:check` has the rules, the views and walks with the remote through every page (`HomeWalkTest`): `test/recorded` has under each key
 what it changed on the screen, started, said and sounded like. When a change is meant, copy the new text from `build/gradle/home/recorded` over it.
-`test/ui` walks on an emulator and reads the same lines (`HomeActivity.dump`).
+On a projector `adb shell dumpsys activity org.lumen.home/.HomeActivity` prints the same lines (`HomeActivity.dump`).

@@ -6,7 +6,6 @@
 //   robolectricTest  AskTest (test/robolectric): the question card with the keys of the remote, on a page, in the window over an
 //                    activity and in the corner over any app; NoticeTest: where a notice shows, for how long, and that none is lost;
 //                    ThemeLiveTest: a screen that is open takes another theme
-// A notice over a running emulator: test/emu/run.sh.
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")

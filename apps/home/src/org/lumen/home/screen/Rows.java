@@ -293,7 +293,7 @@ public final class Rows {
         for (TileView t : mBottom) t.restyle();
     }
 
-    // ------------------------------------------------------------------ what test/ui reads
+    // ------------------------------------------------------------------ for the dump of Home
 
     /** The focused item: round:apps|layout|settings, app:PKG, folder:ID, chip:N, continue:N. */
     public String name(int r, int i) {

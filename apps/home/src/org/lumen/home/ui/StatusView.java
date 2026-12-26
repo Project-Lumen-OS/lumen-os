@@ -155,7 +155,7 @@ public class StatusView extends LinearLayout {
     private boolean mTimeShown = true, mWxOn, mVpnOn;
     private int mNetIcon = -1;
 
-    /** The corner for {@code dumpsys activity} (test/ui): the network mark (NetIcon, -1 never set), VPN key, clock. */
+    /** The corner for {@code dumpsys activity}: the network mark (NetIcon, -1 never set), VPN key, clock. */
     public String state() {
         return "net=" + mNetIcon + " vpn=" + mVpnOn
                 + (mBattery == null || mBattery.getVisibility() != VISIBLE ? "" : " battery=" + mBattery.getText()) + " clock=" + mTimeShown + " update="

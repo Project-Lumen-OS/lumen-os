@@ -4,7 +4,6 @@
 //            FwSetTest (what is copied on each model, and what never), PostWriteTest (its first boot stage), FwPlanTest (what the user is asked, and what
 //            is refused), FwCopyTest (the copy in its order, every fault, a loss of power at every point), FwListsTest (the lists in the images and tools)
 //   pitest   ./gradlew :lumen-fwcopy:pitCheck
-// fwsim.sh and fwsim_hb.sh copy the real partitions of a projector with FwSim.java. Somebody starts them who has a dump.
 plugins {
     id("lumen.host-test")
     id("lumen.pitest")

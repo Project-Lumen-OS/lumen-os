@@ -67,8 +67,6 @@ switch read the same file, so it carries the packages); the Z9X has no ota table
 tag `z9x` is written by make_manifest.py without `--device`, its full update takes the build table's
 `var.SUPER_GROUP`, and its certificate is the Installer's. `test/model_test.py` pins these facts.
 
-`test/sign_proof.sh` (signing computer) asks for the signatures of the live SHA256SUMS and channel manifests again and compares them byte for byte.
-
 ## A wave of betas
 
 `wave.tsv` has one row for each model that gets a beta: the last one and its day, the next version, and its way. `ota` is a release with

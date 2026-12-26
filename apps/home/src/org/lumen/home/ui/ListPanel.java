@@ -73,7 +73,7 @@ public class ListPanel extends ViewGroup {
             return this;
         }
 
-        /** A name for the item that stays when the page is filled again (the focus keeps to it) and for test/ui. */
+        /** A name for the item that stays when the page is filled again (the focus keeps to it) and in the dump of Home. */
         public Item tag(Object t) {
             tag = t;
             return this;
@@ -179,7 +179,7 @@ public class ListPanel extends ViewGroup {
         requestLayout();
     }
 
-    /** The shown page for {@code dumpsys activity} (test/ui): one line per item, the focused one marked. */
+    /** The shown page for {@code dumpsys activity}: one line per item, the focused one marked. */
     void dump(java.io.PrintWriter w) {
         int bg = getBackground() instanceof android.graphics.drawable.ColorDrawable
                 ? ((android.graphics.drawable.ColorDrawable) getBackground()).getColor() : 0;

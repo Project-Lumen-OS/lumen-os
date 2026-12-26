@@ -720,12 +720,12 @@ public class HomeActivity extends Activity {
         });
     }
 
-    // ------------------------------------------------------------------ what test/ui reads
+    // ------------------------------------------------------------------ for dumpsys and HomeWalkTest
 
     /**
      * {@code adb shell dumpsys activity org.lumen.home/.HomeActivity}: what Home shows (the stored layout, where the
-     * parts went, the focus, the side panel and its items). test/ui reads it to check key walks on an emulator, and
-     * HomeWalkTest without one.
+     * parts went, the focus, the side panel and its items). HomeWalkTest reads it after
+     * every key.
      */
     @Override
     public void dump(String prefix, FileDescriptor fd, PrintWriter w, String[] args) {

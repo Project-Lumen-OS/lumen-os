@@ -5,7 +5,6 @@
 //                    (ExitSelectTest), the sound of the player (HdmiFocusTest), what opens after a start, over a recorded one
 //                    (BootWindowTest), the state and name of a port (PortRuleTest)
 //   robolectricTest  the source of a start and where its choice comes from (BootSourceTest); the viewer without a picture (ViewerTest)
-// The keys on an emulator: test/emu/run.sh.
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")

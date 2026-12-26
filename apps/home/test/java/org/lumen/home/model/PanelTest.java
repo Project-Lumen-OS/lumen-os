@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Host tests of Customize Home's side panel (a new look closed the panel, it opened again by
  * itself with the check mark on the old look, the switches did not move): whose key press it is (KeyPress), where the
- * focus goes when a page is filled again (PanelFocus). The key walk on an emulator is test/ui.
+ * focus goes when a page is filled again (PanelFocus).
  */
 public final class PanelTest {
     @Test

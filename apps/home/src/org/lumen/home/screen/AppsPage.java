@@ -200,7 +200,7 @@ public final class AppsPage {
         Theme.text(mHint, Text.CAPTION, Theme.TEXT2);
     }
 
-    /** A card as test/ui names it: app:PKG or folder:ID. */
+    /** The name of a card in the dump: app:PKG or folder:ID. */
     public static String name(Card k) {
         return k.kind == Card.FOLDER ? k.id : "app:" + k.pkg;
     }

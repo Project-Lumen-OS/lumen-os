@@ -6,7 +6,6 @@
 //                                  in every language, Google Play without an account, the keys while Lumen OS is installed);
 //                                  HomeWalkTest: walks with the remote through every page, recorded/ has what each key does
 //   ./gradlew :home:pitest    the mutation score of org.lumen.home.photos
-// The key walk on an emulator: test/ui/run.sh.
 plugins {
     id("lumen.host-test")
     id("lumen.pitest")

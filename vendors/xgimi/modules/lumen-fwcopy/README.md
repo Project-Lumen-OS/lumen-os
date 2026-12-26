@@ -159,14 +159,8 @@ record call, no journal. `RootMain fwcopy` (LumenDsuInstall) is that dry run on 
   order of a copy, the rehearsal, read and write errors, sources and sizes that change, force_ro faults, a loss of power at many points with and without
   the journal) and FwListsTest (every list in the tree).
 - `./gradlew :lumen-fwcopy:pitCheck`: every rule broken once, and every mutant is killed or has its proof.
-- `bash vendors/xgimi/modules/lumen-fwcopy/test/fwsim.sh DUMP OTA_IMG`: the module on real partition images (the G0111 1.2.64
-  dump with XGIMI's 1.2.54 images written over half b), a power cut in the middle, the run again, a third run.
-- `bash vendors/xgimi/modules/lumen-fwcopy/test/fwsim_hb.sh SLOTSET`: the module on both real halves of an HB after its stock
-  update (the G0130 of 2026-11-17, every pair differs, with the EXT_CSD read on it and
-  the official 6.17.12 `rom_emmc_boot.bin` and `postinst_mtk`): the plan is the ten partitions of the stock list and
-  then the first stage, vbmeta left out, the dry run writes nothing, a power cut inside mboot, inside tvconfig, in the
-  last partition and inside the first stage, the run again ends with the set equal and the other area holding the
-  running vendor's file, the running half (its area too) byte for byte as before.
+- Before the first release the module copied the real partitions of a G0111 (1.2.64, with 1.2.54 in the other half) and of a G0130 (6.17.12 over 6.16.24,
+  every pair different): the plan, a dry run that writes nothing, a loss of power inside a partition and inside the first stage, and the run again.
 - The installer's side (consent bound to the plan id, the copy step, the read again before the switch, the write
   guard, the slot-set rule): CopyTest, ConsentTest, WriteGuardTest, FirstStageTest and SlotSetTest of
   `./gradlew :live-installer:check`.

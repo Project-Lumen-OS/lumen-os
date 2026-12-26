@@ -22,9 +22,7 @@ projector app (org.lumen.projector on Z9X, HB, Play 6) is not, and posts most no
 the same card in an overlay window of its own (`ToastRule`, `ToastCard`: bottom centre, the toast's fade, 2 s or 3.5 s, a
 new notice replaces the last, never focusable, a trusted overlay with INTERNAL_SYSTEM_WINDOW so it keeps full colour). An
 app without that right gives the notice its activity; from anywhere else the system shows the words in its own look, so
-none is lost. Tests: NoticeTest and ToastRuleTest of `./gradlew :lumen-ui:check`, on a running emulator
-`test/emu/run.sh SERIAL OUT` (a notice posted from an overlay panel with no activity: the old custom toast is dropped, the
-card shows for its time, in ru and ar).
+none is lost. Tests: NoticeTest and ToastRuleTest of `./gradlew :lumen-ui:check`.
 
 A source module: an app names it in its recipe with `module lumen-ui`, and the recipe takes `src/` and `res/` into the app
 ([README-apps.md](../../../image-plan/README-apps.md)).

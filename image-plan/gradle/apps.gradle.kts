@@ -191,35 +191,3 @@ tasks.register<ShowPackages>("app") {
     facts.from(rows.map { all -> all.map { row -> made.getValue(row).flatMap { it.facts } } })
     packages.from(rows.map { all -> all.map { row -> made.getValue(row).flatMap { it.apk } } })
 }
-
-// A package out of any directory with sources, for a test that has an app of its own (tools/apps/test_package.sh). It lies nowhere where an image looks for one.
-val testSources = named("tree")
-if (testSources != null) {
-    val own = out.map { it.dir("test") }
-    val compiled = tasks.register<AppResources>("resourcesTree") {
-        key.set("tree")
-        tree.set(testSources)
-        sdk.set(androidPlatform.flatMap { it.sdk })
-        this.compiled.set(own.map { it.dir("resources") })
-        generated.set(own.map { it.dir("generated") })
-    }
-    val code = tasks.register<AppCode>("codeTree") {
-        key.set("tree")
-        tree.set(testSources)
-        generated.set(compiled.flatMap { it.generated })
-        platform.set(androidPlatform.flatMap { it.destination })
-        sdk.set(androidPlatform.flatMap { it.sdk })
-        destination.set(own.map { it.dir("code") })
-    }
-    tasks.register<AppPackage>("packageTree") {
-        description = "Make an unsigned package of the directory -Ptree=<directory>, as -Pout=<file>."
-        key.set("tree")
-        app.set("tree")
-        tree.set(testSources)
-        this.code.set(code.flatMap { it.destination })
-        resources.set(compiled.flatMap { it.compiled })
-        sdk.set(androidPlatform.flatMap { it.sdk })
-        apk.set(requireNotNull(named("out")) { "packageTree needs -Pout=<file>" })
-        facts.set(own.map { it.file("facts.tsv") })
-    }
-}

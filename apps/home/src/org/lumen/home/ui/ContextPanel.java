@@ -147,7 +147,7 @@ public class ContextPanel extends ViewGroup {
         mScrim.animate().alpha(0).setDuration(Motion.MS200).start();
     }
 
-    /** For {@code dumpsys activity} (test/ui): open or not, how often it opened, the page stack and the shown page. */
+    /** For {@code dumpsys activity}: open or not, how often it opened, the page stack and the shown page. */
     public void dump(java.io.PrintWriter w) {
         w.println("lumen.panel open=" + mOpen + " opens=" + mOpens + " depth=" + mStack.size());
         if (mOpen) mPanel.dump(w);
