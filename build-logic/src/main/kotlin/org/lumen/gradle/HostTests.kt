@@ -363,6 +363,8 @@ class RobolectricPlugin : Plugin<Project> {
             description = "Robolectric tests of the module's Android classes (test/robolectric)"
             testClassesDirs = rt.output.classesDirs
             classpath = rt.runtimeClasspath
+            // One process goes through its classes one after the other. A module with many of them would keep everybody waiting, and the start of a process costs as much as some classes.
+            maxParallelForks = (p.fileTree("robolectric") { include("**/*Test.java") }.count() / CLASSES).coerceIn(1, maxOf(1, p.gradle.startParameter.maxWorkerCount / 2))
             systemProperty("robolectric.offline", "true")
             systemProperty("robolectric.enabledSdks", "34")
             val dir = p.objects.newInstance(AndroidAllDir::class.java)
@@ -371,6 +373,11 @@ class RobolectricPlugin : Plugin<Project> {
             shouldRunAfter(p.tasks.named("test"))
         }
         p.tasks.named("check").configure { dependsOn(task) }
+    }
+
+    private companion object {
+        /** For so many test classes a module gets one more process. */
+        const val CLASSES = 10
     }
 
     /** robolectric.dependency.dir: the folder of the resolved android-all jar (input: the jar, by content). */
