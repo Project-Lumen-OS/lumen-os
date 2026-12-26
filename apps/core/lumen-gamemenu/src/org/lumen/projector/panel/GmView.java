@@ -31,7 +31,7 @@ import java.util.List;
 import java.util.Map;
 
 /**
- * Draws the game menu of design A on one canvas in 1920 x 1080 design units (qp_design/game_menu.py A_CSS): the bottom
+ * Draws the game menu on one canvas in 1920 x 1080 design units: the bottom
  * shade, the status card (the controller or a computer icon on a soft glow, name, input, live chips), the presets,
  * the dock with group labels and tiles, the popup above the focused tile, the Turbo question, the note and the first
  * time hint. GmMotion has the motion, GmIcons an icon with an animation of its own per tile, GmTexts the words. The console
@@ -40,7 +40,7 @@ import java.util.Map;
  */
 final class GmView extends View implements Gm3dView.Listener {
     private static final String TAG = GameMenu.TAG;
-    /** The game menu is always dark: the quick menu's dark colours (prototype COMMON_CSS), Boost yellow for speed. */
+    /** The game menu is always dark: the quick menu's dark colours, Boost yellow for speed. */
     private static final Palette DARK = Palette.of(true);
     static final int ACCENT = DARK.menuAccent, TILE = DARK.menuTile, TILE_HI = DARK.menuTileHi, PANEL = DARK.menuPanel,
             INK = DARK.menuInk, MUTE = DARK.menuMute, PERF = Theme.Color.BOOST_TEXT, PERF_DARK = Theme.Color.PERF_DARK;
@@ -487,7 +487,7 @@ final class GmView extends View implements Gm3dView.Listener {
     private void drawDock(Canvas c, long now) {
         card(c, dock, Theme.Radius.MENU_PANEL_GAME_STATUS);
         Context cx = getContext();
-        // the group of the focused tile has a white label, also while its popup is open (prototype .gl.cur)
+        // the group of the focused tile has a white label, also while its popup is open
         String focused = ctl.zone == GmModel.Z_DOCK ? ctl.focusedTile() : null;
         int[] groupNames = {R.string.lumen_gm_group_speed, R.string.lumen_gm_group_picture, R.string.lumen_gm_group_sound,
                 R.string.lumen_gm_group_overlay, R.string.lumen_m_hdr_menu};
@@ -512,7 +512,7 @@ final class GmView extends View implements Gm3dView.Listener {
         if (tr == null) return;
         String id = "t:" + k;
         float f = motion.focus(id, now);
-        // the tile of the open popup keeps its focus scale and glow on the lighter tile colour (prototype .t.f.open)
+        // the tile of the open popup keeps its focus scale and glow on the lighter tile colour
         boolean open = ctl.popup != null && k.equals(ctl.popup);
         int v = ctl.state.get(k);
         boolean perf = GmModel.isPerf(k, v);
@@ -681,8 +681,8 @@ final class GmView extends View implements Gm3dView.Listener {
     }
 
     /**
-     * One value row of a popup: {@code f} = accent fill 0..1 (the focused row, prototype .po.f), {@code sel} = the
-     * value in use (the thick dot, prototype .po.sel: white on the accent fill, accent or yellow elsewhere).
+     * One value row of a popup: {@code f} = accent fill 0..1 (the focused row), {@code sel} = the
+     * value in use (the thick dot: white on the accent fill, accent or yellow elsewhere).
      */
     private void drawOptionRow(Canvas c, RectF row, String label, float fo, boolean sel, boolean perf) {
         if (fo > 0.01f) {

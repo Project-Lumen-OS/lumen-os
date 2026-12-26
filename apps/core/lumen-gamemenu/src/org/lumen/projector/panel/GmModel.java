@@ -10,9 +10,8 @@ import java.util.Locale;
 import java.util.Map;
 
 /**
- * Lumen game menu, design A (bottom dock), decision 2026-11-11: the menu logic as plain Java (no Android, no
- * HAL), host tested by sh test/run.sh. Spec: the approved prototype qp_design/game_menu.py (A) and the stock
- * Z9X game menu (vendor xhplayer, list Product_dapeng, stock analysis).
+ * Lumen game menu: the menu logic as plain Java (no Android, no HAL). What an item does is that of the stock game menu
+ * (xhplayer, list Product_dapeng).
  *
  * Items and vendor calls (Z9X HIDL, values from the stock code):
  *   lat  response speed   IGmpf 647/648 (speed bit of the option: 0/1 standard, 3/2 turbo)       proven (Lumen 1.0.4)
@@ -64,7 +63,7 @@ final class GmModel {
      * vendor call.
      */
     static final String TH = "theme";
-    /** Dock groups of the prototype: Speed, Picture, Sound, Over the game, then Menu (the theme). */
+    /** The groups of the dock: Speed, Picture, Sound, Over the game, then Menu (the theme). */
     static final String[][] GROUPS = {{LAT, VRR, HFR, FS}, {PIC, CS, DARK, SR, AR, SO, HDR}, {SND}, {AIM, FPS}, {TH}};
     static final String[] ORDER = {LAT, VRR, HFR, FS, PIC, CS, DARK, SR, AR, SO, HDR, SND, AIM, FPS, TH};
     /** Items whose vendor calls Lumen already used and proved, or that need no vendor call. */
@@ -313,7 +312,7 @@ final class GmModel {
     static boolean vrrRule(Boolean unit, boolean profile) { return unit != null ? unit : profile; }
 
     /**
-     * Stock refusal (xhplayer MutexManager / OtherViewModel, prototype setItem): OK or the reason a change is refused.
+     * Stock refusal (xhplayer MutexManager / OtherViewModel): OK or the reason a change is refused.
      *  VRR on while a wide format is shown; any aspect change while VRR is on; a wide format without a 3840 x 2160
      *  signal; HFR off while VRR is on; a value that this device does not offer; VRR on below top speed where the stock allows it
      *  only there (xhplayer MutexManager: Feature.getVrrRequiresTopSpeed() and not isTopSpeedMode, toast
@@ -348,8 +347,8 @@ final class GmModel {
     }
 
     /**
-     * Stock asks before Turbo, which resets the keystone to the full frame (QuickPanelController.onGameSpeed, parity
-     * game item 2.6): only when the keystone is not known to be the full frame already.
+     * Stock asks before Turbo, which resets the keystone to the full frame (QuickPanelController.onGameSpeed):
+     * only when the keystone is not known to be the full frame already.
      */
     static boolean askTurbo(int curLat, int newLat, Boolean fullFrame) {
         return newLat == 1 && curLat != 1 && !Boolean.TRUE.equals(fullFrame);
@@ -383,7 +382,7 @@ final class GmModel {
     // ================================================================== presets
     static final int P_COMPETE = 0, P_BALANCE = 1, P_STORY = 2, PRESETS = 3;
 
-    /** Values of a preset (prototype PRESETS); items not listed keep their value. */
+    /** Values of a preset; items not listed keep their value. */
     static Map<String, Integer> preset(int p) {
         Map<String, Integer> m = new LinkedHashMap<>();
         switch (p) {
@@ -417,7 +416,7 @@ final class GmModel {
 
     /**
      * The writes of preset {@code p} from state {@code s}, in a safe order, only for visible items whose value
-     * differs: a wide format goes to Auto before VRR is turned on (prototype applyPreset), VRR goes off before HFR may
+     * differs: a wide format goes to Auto before VRR is turned on, VRR goes off before HFR may
      * go off, speed and HFR are one 648 option, VRR on after it (the vendor raises HFR itself), the game picture before
      * dark scenes (dark scenes are stored per game picture), then super resolution and sound.
      */
@@ -504,7 +503,7 @@ final class GmModel {
     // ---- crosshair popup: rows toggle, styles (5 x 2), colours, move
     static final int AIM_ROW_TOGGLE = 0, AIM_ROW_STYLE = 1, AIM_ROW_COLOUR = 2, AIM_ROW_MOVE = 3, AIM_ROWS = 4;
     static final int AIM_STYLES = 10, AIM_COLS = 5;
-    /** Colours (prototype COLORS; stock default #51E915 first). */
+    /** Colours of the crosshair, the stock default #51E915 first. */
     static final int[] AIM_COLOURS = {0xFF51E915, 0xFFFFE600, 0xFF1A8DF2, 0xFFF62522, 0xFFFFFFFF};
 
     /**
@@ -559,7 +558,7 @@ final class GmModel {
      * Xbox, graphite, no letters).
      */
     static final String TH_PAD = "pad";
-    /** Computers (2026-11-11): no gamepad, a flat monochrome icon with a soft glow and no turntable. */
+    /** Computers: no gamepad, a flat monochrome icon with a soft glow and no turntable. */
     static final String TH_APPLE = "apple", TH_WINDOWS = "windows", TH_COMPUTER = "computer";
     /** Every theme with a controller, a model in assets/gm3d and a still picture in assets/gamemenu. */
     static final String[] CONSOLE_THEMES = {TH_PS, TH_XBOX, TH_SWITCH, TH_PAD};
@@ -605,7 +604,7 @@ final class GmModel {
     /**
      * Picture for the device behind the HDMI port. Consoles (lumen-hdmiports GameDevice, the one rule of every Lumen app)
      * get their licensed controller.
-     * 2026-11-11: a computer never gets a gamepad: a Mac (name says Mac, MacBook, iMac or Apple) the Apple icon,
+     * a computer never gets a gamepad: a Mac (name says Mac, MacBook, iMac or Apple) the Apple icon,
      * a Windows PC (Windows, Microsoft, PC as a word) the Windows icon. A device that names nothing known gets the
      * generic gamepad when {@code consoleHint} (it asks for game mode itself with ALLM, or the user marked the input
      * as a console: computers do neither), else the plain laptop icon.
@@ -639,7 +638,7 @@ final class GmModel {
         return console == null ? null : console.label;
     }
 
-    /** Glow behind the picture (prototype DEVS[].glow; computers: a soft neutral glow). */
+    /** Glow behind the picture (computers: a soft neutral glow). */
     static int glow(String theme) {
         switch (theme) {
             case TH_PS: return 0xFF4C7DFF;
@@ -659,7 +658,7 @@ final class GmModel {
     static final String[] THEMES = {"default", "switch", "ps", "xbox", "mecha", "auto"};
     static final int THEME_DEFAULT = 0, THEME_SWITCH = 1, THEME_PS = 2, THEME_XBOX = 3, THEME_MECHA = 4, THEME_AUTO = 5;
     /**
-     * Themes with our own art. Default and Mecha wait for the pick of their art (2026-11-28): hidden from the
+     * Themes with our own art. Default and Mecha wait for the pick of their art: hidden from the
      * list until then, and a stored value of theirs shows the PLACEHOLDER picture below.
      */
     static final boolean[] THEME_DRAWN = {false, true, true, true, false, true};

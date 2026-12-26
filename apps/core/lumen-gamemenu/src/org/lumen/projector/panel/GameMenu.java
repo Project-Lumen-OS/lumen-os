@@ -27,7 +27,7 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * Lumen game menu, design A (decisions 2026-11-11): a bottom dock over the game with the live status card, the
+ * Lumen game menu: a bottom dock over the game with the live status card, the
  * three presets and the tiles in their groups (GmModel / GmView), opened by a LONG press of the gear while game mode
  * runs on HDMI (instead of Android settings, as the stock xhplayer: gear long press = KEYCODE_MENU -> GameMenuActivity),
  * and once by itself on the first entry into game mode (stock isFirstShowGameMenu), then it hides 30 s after the last

@@ -8,11 +8,11 @@ import java.util.Map;
 
 /**
  * The motion of the game menu (plain Java, times of the uptime clock in ms): how far the menu has come in, an element is focused, a popup
- * is open and one of its rows is lit. It is the one of the quick menu D: 300 ms on the stock ease for a focus.
+ * is open and one of its rows is lit. It is the one of the quick menu: 300 ms on the stock ease for a focus.
  */
 final class GmMotion {
     private static final long FOCUS_MS = Theme.Motion.MS300;
-    /** Popup focus move (prototype .po transition: the accent fill fades between rows in 200 ms). */
+    /** Popup focus move. */
     private static final long ROW_MS = 200;
 
     private final Map<String, Long> focusAt = new HashMap<>(), blurAt = new HashMap<>();

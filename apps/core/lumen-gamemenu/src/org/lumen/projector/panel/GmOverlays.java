@@ -142,7 +142,7 @@ final class GmOverlays {
     }
 
     // ================================================================== drawing
-    /** Crosshair style {@code i} (prototype AIMS, 64 grid) centred on (cx, cy), {@code size} px wide. */
+    /** Crosshair style {@code i} (drawn on a grid of 64) centred on (cx, cy), {@code size} px wide. */
     static void drawAim(Canvas c, int style, int colour, float cx, float cy, float size, Paint p, boolean shadow) {
         float s = size / 64f;
         c.save();

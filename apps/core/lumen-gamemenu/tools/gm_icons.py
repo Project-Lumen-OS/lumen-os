@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""Generates the Lumen game menu icons: res/drawable/lumen_gm_ic_<name>.xml (animated-vector) from the approved prototype's
-24x24 SVG icons and their CSS focus animations (qp_design/game_menu.py, design A). Run from apps/core/lumen-gamemenu:
+"""Generates the Lumen game menu icons: res/drawable/lumen_gm_ic_<name>.xml (animated-vector) from the 24x24 icons and
+the focus animations written out below. Run from apps/core/lumen-gamemenu:
     python3 tools/gm_icons.py
 The output is committed; this script only documents and repeats the port. Same port rules and writer as
 lumen-menu/tools/qpd_icons.py (draw-on = trimPathEnd, fill-box transforms = groups pivoted at the element's centre).
@@ -120,7 +120,7 @@ ICONS['theme'] = ([
 # Static glyphs of the popups and notes
 ICONS['move'] = ([P('p_mv', 'M12,3v18M3,12h18M12,3l-2.5,2.5M12,3l2.5,2.5M12,21l-2.5,-2.5M12,21l2.5,-2.5M3,12l2.5,-2.5'
                      'M3,12l2.5,2.5M21,12l-2.5,-2.5M21,12l-2.5,2.5')], [])
-# Computers in the card's picture slot (2026-11-11: no gamepad for a computer): flat monochrome, no animation
+# Computers in the card's picture slot (no gamepad for a computer): flat monochrome, no animation
 APPLE = ('M16.5,12.8c0,-2.2 1.8,-3.3 1.9,-3.4c-1,-1.5 -2.6,-1.7 -3.2,-1.7c-1.4,-0.1 -2.6,0.8 -3.3,0.8'
          'c-0.7,0 -1.7,-0.8 -2.8,-0.8c-1.5,0 -2.8,0.9 -3.6,2.2c-1.5,2.6 -0.4,6.5 1.1,8.6c0.7,1 1.6,2.2 2.7,2.2'
          'c1.1,0 1.5,-0.7 2.8,-0.7c1.3,0 1.7,0.7 2.8,0.7c1.2,0 1.9,-1.1 2.6,-2.1c0.8,-1.2 1.2,-2.3 1.2,-2.4'
@@ -138,8 +138,7 @@ ICONS['gear'] = ([G('g_gr', 12, 12, [P('p_gr', Q.GEAR), P('p_gc', circ(12, 12, 3
 def main():
     os.makedirs(os.path.join(RES, 'drawable'), exist_ok=True)
     for name, (elems, anims) in ICONS.items():
-        x = Q.avd(elems, anims).replace('qpd_icons.py from the approved quick menu prototype (layout D)',
-                                        'gm_icons.py from the approved game menu prototype (design A)')
+        x = Q.avd(elems, anims).replace('tools/qpd_icons.py', 'tools/gm_icons.py')
         with open(os.path.join(RES, 'drawable', f'lumen_gm_ic_{name}.xml'), 'w') as f:
             f.write(x)
     print(len(ICONS), 'icons')
