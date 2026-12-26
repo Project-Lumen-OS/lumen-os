@@ -8,8 +8,8 @@ import java.lang.annotation.Target;
 
 /**
  * An ARGB colour that comes from the theme ({@link Theme.Color}, a Theme ladder step or a
- * {@link org.lumen.ui.Palette} field), never a literal: on a parameter, tools/theme/check_theme.py counts a literal
- * passed there as a raw value.
+ * {@link org.lumen.ui.Palette} field). `./gradlew guardTheme` refuses a
+ * number at a parameter with it.
  */
 @Retention(RetentionPolicy.SOURCE)
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.METHOD, ElementType.LOCAL_VARIABLE})

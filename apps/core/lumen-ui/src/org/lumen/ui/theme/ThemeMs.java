@@ -7,8 +7,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * A duration in ms from {@link Theme.Motion}. On a parameter, tools/theme/check_theme.py counts a literal
- * passed there as a raw value.
+ * A duration in ms from {@link Theme.Motion}. `./gradlew guardTheme` refuses a number
+ * at a parameter with it.
  */
 @Retention(RetentionPolicy.SOURCE)
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.METHOD, ElementType.LOCAL_VARIABLE})

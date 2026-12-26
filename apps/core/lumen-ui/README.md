@@ -32,7 +32,7 @@ Modules are closed: an app never shadows or drops a module file. Resources of a 
 
 Users: every Lumen app with a screen. With the module an app gets the Inter font with its licence
 (`assets/fonts`, read by `Inter`) and the colours that resource XML reads (`res/values/lumen_tokens.xml`: `lumen_light_*`
-and `lumen_night_*`, written by tools/theme/gen_theme.py); no recipe names these files.
+and `lumen_night_*`, written by `./gradlew generateTheme`); no recipe names these files.
 
 ## The look
 

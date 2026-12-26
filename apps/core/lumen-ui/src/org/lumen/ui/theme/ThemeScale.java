@@ -7,8 +7,8 @@ import java.lang.annotation.RetentionPolicy;
 import java.lang.annotation.Target;
 
 /**
- * A focus scale from {@link Theme.Focus}. On a parameter, tools/theme/check_theme.py counts a literal
- * passed there as a raw value.
+ * A focus scale from {@link Theme.Focus}. `./gradlew guardTheme` refuses a number
+ * at a parameter with it.
  */
 @Retention(RetentionPolicy.SOURCE)
 @Target({ElementType.FIELD, ElementType.PARAMETER, ElementType.METHOD, ElementType.LOCAL_VARIABLE})

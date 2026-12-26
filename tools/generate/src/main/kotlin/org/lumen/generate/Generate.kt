@@ -6,6 +6,7 @@ import java.util.function.BiFunction
 import org.lumen.generate.hal.HalCodes
 import org.lumen.generate.keyboard.Keyboard
 import org.lumen.generate.remotes.Remotes
+import org.lumen.generate.theme.Theme
 
 /** What is wrong with a table, and the line to look at. */
 class Refused(message: String) : IllegalArgumentException(message)
@@ -35,6 +36,6 @@ class Generate(private val subjects: Map<String, Subject> = SUBJECTS) : BiFuncti
     }
 
     companion object {
-        val SUBJECTS: Map<String, Subject> = mapOf("halCodes" to HalCodes, "keyboard" to Keyboard(), "remotes" to Remotes)
+        val SUBJECTS: Map<String, Subject> = mapOf("halCodes" to HalCodes, "keyboard" to Keyboard(), "remotes" to Remotes, "theme" to Theme)
     }
 }

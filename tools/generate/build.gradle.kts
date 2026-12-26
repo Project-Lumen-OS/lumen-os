@@ -2,6 +2,7 @@
 // tools/generate: the programs that make committed files of tables, org.lumen.generate.<subject>.
 //   ./gradlew guardGenerated     every one of these files is what its program makes now (a part of ./gradlew guards)
 //   ./gradlew generateRemotes    write those of one subject, a task for each subject below
+//   ./gradlew guardTheme         no screen has a colour, a size or a duration of its own (a part of ./gradlew guards)
 //   ./gradlew :generate:check    the tests of the programs
 import org.lumen.gradle.ToolTask
 
@@ -11,6 +12,8 @@ plugins {
 
 // The menu of a model has one reader, and it lies with the program that makes the packages.
 tasks.compileKotlin { source(listOf("Json", "ProjectorMenu").map { rootDir.resolve("image-plan/src/main/kotlin/org/lumen/imageplan/$it.kt") }) }
+// tokens.json has fractions, which that reader refuses.
+sourceSets.main { java { srcDir(rootDir.resolve("apps/core/lumen-json/src")) } }
 
 fun ToolTask.generates(vararg said: String) {
     root = rootDir
@@ -41,3 +44,18 @@ subject("generateHalCodes", "halCodes", "the classes with the codes of the vendo
 subject("generateKeyboard", "keyboard", "the Cyrillic and Arabic pages of Lumen Keyboard", "apps/keyboard/res/xml/lumen_*.xml")
 subject("generateRemotes", "remotes", "the catalog of the remotes and the table of their keys in lumen-remote",
     "vendors/xgimi/remotes/*.tsv", "apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java", "apps/core/lumen-remote/src/org/lumen/remote/keys/KeyTable.java")
+subject("generateTheme", "theme", "the look of tools/theme/tokens.json as Java and as resources", "tools/theme/tokens.json",
+    *listOf("Palette", "theme/Theme", "theme/Curves").map { "apps/core/lumen-ui/src/org/lumen/ui/$it.java" }.toTypedArray(), "apps/**/res/values*/*.xml", "apps/core/lumen-menu/res/interpolator/*.xml")
+
+tasks.register<ToolTask>("guardTheme") {
+    group = "verification"
+    description = "No screen has a colour, a size or a duration of its own: it takes the name of one from the theme."
+    root = rootDir
+    program.from(sourceSets.main.get().runtimeClasspath)
+    step = "org.lumen.generate.theme.RawValues"
+    reads.from(rootDir.resolve("tools/theme/tokens.json"), fileTree(rootDir) {
+        include("apps/**/*.java", "vendors/**/*.java", "apps/**/res/**/*.xml", "vendors/**/res/**/*.xml")
+        exclude("**/build/**", "**/test/**")
+    })
+    passed = layout.buildDirectory.file("theme.passed")
+}

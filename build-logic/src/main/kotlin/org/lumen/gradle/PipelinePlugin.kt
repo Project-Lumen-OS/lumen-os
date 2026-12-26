@@ -19,7 +19,6 @@ class PipelinePlugin : Plugin<Project> {
 
         // the tree guards: every check that reads the tree, not classes, and runs without private inputs
         val guards = mutableListOf<TaskProvider<LumenTask>>()
-        guard(p, guards, "guardTheme", "tools/theme/check_theme.py")
         // no script deletes below a temporary folder that it never checked
         guard(p, guards, "guardTmpGlobs", "tools/gradle/tmp_glob_check.py")
         // no committed file that a program makes of a table is behind its table
@@ -41,7 +40,9 @@ class PipelinePlugin : Plugin<Project> {
                 "network addresses, camera and microphone permissions, windows over a video. Part of check."
             guards.forEach { dependsOn(it) }
             dependsOn("guardGenerated")
-            // A copy of a part of the tree for the test of one module has neither of the two projects.
+            // A copy of a part of the tree for the test of one module has none of the three projects.
+            // no screen has a colour, a size or a duration of its own (tools/generate)
+            if (p.findProject(":generate") != null) dependsOn(":generate:guardTheme")
             if (p.findProject(":kt") != null) dependsOn(
                 // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt
                 // net-endpoints check: purpose, payload, switch; Lumen's servers exactly what No contact cuts)
@@ -99,7 +100,6 @@ class PipelinePlugin : Plugin<Project> {
 
         /** The programs that make files which are committed, with the word that only compares. Each one says how it writes them. The tables about the models are a task of image-plan. */
         private val generated = linkedMapOf(
-            "Theme" to listOf("tools/theme/gen_theme.py", "--check"),
             "Cec" to listOf("tools/devices/cec_defaults.py", "check"),
         )
 

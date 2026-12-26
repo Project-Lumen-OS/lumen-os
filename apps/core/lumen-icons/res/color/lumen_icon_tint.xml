@@ -1,10 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-     The colour of a lumen_ic_* icon by the state of the row it sits in (the Lumen tokens, org.lumen.ui.Tokens):
+     The colour of a lumen_ic_* icon by the state of the row it sits in (lumen_icon_colors.xml, the colours of the theme):
      disabled = OFF_TEXT, focused (white text on the accent row) = white, otherwise the TITLE text colour. -->
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_enabled="false" android:color="#FF5D6570" />
-    <item android:state_focused="true" android:color="#FFFFFFFF" />
-    <item android:state_pressed="true" android:color="#FFFFFFFF" />
-    <item android:color="#FFE6E9EE" />
+    <item android:state_enabled="false" android:color="@color/lumen_icon_off" />
+    <item android:state_focused="true" android:color="@color/lumen_icon_focused" />
+    <item android:state_pressed="true" android:color="@color/lumen_icon_focused" />
+    <item android:color="@color/lumen_icon_idle" />
 </selector>
