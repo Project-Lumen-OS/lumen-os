@@ -95,7 +95,7 @@ val packagingTasksElements = configurations.create("packagingTasksElements") {
 artifacts.add(packagingTasksElements.name, compile.map { archive.get().asFile }) { builtBy(compile) }
 
 
-// Value checks of the packaging contracts. Not on the classpath of any packaging task.
+// Value checks of the packaging contracts. Not on the classpath of any packaging task. gradle/packaging-gates.gradle.kts of image-plan runs them.
 val checkSources = fileTree("src/test/kotlin") { include("**/*.kt") }
 val checkArchive = layout.buildDirectory.file("classes/packaging-task-checks.jar")
 val compileChecks = tasks.register<JavaExec>("compilePackagingTaskChecks") {
@@ -157,64 +157,5 @@ listOf(compile to archive, compileChecks to checkArchive).forEach { (task, jar) 
         doLast { seal.get().asFile.writeText(fileSha256(jar.get().asFile)) }
     }
 }
-tasks.register<JavaExec>("paxProfileTest") {
-    group = "verification"
-    description = "Conclude for every attribute of a PAX input whether its profile is proven to keep it. Values only."
-    val selection = providers.gradleProperty("paxProfileCase").orElse("all")
-    outputs.upToDateWhen { false }
-    // Without the Gradle API on purpose: these contracts also have to load in the JVM of a separate reader.
-    classpath = files(compileChecks.map { checkArchive.get().asFile }, compile.map { archive.get().asFile }, compiler[1])
-    mainClass.set("org.lumen.gradle.erofs.paxprofile.PaxProfileTestKt")
-    maxHeapSize = "128m"
-    doFirst {
-        delete(temporaryDir) // the getter creates it again
-        systemProperty("java.io.tmpdir", temporaryDir)
-        args(selection.get().split(','))
-    }
-}
-tasks.register<JavaExec>("suiteBookTest") {
-    group = "verification"
-    description = "Name every check that has no place, every isolated input without a reader and what checkAll leaves out. Values and small files only."
-    val selection = providers.gradleProperty("suiteBookCase").orElse("all")
-    outputs.upToDateWhen { false }
-    classpath = files(compileChecks.map { checkArchive.get().asFile }, compile.map { archive.get().asFile }, compiler[1])
-    mainClass.set("org.lumen.gradle.suite.SuiteBookTestKt")
-    maxHeapSize = "128m"
-    doFirst {
-        delete(temporaryDir) // the getter creates it again
-        args(temporaryDir)
-        args(selection.get().split(','))
-    }
-}
-tasks.register<JavaExec>("appPackageTest") {
-    group = "verification"
-    description = "Hold the table of the packages, the sources of one and a finished one to their rules (-PappPackageCase=id,id). Small neutral files only."
-    val selection = providers.gradleProperty("appPackageCase").orElse("all")
-    outputs.upToDateWhen { false }
-    classpath = files(compileChecks.map { checkArchive.get().asFile }, compile.map { archive.get().asFile }, api) // for GradleException
-    mainClass.set("org.lumen.gradle.apps.AppPackageTestKt")
-    maxHeapSize = "128m"
-    doFirst {
-        delete(temporaryDir) // the getter creates it again
-        args(temporaryDir)
-        args(selection.get().split(','))
-    }
-}
-tasks.register<JavaExec>("imageTablesTest") {
-    group = "verification"
-    description = "Change a line of each table of the images and see which images are made anew (-PimageTablesCase=name,name). Copies of the real tables, no image."
-    val selection = providers.gradleProperty("imageTablesCase").orElse("all")
-    val module = projectDir.parentFile
-    outputs.upToDateWhen { false }
-    classpath = files(compileChecks.map { checkArchive.get().asFile }, compile.map { archive.get().asFile }, compiler[1])
-    mainClass.set("org.lumen.gradle.erofs.localimage.ImageTablesTestKt")
-    maxHeapSize = "256m"
-    doFirst {
-        delete(temporaryDir) // the getter creates it again
-        args(module, temporaryDir)
-        args(selection.get().split(','))
-    }
-}
-
-// These ask their script while they run. With a word about it a build keeps no configuration and goes on, without one it fails.
-tasks.withType<JavaExec>().configureEach { if (name != "compilePackagingTasks") notCompatibleWithConfigurationCache("asks its script while it runs") }
+// This one asks its script while it runs. With a word about it a build keeps no configuration and goes on, without one it fails.
+compileChecks.configure { notCompatibleWithConfigurationCache("asks its script while it runs") }

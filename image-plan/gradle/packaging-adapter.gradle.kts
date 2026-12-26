@@ -31,7 +31,6 @@ tasks.register<KotlinJar>("compilePackagingAdapter") {
     // A producer dropped with -x never allows reuse.
     producers.set(listOf("compileImagePlan"))
     jar.set(adapterJar)
-    outputs.doNotCacheIf("reuse only this directory's own verified output") { true }
 }
 
 // Checks of the adapter module. Never on the classpath of a packaging task.
