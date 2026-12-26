@@ -28,7 +28,7 @@ import org.lumen.projector.cec.CecPolicy;
 import org.lumen.projector.cec.CecVendorWake;
 import org.lumen.projector.cec.HdmiWake;
 import org.lumen.projector.eye.EyeGuard;
-import org.lumen.projector.ui.LampOffHost;
+import org.lumen.projector.panel.LampOffHost;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.OverlayPanelHost;

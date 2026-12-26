@@ -4,7 +4,6 @@ package org.lumen.projector.panel;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.PowerItem;
 import org.lumen.projector.R;
-import org.lumen.projector.ui.RoundTile;
 
 /** The round tile of each {@link PowerItem} of the {@link PowerMenu}: its icon and its label. Turn off screen and the
  *  sleep timer carry the labels of their menu rows. */

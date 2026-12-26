@@ -9,6 +9,7 @@ import static org.lumen.netapi.Answers.outcome;
 
 import java.util.ArrayList;
 import java.util.List;
+import org.lumen.control.Projector;
 import org.lumen.json.Json;
 
 /** The lens: its stored positions and the steps of its motors. One move at a time ({@link LensMoves}). */

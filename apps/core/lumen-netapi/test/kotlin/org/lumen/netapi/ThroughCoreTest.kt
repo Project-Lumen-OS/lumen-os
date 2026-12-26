@@ -4,6 +4,7 @@ package org.lumen.netapi
 import com.google.common.truth.Truth.assertThat
 import java.security.SecureRandom
 import org.junit.jupiter.api.Test
+import org.lumen.control.Projector
 import org.lumen.core.ControlCap
 import org.lumen.core.CoreCalls
 import org.lumen.moduleapi.CoreProtocol

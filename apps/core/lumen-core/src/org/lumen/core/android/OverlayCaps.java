@@ -17,7 +17,6 @@ import org.lumen.core.HudCap;
 import org.lumen.core.LightGovernor;
 import org.lumen.core.OverlayCap;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.projector.ui.CoreOverlay;
 import org.lumen.signal.Need;
 import org.lumen.signal.SignalItem;
 import org.lumen.signal.SignalState;

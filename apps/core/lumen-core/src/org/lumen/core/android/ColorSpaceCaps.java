@@ -12,7 +12,7 @@ import java.util.Map;
 import org.lumen.core.ColorSpaceCap;
 import org.lumen.core.ColorSpaceFacts;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 import org.lumen.signal.SignalPanel;
 import org.lumen.signal.SignalState;
 

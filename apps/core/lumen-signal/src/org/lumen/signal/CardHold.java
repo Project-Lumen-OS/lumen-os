@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import android.util.Log;
 import android.view.KeyEvent;
 
+import org.lumen.projector.ui.KeyFocus;
 import org.lumen.remote.keys.KeyHook;
 
 /**
@@ -102,10 +103,10 @@ public final class CardHold {
     private static OkHold.Shown shownNow(boolean askHome) {
         Card card = sCard;
         if (card == null) return OkHold.Shown.NONE;
-        return OkHold.shown(card.mode(), card.hasKeys(), KeyHook.appHasKeys(), askHome && HomeScreen.inFront(sApp));
+        return OkHold.shown(card.mode(), card.hasKeys(), KeyFocus.ours(), askHome && HomeScreen.inFront(sApp));
     }
 
-    /** Every activity of this app tells KeyHook when it is in front and when it has the input focus (once per process). */
+    /** Every activity of this app tells KeyFocus when it is in front and when it has the input focus (once per process). */
     private static void followActivities(Context c) {
         Context app = c.getApplicationContext();
         if (sFollowing || !(app instanceof Application)) return;
@@ -113,22 +114,22 @@ public final class CardHold {
         ((Application) app).registerActivityLifecycleCallbacks(new Application.ActivityLifecycleCallbacks() {
             @Override public void onActivityCreated(Activity a, Bundle b) {
                 a.getWindow().getDecorView().getViewTreeObserver().addOnWindowFocusChangeListener(
-                        has -> KeyHook.windowFocus(a, has));
+                        has -> KeyFocus.window(a, has));
             }
 
             @Override public void onActivityStarted(Activity a) {}
 
-            @Override public void onActivityResumed(Activity a) { KeyHook.front(a, true); }
+            @Override public void onActivityResumed(Activity a) { KeyFocus.front(a, true); }
 
-            @Override public void onActivityPaused(Activity a) { KeyHook.front(a, false); }
+            @Override public void onActivityPaused(Activity a) { KeyFocus.front(a, false); }
 
-            @Override public void onActivityStopped(Activity a) { KeyHook.windowFocus(a, false); }
+            @Override public void onActivityStopped(Activity a) { KeyFocus.window(a, false); }
 
             @Override public void onActivitySaveInstanceState(Activity a, Bundle b) {}
 
             @Override public void onActivityDestroyed(Activity a) {
-                KeyHook.front(a, false);
-                KeyHook.windowFocus(a, false);
+                KeyFocus.front(a, false);
+                KeyFocus.window(a, false);
             }
         });
     }

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.ui;
+package org.lumen.core.android;
 
 import android.content.BroadcastReceiver;
 import android.content.Context;
@@ -24,6 +24,9 @@ import java.util.Map;
 import java.util.function.Consumer;
 
 import org.lumen.moduleapi.CoreProtocol;
+import org.lumen.projector.ui.Notify;
+import org.lumen.projector.ui.OverlayHost;
+import org.lumen.projector.ui.PanelTheme;
 
 /**
  * Lumen Core's overlay windows over the picture (Core API level 9): the
@@ -39,7 +42,7 @@ import org.lumen.moduleapi.CoreProtocol;
  * nothing hides), so Core keeps a card and draws it again when the cover goes. No menu screenshot or menu test render
  * ever shows an overlay. Main thread.
  */
-public final class CoreOverlay {
+final class CoreOverlay {
     private static final String TAG = "LumenCoreOverlay";
     /** A card's chart without an image of its own: the card image's limit wide, half of it high (design px). */
     private static final int CHART_W = CoreProtocol.CARD_IMG, CHART_H = CoreProtocol.CARD_IMG / 2;   // theme: API limit

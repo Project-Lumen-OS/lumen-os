@@ -8,7 +8,7 @@ import org.lumen.menu.LampOff;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
 import org.lumen.projector.hal.Gmpf2Client;
-import org.lumen.projector.ui.LampOffHost;
+import org.lumen.projector.panel.LampOffHost;
 
 import java.util.function.Consumer;
 

@@ -11,9 +11,7 @@ plugins {
     id("org.jetbrains.kotlin.jvm")
 }
 
-// the command core that it speaks to, and Core's own answer for the end-to-end test ThroughCoreTest (the API
-// in its own app, netapi of lumen-modules, answers as the engine itself)
-lumen.with("lumen-control")
+// Core's own answer for the end-to-end test ThroughCoreTest (the API in its own app, netapi of lumen-modules, answers as the engine itself)
 lumen.file("apps/core/lumen-core/src/org/lumen/core/CoreCalls.java", "apps/core/lumen-core/src/org/lumen/core/ControlCap.java")
 
 kotlin {

@@ -543,7 +543,7 @@ public final class MenuProfile {
 
     /**
      * True for a choice of named modes (no "ordered" key): LEFT / RIGHT go round, past the last option the first and
-     * before the first the last (ChoiceStep.next). False for an ordered choice, anything else and
+     * before the first the last (ListStep.next). False for an ordered choice, anything else and
      * a feature the profile lacks.
      */
     public boolean wraps(FeatureId feature) {

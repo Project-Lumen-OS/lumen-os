@@ -15,8 +15,6 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
-import org.lumen.menu.KeyTools;
-import org.lumen.remote.keys.KeyHook;
 import org.lumen.ui.theme.Overlays;
 
 import java.util.ArrayList;
@@ -41,7 +39,7 @@ import java.util.ArrayList;
  *  - static windows ({@link #addStatic}): non-focusable full-screen or small windows owned by a
  *    module (AK overlay, notification card, eye-protection layer). The module adds/removes them.
  *
- * Tool screens (org.lumen.menu.KeyTools, every projector app): while a tool screen is in front the panel on screen
+ * Tool screens (org.lumen.projector.ui.KeyTools, every projector app): while a tool screen is in front the panel on screen
  * steps aside ({@link #aside}), and the remote's menu key goes to a tool panel ({@link #menuKey}). The manual focus of
  * these apps is a {@link ToolWindow}: one focusable full-screen window of this host ({@link #addTool}), above the panel
  * that stepped aside, closed with the panels on HOME, recents, the assistant and screen off; never an activity, so the
@@ -191,7 +189,7 @@ public final class OverlayHost implements KeyTools.Host {
             frontChanged();                           // the overlays of Core go before the panel is drawn
             wm.addView(root, lp);
             // a panel with the keys counts as in front before its window has the focus (no overlay takes them meanwhile)
-            if ((lp.flags & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) == 0) KeyHook.front(p, true);
+            if ((lp.flags & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) == 0) KeyFocus.front(p, true);
             Notify.relayout(app, true);               // card left of the new panel and above it
             root.post(() -> {
                 if (p.showing) {
@@ -224,7 +222,7 @@ public final class OverlayHost implements KeyTools.Host {
         if (!onMain("dismiss")) { main.post(() -> dismiss(p, animate)); return; }
         if (!p.showing) return;
         p.showing = false;
-        KeyHook.front(p, false);
+        KeyFocus.front(p, false);
         if (aside == p) aside = null;
         if (current == p) {
             current = null;
@@ -259,7 +257,7 @@ public final class OverlayHost implements KeyTools.Host {
         if (ms > 0) main.postDelayed(autoHide, ms);
     }
 
-    // ================================================================== tool screens (org.lumen.menu.KeyTools)
+    // ================================================================== tool screens (org.lumen.projector.ui.KeyTools)
     /**
      * {@code on}: a tool screen came in front (manual focus). The panel on screen steps aside: not focusable and not
      * drawn, its timer waiting. WindowManager gives the key focus to the topmost focusable window and this overlay
@@ -284,7 +282,7 @@ public final class OverlayHost implements KeyTools.Host {
         } catch (Throwable t) {
             Log.w(TAG, "aside: " + t);
         }
-        KeyHook.front(p, !on && (asideFlags & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) == 0);
+        KeyFocus.front(p, !on && (asideFlags & WindowManager.LayoutParams.FLAG_NOT_FOCUSABLE) == 0);
         Log.i(TAG, p.getClass().getSimpleName() + (on ? " aside for a tool screen" : " back after the tool screen"));
         if (on) {
             main.removeCallbacks(autoHide);
@@ -361,7 +359,7 @@ public final class OverlayHost implements KeyTools.Host {
     /** The tool window on screen, null when none. */
     public ToolWindow tool() { return tool; }
 
-    // ================================================================== what is in front (CoreOverlay)
+    // ================================================================== what is in front, for whoever draws over the picture
     /**
      * A panel (also one aside for a tool screen) or a tool screen is in front of the picture: Core's overlays (the
      * modules' cards, the picture HUD) are not drawn meanwhile, so no menu screenshot ever shows them. Main thread.
@@ -482,7 +480,7 @@ public final class OverlayHost implements KeyTools.Host {
         @Override
         public void onWindowFocusChanged(boolean hasFocus) {
             super.onWindowFocusChanged(hasFocus);
-            KeyHook.windowFocus(this, hasFocus);              // the keys are this panel's, never a developer card's
+            KeyFocus.window(this, hasFocus);              // the keys are this panel's, never a developer card's
             if (!hasFocus) keys.focusLost();
             panel.onFocus(hasFocus);
             if (hasFocus) {
@@ -505,13 +503,13 @@ public final class OverlayHost implements KeyTools.Host {
         @Override
         protected void onAttachedToWindow() {
             super.onAttachedToWindow();
-            if (hasWindowFocus()) KeyHook.windowFocus(this, true);
+            if (hasWindowFocus()) KeyFocus.window(this, true);
         }
 
         @Override
         protected void onDetachedFromWindow() {
             removeCallbacks(focusLostCheck);
-            KeyHook.windowFocus(this, false);
+            KeyFocus.window(this, false);
             panel.onFocus(false);
             super.onDetachedFromWindow();
         }

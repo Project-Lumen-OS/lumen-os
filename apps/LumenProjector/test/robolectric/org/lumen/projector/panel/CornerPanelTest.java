@@ -20,7 +20,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.lumen.menu.KeyTools;
+import org.lumen.projector.ui.KeyTools;
 import org.lumen.projector.R;
 import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.Corners;

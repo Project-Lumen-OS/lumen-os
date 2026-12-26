@@ -7,6 +7,7 @@ import static org.lumen.netapi.Answers.text;
 import static org.lumen.netapi.Answers.unauthorized;
 
 import java.util.Map;
+import org.lumen.control.Projector;
 import org.lumen.json.Json;
 
 /** Who may ask: what the projector says of itself to everybody, the pairing, and the token of a request. */

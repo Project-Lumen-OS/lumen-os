@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.geometry;
 
-import org.lumen.menu.KeyTools;
+import org.lumen.projector.ui.KeyTools;
 
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;

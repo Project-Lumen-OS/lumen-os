@@ -26,6 +26,7 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.projector.ui.KeyFocus;
 import org.lumen.remote.keys.KeyHook;
 import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
@@ -71,7 +72,7 @@ public final class CardKeysTest {
 
     @After
     public void close() {
-        KeyHook.front(menu, false);
+        KeyFocus.front(menu, false);
         window.hide();
         CardHold.shown(app, card, PanelMode.HIDDEN);
         later(5_000);
@@ -134,19 +135,19 @@ public final class CardKeysTest {
     public void theSheetGivesTheKeysToAPanelOfLumenAndTakesThemBack() {
         show(PanelMode.DETAIL);
         assertThat(takesKeys()).isTrue();
-        KeyHook.front(menu, true);                               // the quick menu opens over it
+        KeyFocus.front(menu, true);                               // the quick menu opens over it
         assertThat(takesKeys()).isFalse();
         assertThat(window.hasKeys()).isFalse();
-        KeyHook.front(menu, false);
+        KeyFocus.front(menu, false);
         assertThat(takesKeys()).isTrue();
     }
 
     @Test
     public void aSheetThatOpensUnderAPanelWaits() {
-        KeyHook.front(menu, true);
+        KeyFocus.front(menu, true);
         show(PanelMode.DETAIL);
         assertThat(takesKeys()).isFalse();
-        KeyHook.front(menu, false);
+        KeyFocus.front(menu, false);
         assertThat(takesKeys()).isTrue();
     }
 
@@ -190,7 +191,7 @@ public final class CardKeysTest {
     public void underAPanelOfLumenTheCardHearsNothing() {
         front("org.lumen.home", "org.lumen.home.HomeActivity");
         show(PanelMode.COMPACT);
-        KeyHook.front(menu, true);
+        KeyFocus.front(menu, true);
         assertThat(press(BACK, 50)).isEqualTo("passed passed");
         assertThat(press(OK, 1_500)).isEqualTo("passed passed");
         assertThat(press(BACK, 1_500)).isEqualTo("passed passed");

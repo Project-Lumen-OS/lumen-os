@@ -15,7 +15,7 @@ import org.lumen.core.LightGovernor;
 import org.lumen.core.ModuleSettings;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.Signers;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.stats.Device;
 

@@ -22,7 +22,7 @@ import java.util.function.Supplier;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 
 /**
  * MenuThread: Core's binder threads get the menu engine on the menu's thread (a user report: a module's first call built the

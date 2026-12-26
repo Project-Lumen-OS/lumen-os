@@ -11,7 +11,7 @@ import java.util.Objects;
 import java.util.function.Supplier;
 
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 
 /**
  * Core's capability {@link CoreProtocol#CAP_CONTROL} (API level 5, every model): what the remote and Lumen Home ask of

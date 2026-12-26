@@ -11,7 +11,7 @@ import android.os.SystemClock;
 import org.junit.Before;
 import org.junit.Test;
 import org.lumen.projector.panel.SleepTimerPage;
-import org.lumen.projector.ui.BootMark;
+import org.lumen.projector.panel.BootMark;
 import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.util.ReflectionHelpers;
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.menu;
+package org.lumen.projector.ui;
 
 import static com.google.common.truth.Truth.assertThat;
 

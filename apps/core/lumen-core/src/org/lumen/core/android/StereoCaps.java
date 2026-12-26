@@ -13,7 +13,7 @@ import java.util.concurrent.Executors;
 import org.lumen.core.StereoCap;
 import org.lumen.core.StereoReceiver;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 import org.lumen.signal.SignalState;
 
 /**

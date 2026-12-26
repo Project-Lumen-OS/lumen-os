@@ -4,14 +4,14 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 
 | folder | what |
 | --- | --- |
-| `core` | what every projector app does, whoever made the projector: the process and its boot, the keys of the remote, the door to the menu, overlay windows and cards, recent apps, the choice of the home screen, memory |
+| `core` | what every projector app does, whoever made the projector: the process and its boot, the keys of the remote, the door to the menu, recent apps, the choice of the home screen, memory |
 | `parts/<part>` | what only some of them do, and more than one adapter serves. Each folder is one part with its classes, texts and manifest entries, and a recipe takes it with `feature <part>` |
 | `app.modules` | what every recipe includes: `core`, the door to `parts`, and the shared modules of `apps/core` |
 | `AndroidManifest.xml` | what belongs to the app `org.lumen.projector` itself. The Z9X HB and the JMGO line patch it, the Play 6 and the MT9681 have their own. Every module, part and adapter brings its components and permissions in `manifest/<name>.xml` |
 | `vendors/<maker>/hal/<interface>` | everything that one interface to the hardware has alone: the clients with their codes, the rows of the menu, its own screens and texts |
 | `vendors/xgimi/app` | the lines that every recipe of an XGIMI projector app includes, and those with the gmpf interface |
 
-How long a panel stays without a key is one table with its reasons, `core` `ui/Stay`.
+The windows, the pages and their rows are a shared module, [lumen-panel](../core/lumen-panel/README.md). How long a panel stays without a key is one table with its reasons there, `Stay`.
 
 `core` and `parts` name no maker and no interface. They ask the class `Family` of the adapter, or an interface of their own that the adapter implements, as `ZoomIo` and `AkHost`.
 

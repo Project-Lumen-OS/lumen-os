@@ -13,7 +13,7 @@ import java.util.List;
 
 import org.junit.After;
 import org.junit.Test;
-import org.lumen.menu.KeyTools;
+import org.lumen.projector.ui.KeyTools;
 import org.lumen.menu.ProjectorFeatures.LensSteps;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;

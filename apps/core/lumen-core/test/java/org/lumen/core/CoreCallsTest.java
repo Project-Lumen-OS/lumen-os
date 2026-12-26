@@ -13,7 +13,7 @@ import java.util.Map;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 
 /**
  * CoreCalls: what a trusted caller may ask of the projector through Lumen Core. The menu's own engine answers (the

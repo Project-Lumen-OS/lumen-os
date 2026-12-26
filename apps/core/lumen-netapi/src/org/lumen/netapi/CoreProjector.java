@@ -11,6 +11,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.lumen.control.Projector;
 import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.moduleapi.CorePort;
 

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.ui;
+package org.lumen.projector.panel;
 
 import android.animation.ValueAnimator;
 import android.content.Context;
@@ -13,6 +13,7 @@ import android.text.TextUtils;
 import android.view.KeyEvent;
 import android.view.View;
 
+import org.lumen.projector.ui.PanelTheme;
 import org.lumen.ui.theme.Curves;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Motion;
@@ -23,7 +24,7 @@ import org.lumen.ui.theme.Theme.Text;
 /**
  * One focusable Canvas tile of the round power menu (the long-press menu of Lumen OS 1.0, the stock-like look the
  * keeps): a disc with a line icon, the label, an optional value line. OK acts on the UP of a DOWN it received itself.
- * A tile of lumen-menu's {@code panel.PowerMenu} through {@link RoundTilePanel}. Main thread.
+ * A tile of {@link PowerMenu} through {@link RoundTilePanel}. Main thread.
  */
 public final class RoundTile extends View {
     public static final int ICON_POWER = 0, ICON_RESTART = 1, ICON_TIMER = 2, ICON_SLEEP = 3, ICON_SCREEN_OFF = 4;

@@ -8,6 +8,7 @@ import java.security.SecureRandom
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.lumen.control.KeyAction
+import org.lumen.control.Projector
 import org.lumen.control.RemoteKey
 import org.lumen.json.Json
 

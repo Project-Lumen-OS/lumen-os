@@ -7,12 +7,10 @@ import android.text.TextUtils;
 import android.os.Handler;
 import android.os.Looper;
 
-import org.lumen.menu.ChoiceStep;
-
 /**
  * Title + "<  value  >". LEFT/RIGHT step through the options and stop at the ends, as the stock
  * does, unless {@link #setWraps}: a list of named modes with no order of its own (colour
- * space, picture mode; MenuProfile.wraps) goes round, past the last option the first (ChoiceStep.next; a
+ * space, picture mode; MenuProfile.wraps) goes round, past the last option the first (ListStep.next; a
  * held key rests on the end). The arrows are full where their key changes the value. CENTER runs
  * {@link #setOnOpen} (e.g. push a sub-page with the full list) and otherwise does nothing: the arrows shown are the only way to change the value
  * (OK changes a value only on a toggle row). The listener gets the final index after
@@ -92,7 +90,7 @@ public class ChoiceRow extends Row {
     public boolean wraps() { return wraps; }
 
     /** True when a step towards {@code dir} (-1 the first option, 1 the last) changes the value: its arrow is full. */
-    public boolean canStep(int dir) { return ChoiceStep.arrow(index, options.length, dir, wraps); }
+    public boolean canStep(int dir) { return ListStep.arrow(index, options.length, dir, wraps); }
 
     /**
      * Lumen OS 1.0.8: the text shown while no option is selected, for a device value that is not one of the options
@@ -161,7 +159,7 @@ public class ChoiceRow extends Row {
     protected boolean onStep(int dir, int repeatCount) {
         if (options.length == 0) return true;
         // at an end: the first / last on a fresh press of a list that goes round, else it stays (consumed)
-        changeTo(ChoiceStep.next(index, options.length, dir, ChoiceStep.round(wraps, repeatCount)));
+        changeTo(ListStep.next(index, options.length, dir, ListStep.round(wraps, repeatCount)));
         return true;
     }
 

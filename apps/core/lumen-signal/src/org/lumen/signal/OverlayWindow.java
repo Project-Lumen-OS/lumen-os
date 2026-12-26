@@ -20,7 +20,7 @@ import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.lumen.projector.R;
-import org.lumen.remote.keys.KeyHook;
+import org.lumen.projector.ui.KeyFocus;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.ThemeFade;
 import org.lumen.ui.theme.Overlays;
@@ -40,7 +40,7 @@ import org.lumen.ui.theme.TextStyle;
  * what the window shows from the parts here (type, icons, rows, the hint line).
  *
  * <p>One key rule for all of them (with the sensor card on screen OK on the gear of the quick menu
- * did nothing): an overlay takes no key and no focus while a Lumen panel is in front (KeyHook.appHasKeys: a menu
+ * did nothing): an overlay takes no key and no focus while a Lumen panel is in front (KeyFocus.ours: a menu
  * panel shown, a screen of the app resumed, a window of the app with the focus). Then the sheet's window is not
  * focusable, so the menu has the keys even where it sits below the overlay (an activity host), and
  * the sheet takes the keys back when the panel goes. While it has them: BACK closes or folds it, OK is its own action
@@ -68,7 +68,7 @@ public final class OverlayWindow {
     private static final Set<OverlayWindow> LIVE = Collections.newSetFromMap(new WeakHashMap<>());
 
     static {
-        KeyHook.watch(OverlayWindow::panelsChanged);
+        KeyFocus.watch(OverlayWindow::panelsChanged);
     }
 
     private final Context c;
@@ -108,7 +108,7 @@ public final class OverlayWindow {
     public boolean hasKeys() { return shown() && takesKeys() && root.hasWindowFocus(); }
 
     /** The one rule: only the full sheet ever takes keys, never while a Lumen panel is in front, never folding. */
-    private boolean takesKeys() { return shownMode == PanelMode.DETAIL && !folding && !KeyHook.appHasKeys(); }
+    private boolean takesKeys() { return shownMode == PanelMode.DETAIL && !folding && !KeyFocus.ours(); }
 
     /** BACK held on the small card: it takes the keys and {@code gone} runs on the press's release (CardKeys). */
     public void takeKeys(Runnable gone) {
@@ -201,7 +201,7 @@ public final class OverlayWindow {
         return true;
     }
 
-    /** A Lumen panel came or went (KeyHook): every sheet on screen gives up or takes back the keys. */
+    /** A Lumen panel came or went (KeyFocus): every sheet on screen gives up or takes back the keys. */
     private static void panelsChanged() {
         for (OverlayWindow w : LIVE.toArray(new OverlayWindow[0])) w.refreshKeys();
     }

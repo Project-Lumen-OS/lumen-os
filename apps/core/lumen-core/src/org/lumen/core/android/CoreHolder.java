@@ -14,7 +14,7 @@ import org.lumen.core.CoreEvents;
 import org.lumen.core.CoreSessions;
 import org.lumen.core.MenuThread;
 import org.lumen.core.ModuleSettings;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 
 /**
  * What the Core's provider answers with: the menu engine and the unit's serial hash LumenCore.start hands over, and the

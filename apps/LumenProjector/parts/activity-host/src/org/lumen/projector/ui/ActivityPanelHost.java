@@ -15,7 +15,6 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
-import org.lumen.menu.KeyTools;
 import org.lumen.menu.Rehost;
 import org.lumen.projector.power.ScreenState;
 
@@ -36,7 +35,7 @@ import org.lumen.projector.power.ScreenState;
  * device's {@link Layers} (CoverLayers, off under the cover of the eye protection), else none; notes go to the app's own
  * {@link Notes} (the overlay Notify card is an overlay window too).
  *
- * <p>Tool screens (org.lumen.menu.KeyTools): while a tool activity is in front (the manual focus) the panel stays
+ * <p>Tool screens (org.lumen.projector.ui.KeyTools): while a tool activity is in front (the manual focus) the panel stays
  * under it instead of closing on the focus loss, its timer waiting, and has the keys again when the tool goes; the
  * remote's menu key goes to a tool panel ({@link #menuKey}), as in the overlay host.
  *
@@ -239,7 +238,7 @@ public final class ActivityPanelHost implements PanelHost, KeyTools.Host {
         note(app.getString(res));
     }
 
-    // ================================================================== tool screens (org.lumen.menu.KeyTools)
+    // ================================================================== tool screens (org.lumen.projector.ui.KeyTools)
 
     /**
      * {@code on}: a tool activity came over the menu activity (the manual focus). The panel stays under it, seen as

@@ -354,7 +354,7 @@ HDMI-CEC Inspector and HDMI Edid Center). Core never opens the vendor CEC HAL: s
 ## Level 9: analysis feed, overlay host, picture HUD fields
 
 The wire names are in CoreProtocol (CoreProtocolTest pins them); the MT9681 `FrameHub` serves `frames.feed`, Core
-registers `overlay` and `hud` on every family (`OverlayCaps`) and the projector app draws them (`CoreOverlay`); the
+registers `overlay` and `hud` on every family (`OverlayCaps`) and `CoreOverlay` draws them in the windows of the projector app; the
 line of the HUD is the module Picture HUD's (section 3). Why generic: the picture HUD, the Waveform, the Vectorscope
 and the Brightness meter (luminance histogram in nits with the DBLE clip point, max frame brightness, current laser /
 DBLE level) must never start four captures or four windows. ONE capture, ONE analysis feed, ONE overlay

@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.ui;
+package org.lumen.projector.panel;
 
 import android.content.Context;
 import android.graphics.drawable.GradientDrawable;
@@ -14,6 +14,10 @@ import android.widget.FrameLayout;
 import android.widget.LinearLayout;
 
 import org.lumen.menu.PowerCountdown;
+import org.lumen.projector.ui.OverlayHost;
+import org.lumen.projector.ui.Panel;
+import org.lumen.projector.ui.PanelTheme;
+import org.lumen.projector.ui.Stay;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Motion;
 
@@ -29,7 +33,7 @@ import org.lumen.ui.theme.Theme.Motion;
  * back until then too (a tile acts only on the UP of a DOWN it received itself); {@link #blockedReason} stops every
  * tile while it answers a reason.
  *
- * The 15 s power off of the stock menu (lumen-menu {@link PowerCountdown}): once the menu settled with the focus on
+ * The 15 s power off of the stock menu ({@link PowerCountdown}): once the menu settled with the focus on
  * {@link #countdownTile} and no sleep timer running, that tile shows the seconds left under its label and
  * {@link #onCountdownEnd} runs one second after 0 if it still has the focus; only the focus leaving that tile stops it
  * for this show (as stock: UP, DOWN and the other keys that keep the focus there do not). The menu

@@ -22,7 +22,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.function.Consumer;
 import org.lumen.netapi.HttpServer;
 import org.lumen.netapi.Pairing;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 import org.lumen.netapi.Router;
 
 /**

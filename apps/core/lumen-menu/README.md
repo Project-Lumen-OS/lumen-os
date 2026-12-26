@@ -4,8 +4,8 @@ The menu of every Lumen projector: the quick menu that the gear key opens, All s
 and the small strip of a picture setting. No class here knows a model. What a model has stands in its `menu.json`
 ([docs/ADD_A_MODEL.md](../../../docs/ADD_A_MODEL.md)), and what its hardware does is behind one interface, `ProjectorFeatures`.
 
-`org.lumen.menu` is plain Java: values, rules and what the menu consists of. `org.lumen.projector.panel` and
-`org.lumen.projector.ui` are the Android side: pages, windows and drawing.
+`org.lumen.menu` is plain Java: values, rules and what the menu consists of. `org.lumen.projector.panel` is the Android side: pages and
+drawing. The windows that they stand in and the rows that they are made of are [lumen-panel](../lumen-panel/README.md).
 
 ## One change, from the key to the hardware
 
@@ -16,7 +16,11 @@ and the small strip of a picture setting. No class here knows a model. What a mo
       -> FeatureStore reads again and tells its listeners
       -> MenuController shows the new MenuState on the rows and tiles
 
-After a change a row shows what was read, not what was pressed: a write that the vendor refuses leaves the old value on it.
+After a change a row shows what was read, not what was pressed: a write that the vendor refuses leaves the old value on it. That it took
+the command (`Answer.done`) and that it has the value (`Answer.confirmed`) are two things.
+
+What is known of a value is one of four answers, `Known`, from the adapter to the last consumer: read, not read yet (the dots on a row), not
+said by the projector (the dash), not there (no row). No likely value stands for one of the last three.
 
 The answers come later, and in between the user presses again, the input changes or the vendor's service dies. `FeatureStore` puts them in
 order: a read that a change has overtaken is done again, a projector that has gone has no values, and who asks for true values

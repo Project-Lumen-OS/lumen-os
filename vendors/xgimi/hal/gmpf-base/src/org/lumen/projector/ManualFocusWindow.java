@@ -101,7 +101,7 @@ public final class ManualFocusWindow extends ToolWindow {
         if (!has) motor.stop();
     }
 
-    /** The remote's menu key (org.lumen.menu.KeyTools): stop first, then close, as every other key (stock FocusAdjust). */
+    /** The remote's menu key (org.lumen.projector.ui.KeyTools): stop first, then close, as every other key (stock FocusAdjust). */
     @Override
     public void onMenuKey(boolean held) {
         motor.stop();

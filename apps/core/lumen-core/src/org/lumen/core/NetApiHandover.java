@@ -4,7 +4,7 @@ package org.lumen.core;
 import java.util.Map;
 
 import org.lumen.moduleapi.CoreProtocol;
-import org.lumen.netapi.Projector;
+import org.lumen.control.Projector;
 
 /**
  * The network API's state from before it became an app of its own (lumen-netapi Projector.MODULE):

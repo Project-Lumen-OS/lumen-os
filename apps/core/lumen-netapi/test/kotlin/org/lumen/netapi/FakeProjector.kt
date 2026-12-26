@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.netapi
 
+import org.lumen.control.Projector
+
 /** A projector for the router's tests: features as a model's menu names them, every call recorded. */
 class FakeProjector : Projector {
     val calls = mutableListOf<String>()

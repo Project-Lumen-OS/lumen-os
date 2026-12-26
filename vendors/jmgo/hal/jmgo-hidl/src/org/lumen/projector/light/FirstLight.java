@@ -5,7 +5,7 @@ import android.content.Context;
 import android.content.SharedPreferences;
 
 import org.lumen.jmgo.light.DlpBrightness;
-import org.lumen.projector.ui.BootMark;
+import org.lumen.projector.panel.BootMark;
 
 /** The light that the projector had when this app looked first in this boot, on disk with the boot, so that a restart of the app keeps it. */
 public final class FirstLight implements DlpBrightness.Boot {

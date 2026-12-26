@@ -21,6 +21,7 @@ import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.Locale;
 import java.util.Map;
+import org.lumen.control.Projector;
 import org.lumen.json.Json;
 
 /** The rows of the menu: settings, actions and screens, by the name of an address or by their id. */

@@ -6,7 +6,7 @@ import android.content.Context;
 import org.lumen.jmgo.power.DlpLight;
 import org.lumen.menu.LampOff;
 import org.lumen.projector.Ui;
-import org.lumen.projector.ui.LampOffHost;
+import org.lumen.projector.panel.LampOffHost;
 
 import java.util.function.Consumer;
 

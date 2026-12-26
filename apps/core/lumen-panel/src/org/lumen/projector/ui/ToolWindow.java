@@ -9,9 +9,6 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.FrameLayout;
 
-import org.lumen.menu.KeyTools;
-import org.lumen.remote.keys.KeyHook;
-
 /**
  * A tool screen of an app whose menu is an overlay window (the manual focus) that owns the remote while
  * it is on screen: one full-screen focusable overlay window of the persistent process ({@link OverlayHost#addTool}),
@@ -20,7 +17,7 @@ import org.lumen.remote.keys.KeyHook;
  * resumed and only loses the window focus, as under a menu panel. An activity would pause the player and
  * resume it on close, and some players then begin their stream again.
  *
- * <p>It joins org.lumen.menu.KeyTools as a ToolActivity does: in front as soon as its window is added (a menu panel
+ * <p>It joins {@link KeyTools} as a ToolActivity does: in front as soon as its window is added (a menu panel
  * on screen steps aside, so this window has the keys), gone when it closes (that panel is back on the same page and
  * row). It closes by {@link #close} (its own keys), on HOME, recents or the assistant and on screen off (the overlay
  * host, where a tool activity closed at onPause). A window shown over it takes the keys while it is up and gives them
@@ -69,7 +66,7 @@ public abstract class ToolWindow implements KeyTools.Tool {
         host = h;
         root = r;
         open = true;
-        KeyHook.front(this, true);        // a Lumen screen in front: no developer overlay takes the keys under it
+        KeyFocus.front(this, true);        // a Lumen screen in front: no developer overlay takes the keys under it
         KeyTools.shown(this);             // the menu panel on screen steps aside: the keys are this window's
         boolean on;
         try {
@@ -92,13 +89,13 @@ public abstract class ToolWindow implements KeyTools.Tool {
             Log.w(TAG, "onClosed " + getClass().getSimpleName() + ": " + t);
         }
         KeyTools.gone(this);
-        KeyHook.front(this, false);
+        KeyFocus.front(this, false);
         Root r = root;
         root = null;
         if (host != null && r != null) host.removeTool(this, r);
     }
 
-    /** The window's root: the keys go to the tool first, the window focus to the tool and to KeyHook. */
+    /** The window's root: the keys go to the tool first, the window focus to the tool and to {@link KeyFocus}. */
     private final class Root extends FrameLayout {
         Root(Context c) {
             super(c);
@@ -113,13 +110,13 @@ public abstract class ToolWindow implements KeyTools.Tool {
         @Override
         public void onWindowFocusChanged(boolean hasFocus) {
             super.onWindowFocusChanged(hasFocus);
-            KeyHook.windowFocus(this, hasFocus);
+            KeyFocus.window(this, hasFocus);
             if (open) onFocus(hasFocus);
         }
 
         @Override
         protected void onDetachedFromWindow() {
-            KeyHook.windowFocus(this, false);
+            KeyFocus.window(this, false);
             super.onDetachedFromWindow();
         }
     }

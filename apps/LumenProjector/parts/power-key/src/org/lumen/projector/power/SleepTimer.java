@@ -11,7 +11,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.panel.SleepTimerNotice;
 import org.lumen.projector.panel.SleepTimerPage;
-import org.lumen.projector.ui.BootMark;
+import org.lumen.projector.panel.BootMark;
 import org.lumen.projector.ui.PanelHost;
 
 /**

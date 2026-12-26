@@ -229,7 +229,7 @@ public final class RotatePanel extends Panel {
     @Override
     protected Stay stay() { return vendor.closesIdle() ? Stay.ADJUSTMENT : Stay.OPEN; }
 
-    /** The remote's gear is this card's MENU (org.lumen.menu.KeyTools). */
+    /** The remote's gear is this card's MENU (org.lumen.projector.ui.KeyTools). */
     @Override
     protected boolean takesMenuKey() { return true; }
 

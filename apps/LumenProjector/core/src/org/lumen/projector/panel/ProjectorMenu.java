@@ -72,7 +72,7 @@ public final class ProjectorMenu {
     }
 
     /** The projector for Lumen Core: the store without a view. The menu is built only for a page of its own that is asked for. */
-    public static org.lumen.netapi.Projector remote(Context c) {
+    public static org.lumen.control.Projector remote(Context c) {
         Context app = c.getApplicationContext();
         FeatureStore values = store(app);
         if (sRemote == null || values != sRemoteOf) {

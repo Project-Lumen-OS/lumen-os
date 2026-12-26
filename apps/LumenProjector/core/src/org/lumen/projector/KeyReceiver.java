@@ -12,7 +12,7 @@ import android.util.Log;
 import android.view.KeyEvent;
 
 import org.lumen.menu.GearPress;
-import org.lumen.menu.KeyTools;
+import org.lumen.projector.ui.KeyTools;
 import org.lumen.menu.LampOff;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.host.KeyActions;

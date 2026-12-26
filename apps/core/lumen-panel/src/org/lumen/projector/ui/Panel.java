@@ -55,7 +55,7 @@ public abstract class Panel {
     /**
      * A tool panel (the fine corner adjustment, the zoom card): true = the remote's menu key, the gear, is this panel's
      * KEYCODE_MENU (a short press reaches {@link #onKeyEvent} as one MENU press, a held gear {@link #onMenuHeld})
-     * instead of opening the quick menu over it (org.lumen.menu.KeyTools).
+     * instead of opening the quick menu over it (org.lumen.projector.ui.KeyTools).
      */
     protected boolean takesMenuKey() { return false; }
 

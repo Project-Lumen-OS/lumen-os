@@ -78,8 +78,8 @@ public final class Notify {
     private static WindowManager.LayoutParams sLp;
     private static boolean sAdded;
 
-    /** A notice card is on screen (CoreOverlay: Core's overlays are not drawn meanwhile). Main thread. */
-    static boolean onScreen() {
+    /** A notice card is on screen (what Lumen Core draws over the picture steps aside meanwhile). Main thread. */
+    public static boolean onScreen() {
         return sAdded;
     }
     /** Right inset of the card inside its window (px): margin + right-side panel width. */

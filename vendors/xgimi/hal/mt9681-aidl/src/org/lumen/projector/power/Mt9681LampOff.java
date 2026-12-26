@@ -9,8 +9,8 @@ import org.lumen.projector.hal.PowerGmpf;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.CoreLight;
 import org.lumen.projector.panel.MenuHost;
-import org.lumen.projector.ui.BootMark;
-import org.lumen.projector.ui.LampOffHost;
+import org.lumen.projector.panel.BootMark;
+import org.lumen.projector.panel.LampOffHost;
 
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;

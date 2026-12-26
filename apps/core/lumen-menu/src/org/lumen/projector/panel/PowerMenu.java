@@ -16,8 +16,6 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.ui.PagedPanel;
 import org.lumen.projector.ui.Panel;
 import org.lumen.projector.ui.PanelHost;
-import org.lumen.projector.ui.RoundTile;
-import org.lumen.projector.ui.RoundTilePanel;
 import org.lumen.projector.ui.PanelTheme;
 import org.lumen.projector.ui.Stay;
 

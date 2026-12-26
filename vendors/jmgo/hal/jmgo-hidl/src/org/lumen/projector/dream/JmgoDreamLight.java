@@ -8,7 +8,7 @@ import org.lumen.jmgo.light.DlpBrightness;
 import org.lumen.jmgo.power.DlpLight;
 import org.lumen.projector.Ui;
 import org.lumen.projector.light.JmgoLight;
-import org.lumen.projector.ui.BootMark;
+import org.lumen.projector.panel.BootMark;
 
 import java.util.concurrent.Executor;
 
