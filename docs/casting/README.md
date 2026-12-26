@@ -1,16 +1,15 @@
 # Screen casting on every model
 
-Decision 2026-11-21: screen casting is one shared, free feature on every model (Z9X, Z9X HB, Play 6, X50 Ultra,
-X50 Ultra Max, RS30 Ultra Max, TITAN H0061 to H0063). One code path, model differences only as data.
+One code path for every model. What differs between models is data.
 
-## What ships
+## The parts
 
 | Part | Where | Models |
 |---|---|---|
-| AirPlay receiver with the casting screen (org.lumen.airplay, APK LumenAirPlay 1.0.11) | apps/airplay, recipe app.layers | Lumen Store app (no image since an earlier change), built on each model's own key |
-| Screen mirroring sink (Miracast, org.lumen.miracast) | apps/miracast, priv-app | all (new on HB, X50, X50 Max, TITAN) |
+| AirPlay receiver with the casting screen (org.lumen.airplay, LumenAirPlay) | apps/airplay, recipe app.layers | an app of Lumen Store, in no image |
+| Screen mirroring sink (Miracast, org.lumen.miracast) | apps/miracast, priv-app | all |
 | Wi-Fi Direct device type TV (static RRO) | apps/overlays/wifip2p | all |
-| DLNA renderer | Lumen Play (com.xgimiru.player) | Lumen Store app (no image since an earlier change) |
+| DLNA renderer | Lumen Play (com.xgimiru.player) | an app of Lumen Store, in no image |
 | Quick menu tile `mirroring`, All settings row `settings.casting` | devices/<c>/menu.json, lumen-menu | all |
 
 Model data: the table `[cast]` of the model or its family (`airplay`, `miracast`, `mirror_4k`). `./gradlew :image-plan:modelRules`
@@ -22,8 +21,7 @@ The DLNA card shows Lumen Play's real state: the casting screen asks its rendere
 `127.0.0.1:49595` every 3 s (`cast/DlnaProbe`). Ready (with the renderer's own name) when it answers, off when Lumen
 Play is disabled or DLNA is switched off in its settings, needs Wi-Fi without a network, hidden without Lumen Play.
 
-2026-12-16: the image is bare like stock. The sink stays in every image (the stock screen mirroring's
-place; a priv-app, so no Store APK); Lumen AirPlay and Lumen Play come from Lumen Store (Apps). The All settings row
+The sink is in every image, in the place of the screen mirroring of the stock: it is a priv-app, so the Store cannot bring it. The All settings row
 Screen casting shows only once the casting screen resolves (`ModuleScreens`: Lumen AirPlay installed).
 
 So the sink has a page of its own (`org.lumen.miracast.SETTINGS`, `SettingsActivity`): its state and how to connect, the
@@ -32,18 +30,12 @@ and the notification of the sink open it. The open page turns Wi-Fi on once whil
 Direct needs the radio even on a cable. Where Lumen AirPlay is installed the page hands over to the casting screen
 (`org.lumen.cast.SCREEN`), which shows the same settings beside its own.
 
-## Why the HB and the X50 line had no Miracast
+## What Miracast needs
 
-Not the hardware. Every stock dump probed (G0082, G0111 v1.2.64 and v1.3.38, G0130, G0148, G0155, H0062 v1.2.99)
-declares `android.hardware.wifi.direct` (vendor/etc/permissions/mtv_core_hardware.xml), starts the vendor
-wpa_supplicant with `p2p_supplicant.conf` (`driver_param=shared_interface=p2p0`, `p2p_go_intent=14`) and the stock
-receiver auto-accepts P2P invitations (`persist.xgimi.auto_accept_p2p_invite=true`). 
-The reason was the recipes: the HB recipe never listed the sink, and the X50 line image is the Z9X 1.0.9 base whose
-system predates it (it carries only the old AirPlay 1.0.9 copy). The sink is Java only (WifiP2pManager, no vendor
-code), so it needs no framework overlay beyond the Wi-Fi Direct TV device type. HDCP: the sink does not do HDCP. Android
-and Windows senders mirror without it, protected content (some streaming apps) stays black on the sender's choice.
-The sink hides its tile and card on a unit without Wi-Fi Direct (LumenMiracast ControlGate), so a unit that breaks
-the probe's evidence still shows a clean screen.
+The sink is Java only (WifiP2pManager, no vendor code), so it needs no framework overlay beyond the Wi-Fi Direct TV device type. Every stock that was read
+declares `android.hardware.wifi.direct` and starts the wpa_supplicant of the vendor with a file for Wi-Fi Direct. The sink does no HDCP: Android and Windows
+mirror without it, and protected content (some streaming apps) stays black on the sender's choice. On a projector without Wi-Fi Direct it hides its tile and
+card (`ControlGate` of LumenMiracast).
 
 ## AirPlay: version, iOS, decoders
 
@@ -76,5 +68,3 @@ GPL-3.0.txt, NOTICE.txt) and on the page Licences of the menu (`LicencesPage`).
   receiver)
 - `./gradlew :miracast:check` (the protocol of the sink, its page, its question over a picture, its control provider)
 - `sh apps/airplay/test/notice_test.sh` (NOTICE has the commits of the submodules), `sh apps/airplay/test/native/ntp.sh` (the clock of UxPlay with our patches, needs the submodules)
-- lumen-menu, HB menu, LumenProjector, RS30 image tests (snapshots carry the new tile and row)
-- Renders (headless emulator, demo states): the working notes
