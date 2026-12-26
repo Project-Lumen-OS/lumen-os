@@ -18,33 +18,32 @@ internal class DexCalls(private val dexdump: Path) {
 
     private fun ask(tree: AppTree, apk: Path): List<String> {
         val program = ProcessBuilder("$dexdump", "-d", "$apk").redirectErrorStream(true).start()
-        val faults = faults(HalCalls.transports.entries.firstOrNull { tree.has("src/${it.key}.java") }, program.inputStream)
+        val faults = faults(HalCalls.of(tree), program.inputStream)
         return if (program.waitFor() == 0) faults.map { "${tree.key}: $it" } else throw RuleRefused("$apk: dexdump cannot read it")
     }
 
     companion object {
-        /** [transport] is the class that may send, with slashes, and its kind, null if the app has none. */
-        fun faults(transport: Map.Entry<String, HalCalls.Kind>?, classes: InputStream): List<String> {
-            val own = transport?.key
-            val strict = transport?.value == HalCalls.Kind.AIDL
+        /** [transports] are the classes that may send, with slashes, each with its kind, none if the app has none. */
+        fun faults(transports: Map<String, HalCalls.Kind>, classes: InputStream): List<String> {
+            val strict = HalCalls.Kind.AIDL in transports.values
             val problems = mutableListOf<String>()
             var here = ""
-            var sent = 0
+            val sent = transports.keys.associateWithTo(linkedMapOf()) { 0 }
             var seen = false
             // A text of an app may hold bytes that are no UTF-8, and Java replaces them.
             classes.bufferedReader().forEachLine { line ->
                 method.find(line)?.let { here = it.groupValues[1]; seen = true; return@forEachLine }
-                val inside = own != null && here.replace('.', '/').let { it == own || it.startsWith("$own\$") }
+                val inside = here.replace('.', '/').let { name -> transports.keys.firstOrNull { name == it || name.startsWith("$it\$") } }
                 invoked.find(line)?.destructured?.let { (type, name) ->
-                    if (name == "transact") { if (inside && type in binders) sent++ else if (type != own) problems += "$here sends a transaction with $type" }
-                    if (own != null && !inside && (strict && type == "android/os/ServiceManager" || type == "android/os/HwBinder" && name == "getService")) problems += "$here looks for a service itself, with $type.$name"
+                    if (name == "transact") { if (inside != null && type in binders) sent[inside] = sent.getValue(inside) + 1 else if (type !in transports) problems += "$here sends a transaction with $type" }
+                    if (transports.isNotEmpty() && inside == null && (strict && type == "android/os/ServiceManager" || type == "android/os/HwBinder" && name == "getService")) problems += "$here looks for a service itself, with $type.$name"
                     if (strict && type == "java/lang/reflect/Method" && name == "invoke") problems += "$here calls something by its name"
                     return@forEachLine
                 }
-                if (strict && !inside) constant.find(line)?.let { found -> if (listOf("transact", "ServiceManager").any { it in found.groupValues[1] }) problems += "$here has the text \"${found.groupValues[1]}\"" }
+                if (strict && inside == null) constant.find(line)?.let { found -> if (listOf("transact", "ServiceManager").any { it in found.groupValues[1] }) problems += "$here has the text \"${found.groupValues[1]}\"" }
             }
             if (!seen) problems += "no classes to look at"
-            if (own != null && sent != 1) problems += "$own sends at $sent places, and it has to be one"
+            for ((own, times) in sent) if (times != 1) problems += "$own sends at $times places, and it has to be one"
             return problems
         }
 

@@ -8,16 +8,17 @@ import org.lumen.imageplan.profile.TreeModel
  * app reaches a HAL through one class of ours alone, that class takes only the calls of a typed list, and here the list is compared with the tables of every model that has the app.
  */
 internal class HalCalls(private val trees: List<AppTree>, private val model: (String) -> TreeModel, private val table: (String) -> Table) {
-    private fun transport(tree: AppTree): String? = transports.keys.filter { tree.has("src/$it.java") }.let { if (it.size > 1) throw RuleRefused("${tree.key}: ${it.joinToString(" and ")}, an app has one way to a HAL") else it.firstOrNull() }
+    /** The transports of an app. More than one is right only where each leads to another HAL and has its own list with a test. */
+    private fun transports(tree: AppTree): Map<String, Kind> = of(tree).also { if (it.size > 1 && it.values.any { kind -> kind != Kind.OWN_TEST }) throw RuleRefused("${tree.key}: ${it.keys.joinToString(" and ")}, an app has one way to a HAL") }
 
     /** With [every] tree of the images here an app that a model names has to be among them. */
     fun faults(every: Boolean): List<String> {
         val problems = mutableListOf<String>()
-        for (tree in trees) problems += transport(tree).let { Bypass(tree, it, transports[it]) }.faults()
+        for (tree in trees) problems += Bypass(tree, transports(tree)).faults()
         val facts = trees.flatMap { it.models }.distinct().associateWith { HalFacts.of(model(it)) }
         for (tree in trees) {
-            val kind = transports[transport(tree) ?: continue]
-            // The app of JMGO has its list beside it, and a test of its own compares that with the tables of the stock.
+            val kind = transports(tree).values.firstOrNull() ?: continue
+            // The app of JMGO has its lists beside it, and tests of their own compare them with the tables of the stock.
             if (kind == Kind.OWN_TEST) continue
             val asked = tree.models.groupBy { facts.getValue(it) }
             for ((fact, models) in asked) {
@@ -27,7 +28,7 @@ internal class HalCalls(private val trees: List<AppTree>, private val model: (St
                 problems += (if (kind == Kind.HIDL) HidlCalls(tree, table(list)).faults(fact, table) else AidlCalls(tree).run { faults(fact, table) + models.flatMap { hashes(this, it, fact) } }).map { "$who: $it" }
             }
         }
-        if (every) for ((model, fact) in facts) for (app in fact.calls.keys) if (trees.none { it.app == app && model in it.models && transport(it) != null }) problems += "$model: hal_calls names $app, and no such app of its image talks to a HAL"
+        if (every) for ((model, fact) in facts) for (app in fact.calls.keys) if (trees.none { it.app == app && model in it.models && transports(it).isNotEmpty() }) problems += "$model: hal_calls names $app, and no such app of its image talks to a HAL"
         return problems
     }
 
@@ -44,26 +45,29 @@ internal class HalCalls(private val trees: List<AppTree>, private val model: (St
 
     companion object {
         /** The classes of ours that send something to a HAL. */
-        val transports = mapOf("org/lumen/hal/AidlTransport" to Kind.AIDL, "org/lumen/projector/hal/HidlCaller" to Kind.HIDL, "org/lumen/jmgo/shark/SharkHidl" to Kind.OWN_TEST)
+        val transports = mapOf("org/lumen/hal/AidlTransport" to Kind.AIDL, "org/lumen/projector/hal/HidlCaller" to Kind.HIDL, "org/lumen/jmgo/shark/SharkHidl" to Kind.OWN_TEST,
+            "org/lumen/jmgo/tv/TvBinder" to Kind.OWN_TEST)
+
+        fun of(tree: AppTree): Map<String, Kind> = transports.filterKeys { tree.has("src/$it.java") }
     }
 }
 
-/** The ways around the transport: the binders and parcels of its [kind] of HAL, and for an AIDL one also reflection and the lookup of a service. */
-internal class Bypass(private val tree: AppTree, transport: String?, kind: HalCalls.Kind?) {
-    private val own = transport?.let { "src/$it.java" }
-    private val ways = when (kind) { HalCalls.Kind.AIDL -> hidl + aidl; HalCalls.Kind.HIDL -> hidl; else -> emptyMap() }
+/** The ways around the [transports] of an app: the binders and parcels of their kind of HAL, and for an AIDL one also reflection and the lookup of a service. */
+internal class Bypass(private val tree: AppTree, transports: Map<String, HalCalls.Kind>) {
+    private val sent = transports.keys.associateTo(linkedMapOf()) { "src/$it.java" to 0 }
+    private val own = sent.keys.joinToString(" or ")
+    private val ways = when (transports.values.firstOrNull()) { HalCalls.Kind.AIDL -> hidl + aidl; HalCalls.Kind.HIDL -> hidl; else -> emptyMap() }
 
     fun faults(): List<String> {
         val problems = mutableListOf<String>()
-        var sent = 0
         for (name in tree.java) {
             val text = tree.text(name)
             val source by lazy(LazyThreadSafetyMode.NONE) { JavaSource(name, text) }
-            if (SEND in text) source.uses(send).let { if (name == own) sent += it.size else problems += it.map { at -> "$at: it sends a transaction itself. Only ${own ?: "an app with a transport"} does" } }
-            if (name == own) continue
+            if (SEND in text) source.uses(send).let { if (name in sent) sent[name] = it.size else problems += it.map { at -> "$at: it sends a transaction itself. Only ${own.ifEmpty { "an app with a transport" }} does" } }
+            if (name in sent) continue
             for ((word, use) in ways) if (word in text && !allowed(word, name)) problems += source.uses(use).map { "$it: $word, which leads around $own" }
         }
-        if (own != null && sent != 1) problems += "$own: it sends at $sent places, and it has to be one"
+        for ((name, times) in sent) if (times != 1) problems += "$name: it sends at $times places, and it has to be one"
         return problems.map { "${tree.key}: $it" }
     }
 
@@ -87,7 +91,7 @@ internal class Bypass(private val tree: AppTree, transport: String?, kind: HalCa
     /** The classes beside the HIDL transport are its callbacks and requests, and the sessions of the modules hold a token of the process. */
     private fun allowed(word: String, name: String): Boolean = when (word) {
         "Parcel" -> name in clients
-        "HwBinder", "HwParcel" -> name.substringBeforeLast('/') == checkNotNull(own).substringBeforeLast('/')
+        "HwBinder", "HwParcel" -> sent.keys.any { it.substringBeforeLast('/') == name.substringBeforeLast('/') }
         "IBinder" -> name in tokens
         else -> false
     }

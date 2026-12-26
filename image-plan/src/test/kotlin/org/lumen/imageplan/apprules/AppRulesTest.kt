@@ -266,20 +266,28 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         fun call(of: String) = "0002b4: 7240 0000 3210                         |0002: invoke-interface {v2, v3, v0, v1}, L$of:(ILandroid/os/Parcel;)Z // method@0001\n"
         fun text(of: String) = "0002c0: 1a00 0500                              |0008: const-string v0, \"$of\" // string@0005\n"
         val sends = method("org.lumen.hal.AidlTransport.deliver") + call("android/os/IBinder;.transact")
-        val transport = HalCalls.transports.entries.single { it.key == own }
-        fun same(classes: String, vararg wanted: String, by: Map.Entry<String, HalCalls.Kind>? = transport) = DexCalls.faults(by, classes.byteInputStream()).let { check(it == wanted.asList()) { "expected ${wanted.asList()}, got $it" } }
+        fun of(vararg names: String) = HalCalls.transports.filterKeys { it in names }.also { check(it.size == names.size) }
+        fun same(classes: String, vararg wanted: String, by: Map<String, HalCalls.Kind> = of(own)) = DexCalls.faults(by, classes.byteInputStream()).let { check(it == wanted.asList()) { "expected ${wanted.asList()}, got $it" } }
         same(sends + method("org.lumen.hal.AidlTransport\$Death.binderDied") + text("ServiceManager") + method("org.lumen.App.run") + call("java/lang/Object;.hashCode"))
-        same(method("org.lumen.App.run") + call("java/lang/Object;.hashCode"), by = null)
+        same(method("org.lumen.App.run") + call("java/lang/Object;.hashCode"), by = of())
         same(sends + method("org.lumen.App.run") + call("android/os/IBinder;.transact"), "org.lumen.App sends a transaction with android/os/IBinder")
-        same(method("org.lumen.App.run") + call("android/os/IHwBinder;.transact"), "org.lumen.App sends a transaction with android/os/IHwBinder", by = null)
+        same(method("org.lumen.App.run") + call("android/os/IHwBinder;.transact"), "org.lumen.App sends a transaction with android/os/IHwBinder", by = of())
         same(sends + call("android/os/IBinder;.transact"), "$own sends at 2 places, and it has to be one")
         same(sends + method("org.lumen.App.run") + call("android/os/ServiceManager;.getService") + call("android/os/HwBinder;.getService") + call("java/lang/reflect/Method;.invoke") + text("transact"),
             "org.lumen.App looks for a service itself, with android/os/ServiceManager.getService", "org.lumen.App looks for a service itself, with android/os/HwBinder.getService", "org.lumen.App calls something by its name", "org.lumen.App has the text \"transact\"")
         // An app with a HIDL HAL reaches it with another binder, and reflection is of no use for that one.
         val caller = "org/lumen/projector/hal/HidlCaller"
         same(method("org.lumen.projector.hal.HidlCaller.call") + call("android/os/IHwBinder;.transact") + method("org.lumen.App.run") + call("java/lang/reflect/Method;.invoke") + call("android/os/HwBinder;.getService"),
-            "org.lumen.App looks for a service itself, with android/os/HwBinder.getService", by = HalCalls.transports.entries.single { it.key == caller })
-        same("", "no classes to look at", by = null)
+            "org.lumen.App looks for a service itself, with android/os/HwBinder.getService", by = of(caller))
+        same("", "no classes to look at", by = of())
+        // A projector of JMGO has two services, each with its one class that sends.
+        val light = "org/lumen/jmgo/shark/SharkHidl"
+        val tv = "org/lumen/jmgo/tv/TvBinder"
+        val both = method("org.lumen.jmgo.shark.SharkHidl.send") + call("android/os/IHwBinder;.transact") + method("org.lumen.jmgo.tv.TvBinder.send") + call("android/os/IBinder;.transact")
+        same(both, by = of(light, tv))
+        same(both, "org.lumen.jmgo.tv.TvBinder sends a transaction with android/os/IBinder", by = of(light))
+        same(both + call("android/os/IBinder;.transact"), "$tv sends at 2 places, and it has to be one", by = of(light, tv))
+        same(method("org.lumen.jmgo.tv.TvBinder.send") + call("android/os/IBinder;.transact"), "$light sends at 0 places, and it has to be one", by = of(light, tv))
     },
 )
 
