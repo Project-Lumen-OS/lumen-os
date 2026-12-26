@@ -12,7 +12,7 @@ public final class Engine implements Subject {
     private static final RemoteHost HOST = new RemoteHost() {
         @Override public void remoteChanged(Context app) { Hooks.setupEvents++; }
 
-        @Override public int promptGate(Context app, boolean bondedCase) { return FREE; }
+        @Override public int promptGate(Context app) { return FREE; }
 
         @Override public boolean inStandby() { return false; }
     };

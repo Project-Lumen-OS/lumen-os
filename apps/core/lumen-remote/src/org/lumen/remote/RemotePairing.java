@@ -3,16 +3,12 @@ package org.lumen.remote;
 
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
-import android.bluetooth.le.BluetoothLeScanner;
-import android.bluetooth.le.ScanCallback;
 import android.bluetooth.le.ScanRecord;
 import android.bluetooth.le.ScanResult;
-import android.bluetooth.le.ScanSettings;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.ParcelUuid;
 import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
@@ -32,20 +28,13 @@ import java.util.Set;
  * was reset, and has the links and the battery of the bonded ones. What it did in each scenario is recorded in test/pairing/trace.txt.
  *
  * When it looks for a remote is the rule of {@link PairingWindow}, which advertiser is one of {@link RemoteMatch} over the remote table,
- * whether a bonded one was reset of {@link RepairCandidate}. {@link BondedRemotes} knows the remotes that are bonded, {@link HidLink}
- * connects them, {@link RemoteReminder} asks for one that is lost. The app gives a {@link RemoteHost}.
+ * whether a bonded one was reset of {@link RepairCandidate}. {@link RemoteScan} has the radio, {@link BondedRemotes} knows the remotes that
+ * are bonded, {@link HidLink} connects them, {@link RemoteFirmware} asks what kind the one in use is, {@link RemoteReminder} asks for one that
+ * is lost. The app gives a {@link RemoteHost}. What stays here is one machine: the window, the bond in it and what Bluetooth tells of both.
  *
  * The XGIMI BLE remote advertises LE *limited* discoverable while in pairing mode (Back + Home held), so the stock Android TV
  * scanners (classic discovery) never list it. Proven on the device: unfiltered LE scan, connectable, createBond(TRANSPORT_LE),
  * confirm the pairing request. The app is persistent, so it also works during the first-run setup.
- *
- * <b>Scanning</b>: ONE long-running LE scan while a pairing window is open, so a remote put into pairing mode is seen within about a
- * second and bonded within ~3 s. It is started once per window and only restarted when its mode changes, after a bond attempt, after a
- * failure or every 25 min (Android moves a regular scan that runs longer than 30 min to opportunistic); starts are at least 7 s apart
- * (Android throttles more than 5 starts per 30 s). The scan has no ScanFilter: ScanFilter cannot match a name prefix and the remote's
- * advertisement is not verified to carry the HID UUID 0x1812; instead the binder callback posts only what RemoteMatch.worthPosting keeps
- * (an XGIMI or table name, the XGIMI company data, the HID service), and each address gets one "advert" log line with the match's verdict
- * per scan.
  *
  * <b>Unattended</b> (NEW, RECOVER) a candidate must be a connectable advertiser, not our own adapter name, a remote of the table AND in
  * pairing mode, so another XGIMI projector or a sleeping device is never bonded. After the setup RECOVER never bonds anything new: only an
@@ -66,13 +55,8 @@ import java.util.Set;
 public final class RemotePairing {
     static final String TAG = "LumenRemote";
 
-    private static final ParcelUuid HID = ParcelUuid.fromString(RemoteMatch.HID_UUID);
-
     private static final long FIRST_CHECK_MS = 3_000;
     private static final long BOOT_MAX_UPTIME_MS = 10 * 60_000;   // process start counts as boot
-    private static final long SCAN_REFRESH_MS = 25 * 60_000;
-    private static final long SCAN_RETRY_MS = 30_000;
-    private static final long MIN_START_GAP_MS = 7_000;    // Android throttles >5 scan starts / 30 s
     private static final long BOND_TIMEOUT_MS = 45_000;
     private static final long PERM_RETRY_MS = 5 * 60_000;
 
@@ -85,17 +69,15 @@ public final class RemotePairing {
     private static Bluetooth sBluetooth;
     private static BondedRemotes sRemotes;
     private static HidLink sHidLink;
+    private static RemoteScan sScan;
+    private static RemoteFirmware sFirmware;
     private static RemoteReminder sReminder;
 
-    // ---- state, lumen-remote thread only (except the volatile ones, read by the scan callback and by state())
+    // ---- state, lumen-remote thread only (except the volatile ones, read by the scan and by state())
     private static PairingWindow sWindow;
     private static BondPause sPause;
-    /** The current window (PairingWindow.*); MANUAL also widens the binder-thread pre-filter. */
+    /** The current window (PairingWindow.*); MANUAL also widens what the scan lets through. */
     private static volatile int sMode = PairingWindow.IDLE;
-    private static volatile boolean sScanning;
-    private static int sScanMode = -1;
-    private static long sScanStartedAt;
-    private static long sLastStart;
     private static volatile String sBondingAddr;
     private static volatile String sRepairAddr;
     /** Advertised name of the remote being bonded (State.found); read by binder threads. */
@@ -105,7 +87,6 @@ public final class RemotePairing {
     private static Boolean sLastAudio;
     private static String sLastIdle;
     private static final Set<String> sRecoverSkipped = new HashSet<>();
-    private static final Set<String> sSeen = new HashSet<>();
 
     private static final Runnable EVALUATE = RemotePairing::evaluate;
     private static final Runnable BOND_TIMEOUT = RemotePairing::bondTimeout;
@@ -120,12 +101,15 @@ public final class RemotePairing {
         if (sApp != null) return;
         Context app = ctx.getApplicationContext();
         sHost = host;
+        RemoteMatch.also(host.remoteNames());
         sH = SafeHandler.newThread("lumen-remote");
         sWindow = new PairingWindow();
         sPause = new BondPause();
         sBluetooth = new Bluetooth(app);
         sRemotes = new BondedRemotes(app);
         sHidLink = new HidLink(app, sH, sBluetooth, sRemotes);
+        sScan = new RemoteScan(sH, sBluetooth, () -> sMode == PairingWindow.MANUAL, RemotePairing::handle, RemotePairing::evaluateIn);
+        sFirmware = new RemoteFirmware(app, sH);
         sReminder = new RemoteReminder(app, sH, host, sBluetooth, sRemotes);
         sApp = app;
         sH.post(() -> {
@@ -171,7 +155,7 @@ public final class RemotePairing {
         RemoteState st = new RemoteState();
         if (sApp == null) return st;
         st.missingPermission = !sBluetooth.permitted();
-        st.scanning = sScanning;
+        st.scanning = sScan.on();
         st.mode = PairingWindow.name(sMode);
         String bonding = sBondingAddr, repair = sRepairAddr;
         st.pairing = bonding != null || repair != null;
@@ -188,11 +172,14 @@ public final class RemotePairing {
         return st;
     }
 
-    /** Main thread: a window or a notice of this module may be on screen now ({@link RemoteHost#promptGate}). */
+    /** Main thread: nothing is on the screen that a window or a notice of this module must not cover ({@link RemoteHost#promptGate}). */
     static boolean mayShow(Context app) {
         RemoteHost h = sHost;
-        return h == null || h.promptGate(app, false) == RemoteHost.FREE;
+        return h == null || (h.promptGate(app) != RemoteHost.LATER && !h.inStandby());
     }
+
+    /** The keys of this remote reach Android ({@link RemoteReminder} has looked). */
+    static void used(BluetoothDevice d) { sFirmware.used(d); }
 
     /** A bond or a re-pair is under way. */
     static boolean busy() { return sBondingAddr != null || sRepairAddr != null; }
@@ -282,21 +269,11 @@ public final class RemotePairing {
             long fast = w.mode == PairingWindow.NEW ? sWindow.fastLeft(now) : 0;
             if (fast > 0) next = Math.min(next, fast);
         }
-        if (sScanning && (sScanMode != want || now - sScanStartedAt >= SCAN_REFRESH_MS)) {
-            Log.i(TAG, sScanMode != want ? "scan mode " + sScanMode + " -> " + want : "refreshing the long-running scan");
-            stopScan();
-        }
-        if (!sScanning) {
-            long gap = now - sLastStart;
-            if (sLastStart != 0 && gap < MIN_START_GAP_MS) {
-                sH.postDelayed(EVALUATE, MIN_START_GAP_MS - gap);
-                return;
-            }
-            startScan(a, want);
-            if (!sScanning) {
-                sH.postDelayed(EVALUATE, SCAN_RETRY_MS);
-                return;
-            }
+        if (sScan.outdated(want, now)) stopScan();
+        long wait = sScan.start(a, want, now);
+        if (wait > 0) {
+            sH.postDelayed(EVALUATE, wait);
+            return;
         }
         sH.postDelayed(EVALUATE, Math.max(1_000, next));
     }
@@ -318,95 +295,16 @@ public final class RemotePairing {
         sLastIdle = why;
     }
 
-    // =================================================================== scanning
-
-    private static final ScanCallback CB = new ScanCallback() {
-        @Override public void onScanResult(int type, ScanResult r) {
-            if (sH != null && r != null && worthPosting(r)) sH.post(() -> handle(r));
-        }
-
-        @Override public void onBatchScanResults(List<ScanResult> rs) {
-            if (sH == null || rs == null) return;
-            for (ScanResult r : rs) if (r != null && worthPosting(r)) sH.post(() -> handle(r));
-        }
-
-        @Override public void onScanFailed(int err) {
-            Log.w(TAG, "scan failed " + err);
-            if (sH == null) return;
-            sH.post(() -> {
-                if (err == SCAN_FAILED_ALREADY_STARTED) return;   // our callback is still scanning
-                sScanning = false;
-                sScanMode = -1;
-                evaluateIn(SCAN_RETRY_MS);
-            });
-        }
-    };
-
-    /**
-     * Binder thread, for every advertisement of every device nearby: keep only what can be an XGIMI
-     * remote, without IPC (no BluetoothDevice.getName()) and without posting the rest.
-     */
-    private static boolean worthPosting(ScanResult r) {
-        if (!sScanning || !r.isConnectable()) return false;
-        ScanRecord rec = r.getScanRecord();
-        if (rec == null) return false;
-        return RemoteMatch.worthPosting(advert(r, rec.getDeviceName()), sMode == PairingWindow.MANUAL);
-    }
-
-    /** The advertisement as RemoteMatch reads it; name = the advertised one or the cached device name. */
-    private static RemoteAdvert advert(ScanResult r, String name) {
-        ScanRecord rec = r.getScanRecord();
-        int flags = rec != null ? rec.getAdvertiseFlags() : -1;
-        List<ParcelUuid> uuids = rec != null ? rec.getServiceUuids() : null;
-        byte[] xgimi = rec != null ? rec.getManufacturerSpecificData(RemoteMatch.ADV_COMPANY) : null;
-        return new RemoteAdvert(name, r.isConnectable(), flags, uuids != null && uuids.contains(HID), xgimi, r.getRssi());
-    }
-
-    private static void startScan(BluetoothAdapter a, int mode) {
-        BluetoothLeScanner s = a.getBluetoothLeScanner();
-        if (s == null) {
-            Log.w(TAG, "no LE scanner");
-            return;
-        }
-        try {
-            ScanSettings st = new ScanSettings.Builder()
-                    .setScanMode(mode)
-                    .setCallbackType(ScanSettings.CALLBACK_TYPE_ALL_MATCHES)
-                    .setReportDelay(0)
-                    .build();
-            sSeen.clear();
-            sScanning = true;      // before startScan: the binder pre-filter checks it
-            s.startScan(null, st, CB);    // unfiltered (see the class comment), name pre-filter in CB
-            sScanMode = mode;
-            sLastStart = sScanStartedAt = SystemClock.elapsedRealtime();
-            Log.i(TAG, "continuous scan started mode=" + mode + " window=" + PairingWindow.name(sMode));
-        } catch (Throwable t) {
-            Log.w(TAG, "startScan: " + t);
-            sScanning = false;
-            sScanMode = -1;
-        }
-    }
-
+    /** A re-pair candidate can only be confirmed by the scan that saw it. */
     private static void stopScan() {
-        // a re-pair candidate can only be confirmed by the scan that saw it
         dropCandidate(null);
-        if (!sScanning) return;
-        sScanning = false;
-        sScanMode = -1;
-        try {
-            BluetoothAdapter a = sBluetooth.adapter();
-            BluetoothLeScanner s = a == null ? null : a.getBluetoothLeScanner();
-            if (s != null) s.stopScan(CB);
-            Log.i(TAG, "scan stopped after " + (SystemClock.elapsedRealtime() - sScanStartedAt) / 1000 + " s");
-        } catch (Throwable t) {
-            Log.w(TAG, "stopScan: " + t);
-        }
+        sScan.stop();
     }
 
     // =================================================================== an advertisement
 
     private static void handle(ScanResult r) {
-        if (!sScanning || sMode == PairingWindow.IDLE || busy()) return;
+        if (!sScan.on() || sMode == PairingWindow.IDLE || busy()) return;
         BluetoothDevice d = r.getDevice();
         if (d == null) return;
         long now = SystemClock.elapsedRealtime();
@@ -414,10 +312,10 @@ public final class RemotePairing {
         ScanRecord rec = r.getScanRecord();
         String name = rec != null ? rec.getDeviceName() : null;
         if (name == null) name = BondedRemotes.name(d);
-        RemoteAdvert a = advert(r, name);
+        RemoteAdvert a = RemoteScan.advert(r, name);
         boolean candidate = RemoteMatch.candidate(a, sMode == PairingWindow.MANUAL);
         boolean manual = sMode == PairingWindow.MANUAL && sWindow.manual(now);
-        if (sSeen.add(addr)) {
+        if (sScan.first(addr)) {
             // once per address and scan: what the first live boot of a new remote needs to tell which rule refused it
             Log.i(TAG, "advert " + addr + " " + a + " bond=" + d.getBondState() + " -> " + (!candidate ? "not a remote"
                     : inPairingMode(a, manual) ? "a remote in pairing mode" : "a remote, not in pairing mode"));
@@ -442,7 +340,7 @@ public final class RemotePairing {
             } else if (isCandidate(addr)) {
                 sCandidate.seen(now);
             } else if (sCandidate == null) {                 // one candidate at a time
-                sCandidate = new RepairCandidate(addr, now, sScanMode == PairingWindow.LOW_LATENCY);
+                sCandidate = new RepairCandidate(addr, now, sScan.fast());
                 Log.i(TAG, "bonded " + addr + " advertises pairing mode while not connected (" + PairingWindow.name(sMode)
                         + "): re-pair if it still does in " + sCandidate.confirmMs / 1000 + " s");
                 sH.removeCallbacks(REPAIR_CHECK);
@@ -492,7 +390,7 @@ public final class RemotePairing {
         try { d = a == null ? null : a.getRemoteDevice(addr); } catch (Throwable ignored) {
             // no device: the candidate is dropped below
         }
-        String keep = !sScanning || sMode == PairingWindow.IDLE || busy() || d == null ? "window closed"
+        String keep = !sScan.on() || sMode == PairingWindow.IDLE || busy() || d == null ? "window closed"
                 : c.waking(now, sMode == PairingWindow.MANUAL && sWindow.manual(now));
         if (keep == null && d.getBondState() != BluetoothDevice.BOND_BONDED) keep = "no longer bonded";
         if (keep == null && BondedRemotes.linked(d)) keep = "connected now";
@@ -575,6 +473,7 @@ public final class RemotePairing {
             Log.i(TAG, "bond state " + addr + " -> " + s + " (not started by us)");
             if (s == BluetoothDevice.BOND_NONE) {
                 newBudget("a remote's bond was removed");
+                sFirmware.forget(addr);
                 sReminder.unbonded();
             }
             evaluateIn(2_000);

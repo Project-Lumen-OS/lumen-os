@@ -1,13 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.generate.remotes
 
+import org.lumen.generate.Refused
 import org.lumen.generate.Row
 import org.lumen.generate.Tree
 
 enum class Kind { BLE_REMOTE, BLE_MUSIC, USB_DONGLE, IR, KEYPAD, GENERIC }
 
-/** One input device. [vendor] and [product] are its HID numbers, [combo] the keys that start pairing, [art] its picture. */
-class Remote(val id: String, val kind: Kind, val names: List<String>, val vendor: Int?, val product: Int?, val combo: String, val voice: Boolean, val battery: Boolean, val art: String)
+/** One input device. [vendor] and [product] are its HID numbers, [combo] the keys that start pairing, [art] its picture, [layout]: every image has a key layout for it. */
+class Remote(val id: String, val kind: Kind, val names: List<String>, val vendor: Int?, val product: Int?, val combo: String, val voice: Boolean, val battery: Boolean, val art: String, val layout: Boolean)
+
+/** A remote whose firmware string has one of [parts] in it has the picture [token] of its focus key, null: Lumen has none. */
+class FocusPicture(val parts: List<String>, val token: String?)
 
 /** An Android key, [name] without KEYCODE_. */
 class Key(val name: String, val code: Int)
@@ -27,12 +31,22 @@ class Offer(val key: Key, val ofRemote: Boolean, val unbound: Unbound, val name:
 /** What a key can do beside opening an app: it presses [key] or sends [intent]. */
 class Action(val id: String, val key: Key?, val intent: String?, val feature: String?, val name: Caption, val hdmi: Int, val icon: String)
 
-/** The four tables of vendors/xgimi/remotes. The head of each one explains its columns. */
+/** The tables of vendors/xgimi/remotes that become Java. The head of each one explains its columns. */
 class RemoteTables(tree: Tree) {
     val remotes: List<Remote> = tree.table("$PLACE/remotes.tsv", "id", "kind", "names", "vid_pid", "input", "combo", "voice", "battery", "art", "stock", "lumen_kl", "evidence").once("id") { row ->
         val (vendor, product) = row.said("vid_pid")?.let { word -> hid.matchEntire(word)?.destructured?.let { (vendor, product) -> vendor.toInt(16) to product.toInt(16) } ?: row.refuse("$word is no pair of HID numbers") } ?: (null to null)
         if (row["lumen_kl"] !in setOf("0", "1")) row.refuse("lumen_kl is 0 or 1")
-        Remote(row["id"], row.word("kind"), row.said("names")?.split('|').orEmpty(), vendor, product, row.said("combo").orEmpty(), row.said("voice") != null, row.said("battery") != null, row.said("art").orEmpty())
+        Remote(row["id"], row.word("kind"), row.said("names")?.split('|').orEmpty(), vendor, product, row.said("combo").orEmpty(), row.said("voice") != null, row.said("battery") != null, row.said("art").orEmpty(), row["lumen_kl"] == "1")
+    }
+
+    /** In the order in which they are looked through. The last row stands for every other remote and has no picture, so it needs no entry. */
+    val focus: List<FocusPicture> = tree.table("$PLACE/focus_guide.tsv", "match", "token", "stock_picture", "stock_text", "key").let { rows ->
+        val rest = rows.lastOrNull()?.takeIf { it["match"] == "*" && it.said("token") == null } ?: throw Refused("$PLACE/focus_guide.tsv: the last row is * without a picture")
+        (rows - rest).map { row ->
+            val parts = row["match"].split('|')
+            if (parts.any { it.isEmpty() || it == "*" }) row.refuse("${row["match"]} is no list of parts")
+            FocusPicture(parts, row.said("token"))
+        }
     }
 
     /** The keys that nobody can give an app. */

@@ -15,13 +15,16 @@ public interface RemoteHost {
     void remoteChanged(Context app);
 
     /**
-     * May the reminder of the remote be on screen now, as far as this app knows (standby, an HDMI-CEC wake when bondedCase,
-     * the cover of the eye protection, an auto keystone, its own full-screen overlays)? FREE, LATER (blocked for now) or
-     * SKIP (not this wake). Asked before it shows, and again each second while it shows. The module itself checks the
-     * screen, the setup flags, a dream and the overlay host.
+     * May the reminder of the remote be on screen now, as far as this app knows (standby, a wake by an HDMI device, the cover
+     * of the eye protection, an auto keystone, its own full-screen overlays)? FREE, LATER (something is on the screen that
+     * nothing may cover) or SKIP (not this wake). Asked before it shows, and again each second while it shows. The module
+     * itself checks the screen, the setup flags, a dream and the overlay host.
      */
-    int promptGate(Context app, boolean bondedCase);
+    int promptGate(Context app);
 
     /** The projector is going to standby or shutting down (a prompt closed now was closed by that, not the user). */
     boolean inStandby();
+
+    /** What the maker of this projector calls its remotes, where the table (RemoteCatalog) does not have them. */
+    default String[] remoteNames() { return new String[0]; }
 }

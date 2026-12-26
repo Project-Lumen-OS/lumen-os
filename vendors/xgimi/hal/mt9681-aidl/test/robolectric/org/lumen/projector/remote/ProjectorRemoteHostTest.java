@@ -52,32 +52,29 @@ public final class ProjectorRemoteHostTest {
         shadowOf(app.getSystemService(ActivityManager.class)).setTasks(Arrays.asList(t));
     }
 
-    private int gate(boolean bonded) { return host.promptGate(app, bonded); }
+    private int gate() { return host.promptGate(app); }
 
     /** Whoever turned the projector on with a console may have no remote in reach. */
     @Test public void aWakeByAnHdmiDeviceAsksForNoRemote() {
         HdmiWake.onDark();
-        assertThat(gate(true)).isEqualTo(RemoteHost.FREE);
+        assertThat(gate()).isEqualTo(RemoteHost.FREE);
         ReflectionHelpers.callStaticMethod(HdmiWake.class, "by", ClassParameter.from(String.class, "PS5"));
-        assertThat(gate(true)).isEqualTo(RemoteHost.SKIP);
-        assertThat(gate(false)).isEqualTo(RemoteHost.FREE);
+        assertThat(gate()).isEqualTo(RemoteHost.SKIP);
         HdmiWake.onDark();
-        assertThat(gate(true)).isEqualTo(RemoteHost.FREE);
+        assertThat(gate()).isEqualTo(RemoteHost.FREE);
     }
 
     /** Every window of this app lies above the cover of that family, which is an activity of another one. */
     @Test public void nothingComesOverTheEyeProtection() {
         for (String over : new String[] {"org.lumen.x50.eyeguard", null}) {              // null: Android does not say what is in front
             front(over);
-            assertThat(gate(true)).isEqualTo(RemoteHost.LATER);
-            assertThat(gate(false)).isEqualTo(RemoteHost.LATER);
+            assertThat(gate()).isEqualTo(RemoteHost.LATER);
         }
     }
 
     @Test public void nothingComesOverThePatternOfAnAutoKeystone() {
         ReflectionHelpers.setStaticField(AkScreen.class, "sShown", true);
-        assertThat(gate(true)).isEqualTo(RemoteHost.LATER);
-        assertThat(gate(false)).isEqualTo(RemoteHost.LATER);
+        assertThat(gate()).isEqualTo(RemoteHost.LATER);
     }
 
     @Test public void lumenSetupAndLumenHomeHearOfARemote() {

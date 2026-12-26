@@ -10,11 +10,13 @@ into each projector app by a recipe line (image-plan/README-apps.md).
 | `vendors/xgimi/remotes/remotes.tsv` | every XGIMI remote and remote-like input device known from the stock dumps (data) |
 | `RemoteCatalog.java` | generated from the table by `./gradlew generateRemotes` (never edit by hand; `./gradlew guardGenerated` compares) |
 | `RemoteMatch` | which advertiser is a remote and may be bonded now (pure rules over the table) |
-| `RemotePairing` | the way in: the LE scan, the bond, the re-pair of a reset remote, what Bluetooth and the screen tell |
+| `RemotePairing` | the way in, one machine: the window, the bond, the re-pair of a reset remote, what Bluetooth and the screen tell |
+| `RemoteScan` | the radio of it: the one LE scan, how often it may start, what it lets through |
 | `PairingWindow` | when it looks for a remote and how hard the radio does it (plain rules) |
 | `RepairCandidate`, `BondPause` | was a bonded remote reset or does it only wake up; which address is left alone after failures (plain rules) |
 | `BondedRemotes`, `HidLink`, `Bluetooth` | which bonded device is the remote, its input device and battery; its connection; the adapter and the permissions |
 | `RemoteReminder`, `LostRemote` | when the user is reminded of a remote that does not answer, and the plain rule of it |
+| `RemoteFirmware`, `FocusGuide` | what kind the remote in use is, by its firmware string over GATT, and the picture of its focus key that follows from it (`vendors/xgimi/remotes/focus_guide.tsv`) |
 | `RemotePrompt` | the window of the reminder (texts `lumen_remote_*` in `res/`, the picture of the remote is the module `lumen-remote-art`) |
 | `BootReason` | after which restarts the remote only sleeps, because nobody at the remote started them |
 | `LowBattery` | the report of a remote with weak batteries, which is no key: every KeyReceiver asks it first. One notice in half an hour |

@@ -22,10 +22,11 @@ public final class MenuProfile {
 
     /**
      * Hint pictures lumen-menu can draw (HintBlock). A profile names one only where the stock menu has that picture. The
-     * focus guide has one per remote kind: the model's own remote decides it (vendors/<vendor>/remotes/focus_guide.tsv).
+     * focus guide has one per remote kind: the remote in use decides it (lumen-remote FocusGuide), and until it has said what it is the one
+     * that the model comes with. A model whose units come with different remotes says focus_guide_remote.
      */
     public static final Set<String> HINT_PICTURES = set("picture_mode", "rear_projection", "eye_follow", "eye_rest",
-            "game_mode", "curtain_fit", "dynamic_black", "focus_guide_front", "focus_guide_side", "black_frame");
+            "game_mode", "curtain_fit", "dynamic_black", "focus_guide_front", "focus_guide_side", "focus_guide_remote", "black_frame");
     /** What a short / long gear press may do (the short one: GearKeyChoice, the user's setting starts on it). */
     public static final Set<String> GEAR_SHORT = set(GearKeyChoice.QUICK_MENU.token, GearKeyChoice.PICTURE.token);
     public static final Set<String> GEAR_LONG = set("game_menu", "keystone_reset", "none");

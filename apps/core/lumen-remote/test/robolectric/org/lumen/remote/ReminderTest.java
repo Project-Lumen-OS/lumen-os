@@ -52,7 +52,7 @@ public final class ReminderTest {
 
     private final RemoteHost host = new RemoteHost() {
         @Override public void remoteChanged(Context c) { }
-        @Override public int promptGate(Context c, boolean bondedCase) { return bondedCase && wokenByHdmi ? SKIP : gate; }
+        @Override public int promptGate(Context c) { return wokenByHdmi ? SKIP : gate; }
         @Override public boolean inStandby() { return false; }
     };
 

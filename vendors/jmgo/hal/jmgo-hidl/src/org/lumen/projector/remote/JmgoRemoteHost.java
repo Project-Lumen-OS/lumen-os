@@ -2,6 +2,7 @@
 package org.lumen.projector.remote;
 
 import android.content.Context;
+import android.os.SystemProperties;
 
 import org.lumen.remote.RemoteHost;
 
@@ -12,7 +13,10 @@ import org.lumen.remote.RemoteHost;
 public final class JmgoRemoteHost implements RemoteHost {
     @Override public void remoteChanged(Context app) {}
 
-    @Override public int promptGate(Context app, boolean bondedCase) { return FREE; }
+    @Override public int promptGate(Context app) { return FREE; }
 
     @Override public boolean inStandby() { return false; }
+
+    /** The stock pairs by these names, "RemoteControl,JMGO Controller" on the KD11CN. */
+    @Override public String[] remoteNames() { return SystemProperties.get("jmgo.value.btRemoteName", "").split(","); }
 }

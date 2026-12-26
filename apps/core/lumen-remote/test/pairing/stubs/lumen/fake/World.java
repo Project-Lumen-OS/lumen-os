@@ -3,6 +3,8 @@ package lumen.fake;
 
 import android.bluetooth.BluetoothAdapter;
 import android.bluetooth.BluetoothDevice;
+import android.bluetooth.BluetoothGatt;
+import android.bluetooth.BluetoothGattCallback;
 import android.bluetooth.BluetoothHidHost;
 import android.bluetooth.BluetoothManager;
 import android.bluetooth.BluetoothProfile;
@@ -44,6 +46,8 @@ public final class World {
     public static String ownName;
     public static int pairVariant;
     public static int promptAnswer;
+    /** Connections over GATT that were asked for, and those that are not closed. */
+    public static int gatts, gattsOpen;
     public static final Map<String, String> props = new HashMap<>();
     public static final Map<String, Integer> secure = new HashMap<>();
     public static final Set<String> perms = new HashSet<>();
@@ -69,6 +73,9 @@ public final class World {
         public int rssi = -50;
         /** manufacturer data of company 0x000D in the advertisement (the stock RcPair pairing mark), null = none */
         public byte[] xgimiData;
+        /** what it says of itself over GATT: its firmware and its software revision, null = it has no such one; mute: no answer at all */
+        public String firmware, software;
+        public boolean mute = true;
         Remote(String addr, String name, int vid, int pid) { this.addr = addr; this.name = name; this.vid = vid; this.pid = pid; }
     }
 
@@ -81,7 +88,7 @@ public final class World {
         now = 1_000; btOn = true; screenOn = true; audio = false; selfGrantWorks = true; verbose = false;
         hidAutoConnect = true; ownName = "XGIMI Z9X"; pairVariant = 3; promptAnswer = 0;
         props.clear(); secure.clear(); perms.clear(); events.clear(); devices.clear(); remotes.clear(); prefs.clear();
-        receivers.clear(); inputs.clear(); loop.clear(); seq = 0; scanCb = null; scanMode = -9;
+        receivers.clear(); inputs.clear(); loop.clear(); seq = 0; scanCb = null; scanMode = -9; gatts = gattsOpen = 0;
         perms.add("android.permission.BLUETOOTH_SCAN");
         perms.add("android.permission.BLUETOOTH_CONNECT");
     }
@@ -332,6 +339,14 @@ public final class World {
     public static void broadcast(Intent i) {
         Hooks.setupEvents++;
         Hooks.lastState = String.valueOf(i.getExtras());
+    }
+
+    /** A question to a remote over GATT. One whose link is up answers in half a second, unless it is mute. */
+    public static BluetoothGatt gatt(BluetoothDevice d, BluetoothGattCallback cb) {
+        gatts++;
+        BluetoothGatt g = new BluetoothGatt(remotes.get(d.addr), cb);
+        if (d.connected && !remotes.get(d.addr).mute) post(new Handler(), () -> cb.onConnectionStateChange(g, 0, BluetoothProfile.STATE_CONNECTED), 500);
+        return g;
     }
 
     public static boolean hidAllow(BluetoothDevice d, int policy) {

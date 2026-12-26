@@ -95,19 +95,18 @@ public final class RemotePrompt extends Panel {
     // =================================================================== entry points
 
     /**
-     * Main thread (RemoteReminder). bondedCase = a remote is still bonded (the 60 s rule):
-     * not after an HDMI-CEC wake. Returns SHOWN, LATER (blocked for now: dream, another overlay) or SKIP
+     * Main thread (RemoteReminder). Returns SHOWN, LATER (blocked for now: dream, another overlay) or SKIP
      * (not this wake).
      */
-    static int maybeShow(Context ctx, String reason, boolean bondedCase, RemoteHost host, RemoteReminder reminder) {
+    static int maybeShow(Context ctx, String reason, RemoteHost host, RemoteReminder reminder) {
         Context app = ctx.getApplicationContext();
         try {
             if (sShown != null && sShown.isShowing()) return SKIP;
             if (!FirstSetup.done(app)) return SKIP;                      // the setup has its own step
             PowerManager pm = app.getSystemService(PowerManager.class);
             if (pm != null && !pm.isInteractive()) return SKIP;
-            // the app's own blockers (standby, an HDMI-CEC wake when bondedCase, its full-screen overlays)
-            int gate = host == null ? RemoteHost.FREE : host.promptGate(app, bondedCase);
+            // the app's own blockers (standby, a wake by an HDMI device, its full-screen overlays)
+            int gate = host == null ? RemoteHost.FREE : host.promptGate(app);
             if (gate == RemoteHost.SKIP) {
                 Log.i(TAG, "remote lost (" + reason + "): not this wake (app gate)");
                 return SKIP;

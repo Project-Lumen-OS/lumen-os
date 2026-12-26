@@ -19,9 +19,9 @@ import org.lumen.remote.RemoteHost;
 public final class ProjectorRemoteHost implements RemoteHost {
     @Override public void remoteChanged(Context app) { SetupState.remote(app); }
 
-    @Override public int promptGate(Context app, boolean bondedCase) {
+    @Override public int promptGate(Context app) {
         if (inStandby()) return SKIP;
-        if (bondedCase && HdmiWake.active()) return SKIP;    // woken by an HDMI device: the user may only watch
+        if (HdmiWake.active()) return SKIP;                  // woken by an HDMI device: the user may only watch
         if (AkOverlay.isActive() || PowerActions.covered() || Family.eyeCovered(app)) return LATER;
         return FREE;
     }

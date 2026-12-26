@@ -18,6 +18,7 @@ import org.lumen.menu.Trait;
 import org.lumen.menu.ValueSource;
 import org.lumen.projector.R;
 import org.lumen.projector.ui.ScreenReturnActivity;
+import org.lumen.remote.FocusGuide;
 import org.lumen.report.ReportScreen;
 import org.lumen.sensors.SensorPanel;
 import org.lumen.signal.SignalPanel;
@@ -366,6 +367,7 @@ final class ModuleScreens implements ValueSource {
         if (profile.has(FeatureId.NETWORK_HOTSPOT) && available(FeatureId.NETWORK_HOTSPOT)) hotspot(app, profile, b);
         for (FeatureId f : MINE) b.put(f, get(app, f));
         if (profile.has(FeatureId.INPUT)) input(app, b);
+        if (profile.has(FeatureId.FOCUS_GUIDE) && FocusGuide.hint(app, profile.hint(FeatureId.FOCUS_GUIDE)) == null) b.hide(FeatureId.FOCUS_GUIDE);
         FeatureId delay = FeatureId.SETTINGS_SCREENSAVER_DELAY;       // a stored time outside the model's list stays readable
         b.options(delay, ScreensaverDelay.options(profile.options(delay), get(app, delay)));
         if (profile.has(FeatureId.SETTINGS_SCREENSAVER_SHOW)) showOptions(app, b);   // package lookups only where the row is

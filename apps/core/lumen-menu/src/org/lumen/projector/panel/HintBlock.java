@@ -35,7 +35,7 @@ final class HintBlock extends View {
     private static final int BODY = 0xFFB9C2D0, STAND = 0xFF5A6476, SCREEN = 0xFFEFF3FA; // theme: hint illustration art
     private static final int PERSON = 0xFFF4F4F6, GAZE = 0x80F4F4F6;                     // theme: hint illustration art
 
-    private final HintPicture kind;
+    private HintPicture kind;
     private CharSequence text;
     /** All settings hint card: the item's name between the picture and the text; null = popup. */
     private final CharSequence title;
@@ -83,6 +83,19 @@ final class HintBlock extends View {
         }
         setVisibility(s == null ? GONE : VISIBLE);
         if (copy != null) copy.show(s, now);
+    }
+
+    /** Another picture with its words, null hides the hint. The All settings copy follows. */
+    void picture(HintPicture now, CharSequence words) {
+        if (now != null && (now != kind || !words.toString().contentEquals(text))) {
+            kind = now;
+            text = words;
+            layoutW = -1;
+            requestLayout();
+            invalidate();
+        }
+        setVisibility(now == null ? GONE : VISIBLE);
+        if (copy != null) copy.picture(now, words);
     }
 
     /** The All settings card's copy with the row's name; from now on it follows this hint. */

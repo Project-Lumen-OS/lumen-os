@@ -15,6 +15,7 @@ class RemotesTest {
 
     private val sound = mapOf(
         "remotes" to listOf("id kind names vid_pid input combo voice battery art stock lumen_kl evidence", "one ble_remote A-RC|Ä-RC 000d:3838 - HOME+BACK hid_audio gatt_bas one - 1 -", "ir ir - - - - - - - - 0 -"),
+        "focus_guide" to listOf("match token stock_picture stock_text key", "B1|B2 front - - -", "B3 - - - -", "* - - - -"),
         "fixed_keys" to listOf("keycode group why", "HOME control -"),
         "keys" to listOf("remote scancode stock_label stock_action keycode bind unbound name note", "one 7 - - MACRO_1 app pick custom_1 -", "one 8 - - - no - - -", "keyboard - - - F7 app host f -"),
         "key_actions" to listOf("id keycode intent feature name hdmi icon stock note", "hdmi TV_INPUT_HDMI_1 - - input_1 2 port - -", "game - org.lumen.projector.action.GAME game_menu game 0 pad - -"))
@@ -28,8 +29,9 @@ class RemotesTest {
 
     @Test fun `a remote becomes a row`() {
         assertThat(java("RemoteCatalog")).containsAtLeast(
-            "new Row(\"one\", RemoteKind.BLE_REMOTE, new String[] {\"A-RC\", \"\\u00c4-RC\"}, 0x000d, 0x3838, \"HOME+BACK\", true, true, \"one\"),",
-            "new Row(\"ir\", RemoteKind.IR, new String[] {}, -1, -1, \"\", false, false, \"\"),").inOrder()
+            "new Row(\"one\", RemoteKind.BLE_REMOTE, new String[] {\"A-RC\", \"\\u00c4-RC\"}, 0x000d, 0x3838, \"HOME+BACK\", true, true, \"one\", true),",
+            "new Row(\"ir\", RemoteKind.IR, new String[] {}, -1, -1, \"\", false, false, \"\", false),",
+            "static final String[][] FOCUS_GUIDE = {", "{\"front\", \"B1\", \"B2\"},", "{\"\", \"B3\"},", "};").inOrder()
     }
 
     @Test fun `the keys stand in the order of their numbers, the actions in that of the table`() {
@@ -38,6 +40,12 @@ class RemotesTest {
             "static final KeyUnbound[] UNBOUND = {KeyUnbound.HOST, KeyUnbound.PICK};", "static final String[] NAME = {\"f\", \"custom\"};", "static final int[] NUMBER = {7, 1};",
             "static final int[] FIXED = {3};", "static final int[] ACTION_CODES = {243, 0};", "static final String[] ACTION_INTENT = {null, \"org.lumen.projector.action.GAME\"};",
             "static final String[] ACTION_FEATURE = {null, \"game_menu\"};", "static final int[] ACTION_NUMBER = {1, 0};", "static final int[] ACTION_HDMI = {2, 0};").inOrder()
+    }
+
+    @Test fun `every remote that is left has no picture of its focus key`() {
+        for (rows in listOf(listOf("B1 front - - -"), listOf("* front - - -"), listOf("* - - - -", "B1 front - - -"), listOf("B1||B2 front - - -", "* - - - -"))) {
+            assertWithMessage("$rows").that(runCatching { made(sound + ("focus_guide" to listOf("match token stock_picture stock_text key") + rows)) }.exceptionOrNull()).isInstanceOf(Refused::class.java)
+        }
     }
 
     @Test fun `a row that nobody may write is refused`() {

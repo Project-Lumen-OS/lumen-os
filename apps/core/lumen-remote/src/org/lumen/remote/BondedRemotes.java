@@ -58,10 +58,10 @@ final class BondedRemotes {
         return any;
     }
 
-    /** A bonded remote has its link and its HID input device up. */
-    boolean usable(BluetoothAdapter a) {
-        for (BluetoothDevice d : bonded(a)) if (linked(d) && inputUp(d.getAddress(), name(d))) return true;
-        return false;
+    /** The bonded remote that has its link and its HID input device up, null while there is none. */
+    BluetoothDevice inUse(BluetoothAdapter a) {
+        for (BluetoothDevice d : bonded(a)) if (linked(d) && inputUp(d.getAddress(), name(d))) return d;
+        return null;
     }
 
     static String name(BluetoothDevice d) {

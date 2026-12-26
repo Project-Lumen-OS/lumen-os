@@ -48,7 +48,7 @@
     "serial.ack_group": {},
     "serial.ack_all": {},
     "serial.master": {},
-    "focus.guide": {"note": "remote_focus_img_guide; its remote is a B970C with the focus key at the front (vendors/xgimi/remotes/focus_guide.tsv)"}
+    "focus.guide": {"note": "remote_focus_img_guide; its remote is a B970C with the focus key at the front (vendors/xgimi/remotes/own_remotes.tsv)"}
   },
   "off": {
     "boost": "the T10 stock has no Boost light level: feature.xml support_brightness_boost=0 and its brightness_adjustment page has no brightness_adjustment_only_boost_back node (the Z9X: 2 and the node)",

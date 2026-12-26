@@ -23,6 +23,7 @@ import org.lumen.projector.ui.NavRow;
 import org.lumen.projector.ui.Page;
 import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.TextRow;
+import org.lumen.remote.FocusGuide;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -33,6 +34,7 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.Consumer;
 
 /**
  * The pages of the menu, built once from the profile ({@link MenuSpec}): the section pages of All settings, the pages behind
@@ -307,7 +309,7 @@ final class MenuPages {
         View tip = tipOf(f);
         if (tip != null) {
             tips.put(row, tip);
-            if (HintPicture.of(profile.hint(f)).headsPage()) pageTips.put(p, tip);   // a row's own picture: beside its row only
+            if (((HintBlock) tip).kind().headsPage()) pageTips.put(p, tip);   // a row's own picture: beside its row only
         }
     }
 
@@ -315,6 +317,7 @@ final class MenuPages {
     private View tipOf(FeatureId f) {
         String h = profile.hint(f);
         if (h == null) return null;
+        if (f == FeatureId.FOCUS_GUIDE) return remoteTip(h);
         HintPicture kind = HintPicture.of(h);
         if (kind == null) {
             Log.w(TAG, "hint picture " + h + " of " + f + " is not drawable yet: no picture");
@@ -327,6 +330,18 @@ final class MenuPages {
         HintBlock t = new HintBlock(app, kind, null);
         showSetup(t, menu.now());
         rows.follow(null, null, t, st -> showSetup(t, st));
+        return t;
+    }
+
+    /** The picture of the remote in use ({@link FocusGuide}): it may say what it is, or another one may be taken, while the menu is there. */
+    private View remoteTip(String ofModel) {
+        HintBlock t = new HintBlock(app, HintPicture.FOCUS_FRONT, null);
+        Consumer<MenuState> show = st -> {
+            String h = FocusGuide.hint(app, ofModel);
+            t.picture(HintPicture.of(h), h == null ? null : menu.s(MenuLabels.tipText(h)));
+        };
+        show.accept(null);
+        rows.follow(null, null, t, show);
         return t;
     }
 
