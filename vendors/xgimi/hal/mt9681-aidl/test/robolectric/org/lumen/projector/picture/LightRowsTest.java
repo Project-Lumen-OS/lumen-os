@@ -156,6 +156,9 @@ public final class LightRowsTest extends Mt9681Evening {
     @Test public void inTheseModesThePictureKeepsTheIris() {
         everyModelWith(FeatureId.PICTURE_IRIS, m -> {
             boolean rs30 = StockLight.of(code(m)).irisOnlyF2(BRIGHT);
+            // the S9 Ultra Max has no dynamic iris
+            boolean dynamic = StockLight.of(code(m)).irisTokens().contains("dynamic");
+            String other = dynamic ? "dynamic" : "f3";
             for (int mode : new int[] {OFFICE, PC, PERFORMANCE, BRIGHT, AI, SPORT, 1, 2, 24, 27, 29, 35, 38, 39}) {
                 pictureMode(mode);
                 String why = mode == OFFICE || mode == PC ? MenuTokens.R_IRIS_OFFICE : mode == PERFORMANCE ? MenuTokens.R_IRIS_PERFORMANCE
@@ -165,13 +168,13 @@ public final class LightRowsTest extends Mt9681Evening {
                 assertWithMessage(what).that(menu.locked(FeatureId.LAMP, now)).isNull();
                 if (why == null) {
                     assertWithMessage(what).that(menu.locked(FeatureId.PICTURE_IRIS, now)).isNull();
-                    done(what, choose(FeatureId.PICTURE_IRIS, "dynamic"), "SetIrisLevel 0");
+                    done(what, choose(FeatureId.PICTURE_IRIS, other), dynamic ? "SetIrisLevel 0" : "SetIrisLevel 30");
                     iris(F2);
                     continue;
                 }
                 assertWithMessage(what).that(menu.locked(FeatureId.PICTURE_IRIS, now).res).isEqualTo(why);
                 assertWithMessage(what).that(menu.blocked(FeatureId.PICTURE_IRIS, null, now).toast).isTrue();
-                refused(what, choose(FeatureId.PICTURE_IRIS, "dynamic"), why);
+                refused(what, choose(FeatureId.PICTURE_IRIS, other), why);
                 iris(DYNAMIC);
                 if (mode == BRIGHT) done(what, choose(FeatureId.PICTURE_IRIS, "f2"), "SetIrisLevel 20");        // the one stop that its vendor takes
                 else refused(what, choose(FeatureId.PICTURE_IRIS, "f2"), why);

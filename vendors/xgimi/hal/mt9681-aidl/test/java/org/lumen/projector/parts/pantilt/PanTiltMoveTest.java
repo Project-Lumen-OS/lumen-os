@@ -139,7 +139,8 @@ public final class PanTiltMoveTest {
         PanTiltShift panel = new PanTiltShift(vendor.head, vendor.hal, PanTiltMove.Head.NONE, IN_A_GAME, log::add);
         panel.open("test");
         vendor.free.add(PanTiltHal.LEFT);
-        assertThat(panel.press(Way.LEFT, false).says).isEqualTo(Says.NOTHING);
+        panel.press(Way.LEFT, false);
+        assertThat(panel.look().says).isEqualTo(Says.NOTHING);
         panel.release(Way.LEFT);
         vendor.free.clear();
         for (Way way : Way.values()) {

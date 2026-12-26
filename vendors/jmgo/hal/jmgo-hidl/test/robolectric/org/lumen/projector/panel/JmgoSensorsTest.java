@@ -15,17 +15,19 @@ import org.junit.runner.RunWith;
 import org.lumen.jmgo.heat.DlpHeat;
 import org.lumen.jmgo.heat.HeatTable;
 import org.lumen.jmgo.power.FakeShark;
+import org.lumen.projector.R;
 import org.lumen.projector.diag.JmgoDiagnostics;
 import org.lumen.sensors.SensorItem;
 import org.lumen.sensors.SensorItems;
 import org.lumen.sensors.SensorValues;
+import org.lumen.testkit.NamedResources;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /** The sensor card and the diagnostics of the KD11CN over a light engine that answers. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34)
+@Config(sdk = 34, shadows = NamedResources.class)
 public final class JmgoSensorsTest {
     private final FakeShark hal = new FakeShark();
     private final Deque<Runnable> thread = new ArrayDeque<>();
@@ -55,6 +57,7 @@ public final class JmgoSensorsTest {
     }
 
     @Test public void theDiagnosticsOnlyRead() throws Exception {
+        NamedResources.use(R.class);
         hal.volts.put(9, 512);
         List<String> got = new ArrayList<>();
         new JmgoDiagnostics(RuntimeEnvironment.getApplication(), hal, heat(), thread::add, Runnable::run).read(got::add);
