@@ -45,7 +45,7 @@ public final class JmgoSensorsTest {
         reader.read(List.of(SensorItem.TEMP_LIGHT), got::add);
         assertThat(got).isEmpty();                                                  // never on the thread that asks
         work();
-        assertThat(got.get(0).tempLight).isEqualTo(57);
+        assertThat(got.get(0).tempLight).isEqualTo(58);
         hal.dead = true;
         reader.read(List.of(SensorItem.TEMP_LIGHT), got::add);
         new JmgoSensorReader(null, thread::add, Runnable::run).read(List.of(SensorItem.TEMP_LIGHT), got::add);

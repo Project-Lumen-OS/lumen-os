@@ -15,6 +15,7 @@ section keystone  (stock order: settings_tree_product_xwgnjy projection_screen (
   screen keystone.manual
   action focus.af_now
   screen focus.manual
+  page focus.settings
   screen zoom
   action keystone.restore
   info keystone.angle_h
@@ -24,6 +25,7 @@ section keystone  (stock order: settings_tree_product_xwgnjy projection_screen (
 section focus
   action focus.af_now
   screen focus.manual
+  info focus.guide
 section lamp
   slider lamp 1..10
 section picture  (stock order: the shared order of the models with picture.pro: the rows of the stock basic settings on the page itself, those of image_mode_prof_setting of the Z9X and Z9X HB trees behind it (Color, Contrast, Motion, Clarity, then the reset))
@@ -191,6 +193,8 @@ page picture.pro
   choice picture.noise [off, low, medium, high, auto] ordered
   -- image_more
   action picture.pro.reset
+page focus.settings
+  info focus.guide
 popup keystone (rows with a tile of their own left out)
   -- auto_correction
   keystone.on_power

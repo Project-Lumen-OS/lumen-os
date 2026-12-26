@@ -94,6 +94,10 @@ catalogue
     picture.light.blue slider slider/wide/small/round
     picture.light.reset action wide/small/round
     picture.reset action wide/small/round
+    picture.inputs action wide/small/round
+    picture.inputs.same toggle small/wide/round
+    picture.inputs.copy action wide/small/round
+    picture.inputs.undo action wide/small/round
     hdmi.range choice wide/small/round
     hdmi.edid choice wide/small/round
     picture.aspect choice wide/small/round

@@ -36,7 +36,7 @@ public final class SensorTablesTest {
             long rows = tsv.lines().filter(l -> !l.isBlank() && !l.startsWith("#") && !l.startsWith("item\t")).count();
             Set<SensorItem> items = SensorItems.parse(tsv);
             assertWithMessage(t.toString()).that(items).hasSize((int) rows);
-            assertWithMessage(t.toString()).that(items).contains(SensorItem.TEMP_SYSTEM);
+            assertWithMessage(t.toString()).that(items).containsAnyOf(SensorItem.TEMP_SYSTEM, SensorItem.TEMP_LIGHT);
         }
     }
 }

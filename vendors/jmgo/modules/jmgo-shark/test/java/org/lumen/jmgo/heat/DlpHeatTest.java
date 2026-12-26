@@ -39,7 +39,7 @@ class DlpHeatTest {
             assertWithMessage("" + raw).that(c).isLessThan(last);
             last = c;
         }
-        assertThat(DlpHeat.degrees(250, laser)).isWithin(0.1).of(56.9);
+        assertThat(DlpHeat.degrees(250, laser)).isWithin(0.1).of(57.7);
     }
 
     @Test

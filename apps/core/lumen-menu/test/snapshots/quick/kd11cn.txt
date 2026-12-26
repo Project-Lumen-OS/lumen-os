@@ -66,7 +66,10 @@ catalogue
     picture.gamma_index choice wide/small/round
     picture.hdr_auto toggle small/wide/round
     picture.local_contrast choice wide/small/round
+    picture.dynamic_contrast choice wide/small/round
+    picture.ai_contrast choice wide/small/round
     picture.noise choice wide/small/round
+    picture.super_res toggle small/wide/round
     picture.reset action wide/small/round
   bluetooth
     bluetooth action wide/small/round
@@ -77,6 +80,8 @@ catalogue
     sound.volume slider slider/wide/small/round
     sound.key_tone toggle small/wide/round
   developer
+    sensors.panel action wide/small
+    settings.diagnostics action wide/small
     dev.mirror_diag action wide/small
     dev.network_adb toggle small/wide
     dev.android action wide/small

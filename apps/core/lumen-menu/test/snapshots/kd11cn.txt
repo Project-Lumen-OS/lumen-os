@@ -64,6 +64,8 @@ section general
   screen settings.licences
   screen settings.system
 section developer
+  screen sensors.panel
+  screen settings.diagnostics
   screen dev.mirror_diag
   -- system
   toggle dev.network_adb
@@ -91,8 +93,11 @@ page picture.settings
   choice picture.gamma_index [low, medium, high] ordered
   toggle picture.hdr_auto
   choice picture.local_contrast [off, low, medium, high] ordered
+  choice picture.dynamic_contrast [off, low, medium, high] ordered
+  choice picture.ai_contrast [off, low, medium, high] ordered
   -- clarity
   choice picture.noise [off, low, medium, high] ordered
+  toggle picture.super_res
   -- image_more
   action picture.reset
 all settings: general keystone picture bluetooth sound developer

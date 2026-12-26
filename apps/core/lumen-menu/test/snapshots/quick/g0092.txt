@@ -63,12 +63,15 @@ catalogue
     keystone.rotation action wide/small/round
     keystone.wall_color action wide/small/round
     keystone.restore action wide/small/round
+    projection.mode choice wide/small/round
+    projection.rear toggle small/wide/round
   picture
     picture section wide/small/round
     page:picture section wide/small/round
     picture.3d choice wide/small/round
     lamp slider slider/wide/small/round
     picture.mode choice wide/small/round
+    picture.auto_switch toggle small/wide/round
     picture.pq.brightness slider slider/wide/small/round
     picture.pq.contrast slider slider/wide/small/round
     picture.pq.saturation slider slider/wide/small/round
@@ -157,6 +160,8 @@ catalogue
     dev.android action wide/small
   focus
     focus section wide/small/round
+  projection
+    projection section wide/small/round
   game
     game section wide/small/round
 default tiles [network round, theme round, edit round, general round, keystone.ak_now wide, keystone small, zoom small, picture wide, sound small, focus small, input wide, bluetooth small, picture.3d small, game wide, mirroring small, eye small, lamp slider]
