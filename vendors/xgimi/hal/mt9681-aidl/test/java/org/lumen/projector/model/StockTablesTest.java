@@ -8,6 +8,7 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -84,8 +85,14 @@ public final class StockTablesTest {
     void aRowThatTheModelDoesNotHaveIsInNoMenu() {
         everyModel((model, menu, table, modes) -> {
             for (FeatureId row : table.absent()) assertWithMessage(model + " " + row).that(menu.has(row)).isFalse();
-            for (FeatureId row : ModelMenu.NO_CALLS.getOrDefault(menu.model(), List.of())) assertWithMessage(model + " " + row).that(menu.has(row)).isFalse();
+            for (FeatureId row : ModelMenu.MOVES.keySet()) if (!table.proven().contains(row)) assertWithMessage(model + " " + row).that(menu.has(row)).isFalse();
         });
+    }
+
+    /** The one whose own files nobody has read yet: its motors, placement and keystone hear nothing of Lumen. */
+    @Test
+    void onlyTheDangbeiHasNothingProven() {
+        everyModel((model, menu, table, modes) -> assertWithMessage(model).that(table.proven()).isEqualTo(model.equals("g0153") ? Set.of() : ModelMenu.MOVES.keySet()));
     }
 
     @Test

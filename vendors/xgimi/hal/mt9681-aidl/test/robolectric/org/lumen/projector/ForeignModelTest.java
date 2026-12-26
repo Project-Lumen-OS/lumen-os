@@ -60,7 +60,7 @@ public final class ForeignModelTest {
         ShadowSystemProperties.override("ro.xgimi.modelname", vendor);
         app = new App();
         ReflectionHelpers.callInstanceMethod(app, "attachBaseContext", ClassParameter.from(Context.class, system));
-        ModelMenu.use(ModelMenu.parse("G0111\tlight\tlamp\n", PictureModes.parse("picture.mode\tai\t10\n")));
+        ModelMenu.use(ModelMenu.parse("G0111\tlight\tlamp\nG0111\tproven\tzoom projection.mode projection.rear keystone.manual keystone.restore\n", PictureModes.parse("picture.mode\tai\t10\n")));
         app.onCreate();
         new BootReceiver().onReceive(app, new Intent(Intent.ACTION_LOCKED_BOOT_COMPLETED));
         new BootReceiver().onReceive(app, new Intent(Intent.ACTION_BOOT_COMPLETED));

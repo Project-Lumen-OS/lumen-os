@@ -14,7 +14,6 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.Collections;
-import java.util.EnumMap;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -38,6 +37,7 @@ import java.util.Set;
  *     compensation offers the original frame; af_tips, the projector draws its own autofocus tips (focus event 336);
  *     ai_contrast_in_hdr, the AI contrast switch stays in the menu while HDR plays
  * <li>light, picture.iris, iris_f2_modes, lumens_mode.N: {@link StockLight}
+ * <li>proven: what of {@link #MOVES} Lumen may move on this model, because somebody has read the calls in its own stock
  * </ul>
  *
  * A code is ro.boot.xgimi.modelname. An image knows the models of its line; any other code reads as the first of them, without the
@@ -76,6 +76,7 @@ public final class ModelMenu {
     private final PictureModes modes;
     private final Set<FeatureId> extras = new LinkedHashSet<>();
     private final List<FeatureId> absent;
+    private final Set<FeatureId> proven;
     private final List<String> gamuts;
     /** The options of picture.3d. */
     public final List<String> threeD;
@@ -87,6 +88,7 @@ public final class ModelMenu {
     private ModelMenu() {
         this.modes = PictureModes.parse("");
         this.absent = Collections.emptyList();
+        this.proven = Collections.emptySet();
         this.gamuts = this.threeD = Collections.emptyList();
         this.traits = Collections.emptySet();
         this.dolbyModes = false;
@@ -98,6 +100,8 @@ public final class ModelMenu {
         extras.addAll(FAMILY);
         extras.addAll(facts.features("rows"));
         this.absent = facts.features("absent");
+        this.proven = Set.copyOf(facts.features("proven"));
+        if (!MOVES.keySet().containsAll(proven)) throw facts.wrong("proven " + proven);
         this.gamuts = facts.words("picture.gamut", Arrays.asList(PictureSequences.GAMUT_TOKENS));
         List<String> known = new ArrayList<>();
         for (ThreeDMode m : ThreeDMode.values()) known.add(m.token);
@@ -247,38 +251,34 @@ public final class ModelMenu {
      */
     public static boolean lacks(String bootModel, FeatureId row) { return of(bootModel).absent.contains(row); }
 
-    /** The vendor calls of a capability, by the vendor's method names (as the allow list has them): what {@link #NO_CALLS} refuses. */
-    static final Map<FeatureId, List<String>> CALLS_OF = new EnumMap<>(FeatureId.class);
     /**
-     * The capabilities whose vendor calls a model never sends, whoever asks: refused before the lookup of the service. Not proven on the
-     * Dangbei G0153, whose own files nobody has read: zoom and lens shift, the projection modes, the four corners and the keystone
-     * reset. This is a rule of safety, so it stands here and not in the tables. A row that is only hidden in a menu keeps its
-     * calls: the stock of that model sends them.
+     * The motors, the placement and the keystone, each with its vendor calls by the names that the allow list has. A model sends none of them, whoever asks,
+     * until its row "proven" names the capability: a new model moves nothing, and neither does an app without its tables. A row that is only hidden in a menu
+     * keeps its calls, because the stock of that model sends them too, as the keystone reset does with those of the zoom.
      */
-    static final Map<String, List<FeatureId>> NO_CALLS = Map.of("G0153", List.of(FeatureId.ZOOM, FeatureId.PROJECTION_MODE,
-            FeatureId.PROJECTION_REAR, FeatureId.KEYSTONE_MANUAL, FeatureId.KEYSTONE_RESTORE));
+    static final Map<FeatureId, List<String>> MOVES = Map.of(
+            FeatureId.ZOOM, List.of("zoomControl", "zoomStart", "zoomFinish", "setOpticalZoomStep",
+                    "setDigitalZoomStep", "getZoomStepRange", "getCurrentZoomStep2", "SetOpticalZoomLimitStep",
+                    "GetCurrentZoomLimitStep", "setTiltShiftMove", "getTiltShiftMovePositionPercentage", "getTiltShiftMoveStatus",
+                    "getTiltShiftCurPositionInfo", "setTiltShiftKstAlgInfo", "setTiltShiftCompensation",
+                    "getShiftProfessionalMode", "getUitiltShiftSwithStatus", "setPushPullScreenState"),
+            FeatureId.PROJECTION_MODE, List.of("getProjectorPutMode", "setProjectorPutMode"),
+            FeatureId.PROJECTION_REAR, List.of("getAutoReverse", "setAutoReverse"),
+            FeatureId.KEYSTONE_MANUAL, List.of("getCorrectKeystoneFullPiont", "setCorrectKeystoneFullPiont", "checkTrapezoidCoordinate"),
+            FeatureId.KEYSTONE_RESTORE, List.of("correctKeystoneReset"));
 
-    static {
-        CALLS_OF.put(FeatureId.ZOOM, Arrays.asList("zoomControl", "zoomStart", "zoomFinish", "setOpticalZoomStep",
-                "setDigitalZoomStep", "getZoomStepRange", "getCurrentZoomStep2", "SetOpticalZoomLimitStep",
-                "GetCurrentZoomLimitStep", "setTiltShiftMove", "getTiltShiftMovePositionPercentage", "getTiltShiftMoveStatus",
-                "getTiltShiftCurPositionInfo", "setTiltShiftKstAlgInfo", "setTiltShiftCompensation",
-                "getShiftProfessionalMode", "getUitiltShiftSwithStatus", "setPushPullScreenState"));
-        CALLS_OF.put(FeatureId.PROJECTION_MODE, Arrays.asList("getProjectorPutMode", "setProjectorPutMode"));
-        CALLS_OF.put(FeatureId.PROJECTION_REAR, Arrays.asList("getAutoReverse", "setAutoReverse"));
-        CALLS_OF.put(FeatureId.KEYSTONE_MANUAL, Arrays.asList("getCorrectKeystoneFullPiont", "setCorrectKeystoneFullPiont",
-                "checkTrapezoidCoordinate"));
-        CALLS_OF.put(FeatureId.KEYSTONE_RESTORE, Arrays.asList("correctKeystoneReset"));
-    }
-
-    /** Does {@code bootModel} refuse the vendor call {@code vendorMethod} ({@link #NO_CALLS})? */
+    /** Does {@code bootModel} refuse the vendor call {@code vendorMethod} ({@link #MOVES})? Before the lookup of the service. */
     public static boolean refusesCall(String bootModel, String vendorMethod) {
-        if (bootModel == null) return false;
-        for (FeatureId f : NO_CALLS.getOrDefault(bootModel.trim(), Collections.emptyList())) {
-            if (CALLS_OF.get(f).contains(vendorMethod)) return true;
+        for (Map.Entry<FeatureId, List<String>> move : MOVES.entrySet()) {
+            if (!move.getValue().contains(vendorMethod)) continue;
+            ModelMenu m = known(bootModel);
+            return m == null || !m.proven.contains(move.getKey());
         }
         return false;
     }
+
+    /** What of {@link #MOVES} this model may move. */
+    Set<FeatureId> proven() { return proven; }
 
     /** The rows of the family and this model's own. */
     public Set<FeatureId> extras() { return Collections.unmodifiableSet(extras); }

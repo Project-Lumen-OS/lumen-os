@@ -97,7 +97,7 @@ These tables are still written by hand, because they are evidence or a decision 
 |---|---|
 | `vendors/<maker>/remotes/remotes.tsv` | the code in the row of each remote that comes with the projector or works with it |
 | `devices/_menu/stock_*.tsv`, `devices/_image/cec_stock.tsv` | facts of the original menu and of its HDMI-CEC settings |
-| `hal/stock_rows.tsv` and `hal/picture_modes.tsv` of the line, on the MT9681 | the light and the picture modes. Add the code only after you have read its own firmware: without a row it has no light level, no iris and no dynamic black |
+| `hal/stock_rows.tsv` and `hal/picture_modes.tsv` of the line, on the MT9681 | the light and the picture modes. Add the code only after you have read its own firmware: without a row it has no light level, no iris and no dynamic black, and without its row `proven` no motor, no corner and no placement moves |
 | `image-plan/policy/device_files.tsv` | a row, if the model has a list of codec files of its own |
 | `image-plan/published/codes.tsv` | a row with the name of the line, only if a package of this line has another package name than that of the others |
 | `apps/store/core_permissions.tsv` | the model in the row `family` of the recipe that its Projector has |

@@ -43,9 +43,9 @@ Light level, iris and dynamic black: off until a full dump. The projector app of
 `light` row in its `hal/stock_rows.tsv`, and that waits for the f/2.0 picture modes of its own `G0153/pq` database. So the
 profile and the row `absent` turn the three rows off, and the app's host tests check exactly that
 (`StockTablesTest`). Four corner keystone and keystone reset are off
-too: what their calls do on this model is not proven without its own files. A row that is off sends nothing: the call
-gate of the model (`ModelMenu.NO_CALLS`) refuses the calls of zoom, lens shift, projection mode, corners and keystone
-reset whoever asks.
+too: what their calls do on this model is not proven without its own files. So its `hal/stock_rows.tsv` has no row `proven`,
+and the app refuses the calls of zoom, lens shift, projection mode, corners and keystone reset whoever asks
+(`ModelMenu.MOVES`).
 
 ## Remote
 Dangbei remote, HID 1d5a:c081 (the xgimi_rc_ai ids, `Vendor_1d5a_Product_c081.kl` in /vendor), advertised "Dangbei";

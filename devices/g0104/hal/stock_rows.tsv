@@ -15,3 +15,5 @@ G0104	picture.3d	off sbs tb sbs_2d tb_2d
 G0104	light	lamp picture.iris
 # picture_iris_ring_adjustment. Its picture database has not been read: no iris_f2_modes, no lumens_mode.
 G0104	picture.iris	f2 f3 f4 f5_5 f7 dynamic
+# The stock of these models sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES).
+G0104	proven	zoom projection.mode projection.rear keystone.manual keystone.restore

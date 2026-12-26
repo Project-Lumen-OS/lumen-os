@@ -21,3 +21,5 @@ G0155 G0169 G0171	iris_f2_modes	5 25 40
 # No lumens_mode rows, so no "Allow lowering brightness at F5.5 and F7": the vendor locks the light at these stops too (settings_t_chain rows
 # 22 / 23), but its laser tables name a stop by its per mille value (wbElecsEN_LENS_THREE_SEG_iris0LvL0_iris1LvL400.json), a key that no log
 # of this vendor has shown yet.
+# The stock of these models sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES).
+G0155 G0169 G0171	proven	zoom projection.mode projection.rear keystone.manual keystone.restore

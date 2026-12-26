@@ -52,6 +52,7 @@ public final class VendorGuardTest {
     private static final String MODES = "picture.mode\tai\t10\npicture.mode\tmovie\t1\npicture.mode\tsport\t9\npicture.mode\tgame\t4\n";
     private static final List<String> ROWS = List.of("zoom.move", "settings.high_altitude", "serial.switch", "picture.db_page.level", "picture.db_page.subtitle_top",
             "picture.db_page.subtitle_bottom", "picture.db_page.reset", "keystone.color_uniformity", "picture.anti_rbe_mode");
+    private static final List<String> PROVEN = List.of("zoom", "projection.mode", "projection.rear", "keystone.manual", "keystone.restore");
     private static final List<String> LIGHT = List.of("lamp", "boost", "picture.iris", "picture.dynamic_black", "picture.black_tuning");
     /** Around every range of the stock, and what a careless cast to a byte would let through. */
     private static final int[] PROBE = concat(VendorDoors.to(-300, 1100), VendorDoors.or(Integer.MIN_VALUE, -5001, -5000, -1000, 2160, 2161, 3840, 3841, 5000, 5001, 65536, 65537,
@@ -91,13 +92,15 @@ public final class VendorGuardTest {
 
     /** The tables of {@link #MODEL} with every row but this one. */
     private static void tablesWithout(String missing) {
-        List<String> rows = new ArrayList<>(ROWS), light = new ArrayList<>(LIGHT);
+        List<String> rows = new ArrayList<>(ROWS), light = new ArrayList<>(LIGHT), proven = new ArrayList<>(PROVEN);
         rows.remove(missing);
         light.remove(missing);
+        proven.remove(missing);
         if ("lamp".equals(missing)) light.remove("boost");                         // a Boost without a light level is no table
         if ("picture.dynamic_black".equals(missing)) light.remove("picture.black_tuning");
         String t = MODEL + "\trows\t" + String.join(" ", rows) + "\n" + MODEL + "\tlight\t" + String.join(" ", light) + "\n"
-                + MODEL + "\ttraits\toriginal_frame" + ("dolby_modes".equals(missing) ? "" : " dolby_modes") + "\n";
+                + MODEL + "\ttraits\toriginal_frame" + ("dolby_modes".equals(missing) ? "" : " dolby_modes") + "\n"
+                + MODEL + "\tproven\t" + String.join(" ", proven) + "\n";
         if (light.contains("picture.iris")) t += MODEL + "\tpicture.iris\tf2 dynamic\n";
         ModelMenu.use(ModelMenu.parse(t, PictureModes.parse(MODES)));
     }
@@ -214,22 +217,20 @@ public final class VendorGuardTest {
             App app = App.on(MODEL);
             Set<String> asked = new LinkedHashSet<>();
             for (Door d : VendorDoors.all()) {
-                if (d.needs == null || d.needs.equals("timing step") || ALWAYS_THERE.contains(d.needs)) continue;
+                if (d.needs == null || d.needs.equals("timing step")) continue;
                 List<int[]> stock = stockOf(d);
-                if (ROWS.contains(d.needs) || LIGHT.contains(d.needs) || d.needs.equals("dolby_modes")) tablesWithout(d.needs);
+                if (ROWS.contains(d.needs) || LIGHT.contains(d.needs) || PROVEN.contains(d.needs) || d.needs.equals("dolby_modes")) tablesWithout(d.needs);
                 else ModelMenu.use(Map.of());
                 for (int[] v : stock) refused(d.toString(), go(app, d, v));
                 asked.add(d.needs);
             }
             assertThat(asked).containsAtLeastElementsIn(ROWS);
             assertThat(asked).containsAtLeastElementsIn(LIGHT);
+            assertThat(asked).containsAtLeastElementsIn(PROVEN);
             assertThat(asked.size()).isGreaterThan(40);
             return null;
         });
     }
-
-    /** The rows that no table takes away: a model that may not use them is named in {@link ModelMenu#NO_CALLS}. */
-    private static final Set<String> ALWAYS_THERE = Set.of("zoom", "projection.mode", "projection.rear", "keystone.manual", "keystone.restore");
 
     private static List<int[]> stockOf(Door d) {
         tablesWithout("");

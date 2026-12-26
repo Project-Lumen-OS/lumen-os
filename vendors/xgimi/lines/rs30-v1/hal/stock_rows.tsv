@@ -17,3 +17,5 @@ G0125 G0124 G0114	picture.iris	f2 f3_5 f5 dynamic
 G0115	picture.iris	f2 f3 f4 f5_5 f7 dynamic
 # The picture modes in which the vendor takes no iris but f/2.0, as on the RS30 3.5 line. Their own xgimipq.db was not read.
 G0125 G0124 G0114 G0115	iris_f2_modes	5 25 40
+# The stock of these models sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES).
+G0125 G0124 G0114 G0115	proven	zoom projection.mode projection.rear keystone.manual keystone.restore

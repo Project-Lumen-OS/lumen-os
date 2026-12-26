@@ -141,7 +141,7 @@ public final class ModelMenuTest {
                 "G0001\tpicture.gamut\tp4", "G0001\tpicture.3d\tsbs sbs", "G0001\tlight\tzoom", "G0001\tpicture.iris\tf2",
                 "G0001\tlight\tpicture.iris", "G0001\tlight\tboost", "G0001\tlight\tpicture.black_tuning",
                 "G0001\tlight\tlamp picture.iris\nG0001\tpicture.iris\tf9",
-                "G0001\trows\tzoom.move\nG0001 G0002\trows\tzoom.move",
+                "G0001\trows\tzoom.move\nG0001 G0002\trows\tzoom.move", "G0001\tproven\tlamp",
                 "G0001\tlight\tlamp picture.iris\nG0001\tpicture.iris\tf2 f5_5 f7\nG0001\tlumens_mode.0\t10\nG0001\tlumens_mode.1\t10",
                 "G0001\tlight\tlamp picture.iris\nG0001\tpicture.iris\tf2 f5\nG0001\tlumens_mode.0\t10",
                 "G0001\tlight\tlamp\nG0001\tiris_f2_modes\toffice"}) {
@@ -149,15 +149,20 @@ public final class ModelMenuTest {
         }
     }
 
-    /** The motors and the corners of a projector whose own files nobody has read stay untouched, whatever its tables say. */
+    /** The motors and the corners stay untouched until the tables say that somebody has read their calls in the stock of this very model. */
     @Test
-    void theRefusalOnTheWireNeedsNoTable() {
-        for (String call : new String[] {"zoomControl", "setTiltShiftMove", "setProjectorPutMode", "setAutoReverse", "setCorrectKeystoneFullPiont", "correctKeystoneReset"}) {
-            assertThat(ModelMenu.refusesCall("G0153", call)).isTrue();
-            assertThat(ModelMenu.refusesCall(" G0153 ", call)).isTrue();
-            assertThat(ModelMenu.refusesCall("G0111", call)).isFalse();
-            assertThat(ModelMenu.refusesCall(null, call)).isFalse();
+    void whatNobodyHasProvenIsRefusedOnTheWire() throws IOException {
+        String[] moves = {"zoomControl", "setTiltShiftMove", "setProjectorPutMode", "setAutoReverse", "setCorrectKeystoneFullPiont", "correctKeystoneReset"};
+        for (String call : moves) assertThat(ModelMenu.refusesCall("G0001", call)).isTrue();                 // no tables yet
+        load("G0001 G0002\ttraits\tdolby_modes\nG0001\tproven\tzoom projection.mode projection.rear keystone.manual keystone.restore\n");
+        for (String call : moves) {
+            assertThat(ModelMenu.refusesCall("G0001", call)).isFalse();
+            assertThat(ModelMenu.refusesCall(" G0001 ", call)).isFalse();
+            for (String other : new String[] {"G0002", "G0003", "", null}) assertThat(ModelMenu.refusesCall(other, call)).isTrue();
         }
-        assertThat(ModelMenu.refusesCall("G0153", "setPictureMode")).isFalse();
+        assertThat(ModelMenu.refusesCall("G0002", "setPictureMode")).isFalse();
+        load("G0001\tproven\tzoom\n");
+        assertThat(ModelMenu.refusesCall("G0001", "zoomControl")).isFalse();
+        assertThat(ModelMenu.refusesCall("G0001", "correctKeystoneReset")).isTrue();
     }
 }

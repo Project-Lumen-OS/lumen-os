@@ -25,3 +25,5 @@ H0061 H0062 H0063	lumens_mode.12	25
 H0061 H0062 H0063	lumens_mode.15	5 6
 H0061 H0062 H0063	lumens_mode.16	26 2 29
 H0061 H0062 H0063	lumens_mode.24	27 38 39 21 22 23
+# The stock of these models sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES).
+H0061 H0062 H0063	proven	zoom projection.mode projection.rear keystone.manual keystone.restore
