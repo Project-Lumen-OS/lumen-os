@@ -18,7 +18,6 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureKind;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.Model;
-import org.lumen.menu.Recorded;
 import org.lumen.menu.Trait;
 
 /**
@@ -85,7 +84,7 @@ final class QuickMenuOfModelsTest {
         }
         QuickLayout d = QuickDefaults.of(spec, QuickEditorTest.ALL);
         b.append("default ").append(d).append('\n').append(QuickPacker.pack(d)).append('\n');
-        Recorded.same("quick/" + dev + ".txt", b.toString());
+        Model.RECORDED.same("quick/" + dev + ".txt", b.toString());
     }
 
     private static String lookTokens(QuickItem i) {
@@ -149,7 +148,7 @@ final class QuickMenuOfModelsTest {
         String dev = model.code;
         MenuSpec spec = model.spec;
         QuickCatalog cat = QuickCatalog.of(spec, QuickEditorTest.ALL);
-        List<String> want = fullMenuOf(Recorded.text(dev + ".txt"));
+        List<String> want = fullMenuOf(Model.RECORDED.text(dev + ".txt"));
         List<String> missing = new ArrayList<>(), extra = new ArrayList<>(), card = new ArrayList<>(), unlisted = new ArrayList<>();
         for (String id : want) if (!cat.has(id) || cat.get(id).section == null) missing.add(id);
         QuickLayout d = QuickDefaults.of(spec, QuickEditorTest.ALL);

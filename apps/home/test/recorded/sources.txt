@@ -1,0 +1,58 @@
+start
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app01 alpha=1.0
+    cont: ids=
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
+    plan: stored=true hero=0 rows=1 clock=true cont=false
+    theme: mode=LIGHT dark=false
+    dock: [org.test.app01]
+    chips: n=3 HDMI 1 (ARC)|LG WOWCAST|on;HDMI 2|PlayStation 5|on;HDMI 3|lumen_not_connected|off
+    status: net=0 vpn=false clock=false update=-
+    overlay: source=false details=false
+    panel: open=false opens=0 depth=0
+    words: []
+up
+back
+source
+    overlay: source=true details=false
+    words: [source_title, Lumen OS, source_home_sub, HDMI 1 (ARC), LG WOWCAST, HDMI 2, PlayStation 5, HDMI 3, lumen_not_connected]
+down
+down
+up
+ok
+    overlay: source=false details=false
+    words: []
+    > opens android.intent.action.VIEW in org.lumen.tvinput content://android.media.tv/passthrough/org.lumen.tvinput%2F.HdmiInputService%2FHW2 flags=10000000
+    > sounds [click]
+source
+    overlay: source=true details=false
+    words: [source_title, Lumen OS, source_home_sub, HDMI 1 (ARC), LG WOWCAST, HDMI 2, PlayStation 5, HDMI 3, lumen_not_connected]
+left
+    overlay: source=false details=false
+    words: []
+source
+    overlay: source=true details=false
+    words: [source_title, Lumen OS, source_home_sub, HDMI 1 (ARC), LG WOWCAST, HDMI 2, PlayStation 5, HDMI 3, lumen_not_connected]
+back
+    overlay: source=false details=false
+    words: []
+down
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:0 alpha=1.0
+    > sounds [down]
+ok
+    > opens android.intent.action.VIEW in org.lumen.tvinput content://android.media.tv/passthrough/org.lumen.tvinput%2F.HdmiInputService%2FHW1 flags=10000000
+    > sounds [click]
+hold
+    overlay: source=true details=false
+    words: [source_title, Lumen OS, source_home_sub, HDMI 1 (ARC), LG WOWCAST, HDMI 2, PlayStation 5, HDMI 3, lumen_not_connected]
+back
+    overlay: source=false details=false
+    words: []
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:1 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:2 alpha=1.0
+    > sounds [right]
+ok
+    > opens android.intent.action.VIEW in org.lumen.tvinput content://android.media.tv/passthrough/org.lumen.tvinput%2F.HdmiInputService%2FHW3 flags=10000000
+    > sounds [click]

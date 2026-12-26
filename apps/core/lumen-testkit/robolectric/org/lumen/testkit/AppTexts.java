@@ -7,6 +7,9 @@ import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 import java.util.TreeMap;
+import java.util.TreeSet;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
 
 import javax.xml.parsers.DocumentBuilderFactory;
 
@@ -15,6 +18,7 @@ import org.w3c.dom.NodeList;
 /** The texts of an app as they stand in its res folder, for {@link NamedResources#texts}: a test that measures what people read. */
 public final class AppTexts {
     private static final String ALIAS = "@string/";
+    private static final Pattern VALUE = Pattern.compile("%(\\d+\\$)?[sd]");
 
     private AppTexts() {}
 
@@ -59,6 +63,17 @@ public final class AppTexts {
             }
         }
         return all;
+    }
+
+    /** The name of each text in place of its words, with the values that it is given: "files_free_of 38 GB, 95 GB", for a test that asks what is said. */
+    public static Map<String, String> names(Map<String, String> texts) {
+        Map<String, String> out = new TreeMap<>();
+        for (Map.Entry<String, String> e : texts.entrySet()) {
+            TreeSet<String> values = new TreeSet<>();
+            for (Matcher m = VALUE.matcher(e.getValue()); m.find(); ) values.add(m.group());
+            out.put(e.getKey(), values.isEmpty() ? e.getKey() : e.getKey() + " " + String.join(", ", values));
+        }
+        return out;
     }
 
     private static File folder(File res, String language) { return new File(res, language.isEmpty() ? "values" : "values-" + language); }

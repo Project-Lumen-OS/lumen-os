@@ -17,8 +17,12 @@ import java.util.regex.Pattern;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
+import org.lumen.testkit.Recorded;
+
 /** A model of the tree with the finished menu that its packages get (the task `models`). */
 public final class Model {
+    /** The menus as text. */
+    public static final Recorded RECORDED = new Recorded("apps/core/lumen-menu/test/snapshots");
     private static final Path MODELS = Path.of(System.getProperty("lumen.models")), TREE = Path.of(System.getProperty("lumen.gsi"));
     private static final Map<String, Model> ALL = new TreeMap<>();
 

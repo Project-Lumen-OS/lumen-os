@@ -1,0 +1,65 @@
+start
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app01 alpha=1.0
+    cont: ids=
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
+    plan: stored=true hero=0 rows=1 clock=false cont=false
+    theme: mode=LIGHT dark=false
+    dock: [org.test.app01, org.test.app02, org.test.app03, top.rootu.lampa]
+    chips: n=3 HDMI 1 (ARC)|LG WOWCAST|on;HDMI 2|PlayStation 5|on;HDMI 3|lumen_not_connected|off
+    status: net=0 vpn=false clock=true update=update_chip 9.9
+    overlay: source=false details=false
+    panel: open=false opens=0 depth=0
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more]
+up
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=hero:0 alpha=1.0
+    > sounds [up]
+up
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=update:offer:9.9 alpha=1.0
+    > sounds [up]
+up
+left
+ok
+    > opens android.settings.SYSTEM_UPDATE_SETTINGS in org.lumen.updater flags=10000000
+    > sounds [click]
+down
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=hero:0 alpha=1.0
+    > sounds [down]
+up
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=update:offer:9.9 alpha=1.0
+    > sounds [up]
+back
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=hero:0 alpha=1.0
+up
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=update:offer:9.9 alpha=1.0
+    > sounds [up]
+hold
+    panel: open=true opens=1 depth=1
+    panel.page: title=update_chip 9.9 focus=0 items=2 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=update:open kind=0 on=false value= text=menu_open
+    item 1: tag=update:hide kind=0 on=false value= text=update_hide
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more, update_chip 9.9, update_chip_sub]
+@update:open
+    panel: open=false opens=1 depth=0
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more]
+    > opens android.settings.SYSTEM_UPDATE_SETTINGS in org.lumen.updater flags=10000000
+    > sounds [click]
+up
+hold
+    panel: open=true opens=2 depth=1
+    panel.page: title=update_chip 9.9 focus=0 items=2 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=update:open kind=0 on=false value= text=menu_open
+    item 1: tag=update:hide kind=0 on=false value= text=update_hide
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more, update_chip 9.9, update_chip_sub]
+@update:hide
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=hero:0 alpha=1.0
+    status: net=0 vpn=false clock=true update=-
+    panel: open=false opens=2 depth=0
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more]
+    > sounds [down, click]
+home
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app01 alpha=1.0
+up
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=hero:0 alpha=1.0
+    > sounds [up]
+up
+up

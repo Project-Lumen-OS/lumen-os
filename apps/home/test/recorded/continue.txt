@@ -1,0 +1,85 @@
+start
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app01 alpha=1.0
+    cont: ids=wn:1,wn:2,wn:3,wn:4
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
+    plan: stored=true hero=0 rows=1 clock=false cont=true
+    theme: mode=LIGHT dark=false
+    dock: [org.test.app01, org.test.app02, org.test.app03, org.test.app04]
+    chips: n=3 HDMI 1 (ARC)|LG WOWCAST|on;HDMI 2|PlayStation 5|on;HDMI 3|lumen_not_connected|off
+    status: net=0 vpn=false clock=true update=-
+    overlay: source=false details=false
+    panel: open=false opens=0 depth=0
+    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40]
+up
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=continue:0 alpha=1.0
+    > sounds [up]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=continue:1 alpha=1.0
+    words: [App 01  ·  row_continue, Series 2, se_line 1, 2, left_min 30]
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=continue:2 alpha=1.0
+    words: [App 01  ·  row_continue, Series 3, se_line 1, 3, left_min 20]
+    > sounds [right]
+ok
+    > opens android.intent.action.MAIN org.test.app01/.Main flags=10200000
+    > sounds [click]
+hold
+    panel: open=true opens=1 depth=1
+    panel.page: title=Series 3 focus=0 items=3 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=cont:open kind=0 on=false value= text=menu_open
+    item 1: tag=cont:remove kind=0 on=false value= text=menu_remove_continue
+    item 2: tag=null kind=0 on=false value= text=menu_app_info
+    words: [App 01  ·  row_continue, Series 3, se_line 1, 3, left_min 20, Series 3, App 01]
+@cont:remove
+    cont: ids=wn:1,wn:2,wn:4
+    panel: open=false opens=1 depth=0
+    words: [App 01  ·  row_continue, Series 4, se_line 1, 4, left_min 10]
+    > sounds [down, click]
+right
+menu
+    panel: open=true opens=2 depth=1
+    panel.page: title=Series 4 focus=0 items=3 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=cont:open kind=0 on=false value= text=menu_open
+    item 1: tag=cont:remove kind=0 on=false value= text=menu_remove_continue
+    item 2: tag=null kind=0 on=false value= text=menu_app_info
+    words: [App 01  ·  row_continue, Series 4, se_line 1, 4, left_min 10, Series 4, App 01]
+@cont:remove
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=continue:1 alpha=1.0
+    cont: ids=wn:1,wn:2
+    panel: open=false opens=2 depth=0
+    words: [App 01  ·  row_continue, Series 2, se_line 1, 2, left_min 30]
+    > sounds [down, click]
+hold
+    panel: open=true opens=3 depth=1
+    panel.page: title=Series 2 focus=0 items=3 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=cont:open kind=0 on=false value= text=menu_open
+    item 1: tag=cont:remove kind=0 on=false value= text=menu_remove_continue
+    item 2: tag=null kind=0 on=false value= text=menu_app_info
+    words: [App 01  ·  row_continue, Series 2, se_line 1, 2, left_min 30, Series 2, App 01]
+back
+    panel: open=false opens=3 depth=0
+    words: [App 01  ·  row_continue, Series 2, se_line 1, 2, left_min 30]
+left
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=continue:0 alpha=1.0
+    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40]
+    > sounds [left]
+hold
+    panel: open=true opens=4 depth=1
+    panel.page: title=Series 1 focus=0 items=3 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=cont:open kind=0 on=false value= text=menu_open
+    item 1: tag=cont:remove kind=0 on=false value= text=menu_remove_continue
+    item 2: tag=null kind=0 on=false value= text=menu_app_info
+    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40, Series 1, App 01]
+@cont:open
+    panel: open=false opens=4 depth=0
+    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40]
+    > opens android.intent.action.MAIN org.test.app01/.Main flags=10200000
+    > sounds [click]
+home
+    home: ready=true page=home folder=- moving=-1 binds=2 focus=app:org.test.app01 alpha=1.0
+    cont: ids=
+    plan: stored=true hero=0 rows=1 clock=false cont=false
+    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40, hero_resume, hero_more]
+wait
+    words: [App 01  ·  row_continue, Series 2, se_line 1, 2, left_min 30, hero_resume, hero_more]

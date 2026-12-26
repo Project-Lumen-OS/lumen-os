@@ -46,6 +46,8 @@ import org.lumen.ui.theme.Theme.Text;
  */
 public class ShelfView extends LinearLayout {
     public static final int BUTTON_H = 64;
+    /** The tag of the first button; the second one has the next number. */
+    public static final int BUTTON_TAG = 10;
     static final int EYEBROW_H = 32, BADGE = 32, TITLE_LINE = 88, META_LINE = 36,
             LINE = 32, BAR_W = 248, BAR_H = 6;
     private static final float FOCUS_SCALE = Focus.HERO_BUTTON;
@@ -132,7 +134,7 @@ public class ShelfView extends LinearLayout {
             d.setBounds(0, 0, s, s);
             b.setCompoundDrawablesRelative(d, null, null, null);
             b.setPaddingRelative(Theme.px(Space.BUTTON_PAD_H_HOME_START), 0, Theme.px(Space.BUTTON_PAD_H_HOME_END), 0);
-            b.setTag(10 + i);
+            b.setTag(BUTTON_TAG + i);
             b.setOnClickListener(click);
             b.setFocusable(false); // the focus is Home's own (FocusMap), the framework never holds it on a button
             LayoutParams lp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT);

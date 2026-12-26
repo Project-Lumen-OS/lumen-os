@@ -1,0 +1,112 @@
+(start)
+    head: files_title | files_search | files_sort_name | files_new_folder
+    strip: files_internal, files_free_of 41.0 GB, 102.4 GB | USB stick, files_free_of 8.2 GB, 32.8 GB | files_network, files_network_sub | cat_video | cat_music | cat_photo | cat_apk | cat_archive
+    path: USB stick | files_items 3
+    list: Photos, kind_folder, Nov 15, 2023 | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    bar: files_hint
+    panel: 
+    card: 
+    focus: Photos, kind_folder, Nov 15, 2023
+up
+    focus: USB stick, files_free_of 8.2 GB, 32.8 GB
+up
+    focus: files_search
+right
+    focus: files_sort_name
+right
+    focus: files_new_folder
+ok
+    card: files_new_folder, net_name, files_new_folder, files_cancel, files_create
+    focus: field files_new_folder
+(type Photos)
+    card: files_new_folder, net_name, Photos, files_cancel, files_create
+    focus: field Photos
+@files_create
+    card: files_new_folder, net_name, Photos, files_name_taken, files_cancel, files_create
+    focus: files_create
+(type New)
+    card: files_new_folder, net_name, New, files_name_taken, files_cancel, files_create
+    focus: field New
+@files_create
+    path: USB stick | files_items 4
+    list: New, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    card: 
+    focus: New, kind_folder, <today>
+@pack.zip
+    card: files_unpack, files_unpack_confirm pack, files_cancel, files_unpack
+    focus: files_unpack
+ok
+    path: USB stick | files_items 5
+    list: New, kind_folder, <today> | pack, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    card: 
+    focus: pack, kind_folder, <today>
+    > says files_done_unpack pack
+    home has Download/ Download/app.apk:50 Download/notes.txt:2000 Movies/ Movies/one.mkv:5000 Movies/two.mp4:3000 a.txt:10 b.jpg:20 c.mp3:30
+    usb has New/ Photos/ Photos/p1.jpg:100 Photos/p2.jpg:200 film.mkv:9000 pack.zip:249 pack/ pack/in/ pack/in/x.txt:8 pack/y.txt:5
+@files_search
+    card: files_search, files_search_hint, files_cancel, files_search
+    focus: field 
+(type p1)
+    card: files_search, files_search_hint, p1, files_cancel, files_search
+    focus: field p1
+@files_search
+    path: USB stick | files_search_title p1 | files_items 1
+    list: p1.jpg, USB stick / Photos, 1 KB, Nov 22, 2023
+    card: 
+    focus: p1.jpg, USB stick / Photos, 1 KB, Nov 22, 2023
+@p1.jpg
+    > opens null org.robolectric.default/org.lumen.files.open.PhotoActivity path=<usb>/Photos/p1.jpg flags=0
+hold
+    panel: p1.jpg | kind_photo, 1 KB | files_menu_open | files_open_with | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_menu_open
+@files_select
+    list: *p1.jpg, USB stick / Photos, 1 KB, Nov 22, 2023
+    bar: files_selected_size 1, 1 KB | files_copy | files_move | files_delete | files_select_all | files_unselect
+    panel: 
+    focus: p1.jpg, USB stick / Photos, 1 KB, Nov 22, 2023
+back
+    list: p1.jpg, USB stick / Photos, 1 KB, Nov 22, 2023
+    bar: files_hint
+back
+    path: USB stick | files_items 5
+    list: New, kind_folder, <today> | pack, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    focus: New, kind_folder, <today>
+@files_search
+    card: files_search, files_search_hint, files_cancel, files_search
+    focus: field 
+(type nothing)
+    card: files_search, files_search_hint, nothing, files_cancel, files_search
+    focus: field nothing
+@files_search
+    path: USB stick | files_search_title nothing | files_items 0
+    list: files_search_none
+    card: 
+    focus: USB stick, files_free_of 8.2 GB, 32.8 GB
+back
+    path: USB stick | files_items 5
+    list: New, kind_folder, <today> | pack, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+up
+    focus: files_search
+right
+    focus: files_sort_name
+ok
+    head: files_title | files_search | files_sort_date | files_new_folder
+    list: pack, kind_folder, <today> | New, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    focus: files_sort_date
+@files_search
+    card: files_search, files_search_hint, files_cancel, files_search
+    focus: field 
+(type o)
+    card: files_search, files_search_hint, o, files_cancel, files_search
+    focus: field o
+@files_search
+    path: USB stick | files_search_title o | files_items 1
+    list: Photos, USB stick, Nov 15, 2023
+    card: 
+    focus: Photos, USB stick, Nov 15, 2023
+back
+    path: USB stick | files_items 5
+    list: pack, kind_folder, <today> | New, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    focus: pack, kind_folder, <today>
+back
+    > ends

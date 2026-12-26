@@ -182,6 +182,6 @@ final class BtPairStepTest {
                 {BtPairStep.DISPLAY_PASSKEY, BtPairStep.ERROR}, {BtPairStep.DISPLAY_PIN, 77},
                 {BtPairStep.OOB_CONSENT, BtPairStep.ERROR}, {7, 1}};
         for (int[] k : cases) s.append(BtPairStep.describe(k[0], k[1])).append('\n');
-        Recorded.same("bt/bt_pair.txt", s.toString());
+        Model.RECORDED.same("bt/bt_pair.txt", s.toString());
     }
 }

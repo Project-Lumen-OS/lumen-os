@@ -1,0 +1,95 @@
+(start)
+    head: files_title | files_search | files_sort_name | files_new_folder
+    strip: files_internal, files_free_of 41.0 GB, 102.4 GB | USB stick, files_free_of 8.2 GB, 32.8 GB | files_network, files_network_sub | cat_video | cat_music | cat_photo | cat_apk | cat_archive
+    path: files_internal | files_items 5
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    bar: files_hint
+    panel: 
+    card: 
+    focus: Download, kind_folder, Nov 15, 2023
+left
+right
+down
+    focus: Movies, kind_folder, Nov 15, 2023
+ok
+    path: files_internal | Movies | files_items 2
+    list: one.mkv, kind_video, 5 KB, Nov 17, 2023 | two.mp4, kind_video, 3 KB, Nov 18, 2023
+    focus: one.mkv, kind_video, 5 KB, Nov 17, 2023
+down
+    focus: two.mp4, kind_video, 3 KB, Nov 18, 2023
+down
+back
+    path: files_internal | files_items 5
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    focus: Movies, kind_folder, Nov 15, 2023
+up
+    focus: Download, kind_folder, Nov 15, 2023
+up
+    focus: files_internal, files_free_of 41.0 GB, 102.4 GB
+right
+    focus: USB stick, files_free_of 8.2 GB, 32.8 GB
+down
+    focus: Download, kind_folder, Nov 15, 2023
+up
+    focus: files_internal, files_free_of 41.0 GB, 102.4 GB
+right
+    focus: USB stick, files_free_of 8.2 GB, 32.8 GB
+right
+    focus: files_network, files_network_sub
+left
+    focus: USB stick, files_free_of 8.2 GB, 32.8 GB
+left
+    focus: files_internal, files_free_of 41.0 GB, 102.4 GB
+left
+left
+up
+    focus: files_search
+right
+    focus: files_sort_name
+ok
+    head: files_title | files_search | files_sort_date | files_new_folder
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023
+    focus: files_sort_date
+right
+    focus: files_new_folder
+down
+    focus: cat_apk
+up
+    focus: files_new_folder
+up
+left
+    focus: files_sort_date
+left
+    focus: files_search
+down
+    focus: cat_video
+down
+    focus: Download, kind_folder, Nov 15, 2023
+@Download
+    path: files_internal | Download | files_items 2
+    list: notes.txt, kind_document, 2 KB, Nov 16, 2023 | app.apk, kind_apk, 1 KB, Nov 15, 2023
+    focus: notes.txt, kind_document, 2 KB, Nov 16, 2023
+down
+    focus: app.apk, kind_apk, 1 KB, Nov 15, 2023
+back
+    path: files_internal | files_items 5
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023
+    focus: Download, kind_folder, Nov 15, 2023
+up
+    focus: files_internal, files_free_of 41.0 GB, 102.4 GB
+right
+    focus: USB stick, files_free_of 8.2 GB, 32.8 GB
+ok
+    path: USB stick | files_items 3
+    list: Photos, kind_folder, Nov 15, 2023 | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    focus: Photos, kind_folder, Nov 15, 2023
+down
+    focus: film.mkv, kind_video, 9 KB, Nov 25, 2023
+ok
+    > opens null org.robolectric.default/org.lumen.files.open.PlayerActivity path=<usb>/film.mkv flags=0
+back
+    > ends
+back
+    > ends
+back
+    > ends

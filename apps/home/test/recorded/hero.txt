@@ -1,0 +1,161 @@
+start
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app01 alpha=1.0
+    cont: ids=
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
+    plan: stored=true hero=0 rows=1 clock=false cont=false
+    theme: mode=LIGHT dark=false
+    dock: [org.test.app01, org.test.app02, org.test.app03, org.test.app04, org.test.app05, org.test.app06, org.test.app07, org.test.app08, org.test.app09, top.rootu.lampa]
+    chips: n=3 HDMI 1 (ARC)|LG WOWCAST|on;HDMI 2|PlayStation 5|on;HDMI 3|lumen_not_connected|off
+    status: net=0 vpn=false clock=true update=-
+    overlay: source=false details=false
+    panel: open=false opens=0 depth=0
+    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40, hero_resume, hero_more]
+up
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=hero:0 alpha=1.0
+    > sounds [up]
+up
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=hero:1 alpha=1.0
+    > sounds [right]
+ok
+    overlay: source=false details=true
+    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40, hero_resume, hero_more, Series 1, se_line 1, 1  left_min 40, se_line 1, 1, hero_watch, close, tmdb_attribution]
+    > sounds [click]
+right
+left
+back
+    overlay: source=false details=false
+    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40, hero_resume, hero_more]
+right
+    words: [App 01  ·  row_continue, Series 2, se_line 1, 2, left_min 30, hero_resume, hero_more]
+    > sounds [right]
+right
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more]
+    > sounds [right]
+left
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=hero:0 alpha=1.0
+    > sounds [left]
+left
+    words: [App 01  ·  row_continue, Series 2, se_line 1, 2, left_min 30, hero_resume, hero_more]
+    > sounds [left]
+left
+    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40, hero_resume, hero_more]
+    > sounds [left]
+down
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app01 alpha=1.0
+    > sounds [down]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app02 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app03 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app04 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app05 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app06 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app07 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app08 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app09 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:top.rootu.lampa alpha=1.0
+    > sounds [right]
+right
+left
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app09 alpha=1.0
+    > sounds [left]
+left
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app08 alpha=1.0
+    > sounds [left]
+up
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=hero:0 alpha=1.0
+    > sounds [up]
+down
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app08 alpha=1.0
+    > sounds [down]
+down
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:2 alpha=1.0
+    > sounds [down]
+left
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:1 alpha=1.0
+    > sounds [left]
+left
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:0 alpha=1.0
+    > sounds [left]
+left
+left
+left
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:1 alpha=1.0
+    > sounds [right]
+ok
+    > opens android.intent.action.VIEW in org.lumen.tvinput content://android.media.tv/passthrough/org.lumen.tvinput%2F.HdmiInputService%2FHW2 flags=10000000
+    > sounds [click]
+ok
+    > opens android.intent.action.VIEW in org.lumen.tvinput content://android.media.tv/passthrough/org.lumen.tvinput%2F.HdmiInputService%2FHW2 flags=10000000
+    > sounds [click]
+back
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=hero:0 alpha=1.0
+left
+    words: [now_popular, Film 3, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more]
+    > sounds [left]
+back
+up
+ok
+    > opens android.intent.action.MAIN top.rootu.lampa/.Main id=3 media=movie source=tmdb flags=10000000
+    > sounds [click]
+down
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app08 alpha=1.0
+    > sounds [down]
+down
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:2 alpha=1.0
+    > sounds [down]
+down
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=round:apps alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=round:layout alpha=1.0
+    > sounds [right]
+ok
+    panel: open=true opens=1 depth=1
+    panel.page: title=customize_home focus=1 items=17 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=null kind=5 on=false value= text=look_title
+    item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
+    item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
+    item 3: tag=look:minimal kind=2 on=false value= text=home_look_minimal
+    item 4: tag=clock kind=1 on=true value= text=hs_clock
+    item 5: tag=cont kind=1 on=true value= text=cz_continue
+    item 6: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=weather kind=1 on=true value= text=weather_show
+    item 8: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 9: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 10: tag=null kind=5 on=false value= text=theme_title
+    item 11: tag=theme:light kind=2 on=true value= text=theme_light
+    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 13: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 14: tag=null kind=5 on=false value= text=hs_system
+    item 15: tag=memory kind=0 on=false value= text=free_memory
+    item 16: tag=backup kind=0 on=false value= text=hs_backup
+    words: [now_popular, Film 3, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more, customize_home]
+    > sounds [click]
+home
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app01 alpha=1.0
+    panel: open=false opens=1 depth=0
+    words: [now_popular, Film 3, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more]
+away
+wait
+    words: [App 01  ·  row_continue, Series 1, se_line 1, 1, left_min 40, hero_resume, hero_more]
+wait
+    words: [App 01  ·  row_continue, Series 2, se_line 1, 2, left_min 30, hero_resume, hero_more]

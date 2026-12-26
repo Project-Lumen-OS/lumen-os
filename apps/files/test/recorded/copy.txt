@@ -1,0 +1,169 @@
+(start)
+    head: files_title | files_search | files_sort_name | files_new_folder
+    strip: files_internal, files_free_of 41.0 GB, 102.4 GB | USB stick, files_free_of 8.2 GB, 32.8 GB | files_network, files_network_sub | cat_video | cat_music | cat_photo | cat_apk | cat_archive
+    path: files_internal | files_items 5
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    bar: files_hint
+    panel: 
+    card: 
+    focus: Download, kind_folder, Nov 15, 2023
+#a.txt
+    focus: a.txt, kind_document, 1 KB, Nov 19, 2023
+hold
+    panel: a.txt | kind_document, 1 KB | files_menu_open | files_open_with | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_menu_open
+@files_select
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | *a.txt, kind_document, 1 KB, Nov 19, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    bar: files_selected_size 1, 1 KB | files_copy | files_move | files_delete | files_select_all | files_unselect
+    panel: 
+    focus: a.txt, kind_document, 1 KB, Nov 19, 2023
+down
+    focus: b.jpg, kind_photo, 1 KB, Nov 20, 2023
+ok
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | *a.txt, kind_document, 1 KB, Nov 19, 2023 | *b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    bar: files_selected_size 2, 1 KB | files_copy | files_move | files_delete | files_select_all | files_unselect
+down
+    focus: c.mp3, kind_music, 1 KB, Nov 21, 2023
+ok
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | *a.txt, kind_document, 1 KB, Nov 19, 2023 | *b.jpg, kind_photo, 1 KB, Nov 20, 2023 | *c.mp3, kind_music, 1 KB, Nov 21, 2023
+    bar: files_selected_size 3, 1 KB | files_copy | files_move | files_delete | files_select_all | files_unselect
+ok
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | *a.txt, kind_document, 1 KB, Nov 19, 2023 | *b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    bar: files_selected_size 2, 1 KB | files_copy | files_move | files_delete | files_select_all | files_unselect
+#files_copy
+    focus: files_copy
+ok
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    bar: files_clip_copy 2 | files_paste_here | files_cancel
+    focus: files_search
+#files_internal
+    focus: files_internal, files_free_of 41.0 GB, 102.4 GB
+right
+    focus: USB stick, files_free_of 8.2 GB, 32.8 GB
+ok
+    path: USB stick | files_items 3
+    list: Photos, kind_folder, Nov 15, 2023 | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    focus: Photos, kind_folder, Nov 15, 2023
+#files_paste
+    focus: files_paste_here
+ok
+    path: USB stick | files_items 5
+    list: Photos, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, <today> | b.jpg, kind_photo, 1 KB, <today> | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    bar: files_hint
+    focus: a.txt, kind_document, 1 KB, <today>
+    > says files_done_copy 2
+    home has Download/ Download/app.apk:50 Download/notes.txt:2000 Movies/ Movies/one.mkv:5000 Movies/two.mp4:3000 a.txt:10 b.jpg:20 c.mp3:30
+    usb has Photos/ Photos/p1.jpg:100 Photos/p2.jpg:200 a.txt:10 b.jpg:20 film.mkv:9000 pack.zip:249
+#USB
+    focus: USB stick, files_free_of 8.2 GB, 32.8 GB
+left
+    focus: files_internal, files_free_of 41.0 GB, 102.4 GB
+ok
+    path: files_internal | files_items 5
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    focus: Download, kind_folder, Nov 15, 2023
+#Movies
+    focus: Movies, kind_folder, Nov 15, 2023
+hold
+    panel: Movies | kind_folder | files_menu_open | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_menu_open
+@files_move
+    bar: files_clip_move 1 | files_cancel
+    panel: 
+    focus: Movies, kind_folder, Nov 15, 2023
+back
+    bar: files_hint
+hold
+    panel: Movies | kind_folder | files_menu_open | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_menu_open
+@files_move
+    bar: files_clip_move 1 | files_cancel
+    panel: 
+    focus: Movies, kind_folder, Nov 15, 2023
+ok
+    path: files_internal | Movies | files_items 2
+    list: one.mkv, kind_video, 5 KB, Nov 17, 2023 | two.mp4, kind_video, 3 KB, Nov 18, 2023
+    focus: one.mkv, kind_video, 5 KB, Nov 17, 2023
+#files_internal
+    focus: files_internal, files_free_of 41.0 GB, 102.4 GB
+right
+    focus: USB stick, files_free_of 8.2 GB, 32.8 GB
+ok
+    path: USB stick | files_items 5
+    list: Photos, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, <today> | b.jpg, kind_photo, 1 KB, <today> | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    bar: files_clip_move 1 | files_paste_here | files_cancel
+    focus: Photos, kind_folder, Nov 15, 2023
+#files_paste
+    focus: files_paste_here
+ok
+    path: USB stick | files_items 6
+    list: Movies, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, <today> | b.jpg, kind_photo, 1 KB, <today> | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    bar: files_hint
+    focus: Movies, kind_folder, <today>
+    > says files_done_move 1
+    home has Download/ Download/app.apk:50 Download/notes.txt:2000 a.txt:10 b.jpg:20 c.mp3:30
+    usb has Movies/ Movies/one.mkv:5000 Movies/two.mp4:3000 Photos/ Photos/p1.jpg:100 Photos/p2.jpg:200 a.txt:10 b.jpg:20 film.mkv:9000 pack.zip:249
+#pack.zip
+    focus: pack.zip, kind_archive, 1 KB, Nov 24, 2023
+hold
+    panel: pack.zip | kind_archive, 1 KB | files_menu_open | files_open_with | files_unpack | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_menu_open
+@files_select
+    list: Movies, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, <today> | b.jpg, kind_photo, 1 KB, <today> | film.mkv, kind_video, 9 KB, Nov 25, 2023 | *pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    bar: files_selected_size 1, 1 KB | files_copy | files_move | files_delete | files_select_all | files_unselect
+    panel: 
+    focus: pack.zip, kind_archive, 1 KB, Nov 24, 2023
+#files_select_all
+    focus: files_select_all
+ok
+    list: *Movies, kind_folder, <today> | *Photos, kind_folder, Nov 15, 2023 | *a.txt, kind_document, 1 KB, <today> | *b.jpg, kind_photo, 1 KB, <today> | *film.mkv, kind_video, 9 KB, Nov 25, 2023 | *pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    bar: files_selected_size 6, 10 KB | files_copy | files_move | files_delete | files_select_all | files_unselect
+    focus: files_search
+#files_unselect
+    focus: files_unselect
+ok
+    list: Movies, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, <today> | b.jpg, kind_photo, 1 KB, <today> | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    bar: files_hint
+    focus: files_search
+#film.mkv
+    focus: film.mkv, kind_video, 9 KB, Nov 25, 2023
+hold
+    panel: film.mkv | kind_video, 9 KB | files_menu_open | files_open_with | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_menu_open
+@files_select
+    list: Movies, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, <today> | b.jpg, kind_photo, 1 KB, <today> | *film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    bar: files_selected_size 1, 9 KB | files_copy | files_move | files_delete | files_select_all | files_unselect
+    panel: 
+    focus: film.mkv, kind_video, 9 KB, Nov 25, 2023
+#files_delete
+    focus: files_delete
+ok
+    card: files_delete_confirm film.mkv, files_cannot_undo, files_cancel, files_delete
+    focus: files_cancel
+right
+    focus: files_delete
+ok
+    path: USB stick | files_items 5
+    list: Movies, kind_folder, <today> | Photos, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, <today> | b.jpg, kind_photo, 1 KB, <today> | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    bar: files_hint
+    card: 
+    focus: files_search
+    > says files_done_delete 1
+    home has Download/ Download/app.apk:50 Download/notes.txt:2000 a.txt:10 b.jpg:20 c.mp3:30
+    usb has Movies/ Movies/one.mkv:5000 Movies/two.mp4:3000 Photos/ Photos/p1.jpg:100 Photos/p2.jpg:200 a.txt:10 b.jpg:20 pack.zip:249
+#pack.zip
+    focus: pack.zip, kind_archive, 1 KB, Nov 24, 2023
+hold
+    panel: pack.zip | kind_archive, 1 KB | files_menu_open | files_open_with | files_unpack | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_menu_open
+@files_copy
+    bar: files_clip_copy 1 | files_paste_here | files_cancel
+    panel: 
+    focus: pack.zip, kind_archive, 1 KB, Nov 24, 2023
+#files_cancel
+    focus: files_cancel
+ok
+    bar: files_hint
+    focus: files_search
+back
+    > ends

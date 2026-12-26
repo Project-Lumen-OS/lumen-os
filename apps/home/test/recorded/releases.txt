@@ -1,0 +1,24 @@
+start
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app01 alpha=1.0
+    cont: ids=
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
+    plan: stored=true hero=0 rows=1 clock=false cont=false
+    theme: mode=LIGHT dark=false
+    dock: [org.test.app01, org.test.app02, org.test.app03, top.rootu.lampa]
+    chips: n=3 HDMI 1 (ARC)|LG WOWCAST|on;HDMI 2|PlayStation 5|on;HDMI 3|lumen_not_connected|off
+    status: net=0 vpn=false clock=true update=-
+    overlay: source=false details=false
+    panel: open=false opens=0 depth=0
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more]
+wait
+menu
+    panel: open=true opens=1 depth=1
+    panel.page: title=App 01 focus=0 items=6 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=app:open kind=0 on=false value= text=menu_open
+    item 1: tag=app:move kind=0 on=false value= text=menu_move
+    item 2: tag=app:folder kind=0 on=false value= text=menu_to_folder
+    item 3: tag=app:hide kind=0 on=false value= text=menu_hide_app
+    item 4: tag=null kind=0 on=false value= text=menu_app_info
+    item 5: tag=null kind=0 on=false value= text=menu_uninstall
+    words: [now_popular, Film 1, 2020 · Drama, Comedy · dur_h_min 1, 35 · 16+, hero_watch_in Lampa, hero_more, App 01]
+wait

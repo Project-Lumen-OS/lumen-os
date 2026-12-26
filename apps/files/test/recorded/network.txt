@@ -1,0 +1,85 @@
+(start)
+    head: files_title | files_search | files_sort_name | files_new_folder
+    strip: files_internal, files_free_of 41.0 GB, 102.4 GB | USB stick, files_free_of 8.2 GB, 32.8 GB | files_network, files_network_sub | cat_video | cat_music | cat_photo | cat_apk | cat_archive
+    path: files_internal | files_items 5
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    bar: files_hint
+    panel: 
+    card: 
+    focus: Download, kind_folder, Nov 15, 2023
+up
+    focus: files_internal, files_free_of 41.0 GB, 102.4 GB
+right
+    focus: USB stick, files_free_of 8.2 GB, 32.8 GB
+right
+    focus: files_network, files_network_sub
+ok
+    path: files_network
+    list: Basement, files_smb_sub, 127.0.0.1 | Media, files_dlna_sub | net_add, net_sub
+    bar: net_hint
+    focus: Basement, files_smb_sub, 127.0.0.1
+ok
+    path: files_network | Basement | files_items 0
+    list: net_err_unreachable
+    bar: files_hint
+    focus: files_network, files_network_sub
+back
+    path: files_network
+    list: Basement, files_smb_sub, 127.0.0.1 | Media, files_dlna_sub | net_add, net_sub
+    bar: net_hint
+    focus: Basement, files_smb_sub, 127.0.0.1
+menu
+    panel: Basement | 127.0.0.1 | files_menu_open | net_edit | files_delete
+    focus: files_menu_open
+@net_edit
+    panel: 
+    card: net_edit, net_sub, net_address, 127.0.0.1:1, net_login, net_password, net_share, files_cancel, net_connect
+    focus: field 127.0.0.1:1
+back
+    card: 
+    focus: Basement, files_smb_sub, 127.0.0.1
+@Media
+    path: files_network | Media | files_items 0
+    list: net_err_other Connection refused (connect failed)
+    bar: files_hint
+    focus: files_network, files_network_sub
+back
+    path: files_network
+    list: Basement, files_smb_sub, 127.0.0.1 | Media, files_dlna_sub | net_add, net_sub
+    bar: net_hint
+    focus: Media, files_dlna_sub
+@net_add
+    card: net_add, net_sub, net_address, net_login, net_password, net_share, files_cancel, net_connect
+    focus: field 
+(type 127.0.0.1:1)
+    card: net_add, net_sub, net_address, 127.0.0.1:1, net_login, net_password, net_share, files_cancel, net_connect
+    focus: field 127.0.0.1:1
+@net_connect
+    card: net_add, net_sub, net_address, 127.0.0.1:1, net_login, net_password, net_share, net_err_unreachable, files_cancel, net_connect
+    focus: net_connect
+@files_cancel
+    card: 
+    focus: net_add, net_sub
+#Basement
+    focus: Basement, files_smb_sub, 127.0.0.1
+hold
+    panel: Basement | 127.0.0.1 | files_menu_open | net_edit | files_delete
+    focus: files_menu_open
+back
+    panel: 
+    focus: Basement, files_smb_sub, 127.0.0.1
+menu
+    panel: Basement | 127.0.0.1 | files_menu_open | net_edit | files_delete
+    focus: files_menu_open
+@files_delete
+    panel: 
+    card: files_delete_confirm Basement, files_cancel, files_delete
+    focus: files_cancel
+right
+    focus: files_delete
+ok
+    list: Media, files_dlna_sub | net_add, net_sub
+    card: 
+    focus: Media, files_dlna_sub
+back
+    > ends

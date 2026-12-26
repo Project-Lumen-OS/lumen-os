@@ -1,0 +1,44 @@
+(start)
+    head: files_title | files_search | files_sort_name | files_new_folder
+    strip: files_internal, files_free_of 41.0 GB, 102.4 GB | USB stick, files_free_of 8.2 GB, 32.8 GB | files_network, files_network_sub | cat_video | cat_music | cat_photo | cat_apk | cat_archive
+    path: USB stick | Photos | files_items 2
+    list: p1.jpg, kind_photo, 1 KB, Nov 22, 2023 | p2.jpg, kind_photo, 1 KB, Nov 23, 2023
+    bar: files_hint
+    panel: 
+    card: 
+    focus: p1.jpg, kind_photo, 1 KB, Nov 22, 2023
+hold
+    panel: p1.jpg | kind_photo, 1 KB | files_menu_open | files_open_with | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_menu_open
+@files_copy
+    bar: files_clip_copy 1 | files_paste_here | files_cancel
+    panel: 
+    focus: p1.jpg, kind_photo, 1 KB, Nov 22, 2023
+(the drive is pulled out)
+    strip: files_internal, files_free_of 41.0 GB, 102.4 GB | files_network, files_network_sub | cat_video | cat_music | cat_photo | cat_apk | cat_archive
+    path: files_internal | files_items 5
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    bar: files_hint
+    focus: Download, kind_folder, Nov 15, 2023
+    > says files_drive_removed
+up
+    focus: files_internal, files_free_of 41.0 GB, 102.4 GB
+(the drive is back)
+    strip: files_internal, files_free_of 41.0 GB, 102.4 GB | USB stick, files_free_of 8.2 GB, 32.8 GB | files_network, files_network_sub | cat_video | cat_music | cat_photo | cat_apk | cat_archive
+right
+    focus: USB stick, files_free_of 8.2 GB, 32.8 GB
+ok
+    path: USB stick | files_items 3
+    list: Photos, kind_folder, Nov 15, 2023 | film.mkv, kind_video, 9 KB, Nov 25, 2023 | pack.zip, kind_archive, 1 KB, Nov 24, 2023
+    focus: Photos, kind_folder, Nov 15, 2023
+(the dark theme)
+(Lumen Home opens another folder)
+    path: files_internal | Movies | files_items 2
+    list: one.mkv, kind_video, 5 KB, Nov 17, 2023 | two.mp4, kind_video, 3 KB, Nov 18, 2023
+    focus: one.mkv, kind_video, 5 KB, Nov 17, 2023
+back
+    path: files_internal | files_items 5
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    focus: Movies, kind_folder, Nov 15, 2023
+back
+    > ends

@@ -1,0 +1,51 @@
+(start)
+    head: files_title | files_search | files_sort_name | files_new_folder
+    strip: files_internal, files_free_of 41.0 GB, 102.4 GB | USB stick, files_free_of 8.2 GB, 32.8 GB | files_network, files_network_sub | cat_video | cat_music | cat_photo | cat_apk | cat_archive
+    path: files_internal | Download | files_items 2
+    list: app.apk, kind_apk, 1 KB, Nov 15, 2023 | notes.txt, kind_document, 2 KB, Nov 16, 2023
+    bar: files_hint
+    panel: 
+    card: 
+    focus: app.apk, kind_apk, 1 KB, Nov 15, 2023
+@notes.txt
+    panel: files_open_with | notes.txt | Editor | Reader
+    focus: Editor
+@Editor
+    panel: Editor | notes.txt | files_open_once | files_open_always_type
+    focus: files_open_once
+@files_open_once
+    panel: 
+    focus: notes.txt, kind_document, 2 KB, Nov 16, 2023
+    > opens android.intent.action.VIEW org.test.editor/.Main content://org.lumen.files.local/f<home>/Download/notes.txt text/plain flags=1
+ok
+    panel: files_open_with | notes.txt | Editor | Reader
+    focus: Editor
+@Reader
+    panel: Reader | notes.txt | files_open_once | files_open_always_type
+    focus: files_open_once
+@files_open_always
+    panel: 
+    focus: notes.txt, kind_document, 2 KB, Nov 16, 2023
+    > opens android.intent.action.VIEW org.test.reader/.Main content://org.lumen.files.local/f<home>/Download/notes.txt text/plain flags=1
+ok
+    > opens android.intent.action.VIEW org.test.reader/.Main content://org.lumen.files.local/f<home>/Download/notes.txt text/plain flags=1
+hold
+    panel: notes.txt | kind_document, 2 KB | files_menu_open | files_open_with | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_menu_open
+@files_open_with
+    panel: files_open_with | notes.txt | Reader, files_open_always_note | Editor | files_open_forget Reader
+    focus: Reader, files_open_always_note
+@files_open_forget
+    panel: 
+    focus: notes.txt, kind_document, 2 KB, Nov 16, 2023
+    > says files_open_forgotten Reader
+ok
+    panel: files_open_with | notes.txt | Editor | Reader
+    focus: Editor
+back
+    panel: 
+    focus: notes.txt, kind_document, 2 KB, Nov 16, 2023
+back
+    path: files_internal | files_items 5
+    list: Download, kind_folder, Nov 15, 2023 | Movies, kind_folder, Nov 15, 2023 | a.txt, kind_document, 1 KB, Nov 19, 2023 | b.jpg, kind_photo, 1 KB, Nov 20, 2023 | c.mp3, kind_music, 1 KB, Nov 21, 2023
+    focus: Download, kind_folder, Nov 15, 2023

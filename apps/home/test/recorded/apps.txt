@@ -1,0 +1,427 @@
+start
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app01 alpha=1.0
+    cont: ids=
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
+    plan: stored=true hero=0 rows=1 clock=true cont=false
+    theme: mode=LIGHT dark=false
+    dock: [org.test.app01, org.test.app02, org.test.app03, org.test.app04, org.test.app05, org.test.app06, org.test.app07, org.test.app08, org.test.app09, org.test.app10, org.test.app11, org.test.app12, org.test.app13, org.test.app14, org.test.app15]
+    chips: n=3 HDMI 1 (ARC)|LG WOWCAST|on;HDMI 2|PlayStation 5|on;HDMI 3|lumen_not_connected|off
+    status: net=0 vpn=false clock=false update=-
+    overlay: source=false details=false
+    panel: open=false opens=0 depth=0
+    words: []
+down
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:0 alpha=1.0
+    > sounds [down]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:1 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:2 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=round:apps alpha=1.0
+    > sounds [right]
+ok
+    home: ready=true page=apps folder=- moving=-1 binds=1 focus=grid:app:org.test.app01 alpha=1.0
+    status: net=0 vpn=false clock=true update=-
+    words: [tab_apps, apps_hint]
+    > sounds [click]
+right
+    home: ready=true page=apps folder=- moving=-1 binds=1 focus=grid:app:org.test.app02 alpha=1.0
+    > sounds [right]
+down
+    home: ready=true page=apps folder=- moving=-1 binds=1 focus=grid:app:org.test.app08 alpha=1.0
+    > sounds [down]
+down
+    home: ready=true page=apps folder=- moving=-1 binds=1 focus=grid:app:org.test.app14 alpha=1.0
+    > sounds [down]
+down
+right
+    home: ready=true page=apps folder=- moving=-1 binds=1 focus=grid:app:org.test.app15 alpha=1.0
+    > sounds [right]
+right
+up
+    home: ready=true page=apps folder=- moving=-1 binds=1 focus=grid:app:org.test.app09 alpha=1.0
+    > sounds [up]
+left
+    home: ready=true page=apps folder=- moving=-1 binds=1 focus=grid:app:org.test.app08 alpha=1.0
+    > sounds [left]
+ok
+    > opens android.intent.action.MAIN org.test.app08/.Main flags=10200000
+    > sounds [click]
+home
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=app:org.test.app01 alpha=1.0
+    status: net=0 vpn=false clock=false update=-
+    words: []
+down
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:0 alpha=1.0
+    > sounds [down]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:1 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=chip:2 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=round:apps alpha=1.0
+    > sounds [right]
+ok
+    home: ready=true page=apps folder=- moving=-1 binds=1 focus=grid:app:org.test.app01 alpha=1.0
+    status: net=0 vpn=false clock=true update=-
+    words: [tab_apps, apps_hint]
+    > sounds [click]
+back
+    home: ready=true page=home folder=- moving=-1 binds=1 focus=round:apps alpha=1.0
+    status: net=0 vpn=false clock=false update=-
+    words: []
+ok
+    home: ready=true page=apps folder=- moving=-1 binds=1 focus=grid:app:org.test.app01 alpha=1.0
+    status: net=0 vpn=false clock=true update=-
+    words: [tab_apps, apps_hint]
+    > sounds [click]
+hold
+    panel: open=true opens=1 depth=1
+    panel.page: title=App 01 focus=0 items=6 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=app:open kind=0 on=false value= text=menu_open
+    item 1: tag=app:move kind=0 on=false value= text=menu_move
+    item 2: tag=app:folder kind=0 on=false value= text=menu_to_folder
+    item 3: tag=app:hide kind=0 on=false value= text=menu_hide_app
+    item 4: tag=null kind=0 on=false value= text=menu_app_info
+    item 5: tag=null kind=0 on=false value= text=menu_uninstall
+    words: [tab_apps, apps_hint, App 01]
+@app:move
+    home: ready=true page=apps folder=- moving=0 binds=1 focus=grid:app:org.test.app01 alpha=1.0
+    panel: open=false opens=1 depth=0
+    words: [tab_apps, apps_hint]
+    > says move_hint
+    > sounds [down, click]
+right
+    home: ready=true page=apps folder=- moving=1 binds=2 focus=grid:app:org.test.app01 alpha=1.0
+    dock: [org.test.app02, org.test.app01, org.test.app03, org.test.app04, org.test.app05, org.test.app06, org.test.app07, org.test.app08, org.test.app09, org.test.app10, org.test.app11, org.test.app12, org.test.app13, org.test.app14, org.test.app15]
+down
+    home: ready=true page=apps folder=- moving=7 binds=3 focus=grid:app:org.test.app01 alpha=1.0
+    dock: [org.test.app02, org.test.app03, org.test.app04, org.test.app05, org.test.app06, org.test.app07, org.test.app08, org.test.app01, org.test.app09, org.test.app10, org.test.app11, org.test.app12, org.test.app13, org.test.app14, org.test.app15]
+back
+    home: ready=true page=apps folder=- moving=-1 binds=4 focus=grid:app:org.test.app01 alpha=1.0
+hold
+    panel: open=true opens=2 depth=1
+    panel.page: title=App 01 focus=0 items=6 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=app:open kind=0 on=false value= text=menu_open
+    item 1: tag=app:move kind=0 on=false value= text=menu_move
+    item 2: tag=app:folder kind=0 on=false value= text=menu_to_folder
+    item 3: tag=app:hide kind=0 on=false value= text=menu_hide_app
+    item 4: tag=null kind=0 on=false value= text=menu_app_info
+    item 5: tag=null kind=0 on=false value= text=menu_uninstall
+    words: [tab_apps, apps_hint, App 01]
+@app:folder
+    panel: open=true opens=2 depth=2
+    panel.page: title=menu_to_folder focus=0 items=1 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=pick:new kind=0 on=false value= text=folder_new
+    words: [tab_apps, apps_hint, menu_to_folder, App 01]
+    > sounds [down, down, click]
+@pick:new
+    panel: open=true opens=2 depth=3
+    panel.page: title=folder_new focus=0 items=6 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=name:0 kind=2 on=false value= text=folder_video
+    item 1: tag=name:1 kind=2 on=false value= text=folder_music
+    item 2: tag=name:2 kind=2 on=false value= text=folder_games
+    item 3: tag=name:3 kind=2 on=false value= text=folder_tools
+    item 4: tag=name:4 kind=2 on=false value= text=folder_other
+    item 5: tag=name:own kind=0 on=false value= text=folder_own_name
+    words: [tab_apps, apps_hint, folder_new]
+    > sounds [click]
+@name:2
+    home: ready=true page=apps folder=- moving=-1 binds=5 focus=grid:folder:f1 alpha=1.0
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=f1=folder_games
+    dock: [org.test.app02, org.test.app03, org.test.app04, org.test.app05, org.test.app06, org.test.app07, org.test.app08, folder:f1, org.test.app09, org.test.app10, org.test.app11, org.test.app12, org.test.app13, org.test.app14, org.test.app15]
+    panel: open=false opens=2 depth=0
+    words: [tab_apps, apps_hint]
+    > sounds [down, down, click]
+left
+    home: ready=true page=apps folder=- moving=-1 binds=5 focus=grid:app:org.test.app08 alpha=1.0
+    > sounds [left]
+hold
+    panel: open=true opens=3 depth=1
+    panel.page: title=App 08 focus=0 items=6 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=app:open kind=0 on=false value= text=menu_open
+    item 1: tag=app:move kind=0 on=false value= text=menu_move
+    item 2: tag=app:folder kind=0 on=false value= text=menu_to_folder
+    item 3: tag=app:hide kind=0 on=false value= text=menu_hide_app
+    item 4: tag=null kind=0 on=false value= text=menu_app_info
+    item 5: tag=null kind=0 on=false value= text=menu_uninstall
+    words: [tab_apps, apps_hint, App 08]
+@app:folder
+    panel: open=true opens=3 depth=2
+    panel.page: title=menu_to_folder focus=0 items=2 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=pick:f1 kind=0 on=false value= text=folder_games
+    item 1: tag=pick:new kind=0 on=false value= text=folder_new
+    words: [tab_apps, apps_hint, menu_to_folder, App 08]
+    > sounds [down, down, click]
+@pick:f1
+    home: ready=true page=apps folder=- moving=-1 binds=6 focus=grid:folder:f1 alpha=1.0
+    dock: [org.test.app02, org.test.app03, org.test.app04, org.test.app05, org.test.app06, org.test.app07, folder:f1, org.test.app09, org.test.app10, org.test.app11, org.test.app12, org.test.app13, org.test.app14, org.test.app15]
+    panel: open=false opens=3 depth=0
+    words: [tab_apps, apps_hint]
+    > sounds [click]
+hold
+    panel: open=true opens=4 depth=1
+    panel.page: title=folder_games focus=0 items=4 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=folder:open kind=0 on=false value= text=menu_open
+    item 1: tag=folder:move kind=0 on=false value= text=menu_move
+    item 2: tag=folder:rename kind=0 on=false value= text=menu_rename
+    item 3: tag=folder:delete kind=0 on=false value= text=menu_delete_folder
+    words: [tab_apps, apps_hint, folder_games]
+@folder:open
+    home: ready=true page=apps folder=f1 moving=-1 binds=6 focus=grid:app:org.test.app01 alpha=1.0
+    panel: open=false opens=4 depth=0
+    words: [folder_games, apps_hint]
+    > sounds [click]
+right
+    home: ready=true page=apps folder=f1 moving=-1 binds=6 focus=grid:app:org.test.app08 alpha=1.0
+    > sounds [right]
+ok
+    > opens android.intent.action.MAIN org.test.app08/.Main flags=10200000
+    > sounds [click]
+hold
+    panel: open=true opens=5 depth=1
+    panel.page: title=App 08 focus=0 items=6 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=app:open kind=0 on=false value= text=menu_open
+    item 1: tag=app:move kind=0 on=false value= text=menu_move
+    item 2: tag=app:out kind=0 on=false value= text=menu_out_of_folder
+    item 3: tag=app:hide kind=0 on=false value= text=menu_hide_app
+    item 4: tag=null kind=0 on=false value= text=menu_app_info
+    item 5: tag=null kind=0 on=false value= text=menu_uninstall
+    words: [folder_games, apps_hint, App 08]
+@app:move
+    home: ready=true page=apps folder=f1 moving=1 binds=6 focus=grid:app:org.test.app08 alpha=1.0
+    panel: open=false opens=5 depth=0
+    words: [folder_games, apps_hint]
+    > says move_hint
+    > sounds [down, click]
+left
+    home: ready=true page=apps folder=f1 moving=0 binds=7 focus=grid:app:org.test.app08 alpha=1.0
+ok
+    home: ready=true page=apps folder=f1 moving=-1 binds=8 focus=grid:app:org.test.app08 alpha=1.0
+    > sounds [click]
+back
+    home: ready=true page=apps folder=- moving=-1 binds=8 focus=grid:folder:f1 alpha=1.0
+    words: [tab_apps, apps_hint]
+home
+    home: ready=true page=home folder=- moving=-1 binds=8 focus=app:org.test.app02 alpha=1.0
+    status: net=0 vpn=false clock=false update=-
+    words: []
+right
+    home: ready=true page=home folder=- moving=-1 binds=8 focus=app:org.test.app03 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=8 focus=app:org.test.app04 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=8 focus=app:org.test.app05 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=8 focus=app:org.test.app06 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=8 focus=app:org.test.app07 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=8 focus=folder:f1 alpha=1.0
+    > sounds [right]
+hold
+    panel: open=true opens=6 depth=1
+    panel.page: title=folder_games focus=0 items=4 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=folder:open kind=0 on=false value= text=menu_open
+    item 1: tag=folder:move kind=0 on=false value= text=menu_move
+    item 2: tag=folder:rename kind=0 on=false value= text=menu_rename
+    item 3: tag=folder:delete kind=0 on=false value= text=menu_delete_folder
+    words: [folder_games]
+@folder:rename
+    panel: open=true opens=6 depth=2
+    panel.page: title=menu_rename focus=0 items=6 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=name:0 kind=2 on=false value= text=folder_video
+    item 1: tag=name:1 kind=2 on=false value= text=folder_music
+    item 2: tag=name:2 kind=2 on=true value= text=folder_games
+    item 3: tag=name:3 kind=2 on=false value= text=folder_tools
+    item 4: tag=name:4 kind=2 on=false value= text=folder_other
+    item 5: tag=name:own kind=0 on=false value= text=folder_own_name
+    words: [menu_rename]
+    > sounds [down, down, click]
+@name:own
+    panel: open=true opens=6 depth=3
+    panel.page: title=menu_rename focus=-1 items=1 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=null kind=0 on=false value= text=folder_save
+    words: [menu_rename, folder_games]
+    > sounds [down, down, down, down, down, click]
+down
+    panel.page: title=menu_rename focus=0 items=1 bg=fadbd2c2 surface=fadbd2c2
+    words: [menu_rename, Mine]
+    > sounds [down]
+ok
+    home: ready=true page=home folder=- moving=-1 binds=9 focus=folder:f1 alpha=1.0
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=f1=Mine
+    panel: open=false opens=6 depth=0
+    words: []
+    > sounds [click]
+hold
+    panel: open=true opens=7 depth=1
+    panel.page: title=Mine focus=0 items=4 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=folder:open kind=0 on=false value= text=menu_open
+    item 1: tag=folder:move kind=0 on=false value= text=menu_move
+    item 2: tag=folder:rename kind=0 on=false value= text=menu_rename
+    item 3: tag=folder:delete kind=0 on=false value= text=menu_delete_folder
+    words: [Mine]
+@folder:move
+    home: ready=true page=home folder=- moving=6 binds=9 focus=folder:f1 alpha=1.0
+    panel: open=false opens=7 depth=0
+    words: []
+    > says move_hint
+    > sounds [down, click]
+left
+    home: ready=true page=home folder=- moving=5 binds=10 focus=folder:f1 alpha=1.0
+    dock: [org.test.app02, org.test.app03, org.test.app04, org.test.app05, org.test.app06, folder:f1, org.test.app07, org.test.app09, org.test.app10, org.test.app11, org.test.app12, org.test.app13, org.test.app14, org.test.app15]
+ok
+    home: ready=true page=home folder=- moving=-1 binds=10 focus=folder:f1 alpha=1.0
+    > sounds [click]
+ok
+    home: ready=true page=apps folder=f1 moving=-1 binds=10 focus=grid:app:org.test.app08 alpha=1.0
+    status: net=0 vpn=false clock=true update=-
+    words: [Mine, apps_hint]
+    > sounds [click]
+hold
+    panel: open=true opens=8 depth=1
+    panel.page: title=App 08 focus=0 items=6 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=app:open kind=0 on=false value= text=menu_open
+    item 1: tag=app:move kind=0 on=false value= text=menu_move
+    item 2: tag=app:out kind=0 on=false value= text=menu_out_of_folder
+    item 3: tag=app:hide kind=0 on=false value= text=menu_hide_app
+    item 4: tag=null kind=0 on=false value= text=menu_app_info
+    item 5: tag=null kind=0 on=false value= text=menu_uninstall
+    words: [Mine, apps_hint, App 08]
+@app:out
+    home: ready=true page=apps folder=f1 moving=-1 binds=11 focus=grid:app:org.test.app01 alpha=1.0
+    dock: [org.test.app02, org.test.app03, org.test.app04, org.test.app05, org.test.app06, folder:f1, org.test.app08, org.test.app07, org.test.app09, org.test.app10, org.test.app11, org.test.app12, org.test.app13, org.test.app14, org.test.app15]
+    panel: open=false opens=8 depth=0
+    words: [Mine, apps_hint]
+    > sounds [down, down, click]
+back
+    home: ready=true page=home folder=- moving=-1 binds=11 focus=folder:f1 alpha=1.0
+    status: net=0 vpn=false clock=false update=-
+    words: []
+hold
+    panel: open=true opens=9 depth=1
+    panel.page: title=Mine focus=0 items=4 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=folder:open kind=0 on=false value= text=menu_open
+    item 1: tag=folder:move kind=0 on=false value= text=menu_move
+    item 2: tag=folder:rename kind=0 on=false value= text=menu_rename
+    item 3: tag=folder:delete kind=0 on=false value= text=menu_delete_folder
+    words: [Mine]
+@folder:delete
+    home: ready=true page=home folder=- moving=-1 binds=12 focus=app:org.test.app02 alpha=1.0
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
+    dock: [org.test.app02, org.test.app03, org.test.app04, org.test.app05, org.test.app06, org.test.app01, org.test.app08, org.test.app07, org.test.app09, org.test.app10, org.test.app11, org.test.app12, org.test.app13, org.test.app14, org.test.app15]
+    panel: open=false opens=9 depth=0
+    words: []
+    > sounds [down, down, down, click]
+hold
+    panel: open=true opens=10 depth=1
+    panel.page: title=App 02 focus=0 items=5 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=app:open kind=0 on=false value= text=menu_open
+    item 1: tag=app:move kind=0 on=false value= text=menu_move
+    item 2: tag=app:folder kind=0 on=false value= text=menu_to_folder
+    item 3: tag=app:hide kind=0 on=false value= text=menu_hide_app
+    item 4: tag=null kind=0 on=false value= text=menu_app_info
+    words: [App 02]
+@app:hide
+    home: ready=true page=home folder=- moving=-1 binds=13 focus=app:org.test.app03 alpha=1.0
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden=org.test.app02 folders=
+    dock: [org.test.app03, org.test.app04, org.test.app05, org.test.app06, org.test.app01, org.test.app08, org.test.app07, org.test.app09, org.test.app10, org.test.app11, org.test.app12, org.test.app13, org.test.app14, org.test.app15]
+    panel: open=false opens=10 depth=0
+    words: []
+    > sounds [down, down, down, click]
+menu
+    panel: open=true opens=11 depth=1
+    panel.page: title=App 03 focus=0 items=6 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=app:open kind=0 on=false value= text=menu_open
+    item 1: tag=app:move kind=0 on=false value= text=menu_move
+    item 2: tag=app:folder kind=0 on=false value= text=menu_to_folder
+    item 3: tag=app:hide kind=0 on=false value= text=menu_hide_app
+    item 4: tag=null kind=0 on=false value= text=menu_app_info
+    item 5: tag=null kind=0 on=false value= text=menu_uninstall
+    words: [App 03]
+back
+    panel: open=false opens=11 depth=0
+    words: []
+home
+down
+    home: ready=true page=home folder=- moving=-1 binds=13 focus=chip:0 alpha=1.0
+    > sounds [down]
+right
+    home: ready=true page=home folder=- moving=-1 binds=13 focus=chip:1 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=13 focus=chip:2 alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=13 focus=round:apps alpha=1.0
+    > sounds [right]
+right
+    home: ready=true page=home folder=- moving=-1 binds=13 focus=round:layout alpha=1.0
+    > sounds [right]
+ok
+    panel: open=true opens=12 depth=1
+    panel.page: title=customize_home focus=1 items=17 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=null kind=5 on=false value= text=look_title
+    item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
+    item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
+    item 3: tag=look:minimal kind=2 on=false value= text=home_look_minimal
+    item 4: tag=clock kind=1 on=true value= text=hs_clock
+    item 5: tag=cont kind=1 on=true value= text=cz_continue
+    item 6: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=weather kind=1 on=true value= text=weather_show
+    item 8: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 9: tag=hidden kind=0 on=false value=1 text=cz_hidden_apps
+    item 10: tag=null kind=5 on=false value= text=theme_title
+    item 11: tag=theme:light kind=2 on=true value= text=theme_light
+    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 13: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 14: tag=null kind=5 on=false value= text=hs_system
+    item 15: tag=memory kind=0 on=false value= text=free_memory
+    item 16: tag=backup kind=0 on=false value= text=hs_backup
+    words: [customize_home]
+    > sounds [click]
+@hidden
+    panel: open=true opens=12 depth=2
+    panel.page: title=cz_hidden_apps focus=0 items=1 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=show:org.test.app02 kind=0 on=false value=menu_show_app text=App 02
+    words: [cz_hidden_apps]
+    > sounds [down, down, down, down, down, down, down, down, click]
+@show:org.test.app02
+    home: ready=true page=home folder=- moving=-1 binds=14 focus=round:layout alpha=1.0
+    layout: look=classic hero=0 clock=true cont=true showcase=true weather=true rows=1 hidden= folders=
+    dock: [org.test.app02, org.test.app03, org.test.app04, org.test.app05, org.test.app06, org.test.app01, org.test.app08, org.test.app07, org.test.app09, org.test.app10, org.test.app11, org.test.app12, org.test.app13, org.test.app14, org.test.app15]
+    panel: open=false opens=12 depth=0
+    words: []
+    > sounds [click]
+menu
+    panel: open=true opens=13 depth=1
+    panel.page: title=customize_home focus=1 items=17 bg=fadbd2c2 surface=fadbd2c2
+    item 0: tag=null kind=5 on=false value= text=look_title
+    item 1: tag=look:classic kind=2 on=true value= text=home_look_classic
+    item 2: tag=look:compact kind=2 on=false value= text=home_look_compact
+    item 3: tag=look:minimal kind=2 on=false value= text=home_look_minimal
+    item 4: tag=clock kind=1 on=true value= text=hs_clock
+    item 5: tag=cont kind=1 on=true value= text=cz_continue
+    item 6: tag=showcase kind=1 on=true value= text=hs_showcase
+    item 7: tag=weather kind=1 on=true value= text=weather_show
+    item 8: tag=rows kind=0 on=false value=1 text=hs_rows
+    item 9: tag=hidden kind=0 on=false value=0 text=cz_hidden_apps
+    item 10: tag=null kind=5 on=false value= text=theme_title
+    item 11: tag=theme:light kind=2 on=true value= text=theme_light
+    item 12: tag=theme:dark kind=2 on=false value= text=theme_dark
+    item 13: tag=theme:auto kind=2 on=false value=theme_auto_sub text=theme_auto
+    item 14: tag=null kind=5 on=false value= text=hs_system
+    item 15: tag=memory kind=0 on=false value= text=free_memory
+    item 16: tag=backup kind=0 on=false value= text=hs_backup
+    words: [customize_home]

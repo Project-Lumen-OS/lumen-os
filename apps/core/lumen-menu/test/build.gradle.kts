@@ -16,7 +16,7 @@
 //                    HintPictureTest, AdjustStripTest, ShiftRangeViewTest, IconBoundsTest: what is drawn, in real pixels
 //                    SourcePageTest: the HDMI ports in the input picker, on the page HDMI and on the tile
 //                    ScreenReturnTest: BACK from another app's screen; PowerMenuTest: the power menu and the sleep timer
-// A menu that is recorded and has changed: the new text lies in build/gradle/lumen-menu/recorded, see support/org/lumen/menu/Recorded.java.
+// A menu that is recorded and has changed: the new text lies in build/gradle/lumen-menu/recorded, see Recorded of lumen-testkit.
 plugins {
     id("lumen.host-test")
     id("lumen.robolectric")
@@ -38,8 +38,8 @@ lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 
-// Model, Recorded and Strings, for both kinds of tests
-for (set in listOf("test", "robolectricTest")) sourceSets[set].java.srcDir("support")
+// Model and Strings, and Recorded of the testkit, for both kinds of tests
+for (set in listOf("test", "robolectricTest")) sourceSets[set].java.srcDirs("support", lumen.core("lumen-testkit").resolve("src"))
 // the menu in its window with a remote in front of it, also for the tests of the adapters under it
 sourceSets["robolectricTest"].java.srcDir("screen")
 

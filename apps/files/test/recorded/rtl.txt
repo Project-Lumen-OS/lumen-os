@@ -1,0 +1,38 @@
+(start)
+    head: files_title | files_search | files_sort_name | files_new_folder
+    strip: files_internal, files_free_of ٤١٫٠ GB, ١٠٢٫٤ GB | USB stick, files_free_of ٨٫٢ GB, ٣٢٫٨ GB | files_network, files_network_sub | cat_video | cat_music | cat_photo | cat_apk | cat_archive
+    path: files_internal | files_items ٥
+    list: Download, kind_folder, ١٥‏/١١‏/٢٠٢٣ | Movies, kind_folder, ١٥‏/١١‏/٢٠٢٣ | a.txt, kind_document, ١ KB, ١٩‏/١١‏/٢٠٢٣ | b.jpg, kind_photo, ١ KB, ٢٠‏/١١‏/٢٠٢٣ | c.mp3, kind_music, ١ KB, ٢١‏/١١‏/٢٠٢٣
+    bar: files_hint
+    panel: 
+    card: 
+    focus: Download, kind_folder, ١٥‏/١١‏/٢٠٢٣
+up
+    focus: files_internal, files_free_of ٤١٫٠ GB, ١٠٢٫٤ GB
+left
+    focus: USB stick, files_free_of ٨٫٢ GB, ٣٢٫٨ GB
+ok
+    path: USB stick | files_items ٣
+    list: Photos, kind_folder, ١٥‏/١١‏/٢٠٢٣ | film.mkv, kind_video, ٩ KB, ٢٥‏/١١‏/٢٠٢٣ | pack.zip, kind_archive, ١ KB, ٢٤‏/١١‏/٢٠٢٣
+    focus: Photos, kind_folder, ١٥‏/١١‏/٢٠٢٣
+down
+    focus: film.mkv, kind_video, ٩ KB, ٢٥‏/١١‏/٢٠٢٣
+hold
+    panel: film.mkv | kind_video, ٩ KB | files_menu_open | files_open_with | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_menu_open
+down
+    focus: files_open_with
+ok
+    panel: files_open_with | film.mkv | Player
+    focus: Player
+up
+up
+up
+left
+right
+right
+down
+menu
+back
+    panel: 
+    focus: film.mkv, kind_video, ٩ KB, ٢٥‏/١١‏/٢٠٢٣

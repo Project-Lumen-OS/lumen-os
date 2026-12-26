@@ -1,0 +1,61 @@
+(start)
+    head: files_title | files_search | files_sort_name | files_new_folder
+    strip: files_internal, files_free_of 41.0 GB, 102.4 GB | USB stick, files_free_of 8.2 GB, 32.8 GB | files_network, files_network_sub | cat_video | cat_music | cat_photo | cat_apk | cat_archive
+    path: cat_video | files_items 3
+    list: film.mkv, USB stick, 9 KB, Nov 25, 2023 | two.mp4, files_internal / Movies, 3 KB, Nov 18, 2023 | one.mkv, files_internal / Movies, 5 KB, Nov 17, 2023
+    bar: files_hint
+    panel: 
+    card: 
+    focus: film.mkv, USB stick, 9 KB, Nov 25, 2023
+up
+    focus: cat_video
+right
+    focus: cat_music
+ok
+    path: cat_music | files_items 1
+    list: c.mp3, files_internal, 1 KB, Nov 21, 2023
+    focus: c.mp3, files_internal, 1 KB, Nov 21, 2023
+up
+    focus: cat_music
+right
+    focus: cat_photo
+ok
+    path: cat_photo | files_items 3
+    list: p2.jpg, USB stick / Photos, 1 KB, Nov 23, 2023 | p1.jpg, USB stick / Photos, 1 KB, Nov 22, 2023 | b.jpg, files_internal, 1 KB, Nov 20, 2023
+    focus: p2.jpg, USB stick / Photos, 1 KB, Nov 23, 2023
+@p1.jpg
+    focus: p1.jpg, USB stick / Photos, 1 KB, Nov 22, 2023
+    > opens null org.robolectric.default/org.lumen.files.open.PhotoActivity path=<usb>/Photos/p1.jpg flags=0
+up
+    focus: p2.jpg, USB stick / Photos, 1 KB, Nov 23, 2023
+up
+    focus: cat_photo
+right
+    focus: cat_apk
+ok
+    path: cat_apk | files_items 1
+    list: app.apk, files_internal / Download, 1 KB, Nov 15, 2023
+    focus: app.apk, files_internal / Download, 1 KB, Nov 15, 2023
+up
+    focus: cat_apk
+right
+    focus: cat_archive
+ok
+    path: cat_archive | files_items 1
+    list: pack.zip, USB stick, 1 KB, Nov 24, 2023
+    focus: pack.zip, USB stick, 1 KB, Nov 24, 2023
+down
+hold
+    panel: pack.zip | kind_archive, 1 KB | files_menu_open | files_open_with | files_unpack | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_menu_open
+@files_unpack
+    panel: 
+    card: files_unpack, files_unpack_confirm pack, files_cancel, files_unpack
+    focus: files_unpack
+right
+ok
+    card: 
+    focus: pack.zip, USB stick, 1 KB, Nov 24, 2023
+    > says files_done_unpack pack
+back
+    > ends

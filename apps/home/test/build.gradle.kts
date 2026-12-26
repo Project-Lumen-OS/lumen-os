@@ -3,7 +3,8 @@
 //   ./gradlew :home:check     test: the rules in plain Java (rows, focus, layouts, the hero, what to watch, the weather, the
 //                                  sky, the photo screensavers, the requests under "No contact with Lumen servers");
 //                                  robolectricTest: what needs Android (the input chips, also over the HDMI app that the menu asks, the pictures of a program, the labels
-//                                  in every language, Google Play without an account, the keys while Lumen OS is installed)
+//                                  in every language, Google Play without an account, the keys while Lumen OS is installed);
+//                                  HomeWalkTest: walks with the remote through every page, recorded/ has what each key does
 //   ./gradlew :home:pitest    the mutation score of org.lumen.home.photos
 // The key walk on an emulator: test/ui/run.sh.
 plugins {
@@ -47,6 +48,8 @@ val res = (modules + lumen.moduleDir).map { it.resolve("res") }.filter { it.isDi
 lumen.androidClasses((modules + lumen.moduleDir).map { it.resolve("src") }, "org/lumen/home/**/*.java")
 file("../R_EXTRA_PACKAGES").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.plus("org.lumen.home").forEach { lumen.resourceNames(it, *res) }
 
+sourceSets["robolectricTest"].java.srcDir(lumen.core("lumen-testkit").resolve("src"))
 tasks.named<Test>("robolectricTest") {
-    lumen.readsTree(this, "apps/core/lumen-common-strings/res", "apps/live-installer/res", "apps/core/lumen-ui/assets/fonts/InterVariable.ttf")
+    lumen.readsTree(this, "apps/core/lumen-common-strings/res", "apps/live-installer/res", "apps/core/lumen-ui/assets/fonts/InterVariable.ttf", "apps/home/assets", "apps/home/res", "apps/home/test/recorded")
+    systemProperty("lumen.recorded", layout.buildDirectory.dir("recorded").get().asFile.relativeTo(rootDir).path)
 }
