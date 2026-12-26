@@ -1,6 +1,4 @@
 {
   "include": "vendors/jmgo/lines/n5s/n5s.menu.json",
-  "device": "kd11cn",
-  "model": "KD11CN",
   "note": "JMGO N5S Ultra Max (KD11CN, stock 1.1.52.6): the menu of its line, which was read in this stock. Nothing of it has run on a unit yet: devices/kd11cn/README.md."
 }

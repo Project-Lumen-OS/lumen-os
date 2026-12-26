@@ -14,7 +14,7 @@ private val layers = mapOf(
     BASE to """{"schema": 2, "note": "wide", "model_rows": ["x"], "features": {"a": {"n": 1}, "b": {}, "c": {"list": [1, -20, true, null]}}, "hints": {"b": "pic", "a": "pic"}, "keys": {"eye_gear_short": "e", "gear_long": "l"}, "pending": []}""",
     LINE to """{"include": "$BASE", "features": {"b": {"n": 2}, "d": {"note": "found in a tree"}, "e": {"t": "\u00e4\u0001 \"q\" \\ \/"}}, "after": {"d": "a"}, "off": {"c": "not here"}, "hints": {"a": null}, "keys": {"gear_short": "s"},
         "sections": {"picture": {"groups": [["b", "d"], ["a"]], "stock": "tree"}}, "note": "line"}""",
-    OWN to """{"include": "$LINE", "device": "neutral", "model": "N", "off": {"b": "no such panel"}, "sections": {"picture": {"stock": "own tree"}}, "game_menu": {"note": "n", "enabled": true}}""")
+    OWN to """{"include": "$LINE", "model": "N", "off": {"b": "no such panel"}, "sections": {"picture": {"stock": "own tree"}}, "game_menu": {"note": "n", "enabled": true}}""")
 
 /** Written by hand. */
 private val merged = """
@@ -77,7 +77,7 @@ internal fun refusedMenus() {
         own("{\"b\": ", "{\"b c b\": ") to "$OWN: off b twice",
         line(""""off": {"c": """ to """"off": {"d": """) to "$LINE: off d, a row that this layer gives",
         mapOf(BASE to """{"include": "$OWN"}""") to "$OWN: include cycle",
-        own(""""include": "$LINE", "device": "neutral"""", """"device": "neutral", "include": "$LINE"""") to "$OWN: include must be the first key",
+        own(""""include": "$LINE", "model": "N"""", """"model": "N", "include": "$LINE"""") to "$OWN: include must be the first key",
         own("line.menu", "none.menu") to "no vendors/neutral/none.menu.json",
         line("""{"d": "a"}""" to """{"b": "a"}""") to "$LINE: after.b: only a row that this layer adds gets a place",
         line("""{"d": "a"}""" to """{"d": "z"}""") to "$LINE: after.d: z is no row here",
@@ -89,6 +89,7 @@ internal fun refusedMenus() {
         line(""""picture"""" to """"network"""") to "$LINE: sections.network: only the stock order of keystone and picture is data of a model",
         own(""""stock": "own tree"""", """"rows": []""") to "$OWN: sections.picture.rows: unknown",
         own(""""model": "N"""", """"model": "N", "model": "N"""") to "$OWN: the key model twice in line 1",
+        own(""""model": "N"""", """"model": "NEUTRAL"""") to "$OWN: model repeats the inherited value",
         own("true", "1.50") to "$OWN: no value in line 1",
     )) rejects(reason) { menu(change) }
 }
