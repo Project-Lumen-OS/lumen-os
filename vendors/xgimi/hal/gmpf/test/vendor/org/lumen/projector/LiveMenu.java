@@ -231,6 +231,7 @@ final class LiveMenu {
         Vendor.up = true;
         world.pictureMode(all[2]);
         world.pass(30_000);
+        settle();
         assertThat(store.device().ready()).isTrue();
         assertWithMessage("on the page that was open all the time").that(shown(page)).isEqualTo(name(all[2]));
         everywhere("after the restart", all[2]);

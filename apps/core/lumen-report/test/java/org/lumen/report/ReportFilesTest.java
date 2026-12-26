@@ -87,7 +87,7 @@ final class ReportFilesTest {
         FakeClock c = new FakeClock();
         assertThat(RootLogs.request(p, c, "r-1", 30_000)).isEqualTo(RootLogs.Answer.OK);
         assertThat(p.sets).containsExactly(req, req);
-        assertThat(c.t).isEqualTo(500);
+        assertThat(c.t).isEqualTo(RootLogs.AGAIN_MS + RootLogs.POLL_MS);
     }
 
     @Test void aRequestWaitsForAHelperThatRuns() {

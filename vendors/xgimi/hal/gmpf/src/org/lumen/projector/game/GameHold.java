@@ -289,6 +289,8 @@ public final class GameHold {
     private void onSignal(String msg) {
         if (port == 0) return;
         if (AutoRule.SIGNAL_IN.equals(msg)) {
+            linked = false;                                          // another picture: its rate is read before anything is judged
+            rate = fastLooks = 0;
             heard();
             namesAgain();
             wake(NAMES_MS[0]);
