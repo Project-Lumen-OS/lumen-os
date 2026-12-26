@@ -30,7 +30,7 @@ sourceSets.main {
             "org/lumen/store/StoreView.java", "org/lumen/store/CoreUpdate.java", "org/lumen/store/Shelf.java",
             "org/lumen/store/ShelfFocus.java", "org/lumen/store/Steps.java", "org/lumen/store/Actions.java",
             "org/lumen/store/RowPreview.java", "org/lumen/store/ArtFit.java", "org/lumen/store/Entitlement.java")
-        include("org/lumen/moduleapi/Signers.java", "org/lumen/moduleapi/ModuleRows.java", "org/lumen/json/Json.java")
+        include("org/lumen/moduleapi/Signers.java", "org/lumen/moduleapi/ModuleRows.java", "org/lumen/moduleapi/CoreProtocol.java", "org/lumen/json/Json.java")
         // what Core and the watchdog of the image say to each other
         include("org/lumen/core/CoreHealth.java")
     }
