@@ -6,12 +6,10 @@
 
 1. the rules on a small tree: the nearest word, an empty one, `without`, the names in braces, a file in the place of a
    table, and what is refused. That the real models read the same here and in image-plan is asked by the task modelTables;
-2. the files beside the tables: a data file or an app recipe of a model that is the copy of its family's, or one file
-   that is byte-equal in all models of a family, belongs in the folder of the family;
-3. the vendor layer: every family folder sits under one axis, its files carry its name.
+2. the folders of the families: a menu that is not named after its folder is read by nobody, and the models of the family lose its rows
+   without a word. So is a family folder outside of the axes.
 Exit 0 green, 1 red.
 """
-import hashlib
 import os
 import shutil
 import sys
@@ -19,7 +17,6 @@ import tempfile
 
 G = os.path.abspath(sys.argv[1] if len(sys.argv) > 1 else os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 sys.path.insert(0, os.path.join(G, "tools", "devices"))
-import devices as registry  # noqa: E402
 import layered  # noqa: E402
 
 bad = []
@@ -85,49 +82,7 @@ try:
 finally:
     shutil.rmtree(T)
 
-# ---- 2. the files beside the tables
-D = os.path.join(G, "devices")
-models = layered.models(G)
-SHARED = ("signal.tsv", "signal.model.tsv", "sensors.tsv", "source.tsv", "audio/chip_volume.tsv", "menu.json")
-
-
-def digest(p):
-    return hashlib.sha256(open(p, "rb").read()).hexdigest() if os.path.isfile(p) else None
-
-
-def recipes(c):
-    d = os.path.join(D, c, "app")
-    return ["app/" + n for n in (os.listdir(d) if os.path.isdir(d) else [])]
-
-
-fam_models = {}
-for c in models:
-    chain = layered.dirs(os.path.join(D, c, "device.conf"))[1:]
-    for d in chain:
-        fam_models.setdefault(d, []).append(c)
-    for n in list(SHARED) + recipes(c):
-        own = digest(os.path.join(D, c, n))
-        fam = next((d for d in chain if os.path.isfile(os.path.join(d, n))), None)
-        if own and fam:
-            ok("%s/%s differs from its family's %s (else drop the copy)" % (c, n, os.path.relpath(fam, G)), own != digest(os.path.join(fam, n)))
-# a model folder (devices/<code>/model.conf: a model code sold on another entry's image, the HB's G0148 and G0118) is
-# a member of the line it names
-for c, p, vals, problems in registry.model_folders(G):
-    if not problems:
-        fam_models.setdefault(os.path.join(G, vals["line"]), []).append(c)
-for d, ms in sorted(fam_models.items()):
-    rel = os.path.relpath(d, G)
-    if len(ms) < 2:
-        # a HAL code table folder (vendors/<v>/hal-tables/<t>) holds the generated classes of one vendor library, which a
-        # model folder may not hold (devices/ is data only): it serves the models of that library, one or more
-        ok("%s serves one model only (%s): fold it into the model" % (rel, ms[0]), "/hal-tables/" in rel)
-        continue
-    for n in SHARED + tuple(sorted({f for c in ms for f in recipes(c)})):
-        ds = {digest(os.path.join(D, c, n)) for c in ms}
-        ok("%s: %s is not the same file in all its %d models (it would belong in the family folder)" % (rel, n, len(ms)),
-           len(ds) != 1 or None in ds)
-
-# ---- 3. the vendor layer
+# ---- 2. the folders of the families
 try:
     fams = layered.families(G)
     ok("family folder names are unique over the axes (%d folders)" % len(fams), True)

@@ -16,8 +16,7 @@ vendor_firmware = '1.1.52.6'
 # shark HAL bridge jmgo-shark: the stock light sequence at screen off and on)
 apps = 'LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenFrameworkOverlay LumenProjector'
 installer_id = '{id}'
-# the vendor and the MT9681 platform (one model: the vendor's and the family's keys stay in this file,
-# tools/devices/test/family_test.py). Facts: the stock dump of a KD11CN on 1.1.52.6 (README.md): ro.board.platform
+# the vendor and the MT9681 platform (one model: the vendor's and the family's keys stay in this file). Facts: the stock dump of a KD11CN on 1.1.52.6 (README.md): ro.board.platform
 # mt5877, ro.boot.hardware mt9952, ro.jmgo.platform mt9681, ro.vndk.version 34, arm64 + arm32 (zygote64_32), kernel
 # 5.15, virtual A/B with compression, erofs system / vendor / product / system_ext, /data f2fs with file and metadata
 # encryption.
