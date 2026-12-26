@@ -10,6 +10,8 @@ internal const val TWO = "devices/two001/model.toml"
 internal const val LIVE = "devices/live001/model.toml"
 internal const val LINE = "vendors/v/lines/near/near.toml"
 internal const val VENDOR = "vendors/v/v.toml"
+internal const val TABLES = "vendors/v/hal-tables/near"
+internal const val BESIDE = "vendors/v/hal-tables/beside"
 internal const val PLAN = "image-plan/layer/plans/one001.tsv"
 
 internal val sound: Map<String, String> = mapOf(
@@ -107,8 +109,10 @@ internal val sound: Map<String, String> = mapOf(
         'word.MPROPF' = 'devices/{codename}/image/{codename}_{code}.txt'
     """,
     "vendors/v/lines/near/signal.tsv" to "near\n", "vendors/v/hal-tables/bare/signal.tsv" to "bare\n", "vendors/v/hal-tables/bare/source.tsv" to "bare\n",
-    "vendors/v/hal-tables/bare/bare.toml" to "extends = 'vendors/v'\n[device]\nhal_calls = 'LumenProjector:vendors/v/calls.tsv LumenHome:vendors/v/calls.tsv'\nhal_banned = 'vendors/v/banned.tsv'\n[cast]\nmirror_4k = '1'\n",
-    "vendors/v/calls.tsv" to "", "vendors/v/banned.tsv" to "",
+    "vendors/v/hal-tables/bare/bare.toml" to "extends = 'vendors/v'\n[device]\nhal_tables = '$TABLES $BESIDE'\nhal_firmwares = 'near-v1.0.2 near-v1.0.1'\n[cast]\nmirror_4k = '1'\n",
+    "$TABLES/codes.tsv" to "# numbers\nservice\tmethod\tsignature\ta\tb\nLens\tmove\tint\t7\t8\nLens\tpage\t-\t8\t-\n",
+    "$TABLES/firmwares.tsv" to "firmware\tinterface\tanswer\tread\nnear-v1.0.1\ta\taaaa\ta neutral stock\nnear-v1.0.2\tb\tbbbb\ta neutral stock\n",
+    "$BESIDE/codes.tsv" to "service\tmethod\tsignature\tc\nFrame\ttake\t-\t1\n", "$BESIDE/firmwares.tsv" to "firmware\tinterface\tanswer\tread\nall\tc\tcccc\ta neutral stock\n",
     VENDOR to """
         [device]
         vendor = 'v'
@@ -119,7 +123,6 @@ internal val sound: Map<String, String> = mapOf(
         vendor_sdk = '34'
         kernel = 'none'
         slots = 'ab-virtual'
-        hal_calls = 'none'
         prop_namespace = 'ro.neutral'
         keys_dir = '{keys}/{codename}'
         installer_id = '{id}'

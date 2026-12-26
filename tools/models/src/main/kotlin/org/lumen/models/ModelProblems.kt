@@ -8,7 +8,7 @@ internal class ModelProblems(private val models: Models, private val read: (Stri
     fun all(): List<String> = (all.flatMap { model -> listOf(::identity, ::keys, ::words, ::hardware, ::updates).flatMap { ask -> asked { ask(model) } } } + families() + twice() + formerNames() + asked(::copies)).distinct()
 
     /** The faults that [ask] finds, or the one that ends it. Everything else about the models is still looked at. */
-    private fun asked(ask: () -> List<String>): List<String> = try { ask() } catch (wrong: ModelRefused) { listOf(checkNotNull(wrong.message)) }
+    private fun asked(ask: () -> List<String>): List<String> = try { ask() } catch (wrong: IllegalArgumentException) { listOf(checkNotNull(wrong.message)) }
     private fun Model.wrong(key: String, what: String) = "${origin(Model.DEVICE, key) ?: own.file}: [${Model.DEVICE}] $key $what"
 
     private fun identity(model: Model): List<String> = Model.facts.filter { model.own[Model.FACTS, it].isNullOrEmpty() }.map { "${model.own.file}: [${Model.FACTS}] has no $it" } +
@@ -25,21 +25,14 @@ internal class ModelProblems(private val models: Models, private val read: (Stri
     }
 
     /** Every word that stands for one of a few things, asked once. */
-    private fun words(model: Model): List<String> = listOf<(Model) -> Any?>(Model::abi, Model::fileSystem, Model::slots, Model::transport, Model::flow, Model::engine, Model::keys, { it.codes.map(it::nameOf) }, { it.codes.map(it::product) })
+    private fun words(model: Model): List<String> = listOf<(Model) -> Any?>(Model::abi, Model::fileSystem, Model::slots, Model::transport, Model::flow, Model::engine, Model::keys, Model::hal, { it.codes.map(it::nameOf) }, { it.codes.map(it::product) })
         .flatMap { ask -> asked { ask(model); emptyList() } }
 
     private fun hardware(model: Model): List<String> {
         val vendor = "vendors/${model.vendor}/vendor.conf"
         val adapter = model.device("hal_family")
         val families = read(vendor)?.lines()?.firstOrNull { it.startsWith("families=") }?.let { words(it.substringAfter('=')) }
-        val files = DeviceKey.files.flatMap { key -> words(model[Model.DEVICE, key.key].orEmpty()).filter { it != Model.NONE }.map { key to it } }
-        return listOfNotNull(
-            if (families == null) model.wrong("vendor", "is ${model.vendor}, and there is no $vendor with its families") else if (adapter !in families) model.wrong("hal_family", "is one of the families in $vendor, not $adapter") else null,
-            model.wrong("hal_calls", "needs hal_banned, the calls that nobody may send").takeIf { model.device("hal_calls") != Model.NONE && (model[Model.DEVICE, "hal_banned"] ?: Model.NONE) == Model.NONE },
-        ) + files.mapNotNull { (key, said) ->
-            if (key in DeviceKey.byApp && said.count { it == ':' } != 1) model.wrong(key.key, "has $said, and it takes APP:LIST")
-            else if (read(said.substringAfter(':')) == null) model.wrong(key.key, "names ${said.substringAfter(':')}, which is not there") else null
-        }
+        return listOfNotNull(if (families == null) model.wrong("vendor", "is ${model.vendor}, and there is no $vendor with its families") else if (adapter !in families) model.wrong("hal_family", "is one of the families in $vendor, not $adapter") else null)
     }
 
     private fun updates(model: Model): List<String> {

@@ -105,4 +105,17 @@ class ModelsTest {
         assertThat(said.rows).containsExactly("c", listOf(mapOf("d" to TomlValue.Str("1")), mapOf("d e" to TomlValue.Str("2"))))
         assertThat(refusal { Toml.parse(text, "t") }).isEqualTo("t:3: a table header outside the subset: [[c]]")
     }
+
+    @Test fun `a call of the vendor has its number on each firmware`() {
+        val hal = checkNotNull(one.hal)
+        assertThat(hal.firmwares.map { it.version }).containsExactly("v1.0.2", "v1.0.1").inOrder()
+        assertThat(hal.firmwares.map { hal.code("Lens", "move", "int", it) }).containsExactly(8, 7).inOrder()
+        assertThat(hal.firmwares.map { hal.call("Lens", 8, it)?.name }).containsExactly("move", "page").inOrder()
+        assertThat(hal.code("Lens", "page", "-", hal.firmwares[0])).isNull()
+        // Another service has one interface, whatever firmware the first one has.
+        assertThat(hal.firmwares.map { hal.call("Frame", 1, it)?.name }).containsExactly("take", "take")
+        assertThat(models()["live001"].hal).isNull()
+        val twice = models("$TABLES/codes.tsv" to sound.getValue("$TABLES/codes.tsv").replace("\t-\t8\t-", "\t-\t7\t-"))["one001"].hal!!
+        assertThat(refusal { twice.call("Lens", 7, twice.firmwares[1]) }).isEqualTo("$TABLES/codes.tsv:4: Lens 7 of a is move already, see $TABLES/codes.tsv:3")
+    }
 }

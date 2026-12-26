@@ -20,6 +20,7 @@ class ModelRefused(file: String, what: String) : IllegalArgumentException("$file
 class Models(private val folders: List<String>, private val read: (String) -> String?, private val has: (String) -> Boolean = { read(it) != null }) {
     private val files = HashMap<String, Folder?>()
     private val known = HashMap<String, Model>()
+    private val tables = HashMap<String, HalTable>()
 
     /** All of them, also one without an image, by the names of their folders. */
     val all: List<Model> by lazy { folders.filter(::isModel).sorted().map(::model) }
@@ -33,7 +34,7 @@ class Models(private val folders: List<String>, private val read: (String) -> St
     fun isModel(id: String): Boolean = folder("devices/$id")?.has(Model.DEVICE) == true
 
     /** The model of the folder devices/[id]. */
-    fun model(id: String): Model = known.getOrPut(id) { Model(id, chain("devices/$id"), formerNames.entries.firstOrNull { it.value == id }?.key ?: id, read, has) }
+    fun model(id: String): Model = known.getOrPut(id) { Model(id, chain("devices/$id"), formerNames.entries.firstOrNull { it.value == id }?.key ?: id, read, has) { folder -> tables.getOrPut(folder) { HalTable(folder, read) } } }
 
     /** The models that extend [family], `vendors/xgimi/lines/x50`, directly or through a narrower family. */
     fun of(family: String): List<Model> = all.filter { model -> model.families.any { it.path == family } }

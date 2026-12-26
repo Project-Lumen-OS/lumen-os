@@ -6,7 +6,7 @@ package org.lumen.models
  * folder says, and [Folder.without] does it for a whole table. [id] is the name of its folder, and everywhere the name of the model. [knownAs] is what units and servers have
  * called it since before the folder had the model code. It is never changed, and mostly the same as [id].
  */
-class Model internal constructor(val id: String, private val chain: List<Folder>, val knownAs: String, private val read: (String) -> String?, private val has: (String) -> Boolean) {
+class Model internal constructor(val id: String, private val chain: List<Folder>, val knownAs: String, private val read: (String) -> String?, private val has: (String) -> Boolean, private val table: (String) -> HalTable) {
     /** Its own folder. */
     val own: Folder get() = chain.first()
     val families: List<Folder> get() = chain.drop(1)
@@ -31,6 +31,10 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
     val fileSystem: FileSystem get() = one("image_fs")
     val slots: Slots get() = one("slots")
     val transport: Transport get() = one("hal_transport")
+    /** What is known of the service of its vendor, null if there is no table of it here. */
+    val hal: Hal? by lazy { Hal.of(this, table) }
+    /** The folder of the adapter, the part of the projector app that speaks to that service. */
+    val adapter: String get() = "vendors/$vendor/hal/${device("hal_family")}"
     val flow: InstallFlow get() = one("install_flow")
     val engine: OtaEngine get() = one("ota_engine")
 
