@@ -1,7 +1,7 @@
 device kd11cn model KD11CN
 card
   top: round theme | round general
-  row 1: small sound
+  row 1: wide picture | small sound
   row 2: small bluetooth | small network
   row 3: small projection (yields) | small mirroring
   slider: lamp 1..10
@@ -10,6 +10,10 @@ section keystone  (stock order: jmgo.option.projection of the stock names prjMod
   toggle projection.rear  hint picture rear_projection
 section lamp
   slider lamp 1..10
+section picture  (stock order: jmgo.option.video and the page of the picture mode (JmGOSetting PictureModeSettingsCfg: brightness, colour, sharpness, reset); the rows without a known call are off)
+  choice picture.mode [gorgeous, standard, cinema, movie, soft, office, dv_bright, dv_dark]
+  page picture.dv_screen
+  page picture.settings
 section sound
   toggle sound.key_tone
 section projection
@@ -42,6 +46,7 @@ section general
   screen settings.remote
   screen settings.remote_keys
   toggle settings.remote_reminder
+  choice settings.gear_key [quick_menu, picture]
   -- apps_devices
   choice settings.launcher [lumen, classic]
   screen settings.recents
@@ -63,10 +68,33 @@ section developer
   -- system
   toggle dev.network_adb
   screen dev.android
+page picture.cc
+  choice picture.cc.color [red, green, blue, cyan, magenta, yellow, skin]
+  slider picture.cc.hue 0..100
+  slider picture.cc.saturation 0..100
+page picture.dv_screen
+  choice picture.dv_screen.size [60, 70, 80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 210, 220, 230, 240, 250, 260, 270, 280, 290, 300] ordered
+  choice picture.dv_screen.gain [5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20] ordered
 page settings.power_on_off
   toggle power.on_music
 page settings.advanced
   page settings.power_on_off
-all settings: general keystone bluetooth sound developer
+page picture.settings
+  -- basic
+  slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100
+  choice picture.memc [off, low, medium, high] ordered
+  -- colour
+  choice picture.color_temp [cool, standard, warm]
+  choice picture.gamut [native, p3, srgb, bt709]
+  page picture.cc
+  -- contrast
+  choice picture.gamma_index [low, medium, high] ordered
+  toggle picture.hdr_auto
+  choice picture.local_contrast [off, low, medium, high] ordered
+  -- clarity
+  choice picture.noise [off, low, medium, high] ordered
+  -- image_more
+  action picture.reset
+all settings: general keystone picture bluetooth sound developer
 keys: gear short quick_menu, gear long none, eye_gear_short restore
 game menu: none

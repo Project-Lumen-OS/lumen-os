@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the JMGO adapter on Gradle (docs/TESTING.md): ./gradlew :jmgo-hidl:check
 //   robolectricTest  JmgoMenuTest: the menu of every model with this adapter names the rows that the adapter serves;
-//                    JmgoFeaturesTest: each row over a vendor that keeps what it is sent; FirstLightTest: the limit of the
+//                    JmgoFeaturesTest: each row of the light engine over a vendor that keeps what it is sent; JmgoPictureTest: the picture rows
+//                    over the TV service of the chip; JmgoLiveMenuTest: the finished menu over both, no row and no option is dead, and nothing is
+//                    said to be done that is not; FirstLightTest: the limit of the
 //                    light over a restart of the app; JmgoDreamLightTest: what a screensaver borrows of it; JmgoStartTest: the parts of the app, the display that goes off and on, the power key
 plugins {
     id("lumen.host-test")
@@ -17,7 +19,8 @@ lumen.resourceNames("org.lumen.projector", *folders.map { it.resolve("res") }.fi
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 // the vendor as a test plays it, and the models with their finished menus
-sourceSets["robolectricTest"].java.srcDirs(lumen.gsi.resolve("vendors/jmgo/modules/jmgo-shark/test/vendor"), lumen.core("lumen-menu").resolve("test/support"))
+sourceSets["robolectricTest"].java.srcDirs(listOf("jmgo-shark", "jmgo-tv").map { lumen.gsi.resolve("vendors/jmgo/modules/$it/test/vendor") } +
+    listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") })
 
 val models = lumen.models()
 tasks.named<Test>("robolectricTest") {

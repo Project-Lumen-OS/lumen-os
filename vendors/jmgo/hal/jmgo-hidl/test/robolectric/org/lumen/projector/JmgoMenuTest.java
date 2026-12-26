@@ -31,16 +31,16 @@ public final class JmgoMenuTest {
         assertThat(named).containsExactlyElementsIn(new JmgoFeatures(app).implemented());
     }
 
-    /** What nobody has proven stays off: no motor, no camera, no eye protection that might miss somebody, and no light above the stock's table. */
+    /** What nobody has proven stays off: no motor, no camera, no eye protection that might miss somebody, no light above the stock's table, no white balance, no EDID. */
     @Test public void noRowMovesAMotorOrPromisesAnEyeProtection() {
         assertThat(model.menu.problems()).isEmpty();
         for (FeatureId f : new FeatureId[] {FeatureId.EYE, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_AF_NOW, FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.KEYSTONE_MANUAL,
-                FeatureId.PICTURE_IRIS, FeatureId.BOOST}) assertThat(model.menu.has(f)).isFalse();
+                FeatureId.PICTURE_IRIS, FeatureId.BOOST, FeatureId.PICTURE_WB, FeatureId.HDMI_EDID}) assertThat(model.menu.has(f)).isFalse();
     }
 
-    @Test public void theProjectionStandsOnThePageOfTheKeystone() {
+    @Test public void theProjectionStandsOnThePageOfTheKeystoneAndThePictureOnItsOwn() {
         assertThat(model.spec.rowsOf(MenuSpec.KEYSTONE)).containsExactly(FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR).inOrder();
-        assertThat(model.spec.hasSection(MenuSpec.PICTURE)).isFalse();
+        assertThat(model.spec.rowsOf(MenuSpec.PICTURE)).containsAtLeast(FeatureId.PICTURE_MODE, FeatureId.PICTURE_SETTINGS).inOrder();
         assertThat(model.spec.hasSection(MenuSpec.EYE)).isFalse();
         assertThat(model.spec.hasSection(MenuSpec.SOUND)).isTrue();
     }

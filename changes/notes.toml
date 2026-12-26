@@ -1241,6 +1241,15 @@ en = "The Lumen menu is here: light level, projection from the ceiling or from b
 ru = "Появилось меню Lumen: яркость, проекция с потолка и на просвет, меню питания с таймером сна, кнопки пульта, заставка, родительский контроль. Яркость можно только уменьшить от той, что выбрана в системе JMGO. На проекторе меню ещё никто не пробовал, поэтому напишите, как всё прошло."
 
 [[note]]
+id = "jmgo-picture"
+day = "2026-12-26"
+for = "jmgo"
+from = "jmgo-picture-1226.md"
+en = "Picture settings in the menu: picture mode, brightness, contrast, saturation, sharpness, color temperature, motion, color space, gamma, HDR, noise reduction, reset. The projector keeps them itself, so the JMGO system has them too after a restart. Nobody has tried it on a projector yet."
+ru = "Настройки изображения в меню: режим, яркость, контраст, насыщенность, резкость, цветовая температура, плавность движения, цветовое пространство, гамма, HDR, шумоподавление, сброс. Их хранит сам проектор, поэтому после перезапуска они останутся и в системе JMGO. На проекторе это ещё никто не пробовал."
+short = ["Picture settings.", "Настройки изображения."]
+
+[[note]]
 id = "hdmi-names"
 day = "2026-12-26"
 for = "x50 titan rs30 mira aura dangbei hb rs20 t10 z9x"

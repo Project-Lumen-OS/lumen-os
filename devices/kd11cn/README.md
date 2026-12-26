@@ -88,11 +88,22 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   Lumen on a short press, Android's settings when held, as the stock). Dropped: the focus keys `FOUCS_POSITIVE` /
   `FOUCS_REVERSE` (no manual focus yet, below), `CUSTOM_KEY`, `MIC_KEY`, `LUNA_SLEEP`, `NEW_LUNA`, `ONEKEY_THREED`,
   `PTZ`, `HOT_KEY_*` (JMGO's own apps).
+- The picture settings are no calls of that HAL. hippo keeps them in the TV service of the chip,
+  `vendor.mediatek.api.mtktvapi` `IMtkTvApi/default` (AIDL, version 1, vendor service as the system user, in the public
+  libraries of the vendor), by a name and a number for each: `libtv_setting_api_impl.so` sends them through
+  `vendor.mediatek.api.mtktvapi-aidl-client.so`. The picture mode is one of these settings on this chip, too. The service
+  asks nobody who calls, and the policy of the vendor lets the apps of the platform find it. It runs under Lumen as well:
+  the log of the beta 4 says `dtv_svc rpc server confirmed ready`. The Lumen side is `vendors/jmgo/modules/jmgo-tv`
+  with the data of `vendors/jmgo/hal-tables/tvapi`. The settings of the unit of the dump agree with it: hippo has picture mode 13
+  there, the service 9, contrast 50, sharpness 8.
+- Sound: the modes are curves of the amplifier (call 262 of the vendor's HAL) with a file for DTS Virtual:X that goes over a
+  third service, `vendor.mediatek.tv.mtktvfactory`. The way to ARC is a function of JMGO's own Android
+  (`setForceUseForMedia`), which Lumen does not have.
 - Fan and temperature: hippo drives the fans (`GeneralFanPolicy`: a PID over the laser NTC temperatures, `FAN_CURVE`,
   duty 230, sleep level 35) and lowers the laser when hot; Lumen writes no fan value until a unit shows what the fan does
   without hippo (the working notes 4). This is why Lumen never makes the light brighter than it was at the start.
 - The one projector app on this model: `app/LumenProjector.layers` (what the app of every maker has,
-  `apps/LumenProjector` with five of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`; manifest
+  `apps/LumenProjector` with seven of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`, `jmgo-tv`; manifest
   `app/LumenProjector.manifest.diff`: sharedUserId system as stock's hippo). It has the menu, the keys, the power menu with
   the sleep timer, the screensaver, the pairing of the remote and the DLP light of sleep and wake (`DlpLight`: light off at screen off under
   a wake lock, on 1000 ms after screen on; no real wake check, Lumen has no JMGO step that sends Android back to sleep).
@@ -107,6 +118,10 @@ property of the stock that says it. What goes to the hardware, all of it untried
 |---|---|---|
 | Brightness | `LightCfg70`, ten levels, hippo `set(512)` -> `BaseDisplayPolicy.setBrightness`: the currents of the lasers as one text, call 201, in steps of 20 % | `DlpBrightness` with the table `hal/light.tsv`. Only downwards from the light that the projector had when Lumen started, and back. No row at level 1 |
 | Projection, Rear projection | `ProjectionModelCfg`, hippo `set(108)` -> `DlpDevicePolicy.setProjectionModelImpl`: freeze 204, flip 202, loudspeakers 261, freeze off | `DlpFlip`. The choice Auto follows the position sensor in the stock and is not offered |
+| Picture mode | hippo `set(14)` -> `JmGOTvSettingService.setPictureMode`: the mode, the text of a computer in Office, 100 ms later the motion compensation, which is one for all modes in the stock | `TvPicture.mode` with the table `hal/picture_modes.tsv`. Without performance and vivid-bright, which come with more current for the lasers. While Dolby Vision plays only its bright and its dark mode, as the stock |
+| Brightness, contrast, saturation, sharpness, colour temperature, motion compensation, colour space, the seven colours, gamma, HDR, local contrast, noise reduction | one setting of the TV service each (`vendors/jmgo/hal-tables/tvapi/keys.tsv`), which it keeps for every picture mode by itself | `TvPicture.set`, read back. Office has no sharpness, noise reduction, local contrast and motion compensation, as the stock |
+| Reset of the picture mode | hippo `set(1283)`: the settings of this mode, the screen of Dolby Vision, then the mode once more | `TvPicture.reset`, asked before |
+| Dolby Vision settings | `ScreenSizeCfg`, `ScreenGainCfg`: size and gain of the screen, always both | `TvPicture.screen`, there while Dolby Vision plays |
 | Turn off screen | the stock's power menu, `shut_light` -> hippo `set(120, 1)` -> `DlpDevicePolicy.setDlpPowerImpl`: light 205, actuator 208 | `DlpPower.dark` and `relight` |
 
 Off for want of a proven limit or call, in short:
@@ -114,7 +129,12 @@ Off for want of a proven limit or call, in short:
 - Focus, zoom, lens shift, the motorised stand, the iris: motors whose end stops are magnet sensors (TMR) and the unit's
   factory calibration in JMGO's private storage. A move without them can drive the lens into its end.
 - Keystone: the warp tables of the calls 217 to 219 and 427 come out of the closed `libkeystone_impl`.
-- Picture, sound, HDMI: hippo `JmGOTvSettingService` and the app MtkTvInput speak to the TV service of the chip,
-  `vendor.mediatek.api.mtktvapi` (`IMtkTvApi`, AIDL), whose parcels nobody has read.
+- White balance: the stock writes the gains that the factory measured for each colour temperature at every start, and
+  Lumen writes none. Whether the picture is warmer or colder for it has to be seen on a unit.
+- Dynamic contrast, AI contrast, super resolution: the calls are known, but the stock has three strengths where the row of
+  Lumen is a switch.
+- HDMI: the picture of an input comes from the stock app MtkTvInput over the same TV service and the TV input HAL, and no app
+  of Lumen has that session for this chip.
+- Sound modes and ARC: see above, neither is a setting of the TV service.
 - Eye protection: hippo `JmGOTofService` lowers the light to level 1 and shows a warning when somebody is nearer than
   900 mm. Lumen has none on this projector and says so in the catalog; the row stays off until its guard is as good.

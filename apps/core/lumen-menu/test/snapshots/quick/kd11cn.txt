@@ -25,6 +25,7 @@ catalogue
     settings.remote action wide/small/round
     settings.remote_keys action wide/small/round
     settings.remote_reminder toggle small/wide/round
+    settings.gear_key choice wide/small/round
     settings.launcher choice wide/small/round
     settings.recents action wide/small/round
     settings.casting action wide/small/round
@@ -42,6 +43,31 @@ catalogue
   keystone
     projection.mode choice wide/small/round
     projection.rear toggle small/wide/round
+  picture
+    picture section wide/small/round
+    page:picture section wide/small/round
+    lamp slider slider/wide/small/round
+    picture.mode choice wide/small/round
+    picture.dv_screen action wide/small/round
+    picture.dv_screen.size choice wide/small/round
+    picture.dv_screen.gain choice wide/small/round
+    picture.settings action wide/small/round
+    picture.pq.brightness slider slider/wide/small/round
+    picture.pq.contrast slider slider/wide/small/round
+    picture.pq.saturation slider slider/wide/small/round
+    picture.pq.sharpness slider slider/wide/small/round
+    picture.memc choice wide/small/round
+    picture.color_temp choice wide/small/round
+    picture.gamut choice wide/small/round
+    picture.cc action wide/small/round
+    picture.cc.color choice wide/small/round
+    picture.cc.hue slider slider/wide/small/round
+    picture.cc.saturation slider slider/wide/small/round
+    picture.gamma_index choice wide/small/round
+    picture.hdr_auto toggle small/wide/round
+    picture.local_contrast choice wide/small/round
+    picture.noise choice wide/small/round
+    picture.reset action wide/small/round
   bluetooth
     bluetooth action wide/small/round
     bluetooth.add action wide/small/round
@@ -54,13 +80,11 @@ catalogue
     dev.mirror_diag action wide/small
     dev.network_adb toggle small/wide
     dev.android action wide/small
-  picture
-    lamp slider slider/wide/small/round
   projection
     projection section wide/small/round
-default tiles [theme round, edit round, general round, sound small, bluetooth small, network small, projection small, mirroring small, lamp slider]
+default tiles [theme round, edit round, general round, picture wide, sound small, bluetooth small, network small, projection small, mirroring small, lamp slider]
 top [theme round, edit round, general round]
-148+124 tiles [sound small, bluetooth small, network small, projection small]
-288+120 tiles [mirroring small]
-430+96 slider [lamp slider]
-height 568
+148+120 tiles [picture wide, sound small, bluetooth small]
+284+120 tiles [network small, projection small, mirroring small]
+426+96 slider [lamp slider]
+height 564

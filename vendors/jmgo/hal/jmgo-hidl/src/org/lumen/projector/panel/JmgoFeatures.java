@@ -10,9 +10,13 @@ import org.lumen.jmgo.picture.DlpFlip;
 import org.lumen.jmgo.power.DlpLight;
 import org.lumen.jmgo.shark.Shark;
 import org.lumen.jmgo.shark.SharkHidl;
+import org.lumen.jmgo.tv.TvBinder;
+import org.lumen.jmgo.tv.TvPicture;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
+import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures;
+import org.lumen.menu.ResultKind;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.geometry.Placement;
@@ -25,48 +29,66 @@ import java.util.Collections;
 import java.util.EnumSet;
 import java.util.Set;
 import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
+import java.util.function.Supplier;
 
 /**
- * The shared menu's adapter on the JMGO HIDL family: the rows whose stock calls are known (jmgo-shark), and the doors to Android that every
- * projector has. What the stock has beside them and why it is not here says {@code off} in the menu.json of the model. Every call runs on the
- * one thread of the bridge ({@link DlpLight#thread}), so none of them comes between the calls of a sleep.
+ * The shared menu's adapter on the JMGO HIDL family: the rows whose stock calls are known (jmgo-shark for the light engine, jmgo-tv for the picture),
+ * and the doors to Android that every projector has. What the stock has beside them and why it is not here says {@code off} in the menu.json of the
+ * model. Every call to the light engine runs on the one thread of its bridge ({@link DlpLight#thread}), so none of them comes between the calls of a
+ * sleep. The picture has a thread of its own: a TV service that does not answer must not hold up the light.
  */
 public final class JmgoFeatures implements ProjectorFeatures {
     private static final String TAG = "LumenJmgoMenu";
-    private static final Set<FeatureId> ROWS = Collections.unmodifiableSet(EnumSet.of(FeatureId.LAMP, FeatureId.LAMP_OFF, FeatureId.PROJECTION_MODE,
-            FeatureId.PROJECTION_REAR, FeatureId.BLUETOOTH, FeatureId.NETWORK, FeatureId.MIRRORING, FeatureId.SETTINGS_SYSTEM));
+    private static final Set<FeatureId> ROWS;
+    static {
+        EnumSet<FeatureId> rows = EnumSet.of(FeatureId.LAMP, FeatureId.LAMP_OFF, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR, FeatureId.BLUETOOTH,
+                FeatureId.NETWORK, FeatureId.MIRRORING, FeatureId.SETTINGS_SYSTEM);
+        rows.addAll(JmgoPicture.ROWS);
+        ROWS = Collections.unmodifiableSet(rows);
+    }
     /** The put modes of {@link Placement} in the numbers of this vendor, and back: the two in the middle change places. */
     private static final int[] FLIP = {DlpFlip.FRONT, DlpFlip.FRONT_CEILING, DlpFlip.REAR, DlpFlip.REAR_CEILING};
 
     private final Context app;
-    private final Executor thread, main;
+    private final Executor thread, tvThread, main;
     /** Null when the model has no table: then its light has no row. */
     private final DlpBrightness light;
     private final DlpFlip flip;
+    private final JmgoPicture picture;
 
-    public JmgoFeatures(Context app) { this(app, new SharkHidl(), JmgoLight.get(app), DlpLight.get(app).thread(), r -> Ui.main().post(r)); }
+    public JmgoFeatures(Context app) {
+        this(app, new SharkHidl(), JmgoLight.get(app), new TvPicture(new TvBinder(), SystemClock::sleep, m -> Log.i(TAG, m)), DlpLight.get(app).thread(),
+                Executors.newSingleThreadExecutor(r -> new Thread(r, "LumenJmgoTv")), r -> Ui.main().post(r));
+    }
 
-    JmgoFeatures(Context app, Shark shark, DlpBrightness light, Executor thread, Executor main) {
+    JmgoFeatures(Context app, Shark shark, DlpBrightness light, TvPicture tv, Executor thread, Executor tvThread, Executor main) {
         this.app = app;
         this.thread = thread;
+        this.tvThread = tvThread;
         this.main = main;
         this.light = light;
+        picture = new JmgoPicture(tv);
         flip = new DlpFlip(shark, SystemClock::sleep, SystemClock::elapsedRealtime, m -> Log.i(TAG, m));
     }
 
     @Override public Set<FeatureId> implemented() { return ROWS; }
 
-    /** Each call finds the vendor's service by itself. */
+    /** Each call finds its service of the vendor by itself. */
     @Override public boolean ready() { return true; }
 
     @Override public boolean setupDone() { return FirstSetup.done(app); }
 
+    /** Both services, each on its thread, and then the answer. */
     @Override public void read(Consumer<MenuState> cb) {
         thread.execute(() -> {
-            MenuState now = state();
-            main.execute(() -> cb.accept(now));
+            MenuState engine = state();
+            tvThread.execute(() -> {
+                MenuState now = engine.with(picture.read());
+                main.execute(() -> cb.accept(now));
+            });
         });
     }
 
@@ -88,7 +110,9 @@ public final class JmgoFeatures implements ProjectorFeatures {
             case LAMP: write(() -> light != null && light.set(Integer.parseInt(value)), cb); return;
             case PROJECTION_MODE: write(() -> turn(now -> Placement.of(value).from(now, false)), cb); return;
             case PROJECTION_REAR: write(() -> turn(now -> Placement.rear(now, "on".equals(value), false)), cb); return;
-            default: cb.accept(Result.refused(null, null));
+            default:
+                if (ProjectorFeatures.offers(JmgoPicture.ROWS, feature)) onTv(() -> picture.set(feature, value), cb);
+                else cb.accept(Result.refused(null, null));
         }
     }
 
@@ -104,23 +128,32 @@ public final class JmgoFeatures implements ProjectorFeatures {
         return to == Placement.STAYS || flip.set(swap(to));
     }
 
-    /** {@code write} and what the projector says afterwards, on the thread of the bridge. */
+    /** {@code write} on the thread of the bridge, and what the projector says afterwards. */
     private void write(BooleanSupplier write, Consumer<Result> cb) {
-        thread.execute(() -> {
-            boolean ok = false;
+        send(thread, () -> write.getAsBoolean() ? ResultKind.DONE : ResultKind.FAILED, cb);
+    }
+
+    /** The same for a row of the picture, on the thread of the TV service. */
+    private void onTv(Supplier<ResultKind> write, Consumer<Result> cb) { send(tvThread, write, cb); }
+
+    private void send(Executor on, Supplier<ResultKind> write, Consumer<Result> cb) {
+        on.execute(() -> {
+            ResultKind became = ResultKind.FAILED;
             try {
-                ok = write.getAsBoolean();
+                became = write.get();
             } catch (RuntimeException e) {
                 Log.w(TAG, "not written: " + e);
             }
-            MenuState after = state();
-            Result r = ok ? Result.done(after) : Result.failed(after);
-            main.execute(() -> cb.accept(r));
+            ResultKind kind = became;
+            read(after -> cb.accept(new Result(kind, null, after)));
         });
     }
 
+    @Override public Confirm confirm(FeatureId feature, String value, MenuState now) { return PictureSettingsRule.resetQuestion(feature); }
+
     @Override public void run(FeatureId action, Consumer<Result> cb) {
         if (action == FeatureId.LAMP_OFF) JmgoLampOff.get(app).run(cb);
+        else if (action == FeatureId.PICTURE_RESET) onTv(picture::reset, cb);
         else cb.accept(Result.refused(null, null));
     }
 

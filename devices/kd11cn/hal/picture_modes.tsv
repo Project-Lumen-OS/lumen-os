@@ -1,0 +1,17 @@
+# The picture tables of the KD11CN, read by the projector app (part picture-modes of apps/LumenProjector; the recipe ships the file as
+# assets/lumen_hal/picture_modes.tsv). One row per option, in the order of the stock page: feature<TAB>menu token<TAB>value of the TV service.
+# Source: stock 1.1.52.6. The page has what jmgo.mode.pictureMode names (stand,soft,vivid,office,cinema,pfm,movie,share), and hippo turns the
+# number of the page into the one of the service (PICTURE_MODE_REMAP). The stock has other names for three of them: standard is its
+# Movie-vivid, cinema its Movie-standard, vivid its Bright-coloured. Without a row: performance (4), which raises the currents of the lasers and
+# the fans, and share, which is only in its first setup. The two of Dolby Vision are there while Dolby Vision plays, and then the others are not.
+picture.mode	gorgeous	3
+picture.mode	standard	7
+picture.mode	cinema	9
+picture.mode	movie	15
+picture.mode	soft	17
+picture.mode	office	8
+picture.mode	dv_bright	5
+picture.mode	dv_dark	6
+picture.color_temp	cool	1
+picture.color_temp	standard	2
+picture.color_temp	warm	3

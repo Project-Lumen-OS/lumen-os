@@ -9,6 +9,7 @@ import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.host.CommonSteps;
 import org.lumen.projector.host.ModuleStep;
 import org.lumen.projector.host.ProjectorModules;
+import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.JmgoLampOff;
 import org.lumen.projector.power.JmgoSleep;
 import org.lumen.projector.power.PowerActions;
@@ -27,12 +28,13 @@ import java.util.List;
  * of the stock's sleep and wake ({@link DlpLight}). A part that JMGO's stock has and Lumen does not drive yet is not here.
  */
 final class JmgoModules implements ProjectorModules {
-    /** The vendor's service (jmgo-shark SharkHidl) needs no handshake and no connection: each call finds it by itself. */
+    /** The vendor's services (SharkHidl of jmgo-shark, TvBinder of jmgo-tv) need no handshake and no connection: each call finds its own by itself. */
     @Override public void processStart(App app) {}
 
     @Override public List<ModuleStep> steps(App app) {
         return Arrays.asList(
                 ModuleStep.of("OverlayHost", () -> OverlayHost.get(app)),
+                ModuleStep.of("picture modes", () -> PictureModes.load(() -> app.getAssets().open(PictureModes.ASSET))),
                 CommonSteps.menuKeys(app),
                 CommonSteps.bootSound(app),
                 ModuleStep.of("DlpLight", () -> DlpLight.get(app)),

@@ -16,6 +16,7 @@ import org.lumen.jmgo.light.DlpBrightness;
 import org.lumen.jmgo.light.LightTable;
 import org.lumen.jmgo.power.FakeShark;
 import org.lumen.jmgo.shark.SharkCall;
+import org.lumen.jmgo.tv.FakeTv;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
@@ -33,6 +34,7 @@ public final class JmgoFeaturesTest {
 
     private final Application app = RuntimeEnvironment.getApplication();
     private final Vendor hal = new Vendor();
+    private final FakeTv tv = new FakeTv();
     private final Deque<Runnable> thread = new ArrayDeque<>();
     private final JmgoFeatures menu = menu(TABLE);
 
@@ -54,7 +56,7 @@ public final class JmgoFeaturesTest {
 
     private JmgoFeatures menu(LightTable table) {
         DlpBrightness light = table == null ? null : new DlpBrightness(hal, table, new FirstLight(app), ms -> { }, hal.log::add);
-        return new JmgoFeatures(app, hal, light, thread::add, Runnable::run);
+        return new JmgoFeatures(app, hal, light, tv.picture(), thread::add, thread::add, Runnable::run);
     }
 
     private void work() { while (!thread.isEmpty()) thread.poll().run(); }
@@ -155,6 +157,23 @@ public final class JmgoFeaturesTest {
         menu.run(FeatureId.FOCUS_AF_NOW, got::add);
         assertThat(got.get(0).kind).isEqualTo(ResultKind.REFUSED);
         assertThat(menu.open(FeatureId.FOCUS_MANUAL, null)).isFalse();
-        assertThat(hal.calls).isEmpty();
+        for (String call : hal.calls) assertThat(call).startsWith("get ");
+        assertThat(tv.writes).isEmpty();
+    }
+
+    /** Two services of the vendor: one that is gone takes only its own rows with it. */
+    @Test public void theLightStaysWhenTheTvServiceIsGone() {
+        hal.currents = "R400G350B380C0";
+        tv.dead = true;
+        MenuState now = read(menu);
+        assertThat(now.number(FeatureId.LAMP)).isNotNull();
+        assertThat(now.hidden(FeatureId.PICTURE_MODE)).isTrue();
+        assertThat(now.hidden(FeatureId.PICTURE_SETTINGS)).isTrue();
+        assertThat(set(FeatureId.PQ_CONTRAST, "40").kind).isEqualTo(ResultKind.FAILED);
+        tv.dead = false;
+        hal.dead = true;
+        now = read(menu);
+        assertThat(now.hidden(FeatureId.LAMP)).isTrue();
+        assertThat(now.number(FeatureId.PQ_CONTRAST)).isEqualTo(50);
     }
 }
