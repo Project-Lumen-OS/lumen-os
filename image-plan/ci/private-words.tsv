@@ -16,7 +16,5 @@ apps/sdk/testkeys/platform.pk8	a key file	platform.pk8	the public test key of An
 release/src/test/kotlin/org/lumen/release/catalogue/ListsTest.kt	an address of a host	://u	a made-up address
 tools/kt/src/test/kotlin/org/lumen/kt/netapi/NetApiClientTest.kt	a private host	host.lan	a made-up name for a test, or the name that the server gives itself
 tools/kt/src/test/kotlin/org/lumen/kt/netapi/NetApiClientTest.kt	an address of a host	://p	a made-up address
-vendors/xgimi/modules/lumen-hdr-mt9681/kernel/kernels/5.15.167-g6af14f615a75.env	a key file	5.15.167-g6af14f615a75.env	the settings of a kernel build, without a secret
-vendors/xgimi/modules/lumen-hdr-mt9681/kernel/kernels/5.15.192-gc245c06d4331.env	a key file	5.15.192-gc245c06d4331.env	the settings of a kernel build, without a secret
 vendors/xgimi/modules/xgimi-phone-remote/src/org/lumen/xgimi/phone/VcontrolServer.java	a private host	this.lan	a made-up name for a test, or the name that the server gives itself
 vendors/xgimi/modules/xgimi-phone-remote/test/java/org/lumen/xgimi/phone/VcontrolServerTest.java	a private host	stock.lan	a made-up name for a test, or the name that the server gives itself

@@ -2,9 +2,7 @@
 package org.lumen.kt.hdr
 
 import com.google.common.truth.Truth.assertThat
-import java.io.ByteArrayOutputStream
 import java.io.File
-import java.io.PrintStream
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import org.junit.jupiter.api.Assertions.assertThrows
@@ -12,9 +10,7 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.io.TempDir
 
 /**
- * kt lumen-hdr: the tables header, the kernel export table, the ELF reader, the load gate and the Python text forms
- * the gate record and the reports keep (the parity with the Python scripts on the real stock files: the branch's
- * proof in tools/kt; here synthetic inputs that pin each rule).
+ * kt lumen-hdr: the tables header, the kernel export table that kt kmod reads, and the Python text forms that the gate records keep.
  */
 class LumenHdrTest {
     @Test
@@ -120,89 +116,5 @@ class LumenHdrTest {
         assertThat(Kabi.ident(k, 10)).isNull()
         assertThat(Kabi.ident(k, 14)).isNull()
         assertThat(Kabi.ident(k, 0)).isNull()
-    }
-
-    /** A minimal ELF64 .ko: sections .symtab/.strtab/.shstrtab, .modinfo, __versions, this_module + its RELA. */
-    private fun ko(syms: List<Triple<String, Long, Int>>, modinfo: List<String>, versions: List<Pair<String, Long>>,
-                   thisSize: Int, rela: List<Pair<String, Long>>): ByteArray {
-        val strtab = StringBuilder("\u0000")
-        val symOff = ArrayList<Int>()
-        val all = listOf(Triple("", 0L, 0)) + syms
-        for (s in all) { symOff += if (s.first.isEmpty()) 0 else strtab.length; if (s.first.isNotEmpty()) strtab.append(s.first).append('\u0000') }
-        val names = listOf("", ".symtab", ".strtab", ".shstrtab", ".modinfo", "__versions", ".gnu.linkonce.this_module", ".rela.gnu.linkonce.this_module")
-        val shstr = StringBuilder()
-        val nameOff = names.map { val o = shstr.length; shstr.append(it).append('\u0000'); o }
-        val symtab = ByteBuffer.allocate(24 * all.size).order(ByteOrder.LITTLE_ENDIAN)
-        for ((i, s) in all.withIndex()) {
-            symtab.putInt(24 * i, symOff[i])
-            symtab.put(24 * i + 4, ((if (s.first.startsWith("local_")) 0 else 1) shl 4).toByte())   // STB_LOCAL / STB_GLOBAL
-            symtab.putShort(24 * i + 6, s.third.toShort())
-            symtab.putLong(24 * i + 8, s.second)
-        }
-        val mi = modinfo.joinToString("\u0000", postfix = "\u0000").toByteArray()
-        val ver = ByteBuffer.allocate(64 * versions.size).order(ByteOrder.LITTLE_ENDIAN)
-        for ((i, v) in versions.withIndex()) { ver.putLong(64 * i, v.second); v.first.toByteArray().copyInto(ver.array(), 64 * i + 8) }
-        val rel = ByteBuffer.allocate(24 * rela.size).order(ByteOrder.LITTLE_ENDIAN)
-        for ((i, r) in rela.withIndex()) { rel.putLong(24 * i, r.second); rel.putLong(24 * i + 8, (all.indexOfFirst { it.first == r.first }.toLong() shl 32) or 257) }
-        val blobs = listOf(ByteArray(0), symtab.array(), strtab.toString().toByteArray(), shstr.toString().toByteArray(), mi, ver.array(),
-            ByteArray(thisSize), rel.array())
-        val types = listOf(0, 2, 3, 3, 1, 1, 1, 4)
-        var off = 64
-        val offs = blobs.map { val o = off; off += it.size; o }
-        val shoff = off
-        val out = ByteBuffer.allocate(shoff + 64 * blobs.size).order(ByteOrder.LITTLE_ENDIAN)
-        byteArrayOf(0x7f, 'E'.code.toByte(), 'L'.code.toByte(), 'F'.code.toByte(), 2, 1, 1).copyInto(out.array())
-        out.putLong(0x28, shoff.toLong()); out.putShort(0x3a, 64); out.putShort(0x3c, blobs.size.toShort()); out.putShort(0x3e, 3)
-        for ((i, b) in blobs.withIndex()) {
-            b.copyInto(out.array(), offs[i])
-            val o = shoff + 64 * i
-            out.putInt(o, nameOff[i]); out.putInt(o + 4, types[i]); out.putLong(o + 0x18, offs[i].toLong()); out.putLong(o + 0x20, b.size.toLong())
-            if (i == 1) { out.putInt(o + 0x28, 2); out.putLong(o + 0x38, 24) }
-            if (i == 7) { out.putInt(o + 0x28, 1); out.putInt(o + 0x2c, 6); out.putLong(o + 0x38, 24) }
-        }
-        return out.array()
-    }
-
-    @Test
-    fun theLoadGate(@TempDir dir: File) {
-        val image = File(dir, "Image").apply { writeBytes(kernel(listOf("module_layout", "printk"), listOf("kfree"), listOf(0x22, 0x11, 0x33))) }
-        val vm = "vermagic=5.15.192 SMP preempt mod_unload modversions aarch64"
-        val ref = File(dir, "ref.ko").apply { writeBytes(ko(listOf(Triple("init_module", 0, 5), Triple("cleanup_module", 0, 5)), listOf(vm), emptyList(), 896,
-            listOf("init_module" to 328L, "cleanup_module" to 872L))) }
-        // an export entry without its __crc_ symbol is no versioned export (left out of Module.symvers)
-        val mik = File(dir, "mik.ko").apply { writeBytes(ko(listOf(Triple("__crc_KDrv_Read", 0x44, 0xfff1), Triple("__ksymtab_KDrv_Read", 0, 3),
-            Triple("__ksymtab_KDrv_NoCrc", 0, 3)),
-            listOf(vm), emptyList(), 896, emptyList())) }
-        fun mine(crcKfree: Long, depends: String) = ko(listOf(Triple("printk", 0, 0), Triple("kfree", 0, 0), Triple("KDrv_Read", 0, 0),
-            Triple("local_undefined", 0, 0),
-            Triple("init_module", 0, 5), Triple("cleanup_module", 0, 5), Triple("__cfi_check", 0, 2)),
-            listOf("license=GPL", depends, vm), listOf("module_layout" to 0x22L, "printk" to 0x11L, "kfree" to crcKfree, "KDrv_Read" to 0x44L), 896,
-            listOf("init_module" to 328L, "cleanup_module" to 872L))
-        val good = File(dir, "lumen_hdr.ko").apply { writeBytes(mine(0x33, "depends=mik")) }
-        val o = ByteArrayOutputStream()
-        val rc = KoGate.verify(good.path, image.path, ref.path, listOf(mik.path), PrintStream(o, true))
-        val text = o.toString(Charsets.UTF_8)
-        assertThat(rc).isEqualTo(0)
-        assertThat(text).contains(Py.left("init/exit offsets equal stock", 50) + " OK   {'init_module': 328, 'cleanup_module': 872} vs {'init_module': 328, 'cleanup_module': 872}\n")
-        assertThat(text).contains(Py.left("every CRC equals stock", 50) + " OK   \n")
-        assertThat(text).contains("imports 4, by source {'mik': 1, 'vmlinux': 3}, CRC equal 4\n")
-        assertThat(text).endsWith("GATE GREEN\n")
-        val rec = File(dir, "lumen_hdr.ko.gate.json").readText()
-        assertThat(rec).startsWith("{\n \"ko\": \"${good.path}\",\n \"checks\": [\n  {\n   \"check\": \"vermagic equals stock ref.ko\",")
-        assertThat(rec).contains("   \"detail\": [\n    \"depends=mik\"\n   ]")
-        assertThat(rec).endsWith("\n ],\n \"ok\": true\n}")
-        // a CRC that differs and a dependency on a module not given turn it RED
-        val badKo = File(dir, "bad.ko").apply { writeBytes(mine(0x99, "depends=mik,other")) }
-        val o2 = ByteArrayOutputStream()
-        assertThat(KoGate.verify(badKo.path, image.path, ref.path, listOf(mik.path), PrintStream(o2, true))).isEqualTo(1)
-        val t2 = o2.toString(Charsets.UTF_8)
-        assertThat(t2).contains(Py.left("every CRC equals stock", 50) + " FAIL ['kfree']")
-        assertThat(t2).contains(Py.left("depends only on given stock modules", 50) + " FAIL ['depends=mik,other']")
-        assertThat(t2).endsWith("GATE RED\n")
-        // Module.symvers: the kernel's rows, then the module's exports
-        val (sv, n, v) = LumenHdr.symvers(image, listOf(mik))
-        assertThat(sv).isEqualTo("0x00000022\tmodule_layout\tvmlinux\tEXPORT_SYMBOL\t\n0x00000011\tprintk\tvmlinux\tEXPORT_SYMBOL\t\n" +
-            "0x00000033\tkfree\tvmlinux\tEXPORT_SYMBOL_GPL\t\n0x00000044\tKDrv_Read\tmik\tEXPORT_SYMBOL\t\n")
-        assertThat(n to v).isEqualTo(4 to 3)
     }
 }

@@ -7,13 +7,11 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 
 /**
- * kt lumen-hdr: the build and gate tools of the Lumen HDR kernel module (vendors/<vendor>/modules/lumen-hdr-mt9681/kernel,
+ * kt lumen-hdr: what the build of the Lumen HDR kernel module needs beside its source (vendors/<vendor>/modules/lumen-hdr-mt9681/kernel,
  * its README "Build" and "Tests"; the module source stays GPL-2.0, these tools make and
  * check what belongs to it).
  *
  *   kt lumen-hdr tables [OUT]                     lumen_hdr_tables.h: ST 2084 (PQ) EOTF and gamma 2.2 (public formulas)
- *   kt lumen-hdr symvers IMAGE OUT [MOD.ko...]    Module.symvers for a stock kernel: its ksymtab CRCs + the __crc_* of MOD
- *   kt lumen-hdr verify-ko KO IMAGE REF_KO MOD.ko...   the offline load gate (KO.gate.json; exit 1 when RED)
  *
  * GPL-2.0 like the module: these files are the scripts that control the module's build, so they are published with
  * its source and need nothing else of tools/kt. Without the tree's launcher:
@@ -27,11 +25,11 @@ fun main(args: Array<String>) {
 }
 
 object LumenHdr {
-    const val USAGE = "usage: kt lumen-hdr (tables [OUT] | symvers IMAGE OUT [MOD.ko...] | verify-ko KO IMAGE REF_KO MOD.ko...)"
+    const val USAGE = "usage: kt lumen-hdr tables [OUT]"
 
     private class Usage(message: String) : Exception(message)
 
-    /** One command; exit 0 done, 1 a RED result or an error, 2 a usage error. */
+    /** One command; exit 0 done, 1 an error, 2 a usage error. */
     fun run(args: List<String>, out: PrintStream, err: PrintStream): Int = try {
         command(args, out)
     } catch (e: Usage) {
@@ -56,17 +54,6 @@ object LumenHdr {
                 if (a.size > 1) throw Usage("tables takes one file")
                 File(a.firstOrNull() ?: "lumen_hdr_tables.h").writeText(tables())
                 0
-            }
-            "symvers" -> {
-                if (a.size < 2) throw Usage("symvers needs IMAGE and OUT")
-                val (text, n, vm) = symvers(File(a[0]), a.drop(2).map { File(it) })
-                File(a[1]).writeText(text)
-                out.println("symvers rows $n vmlinux $vm")
-                0
-            }
-            "verify-ko" -> {
-                if (a.size < 3) throw Usage("verify-ko needs KO, IMAGE, REF_KO and the stock modules")
-                KoGate.verify(a[0], a[1], a[2], a.drop(3), out)
             }
             else -> throw Usage("unknown lumen-hdr command ${args.firstOrNull() ?: "(none)"}")
         }
@@ -102,30 +89,6 @@ object LumenHdr {
         for (i in 0 until 1024 step 8) s.append("\t" + g.subList(i, minOf(i + 8, 1024)).joinToString(", ") + ",\n")
         s.append("};\n\n#endif\n")
         return s.toString()
-    }
-
-    /** Module.symvers text, its row count and the vmlinux row count. */
-    fun symvers(image: File, kos: List<File>): Triple<String, Int, Int> {
-        val t = Kabi.table(Kabi.kernelBytes(image))
-        val s = StringBuilder()
-        var n = 0
-        for (r in t.rows) {
-            s.append("0x%08x\t%s\t%s\t%s\t%s\n".format(r.crc, r.name, "vmlinux", if (r.gpl) "EXPORT_SYMBOL_GPL" else "EXPORT_SYMBOL", r.ns))
-            n++
-        }
-        for (ko in kos) {
-            val mod = ko.name.dropLast(3)
-            val syms = Elf.read(ko).symbols
-            val crc = LinkedHashMap<String, Long>()
-            for (x in syms) if (x.name.startsWith("__crc_")) crc[x.name.substring(6)] = x.value
-            for (x in syms) {
-                if (x.name.startsWith("__ksymtab_") && x.name.substring(10) in crc) {
-                    s.append("0x%08x\t%s\t%s\t%s\t%s\n".format(crc[x.name.substring(10)], x.name.substring(10), mod, "EXPORT_SYMBOL", ""))
-                    n++
-                }
-            }
-        }
-        return Triple(s.toString(), n, t.rows.size)
     }
 }
 

@@ -38,7 +38,7 @@ import org.lumen.kt.video.VideoPlane
  *   kt key-layouts VENDOR LABELS OUT [MAP]   the key layouts of a stock vendor with the keys that Android knows
  *   kt stub-ids APK...   the numbers of the resources that our overlays name, against the apps of a new Android base
  *   kt lineage-overlay APK   the texts of LineageOS with our name in them, out of a new Android base
- *   kt lumen-hdr (tables | symvers | verify-ko) ...   the build and the checks of the Lumen HDR kernel module
+ *   kt lumen-hdr tables [OUT]   the tables that the Lumen HDR kernel module is built with
  *
  * The tree is --root, else -Dlumen.root (the launcher's own checkout), else the current folder. Exit 0 = done,
  * 1 = the command's own red result or an error, 2 = a usage error.
