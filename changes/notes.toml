@@ -98,6 +98,40 @@ ru = "На странице трапеции появился переключа
 short = ["Auto keystone after moving.", "Автокоррекция трапеции после перемещения."]
 
 [[note]]
+id = "auto-mode-switch"
+day = "2026-12-26"
+for = "z9x hb rs20 t10"
+from = "stock-rows-1226.md"
+en = "The picture settings have Auto mode switch, as in the system of XGIMI: the projector goes to IMAX Enhanced, HDR Vivid or Filmmaker by itself when a film has it. The row is there while one of these modes is on the screen."
+ru = "В настройках изображения появилась «Автосмена режима», как в системе XGIMI: проектор сам включает IMAX Enhanced, HDR Vivid или Filmmaker, если фильм в этом формате. Строка видна, когда на экране один из этих режимов."
+short = ["Auto mode switch for IMAX Enhanced, HDR Vivid and Filmmaker.", "Автосмена режима для IMAX Enhanced, HDR Vivid и Filmmaker."]
+
+[[note]]
+id = "dolby-vision-screen"
+day = "2026-12-26"
+for = "g0067 g0077 g0078 g0088 g0089 t10"
+from = "stock-rows-1226.md"
+en = "While Dolby Vision plays, the picture settings have the size and the gain of your screen for it, as in the system of XGIMI."
+ru = "Пока идёт Dolby Vision, в настройках изображения можно указать размер и коэффициент усиления экрана, как в системе XGIMI."
+short = ["Screen size and gain for Dolby Vision.", "Размер и усиление экрана для Dolby Vision."]
+
+[[note]]
+id = "t10-dynamic-black"
+day = "2026-12-26"
+for = "t10"
+from = "stock-rows-1226.md"
+en = "The dynamic black has its three levels, and you can tune them."
+ru = "У динамического чёрного появились три уровня и их точная настройка."
+
+[[note]]
+id = "style-filter"
+day = "2026-12-26"
+for = "z9x rs20 t10"
+from = "stock-rows-1226.md"
+en = "A style filter that was set in the system of XGIMI has a row in the picture settings now, where you can take it away."
+ru = "Если в системе XGIMI был включён фильтр стиля, в настройках изображения теперь есть строка, где его можно убрать."
+
+[[note]]
 id = "first-start-net"
 day = "2026-12-26"
 for = "x50 titan rs30 rs20 t10 z9x"
