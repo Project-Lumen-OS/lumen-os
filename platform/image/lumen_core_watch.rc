@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen Core watchdog (platform/image; install as /system/etc/init/lumen_core_watch.rc, script
-# /system/etc/lumen/lumen_core_watch.sh 0755; host test platform/image/test/core_watch_test.sh). In every image that
+# /system/etc/lumen/lumen_core_watch.sh 0755; test CoreWatchTest in platform/image/test). In every image that
 # carries Lumen Store: the Store offers a Lumen Core update only where this script is (apps/store CoreUpdate).
 #
 # After every boot: when the running Lumen Core is a Store update, it must report healthy in time and not keep crashing,

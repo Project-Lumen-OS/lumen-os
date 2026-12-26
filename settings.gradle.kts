@@ -95,6 +95,14 @@ for ((name, folder) in listOf("kt" to "tools/kt", "models" to "tools/models", "g
         project(":$name").projectDir = file(folder)
     }
 
+// The tests of the scripts that run on a projector lie beside them, and so do their projects: platform/image is :platform-image, vendors/xgimi/image :xgimi-image.
+val images = (listOf("platform", "release/ota") + (moduleRoots + "vendors").flatMap { base -> file(base).listFiles()?.map { "$base/${it.name}" }?.sorted() ?: emptyList() })
+    .associate { "${it.substringAfterLast('/')}-image" to "$it/image/test" }
+for ((name, place) in images) if (file("$place/build.gradle.kts").isFile) {
+    include(":$name")
+    project(":$name").projectDir = file(place)
+}
+
 // the root project's own outputs (configuration cache and problem reports) next to the modules', not in build/
 gradle.rootProject {
     val out = providers.gradleProperty("lumen.out").orNull

@@ -285,7 +285,7 @@ loader; a kernel without a profile row loads nothing.
   has its answer is not served again. Core also sets a request without an answer again every 500 ms, the same with the
   same token (a Core from the Store on an older image), for 20 s at most. It asks for the loader's state only after
   its own start and after a request without an answer: every answer lists what is loaded, and nobody else asks the
-  loader. Test: `platform/image/test/kmod_init_test.py`. The other root helpers that answer requests (`lumen_nodes`,
+  loader. Test: `KernelModulesTest`. The other root helpers that answer requests (`lumen_nodes`,
   `lumen_edid`, `lumen_hdmirx`, `lumen_report`) have the same mark, and `./gradlew :image-plan:modelRules` asks the init files
   of every image for it.
 - SELinux: the images run permissive and the loader runs in `u:r:su:s0` like every Lumen root helper; it has no

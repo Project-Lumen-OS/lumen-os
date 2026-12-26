@@ -21,7 +21,7 @@ of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20), 
 
 | fault | on every adapter | beside it |
 |---|---|---|
-| a setting is lost after an update | `LegacyPrefsTest` and the suite `platform-image-migrate` for the names of older images, `FormerIdsTest` for the menu | `GamePrefsTest` (both gmpf adapters), `HidlEqualizerTest`, `Play6UpdateTest`, `Mt9681UpdateTest` |
+| a setting is lost after an update | `LegacyPrefsTest` and `MigrateTest` for the names of older images, `FormerIdsTest` for the menu | `GamePrefsTest` (both gmpf adapters), `HidlEqualizerTest`, `Play6UpdateTest`, `Mt9681UpdateTest` |
 | the vendor refuses a call, loses it or does half of it | `LiveMenu.aWriteThatTheVendorDoesNotTakeIsNotDone` | `HidlCornersTest`, `AidlZoomTest`, `Play6CornersTest`, `GeometryOwedTest`: what was opened is closed, later if not now |
 | card, menu and hardware say different things | `LiveMenu.thePictureModeHasOneName`, `LiveMenu.anOpenMenuFollowsTheVendor` | `EyeRowTest`, `PictureTrace` |
 | the source changes while something is open | `LiveMenu.anOpenMenuFollowsTheVendor`, `LiveMenu.aChoiceForAnotherInputIsNotDoneOnThisOne`, `GameSessionTest` | `RelinkSession` (gmpf and MT9681; the Play 6 has no relink) |
@@ -102,6 +102,24 @@ their own: `lumen.stubs("pairing", "pairing", sources, files…)` takes the stan
 
 A test that asks something of every model reads what `lumen.models()` makes: the finished menu of each and `recipes.tsv`, its recipes, from the
 program that makes the packages.
+
+## Scripts of a projector, and our C programs
+
+A script that init starts on a projector stays a script. Its tests are JUnit 5 in Kotlin, in the folder `test` beside it, which is a project of its own with the plugin `lumen.shell-test`:
+`platform/image/test` is `:platform-image`, `vendors/xgimi/image/test` is `:xgimi-image`. Its build script names the files that the tests open.
+
+`:shell-testkit` (`tools/shell-testkit`) gives them a `Projector`: a folder as its root with the files that the test writes, the properties, and a function of the test for each program that a
+computer does not have or must not run, such as `insmod`, `mount` or `pm`. It has every call in its order. Time stands still but for the sleeps of the script, which take none. A script that goes on for ever
+sleeps until the test lets time go by. `Rc` reads an .rc file and `Init` does what it says, so a test can ask what a projector does at a start, or whether a request is lost that comes while its service
+ends. The scripts run with `mksh`, the shell of Android, if this computer has it, and else with `sh`.
+
+```sh
+./gradlew :platform-image:check        # the tests of one folder
+./gradlew plantedFaults                # breaks the scripts and the C programs on purpose, and asks whether their tests see it
+./gradlew plantedFaults -Ponly=lumen_kmod
+```
+
+`tools/shell-testkit/faults.txt` has the planted faults, each with the text that goes and the one that comes in its place. A rule that must not get lost has its fault there.
 
 ## Tests that are scripts
 

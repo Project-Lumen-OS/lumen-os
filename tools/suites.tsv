@@ -62,15 +62,6 @@ modules-lumen-hdr-mt9681-kernel-client-mutate	mutants	program:cc,tool:kt	platfor
 modules-lumen-hdr-mt9681-kernel-frames	test	program:cc,env:LH_CLIP,env:LH_INI,env:LH_PY,tool:kt	tools/kt/kt	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
 modules-lumen-hdr-mt9681-kernel-host	test	program:cc,tool:kt	tools/kt/kt	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh
 nogms-ota	test	-	@models,@release,image-plan/policy	release/ota/test/nogms_ota.py
-platform-image-core-watch	test	-	-	platform/image/test/core_watch_test.sh
-platform-image-core-watch-mutate	mutants	-	-	platform/image/test/core_watch_mutate.sh
-platform-image-kmod-init	test	-	-	platform/image/test/kmod_init_test.py
-platform-image-kmod-loader	test	-	vendors/xgimi/image	platform/image/test/kmod_loader_test.sh
-platform-image-kmod-loader-mutate	mutants	-	vendors/xgimi/image	platform/image/test/kmod_loader_mutate.sh
-platform-image-migrate	test	-	devices/_image,devices/g0082/image/first_boot.rc,release/ota/image	platform/image/test/migrate_test.sh
-platform-image-nodes	test	program:zip	apps/core/lumen-core	platform/image/test/nodes_test.sh
-platform-image-nodes-mutate	mutants	program:zip	apps/core/lumen-core	platform/image/test/nodes_mutate.sh
-platform-image-vendor-display-size	test	-	apps/core/*/image,devices,image-plan/layer/plans,release/ota/image,vendors/*/apps/*/image,vendors/*/hal/*/image,vendors/*/image	platform/image/test/vendor_display_size_test.sh
 platform-kernel-lumen-port	test	program:cc	-	platform/kernel/lumen_port/test/run.sh
 platform-kernel-lumen-port-mutate	mutants	program:cc	-	platform/kernel/lumen_port/test/mutate.sh
 release-blobs	test	-	-	release/ota/test/blobs.sh

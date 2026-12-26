@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen kernel module loader (/system/etc/lumen/lumen_kmod.sh 0755, started by lumen_kmod.rc as a root oneshot; host
-# test platform/image/test/kmod_loader_test.sh). The root half of Lumen Core's capability "kmod" (lumen-core
+# Lumen kernel module loader (/system/etc/lumen/lumen_kmod.sh 0755, started by lumen_kmod.rc as a root oneshot; test
+# KernelModulesTest in platform/image/test). The root half of Lumen Core's capability "kmod" (lumen-core
 # KernelModules, docs/architecture/LUMEN_CORE_API.md): only Core asks, only after the boot completed. Core checks a
 # Store module's kernel modules first (the module key, the running kernel's row in kprofiles.tsv, sha256, vermagic and
 # the module_layout CRC against a stock vendor module, imports only of the kernel and the Lumen port hub), writes the

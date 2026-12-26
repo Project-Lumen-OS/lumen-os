@@ -1,0 +1,506 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# What is broken on purpose, to ask whether the tests of the scripts and of the C programs see it: ./gradlew plantedFaults (Faults.kt). One fault after the other is planted
+# in a copy, and the test classes that open the file run until one of them is red. -Ponly=WORDS plants those whose file and words have them.
+#   == FILE        the faults below are in this file
+#   some words     what is wrong now
+#   -TEXT          the text that goes. It stands in the file once, and may begin and end in the middle of a line
+#   +TEXT          what comes in its place, nothing without such a line
+
+== platform/image/lumen_core_watch.sh
+
+# which Core is watched
+
+only one core name
+-s/^package:\(org\.lumen\.\([a-z0-9]*\.\)\{0,1\}projector\)$/\1/p
++s/^package:\(org\.lumen\.projector\)$/\1/p
+
+look alikes watched
+-s/^package:\(org\.lumen\.\([a-z0-9]*\.\)\{0,1\}projector\)$/\1/p
++s/^package:\(org\.lumen\..*projector.*\)$/\1/p
+
+image core watched
+-    package:/data/*) ;;
+-    *) return 0 ;;
++    *) ;;
+
+# the health deadline
+
+later deadline
+-HEALTH_S=180
++HEALTH_S=200
+
+no deadline
+-    if [ "$healthy" = 0 ] && [ "$t" -ge "$HEALTH_S" ]; then rollback "$pkg" "$vc" no-health; return 0; fi
++:
+
+any health
+-[ "$(getprop sys.lumen.core.health)" = "$pkg $vc" ] && healthy=1
++healthy=1
+
+# the crash loop
+
+no crash loop
+-    if [ "$starts" -gt $((MAX_RESTARTS + 1)) ]; then rollback "$pkg" "$vc" crash-loop; return 0; fi
++:
+
+crash limit off by one
+-if [ "$starts" -gt $((MAX_RESTARTS + 1)) ]
++if [ "$starts" -gt "$MAX_RESTARTS" ]
+
+empty pid counts
+-    if [ -n "$pid" ] && [ "$pid" != "$last" ]; then
++    if [ "$pid" != "$last" ]; then
+
+# the boot loop and the confirmation
+
+no boot loop
+-    if [ "$n" -gt "$MAX_BOOTS" ]; then rollback "$pkg" "$vc" boot-loop; return 0; fi
++:
+
+boot limit off by one
+-if [ "$n" -gt "$MAX_BOOTS" ]
++if [ "$n" -ge "$MAX_BOOTS" ]
+
+other trial counts
+-    case "$trial" in "$pkg $vc "*) n=${trial##* } ;; esac
++    n=${trial##* }
+
+confirmed counted
+-  if [ "$(getprop persist.lumen.core.good)" != "$pkg $vc" ]; then
++  if true; then
+
+not confirmed
+-  setprop persist.lumen.core.good "$pkg $vc"
++:
+
+short window
+-  while [ "$t" -le "$WINDOW_S" ]; do
++  while [ "$t" -le 10 ]; do
+
+# the rollback
+
+bare uninstall
+-  out=$(pm uninstall-system-updates "$1" 2>&1)
++  out=$(pm uninstall-system-updates 2>&1)
+
+failure unseen
+-    *Success*) ;;
++    *) ;;
+
+core not restarted
+-  content query --uri content://org.lumen.core/info > /dev/null 2>&1
++:
+
+no restart
+-    setprop sys.powerctl reboot,lumen-core-rescue
++:
+
+restart every time
+-*) again=1 ;;
++*) again=0 ;;
+
+never restart
+-*) again=0 ;; esac
++*) again=1 ;; esac
+
+restart unlogged
+-    log "restart after the rollback of $1 $2"
++:
+
+look alike refused
+-in *" $2 "*) again=1
++in *"$2"*) again=1
+
+no refused
+-  setprop persist.lumen.core.refused "$(refused_with "$2")"
++:
+
+refused dupes
+-    case "$seen" in *" $v "*) continue ;; esac
++:
+
+refused words
+-    case "$v" in ''|*[!0-9]*) continue ;; esac
++:
+
+refused unbounded
+-  echo $seen | tr ' ' '\n' | tail -n "$KEEP_REFUSED"
++  echo $seen | tr ' ' '\n' | tail -n 99
+
+no reason
+-  setprop persist.lumen.core.rollback "$1 $2 $3"
++:
+
+no log trim
+-  if [ "$(wc -l < "$LOG")" -gt "$KEEP_LOG" ]; then
++  if false; then
+
+trial kept
+-  setprop persist.lumen.core.trial ""
+-  setprop sys.lumen.core.watch "image"
++  setprop sys.lumen.core.watch "image"
+
+== platform/image/lumen_kmod.sh
+
+# who may ask
+
+any package
+-case "$1" in org.lumen.projector|org.lumen.*.projector) ;; *) continue ;; esac
++case "$1" in *) ;; esac
+
+any signer
+-case "$5" in platform|platform:*) ;; *) continue ;; esac
++case "$5" in *) ;; esac
+
+any owner
+-[ "$(stat -c %u "$d/req" 2>/dev/null)" = "$2" ] || continue
++:
+
+any token
+-[ "$(sed -n 1p "$d/req")" = "req $req" ] || continue
++:
+
+any line
+-      *) return 1 ;;
+-    esac
+-  done < "$CDIR/req"
++      *) ;;
++    esac
++  done < "$CDIR/req"
+
+# refusals before the insmod
+
+modules disabled ignored
+-[ "$(cat "$R/proc/sys/kernel/modules_disabled" 2>/dev/null)" = 0 ] || { answer refused modules_disabled; return; }
++:
+
+no profile loads
+-[ -n "$KPROF" ] || { answer refused no_profile; return; }
++:
+
+other profile loads
+-[ "$KPROF" = "$RPROF" ] || { answer refused profile; return; }
++:
+
+disabled loads
+-[ "$DISABLED" = 0 ] || { answer refused disabled; return; }
++:
+
+sha unchecked
+-[ "$got" = "$sha" ] || { unstage; answer refused sha; return; }
++:
+
+hub sha unchecked
+-hub_row "$KPROF" && [ "$HUB_SHA" = "$sha" ] || { unstage; answer refused hub; return; }
++hub_row "$KPROF" || { unstage; answer refused hub; return; }
+
+blocked loads
+-[ "$MODE" = auto ] && blocked "$sha" && { unstage; answer refused blocked; return; }
++:
+
+blocked always
+-[ "$MODE" = auto ] && blocked "$sha"
++blocked "$sha"
+
+no log loads
+-log_since | grep -q . || { unstage; answer refused kernel_log; return; }
++:
+
+taken loads
+-        rollback; unstage; answer refused taken; return
++        :
+
+# the transaction
+
+no rollback
+-  for m in $DONE; do
+-    s=$(state_sha "$m")
++  for m in ; do
++    s=$(state_sha "$m")
+
+log unwatched
+-BAD='Oops|BUG:|Unknown symbol|disagrees about version|CFI failure|Internal error'
++BAD='^never this line'
+
+cfi unwatched
+-BAD='Oops|BUG:|Unknown symbol|disagrees about version|CFI failure|Internal error'
++BAD='Oops|BUG:|Unknown symbol|disagrees about version|Internal error'
+
+no settle
+-  why=$(bad_word)
+-  if [ -n "$why" ]; then
+-    for m in $DONE; do
++  why=
++  if [ -n "$why" ]; then
++    for m in $DONE; do
+
+no pending
+-    jadd "pending $BOOT $name $sha"
++    :
+
+hub order reversed
+-    DONE="$name $DONE"
++    DONE="$DONE $name"
+
+update keeps old
+-      rmmod "$name" < /dev/null > /dev/null 2>&1
+-      if loaded "$name"; then
++      if loaded "$name"; then
+
+# the loop guard
+
+pending forgiven
+-grep -qE "^(ok|failed|crashed) $2 $3 $4( |\$)" "$JOURNAL" || jadd "crashed $2 $3 $4 load"
++:
+
+pstore ignored
+-grep -qF "[$3]" "$f" && jadd "crashed $2 $3 $4 oops"
++:
+
+pstore linked in
+-grep -qF "[$3]" "$f" && jadd "crashed $2 $3 $4 oops"
++grep -qF "$3" "$f" && jadd "crashed $2 $3 $4 oops"
+
+guard every run
+-  grep -qx "boot $BOOT" "$JOURNAL" && return 0
++  :
+
+three crashes
+-[ "$boots" -ge 2 ] && jadd "disabled $CORE"
++[ "$boots" -ge 3 ] && jadd "disabled $CORE"
+
+same core lifts
+-  if [ "$CORE" -gt "$d" ]; then
++  if [ "$CORE" -ge "$d" ]; then
+
+# unload, parameters, result, journal
+
+unload not ours
+-    [ -n "$s" ] || continue
+-    if loaded "$name"; then
++    if loaded "$name"; then
+
+unload busy ok
+-      loaded "$name" && { answer failed busy; return; }
++      :
+
+param any module
+-    [ -n "$(state_sha "$name")" ] && loaded "$name" || return 1
++    :
+
+param follows link
+-    [ -f "$p" ] && [ ! -L "$p" ] || return 1
++    :
+
+result created
+-  [ -n "$CDIR" ] && [ -f "$CDIR/result" ] && [ ! -L "$CDIR/result" ] || return 0
++  [ -n "$CDIR" ] || return 0
+
+trim drops mark
+-    [ -n "$m" ] && echo "$m"
++    :
+
+one request only
+-while valid_req "$req" && [ "$k" -lt 4 ]; do
++while valid_req "$req" && [ "$k" -lt 1 ]; do
+
+answered served again
+-case "$(getprop sys.lumen.kmod.done)" in "$req "*) exit 0 ;; esac
++:
+
+== platform/image/lumen_nodes.sh
+
+# the caller
+
+any package
+-    case "$1" in org.lumen.projector|org.lumen.*.projector) ;; *) continue ;; esac
++:
+
+two word names
+-    case "$1" in org.lumen.*.*.projector) continue ;; esac
++:
+
+any signer
+-    case "$5" in platform|platform:*) ;; *) continue ;; esac
++:
+
+any owner
+-    [ "$(stat -c %u "$d/req" 2>/dev/null)" = "$2" ] || continue
++:
+
+symlinked request
+-    [ -f "$d/req" ] && [ ! -L "$d/req" ] && [ ! -L "$d" ] || continue
++    [ -f "$d/req" ] || continue
+
+any token
+-    [ "$(sed -n 1p "$d/req")" = "req $req" ] || continue
++:
+
+answered served again
+-case "$(getprop sys.lumen.nodes.done)" in "$req "*) exit 0 ;; esac
++:
+
+long token
+-[ ${#1} -le 40 ]; }
++[ ${#1} -le 41 ]; }
+
+# the declared list
+
+no list
+-  if ! declared; then
++  if false; then
+
+nodes undeclared
+-  is_declared node "$1" || { why=undeclared; return 1; }
++:
+
+props undeclared
+-  is_declared prop "$1" || { why=undeclared; return 1; }
++:
+
+star crosses slash
+-seg='[^\/]*'
++seg='.*'
+
+star crosses dot
+-seg='[^.]*'
++seg='.*'
+
+prefix match
+-    printf '%s\n' "$2" | grep -qx -- "$rx" && return 0
++    printf '%s\n' "$2" | grep -q -- "^$rx" && return 0
+
+any pattern
+-    case "$dpat" in ''|*[!A-Za-z0-9_./*:-]*) continue ;; esac
++:
+
+# the image's fence
+
+fence roots
+-  case "$1" in /sys/*|/proc/sys/*) ;; *) return 1 ;; esac
++:
+
+fence dotdot
+-  case "$1" in *..*|*//*) return 1 ;; esac
++:
+
+fence storage
+-    */block/*|*/mmc*|*/mtd*|*/nvme*|*/sd[a-z]*|*/ufs*|*/scsi*|*/usb_storage*|*/i2c*|*/spi*|*/firmware*|*/debug*) return 1 ;;
+
+fence dlp
+-    *dlp*|*factory*|*calib*|*efuse*|*/otp*|*flash*) return 1 ;;
+
+fence power
+-    */power/state|*/power/disk|*/power/wake_lock*|*/new_device|*/delete_device|*/bind|*/unbind|*/uevent|*/remove|*/rescan) return 1 ;;
+
+fence kernel
+-    */driver_override|*/modules_disabled|*/core_pattern|*/sysrq*|*/kexec*|*reboot*|*usermodehelper*|*panic*|*/modprobe) return 1 ;;
+
+no real path
+-  fenced_node "$real" || { why=fence; return 1; }
++:
+
+any property
+-  case "$1" in persist.lumen.?*|sys.lumen.?*|vendor.lumen.?*) ;; *) why=fence; return 1 ;; esac
++:
+
+property chars
+-  case "$1" in *[!a-z0-9_.]*|*..*|*.) why=fence; return 1 ;; esac
++:
+
+watchdog props
+-  case "$1" in persist.lumen.core.*|sys.lumen.core.*) why=fence; return 1 ;; esac
++:
+
+# values and lines
+
+long property
+-MAX_PROP_VALUE=91
++MAX_PROP_VALUE=92
+
+long value
+-MAX_VALUE=256
++MAX_VALUE=257
+
+more lines
+-MAX_LINES=32
++MAX_LINES=33
+
+unprintable
+-    printable "$value" && [ -n "$value" ]
++    [ -n "$value" ]
+
+missing node
+-  [ -f "$R$1" ] && [ -w "$R$1" ] || { why=missing; return 1; }
++:
+
+short line
+-    [ "$rest" != "$l" ] && [ "$value" != "$rest" ] || { why=line; bad=1; break; }
++:
+
+any verb
+-      *) why=verb; bad=1; break ;;
++      *) ;;
+
+# all or nothing, the answer, the journal
+
+half done
+-  if [ "$bad" = 1 ]; then
++  if [ "$bad" = 2 ]; then
+
+failure unseen
+-      prop) setprop "$name" "$value" || { setprop sys.lumen.nodes.done "$req failed $n"; log "$req failed $n $name"; return; } ;;
++      prop) setprop "$name" "$value" ;;
+
+no second request
+-  [ "$next" = "$req" ] && break
++  break
+
+journal unbounded
+-KEEP_LOG=200
++KEEP_LOG=300
+
+list left
+-rm -f "$TMPD/declared.tsv"
++:
+
+== platform/image/vendor_display_size.rc
+
+the size of the vendor is not read
+-    setprop ro.lumen.vendor.display_size ${vendor.display-size}
+
+it is read after the file of the base has set its own
+-on init
+-    setprop
++on late-fs
++    setprop
+
+it is put back before the file of the base
+-on post-fs && 
++on early-fs && 
+
+it is put back at the same time, and init reads the system before the product
+-on post-fs && 
++on fs && 
+
+it is put back too late
+-on post-fs && 
++on boot && 
+
+it is put back only for one value
+-display_size=*
++display_size=1
+
+another value than that of the vendor
+-${ro.lumen.vendor.display_size}
++1920x1080
+
+== image-plan/layer/plans/kd11cn.tsv
+
+the model does not have the file
+-	etc/init/vendor_display_size.rc	
++	etc/init/vendor_display_size.txt	
+
+init does not read its place
+-	etc/init/vendor_display_size.rc	
++	etc/lumen/vendor_display_size.rc	

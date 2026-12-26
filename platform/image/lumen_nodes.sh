@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen root node helper (platform/image; install as /system/etc/lumen/lumen_nodes.sh 0755, started by
-# /system/etc/init/lumen_nodes.rc; host test platform/image/test/nodes_test.sh, mutants nodes_mutate.sh).
+# /system/etc/init/lumen_nodes.rc; test NodesTest in platform/image/test).
 #
 # New features ship as an update of Lumen Core and as modules of the Store, so the image keeps
 # GENERIC root verbs a future Core can use without a new image (the kernel module loader lumen_kmod is the other one):

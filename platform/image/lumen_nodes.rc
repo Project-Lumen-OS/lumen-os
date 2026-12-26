@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen root node helper (platform/image; install as /system/etc/init/lumen_nodes.rc, script
-# /system/etc/lumen/lumen_nodes.sh 0755; host test platform/image/test/nodes_test.sh). In every image.
+# /system/etc/lumen/lumen_nodes.sh 0755; test NodesTest in platform/image/test). In every image.
 #
 # A generic root verb for features that ship as a Lumen Core update from the Store: Lumen Core
 # writes files/lumen_nodes/req in its own data folder and sets sys.lumen.nodes.req to its token; this root oneshot

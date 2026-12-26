@@ -1,7 +1,7 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen Core watchdog (platform/image; install as /system/etc/lumen/lumen_core_watch.sh 0755, started by
-# /system/etc/init/lumen_core_watch.rc; host test platform/image/test/core_watch_test.sh, mutants core_watch_mutate.sh).
+# /system/etc/init/lumen_core_watch.rc; test CoreWatchTest in platform/image/test).
 #
 # Lumen Core updates through the Lumen Store with an automatic rollback. The Store stages a Core
 # update (a persistent system app: Android takes it only as a staged install, applied at the next restart). After every

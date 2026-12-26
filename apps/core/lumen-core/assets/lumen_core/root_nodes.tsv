@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # What Lumen Core may ask the image's root node helper for (platform/image/lumen_nodes.sh, its host test
-# platform/image/test/nodes_test.sh checks this list): one row per kernel node or Lumen property, KIND<TAB>PATTERN,
+# NodesTest in platform/image/test checks this list): one row per kernel node or Lumen property, KIND<TAB>PATTERN,
 #   node	/sys/...  or  /proc/sys/...      a value written into the node
 #   prop	persist.lumen.* | sys.lumen.* | vendor.lumen.*      a property set
 # where * stands for one path segment (one property word). The list ships signed inside the Core APK, so a Store update

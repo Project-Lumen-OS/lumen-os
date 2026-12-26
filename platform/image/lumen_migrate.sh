@@ -24,7 +24,7 @@
 # again is a new build id: it runs again). Writes only these names and that one property; no HAL call.
 # Log: logcat tag lumen_migrate, one line per moved name.
 
-R=${LUMEN_ROOT:-}      # empty on the projector; platform/image/test/migrate_test.sh points it at a temp dir
+R=${LUMEN_ROOT:-}      # empty on the projector; the test MigrateTest points it at a folder
 TABLE=${LUMEN_LEGACY:-$R/system/etc/lumen/legacy_names.tsv}
 TAG=lumen_migrate
 

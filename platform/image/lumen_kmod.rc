@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen kernel module loader (platform/image; install as /system/etc/init/lumen_kmod.rc, script
 # /system/etc/lumen/lumen_kmod.sh 0755, the kernel profiles /system/etc/lumen/kprofiles.tsv of the vendor layer;
-# host test platform/image/test/kmod_loader_test.sh). Shipped in every image whose vendor layer has the profiles of its
+# test KernelModulesTest in platform/image/test). Shipped in every image whose vendor layer has the profiles of its
 # stock kernels; a kernel without a row loads nothing.
 #
 # Lumen Core's capability "kmod" (lumen-core KernelModules, the only client) checks a Store module's kernel modules,
