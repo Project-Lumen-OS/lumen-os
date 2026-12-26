@@ -6,8 +6,10 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.function.BiFunction
+import org.lumen.models.Model
 import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
+import org.lumen.models.TrialVersion
 import org.lumen.release.Certificates
 import org.lumen.release.REPOSITORY
 import org.lumen.release.Refused
@@ -17,6 +19,7 @@ import org.lumen.release.Waits
 import org.lumen.release.Wave
 import org.lumen.release.catalogue.LiveLists
 import org.lumen.release.need
+import org.lumen.release.ota.OwnUpdates
 import org.lumen.sign.QuestionKind
 
 /** The properties that somebody has given to a task, `name=value`. */
@@ -74,6 +77,12 @@ internal class Release(private val root: Path, private val given: Given, private
     private fun handover(work: Path): Path = (given["handover"] ?: env["LUMEN_HANDOVER"]?.takeIf { it.isNotBlank() })?.let(root::resolve) ?: work.resolve("handover")
 
     private fun works(work: Path, hub: GitHub) = Works(root, models, wave, certificates, hub, Signatures(handover(work), certificates))
+    private fun own(work: Path) = OwnUpdates(root, models, certificates, Signatures(handover(work), certificates), say)
+    /** A trial tries the version that comes next, or the projector would pass over the ones between them. A version that was taken back keeps its number. */
+    private fun follows(model: Model, next: ReleaseVersion) {
+        val last = hub().let { github -> tags.line(model, github.tags() + github.releases().filter { !it.draft }.map { it.tag }) }.firstOrNull()?.version
+        need(WaveCheck.follows(last, next)) { "$next does not follow ${last ?: "nothing"}, the newest version of ${model.id} on GitHub" }
+    }
     private fun queue(work: Path, hub: GitHub = hub()) = Queue(wave, { ReleaseFacts.of(models[it.model], it.next, wave) }, work, works(work, hub), say)
     private fun order(images: Path?, publish: Boolean) = Queue.Order(images, publish, given["until"]?.let(Step::of) ?: Step.entries.last(), ((given["freeGib"]?.toDoubleOrNull() ?: 15.0) * (1L shl 30)).toLong())
     /** Such a step only shows what it would do, until somebody types the tag of the release once more. */
@@ -108,6 +117,17 @@ internal class Release(private val root: Path, private val given: Given, private
             val place = Files.createDirectories(root.resolve(work))
             works(place, hub()).stable(facts, place, really, say)
             shown(facts, really)
+        }
+        "trialUpdate" -> given.need("model", "image", "work").let { (model, image, work) -> own(root.resolve(work)).trial(models[model], root.resolve(image), root.resolve(work), ::follows) }
+        "wayBack" -> given.need("model", "imageVersion", "work").let { (model, over, work) ->
+            val trial = TrialVersion.read(over) ?: throw Refused("-PimageVersion names the trial that the projector has now, such as 1.0.12-beta3-trial1, not $over")
+            val place = root.resolve(work)
+            val facts = ReleaseFacts.trial(models[model], trial)
+            val from = given["from"]?.let(root::resolve) ?: place.resolve("before").also { folder ->
+                // It is asked for again after each signature, and an image has a gigabyte.
+                if (try { OwnUpdates.published(folder, certificates.of(facts)); false } catch (_: Refused) { true }) offeredBuild(facts, hub(), certificates.of(facts), folder, say)
+            }
+            own(place).back(models[model], trial, from, place)
         }
         "releaseWithdraw" -> given.need("model", "imageVersion", "before").let { (model, version, before) ->
             val facts = facts(model, version)

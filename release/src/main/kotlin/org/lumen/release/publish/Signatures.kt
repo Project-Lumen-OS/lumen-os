@@ -12,6 +12,7 @@ import org.lumen.release.ReleaseFacts
 import org.lumen.release.SUMS
 import org.lumen.release.Waits
 import org.lumen.release.need
+import org.lumen.release.ota.OwnUpdates
 import org.lumen.release.sha256
 import org.lumen.sign.Handover
 import org.lumen.sign.QuestionKind
@@ -24,7 +25,7 @@ class Unsigned(folder: String) : Waits("the signature: $folder")
  * answer this ends with [Unsigned], and the same call goes on later. With one it holds each signature to the public certificate that has to fit, and to those of all other
  * models, which have to refuse it.
  */
-class Signatures(private val place: Path, private val certificates: Certificates) {
+class Signatures(private val place: Path, private val certificates: Certificates) : OwnUpdates.Sign {
     /** Puts the signature of each of [names] beside it in [source]. Nothing is written there before all of them are right. */
     fun sign(kind: QuestionKind, model: String, version: String, own: Certificate, source: Path, names: List<String>) = answered(Files.createDirectories(place), kind, model, version, own.sha256, source, names) { answer ->
         val others = certificates.others(own)
@@ -39,7 +40,9 @@ class Signatures(private val place: Path, private val certificates: Certificates
     }
 
     /** The two digests of an update package in [folder]. */
-    fun digests(facts: ReleaseFacts, folder: Path) = sign(QuestionKind.DIGESTS, facts.model.id, "${facts.version}", certificates.of(facts), folder, listOf("payload.hash", "metadata.hash"))
+    override fun digests(facts: ReleaseFacts, folder: Path) = sign(QuestionKind.DIGESTS, facts.model.id, facts.name, certificates.of(facts), folder, listOf("payload.hash", "metadata.hash"))
+
+    override fun channel(facts: ReleaseFacts, folder: Path, name: String) = sign(QuestionKind.SUMS, facts.model.id, facts.name, certificates.of(facts), folder, listOf(name))
 
     /** The sums of a [kit] and its channel files. One that is not of this release is not asked for. */
     fun sums(facts: ReleaseFacts, kit: Path) {

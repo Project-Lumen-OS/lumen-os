@@ -5,6 +5,7 @@ import org.lumen.models.InstallFlow
 import org.lumen.models.Model
 import org.lumen.models.OtaEngine
 import org.lumen.models.ReleaseVersion
+import org.lumen.models.TrialVersion
 import org.lumen.models.VersionCode
 
 const val REPOSITORY = "Project-Lumen-OS/lumen-os"
@@ -18,8 +19,8 @@ fun publicAddress(tag: String, name: String, repository: String = REPOSITORY): S
  * What the release of a [version] of a [model] is called and what is in it. All of it follows from the files of the model. These names stand in addresses, in the lists of Lumen OS
  * Live and in every installed system, so a rule here never changes for what is out.
  */
-sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion) {
-    val tag: String = "${model.slugs.first()}-$version"
+sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion, /** What the image calls itself and the files are named after: the [version], or a trial of it. */ val name: String = "$version") {
+    val tag: String = "${model.slugs.first()}-$name"
     /** The name of the image among the files of the release. */
     abstract val image: String
     /** What is there beside the signed sums, the largest file last. */
@@ -28,7 +29,7 @@ sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion) {
     val assets: List<String> get() = listOf(SUMS, "$SUMS.sig") + files
     /** The public certificate that the signatures of the release are held to, by its name in the checkout. */
     val certificate: String get() = model.certificates.firstOrNull() ?: throw IllegalArgumentException("${model.id} has no certificate for its releases")
-    open val title: String get() = "Lumen OS $version \u00b7 ${model.label().replace("XGIMI ", "")}"
+    open val title: String get() = "Lumen OS $name \u00b7 ${model.label().replace("XGIMI ", "")}"
 
     /** One of Lumen OS Live alone: the image with the script that starts it. */
     class Live internal constructor(model: Model, version: ReleaseVersion) : ReleaseFacts(model, version) {
@@ -37,17 +38,18 @@ sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion) {
         override val title get() = "${super.title} \u00b7 Live"
     }
 
-    /** The image and the package of the update. Installed systems hear of it by the files of its [channels]. */
-    class Updates internal constructor(model: Model, version: ReleaseVersion) : ReleaseFacts(model, version) {
+    /** The image and the package of the update. Installed systems hear of it by the files of its [channels]. A [trial] of the version is no release: nothing of it goes out, see OwnUpdates. */
+    class Updates internal constructor(model: Model, version: ReleaseVersion, val trial: TrialVersion? = null) : ReleaseFacts(model, version, "${trial ?: version}") {
         /** What the model is called in its updates. */
         val wire = model.installerId
         /** Whether its updates are made by a table of its own, `[ota]`. The Z9X, which had updates before there was one, takes the [group] of its partitions from `[build]`. */
         val hasTable = model.table(Model.OTA).isNotEmpty()
         val group: String? = if (hasTable) null else model.need(Model.BUILD, "var.SUPER_GROUP").also { if (!Regex("[A-Za-z0-9_]+=[0-9]+").matches(it)) model.refuse(Model.BUILD, "var.SUPER_GROUP", "is NAME=SIZE, not $it") }
-        override val image = model.need(Model.CATALOG, "image").also { if (!it.endsWith(IMAGE) || "{version}" !in it) model.refuse(Model.CATALOG, "image", "is lumen-os-...{version}$IMAGE, not $it") }.replace("{version}", "$version")
-        val fullPackage = if (hasTable) "lumen-os-$wire-$version-nogms-full-ota.zip" else image.removeSuffix("-system.img") + "-full-ota.zip"
+        override val image = model.need(Model.CATALOG, "image").also { if (!it.endsWith(IMAGE) || "{version}" !in it) model.refuse(Model.CATALOG, "image", "is lumen-os-...{version}$IMAGE, not $it") }.replace("{version}", name)
+        val fullPackage = if (hasTable) "lumen-os-$wire-$name-nogms-full-ota.zip" else image.removeSuffix("-system.img") + "-full-ota.zip"
         val metadata = fullPackage.removeSuffix("-ota.zip") + "-payload_metadata.bin"
         override val files = listOf(metadata, fullPackage, image)
+        /** The number of the version, which its channels offer. The image of a trial has a lower one inside, so that the version itself is an update for it. */
         val code: Int = requireNotNull(VersionCode.ORDERED.inside(version)) { "$version has no version code" }
 
         private val beta = channel("beta_manifest")
@@ -73,6 +75,12 @@ sealed class ReleaseFacts(val model: Model, val version: ReleaseVersion) {
     }
 
     companion object {
+        /** A trial of a [model] whose installed systems update themselves. Only OwnUpdates asks for one, and no step of a release. */
+        fun trial(model: Model, trial: TrialVersion): Updates {
+            if (model.engine != OtaEngine.UPDATE_ENGINE || !model.hasImage) model.refuse(Model.DEVICE, "ota_engine", "is ${model.engine.word}, so a trial of ${model.id} is started by Lumen OS Live and is no update")
+            return Updates(model, trial.tries, trial)
+        }
+
         /** [wave] can give out a version of a model with updates as one of Lumen OS Live alone. */
         fun of(model: Model, version: ReleaseVersion, wave: Wave): ReleaseFacts {
             require(model.hasImage) { "${model.id} has no image, so there is nothing to release" }

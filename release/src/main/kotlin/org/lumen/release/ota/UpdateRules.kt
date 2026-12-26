@@ -7,6 +7,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeParseException
 import org.lumen.models.Model
 import org.lumen.models.ReleaseVersion
+import org.lumen.models.TrialVersion
 import org.lumen.models.VersionCode
 import org.lumen.models.words
 import org.lumen.release.REPOSITORY
@@ -15,7 +16,7 @@ import org.lumen.release.ReleaseFacts
 import org.lumen.release.need
 
 /** What an image with updates says about itself, after it was held to the rules of its model. [channel] is the one that it reads. */
-class UpdateImage(val file: Path, val content: Content, val version: ReleaseVersion, val code: Int, val build: String, val built: Long, val channel: String, val codecs: List<String>)
+class UpdateImage(val file: Path, val content: Content, val version: ReleaseVersion, /** [version], or the name of a trial of it. */ val name: String, val code: Int, val build: String, val built: Long, val channel: String, val codecs: List<String>)
 
 /**
  * How the updates of a model with update_engine are made. Nothing of it can be asked of a projector that is somewhere else: the group of partitions in super with its size, whether the vendor takes
@@ -52,7 +53,7 @@ class UpdateRules(private val root: Path, val facts: ReleaseFacts.Updates) {
     fun packageName(from: ReleaseVersion?): String = if (from == null) facts.fullPackage else facts.fullPackage.removeSuffix("-full$ZIP") + "-from-$from$ZIP"
 
     /** What the package says about itself in META-INF/com/android/metadata. The updater of a projector that is another one refuses it by these words. */
-    fun metadata(timestamp: Long): List<String> = listOf("ota-type=AB", "ota-required-cache=0", "pre-device=${facts.wire}", "post-timestamp=$timestamp", "post-build-incremental=lumen-${facts.version}", "lumen-edition=nogms") +
+    fun metadata(timestamp: Long): List<String> = listOf("ota-type=AB", "ota-required-cache=0", "pre-device=${facts.wire}", "post-timestamp=$timestamp", "post-build-incremental=lumen-${facts.name}", "lumen-edition=nogms") +
         if (facts.hasTable) listOf("lumen-device=${facts.wire}") else emptyList()
 
     /** Refuses a payload that does something else to the projector than an update of this model may do. */
@@ -78,28 +79,34 @@ class UpdateRules(private val root: Path, val facts: ReleaseFacts.Updates) {
         val address = "https://github.com/$REPOSITORY/releases/download/${facts.channelTag}/update-"
         val channel = said["ro.lumen.ota.manifest_url"].orEmpty().let { url -> if (url.startsWith(address) && url.endsWith(".json")) url.removePrefix(address).removeSuffix(".json") else { wrong += "ro.lumen.ota.manifest_url=$url, wanted $address<channel>.json"; "" } }
         if (channel.isNotEmpty() && channel !in model.channels) wrong += "the image reads the channel $channel, and the model has ${model.channels.joinToString(" ")}"
-        val version = said["ro.lumen.version"].orEmpty().let(ReleaseVersion::read)
-        val code = version?.let(VersionCode.ORDERED::inside)
-        if (code == null) wrong += "ro.lumen.version=${said["ro.lumen.version"]} is no version" else hold("ro.lumen.version_code", "$code")
+        val name = said["ro.lumen.version"].orEmpty()
+        // A release never has the image of a trial, and a trial none of a release.
+        val version = if (facts.trial == null) ReleaseVersion.read(name) else TrialVersion.read(name)?.tries
+        val code = version?.let { VersionCode.ORDERED.inside(name) }
+        if (code == null) wrong += "ro.lumen.version=$name is no version of a ${if (facts.trial == null) "release" else "trial"}" else hold("ro.lumen.version_code", "$code")
         val build = said["ro.lumen.build_id"].orEmpty()
         if (!Regex("[A-Za-z0-9._-]+").matches(build)) wrong += "no ro.lumen.build_id"
         val built = said["ro.build.date.utc"]?.toLongOrNull()
         if (built == null) wrong += "no ro.build.date.utc"
         need(wrong.isEmpty()) { "${file.fileName} takes no updates of ${model.id}:\n${wrong.joinToString("\n") { "  $it" }}" }
-        return UpdateImage(file, content, version!!, code!!, build, built!!, channel, codecs(tree, CODECS))
+        return UpdateImage(file, content, version!!, name, code!!, build, built!!, channel, codecs(tree, CODECS))
     }
 
     fun accept(image: FinishedImage): UpdateImage = accept(image.file, image.content, image.tree)
 
     /**
      * Whether the updates of [channel] may be offered now, or a refusal. The one for tests always may, every other only after somebody has taken a real update from one version to the next on this projector.
-     * The Z9X has had updates since before this rule.
+     * [field] says whether the projectors of users have done that, see [FieldUpdates]. A row that somebody has written down comes before it: with a failure he closes the channel, whatever others have done.
+     * The answer is what the channel is open for, null where nobody asks: the Z9X has had updates since before this rule.
      */
-    fun requireOpen(channel: String) {
-        if (!facts.hasTable || channel == model.need(Model.OTA, "stage_channel")) return
+    fun requireOpen(channel: String, field: (Model) -> String? = { null }): String? {
+        if (!facts.hasTable || channel == model.need(Model.OTA, "stage_channel")) return null
         val last = trials()[REAL_UPDATE]
-        need(last?.passed == true) { "the channel $channel is for everybody, and stays closed until $RESULTS of devices/${model.id} says that $REAL_UPDATE passed: ${last?.let { "it failed on ${it.build}" } ?: "nobody has written it down"}" }
+        need(last?.passed != false) { "${closed(channel)}: it failed on ${last!!.build}" }
+        return if (last != null) "$REAL_UPDATE of $RESULTS passed on ${last.build}" else field(model) ?: throw Refused("${closed(channel)}: nobody has written it down, and the statistics know no update over the air")
     }
+
+    private fun closed(channel: String) = "the channel $channel is for everybody, and stays closed until a projector of ${model.id} has taken a real update, $REAL_UPDATE in $RESULTS of devices/${model.id}"
 
     private class Trial(val passed: Boolean, val build: String)
 

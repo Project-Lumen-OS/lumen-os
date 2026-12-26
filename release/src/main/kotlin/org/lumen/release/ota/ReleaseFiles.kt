@@ -86,13 +86,8 @@ class ReleaseFiles internal constructor(private val root: Path, private val mode
         val rules = UpdateRules(root, updates(facts))
         val new = rules.accept(ask(facts, image, say))
         val own = certificates.of(facts)
-        val sums = from.resolve(SUMS)
-        need(own.signed(sums, from.resolve("$SUMS.sig"))) { "$sums is not signed with ${own.file}" }
-        val (wanted, name) = Files.readAllLines(sums).map { it.split("  ", limit = 2) }.singleOrNull { it.last().endsWith("-system.img") } ?: throw Refused("$sums names no image, or more than one")
-        val published = from.resolve(name)
-        val content = Content(Files.size(published), sha256(published).hex())
-        need(content.sha256 == wanted) { "$published is not the file of $SUMS" }
-        val old = rules.accept(published, content, read(published), published = true)
+        val published = OwnUpdates.published(from, own)
+        val old = rules.accept(published, Content(Files.size(published), sha256(published).hex()), read(published), published = true)
 
         val folder = out.resolve("from-${old.version}")
         val pack = UpdatePackage(rules, folder, programs(), say)

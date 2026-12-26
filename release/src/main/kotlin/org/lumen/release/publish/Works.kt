@@ -8,6 +8,7 @@ import org.lumen.release.Certificates
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.Wave
 import org.lumen.release.notes.Notes
+import org.lumen.release.ota.FieldUpdates
 import org.lumen.release.ota.FinishedPackage
 import org.lumen.release.ota.ReleaseFiles
 import org.lumen.release.ota.UpdateRules
@@ -15,7 +16,8 @@ import org.lumen.sign.QuestionKind
 
 /** What stands behind the steps of the queue: the parts of this project, for the checkout [root] and the real GitHub. */
 class Works(private val root: Path, private val models: Models, private val wave: Wave, private val certificates: Certificates, private val hub: GitHub, private val signatures: Signatures,
-    private val files: ReleaseFiles = ReleaseFiles(root, models, wave, certificates, hub::file), private val store: (String) -> List<String> = { StoreGate(root).lacks(it) }) : Work {
+    private val files: ReleaseFiles = ReleaseFiles(root, models, wave, certificates, hub::file), private val store: (String) -> List<String> = { StoreGate(root).lacks(it) },
+    private val field: FieldUpdates = FieldUpdates()) : Work {
     override fun finished(facts: ReleaseFacts, image: Path, say: (String) -> Unit): String = files.finished(facts, image, say)
 
     override fun notes(facts: ReleaseFacts, to: Path, say: (String) -> Unit) {
@@ -37,7 +39,7 @@ class Works(private val root: Path, private val models: Models, private val wave
     override fun publication(facts: ReleaseFacts, kit: Path, say: (String) -> Unit) = Publication(facts, kit, hub, store, verified(facts, say), say)
     override fun stable(facts: ReleaseFacts, work: Path, say: (String) -> Unit) = stable(facts, work, true, say)
 
-    fun stable(facts: ReleaseFacts, work: Path, really: Boolean, say: (String) -> Unit) = Stable(facts, work, hub, certificates.of(facts), { UpdateRules(root, it).requireOpen(it.stable.name) },
+    fun stable(facts: ReleaseFacts, work: Path, really: Boolean, say: (String) -> Unit) = Stable(facts, work, hub, certificates.of(facts), { UpdateRules(root, it).requireOpen(it.stable.name, field::of)?.let { seen -> say("ok   $seen") } },
         { folder, name -> signatures.sign(QuestionKind.STABLE, facts.model.id, "${facts.version}", certificates.of(facts), folder, listOf(name)) }, say).run(really)
 
     private fun verified(facts: ReleaseFacts, say: (String) -> Unit): (Path, Path) -> Unit = { folder, channels -> Verification(facts, folder, channels, certificates, { pack, keys -> FinishedPackage(pack, null).signer(keys) }, say).demand() }

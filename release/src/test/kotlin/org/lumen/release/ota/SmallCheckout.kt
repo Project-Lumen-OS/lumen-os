@@ -15,6 +15,7 @@ import org.lumen.imageplan.packsign.SignKey
 import org.lumen.imageplan.packsign.SignLab
 import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
+import org.lumen.models.TrialVersion
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
 import org.lumen.release.Wave
@@ -118,8 +119,11 @@ internal class MadeImage(private val dir: Path, private val checkout: SmallCheck
     val files = sortedMapOf<String, ByteArray>()
     val properties = linkedMapOf("ro.lumen.version" to version, "ro.lumen.version_code" to code(), "ro.lumen.build_id" to "lumen-test-$version-202612250000", "ro.lumen.models" to about.codes.joinToString(" "), "ro.lumen.source_commit" to COMMIT,
         "ro.lineage.display.version" to "$version (kmuradoff)", "ro.adb.secure" to "1", "persist.sys.usb.config" to if (about.image("recipe") == "rs30") "mtp" else "none")
+    /** The build says neither a decision nor a public commit about a trial. */
+    private val released = TrialVersion.read(version) == null
     val receipt = mutableListOf(listOf("image-summary", "1"), listOf("model", model), listOf("base", "b".repeat(64)), listOf("layer-version", version, "202612250000"), listOf("layer-source-commit", COMMIT), listOf("epoch", "1230768000"),
         listOf("uuid", "8b0c3a52-5d0e-4c5e-9a3a-000000000001"), listOf("signed", "d".repeat(64), "e".repeat(64)), listOf("signed-by", "platform", Keys.platform.sha256), listOf("release-candidate", "a decision"))
+        .filterTo(mutableListOf()) { released || it[0] !in setOf("release-candidate", "layer-source-commit") }
 
     init {
         files += mapOf(
@@ -134,7 +138,7 @@ internal class MadeImage(private val dir: Path, private val checkout: SmallCheck
             "system/etc/selinux/plat_mac_permissions.xml" to "<policy><signer signature=\"${Keys.platform.certificate.der.hex()}\"/></policy>".toByteArray(),
             "system/etc/init/lumen_compat.rc" to treeFile("release/ota/image/lumen_compat.rc"))
         if (updates) {
-            val facts = checkout.facts(model, version) as? ReleaseFacts.Updates
+            val facts = TrialVersion.read(version)?.let { ReleaseFacts.trial(about, it) } ?: checkout.facts(model, version) as? ReleaseFacts.Updates
             properties += mapOf("ro.lumen.ota.gate" to "1", "ro.product.ab_ota_partitions" to (about["ota", "ab_ota_partitions"]?.replace(' ', ',') ?: about.image("word.AB_OTA")!!))
             if (facts != null) properties += mapOf("ro.lumen.ota.device" to facts.wire, "ro.lumen.ota.manifest_url" to "https://github.com/Project-Lumen-OS/lumen-os/releases/download/${facts.channelTag}/${facts.stable.file}")
             files += mapOf("system/etc/security/otacerts.zip" to zip("ota.x509.pem" to Keys.updates.pem, "ota_next.x509.pem" to Keys.updatesNext.pem), "system/etc/lumen/ota_gate.conf" to treeFile("vendors/xgimi/platforms/mt9681/image/ota_gate.conf"))
@@ -144,7 +148,7 @@ internal class MadeImage(private val dir: Path, private val checkout: SmallCheck
         for (path in files.keys.filter { it.endsWith(".apk") && it != VIEWER }) receipt += listOf("signed-file", path, "a".repeat(64), "")
     }
 
-    private fun code(): String { val read = ReleaseVersion.read(version)!!; return "${(if (about.image("version_code") == "UNMARKED") org.lumen.models.VersionCode.UNMARKED else org.lumen.models.VersionCode.ORDERED).inside(read)}" }
+    private fun code() = "${(if (about.image("version_code") == "UNMARKED") org.lumen.models.VersionCode.UNMARKED else org.lumen.models.VersionCode.ORDERED).inside(version)}"
     fun edit(path: String, old: String, new: String) { val text = files.getValue(path).decodeToString(); check(old in text) { "$path has no $old" }; files[path] = text.replace(old, new).toByteArray() }
     fun without(word: String) { check(receipt.removeAll { it[0] == word }) }
 

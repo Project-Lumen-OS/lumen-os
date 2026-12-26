@@ -13,6 +13,7 @@ import org.lumen.imageplan.packsign.SignCertificate
 import org.lumen.models.Model
 import org.lumen.models.Models
 import org.lumen.models.OtaEngine
+import org.lumen.models.TrialVersion
 import org.lumen.models.words
 import org.lumen.release.Refused
 import org.lumen.release.Wave
@@ -85,25 +86,30 @@ class FinishedCheck internal constructor(private val root: Path, private val mod
     /** What only the edition with the services of Google has. No image that goes out is one. */
     private val google = GoogleFiles.read(root)
 
-    /** The image at [file], or a refusal with everything that is wrong. */
-    fun ask(model: Model, file: Path): FinishedImage {
+    /**
+     * The image at [file], or a refusal with everything that is wrong. A [trial] never goes out, and only OwnUpdates asks for one: it has a version of its own in the place of a decision and names no public
+     * commit. Everything else is asked of it too, because somebody uses the projector.
+     */
+    fun ask(model: Model, file: Path, trial: Boolean = false): FinishedImage {
         val receipt = Receipt.of(file) ?: throw Refused("$file: no ${Receipt.FILE} beside the image. The build writes both, and only together they go out")
         val content = Content(Files.size(file), sha256(file).hex())
         val wrong = mutableListOf<String>()
         if (receipt.one("model") != model.id) wrong += "receipt: it is about ${receipt.one("model") ?: "no model"}, not about ${model.id}"
         if (receipt.one("image") != content.sha256 || receipt.one("image", 1) != "${content.size}") wrong += "receipt: the image is not the one that it was written for"
-        if (receipt.one("release-candidate").isNullOrEmpty()) wrong += "receipt: a checking build (no release-candidate)"
+        val decided = !receipt.one("release-candidate").isNullOrEmpty()
+        if (trial && (decided || TrialVersion.read(receipt.one("layer-version").orEmpty()) == null)) wrong += "receipt: ${receipt.one("layer-version")} is no trial"
+        if (!trial && !decided) wrong += "receipt: a checking build or a trial (no release-candidate)"
         // With another image every further answer would be about something else.
         refuse(file, wrong)
         val tree = read(file)
-        val questions = Questions(model, tree, receipt)
+        val questions = Questions(model, tree, receipt, trial)
         refuse(file, questions.wrong())
         return FinishedImage(file, model, content, tree, receipt, questions.notes())
     }
 
     private fun refuse(file: Path, wrong: List<String>) = need(wrong.isEmpty()) { "${file.fileName} may not go out:\n${wrong.joinToString("\n") { "  $it" }}" }
 
-    private inner class Questions(private val model: Model, private val tree: ImageTree, private val receipt: Receipt) {
+    private inner class Questions(private val model: Model, private val tree: ImageTree, private val receipt: Receipt, private val trial: Boolean) {
         private val properties = tree.properties
         private val version = properties["ro.lumen.version"].orEmpty()
         private val certificates = ImageCertificates(root, model, models)
@@ -151,7 +157,7 @@ class FinishedCheck internal constructor(private val root: Path, private val mod
         private fun MutableList<String>.version() {
             if (version != receipt.one("layer-version")) add("version: the image says $version, the receipt ${receipt.one("layer-version")}")
             val commit = receipt.one("layer-source-commit")
-            if (commit == null || properties["ro.lumen.source_commit"] != commit) add("version: ro.lumen.source_commit=${properties["ro.lumen.source_commit"]}, the receipt says $commit")
+            if (!trial && (commit == null || properties["ro.lumen.source_commit"] != commit)) add("version: ro.lumen.source_commit=${properties["ro.lumen.source_commit"]}, the receipt says $commit")
             if (properties["ro.lumen.models"].orEmpty().split(' ', ',').filter { it.isNotEmpty() }.toSet() != model.codes.toSet()) add("version: ro.lumen.models=${properties["ro.lumen.models"]}, the model says ${model.codes.joinToString(" ")}")
         }
 
