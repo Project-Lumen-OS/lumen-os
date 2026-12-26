@@ -4,7 +4,7 @@ The menu over an HDMI game: hold the gear while the game mode runs. A dock with 
 card of the console with its controller, the crosshair and the frame counter.
 
 Only a projector whose menu profile has `"game_menu": {"enabled": true}` gets this module, with `module lumen-gamemenu` in the
-recipe of its app. `assembleApps` refuses the one without the other, so no app has the 4.5 MB of pictures for nothing, and no key
+recipe of its app. `assembleApps` refuses the one without the other, so no app has the 1.7 MB of models and pictures for nothing, and no key
 opens a menu that is not there.
 
 | class | what it does |
@@ -15,7 +15,7 @@ opens a menu that is not there.
 | `GmController` | the state and the keys of an open menu |
 | `GmView` | its drawing. `GmMotion` says how far each thing has moved, plain Java, `GmTexts` what an item and its values are called, `GmIcons` has the icons |
 | `GmOverlays` | the layers over the game: crosshair and frame counter |
-| `Gm3d*` | the turning controller on the GPU. Without it `GmFrames` shows the pictures of `assets/gamemenu` ([tools/gm3d](tools/gm3d/README.md)) |
+| `Gm3d*` | the turning controller on the GPU. Without it `GmPicture` leaves the still picture in `assets/gamemenu` on the card ([tools/gm3d](tools/gm3d/README.md)) |
 
 An app starts it with `GameMenu.install(context, io, host)`. With `io` null the unit has no game menu, and only the credits of
 the pictures go to the page Licences. The projector menu (`lumen-menu`) knows the module as `GameMenuEntry` and works without it:

@@ -254,9 +254,9 @@ public final class GameMenuTest {
 
     private static void draw(View v) { v.draw(new Canvas(Bitmap.createBitmap(1920, 1080, Bitmap.Config.ARGB_8888))); }
 
-    /** The controller of a console turns on the GPU. Without a first frame the card shows the pictures of it, and after a failure the next menu does not try. */
+    /** The controller of a console turns on the GPU. Without a first frame the card keeps the still picture of it, and after a failure the next menu does not try. */
     @Test
-    public void aControllerThatTheGpuDoesNotDrawIsShownInPictures() throws Exception {
+    public void aControllerThatTheGpuDoesNotDrawIsAStillPicture() throws Exception {
         projector.console = true;
         MenuController menu = start();
         holdGear(menu);
@@ -264,7 +264,7 @@ public final class GameMenuTest {
         Gm3dGate gate = ReflectionHelpers.getField(stage.view, "gate");
         idle(Gm3dGate.READY_MS);                               // no model in this app, or no first frame of it in time
         draw(stage.view);
-        assertThat(gate.frames()).isTrue();
+        assertThat(gate.still()).isTrue();
         assertThat(stage.model.getVisibility()).isEqualTo(View.INVISIBLE);
         holdGear(menu);
         assertThat(GameMenu.isShowing()).isFalse();

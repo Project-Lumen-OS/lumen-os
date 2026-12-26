@@ -32,11 +32,11 @@ import java.util.Map;
 
 /**
  * Draws the game menu of design A on one canvas in 1920 x 1080 design units (qp_design/game_menu.py A_CSS): the bottom
- * shade, the status card (controller frames or a computer icon on a soft glow, name, input, live chips), the presets,
+ * shade, the status card (the controller or a computer icon on a soft glow, name, input, live chips), the presets,
  * the dock with group labels and tiles, the popup above the focused tile, the Turbo question, the note and the first
  * time hint. GmMotion has the motion, GmIcons an icon with an animation of its own per tile, GmTexts the words. The console
- * turns, then sways: drawn in real time on the GPU by Gm3dView over the picture slot (GmStage), or from the frame strip
- * (GmFrames) when that is off or fails (Gm3dGate).
+ * turns, then sways: drawn in real time on the GPU by Gm3dView over the picture slot (GmStage). Its still picture (GmPicture)
+ * holds the slot until then, and stays when the model is off or fails (Gm3dGate).
  */
 final class GmView extends View implements Gm3dView.Listener {
     private static final String TAG = GameMenu.TAG;
@@ -56,9 +56,9 @@ final class GmView extends View implements Gm3dView.Listener {
             tBadge, tConfirmTitle, tConfirmText, tButton, tToast, tHint, tSmallLabel, tShift;
     private final Paint shiftPaint = new Paint(Paint.ANTI_ALIAS_FLAG);
     private Runnable exitEnd;
-    private final GmFrames frames = new GmFrames(this);
-    private String framesTheme;
-    /** The real-time controller over the picture slot (GmStage), null without it; the gate picks model or strip. */
+    private final GmPicture picture = new GmPicture(this);
+    private String pictureTheme;
+    /** The real-time controller over the picture slot (GmStage), null without it; the gate picks the model or the still picture. */
     private Gm3dView model;
     private final Gm3dGate gate = new Gm3dGate();
     private float modelShift = Float.NaN;
@@ -114,7 +114,7 @@ final class GmView extends View implements Gm3dView.Listener {
         View fade = fadeTarget();
         fade.setAlpha(0f);
         fade.animate().alpha(1f).setDuration(Theme.Motion.MS240).setInterpolator(Curves.EASE_OUT).start();
-        if (!ctl.theme.equals(framesTheme)) startPicture(ctl.theme);   // a first draw before enter() may have started it
+        if (!ctl.theme.equals(pictureTheme)) startPicture(ctl.theme);   // a first draw before enter() may have started it
         icons.start(ctl.focusId());
         invalidate();
     }
@@ -129,43 +129,36 @@ final class GmView extends View implements Gm3dView.Listener {
     }
 
     /**
-     * The card's picture for {@code theme}: a console turns on the GPU (Gm3dView) unless the gate sends it to the frame
-     * strip (model off, no GPU drawing in this window, an earlier failure); a computer gets its icon.
+     * The card's picture for {@code theme}: a console turns on the GPU (Gm3dView) unless the gate leaves it with its still
+     * picture (model off, no GPU drawing in this window, an earlier failure); a computer gets its icon.
      */
     private void startPicture(String theme) {
-        framesTheme = theme;
-        if (!GmModel.isConsole(theme)) {
-            gate.off();
-            if (model != null) model.hide();
-            frames.start(theme);
-            return;
-        }
-        long now = SystemClock.uptimeMillis();
-        if (model != null && gate.begin(theme, true, isHardwareAccelerated(), now)) {
-            frames.startHero(theme);           // only the hero frame, holding the card until the model's first frame
+        pictureTheme = theme;
+        picture.show(theme);
+        if (!GmModel.isConsole(theme)) gate.off();
+        else if (model != null && gate.begin(theme, true, isHardwareAccelerated(), SystemClock.uptimeMillis())) {
             model.show(theme);
             return;
         }
         if (model != null) model.hide();
-        frames.start(theme);
     }
 
-    /** The strip takes over from the model (it failed or missed its time). */
-    private void toFrames(String why) {
-        Log.i(TAG, "controller picture: frame strip (" + why + ")");
+    /** The still picture takes over from the model (it failed or missed its time). */
+    private void toPicture(String why) {
+        Log.i(TAG, "controller: still picture (" + why + ")");
         if (model != null) model.hide();
-        frames.start(framesTheme);
+        if (picture.bitmap() == null) picture.show(pictureTheme);
         invalidate();
     }
 
     @Override public void onModelReady(String theme) {
         gate.ready(theme);
-        if (gate.live()) frames.release();
+        if (gate.live()) picture.release();
         invalidate();
     }
 
     @Override public void onModelFailed(String theme, String why, boolean hard) {
-        if (gate.failed(theme, hard)) toFrames(why);
+        if (gate.failed(theme, hard)) toPicture(why);
     }
 
     private void finishExit() {
@@ -175,7 +168,7 @@ final class GmView extends View implements Gm3dView.Listener {
     }
 
     void release() {
-        frames.release();
+        picture.release();
         if (model != null) model.release();
         icons.release();
     }
@@ -244,8 +237,8 @@ final class GmView extends View implements Gm3dView.Listener {
         c.save();
         c.scale(k, k);
         if (ctl.overlays != null) ctl.overlays.drawUnderMenu(c);   // the game layers under the menu, as stock
-        if (!ctl.theme.equals(framesTheme)) startPicture(ctl.theme);
-        if (gate.timedOut(now)) toFrames("no first frame in " + Gm3dGate.READY_MS + " ms");
+        if (!ctl.theme.equals(pictureTheme)) startPicture(ctl.theme);
+        if (gate.timedOut(now)) toPicture("no first frame in " + Gm3dGate.READY_MS + " ms");
         if (ctl.shifting) {
             drawShift(c);
             if (ctl.toast != null && now < ctl.toastUntil) drawToast(c);
@@ -271,11 +264,8 @@ final class GmView extends View implements Gm3dView.Listener {
         c.restore();
         if (motion.running(now)) postInvalidateOnAnimation();
         else if (ctl.toast != null && now < ctl.toastUntil) postInvalidateDelayed(ctl.toastUntil - now + 10);
-        // the strip needs a redraw per frame; the model draws itself (only its first-frame wait is checked here)
-        boolean strip = GmModel.isConsole(ctl.theme) && gate.frames();
-        if (strip || allmLive()) {
-            postInvalidateDelayed(strip && frames.turning(now) ? 33 : 140);
-        }
+        if (allmLive()) postInvalidateDelayed(140);
+        // the model draws itself, only the wait for its first frame is checked here
         if (gate.pending()) postInvalidateDelayed(50);
         placeModel(k, rise);
     }
@@ -332,8 +322,8 @@ final class GmView extends View implements Gm3dView.Listener {
         c.clipRect(slot);
         c.drawRoundRect(slot, Theme.Radius.MENU_BAR_GAME, Theme.Radius.MENU_BAR_GAME, fill);
         fill.setShader(null);
-        if (GmModel.isConsole(ctl.theme) && (model == null || gate.frames() || gate.pending())) {
-            Bitmap b = frames.frame(now);
+        if (GmModel.isConsole(ctl.theme) && (model == null || gate.still() || gate.pending())) {
+            Bitmap b = picture.bitmap();
             if (b != null) {
                 float s = Math.min(slot.width() / b.getWidth(), slot.height() / b.getHeight());
                 float bw = b.getWidth() * s, bh = b.getHeight() * s;

@@ -27,15 +27,14 @@ import java.nio.ByteOrder;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The console on the game menu's status card, drawn in real time on the GPU (OpenGL ES 3.0) instead of the frame
- * strip: a TextureView over the card's picture slot (GmStage places it, GmView fades and moves it with the card),
+ * The console on the game menu's status card, drawn in real time on the GPU (OpenGL ES 3.0): a TextureView over the card's picture slot (GmStage places it, GmView fades and moves it with the card),
  * its own EGL context on one shared GL thread, a frame per display refresh while the menu is visible, nothing while
  * it is hidden, every GL object and the context released when the menu closes. Any failure is reported to GmView
- * (Listener), which falls back to the frame strip (Gm3dGate).
+ * (Listener), which falls back to the still picture (Gm3dGate).
  */
 final class Gm3dView extends TextureView implements TextureView.SurfaceTextureListener {
     private static final String TAG = GameMenu.TAG;
-    /** setprop debug.lumen.gm3d 0: the frame strip only (side-by-side checks on a projector). */
+    /** setprop debug.lumen.gm3d 0: the still picture only. */
     static final String PROP = "debug.lumen.gm3d";
     static final String ASSETS = "gm3d/";
 
@@ -87,7 +86,7 @@ final class Gm3dView extends TextureView implements TextureView.SurfaceTextureLi
         gl().post(() -> s.load(theme, asked));
     }
 
-    /** No console on the card (or the strip took over): nothing drawn, nothing running. Main thread. */
+    /** No console on the card (or the still picture took over): nothing drawn, nothing running. Main thread. */
     void hide() {
         setVisibility(INVISIBLE);
         gl().post(s::unload);
@@ -327,7 +326,7 @@ final class Gm3dView extends TextureView implements TextureView.SurfaceTextureLi
         }
 
         private void fail(String why, boolean hard) {
-            Log.w(TAG, "gm3d " + theme + " failed, frame strip instead: " + why);
+            Log.w(TAG, "gm3d " + theme + " failed, still picture instead: " + why);
             final String th = theme;
             releaseGl();
             dead = true;

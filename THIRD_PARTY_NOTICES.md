@@ -89,8 +89,8 @@ finds these files and checks that none of them carries the Lumen licence.
 - Copyright: "PS5 Controller" by Taohid Animation, "Xbox One Controller Free" by paxillop, "Nintendo Switch OLED" by Wille Evensson
 - Source: https://sketchfab.com/3d-models/ps5-controller-b7bb9c5102a04cb0b1966c6d02bad7d6, https://sketchfab.com/3d-models/xbox-one-controller-free-97fb54c001f84a6896b6ce8eb7a1814d, https://sketchfab.com/3d-models/nintendo-switch-oled-aa2c7d815a104accae7709eb39ac2184
 - What: game menu pictures and meshes. Changed: logos, letters and markings removed, recoloured, reduced and converted to a real-time model, rendered to images
-- Files (223):
-  - `apps/core/lumen-gamemenu/` (223)
+- Files (11):
+  - `apps/core/lumen-gamemenu/` (11)
 
 ## Blender open movies
 

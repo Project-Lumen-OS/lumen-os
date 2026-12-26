@@ -7,7 +7,7 @@ import java.nio.ByteOrder;
 /**
  * The game menu's controller model in its packed form (assets/gm3d/&lt;theme&gt;.lgm, made by tools/gm3d/bake.py) and the
  * room environment (assets/gm3d/env.lge). Plain Java: reads and checks everything before the GL side sees a byte, so
- * a damaged or foreign file is refused here (Format) and the menu falls back to the frame strip.
+ * a damaged or foreign file is refused here (Format) and the menu falls back to the still picture.
  *
  * <pre>
  * LGM1, little endian, 4-byte aligned:

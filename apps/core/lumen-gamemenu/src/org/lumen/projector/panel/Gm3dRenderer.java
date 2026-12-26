@@ -6,7 +6,7 @@ import android.opengl.GLES30;
 /**
  * Draws the game menu's controller with OpenGL ES 3.0 (GL thread of Gm3dView only): the model of Gm3dModel with the
  * shaders assets/gm3d/model.vert / model.frag, into a 4x multisampled target at SS times the view size, resolved and
- * scaled down by a linear blit into the view's surface (the frame strip was rendered larger and scaled down too).
+ * scaled down by a linear blit into the view's surface (the still picture was rendered larger and scaled down too).
  * Every GL object is created here and deleted by {@link #release} while the context is current.
  */
 final class Gm3dRenderer {

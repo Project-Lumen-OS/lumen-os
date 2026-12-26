@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The controller that turns on the card: the packed models (assets/gm3d) and their reader, damaged files, the motion and the camera, and the gate
- * between the model and the strip of frames.
+ * between the model and the still picture.
  */
 final class Gm3dTest {
     private static void ok(boolean c, String what) {
@@ -45,7 +45,7 @@ final class Gm3dTest {
         }
     }
 
-    static final String[] THEMES = GmModel.FRAME_THEMES;
+    static final String[] THEMES = GmModel.CONSOLE_THEMES;
     private static final ThreadMXBean WORK = ManagementFactory.getThreadMXBean();
 
     private static final Path DIR = Path.of(System.getProperty("gm3d"));
@@ -280,13 +280,9 @@ final class Gm3dTest {
     @Test void theMotion() {
         ok(Gm3dMotion.yawAt(0) == 0f, "turn starts at the hero pose");
         ok(Gm3dMotion.yawAt(-5) == 0f, "negative time");
-        // the strip's turn frame shown at time t is about the continuous angle (one frame = 12 degrees ahead at most)
-        for (long t = 0; t < Gm3dMotion.TURN_MS; t += 13) {
-            float y = Gm3dMotion.yawAt(t);
-            int f = GmModel.frameAt(t);
-            float strip = (f == 0 ? 360f : 12f * f);
-            ok(strip - y >= -0.01f && strip - y <= 12.01f, "turn at " + t + " ms: " + y + " vs frame " + f);
-        }
+        // the ease-out: most of the turn is over at half time
+        ok(Math.abs(Gm3dMotion.yawAt(Gm3dMotion.TURN_MS / 2) - 281.7f) < 0.1f, "half time: " + Gm3dMotion.yawAt(Gm3dMotion.TURN_MS / 2));
+        ok(Math.abs(Gm3dMotion.yawAt(Gm3dMotion.TURN_MS / 4) - 168.8f) < 0.1f, "a quarter: " + Gm3dMotion.yawAt(Gm3dMotion.TURN_MS / 4));
         float prev = -1;
         boolean mono = true;
         for (long t = 0; t < Gm3dMotion.TURN_MS; t++) { float y = Gm3dMotion.yawAt(t); if (y < prev) mono = false; prev = y; }
@@ -304,12 +300,12 @@ final class Gm3dTest {
             maxBob = Math.max(maxBob, Math.abs(Gm3dMotion.bobAt(t)));
         }
         ok(maxStep < 0.3f, "sway step per 60 fps frame " + maxStep);
-        ok(Math.abs(maxYaw - Gm3dMotion.SWAY_DEG) < 0.05f, "sway amplitude " + maxYaw + " (the strip's idle frames: 7)");
+        ok(Math.abs(maxYaw - Gm3dMotion.SWAY_DEG) < 0.05f, "sway amplitude " + maxYaw + " of 7");
         ok(maxBob > 0 && maxBob <= Gm3dMotion.BOB + 1e-6f, "float amplitude " + maxBob);
-        // after the ease-in the sway is the strip's idle angles: idle_i at 7 sin(2 pi i / 24)
+        // after the ease-in the sway is a sine of 7 degrees, one period in SWAY_MS
         long base = Gm3dMotion.TURN_MS + 10 * Gm3dMotion.SWAY_MS;
         for (int i = 0; i < 24; i++) {
-            float y = Gm3dMotion.yawAt(base + i * GmModel.IDLE_STEP_MS);
+            float y = Gm3dMotion.yawAt(base + i * Gm3dMotion.SWAY_MS / 24);
             ok(Math.abs(y - 7f * (float) Math.sin(2 * Math.PI * i / 24)) < 0.01f, "idle angle " + i + ": " + y);
         }
         ok(Gm3dMotion.bobAt(Gm3dMotion.TURN_MS - 1) == 0f, "no float during the turn");
@@ -349,51 +345,51 @@ final class Gm3dTest {
         ok(Math.abs(model[13] - 0.5f) < 1e-6, "float moves the model up");
     }
 
-    /** The model first, the strip after any failure. */
+    /** The model first, the still picture after any failure. */
     @Test void theGate() {
         Gm3dGate.sBroken = false;
         Gm3dGate g = new Gm3dGate();
-        ok(g.state() == Gm3dGate.OFF && !g.frames() && !g.live(), "starts off");
+        ok(g.state() == Gm3dGate.OFF && !g.still() && !g.live(), "starts off");
         ok(g.begin("ps", true, true, 1000), "model tried first");
-        ok(g.pending() && !g.frames(), "pending draws neither");
+        ok(g.pending() && !g.still(), "pending: the picture holds the card and nothing is decided");
         ok(!g.timedOut(1000 + Gm3dGate.READY_MS - 1), "no timeout before READY_MS");
-        ok(Gm3dGate.READY_MS >= 1000 && Gm3dGate.READY_MS <= 3000, "the strip takes over within 3 s (READY_MS " + Gm3dGate.READY_MS + ")");
+        ok(Gm3dGate.READY_MS >= 1000 && Gm3dGate.READY_MS <= 3000, "the picture takes over within 3 s (READY_MS " + Gm3dGate.READY_MS + ")");
         g.ready("xbox");
         ok(g.pending(), "ready of another theme ignored");
         g.ready("ps");
-        ok(g.live() && !g.frames(), "ready: model on screen");
+        ok(g.live() && !g.still(), "ready: model on screen");
         ok(!g.timedOut(1000 + 10 * Gm3dGate.READY_MS), "no timeout once live");
-        ok(!g.failed("xbox", false), "failure of an old theme: no strip");
-        // that failure still keeps this menu on the strip for the next theme
-        ok(!g.begin("switch", true, true, 5000) && g.frames(), "after a failure the menu stays on the strip");
+        ok(!g.failed("xbox", false), "failure of an old theme: nothing changes");
+        // that failure still keeps this menu on the picture for the next theme
+        ok(!g.begin("switch", true, true, 5000) && g.still(), "after a failure the menu stays on the picture");
 
         g = new Gm3dGate();
         ok(g.begin("ps", true, true, 0), "fresh menu tries again after a soft failure");
-        ok(g.timedOut(Gm3dGate.READY_MS), "no first frame in READY_MS: strip");
-        ok(g.frames(), "timeout: strip drawn");
+        ok(g.timedOut(Gm3dGate.READY_MS), "no first frame in READY_MS: the picture");
+        ok(g.still(), "timeout: the picture is drawn");
         ok(!g.timedOut(Gm3dGate.READY_MS * 3), "timeout fires once");
-        ok(!g.begin("xbox", true, true, 9000), "after a timeout the menu stays on the strip");
+        ok(!g.begin("xbox", true, true, 9000), "after a timeout the menu stays on the picture");
 
         g = new Gm3dGate();
-        ok(!g.begin("ps", false, true, 0) && g.frames(), "switched off: strip");
+        ok(!g.begin("ps", false, true, 0) && g.still(), "switched off: the picture");
         g = new Gm3dGate();
-        ok(!g.begin("ps", true, false, 0) && g.frames(), "no GPU drawing in the window: strip");
+        ok(!g.begin("ps", true, false, 0) && g.still(), "no GPU drawing in the window: the picture");
         g = new Gm3dGate();
         ok(g.begin("ps", true, true, 0), "tries");
-        ok(g.failed("ps", false), "failure of the shown theme: start the strip");
-        ok(g.frames(), "failure: strip drawn");
-        ok(!g.failed("ps", false), "a second failure does not restart the strip");
+        ok(g.failed("ps", false), "failure of the shown theme: show the picture");
+        ok(g.still(), "failure: the picture is drawn");
+        ok(!g.failed("ps", false), "a second failure changes nothing");
         ok(!Gm3dGate.sBroken, "a model failure does not stop GL for the process");
         g = new Gm3dGate();
-        ok(g.begin("ps", true, true, 0) && g.failed("ps", true), "hard failure: strip");
+        ok(g.begin("ps", true, true, 0) && g.failed("ps", true), "hard failure: the picture");
         ok(Gm3dGate.sBroken, "hard failure stops GL for the process");
         ok(!new Gm3dGate().begin("xbox", true, true, 0), "no GL in later menus after a hard failure");
         Gm3dGate.sBroken = false;
         g = new Gm3dGate();
         g.begin("ps", true, true, 0);
         g.off();
-        ok(g.state() == Gm3dGate.OFF && !g.frames() && !g.pending(), "computer: neither");
-        ok(!g.failed("ps", false), "failure after the card left the console: no strip");
+        ok(g.state() == Gm3dGate.OFF && !g.still() && !g.pending(), "computer: neither");
+        ok(!g.failed("ps", false), "failure after the card left the console: nothing changes");
         ok(!g.timedOut(99_999), "no timeout when off");
     }
 }

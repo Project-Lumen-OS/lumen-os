@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.nio.ByteBuffer;
@@ -15,23 +16,19 @@ import java.util.TreeSet;
 
 import org.junit.jupiter.api.Test;
 
-/** The strip of frames on the card (assets/gamemenu): every console has its 30 of the turn and its 24 at rest, each a WebP of 600 x 360 that can be seen through and does not move by itself. */
-final class FramesTest {
-    private static final Path DIR = Path.of(System.getProperty("frames"));
+/** The still pictures of the card (assets/gamemenu): every console has one, a WebP of 600 x 360 that can be seen through and does not move by itself, and there is no other file. */
+final class PictureTest {
+    private static final Path DIR = Path.of(System.getProperty("pictures"));
 
-    @Test void everyConsoleHasItsFrames() throws Exception {
-        Set<String> names = new TreeSet<>();
-        for (int i = 0; i < 30; i++) names.add(String.format("turn_%02d.webp", i));
-        for (int i = 0; i < 24; i++) names.add(String.format("idle_%02d.webp", i));
-        for (String theme : GmModel.FRAME_THEMES) {
-            Set<String> have = new TreeSet<>();
-            try (var all = Files.list(DIR.resolve(theme))) { all.forEach(p -> have.add(p.getFileName().toString())); }
-            assertWithMessage(theme).that(have).isEqualTo(names);
-            for (String name : names) assertWithMessage(theme + "/" + name).that(problem(Files.readAllBytes(DIR.resolve(theme).resolve(name)))).isEmpty();
-        }
+    @Test void everyConsoleHasItsPicture() throws Exception {
+        Set<String> names = new TreeSet<>(), have = new TreeSet<>();
+        for (String theme : GmModel.CONSOLE_THEMES) names.add(GmModel.picturePath(theme));
+        try (var all = Files.list(DIR)) { all.forEach(p -> have.add("gamemenu/" + p.getFileName())); }
+        assertThat(have).isEqualTo(names);
+        for (String name : names) assertWithMessage(name).that(problem(Files.readAllBytes(DIR.resolveSibling(name)))).isEmpty();
     }
 
-    /** What is wrong with a frame, else "". */
+    /** What is wrong with a picture, else "". */
     private static String problem(byte[] file) {
         ByteBuffer b = ByteBuffer.wrap(file).order(ByteOrder.LITTLE_ENDIAN);
         if (file.length < 30 || !word(file, 0).equals("RIFF") || !word(file, 8).equals("WEBP")) return "no WebP";

@@ -2,14 +2,13 @@
 package org.lumen.projector.panel;
 
 /**
- * Which picture the game menu card shows for a console (plain Java, main thread): the real-time model (Gm3dView) or
- * the frame strip (GmFrames). The model is tried first (the strip's hero frame holds the card while it loads);
- * the strip takes over when the model is switched off
+ * What the game menu card shows for a console (plain Java, main thread): the real-time model (Gm3dView) or the still
+ * picture (GmPicture). The picture holds the card while the model loads, and stays when the model is switched off
  * (debug.lumen.gm3d=0), the window has no GPU drawing, the model does not come up in READY_MS, or GL fails. A GL
- * failure keeps this menu on the strip; a hard one (EGL, shader, upload) keeps the whole process on it.
+ * failure keeps this menu on the picture; a hard one (EGL, shader, upload) keeps the whole process on it.
  */
 final class Gm3dGate {
-    static final int OFF = 0, PENDING = 1, LIVE = 2, FRAMES = 3;
+    static final int OFF = 0, PENDING = 1, LIVE = 2, STILL = 3;
     /** The model must draw its first frame within this time after the menu asked for it. */
     static final long READY_MS = 2500;
 
@@ -24,14 +23,14 @@ final class Gm3dGate {
     int state() { return state; }
 
     /**
-     * The card now shows {@code theme} (a console). True: start the model and draw nothing until it is ready; false:
-     * start the frame strip now.
+     * The card now shows {@code theme} (a console). True: start the model, the picture stays until it is ready; false:
+     * there is only the picture.
      */
     boolean begin(String theme, boolean enabled, boolean gpu, long now) {
         this.theme = theme;
         since = now;
         if (!enabled || !gpu || failedHere || sBroken) {
-            state = FRAMES;
+            state = STILL;
             return false;
         }
         state = PENDING;
@@ -50,27 +49,27 @@ final class Gm3dGate {
     }
 
     /**
-     * The model failed for {@code t}. True when the card must start the strip now (it shows {@code t} and was not on
-     * the strip yet).
+     * The model failed for {@code t}. True when the card must show the picture now (it shows {@code t} and was not on
+     * the picture yet).
      */
     boolean failed(String t, boolean hard) {
         failedHere = true;
         if (hard) sBroken = true;
-        if (t == null || !t.equals(theme) || state == FRAMES) return false;   // off() forgets the theme
-        state = FRAMES;
+        if (t == null || !t.equals(theme) || state == STILL) return false;   // off() forgets the theme
+        state = STILL;
         return true;
     }
 
-    /** Checked on every draw: true once when the model missed READY_MS (the card must start the strip now). */
+    /** Checked on every draw: true once when the model missed READY_MS (the card must show the picture now). */
     boolean timedOut(long now) {
         if (state != PENDING || now - since < READY_MS) return false;
         failedHere = true;
-        state = FRAMES;
+        state = STILL;
         return true;
     }
 
-    /** The card draws the strip's bitmap. */
-    boolean frames() { return state == FRAMES; }
+    /** The card draws the still picture. */
+    boolean still() { return state == STILL; }
 
     /** The model is on screen. */
     boolean live() { return state == LIVE; }

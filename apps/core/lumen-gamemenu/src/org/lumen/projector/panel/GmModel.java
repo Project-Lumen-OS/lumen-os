@@ -551,18 +551,18 @@ final class GmModel {
         return new int[] {Math.max(AIM_MIN_X, Math.min(AIM_MAX_X, x + dx)), Math.max(AIM_MIN_Y, Math.min(AIM_MAX_Y, y + dy))};
     }
 
-    // ================================================================== console theme and controller frames
+    // ================================================================== console theme and its controller
     static final String TH_PS = "ps", TH_XBOX = "xbox", TH_SWITCH = "switch";
     /**
-     * A console without frames of its own (Steam Deck), and one that does not say which it is while it asks for game mode
+     * A console without a controller of its own (Steam Deck), and one that does not say which it is while it asks for game mode
      * itself (ALLM) or the user marked the input as a console: the generic gamepad (the same licensed paxillop pad as
      * Xbox, graphite, no letters).
      */
     static final String TH_PAD = "pad";
     /** Computers (2026-11-11): no gamepad, a flat monochrome icon with a soft glow and no turntable. */
     static final String TH_APPLE = "apple", TH_WINDOWS = "windows", TH_COMPUTER = "computer";
-    /** Every theme with controller frames under assets/gamemenu/. */
-    static final String[] FRAME_THEMES = {TH_PS, TH_XBOX, TH_SWITCH, TH_PAD};
+    /** Every theme with a controller, a model in assets/gm3d and a still picture in assets/gamemenu. */
+    static final String[] CONSOLE_THEMES = {TH_PS, TH_XBOX, TH_SWITCH, TH_PAD};
 
     /**
      * What the HDMI-CEC device list says about the device behind the port (HdmiDeviceInfo of the first source device
@@ -604,7 +604,7 @@ final class GmModel {
 
     /**
      * Picture for the device behind the HDMI port. Consoles (lumen-hdmiports GameDevice, the one rule of every Lumen app)
-     * get the licensed controller frames.
+     * get their licensed controller.
      * 2026-11-11: a computer never gets a gamepad: a Mac (name says Mac, MacBook, iMac or Apple) the Apple icon,
      * a Windows PC (Windows, Microsoft, PC as a word) the Windows icon. A device that names nothing known gets the
      * generic gamepad when {@code consoleHint} (it asks for game mode itself with ALLM, or the user marked the input
@@ -691,7 +691,7 @@ final class GmModel {
         }
     }
 
-    /** A console: the controller frames play (turn, then sway). Computers show a still icon. */
+    /** A console: its controller turns, then sways. Computers show a still icon. */
     static boolean isConsole(String theme) {
         return TH_PS.equals(theme) || TH_XBOX.equals(theme) || TH_SWITCH.equals(theme) || TH_PAD.equals(theme);
     }
@@ -699,31 +699,8 @@ final class GmModel {
     /** A known computer (Mac or Windows): the status line says "computer". */
     static boolean isKnownComputer(String theme) { return TH_APPLE.equals(theme) || TH_WINDOWS.equals(theme); }
 
-    static final int TURN_FRAMES = 30, IDLE_FRAMES = 24;
-    static final long TURN_MS = 1300, IDLE_STEP_MS = 140;
-    /** frameAt result base of the idle frames: 100 + i = idle_i. */
-    static final int IDLE_BASE = 100;
-
-    /**
-     * Frame of the controller {@code t} ms after the menu opened or the console changed (prototype FRAMES_JS): the
-     * 30-frame turn plays once with an ease-out over 1.3 s and ends on frame 0 (the hero pose), then the 24-frame sway
-     * loops at 140 ms per frame. Returns 0..29 (turn_NN) or IDLE_BASE + 0..23 (idle_NN).
-     */
-    static int frameAt(long t) {
-        if (t < 0) t = 0;
-        if (t < TURN_MS) {
-            double k = t / (double) TURN_MS;
-            double e = 1 - Math.pow(1 - k, 2.2);
-            return (Math.min(TURN_FRAMES - 1, (int) Math.floor(e * TURN_FRAMES)) + 1) % TURN_FRAMES;
-        }
-        return IDLE_BASE + (int) (((t - TURN_MS) / IDLE_STEP_MS) % IDLE_FRAMES);
-    }
-
-    /** Asset path of a frameAt value under assets/gamemenu/. */
-    static String framePath(String theme, int frame) {
-        if (frame >= IDLE_BASE) return String.format(Locale.ROOT, "gamemenu/%s/idle_%02d.webp", theme, frame - IDLE_BASE);
-        return String.format(Locale.ROOT, "gamemenu/%s/turn_%02d.webp", theme, frame);
-    }
+    /** The still picture of a console among the assets. */
+    static String picturePath(String theme) { return "gamemenu/" + theme + ".webp"; }
 
     // ================================================================== timers, frame counter
     /** Stock: the menu hides 10 s after the last key, 30 s the first time it opened by itself. */

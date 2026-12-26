@@ -451,7 +451,7 @@ final class GmModelTest {
         eq(GmModel.picture(GmModel.THEME_SWITCH, GmModel.TH_PS), GmModel.TH_SWITCH, "Switch picked: Switch");
         eq(GmModel.picture(GmModel.THEME_DEFAULT, GmModel.TH_PS), GmModel.THEME_PLACEHOLDER, "Default: placeholder until its art");
         eq(GmModel.picture(GmModel.THEME_MECHA, GmModel.TH_PS), GmModel.THEME_PLACEHOLDER, "Mecha: placeholder until its art");
-        ok(GmModel.isConsole(GmModel.THEME_PLACEHOLDER), "the placeholder has controller frames");
+        ok(GmModel.isConsole(GmModel.THEME_PLACEHOLDER), "the placeholder has a controller");
         GmModel.Caps c = new GmModel.Caps();
         ok(c.visible(GmModel.TH), "not gated: shown wherever the profile names it");
         ok(!GmModel.isGated(GmModel.TH), "no vendor call behind the theme");
@@ -495,12 +495,12 @@ final class GmModelTest {
         eq(GmModel.theme(null, 0, false, true), GmModel.TH_PAD, "no CEC but a console hint = generic pad");
         eq(GmModel.theme("MacBook Pro", 0, false, true), GmModel.TH_APPLE, "a Mac never gets a pad, hint or not");
         eq(GmModel.theme("Windows PC", 0, false, true), GmModel.TH_WINDOWS, "a PC never gets a pad, hint or not");
-        eq(GmModel.theme("Steam Deck", 0, true), GmModel.TH_PAD, "a console without frames of its own = pad");
+        eq(GmModel.theme("Steam Deck", 0, true), GmModel.TH_PAD, "a console without a controller of its own = pad");
         eq(GmModel.theme("Retro box", 0, true, true), GmModel.TH_PAD, "unknown named device with ALLM = pad");
         eq(GmModel.theme(new GmModel.Source("PS5", 0, true), false), GmModel.TH_PS, "Source overload");
         eq(GmModel.theme((GmModel.Source) null, true), GmModel.TH_PAD, "no source, hint");
-        ok(GmModel.isConsole(GmModel.TH_PAD), "the generic pad plays frames");
-        eq(String.join(",", GmModel.FRAME_THEMES), "ps,xbox,switch,pad", "frame themes");
+        ok(GmModel.isConsole(GmModel.TH_PAD), "the generic pad turns");
+        eq(String.join(",", GmModel.CONSOLE_THEMES), "ps,xbox,switch,pad", "themes with a controller");
         eq(GmModel.shownName(new GmModel.Source("Playback_1", GameDevice.VENDOR_SONY, true)), "PlayStation", "brand word, never the placeholder");
         eq(GmModel.shownName(new GmModel.Source("PlayStation 5", 0, true)), "PlayStation 5", "own name first");
         eq(GmModel.shownName(GmModel.Source.NONE), null, "no name: the port");
@@ -512,39 +512,11 @@ final class GmModelTest {
         eq(GmModel.glow(GmModel.TH_SWITCH), 0xFFFF5A51, "Switch glow");
         eq(GmModel.glow(GmModel.TH_COMPUTER), 0xFF3B78E7, "computer glow = accent");
         ok(GmModel.isConsole(GmModel.TH_PS) && GmModel.isConsole(GmModel.TH_XBOX) && GmModel.isConsole(GmModel.TH_SWITCH),
-                "consoles play the controller frames");
+                "consoles show a controller");
         for (String c : new String[] {GmModel.TH_APPLE, GmModel.TH_WINDOWS, GmModel.TH_COMPUTER})
             ok(!GmModel.isConsole(c), "no gamepad for a computer: " + c);
         ok(GmModel.isKnownComputer(GmModel.TH_APPLE) && GmModel.isKnownComputer(GmModel.TH_WINDOWS)
                 && !GmModel.isKnownComputer(GmModel.TH_COMPUTER) && !GmModel.isKnownComputer(GmModel.TH_PS), "known computers");
-    }
-
-    @Test void theFramesOfAPicture() {
-        eq(GmModel.frameAt(0), 1, "turn starts after the hero frame");
-        eq(GmModel.frameAt(-5), 1, "negative time = start");
-        eq(GmModel.frameAt(GmModel.TURN_MS - 1), 0, "turn ends on the hero frame");
-        int prev = -1, back = 0, seen = 0;
-        boolean[] hit = new boolean[30];
-        for (long t = 0; t < GmModel.TURN_MS; t += 5) {
-            int f = GmModel.frameAt(t);
-            ok(f >= 0 && f < 30, "turn frame in range at " + t);
-            int lin = (f + 29) % 30;          // 1..29, 0 -> 0..29 in play order
-            if (prev >= 0 && lin < prev) back++;
-            prev = lin;
-            if (!hit[f]) { hit[f] = true; seen++; }
-        }
-        eq(back, 0, "turn never steps back");
-        ok(seen >= 28, "turn shows (nearly) every frame: " + seen);
-        eq(GmModel.frameAt(GmModel.TURN_MS), GmModel.IDLE_BASE, "idle starts with idle_00");
-        eq(GmModel.frameAt(GmModel.TURN_MS + 139), GmModel.IDLE_BASE, "idle_00 for 140 ms");
-        eq(GmModel.frameAt(GmModel.TURN_MS + 140), GmModel.IDLE_BASE + 1, "idle_01 after 140 ms");
-        eq(GmModel.frameAt(GmModel.TURN_MS + 140L * 24), GmModel.IDLE_BASE, "idle loops after 24 frames");
-        eq(GmModel.frameAt(GmModel.TURN_MS + 140L * 23), GmModel.IDLE_BASE + 23, "idle_23 last");
-        ok(GmModel.frameAt(GmModel.TURN_MS / 2) > 15, "ease-out: past half the turn at half time");
-        eq(GmModel.frameAt(GmModel.TURN_MS / 2), 24, "ease-out 2.2: frame 24 at half time (linear would be 16)");
-        eq(GmModel.frameAt(GmModel.TURN_MS / 4), 15, "ease-out 2.2: frame 15 at a quarter (linear would be 8)");
-        eq(GmModel.framePath("ps", 0), "gamemenu/ps/turn_00.webp", "turn path");
-        eq(GmModel.framePath("xbox", GmModel.IDLE_BASE + 7), "gamemenu/xbox/idle_07.webp", "idle path");
     }
 
     @Test void theTimers() {

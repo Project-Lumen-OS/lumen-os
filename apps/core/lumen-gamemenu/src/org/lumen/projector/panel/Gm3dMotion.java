@@ -2,18 +2,18 @@
 package org.lumen.projector.panel;
 
 /**
- * Motion and camera of the real-time controller (Gm3dRenderer), plain Java. The same turntable the frame strip shows
- * (GmModel.frameAt: one 360 degree turn with an ease-out over 1.3 s ending on the hero pose, then a +-7 degree sway
- * every 3.36 s), but continuous at the display rate, with the sway and a slight float easing in after the turn so it
- * starts without a jolt. The camera is the one of the render (tools/gm3d/export.js): vertical field of view, elevated
+ * Motion and camera of the real-time controller (Gm3dRenderer), plain Java: one 360 degree turn with an ease-out over
+ * 1.3 s ending on the hero pose, then a +-7 degree sway every 3.36 s, with the sway and a slight float easing in after
+ * the turn so it starts without a jolt. The camera is the one of the render (tools/gm3d/export.js): vertical field of view, elevated
  * look at the model centre, per-angle distance from the scene's table, the hero centre shifted to the middle.
  * Matrices are column-major float[16] (GLES).
  */
 final class Gm3dMotion {
     private Gm3dMotion() {}
 
-    static final long TURN_MS = GmModel.TURN_MS;
-    static final long SWAY_MS = GmModel.IDLE_FRAMES * GmModel.IDLE_STEP_MS;   // one sway period, 3.36 s
+    static final long TURN_MS = 1300;
+    /** One period of the sway. */
+    static final long SWAY_MS = 3360;
     static final float SWAY_DEG = 7f;
     /** The sway and float reach full size this long after the turn. */
     static final long EASE_IN_MS = 700;

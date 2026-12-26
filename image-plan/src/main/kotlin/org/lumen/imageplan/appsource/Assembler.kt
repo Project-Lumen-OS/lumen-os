@@ -89,7 +89,7 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
             }
         }
 
-        /** The game menu is a module with 4.5 MB of pictures. An app has it if the menu of its model shows it, and only then. */
+        /** The game menu is a module with 1.7 MB of models and pictures. An app has it if the menu of its model shows it, and only then. */
         private fun gameMenu() {
             val module = recipe.parts.filterIsInstance<Part.Module>().firstOrNull { it.from.substringAfterLast('/') == GAME_MENU }
             val menu = recipe.parts.filterIsInstance<Part.Menu>().firstOrNull()
