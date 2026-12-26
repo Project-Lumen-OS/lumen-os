@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.updater;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.concurrent.CountDownLatch;
@@ -149,6 +150,64 @@ public final class JobRunnerTest {
         assertWithMessage("the one before it still runs").that(first.isAlive()).isTrue();
         hold.countDown();
         first.join(HANGS_S * 1_000);
+    }
+
+    @Test
+    void withoutAJobNothingIsAskedToStop() {
+        JobRunner r = new JobRunner();
+        r.requestStop();
+        assertThat(r.stopRequested()).isFalse();
+        assertThat(r.busy()).isFalse();
+        assertThat(r.repeats(ServiceJob.INSTALL)).isFalse();
+    }
+
+    /** The next job in line begins only when the one before it has ended: both write to the same files. */
+    @Test
+    void aJobWaitsForTheOneBeforeIt() throws InterruptedException {
+        JobRunner r = new JobRunner();
+        CountDownLatch started = new CountDownLatch(1), hold = new CountDownLatch(1);
+        AtomicBoolean together = new AtomicBoolean();
+        Thread first = r.start(ServiceJob.DOWNLOAD, holding(started, hold), e -> { }, NOTHING);
+        await(started);
+        Thread second = r.start(ServiceJob.INSTALL, () -> together.set(first.isAlive()), e -> { }, NOTHING);
+        untilItWaits(second);
+        hold.countDown();
+        second.join(HANGS_S * 1_000);
+        assertWithMessage("two jobs at once").that(together.get()).isFalse();
+    }
+
+    /** Pause while the job still waits for the one before it: it is not forgotten when the job begins. */
+    @Test
+    void aStopWhileTheJobWaitsIsKept() throws InterruptedException {
+        JobRunner r = new JobRunner();
+        CountDownLatch started = new CountDownLatch(1), hold = new CountDownLatch(1);
+        AtomicBoolean stopped = new AtomicBoolean();
+        r.start(ServiceJob.DOWNLOAD, holding(started, hold), e -> { }, NOTHING);
+        await(started);
+        Thread second = r.start(ServiceJob.INSTALL, () -> stopped.set(r.stopRequested()), e -> { }, NOTHING);
+        untilItWaits(second);
+        assertWithMessage("the same press again, while it waits").that(r.repeats(ServiceJob.INSTALL)).isTrue();
+        assertWithMessage("a thread that helps the job before it").that(r.stopRequested()).isTrue();
+        r.requestStop();
+        assertWithMessage("a press after the stop is new work").that(r.repeats(ServiceJob.INSTALL)).isFalse();
+        hold.countDown();
+        second.join(HANGS_S * 1_000);
+        assertWithMessage("the job hears of the stop").that(stopped.get()).isTrue();
+    }
+
+    private static Runnable holding(CountDownLatch started, CountDownLatch hold) {
+        return () -> {
+            started.countDown();
+            try {
+                hold.await(HANGS_S, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+            }
+        };
+    }
+
+    /** Until the thread stands before the end of another one, or has gone past it. */
+    private static void untilItWaits(Thread t) {
+        while (t.isAlive() && t.getState() != Thread.State.TIMED_WAITING) Thread.onSpinWait();
     }
 
     /** A press that comes in when the work is done, but the word about it is still on its way, is new work and not a repeat. */

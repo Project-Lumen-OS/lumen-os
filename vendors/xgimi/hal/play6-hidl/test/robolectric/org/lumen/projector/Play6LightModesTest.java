@@ -75,14 +75,17 @@ public final class Play6LightModesTest extends Play6Session {
         assertThat(lamp()).isEmpty();
     }
 
+    private void theSetupIsOver() {
+        for (String flag : new String[] {"user_setup_complete", "tv_user_setup_complete"}) Settings.Secure.putInt(app.getContentResolver(), flag, 1);
+    }
+
     private static void lid(int status) {
         List<Hal.MusicPlayerEventListener> all = ReflectionHelpers.getStaticField(Hal.class, "MUSIC_LISTENERS");
         for (Hal.MusicPlayerEventListener l : all) l.onMusicPlayerEvent(4, 0, status);
     }
 
     @Test public void aClosedProjectorShowsItsLightUntilItIsOpened() {
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
-        Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
+        theSetupIsOver();
         lid(1);
         run(1_000);
         assertThat(AmbientLight.isOpen()).isTrue();
@@ -93,8 +96,7 @@ public final class Play6LightModesTest extends Play6Session {
 
     /** closed and opened again before the vendor has said whether a lens is in: its answer comes too late to light anything */
     @Test public void aLidThatIsOpenAgainStartsNothing() {
-        Settings.Secure.putInt(app.getContentResolver(), "user_setup_complete", 1);
-        Settings.Global.putInt(app.getContentResolver(), Settings.Global.DEVICE_PROVISIONED, 1);
+        theSetupIsOver();
         lid(1);
         lid(0);
         run(5_000);
