@@ -13,7 +13,7 @@ HOST=$(cd "$1" && pwd) KEYS=$(cd "$2" && pwd) OUT=$(realpath "$3") HERE=$(cd "$(
 W=$(mktemp -d); trap 'rm -rf "$W"' EXIT
 T=$W/lumen-signer
 mkdir -p "$T/tools/sign/third_party" "$T/apex-tools/bin" "$T/apex-tools/lib64" "$T/module-keys"
-cp "$HERE"/{sign_job,handover,sign_order,apexlib,key_files}.py "$HERE/keymap.json" "$T/tools/sign/"
+cp "$HERE"/{sign_job,handover,sign_order,apexlib,key_files}.py "$HERE"/keymap.json "$HERE"/keys.tsv "$T/tools/sign/"
 cp "$HERE/third_party/avbtool.py" "$T/tools/sign/third_party/"
 for t in $(python3 -B -c 'import sys; sys.path.insert(0, sys.argv[1]); import sign_order as s; print(*s.AOSP_TOOLS)' "$HERE"); do
   cp "$HOST/bin/$t" "$T/apex-tools/bin/"

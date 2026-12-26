@@ -118,7 +118,7 @@ internal class ModelTables(private val tree: ModelTree, folders: List<String>, p
     /** Every table by its name in the checkout. */
     fun all(): Map<String, String> = linkedMapOf("$MODULE/registry.toml" to registry(), "$MODULE/revisions.tsv" to revisions(), "$MODULE/layer/models.tsv" to layer(), "$MODULE/ci/live-starts.tsv" to starts(),
         "$MODULE/$PACKAGES".let { it to packages(read(it) ?: throw TreeRefused(it, "is not there")) },
-    ) + InstallTables(policies).all() + ComputerTable(models).all() + AppTables(described, menus, read).all()
+    ) + InstallTables(policies).all() + ComputerTable(models).all() + KeyTable(models, read).all() + AppTables(described, menus, read).all()
 
     private fun table(head: List<String>, rows: List<List<String>>) = (listOf(head) + rows).joinToString("") { it.joinToString("\t") + "\n" }
 

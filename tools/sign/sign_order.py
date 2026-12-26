@@ -24,9 +24,9 @@ the Android build-tools, openssl and Python 3 (JAVA_HOME and BUILD_TOOLS, withou
 
 kind is apk, apex or capex (sign the module inside, then pack it again). The role of a package is the name of its key. A module with the role
 `module` keeps the public AOSP keys that it has in the base (--module-keys) and only gets the packages that inner names, PATH IN THE PAYLOAD=ROLE.
-One with the role `release` gets the keys of its own name, <keys of the model>/apex. The Z9X is signed in full with release keys, and its keys lie in
---keys itself. Every other model has one key, <keys>/<model>/platform, and changes only what has the AOSP platform certificate or no signature yet. The
-Play 6 has keys of its own for the modules that change with it.
+One with the role `release` gets the keys of its own name, <keys of the model>/apex. keys.tsv says for each model in which folder below --keys its keys lie,
+which keys its packages may get, and what becomes of its modules: `module` keeps the AOSP keys, `release` signs each one with keys of its own, `changed` only
+those that change with a package. A model without a row is refused.
 
 The key of the film database lies with the other keys (--film-key, else DIR/tmdb_key, one line). Lumen Home gets it here, as its last entry assets/tmdb_key, if it came
 without one. So no build computer has it. An order for a release is refused without it: Lumen Home would show no posters.
@@ -69,10 +69,7 @@ FACTS = ("model", "version", "buildId", "commit", "baseSha256", "reviewSha256")
 COLUMNS = ("path", "kind", "role", "sha256", "size", "inner")
 PLATFORM = "platform"
 ROLES = (PLATFORM, "shared", "media", "networkstack", "releasekey", "sdk_sandbox", "bluetooth", "nfc")
-MODULE, RELEASE = "module", "release"
-IN_FULL = ("g0082",)                                    # the models whose files all get release keys
-OWN_MODULES = IN_FULL + ("g0058",)                      # the models whose modules get keys of their own name, the others keep the AOSP ones
-KEYS_OF = {"g0058": "play6", "g0130": "goat_elegant", "g0082": "."}     # where the keys of a model lie, if not in the folder of its name
+MODULE, RELEASE, CHANGED = "module", "release", "changed"
 SHA = re.compile(r"[0-9a-f]{64}")
 PATH = re.compile(r"[A-Za-z0-9_@+.-]+(/[A-Za-z0-9_@+.-]+)*")
 MIN_SDK = ["--min-sdk-version", "34"]
@@ -84,6 +81,7 @@ V1_FILE = re.compile(r"META-INF/([^/]+\.(SF|RSA|DSA|EC)|MANIFEST\.MF)")
 AOSP_TOOLS = ("apexer", "mke2fs", "e2fsdroid", "resize2fs", "sefcontext_compile", "debugfs_static")
 RESERVED_INODES = 10
 KEYMAP = os.path.join(HERE, "keymap.json")
+RULES = os.path.join(HERE, "keys.tsv")
 # what apksigner verify -v --print-certs says
 SCHEME_RX = re.compile(r"^Verified using (v[0-9.]+) scheme.*?: (true|false)$", re.M)
 SIGNER_RX = re.compile(r"^Signer #(\d+) certificate SHA-256 digest: ([0-9a-f]{64})$", re.M)
@@ -106,6 +104,19 @@ def run(cmd, env=None):
 
 
 # ------------------------------------------------------------------ the order
+def key_rules():
+    """{model: (the folder of its keys below --keys, the roles that its packages may have, what becomes of its modules)}"""
+    head, *rows = [line.split("\t") for line in read(RULES).decode().splitlines() if not line.startswith("#")]
+    need(head == ["model", "keys", "packages", "modules"], RULES + " is no table of this form")
+    out = {}
+    for model, folder, packages, modules in rows:
+        roles = set(packages.split(","))
+        need(roles <= set(ROLES) and modules in (MODULE, RELEASE, CHANGED) and model not in out, "%s: the row of %s" % (RULES, model))
+        need(folder == "." or PATH.fullmatch(folder) and ".." not in folder.split("/"), "%s: %s has its keys in %s" % (RULES, model, folder))
+        out[model] = folder, roles, modules
+    return out
+
+
 class Row:
     """One file of an order."""
 
@@ -156,11 +167,14 @@ class Order:
         self.rows = [Row(cells, file) for cells in lines[1:]]
         paths = [r.path for r in self.rows]
         need(self.rows and paths == sorted(set(paths)), file + ": the files are not sorted, or one is there twice")
-        self.full = model in IN_FULL
+        rules = key_rules()
+        need(model in rules, "%s: %s has no row in %s" % (file, model, os.path.basename(RULES)))
+        self.keys, self.may, own = rules[model]
+        self.full = own == RELEASE
         self.roles = {r.role for r in self.rows if r.kind == "apk"} | {role for r in self.rows for role in r.inner.values()}
-        need(self.full or self.roles <= {PLATFORM}, "%s: %s signs with the platform key alone, not with %s" % (file, model, ", ".join(sorted(self.roles - {PLATFORM}))))
+        need(self.roles <= self.may, "%s: %s signs with the key %s alone, not with %s" % (file, model, ", ".join(sorted(self.may)), ", ".join(sorted(self.roles - self.may))))
         for r in self.rows:
-            need(r.kind == "apk" or r.role == (RELEASE if model in OWN_MODULES else MODULE), "%s: %s: role %s is not for this model" % (file, r.path, r.role))
+            need(r.kind == "apk" or r.role == (MODULE if own == MODULE else RELEASE), "%s: %s: role %s is not for this model" % (file, r.path, r.role))
             need(r.kind == "apk" or self.full or r.inner, "%s: %s: no package in it changes: it does not belong into an order" % (file, r.path))
         modules = {r.name for r in self.rows if r.name}
         need(self.roles <= set(self.certificates), "%s names no certificate for %s" % (file, ", ".join(sorted(self.roles - set(self.certificates)))))
@@ -287,11 +301,11 @@ class Keys:
     """The keys of one order, all of them held to its certificates."""
 
     def __init__(self, tools, order, a, work):
-        folder = os.path.normpath(os.path.join(a.keys, KEYS_OF.get(order.model, order.model)))
+        folder = os.path.normpath(os.path.join(a.keys, order.keys))
         check_folder(folder)
         if any(r.role == RELEASE for r in order.rows):
             check_folder(os.path.join(folder, "apex"))
-        self.full, self.of, self.modules = order.full, {}, {}
+        self.may, self.of, self.modules = order.may, {}, {}
         for role in sorted(order.roles):
             self.of[role] = Key(folder, role, tools.openssl)
             need(self.of[role].sha == order.certificates[role], "%s: the order wants %s for %s, and %s has %s" % (order.model, order.certificates[role], role, self.of[role].pem, self.of[role].sha))
@@ -487,7 +501,7 @@ class Signer:
                 said = self.t.signers_of_base(here, files["/" + path])
                 need(said, what + " has a signature that does not hold")
                 roles = {self.role_after(d, n, True) for d, n in said[1]}
-                need(not roles & (set(ROLES) if keys.full else {PLATFORM}), "%s has an AOSP certificate that has to go, and the order does not name it" % what)
+                need(not roles & keys.may, "%s has an AOSP certificate that has to go, and the order does not name it" % what)
         for part in (apexlib.MANIFEST, "apex_build_info.pb"):
             need(part in z.namelist(), "%s has no %s" % (row.path, part))
             with open(os.path.join(w, part), "wb") as f:

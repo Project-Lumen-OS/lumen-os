@@ -142,6 +142,7 @@ private val tree = mapOf(
     "devices/ALIASES.tsv" to "# old name, code\nfar_neutral\ttwo001\n",
     AppTables.SERVER to "import sys\n${AppTables.BEGIN}OLD = 1\n${AppTables.END}print(FAMILIES)\n",
     AppTables.DOWNLOADS to "${AppTables.BEGIN}${AppTables.END}",
+    KeyTable.SIGNING to "layer-signing\t2\nrecipe\tfound\twhat\trole\tpublic\nrs20,x50\tunsigned\tours\tplatform\t-\nx50\taa\tanother\tmedia\t-\nrs20\taa\tanother\t-\t-\nx50\tmodule\tall\trelease\t-\nrs20\tmodule\tall\tmodule\t-\n",
     PACKAGES to "key\tapp\tmodel\nHome\tLumenHome\tone001\nProjector-gone\tLumenProjector\tgone\nAirPlay\tLumenAirPlay\t-\n",
 ).mapValues { (name, text) -> if (name.endsWith(".toml")) text.trimIndent() + "\n" else text }
 
@@ -334,6 +335,18 @@ private val cases = linkedMapOf<String, () -> Unit>(
         refused("$TWO: [installer] status computer_only, and the installer for a computer is the one of one001") {
             tables(edits(TWO, "[release]" to "[installer]\nstatus = 'computer_only'\n[release]"), edits(LINE, "profile = '{slug}'" to "profile = '{slug}'\nstatus = 'computer_only'")).all()
         }
+    },
+    // The computer that signs has no checkout. It takes the keys of a model from this table, and refuses a model that has no row.
+    "keys" to {
+        fun rows(vararg change: Pair<String, String?>) = tables(*change).all().getValue(KeyTable.FILE).lines().filter { !it.startsWith("#") }.also { same(it.first(), "model\tkeys\tpackages\tmodules") }.drop(1).dropLast(1)
+        same(rows(), emptyList<String>())
+        same(rows(edit(LINE, "family = 'neutral_family'", "family = 'neutral_family'\nkeys_dir = '{keys}/{codename}'")), listOf("one001", "two001").map { "$it\t$it\tplatform\tmodule" })
+        val whole = edit(LIVE, "[image]", "keys_dir = '{keys}'\n[image]")
+        same(rows(whole), listOf("live001\t.\tmedia,platform\trelease"))
+        same(rows(whole, KeyTable.SIGNING to tree.getValue(KeyTable.SIGNING).replace("rs20,x50", "rs20").replace("\nx50", "\nz9x")), emptyList<String>()) // nothing of this recipe is signed
+        refused("$LIVE: [device] keys_dir is {keys} or a folder in it, not neutral") { rows(edit(LIVE, "[image]", "keys_dir = 'neutral'\n[image]")) }
+        refused("${KeyTable.SIGNING}: says 0 times what the modules of x50 get") { rows(whole, edit(KeyTable.SIGNING, "x50\tmodule\tall\trelease\t-\n", "")) }
+        refused("${KeyTable.SIGNING}: is not there") { rows(whole, KeyTable.SIGNING to null) }
     },
     // What each model has, with the reason where one lacks something. A row that a model does not mention at all is a question, never a silent no.
     "matrix" to {

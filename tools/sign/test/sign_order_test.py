@@ -117,6 +117,13 @@ def files(top):
     return sorted(os.path.relpath(os.path.join(d, f), top) for d, _, names in os.walk(top) for f in names)
 
 
+# An installed projector takes no package with another key, so what each model has had from its first image on stays: the folder of its keys, and what gets one
+rules = sign_order.key_rules()
+check("the keys of a model lie in the folder of its name, but for the three oldest", {m: folder for m, (folder, _, _) in rules.items() if folder != m} == {"g0058": "play6", "g0082": ".", "g0130": "goat_elegant"}, rules)
+check("only the Z9X is signed in full", {m: roles for m, (_, roles, _) in rules.items() if roles != {"platform"}} == {"g0082": set(sign_order.ROLES)}, rules)
+check("only its modules and those of the Play 6 have keys of their own", {m: own for m, (_, _, own) in rules.items() if own != "module"} == {"g0058": "changed", "g0082": "release"}, rules)
+
+
 with tempfile.TemporaryDirectory() as t:
     keys, fin, apks = [os.path.join(t, d) for d in ("keys", "finished", "apks")]
     os.makedirs(keys, mode=0o700)
@@ -273,6 +280,7 @@ with tempfile.TemporaryDirectory() as t:
     refuse("a missing fact", "says nothing of reviewSha256", change=swap("reviewSha256\t%s\n" % ("c" * 64), ""))
     refuse("an unknown fact", "order.tsv: colour blue", change=swap("version\t", "colour\tblue\nversion\t"))
     refuse("a fact twice", "order.tsv: version 1", change=swap("version\t", "version\t1\nversion\t"))
+    refuse("a model that the table of the keys does not know", "g0999 has no row in keys.tsv", model="g0999")
     refuse("the order of another model", "is the order of g0111", facts=[("model", "g0111")])
     refuse("no table", "has no table", change=lambda text: text[:text.index("path\tkind")])
     refuse("other columns", "order.tsv: path sort", change=swap("path\tkind", "path\tsort"))
@@ -287,7 +295,7 @@ with tempfile.TemporaryDirectory() as t:
     refuse("no certificate for a role", "names no certificate for platform", change=swap("certificate\tplatform\t%s\n" % cert[one], ""))
     refuse("a certificate that nothing gets", "a certificate that nothing gets: media", certificates=[("platform", cert[one]), ("media", cert[one])])
     refuse("another certificate than the one of the key", "the order wants " + cert[two], certificates=[("platform", cert[two])])
-    refuse("another key than platform for this model", "signs with the platform key alone, not with shared", certificates=[("platform", cert[one]), ("shared", cert[one])],
+    refuse("another key than platform for this model", "signs with the key platform alone, not with shared", certificates=[("platform", cert[one]), ("shared", cert[one])],
            table=[("system/a.apk", "apk", "platform", base, "-"), ("system/b.apk", "apk", "shared", own, "-")])
     module = [("system/apex/m.apex", "apex", "module", own, "app/a.apk=platform")]
     refuse("a module with release keys for this model", "role release is not for this model", table=[("system/apex/m.apex", "apex", "release", own, "app/a.apk=platform")])

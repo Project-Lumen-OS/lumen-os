@@ -30,8 +30,9 @@ MUTANTS = {
     "empty_module": ('need(r.kind == "apk" or self.full or r.inner, ', "need(True, "),
     "certificate_may_lack": ("need(self.roles <= set(self.certificates), ", "need(True, "),
     "certificate_too_many": ("need(set(self.certificates) <= self.roles | modules, ", "need(True, "),
-    "any_role_for_any_model": ("need(self.full or self.roles <= {PLATFORM}, ", "need(True, "),
-    "release_module_for_any_model": ('need(r.kind == "apk" or r.role == (RELEASE if model in OWN_MODULES else MODULE), ', "need(True, "),
+    "any_role_for_any_model": ("need(self.roles <= self.may, ", "need(True, "),
+    "model_without_row": ("need(model in rules, ", "need(rules.setdefault(model, (model, {PLATFORM}, MODULE)), "),
+    "release_module_for_any_model": ('need(r.kind == "apk" or r.role == (MODULE if own == MODULE else RELEASE), ', "need(True, "),
     "file_beside_order": (' and os.listdir(os.path.join(folder, model)) == ["order.tsv"], ', ", "),
     "stray_object": ('    need(not strays, "%s: no order names', '    need(True, "%s: no order names'),
     "unknown_model": ('need(not unknown, "no order for', 'need(True, "no order for'),
@@ -42,8 +43,8 @@ MUTANTS = {
     "public_key_taken": ("need(self.of[role].sha not in tools.aosp, ", "need(True, "),
     "open_folder_taken": ("        check_folder(folder)\n        if any", "        if any"),
     "folder_of_modules_not_asked": ('            check_folder(os.path.join(folder, "apex"))\n', "            pass\n"),
-    "hb_has_no_folder": ('"g0130": "goat_elegant", ', ""),
-    "play6_has_no_folder": ('"g0058": "play6", ', ""),
+    "folder_of_the_table_ignored": ("os.path.join(a.keys, order.keys)", "os.path.join(a.keys, order.model)"),
+    "changed_modules_keep_keys": ("(MODULE if own == MODULE else RELEASE), ", "(RELEASE if own == RELEASE else MODULE), "),
     # a package
     "foreign_package_signed": ("need(self.role_after(digest, name, inside) == role, ", "need(True, "),
     "broken_package_signed": ('        need(said, what + " has a signature that does not hold")\n        need(len(', '        if not said:\n            return None\n        need(len('),
@@ -88,8 +89,8 @@ OF_KEYS = {
 }
 OF_MODULES = {
     "tools_not_proven": ("need(read(again) == system, ", "need(True, "),
-    "left_behind_not_seen": ("need(not roles & (set(ROLES) if keys.full else {PLATFORM}), ", "need(True, "),
-    "all_has_to_go": ("need(not roles & (set(ROLES) if keys.full else {PLATFORM}), ", "need(not roles & set(ROLES), "),
+    "left_behind_not_seen": ("need(not roles & keys.may, ", "need(True, "),
+    "all_has_to_go": ("need(not roles & keys.may, ", "need(not roles & set(ROLES), "),
     "missing_package": ('need(not gone, "%s has no', 'need(True, "%s has no'),
     "module_keys_not_asked": ("need([d for d, _ in said[1]] == [k.sha] and z.read(apexlib.PUBKEY) == k.public, ", "need(True, "),
     "name_not_asked": ("need(name == row.name, ", "need(True, "),

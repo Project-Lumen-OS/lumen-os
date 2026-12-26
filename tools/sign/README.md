@@ -22,12 +22,15 @@ signs no package, and the key of a package no update. The answer is proven over 
 
 `JAVA_HOME` and `BUILD_TOOLS` name the two tools, without them it is `~/tools/jdk-21` and `~/tools/build-tools-36.0.0`.
 
+Which keys a model has is a row of [keys.tsv](keys.tsv), made by `./gradlew :image-plan:modelTables` of `keys_dir` in its `model.toml` and of
+[signing.tsv](../../image-plan/layer/signing.tsv): the folder `KEYS` below `DIR`, the keys that its packages may get, and what becomes of its modules. An order for a model without a row is refused.
+
 | what | which key |
 |---|---|
-| a package of Lumen OS, a package of the base with the AOSP platform certificate | `DIR/<model>/platform`, for the one image of the HB line `DIR/goat_elegant/platform` |
-| a module with such a package in it | the package as above. The module keeps the public AOSP keys that it has in the base |
-| the same on the Play 6 | the package as above with `DIR/play6/platform`. The module gets keys of its own, `DIR/play6/apex/<module>` |
-| every package and module of the Z9X | `DIR/<role>` and `DIR/apex/<module>` |
+| a package of Lumen OS, a package of the base with the AOSP certificate of a role | `DIR/KEYS/<role>`. All models but the Z9X change nothing but `platform` |
+| a module, `modules` is `module` | the packages in it as above, and the module keeps the public AOSP keys that it has in the base |
+| a module, `modules` is `changed` | the same, but a module with such a package gets keys of its own, `DIR/KEYS/apex/<module>` |
+| a module, `modules` is `release` | every module gets keys of its own, `DIR/KEYS/apex/<module>` |
 
 A key is `<name>.pk8` with `<name>.x509.pem`, the one of the payload of a module is `<module>.pem` with `<module>.avbpubkey`. The folders have the mode 700,
 the private files 600.

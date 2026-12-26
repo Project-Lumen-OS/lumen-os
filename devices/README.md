@@ -108,6 +108,7 @@ out of the files above.
 | --- | --- |
 | `registry.toml` `revisions.tsv` `layer/models.tsv` `ci/live-starts.tsv` and the Projectors in `image-plan/apps/packages.tsv`, the first four in `image-plan` | the build of the images |
 | `InstallModels.java` `FwCodes.java` | the installer and the updates: decisions, partitions |
+| `keys.tsv` in `tools/sign` | the computer that signs: where the keys of a model lie and what gets one |
 | `GmpfModels.java` | the apps for the stable AIDL interface of XGIMI: which hashes a firmware may answer with |
 | `Models.java` `VcontrolModels.java` `cast/models.tsv` `dlp_parts.tsv` | statistics, the phone remote, screen mirroring, the page About |
 | the marked blocks of `lumen_stats.py` and `github_downloads.py` | the server |

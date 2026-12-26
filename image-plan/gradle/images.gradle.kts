@@ -159,10 +159,15 @@ val imageOrder = tasks.register("imageOrder") {
     }
 }
 
-// The Play 6 has compiled code beside six packages, because the device is slow and has little memory. It is made from the packages of this build with the compiler and the
+/** Whether the layer of [model] has compiled code beside its packages: its plan names the files that imageCode makes. */
+fun imageCompiles(model: String): Boolean = "\tmade/arm32-legacy/" in imageTable("layer/plans/$model.tsv")
+/** The one asked model with such code. A second one would write its files over those of the first. */
+val imageCompiled: String? by lazy { imageModels.filter { model -> imageCompiles(model) }.also { check(it.size < 2) { "BLOCKED: ${it.joinToString(" and ")} have compiled code, and imageCode makes that of one model" } }.singleOrNull() }
+
+// A slow device with little memory has compiled code beside some packages, as the Play 6 has. It is made from the packages of this build with the compiler and the
 // boot classes of its base, and kept for the same packages.
 val imageCodeJobs = tasks.register<JavaExec>("imageCodeJobs") {
-    description = "List the packages that the layer of the G0058 has compiled code for."
+    description = "List the packages that the layer of the asked model has compiled code for."
     dependsOn(imageOrder)
     val table = imageRoot.file("made/jobs.tsv")
     outputs.file(table)
@@ -170,15 +175,15 @@ val imageCodeJobs = tasks.register<JavaExec>("imageCodeJobs") {
     classpath = imageRuntime
     mainClass.set("org.lumen.imageplan.packinputs.PackCompileJobsKt")
     maxHeapSize = "512m"
-    onlyIf("no image of the G0058 is asked for") { "g0058" in imageModels }
+    onlyIf("no asked image has compiled code") { imageCompiled != null }
     doFirst {
         delete(table)
-        args(projectDir, imageOrderFile, ImageSelection(imageTable("registry.toml")).one("g0058"), table.asFile)
+        args(projectDir, imageOrderFile, checkNotNull(imageCompiled), table.asFile)
     }
 }
 val imageCode = tasks.register<PackageCompile>("imageCode") {
     description = "Compile these packages twice with the compiler that belongs to their base."
-    onlyIf("no image of the G0058 is asked for") { "g0058" in imageModels }
+    onlyIf("no asked image has compiled code") { imageCompiled != null }
     jobs.fileProvider(imageCodeJobs.map { it.outputs.files.singleFile })
     kit.fileProvider(imageCodeJobs.map { File(checkNotNull(imageFetched.get()["compiler-arm32-legacy"]) { "BLOCKED: the input compiler-arm32-legacy of inputs.lock" }) })
     destination.set(imageRoot.dir("made/arm32-legacy"))
@@ -268,7 +273,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
     val need = tasks.register("imageNeed-$model") {
         description = "See whether the image of $model is there already, and whether this computer can make it."
         dependsOn(imageOrder, imageRuntime)
-        if (Regex("\\tmade/arm32-legacy/").containsMatchIn(imageTable("layer/plans/$model.tsv"))) dependsOn(imageCode)
+        if (imageCompiles(model)) dependsOn(imageCode)
         before?.let { mustRunAfter(it) }
         doLast {
             imageOutcomes[model] = "not finished"
