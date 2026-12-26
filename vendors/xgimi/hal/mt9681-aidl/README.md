@@ -49,6 +49,12 @@ the row and its words        the stock's order of calls        one method, one c
 
 Never sent: 56 generateLogoByTrapezoid (the vendor draws its boot logo by itself), the numbers for XGIMI's statistics, and the factory channel for brightness.
 
+### A new call
+
+1. A row in `devices/g0111/hal/codes.tsv`, then `./gradlew generateHalCodes`. A line in `GmpfCall` with the values that may go out, and the same one in `devices/g0111/research/allowed_lumenprojector.tsv`.
+2. A method in the client of its subject, and the row in its `Mt9681...Rows`. `ModelRows.BASE` names a row that every model has, `rows` in `hal/stock_rows.tsv` one that only some have. If those need classes of their own, it is a part, as `parts/altitude`.
+3. A door in `VendorDoors` of the tests: `VendorGuardTest` then calls it with every number, on every model and firmware.
+
 ## What a model has
 
 Data, never code. `hal/stock_rows.tsv` and `hal/picture_modes.tsv` of the model or its line are assets of the app. `ModelMenu` describes the keys. A row of the menu needs

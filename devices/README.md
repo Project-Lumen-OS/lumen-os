@@ -69,7 +69,8 @@ What projectors of several makers have in common, such as `no_game_menu.menu.jso
 | `features` | adds a row or replaces it in its place. `after` names the row that a new one stands behind |
 | `off` | says why a row is not there, and takes it away if a layer below gives it |
 | `hints` `keys` `game_menu` | merged key by key, `null` takes one away |
-| `sections` | the order of the original menu for the pages keystone and picture |
+| `sections` | the order of the original menu for the pages keystone and picture. `stock` beside it names the tree of the original settings that it was read from: each model names its own |
+| `model_rows` | only in the widest layer: the rows of General, Network, Input source, Bluetooth and For developers that not every model has. Any other row of these pages belongs to all |
 | `note` | where the facts were found. It is for the reader and does not get into the app |
 
 A list of one row can differ between models that have the same code table: the RS 20 with Dolby Vision have two picture modes more. Then the family has a second layer with the row (`rs20-dolby.menu.json`), `codes.from` makes a

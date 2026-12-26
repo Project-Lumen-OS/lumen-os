@@ -37,7 +37,7 @@ It takes only a `users.noreply.github.com` address as the author of a commit.
 
 ## Texts
 
-Users read every text on a television, in English, Russian and other languages. Write short and plain words. English is in `res/values`, Russian in `res/values-ru`, and both have the same keys. A text of the manufacturer is never copied. If you do not know a language, leave its text out, and the English one is shown.
+Users read every text on a television, in English, Russian and other languages. Write short and plain words. English is in `res/values`, each other language in `res/values-<locale>` with the same keys, and `guards` names a language that lacks one. If you do not speak it, translate as well as you can and name the language in the pull request. A text of the manufacturer is never copied.
 
 ## What never goes into the repository
 

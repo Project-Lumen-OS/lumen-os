@@ -68,10 +68,15 @@ still find it.
 
 ## A new row
 
-1. An id in `FeatureId`, its page in `MenuSpec`, its texts in all 18 languages under `res`, its label in `MenuLabels`.
-2. The model's `menu.json` names it.
-3. The adapter reads it into the `MenuState` and writes it in `set`. A feature without a vendor call goes into a `ValueSource`.
-4. `./gradlew :lumen-menu:check`. It writes the menu of every model as text; compare it with `test/snapshots` and copy what you meant.
+1. An id in `FeatureId` with its kind, its page in `MenuSpec`, its label in `MenuLabels`, its text in all 18 languages under `res`.
+2. `off` in `devices/_menu/base.menu.json` says why a projector does not have it, and `features` in the menu of each family that has it takes it back ([the menu](../../../devices/README.md#the-menu)). `./gradlew :image-plan:modelRules` names a
+   model about which nothing is said.
+3. Each adapter whose models have it reads it into the `MenuState` and writes it in `set`. [vendors/xgimi/hal](../../../vendors/xgimi/hal/README.md#a-new-call-to-the-vendor) has the way of a new vendor call. A feature that is the same without
+   one everywhere goes into a `ValueSource`.
+4. `./gradlew :lumen-menu:check` writes each menu that has changed as text. Compare, and copy what you meant: `cp -R build/gradle/lumen-menu/recorded/. apps/core/lumen-menu/test/snapshots/`.
+5. The checks of the adapters. `LiveMenu` presses every option of every model over a made-up vendor. `dead rows and options` names what is not answered: the adapter, or the vendor of the test, which has to keep the new value
+   (`keepsAll` in `HidlFamily`, `VendorDoors` of the MT9681).
+6. A file in [changes](../../../changes/README.md) with its note for the users.
 
 ## A new icon
 
