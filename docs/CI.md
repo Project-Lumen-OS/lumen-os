@@ -176,7 +176,7 @@ The gate takes nothing that another job has written: its Gradle comes from the a
 
 ### The commit of the programs
 
-All programs of a stage are those of **one commit** of `main`, which the owner has written into the form of the private repository. A change of `main` alone changes none of them. The tables of the models come from `main` itself, from the commit at which the button was pressed. So a new model or the next beta needs nothing there, and only a change of the programs does. The report of `take` says when `main` has newer ones, and so does this command:
+All programs of a stage are those of **one commit** of `main`, which the owner has written into the form of the private repository. A change of `main` alone changes none of them. The tables of the models come from `main` itself, from the commit at which the button was pressed, for which `check` has ended well. So a new model or the next beta needs nothing there, and only a change of the programs does. The report of `take` says when `main` has newer ones, and so does this command:
 
 ```sh
 git fetch origin && ./gradlew :image-plan:imageForms -PimageForms=<clone of lumen-infra>/.github/workflows

@@ -43,8 +43,11 @@ internal const val APPS = "build/apps/packages"
 internal class ImageJob(private val module: Path, private val work: Path, private val options: Map<String, String>, private val env: Map<String, String>,
                         private val say: (String) -> Unit, /** Where the tables of the models are. */
                         private val tables: Path = env["LUMEN_TABLES"]?.takeIf { it.isNotBlank() }?.let { Path.of(it).resolve("image-plan") } ?: module,
-                        /** The reviewed registry. A case may ask with another one. */
-                        private val reviewed: () -> Planner = { Planner.load(tables.resolve("registry.toml")) }, private val host: () -> HostNow = { hostNow(module) }) {
+                        /**
+                         * The reviewed registry. A case may ask with another one. The digests of the review are a part of the programs, so tables of another commit have others: `check` has held them to their own
+                         * review on main, and stage.yml asks for that before.
+                         */
+                        private val reviewed: () -> Planner = { tables.resolve("registry.toml").let { if (tables == module) Planner.load(it) else Planner.unreviewed(it) } }, private val host: () -> HostNow = { hostNow(module) }) {
     private val inputs by lazy { ImageInputs.of(env, { rules.planner.registry }, { rules.recipes }) }
     /** Only in a rehearsal with neutral files in the place of the checkout. */
     private val directory get() = inputs as? NeutralInputs
