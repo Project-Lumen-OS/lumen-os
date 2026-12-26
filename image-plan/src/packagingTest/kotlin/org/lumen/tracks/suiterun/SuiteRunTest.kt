@@ -128,15 +128,16 @@ jar("lacking", "first") { required.set(listOf("Third")) }
 """
 
 private val cases: Map<String, SuiteLab.() -> Unit> = linkedMapOf(
-    // The same question again, then one byte, one variable, one mask and one argument.
+    // The same question again, then one byte, a variable that no suite gets, one that it gets, one mask and one argument.
     "kept" to {
         val here = Place("kept")
         here.ask(EXECUTED)
         here.ask(KEPT)
         here.edit("good 0ne")
         check("NEUTRAL SAW good 0ne" in here.ask(EXECUTED))
-        here.ask(EXECUTED, variables = mapOf("NEUTRAL" to "1"))
         here.ask(KEPT, variables = mapOf("NEUTRAL" to "1"))
+        here.ask(EXECUTED, variables = mapOf("LOGNAME" to "neutral"))
+        here.ask(KEPT, variables = mapOf("LOGNAME" to "neutral"))
         here.ask(EXECUTED, umask = "027")
         here.ask(EXECUTED, "-Pword=print", umask = "027")
     },
@@ -282,7 +283,7 @@ private val cases: Map<String, SuiteLab.() -> Unit> = linkedMapOf(
         suite.edit("good 0ne")
         check("Reusing configuration cache" in suite.ask(EXECUTED, cached) && "Reusing configuration cache" in suite.ask(KEPT, cached))
         // The variables of this process, not those of the one that stored it. A place in an inherited one is no place that the registration has given.
-        check("Reusing configuration cache" in suite.ask(EXECUTED, cached, variables = mapOf("NEUTRAL" to "/usr")))
+        check("Reusing configuration cache" in suite.ask(EXECUTED, cached, variables = mapOf("LOGNAME" to "/usr")))
         val here = Project("configuration-jar", JARS)
         here.write("first/First.kt", "internal fun first() = 1\n")
         here.write("second/Second.kt", "class Second { val one = first() }\n")

@@ -25,6 +25,7 @@ import org.gradle.api.specs.Spec
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
+import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
@@ -61,6 +62,9 @@ abstract class SuiteRun : WorkerExec() {
 
     /** The arguments, see [takes]. The places of this checkout are in them only by name. */
     @get:Input abstract val words: ListProperty<String>
+
+    /** Which programs this computer has, for a suite that starts some of them, see org.lumen.gradle.Computer. Another version of any of them asks it again. */
+    @get:Input @get:Optional abstract val computer: Property<String>
 
     /** Set where tasks are asked for as gates. */
     @get:Internal abstract val demanded: Property<Boolean>
@@ -121,7 +125,7 @@ abstract class SuiteRun : WorkerExec() {
      */
     private fun requireKnownPlaces() {
         val inside = Regex(Regex.escape(module.get().asFile.path) + "(?![A-Za-z0-9._+~-])")
-        val given = environment.filter { (name, value) -> name !in SHELL && System.getenv(name) != "$value" }.map { (name, value) -> "$name=$value" }
+        val given = variables().filterKeys { it !in PASSED }.map { (name, value) -> "$name=$value" }
         val reason = (words.get() + allJvmArgs + given).firstNotNullOfOrNull { word ->
             val named = listOf(MODULE, SCRATCH, MADE).any(word::startsWith) // by takes, which refuses a text that begins like this
             val places = if (word.startsWith("/")) listOf(word) else if (named) emptyList() else word.split(NO_PLACE).filter { it.startsWith("/") }
@@ -136,6 +140,9 @@ abstract class SuiteRun : WorkerExec() {
         storage.delete { it.delete(answer) }
         throw IllegalStateException(reason)
     }
+
+    /** What the process of the suite gets: the names in [PASSED] and what the registration has set. The rest belongs to a terminal or to one run of a workflow. */
+    private fun variables(): Map<String, Any> = environment.filter { (name, value) -> name in PASSED || System.getenv(name) != "$value" }
 
     /** One file of [host], or a directory with nothing but files of it. */
     private fun holds(place: File): Boolean {
@@ -154,19 +161,19 @@ abstract class SuiteRun : WorkerExec() {
     private fun bytes(): String {
         val root = module.get().asFile
         return (classpath.files.map { "class ${sha256(it)} ${it.name}" } + products.files.sorted().map { "product ${sha256(it)} ${it.name}" } + host.files.sorted().map { "host ${sha256(it)} ${it.name}" } +
-            declared().map { "file ${sha256(it)} ${it.relativeTo(root).invariantSeparatorsPath}" }).joinToString("\n")
+            declared().map { "file ${sha256(it)} ${it.relativeTo(root).invariantSeparatorsPath}${if (it.canExecute()) " is a program" else ""}" }).joinToString("\n")
     }
 
     /**
      * The raw bytes of everything declared, and what else a JVM sees. Gradle trusts size and mtime of a file, leaves out much of a JAR
-     * and knows nothing about the environment and the umask that a process inherits.
+     * and knows nothing about the [variables] and the umask that a process inherits.
      */
     @Input
     fun getHeld(): String {
         requireKnownPlaces()
         val launcher = javaLauncher.get().metadata
         val process = File("/proc/self").toPath()
-        val variables = environment.filterKeys { it !in SHELL }.toSortedMap().map { "${it.key}=${it.value}" }.joinToString("\u0000")
+        val variables = variables().toSortedMap().map { "${it.key}=${it.value}" }.joinToString("\u0000")
         val now = bytes().also { before = it }
         return listOf(
             "jvm ${launcher.javaRuntimeVersion} ${sha256(launcher.installationPath.file("lib/modules").asFile.canonicalFile)}",
@@ -186,6 +193,7 @@ abstract class SuiteRun : WorkerExec() {
             val target = stage.resolve(file.relativeTo(root)).toPath()
             Files.createDirectories(target.parent)
             Files.newInputStream(file.toPath(), NOFOLLOW_LINKS).use { Files.copy(it, target) }
+            if (file.canExecute()) target.toFile().setExecutable(true)
         }
         setArgs(words.get().map {
             when {
@@ -196,6 +204,8 @@ abstract class SuiteRun : WorkerExec() {
             }
         })
         systemProperty("java.io.tmpdir", own)
+        // The last two are for the builds that a suite starts. They follow from the task and from the JVM, which are in the key.
+        environment = variables() + mapOf("TMPDIR" to own.path, "JAVA_HOME" to javaLauncher.get().metadata.installationPath.asFile.path)
         workingDir = stage
         super.exec()
     }
@@ -218,8 +228,8 @@ abstract class SuiteRun : WorkerExec() {
         /** What cannot be in a path of these projects. It parts the words of a text. */
         val NO_PLACE = Regex("[^A-Za-z0-9._/+~-]+")
 
-        /** What a shell changes from line to line. Everything else of the environment is a part of the key. */
-        val SHELL = setOf("PWD", "OLDPWD", "SHLVL", "_", "TERM", "COLUMNS", "LINES", "INVOCATION_ID", "JOURNAL_STREAM", "XDG_SESSION_ID", "SSH_CLIENT", "SSH_CONNECTION", "SSH_TTY")
+        /** The variables that a suite takes over from whoever starts the build. Their values are a part of the key. */
+        val PASSED = setOf("PATH", "HOME", "USER", "LOGNAME", "LANG", "LC_ALL", "LC_CTYPE", "TZ")
     }
 }
 
