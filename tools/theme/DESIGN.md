@@ -457,9 +457,6 @@ XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` 
 | `SCRIM_POWER_A` | `SCRIM` | 0.7 | RoundTilePanel |
 | `SCRIM_POWER_B` | `SCRIM` | 0.85 | RoundTilePanel |
 | `SCRIM_RECENTS` | `SCRIM` | 0.88 | RecentsView |
-| `SCRIM_SKY_SCRIM` | `SCRIM` | 0.22 | SkyView |
-| `SCRIM_SKY_SCRIM_A` | `SCRIM` | 0.8 | SkyView |
-| `SCRIM_SKY_SCRIM_B` | `SCRIM` | 0.94 | SkyView |
 | `SCRIM_UPDATER` | `SCRIM` | 0.6 | NoticeActivity |
 | `SCRIM_WALL_INTRO` | `SCRIM` | 0.72 | WallColorWindows |
 | `SCRIM_WALL_SAVE_ASK` | `SCRIM` | 0.5 | WallColorWindows |

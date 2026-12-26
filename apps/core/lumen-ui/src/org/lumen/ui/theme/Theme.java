@@ -529,12 +529,6 @@ public final class Theme {
         @ThemeAlpha public static final float SCRIM_POWER_B = 0.85f;
         /** Variant of SCRIM: RecentsView. */
         @ThemeAlpha public static final float SCRIM_RECENTS = 0.88f;
-        /** Variant of SCRIM: SkyView. */
-        @ThemeAlpha public static final float SCRIM_SKY_SCRIM = 0.22f;
-        /** Variant of SCRIM: SkyView. */
-        @ThemeAlpha public static final float SCRIM_SKY_SCRIM_A = 0.8f;
-        /** Variant of SCRIM: SkyView. */
-        @ThemeAlpha public static final float SCRIM_SKY_SCRIM_B = 0.94f;
         /** Variant of SCRIM: NoticeActivity. */
         @ThemeAlpha public static final float SCRIM_UPDATER = 0.6f;
         /** Variant of SCRIM: WallColorWindows. */
