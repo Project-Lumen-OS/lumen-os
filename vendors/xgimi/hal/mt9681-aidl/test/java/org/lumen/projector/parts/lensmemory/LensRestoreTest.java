@@ -417,7 +417,9 @@ public final class LensRestoreTest {
         long before = System.nanoTime(), now = LensSnapshot.REAL.now();
         LensSnapshot.REAL.sleep(3);
         assertThat(System.nanoTime() - before).isAtLeast(3_000_000L);
-        assertWithMessage("a clock that no change of the date moves").that(LensSnapshot.REAL.now() - now).isAtLeast(2L);
+        long waited = LensSnapshot.REAL.now() - now;
+        assertWithMessage("a clock that no change of the date moves").that(waited).isAtLeast(2L);
+        assertWithMessage("in milliseconds").that(waited).isLessThan(60_000L);
     }
 
     @Test
