@@ -1,0 +1,63 @@
+# Where a value lives
+
+One question to every value of a projector: who has the true one? For what the hardware does it is the vendor. Lumen asks, shows the answer and keeps none of it: a class that
+remembers such a value for later is a second owner and a mistake. What Lumen adds itself has one owner in Lumen, which stores it and hands it to everybody else.
+
+## What is known of a value
+
+| | meaning | a row | the network API | a module |
+|---|---|---|---|---|
+| CONFIRMED | read, after the last write too | the value | the value, `confirmed` after a change | the value |
+| UNKNOWN | not read yet, or it may have changed since | three dots | 503, or its name in `unread` | `not_ready`, or its name in `unread` |
+| FAILED | the projector has it and did not say it | a dash | its name in `unread` | its name in `unread` |
+| ABSENT | this model, or this picture, has no such thing | no row | 501, not listed | not listed |
+
+The four are `Known` of lumen-menu. No likely value stands for one of the last three. A command that was taken confirms nothing: `Answer.now` is the value read after the write, and
+only that is told to the others.
+
+## The way of a value
+
+    vendor  <->  adapter (ProjectorFeatures of the family)  <->  FeatureStore, one per process  <->  whoever shows or changes it
+
+The rows of the menu, the game menu, the keys of the remote, Lumen Core with the network API and the modules, and RS-232 all go through the store, so a rule, a question or a refusal
+holds for each of them. The voice opens pages and apps, and changes only the volume. What an adapter learns by an event of the vendor makes the values old (`outdated`, `stale`), and the next one who needs them reads again. A late answer never stands over a
+newer one ([lumen-menu](../apps/core/lumen-menu/README.md#one-change-from-the-key-to-the-hardware), `Newest` of lumen-ui).
+
+| value | true one | read by | written by | confirmed by | who hears of it |
+|---|---|---|---|---|---|
+| Picture mode | the vendor, for each input | the adapter, as a `PictureNow`: a mode of the stock, of the user, the one of a game, or another | the store | the read after the write | menu, signal card, modules (`EV_PICTURE_MODE`), and by the vendor's own event |
+| Names of the user's picture modes | `Settings.System` `customize_data_key`, as the stock has it | `CustomPictures` | `CustomPictures` | the setting read again | the options of the row |
+| Colour temperature, white balance, gamma, MEMC and the other picture values | the vendor, for each input, mode and kind of signal | the adapter | the store; for the other inputs `InputCopy`, when they are on screen | the read after each write | menu, `InputCopy` |
+| HDR or SDR | the signal | the adapter (`HdrFormat` in the `MenuState`), the signal card by itself | nobody | | menu (`SignalRule` greys what does not go with it), `VideoFormat` (tips and logos), `GameKeep` |
+| Game mode | the vendor, for each input | `GameState` out of the vendor's own property | `GameSwitch` for the user, `GameSession` for the rule Auto, `GameHold` for a console | the property | menu, game menu, `GameKeep`, and by the vendor's events |
+| Speed and the items of the game menu | the vendor, for each input | `GameWrites.read` | `GameWrites`, the one door for the row and for the game menu | its getter, asked until it agrees; one that disagrees closes the item until the next boot (`GameRead.closed`) | row Game speed, game menu |
+| What an input had before Lumen set it up for a console | `GamePrefs`, on the disk before the first write | `GameHold` | `GameHold` | | `GameHold`, which puts it back |
+| Brightness | the vendor | the adapter | the store. A module: `LightGovernor` of Lumen Core, never brighter than the user's. A page of the Play 6: `LevelLoan` | the read after the write | menu, modules |
+| Light off ("Turn off screen") | the vendor, with a mark that outlives the process | `LampOff` | `LampOff` | | keys, power |
+| Iris | the vendor | the adapter | the store, once for each sweep of the keys | the read after the write | menu. `IrisRule`: while it holds the light, the row of the brightness is closed |
+| DBLE, the dynamic black | the vendor | the adapter | the store. A module: `DbleLease`, which gives it back with the last holder | the read after the write | menu, modules |
+| Sound output and format | `SoundOutput` of lumen-audio | `SoundOutput.state` | `SoundOutput` | the route of Android. The format is the one asked for: no projector tells the one in use | menu, HDMI-CEC |
+| Volume | Android, the music stream | `ModuleScreens` | the keys, the store | the stream read again | menu, voice, network API |
+| Equalizer | `PeqEngine`: the vendor has no getter | `PeqEngine` | `PeqEngine` | the answer to each write | the page of the equalizer |
+| eARC | the vendor | `EarcLink`: event 11, one read after each connection | the store (`setEARCEnable`) | the event | `SoundOutput`, the copies of the EDID |
+| HDMI input on the window | the vendor | `InputWindow` | `InputWindow`, after the HDMI app has opened or closed a session | the source read again | menu, game mode, `InputCopy` |
+| What is plugged in, its name | `org.lumen.tvinput` | `HdmiPorts` | | | menu, Home, game menu |
+| Keystone, focus, zoom, lens shift | the vendor | the screen that adjusts it (`CornerSession`, `ZoomSession`) | whoever has the motors: `GeometryOwner` gives them to one at a time | the corners or the place read after a move | menu, network API. What was opened and not closed is owed on the disk: `OwedStore` |
+| Eye protection | the vendor | the adapter | the store | the read after the write | menu. What covers the picture: `EyeGuard` with `EyeRequest`, on the MT9681 projectors the app eyeguard |
+| First setup is over | `Settings.Secure`, both flags | `FirstSetup.done` | `SetupWizard` | the flags read again | everything that may open something over it |
+| Home screen | Android, the role HOME | `HomeScreens` | `LauncherSwitcher` | the role read again; a switch that failed puts the choice of before back | menu, setup |
+| On, off, asleep | Android's `PowerManager` | `ScreenState`: ON, OFF or UNKNOWN. An unknown state makes no light and moves no motor | `PowerActions`, one action at a time | the broadcasts of the display | every part that follows the screen |
+
+## Five frequencies
+
+They are five values and never stand for one another. All of them are a `Rate`, which knows how exactly it was read, and `Rate.NONE` says nothing.
+
+| | what it is | field of the signal card |
+|---|---|---|
+| content | the frames of the film, by the decoder or the player | `videoRate` |
+| signal | what comes in over HDMI, steady after two reads | `rate` |
+| Android | the refresh rate of the display that Android draws for | `screenRate` |
+| panel | what the panel gets from the picture chip | `panelRate` |
+| chip | what the DMD controller says it does | `chipRate` |
+
+The frame counter of a game shows the panel while VRR runs and else the signal, as the stock does (`GameWrites.fps`).

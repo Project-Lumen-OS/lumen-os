@@ -20,7 +20,8 @@ After a change a row shows what was read, not what was pressed: a write that the
 the command (`Answer.done`) and that it has the value (`Answer.confirmed`) are two things.
 
 What is known of a value is one of four answers, `Known`, from the adapter to the last consumer: read, not read yet (the dots on a row), not
-said by the projector (the dash), not there (no row). No likely value stands for one of the last three.
+said by the projector (the dash), not there (no row). No likely value stands for one of the last three. [docs/STATE.md](../../../docs/STATE.md) names
+the owner of every value, who reads and writes it, and how a write is confirmed.
 
 The answers come later, and in between the user presses again, the input changes or the vendor's service dies. `FeatureStore` puts them in
 order: a read that a change has overtaken is done again, a projector that has gone has no values, and who asks for true values

@@ -61,6 +61,7 @@ jmgo = "kd11cn"
 "rs232-keys-1217.md" = "X50 and TITAN have it since their last beta"
 "standby-1226.md" = "it changes the Play 6 alone, which is not in this wave"
 "updater-words-1226.md" = "words that a projector shows only when it cannot take an update"
+"values-1227.md" = "moments in which the projector does not answer or the power goes, and nobody has reported one"
 "voice-late-1226.md" = "rare moments, and only with a key of one's own for the Gemini voice or a keyboard that is closed while it listens"
 "z6x-pro-flagship-live-1218.md" = "that model is not in this wave"
 
@@ -106,6 +107,14 @@ from = "keys-child-lock-1227.md"
 en = "A button of the remote that opens an app asks for the password of the child lock too."
 ru = "Кнопка пульта, которая открывает приложение, тоже спрашивает пароль детского режима."
 short = ["Remote buttons ask for the child lock password.", "Кнопки пульта спрашивают детский пароль."]
+
+[[note]]
+id = "voice-child-lock"
+day = "2026-12-27"
+for = "all -kd11cn"
+from = "voice-child-lock-1227.md"
+en = "The voice assistant asks for the password of the child lock before it opens an app."
+ru = "Голосовой помощник спрашивает пароль детского режима, прежде чем открыть приложение."
 
 [[note]]
 id = "inputs-steady"
