@@ -33,6 +33,7 @@ final class GmpfGeometryRows extends GmpfRows {
         switch (f) {
             case KEYSTONE_REALTIME:
             case KEYSTONE_ON_MOVE:                                        // two names of one switch in the stock trees
+                MotionHold.userSetKeystone();
                 menu.write(f, "keystone after a move " + v, (g, g2) -> {
                     GmpfCorners.resumeAfterAngles(app, g);
                     g.setMoveAk(on);

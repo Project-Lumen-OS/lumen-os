@@ -13,6 +13,7 @@ import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.ManualFocus;
 import org.lumen.projector.panel.GmpfCorners;
+import org.lumen.projector.power.MotionHold;
 
 import java.io.FileInputStream;
 import java.io.IOException;
@@ -352,10 +353,11 @@ final class HalController {
             case POWER_ON_AF: client.setPowerOnAf(on); break;
             case POWER_ON_AK: client.setPowerOnAk(on); break;
             case MOVE_AF:
+                MotionHold.userSetFocus();
                 client.setMoveAf(on);
-                Ui.main().post(org.lumen.projector.power.MotionHold::userSetFocus);
                 break;
             case MOVE_AK:                                       // on every mount, the ceiling too, as stock
+                MotionHold.userSetKeystone();
                 GmpfCorners.resumeAfterAngles(app, client);
                 client.setMoveAk(on);
                 break;

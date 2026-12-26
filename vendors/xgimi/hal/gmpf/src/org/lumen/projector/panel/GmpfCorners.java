@@ -27,7 +27,7 @@ import org.lumen.projector.ui.OverlayPanelHost;
  *
  * <p>What the family does its own way is in {@link Family}: 194, 18 and the reset.
  *
- * <p>The pause of the real-time keystone is also for the two shorter moves of the picture here, the shift of the zoom card and the
+ * <p>The pause of the real-time keystone is also for the other moves of the picture here, the rotation, the shift of the zoom card and the
  * reset of the menu ({@link #pauseRealtime}), and for the level angles of the keystone page ({@link #pauseForAngles}). What a session
  * still owes is sent after the next connection, and three times 5 s after a call that failed.
  */
@@ -36,10 +36,9 @@ public final class GmpfCorners implements CornersIo {
     /** 18(true, 0) went out: 18(false, 0) is owed. */
     private static final String PREPARED = "corners_prepared";
     /** The real-time keystone was on and 573(2, false) went out: 573(2, true) is owed. */
-    private static final String PAUSED = "realtime_paused";
-    /** The same call, owed by the level angles, and by the card of the rotation. */
-    private static final String BY_ANGLES = "angles_ak_paused";
-    static final String BY_ROTATION = "rotate_ak_paused";
+    static final String PAUSED = "realtime_paused";
+    /** The same call, owed by the level angles, and by the card of the rotation of versions before 2026-12-27. */
+    private static final String BY_ANGLES = "angles_ak_paused", BY_ROTATION = "rotate_ak_paused";
     private static final long AGAIN_MS = 5_000;
     private static final int TRIES = 3;
 
@@ -78,7 +77,7 @@ public final class GmpfCorners implements CornersIo {
         }
         Hal.runDelayed((g, g2) -> {
             OwedCalls owed = OwedStore.calls(app);
-            if (!owed.owed(PREPARED) && !owed.owed(PAUSED) && !owed.owed(BY_ANGLES)) return;
+            if (!owed.owed(PREPARED) && !paused(owed)) return;
             boolean paid = false;
             if (!GeometryOwner.busy()) {                                          // a card that is open may need the pause, and pays itself
                 Log.i(TAG, "sending what a session owes");
@@ -88,6 +87,9 @@ public final class GmpfCorners implements CornersIo {
         }, AGAIN_MS);
     }
 
+    /** The real-time keystone was on when somebody paused it, and waits for its end. */
+    private static boolean paused(OwedCalls owed) { return owed.owed(PAUSED) || owed.owed(BY_ANGLES) || owed.owed(BY_ROTATION); }
+
     /**
      * HAL thread, before the picture is moved: the real-time keystone pauses if it is on. True: {@link #resumeRealtime} is owed.
      * One that cannot be read is left alone, else the way back could switch on what the user switched off; one that is still
@@ -95,7 +97,7 @@ public final class GmpfCorners implements CornersIo {
      */
     static boolean pauseRealtime(Context app, GmpfClient g, String who) {
         OwedCalls owed = OwedStore.calls(app);
-        if (!owed.owed(PAUSED) && !owed.owed(BY_ANGLES)) {
+        if (!paused(owed)) {
             try {
                 if (!g.getMoveAk()) return false;
             } catch (Exception e) {
@@ -112,12 +114,12 @@ public final class GmpfCorners implements CornersIo {
         return true;
     }
 
-    /** HAL thread, after {@link #pauseRealtime} said true. */
-    static void resumeRealtime(Context app, GmpfClient g, String who) {
-        if (!resume(app, g)) {
-            Log.w(TAG, who + ": the real-time keystone is still paused");
-            later(app, 1);
-        }
+    /** HAL thread, after the move: ends a pause, if there is one. False: it is sent again until the vendor takes it. */
+    static boolean resumeRealtime(Context app, GmpfClient g, String who) {
+        if (resume(app, g)) return true;
+        Log.w(TAG, who + ": the real-time keystone is still paused");
+        later(app, 1);
+        return false;
     }
 
     /**
@@ -137,20 +139,19 @@ public final class GmpfCorners implements CornersIo {
     public static void resumeAfterAngles(Context app, GmpfClient g) {
         OwedCalls owed = OwedStore.calls(app);
         if (!owed.owed(BY_ANGLES)) return;
-        if (owed.owed(PAUSED) || owed.owed(BY_ROTATION)) owed.paid(BY_ANGLES);
+        if (owed.owed(PAUSED)) owed.paid(BY_ANGLES);
         else resumeRealtime(app, g, "level angles");
     }
 
     /** Nothing owed, or the vendor said yes. */
     private static boolean resume(Context app, GmpfClient g) {
         OwedCalls owed = OwedStore.calls(app);
-        if (!owed.owed(PAUSED) && !owed.owed(BY_ANGLES)) return true;
+        if (!paused(owed)) return true;
         try {
             boolean on = g.setRealtimeAkTemporarily(true);
             Log.i(TAG, "real-time keystone again -> " + on);
             if (on) {
-                owed.paid(PAUSED);
-                owed.paid(BY_ANGLES);
+                for (String by : new String[] {PAUSED, BY_ANGLES, BY_ROTATION}) if (owed.owed(by)) owed.paid(by);
             }
             return on;
         } catch (Exception e) {

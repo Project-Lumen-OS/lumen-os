@@ -8,6 +8,8 @@ import android.util.Log;
 import org.lumen.projector.Hal;
 import org.lumen.projector.SafeHandler;
 
+import java.util.concurrent.CountDownLatch;
+import java.util.concurrent.TimeUnit;
 import java.util.function.Consumer;
 
 /**
@@ -26,6 +28,8 @@ final class PowerMarks {
     private static final String K_REASON = "pw_reason";
     /** Wall clock (ms) of our last power-off request (deadline, boot-dark, power menu); -1 = none. */
     private static final String K_OFF_WALL = "pw_off_wall";
+    /** A commit takes some ten milliseconds. The standby does not wait longer for a disk that hangs. */
+    private static final long DISK_MS = 1_000;
 
     private static Context sApp;
     private static SafeHandler sWorker;
@@ -48,6 +52,18 @@ final class PowerMarks {
     /** On the thread of the marks. */
     static void write(Consumer<SharedPreferences.Editor> marks) {
         if (sWorker != null) sWorker.post(() -> writeNow(marks));
+    }
+
+    /** Back when every mark that was asked for is on disk: before the call that the last one is for. Not on the main thread. */
+    static void onDisk() {
+        if (sWorker == null || sWorker.isCurrentThread()) return;
+        CountDownLatch done = new CountDownLatch(1);
+        if (!sWorker.post(done::countDown)) return;
+        try {
+            if (!done.await(DISK_MS, TimeUnit.MILLISECONDS)) Log.w(TAG, "the marks are still not on disk");
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
+        }
     }
 
     /** At once: the caller shuts down or restarts next. */

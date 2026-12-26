@@ -208,7 +208,7 @@ public final class StandbyTraceTest {
         assertThat(StandbyState.isActive()).isTrue();
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
                 "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true").inOrder();
-        assertThat(light()).containsExactly("0 586()", "0 585(0)", "0 588()", "0 587(0)", "0 196()", "0 195(0)").inOrder();
+        assertThat(light()).containsExactly("0 586()", "0 588()", "0 585(0)", "0 587(0)", "0 196()", "0 195(0)").inOrder();
     }
 
     @Test public void theWatchdogOfTheLampOnlyStandby() {
@@ -241,7 +241,7 @@ public final class StandbyTraceTest {
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
                 "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "20 hold lumen:strprepare for 10000",
                 "20 let go lumen:strprepare", "20 sleep 4 0").inOrder();
-        assertThat(light()).containsExactly("0 586()", "0 585(0)", "0 588()", "0 587(0)", "0 196()", "0 195(0)", "20 241(0, 0)",
+        assertThat(light()).containsExactly("0 586()", "0 588()", "0 585(0)", "0 587(0)", "0 196()", "0 195(0)", "20 241(0, 0)",
                 "20 196()").inOrder();
         assertThat(marks().getString("pw_state", "")).isEqualTo("sleep");
         screen(false);
@@ -376,6 +376,34 @@ public final class StandbyTraceTest {
         assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(0);
     }
 
+    @Test public void aKeystoneThatTheUserSetIsNotGivenBack() {
+        standbyWithUsbHost();
+        exit();
+        MotionHold.userSetKeystone();
+        run(3_000);
+        assertThat(light()).containsNoneOf("1500 585(1)", "1600 585(1)");
+        assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(0);
+    }
+
+    /** The vendor keeps its switches over a power cut: whoever pulls the plug now has them back at the next start. */
+    @Test public void aTriggerIsMarkedBeforeItGoesOff() {
+        int[] marked = new int[1];
+        Vendor.during("585(0)", () -> marked[0] = marks().getInt("pw_move_off", 0));
+        standbyWithUsbHost();
+        assertThat(marked[0]).isEqualTo(3);
+    }
+
+    @Test public void aTriggerThatTheVendorDidNotTakeBackIsSentAgain() {
+        standbyWithUsbHost();
+        Vendor.lose("585(1)", 2);
+        exit();
+        run(3_000);
+        assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(1);
+        run(11_000);
+        assertThat(marks().getInt("pw_move_off", -1)).isEqualTo(0);
+        assertThat(Vendor.answer("586")).isEqualTo(1);
+    }
+
     @Test public void aSleepThatLumenDidNotStart() {
         began();
         screen(false);
@@ -452,7 +480,7 @@ public final class StandbyTraceTest {
         soon();
         assertThat(AndroidCalls.calls()).containsExactly("0 user activity", "0 hold z9x:standby", "0 hold z9x:quickwake", "0 window StandbyActivity",
                 "0 media key 127", "0 mute", "0 focus", "0 broadcast STANDBY_CHANGED standby=true", "0 shutdown userrequested").inOrder();
-        assertThat(light()).containsExactly("0 586()", "0 585(0)", "0 588()", "0 587(0)", "0 196()", "0 195(0)").inOrder();
+        assertThat(light()).containsExactly("0 586()", "0 588()", "0 585(0)", "0 587(0)", "0 196()", "0 195(0)").inOrder();
         assertThat(marks().getInt("bootdark_count", 0)).isEqualTo(1);
     }
 
