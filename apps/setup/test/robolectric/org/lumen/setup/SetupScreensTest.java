@@ -43,6 +43,7 @@ import org.lumen.ui.page.PaneRow;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.android.controller.ActivityController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
 import org.robolectric.util.ReflectionHelpers;
@@ -194,6 +195,31 @@ public final class SetupScreensTest {
         assertThat(ask(page(a)).shown()).isFalse();
         assertThat(a.current().id()).isEqualTo(ThemeStep.ID);
         assertThat(focus(a)).isEqualTo(before);
+    }
+
+    /** BACK goes down here and up in another window: nobody holds it, so nobody is asked about leaving */
+    @Test
+    public void aBackThatEndsElsewhereIsNoHold() throws Exception {
+        speak("");
+        ActivityController<SetupActivity> c = Robolectric.buildActivity(SetupActivity.class).setup();
+        idle(500);
+        press(c.get(), BACK, true);
+        c.pause();
+        idle(9_000);
+        assertThat(ask(page(c.get())).shown()).isFalse();
+    }
+
+    /** Android may take the wizard away before its first picture, as when the resolution changes: nothing begins that nobody would end */
+    @Test
+    public void aWizardThatIsGoneStartsNothing() throws Exception {
+        speak("");
+        ActivityController<SetupActivity> c = Robolectric.buildActivity(SetupActivity.class).setup();
+        idle(500);
+        SetupActivity a = c.get();
+        a.net = null;
+        c.pause().stop().destroy();
+        ReflectionHelpers.callInstanceMethod(a, "startBackgroundWork");
+        assertThat(a.net).isNull();
     }
 
     /** All time zones: a region, then its zones, and the summary has the focus back at the end. */

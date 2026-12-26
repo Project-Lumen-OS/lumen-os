@@ -16,18 +16,12 @@ import android.os.Process;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.Choreographer;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewGroup;
-import android.view.ViewTreeObserver;
 import android.widget.FrameLayout;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
 import com.android.internal.app.LocalePicker;
 
-import org.lumen.icons.StateIcon;
 import org.lumen.setup.net.NetMon;
 import org.lumen.setup.net.TimeZones;
 import org.lumen.setup.net.TzLookup;
@@ -41,29 +35,25 @@ import org.lumen.setup.steps.RemoteStep;
 import org.lumen.setup.steps.Step;
 import org.lumen.setup.steps.ThemeStep;
 import org.lumen.setup.steps.WelcomeStep;
-import org.lumen.setup.ui.AuroraView;
-import org.lumen.setup.ui.Dots;
 import org.lumen.setup.ui.Ui;
-import org.lumen.setup.ui.Wordmark;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.ThemeFade;
 import org.lumen.ui.page.Ask;
-import org.lumen.ui.theme.Curves;
-import org.lumen.ui.theme.Theme;
 
-import java.util.ArrayDeque;
 import java.util.ArrayList;
-import java.util.Deque;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 /**
  * Lumen OS first-run setup: the single HOME activity (priority 10, priv-app) that hosts every step
  * as a View. Re-entry rules (4.10), crash guard (F1), the hidden
  * "hold BACK 8 s" skip (F2), language switching without a relaunch (4.1) and the finish (4.9).
+ * Which step comes next is {@link StepPath}, what is drawn around it {@link SetupFrame}.
  */
 public class SetupActivity extends Activity implements NetMon.Listener {
     public static final String EXTRA_SAFE_FINISH = "safe_finish";
@@ -75,11 +65,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     public SetupState state;
     public NetMon net;
     public final Handler main = new Handler(Looper.getMainLooper());
-    public final ExecutorService bg = Executors.newSingleThreadExecutor(r -> {
-        Thread t = new Thread(r, "lumen-setup-bg");
-        t.setDaemon(true);
-        return t;
-    });
+    public final ExecutorService bg = worker();
 
     // cached async state (main thread)
     /** null = not known yet, then the SetupBridge answered ping or not. */
@@ -90,39 +76,22 @@ public class SetupActivity extends Activity implements NetMon.Listener {
 
     // views
     /** The window's content: holds the skeleton, two of them for a moment while a new theme fades in. */
-    private FrameLayout mFrame;
-    private FrameLayout mRoot;
-    private AuroraView mAurora;
-    private Wordmark mWordmark;
-    private Dots mDots;
-    private LinearLayout mSplit;
-    private LinearLayout mLeft;
-    private TextView mTitle;
-    private TextView mSub;
-    private FrameLayout mLeftExtra;
-    private FrameLayout mLeftHead;
-    private LinearLayout mTop;
-    private TextView mFoot;
-    private FrameLayout mRight;
-    private FrameLayout mFull;
-    private View mContent;
-    private View mWorking;
+    private FrameLayout mHolder;
+    /** What stands around the steps, null before the wizard or its end shows. */
+    private SetupFrame mFrame;
 
     private final List<Step> mSteps = new ArrayList<>();
-    private int mCur = -1;
+    /** Where the user is among them, null before they are there. */
+    private StepPath mPath;
     private long mStepEnter;
-    private final Deque<Integer> mHistory = new ArrayDeque<>();
     private boolean mLauncherOnly;
     private boolean mFinishing;
     /** Between onResume and onPause: the steps built late (first-start locale switch) start what onResume would. */
     private boolean mResumed;
     /** Follows the shared theme live (lumen-ui ThemeFade): Home, the quick menu and the wizard switch together. */
     private ThemeFade mTheme;
-    private boolean mReduced;
     private boolean mUiBuilt;
     private boolean mStarted;
-    /** The question card over the step. */
-    private Ask mAsk;
     private boolean mBackFired;
     private final Runnable mBackHold = () -> {
         mBackFired = true;
@@ -143,7 +112,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         @Override
         public void run() {
             Step s = current();
-            if (s == null || mFinishing || !Boolean.TRUE.equals(bridgeOk)) return;
+            if (s == null || mFinishing || isDestroyed() || !Boolean.TRUE.equals(bridgeOk)) return;
             String id = s.id();
             if (!WelcomeStep.ID.equals(id) && !ThemeStep.ID.equals(id) && !NetworkStep.ID.equals(id)) return;
             Bridge.remoteState(SetupActivity.this, r -> {
@@ -177,7 +146,6 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     protected void onCreate(Bundle saved) {
         super.onCreate(null);
         Ui.init(this);
-        mReduced = Ui.reduced(this);
         mTheme = ThemeFade.activity(this, this::restyle);
         state = new SetupState(this);
         mLocales = getResources().getConfiguration().getLocales();
@@ -273,6 +241,17 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         }
     }
 
+    /** One thread for what may take long. It ends when it has had nothing to do for a while, also in an activity that is gone. */
+    private static ExecutorService worker() {
+        ThreadPoolExecutor x = new ThreadPoolExecutor(1, 1, 30, TimeUnit.SECONDS, new LinkedBlockingQueue<>(), r -> {
+            Thread t = new Thread(r, "lumen-setup-bg");
+            t.setDaemon(true);
+            return t;
+        });
+        x.allowCoreThreadTimeOut(true);
+        return x;
+    }
+
     private static boolean sCrashRecorder;
 
     /** Records every uncaught exception of this process (crash guard F1), then lets it crash. */
@@ -327,7 +306,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             }
         }
         startAfterFirstFrame();
-        if (mAurora != null) mAurora.poke();
+        if (mFrame != null) mFrame.poke();
         Step s = current();
         if (s != null) s.onResume();
     }
@@ -345,6 +324,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     protected void onPause() {
         super.onPause();
         mResumed = false;
+        main.removeCallbacks(mBackHold);                     // the key goes up somewhere else
         if (mReceiverOn) {
             try {
                 unregisterReceiver(mBridgeRcv);
@@ -358,10 +338,10 @@ public class SetupActivity extends Activity implements NetMon.Listener {
 
     @Override
     protected void onDestroy() {
-        main.removeCallbacks(mRemotePrefetch);
         if (net != null) net.stop();
         Step s = current();
         if (s != null && !mFinishing) s.onExit();
+        if (!mFinishing) main.removeCallbacksAndMessages(null);   // at the end the process still has to go (mKill)
         super.onDestroy();
     }
 
@@ -376,6 +356,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     }
 
     private void startBackgroundWork() {
+        if (isDestroyed() || mFinishing) return;             // nobody would stop the network watch
         L.i("first frame t=" + L.sinceStart());
         net = new NetMon(this, this);
         net.start();
@@ -396,6 +377,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         });
         Bridge.ping(this, r -> {
             bridgeOk = Bridge.ok(r) && r.getInt("version", 0) >= Bridge.API;
+            if (isDestroyed()) return;
             L.i("bridge ping ok=" + bridgeOk + " projector=" + (r == null ? "?" : r.get("projectorVersion")));
             refreshDots();
             if (!bridgeOk) return;
@@ -419,7 +401,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
 
     /** Availability of later steps changed (bridge, network): recount the progress dots. */
     private void refreshDots() {
-        if (mUiBuilt && mCur >= 0 && !mFinishing) updateDots();
+        if (current() != null && !mFinishing) updateDots();
     }
 
     @Override
@@ -456,135 +438,38 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         t.start();
     }
 
-    // ------------------------------------------------------------------ UI skeleton
+    // ------------------------------------------------------------------ the views around the steps
 
-    /**
-     * The 2.0 skeleton: the field, a top bar at y 56 (logo 52 / 30 at x 96, "Шаг N из M" at the right
-     * margin), SPLIT = left column x 96 width 660 (title from y 300, top aligned) and right column x 880 width 944
-     * (content centred between the bar and the bottom margin), WIDE and FULL fill the screen themselves.
-     */
     private void buildUi() {
         mUiBuilt = true;
-        mRoot = new FrameLayout(this);
-        mAurora = new AuroraView(this);
-        mRoot.addView(mAurora, match());
-
-        mRoot.setClipChildren(false);
-        mSplit = new LinearLayout(this);
-        mSplit.setOrientation(LinearLayout.HORIZONTAL);
-        mSplit.setClipChildren(false);   // focused rows scale and cast their shadow past the column edge
-        mSplit.setClipToPadding(false);
-        mSplit.setPaddingRelative(Ui.px(Theme.Space.MARGIN), 0, Ui.px(Theme.Space.MARGIN), 0);
-        mLeft = Ui.vbox(this);
-        mLeft.setGravity(Gravity.TOP);
-        mLeft.setPadding(0, Ui.px(Theme.Space.PAGE_PAD_V_SETUP_LEFT), 0, Ui.px(Theme.Space.PAGE_PAD_V_SETUP_TITLES));
-        mLeftHead = new FrameLayout(this);
-        mTitle = Ui.title(this);
-        mSub = Ui.subtitle(this);
-        mLeftExtra = new FrameLayout(this);
-        mLeft.addView(mLeftHead, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        mLeft.addView(mTitle, Ui.lp(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT));
-        mLeft.addView(mSub, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TITLE_GAP));
-        mLeft.addView(mLeftExtra, Ui.lpTop(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.SECTION_GAP_SETUP_LIST));
-        LinearLayout.LayoutParams lpLeft = new LinearLayout.LayoutParams(Ui.px(660), ViewGroup.LayoutParams.MATCH_PARENT);
-        lpLeft.setMarginEnd(Ui.px(Theme.Size.SETUP_SPLIT_X - Theme.Space.MARGIN - Theme.Size.SETUP_LEFT_W));
-        mSplit.addView(mLeft, lpLeft);
-        mRight = new FrameLayout(this);
-        mRight.setClipChildren(false);
-        mRight.setClipToPadding(false);
-        mSplit.addView(mRight, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.MATCH_PARENT, 1f));
-        mRoot.addView(mSplit, match());
-
-        mFull = new FrameLayout(this);
-        mFull.setClipChildren(false);
-        mFull.setVisibility(View.GONE);
-        mRoot.addView(mFull, match());
-
-        mTop = Ui.hbox(this);
-        mTop.setPaddingRelative(Ui.px(Theme.Space.MARGIN), 0, Ui.px(Theme.Space.MARGIN), 0);
-        mWordmark = new Wordmark(this);
-        mTop.addView(mWordmark);
-        mTop.addView(new View(this), new LinearLayout.LayoutParams(0, 1, 1f));
-        mDots = new Dots(this);
-        mTop.addView(mDots);
-        FrameLayout.LayoutParams lt = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, Ui.px(56),
-                Gravity.TOP);
-        lt.topMargin = Ui.px(Theme.Space.ROW_GAP_SETUP_D);
-        mRoot.addView(mTop, lt);
-        mFoot = Ui.text(this, Theme.Text.CAPTION, Ui.TEXT3);
-        FrameLayout.LayoutParams lf = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT,
-                ViewGroup.LayoutParams.WRAP_CONTENT, Gravity.BOTTOM | Gravity.START);
-        lf.setMarginStart(Ui.px(Theme.Space.MARGIN));
-        lf.bottomMargin = Ui.px(Theme.Space.TEXT_GAP_SETUP_E);
-        mRoot.addView(mFoot, lf);
-        mAsk = new Ask(this, Ui.P);
-        mRoot.addView(mAsk, match());
-        if (mFrame == null) {
-            mFrame = new FrameLayout(this);
-            setContentView(mFrame);
+        if (mPath == null) mPath = new StepPath(mSteps.size(), i -> mSteps.get(i).available(), i -> mSteps.get(i).autoSkip(), i -> mSteps.get(i).revisitable());
+        mFrame = new SetupFrame(this).wizard();
+        if (mHolder == null) {
+            mHolder = new FrameLayout(this);
+            setContentView(mHolder);
         }
-        mFrame.addView(mRoot, match());
+        mHolder.addView(mFrame.root, SetupFrame.match());
     }
 
-    private static FrameLayout.LayoutParams match() {
-        return new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT);
-    }
-
-    /** Spinner + "Getting things ready…" over everything (finish, headless re-runs). */
+    /** The cover of the end; a finish without a wizard has nothing under it. */
     private void showWorking() {
-        if (mRoot == null) {
-            mRoot = new FrameLayout(this);
-            mAurora = new AuroraView(this);
-            mRoot.addView(mAurora, match());
-            setContentView(mRoot);
+        if (mFrame == null) {
+            mFrame = new SetupFrame(this);
+            setContentView(mFrame.root);
         }
-        if (mWorking != null) return;
-        LinearLayout w = Ui.vbox(this);
-        w.setGravity(Gravity.CENTER);
-        w.setBackgroundColor(org.lumen.ui.Palette.alpha(Ui.BG, Theme.Alpha.SURFACE_SETUP));
-        w.setClickable(true);
-        StateIcon sp = new StateIcon(this, R.drawable.lumen_ic_progress, Ui.TEXT);
-        w.addView(sp, new LinearLayout.LayoutParams(Ui.px(64), Ui.px(64)));
-        TextView t = Ui.text(this, Theme.Text.BODY, Ui.TEXT_DIM);
-        t.setText(R.string.working);
-        w.addView(t, Ui.lpTop(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT, Theme.Space.TEXT_GAP_SETUP_WORKING));
-        mWorking = w;
-        w.setAlpha(0f);
-        mRoot.addView(w, match());
-        w.animate().alpha(1f).setDuration(Theme.Motion.MS200).start();
-        w.requestFocus();
+        mFrame.working();
     }
 
     // ------------------------------------------------------------------ navigation
 
-    public Step current() {
-        return mCur >= 0 && mCur < mSteps.size() ? mSteps.get(mCur) : null;
-    }
-
-    public Step stepById(String id) {
-        for (Step s : mSteps) if (s.id().equals(id)) return s;
-        return null;
-    }
+    public Step current() { return mPath == null || mPath.at() < 0 ? null : mSteps.get(mPath.at()); }
 
     private void resume(String id) {
-        // Power cut mid-setup (F9): resume at the stored step, or at the nearest earlier step that is
-        // available right now (the Google step needs the network, which is not known before NetMon).
-        int target = -1;
-        if (id != null) {
-            for (int i = 0; i < mSteps.size(); i++) {
-                if (mSteps.get(i).id().equals(id)) target = i;
-            }
-            while (target > 0 && !mSteps.get(target).available()) target--;
-        }
-        if (target <= 0) {
-            next(null);
-            return;
-        }
-        for (int i = 0; i < target; i++) {
-            if (mSteps.get(i).available() && !mSteps.get(i).autoSkip()) mHistory.push(i);
-        }
+        int stored = -1;
+        for (int i = 0; i < mSteps.size(); i++) if (mSteps.get(i).id().equals(id)) stored = i;
+        if (!mPath.resume(stored)) { next(null); return; }
         L.i("resume at step=" + id);
-        show(target, true);
+        show(null, true);
     }
 
     /** Leave the current step forward. result = next | skip | auto (null for the first show). */
@@ -595,47 +480,26 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             logExit(cur, result == null ? "next" : result);
             state.clearCrashes();
         }
-        int i = mCur + 1;
-        while (i < mSteps.size()) {
-            Step s = mSteps.get(i);
-            if (!s.available()) {
-                i++;
-                continue;
-            }
-            if (s.autoSkip()) {
-                L.i("step=" + s.id() + " exit result=auto dur=0");
-                i++;
-                continue;
-            }
-            break;
-        }
-        if (i >= mSteps.size()) {
-            runFinish(mLauncherOnly ? Finisher.LAUNCHER_ONLY : Finisher.FULL, null);
-            return;
-        }
-        if (mCur >= 0) mHistory.push(mCur);
-        show(i, true);
+        if (mPath.next(i -> L.i("step=" + mSteps.get(i).id() + " exit result=auto dur=0"))) show(cur, true);
+        else runFinish(mLauncherOnly ? Finisher.LAUNCHER_ONLY : Finisher.FULL, null);
     }
 
     /** Previous visible step (none on the first one); steps with nothing left to do are passed over. */
     public void back() {
-        while (!mHistory.isEmpty()) {
-            int p = mHistory.pop();
-            if (mSteps.get(p).available() && mSteps.get(p).revisitable()) {
-                logExit(current(), "back");
-                show(p, false);
-                return;
-            }
-        }
+        Step old = current();
+        if (!mPath.back()) return;
+        logExit(old, "back");
+        show(old, false);
     }
 
     /** Jump to a step from the summary (e.g. the home-screen row on Done); BACK returns. */
     public void goTo(String id) {
         for (int i = 0; i < mSteps.size(); i++) {
             if (mSteps.get(i).id().equals(id) && mSteps.get(i).available()) {
-                logExit(current(), "goto");
-                mHistory.push(mCur);
-                show(i, true);
+                Step old = current();
+                logExit(old, "goto");
+                mPath.jump(i);
+                show(old, true);
                 return;
             }
         }
@@ -646,184 +510,41 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         L.i("step=" + s.id() + " exit result=" + result + " dur=" + (SystemClock.elapsedRealtime() - mStepEnter));
     }
 
-    private void show(int index, boolean forward) {
-        Step old = current();
+    /** The step that the path is at now comes after {@code old} (null: it is the first one of this run). */
+    private void show(Step old, boolean forward) {
         if (old != null) old.onExit();
-        hideAsk();
-        Step s = mSteps.get(index);
-        mCur = index;
+        mFrame.hideAsk();
+        Step s = current();
         mStepEnter = SystemClock.elapsedRealtime();
         state.setStep(s.id());
         L.i("step=" + s.id() + " enter t=" + L.sinceStart());
         mInputBlockedUntil = SystemClock.uptimeMillis() + 220;
 
         View content = s.createContent();
-        int mode = s.layout();
-        applyMode(mode);
-        setTitles(s, old != null);
-        ViewGroup target = mode == Step.FULL ? mFull : mRight;
-        swapContent(content, target, mode == Step.FULL ? -1 : s.rightTop(), forward, old != null);
+        mFrame.show(s, content, forward, old != null);
         updateDots();
         s.onEnter();
-        focusStep(s, content);
-        if (old == null && index == 0) playIntro();
-    }
-
-    private void applyMode(int mode) {
-        boolean full = mode == Step.FULL;
-        mFull.setVisibility(full ? View.VISIBLE : View.GONE);
-        mSplit.setVisibility(full ? View.INVISIBLE : View.VISIBLE);
-        mWordmark.setVisibility(current().showsLogo() ? View.VISIBLE : View.INVISIBLE);
-        mDots.setVisibility(View.VISIBLE);
-        mAurora.setAuroraEnabled(!full);
-        mLeft.setVisibility(mode == Step.SPLIT ? View.VISIBLE : View.GONE);
+        mFrame.focus(s, content, null);
+        if (old == null && mPath.at() == 0) mFrame.intro();
     }
 
     /** The current step's left column again (a step whose page names something there, the Wi-Fi password). */
     public void refreshTitles() {
         Step s = current();
-        if (s != null && mUiBuilt && !mFinishing) setTitles(s, true);
-    }
-
-    private void setTitles(Step s, boolean animate) {
-        CharSequence t = s.title(), sub = s.subtitle(), foot = s.footer();
-        View extra = s.leftExtra(), head = s.leftHead();
-        Runnable apply = () -> {
-            mTitle.setMaxLines(s.titleLines());
-            mTitle.setText(t);
-            mSub.setText(sub);
-            mSub.setVisibility(sub == null ? View.GONE : View.VISIBLE);
-            mLeft.setPadding(0, Ui.px(s.leftTop()), 0, Ui.px(Theme.Space.PAGE_PAD_V_SETUP_TITLES));
-            mLeftHead.removeAllViews();
-            if (head != null) mLeftHead.addView(head);
-            mLeftExtra.removeAllViews();
-            if (extra != null) mLeftExtra.addView(extra);
-            mFoot.setText(foot);
-            mFoot.setVisibility(foot == null ? View.GONE : View.VISIBLE);
-        };
-        if (!animate || s.layout() != Step.SPLIT) {
-            apply.run();
-            mLeft.setAlpha(1f);
-            return;
-        }
-        mLeft.animate().cancel();
-        mLeft.animate().alpha(0f).setDuration(Theme.Motion.MS110).withEndAction(() -> {
-            apply.run();
-            mLeft.animate().alpha(1f).setDuration(Theme.Motion.MS200).setInterpolator(Curves.EMPHASIZED).start();
-        }).start();
-    }
-
-    /** The right column of SPLIT: centred content sits between these design y (top bar, bottom margin). */
-    private static final int RIGHT_TOP = 150, RIGHT_BOTTOM = 90;
-
-    /**
-     * Puts a step's content in place: FULL and WIDE fill the screen, SPLIT content starts at the step's {@code top} (a
-     * design y) or, with -1, fills the column between the top bar and the bottom margin.
-     */
-    private void swapContent(View content, ViewGroup target, int top, boolean forward, boolean animate) {
-        View old = mContent;
-        mContent = content;
-        float dir = forward ? 1f : -1f;
-        if (Ui.isRtl(mRoot)) dir = -dir;
-        if (old != null) {
-            ViewGroup op = (ViewGroup) old.getParent();
-            if (old instanceof ViewGroup) ((ViewGroup) old).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-            old.animate().cancel();
-            old.animate().alpha(0f).translationX(mReduced ? 0f : -Ui.pxf(Theme.Space.STEP_SLIDE) * dir)
-                    .setDuration(mReduced ? Theme.Motion.REDUCED : Theme.Motion.SETUP_STEP / 2).withLayer()
-                    .setInterpolator(Curves.EMPHASIZED)
-                    .withEndAction(() -> {
-                        if (op != null) op.removeView(old);
-                    }).start();
-        }
-        FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                ViewGroup.LayoutParams.MATCH_PARENT);
-        if (target == mRight) {
-            lp.topMargin = Ui.px(top >= 0 ? top : RIGHT_TOP);
-            lp.bottomMargin = Ui.px(RIGHT_BOTTOM);
-        }
-        target.addView(content, lp);
-        if (animate) {
-            content.setAlpha(0f);
-            content.setTranslationX(mReduced ? 0f : Ui.pxf(Theme.Space.STEP_SLIDE) * dir);
-            content.animate().alpha(1f).translationX(0f)
-                    .setDuration(mReduced ? Theme.Motion.REDUCED : Theme.Motion.SETUP_STEP)
-                    .setStartDelay(Theme.Motion.MS60).withLayer()
-                    .setInterpolator(Curves.EMPHASIZED).start();
-        }
-    }
-
-    private void focusStep(Step s, View content) {
-        content.post(() -> {
-            if (mContent != content) return;
-            View f = s.initialFocus();
-            if (f != null && f.isAttachedToWindow()) {
-                f.requestFocus();
-            } else {
-                content.requestFocus();
-            }
-        });
+        if (s != null && mUiBuilt && !mFinishing) mFrame.titles(s, true);
     }
 
     /** "Шаг N из M": steps this unit lacks are not counted, a step that skipped itself counts as passed (Progress). */
     private void updateDots() {
-        if (mLauncherOnly) {
-            mDots.setVisibility(View.INVISIBLE);
-            return;
-        }
         boolean[] av = new boolean[mSteps.size()];
         for (int i = 0; i < av.length; i++) av[i] = mSteps.get(i).available();
-        Progress p = Progress.of(av, mCur);
-        mDots.set(p.count(), p.current());
-    }
-
-    /** The wordmark grows from the centre (last boot-animation frame) to its corner. */
-    private void playIntro() {
-        mSplit.setAlpha(0f);
-        mDots.setAlpha(0f);
-        mRoot.getViewTreeObserver().addOnPreDrawListener(new ViewTreeObserver.OnPreDrawListener() {
-            @Override
-            public boolean onPreDraw() {
-                mRoot.getViewTreeObserver().removeOnPreDrawListener(this);
-                float sc = 2.6f;
-                int[] loc = new int[2];
-                mWordmark.getLocationInWindow(loc);
-                float w = mWordmark.getWidth() * sc, h = mWordmark.getHeight() * sc;
-                mWordmark.setPivotX(0);
-                mWordmark.setPivotY(0);
-                mWordmark.setScaleX(sc);
-                mWordmark.setScaleY(sc);
-                mWordmark.setTranslationX((mRoot.getWidth() - w) / 2f - loc[0]);
-                mWordmark.setTranslationY((mRoot.getHeight() - h) / 2f - loc[1]);
-                mWordmark.animate().scaleX(1f).scaleY(1f).translationX(0f).translationY(0f)
-                        .setStartDelay(Theme.Motion.MS400).setDuration(Theme.Motion.MS500).setInterpolator(Curves.EMPHASIZED).start();
-                mSplit.animate().alpha(1f).setStartDelay(Theme.Motion.MS700).setDuration(Theme.Motion.MS420).setInterpolator(Curves.EMPHASIZED).start();
-                mDots.animate().alpha(1f).setStartDelay(Theme.Motion.MS800).setDuration(Theme.Motion.MS300).start();
-                return true;
-            }
-        });
+        mFrame.progress(mLauncherOnly ? null : Progress.of(av, mPath.at()));
     }
 
     // ------------------------------------------------------------------ questions
 
     /** The card for the next question. While it is up the step below takes no focus, whatever comes in from the network. */
-    public Ask ask() {
-        mAsk.hide();
-        View before = mRoot.findFocus();
-        ViewGroup[] below = {mSplit, mFull};
-        for (ViewGroup g : below) g.setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-        mAsk.whenClosed(() -> {
-            for (ViewGroup g : below) g.setDescendantFocusability(ViewGroup.FOCUS_AFTER_DESCENDANTS);
-            Ask.giveBack(before, () -> {
-                if (mContent != null) mContent.requestFocus();
-            });
-        });
-        return mAsk;
-    }
-
-    private void hideAsk() {
-        if (mAsk != null) mAsk.hide();
-    }
+    public Ask ask() { return mFrame.ask(); }
 
     private void showSkipDialog() {
         if (mFinishing || mLauncherOnly) return;
@@ -836,10 +557,11 @@ public class SetupActivity extends Activity implements NetMon.Listener {
 
     @Override
     public boolean dispatchKeyEvent(KeyEvent e) {
-        if (mAurora != null) mAurora.poke();
+        if (mFrame != null) mFrame.poke();
         if (mFinishing) return true;
         int code = e.getKeyCode();
-        if (mAsk != null && mAsk.shown()) return code == KeyEvent.KEYCODE_BACK ? mAsk.dispatchKeyEvent(e) : super.dispatchKeyEvent(e);
+        Ask asked = mFrame == null ? null : mFrame.asked();
+        if (asked != null) return code == KeyEvent.KEYCODE_BACK ? asked.dispatchKeyEvent(e) : super.dispatchKeyEvent(e);
         Step cur = current();
         if (cur != null && cur.onKey(e)) return true;
         if (code == KeyEvent.KEYCODE_BACK) {
@@ -942,55 +664,33 @@ public class SetupActivity extends Activity implements NetMon.Listener {
      */
     private void restyle(Palette p) {
         Ui.init(this);
-        if (!mUiBuilt || mFinishing || mRoot == null) return;
+        if (!mUiBuilt || mFinishing) return;
         Step s = current();
         if (s == null) return;
-        int[] focus = ThemeFade.focusPath(mRoot);
-        hideAsk();
+        int[] focus = ThemeFade.focusPath(mFrame.root);
+        mFrame.hideAsk();
         s.onExit();
-        mContent = null;
-        FrameLayout old = mRoot;
+        FrameLayout old = mFrame.root;
         buildUi();
-        if (mFrame != null) mFrame.removeView(old);
+        mHolder.removeView(old);
         L.i("theme on screen -> " + (Ui.P.dark ? "dark" : "light"));
         View content = s.createContent();
-        int mode = s.layout();
-        applyMode(mode);
-        setTitles(s, false);
-        swapContent(content, mode == Step.FULL ? mFull : mRight, mode == Step.FULL ? -1 : s.rightTop(), true, false);
+        mFrame.show(s, content, true, false);
         updateDots();
         s.onEnter();
-        content.post(() -> {
-            if (mContent != content || ThemeFade.refocus(mRoot, focus)) return;
-            View f = s.initialFocus();
-            if (f != null && f.isAttachedToWindow()) f.requestFocus();
-            else content.requestFocus();
-        });
+        mFrame.focus(s, content, focus);
     }
 
     /** Rebuild the current step's views in the new language with a 200 ms cross-fade. */
     private void rebindCurrent() {
         Step s = current();
-        if (s == null || mContent == null) return;
-        hideAsk();
+        if (s == null) return;
+        mFrame.hideAsk();
         s.onExit();
-        View old = mContent;
-        ViewGroup parent = (ViewGroup) old.getParent();
         View content = s.createContent();
-        mContent = content;
-        setTitles(s, false);
-        if (parent != null) {
-            parent.addView(content, new FrameLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT,
-                    ViewGroup.LayoutParams.MATCH_PARENT));
-            content.setAlpha(0f);
-            content.animate().alpha(1f).setDuration(Theme.Motion.MS200).start();
-            if (old instanceof ViewGroup) ((ViewGroup) old).setDescendantFocusability(ViewGroup.FOCUS_BLOCK_DESCENDANTS);
-            old.animate().alpha(0f).setDuration(Theme.Motion.MS200).withEndAction(() -> parent.removeView(old)).start();
-        }
-        mLeft.setAlpha(0f);
-        mLeft.animate().alpha(1f).setDuration(Theme.Motion.MS200).start();
+        mFrame.rebind(s, content);
         s.onEnter();
-        focusStep(s, content);
+        mFrame.focus(s, content, null);
     }
 
     // ------------------------------------------------------------------ finish
@@ -1018,7 +718,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         mFinishing = true;
         Step s = current();
         if (s != null) s.onExit();
-        hideAsk();
+        if (mFrame != null) mFrame.hideAsk();
         main.removeCallbacks(mRemotePrefetch);
         showWorking();
         final Context app = getApplicationContext();

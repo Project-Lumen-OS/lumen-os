@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Lumen Setup host tests on Gradle (docs/TESTING.md): ./gradlew :setup:check
-//   test             FirstLocale: the language of the first screen
+//   test             FirstLocale: the language of the first screen; StepPath: the way through the steps
 //   robolectricTest  SetupState on Android's own preferences (test/robolectric): what is left when the process dies;
 //                    SetupScreensTest: the steps and their questions in every language, and where the focus goes;
+//                    WifiAttemptTest: what a try to join a network has come to; NetworkStepTest: its pages
 //                    FlowTest: the rules behind the steps (the counter, the search for the remote, the networks, the order of the
 //                    languages, a QR code that a phone can read)
 plugins {
@@ -10,7 +11,7 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/setup/FirstLocale.java")
+lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/setup/FirstLocale.java", "org/lumen/setup/StepPath.java")
 
 val modules = listOf("lumen-common-strings", "lumen-system", "lumen-ui", "lumen-icons", "lumen-remote-art", "lumen-qr").map(lumen::core)
 val res = (modules + lumen.moduleDir).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
