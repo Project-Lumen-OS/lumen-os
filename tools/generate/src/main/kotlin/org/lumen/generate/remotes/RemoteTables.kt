@@ -2,8 +2,8 @@
 package org.lumen.generate.remotes
 
 import org.lumen.generate.Refused
-import org.lumen.generate.Row
 import org.lumen.generate.Tree
+import org.lumen.models.Table
 
 enum class Kind { BLE_REMOTE, BLE_MUSIC, USB_DONGLE, IR, KEYPAD, GENERIC }
 
@@ -91,15 +91,15 @@ class RemoteTables(tree: Tree) {
     }
 
     /** What [read] makes of each row, no two with the same word in [column]. */
-    private fun <T> List<Row>.once(column: String, read: (Row) -> T): List<T> = HashSet<String>().let { seen -> map { row -> if (!seen.add(row[column])) row.refuse("${row[column]} is there twice"); read(row) } }
+    private fun <T> List<Table.Row>.once(column: String, read: (Table.Row) -> T): List<T> = HashSet<String>().let { seen -> map { row -> if (!seen.add(row[column])) row.refuse("${row[column]} is there twice"); read(row) } }
 
-    private fun Row.key(): Key? = said("keycode")?.let { name -> Key(name, KeyCodes.of[name] ?: refuse("unknown key code $name (add it to KeyCodes.kt)")) }
+    private fun Table.Row.key(): Key? = said("keycode")?.let { name -> Key(name, KeyCodes.of[name] ?: refuse("unknown key code $name (add it to KeyCodes.kt)")) }
 
-    private inline fun <reified T : Enum<T>> Row.word(column: String): T = enumValues<T>().firstOrNull { it.name.lowercase() == this[column] } ?: refuse("$column is ${enumValues<T>().joinToString(", ") { it.name.lowercase() }}, not ${this[column]}")
+    private inline fun <reified T : Enum<T>> Table.Row.word(column: String): T = enumValues<T>().firstOrNull { it.name.lowercase() == this[column] } ?: refuse("$column is ${enumValues<T>().joinToString(", ") { it.name.lowercase() }}, not ${this[column]}")
 
     /** app_3 is the text `app` with a 3, and f the F key with the number of its key code. */
-    private fun Row.caption(): Caption {
-        val name = said("name")?.ifEmpty { null } ?: refuse("a name is needed")
+    private fun Table.Row.caption(): Caption {
+        val name = said("name") ?: refuse("a name is needed")
         if (name == "f") return Caption(name, this["keycode"].drop(1).toIntOrNull() ?: refuse("${this["keycode"]} is no F key"))
         return numbered.matchEntire(name)?.destructured?.let { (text, number) -> Caption(text, number.toInt()) } ?: Caption(name, 0)
     }

@@ -2,6 +2,7 @@
 package org.lumen.generate
 
 import java.io.File
+import org.lumen.models.Table
 
 /** The first line of a source of our own. */
 const val LICENCE = "SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0"
@@ -22,25 +23,9 @@ class Tree(private val root: File) {
     }
 
     /** The rows of the table [name], whose first line without # has the names of the [columns]. */
-    fun table(name: String, vararg columns: String): List<Row> {
-        val lines = text(name).lines().withIndex().filter { (_, line) -> line.isNotEmpty() && !line.startsWith("#") }
-        if (lines.firstOrNull()?.value?.split('\t') != columns.toList()) throw Refused("$name: the columns are ${columns.joinToString(" ")}")
-        return lines.drop(1).map { (index, line) ->
-            val cells = line.split('\t')
-            if (cells.size != columns.size) throw Refused("$name:${index + 1}: ${cells.size} cells in place of ${columns.size}")
-            Row("$name:${index + 1}", columns.zip(cells).toMap())
-        }
-    }
+    fun table(name: String, vararg columns: String): List<Table.Row> = Table.read(name, text(name), *columns).rows
 
     private companion object { val outside = setOf("build", "test", ".git") }
-}
-
-/** One row of a table, [at] its place. */
-class Row(val at: String, private val cells: Map<String, String>) {
-    operator fun get(column: String): String = cells.getValue(column)
-    /** The same, null for the `-` of an empty cell. */
-    fun said(column: String): String? = this[column].takeIf { it != "-" }
-    fun refuse(why: String): Nothing = throw Refused("$at: $why")
 }
 
 /** A text of Java, with its quotes. */

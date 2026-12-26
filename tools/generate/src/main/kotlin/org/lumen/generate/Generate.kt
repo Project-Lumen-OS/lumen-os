@@ -29,7 +29,7 @@ class Generate(private val subjects: Map<String, Subject> = SUBJECTS) : BiFuncti
         val tree = Tree(root)
         val (word, named) = words.first() to words.drop(1)
         return (if (word == "check") subjects else named.associateWith(subjects::getValue)).flatMap { (name, subject) ->
-            val made = try { subject.make(tree) } catch (wrong: Refused) { return@flatMap listOf("$name: ${wrong.message}") }
+            val made = try { subject.make(tree) } catch (wrong: IllegalArgumentException) { return@flatMap listOf("$name: ${wrong.message}") }
             val other = made.filter { (file, text) -> tree.find(file) != text }
             if (word == "check") other.keys.map { "$it is not what ./gradlew generate${name.replaceFirstChar(Char::uppercase)} makes" }
             else emptyList<String>().also { for ((file, text) in other) tree.put(file, text).also { println(if (text == null) "removed $file" else "wrote $file") } }

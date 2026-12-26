@@ -36,10 +36,9 @@ class GenerateTest {
         assertThat(generate.apply(root, listOf("check"))).containsExactly("words: there is no words.tsv")
     }
 
-    @Test fun `a table is refused at its line`() {
-        file("a.tsv", "# a comment\none\ttwo\n\n1\t2\n1\n")
-        val wrong = runCatching { Tree(root).table("a.tsv", "one", "two") }.exceptionOrNull()
-        assertThat(wrong).hasMessageThat().isEqualTo("a.tsv:5: 1 cells in place of 2")
-        assertThat(runCatching { Tree(root).table("a.tsv", "one", "three") }.exceptionOrNull()).hasMessageThat().contains("the columns are one three")
+    @Test fun `so is a table that somebody has written wrong`() {
+        file("words.tsv", "one\ttwo\n1\n")
+        val reads = Generate(mapOf("words" to Subject { tree -> mapOf("made/words.txt" to tree.table("words.tsv", "one", "two").joinToString { it["one"] }) }))
+        assertThat(reads.apply(root, listOf("check")).single()).startsWith("words: words.tsv:2: 1 cells")
     }
 }
