@@ -3,10 +3,12 @@ package org.lumen.projector.game;
 
 import java.util.HashMap;
 import java.util.Map;
+import java.util.function.IntConsumer;
 
 /**
  * The game settings that Lumen itself puts on an HDMI input for a game console ("Auto game mode for consoles", "This input is a
- * console"), and what the user had before. One per process, on the projectors whose stock leaves a console alone.
+ * console"), and what the user had before. One per process. Where the stock starts the game mode by itself, it does so for as long as
+ * {@link #starts} is false.
  *
  * <h3>Why an input gets them</h3> The user marked it; a CEC console stands behind it ({@value #SETTLE_MS} ms after it came to the
  * window, one that only its maker's number tells after {@value #UNNAMED_MS} ms more, its name may still say otherwise); the source
@@ -121,6 +123,9 @@ public final class GameHold {
         /** HAL thread, HDMI {@code port} is on the window with its picture: what comes before the first read; a line for the log, or null. */
         String before(GameHal h, int port);
 
+        /** Top speed with a high frame rate for HDMI {@code port}, as the menus write it; {@code done} hears the speed that the vendor reads then. */
+        void topSpeed(int port, IntConsumer done);
+
         void started(Cue c);
 
         /** Its cue is out of place now. */
@@ -159,7 +164,6 @@ public final class GameHold {
         String no;
     }
 
-    private final GameWrites writes;
     private final GameLane lane;
     private final GameTimer timer;
     private final Store store;
@@ -191,9 +195,8 @@ public final class GameHold {
     private int refusals;
 
     /** {@code screen}: the projector is on. */
-    public GameHold(GameWrites writes, GameTimer timer, Store store, Host host, boolean screen) {
-        this.writes = writes;
-        this.lane = writes.lane();
+    public GameHold(GameLane lane, GameTimer timer, Store store, Host host, boolean screen) {
+        this.lane = lane;
         this.timer = timer;
         this.store = store;
         this.host = host;
@@ -252,6 +255,9 @@ public final class GameHold {
         if (type == AutoRule.SIGNAL) timer.later(() -> onSignal(msg.trim()), 0);
         else if (type == AutoRule.ALLM) timer.later(() -> onAllm(msg.contains("status:1")), 0);
     }
+
+    /** Thread of the hold: this class starts the game mode of the input on the window, by the switch or by its mark. */
+    public boolean starts() { return port != 0 && wanted(); }
 
     /** Thread of the hold: Lumen's settings are on the input on the window, or are on their way, or the user marked it. */
     public boolean leads() { return port != 0 && (kept != null || starting || store.marked(port)); }
@@ -599,7 +605,7 @@ public final class GameHold {
             k.set = GameState.TOP_HFR;
             store.save(p, k);
             busy = true;
-            writes.speed(from -> GameState.TOP_HFR, p, (h, back) -> timer.later(() -> {
+            host.topSpeed(p, back -> timer.later(() -> {
                 busy = false;
                 k.set = GameState.isSpeed(back) ? back : GameState.BASIC_HFR;      // without an answer it is the one before, or the user's would not come back
                 store.save(p, k);

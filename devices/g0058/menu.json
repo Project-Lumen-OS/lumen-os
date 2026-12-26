@@ -28,7 +28,8 @@
     "network.wifi network.hotspot network.hotspot_name network.hotspot_password network.hotspot_reset": {"state": "adapter", "why": "the stock tree has the four hotspot rows and its vendor has hostapd with the interface ap0, but only the MediaTek Wi-Fi chip has the stock driver: with the AIC chip of newer units Lumen loads its own, and nobody has started a hotspot on either under Lumen yet. The Network rows come as a set, so Wi-Fi stays on the Network tile, which opens Android's Wi-Fi page"},
     "picture.inputs picture.inputs.same picture.inputs.copy picture.inputs.undo": {"state": "unread", "why": "Picture on all inputs stays off on the Play 6: no stock picture database of this model was read, so a per-input copy cannot be proven (copy-inputs-1130 RESULT, 2026-11-30)"},
     "picture.inputs.game": {"state": "unread", "why": "a row of picture.inputs, off with its page; besides, the stock picture values of this model exist only in Custom (stock dayao tree: brightness, contrast, saturation, sharpness IGmpf 688-695, colour temperature 685, dynamic contrast only while 666 reads 3; research/play6-notes/SETTINGS_PLAN.md picture rows), so its game picture 4 has no user value to copy into"},
-    "game.auto_console game.hfr_consoles game.input_console": {"state": "adapter", "why": "the console recognition of core game/GameHold is not in the Play 6 app"}
+    "game.auto_console": "the choice Auto of the game mode is that row: its stock starts the game mode by the name of the console, and the mark of an input does the same",
+    "game.hfr_consoles": "its stock has no choice of the speed (game_enhance_mode), so there is none to choose for consoles"
   },
   "hints": {"game.mode": "game_mode"},
   "sections": {

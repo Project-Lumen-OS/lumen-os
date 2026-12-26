@@ -21,8 +21,15 @@ public final class GamePrefs implements GameHold.Store {
     private static final String[] OLD_PANEL = {"game_mode", "ultra_120"};
 
     private final SharedPreferences prefs;
+    private final boolean consoles;
 
-    public GamePrefs(Context c) { prefs = file(c, FILE); }
+    public GamePrefs(Context c) { this(c, true); }
+
+    /** {@code consoles}: the switch for consoles as it comes; off where the stock starts the game mode by itself. */
+    public GamePrefs(Context c, boolean consoles) {
+        prefs = file(c, FILE);
+        this.consoles = consoles;
+    }
 
     private static SharedPreferences file(Context c, String name) { return c.getApplicationContext().getSharedPreferences(name, Context.MODE_PRIVATE); }
 
@@ -34,7 +41,7 @@ public final class GamePrefs implements GameHold.Store {
 
     // ------------------------------------------------------------------ the switches
 
-    @Override public boolean consoles() { return prefs.getBoolean(CONSOLES, true); }
+    @Override public boolean consoles() { return prefs.getBoolean(CONSOLES, consoles); }
 
     /** Off as it comes: the stock never does it, and no console has been tried with it. */
     @Override public boolean fastConsoles() { return prefs.getBoolean(FAST, false); }

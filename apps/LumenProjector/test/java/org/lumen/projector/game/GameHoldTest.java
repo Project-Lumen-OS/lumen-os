@@ -509,4 +509,21 @@ public final class GameHoldTest extends HoldEvening {
         assertThat(vendor.calls()).isEmpty();
         assertThat(hold.leads()).isFalse();
     }
+
+    /** Where the stock has an Auto of its own, it waits only while this class has the input: by the switch, or by the mark. */
+    @Test
+    void itSaysWhetherItStartsTheGameModeOfTheInput() {
+        assertWithMessage("the apps").that(hold.starts()).isFalse();
+        shown(1, 100);
+        assertWithMessage("the switch").that(hold.starts()).isTrue();
+        disk.consoles = false;
+        assertWithMessage("neither").that(hold.starts()).isFalse();
+        disk.marked.add(1);
+        assertWithMessage("the mark").that(hold.starts()).isTrue();
+        shown(2, 100);
+        assertWithMessage("the mark of the other input").that(hold.starts()).isFalse();
+        shown(0, 100);
+        disk.consoles = true;
+        assertWithMessage("the apps again").that(hold.starts()).isFalse();
+    }
 }

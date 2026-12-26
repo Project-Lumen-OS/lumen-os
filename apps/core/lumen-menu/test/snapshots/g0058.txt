@@ -52,6 +52,7 @@ section projection
   toggle projection.rear  hint picture rear_projection
 section game
   choice game.mode [off, on, auto] ordered  hint picture game_mode
+  toggle game.input_console
 section eye
   choice eye [off, on] ordered
 section source

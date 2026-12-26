@@ -14,7 +14,8 @@ import java.util.function.Consumer;
 
 /**
  * The rows about consoles on the page Game mode: what {@link GameHold} does by itself, and the mark for a console on the
- * input on screen that it cannot find. Only preferences are written here.
+ * input on screen that nothing else tells. The menu of a model has those that its projector follows. Only preferences are
+ * written here.
  */
 final class ConsoleRows implements ValueSource {
     private static final Set<FeatureId> ROWS = Collections.unmodifiableSet(EnumSet.of(FeatureId.GAME_AUTO_CONSOLE,

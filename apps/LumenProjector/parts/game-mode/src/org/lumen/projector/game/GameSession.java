@@ -33,6 +33,7 @@ public final class GameSession {
         /** Thread of the session: what stands behind HDMI {@code port} now. */
         GamePeer peer(int port);
 
+        /** Thread of the session. */
         Starts starts();
 
         default long after() { return AutoRule.AFTER_MS; }
@@ -87,7 +88,10 @@ public final class GameSession {
     /** An event of the vendor's TV service. */
     public void onTvEvent(int type, String msg) {
         final AutoRule.Why why = AutoRule.why(type, msg);
-        if (why != null && (why.ends || host.starts() != Starts.NOBODY)) timer.later(() -> ask(why, false), 0);
+        if (why == null) return;
+        timer.later(() -> {
+            if (why.ends || host.starts() != Starts.NOBODY) ask(why, false);
+        }, 0);
     }
 
     /** The user has chosen the game mode Auto, and the vendor has taken it. */
@@ -99,7 +103,8 @@ public final class GameSession {
         final int p = port, t = turn;
         if (p == 0 || host.leads()) return;
         final GamePeer peer = host.peer(p);
-        final boolean may = host.starts() == Starts.ALWAYS || host.starts() == Starts.EVENTS && why.starts;
+        final Starts starts = host.starts();
+        final boolean may = starts == Starts.ALWAYS || starts == Starts.EVENTS && why.starts;
         lane.post("game mode check", 0, h -> {
             if (t != turn) return;
             String head = "HDMI " + p + " game mode check (" + why.text + "): ";
@@ -108,7 +113,7 @@ public final class GameSession {
                 lane.log(head + "source " + source + " is on the window, nothing sent");
                 return;
             }
-            GameLink link = h.link();
+            GameLink link = starts == Starts.EVENTS ? null : h.link();           // the stock player does not look: its events come once
             if (link != null && !link.ready) {
                 timer.later(() -> again(t), 0);
                 return;

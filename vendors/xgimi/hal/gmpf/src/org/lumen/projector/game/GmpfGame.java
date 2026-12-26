@@ -23,6 +23,7 @@ import org.lumen.system.FirstSetup;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.function.IntConsumer;
 
 /**
  * The game mode of a gmpf projector's process: its one {@link GameWrites} on the thread "lumen-hal" with the steps of its family, and
@@ -56,7 +57,7 @@ public final class GmpfGame {
         final GameWrites writes = writes(app);
         final GameThread thread = new GameThread();
         final GamePrefs prefs = new GamePrefs(app);
-        final GameHold hold = new GameHold(writes, thread, prefs, new Consoles(app), awake(app));
+        final GameHold hold = new GameHold(writes.lane(), thread, prefs, new Consoles(app), awake(app));
         final GameSession session = new GameSession(writes.lane(), thread, new GameSession.Host() {
             @Override public GamePeer peer(int port) { return GamePeers.behind(app, port); }
 
@@ -128,6 +129,8 @@ public final class GmpfGame {
         @Override public boolean ready() { return FirstSetup.done(app); }
 
         @Override public String before(GameHal h, int port) { return GameTypeAuto.once(h, sTypes, port); }
+
+        @Override public void topSpeed(int port, IntConsumer done) { writes(app).speed(from -> GameState.TOP_HFR, port, (h, back) -> done.accept(back)); }
 
         /** The title says that the game mode is on; the console, the frame rate and the rest are chips below it. */
         @Override public void started(GameHold.Cue c) {

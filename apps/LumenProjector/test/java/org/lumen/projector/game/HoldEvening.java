@@ -7,6 +7,7 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.function.IntConsumer;
 
 import org.lumen.projector.panel.StockSteps;
 
@@ -51,6 +52,7 @@ abstract class HoldEvening {
 
         @Override public boolean ready() { return setUp; }
         @Override public String before(GameHal h, int port) { return moved; }
+        @Override public void topSpeed(int port, IntConsumer done) { writes.speed(from -> GameState.TOP_HFR, port, (h, back) -> done.accept(back)); }
         @Override public void started(GameHold.Cue c) { told.add(c.console + (c.rateCenti >= 11_000 ? " 120" : "") + (c.allm ? " ALLM" : "") + (c.topSpeed ? " top" : "")); }
         @Override public void over() { overs++; }
         @Override public void refused() { told.add("refused"); }
@@ -60,6 +62,7 @@ abstract class HoldEvening {
     final GameVendor.Lane lane = new GameVendor.Lane();
     final GameVendor vendor = new GameVendor(lane);
     final Mem disk = new Mem();
+    private final GameWrites writes = new GameWrites(lane, StockSteps.hidl(), GameVendor::styles);
     final Map<Integer, GamePeer> behind = new HashMap<>();
     final List<String> told = new ArrayList<>();
     boolean setUp = true;
@@ -74,7 +77,7 @@ abstract class HoldEvening {
         vendor.shows(0);
     }
 
-    GameHold process() { return new GameHold(new GameWrites(lane, StockSteps.hidl(), GameVendor::styles), lane, disk, new App(), true); }
+    GameHold process() { return new GameHold(lane, lane, disk, new App(), true); }
 
     /** What the vendor keeps for an input before the evening. */
     void input(int port, int mode, int speed) {
