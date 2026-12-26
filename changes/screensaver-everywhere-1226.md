@@ -5,3 +5,4 @@
 - X50, TITAN and RS30: the black cover of the eye protection ends a running screensaver, and none starts over it. Before, a screensaver could lie over the cover.
 - X50, TITAN, RS30, MIRA, AURA and Dangbei: For developers has the page Diagnostics, as on the Z9X.
 - Checked by tests, not yet on a projector.
+- X50 and TITAN: the autofocus without a test picture ends the screensaver, so that it measures at full light. Checked by tests, not yet on a projector.

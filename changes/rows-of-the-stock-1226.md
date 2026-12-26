@@ -4,3 +4,5 @@
 - X50 Ultra, TITAN, RS 30, MIRA and AURA 3 Max: Fit to the screen now, with the calls of the stock and its hint window on the way. On the MIRA and the AURA it starts with a reset of the keystone, as there. Checked by tests, not yet on a projector.
 - AURA 3 Max: the dynamic black with its three levels, its tuning, and Turn off DBLE in 3D. Checked by tests, not yet on a projector.
 - Z9X HB and Z6X Pro Flagship: the rotation of the picture. Z6X Pro Flagship: the auto keystone after a move. The calls are those of the stock settings. Checked by tests, not yet on a projector.
+- X50, TITAN and RS30: when the hint window of the screen fit ends, a keystone after a move that the user has off stays off. Checked by tests, not yet on a projector.
+- AURA 3 Max: a module of the Store is told that the strength of the dynamic black is not known. Its three levels are not the two strengths that were measured on the other models.
