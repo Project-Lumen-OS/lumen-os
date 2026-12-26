@@ -30,6 +30,7 @@ feature	support_setting_animation	1	feature.xml of G0089 (the Z9X G0082 of the s
 feature	support_tiltShift_interface_conflict	1	feature.xml of G0089 (the Z9X G0082 of the same package: -)
 feature	support_tiltshift_type	2	feature.xml of G0089 (the Z9X G0082 of the same package: 0)
 feature	support_zoom_and_displacement_type	2	feature.xml of G0089 (the Z9X G0082 of the same package: 1)
+hw	camera_type	6	camera/camera.ini of G0089 in v1.6.50, sha256 36d4c87a: 1280x720, node usb1/1-3/1-3:1.0/video4linux, the wall colour camera
 diff	angle_monitor	stock only	node of settings_tree_product_athenapromasterhl, not in settings_tree_product_dapeng
 diff	brightness_adapt_kirin	stock only	node of settings_tree_product_athenapromasterhl, not in settings_tree_product_dapeng
 diff	brightness_turbo_light	stock only	node of settings_tree_product_athenapromasterhl, not in settings_tree_product_dapeng

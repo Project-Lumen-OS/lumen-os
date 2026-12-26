@@ -22,6 +22,8 @@ section keystone  (stock order: settings_tree_product_athena, settings_tree_prod
   screen zoom
   screen keystone.rotation
   info keystone.angle_v
+  -- smart
+  screen keystone.wall_color
   -- more
   action keystone.restore
   choice projection.mode [auto, table, ceiling]
@@ -212,6 +214,8 @@ popup keystone (rows with a tile of their own left out)
   -- size_position
   keystone.rotation
   keystone.angle_v
+  -- smart
+  keystone.wall_color
   -- more
   keystone.restore
 popup picture (rows with a tile of their own left out)

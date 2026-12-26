@@ -61,6 +61,7 @@ catalogue
     keystone.obstacle toggle small/wide/round
     keystone.curtain toggle small/wide/round
     keystone.rotation action wide/small/round
+    keystone.wall_color action wide/small/round
     keystone.restore action wide/small/round
     projection.mode choice wide/small/round
     projection.rear toggle small/wide/round

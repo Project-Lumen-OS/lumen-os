@@ -44,6 +44,7 @@ feature	support_tiltshift_type	2	feature.xml of G0078 (the Z9X G0082 of the same
 feature	support_tof	true	feature.xml of G0078 (the Z9X G0082 of the same package: -)
 feature	support_use_laser_autocolor_ui	1	feature.xml of G0078 (the Z9X G0082 of the same package: -)
 feature	support_zoom_and_displacement_type	2	feature.xml of G0078 (the Z9X G0082 of the same package: 1)
+hw	camera_type	5	camera/camera.ini of G0078 in v1.6.52, sha256 ce30c284: 1280x720, node usb1/1-1/1-1:1.0/video4linux, the wall colour camera
 diff	ai_location_when_power_on	stock only	node of settings_tree_product_athenaultramax, not in settings_tree_product_dapeng
 diff	angle_monitor	stock only	node of settings_tree_product_athenaultramax, not in settings_tree_product_dapeng
 diff	brightness_adapt_kirin	stock only	node of settings_tree_product_athenaultramax, not in settings_tree_product_dapeng

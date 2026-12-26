@@ -24,6 +24,9 @@ restore_file = 'XGIMI_HORSEPOPULAR_XR03B.bin'
 restore_files = 'v1.6.3:2621641520:https://product-library.static.xgimi.com/firmware/release/MTK9681/xuanwu-home-guonei/MTK9681_LIBRA_JY_1.6.3_20261021-142404/XGIMI_HORSEPOPULAR_XR03B.bin'
 restore_stock = 'G0070:v1.6.3>v1.6.3'
 
+[wallcolor]
+camera = 'not read; the feature is off on this model'
+
 [release]
 decision = 'OPEN'
 install = [

@@ -1,7 +1,7 @@
 # lumen-wallcolor
 
 The stock wall colour adaptation ("Адаптация к цвету стены", stock node `wall_color_calibration`) on every projector
-whose stock has it: Z9X G0082, Z9X HB G0130 / G0148, X50 Ultra G0111, X50 Ultra Max G0100, RS30 Ultra Max G0155,
+whose stock has it: Z9X G0082, the nine RS 20, Z9X HB G0130 / G0148, X50 Ultra G0111, X50 Ultra Max G0100, RS30 Ultra Max G0155,
 TITAN H0062 / H0063 (all with `support_wall_color_adjust=true`; the Play 6 has no such row).
 
 ## How the stock does it
@@ -26,6 +26,7 @@ its data) is never wired: the build of every projector app refuses it (`banned` 
 | model | HAL calls (codes.tsv) | events | camera (vendor) | pattern |
 |---|---|---|---|---|
 | Z9X G0082 | IGmpf2 53, IGmpf 106, 99, 100 | IGmpf 306 focus listener (the app's) | CameraType 8, icSpring 32e6:9005 640x480, usb 1-3 | type 3 |
+| RS 20 (nine models) | the same by name, IGmpf2 numbered by each firmware (vendors/xgimi/hal-tables/gmpf-hidl-*/hal/codes.tsv) | the same | CameraType 6, on G0067 and G0078 5, 1280x720, usb 1-1 or 1-3 | type 3 |
 | HB G0130 / G0148 | DisplayManager 150, 108, 115, 114 | ProjectorFocusManager 1 (the app's) | CameraType 8, usb 1-2.1 | type 3 |
 | X50, X50 Max, TITAN | DisplayManager 150, 108, 115, 114 | ProjectorFocusManager 1 setFocusCallback, sent before the first start | CameraType 5, 1280x720, usb 1-3 | type 3 |
 | RS30 G0155 | same | same | CameraType 6, 1280x720, usb 1-3 | type 5 (stock falls back to the type 1 picture: white disc) |
@@ -38,7 +39,7 @@ Data: the table `[wallcolor]` of `devices/<code>/model.toml`, in the app as `ass
     WallColor.onFocusEvent(type, value);      // from the app's focus event dispatch (true for 11001)
     WallColor.open(context);                  // the menu row (lumen-menu FeatureId.KEYSTONE_WALL_COLOR, a module screen)
 
-Z9X and HB: `org.lumen.projector.GmpfWallColor` (vendors/xgimi/hal/gmpf). MT9681 projectors: `Mt9681WallColor`.
+Z9X, RS 20 and HB: `org.lumen.projector.GmpfWallColor` (vendors/xgimi/hal/gmpf). MT9681 projectors: `Mt9681WallColor`.
 
 ## Log
 

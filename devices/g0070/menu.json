@@ -41,6 +41,7 @@
     "keystone.fit_now": "the T10 stock has no screen fit: no projection_area_self_adapt or curtain_projection_self_adapt node, feature.xml without support_smartcurtain_service and obstacle_ak_image_type (its own auto_keystone_shift_curtain moves the lens, a stock.tsv gap)",
     "keystone.obstacle": "the T10 tree has no projection_area_self_adapt node and feature.xml no obstacle_ak_image_type (devices/g0070/stock.tsv)",
     "keystone.curtain": "the T10 tree has no curtain_projection_self_adapt node and feature.xml no support_smartcurtain_service (devices/g0070/stock.tsv)",
+    "keystone.wall_color": "support_wall_color_adjust is false in its feature.xml, and the T10 tree has no wall_color_calibration node (devices/g0070/stock.tsv)",
     "keystone.rotation": "the T10 tree has no picture_screen_rotation node and feature.xml support_pantilt_type=0 (devices/g0070/stock.tsv)",
     "focus.smart": "the T10 focus page has no smart_auto_focus node (its boot_focus and displacement_focus rows are stock.tsv gaps)",
     "focus.settings": "its one row (smart focus) is off: the T10 focus page has no smart_auto_focus node",

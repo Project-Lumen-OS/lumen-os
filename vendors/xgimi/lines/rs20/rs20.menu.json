@@ -16,7 +16,6 @@
   },
   "off": {
     "focus.guide": {"state": "unread", "why": "the stock focus page has the picture of the remote (remote_focus_img_guide), but which remote these models ship with is not known yet (vendors/xgimi/remotes/focus_guide.tsv)"},
-    "keystone.wall_color": {"state": "unread", "why": "the camera of an RS 20 is not read yet ([wallcolor] in vendors/xgimi/lines/rs20/rs20.toml)"},
     "keystone.angle_h": "the angle dialog of the stock (angle_monitor) shows the vertical angle alone on a projector with a pan-tilt head: support_pantilt_type is 1 in its feature.xml, 2 on the RS 20 Ultra and the Ultra Max",
     "zoom.memory": {"state": "adapter", "why": "the stock settings keep whole screens (screen_memory, or smart_wall) with the NimbleWall calls: no code for them in Lumen, and the calls of the list of lens positions (NimbleOpticalPos) are not in the tables of this line"}
   },

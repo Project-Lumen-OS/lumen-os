@@ -71,10 +71,10 @@ miracast = '1'
 mirror_4k = '1'
 
 [wallcolor]
-# The wall colour data of the RS 20 models (apps/core/lumen-wallcolor). The row is off in their menu
-# (rs20.menu.json) until the camera of an RS 20 is read: only the stock facts known so far.
-model = 'RS20'
+# The wall colour adaptation of the stock (apps/core/lumen-wallcolor). support_wall_color_adjust, its type and support_ambient_light are the same in the
+# feature.xml of all nine, the camera is the row camera_type in stock.tsv of each model
+model = '{code}'
 type = '3'
 ambient_light = 'true'
-camera = 'not read yet (no RS 20 camera.ini in hand)'
+camera = 'CameraType 6, 1280x720 (camera/camera.ini)'
 hal = 'IGmpf2 setAEOnOff, IGmpf startAutoColor, setAutoColorCalibration, setAutoColorDefault (codes: vendors/xgimi/hal-tables/gmpf-hidl-*/hal/codes.tsv)'

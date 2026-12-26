@@ -15,6 +15,9 @@ restore_file = 'XGIMI_HORSEPOPULAR_XR08A.bin'
 restore_files = 'v1.6.52:2632061744:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR08A.bin'
 restore_stock = 'G0067:v1.6.52>v1.6.52'
 
+[wallcolor]
+camera = 'CameraType 5, 1280x720 (camera/camera.ini)'
+
 [release]
 decision = 'OPEN'
 install = [
