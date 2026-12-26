@@ -601,7 +601,7 @@ public final class GameHold {
             busy = true;
             writes.speed(from -> GameState.TOP_HFR, p, (h, back) -> timer.later(() -> {
                 busy = false;
-                if (GameState.isSpeed(back)) k.set = back;
+                k.set = GameState.isSpeed(back) ? back : GameState.BASIC_HFR;      // without an answer it is the one before, or the user's would not come back
                 store.save(p, k);
                 ownAt = lane.now();
                 if (t == turn && !GameState.topSpeed(k.set)) raiseAt = NEVER;

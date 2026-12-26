@@ -55,6 +55,7 @@ public final class GameHoldTimesTest extends HoldEvening {
     /** An input that comes back with settings is looked at sooner, and its console still has to stand there for a second. */
     @Test
     void aConsoleCountsAfterItsFirstSecond() {
+        lane.run(MINUTE);
         input(1, GameState.AUTO, GameState.BASIC);
         disk.fast = true;
         disk.kept.put(1, new int[] {GameState.AUTO, 0, 1, 0});
@@ -243,7 +244,7 @@ public final class GameHoldTimesTest extends HoldEvening {
         shown(1, 5_000);
         vendor.stereo = true;
         vendor.rate = 11_988;
-        after(MINUTE);
+        assertThat(after(MINUTE)).isEmpty();
         vendor.stereo = false;
         assertThat(after(20 * MINUTE)).isEmpty();
     }
@@ -280,6 +281,23 @@ public final class GameHoldTimesTest extends HoldEvening {
         assertThat(asked("speed=2", 30 * MINUTE)).isEqualTo(1);
         assertThat(disk.kept.get(1)[2]).isEqualTo(GameState.BASIC_HFR);
         assertThat(changes).isEqualTo(1);
+    }
+
+    /** The write is lost, and nobody reads a speed back. What Lumen has set there is still the one before, so the user's comes back later. */
+    @Test
+    void aTopSpeedThatGetsLostKeepsWhatTheUserHad() {
+        input(1, GameState.AUTO, GameState.BASIC);
+        disk.fast = true;
+        behind.put(1, PS5);
+        shown(1, 5_000);
+        vendor.rate = 11_988;
+        vendor.lost.add("speed");
+        assertThat(asked("speed=2", 30 * MINUTE)).isEqualTo(1);
+        assertThat(disk.kept.get(1)).isEqualTo(new int[] {GameState.AUTO, 0, 1, 0});
+        vendor.lost.clear();
+        vendor.rate = 6_000;
+        behind.put(1, PLAYER);
+        assertThat(event(SIGNAL, "status:3", MINUTE)).containsExactly("game=off", "speed=0").inOrder();
     }
 
     // ================================================================== when they go
