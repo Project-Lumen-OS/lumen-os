@@ -13,5 +13,7 @@ module    lumen-json
 module    lumen-system
 # the switch "No contact with Lumen servers" in front of every catalog and build download (apps/core/lumen-privacy)
 module    lumen-privacy
+# the one request that follows a redirect by hand and asks that switch before every hop (apps/core/lumen-download)
+module    lumen-download
 top       apps/store
 skip      build/ test/ tools/ *.apk CHANGES*.md README*.md DESIGN*.md .DS_Store app.layers

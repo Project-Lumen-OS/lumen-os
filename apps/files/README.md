@@ -51,7 +51,8 @@ from `Browser`, the only owner of where the user is and what lies there.
 
 | class of `ui` | what |
 |---|---|
-| `Browser` | the drives, the way in (`Nav`), the rows and their order, the picked rows, the rows that wait for "paste here"; it reads on its own thread |
+| `Browser` | the drives, the way in (`Nav`), the rows and their order, the picked rows, the rows that wait for "paste here". It closes a server that nobody needs any more |
+| `Errand` | work that may wait for a server or count for minutes: a place that is read, the search for media servers, a login, the size of a folder. Each on a thread of its own, and whoever goes away does not hear its answer |
 | `PlacesStrip`, `PathLine`, `FileList`, `BottomLine` | the four parts of the screen from the top. `FileList` keeps the focus while its rows are made anew |
 | `FileRows`, `Pills`, `Words` | how a row and a button look, and what Files says of a file, a place and an error |
 | `FilesKeys` | the remote: a held OK, the arrows between the strip and the list and inside a window |

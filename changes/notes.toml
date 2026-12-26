@@ -54,9 +54,36 @@ jmgo = "kd11cn"
 "rs232-keys-1217.md" = "X50 and TITAN have it since their last beta"
 "standby-1226.md" = "it changes the Play 6 alone, which is not in this wave"
 "updater-words-1226.md" = "words that a projector shows only when it cannot take an update"
+"voice-late-1226.md" = "rare moments, and only with a key of one's own for the Gemini voice or a keyboard that is closed while it listens"
 "z6x-pro-flagship-live-1218.md" = "that model is not in this wave"
 
 # ---------------------------------------------------------------- since the betas of 25 December
+[[note]]
+id = "files-waits"
+day = "2026-12-26"
+for = "all"
+from = "files-waits-1226.md"
+en = "Files: a network folder that does not answer no longer holds up the rest, Cancel really cancels a connection, and a film in the player of Files goes on where it was after HOME or sleep."
+ru = "Файлы: сетевая папка, которая не отвечает, больше не задерживает всё остальное, «Отмена» действительно отменяет подключение, а фильм во встроенном плеере после HOME или сна продолжается с того же места."
+short = ["Files does not wait for a silent server.", "Файлы не ждут сервер, который молчит."]
+
+[[note]]
+id = "search-apps"
+day = "2026-12-26"
+for = "all"
+from = "search-apps-1226.md"
+en = "Search in Lumen Home finds an app right after it was installed. In child mode it shows only the allowed apps."
+ru = "Поиск в Lumen Home находит приложение сразу после установки. В детском режиме он показывает только разрешённые приложения."
+
+[[note]]
+id = "update-cancel"
+day = "2026-12-26"
+for = "all"
+way = "ota"
+from = "update-cancel-1226.md"
+en = "Pause and Cancel of an update work at once, also when the server does not answer."
+ru = "Пауза и отмена обновления срабатывают сразу, даже если сервер не отвечает."
+
 [[note]]
 id = "screensaver-everywhere"
 day = "2026-12-26"

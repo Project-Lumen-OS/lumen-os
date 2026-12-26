@@ -15,6 +15,10 @@ A model is data. Its recipe (`devices/<codename>/app/*.layers`) adds the module 
 No code of the module names a model. A new model is a new `Target` (or the
 neutral one with its image properties) and a recipe, never a copy of a class.
 
+A check can be late: while the servers are asked the download may end, or the user says Pause or Cancel. Its answer meets the state of that moment
+(`Newest`). update_engine can die in the middle of an install. Then the updater asks the new one what there is (`Engine.life`), and says that it did
+not work.
+
 ## The interface
 
 `UpdateTarget` (built by `UpdateTarget.Builder`, every value must be named):

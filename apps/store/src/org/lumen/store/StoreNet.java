@@ -14,6 +14,7 @@ import java.net.URL;
 import java.security.MessageDigest;
 import java.util.function.IntConsumer;
 
+import org.lumen.download.ParallelDownload;
 import org.lumen.privacy.NoContact;
 
 /**
@@ -33,7 +34,7 @@ final class StoreNet {
      * entitlement for an entitled build (the endpoint serves it only against a token that holds), else null.
      */
     static String download(String url, File to, long size, String token, IntConsumer percent) throws IOException {
-        HttpURLConnection c = open(url, token, MAX_REDIRECTS);
+        HttpURLConnection c = open(url, token, true);
         try (InputStream in = c.getInputStream(); OutputStream out = new FileOutputStream(to)) {
             MessageDigest md = MessageDigest.getInstance("SHA-256");
             byte[] buf = new byte[65536];
@@ -62,7 +63,7 @@ final class StoreNet {
 
     /** What {@code url} answers, at most {@code max} bytes. */
     static byte[] fetch(String url, int max) throws IOException {
-        HttpURLConnection c = open(url, null, 0);
+        HttpURLConnection c = open(url, null, false);
         try (InputStream in = c.getInputStream()) {
             return read(in, max);
         } finally {
@@ -71,41 +72,31 @@ final class StoreNet {
     }
 
     /**
-     * How many https redirects an APK download follows: an app's file may live on its developer's release page (Lumen
-     * Play on GitHub releases answers with a redirect to its file host). The catalog and art never follow one, and the
-     * file still has to match the signed catalog's sha256, size, package, version and signer (Access.check).
-     */
-    static final int MAX_REDIRECTS = 5;
-
-    /**
-     * A GET of {@code url} that answered 200, after at most {@code redirects} https redirects; {@code token}: an
+     * A GET of {@code url} that answered 200, by the one request of every Lumen app (lumen-download). {@code follow}: an app's file may live on its
+     * developer's release page, which answers with a redirect to its file host (Lumen Play on GitHub releases). The catalog and the pictures never
+     * follow one, and the file still has to match the signed catalog's sha256, size, package, version and signer (Access.check). {@code token}: an
      * entitlement sent in its header (Entitlement.HEADER) to {@code url} only, never on to where it redirects.
      */
-    private static HttpURLConnection open(String url, String token, int redirects) throws IOException {
-        if (!url.startsWith("https://")) throw new IOException("not https: " + url);
-        // the catalog, its pictures and every build: none while "No contact with Lumen servers" is on
-        Context net = sApp;
-        if (net == null || !NoContact.allows(net, url)) throw new IOException("no contact with Lumen servers: " + url);
-        HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        if (token != null) c.setRequestProperty(Entitlement.HEADER, token);
-        c.setConnectTimeout(15_000);
-        c.setReadTimeout(30_000);
-        c.setInstanceFollowRedirects(false);
-        int code = c.getResponseCode();
-        String to = c.getHeaderField("Location");
-        if (redirects > 0 && redirect(code) && to != null) {
-            c.disconnect();
-            return open(new URL(new URL(url), to).toString(), null, redirects - 1);   // https only (checked above)
-        }
-        if (code != 200) {
-            c.disconnect();
-            throw new IOException("HTTP " + code + " " + url);
-        }
-        return c;
-    }
+    private static HttpURLConnection open(String url, String token, boolean follow) throws IOException {
+        ParallelDownload.Opener https = new ParallelDownload.Opener() {
+            @Override public HttpURLConnection open(String at) throws IOException {
+                HttpURLConnection c = (HttpURLConnection) new URL(at).openConnection();
+                c.setConnectTimeout(15_000);
+                c.setReadTimeout(30_000);
+                return c;
+            }
 
-    private static boolean redirect(int code) {
-        return code == 301 || code == 302 || code == 303 || code == 307 || code == 308;
+            /** Asked before every connection. None while "No contact with Lumen servers" is on. */
+            @Override public boolean allowed(URL u) {
+                Context net = sApp;
+                return "https".equals(u.getProtocol()) && net != null && NoContact.allows(net, u.toString()) && (follow || u.toString().equals(url));
+            }
+        };
+        HttpURLConnection c = ParallelDownload.request(https, url, x -> { }, x -> { if (token != null) x.setRequestProperty(Entitlement.HEADER, token); }, null);
+        int code = c.getResponseCode();
+        if (code == 200) return c;
+        c.disconnect();
+        throw new IOException("HTTP " + code + " " + url);
     }
 
     static byte[] read(InputStream in, int max) throws IOException {
