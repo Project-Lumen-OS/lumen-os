@@ -466,7 +466,7 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
             change(view)
             view.putInt(1028, paxReaderChecksum(b).toInt())
         }
-        kept { sealed { it.putInt(1024 + 80, 3) } }
+        kept { sealed { it.putInt(1024 + 80, 5) } }
         // A sound superblock with a root that lies outside of the image.
         val lost = Files.write(fresh().resolve("lost.erofs"), sealed { it.putShort(1024 + 14, -1) })
         refused("The links of this image cannot be moved: inode number 65535") { moveLinks(lost, MOST) }
