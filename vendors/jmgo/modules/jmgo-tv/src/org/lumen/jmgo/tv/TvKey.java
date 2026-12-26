@@ -25,6 +25,10 @@ public enum TvKey {
     GAMUT("g_video__vid_gamut_mapping_mode", "1,3,6,7"),
     GAMMA("g_disp__disp_gamma", "1..3"),
     LOCAL_CONTRAST("g_video__vid_local_contrast", "0..3"),
+    DYNAMIC_CONTRAST("g_video__vid_luma", "0..3"),
+    AI_CONTRAST("g_video__AI_contrast", "0..3"),
+    /** The page of the stock hides the steps 1 and 3 and leaves off and this one. */
+    SUPER_RES("g_video__vid_aisr", "0,2"),
     NOISE("g_video__vid_nr", "0..3"),
     HDR("g_video__vid_hdr", "0..1"),
     DOLBY_SIZE("g_video__vid_screen_size_of_home_projector", "60..300/10"),

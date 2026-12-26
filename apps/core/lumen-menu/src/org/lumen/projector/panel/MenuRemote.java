@@ -96,7 +96,7 @@ public final class MenuRemote implements Projector {
     private List<Feature> offered() {
         List<Feature> out = new ArrayList<>();
         for (FeatureId f : profile.features()) {
-            String kind = kind(f);
+            String kind = kind(profile.kind(f));
             if (kind == null) continue;
             if (f != FeatureId.PICTURE_PQ) {
                 if (offers(f)) out.add(feature(f, kind));
@@ -113,7 +113,7 @@ public final class MenuRemote implements Projector {
     private boolean offers(FeatureId f) { return store.offers(f, Origin.API); }
 
     private Feature feature(FeatureId f, String kind) {
-        List<String> options = f.kind == FeatureKind.CHOICE ? profile.options(f) : Collections.emptyList();
+        List<String> options = CHOICE.equals(kind) ? profile.options(f) : Collections.emptyList();
         int min = 0, max = 0;
         if (SLIDER.equals(kind)) {
             boolean lamp = f == FeatureId.LAMP;                  // the menu's light range defaults (MenuController)
@@ -124,8 +124,8 @@ public final class MenuRemote implements Projector {
     }
 
     /** The API kind of a menu kind; null for tiles and pages (they hold rows, nothing to set). */
-    static String kind(FeatureId f) {
-        switch (f.kind) {
+    static String kind(FeatureKind of) {
+        switch (of) {
             case TOGGLE: return TOGGLE;
             case CHOICE: return CHOICE;
             case SLIDER: return SLIDER;

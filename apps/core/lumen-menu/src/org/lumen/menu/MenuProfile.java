@@ -144,10 +144,11 @@ public final class MenuProfile {
             if (!(e.getValue() instanceof Map)) { problem(id + ": must be an object ({} when it has no parameters)"); continue; }
             @SuppressWarnings("unchecked") Map<String, Object> par = (Map<String, Object>) e.getValue();
             for (String k : par.keySet()) if (!PARAMS.contains(k)) problem(id + ": unknown parameter \"" + k + "\"");
-            if (id.kind == FeatureKind.CHOICE) {
+            if (kind(id, par) == FeatureKind.CHOICE) {
                 List<String> opts = tokens(par.get("options"), id + ".options");
                 if (opts.isEmpty()) problem(id + ": a choice needs a non-empty options list");
-                if (FeatureId.EYE == id && !opts.isEmpty() && !"off".equals(opts.get(0))) problem("eye: options start with off");
+                if ((FeatureId.EYE == id || id.kind == FeatureKind.TOGGLE) && !opts.isEmpty() && !RowForm.OFF.equals(opts.get(0))) problem(id + ": options start with off");
+                if (id.kind == FeatureKind.TOGGLE && opts.size() < 3) problem(id + ": a switch has options only where its stock has strengths");
                 if (par.containsKey("support")) {
                     par = new LinkedHashMap<>(par);
                     par.put("support", readSupport(id, opts, par.get("support")));
@@ -159,7 +160,7 @@ public final class MenuProfile {
                     && ((List<?>) par.get("options")).contains(par.get(STOCK)))) {
                 problem(id + ": \"stock\" is only on a choice and names one of its options");
             }
-            if (par.containsKey(ORDERED) && (id.kind != FeatureKind.CHOICE || !Boolean.TRUE.equals(par.get(ORDERED)))) {
+            if (par.containsKey(ORDERED) && (kind(id, par) != FeatureKind.CHOICE || !Boolean.TRUE.equals(par.get(ORDERED)))) {
                 problem(id + ": \"ordered\" is only true and only on a choice (a list of named modes has no key)");
             }
             if (par.containsKey("chart") && (FeatureId.FOCUS_MANUAL != id || !FocusChart.SHORT.equals(par.get("chart"))
@@ -526,7 +527,17 @@ public final class MenuProfile {
     }
 
     public boolean ordered(FeatureId feature) {
-        return has(feature) && feature.kind == FeatureKind.CHOICE && Boolean.TRUE.equals(features.get(feature).get(ORDERED));
+        return kind(feature) == FeatureKind.CHOICE && has(feature) && Boolean.TRUE.equals(features.get(feature).get(ORDERED));
+    }
+
+    /**
+     * What {@code feature} is on this model: its own kind, but for a switch that the stock of the model has with strengths. The profile
+     * gives such a switch options (off, low, medium, high), and it is a choice.
+     */
+    public FeatureKind kind(FeatureId feature) { return kind(feature, has(feature) ? features.get(feature) : Collections.emptyMap()); }
+
+    private static FeatureKind kind(FeatureId id, Map<String, ?> par) {
+        return id.kind == FeatureKind.TOGGLE && par.containsKey("options") ? FeatureKind.CHOICE : id.kind;
     }
 
     /**
@@ -535,7 +546,7 @@ public final class MenuProfile {
      * a feature the profile lacks.
      */
     public boolean wraps(FeatureId feature) {
-        return has(feature) && feature.kind == FeatureKind.CHOICE && !ordered(feature);
+        return has(feature) && kind(feature) == FeatureKind.CHOICE && !ordered(feature);
     }
 
     /** The kinds of content {@code option} is offered for; empty = every kind. */

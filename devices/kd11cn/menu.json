@@ -10,6 +10,9 @@
     "picture.color_temp": {"options": ["cool", "standard", "warm"], "note": "jmgo.option.colortemperature without user and advanced, which are a white balance"},
     "picture.gamut": {"options": ["native", "p3", "srgb", "bt709"], "note": "ColorgamutCfg"},
     "picture.gamma_index": {"options": ["low", "medium", "high"], "ordered": true, "note": "GammaCfg, three strengths and no curves by name"},
+    "picture.dynamic_contrast": {"options": ["off", "low", "medium", "high"], "ordered": true, "note": "DynamicContrastCfg"},
+    "picture.ai_contrast": {"options": ["off", "low", "medium", "high"], "ordered": true, "note": "AIPartitionContrastCfg"},
+    "picture.super_res": {"note": "AisrCfg hides two of its strengths, off and one are left"},
     "picture.noise": {"options": ["off", "low", "medium", "high"], "ordered": true, "note": "RandomNrCfg"},
     "picture.hdr_auto": {"note": "jmgo.mode.hdr=close,auto"},
     "picture.settings": {},
@@ -32,7 +35,6 @@
     "zoom.memory": {"state": "adapter", "why": "DisplayMemoryPolicy moves the lens, the focus and the keystone to a stored place: it needs all three first"},
     "boost": {"state": "adapter", "why": "the brighter modes of the stock (15 and 16) run at most an hour under its own fan control, which Lumen does not have. The light never gets brighter than at the start (DlpBrightness)"},
     "lamp.eco": "no battery (jmgo.value.battery=0)",
-    "picture.ai_contrast picture.super_res picture.dynamic_contrast": {"state": "adapter", "why": "the calls are known (g_video__AI_contrast, g_video__vid_aisr and g_video__vid_luma of the TV service, 0 to 3), but the stock has three strengths of each, and the row of Lumen is one switch: the shared row needs the strengths first"},
     "picture.hdr_mapping picture.hdr picture.hdr.screen_size picture.hdr.screen_gain": {"state": "adapter", "why": "the TV service has the way of the tone mapping (g_video__vid_tmo_level, 0 to 2). The third one, to which the size and the gain of the screen belong, takes the brightest white of each HDR format over call 329 of module 3 of the vendor's HAL: read those on a unit first"},
     "picture.wb picture.wb2 picture.wb2.red_gain picture.wb2.green_gain picture.wb2.blue_gain": {"state": "adapter", "why": "the calls are known (g_video__clr_gain_r, _g and _b), but the stock writes the gains that the factory measured beside them at every start, and Lumen has not. Lumen writes no white balance before a unit has shown both"},
     "picture.aspect": {"state": "adapter", "why": "jmgo.mode.aspect=RATIO_16_9,RATIO_4_3 is for the picture of an input, and the library of this firmware sends nothing for it (function 35 of libtv_setting_api_impl)"},
@@ -66,8 +68,8 @@
       {"rows": ["picture.mode", "picture.dv_screen", {"page": "picture.settings", "groups": [
         {"header": "basic", "rows": ["picture.pq", "picture.memc"]},
         {"header": "colour", "rows": ["picture.color_temp", "picture.gamut", "picture.cc"]},
-        {"header": "contrast", "rows": ["picture.gamma_index", "picture.hdr_auto", "picture.local_contrast"]},
-        {"header": "clarity", "rows": ["picture.noise"]},
+        {"header": "contrast", "rows": ["picture.gamma_index", "picture.hdr_auto", "picture.local_contrast", "picture.dynamic_contrast", "picture.ai_contrast"]},
+        {"header": "clarity", "rows": ["picture.noise", "picture.super_res"]},
         {"header": "image_more", "rows": ["picture.reset"]}]}]}]}
   }
 }

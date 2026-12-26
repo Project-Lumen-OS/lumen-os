@@ -5,6 +5,7 @@
 # (JmGOSetting, module video) send, and the vendor's own ConfigDefaultValue.ini has one of them for every picture mode.
 # Picture modes: 3 vivid, 5 and 6 Dolby Vision bright and dark, 7 standard, 8 office, 9 cinema, 15 movie, 17 soft (hippo PICTURE_MODE_REMAP). The stock has
 # 4 (performance) too: it raises the currents of the lasers and the fans with it (PICTURE_BRIGHTNESS_BIND), and Lumen does neither.
+# Super resolution (aisr): the page of the stock hides its steps 1 and 3 (AisrCfg), so it is a switch between 0 and 2. The stock switches it off at each start.
 # Colour space: 0 automatic, 1 off, 3 sRGB, 6 DCI-P3, 7 BT.709 (the legend of ConfigDefaultValue.ini).
 # The numbers of the white balance (g_video__clr_gain_*, clr_offset_*, jmgo_rgb_gain) and the EDID stand here on purpose without a row.
 # key	values	function
@@ -20,6 +21,9 @@ g_video__vid_mjc_effect	0..3	15 MEMCLEVEL
 g_video__vid_gamut_mapping_mode	1,3,6,7	65 VIDEO_COLOR_SPACE
 g_disp__disp_gamma	1..3	48 GAMMA
 g_video__vid_local_contrast	0..3	1281 LOCAL_CONTRAST
+g_video__vid_luma	0..3	49 LUMA
+g_video__AI_contrast	0..3	1409 AI_CONTRAST
+g_video__vid_aisr	0,2	59 VIDEO_AISR
 g_video__vid_nr	0..3	16 NOISEREDUCTION
 g_video__vid_hdr	0..1	17 HDRMODE
 g_video__vid_screen_size_of_home_projector	60..300/10	1377 DOLBY_VISION_SCREEN_PARAM

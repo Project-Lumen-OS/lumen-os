@@ -34,6 +34,23 @@ class RowFormTest {
         assertThat(RowForm.of(FeatureId.SOUND_FORMAT, profile("\"sound.format\": {\"options\": [\"auto\", \"pcm\"]}"))).isEqualTo(RowForm.STEPS);
     }
 
+    /** What is a switch on one projector can have strengths on another, whose profile names them. */
+    @Test void aSwitchWithStrengthsIsAChoice() {
+        String levels = "\"options\": [\"off\", \"low\", \"high\"], \"ordered\": true";
+        MenuProfile p = profile("\"picture.super_res\": {}, \"picture.ai_contrast\": {" + levels + "}");
+        assertThat(p.kind(FeatureId.PICTURE_SUPER_RES)).isEqualTo(FeatureKind.TOGGLE);
+        assertThat(RowForm.of(FeatureId.PICTURE_SUPER_RES, p)).isEqualTo(RowForm.SWITCH);
+        assertThat(p.kind(FeatureId.PICTURE_AI_CONTRAST)).isEqualTo(FeatureKind.CHOICE);
+        assertThat(p.options(FeatureId.PICTURE_AI_CONTRAST)).containsExactly("off", "low", "high").inOrder();
+        assertThat(p.ordered(FeatureId.PICTURE_AI_CONTRAST)).isTrue();
+        assertThat(RowForm.of(FeatureId.PICTURE_AI_CONTRAST, p)).isEqualTo(RowForm.STEPS);
+        assertWithMessage("a feature that the profile does not have").that(p.kind(FeatureId.PICTURE_DYNAMIC_CONTRAST)).isEqualTo(FeatureKind.TOGGLE);
+        for (String bad : new String[] {"[\"off\", \"on\"]", "[\"low\", \"medium\", \"high\"]"}) {
+            assertWithMessage(bad).that(MenuProfile.parse("{\"schema\": 1, \"device\": \"t\", \"model\": \"T\", \"features\": {\"picture.ai_contrast\": {\"options\": " + bad + "}}, \"keys\": {"
+                    + "\"gear_short\": \"quick_menu\", \"gear_long\": \"none\"}, \"game_menu\": {\"enabled\": false}}").problems()).hasSize(1);
+        }
+    }
+
     private static RowLook look(FeatureId f, RowForm form, MenuState.Builder b) { return RowLook.of(f, form, b == null ? null : b.build()); }
 
     /** Nothing that was not read can be changed, but a page opens before its value is there. */

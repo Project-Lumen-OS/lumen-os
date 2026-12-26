@@ -597,13 +597,13 @@ final class MenuLabels {
             case "picture.noise|low": return R.string.lumen_m_level_low;
             case "picture.noise|medium": return R.string.lumen_m_level_medium;
             case "picture.noise|high": return R.string.lumen_m_level_high;
-            case "picture.local_contrast|off": return R.string.lumen_m_panel_off;
-            case "picture.local_contrast|low": return R.string.lumen_m_level_low;
+            case "picture.local_contrast|off": case "picture.dynamic_contrast|off": case "picture.ai_contrast|off": return R.string.lumen_m_panel_off;
+            case "picture.local_contrast|low": case "picture.dynamic_contrast|low": case "picture.ai_contrast|low": return R.string.lumen_m_level_low;
             case "picture.db_page.level|low": case "picture.dynamic_black_level|low": return R.string.lumen_m_level_low;
             case "picture.dynamic_black_level|medium": return R.string.lumen_m_level_medium;
             case "picture.db_page.level|high": case "picture.dynamic_black_level|high": return R.string.lumen_m_level_high;
-            case "picture.local_contrast|medium": return R.string.lumen_m_level_medium;
-            case "picture.local_contrast|high": return R.string.lumen_m_level_high;
+            case "picture.local_contrast|medium": case "picture.dynamic_contrast|medium": case "picture.ai_contrast|medium": return R.string.lumen_m_level_medium;
+            case "picture.local_contrast|high": case "picture.dynamic_contrast|high": case "picture.ai_contrast|high": return R.string.lumen_m_level_high;
             case "eye.elder_color|off": return R.string.lumen_m_panel_off;
             case "eye.elder_color|low": return R.string.lumen_m_level_low;
             case "eye.elder_color|medium": return R.string.lumen_m_level_medium;

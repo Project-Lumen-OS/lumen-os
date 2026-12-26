@@ -96,7 +96,7 @@ public final class MenuSnapshot {
                     }
                     continue;
                 }
-                b.append("  ").append(f.kind.name().toLowerCase()).append(' ').append(f);
+                b.append("  ").append(p.kind(f).name().toLowerCase()).append(' ').append(f);
                 List<String> o = p.options(f);
                 if (!o.isEmpty()) b.append(" ").append(o);
                 if (p.ordered(f)) b.append(" ordered");

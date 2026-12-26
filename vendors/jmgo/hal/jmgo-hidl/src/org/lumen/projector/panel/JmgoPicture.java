@@ -49,18 +49,21 @@ final class JmgoPicture {
         PLAIN.put(FeatureId.PICTURE_GAMUT, TvKey.GAMUT);
         PLAIN.put(FeatureId.PICTURE_GAMMA_INDEX, TvKey.GAMMA);
         PLAIN.put(FeatureId.PICTURE_LOCAL_CONTRAST, TvKey.LOCAL_CONTRAST);
+        PLAIN.put(FeatureId.PICTURE_DYNAMIC_CONTRAST, TvKey.DYNAMIC_CONTRAST);
+        PLAIN.put(FeatureId.PICTURE_AI_CONTRAST, TvKey.AI_CONTRAST);
+        PLAIN.put(FeatureId.PICTURE_SUPER_RES, TvKey.SUPER_RES);
         PLAIN.put(FeatureId.PICTURE_NOISE, TvKey.NOISE);
         PLAIN.put(FeatureId.PICTURE_HDR_AUTO, TvKey.HDR);
     }
 
     static final Set<FeatureId> ROWS = Collections.unmodifiableSet(EnumSet.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_SETTINGS, FeatureId.PICTURE_PQ,
             FeatureId.PICTURE_COLOR_TEMP, FeatureId.PICTURE_MEMC, FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_CC, FeatureId.PICTURE_CC_COLOR,
-            FeatureId.PICTURE_CC_HUE, FeatureId.PICTURE_CC_SATURATION, FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_NOISE,
-            FeatureId.PICTURE_HDR_AUTO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE,
+            FeatureId.PICTURE_CC_HUE, FeatureId.PICTURE_CC_SATURATION, FeatureId.PICTURE_GAMMA_INDEX, FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST,
+            FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_SUPER_RES, FeatureId.PICTURE_HDR_AUTO, FeatureId.PICTURE_RESET, FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE,
             FeatureId.PICTURE_DV_SCREEN_GAIN));
     /** What the stock closes in Office, which shows the picture of a computer as it comes. */
     private static final Set<FeatureId> NOT_IN_OFFICE = EnumSet.of(FeatureId.PQ_SHARPNESS, FeatureId.PICTURE_NOISE, FeatureId.PICTURE_LOCAL_CONTRAST,
-            FeatureId.PICTURE_MEMC);
+            FeatureId.PICTURE_DYNAMIC_CONTRAST, FeatureId.PICTURE_MEMC);
     /** The only rows that the stock has while Dolby Vision plays, and the ones that it has only then. */
     private static final Set<FeatureId> IN_DOLBY = EnumSet.of(FeatureId.PICTURE_MODE, FeatureId.PICTURE_SETTINGS, FeatureId.PICTURE_MEMC,
             FeatureId.PICTURE_DV_SCREEN, FeatureId.PICTURE_DV_SCREEN_SIZE, FeatureId.PICTURE_DV_SCREEN_GAIN);
@@ -133,7 +136,9 @@ final class JmgoPicture {
         String token;
         switch (f) {
             case PICTURE_COLOR_TEMP: token = wire == 0 ? "custom" : PictureModes.model().token(f, wire); break;
-            case PICTURE_MEMC: case PICTURE_LOCAL_CONTRAST: case PICTURE_NOISE: token = at(LEVELS, wire); break;
+            case PICTURE_MEMC: case PICTURE_LOCAL_CONTRAST: case PICTURE_DYNAMIC_CONTRAST: case PICTURE_AI_CONTRAST: case PICTURE_NOISE: token = at(LEVELS, wire); break;
+            // the stock calls every number but 2 off
+            case PICTURE_SUPER_RES: token = wire == 2 ? "on" : "off"; break;
             case PICTURE_GAMMA_INDEX: token = at(GAMMA, wire - 1); break;
             case PICTURE_HDR_AUTO: token = at(SWITCH, wire); break;
             case PICTURE_GAMUT: token = GAMUTS.get(wire); break;

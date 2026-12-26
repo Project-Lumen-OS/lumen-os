@@ -101,7 +101,7 @@ final class ProKeyRuleTest {
             if (f.kind == FeatureKind.ACTION || f.kind == FeatureKind.INFO) {
                 assertWithMessage(model + ": the one-shot row " + f.id + " takes no key").that(k).isNull();
             }
-            if (f.kind == FeatureKind.TOGGLE) assertWithMessage(model + ": the switch " + f.id + " flips with no bar").that(k).isEqualTo(ProKeyRule.Kind.FLIP);
+            if (p.kind(f) == FeatureKind.TOGGLE) assertWithMessage(model + ": the switch " + f.id + " flips with no bar").that(k).isEqualTo(ProKeyRule.Kind.FLIP);
             if (f.kind == FeatureKind.CHOICE && p.options(f).equals(Arrays.asList("off", "on"))) {
                 assertWithMessage(model + ": the off / on choice " + f.id + " is a switch: it flips with no bar").that(k).isEqualTo(ProKeyRule.Kind.FLIP);
             }
