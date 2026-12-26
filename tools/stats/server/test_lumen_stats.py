@@ -222,7 +222,7 @@ class T(unittest.TestCase):
         self.assertEqual(sum(r["units"] for r in a7["by_country"]), 2)
 
     def test_migration_v2(self):
-        """A schema 2 database (the VPS until 2026-11-13): backed up first, then the kind column, the channel from
+        """A schema 2 database: backed up first, then the kind column, the channel from
         the version and the registry codename; no row is lost or added."""
         db = os.path.join(self.tmp, "v2.db")
         con = sqlite3.connect(db)

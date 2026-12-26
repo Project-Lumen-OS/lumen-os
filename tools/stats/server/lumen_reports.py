@@ -73,7 +73,7 @@ MAX_BYTES = 5 * 1024 * 1024
 # streams the projector chose, about 15 MB, BootLogs.Caps of apps/core/lumen-report; room for later growth)
 REPORT_PARTS_MAX_BYTES = 64 * 1024 * 1024
 KEEP_DAYS = 30
-STORE_MAX_BYTES = 8 * 1024 ** 3                      # lumen-server: 98 GB disk, 82 GB free (2026-11-28)
+STORE_MAX_BYTES = 8 * 1024 ** 3                      # all reports together, so that they never fill the disk
 RATE_HOUR, RATE_DAY = 6, 20
 INSTALL_DAY = 10
 GLOBAL_DAY = 300
@@ -87,7 +87,7 @@ DUMP_KIND = "dump"
 DUMP_MAX_BYTES = 200 * 1024 * 1024
 DUMP_MAX_UNPACKED = 768 * 1024 * 1024
 DUMP_KEEP_DAYS = 90
-DUMP_STORE_MAX_BYTES = 6 * 1024 ** 3                 # the VPS disk has about 15 GB free (2026-11-18)
+DUMP_STORE_MAX_BYTES = 6 * 1024 ** 3                 # all dumps together, for the same reason
 DUMP_DAY, DUMP_INSTALL_DAY = 40, 3
 PART_MAX = 1024 * 1024
 OPEN_MAX = 200                                       # unfinished part uploads at one time

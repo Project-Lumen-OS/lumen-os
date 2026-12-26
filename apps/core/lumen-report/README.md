@@ -202,14 +202,10 @@ comes from the log helper (above), so no app ever shows Android's log access dia
   `./gradlew :image-plan:appRules` asks whether the helper serves the app.
 - Server: `python3 tools/stats/server/test_lumen_reports.py`.
 
-## Our server or Cloudflare
+## Where the reports go
 
-We send to our
-own server and not to a Cloudflare Worker with R2: it needs no new account or key, keeps the reports in the same place as the statistics, has no
-public read path at all (reports are read over ssh only), and its limits
-(5 MB per report in one request, 64 MiB in parts, 8 GiB store, 30 days) fit the 82 GB free disk of the VPS. Cloudflare would add global reach without
-the VPS in the path and R2's free 10 GB, but needs an account, a wrangler token and the R2 payment setup, and puts
-user logs on a third party. The client keeps both open: `ro.lumen.report.url` points an image at the Worker.
+To the server of the project, where the statistics are too (`tools/stats/server`), and to nobody else. Nobody can read them over the network. It takes 5 MB in one
+request and 64 MiB in parts, keeps 8 GiB of reports at most, and each for 30 days. The property `ro.lumen.report.url` points an image at another one.
 
 ## CEC journal
 

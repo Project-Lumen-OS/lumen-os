@@ -389,13 +389,13 @@ mystery=1'
 fi
 
 if want device_; then
-  refuse "make_ota --device refuses the Z9X (no ota.conf: its packages are made without --device)" "no ota_conf=yes" \
+  refuse "make_ota --device refuses the Z9X (no ota.conf: its packages are made without --device)" "no ota_conf = 'yes'" \
     py "$OTA/make_ota.py" --root "$FX" --device g0082 unsigned --new "$NEW" --version 1.0.8-beta1 --out "$WORK/x"
-  refuse "check_payload refuses the Z9X" "no ota_conf=yes" \
+  refuse "check_payload refuses the Z9X" "no ota_conf = 'yes'" \
     py "$OTA/check_payload.py" --root "$FX" --device g0082 "$WORK/x" --image "$NEW"
-  refuse "make_manifest refuses the Z9X" "no ota_conf=yes" \
+  refuse "make_manifest refuses the Z9X" "no ota_conf = 'yes'" \
     py "$OTA/make_manifest.py" --root "$FX" --device g0082 --image "$NEW" --full x --changelog x --channel public-nogms --out "$WORK/x"
-  refuse "make_otacerts refuses the Z9X" "no ota_conf=yes" \
+  refuse "make_otacerts refuses the Z9X" "no ota_conf = 'yes'" \
     py "$OTA/make_otacerts.py" --root "$FX" --device g0082 --out "$WORK/x.zip"
   refuse "the Play 6 refused" "recovery-block" \
     py "$OTA/make_ota.py" --root "$FX" --device g0058 unsigned --new "$NEW" --version 1.0.8-beta1 --out "$WORK/x"

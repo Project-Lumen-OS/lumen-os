@@ -45,7 +45,7 @@ and the Dangbei S9 since the 32-bit bases of 2026-12-25. HB and Play 6 do not ne
 Logcat `SupplicantP2pIfaceHalAidlImpl: Supplicant P2P interface: V3 hash 4652398b... (not the frozen V3, V2 calls)`,
 no "is unimplemented", no "ISupplicantP2pIface is null", `dumpsys wifip2p` without DISABLE after the first discovery,
 the Miracast card "ready", `/apex/com.android.wifi/javalib/service-wifi.jar` = the patched jar. A phone connecting
-needs a person at the unit (TEST_PLAN_RU.md).
+needs a person at the unit.
 
 ## Proofs before the merge (2026-11-23, nothing live yet)
 

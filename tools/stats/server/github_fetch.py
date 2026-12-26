@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""GitHub download counts for the private statistics page on the VPS (tools/stats/server/web): reads the public
+"""GitHub download counts for the private statistics page of the server (tools/stats/server/web): reads the public
 releases of Project-Lumen-OS/lumen-os and of the Lumen Installer without a token (two requests per run, an hourly
 timer) and writes
 OUT_DIR/github.json: one row per snapshot day and release (installs, updates, checks), the history kept in the
