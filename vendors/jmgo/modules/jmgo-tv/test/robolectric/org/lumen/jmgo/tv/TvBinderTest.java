@@ -5,8 +5,10 @@ import static com.google.common.truth.Truth.assertThat;
 import static org.junit.Assert.assertThrows;
 
 import android.os.Binder;
+import android.os.DeadObjectException;
 import android.os.IBinder;
 import android.os.Parcel;
+import android.os.RemoteException;
 import android.os.ServiceManager;
 
 import java.util.ArrayList;
@@ -35,6 +37,8 @@ public final class TvBinderTest {
     /** What reached the vendor. */
     private static final List<String> CALLS = Collections.synchronizedList(new ArrayList<>());
     private static boolean running, part, present, dies;
+    /** The process of the service: a binder of an earlier one is dead. */
+    private static int process;
     private static int version, result;
 
     private final TvBinder tv = new TvBinder();
@@ -60,7 +64,10 @@ public final class TvBinderTest {
     }
 
     private static final class Settings extends Binder {
-        @Override protected boolean onTransact(int code, Parcel q, Parcel r, int flags) {
+        private final int of = process;
+
+        @Override protected boolean onTransact(int code, Parcel q, Parcel r, int flags) throws RemoteException {
+            if (of != process) throw new DeadObjectException();
             q.enforceInterface(CONFIG);
             if (code == 0x00FFFFFF) {
                 r.writeNoException();
@@ -142,6 +149,19 @@ public final class TvBinderTest {
         dies = false;
         set(TvKey.CONTRAST, 62);
         assertThat(Collections.frequency(CALLS, "look " + ROOT + "/default")).isEqualTo(2);
+    }
+
+    /** The first call after its restart goes to the new service: a row was empty, and a press was lost, until the next one. */
+    @Test public void theFirstCallAfterARestartArrives() throws Exception {
+        assertThat(worker(() -> tv.get(TvKey.CONTRAST))).isEqualTo(CONTRAST_NOW);
+        process++;
+        assertThat(worker(() -> tv.get(TvKey.CONTRAST))).isEqualTo(CONTRAST_NOW);
+        process++;
+        set(TvKey.CONTRAST, 61);
+        assertThat(CALLS).contains("config 4 -1 g_video__contrast 61 3");
+        process++;
+        running = false;
+        assertThrows(TvException.class, () -> set(TvKey.CONTRAST, 62));
     }
 
     @Test public void nothingIsSentFromTheMainThreadOrOutsideOfTheList() {
