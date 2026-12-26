@@ -6,7 +6,7 @@
 //                    StereoRunTest: 3D from the pick to the end of its video
 //                    AkPatternSpecTest: the unit of the corners that the vendor reports for the auto keystone pattern; AkStepsTest, AkBoardsTest:
 //                    its steps and its boards; AfAfterTest, AfTipsTest: what follows the autofocus, and the tip of a slow one
-//                    EarcRulesTest: the output of an eARC soundbar; VideoFormatRulesTest: the tips and the logos of the video formats;
+//                    AkRunTest: an auto keystone whose screen the user has hidden; EarcRulesTest: the output of an eARC soundbar; VideoFormatRulesTest: the tips and the logos of the video formats;
 //                    StrPrepareTest: one deep sleep after the other
 //                    TileActionTest: when a tile of Lumen Home is not run; ManifestTest: what each app declares for the menu and for
 //                    older images
@@ -34,7 +34,7 @@
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
-//                    CornerViewTest, ZoomStageTest: their pictures and words in every language
+//                    AkPatternTest: which board the camera sees; CornerViewTest, ZoomStageTest: their pictures and words in every language
 //                    RecentsActivityTest: the long press of Home; HomeRowsTest: the home screen and the recent apps in the menu; CastOffTest:
 //                    Google's Cast receiver
 // What an adapter alone does has its tests beside the adapter (vendors/<maker>/hal/<interface>/test).
@@ -51,7 +51,7 @@ val app = lumen.projector.map { it.resolve("src") }.filter { it.isDirectory }
 lumen.classes("main", app + plain,
     *listOf("CornerSession", "GeometryOwner", "HeldMotor", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
     "org/lumen/projector/home/TileAction.java", "org/lumen/projector/display/StereoRun.java",
-    *listOf("AfAfter", "AfTips", "ak/AkBoards", "ak/AkPatternSpec", "ak/AkSteps", "cec/EarcRules", "power/StrPrepare",
+    *listOf("AfAfter", "AfTips", "ak/AkBoards", "ak/AkPatternSpec", "ak/AkRun", "ak/AkSteps", "cec/EarcRules", "power/StrPrepare",
         "video/VideoFormatRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
 
 tasks.named<Test>("test") {
