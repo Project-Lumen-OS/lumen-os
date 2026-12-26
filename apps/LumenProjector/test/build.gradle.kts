@@ -84,7 +84,7 @@ tasks.named<Test>("test") {
 }
 
 // the cards and the power key reach the menu, and the menu reaches into most of the shared modules. The adapter of the MT9681 stands behind Family here
-val adapters = listOf("mt9681-aidl", "gmpf-base", "gmpf", "hidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it") }
+val adapters = listOf("mt9681-aidl", "gmpf-base", "gmpf", "hidl", "hidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it") }
 lumen.androidClasses(plain + app + adapters.map { it.resolve("src") } + adapters[0].resolve("test/parts"),
     *listOf("App", "BootReceiver", "KeyReceiver", "eye/EyeKeys", "geometry/OwedStore", "home/HomeScreens", "home/PanelRequestReceiver", "panel/CornerPanel", "panel/GameMenuIo", "panel/PlacementRows",
         "panel/ZoomPanel", "power/LevelLoan", "power/OtaStateReceiver", "power/PowerKey", "power/SleepRule", "sys/AndroidBoot", "sys/CastOff", "sys/InstallGuard", "video/VideoCards", "video/VideoFormat")

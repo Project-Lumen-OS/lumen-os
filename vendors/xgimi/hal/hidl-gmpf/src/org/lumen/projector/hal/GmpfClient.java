@@ -57,8 +57,8 @@ public final class GmpfClient extends GmpfBase<HidlCode> {
      */
     public KstPoint getKeystonePoints() throws RemoteException {
         try {
-            return hidl.send(HalCodes.GMPF_GET_CORRECT_KEYSTONE_FULL_PIONT, hidl.request().i8(KstPoint.MODE_FOUR_POINT),
-                    r -> KstPoint.fromBlob(r.readBuffer(KstPoint.WIRE_SIZE)));
+            return hidl.send(HalCodes.GMPF_GET_CORRECT_KEYSTONE_FULL_PIONT, hidl.request().i8(KstBlob.FOUR_POINTS),
+                    r -> KstPoint.fromBlob(r.readBuffer(KstBlob.SIZE)));
         } catch (IllegalArgumentException e) {
             throw new ReplyException("186 corner out of range: " + e.getMessage());
         }

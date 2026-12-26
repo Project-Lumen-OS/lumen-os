@@ -27,8 +27,6 @@ import org.lumen.hal.AidlTransport;
 import org.lumen.projector.geometry.Corners;
 
 public final class KstPoint extends Corners {
-    /** Z9X public API (size of the HIDL blob); not used on the HB, where the wire is the AIDL parcelable below. */
-    public static final int WIRE_SIZE = 326;
     /** Number of PointCoordinate elements the stock wrapper sends and reads (9 x 9). */
     static final int GRID = 9;
     static final int WIRE_POINTS = GRID * GRID;

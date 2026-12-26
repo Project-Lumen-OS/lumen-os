@@ -33,7 +33,6 @@ public final class Play6Gmpf extends GmpfBase<HidlCode> {
     /** Sanity bounds of a digital zoom step (the stock dial has tens of steps). */
     public static final int ZOOM_STEP_MIN = -200, ZOOM_STEP_MAX = 200;
 
-    private static final int KST_MODE_FOUR_POINT = 0;
     private static final int HDMI_INFO_SIZE = 16;
     private static final int RGB_LEVEL_SIZE = 4, RGB_LEVEL_MIN = 1, RGB_LEVEL_MAX = 10, RGB_LEVEL_C = 0;
     private static final int AREA_ORIGIN = 0, AREA_WIDTH = 1920, AREA_HEIGHT = 1080;
@@ -91,7 +90,7 @@ public final class Play6Gmpf extends GmpfBase<HidlCode> {
     /** getCorrectKeystoneFullPiont(0): the 4 corners; a corner off the 1920 x 1080 panel fails the reply. */
     public Play6KstPoint getKeystonePoints() throws RemoteException {
         try {
-            return hidl.send(HalCodes.GMPF_GET_CORRECT_KEYSTONE_FULL_PIONT, hidl.request().i8(KST_MODE_FOUR_POINT), r -> Play6KstPoint.fromBlob(r.readBuffer(Play6KstPoint.WIRE_SIZE)));
+            return hidl.send(HalCodes.GMPF_GET_CORRECT_KEYSTONE_FULL_PIONT, hidl.request().i8(KstBlob.FOUR_POINTS), r -> Play6KstPoint.fromBlob(r.readBuffer(KstBlob.SIZE)));
         } catch (IllegalArgumentException e) {
             throw new ReplyException("186 corner out of range: " + e.getMessage());
         }

@@ -6,8 +6,7 @@ package org.lumen.projector.hal;
  * reset buttons of the dapengse tree (newsettings PictureViewModel.postAction): two_point_white_balance_reset_btn
  * (0, 0, 458752) :3283, eleven_point_white_balance_reset_btn (0, 0, 393216) :3558,
  * image_mode_custom_color_correction_reset (0, 0, 851968) :3544.
- *
- * <p>The HB values of Gmpf2Client (each device app has its own value list of this name).
+ * The HIDL projectors have the first three (hidl).
  */
 public enum PictureReset {
     BASIC(0, 0, 1), PROFESSIONAL(0, 0, 2), ALL(0, -8, 0),
