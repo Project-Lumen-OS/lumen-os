@@ -3,7 +3,7 @@ package org.lumen.hdmi;
 
 /**
  * The audio HAL keys of the HDMI input, as stock sends them (XRMService hdmi/SignalChangeReceiver, its GmTvManager
- * event listener, Z9X V6.15.62): the audio HAL hears when the HDMI source has a stable signal and when it lost it.
+ * event listener): the audio HAL hears when the HDMI source has a stable signal and when it lost it.
  * <ul>
  *   <li>event 0 "status:N": N = 3 (stable) sends xgimi_source_hdmi=1, every other N sends xgimi_source_hdmi=0 and
  *       500 ms later xgimi_source_hdmi_delay=0</li>

@@ -3,7 +3,7 @@ package org.lumen.hdmi;
 
 /**
  * Is the picture of the HDMI input on screen up, and may Lumen act on it. Plain Java, host tested
- * (apps/core/lumen-hdmi/test). The rules of every model: Z9X and HB (IGmpf 592 / TV 106), X50 family (TV 106).
+ * (apps/core/lumen-hdmi/test). The rules of every model.
  *
  * Vendor facts (Z9X stock dump 6.15.62: libporting PlatformInputSource, libxgimi Msrv_Tv_Control, the stock HDMI
  * player xhplayer InputActivity, tvconfig Customer_Module.ini):
@@ -56,7 +56,7 @@ public final class HdmiLink {
     /**
      * A getSignalStatus read is due: only while the picture is not known to be stable. The stock HDMI player
      * (xhplayer InputActivity, Z9X 6.15.62) asks once a second only while it has no signal and hears the loss from the
-     * vendor's signal event. A read during a stable picture is not free: with the maintainer's PS5 on the Z9X every other
+     * vendor's signal event. A read during a stable picture is not free: with a console every other
      * 2 s read held the vendor 0.3 to 0.6 s (getSignalStatus CALLJUDGE times, log 2026-11-16).
      */
     public static boolean readDue(int known) {
@@ -105,7 +105,7 @@ public final class HdmiLink {
 
     /**
      * A user version saved before a flip may be written back: it is one of this model's stock values now (a value an
-     * older build saved, such as the X50 beta 7 value 2, is dropped instead of being refused at every HAL connect).
+     * older build saved, is dropped instead of being refused at every HAL connect).
      */
     public static boolean restorable(int user, int[] allowed) {
         return contains(allowed, user);

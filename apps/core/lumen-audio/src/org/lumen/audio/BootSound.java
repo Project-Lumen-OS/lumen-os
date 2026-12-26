@@ -22,8 +22,8 @@ import java.io.InputStream;
  * Lumen's power-on sound on every projector, one implementation (decisions: {@link BootSoundRules}). The sound is
  * assets/lumen_audio/poweron.wav, own work made by tools/brand/boot_sound (pick B, -18 LUFS, peak -6.9 dBTP).
  *  - Cold boot: the AOSP boot animation plays the same bytes as part0/audio.wav of the shared bootanimation.zip
- *    while persist.sys.bootanim.play_sound is not 0. That is a system_prop only system uid apps may set (the Z9X and
- *    Play 6 apps are platform_app), so every app writes {@link #PROP_GATE} and the image's lumen_boot_sound.rc copies
+ *    while persist.sys.bootanim.play_sound is not 0. That is a system_prop only system uid apps may set (some
+ *    projector apps are platform_app), so every app writes {@link #PROP_GATE} and the image's lumen_boot_sound.rc copies
  *    it there. The gate is 0 while the music is muted or at 0, written at process start, on a switch change and at
  *    every screen off, so the next power on follows the volume the projector was left at.
  *  - Wake from standby: stock plays its music on every wake too (XgimiBootMusic on the STR path). Here the
@@ -32,8 +32,8 @@ import java.io.InputStream;
  *    on the chip), never while muted or at 0 and never over an app that already plays.
  *  - The switch {@link #PROP_SWITCH} is the menu row power.on_music (lumen-menu ModuleScreens), unset = on.
  * XGIMI's own music lives in its /system (libbootanimation XgimiBootMusic, bootpoweron.wav), which Lumen replaces, so
- * under Lumen the stock switch plays nothing. It is the SAME switch, though: where the adapter has it (Z9X, RS 20 and
- * Play 6 IGmpf 419 / 420, HB SystemManager 5 / 6) its value is the first value here ({@link #adopt}, a read) and a
+ * under Lumen the stock switch plays nothing. It is the SAME switch, though: where the adapter has it,
+ * its value is the first value here ({@link #adopt}, a read) and a
  * user's change of the row is written to it ({@link #stock}), so the stock system on the other half obeys the same
  * choice. It is never written at start or by a read (as power.on_ac: only the user's own change).
  * Needs nothing beyond the projector apps' permissions. Log tag LumenBootSound.

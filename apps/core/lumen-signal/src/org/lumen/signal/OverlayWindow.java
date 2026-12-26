@@ -42,7 +42,7 @@ import org.lumen.ui.theme.TextStyle;
  * <p>One key rule for all of them (2026-11-23: with the sensor card on screen OK on the gear of the quick menu
  * did nothing): an overlay takes no key and no focus while a Lumen panel is in front (KeyHook.appHasKeys: a menu
  * panel shown, a screen of the app resumed, a window of the app with the focus). Then the sheet's window is not
- * focusable, so the menu has the keys even where it sits below the overlay (the activity host of the X50 family), and
+ * focusable, so the menu has the keys even where it sits below the overlay (an activity host), and
  * the sheet takes the keys back when the panel goes. While it has them: BACK closes or folds it, OK is its own action
  * (only a press that went down here), up and down scroll, the arrows stay with it. Main thread.
  */

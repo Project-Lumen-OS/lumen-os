@@ -7,13 +7,13 @@ package org.lumen.signal;
  * byte PBk sit among the printed bytes, -1 = this layout does not print it.
  */
 enum PacketLayout {
-    /** 16-bit words from header byte 1, high byte first: HB2 HB1 PB1 PB0 PB3 PB2 .. (Z9X HB, its HDR packet) */
+    /** 16-bit words from header byte 1, high byte first: HB2 HB1 PB1 PB0 PB3 PB2 .. (seen in an HDR packet) */
     SWAPPED,
-    /** the three header bytes, one pad byte, then PB0 .. (Z9X, its VS packet) */
+    /** the three header bytes, one pad byte, then PB0 .. (seen in a VS packet) */
     HEADER_PAD,
     /** header bytes 1 and 2, then PB0 .. */
     FROM_HEADER1,
-    /** PB1 first, no header, no checksum (Z9X, its AVI and SPD packets) */
+    /** PB1 first, no header, no checksum (seen in AVI and SPD packets) */
     FROM_PB1;
 
     /** True when this layout prints the header (version, length) and PB0, so the checksum can be tested. */

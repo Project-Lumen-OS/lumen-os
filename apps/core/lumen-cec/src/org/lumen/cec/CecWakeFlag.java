@@ -7,7 +7,7 @@ import java.util.List;
  * The projector vendor's own "turn on with an HDMI device" flag and the rule that keeps it equal to the HDMI-CEC page,
  * as stock does. Plain Java; {@code CecVendorWake} runs it.
  *
- * <p>What the flag does on every XGIMI stock: the vendor HDMI-CEC HAL drops a received {@code <Standby>} before
+ * <p>What the flag does: the vendor HDMI-CEC HAL drops a received {@code <Standby>} before
  * Android while it is off ("Alice, turn off" does nothing), and the vendor arms the PM CEC wake source from it
  * (libporting PlatformSys::setCecWakeUp: bit 11 of the PM wakeup config, the kernel's cec0, the same switch as
  * /sys/mtk_pm/wakeup_source/cec0). Stock writes it from its two settings rows (newsettings SignalRepository): "turn on
@@ -17,7 +17,7 @@ import java.util.List;
  * rows are on, written after every write of either row and at every start of the projector app ({@link #atStart}: the
  * vendor's stored value then follows the rows again even if a switch changed elsewhere). A real power off writes it
  * off ({@link #holdOff}: no CEC cold start, decision PLAN Q13) and the next start puts the rows' value back
- * ({@link #release}). On a family whose own HDMI-CEC page reads and writes the flag (the X50 line's stock sequences:
+ * ({@link #release}). On a family whose own HDMI-CEC page reads and writes the flag (its stock sequences:
  * there are no rows here to take it from), the power off keeps the flag's value first and the next start writes that
  * value back ({@link #holdOffKeeping}, {@link #releaseKept}).
  */

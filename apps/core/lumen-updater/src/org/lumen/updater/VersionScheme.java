@@ -3,7 +3,7 @@ package org.lumen.updater;
 
 /** How a version name maps to the version code a manifest is compared by. */
 public enum VersionScheme {
-    /** x.y.z -> x*10000 + y*100 + z ("1.0" -> 10000): the Z9X and the Play 6. */
+    /** x.y.z -> x*10000 + y*100 + z ("1.0" -> 10000). */
     LEGACY {
         @Override
         int code(String v) {
@@ -27,7 +27,7 @@ public enum VersionScheme {
     /**
      * Rule: x.y.z[-betaN|-rcN] -> x*1000000 + y*10000 + z*100 + n, n = N for betaN, 50+N for rcN, 99 for the
      * final. So 1.0.8-beta1 = 1000801, 1.0.8-rc2 = 1000852, 1.0.8 = 1000899 and a final is always newer than its
-     * betas. Anything else is 0 (never newer than an update). The HB and the X50 family.
+     * betas. Anything else is 0 (never newer than an update).
      */
     O1 {
         @Override

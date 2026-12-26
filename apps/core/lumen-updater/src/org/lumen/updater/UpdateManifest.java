@@ -45,7 +45,7 @@ public final class UpdateManifest {
             size = o.getLong("size");
             sha256 = o.getString("sha256").toLowerCase(Locale.ROOT);
             // update_engine needs the payload range, its metadata and properties; a whole package for the recovery
-            // (Play 6, release/ota/block/make_manifest.py) has none of them and is only ever full
+            // (release/ota/block/make_manifest.py) has none of them and is only ever full
             boolean payload = Ota.T.install.payloadFacts;
             payloadOffset = payload ? o.getLong("payload_offset") : o.optLong("payload_offset", 0);
             payloadSize = payload ? o.getLong("payload_size") : o.optLong("payload_size", 0);

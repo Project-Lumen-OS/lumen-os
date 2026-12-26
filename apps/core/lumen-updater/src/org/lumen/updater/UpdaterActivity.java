@@ -548,7 +548,7 @@ public final class UpdaterActivity extends Activity {
         if (v == LiveScreen.NEWER) {
             String nv = m != null ? m.version : "";
             title(getString(R.string.avail_title, nv));
-            // the version this Lumen OS Live runs, beside the newer one (Discord TITAN 2026-12-13: "show the
+            // the version this Lumen OS Live runs, beside the newer one (users ask: "show the
             // current version a unit has")
             body(getString(R.string.status_version, Ota.currentVersion()), Ui.DIM);
             // one button: the request for the stock system and the restart; the Lumen OS Live app there prepares that

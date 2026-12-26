@@ -19,7 +19,7 @@ import org.lumen.cec.CecRow;
  *       shown by TvSettings): master switch hdmi_cec_enabled; "Turn on with an HDMI device" =
  *       tv_wake_on_one_touch_play; "Turn off HDMI devices with the projector" =
  *       tv_send_standby_on_sleep; soundbar = system_audio_control + volume_control_enabled. Their defaults are
- *       the stock XGIMI ones of devices/_image/cec_defaults.tsv (the image's framework RRO, CecStockDefaults).</li>
+ *       the stock ones of devices/_image/cec_defaults.tsv (the image's framework RRO, CecStockDefaults).</li>
  *   <li><b>org.lumen.tvinput</b> (its HdmiStateProvider call get_cec_prefs / set_cec_pref, HDMI_STATE):
  *       switch to a device when it turns on, remote controls the device, internal source on exit.</li>
  *   <li><b>Ours</b> (prefs {@value #PREFS}): soundbar on with the projector. The

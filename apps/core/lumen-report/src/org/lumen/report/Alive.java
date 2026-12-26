@@ -22,7 +22,7 @@ final class Alive {
     static final String UP = "up", CLEAN = "clean";
     /** The pseudo DropBox tag and the process of the incident (Incident key "boot:unexpected_stop"). */
     static final String STOP_TAG = "unexpected_stop";
-    /** Lamp-only standby of Z9X and HB: this activity covers the picture while Android stays awake. */
+    /** Lamp-only standby: this activity covers the picture while Android stays awake. */
     static final String STANDBY_ACTIVITY = "org.lumen.projector/org.lumen.projector.power.StandbyActivity";
     /** The HDMI viewer of every model. */
     static final String HDMI_VIEWER = "org.lumen.tvinput/org.lumen.tvinput.PassthroughActivity";

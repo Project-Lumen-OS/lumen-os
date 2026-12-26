@@ -28,7 +28,7 @@ import java.util.concurrent.TimeUnit;
  * files/report_stop for the next scan), then it feeds AliveState: a beat every AliveState.BEAT_MS while the screen is on, and
  * the broadcasts of every way out. ACTION_SHUTDOWN (ShutdownThread waits for it, every Lumen reboot and power off
  * goes through PowerManager) and SCREEN_OFF (the suspend waits for it) are written before onReceive returns.
- * STANDBY_CHANGED: the lamp-only standby of Z9X, HB and Play 6 (FLAG_RECEIVER_REGISTERED_ONLY, sent by this app).
+ * STANDBY_CHANGED: the lamp-only standby (FLAG_RECEIVER_REGISTERED_ONLY, sent by this app).
  */
 final class AliveWatch {
     private static final String TAG = ReportConfig.TAG;
@@ -101,7 +101,7 @@ final class AliveWatch {
         sys.addAction(Intent.ACTION_DREAMING_STARTED);
         sys.addAction(Intent.ACTION_DREAMING_STOPPED);
         try {
-            // protected broadcasts of the system: only the system sends them (as the Z9X shutdown mark does)
+            // protected broadcasts of the system: only the system sends them (as the shutdown mark does)
             app.registerReceiver(r, sys, null, worker, Context.RECEIVER_EXPORTED);
             app.registerReceiver(r, new IntentFilter(ACTION_STANDBY_CHANGED), PERMISSION_STANDBY, worker,
                     Context.RECEIVER_NOT_EXPORTED);

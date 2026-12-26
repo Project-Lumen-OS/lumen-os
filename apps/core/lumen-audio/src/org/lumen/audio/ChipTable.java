@@ -148,7 +148,7 @@ public final class ChipTable {
         return fixed.clone();
     }
 
-    /** The HAL keeps a level only for its current sink (Play 6 mt5889): levels go again after switch_end. */
+    /** The HAL keeps a level only for its current sink: levels go again after switch_end. */
     public boolean levelsAfterEnd() {
         return levelsAfterEnd;
     }

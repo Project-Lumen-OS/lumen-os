@@ -11,7 +11,7 @@ package org.lumen.audio;
  *
  * Speaker leaves System Audio and ARC alone, as stock (GimiAudioService.setAudioDeviceOn only sets FOR_MEDIA; no app of
  * the stock image calls setSystemAudioMode). Lumen once turned System Audio off for Speaker, which ends ARC; the soundbar or
- * Auto chosen later initiated ARC again while media played, and the LG SK8 stayed silent until the stream restarted. The volume keys that once reached the soundbar while Speaker was chosen (hb-t12) stay local through CEC
+ * Auto chosen later initiated ARC again while media played, and the LG SK8 stayed silent until the stream restarted. The volume keys that once reached the soundbar while Speaker was chosen stay local through CEC
  * volume control off, which needs no System Audio change.
  *
  * The soundbar choice always asks. An LG soundbar switched to its Bluetooth input leaves ARC and comes back only on a &lt;System Audio

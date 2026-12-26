@@ -84,7 +84,7 @@ public final class SignalItems {
 
     /**
      * The word "costly" in the call column of the hdmi_format row: a dump holds this model's receiver so long that the
-     * picture can stall (Z9X HB, 0.4 s), so nobody but a person at the panel has it read on a timer.
+     * picture can stall (0.4 s), so nobody but a person at the panel has it read on a timer.
      */
     public static boolean costly(String tsv) {
         if (tsv == null) return false;

@@ -6,8 +6,8 @@ import java.io.IOException;
 
 /**
  * How an update gets onto the projector. Two ways, each written once: update_engine writes the other slot
- * (ViaUpdateEngine: the Z9X, the HB, the X50 family), or the recovery installs a whole package after a restart
- * (ViaRecovery: the Play 6). A model names its way in its UpdateTarget (InstallKind); UpdateService and the update screen run
+ * (ViaUpdateEngine), or the recovery installs a whole package after a restart
+ * (ViaRecovery). A model names its way in its UpdateTarget (InstallKind); UpdateService and the update screen run
  * the shared steps, read the way's facts from InstallKind and ask the way only where the two installs differ.
  */
 interface InstallWay {

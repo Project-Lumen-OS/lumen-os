@@ -20,7 +20,7 @@ import java.util.List;
  * newest one (only an app of an image before the rename writes it: the first update, or a rollback to such an image
  * and an update again), so it replaces a file under the new name. Its backup ({@code OLD.xml.bak}, which
  * SharedPreferencesImpl restores over the file at load) is the file when it is there. Both storages: the credential
- * protected one and the device protected one (the geometry of the MT9681 app lives there). An image without the
+ * protected one and the device protected one (some keep the geometry there). An image without the
  * table (none exists: Store apps never reach an image older than the round, catalog min_lumen) moves nothing.
  */
 public final class LegacyPrefs {

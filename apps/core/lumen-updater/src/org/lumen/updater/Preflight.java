@@ -29,13 +29,13 @@ import org.lumen.system.UnitModel;
  * <ul>
  * <li>VBMETA: the other slot (the one update_engine writes) must start an updated system: its vbmeta has
  *     verification off (flags bit 2). An in-DSU install that updates into the stock slot leaves that slot with
- *     flags 3 (HB 1.0.10-beta6); an install without it is refused with the vbmeta step.</li>
+ *     flags 3; an install without it is refused with the vbmeta step.</li>
  * <li>PENDING: no update waits for its first start (sys.lumen.ota pending).</li>
  * <li>STORAGE, GATE_PROBE, SLOT_STATE: the lumen_ota gate (release/ota/image/lumen_ota.sh, decide service):
  *     Virtual A/B with the compression this model's payloads use, this build's own partition list without vbmeta
  *     or mboot, and its last copy (Finish) the model's; a fresh probe; sys.lumen.ota.hal "ok", the next boot is this
  *     slot, the slot is marked successful, no merge.</li>
- * <li>RECOVERY_CERT, POWER: the recovery install (Play 6): the recovery trusts the Lumen certificate
+ * <li>RECOVERY_CERT, POWER: the install through the recovery: the recovery trusts the Lumen certificate
  *     (sys.lumen.recovery_cert "ok"), mains power or a battery of at least 50 %.</li>
  * <li>THERMAL, ENGINE: not too hot, update_engine answers and no merge cleans up.</li>
  * </ul>
@@ -268,8 +268,8 @@ public final class Preflight {
 
     /**
      * Build facts update_engine relies on: Virtual A/B, its compression as this model's payloads use it
-     * (UpdateTarget.compressedSnapshots: the HB legacy snapshots, the X50 family compressed ones as its vendor
-     * declares, written, booted and merged by update_engine on the X50 Ultra), and the partition list.
+     * (UpdateTarget.compressedSnapshots: legacy snapshots, or compressed ones where the vendor declares them), and the
+     * partition list.
      */
     static Block storage() {
         if (!"true".equals(Ota.prop("ro.virtual_ab.enabled").trim())) return new Block("blk_vab", "virtual A/B off");
@@ -282,7 +282,7 @@ public final class Preflight {
 
     /**
      * The image's last copy (ro.lumen.ota.last_copy, Finish) is exactly this model's (FwSet.lastList): the vendor's
-     * read-write xgimiconfig on the X50 family and the HB, nothing on the Z9X. Anything else would leave it in nobody's
+     * read-write xgimiconfig where it has one, else nothing. Anything else would leave it in nobody's
      * copy or in update_engine's list again.
      */
     static Block lastCopy(String list, String model) {

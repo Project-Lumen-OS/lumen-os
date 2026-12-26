@@ -147,7 +147,7 @@ public final class Hotspot {
 
     /**
      * The reset target, made once and kept: the configuration found first, where Android's made-up name becomes
-     * {@code modelName} ("Lumen Z9X") with a new password, written to Android at that moment. Null when Android gives
+     * {@code modelName} ("Lumen MODEL") with a new password, written to Android at that moment. Null when Android gives
      * no configuration.
      */
     public static String[] first(Context c, String modelName) {

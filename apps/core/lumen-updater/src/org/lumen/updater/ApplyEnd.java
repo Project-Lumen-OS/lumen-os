@@ -6,7 +6,7 @@ package org.lumen.updater;
  * <p>
  * A Lumen payload carries the system only. update_engine copies every other partition of ro.product.ab_ota_partitions
  * (the XGIMI set) from the running half into the other one and checks each copy against the checksum it read of the
- * running half when the install began. The X50 family mounts one of them, xgimiconfig, read-write: the vendor's
+ * running half when the install began. Some models mount one of them, xgimiconfig, read-write: the vendor's
  * picture service writes it when the input or a picture setting changes. A write during the install makes the copy
  * differ from that checksum and update_engine ends with code 20 (kDownloadStateInitializationError), for a delta and
  * for the full package alike. Such an

@@ -65,7 +65,7 @@ public final class Rate {
     }
 
     /**
-     * This rounded input read narrowed by the {@code chip} read of the same moment. The X50 family rounds the input to
+     * This rounded input read narrowed by the {@code chip} read of the same moment. Some vendors round the input to
      * 0.1 Hz, so 23.976 and 29.97 Hz read 24.0 and 30.0 like 24 and 30 Hz, while its chip read, the receiver's mHz cut
      * to whole Hz, says 23 and 29. Where the read leaves two
      * table rates and a whole multiple of only one fits the chip read, that one; else the read as it is (a chip at

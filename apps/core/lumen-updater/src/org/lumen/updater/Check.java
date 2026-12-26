@@ -13,9 +13,9 @@ public enum Check {
     GATE_PROBE,
     /** the lumen_ota gate's state of the running slot */
     SLOT_STATE,
-    /** the recovery trusts the Lumen certificate (Play 6) */
+    /** the recovery trusts the Lumen certificate */
     RECOVERY_CERT,
-    /** mains power or a well charged battery (Play 6) */
+    /** mains power or a well charged battery */
     POWER,
     /** not too hot */
     THERMAL,

@@ -13,7 +13,7 @@ import java.io.RandomAccessFile;
 import java.util.Arrays;
 
 /**
- * update_engine writes the other slot (the Z9X, the HB, the X50 family): the download is the OTA zip plus its
+ * update_engine writes the other slot: the download is the OTA zip plus its
  * payload metadata file, the install is applyPayload with a slot switch on the next restart. On an image with a last
  * copy (Finish) the install runs without the switch and ends with the last copy, then the switch.
  */

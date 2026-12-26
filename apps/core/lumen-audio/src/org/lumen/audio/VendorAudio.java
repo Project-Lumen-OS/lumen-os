@@ -13,7 +13,7 @@ public interface VendorAudio {
     /** Runs {@code call} on the model's HAL thread; {@code onSkipped} when it was dropped (HAL not connected). False = not queued. */
     boolean post(String what, VendorCall call, Runnable onSkipped);
 
-    /** The vendor takes a path report now (Z9X / HB: the boot handshake 237 is done). */
+    /** The vendor takes a path report now (the boot handshake is done). */
     boolean ready();
 
     /** {@code r} after every vendor HAL (re)connect, any thread. */

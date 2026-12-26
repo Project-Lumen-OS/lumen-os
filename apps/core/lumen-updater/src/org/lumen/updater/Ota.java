@@ -14,7 +14,7 @@ import java.io.File;
  * Constants and device facts (read-only system properties) of the Lumen OS updater. What differs between the
  * projector models comes from this model's {@link UpdateTarget} ({@code Target.SPEC}, the app's own file): the
  * property namespace, the wire id, the channels, the version scheme, the guide, the download folder.
- * The init services and runtime properties of the boot gates keep their z9x names on every model (sys.lumen.*,
+ * The init services and runtime properties of the boot gates have the same names on every model (sys.lumen.*,
  * REBOOT_REASON lumen-ota): BootReceiver and Outcome read them unchanged.
  */
 public final class Ota {
@@ -100,7 +100,7 @@ public final class Ota {
     /**
      * True when the beta channel is read: the user's choice, else the build type. A beta (or rc) build follows the
      * beta channel of its model, a final build the stable one, whichever file of the pair the image URL names (the
-     * public images of the Z9X and the HB name the stable file, the X50 ones the beta file).
+     * some public images name the stable file, others the beta file).
      */
     public static boolean betaOn() { return betaOn(imageManifestUrl(), sBeta); }
 

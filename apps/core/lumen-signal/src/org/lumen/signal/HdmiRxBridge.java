@@ -23,7 +23,7 @@ import java.util.function.Consumer;
 final class HdmiRxBridge implements ReceiverReport.Bridge {
     static final String PROP_REQ = "sys.lumen.hdmirx.req", PROP_DONE = "sys.lumen.hdmirx.done";
     static final String FILE = "/dev/lumen_hdmirx/info.txt", OK = "ok", BUSY = "busy";
-    /** the bridge needs about 0.3 s on the Z9X, 1.7 s on the HB, up to 6 s when its first way of asking gives nothing */
+    /** the bridge needs 0.3 to 1.7 s, up to 6 s when its first way of asking gives nothing */
     static final long TIMEOUT_MS = 7_000L, POLL_MS = 40L;
     static final int MAX_BYTES = 32 * 1024;
 

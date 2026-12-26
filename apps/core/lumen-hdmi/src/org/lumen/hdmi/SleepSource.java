@@ -16,7 +16,7 @@ import android.util.Log;
  * inside PowerManager.goToSleep before the screen goes off), then PowerManager.goToSleep. The framework's own standby
  * frames (ARC termination, {@code <Standby>}) follow when the display is off, so the order is the stock one:
  * {@code <Active Source> 0.0.0.0}, the vendor's sleep, ARC termination, {@code <Standby>}. Paths that press the system
- * power key (the X50 family) call {@link #beforeSleep} before the key. A sleep Lumen did not start (an incoming CEC
+ * power key call {@link #beforeSleep} before the key. A sleep Lumen did not start (an incoming CEC
  * {@code <Standby>}, adb) reaches the app only as SCREEN_OFF; the families send the vendor step there as before.
  * Any thread but the family's HAL thread; never throws.
  */

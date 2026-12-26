@@ -28,8 +28,8 @@ import java.util.List;
  * version and, {@value HdmiLink#FLIP_HOLD_MS} ms later, the user's version again: the source sees two HPD pulses,
  * reads the EDID again and authenticates again, as after a replug.
  *
- * <p>While tvinput shows an HDMI port and the picture is not known to be stable, getSignalStatus (Z9X IGmpf 592, HB and
- * X50 family TV 106) is read every {@value #TICK_MS} ms on the host's HAL thread. A stable read pauses the reads until
+ * <p>While tvinput shows an HDMI port and the picture is not known to be stable, getSignalStatus
+ * is read every {@value #TICK_MS} ms on the host's HAL thread. A stable read pauses the reads until
  * the vendor's signal event ({@link #onTvEvent}) reports another status, a new session or a wake, as the stock HDMI
  * player does ({@link HdmiLink#readDue}). One relink per session, at most {@value HdmiLink#MAX_PER_BOOT} per
  * boot, only when {@link HdmiLink#relinkNow}: no picture for {@value HdmiLink#NO_LOCK_MS} ms and a CEC device behind
@@ -115,7 +115,7 @@ public final class HdmiRelink {
      * A vendor GmTvManager event (any thread, a sink of {@link TvEvents}): a signal report other than stable makes the
      * next tick read again, a stable one pauses the reads. The clock of "no picture" follows both: until 2026-12-25 a stable
      * report left it running, and the next short pause of the source, such as the switch of the game mode, was "no picture for
-     * 54 s" at once and got a relink in the middle of the vendor's own EDID change (RS30, PS5: a black screen).
+     * 54 s" at once and got a relink in the middle of the vendor's own EDID change (a black screen).
      */
     public static void onTvEvent(int type, String msg) {
         final Handler main = sMain;

@@ -13,7 +13,7 @@ import android.util.Log;
  * waits in the queue; after a DropBox entry of a watched tag a scan 20 seconds later (the log around the crash is
  * then complete, and a burst of entries gives one scan). The host app declares it for BOOT_COMPLETED (README).
  * Android never hands DROPBOX_ENTRY_ADDED to a receiver of the manifest ("Background execution not allowed", seen
- * on X50 1.0.10-beta5), so listen() registers one in the running process: after boot and on every job of
+ * on some images), so listen() registers one in the running process: after boot and on every job of
  * ReportService, so a restarted process listens again. Every host app is persistent, the process stays.
  */
 public final class ReportBoot extends BroadcastReceiver {

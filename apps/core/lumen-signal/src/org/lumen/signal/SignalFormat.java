@@ -50,7 +50,7 @@ public final class SignalFormat {
         return null;
     }
 
-    /** Vendor getAspectRatio: 0 4:3, 1 16:9, 2 auto, 4 original, 5 21:9, 6 32:9 (HB game bar values). */
+    /** Vendor getAspectRatio: 0 4:3, 1 16:9, 2 auto, 4 original, 5 21:9, 6 32:9. */
     public static String aspectSettingToken(int v) {
         switch (v) {
             case 0: return ASPECT_4_3;
@@ -112,7 +112,7 @@ public final class SignalFormat {
         return ((a >> 12) & 0xF) + "." + ((a >> 8) & 0xF) + "." + ((a >> 4) & 0xF) + "." + (a & 0xF);
     }
 
-    /** Vendor getHdmiRange: 0 auto, 1 full, 2 limited (Z9X 634, HB / X50 TV 64, Play 6 634). */
+    /** Vendor getHdmiRange: 0 auto, 1 full, 2 limited. */
     public static String rangeToken(int v) {
         switch (v) {
             case 0: return RANGE_AUTO;
@@ -147,7 +147,7 @@ public final class SignalFormat {
         return HdmiRxInfo.LINK_FRL.equals(link) ? EDID_21 : edidToken;
     }
 
-    /** Vendor getEdidVersion: 0 HDMI 1.4, 1 HDMI 2.0, 2 chosen by the game mode, 3 HDMI 2.1 (Z9X, HB, X50, Play 6). */
+    /** Vendor getEdidVersion: 0 HDMI 1.4, 1 HDMI 2.0, 2 chosen by the game mode, 3 HDMI 2.1. */
     public static String edidToken(int v) {
         switch (v) {
             case 0: return EDID_14;

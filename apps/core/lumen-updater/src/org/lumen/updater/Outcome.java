@@ -50,7 +50,7 @@ final class Outcome {
      * StateProvider "state" (Lumen Home's "Update ready" chip, the projector's power policy): READY says a restart
      * installs the update, so it is over as soon as the update's build runs, also in the first seconds of that
      * boot, before BootReceiver.evaluate (BOOT_COMPLETED) has stored IDLE: Lumen Home asks at its start
-     * (2026-11-04, HB beta4 -> beta5: the chip showed after the restart and its page said "updated").
+     * (the chip would show after the restart, and its page would say "updated").
      * @param ready the stored state is READY
      */
     static boolean readyStale(boolean ready, String target, String from, String targetVersion, String now,
@@ -119,7 +119,7 @@ final class Outcome {
         return GateReason.OTHER;
     }
 
-    // ---- 2026-11-04 Z9X sweep: state of another boot, a failed check, plain error words
+    // ---- state of another boot, a failed check, plain error words
 
     /**
      * A saved READY or INSTALLING belongs to the boot that wrote it (Store state_boot). Saved on another boot (or by

@@ -6,7 +6,7 @@ import java.util.function.Consumer;
 /**
  * Cancel pressed during an install. update_engine's cancel is a binder call that blocks while update_engine writes
  * the payload (seconds), so it never runs on the main thread, where UpdateService.onStartCommand runs: there it froze
- * the update screen and ended in an ANR (problem reports of HB beta35 and Z9X 1.1.0-beta5). It starts at once on its
+ * the update screen and ended in an ANR. It starts at once on its
  * own thread, beside the jobs, so it reaches update_engine while the install job still runs; the clean-up job waits
  * for it before it reads the engine state, the same order as when the cancel ran inline. Plain Java.
  */

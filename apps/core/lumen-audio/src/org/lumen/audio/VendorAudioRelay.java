@@ -11,8 +11,8 @@ import android.util.Log;
  * Sends the keys of {@link VendorAudioEvents} to the audio HAL the moment the vendor raises its audio event, as stock
  * XgimiServices does inside its GmAudioManager listener (AudioSystem.setParameters right in onAudioEvent). The vendor's
  * binder thread only posts; the keys go out on the thread "lumen-vendor-audio" in the vendor's order. A projector app
- * installs it once and registers {@link #onAudioEvent} with its HAL family's audio callback (gmpf families:
- * GmpfBase.setAudioListener; MT9681: Gmpf.audioCallbackSet). Log tag LumenVendorAudio.
+ * installs it once and registers {@link #onAudioEvent} with the audio callback of its
+ * adapter. Log tag LumenVendorAudio.
  */
 public final class VendorAudioRelay {
     private static final String TAG = "LumenVendorAudio";

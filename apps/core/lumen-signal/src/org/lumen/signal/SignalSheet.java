@@ -64,7 +64,7 @@ public final class SignalSheet {
     public final List<Row> rows = new ArrayList<>();
     /**
      * The small card's lines under the input line, in the maintainer's order (2026-11-18): aspect, colour format and chroma,
-     * range, colorimetry, bit depth, HDR kind, then the picture mode (last, as on the stock RS30 card). A line this model
+     * range, colorimetry, bit depth, HDR kind, then the picture mode (last, as on the stock card). A line this model
      * cannot read is not there (colour format, colorimetry and bit depth only where the image has the HDMI receiver
      * bridge, HDMI_FORMAT).
      */
@@ -139,8 +139,8 @@ public final class SignalSheet {
         String format = rx == null ? null : SignalFormat.colorFormat(rx.format);
         String space = rx == null ? null : SignalFormat.colorimetry(rx.colorimetry);
         String spaceNote = space != null && rx.colorimetryDefault ? w.get(SignalText.COLOR_DEFAULT) : null;
-        // the stock OSD's colour space (X50 family on v1.3.38, vendor read, HDMI only, the menu's gamut words) is the
-        // vendor's reading of the same AVI colorimetry: one Color space row (TITAN report 2026-11-30, it stood twice).
+        // the stock OSD's colour space (a vendor read, HDMI only, the menu's gamut words) is the
+        // vendor's reading of the same AVI colorimetry: one Color space row.
         // Alone where the receiver did not tell; a standard it names differently goes into the row's note.
         String vendorSpace = hdmi && items.contains(SignalItem.COLOR_SPACE) && v.colorSpace != null
                 ? w.menuOption(MENU_GAMUT, v.colorSpace) : null;

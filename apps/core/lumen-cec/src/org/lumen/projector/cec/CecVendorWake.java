@@ -43,7 +43,7 @@ public final class CecVendorWake {
 
     /** Who writes the flag while the projector runs. */
     public enum Writer {
-        /** The HDMI-CEC page of the family, with the stock sequences (MT9681): only the power off and the start after it are here. */
+        /** The HDMI-CEC page of the family, with the stock sequences: only the power off and the start after it are here. */
         PAGE,
         /** The two switches of Android, whoever changes them: the page of Lumen, the settings of Android TV. */
         SWITCHES

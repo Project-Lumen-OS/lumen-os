@@ -577,7 +577,7 @@ public final class UpdateService extends Service implements Engine.Listener, Ser
                 Ota.setBusy(this, false, "idle");
                 break;
             case RETRY:
-                // a partition the install copies changed under it (the X50 vendor writes xgimiconfig on an input or
+                // a partition the install copies changed under it (a vendor writes xgimiconfig on an input or
                 // picture change): the package is fine, the same one goes once more with its files
                 Log.w(Ota.TAG, "install of " + (p == null ? "?" : p.fileName()) + " ended with update_engine code " + code
                         + ": a partition changed during the install, the same package once more");

@@ -8,9 +8,9 @@ import java.io.File;
 import java.io.IOException;
 
 /**
- * The recovery installs a whole package (the Play 6): no update_engine and no second slot. The package is a whole
+ * The recovery installs a whole package: no update_engine and no second slot. The package is a whole
  * recovery OTA zip (release/ota/block/make_block_ota.py, signed with the model's OTA key) downloaded to
- * /cache/lumen_ota (OtaDir.CACHE) and installed by XGIMI's recovery, which trusts the Lumen certificate after the
+ * /cache/lumen_ota (OtaDir.CACHE) and installed by the recovery of the maker, which trusts the Lumen certificate after the
  * one-time step (release/ota/block/recovery_trust.py): RecoveryPackage.verify, then RecoveryPackage.install (BCB +
  * restart). READY lasts only the seconds between the BCB and the restart; the result is read after the boot
  * (Outcome.afterBoot). The update_engine view of the shared code answers "idle, nothing pending".
@@ -89,7 +89,7 @@ final class ViaRecovery implements InstallWay {
         }
         // READY only right before the BCB and the restart: after the boot, Outcome.afterBoot says "updated" when
         // the new build runs and "could not be installed, the previous version runs" when the recovery refused.
-        // Under the Checker lock (as on the Z9X since 2026-11-04), so a background check cannot write CHECKING
+        // Under the Checker lock (as with update_engine), so a background check cannot write CHECKING
         // (and then the old state) between these lines; a stop asked meanwhile (Cancel) is honoured here
         synchronized (Checker.class) {
             if (h.stopRequested() || st.state() != UpdateState.DOWNLOADED) {

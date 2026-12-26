@@ -102,7 +102,7 @@ public final class HotspotRules {
     }
 
     /**
-     * The network the projector is on, as the Network popup's first row shows it (AVS TITAN Noir Pro 2026-12-13:
+     * The network the projector is on, as the Network popup's first row shows it (
      * the row named only Wi-Fi, a cable showed nothing): Ethernet first (a cable carries the traffic when both are up,
      * as Home's corner mark), then Wi-Fi; the network's word, its address or name after a dot. Null when neither is
      * connected.

@@ -50,7 +50,7 @@ public enum SignalItem {
     TEMP_SYSTEM("temp_system", true, ReadSpeed.DETAIL, false),
     /**
      * the projector's picture mode as the menu reads it, its menu.json
-     * option token; on the small card too, last line (the stock RS30 card's order)
+     * option token; on the small card too, last line (as on the stock card)
      */
     PICTURE_MODE("picture_mode", true, ReadSpeed.CARD_SLOW, false),
     /** motion smoothing (MEMC) as the menu reads it, its option token */

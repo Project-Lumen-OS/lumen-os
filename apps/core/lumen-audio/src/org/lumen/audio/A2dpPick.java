@@ -8,7 +8,7 @@ import java.util.List;
  *
  * Why: the choice stored the address of a soundbar that was unpaired later while another A2DP
  * device was connected, and AOSP lists an A2DP output in AudioManager only while the stack has it as the ACTIVE device.
- * A wired output (the HB 3.5 mm row connects one) makes the stack drop the active A2DP device (ActiveDeviceManager,
+ * A wired output (a 3.5 mm row connects one) makes the stack drop the active A2DP device (ActiveDeviceManager,
  * 18:42:30 "setActiveDevice: device=null") while the device stays connected, so "Bluetooth" was refused ("not offered
  * now") or fell back to Auto ("BT not connected") and the sound stayed on ARC.
  *

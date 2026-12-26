@@ -9,7 +9,7 @@ public enum ChannelRule {
     /**
      * A fixed address: the image's &lt;props&gt;.ota.manifest_url when it is https, else the model's default. A beta
      * channel exists only beside the one stable file the model names (UpdateTarget.beta), at a fixed URL; a URL
-     * whose file is no manifest name reads as the model's fallback file. The Z9X and the Play 6.
+     * whose file is no manifest name reads as the model's fallback file.
      */
     FIXED {
         @Override

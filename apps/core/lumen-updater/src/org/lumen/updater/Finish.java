@@ -32,7 +32,7 @@ final class Finish {
     static final String ANSWER = "sys.lumen.ota.finish";
     /** The hold of the remote (apps/core/lumen-remote UpdateHold.PROP: the same name, UpdateServiceTest asks it). */
     static final String HOLD = "sys.lumen.ota.hold";
-    /** How long the step waits for the gate (two tries of a 150 MB copy take about 15 s on the X50). */
+    /** How long the step waits for the gate (two tries of a 150 MB copy take about 15 s). */
     static final long WAIT_MS = 110_000;
     /** The hold's end beyond the wait: below the 120 s the projector app accepts. */
     static final long HOLD_EXTRA_MS = 5_000;

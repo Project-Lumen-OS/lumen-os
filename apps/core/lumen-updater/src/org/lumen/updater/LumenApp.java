@@ -10,7 +10,7 @@ import android.util.Log;
 /**
  * The one Application of org.lumen.updater. What it does at start is this model's data (UpdateTarget):
  * <ul>
- * <li>hideWithoutDevice (the neutral updater of the HB and the X50 family): an image without a device wire id
+ * <li>hideWithoutDevice (an updater that several models share): an image without a device wire id
  *     (ro.lumen.ota.device) takes no update, so the update screen is disabled and TvSettings About shows no
  *     "Lumen OS update" row (it lists the SYSTEM_UPDATE_SETTINGS activity only while one resolves); with a wire id
  *     it is back to its manifest state.</li>

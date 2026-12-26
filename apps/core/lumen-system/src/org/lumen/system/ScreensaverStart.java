@@ -10,8 +10,8 @@ import android.util.Log;
 
 /**
  * The stock screensaver page's "start now" row (enter_screen_saver_text): Android's own screensaver, a moment after
- * the menu closed (as the Z9X HB DreamSettings.startNow). DreamManager when the app holds WRITE_DREAM_STATE, else
- * SystemUI's Somnambulator, the activity the screensaver key of the X50 family starts.
+ * the menu closed. DreamManager when the app holds WRITE_DREAM_STATE, else
+ * SystemUI's Somnambulator, the activity that a screensaver key starts.
  */
 public final class ScreensaverStart {
     private static final String TAG = "LumenSystem";

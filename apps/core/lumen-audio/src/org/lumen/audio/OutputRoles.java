@@ -19,9 +19,9 @@ import java.util.List;
  *   <li>SPDIF. The vendor audio policies list "Spdif" as attached, a jack or not, and AOSP plays media on an attached SPDIF
  *       and on ARC beside every other output. With a Bluetooth speaker the route was {bt_a2dp, spdif}, and AudioService
  *       takes SPDIF for the stream volume: the keys moved the level of a jack that is not there and never the speaker's
- *       (Z9X 2026-10-24). Where the optical jack is real and chosen, the role goes before SPDIF becomes the preferred
+ *       . Where the optical jack is real and chosen, the role goes before SPDIF becomes the preferred
  *       device: AOSP keeps the two roles apart.</li>
- *   <li>A 3.5 mm jack that senses no plug ({@link Jack#MANUAL}, Z9X HB). Stock never connects it: the choice is only
+ *   <li>A 3.5 mm jack that senses no plug ({@link Jack#MANUAL}). Stock never connects it: the choice is only
  *       setForceUse(FOR_MEDIA, HEADPHONES) in its patched policy. AOSP routes only to a connected device, so the wired
  *       output is connected ONCE (what WiredAccessoryManager sends for a real plug) and never removed: a removal
  *       broadcasts ACTION_HEADSET_PLUG 0 and AUDIO_BECOMING_NOISY, and players pause.</li>

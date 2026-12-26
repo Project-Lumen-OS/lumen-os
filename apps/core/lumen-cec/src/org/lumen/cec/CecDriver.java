@@ -29,6 +29,6 @@ public interface CecDriver {
 
     boolean setWake(Context c, boolean on);
 
-    /** The other rows can be used only while HDMI-CEC is on (greyed otherwise); false = always usable (stock X50). */
+    /** The other rows can be used only while HDMI-CEC is on (greyed otherwise); false = always usable, as some stocks have it. */
     boolean rowsNeedMaster();
 }

@@ -32,7 +32,7 @@ import org.lumen.ui.theme.Ui;
  * outline, white text and a 1.04 scale; the others are a muted dark pill with grey text and no outline. Dialogs and
  * short notices get a dark card with light text as well. Every colour is set here, none comes from the theme: the
  * DeviceDefault dialog buttons and the system text toast of our images drew a light (cyan) fill with white text,
- * unreadable (X50 t13 live). The colours are {@link Theme.Color}, the sizes theme design px ({@link Ui#px}), the face
+ * unreadable. The colours are {@link Theme.Color}, the sizes theme design px ({@link Ui#px}), the face
  * is {@link Inter}.
  */
 public final class TvFocus {

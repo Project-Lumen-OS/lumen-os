@@ -6,8 +6,7 @@ import android.view.SoundEffectConstants;
 import android.view.View;
 
 /**
- * The key sounds of every Lumen menu, as the stock XGIMI menus play them (release_838_newsettings, cell framework
- * com.xgimi.view.cell gmc/gb): a focus step plays the navigation sound of its direction (UP, DOWN, LEFT, RIGHT) and an
+ * The key sounds of every Lumen menu, as the stock menus play them: a focus step plays the navigation sound of its direction (UP, DOWN, LEFT, RIGHT) and an
  * OK on the focused item plays the click. Nothing else sounds: a slider or choice step that keeps the focus is silent.
  * The sound goes through View.playSoundEffect, so the system switch "Button sounds" (sound_effects_enabled) and the
  * system volume decide as for every Android view.
