@@ -1,17 +1,14 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""changes.py: the notes of the next release, one file per change.
+"""changes.py: what the next release brings, one file per change (changes/README.md).
 
-    python3 -B tools/release/changes.py show [GSI]    the notes of the next release: changes/*.md newest first, then
-                                                      the list CHANGELOG-next.md already holds
-    python3 -B tools/release/changes.py fold [GSI]    folds changes/*.md into CHANGELOG-next.md (newest first, at the
-                                                      top of its first list) and deletes them; the release does this once
-    python3 -B tools/release/changes.py check [GSI]   every note is a list of '- ' lines in plain English
+    python3 -B tools/release/changes.py show [ROOT]    changes/*.md, the newest first, then the list that CHANGELOG-next.md
+                                                       already holds
+    python3 -B tools/release/changes.py fold [ROOT]    folds changes/*.md into CHANGELOG-next.md (newest first, at the
+                                                       top of its first list) and deletes them. A person starts it after a release
+    python3 -B tools/release/changes.py check [ROOT]   every file is a list of '- ' lines
 
-Why: every branch wrote its line at the top of the same list in CHANGELOG-next.md, so two branches always touched the
-same lines and the second one conflicted at landing (20 of 63 landings of
-2026-12-09..15 edited the file). A branch now adds changes/<branch>.md (its own file: never a conflict); the release
-folds them. The order is the order they reached main (git log of the add), the newest first like the list itself.
+The order is the order in which they reached main (git log of the add).
 """
 import os
 import subprocess

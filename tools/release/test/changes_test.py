@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """changes_test.py: tools/release/changes.py (the notes of the next release, one file per change) in a throwaway git
 repository: two notes added in two commits are shown and folded newest first at the top of CHANGELOG-next.md's list
-and deleted; a note that is no list is red in check."""
+and deleted; a note that is no list is red in check. And every file of the real folder is a list."""
 import os
 import subprocess
 import sys
@@ -63,6 +63,9 @@ with tempfile.TemporaryDirectory() as d:
     open(os.path.join(d, "changes", "c-1.md"), "w").write("This is no list\n")
     rc, out = run(d, "check")
     check(rc == 1 and "not a list item: This is no list" in out, "check: a note that is no list is red")
+
+rc, out = run(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "check")
+check(rc == 0 and "changes: 0 note" not in out, "the files of this tree: " + out.strip())
 
 print("changes_test: %s (%d failed)" % ("FAIL" if fails else "OK", len(fails)))
 sys.exit(1 if fails else 0)

@@ -102,7 +102,8 @@ beta, so whoever follows the betas gets it first, and the step `stable` at the e
 
 **The notes** come out of one source, [changes/notes.toml](../../changes/notes.toml): a sentence or two for each change in Russian and English, since which day it is in the
 system, for which models, and which files of [changes](../../changes/README.md) it tells about. `notes.py write` makes `notes.md` and the text
-of the updater out of it, and `notes.py check` finds a file of `changes` that nobody has thought of.
+of the updater out of it, and `notes.py check` finds a file of `changes` that nobody has thought of. After the wave its versions become `last` in `wave.tsv`,
+and what was told goes out of `changes`: its README says how.
 
 **A bad beta** is taken back with `withdraw.sh CODENAME VERSION KIT/live_before`: the channel files of before, then the release as a draft.
 It is a dry run until `--really TAG`. Then the catalog follows, and the repaired beta gets the next number.

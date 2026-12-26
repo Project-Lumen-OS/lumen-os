@@ -75,7 +75,7 @@ platform-kernel-lumen-port	test	program:cc	-	platform/kernel/lumen_port/test/run
 platform-kernel-lumen-port-mutate	mutants	program:cc	-	platform/kernel/lumen_port/test/mutate.sh
 release-blobs	test	-	-	release/ota/test/blobs.sh
 release-catalogue	test	-	@models,@release	tools/release/test/catalogue_test.py
-release-changes	test	-	-	tools/release/test/changes_test.py
+release-changes	test	-	changes,changes/*.md	tools/release/test/changes_test.py
 release-channel-guard	test	-	-	tools/release/test/channel_guard_test.py
 release-delta	test	-	@models,@release	tools/release/test/delta_test.py
 release-finished	test	-	@models,@release,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,tools/sign/testcerts	release/ota/test/check_finished_test.py
