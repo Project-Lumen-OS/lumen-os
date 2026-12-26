@@ -3,7 +3,7 @@
 //   test             JUnit 5 + Truth: DlpPowerTest (the stock sleep / wake light sequence, Turn off screen), SharkCallTest (the
 //                    allow list and wire codes = vendors/jmgo/hal-tables/shark), LightTableTest, DlpBrightnessTest (the light level, never
 //                    brighter than at the start), DlpFlipTest (the projection mode), DlpHeatTest (the temperatures)
-//   android          SharkHidl compiled against Android 14 (the hwbinder transport; no host test can reach a HAL)
+//   robolectricTest  SharkHidlTest: the parcels of each call, as the service of the stock reads them, and a service that starts again
 //   pitest           ./gradlew :jmgo-shark:pitest (mutation score of the plain classes)
 plugins {
     id("lumen.host-test")
