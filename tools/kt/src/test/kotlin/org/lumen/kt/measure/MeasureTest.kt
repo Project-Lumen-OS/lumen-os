@@ -83,6 +83,14 @@ class MeasureTest {
             "memory.app.org.lumen.projector", 150.0, "memory.app.org.lumen.home", 50.0, "memory.app.com.film.app", 10.0, "memory.kept", 2.0, "memory.frozen", 1.0, "memory.kept_most", 10.0, "memory.closed", 2.0)
     }
 
+    /** A projector that closes a list to adb has not none of them. */
+    @Test fun whatIsNotAnsweredIsNoZero() {
+        memory()
+        for (closed in listOf("dumpsys -t 30 activity lru", "dumpsys -t 30 activity processes", "dumpsys -t 30 activity exit-info", "cat /proc/pressure/memory")) answers.remove(closed)
+        assertThat(run("memory").keys).containsNoneOf("memory.kept", "memory.frozen", "memory.closed", "memory.pressure")
+        assertThat("$told").contains("no answer: dumpsys -t 30 activity lru")
+    }
+
     /** The long question makes a film stutter. */
     @Test fun besideAFilmTheLongQuestionIsNotAsked() {
         memory()

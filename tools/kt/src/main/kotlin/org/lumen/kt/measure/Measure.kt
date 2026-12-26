@@ -33,6 +33,9 @@ class Measure(private val shell: Shell, private val out: File, private val io: I
 
     private fun put(fact: String, value: Double?) { if (value != null) facts[fact] = value }
 
+    /** What [count] finds in [said]. Without an answer there is no number, and not none of them. */
+    private fun counted(fact: String, said: String, count: (String) -> Int) = put(fact, said.takeIf { it.isNotBlank() }?.let(count)?.toDouble())
+
     /** Runs one scenario and puts its values into the place of those of an earlier run. */
     fun run(scenario: String, args: List<String>): Map<String, Double> {
         val properties = Reading.properties(ask("$scenario-properties", "getprop"))
@@ -73,12 +76,12 @@ class Measure(private val shell: Shell, private val out: File, private val io: I
         val own = apps.filterKeys { it.startsWith("org.lumen.") }
         put("memory.lumen", own.values.sum().takeIf { own.isNotEmpty() })
         for ((name, size) in own + apps.entries.sortedByDescending { it.value }.take(LARGEST).associate { it.key to it.value }) put("memory.app.$name", size)
-        put("memory.kept", ask("memory-order", "dumpsys -t 30 activity lru").lines().count { Regex("""^\s*#\d+: cch""").containsMatchIn(it) }.toDouble())
-        put("memory.frozen", Regex("isFrozen=true").findAll(ask("memory-state", "dumpsys -t 30 activity processes")).count().toDouble())
+        counted("memory.kept", ask("memory-order", "dumpsys -t 30 activity lru")) { said -> said.lines().count { Regex("""^\s*#\d+: cch""").containsMatchIn(it) } }
+        counted("memory.frozen", ask("memory-state", "dumpsys -t 30 activity processes")) { Regex("isFrozen=true").findAll(it).count() }
         put("memory.kept_most", Regex("""(?i)\b(?:cur_)?max_cached_processes=(\d+)""").findAll(ask("memory-settings", "dumpsys -t 30 activity settings")).lastOrNull()?.groupValues?.get(1)?.toDouble())
         val now = ask("memory-now", "date +%FT%T").trim()
         val up = ask("memory-uptime", "cat /proc/uptime").substringBefore(' ').toDoubleOrNull()
-        if (up != null && now.isNotEmpty()) put("memory.closed", Reading.closed(ask("memory-exits", "dumpsys -t 30 activity exit-info"), LocalDateTime.parse(now).minusSeconds(up.toLong())).toDouble())
+        if (up != null && now.isNotEmpty()) counted("memory.closed", ask("memory-exits", "dumpsys -t 30 activity exit-info")) { Reading.closed(it, LocalDateTime.parse(now).minusSeconds(up.toLong())) }
     }
 
     private class Moment(val counters: Reading.Counters?, val vm: Map<String, Double>, val times: Map<Pair<String, String>, Double>, val up: Double?)
