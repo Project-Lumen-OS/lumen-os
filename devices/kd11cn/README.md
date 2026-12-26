@@ -19,7 +19,7 @@ update channel. Restarting the projector goes back to JMGO.
   sensors.
 - The projector features of stock (autofocus, keystone, light, eye protection, HDMI input MtkTvInput, the
   jmgomiddle system API) live in system_ext apps, which a Lumen OS Live start does not mount (the base's
-  skip_mount.cfg): this image has none of them.
+  skip_mount.cfg): this image has only what Lumen drives itself, see [the menu](#the-menu).
 
 ## What the image is
 
@@ -66,7 +66,7 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
 - The brain of every projector feature is the system app hippo (`com.jmgo.hippo`, system_ext, uid system, 32 bit):
   its policies (light, focus, keystone, fan, 3D, ToF, eye protection, sleep) call the vendor HAL
   `vendor.hardware.jmgohwmanager@1.0::IJmgohwmanager/default` with `putInt(0, id, "", value)` and friends (ids from
-  hippo's `SharkClient`: 205 DLP light, 214 DLP sleep, 215 laser, 470 actuator, 220 focus motor, 210 keystone,
+  hippo's `SharkClient`: 201 light currents, 202 flip, 204 freeze, 205 DLP light, 208 actuator, 214 DLP sleep, 215 laser, 220 focus motor, 210 keystone,
   217-219 and 427 warp, 209 3D, 230/231 fan). JMGO's framework (`services.jar` `JmgoPowerManager`, `JmgoKeyManager`,
   `com.jmgo.middleware.jar` on the boot class path) calls hippo for sleep and wake (`set(673, 1/0)`) and special keys;
   the camera apps (autofocus `com.jmgo.tofautofocus`, keystone and screen fit `com.jmgo.autokeystone`, alignment,
@@ -76,28 +76,45 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
   FOCUS_MANUAL_STEP 16, PROTECT_EYE_SWITCH_PROJECTOR false) and the menu lists of `image/kd11cn_model_prop.txt`
   (`jmgo.option.dashboard`, `jmgo.option.projection`, `jmgo.option.projectionS`, `jmgo.range.keystone`,
   `vendor.jmgo.motor_ptz=1`, `vendor.jmgo.optical_zoom=true`).
-- Sleep and wake: the DLP light goes off BEFORE Android sleeps (light 205 = 0 checked, actuator 470 = 0) and comes back
-  1000 ms after the wake (470 = 1, 205 = 1); nothing is written at boot (`jmgo-shark` `DlpPower`). No sleep of this stock
-  becomes a power off: its `PowerManagerService` has neither the setup check nor the count of sleeps of XGIMI's (the
-  projector core's `SleepRule`, which this app does not take).
+- Sleep and wake: the DLP light goes off BEFORE Android sleeps (light 205 = 0 checked, actuator 208 = 0) and comes back
+  1000 ms after the wake (208 = 1, 205 = 1); nothing is written at boot (`jmgo-shark` `DlpPower`). Until 1.0.10-beta5
+  Lumen sent the actuator as 470, which is the number of an LCoS unit (`DisplayClient`, displayDevice 1; the log of the
+  tester's unit says 0). No sleep of this stock becomes a power off: its `PowerManagerService` has neither the setup check
+  nor the count of sleeps of XGIMI's, so Lumen's `SleepRule` counts nothing here.
 - Remote: JMGO's remotes send labels of JMGO's framework, which Android refuses. `vendors/jmgo/keylayout_map.tsv` puts
-  the keys whose stock action Lumen has under a label Lumen knows (`dump_reader.py keylayouts --map`): the power keys
-  `JMGO_STATUS` and `JMGO_POWER` are POWER (the image's power key, as from any other remote: it wakes and sleeps the
-  projector with the stock light sequence; stock shows its power off menu on a short press), the quick menu key `FAST_MENU` is SETTINGS (Android settings; stock
-  opens its quick settings on a short press and its settings when held). Dropped: the focus keys `FOUCS_POSITIVE` /
+  the keys whose stock action Lumen has under a label Lumen knows (`dump_reader.py keylayouts --map`): the power key of a
+  remote `JMGO_STATUS` is STB_POWER, which opens Lumen's power menu as the stock opens its own, the power key of the
+  projector `JMGO_POWER` stays Android's POWER (sleep), and the quick menu key `FAST_MENU` is SETTINGS (the quick menu of
+  Lumen on a short press, Android's settings when held, as the stock). Dropped: the focus keys `FOUCS_POSITIVE` /
   `FOUCS_REVERSE` (no manual focus yet, below), `CUSTOM_KEY`, `MIC_KEY`, `LUNA_SLEEP`, `NEW_LUNA`, `ONEKEY_THREED`,
   `PTZ`, `HOT_KEY_*` (JMGO's own apps).
-- Not on Lumen (documented, not built): manual focus (stock: hippo `handleForwardFocus` steps the motor 220
-  "focus_motor" by the TMR end stops, ADC channels 2 and 3, and the unit's factory calibration in JMGO's private
-  storage; a motor move without them can drive the lens into its end), autofocus (JMGO's closed camera library in
-  `com.jmgo.tofautofocus`). Fan and temperature: hippo drives the fans (`GeneralFanPolicy`: a PID over the laser NTC
-  temperatures, `FAN_CURVE`, duty 230, sleep level 35) and lowers the laser when hot; Lumen writes no fan value until
-  a unit shows what the fan does without hippo (the working notes 4).
+- Fan and temperature: hippo drives the fans (`GeneralFanPolicy`: a PID over the laser NTC temperatures, `FAN_CURVE`,
+  duty 230, sleep level 35) and lowers the laser when hot; Lumen writes no fan value until a unit shows what the fan does
+  without hippo (the working notes 4). This is why Lumen never makes the light brighter than it was at the start.
 - The one projector app on this model: `app/LumenProjector.layers` (what the app of every maker has,
-  `apps/LumenProjector`, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`; manifest
-  `app/LumenProjector.manifest.diff`: sharedUserId system as stock's hippo). It starts the overlays, the menu keys and
-  the DLP light of sleep and wake (`DlpLight`: light off at screen off under a wake lock, on 1000 ms after screen on;
-  no real wake check, Lumen has no JMGO step that sends Android back to sleep). The image carries it in
-  `/system/priv-app/LumenProjector` (`apps` in `model.toml`). No menu profile and no global key
-  routing yet: the menu has no JMGO row whose stock call sequence is proven (each row comes with it), so the remote's
-  menu key opens Android settings.
+  `apps/LumenProjector` with four of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`; manifest
+  `app/LumenProjector.manifest.diff`: sharedUserId system as stock's hippo). It has the menu, the keys, the power menu with
+  the sleep timer, the pairing of the remote and the DLP light of sleep and wake (`DlpLight`: light off at screen off under
+  a wake lock, on 1000 ms after screen on; no real wake check, Lumen has no JMGO step that sends Android back to sleep).
+  The image carries it in `/system/priv-app/LumenProjector` (`apps` in `model.toml`).
+
+## The menu
+
+`menu.json` has every row of Lumen's menu: those that work here, and for each other one the reason, with the class or the
+property of the stock that says it. What goes to the hardware, all of it untried on a unit:
+
+| row | stock | Lumen |
+|---|---|---|
+| Brightness | `LightCfg70`, ten levels, hippo `set(512)` -> `BaseDisplayPolicy.setBrightness`: the currents of the lasers as one text, call 201, in steps of 20 % | `DlpBrightness` with the table `hal/light.tsv`. Only downwards from the light that the projector had when Lumen started, and back. No row at level 1 |
+| Projection, Rear projection | `ProjectionModelCfg`, hippo `set(108)` -> `DlpDevicePolicy.setProjectionModelImpl`: freeze 204, flip 202, loudspeakers 261, freeze off | `DlpFlip`. The choice Auto follows the position sensor in the stock and is not offered |
+| Turn off screen | the stock's power menu, `shut_light` -> hippo `set(120, 1)` -> `DlpDevicePolicy.setDlpPowerImpl`: light 205, actuator 208 | `DlpPower.dark` and `relight` |
+
+Off for want of a proven limit or call, in short:
+
+- Focus, zoom, lens shift, the motorised stand, the iris: motors whose end stops are magnet sensors (TMR) and the unit's
+  factory calibration in JMGO's private storage. A move without them can drive the lens into its end.
+- Keystone: the warp tables of the calls 217 to 219 and 427 come out of the closed `libkeystone_impl`.
+- Picture, sound, HDMI: hippo `JmGOTvSettingService` and the app MtkTvInput speak to the TV service of the chip,
+  `vendor.mediatek.api.mtktvapi` (`IMtkTvApi`, AIDL), whose parcels nobody has read.
+- Eye protection: hippo `JmGOTofService` lowers the light to level 1 and shows a warning when somebody is nearer than
+  900 mm. Lumen has none on this projector and says so in the catalog; the row stays off until its guard is as good.

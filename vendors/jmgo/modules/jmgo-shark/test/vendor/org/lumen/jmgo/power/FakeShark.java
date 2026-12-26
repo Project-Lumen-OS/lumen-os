@@ -15,7 +15,7 @@ import java.util.List;
  * A recording shark and wake flag: every call as one line ("put 205 0", "get 205", "flag 0"), answers queued. The light currents are kept
  * as the vendor keeps them: what was written is read.
  */
-public final class FakeShark implements Shark, DlpPower.Flag {
+public class FakeShark implements Shark, DlpPower.Flag {
     public final List<String> calls = new ArrayList<>();
     public final List<String> log = new ArrayList<>();
     public final Deque<Integer> putAnswers = new ArrayDeque<>();

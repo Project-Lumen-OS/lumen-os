@@ -13,8 +13,12 @@ no XGIMI code calls it, no XGIMI code is called from it. Facts and the plan of e
   (two-way, never on the main thread, one INFO line per call under `LumenJmgoShark`).
 - `power/DlpPower`: the DLP light at Android sleep and wake, call for call as stock 1.1.52.6 (services.jar
   `JmgoPowerManager`, hippo `PowerPolicy` and `DlpDisplayPolicy`): before Android sleeps the kernel wake flag 0, the
-  light off (205 = 0, checked by reading 205, at most three tries), the actuator off (470 = 0); after a real wake (flag
-  not 0) and 1000 ms the actuator on (470 = 1) and the light on (205 = 1, stock's reference count). Nothing at boot.
+  light off (205 = 0, checked by reading 205, at most three tries), the actuator off (208 = 0); after a real wake (flag
+  not 0) and 1000 ms the actuator on (208 = 1) and the light on (205 = 1, stock's reference count). Nothing at boot. And
+  the stock's "Turn off screen": light, then actuator, while Android goes on.
+- `light/DlpBrightness`: the light level over the table of the model (`LightTable`, `devices/<code>/hal/light.tsv`). It
+  never goes above the light of the first look of the boot: the stock's guards against heat do not run under Lumen.
+- `picture/DlpFlip`: the projection mode, with the picture frozen while it turns.
 
 Not a source of values of its own: every id, value, delay and retry count is the stock one, named with its stock
 class. No DLP firmware, calibration or factory call is in the allow list.
@@ -22,4 +26,5 @@ class. No DLP firmware, calibration or factory call is in the allow list.
 Host tests: `./gradlew :jmgo-shark:check`, mutants `./gradlew :jmgo-shark:pitest`.
 
 Where it runs: in the projector app of the KD11CN. Its adapter `vendors/jmgo/hal/jmgo-hidl` starts `DlpLight` with the process and
-tells it when the screen goes off and on (`JmgoModules`).
+tells it when the screen goes off and on (`JmgoModules`), and its menu (`JmgoFeatures`) runs on the thread of that class, the only
+one that calls the HAL.
