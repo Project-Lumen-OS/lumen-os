@@ -23,6 +23,9 @@ import org.lumen.projector.eye.EyeRequest.Cover;
 import org.lumen.projector.panel.MenuController;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
+import org.lumen.ui.Newest;
+
+import java.util.function.Consumer;
 
 /**
  * The eye protection of the gmpf families while the projector runs: the window over the picture when somebody is near the lens,
@@ -90,6 +93,7 @@ public final class EyeGuard {
     /** The switch as the vendor told it since the reader of its pipe was found dead, null: not told yet. */
     private static Boolean sOn;
     private static boolean sAsking;
+    private static final Newest SWITCH = new Newest();
     /** Masked (or 500) at screen-off and no 601 since: 148(true) at the next lamp-on. */
     private static volatile boolean sRestoreAtLampOn;
     private static long sLastBrightNotice = -BRIGHT_NOTICE_GAP_MS;
@@ -135,6 +139,7 @@ public final class EyeGuard {
                 else {
                     sOn = null;
                     sAsking = false;
+                    SWITCH.drop();
                 }
                 sRequest.look(reader, SystemProperties.get(EyeRequest.HEARD_PROP, ""), sOn);
                 apply("the reader is " + reader);
@@ -148,19 +153,12 @@ public final class EyeGuard {
     /** Nobody hears the vendor: is the eye protection on at all? A read that never goes into its pipe. */
     private static void askSwitch() {
         if (sOn != null || sAsking) return;
-        sAsking = Hal.run((g, g2) -> {
-            Boolean on = null;
-            try {
-                on = g.getEyeProtection();
-            } catch (Exception e) {
-                Log.w(TAG, "151 failed: " + e);
-            }
-            Boolean told = on;
-            Ui.main().post(() -> {
-                sAsking = false;
-                sOn = told;
-            });
+        sAsking = true;
+        Consumer<Boolean> told = SWITCH.only(on -> {                 // null: not read, or the vendor is away too. The next look asks again
+            sAsking = false;
+            sOn = on;
         });
+        Hal.query((g, g2) -> g.getEyeProtection(), told::accept);
     }
 
     /** True while the mask or the key layer is up. Main thread. */

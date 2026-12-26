@@ -37,6 +37,9 @@ final class Eyes {
         /** {@code ms} go by. */
         void pass(long ms);
 
+        /** The vendor process dies. The next one answers once {@link Vendor#up} is true again. */
+        void die();
+
         /** What the vendor was sent since the last look. */
         List<String> sent();
 
@@ -272,6 +275,16 @@ final class Eyes {
         world.pass(20_000);
         uncovered("the eye protection is off");
         assertWithMessage("read once").that(sent()).hasSize(1);
+
+        prop(READER, "ready");
+        world.pass(2 * A_LOOK);
+        world.die();
+        prop(READER, "down");
+        world.pass(2 * A_LOOK);
+        covered("the vendor has died with its reader", "eye_unavailable");
+        Vendor.up = true;
+        world.pass(20_000);
+        uncovered("it is back and says that the eye protection is off");
 
         prop(READER, "ready");
         world.pass(2 * A_LOOK);
