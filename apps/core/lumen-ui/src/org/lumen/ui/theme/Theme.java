@@ -256,7 +256,7 @@ public final class Theme {
         @ThemeColor public static final int BLACK_MUTED_PANEL_TEXT_FOCUSED_DIM = 0x99000000;
         @ThemeColor public static final int WHITE_MUTED_PANEL_THEME = 0x80FFFFFF;
         @ThemeColor public static final int WHITE_MUTED_VOICE = 0x99FFFFFF;
-        @ThemeColor public static final int WHITE_MUTED_X50_MASK = 0xC7FFFFFF;
+        @ThemeColor public static final int WHITE_MUTED_MT9681_MASK = 0xC7FFFFFF;
         @ThemeColor public static final int BLACK_SCRIM_FIELD = 0x73000000;
         @ThemeColor public static final int BLACK_SCRIM_FILES_BAR = 0x99000000;
         @ThemeColor public static final int BLACK_SCRIM_GAME_CONFIRM = 0x66000000;
@@ -285,7 +285,7 @@ public final class Theme {
         @ThemeColor public static final int WHITE_TINT_HOME_STILL = 0x47FFFFFF;
         @ThemeColor public static final int WHITE_TINT_KEYBOARD = 0x66FFFFFF;
         @ThemeColor public static final int WHITE_TINT_LANGUAGES = 0x14FFFFFF;
-        @ThemeColor public static final int WHITE_TINT_X50 = 0x33FFFFFF;
+        @ThemeColor public static final int WHITE_TINT_MT9681 = 0x33FFFFFF;
         @ThemeColor public static final int WHITE_TRACK_CUE = 0x26FFFFFF;
         @ThemeColor public static final int WHITE_TRACK_HOME_OFF_A = 0x73FFFFFF;
         @ThemeColor public static final int WHITE_TRACK_LANGUAGES_SWITCH_FOCUSED = 0xF2FFFFFF;
@@ -484,9 +484,9 @@ public final class Theme {
         /** Variant of MUTED: OrbView. */
         @ThemeAlpha public static final float MUTED_VOICE = 0.6f;
         /** Variant of MUTED: LensMemoryActivity. */
-        @ThemeAlpha public static final float MUTED_X50_HINT_A = 0.75f;
+        @ThemeAlpha public static final float MUTED_MT9681_HINT_A = 0.75f;
         /** Variant of MUTED: SubtitleMaskActivity. */
-        @ThemeAlpha public static final float MUTED_X50_MASK = 0.78f;
+        @ThemeAlpha public static final float MUTED_MT9681_MASK = 0.78f;
         /** Variant of SCRIM: TextEditActivity. */
         @ThemeAlpha public static final float SCRIM_FIELD = 0.45f;
         /** Variant of SCRIM: Sheet. */
@@ -592,7 +592,7 @@ public final class Theme {
         /** Variant of TINT: NetworkStep. */
         @ThemeAlpha public static final float TINT_SETUP_LIST = 0.06f;
         /** Variant of TINT: LensMemoryActivity. */
-        @ThemeAlpha public static final float TINT_X50 = 0.2f;
+        @ThemeAlpha public static final float TINT_MT9681 = 0.2f;
         /** Variant of TRACK: PlayCueView. */
         @ThemeAlpha public static final float TRACK_CUE = 0.15f;
         /** Variant of TRACK: ShelfView. */
@@ -890,12 +890,12 @@ public final class Theme {
          * Variant of LABEL: LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or
          * more away (open question) (40 px, regular 400)
          */
-        public static final TextStyle LABEL_X50_ROW = new TextStyle(40, Weight.REGULAR);
+        public static final TextStyle LABEL_MT9681_ROW = new TextStyle(40, Weight.REGULAR);
         /**
          * Variant of LABEL: LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or
          * more away (open question) (40 px, bold 700)
          */
-        public static final TextStyle LABEL_X50_ROW_CURRENT = new TextStyle(40, Weight.BOLD);
+        public static final TextStyle LABEL_MT9681_ROW_CURRENT = new TextStyle(40, Weight.BOLD);
         /**
          * Variant of TITLE: NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is
          * 30 % or more away (open question) (40 px, medium 500)
@@ -930,7 +930,7 @@ public final class Theme {
          * Variant of TITLE: LensMemoryActivity (X50 1.x screens, in sp); kept at today's size: its role is 30 % or
          * more away (open question) (48 px, bold 700)
          */
-        public static final TextStyle TITLE_X50_MEMORY = new TextStyle(48, Weight.BOLD);
+        public static final TextStyle TITLE_MT9681_MEMORY = new TextStyle(48, Weight.BOLD);
         /**
          * Variant of VALUE: Ui ROW_VALUE (the updater (system face)); kept at today's size: its role is 30 % or more
          * away (open question) (32 px, regular 400, line 1.18)
@@ -1118,13 +1118,13 @@ public final class Theme {
         /** Variant of CARD: NoticeActivity. */
         @ThemeDimen public static final int CARD_UPDATER_CARD_A = 40;
         /** Variant of CARD: LensMemoryActivity. */
-        @ThemeDimen public static final int CARD_X50 = 56;
+        @ThemeDimen public static final int CARD_MT9681 = 56;
         /** Variant of CHIP: FocusCard. */
         @ThemeDimen public static final int CHIP_FOCUS = 32;
         /** Variant of CHIP: SubtitleMaskActivity. */
-        @ThemeDimen public static final int CHIP_X50_INTRO = 28;
+        @ThemeDimen public static final int CHIP_MT9681_INTRO = 28;
         /** Variant of CHIP: SubtitleMaskActivity. */
-        @ThemeDimen public static final int CHIP_X50_TABS = 20;
+        @ThemeDimen public static final int CHIP_MT9681_TABS = 20;
         /** Variant of FIELD: SearchActivity. */
         @ThemeDimen public static final int FIELD_HOME = 44;
         /** Variant of MENU_BAR: GmView. */
@@ -1166,15 +1166,15 @@ public final class Theme {
         /** Variant of PANEL: WallColorWindows. */
         @ThemeDimen public static final int PANEL_WALL = 86;
         /** Variant of PANEL: ColorUniformityView. */
-        @ThemeDimen public static final int PANEL_X50 = 20;
+        @ThemeDimen public static final int PANEL_MT9681 = 20;
         /** Variant of ROW: CurtainAlignOverlay. */
         @ThemeDimen public static final int ROW_FIT_GUIDE = 8;
         /** Variant of ROW: Ui. */
         @ThemeDimen public static final int ROW_UPDATER = 28;
         /** Variant of ROW: ColorUniformityView. */
-        @ThemeDimen public static final int ROW_X50_PANEL = 12;
+        @ThemeDimen public static final int ROW_MT9681_PANEL = 12;
         /** Variant of ROW: LensMemoryActivity. */
-        @ThemeDimen public static final int ROW_X50_ROW = 32;
+        @ThemeDimen public static final int ROW_MT9681_ROW = 32;
         /** Variant of TILE: FolderFace. */
         @ThemeDimen public static final int TILE_HOME = 8;
         /** Variant of TILE: BrandCard. */
@@ -1443,9 +1443,9 @@ public final class Theme {
         /** Variant of CARD_PAD_V: WallColorWindows. */
         @ThemeDimen public static final int CARD_PAD_V_WALL_SAVE_ASK = 48;
         /** Variant of CARD_PAD_V: LensMemoryActivity. */
-        @ThemeDimen public static final int CARD_PAD_V_X50_ASK_NAME = 16;
+        @ThemeDimen public static final int CARD_PAD_V_MT9681_ASK_NAME = 16;
         /** Variant of CARD_PAD_V: LensMemoryActivity. */
-        @ThemeDimen public static final int CARD_PAD_V_X50_CARD_A = 40;
+        @ThemeDimen public static final int CARD_PAD_V_MT9681_CARD_A = 40;
         /** Variant of CHIP_PAD_H: CastActivity. */
         @ThemeDimen public static final int CHIP_PAD_H_CAST = 18;
         /** Variant of CHIP_PAD_H: FocusCard. */
@@ -1537,7 +1537,7 @@ public final class Theme {
         /** Variant of INSET: NetworkStep, Ui. */
         @ThemeDimen public static final int INSET_SETUP_HEADER = 28;
         /** Variant of INSET: LensMemoryActivity. */
-        @ThemeDimen public static final int INSET_X50_TITLE = 32;
+        @ThemeDimen public static final int INSET_MT9681_TITLE = 32;
         /** Variant of ITEM_GAP: CastActivity. */
         @ThemeDimen public static final int ITEM_GAP_CAST_START = 64;
         /** Variant of ITEM_GAP: EyeMaskView. */
@@ -1605,7 +1605,7 @@ public final class Theme {
         /** Variant of ITEM_GAP: WallColorWindows. */
         @ThemeDimen public static final int ITEM_GAP_WALL_RESULT = 12;
         /** Variant of ITEM_GAP: LensMemoryActivity. */
-        @ThemeDimen public static final int ITEM_GAP_X50 = 96;
+        @ThemeDimen public static final int ITEM_GAP_MT9681 = 96;
         /** Variant of ITEM_GAP: ZoomStage. */
         @ThemeDimen public static final int ITEM_GAP_ZOOM_TAB = 10;
         /** Variant of LIST_PAD: FilesActivity. */
@@ -1891,7 +1891,7 @@ public final class Theme {
         /** Variant of ROW_PAD_H: Ui. */
         @ThemeDimen public static final int ROW_PAD_H_UPDATER = 40;
         /** Variant of ROW_PAD_H: LensMemoryActivity. */
-        @ThemeDimen public static final int ROW_PAD_H_X50 = 32;
+        @ThemeDimen public static final int ROW_PAD_H_MT9681 = 32;
         /** Variant of ROW_PAD_V: Ask, a typed field. */
         @ThemeDimen public static final int ROW_PAD_V_ASK_FIELD = 14;
         /** Variant of ROW_PAD_V: LanguagesActivity. */
@@ -1907,7 +1907,7 @@ public final class Theme {
         /** Variant of ROW_PAD_V: UpdaterActivity. */
         @ThemeDimen public static final int ROW_PAD_V_UPDATER_SIDE = 8;
         /** Variant of ROW_PAD_V: LensMemoryActivity. */
-        @ThemeDimen public static final int ROW_PAD_V_X50 = 24;
+        @ThemeDimen public static final int ROW_PAD_V_MT9681 = 24;
         /** Variant of SECTION_GAP: MirrorActivity. */
         @ThemeDimen public static final int SECTION_GAP_AIRPLAY = 64;
         /** Variant of SECTION_GAP: Ask, the bar of a job. */
@@ -2071,7 +2071,7 @@ public final class Theme {
         /** Variant of TEXT_GAP: UpdaterActivity. */
         @ThemeDimen public static final int TEXT_GAP_UPDATER_TITLE = 24;
         /** Variant of TEXT_GAP: LensMemoryActivity. */
-        @ThemeDimen public static final int TEXT_GAP_X50 = 20;
+        @ThemeDimen public static final int TEXT_GAP_MT9681 = 20;
         /** Variant of TEXT_GAP: ZoomStage. */
         @ThemeDimen public static final int TEXT_GAP_ZOOM = 24;
         /** Variant of TITLE_GAP: Sheet. */

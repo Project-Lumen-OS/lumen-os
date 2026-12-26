@@ -110,14 +110,14 @@ public final class LensMemoryActivity extends android.app.Activity {
         FrameLayout root = new FrameLayout(this);
         LinearLayout card = new LinearLayout(this);
         card.setOrientation(LinearLayout.VERTICAL);
-        card.setPadding(dp(Theme.Space.CARD_PAD_H / 2), dp(Theme.Space.CARD_PAD_V_X50_CARD_A / 2), dp(Theme.Space.CARD_PAD_H / 2),
-                dp(Theme.Space.CARD_PAD_V_X50_CARD_A / 2));
+        card.setPadding(dp(Theme.Space.CARD_PAD_H / 2), dp(Theme.Space.CARD_PAD_V_MT9681_CARD_A / 2), dp(Theme.Space.CARD_PAD_H / 2),
+                dp(Theme.Space.CARD_PAD_V_MT9681_CARD_A / 2));
         GradientDrawable bg = new GradientDrawable();
         bg.setColor(Theme.Color.SHEET_1X);
-        bg.setCornerRadius(dp(Theme.Radius.CARD_X50 / 2));
+        bg.setCornerRadius(dp(Theme.Radius.CARD_MT9681 / 2));
         card.setBackground(bg);
-        TextView title = Ui.label(this, getString(R.string.lumen_m_lens_memory), Theme.Text.TITLE_X50_MEMORY, Theme.Color.WHITE);
-        title.setPadding(dp(Theme.Space.INSET_X50_TITLE / 2), 0, dp(Theme.Space.INSET_X50_TITLE / 2), dp(Theme.Space.TITLE_GAP / 2));
+        TextView title = Ui.label(this, getString(R.string.lumen_m_lens_memory), Theme.Text.TITLE_MT9681_MEMORY, Theme.Color.WHITE);
+        title.setPadding(dp(Theme.Space.INSET_MT9681_TITLE / 2), 0, dp(Theme.Space.INSET_MT9681_TITLE / 2), dp(Theme.Space.TITLE_GAP / 2));
         card.addView(title);
         list = new LinearLayout(this);
         list.setOrientation(LinearLayout.VERTICAL);
@@ -125,12 +125,12 @@ public final class LensMemoryActivity extends android.app.Activity {
         sv.addView(list);
         card.addView(sv, new LinearLayout.LayoutParams(dp(LIST_DP), LinearLayout.LayoutParams.WRAP_CONTENT));
         status = Ui.label(this, "", Theme.Text.HINT, Theme.Color.WHITE);
-        status.setAlpha(Theme.Alpha.MUTED_X50_HINT_A);
-        status.setPadding(dp(Theme.Space.INSET_X50_TITLE / 2), dp(Theme.Space.TEXT_GAP_X50 / 2), dp(Theme.Space.INSET_X50_TITLE / 2), 0);
+        status.setAlpha(Theme.Alpha.MUTED_MT9681_HINT_A);
+        status.setPadding(dp(Theme.Space.INSET_MT9681_TITLE / 2), dp(Theme.Space.TEXT_GAP_MT9681 / 2), dp(Theme.Space.INSET_MT9681_TITLE / 2), 0);
         card.addView(status);
         FrameLayout.LayoutParams lp = new FrameLayout.LayoutParams(FrameLayout.LayoutParams.WRAP_CONTENT,
                 FrameLayout.LayoutParams.WRAP_CONTENT, Gravity.CENTER_VERTICAL | Gravity.START);
-        lp.leftMargin = dp(Theme.Space.ITEM_GAP_X50 / 2);
+        lp.leftMargin = dp(Theme.Space.ITEM_GAP_MT9681 / 2);
         root.addView(card, lp);
         setContentView(root);
         refresh(0);
@@ -267,7 +267,7 @@ public final class LensMemoryActivity extends android.app.Activity {
         in.setSelectAllOnFocus(true);
         in.setTextColor(Theme.Color.WHITE);
         FrameLayout box = new FrameLayout(this);
-        box.setPadding(dp(Theme.Space.CARD_PAD_H / 2), dp(Theme.Space.CARD_PAD_V_X50_ASK_NAME / 2), dp(Theme.Space.CARD_PAD_H / 2), 0);
+        box.setPadding(dp(Theme.Space.CARD_PAD_H / 2), dp(Theme.Space.CARD_PAD_V_MT9681_ASK_NAME / 2), dp(Theme.Space.CARD_PAD_H / 2), 0);
         box.addView(in);
         AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(R.string.lm_name_title)
@@ -308,17 +308,17 @@ public final class LensMemoryActivity extends android.app.Activity {
     // ------------------------------------------------------------------ UI
 
     private TextView row(String s, boolean current, View.OnClickListener click) {
-        TextView t = Ui.label(this, s, current ? Theme.Text.LABEL_X50_ROW_CURRENT : Theme.Text.LABEL_X50_ROW, Theme.Color.WHITE);
+        TextView t = Ui.label(this, s, current ? Theme.Text.LABEL_MT9681_ROW_CURRENT : Theme.Text.LABEL_MT9681_ROW, Theme.Color.WHITE);
         t.setGravity(Gravity.CENTER_VERTICAL | Gravity.START);
-        t.setPadding(dp(Theme.Space.ROW_PAD_H_X50 / 2), dp(Theme.Space.ROW_PAD_V_X50 / 2), dp(Theme.Space.ROW_PAD_H_X50 / 2),
-                dp(Theme.Space.ROW_PAD_V_X50 / 2));
+        t.setPadding(dp(Theme.Space.ROW_PAD_H_MT9681 / 2), dp(Theme.Space.ROW_PAD_V_MT9681 / 2), dp(Theme.Space.ROW_PAD_H_MT9681 / 2),
+                dp(Theme.Space.ROW_PAD_V_MT9681 / 2));
         t.setSingleLine(true);
         t.setFocusable(true);
         if (current) t.setTextColor(Theme.Color.LUMEN_BLUE);
         StateListDrawable sl = new StateListDrawable();
         GradientDrawable on = new GradientDrawable();
-        on.setColor(Theme.Color.WHITE_TINT_X50);
-        on.setCornerRadius(dp(Theme.Radius.ROW_X50_ROW / 2));
+        on.setColor(Theme.Color.WHITE_TINT_MT9681);
+        on.setCornerRadius(dp(Theme.Radius.ROW_MT9681_ROW / 2));
         sl.addState(new int[]{android.R.attr.state_focused}, on);
         sl.addState(new int[0], new ColorDrawable(Color.TRANSPARENT));
         t.setBackground(sl);

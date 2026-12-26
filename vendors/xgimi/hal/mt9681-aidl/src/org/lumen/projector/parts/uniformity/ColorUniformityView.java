@@ -82,14 +82,14 @@ final class ColorUniformityView extends View {
     private void drawPanel(Canvas c) {
         float s = getWidth() / 1920f, w = 744f * s, h = 282f * s, x = (getWidth() - w) / 2f;
         float y = ColorUniformity.panelOnTop(editor.mode, editor.col, editor.row) ? 40f * s : getHeight() - h - 40f * s;
-        c.drawRoundRect(new RectF(x, y, x + w, y + h), Theme.Radius.PANEL_X50 * s, Theme.Radius.PANEL_X50 * s, panel);
+        c.drawRoundRect(new RectF(x, y, x + w, y + h), Theme.Radius.PANEL_MT9681 * s, Theme.Radius.PANEL_MT9681 * s, panel);
         float rh = (h - 22f * s) / ROWS;
         int[] rgb = editor.selected();
         String[] label = {getContext().getString(R.string.cu_block_size), getContext().getString(R.string.lumen_m_red), getContext().getString(R.string.lumen_m_green),
                 getContext().getString(R.string.lumen_m_blue), getContext().getString(R.string.cu_reset_current)};
         for (int i = 0; i < ROWS; i++) {
             RectF row = new RectF(x + 11f * s, y + 11f * s + i * rh, x + w - 11f * s, y + 11f * s + (i + 1) * rh);
-            if (state == PANEL && i == panelRow) c.drawRoundRect(row, Theme.Radius.ROW_X50_PANEL * s, Theme.Radius.ROW_X50_PANEL * s,
+            if (state == PANEL && i == panelRow) c.drawRoundRect(row, Theme.Radius.ROW_MT9681_PANEL * s, Theme.Radius.ROW_MT9681_PANEL * s,
                     focus);
             float base = row.centerY() - (text.ascent() + text.descent()) / 2f;
             c.drawText(label[i], row.left + 24f * s, base, text);

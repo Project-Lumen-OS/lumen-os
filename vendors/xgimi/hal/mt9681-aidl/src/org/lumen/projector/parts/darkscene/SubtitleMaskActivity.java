@@ -186,7 +186,7 @@ public final class SubtitleMaskActivity extends ToolActivity {
             handle.setStyle(Paint.Style.STROKE);
             tab.setColor(Theme.Color.SHEET_1X);
             tabOn.setColor(Theme.Color.LUMEN_BLUE);
-            text.setColor(Theme.Color.WHITE_MUTED_X50_MASK);
+            text.setColor(Theme.Color.WHITE_MUTED_MT9681_MASK);
             Ui.style(c, text, Theme.Text.CAPTION);
             text.setTextAlign(Paint.Align.CENTER);
             textOn.set(text);
@@ -227,7 +227,7 @@ public final class SubtitleMaskActivity extends ToolActivity {
             float x = Math.max(8f, Math.min(r.centerX() - w / 2f, getWidth() - w - 8f));
             float y = Math.max(8f, Math.min(top ? r.bottom + 40f : r.top - h - 40f, getHeight() - h - 8f));
             RectF box = new RectF(x, y, x + w, y + h);
-            c.drawRoundRect(box, Theme.Radius.CHIP_X50_TABS, Theme.Radius.CHIP_X50_TABS, tab);
+            c.drawRoundRect(box, Theme.Radius.CHIP_MT9681_TABS, Theme.Radius.CHIP_MT9681_TABS, tab);
             RectF ra = new RectF(box.left + 12f, box.top + 12f, box.left + 12f + wa, box.top + 68f);
             RectF rb = new RectF(ra.right + 4f, ra.top, ra.right + 4f + wb, ra.bottom);
             c.drawRoundRect(move ? rb : ra, Theme.Radius.CHIP, Theme.Radius.CHIP, tabOn);
@@ -255,7 +255,7 @@ public final class SubtitleMaskActivity extends ToolActivity {
                 ty += 34f;
             }
             RectF start = new RectF(x + w / 2f - 120f, y + h - 86f, x + w / 2f + 120f, y + h - 30f);
-            c.drawRoundRect(start, Theme.Radius.CHIP_X50_INTRO, Theme.Radius.CHIP_X50_INTRO, tabOn);
+            c.drawRoundRect(start, Theme.Radius.CHIP_MT9681_INTRO, Theme.Radius.CHIP_MT9681_INTRO, tabOn);
             c.drawText(getString(R.string.db_mask_start), start.centerX(),
                     start.centerY() - (textOn.ascent() + textOn.descent()) / 2f, textOn);
         }
