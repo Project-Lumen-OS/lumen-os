@@ -4,9 +4,9 @@ package org.lumen.sign
 import java.io.PrintStream
 import java.nio.file.Files
 import java.nio.file.Path
-import org.lumen.imageplan.Json
 import org.lumen.imageplan.packsign.SignOrder
 import org.lumen.imageplan.packsign.SignOrderRow
+import org.lumen.models.Json
 
 /** What a question of a kind may hold, and where the key for it may lie below the folder of all keys: a pair of names, of which `*` is any folder or key. So no question gets a signature of a package with the key of an update, nor the other way round. */
 private enum class Allowed(val kind: QuestionKind, files: String, vararg val keys: String) {
