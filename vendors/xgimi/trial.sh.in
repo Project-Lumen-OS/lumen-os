@@ -6,6 +6,7 @@
 #   adb -s IP:5555 push trial.sh /data/local/tmp/trial.sh
 #   adb -s IP:5555 shell sh /data/local/tmp/trial.sh          (start the trial install)
 #   adb -s IP:5555 shell sh /data/local/tmp/trial.sh again    (the same trial once more, nothing new copied)
+#   adb -s IP:5555 shell sh /data/local/tmp/trial.sh keep     (this image in the trial that is installed: its apps and settings stay)
 #   adb -s IP:5555 shell sh /data/local/tmp/trial.sh wipe     (remove the trial completely)
 # The stock system is never changed: the trial lives in /data/gsi and /metadata/gsi and starts once,
 # any reboot or power cut returns to stock. The root part runs through the stock debugserver service.
@@ -130,6 +131,35 @@ root_wipe() {
     log DONE
 }
 
+# the system of the installed trial replaced in place, its userdata (apps and settings) kept. On a fault nothing is wiped
+trial_userdata() {
+    h=/data/gsi/dsu/userdata_gsi.img
+    [ -f "$h" ] || return 0
+    while IFS= read -r p; do
+        case "$p" in '' | .* | *[!A-Za-z0-9._-]*) continue ;; esac
+        ls -lnL "/data/gsi/dsu/$p" 2>/dev/null
+    done <"$h" | awk '{ s += $5; n++ } END { if (n) printf "%.0f\n", s }'
+}
+
+root_keep() {
+    root_begin keep
+    why=$(image_ok) || fail "$why"
+    [ "$(getprop ro.boot.verifiedbootstate)" = orange ] || fail "the boot loader is $(getprop ro.boot.verifiedbootstate)"
+    gsi_tool status 2>/dev/null | grep -qx installed || fail "no trial to replace"
+    gsi_tool create-partition 2>&1 | grep -q 'Partition size must be greater than zero' || fail "this gsi_tool replaces no system"
+    u=$(trial_userdata)
+    log "userdata before: ${u:-none}"
+    [ -n "$u" ] || fail "the trial has no userdata"
+    gsi_tool create-partition --partition-name system --size "$SIZE" < "$IMG" >> "$L" 2>&1 || fail "create-partition, see the lines above"
+    w=$(trial_userdata)
+    log "userdata after: ${w:-none}"
+    [ "$u" = "$w" ] || fail "the userdata is another one now"
+    gsi_tool enable --single-boot >> "$L" 2>&1 || fail "enable, see the lines above"
+    [ -e /metadata/gsi/dsu/one_shot_boot ] || fail "not armed"
+    gsi_tool status >> "$L" 2>&1
+    log DONE
+}
+
 kick() {
     setprop vendor.xgimi.system.debugserver 0
     sleep 1
@@ -174,7 +204,7 @@ start() {
             *trial.sh*) refuse "trial.sh is still running as root. Wait, then read: adb shell cat $L" ;;
         esac
     fi
-    if [ "$1" = install ]; then
+    if [ "$1" = install ] || [ "$1" = keep ]; then
         say "checking system_dsu.img (about 10 seconds)"
         why=$(image_ok) || refuse "$why"
     fi
@@ -193,9 +223,11 @@ start() {
 case "$1" in
     '' | install) start install ;;
     again) start again ;;
+    keep) start keep ;;
     wipe) start wipe ;;
     root-install) root_install ;;
     root-again) root_again ;;
+    root-keep) root_keep ;;
     root-wipe) root_wipe ;;
-    *) refuse "unknown word '$1'. Use no word, again or wipe." ;;
+    *) refuse "unknown word '$1'. Use no word, again, keep or wipe." ;;
 esac

@@ -155,5 +155,77 @@ class Kit(unittest.TestCase):
         self.assertIn("receipt: no summary.tsv beside the image", said)
 
 
+class Keep(unittest.TestCase):
+    """The step keep of vendors/xgimi/trial.sh.in on a made-up projector: another image into the installed Live, whose apps and settings stay."""
+    TOOLS = {"id": "echo 0", "getprop": """case $1 in ro.boot.xgimi.modelname) echo G0111 ;; ro.boot.verifiedbootstate) echo orange ;; esac""",
+             "gsi_tool": """echo "$*" >> "$T/calls"
+case "$*" in
+  status) echo normal; [ ! -e "$T/dsu/userdata_gsi.img" ] || echo installed ;;
+  create-partition) echo "Partition size must be greater than zero" >&2; exit 1 ;;
+  create-partition*) cat > "$T/dsu/system_gsi"; [ ! -e "$T/hurts" ] || echo more >> "$T/dsu/userdata_gsi.0001" ;;
+  enable*) : > "$T/armed/one_shot_boot" ;;
+esac"""}
+
+    def setUp(self):
+        t = tempfile.TemporaryDirectory()
+        self.addCleanup(t.cleanup)
+        self.t = t.name
+        for d in ("bin", "dsu", "armed"):
+            os.mkdir(os.path.join(self.t, d))
+        for name, text in self.TOOLS.items():
+            self.put("bin/" + name, "#!/bin/sh\n" + text + "\n")
+            os.chmod(os.path.join(self.t, "bin", name), 0o755)
+        image = b"another system" * 1000
+        with open(os.path.join(self.t, "system_dsu.img"), "wb") as f:
+            f.write(image)
+        with open(os.path.join(G, "vendors/xgimi/trial.sh.in")) as f:
+            script = f.read()
+        for word, value in {"SIZE": len(image), "SIZE_KIB": 14, "SHA256": hashlib.sha256(image).hexdigest(), "MODEL": "G0111"}.items():
+            script = script.replace("@%s@" % word, str(value))
+        self.put("trial.sh", script.replace("/data/gsi/dsu", self.t + "/dsu").replace("/metadata/gsi/dsu", self.t + "/armed"))
+        self.image = image
+
+    def put(self, name, text):
+        with open(os.path.join(self.t, name), "w") as f:
+            f.write(text)
+
+    def installed(self):
+        self.put("dsu/userdata_gsi.img", "userdata_gsi.0000\nuserdata_gsi.0001\n")
+        self.put("dsu/userdata_gsi.0000", "apps")
+        self.put("dsu/userdata_gsi.0001", "settings")
+
+    def keep(self):
+        """(the last line of the log, what gsi_tool was told to do)"""
+        rc, _ = sh({"PATH": os.path.join(self.t, "bin") + os.pathsep + os.environ["PATH"], "T": self.t, "TRIAL_DIR": self.t}, "sh", os.path.join(self.t, "trial.sh"), "root-keep")
+        with open(os.path.join(self.t, "trial.log")) as f:
+            last = f.read().splitlines()[-1]
+        self.assertEqual(rc == 0, last == "DONE", last)
+        with open(os.path.join(self.t, "calls")) as f:
+            return last, [c for c in f.read().splitlines() if c not in ("status", "create-partition")]
+
+    def test_the_system_is_another_one_and_the_rest_stays(self):
+        self.installed()
+        self.assertEqual(self.keep(), ("DONE", ["create-partition --partition-name system --size %d" % len(self.image), "enable --single-boot"]))
+        with open(os.path.join(self.t, "dsu/system_gsi"), "rb") as f:
+            self.assertEqual(f.read(), self.image)
+
+    def test_without_an_installed_live_nothing_is_done(self):
+        self.assertEqual(self.keep(), ("FAIL: no trial to replace", []))
+
+    def test_a_live_whose_data_has_changed_is_not_started(self):
+        self.installed()
+        self.put("hurts", "")
+        last, calls = self.keep()
+        self.assertEqual(last, "FAIL: the userdata is another one now")
+        self.assertEqual(len(calls), 1, calls)
+
+    def test_a_damaged_image_is_not_written(self):
+        self.installed()
+        self.put("system_dsu.img", "x" * len(self.image))
+        last, calls = self.keep()
+        self.assertIn("sha256 is", last)
+        self.assertEqual(calls, [])
+
+
 if __name__ == "__main__":
     unittest.main()
