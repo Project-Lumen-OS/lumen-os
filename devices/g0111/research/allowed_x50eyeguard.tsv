@@ -2,22 +2,22 @@
 # org.lumen.x50.eyeguard) may send on the X50 (G0111, X50 Ultra, mt9681, stock v1.2.64). Every row is a constant of
 # vendors/xgimi/apps/eyeguard/src/org/lumen/x50/eyeguard/GmpfCall.java and every constant a row: the rules of the packages
 # (hal_calls of the model, ./gradlew :image-plan:appRules).
-# 2026-11-07 boot handshake (B1): every vendor
+# The boot handshake: every vendor
 # human-detection path waits for SystemManager 32 setBootAnimState(2), so the app sends the stock handshake (32 with 1
 # and 2, 36 with 1, PowerManager 2 with 0 and 1, each value a constant of one Gmpf method). These are per-boot runtime
 # signals, the same the stock system sends on every boot.
-# 2026-11-08 rule: the app never changes the user's eye-protection settings. The vendor stores them outside
+# The app never changes the user's eye-protection settings. The vendor stores them outside
 # /data, in its Env store (xgimicri partition), shared by the stock system, a DSU trial and Lumen
 # (libxgimi disassembly): 61 setHumanDetectOnOff and 101 setHumanDetectOnOffEx write
 # HumanDetect_OnOff (the stock switch "smart eye protection"), 126 setHumanDetectMode writes hd_cutout_mask_mod (the
 # follow / safe mode). 66 setHumanDetectScreenOnOff is not stored but drives the vendor's own eye-protection cover (light
-# flag 0x400, events 503 / 603), so it is gone too, with its getter 67. The blank is the app's own black full-screen
-# window (Cover). Only getters of the settings remain: 127 mode, 62 switch. The tests of the
+# flag 0x400, events 503 / 603). The blank is the app's own black full-screen
+# window (Cover). Only getters of the settings are here: 127 mode, 62 switch. The tests of the
 # whole app (./gradlew :eyeguard:check) look at every call that their vendor gets: never 61, 66, 101 or 126.
 # service	code	method	signature	reason
 -	0x00FFFFFF	getInterfaceVersion	int()	meta: version guard before the first call (must be 1)
 -	0x00FFFFFE	getInterfaceHash	String()	meta: hash guard (must be 715affd032170b4d256c28c9bbc3c6cbaf5de492)
-DisplayManager	127	getHumanDetectMode	int()	read only: the eye-protection mode (0 eye follow, 1 full screen), the user's choice; with the drawer down, 1 needs nothing and anything else covers the picture (Enforce.mode); stock wrapper GmDisplayManager.getHumanDetectMode (X50 SystemUI EyeProtect30Core, newsettings MoreViewModel); X50_HARDWARE_SAFETY.md section 4 "127 allow"
+DisplayManager	127	getHumanDetectMode	int()	read only: the eye-protection mode (0 eye follow, 1 full screen), the user's choice; with the drawer down, 1 needs nothing and anything else covers the picture (Enforce.mode); stock wrapper GmDisplayManager.getHumanDetectMode (X50 SystemUI EyeProtect30Core, newsettings MoreViewModel)
 DisplayManager	62	getHumanDetectOnOff	boolean()	read only: the user's eye-protection switch (stock settings toggle "smart eye protection" = 61 + persist.sys.humandetect.enable); libxgimi HumDet_MixedRuntime::getHumanDetectOnOff is Database::getEnv("HumanDetect_OnOff"); off = not armed, the picture stays covered and the notice asks the user to turn it on (StockSwitch, Armed.withSwitch)
 SystemManager	32	setBootAnimState	void(int)	values 1 and 2 only (Gmpf.bootAnimRunning / bootAnimStopped): stock libbootanimation BootAnimation constructor (1) and end of threadLoop (2); HumDet, AK, AF wait for 2
 SystemManager	33	getBootAnimState	int()	read back after the handshake and every 60 s, an unreadable read again 3 s later (5 reads in a row at most): 2 = what the vendor detector waits for (Armed.java)

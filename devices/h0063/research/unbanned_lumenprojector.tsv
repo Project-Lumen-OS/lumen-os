@@ -6,7 +6,7 @@
 # ONLY (decision 2026-11-10: the X50 menu gets the light source level, the zoom and lens shift screen and the whole
 # keystone reset with exact stock parity, ambient light getter and laser current tables stay out). Read by
 # the rules of the packages (./gradlew :image-plan:appRules) for the app that hal_unbanned of the model names. Each row: the app, the BANNED row (service, code, method) and its argument
-# range (args, org.lumen.hal.ArgSpec), which must equal the Call in Gmpf.java and the allow-list row, the shared
+# range (args, org.lumen.hal.ArgSpec), which must equal the call in GmpfCall.java and the allow-list row, the shared
 # transport enforces it on the device. Nothing else of banned.tsv changes: for every other app and device these rows
 # stay BANNED.
 # app	service	code	method	args	reason
