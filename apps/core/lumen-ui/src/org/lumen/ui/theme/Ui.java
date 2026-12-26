@@ -52,9 +52,9 @@ public final class Ui {
         return px(c, dp * DESIGN_PX_PER_BOX_DP);
     }
 
-    /** Inter at a text role: the face of {@link Inter#of} for the role's weight and optical size. */
+    /** Inter at a text role: the face of {@link Inter#of} for the role's weight and size. */
     public static Typeface font(Context c, TextStyle s) {
-        return Inter.of(c, s.weight, s.opticalSize());
+        return Inter.of(c, s.weight, s.size);
     }
 
     /** A text role's size in real px (a paint, a measure, a text fitted to a box). */
