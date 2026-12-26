@@ -140,15 +140,8 @@ def main(argv):
     base = tempfile.mkdtemp(prefix="blobs_reader_mut.")
     try:
         clean = os.path.join(base, "clean")
-        files = subprocess.run(["git", "ls-files", "-co", "--exclude-standard"], cwd=G, stdout=subprocess.PIPE,
-                               text=True, check=True).stdout.split("\n")
-        for rel in files:
-            src = os.path.join(G, rel)
-            if not rel or not os.path.isfile(src) or os.path.islink(src):
-                continue
-            dst = os.path.join(clean, rel)
-            os.makedirs(os.path.dirname(dst), exist_ok=True)
-            shutil.copy2(src, dst)
+        # the sources as they lie here, also in the copy without Git that ./gradlew suite-devices-blobs-reader-mutate makes
+        shutil.copytree(G, clean, ignore=shutil.ignore_patterns(".git", ".gradle", "build", "third_party", "__pycache__"))
         killer, out = run_tests(clean)
         if killer:
             print(out[-3000:])
