@@ -38,13 +38,15 @@ public final class UsbVolumes {
                 if (dir != null) {
                     try {
                         bytes = new StatFs(dir.getPath()).getTotalBytes();
-                    } catch (RuntimeException ignored) {
+                    } catch (RuntimeException e) {
+                        // pulled out meanwhile: shown without its size
                     }
                 }
                 String n = v.getDescription(c);
                 out.add(new Drive(n == null ? "" : n, dir == null ? "" : dir.getAbsolutePath(), bytes));
             }
-        } catch (RuntimeException ignored) {
+        } catch (RuntimeException e) {
+            // no storage service yet: no drives, asked again at the next change
         }
         return out;
     }

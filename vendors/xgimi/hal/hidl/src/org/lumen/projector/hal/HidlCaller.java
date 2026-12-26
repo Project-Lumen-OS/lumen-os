@@ -123,7 +123,9 @@ abstract class HidlCaller {
                 throw new ReplyException("reply of " + code + ": " + e);
             }
         } finally {
-            try { r.release(); } catch (RuntimeException ignored) { }
+            try { r.release(); } catch (RuntimeException e) {
+                // given back already
+            }
         }
     }
 

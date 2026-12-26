@@ -17,6 +17,7 @@ import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
 import android.view.WindowInsets;
+import android.view.WindowInsetsController;
 import android.widget.FrameLayout;
 
 import org.lumen.home.data.Card;
@@ -369,10 +370,8 @@ public class HomeActivity extends Activity {
 
     /** Full screen: no system bars over Home. */
     private void hideSystemBars() {
-        try {
-            getWindow().getInsetsController().hide(WindowInsets.Type.systemBars());
-        } catch (Throwable ignored) {
-        }
+        WindowInsetsController bars = getWindow().getInsetsController();
+        if (bars != null) bars.hide(WindowInsets.Type.systemBars());
     }
 
     // ------------------------------------------------------------------ showing data

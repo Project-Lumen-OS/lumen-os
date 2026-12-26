@@ -489,7 +489,7 @@ public final class SpeakerMode extends Panel {
         Ui.main().removeCallbacks(applyLight);
         Ui.main().removeCallbacks(hidePeek);
         if (receivers) {
-            try { app.unregisterReceiver(bt); } catch (Throwable ignored) { }
+            app.unregisterReceiver(bt);
             receivers = false;
         }
         if (ambient != null) { ambient.stop(); AmbientLight.holdLevel(app, false); }

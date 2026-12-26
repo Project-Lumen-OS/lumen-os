@@ -187,14 +187,8 @@ public final class HdmiPorts {
             Log.w(TAG, "input callback: " + t);
         }
         return () -> {
-            try {
-                c.getContentResolver().unregisterContentObserver(obs);
-            } catch (Throwable ignored) {
-            }
-            try {
-                if (tim != null) tim.unregisterCallback(cb);
-            } catch (Throwable ignored) {
-            }
+            c.getContentResolver().unregisterContentObserver(obs);
+            if (tim != null) tim.unregisterCallback(cb);
         };
     }
 

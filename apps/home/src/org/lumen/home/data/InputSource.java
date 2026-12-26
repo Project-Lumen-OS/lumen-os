@@ -17,7 +17,6 @@ import org.lumen.home.R;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -128,7 +127,8 @@ public final class InputSource {
             CharSequence l = ii.loadCustomLabel(c);
             if (l == null || l.length() == 0) l = ii.loadLabel(c);
             if (l != null && l.length() > 0) return l.toString();
-        } catch (Throwable ignored) {
+        } catch (Throwable e) {
+            // its app is gone or does not answer: the number of the port is its name
         }
         int p = port(ii);
         return p > 0 ? "HDMI " + p : ii.getId();
@@ -139,7 +139,8 @@ public final class InputSource {
         if (m.find()) {
             try {
                 return Integer.parseInt(m.group(1));
-            } catch (NumberFormatException ignored) {
+            } catch (NumberFormatException e) {
+                // no number of ours: the device tells its port
             }
         }
         HdmiDeviceInfo d = ii.getHdmiDeviceInfo();

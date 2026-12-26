@@ -52,7 +52,8 @@ final class AppArt {
             // the activity's banner, else the app's (PackageManager.getActivityBanner), from the xhdpi source at least
             banner = atLeastXhdpi(pm, ai.applicationInfo, ai.getBannerResource());
             if (banner == null) banner = ai.loadBanner(pm);
-        } catch (Throwable ignored) {
+        } catch (Throwable e) {
+            // a picture that the app does not have or that cannot be drawn: the tile is made of its icon
         }
         Bitmap b = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888);
         Canvas cv = new Canvas(b);

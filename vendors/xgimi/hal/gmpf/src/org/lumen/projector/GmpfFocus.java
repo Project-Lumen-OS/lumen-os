@@ -246,7 +246,7 @@ final class GmpfFocus {
             Ui.toast(hc.appContext(), R.string.toast_failed);
         } finally {
             kstInFlight.set(false);
-            try { SetupEvents.kst(hc.appContext()); } catch (Throwable ignored) { }
+            SetupEvents.kst(hc.appContext());
         }
     }
 
@@ -290,7 +290,7 @@ final class GmpfFocus {
             Ui.toast(hc.appContext(), R.string.toast_failed);
         } finally {
             kstInFlight.set(false);
-            try { SetupEvents.kst(hc.appContext()); } catch (Throwable ignored) { }
+            SetupEvents.kst(hc.appContext());
         }
     }
 }

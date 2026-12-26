@@ -140,7 +140,8 @@ public class FilesActivity extends Activity {
         super.onStop();
         try {
             unregisterReceiver(mMedia);
-        } catch (IllegalArgumentException ignored) {
+        } catch (IllegalArgumentException e) {
+            // not registered: the start of the page ended early
         }
         mFade.stop();
         mNetwork.stop();

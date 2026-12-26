@@ -3,6 +3,7 @@ package org.lumen.home.data;
 
 import android.content.Context;
 import android.content.pm.PackageInfo;
+import android.content.pm.PackageManager;
 import android.os.SystemClock;
 import android.util.AtomicFile;
 import android.util.Log;
@@ -35,7 +36,8 @@ public final class SnapshotFile {
         try {
             PackageInfo pi = mApp.getPackageManager().getPackageInfo(mApp.getPackageName(), 0);
             stamp = pi.lastUpdateTime ^ (pi.getLongVersionCode() << 40);
-        } catch (Throwable ignored) {
+        } catch (PackageManager.NameNotFoundException e) {
+            // Home itself is always installed
         }
         mStamp = stamp;
     }

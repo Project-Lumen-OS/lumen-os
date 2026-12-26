@@ -155,7 +155,8 @@ final class GalleryRefresh {
         if (a.track == null) return;
         try {
             if (http.get(a.track, Unsplash.headers(cfg.key)).ok()) tracked++;
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            // a count that is lost
         }
     }
 }

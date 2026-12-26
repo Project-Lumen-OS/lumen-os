@@ -294,7 +294,8 @@ public class NetFilesProvider extends ContentProvider {
             if (c != null && f != null && !c.isClosed()) {
                 try {
                     c.closeFile(f);
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    // a server that is gone has closed the file
                 }
             }
             drop();

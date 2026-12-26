@@ -48,11 +48,8 @@ public final class WatchdogJob extends JobService {
     }
 
     static void cancel(Context c) {
-        try {
-            JobScheduler js = c.getSystemService(JobScheduler.class);
-            if (js != null) js.cancel(JOB_ID);
-        } catch (Throwable ignored) {
-        }
+        JobScheduler js = c.getSystemService(JobScheduler.class);
+        if (js != null) js.cancel(JOB_ID);
     }
 
     @Override

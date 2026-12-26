@@ -44,7 +44,8 @@ public final class AndroidDevice implements Device {
                 try (InputStream in = p.getInputStream()) {
                     byte[] b = new byte[8192];
                     for (int k; (k = in.read(b)) > 0; ) synchronized (o) { if (o.size() < (1 << 20)) o.write(b, 0, k); }
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    // the program ended: what it said until then counts
                 }
             });
             t.start();
@@ -260,12 +261,15 @@ public final class AndroidDevice implements Device {
     @Override public synchronized void log(String line) {
         try (FileOutputStream o = new FileOutputStream(logFile, true)) {
             o.write((line + "\n").getBytes(StandardCharsets.UTF_8));
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            // the log is for the reader only: the installation goes on without it
         }
         logFile.setReadable(true, false);
     }
 
     static void sleep(long ms) {
-        try { Thread.sleep(ms); } catch (InterruptedException ignored) { }
+        try { Thread.sleep(ms); } catch (InterruptedException e) {
+            // nobody interrupts the installation: it has to come to its end
+        }
     }
 }

@@ -193,23 +193,16 @@ public final class IdleOwner {
         return boolDefault("config_dreamsActivatedOnSleepByDefault", 0);
     }
 
-    private static int boolDefault(String name, int fallback) {
-        try {
-            int id = Resources.getSystem().getIdentifier(name, "bool", "android");
-            if (id != 0) return Resources.getSystem().getBoolean(id) ? 1 : 0;
-        } catch (Throwable ignored) {
-        }
-        return fallback;
+    /** What the framework has under {@code name}, {@code fallback} when it knows none. */
+    static int boolDefault(String name, int fallback) {
+        int id = Resources.getSystem().getIdentifier(name, "bool", "android");
+        return id == 0 ? fallback : Resources.getSystem().getBoolean(id) ? 1 : 0;
     }
 
     /** PowerManagerService's default for an unset attentive_timeout (config_attentiveTimeout), else -1. */
     private static long attentiveDefault() {
-        try {
-            int id = Resources.getSystem().getIdentifier("config_attentiveTimeout", "integer", "android");
-            if (id != 0) return Resources.getSystem().getInteger(id);
-        } catch (Throwable ignored) {
-        }
-        return -1;
+        int id = Resources.getSystem().getIdentifier("config_attentiveTimeout", "integer", "android");
+        return id == 0 ? -1 : Resources.getSystem().getInteger(id);
     }
 
     /**
@@ -314,8 +307,7 @@ public final class IdleOwner {
         sDreamStartedAt = SystemClock.uptimeMillis();
         Ui.main().removeCallbacks(sTurnOff);
         long ms = sTurnOffMs;
-        String comps = null;
-        try { comps = Settings.Secure.getString(sApp.getContentResolver(), SCREENSAVER_COMPONENTS); } catch (Throwable ignored) { }
+        String comps = Settings.Secure.getString(sApp.getContentResolver(), SCREENSAVER_COMPONENTS);
         if (isIdle(comps)) {
             Log.i(TAG, "dreaming: blank standby dream (it enters standby itself)");
             return;

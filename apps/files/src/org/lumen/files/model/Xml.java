@@ -7,6 +7,7 @@ import org.w3c.dom.Node;
 import org.w3c.dom.NodeList;
 
 import java.io.ByteArrayInputStream;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
@@ -18,14 +19,12 @@ import javax.xml.parsers.DocumentBuilderFactory;
 public final class Xml {
     private Xml() {}
 
+    /** Answers of strangers in the network: none needs a document type, and one could blow up the memory. Android's parser has no switch for it. */
     public static Document parse(String xml) throws Exception {
+        if (xml.contains("<!DOCTYPE")) throw new IOException("XML with a document type");
         DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();
         f.setNamespaceAware(true);
         f.setExpandEntityReferences(false);
-        try {
-            f.setFeature("http://apache.org/xml/features/disallow-doctype-decl", true);
-        } catch (Exception ignored) {
-        }
         DocumentBuilder b = f.newDocumentBuilder();
         return b.parse(new ByteArrayInputStream(xml.trim().getBytes(StandardCharsets.UTF_8)));
     }

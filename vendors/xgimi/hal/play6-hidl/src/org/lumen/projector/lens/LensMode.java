@@ -37,6 +37,7 @@ import org.lumen.ui.theme.Theme.Elevation;
 import org.lumen.ui.theme.Theme.Motion;
 import org.lumen.ui.theme.Theme.Space;
 
+import java.io.IOException;
 import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 import org.lumen.ui.theme.Theme.Text;
@@ -423,7 +424,7 @@ public final class LensMode extends Panel {
         } catch (Throwable t) {
             Log.w(TAG, it.video + ": " + t);
         } finally {
-            if (r != null) try { r.release(); } catch (Throwable ignored) { }
+            if (r != null) try { r.release(); } catch (IOException | RuntimeException e) { Log.w(TAG, it.video + " given back: " + e); }
             if (src != null) src.close();
         }
         if (it.audio != null && it.audio.equals(haveAudio)) {
@@ -446,7 +447,7 @@ public final class LensMode extends Panel {
             Log.w(TAG, "item " + i + " (" + it + ") could not be read");
         } else {
             index = i;
-            try { prefs(app).edit().putInt(K_ITEM + lens, i).apply(); } catch (Throwable ignored) { }
+            prefs(app).edit().putInt(K_ITEM + lens, i).apply();
             Log.i(TAG, "lens " + lens + " item " + (i + 1) + "/" + items.size() + ": " + it
                     + (p.still != null ? " (still)" : " (video)"));
             if (p.still != null) stage.show(p.still);

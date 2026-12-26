@@ -99,7 +99,9 @@ public abstract class SetupBridge extends ContentProvider {
                     PackageInfo pi = app.getPackageManager().getPackageInfo(app.getPackageName(), 0);
                     b.putString("projectorVersion", pi.versionName);
                     b.putLong("projectorVersionCode", pi.getLongVersionCode());
-                } catch (Throwable ignored) { }
+                } catch (PackageManager.NameNotFoundException e) {
+                    // this app is always installed
+                }
                 return b;
             }
             case "set_device_name":

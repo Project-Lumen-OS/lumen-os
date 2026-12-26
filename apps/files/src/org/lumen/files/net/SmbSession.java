@@ -144,13 +144,15 @@ final class SmbSession {
         } catch (UnknownHostException | ConnectException | NoRouteToHostException | SocketTimeoutException e) {
             try {
                 s.close();
-            } catch (IOException ignored) {
+            } catch (IOException e) {
+                // never connected
             }
             throw new SmbException("server not reachable: " + e, SmbException.UNREACHABLE, e);
         } catch (IOException | IllegalArgumentException e) {
             try {
                 s.close();
-            } catch (IOException ignored) {
+            } catch (IOException e) {
+                // never connected
             }
             throw new SmbException("connect: " + e, SmbException.UNREACHABLE, e);
         }
@@ -167,7 +169,8 @@ final class SmbSession {
         try {
             mSock.setSoTimeout(2000);
             send(LOGOFF, 0, b, 1);
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            // a server that is gone has forgotten the session
         }
     }
 
@@ -177,7 +180,8 @@ final class SmbSession {
         if (s != null) {
             try {
                 s.close();
-            } catch (IOException ignored) {
+            } catch (IOException e) {
+                // closed already
             }
         }
     }

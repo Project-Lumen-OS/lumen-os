@@ -14,7 +14,6 @@ import org.lumen.home.data.Card;
 
 import java.io.File;
 import java.io.FileOutputStream;
-import java.io.InputStream;
 import java.net.URLEncoder;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
@@ -187,7 +186,8 @@ public final class TmdbArt {
             if (date.length() >= 4) {
                 try {
                     year = Integer.parseInt(date.substring(0, 4));
-                } catch (NumberFormatException ignored) {
+                } catch (NumberFormatException e) {
+                    // no year: the search goes without it
                 }
             }
             String bd = o.isNull("backdrop_path") ? "" : o.optString("backdrop_path", "");

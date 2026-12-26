@@ -98,7 +98,8 @@ final class Dacp {
         if (watch != null) {
             try {
                 nsd.unregisterServiceInfoCallback(watch);
-            } catch (Throwable ignored) {
+            } catch (IllegalArgumentException e) {
+                // it has ended by itself
             }
             watch = null;
         }

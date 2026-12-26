@@ -267,7 +267,8 @@ public class PhotoActivity extends Activity {
                         ExifInterface.ORIENTATION_NORMAL);
                 rot = or == ExifInterface.ORIENTATION_ROTATE_90 ? 90 : or == ExifInterface.ORIENTATION_ROTATE_180 ? 180
                         : or == ExifInterface.ORIENTATION_ROTATE_270 ? 270 : 0;
-            } catch (Throwable ignored) {
+            } catch (IOException | RuntimeException e) {
+                // no EXIF or a broken one: shown as it is
             }
             int sw = rot % 180 == 0 ? o.outWidth : o.outHeight;
             int sh = rot % 180 == 0 ? o.outHeight : o.outWidth;

@@ -155,7 +155,7 @@ public final class SetupBridgeProvider extends SetupBridge {
                 }
             });
             if (waitFirst && sCurtainFit == null) {
-                try { l.await(CURTAIN_FIRST_WAIT_MS, TimeUnit.MILLISECONDS); } catch (InterruptedException ignored) { }
+                try { l.await(CURTAIN_FIRST_WAIT_MS, TimeUnit.MILLISECONDS); } catch (InterruptedException e) { Thread.currentThread().interrupt(); }
             }
         }
         return sCurtainFit;

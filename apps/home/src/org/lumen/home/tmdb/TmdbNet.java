@@ -165,7 +165,8 @@ public final class TmdbNet {
             try {
                 if (s != null) s.close();
                 else raw.close();
-            } catch (IOException ignored) {
+            } catch (IOException e) {
+                // the answer is read, or its own error is on the way
             }
         }
     }
@@ -190,7 +191,8 @@ public final class TmdbNet {
             if (name.equals("content-length")) {
                 try {
                     len = Long.parseLong(v);
-                } catch (NumberFormatException ignored) {
+                } catch (NumberFormatException e) {
+                    // no length: read to the end of the connection
                 }
             } else if (name.equals("transfer-encoding")) {
                 chunked = v.toLowerCase(Locale.ROOT).contains("chunked");

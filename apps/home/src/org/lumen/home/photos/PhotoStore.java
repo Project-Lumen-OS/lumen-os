@@ -46,7 +46,8 @@ final class PhotoStore {
             try {
                 File f = new File(dir, PhotoIndex.FILE);
                 if (f.isFile()) text = new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8);
-            } catch (IOException ignored) {
+            } catch (IOException e) {
+                // the list begins anew; the photos come again with the next refresh
             }
             entries = PhotoIndex.parse(text);
         }

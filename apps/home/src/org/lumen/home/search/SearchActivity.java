@@ -610,7 +610,8 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
             try {
                 label = pm.getApplicationLabel(pm.getApplicationInfo(pkg, 0)).toString();
                 icon = pm.getApplicationIcon(pkg);
-            } catch (Throwable ignored) {
+            } catch (PackageManager.NameNotFoundException e) {
+                // gone meanwhile: its package name stays, without an icon
             }
             WatchApps.Row r = table.of(pkg);
             if (r != null) label = r.name;

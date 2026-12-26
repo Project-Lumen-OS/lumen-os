@@ -3,9 +3,6 @@ package org.lumen.voice;
 
 import android.media.AudioAttributes;
 
-import java.nio.ByteBuffer;
-import java.nio.ByteOrder;
-
 /**
  * The assistant's two short sounds: a soft rising pair of bell-like notes
  * when it starts listening and a falling pair when it understood. Synthesised once (sine partials, a quick attack,
@@ -14,19 +11,17 @@ import java.nio.ByteOrder;
 final class Chime {
     static final int START = 0, DONE = 1;
     private static final int RATE = 44_100;
-    private static final byte[][] SOUNDS = new byte[2][];
+    private static final short[][] SOUNDS = new short[2][];
     private static final OneTrack TRACK = new OneTrack("LumenChime", AudioAttributes.USAGE_ASSISTANCE_SONIFICATION, AudioAttributes.CONTENT_TYPE_SONIFICATION, RATE);
 
     private Chime() {}
 
-    private static byte[] make(float f1, float f2) {
+    private static short[] make(float f1, float f2) {
         int noteLen = (int) (RATE * 0.16f), gap = (int) (RATE * 0.075f);
         short[] out = new short[gap + noteLen * 2];
         add(out, 0, f1, noteLen);
         add(out, gap, f2, noteLen + noteLen / 2 > out.length - gap ? out.length - gap : noteLen + noteLen / 2);
-        ByteBuffer pcm = ByteBuffer.allocate(out.length * 2).order(ByteOrder.LITTLE_ENDIAN);
-        pcm.asShortBuffer().put(out);
-        return pcm.array();
+        return out;
     }
 
     private static void add(short[] out, int at, float f, int len) {

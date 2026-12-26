@@ -179,12 +179,8 @@ public final class LampStandby {
     // ================================================================== deadline
     /** The deadline for the power source right now, in minutes. */
     private static int limitMin() {
-        int adapter = ADAPTER_MAX_MIN;
-        try {
-            int p = SystemProperties.getInt(PROP_MAX_MIN, ADAPTER_MAX_MIN);
-            if (p >= 1) adapter = p;
-        } catch (Throwable ignored) {
-        }
+        int p = SystemProperties.getInt(PROP_MAX_MIN, ADAPTER_MAX_MIN);
+        int adapter = p >= 1 ? p : ADAPTER_MAX_MIN;
         Battery.State s = Battery.current();
         boolean onAdapter = s != null && Boolean.TRUE.equals(s.adapter);
         return onAdapter ? adapter : Math.min(BATTERY_MAX_MIN, adapter);

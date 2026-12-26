@@ -6,6 +6,7 @@ import android.app.SearchableInfo;
 import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
+import android.content.pm.PackageManager;
 import android.database.Cursor;
 import android.net.Uri;
 import android.os.SystemClock;
@@ -84,7 +85,8 @@ public final class SuggestProviders {
         String label = pkg;
         try {
             label = c.getPackageManager().getApplicationLabel(c.getPackageManager().getApplicationInfo(pkg, 0)).toString();
-        } catch (Throwable ignored) {
+        } catch (PackageManager.NameNotFoundException e) {
+            // gone meanwhile: its package name stays
         }
         try (Cursor cu = sm.getSuggestions(si, q, LIMIT)) {
             if (cu == null) return out;

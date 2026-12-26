@@ -92,7 +92,8 @@ public final class FirstFrame {
         mDrawn = true;
         try {
             mActivity.reportFullyDrawn();
-        } catch (Throwable ignored) {
+        } catch (RuntimeException e) {
+            // only a mark for the measurements of the system
         }
     }
 

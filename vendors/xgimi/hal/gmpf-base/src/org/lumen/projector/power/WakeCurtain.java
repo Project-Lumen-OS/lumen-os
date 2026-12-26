@@ -263,7 +263,7 @@ public final class WakeCurtain {
                             | WindowManager.LayoutParams.FLAG_HARDWARE_ACCELERATED);
             lp.gravity = Gravity.TOP | Gravity.START;
             lp.windowAnimations = 0;
-            try { lp.setFitInsetsTypes(0); } catch (Throwable ignored) { }
+            lp.setFitInsetsTypes(0);
             lp.layoutInDisplayCutoutMode = WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_ALWAYS;
             lp.setTitle("LumenCurtain");
             if (!OverlayHost.get(app).addStatic(v, lp)) return false;

@@ -108,7 +108,7 @@ public final class AmbientView extends FrameLayout {
 
     private void stopVisualizer() {
         if (visualizer == null) return;
-        try { visualizer.setEnabled(false); visualizer.release(); } catch (Throwable ignored) { }
+        visualizer.release();                                    // stops it too, in every state
         visualizer = null;
         level = -1f;
         Log.i(TAG, "visualizer off");

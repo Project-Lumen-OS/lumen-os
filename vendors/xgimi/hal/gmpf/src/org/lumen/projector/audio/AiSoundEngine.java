@@ -501,12 +501,8 @@ public final class AiSoundEngine {
     }
 
     private static SoundEffect persisted(Context app) {
-        try {
-            SoundEffect s = SoundEffect.fromWire(prefs(app).getInt(KEY_LAST, -1));
-            if (s == SoundEffect.MOVIE || s == SoundEffect.MUSIC
-                    || s == SoundEffect.SPORTS || s == SoundEffect.KARAOKE) return s;
-        } catch (Throwable ignored) { }
-        return null;
+        SoundEffect s = SoundEffect.fromWire(prefs(app).getInt(KEY_LAST, -1));
+        return s == SoundEffect.MOVIE || s == SoundEffect.MUSIC || s == SoundEffect.SPORTS || s == SoundEffect.KARAOKE ? s : null;
     }
 
     private static SharedPreferences prefs(Context app) {

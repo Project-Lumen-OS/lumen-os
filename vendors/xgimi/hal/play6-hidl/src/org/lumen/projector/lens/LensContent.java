@@ -308,7 +308,9 @@ final class LensContent {
         public void close() {
             if (closed) return;
             closed = true;
-            try { afd.close(); } catch (Throwable ignored) { }
+            try { afd.close(); } catch (IOException e) {
+                // only read from
+            }
         }
     }
 }

@@ -220,7 +220,7 @@ public final class AirPlayService extends Service {
         main.removeCallbacks(nameChanged);
         mirroringPause.hold(false);   // before the thread of the server quits
         if (nameObserver != null) {
-            try { getContentResolver().unregisterContentObserver(nameObserver); } catch (Throwable ignored) { }
+            getContentResolver().unregisterContentObserver(nameObserver);
             nameObserver = null;
         }
         shutdownServer();

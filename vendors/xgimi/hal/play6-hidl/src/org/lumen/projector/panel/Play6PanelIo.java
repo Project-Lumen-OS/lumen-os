@@ -69,9 +69,7 @@ public final class Play6PanelIo {
 
             /** A 130 parsed on this projector (any process), as before the fold. */
             @Override public void supported() {
-                try {
-                    app.getSharedPreferences("lumen_rotate_lens", Context.MODE_PRIVATE).edit().putBoolean("ok", true).apply();
-                } catch (Throwable ignored) { }
+                app.getSharedPreferences("lumen_rotate_lens", Context.MODE_PRIVATE).edit().putBoolean("ok", true).apply();
             }
 
             @Override public boolean badReply(Throwable t) { return t instanceof ReplyException || t instanceof AbsentException; }

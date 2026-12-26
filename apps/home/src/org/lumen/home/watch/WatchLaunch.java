@@ -65,7 +65,8 @@ public final class WatchLaunch {
                     try {
                         ApplicationInfo ai = pm.getApplicationInfo(p, 0);
                         if (ai.enabled) return p;
-                    } catch (Throwable ignored) {
+                    } catch (PackageManager.NameNotFoundException e) {
+                        // not installed: the next one
                     }
                 }
                 return null;

@@ -146,7 +146,8 @@ public final class Transfer {
     static void wipe(Fs fs, String path) {
         try {
             removeAll(fs, path);
-        } catch (IOException ignored) {
+        } catch (IOException e) {
+            // left behind on a disk that is gone or full; the transfer tells its own error
         }
     }
 

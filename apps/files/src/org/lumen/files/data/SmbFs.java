@@ -167,7 +167,8 @@ public final class SmbFs implements Fs {
             public void close() {
                 try {
                     c.closeFile(h);
-                } catch (IOException ignored) {
+                } catch (IOException e) {
+                    // a server that is gone has closed the file
                 }
                 c.close();
             }

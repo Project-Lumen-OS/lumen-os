@@ -89,7 +89,8 @@ public final class SmbFinder {
         if (mDisc == null || mNsd == null) return;
         try {
             mNsd.stopServiceDiscovery(mDisc);
-        } catch (RuntimeException ignored) {
+        } catch (IllegalArgumentException e) {
+            // the search has ended by itself
         }
         mDisc = null;
     }

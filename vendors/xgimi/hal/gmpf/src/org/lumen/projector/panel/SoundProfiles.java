@@ -102,15 +102,13 @@ public final class SoundProfiles {
 
     /** The sound mode to restore when 62 is not a valid mode (default Movie). */
     static SoundEffect lastMode(Context app) {
-        int w = SoundEffect.MOVIE.wire;
-        try { w = prefs(app).getInt(KEY_MODE, w); } catch (Throwable ignored) { }
-        int i = modeIndex(w);
+        int i = modeIndex(prefs(app).getInt(KEY_MODE, SoundEffect.MOVIE.wire));
         return i >= 0 ? MODES[i] : SoundEffect.MOVIE;
     }
 
     static void rememberMode(Context app, SoundEffect e) {
         if (e == null || modeIndex(e.wire) < 0) return;
-        try { prefs(app).edit().putInt(KEY_MODE, e.wire).apply(); } catch (Throwable ignored) { }
+        prefs(app).edit().putInt(KEY_MODE, e.wire).apply();
     }
 
     /**
@@ -138,7 +136,7 @@ public final class SoundProfiles {
             g.setSoundEffect(SoundEffect.MOVIE);                        // 61(u8 1)
             if (app != null) rememberMode(app, SoundEffect.MOVIE);
             int after = -1;
-            try { after = g.getSoundEffectRaw(); } catch (Throwable ignored) { }
+            try { after = g.getSoundEffectRaw(); } catch (Exception e) { Log.w(TAG, "62 after 61: " + e); }
             org.lumen.projector.audio.AiSoundEngine.noteMode(after, "boot check");
             Log.w(TAG, "boot check: 62=" + raw + " has no amp table (20 = INIT only after a reboot): 61(1) Movie -> 62=" + after);
         } catch (Throwable t) {
