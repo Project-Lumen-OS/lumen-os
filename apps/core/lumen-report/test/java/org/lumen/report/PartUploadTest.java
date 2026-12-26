@@ -215,13 +215,18 @@ final class PartUploadTest {
             ps.seen.clear();
             check("LR-PART01".equals(new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "", true)
                     .send(java.util.Arrays.asList(ps.url()), zip, up4, (s, t) -> true)) && ps.seen.size() == 1, "parts: finished already: " + ps.seen);
-            // canceled from the progress: stops, an IOException
+            // canceled from the progress: stops, an IOException. One part more than there are lanes, so the progress is asked before the last one is
+            // on its way. With fewer all are, and the answer to the last can come first: then the upload is complete, and there is nothing to cancel
+            java.io.File longer = java.io.File.createTempFile("lumen_longer", ".zip");
             try {
+                java.nio.file.Files.write(longer.toPath(), new byte[PartUpload.PART_BIG * (PartUpload.LANES + 1)]);
                 new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "", true)
-                        .send(java.util.Arrays.asList(ps.url()), zip, newUploadId(), (s, t) -> false);
+                        .send(java.util.Arrays.asList(ps.url()), longer, newUploadId(), (s, t) -> false);
                 check(false, "parts: cancel stops");
             } catch (CanceledException e) {
                 check(true, "parts: cancel stops");
+            } finally {
+                longer.delete();
             }
             // "No contact with Lumen servers" turned on during an upload: post() asks the switch, the one place every request goes
             // through (the state query, each part, each retry), so the server gets exactly the requests made before the switch
