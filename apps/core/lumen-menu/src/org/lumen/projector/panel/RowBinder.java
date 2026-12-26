@@ -128,12 +128,12 @@ final class RowBinder {
         Steps steps = null;
         switch (form) {
             case SWITCH:
-                row = new ToggleRow(app, title, (r, wanted) -> MenuController.safe("switch " + f, () -> menu.change(f, wanted ? "on" : RowForm.OFF)));
+                row = new ToggleRow(app, title, (r, wanted) -> MenuController.safe("switch " + f, () -> menu.changes.change(f, wanted ? "on" : RowForm.OFF)));
                 break;
             case MODES:                                          // as the tile's OK: the mode used last comes back
                 row = new ToggleRow(app, title, (r, wanted) -> MenuController.safe("switch " + f, () -> {
                     r.setChecked(look(f, menu.now()).on);
-                    menu.toggleEye();
+                    menu.changes.toggleEye();
                 }));
                 break;
             case STEPS:
@@ -143,7 +143,7 @@ final class RowBinder {
                 ChoiceRow c = new ChoiceRow(app, title, text.options(f, tokens, menu.now()), null);
                 Steps s = steps = new Steps(c, commit, tokens);
                 c.setOnChoice((r, i) -> MenuController.safe("choice " + f, () -> {
-                    if (i >= 0 && i < s.tokens.size()) menu.change(f, s.tokens.get(i));
+                    if (i >= 0 && i < s.tokens.size()) menu.changes.change(f, s.tokens.get(i));
                     else menu.refresh();
                 }));
                 c.setCommitDelay(commit);
@@ -163,7 +163,7 @@ final class RowBinder {
                 row = new NavRow(app, title, open);
                 break;
             case RUNS:
-                row = new NavRow(app, title, () -> MenuController.safe("action " + f, () -> menu.action(f))).setChevron(false);
+                row = new NavRow(app, title, () -> MenuController.safe("action " + f, () -> menu.changes.action(f))).setChevron(false);
                 break;
             default:
                 row = new NavRow(app, title).setChevron(false);
@@ -306,7 +306,7 @@ final class RowBinder {
     // ================================================================== sliders
 
     private SliderRow.OnSlide slide(FeatureId f) {
-        return commit(v -> menu.change(f, Integer.toString(v)));
+        return commit(v -> menu.changes.change(f, Integer.toString(v)));
     }
 
     private static SliderRow.OnSlide commit(Consumer<Integer> send) {
@@ -339,7 +339,7 @@ final class RowBinder {
             int[] range = menu.spec.sliderRange(f);
             r = new CardSliderRow(app, name, range[0], range[1], commit(step -> {
                 String token = MenuSpec.sliderToken(tokens, step);
-                if (token != null) menu.change(f, token);
+                if (token != null) menu.changes.change(f, token);
             }), icon);
             r.setLabels(step -> {
                 String token = MenuSpec.sliderToken(tokens, step);
@@ -379,7 +379,7 @@ final class RowBinder {
     private SliderRow.OnSlide lampSlide() {
         return commit(v -> {
             if (boostOn() || v > IrisRule.lampTop(menu.now(), lampMin(), lampMax()) || v < lampMin()) return;
-            menu.change(FeatureId.LAMP, Integer.toString(v));
+            menu.changes.change(FeatureId.LAMP, Integer.toString(v));
         });
     }
 

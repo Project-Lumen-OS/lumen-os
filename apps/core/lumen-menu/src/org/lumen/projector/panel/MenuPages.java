@@ -279,7 +279,7 @@ final class MenuPages {
                 for (String item : profile.items(f)) rows.add(p, FeatureId.pq(item), null);
                 return;
             case RADIOS:
-                rows.options(p, f, profile.options(f), RowBinder.Where.PAGE, o -> menu.change(f, o));
+                rows.options(p, f, profile.options(f), RowBinder.Where.PAGE, o -> menu.changes.change(f, o));
                 return;
             case LIST:
                 open = this::openModeList;
@@ -304,7 +304,7 @@ final class MenuPages {
         if (form == RowForm.MODES && first) {                 // the stock modes under the switch
             List<String> modes = new ArrayList<>(profile.options(f));
             modes.remove(RowForm.OFF);
-            rows.options(p, f, modes, RowBinder.Where.MODES, o -> menu.change(f, o));
+            rows.options(p, f, modes, RowBinder.Where.MODES, o -> menu.changes.change(f, o));
         }
         View tip = tipOf(f);
         if (tip != null) {
@@ -364,7 +364,7 @@ final class MenuPages {
     }
 
     /** OK on a page row: the stock refusal of the page (a note, nothing opens), else the page above this one. */
-    void open(FeatureId f, Page page) { if (!menu.refused(f)) menu.pushFirst(page); }
+    void open(FeatureId f, Page page) { if (!menu.changes.refused(f)) menu.pushFirst(page); }
 
     /** Before the values are shown: a list whose options are others now is made again. */
     void follow(MenuState st) {
@@ -388,7 +388,7 @@ final class MenuPages {
             popups.put(MenuSpec.GAME, g);
             FeatureId mode = FeatureId.GAME_MODE;
             if (menu.has(mode) && rows.form(mode) != RowForm.SWITCH) {
-                gameModes = rows.options(g, mode, profile.options(mode), RowBinder.Where.POPUP, o -> menu.change(mode, o));
+                gameModes = rows.options(g, mode, profile.options(mode), RowBinder.Where.POPUP, o -> menu.changes.change(mode, o));
             }
             layGamePopup();
         }
@@ -399,7 +399,7 @@ final class MenuPages {
             rows.options(p, f, profile.options(f), RowBinder.Where.POPUP, o -> {
                 if (o.equals(menu.value(f))) return;
                 rows.mark(p, f, o);                           // the vendor blacks the picture for a moment before the read-back
-                menu.change(f, o);
+                menu.changes.change(f, o);
             });
             popups.put(f.id, p);
         }
@@ -422,7 +422,7 @@ final class MenuPages {
         Page p = popups.get(sec);
         rows.drop(p);
         p.clear();
-        rows.options(p, f, tokens, RowBinder.Where.POPUP, o -> menu.change(f, o));
+        rows.options(p, f, tokens, RowBinder.Where.POPUP, o -> menu.changes.change(f, o));
         if (f == FeatureId.PICTURE_MODE) customEntry(p, false);
         p.add(new NavRow(app, menu.s(more), () -> MenuController.safe("more " + sec, () -> menu.push(pages.get(sec)))));
         View tip = pageTips.containsKey(p) ? null : tipOf(f);
@@ -435,7 +435,7 @@ final class MenuPages {
         if (!menu.has(f)) return;
         rows.entry(p, f, menu.s(MenuLabels.title(f)), () -> MenuController.safe("custom new", () -> {
             if (popFirst) menu.window.pop();
-            menu.action(f);
+            menu.changes.action(f);
         }));
     }
 
@@ -446,15 +446,15 @@ final class MenuPages {
     private void openModeList() {
         FeatureId f = FeatureId.PICTURE_MODE;
         String cur = menu.value(f);
-        if (cur == null) { menu.readyOrNote(); return; }
-        if (menu.refused(f)) return;
+        if (cur == null) { menu.changes.readyOrNote(); return; }
+        if (menu.changes.refused(f)) return;
         if (modeList != null) rows.drop(modeList);
         Page p = modeList = new Page(menu.s(MenuLabels.title(f)));
         rows.format(p, formatHead(p));
         List<String> tokens = menu.text.options(f, menu.now());
         rows.options(p, f, tokens, RowBinder.Where.POPUP, o -> {
             menu.window.pop();
-            menu.change(f, o);
+            menu.changes.change(f, o);
         });
         customEntry(p, true);
         p.setInitialFocus(tokens.contains(cur) ? 1 + tokens.indexOf(cur) : -1);       // under the format header

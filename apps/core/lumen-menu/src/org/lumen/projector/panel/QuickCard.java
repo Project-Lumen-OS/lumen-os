@@ -256,7 +256,7 @@ final class QuickCard {
         else if (row instanceof ChoiceRow && !((ChoiceRow) row).opensOnCenter()) ((ChoiceRow) row).cycle();
         else if (row != null) row.activate();
         else if (rows.form(f) == RowForm.RADIOS) menu.window.openPopup(MenuSpec.sectionOf(f));       // a radio list of its section
-        else if (f.kind == FeatureKind.ACTION) menu.action(f);
+        else if (f.kind == FeatureKind.ACTION) menu.changes.action(f);
         else return menu.window.openChooser(id);
         items(menu.now());
         return true;
@@ -295,7 +295,7 @@ final class QuickCard {
         }
         CardTile input = card.tile(FeatureId.INPUT.id), game = card.tile(MenuSpec.GAME);
         if (input != null) input.setValue(menu.text.input(st));
-        if (game != null) game.setValue(menu.text.game(st, menu.refusal(MenuSpec.GAME) != null));
+        if (game != null) game.setValue(menu.text.game(st, menu.changes.refusal(MenuSpec.GAME) != null));
         CardTile td = card.tile(FeatureId.PICTURE_3D.id);
         if (td != null) {
             ThreeDMode m = st == null ? null : ThreeDMode.of(st.get(FeatureId.PICTURE_3D));
@@ -307,7 +307,7 @@ final class QuickCard {
         CardTile eye = card.tile(MenuSpec.EYE);
         String now = st == null ? null : st.get(FeatureId.EYE);
         boolean off = RowForm.OFF.equals(now);                           // crossed out only when it reads off
-        if (now != null && !off) menu.rememberEye(now);
+        if (now != null && !off) menu.changes.rememberEye(now);
         if (eye != null && (off != eyeOffShown || eye != eyeTile)) {
             eyeOffShown = off;
             eyeTile = eye;

@@ -93,7 +93,7 @@ final class OwnPages {
     OutputPages outputs() {
         if (outputs == null) {
             outputs = new OutputPages(app, menu.profile, menu.s(MenuLabels.section(MenuSpec.SOUND)), new OutputPages.Host() {
-                @Override public void choose(FeatureId f, String token) { MenuController.safe("output " + token, () -> menu.change(f, token)); }
+                @Override public void choose(FeatureId f, String token) { MenuController.safe("output " + token, () -> menu.changes.change(f, token)); }
                 @Override public void refresh() { menu.refresh(); }
                 @Override public void push(Page p) { menu.push(p); }
                 @Override public void back(Page from) { menu.window.back(from); }

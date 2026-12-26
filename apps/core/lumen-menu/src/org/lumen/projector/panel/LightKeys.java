@@ -54,7 +54,7 @@ final class LightKeys {
     /** Boost: two presses beyond the top level to enter, two below Boost to leave. dir +1 enter, -1 leave. */
     private void boostPress(int dir) {
         if (boostAsk.press(dir, SystemClock.uptimeMillis())) {
-            menu.change(FeatureId.BOOST, dir > 0 ? "on" : "off");
+            menu.changes.change(FeatureId.BOOST, dir > 0 ? "on" : "off");
             return;
         }
         menu.host.note(IconText.keys(menu.app, menu.s(dir > 0 ? R.string.lumen_m_panel_boost_press_again
@@ -71,7 +71,7 @@ final class LightKeys {
         switch (sliderOff.edge(menu.has(FeatureId.LAMP_OFF), row.isKnown() ? row.getValue() : null, row.getMin(), dir, 0,
                 SystemClock.uptimeMillis())) {
             case HINT: menu.host.note(IconText.keys(menu.app, menu.s(R.string.lumen_m_lamp_off_press_again))); return;
-            case OFF: MenuController.safe("lamp off", () -> menu.action(FeatureId.LAMP_OFF)); return;
+            case OFF: MenuController.safe("lamp off", () -> menu.changes.action(FeatureId.LAMP_OFF)); return;
             default: break;
         }
         if (dir > 0 && menu.spec.boostLevel() > 0 && menu.has(FeatureId.BOOST) && "off".equals(menu.value(FeatureId.BOOST))

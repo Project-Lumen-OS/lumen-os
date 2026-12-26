@@ -39,6 +39,7 @@ answers come in the order in which the device was read. A page that reads someth
 | Who talks to the hardware? | the `ProjectorFeatures` of the family, in `vendors/<maker>/hal/<interface>`. Nothing in this module makes a vendor call |
 | Who keeps a feature that is no vendor call? | a `ValueSource`: `ModuleScreens` (settings of Android and of the shared modules), `CustomPictures`, `InputPictures`, `HomeRows`, and what a part of the app adds with `AppStore.add` |
 | Who refuses, asks or hides? | the family, with the rules of the stock that are the same everywhere: `PictureSettingsRule`, `SignalRule`, `IrisRule` |
+| What becomes of a change that the user makes? | `MenuChanges`: the refusal or the question before it, the write, and what he is told |
 | Who builds the pages? | `MenuPages` from the `MenuSpec`, `OwnPages` for those with rows of their own (inputs, HDMI, Bluetooth, sound output, sleep timer) |
 | Who makes a row and gives it its value? | `RowBinder`. `RowForm` says what kind of row it is, `RowLook` what it shows, `ValueText` has the words |
 | Who decides what a key does? | `MenuWindow` while the menu is open. `GearPress`, `PowerPress`, `LightKeys`, `KeyEntry` and `ProKeyRule` are the rules of single keys |
@@ -71,7 +72,7 @@ go with the menu, and `AddOnRows` offers them to the quick menu and the remote k
 | `Settings.System` `customize_data_key` | the names of the user's picture modes, as the stock keeps them |
 | preferences `lumen_panel` | the last tile, the last eye protection mode |
 | preferences `lumen_menu_look`, `lumen_gear_key`, `lumen_power_key` | side and size of the menu, the short press of the two keys |
-| preferences `lumen_input_pictures` | the copies between the inputs |
+| preferences `lumen_input_pictures` | the copies between the inputs, and what each input had before |
 
 Users have these: a name stays as it is. A feature that got another id is in `FormerIds`, so a stored menu and a client of the API
 still find it.

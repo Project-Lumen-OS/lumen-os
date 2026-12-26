@@ -192,7 +192,7 @@ final class MenuWindow {
 
     /** {@code open}, unless the device refuses the page of {@code section} now: its note. */
     private void unlessRefused(String section, Runnable open) {
-        unlessRefused(() -> menu.refusal(section), n -> menu.notePage(n, section), open);
+        unlessRefused(() -> menu.changes.refusal(section), n -> menu.changes.notePage(n, section), open);
     }
 
     /**
@@ -264,7 +264,7 @@ final class MenuWindow {
         View row = rows.row(f);
         String sec = pages.home(f);
         unlessRefused(sec, () -> unlessRefused(() -> menu.store.refusal(f, null),
-                n -> { show(sec, row); menu.note(n, f); },
+                n -> { show(sec, row); menu.changes.note(n, f); },
                 () -> {
                     Page above = pages.behind(f);
                     if (above != null) above.setInitialFocus(-1);
@@ -497,8 +497,8 @@ final class MenuWindow {
         FeatureId f = FeatureId.known(id);
         if (f != null) {
             switch (f) {
-                case KEYSTONE_AK_NOW: menu.action(f); return;
-                case EYE: menu.toggleEye(); return;
+                case KEYSTONE_AK_NOW: menu.changes.action(f); return;
+                case EYE: menu.changes.toggleEye(); return;
                 case ZOOM:
                 case ZOOM_DIGITAL:
                     if (!menu.store.open(f, () -> show(null, null))) Log.w(TAG, id + " cannot open now");   // BACK comes back here
@@ -530,7 +530,7 @@ final class MenuWindow {
     void openPopup(String id) {
         if (!showing()) return;
         String sec = QuickCatalog.PICTURE_PAGE.equals(id) ? MenuSpec.PICTURE : id;
-        if (spec.hasSection(sec) && menu.refusedPage(sec)) return;
+        if (spec.hasSection(sec) && menu.changes.refusedPage(sec)) return;
         Page p = pages.popup(id);
         if (p == null) return;
         if (pages.isGamePopup(p)) pages.layGamePopup();
@@ -593,7 +593,7 @@ final class MenuWindow {
             FeatureId feat = rows.of(f);
             Note n = feat == null ? null : menu.store.refusal(feat, null);
             if (n != null) {                                  // stock: a locked row does not move, one note per press
-                if (first) menu.note(n, feat);
+                if (first) menu.changes.note(n, feat);
                 return true;
             }
             if (down) rows.stepped(f);                        // the option list the user steps through stays until commit
