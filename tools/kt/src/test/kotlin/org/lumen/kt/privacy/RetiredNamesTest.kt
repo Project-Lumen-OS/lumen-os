@@ -77,7 +77,7 @@ class RetiredNamesTest {
     @Test fun whatIsPackedIsOpened() {
         track("a/in.zip" to zip("lib/readme.txt" to word, "ok.txt" to clean), "a/name.zip" to zip("$name/readme.txt" to clean), "a/nested.zip" to zip("inner.jar" to zip("x/y.txt" to word)),
             "a/text.gz" to gzip(word), "a/tar.tgz" to gzip(ByteArray(512) + word + ByteArray(512)), "a/clean.zip" to zip("ok.txt" to clean), "a/clean.gz" to gzip(clean))
-        assertThat(red()).containsExactly("a/in.zip!lib/readme.txt:1", "a/name.zip!$name/readme.txt (member name)", "a/nested.zip!inner.jar!x/y.txt:1", "a/text.gz!gunzip:1", "a/tar.tgz!gunzip:1")
+        assertThat(red()).containsExactly("a/in.zip!lib/readme.txt:1", "a/name.zip:1", "a/name.zip!$name/readme.txt (member name)", "a/nested.zip!inner.jar!x/y.txt:1", "a/text.gz!gunzip:1", "a/tar.tgz!gunzip:1")
     }
 
     @Test fun whatCannotBeSearchedIsRed() {
