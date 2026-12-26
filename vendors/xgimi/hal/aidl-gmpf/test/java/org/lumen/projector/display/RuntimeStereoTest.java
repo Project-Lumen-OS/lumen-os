@@ -23,7 +23,7 @@ final class RuntimeStereoTest {
     private final List<String> told = new ArrayList<>();
 
     private static final class Vendor implements RuntimeStereo.Vendor {
-        int format = 1, hdr, height = 1080, level = 6, osd;
+        int format = 1, hdr, height = 1080, level = 6, osd, kept = RuntimeStereo.NO_LIGHT;
         boolean video = true, refuses, stays, silent, osdRefused;
         final List<String> calls = new ArrayList<>();
         private final List<Runnable> steps = new ArrayList<>();
@@ -54,6 +54,10 @@ final class RuntimeStereoTest {
         @Override public int lightLevel() { call("7"); return level; }
 
         @Override public void lightLevel(int l) { call("6(" + l + ")"); level = l; }
+
+        @Override public int keptLight() { return kept; }
+
+        @Override public void keepLight(int l) { kept = l; }
 
         @Override public void osdLayout(int layout) {
             calls.add("osd(" + layout + ")");
@@ -199,6 +203,20 @@ final class RuntimeStereoTest {
         assertThat(vendor.steps).hasSize(1);
         vendor.step();
         assertThat(vendor.steps).isEmpty();
+    }
+
+    /** The plug was pulled in 3D: the vendor starts without it, and with the light that it had raised. */
+    @Test
+    void theNextStartGivesTheLightBack() throws Exception {
+        vendor.level = 2;
+        write("sbs", null);
+        vendor.format = 1;
+        assertThat(vendor.level).isEqualTo(3);
+        new RuntimeStereo(vendor).sync();
+        assertThat(vendor.level).isEqualTo(2);
+        vendor.level = 9;
+        new RuntimeStereo(vendor).sync();
+        assertWithMessage("once").that(vendor.level).isEqualTo(9);
     }
 
     /** The app before this one died in 3D. */

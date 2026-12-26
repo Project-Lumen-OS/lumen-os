@@ -7,6 +7,8 @@ import android.media.AudioDeviceCallback;
 import android.media.AudioManager;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.SystemClock;
+import android.os.SystemProperties;
 import android.util.Log;
 
 import org.lumen.projector.R;
@@ -132,12 +134,12 @@ public final class AudioPorts {
             if (!AudioPortRules.trialNoSound(prop("ro.gsid.image_running"), prop("sys.lumen.blobs"), false)) return;
             sNoticeArmed = true;
         }
-        final long until = android.os.SystemClock.uptimeMillis() + NOTICE_GIVE_UP_MS;
+        final long until = SystemClock.uptimeMillis() + NOTICE_GIVE_UP_MS;
         sProbe.post(new Runnable() {
             @Override public void run() {
                 synchronized (LOCK) { if (sUp) return; }
                 if (!FirstSetup.done(sApp)) {
-                    if (android.os.SystemClock.uptimeMillis() < until) sProbe.postDelayed(this, NOTICE_POLL_MS);
+                    if (SystemClock.uptimeMillis() < until) sProbe.postDelayed(this, NOTICE_POLL_MS);
                     return;
                 }
                 showTrialNoticeOnce();
@@ -159,13 +161,5 @@ public final class AudioPorts {
         }
     }
 
-    private static String prop(String k) {
-        try {
-            Class<?> sp = Class.forName("android.os.SystemProperties");
-            Object v = sp.getMethod("get", String.class).invoke(null, k);
-            return v == null ? "" : v.toString();
-        } catch (Throwable t) {
-            return "";
-        }
-    }
+    private static String prop(String k) { return SystemProperties.get(k, ""); }
 }

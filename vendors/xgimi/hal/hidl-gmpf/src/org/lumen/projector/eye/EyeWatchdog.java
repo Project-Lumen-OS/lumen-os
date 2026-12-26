@@ -74,12 +74,16 @@ public final class EyeWatchdog {
             return;
         }
         sHbArmed = on;
+        Hal.addConnectedListener(REARM);
         Ui.main().removeCallbacks(PUMP);
         Ui.main().removeCallbacks(DISARM_RETRY);
         sDisarmRetries = 0;
         send115(on);
         if (on) Ui.main().postDelayed(PUMP, HB_PUMP_MS);
     }
+
+    /** A vendor that starts again under the mask knows of no watchdog: without this nobody would give its light back if this process died too. */
+    private static final Runnable REARM = () -> { if (sHbArmed) send115(true); };
 
     /** 115 on the "lumen-eye" thread (after any queued beat). A refused disarm is retried. */
     private static void send115(final boolean on) {

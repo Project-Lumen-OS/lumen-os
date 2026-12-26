@@ -24,9 +24,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  *
  * <b>HAL calls</b> (typed whitelist only): IGmpf 177 getDlpLumensLevel, 176 setDlpLumensLevel
  * (range-checked 1..10 by GmpfClient), 196 getScreenOnOff (read-only, so 176 is never sent while
- * the lamp is off: its effect there is unknown), IGmpf2 51 isBoost (read-only). At most two 176 per
- * transition plus one retry; never a value outside 1..10; never brighter than the user's level on
- * a dim; never a loop.
+ * the lamp is off: its effect there is unknown), IGmpf2 51 isBoost (read-only). Never a value outside 1..10; never brighter
+ * than the user's level on a dim; a call is only repeated when it failed.
  *
  * <b>Why a marker.</b> The vendor most likely persists 176 per lumens mode (Msrv_DataBase_Manage::
  * SaveDlpLumensLevel; "_ReCoverLumensMode ... Level=10" on screen on/off, LIKELY, not traced).
@@ -38,9 +37,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * <b>Restore rule.</b> The saved level goes back only while 177 reads at or below our dim level
  * (ours, or dimmed further by the power module's sleep-timer fade, TimerLamp, whose own restore
  * only touches levels inside its range); a higher level was raised by someone else and is kept.
- * A 177 or 176 that fails during the restore is tried once more 300 ms later; if that fails too the state
- * and the marker stay, so the next hook (HAL reconnect, lamp-on, screen off, lamp-off task) gives the level
- * back. The dim counts as done before its 176 is answered: the vendor may have taken a 176 whose reply is lost.
+ * A 177 or 176 that fails during the restore is tried again 300 ms later and then every 5 s for a minute; the state
+ * and the marker stay until one arrives, so a hook in between (HAL reconnect, lamp-on, screen off, lamp-off task) gives the level
+ * back as well. The dim counts as done before its 176 is answered: the vendor may have taken a 176 whose reply is lost.
  *
  * <b>Ordering against LampControl's lamp-off</b> (SCREEN_OFF -> lumen-power -> lumen-hal: motor stop,
  * 196, 195(false)): {@link Screensaver} hears SCREEN_OFF one step before the app's receiver, on the main thread, and the restore
@@ -60,7 +59,9 @@ public final class DreamLamp {
     private static final String K_DIM = "dim";
     private static final String K_TS = "ts";
 
-    private static final long RETRY_MS = 300;            // one retry after a 177 / 176 RemoteException
+    private static final long RETRY_MS = 300;            // the first retry after a 177 / 176 RemoteException
+    private static final long AGAIN_MS = 5_000;          // and the ones after it
+    private static final int RETRIES = 12;
     private static final long LAMP_ON_POLL_MS = 1_000;   // deferred restore after SCREEN_ON
     private static final int LAMP_ON_POLL_TRIES = 12;    // after a deep sleep LampControl polls up to 7 s
 
@@ -86,7 +87,7 @@ public final class DreamLamp {
     private static volatile boolean sDimmed;
     /** Generation of a dim that was started and has not ended yet (0 = none). */
     private static volatile int sInFlightGen;
-    /** A restore found the lamp off: retry after SCREEN_ON. */
+    /** A restore found the lamp off, or did not arrive: the next lamp-on gives the level back too. */
     private static volatile boolean sRestoreDeferred;
     /** Marker loaded from prefs (lumen-lamp). 0 = none. */
     private static volatile int sMarkerSaved;
@@ -255,8 +256,10 @@ public final class DreamLamp {
         }
     }
 
-    /** lumen-hal. */
-    private static void restoreCore(GmpfClient g, String why) throws Exception {
+    private static void restoreCore(GmpfClient g, String why) { restoreCore(g, why, 0); }
+
+    /** lumen-hal. {@code failed}: how often it was tried in vain just before. */
+    private static void restoreCore(GmpfClient g, String why, int failed) {
         if (sSaved == 0) {
             sDimmed = false;
             sRestoreDeferred = false;
@@ -288,13 +291,11 @@ public final class DreamLamp {
                 Log.i(TAG, "restore (" + why + "): level is " + cur + " (raised meanwhile), kept");
             }
         } catch (android.os.RemoteException e) {
-            Log.w(TAG, "restore: 177 / 176 failed (" + e + "), one retry in " + RETRY_MS + " ms");
-            Hal.runDelayed((g1, g2) -> {
-                int c1 = g1.getLampLevel();
-                if (LampRules.dreamOwns(c1, sDimLevel)) g1.setLampLevel(saved);
-                Log.i(TAG, "restore retry: level now " + g1.getLampLevel());
-                finishRestore();
-            }, RETRY_MS);
+            sRestoreDeferred = true;
+            Log.w(TAG, "restore (" + why + "): 177 / 176 failed " + (failed + 1) + " times: " + e);
+            if (failed >= RETRIES) return;                        // the next lamp-on or connection
+            final int gen = sGen.get();
+            Hal.runDelayed((g1, g2) -> { if (gen == sGen.get()) restoreCore(g1, why, failed + 1); }, failed == 0 ? RETRY_MS : AGAIN_MS, DreamLamp::onRestoreSkipped);
             return;
         }
         finishRestore();

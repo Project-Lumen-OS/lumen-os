@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector;
 
+import static com.google.common.truth.Truth.assertThat;
+
 import java.util.List;
 
+import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.projector.eye.EyeGuard;
 import org.robolectric.ParameterizedRobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
@@ -23,4 +27,17 @@ public final class HidlEyeTest extends EyeEvenings {
     @Override public String off() { return "152(0)"; }
 
     @Override public String isOn() { return "151"; }
+
+    /** Else nobody would give its light back, if the app died too. */
+    @Test public void aVendorThatStartsAgainUnderTheMaskGetsItsWatchdogBack() {
+        event(500, "");
+        run(500);
+        assertThat(EyeGuard.isActive()).isTrue();
+        order();
+        die();
+        settle();
+        Vendor.up = true;
+        run(2_000);
+        assertThat(order()).contains("115(NativeUIWatch, 1, 3000)");
+    }
 }

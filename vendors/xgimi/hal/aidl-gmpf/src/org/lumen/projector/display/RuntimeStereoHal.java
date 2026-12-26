@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.display;
 
+import android.content.Context;
+import android.content.SharedPreferences;
 import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
@@ -26,11 +28,16 @@ public final class RuntimeStereoHal implements RuntimeStereo.Vendor {
     /** The vendor composer's 3D layout of the graphics plane (vendor_property_contexts: vendor_mstar_display_prop). */
     static final String OSD_PROP = "vendor.mstar.desk-display-mode";
 
-    private RuntimeStereoHal() {}
+    /** Readable before the unlock, as the app is. */
+    private static final String PREFS = "lumen_stereo", LIGHT = "light_before_3d";
+
+    private final SharedPreferences prefs;
+
+    private RuntimeStereoHal(Context app) { prefs = app.createDeviceProtectedStorageContext().getSharedPreferences(PREFS, Context.MODE_PRIVATE); }
 
     /** A step of the start: the family's 3D for Lumen Core, before LumenCore.start. */
-    public static void install() {
-        final RuntimeStereo s = new RuntimeStereo(new RuntimeStereoHal());
+    public static void install(Context app) {
+        final RuntimeStereo s = new RuntimeStereo(new RuntimeStereoHal(app));
         org.lumen.core.android.LumenCore.stereo(s);
         Hal.runDelayed((g, g2) -> s.sync(), StereoRun.WATCH_MS);
         Log.i(TAG, "3D for Lumen Core: side by side, top and bottom");
@@ -72,6 +79,12 @@ public final class RuntimeStereoHal implements RuntimeStereo.Vendor {
             return null;
         });
         Log.i(TAG, "6 setDlpLumensLevel(" + level + "): the light level from before 3D");
+    }
+
+    @Override public int keptLight() { return prefs.getInt(LIGHT, RuntimeStereo.NO_LIGHT); }
+
+    @Override public void keepLight(int level) {
+        if (!prefs.edit().putInt(LIGHT, level).commit()) Log.w(TAG, "the light level from before 3D is not on disk");
     }
 
     @Override public void sleep(long ms) {

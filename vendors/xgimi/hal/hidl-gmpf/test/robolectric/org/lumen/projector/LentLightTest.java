@@ -290,6 +290,17 @@ public final class LentLightTest {
         }
     }
 
+    /** A vendor that fails for a while and does not die: nobody sits in the dark until the next screensaver. */
+    @Test public void aLevelThatDoesNotArriveIsSentUntilItDoes() {
+        dimmed();
+        Vendor.lose("176(8)", 3);
+        screensaver(false);
+        run(2_000);
+        assertThat(level()).isEqualTo(SCREENSAVER);
+        run(15_000);
+        isBack("the fourth call");
+    }
+
     @Test public void aStepWhoseAnswerGetsLostIsGivenBack() {
         Vendor.during("176(2)", () -> Vendor.ANSWERS.put(LEVEL, SCREENSAVER));
         Vendor.lose("176(2)", 1);

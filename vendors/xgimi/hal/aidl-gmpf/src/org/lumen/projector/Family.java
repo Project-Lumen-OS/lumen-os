@@ -32,7 +32,7 @@ public final class Family {
 
     private static final ProjectorModules MODULES = new GmpfModules(
             // the runtime 3D that the stock menu hides, for Lumen Core's capability stereo
-            ModuleStep.of("RuntimeStereoHal", RuntimeStereoHal::install));
+            ModuleStep.of("RuntimeStereoHal", () -> RuntimeStereoHal.install(HalController.peek().appContext())));
     private static final KeyActions KEYS = new GmpfKeys();
     private static final MenuParts MENU = new GmpfMenu(AidlRows::menu, true);
 
