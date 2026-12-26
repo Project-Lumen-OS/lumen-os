@@ -11,6 +11,7 @@ import android.graphics.drawable.ShapeDrawable;
 import android.graphics.drawable.shapes.RectShape;
 import android.os.Handler;
 import android.os.Looper;
+import android.os.SystemClock;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.KeyEvent;
@@ -98,6 +99,8 @@ final class MenuView extends PagedPanel {
         }
     }
 
+    /** The first frame of the window says in the log how long it took from here (tools/kt, kt measure). */
+    private final long begun = SystemClock.uptimeMillis();
     private final Host host;
     private final QuickCardView card;
     private final boolean bar;
@@ -348,6 +351,7 @@ final class MenuView extends PagedPanel {
         root.setClipChildren(false);
         root.setLayoutDirection(View.LAYOUT_DIRECTION_LTR);
         fade = ThemeFade.follow(root, host::onTheme);
+        root.getViewTreeObserver().registerFrameCommitCallback(() -> Log.i(TAG, "drawn " + (SystemClock.uptimeMillis() - begun) + " ms after it was begun"));
         if (!bar) {
             // scrim: the video darkens towards the panel (half at its edge to nothing at 60 % of the screen)
             final float scrimW = Ui.pxf(c, MenuLayout.SCRIM_W);

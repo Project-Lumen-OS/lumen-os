@@ -5,6 +5,7 @@ import android.app.DreamManager;
 import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
+import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.provider.Settings;
 import android.util.Log;
@@ -99,10 +100,10 @@ public class KeyReceiver extends BroadcastReceiver {
         boolean pressed = ev.getAction() == KeyEvent.ACTION_UP && !ev.isCanceled();
         switch (ev.getKeyCode()) {
             case Keys.GEAR:
-                if (!beganAsleep) gear(c, down ? gear.down(ev.getRepeatCount(), ev.getDownTime()) : gear.up(ev.getDownTime(), ev.getEventTime(), ev.isCanceled()));
+                if (!beganAsleep) gear(c, ev, down ? gear.down(ev.getRepeatCount(), ev.getDownTime()) : gear.up(ev.getDownTime(), ev.getEventTime(), ev.isCanceled()));
                 return;
             case Keys.GEAR_HOLD:
-                if (!beganAsleep) gear(c, gear.hold(first, pressed, ev.getEventTime()));
+                if (!beganAsleep) gear(c, ev, gear.hold(first, pressed, ev.getEventTime()));
                 return;
             case Keys.SOURCE:
                 if (first && setupDone(c, "source")) SourceKey.press(c, "key");
@@ -146,8 +147,10 @@ public class KeyReceiver extends BroadcastReceiver {
      * profile, else Android's settings. On a page that adjusts the picture (KeyTools) both are its menu key. Works in the first
      * setup too, where it changes nothing but the projector.
      */
-    private static void gear(Context c, GearPress.Press press) {
+    private static void gear(Context c, KeyEvent ev, GearPress.Press press) {
         if (press == GearPress.Press.NONE || KeyTools.menuKey(press == GearPress.Press.LONG)) return;
+        // with the first frame of the menu (MenuView) this is what somebody waits after the key: tools/kt, kt measure
+        Log.i(TAG, "gear " + press + " heard " + (SystemClock.uptimeMillis() - ev.getEventTime()) + " ms after the key");
         if (press == GearPress.Press.SHORT) {
             QuickPanel.gearShort(c);
             return;
