@@ -42,7 +42,7 @@ public final class GeometrySessionTest {
     });
 
     @BeforeEach
-    void aNewProcess() { GeometryOwed.install(new OwedCalls(new OwedCalls.Memory(), (key, e) -> { })); }
+    void aNewProcess() { GeometryOwed.install(GeometryOwed.memory()); }
 
     private GeometrySession opened(GeometrySession.Kind kind) throws Exception {
         GeometrySession s = new GeometrySession(vendor, kind);
@@ -92,6 +92,34 @@ public final class GeometrySessionTest {
                 lost.clear();
                 aNewProcess();
             }
+        }
+    }
+
+    private static List<String> owed() {
+        List<String> out = new ArrayList<>(List.of(GeometryOwed.prepare(0), GeometryOwed.MOVE_AK, GeometryOwed.SCREEN));
+        out.removeIf(key -> !GeometryOwed.owed(key));
+        return out;
+    }
+
+    /** Each call that opens something is written down until its close went out, so a process that dies in between leaves nothing open. */
+    @Test
+    void whatIsOpenIsOwedUntilItsCloseWentOut() throws Exception {
+        String[] closes = {LEAVE, RESUME, SCREEN_OFF}, keys = {GeometryOwed.prepare(0), GeometryOwed.MOVE_AK, GeometryOwed.SCREEN};
+        for (GeometrySession.Kind kind : GeometrySession.Kind.values()) {
+            GeometrySession s = opened(kind);
+            assertThat(owed()).containsExactlyElementsIn(keys);
+            s.close();
+            assertThat(owed()).isEmpty();
+            for (int i = 0; i < closes.length; i++) {
+                sent.clear();
+                GeometrySession t = opened(kind);
+                lost.add(closes[i]);
+                assertThrows(IOException.class, t::close);
+                assertWithMessage(kind + " " + closes[i]).that(owed()).containsExactly(keys[i]);
+                lost.clear();
+                aNewProcess();
+            }
+            sent.clear();
         }
     }
 

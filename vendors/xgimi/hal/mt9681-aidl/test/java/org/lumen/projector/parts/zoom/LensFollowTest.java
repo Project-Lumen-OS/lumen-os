@@ -94,6 +94,26 @@ public final class LensFollowTest {
         assertThat(follow.read().moves()).isFalse();
     }
 
+    /** The reads that a reset asked for are over with its page. */
+    @Test
+    public void aPageThatOpensAgainReadsALensAtRestOnce() {
+        follow.begin(LensFollow.AFTER_A_RESET);
+        follow.read();
+        thePageOpens();
+    }
+
+    /** The vendor said no and the lens went all the same: where it stands now is no refusal. */
+    @Test
+    public void aLensThatWentInSpiteOfTheNoIsNotRefused() throws Exception {
+        vendor.refused.add("shiftMove[" + ZoomHal.SHIFT_RIGHT + "]");
+        follow.begin(0);
+        lens.press(Way.RIGHT);
+        vendor.horizontal = "0,0.5";
+        follow.read();
+        follow.read();
+        assertThat(follow.state(lens)).isEqualTo(State.RESTS);
+    }
+
     @Test
     public void unknownRefusedAndAtTheEndAreNotTheSame() throws Exception {
         vendor.horizontal = null;

@@ -4,6 +4,7 @@ package org.lumen.projector.parts.lensmemory;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.parts.zoom.WalkingLens;
 import org.lumen.projector.parts.zoom.ZoomHal;
 
@@ -130,6 +131,28 @@ public final class LensRestoreTest {
 
     private void inOrder(String... calls) { assertThat(sent).containsAtLeastElementsIn(calls).inOrder(); }
 
+    /** What a dead process has left open is closed by the next one, so the zoom session is written down for as long as it is open. */
+    @Test
+    void theSessionOfTheZoomIsOwedWhileTheLensWalks() throws Exception {
+        saved(6, 1, 0, 0);
+        vendor.stands(2, 0, 0, 0);
+        vendor.zoomStands = true;
+        List<Boolean> owed = new ArrayList<>();
+        memory.clock(new LensSnapshot.Clock() {
+            @Override public long now() { return vendor.now; }
+
+            @Override public void sleep(long ms) {
+                owed.add(GeometryOwed.owed(GeometryOwed.ZOOM));
+                vendor.zoomStands = false;
+                vendor.optical = 3;
+                vendor.sleep(ms);
+            }
+        });
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
+        assertThat(owed).containsExactly(true);
+        assertThat(GeometryOwed.owed(GeometryOwed.ZOOM)).isFalse();
+    }
+
     /** The digital steps stand behind the last optical one, and the zone of the limit before the first. */
     @Test
     void theZoomWalksTheWholeDialAStepForACall() throws Exception {
@@ -156,10 +179,38 @@ public final class LensRestoreTest {
         vendor.zoomStands = true;
         assertThat(to(4, 0, 0)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
         assertWithMessage("once in each of the two tries").that(count(optical(2))).isEqualTo(2);
-        assertThat(vendor.now).isIn(com.google.common.collect.Range.closed(2 * LensSnapshot.STEP_WAIT_MS, 2 * (LensSnapshot.STEP_WAIT_MS + 2 * LensSnapshot.POLL_MS)));
+        assertThat(vendor.now).isEqualTo(2 * LensSnapshot.STEP_WAIT_MS);
         vendor.zoomStands = false;
         assertThat(to(12, 0, 0)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
         assertWithMessage("a refusal is not waited for").that(vendor.now).isEqualTo(0);
+    }
+
+    /** The other two parts of the dial count as much as the lens: the picture has another size without them. */
+    @Test
+    void aPartOfTheDialThatIsRefusedIsNotArrived() throws Exception {
+        vendor.stands(10, 3, 0, 0);
+        vendor.refused.add(digital(2));
+        assertThat(to(9, 0, 0)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
+        assertThat(vendor.now).isEqualTo(0);
+        vendor.refused.clear();
+        vendor.stands(0, 0, 0, 0);
+        vendor.limit = -2;
+        vendor.refused.add(limit(-1));
+        assertThat(to(0, 0, 0)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
+        assertThat(vendor.now).isEqualTo(0);
+        assertWithMessage("a copy without the zoom moves nothing").that(to(LensSnapshot.NONE, 0, 0)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
+        assertThat(sent).isEmpty();
+    }
+
+    /** A step that no lens has, out of a damaged store: the motor does not run for ever. */
+    @Test
+    void noWalkIsLongerThanTheLongestDial() throws Exception {
+        vendor.opticalMax = 100_000;
+        vendor.stands(0, 0, 0, 0);
+        assertThat(to(LensSnapshot.MAX_STEPS, 0, 0)).isEqualTo(LensSnapshot.Outcome.DONE);
+        vendor.stands(0, 0, 0, 0);
+        assertThat(to(50_000, 0, 0)).isEqualTo(LensSnapshot.Outcome.LENS_AWAY);
+        assertWithMessage("in two tries").that(vendor.optical).isEqualTo(2 * LensSnapshot.MAX_STEPS);
     }
 
     // ------------------------------------------------------------------ a position that Lumen did not save
@@ -257,7 +308,7 @@ public final class LensRestoreTest {
         vendor.pace = 0;
         vendor.shortBy = 200;
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
-        assertThat(vendor.now).isIn(com.google.common.collect.Range.closed(LensSnapshot.STILL_MS, LensSnapshot.STILL_MS + 2 * LensSnapshot.POLL_MS));
+        assertThat(vendor.now).isEqualTo(LensSnapshot.STILL_MS);
         vendor.shortBy = 0;
         vendor.pace = 6;
         vendor.now = 0;
@@ -269,7 +320,51 @@ public final class LensRestoreTest {
         vendor.now = 0;
         vendor.stands(6, 1, -300, -5000);
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
-        assertThat(vendor.now).isIn(com.google.common.collect.Range.closed(LensSnapshot.WAIT_MS, LensSnapshot.WAIT_MS + 2 * LensSnapshot.POLL_MS));
+        assertThat(vendor.now).isEqualTo(LensSnapshot.WAIT_MS);
+    }
+
+    /** The motor starts a second after its call, and its readings shake by a few units also when it stands. */
+    @Test
+    void aLateStartIsNoStopAndAShakingReadingIsNoMove() throws Exception {
+        saved(6, 1, -300, 1200);
+        vendor.stands(6, 1, 900, -40);
+        vendor.late = 5;
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
+        assertThat(sent).doesNotContain(VENDORS);
+        vendor.stands(6, 1, 900, -40);
+        vendor.pace = 0;
+        vendor.shortBy = 200;
+        vendor.jitter = LensSnapshot.HALL_STILL;
+        vendor.now = 0;
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
+        assertThat(vendor.now).isEqualTo(LensSnapshot.STILL_MS);
+    }
+
+    /** The vendor's own readings are no better than this, so an axis so near to its place is there, and is not sent again. */
+    @Test
+    void nearEnoughIsThere() throws Exception {
+        saved(6, 1, -300, 1200);
+        vendor.pace = 0;
+        vendor.shortBy = LensSnapshot.HALL_NEAR;
+        vendor.stands(6, 1, 900, -40);
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
+        assertThat(vendor.now).isEqualTo(0);
+        sent.clear();
+        vendor.stands(6, 1, -300 + LensSnapshot.HALL_NEAR, 1200 - LensSnapshot.HALL_NEAR);
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
+        assertThat(sent).containsExactly("zoomStart[]", "zoomFinish[]").inOrder();
+    }
+
+    /** The lowest and the highest level of the light are levels. Anything else in the store is none and changes nothing. */
+    @Test
+    void everyLevelOfTheLightComesBackAndNoOther() throws Exception {
+        for (int level = 0; level <= 11; level++) {
+            vendor.light = 5;
+            sent.clear();
+            LensSnapshot s = new LensSnapshot(vendor.optical, vendor.digital, vendor.limit, 0, 0, LensSnapshot.NONE, level, null);
+            assertThat(s.restore(LensMemory.lens(vendor.lens, vendor.page), vendor)).isEqualTo(LensSnapshot.Outcome.DONE);
+            assertWithMessage("" + level).that(vendor.light).isEqualTo(level < 1 || level > 10 ? 5 : level);
+        }
     }
 
     @Test
@@ -285,6 +380,44 @@ public final class LensRestoreTest {
         sent.clear();
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
         assertWithMessage("corners that the vendor's check refuses").that(sent).doesNotContain(CORNERS);
+        vendor.refused.clear();
+        vendor.lost.add(CHECK);
+        assertWithMessage("a check without an answer").that(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
+    }
+
+    /** The four corners mean nothing in the vendor's other kinds of keystone: they are not written there, and the user hears that the picture is another. */
+    @Test
+    void cornersAreNotForAnotherKindOfKeystone() throws Exception {
+        saved(6, 1, -300, 1200);
+        vendor.warped = true;
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
+        assertThat(sent).doesNotContain(CORNERS);
+        vendor.warped = false;
+        vendor.corners.x[0] = CORNER + 100;
+        vendor.warpsNext = true;
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.REFUSED);
+        assertThat(sent).contains(CORNERS);
+    }
+
+    @Test
+    void theOtherCornersOfTheGridStayAsTheyAre() throws Exception {
+        saved(6, 1, -300, 1200);
+        vendor.corners.x[0] = CORNER + 100;
+        vendor.corners.x[40] = 1920;
+        vendor.corners.y[40] = 1080;
+        assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
+        assertThat(vendor.corners.x[0]).isEqualTo(CORNER);
+        assertThat(vendor.corners.x[40]).isEqualTo(1920);
+        assertThat(vendor.corners.y[40]).isEqualTo(1080);
+    }
+
+    /** The clock of the app, which every other test here replaces. */
+    @Test
+    void theRealClockWaits() throws Exception {
+        long before = System.nanoTime(), now = System.currentTimeMillis();
+        LensSnapshot.REAL.sleep(3);
+        assertThat(System.nanoTime() - before).isAtLeast(3_000_000L);
+        assertThat(LensSnapshot.REAL.now()).isAtLeast(now);
     }
 
     @Test

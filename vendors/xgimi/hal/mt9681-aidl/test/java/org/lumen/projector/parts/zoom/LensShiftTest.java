@@ -10,6 +10,8 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.menu.LensPulse;
+import org.lumen.projector.geometry.GeometryOwed;
+import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.geometry.Way;
 
@@ -119,6 +121,57 @@ public final class LensShiftTest {
         assertThat(next.moving()).isFalse();
         next.press(Way.DOWN);
         assertThat(sent).containsExactly(PREPARE, move(ZoomHal.SHIFT_STOP), SETTLE, move(ZoomHal.SHIFT_DOWN)).inOrder();
+    }
+
+    /** Nobody after this process would know that the motor runs, so it does not. */
+    @Test
+    public void aMotorThatCannotBeWrittenDownIsStoppedAtOnce() {
+        vendor.diskFull = true;
+        assertThrows(HeldMotor.NotWritten.class, () -> lens.press(Way.UP));
+        assertThat(sent).containsExactly(PREPARE, move(ZoomHal.SHIFT_UP), move(ZoomHal.SHIFT_STOP)).inOrder();
+        assertThat(lens.moving()).isFalse();
+    }
+
+    /** A counted step on top of a held arrow: two moves at a time would leave the motor to whichever ends last. */
+    @Test
+    public void aCountedStepStopsTheHeldMoveFirst() throws Exception {
+        lens.press(Way.UP);
+        sent.clear();
+        assertThat(lens.nudge(Way.RIGHT)).isTrue();
+        assertThat(sent).containsExactly(move(ZoomHal.SHIFT_STOP), SETTLE, step(ZoomHal.SHIFT_RIGHT)).inOrder();
+        assertThat(lens.refused()).isFalse();
+        vendor.refused.add(step(ZoomHal.SHIFT_LEFT));
+        lens.nudge(Way.LEFT);
+        assertThat(lens.refused()).isTrue();
+    }
+
+    /** Only the arrow that was refused is: not the next one, whose call got lost or was not sent. */
+    @Test
+    public void theNextArrowIsNotRefusedBecauseOfTheLast() throws Exception {
+        vendor.refused.add(move(ZoomHal.SHIFT_LEFT));
+        lens.press(Way.LEFT);
+        lens.stop();
+        vendor.lost.add(move(ZoomHal.SHIFT_RIGHT));
+        assertThrows(IOException.class, () -> lens.press(Way.RIGHT));
+        assertThat(lens.refused()).isFalse();
+        lens.stop();
+        lens.press(Way.LEFT);
+        lens.stop();
+        assertThat(lens.refused()).isTrue();
+        vendor.vertical = "1,0";
+        assertThat(lens.nudge(Way.UP)).isFalse();
+        assertThat(lens.refused()).isFalse();
+    }
+
+    /** The end of the page: the compensation of the counted steps got lost, and the vendor is told all the same that the page is gone. */
+    @Test
+    public void aLostCompensationDoesNotKeepThePageOpen() throws Exception {
+        lens.nudge(Way.RIGHT);
+        vendor.lost.add(SETTLE);
+        sent.clear();
+        assertThrows(IOException.class, lens::hide);
+        assertThat(sent).containsExactly(SETTLE, "kstPrepare[false, 1]").inOrder();
+        assertThat(GeometryOwed.owed(GeometryOwed.prepare(1))).isFalse();
     }
 
     @Test

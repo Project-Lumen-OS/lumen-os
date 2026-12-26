@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.parts.zoom;
 
+import java.io.IOException;
 import java.lang.reflect.InvocationHandler;
 import java.lang.reflect.Method;
 import java.lang.reflect.Proxy;
@@ -22,21 +23,29 @@ import org.lumen.projector.picture.PicturePageHal;
 public final class WalkingLens implements InvocationHandler, LensSnapshot.Clock {
     public interface Happens { void run() throws Exception; }
 
-    private static final int NOWHERE = Integer.MIN_VALUE, OPTICAL_MAX = 10, DIGITAL_MAX = 6, LIMITS = 3;
+    /** The two halves of the vendor's lens as the app has them, in one client. */
+    public interface Client extends ZoomHal, LensMemoryHal {}
+
+    private static final int NOWHERE = Integer.MIN_VALUE, DIGITAL_MAX = 6, LIMITS = 3;
 
     public final List<String> sent = new ArrayList<>();
-    /** Calls as they are written down, which the vendor answers with no. */
-    public final Set<String> refused = new HashSet<>();
+    /** Calls as they are written down, which the vendor answers with no, and those that get lost. Reads by their name. */
+    public final Set<String> refused = new HashSet<>(), lost = new HashSet<>();
+    public int opticalMax = 10;
     public int optical = 3, digital, limit, hallH, hallV, iris = 20, light = 7;
     public final Keystone.Grid corners = new Keystone.Grid(Keystone.MODE_FOUR_POINT);
     /** Below this step the zoom does not go while the lens is shifted. */
     public int shiftedLimit;
     /** How far an axis comes between two reads, 0 is at once, and how far short of its aim it stops. */
     public int pace, shortBy;
+    /** So many reads pass before an axis starts, and the halls of a lens that stands differ by so much from read to read. */
+    public int late, jitter;
     public boolean zoomStands, cornersMove, cornersStand;
+    /** Another tool of the vendor has the keystone now, from the next write of the corners on. */
+    public boolean warped, warpsNext;
     /** The halls cannot be read. */
     public boolean noHalls;
-    private int aimH = NOWHERE, aimV = NOWHERE;
+    private int aimH = NOWHERE, aimV = NOWHERE, shake;
 
     public String list = "{\"count\":0,\"memories\":[]}", status;
     /** While the vendor's own recall runs. */
@@ -46,8 +55,8 @@ public final class WalkingLens implements InvocationHandler, LensSnapshot.Clock 
     public long now;
     public int sleeps;
 
-    public final ZoomHal lens = as(ZoomHal.class);
-    public final LensMemoryHal memory = as(LensMemoryHal.class);
+    public final Client lens = as(Client.class);
+    public final LensMemoryHal memory = lens;
     public final PicturePageHal page = as(PicturePageHal.class);
 
     private <T> T as(Class<T> hal) { return hal.cast(Proxy.newProxyInstance(hal.getClassLoader(), new Class<?>[] {hal}, this)); }
@@ -60,15 +69,16 @@ public final class WalkingLens implements InvocationHandler, LensSnapshot.Clock 
     }
 
     @Override public Object invoke(Object proxy, Method m, Object[] args) throws Throwable {
+        if (lost.contains(m.getName())) throw new IOException("lost");
         switch (m.getName()) {
             case "lensList": return list;
             case "lensStatus": return status;
             case "zoomStep": return new int[] {0, optical, digital};
-            case "zoomLimitStep": return new int[] {0, limit, 0};
+            case "zoomLimitStep": return new int[] {0, limit};
             case "shiftHalls": return halls();
             case "irisLevel": return iris;
             case "lightLevel": return light;
-            case "keystoneGet": return corners.copy();
+            case "keystoneGet": return warped ? new Keystone.Grid(Keystone.MODE_FOUR_POINT + 1) : corners.copy();
             default:
         }
         String call = m.getName() + (args == null ? "[]" : args[0] instanceof Keystone.Grid ? "" : Arrays.toString(args));
@@ -98,6 +108,7 @@ public final class WalkingLens implements InvocationHandler, LensSnapshot.Clock 
             case "lightLevelSet": light = (int) args[0]; return null;
             case "keystoneApply":
                 Keystone.Grid g = (Keystone.Grid) args[0];
+                warped = warpsNext;
                 if (!cornersStand) for (int i = 0; i < g.x.length; i++) at(i, g.x[i], g.y[i]);
                 return false;                                                       // the vendor's 0 for done arrives as a no
             default: return true;
@@ -110,7 +121,7 @@ public final class WalkingLens implements InvocationHandler, LensSnapshot.Clock 
     }
 
     private int zoom(int step) {
-        if (step > OPTICAL_MAX || limit != 0) return -1;
+        if (step > opticalMax || limit != 0) return -1;
         if (step < optical && step < shiftedLimit && (hallH != 0 || hallV != 0)) return -1;
         if (zoomStands) return 0;
         optical += Integer.signum(step - optical);
@@ -119,9 +130,13 @@ public final class WalkingLens implements InvocationHandler, LensSnapshot.Clock 
     }
 
     private String halls() {
-        hallH = run(hallH, aimH);
-        hallV = run(hallV, aimV);
-        return noHalls ? "" : "Hor hall " + hallH + ", step 3600; ver hall " + hallV + ", step 850";
+        if (late > 0) late--;
+        else {
+            hallH = run(hallH, aimH);
+            hallV = run(hallV, aimV);
+        }
+        shake = jitter - shake;
+        return noHalls ? "" : "Hor hall " + (hallH + shake) + ", step 3600; ver hall " + (hallV + shake) + ", step 850";
     }
 
     private int run(int at, int aim) {

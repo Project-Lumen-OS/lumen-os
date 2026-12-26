@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.parts.lensmemory;
 
-import java.util.Locale;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -397,10 +396,5 @@ public final class LensSnapshot {
 
     private static int value(String w) {
         return "-".equals(w) ? NONE : Integer.parseInt(w.trim());
-    }
-
-    @Override public String toString() {
-        return String.format(Locale.ROOT, "zoom %s/%s/%s shift %s/%s iris %s light %s corners %s", word(optical),
-                word(digital), word(limit), word(hallH), word(hallV), word(iris), word(light), corners == null ? "-" : "4");
     }
 }

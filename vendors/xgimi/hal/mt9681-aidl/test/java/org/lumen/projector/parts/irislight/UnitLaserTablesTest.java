@@ -44,6 +44,7 @@ public final class UnitLaserTablesTest {
     @Test
     void oneSegmentOfTheZoomIsEnoughToLowerTheTop() {
         LaserTables.unit(dir, 10, 7);
+        assertWithMessage("a table that rises to its last level is free up to that").that(tops()).isEqualTo(new int[] {10, 7});
         LaserTables.write(dir, name(LaserTables.ZOOMS[1], F5_5), file(table(5)));
         assertThat(tops()).isEqualTo(new int[] {5, 7});
     }
@@ -55,6 +56,8 @@ public final class UnitLaserTablesTest {
             t[4][laser] = 1000;                                        // level 4 is brighter, 5 to 9 are not
             List<int[][]> one = java.util.Collections.singletonList(java.util.Arrays.copyOfRange(t, 1, 11));
             assertThat(IrisLight.cap(one)).isEqualTo(3);
+            t[4][laser] = t[10][laser];
+            assertWithMessage("as bright as the stock is not brighter").that(IrisLight.cap(one)).isEqualTo(10);
         }
         assertThat(IrisLight.cap(List.of())).isEqualTo(0);
         assertThat(IrisLight.cap(null)).isEqualTo(0);
@@ -110,6 +113,66 @@ public final class UnitLaserTablesTest {
         assertThat(tops()).isEqualTo(new int[] {8, 7});
         LaserTables.write(dir, UnitLaserTables.OTA, "[{\"key\": \"EN_LENS_THREE_SEG+EN_LUMENS_MOVIE\"}]");
         assertThat(tops()).isNull();
+    }
+
+    /** The three zoom segments with these iris steps for each stop of {@code perMille}. */
+    private void aperture(String perMille, String iris1, String iris2) {
+        StringBuilder b = new StringBuilder("aperturePerMillCurve = {" + perMille + "};\n");
+        for (int i = 0; i < LaserTables.ZOOMS.length; i++) {
+            b.append("apertureOnZoomRatio_" + (i + 1) + " = " + Integer.parseInt(LaserTables.ZOOMS[i]) / 1000.0 + ";\n");
+            b.append("apertureStepIris1CurveZoomSeg_" + (i + 1) + " = {" + iris1 + "};\napertureStepIris2CurveZoomSeg_" + (i + 1) + " = {" + iris2 + "};\n");
+        }
+        LaserTables.write(dir, UnitLaserTables.APERTURE, b.toString());
+    }
+
+    @Test
+    void theStopsStandAnywhereInTheCurve() {
+        LaserTables.unit(dir, 8, 7);
+        aperture("400, 200, 1000", "3, 0, 30", "21, 31, 0");
+        assertThat(tops()).isEqualTo(new int[] {8, 7});
+    }
+
+    /** The curves of a unit end before the narrow stops: its files have the other name. */
+    @Test
+    void aStopWithoutStepsOfTheIrisHasItsPerMilleName() throws IOException {
+        LaserTables.unit(dir, 8, 7);
+        for (String zoom : LaserTables.ZOOMS) {
+            for (int iris : new int[] {F5_5, F7}) Files.move(dir.resolve(name(zoom, iris)), dir.resolve(LaserTables.perMille(zoom, iris)));
+        }
+        aperture("1000, 800, 600, 400, 200", "30, 12, 7", "0, 5, 9, 21, 31");
+        assertThat(tops()).isEqualTo(new int[] {8, 7});
+        aperture("1000, 800, 600, 400, 200", "30, 12, 7, 3, 0", "0, 5, 9");
+        assertThat(tops()).isEqualTo(new int[] {8, 7});
+    }
+
+    private int[] topsWith(String everyFile) {
+        LaserTables.unit(dir, 8, 7);
+        for (String zoom : LaserTables.ZOOMS) for (int iris : new int[] {F5_5, F7}) LaserTables.write(dir, name(zoom, iris), everyFile);
+        return tops();
+    }
+
+    /** One table more that nobody can read, the same in every file, so no file gives the other away. What it says of the light is not known. */
+    @Test
+    void anUnknownTableBesideTheGoodOnesIsNotPassedOver() {
+        String good = file(table(7));
+        assertThat(topsWith(good)).isEqualTo(new int[] {7, 7});
+        assertThat(topsWith(good + " ".repeat((1 << 20) - good.length()))).isEqualTo(new int[] {7, 7});
+        Map<String, String> bad = new TreeMap<>();
+        // from the inside: a kind of white, a mode of the light, a page, a lens
+        for (int braces = 5; braces >= 2; braces--) {
+            int at = good.length() - braces;
+            for (String more : new String[] {"5", "[]", "\"text\""}) bad.put(braces + " " + more, good.substring(0, at) + ",\"31\":" + more + good.substring(at));
+        }
+        bad.put("a mode without a table", good.substring(0, good.length() - 4) + ",\"31\":{}" + good.substring(good.length() - 4));
+        bad.put("no red", good.replace("\"s16R\":120,", "\"s16R\":0,"));
+        bad.put("no green", good.replace("\"s16G\":121,", "\"s16G\":0,"));
+        bad.put("no blue", good.replace("\"s16B\":122,", "\"s16B\":0,"));
+        bad.put("no map at all", "[1]");
+        bad.put("an empty map", "{\"electricTablesMap\":{}}");
+        bad.forEach((what, text) -> {
+            assertWithMessage(what).that(text).isNotEqualTo(good);
+            assertWithMessage(what).that(topsWith(text)).isNull();
+        });
     }
 
     @Test

@@ -52,8 +52,6 @@ public final class GeometrySession {
         return GameState.running(prop.get());
     }
 
-    boolean isOpen() { return open; }
-
     /** The window shows (KeyStoneWind showKstWind / RotateWind showWind): 147(1), the move auto keystone paused. */
     public void open() throws Exception {
         if (open) return;

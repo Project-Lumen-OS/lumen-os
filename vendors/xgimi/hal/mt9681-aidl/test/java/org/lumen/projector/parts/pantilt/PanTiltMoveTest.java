@@ -11,7 +11,9 @@ import java.util.List;
 
 import org.junit.jupiter.api.Test;
 import org.lumen.menu.PictureSpot;
+import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.HeldMotor;
+import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.ShiftIo.Place;
 import org.lumen.projector.geometry.ShiftIo.Says;
 import org.lumen.projector.geometry.Way;
@@ -32,6 +34,17 @@ public final class PanTiltMoveTest {
         assertThat(s.y(PictureSpot.BR)).isEqualTo(0.75f);
         assertThat(s.ways()).isEqualTo(PictureSpot.LEFT | PictureSpot.DOWN);
         assertThat(vendor.sent).isEmpty();                              // looking moves nothing
+    }
+
+    /** One way that the vendor does not answer is closed. The picture and the other ways are shown all the same. */
+    @Test
+    public void aWayWithoutAnAnswerIsClosed() {
+        vendor.free.add(PanTiltHal.UP);
+        vendor.free.add(PanTiltHal.RIGHT);
+        vendor.lost.add("translate[" + PanTiltHal.RIGHT + ", true]");
+        PictureSpot s = page.spot(vendor.hal);
+        assertThat(s.known()).isTrue();
+        assertThat(s.ways()).isEqualTo(PictureSpot.UP);
     }
 
     @Test
@@ -158,9 +171,75 @@ public final class PanTiltMoveTest {
         assertThat(page.head().timer()).isLessThan(0L);
     }
 
+    /** Whatever gets lost at the end, the vendor hears that the page is gone, and nobody owes it that word any more. */
+    @Test
+    public void aLostCallAtTheEndHoldsUpNoOther() throws Exception {
+        for (String[] gone : new String[][] {{}, {RESUME}, {STOP_PAN}, {STOP_PAN, RESUME}}) {
+            for (boolean arrow : new boolean[] {true, false}) {
+                String what = String.join(" and ", gone) + (arrow ? "" : ", no arrow");
+                vendor.free.add(PanTiltHal.UP);
+                page.open();
+                if (arrow) page.down(Way.UP);
+                assertWithMessage(what).that(GeometryOwed.owed(GeometryOwed.prepare(1))).isEqualTo(arrow);
+                sent();
+                vendor.lost.addAll(List.of(gone));
+                if (gone.length == 0) page.close();
+                else assertThrows(IOException.class, page::close, what);
+                List<String> all = new ArrayList<>(List.of(STOP_PAN, STOP_TILT, RESUME));
+                if (arrow) all.add(LEAVE);
+                assertWithMessage(what).that(sent()).containsExactlyElementsIn(all).inOrder();
+                assertWithMessage(what).that(GeometryOwed.owed(GeometryOwed.prepare(1))).isFalse();
+                vendor.lost.clear();
+            }
+        }
+    }
+
     // ------------------------------------------------------------------ PanTiltShift, the page of the screen
 
-    private final PanTiltShift screen = new PanTiltShift(vendor.head, vendor.hal, true, line -> { });
+    private final List<String> log = new ArrayList<>();
+    private final PanTiltShift screen = new PanTiltShift(vendor.head, vendor.hal, true, log::add);
+
+    /** The head has no timeout of its own: each call that touches it sets the watchdog anew, also one that failed. */
+    @Test
+    public void theWatchdogFollowsEveryCallOfTheHead() throws Exception {
+        List<Long> timers = new ArrayList<>();
+        screen.timer(() -> timers.add(screen.motor().timer()));
+        ShiftIo arrows = screen.shift();
+        screen.open("test");
+        arrows.press(Way.RIGHT, false);
+        arrows.press(Way.RIGHT, true);
+        arrows.release(Way.RIGHT);
+        assertThat(timers).containsExactly(HeldMotor.WATCHDOG_MS, HeldMotor.WATCHDOG_MS, -1L).inOrder();
+        arrows.press(Way.UP, false);
+        vendor.lost.add(STOP_TILT);
+        assertThrows(IOException.class, () -> arrows.release(Way.UP));
+        assertThat(screen.close("test", false)).isFalse();
+        assertThat(timers.subList(3, 6)).containsExactly(HeldMotor.WATCHDOG_MS, HeldMotor.RETRY_MS, HeldMotor.RETRY_MS).inOrder();
+        assertThat(log).containsExactly("the head turns RIGHT", "the head turns UP", "test close: java.io.IOException: lost").inOrder();
+        vendor.lost.clear();
+        assertThat(screen.close("test", false)).isTrue();
+        assertThat(timers.get(6)).isEqualTo(-1L);
+    }
+
+    /** The focus of the window goes with the arrow held: no key up comes any more, so both axes stop. */
+    @Test
+    public void aWindowThatLosesTheFocusStopsBothAxes() throws Exception {
+        screen.open("test");
+        screen.press(Way.RIGHT, false);
+        sent();
+        screen.release(null);
+        assertThat(sent()).containsExactly(STOP_PAN, STOP_TILT).inOrder();
+        assertThat(screen.motor().moving()).isFalse();
+    }
+
+    /** The keystone after a move cannot be paused: the page comes up all the same, and the log says so. A lost call never closes it. */
+    @Test
+    public void aPauseThatGotLostKeepsNoPageShut() {
+        vendor.lost.add(PAUSE);
+        assertThat(screen.open("test")).isTrue();
+        assertThat(log).containsExactly("test open: java.io.IOException: lost");
+        assertThat(screen.badReply(new IOException("lost"))).isFalse();
+    }
 
     @Test
     public void aSessionPausesTheKeystoneAfterAMoveAndGivesItBack() throws Exception {

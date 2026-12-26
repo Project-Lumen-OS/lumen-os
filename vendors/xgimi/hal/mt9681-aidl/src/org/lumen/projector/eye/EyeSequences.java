@@ -46,24 +46,15 @@ public final class EyeSequences {
     }
 
     /**
-     * What persist.sys.humandetect.enable must be set to so that it follows the vendor's switch (62, Env
-     * HumanDetect_OnOff, shared by every system on the unit), or null when it already does or 62 is unknown. The
-     * property lives in each system's own /data and goes stale (switched on again in the stock, the other system still said false); the stock SystemUI HumanDetectUtils reads it with default "true".
-     */
-    static String eyePropFix(Boolean sw, String prop) {
-        if (sw == null) return null;
-        String want = String.valueOf(sw.booleanValue());
-        return want.equals(prop == null ? "" : prop.trim()) ? null : want;
-    }
-
-    /**
-     * At boot (EyeSwitch): read 62 and make the property follow it (eyePropFix). Read only towards the vendor:
-     * 61 / 126 are never sent here, the property is the only write. Returns the 62 value.
+     * At boot (EyeSwitch): read 62 and make persist.sys.humandetect.enable ({@code prop} now) follow it, when it does not. The vendor's switch
+     * is shared by every system on the unit (Env HumanDetect_OnOff), the property lives in each system's own /data and goes stale (switched on
+     * again in the stock, the other system still said false); the stock SystemUI HumanDetectUtils reads it with default "true". Read only
+     * towards the vendor: 61 / 126 are never sent here, the property is the only write. Returns the 62 value.
      */
     public static boolean eyePropFollow(EyeHal h, Props p, String prop) throws Exception {
         boolean on = eyeSwitch(h, p);
-        String fix = eyePropFix(on, prop);
-        if (fix != null) p.set(EYE_PROP, fix);
+        String want = String.valueOf(on);
+        if (prop == null || !want.equals(prop.trim())) p.set(EYE_PROP, want);
         return on;
     }
 

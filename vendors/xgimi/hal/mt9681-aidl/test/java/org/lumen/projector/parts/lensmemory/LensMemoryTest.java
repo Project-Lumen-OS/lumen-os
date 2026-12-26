@@ -48,7 +48,7 @@ public final class LensMemoryTest {
     void whereTheLensStands() throws Exception {
         String at = "{\"curID\":3,\"isAtPosition\":";
         String[] yes = {at + "\u0001}", at + "true}"};
-        String[] no = {at + "\u0000}", at + "false}", "{\"curID\":-1,\"isAtPosition\":\u0000}", "garbage", "", null};
+        String[] no = {at + "\u0000}", at + "false}", "{\"curID\":-1,\"isAtPosition\":\u0000}", "{\"curID\":\"x\",\"isAtPosition\":true}", "garbage", "", null};
         for (String s : yes) {
             vendor.status = s;
             assertWithMessage(s).that(memory.current()).isEqualTo(3);
@@ -77,6 +77,7 @@ public final class LensMemoryTest {
     @Test
     void aNameIsShortAndCannotBreakTheList() throws Exception {
         assertThat(LensMemory.clean(" a\nb\u0007\"\\c ")).isEqualTo("abc");
+        assertThat(LensMemory.clean(" Sofa, left side ")).isEqualTo("Sofa, left side");
         assertThat(LensMemory.clean("abcdefghijklmnopqrstuvwxyz0123456789")).hasLength(LensMemoryHal.NAME_MAX);
         assertThat(LensMemory.clean(null)).isEmpty();
         assertThat(LensMemory.json(1, "a\"b\\c", null)).isEqualTo("{\"id\":1,\"name\":\"a\\\"b\\\\c\"}");
@@ -91,6 +92,8 @@ public final class LensMemoryTest {
         assertThat(memory.create("Seventh")).isEqualTo(LensMemory.Save.FULL);
         vendor.list = list(java.util.Arrays.copyOf(all, all.length - 1));
         assertThat(memory.create("Sixth")).isEqualTo(LensMemory.Save.DONE);
+        vendor.list = list(entry(LensMemoryHal.ID_MAX - 1, "Last but one"));
+        assertThat(memory.create("Last")).isEqualTo(LensMemory.Save.DONE);
         vendor.list = list(entry(LensMemoryHal.ID_MAX, "Last"));
         assertThat(memory.create("No number left")).isEqualTo(LensMemory.Save.FULL);
     }
@@ -152,6 +155,7 @@ public final class LensMemoryTest {
         LensList l = network.lensList();
         assertThat(l.toString()).isEqualTo("[1:Sofa, 3:Bed] at 3");
         assertThat(l.moving).isFalse();
+        assertThat(network.lensBusy()).isNull();
         assertThat(network.lensRecall(3).kind).isEqualTo(ResultKind.DONE);
         assertThat(sent).containsExactly(GO);
         vendor.refused.add(GO);
@@ -162,7 +166,7 @@ public final class LensMemoryTest {
 
     // ------------------------------------------------------------------ Lumen's own copy of a position
     private final LensMemory.MemoryStore store = new LensMemory.MemoryStore();
-    private final LensMemory copies = new LensMemory(vendor.memory, vendor.lens, vendor.page, store);
+    private final LensMemory copies = LensMemory.withCopies(vendor.lens, vendor.page, store);
 
     @Test
     void aCopyComesWithASaveAndGoesWithThePosition() throws Exception {
@@ -183,6 +187,9 @@ public final class LensMemoryTest {
         copies.rename(bed, "Bedroom");
         assertThat(store.get(COPY + 3)).isEqualTo(copy);
         copies.noAutofocus(3, true);
+        vendor.refused.add("lensUpdate[3, {\"id\":3,\"name\":\"Bed\",\"option\":\"update_all\"}]");
+        assertThat(copies.update(bed)).isFalse();
+        assertWithMessage("the vendor still has the old place, and so does the copy").that(store.get(COPY + 3)).isEqualTo(copy);
         vendor.refused.add("lensDelete[3]");
         assertThat(copies.delete(bed)).isFalse();
         assertThat(copies.noAutofocus(3)).isTrue();
@@ -200,14 +207,35 @@ public final class LensMemoryTest {
         assertThat(store.get(COPY + 1)).isNull();
     }
 
+    /** Each value is read on its own: one that the unit does not answer is left out, and without the zoom and the shift there is no copy at all. */
+    @Test
+    void whatCannotBeReadIsNotInTheCopy() throws Exception {
+        LensMemory.Entry bed = new LensMemory.Entry(3, "Bed");
+        vendor.optical = 9;
+        vendor.lost.addAll(List.of("zoomLimitStep", "irisLevel", "lightLevel", "keystoneGet"));
+        copies.update(bed);
+        assertThat(store.get(COPY + 3)).isEqualTo("s1;9;0;-;0;0;-;-;-");
+        assertThat(copies.kept(3)).isTrue();
+        vendor.lost.add("zoomStep");
+        copies.update(bed);
+        assertThat(store.get(COPY + 3)).isEqualTo("s1;-;-;-;0;0;-;-;-");
+        assertWithMessage("a lens that is only half known").that(copies.kept(3)).isFalse();
+        vendor.lost.add("shiftHalls");
+        copies.update(bed);
+        assertThat(store.get(COPY + 3)).isNull();
+    }
+
     @Test
     void aCopyIsReadBackAsItWasWritten() {
         LensSnapshot all = new LensSnapshot(12, 3, -1, -120, 2400, 55, 6, new int[] {1, 2, 3, 4, 5, 6, 7, 8});
         LensSnapshot some = new LensSnapshot(4, LensSnapshot.NONE, LensSnapshot.NONE, 0, 0, LensSnapshot.NONE, 7, null);
         assertThat(all.encode()).isEqualTo("s1;12;3;-1;-120;2400;55;6;1,2,3,4,5,6,7,8");
         assertThat(some.encode()).isEqualTo("s1;4;-;-;0;0;-;7;-");
-        for (LensSnapshot s : new LensSnapshot[] {all, some}) assertThat(LensSnapshot.decode(s.encode()).encode()).isEqualTo(s.encode());
-        for (String other : new String[] {null, "", "s2;1;2;3;4;5;6;7;-", "s1;1;2;3", "s1;x;2;3;4;5;6;7;-", "s1;1;2;3;4;5;6;7;1,2", "s1;1;2;3;9999;5;6;7;-"}) {
+        LensSnapshot ends = new LensSnapshot(0, 0, 0, -5000, 5000, 20, 1, null), others = new LensSnapshot(0, 0, 0, 5000, -5000, 20, 1, null),
+                noShift = new LensSnapshot(4, 0, 0, LensSnapshot.NONE, LensSnapshot.NONE, 20, 1, null);
+        for (LensSnapshot s : new LensSnapshot[] {all, some, ends, others, noShift}) assertThat(LensSnapshot.decode(s.encode()).encode()).isEqualTo(s.encode());
+        for (String other : new String[] {null, "", "s2;1;2;3;4;5;6;7;-", "s1;1;2;3", "s1;x;2;3;4;5;6;7;-", "s1;1;2;3;4;5;6;7;1,2", "s1;1;2;3;9999;5;6;7;-", "s1;1;2;3;-9999;5;6;7;-",
+                "s1;1;2;3;4;9999;6;7;-", "s1;1;2;3;4;-9999;6;7;-"}) {
             assertWithMessage(other).that(LensSnapshot.decode(other)).isNull();
         }
     }
@@ -216,6 +244,7 @@ public final class LensMemoryTest {
     void theHallsAreReadOutOfTheVendorsSentence() {
         assertThat(LensSnapshot.halls("Hor hall -120, step 3480; ver hall 2400, step 3250")).isEqualTo(new int[] {-120, 2400});
         assertThat(LensSnapshot.halls("Hor hall -5000, step 0; ver hall 5000, step 9")).isEqualTo(new int[] {-5000, 5000});
+        assertThat(LensSnapshot.halls("Hor hall 5000, step 0; ver hall -5000, step 9")).isEqualTo(new int[] {5000, -5000});
         for (String none : new String[] {null, "", "no Tilt-Shift", "Hor hall 5001, step 1; ver hall 0, step 1", "Hor hall 0, step 1; ver hall -5001, step 1"}) {
             assertWithMessage(none).that(LensSnapshot.halls(none)).isNull();
         }

@@ -73,10 +73,6 @@ final class LensHold {
         refused = false;
     }
 
-    boolean prepared() {
-        return prepared;
-    }
-
     /** The stock direction of a key for a put mode (DisplayManager 3). */
     static int direction(Way k, int putMode) {
         boolean front = Placement.isDesk(putMode);
@@ -119,9 +115,7 @@ final class LensHold {
     }
 
     /** The motor's timer: no key repeat and no UP, or a lost stop once more. */
-    boolean timeUp() throws Exception {
-        return stopped(motor.timeUp());
-    }
+    void timeUp() throws Exception { stopped(motor.timeUp()); }
 
     private boolean stopped(boolean stopped) throws Exception {
         if (!stopped) return false;
@@ -151,11 +145,10 @@ final class LensHold {
     }
 
     /** The fine presses stopped (FINE_SETTLE_MS) or the page goes: setTiltShiftCompensation() once, as after a stop. */
-    boolean settle() throws Exception {
-        if (!nudged) return false;
+    void settle() throws Exception {
+        if (!nudged) return;
         nudged = false;
         h.shiftCompensation();
-        return true;
     }
 
     /** The page hides: stock onDisplacePageHide, setKstPrepare(false, 1) after a key (a moving lens stops first). */

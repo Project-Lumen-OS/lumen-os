@@ -4,8 +4,15 @@ package org.lumen.projector.parts.zoom;
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.projector.geometry.GeometryOwed;
+import org.lumen.projector.geometry.HeldMotor;
+import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.ShiftIo.Says;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.geometry.ZoomIo.Answer;
@@ -18,7 +25,12 @@ public final class Mt9681ZoomTest {
     private static final String SCREEN_OFF = "pushPullScreenState[0]";
 
     private final MovingVendor vendor = new MovingVendor();
-    private final Mt9681Zoom zoom = new Mt9681Zoom(vendor.hal, line -> { });
+    private final List<String> log = new ArrayList<>();
+    private final Mt9681Zoom zoom = new Mt9681Zoom(vendor.hal, log::add);
+    /** What the timer of the motor was set to, each time. */
+    private final List<Long> timers = new ArrayList<>();
+
+    @BeforeEach void theTimerOfTheApp() { zoom.timer(() -> timers.add(zoom.motor().timer())); }
 
     private Size opened() throws Exception {
         assertThat(zoom.open("test")).isTrue();
@@ -133,6 +145,43 @@ public final class Mt9681ZoomTest {
         }
     }
 
+    /** The bounds are those of the calls themselves: what still fits is a dial, one step more is none. */
+    @Test public void theLargestDialThatTheCallsCanTake() throws Exception {
+        vendor.opticalMax = Mt9681Zoom.MAX_OPTICAL;
+        vendor.limits = Mt9681Zoom.MAX_LIMIT;
+        vendor.digitalMin = -Mt9681Zoom.MAX_DIGITAL;
+        vendor.digitalMax = Mt9681Zoom.MAX_DIGITAL;
+        assertThat(opened().dial.positions()).isEqualTo(16 + 201 + 400);
+        zoom.close("test", false);
+        vendor.limits = Mt9681Zoom.MAX_LIMIT + 1;
+        assertThat(opened().dial.limit()).isEqualTo(0);
+        zoom.close("test", false);
+        vendor.opticalMax = vendor.optical = vendor.digitalMin = 0;
+        vendor.digitalMax = 6;
+        vendor.limits = 3;
+        assertThat(opened().dial.positions()).isEqualTo(3 + 1 + 6);           // a lens without a step of its own
+    }
+
+    /** Such an answer sends nothing, and the screen knows that it was one: it stays and asks again, where a dead vendor closes it. */
+    @Test public void anAnswerThatMakesNoDialIsABadReply() throws Exception {
+        Runnable[] bad = {() -> vendor.empty.add("zoomRange[]"), () -> vendor.empty.add("zoomStep[]"), () -> vendor.opticalMax = 201, () -> vendor.digitalMax = 201,
+                () -> vendor.digitalMin = -201};
+        Size s = opened();
+        zoom.key(false);
+        vendor.sent.clear();
+        for (Runnable b : bad) {
+            b.run();
+            assertThat(zoom.badReply(assertThrows(Exception.class, () -> zoom.press(s, SMALLER)))).isTrue();
+            vendor.empty.clear();
+            vendor.opticalMax = 10;
+            vendor.digitalMin = 0;
+            vendor.digitalMax = 6;
+        }
+        vendor.lost.add("zoomStep[]");
+        assertThat(zoom.badReply(assertThrows(Exception.class, () -> zoom.press(s, SMALLER)))).isFalse();
+        assertThat(vendor.sent).isEmpty();
+    }
+
     @Test public void aReadThatFailsBetweenTwoPressesSendsNothing() throws Exception {
         Size s = opened();
         zoom.key(false);
@@ -171,6 +220,36 @@ public final class Mt9681ZoomTest {
         assertThat(GeometryOwed.owed(GeometryOwed.SCREEN)).isFalse();
     }
 
+    /** Each of the two pages has its own preparation, and the one that did not go back is told. */
+    @Test public void aPreparationThatStaysIsNoGoodEnd() throws Exception {
+        for (int page = 1; page <= 2; page++) {
+            opened();
+            zoom.key(false);
+            zoom.key(true);
+            vendor.lost.add("kstPrepare[false, " + page + "]");
+            assertThat(zoom.close("test", false)).isFalse();
+            assertThat(vendor.sent).containsAtLeast("kstPrepare[false, 2]", "kstPrepare[false, 1]", SCREEN_OFF).inOrder();
+            assertThat(GeometryOwed.owed(GeometryOwed.prepare(page))).isTrue();
+            assertThat(GeometryOwed.owed(GeometryOwed.prepare(3 - page))).isFalse();
+            vendor.lost.clear();
+            vendor.process();
+        }
+    }
+
+    /** What a report of a user has of the lens. */
+    @Test public void whatWasSentAndWhatGotLostIsInTheLog() throws Exception {
+        Size s = opened();
+        press(s, SMALLER, Answer.MOVED);
+        assertThat(log).containsExactly("OPTICAL(4) -> 0");
+        vendor.lost.add("zoomStep[]");
+        assertThat(zoom.lens()).isEqualTo(-1);
+        vendor.lost.add("zoomFinish[]");
+        zoom.close("test", false);
+        assertThat(log.subList(1, 3)).containsExactly("98: java.io.IOException: lost", "94: java.io.IOException: lost").inOrder();
+        assertThat(opened()).isNull();
+        assertThat(log.get(3)).startsWith("no sizes: ");
+    }
+
     // ------------------------------------------------------------------ the two pages
 
     @Test public void eachPageTakesBackItsPreparation() throws Exception {
@@ -178,7 +257,7 @@ public final class Mt9681ZoomTest {
         zoom.key(false);
         assertThat(zoom.page(true, s)).isSameInstanceAs(s);
         zoom.key(true);
-        zoom.page(false, s);
+        assertThat(zoom.page(false, s).at).isEqualTo(6);
         zoom.key(false);
         assertThat(vendor.sent).containsExactly("kstPrepare[true, 2]", "kstPrepare[false, 2]", "shiftPage[true]", "kstPrepare[true, 1]", "kstPrepare[false, 1]",
                 "zoomFinish[]", "zoomStart[]", "shiftPage[false]", "kstPrepare[true, 2]").inOrder();
@@ -197,6 +276,98 @@ public final class Mt9681ZoomTest {
         assertThat(vendor.sent).containsExactly("kstPrepare[true, 1]", "shiftMove[1]", "shiftMove[5]", "shiftCompensation[]").inOrder();
         zoom.look();
         assertThat(zoom.look().again).isLessThan(0L);                     // it coasts no longer
+    }
+
+    /** The motor has no timeout of its own: each call that touches it sets the watchdog anew, also one that failed. */
+    @Test public void theWatchdogFollowsEveryCallOfTheMotor() throws Exception {
+        opened();
+        ShiftIo.Place held = zoom.press(Way.UP, false);
+        assertThat(held.again).isEqualTo(LensFollow.EVERY_MS);
+        assertThat(zoom.press(Way.UP, true)).isSameInstanceAs(ShiftIo.Place.SAME);
+        assertThat(timers).containsExactly(HeldMotor.WATCHDOG_MS, HeldMotor.WATCHDOG_MS);
+        vendor.lost.add("shiftMove[5]");
+        assertThrows(IOException.class, () -> zoom.release(Way.UP));
+        assertThat(timers.remove(2)).isEqualTo(HeldMotor.RETRY_MS);
+        zoom.press(Way.UP, true);                                         // a repeat does not put off the stop that is due again
+        assertThat(timers).hasSize(2);
+        assertThrows(IOException.class, () -> zoom.press(Way.DOWN, false));
+        assertThat(timers.remove(2)).isEqualTo(HeldMotor.RETRY_MS);
+        vendor.lost.clear();
+        zoom.fine(Way.RIGHT);
+        assertThat(timers.remove(2)).isEqualTo(-1L);
+        zoom.press(Way.UP, false);
+        zoom.page(false, null);
+        assertThat(timers).containsExactly(HeldMotor.WATCHDOG_MS, HeldMotor.WATCHDOG_MS, HeldMotor.WATCHDOG_MS, -1L).inOrder();
+    }
+
+    /** The remote went away with the key held: the watchdog stops the lens, and the screen still shows where it comes to rest. */
+    @Test public void aLensThatTheWatchdogStoppedIsFollowedToItsRest() throws Exception {
+        opened();
+        zoom.press(Way.UP, false);
+        zoom.look();
+        vendor.sent.clear();
+        zoom.timeUp();
+        assertThat(vendor.sent).containsExactly("shiftMove[5]", "shiftCompensation[]").inOrder();
+        assertThat(zoom.look().again).isEqualTo(LensFollow.EVERY_MS);
+        assertThat(zoom.look().again).isLessThan(0L);
+    }
+
+    /** The same for the key that is let go: it may coast. */
+    @Test public void aLensIsReadTwiceAfterItsKeyIsUp() throws Exception {
+        opened();
+        zoom.press(Way.UP, false);
+        zoom.look();
+        zoom.release(Way.UP);
+        assertThat(zoom.look().again).isEqualTo(LensFollow.EVERY_MS);
+        assertThat(zoom.look().again).isLessThan(0L);
+    }
+
+    @Test public void theScreenSaysWhatBecameOfAnArrow() throws Exception {
+        opened();
+        assertThat(zoom.look().says).isEqualTo(Says.NOTHING);
+        zoom.press(Way.RIGHT, false);
+        vendor.horizontal = "0,0.5";
+        assertThat(zoom.look().says).isEqualTo(Says.MOVES);
+        vendor.refused.add("shiftMove[3]");
+        zoom.press(Way.LEFT, false);                                       // the way it went before says nothing for this one
+        assertThat(zoom.look().says).isEqualTo(Says.REFUSED);
+        zoom.release(Way.LEFT);
+        zoom.reset();
+        assertThat(zoom.look().says).isEqualTo(Says.NOTHING);
+        vendor.horizontal = "0,1";
+        zoom.look();
+        zoom.press(Way.RIGHT, false);
+        assertThat(zoom.look().says).isEqualTo(Says.EDGE);
+        vendor.horizontal = null;
+        assertThat(zoom.look().says).isEqualTo(Says.UNKNOWN);
+    }
+
+    @Test public void aSmallStepThatIsRefusedIsSaidToo() throws Exception {
+        opened();
+        zoom.look();
+        zoom.press(Way.RIGHT, false);
+        vendor.horizontal = "0,0.5";
+        zoom.look();
+        vendor.refused.add("shiftSteps[21, 20]");
+        zoom.fine(Way.RIGHT);
+        assertThat(log).isEmpty();
+        assertThat(zoom.look().says).isEqualTo(Says.REFUSED);
+        vendor.horizontal = "0,1";
+        zoom.fine(Way.RIGHT);
+        assertThat(log).containsExactly("fine RIGHT: at the end or from an unknown place, nothing sent");
+    }
+
+    /** Somebody else has moved the lens in the meantime, a stored position for example. That is no move of now. */
+    @Test public void aLensThatStandsElsewhereAtTheNextOpeningDoesNotMove() throws Exception {
+        Size s = opened();
+        zoom.look();
+        zoom.close("test", false);
+        vendor.horizontal = "0,0.4";
+        opened();
+        assertThat(zoom.look().says).isEqualTo(Says.NOTHING);
+        vendor.horizontal = "0,0.7";
+        zoom.page(true, s);
+        assertThat(zoom.look().says).isEqualTo(Says.NOTHING);
     }
 
     @Test public void smallStepsGetOneCompensationOnceTheKeysRest() throws Exception {

@@ -43,6 +43,7 @@ public final class MotorsTakenTest {
     public void anAutoKeystoneWaitsForThePageThatIsOpen() throws Exception {
         GeometryOwner.opened(Tool.FOCUS, this);
         assertThat(GeometrySequences.autoKeystoneIfFree(vendor.hal)).isEqualTo(GeometrySequences.AK_TAKEN);
+        assertThat(GeometrySequences.screenFitIfFree(vendor.hal)).isEqualTo(GeometrySequences.AK_TAKEN);
         assertThat(vendor.sent).isEmpty();
         GeometryOwner.closed(this);
         GeometrySequences.autoKeystoneIfFree(vendor.hal);

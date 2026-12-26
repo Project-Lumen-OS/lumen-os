@@ -25,7 +25,10 @@ public final class MovingVendor implements InvocationHandler {
     public final List<String> sent = new ArrayList<>();
     /** Calls as they are written down, e.g. "shiftMove[5]". */
     public final Set<String> lost = new HashSet<>(), refused = new HashSet<>();
+    /** Reads of the dial that come back empty. */
+    final Set<String> empty = new HashSet<>();
     final OwedCalls.Memory disk = new OwedCalls.Memory();
+    boolean diskFull;
     int put = Placement.FRONT_DESK;
     /** The answers of 98 and 97 per axis; null = the read fails. */
     String horizontal = "0,0", vertical = "0,0";
@@ -52,7 +55,13 @@ public final class MovingVendor implements InvocationHandler {
     }
 
     /** A new process: it knows of the ones before only what is on the disk. */
-    public void process() { GeometryOwed.install(new OwedCalls(disk, (key, e) -> { })); }
+    public void process() {
+        GeometryOwed.install(new OwedCalls(new OwedCalls.Store() {
+            @Override public boolean get(String key) { return disk.get(key); }
+
+            @Override public boolean put(String key, boolean on) { return !diskFull && disk.put(key, on); }
+        }, (key, e) -> { }));
+    }
 
     @Override public Object invoke(Object proxy, java.lang.reflect.Method m, Object[] args) throws Throwable {
         switch (m.getName()) {
@@ -67,8 +76,8 @@ public final class MovingVendor implements InvocationHandler {
             case "zoomQuery": return read(m, args, (int) args[0] == ZoomHal.ZOOM_Q_LIMIT_STEPS ? limits : (int) args[0] == ZoomHal.ZOOM_Q_LIMIT_END ? ratio + 2 : ratio);
             default:
         }
-        if (m.getName().equals("translate") && (boolean) args[1]) return free.contains(args[0]) ? PanTiltHal.CAN_MOVE : PanTiltHal.AT_EDGE;
         String call = text(m, args);
+        if (m.getName().equals("translate") && (boolean) args[1] && !lost.contains(call)) return free.contains(args[0]) ? PanTiltHal.CAN_MOVE : PanTiltHal.AT_EDGE;
         sent.add(call);
         if (lost.contains(call)) throw new IOException("lost");
         if (m.getReturnType() == int.class) return refused.contains(call) ? -1 : step(m.getName(), args);
@@ -80,7 +89,7 @@ public final class MovingVendor implements InvocationHandler {
     private Object read(java.lang.reflect.Method m, Object[] args, Object value) throws IOException {
         if (tellsReads) sent.add(text(m, args));
         if (lost.contains(text(m, args))) throw new IOException("lost");
-        return value;
+        return empty.contains(text(m, args)) ? null : value;
     }
 
     /** One step of the dial, as far as the vendor's own range lets it go. */

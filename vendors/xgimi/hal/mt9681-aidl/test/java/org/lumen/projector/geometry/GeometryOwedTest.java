@@ -57,6 +57,17 @@ public final class GeometryOwedTest {
         assertThat(vendor.sent).isEmpty();
     }
 
+    /** The manual focus runs until its stop, as the lens does, and it goes first: the picture is what the user looks at. */
+    @Test
+    public void aFocusMotorThatADeadProcessLeftRunningIsStoppedFirst() {
+        GeometryOwed.owe(GeometryOwed.SHIFT);
+        GeometryOwed.owe(GeometryOwed.FOCUS);
+        assertThat(restart()).isEqualTo(0);
+        assertThat(vendor.sent).containsExactly("manualFocus[" + GeometryHal.FOCUS_STOP + "]", "shiftMove[" + ZoomHal.SHIFT_STOP + "]", "shiftCompensation[]").inOrder();
+        restart();
+        assertThat(vendor.sent).isEmpty();
+    }
+
     /** Without it the keystone after a move stayed off until the next reboot. */
     @Test
     public void aDisplacementPageThatDiedStopsTheHeadAndResumesTheKeystone() throws Exception {

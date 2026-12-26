@@ -1,0 +1,12 @@
+# PIT mutants of the MT9681 adapter that no test can kill, each with its proof (docs/TESTING.md). pitCheck is red with any other one that is left.
+class	method	line	index	description	reason
+IrisLight	irisSend	212	57	changed conditional boundary	a narrow level of 0 is none: lightSend sends nothing for it and only reads the light
+LensMemory	clean	377	67	changed conditional boundary	a name of just that length is its own first NAME_MAX characters, and it is trimmed already
+LensSnapshot	zoom	263	23	changed conditional boundary	the lens stands at its step already, and there at most one of the other two parts of the dial has a step to go, so their order is no matter
+Mt9681Zoom	read	190	22	changed conditional boundary	a count of 0 becomes 0 or stays 0
+Mt9681Zoom	stop	268	17	replaced boolean return with false for org/lumen/projector/parts/zoom/Mt9681Zoom::stop	this return is only reached with false
+PanTiltShift	close	59	18	replaced boolean return with true for org/lumen/projector/parts/pantilt/PanTiltShift::close	this return is only reached with true
+PanTiltShift	close	62	44	replaced boolean return with false for org/lumen/projector/parts/pantilt/PanTiltShift::close	this return is only reached with false
+UnitLaserTables	tables	120	12	replaced boolean return with true for org/lumen/projector/parts/irislight/UnitLaserTables::tables	no mode of the light was found then, and read refuses a file without one all the same
+UnitLaserTables	tables	122	33	replaced boolean return with true for org/lumen/projector/parts/irislight/UnitLaserTables::tables	no mode of the light was found then, and read refuses a file without one all the same
+UnitLaserTables$Aperture$Segment	name	197	16	replaced return value with "" for org/lumen/projector/parts/irislight/UnitLaserTables$Aperture$Segment::name	an empty name is the folder itself, which is no file, so read takes the other name as for null

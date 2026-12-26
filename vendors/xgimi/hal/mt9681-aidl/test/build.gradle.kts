@@ -7,12 +7,15 @@
 //                    parts/pantilt    PanTiltMoveTest: the head
 //                    parts/lensmemory LensMemoryTest: the stored positions of the lens; LensRestoreTest: the way back to one without the autofocus of the vendor
 //                    parts/irislight  UnitLaserTablesTest: how far a unit may lower its light at f/5.5 and f/7, from its own laser tables (LaserTables);
-//                                     LaserTableCopyTest: the step of the boot that copies them
+//                                     LaserTableCopyTest: the step of the boot that copies them; IrisLightTest: which level goes out at each iris
 //                    parts/uniformity, parts/darkscene, parts/serial   the two editors over the picture, the words of the serial port
-//                    geometry         GeometryOwedTest: a page whose process died; GeometrySessionTest: what each page opens and closes; MotorsTakenTest
+//                    geometry         GeometryOwedTest: a page whose process died; GeometrySessionTest: what each page opens and closes; GeometrySequencesTest: the
+//                                     resets, the placement, the level angles; MotorsTakenTest
+//                    eye              EyeSequencesTest: the switch of the eye protection and its two copies
 //                    model            ModelMenuTest: what a model takes from its tables; StockTablesTest: the tables of each model against its finished
 //                                     menu; RealCinemaTest: the film mode in the feature file of a unit
-//                    modules          ModuleFramesTest, ModuleDbleTest: the frames of the picture and the dynamic black for the Store modules; VssBufferTest:
+//                    modules          RuntimeLightTest: the light that a module dims; ModuleFramesTest, ModuleDbleTest: the frames of the picture and the
+//                                     dynamic black for the Store modules; VssBufferTest:
 //                                     the buffer of the capture
 //                    game             Mt9681GameStepsTest: the game mode as the stock player writes it
 //                    picture          PictureHoldsTest: which settings of the picture are held for the user, and in which picture
@@ -65,8 +68,13 @@ lumen.androidClasses(sources + projectDir.resolve("parts"), "org/lumen/projector
     "org/lumen/projector/home/PanelRequestReceiver.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/setup/Mt9681SetupBridge.java",
     "org/lumen/projector/parts/*/*Part.java", "org/lumen/x50/projector/KeyReceiver.java", "org/lumen/x50/projector/SourceReceiver.java")
 
-// what the projector app's own mutants (:LumenProjector:pitest) leave to this adapter
-pitest { targetClasses = setOf("org.lumen.projector.game.Mt9681GameSteps*", "org.lumen.projector.picture.PictureHolds*") }
+// the plain classes that move a motor, limit the light, guard the eyes or keep what the user has set. A setter with its check of the numbers is in VendorGuardTest
+pitest {
+    targetClasses = listOf("geometry.GeometryOwed", "geometry.GeometrySequences", "geometry.GeometrySession", "geometry.Keystone", "parts.lensmemory.", "parts.pantilt.", "parts.zoom.",
+        "parts.irislight.", "eye.EyeSequences", "model.StockLight", "modules.DbleLease", "modules.DbleSwitch", "modules.RuntimeLight", "picture.PictureHolds", "game.Mt9681GameSteps")
+        .map { "org.lumen.projector.$it*" }.toSet()
+    targetTests = setOf("org.lumen.projector.*Test")
+}
 
 val res = app.map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.resourceNames("org.lumen.projector", *res)
