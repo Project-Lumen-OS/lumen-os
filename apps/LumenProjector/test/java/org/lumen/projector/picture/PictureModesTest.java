@@ -25,6 +25,14 @@ public final class PictureModesTest {
         assertThat(m.mode(1)).isEqualTo("movie");
         assertThat(m.token(FeatureId.PICTURE_COLOR_TEMP, 0)).isEqualTo("standard");
         assertThat(m.wire(FeatureId.PICTURE_COLOR_TEMP, "movie")).isEqualTo(16);
+        assertThat(m.wires(FeatureId.PICTURE_MODE)).asList().containsExactly(10, 1).inOrder();
+    }
+
+    /** Whoever adds a model finds the row. */
+    @Test
+    void theRefusalNamesTheLine() {
+        assertThat(assertThrows(IllegalArgumentException.class, () -> PictureModes.parse(TABLE + "picture.mode\tai\t11\n"))).hasMessageThat()
+                .isEqualTo(PictureModes.ASSET + ":8: token ai twice in picture.mode");
     }
 
     @Test

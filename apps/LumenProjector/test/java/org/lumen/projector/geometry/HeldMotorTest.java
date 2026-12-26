@@ -47,7 +47,9 @@ public final class HeldMotorTest {
     @Test
     public void repeatsSendNothingAndFeedTheWatchdog() throws Exception {
         assertThat(motor.timer()).isEqualTo(-1);
+        assertThat(motor.way()).isEqualTo(-1);
         motor.press(1);
+        assertThat(motor.way()).isEqualTo(1);
         assertThat(motor.timer()).isEqualTo(HeldMotor.WATCHDOG_MS);
         assertThat(motor.feed()).isTrue();
         motor.press(1);
@@ -62,7 +64,7 @@ public final class HeldMotorTest {
     @Test
     public void nothingRunningMeansNoStop() throws Exception {
         assertThat(motor.stop()).isFalse();
-        motor.timeUp();
+        assertThat(motor.timeUp()).isFalse();
         assertThat(sent).isEmpty();
     }
 

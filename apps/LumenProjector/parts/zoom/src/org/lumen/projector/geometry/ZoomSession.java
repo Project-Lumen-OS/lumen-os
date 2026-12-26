@@ -7,7 +7,6 @@ import org.lumen.projector.geometry.ShiftIo.Kind;
 import org.lumen.projector.geometry.ShiftIo.Place;
 import org.lumen.projector.geometry.ShiftIo.Says;
 
-import java.util.concurrent.atomic.AtomicBoolean;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.function.LongConsumer;
@@ -75,9 +74,9 @@ public final class ZoomSession {
     private boolean keyed, fine;
     private long sizedAt = -GAP_MS, shiftedAt = -GAP_MS;
 
-    /** Presses that wait: above 0 smaller, below 0 bigger. */
-    private final AtomicInteger pending = new AtomicInteger();
-    private final AtomicBoolean pressing = new AtomicBoolean();
+    /** Under the lock of this: the presses that wait, above 0 smaller and below 0 bigger, and whether the vendor's thread is at them. */
+    private int pending;
+    private boolean pressing;
     /** Arrows of the position page that did not go out yet; a step in the panel counts until it is done. */
     private final AtomicInteger arrows = new AtomicInteger();
 
@@ -138,12 +137,19 @@ public final class ZoomSession {
         long t = now.getAsLong();
         if (!takesKeys() || size == null || t - sizedAt < GAP_MS) return;
         sizedAt = t;
-        pending.updateAndGet(p -> Integer.signum(p) == -dir ? dir : Math.max(-WAITING, Math.min(WAITING, p + dir)));
-        if (pressing.compareAndSet(false, true) && !vendor.run(this::press)) pressing.set(false);
+        if (waits(dir) && !vendor.run(this::press)) synchronized (this) { pressing = false; }
+    }
+
+    /** One more press waits. True: nobody is at them. */
+    private synchronized boolean waits(int dir) {
+        pending = Integer.signum(pending) == -dir ? dir : Math.max(-WAITING, Math.min(WAITING, pending + dir));
+        if (pressing) return false;
+        pressing = true;
+        return true;
     }
 
     /** That key is up. */
-    public void sizeUp() { pending.set(0); }
+    public synchronized void sizeUp() { pending = 0; }
 
     /** An arrow of the position page went down or is held. */
     public void shift(Way way, boolean repeat) {
@@ -171,7 +177,7 @@ public final class ZoomSession {
 
     /** Whatever a key holds stops: the window lost the keys, or the screen goes. */
     public void stop() {
-        pending.set(0);
+        sizeUp();
         release(null);
     }
 
@@ -183,7 +189,7 @@ public final class ZoomSession {
             card.changed();
             return;
         }
-        pending.set(0);
+        sizeUp();
         boolean to = !position;
         position = to;
         keyed = false;
@@ -221,7 +227,6 @@ public final class ZoomSession {
     /** The screen is gone. {@code left} runs once the last call went out, at once when there is no vendor. */
     public void close(Runnable left) {
         turn(State.OVER);
-        pending.set(0);
         boolean queued = vendor.run(io -> {
             try {
                 leave(io);
@@ -280,7 +285,6 @@ public final class ZoomSession {
     private void refuse(Why why, String what) {
         log.accept("refused: " + what);
         ended = true;
-        pending.set(0);
         card.refused(why, 0);
     }
 
@@ -295,13 +299,15 @@ public final class ZoomSession {
 
     /** The presses that wait, one after another. */
     private void press(ZoomIo io) {
-        do {
-            for (int p; (p = pending.get()) != 0 && works(); ) {
-                int dir = Integer.signum(p);
-                if (pending.compareAndSet(p, p - dir)) press(io, dir);
-            }
-            pressing.set(false);
-        } while (pending.get() != 0 && works() && pressing.compareAndSet(false, true));
+        for (int dir; (dir = next()) != 0; ) press(io, dir);
+    }
+
+    /** The way of the next one, 0 = none is left: from then on the next key calls the vendor's thread again. */
+    private synchronized int next() {
+        int dir = works() ? Integer.signum(pending) : 0;
+        pending -= dir;
+        pressing = dir != 0;
+        return dir;
     }
 
     private void press(ZoomIo io, int dir) {
@@ -311,7 +317,7 @@ public final class ZoomSession {
             ZoomIo.Press p = io.press(before, dir);
             size = p.size;
             log.accept((dir > 0 ? "smaller: " : "bigger: ") + p.answer + ", " + p.size);
-            if (p.answer != ZoomIo.Answer.MOVED) pending.set(0);
+            if (p.answer != ZoomIo.Answer.MOVED) sizeUp();
             switch (p.answer) {
                 case MOVED: says = Says.NOTHING; break;
                 case END: says = dir > 0 ? Says.SMALLEST : Says.BIGGEST; break;
@@ -330,7 +336,7 @@ public final class ZoomSession {
 
     private void failed(String what, Exception e) {
         log.accept(what + ": " + e);
-        pending.set(0);
+        sizeUp();
         says = Says.REFUSED;
     }
 
@@ -424,7 +430,6 @@ public final class ZoomSession {
         } catch (Exception e) {
             failed("reset", e);
         } finally {
-            pending.set(0);
             resetting = false;
             card.changed();
         }

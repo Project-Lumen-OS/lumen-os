@@ -26,6 +26,8 @@ public final class PlacementTest {
         assertThat(Placement.token(now, false)).isEqualTo(word);
         assertThat(Placement.token(now, true)).isEqualTo("auto");
         assertThat(Placement.rearShown(now)).isEqualTo(rear);
+        assertThat(Placement.of(word).token).isEqualTo(word);
+        assertThat(Placement.of("auto")).isEqualTo(Placement.AUTO);
     }
 
     @Test
@@ -65,6 +67,7 @@ public final class PlacementTest {
         assertThat(up.autoFlip).isFalse();
         assertThat(up.flips()).isTrue();
         assertThat(up.toCeiling()).isTrue();
+        assertThat(up.nothing()).isFalse();
         assertThat(Placement.DESK.from(1, true).toCeiling()).isFalse();
         assertThat(Placement.CEILING.from(1, true).toCeiling()).isFalse();   // it already hangs there
     }
@@ -75,5 +78,13 @@ public final class PlacementTest {
         assertThat(Placement.rear(1, true, false).autoFlip).isNull();
         assertThat(Placement.rear(1, true, true).autoFlip).isFalse();
         assertThat(Placement.rear(2, true, true).nothing()).isTrue();
+    }
+
+    /** A report of a user is read by these words. */
+    @Test
+    public void theLogSaysWhatWasSent() {
+        assertThat(Placement.CEILING.from(0, true).toString()).isEqualTo("put mode 0 -> 1, auto flip off");
+        assertThat(Placement.AUTO.from(2, false).toString()).isEqualTo("put mode 2, auto flip on");
+        assertThat(Placement.rear(1, true, false).toString()).isEqualTo("put mode 1 -> 3");
     }
 }

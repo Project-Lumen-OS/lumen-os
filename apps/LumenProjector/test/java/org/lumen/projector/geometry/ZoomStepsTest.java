@@ -8,17 +8,28 @@ import java.util.ArrayList;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import org.lumen.menu.LensPulse;
+import org.lumen.menu.LensSpot;
 import org.lumen.menu.ProjectorFeatures.LensSteps;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 
-/** The steps of the network API on a zoom lens: what is sent, how long is waited, what is answered, and that it always closes. */
+/**
+ * The steps of the network API on a zoom lens and on the shift of a lens: what is sent, how long is waited, what is answered, and that
+ * it always closes.
+ */
 public final class ZoomStepsTest {
     private final List<String> sent = new ArrayList<>();
     private final List<Long> slept = new ArrayList<>();
     private int at = 2, rule;
-    private boolean opens = true, up = true;
+    private boolean opens = true, up = true, held;
     private String lost = "";
+    /** Where the lens stands ("left,right" and "up,down" of the stock), null = the vendor does not say it; and whether it stands still. */
+    private String horizontal = "0.2,0", vertical = "0,0.2";
+    private ShiftIo.Says says = ShiftIo.Says.MOVES;
+    private final List<String> log = new ArrayList<>();
 
     private final ZoomIo io = new ZoomIo() {
         private final ZoomScale dial = new ZoomScale(new ZoomScale.Bounds(10, 0, 0), 4, 0, 0, 0);
@@ -48,6 +59,30 @@ public final class ZoomStepsTest {
 
         @Override public int lens() { return at; }
 
+        @Override public Size page(boolean position, Size last) throws Exception {
+            call(position ? "the page of the shift" : "the page of the size");
+            return last;
+        }
+
+        @Override public ShiftIo shift() {
+            return new ShiftIo() {
+                @Override public Place press(Way way, boolean repeat) throws Exception {
+                    call("start " + way);
+                    return Place.SAME;
+                }
+
+                @Override public Place release(Way way) throws Exception {
+                    call("stop");
+                    return Place.SAME;
+                }
+
+                @Override public Place look() throws Exception {
+                    call("look");
+                    return horizontal == null ? Place.SAME.says(says) : Place.of(LensSpot.of(horizontal, vertical, 0, LensSpot.Motion.RESTS)).says(says);
+                }
+            };
+        }
+
         @Override public boolean close(String who, boolean moved) {
             sent.add(moved ? "close, the lens moved" : "close");
             return true;
@@ -61,6 +96,10 @@ public final class ZoomStepsTest {
 
         @Override public boolean run(Job<ZoomIo> job) {
             if (!up) return false;
+            if (held) {
+                held = false;
+                return true;                                             // it waits behind another call
+            }
             try {
                 job.run(io);
             } catch (Exception e) {
@@ -70,7 +109,9 @@ public final class ZoomStepsTest {
         }
     };
 
-    private Result zoom(String dir, int steps) { return new ZoomSteps(vendor, slept::add, line -> { }).run(LensSteps.ZOOM, dir, steps); }
+    private Result zoom(String dir, int steps) { return new ZoomSteps(vendor, slept::add, log::add).run(LensSteps.ZOOM, dir, steps); }
+
+    private Result shift(String dir, int steps) { return new ZoomSteps(vendor, slept::add, log::add).run(LensSteps.SHIFT, dir, steps); }
 
     @Test public void stepsAreThePressesOfTheScreen() {
         assertThat(zoom(LensSteps.SMALLER, 2).kind).isEqualTo(ResultKind.DONE);
@@ -92,6 +133,7 @@ public final class ZoomStepsTest {
         lost = "smaller";
         assertThat(zoom(LensSteps.SMALLER, 3).kind).isEqualTo(ResultKind.FAILED);
         assertThat(sent).containsExactly("open", "smaller", "close").inOrder();
+        assertThat(log.get(0)).isEqualTo("step: java.io.IOException: lost");
     }
 
     @Test public void anOpeningThatFailsHalfWayIsClosed() {
@@ -103,7 +145,11 @@ public final class ZoomStepsTest {
     @Test public void nothingIsSentForARuleOrAWordThatNobodyKnows() {
         rule = 7;
         assertThat(zoom(LensSteps.SMALLER, 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(log).containsExactly("refused by a rule of the stock");
+        assertThat(shift(LensSteps.UP, 1).kind).isEqualTo(ResultKind.FAILED);
         rule = 0;
+        assertThat(shift("in", 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(shift(null, 1).kind).isEqualTo(ResultKind.FAILED);
         assertThat(zoom("in", 1).kind).isEqualTo(ResultKind.FAILED);
         assertThat(zoom(null, 1).kind).isEqualTo(ResultKind.FAILED);
         assertThat(new ZoomSteps(vendor, slept::add, line -> { }).run(LensSteps.FOCUS, LensSteps.NEAR, 1).kind).isEqualTo(ResultKind.FAILED);
@@ -120,5 +166,78 @@ public final class ZoomStepsTest {
         assertThat(Thread.interrupted()).isTrue();
         assertThat(r.kind).isEqualTo(ResultKind.DONE);
         assertThat(sent).containsExactly("open", "smaller", "close, the lens moved").inOrder();
+    }
+
+    /** The vendor goes away between two steps: the end of the session cannot be sent, and the log says so. */
+    @Test public void aVendorThatGoesAwayInTheMiddle() {
+        Result r = new ZoomSteps(vendor, ms -> up = false, log::add).run(LensSteps.ZOOM, LensSteps.SMALLER, 2);
+        assertThat(r.kind).isEqualTo(ResultKind.DONE);                                 // one step was taken
+        assertThat(sent).containsExactly("open", "smaller").inOrder();
+        assertThat(log).containsExactly("step: java.lang.IllegalStateException: the projector does not answer",
+                "close: java.lang.IllegalStateException: the projector does not answer").inOrder();
+    }
+
+    // ------------------------------------------------------------------ the shift of the lens
+    @Test public void aStepOfTheShiftIsAShortPressOfItsArrow() {
+        assertThat(shift(LensSteps.UP, 2).kind).isEqualTo(ResultKind.DONE);
+        assertThat(sent).containsExactly("open", "the page of the shift", "look", "start UP", "stop", "start UP", "stop", "look", "close").inOrder();
+        assertThat(slept).containsExactly(LensPulse.SHIFT_MS, LensPulse.GAP_MS, LensPulse.SHIFT_MS).inOrder();
+    }
+
+    /** At this end the motor would press against its stop. The other way is free. */
+    @ParameterizedTest
+    @CsvSource({"up, down, '0,0', '1,0'", "down, up, '0,0', '0,1'", "right, left, '0,1', '0,0'", "left, right, '1,0', '0,0'"})
+    public void atAnEndTheLensDoesNotStart(String way, String back, String h, String v) {
+        horizontal = h;
+        vertical = v;
+        Result r = shift(way, 1);
+        assertThat(r.kind).isEqualTo(ResultKind.REFUSED);
+        assertThat(r.reason).isEqualTo(LensSteps.AT_END);
+        assertThat(sent).containsExactly("open", "the page of the shift", "look", "close").inOrder();
+        sent.clear();
+        assertThat(shift(back, 1).kind).isEqualTo(ResultKind.DONE);
+        assertThat(sent).contains("start " + back.toUpperCase(java.util.Locale.ROOT));
+    }
+
+    @Test public void aLensWhosePlaceNobodyKnowsStillMoves() {
+        horizontal = null;
+        assertThat(shift(LensSteps.LEFT, 1).kind).isEqualTo(ResultKind.DONE);
+        assertThat(sent).contains("start LEFT");
+    }
+
+    @Test public void aLensThatStoodStillIsNoStep() {
+        says = ShiftIo.Says.REFUSED;
+        assertThat(shift(LensSteps.DOWN, 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(sent).containsAtLeast("start DOWN", "stop", "look", "close").inOrder();
+    }
+
+    /** A start that fails half way may have reached the motor. */
+    @Test public void aLostStartGetsItsStop() {
+        lost = "start RIGHT";
+        assertThat(shift(LensSteps.RIGHT, 3).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(sent).containsExactly("open", "the page of the shift", "look", "start RIGHT", "stop", "close").inOrder();
+        assertThat(log).containsExactly("shift: java.io.IOException: lost");
+    }
+
+    @Test public void aSessionThatDoesNotOpenMovesNothing() {
+        opens = false;
+        assertThat(shift(LensSteps.UP, 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(sent).containsExactly("open");
+    }
+
+    @Test public void aCallerThatIsStoppedStopsTheLens() {
+        Result r = new ZoomSteps(vendor, ms -> { throw new InterruptedException(); }, log::add).run(LensSteps.SHIFT, LensSteps.UP, 2);
+        assertThat(Thread.interrupted()).isTrue();
+        assertThat(r.kind).isEqualTo(ResultKind.FAILED);
+        assertThat(sent).containsExactly("open", "the page of the shift", "look", "start UP", "stop", "close").inOrder();
+    }
+
+    /** While it waits for the vendor's thread, which is busy with something else. */
+    @Test public void aCallerThatIsStoppedInTheQueueStaysStopped() {
+        held = true;
+        Thread.currentThread().interrupt();
+        assertThat(shift(LensSteps.UP, 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(Thread.interrupted()).isTrue();
+        assertThat(sent).isEmpty();
     }
 }

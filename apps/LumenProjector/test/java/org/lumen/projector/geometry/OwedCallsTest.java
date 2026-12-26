@@ -86,4 +86,38 @@ public final class OwedCallsTest {
         assertThat(next.settle(Arrays.asList(new OwedCalls.Close("screen", () -> next.owe("screen"))))).isEqualTo(0);
         assertThat(next.owed("screen")).isTrue();
     }
+
+    /** The screen's own closes: it hears how many of them did not go out. */
+    @Test
+    public void aScreenKnowsHowManyOfItsClosesGotLost() {
+        OwedCalls own = process();
+        for (String key : new String[] {"warp", "keystone", "screen"}) own.owe(key);
+        broken = "keystone";
+        assertThat(own.pay(closes())).isEqualTo(1);
+        assertThat(sent).containsExactly("warp", "keystone", "screen").inOrder();
+        assertThat(own.owed("keystone")).isTrue();
+        assertThat(own.owed("screen")).isFalse();
+    }
+
+    /** Whoever opens a screen or starts a motor has to know that no later process would hear of it. */
+    @Test
+    public void aFullDiskIsSaid() {
+        OwedCalls full = new OwedCalls(new OwedCalls.Store() {
+            @Override public boolean get(String key) { return false; }
+
+            @Override public boolean put(String key, boolean on) { return false; }
+        }, (key, e) -> lost.add(key));
+        assertThat(full.owe("warp")).isFalse();
+        assertThat(full.inherit("warp")).isFalse();
+        assertThat(full.mark("motor").owe()).isFalse();
+    }
+
+    /** What an older version wrote under another name is what a dead process left. */
+    @Test
+    public void aKeyFromAnOlderVersionIsSettledToo() {
+        OwedCalls next = process();
+        assertThat(next.inherit("warp")).isTrue();
+        assertThat(settle(next)).isEqualTo(0);
+        assertThat(sent).containsExactly("warp");
+    }
 }

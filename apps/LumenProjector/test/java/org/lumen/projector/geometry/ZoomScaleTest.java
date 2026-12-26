@@ -66,9 +66,10 @@ public final class ZoomScaleTest {
 
     /** The X50 vendor may leave a digital step while the lens is not at its end: the stock dial still has a place for it. */
     @ParameterizedTest
-    @CsvSource({"3, 0, 6, 6", "9, 0, 6, 19", "10, 0, 6, 19", "5, -2, 0, 8", "0, -3, 0, 0"})
+    @CsvSource({"3, 0, 6, 6", "9, 0, 6, 19", "10, 0, 6, 19", "7, 0, 3, 10", "5, -2, 0, 8", "0, -3, 0, 0", "0, -4, 0, 3"})
     public void theStockDialPlacesReadsThatDoNotAgree(int optical, int limit, int digital, int position) {
         assertThat(new ZoomScale(BIG, 10, 3, 0, 6).stockProgress(optical, limit, digital)).isEqualTo(position);
+        assertThat(new ZoomScale(BIG, 10, 3, -5, 1).stockProgress(optical, limit, digital - 5)).isEqualTo(position);
     }
 
     /** A tester's HB said "of 15" and never reached 1. */
@@ -77,6 +78,8 @@ public final class ZoomScaleTest {
         ZoomScale small = new ZoomScale(SMALL, 13, 1, 0, 0);
         assertThat(small.refusedAtEnd(13, 1)).isTrue();
         assertThat(small.positions()).isEqualTo(14);
+        assertThat(small.max()).isEqualTo(12);
+        assertThat(small.digital()).isEqualTo(0);
         assertThat(small.sizeNumber(13)).isEqualTo(1);
         ZoomScale big = new ZoomScale(SMALL, 12, 2, 0, 0);
         assertThat(big.refusedAtEnd(1, -1)).isTrue();
@@ -87,6 +90,30 @@ public final class ZoomScaleTest {
         assertThat(tail.max()).isEqualTo(12);
         assertThat(tail.refusedAtEnd(30, 1)).isFalse();
         assertThat(hb().refusedAtEnd(5, -1)).isFalse();
+        assertThat(hb().refusedAtEnd(12, 0)).isFalse();                       // no press, no end
+        assertThat(z9x().refusedAtEnd(48, 0)).isFalse();
+        assertThat(hb().refusedAtEnd(1, 0)).isFalse();
+    }
+
+    /** What is left of a dial stays one: two steps of the lens, and no position before the first. */
+    @Test
+    public void theLastStepsOfALensAreNotDropped() {
+        ZoomScale two = new ZoomScale(SMALL, 1, 0, 0, 0);
+        assertThat(two.refusedAtEnd(0, 1)).isFalse();
+        assertThat(two.positions()).isEqualTo(2);
+        ZoomScale noLimit = new ZoomScale(SMALL, 12, 0, 0, 0);
+        assertThat(noLimit.refusedAtEnd(1, -1)).isFalse();
+        assertThat(noLimit.positions()).isEqualTo(13);
+    }
+
+    @Test
+    public void valuesAtTheBoundsAreADial() {
+        ZoomScale most = new ZoomScale(SMALL, 64, 4, 0, 200);
+        assertThat(most.max()).isEqualTo(64);
+        assertThat(most.limit()).isEqualTo(4);
+        assertThat(most.digital()).isEqualTo(200);
+        ZoomScale digitalAlone = new ZoomScale(SMALL, 0, 0, 0, 8);
+        assertThat(digitalAlone.positions()).isEqualTo(9);
     }
 
     @Test
@@ -99,6 +126,7 @@ public final class ZoomScaleTest {
         assertThrows(IllegalArgumentException.class, () -> new ZoomScale(SMALL, -1, 1, 0, 0));
         assertThat(z9x().isDigital(13)).isFalse();
         assertThat(z9x().isDigital(14)).isTrue();
+        assertThat(z9x().isDigital(49)).isTrue();
         assertThat(z9x().isDigital(50)).isFalse();
     }
 }

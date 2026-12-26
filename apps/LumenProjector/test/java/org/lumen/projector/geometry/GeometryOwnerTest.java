@@ -10,14 +10,43 @@ import static org.lumen.projector.geometry.GeometryOwner.Tool.STEPS;
 import static org.lumen.projector.geometry.GeometryOwner.Tool.ZOOM;
 
 import java.io.IOException;
+import java.lang.reflect.Field;
 
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 /** One owner of the motors at a time. A screen gets them always, a move without a screen only when they are free. */
 public final class GeometryOwnerTest {
+    private static final Field KEYSTONE_RUNS = field();
+    private final Object before = get();
+
+    private static Field field() {
+        try {
+            Field f = GeometryOwner.class.getDeclaredField("sKeystone");
+            f.setAccessible(true);
+            return f;
+        } catch (NoSuchFieldException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    private static Object get() {
+        try {
+            return KEYSTONE_RUNS.get(null);
+        } catch (IllegalAccessException e) {
+            throw new AssertionError(e);
+        }
+    }
+
+    /** As the class is before a family has said how it sees an auto keystone. */
     @AfterEach
-    public void noAutoKeystone() { GeometryOwner.keystone(() -> false); }
+    public void asItWas() throws Exception { KEYSTONE_RUNS.set(null, before); }
+
+    @Test
+    public void untilAFamilySaysMoreNoAutoKeystoneRuns() {
+        assertThat(GeometryOwner.keystoneRuns()).isFalse();
+        assertThat(GeometryOwner.refusal()).isNull();
+    }
 
     @Test
     public void aCardThatWasReplacedDoesNotCloseTheNewOne() {

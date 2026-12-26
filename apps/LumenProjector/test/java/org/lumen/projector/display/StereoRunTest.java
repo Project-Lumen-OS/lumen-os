@@ -22,7 +22,7 @@ final class StereoRunTest {
         private final List<Long> due = new ArrayList<>();
         ThreeDMode mode = ThreeDMode.OFF;
         String refusal;
-        boolean video = true, takes = true, readable = true;
+        boolean video = true, takes = true, readable = true, broken;
         BooleanSupplier follows = () -> true;
         private long now;
 
@@ -38,7 +38,11 @@ final class StereoRunTest {
 
         @Override public ThreeDMode read() { return readable ? mode : null; }
 
-        @Override public boolean videoPlaying() { log.add("video?"); return video; }
+        @Override public boolean videoPlaying() {
+            log.add("video?");
+            if (broken) throw new IllegalStateException("no answer");
+            return video;
+        }
 
         @Override public void shown(ThreeDMode m) throws Exception {
             log.add("shown " + m.token);
@@ -197,5 +201,26 @@ final class StereoRunTest {
         assertThat(projector.pass(StereoRun.WATCH_MS)).containsExactly("shown off");
         projector.follows = () -> true;
         assertThat(projector.pass(StereoRun.WATCH_MS)).containsExactly("shown off", "ended").inOrder();
+    }
+
+    /** The menu closed in the middle of a switch, and nobody reads the mode back. */
+    @Test
+    void aSwitchThatNobodyReadsBackIsStillWatched() throws Exception {
+        pick(ThreeDMode.SBS);
+        run.set(ThreeDMode.TB);
+        projector.calls();
+        assertThat(projector.pass(StereoRun.WATCH_MS)).isEmpty();
+        assertThat(projector.pass(StereoRun.WATCH_MS)).containsExactly("video?");
+    }
+
+    @Test
+    void aPlayerThatCannotBeAskedIsNotTheEndOfItsVideo() throws Exception {
+        pick(ThreeDMode.SBS);
+        projector.calls();
+        projector.broken = true;
+        projector.video = false;
+        assertThat(projector.pass(StereoRun.WATCH_MS)).containsExactly("video?");
+        projector.broken = false;
+        assertThat(projector.pass(StereoRun.WATCH_MS)).containsExactly("video?", "send off").inOrder();
     }
 }

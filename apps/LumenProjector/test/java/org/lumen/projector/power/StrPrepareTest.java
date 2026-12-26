@@ -102,7 +102,9 @@ public final class StrPrepareTest {
         assertWithMessage("awake: nothing").that(o.take(false, true, false)).isFalse();
         assertWithMessage("STR blocked: nothing").that(o.take(true, false, false)).isFalse();
         assertWithMessage("our lamp-off still running: nothing").that(o.take(true, true, true)).isFalse();
+        assertWithMessage("nothing has gone out yet").that(o.sent()).isFalse();
         assertWithMessage("asleep, STR allowed: sent").that(o.take(true, true, false)).isTrue();
+        assertWithMessage("it has gone out").that(o.sent()).isTrue();
         assertWithMessage("second chance of the same sleep: nothing").that(o.take(true, true, false)).isFalse();
         o.failed();
         assertWithMessage("after a failed send: sent again").that(o.take(true, true, false)).isTrue();

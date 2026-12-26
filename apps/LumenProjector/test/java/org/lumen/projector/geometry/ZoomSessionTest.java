@@ -29,7 +29,9 @@ public final class ZoomSessionTest {
 
     private final List<String> sent = new ArrayList<>(), heard = new ArrayList<>();
     private final Deque<CardVendor.Job<ZoomIo>> queue = new ArrayDeque<>();
-    private boolean up = true, opens = true, sizes = true, lostSizes, lost;
+    private boolean up = true, opens = true, closes = true, sizes = true, lostSizes, lost;
+    private int drawn;
+    private final List<String> log = new ArrayList<>();
     private int at = 2, rule;
     private Answer answer = Answer.MOVED;
     private long time = 1_000, resetWaits = -1;
@@ -109,7 +111,7 @@ public final class ZoomSessionTest {
 
         @Override public boolean close(String who, boolean moved) {
             sent.add(moved ? "close, the lens moved" : "close");
-            return true;
+            return closes;
         }
 
         @Override public boolean badReply(Throwable t) { return false; }
@@ -122,7 +124,7 @@ public final class ZoomSessionTest {
     };
 
     private final ZoomSession.Card card = new ZoomSession.Card() {
-        @Override public void changed() { }
+        @Override public void changed() { drawn++; }
 
         @Override public void refused(Why why, int text) { heard.add(text != 0 ? "rule " + text : "" + why); }
 
@@ -154,7 +156,7 @@ public final class ZoomSessionTest {
     }
 
     private void open(boolean size, Kind kind) {
-        session = new ZoomSession(vendor, size, kind, card, () -> time, ms -> sent.add("pause " + ms), line -> { });
+        session = new ZoomSession(vendor, size, kind, card, () -> time, ms -> sent.add("pause " + ms), log::add);
         assertThat(session.start()).isTrue();
         work();
     }
@@ -164,6 +166,8 @@ public final class ZoomSessionTest {
         assertThat(session.state()).isEqualTo(State.READY);
         sent.clear();
         heard.clear();
+        log.clear();
+        drawn = 0;
     }
 
     /** A key every 220 ms, as slow as the stock takes them. */
@@ -573,5 +577,248 @@ public final class ZoomSessionTest {
         session.close(() -> { });
         assertThat(sent()).containsExactlyElementsIn(List.of("open", "look", "close")).inOrder();
         assertThat(heard).isEqualTo(Collections.emptyList());
+    }
+
+    // ------------------------------------------------------------------ a vendor that goes and comes
+
+    @Test public void withoutAVendorTheScreenDoesNotStart() {
+        up = false;
+        session = new ZoomSession(vendor, true, Kind.NONE, card, () -> time, ms -> { }, log::add);
+        assertThat(session.start()).isFalse();
+    }
+
+    @Test public void aPressWhileTheVendorWasAwayGoesOutWithTheNextOne() {
+        opened(true, Kind.NONE);
+        up = false;
+        size(1);
+        up = true;
+        size(1);
+        assertThat(sent()).containsExactly("smaller", "smaller");
+    }
+
+    @Test public void pressesThatWaitBehindALostCallAreDropped() {
+        opened(true, Kind.NONE);
+        lost = true;
+        size(1);
+        size(1);
+        assertThat(sent()).containsExactly("smaller");
+        assertThat(log).containsExactly("press: java.io.IOException: lost");
+        lost = false;
+        size(1);
+        assertThat(sent()).containsExactly("smaller");
+    }
+
+    @Test public void theStopAndTheOtherPageDropWhatWaits() {
+        opened(true, Kind.LENS);
+        size(1);
+        size(1);
+        session.stop();
+        assertThat(sent()).containsExactly("release null");
+        size(1);
+        session.turn();
+        assertThat(sent()).containsExactly("to the place", "look").inOrder();
+    }
+
+    // ------------------------------------------------------------------ what the lens did
+
+    /** The first step of the lens is a step like the others. */
+    @Test public void theFirstStepOfTheLensCountsForTheAutofocus() {
+        at = 1;
+        opened(true, Kind.NONE);
+        size(1);
+        sent();
+        session.close(() -> { });
+        assertThat(sent()).containsExactly("close, the lens moved");
+        at = 2;
+        opened(true, Kind.NONE);
+        size(-1);
+        sent();
+        session.close(() -> { });
+        assertThat(sent()).containsExactly("close, the lens moved");
+        assertThat(log).containsExactly("bigger: MOVED, size 6 of 7, lens 0", "closed: lens 1 -> 0").inOrder();
+    }
+
+    @Test public void aClosingCallThatDidNotGoOutIsInTheLog() {
+        opened(true, Kind.NONE);
+        closes = false;
+        session.close(() -> { });
+        work();
+        assertThat(log).containsExactly("a closing call is still owed", "closed: lens 1 -> 1").inOrder();
+    }
+
+    // ------------------------------------------------------------------ the reset
+
+    @Test public void aResetThatGetsLostIsSaid() {
+        opened(true, Kind.NONE);
+        lost = true;
+        session.reset();
+        work();
+        assertThat(session.says()).isEqualTo(Says.REFUSED);
+        assertThat(log).containsExactly("reset: java.io.IOException: lost");
+        lost = false;
+        size(1);
+        assertThat(sent()).contains("smaller");                           // the keys work again
+    }
+
+    /** The vendor needs no time, and still the dial is another one. */
+    @Test public void aWholeResetWithoutAWaitBeginsTheDialAnewToo() {
+        resetWaits = 0;
+        opened(true, Kind.NONE);
+        session.reset();
+        assertThat(sent()).containsExactly("reset", "pause 0", "sizes").inOrder();
+        assertThat(session.says()).isEqualTo(Says.RESET);
+        assertThat(log).containsExactly("reset: size 7 of 7, lens 0");
+    }
+
+    @Test public void aResetAfterWhichTheVendorHasNoSizesLeavesThePlace() {
+        opened(true, Kind.LENS);
+        sizes = false;
+        session.reset();
+        assertThat(sent()).containsExactly("release null", "reset", "size", "to the place", "look").inOrder();
+        assertThat(session.position()).isTrue();
+        assertThat(session.size()).isNull();
+    }
+
+    @Test public void whileTheLensTravelsHomeItSaysSo() {
+        opened(false, Kind.HEAD);
+        place = ShiftIo.Place.of(LensSpot.UNKNOWN).says(Says.MOVES);
+        session.reset();
+        work();
+        assertThat(session.says()).isEqualTo(Says.MOVES);
+    }
+
+    // ------------------------------------------------------------------ looks
+
+    @Test public void aLookIsAskedForAgainOnceTheFirstIsDue() {
+        opened(false, Kind.HEAD);
+        pressed = ShiftIo.Place.SAME.again(300);
+        session.shift(Way.UP, false);
+        session.shift(Way.UP, false);                                     // in the same moment: one look will do
+        work();
+        assertThat(heard).containsExactly("LOOK 300");
+        time += 300;
+        session.shift(Way.UP, false);
+        work();
+        assertThat(heard).containsExactly("LOOK 300", "LOOK 300");
+    }
+
+    @Test public void aMoveThatGetsLostIsSaid() {
+        opened(false, Kind.HEAD);
+        lost = true;
+        session.shift(Way.LEFT, false);
+        work();
+        assertThat(session.says()).isEqualTo(Says.REFUSED);
+        assertThat(drawn).isEqualTo(1);
+        session.release(Way.LEFT);
+        session.due(Due.LOOK);
+        work();
+        assertThat(log).containsExactly("LEFT: java.io.IOException: lost", "stop: java.io.IOException: lost", "look: java.io.IOException: lost").inOrder();
+    }
+
+    @Test public void readsThatGetLostAreInTheLog() {
+        opened(true, Kind.LENS);
+        lost = true;
+        session.due(Due.REST);
+        work();
+        session.turn();
+        work();
+        assertThat(log).containsExactly("after the move: java.io.IOException: lost", "look: java.io.IOException: lost",
+                "page: java.io.IOException: lost", "look: java.io.IOException: lost").inOrder();
+        assertThat(session.size()).isNotNull();                           // the last known one stays
+    }
+
+    // ------------------------------------------------------------------ the screen and the log
+
+    @Test public void everythingThatIsNewIsDrawn() {
+        open(true, Kind.NONE);
+        assertThat(drawn).isEqualTo(1);
+        size(1);
+        work();
+        assertThat(drawn).isEqualTo(2);
+        session.reset();
+        assertThat(drawn).isEqualTo(3);                                   // it waits
+        work();
+        assertThat(drawn).isEqualTo(4);                                   // and it is there
+    }
+
+    /** The words change with the key, and what the vendor says comes a moment later. */
+    @Test public void bothPagesAreDrawnAtOnceAndWithTheAnswer() {
+        opened(true, Kind.LENS);
+        session.turn();
+        assertThat(drawn).isEqualTo(1);
+        work();
+        assertThat(drawn).isEqualTo(3);                                   // the place, and the page
+        session.turn();
+        work();
+        assertThat(drawn).isEqualTo(5);
+        session.due(Due.REST);
+        work();
+        assertThat(drawn).isEqualTo(7);
+    }
+
+    @Test public void aPageWithoutSizesSaysSoOnTheScreen() {
+        sizes = false;
+        opened(true, Kind.DIGITAL);
+        session.turn();
+        assertThat(drawn).isEqualTo(1);
+    }
+
+    @Test public void theLogTellsTheSession() {
+        open(true, Kind.LENS);
+        assertThat(session.fine()).isFalse();
+        session.toggleFine();
+        session.toggleFine();
+        size(1);
+        work();
+        size(-1);
+        work();
+        up = false;
+        session.close(() -> { });
+        assertThat(log).containsExactly("open: size 5 of 7, lens 1", "fine steps on", "fine steps off", "smaller: MOVED, size 4 of 7, lens 2",
+                "bigger: MOVED, size 5 of 7, lens 1", "the closing calls wait for the next connection").inOrder();
+    }
+
+    @Test public void theLogTellsWhyNothingOpened() {
+        rule = 7;
+        open(true, Kind.NONE);
+        rule = 0;
+        opens = false;
+        open(true, Kind.NONE);
+        opens = true;
+        sizes = false;
+        open(true, Kind.LENS);
+        assertThat(log).containsExactly("refused by a rule of the stock", "refused: the opening call did not arrive", "open: no sizes").inOrder();
+    }
+
+    /** What a projector does that leaves a part of the interface out: it ends where the call would begin. */
+    @Test public void whatAnAdapterLeavesOutDoesNothing() throws Exception {
+        ZoomIo bare = new ZoomIo() {
+            @Override public boolean open(String who) { return true; }
+
+            @Override public boolean close(String who, boolean moved) { return true; }
+
+            @Override public boolean badReply(Throwable t) { return false; }
+        };
+        ZoomIo.Size s = size();
+        assertThat(bare.press(s, 1).answer).isEqualTo(Answer.END);
+        assertThat(bare.press(s, 1).size).isSameInstanceAs(s);
+        assertThat(bare.lens()).isEqualTo(-1);
+        assertThat(bare.reset()).isEqualTo(-1);
+        assertThat(bare.page(true, s)).isSameInstanceAs(s);
+        assertThat(bare.rested(s)).isSameInstanceAs(s);
+        assertThat(s.at(0, 0).toString()).isEqualTo("size 7 of 7, lens 0");
+        assertThat(new ZoomIo.Size(DIAL, 0, -1, 0, 0).toString()).isEqualTo("size 7 of 7");
+        List<Way> ways = new ArrayList<>();
+        ShiftIo steps = new ShiftIo() {
+            @Override public Place press(Way way, boolean repeat) {
+                ways.add(way);
+                return Place.SAME.again(repeat ? 1 : 2);
+            }
+
+            @Override public Place look() { return Place.SAME; }
+        };
+        assertThat(steps.fine(Way.UP).again).isEqualTo(2);                // a small step is a press where there is none
+        assertThat(steps.release(Way.UP)).isSameInstanceAs(ShiftIo.Place.SAME);
+        assertThat(ways).containsExactly(Way.UP);
     }
 }
