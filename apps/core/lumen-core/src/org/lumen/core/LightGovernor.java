@@ -98,6 +98,11 @@ public final class LightGovernor implements CoreCalls.Capability {
     private int user = -1;
     /** The user's level was written since the last read of it ({@link #userChanged}). */
     private volatile boolean userStale;
+    /**
+     * The vendor did not take a light back when somebody let go of it, so it is still off or low and nobody holds it. {@link #tick} asks
+     * again until the vendor takes it.
+     */
+    private boolean owing;
     /** The level a module's dim holds now (per mille), valid while {@link #dimHolder} holds it. */
     private int dimLevel = -1;
     private boolean asleep;
@@ -269,10 +274,20 @@ public final class LightGovernor implements CoreCalls.Capability {
         if (!client.equals(dimHolder)) return;              // not held: the light is the user's, no call
         dimHolder = null;
         if (asleep) return;                                 // parked: the wake gives it back
+        undim();
+    }
+
+    /** Under the lock: the user's light level back, the mark cleared. */
+    private void undim() throws Exception {
+        owing = true;                                       // until the vendor has taken it
         hal.back();
         journal.owe(DIM, false);
         dimAt = -1;
+        owing = owed();
     }
+
+    /** Under the lock: a light is off or low, and nobody holds it. */
+    private boolean owed() { return offHolder == null && journal.owed(OFF) || dimHolder == null && journal.owed(DIM); }
 
     private synchronized Map<String, Object> off(Object client) throws Exception {
         Map<String, Object> r = new LinkedHashMap<>();
@@ -313,13 +328,24 @@ public final class LightGovernor implements CoreCalls.Capability {
     /** Under the lock: the light on unless the user's own Turn off screen holds it, the mark cleared. */
     private void relight() throws Exception {
         offHolder = null;
-        if (hal.userOff()) {
-            journal.owe(OFF, false);
-            return;
+        if (!hal.userOff()) {
+            owing = true;                                   // until the vendor has taken it
+            hal.on();
+            onAt = clock.now();
         }
-        hal.on();
         journal.owe(OFF, false);
-        onAt = clock.now();
+        owing = owed();
+    }
+
+    /** Under the lock: what is owed and nobody holds. */
+    private void giveBackOwed() {
+        try {
+            if (offHolder == null && journal.owed(OFF)) relight();
+            if (dimHolder == null && journal.owed(DIM)) undim();
+            owing = owed();                                 // a module may have taken it over
+        } catch (Exception ignored) {
+            // the next tick asks again
+        }
     }
 
     /** Under the lock: everything any module holds back now (no throw: the next path still runs). */
@@ -332,12 +358,10 @@ public final class LightGovernor implements CoreCalls.Capability {
         try {
             if (dimHolder != null || journal.owed(DIM)) {
                 dimHolder = null;
-                hal.back();
-                journal.owe(DIM, false);
-                dimAt = -1;
+                undim();
             }
         } catch (Exception ignored) {
-            // the mark stays
+            // the mark stays, and tick asks again
         }
     }
 
@@ -373,10 +397,7 @@ public final class LightGovernor implements CoreCalls.Capability {
             // the mark stays
         }
         try {
-            if (journal.owed(DIM)) {
-                hal.back();
-                journal.owe(DIM, false);
-            }
+            if (journal.owed(DIM)) undim();
         } catch (Exception ignored) {
             // the mark stays
         }
@@ -397,11 +418,7 @@ public final class LightGovernor implements CoreCalls.Capability {
             // the mark stays
         }
         try {
-            if (dim != null || journal.owed(DIM)) {
-                hal.back();
-                journal.owe(DIM, false);
-                dimAt = -1;
-            }
+            if (dim != null || journal.owed(DIM)) undim();
         } catch (Exception ignored) {
             // the mark stays
         }
@@ -414,9 +431,13 @@ public final class LightGovernor implements CoreCalls.Capability {
         if (client.equals(offHolder)) offCall = now;
     }
 
-    /** The lease watchdog (Core calls it about four times a lease): a holder silent past the lease gets its light back. */
+    /**
+     * The lease watchdog (Core calls it about four times a lease): a holder silent past the lease gets its light back, and one that the vendor
+     * did not take back is asked for again.
+     */
     public synchronized void tick() {
         long now = clock.now();
+        if (owing && !asleep) giveBackOwed();
         try {
             if (offHolder != null && !asleep && now - offCall > lim.leaseMs) relight();
         } catch (Exception ignored) {

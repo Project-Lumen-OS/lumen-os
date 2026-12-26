@@ -26,7 +26,7 @@ public final class LightGovernorTest {
     static final class Hal implements LightGovernor.Hal {
         final List<String> calls = new ArrayList<>();
         int user = 800;
-        boolean userOff, paused, failUser, failDim, failOff;
+        boolean userOff, paused, failUser, failDim, failOff, away;
 
         @Override public int user() throws Exception {
             if (failUser) throw new IllegalStateException("no answer");
@@ -39,14 +39,20 @@ public final class LightGovernorTest {
             calls.add("dim " + p);
         }
 
-        @Override public void back() { calls.add("back"); }
+        @Override public void back() throws Exception {
+            if (away) throw new IllegalStateException("the vendor is away");
+            calls.add("back");
+        }
 
         @Override public void off() throws Exception {
             if (failOff) throw new IllegalStateException("refused");
             calls.add("off");
         }
 
-        @Override public void on() { calls.add("on"); }
+        @Override public void on() throws Exception {
+            if (away) throw new IllegalStateException("the vendor is away");
+            calls.add("on");
+        }
 
         @Override public boolean userOff() { return userOff; }
 
@@ -155,11 +161,11 @@ public final class LightGovernorTest {
 
             @Override public void dim(int p) throws Exception { hal.dim(p); }
 
-            @Override public void back() { hal.back(); }
+            @Override public void back() throws Exception { hal.back(); }
 
             @Override public void off() throws Exception { hal.off(); }
 
-            @Override public void on() { hal.on(); }
+            @Override public void on() throws Exception { hal.on(); }
 
             @Override public boolean userOff() { return hal.userOff(); }
 
@@ -220,6 +226,46 @@ public final class LightGovernorTest {
         assertThat(marks.owed(LightGovernor.OFF)).isFalse();
         g.clientGone(A);
         assertThat(hal.calls).hasSize(5);                      // twice: nothing more
+    }
+
+    /** A module dies while the vendor is away: nobody would switch the light on again, so Core asks until the vendor takes it. */
+    @Test void aLightThatTheVendorDidNotTakeBackIsAskedForAgain() throws Exception {
+        call(A, "dim", 300);
+        call(A, "off", null);
+        hal.away = true;
+        hal.calls.clear();
+        g.clientGone(A);
+        g.tick();
+        assertThat(hal.calls).isEmpty();
+        assertThat(marks.owed(LightGovernor.OFF)).isTrue();
+        hal.away = false;
+        g.tick();
+        assertThat(hal.calls).containsExactly("on", "back").inOrder();
+        assertThat(marks.owed(LightGovernor.OFF) || marks.owed(LightGovernor.DIM)).isFalse();
+        g.tick();
+        assertThat(hal.calls).hasSize(2);                      // once
+    }
+
+    /** What another module took meanwhile stays its own, and a sleep is no time for the light. */
+    @Test void anOwedLightIsNotTakenFromTheNextHolder() throws Exception {
+        call(A, "dim", 300);
+        hal.away = true;
+        g.clientGone(A);
+        hal.away = false;
+        now[0] += 100;
+        call(B, "dim", 500);
+        hal.calls.clear();
+        g.tick();
+        assertThat(hal.calls).isEmpty();
+        assertThat(g.heldDim()).isTrue();
+        hal.away = true;
+        g.clientGone(B);
+        hal.away = false;
+        g.sleep();
+        g.tick();
+        assertThat(hal.calls).isEmpty();
+        g.wake();
+        assertThat(hal.calls).containsExactly("back");
     }
 
     @Test void aSilentHolderLosesItsLeaseAFrameRenewsIt() throws Exception {
