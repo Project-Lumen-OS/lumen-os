@@ -11,7 +11,7 @@ import org.junit.jupiter.api.Test;
 /** Who is in the local network. */
 final class LanAddressTest {
     @Test void onlyALanAddress() throws IOException {
-        // the private ranges are joined at run time: release/ota/check_publish.py refuses them as literal addresses
+        // the private ranges are joined at run time: ./gradlew guardSource refuses them as literal addresses
         for (String a : new String[] {String.join(".", "192", "168", "1", "2"), String.join(".", "10", "0", "0", "1"), String.join(".", "172", "16", "5", "1"),
                 "127.0.0.1", "169.254.1.1", "fd" + "00::1", "fe80::1", "::1"}) {
             assertWithMessage("LAN " + a).that(LanAddress.isLan(InetAddress.getByName(a))).isTrue();

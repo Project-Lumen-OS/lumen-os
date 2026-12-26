@@ -19,7 +19,7 @@ class PipelinePlugin : Plugin<Project> {
         // the tree guards: every check that reads the tree, not classes, and runs without private inputs
         val allGuards = p.tasks.register("guards") {
             group = "verification"
-            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the notes of the next releases, the table of the suites, the places of the scripts, " +
+            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the notes of the next releases, what may be public and its licences, the table of the suites, the places of the scripts, " +
                 "network addresses, camera and microphone permissions, windows over a video. Part of check."
             // A copy of a part of the tree for the test of one module has none of these projects.
             if (p.findProject(":generate") != null) dependsOn(
@@ -28,7 +28,11 @@ class PipelinePlugin : Plugin<Project> {
                 // no screen has a colour, a size or a duration of its own
                 ":generate:guardTheme")
             // every change for users is told, in both languages
-            if (p.findProject(":release") != null) dependsOn(":release:guardNotes")
+            if (p.findProject(":release") != null) dependsOn(":release:guardNotes",
+                // nothing goes out that is not ours to show, and every file has its licence
+                ":release:guardSource",
+                // a projector takes an add-on by these lists alone
+                ":release:guardAddOns")
             if (p.findProject(":kt") != null) dependsOn(
                 // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt
                 // net-endpoints check: purpose, payload, switch; Lumen's servers exactly what No contact cuts)

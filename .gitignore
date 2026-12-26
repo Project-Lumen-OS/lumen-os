@@ -1,4 +1,4 @@
-# Defence in depth: the pre-push hook of .githooks runs release/ota/check_publish.py on content, not only on names.
+# Defence in depth: `./gradlew guardSource` and the pre-push hook of .githooks ask the content, not only the names.
 
 # ---- keys: NEVER. Private keys never enter this repository.
 *.pk8
@@ -8,15 +8,15 @@
 *.keystore
 *.key
 *.pem
-# public certificates and APEX public keys, also in keys/public/apex/ (check_publish.py still blocks any
-# PRIVATE KEY block in them)
+# public certificates and APEX public keys, also in keys/public/apex/ (guardSource still refuses a
+# private key in them)
 !keys/public/**/*.pem
 !tools/sign/testcerts/*.x509.pem
 !devices/*/certs/**/*.x509.pem
 # the Lumen module API's TEST certificate (never trusted: lumen-core ModuleCertsTest), read by the public host tests
 !apps/core/lumen-module-api/test/keys/*.x509.pem
 !apps/sdk/testkeys/platform.x509.pem
-# the PUBLIC AOSP platform test key (dev builds); check_publish.py lets it through only because its
+# the PUBLIC AOSP platform test key (dev builds); guardSource lets it through only because its
 # public key is the published AOSP one, never by path
 !apps/sdk/testkeys/platform.pk8
 .lumen-keys/

@@ -51,4 +51,4 @@ Users read every text on a television, in English, Russian and other languages. 
 
 The code of Lumen OS is under the [PolyForm Noncommercial License 1.0.0](LICENSE). Your contribution becomes a part of the project under this licence, and [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md) keeps your copyright line in its section of the contributors.
 
-Code of somebody else keeps its own licence. Say in the pull request where it is from. After such a file has come, `python3 -B release/ota/licences.py root . --kind lumen-os` writes the notices anew, and `python3 -B release/ota/licences.py check .` finds a file with a wrong header.
+Code of somebody else keeps its own licence. Say in the pull request where it is from. Give its part a row in [LICENSES/parts.toml](LICENSES/parts.toml), then `./gradlew notices` writes the notices anew. `./gradlew guardSource` finds a file with a wrong header, and everything else that has no place in a public repository.
