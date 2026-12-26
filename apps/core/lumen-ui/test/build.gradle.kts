@@ -2,7 +2,7 @@
 // lumen-ui host tests (docs/TESTING.md): ./gradlew :lumen-ui:check
 //   test             JUnit 5 + Truth (test/java): ThemeTest (the choice of the theme, Auto by the sun, the contrast of every pair of
 //                    colours), ThemeApiTest (the text roles), ThemeFollowTest (the rules of the cross fade), ToastRuleTest
-//                    (who draws a notice and how long)
+//                    (who draws a notice and how long), NewestTest (whose answer is heard)
 //   robolectricTest  AskTest (test/robolectric): the question card with the keys of the remote, on a page, in the window over an
 //                    activity and in the corner over any app; NoticeTest: where a notice shows, for how long, and that none is lost;
 //                    ThemeLiveTest: a screen that is open takes another theme
@@ -12,7 +12,7 @@ plugins {
 }
 
 val src = listOf(lumen.moduleDir.resolve("src"))
-lumen.classes("main", src, *listOf("Grid", "Palette", "SolarCalc", "ThemeFollow", "ThemeMode", "ThemeRule", "ToastRule", "theme/OverlayRule", "theme/TextStyle",
+lumen.classes("main", src, *listOf("Grid", "Newest", "Palette", "SolarCalc", "ThemeFollow", "ThemeMode", "ThemeRule", "ToastRule", "theme/OverlayRule", "theme/TextStyle",
     "theme/Theme*").map { "org/lumen/ui/$it.java" }.toTypedArray())
 tasks.test { lumen.readsTree(this, "apps/overlays/packageinstaller/res") }
 
