@@ -6,6 +6,7 @@ lasting	lumen_nui_hold	-1000	the second fifo holder while lumen_nui_fifo restart
 lasting	lumen_gmsprops_checkin	-1000	the check-in of the Google sign-in helper: asleep for most of the uptime, every buffer has a fixed size and it asks for no memory; init does not start it again, so a kill would leave a sign-in that Google has refused as it is until the next boot
 stock	nativeui	-	the X50 eye-protection drawer, the stock nativeui.rc service as it is (no line, init's default); oneshot, so a kill would lose the eye-follow mask for the whole boot
 short	lumen_report	-	a problem report on request: collect, answer, remove the files after the ack (60 s at most)
+short	lumen_halt	-	started by init itself at power off: who still holds /data, 14 s at most
 short	lumen_hdmirx	-	one HDMI receiver readout per request, a bounded wait
 short	lumen_edid	-	one EDID bridge step per request (stock copy, bind or unbind of a few small files)
 short	lumen_kmod	-	one kernel module request of Lumen Core (a few insmod / rmmod, a 1 s settle), then it exits

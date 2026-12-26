@@ -147,6 +147,14 @@ value with its default) and the report app's own shared preferences files about 
 guard, output choice, one-time steps), as key=value lines. The CEC journal leaves out HdmiCecConfig's read lines
 ("Getting CEC setting value", "Reading ... shared preference", most of a journal) and keeps a written value.
 
+## A power-off that takes too long
+
+Init unmounts `/data` at the end of a power-off. If somebody still uses it, init tries for 6 s, writes some seconds of debug output and tries once more: 12 s in place of 4 on X50,
+TITAN and T10 (18 of 25 power-offs in the reports up to 26 December 2026). Nobody knows yet who that is: the debug output pushes its own answer out of the 16 KB that the kernel keeps.
+So init starts `lumen_report.sh halt` (service `lumen_halt`, `shutdown critical`) by itself. 2.4 s after vold has ended it writes the programs, mounts and loop devices that hold `/data`
+(tag `lumen-halt`, in `pstore/logcat_pmsg.txt` of the next report) and sends those programs the KILL that init sends some seconds later. A usual power-off is over before that and
+says nothing. The last line tells whether that was the cause: `/data is free` behind `ended NAME`, or `the kernel itself keeps it`.
+
 ## The persistent log of the last starts
 
 The logcat ring of these images holds about a minute next to the vendor's log flood and the previous start's log is

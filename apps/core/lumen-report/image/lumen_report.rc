@@ -62,3 +62,13 @@ service lumen_logkeep /system/bin/sh /system/etc/lumen/lumen_report.sh keep
     priority 10
     ioprio be 7
     disabled
+
+# init starts this one itself when the power goes off or the projector restarts, and ends it last: it writes who still holds /data when init cannot unmount
+# it, and ends those ("halt" in lumen_report.sh). Nothing else starts it.
+service lumen_halt /system/bin/sh /system/etc/lumen/lumen_report.sh halt
+    user root
+    group root system log readproc
+    seclabel u:r:su:s0
+    shutdown critical
+    oneshot
+    disabled
