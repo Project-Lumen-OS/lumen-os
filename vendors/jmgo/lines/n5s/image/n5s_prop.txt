@@ -11,11 +11,11 @@ ro.build.display.id=Lumen OS @PREFIX@-@V@ (AP2A.240905.003, @BID@)
 +ro.lumen.clickcurve=1
 +debug.wm.disable_deprecated_abi_dialog=true
 # every build has its own identity (a reused Live /data re-runs the default grants only on a new fingerprint)
-ro.build.version.incremental=eng.root.20261225.123840.@PREFIX@.@V@.@BID@
+ro.build.version.incremental=eng.root.20261226.154046.@PREFIX@.@V@.@BID@
 ro.build.date=@DATE@
 ro.build.date.utc=@UTC@
-ro.system.build.version.incremental=eng.root.20261225.123840.@PREFIX@.@V@.@BID@
-ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261225.123840.@PREFIX@.@V@.@BID@:userdebug/test-keys
+ro.system.build.version.incremental=eng.root.20261226.154046.@PREFIX@.@V@.@BID@
+ro.system.build.fingerprint=Android/lineage_gsi_tv_arm64/generic_arm64:14/AP2A.240905.003/eng.root.20261226.154046.@PREFIX@.@V@.@BID@:userdebug/test-keys
 ro.system.build.date=@DATE@
 ro.system.build.date.utc=@UTC@
 [product]
@@ -40,7 +40,7 @@ ro.product.product.model=@NAME@
 +ro.lumen.models=@MODEL@
 +ro.lumen.family=kd11cn
 +ro.lumen.vendor=jmgo
-+ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-ab9d44c1b37b
++ro.lumen.base_build_id=lineage-21-gsi_tv_arm64-8aa4ae3e96cf
 # what every image on the base arm64 says: a TV, the Bluetooth class, the memory killer, the dex2oat threads, the edition
 ro.build.characteristics=tv
 bluetooth.device.class_of_device=44,4,60

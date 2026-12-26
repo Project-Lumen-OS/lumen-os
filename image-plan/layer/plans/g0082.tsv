@@ -1,11 +1,11 @@
 layer-plan	2
 model	g0082
 recipe	z9x
-base	arm64	ead543d71ea27ab82e9ba4e06b12ad5bc50817b9ebc5b9bb38e6356cc7b57670	ab9d44c1b37be08b8743dff84e8e40548aaeb568b382a3efd7e7090e9fa89142
+base	arm64	770a1ff4f03c46318e263a1781db749fe419b9627d4b59e81b228c06a286e113	8aa4ae3e96cfd712412e98147d92680044c6c6f1a10674fdecc1ee7a5f45d5a5
 flag	pub
 word.AB_OTA	boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig
 word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
-word.INCREMENTAL	eng.root.20261225.123840.lumen10
+word.INCREMENTAL	eng.root.20261226.154046.lumen10
 word.MANIFEST	{MANIFEST_BASE}/update-public-nogms.json
 word.MANIFEST_BASE	https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x
 word.MODEL	G0082
@@ -116,7 +116,7 @@ edit	props-edits	build.prop	devices/g0082/image/z9x_prop.txt	-	-	-	-	-
 edit	props-edits	product/etc/build.prop	devices/g0082/image/z9x_prop.txt	-	-	-	-	-
 edit	props-vendor	product/etc/build.prop	vendors/xgimi/image/vendor_log_prop.txt	-	-	-	-	-
 edit	props-more	product/etc/build.prop	apps/core/lumen-privacy/image/stats_apps_prop.txt	-	-	-	-	-
-edit	props-word	product/etc/build.prop	-	INCREMENTAL=eng.root.20261225.123840.lumen10	-	-	-	-
+edit	props-word	product/etc/build.prop	-	INCREMENTAL=eng.root.20261226.154046.lumen10	-	-	-	-
 edit	props-word	product/etc/build.prop	-	MANIFEST=https://github.com/Project-Lumen-OS/lumen-os/releases/download/z9x/update-public-nogms.json	-	-	-	-
 edit	props-word	product/etc/build.prop	-	AB_OTA=boot,bootdata,dtbo,mboot,optee,owl,satf,tvconfig,tvservice,vbmeta_system,xgimiconfig	-	-	-	-
 edit	props-word	product/etc/build.prop	-	BUILDID=lumen-{v}-{bid}np	-	-	-	-
