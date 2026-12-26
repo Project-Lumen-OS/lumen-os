@@ -6,9 +6,11 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.os.SystemClock;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executor;
 
 import org.junit.After;
 import org.junit.Test;
@@ -29,7 +31,9 @@ import org.robolectric.util.ReflectionHelpers;
 public final class Mt9681ScreensaverTest extends Mt9681Evening {
     private static final int LEVEL = 7, MODE = 3;
 
-    private ScreensaverLight light() {
+    private ScreensaverLight light() { return light(MenuHost.halThread()); }
+
+    private ScreensaverLight light(Executor vendorThread) {
         Map<String, Boolean> marks = new HashMap<>();
         LightGovernor core = new LightGovernor(new CoreLight(new RuntimeLight.Light(CoreLight.dimHal(), () -> false), null), CoreLight.LIMITS,
                 new LightGovernor.Journal() {
@@ -38,7 +42,7 @@ public final class Mt9681ScreensaverTest extends Mt9681Evening {
                     @Override public void owe(String kind, boolean held) { marks.put(kind, held); }
                 }, SystemClock::uptimeMillis, null);
         PictureGmpf vendor = new PictureGmpf();
-        return new GovernedLight(app, core, MenuHost.halThread(), () -> Mt9681Core.screensaverStays(vendor));
+        return new GovernedLight(app, core, vendorThread, () -> Mt9681Core.screensaverStays(vendor));
     }
 
     private static void running(boolean on) { ReflectionHelpers.setStaticField(Screensaver.class, "sRunning", on); }
@@ -103,12 +107,15 @@ public final class Mt9681ScreensaverTest extends Mt9681Evening {
     @Test public void aScreensaverThatEndsBeforeTheVendorAnsweredLeavesNothing() {
         on("g0111");
         lit();
-        ScreensaverLight light = light();
+        List<Runnable> waiting = new ArrayList<>();
+        ScreensaverLight light = light(waiting::add);
         running(true);
         light.lower(2, () -> { });
         running(false);
         light.giveBack();
+        waiting.forEach(MenuHost.halThread()::execute);
         settle();
+        assertThat(waiting).hasSize(2);
         assertThat(sent()).isEmpty();
     }
 }
