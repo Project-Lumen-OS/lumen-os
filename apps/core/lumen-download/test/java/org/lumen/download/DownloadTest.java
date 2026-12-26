@@ -2,6 +2,7 @@
 package org.lumen.download;
 
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.lumen.download.ReleaseServer.FAST;
 import static org.lumen.download.ReleaseServer.ONE;
 import static org.lumen.download.ReleaseServer.dl;
@@ -21,6 +22,7 @@ import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.atomic.AtomicInteger;
 
 import org.junit.jupiter.api.Test;
@@ -562,6 +564,51 @@ final class DownloadTest {
         ok("slow connection: its rest moves to a fast one (the slow answer sent " + s.slowSent + " of " + s.slowLen
                 + " bytes)", s.slowLen == 1 << 20 && s.slowSent >= 0 && s.slowSent < s.slowCap);
         s.stop();
+    }
+
+    /**
+     * A name server or a server that says nothing, while the user stops: before the first byte, and with a connection that hangs beside others
+     * that work. The run is over at once, and the thread that hangs changes no file when it comes back.
+     */
+    @Test void aStopWaitsForNobody() throws Exception {
+        byte[] d = random(4 << 20, 16);
+        for (int silentFrom : new int[] {0, 3}) {
+            ReleaseServer s = new ReleaseServer(d);
+            s.holdEnd = 64 << 10;
+            CountDownLatch speaks = new CountDownLatch(1);
+            AtomicInteger opened = new AtomicInteger(), hang = new AtomicInteger();
+            ParallelDownload.Opener net = opener(), o = new ParallelDownload.Opener() {
+                @Override public HttpURLConnection open(String url) throws IOException {
+                    if (opened.getAndIncrement() >= silentFrom) {
+                        hang.incrementAndGet();
+                        try {
+                            speaks.await();
+                        } catch (InterruptedException e) {
+                            throw new IOException(e);
+                        }
+                    }
+                    return net.open(url);
+                }
+
+                @Override public boolean allowed(URL u) { return net.allowed(u); }
+            };
+            List<Thread> threads = Collections.synchronizedList(new java.util.ArrayList<>());
+            File f = fresh("silent" + silentFrom + ".zip");
+            ParallelDownload one = new ParallelDownload(o, r -> {
+                Thread t = new Thread(r, "dl-test");
+                threads.add(t);
+                return t;
+            }, FAST, m -> { });
+            assertThrows(ParallelDownload.Stopped.class, () -> one.run(s.url(), f, d.length, sha(d), (b, t, sp) -> hang.get() == 0));
+            ok("silent from " + silentFrom + ": it still hangs", speaks.getCount() == 1 && hang.get() > 0);
+            ok("silent from " + silentFrom + ": what came is kept", ParallelDownload.state(f).isFile() == (silentFrom > 0));
+            ParallelDownload.discard(f);
+            speaks.countDown();
+            s.quiet();
+            for (Thread t : threads) t.join();
+            ok("silent from " + silentFrom + ": nothing is written afterwards", !f.exists() && !ParallelDownload.part(f).exists() && !ParallelDownload.state(f).exists());
+            s.stop();
+        }
     }
 
     @Test void aFileThatIsGone() throws Exception {

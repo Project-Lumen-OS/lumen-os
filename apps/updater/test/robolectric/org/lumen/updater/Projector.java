@@ -233,6 +233,16 @@ final class Projector implements AutoCloseable {
         return n;
     }
 
+    /** A USB stick with {@code files} of the release. */
+    void stick(String... files) throws IOException {
+        File root = java.nio.file.Files.createTempDirectory("stick").toFile();
+        for (String f : files) java.nio.file.Files.write(new File(root, f).toPath(), github.get(f));
+        org.robolectric.shadows.ShadowStorageManager drives = shadowOf(app.getSystemService(android.os.storage.StorageManager.class));
+        drives.resetStorageVolumeList();
+        drives.addStorageVolume(new org.robolectric.shadows.StorageVolumeBuilder("stick", root, "Stick", android.os.Process.myUserHandle(),
+                android.os.Environment.MEDIA_MOUNTED).setIsRemovable(true).build());
+    }
+
     void waitForInstall(int times) { until("install " + times, () -> applied() == times && applying()); }
 
     /** It ends what it does with {@code code}. */
@@ -241,6 +251,13 @@ final class Projector implements AutoCloseable {
         report();
         UpdateEngineCallback c = callback;
         handler.post(() -> c.onPayloadApplicationComplete(code));
+    }
+
+    /** It dies in the middle of its work. Init starts another one, which knows nothing of it. */
+    void engineDies() {
+        status = Ota.UE_IDLE;
+        callback = null;
+        Engine.get().died();
     }
 
     /** What it has said so far has reached the updater. */

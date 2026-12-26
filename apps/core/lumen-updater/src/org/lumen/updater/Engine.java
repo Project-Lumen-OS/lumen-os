@@ -4,7 +4,9 @@ package org.lumen.updater;
 import android.content.res.AssetFileDescriptor;
 import android.os.Handler;
 import android.os.HandlerThread;
+import android.os.IBinder;
 import android.os.ParcelFileDescriptor;
+import android.os.ServiceManager;
 import android.os.UpdateEngine;
 import android.os.UpdateEngineCallback;
 import android.util.Log;
@@ -21,7 +23,8 @@ import java.util.concurrent.TimeUnit;
  * The system update_engine (already running on this image; it writes the inactive slot as a Virtual
  * A/B compressed snapshot and copies the static firmware set listed in ro.product.ab_ota_partitions
  * unchanged; the image's last copy, ro.lumen.ota.last_copy, is copied by Finish before {@link #switchSlot}).
- * One binding per process; callbacks arrive on a private thread.
+ * One binding at a time; callbacks arrive on a private thread. When update_engine dies, init starts it again and it knows nothing of
+ * the install any more: what it said is forgotten here ({@link #life}), and the next call binds to the new one.
  */
 public final class Engine {
     public interface Listener {
@@ -29,14 +32,16 @@ public final class Engine {
         void onComplete(int errorCode);
     }
 
+    /** The name that UpdateEngine asks Android's list of services for. */
+    private static final String SERVICE = "android.os.UpdateEngineService";
     private static Engine sInstance;
 
     private final HandlerThread thread = new HandlerThread("update_engine_cb");
     private final Handler handler;
     private final CopyOnWriteArrayList<Listener> listeners = new CopyOnWriteArrayList<>();
-    private final CountDownLatch firstStatus = new CountDownLatch(1);
+    private volatile CountDownLatch firstStatus = new CountDownLatch(1);
     private UpdateEngine ue;
-    private volatile int status = -1;
+    private volatile int status = -1, life;
     private volatile float percent;
 
     private Engine() {
@@ -57,6 +62,8 @@ public final class Engine {
         if (ue != null) return true;
         try {
             UpdateEngine e = new UpdateEngine();
+            IBinder service = ServiceManager.getService(SERVICE);
+            if (service != null) service.linkToDeath(this::died, 0);
             boolean ok = e.bind(new UpdateEngineCallback() {
                 @Override
                 public void onStatusUpdate(int s, float p) {
@@ -83,6 +90,20 @@ public final class Engine {
             return false;
         }
     }
+
+    /** update_engine died. Nobody hears the end of an install that it was writing. */
+    void died() {
+        Log.w(Ota.TAG, "update_engine died (status " + status + ")");
+        synchronized (this) {
+            ue = null;
+            status = -1;
+            firstStatus = new CountDownLatch(1);
+            life++;
+        }
+    }
+
+    /** Another number after each death of update_engine: what was asked for before it is not under way any more. */
+    int life() { return life; }
 
     /** Current status (binds and waits up to 3 s for the first callback); -1 if unknown. */
     public int status() {

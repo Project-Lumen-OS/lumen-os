@@ -66,7 +66,7 @@ public final class HttpHopsTest extends OnAProjector {
         ex.getResponseBody().write("asset".getBytes(StandardCharsets.UTF_8));
     }
 
-    private static String fetch(String url) throws IOException { return new String(Http.fetch(url, 1000), StandardCharsets.UTF_8); }
+    private static String fetch(String url) throws IOException { return new String(Http.fetch(url, 1000, null), StandardCharsets.UTF_8); }
 
     @Test
     public void aRedirectIsFollowedUntilTheSwitchGoesOn() throws IOException {

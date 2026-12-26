@@ -356,7 +356,79 @@ public final class UpdateServiceTest extends OnAProjector {
         assertThat(p.engine).contains("switch");
     }
 
+    /** Nobody tells the end of an install whose update_engine died. The user gets an error in place of a bar that stands still for ever. */
+    @Test
+    public void updateEngineDiesDuringTheInstall() {
+        p.release("1.0.11", null).publish();
+        confirmAndInstall();
+        p.waitForInstall(1);
+        p.engineDies();
+        p.until("the end of the service", p::idle);
+        assertThat(p.store().state()).isEqualTo(UpdateState.ERROR);
+        assertThat(p.store().errorRes()).isEqualTo("err_install_unknown");
+        assertThat(p.store().pendingTarget()).isEmpty();
+        // the next try is heard by the new one
+        p.store().setState(UpdateState.DOWNLOADED);
+        p.ask(UpdateService.ACTION_INSTALL, false);
+        p.waitForInstall(2);
+        p.ends(WRITTEN);
+        p.until(UpdateState.READY);
+    }
+
+    // ------------------------------------------------------------------ a stick
+    @Test
+    public void aStickWithoutThePackageTakesNothingAway() throws Exception {
+        FakeGitHub.Release loaded = p.release("1.0.11", null).publish();
+        confirm();
+        p.ask(UpdateService.ACTION_DOWNLOAD, false);
+        p.until("the end of the service", p::idle);
+        FakeGitHub.Release newer = p.release("1.0.12", null).publish();
+        p.stick(Projector.STABLE, Projector.STABLE + ".sig");
+        assertThat(Checker.checkUsb(p.app).res).isEqualTo("usb_none");
+        assertThat(p.store().state()).isEqualTo(UpdateState.DOWNLOADED);
+        assertThat(offered()).isEqualTo(loaded.full);
+        assertThat(p.files()).containsExactly(loaded.full, loaded.full + ".metadata");
+        p.stick(Projector.STABLE, Projector.STABLE + ".sig", newer.full);
+        assertThat(Checker.checkUsb(p.app).outcome).isEqualTo(CheckOutcome.OFFER);
+        assertThat(offered()).isEqualTo(newer.full);
+        assertThat(p.store().fromUsb()).isTrue();
+    }
+
     // ------------------------------------------------------------------ cancel
+    /** The server says nothing in this moment. Cancel does not wait for it, and what it says later comes to nobody. */
+    @Test
+    public void cancelDoesNotWaitForAServer() throws Exception {
+        for (String silent : List.of("the start of the package", "the package")) {
+            another(Projector.HB);
+            FakeGitHub.Release r = p.release("1.0.11", null).publish();
+            confirm();
+            String file = silent.equals("the package") ? r.full : FakeGitHub.Release.metadata(r.full);
+            CountDownLatch speaks = new CountDownLatch(1);
+            p.github.onRead = () -> {
+                if (p.github.asked.contains(file)) awaits(speaks);
+            };
+            p.ask(UpdateService.ACTION_DOWNLOAD, true);
+            p.until("the server is asked", () -> p.github.asked.contains(file));
+            long pressed = System.nanoTime();
+            p.ask(UpdateService.ACTION_CANCEL, false);
+            p.until("the end of the service", p::idle);
+            long ms = (System.nanoTime() - pressed) / 1_000_000;
+            assertWithMessage(silent + ", ms").that(ms).isLessThan(JobRunner.JOIN_MS / 2);
+            speaks.countDown();
+            Projector.pass(500);
+            assertWithMessage(silent).that(p.store().state()).isEqualTo(UpdateState.AVAILABLE);
+            assertWithMessage(silent).that(p.files()).isEmpty();
+        }
+    }
+
+    private static void awaits(CountDownLatch l) {
+        try {
+            l.await();
+        } catch (InterruptedException e) {
+            throw new IllegalStateException(e);
+        }
+    }
+
     /** update_engine answers a cancel only when it stops writing. The screen must not wait for that. */
     @Test
     public void cancelDoesNotHoldTheScreen() {
