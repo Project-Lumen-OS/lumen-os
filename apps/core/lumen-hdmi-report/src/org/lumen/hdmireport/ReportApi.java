@@ -127,18 +127,18 @@ public final class ReportApi implements WebAccess.Api {
         Snap s;
         synchronized (snaps) {
             expire();
-            s = snaps.get(id);
+            s = snaps.remove(id);                                    // one send per preview, also when the button is pressed twice
         }
         if (s == null) return WebAccess.error(404, "gone", texts.get(Texts.GONE));
         if (!s.report.sendable()) return WebAccess.error(409, "nothing", texts.get(Texts.NOTHING));
         try {
             Upload.Result res = sender.send(s.report.withNote(note).json());
-            synchronized (snaps) {
-                snaps.remove(id);                                    // one send per preview
-            }
             return new Http.Response(200, new Json.Obj().put("code", res.code).put("link", res.link)
                     .put("text", texts.get(Texts.SENT, res.code)).toString());
         } catch (Upload.Failure f) {
+            synchronized (snaps) {
+                snaps.put(id, s);                                    // it did not go: the page may try again
+            }
             return WebAccess.error(f.why.equals(Upload.Failure.NO_CONTACT) ? 409 : 502, f.why, texts.get(Texts.FAILED, f.why));
         }
     }
