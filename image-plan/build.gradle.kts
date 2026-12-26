@@ -3,21 +3,6 @@ apply(from = "gradle/plan-conventions.gradle.kts")
 apply(from = "gradle/profiles.gradle.kts")
 apply(from = "gradle/contract-tests.gradle.kts")
 
-tasks.register("standaloneBuild") {
-    group = "build"
-    description = "What a pull request is asked, by ciPublicClone, and the two JARs that a clean clone gives: the planner and the local verifier. No firmware or signing."
-    dependsOn("ciPublicClone")
-    doLast {
-        val state = tasks.getByName("ciPublicClone").state
-        check(state.executed && !state.skipped && !state.noSource && state.failure == null) { "BLOCKED: ciPublicClone required" }
-        for (name in listOf("plan", "ci")) {
-            val jar = layout.buildDirectory.file("classes/$name.jar").get().asFile
-            check(jar.isFile && jar.canonicalFile == jar.absoluteFile && jar.length() > 0)
-        }
-        logger.lifecycle("PUBLIC BUILD: plan.jar and ci.jar verified; no firmware or signing")
-    }
-}
-
 apply(from = "gradle/packaging-adapter.gradle.kts")
 
 apply(from = "gradle/packaging-checks.gradle.kts")

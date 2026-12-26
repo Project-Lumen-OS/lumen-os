@@ -51,10 +51,10 @@ val everyGate: Set<String> = requiredSuites + listOf("planRegistry", "contractCh
 
 // Each of these takes as long as many others together. Started last they decide how long the whole run is, so they and what they
 // need come first. Only an order of preference: it adds no task to a run and waits for none.
-val longest = listOf("imageTasksTest", "suiteRunTest")
+val longest = listOf("imageRunTest", "imageTasksTest", "suiteRunTest")
 tasks.configureEach { if (name in requiredSuites && name !in longest) shouldRunAfter(longest) }
 
-// What `check` asks, see gradle/source-checks.gradle.kts. ciFast and ciPublicClone, the gate of a pull request, ask it too and have no list of their own.
+// What `check` asks, see gradle/source-checks.gradle.kts. ciFast, the gate of a pull request and of main, asks it too and has no list of its own.
 @Suppress("UNCHECKED_CAST")
 val sourceChecks = extra["sourceChecks"] as Provider<Set<String>>
 // The two checks on control trees come on top. They refuse what an earlier run has left and need a new treeRun each time, which `check` does not have.
@@ -63,10 +63,10 @@ val cloneGates: Provider<Set<String>> = sourceChecks.map { it + setOf("treeNegat
 /** Every suite names its diagnostic selection <suite>Case. A gate takes none. */
 fun refuseNarrowing() = require(providers.gradlePropertiesPrefixedBy("").get().keys.none { it.endsWith("Case") }) { "BLOCKED: no narrowing required suites" }
 
-for ((entry, word) in mapOf("ciFast" to "fast", "ciPublicClone" to "public_clone")) tasks.register(entry) {
+tasks.register("ciFast") {
     group = "Local verification"
-    description = "What `check` asks, each of it anew, and the two checks on control trees. A pull request is asked this. No input from outside."
-    demandGates(this) { cloneGates.get() }
+    description = "What `check` asks, and the two checks on control trees. A pull request and main are asked this. No input from outside. A kept answer counts: a pull request takes " +
+        "those that main has left for the same bytes, and main itself has none, see docs/CI.md."
     dependsOn(providers.provider {
         refuseNarrowing()
         cloneGates.get()
@@ -79,10 +79,9 @@ for ((entry, word) in mapOf("ciFast" to "fast", "ciPublicClone" to "public_clone
         val gates = cloneGates.get()
         for (id in gates) {
             val state = tasks.getByName(id).state
-            check(state.executed && !state.noSource && state.failure == null && (!state.skipped ||
-                (id == "planRegistry" && state.upToDate))) { "BLOCKED: mandatory gate $id" }
+            check(state.executed && !state.noSource && state.failure == null && (!state.skipped || state.upToDate)) { "BLOCKED: mandatory gate $id" }
         }
-        logger.lifecycle("CI40 COMPLETED $word gates=${gates.joinToString(",")} release=false")
+        logger.lifecycle("CI40 COMPLETED gates=${gates.joinToString(",")} release=false")
     }
 }
 
@@ -175,8 +174,7 @@ extra["ciClasspath"] = files(ciJar, ciCp)
 apply(from = "ci/image-run.gradle.kts")
 
 // Every suite and gate in one run, each one whose isolated inputs are given. There is no list of them here. The book says which suites there are,
-// and the graph says what each one reads. ciFast, ciPublicClone and standaloneBuild only ask a part of the same
-// once more under rules of their own, so they are not in it, and --continue is allowed here.
+// and the graph says what each one reads. ciFast only asks a part of the same under rules of its own, so it is not in it, and --continue is allowed here.
 val checkAllStrict = providers.gradleProperty("checkAllStrict").map { it.toBooleanStrict() }.orElse(false)
 val checkAllPlan by lazy {
     val given = givenInputs()

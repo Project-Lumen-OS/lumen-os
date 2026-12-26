@@ -16,4 +16,4 @@ The Kotlin behind the workflows: the plan of a run, what one job hands to the ne
 | `shared.init.gradle.kts` | the caches of the workflows and the count of their tasks |
 | `live-starts.tsv`, `live-published.tsv`, `stable-admitted.tsv` | what Lumen Live may start, what its catalogue offers, which models may become stable |
 
-`ciFast` and `ciPublicClone` are two names of one check: everything that `check` asks, without kept answers, and two checks on control trees. A repeat needs a new `-PtreeRun` or none. `CASE synthetic` lines are planted faults and say nothing about a model.
+`ciFast` is what GitHub asks of image-plan: everything that `check` asks, and two checks on control trees. A repeat needs a new `-PtreeRun` or none. `CASE synthetic` lines are planted faults and say nothing about a model.

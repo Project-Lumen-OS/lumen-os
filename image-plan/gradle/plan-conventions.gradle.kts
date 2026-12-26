@@ -225,7 +225,7 @@ class PlanConventions @Inject constructor(private val listener: BuildEventsListe
         fun suite(name: String, entry: String) = book.add(name, PLANNER, "org.lumen.imageplan.${entry}Kt")
         // The control tests intentionally refuse existing runs. Never remove another run on retry.
         val ciEntry = generateSequence(gradle) { it.parent }.flatMap { it.startParameter.taskNames }.any { it.substringAfterLast(':') in
-            setOf("ciFast", "ciPublicClone", "checkAll") }
+            setOf("ciFast", "checkAll") }
         val defaultRun = if (ciEntry) "ci-${UUID.randomUUID()}" else "local"
         // An input from outside is a function of the task that reads it, see isolated.
         fun Task.tag() = isolated("treeRun", without = "").orElse(defaultRun).map {

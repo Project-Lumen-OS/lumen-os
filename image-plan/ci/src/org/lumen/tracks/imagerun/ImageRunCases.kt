@@ -1417,13 +1417,13 @@ private val cases: Map<String, () -> Unit> = linkedMapOf("form" to ::formIsOne, 
     "numbers" to ::numbers, "room" to ::room, "handover" to ::handover, "real-answers" to ::realAnswers, "gates" to ::gates, "approvals" to ::approvals, "scripts" to ::scripts, "token" to ::token, "store" to ::store, "hosts" to ::hostsNow, "workflow-file" to ::workflowFile, "calls" to ::calls, "graph-check" to ::graphCheck, "graph-checkout" to ::graphCheckout, "graph-repeat" to ::graphRepeat, "graph-button" to ::graphButton, "graph-refused" to ::graphRefused,
     "graph-release" to ::graphRelease, "graph-waits" to ::graphWaits, "graph-raised" to ::graphRaised, "graph-spoiled" to ::graphSpoiled)
 
-/** CHECKOUT WORK CLASSPATH, the cases to run or all, and the tasks of this build. */
+/** CHECKOUT WORK, the cases to run or all, and the tasks of this build. */
 fun main(args: Array<String>) {
     source = Path.of(args[0]).toRealPath()
     work = Path.of(args[1]).toRealPath()
-    classpath = args[2]
-    tasks = args[4].split(',').toSet()
-    val asked = if (args[3] == "all") cases.keys else args[3].split(',').toSet()
+    classpath = System.getProperty("java.class.path")
+    tasks = args[3].split(',').toSet()
+    val asked = if (args[2] == "all") cases.keys else args[2].split(',').toSet()
     require(asked.isNotEmpty() && cases.keys.containsAll(asked)) { "BLOCKED: unknown case, there are ${cases.keys}" }
     for ((name, case) in cases.filterKeys(asked::contains)) {
         val start = System.nanoTime()

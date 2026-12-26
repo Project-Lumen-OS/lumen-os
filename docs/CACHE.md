@@ -12,7 +12,7 @@ A build does again only what a change touches. Nobody has to switch this on or t
 
 In the container all of them lie in the directory that is mounted as `/cache`.
 
-A result is found by the SHA-256 of everything that went into it: sources, tools, options. So an old result cannot come back for a changed file, and a computer of somebody else would find the same key. A gate of a release takes nothing from a cache.
+A result is found by the SHA-256 of everything that went into it: sources, tools, options. So an old result cannot come back for a changed file, and a computer of somebody else would find the same key. The answers of tests are kept in the same way ([TESTING.md](TESTING.md#tests-that-are-scripts)). `main` on GitHub and a gate of a release take nothing from a cache.
 
 ## See that it works
 

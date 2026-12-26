@@ -63,7 +63,7 @@ abstract class SuiteRun : WorkerExec() {
     /** The arguments, see [takes]. The places of this checkout are in them only by name. */
     @get:Input abstract val words: ListProperty<String>
 
-    /** Which programs this computer has, for a suite that starts some of them, see org.lumen.gradle.Computer. Another version of any of them asks it again. */
+    /** Which programs this computer has, for a suite that starts some of them, the property `computer` of the root project. Another version of any of them asks it again. */
     @get:Input @get:Optional abstract val computer: Property<String>
 
     /** Set where tasks are asked for as gates. */

@@ -1,7 +1,10 @@
 name: check
 # What every pull request and every commit of main is asked, on fresh machines of GitHub: no secret, nothing written, no input that is not public.
-# main builds from nothing and leaves its downloads and the results of its tasks in the cache. A pull request reads them, so it is faster, and writes nothing.
-# A merge wants the jobs tree, images and host-tests by these names. The last one stands for all jobs that compile or test the modules, the apps and the tools.
+#
+# What a change needs is decided by the inputs of the Gradle tasks and by nothing here: every row runs for every pull request, and a task whose inputs are those of main takes its
+# answer from the cache that main has left. So a word in a document compiles nothing, and a change of build-logic, which is an input of every task, asks everything again.
+# main itself believes no cache: it reads none, and --rerun-tasks would not take from one. It leaves its results for the pull requests, and alone writes them.
+# A merge wants the checks tree, images and host-tests by these names. The last one stands for all rows.
 "on":
   pull_request:
   push:
@@ -12,14 +15,49 @@ concurrency:
 permissions:
   contents: read
 jobs:
-  tree:
-    # The wrapper starts everything else, so its files are compared with these digests first. A new Gradle changes them here in the same commit.
+  work:
+    name: ${{ matrix.job }}
     runs-on: ubuntu-26.04
-    timeout-minutes: 15
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # The guards of the tree. They look at all of it and keep no answer.
+          - job: tree
+            tasks: guards
+          # The tables of every model, the plan, the packers, and image.yml and release.yml themselves with neutral files. No base, no package and no image.
+          - job: images
+            tasks: :image-plan:ciFast
+          # The JUnit and Robolectric tests of the modules.
+          - job: modules
+            tasks: --continue moduleTests
+            reports: build/gradle/*/reports/tests
+          # Whether these tests see broken code (PIT), each half of the modules on a machine of its own.
+          - job: mutants-1
+            tasks: --continue -Pshard=1/2 mutants
+            reports: build/gradle/*/reports/pit*
+          - job: mutants-2
+            tasks: --continue -Pshard=2/2 mutants
+            reports: build/gradle/*/reports/pit*
+          # Every package of every app that goes into an image. The Android SDK is that of the runner, whose licence GitHub has accepted. The build compares its files with android-tools.lock.
+          - job: apps
+            tasks: --continue fetchInputs -Pinputs=framework-headers apps
+          # The tests that are scripts: those of the updater, the installer, the tools of a release and more. One that does not run here is an error, unless it wants something that nobody gives out.
+          - job: suites
+            tasks: --continue -PsuitesComplete=true hostSuites
+            programs: image sdk tests
+            reports: build/gradle/suites/log
+          # Whole installations and updates on made-up partitions: the boot gate, the installer of Lumen OS Live, the update packages.
+          - job: simulations
+            tasks: --continue -PsuitesComplete=true simulations
+            programs: image sdk tests
+            reports: build/gradle/suites/log
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+      # The wrapper starts everything else, so its files are compared with these digests first. A new Gradle changes them here in the same commit.
       - name: The wrapper is the known one
         shell: bash
         run: |
@@ -33,48 +71,7 @@ jobs:
         run: |
           large=$(git ls-tree -r -l HEAD | awk '$4 > 5242880 { print $5 }')
           test -z "$large" || { echo "::error::over 5 MiB: $large"; exit 1; }
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
-          restore-keys: downloads-
-      - name: Guards of the tree
-        shell: bash
-        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --no-configuration-cache guards
-
-  images:
-    # The tables of every model, the plan, the packers, and image.yml and release.yml themselves with neutral files. No base, no package and no image.
-    runs-on: ubuntu-26.04
-    timeout-minutes: 20
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
-          restore-keys: downloads-
-      - name: Every check without an input from outside
-        shell: bash
-        run: |
-          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --no-build-cache --no-configuration-cache --max-workers=4 \
-            "-PtreeRun=check-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}" :image-plan:ciPublicClone :image-plan:imageRunTest
-          git diff --exit-code
-
-  modules:
-    # The JUnit and Robolectric tests of the modules.
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      # Files of Maven Central and Google, each one compared with gradle/verification-metadata.xml by the build, whatever a cache holds.
+      # Files of Maven Central, Google and Gradle, each one compared with gradle/verification-metadata.xml by the build, whatever a cache holds.
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         id: downloads
         with:
@@ -83,24 +80,39 @@ jobs:
             ~/.gradle/wrapper/dists
           key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
           restore-keys: downloads-
+      # The results of the tasks of this row on main.
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
         if: github.event_name == 'pull_request'
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: host-tests-none
-          restore-keys: host-tests-
-      - name: Tests of the modules
+          key: ${{ matrix.job }}-none
+          restore-keys: ${{ matrix.job }}-
+      - name: The programs of the tests
+        if: matrix.programs
         shell: bash
-        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --build-cache moduleTests
+        env:
+          PROGRAMS: ${{ matrix.programs }}
+        run: bash tools/container/install.sh $PROGRAMS
+      # Only the variables that every run has alike: those of the workflow are another run each time, and no task may depend on them.
+      - name: ${{ matrix.job }}
+        shell: bash
+        env:
+          TASKS: ${{ matrix.tasks }}
+          ANEW: ${{ github.event_name != 'pull_request' && '--rerun-tasks' || '' }}
+        run: |
+          env -i HOME="$HOME" USER="$USER" PATH="$PATH" LANG=C.UTF-8 JAVA_HOME="$JAVA_HOME_21_X64" ANDROID_HOME="$ANDROID_HOME" ImageVersion="$ImageVersion" \
+            ./gradlew --no-daemon --console=plain --build-cache --no-configuration-cache --max-workers=4 $ANEW $TASKS
+          git diff --exit-code
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
+        if: always() && matrix.reports
         with:
-          name: host-test-reports
-          path: build/gradle/*/reports/tests
+          name: ${{ matrix.job }}-reports
+          path: ${{ matrix.reports }}
           if-no-files-found: ignore
           retention-days: 14
+      # The modules need the most libraries.
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.downloads.outputs.cache-hit != 'true'
+        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && matrix.job == 'modules' && steps.downloads.outputs.cache-hit != 'true'
         with:
           path: |
             ~/.gradle/caches/modules-2
@@ -110,163 +122,11 @@ jobs:
         if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
         with:
           path: ~/.gradle/caches/build-cache-1
-          key: host-tests-${{ github.sha }}
-
-  mutants:
-    # Whether the tests of the modules see broken code (PIT), each half of the modules on a machine of its own.
-    runs-on: ubuntu-26.04
-    timeout-minutes: 30
-    strategy:
-      fail-fast: false
-      matrix:
-        shard: [1, 2]
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      # Files of Maven Central and Google, each one compared with gradle/verification-metadata.xml by the build, whatever a cache holds.
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
-          restore-keys: downloads-
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: github.event_name == 'pull_request'
-        with:
-          path: ~/.gradle/caches/build-cache-1
-          key: mutants-${{ matrix.shard }}-none
-          restore-keys: mutants-${{ matrix.shard }}-
-      - name: Mutants of one half
-        shell: bash
-        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --build-cache --max-workers=4 -Pshard=${{ matrix.shard }}/2 mutants
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: mutant-reports-${{ matrix.shard }}
-          path: |
-            build/gradle/*/reports/pitest
-            build/gradle/*/reports/pit.txt
-          if-no-files-found: ignore
-          retention-days: 14
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        with:
-          path: ~/.gradle/caches/build-cache-1
-          key: mutants-${{ matrix.shard }}-${{ github.sha }}
-
-  apps:
-    # Every package of every app that goes into an image.
-    runs-on: ubuntu-26.04
-    timeout-minutes: 40
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
-          restore-keys: downloads-
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        id: headers
-        with:
-          path: ~/.cache/lumen/inputs
-          key: headers-${{ hashFiles('inputs.lock') }}
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: github.event_name == 'pull_request'
-        with:
-          path: ~/.gradle/caches/build-cache-1
-          key: apps-none
-          restore-keys: apps-
-      # The Android SDK is that of the runner, whose licence GitHub has accepted. The build compares its files with android-tools.lock.
-      - name: Every package of every app
-        shell: bash
-        run: |
-          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --build-cache --max-workers=4 \
-            fetchInputs -Pinputs=framework-headers apps
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main' && steps.headers.outputs.cache-hit != 'true'
-        with:
-          path: ~/.cache/lumen/inputs
-          key: ${{ steps.headers.outputs.cache-primary-key }}
-      - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
-        with:
-          path: ~/.gradle/caches/build-cache-1
-          key: apps-${{ github.sha }}
-
-  suites:
-    # The tests that are scripts: those of the updater, the installer, the tools of a release and more.
-    runs-on: ubuntu-26.04
-    timeout-minutes: 45
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
-          restore-keys: downloads-
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: ~/.cache/lumen/inputs
-          key: headers-${{ hashFiles('inputs.lock') }}
-      - name: The programs of the tests
-        shell: bash
-        run: bash tools/container/install.sh image sdk tests
-      # A suite that does not run here is an error, unless it wants something that nobody gives out.
-      - name: Tests that are scripts
-        shell: bash
-        run: |
-          JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --max-workers=4 -PsuitesComplete=true \
-            fetchInputs -Pinputs=framework-headers hostSuites
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: suite-logs
-          path: build/gradle/suites/log
-          if-no-files-found: ignore
-          retention-days: 14
-
-  simulations:
-    # Whole installations and updates on made-up partitions: the boot gate, the installer of Lumen OS Live, the update packages.
-    runs-on: ubuntu-26.04
-    timeout-minutes: 60
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
-        with:
-          persist-credentials: false
-      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        with:
-          path: |
-            ~/.gradle/caches/modules-2
-            ~/.gradle/wrapper/dists
-          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
-          restore-keys: downloads-
-      - name: The programs of the tests
-        shell: bash
-        run: bash tools/container/install.sh image sdk tests
-      - name: Installations and updates
-        shell: bash
-        run: JAVA_HOME="$JAVA_HOME_21_X64" ./gradlew --no-daemon --console=plain --continue --max-workers=4 -PsuitesComplete=true simulations
-      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
-        if: always()
-        with:
-          name: simulation-logs
-          path: build/gradle/suites/log
-          if-no-files-found: ignore
-          retention-days: 14
+          key: ${{ matrix.job }}-${{ github.sha }}
 
   host-tests:
-    # GitHub takes a wanted job that was left out for a good one. So this one runs whatever becomes of the others, and is red unless all of them are green.
-    needs: [modules, mutants, apps, suites, simulations]
+    # GitHub takes a wanted job that was left out for a good one. So this one runs whatever becomes of the rows, and is red unless all of them are green.
+    needs: [work]
     if: always()
     runs-on: ubuntu-26.04
     timeout-minutes: 5
@@ -274,5 +134,5 @@ jobs:
       - name: All of them are green
         shell: bash
         env:
-          RESULTS: ${{ join(needs.*.result, ' ') }}
-        run: test "$RESULTS" = "success success success success success" || { echo "::error::modules, mutants, apps, suites, simulations -> $RESULTS"; exit 1; }
+          RESULT: ${{ needs.work.result }}
+        run: test "$RESULT" = success || { echo "::error::a row of the job work -> $RESULT"; exit 1; }

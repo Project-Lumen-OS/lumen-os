@@ -464,6 +464,7 @@ object HostSuites {
         val path = listOf("$java/bin", pr.environmentVariable("PATH").getOrElse("/usr/bin:/bin"), "/usr/sbin", "/sbin").joinToString(File.pathSeparator)
         val room = HostRoom.of(p)
         val computer = pr.of(Computer::class.java) {}
+        p.extensions.extraProperties["computer"] = computer // image-plan has a suite that starts programs too
         val kt = p.fileTree(File(out, "kt/install/kt/lib")).builtBy(":kt:installDist")
         // Beside the tree and not below it: the key tools refuse a folder inside of the tree, and so should everything else.
         val scratch = File(pr.environmentVariable("TMPDIR").getOrElse("/tmp"), "lumen-suites-${Integer.toHexString(root.path.hashCode())}")

@@ -1,3 +1,4 @@
+import org.lumen.gradle.suite.SuiteRun
 import org.lumen.gradle.suite.WorkerExec
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
@@ -42,10 +43,28 @@ for ((name, about) in linkedMapOf(
 fun JavaExec.fresh(): File { delete(temporaryDir); return temporaryDir } // the getter creates it again
 val imageCheckout: File = rootDir
 
-lateinit var imageTest: TaskProvider<WorkerExec>
-imageTest = imageTask("imageRunTest", "Refuse wrong forms and spoiled results, and run image.yml and stage.yml with neutral files (-PimageRunCase=id,id).", "ImageRunCases") {
-    listOf(imageCheckout, imageTest.get().fresh(), imageClasspath.asPath, providers.gradleProperty("imageRunCase").getOrElse("all"),
-        (rootProject.tasks.names.map { ":$it" } + tasks.names.map { "$path:$it" }).joinToString(","))
+// It is about the workflows, the programs behind them and the tables of the models. Its copy of the checkout has nothing else, see SuiteRun.
+tasks.register<SuiteRun>("imageRunTest") {
+    group = "image workflow"
+    description = "Refuse wrong forms and spoiled results, and run image.yml and stage.yml with neutral files (-PimageRunCase=id,id)."
+    dependsOn("compileLocalCi")
+    module.set(imageCheckout)
+    inputs.files(fileTree(imageCheckout) {
+        include(".github/workflows/*.yml", "build-logic/build.gradle.kts", "gradle/**", "image-plan/**")
+        // tools/release/signature.py with what it takes of its neighbours and of the models.
+        include("tools/release/*.py", "tools/sign/*.py", "tools/devices/*.py", "tools/lumen/*.py", "release/ota/*.py", "vendors/*/modules/lumen-fwcopy/src/**")
+        include("devices/**/*.toml", "devices/*/certs/**", "vendors/**/*.toml", "keys/public/**")
+        exclude("**/build/**", "**/.gradle/**", "**/*.md", "image-plan/src/**", "image-plan/ci/src/**", "image-plan/packaging-tasks/**")
+    }, fileTree("src/test/fixtures/registry") { include("**/*.toml", "**/*.tsv") }).withPropertyName("sources").withPathSensitivity(PathSensitivity.RELATIVE)
+    // From the root build, whose classes this script does not see. Bash and Python run the steps of the workflows.
+    @Suppress("UNCHECKED_CAST")
+    computer.set(rootProject.extra["computer"] as Provider<String>)
+    classpath = imageClasspath
+    mainClass.set("org.lumen.tracks.imagerun.ImageRunCasesKt")
+    maxHeapSize = "256m"
+    // The names of the tasks that a workflow can call. The suites of the root build are none of them.
+    val callable = rootProject.tasks.names.filter { !it.startsWith("suite-") }.map { ":$it" } + tasks.names.map { "${project.path}:$it" }
+    takes(listOf(imageCheckout, scratch.get().asFile, providers.gradleProperty("imageRunCase").getOrElse("all"), callable.sorted().joinToString(",")))
 }
 
 // GitHub takes the words of a list only as text. This compares them with the registry, in image.yml of this checkout and, with a directory, in the forms of the

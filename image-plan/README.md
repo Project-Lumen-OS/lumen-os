@@ -229,4 +229,4 @@ second time with the tools of that build, because Android keeps no list of owner
 ask `ciFast` before you send one. Before a merge ask `checkAll`, which names what it could not run, see [TESTING.md](../docs/TESTING.md#the-checks-of-image-plan).
 As long as the model is not finished, only the suites about the models are red: `planRegistry`, `planCases`, `matrixCheck` and the few others that read the real tables. The suites about packaging run on
 [teaching tables](src/test/fixtures/registry/README.md) and need no row for it. One of them that is red has found something else.
-`imageRunTest` runs the whole image workflow with neutral files and belongs to a change of the models too.
+`imageRunTest`, a part of `check`, runs the whole image workflow with neutral files. It reads the real tables too.

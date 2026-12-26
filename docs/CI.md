@@ -7,9 +7,28 @@
 | [release](../.github/workflows/release.yml) | a person with write access here | runners of GitHub, which start each stage on the computer of the project that publishes | take, release, ota, live-catalogue, each behind an approval of the owner. **Not connected yet**: the form of the private repository names no commit, and no computer has the token that publishes |
 | [stage](../.github/workflows/stage.yml) | only a call from the private repository of the project | the computers of the project | one stage of a release, after it has asked GitHub about the approval itself |
 
-Whoever only visits or forks this repository sees the buttons nowhere: GitHub shows them to people with write access. A pull request runs only `check`, without a cache that `main` would read. A merge waits for the jobs `tree`, `images` and `host-tests`. The last one answers for `modules`, `mutants`, `apps`, `suites` and `simulations`, so a new job of that kind needs a word in its `needs` and no change in the settings of GitHub. Every action is pinned by its commit, and no workflow here may write. This repository has no runner of its own and must never get one: a pull request could run its code there.
+Whoever only visits or forks this repository sees the buttons nowhere: GitHub shows them to people with write access. A pull request runs only `check`, and `main` reads no cache. A merge waits for the checks `tree`, `images` and `host-tests`. The last one answers for every row of the workflow, so a new row needs no change in the settings of GitHub. Every action is pinned by its commit, and no workflow here may write. This repository has no runner of its own and must never get one: a pull request could run its code there.
 
 **The computer with the keys is no runner either, and never becomes one.** No workflow and no other computer has a way to it. What needs a signature is laid into a folder, a person starts a program over there, and that program takes the questions and brings the answers, see [Signatures](#signatures).
+
+## What a pull request runs
+
+Every row of `check` runs for every pull request, and Gradle decides what there is to do in it: a task whose files, tools and options are those of `main` takes the answer that `main` has left in the cache. There is no list of folders that somebody would have to keep.
+
+| a change of | runs again |
+|---|---|
+| a document | the guards of the tree, and the few tests that name this document |
+| a translation | the guards, the resources and the packages of the apps that have the text. No Java is compiled |
+| one app | its packages, its tests and mutants, and the tests of others that read its files |
+| a shared module, such as `lumen-hdmi` | the same for every app that has it |
+| a table of the models | the checks of image-plan that read the real tables, and the scripts that do |
+| `build-logic`, `image-plan/packaging-tasks` | everything that these plugins run, because they are an input of each of their tasks |
+
+An Android base is never built there, and no image. The guards and a few checks look at the whole tree or at the computer itself and keep no answer. They take some seconds each.
+
+For this a task must not read what it has not declared. The tests that are scripts and the suites of image-plan get a copy with the declared files alone, so a file that nobody has declared is not there ([TESTING.md](TESTING.md#tests-that-are-scripts)).
+
+**`main` believes no kept answer.** It restores no results of tasks, and its Gradle gets `--rerun-tasks`. So each commit of `main` is asked everything, and an answer that was kept by mistake is seen there at the latest. Only `main` writes the caches. `ciContracts` holds the workflow to all of this. The images of a beta or a stable are only made of a commit whose `check` on `main` has ended well.
 
 ## On the computers of the project
 

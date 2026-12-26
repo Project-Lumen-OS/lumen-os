@@ -114,12 +114,17 @@ program that makes the packages.
 ./gradlew simulations                  # whole installations and updates on made-up partitions
 ```
 
-A suite runs from the root of the tree with a temporary folder and an empty home of its own. The folder is below `TMPDIR` or `/tmp`,
+A suite runs with a temporary folder and an empty home of its own. They are below `TMPDIR` or `/tmp`,
 and the simulations write some GB there. Its whole answer is in
-`build/gradle/suites/log/<name>.log`. Exit 0 is good, 77 means that something is missing (the last line says what), anything
-else is an error. Suites start compilers and builds of their own, so only half as many run at a time as Gradle has workers.
-`--max-workers=4` makes it fewer. A suite that writes into the tree says `copy` in its row and gets a copy of the tree, without Git. Suites of the kind `hand` are
-started by somebody who has what they want: an emulator, the files of a projector, a server.
+`build/gradle/suites/log/<name>.log`. Exit 0 is good, anything else is an error. Suites start compilers and builds of their own, so only half as many run at a time as Gradle has workers.
+`--max-workers=4` makes it fewer.
+
+**A suite sees only the files of its row**: the folder of its script, or the one above its `test` folder, and what the column `reads` names. They are laid down
+in a copy of the tree, where it may write as it likes. So `No such file` in the answer of a new suite means that its row lacks a word. In return a good answer is kept until one of
+these files changes, or a program of the computer, or the plugin that runs the suites. `./gradlew suite-<name> --rerun` asks again. The column `needs` names everything else: a program, a module of Python, the network,
+and with `tool:kt` or `tool:apps` a program that this build makes. An answer about a private file or about Git is never kept.
+
+Suites of the kind `hand` are started by somebody who has what they want: an emulator, the files of a projector, a server. They run in the checkout, and exit 77 means that something is missing.
 
 A test script that nothing starts is refused by `./gradlew guards`. It needs its row, or a script with a row or a module that starts it.
 
@@ -172,6 +177,7 @@ Gradle. Every file is checked against `gradle/verification-metadata.xml`, and th
 ## On GitHub
 
 [check.yml](../.github/workflows/check.yml) asks every pull request and every commit of `main` for the guards of the tree, the
-checks of image-plan that need no input, `moduleTests`, `mutants`, `apps`, `hostSuites` and `simulations`, on runners of GitHub ([CI.md](CI.md)).
+checks of image-plan that need no input, `moduleTests`, `mutants`, `apps`, `hostSuites` and `simulations`, on runners of GitHub. A pull request runs only what its change touches
+([CI.md](CI.md#what-a-pull-request-runs)).
 There a suite that does not run is an error (`-PsuitesComplete=true`), unless it needs something that nobody gives out. The reports of
 the tests and the answers of the suites are attached to the run.
