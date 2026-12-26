@@ -129,6 +129,40 @@ jobs:
           path: ~/.gradle/caches/build-cache-1
           key: ${{ matrix.job }}-${{ github.sha }}
 
+  store-modules:
+    # Whether a change of Lumen Core or of a shared module breaks a module of the Store, said before the merge. No merge waits for it, because a change that the modules have to follow is merged here
+    # first. It ends after some seconds if nothing has changed that they take from here, see StoreModules.kt.
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-26.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: The wrapper is the known one
+        shell: bash
+        run: |
+          sha256sum --check --strict <<'END'
+          238e777fcddd7e34f9708186085def2abd6e08e658505b38718d79d74c21abd5  gradle/wrapper/gradle-wrapper.jar
+          e81b90975868be2513ca00d6a5a01303a406a5cb01a306210b887e983e4b17ae  gradle/wrapper/gradle-wrapper.properties
+          a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59  gradlew
+          END
+      - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
+        with:
+          path: |
+            ~/.gradle/caches/modules-2
+            ~/.gradle/wrapper/dists
+            ~/.gradle/caches/*/generated-gradle-jars
+          key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
+          restore-keys: downloads-
+      - name: The modules with the shared parts of this commit
+        shell: bash
+        env:
+          BRANCH: ${{ github.head_ref }}
+        run: |
+          env -i HOME="$HOME" USER="$USER" PATH="$PATH" LANG=C.UTF-8 JAVA_HOME="$JAVA_HOME_21_X64" ANDROID_HOME="$ANDROID_HOME" \
+            ./gradlew --no-daemon --console=plain --no-configuration-cache storeModules "-PmodulesBranch=$BRANCH"
+
   host-tests:
     # GitHub takes a wanted job that was left out for a good one. So this one runs whatever becomes of the rows, and is red unless all of them are green.
     needs: [work]

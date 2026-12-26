@@ -26,6 +26,8 @@ Every row of `check` runs for every pull request, and Gradle decides what there 
 
 An Android base is never built there, and no image. The guards and a few checks look at the whole tree or at the computer itself and keep no answer. They take some seconds each.
 
+Beside the rows a pull request has the job `store-modules`: whether a change of Lumen Core or of a shared module breaks a module of Lumen Store ([TESTING.md](TESTING.md)). A merge does not wait for it, because the modules follow such a change afterwards.
+
 For this a task must not read what it has not declared. The suites of image-plan get a copy with the declared files alone, so a file that nobody has declared is not there. The build script of a module names every file that its tests open.
 
 **`main` believes no kept answer.** It restores no results of tasks, and its Gradle gets `--rerun-tasks`. So whatever is pushed to `main` is asked everything, also when the next push comes while its run is still going, and an answer that was kept by mistake is seen there at the latest. Only `main` writes the caches. `ciContracts` holds the workflow to all of this. The images of a beta or a stable are only made of a commit whose `check` on `main` has ended well.

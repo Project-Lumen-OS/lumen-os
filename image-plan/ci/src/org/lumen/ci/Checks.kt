@@ -58,7 +58,7 @@ private fun checkWorkflow(text: String) {
     // A word of the form is inputs.<name>. The file 'inputs.lock' is none.
     check(listOf("secrets", ": write", "pull_request_target", "self-hosted", "workflow_run").none(code::contains) && !Regex("(?<!')\\binputs\\.").containsMatchIn(code)) { "check.yml takes a value from outside or asks for more than it needs" }
     val jobs = Yaml.read("jobs:\n" + code.substringAfter("\njobs:\n"))["jobs"] as Map<String, Map<String, Any>>
-    check(jobs.keys == setOf("work", WANTED.last())) { "check.yml has the jobs ${jobs.keys}" }
+    check(jobs.keys == setOf("work", "store-modules", WANTED.last())) { "check.yml has the jobs ${jobs.keys}" }
     check(jobs.values.all { "${it["runs-on"]}".matches(Regex("ubuntu-\\d\\d\\.04")) }) { "check.yml runs on ${jobs.values.map { it["runs-on"] }}" }
     val work = jobs.getValue("work")
     val steps = work["steps"] as List<Map<String, Any>>
@@ -67,6 +67,9 @@ private fun checkWorkflow(text: String) {
     check(uses("actions/cache/save").let { saves -> saves.size == 2 && saves.all { "${it["if"]}".startsWith("github.event_name != 'pull_request' && github.ref == 'refs/heads/main'") } }) { "a pull request could write a cache" }
     check(uses("actions/cache").isEmpty()) { "actions/cache writes at the end of a job whoever started it" }
     check(uses("actions/cache/restore").filter { "build-cache" in path(it) }.let { it.size == 1 && it.single()["if"] == "github.event_name == 'pull_request'" }) { "main could take an answer from a cache" }
+    // The question about the modules of the Store is for a change that is not merged yet. It starts the same wrapper.
+    fun wrapper(job: String) = (jobs.getValue(job)["steps"] as List<Map<String, Any>>).single { it["name"] == "The wrapper is the known one" }
+    check(jobs.getValue("store-modules")["if"] == "github.event_name == 'pull_request'" && wrapper("store-modules") == wrapper("work")) { "the modules of the Store are asked in another way" }
     val build = steps.single { "./gradlew" in "${it["run"]}" }
     check((build["env"] as Map<String, Any>)["ANEW"] == "\${{ github.event_name != 'pull_request' && '--rerun-tasks' || '' }}" && " \$ANEW \$TASKS\n" in "${build["run"]}" && "if" !in build) { "main could take an answer that is kept" }
     val rows = ((work["strategy"] as Map<String, Any>)["matrix"] as Map<String, Any>)["include"] as List<Map<String, String>>
