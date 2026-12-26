@@ -15,7 +15,6 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.TemperatureText;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.geometry.Placement;
-import org.lumen.projector.hal.Gmpf2Base;
 import org.lumen.projector.hal.HsyType;
 import org.lumen.projector.hal.WbItem;
 import org.lumen.projector.picture.PictureModes;
@@ -151,7 +150,7 @@ public final class GmpfRules {
     private static void hdrScreen(Rows r, Snapshot in, boolean ok) {
         r.hideIf(FeatureId.PICTURE_HDR, ok && !hdrScreenShown(in.hdr));
         if (in.hdrScreen == null || in.pictureMode == null) return;
-        int[] sizes = Gmpf2Base.SCREEN.sizes(in.pictureMode);
+        int[] sizes = HdrScreen.GMPF.sizes(in.pictureMode);
         if (r.has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) r.b.options(FeatureId.PICTURE_HDR_SCREEN_SIZE, Arrays.stream(sizes).mapToObj(String::valueOf).collect(Collectors.toList()));
         int gain = HdrScreen.gainAllowed(in.pictureMode) ? in.hdrScreen[0] : DolbyScreen.GAIN_DEFAULT, size = in.hdrScreen[1];
         r.number(FeatureId.PICTURE_HDR_SCREEN_SIZE, Arrays.stream(sizes).anyMatch(s -> s == size) ? size : null)

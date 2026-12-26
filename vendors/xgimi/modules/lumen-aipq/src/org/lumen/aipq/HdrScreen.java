@@ -17,6 +17,9 @@ public final class HdrScreen {
         int screenSet(int gain, int size) throws Exception;
     }
 
+    /** That of the HIDL stock settings (gmpf), with the three sizes that they offer in IMAX Enhanced. */
+    public static final HdrScreen GMPF = new HdrScreen(80, 135, 200);
+
     /** What {@link #size} and {@link #gain} answer when nothing was sent, because the other value could not be read. */
     public static final int UNREAD = -1;
     /** The picture mode of IMAX Enhanced: it has sizes of its own and one gain, {@link DolbyScreen#GAIN_DEFAULT}. */

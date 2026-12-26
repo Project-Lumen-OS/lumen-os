@@ -33,8 +33,6 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> implements HdrScreen.Po
 
     static final int WINDOW_MAIN = 0;
 
-    /** The HDR screen of the HIDL stock settings, with the three sizes that they offer in IMAX Enhanced (getHdrCurtainSizeMap). */
-    public static final HdrScreen SCREEN = new HdrScreen(80, 135, 200);
     /**
      * IGmTvType::stScreenMeta in 32 bit words, 80 bytes (BpHwGmpf2 writes 0x50 of them, T10 v1.6.3): version, target, gain_value, screen_diag, gain_factor,
      * screen_scale, then 54 reserved bytes and two of padding.
@@ -376,7 +374,7 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> implements HdrScreen.Po
     }
     /** SetScreenMetaData with everything else 0, as the stock always sends it. */
     @Override public int screenSet(int gain, int size) throws RemoteException {
-        if (!DolbyScreen.isGain(gain) || !SCREEN.isSize(size)) throw new IllegalArgumentException("HDR screen " + gain + " " + size);
+        if (!DolbyScreen.isGain(gain) || !HdrScreen.GMPF.isSize(size)) throw new IllegalArgumentException("HDR screen " + gain + " " + size);
         int[] meta = new int[META_WORDS];
         meta[META_GAIN] = gain;
         meta[META_SIZE] = size;

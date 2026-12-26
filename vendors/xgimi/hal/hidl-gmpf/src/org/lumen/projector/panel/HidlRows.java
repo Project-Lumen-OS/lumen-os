@@ -132,7 +132,7 @@ public final class HidlRows extends GmpfOwnRows {
             case SOUND_ENHANCEMENT: return enhancement(f, v, cb);
             case PICTURE_DV_SCREEN_SIZE: return dolbyScreen(f, v, DolbyScreen::isSize, DolbyScreen::size, cb);
             case PICTURE_DV_SCREEN_GAIN: return dolbyScreen(f, v, DolbyScreen::isGain, DolbyScreen::gain, cb);
-            case PICTURE_HDR_SCREEN_SIZE: return hdrScreen(f, v, Gmpf2Client.SCREEN::isSize, cb);
+            case PICTURE_HDR_SCREEN_SIZE: return hdrScreen(f, v, HdrScreen.GMPF::isSize, cb);
             case PICTURE_HDR_SCREEN_GAIN: return hdrScreen(f, v, DolbyScreen::isGain, cb);
             case PICTURE_STYLE_FILTER: return styleFilter(f, v, cb);
             default: break;
@@ -217,8 +217,8 @@ public final class HidlRows extends GmpfOwnRows {
             if (!g2.hasScreen() || !GmpfRules.hdrScreenShown(g.getHdrType())) return Result.refused(null, null);
             int mode = g.getPictureModeRaw();
             if (!size && !HdrScreen.gainAllowed(mode)) return Result.refused("lumen_m_imax_no_gain", null);
-            if (size && Arrays.stream(Gmpf2Client.SCREEN.sizes(mode)).noneMatch(s -> s == n)) return Result.refused(null, null);
-            int now = size ? Gmpf2Client.SCREEN.size(g2, n) : Gmpf2Client.SCREEN.gain(g2, n);
+            if (size && Arrays.stream(HdrScreen.GMPF.sizes(mode)).noneMatch(s -> s == n)) return Result.refused(null, null);
+            int now = size ? HdrScreen.GMPF.size(g2, n) : HdrScreen.GMPF.gain(g2, n);
             return now == n ? null : Result.failed(null);
         }, cb);
         return true;

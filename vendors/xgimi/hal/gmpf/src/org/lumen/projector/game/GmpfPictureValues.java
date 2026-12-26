@@ -51,6 +51,6 @@ final class GmpfPictureValues implements PictureValues {
 
     /** Where the stock has the page of the HDR screen, and only while it is there. */
     @Override public void screenAgain() throws Exception {
-        if (g2.hasScreen() && HdrScreen.shown(g.getHdrType(), false)) Gmpf2Client.SCREEN.again(g2);
+        if (g2.hasScreen() && HdrScreen.shown(g.getHdrType(), false)) HdrScreen.GMPF.again(g2);
     }
 }
