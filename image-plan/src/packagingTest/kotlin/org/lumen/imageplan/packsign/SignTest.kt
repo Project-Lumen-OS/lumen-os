@@ -266,6 +266,7 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         other("the package ab.apk in the module: it has the certificate ${Keys.foreign.sha256}", after(SignLab.filesystem(files, inner(Keys.foreign))))
         other("the package ab.apk in the module: the entry a.txt is another one", after(SignLab.filesystem(files, inner(Keys.own, "INNER\n"))))
         other("the file block in the module has another content", after(SignLab.put(SignLab.filesystem(files, inner(Keys.own)), "block", ByteArray(4096) { 'z'.code.toByte() })))
+        other("/block in the module has another kind, owner, mode, label, target or time", after(SignLab.touched(SignLab.filesystem(files, inner(Keys.own)), "block")))
         refuse("the file ab.apk in the module has another content") { module(before, after(), inner = emptyMap()) }
         refuse("no package bin/none in the module") { module(before, after(), inner = mapOf(SignLab.INNER to Keys.own, "bin/none" to Keys.own)) }
         fun renamed(from: String, to: String) = SignLab.filesystem(files, inner(Keys.own)).also { all -> val at = (0..all.size - from.length).single { start -> from.indices.all { all[start + it] == from[it].code.toByte() } }; to.toByteArray().copyInto(all, at) }

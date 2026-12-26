@@ -176,6 +176,14 @@ internal object SignLab {
         return put(all, INNER, inner)
     }
 
+    /** The file system [files], in which somebody has changed the file [path] one second later. */
+    fun touched(files: ByteArray, path: String): ByteArray = files.clone().also { all ->
+        val fields = ByteBuffer.wrap(all).order(LITTLE_ENDIAN)
+        val inode = Ext4Reader(PaxReaderArray(files)).read().names.single { it.path == path }.inode.number.toInt()
+        val time = fields.getInt(4096 + 8) * 4096 + (inode - 1) * fields.getShort(1024 + 88) + 0x10
+        fields.putInt(time, fields.getInt(time) + 1)
+    }
+
     /** The file system [files] with other [bytes] in the file [path], as many as before. */
     fun put(files: ByteArray, path: String, bytes: ByteArray): ByteArray {
         val all = files.clone()
