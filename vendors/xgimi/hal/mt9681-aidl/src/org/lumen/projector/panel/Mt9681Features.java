@@ -50,16 +50,16 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
     /** The Android side: screens, Android pages, the audio output path. Main thread unless noted. */
     public interface Host {
         /** The sections of the menu that only some models have (the app: Mt9681Parts). */
-        default Mt9681Rows[] sections(RowsEnv env) { return new Mt9681Rows[0]; }
+        Mt9681Rows[] sections(RowsEnv env);
 
         /** The screens that this app has, of {@link ModelRows#OPENED}: a row that would open another one is not offered. */
-        default Set<FeatureId> screens() { return EnumSet.copyOf(Arrays.asList(ModelRows.OPENED)); }
+        Set<FeatureId> screens();
 
         /** The stored lens positions, null in an app without the lens memory. */
-        default LensPositions lens() { return null; }
+        LensPositions lens();
 
         /** The user's light level at the narrow stops of the iris, null in an app without that option. */
-        default NarrowLight narrowLight() { return null; }
+        NarrowLight narrowLight();
 
         /** Opens a SCREEN or TILE feature in place of the menu; {@code back} brings the menu back. */
         boolean open(FeatureId screen, Runnable back);
@@ -78,19 +78,19 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
         void earcChanged(boolean on);
 
         /** The writes of the game mode, on the thread of the game menu (Mt9681Game); null in an app without the game mode. */
-        default GameWrites game() { return null; }
+        GameWrites game();
 
         /** Sleep on the HAL thread (read-back retries). */
         void pause(long ms);
 
         /** The HDMI port of the session on screen (1..3, the colour gamut's source), -1 for none. Any thread, no HAL call. */
-        default int hdmiPort() { return -1; }
+        int hdmiPort();
 
         /** The vendor ids of the user's picture modes (lumen-menu CustomPictures.ids). Any thread. */
-        default Set<Integer> userModes() { return Collections.emptySet(); }
+        Set<Integer> userModes();
 
         /** The vendor made the user's picture mode {@code id} just now (CustomPictures.made). */
-        default void userModeMade(int id) {}
+        void userModeMade(int id);
 
         /** Runs {@code r} on the main thread {@code ms} later (the level angle reads and their heartbeat). */
         void later(Runnable r, long ms);
@@ -108,13 +108,13 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
          * Main thread: why no stored lens position may be recalled now, a lens, keystone or focus screen of the app in
          * front or still holding the vendor ({@link LensPositions#SCREEN_OPEN}), or null.
          */
-        default String lensBusy() { return null; }
+        String lensBusy();
 
         /** The lens motors the app's screens move on this model (FocusPanel, ZoomPart). Any thread. */
-        default java.util.Set<String> lensMotors() { return java.util.Collections.emptySet(); }
+        Set<String> lensMotors();
 
         /** The network API's steps of one motor with the screens' engines (Focuser, Mt9681Zoom); the caller's thread. */
-        default Result lensStep(String motor, String dir, int steps) { return Result.failed(null); }
+        Result lensStep(String motor, String dir, int steps);
     }
 
     // ------------------------------------------------------------------ the adapter: the sections, composed
