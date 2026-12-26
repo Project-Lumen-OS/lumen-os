@@ -162,10 +162,10 @@ class Table(unittest.TestCase):
         self.assertEqual((rs["g0082"]["stable"], rs["g0082"]["beta"]), ("1.0.10", "1.1.0-beta4"))
         self.assertEqual((rs["g0058"]["stable"], rs["g0058"]["beta"]), ("1.0.10", None))
         self.assertEqual([rs[c]["what"] for c in ("g0082", "g0058", "h0063")],
-                         ["install", "computer", "live"])
+                         ["install", "prepared", "live"])
         self.assertEqual(rs["h0063"]["guide"], "mt9681-aidl")
         self.assertEqual(rs["g0082"]["guide"], "hidl")
-        self.assertEqual(rs["g0058"]["guide"], "computer-install")
+        self.assertEqual(rs["g0058"]["guide"], "play6")
 
     def test_own_names_and_codes_in_the_catalog(self):
         rels = self.REL + [rel("z9x-hb-1.0.10-beta40")]

@@ -54,8 +54,8 @@ platform and hardware):
   slots             single, ab, ab-virtual
   install_flow      the way Lumen gets onto the projector. live: Lumen OS Live only, a test image started from /data, never
                     installed for good, no installer profile. live-install: Lumen OS Live, and out of a trial it is
-                    installed for good into the other half (slots ab or ab-virtual). play6-wifi: the installer for a
-                    computer (installer/), no Lumen OS Live
+                    installed for good into the other half (slots ab or ab-virtual). none: no way is open yet, its
+                    image is only built and checked
   ota_engine        update_engine, recovery-block, none
   ota_wire_id       device id in OTA metadata and manifests, never changed once shipped (none without OTA);
                     with OTA it equals installer_id
@@ -121,7 +121,7 @@ ENUMS = {
     "hal_transport": ("hidl", "aidl"),
     "image_fs": ("erofs", "ext4"),
     "slots": ("single", "ab", "ab-virtual"),
-    "install_flow": ("live", "live-install", "play6-wifi"),
+    "install_flow": ("live", "live-install", "none"),
     "ota_engine": ("update_engine", "recovery-block", "none"),
     "status": ("supported", "research"),
 }

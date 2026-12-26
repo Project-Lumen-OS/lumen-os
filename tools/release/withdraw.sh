@@ -29,7 +29,6 @@ H=$(cd "$(dirname "$0")" && pwd)
 die() { echo "WITHDRAW_STOPPED: $*"; exit 1; }
 FACTS=$(python3 -B "$H/model.py" "$C" "$V") || die "model.py $C $V"
 eval "$FACTS"
-[ "$KIND" != computer ] || die "$C has releases for the computer, their update goes another way"
 [ -z "$REALLY" ] || [ "$REALLY" = "$TAG" ] || die "--really $REALLY, this is $TAG"
 [ -z "$REALLY" ] || [ -n "${GH_TOKEN:-}" ] || die "GH_TOKEN is not set"
 export GH_PROMPT_DISABLED=1 GH_NO_UPDATE_NOTIFIER=1 GH_SPINNER_DISABLED=1 NO_COLOR=1

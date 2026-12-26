@@ -70,7 +70,7 @@ class ReleasePluginTest {
         val given = mapOf("model" to "g0058", "imageVersion" to "1.0.10-beta1", "before" to dir.path)
         assertTrue("--really" !in step("releaseWithdraw").command(given))
         assertEquals(listOf("--first", "--really", "a-tag"), step("releaseWithdraw").command(given + ("first" to "true") + ("really" to "a-tag")).takeLast(3))
-        // A release for the computer goes another way, and the program says so before it asks GitHub.
-        run("releaseWithdraw", *given.toList().toTypedArray()).let { (code, said) -> assertEquals(1 to true, code to ("WITHDRAW_STOPPED: g0058 has releases for the computer" in said), said) }
+        // No way onto this projector is open, and the program says so before it asks GitHub.
+        run("releaseWithdraw", *given.toList().toTypedArray()).let { (code, said) -> assertEquals(1 to true, code to ("g0058: no way onto the projector is open" in said), said) }
     }
 }

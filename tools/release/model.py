@@ -7,12 +7,10 @@
     python3 tools/release/model.py CODENAME VERSION --json     the same as JSON
 
 Keys: CODENAME MODEL NAME PREFIX KIND (ota: installs and OTA, trial: trial image only, also for a
-version that wave.tsv gives out as Lumen OS Live alone, computer: the image and the
-computer installer zip of its release, no updates: ota_engine recovery-block, the Play 6) CERT (its public OTA certificate: the first of the Installer's certs, else devices/<codename>/certs, else for
-a computer release the first of its catalog certs) SIBLING_CERT
+version that wave.tsv gives out as Lumen OS Live alone) CERT (its public OTA certificate: the first of the Installer's certs, else devices/<codename>/certs) SIBLING_CERT
 (the OTA certificate of another model of its family: a signature that verifies with it is a wrong-key build) REPO TAG
 (and TITLE, both from naming.py) ASSETS (the release assets in upload order) IMAGE (the image asset, the catalog's
-image name), for KIND=ota FULL (the full package: named by the wire id with an ota table, by the image without one), for KIND=computer INSTALLER (the installer zip of the image, release/ota/pack_installer.sh), and for KIND=ota: OTA_CONF (yes: the OTA tools run with --device from the model's ota table; no: the
+image name), for KIND=ota FULL (the full package: named by the wire id with an ota table, by the image without one), and for KIND=ota: OTA_CONF (yes: the OTA tools run with --device from the model's ota table; no: the
 rules of release/ota without --device, with SUPER_GROUP from the build table)
 WIRE MANIFEST_TAG CHANNEL_LIST (each release channel as NAME:SHAPE, SHAPE installer = the Lumen Installer file of an
 image, updater = the packages file make_manifest.py writes) CHANNELS (their files with the .sig) STABLE_CHANNEL (the
@@ -38,8 +36,8 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import naming  # noqa: E402
 
 REPO = "Project-Lumen-OS/lumen-os"
-# ota_engine (devices/README.md) -> the kind of release: trial image only, updates over the air, the computer installer
-KINDS = {"none": "trial", "update_engine": "ota", "recovery-block": "computer"}
+# ota_engine (devices/README.md) -> the kind of release: trial image only, updates over the air
+KINDS = {"none": "trial", "update_engine": "ota"}
 
 
 def facts(codename, version=None):
@@ -48,9 +46,9 @@ def facts(codename, version=None):
     bconf = layered.effective(os.path.join(G, "devices", codename, "build.conf"))
     if not bconf:
         raise ValueError("%s has no image, so there is nothing to release" % codename)
+    if d.get("install_flow") == "none":
+        raise ValueError("%s: no way onto the projector is open, so there is nothing to release" % codename)
     prefix = bconf["tag"].split("-{v}")[0]
-    if "{" in prefix:   # a build tag without the release line (the Play 6 composes {v}): the catalog tag's line
-        prefix = layered.effective(os.path.join(G, "devices", codename, "catalog.conf"))["tag"].split("-{version}")[0]
     kind = KINDS.get(d.get("ota_engine", "none"))
     if kind is None:
         raise ValueError("%s: ota_engine %s, this kit knows %s" % (codename, d["ota_engine"], " ".join(sorted(KINDS))))
@@ -88,11 +86,6 @@ def facts(codename, version=None):
         out["CERT"] = os.path.join(G, certs[0])
     if kind == "ota":
         out.update(ota_facts(codename, d, bconf))
-    if kind == "computer":
-        out.update(computer_facts(codename, d))
-        if not os.path.isfile(out["CERT"]):
-            out["CERT"] = out.pop("CATALOG_CERT")
-        out.pop("CATALOG_CERT", None)
     if version:
         out["TAG"] = naming.tag(codename, version)
         out["TITLE"] = naming.title(codename, version)
@@ -108,28 +101,11 @@ def facts(codename, version=None):
             out["ASSETS"] = " ".join(("SHA256SUMS", "SHA256SUMS.sig", out["FULL"][:-len("-ota.zip")] + "-payload_metadata.bin",
                                       out["FULL"], out["IMAGE"]))
             out["VCODE"] = str(ota_conf.version_code(version))
-        elif kind == "computer":
-            out["IMAGE"] = img = out.pop("IMAGE_PATTERN").replace("{version}", version)
-            out["INSTALLER"] = img[:-len("-nogms-system.img")] + "-installer.zip"
-            out["ASSETS"] = " ".join(("SHA256SUMS", "SHA256SUMS.sig", out["INSTALLER"], out["IMAGE"]))
         else:
             out["IMAGE"] = "system_dsu.img"
             out["ASSETS"] = "SHA256SUMS SHA256SUMS.sig trial.sh system_dsu.img"
     out.pop("IMAGE_PATTERN", None)
     return out
-
-
-def computer_facts(codename, d):
-    """A model whose updates go over the USB cable (ota_engine recovery-block): its release is the image, its signed
-    SHA256SUMS and the computer installer zip of that image (release/ota/pack_installer.sh), no channel file."""
-    cat = layered.effective(os.path.join(G, "devices", codename, "catalog.conf"))
-    img = cat.get("image", "")
-    if not img.endswith("-nogms-system.img") or "{version}" not in img:
-        raise ValueError("%s: catalog image %r is not lumen-os-...{version}-nogms-system.img" % (codename, img))
-    certs = cat.get("certs", "").split()
-    if not certs:
-        raise ValueError("%s: no catalog certs (the certificate its SHA256SUMS.sig verifies with)" % codename)
-    return {"IMAGE_PATTERN": img, "CATALOG_CERT": os.path.join(G, certs[0])}
 
 
 URL = re.compile(r"https://github\.com/([^/]+/[^/]+)/releases/download/([^/]+)/update-([a-z0-9-]+)\.json")

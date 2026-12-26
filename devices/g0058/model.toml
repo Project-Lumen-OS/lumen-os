@@ -1,5 +1,5 @@
 extends = 'vendors/xgimi'
-# installed and updated by the computer alone, on a tag of its own
+# one system partition and no other half: neither the installer of the trial nor its updates are for it. Its releases have a tag of their own
 without = 'catalog installer ota'
 
 [facts]
@@ -17,13 +17,13 @@ abi = 'arm32'
 vendor_sdk = '30'
 kernel = 'k419'
 apps = 'LumenProjector LumenFrameworkOverlay LumenTvSettingsOverlay LumenHome LumenTvInput LumenLineagePlatformOverlay LumenSetup LumenUpdater LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
-# the oldest first: the installer for a computer takes the file of the last one as the way back of the newer batch, whose Wi-Fi chip only that one drives
+# the oldest first. The newer batch has another Wi-Fi chip, which only the last one drives
 vendor_firmware = 'v1.7.116 v1.8.127'
 hal_transport = 'hidl'
 hal_family = 'play6-hidl'
 image_fs = 'ext4'
 slots = 'single'
-install_flow = 'play6-wifi'
+install_flow = 'none'
 ota_engine = 'recovery-block'
 prop_namespace = 'ro.lumen'
 keys_dir = '{keys}/play6'
@@ -60,26 +60,20 @@ edid_bridge = 'no'
 tag = '{v}'
 
 [catalog]
-# single slot (no /metadata, no gsid): its builds come from the computer installer of the guide
+# the releases up to 1.0.10, which people have installed
 tag = '{slug}-{version}'
 image = 'lumen-os-{slug}-{version}-nogms-system.img'
-certs = 'installer/certs/play6/ota.x509.pem'
+certs = 'devices/g0058/certs/ota.x509.pem'
 # The way back (Settings > About > Back to the XGIMI system, vendors/xgimi/modules/lumen-about): the file name the XGIMI recovery
 # USB stick needs, the official XGIMI files (version:size in bytes:address, sizes read from XGIMI's server) and per
-# model the stock versions with the official version each goes back with (docs/install/computer-install/en.md, Back to stock).
+# model the stock versions with the official version each goes back with (docs/install/play6/en.md, Back to the XGIMI system).
 restore_file = 'XGIMI_DRAGONHEALTHY_XN03C.bin'
 restore_files = 'v1.7.116:2051543712:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.7.116_20251125-162039/XGIMI_DRAGONHEALTHY_XN03C.bin v1.8.127:2115834528:https://product-library.static.xgimi.com/firmware/release/MTK9270/dayao/MTK9270_APHRODIT_1.8.127_20260410-175145/XGIMI_DRAGONHEALTHY_XN03C.bin'
 restore_stock = 'G0058:v1.7.116>v1.7.116,v1.8.127>v1.8.127'
 
 [installer]
-# no A/B, no /metadata, no trial system: the computer installer only
-status = 'computer_only'
-# What that installer has to know beside the words above. ./gradlew :image-plan:modelTables writes installer/lib/projector.conf of all of them.
-# The partitions of super, and how many of its bytes stay free for its metadata.
-logical = 'system vendor'
-super_reserve = '4194304'
-# the MD5 of each official file of restore_files, which the installer asks of the files on the recovery stick
-restore_md5 = 'v1.7.116:55ae66ed7e14a20759ea4b9d5686d591 v1.8.127:a14277a6c73676487a7de5ede36dc017'
+# no way onto the projector is open now
+status = 'not_yet'
 
 [cast]
 # stock logs v1.7.116 features.txt (android.hardware.wifi.direct) and v1.1.67 boot logcat (wirelessscreen running)

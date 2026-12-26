@@ -5,9 +5,10 @@
     python3 tools/release/models_table.py [--catalog FILE] [--releases FILE] [--check] [FILE...]
 
 Data: the signed Installer catalog (catalog-v3.json of the lumen-installer `index` release, the list Lumen OS Live,
-the About screen and the site read) says which models exist and what a unit can do (Lumen OS Live, install, computer);
+the About screen and the site read) says which models exist and what a unit can do (Lumen OS Live, install);
 the GitHub release list says whether a model has a published build and a stable one yet (matched with its
-catalog.conf tag through naming.py). Default FILEs: the README sources and the install overview, EN and RU.
+catalog.conf tag through naming.py). A model onto which no way is open yet (install_flow none of the registry) says so, whatever the
+catalog lists of its earlier releases. Default FILEs: the README sources and the install overview, EN and RU.
 Each file holds `<!-- models:KIND:begin -->` ... `<!-- models:end -->`, KIND install (READMEs and the install overview)
 or installer (the README of Lumen Installer, in a repository of its own: give its path).
 --check changes nothing and exits 1 when a table is out of date.
@@ -29,15 +30,15 @@ CATALOG = "https://github.com/Project-Lumen-OS/lumen-installer/releases/download
 FILES = ["README.md", "README.ru.md", "docs/install/en.md", "docs/install/ru.md"]
 WORDS = {
     "en": {"install": "Lumen OS Live, Install Lumen OS permanently", "live": "Lumen OS Live only",
-           "computer": "Install with a computer", "beta": "beta",
+           "prepared": "Installation through Lumen OS Live is being prepared", "beta": "beta",
            "head_install": "| Projector | Model code | What you can do | Guide |",
            "head_installer": "| Projector | Model code | What Lumen OS Live offers |",
-           "pc": "With a computer, not with Lumen OS Live", "guide": "guide"},
+           "guide": "guide"},
     "ru": {"install": "Lumen OS Live, Установить Lumen OS насовсем", "live": "только Lumen OS Live",
-           "computer": "Установка с компьютера", "beta": "бета",
+           "prepared": "Установка через Lumen OS Live готовится", "beta": "бета",
            "head_install": "| Проектор | Код модели | Что можно | Инструкция |",
            "head_installer": "| Проектор | Код модели | Что предлагает Lumen OS Live |",
-           "pc": "С компьютера, не через Lumen OS Live", "guide": "инструкция"},
+           "guide": "инструкция"},
 }
 
 
@@ -53,23 +54,23 @@ def fetch(src, gh=False):
 
 
 def guide(c):
-    """Find the canonical guide by install method or HAL family, never by a release/model slug."""
+    """Find the canonical guide by the kind of system or HAL family, never by a release/model slug."""
     import layered
 
     descriptor = layered.effective(os.path.join(G, "devices", c, "device.conf"))
     family = (descriptor.get("hal_family") or "").removesuffix("-gmpf")
-    page = "computer-install" if descriptor.get("slots") == "single" else family
+    page = "play6" if descriptor.get("slots") == "single" else family
     if page and all(os.path.isfile(os.path.join(G, "docs", "install", page, f"{lang}.md")) for lang in WORDS):
         return page
     return None
 
 
-def what_of(cms):
-    """what a unit of these catalog rows can do: install, computer or live (Lumen OS Live only)"""
+def what_of(c, cms):
+    """what a unit of these catalog rows of the model c can do: prepared (no way is open yet), install or live (Lumen OS Live only)"""
+    if devices.get(G, c).get("install_flow") == "none":
+        return "prepared"
     if any(s.get("install") for x in cms for s in x["stock"]):
         return "install"
-    if "computer" in {b.get("way") for x in cms for b in x.get("builds", [])}:
-        return "computer"
     return "live"
 
 
@@ -103,10 +104,10 @@ def rows(catalog, releases):
             # naming.groups leaves out the brand of the XGIMI models
             brand = devices.get(G, c)["name"].split()[0]
             out.append({"c": c, "name": name if name.startswith(brand + " ") else brand + " " + name, "codes": ", ".join(codes),
-                        "what": what_of([x for x in cms if x["model"] in codes]),
+                        "what": what_of(c, [x for x in cms if x["model"] in codes]),
                         "stable": newest.get("stable"), "beta": newest.get("beta"),
                         "guide": guide(c) if brand == "XGIMI" else None})   # the pages are about XGIMI projectors
-    rank = {"install": 0, "computer": 1, "live": 2}
+    rank = {"install": 0, "prepared": 1, "live": 2}
     out.sort(key=lambda r: (rank[r["what"]], r["stable"] is None, r["name"], r["codes"]))
     return out
 
@@ -120,14 +121,14 @@ def table(kind, lang, rs, rel_docs):
     w = WORDS[lang]
     lines = [w["head_" + kind], "|" + "---|" * w["head_" + kind].count(" | ") + "---|"]
     for r in rs:
-        what = w[r["what"]] + ("" if r["stable"] else ", " + w["beta"])
+        what = w[r["what"]] + ("" if r["stable"] or r["what"] == "prepared" else ", " + w["beta"])
         # a model without a page of its own has the overview, which the overview itself does not link
         g = "%s%s/%s.md" % (rel_docs, r["guide"], lang) if r["guide"] else "%s%s.md" % (rel_docs, lang) if rel_docs else ""
         gl = "[%s](%s)" % (w["guide"], g) if g else ""
         if kind == "install":
             cells = [r["name"], r["codes"], what, gl]
         else:
-            cells = [r["name"], r["codes"], w["pc"] if r["what"] == "computer" else w[r["what"]]]
+            cells = [r["name"], r["codes"], w[r["what"]]]
         lines.append("| " + " | ".join(cells) + " |")
     return "\n".join(lines)
 

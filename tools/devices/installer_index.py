@@ -15,11 +15,9 @@ versions of a release, and tools/release/ota.sh whether the first channel file o
            is not_yet; certificates byte-equal to the files named here.
 
 Keys of [installer]:
-  status            supported | not_yet | computer_only
+  status            supported | not_yet (no way onto the projector is open)
   profile           the name of the model in the installer of the trial (Profile.java), supported only
   config_check      yes: the stock has a folder of settings for each model code, and the app asks for that of the unit
-  logical, super_reserve, restore_md5   what the installer for a computer has to know beside, computer_only alone. The
-                                     task modelTables writes installer/lib/projector.conf of them
   layout, blobs_set the rules for its partitions and the set of codec files that its image carries, for that installer
   certs             files (from the root of the tree) of the certificates that sign the releases of the model
   refused_<MODEL>_<version>_en / _ru           the text for a refused exact stock version of a supported model
@@ -33,7 +31,7 @@ G = Path(os.path.abspath(__file__)).parents[2]
 sys.path.insert(0, str(G / "tools" / "devices"))
 import devices as registry  # noqa: E402
 
-CONF_KEYS = {"status", "profile", "layout", "blobs_set", "certs", "config_check", "logical", "super_reserve", "restore_md5"}
+CONF_KEYS = {"status", "profile", "layout", "blobs_set", "certs", "config_check"}
 # an XGIMI model code: a capital letter and four digits (G0111 at home, H0062 overseas)
 REFUSED_KEY = re.compile(r"^refused_([A-Z][0-9]{4})_(v[0-9.]+)_(en|ru)$")
 
@@ -106,7 +104,7 @@ def entries():
             continue
         c = read_conf(cpath)
         st = c.get("status")
-        if st not in ("supported", "not_yet", "computer_only"):
+        if st not in ("supported", "not_yet"):
             die("%s: status %r" % (cpath, st))
         names = d["models"]
         if st != "supported":

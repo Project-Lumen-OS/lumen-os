@@ -168,14 +168,16 @@ class Facts(unittest.TestCase):
     def test_every_model_resolves(self):
         n = 0
         for c, d in sorted(devices.load(G).items()):
-            if d.get("ota_engine", "none") not in model.KINDS:
+            if d.get("install_flow") == "none":
+                with self.assertRaisesRegex(ValueError, c + ": no way onto the projector is open"):
+                    model.facts(c, OTHER)
                 continue
             if not devices.layered.exists(os.path.join(G, "devices", c, "catalog.conf")):
                 continue   # no catalog, no release (naming.py): Lumen OS Live test images only (devices/kd11cn)
             if d.get("image") == "none":
                 continue   # no image recipe yet (no build.conf): nothing to release
             f = model.facts(c, OTHER)
-            self.assertEqual(f["KIND"], {"update_engine": "ota", "none": "trial", "recovery-block": "computer"}[d["ota_engine"]], c)
+            self.assertEqual(f["KIND"], {"update_engine": "ota", "none": "trial"}[d["ota_engine"]], c)
             self.assertTrue(os.path.isfile(f["CERT"]), c)
             self.assertTrue(f["ASSETS"].split()[-1] == f["IMAGE"], c)
             if f["KIND"] == "ota":
@@ -197,23 +199,6 @@ class Facts(unittest.TestCase):
                 self.assertTrue(f["TITLE"].endswith(" \u00b7 Live"), c)
                 self.assertFalse({"CHANNELS", "CHANNEL_LIST", "VCODE", "FULL"} & set(f), c)
                 self.assertTrue(os.path.isfile(f["CERT"]), c)
-
-    def test_computer_release(self):
-        """The Play 6 (ota_engine recovery-block): the image, SHA256SUMS signed with its Play 6 key and the computer
-        installer zip, named as play6-1.0.10 (from beta4) was published; no channel file, no version code."""
-        f = model.facts("g0058", "1.0.10-beta5")
-        img = "lumen-os-play6-1.0.10-beta5-nogms-system.img"
-        want = {"KIND": "computer", "TAG": "play6-1.0.10-beta5", "PREFIX": "play6", "IMAGE": img,
-                "INSTALLER": "lumen-os-play6-1.0.10-beta5-installer.zip",
-                "ASSETS": "SHA256SUMS SHA256SUMS.sig lumen-os-play6-1.0.10-beta5-installer.zip " + img}
-        self.assertEqual({k: f.get(k) for k in want}, want)
-        for k in ("CHANNELS", "CHANNEL_LIST", "VCODE", "MANIFEST_TAG"):
-            self.assertNotIn(k, f)
-        self.assertEqual(open(f["CERT"], "rb").read(),
-                         open(os.path.join(G, "installer", "certs", "play6", "ota.x509.pem"), "rb").read())
-        self.assertTrue(f["SIBLING_CERT"] and open(f["SIBLING_CERT"], "rb").read() != open(f["CERT"], "rb").read())
-        self.assertEqual(model.facts("g0058", "1.0.10")["ASSETS"].split(), [
-            "SHA256SUMS", "SHA256SUMS.sig", "lumen-os-play6-1.0.10-installer.zip", "lumen-os-play6-1.0.10-nogms-system.img"])
 
     def test_no_ota_table(self):
         f = model.facts("g0082", "1.1.0-beta17")

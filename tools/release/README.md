@@ -10,7 +10,7 @@ every repository, in one directory, `{keys}` in the descriptors. No program here
 | the keys of a model and the signing of the files that the build orders | `tools/sign/`, `tools/devices/gen_device_keys.sh`, the public certificates in `keys/public` and `devices/*/certs` |
 | update packages, their payload, manifests and checks | `release/ota/` without `image/`, `licences.py` and `check_publish.py` |
 | the kit, the names, the channels, the publication, what stays online | `tools/release/` |
-| the catalog of the installer | `tools/devices/installer_catalog.py`, `installer_msgs_lang.py`. They need a table of the separate Lumen Installer that is not here |
+| the catalog of the installer | `tools/devices/installer_catalog.py` |
 | what these need beside it | `tools/lumen/apkinfo.py`, `nogms_remove.txt`, `tools/devices/image_plan.py` |
 
 The build orders the signatures and puts the signed files into an image: `./gradlew signOrder` and `./gradlew image -PsignedFiles=<directory>`, see
@@ -34,7 +34,7 @@ name, `build-host` in the descriptors, and `IMAGE_HOST` gives another one for on
 | signed files | build host | `python3 tools/release/signature.py files CODE V image-plan/build/sign-order HANDOVER --to DIR`: lays the order into the hand-over folder, and once it is answered the signed files into DIR |
 | signatures | signing computer | `sign_job.py HOST:HANDOVER --work DIR --keys DIR` out of the archive of `pack_signer.sh` ([tools/sign](../sign/README.md)): the answer to every question of this table. It is the one way for every model |
 | image | build host | `./gradlew image -Pmodel=CODE -PimageVersion=V -PsignedFiles=DIR` with what came back. Without it the image is unsigned, and none has the version of a release. What follows takes the signed image with its receipt `summary.tsv` beside it |
-| finished image | build host | `python3 -B release/ota/check_finished.py --model CODE IMAGE`: the receipt, the signers, the [policy of the images](../../image-plan/policy/README.md) (adb, keys, the version code, foreign apps, files of the manufacturer), the film database key, the boot gate, the lists of the privileged packages, the update certificates. The tools of `release/ota` ask it by themselves (`scanner` in the `[ota]` tables), `ota.sh` asks it for the others, the computer release of the Play 6 (ext4) among them |
+| finished image | build host | `python3 -B release/ota/check_finished.py --model CODE IMAGE`: the receipt, the signers, the [policy of the images](../../image-plan/policy/README.md) (adb, keys, the version code, foreign apps, files of the manufacturer), the film database key, the boot gate, the lists of the privileged packages, the update certificates. The tools of `release/ota` ask it by themselves (`scanner` in the `[ota]` tables), `ota.sh` asks it for the others |
 | digests | build host | `bash tools/release/ota.sh unsigned CODENAME VERSION IMAGE OUT` (models with updates): make_ota.py unsigned (`--device` with an ota table, else the model's `SUPER_GROUP`), then `check_payload.py` recomputes `payload.hash` / `metadata.hash`. Then `signature.py digests CODENAME VERSION OUT HANDOVER` until their signatures are there |
 | finish | build host | `bash tools/release/ota.sh finish CODENAME VERSION IMAGE OUT CHANGELOG.json`: the package, its signature (own certificate yes, sibling no), ota_extractor byte for byte (without an ota table also `check_release_assets.py`), the file of every updater channel, unsigned (`make_manifest.py`). Red without the [OTA tools](../../docs/RELEASE.md#the-ota-tools), which prove the package |
 | kit | build host | `bash tools/release/ota.sh kit CODENAME VERSION IMAGE OUT KIT NOTES CHANGELOG.json`: hard links, SHA256SUMS, notes, one file per channel of `CHANNEL_LIST` (an installer file in the shape of the live one; the first one of a model, 404 on the live URL, is made from the registry and the image, whose blobs set is in `blobs_allow.txt` or in the allow list the repo's recipe installs, when the image carries the recipe's `blobs.conf`, list and reader byte for byte, `LIVE_BETA` = a file or URL to copy from instead) |
@@ -56,14 +56,9 @@ name, `build-host` in the descriptors, and `IMAGE_HOST` gives another one for on
 `KIT` layout: the assets of `model.py ASSETS` (images as hard links into the build output), `notes.md`, and for a model
 with updates `channel/update-<channel>.json` for every channel of `CHANNEL_LIST` (each with its signature).
 
-Three kinds of release (`model.py KIND`, from the registry's `ota_engine` and, for a beta of Lumen OS Live alone, from `wave.tsv`): `ota` (update_engine updates: image, full
-package, deltas, channel files), `trial` (Lumen OS Live only: `system_dsu.img` + `trial.sh`) and `computer` (updates
-over the USB cable, `recovery-block`, the Play 6: the image, its SHA256SUMS signed with the model's key and the computer
-installer zip of that image, no channel file). A computer release on the build host: `ota.sh kit CODENAME VERSION IMAGE
-OUT KIT NOTES` (image link, SHA256SUMS, notes), `signature.py sums`, then `ota.sh installer CODENAME VERSION IMAGE OUT
-KIT` (`release/ota/pack_installer.sh` from `installer/` of the same checkout), `verify.sh` (the zip
-must pair with the image) and `publish.sh`. In a Play 6 image of a version adb needs
-authorisation and USB debugging is off.
+Two kinds of release (`model.py KIND`, from the registry's `ota_engine` and, for a beta of Lumen OS Live alone, from `wave.tsv`): `ota` (update_engine updates: image, full
+package, deltas, channel files) and `trial` (Lumen OS Live only: `system_dsu.img` + `trial.sh`). A model onto which no way is
+open yet (`install_flow = 'none'`, the Play 6) has neither, and `model.py` refuses it.
 
 The channels are model data (`model.py`): the Lumen Installer's beta channel (catalog `beta_manifest`) and the
 updater's staging channel (ota `stage_channel`). The X50 line has two files (`<wire>-beta` in the Installer shape,

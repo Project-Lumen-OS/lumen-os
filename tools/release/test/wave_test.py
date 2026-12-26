@@ -34,7 +34,7 @@ class Table(unittest.TestCase):
     def test_the_table_of_this_wave(self):
         rows = naming.wave()
         self.assertEqual(wave.table_problems(rows), [])
-        # the Play 6 is installed by a computer, and the other two are on hold or no model of ours
+        # no way onto the Play 6 is open, and the other two are on hold or no model of ours
         self.assertFalse({"g0058", "g0092", "g0147"} & set(rows))
 
     def test_what_the_check_finds(self):
