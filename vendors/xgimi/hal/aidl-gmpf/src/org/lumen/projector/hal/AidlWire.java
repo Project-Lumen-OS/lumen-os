@@ -18,7 +18,7 @@ import org.lumen.hal.gmpf.TvEventSink;
  *
  * The vendor process /vendor/bin/hw/xgimi.hardware.gmpf-service registers 14 stable AIDL services
  * "xgimi.hardware.gmpf.I<Name>/default" (V1, hash per firmware: GmpfHash, 908de964 of V6.16.24 anywhere, 715affd0
- * only on v6.17.12). The HB rules over the shared transport: a call the vendor received but did not answer as asked
+ * only on v6.17.12 and v6.17.18). The HB rules over the shared transport: a call the vendor received but did not answer as asked
  * (unimplemented, an exception code, a reply that does not parse, a closed interface) is a ReplyException (delivered:
  * one-shot callers never repeat it), a lost one a RemoteException (the binder is dropped, the next call reconnects); a
  * failed guard call closes that interface for the process; every interface is linked to death, the first notice drops
