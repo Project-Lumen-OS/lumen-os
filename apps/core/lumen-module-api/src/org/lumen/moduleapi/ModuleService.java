@@ -122,15 +122,15 @@ public abstract class ModuleService extends Service {
             Log.w(tag(), "begin: " + e);
         }
         hud = new HudFields(link, this::hudFields, SystemClock::uptimeMillis);
+        start(tag() + "-events", this::watch);
+    }
+
+    private void watch() throws InterruptedException {
         try {
             hud.begin();
         } catch (RuntimeException e) {
             Log.w(tag(), "hud: " + e);
         }
-        start(tag() + "-events", this::watch);
-    }
-
-    private void watch() throws InterruptedException {
         while (!stopped) {
             for (String[] e : link.events()) {
                 try {

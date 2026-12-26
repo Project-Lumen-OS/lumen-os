@@ -9,8 +9,6 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.with("lumen-netapi", "lumen-control")
-
 tasks.test { lumen.fileProperty(this, "report.texts", lumen.moduleDir.resolve("res/values/lumen_hdmi_report_strings.xml")) }
 
 tasks.named<Test>("robolectricTest") { lumen.fileProperty(this, "report.res", lumen.moduleDir.resolve("res")) }

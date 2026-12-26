@@ -9,6 +9,4 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.with("lumen-netapi", "lumen-control")
-
 tasks.named<Test>("robolectricTest") { lumen.fileProperty(this, "web.res", lumen.moduleDir.resolve("res")) }
