@@ -11,15 +11,16 @@ import org.lumen.gradle.apps.ImagePackages
 import org.lumen.gradle.apps.PackageTable
 import org.lumen.gradle.apps.packagesOf
 import org.lumen.gradle.erofs.compiled.PackageCompile
+import org.lumen.gradle.erofs.localimage.ImageNotes
 import org.lumen.gradle.erofs.localimage.ImageSelection
-import org.lumen.gradle.erofs.localimage.ImageTables
 import org.lumen.gradle.erofs.localimage.LocalImage
+import org.lumen.gradle.erofs.localimage.fetchedInputs
 import org.lumen.gradle.erofs.localimage.imageDigest
+import org.lumen.gradle.erofs.localimage.imageGround
 import org.lumen.gradle.erofs.localimage.imageHost
 import org.lumen.gradle.erofs.localimage.imageNoRoom
 import org.lumen.gradle.erofs.localimage.imageNote
-import org.lumen.gradle.erofs.localimage.report
-import org.lumen.gradle.erofs.localimage.summary
+import org.lumen.gradle.erofs.localimage.notesEnd
 import org.lumen.gradle.erofs.packwire.registerPackWire
 import org.lumen.gradle.erofs.paxext4.PaxExt4Pack
 import org.lumen.gradle.erofs.paxext4.bindPaxExt4
@@ -41,6 +42,9 @@ buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 //
 // Each step is a process of its own that reads the tables again and takes nothing over from the one before. The image is in its place only after the last check has accepted it.
 // packagingClasses and packagingLibraries come from packaging-adapter.gradle.kts, registerPaxStream from pax-stream.gradle.kts.
+//
+// An action here (doFirst, doLast, onlyIf and what is given to them) takes its values out of local ones and asks no function of the script or the project: with one of those it would keep the
+// whole script, which no configuration cache can write down. What several of them need is in ImageNotes.kt.
 val imageRuntime = files(extra["packagingClasses"], extra["packagingLibraries"])
 val imageRoot: Directory = layout.buildDirectory.dir("images").get()
 val imageCheckout: File = projectDir.parentFile
@@ -112,13 +116,12 @@ val imageModels: List<String> by lazy { imageAsked?.getOrThrow()?.models ?: Imag
 /** Every model that is meant, with commas, for the tasks that look at many of them without an image: matrixStage, reviewDraft and signOrder. */
 extra["imageModels"] = provider { imageAsked?.getOrThrow()?.models?.joinToString(",") ?: "all" }
 extra["imageInputs"] = provider { (imageInputs(imageModels, imageAsked?.getOrNull()?.own != null) + if (imageWord("lumenApps") == null) listOf("framework-headers") else emptyList()).distinct() }
-val imageFetched: Provider<Map<String, String>> = provider { rootProject.layout.projectDirectory.file(providers.gradleProperty("lumen.out").getOrElse("build/gradle") + "/inputs/fetchImageInputs.tsv").asFile.let { table ->
-    check(table.isFile) { "BLOCKED: fetchImageInputs has left no table" }
-    table.readLines().drop(1).associate { it.substringBefore('\t') to it.substringAfter('\t') }
-} }
+/** What fetchImageInputs leaves, see fetchedInputs. */
+val imageFetched: RegularFile = rootProject.layout.projectDirectory.file(providers.gradleProperty("lumen.out").getOrElse("build/gradle") + "/inputs/fetchImageInputs.tsv")
 val imageModelFiles: File = rootProject.file(providers.gradleProperty("lumen.out").getOrElse("build/gradle") + "/model-files")
 /** The finished packages: a directory with apps.tsv that somebody names, or those that this build makes for the models that are asked for. */
 val imageApps: File = imagePlace("lumenApps") ?: imageRoot.dir("apps").asFile
+val imageNotes: Provider<ImageNotes> = gradle.sharedServices.registerIfAbsent("imageNotes", ImageNotes::class.java) {}
 if (imageWord("lumenApps") == null) {
     val table = layout.buildDirectory.file("app-sources/reports/packages.tsv")
     val appPackages = PackageTable(imageTable("apps/packages.tsv"), imageTable("registry.toml")).rows
@@ -157,13 +160,17 @@ val imageOrder = tasks.register("imageOrder") {
     dependsOn(provider { if (imageModels.any { "\tmade/gmsprops/" in imageTable("layer/plans/$it.tsv") }) listOf("gmsProps") else emptyList() })
     outputs.file(imageOrderFile)
     doNotTrackState("it writes down the commit, the minute and the places on this computer")
-    doLast {
+    val asked = provider {
         val request = imageAsked?.getOrThrow()
-        check(imageApps.resolve(AppIndex.INDEX).isFile) { "BLOCKED: there is no ${AppIndex.INDEX} in $imageApps. ./gradlew apps makes it with the packages in build/apps/packages" }
-        val rows = listOf("version" to (request?.version ?: AnswerRow.LOCAL), "build-id" to (request?.build ?: imageWord("buildId") ?: "200001010000"), "commit" to (request?.commit ?: "-"), "packages" to "$imageApps",
+        listOf("version" to (request?.version ?: AnswerRow.LOCAL), "build-id" to (request?.build ?: imageWord("buildId") ?: "200001010000"), "commit" to (request?.commit ?: "-"), "packages" to "$imageApps",
             "trees" to "${imageRoot.dir("bases")}", "own" to "${request?.own ?: "-"}",
-            "signed" to "${request?.signed ?: "-"}", "made" to "$imageModelFiles", "made" to "${imageRoot.dir("made")}") + imageFetched.get().toSortedMap().map { "input.${it.key}" to it.value }
-        imageOrderFile.writeText(rows.joinToString("") { (key, value) -> "$key\t$value\n" })
+            "signed" to "${request?.signed ?: "-"}", "made" to "$imageModelFiles", "made" to "${imageRoot.dir("made")}")
+    }
+    val (order, packages, fetched) = listOf(imageOrderFile, imageApps, imageFetched.asFile)
+    doLast {
+        check(packages.resolve(AppIndex.INDEX).isFile) { "BLOCKED: there is no ${AppIndex.INDEX} in $packages. ./gradlew apps makes it with the packages in build/apps/packages" }
+        val rows = asked.get() + fetchedInputs(fetched).toSortedMap().map { "input.${it.key}" to it.value }
+        order.writeText(rows.joinToString("") { (key, value) -> "$key\t$value\n" })
     }
 }
 
@@ -174,44 +181,36 @@ val imageCompiled: String? by lazy { imageModels.filter { model -> imageCompiles
 
 // A slow device with little memory has compiled code beside some packages, as the Play 6 has. It is made from the packages of this build with the compiler and the
 // boot classes of its base, and kept for the same packages.
+val imageJobs: RegularFile = imageRoot.file("made/jobs.tsv")
 val imageCodeJobs = tasks.register<JavaExec>("imageCodeJobs") {
     description = "List the packages that the layer of the asked model has compiled code for."
     dependsOn(imageOrder)
-    val table = imageRoot.file("made/jobs.tsv")
-    outputs.file(table)
+    outputs.file(imageJobs)
     doNotTrackState("it reads the order of this build")
     classpath = imageRuntime
     mainClass.set("org.lumen.imageplan.packinputs.PackCompileJobsKt")
     maxHeapSize = "512m"
-    onlyIf("no asked image has compiled code") { imageCompiled != null }
+    val model = provider { imageCompiled }
+    onlyIf("no asked image has compiled code") { model.isPresent }
+    val (module, order, table) = listOf(projectDir, imageOrderFile, imageJobs.asFile)
     doFirst {
-        delete(table)
-        args(projectDir, imageOrderFile, checkNotNull(imageCompiled), table.asFile)
+        Files.deleteIfExists(table.toPath())
+        args(module, order, model.get(), table)
     }
 }
 val imageCode = tasks.register<PackageCompile>("imageCode") {
     description = "Compile these packages twice with the compiler that belongs to their base."
-    onlyIf("no asked image has compiled code") { imageCompiled != null }
-    jobs.fileProvider(imageCodeJobs.map { it.outputs.files.singleFile })
-    kit.fileProvider(imageCodeJobs.map { File(checkNotNull(imageFetched.get()["compiler-arm32-legacy"]) { "BLOCKED: the input compiler-arm32-legacy of inputs.lock" }) })
+    dependsOn(imageCodeJobs)
+    val model = provider { imageCompiled }
+    onlyIf("no asked image has compiled code") { model.isPresent }
+    jobs.set(imageJobs)
+    // Read when this task has its turn. Before that the table is not there or is the one of another build.
+    kit.fileProvider(providers.fileContents(imageFetched).asText.map { table -> File(checkNotNull(fetchedInputs(table)["compiler-arm32-legacy"]) { "BLOCKED: the input compiler-arm32-legacy of inputs.lock" }) })
     destination.set(imageRoot.dir("made/arm32-legacy"))
 }
 
-/** Whether this task ran in this build and came to a good end. An excluded one did not. */
-fun Task.ended() = state.executed && state.failure == null && !state.skipped
-
-/** Everything that decides an image beside the files that its stage names: what the tables say about its model, the programs and the order. */
-fun imageGround(image: LocalImage, commit: String?, own: File?, signed: File?): String {
-    val scripts = files("gradle/images.gradle.kts", "gradle/pax-stream.gradle.kts")
-    val programs = (scripts + files(imageRuntime, buildscript.configurations.getByName("classpath"))).filter { it.isFile }.sortedBy { it.name }.map { "${it.name} ${ImageTables.program(it)}" }
-    // Which packages the model gets. Their bytes are compared one by one.
-    val packages = imageApps.resolve(AppIndex.INDEX).readLines().map { it.split('\t') }.filter { image.model in it[5].split(',') }.map { it.take(6).joinToString(" ") }
-    // The files themselves are in inputs.tsv. The table says which ones they are, and without it a signed image would pass for the unsigned one of the same inputs.
-    val table = signed?.resolve("${image.model}/signed.tsv")?.let { if (it.isFile) imageDigest(it) else "none" }
-    // A checking image has only the minute of its commit in it. So a document that somebody is writing makes no new one.
-    val source = if (AnswerRow.localVersion(image.version)) "-" else commit
-    return imageDigest((ImageTables(projectDir).digests(image.model) + programs + packages + listOf("${image.version} ${image.build} $source ${own?.resolve("base.tsv")?.readText()} $table")).joinToString("\n").encodeToByteArray())
-}
+/** The programs behind an image, for imageGround. */
+val imagePrograms: FileCollection = files("gradle/images.gradle.kts", "gradle/pax-stream.gradle.kts", imageRuntime, buildscript.configurations.getByName("classpath"))
 
 /** One of the processes of an image. */
 fun WorkerExec.imageProcess(main: String, answers: List<File>, more: () -> List<Any>) {
@@ -222,7 +221,7 @@ fun WorkerExec.imageProcess(main: String, answers: List<File>, more: () -> List<
     // Records at the limits of PackBase.MAX_NODES and PackTable.MAX_BYTES need more than 512m.
     maxHeapSize = "768m"
     doFirst {
-        delete(answers) // before any refusal: the answer about an earlier delivery must not outlive it
+        clear(answers) // before any refusal: the answer about an earlier delivery must not outlive it
         args(more())
     }
 }
@@ -230,8 +229,6 @@ fun WorkerExec.imageProcess(main: String, answers: List<File>, more: () -> List<
 @Suppress("UNCHECKED_CAST")
 val registerPaxStream = extra["registerPaxStream"] as (String, Provider<Directory>, Provider<Long>, Provider<Directory>, String, Boolean, Directory?) -> TaskProvider<out Task>
 val imageDocuments = listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts", "layout.txt")
-/** What came of each image, for the last lines of the build. */
-val imageOutcomes = sortedMapOf<String, String>()
 
 /** The trees of the bases, each read once for all of its images. The stage compares every node and every byte of it with the records, so a tree that is there is good enough. */
 val imageTrees: Map<String, TaskProvider<out Task>> = imageAsked?.getOrNull()?.let { request -> request.images.groupBy { if (request.own == null) request.base(it.model) else "own" }.mapValues { (name, images) ->
@@ -248,10 +245,12 @@ val imageTrees: Map<String, TaskProvider<out Task>> = imageAsked?.getOrNull()?.l
         classpath = imageRuntime
         mainClass.set("org.lumen.imageplan.ext4reader.BaseTreeKt")
         maxHeapSize = "256m"
+        val (own, sha256) = request.own?.resolve("system.img") to images.first().baseFile
+        val fetched = imageFetched.asFile
         doFirst {
-            delete(tree, tree.parentFile.listFiles { file -> file.name.startsWith(".${tree.name}.basetree-") }.orEmpty())
-            mkdir(tree.parentFile)
-            args(request.own?.resolve("system.img") ?: imageFetched.get().getValue("base-$name"), images.first().baseFile, tree)
+            clear(tree, tree.parentFile.listFiles { file -> file.name.startsWith(".${tree.name}.basetree-") }.orEmpty())
+            tree.parentFile.mkdirs()
+            args(own ?: fetchedInputs(fetched).getValue("base-$name"), sha256, tree)
         }
     }
 } }.orEmpty()
@@ -269,14 +268,17 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
     val (summary, inputs) = listOf("summary.tsv", "inputs.tsv").map { place.file(it).asFile }
     val delivery = work.dir("delivery")
     fun document(name: String) = delivery.file("documents/$name")
-    /** The digest of the ground of this image, once it is known that it has to be made. */
-    var ground: String? = null
-    var current = false
-    var staged: String? = null
+    // For the actions, see the head of this file.
+    val (notes, shop) = imageNotes to imageShop.asFile
+    val (module, order, packages) = listOf(projectDir, imageOrderFile, imageApps)
+    fun Task.unlessCurrent() {
+        usesService(notes)
+        onlyIf("the image is still the one of these inputs") { !notes.get().of(model).current }
+    }
     fun Task.step(about: String) {
         group = null
         description = "$about $model"
-        onlyIf("the image is still the one of these inputs") { !current }
+        unlessCurrent()
     }
 
     val need = tasks.register("imageNeed-$model") {
@@ -284,22 +286,28 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         dependsOn(imageOrder, imageRuntime)
         if (imageCompiles(model)) dependsOn(imageCode)
         before?.let { mustRunAfter(it) }
+        usesService(notes)
+        val (own, signed) = request.own to request.signed
+        val commit = request.commit
+        val programs = imagePrograms
+        val (free, apart) = imageFree to (imageShop != imageRoot)
         doLast {
-            imageOutcomes[model] = "not finished"
-            val now = imageGround(image, request.commit, request.own, request.signed)
+            val note = notes.get().of(model)
+            note.outcome = "not finished"
+            val now = imageGround(image, module, programs, packages, commit, own, signed)
             val rows = if (inputs.isFile && summary.isFile && finished.isFile) inputs.readLines().map { it.split('\t') } else emptyList()
             val other = if (rows.isEmpty()) "it is not there" else if (rows.first() != listOf("ground", now)) "a table, a program, the signed files, the version, the build id or the commit is another one"
                 else rows.drop(1).firstOrNull { (file, sha256) -> File(file).let { !it.isFile || imageDigest(it) != sha256 } }?.let { "${it.first()} is another one" }
-            current = other == null
-            if (current) return@doLast
+            note.current = other == null
+            if (note.current) return@doLast
             logger.lifecycle("IMAGE $model is made, because $other")
-            ground = now
+            note.ground = now
             // No image, delivery or answer of an earlier build is left beside a new one, whatever comes now.
-            delete(place, work)
-            mkdir(work)
+            notes.get().clear(place, work)
+            work.asFile.mkdirs()
             val host = imageHost(image.container)
             // Another version of a program can make other bytes. A checking build says so and goes on, and no release is made with it.
-            val lacks = host.lacks + listOfNotNull(imageNoRoom(imageShop.asFile.also { it.mkdirs() }, imageFree, imageShop != imageRoot)) + if (AnswerRow.localVersion(image.version)) emptyList() else host.others
+            val lacks = host.lacks + listOfNotNull(imageNoRoom(shop.also { it.mkdirs() }, free, apart)) + if (AnswerRow.localVersion(image.version)) emptyList() else host.others
             if (lacks.isEmpty()) for (other in host.others) logger.warn("WARNING $other. The image can have other bytes than with the pinned one")
             check(lacks.isEmpty()) { "BLOCKED: this computer cannot pack the image. ${lacks.joinToString(". ")}. ./gradlew doctor says how to get what is missing" }
         }
@@ -310,11 +318,11 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         dependsOn(need, base)
         // Only the answers and the documents are outputs for Gradle, as for the tree of a base.
         imageProcess("PackStageKt", listOf("stage.tsv", "files.tsv", "differences.tsv").map { delivery.file(it).asFile } + imageDocuments.map { document(it).asFile }) {
-            staged = null
-            delete(delivery, place) // also if somebody has left out the step before
-            listOf(projectDir, imageOrderFile, model, delivery.asFile)
+            notes.get().of(model).staged = null
+            clear(delivery, place) // also if somebody has left out the step before
+            listOf(module, order, model, delivery.asFile)
         }
-        doLast { staged = imageDigest(delivery.file("stage.tsv").asFile.readBytes()) }
+        doLast { notes.get().of(model).staged = imageDigest(delivery.file("stage.tsv").asFile.readBytes()) }
     }
     val archive = registerPaxStream("imageArchive-$model", provider { delivery }, provider { image.identity.epochSeconds }, provider { work.dir("archive") }, "512m", imagesTogether > 1, workshop("archive"))
     archive.configure {
@@ -330,10 +338,10 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         dependsOn(need)
         mustRunAfter(stage)
         val answer = work.file("plan.txt").asFile
-        imageProcess("PackSourcesKt", listOf(answer)) { listOf("plan", projectDir, imageOrderFile, model, answer) }
+        imageProcess("PackSourcesKt", listOf(answer)) { listOf("plan", module, order, model, answer) }
     }
     val wire = registerPackWire(image.identity, plan, "image-") {
-        onlyIf { !current }
+        unlessCurrent()
         dependsOn(stage)
         preparedTree.set(delivery.dir("tree"))
         fsConfig.set(document("fs_config"))
@@ -344,7 +352,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         fsckSha256.set(image.makers.second)
     }
     val receipt = registerPaxReceipt(model, plan, stage, archive, wire.prepare, "image-") {
-        onlyIf { !current }
+        unlessCurrent()
         archiveDirectory.set(work.dir("archive"))
         inventory.set(document("inventory.tsv"))
         declarations.set(document("declarations.tsv"))
@@ -359,7 +367,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         dependsOn(stage, archive)
         requirePaxReceipt(receipt)
         val answer = work.file("report.tsv").asFile
-        imageProcess("PackSourcesKt", listOf(answer)) { listOf("verify", projectDir, imageOrderFile, model, delivery.asFile, work.dir("archive").asFile, answer) }
+        imageProcess("PackSourcesKt", listOf(answer)) { listOf("verify", module, order, model, delivery.asFile, work.dir("archive").asFile, answer) }
     }
     val packed: TaskProvider<out Task> = if (image.ext4) tasks.register<PaxExt4Pack>("imagePack-$model") {
         step("Pack the verified archive twice into ext4:")
@@ -382,8 +390,6 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         among.set(imagesTogether > 1)
         workshop("pack")?.let { workshop.set(it) }
     }
-    fun ext4() = (packed.get() as PaxExt4Pack).published()
-    fun erofs() = (packed.get() as PaxErofsPack).published()
     val answer = work.file("image-report.tsv").asFile
     val check = tasks.register<WorkerExec>("imageCheck-$model") {
         step("Audit the tree once more and compare every inode of the image with it, then its UUID and time:")
@@ -391,34 +397,40 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         // Equal nodes alone are no answer. They stay here until the header is accepted too.
         val (nodes, header) = listOf("image-nodes.tsv", "image-header.tsv").map { work.file(it).asFile }
         imageProcess("PackSourcesKt", listOf(answer)) {
-            delete(nodes, header)
-            listOf(if (image.ext4) "ext4" else "image", projectDir, imageOrderFile, model, delivery.asFile) + (if (image.ext4) ext4().run { listOf(this.image, sha256) } else erofs().run { listOf(this.image, sha256) }) + nodes + header
+            clear(nodes, header)
+            val (file, sha256) = notes.get().of(model).packed()
+            listOf(if (image.ext4) "ext4" else "image", module, order, model, delivery.asFile, file, sha256, nodes, header)
         }
-        doLast { answer.writeText(if (image.ext4) image.report(ext4(), nodes.readText(), header.readText()) else image.report(erofs(), nodes.readText(), header.readText())) }
+        doLast { answer.writeText(notes.get().of(model).report(image, nodes.readText(), header.readText())) }
     }
+    val steps = listOf(need, stage, plan, archive, verify, packed, check)
+    // Behind everything that the steps do themselves.
+    for (task in steps) task.configure { notesEnd(notes, model) }
     val made = tasks.register("image-$model") {
         description = "The system image of $model with everything that was asked of it."
-        dependsOn(need, stage, plan, archive, verify, packed, check)
+        dependsOn(steps)
+        usesService(notes)
+        val paths = steps.map { "${project.path}:${it.name}" }
         doLast {
-            if (!current) {
-                // A dependency alone is not enough: an excluded task leaves no trace here.
-                for (task in listOf(need, stage, plan, archive, verify, packed, check).map { it.get() }) check(task.ended()) { "BLOCKED: ${task.path} did not run in this build" }
+            val note = notes.get().of(model)
+            if (!note.current) {
+                note.requireEnded(paths)
                 val stageText = delivery.file("stage.tsv").asFile.readBytes()
-                val text = if (image.ext4) image.summary(ext4(), staged, stageText, answer.readText()) else image.summary(erofs(), staged, stageText, answer.readText())
-                val new = work.dir("ready").asFile.also { mkdir(it) }
-                val sha256 = if (image.ext4) ext4().sha256 else erofs().sha256
-                Files.move((if (image.ext4) ext4().image else erofs().image).toPath(), new.resolve(finished.name).toPath(), ATOMIC_MOVE)
+                val text = note.summary(image, stageText, answer.readText())
+                val new = work.dir("ready").asFile.also { it.mkdirs() }
+                val (file, sha256) = note.packed()
+                Files.move(file.toPath(), new.resolve(finished.name).toPath(), ATOMIC_MOVE)
                 new.resolve(summary.name).writeText(text)
                 for (name in listOf("stage.tsv", "differences.tsv")) Files.move(delivery.file(name).asFile.toPath(), new.resolve(name).toPath(), ATOMIC_MOVE)
-                new.resolve(inputs.name).writeText("ground\t$ground\n" + delivery.file("files.tsv").asFile.readText() + "$finished\t$sha256\n")
+                new.resolve(inputs.name).writeText("ground\t${note.ground}\n" + delivery.file("files.tsv").asFile.readText() + "$finished\t$sha256\n")
                 // Last. Until now nobody has seen an image in this place.
                 Files.move(new.toPath(), place.asFile.toPath(), ATOMIC_MOVE)
             }
             val said = ImageAnswer.read(summary.readText())
             val (sha256, size) = checkNotNull(said.one(AnswerRow.IMAGE))
             val (review, paths) = checkNotNull(said.one(AnswerRow.REVIEW))
-            imageOutcomes[model] = "$sha256 $finished"
-            logger.lifecycle("IMAGE $model ${if (current) "is unchanged" else "is made"}\n  $finished\n  SHA-256 $sha256, $size bytes, version ${image.version}, build ${image.build}, base ${said.one(AnswerRow.ORIGIN)?.first()} ${image.base}\n" +
+            note.outcome = "$sha256 $finished"
+            logger.lifecycle("IMAGE $model ${if (note.current) "is unchanged" else "is made"}\n  $finished\n  SHA-256 $sha256, $size bytes, version ${image.version}, build ${image.build}, base ${said.one(AnswerRow.ORIGIN)?.first()} ${image.base}\n" +
                 "  ${when (review) { AnswerRow.SAME -> "every path is as it was reviewed, ${if (checkNotNull(said.one(AnswerRow.REVIEW)).last() == "tried") "and somebody has tried this image on a projector" else "for a checking image that nobody has tried on a projector"}"; AnswerRow.NONE -> "nobody has reviewed this model"; else -> "$paths paths are otherwise than reviewed" }}, see ${place.file("differences.tsv").asFile}\n" +
                 (if (image.signed) "  signed: ${said.all(AnswerRow.SIGNED_FILE).size} files, see the rows ${AnswerRow.SIGNED_FILE.word} in $summary. The image itself has no signature\n"
                     else "  unsigned: every package and the image itself. It cannot be installed as it is.\n" + said.all(AnswerRow.UNSIGNED).joinToString("") { "    ${it.single()}\n" }) + "  ${imageNote(image.signed)}")
@@ -428,10 +440,12 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
     // The trees and the archives are bigger than the image. They go after every outcome, unless somebody wants to look at them.
     val clean = tasks.register("imageClean-$model") {
         description = "Take away the trees and archives between the steps of $model, unless -PkeepWork is given."
-        doLast { if (!imageFlag("keepWork")) delete(work) }
+        usesService(notes)
+        val keep = imageFlag("keepWork")
+        doLast { if (!keep) notes.get().clear(work) }
     }
     for (task in listOf(need, stage, made)) task.configure { finalizedBy(clean) }
-    clean.configure { mustRunAfter(made, check, packed, verify, archive, plan, stage) }
+    clean.configure { mustRunAfter(made, steps) }
     return made to clean
 }
 
@@ -451,8 +465,10 @@ val imagesReport = tasks.register("imagesReport") {
     description = "Say which images are made and which are not."
     mustRunAfter(imageMade)
     val all = imageAsked?.getOrNull()?.models.orEmpty()
+    val notes = imageNotes
+    usesService(notes)
     doLast {
-        val lines = all.map { it to (imageOutcomes[it] ?: "not reached") }
+        val lines = all.map { it to (notes.get().of(it).outcome ?: "not reached") }
         val lacks = lines.filter { it.second == "not finished" || it.second == "not reached" }
         if (all.size > 1 || lacks.isNotEmpty()) logger.lifecycle("IMAGES ${all.size - lacks.size} of ${all.size}\n" + lines.joinToString("\n") { (model, what) -> "  $model $what" } +
             if (lacks.isEmpty()) "" else "\n  missing: ${lacks.joinToString(" ") { it.first }}. With --continue a build goes on with the other images")

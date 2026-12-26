@@ -5,6 +5,7 @@ import java.util.UUID
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.MapProperty
 import org.gradle.api.provider.Property
@@ -23,6 +24,12 @@ import org.gradle.workers.WorkerExecutor
 @DisableCachingByDefault(because = "Each registration says for itself what may be reused")
 abstract class WorkerExec : JavaExec() {
     @get:Inject protected abstract val workers: WorkerExecutor
+    @get:Inject protected abstract val storage: FileSystemOperations
+
+    /** Deletes these places, for an action that must not ask the project. A link goes itself, and not what is behind it. */
+    fun clear(vararg places: Any) {
+        storage.delete { it.delete(*places) }
+    }
 
     @TaskAction
     override fun exec() {

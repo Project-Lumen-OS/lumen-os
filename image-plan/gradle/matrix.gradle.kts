@@ -57,7 +57,18 @@ tasks.register<JavaExec>("layerReport") {
 // The models that somebody means with the words of the images, or every one. It always runs: its answer is about files that lie outside of the checkout.
 val imageTrees = extra["imageTrees"] as List<*>
 val matrixNamed = extra["imageNamed"] as Boolean
-val matrixModels: String get() = (extra["imageModels"] as Provider<*>).get().toString()
+val matrixModels = extra["imageModels"] as Provider<*>
+
+/** [result] is made anew. The program gets the checkout, the order of this build, that place, what is in [more] and the models. The action takes nothing out of the script, see images.gradle.kts. */
+fun WorkerExec.readsOrder(result: Provider<Directory>, more: Provider<String>? = null) {
+    val models = matrixModels
+    val (module, order) = projectDir to layout.buildDirectory.file("images/order.tsv").get().asFile
+    doFirst {
+        clear(result)
+        result.get().asFile.parentFile.mkdirs()
+        args(listOfNotNull(module, order, result.get().asFile, more?.get(), models.get()))
+    }
+}
 
 tasks.register<WorkerExec>("matrixStage") {
     group = "lumen"
@@ -70,11 +81,7 @@ tasks.register<WorkerExec>("matrixStage") {
     classpath = matrixRuntime
     mainClass.set("org.lumen.imageplan.matrix.MatrixStageKt")
     maxHeapSize = "2g"
-    doFirst {
-        delete(result)
-        mkdir(result.get().asFile.parentFile)
-        args(projectDir, layout.buildDirectory.file("images/order.tsv").get().asFile, result.get().asFile, providers.gradleProperty("matrixWorkers").getOrElse("4"), matrixModels)
-    }
+    readsOrder(result, providers.gradleProperty("matrixWorkers").orElse("4"))
 }
 
 // For the person who reviews what an image is. He compares the draft and copies the table. No task reads it.
@@ -89,11 +96,7 @@ tasks.register<WorkerExec>("reviewDraft") {
     classpath = matrixRuntime
     mainClass.set("org.lumen.imageplan.matrix.ReviewDraftKt")
     maxHeapSize = "2g"
-    doFirst {
-        delete(result)
-        mkdir(result.get().asFile.parentFile)
-        args(projectDir, layout.buildDirectory.file("images/order.tsv").get().asFile, result.get().asFile, matrixModels)
-    }
+    readsOrder(result)
 }
 
 // For the signing computer, which has the keys and nothing else of a build. What comes back goes into the images with -PsignedFiles.
@@ -108,12 +111,10 @@ tasks.register<WorkerExec>("signOrder") {
     classpath = matrixRuntime
     mainClass.set("org.lumen.imageplan.matrix.SignOrdersKt")
     maxHeapSize = "2g"
-    doFirst {
-        if (!matrixNamed) throw GradleException("BLOCKED: say for which images: -Pmodel=g0111, -Pmodels=g0111,g0063, -Pfamily=x50, -Pbrand=xgimi or -Pall")
-        delete(result)
-        mkdir(result.get().asFile.parentFile)
-        args(projectDir, layout.buildDirectory.file("images/order.tsv").get().asFile, result.get().asFile, matrixModels)
-    }
+    readsOrder(result)
+    val named = matrixNamed
+    // Added last, so it runs first.
+    doFirst { if (!named) throw GradleException("BLOCKED: say for which images: -Pmodel=g0111, -Pmodels=g0111,g0063, -Pfamily=x50, -Pbrand=xgimi or -Pall") }
 }
 
 // The faults that both of them have to name, planted into neutral tables and records.

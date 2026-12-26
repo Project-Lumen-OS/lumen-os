@@ -109,8 +109,11 @@ abstract class PaxErofsPack : DefaultTask() {
     /** For the next task of the same build. The files of an earlier build are never returned. */
     fun published(): PaxErofsPublished {
         check(ended(state)) { "$path did not pack an image in this build" }
-        return checkNotNull(result) { "$path has no result" }
+        return packed()
     }
+
+    /** For the last action of this task itself, which has no state yet. Every run forgets the result of the one before. */
+    internal fun packed() = checkNotNull(result) { "$path has no result" }
 
     /** Of the public type: DefaultTask returns an internal one, and the JAR with JavaExec makes the compiler believe that its failure is never null. */
     private fun ended(state: TaskState) = state.executed && state.failure == null && !state.skipped

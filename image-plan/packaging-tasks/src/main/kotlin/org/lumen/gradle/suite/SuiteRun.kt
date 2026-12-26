@@ -10,13 +10,11 @@ import java.nio.file.Path
 import java.security.DigestInputStream
 import java.security.MessageDigest
 import java.util.HexFormat
-import javax.inject.Inject
 import org.gradle.api.Action
 import org.gradle.api.Task
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.FileSystemLocation
-import org.gradle.api.file.FileSystemOperations
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
@@ -41,8 +39,6 @@ import org.gradle.work.DisableCachingByDefault
  */
 @DisableCachingByDefault(because = "Decided for each build, see demanded")
 abstract class SuiteRun : WorkerExec() {
-    @get:Inject protected abstract val storage: FileSystemOperations
-
     @get:Internal abstract val module: DirectoryProperty
 
     /** Everything below it is made by a build. It is on the class path or in [products], or no input of a suite. */
