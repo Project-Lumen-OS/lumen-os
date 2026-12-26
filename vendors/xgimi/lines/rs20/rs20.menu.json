@@ -13,7 +13,7 @@
   },
   "off": {
     "keystone.angle_h": "the angle dialog of the stock (angle_monitor) shows the vertical angle alone on a projector with a pan-tilt head: support_pantilt_type is 1 in its feature.xml, 2 on the RS 20 Ultra and the Ultra Max",
-    "zoom.memory": {"state": "adapter", "why": "the stock settings keep whole screens (screen_memory, or smart_wall) in an app of their own with the NimbleWall calls: no code for them in Lumen, and the calls of the list of lens positions (NimbleOpticalPos) are not in the tables of this line"}
+    "zoom.memory": {"state": "adapter", "why": "the stock settings keep whole screens (screen_memory, or smart_wall) in the app AgileWall: ten places of the pan-tilt head, numbers 11 to 20, stored with savePantiltLocationInfo, called up with pantiltElectricMove(number, 0) where support_pantilt_type is 2 and by turning the projector by hand (setNimbleWallHandStartEnable) where it is 1, taken away with deletePantiltLocationInfo; the names are the app's own. Read in the same app of the X50 v1.2.54, not in the package of the RS 20, and nothing of Lumen has moved this head yet: before that it takes AgileWall_release838.apk and libxgimi.so of the RS 20 v1.6.55 and a projector to try it on. The list of lens positions (NimbleOpticalPos) is not in the tables of this line"}
   },
   "hints": {"focus.guide": "focus_guide_remote"},
   "sections": {
