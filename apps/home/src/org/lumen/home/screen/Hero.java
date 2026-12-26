@@ -97,7 +97,10 @@ public final class Hero {
         mShelf.setSmall(plan.hero == Looks.SMALL);
         mBackdrop.setStillY(plan.stillY(d.plan.continueRow()));
         mArtFor = "";
-        if (d.plan.calm || !shown()) setArt(HeroArtPreload.NO_ART, -1);
+        if (d.plan.calm || !shown()) {
+            mArtSeq++;                                       // art that is still on its way belongs to the screen before
+            setArt(HeroArtPreload.NO_ART, -1);
+        }
     }
 
     /** It has its place in this layout (not a look without it, not rows of apps that took its room). */

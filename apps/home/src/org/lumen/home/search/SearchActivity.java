@@ -34,10 +34,9 @@ import org.lumen.home.Launch;
 import org.lumen.home.Prefs;
 import org.lumen.home.R;
 import org.lumen.home.Safe;
+import org.lumen.home.data.AppList;
 import org.lumen.home.data.AppSource;
 import org.lumen.home.data.Card;
-import org.lumen.home.data.HomeData;
-import org.lumen.home.data.HomeLoader;
 import org.lumen.home.img.ArtUrl;
 import org.lumen.home.img.ImageLoader;
 import org.lumen.home.ui.FieldView;
@@ -48,6 +47,7 @@ import org.lumen.home.ui.TileView;
 import org.lumen.home.watch.WatchApps;
 import org.lumen.home.watch.WatchLaunch;
 import org.lumen.home.watch.WatchPick;
+import org.lumen.parental.Parental;
 import org.lumen.ui.FocusRing;
 import org.lumen.ui.RingPaint;
 import org.lumen.ui.theme.Theme.Alpha;
@@ -94,13 +94,17 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     private VoiceInput mVoice;
     private long mVoiceDown;
     private boolean mVoiceOk = true;
-    private int mZone = Z_FIELD, mSeq;
+    private int mZone = Z_FIELD;
+    /** Counts what was searched for: only the newest is still asked for and shown. */
+    private volatile int mSeq;
     private String mQuery = "";
     private final ArrayList<RowView> mRows = new ArrayList<>();
     private final ArrayList<List<Runnable>> mActs = new ArrayList<>();
     private final ArrayList<Integer> mItem = new ArrayList<>();
+    /** The apps, read once for each time that the search is on screen: meanwhile one may come or go, or child mode begin. */
     private volatile List<Card> mApps;
-    private List<SearchIn> mSearchIn;
+    private volatile List<SearchIn> mSearchIn;
+    private volatile boolean mShown;
     private final Runnable mRun = () -> runSearch(mField.getText().toString());
 
     @Override
@@ -118,6 +122,20 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         super.onNewIntent(i);
         setIntent(i);
         handle(i);
+    }
+
+    @Override
+    protected void onStart() {
+        super.onStart();
+        mShown = true;
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        mShown = false;
+        mApps = null;
+        mSearchIn = null;
     }
 
     @Override
@@ -139,6 +157,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        mSeq++;
         if (sActive == this) sActive = null;
         if (mVoice != null) mVoice.destroy();
         mRoot.removeCallbacks(mRun);
@@ -390,15 +409,18 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         final String fq = q;
         final Context c = getApplicationContext();
         App.get().io().post(() -> Safe.run("search", () -> {
-            if (mApps == null) {
-                HomeData d = HomeLoader.load(c, App.get());
-                mApps = d.apps;
+            if (seq != mSeq) return;                          // the user has typed on: the lane is for the newest words
+            List<Card> all = mApps;
+            if (all == null) {
+                all = AppList.load(c, App.get()).shown;
+                if (mShown) mApps = all;
             }
-            List<Card> apps = AppMatcher.match(mApps, fq, null, 12);
+            List<Card> apps = AppMatcher.match(all, fq, null, 12);
             List<SearchIn> in = searchIn(c);
             runOnUiThread(() -> {
                 if (seq == mSeq) bindResults(fq, apps, new ArrayList<>(), in, false);
             });
+            if (seq != mSeq) return;
             List<Card> sugg = SuggestProviders.query(c, fq);
             runOnUiThread(() -> {
                 if (seq == mSeq) bindResults(fq, apps, sugg, in, true);
@@ -568,7 +590,8 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
      * without a search intent still gets a tile: it opens, the query stays here.
      */
     private List<SearchIn> searchIn(Context c) {
-        if (mSearchIn != null) return mSearchIn;
+        List<SearchIn> known = mSearchIn;
+        if (known != null) return known;
         PackageManager pm = c.getPackageManager();
         ArrayList<String> others = new ArrayList<>();
         for (ResolveInfo ri : pm.queryIntentActivities(new Intent(Intent.ACTION_SEARCH), 0)) {
@@ -581,6 +604,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         WatchApps table = WatchLaunch.table(c);
         ArrayList<SearchIn> out = new ArrayList<>();
         for (String pkg : WatchPick.searchOrder(table, WatchLaunch.device(c), others)) {
+            if (!Parental.visible(c, pkg)) continue;          // child mode shows it nowhere
             String label = pkg;
             Drawable icon = null;
             try {
@@ -594,7 +618,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
             boolean searches = WatchLaunch.searchIn(c, pkg, "x") != null;
             if (searches || launchable) out.add(new SearchIn(pkg, label, icon, searches));
         }
-        mSearchIn = out;
+        if (mShown) mSearchIn = out;
         return out;
     }
 
@@ -602,7 +626,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
         if (q.isEmpty()) return;
         remember(q);
         Intent i = WatchLaunch.searchIn(this, o.pkg, q);
-        if (i != null) Launch.start(this, i, "search-in " + o.pkg);
+        if (i != null) Launch.app(this, o.pkg, i, "search-in " + o.pkg);
         else Launch.openApp(this, o.pkg);
     }
 

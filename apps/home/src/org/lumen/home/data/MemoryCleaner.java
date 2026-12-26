@@ -6,11 +6,11 @@ import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
 import android.os.SystemClock;
-import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.home.App;
 import org.lumen.home.model.MemoryRules;
+import org.lumen.system.ServingApps;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -85,22 +85,14 @@ public final class MemoryCleaner {
     }
 
     /**
-     * Never closed, whatever Android counts them as (the protected set of the Recents screen's Close all, projector
-     * app mem/ProtectedSet): Home and the other HOME and assistant holders, the keyboards, the screensaver, the
-     * accessibility services, notification listeners, the speech services, and every app with a VPN service (a VPN
-     * such as ByeDPI must never drop because memory was freed).
+     * Never closed, whatever Android counts them as: Home and the other HOME holders, what serves by a setting
+     * (ServingApps, as for Close all in the Recents screen), and every app with a VPN service (a VPN such as ByeDPI
+     * must never drop because memory was freed).
      */
     private static Set<String> keep(Context c) {
         Set<String> k = new HashSet<>();
         k.add(c.getPackageName());
-        addComponents(k, setting(c, Settings.Secure.DEFAULT_INPUT_METHOD));
-        addComponents(k, setting(c, Settings.Secure.ENABLED_INPUT_METHODS));
-        addComponents(k, setting(c, "screensaver_components").replace(',', ':'));
-        addComponents(k, setting(c, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES));
-        addComponents(k, setting(c, "enabled_notification_listeners"));
-        addComponents(k, setting(c, "voice_recognition_service"));
-        addComponents(k, setting(c, "voice_interaction_service"));
-        addComponents(k, setting(c, "assistant"));
+        k.addAll(ServingApps.packages(c));
         // every app that can be HOME (the role holders' list needs MANAGE_ROLE_HOLDERS, which Home does not hold: the
         // role call threw a SecurityException here and no launcher was protected); Home sees every package
         try {
@@ -121,24 +113,5 @@ public final class MemoryCleaner {
             Log.w(App.TAG, "free memory: vpn apps: " + t);
         }
         return k;
-    }
-
-    private static String setting(Context c, String key) {
-        try {
-            String v = Settings.Secure.getString(c.getContentResolver(), key);
-            return v == null ? "" : v;
-        } catch (Throwable t) {
-            return "";
-        }
-    }
-
-    /** Packages of a ':' separated component list (pkg/.Cls:pkg2/.Cls). */
-    private static void addComponents(Set<String> k, String v) {
-        if (v == null) return;
-        for (String part : v.split(":")) {
-            int s = part.indexOf('/');
-            String p = (s > 0 ? part.substring(0, s) : part).trim();
-            if (!p.isEmpty()) k.add(p);
-        }
     }
 }

@@ -17,10 +17,8 @@ import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.home.App;
 import org.lumen.home.Prefs;
 import org.lumen.home.R;
-import org.lumen.home.model.AppOrder;
 import org.lumen.home.model.Dock;
 import org.lumen.home.model.HomeLayout;
-import org.lumen.home.model.AppPick;
 import org.lumen.home.model.ContinueRules;
 import org.lumen.home.model.ContinueText;
 import org.lumen.home.model.RowPlan;
@@ -31,13 +29,10 @@ import org.lumen.home.tvp.ProgramsInitializer;
 import org.lumen.system.ProjectorApp;
 
 import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
 import java.util.HashSet;
+import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 
 /**
  * Builds {@link HomeData} on the screen's data lane (model/Lanes.LOAD): apps, Watch Next, inputs and the cached TMDB
@@ -60,40 +55,15 @@ public final class HomeLoader {
         Prefs p = app.prefs();
         HomeData d = new HomeData();
         Resources res = c.getResources();
-        AppSource.Apps found = AppSource.load(c);
-        List<AppSource.Entry> raw = found.entries;
-        trackPackages(c, p, raw);
+        AppList apps = AppList.load(c, app);
+        trackPackages(c, p, apps.installed);
         st.done("apps");
-        migrateAppKeys(p, found.resolved);
-        Map<String, AppSource.Entry> byPkg = new HashMap<>();
-        Map<String, String> labels = new HashMap<>();
-        ArrayList<AppOrder.App> all = new ArrayList<>();
-        org.lumen.parental.ParentalState lock = org.lumen.parental.Parental.load(c);
-        for (AppSource.Entry a : raw) {
-            String pkg = a.cn.getPackageName();
-            if (!org.lumen.parental.ParentalRules.visible(lock, pkg)) continue;   // child mode: the parent's picks only
-            byPkg.put(pkg, a);
-            all.add(new AppOrder.App(pkg, a.label));
-            labels.put(pkg, a.label);
-        }
         HomeLayout lay = app.layout().get();
-        Set<String> hidden = lay.hidden, unhidden = lay.shown;
-        List<String> first = Arrays.asList(AppSource.PKG_YOUTUBE, AppSource.PKG_KINOPOISK, AppSource.PKG_PLAY);
-        Locale loc = Locale.getDefault();
-        List<String> visible = new ArrayList<>();
-        Map<String, Card> appCards = new HashMap<>();
-        for (AppOrder.App a : AppOrder.order(all, lay.order, hidden, unhidden, AppOrder.DEFAULT_HIDDEN, first, loc)) {
-            Card k = appCard(byPkg.get(a.pkg));
-            d.apps.add(k);
-            visible.add(a.pkg);
-            appCards.put(a.pkg, k);
-        }
-        dock(d, lay, visible, appCards);
-        for (AppOrder.App a : AppOrder.hiddenOnes(all, hidden, unhidden, AppOrder.DEFAULT_HIDDEN, loc)) {
-            d.hidden.add(appCard(byPkg.get(a.pkg)));
-        }
+        d.apps.addAll(apps.shown);
+        d.hidden.addAll(apps.hidden);
+        dock(d, lay, apps.shown);
         // hidden in Customize Home: the list is not even read
-        List<Card> begun = lay.cont ? TvpSource.load(c, labels) : new ArrayList<>();
+        List<Card> begun = lay.cont ? TvpSource.load(c, apps.labels) : new ArrayList<>();
         st.done("tvp");
         TmdbArt tmdb = app.tmdb();
         List<Card> cont = ContinueRules.pick(begun, ContinueRules.MAX);
@@ -138,9 +108,10 @@ public final class HomeLoader {
     }
 
     /** The top level (model/Dock): the app cards and a card per folder that has a visible app. */
-    static void dock(HomeData d, HomeLayout lay, List<String> visible, Map<String, Card> apps) {
-        Set<String> vis = new java.util.HashSet<>(visible);
-        for (String t : Dock.tokens(visible, lay)) {
+    static void dock(HomeData d, HomeLayout lay, List<Card> shown) {
+        Map<String, Card> apps = new LinkedHashMap<>();
+        for (Card k : shown) apps.put(k.pkg, k);
+        for (String t : Dock.tokens(new ArrayList<>(apps.keySet()), lay)) {
             String fid = HomeLayout.folderId(t);
             if (fid == null) {
                 Card k = apps.get(t);
@@ -148,32 +119,12 @@ public final class HomeLoader {
                 continue;
             }
             HomeLayout.Folder f = lay.folder(fid);
-            List<String> in = Dock.members(f, vis);
+            List<String> in = Dock.members(f, apps.keySet());
             Card k = new Card(Card.FOLDER, t, f.name);
             k.members = String.join("\n", in);
             k.color = TvpSource.placeholder(in.get(0));
             d.dock.add(k);
         }
-    }
-
-    static Card appCard(AppSource.Entry a) {
-        Card k = new Card(Card.APP, a.cn.getPackageName(), a.label);
-        k.pkg = a.cn.getPackageName();
-        k.appLabel = a.label;
-        k.system = a.system;
-        k.image = AppSource.imageKey(a);
-        k.intent = a.cn.flattenToString();
-        k.color = TvpSource.placeholder(k.pkg);
-        return k;
-    }
-
-    /** Order and hidden apps stored by component (Home before one app per package) move to packages, once. */
-    private static void migrateAppKeys(Prefs p, List<AppPick.Activity> resolved) {
-        List<String> order = p.list(Prefs.K_FAVORITES);
-        Set<String> hidden = p.set(Prefs.K_HIDDEN_APPS), shown = p.set(K_UNHIDDEN_APPS);
-        if (AppPick.oldKeys(order)) p.putList(Prefs.K_FAVORITES, AppPick.order(order));
-        if (AppPick.oldKeys(hidden)) p.putSet(Prefs.K_HIDDEN_APPS, AppPick.hidden(hidden, resolved));
-        if (AppPick.oldKeys(shown)) p.putSet(K_UNHIDDEN_APPS, AppPick.shown(shown));
     }
 
     public static ContinueText.Words words(Resources r) {

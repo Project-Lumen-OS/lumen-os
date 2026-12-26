@@ -30,14 +30,13 @@ public final class Launch {
                     if (cn == null) return true;
                     Intent i = new Intent(Intent.ACTION_MAIN).setComponent(cn)
                             .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-                    if (org.lumen.parental.Parental.guard(c, cn.getPackageName(), i)) return true;
-                    start(c, i, "app " + cn.getPackageName());
+                    app(c, cn.getPackageName(), i, "app " + cn.getPackageName());
                     return true;
                 }
                 case Card.PROGRAM: {
                     Intent i = IntentGuard.forRow(c, k.intent, k.pkg);
                     if (i == null) i = IntentGuard.appLaunch(c, k.pkg);
-                    if (i != null && !org.lumen.parental.Parental.guard(c, k.pkg, i)) start(c, i, "program pkg=" + k.pkg);
+                    if (i != null) app(c, k.pkg, i, "program pkg=" + k.pkg);
                     return true;
                 }
                 case Card.INPUT: {
@@ -76,7 +75,12 @@ public final class Launch {
 
     public static void openApp(Context c, String pkg) {
         Intent i = IntentGuard.appLaunch(c, pkg);
-        if (i != null && !org.lumen.parental.Parental.guard(c, pkg, i)) start(c, i, "app " + pkg);
+        if (i != null) app(c, pkg, i, "app " + pkg);
+    }
+
+    /** Starts {@code i} of the app {@code pkg}, whatever led to it (a tile, a film, the search): the child lock is asked first and starts it after the password. */
+    public static void app(Context c, String pkg, Intent i, String what) {
+        if (!org.lumen.parental.Parental.guard(c, pkg, i)) start(c, i, what);
     }
 
     /** Android's page of an app. */
@@ -93,6 +97,7 @@ public final class Launch {
         return new Intent(action, Uri.parse("package:" + pkg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 
+    /** Starts something that the child lock has no say in: a screen of Android or of Lumen OS. An app goes through {@link #app}. */
     public static void start(Context c, Intent i, String what) {
         Intent signIn = PlayGate.signInInstead(c, i);
         if (signIn != null) {

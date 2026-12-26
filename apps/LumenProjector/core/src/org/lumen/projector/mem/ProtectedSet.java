@@ -3,7 +3,6 @@ package org.lumen.projector.mem;
 
 import android.app.ActivityManager;
 import android.app.role.RoleManager;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageManager;
@@ -11,9 +10,9 @@ import android.content.pm.ServiceInfo;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
-import android.provider.Settings;
-import android.text.TextUtils;
 import android.util.Log;
+
+import org.lumen.system.ServingApps;
 
 import java.util.HashSet;
 import java.util.List;
@@ -21,8 +20,8 @@ import java.util.Set;
 
 /**
  * Packages that "Close" in Recent apps never force-stops (computed live): Lumen apps
- * (org.lumen.*), the current HOME, the default keyboard, enabled accessibility services, notification
- * listeners, the screensaver, the speech services, the owner of an active VPN (ByeDPI) and any app with a
+ * (org.lumen.*), the current HOME, what serves by a setting (ServingApps: keyboards, accessibility services, notification
+ * listeners, the screensaver, the speech services), the owner of an active VPN (ByeDPI) and any app with a
  * running VpnService, persistent apps, and the Google platform pieces (GMS, GSF, Play Store, Chromecast
  * built-in, Speech Services, TvProvider). For them Close only removes the card.
  */
@@ -51,12 +50,7 @@ final class ProtectedSet {
         } catch (Throwable t) {
             Log.w(TAG, "roles: " + t);
         }
-        addSecure(ctx, s, Settings.Secure.DEFAULT_INPUT_METHOD, ':');
-        addSecure(ctx, s, Settings.Secure.ENABLED_ACCESSIBILITY_SERVICES, ':');
-        addSecure(ctx, s, "enabled_notification_listeners", ':');
-        addSecure(ctx, s, "screensaver_components", ',');
-        addSecure(ctx, s, "voice_recognition_service", ':');
-        addSecure(ctx, s, "voice_interaction_service", ':');
+        s.addAll(ServingApps.packages(ctx));
         addVpn(ctx, s);
         return s;
     }
@@ -68,20 +62,6 @@ final class ProtectedSet {
             return (ai.flags & ApplicationInfo.FLAG_PERSISTENT) != 0;
         } catch (Throwable t) {
             return false;
-        }
-    }
-
-    private static void addSecure(Context ctx, Set<String> s, String key, char sep) {
-        try {
-            String v = Settings.Secure.getString(ctx.getContentResolver(), key);
-            if (TextUtils.isEmpty(v)) return;
-            for (String part : TextUtils.split(v, sep == ':' ? ":" : ",")) {
-                ComponentName cn = ComponentName.unflattenFromString(part.trim());
-                if (cn != null) s.add(cn.getPackageName());
-                else if (!part.trim().isEmpty() && !part.contains("/")) s.add(part.trim());
-            }
-        } catch (Throwable t) {
-            Log.w(TAG, key + ": " + t);
         }
     }
 
