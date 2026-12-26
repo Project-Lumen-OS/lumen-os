@@ -63,9 +63,6 @@ public final class Family {
     /** power.StandbyActivity: the hold never lasts longer, also with the waking key held down. */
     public static final long WAKE_HOLD_MAX_MS = 1500;
 
-    /** dream.DreamSettings: the stock default is Never (def_screen_off_timeout 2147483647), applied once. */
-    public static final boolean DREAM_DEFAULT_NEVER = true;
-
     /** ManualFocusWindow: none on the HB (its stock wheel path is not read yet). */
     public static final boolean FOCUS_WHEEL = false;
 

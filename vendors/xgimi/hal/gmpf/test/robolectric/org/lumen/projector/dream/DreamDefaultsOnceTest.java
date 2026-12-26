@@ -11,17 +11,17 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
-import org.lumen.projector.Family;
 import org.lumen.testkit.AppProcess;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
-/** The time until the screensaver over the starts of a projector: what Android has, the Never of the stock where that is proven, and the choice of the user before both. */
+/** The time until the screensaver over the starts of a new projector: five minutes on every model, the HB too, and the choice of the user before that. */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, instrumentedPackages = AppProcess.OWN_CLASSES)
 public final class DreamDefaultsOnceTest {
-    /** Android TV's own, which Lumen keeps. */
+    private static final long FIVE = 5 * 60_000L;
+    /** What Android stores by itself. */
     private static final long FIFTEEN = 15 * 60_000L;
     private static final AppProcess PROCESS = new AppProcess(Screensaver.class, IdleOwner.class, DreamSettings.class);
 
@@ -44,14 +44,13 @@ public final class DreamDefaultsOnceTest {
 
     @Test public void aProjectorThatNobodyHasTouched() {
         choose(FIFTEEN);
-        long own = Family.DREAM_DEFAULT_NEVER ? Integer.MAX_VALUE : FIFTEEN;
-        assertThat(afterAStart()).isEqualTo(own);
-        assertWithMessage("the second start").that(afterAStart()).isEqualTo(own);
+        assertThat(afterAStart()).isEqualTo(FIVE);
+        assertWithMessage("the second start").that(afterAStart()).isEqualTo(FIVE);
     }
 
     @Test public void theChoiceOfTheUserStays() {
-        choose(5 * 60_000L);
-        assertThat(afterAStart()).isEqualTo(5 * 60_000L);
+        choose(FIVE);
+        assertThat(afterAStart()).isEqualTo(FIVE);
         choose(FIFTEEN);
         assertWithMessage("fifteen minutes, chosen after the first start").that(afterAStart()).isEqualTo(FIFTEEN);
         choose(Integer.MAX_VALUE);

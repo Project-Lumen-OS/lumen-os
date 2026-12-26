@@ -42,7 +42,8 @@
 //                    ui/PagedPanelTest: a page that is drawn anew in the middle of its own change
 //                    home/FailedStartTest: apps that crash before their first window
 //                    AkPatternTest: which board the camera sees; CornerViewTest, ZoomStageTest, ShiftRangeViewTest: their pictures and words in every language
-//                    dream/ScreensaverTest, ScreensaverRowsTest: a night with a screensaver on any projector and its rows
+//                    dream/ScreensaverTest, ScreensaverRowsTest: a night with a screensaver on any projector and its rows; IdleTimeTest: the
+//                    time until it after an update, and whose choice it was
 //                    StatsJobTest: the statistics go once a day where the updater sends them too
 //                    RecentsActivityTest: the long press of Home; HomeRowsTest: the home screen and the recent apps in the menu; CastOffTest:
 //                    Google's Cast receiver

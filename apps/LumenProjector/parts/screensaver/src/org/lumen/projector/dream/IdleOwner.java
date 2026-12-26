@@ -85,6 +85,7 @@ public final class IdleOwner {
             enforce("install", false);
             Ui.main().post(IdleOwner::checkAlreadyDreaming);    // after the prefs (sTurnOffMs)
         });
+        Screensaver.worker().post(() -> IdleTime.decide(sApp, prefs(), IdleTime::settings));
         try {
             ContentObserver obs = new ContentObserver(Screensaver.worker()) {
                 @Override public void onChange(boolean selfChange) {

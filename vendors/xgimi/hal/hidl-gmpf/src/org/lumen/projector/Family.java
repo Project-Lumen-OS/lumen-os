@@ -54,9 +54,6 @@ public final class Family {
     /** power.StandbyActivity: the hold never lasts longer, also with the waking key held down. */
     public static final long WAKE_HOLD_MAX_MS = 0;
 
-    /** dream.DreamSettings: the stock default of "Start after" is Never (the untouched Lumen default becomes it once). */
-    public static final boolean DREAM_DEFAULT_NEVER = false;
-
     /** ManualFocusWindow: the Z9X stock systemui FocusAdjust.java:586-603: a mouse wheel moves the lens for 200 ms per notch. */
     public static final boolean FOCUS_WHEEL = true;
 

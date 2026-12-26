@@ -106,6 +106,15 @@ ru = "Заставка теперь включается сама, убавля�
 short = ["Screensaver with its own light and a clock.", "Заставка со своей яркостью и часами."]
 
 [[note]]
+id = "screensaver-time"
+day = "2026-12-26"
+for = "all -hb"
+from = "screensaver-time-1226.md"
+en = "The screensaver starts after 5 minutes. A time that you have chosen yourself stays. The row is Start after in All settings, General, Screensaver."
+ru = "Заставка включается через 5 минут. Если вы сами выбирали время, оно останется. Строка «Запускать через» в разделе «Все настройки», «Общие», «Заставка»."
+short = ["Screensaver after 5 minutes.", "Заставка через 5 минут."]
+
+[[note]]
 id = "background-work"
 day = "2026-12-26"
 for = "all"
