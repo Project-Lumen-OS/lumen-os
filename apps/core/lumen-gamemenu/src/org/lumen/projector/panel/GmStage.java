@@ -11,7 +11,7 @@ import android.widget.FrameLayout;
  * in this process) the content is GmView alone, as before.
  */
 final class GmStage extends FrameLayout {
-    /** The picture slot of the status card in design units of the 1920 wide canvas (GmView.drawStatus). */
+    /** The picture slot of the status card in design units of the 1920 wide canvas (GmStatusCard). */
     static final float SLOT_L = 50, SLOT_T = 54, SLOT_W = 250, SLOT_H = 150;
 
     final GmView view;
