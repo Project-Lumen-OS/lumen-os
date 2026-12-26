@@ -61,7 +61,7 @@ val app = lumen.projector.map { it.resolve("src") }.filter { it.isDirectory }
 
 lumen.classes("main", app + plain,
     *listOf("CornerSession", "GeometryLimit", "GeometryOwner", "HeldMotor", "LensSpot", "LevelAngles", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
-    "org/lumen/projector/home/TileAction.java", "org/lumen/projector/panel/ZoomDial.java", "org/lumen/projector/ui/LayerSet.java", "org/lumen/projector/display/StereoRun.java",
+    "org/lumen/projector/home/TileAction.java", "org/lumen/projector/panel/ZoomDial.java", "org/lumen/projector/ui/LayerSet.java", "org/lumen/projector/display/StereoRun.java", "org/lumen/xgimi/serial/SerialId.java",
     *listOf("AfAfter", "AfTips", "ak/AkBoards", "ak/AkPatternSpec", "ak/AkRun", "ak/AkSteps", "cec/EarcRules", "power/StrPrepare",
         "video/VideoFormatRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
 

@@ -57,6 +57,21 @@ public final class GeometryLimitTest {
         }
     }
 
+    /** A projector that says nothing of its inputs and of 3D: a game at top speed holds the picture, and nothing else does. */
+    @Test public void aVendorWithoutAWordForTheRest() {
+        class Plain implements GeometryLimit.Vendor {
+            @Override public Integer speed() { return speed; }
+
+            @Override public Boolean game(int at) { return true; }
+
+            @Override public Integer picture() { return null; }
+        }
+        speed = GameState.TOP;
+        assertThat(GeometryLimit.now(new Plain())).isEqualTo(GeometryLimit.TOP_SPEED);
+        speed = GameState.BASIC;
+        assertThat(GeometryLimit.now(new Plain())).isEqualTo(GeometryLimit.NONE);
+    }
+
     @Test public void aGameAtAnotherSpeedHoldsNothing() {
         game = true;
         picture = GeometryLimit.PICTURE_GAME;
