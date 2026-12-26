@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.menu;
+
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.function.Consumer;
+
+/**
+ * Reads and writes the picture values of the input on screen, one call after the other, with the setters of the adapter: the vendor
+ * keeps a value only for what it shows. What is copied, and to whom, is decided by {@link InputCopy}. Main thread, as the adapter's answers.
+ */
+final class PicturePass {
+    /** Stands before every answer of the device: a pass that has ended hears nothing more, and one that breaks ends. */
+    interface Guard { <T> Consumer<T> of(Consumer<T> answer); }
+
+    private final ProjectorFeatures dev;
+    private final MenuProfile profile;
+    private final Guard guard;
+
+    PicturePass(ProjectorFeatures dev, MenuProfile profile, Guard guard) {
+        this.dev = dev;
+        this.profile = profile;
+        this.guard = guard;
+    }
+
+    /** The picture page as it is now: every copied value it shows, the levels read one by one. */
+    void capture(MenuState st, Consumer<Map<String, String>> cb) {
+        Map<String, String> out = singles(st);
+        sweep(st, 0, out, cb);
+    }
+
+    Map<String, String> singles(MenuState st) {
+        Map<String, String> out = new LinkedHashMap<>();
+        for (FeatureId f : VALUES) if (inProfile(f) && shown(st, f)) out.put(f.id, st.get(f).trim());
+        return out;
+    }
+
+    private void sweep(MenuState st, int group, Map<String, String> out, Consumer<Map<String, String>> cb) {
+        if (group >= LEVELS.length) { cb.accept(out); return; }
+        FeatureId[] g = LEVELS[group];
+        FeatureId choice = g[0];
+        List<String> levels = profile.options(choice);
+        if (!inProfile(choice) || !shown(st, choice) || levels.isEmpty()) { sweep(st, group + 1, out, cb); return; }
+        String home = st.get(choice);
+        step(levels, 0, choice, (level, after) -> {
+            for (int i = 1; i < g.length; i++) {
+                if (inProfile(g[i]) && shown(after, g[i])) out.put(g[i].id + "@" + level, after.get(g[i]).trim());
+            }
+        }, () -> dev.set(choice, home, guard.of(r -> sweep(st, group + 1, out, cb))));
+    }
+
+    private interface AtLevel { void at(String level, MenuState after); }
+
+    /** Each level of {@code levels} chosen in turn, {@code at} with its read-back, then {@code end}. */
+    private void step(List<String> levels, int i, FeatureId choice, AtLevel at, Runnable end) {
+        if (i >= levels.size()) { end.run(); return; }
+        String level = levels.get(i);
+        dev.set(choice, level, guard.of(r -> {
+            if (r != null && r.kind == ResultKind.DONE && r.after != null && level.equals(r.after.get(choice))) {
+                at.at(level, r.after);
+            }
+            step(levels, i + 1, choice, at, end);
+        }));
+    }
+
+    /**
+     * Writes {@code want} where it differs from {@code cur} (the values of the input now) with the adapter's own setter, in
+     * the order of {@link #VALUES}, then the levels; a row stock refuses or asks about now is left as it is.
+     * {@code done} gets the number of values the device took.
+     */
+    void write(MenuState st, Map<String, String> cur, Map<String, String> want, Consumer<Integer> done) {
+        List<String[]> singles = new ArrayList<>();
+        for (FeatureId f : VALUES) {
+            String v = want.get(f.id);
+            if (v != null && !v.equals(cur.get(f.id))) singles.add(new String[]{f.id, v});
+        }
+        int[] n = {0};
+        writeSingles(st, singles, 0, n, () -> writeLevels(st, cur, want, 0, n, () -> again(want, n, done)));
+    }
+
+    /**
+     * One more pass over the single values a vendor link moved after they were written (the colour temperature puts
+     * its white balance back, the tone mapping its AI contrast): each is written once more, then left as stock has it.
+     */
+    private void again(Map<String, String> want, int[] n, Consumer<Integer> done) {
+        dev.read(guard.of(st -> {
+            List<String[]> todo = new ArrayList<>();
+            for (FeatureId f : VALUES) {
+                String v = want.get(f.id);
+                if (v != null && st != null && shown(st, f) && !v.equals(st.get(f).trim())) todo.add(new String[]{f.id, v});
+            }
+            if (todo.isEmpty() || st == null) { done.accept(n[0]); return; }
+            writeSingles(st, todo, 0, new int[1], () -> done.accept(n[0]));
+        }));
+    }
+
+    private void writeSingles(MenuState st, List<String[]> todo, int i, int[] n, Runnable end) {
+        if (i >= todo.size()) { end.run(); return; }
+        FeatureId f = FeatureId.of(todo.get(i)[0]);
+        String v = todo.get(i)[1];
+        if (!allowed(f, v, st)) { writeSingles(st, todo, i + 1, n, end); return; }
+        dev.set(f, v, guard.of(r -> {
+            if (r != null && r.kind == ResultKind.DONE) n[0]++;
+            writeSingles(st, todo, i + 1, n, end);
+        }));
+    }
+
+    private void writeLevels(MenuState st, Map<String, String> cur, Map<String, String> want, int group, int[] n,
+                             Runnable end) {
+        if (group >= LEVELS.length) { end.run(); return; }
+        FeatureId[] g = LEVELS[group];
+        FeatureId choice = g[0];
+        List<String> levels = new ArrayList<>();
+        for (String level : profile.options(choice)) {
+            for (int i = 1; i < g.length; i++) {
+                String k = g[i].id + "@" + level, v = want.get(k);
+                if (v != null && !v.equals(cur.get(k))) { levels.add(level); break; }
+            }
+        }
+        String home = st.get(choice);
+        if (levels.isEmpty() || home == null || !inProfile(choice)) { writeLevels(st, cur, want, group + 1, n, end); return; }
+        writeLevel(g, levels, 0, cur, want, n, () -> dev.set(choice, home, guard.of(r -> writeLevels(st, cur, want, group + 1, n, end))));
+    }
+
+    private void writeLevel(FeatureId[] g, List<String> levels, int i, Map<String, String> cur, Map<String, String> want,
+                            int[] n, Runnable end) {
+        if (i >= levels.size()) { end.run(); return; }
+        String level = levels.get(i);
+        dev.set(g[0], level, guard.of(r -> {
+            if (r == null || r.kind != ResultKind.DONE || r.after == null || !level.equals(r.after.get(g[0]))) {
+                writeLevel(g, levels, i + 1, cur, want, n, end);    // the level did not come up: left as it is
+                return;
+            }
+            List<String[]> todo = new ArrayList<>();
+            for (int s = 1; s < g.length; s++) {
+                String k = g[s].id + "@" + level, v = want.get(k);
+                if (v != null && !v.equals(cur.get(k))) todo.add(new String[]{g[s].id, v});
+            }
+            writeSingles(r.after, todo, 0, n, () -> writeLevel(g, levels, i + 1, cur, want, n, end));
+        }));
+    }
+
+    /** Stock allows this write now without a question (the adapter's own rules, as for a press). */
+    private boolean allowed(FeatureId f, String v, MenuState st) {
+        try {
+            return dev.blocked(f, v, st) == null && dev.confirm(f, v, st) == null;
+        } catch (RuntimeException e) {
+            return false;
+        }
+    }
+
+    /** The stock note while the picture page is closed (AI and Performance modes, a running game), else null. */
+    ProjectorFeatures.Note lockOf(MenuState st) {
+        FeatureId probe = null;
+        for (FeatureId f : VALUES) if (inProfile(f) && st.get(f) != null) { probe = f; break; }
+        if (probe == null) return null;
+        ProjectorFeatures.Note n = dev.locked(probe, st);
+        return n != null ? n : dev.blocked(probe, null, st);
+    }
+
+    boolean inProfile(FeatureId f) {
+        if (f.parent == FeatureId.PICTURE_PQ) return profile.has(FeatureId.PICTURE_PQ) && profile.items(FeatureId.PICTURE_PQ).contains(f.item);
+        return profile.has(f);
+    }
+
+    static boolean shown(MenuState st, FeatureId f) {
+        return st != null && st.get(f) != null && !st.hidden(f) && !st.disabled(f);
+    }
+}

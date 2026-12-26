@@ -3,6 +3,7 @@ package org.lumen.menu;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -171,6 +172,46 @@ final class InputCopyTest {
         assertWithMessage("switch off: input 2 keeps its own value").that(d.here().get(FeatureId.PQ_BRIGHTNESS.id)).isEqualTo("50");
     }
 
+    /** An error in the middle of an action: whoever asked hears of it, and the next action does not wait for an end that never comes. */
+    @Test void anActionThatBreaksEnds() {
+        boolean[] breaks = {true};
+        d = new Fake() {
+            @Override public void set(FeatureId f, String value, Consumer<Result> cb) {
+                if (breaks[0]) throw new IllegalStateException("the vendor's answer does not fit");
+                super.set(f, value, cb);
+            }
+        };
+        c = new InputCopy(d, p, m);
+        assertThrows(IllegalStateException.class, () -> c.copy(x -> last = x));
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.FAILED);
+        assertThat(m.text).isEmpty();
+        breaks[0] = false;
+        c.copy(x -> last = x);
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.DONE);
+        assertThat(c.canUndo(d.state())).isTrue();
+    }
+
+    /** The vendor sends its events in heaps: however many come while it is asked, one more look answers them all. */
+    @Test void manyEventsAreOneLook() {
+        Slow slow = new Slow();
+        InputCopy copies = new InputCopy(slow, p, m);
+        copies.copy(x -> last = x);
+        slow.drain();
+        assertThat(last.outcome).isEqualTo(InputCopy.Outcome.DONE);
+        slow.input = 2;
+        slow.of(1, "movie", HdrFormat.SDR);
+        slow.of(2, "movie", HdrFormat.SDR).put(FeatureId.PQ_BRIGHTNESS.id, "33");
+        int before = slow.inputReads;
+        List<InputCopy.Done> told = new ArrayList<>();
+        for (int i = 0; i < 50; i++) copies.check(told::add);
+        slow.drain();
+        assertThat(slow.inputReads - before).isEqualTo(2);
+        assertThat(told).hasSize(50);
+        assertThat(told.get(0).outcome).isEqualTo(InputCopy.Outcome.DONE);
+        assertThat(told.get(49).outcome).isEqualTo(InputCopy.Outcome.NONE);
+        assertThat(slow.here().get(FeatureId.PQ_BRIGHTNESS.id)).isEqualTo("50");
+    }
+
     @Test void aCopyReachesTheOtherInputOnce() {
         // copy from HDMI 1, movie, SDR
         Map<String, String> one = d.of(1, "movie", HdrFormat.SDR);
@@ -193,7 +234,7 @@ final class InputCopyTest {
         assertWithMessage("copy: nothing else written on the input it came from")
                 .that(d.writes.stream().allMatch(w -> w.startsWith("1 picture.wb11.level=") || w.startsWith("1 picture.cc.color="))).isTrue();
         assertWithMessage("copy: Undo is offered").that(c.canUndo(d.state()) && c.active() && !c.same()).isTrue();
-        assertWithMessage("copy: stored").that(m.text.startsWith(InputCopy.VERSION)).isTrue();
+        assertWithMessage("copy: stored").that(m.text.startsWith(CopiedPictures.VERSION)).isTrue();
         d.writes.clear();
         d.input = 2;
         c.check(x -> last = x);
