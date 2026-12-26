@@ -93,7 +93,7 @@ The form has these fields:
 
 A job depends only on the commit, the plan and the artifacts before it. So **Re-run failed jobs** makes just what failed, for as long as GitHub keeps the artifacts (14 days). For another commit use `repeat`.
 
-For a beta or a stable `plan` also asks GitHub which versions of each model are out ([known.py](../tools/release/known.py)). The version of an image has to be the next one, and its code above all of them. A version that was withdrawn keeps its number.
+For a beta or a stable `plan` also asks GitHub whether `check` of this commit ended well on `main`, and which versions of each model are out ([known.py](../tools/release/known.py)). The version of an image has to be the next one, and its code above all of them. A version that was withdrawn keeps its number.
 
 ## Signatures
 

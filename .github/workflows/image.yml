@@ -187,6 +187,15 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: ./image-plan/ci/known.sh
+      # The run of check for a pull request may take answers that are kept. That of main takes none, see docs/CI.md.
+      - name: Only a commit that main has asked everything
+        if: fromJSON(env.LUMEN_IMAGE_FORM).kind != 'check'
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ job.workflow_repository }}
+          COMMIT: ${{ steps.revision.outputs.revision }}
+        run: ./image-plan/ci/checked.sh
       - name: Ask the tables of every model
         shell: bash
         run: ./image-plan/ci/step.sh :image-plan:matrixCheck

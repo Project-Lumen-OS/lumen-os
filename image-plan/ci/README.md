@@ -9,6 +9,7 @@ The Kotlin behind the workflows: the plan of a run, what one job hands to the ne
 | `bases.sh` | brings the Android base of an image from the private repository into the store of a runner |
 | `lumen.sh` | starts a form of the private repository, waits and shows its report. The only script that sees a secret |
 | `known.sh` | which versions of each model are out |
+| `checked.sh` | whether `check` of this commit ended well on `main`, for a beta or a stable |
 | `signed.sh` | the signed files of the image of a beta or a stable, or the question for them |
 | `made.sh`, `approval.sh`, `before.sh` | what GitHub says about the run that made the images, about an approval, and about the stages before |
 | `release.sh` | the programs of a stage, behind the task `imageStage` |

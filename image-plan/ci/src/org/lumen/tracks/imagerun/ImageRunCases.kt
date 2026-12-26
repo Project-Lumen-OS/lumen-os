@@ -1077,6 +1077,7 @@ private fun fakeCurl(root: Path): Path {
           */actions/runs/7) answer run ;;
           */compare/*...main*) answer main ;;
           */workflows/stage.yml/runs*) answer stages ;;
+          */workflows/check.yml/runs*) answer checks ;;
           */dispatches) if [[ -e ${'$'}FAKE/refuse ]]; then echo '{"message":"Bad credentials"}'; exit 22; fi; echo '{"workflow_run_id":42,"run_url":"x","html_url":"y"}' ;;
           */runs/42) if [[ -e ${'$'}FAKE/once ]]; then printf '{"status":"completed","conclusion":"%s"}' "${'$'}(cat "${'$'}FAKE/end")"; else touch "${'$'}FAKE/once"; echo '{"status":"in_progress","conclusion":null}'; fi ;;
           */runs/42/artifacts*) echo '{"artifacts":[{"id":5}]}' ;;
@@ -1145,6 +1146,13 @@ private fun scripts() {
         check("the stage take was not done for these images" in output(if (other == null) stages() else stages(other), "release")) { "$other" }
     check("by the rules of ${REVISION.reversed()}" in output(done, "release", REVISION.reversed()))
     check("no such stage" in output(done, "everything"))
+    // A beta or a stable is made of a commit that main has asked everything. A run of a pull request is no such run, whatever it says about the same commit.
+    val checked = mapOf("id" to 11, "head_sha" to REVISION, "event" to "push", "head_branch" to "main", "path" to ".github/workflows/check.yml", "status" to "completed", "conclusion" to "success", "head_repository" to mapOf("full_name" to ImageCaller.PUBLIC))
+    fun asked(vararg runs: Map<String, Any>) = ask(mapOf("checks" to json(mapOf("workflow_runs" to runs.toList()))), mapOf("REPOSITORY" to ImageCaller.PUBLIC, "COMMIT" to REVISION), "checked.sh")
+    asked(checked + ("conclusion" to "failure"), checked).let { (exit, text, here) -> check(exit == 0 && "in run 11" in text && "head_sha=$REVISION" in Files.readString(here.resolve("asked"))) { text } }
+    for (other in listOf(null, checked + ("conclusion" to "failure"), checked + ("status" to "in_progress"), checked + ("event" to "pull_request"), checked + ("head_branch" to "other"), checked + ("head_sha" to REVISION.reversed()),
+        checked + ("path" to ".github/workflows/other.yml"), checked + ("head_repository" to mapOf("full_name" to "a/b"))))
+        (if (other == null) asked() else asked(other)).let { (exit, text, _) -> check(exit == 1 && "check has not ended well" in text) { "$other: $exit $text" } }
     // A stage of a release takes nothing that another job has written, whatever the computer offers. Every other job does.
     val gradle = Files.createDirectories(root.resolve("gradle/bin")).resolve("gradle").also { Files.writeString(it, "#!/usr/bin/bash\nenv; echo \"CALL $*\"\n"); it.toFile().setExecutable(true) }
     val offers = mapOf("LUMEN_SEED" to "$root", "LUMEN_SHARED_CACHE" to "/shared", "LUMEN_SHARED_CACHE_PUSH" to "yes", "LUMEN_BUILD_CACHE" to "/kept", "LUMEN_GRADLE_USER_HOME" to "${root.resolve("home")}")
