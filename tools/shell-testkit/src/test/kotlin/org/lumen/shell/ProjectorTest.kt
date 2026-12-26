@@ -47,6 +47,15 @@ class ProjectorTest {
         assertThat(runs.ended()).isEqualTo(7)
     }
 
+    /** Such a script once wrote 10 GB, long after its test. */
+    @Test fun aScriptWhoseTestIsGoneEndsByItself() {
+        val runs = unit.start(script("while :; do n=\$(getprop n); (sleep 1); echo on; done"))
+        unit.door.close()
+        unit.pass(1.0)
+        assertThat(runs.ended()).isEqualTo(128 + 9)
+        assertThat(runs.said.lines().count { it == "on" }).isAtMost(1)
+    }
+
     @Test fun initDoesWhatTheFileSays() {
         val rc = Rc("""
             # a comment

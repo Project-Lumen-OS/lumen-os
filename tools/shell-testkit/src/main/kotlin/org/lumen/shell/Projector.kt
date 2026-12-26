@@ -77,7 +77,7 @@ class Projector(shell: String = "sh") : AutoCloseable {
     private val sleepers = mutableListOf<Sleeper>()
     private val events = mutableListOf<Pair<Double, () -> Unit>>()
     private var held = false
-    private val door = ServerSocket(0, 256, InetAddress.getLoopbackAddress())
+    internal val door = ServerSocket(0, 256, InetAddress.getLoopbackAddress())
     private val started = ConcurrentLinkedQueue<Running>()
 
     init {
@@ -212,7 +212,7 @@ class Projector(shell: String = "sh") : AutoCloseable {
     inner class Running internal constructor(script: Path, args: List<String>, with: Map<String, String>) {
         private val out = Files.createTempFile(beside, "out", "")
         internal val process: Process = ProcessBuilder(listOf("setsid", "${real(shell)}", "$script") + args).redirectErrorStream(true).redirectOutput(out.toFile()).redirectInput(java.io.File("/dev/null"))
-            .apply { environment().run { clear(); put("PATH", "$programs:$HOST"); put("LANG", "C.UTF-8"); put("HOME", "$beside"); put("TMPDIR", "$beside"); putAll(with) } }.start()
+            .apply { environment().run { clear(); put("PATH", "$programs:$HOST"); put("LANG", "C.UTF-8"); put("HOME", "$beside"); put("TMPDIR", "$beside"); put("OF_A_TEST", "$top"); putAll(with) } }.start()
         val pid: Long get() = process.pid()
         val goesOn: Boolean get() = process.isAlive
         val said: String get() = out.readText()
@@ -265,10 +265,14 @@ class Projector(shell: String = "sh") : AutoCloseable {
         private const val LONG = 4096
         private val FIELDS = mapOf("%Y" to "yyyy", "%m" to "MM", "%d" to "dd", "%H" to "HH", "%M" to "mm", "%S" to "ss", "%z" to "xx")
 
-        /** Tells the test who is called with what, says what the test answers and ends as it wants. Commands of bash alone: a script calls some hundred of them. */
+        /**
+         * Tells the test who is called with what, says what the test answers and ends as it wants. Commands of bash alone: a script calls some hundred of them.
+         * When the test is gone, killed before it could end its scripts, no sleep of a script that goes on for ever takes any time any more: it would spin, and write until the disk is full. So its next
+         * call ends it with all that it has started, its group. A stand-in that a test calls by itself is in the group of the test and ends nothing.
+         */
         private val STAND_IN = """
             |#!/bin/bash
-            |exec 3<>/dev/tcp/127.0.0.1/PORT || exit 98
+            |exec 3<>/dev/tcp/127.0.0.1/PORT || { [ -z "${'$'}OF_A_TEST" ] || kill -KILL 0; exit 98; }
             |printf '%s\0' "${'$'}CLASSPATH" "${'$'}{0##*/}" ${'$'}# "${'$'}@" >&3
             |IFS= read -r -d '' code <&3; IFS= read -r -d '' out <&3; IFS= read -r -d '' err <&3; IFS= read -r -d '' file <&3
             |printf %s "${'$'}err" >&2
