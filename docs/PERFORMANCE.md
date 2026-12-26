@@ -78,5 +78,6 @@ while nobody does anything, or Home loses frames, and with the smaller one not. 
 | the rest | 24 | 26 |
 
 The packer decides about more than any file: in clusters of 64 KiB an image is an eighth smaller than in those of 4 KiB (841 to 739 MB for a Z9X, 620 to 549 MB for an RS30). Linux reads them from 5.13 on, and every kernel that we have an EROFS image for is a 5.15. The stock
-systems use 4 KiB, so nobody has seen the other size on these projectors yet. The RS30 Pro Flagship is packed so (`cluster` in its `model.toml`), because it only starts as Lumen OS Live. Compare its `start`, `memory` and `frames` with the image before, and if nothing is worse,
-the line goes into `vendors/xgimi` for all.
+systems use 4 KiB, so nobody has seen the other size on these projectors yet. What is known: the kernel of the RS30 Pro Flagship, started in an emulator, read all files and links of its image as they were packed, and with one processor that took it 9 s instead of 13.
+
+That model alone is packed so (`cluster` in its `model.toml`), because it only starts as Lumen OS Live, which leaves nothing behind. Compare its `start`, `memory` and `frames` with the image before. If nothing is worse, the line goes into `vendors/xgimi` for all.
