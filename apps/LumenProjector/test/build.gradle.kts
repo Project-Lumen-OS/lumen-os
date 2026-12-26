@@ -35,6 +35,7 @@
 //                    ProjectorRemoteHostTest: what of the remote module may lie over the picture, and who hears of a remote
 //                    ModuleMenuRowsTest: the rows of a Store module in a menu that is built again
 //                    HudSwitchTest: the switch of the module Picture HUD, from its row to the line over the picture
+//                    MotorThreadTest: the motor of a held key on a clock that the test moves: every way it stops, and when a lost stop is given up;
 //                    OwedStoreTest: the closes owed to the vendor on disk, also those of an older version
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
@@ -56,7 +57,7 @@ val plain = modules.map { it.resolve("src") }.filter { it.isDirectory }
 val app = lumen.projector.map { it.resolve("src") }.filter { it.isDirectory }
 
 lumen.classes("main", app + plain,
-    *listOf("CornerSession", "GeometryOwner", "HeldMotor", "LensSpot", "LevelAngles", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
+    *listOf("CornerSession", "GeometryLimit", "GeometryOwner", "HeldMotor", "LensSpot", "LevelAngles", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
     "org/lumen/projector/home/TileAction.java", "org/lumen/projector/panel/ZoomDial.java", "org/lumen/projector/ui/LayerSet.java", "org/lumen/projector/display/StereoRun.java",
     *listOf("AfAfter", "AfTips", "ak/AkBoards", "ak/AkPatternSpec", "ak/AkRun", "ak/AkSteps", "cec/EarcRules", "power/StrPrepare",
         "video/VideoFormatRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
@@ -96,7 +97,7 @@ tasks.named<Test>("test") {
 // the cards and the power key reach the menu, and the menu reaches into most of the shared modules. The adapter of the MT9681 stands behind Family here
 val adapters = listOf("mt9681-aidl", "gmpf-base", "gmpf", "hidl", "hidl-gmpf", "play6-hidl").map { lumen.root.resolve("vendors/xgimi/hal/$it") }
 lumen.androidClasses(plain + app + adapters.map { it.resolve("src") } + adapters[0].resolve("test/parts"),
-    *listOf("App", "BootReceiver", "KeyReceiver", "dream/ClockDream", "eye/EyeKeys", "geometry/OwedStore", "home/HomeScreens", "home/PanelRequestReceiver", "panel/CornerPanel", "panel/GameMenuIo", "panel/PlacementRows",
+    *listOf("App", "BootReceiver", "KeyReceiver", "dream/ClockDream", "eye/EyeKeys", "geometry/MotorThread", "geometry/OwedStore", "home/HomeScreens", "home/PanelRequestReceiver", "panel/CornerPanel", "panel/GameMenuIo", "panel/PlacementRows",
         "panel/ZoomPanel", "power/LevelLoan", "power/OtaStateReceiver", "power/PowerKey", "power/SleepRule", "sys/AndroidBoot", "sys/CastOff", "video/VideoCards", "video/VideoFormat")
         .map { "org/lumen/projector/$it.java" }.toTypedArray(),
     "org/lumen/aipq/StyleTable.java", "org/lumen/core/android/ModuleMenu.java", "org/lumen/stats/StatsJob.java")

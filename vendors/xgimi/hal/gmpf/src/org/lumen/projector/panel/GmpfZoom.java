@@ -109,7 +109,9 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
         Object run = new Object();
         if (!GeometryOwner.take(GeometryOwner.Tool.STEPS, run)) return Result.refused(LensPositions.SCREEN_OPEN, null);
         try {
-            return new ZoomSteps(new GmpfZoom(app).vendor(), LensPulse.THREAD, line -> Log.i(TAG, line)).run(LensSteps.ZOOM, dir, steps);
+            ZoomSteps zoom = new ZoomSteps(new GmpfZoom(app).vendor(), LensPulse.THREAD, line -> Log.i(TAG, line));
+            Result r = zoom.run(LensSteps.ZOOM, dir, steps);
+            return zoom.rule() == 0 ? r : Result.refused(app.getResources().getResourceEntryName(zoom.rule()), null);
         } finally {
             GeometryOwner.closed(run);
         }
@@ -128,7 +130,7 @@ public final class GmpfZoom implements ZoomIo, ShiftIo {
 
     // ------------------------------------------------------------------ the session
 
-    @Override public int refusal() { return Family.zoomRefusal(g, g2, TAG); }
+    @Override public int refusal() { return KeystoneRule.refusal(g, g2); }
 
     @Override public boolean open(String who) throws Exception {
         OwedStore.calls(app).owe(OWED);

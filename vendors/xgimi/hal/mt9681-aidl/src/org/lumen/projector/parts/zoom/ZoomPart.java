@@ -33,7 +33,7 @@ public final class ZoomPart implements Mt9681Part {
         static final CardVendor<ZoomIo> VENDOR;
 
         static {
-            Mt9681Zoom zoom = new Mt9681Zoom(new ZoomGmpf(), line -> Log.i(Unit.TAG, "zoom: " + line));
+            Mt9681Zoom zoom = new Mt9681Zoom(new ZoomGmpf(), R.string.game_fast_zoom, line -> Log.i(Unit.TAG, "zoom: " + line));
             zoom.timer(Mt9681Card.motor(zoom.motor(), "lens shift", zoom::timeUp)::arm);
             VENDOR = new Mt9681Card<>(zoom);
         }
@@ -63,6 +63,8 @@ public final class ZoomPart implements Mt9681Part {
     @Override public List<OwedCalls.Close> owed() { return Mt9681Zoom.owed(new ZoomGmpf()); }
 
     @Override public ProjectorFeatures.Result lensStep(String motor, String dir, int steps) {
-        return new ZoomSteps(Lens.VENDOR, LensPulse.THREAD, line -> Log.i(Unit.TAG, "lens steps: " + line)).run(motor, dir, steps);
+        ZoomSteps lens = new ZoomSteps(Lens.VENDOR, LensPulse.THREAD, line -> Log.i(Unit.TAG, "lens steps: " + line));
+        ProjectorFeatures.Result r = lens.run(motor, dir, steps);
+        return lens.rule() == 0 ? r : ProjectorFeatures.Result.refused("game_fast_zoom", null);
     }
 }

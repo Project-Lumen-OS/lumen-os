@@ -41,6 +41,9 @@ public final class MovingVendor implements InvocationHandler {
     int opticalMax = 10, digitalMin = 0, digitalMax = 6, limits = 3, optical = 3, digital = 0, limit = 0, ratio = 130;
     /** The auto keystone after a move. The vendor has one byte for the switch of the user and for the pause. */
     boolean moveAk = true;
+    /** The speed of the game mode, and whether a game runs. */
+    public int speed;
+    public boolean plays;
     /** The reads of the dial are written down too. */
     boolean tellsReads;
 
@@ -72,6 +75,9 @@ public final class MovingVendor implements InvocationHandler {
             case "shiftMoving": return answer((int) args[0] == 0 ? movesH : movesV);
             case "keystoneGet": return grid(answer(corners));
             case "moveAk": return moveAk;
+            case "gameOption": return speed;
+            case "gameProp": return new int[] {plays ? 0 : 1, 0, speed};
+            case "pictureMode": return 10;
             case "zoomRange": return read(m, args, new int[] {0, 0, opticalMax, digitalMin, digitalMax});
             case "zoomStep": return read(m, args, new int[] {0, optical, digital});
             case "zoomLimitStep": return read(m, args, new int[] {0, limit, 0});

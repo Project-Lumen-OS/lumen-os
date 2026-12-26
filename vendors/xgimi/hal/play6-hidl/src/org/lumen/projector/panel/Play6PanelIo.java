@@ -11,6 +11,7 @@ import org.lumen.projector.geometry.CardIo;
 import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.Corners;
 import org.lumen.projector.geometry.CornersIo;
+import org.lumen.projector.geometry.GeometryLimit;
 import org.lumen.projector.hal.AbsentException;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Gmpf2;
@@ -24,8 +25,6 @@ import org.lumen.projector.ui.OverlayPanelHost;
  */
 public final class Play6PanelIo {
     private static final String TAG = "LumenCorners";
-    /** 647: top speed, with or without the high frame rate. */
-    private static final int TOP_SPEED = 2, TOP_SPEED_HFR = 3;
 
     private Play6PanelIo() {}
 
@@ -54,6 +53,8 @@ public final class Play6PanelIo {
 
     private static RotateIo rotate(Context app, Play6Gmpf g, Play6Gmpf2 g2) {
         return new RotateIo() {
+            @Override public int refusal() { return Play6PanelIo.refusal(g, g2); }
+
             @Override public boolean open(String who) {
                 if (!Play6AdjustSession.pushPullOn(app, g2, who)) return false;
                 Play6AdjustSession.pauseRealtime(app, g, who);
@@ -78,28 +79,28 @@ public final class Play6PanelIo {
     }
 
     /**
-     * isGameKeystoneMutex, for the corners and the auto keystone: top speed, and the game mode runs or has set its picture. What cannot be read refuses
-     * nothing, as in the stock. The note, 0 = none.
+     * The common rule ({@link GeometryLimit}: 647 the speed, IGmpf2 33 the game mode, 666 the picture) for the auto keystone, the corners, the zoom
+     * and the rotation. What cannot be read refuses nothing, as in the stock, and 3D neither: this vendor corrects such a picture
+     * (support_Trapezoid_3D 3). The note, 0 = none.
      */
-    public static int gameRefusal(Play6Gmpf g, Play6Gmpf2 g2) {
-        int picture = -1, option = -1;
-        int[] game = null;
-        try { picture = g.getPictureModeRaw(); } catch (Exception e) { Log.w(TAG, "666: " + e); }
-        try { game = g2.getGameModeProp(); } catch (Exception e) { Log.w(TAG, "IGmpf2 33: " + e); }
-        try { option = g.getGameModeOptionRaw(); } catch (Exception e) { Log.w(TAG, "647: " + e); }
-        boolean fast = option == TOP_SPEED || option == TOP_SPEED_HFR;
-        return fast && (Play6MenuGates.gamePicture(picture) || GameState.running(game)) ? R.string.panel_kst_game_mode : 0;
+    public static int refusal(Play6Gmpf g, Play6Gmpf2 g2) {
+        return GeometryLimit.now(new GeometryLimit.Vendor() {
+            @Override public Integer speed() { return GeometryLimit.read(g::getGameModeOptionRaw); }
+
+            @Override public Boolean game(int speed) { return GameState.running(GeometryLimit.read(g2::getGameModeProp)); }
+
+            @Override public Integer picture() { return GeometryLimit.read(g::getPictureModeRaw); }
+        }) == GeometryLimit.NONE ? 0 : R.string.panel_kst_game_mode;
     }
 
     /**
-     * The stock KeyStoneWind of a platform without setKstPrepare, on a panel of 1920 x 1080: 666, IGmpf2 33 and 647 for the game
-     * rule, 125(1), 586 and 573(2, false), 186 the corners, 150 the check, 185 the new corners and 186 again after each (the vendor
+     * The stock KeyStoneWind of a platform without setKstPrepare, on a panel of 1920 x 1080: the common rule, 125(1), 586 and 573(2, false), 186 the corners, 150 the check, 185 the new corners and 186 again after each (the vendor
      * may put them elsewhere), then 573(2, true) and 125(0). What it reports for the whole picture is not known, so the reset (207,
      * 130, as the zoom card sends it) is whatever it reports after it. No boot logo here.
      */
     static CornersIo corners(Context app, Play6Gmpf g, Play6Gmpf2 g2) {
         return new CornersIo() {
-            @Override public int refusal() { return gameRefusal(g, g2); }
+            @Override public int refusal() { return Play6PanelIo.refusal(g, g2); }
 
             @Override public boolean open(String who) {
                 if (!Play6AdjustSession.pushPullOn(app, g2, who)) return false;

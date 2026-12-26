@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Spanish translation of res/values/strings_kst.xml. -->
 <resources>
-    <string name="kst_reason_game">El trapecio está desactivado en el modo de juego «Máxima velocidad» por HDMI</string>
 </resources>

@@ -71,7 +71,7 @@ public final class Play6CornersTest extends Play6Session {
 
     @Test public void aSessionThatMovesACorner() {
         open();
-        assertThat(order()).containsExactly("666(0)", "g2 33()", "647()", "g2 125(1)", "586()", "573(2, 0)", "130()", "186(0)", "150(buffer)").inOrder();
+        assertThat(order()).containsExactly("647()", "g2 125(1)", "586()", "573(2, 0)", "130()", "186(0)", "150(buffer)").inOrder();
         press(KeyEvent.KEYCODE_DPAD_RIGHT);
         assertThat(order()).containsExactly("150(buffer)", "185(buffer)", "186(0)", "186(0)").inOrder();
         OverlayHost.get(app).dismissAll(false);
@@ -92,12 +92,16 @@ public final class Play6CornersTest extends Play6Session {
         assertThat(sent).doesNotContain("185(buffer)");
     }
 
+    /** The game mode says that it is off; its picture may be on all the same. */
+    private static void noGame() { Vendor.STRUCTS.put("g2 33", new int[] {1, 0, TOP_SPEED}); }
+
     @Test public void inATopSpeedGameNothingIsOpened() {
+        noGame();
         Vendor.ANSWERS.put("666", GAME_PICTURE);
         Vendor.ANSWERS.put("647", TOP_SPEED);
         open();
         List<String> sent = order();                                              // after them the menu that is back reads its values
-        assertThat(sent.subList(0, 3)).containsExactly("666(0)", "g2 33()", "647()").inOrder();
+        assertThat(sent.subList(0, 3)).containsExactly("647()", "g2 33()", "666(0)").inOrder();
         assertThat(sent).containsNoneOf("g2 125(1)", "573(2, 0)", "186(0)");
     }
 
@@ -111,13 +115,14 @@ public final class Play6CornersTest extends Play6Session {
 
     /** The stock has the rule of the corners for the auto keystone too, whoever asks for it. */
     @Test public void inATopSpeedGameNoAutoKeystoneStarts() throws Exception {
+        noGame();
         Vendor.systemUi = 1;                                                      // the projector is past its start
         Vendor.bootAnim = 2;
         Vendor.ANSWERS.put("666", GAME_PICTURE);
         Vendor.ANSWERS.put("647", TOP_SPEED);
-        assertThat(keystone()).containsExactly("390()", "394()", "666(0)", "g2 33()", "647()").inOrder();
+        assertThat(keystone()).containsExactly("390()", "394()", "647()", "g2 33()", "666(0)").inOrder();
         Vendor.ANSWERS.put("647", 1);
-        assertThat(keystone()).containsExactly("390()", "394()", "666(0)", "g2 33()", "647()", "326()").inOrder();
+        assertThat(keystone()).containsExactly("390()", "394()", "647()", "326()").inOrder();
     }
 
     /** Nothing goes to IGmpf when IGmpf2 did not hear of the card. */
@@ -126,7 +131,7 @@ public final class Play6CornersTest extends Play6Session {
         open();
         run(1_000);
         List<String> sent = order();
-        assertThat(sent.subList(0, 4)).containsExactly("666(0)", "g2 33()", "647()", "g2 125(1) lost").inOrder();
+        assertThat(sent.subList(0, 2)).containsExactly("647()", "g2 125(1) lost").inOrder();
         assertThat(sent).containsNoneOf("g2 125(0)", "573(2, 0)", "186(0)");
     }
 

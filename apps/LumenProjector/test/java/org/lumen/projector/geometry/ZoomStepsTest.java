@@ -143,7 +143,9 @@ public final class ZoomStepsTest {
 
     @Test public void nothingIsSentForARuleOrAWordThatNobodyKnows() {
         rule = 7;
-        assertThat(zoom(LensSteps.SMALLER, 1).kind).isEqualTo(ResultKind.FAILED);
+        ZoomSteps held = new ZoomSteps(vendor, slept::add, log::add);
+        assertThat(held.run(LensSteps.ZOOM, LensSteps.SMALLER, 1).kind).isEqualTo(ResultKind.FAILED);
+        assertThat(held.rule()).isEqualTo(7);                               // whoever asked has the words for it
         assertThat(log).containsExactly("refused by a rule of the stock");
         assertThat(shift(LensSteps.UP, 1).kind).isEqualTo(ResultKind.FAILED);
         rule = 0;

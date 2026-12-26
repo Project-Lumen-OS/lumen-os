@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- The keystone in game mode -->
 <resources>
-    <string name="kst_reason_game">Keystone is off in the top-speed game mode on HDMI</string>
 </resources>

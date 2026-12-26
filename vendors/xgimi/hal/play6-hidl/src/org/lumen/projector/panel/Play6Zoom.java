@@ -70,6 +70,8 @@ public final class Play6Zoom implements ZoomIo, ShiftIo {
         ZoomPanel.open(app, OverlayPanelHost.get(app), vendor, new Play6ZoomKeys(), back);
     }
 
+    @Override public int refusal() { return Play6PanelIo.refusal(g, g2); }
+
     @Override public boolean open(String who) {
         if (!Play6AdjustSession.pushPullOn(app, g2, who)) return false;
         Play6AdjustSession.pauseRealtime(app, g, who);

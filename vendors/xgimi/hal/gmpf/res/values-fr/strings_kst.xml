@@ -1,5 +1,4 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- French translation of res/values/strings_kst.xml. -->
 <resources>
-    <string name="kst_reason_game">Trapèze désactivé en mode jeu « Vitesse max » sur HDMI</string>
 </resources>

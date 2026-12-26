@@ -3673,28 +3673,24 @@ C resetKeystoneForTopSpeedGame()() s3
   ! IllegalStateException: correctKeystoneReset only in top-speed game mode (now null)
 C resetKeystoneStock()() s0
   GATE KEYSTONE_RESET resetKeystoneStock
-  TX xgimi.hardware.gmpf.IDisplayManager 77 f0 
   TX xgimi.hardware.gmpf.IDisplayManager 38 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 84 f0 
   = 1
 C resetKeystoneStock()() s1
   GATE KEYSTONE_RESET resetKeystoneStock
-  TX xgimi.hardware.gmpf.IDisplayManager 77 f0 
   TX xgimi.hardware.gmpf.IDisplayManager 38 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 84 f0 
   = 0
 C resetKeystoneStock()() s2
   GATE KEYSTONE_RESET resetKeystoneStock
-  TX xgimi.hardware.gmpf.IDisplayManager 77 f0 
   TX xgimi.hardware.gmpf.IDisplayManager 38 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 84 f0 
-  = 3
+  = 400
 C resetKeystoneStock()() s3
   GATE KEYSTONE_RESET resetKeystoneStock
-  TX xgimi.hardware.gmpf.IDisplayManager 77 f0 
   TX xgimi.hardware.gmpf.IDisplayManager 38 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 84 f0 
-  = 10
+  = 5
 C resetPicture(PictureReset)(BASIC) s0
   TX xgimi.hardware.gmpf.IGmTvManager 164 f0 0 0 1
   = true
@@ -15686,28 +15682,24 @@ C resetKeystoneForTopSpeedGame()() s3
   ! IllegalStateException: correctKeystoneReset only in top-speed game mode (now null)
 C resetKeystoneStock()() s0
   GATE KEYSTONE_RESET resetKeystoneStock
-  TX xgimi.hardware.gmpf.IDisplayManager 77 f0 
   TX xgimi.hardware.gmpf.IDisplayManager 38 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 84 f0 
   = 1
 C resetKeystoneStock()() s1
   GATE KEYSTONE_RESET resetKeystoneStock
-  TX xgimi.hardware.gmpf.IDisplayManager 77 f0 
   TX xgimi.hardware.gmpf.IDisplayManager 38 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 84 f0 
   = 0
 C resetKeystoneStock()() s2
   GATE KEYSTONE_RESET resetKeystoneStock
-  TX xgimi.hardware.gmpf.IDisplayManager 77 f0 
   TX xgimi.hardware.gmpf.IDisplayManager 38 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 84 f0 
-  = 3
+  = 400
 C resetKeystoneStock()() s3
   GATE KEYSTONE_RESET resetKeystoneStock
-  TX xgimi.hardware.gmpf.IDisplayManager 77 f0 
   TX xgimi.hardware.gmpf.IDisplayManager 38 f0 0
   TX xgimi.hardware.gmpf.IDisplayManager 84 f0 
-  = 10
+  = 5
 C resetPicture(PictureReset)(BASIC) s0
   TX xgimi.hardware.gmpf.IGmTvManager 164 f0 0 0 1
   = true
@@ -36119,7 +36111,10 @@ C option resetKeystoneForTopSpeedGame()
   = null
 C option resetKeystoneStock()
   GATE KEYSTONE_RESET resetKeystoneStock
-  ! IllegalStateException: keystone reset refused in top-speed game mode (TOP_SPEED_HFR)
+  TX xgimi.hardware.gmpf.IDisplayManager 38 f0 0
+  TX xgimi.hardware.gmpf.IDisplayManager 84 f0 
+  TX xgimi.hardware.gmpf.IDisplayManager 85 f0 0 0
+  = 6
 C option getGameModeOption()
   = TOP_SPEED_HFR
 C option getGameModeOption()

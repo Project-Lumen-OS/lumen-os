@@ -4,6 +4,7 @@ package org.lumen.projector.parts.zoom;
 import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.GeometrySequences;
+import org.lumen.projector.geometry.GeometrySession;
 import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.LensSpot;
 import org.lumen.projector.geometry.OwedCalls;
@@ -51,6 +52,7 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
     private interface Call { void run() throws Exception; }
 
     private final ZoomHal h;
+    private final int inAGame;
     private final Consumer<String> log;
     private final LensHold hold;
     private final LensFollow follow;
@@ -58,8 +60,10 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
     private Runnable timer = () -> { };
     private boolean screen, session, prepared;
 
-    public Mt9681Zoom(ZoomHal h, Consumer<String> log) {
+    /** {@code inAGame}: the text of the refusal while a game runs at top speed. */
+    public Mt9681Zoom(ZoomHal h, int inAGame, Consumer<String> log) {
         this.h = h;
+        this.inAGame = inAGame;
         this.log = log;
         this.hold = new LensHold(h);
         this.follow = new LensFollow(h);
@@ -94,6 +98,8 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
     }
 
     // ------------------------------------------------------------------ the session
+
+    @Override public int refusal() { return GeometrySession.gameFast(h) ? inAGame : 0; }
 
     @Override public boolean open(String who) {
         screen = true;

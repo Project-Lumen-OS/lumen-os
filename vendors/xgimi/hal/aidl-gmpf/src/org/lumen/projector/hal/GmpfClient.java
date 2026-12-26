@@ -102,15 +102,11 @@ public final class GmpfClient extends GmpfBase<GmpfCall> {
 
     /**
      * Keystone reset: the stock dapengse V3DisplayManager.setIChipReset body alone (not the stock
-     * correctKeystone(50), banned, and no 158). Refused in top-speed game mode (that has its own path). Returns the 84
+     * correctKeystone(50), banned, and no 158). The stock has no rule for it, a game at top speed neither. Returns the 84
      * mode. HAL thread.
      */
     public int resetKeystoneStock() throws RemoteException {
         AidlFeatures.require(AidlFeatures.F.KEYSTONE_RESET, "resetKeystoneStock");
-        GameModeOption cur = getGameModeOption();
-        if (cur != null && cur.isTopSpeed()) {
-            throw new IllegalStateException("keystone reset refused in top-speed game mode (" + cur + ")");
-        }
         return chipReset();
     }
 

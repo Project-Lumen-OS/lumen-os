@@ -23,7 +23,7 @@ public final class Mt9681RotateIo implements RotateIo {
         this.session = new GeometrySession(h, GeometrySession.Kind.ROTATION);
     }
 
-    @Override public int refusal() throws Exception { return GeometrySession.gameFast(h) ? R.string.game_fast_rotation : 0; }
+    @Override public int refusal() { return GeometrySession.gameFast(h) ? R.string.game_fast_rotation : 0; }
 
     @Override public boolean open(String who) throws Exception {
         session.open();

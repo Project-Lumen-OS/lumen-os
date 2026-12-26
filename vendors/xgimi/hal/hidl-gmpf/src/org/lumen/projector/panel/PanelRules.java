@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.projector.geometry.GeometryLimit;
+
 import java.util.concurrent.Callable;
 
 /**
@@ -59,9 +61,9 @@ public final class PanelRules {
         return is(in.pic666, PIC_GAME) || Boolean.TRUE.equals(in.game55);
     }
 
-    /** Stock isGameKeystoneMutex (KstGameLock): top speed with a game running. */
+    /** Stock isGameKeystoneMutex: top speed with a game running. */
     public static boolean topSpeedRuns(In in) {
-        return in.opt647 != null && KstGameLock.refuse(in.opt647, in.hdmi, in.game55, in.pic666);
+        return GeometryLimit.topSpeed(in.opt647, in.hdmi, in.game55, in.pic666);
     }
 
     private static boolean dv(In in) { return is(in.hdr620, HDR_DOLBY_VISION); }
@@ -71,14 +73,6 @@ public final class PanelRules {
         if (is(in.pic666, PIC_OFFICE)) return RefusalReason.OFFICE;
         if (is3d(in)) return RefusalReason.THREE_D;
         return RefusalReason.NONE;
-    }
-
-    /**
-     * Auto keystone, manual keystone, zoom and move, rotation (common.json autoKeystone / manualKeystone / pictureZoom
-     * / screenRotation): top-speed game first, then 3D (support_Trapezoid_3D=0).
-     */
-    public static RefusalReason keystone(In in) {
-        return KstGameLock.keystone(in.opt647, in.hdmi, in.game55, in.pic666, is3d(in));
     }
 
     /** Real-time keystone (displacementAk): 3D only, no game rule. */

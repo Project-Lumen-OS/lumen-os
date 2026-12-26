@@ -3,6 +3,7 @@ package org.lumen.projector.parts.pantilt;
 
 import org.lumen.menu.PictureSpot;
 import org.lumen.projector.geometry.GeometryHal;
+import org.lumen.projector.geometry.GeometrySession;
 import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.Way;
@@ -24,6 +25,7 @@ final class PanTiltShift implements ZoomIo, ShiftIo {
 
     private final PanTiltMove move;
     private final GeometryHal corners;
+    private final int inAGame;
     private final Consumer<String> log;
     /** Sets the timer of the head anew, after every call that touched it. */
     private Runnable timer = () -> { };
@@ -31,8 +33,12 @@ final class PanTiltShift implements ZoomIo, ShiftIo {
     /** Since the last look: the vendor took a step; the last arrow met the edge. */
     private boolean stepped, edge;
 
-    /** {@code pan}: the head turns left and right too, as every RS30's (support_pantilt_type 1; the stock leaves it out for type 3 only). */
-    PanTiltShift(PanTiltHal h, GeometryHal corners, boolean pan, Consumer<String> log) {
+    /**
+     * {@code pan}: the head turns left and right too, as every RS30's (support_pantilt_type 1; the stock leaves it out for type 3 only).
+     * {@code inAGame}: the text of the refusal while a game runs at top speed.
+     */
+    PanTiltShift(PanTiltHal h, GeometryHal corners, boolean pan, int inAGame, Consumer<String> log) {
+        this.inAGame = inAGame;
         this.move = new PanTiltMove(h, pan);
         this.corners = corners;
         this.log = log;
@@ -41,6 +47,8 @@ final class PanTiltShift implements ZoomIo, ShiftIo {
     HeldMotor motor() { return move.head(); }
 
     void timer(Runnable set) { timer = set; }
+
+    @Override public int refusal() { return GeometrySession.gameFast(corners) ? inAGame : 0; }
 
     @Override public boolean open(String who) {
         last = PictureSpot.UNKNOWN;

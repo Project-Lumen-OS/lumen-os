@@ -2,6 +2,7 @@
 package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 import static org.robolectric.Shadows.shadowOf;
 
 import android.content.Context;
@@ -207,25 +208,25 @@ public final class AidlSessionTest extends GmpfSession {
     @Test public void theKeystoneOfTheUserAsksTheStatesAndTheStockRulesFirst() {
         boot();
         TestWindow.open();
-        String[] asks = {"System 37()", "System 33()", "Display 77()", "GmTv 4()", "GmTv 34(0)", "Display 24()"};
+        String[] asks = {"System 37()", "System 33()", "Display 77()", "Display 24()"};
         Vendor.ANSWERS.put("Display 24", 2);
         assertThat(keystone(false)).containsExactlyElementsIn(asks).inOrder();
         Vendor.ANSWERS.put("Display 24", 1);
         assertThat(keystone(false)).containsExactlyElementsIn(with(asks, "ProjectorFocus 27()")).inOrder();
         Vendor.ANSWERS.put("Display 77", 3);
         Vendor.ANSWERS.put("GmTv 4", 1);
-        String[] inAGame = {"System 37()", "System 33()", "Display 77()", "GmTv 4()", "Display 148()", "GmTv 34(0)", "Display 24()"};
+        String[] inAGame = {"System 37()", "System 33()", "Display 77()", "GmTv 4()", "Display 148()"}, chosen = with(inAGame, "GmTv 34(0)", "Display 24()", "ProjectorFocus 27()");
         Vendor.ANSWERS.put("Display 148", 1);
         Vendor.STRUCTS.put("Display 148", new int[] {0, 1, 3});
         assertThat(keystone(false)).containsExactlyElementsIn(inAGame).inOrder();
         Vendor.STRUCTS.put("Display 148", new int[] {1, 1, 3});                    // the speed stays chosen when the game is over
-        assertThat(keystone(false)).containsExactlyElementsIn(with(inAGame, "ProjectorFocus 27()")).inOrder();
+        assertThat(keystone(false)).containsExactlyElementsIn(chosen).inOrder();
         TestWindow.close();
     }
 
-    private static String[] with(String[] calls, String last) {
-        String[] out = Arrays.copyOf(calls, calls.length + 1);
-        out[calls.length] = last;
+    private static String[] with(String[] calls, String... more) {
+        String[] out = Arrays.copyOf(calls, calls.length + more.length);
+        System.arraycopy(more, 0, out, calls.length, more.length);
         return out;
     }
 
@@ -244,6 +245,24 @@ public final class AidlSessionTest extends GmpfSession {
         settle();
         assertThat(order()).containsExactly("Display 77()", "Display 24()").inOrder();
         assertThat(OverlayHost.get(app).current()).isNull();
+    }
+
+    /** The speed keeps its value when the game is over, and the corners can be moved then. */
+    @Test public void topSpeedWithoutAGameLeavesTheCornersOpen() {
+        boot();
+        TestWindow.open();
+        Vendor.ANSWERS.put("Display 24", 1);
+        Vendor.ANSWERS.put("Display 77", 3);
+        Vendor.ANSWERS.put("GmTv 4", 1);
+        Vendor.ANSWERS.put("Display 148", 1);
+        Vendor.STRUCTS.put("Display 148", new int[] {1, 1, 3});
+        GmpfCorners.open(app, null);
+        settle();
+        assertWithMessage("after the rule its session begins").that(order().subList(0, 6))
+                .containsExactly("Display 77()", "GmTv 4()", "Display 148()", "GmTv 34(0)", "Display 24()", "MotionDetection 7()").inOrder();
+        OverlayHost.get(app).dismissAll(false);
+        settle();
+        TestWindow.close();
     }
 
     @Test public void fitToTheScreenNeedsItsSwitch() {

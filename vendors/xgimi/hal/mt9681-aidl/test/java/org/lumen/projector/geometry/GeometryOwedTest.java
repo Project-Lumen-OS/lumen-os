@@ -28,7 +28,7 @@ public final class GeometryOwedTest {
     }
 
     private Mt9681Zoom zoom() throws Exception {
-        Mt9681Zoom z = new Mt9681Zoom(vendor.hal, line -> { });
+        Mt9681Zoom z = new Mt9681Zoom(vendor.hal, 1, line -> { });
         z.open("test");
         z.size(null);
         return z;

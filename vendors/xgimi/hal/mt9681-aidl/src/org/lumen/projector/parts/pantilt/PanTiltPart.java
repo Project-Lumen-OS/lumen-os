@@ -31,7 +31,7 @@ public final class PanTiltPart implements Mt9681Part {
 
         static {
             PanTiltGmpf g = new PanTiltGmpf();
-            PanTiltShift move = new PanTiltShift(g, g, true, line -> Log.i(Unit.TAG, "screen shift: " + line));
+            PanTiltShift move = new PanTiltShift(g, g, true, R.string.game_fast_zoom, line -> Log.i(Unit.TAG, "screen shift: " + line));
             move.timer(Mt9681Card.motor(move.motor(), "pan-tilt head", move.motor()::timeUp)::arm);
             VENDOR = new Mt9681Card<>(move);
         }

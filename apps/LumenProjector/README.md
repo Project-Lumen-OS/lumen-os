@@ -11,6 +11,8 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | `vendors/<maker>/hal/<interface>` | everything that one interface to the hardware has alone: the clients with their codes, the rows of the menu, its own screens and texts |
 | `vendors/xgimi/app` | the lines that every recipe of an XGIMI projector app includes, and those with the gmpf interface |
 
+How long a panel stays without a key is one table with its reasons, `core` `ui/Stay`.
+
 `core` and `parts` name no maker and no interface. They ask the class `Family` of the adapter, or an interface of their own that the adapter implements, as `ZoomIo` and `AkHost`.
 
 | part | what | what it asks of the adapter | needs |
@@ -22,7 +24,7 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | `power-key` | the power key and its menu, sleep, the sleep timer | `SleepPath` | |
 | `update-state` | hears that an update is at work | | `power-key` |
 | `deep-sleep` | what the vendor wants to be told before the chip sleeps | `StrPrepare.Vendor` | |
-| `geometry` | who has the motors, held motors, closes owed to the vendor, the level angles of the keystone page | `CardIo`, `CardVendor`, `LevelAngles.Vendor` | |
+| `geometry` | who has the motors, held motors and how each one stops, what keeps the picture where it is (a game at top speed, 3D), closes owed to the vendor, the level angles of the keystone page | `CardIo`, `CardVendor`, `GeometryLimit.Vendor`, `LevelAngles.Vendor` | `game-mode` |
 | `placement` | how the projector stands: table or ceiling, in front of the screen or behind it | | |
 | `focus` | the card of the manual focus | `FocusCard.Lens` | |
 | `corners` | the card of the four corners | `CornersIo` | `geometry` |

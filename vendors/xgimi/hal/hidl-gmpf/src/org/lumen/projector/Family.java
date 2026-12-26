@@ -15,10 +15,8 @@ import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfSignalReader;
 import org.lumen.projector.panel.HidlRows;
-import org.lumen.projector.panel.KeystoneRule;
 import org.lumen.projector.panel.PanelRules;
 import org.lumen.projector.panel.RefusalReason;
-import org.lumen.projector.panel.RuleNotes;
 import org.lumen.projector.picture.PictureModes;
 
 /**
@@ -91,37 +89,13 @@ public final class Family {
     /** panel.GmpfCorners: 18 setKstPrepare(true, 0) at the first move (persist.lumen.kst_prepare can turn it off). */
     public static final boolean KST_PREPARE = true;
 
-    /**
-     * panel.GmpfCorners, HAL thread, 647 is top speed: whether a top-speed game really runs on HDMI (stock
-     * isGameKeystoneMutex: 55 state on or 666 == 4, and 647 = 2 / 3, KstGameLock; 55 unknown = 647 alone, as 1.0.7).
-     * Appends the reads to {@code st}.
-     */
-    public static boolean kstGameLocked(GmpfClient g, Gmpf2Client g2, int wire647, boolean hdmi, StringBuilder st, String tag) {
-        int[] p = null;
-        Boolean game55 = null;                       // 55 state on; null = unread / does not fit 647
-        Integer pic = null;                          // 666, read only when 55 says the game is off
-        if (hdmi) {
-            try { p = g2.getGameModeProp(); } catch (Throwable t) { Log.w(tag, "g2 55: " + t); }
-            org.lumen.projector.game.GameState now = org.lumen.projector.game.GameState.of(p, wire647);
-            if (now != null) game55 = now.running;
-            if (Boolean.FALSE.equals(game55)) {
-                try { pic = g.getPictureModeRaw(); } catch (Throwable t) { Log.w(tag, "666: " + t); }
-            }
-        }
-        st.append(" 55=").append(java.util.Arrays.toString(p)).append(" game=").append(game55).append(" 666=").append(pic);
-        return org.lumen.projector.panel.KstGameLock.refuse(wire647, hdmi, game55, pic);
-    }
-
-    /** panel.KeystoneRule, panel.GmpfCorners, HAL thread: a 3D picture (192 / 193), which this stock does not correct (support_Trapezoid_3D=0). */
+    /** panel.KeystoneRule, HAL thread: a 3D picture (192 / 193), which this stock does not correct (support_Trapezoid_3D=0). */
     public static boolean threeD(GmpfClient g) {
         PanelRules.In in = new PanelRules.In();
         try { in.fmt192 = g.getCurrent3DFormat(); } catch (Throwable t) { Log.w("LumenRules", "192: " + t); }
         try { in.to2d193 = g.is3DTo2DEnabled(); } catch (Throwable t) { Log.w("LumenRules", "193: " + t); }
         return PanelRules.is3d(in);
     }
-
-    /** The same: the note of a refusal. */
-    public static int keystoneNote(RefusalReason w) { return RuleNotes.note(w, false); }
 
     /** panel.GmpfCorners, HAL thread: stock KeyStoneWind.java:708 / :1034, 194 setPushPullScreenState while open. */
     public static void kstScreenOpen(Gmpf2Client g2, boolean open, String tag) {
@@ -226,13 +200,6 @@ public final class Family {
     public static final boolean ZOOM_JUMP_STOP = true;
     /** A place at the end that the lens refuses stays on the dial. */
     public static final boolean ZOOM_END_SHRINK = false;
-
-    /** The keystone rules of 1.0.8, freshly read: the text of the one that keeps the zoom shut, 0 = none. */
-    public static int zoomRefusal(GmpfClient g, Gmpf2Client g2, String tag) {
-        RefusalReason w = KeystoneRule.now(g, g2);
-        if (w != RefusalReason.NONE) Log.i(tag, "refused: " + w);
-        return RuleNotes.note(w, false);
-    }
 
     /**
      * The start of the session, its log text. Stock OpticsZoomShiftWind.java:350 / :670: 194 setPushPullScreenState(1) around the

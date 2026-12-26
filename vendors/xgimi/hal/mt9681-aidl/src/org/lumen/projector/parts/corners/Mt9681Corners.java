@@ -62,7 +62,7 @@ public final class Mt9681Corners implements CornersIo {
         this.session = new GeometrySession(h, GeometrySession.Kind.KEYSTONE);
     }
 
-    @Override public int refusal() throws Exception { return GeometrySession.gameFast(h) ? R.string.game_fast_keystone : 0; }
+    @Override public int refusal() { return GeometrySession.gameFast(h) ? R.string.game_fast_keystone : 0; }
 
     /** Each call stands alone, as on the stock: one that got lost does not keep the page shut. */
     @Override public boolean open(String who) {

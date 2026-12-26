@@ -229,13 +229,7 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
     }
 
     /** The stock game check of the geometry entries, read now (HAL thread); a failed read counts as not refused. */
-    boolean gameFastNow() {
-        try {
-            return GeometrySession.gameFast(vendor.game.gameOption(), vendor.picture::pictureMode, vendor.hdmi::gameProp);
-        } catch (Exception e) {
-            return false;
-        }
-    }
+    boolean gameFastNow() { return GeometrySession.gameFast(vendor.game::gameOption, vendor.picture::pictureMode, vendor.hdmi::gameProp); }
 
     /**
      * The stock refusals before anything moves (main thread, last read): the toast before any geometry entry while the

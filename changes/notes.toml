@@ -240,6 +240,38 @@ en = "Projection mode asks before the picture turns over for the ceiling. Auto k
 ru = "Перед выбором потолка в строке «Режим проекции» проектор спрашивает, потому что картинка перевернётся. «Автотрапеция сейчас» не запускается в игре на скорости «Турбо» и в 3D, и проектор говорит почему."
 
 [[note]]
+id = "projection-asks-less"
+day = "2026-12-26"
+for = "z9x rs20 t10"
+from = "geometry-rules-1226.md"
+en = "Projection mode changes at once for Auto, Table and Rear projection. The projector asks only before the ceiling, as the system of XGIMI does."
+ru = "«Режим проекции» меняется сразу, если выбрать «Авто», «Стол» или обратную проекцию. Проектор спрашивает только перед потолком, как и система XGIMI."
+
+[[note]]
+id = "corners-without-a-game"
+day = "2026-12-26"
+for = "hb"
+from = "geometry-rules-1226.md"
+en = "The four corners and the zoom open again when Top speed is chosen but no game runs. The zoom does not open in 3D, and the projector says why."
+ru = "Углы и зум снова открываются, если скорость «Турбо» выбрана, а игры нет. В 3D зум не открывается, и проектор говорит почему."
+
+[[note]]
+id = "rotation-held-gear"
+day = "2026-12-26"
+for = "x50 titan rs30 z9x rs20 dangbei"
+from = "geometry-rules-1226.md"
+en = "Picture rotation: hold the gear key to go back to the angle of the start. A short press does nothing, as with the zoom and the corners."
+ru = "Поворот изображения: чтобы вернуть угол, с которого начали, удерживайте шестерёнку. Короткое нажатие ничего не сбрасывает, как у зума и углов."
+
+[[note]]
+id = "motors-stop"
+day = "2026-12-26"
+for = "x50 titan rs30 mira aura dangbei"
+from = "geometry-rules-1226.md"
+en = "The motors of the focus and of the lens also stop when the screen goes off and when the control program of the projector starts again."
+ru = "Моторы фокуса и объектива останавливаются и при выключении экрана, и когда программа управления проектором запускается заново."
+
+[[note]]
 id = "keystone-switch-kept"
 day = "2026-12-26"
 for = "x50 titan rs30"

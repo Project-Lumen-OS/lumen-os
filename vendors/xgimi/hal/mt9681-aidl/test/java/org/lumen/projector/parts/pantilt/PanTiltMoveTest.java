@@ -197,7 +197,17 @@ public final class PanTiltMoveTest {
     // ------------------------------------------------------------------ PanTiltShift, the page of the screen
 
     private final List<String> log = new ArrayList<>();
-    private final PanTiltShift screen = new PanTiltShift(vendor.head, vendor.hal, true, log::add);
+    private final PanTiltShift screen = new PanTiltShift(vendor.head, vendor.hal, true, IN_A_GAME, log::add);
+
+    private static final int IN_A_GAME = 7;
+
+    @Test
+    public void aGameAtTopSpeedHoldsThePictureAndTheHead() {
+        assertThat(screen.refusal()).isEqualTo(0);
+        vendor.speed = 2;
+        vendor.plays = true;
+        assertThat(screen.refusal()).isEqualTo(IN_A_GAME);
+    }
 
     /** The head has no timeout of its own: each call that touches it sets the watchdog anew, also one that failed. */
     @Test

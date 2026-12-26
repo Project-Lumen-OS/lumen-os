@@ -98,7 +98,6 @@ final class HidlStock implements GmpfStock {
             case GAME_SPEED: return gamePage(in);
             case KEYSTONE_REALTIME:
             case KEYSTONE_ON_MOVE: return note(PanelRules.realtimeKeystone(values(in)), false);
-            case KEYSTONE_ROTATION: return note(PanelRules.keystone(values(in)), false);
             default: return page(f, in);
         }
     }

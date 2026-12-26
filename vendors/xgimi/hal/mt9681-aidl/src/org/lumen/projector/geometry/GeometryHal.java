@@ -158,8 +158,6 @@ public interface GeometryHal {
      */
     float ROTATE_STEP = 0.5f;
     float ROTATE_MAX = 90f;
-    /** The stock picture mode id the game check counts as a game picture (DisplayHelper: getPictureMode() == 4). */
-    int PICTURE_GAME = 4;
 
     /** SystemManager 147 setPushPullScreenState(1 open | 0 closed). */
     boolean pushPullScreenState(int state) throws Exception;

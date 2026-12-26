@@ -194,7 +194,7 @@ public final class HidlSessionTest extends GmpfSession {
         assertThat(hal.focus().requestKeystone(false)).isEqualTo(HalController.REQ_OK);
         settle();
         List<String> asked = order();
-        assertThat(asked).containsExactly("390()", "394()", "647()", "696()", "666(0)", "192()", "193()").inOrder();   // 192 = 0: a 3D picture
+        assertThat(asked).containsExactly("390()", "394()", "647()", "192()", "193()").inOrder();   // 192 = 0: a 3D picture
         Vendor.ANSWERS.put("192", 1);
         hal.focus().requestKeystone(false);
         settle();
