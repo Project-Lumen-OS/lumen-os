@@ -505,7 +505,7 @@ The scale: 0, 0.05, 0.06, 0.07, 0.08, 0.1, 0.12, 0.14, 0.15, 0.16, 0.18, 0.2, 0.
 
 ### Theme.Text (text roles), Theme.Type (faces) and Theme.Weight
 
-Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `TextStyle` (`Text.X`): size, Inter weight, line height and letter spacing. Only the roles are constants. A variant (`ROLE_PLACE`) is a stock copy (text.exact) or a step the role cannot be: a shrink-to-fit floor or start size, a size a user setting picks, or a place whose role is 30 % or more from its size today and no role of its purpose is near it (kept at that size until the maintainer picks a value); every other place takes its role (2026-11-29).
+Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `TextStyle` (`Text.X`): size, Inter weight, line height and letter spacing. Only the roles are constants. A variant (`ROLE_PLACE`) is a stock copy (text.exact) or a step the role cannot be: a shrink-to-fit floor or start size, a size a user setting picks, or a place whose role is 30 % or more from its size today and no role of its purpose is near it (it keeps that size); every other place takes its role.
 
 | text | variant of | size | weight | line | tracking | use |
 |---|---|---|---|---|---|---|

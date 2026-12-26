@@ -768,8 +768,7 @@ def gen_design(tok, head):
           " height and letter spacing. Only the roles are constants. A variant"
           " (`ROLE_PLACE`) is a stock copy (text.exact) or a step the role cannot be: a shrink-to-fit floor or start"
           " size, a size a user setting picks, or a place whose role is 30 %% or more from its size today and no role of"
-          " its purpose is near it (kept at that size until the maintainer picks a value); every other place takes its role"
-          " (2026-11-29)."
+          " its purpose is near it (it keeps that size); every other place takes its role."
           % ty["family"], ""]
     rows = []
     for name, role, st, doc in text_styles(tok):
