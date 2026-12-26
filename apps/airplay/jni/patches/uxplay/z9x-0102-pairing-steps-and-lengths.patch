@@ -1,0 +1,178 @@
+z9x-0102: the pairing with a code takes its steps only in their order, and nothing shorter than it has to be
+
+Ours, against FDH2/UxPlay master 3dbf7ce after all patches before it by name (paths relative to
+UxPlay/lib). Applied by jni/build_native.sh inside a copy of UxPlay/lib with patch -p1 --fuzz=0.
+Found by apps/airplay/test/native/server_test.c. Every request here can come from any device in
+the network before it has paired.
+- pairing.c: the third step of pair-setup-pin is refused unless the second one has proved the
+  code. Its key was one of zeros until then, so a client that knew no code could seal its key with
+  it and was paired. The second and the third step without the first one, and the number zero in
+  the group, ended the process. A salt or verifier that begins with a zero byte is made anew: it
+  refused the right code, once in 128 pairings.
+- raop_handlers.h: the lengths of proof, epk, authTag, ekey and eiv are checked before they are
+  copied (a real proof has 20 bytes, and 64 were read).
+- fairplay_playfair.c: a challenge asks for one of four answers, and any other number read behind
+  the table.
+SPDX-License-Identifier: GPL-3.0-or-later
+
+--- a/fairplay_playfair.c
++++ b/fairplay_playfair.c
+@@ -55,7 +55,10 @@
+         return -1;
+     }
+ 
+-    int mode = req[14];
++    unsigned int mode = req[14];
++    if (mode >= sizeof(reply_message) / sizeof(reply_message[0])) {  /* lumen */
++        return -1;
++    }
+     memcpy(res, reply_message[mode], 142);
+     fp->keymsglen = 0;
+     return 0;
+--- a/pairing.c
++++ b/pairing.c
+@@ -34,6 +34,7 @@
+     unsigned char verifier[SRP_VERIFIER_SIZE];
+     unsigned char session_key[SRP_SESSION_KEY_SIZE];
+     unsigned char private_key[SRP_PRIVATE_KEY_SIZE];
++    bool proven;  /* lumen: the client knows the code, and session_key is the key of both */
+ } srp_t;
+ 
+ struct pairing_s {
+@@ -525,12 +526,21 @@
+     int len_B = 0;
+     int len_s = 0;
+     int len_v = 0;
+-    srp_create_salted_verification_key(SRP_SHA, SRP_NG, device_id,
+-                                       (const unsigned char *) pin, strlen (pin),
+-                                       (const unsigned char **) &srp_s, &len_s,
+-                                       (const unsigned char **) &srp_v, &len_v,
+-                                       NULL, NULL);
++    /* lumen: a random salt or a verifier that begins with a zero byte is shorter than the rest of
++       the protocol takes, once in 128 pairings, and the sender was refused then with the right code */
++    for (int i = 0; i < 16 && (len_s != SRP_SALT_SIZE || len_v != SRP_VERIFIER_SIZE); i++) {
++        free(srp_s);
++        free(srp_v);
++        srp_s = srp_v = NULL;
++        srp_create_salted_verification_key(SRP_SHA, SRP_NG, device_id,
++                                           (const unsigned char *) pin, strlen (pin),
++                                           (const unsigned char **) &srp_s, &len_s,
++                                           (const unsigned char **) &srp_v, &len_v,
++                                           NULL, NULL);
++    }
+     if (len_s != SRP_SALT_SIZE || len_v != SRP_VERIFIER_SIZE) {
++        free(srp_s);
++        free(srp_v);
+         return -3;
+     }
+ 
+@@ -557,6 +567,9 @@
+                    int len_A, unsigned char *proof, int proof_len) {
+     int authenticated  = 0;
+     const unsigned char *B =  NULL;
++    if (!session->srp) {  /* lumen: a proof without the first step */
++        return -1;
++    }
+     const unsigned char *b = session->srp->private_key;
+     int len_b = SRP_PRIVATE_KEY_SIZE;
+     int len_B = 0;
+@@ -571,6 +584,11 @@
+                                                     b, len_b,
+                                                     &B, &len_B, NULL, NULL, 1);
+ 
++    if (!verifier) {  /* lumen: the number of the client is zero in the group (SRP-6a safety check) */
++        free (session->srp);
++        session->srp = NULL;
++        return -1;
++    }
+     srp_verifier_verify_session(verifier, proof, &M2);
+     authenticated = srp_verifier_is_authenticated(verifier);
+     if (authenticated == 0) {
+@@ -585,6 +603,7 @@
+         return -2;
+     }
+     memcpy(session->srp->session_key, session_key, len_K);
++    session->srp->proven = true;  /* lumen */
+     memcpy(proof, M2, proof_len);
+     srp_verifier_delete(verifier);
+     return 0;
+@@ -595,6 +614,13 @@
+     unsigned char aesKey[16] = {0}, aesIV[16] = {0};
+     unsigned char hash[SHA512_DIGEST_LENGTH] = {0};
+     unsigned char pk[ED25519_KEY_SIZE] = {0};
++    /* lumen: only a client that has proved the code has a session key. Without this check the
++       third step alone, sealed with a key of zeros, paired a client that never knew the code */
++    if (!session->srp || !session->srp->proven) {
++        free(session->srp);
++        session->srp = NULL;
++        return -1;
++    }
+     /* decrypt client epk to get client pk, authenticate with auth_tag*/ 
+ 
+     const char *salt = "Pair-Setup-AES-Key";
+--- a/raop_handlers.h
++++ b/raop_handlers.h
+@@ -449,10 +449,12 @@
+             logger_log(raop->logger, LOGGER_DEBUG, "client SRP6a proof <M> :\n%s", str);	    
+             free (str);
+         }
+-        memcpy(proof, client_proof, sizeof(proof));
++        /* lumen: a proof is a SHA-1 of 20 bytes, and UxPlay read 64 */
++        bool whole = client_proof_len >= 20 && client_pk_len > 0 && client_pk_len <= SRP_PK_SIZE;
++        memcpy(proof, client_proof, client_proof_len < sizeof(proof) ? client_proof_len : sizeof(proof));
+         free (client_proof);
+-        int ret = srp_validate_proof(conn->session, raop->pairing, (const unsigned char *) client_pk,
+-                                     (int) client_pk_len, proof, (int) sizeof(proof));
++        int ret = !whole ? -1 : srp_validate_proof(conn->session, raop->pairing, (const unsigned char *) client_pk,
++                                                   (int) client_pk_len, proof, (int) sizeof(proof));
+         free (client_pk);
+         plist_free(req_root_node);
+         if (ret < 0) {
+@@ -492,12 +494,15 @@
+             free (str);
+         }
+ 
+-        memcpy(epk, client_epk, ED25519_KEY_SIZE);
+-        memcpy(authtag, client_authtag, GCM_AUTHTAG_SIZE);
++        bool whole = client_epk_len == ED25519_KEY_SIZE && client_authtag_len == GCM_AUTHTAG_SIZE;  /* lumen */
++        if (whole) {
++            memcpy(epk, client_epk, ED25519_KEY_SIZE);
++            memcpy(authtag, client_authtag, GCM_AUTHTAG_SIZE);
++        }
+         free (client_authtag);
+         free (client_epk);
+         plist_free(req_root_node);
+-        ret = srp_confirm_pair_setup(conn->session, raop->pairing, epk, authtag);
++        ret = !whole ? -1 : srp_confirm_pair_setup(conn->session, raop->pairing, epk, authtag);
+         if (ret < 0) {
+             logger_log(raop->logger, LOGGER_ERR, "pair-pin-setup (step 3): client authentication failed\n");
+             z9x_pin_failed(raop);
+@@ -726,6 +731,19 @@
+     if (PLIST_IS_DATA(req_eiv_node) && PLIST_IS_DATA(req_ekey_node)) {
+         // The first SETUP call that initializes keys and timing
+ 
++        /* lumen: 16 and 72 bytes are read of them below */
++        uint64_t given_eiv = 0, given_ekey = 0;
++        plist_get_data_ptr(req_eiv_node, &given_eiv);
++        plist_get_data_ptr(req_ekey_node, &given_ekey);
++        if (given_eiv < 16 || given_ekey < 72) {
++            logger_log(raop->logger, LOGGER_ERR, "SETUP with keys that are too short");
++            plist_free(res_root_node);
++            plist_free(req_root_node);
++            http_response_init(response, "RTSP/1.0", 400, "Bad Request");
++            http_response_set_disconnect(response, 1);
++            return;
++        }
++
+         unsigned char aesiv[16] = { 0 };
+         unsigned char aeskey[16] = { 0 };
+         unsigned char eaeskey[72] = { 0 };
+@@ -1040,7 +1058,7 @@
+         for (int i = 0; i < count; i++) {
+             plist_t req_stream_node = plist_array_get_item(req_streams_node, i);
+             plist_t req_stream_type_node = plist_dict_get_item(req_stream_node, "type");
+-            uint64_t type;
++            uint64_t type = 0;
+             plist_get_uint_val(req_stream_type_node, &type);
+             logger_log(raop->logger, LOGGER_DEBUG, "type = %llu", type);
+ 
