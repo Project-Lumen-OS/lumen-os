@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // lumen-gmpf host tests (docs/TESTING.md): ./gradlew :lumen-gmpf:check
+//   test                         ZoomGuardTest: which step of the lens may go out
 //   z9xTest, hbTest, play6Test   the clients of the three gmpf families over stand-ins for android.os (wire/stubs) that write down every word to the
 //                                vendor. The sessions they are held to are in wire/golden:
 //        WireTest and Play6WireTest   every public member of the clients, and the sessions of the app
@@ -8,7 +9,12 @@
 // After a change of the calls that is meant, copy the session of now, build/gradle/lumen-gmpf/wire/MODEL.txt, over the one in wire/golden.
 plugins {
     id("lumen.host-test")
+    id("lumen.pitest")
 }
+
+// the guard of the zoom motor
+lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/hal/gmpf/ZoomGuard.java")
+pitest { targetClasses = setOf("org.lumen.hal.gmpf.ZoomGuard*") }
 
 val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }.filter { it.resolve("module.conf").isFile }
 

@@ -19,3 +19,4 @@ ZoomSession	press	318	31	changed conditional boundary	a press is +1 or -1, never
 ZoomSession	press	322	76	changed conditional boundary	a press is +1 or -1, never 0
 ZoomSteps$1	lambda$start$0	84	8	replaced return value with null for org/lumen/projector/geometry/ZoomSteps$1::lambda$start$0	start() throws the place away: the shift of the network API looks once before and once after its steps
 ZoomSteps$1	lambda$stop$1	86	7	replaced return value with null for org/lumen/projector/geometry/ZoomSteps$1::lambda$stop$1	stop() throws the place away: the shift of the network API looks once before and once after its steps
+AudioPortRules	backoffMs	12	4	changed conditional boundary	0 failures become 0 or stay 0

@@ -46,6 +46,7 @@ public final class BoostRulesTest {
         assertWithMessage("on ok").that(BoostRules.judge(true, true, 1, 1)).isEqualTo(BoostOutcome.DONE);
         assertWithMessage("on false but done").that(BoostRules.judge(true, false, 1, 1)).isEqualTo(BoostOutcome.DONE);
         assertWithMessage("on refused").that(BoostRules.judge(true, false, 0, 1)).isEqualTo(BoostOutcome.FAILED);
+        assertWithMessage("on true but still off").that(BoostRules.judge(true, true, 0, 1)).isEqualTo(BoostOutcome.FAILED);
         assertWithMessage("on refused perf pm").that(BoostRules.judge(true, false, 0, 5)).isEqualTo(BoostOutcome.FAILED);
     }
 

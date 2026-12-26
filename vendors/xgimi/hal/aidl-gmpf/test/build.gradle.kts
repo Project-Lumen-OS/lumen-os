@@ -21,6 +21,7 @@
 //                    hal/AidlFeaturesTest: what each model of the line has
 plugins {
     id("lumen.host-test")
+    id("lumen.pitest")
     id("lumen.robolectric")
 }
 
@@ -39,6 +40,8 @@ lumen.resourceNames("org.lumen.remote.art")
 lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProjector/parts/quick-3d/src", "apps/core/lumen-core/src", "apps/core/lumen-menu/src",
     "apps/core/lumen-module-api/src", "apps/core/lumen-netapi/src").map(lumen.gsi::resolve), "org/lumen/projector/display/RuntimeStereo.java",
     "org/lumen/projector/panel/ColorSpaceRule.java")
+// the vendor raises the light for 3D and leaves it there: this class gives the level of the user back
+pitest { targetClasses = setOf("org.lumen.projector.display.RuntimeStereo*") }
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "gmpf/test/eyes", "aidl-gmpf/test/services").map { lumen.moduleDir.resolveSibling(it) })
 // the models with their finished menus, and the menu in its window
 sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink") + lumen.core("lumen-system").resolve("test/support"))

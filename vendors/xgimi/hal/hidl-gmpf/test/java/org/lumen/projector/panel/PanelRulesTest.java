@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import org.junit.jupiter.api.Test;
@@ -41,6 +42,16 @@ public final class PanelRulesTest {
         assertWithMessage("rt kst: top speed is no rule").that(PanelRules.realtimeKeystone(base().opt(3).game(true))).isEqualTo(RefusalReason.NONE);
     }
 
+    /** Office, then the Boost, for which the vendor is asked only outside of Office. */
+    @Test void theColourSpace() throws Exception {
+        assertThat(PanelRules.colorSpace(25, () -> { throw new AssertionError("asked"); })).isEqualTo(RefusalReason.OFFICE);
+        for (Integer picture : new Integer[] {1, null}) {
+            assertThat(PanelRules.colorSpace(picture, () -> true)).isEqualTo(RefusalReason.BOOST);
+            assertThat(PanelRules.colorSpace(picture, () -> false)).isEqualTo(RefusalReason.NONE);
+            assertThat(PanelRules.colorSpace(picture, () -> null)).isEqualTo(RefusalReason.NONE);
+        }
+    }
+
     /** In the order of the stock. */
     @Test void switching3dOn() {
         assertWithMessage("3d: free").that(PanelRules.threeDOn(base())).isEqualTo(RefusalReason.NONE);
@@ -57,6 +68,7 @@ public final class PanelRulesTest {
         assertWithMessage("3d: HDR10").that(PanelRules.threeDOn(base().hdr(1))).isEqualTo(RefusalReason.HDR);
         assertWithMessage("3d: HDR unknown").that(PanelRules.threeDOn(base().hdr(null))).isEqualTo(RefusalReason.NONE);
         assertWithMessage("3d: HDMI 120 Hz").that(PanelRules.threeDOn(base().fps(12000))).isEqualTo(RefusalReason.HIGH_FRAME_RATE);
+        assertWithMessage("3d: HDMI 119 Hz").that(PanelRules.threeDOn(base().fps(11900))).isEqualTo(RefusalReason.HIGH_FRAME_RATE);
         assertWithMessage("3d: HDMI 119.88 Hz").that(PanelRules.threeDOn(base().fps(11988))).isEqualTo(RefusalReason.HIGH_FRAME_RATE);
         assertWithMessage("3d: HDMI 60 Hz").that(PanelRules.threeDOn(base().fps(6000))).isEqualTo(RefusalReason.NONE);
         assertWithMessage("3d: 662 off HDMI ignored").that(PanelRules.threeDOn(base().hdmi(false).fps(12000))).isEqualTo(RefusalReason.NONE);

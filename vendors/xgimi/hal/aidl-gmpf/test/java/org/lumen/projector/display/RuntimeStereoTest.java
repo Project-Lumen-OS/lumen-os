@@ -2,6 +2,7 @@
 package org.lumen.projector.display;
 
 import static com.google.common.truth.Truth.assertThat;
+import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -23,9 +24,11 @@ final class RuntimeStereoTest {
 
     private static final class Vendor implements RuntimeStereo.Vendor {
         int format = 1, hdr, height = 1080, level = 6, osd;
-        boolean video = true, refuses, silent, osdRefused;
+        boolean video = true, refuses, stays, silent, osdRefused;
         final List<String> calls = new ArrayList<>();
         private final List<Runnable> steps = new ArrayList<>();
+        /** How long the last step waits. */
+        long wait;
 
         private void call(String c) {
             calls.add(c);
@@ -35,7 +38,7 @@ final class RuntimeStereoTest {
         @Override public boolean enable3D(int f) {
             call("22(" + f + ")");
             if (f != 1) level = 3;
-            if (f != 1 && (refuses || !video)) return false;
+            if (f != 1 && (refuses || !video) || f == 1 && stays) return false;
             format = f;
             return true;
         }
@@ -60,7 +63,10 @@ final class RuntimeStereoTest {
 
         @Override public void sleep(long ms) { calls.add("sleep " + ms); }
 
-        @Override public void later(Runnable step, long ms) { steps.add(step); }
+        @Override public void later(Runnable step, long ms) {
+            steps.add(step);
+            wait = ms;
+        }
 
         /** The step that waits runs; what the vendor was asked. */
         List<String> step() {
@@ -91,6 +97,20 @@ final class RuntimeStereoTest {
         assertThat(write("off", null)).containsExactly("24", "22(1)", "sleep 1500", "24", "osd(0)", "7", "6(6)").inOrder();
         assertThat(vendor.level).isEqualTo(6);
         assertThat(write("off", null)).containsExactly("24");               // nothing to end
+    }
+
+    /** Every level that the light has, the lowest and the full one too. */
+    @Test
+    void everyLevelComesBack() throws Exception {
+        for (int level = 1; level <= 10; level++) {
+            vendor.level = level;
+            write("sbs", null);
+            write("off", null);
+            assertThat(vendor.level).isEqualTo(level);
+        }
+        vendor.level = 11;                                                  // no level that anybody can set
+        write("sbs", null);
+        assertThat(write("off", null)).containsNoneOf("6(11)", "7");
     }
 
     /** A refused call still raises the light, so the vendor's own conditions are asked first. */
@@ -130,11 +150,25 @@ final class RuntimeStereoTest {
         write("sbs", null);
         assertThat(vendor.step()).containsExactly("24", "10").inOrder();
         vendor.video = false;
+        assertThat(vendor.wait).isEqualTo(stereo.readMs());
         assertThat(vendor.step()).containsExactly("24", "10", "22(1)").inOrder();
+        assertWithMessage("the light comes back as soon as the vendor has switched").that(vendor.wait).isEqualTo(StereoRun.SETTLE_MS);
         assertThat(told).isEmpty();
         assertThat(vendor.step()).containsExactly("24", "osd(0)", "7", "6(6)").inOrder();
         assertThat(told).containsExactly("off");
         assertThat(vendor.steps).isEmpty();
+    }
+
+    /** The vendor does not take Off after the video: it is asked again with each look, for the light stays raised until then. */
+    @Test
+    void anOffThatIsRefusedIsAskedAgain() throws Exception {
+        write("sbs", null);
+        vendor.video = false;
+        vendor.stays = true;
+        for (int look = 0; look < 3; look++) assertThat(vendor.step()).containsExactly("24", "10", "22(1)").inOrder();
+        vendor.stays = false;
+        vendor.step();
+        assertThat(vendor.step()).contains("6(6)");
     }
 
     @Test

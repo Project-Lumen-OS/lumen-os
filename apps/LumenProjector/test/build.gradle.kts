@@ -115,10 +115,10 @@ tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "projector.font", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }
 
-// the plain rules whose fault would harm the motors, the sleep, the eyes or what the user has set
+// the plain rules whose fault would harm the motors, the sleep, the eyes or what the user has set, the sound after a wake too
 pitest {
     targetClasses = setOf("org.lumen.projector.geometry.*", "org.lumen.projector.power.*", "org.lumen.projector.eye.*", "org.lumen.projector.picture.*", "org.lumen.projector.game.*",
-        "org.lumen.projector.display.*", "org.lumen.projector.Af*")
+        "org.lumen.projector.display.*", "org.lumen.projector.Af*", "org.lumen.projector.audio.*")
     // of the MT9681 adapter, here for the calls of its family in GameWritesTest: :mt9681-aidl:pitest asks them
     excludedClasses = setOf("org.lumen.projector.game.Mt9681GameSteps*", "org.lumen.projector.picture.PictureHolds*")
 }

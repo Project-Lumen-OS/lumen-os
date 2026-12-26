@@ -91,7 +91,7 @@ public final class PanelRules {
 
     /**
      * Turning 3D ON (image_3d_info, then the common.json list): Ultra 120, original frame rate, game, top speed,
-     * Performance lumens mode (175 == 15), no video, HDR, Ultra 120 again (stock checks it twice), HDMI 120 Hz.
+     * Performance lumens mode (175 == 15), no video, HDR, HDMI 120 Hz.
      * 4K is not checked (no is3DFormatSupported read yet). Turning 3D off is never refused.
      */
     public static RefusalReason threeDOn(In in) {
@@ -102,7 +102,6 @@ public final class PanelRules {
         if (is(in.lumens175, LUMENS_PERFORMANCE)) return RefusalReason.PERFORMANCE;
         if (Boolean.FALSE.equals(in.videoPlaying)) return RefusalReason.NO_VIDEO;
         if (in.hdr620 != null && in.hdr620 != HDR_SDR) return RefusalReason.HDR;
-        if (Boolean.TRUE.equals(in.ultra120)) return RefusalReason.ULTRA_120;
         if (in.hdmi && in.hdmiFpsCenti != null && in.hdmiFpsCenti >= HFR_CENTI) return RefusalReason.HIGH_FRAME_RATE;
         return RefusalReason.NONE;
     }
