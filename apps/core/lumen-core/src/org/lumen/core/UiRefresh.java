@@ -23,7 +23,7 @@ import java.util.Set;
  *     display is skipped. Every other package keeps the Android default (60 Hz).</li>
  * </ul>
  * Lumen runs the stock vendor under a LineageOS framework that has no such list, so its default stays 60 Hz everywhere
- * (live beta: modes 120/100/60/50, default mode 120, active mode 60). Lumen's equivalent of the list is
+ * (modes 120/100/60/50, default mode 120, active mode 60). Lumen's equivalent of the list is
  * {@link #screens}: the screens of its own launcher, store, files, setup and the TV settings.
  */
 public final class UiRefresh {
