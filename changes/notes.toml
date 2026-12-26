@@ -109,7 +109,7 @@ short = ["Buttons of the remote ask for the password of the child lock.", "Кн�
 [[note]]
 id = "inputs-steady"
 day = "2026-12-27"
-for = "all"
+for = "all -kd11cn"
 from = "inputs-1227.md"
 en = "HDMI: a refused switch of the input is tried once more, and after a console has turned the projector on nobody asks for the remote."
 ru = "HDMI: если проектор отказался переключить вход, Lumen OS пробует ещё раз, а после включения от приставки не спрашивает про пульт."
