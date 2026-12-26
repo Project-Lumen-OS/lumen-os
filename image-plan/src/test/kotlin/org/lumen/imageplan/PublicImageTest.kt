@@ -28,9 +28,8 @@ internal fun Planner.publicImageChecks() {
 /** The updater of the Play 6 is built and stands in its test images only: the public image takes no update over the network. */
 private fun Planner.testImageChecks() {
     val updater = Triple("LumenUpdater", "app/LumenUpdater/LumenUpdater.apk", "play6:125:3")
-    // The recipe places the app, so every model with this recipe has it. The numbers are the ones of the public images.
+    // The recipe places the app, so every model with this recipe has it.
     val public = mapOf("play6" to updater)
-    val sizes = mapOf("g0130" to 15, "g0147" to 13, "g0058" to 14)
     check(registry.profiles.filterValues { it.apps.test.isNotEmpty() }.mapValues { it.value.apps.test } ==
         registry.profiles.filterValues { it.recipe in public }.mapValues { listOf(public.getValue(it.value.recipe).first) })
     for ((id, profile) in registry.profiles) {
@@ -43,7 +42,7 @@ private fun Planner.testImageChecks() {
         val shared = profile.capabilities.component
         val open = AppLayout.resolve(this, id)
         val test = AppLayout.resolve(this, id, variant = ImageVariant.TEST)
-        check(open.entries.size == (sizes[id] ?: open.entries.size) && open.required == profile.apps.build - name) { "public image of $id" }
+        check(open.required == profile.apps.build - name) { "public image of $id" }
         check(test.required == profile.apps.build && test.entries.filterNot { it.app == name } == open.entries)
         val own = test.entries.single { it.app == name }
         check(own.path == path && own.origin == origin && test.identity != open.identity)

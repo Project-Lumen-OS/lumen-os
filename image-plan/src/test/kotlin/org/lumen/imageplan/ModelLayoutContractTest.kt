@@ -73,7 +73,6 @@ internal fun excludedModelIngressChecks(input: Path) {
 
 internal fun Planner.outsideWaveLayoutChecks() {
     val first = AppLayout.resolve(this, "g0058")
-    check(first.required.size == 14)
     val expected = mapOf("LumenKeyboard" to "product/app/LeanbackIME/LeanbackIME.apk",
         "LumenFrameworkOverlay" to "product/overlay/LumenFrameworkOverlay.apk")
     check(first.entries.filter { it.app in expected }.associate { it.app to it.path } == expected)

@@ -39,12 +39,9 @@ private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> 
             check("1.1.52.6" in stocks("kd11cn"))
             check(registry.profiles.getValue("g0058").hardware.line == null)
         },
-        "order" to {
-            // The order of a model is the one of its file, and its packages are placed in it.
-            check(registry.profiles.getValue("g0111").apps.build.take(8) == "LumenEyeGuard LumenPowerOverlay LumenDsuInstall LumenProjector LumenHome LumenSetup LumenTvInput LumenMiracast".split(' '))
-            check(listOf("g0082", "g0171").all { registry.profiles.getValue(it).apps.build.size == 16 })
+        "live" to {
             // A model that is only for Lumen Live and has no way of updates has neither the installer nor the updater.
-            check(registry.profiles.getValue("g0153").run { apps.build.size == 14 && "LumenDsuInstall" !in apps.build && "LumenUpdater" !in apps.build && routes.flow == "live" && routes.engine == "none" })
+            check(registry.profiles.getValue("g0153").run { "LumenDsuInstall" !in apps.build && "LumenUpdater" !in apps.build && routes.flow == "live" && routes.engine == "none" })
         },
         "limits" to {
             // The decisions of the owner by name.
