@@ -46,7 +46,7 @@ kernel-lumen-port	test	program:cc	platform/kernel/lumen_port	vendors/xgimi/kerne
 kernel-lumen-port-mutate	mutants	program:cc	platform/kernel/lumen_port	vendors/xgimi/kernel/lumen_port/test/mutate.sh
 keyboard-render	hand	-	-	apps/keyboard/test/render.sh
 lineage-patches-wifi	test	network,program:curl,program:patch	lineage/manifests	lineage/patches/wifi/test/run.sh
-live-installer	simulation	program:fsck.erofs	@models,apps/core/lumen-download/src,apps/core/lumen-icons/src,apps/core/lumen-privacy/src,apps/core/lumen-snapshot/src,release/ota,tools/devices,tools/lumen/nogms_remove.txt,tools/sign/third_party,vendors/xgimi/modules/lumen-fwcopy/src	vendors/xgimi/apps/live-installer/test/readers.sh
+live-installer	simulation	program:fsck.erofs	@models,apps/core/lumen-download/src,apps/core/lumen-icons/src,apps/core/lumen-privacy/src,apps/core/lumen-snapshot/src,apps/core/lumen-system/src,release/ota,tools/devices,tools/lumen/nogms_remove.txt,tools/sign/third_party,vendors/xgimi/modules/lumen-fwcopy/src	vendors/xgimi/apps/live-installer/test/readers.sh
 live-installer-wrapper	test	-	release/ota/test	vendors/xgimi/apps/live-installer/test/wrapper_tests.sh
 lumen-download-bench	hand	-	-	apps/core/lumen-download/test/bench/run.sh
 lumen-port-gate	test	kernel,file:vendors/xgimi/modules/lumen-hdr-mt9681/assets/lumen_kmod/lumen_hdr_k192.ko,tool:kt	tools/kt/kt,vendors	platform/kernel/lumen_port/test/gate.sh

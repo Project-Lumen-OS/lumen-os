@@ -20,7 +20,7 @@ C=$W/c; BIN=$W/bin
 # the installer and the made-up projectors of its tests, without the tests themselves
 P=org/lumen/dsuinstall; M=$GSI/apps/core
 "$JH/bin/javac" -nowarn -implicit:class -d "$C" \
-  -sourcepath "$HERE/../src:$HERE/java:$M/lumen-snapshot/src:$M/lumen-download/src:$M/lumen-icons/src:$M/lumen-privacy/src:$GSI/vendors/xgimi/modules/lumen-fwcopy/src" \
+  -sourcepath "$HERE/../src:$HERE/java:$M/lumen-snapshot/src:$M/lumen-download/src:$M/lumen-icons/src:$M/lumen-privacy/src:$M/lumen-system/src:$GSI/vendors/xgimi/modules/lumen-fwcopy/src" \
   "$HERE/java/$P/Cli.java" 2> "$W/javac" || { cat "$W/javac"; exit 1; }
 cli() { "$JH/bin/java" -Djava.io.tmpdir="$W" -Davbtool="$GSI/tools/sign/third_party/avbtool.py" -cp "$C" org.lumen.dsuinstall.Cli "$@"; }
 
