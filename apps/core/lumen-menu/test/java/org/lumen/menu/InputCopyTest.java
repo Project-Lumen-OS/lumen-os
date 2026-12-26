@@ -386,17 +386,17 @@ final class InputCopyTest {
 
     @Test void whatIsStoredComesBackAndJunkIsTheStock() {
         // the store reads back what it wrote; anything else is stock
-        InputCopy.Stored s = InputCopy.Stored.parse("inputs 1\nsame\nentry\tmovie|SDR\t3\t2\nval\tpicture.memc\t3\thigh\n"
+        CopiedPictures s = CopiedPictures.parse("inputs 1\nsame\nentry\tmovie|SDR\t3\t2\nval\tpicture.memc\t3\thigh\n"
                 + "taken\t1\t3\nbefore\t2\tpicture.memc\toff\nback\t3\n");
         assertWithMessage("store: parsed")
                 .that(s.same && s.entries.get("movie|SDR").ver == 3 && s.entries.get("movie|SDR").undo == 2
                         && "high".equals(s.entries.get("movie|SDR").vals.get("picture.memc")) && s.entries.get("movie|SDR").back.containsKey(3)).isTrue();
-        assertWithMessage("store: round trip").that(s.text()).isEqualTo(InputCopy.Stored.parse(s.text()).text());
-        assertWithMessage("store: another version is stock").that(InputCopy.Stored.parse("inputs 9\nsame\n").same).isFalse();
+        assertWithMessage("store: round trip").that(s.text()).isEqualTo(CopiedPictures.parse(s.text()).text());
+        assertWithMessage("store: another version is stock").that(CopiedPictures.parse("inputs 9\nsame\n").same).isFalse();
         assertWithMessage("store: broken text is stock")
-                .that(InputCopy.Stored.parse("inputs 1\nentry\tx").entries.isEmpty()
-                        && InputCopy.Stored.parse("inputs 1\nval\ta\t1\tb\n").entries.isEmpty()).isTrue();
-        assertWithMessage("store: empty when nothing").that(new InputCopy.Stored().text().isEmpty()).isTrue();
+                .that(CopiedPictures.parse("inputs 1\nentry\tx").entries.isEmpty()
+                        && CopiedPictures.parse("inputs 1\nval\ta\t1\tb\n").entries.isEmpty()).isTrue();
+        assertWithMessage("store: empty when nothing").that(new CopiedPictures().text().isEmpty()).isTrue();
     }
 
     @Test void theKeyIsAModeAndAFormat() {
