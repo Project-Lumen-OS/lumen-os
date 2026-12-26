@@ -17,7 +17,7 @@ import org.lumen.privacy.LumenServers
  * call it, some as their only address, so the server keeps answering it. No tracked file of this tree names it, a part of `kt net-endpoints check`.
  *
  * This stops an ACCIDENTAL return: a copy-paste, an old doc or config, a generated file, an archive or an image checked in, a path named after it. It is no defence
- * against somebody with commit rights who hides it. So it reads the checkout as it is, which is the commit in CI: every path, the target of a link, every file by
+ * against somebody with commit rights who hides it. So it reads the checkout as it is, and check.yml first makes sure that this is the commit it asks: every path, the target of a link, every file by
  * its bytes whatever its type (UTF-16 too), and what a gzip or a zip (jar, apk) holds. A packed format that it cannot open, or a broken one, is red.
  */
 object RetiredNames {
