@@ -79,10 +79,11 @@ class Documents(private val files: Set<String>, private val rules: TextRules, pr
         found.groupValues[1].replace(value) { it.value.replace(' ', '_') }.split(' ').filter { it.isNotEmpty() && it[0] != '-' }.takeWhile(task::matches).let { if (apart) it else it.take(1) }
     }.toList()
 
+    /** A project is named after its folder, or settings.gradle.kts gives it a name of its own. */
     private fun isTask(name: String): Boolean {
         if (name.split('-', ':').any { it.length > 1 && it.all(Char::isUpperCase) }) return true
         val parts = name.trim(':').split(':')
-        return parts.last() in tasks && parts.dropLast(1).all { project -> folders.any { it.substringAfterLast('/') == project || it.split('/').takeLast(2).joinToString("-") == project } }
+        return parts.last() in tasks && parts.dropLast(1).all { project -> project in tasks || folders.any { it.substringAfterLast('/') == project || it.split('/').takeLast(2).joinToString("-") == project } }
     }
 
     companion object {
