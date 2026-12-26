@@ -16,7 +16,7 @@ import android.util.Log;
  * is not wanted closes itself, also when Android starts it long after it was asked for. The blank wins, and the person window
  * is there again when the blank goes and somebody still stands there.
  *
- * <p>No vendor call and no stored state: it lives in this process and is gone after a reboot (stock analysis: the vendor's
+ * <p>No vendor call and no stored state: it lives in this process and is gone after a reboot (the vendor's
  * own eye-protection calls 61 / 126 are stored outside /data and 66 drives the vendor cover, so none is used). A persistent
  * system app may start an activity from the background (as NoticeActivity). {@link #blank} and {@link #unblank} wait for the
  * result and run on the HAL thread, never on the main thread; {@link #ensure} puts the window back within

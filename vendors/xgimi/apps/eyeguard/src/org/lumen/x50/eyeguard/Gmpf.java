@@ -8,20 +8,20 @@ import org.lumen.hal.AidlTransport;
 import org.lumen.hal.GmpfModel;
 
 /**
- * X50 ONLY (XGIMI G0111, X50 Ultra, mt9681): the one path from this app to XGIMI's stable AIDL vendor services
+ * The one path from this app to XGIMI's stable AIDL vendor services
  * "xgimi.hardware.gmpf.I{Display,System,Power}Manager/default" (format aidl, V1, hash rule of the model,
  * org.lumen.hal.GmpfModel; devices/g0111/research/aidl_codes.tsv). Raw Binder transactions laid out as the stock Java
- * proxies of the X50: writeInterfaceToken + arguments -> transact -> readException + value (the wire of
+ * proxies: writeInterfaceToken + arguments -> transact -> readException + value (the wire of
  * AidlCaller of the projector app).
  *
- * Allow list: only the members of {@link Call} can be sent; the list equals stock analysis
- * allowed_x50eyeguard.tsv and is held to it by the rules of the packages (also on the dex). Writes are
+ * Allow list: only the members of {@link GmpfCall} can be sent; the list equals devices/g0111/research/allowed_x50eyeguard.tsv
+ * and is held to it by the rules of the packages (also on the dex). Writes are
  * only the stock boot handshake (Handshake), each value a constant of one method: SystemManager 32 setBootAnimState
  * 1 / 2, 36 setSystemUIState 1, PowerManager 2 goToBootCompleted 0 / 1. Getters: 127 eye-protection mode, 62 the
  * user's eye-protection switch, 33 boot-animation state.
  *
  * Never sent, because the vendor stores them outside /data (the Env store in the xgimicri partition, shared by the stock
- * system, a DSU trial and Lumen; stock analysis): 61 setHumanDetectOnOff / 101 setHumanDetectOnOffEx
+ * system, a DSU trial and Lumen): 61 setHumanDetectOnOff / 101 setHumanDetectOnOffEx
  * (key HumanDetect_OnOff, the stock switch "smart eye protection"), 126 setHumanDetectMode (key hd_cutout_mask_mod, the
  * stock follow / safe mode choice). 66 setHumanDetectScreenOnOff is not stored, but it drives the vendor's own
  * eye-protection cover (light flag 0x400 and the 503 / 603 events the stock UI reacts to), so it is not sent either:
@@ -32,9 +32,8 @@ import org.lumen.hal.GmpfModel;
  * table devices/g0111/research/aidl_codes_v1254.tsv is v1.2.64's without DisplayManager 217..223, every call of this
  * class with the same code and signature there; the RS30 hash on the RS30); a mismatch closes that interface for the
  * process (an HB, whose hash differs, or another firmware gets nothing).
- * checkService only (never the blocking getService); calls on the main thread are refused. Since 2026-11-10 the
- * transport itself (guard, transact, call log) is the shared org.lumen.hal.AidlTransport (vendors/xgimi/modules/lumen-hal, the
- * same code this class held); this class keeps the allow list (Call) and the fixed values.
+ * checkService only (never the blocking getService); calls on the main thread are refused. The guard, the transaction and the
+ * call log are those of the shared org.lumen.hal.AidlTransport (vendors/xgimi/modules/lumen-hal).
  */
 final class Gmpf extends AidlTransport<GmpfCall> {
     private static final String TAG = "LumenEye";

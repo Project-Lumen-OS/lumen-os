@@ -10,7 +10,7 @@ import org.lumen.ui.TvFocus;
 
 /**
  * Tells the user (main thread). A blank notice (BLANKED, BLANKED_MASK) goes on the cover itself, once: the eye window of
- * {@link CoverActivity}, and no dialog over it (t13 live: dialog and cover line showed the same text twice). Eye
+ * {@link CoverActivity}, and no dialog over it. Eye
  * protection switched off by the user is no notice at all: stock keeps the picture on. FAILED (the cover could not be put
  * up) is a dialog, {@link NoticeActivity}: in the image the app is a persistent system app, which Android lets start an
  * activity from the background. Anywhere else (a test install in /data) background activity

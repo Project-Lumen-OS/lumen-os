@@ -4,11 +4,10 @@ package org.lumen.x50.eyeguard;
 /**
  * The fail-safe action itself (pure, host-tested with a fake HAL). Nothing here writes a vendor setting.
  *
- * Vendor modes (DisplayManager 127 getHumanDetectMode, stock X50 SystemUI and settings, stock analysis
- * the design notes E.2): 0 = EYE_PROTECT_DEFAULT_MODE, "eye follow": the picture keeps running and nativeui
+ * Vendor modes (DisplayManager 127 getHumanDetectMode, stock SystemUI and settings): 0 = EYE_PROTECT_DEFAULT_MODE, "eye follow": the picture keeps running and nativeui
  * draws a black silhouette over the person; 1 = EYE_PROTECT_SAFE_MODE, "be at ease": the vendor covers the whole
  * picture itself (no drawer needed). The mode is the user's choice and the vendor keeps it outside /data (Env key
- * hd_cutout_mask_mod, written by 126 setHumanDetectMode, stock analysis), so this app only READS it:
+ * hd_cutout_mask_mod, written by 126 setHumanDetectMode), so this app only READS it:
  * with the drawer down, mode 1 needs nothing ({@link EnforceResult#ALREADY_SAFE}), any other value is eye follow without a
  * mask ({@link EnforceResult#EYE_FOLLOW}) and {@link Guard} blanks the picture instead.
  *

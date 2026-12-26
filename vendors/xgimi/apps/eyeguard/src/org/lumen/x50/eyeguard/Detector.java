@@ -7,9 +7,8 @@ import org.lumen.hal.GmpfModel;
  * The vendor's human-detection server itself (pure, host-tested). The boot handshake ({@link Armed#of}) only proves
  * that the vendor got its boot signal; it does not prove that the detector runs. On the X50 the person detection
  * behind the eye-follow mask is the vendor service hd_server2 (init.xgimi.gmpf.rc: class main, disabled, started by
- * the vendor; persist.vendor.xgimi.hd_server=2). Stock v1.2.64 and the t5 / t6 trials start it 9 to 11 s after
- * xgimi_middle (ro.boottime.hd_server2); init restarts it every 5 s while it exits early in the boot. In the t7 trial
- * it never started, and the old rule still said ARMED (stock analysis B1).
+ * the vendor; persist.vendor.xgimi.hd_server=2). It starts 9 to 11 s after xgimi_middle (ro.boottime.hd_server2);
+ * init restarts it every 5 s while it exits early in the boot. It can also never start.
  *
  * <p>What an app can read without root: init.svc.hd_server2 (running / restarting / stopped), its pid
  * init.svc_debug_pid.hd_server2 and the time of its first start ro.boottime.hd_server2 (the X50 runs permissive, as
@@ -18,22 +17,20 @@ import org.lumen.hal.GmpfModel;
  * stops after its first steady run: they tell one vendor restart from a loop ({@link Track#notSteady}).
  *
  * <p>Which service it is comes from the model table ({@link #serviceOf}, org.lumen.hal.GmpfModel.detector). The RS30
- * has none: its detection runs inside xgimi_middle (multi-point ToF threads), so there the handshake's own
- * xgimi_middle pid check is the detector check. Requiring hd_server2 there covered the picture on every RS30 boot,
- * because the RS30 vendor never starts it (stock dump: switch on, no hd_server2).
+ * has none: its detection runs inside xgimi_middle (multi-point ToF threads) and its vendor never starts hd_server2, so
+ * there the handshake's own xgimi_middle pid check is the detector check.
  */
 final class Detector {
     /** the same pid running at least this long: more than two of init's 5 s restart periods */
     static final long STABLE_MS = 12_000L;
-    /** first start of hd_server2 after xgimi_middle: stock 9-10 s, trials 11 s; later = never started */
+    /** first start of hd_server2 after xgimi_middle: it takes 9 to 11 s; later = never started */
     static final long START_MS = 30_000L;
     static final String SERVICE = "hd_server2";
     /** the armed reason where the model has no detector service */
     static final String IN_VENDOR = "detection runs inside xgimi_middle (no detector service on this model)";
     /**
      * One stop of a detector that had run steadily is a single vendor restart: init starts it again within its 5 s
-     * restart period and the cover lifts {@link #STABLE_MS} later (a user report: one hd_server2 exit after a 19 min
-     * memory stall, picture back 12 s later). The card says the picture comes back by itself. This many stops within
+     * restart period and the cover lifts {@link #STABLE_MS} later. The card says the picture comes back by itself. This many stops within
      * {@link #REPEAT_WINDOW_MS} are a loop that does not end by itself: the card asks for a restart of the projector.
      */
     static final int REPEAT_STOPS = 3;

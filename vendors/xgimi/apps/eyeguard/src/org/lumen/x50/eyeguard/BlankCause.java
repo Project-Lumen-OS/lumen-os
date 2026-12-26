@@ -3,8 +3,7 @@ package org.lumen.x50.eyeguard;
 
 /**
  * Why human detection is not armed ({@link Armed}), in the groups the cover card names in plain words
- * (Notice.causeRes): the BLANKED card says the real reason instead of one fixed text (RS30 beta1 live: every reason
- * read "did not confirm its start-up").
+ * (Notice.causeRes): the BLANKED card says the real reason instead of one fixed text.
  */
 enum BlankCause {
     /** armed or still pending: no reason to tell */

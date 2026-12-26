@@ -16,19 +16,18 @@ running, so that nobody looks into the light unprotected.
 | an image of the family on another model keeps the cover up | `Device`, `Fit`, `ForeignBlank` |
 | the calls to the vendor and their generated codes | `Gmpf`, `GmpfCall`, `GmpfIface`, `HalCodes` |
 
-It runs on every model of the MT9681 family (X50, TITAN, RS30, MIRA, AURA). On stock, eye follow (eye-protection mode 0, "eye follow") keeps the picture running and the stock program
+It runs on every projector with the MT9681 chip (X50, TITAN, RS30, MIRA, AURA, Dangbei S9 Ultra Max). On stock, eye follow (eye-protection mode 0, "eye follow") keeps the picture running and the stock program
 `/system/bin/nativeui` draws a black silhouette over a person in front of the lens. On Lumen that program comes from
 the user's own projector (the need=eye lines of `devices/g0111/image/x50_blobs_allow.txt`) and the image reports its state in
-`sys.lumen.nui`. The vendor never checks that the mask was drawn (the design notes), so
+`sys.lumen.nui`. The vendor never checks that the mask was drawn, so
 without the drawer eye follow masks nothing. This app is the fail-safe for that case.
 
 ## Eye-protection settings: only the projector menu writes them
 
 This app sends no setter of the eye-protection settings; the switch and the mode are rows of the projector menu
 (`apps/LumenProjector`: 61 `setHumanDetectOnOff` + `persist.sys.humandetect.enable` + 127 / 62 read back, 126 for the
-mode, exactly as stock newsettings MoreRepository / MoreViewModel; since t20 with argument ranges the transport
-enforces). The vendor keeps the stock eye-protection settings outside `/data`, in its Env store (xgimicri partition), which the
-stock system, a DSU trial and Lumen share (the design notes, libxgimi disassembly and xgimicri dumps):
+mode, exactly as stock newsettings MoreRepository / MoreViewModel). The vendor keeps the stock eye-protection settings outside `/data`, in its Env store (xgimicri partition), which the
+stock system, a DSU trial and Lumen share:
 61 `setHumanDetectOnOff` / 101 `setHumanDetectOnOffEx` write `HumanDetect_OnOff` (the stock switch "smart eye
 protection", 智能防射眼; off = the vendor never starts the detector `hd_server2`), 126 `setHumanDetectMode` writes
 `hd_cutout_mask_mod` (follow / safe mode). 66 `setHumanDetectScreenOnOff` is not stored, but it drives the vendor's
@@ -37,8 +36,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
 
 ## What it does
 
-- The window for a person near the lens on every RS30 (2026-12-07; G0155, G0170, G0171, G0169 and the old line G0114, G0115, G0124,
-  G0125: the vendor's multi-point ToF, HumanDetect.ini SOURCE_MODE 4). The RS30 recipe runs the Z9X / HB native-UI fifo
+- The window for a person near the lens on every RS30 (the vendor's multi-point ToF, HumanDetect.ini SOURCE_MODE 4). The RS30 recipe runs the Z9X / HB native-UI fifo
   stub (`vendors/xgimi/image/nui_fifo.rc` / `.sh`) in place of the stock drawer: the stub answers the vendor and reports
   its card command in `sys.lumen.eyecard` (1: `1;generalGraphics;...HDNativeUI_MultTof.bmp`, 0: `3;generalGraphics;`; `mask` and `clear`
   for a detector that wants a silhouette, on no model of this family today).
@@ -61,8 +59,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   covers it), and the user's switch (`StockSwitch`, `Armed.withSwitch`): 62 `getHumanDetectOnOff`
   (the vendor's Env store, shared by stock, DSU and Lumen; thread `lumen-switch`, once the service answers, then every
   60 s, every 2 s for 30 s after a poke). `persist.sys.humandetect.enable` decides nothing: each
-  system keeps its own copy in its own `/data`, so it goes stale (t13 live: switched on again in stock, the same DSU
-  trial still had `false` from an earlier menu write and stayed covered while 62 read on and `hd_server2` ran). A
+  system keeps its own copy in its own `/data`, so it goes stale when somebody uses the switch in another system. A
   change of the property only pokes the 62 reader; LumenProjector makes it follow 62 at boot. Before a value: PENDING
   inside the 270 s window.
 - Switch off = nothing to guard (`ArmState.OFF`), exactly as stock: newsettings `MoreRepository.setHumanDetectOnOff`
@@ -80,7 +77,7 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   restarted, did not confirm its start-up, the detection program did not start or keeps stopping) or BLANKED_MASK.
   One restart of the detection program (`hd_server2` lost its pid after a steady run, init brings it back) is not
   "keeps stopping": its own card says the program restarted and the picture comes back by itself in a few seconds,
-  no restart of the projector (a user report). The restart card comes only for 3 stops within 10 min, or when the
+  no restart of the projector. The restart card comes only for 3 stops within 10 min, or when the
   program is not running steadily 42 s (30 s start + 12 s steady) after its last stop; a calm card already shown is
   told again with the new reason (`Detector.Track.notSteady`, `Guard`).
   The cover has no button. The gear key over it opens the eye card of LumenProjector (`EyeCardActivity`:
@@ -97,9 +94,8 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
   toast otherwise.
 - The complete call list is `devices/g0111/research/allowed_x50eyeguard.tsv` (8 calls), enforced by
   the rules of the packages on the sources (`appRules`) and the dex (`dexRules`). None of 61, 66, 101 and 126 is one of them, and every test of
-  the whole app looks at what its vendor got. Interface guard: version 1 and the X50 hash `715affd0...` (stock v1.2.64, any firmware) or `ecadd76e...` only
-  on stock v1.2.54 (`org.lumen.hal.HashRule`; that table, `devices/g0111/research/aidl_codes_v1254.tsv`, has every call
-  of this app with the same code), or nothing is sent.
+  the whole app looks at what its vendor got. Interface guard: version 1 and a hash that the rule of the model takes on the firmware that
+  runs (`org.lumen.hal.GmpfHash`), or nothing is sent. Every table behind these hashes has the calls of this app with the same codes.
 - Works on every model of `org.lumen.hal.GmpfModel` (`Device`: `ro.lumen.device` and `ro.boot.xgimi.modelname` name the
   same row). An image of the family on another model keeps the cover up (`ForeignBlank`); on any other image the app is idle.
 
@@ -115,7 +111,7 @@ dialogs) and the eye card over the cover, never as a side effect of a safety act
 It is not signed. A release signs it with the platform key of the model (`tools/sign/README.md`) and installs it as
 `/system/app/LumenEyeGuard/LumenEyeGuard.apk` (persistent needs the system partition), allowed in
 `devices/g0111/image/hal_apps.json` (HAL_APP: that path, the staged bytes, the g0111 signer, exactly the eight
-calls). In the X50 test image since t3; the cover since t9.
+calls).
 
 ## Unproven (needs the projector)
 

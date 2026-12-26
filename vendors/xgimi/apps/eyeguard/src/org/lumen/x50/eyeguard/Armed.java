@@ -4,7 +4,7 @@ package org.lumen.x50.eyeguard;
 /**
  * Is the vendor's human detection armed (pure, host-tested)? nativeui running is not enough: every HumDet path of the
  * X50 libxgimi first waits in HumDet_Process::hdWaitForSystemBootComplete for getBootAnimState() == 2, 3000 x 100 ms,
- * and gives up for the boot after that ("Boot Wait Too Long!!", stock analysis B1). The wait starts in
+ * and gives up for the boot after that ("Boot Wait Too Long!!"). The wait starts in
  * the vendor service xgimi_middle, so detection is armed only when
  *  - 32 setBootAnimState(2) reached the service ({@link Handshake.Status#stoppedAt}) at most {@link #WINDOW_MS} after
  *    xgimi_middle started (ro.boottime.xgimi_middle; the vendor wait is at least 300 s from a later point, the 30 s
@@ -18,7 +18,7 @@ package org.lumen.x50.eyeguard;
  * {@link Handshake#READ_RETRY_MS} apart), and either still inside the window or after a real value was read before
  * in this process. NOT_ARMED (fail closed): a real value other than 2, another xgimi_middle pid, D too late, the
  * window passed without a real value, the read budget spent, the handshake given up, no vendor start time.
- * The handshake alone is not enough: {@link #withDetector} also needs the detector hd_server2 itself (t7 lesson), and
+ * The handshake alone is not enough: {@link #withDetector} also needs the detector hd_server2 itself, and
  * {@link #withSwitch} the user's own eye-protection switch (stock "smart eye protection"), which this app only reads:
  * switched off it is {@link ArmState#OFF}, nothing to guard, as on stock.
  */
@@ -148,9 +148,8 @@ final class Armed {
      * persist.sys.humandetect.enable in the /data of the system that wrote it. Only the vendor store decides here:
      * sw = the value of 62 getHumanDetectOnOff (1 on, 0 off, -1 not read yet), unreadable = reads in a row without a
      * value. The property (prop, "" when not set) is NO input of the decision: every system keeps its own copy in its
-     * own /data, so it can be stale (t13 live: protection switched on again in the stock system, then the same DSU
-     * trial booted with its own persist.sys.humandetect.enable=false from an earlier menu write while 62 read on and
-     * hd_server2 ran, and the old rule kept the picture covered for good). LumenProjector makes the property follow 62
+     * own /data, so it can be stale: protection switched on again in the stock system, and a trial starts with its own
+     * persist.sys.humandetect.enable=false of an earlier menu write while 62 reads on and hd_server2 runs. LumenProjector makes the property follow 62
      * at boot; here a property that disagrees with an armed 62 only goes into the log line.
      * {@link ArmState#OFF} (whatever h says) when 62 reads off: the user turned protection off after the stock warning,
      * the vendor runs no detection, and stock keeps the picture on (newsettings MoreRepository.setHumanDetectOnOff:

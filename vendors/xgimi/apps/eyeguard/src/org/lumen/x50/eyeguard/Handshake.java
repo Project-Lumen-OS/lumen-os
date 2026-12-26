@@ -3,11 +3,10 @@ package org.lumen.x50.eyeguard;
 
 /**
  * The stock X50 boot handshake with the vendor gmpf service, replayed in one thread (pure, host-tested with a fake
- * {@link Env}; ported from the BootSequence of the HB). Every vendor human-detection path and the keystone start-up
+ * {@link Env}). Every vendor human-detection path and the keystone start-up
  * thread of the X50 libxgimi wait for setBootAnimState(2) (HumDet_Process::hdWaitForSystemBootComplete: 3000 x 100 ms,
- * then "Boot Wait Too Long" and the detector gives up; stock analysis A11, B1). On the stock X50 system
- * (v1.2.64 dump, stock analysis) five places send it; under a GSI none exists, so this class sends
- * the same values in the same phases:
+ * then "Boot Wait Too Long" and the detector gives up). On the stock X50 system five places send it; under a GSI none
+ * exists, so this class sends the same values in the same phases:
  *
  *   connect ISystemManager + IPowerManager (every 500 ms, at most 120 s), version 1 + X50 hash guard (Gmpf). An
  *   interface that the guard refuses ends the wait at once: detection is not armed, and the picture is covered
@@ -23,8 +22,8 @@ package org.lumen.x50.eyeguard;
  *   read back 33 getBootAnimState into {@link Status}, then again every {@link #RECHECK_MS}. A read that gives no
  *   real value (an exception, a binder failure, a negative value) is read again {@link #READ_RETRY_MS} later, up to
  *   {@link #READ_TRIES} reads in a row (about 12 s); {@link Armed} counts it as PENDING meanwhile and as NOT_ARMED once
- *   the budget is spent ({@link Status#unreadable}). A busy boot (load ~40, binder transactions to dying processes)
- *   made one such read black out the projector in t6.
+ *   the budget is spent ({@link Status#unreadable}): in a busy boot (load ~40, binder transactions to dying processes)
+ *   one such read alone must not cover the picture.
  * Nothing else is periodic: the stock system has no keep-alive towards gmpf.
  *
  * Once per boot: each phase (early = A..C, late = D..E) is stored with the kernel boot_id after delivery, so a restart

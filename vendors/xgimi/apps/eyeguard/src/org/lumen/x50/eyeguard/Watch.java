@@ -18,7 +18,7 @@ import java.util.concurrent.Executors;
  * at BOOT_COMPLETED; hands the decisions of {@link Guard} to the HAL thread "lumen-eye-hal" ({@link Enforce#run} with
  * {@link Gmpf}, one call at a time: a call may block in the vendor's native-UI path) and its notices to the main
  * thread ({@link Notice}). init does not tell apps about property changes, so polling is what notices
- * init.svc.nativeui=stopped / sys.lumen.nui=down within a second. Started only on the X50 (App, BootReceiver).
+ * init.svc.nativeui=stopped / sys.lumen.nui=down within a second. Started only on an image of its own model (App, BootReceiver).
  * It also runs the stock boot handshake ({@link Handshake}, thread "lumen-boot") and judges from its result whether the
  * vendor's human detection is armed ({@link Armed}: handshake, the model's detector service (hd_server2 on the X50, none
  * on the RS30) and the user's eye-protection
@@ -27,8 +27,7 @@ import java.util.concurrent.Executors;
  * ({@link Cover}), which ends ({@link Enforce#restore}) once detection is armed again with the drawer running (after
  * the switch is turned on: hd_server2 started by the vendor and steady for Detector.STABLE_MS), or once the user
  * switched protection off (stock: no detection and the picture stays on). On the models of the fifo stub it also tells
- * the cover when somebody is near the lens ({@link PersonCard}, every {@link #CARD_MS}). No vendor setting is written here
- * (stock analysis).
+ * the cover when somebody is near the lens ({@link PersonCard}, every {@link #CARD_MS}). No vendor setting is written here.
  */
 final class Watch {
     private static final String TAG = "LumenEye";

@@ -2,7 +2,7 @@
 package org.lumen.x50.eyeguard;
 
 /**
- * State of the stock eye-protection drawer /system/bin/nativeui on the Lumen X50 image (pure, host-tested).
+ * State of the stock eye-protection drawer /system/bin/nativeui on an image of the X50 line (pure, host-tested).
  *
  * Inputs, all system properties:
  *  - sys.lumen.nui, set once per boot by release/ota/image/lumen_blobs.sh (post-fs-data) and lumen_nui.rc:
@@ -13,8 +13,7 @@ package org.lumen.x50.eyeguard;
  *  - sys.boot_completed: before it, "ok" with the service not yet running is the normal start-up order
  *    (class main starts nativeui on nonencrypted), so it waits; after it, that is a failure.
  * Eye follow (vendor mode 0) has a drawn mask only in {@link NuiKind#OK}. Every other value, also one this code does not
- * know, means the vendor's mask command draws nothing (libxgimi never falls back, stock analysis
- * section 5): fail closed.
+ * know, means the vendor's mask command draws nothing (libxgimi never falls back): fail closed.
  */
 final class NuiState {
     final NuiKind kind;

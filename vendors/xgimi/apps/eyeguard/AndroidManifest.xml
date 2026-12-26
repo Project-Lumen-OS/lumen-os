@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  org.lumen.x50.eyeguard: the X50 (G0111, codename g0111) eye-protection fail-safe. README.md has the details.
+  org.lumen.x50.eyeguard: the fail-safe of the eye protection on every MT9681 projector. README.md has the details.
   It sends the stock boot handshake (setBootAnimState 1 / 2, setSystemUIState 1, goToBootCompleted 0 / 1) that every
   vendor human-detection path waits for, and covers the picture with its own black full-screen window (CoverActivity, opaque)
   whenever human detection is not armed (handshake, the detector hd_server2) or eye follow is chosen while the mask
@@ -10,7 +10,7 @@
   opaque one would stop it, and an HDMI input would lose its signal. The app only READS the
   user's eye-protection settings (mode 127, switch 62); the projector menu's eye rows write them the stock way (61 +
   persist prop, 126; LumenProjector). The vendor keeps them outside /data,
-  shared with the stock system (stock analysis); persist.sys.humandetect.enable (per-system /data,
+  shared with the stock system; persist.sys.humandetect.enable (per-system /data,
   can be stale) decides nothing. directBootAware: the handshake starts before unlock,
   as on stock (SystemUI, XRMService). persistent: the process runs from boot on and keeps the watch alive; a
   persistent system app may also start its cover and notice activities from the background. usesNonSdkApi:

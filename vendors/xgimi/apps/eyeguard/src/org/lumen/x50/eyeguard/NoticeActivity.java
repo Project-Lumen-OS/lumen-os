@@ -20,8 +20,7 @@ import org.lumen.ui.theme.Ui;
 /**
  * The dialog for a cover that could not be put up ({@link GuardNotice#FAILED}; blank notices live on the cover,
  * {@link CoverActivity}): title, text, one OK button with the focus. Every colour is set here (dark card, light text,
- * the shared button), none comes from the DeviceDefault theme (t13 live: its button was a light fill with an invisible white
- * label). OK / Enter / Back close it from anywhere in the window (a remote press must never depend on where the focus
+ * the shared button), none comes from the DeviceDefault theme, whose button is a light fill with a white label. OK / Enter / Back close it from anywhere in the window (a remote press must never depend on where the focus
  * landed).
  */
 public final class NoticeActivity extends Activity {
