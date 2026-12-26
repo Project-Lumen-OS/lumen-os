@@ -66,7 +66,7 @@ final class SourceFinder {
         String iface = group != null ? group.getInterface() : null;
         long end = SystemClock.elapsedRealtime() + windowMs;
         int round = 0;
-        while (!cancelled.get() && SystemClock.elapsedRealtime() < end) {
+        while (!cancelled.get() && !Thread.currentThread().isInterrupted() && SystemClock.elapsedRealtime() < end) {
             String ip = fromTethering(c, 1500);
             if (ip != null) {
                 Log.i(TAG, "source " + ip + " from the DHCP lease list");
@@ -121,6 +121,8 @@ final class SourceFinder {
             synchronized (lock) {
                 if (found.get() == null) lock.wait(waitMs);
             }
+        } catch (InterruptedException e) {
+            Thread.currentThread().interrupt();
         } catch (Throwable t) {
             Log.w(TAG, "tethering clients: " + t);
         } finally {

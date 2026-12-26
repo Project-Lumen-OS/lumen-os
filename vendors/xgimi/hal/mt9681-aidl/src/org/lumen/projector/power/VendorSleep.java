@@ -136,7 +136,7 @@ public final class VendorSleep {
                 try {
                     g.power.lightWake();
                     music(c, AudioManager.ADJUST_UNMUTE);
-                    LightSequences.on(g.power);
+                    light(c, g.power);
                     Log.i(Unit.TAG, "wake: light standby ended, vendor wakeUp(2) sent (stock SleepThread)");
                 } finally {
                     if (sLight != null) sLight.release();
@@ -145,8 +145,14 @@ public final class VendorSleep {
             }
             if (before == null || !before.equals(now)) return;   // an STR ran: the power HAL resumed the vendor
             Log.i(Unit.TAG, "wake without STR: the light back (the vendor was not resumed)");
-            LightSequences.on(g.power);
+            light(c, g.power);
         });
+    }
+
+    /** The light back, on the HAL thread: not when the projector sleeps again meanwhile, the next wake brings it. */
+    private static void light(Context c, LightHal h) throws Exception {
+        if (ScreenState.now(c).isOn()) LightSequences.on(h);
+        else Log.i(Unit.TAG, "wake over before its light: the display is not on any more");
     }
 
     /** Stock SleepThread: adjustStreamVolume(STREAM_MUSIC, ADJUST_MUTE / ADJUST_UNMUTE, 0). */
