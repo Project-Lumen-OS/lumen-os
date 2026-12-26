@@ -4,7 +4,7 @@ One XGIMI build (`MTK9681/athenathirdultra`, job DOHKO, branch `MTK9681_YDN3_FAC
 models, the model chosen at boot from `ro.boot.xgimi.modelname`. Lumen OS supports their stock
 v1.1.47 and v1.2.27 (the two versions users run). No dump of one of these units
 exists: every fact comes from the official FULL OTAs, unpacked
-(`research/stock_v1147.tsv`, `stock_v1227.tsv`). The G0170 proved this route: its trial built from the official zip
+(`stock/v1.1.47.tsv`, `v1.2.27.tsv`). The G0170 proved this route: its trial built from the official zip
 was later byte-identical to a full dump of a unit.
 
 | model | codename | product | restore file |

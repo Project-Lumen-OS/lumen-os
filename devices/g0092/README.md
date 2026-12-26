@@ -30,7 +30,7 @@ names Dangbei nodes with the suffix `_db`; each was read in the unit's own newse
 definitions) and calls the same stock action as the Z9X node: `manual_keystone_db`, `keystone_non_inductive_real_time_db`,
 `projection_area_self_adapt_db`, `curtain_projection_self_adapt_db`, `smart_auto_focus_db`, `image_ai_contrast_db`,
 `picture_super_resolution_switch_db`, `auto_keystone_ak3_db` and `image_mode_3_color_temp_mdpro` (the dapeng colour
-temperature map). Picture modes: own id table `research/picture_modes.tsv`, the rows the app reads are
+temperature map). Picture modes: its own ids, the rows the app reads are
 `hal/picture_modes.tsv`; AI 10, sport 9, HDR Vivid 26, colour accuracy 29, office 25 and performance 5 equal the Z9X ids
 and show (the HIDL line layer's list); its Standard is the teleplay id 7 (Z9X: 1), and with Movie 1, Gorgeous 0 and
 Dangbei's picture master 37 it stays out until a unit has shown what they do: read, they are "Other". The projection settings of the stock open an app of

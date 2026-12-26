@@ -11,7 +11,7 @@ apps and on the server is made of it. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.
 | `certs/` | the public certificates of its keys: `platform`, `ota`, and `apex/` if its modules have keys of their own. There is no private key in this repository |
 | `hal/` `signal.tsv` `source.tsv` `sensors.tsv` | tables of its app: picture modes, rows of the original menu, the signal panel, the inputs, the sensors. Most models take those of their family |
 | `app/` | a recipe or an optional part of an app that only this model has |
-| `stock.tsv` `research/` | the evidence: facts of the original firmware, each with the file that it was read from. A fact with the name of a word about the hardware, such as `platform`, is held against that word. Never a file of the firmware itself |
+| `stock.tsv` `stock/` | the evidence: facts of the original firmware, each with the file that it was read from. What one version alone says is in `stock/v1.2.28.tsv`. A fact with the name of a word about the hardware, such as `platform`, is held against that word. Never a file of the firmware itself |
 
 A model with `image = 'none'` in `[device]` is in preparation: it is described, has no table `[release]` and gets no image, no start and no release. `./gradlew :image-plan:modelGaps` says what it still lacks.
 

@@ -147,26 +147,30 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
 - What: facts the code must match to work with the hardware (feature tables, EDID, model files) kept as test data. The Lumen licence does not cover them
 - Files:
   - `apps/core/lumen-menu/`
-  - `devices/g0092/research/`
-  - `devices/g0100/research/`
-  - `devices/g0104/research/`
-  - `devices/g0109/research/`
-  - `devices/g0110/research/`
-  - `devices/g0111/research/`
-  - `devices/g0114/research/`
-  - `devices/g0115/research/`
-  - `devices/g0124/research/`
-  - `devices/g0125/research/`
-  - `devices/g0130/research/`
-  - `devices/g0147/research/`
-  - `devices/g0155/research/`
-  - `devices/g0168/research/`
-  - `devices/g0170/research/`
-  - `devices/g0171/research/`
-  - `devices/h0061/research/`
-  - `devices/h0062/research/`
-  - `devices/h0063/research/`
+  - `devices/g0063/`
+  - `devices/g0067/`
+  - `devices/g0070/`
+  - `devices/g0077/`
+  - `devices/g0078/`
+  - `devices/g0079/`
+  - `devices/g0086/`
+  - `devices/g0087/`
+  - `devices/g0088/`
+  - `devices/g0089/`
+  - `devices/g0104/stock/`
+  - `devices/g0109/stock/`
+  - `devices/g0110/stock/`
+  - `devices/g0114/stock/`
+  - `devices/g0115/stock/`
+  - `devices/g0124/stock/`
+  - `devices/g0125/stock/`
+  - `devices/g0155/stock/`
+  - `devices/g0168/stock/`
+  - `devices/g0170/stock/`
+  - `devices/g0171/stock/`
+  - `vendors/xgimi/firmware/`
   - `vendors/xgimi/hal/`
+  - `vendors/xgimi/hal-tables/`
   - `vendors/xgimi/lines/`
   - `vendors/xgimi/modules/`
 

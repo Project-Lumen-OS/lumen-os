@@ -154,7 +154,7 @@ what = 'facts the code must match to work with the hardware (feature tables, EDI
 paths = [
     '^vendors/xgimi/hal/[^/]+/test/features/feature_[^/]+\.xml$',
     '^vendors/xgimi/modules/lumen-about/test/models/',
-    '^devices/[^/]+/research/(?!.*\.(?:py|sh)$)',
-    '^vendors/[^/]+/lines/[^/]+/research/(?!.*\.(?:py|sh)$)',
+    '^(?:devices/[gh]\d+|vendors/xgimi/(?:lines|firmware)/[^/]+)/stock(?:/|\.tsv$)',
+    '^vendors/xgimi/hal-tables/.*/codes\.tsv$',
     '^apps/core/lumen-menu/test/stock/',
 ]

@@ -13,7 +13,7 @@ product = 'Product_athena3ultra'
 [catalog]
 # The way back: the official XGIMI file of the unit's own stock version, the model's UpdateBinName (xgimiconfig G0114
 # system.ini) in the folder of that build (sizes and md5 from the CDN, sha256 after a full download: the line's
-# research/stock_v*.tsv and the site's restore sums).
+# stock/v*.tsv and the site's restore sums).
 restore_files = 'v1.1.47:2390561536:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirdultra/MTK9681_DOHKO_1.1.47_20260524-180039/XGIMI_HORSEPOPULAR_XR07C.bin v1.2.27:2399802112:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirdultra/MTK9681_DOHKO_1.2.27_20260629-223527/XGIMI_HORSEPOPULAR_XR07C.bin'
 
 [release]

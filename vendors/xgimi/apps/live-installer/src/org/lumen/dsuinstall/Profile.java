@@ -111,7 +111,9 @@ public final class Profile {
      * A model whose image is built for it alone (ro.lumen.device = the model code in small letters) on the partition rules
      * of the X50 line: AIDL boot HAL (vendor android.hardware.boot-service.default = AOSP libboot_control, A/B block at
      * misc+0x800), f2fs /data, system and the blobs fresh. The rest is the image's: its ABI, the blobs size and allow-list
-     * its reader uses, the eye guard, the ro.lumen.image_family it sets.
+     * its reader uses, the eye guard, the ro.lumen.image_family it sets. /data has to be the f2fs of the fstab in the first stage
+     * ramdisk (fstab.mt9681 of the stock v1.2.64, the live mounts of a G0111 too): Android formats it again only when its first
+     * 4 KiB are wiped, so an ext4 one would stay unmounted, and the start would hang.
      */
     private static Profile ownImage(String id, String model, String name, boolean arm64, int blobsSize, String allowList, boolean eyeSwitch,
             String imageFamily) {

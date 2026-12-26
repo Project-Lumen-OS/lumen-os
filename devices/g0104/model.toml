@@ -17,7 +17,7 @@ dlp_controller = '2 x TI DLPC8555'
 [catalog]
 # The way back: the official XGIMI file of the unit's own stock version, the model's UpdateBinName (xgimiconfig G0104
 # system.ini) in the folder of that build (sizes and md5 from the CDN, sha256 after a full download: the line's
-# research/stock_v*.tsv and the site's restore sums).
+# stock/v*.tsv and the site's restore sums).
 restore_files = 'v1.3.1:2404520704:https://product-library.static.xgimi.com/firmware/release/MTK9681/bollywoodproguonei/MTK9681_OSCAR_1.3.1_20260629-152744/XGIMI_HORSEPOPULAR_XR03F.bin v1.4.3:2404520704:https://product-library.static.xgimi.com/firmware/release/MTK9681/bollywoodproguonei/MTK9681_OSCAR_1.4.3_20260825-142412/XGIMI_HORSEPOPULAR_XR03F.bin'
 
 [wallcolor]

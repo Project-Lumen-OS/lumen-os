@@ -151,7 +151,7 @@ The same task refuses a list of global keys that Android would not read, a butto
 | `ImageRules` | what a plan forgets: a path that an init file names and nobody makes, the net under an installation, a part of the updates in an image that is only started live |
 | `ServiceRules` | a decision in `policy/services.tsv` for every service, what happens to it when the memory gets short |
 | `KeyRules` | the power buttons and the gear of every remote, in the key layouts as the image has them in the end |
-| `StockRules` | the menu and the profile against what somebody has read in the stock: `stock.tsv` and `research/stock_v*.tsv` of the model, `devices/_menu` for all |
+| `StockRules` | the menu and the profile against what somebody has read in the stock: `stock.tsv` and `stock/v*.tsv` of the model, `devices/_menu` for all |
 
 **What a model does not have is not in its image, and what it has is there.** `isolation` (the package of the same name, a part of `check`) puts what each model needs, by its files, beside what its assembled packages and its plan have, and names every difference in both directions:
 

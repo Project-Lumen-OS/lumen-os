@@ -22,7 +22,7 @@ internal class Menu(text: String) {
 }
 
 /**
- * What somebody has read in the official firmware of a model, `stock.tsv` and `research/stock_v*.tsv` in its folder and in those of its families: kind, key, value, evidence.
+ * What somebody has read in the official firmware of a model, `stock.tsv` and `stock/v*.tsv` in its folder and in those of its families: kind, key, value, evidence.
  * A `fact` is about the model or about one firmware, a `tree` or `node` about the settings app of the stock, a `diff` about a node that the Z9X has not, a `gap` is a node that
  * Lumen does not offer and says so, `feature` is a line of its feature.xml and `hw` one of its hardware files.
  */
@@ -30,7 +30,7 @@ internal class StockFacts(files: RuleFiles, model: Model) {
     private class Fact(val kind: String, val key: String, val values: List<String>)
 
     /** One file about one firmware, or what is not said about a certain one. The nearest folder comes first. */
-    private val documents: List<List<Fact>> = (listOf(model.own) + model.families).map { it.path }.flatMap { folder -> listOf("$folder/stock.tsv").filter { files.text(it) != null } + files.all(folder, "research").filter { it.substringAfterLast('/').run { startsWith("stock_v") && endsWith(".tsv") } } }
+    private val documents: List<List<Fact>> = (listOf(model.own) + model.families).map { it.path }.flatMap { folder -> listOf("$folder/stock.tsv").filter { files.text(it) != null } + files.all(folder, "stock").filter { it.endsWith(".tsv") } }
         .map { name -> files.rows(name).map { row -> if (row.size < 3 || row[0] !in kinds) throw RuleBroken("$name: \"${row.joinToString(" ")}\" is no kind, key, value and evidence") else Fact(row[0], row[1], row.drop(2)) } }
     private val all = documents.flatten()
 

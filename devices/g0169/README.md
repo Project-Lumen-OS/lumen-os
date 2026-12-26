@@ -19,13 +19,13 @@ one object per version (the model chosen at boot):
   (one ETag 8b2f54859b897c283aaf8ddb7f50931a, md5 checked after download);
 - v1.1.78, folder `MTK9681_DOHKO_1.1.78_20261104-153435`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2360873728 B (ETag
   9c641376ef8aea51c918299ed90d77b2, the XR05C and XR08C object), the next build of the v1.1.66 branch (the G0171's
-  `research/stock_v1178.tsv`, unpacked): the files of the G0169 folder,
+  `stock/v1.1.78.tsv`, unpacked): the files of the G0169 folder,
   its model props, the settings app, the gmpf table and the blobs set are the v1.1.66 ones;
 - v1.2.11, folder `MTK9681_DOHKO_1.2.11_20261116-155115`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2441351936 B (ETag
   63b9ece7e05776f63d1f5e813581780e, the XR05C object of the G0171 entry);
 - v1.2.28, folder `MTK9681_DOHKO_1.2.28_20261217-140855`: `XGIMI_HORSEPOPULAR_XR06C.bin` 2442924800 B (ETag
   0285b02ac05255b83efb135f122bdd54, the XR05C and XR08C object), the next build of the v1.2.11 branch (the G0171's
-  `research/stock_v1228.tsv`, unpacked, and a G0171 unit on it). Of the G0169 folder only the colour tables of
+  `stock/v1.2.28.tsv`, unpacked, and a G0171 unit on it). Of the G0169 folder only the colour tables of
   `dlp/cali/lut1d` and the version of the DLP controller image (11.5.20) differ from v1.2.11; its model props, the
   settings tree, the gmpf table and the blobs set are the same. No G0169 unit was read on it. It
   is supported on every model that it was made for, and is the recommended one here.
