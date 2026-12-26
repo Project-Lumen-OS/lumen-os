@@ -630,6 +630,23 @@ from = "live-keep-1226.md"
 en = "Lumen OS Live from a computer: trial.sh keep puts this version into the Live that you have already. Its apps and settings stay."
 ru = "Lumen OS Live с компьютера: trial.sh keep ставит эту версию в уже установленную Live. Приложения и настройки остаются."
 
+[[note]]
+id = "update-chip"
+day = "2026-12-26"
+for = "all"
+way = "ota"
+from = "update-chip-1226.md"
+en = "Lumen Home shows an update that waits as soon as the projector has started, in Turkish too."
+ru = "Главный экран Lumen показывает доступное обновление сразу после включения проектора, теперь и на турецком языке."
+
+[[note]]
+id = "receiver-name"
+day = "2026-12-26"
+for = "all"
+from = "update-chip-1226.md"
+en = "A projector without a name of its own appears under its model in screen mirroring. Files can be closed while it copies."
+ru = "Проектор без своего имени виден под названием модели при повторе экрана. «Файлы» можно закрыть во время копирования."
+
 # ---------------------------------------------------------------- since the betas of 19 December
 [[note]]
 id = "for-good"

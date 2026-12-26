@@ -1,0 +1,4 @@
+- Lumen Home shows an update that waits as soon as the projector has started. Before, its chip came only when Home was opened again after another app. Checked by tests, not yet on a projector.
+- In Turkish the chip of an update never showed at all, because the state of the update was written with Turkish letters. Checked by tests.
+- Files that is closed while it copies, moves or deletes no longer breaks when that work ends. Checked by tests, not yet on a projector.
+- A projector without a name of its own is called by its model in Lumen AirPlay (Store) and in screen mirroring. Before, AirPlay called every such projector XGIMI Z9X and screen mirroring called it Lumen.
