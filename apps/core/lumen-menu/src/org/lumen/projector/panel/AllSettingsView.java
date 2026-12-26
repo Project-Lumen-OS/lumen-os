@@ -47,7 +47,7 @@ final class AllSettingsView extends ViewGroup {
     private final TextView title;
     private final ScrollView scroll;
     private final LinearLayout list;
-    private final RowList frames = new RowList(MenuRowFrame.LIST);
+    private final RowList frames;
     private final FrameLayout tipCard;
     private View tipShown;
     private int current = -1;
@@ -75,6 +75,7 @@ final class AllSettingsView extends ViewGroup {
                 ViewGroup.LayoutParams.WRAP_CONTENT));
         list = new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
+        frames = new RowList(list, MenuRowFrame.LIST);
         scroll = new ScrollView(c);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -153,7 +154,7 @@ final class AllSettingsView extends ViewGroup {
         shown = page;
         title.setText(t);
         int y = scroll.getScrollY();
-        frames.fill(getContext(), list, page.rows());
+        frames.fill(page.rows());
         if (same && direction == 0) {
             scroll.scrollTo(0, y);
             return;
@@ -175,7 +176,7 @@ final class AllSettingsView extends ViewGroup {
     }
 
     void clear() {
-        list.removeAllViews();
+        frames.clear();
         shown = null;
         showTip(null, null);
     }

@@ -25,7 +25,7 @@ final class PopupCard extends ViewGroup {
     final ScrollView scroll;
     final LinearLayout list;
     final PopupParts.Keys keys;
-    private final RowList frames = new RowList(MenuRowFrame.POPUP);
+    private final RowList frames;
     final GradientDrawable bg = new GradientDrawable();
     View tip;
     int maxH = Integer.MAX_VALUE;
@@ -45,6 +45,7 @@ final class PopupCard extends ViewGroup {
         head = new PopupParts.Header(c);
         list = new LinearLayout(c);
         list.setOrientation(LinearLayout.VERTICAL);
+        frames = new RowList(list, MenuRowFrame.POPUP);
         scroll = new ScrollView(c);
         scroll.setVerticalScrollBarEnabled(false);
         scroll.setOverScrollMode(View.OVER_SCROLL_NEVER);
@@ -86,9 +87,11 @@ final class PopupCard extends ViewGroup {
         tip = newTip;
         bg.setColor(MenuStyle.PANEL);
         head.set(icon, page.getTitle(), value, null);
-        frames.fill(getContext(), list, page.rows());
+        frames.fill(page.rows());
         scroll.scrollTo(0, 0);
     }
+
+    void clear() { frames.clear(); }
 
     View target(int idx) { return RowList.target(list, idx); }
 

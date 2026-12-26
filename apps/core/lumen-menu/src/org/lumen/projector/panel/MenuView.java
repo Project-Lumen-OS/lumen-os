@@ -438,7 +438,7 @@ final class MenuView extends PagedPanel {
         clearAccent();
         Page cur = stack.peek();
         if (cur != null) cur.hidden();
-        if (popup != null) popup.list.removeAllViews();
+        if (popup != null) popup.clear();
         hideSheet();
         if (all != null) all.clear();
         if (held != null) { held.setHeld(false); held = null; }
@@ -820,7 +820,7 @@ final class MenuView extends PagedPanel {
                 .withEndAction(() -> {
                     if (stack.size() <= 1 || isAllMode()) {
                         popup.setVisibility(View.GONE);
-                        popup.list.removeAllViews();
+                        popup.clear();
                     }
                 }).start();
     }

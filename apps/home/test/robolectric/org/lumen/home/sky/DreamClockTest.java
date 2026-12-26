@@ -21,6 +21,9 @@ import java.util.List;
 
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.home.R;
+import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
@@ -28,7 +31,7 @@ import org.robolectric.annotation.Config;
 
 /** The clock of the screensavers in a window that is there a little longer than the service of the screensaver. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34, qualifiers = "w960dp-h540dp-xhdpi")
+@Config(sdk = 34, qualifiers = "w960dp-h540dp-xhdpi", shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class DreamClockTest {
     /** The service of a screensaver. When it ends, Android takes back what was registered with it. */
     private static final class Dream extends ContextWrapper {
@@ -46,6 +49,7 @@ public final class DreamClockTest {
 
     /** Home crashed at the end of a screensaver: "Receiver not registered", as the window took the clock away. */
     @Test public void theWindowMayEndAfterTheScreensaver() {
+        NamedResources.use(R.class);
         Application app = RuntimeEnvironment.getApplication();
         Dream dream = new Dream(app);
         Activity window = Robolectric.buildActivity(Activity.class).setup().get();
