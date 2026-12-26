@@ -44,13 +44,12 @@ from the others.
   the vendor value of each: newsettings SignalEnum 1 / 2 minus the step gmuiapi GmTvManager takes, so 0 / 1 (3 for
   Enhanced on a model whose feature edid_2_version_val is 3, none so far). Enhanced shows only for its own value. Model
   data: that feature value. The vendor picks the game files (edid21, edid20 with 120 Hz, FreeSync) itself from the
-  game mode, its speed, VRR and FreeSync: no row writes them (the design notes).
+  game mode, its speed, VRR and FreeSync: no row writes them.
 - `RelinkHost`: what a model supplies, data and plumbing only: its HAL thread, getSignalStatus / get / setEdidVersion
   with its stock values. Z9X and HB: `source/GmpfRelinkHost` (IGmpf 592 / TV 106, EDID values 0 / 1), MT9681 projectors: `Mt9681RelinkHost` (TV 106, TV 39 / 40 with HdmiHal.EDID, 0 / 1).
 - `HdmiAudioKeys` (plain Java): the audio HAL keys stock XRMService sends for the HDMI input from the GmTvManager
   events. Signal status 3 sends `xgimi_source_hdmi=1`, any other status `xgimi_source_hdmi=0` and 500 ms later
-  `xgimi_source_hdmi_delay=0`, event 4 and a cable out of the current source send `xgimi_source_hdmi=0`
-  (the design notes).
+  `xgimi_source_hdmi_delay=0`, event 4 and a cable out of the current source send `xgimi_source_hdmi=0`.
 - `HdmiAudio` (Android): sends those keys with AudioManager.setParameters at the vendor event, as stock does inside its
   GmTvManager listener, on its own thread "lumen-hdmi-audio" in the vendor's order, never behind the model's HAL thread
   (a user report). An app installs it with a reader of getCurrentInputSource that works off its HAL thread (Z9X and
@@ -70,7 +69,7 @@ TV, an audio system or a switch) that was on or turning on during this viewing a
 in a row puts the projector to sleep with `GO_TO_SLEEP_REASON_HDMI`, the call an incoming `<Standby>` makes, so the
 sleep path is the same. Only while `tv_send_standby_on_sleep` is on: XGIMI's "HDMI devices control the projector"
 switch writes it together with the wake on every stock family, Lumen's "Turn off HDMI devices with the projector" row
-writes the same setting. Why the cache and not the message: the maintainer's PS5 sends `<Inactive Source>` (0x9D), never
+writes the same setting. Why the cache and not the message: a PS5 sends `<Inactive Source>` (0x9D), never
 `<Standby>`, in rest mode and at power off; Android 14's TV does nothing with that message while the source's port is
 the previous port, and apps never see it, while `<Active Source>` and `<Report Power Status>` (the TV asks every
 source once a minute) land in the cache. Delay: 23 s (power off) and 43 s (rest mode) after its `<Inactive Source>`
@@ -82,7 +81,7 @@ and a console behind one port, a source asleep when opened, another port).
 
 Stock goes Home on every sleep (XgimiWindowManagerDomestic.reallyGoToSleep: launchHome, then goToSleep), so the HDMI
 picture leaves first and the bus shows `<Active Source>` 0F:82:00:00 274 ms before the framework's ARC termination
-and `<Standby>` (a tester's sniffer, `test/fixtures/cec_stock_x50_sleep.txt`). Lumen slept with the picture up and that frame was
+and `<Standby>` (a bus sniffer, `test/fixtures/cec_stock_x50_sleep.txt`). Lumen slept with the picture up and that frame was
 missing (`test/fixtures/cec_x50_live_sleep.txt`). `SleepSource.goToSleep` is the one Android sleep of every Lumen path
 (standby, power key, idle, CEC veto, the watched device turning off): with CEC on and an HDMI port on screen (or on
 screen when the standby began, `standbyBegins`), `HdmiTvClient.selectDevice(ADDR_INTERNAL)` first (the framework
@@ -95,7 +94,7 @@ puts it to sleep the way its power key does (`SourceFollow.install(ctx, sleep)`)
 
 ## The <Inactive Source> rule (InactiveSleep), off on every projector
 
-Owner direction pending: the watched device says `<Inactive Source>` and is not back (`<Active Source>`, its `<Text
+Not decided yet, and off: the watched device says `<Inactive Source>` and is not back (`<Active Source>`, its `<Text
 View On>` / `<Image View On>`) within 5 s, no key (a key sent to a device in the history, or a projector key),
 standby switch on: the projector sleeps. Behind `InactiveSleep.ON`, which is false: with it off nothing is read. With it on, SourceFollow reads the CEC history of dumpsys hdmi_control
 every 2.5 s while a port is shown and the switch is on (no HAL call, nothing sent); sleep 5 to 7.5 s after the

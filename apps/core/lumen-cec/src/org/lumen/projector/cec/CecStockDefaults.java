@@ -68,7 +68,7 @@ public final class CecStockDefaults {
         }
     }
 
-    /** The maintainer's all-ON step (CecDefaults.allOnOnce), once per unit, flag {@value #K_ALL_ON}. Never throws. */
+    /** Every switch ON (CecDefaults.allOnOnce), once per unit, flag {@value #K_ALL_ON}. Never throws. */
     private static void allOnOnce(Context c, CecDefaults table) {
         try {
             List<String> log = new ArrayList<>();

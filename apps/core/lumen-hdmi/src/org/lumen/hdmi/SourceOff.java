@@ -4,7 +4,7 @@ package org.lumen.hdmi;
 /**
  * The HDMI source being watched turned off: the projector follows it (SourceFollow runs it, plain Java).
  *
- * <p>A source that turns off with its own button rarely says {@code <Standby>} (0x36): the maintainer's PS5, in rest mode
+ * <p>A source that turns off with its own button rarely says {@code <Standby>} (0x36): a PS5, in rest mode
  * and powered off, sends {@code <Menu Status>} deactivated and {@code <Inactive Source>} (0x9D) only (live traces in
  * test/source_off_traces.tsv). Android 14's TV takes no action on that {@code <Inactive Source>} while the source's
  * port is the one shown (HdmiCecLocalDeviceTv.handleInactiveSource returns when the previous port is that port), and

@@ -11,11 +11,11 @@ package org.lumen.hdmi;
  *   <li>getSignalStatus answers {@link #STABLE} (3) for a stable picture, the value the stock player waits for
  *       ("SignalStable"), 1 or 2 while there is none;</li>
  *   <li>getHdmiInfo keeps answering after a failed read (vendor log "getHdmiInfo:437 error, check return fail[3]"):
- *       the 1280x720p60 DVI it gave on 2026-11-14 was the vendor's default, not a picture of the source;</li>
+ *       the 1280x720p60 DVI it gave then was the vendor's default, not a picture of the source;</li>
  *   <li>the vendor pulls HPD low only when it writes another EDID (setEdidVersion to a different version, 500 ms by
  *       F_HDMI_SET_EDID_HPD_DELAY_COUNT = 5) and in its HDCP auto EDID for PS4 and Xbox One. No stock call pulses HPD
  *       by itself (PlatformInputSource::setHotPlug has no binder path, IHdmiConnection.setHpdSignal does nothing) and
- *       the source switch the stock player sends on every entry was already sent on each of the maintainer's five
+ *       the source switch the stock player sends on every entry was already sent on each of five
  *       re-entries without a picture.</li>
  * </ul>
  * So a source that stayed powered while the projector rebooted can keep a dead link until the cable is replugged.
@@ -57,7 +57,7 @@ public final class HdmiLink {
      * A getSignalStatus read is due: only while the picture is not known to be stable. The stock HDMI player
      * (xhplayer InputActivity) asks once a second only while it has no signal and hears the loss from the
      * vendor's signal event. A read during a stable picture is not free: with a console every other
-     * 2 s read held the vendor 0.3 to 0.6 s (getSignalStatus CALLJUDGE times, log 2026-11-16).
+     * 2 s read held the vendor 0.3 to 0.6 s (getSignalStatus CALLJUDGE times).
      */
     public static boolean readDue(int known) {
         return !stable(known);

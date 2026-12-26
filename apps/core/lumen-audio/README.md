@@ -19,7 +19,7 @@ audio firmware of a maker has to be told is a module of that maker ([xgimi-audio
 - `SoundbarLink` (Android) with the rule `SoundbarMode` (plain Java): HDMI-CEC follows the choice. The soundbar and Auto ask
   for System Audio, every other choice (Speaker too, as stock) leaves it and ARC alone, and an output of the projector itself
   turns CEC volume control off. Choosing the soundbar asks also while System Audio is on: that flag only says what the soundbar
-  broadcast last, not which input it listens to (HB rig 2026-11-14, LG SK8 left on its Bluetooth input: silent until a
+  broadcast last, not which input it listens to (an LG SK8 left on its Bluetooth input: silent until a
   reboot). Volume control is checked on a choice, 10 s after the start and when anybody changes it, never at SCREEN_ON or
   when ARC comes up: there the framework is bringing ARC back.
 - `AutoPick` (plain Java) and `AutoOutput` (Android): the output of the choice Auto: the device connected last while Auto is on plays (Bluetooth,

@@ -7,7 +7,7 @@ is decided in [lumen-audio](../../../../apps/core/lumen-audio/README.md), and th
   when a change takes the stock's switch start and how long it waits. The digital output format goes to the HAL again on every switch, as stock.
 - `SinkOrder` (plain Java) and `HalSink` (Android): the one writer of the vendor HAL sink (`xgimi_audiopath_switch_end`).
   A sink gets a ticket where it is decided, with the media route it is for; it reaches the HAL only when no newer ticket did and the route is still that one, so a late speaker end never lands
-  after a newer A2DP end (HB rig 2026-11-14: HAL sink "speaker" with the route on Bluetooth, A2DP never played).
+  after a newer A2DP end (a Z9X HB had the HAL sink "speaker" with the route on Bluetooth, and A2DP never played).
 - `StockVolume` (Android) with `ChipTable`, `ChipKey`, `ChipLevels` (plain Java) and `DspOwned`: the stock volume split,
   one implementation for every model. Stock XGIMI AudioService (VolumeStreamState.setDspVolumes / setDspVolumesToHal,
   the same code on the Z9X, HB, MT9681 projectors and, in its Android 11 form, the Play 6) keeps Android's index of every
@@ -23,7 +23,7 @@ is decided in [lumen-audio](../../../../apps/core/lumen-audio/README.md), and th
   `fixed` rows (stock fixed volume devices), `levels after-end` (the Play 6 HAL keeps no level per sink). HDMI ARC /
   eARC keep AOSP's full volume behaviour: the sound is the stock one (mixer at 0 dB, no chip key, the soundbar's own
   volume); the volume keys go to a CEC soundbar from AudioService.adjustStreamVolume (a TV with System Audio on and an
-  output that is not absolute), and no image lets HDMI-CEC turn ARC into absolute volume (2026-12-15, as stock:
+  output that is not absolute), and no image lets HDMI-CEC turn ARC into absolute volume (as stock:
   `platform/image/lumen_device_config.rc`, `lineage/patches/hdmi/README.md`).
 - `PathSwitch` (Android) with the per-model `VendorAudio` adapter (`VendorOutput`, `VendorCall`): the one vendor audio
   path switch (stock libxgimiaudiopolicy threadInit): on a change `switch_start=P`, 59(100) and the digital format at

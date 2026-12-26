@@ -16,7 +16,7 @@ import java.util.List;
  * wake row's value while HDMI-CEC is off (the row is greyed), so the flag here is {@link #wanted}: on exactly when both
  * rows are on, written after every write of either row and at every start of the projector app ({@link #atStart}: the
  * vendor's stored value then follows the rows again even if a switch changed elsewhere). A real power off writes it
- * off ({@link #holdOff}: no CEC cold start, decision PLAN Q13) and the next start puts the rows' value back
+ * off ({@link #holdOff}: no CEC cold start) and the next start puts the rows' value back
  * ({@link #release}). On a family whose own HDMI-CEC page reads and writes the flag (its stock sequences:
  * there are no rows here to take it from), the power off keeps the flag's value first and the next start writes that
  * value back ({@link #holdOffKeeping}, {@link #releaseKept}).

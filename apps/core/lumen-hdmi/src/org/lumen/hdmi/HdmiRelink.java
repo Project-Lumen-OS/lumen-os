@@ -19,8 +19,8 @@ import org.lumen.hdmiports.HdmiPorts;
 import java.util.List;
 
 /**
- * Lumen OS 1.0.11: the HDMI cable replug, made by the projector, the same on every model (one per-model
- * {@link RelinkHost}: its HAL thread, its codes, its stock EDID values). On 2026-11-14 a PS5 woke after the
+ * The HDMI cable replug, made by the projector, the same on every model (one per-model
+ * {@link RelinkHost}: its HAL thread, its codes, its stock EDID values). A PS5 woke after the
  * projector rebooted and never got a picture (the vendor's getSignalStatus said no picture, getHdmiInfo failed with
  * fail[3], CEC worked: power on, Active Source, remote keys) until the cable was pulled out and put back. Stock has no
  * call that pulses HPD on its own (HdmiLink): its HDMI player only switches the source, which Lumen does too
@@ -45,7 +45,7 @@ public final class HdmiRelink {
     private static final String TAG = "LumenRelink";
     static final long TICK_MS = 2_000;
     private static final String PREFS = "hdmi_relink";
-    /** The version owed to a port: "owed_1". The two of the builds until 2026-12-25 named no port. */
+    /** The version owed to a port: "owed_1". The two of older builds named no port. */
     private static final String K_OWED = "owed_", K_PENDING = "pending", K_USER = "user";
     /** So many times an input on screen is asked again to take back what is owed to it. */
     private static final int WRITE_BACKS = 5;
@@ -113,9 +113,9 @@ public final class HdmiRelink {
 
     /**
      * A vendor GmTvManager event (any thread, a sink of {@link TvEvents}): a signal report other than stable makes the
-     * next tick read again, a stable one pauses the reads. The clock of "no picture" follows both: until 2026-12-25 a stable
-     * report left it running, and the next short pause of the source, such as the switch of the game mode, was "no picture for
-     * 54 s" at once and got a relink in the middle of the vendor's own EDID change (a black screen).
+     * next tick read again, a stable one pauses the reads. The clock of "no picture" follows both: if a stable
+     * report left it running, the next short pause of the source, such as the switch of the game mode, would be "no picture for
+     * 54 s" at once and get a relink in the middle of the vendor's own EDID change (a black screen).
      */
     public static void onTvEvent(int type, String msg) {
         final Handler main = sMain;

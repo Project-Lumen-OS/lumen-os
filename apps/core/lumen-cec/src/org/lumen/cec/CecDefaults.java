@@ -19,13 +19,13 @@ import java.util.Map;
  * <pre>
  *   default  SETTING  VALUE          the stock value of an HdmiCecConfig setting
  *   device   DEVICE  SETTING  VALUE  the stock value on one device where it differs
- *   owner    SETTING  VALUE          the maintainer's value on every image where it differs from stock
+ *   owner    SETTING  VALUE          Lumen's own value on every image where it differs from stock
  *   reset    DEVICE  SETTING         put the stock value back once on that device (the all-on step runs after it)
- *   stock_again  SETTING  0|1        1: the maintainer's value of SETTING goes back to stock: the image ships the stock
+ *   stock_again  SETTING  0|1        1: Lumen's own value of SETTING goes back to stock: the image ships the stock
  *                                    value, the all-on step leaves its row alone, and a unit whose user never switched
- *                                    that row gets the stock value once ({@link #stockAgainOnce}); 0: the maintainer's value
+ *                                    that row gets the stock value once ({@link #stockAgainOnce}); 0: Lumen's own value
  * </pre>
- * The decision 2026-11-26: every HDMI-CEC switch ON on every family; units of an older table get them ON once
+ * Every HDMI-CEC switch is ON on every family; units of an older table get them ON once
  * ({@link #allOnOnce}), after that a user's choice is never touched again.
  */
 public final class CecDefaults {
@@ -132,13 +132,13 @@ public final class CecDefaults {
         return v != null ? v : defaults.get(s);
     }
 
-    /** The value the image of a device ships: the maintainer's line, else the stock one. */
+    /** The value the image of a device ships: the line "owner", else the stock one. */
     public String value(String device, CecSetting s) {
         String v = stockAgain(s) ? null : owner.get(s);
         return v != null ? v : stock(device, s);
     }
 
-    /** The maintainer's value of s goes back to stock (a stock_again line with 1). */
+    /** Lumen's own value of s goes back to stock (a stock_again line with 1). */
     public boolean stockAgain(CecSetting s) {
         return Boolean.TRUE.equals(stockAgain.get(s));
     }
@@ -156,7 +156,7 @@ public final class CecDefaults {
 
     /**
      * Once per unit and setting (the caller's persisted flag): every stock_again switch gets the stock value, also where
-     * the user had switched its row (2026-11-27: for everyone, once; afterwards the user's choice stays). A held
+     * the user had switched its row (for everyone, once; afterwards the user's choice stays). A held
      * switch-off counts as on, as in {@link #apply}. True when it is complete; false = a switch could not be read or
      * written, run it again at the next start. Every decision to log.
      */
@@ -236,7 +236,7 @@ public final class CecDefaults {
     }
 
     /**
-     * The switches of the HDMI-CEC page the user wants ON on every family (2026-11-26): master, turn on with an HDMI
+     * The switches of the HDMI-CEC page the user wants ON on every family: master, turn on with an HDMI
      * device, turn off devices with the projector (and the projector follows the device), switch to a device when it
      * turns on, remote controls the device, soundbar sound (System Audio / ARC) and soundbar on with the projector.
      */

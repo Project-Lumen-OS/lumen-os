@@ -9,7 +9,7 @@ package org.lumen.hdmi;
  * every Lumen OS on it share. Its two calls name no input: they mean the one on the window. With an app on the window the
  * read still answers a version and the write may still be taken, and neither has to do with an HDMI input. So the version
  * that is owed is kept with its port, and it counts as written back only while the vendor has that port on the window.
- * Until 2026-12-25 it had no port. Whoever left the input within the two seconds of a flip, or restarted then, kept
+ * Without its port, whoever left the input within the two seconds of a flip, or restarted then, would keep
  * Compatible (HDMI 1.4) there for good: no HDR in the EDID but still Dolby Vision, so the sources played HDR10 in SDR, in
  * the original system as well.
  *
