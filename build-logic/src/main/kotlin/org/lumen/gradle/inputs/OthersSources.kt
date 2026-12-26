@@ -61,6 +61,7 @@ abstract class OthersSources : DefaultTask() {
             // The one directory at the top has the name of the version.
             from(archives.tarTree(archives.gzip(store.place(file)))) {
                 include(parts.get().map { "*/$it/**" })
+                exclude("**/test/**", "**/*.txt") // what the projects are tested with is more than all their sources, and nothing here compiles it
                 eachFile { relativePath = RelativePath(true, *relativePath.segments.drop(1).toTypedArray()) }
                 includeEmptyDirs = false
             }

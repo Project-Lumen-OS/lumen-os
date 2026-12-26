@@ -74,7 +74,7 @@ class InputsPlugin : Plugin<Project> {
             cache.set(kept)
             offer.set(directory("lumenInputs"))
             offline.set(p.gradle.startParameter.isOffline)
-            destination.set(File(out, "airplay/${source.folder}"))
+            destination.set(File(out, "others/${source.folder}"))
         }
         p.tasks.register("doctor", DoctorTask::class.java) {
             description = "what this computer lacks for the build, and how to get it. With -Prelease=true also what only a release refuses"
