@@ -55,6 +55,8 @@ public final class Speaker {
     private static boolean sTtsReady;
     private static AudioTrack sTrack;
     private static final Object LOCK = new Object();
+    /** Counts what is to be said and what was stopped, under LOCK. A voice that comes from the network after the next press of the mic says nothing: the mic would hear it. */
+    private static int sTurn;
 
     private Speaker() {}
 
@@ -104,6 +106,7 @@ public final class Speaker {
     /** Stops whatever is being said (a new mic press). Any thread. */
     public static void stop() {
         synchronized (LOCK) {
+            sTurn++;
             try { if (sTts != null) sTts.stop(); } catch (Throwable ignored) { }
             try { if (sTrack != null) { sTrack.pause(); sTrack.flush(); sTrack.release(); } } catch (Throwable ignored) { }
             sTrack = null;
@@ -115,12 +118,14 @@ public final class Speaker {
         if (text == null || text.trim().isEmpty() || !speakReplies(ctx)) return;
         final Context c = ctx.getApplicationContext();
         prepare(c);
+        final int turn;
+        synchronized (LOCK) { turn = ++sTurn; }
         new Thread(() -> {
             byte[] pcm = null;
             String key = key(c);
             if (!key.isEmpty() && System.currentTimeMillis() >= sGeminiBlockedUntil) pcm = gemini(c, key, text);
-            if (pcm != null && pcm.length > 0) play(pcm);
-            else device(text, locale);
+            if (pcm != null && pcm.length > 0) play(pcm, turn);
+            else device(text, locale, turn);
         }, "lumen-voice").start();
     }
 
@@ -168,7 +173,9 @@ public final class Speaker {
             try {
                 File dir = cache.getParentFile();
                 if (dir != null) dir.mkdirs();
-                try (OutputStream o = new FileOutputStream(cache)) { o.write(pcm); }
+                File part = new File(cache.getPath() + ".part");             // half a phrase must not be the phrase from then on
+                try (OutputStream o = new FileOutputStream(part)) { o.write(pcm); }
+                if (!part.renameTo(cache)) part.delete();
             } catch (Throwable ignored) { }
             Log.i(TAG, "gemini voice " + voice + ": " + pcm.length + " bytes");
             return pcm;
@@ -182,8 +189,9 @@ public final class Speaker {
         }
     }
 
-    private static void play(byte[] pcm) {
+    private static void play(byte[] pcm, int turn) {
         synchronized (LOCK) {
+            if (turn != sTurn) return;
             try {
                 if (sTrack != null) { sTrack.release(); sTrack = null; }
                 AudioTrack t = new AudioTrack.Builder()
@@ -202,8 +210,9 @@ public final class Speaker {
     }
 
     // ------------------------------------------------------------------ the device's own voice
-    private static void device(String text, Locale locale) {
+    private static void device(String text, Locale locale, int turn) {
         synchronized (LOCK) {
+            if (turn != sTurn) return;
             if (sTts == null || !sTtsReady) { Log.i(TAG, "no device voice: not said"); return; }
             try {
                 if (locale != null) {

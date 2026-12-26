@@ -136,6 +136,7 @@ public class LeanbackImeService extends InputMethodService {
     @Override
     public void onDestroy() {
         unregisterReceiver(mLocaleReceiver);
+        if (mKeyboardController != null) mKeyboardController.release();
         super.onDestroy();
     }
 
@@ -181,6 +182,7 @@ public class LeanbackImeService extends InputMethodService {
 
     @Override
     public void onInitializeInterface() {
+        if (mKeyboardController != null) mKeyboardController.release();
         mKeyboardController = new LeanbackKeyboardController(this, mInputListener);
         mEnterSpaceBeforeCommitting = false;
         mSuggestionsFactory = new LeanbackSuggestionsFactory(this, MAX_SUGGESTIONS);
@@ -223,6 +225,7 @@ public class LeanbackImeService extends InputMethodService {
     @Override
     public void onFinishInputView(boolean finishingInput) {
         super.onFinishInputView(finishingInput);
+        mKeyboardController.stopVoice();
         sendBroadcast(new Intent(IME_CLOSE));
         mSuggestionsFactory.clearSuggestions();
     }
