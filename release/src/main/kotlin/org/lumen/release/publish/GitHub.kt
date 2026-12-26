@@ -32,7 +32,7 @@ class HubRelease(val id: Long, val tag: String, val draft: Boolean, val beta: Bo
 class HubFile(val id: Long, val name: String, val size: Long, val whole: Boolean, val sha256: String?, val address: String)
 
 /** Where GitHub is. A test has one of its own. */
-class Sites(val api: String = "https://api.github.com", val uploads: String = "https://uploads.github.com", val web: String = "https://github.com")
+class Sites(val api: String = "https://api.github.com", val uploads: String = "https://uploads.github.com", val web: String = "https://github.com", val sources: String = "https://raw.githubusercontent.com")
 
 /**
  * The releases of one [repository]. Everybody may read. A [token] is sent along if there is one, because GitHub answers more questions to somebody it knows, and shows drafts to
@@ -117,6 +117,19 @@ class GitHub(val repository: String, private val token: String? = null, private 
             rest(3 * n)
         }
         throw HubFailed("$tag/$name cannot be read ($why), and nobody writes over what he has not seen")
+    }
+
+    /** The file [path] of the repository as it was at [tag], null if there was none. */
+    fun source(tag: String, path: String): ByteArray? {
+        var why = ""
+        for (n in 1..TRIES) {
+            why = try {
+                val answer = send(HttpRequest.newBuilder(URI("${sites.sources}/$repository/refs/tags/$tag/$path")).GET(), BodyHandlers.ofByteArray(), 1)
+                when (answer.statusCode()) { 200 -> return answer.body(); 404 -> return null; else -> reason(answer) }
+            } catch (broken: IOException) { "$broken" }
+            rest(3 * n)
+        }
+        throw HubFailed("$path of $tag cannot be read ($why)")
     }
 
     /** [count] bytes from [at] on, out of a large file. */

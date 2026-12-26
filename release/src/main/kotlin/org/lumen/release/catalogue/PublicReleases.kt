@@ -17,6 +17,7 @@ class PublicReleases(private val hub: GitHub, private val memory: Path) : Publis
 
     override fun releases(): List<HubRelease> = hub.releases()
     override fun file(tag: String, name: String): ByteArray? = hub.file(tag, name)
+    override fun source(tag: String, path: String): ByteArray? = hub.source(tag, path)
     override fun look(tag: String, image: String, size: Long, sha256: String): ImageFacts? = known[sha256] ?: factsOf(FarImage(size) { at, count -> hub.part(tag, image, at, count) })?.also {
         known[sha256] = it
         Files.createDirectories(memory.parent)

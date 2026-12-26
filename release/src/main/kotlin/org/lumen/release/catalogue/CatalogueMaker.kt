@@ -26,6 +26,8 @@ interface Published {
     fun releases(): List<HubRelease>
     /** Null if there is no such file. */
     fun file(tag: String, name: String): ByteArray?
+    /** A file of the sources that the release [tag] was made of. Null if there was none. */
+    fun source(tag: String, path: String): ByteArray? = null
     /** Null if nobody can read the image. */
     fun look(tag: String, image: String, size: Long, sha256: String): ImageFacts?
 
@@ -52,7 +54,8 @@ interface Published {
  *  - `beta_manifest` and `stable_manifest`: the files of the two update channels, and `channels_before`: the tags of the releases where older systems still ask for the same files. `latest` is
  *    the one that is marked Latest,
  *  - `leftovers_cleared_from`: the first version whose installer takes away what a finished update of the maker has left,
- *  - `restore_file`, `restore_files` and `restore_stock`, see [WayBack], and `note.<language>`: words that the app shows with the model, always in English too.
+ *  - `restore_file`, `restore_files` and `restore_stock`, see [WayBack], and `note.<language>`: words that the app shows with the model, always in English too. A list has those of the
+ *    sources that its build was made of.
  *
  * And in `[installer]`:
  *  - `status`: supported, or not_yet for a model onto which no way is open,
@@ -89,13 +92,14 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
         for (key in model.keys(Model.CATALOG)) if (key !in keys && !note.matches(key)) model.refuse(Model.CATALOG, key, "is no key")
         val ways = WayBack.of(model)
         val offers = offers(released)
+        val words = notes(model, offers.lastOrNull()?.build?.tag)
         return model.codes.mapNotNull { code ->
             val row = row(model, code, ways[code]) ?: return@mapNotNull null.also { say("$code: the owner has opened no stock of it") }
             // Nobody could install any of these for good.
             val stocks = if (offers.isNotEmpty() && offers.all { it.alone }) row.stocks.map { it.copy(install = false) } else row.stocks
             val builds = offers.map { offer -> offer.build.copy(stocks = stocks.map { it.version }.filter { offer.stocks == null || it in offer.stocks }) }
                 .filter { build -> build.stocks.isNotEmpty().also { if (!it) say("$code: ${build.tag} fits none of its stocks") } }
-            row.copy(stocks = stocks, builds = trials(code, builds)).takeIf { it.builds.isNotEmpty() } ?: null.also { say("$code: there is no build, so it is not in the lists") }
+            row.copy(stocks = stocks, note = words, builds = trials(code, builds)).takeIf { it.builds.isNotEmpty() } ?: null.also { say("$code: there is no build, so it is not in the lists") }
         }
     }
 
@@ -115,12 +119,21 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
             RefusedStock(line.stock, en, ru)
         }
         val checks = model[Model.INSTALLER, "config_check"].also { if (it != null && it != "yes") model.refuse(Model.INSTALLER, "config_check", "is yes or left out, not $it") } != null
-        val notes = model.keys(Model.CATALOG).mapNotNull { key -> note.matchEntire(key)?.let { it.groupValues[1] to model.need(Model.CATALOG, key) } }.sortedBy { it.first != "en" }
         return Row(code, model.nameOf(code), model.device("hardware"), model.device("platform"),
             if (installs == null) null else model.product(code) ?: model.refuse(Model.DEVICE, "model_products", "has no name for the stock of $code"), checks,
             installs?.filter { it.verdict != Verdict.REFUSE }?.map { Stock(it.stock, it.verdict == Verdict.LIVE) } ?: model.stocks.map { Stock(it, false) }, refused,
             model.certificates.map { Files.readString(root.resolve(it)) }, model[Model.DEVICE, "dlp_controller"], wayBack,
-            systems[model.vendor] ?: throw IllegalArgumentException("vendors/${model.vendor} has no live.conf, and Lumen OS Live has to know the stock of $code"), notes.toMap(), emptyList())
+            systems[model.vendor] ?: throw IllegalArgumentException("vendors/${model.vendor} has no live.conf, and Lumen OS Live has to know the stock of $code"), emptyMap(), emptyList())
+    }
+
+    private fun notes(model: Model): Map<String, String> = model.keys(Model.CATALOG).mapNotNull { key -> note.matchEntire(key)?.let { it.groupValues[1] to model.need(Model.CATALOG, key) } }.sortedBy { it.first != "en" }.toMap()
+
+    /** The app shows with a projector what its build cannot do yet. So these words are those that the files of the model had when the build [tag] was made, and not what is true for the next one. */
+    private fun notes(model: Model, tag: String?): Map<String, String> {
+        val then = tag?.let { published.source(it, model.own.file) } ?: return notes(model)
+        return try { notes(models.with(model.own.file, then.decodeToString()).model(model.id)) } catch (other: IllegalArgumentException) {
+            notes(model).also { say("${model.id}: the words of $tag cannot be read (${other.message}), so those of today stand in the lists") }
+        }
     }
 
     private fun offers(released: Released): List<Offer> {

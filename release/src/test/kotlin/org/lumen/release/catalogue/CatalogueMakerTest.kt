@@ -42,6 +42,14 @@ class CatalogueMakerTest {
         assertThat(made.rows.associate { it.code to it.controller }.filterValues { it != null }.keys).containsExactly("G0100", "G0111", "H0061", "H0062", "H0063")
     }
 
+    @Test fun `what a build cannot do yet is said by its own sources and not by those of today`() {
+        val file = "devices/g0082/model.toml"
+        fun said(edit: (String) -> String): Map<String, String> = Recorded().also { it.sources["z9x-1.0.11-beta9/$file"] = edit(Checkout.text(file)) }.make().row("G0082").note
+        assertThat(said { it.replace("[catalog]\n", "[catalog]\n'note.ru' = 'Пока без звука.'\n'note.en' = 'No sound yet.'\n") }).containsExactly("en", "No sound yet.", "ru", "Пока без звука.").inOrder()
+        assertThat(said { it }).isEmpty()
+        assertThat(said { "extends = 'vendors/nowhere'\n" }).isEmpty()
+    }
+
     @Test fun `nobody is offered an installation of a release of Lumen OS Live alone, whatever its image has inside`() {
         day.say("G0155") { it.copy(installer = true) }
         val made = day.make()

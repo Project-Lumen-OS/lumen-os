@@ -51,6 +51,7 @@ class PublicOutside(private val hub: GitHub, private val lists: GitHub, memory: 
     override fun former(tag: String, name: String): ByteArray? = GitHub(FORMER).file(tag, name)
     override fun list(name: String): ByteArray? = lists.file(LiveLists.TAG, name)
     override fun file(tag: String, name: String): ByteArray? = (tag to name).let { key -> files[key] ?: Optional.ofNullable(hub.file(tag, name)).also { files[key] = it } }.orElse(null)
+    override fun source(tag: String, path: String): ByteArray? = hub.source(tag, path)
     override fun look(tag: String, image: String, size: Long, sha256: String): ImageFacts? = images.look(tag, image, size, sha256)
 
     /** The first byte is enough: GitHub gives it out of its store, behind every redirect that a projector follows too. */
