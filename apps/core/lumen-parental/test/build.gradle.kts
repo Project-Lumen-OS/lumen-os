@@ -7,9 +7,6 @@ plugins {
     id("lumen.pitest")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), *listOf("ControlRange", "LimitState", "PinCode", "Quiz", "ParentalState", "ParentalRules",
-    "ParentalSettings").map { "org/lumen/parental/$it.java" }.toTypedArray())
-
 pitest {
     targetClasses = setOf("org.lumen.parental.*")
 }

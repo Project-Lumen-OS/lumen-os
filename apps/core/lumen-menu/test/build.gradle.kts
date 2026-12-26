@@ -22,29 +22,20 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = lumen.moduleDir.resolve("src")
-val shared = listOf("lumen-audio", "lumen-ui").map { lumen.core(it).resolve("src") }
-lumen.classes("main", listOf(src) + shared, "org/lumen/menu/**/*.java", "org/lumen/projector/panel/MenuLayout.java", "org/lumen/projector/panel/SoundState.java",
-    "org/lumen/projector/panel/RepaintGate.java", "org/lumen/ui/Palette.java",
-    "org/lumen/ui/theme/Theme.java")
-
-// the menu reaches into most of the shared modules, as in every projector app
-val modules = lumen.root.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
-lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/panel/MenuController.java",
-    "org/lumen/projector/panel/AppStore.java", "org/lumen/projector/panel/KeyPlaces.java", "org/lumen/projector/panel/MenuRemote.java",
-    "org/lumen/projector/panel/PowerMenu.java", "org/lumen/projector/panel/SleepTimerNotice.java", "org/lumen/projector/ui/ToolWindow.java",
-    "org/lumen/projector/ui/ToolActivity.java", "org/lumen/projector/ui/PanelActivity.java", "org/lumen/voice/Commands.java")
-lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
-lumen.resourceNames("org.lumen.icons")
-lumen.resourceNames("org.lumen.remote.art")
+// the menu reaches into most of the projector app, and one of its hosts is a part that this model does without
+lumen.app("LumenProjector", "g0082")
+lumen.with("apps/LumenProjector/parts/activity-host")
 
 // Model and Strings, and Recorded and Orders of the testkit, for both kinds of tests
 for (set in listOf("test", "robolectricTest")) sourceSets[set].java.srcDirs("support", lumen.core("lumen-testkit").resolve("src"))
+
 // the menu in its window with a remote in front of it, also for the tests of the adapters under it
 sourceSets["robolectricTest"].java.srcDir("screen")
 
 val models = lumen.models()
+
 val layers = fileTree(lumen.root) { include("vendors/**/*.menu.json", "vendors/**/res/xml/global_keys.xml") }.files.map { it.relativeTo(lumen.root).path }.sorted()
+
 for (name in listOf("test", "robolectricTest")) tasks.named<Test>(name) {
     lumen.fileProperty(this, "lumen.models", models)
     lumen.readsTree(this, "devices", "vendors/xgimi/remotes/focus_guide.tsv", "apps/overlays/framework/res/xml/global_keys.xml", "apps/core/lumen-menu/res", "apps/core/lumen-common-strings/res", "apps/core/lumen-parental/res",

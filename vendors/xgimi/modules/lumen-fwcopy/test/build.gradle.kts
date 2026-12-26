@@ -9,8 +9,6 @@ plugins {
     id("lumen.pitest")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/fwcopy/*.java")
-
 // What a model says about its updates.
 dependencies { testImplementation(project(":models")) }
 

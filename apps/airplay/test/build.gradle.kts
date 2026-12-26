@@ -12,14 +12,7 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/airplay/cast/CastRules.java", "org/lumen/airplay/cast/CastModels.java",
-    "org/lumen/airplay/cast/DlnaProbe.java", "org/lumen/airplay/AudioProgress.java", "org/lumen/airplay/Dmap.java", "org/lumen/airplay/NetworkAddresses.java")
-// the service and the screen; the lease on the search of screen mirroring is tested in :miracast
-val shared = listOf("lumen-common-strings", "lumen-icons", "lumen-ui").map { lumen.core(it) }
-lumen.androidClasses((shared + lumen.core("lumen-system") + lumen.moduleDir + lumen.root.resolve("apps/miracast")).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/airplay/CastActivity.java",
-    "org/lumen/airplay/AirPlayService.java")
-lumen.resourceNames("org.lumen.icons")
-lumen.resourceNames("org.lumen.airplay", *(shared + lumen.moduleDir).map { it.resolve("res") }.toTypedArray())
+// the lease on the search of screen mirroring is tested in :miracast
 tasks.test {
     lumen.readsTree(this, "apps/airplay/assets", "apps/airplay/NOTICE", "apps/airplay/LICENSE", "apps/airplay/jni", "apps/airplay/test/native", "inputs.lock")
     // The sources of others that the app is compiled of, as the root project unpacks them out of inputs.lock.

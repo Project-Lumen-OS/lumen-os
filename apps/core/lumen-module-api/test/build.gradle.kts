@@ -11,19 +11,6 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = lumen.moduleDir.resolve("src")
-
-sourceSets.main {
-    java {
-        srcDir(src)
-        include("org/lumen/moduleapi/CoreProtocol.java", "org/lumen/moduleapi/Signers.java",
-            "org/lumen/moduleapi/ModuleRows.java", "org/lumen/moduleapi/CorePort.java", "org/lumen/moduleapi/HudFields.java",
-            "org/lumen/moduleapi/ModuleLink.java")
-    }
-}
-
-lumen.androidClasses(listOf(src), "org/lumen/moduleapi/ModuleService.java")
-
 pitest {
     targetClasses = setOf("org.lumen.moduleapi.*")
 }

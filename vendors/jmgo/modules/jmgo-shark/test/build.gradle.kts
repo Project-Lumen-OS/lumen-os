@@ -11,27 +11,13 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = lumen.moduleDir.resolve("src")
 val tables = lumen.moduleDir.resolve("../../hal-tables/shark")
+
 // the light levels of every model that has them
 val lights = fileTree(lumen.root) { include("devices/*/hal/light.tsv") }.map { it.relativeTo(lumen.root).path }.sorted().toTypedArray()
 
-sourceSets.main {
-    java {
-        srcDir(src)
-        exclude("org/lumen/jmgo/shark/SharkHidl.java", "org/lumen/jmgo/power/DlpLight.java")
-    }
-}
-
 // the vendor as a test plays it, for the adapter too (vendors/jmgo/hal/jmgo-hidl/test)
 sourceSets.test { java.srcDir("vendor") }
-
-sourceSets.named("android") {
-    java {
-        srcDir(src)
-        include("org/lumen/jmgo/shark/SharkHidl.java", "org/lumen/jmgo/power/DlpLight.java")
-    }
-}
 
 tasks.test {
     lumen.fileProperty(this, "shark.functions", tables.resolve("functions.tsv"))

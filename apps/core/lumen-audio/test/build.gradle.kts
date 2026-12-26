@@ -8,11 +8,4 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = listOf(lumen.moduleDir.resolve("src"))
-
-lumen.classes("main", src, *listOf("A2dpPick", "AutoPick", "BootSoundRules", "CodecNames", "Jack", "OutputDevice", "OutputRules", "OutputState", "SoundbarMode")
-    .map { "org/lumen/audio/$it.java" }.toTypedArray())
-lumen.androidClasses(src, "org/lumen/audio/SoundOutput.java")
-sourceSets["robolectricTest"].java.srcDir(lumen.core("lumen-testkit").resolve("robolectric"))
-
 tasks.test { lumen.readsTree(this, "apps/core/lumen-audio/assets", "platform/image/bootanimation.zip") }

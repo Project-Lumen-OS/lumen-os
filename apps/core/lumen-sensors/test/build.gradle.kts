@@ -10,16 +10,12 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), *listOf("SensorItem", "SensorItems", "SensorValues", "SensorBudget", "SensorSheet",
-    "SystemStats").map { "org/lumen/sensors/$it.java" }.toTypedArray())
+// the card is one of the projector app
+lumen.app("LumenProjector", "g0082")
 
 val tables = fileTree(lumen.root) { include("devices/*/sensors.tsv", "vendors/*/*/*/sensors.tsv") }
-tasks.test { lumen.readsTree(this, *tables.files.map { it.relativeTo(lumen.root).path }.sorted().toTypedArray()) }
 
-val modules = listOf("lumen-signal", "lumen-common-strings", "lumen-remote", "lumen-icons", "lumen-ui").map(lumen::core)
-lumen.androidClasses(listOf(lumen.moduleDir.resolve("src")) + modules.map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/sensors/SensorPanel.java")
-lumen.resourceNames("org.lumen.projector", *(modules + lumen.moduleDir).map { it.resolve("res") }.toTypedArray())
-lumen.resourceNames("org.lumen.icons")
+tasks.test { lumen.readsTree(this, *tables.files.map { it.relativeTo(lumen.root).path }.sorted().toTypedArray()) }
 
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "sensors.res", lumen.moduleDir.resolve("res"))

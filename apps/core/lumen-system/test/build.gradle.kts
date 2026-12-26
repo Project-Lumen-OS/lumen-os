@@ -10,11 +10,5 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = listOf(lumen.moduleDir.resolve("src"))
-fun names(vararg classes: String) = classes.map { "org/lumen/system/$it.java" }.toTypedArray()
-
-lumen.classes("main", src, *names("FinalInstall", "HotspotProblem", "HotspotRules", "ScreensaverShow", "SettingsPage", "SystemIntent"))
-lumen.androidClasses(src, *names("AnimationSpeed", "ColourVision", "FirstSetup", "HomeApp", "LegacyPrefs", "ProjectorApp", "ScreensaverDelay", "ScreensaverDreams", "ServingApps", "SetupWizard", "SystemPages", "UnitModel"))
-
 tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv",
     *lumen.root.resolve("vendors").listFiles()!!.map { "vendors/${it.name}/vendor.conf" }.filter { lumen.root.resolve(it).isFile }.sorted().toTypedArray()) }

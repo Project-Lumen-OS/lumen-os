@@ -8,4 +8,4 @@ plugins {
     id("lumen.robolectric")
 }
 
-sourceSets.test { java.srcDir(lumen.moduleDir.resolve("src")) }
+dependencies { implementation(libs.truth) }

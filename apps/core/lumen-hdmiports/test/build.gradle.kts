@@ -10,12 +10,6 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = listOf(lumen.moduleDir.resolve("src"))
-val hdmiApp = lumen.root.resolve("apps/tvinput")
-val modules = listOf("lumen-ui", "lumen-icons", "lumen-system").map(lumen::core)
-
-lumen.classes("main", src, "org/lumen/hdmiports/GameDevice.java", "org/lumen/hdmiports/HdmiPort.java")
-lumen.androidClasses(src + hdmiApp.resolve("src") + modules.map { it.resolve("src") }, "org/lumen/hdmiports/GameDevices.java",
-    "org/lumen/hdmiports/HdmiPorts.java", "org/lumen/tvinput/HdmiStateProvider.java")
-lumen.resourceNames("org.lumen.tvinput", *(modules + hdmiApp).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
-lumen.resourceNames("org.lumen.icons")
+// the consoles and ports over the real provider of the HDMI app
+lumen.app("LumenTvInput")
+lumen.with("lumen-hdmiports")

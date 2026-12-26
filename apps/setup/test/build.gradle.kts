@@ -12,13 +12,6 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/setup/FirstLocale.java", "org/lumen/setup/StepPath.java")
-
-val modules = listOf("lumen-common-strings", "lumen-system", "lumen-ui", "lumen-icons", "lumen-remote-art", "lumen-qr").map(lumen::core)
-val res = (modules + lumen.moduleDir).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
-lumen.androidClasses((modules + lumen.core("lumen-remote") + lumen.moduleDir).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/setup/SetupActivity.java")
-for (p in listOf("org.lumen.setup", "org.lumen.icons", "org.lumen.remote.art")) lumen.resourceNames(p, *res)
-
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "setup.res", lumen.moduleDir.resolve("res"))
     lumen.fileProperty(this, "shared.res", lumen.core("lumen-common-strings").resolve("res"))

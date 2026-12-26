@@ -9,8 +9,6 @@ plugins {
     id("lumen.pitest")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), *listOf("BlackFrame", "BlackFrameRun", "DynamicLight", "DynamicLightRun", "FrameStats").map { "org/lumen/aipq/$it.java" }.toTypedArray())
-
 tasks.test {
     lumen.readsTree(this, "apps/core/lumen-light-rules/assets/lumen_aipq")
 }

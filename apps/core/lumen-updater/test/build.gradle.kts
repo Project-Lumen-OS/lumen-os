@@ -11,14 +11,10 @@ plugins {
     id("lumen.pitest")
 }
 
-val download = lumen.core("lumen-download")
-lumen.classes("main", listOf(lumen.moduleDir, download).map { it.resolve("src") },
-    *listOf("AutoMode", "CancelFlow", "Changelog", "Finish", "JobRunner", "LiveNext", "LiveScreen", "NoticeRule", "Outcome", "PackageDownload", "Shown")
-        .map { "org/lumen/updater/$it.java" }.toTypedArray(),
-    "org/lumen/download/*.java")
-
+// a target, whose class Target is made out of its data
+lumen.app("LumenUpdater", "g0130")
 // the server that answers as GitHub does
-sourceSets.test { java.srcDir(download.resolve("test/support")) }
+sourceSets.test { java.srcDir(lumen.core("lumen-download").resolve("test/support")) }
 
 tasks.test {
     lumen.readsTree(this, "apps/core/lumen-updater/res", "apps/core/lumen-common-strings/res")
@@ -26,4 +22,7 @@ tasks.test {
 
 pitest {
     targetClasses = setOf("org.lumen.updater.*")
+    // what the facts of a target decide is asked of the finished app: apps/updater/test
+    excludedClasses = listOf("ApplyEnd", "Channel", "Check", "DeltaRule", "InstallChecks", "InstallKind", "InstallWay", "Target", "Trust", "UpdateManifest", "UpdateTarget", "UpdaterScreen", "VersionScheme", "Ways")
+        .map { "org.lumen.updater.$it*" }.toSet()
 }

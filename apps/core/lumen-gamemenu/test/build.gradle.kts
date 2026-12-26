@@ -10,20 +10,12 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = listOf(lumen.moduleDir, lumen.core("lumen-hdmiports")).map { it.resolve("src") }
-lumen.classes("main", src + lumen.core("lumen-ui").resolve("src"), *listOf("GmModel", "GmMotion", "Gm3dModel", "Gm3dMotion", "Gm3dGate").map { "org/lumen/projector/panel/$it.java" }.toTypedArray())
+// the menu that it hangs on is the one of the projector app
+lumen.app("LumenProjector", "g0082")
+
 tasks.test {
     lumen.fileProperty(this, "gm3d", lumen.moduleDir.resolve("assets/gm3d"))
     lumen.fileProperty(this, "pictures", lumen.moduleDir.resolve("assets/gamemenu"))
 }
 
-lumen.stubs("controller", "controller", src, "org/lumen/projector/panel/GmController.java")
-tasks.named<JavaCompile>("compileControllerJava") { options.sourcepath = options.sourcepath!!.plus(files(tasks.named("resourceNames"))) }
-
-// the menu that it hangs on reaches into most of the shared modules, as in every projector app
-val modules = lumen.root.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
-lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/panel/GameMenu.java",
-    "org/lumen/projector/panel/AppStore.java")
-lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
-lumen.resourceNames("org.lumen.icons")
-lumen.resourceNames("org.lumen.remote.art")
+lumen.stubs("controller", "controller", "org/lumen/projector/panel/GmController.java")

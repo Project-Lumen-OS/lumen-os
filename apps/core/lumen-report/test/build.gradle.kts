@@ -6,9 +6,3 @@
 //           ReportViewTest
 // The script of the image has tests of its own, :lumen-report-image in image/test.
 plugins { id("lumen.host-test") }
-
-lumen.classes("main", listOf(lumen.moduleDir, lumen.core("lumen-privacy")).map { it.resolve("src") },
-    *listOf("Scrubber", "LogcatFilter", "ReportZip", "ReportUploader", "PartUpload", "ReportFailure", "ReportKind", "CanceledException", "OwnApps", "PropFilter",
-        "Incident", "IncidentScan", "AutoPolicy", "ReportQueue", "ReportUrl", "Alive", "AliveState", "AliveFile", "HdmiDump", "CecJournal", "RootLogs", "PowerDump",
-        "ReportState", "ReportView", "ReportDraft", "SettingsDump", "BootLogs", "ReportDirs", "StartEnd", "Tombstone", "KnownNames").map { "org/lumen/report/$it.java" }.toTypedArray(),
-    "org/lumen/privacy/LumenServers.java", "org/lumen/privacy/OneConnection.java")

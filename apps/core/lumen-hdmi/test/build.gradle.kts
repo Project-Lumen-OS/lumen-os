@@ -9,16 +9,6 @@ plugins {
     id("lumen.pitest")
 }
 
-sourceSets.main {
-    java {
-        srcDirs(lumen.moduleDir.resolve("src"), "stubs")
-        include(listOf("AreaReset", "CecLog", "EdidBridge", "EdidFlip", "EdidModes", "HdmiAudio", "HdmiAudioKeys", "HdmiLink",
-            "InactiveSleep", "InputWindow", "RelinkHost", "SleepCec", "SourceOff", "SwitchBlank", "TvEvents")
-            .map { "org/lumen/hdmi/$it.java" })
-        include("android/**", "org/lumen/hdmi/sim/**")
-    }
-}
-
 tasks.test {
     lumen.fileProperty(this, "fixtures", file("fixtures"))
 }

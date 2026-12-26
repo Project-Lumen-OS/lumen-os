@@ -27,28 +27,18 @@ plugins {
     id("lumen.robolectric")
 }
 
-// the session reaches the focus card, the keystone screens and the menu, so the compiler takes what it needs of the whole app
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.root.resolve(it).listFiles()!!.sorted() }
-    .filter { it.resolve("module.conf").isFile }
-val app = lumen.projector
-val adapter = listOf("gmpf-base", "gmpf", "aidl-gmpf").map { lumen.moduleDir.resolveSibling(it) } + lumen.root.resolve("vendors/xgimi/lines/hb/app/parts")
-lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/App.java",
-    "org/lumen/projector/power/PowerPolicy.java",
-    "org/lumen/projector/panel/GmpfSensorReader.java", "org/lumen/projector/power/StrNoticeRules.java",
-    "org/lumen/projector/dream/Screensaver.java", "org/lumen/projector/game/ConsoleRows.java")
-lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
-lumen.resourceNames("org.lumen.icons")
-lumen.resourceNames("org.lumen.remote.art")
-lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProjector/parts/quick-3d/src", "apps/core/lumen-core/src", "apps/core/lumen-menu/src",
-    "apps/core/lumen-module-api/src", "apps/core/lumen-netapi/src").map(lumen.root::resolve), "org/lumen/projector/display/RuntimeStereo.java",
-    "org/lumen/projector/panel/ColorSpaceRule.java")
+lumen.app("LumenProjector", "g0130")
+
 // the vendor raises the light for 3D and leaves it there: this class gives the level of the user back
 pitest { targetClasses = setOf("org.lumen.projector.display.RuntimeStereo*") }
+
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "gmpf/test/eyes", "aidl-gmpf/test/services").map { lumen.moduleDir.resolveSibling(it) })
+
 // the models with their finished menus, and the menu in its window
 sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink") + lumen.core("lumen-system").resolve("test/support"))
 
 val models = lumen.models()
+
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "lumen.models", models)
     lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/lines/hb/sensors.tsv", "devices/g0130/hal", "devices/g0147/hal", "vendors/xgimi/hal/aidl-gmpf/test/menu", "devices/g0130/research/aidl_codes.tsv", "devices/g0130/image/hb_lumen_prop.txt", "vendors/xgimi/hal/aidl-gmpf/test/features")

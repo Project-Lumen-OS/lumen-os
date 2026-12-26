@@ -30,8 +30,19 @@ class ResourceNamesTest {
     }
 
     @Test
-    fun `a styleable is refused, not left out`() {
-        values("res/values", """<declare-styleable name="Row"/>""")
-        assertTrue("styleable" in refusal<IllegalStateException> { ResourceNames.of(listOf(File(dir, "res"))) })
+    fun `a styleable is a list and the places in it`() {
+        values("res/values", """<declare-styleable name="Row"><attr name="tone" format="color"/><attr name="android:text"/></declare-styleable>""")
+        val names = ResourceNames.of(listOf(File(dir, "res")))
+        assertEquals(setOf("tone"), names["attr"])
+        val source = ResourceNames.source("org.example", names)
+        assertTrue("int[] Row = new int[2];" in source && "int Row_android_text = 0;" in source && "int Row_tone = 1;" in source, source)
+    }
+
+    @Test
+    fun `an R is made for each package that somebody names`() {
+        assertEquals(setOf("org.a", "org.b", "org.c"), ResourceNames.packagesOf(listOf(
+            "package org.a;\nclass A { int x = R.string.title; }",
+            "package org.x;\nimport org.b.R;\nclass B { int x = R.string.title, y = android.R.id.content; }",
+            "package org.y;\nclass C { int x = org.c.R.id.row, y = com.android.internal.R.string.ok; }")))
     }
 }

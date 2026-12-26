@@ -4,6 +4,4 @@
 // test/support has that server and the one that redirects, for the tests of every app that downloads.
 plugins { id("lumen.host-test") }
 
-// the module needs no Android at all
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/download/*.java")
 sourceSets.test { java.srcDir("support") }

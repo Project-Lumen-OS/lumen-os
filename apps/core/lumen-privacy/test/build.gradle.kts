@@ -7,16 +7,7 @@ plugins {
     id("lumen.pitest")
 }
 
-val src = lumen.moduleDir.resolve("src")
-
-// the plain classes; NoContact reads an Android setting and stays out of the JVM tests
-sourceSets.main {
-    java {
-        srcDir(src)
-        include(listOf("Scrypt", "UnitId", "LumenServers", "Choice").map { "org/lumen/privacy/$it.java" })
-    }
-}
-
 pitest {
     targetClasses = setOf("org.lumen.privacy.*")
+    excludedClasses = setOf("org.lumen.privacy.OneConnection*")     // its tests lie with those who send: lumen-report
 }

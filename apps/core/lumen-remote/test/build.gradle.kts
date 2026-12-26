@@ -13,30 +13,22 @@ plugins {
     id("lumen.robolectric")
 }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")),
-    *listOf("BootReason", "RemoteMatch", "PairingWindow", "RepairCandidate", "BondPause", "LostRemote").map { "org/lumen/remote/$it.java" }.toTypedArray())
-tasks.named<Test>("test") { lumen.readsTree(this, "image-plan/layer/plans", "devices", "vendors/xgimi") }
-
 // the window of the reminder is one of the projector app
-val modules = lumen.root.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
-lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory },
-    "org/lumen/remote/RemotePairing.java", "org/lumen/remote/LowBattery.java", "org/lumen/remote/keys/KeyTable.java")
-lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
-lumen.resourceNames("org.lumen.icons")
-lumen.resourceNames("org.lumen.remote.art")
+lumen.app("LumenProjector", "g0082")
+
+tasks.named<Test>("test") { lumen.readsTree(this, "image-plan/layer/plans", "devices", "vendors/xgimi") }
 tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "vendors/xgimi/remotes/fixed_keys.tsv", "vendors/xgimi/remotes/key_actions.tsv") }
 
-val src = lumen.moduleDir.resolve("src")
 /** A folder of the build for what a test leaves to look at, from the folder of the tests. */
 fun left(name: String) = layout.buildDirectory.dir(name).get().asFile.relativeTo(projectDir).path
 
-lumen.stubs("pairing", "pairing", listOf(src, lumen.core("lumen-system").resolve("src")), "org/lumen/remote/RemotePairing.java").configure {
+lumen.stubs("pairing", "pairing", "org/lumen/remote/RemotePairing.java").configure {
     lumen.fileProperty(this, "pairing.trace", file("pairing/trace.txt"))
     systemProperty("pairing.now", left("pairing/trace.txt"))
 }
 
 val models = lumen.models()
-lumen.stubs("keys", "keys", listOf(src, lumen.core("lumen-ui").resolve("src")), "org/lumen/remote/keys/*.java").configure {
+lumen.stubs("keys", "keys", "org/lumen/remote/keys/*.java").configure {
     lumen.fileProperty(this, "keys.res", lumen.moduleDir.resolve("res"))
     lumen.fileProperty(this, "keys.icons", lumen.core("lumen-icons").resolve("res/drawable"))
     lumen.fileProperty(this, "keys.shared", lumen.core("lumen-common-strings").resolve("res"))
@@ -45,6 +37,5 @@ lumen.stubs("keys", "keys", listOf(src, lumen.core("lumen-ui").resolve("src")), 
     systemProperty("java.awt.headless", "true")
     systemProperty("keys.pictures", left("keys"))
 }
-// R of the texts and icons, and the reader of the texts
-tasks.named<JavaCompile>("compileKeysJava") { options.sourcepath = options.sourcepath!!.plus(files(tasks.named("resourceNames"))) }
-sourceSets["keysTest"].java { srcDir(lumen.core("lumen-testkit").resolve("robolectric")); include("org/lumen/remote/keys/*.java", "org/lumen/testkit/AppTexts.java") }
+// the reader of the texts
+lumen.file("apps/core/lumen-testkit/robolectric/org/lumen/testkit/AppTexts.java", set = "keysTest")

@@ -11,10 +11,4 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = listOf(lumen.moduleDir.resolve("src"))
-lumen.classes("main", src, *listOf("Grid", "Newest", "Palette", "SolarCalc", "ThemeFollow", "ThemeMode", "ThemeRule", "ToastRule", "theme/OverlayRule", "theme/TextStyle",
-    "theme/Theme*").map { "org/lumen/ui/$it.java" }.toTypedArray())
 tasks.test { lumen.readsTree(this, "apps/overlays/packageinstaller/res") }
-
-lumen.androidClasses(src, "org/lumen/ui/page/AskDialog.java", "org/lumen/ui/page/AskWindow.java", "org/lumen/ui/ThemeFade.java", "org/lumen/ui/TvFocus.java")
-lumen.resourceNames("org.lumen.ui", lumen.moduleDir.resolve("res"))

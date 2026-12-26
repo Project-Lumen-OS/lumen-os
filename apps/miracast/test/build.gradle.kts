@@ -14,13 +14,6 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = lumen.moduleDir.resolve("src")
-val res = listOf("lumen-common-strings", "lumen-icons", "lumen-ui").map { lumen.core(it).resolve("res") } + lumen.moduleDir.resolve("res")
-lumen.classes("main", listOf(src), "org/lumen/miracast/core/*.java")
-lumen.androidClasses(listOf(src, lumen.core("lumen-ui").resolve("src")), "org/lumen/miracast/SettingsActivity.java", "org/lumen/miracast/StateProvider.java",
-    "org/lumen/miracast/BootReceiver.java", "org/lumen/miracast/MiracastService.java", "org/lumen/miracast/PromptOverlay.java")
-lumen.resourceNames("org.lumen.miracast", *res.toTypedArray())
-
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "miracast.res", lumen.moduleDir.resolve("res"))
 }

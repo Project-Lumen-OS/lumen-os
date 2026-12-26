@@ -14,20 +14,10 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = lumen.moduleDir.resolve("src")
-val plain = listOf("lumen-snapshot", "lumen-fwcopy", "lumen-download", "lumen-icons", "lumen-privacy", "lumen-system").map { lumen.core(it).resolve("src") }
-lumen.classes("main", listOf(src) + plain, "org/lumen/dsuinstall/RootMain.java", "org/lumen/dsuinstall/InstallLock.java", "org/lumen/dsuinstall/CheckText.java",
-    "org/lumen/dsuinstall/Fetch.java")
+lumen.app("LumenDsuInstall", "g0111")
+
 // the server that redirects, of the tests of lumen-download
 sourceSets.test { java { srcDir(lumen.core("lumen-download").resolve("test/support")); include("org/lumen/dsuinstall/**", "org/lumen/download/RedirectMock.java") } }
-
-val modules = listOf("lumen-snapshot", "lumen-fwcopy", "lumen-icons", "lumen-ui", "lumen-download", "lumen-common-strings", "lumen-privacy", "lumen-stats", "lumen-system").map(lumen::core)
-lumen.androidClasses(listOf(src) + modules.map { it.resolve("src") }.filter { it.isDirectory },
-    "org/lumen/dsuinstall/InstallActivity.java", "org/lumen/dsuinstall/AboutActivity.java", "org/lumen/dsuinstall/WriteActivity.java",
-    "org/lumen/dsuinstall/OfferReceiver.java")
-val res = (modules + lumen.moduleDir).map { it.resolve("res") }.filter { it.isDirectory }
-lumen.resourceNames("org.lumen.dsuinstall", *res.toTypedArray())
-lumen.resourceNames("org.lumen.icons")
 
 tasks.test {
     maxHeapSize = "1g"
@@ -61,6 +51,7 @@ val written = tasks.register<Jar>("writtenJar") {
     archiveClassifier = "written"
     from(sourceSets.main.get().output, sourceSets.test.get().output)
 }
+
 configurations.create("written") {
     isCanBeResolved = false
     outgoing.artifact(written)

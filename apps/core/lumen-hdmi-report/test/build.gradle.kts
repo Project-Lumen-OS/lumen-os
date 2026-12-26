@@ -9,13 +9,8 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = listOf("lumen-hdmi-report", "lumen-module-web", "lumen-netapi", "lumen-control", "lumen-json", "lumen-module-api", "lumen-privacy", "lumen-qr", "lumen-ui")
-    .map { lumen.core(it).resolve("src") }
-lumen.classes("main", src,
-    *listOf("HdmiReport", "Texts", "Upload", "ReportApi").map { "org/lumen/hdmireport/$it.java" }.toTypedArray())
+lumen.with("lumen-netapi", "lumen-control")
 
 tasks.test { lumen.fileProperty(this, "report.texts", lumen.moduleDir.resolve("res/values/lumen_hdmi_report_strings.xml")) }
 
-lumen.androidClasses(src, "org/lumen/hdmireport/android/*.java")
-lumen.resourceNames("org.lumen.ui", lumen.core("lumen-ui").resolve("res"), lumen.moduleDir.resolve("res"))
 tasks.named<Test>("robolectricTest") { lumen.fileProperty(this, "report.res", lumen.moduleDir.resolve("res")) }

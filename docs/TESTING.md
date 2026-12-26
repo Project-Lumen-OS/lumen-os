@@ -57,6 +57,7 @@ class, repeats a table, or holds a number that goes up with every model or app.
 ./gradlew moduleTests                  # the tests of every module
 ./gradlew mutants                      # the mutation tests of every module. -Pshard=1/3 is a third of the modules, here and for moduleTests
 ./gradlew hostTests                    # both
+./gradlew affected -Psince=origin/main # which modules a change touches. With the same word moduleTests asks only those
 ```
 
 The folder of a test says its task: `java` is `test`, `robolectric` is `robolectricTest`, and a [set with stand-ins](#threads-and-time) such as `wire` has a task of its name. With the wrong one Gradle answers
@@ -68,17 +69,19 @@ A module joins by having `test/build.gradle.kts` (`apps/core/<module>/test`, `ap
 
 ## Android classes without an Android SDK
 
-`lumen.robolectric` compiles the Android classes of a module against Robolectric's `android-all` jar. Two things of the
-`lumen` block help with a class that is not alone (`apps/core/lumen-menu/test/build.gradle.kts` tests the whole menu):
+The tests of a module are compiled with the whole module and everything that it is made of, against Robolectric's `android-all` jar. What that is stands in the `module.conf` of the module or in the recipe of the
+app ([image-plan/README-apps.md](../image-plan/README-apps.md)), and the reader is the one that makes the packages. So most build scripts of tests say nothing about sources. The words of the `lumen` block for the others:
 
-- `lumen.androidClasses(sources, "org/lumen/…/Engine.java")` names the classes under test and the source folders; the
-  compiler takes the other classes they need from there, the same files the app is built from. `lumen.classes("main", …)`
-  does the same for plain classes.
-- `lumen.resourceNames("org.lumen.store", res…)` makes the class `R` out of the names in the `res` folders. No resource
-  stands behind an id, because that takes `aapt2` of the SDK: `NamedResources` (`apps/core/lumen-testkit/robolectric`)
-  answers with the name of the text and with an empty picture. A test names it in
-  `@Config(shadows = NamedResources.class)` and calls `NamedResources.use(R.class)` before each test. A test that opens a
-  window adds `NoVirtualDevices.class`.
+- `lumen.app("LumenProjector", "g0082")`: the module is only a part of this app, and is compiled with all of it, as this model gets it.
+- `lumen.with("lumen-report")`: one more module with what it depends on, or a folder such as an optional part.
+- `lumen.file("apps/core/lumen-core/src/org/lumen/core/FrameFeed.java")`: a single source, also for another set (`set = "robolectricTest"`).
+- `lumen.androidAtRuntime()`: Android 14 for the tests in `test/java` too, whose rules read `org.json`. Without it a rule that calls Android is red there. Stand-ins for a few classes of Android lie in `test/stubs`.
+
+The class `R` is made of the names in the `res` folders of all that, for each package whose `R` somebody names. No resource stands behind an id, because that takes `aapt2` of the SDK: `NamedResources`
+(`apps/core/lumen-testkit/robolectric`) answers with the name of the text and with an empty picture. A test names it in `@Config(shadows = NamedResources.class)` and calls `NamedResources.use(R.class)` before
+each test. A test that opens a window adds `NoVirtualDevices.class`.
+
+The mutation test leaves out every class that calls Android. What else belongs to another project stands in `excludedClasses` with its reason.
 
 A test class runs on Android 14 without saying so (`robolectric.properties` of the testkit). A class that ran no test at all is an error.
 
@@ -106,7 +109,7 @@ A test stands in only for what is outside of the app: the device, a server, Andr
 a copy of the app's code.
 
 Tests that need hand-made stand-ins for classes of Android, because they play a whole world on virtual time or draw into a picture, get a set of
-their own: `lumen.stubs("pairing", "pairing", sources, files…)` takes the stand-ins out of `test/pairing/stubs`, the JUnit 5 tests out of
+their own: `lumen.stubs("pairing", "pairing", files…)` takes the stand-ins out of `test/pairing/stubs`, the JUnit 5 tests out of
 `test/pairing/java`, and makes the task `pairingTest`, a part of `check`. The other tests of the module do not see them
 (`apps/core/lumen-remote/test/build.gradle.kts`).
 

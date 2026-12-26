@@ -13,43 +13,11 @@ plugins {
     id("lumen.robolectric")
 }
 
-val src = lumen.moduleDir.resolve("src")
-val api = lumen.core("lumen-module-api").resolve("src")
-val netapi = lumen.core("lumen-netapi").resolve("src")
-// the projector's one signal state, which signal.info, colorspace and stereo answer from: its plain classes, and the
-// simulated projector of its own tests
-val signal = lumen.core("lumen-signal")
-val signalState = listOf("HdmiRxInfo", "InfoFrames", "LocalVideo", "Need", "PacketLayout", "PanelMode", "Rate", "ReadSpeed",
-    "ReceiverReport", "Signal", "SignalBudget", "SignalFormat", "SignalItem", "SignalItems", "SignalReader", "SignalRefresh",
-    "SignalState", "SignalText", "SignalValues", "SteadyRate").map { "org/lumen/signal/$it.java" }
+// The door of the modules is a part of the projector app.
+lumen.app("LumenProjector", "g0082")
 
-sourceSets.main {
-    java {
-        srcDirs(src, api, netapi, signal.resolve("src"))
-        include("org/lumen/core/*.java")
-        include(signalState)
-        include("org/lumen/moduleapi/CoreProtocol.java", "org/lumen/moduleapi/Signers.java",
-            "org/lumen/moduleapi/ModuleRows.java", "org/lumen/moduleapi/CorePort.java", "org/lumen/moduleapi/ModuleLink.java")
-        include("org/lumen/netapi/Projector.java")
-    }
-}
-
-sourceSets.test {
-    java {
-        srcDir(signal.resolve("test/java"))
-        include("org/lumen/core/**", "org/lumen/signal/Sim.java")
-    }
-}
-
-sourceSets.named("android") {
-    java {
-        srcDirs(src, api, netapi)
-        include("org/lumen/core/android/CoreGuard.java", "org/lumen/core/android/LumenCoreProvider.java",
-            "org/lumen/core/android/Bundles.java", "org/lumen/core/android/ModuleScan.java",
-            "org/lumen/core/android/CoreHolder.java", "org/lumen/core/android/CoreDeaths.java")
-        include("org/lumen/moduleapi/CoreClient.java")
-    }
-}
+// the simulated projector of lumen-signal
+lumen.file("apps/core/lumen-signal/test/java/org/lumen/signal/Sim.java", set = "test")
 
 pitest {
     targetClasses = setOf("org.lumen.core.*")
@@ -59,6 +27,7 @@ val treeReads = arrayOf("keys/public/lumen-module.x509.pem", "keys/public/FINGER
     "keys/public/platform.x509.pem", "apps/core/lumen-module-api/test/keys",
     "apps/core/lumen-core/res/values/lumen_core_certs.xml", "docs/architecture/LUMEN_CORE_API_REF.md",
     "apps/core/lumen-module-api/levels.tsv")
+
 tasks.test {
     lumen.readsTree(this, *treeReads)
     // SignalInfoTest: the rows of the models as they are shipped
@@ -68,4 +37,5 @@ tasks.test {
     lumen.fileProperty(this, "signal.x50", lumen.root.resolve("vendors/xgimi/lines/x50/signal.model.tsv"))
     lumen.fileProperty(this, "signal.play6", lumen.root.resolve("devices/g0058/signal.tsv"))
 }
+
 tasks.named<Test>("robolectricTest") { lumen.readsTree(this, *treeReads) }

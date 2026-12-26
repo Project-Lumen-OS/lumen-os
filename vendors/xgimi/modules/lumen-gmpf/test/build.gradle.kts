@@ -12,18 +12,15 @@ plugins {
     id("lumen.pitest")
 }
 
+lumen.app("LumenProjector", "g0082")
+
 // the guard of the zoom motor
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/hal/gmpf/ZoomGuard.java")
 pitest { targetClasses = setOf("org.lumen.hal.gmpf.ZoomGuard*") }
 
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.root.resolve(it).listFiles()!!.sorted() }.filter { it.resolve("module.conf").isFile }
-
-/** The clients of one family, from the layers [adapter] of its app, held to the sessions of [model]. [own]: a stand-in of the family; [tests]: the folder of its tests. */
-fun family(name: String, model: String, adapter: List<String>, clients: List<String>, tests: String, vararg own: File) {
-    val layers = adapter.map { lumen.root.resolve("vendors/xgimi/hal/$it") } + lumen.projector + modules
-    lumen.stubs(name, "wire", own.toList() + layers.map { it.resolve("src") }.filter { it.isDirectory },
-        *clients.map { "org/lumen/projector/hal/$it.java" }.toTypedArray(), "org/lumen/projector/picture/ContrastFields.java", "org/lumen/projector/picture/ContrastModes.java",
-        "org/lumen/menu/ThreeDMode.java").configure {
+/** The clients of one family, out of the app of [model], held to its sessions. [own]: a stand-in of the family; [tests]: the folder of its tests. */
+fun family(name: String, model: String, clients: List<String>, tests: String, vararg own: File) {
+    lumen.stubs(name, "wire", *clients.map { "org/lumen/projector/hal/$it.java" }.toTypedArray(), "org/lumen/projector/picture/ContrastFields.java", "org/lumen/projector/picture/ContrastModes.java",
+        "org/lumen/menu/ThreeDMode.java", sources = own.toList() + lumen.sourcesOf("LumenProjector", model)).configure {
         systemProperty("wire.model", model)
         systemProperty("wire.now", layout.buildDirectory.dir("wire").get().asFile.relativeTo(projectDir).path)
         lumen.fileProperty(this, "wire.golden", file("wire/golden"))
@@ -33,6 +30,6 @@ fun family(name: String, model: String, adapter: List<String>, clients: List<Str
     sourceSets["${name}Test"].java.srcDir("wire/$tests")
 }
 
-family("z9x", "g0082", listOf("gmpf-base", "gmpf", "hidl", "hidl-gmpf"), listOf("GmpfClient", "Gmpf2Client"), "gmpf")
-family("hb", "g0130", listOf("gmpf-base", "gmpf", "aidl-gmpf"), listOf("GmpfClient", "Gmpf2Client"), "gmpf", file("wire/hb"))
-family("play6", "g0058", listOf("gmpf-base", "hidl", "play6-hidl"), listOf("Play6Gmpf", "Play6Gmpf2", "Play6Values"), "play6")
+family("z9x", "g0082", listOf("GmpfClient", "Gmpf2Client"), "gmpf")
+family("hb", "g0130", listOf("GmpfClient", "Gmpf2Client"), "gmpf", file("wire/hb"))
+family("play6", "g0058", listOf("Play6Gmpf", "Play6Gmpf2", "Play6Values"), "play6")

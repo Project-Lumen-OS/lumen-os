@@ -34,33 +34,23 @@ plugins {
     id("lumen.robolectric")
 }
 
-// the session reaches the focus card, the keystone screens and the menu, so the compiler takes what it needs of the whole app
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.root.resolve(it).listFiles()!!.sorted() }
-    .filter { it.resolve("module.conf").isFile }
-val app = lumen.projector
-val adapter = listOf("gmpf-base", "gmpf", "hidl", "hidl-gmpf").map { lumen.moduleDir.resolveSibling(it) } + lumen.root.resolve("vendors/xgimi/lines/z9x/app/parts")
-lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/App.java", "org/lumen/projector/KeyReceiver.java",
-    "org/lumen/projector/power/PowerPolicy.java", "org/lumen/projector/display/HidlStereo.java",
-    "org/lumen/projector/power/StandbyStateProvider.java", "org/lumen/report/AliveWatch.java",
-    "org/lumen/projector/dream/Screensaver.java", "org/lumen/projector/game/ConsoleRows.java")
-lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/audio/HidlPeq.java",
-    "org/lumen/projector/panel/GmpfSensorReader.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/power/StrGate.java")
-lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
-lumen.resourceNames("org.lumen.icons")
-lumen.resourceNames("org.lumen.remote.art")
-lumen.classes("main", (adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory },
-    *listOf("dream/DreamDefaults", "panel/BoostRules", "panel/Lamp3d", "panel/PanelRules", "power/LampRules", "power/RecentCount").map { "org/lumen/projector/$it.java" }.toTypedArray())
+lumen.app("LumenProjector", "g0082")
+
 sourceSets["test"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/java"))
+
 // the plain rules of what the stock refuses to the light, of the level of the user, and of the screensaver that the user chose
 pitest {
     targetClasses = listOf("dream.DreamDefaults", "panel.BoostRules", "panel.Lamp3d", "panel.PanelRules", "power.LampRules").map { "org.lumen.projector.$it*" }.toSet()
     targetTests = setOf("org.lumen.projector.*Test")
 }
+
 sourceSets["robolectricTest"].java.srcDirs(listOf("gmpf/test/robolectric", "gmpf/test/vendor", "gmpf/test/eyes", "hidl/test/robolectric").map { lumen.moduleDir.resolveSibling(it) })
+
 // the models with their finished menus, and the menu in its window
 sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink") + lumen.core("lumen-system").resolve("test/support"))
 
 val models = lumen.models()
+
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "lumen.models", models)
     lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv", "vendors/xgimi/lines/z9x/sensors.tsv", "devices/g0082/hal", "devices/g0092/hal", "devices/g0070/hal", "vendors/xgimi/lines/rs20/hal", "vendors/xgimi/hal/hidl-gmpf/test/menu", "vendors/xgimi/hal-tables/gmpf-hidl", "devices/g0130/image/hb_lumen_prop.txt")

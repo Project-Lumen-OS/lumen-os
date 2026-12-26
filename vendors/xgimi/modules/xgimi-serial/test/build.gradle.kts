@@ -4,4 +4,5 @@
 // The page and what a command writes need the menu of an app: SerialPageTest and SerialConsoleTest of :mt9681-aidl, HidlSerialTest of :hidl-gmpf.
 plugins { id("lumen.host-test") }
 
-lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/xgimi/serial/SerialCommand.java", "org/lumen/xgimi/serial/SerialId.java")
+// its page is one of the projector app
+lumen.app("LumenProjector", "g0082")
