@@ -152,6 +152,8 @@ The family hands over the calls it already makes and its limits; Core enforces f
 - RAM marks (`sys.lumen.black_frame.off`, `sys.lumen.dynamic_light.dim`) written before the light goes off or dims: a
   restart of the projector app gives it back, a reboot brings the stored light back by itself; the crash handler gives
   it back first;
+- the app itself comes first: its screensaver lowers the light through the same governor (`lower`), a module that dims
+  loses its hold with the event `light_back` and hears `busy` until the screensaver is over;
 - nothing is written while the light is the user's: an `on` or `back` of a module that holds nothing makes no HAL call.
 
 MT9681 (`CoreLight`): floor 0, full 1000, write 80 ms, off 40 ms, lease 1500 ms, user light re-read every 2 s and

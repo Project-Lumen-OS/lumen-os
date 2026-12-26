@@ -237,6 +237,34 @@ public final class LightGovernor implements CoreCalls.Capability {
         return r;
     }
 
+    /**
+     * The app itself lowers the light for a while, its screensaver: down to {@code permille} and never up, without a lease, until
+     * {@link #handBack}. A module that dims loses its hold and is told so, and hears "busy" as long as this lasts. False, and nothing
+     * is written: the light is parked for a sleep, cannot be read, or is that low already.
+     */
+    public synchronized boolean lower(Object owner, int permille) throws Exception {
+        if (asleep) return false;
+        int want = Math.max(lim.floor, permille);
+        if (want >= user(true)) return false;               // also a light that cannot be read, which is below any
+        boolean taken = dimHolder != null && !dimHolder.equals(owner);
+        journal.owe(DIM, true);
+        dimHolder = owner;
+        dimCall = Long.MAX_VALUE;                           // no lease: never silent for too long
+        try {
+            hal.dim(want);
+        } catch (Exception e) {
+            giveBack();
+            throw e;
+        }
+        dimAt = clock.now();
+        dimLevel = want;
+        if (taken && events != null) events.post(CoreProtocol.EV_LIGHT_BACK, "screensaver");
+        return true;
+    }
+
+    /** The end of {@link #lower}: the light of the user back, at the wake if the projector sleeps. Nothing when it is not held. */
+    public synchronized void handBack(Object owner) throws Exception { back(owner); }
+
     private synchronized void back(Object client) throws Exception {
         if (!client.equals(dimHolder)) return;              // not held: the light is the user's, no call
         dimHolder = null;
