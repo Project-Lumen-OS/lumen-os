@@ -9,7 +9,6 @@ import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Set;
 import java.util.TreeSet;
-import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 import org.junit.jupiter.api.Test;
@@ -67,11 +66,21 @@ final class BluetoothVolumeOfTheImagesTest {
         assertThat(found).containsExactly("etc/init/lumen_always_on.rc", "etc/init/lumen_bt.rc", "etc/init/lumen_bt_roles.rc");
     }
 
+    /** The init file decides at every start. A line in the properties of an image could only say something else, and would not count. */
     @Test
-    void thePropertiesOfTheX50Line() throws Exception {
-        Matcher m = Pattern.compile("(?m)^\\+?" + Pattern.quote(PROP) + "=(.*)$").matcher(read("vendors/xgimi/lines/x50/image/x50_prop.txt"));
-        String last = null;
-        while (m.find()) last = m.group(1);
-        assertThat(last).isEqualTo("true");
+    void noPropertyFileOfAnImageSaysItToo() throws Exception {
+        Set<String> files = new TreeSet<>();
+        for (File plan : new File(TREE, "image-plan/layer/plans").listFiles()) {
+            for (String row : read("image-plan/layer/plans/" + plan.getName()).split("\n")) {
+                if (!row.startsWith("edit\tprops-")) continue;
+                for (String file : row.split("\t")[3].split(",")) {
+                    if (file.matches("(devices/|vendors/xgimi/lines/).*_prop\\.txt")) files.add(file);
+                }
+            }
+        }
+        assertThat(files).contains("vendors/xgimi/lines/x50/image/x50_prop.txt");
+        for (String file : files) {
+            assertWithMessage(file).that(read(file).lines().filter(line -> line.matches("[+-]?" + Pattern.quote(PROP) + "(=.*)?")).toList()).isEmpty();
+        }
     }
 }
