@@ -95,7 +95,7 @@ git clone https://github.com/Project-Lumen-OS/lumen-os.git && cd lumen-os
 docker build -t lumen-build tools/container && mkdir -p ~/.cache/lumen
 lumen() { docker run --rm --init -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$HOME/.cache/lumen:/cache" lumen-build ./gradlew "$@"; }
 lumen doctor                   # чего ещё не хватает и где это взять (Android SDK спросит вашего согласия)
-lumen fetchInputs              # 23 МБ, которые не хранятся в Git
+lumen fetchInputs              # 20 МБ, которые не хранятся в Git
 lumen apps                     # все приложения всех образов, в image-plan/build/apps/packages
 ```
 
