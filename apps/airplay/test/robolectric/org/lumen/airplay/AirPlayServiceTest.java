@@ -46,6 +46,7 @@ import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
+import org.robolectric.shadows.ShadowBuild;
 import org.robolectric.shadows.ShadowContentResolver;
 import org.robolectric.shadows.ShadowMediaPlayer;
 import org.robolectric.shadows.ShadowNetwork;
@@ -203,6 +204,13 @@ public final class AirPlayServiceTest {
     }
 
     // ------------------------------------------------------------------ the server
+    @Test public void aProjectorWithoutANameIsCalledByItsModel() {
+        ShadowBuild.setModel("JMGO N5S Ultra Max");
+        Settings.Global.putString(app.getContentResolver(), Settings.Global.DEVICE_NAME, "");
+        start();
+        assertThat(calls().get(0)).startsWith("create JMGO N5S Ultra Max ");
+    }
+
     @Test public void itServesUnderTheNameOfTheProjector() {
         Native.firstFreePort = 7002;
         start();

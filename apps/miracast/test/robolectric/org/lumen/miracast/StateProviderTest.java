@@ -8,6 +8,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.app.Application;
 import android.content.Intent;
 import android.os.Bundle;
+import android.provider.Settings;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -19,6 +20,7 @@ import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.shadows.ShadowBuild;
 
 /** What the quick menu, Lumen Home and Lumen AirPlay read and change over the provider, and who may not. */
 @RunWith(RobolectricTestRunner.class)
@@ -64,6 +66,16 @@ public final class StateProviderTest {
         assertThat(provider.call("hold_discovery", "-5", null)).isNull();
         assertThat(provider.call("erase", "1", null)).isNull();
         assertThat(Prefs.enabled(app) && Prefs.ask(app)).isTrue();
+    }
+
+    /** Phones list it beside the one of AirPlay. */
+    @Test
+    public void aProjectorWithoutANameIsCalledByItsModel() {
+        ShadowBuild.setModel("JMGO N5S Ultra Max");
+        Settings.Global.putString(app.getContentResolver(), Settings.Global.DEVICE_NAME, "");
+        assertThat(Prefs.name(app)).isEqualTo("JMGO N5S Ultra Max");
+        Settings.Global.putString(app.getContentResolver(), Settings.Global.DEVICE_NAME, "Living room");
+        assertThat(Prefs.name(app)).isEqualTo("Living room");
     }
 
     /** The old way in of the quick panel and of Home. */

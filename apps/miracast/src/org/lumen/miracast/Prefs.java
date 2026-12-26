@@ -4,6 +4,7 @@ package org.lumen.miracast;
 import android.content.Context;
 import android.content.SharedPreferences;
 import android.os.Binder;
+import android.os.Build;
 import android.provider.Settings;
 import android.util.Log;
 
@@ -104,12 +105,12 @@ final class Prefs {
 
     /**
      * The name phones and computers list: the user's own, else the system device name (Settings >
-     * Device name), else "Lumen". Wi-Fi Direct device names are at most 32 bytes of UTF-8.
+     * Device name), else the model, as in AirPlay. Wi-Fi Direct device names are at most 32 bytes of UTF-8.
      */
     static String name(Context c) {
         String n = get(c).getString(NAME, null);
         if (n == null || n.trim().isEmpty()) n = systemName(c);
-        if (n == null || n.trim().isEmpty()) n = "Lumen";
+        if (n == null || n.trim().isEmpty()) n = Build.MODEL;
         return clip32(n.trim());
     }
 

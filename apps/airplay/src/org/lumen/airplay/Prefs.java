@@ -10,6 +10,7 @@ package org.lumen.airplay;
 
 import android.content.Context;
 import android.content.SharedPreferences;
+import android.os.Build;
 import android.provider.Settings;
 
 import java.nio.charset.StandardCharsets;
@@ -41,7 +42,7 @@ final class Prefs {
     /* Off: the current sender keeps the session until it stops (or BACK on the projector),
        so another device on the network cannot take over a running session unasked. */
     static final boolean DEF_NOHOLD = false;
-    /* Off until NuPlayer playback of UxPlay's YouTube HLS proxy is verified on the Z9X: with
+    /* Off until NuPlayer playback of UxPlay's YouTube HLS proxy is verified on a projector: with
        it off the YouTube app falls back to screen mirroring, which always works. */
     static final boolean DEF_VIDEO_URL = false;
     static final int DEF_LATENCY_MS = 250;
@@ -55,24 +56,15 @@ final class Prefs {
         return c.getSharedPreferences(FILE, Context.MODE_PRIVATE);
     }
 
-    static String defaultName(Context c) {
-        return c.getString(R.string.default_device_name);
-    }
-
     /**
      * The advertised name: an AirPlay-only name the user saved in our settings; otherwise the projector's
      * name (Settings.Global device_name: Lumen Setup's Done step and Android Settings write it, Cast and
-     * Bluetooth use it); R.string.default_device_name only as the last fallback.
+     * Bluetooth use it); without one the model, as its image has it.
      */
     static String name(Context c) {
         String n = sanitizeName(get(c).getString(NAME, null));
-        return n.isEmpty() ? fallbackName(c) : n;
-    }
-
-    /** The name without an AirPlay-only override: the system device name, else the built-in default. */
-    static String fallbackName(Context c) {
-        String n = sanitizeName(systemName(c));
-        return n.isEmpty() ? defaultName(c) : n;
+        if (n.isEmpty()) n = sanitizeName(systemName(c));
+        return n.isEmpty() ? Build.MODEL : n;
     }
 
     /** Settings.Global.DEVICE_NAME, null when unset or unreadable. */
