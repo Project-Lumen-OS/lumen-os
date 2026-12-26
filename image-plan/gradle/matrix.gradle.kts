@@ -44,7 +44,7 @@ tasks.register<JavaExec>("layerReport") {
     description = "Write the resolved plan of every model to build/layer/plans, in the form of the reviewed ones in layer/plans."
     val report = layout.buildDirectory.dir("layer")
     outputs.dir(report)
-    outputs.upToDateWhen { false }
+    doNotTrackState("a person asks for it, to look at the tables as they are now")
     classpath = matrixRuntime
     mainClass.set("org.lumen.imageplan.systemlayer.LayerReportKt")
     maxHeapSize = "256m"
@@ -66,8 +66,7 @@ tasks.register<WorkerExec>("matrixStage") {
     dependsOn("imageOrder", "imageCode")
     mustRunAfter(imageTrees) // both read the trees of the bases into one place
     val result = layout.buildDirectory.dir("matrix")
-    outputs.upToDateWhen { false }
-    outputs.doNotCacheIf("an answer belongs to its build") { true }
+    doNotTrackState("the bases and packages that it reads lie outside of the checkout")
     classpath = matrixRuntime
     mainClass.set("org.lumen.imageplan.matrix.MatrixStageKt")
     maxHeapSize = "2g"
@@ -86,8 +85,7 @@ tasks.register<WorkerExec>("reviewDraft") {
     dependsOn("imageOrder", "imageCode")
     mustRunAfter("matrixStage", imageTrees)
     val result = layout.buildDirectory.dir("review-draft")
-    outputs.upToDateWhen { false }
-    outputs.doNotCacheIf("an answer belongs to its build") { true }
+    doNotTrackState("the bases and packages that it reads lie outside of the checkout")
     classpath = matrixRuntime
     mainClass.set("org.lumen.imageplan.matrix.ReviewDraftKt")
     maxHeapSize = "2g"
@@ -106,8 +104,7 @@ tasks.register<WorkerExec>("signOrder") {
     dependsOn("imageOrder", "imageCode")
     mustRunAfter("matrixStage", "reviewDraft", imageTrees)
     val result = layout.buildDirectory.dir("sign-order")
-    outputs.upToDateWhen { false }
-    outputs.doNotCacheIf("an answer belongs to its build") { true }
+    doNotTrackState("the bases and packages that it reads lie outside of the checkout")
     classpath = matrixRuntime
     mainClass.set("org.lumen.imageplan.matrix.SignOrdersKt")
     maxHeapSize = "2g"

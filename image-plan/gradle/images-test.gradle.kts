@@ -32,7 +32,7 @@ tasks.register<WorkerExec>("imageTasksTest") {
     val types = files(buildscript.configurations.getByName("classpath"))
     inputs.property("selection", selection)
     inputs.files(project.extra["packagingClasses"], project.extra["packagingLibraries"], types)
-    outputs.upToDateWhen { false }
+    doNotTrackState("the programs of this computer have their part in the answer")
     classpath = files(imageTasksJar, imageTasksPlanner, imageTasksGradle)
     mainClass.set("org.lumen.gradle.imagetasks.ImageTasksTestKt")
     maxHeapSize = "256m"

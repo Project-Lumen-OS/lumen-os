@@ -25,8 +25,7 @@ fun publishedInput(name: String): File = File(publishedProperty(name)).also { fi
 tasks.register<JavaExec>("publishedList") {
     group = "lumen"
     description = "Write the list of the published image -PpublishedImage=<file> of the model -PpublishedModel=<id> to build/published/<id>.tsv: names, sizes, digests and property lines. EROFS with LZ4 or ext4. No content is kept."
-    outputs.upToDateWhen { false }
-    outputs.doNotCacheIf("a list names the files of a base") { true }
+    doNotTrackState("the published images that it reads lie outside of the checkout")
     classpath = publishedRuntime
     mainClass.set("org.lumen.imageplan.published.PublishedReadKt")
     maxHeapSize = "1g"
@@ -46,8 +45,7 @@ tasks.register<JavaExec>("publishedReport") {
     description = "Compare the image that build/images has for -PpublishedModel=<id> with -PpublishedList=<id>.tsv, the list of its last published image. Names every file, entry of a " +
         "package and property that is gone, and leaves build/published/<id>/report.tsv. Without a row in published/changes.tsv for each of them, or in a second table of this form in -PpublishedDecisions=<file>, no version of a release passes."
     mustRunAfter(project.extra["imageMade"] as List<*>)
-    outputs.upToDateWhen { false }
-    outputs.doNotCacheIf("an answer belongs to its build") { true }
+    doNotTrackState("the published images that it reads lie outside of the checkout")
     classpath = publishedRuntime
     mainClass.set("org.lumen.imageplan.published.PublishedReportKt")
     maxHeapSize = "1g"

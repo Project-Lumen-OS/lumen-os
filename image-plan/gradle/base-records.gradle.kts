@@ -15,8 +15,7 @@ tasks.register<JavaExec>("baseRecords") {
     val given = listOf("Name", "Build", "Sources").associateWith { providers.gradleProperty("base$it") }
     val result = layout.buildDirectory.dir("base-records")
     outputs.dir(result)
-    outputs.upToDateWhen { false }
-    outputs.doNotCacheIf("an answer about a private build belongs to its place") { true }
+    doNotTrackState("an answer about a private build, which lies outside of the checkout")
     classpath = baseRecordsRuntime
     mainClass.set("org.lumen.imageplan.baserecords.BaseRecordsKt")
     maxHeapSize = "512m"

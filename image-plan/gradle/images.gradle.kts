@@ -156,7 +156,7 @@ val imageOrder = tasks.register("imageOrder") {
     // The sign-in helper, as long as a row of an asked model names it.
     dependsOn(provider { if (imageModels.any { "\tmade/gmsprops/" in imageTable("layer/plans/$it.tsv") }) listOf("gmsProps") else emptyList() })
     outputs.file(imageOrderFile)
-    outputs.upToDateWhen { false }
+    doNotTrackState("it writes down the commit, the minute and the places on this computer")
     doLast {
         val request = imageAsked?.getOrThrow()
         check(imageApps.resolve(AppIndex.INDEX).isFile) { "BLOCKED: there is no ${AppIndex.INDEX} in $imageApps. ./gradlew apps makes it with the packages in build/apps/packages" }
@@ -179,7 +179,7 @@ val imageCodeJobs = tasks.register<JavaExec>("imageCodeJobs") {
     dependsOn(imageOrder)
     val table = imageRoot.file("made/jobs.tsv")
     outputs.file(table)
-    outputs.upToDateWhen { false }
+    doNotTrackState("it reads the order of this build")
     classpath = imageRuntime
     mainClass.set("org.lumen.imageplan.packinputs.PackCompileJobsKt")
     maxHeapSize = "512m"
@@ -216,8 +216,7 @@ fun imageGround(image: LocalImage, commit: String?, own: File?, signed: File?): 
 /** One of the processes of an image. */
 fun WorkerExec.imageProcess(main: String, answers: List<File>, more: () -> List<Any>) {
     outputs.files(answers)
-    outputs.upToDateWhen { false }
-    outputs.doNotCacheIf("an answer belongs to its build") { true }
+    doNotTrackState("an answer belongs to its build")
     classpath = imageRuntime
     mainClass.set("org.lumen.imageplan.packinputs.$main")
     // Records at the limits of PackBase.MAX_NODES and PackTable.MAX_BYTES need more than 512m.

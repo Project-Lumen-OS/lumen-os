@@ -197,7 +197,7 @@ class PlanConventions @Inject constructor(private val listener: BuildEventsListe
             description = "Name what the tables of the registry give now and nobody has reviewed, and write Reviewed.kt as it would be to build/reviewed. Changes no source."
             dependsOn(compileMain)
             val dest = layout.buildDirectory.dir("reviewed")
-            outputs.upToDateWhen { false }
+            doNotTrackState("a person asks for it, to look at the tables as they are now")
             classpath = files(stdlib, mainOut)
             mainClass.set("org.lumen.imageplan.ReviewedReportKt")
             doFirst {
