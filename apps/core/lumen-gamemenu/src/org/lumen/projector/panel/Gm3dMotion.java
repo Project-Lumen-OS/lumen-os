@@ -4,7 +4,7 @@ package org.lumen.projector.panel;
 /**
  * Motion and camera of the real-time controller (Gm3dRenderer), plain Java: one 360 degree turn with an ease-out over
  * 1.3 s ending on the hero pose, then a +-7 degree sway every 3.36 s, with the sway and a slight float easing in after
- * the turn so it starts without a jolt. The camera is the one of the render (tools/gm3d/export.js): vertical field of view, elevated
+ * the turn so it starts without a jolt. The camera is the one of the still pictures: vertical field of view, elevated
  * look at the model centre, per-angle distance from the scene's table, the hero centre shifted to the middle.
  * Matrices are column-major float[16] (GLES).
  */

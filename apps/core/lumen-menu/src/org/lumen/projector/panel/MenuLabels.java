@@ -389,7 +389,7 @@ final class MenuLabels {
             case "picture.pq.contrast": return R.drawable.lumen_ic_contrast;
             case "picture.pq.saturation": return R.drawable.lumen_ic_palette;
             case "picture.pq.sharpness": return R.drawable.lumen_ic_sharpness;
-            // the full menu's rows as quick tiles (Lucide, tools/qpd_icons.py): a row of a page takes
+            // the full menu's rows as quick tiles (Lucide): a row of a page takes
             // its page's icon (QuickCard.icon)
             case "picture.memc":
             case "picture.native_fps": return R.drawable.lumen_qpd_ic_memc;

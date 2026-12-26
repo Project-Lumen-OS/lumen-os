@@ -33,7 +33,7 @@ audio firmware of a maker has to be told is a module of that maker ([xgimi-audio
   alias, USB product name), paired Bluetooth audio sinks that are not connected, and where media plays now (the media
   route by `OutputRules.HEARD`). `BtA2dp.connect` is the page's Connect: a normal connect of a paired device.
 - `BootSound` (Android) and `BootSoundRules` (plain Java): Lumen's power-on sound on every model
-  (`assets/lumen_audio/poweron.wav`, own work, `tools/brand/boot_sound`). A cold boot plays the chord of the
+  (`assets/lumen_audio/poweron.wav`). A cold boot plays the chord of the
   shared `bootanimation.zip` (`part0/audio.wav`) while `persist.sys.bootanim.play_sound` is not 0: the app
   writes the gate `persist.lumen.boot_sound.play` (switch on and the music audible) and `image/lumen_boot_sound.rc`
   copies it. A wake from standby plays the file from the persistent projector process 3.5 s after SCREEN_ON (after an adapter
@@ -43,6 +43,10 @@ audio firmware of a maker has to be told is a module of that maker ([xgimi-audio
   the unit's stock switch (IGmpf 420, SystemManager 6) as the first value and write every change the user makes to it
   (IGmpf 419, SystemManager 5), never at start, so the stock system obeys the same choice. Under Lumen the stock switch
   plays nothing: its player is XGIMI's /system boot animation.
+
+`poweron.wav` and `platform/image/bootanimation.zip`, its pictures and its chord, are own work of the project: drawn from the geometry of the mark and synthesised, without samples or work of
+others. Both sounds are 3 s of PCM with 16 bit and 48 kHz, the rate of the vendors' sound hardware, in stereo. The file of the wake has -18 LUFS with a true peak of -6.9 dBTP, the chord
+-20 LUFS. `BootSoundTest` and `BootAnimationTest` say what a new file has to keep.
 
 Why `HEARD`: AOSP 14 adds an available HDMI ARC to every media route and returns the route in heap order, so with a soundbar on ARC connected
 Bluetooth headphones could lose the sound to ARC (headphones connected and silent), and the stream volume followed ARC instead of the headphones.

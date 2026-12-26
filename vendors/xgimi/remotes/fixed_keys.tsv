@@ -1,6 +1,6 @@
 # Keys that can never be given an app ("Remote buttons" says "This button cannot be changed"), whatever remote or
 # keyboard sends them. Owner order 2026-11-14: the arrows, OK, Home, Back, the gear, the microphone and the focus key
-# stay; power and volume stay too, so they always work. Read by tools/remotes/gen_catalog.py (KeyTable.FIXED); a
+# stay; power and volume stay too, so they always work. Read by ./gradlew generateRemotes (KeyTable.FIXED); a
 # keys.tsv row with bind=app on one of these key codes is refused. Every other key that keys.tsv does not offer is not
 # offered either (letters, digits, media keys, picture keys).
 # Columns: keycode (Android KEYCODE_ name without the prefix), group, why

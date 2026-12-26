@@ -11,7 +11,7 @@ import java.util.Map;
 
 /**
  * The icon of each element of the game menu, made when it is first drawn: a tile {@code t:<item>}, a preset {@code p:<number>}, a computer
- * {@code pc:<theme>} and a few of the cards. Each has an animation of its own (tools/gm_icons.py) that runs when the focus comes.
+ * {@code pc:<theme>} and a few of the cards. Each has an animation of its own that runs when the focus comes.
  */
 final class GmIcons {
     private final View owner;

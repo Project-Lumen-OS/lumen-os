@@ -1,5 +1,5 @@
 # The projector app of every RS 20 model: the one of the Z9X with the menu of the model and the codes of its firmware. HalCodes and OpCodes of the
-# Z9X make room for the generated ones of vendors/xgimi/hal-tables/gmpf-hidl-<n>/hal (by method name, vendors/xgimi/tools/hal/derive.py).
+# Z9X make room for the generated ones of vendors/xgimi/hal-tables/gmpf-hidl-<n>/hal (by method name, ./gradlew generateHalCodes).
 app       LumenProjector
 # above the 3 that Lumen Store has delivered (image-plan/published/codes.tsv)
 version   4 1.3

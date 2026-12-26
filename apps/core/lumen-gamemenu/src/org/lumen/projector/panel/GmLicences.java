@@ -2,7 +2,7 @@
 package org.lumen.projector.panel;
 
 /**
- * The credits that CC BY 4.0 requires for the controller pictures of the game menu (tools/gm3d/README.md), for the page
+ * The credits that CC BY 4.0 requires for the controller pictures of the game menu, for the page
  * Licences of the projector menu. Only the models whose pictures are in this module.
  */
 final class GmLicences {

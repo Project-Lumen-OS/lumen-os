@@ -39,7 +39,7 @@ the row and its words        the stock's order of calls        one method, one c
 - **A sequence is what the stock does**, call by call, and its comment names the place in the stock. Interfaces and sequences are plain Java, so tests run without a projector.
 - **Only what is in `GmpfCall` can go out.** The list is one for all clients. `./gradlew :image-plan:appRules` compares it with the reviewed list of the models
   (`research/allowed_lumenprojector.tsv`) and with the code table of every firmware, and `dexRules` asks the finished package again. The codes are in `HalCodes`, made from
-  `devices/g0111/hal/codes.tsv` by `vendors/xgimi/tools/hal/gen_codes.py`.
+  `devices/g0111/hal/codes.tsv` by `./gradlew generateHalCodes`.
 - **Fail closed.** An interface with an unknown hash gets nothing, a call that this firmware does not have is not sent, and neither is one whose row the stock of the model
   does not have. No motor, corner or placement moves on a model until its table says that somebody has read these calls in its own stock (`ModelMenu.MOVES`, the row `proven`).
 - **After every write the vendor is asked again.** The menu shows what it answers.

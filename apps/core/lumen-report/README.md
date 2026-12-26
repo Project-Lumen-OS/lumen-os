@@ -16,7 +16,7 @@ once: reports on every model, sent automatically to our own server, with an off 
   a connection the report waits in the queue (the offline screen) and its code shows as the last report once it went
   out. BACK goes back to the start from every screen (a running report is stopped), and leaves from the start.
   Which screen, which actions and the first focus are `ReportView` (host tested); the page follows the light / dark
-  theme live (lumen-ui ThemeFade). Icons: Lucide line icons, `tools/report_icons.py` (ISC).
+  theme live (lumen-ui ThemeFade). Icons: Lucide line icons (ISC), `res/drawable/lumen_report_ic_*`.
 - Texts: `res/values*/lumen_strings_report.xml`, 17 languages (+ pt-BR), written per language.
 
 ## Automatic reports

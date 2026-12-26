@@ -20,7 +20,7 @@ import java.io.InputStream;
 
 /**
  * Lumen's power-on sound on every projector, one implementation (decisions: {@link BootSoundRules}). The sound is
- * assets/lumen_audio/poweron.wav, own work made by tools/brand/boot_sound (pick B, -18 LUFS, peak -6.9 dBTP).
+ * assets/lumen_audio/poweron.wav, own work (README.md).
  *  - Cold boot: the AOSP boot animation plays a chord of its own, part0/audio.wav of the shared bootanimation.zip,
  *    while persist.sys.bootanim.play_sound is not 0. That is a system_prop only system uid apps may set (some
  *    projector apps are platform_app), so every app writes {@link #PROP_GATE} and the image's lumen_boot_sound.rc copies

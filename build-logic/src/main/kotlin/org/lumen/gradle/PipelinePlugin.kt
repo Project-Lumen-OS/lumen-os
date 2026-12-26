@@ -31,8 +31,9 @@ class PipelinePlugin : Plugin<Project> {
         }
         p.tasks.register("guardGenerated") {
             group = "verification"
-            description = "Every committed file that a program makes is what the program makes now: the theme, the icons, the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings."
+            description = "Every committed file that a program makes is what the program makes now: the theme, the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings."
             dependsOn(files)
+            if (p.findProject(":generate") != null) dependsOn(":generate:guardGenerated")
         }
         val allGuards = p.tasks.register("guards") {
             group = "verification"
@@ -99,15 +100,6 @@ class PipelinePlugin : Plugin<Project> {
         /** The programs that make files which are committed, with the word that only compares. Each one says how it writes them. The tables about the models are a task of image-plan. */
         private val generated = linkedMapOf(
             "Theme" to listOf("tools/theme/gen_theme.py", "--check"),
-            "Icons" to listOf("tools/icons/gen_icons.py", "check", "--offline"),
-            "ReportIcons" to listOf("apps/core/lumen-report/tools/report_icons.py", "check"),
-            "MenuIcons" to listOf("apps/core/lumen-menu/tools/qpd_icons.py", "--check"),
-            "GameIcons" to listOf("apps/core/lumen-gamemenu/tools/gm_icons.py", "--check"),
-            "HomeIcons" to listOf("apps/home/tools/gen_icons.py", "--check"),
-            "Brand" to listOf("tools/brand/gen_drawables.py", "--check"),
-            "Remotes" to listOf("tools/remotes/gen_catalog.py", "--check"),
-            "HalCodes" to listOf("vendors/xgimi/tools/hal/gen_codes.py", "--check"),
-            "Keyboard" to listOf("apps/keyboard/tools/gen_layouts.py", "check"),
             "Cec" to listOf("tools/devices/cec_defaults.py", "check"),
         )
 

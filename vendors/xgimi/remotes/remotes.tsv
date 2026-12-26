@@ -1,6 +1,6 @@
 # Every XGIMI remote and remote-like input device known from the stock dumps (README.md: evidence and rules).
-# One row per device. Read by tools/remotes/gen_catalog.py, which writes apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java
-# (never edit that file by hand: edit this table and run the generator; --check is a test).
+# One row per device. Read by ./gradlew generateRemotes, which writes apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java
+# (never edit that file by hand: edit this table and run the task; ./gradlew guardGenerated compares).
 # Columns (tab separated, '-' = none):
 #  id        stable name used in code, art and logs
 #  kind      ble_remote (paired over Bluetooth LE by lumen-remote), ble_music (XGIMI music controller, paired like a remote),
