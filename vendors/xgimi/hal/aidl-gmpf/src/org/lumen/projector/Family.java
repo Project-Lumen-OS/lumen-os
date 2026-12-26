@@ -11,6 +11,7 @@ import org.lumen.projector.display.RuntimeStereoHal;
 import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.hal.Mode3D;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ModuleStep;
@@ -18,6 +19,7 @@ import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.AidlRows;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfSignalReader;
+import org.lumen.projector.panel.RefusalReason;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.StrNotice;
 
@@ -112,10 +114,22 @@ public final class Family {
         return hdmi;
     }
 
-    /** panel.GmpfCorners: no 3D on the HB stock (support_3D=0): never refused, nothing read. */
-    public static int kst3dReason(GmpfClient g, StringBuilder st, String tag) {
-        return 0;
+    /**
+     * panel.KeystoneRule, panel.GmpfCorners, HAL thread: the 3D of Lumen Core is on (the stock menu has none, its list of rules counts all the
+     * same), and this stock does not correct a 3D picture.
+     */
+    public static boolean threeD(GmpfClient g) {
+        if (AidlFeatures.correctsIn3d()) return false;
+        try {
+            return g.current3DFormatRuntime() != Mode3D.OFF.wire;
+        } catch (Throwable t) {
+            Log.w("LumenRules", "3D: " + t);
+            return false;
+        }
     }
+
+    /** The same: the note of a refusal. */
+    public static int keystoneNote(RefusalReason w) { return w == RefusalReason.THREE_D ? R.string.lumen_m_original_3d : R.string.panel_kst_game_mode; }
 
     /** panel.GmpfCorners: no screen state call on the HB stock screen. */
     public static void kstScreenOpen(Gmpf2Client g2, boolean open, String tag) {
@@ -286,11 +300,6 @@ public final class Family {
     /** HalController: what this family's vendor expects at power-on. */
     static Handshake handshake(HalController hc) {
         return new AidlHandshake(hc);
-    }
-
-    /** HalController: no rule of this family's stock is known that refuses "Auto keystone now". */
-    static boolean keystoneRefused(Context app, GmpfClient g, Gmpf2Client g2) {
-        return false;
     }
 
     /** HalController, HAL thread: the vendor saw the picture leave the screen (event 120): the stock card with its button. */

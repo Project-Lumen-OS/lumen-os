@@ -65,7 +65,7 @@ rule picture.reset:  asks lumen_m_panel_picture_reset/lumen_m_picture_reset_msg/
 rule picture.reset_all:  asks lumen_m_picture_reset_all/lumen_m_picture_reset_all_msg/lumen_m_reset
 set eye=on: DONE | Display 61(1) READ
 set eye=off: DONE | Display 61(0) READ
-set keystone.ak_now: DONE | Display 77() READ System 37() System 33() ProjectorFocus 27()
+set keystone.ak_now: DONE | Display 77() GmTv 4() GmTv 34(0) Display 24() READ System 37() System 33() Display 77() GmTv 4() GmTv 34(0) Display 24() ProjectorFocus 27()
 set keystone.fit_now: DONE | System 37() System 33() ProjectorFocus 36() ProjectorFocus 53(11)
 set keystone.realtime=on: DONE | MotionDetection 6(1) READ
 set keystone.realtime=off: DONE | MotionDetection 6(0) READ
@@ -271,6 +271,7 @@ set picture.color_opt=on: REFUSED |
 set picture.color_opt=off: REFUSED | 
 set picture.keep_contrast=on: DONE | GmTv 78() GmTv 78() GmTv 78()
 ==== an app in 3D
+set keystone.ak_now: REFUSED lumen_m_original_3d | Display 77() GmTv 4() GmTv 34(0) Display 24() READ
 ==== an app with the original frame rate
 ==== the picture mode AI
 a read: GmTv 4() GmTv 78() GmTv 34(0) Display 7() Display 5() GmTv 32(0) GmTv 8(0) GmTv 6(0) GmTv 10(0) GmTv 12(0) Display 77() GmTv 36() GmAudio 7() Display 62() ProjectorFocus 36() ProjectorFocus 34() GmFactory 46() GmFactory 37() Temperature 6() MotionDetection 7() Display 3() MotionDetection 9() GmTv 66() GmTv 64() GmTv 39() GmTv 38() Display 152() GmTv 130() ProjectorFocus 86() GmTv 163(function&auto_switcher) Display 148() GmTv 179() GmTv 181()
@@ -726,6 +727,7 @@ value picture.aspect: 'auto'
 hidden: [lamp.eco, picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_sdr
+set keystone.ak_now: DONE | Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() READ System 37() System 33() Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() ProjectorFocus 27()
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
 set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
@@ -772,6 +774,7 @@ rule picture.noise closed: lumen_m_ps_game (toast)
 rule picture.noise: lumen_m_ps_game (toast)
 rule picture.noise=off: lumen_m_ps_game (toast)
 rule picture.noise=auto: lumen_m_ps_game (toast)
+set keystone.ak_now: DONE | Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() READ System 37() System 33() Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() ProjectorFocus 27()
 set picture.mode=ai: REFUSED blocked_game | GmTv 34(0) GmTv 4() READ
 set picture.mode=sport: REFUSED blocked_game | GmTv 34(0) GmTv 4() READ
 set picture.mode=color_accuracy: REFUSED blocked_game | GmTv 34(0) GmTv 4() READ
@@ -873,7 +876,7 @@ rule picture.noise closed: lumen_m_ps_game (toast)
 rule picture.noise: lumen_m_ps_game (toast)
 rule picture.noise=off: lumen_m_ps_game (toast)
 rule picture.noise=auto: lumen_m_ps_game (toast)
-set keystone.ak_now: REFUSED panel_kst_game_mode | Display 77() Display 148() READ
+set keystone.ak_now: REFUSED panel_kst_game_mode | Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() READ
 set keystone.restore: REFUSED panel_kst_game_mode | Display 77() READ
 set picture.mode=ai: REFUSED blocked_game | GmTv 34(0) READ
 set picture.mode=standard: REFUSED blocked_game | GmTv 34(0) READ
@@ -955,6 +958,7 @@ value picture.aspect: 'auto'
 hidden: [lamp.eco, picture.gamma_index, picture.hdr_mapping]
 notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_sdr
+set keystone.ak_now: DONE | Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() READ System 37() System 33() Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() ProjectorFocus 27()
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
 set picture.aspect=r4_3: DONE | GmTv 4() GmTv 35(0) READ
 set picture.aspect=r16_9: DONE | GmTv 4() GmTv 35(1) READ
@@ -986,7 +990,7 @@ signal: HDR
 notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_other
 curves: [st2084, manual]
-set keystone.ak_now: DONE | Display 77() Display 148() READ System 37() System 33() ProjectorFocus 27()
+set keystone.ak_now: DONE | Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() READ System 37() System 33() Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() ProjectorFocus 27()
 set keystone.restore: REFUSED panel_kst_game_mode | Display 77() READ
 set picture.mode=standard: DONE | GmTv 34(0) GmTv 33(0, 1) GmTv 78() GmTv 34(0) READ
 set picture.aspect=auto: DONE | GmTv 4() GmTv 35(2) READ
@@ -1057,6 +1061,7 @@ notes: game=null, sound.enhancement=null
 input of the white balance: HDMI 1  lumen_m_fmt_sdr
 set eye=on: FAILED | Display 61(1) READ
 set eye=off: FAILED | Display 61(0) READ
+set keystone.ak_now: DONE | Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() READ System 37() System 33() Display 77() GmTv 4() Display 148() GmTv 34(0) Display 24() ProjectorFocus 27()
 set keystone.fit_now: DONE | System 37() System 33() ProjectorFocus 36()
 set keystone.realtime=on: FAILED | MotionDetection 6(1) READ
 set keystone.restore: DONE note kst_restore_done_hb | Display 77() MotionDetection 7() Display 77() Display 38(0) Display 84() Display 63(5, 10) READ

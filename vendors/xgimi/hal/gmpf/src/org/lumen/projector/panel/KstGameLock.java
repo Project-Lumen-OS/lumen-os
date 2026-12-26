@@ -2,11 +2,11 @@
 package org.lumen.projector.panel;
 
 /**
- * Stock "gameModeFast" lock of the manual keystone (common.json manualKeystone; condition
+ * Stock "gameModeFast" lock of the keystone (common.json manualKeystone and autoKeystone, the same on the Z9X and the Z9X HB; condition
  * DisplayHelper / KeyStoneManager.isGameKeystoneMutex): refused only while a game really runs (IGmpf2 55 state
  * on, or the vendor's game picture 666 == 4) AND 647 is top speed (2 / 3). Basic (0 / 1) is never locked
- * (support_Trapezoid_GAME=true). Plain Java, no Android, no HAL: the family reads the values (Family.kstGameLocked),
- * this class only decides.
+ * (support_Trapezoid_GAME=true). Plain Java, no Android, no HAL: KeystoneRule and the family (Family.kstGameLocked) read the
+ * values, this class only decides.
  */
 public final class KstGameLock {
     /** IGmpf 666 value of the vendor's game picture mode (stock getPictureMode() == 4). */
@@ -28,5 +28,11 @@ public final class KstGameLock {
         if (!isTopSpeed(opt647) || !hdmi) return false;
         if (pic666 != null && pic666 == PICTURE_MODE_GAME) return true;
         return !Boolean.FALSE.equals(game55);
+    }
+
+    /** What the stock's list says before a keystone: the game at top speed first, then 3D. A value that was not read refuses nothing. */
+    static RefusalReason keystone(Integer opt647, boolean hdmi, Boolean game55, Integer pic666, boolean threeD) {
+        if (opt647 != null && refuse(opt647, hdmi, game55, pic666)) return RefusalReason.TOP_SPEED;
+        return threeD ? RefusalReason.THREE_D : RefusalReason.NONE;
     }
 }

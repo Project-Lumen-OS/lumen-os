@@ -3,7 +3,6 @@
 <resources>
     <string name="panel_turn_on">@string/lumen_turn_on</string>
     <string name="panel_turn_off">@string/lumen_turn_off</string>
-    <string name="panel_ak_now">@string/lumen_auto_keystone_now</string>
     <string name="panel_boost_3d">Turn off 3D and try again</string>
     <string name="panel_ultra120">@string/lumen_ultra_120_hz</string>
     <string name="panel_ultra120_msg">The output switches to 1080p at 120 Hz and the screen goes dark for a few seconds. For HDMI games use the game mode instead.</string>

@@ -15,6 +15,7 @@ import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfSignalReader;
 import org.lumen.projector.panel.HidlRows;
+import org.lumen.projector.panel.KeystoneRule;
 import org.lumen.projector.panel.PanelRules;
 import org.lumen.projector.panel.RefusalReason;
 import org.lumen.projector.panel.RuleNotes;
@@ -111,14 +112,16 @@ public final class Family {
         return org.lumen.projector.panel.KstGameLock.refuse(wire647, hdmi, game55, pic);
     }
 
-    /** panel.GmpfCorners, HAL thread: the refusal text when 3D is on (192 / 193, the Z9X stock support_Trapezoid_3D=0), else 0. */
-    public static int kst3dReason(GmpfClient g, StringBuilder st, String tag) {
-        org.lumen.projector.panel.PanelRules.In in3 = new org.lumen.projector.panel.PanelRules.In();
-        try { in3.fmt192 = g.getCurrent3DFormat(); } catch (Throwable t) { Log.w(tag, "192: " + t); }
-        try { in3.to2d193 = g.is3DTo2DEnabled(); } catch (Throwable t) { Log.w(tag, "193: " + t); }
-        st.append("192=").append(in3.fmt192).append(" 193=").append(in3.to2d193);
-        return org.lumen.projector.panel.PanelRules.is3d(in3) ? R.string.panel_ultra120_3d : 0;
+    /** panel.KeystoneRule, panel.GmpfCorners, HAL thread: a 3D picture (192 / 193), which this stock does not correct (support_Trapezoid_3D=0). */
+    public static boolean threeD(GmpfClient g) {
+        PanelRules.In in = new PanelRules.In();
+        try { in.fmt192 = g.getCurrent3DFormat(); } catch (Throwable t) { Log.w("LumenRules", "192: " + t); }
+        try { in.to2d193 = g.is3DTo2DEnabled(); } catch (Throwable t) { Log.w("LumenRules", "193: " + t); }
+        return PanelRules.is3d(in);
     }
+
+    /** The same: the note of a refusal. */
+    public static int keystoneNote(RefusalReason w) { return RuleNotes.note(w, false); }
 
     /** panel.GmpfCorners, HAL thread: stock KeyStoneWind.java:708 / :1034, 194 setPushPullScreenState while open. */
     public static void kstScreenOpen(Gmpf2Client g2, boolean open, String tag) {
@@ -226,7 +229,7 @@ public final class Family {
 
     /** The keystone rules of 1.0.8, freshly read: the text of the one that keeps the zoom shut, 0 = none. */
     public static int zoomRefusal(GmpfClient g, Gmpf2Client g2, String tag) {
-        RefusalReason w = PanelRules.keystone(RuleNotes.readKeystone(g, g2));
+        RefusalReason w = KeystoneRule.now(g, g2);
         if (w != RefusalReason.NONE) Log.i(tag, "refused: " + w);
         return RuleNotes.note(w, false);
     }
@@ -300,18 +303,6 @@ public final class Family {
     /** HalController: what this family's vendor expects at power-on. */
     static Handshake handshake(HalController hc) {
         return new HidlHandshake(hc);
-    }
-
-    /**
-     * HalController, keystone thread: "Auto keystone now" of the user is refused, with its notice, in a top-speed game and in
-     * 3D, as the stock autoKeystone does. "Fit to screen now" has no such rule.
-     */
-    static boolean keystoneRefused(Context app, GmpfClient g, Gmpf2Client g2) {
-        RefusalReason w = PanelRules.keystone(RuleNotes.readKeystone(g, g2));
-        if (w == RefusalReason.NONE) return false;
-        Log.i("LumenHal", "keystone refused: stock rule " + w);
-        RuleNotes.show(app, app.getString(R.string.panel_ak_now), w, false);
-        return true;
     }
 
     /** HalController, HAL thread: the vendor saw the picture leave the screen (event 120): a hint names "Fit to screen now". */

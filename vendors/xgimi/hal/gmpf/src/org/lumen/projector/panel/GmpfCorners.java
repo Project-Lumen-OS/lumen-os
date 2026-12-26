@@ -192,7 +192,11 @@ public final class GmpfCorners implements CornersIo {
             read.append("option ").append(o).append(" hdmi=").append(hdmi);
             if (Family.kstGameLocked(g, g2, o.wire, hdmi, read, TAG)) rule = R.string.kst_reason_game;
         }
-        if (rule == 0) rule = Family.kst3dReason(g, read.append(' '), TAG);
+        if (rule == 0) {
+            boolean threeD = Family.threeD(g);
+            read.append(" 3D=").append(threeD);
+            if (threeD) rule = Family.keystoneNote(RefusalReason.THREE_D);
+        }
         Log.i(TAG, "rules: " + read + (rule == 0 ? "" : ": refused"));
         return rule;
     }

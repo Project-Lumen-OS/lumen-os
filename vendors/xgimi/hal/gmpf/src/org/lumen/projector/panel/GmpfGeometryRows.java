@@ -1,14 +1,11 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
-import android.util.Log;
-
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
-import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -18,7 +15,7 @@ import java.util.function.Consumer;
 
 /** Where the picture stands: keystone, autofocus, projection. */
 final class GmpfGeometryRows extends GmpfRows {
-    private static final Result TOP_SPEED = Result.refused("panel_kst_game_mode", null);
+    private static final Result TOP_SPEED = Result.refused("panel_kst_game_mode", null), IN_3D = Result.refused("lumen_m_original_3d", null);
 
     private final GmpfOwnRows own;
     private final PlacementRows placement;
@@ -91,23 +88,11 @@ final class GmpfGeometryRows extends GmpfRows {
             return;
         }
         menu.write(null, "auto keystone", (g, g2) -> {
-            if (topSpeedRuns(g, g2)) return TOP_SPEED;
+            RefusalReason no = KeystoneRule.now(g, g2);
+            if (no != RefusalReason.NONE) return no == RefusalReason.TOP_SPEED ? TOP_SPEED : IN_3D;
             Ui.main().post(() -> Hal.requestKeystone(app, false));
             return null;
         }, cb);
-    }
-
-    /** Top speed is chosen and no answer says that no game runs. */
-    private static boolean topSpeedRuns(GmpfClient g, Gmpf2Client g2) {
-        try {
-            GameModeOption o = g.getGameModeOption();
-            if (o == null || !o.isTopSpeed()) return false;
-            GameState now = GameState.of(g2.getGameModeProp(), o.wire);
-            return now == null || now.running;
-        } catch (Exception e) {
-            Log.d(TAG, "top speed not read: " + e);
-            return false;
-        }
     }
 
     /** HAL thread. */

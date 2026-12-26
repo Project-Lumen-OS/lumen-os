@@ -7,6 +7,7 @@ import android.util.Log;
 import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.diag.FocusLog;
 import org.lumen.projector.hal.AutoKstMode;
+import org.lumen.projector.panel.KeystoneRule;
 import org.lumen.projector.setup.SetupEvents;
 
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -267,7 +268,7 @@ final class GmpfFocus {
                 Ui.toast(hc.appContext(), R.string.fit_needs_switch);
                 return;
             }
-            if (!fit && Family.keystoneRefused(hc.appContext(), hc.client(), hc.client2())) return;
+            if (!fit && KeystoneRule.refused(hc.appContext(), hc.client(), hc.client2())) return;
             // Always go through the motor thread: this queues behind a startNow that is already
             // posted (it then sees the stop), sends manualFocus(2) only if something may be moving,
             // and every later startNow sees kstInFlight and refuses. Then require a confirmed idle

@@ -78,9 +78,7 @@ public final class PanelRules {
      * / screenRotation): top-speed game first, then 3D (support_Trapezoid_3D=0).
      */
     public static RefusalReason keystone(In in) {
-        if (topSpeedRuns(in)) return RefusalReason.TOP_SPEED;
-        if (is3d(in)) return RefusalReason.THREE_D;
-        return RefusalReason.NONE;
+        return KstGameLock.keystone(in.opt647, in.hdmi, in.game55, in.pic666, is3d(in));
     }
 
     /** Real-time keystone (displacementAk): 3D only, no game rule. */

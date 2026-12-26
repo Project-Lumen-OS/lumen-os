@@ -1,16 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
-import android.content.Context;
-import android.util.Log;
-
-import org.lumen.hdmi.InputWindow;
 import org.lumen.projector.R;
-import org.lumen.projector.game.GameState;
-import org.lumen.projector.hal.GameModeOption;
-import org.lumen.projector.hal.Gmpf2Client;
-import org.lumen.projector.hal.GmpfClient;
-import org.lumen.projector.ui.Notify;
 
 /**
  * The note of each {@link RefusalReason} (our words, stock meaning). Stock has two 3D
@@ -39,39 +30,4 @@ public final class RuleNotes {
             default: return 0;
         }
     }
-
-    /** Shows the note under {@code title} (any thread: Notify posts to the main thread). True = refused. */
-    public static boolean show(Context app, CharSequence title, RefusalReason w, boolean turnOff3d) {
-        if (w == null || w == RefusalReason.NONE) return false;
-        int res = note(w, turnOff3d);
-        if (res == 0) return false;
-        if (title == null) Notify.show(app, app.getString(res));
-        else Notify.show(app, title, app.getString(res));
-        return true;
-    }
-
-    /**
-     * HAL thread: the reads of the keystone family rules (PanelRules.keystone): 647, HDMI (InputWindow),
-     * 55 when it fits 647, 666, 192 / 193. A failed read stays null (never refuses). Never throws.
-     */
-    public static PanelRules.In readKeystone(GmpfClient g, Gmpf2Client g2) {
-        PanelRules.In in = new PanelRules.In();
-        try {
-            GameModeOption o = g.getGameModeOption();
-            in.opt647 = o == null ? null : o.wire;
-        } catch (Throwable t) { Log.d(TAG, "647: " + t); }
-        in.hdmi = InputWindow.get().onHdmi(g::getCurrentInputSource);
-        if (in.hdmi && in.opt647 != null && g2 != null) {
-            try {
-                GameState game = GameState.of(g2.getGameModeProp(), in.opt647);
-                if (game != null) in.game55 = game.running;
-            } catch (Throwable t) { Log.d(TAG, "g2 55: " + t); }
-        }
-        try { in.pic666 = g.getPictureModeRaw(); } catch (Throwable t) { Log.d(TAG, "666: " + t); }
-        try { in.fmt192 = g.getCurrent3DFormat(); } catch (Throwable t) { Log.d(TAG, "192: " + t); }
-        try { in.to2d193 = g.is3DTo2DEnabled(); } catch (Throwable t) { Log.d(TAG, "193: " + t); }
-        return in;
-    }
-
-    private static final String TAG = "LumenRules";
 }

@@ -7,6 +7,7 @@ import static org.robolectric.Shadows.shadowOf;
 import android.content.Context;
 import android.os.UserManager;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Map;
 
@@ -15,6 +16,8 @@ import org.junit.Test;
 import org.lumen.hal.AidlTransport;
 import org.lumen.hal.GmpfHash;
 import org.lumen.hal.HashRule;
+import org.lumen.projector.panel.GmpfCorners;
+import org.lumen.projector.ui.OverlayHost;
 import org.robolectric.annotation.Config;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -194,11 +197,53 @@ public final class AidlSessionTest extends GmpfSession {
                 "2100 System 32(2)", "2100 Power 2(1)", "2100 ProjectorFocus 8(17)", "2100 System 33()").inOrder();
     }
 
-    @Test public void theKeystoneOfTheUserAsksTheStatesFirst() {
-        boot();
-        assertThat(hal.focus().requestKeystone(false)).isEqualTo(HalController.REQ_OK);
+    private List<String> keystone(boolean fit) {
+        assertThat(hal.focus().requestKeystone(fit)).isEqualTo(HalController.REQ_OK);
         settle();
-        assertThat(order()).containsExactly("System 37()", "System 33()", "ProjectorFocus 27()").inOrder();
+        return order();
+    }
+
+    /** The list of the stock: not in a game at top speed on HDMI, then not in 3D, whoever asks for the keystone. */
+    @Test public void theKeystoneOfTheUserAsksTheStatesAndTheStockRulesFirst() {
+        boot();
+        TestWindow.open();
+        String[] asks = {"System 37()", "System 33()", "Display 77()", "GmTv 4()", "GmTv 34(0)", "Display 24()"};
+        Vendor.ANSWERS.put("Display 24", 2);
+        assertThat(keystone(false)).containsExactlyElementsIn(asks).inOrder();
+        Vendor.ANSWERS.put("Display 24", 1);
+        assertThat(keystone(false)).containsExactlyElementsIn(with(asks, "ProjectorFocus 27()")).inOrder();
+        Vendor.ANSWERS.put("Display 77", 3);
+        Vendor.ANSWERS.put("GmTv 4", 1);
+        String[] inAGame = {"System 37()", "System 33()", "Display 77()", "GmTv 4()", "Display 148()", "GmTv 34(0)", "Display 24()"};
+        Vendor.ANSWERS.put("Display 148", 1);
+        Vendor.STRUCTS.put("Display 148", new int[] {0, 1, 3});
+        assertThat(keystone(false)).containsExactlyElementsIn(inAGame).inOrder();
+        Vendor.STRUCTS.put("Display 148", new int[] {1, 1, 3});                    // the speed stays chosen when the game is over
+        assertThat(keystone(false)).containsExactlyElementsIn(with(inAGame, "ProjectorFocus 27()")).inOrder();
+        TestWindow.close();
+    }
+
+    private static String[] with(String[] calls, String last) {
+        String[] out = Arrays.copyOf(calls, calls.length + 1);
+        out[calls.length] = last;
+        return out;
+    }
+
+    @Test public void fitToTheScreenHasNoSuchRule() {
+        boot();
+        Vendor.ANSWERS.put("ProjectorFocus 36", 1);
+        Vendor.ANSWERS.put("Display 24", 2);
+        assertThat(keystone(true)).containsExactly("System 37()", "System 33()", "ProjectorFocus 36()", "ProjectorFocus 53(11)").inOrder();
+    }
+
+    /** The four corners have the same list. */
+    @Test public void aPictureIn3dKeepsTheCornersShut() {
+        boot();
+        Vendor.ANSWERS.put("Display 24", 2);
+        GmpfCorners.open(app, null);
+        settle();
+        assertThat(order()).containsExactly("Display 77()", "Display 24()").inOrder();
+        assertThat(OverlayHost.get(app).current()).isNull();
     }
 
     @Test public void fitToTheScreenNeedsItsSwitch() {
