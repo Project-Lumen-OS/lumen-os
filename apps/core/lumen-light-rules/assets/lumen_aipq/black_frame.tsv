@@ -22,7 +22,7 @@ errors	5
 retry_ms	2000
 # Watchdog: no frame for this many ms while the light is off (a capture that hangs) gives the light back at once.
 stale_ms	1500
-# The fade (2026-12-15): fade_out_ms of dimming before the light goes off (each step halves the light), then the
+# The fade: fade_out_ms of dimming before the light goes off (each step halves the light), then the
 # off; at the first picture the light is on at once at that dimmed level and rises over fade_in_ms to the user's own
 # light; one step every fade_step_ms (Lumen Core lets a module dim at most once per 80 ms). 0 = the hard switch.
 # A light that does not dim now (Dynamic laser holds it, HDR, 3D, game mode, the stock DBLE on) switches hard.

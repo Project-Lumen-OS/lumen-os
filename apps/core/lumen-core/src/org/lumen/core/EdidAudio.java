@@ -5,7 +5,7 @@ package org.lumen.core;
  * The sound part of an HDMI input's EDID (CTA-861 extension): what the projector tells a source it may send as plain
  * PCM. Every stock input EDID of every projector family Lumen supports says "LPCM, at most 2 channels" (Short Audio Descriptor of format 1)
  * and "speakers FL/FR" (Speaker Allocation Data Block), so a Nintendo Switch 2 or a media player mixes 5.1 and 7.1 down
- * itself (the working notes). The vendor's own rewrite of the inputs' audio block (xcker
+ * itself. The vendor's own rewrite of the inputs' audio block (xcker
  * CalculateEdidBySadInfo, from the eARC capabilities or the soundbar's CEC answer) only moves AC-3 / E-AC-3 / MAT in
  * Passthrough and never touches the LPCM descriptor nor the speaker allocation, so a copy of the stock file with those
  * two changed survives every vendor load.

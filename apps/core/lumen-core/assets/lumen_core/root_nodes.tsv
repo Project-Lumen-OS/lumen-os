@@ -6,4 +6,4 @@
 # where * stands for one path segment (one property word). The list ships signed inside the Core APK, so a Store update
 # of Core adds a row together with the code that needs it; the image's fence still refuses block, storage, bus,
 # firmware, debug, DLP, factory, calibration, power-state, driver-binding and panic nodes and the watchdog's properties.
-# Empty until a capability needs it (2026-12-13: new features = a Core update plus Store modules).
+# Empty until a capability needs it.

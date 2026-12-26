@@ -37,7 +37,7 @@ import org.lumen.projector.ui.TextRow;
 import org.lumen.projector.ui.ToggleRow;
 
 /**
- * The menu rows Store modules declare (ModuleRows, 2026-12-12), on every family: each installed module's rows on
+ * The menu rows Store modules declare (ModuleRows), on every family: each installed module's rows on
  * their page through the menu's own extension API (lumen-menu MenuController.addExtension), titles, summaries and option
  * labels from the module's own resources (its translations), values kept by Core (ModuleRowValues in the module's
  * settings store), the rows a module allows on the quick menu and the favourite keys (lumen-menu AddOnRows). A module replaced shows its new rows; a module removed hides its rows and

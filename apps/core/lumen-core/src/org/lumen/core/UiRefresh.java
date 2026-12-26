@@ -12,7 +12,7 @@ import java.util.Set;
  * {@link org.lumen.core.android.UiRefreshDriver}; the family that has the rule names the vendor's two properties
  * (its vendor layer, org.lumen.projector.sys.UiRateFamily).
  *
- * What a stock with a 120 Hz UI does (read in the stock trees and on a live stock unit, 2026-12-17):
+ * What a stock with a 120 Hz UI does (read in the stock trees and on a live stock unit):
  * <ul>
  * <li>its graphics HAL offers 1920x1080 at 120, 100, 60 and 50 Hz and the model's properties carry the flag "the UI
  *     supports 120 fps"; the models whose stock has no such flag offer 60 Hz only;</li>
@@ -23,7 +23,7 @@ import java.util.Set;
  *     display is skipped. Every other package keeps the Android default (60 Hz).</li>
  * </ul>
  * Lumen runs the stock vendor under a LineageOS framework that has no such list, so its default stays 60 Hz everywhere
- * (live beta, 2026-12-16: modes 120/100/60/50, default mode 120, active mode 60). Lumen's equivalent of the list is
+ * (live beta: modes 120/100/60/50, default mode 120, active mode 60). Lumen's equivalent of the list is
  * {@link #screens}: the screens of its own launcher, store, files, setup and the TV settings.
  */
 public final class UiRefresh {

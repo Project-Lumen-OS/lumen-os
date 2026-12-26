@@ -17,7 +17,7 @@ import org.lumen.privacy.StatisticsConsent;
 /**
  * The first thing that a Lumen Core from the Store does, before anything that can fail: it looks whether the watchdog of
  * the image (platform/image/lumen_core_watch.sh) takes it away, and restarts the projector then, so that the Core of the
- * image comes up. The images until 2026-12-19 do not restart by themselves. The Core of an image has nobody who takes it
+ * image comes up. An older image does not restart by itself. The Core of an image has nobody who takes it
  * away and does nothing here.
  *
  * <p>A Core that keeps crashing would be dead at that moment. So the start after the last one that the watchdog allows

@@ -2,7 +2,7 @@
 package org.lumen.core;
 
 /**
- * Lumen Core's health line for the image's Core watchdog (platform/image/lumen_core_watch.sh, 2026-12-13: Core
+ * Lumen Core's health line for the image's Core watchdog (platform/image/lumen_core_watch.sh: Core
  * updates through the Store with an automatic rollback). When Core's start went through (LumenCore.start), it sets
  * {@value #PROP} to {@link #line}: its package and version code. A Store update of Core that does not write this line in
  * time after a boot, or keeps crashing, is taken away by the watchdog and never offered on that unit again (apps/store
@@ -36,7 +36,7 @@ public final class CoreHealth {
         return names(trial, "", line);
     }
 
-    // ---- what a Core from the Store does for itself: the watchdog of the images until 2026-12-19 takes a bad one away and
+    // ---- what a Core from the Store does for itself: the watchdog of an older image takes a bad one away and
     // leaves the projector without a menu, for Android gives the process its old record back, whose code is gone.
 
     /** What the watchdog is about: "watching", "good", "rolled-back" or "failed", then "PACKAGE VERSION_CODE", then a reason. */

@@ -7,7 +7,7 @@ import org.lumen.moduleapi.CoreProtocol;
 import org.lumen.netapi.Projector;
 
 /**
- * The network API's state from before it became an app of its own (2026-12-12; lumen-netapi Projector.MODULE):
+ * The network API's state from before it became an app of its own (lumen-netapi Projector.MODULE):
  * the projector app ran the API and kept its switch and paired clients in its preferences Projector.OLD_PREFS. Core
  * hands them over once, at its start and before the first module scan, into the network API app's store in Core: the
  * switch becomes the value of the app's row (only when the user never set that row), the pairing code and the clients

@@ -35,8 +35,7 @@ import java.util.regex.Pattern;
  * trim_power 1341), which also keeps the projector's dynamic black from seeing a black frame. 0.005 is the default of
  * Dolby's own parser for Tmin (its parameter table: default 0.005, range 0.00001..2), the black of a typical mastering
  * display, and what a laser projector with dynamic black reaches in dark scenes (rated dynamic contrast 100,000:1 at a
- * Tmax of 300..500 nit). Numbers: the design notes, DvTargetTest,
- * DvModelTest.
+ * Tmax of 300..500 nit). The numbers are in DvTargetTest and DvModelTest.
  */
 public final class DvTarget {
     /** The corrected black floor in nit. */

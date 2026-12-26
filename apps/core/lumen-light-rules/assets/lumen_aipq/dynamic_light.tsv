@@ -1,6 +1,6 @@
 # The tuning of the option Dynamic laser (beta) (org.lumen.aipq.DynamicLight.Tuning): "key value" rows and the presets.
 # The projector app reads it at runtime (assets/lumen_aipq/dynamic_light.tsv); a missing or out of range value keeps
-# the default named in DynamicLight.Tuning.DEFAULT. Design and the safety evidence: the design notes.
+# the default named in DynamicLight.Tuning.DEFAULT.
 #
 # Presets, in the menu's order (option value 1, 2, ...): preset <name> <floor> <knee> <gamma> <guard>
 #   floor  the lowest level a scene gets, per mille of the user's own light

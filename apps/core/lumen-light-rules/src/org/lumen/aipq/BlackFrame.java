@@ -9,7 +9,7 @@ import java.util.List;
  * goes off, the first frame with a picture gives it back. One rule for every projector family with a frame source
  * ({@link BlackFrameRun.Frames}) and a light ({@link BlackFrameRun.Light}); off (the default) = stock, nothing is read.
  *
- * <p>The rule (2026-12-07, the way the Tesseract VP processor does it): the light goes off at the
+ * <p>The rule (the way the Tesseract VP processor does it): the light goes off at the
  * {@link Tuning#frames}th black frame in a row (3: two frames are black and the third is black too) and comes back at
  * the very first frame that is not black, with no count and no delay. What "black" means is a {@link Level} (data, one
  * of them chosen by name): a pixel is lit when the largest of its R, G and B is above {@link Level#black}; a frame is
@@ -82,7 +82,7 @@ public final class BlackFrame {
         /** The frame source's capture point and the size it scales the frame to. */
         public final int point, width, height;
         /**
-         * The fade (2026-12-15, testers: the hard cut to black and back was too abrupt): {@link #fadeOutMs} of
+         * The fade, for a hard cut to black and back is too abrupt: {@link #fadeOutMs} of
          * dimming before the light goes off (each step halves the light), {@link #fadeInMs} of rising after it comes
          * back at the first picture (on at once at the dimmed level, then up to the user's light), one step every
          * {@link #fadeStepMs} (Lumen Core lets a module dim at most once per 80 ms). 0 = the hard switch of before.
@@ -194,7 +194,7 @@ public final class BlackFrame {
     }
 
     /**
-     * The option as the family's store keeps it (null: reads off, takes nothing). Off by default (2026-12-10):
+     * The option as the family's store keeps it (null: reads off, takes nothing). Off by default:
      * nothing stored reads off, as on a new install. The only writer is the menu row ({@link #set}), so
      * a stored value is always the user's own choice and nothing here ever changes it at an app start.
      */

@@ -122,7 +122,7 @@ public final class CoreCalls {
 
     /**
      * @param projector    the menu engine of the projector app (null until the app built it)
-     * @param serialSha256 the sha256 of the unit's serial number (the catalog's tester access), "" when unknown
+     * @param serialSha256 the sha256 of the unit's serial number (what the catalog opens for single projectors), "" when unknown
      * @param lumenCode    the Lumen version code of the image (the catalog's version ranges), 0 when unknown
      */
     public CoreCalls(Supplier<Projector> projector, Supplier<String> serialSha256, Supplier<Long> lumenCode,

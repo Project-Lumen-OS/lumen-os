@@ -6,7 +6,7 @@ package org.lumen.aipq;
  * frame source, the rule's level, the light written when it moved enough. Started while the option is on and Android is
  * awake, stopped when the option goes off or Android sleeps.
  *
- * <p>Safety (2026-12-07: the light always comes back): every write is runtime only (the family's light writes
+ * <p>Safety (the light always comes back): every write is runtime only (the family's light writes
  * nothing to its store, see {@link Light#set}); before the first dimmed write the journal is marked ({@link Journal}), so
  * a crash of the app ({@link #onCrash}), its next start or the wake after a sleep ({@link #restore}) gives the user's
  * light back; a frame source that fails {@link DynamicLight.Tuning#errors} times or a capture that hangs longer than
