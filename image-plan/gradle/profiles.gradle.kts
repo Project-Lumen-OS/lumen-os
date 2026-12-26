@@ -2,13 +2,12 @@
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
 // What a model is stands in devices/<model>/model.toml and in the files of its families, see devices/README.md. The tables of this module about every model are made of them.
-val profileClasses = files(layout.buildDirectory.file("classes/plan.jar"), requireNotNull(gradle.gradleHomeDir).resolve("lib/kotlin-stdlib-2.4.10.jar"))
+val planner = extra["planner"] as FileCollection
 
 tasks.register<JavaExec>("modelTables") {
     group = "planning"
     description = "Ask whether the descriptions of the models hold together, and compare every table about them, those of this module, those of the apps and the published one, with the files model.toml, or write the tables with -PmodelTablesWrite=true."
-    dependsOn("compileImagePlan")
-    classpath = profileClasses
+    classpath = planner
     mainClass.set("org.lumen.imageplan.profile.ModelTablesKt")
     maxHeapSize = "128m"
     args(projectDir.parentFile, if (providers.gradleProperty("modelTablesWrite").orNull == "true") "write" else "check")
@@ -17,8 +16,7 @@ tasks.register<JavaExec>("modelTables") {
 tasks.register<JavaExec>("modelGaps") {
     group = "lumen"
     description = "Say what a model without an image still lacks before its first one, or those of -Pmodel: which words of its family nobody has read on that projector, and which files, keys and decisions are not there."
-    dependsOn("compileImagePlan")
-    classpath = profileClasses
+    classpath = planner
     mainClass.set("org.lumen.imageplan.profile.ModelGapsKt")
     maxHeapSize = "128m"
     args(projectDir.parentFile, providers.gradleProperty("model").getOrElse(""))
@@ -28,11 +26,10 @@ tasks.register<JavaExec>("modelGaps") {
 tasks.register<JavaExec>("modelFiles") {
     group = "planning"
     description = "Make what the image of each model takes of its model.toml: capabilities_prop.txt, and otacerts.zip from the public certificates in the repository."
-    dependsOn("compileImagePlan")
     val made = file(rootProject.file(providers.gradleProperty("lumen.out").getOrElse("build/gradle")).resolve("model-files"))
     inputs.files(fileTree(projectDir.parentFile) { include("devices/*/model.toml", "vendors/**/*.toml", "devices/*/certs/*.x509.pem", "keys/public/*.x509.pem") }).withPathSensitivity(PathSensitivity.RELATIVE)
     outputs.dir(made)
-    classpath = profileClasses
+    classpath = planner
     mainClass.set("org.lumen.imageplan.profile.ModelFiles")
     maxHeapSize = "128m"
     args(projectDir.parentFile, made)
@@ -51,8 +48,7 @@ val firmwareRows = tasks.register<JavaCompile>("firmwareRows") {
 tasks.register<JavaExec>("featureMatrix") {
     group = "lumen"
     description = "Write what each projector has, function by function, and why one lacks something, to build/reports/matrix/features.md and features.tsv. Nobody keeps this table: it is read out of the files of the models."
-    dependsOn("compileImagePlan")
-    classpath = files(profileClasses, firmwareRows)
+    classpath = files(planner, firmwareRows)
     mainClass.set("org.lumen.imageplan.profile.FeatureMatrixKt")
     maxHeapSize = "256m"
     args(projectDir.parentFile, layout.buildDirectory.dir("reports/matrix").get().asFile)
@@ -62,8 +58,7 @@ tasks.register<JavaExec>("modelRules") {
     group = "verification"
     description = "Ask the plan, the init services, the key layouts and the menu of every model what no table and no finished image can show: a file that a plan forgets, a service without its place " +
         "in the memory order, a power button that sleeps again, a row of the menu that the stock of the model does not have."
-    dependsOn("compileImagePlan")
-    classpath = files(profileClasses, firmwareRows)
+    classpath = files(planner, firmwareRows)
     mainClass.set("org.lumen.imageplan.modelrules.ModelRulesKt")
     maxHeapSize = "256m"
     args(projectDir.parentFile)

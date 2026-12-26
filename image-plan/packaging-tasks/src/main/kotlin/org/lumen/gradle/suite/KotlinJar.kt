@@ -62,14 +62,14 @@ abstract class KotlinJar : WorkerExec() {
     /** Restored together with the JAR. A JAR edited in place, even with its size and time kept, is not reused. */
     @get:OutputFile abstract val seal: RegularFileProperty
 
-    private val distribution: File = requireNotNull(project.gradle.gradleHomeDir).resolve("lib")
+    private val lib: File = project.distribution.lib
     private var before: String? = null
 
     init {
         root.convention(project.layout.projectDirectory)
         seal.convention(project.layout.buildDirectory.file("tmp/$name/jar.sha256"))
         witness.set(project.buildWitness())
-        classpath = project.files(COMPILER.map { distribution.resolve("$it.jar") })
+        classpath = project.files(project.distribution.compiler)
         mainClass.set("org.jetbrains.kotlin.cli.jvm.K2JVMCompiler")
         // The compiler stamps JAR entries in its own time zone, which is not part of the key.
         jvmArgs("-Duser.timezone=UTC")
@@ -105,7 +105,7 @@ abstract class KotlinJar : WorkerExec() {
                 "BLOCKED: linked compiler output"
             }
         }
-        val sums = jars.associateWith { if (it == modules || it.startsWith(distribution)) witness.get().sha256Once(it) else digest(it) }
+        val sums = jars.associateWith { if (it == modules || it.startsWith(lib)) witness.get().sha256Once(it) else digest(it) }
         for ((name, wanted) in pins.get()) {
             require(sums.filterKeys { it.name == name }.values.toSet() == setOf(wanted)) { "BLOCKED: library digest of $name" }
         }
@@ -150,12 +150,6 @@ abstract class KotlinJar : WorkerExec() {
             require(bytes() == before) { "BLOCKED: compiler input changed during compilation" }
             seal.get().asFile.writeText(if (ordinary()) digest(made) else "not for another build\n")
         }
-    }
-
-    companion object {
-        /** The files of the compiler in the distribution, without their ending. */
-        val COMPILER = listOf("kotlin-compiler-embeddable-2.4.10", "kotlin-stdlib-2.4.10", "kotlin-reflect-2.4.10",
-            "kotlin-script-runtime-2.4.10", "kotlinx-coroutines-core-jvm-1.10.2", "annotations-24.0.1")
     }
 }
 

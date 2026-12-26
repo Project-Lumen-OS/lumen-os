@@ -6,6 +6,7 @@ import java.util.HexFormat
 import javax.inject.Inject
 import org.gradle.work.DisableCachingByDefault
 import org.gradle.workers.WorkerExecutor
+import org.lumen.gradle.suite.distribution
 import org.lumen.gradle.suite.handOver
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
@@ -22,7 +23,7 @@ abstract class PaxStreamTask : DefaultTask() {
 
     /** Compiled ErofsPax, ImageMetadataWriter and paxstream classes. */
     @get:Classpath abstract val classes: ConfigurableFileCollection
-    /** Third-party JARs, exactly the ones in [libraryPins]. Raw bytes: @Classpath would ignore a repacked JAR. */
+    /** Libraries of others, exactly the ones in [libraryPins]. Raw bytes: @Classpath would ignore a repacked JAR. */
     @get:InputFiles @get:PathSensitive(PathSensitivity.NAME_ONLY) abstract val libraries: ConfigurableFileCollection
     @get:Input abstract val libraryPins: MapProperty<String, String>
 
@@ -104,21 +105,13 @@ abstract class PaxStreamTask : DefaultTask() {
 
 // packagingClasses and packagingLibraries come from packaging-adapter.gradle.kts.
 // A delivery is a private directory with tree/ and documents/, the five files written by PaxExport.
-require(gradle.gradleVersion == "9.8.0") { "BLOCKED: the library pins below belong to Gradle 9.8.0" }
-// commons-codec is a declared dependency of commons-compress too, but the tar classes never load it.
-val paxStreamPins = mapOf(
-    "kotlin-stdlib-2.4.10.jar" to "4ec0293bc3751423b203f1d8493251c57c42e73eb6377a6b8560d0974ff0a6df",
-    "commons-compress-1.28.0.jar" to "e1522945218456f3649a39bc4afd70ce4bd466221519dba7d378f2141a4642ca",
-    "commons-io-2.20.0.jar" to "df90bba0fe3cb586b7f164e78fe8f8f4da3f2dd5c27fa645f888100ccc25dd72",
-    "commons-lang3-3.20.0.jar" to "69e5c9fa35da7a51a5fd2099dfe56a2d8d32cf233e2f6d770e796146440263f4",
-)
 val paxStreamClasses = project.extra["packagingClasses"] as FileCollection
 val paxStreamLibraries = project.extra["packagingLibraries"] as FileCollection
 
 fun PaxStreamTask.takeDelivery(delivery: Provider<Directory>) {
     classes.from(paxStreamClasses)
     libraries.from(paxStreamLibraries)
-    libraryPins.set(paxStreamPins)
+    libraryPins.set(distribution.pins("kotlin-stdlib", "commons-compress", "commons-io", "commons-lang3"))
     tree.set(delivery.map { it.dir("tree") })
     val documents = delivery.map { it.dir("documents") }
     inventory.set(documents.map { it.file("inventory.tsv") })

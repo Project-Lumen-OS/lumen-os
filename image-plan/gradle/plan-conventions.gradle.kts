@@ -15,6 +15,7 @@ import org.gradle.work.DisableCachingByDefault
 import javax.inject.Inject
 import org.lumen.gradle.suite.KotlinJar
 import org.lumen.gradle.suite.WorkerExec
+import org.lumen.gradle.suite.distribution
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
@@ -87,14 +88,8 @@ class PlanConventions @Inject constructor(private val listener: BuildEventsListe
         require(gradle.gradleVersion == "9.8.0" && JavaVersion.current() == JavaVersion.VERSION_21) {
             "BLOCKED: require Gradle 9.8.0 and JDK 21"
         }
-        val lib = requireNotNull(gradle.gradleHomeDir).resolve("lib")
-        val compiler = listOf(
-            "kotlin-compiler-embeddable-2.4.10", "kotlin-stdlib-2.4.10", "kotlin-reflect-2.4.10",
-            "kotlin-script-runtime-2.4.10", "kotlinx-coroutines-core-jvm-1.10.2", "annotations-24.0.1"
-        ).map { lib.resolve("$it.jar") }
-        require(compiler.all { Files.isRegularFile(it.toPath(), NOFOLLOW_LINKS) }) { "BLOCKED: incomplete Kotlin toolchain" }
-        val stdlib = compiler.single { it.name.startsWith("kotlin-stdlib-") }
-        val common = files(stdlib, compiler.single { it.name.startsWith("annotations-") })
+        val stdlib = distribution.jar("kotlin-stdlib")
+        val common = files(stdlib, distribution.jar("annotations"))
         val mainOut = layout.buildDirectory.file("classes/plan.jar")
         val registry = layout.projectDirectory.file("registry.toml")
         val operations = layout.projectDirectory.file("app-operations.tsv")
@@ -112,10 +107,11 @@ class PlanConventions @Inject constructor(private val listener: BuildEventsListe
             sources.from(fileTree("src/main/kotlin") { include("**/*.kt") }, fileTree("../tools/models/src/main/kotlin") { include("**/*.kt") })
             libraries.from(common)
             jar.set(mainOut)
-            classpath = files(compiler)
         }
         val location = layout.projectDirectory
         val registryOut = layout.buildDirectory.dir("reports/registry")
+        // The planner as a program, for the scripts behind this one. Whoever runs it waits until it is compiled.
+        extra["planner"] = files(mainOut, stdlib).builtBy(compileMain)
         val validateRegistry = tasks.register("validateRegistryInputs") {
             requirePlannerInputs()
             doLast {

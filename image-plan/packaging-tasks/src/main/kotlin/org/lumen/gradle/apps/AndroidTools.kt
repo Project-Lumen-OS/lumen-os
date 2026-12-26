@@ -19,9 +19,12 @@ internal fun sha256(file: File): String = MessageDigest.getInstance("SHA-256").l
     HexFormat.of().formatHex(digest.digest())
 }
 
+/** The programs of the Android SDK, in the folder where android-sdk.lock puts them. */
+internal const val BUILD_TOOLS = "build-tools/36.0.0"
+
 /** The files of the Android SDK that a package is made with, by their names in android-tools.lock. */
 internal class SdkFiles(sdk: File) {
-    private val tools = sdk.resolve("build-tools/36.0.0")
+    private val tools = sdk.resolve(BUILD_TOOLS)
     private val platform = sdk.resolve("platforms/android-34")
     val android = platform.resolve("android.jar")
     val core = platform.resolve("core-for-system-modules.jar")
@@ -42,7 +45,7 @@ internal class SdkFiles(sdk: File) {
             }
         }
         if (faults.isNotEmpty()) throw GradleException("The Android SDK does not fit:\n  ${faults.joinToString("\n  ")}\n" +
-            "The build needs platform 34 and the build tools 36.0.0 in the versions of android-sdk.lock. ./gradlew sdk fetches both after you have accepted the licence of Google, and -PandroidSdk=<directory> names another SDK, see docs/ENVIRONMENT.md")
+            "The build needs platform 34 and the build tools ${tools.name} in the versions of android-sdk.lock. ./gradlew sdk fetches both after you have accepted the licence of Google, and -PandroidSdk=<directory> names another SDK, see docs/ENVIRONMENT.md")
     }
 }
 
