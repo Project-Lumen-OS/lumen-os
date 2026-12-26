@@ -52,6 +52,13 @@ system_ext/bin/htop	-	a program for the shell of a developer. The shell of Andro
 system_ext/bin/nano	-	a program for the shell of a developer. The shell of Android has what our scripts call
 system_ext/bin/rsync	-	a program for the shell of a developer. The shell of Android has what our scripts call
 system_ext/bin/vim	-	a program for the shell of a developer. The shell of Android has what our scripts call
+bin/layertracegenerator	-	a program for the tests of the screen composer of Android. Nothing starts it
+bin/adevice_fingerprint	-	a program for a developer of Android itself, who copies his build to a phone. Nothing starts it
+bin/ot-cli-ftd	-	for the tests of Thread, a radio that no projector has
+bin/profcollect*	-	it records how the processor runs, for the makers of Android. It never starts without a switch that no image has
+etc/init/profcollectd.rc	-	it is about the program above alone, and started its helper at every boot
+lib*/*profcollect*.so	-	only the program above loads them
+lib*/lib*_angle.so	-	OpenGL on top of Vulkan, for a vendor without an OpenGL of its own. Every vendor of a projector has one, and no image asks for this
 system_ext/usr	-	the help and the colours of vim, 900 files
 system_ext/etc/vimrc	-	the settings of vim
 system_ext/etc/bash	-	the settings of bash
