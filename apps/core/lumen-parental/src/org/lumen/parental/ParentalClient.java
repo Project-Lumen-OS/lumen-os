@@ -50,7 +50,8 @@ public final class ParentalClient {
 
     /**
      * The one door for every start of an app that does not begin in Home: the voice, a key of the remote, the network. Asked right before
-     * {@code then} is started, on a worker thread.
+     * {@code then} is started. Home answers out of its memory; only when its process has ended it has to start first, so not on the main thread
+     * where that would be seen.
      * {@code key}: the package of the app, or {@link ParentalRules#INPUT_PREFIX} and the id of an input.
      */
     public static Door door(Context c, String key, Intent then) {
