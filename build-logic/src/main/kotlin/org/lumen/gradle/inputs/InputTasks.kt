@@ -48,8 +48,8 @@ abstract class FetchInputsTask : StoreTask() {
     @TaskAction
     fun fetch() {
         val store = store()
-        // Somebody who names nothing gets everything that is given out. What a task or a person names has to come.
-        val (files, own) = lock().select(names.get()).partition { names.get().isNotEmpty() || store.reachable(it) }
+        // Somebody who names nothing gets everything that is given out, but for the sources of LumenAirPlay, which its own build brings. What a task or a person names has to come.
+        val (files, own) = lock().select(names.get()).filter { names.get().isNotEmpty() || !it.forAirPlay }.partition { names.get().isNotEmpty() || store.reachable(it) }
         ready.get().delete() // whatever comes now, the answer of an earlier build does not outlive it
         store.fetch(files)
         ready.get().apply { parentFile.mkdirs() }.writeText("name\tpath\n" + files.joinToString("") { "${it.name}\t${store.place(it)}\n" })
@@ -89,21 +89,7 @@ abstract class SdkTask : StoreTask() {
     fun install() {
         val (parts, dir) = AndroidSdk(root.get(), withNdk.get()) to sdk.get()
         if (parts.lacks(dir).isEmpty()) return logger.lifecycle("The Android SDK in $dir has everything.")
-        val missing = parts.archives.filter { !File(dir, it.home).exists() }
-        val licences = missing.map { it.licence }.distinct()
-        if (missing.isNotEmpty() && licences != listOf(accepted.orNull)) {
-            throw GradleException("Google gives out the Android SDK only to somebody who has accepted its licence. Read\n  ${AndroidSdk.LICENCE_PAGE}\n" +
-                "and if you accept it, start again with\n  ./gradlew sdk ${if (withNdk.get()) "-PwithNdk=true " else ""}-P${AndroidSdk.PROPERTY}=${licences.joinToString(",")}\n" +
-                "That downloads ${missing.joinToString(", ") { it.file }} from Google, ${InputStore.mib(missing.sumOf { it.fingerprint.size })}, and unpacks them in $dir.")
-        }
-        val store = store()
-        for (archive in missing) {
-            val file = InputFile(archive.file, archive.file, archive.fingerprint, null, archive.licence, archive.address, "Android SDK ${archive.version}")
-            store.fetch(listOf(file))
-            parts.install(archive, store.place(file), dir)
-            store.place(file).delete() // unpacked, and nothing else reads it
-            logger.lifecycle("installed   ${File(dir, archive.home)}")
-        }
+        parts.bring(parts.archives, dir, accepted.orNull, store(), "sdk" + if (withNdk.get()) " -PwithNdk=true" else "") { logger.lifecycle(it) }
         val lacks = parts.lacks(dir)
         if (lacks.isNotEmpty()) {
             throw GradleException("The Android SDK in $dir has other files than the ones in android-tools.lock: ${lacks.joinToString(", ")}. " +
@@ -141,7 +127,8 @@ abstract class DoctorTask : StoreTask() {
         logger.quiet("\nOnly for a push (CONTRIBUTING.md):")
         logger.quiet(Doctor.push(git("config", "core.hooksPath")?.trim(), git("config", "user.email")?.trim(), git("log", "--format=%ae%n%ce")?.lines().orEmpty().toSet()).joinToString("\n"))
         logger.quiet("\nOnly for LumenAirPlay of the Store, ./gradlew app -Papp=LumenAirPlay (docs/BUILD.md):")
-        logger.quiet((Doctor.airPlay(parts, AndroidSdk.ndkPlace(ndk.orNull, System::getenv, File(sdk.get(), parts.ndk.home)), root.get()) + ask { AIRPLAY in it }).joinToString("\n"))
+        val agreed = listOf(sdk.get(), AndroidSdk.own(cache.get())).any { AndroidSdk.agreed(parts.ndk.licence, it) }
+        logger.quiet((Doctor.airPlay(parts, AndroidSdk.ndkPlace(parts.ndk.version, ndk.orNull, sdk.get(), cache.get(), System::getenv), agreed, lock(), store()) + ask { AIRPLAY in it }).joinToString("\n"))
         logger.quiet("\nOnly for the tests of the scripts of a projector and of our C programs (docs/TESTING.md):")
         logger.quiet(ask { TESTS in it }.joinToString("\n"))
         logger.quiet("\nOnly for a release, ./gradlew tasks --group release (docs/RELEASE.md):")

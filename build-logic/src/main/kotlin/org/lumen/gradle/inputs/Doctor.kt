@@ -38,10 +38,6 @@ object Doctor {
     const val BASE_GIB = 400L
     private const val MEMORY_GIB = 8L
 
-    /** The submodules that nativeAirPlay compiles. The fifth one is only there to be read. */
-    val SUBMODULES = listOf("UxPlay", "libplist", "boringssl", "alac")
-    private const val SUBMODULE_HOME = "apps/third_party"
-
     fun system(os: String, arch: String): Finding =
         if (os == "Linux" && arch == "amd64") Finding(Health.OK, "Linux amd64")
         else Finding(Health.MISS, "$os $arch, the build runs on Linux amd64", "use the container of tools/container on a computer with Linux amd64")
@@ -104,22 +100,28 @@ object Doctor {
         else listOf(Finding(Health.MISS, "Android SDK in $dir: ${lacks.joinToString(", ")}", "./gradlew sdk, after you have read ${AndroidSdk.LICENCE_PAGE}"))
     }
 
-    /** What only LumenAirPlay of the Store needs: the NDK in [place], and the sources of others below [root]. */
-    fun airPlay(sdk: AndroidSdk, place: File, root: File): List<Finding> {
+    /**
+     * What only LumenAirPlay of the Store needs: the NDK in [place], and the sources of others. Its build brings both by itself, the NDK if the licence of Google is
+     * [agreed]. So what is not here yet is an error only where that cannot work.
+     */
+    fun airPlay(sdk: AndroidSdk, place: File, agreed: Boolean, lock: InputLock, store: InputStore): List<Finding> {
         val (wanted, found) = sdk.ndk.version to AndroidSdk.ndkVersion(place)
-        val empty = SUBMODULES.map { "$SUBMODULE_HOME/$it" }.filter { File(root, it).list().isNullOrEmpty() }
+        val size = InputStore.mib(sdk.ndk.fingerprint.size)
+        val lacks = lock.files.filter { it.forAirPlay && store.state(it, quick = true) != InputState.THERE }
         return listOf(
-            if (found == wanted) Finding(Health.OK, "Android NDK $wanted in $place")
-            else Finding(Health.MISS, if (found == null) "Android NDK $wanted, there is none in $place" else "Android NDK $wanted, the one in $place is $found",
-                "./gradlew sdk -PwithNdk=true, ${InputStore.mib(sdk.ndk.fingerprint.size)} to download"),
-            if (empty.isEmpty()) Finding(Health.OK, "the submodules ${SUBMODULES.joinToString(", ")}")
-            else Finding(Health.MISS, "the sources of others in ${empty.joinToString(", ")}", "git submodule update --init --depth 1 ${empty.joinToString(" ")}"),
+            when {
+                found == wanted -> Finding(Health.OK, "Android NDK $wanted in $place")
+                found != null -> Finding(Health.MISS, "Android NDK $wanted, the one in $place is $found", "name another place with -PandroidNdk=<directory>, or none")
+                agreed -> Finding(Health.OK, "Android NDK $wanted comes with the first build, $size to download")
+                else -> Finding(Health.MISS, "Android NDK $wanted, there is none in $place", "./gradlew sdk -PwithNdk=true, $size to download, after you have read ${AndroidSdk.LICENCE_PAGE}")
+            },
+            Finding(Health.OK, if (lacks.isEmpty()) "the sources of others in ${store.dir}" else "the sources of others come with the first build, ${InputStore.mib(lacks.sumOf { it.packed.size })} to download"),
         )
     }
 
     /** A file that the project does not give out is missing on most computers, and no fault of theirs: it is a warning, and an error only for a release. */
     fun inputs(lock: InputLock, store: InputStore): List<Finding> {
-        val (offered, own) = lock.files.filterNot { it.forRelease }.partition { it.address != null }
+        val (offered, own) = lock.files.filterNot { it.forRelease || it.forAirPlay }.partition { it.address != null }
         val lacks = own.filter { store.state(it, quick = true) != InputState.THERE }
         return listOf(offered(offered, store)) + if (own.isEmpty()) emptyList() else listOf(
             if (lacks.isEmpty()) Finding(Health.OK, "${own.size} files of the recorded bases in ${store.dir}")

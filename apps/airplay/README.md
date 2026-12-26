@@ -17,5 +17,8 @@ projector: AirPlay, screen mirroring and DLNA.
 The library is called `libz9xairplay.so`, and what is ours in `jni/` begins with `z9x`: the Z9X was the first projector that had it. It is the
 same for every projector. The patches of `jni/patches` are applied in the order of their names, so a new name changes the order.
 
-`./gradlew :airplay:check` has the service over a made-up server and the page. The clocks of the server itself are played by `NativeServerTest`, and it is built by
-`./gradlew app -Papp=LumenAirPlay`, which needs the submodules and the NDK (`docs/BUILD.md`).
+`./gradlew app -Papp=LumenAirPlay` makes the package on any computer that can build the other apps ([docs/BUILD.md](../../docs/BUILD.md#lumenairplay)). It fetches the four
+projects of others (`airplay-*` in `inputs.lock`) and the NDK r29 by itself, each by its SHA-256, and starts `jni/build_native.sh`. The same sources give the same bytes everywhere.
+
+`./gradlew :airplay:check` has the service over a made-up server, the page, and the server itself, compiled for this computer with our patches: its clocks
+(`NativeServerTest`), and in `test/native` who may pair, what a sender may ask before that, and what it does with broken or late packets.

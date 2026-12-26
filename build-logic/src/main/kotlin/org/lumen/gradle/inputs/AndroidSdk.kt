@@ -19,7 +19,7 @@ class SdkFile(val name: String, val path: String, val fingerprint: Fingerprint)
  * The parts of the Android SDK that the packages are built with: the archives in `android-sdk.lock` and, for an SDK that is
  * there already, the files in `android-tools.lock` that decide the bytes of a package. An installed SDK of sdkmanager has the
  * same places. The NDK r27c compiles the sign-in helper of the images (lineage/gmsprops). The r29 is
- * 750 MB more and only LumenAirPlay of the Store needs it, so it takes part only [withNdk].
+ * 750 MB more and only LumenAirPlay of the Store needs it, so it takes part only [withNdk], and nativeAirPlay [bring]s it by itself.
  */
 class AndroidSdk(root: File, withNdk: Boolean = false) {
     private val all: List<SdkArchive> = rows(File(root, "android-sdk.lock"), 6).map { row ->
@@ -69,22 +69,58 @@ class AndroidSdk(root: File, withNdk: Boolean = false) {
         }
     }
 
+    /**
+     * Brings [wanted], as far as [dir] lacks them, from Google. [accepted] is the licence that the person has accepted for this build. Where somebody has accepted it
+     * before, one of the [sdks] of this computer says so itself, as sdkmanager of Google writes it down, and what is accepted here is written into [dir] in the same way.
+     */
+    fun bring(wanted: List<SdkArchive>, dir: File, accepted: String?, store: InputStore, command: String, sdks: List<File> = listOf(dir), say: (String) -> Unit) {
+        val asked = wanted.filter { !File(dir, it.home).exists() }
+        val open = asked.map { it.licence }.distinct().filter { licence -> licence != accepted && sdks.none { agreed(licence, it) } }
+        if (open.isNotEmpty()) {
+            throw GradleException("Google gives out the Android SDK only to somebody who has accepted its licence. Read\n  $LICENCE_PAGE\n" +
+                "and if you accept it, start again with\n  ./gradlew $command -P$PROPERTY=${open.joinToString(",")}\n" +
+                "That downloads ${asked.joinToString(", ") { it.file }} from Google, ${InputStore.mib(asked.sumOf { it.fingerprint.size })}, and unpacks them in $dir.")
+        }
+        if (asked.isEmpty()) return
+        InputStore.alone(dir) {
+            for (archive in asked.filter { !File(dir, it.home).exists() }) { // another build may have brought it while this one waited
+                val file = InputFile(archive.file, archive.file, archive.fingerprint, null, archive.licence, archive.address, "Android SDK ${archive.version}")
+                store.fetch(listOf(file))
+                install(archive, store.place(file), dir)
+                store.place(file).delete() // unpacked, and nothing else reads it
+                say("installed   ${File(dir, archive.home)}")
+            }
+            if (accepted in LICENCES && !agreed(accepted!!, dir)) File(dir, "licenses/$accepted").apply { parentFile.mkdirs() }.appendText("\n${LICENCES[accepted]}")
+        }
+    }
+
     companion object {
         const val PROPERTY = "acceptAndroidSdkLicence"
+        /** The licences by their names, each with the SHA-1 of its text, by which the programs of Google remember who has accepted it. */
+        private val LICENCES = mapOf("android-sdk-license" to "24333f8a63b6825ea9c5514f83c2829b004d1fee")
+
+        /** Whether [licence] has been accepted for the SDK in [dir]. */
+        fun agreed(licence: String, dir: File): Boolean = LICENCES[licence].let { sum -> sum != null && File(dir, "licenses/$licence").takeIf { it.isFile }?.readLines().orEmpty().any { it.trim() == sum } }
+
         const val LICENCE_PAGE = "https://developer.android.com/studio/terms"
 
         /** The SDK of this computer: -PandroidSdk, the variables that Android's own tools read, or the one that ./gradlew sdk makes. */
         fun place(property: String?, environment: (String) -> String?, cache: File): File =
             listOf(property, environment("ANDROID_HOME"), environment("ANDROID_SDK_ROOT")).firstOrNull { !it.isNullOrBlank() }
-                ?.let(::File) ?: File(cache, "android-sdk")
+                ?.let(::File) ?: own(cache)
 
         /**
-         * The NDK of this computer, by the rule of image-plan/gradle/apps.gradle.kts: -PandroidNdk, the one in the SDK at [own], the variables.
-         * The variables come last, because they often name another version than android-sdk.lock and ./gradlew sdk cannot change them.
+         * The NDK of LumenAirPlay on this computer: -PandroidNdk, whatever it is, or the right [version] in the SDK, in what the build keeps in [cache], or where the variables
+         * point. These often name another version, and then they do not count. Where there is none, this is the place in [cache] that the build puts it into: the SDK of a
+         * computer can be read only, and nobody has asked for a change of it.
          */
-        fun ndkPlace(given: File?, environment: (String) -> String?, own: File): File =
-            given ?: own.takeIf { it.isDirectory }
-                ?: listOf(environment("ANDROID_NDK_HOME"), environment("ANDROID_NDK_ROOT")).firstOrNull { !it.isNullOrBlank() }?.let(::File) ?: own
+        fun ndkPlace(version: String, given: File?, sdk: File, cache: File, environment: (String) -> String?): File = own(cache).resolve("ndk/$version").let { place ->
+            given ?: (listOf(File(sdk, "ndk/$version"), place) + listOf("ANDROID_NDK_HOME", "ANDROID_NDK_ROOT").mapNotNull(environment).filter { it.isNotBlank() }.map(::File))
+                .firstOrNull { ndkVersion(it) == version } ?: place
+        }
+
+        /** The SDK that the build brings, in what it keeps in [cache]. */
+        fun own(cache: File) = File(cache, "android-sdk")
 
         /** The version that the NDK in [dir] says of itself, null if there is none. */
         fun ndkVersion(dir: File): String? = File(dir, "source.properties").takeIf { it.isFile }?.readLines()

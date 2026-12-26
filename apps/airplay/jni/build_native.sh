@@ -1,12 +1,12 @@
 #!/bin/sh
 # SPDX-License-Identifier: GPL-3.0-or-later
 # build_native.sh: build libz9xairplay.so for arm64-v8a and armeabi-v7a with the Android NDK, without the network.
-# ./gradlew app -Papp=LumenAirPlay runs it (image-plan/gradle/apps.gradle.kts). By hand:
+# ./gradlew app -Papp=LumenAirPlay brings the sources and the NDK and runs it (image-plan/gradle/apps.gradle.kts). By hand:
 #
-#   ANDROID_NDK=<the NDK r29> OUT=<a new directory> sh apps/airplay/jni/build_native.sh
+#   ANDROID_NDK=<the NDK r29> THIRD_PARTY=<the sources of others> OUT=<a new directory> sh apps/airplay/jni/build_native.sh
 #
 # Inputs, only read:
-#   THIRD_PARTY (apps/third_party)   the submodules UxPlay, libplist, boringssl and alac of this repository
+#   THIRD_PARTY/{UxPlay,libplist,boringssl,alac}   the content of the four archives airplay-* of inputs.lock, which NOTICE names too
 #   jni/patches/uxplay/*.patch       applied to a copy of UxPlay/lib  (patch -p1, no fuzz)
 #   jni/patches/alac/*.patch         applied to a copy of alac/codec  (patch -p1, no fuzz)
 #   jni/glue/                        our JNI glue (GPL-3.0)
@@ -25,7 +25,7 @@ die() { echo "build_native: $*" >&2; exit 1; }
 log() { echo "build_native: $*"; }
 
 JNI=$(cd "$(dirname "$0")" && pwd)
-TP=$(cd "${THIRD_PARTY:-$JNI/../../third_party}" && pwd)
+TP=$(cd "${THIRD_PARTY:?names the directory with UxPlay, libplist, boringssl and alac}" && pwd)
 NDK=${ANDROID_NDK:?names the Android NDK}
 : "${OUT:?names the directory for the libraries}"
 JOBS=${JOBS:-$(nproc 2>/dev/null || sysctl -n hw.ncpu 2>/dev/null || echo 4)}
@@ -47,7 +47,7 @@ NM=$TC/llvm-nm
 [ -x "$READELF" ] && [ -x "$NM" ] || die "no llvm-readelf and llvm-nm in $NDK"
 command -v patch > /dev/null || die "the program patch is missing"
 for d in UxPlay/lib libplist/src libplist/libcnary boringssl/gen/sources.mk alac/codec; do
-  [ -e "$TP/$d" ] || die "no $TP/$d: git submodule update --init"
+  [ -e "$TP/$d" ] || die "no $TP/$d, see the archives airplay-* in inputs.lock"
 done
 
 # ---- 2. patched source copies -----------------------------------------------------------

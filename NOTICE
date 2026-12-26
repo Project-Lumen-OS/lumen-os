@@ -14,9 +14,9 @@ Licensing of this repository:
     apps/airplay (GPL-3.0, apps/airplay/LICENSE), Material Symbols icons (Apache-2.0),
     Lucide icons (ISC, LICENSES/ISC-Lucide.txt), the Inter typeface (SIL Open Font License 1.1) and
     CC BY artwork.
-  - Git submodules under apps/third_party keep their own licences: UxPlay (GPL-3.0), libplist
-    (LGPL-2.1), Apple ALAC (Apache-2.0), BoringSSL (Apache-2.0 / ISC / OpenSSL),
-    android-airplay-server (GPL-3.0).
+  - The projects that the build of LumenAirPlay fetches (airplay-* in inputs.lock) are not in this
+    repository and keep their own licences: UxPlay (GPL-3.0), libplist (LGPL-2.1), Apple ALAC
+    (Apache-2.0), BoringSSL (Apache-2.0 / ISC / OpenSSL).
   - From 26 November 2026 on, this licence covers the whole repository, its earlier commits and
     releases included, in every copy given out. Copies obtained under the Apache License 2.0 before
     that day keep the rights that licence gave.

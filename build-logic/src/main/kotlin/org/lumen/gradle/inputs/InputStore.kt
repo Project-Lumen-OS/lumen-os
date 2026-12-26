@@ -153,13 +153,15 @@ class InputStore(val dir: File, private val offer: File? = null, private val off
         Files.move(part.toPath(), place.toPath(), ATOMIC_MOVE, REPLACE_EXISTING)
     }
 
-    /** One build at a time writes here. Another one waits. */
-    private fun <T> alone(action: () -> T): T = synchronized(InputStore::class.java) {
-        if (!dir.isDirectory && !dir.mkdirs()) throw GradleException("cannot make the directory $dir")
-        FileChannel.open(File(dir, ".lock").toPath(), CREATE, WRITE).use { channel -> channel.lock().use { action() } }
-    }
+    private fun <T> alone(action: () -> T): T = alone(dir, action)
 
     companion object {
+        /** One build at a time writes in [dir]. Another one waits, and so does another task of this one, which may have a class of this name from another class loader. */
+        fun <T> alone(dir: File, action: () -> T): T = synchronized(dir.path.intern()) {
+            if (!dir.isDirectory && !dir.mkdirs()) throw GradleException("cannot make the directory $dir")
+            FileChannel.open(File(dir, ".lock").toPath(), CREATE, WRITE).use { channel -> channel.lock().use { action() } }
+        }
+
         /** What helps somebody who lacks a base or the compiler of one. */
         const val OWN = "build a base of your own: docs/BASE.md, and image-plan/SELFBUILD.md for an image on it. The packages need none"
 
