@@ -11,6 +11,8 @@ import java.util.List;
 import java.util.Map;
 import java.util.Set;
 
+import org.lumen.json.Json;
+
 /**
  * One device's menu profile, devices/&lt;codename&gt;/menu.json. It says which features the
  * projector really has, their option lists and ranges, which rows have a hint picture, what the gear key does and
@@ -94,8 +96,7 @@ public final class MenuProfile {
 
     private MenuProfile(Map<String, Object> j) {
         for (String k : j.keySet()) if (!TOP.contains(k)) problem("unknown key \"" + k + "\"");
-        Object sc = j.get("schema");
-        if (!(sc instanceof Long) || (Long) sc != SCHEMA) problem("schema must be " + SCHEMA);
+        if (Json.num(j, "schema", -1) != SCHEMA) problem("schema must be " + SCHEMA);
         device = str(j.get("device"), "device");
         model = str(j.get("model"), "model");
         readFeatures(j.get("features"));
@@ -117,8 +118,8 @@ public final class MenuProfile {
     public static MenuProfile parse(String json) {
         Object v;
         try {
-            v = MenuJson.parse(json);
-        } catch (IllegalArgumentException e) {
+            v = Json.parse(json);
+        } catch (Json.BadJson e) {
             MenuProfile p = new MenuProfile(new LinkedHashMap<>());
             p.problems.clear();
             p.problem(e.getMessage());
@@ -319,8 +320,9 @@ public final class MenuProfile {
             if (!gameItems.contains("ar")) problem("game_menu.ar_wide without the ar item");
             else if (!(w instanceof List) || ((List<?>) w).size() != 2) problem("game_menu.ar_wide must be two numbers");
             else for (Object x : (List<?>) w) {
-                if (!(x instanceof Long) || (Long) x < 0 || (Long) x > 15) problem("game_menu.ar_wide: " + x + " is not a wire value 0..15");
-                else gameArWide.add(((Long) x).intValue());
+                Long wire = whole(x);
+                if (wire == null || wire < 0 || wire > 15) problem("game_menu.ar_wide: " + x + " is not a wire value 0..15");
+                else gameArWide.add(wire.intValue());
             }
         }
         for (String th : tokens(m.get("themes"), "game_menu.themes")) {
@@ -458,9 +460,18 @@ public final class MenuProfile {
     }
 
     private long num(Object o, String what) {
-        if (o instanceof Long) return (Long) o;
-        problem(what + " must be a whole number");
-        return 0;
+        Long n = whole(o);
+        if (n == null) problem(what + " must be a whole number");
+        return n == null ? 0 : n;
+    }
+
+    /** A whole number of the profile, null for anything else. */
+    private static Long whole(Object o) {
+        try {
+            return o instanceof Json.Num ? Long.valueOf(((Json.Num) o).text) : null;
+        } catch (NumberFormatException e) {
+            return null;
+        }
     }
 
     private List<Object> list(Object o, String what) {
@@ -564,8 +575,7 @@ public final class MenuProfile {
 
     public int number(FeatureId feature, String key, int fallback) {
         if (!has(feature)) return fallback;
-        Object o = features.get(feature).get(key);
-        return o instanceof Long ? (int) (long) (Long) o : fallback;
+        return (int) Json.num(features.get(feature), key, fallback);
     }
 
     /** The end of the slider {@code f}: that of its row, for the sharpness its own where the profile has one. */

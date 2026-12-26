@@ -83,9 +83,13 @@ final class SoundOutputsTest {
     }
 
     @Test void autoIsWhatIsChosenWithoutAChoice() {
-        for (String ch : new String[]{null, "", "bogus", "AUTO", "auto"}) {
+        for (String ch : new String[]{"", "bogus", "AUTO", "auto"}) {
             assertWithMessage("choice " + ch + " = Auto selected").that(SoundOutputs.of(ALL, null, ch, sp, true, null).selected().token).isEqualTo("auto");
         }
+        SoundOutputs early = SoundOutputs.of(ALL, null, null, sp, true, null);
+        assertWithMessage("a choice that was not read yet is not Auto").that(early.selected()).isNull();
+        assertWithMessage("a choice that was not read yet: who picked the speaker is not known").that(early.nowAuto).isNull();
+        assertWithMessage("a choice that was not read yet: the speaker plays").that(early.now.kind).isEqualTo("speaker");
         assertWithMessage("a runtime token with a number is its kind (Z9X bt2)").that(SoundOutputs.kindOf("bt2")).isEqualTo("bt");
         OutputDevice.Scan bt = new OutputDevice.Scan(Collections.singletonList(dev(OutputDevice.BT, "11:22", "Sony WH")), null,
                 OutputDevice.BT, "11:22", null);

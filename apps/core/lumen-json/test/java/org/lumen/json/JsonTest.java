@@ -37,6 +37,12 @@ final class JsonTest {
         assertWithMessage("Gson order and nulls").that(new Json.Obj().put("b", 1).put("n", null).put("a", "x\\y\t\u0001").toString()).isEqualTo("{\"b\":1,\"a\":\"x\\\\y\\t\\u0001\"}");
     }
 
+    @Test void aListIsATextOfItsOwn() throws Json.BadJson {
+        String text = Json.text(Arrays.asList(new Json.Obj().put("n", 1), "a & b"));
+        assertWithMessage("a list").that(text).isEqualTo("[{\"n\":1},\"a \\u0026 b\"]");
+        assertWithMessage("read back").that(String.valueOf(Json.parse(text))).isEqualTo("[{n=1}, a & b]");
+    }
+
     @Test void aMapKeepsItsNullsAndAnObjectDoesNot() throws Json.BadJson {
         Map<String, Object> parts = new LinkedHashMap<>();
         parts.put("menu", null);

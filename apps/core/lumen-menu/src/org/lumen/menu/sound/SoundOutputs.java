@@ -26,7 +26,7 @@ import java.util.Set;
  * be sensed and stock voice_audio_spdif is always on the page.
  *
  * <p>Rows: Auto first, then the model's order. Exactly one choice row is selected (the stored choice, Auto when it
- * is not listed). The playing mark goes on the one row media is routed to now, never on Auto or an offline row. The
+ * is not listed), and none while the choice is not known. The playing mark goes on the one row media is routed to now, never on Auto or an offline row. The
  * card names that row and says whether the system picked it (Auto, or the choice is not reachable) or the user did.
  */
 public final class SoundOutputs {
@@ -77,22 +77,22 @@ public final class SoundOutputs {
     public final List<Row> rows;
     /** Where the sound goes now (the playing row), null when unknown. */
     public final Row now;
-    /** True: the system picked {@link #now} (Auto, or the chosen output is not reachable now). */
-    public final boolean nowAuto;
+    /** True: the system picked {@link #now} (Auto, or the chosen output is not reachable now). Null: the choice is not known. */
+    public final Boolean nowAuto;
     /** The audio format token on the card (only while the sound goes to HDMI ARC / eARC or the optical jack), else null. */
     public final String nowFormat;
 
-    private SoundOutputs(List<Row> rows, Row now, boolean nowAuto, String nowFormat) {
+    private SoundOutputs(List<Row> rows, Row now, Boolean nowAuto, String nowFormat) {
         this.rows = Collections.unmodifiableList(rows);
         this.now = now;
         this.nowAuto = nowAuto;
         this.nowFormat = nowFormat;
     }
 
-    /** The selected choice row (never null for a page built by {@link #of}). */
+    /** The selected choice row, null while the choice is not known. */
     public Row selected() {
         for (Row r : rows) if (r.selected) return r;
-        return rows.isEmpty() ? null : rows.get(0);
+        return null;
     }
 
     /** The kind of a choice token: a device's runtime token may carry a number (bt2). */
@@ -107,8 +107,8 @@ public final class SoundOutputs {
 
     /**
      * The page. model: the stock output tokens of the projector; offered: the choice tokens the device lists now (null
-     * = the outputs connected now); chosen: the stored choice token (null or empty = Auto); format: the audio format
-     * token read back (null = none).
+     * = the outputs connected now); chosen: the stored choice token (null = not read yet, one that the model does not have =
+     * Auto); format: the audio format token read back (null = none).
      */
     public static SoundOutputs of(List<String> model, List<String> offered, String chosen, OutputDevice.Scan scan,
                                   boolean jackSensed, String format) {
@@ -116,10 +116,10 @@ public final class SoundOutputs {
         List<String> kinds = new ArrayList<>();
         if (model != null) for (String t : model) { String k = kindOf(t); if (k != null && !kinds.contains(k)) kinds.add(k); }
         if (!kinds.contains(AUTO)) kinds.add(0, AUTO);
-        String chosenKind = kindOf(chosen);
-        if (chosenKind == null || !kinds.contains(chosenKind)) chosenKind = AUTO;
+        String chosenKind = chosen == null ? null : kindOf(chosen);
+        if (chosen != null && !kinds.contains(chosenKind)) chosenKind = AUTO;
         Set<String> listed = listed(kinds, offered, scan, jackSensed);
-        listed.add(chosenKind);
+        if (chosenKind != null) listed.add(chosenKind);
         java.util.Map<String, String> tokens = new java.util.HashMap<>();     // the device's own token of each kind
         if (offered != null) for (String t : offered) { String k = kindOf(t); if (k != null && !tokens.containsKey(k)) tokens.put(k, t); }
         String playing = tokenOf(scan.playingKind);
@@ -163,12 +163,12 @@ public final class SoundOutputs {
         Row now = null;
         for (int i = 0; i < rows.size(); i++) {
             Row r = rows.get(i);
-            boolean sel = !r.offline() && chosenKind.equals(r.kind);
+            boolean sel = !r.offline() && r.kind.equals(chosenKind);
             boolean play = now == null && !r.offline() && !AUTO.equals(r.kind) && r.kind.equals(playing);
             if (sel || play) rows.set(i, r = r.with(sel, play));
             if (play) now = r;
         }
-        boolean auto = AUTO.equals(chosenKind) || now == null || !now.selected;
+        Boolean auto = chosenKind == null ? null : AUTO.equals(chosenKind) || now == null || !now.selected;
         String fmt = now != null && (ARC.equals(now.kind) || OPTICAL.equals(now.kind)) ? format : null;
         return new SoundOutputs(rows, now, auto, fmt);
     }
@@ -194,6 +194,6 @@ public final class SoundOutputs {
     }
 
     @Override public String toString() {
-        return rows + " now " + now + (nowAuto ? " auto" : " by hand") + (nowFormat == null ? "" : " " + nowFormat);
+        return rows + " now " + now + (nowAuto == null ? "" : nowAuto ? " auto" : " by hand") + (nowFormat == null ? "" : " " + nowFormat);
     }
 }

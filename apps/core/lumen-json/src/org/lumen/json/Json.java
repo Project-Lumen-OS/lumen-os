@@ -230,6 +230,13 @@ public final class Json {
         }
     }
 
+    /** {@code v} alone as text, written as the value of a field is: the list of objects that a setting holds. */
+    public static String text(Object v) {
+        StringBuilder b = new StringBuilder();
+        value(b, v);
+        return b.toString();
+    }
+
     /** A value: a String quoted, a List as an array of such values, a Map as an object, an Obj, a number or a boolean as written. */
     static void value(StringBuilder b, Object v) {
         if (v instanceof String) {

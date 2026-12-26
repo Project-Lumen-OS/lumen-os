@@ -9,7 +9,7 @@ import android.util.Log;
 import org.lumen.cec.CecDefaults;
 import org.lumen.cec.CecRow;
 import org.lumen.cec.CecSetting;
-import org.lumen.menu.MenuJson;
+import org.lumen.json.Json;
 
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -150,10 +150,14 @@ public final class CecStockDefaults {
 
     /** The device codename of the app's menu profile (devices/&lt;c&gt;/menu.json "device"). */
     private static String device(Context c) throws IOException {
-        Object j = MenuJson.parse(asset(c, MENU_ASSET));
-        Object d = j instanceof Map ? ((Map<?, ?>) j).get("device") : null;
-        if (!(d instanceof String)) throw new IOException("no device in " + MENU_ASSET);
-        return (String) d;
+        try {
+            Object j = Json.parse(asset(c, MENU_ASSET));
+            String d = Json.str(j instanceof Map ? (Map<?, ?>) j : null, "device", null);
+            if (d == null) throw new IOException("no device in " + MENU_ASSET);
+            return d;
+        } catch (Json.BadJson e) {
+            throw new IOException(MENU_ASSET + ": " + e.getMessage(), e);
+        }
     }
 
     private static String asset(Context c, String name) throws IOException {

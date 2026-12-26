@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu.quick;
 
+import org.lumen.json.Json;
 import org.lumen.menu.FormerIds;
-import org.lumen.menu.MenuJson;
 
 import java.util.ArrayList;
 import java.util.HashSet;
@@ -24,29 +24,31 @@ public final class QuickLayoutJson {
 
     /** The stored value, rows under their ids of today; null when there is none, it cannot be read or it is of a newer version. */
     public static QuickLayout parse(String json) {
-        if (json == null || json.trim().isEmpty()) return null;
-        Object o;
-        try {
-            o = MenuJson.parse(json);
-        } catch (RuntimeException e) {
-            return null;
-        }
-        if (!(o instanceof Map)) return null;
-        Map<?, ?> m = (Map<?, ?>) o;
-        Object v = m.get("v");
-        if (!(v instanceof Long) || (Long) v < 1 || (Long) v > QuickLayout.VERSION) return null;
-        Density d = m.get("density") instanceof String ? Density.of((String) m.get("density")) : null;
+        Map<?, ?> m = object(json);
+        long v = Json.num(m, "v", 0);
+        if (v < 1 || v > QuickLayout.VERSION) return null;
+        Density d = Density.of(Json.str(m, "density", ""));
         if (d == null || !(m.get("items") instanceof List)) return null;
         List<Placement> items = new ArrayList<>();
         for (Object e : (List<?>) m.get("items")) {
-            if (!(e instanceof Map)) return null;
-            Object id = ((Map<?, ?>) e).get("id"), as = ((Map<?, ?>) e).get("as");
-            if (!(id instanceof String) || ((String) id).isEmpty()) return null;
-            items.add(new Placement(FormerIds.now((String) id), as instanceof String ? Presentation.of((String) as) : null));
+            Map<?, ?> item = e instanceof Map ? (Map<?, ?>) e : null;
+            String id = Json.str(item, "id", "");
+            if (id.isEmpty()) return null;
+            items.add(new Placement(FormerIds.now(id), Presentation.of(Json.str(item, "as", ""))));
         }
         List<String> seen = new ArrayList<>();
-        if (m.get("seen") instanceof List) for (Object s : (List<?>) m.get("seen")) if (s instanceof String) seen.add(FormerIds.now((String) s));
-        return upgrade(new QuickLayout(((Long) v).intValue(), d, items, seen));
+        for (String s : Json.strings(m, "seen")) seen.add(FormerIds.now(s));
+        return upgrade(new QuickLayout((int) v, d, items, seen));
+    }
+
+    /** The object that a setting of the menu holds; null when there is none or it cannot be read. */
+    static Map<?, ?> object(String json) {
+        try {
+            Object o = json == null || json.trim().isEmpty() ? null : Json.parse(json);
+            return o instanceof Map ? (Map<?, ?>) o : null;
+        } catch (Json.BadJson e) {
+            return null;
+        }
     }
 
     /** An older stored version brought up to {@link QuickLayout#VERSION}, one step at a time (version 1 is the first). */
@@ -55,27 +57,9 @@ public final class QuickLayoutJson {
     }
 
     public static String write(QuickLayout l) {
-        StringBuilder b = new StringBuilder("{\"v\": ").append(QuickLayout.VERSION).append(", \"density\": ");
-        str(b, l.density.token).append(", \"items\": [");
-        for (int i = 0; i < l.items.size(); i++) {
-            Placement p = l.items.get(i);
-            b.append(i == 0 ? "" : ", ").append("{\"id\": ");
-            str(b, p.id).append(", \"as\": ");
-            str(b, p.as == null ? "" : p.as.token).append('}');
-        }
-        b.append("], \"seen\": [");
-        for (int i = 0; i < l.seen.size(); i++) str(b.append(i == 0 ? "" : ", "), l.seen.get(i));
-        return b.append("]}").toString();
-    }
-
-    private static StringBuilder str(StringBuilder b, String s) {
-        b.append('"');
-        for (char c : s.toCharArray()) {
-            if (c == '"' || c == '\\') b.append('\\').append(c);
-            else if (c < 0x20) b.append(String.format("\\u%04x", (int) c));
-            else b.append(c);
-        }
-        return b.append('"');
+        List<Object> items = new ArrayList<>();
+        for (Placement p : l.items) items.add(new Json.Obj().put("id", p.id).put("as", p.as == null ? "" : p.as.token));
+        return new Json.Obj().put("v", QuickLayout.VERSION).put("density", l.density.token).put("items", items).put("seen", l.seen).toString();
     }
 
     /**

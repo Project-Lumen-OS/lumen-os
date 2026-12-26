@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.geometry;
 
-import org.lumen.menu.MenuJson;
+import org.lumen.json.Json;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -235,16 +235,15 @@ public final class LensMemory {
 
     /** An id as a JSON number or a string of digits, else -1. */
     static int idOf(Object o) {
-        if (o instanceof Number) return ((Number) o).intValue();
-        if (!(o instanceof String) || !((String) o).matches("-?[0-9]{1,9}")) return -1;
-        return Integer.parseInt((String) o);
+        String n = o instanceof Json.Num ? ((Json.Num) o).text : o instanceof String ? (String) o : "";
+        return n.matches("-?[0-9]{1,9}") ? Integer.parseInt(n) : -1;
     }
 
     private static Object parse(String text) {
         if (text == null || text.trim().isEmpty()) return null;
         try {
-            return MenuJson.parse(text);
-        } catch (RuntimeException e) {
+            return Json.parse(text);
+        } catch (Json.BadJson e) {
             return null;
         }
     }

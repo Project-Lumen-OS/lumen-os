@@ -18,7 +18,7 @@ public final class MenuSignalText implements MenuWords {
 
     @Override public String option(Context c, String feature, String token) {
         if (FeatureId.PICTURE_MODE.id.equals(feature) && CustomModes.value(token) != null) {
-            CustomMode m = CustomPictures.load(c).of(token);
+            CustomMode m = CustomPictures.loaded(c).of(token);
             return m == null ? null : m.name;
         }
         return text(c, MenuLabels.option(feature, token));

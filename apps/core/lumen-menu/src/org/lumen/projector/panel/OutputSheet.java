@@ -57,6 +57,11 @@ final class OutputSheet extends FrameLayout {
             this.nav = nav;
             this.action = action;
         }
+
+        /** Everything that is seen of it. */
+        @Override public String toString() {
+            return key + "|" + icon + "|" + title + "|" + line + "|" + value + "|" + radio + selected + playing + offline + nav;
+        }
     }
 
     /** The card on top: icon, name, line (null name: no card). */
@@ -69,6 +74,8 @@ final class OutputSheet extends FrameLayout {
             this.name = name;
             this.line = line;
         }
+
+        @Override public String toString() { return icon + "|" + name + "|" + line; }
     }
 
     private static final int W = 680, MARGIN_Y = Theme.Space.MENU_EDGE_OUT;

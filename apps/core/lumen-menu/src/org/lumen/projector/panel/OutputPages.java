@@ -5,6 +5,7 @@ import android.content.Context;
 import android.util.Log;
 
 import org.lumen.audio.BtA2dp;
+import org.lumen.audio.OutputDevice;
 import org.lumen.audio.OutputScan;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuProfile;
@@ -14,6 +15,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ui.Page;
 import org.lumen.ui.LumenTheme;
+import org.lumen.ui.Newest;
 import org.lumen.ui.Palette;
 
 import java.util.ArrayList;
@@ -21,13 +23,17 @@ import java.util.HashSet;
 import java.util.List;
 import java.util.Locale;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.function.Consumer;
 
 /**
  * The sound output page and its audio format page for every projector: the rows come
  * from SoundOutputs over the device's read (sound.output value and options, sound.format) and lumen-audio OutputScan
  * (real names, paired Bluetooth devices, where media plays now); a choice goes through the menu's usual path
  * (MenuController.change: refusals, questions, the device adapter's set), Connect is a normal Bluetooth connect of the
- * paired device (BtA2dp.connect). Main thread.
+ * paired device (BtA2dp.connect). Main thread. The scan asks Bluetooth and HDMI-CEC, which answer in their own time, so it runs beside: the
+ * page shows at once what the menu knows, and the names and marks when they are there.
  */
 final class OutputPages {
     private static final String TAG = MenuController.TAG;
@@ -35,6 +41,7 @@ final class OutputPages {
     private static final long[] CONNECT_REREAD_MS = {2_000, 5_000, 9_000};
     private static final long CONNECT_GIVE_UP_MS = 12_000;
     private static final String FORMAT_KEY = "format", OFFLINE_KEY = "bt@";
+    private static final ExecutorService READER = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-sound-outputs"));
 
     interface Host {
         void choose(FeatureId f, String token);
@@ -51,20 +58,38 @@ final class OutputPages {
     private final MenuProfile profile;
     private final CharSequence crumb;
     private final Host host;
+    /** Reads the outputs and brings them to the main thread. */
+    private final Consumer<Consumer<OutputDevice.Scan>> scanner;
+    private final Newest scans = new Newest();
     private final Set<String> connecting = new HashSet<>();
     private SheetPage outPage, formatPage;
+    /** The values of the last read and the outputs of the last scan since the page is open; null: not there yet. */
+    private MenuState now;
+    private OutputDevice.Scan found;
+    /** What the sheet shows, so that a read which says the same draws nothing. */
+    private String drawn;
 
     OutputPages(Context app, MenuProfile profile, CharSequence crumb, Host host) {
+        this(app, profile, crumb, host, then -> READER.execute(() -> {
+            OutputDevice.Scan s = OutputScan.read(app);
+            Ui.main().post(() -> then.accept(s));
+        }));
+    }
+
+    OutputPages(Context app, MenuProfile profile, CharSequence crumb, Host host, Consumer<Consumer<OutputDevice.Scan>> scanner) {
         this.app = app;
         this.profile = profile;
         this.crumb = crumb;
         this.host = host;
+        this.scanner = scanner;
     }
 
     /** The row's OK on the Sound page: the output page, built in the theme on screen now. */
     void open(MenuState st) {
         OutputSheet v = sheet(crumb, app.getText(R.string.lumen_m_sound_output));
         outPage = new SheetPage(app.getText(R.string.lumen_m_sound_output), v);
+        found = null;
+        drawn = null;
         showOutputs(st);
         host.push(outPage);
         host.refresh();
@@ -78,9 +103,19 @@ final class OutputPages {
 
     // ------------------------------------------------------------------ the output page
     private void showOutputs(MenuState st) {
+        now = st;
+        draw();
+        scanner.accept(scans.only(s -> {
+            found = s;
+            draw();
+        }));
+    }
+
+    private void draw() {
+        MenuState st = now;
         SoundOutputs o = SoundOutputs.of(profile.options(FeatureId.SOUND_OUTPUT),
                 st == null ? null : st.options(FeatureId.SOUND_OUTPUT), st == null ? null : st.get(FeatureId.SOUND_OUTPUT),
-                OutputScan.read(app), profile.jackSensed(), st == null ? null : st.get(FeatureId.SOUND_FORMAT));
+                found, profile.jackSensed(), st == null ? null : st.get(FeatureId.SOUND_FORMAT));
         List<OutputSheet.Item> items = new ArrayList<>();
         String focus = null;
         for (SoundOutputs.Row r : o.rows) {
@@ -95,7 +130,11 @@ final class OutputPages {
             items.add(new OutputSheet.Item(FORMAT_KEY, R.drawable.lumen_ic_sound_format, app.getText(R.string.lumen_m_sound_format),
                     null, host.label(FeatureId.SOUND_FORMAT, f), false, false, false, false, true, this::openFormats));
         }
-        outPage.sheet.show(now(o), items, sep, focus);
+        OutputSheet.Now card = card(o);
+        String all = card + " " + items + " " + sep;
+        if (all.equals(drawn)) return;
+        drawn = all;
+        outPage.sheet.show(card, items, sep, focus);
     }
 
     private OutputSheet.Item item(SoundOutputs.Row r) {
@@ -113,10 +152,10 @@ final class OutputPages {
                 () -> host.choose(FeatureId.SOUND_OUTPUT, r.token));
     }
 
-    private OutputSheet.Now now(SoundOutputs o) {
+    private OutputSheet.Now card(SoundOutputs o) {
         if (o.now == null) return null;
         CharSequence fmt = o.nowFormat == null ? null : host.label(FeatureId.SOUND_FORMAT, o.nowFormat);
-        CharSequence picked = app.getText(o.nowAuto ? R.string.lumen_m_out_auto_picked : R.string.lumen_m_out_hand_picked);
+        CharSequence picked = o.nowAuto == null ? null : app.getText(o.nowAuto ? R.string.lumen_m_out_auto_picked : R.string.lumen_m_out_hand_picked);
         CharSequence title = title(o.now);
         CharSequence via = via(o.now.via);
         return new OutputSheet.Now(icon(o.now.kind), title,
@@ -194,7 +233,7 @@ final class OutputPages {
     private void openFormats() {
         OutputSheet v = sheet(app.getText(R.string.lumen_m_sound_output), app.getText(R.string.lumen_m_sound_format));
         formatPage = new SheetPage(app.getText(R.string.lumen_m_sound_format), v);
-        showFormats(null);
+        showFormats(now);
         host.push(formatPage);
         host.refresh();
     }

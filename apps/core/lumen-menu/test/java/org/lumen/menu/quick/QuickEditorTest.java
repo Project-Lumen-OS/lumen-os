@@ -35,14 +35,16 @@ final class QuickEditorTest {
         assertWithMessage("json: round trip").that(back != null && back.sameMenu(l) && back.seen.equals(l.seen) && back.version == 1).isTrue();
         assertWithMessage("json: an id with a quote survives")
                 .that(QuickLayoutJson.parse(QuickLayoutJson.write(new QuickLayout(1, Density.TILES, Collections.singletonList(new Placement("a\"b\\c", Presentation.WIDE)), Collections.emptyList()))).items.get(0).id).isEqualTo("a\"b\\c");
+        assertWithMessage("json: as the versions before wrote it").that(QuickLayoutJson.parse(
+                "{\"v\": 1, \"density\": \"list\", \"items\": [{\"id\": \"eye\", \"as\": \"wide\"}], \"seen\": [\"lamp\"]}").items.get(0).id).isEqualTo("eye");
         String w = QuickLayoutJson.write(l);
         for (String bad : new String[]{null, "", "  ", "not json", "[]", "{}", w.substring(0, w.length() / 2),
-                w.replace("\"v\": 1", "\"v\": 2"), w.replace("\"v\": 1", "\"v\": 0"), w.replace("\"v\": 1", "\"v\": \"1\""),
-                w.replace("\"density\": \"list\"", "\"density\": \"grid\""), w.replace("\"items\": [", "\"items\": [7, "),
-                w.replace("{\"id\": \"network\"", "{\"id\": \"\""), "{\"v\": 1, \"density\": \"tiles\"}"}) {
+                w.replace("\"v\":1", "\"v\":2"), w.replace("\"v\":1", "\"v\":0"), w.replace("\"v\":1", "\"v\":\"1\""),
+                w.replace("\"density\":\"list\"", "\"density\":\"grid\""), w.replace("\"items\":[", "\"items\":[7,"),
+                w.replace("{\"id\":\"network\"", "{\"id\":\"\""), "{\"v\":1, \"density\": \"tiles\"}"}) {
             assertWithMessage("json: unreadable gives the default, never overwritten (" + bad + ")").that(QuickLayoutJson.parse(bad)).isNull();
         }
-        QuickLayout odd = QuickLayoutJson.parse(w.replace("\"as\": \"round\"}", "\"as\": \"hexagon\"}"));
+        QuickLayout odd = QuickLayoutJson.parse(w.replace("\"as\":\"round\"}", "\"as\":\"hexagon\"}"));
         assertWithMessage("json: an unknown look reads as none").that(odd != null && odd.items.get(0).as == null).isTrue();
         QuickLayout fixed = QuickLayoutJson.reconcile(odd, cat, d);
         assertWithMessage("json: an unknown look becomes the item's preferred one")

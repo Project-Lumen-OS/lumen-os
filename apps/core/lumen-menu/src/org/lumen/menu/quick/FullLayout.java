@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.menu.quick;
 
+import org.lumen.json.Json;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FormerIds;
-import org.lumen.menu.MenuJson;
 
 import java.util.ArrayList;
 import java.util.Collections;
@@ -116,17 +116,9 @@ public final class FullLayout {
      * (never written over).
      */
     public static FullLayout parse(String json) {
-        if (json == null || json.trim().isEmpty()) return null;
-        Object o;
-        try {
-            o = MenuJson.parse(json);
-        } catch (RuntimeException e) {
-            return null;
-        }
-        if (!(o instanceof Map)) return null;
-        Map<?, ?> m = (Map<?, ?>) o;
-        Object v = m.get("v");
-        if (!(v instanceof Long) || (Long) v < 1 || (Long) v > VERSION) return null;
+        Map<?, ?> m = QuickLayoutJson.object(json);
+        long v = Json.num(m, "v", 0);
+        if (v < 1 || v > VERSION) return null;
         Map<String, List<String>> order = new LinkedHashMap<>();
         if (m.get("order") instanceof Map) {
             for (Map.Entry<?, ?> e : ((Map<?, ?>) m.get("order")).entrySet()) {
@@ -153,34 +145,6 @@ public final class FullLayout {
     }
 
     public String write() {
-        StringBuilder b = new StringBuilder("{\"v\": ").append(VERSION).append(", \"order\": {");
-        boolean first = true;
-        for (Map.Entry<String, List<String>> e : order.entrySet()) {
-            if (!first) b.append(", ");
-            first = false;
-            str(b, e.getKey()).append(": ");
-            list(b, e.getValue());
-        }
-        b.append("}, \"hidden\": ");
-        list(b, new ArrayList<>(hidden));
-        return b.append('}').toString();
-    }
-
-    private static void list(StringBuilder b, List<String> l) {
-        b.append('[');
-        for (int i = 0; i < l.size(); i++) {
-            if (i > 0) b.append(", ");
-            str(b, l.get(i));
-        }
-        b.append(']');
-    }
-
-    private static StringBuilder str(StringBuilder b, String s) {
-        b.append('"');
-        for (char c : s.toCharArray()) {
-            if (c == '"' || c == '\\') b.append('\\');
-            if (c >= 0x20) b.append(c);
-        }
-        return b.append('"');
+        return new Json.Obj().put("v", VERSION).put("order", order).put("hidden", new ArrayList<>(hidden)).toString();
     }
 }
