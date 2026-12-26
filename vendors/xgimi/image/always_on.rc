@@ -1,8 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Z9X v6.1 / Lumen OS 1.0 always-on settings (install as /system/etc/init/lumen_always_on.rc).
-# Replaces v6's z9x_features.rc: there is no kill switch any more.
-# Nothing here reads or writes persist.lumen.featblock / strike / lastfeat / lastboot; values that a
-# v6 boot left in /data/property are ignored by everything in v6.1.
+# Settings that hold from the start of every image with 64 bit (image path /system/etc/init/lumen_always_on.rc).
 #
 # Only init builtins (setprop, write), no exec, no wait: nothing here can delay early-boot.
 #
@@ -14,32 +11,17 @@
 #  - ro.audio.flinger_standbytime_ms=30000: keeps the audio output out of standby for 30 s so the
 #    first UI click is not lost. Never 3600000: AudioFlinger holds its wakelock until standby,
 #    which blocks kernel suspend and therefore the vendor's lamp-off.
-#  - sys.lumen.feat=1: kept only for compatibility. The v6.1 Projector app no longer reads it
-#    (HalController.featureEnabled() is always true); the boot logger prints it.
+#  - sys.lumen.feat=1: MuteFixer of the projector app ends a mute of the system sounds that nobody asked for only
+#    where it is set; the boot logger prints it.
 # Behind these lines the image has those of bt_volume.rc, the volume of Bluetooth headphones.
 on early-boot
     setprop bluetooth.core.gap.le.privacy.enabled false
     setprop ro.audio.flinger_standbytime_ms 30000
     setprop sys.lumen.feat 1
 
-# ---- v6.5: the v6.4 AFBC workaround is removed (vendor.mtk.disable.layer.afbc /
-# vendor.mtk.enable.framebuffer.afbc are back to the vendor defaults). The block noise after a quick
-# wake came back with linear scan-out too, so GOP AFBC was not the cause.
-# v6.5 avoids the display power cycle on a short sleep instead (lamp-only standby in org.lumen.projector).
+# STR (suspend to RAM), its kill switch persist.lumen.allow_str and the wake sources are in lumen_power.rc.
 
-# ---- Lumen OS 1.0: STR (suspend to RAM) is allowed again (verified on the device 2026-10-06: a short
-# POWER press = lamp off, then Android goToSleep and a real STR; wake by keypad / IR / BT remote,
-# no boot animation, the same app resumes). The v6.5 'never STR' wakelock that was written here at
-# post-fs is gone: persist.lumen.allow_str is unset on a fresh /data, and unset means "allowed".
-# Every self-reboot seen on 2026-10-06 had one cause: a USB host (the adb of a computer) on the USB device
-# port keeps a UDC clock on, PM51 logs 'can not power down because clk is enable' and resets the chip
-# 20 s later (boot_reason 0xF1). org.lumen.projector therefore stays in the lamp-only standby (no STR)
-# while a USB host is connected; the PM51 wake sources are set at boot by lumen_power*.rc.
-# The kill switch persist.lumen.allow_str (0 = kernel wakelock z9x_no_str held, never STR; 1 / unset =
-# STR allowed) lives in lumen_power.rc (the one place of the power init), next to the
-# PM51 wake sources.
-
-# ---- v6.4-fix BUG 2: /vendor/bin/smart_ak_server cannot link (libseg.so needs cv::split and 12 other
+# ---- /vendor/bin/smart_ak_server of the G0082 cannot link (libseg.so needs cv::split and 12 other
 # OpenCV 3.4.18 symbols that nothing exports). This is an XGIMI vendor bug; stock v6.15.58 loops too.
 # The service is not oneshot, so init respawns it every 5 s. After more than 4 crashes it sets
 # sys.init.updatable_crashing=1, which runs flags_health_check (a blocking exec that resets

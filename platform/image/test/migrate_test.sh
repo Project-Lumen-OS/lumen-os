@@ -1,6 +1,6 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Host test of the saved state move of the round 2 rename (platform/image/lumen_migrate.sh, lumen_migrate.rc, the
+# Host test of the move of the saved state to its names of today (platform/image/lumen_migrate.sh, lumen_migrate.rc, the
 # table platform/image/lumen_legacy_names.tsv). POSIX sh, any host:
 #   sh platform/image/test/migrate_test.sh
 # Each case: a fake root (LUMEN_ROOT: data/, metadata/) and stub getprop / setprop / log on PATH over a props file,

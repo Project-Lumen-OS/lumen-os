@@ -7,11 +7,10 @@
 #                         all failed to reach sys.boot_completed -> reboot,fastboot
 #   lumen_rescue.sh ok      background at sys.boot_completed=1: the start completed, counter back to 0
 #
-# Since 2026-10-08: a projector whose system fails to complete boot 3 times in a row
-# restarts into fastbootd (the same 'reboot,fastboot' as 'adb reboot fastboot'), where the installer's
-# 'rescue' command writes the system again without wiping data. Before, a Z9X in a boot loop (lamp off,
-# no adb, no fastboot, e.g. the vendor PWM watchdog loop) could only be saved with the USB-stick stock
-# restore. XGIMI's fastbootd leaves by itself after about 2 minutes and the projector starts normally
+# A projector whose system fails to complete boot 3 times in a row
+# restarts into fastbootd (the same 'reboot,fastboot' as 'adb reboot fastboot'), where a computer can write the
+# system again without wiping data. Without it a projector in a boot loop (lamp off, no adb, no fastboot, e.g. the
+# loop of the PWM watchdog of the vendor) could only be saved with the USB stick of the stock. XGIMI's fastbootd leaves by itself after about 2 minutes and the projector starts normally
 # again; a system that still fails comes back to fastbootd after 3 more failed starts.
 #
 # 'on init' is the first trigger after first-stage init mounted /metadata (fstab.mt9952:
@@ -38,7 +37,7 @@
 
 R=${Z9X_ROOT:-}        # empty on the projector; tools/devices/test/lumen_ota_test.sh points it at a temp dir
 D=$R/metadata/lumen_rescue
-# The state folder of an image before the round 2 rename (platform/image/lumen_legacy_names.tsv): this script reads it
+# The state folder of an image before the files were named by their function (platform/image/lumen_legacy_names.tsv): this script reads it
 # at 'on init', before lumen_migrate.sh (post-fs-data), so it moves it itself, once.
 [ -d "$R/metadata/z9x_rescue" ] && [ ! -e "$D" ] && mv "$R/metadata/z9x_rescue" "$D"   # lumen-compat(3.0)
 RESCUE_AFTER=3         # failed starts in a row

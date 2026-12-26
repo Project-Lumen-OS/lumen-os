@@ -72,9 +72,9 @@
 # Kill switch: ro.lumen.ota.gate=0 -> behave exactly like stock (update_verifier runs on every boot).
 # NEVER writes any partition: only slot metadata through the boot HAL and its own files under
 # /metadata/lumen_ota (plus the package parse cache below, in /data/system). Two exceptions. The way back to stock of
-# 'escape' writes the recovery wipe request into misc bytes 0..2047 (the BCB, the block Android's factory reset writes;
-# decided 2026-11-10) and reads it back; its kill switch: ro.lumen.tostock=0. 'finish' writes the OTHER
-# half's copy of the partitions ro.lumen.ota.last_copy names, with the running half's own bytes (2026-12-02).
+# 'escape' writes the recovery wipe request into misc bytes 0..2047 (the BCB, the block Android's factory reset writes)
+# and reads it back; its kill switch: ro.lumen.tostock=0. 'finish' writes the OTHER
+# half's copy of the partitions ro.lumen.ota.last_copy names, with the running half's own bytes.
 
 R=${LUMEN_OTA_ROOT:-}  # empty on the projector; tools/devices/test/lumen_ota_test.sh points it at a temp dir
 D=$R/metadata/lumen_ota
@@ -457,10 +457,10 @@ health_ok() {  # prints the failed check, returns 1 on failure (services from ot
   return 0
 }
 
-# ---- first start (the DSU install safety review, F4)
+# ---- first start
 # An installed Lumen OS that was written from a DSU try keeps the stock system in the other slot until the first
 # update. When the first start of this slot (not marked successful) never completes, lumen_escape.sh runs 'escape',
-# which goes back there. Users have no way back from inside Lumen OS (2026-11-13): the XGIMI recovery USB stick brings
+# which goes back there. Users have no way back from inside Lumen OS: the XGIMI recovery USB stick brings
 # the stock system back.
 # A stock fallback: vbmeta<other> has AVB flags 0 (verification on: no Lumen OS system starts from that slot, so it
 # is the stock system the in-DSU installer kept; the computer installer disables verification in both slots), no
@@ -473,9 +473,9 @@ health_ok() {  # prints the failed check, returns 1 on failure (services from ot
 #   2. set-active-boot-slot <stock>, read back (set_active);
 #   3. reboot,recovery (init keeps a BCB whose command is set).
 MISC=$R/dev/block/by-name/misc
-# 1.0.10-beta6 (2026-11-10): the in-DSU installer also gives the stock slot's vbmeta flags 3 after the switch,
+# Since 1.0.10-beta6 the in-DSU installer also gives the stock slot's vbmeta flags 3 after the switch,
 # so the first update (it goes to that slot and never writes vbmeta) boots; stock starts with it (device test of both
-# slots with flags 3, 2026-10-29). Such a stock slot is known by the installer's record in the MANIFEST of this
+# slots with flags 3). Such a stock slot is known by the installer's record in the MANIFEST of this
 # slot's lumen_blobs partition: stock_slot=<that slot>, stock_system=<first sector of its system in super>:<sha256 of
 # the 4096 bytes there> and stock_table=<byte offset of its primary LP metadata in super>:<sha256 of the first 80
 # bytes>. The running slot's own LP table names only its own partitions (system<other> is not mapped here), so both
@@ -667,7 +667,7 @@ fi
 # ---- finish: the last copy. update_engine copies every partition of ro.product.ab_ota_partitions and checks each copy
 # against the checksum it read of the running half when the install began. The vendor keeps xgimiconfig mounted
 # read-write and writes it on an input or picture change, so a switch during the multi-minute install failed it with
-# code 20 (a tester's X50, 2026-12-01). An image that names it in ro.lumen.ota.last_copy keeps it out of that list; the
+# code 20 (seen on an X50). An image that names it in ro.lumen.ota.last_copy keeps it out of that list; the
 # updater installs without the slot switch (SWITCH_SLOT_ON_REBOOT=0), then asks for this copy while its full-screen
 # notice holds the remote's input and picture keys (seconds), and lets update_engine switch only after 'ok'.
 # Per partition, at most twice: sync (the vendor's pending writes reach the partition), flush the block caches,

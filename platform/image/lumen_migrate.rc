@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS: the saved state of an image before the round 2 rename moves to its names by function, once per build
+# Lumen OS: the saved state that an older image had under another name moves to the name of today, once per build
 # (image path /system/etc/init/lumen_migrate.rc; script /system/etc/lumen/lumen_migrate.sh 0755, table
 # /system/etc/lumen/legacy_names.tsv from platform/image/lumen_legacy_names.tsv). Every image places all three
 # (image-plan/layer/parts/every_image.tsv).

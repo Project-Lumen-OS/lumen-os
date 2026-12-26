@@ -13,7 +13,7 @@
 #     one-shot, so the next start is the stock system. fastbootd would leave the projector in the stock recovery with the
 #     request kept in misc.
 #   an installed Lumen OS: lumen_ota.sh escape. The first start of an install next to the stock system goes back to that
-#     system on wiped data (the DSU install safety review, F4). Without a proven way back, the last step of the model
+#     system on wiped data. Without a proven way back, the last step of the model
 #     (last= of /system/etc/lumen/ota_gate.conf).
 # Quiet while the gate can still take an update back in this start: sys.lumen.ota is pending or rollback and
 # /metadata/lumen_ota/no_rollback does not name this slot. The gate acts first (a rollback after 4 system_server

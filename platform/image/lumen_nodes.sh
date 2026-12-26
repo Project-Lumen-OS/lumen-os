@@ -3,7 +3,7 @@
 # Lumen root node helper (platform/image; install as /system/etc/lumen/lumen_nodes.sh 0755, started by
 # /system/etc/init/lumen_nodes.rc; host test platform/image/test/nodes_test.sh, mutants nodes_mutate.sh).
 #
-# Since 2026-12-13: after the next beta new features ship as a Lumen Core update plus Store modules, so the image keeps
+# New features ship as an update of Lumen Core and as modules of the Store, so the image keeps
 # GENERIC root verbs a future Core can use without a new image (the kernel module loader lumen_kmod is the other one):
 #   write PATH VALUE   one value into a kernel node (sysfs /sys/..., sysctl /proc/sys/...)
 #   prop NAME VALUE    one property of the Lumen namespaces (persist.lumen.*, sys.lumen.*, vendor.lumen.*)
@@ -18,8 +18,8 @@
 #      may touch is signed with Core;
 #   3. the image's fence, which no Core update can widen: nodes only under /sys/ and /proc/sys/ (also after symlinks),
 #      never a block, storage, bus (i2c, spi), firmware, debug, power-state, driver-binding or panic node, never a node
-#      whose path names the DLP controller, factory or calibration data, OTP or eFuses (owner: the DLP controller is never
-#      written); properties never the watchdog's own (persist.lumen.core.*, sys.lumen.core.*); values printable, short.
+#      whose path names the DLP controller, factory or calibration data, OTP or eFuses; the DLP controller is never
+#      written. The properties never the watchdog's own (persist.lumen.core.*, sys.lumen.core.*); values printable, short.
 # Journal /data/lumen/nodes.log (last 200 lines). Labels: u:r:su:s0 like every Lumen root helper of these userdebug
 # images; the images run permissive.
 R=${LUMEN_NODES_ROOT:-}

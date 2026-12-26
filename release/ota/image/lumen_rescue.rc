@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS boot rescue (image path /system/etc/init/lumen_rescue.rc; script /system/etc/lumen/lumen_rescue.sh
-# 0755). Since 2026-10-08: 3 starts in a row without sys.boot_completed -> the next start
+# 0755). 3 starts in a row without sys.boot_completed -> the next start
 # reboots into fastbootd (reboot,fastboot) for 'lumen-install rescue'. An unverified OTA slot is left to
 # lumen_ota.sh's rollback first. See lumen_rescue.sh.
 #

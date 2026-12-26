@@ -31,7 +31,7 @@ dalvik.vm.background-dex2oat-threads=1
 dalvik.vm.background-dex2oat-cpu-set=3
 # vendor debug logging below INFO (gmpf_main about 50 lines/s on t10): the one list of every XGIMI image,
 # vendors/xgimi/image/vendor_log_prop.txt, appended after this file by props.tsv. MCU_BUS, IOT_CTRL and FACTORY_ENV
-# stay at their default: they are the only vendor traces of the power state that test B19 needs.
+# stay at their default: they are the only vendor traces of the power state.
 
 # Lumen OS 1.0.6: this base carries lineage/patches/input (PhoneWindowManager hands the volume keys to the
 # focused window while sys.lumen.volkeys_until is in the future). The zoom and shift screen then uses stock's keys
