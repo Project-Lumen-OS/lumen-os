@@ -46,11 +46,11 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
         addAll(licences.wrong(name, bytes).map { "licence: $it" })
     }
 
-    /** What is wrong with a commit or a tag as git keeps it: whose it is, and what its message says. The identity itself is not repeated. */
-    fun wrongCommit(raw: ByteArray): List<String> {
+    /** What is wrong with a commit or a tag as git keeps it: whose it is, and what its message says. The identity itself is not repeated. [known] are those that the other side has already. */
+    fun wrongCommit(raw: ByteArray, known: Set<String> = emptySet()): List<String> {
         val all = raw.decodeToString()
         val people = all.substringBefore("\n\n").lines().map { it.substringBefore(' ') to it.substringAfter(' ').replace(Regex(" \\d+ [+-]\\d{4}$"), "") }.filter { it.first in setOf("author", "committer", "tagger") }
-        return people.filter { (_, who) -> !Regex("[^<>]*<[^<>@\\s]+@users\\.noreply\\.github\\.com>").matches(who) && who !in text.identities }.map { "its ${it.first} is neither an address of GitHub that nobody reads nor one of !commit-identity" } +
+        return people.filter { (_, who) -> !Regex("[^<>]*<[^<>@\\s]+@users\\.noreply\\.github\\.com>").matches(who) && who !in text.identities && who !in known }.map { "its ${it.first} is neither an address of GitHub that nobody reads (x@users.noreply.github.com) nor one that has a commit there already: git config user.email, then git commit --amend --reset-author" } +
             text.personal(all.substringAfter("\n\n", "").toByteArray()).map { "its message: $it" }
     }
 
@@ -58,15 +58,22 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
     fun checkout(): List<String> = Git(root).run("ls-files", "-z", "--cached", "--others", "--exclude-standard").decodeToString().split('\u0000').filter { it.isNotEmpty() && Files.isRegularFile(root.resolve(it)) && !Files.isSymbolicLink(root.resolve(it)) }.distinct().sorted()
         .also { names -> need(names.isNotEmpty()) { "$root has no files" } }.parallelStream().flatMap { name -> wrong(name, Files.readAllBytes(root.resolve(name))).map { "$name: $it" }.stream() }.toList() + licences.missing()
 
-    /** What [refs] would bring, the lines that git gives a hook before a push: `<local ref> <local commit> <remote ref> <remote commit>`. */
-    fun push(refs: List<String>): List<String> {
+    /**
+     * What [refs] would bring, the lines that git gives a hook before a push: `<local ref> <local commit> <remote ref> <remote commit>`. [to] is the name of the remote. Whoever has a commit there has shown
+     * his address already and can go on with it: a maintainer on any computer, and the commits of others that somebody brings into his fork.
+     */
+    fun push(refs: List<String>, to: String = ""): List<String> {
         val git = Git(root)
         val none = "0".repeat(40)
         /** The name of a file, nothing for a commit or a tag. */
         val names = linkedMapOf<String, String>()
+        val known = HashSet<String>()
+        fun people(vararg there: String) { known += git.run("log", "--format=%an <%ae>%n%cn <%ce>", *there).decodeToString().lines() }
+        if (to.isNotEmpty() && git.run("for-each-ref", "--count=1", "refs/remotes/$to").isNotEmpty()) people("--remotes=$to")
         for ((_, ours, _, theirs) in refs.filter { it.isNotBlank() }.map { line -> line.trim().split(' ').also { need(it.size == 4) { "no line of a push: $line" } } }) {
             if (ours == none) continue
             names[ours] = "" // a tag with a message is an object of its own, which rev-list does not name
+            if (theirs != none) people(theirs)
             val range = if (theirs == none) listOf(ours, "--not", "--remotes") else listOf(ours, "--not", theirs)
             for (line in git.run("rev-list", "--objects", *range.toTypedArray()).decodeToString().lines().filter { it.isNotEmpty() }) names.putIfAbsent(line.substringBefore(' '), line.substringAfter(' ', ""))
         }
@@ -77,7 +84,7 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
             git.objects(names.keys) { id, kind, bytes ->
                 when (kind) {
                     "blob" -> addAll(wrong(names.getValue(id), bytes, then).map { "${names[id]} (${id.take(12)}): $it" })
-                    "commit", "tag" -> addAll(wrongCommit(bytes).map { "$kind ${id.take(12)}: $it" })
+                    "commit", "tag" -> addAll(wrongCommit(bytes, known).map { "$kind ${id.take(12)}: $it" })
                 }
             }
         }
@@ -159,12 +166,12 @@ internal class Git(private val root: Path) {
     }
 }
 
-/** The tasks about the sources: `checkout` asks every file, `push` the lines of a hook, and `notices` writes the files about the licences. */
+/** The tasks about the sources: `checkout` asks every file, `push` the name of the remote and the lines of a hook, and `notices` writes the files about the licences. */
 class SourceSteps : BiFunction<File, List<String>, List<String>> {
     override fun apply(root: File, words: List<String>): List<String> = try {
         when (words.first()) {
             "checkout" -> PublicSource(root.toPath()).checkout()
-            "push" -> PublicSource(root.toPath()).run { push(words.drop(1).flatMap { it.lines() }) + checkout() }
+            "push" -> PublicSource(root.toPath()).run { push(words.drop(2).flatMap { it.lines() }, words[1]) + checkout() }
             "notices" -> emptyList<String>().also { Licences(root.toPath()).write() }
             else -> throw Refused("there is no step ${words.first()}")
         }.map { "BLOCKED $it" }

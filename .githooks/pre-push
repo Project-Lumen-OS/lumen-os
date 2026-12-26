@@ -1,10 +1,10 @@
 #!/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# Lumen OS pre-push guard (install: git config core.hooksPath .githooks). It needs a JDK 21, like every build.
-# git passes "<local ref> <local sha> <remote ref> <remote sha>" lines on stdin. Every file that the push would bring is asked, also one that a
+# Lumen OS pre-push guard (install: git config core.hooksPath .githooks). It needs a JDK 21, like every build, and nothing else of this computer: docs/ENVIRONMENT.md.
+# git passes the name of the remote and "<local ref> <local sha> <remote ref> <remote sha>" lines on stdin. Every file that the push would bring is asked, also one that a
 # later commit takes away again, and every commit: whose it is and what its message says. Then the files of the checkout once more.
 # The rules are in release/src/main/kotlin/org/lumen/release/source/PublicSource.kt.
 root=$(git rev-parse --show-toplevel) || exit 1
 refs=$(cat)
 unset $(git rev-parse --local-env-vars)
-cd "$root" && exec ./gradlew --quiet :release:prePush -Ppush="$refs"
+cd "$root" && exec ./gradlew --quiet :release:prePush -PpushTo="$1" -Ppush="$refs"
