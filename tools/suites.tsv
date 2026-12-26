@@ -79,9 +79,9 @@ release-catalogue	test	-	@models,@release	tools/release/test/catalogue_test.py
 release-changes	test	-	changes,changes/*.md	tools/release/test/changes_test.py
 release-channel-guard	test	-	-	tools/release/test/channel_guard_test.py
 release-delta	test	-	@models,@release	tools/release/test/delta_test.py
-release-finished	test	-	@models,@release,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,tools/sign/testcerts	release/ota/test/check_finished_test.py
+release-finished	test	-	@models,@release,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,platform/image,tools/sign/testcerts	release/ota/test/check_finished_test.py
 release-gapps	test	-	installer/lib/play6,tools/lumen/nogms_remove.txt	release/ota/test/gapps.sh
-release-image-policy	test	-	@release,devices,image-plan/layer/plans,image-plan/policy,image-plan/policy/README.md,tools/sign/testcerts,vendors	release/ota/test/image_policy_test.py
+release-image-policy	test	-	@release,devices,image-plan/layer/plans,image-plan/policy,image-plan/policy/README.md,platform/image,tools/sign/testcerts,vendors	release/ota/test/image_policy_test.py
 release-installer-play6	simulation	-	installer	release/ota/test/installer_play6.sh
 release-installer-play6-gapps	simulation	-	devices/g0058,installer	release/ota/test/installer_play6_gapps.sh
 release-installer-ps1-play6	simulation	program:pwsh	installer	release/ota/test/installer_ps1_play6.sh
