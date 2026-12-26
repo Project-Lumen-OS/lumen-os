@@ -1,207 +1,72 @@
-# LumenProjector (org.lumen.x50.projector)
+# The MT9681 adapter
 
-The projector app of every model with the MT9681 chip: X50, TITAN, RS30, MIRA. This folder is the whole of what only this family has: the AIDL
-clients with their codes and stock call sequences, the rows and pages of the menu, the screens, the tables of the models, the texts and the manifest.
-It is one Java package. The recipe is `vendors/xgimi/platforms/mt9681/app/LumenProjector.layers`.
+What the projector app has alone on XGIMI's projectors with the MT9681 chip: the X50, TITAN, RS30, MIRA and AURA lines and the Dangbei S9 Ultra Max. Everything
+else in this app comes from [apps/LumenProjector](../../../../apps/LumenProjector/README.md) and the shared modules of `apps/core`. The recipe is
+`vendors/xgimi/platforms/mt9681/app/LumenProjector.layers`.
 
-What every projector app does comes from `apps/LumenProjector`: the process, its boot and the keys of the remote (`App`, `BootReceiver`, `KeyReceiver`,
-`home.PanelRequestReceiver`, `source.SourceRequestReceiver`, `voice.AssistantHost`), the recent apps on the long press of Home, the memory, the choice of the
-home screen, Google's Cast receiver (`sys.AndroidBoot`). What this family puts into them is `Mt9681Modules` (the parts in their start order),
-`Mt9681Keys` and `Mt9681Menu`. `KeyReceiver` and `SourceReceiver` of this package are empty: older images name them. Nothing opens over LumenEyeGuard's
-cover (`EyeCover`). `test/run.sh` has the host checks.
+The package on the projector is called `org.lumen.x50.projector`, because the X50 was the first of them. Older images, the Store and stored settings know it by
+that name, so it stays. In the code it stands only in the folder `src/org/lumen/x50/projector`, with the three classes that others start by their name: the
+receivers `KeyReceiver` and `SourceReceiver` of older images, and `LauncherActivity`, the tile that launchers keep.
 
-**What only some models have is a part of its own** (`Mt9681Part`): colour uniformity, RS-232, the dynamic black page, the light level
-at F5.5 and F7, Boost, high altitude, lens memory, pan and tilt, zoom, corners, rotation. The files of a part, its vendor calls, texts and
-manifest entries are one feature of the recipe (`../mt9681-aidl.features`), so an app without the part
-has nothing of it. A family names its parts twice, side by side: `<family>/app/LumenProjector.parts` for the recipe and
-`<family>/app/parts/.../Parts.java` for the code (`PartsTest` compares them). Shared code asks `Mt9681Parts` and never a part by its name.
-A menu that shows the row of a part that the app does not have, or the other way round, is refused when the app is put together
-([README-apps.md](../../../../image-plan/README-apps.md)). A new part: its class `XPart`, its client `XGmpf extends Gmpf` for calls of its own,
-`manifest/<part>.xml`, a line in the table, and its name in the families that have it.
+## Where to find what
 
-The projector app of Lumen OS on the XGIMI X50 Ultra (G0111), with the stock focus and keystone functions, plus the
-remote pairing of t10 (package `org.lumen.x50.remote`, merged from the former X50Remote app; `RemoteBridge` is its
-API). X50 image only (`ro.lumen.device=g0111`, model G0111). Design as apps/LumenProjector and vendors/xgimi/apps/eyeguard: one HAL
-transport (`Gmpf`), an allow list by interface + method name with the X50 codes, host tests that refuse anything not
-listed, a mutation check.
+All of it is in `src/org/lumen/projector`, with the folders that the other adapters have too.
 
-**t12 (supersedes the table below where they differ; host-tested, not yet seen working live):** the X50 framework is
-re-signed with the g0111 keys, so this app runs as `android.uid.system` (platform). Added to the menu, each by stock
-method name (`devices/g0111/research/allowed_lumenprojector.tsv`, 43 rows on 7 interfaces): eye-protection switch and
-mode as stock newsettings does it (61 then `persist.sys.humandetect.enable`, mode 126, re-read 62 / 127; LumenEyeGuard still blanks until
-62 + hd_server2 confirm), projection mode (2 / 3 + MotionDetection 8, SystemManager 140), four-corner keystone
-(15 / 16 / 64, `Mt9681Corners`), picture brightness / contrast / saturation /
-sharpness (GmTvManager 5-12), sound effect (GmAudioManager 6 / 7), sleep timer (`SleepTimer`: the stock power-key press at expiry,
-only while the projector is on; standby by any path cancels a pending timer), the
-Setup bridge provider (`SetupBridgeProvider`), a launcher entry, the gear toggling the menu, values re-read on reopen,
-the auto-keystone result checked, 17 locales. Lumen Home's SHOW_PANEL / SHOW_SOURCE / standby-state contract is served
-here on the X50 (`PanelRequestReceiver`, `SourceReceiver`, `StandbyStateProvider`). t20 adds the stock zoom and lens shift
-screen, the light source level and the whole keystone reset (decision 2026-11-10). Still not ported: Dolby / DTS UI, the performance / IMAX / HDR Vivid / Dolby picture modes. `KeyReceiver` takes every projector key (voice, focus, manual
-focus, focus left / right, keystone, lens, Ambient, app keys, sound mode, remote low battery). t14: the manual focus
-key opens the stock-like manual focus `FocusPanel` (never the menu); all focus motor calls go through
-`Focuser` (one thread; the core's `HeldMotor` sends the stock key sequence, with a 700 ms watchdog and a stop retry). The
-lens shift (`LensHold`) and the head of the RS30 (`PanTiltMove`) are the same `HeldMotor`; its stop and every closing call
-of a geometry page are written down first (`GeometryOwed`), so the next process sends what a dead one left. The corners, the
-rotation and the manual focus are the cards of every projector (core `panel/CornerPanel`, `RotatePanel`, `FocusCard`) in the
-window of the menu, which is an activity here; their vendor side is `Mt9681Corners`, `Mt9681RotateIo` and `Focuser`. So are zoom and
-lens shift (`ZoomPart`, `Mt9681Zoom`) and the screen shift of the RS30 (`PanTiltPart`, `PanTiltShift`): one core `panel/ZoomPanel`. All of
-them have the motors (core `GeometryOwner`) until their closing calls went out, and none opens while an auto keystone or a lens
-move without a page has them.
+| folder | what |
+| --- | --- |
+| (top) | `Family` answers the core. `Mt9681Modules` starts the parts of the app in their order, `Mt9681Keys` and `Mt9681Menu` are its keys and its menu. `Mt9681Part` is an optional part, `Mt9681Parts` asks those that this app has |
+| `model` | which projector this is and what its stock has: `Unit`, `ModelMenu` and `StockLight` (the tables of the model), `ModelRows` (its rows of the menu), `FirmwareRows`, `RealCinema` |
+| `hal` | the way to the vendor: `Gmpf` with the guards, a client for each subject (`GeometryGmpf`, `PictureGmpf`, `HdmiGmpf`, ...), `Clients` with all of them, the allow list `GmpfCall`, the thread "lumen-hal", the events |
+| `panel` | the menu: `Mt9681Features` puts it together, each `Mt9681...Rows` reads and writes the rows of one page, `Mt9681Rules` has what is refused or asked first, `MenuTokens` the words of the rows and their numbers at the vendor, `MenuHost` the window |
+| `picture`, `display`, `video` | picture modes, light level, iris, colours, the values that Lumen holds against the vendor's resets; 3D; the cards of the video formats and IMAX |
+| `geometry` | focus, keystone, placement, and what an open page owes the vendor (`GeometryOwed`) |
+| `game`, `audio`, `source`, `cec` | the game mode, the sound and the path of its output, the HDMI input on screen, HDMI-CEC |
+| `eye`, `power` | the card over the cover of the eye protection, the sleep and the light that goes off |
+| `modules` | what Lumen Core and the modules of the Store get here: the light, the vendor's dynamic black, the frames of the picture, Dolby Vision black, multichannel sound |
+| `parts/<part>` | what only some models have, a folder for each: its row, its calls, its screen |
 
-**t14 (host-tested, not yet seen working live):** two stock pieces of the keystone page.
-- Corner reset key: stock newsettings `KeyStoneWind.onKey` resets the four corners on `KEYCODE_MENU` released
-  (`support_laser_device` false = X50) with `setCorrectKeystoneReset` = `setIChipReset` (38(0), 84, 85(0, 0) if 6; the
-  same calls as the Reset keystone row, nothing else). The X50 remote (`persist.xgimi.rc.version` B970C, `isNewRc`) has
-  no menu key; stock shows the gear-with-menu icon and "hold to restore the default picture" there, and the remote's
-  MENU is scancode 127 of `Vendor_000d_Product_3840.kl` (IR and keypad: 139). The shared layouts map every stock MENU
-  scancode to `TV_MEDIA_CONTEXT_MENU` (the gear hold), a
-  global key of `KeyReceiver` that runs the long gear press: the game menu while game mode runs on HDMI (stock xhplayer:
-  MENU = game menu), the corner reset while the corner card is in front, Android settings anywhere else. The gear held
-  as SETTINGS (>= 800 ms) does the same (one hold fires once). The focused corner stays.
-- Level angles: two read-only rows after Reset keystone (stock settings tree of the X50, `Product_dianapro`, node
-  `angle_monitor` = `AngleMonitorDialog`): horizontal angle (roll) and vertical angle (pitch, 俯仰角度) from
-  MotionDetectionManager 25 `getMotionAttitude`, a value above 180 shown minus 360, one decimal, re-read every 500 ms
-  while the menu is in front. With approved the stock dialog's own calls run while the two rows are on screen
-  (`Sequences.AngleWatch`): `getAccTriggerAK` (7) and, when on, `temporarySwitchTrigger(2, false)` (15, the move AK
-  paused), `setMotionACalEnable(true)` (24) at once and every 5 s; when the rows leave the screen or the menu closes
-  `setMotionACalEnable(false)` and `temporarySwitchTrigger(2, true)` if it was paused (vendor false = "Not available").
+A class called `Mt9681...` answers something that every projector app has, so it has brothers such as `GmpfZoom` and `Play6Zoom`. The others are only here.
 
-**t15 (fixes from the t14 live test, the design notes; host-tested, not yet seen live).**
-- Corner keystone from the menu: BACK (its UP, stock `KeyStoneWind.onKey` -> `hideKstWind`) reopens the menu on the
-  keystone page; stock's KeyStoneWind is a window over the still open menu. From elsewhere BACK returns to what was below.
-- `TvFocus.button` lets the focused 1.04 scale draw past the parent's padding (parent and grandparent: no clip to
-  padding / children, scroll containers keep theirs); same code in LumenDsuInstall.
+## How a row reaches the vendor
 
-**t14 picture page (host-tested, not yet seen working live; the design notes).** Rows in the X50 stock
-order (settings tree `res raw/settings_tree_product_dianapro`: `image_mode_4_state`, then `image_mode_setting`):
-- Picture mode: the modes the X50 stock lists for SDR / HDR / HDR10 pictures (Home, apps, HDMI), with the tree's own
-  ids: AI 10 (the factory default), sport 9, soft 24, Filmmaker 27, ISF day 38, ISF night 39, colour accuracy 29,
-  office 25. A pick = stock `PictureRepository.setImageMode`: 34(0) read, nothing sent if
-  equal, `GmTvManager.setPictureMode(0, id)` (33), then 34 read back until it reports the new mode (up to 8 reads 150 ms
-  apart: t14 live showed the old mode once right after a change, "29 twice"). Performance (stock overheating warning +
-  brightness boost), IMAX, HDR Vivid and the Dolby modes are not offered.
-- Dynamic black enhancement (stock 动态黑位增强, DLBE): `setDynamicBlackType(1 | 0)` (DisplayManager 172), 174 read back
-  (on only for 1). The vendor keeps it per input source and picture mode and restores it itself on a mode change
-  (t14 live: 10 -> 9 read m_bEnable:0; libxgimi "check and %s dynamicblack state"); stock newsettings only re-reads 174
-  after a mode change (PictureRepository.refreshBlackEnhance), never stores or re-sends the user's choice, and neither
-  does this menu. Greyed with nothing sent in the PC 6 / office 25 / HDR Vivid 26 picture modes, where the vendor refuses
-  it. No level (173): the X50 `dynamicBlack.ini` forces level 1.
-- Dynamic contrast: `setTvDynamicContrastEnable(0, z)` (GmTvManager 113), 114 read back.
-- No contrast enhancement row (t15): the X50 settings tree has no such node, so the stock X50 menu never shows it (t14
-  showed it because the unit's 167 read 0); 166 / 167 are out of the allow list (70 rows).
-After a mode change the picture page is read again. Every vendor call result is logged at INFO (tag `X50Proj`,
-paced by `HalLog`: a change at once, the same text at most once a minute).
+```
+panel/Mt9681PictureRows  ->  picture/PicturePageSequences  ->  picture/PicturePageHal  ->  hal/PictureGmpf  ->  hal/Gmpf  ->  org.lumen.hal.AidlTransport
+the row and its words        the stock's order of calls        one method, one call        values checked       guards         the only place that sends
+```
 
-**x50-hdmi (host-tested, not yet seen working live):** HDMI and sound as on the HB, with the X50 stock values
-(the design notes: stock vs X50 table and evidence; allow list rows marked `x50-hdmi`, 61 rows
-in all). Background modules started by `Mt9681Modules`: `AudioPath` (the vendor sound path report of the stock
-libxgimiaudiopolicy.so: GmAudioManager 2 setAudioOutput(100 / P), read 3 + `vender.xgimi.audio.ready`, the HAL
-switch_start / switch_end around ARC, Bluetooth sink and level), the sound output and its format (`apps/core/lumen-audio`, `SoundOutput`), `HdmiVolume` (`spk_volume` follows the music volume on the confirmed speaker, never on ARC),
-`Mt9681InputWindow` (GmTvManager 3 switchInputSource(1..3 / 0) follows the HDMI port org.lumen.tvinput shows, as stock xhplayer
-TV.switchInputSource), `EarcLink` (TV 79 eARC link -> the plain HDMI ARC output, as stock XRMService seteARCStatus). Menu rows: Sound output, Audio format (with a soundbar), eARC (TV 65 / 66), and the HDMI section:
-HDMI version 1.4 / 2.0 (TV 39 / 40, values 1 / 2), colour range (TV 63 / 64), game mode Off / On / Auto (DISPLAY 147 /
-146 / 76, read 77 + 148), Auto game mode On ALLM signal / On game console (TV 129 / 130, shown only while the
-game mode reads Auto, as stock; a step sends the other value), HDMI input options (org.lumen.tvinput settings: source at
-power-on, HDMI-CEC, auto switch). The HDMI-only rows act only while TV 4 reads HDMI 1..3; otherwise they say so.
-Plain-Java rules `HdmiRules`, `HdmiSequences`, `HdmiHal`; tests Mt9681HdmiRowsTest, Mt9681InputTest, Mt9681EarcTest. `KeyReceiver` takes every projector key (voice, focus, focus
-steps, keystone, lens, Ambient, app keys, sound mode, remote low battery).
+- **A sequence is what the stock does**, call by call, and its comment names the place in the stock. Interfaces and sequences are plain Java, so tests run without a projector.
+- **Only what is in `GmpfCall` can go out.** The list is one for all clients. `./gradlew :image-plan:appRules` compares it with the reviewed list of the models
+  (`research/allowed_lumenprojector.tsv`) and with the code table of every firmware, and `dexRules` asks the finished package again. The codes are in `HalCodes`, made from
+  `devices/g0111/hal/codes.tsv` by `vendors/xgimi/tools/hal/gen_codes.py`.
+- **Fail closed.** An interface with an unknown hash gets nothing, a call that this firmware does not have is not sent, and neither is one whose row the stock of the model
+  does not have. No motor, corner or placement moves on a model until its table says that somebody has read these calls in its own stock (`ModelMenu.MOVES`, the row `proven`).
+- **After every write the vendor is asked again.** The menu shows what it answers.
+- Calls never go out on the main thread. The menu, "lumen-hal", the focus and the cards of the geometry have a thread each, and on each one call follows the other.
 
-Gear key: the remote's gear (BT scan code 66, IR 192) is `KEYCODE_SETTINGS` in the Lumen key layouts
-(the design notes 2). the X50 family's framework RRO (`LumenPowerOverlay`) routes it as a global key to `KeyReceiver`, which
-opens the shared quick menu (apps/core/lumen-menu) in a translucent activity, never an overlay window: the black cover of
-LumenEyeGuard comes on top of it whenever detection is not armed.
+Never sent: 56 generateLogoByTrapezoid (the vendor draws its boot logo by itself), the numbers for XGIMI's statistics, and the factory channel for brightness.
 
-## Over the eye protection
+## What a model has
 
-`EyeCover` is the one rule about LumenEyeGuard's windows (`org.lumen.x50.eyeguard`, the cover and the window for somebody near
-the lens). While one of them is in front, the gear key (short or held) opens the eye card and no other key, tile, request, page
-or layer of this app opens anything: Source, voice, the app keys and the screensaver would hide the cover, and light would come
-out until LumenEyeGuard puts it back. When the app in front cannot be read, nothing opens at all, the card included (fail
-closed). The windows of this app are looked through, so the card itself or a page that is just starting never counts as the app
-in front. The power key goes on as always.
+Data, never code. `hal/stock_rows.tsv` and `hal/picture_modes.tsv` of the model or its line are assets of the app. `ModelMenu` describes the keys. A row of the menu needs
+three things: the menu of the model shows it, the tables name it, and the part behind it is in the app. `StockTablesTest` and the task `isolation` hold them together.
 
-`EyeCard` (in `EyeCardActivity`, translucent: the cover stays started under it) is the way out of a cover: the switch, and on the
-X50 and TITAN models the modes. It reads 62 (and 127), asks the question of the menu row (`Mt9681Features.question`) and sends
-the calls of that row (`Mt9681EyeRows`) after the answer. Stock newsettings `MoreRepository.setHumanDetectOnOff(false)` sends off
-(61 + `persist.sys.humandetect.enable`) before its dialog, "close" sends off again after 300 ms, "cancel" / Back / any other
-dismiss turn it back on. Same end states here, but nothing is sent before the answer (one call instead of off then on again, no
-gap while the dialog is up). After "Turn off" the picture stays on, as stock (LumenEyeGuard covers nothing while 62 reads off).
-The card also opens on MIRA and AURA, whose menu has no row of the eye protection.
+**A part** is a feature of the recipe (`../mt9681-aidl.features`): the folder `parts/<part>`, its texts and its entries in the manifest (`manifest/<part>.xml`). An app
+without the part has nothing of it. A family names its parts twice, in `app/LumenProjector.parts` for the recipe and in the class `Parts` beside it for the code, and
+`PartsTest` compares the two. A new one is a folder with its class `...Part`, a client that extends the one whose calls it needs, a line in the table, and its name in the families
+that have it ([README-apps.md](../../../../image-plan/README-apps.md)).
 
-At boot `EyeSwitch` reads 62 and makes this system's `persist.sys.humandetect.enable` follow it (it lives in each
-system's /data and goes stale).
+## Eye protection
 
-## Stock vs LumenProjector
-
-Stock X50 v1.2.64 menu = SystemUI `XGimiSettingAction` -> newsettings `SettingService`. The calls are those
-of the stock apps, the codes are found by method name in
-`devices/g0111/research/aidl_codes.tsv` (call sites: the design notes).
-
-| stock feature | LumenProjector | stock X50 call sequence (X50 code) |
-|---|---|---|
-| Auto focus now | yes | SystemUI FocusUIV2.autoFocus: ProjectorFocusManager sendFocusStatus(44) (8). The settings page uses autoFocus(46) (3, BANNED): not used |
-| Manual focus (overlay) | yes, `FocusPanel` (t14) | SystemUI FocusAdjust: opening sends manualFocus(17) (2); LEFT key DOWN manualFocus(1) nearer, RIGHT DOWN manualFocus(0) farther, the key UP manualFocus(2): the lens moves while the key is held, a short press is a short step. Opened by the remote's manual focus key (the focus key held, FOCUS_MAN_NEW: FocusUIV2 AF_AK type 7 -> message 14 -> showFocusAdjust), its focus left / right keys and the menu row (newsettings MANUAL_FOCUS -> type 1 -> showFocusAdjust). BACK (UP) or any other key closes it; stock also closes it 3 s after the last key (HIDE_MENU_DELAY_TIME), Lumen has no idle close on any family (2026-11-28). Up to t13 the row moved the lens 400 ms per press (the newsettings FocusViewModel MANUAL_FOCUS_LEFT / RIGHT pulse) and the key opened the menu: too coarse / wrong (t13 live) |
-| Auto keystone now | yes | newsettings KeyStoneManager.autoKeystone: autoKst() (27), nothing else. The vendor's AK runs its own auto focus inside it (stock too: same call; HB RESULTS_hb-t6 2.10 shows the vendor AF events inside the AK). The returned byte is shown as text: 1 (the vendor started it; X50 libxgimi AK3_Process::startAutoKeystone returns 1) = "Correcting the picture…" for 10 s, anything else = "Auto keystone did not start"; never the number |
-| Reset keystone | yes (t20) | the whole stock KeyStoneManager.resetKeyStone(false): setIChipReset = correctKeystoneReset(0) (38), getCurrentKeystoneMode (84), switchKeystoneMode(0, 0) (85) if 6, then setLowConfigureKeyStoneValue(50) = correctKeystone((byte) 50) (11), zoomControl(5, 10) (63, the lens home) and setTiltShiftMove(13, 0f) (88, the shift home); 11 and 88 unbanned for this app only (2026-11-10, `devices/g0111/research/unbanned_lumenprojector.tsv`) |
-| Auto focus at power on | no (t17) | not in the X50 settings tree (focus_tab has only smart_auto_focus): no row, 4 / 5 out of the allow list; Setup's switch is not offered |
-| Smart auto focus | yes | FocusRepository.setSmartAutoFocus: setPowerOnAFUseDistance (85) then setAngTriggerAF (MotionDetection 4); read 86 |
-| Auto focus when moved | inside smart AF (t17) | not a node of its own on the X50: setAngTriggerAF (MotionDetection 4) only right after 85 in smart AF; its getter 5 is out of the allow list |
-| Auto keystone at power on | yes | KeyStoneManager.setBootAk: savePowerOnAKFlag (GmFactory 45), read 46 (EXCEPTION rows of banned.tsv, as on the HB) |
-| Auto keystone when moved | yes | setAccTriggerAK (MotionDetection 6), read 7 |
-| Obstacle avoidance | yes | KeyStoneManager.setProjScreenAdp (33), read 34 |
-| Fit to screen frame | yes | KeyStoneManager.setProjCurtainAdp (35), read 36 |
-| Eye protection on/off + mode | yes (t12 rows, t14 dialog order) | newsettings MoreRepository.setHumandetect: 61 setHumanDetectOnOff then persist.sys.humandetect.enable; mode 126 setHumanDetectMode; read back 62 / 127. Off only after the confirm dialog's "turn off" (see above) |
-| Pair the remote | yes | no HAL: RemoteBridge (t10) |
-| Manual 4-corner keystone, multi-point | four-point yes (t12), multi-point no | DisplayManager 16 / 15 / 64 with the KstPoint parcel (t12) |
-| Corner reset (gear held = MENU) | yes (t14) | KeyStoneWind.onKey MENU up: setIChipReset (38(0), 84, 85(0, 0) if 6) |
-| Level angles (horizontal / vertical) | yes (t14) | AngleMonitorDialog: getMotionAttitude (MotionDetection 25), while on screen its setMotionACalEnable heartbeat (24) and move-AK pause temporarySwitchTrigger(2, z) (15) |
-| Zoom and lens shift | yes (t20) | the stock zoom_and_optical_shift screen (ZoomMoveWind / ZoomMoveView), on the zoom screen of every projector (core `panel/ZoomPanel`): `Mt9681Zoom` has the calls of ZoomStateView (93 / 94 session, 97 / 98 / 190 / 63 reads, 95 optical, 96 digital, 189 limit zone, 185 prepare, autoFocus(47) after an optical change), `LensHold` those of TiltShiftLensViewModel (88 move 1..4 while held, 5 + 105 at the UP, watchdog), and `LensFollow` reads 98 (where) and 97 (whether it moves) until the lens rests; a held gear is the stock MENU, the whole keystone reset. The steps of the network API are the same calls without the screen (core `geometry/ZoomSteps`). Not sent: generateLogoByTrapezoid(0) (56, REVIEW), the data reporter, vendor.mstar.osd.manualkeystone |
-| Light source level | yes (t20) | first row of the picture page under Projection Brightness, the iris under it (tree image > brightness_adjustment 1..10): 152 boost read, 7 read, 6 set 200 ms after the last key (stock jobDelay); the ambient light switch (59) and getter stay out |
-| Boost step of the light slider | yes (x50-picture-stock) | stock BrightnessCell, support_brightness_boost 2 (X50 and TITAN, not the RS30): two RIGHT presses at 10 = 151(1), 200 ms, 6(11); two LEFT presses on Boost = 151(0), 200 ms, 6(10); 152 read back; refused in 3D (three_d_not_image_mode) and, switching on, during an IMAX video (127, imax_enhanced_dont_support) |
-| Projection mode (Auto / desk / ceiling, rear) | yes (t12 desk / ceiling / rear, t18 Auto) | the X50 tree projection_settings radios Auto (autoVerticalTurn_v5), desk, ceiling as a list page, rear switch row. Auto = setAutoVerticalTurnV5(the flipped radio check): MotionDetection 8 (true / false), read 9; desk / ceiling = setProjectorPutModeV5(10 / 11): 3, 8(false), 2; ceiling from 0 / 2 asks first and then 140(false); rear = put mode only |
-| Picture mode (SDR list of the X50 tree) | yes (t14), list page (t15) | PictureRepository.setImageMode -> MtkVideo.setPictureMode = GmTvManager 33 (0, id), read 34 until it reports the new mode |
-| Dynamic black enhancement, dynamic contrast | yes (t14) | PictureViewModel: DisplayManager 172 / 174, GmTvManager 113 / 114; contrast enhancement (166 / 167) is not in the X50 tree: no row (t15) |
-| Dynamic black level tuning | yes (x50-picture-stock) | node image_mode_vibrant_correct under the dynamic black (dianapro, dianamax, dianahy trees, not athena35ultramax), VibrantCorrectDialog: a two-way slider -40..40, each step 193 setVibrantHDRXCoeff(step / 2000), 192 read back; the row is gone while 174 reads 0 |
-| Brightness level, turbo light, AI contrast, HDR mapping | no | brightness / turbo go through GmFactory setCommonCmd("Xlab", "ALA_*") (factory channel), the laser stays vendor-controlled; AI contrast / HDR args not traced |
-| Sound modes | yes (t17 list) | the X50 tree sound_effect: AI 3, music 2, movie 1, karaoke 4, sports 12, standard 20 (SoundHelper.setSoundMode -> GmAudioManager 6, read 7); the remote's speaker-mode key (64, stock Bluetooth speaker mode NewSounderMode) sends nothing |
-| Sleep timer | yes | the page of every projector (lumen-menu `SleepTimerPage` over core `power/SleepTimer`), the stock notices at 5 minutes and from 10 s, then the power key (`Mt9681SleepPath`) |
-| Power menu | yes | the menu of every projector (lumen-menu `PowerMenu`), opened by the remote's power key (core `power/PowerKey`) |
-| Input source | org.lumen.tvinput | Source key |
-| Android settings | link row | the gear opened it before t11 |
-
-Setup's Picture step: `SetupBridgeProvider` (t12) serves auto focus, auto keystone, the corners, the manual focus overlay and the move-AK switch; no power-on AF switch (t17: the stock X50 has none; Setup, shared with Z9X / HB and unchanged, hides a switch the bridge does not report).
-
-t17 (the design notes): sound modes = the X50 tree list in its order (3 labelled AI, the Z9X panel's
-translation), no power-on AF / AF-when-moved rows (allow list 67), the speaker-mode key 64 only says "not available",
-the focus key over the manual focus overlay only closes it (stock FocusAdjust), the Home picture tile opens on the
-picture mode row. The source picker of org.lumen.tvinput got the TvFocus look through an X50 layer of its own (gone
-since: every model has the one build of apps/tvinput).
-
-t18 (the design notes B5, approved): the placement row is a list page of the stock projection radios in
-the tree order Auto, desk, ceiling. Auto sends MotionDetection 8 setAutoReverse(true) (the only sender of true,
-`Sequences.autoTurn`); OK on an already checked Auto sends 8(false), as the stock ChoiceCell flips its check. While Auto
-is on the row says "Auto" (stock leaves desk and ceiling unchecked, no orientation is shown). Leaving Auto: the desk or
-ceiling radio = stock setProjectorPutModeV5 (8(false), then the put mode), the ceiling confirm by the put mode as before.
-The getter MotionDetection 9 getAutoReverse is read when the menu and the list open and after an Auto change (allow list
-68).
-
-t19: the HDMI section gets the stock game mode level as "Game speed" (Standard / Top
-speed) after the ALLM choice. Standard from top speed = DisplayManager 76 with the high frame rate half kept (2 -> 1,
-3 -> 0); top speed only after the stock confirm dialog, then 76 (1 -> 2, 0 -> 3) and the corner reset (38(0), 84,
-85(0, 0) if 6) as stock switchGameModeSpeed; nothing is sent when 77 already reads the chosen level. HDMI only (TV 4).
-The texts are the shared ones (strings_speed.xml). No new call (allow list 68).
+The detector and the black cover belong to LumenEyeGuard ([README](../../apps/eyeguard/README.md)). `EyeCover` is the one rule here: while its cover is in front, or nobody can say
+what is, no key, tile, request or page of this app opens anything, because light would come out over the cover. Only the gear key opens `EyeCard`, the switch with the question
+of the stock. Nothing is sent before the answer. For the same reason the windows of this app are activities and never overlays: the cover always lies above them.
 
 ## Tests
 
-`./gradlew :LumenProjector:check`. The X50*Test classes (apps/LumenProjector/test/robolectric) play an evening on every model: they
-choose rows in the real menu and look at what a vendor in the test (`FakeVendor`) gets through the real parcels, and in which order.
-EyeCoverTest, Mt9681KeysTest and EyeCardTest: what opens over the eye protection and what the card sends. The allow list
-against the code table of every firmware: `./gradlew :image-plan:appRules`, and `dexRules` on the classes of the built package.
+`./gradlew :mt9681-aidl:check`. The tests lie in the packages of what they ask about, and the head of `test/build.gradle.kts` lists them. Most of them play an evening: the real menu of
+every model over a vendor that writes down what it hears (`Mt9681Evening`, `FakeVendor`). `VendorGuardTest` calls everything with every number, on every model and firmware.
 
-Image: `/system/priv-app/LumenProjector/LumenProjector.apk` (g0111 platform key; from t12 the framework is on the same key,
-so the app is platform and android.uid.system; up to t11 it was a plain privileged app),
-`/system/product/etc/default-permissions/x50-projector.xml` (BLUETOOTH_SCAN + CONNECT).
+## Files for the image
 
-Unproven until live: the vendor answers this app for the seven interfaces (LumenEyeGuard proved it for
-Display / System / Power only; t12 runs it as system uid), the global gear key reaches the receiver (also during Setup), REAL_GET_TASKS is granted
-(else the menu never opens, by design), HidHost setConnectionPolicy(ALLOWED) also connects the remote.
+`image/`: the permission to pair the remote before anybody can answer a dialog, the copy of the unit's laser tables for the light at f/5.5 and f/7, and the SELinux rules of the
+frame capture.
