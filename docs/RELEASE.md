@@ -102,6 +102,7 @@ The steps of a release take the two programs from there, unless the variables `D
 ./gradlew releaseNext                                              # what is out becomes `last`, the next version waits for a decision
 ./gradlew releaseNext -Pdecision=owner-20270102 -Pmodels=g0111     # the owner has decided: the row and the file of the model allow this version. Without -Pmodels for all
 ./gradlew :image-plan:modelTables -PmodelTablesWrite=true && ./gradlew releaseCheck guardNotes
+./gradlew :image-plan:reviewedReport                               # the registry has other versions now: look at the report, then copy build/reviewed/Reviewed.kt as it says
 ```
 
 The change goes to `main` by a pull request, and then the button takes it. As long as a row says `open`, no beta of this model is built. A model gets its first row by hand, because that is a decision of its own.
