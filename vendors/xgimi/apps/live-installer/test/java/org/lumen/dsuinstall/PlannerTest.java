@@ -239,6 +239,12 @@ final class PlannerTest {
         assertThat(p.cleared).containsExactlyElementsIn(two).inOrder();
         assertThat(p.table.groups.stream().map(g -> g.name).toArray()).asList().containsExactly("default", "group_oem_a", "group_oem_b");
         assertThat(p.freeBytesBefore - p.freeBytesKept).isEqualTo(2 << 20);
+        assertThat(Lp.freeFor(run, stale(two))).isEqualTo(p.freeBytesBefore);
+        // what a refusal says is free: the old table of the slot counts, whatever is in it but the copies of an update, and the other tables do not
+        byte[] old = with(run, 1, cows(stock(), "default", at, "odm_b")), copies = with(run, 1, cows(stock(), "cow", at, "system_b-cow"));
+        assertThat(Lp.freeFor(old, stale(two))).isEqualTo(p.freeBytesBefore);
+        assertThat(Lp.freeFor(copies, stale(two))).isEqualTo(p.freeBytesBefore - (1 << 20));
+        assertThat(Lp.freeFor(with(run, 2, cows(stock(), "cow", at, two)), stale(two))).isEqualTo(p.freeBytesBefore - (2 << 20));
         // the same names in the spare table are not proven by anybody
         assertThat(Lp.planInactive(with(run, 2, cows(stock(), "cow", at, two)), stale(two)).placed.get("system_b").startSector).isEqualTo(at + 4096);
         // the old table: free when it is named and in the group of the copies, taken otherwise
@@ -248,6 +254,12 @@ final class PlannerTest {
             if ((Boolean) x[1]) sp.staleOld.add("system_b-cow");
             assertWithMessage(x[0] + " " + x[1]).that(Lp.planInactive(h, sp).placed.get("system_b").startSector).isEqualTo(x[2]);
         }
+        // an update that never started has them in the old table alone
+        Lp.Spec alone = hbSpec();
+        alone.staleOld.add("system_b-cow");
+        Lp.Plan q = Lp.planInactive(with(head, 1, cows(stock(), "cow", at, "system_b-cow")), alone);
+        assertThat(q.placed.get("system_b").startSector).isEqualTo(at);
+        assertThat(q.freeBytesBefore - q.freeBytesKept).isEqualTo(1 << 20);
     }
 
     /** a name that is no leftover is never taken for one, whoever says so */
@@ -284,6 +296,7 @@ final class PlannerTest {
         assertThat(p.ignoredOld).isEqualTo(old);
         assertThat(p.freeBytesKept).isLessThan(16L << 20);
         assertThat(p.freeBytesBefore).isGreaterThan(1800L << 20);
+        assertThat(Lp.freeFor(head, sp)).isEqualTo(p.freeBytesBefore);
         assertThat(p.table.find("vendor_b").extents.get(0).targetData).isEqualTo(run.find("vendor_a").extents.get(0).targetData);
         Updates.noCowIn(p.table);
         Updates.overlapsOnlyCow(head, p);
