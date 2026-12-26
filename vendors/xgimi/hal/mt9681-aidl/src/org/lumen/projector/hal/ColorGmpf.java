@@ -112,7 +112,7 @@ public final class ColorGmpf extends Gmpf implements ColorHal {
 
     @Override public int screenSet(int gain, int size) throws RemoteException {
         extraGuard(FeatureId.PICTURE_HDR, "screenSet");
-        if (!DolbyScreen.isGain(gain) || !ColorSequences.contains(ColorSequences.HDR_SIZES, size)) {
+        if (!DolbyScreen.isGain(gain) || !ColorSequences.SCREEN.isSize(size)) {
             throw new IllegalArgumentException("screen " + gain + " " + size);
         }
         int[] w = GmpfParcels.screenMeta(gain, size);

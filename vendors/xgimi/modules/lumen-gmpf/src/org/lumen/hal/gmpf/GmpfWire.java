@@ -127,6 +127,11 @@ public interface GmpfWire<K> {
         throw new UnsupportedOperationException(name(k) + ": no double write on this transport");
     }
 
+    /** One struct of ints, an int reply (SetScreenMetaData). */
+    default int structRetI32(K k, int[] fields) throws RemoteException {
+        throw new UnsupportedOperationException(name(k) + ": no struct write on this transport");
+    }
+
     /** One int argument, a returned parcelable of {@code n} int words (HB getHdmiHwConfig). */
     default int[] i32RetObject(K k, int a, int n) throws RemoteException {
         throw new UnsupportedOperationException(name(k) + ": no parcelable read on this transport");

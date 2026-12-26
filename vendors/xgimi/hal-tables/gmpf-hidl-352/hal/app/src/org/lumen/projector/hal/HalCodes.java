@@ -222,4 +222,6 @@ final class HalCodes {
     static final HidlCode GMPF2_SET_DYNAMIC_BLACK_LEVEL = new HidlCode(29, "setDynamicBlackLevel", "1..3");
     static final HidlCode GMPF2_GET_VIBRANT_HDRX_COEFF = new HidlCode(16, "getVibrantHDRXCoeff", "-");
     static final HidlCode GMPF2_SET_VIBRANT_HDRX_COEFF = new HidlCode(15, "setVibrantHDRXCoeff", "d:-0.02..0.02");
+    static final HidlCode GMPF2_GET_SCREEN_META_DATA = new HidlCode(280, "GetScreenMetaData", "-");
+    static final HidlCode GMPF2_SET_SCREEN_META_DATA = new HidlCode(279, "SetScreenMetaData", null);
 }

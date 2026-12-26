@@ -3,6 +3,7 @@ package org.lumen.projector.picture;
 
 import org.lumen.aipq.DolbyMode;
 import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.HdrScreen;
 
 /**
  * The colour and screen pages of the stock (newsettings v1.1.42 PictureViewModel): the white balance with 2 and with 11 points, the colour correction, the HDR and
@@ -10,7 +11,7 @@ import org.lumen.aipq.DolbyScreen;
  * order and the rules of the stock are in ColorSequences and, where other adapters need them too, in DolbyMode, DolbyScreen, AutoSwitch and StyleFilter. The layouts of the parcels are in GmpfParcels, and the client sends a call only where ModelMenu names its row. Every GmTvManager call that takes a
  * window gets 0, as from the stock.
  */
-public interface ColorHal extends DolbyScreen.Port, DolbyMode.Port {
+public interface ColorHal extends DolbyScreen.Port, HdrScreen.Port, DolbyMode.Port {
     /** The window argument of the GmTvManager calls here (stock eWindow 0). */
     int WINDOW = 0;
 
@@ -39,10 +40,10 @@ public interface ColorHal extends DolbyScreen.Port, DolbyMode.Port {
     int hdrType() throws Exception;
 
     /** GmTvManager 186 GetScreenMetaData: {gain, size} the HDR tone mapping assumes, null when not filled. */
-    int[] screen() throws Exception;
+    @Override int[] screen() throws Exception;
 
     /** GmTvManager 185 SetScreenMetaData(0, 0, gain, size, 0, 0, 54 zero bytes). */
-    int screenSet(int gain, int size) throws Exception;
+    @Override int screenSet(int gain, int size) throws Exception;
 
     /** GmTvManager 75 getDolbyVisionPicMode(). */
     @Override int dvMode() throws Exception;

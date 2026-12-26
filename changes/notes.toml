@@ -587,6 +587,14 @@ en = "The keystone page shows which key of the remote starts the autofocus."
 ru = "На странице трапеции показано, какая кнопка пульта запускает автофокус."
 
 [[note]]
+id = "hdr-screen-t10"
+day = "2026-12-26"
+for = "t10"
+from = "hdr-screen-t10-1226.md"
+en = "HDR: the size and the gain of your screen can be set, as in the XGIMI system."
+ru = "HDR: можно задать размер и коэффициент усиления экрана, как в системе XGIMI."
+
+[[note]]
 id = "dangbei-hdmi-offer"
 day = "2026-12-26"
 for = "dangbei"

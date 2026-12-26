@@ -65,6 +65,6 @@ public final class Mt9681PictureValues implements PictureValues {
 
     /** Only while the page of the HDR screen is there (78). */
     @Override public void screenAgain() throws Exception {
-        if (rows.contains(FeatureId.PICTURE_HDR_SCREEN_SIZE) && ColorSequences.hdrPageShown(color.hdrType())) ColorSequences.screenAgain(color);
+        if (rows.contains(FeatureId.PICTURE_HDR_SCREEN_SIZE) && ColorSequences.hdrPageShown(color.hdrType())) ColorSequences.SCREEN.again(color);
     }
 }

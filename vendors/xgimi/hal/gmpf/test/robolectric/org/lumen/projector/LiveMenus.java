@@ -14,7 +14,7 @@ import org.robolectric.util.ReflectionHelpers;
 
 /** {@link LiveMenu} of every model of a gmpf family. */
 public abstract class LiveMenus extends MenuSession {
-    private static final int HDR10 = 1, DOLBY = 2, HLG = 4, VIVID = 6, VIVID_MODE = 26;
+    private static final int HDR10 = 1, DOLBY = 2, HLG = 4, VIVID = 6, VIVID_MODE = 26, IMAX_MODE = 2;
 
     private final Model model;
     private LiveMenu menu;
@@ -74,6 +74,10 @@ public abstract class LiveMenus extends MenuSession {
         check.in(() -> world.evening(() -> {
             answer(Get.HDR, HDR10);
             answer(Get.GAMMA, 3);
+        }));
+        check.in(() -> world.evening(() -> {
+            answer(Get.HDR, HDR10);
+            world.pictureMode(IMAX_MODE);
         }));
         check.in(() -> world.evening(() -> answer(Get.HDR, HLG)));
         check.in(() -> world.evening(() -> {

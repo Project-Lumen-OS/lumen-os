@@ -15,7 +15,8 @@ import org.lumen.models.Json
  *     calls  TABLE                    the table of the calls, that of the Z9X
  *     stock  SERVICE  TABLE  PROXY    a code table of this firmware. With several for one service a method has the same number in all of them
  *     java   APP  PATH                the class HalCodes
- *     own    SERVICE  NAME  METHOD  ARGS  KIND  OP  EVIDENCE  VALUES    a call that only this model has. OP is its GmpfOp in the map
+ *     own    SERVICE  NAME  METHOD  ARGS  KIND  OP  EVIDENCE  VALUES    a call that only this model has. OP is its GmpfOp in the map.
+ *                                     VALUES is the word client for a struct, which the typed method of the client checks alone
  *     map    SOURCE  COPY             the class OpCodes (GmpfOp to the constant), without the methods that are not there
  *     menu   LAYER  PARENT            the layer of the menu above PARENT. A row that needs a method which is not there (needs.tsv) is off in it
  *
@@ -31,7 +32,7 @@ internal class OtherFirmware(private val tree: Tree, private val spec: String) {
     private val sender = reference.classes.singleOrNull()?.app ?: throw Refused("$from: one class is needed to follow it")
     private val app = one("java")[0]
     private val stock = said("stock").map { (service, file, proxy) -> StockLine(service, file, proxy) }
-    private val own = said("own").map { (service, name, method, args, kind, _, why, values) -> Call(service, name, "", method, args, kind, listOf(app), why, values) }
+    private val own = said("own").map { (service, name, method, args, kind, _, why, values) -> Call(service, name, "", method, args, kind, listOf(app), why, values.takeUnless { it == CLIENT }) }
     /** The GmpfOp of each own call. */
     private val ops = said("own").map { it[5] to it[1] }
 
@@ -121,6 +122,7 @@ internal class OtherFirmware(private val tree: Tree, private val spec: String) {
 
     private companion object {
         const val NEEDS = "vendors/xgimi/hal-tables/gmpf-hidl/needs.tsv"
+        const val CLIENT = "client"
         val SIZES = mapOf("calls" to 2, "stock" to 4, "java" to 3, "own" to 9, "map" to 3, "menu" to 3)
         val put = Regex("( *\\.put\\(\\w+, HalCodes\\.)(\\w+)\\)(;?)")
         val stockRow = Regex("(\\w+)\t(\\d+)\t_hidl_(\\w+)\\((.*)\\)")

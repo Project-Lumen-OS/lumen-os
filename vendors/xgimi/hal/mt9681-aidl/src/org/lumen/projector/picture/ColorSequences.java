@@ -3,6 +3,7 @@ package org.lumen.projector.picture;
 
 import org.lumen.aipq.AutoSwitch;
 import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.HdrScreen;
 import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.FeatureId;
 
@@ -35,9 +36,6 @@ public final class ColorSequences {
     /** ResetPictureToDefault(0, 0, class) of the three pages: 2-point 0x70000, 11-point 0x60000, colour correction 0xD0000. */
     public static final int RESET_WB2 = 0x70000, RESET_WB11 = 0x60000, RESET_CC = 0xD0000;
 
-    /** HDR screen sizes in inches (picture_hdr_curtain_size), and the only ones in IMAX Enhanced (imax_supported_screen_sizes). */
-    public static final int[] HDR_SIZES = {80, 90, 100, 110, 120, 130, 140, 150, 160, 170, 180, 190, 200, 250, 300};
-    static final int[] IMAX_SIZES = {80, 120, 150};
     public static boolean inRange(int v) { return v >= MIN && v <= MAX; }
 
     /** The value for a slider, null outside 0..100 (the row then shows none). */
@@ -99,55 +97,11 @@ public final class ColorSequences {
 
     // ------------------------------------------------------------------ HDR screen (picture_hdr_enhancement)
 
-    /**
-     * Stock PictureFactory: the HDR enhancement page shows while HDR content plays and it is not Dolby Vision (HLG
-     * too: feature capacity_hdr_screen has bit 8 on every family model).
-     */
-    public static boolean hdrPageShown(int hdrType) {
-        return hdrType > ProPictureSequences.HDR_SDR && hdrType != DolbyScreen.HDR_DOLBY;
-    }
+    /** The page and its two values; in IMAX Enhanced the stock of this line offers three sizes (imax_supported_screen_sizes). */
+    public static final HdrScreen SCREEN = new HdrScreen(80, 120, 150);
 
-    /** The sizes offered: in IMAX Enhanced only its own three. */
-    public static int[] hdrSizes(int pictureMode) {
-        return pictureMode == ProPictureSequences.MODE_IMAX ? IMAX_SIZES : HDR_SIZES;
-    }
-
-    /** Stock mutex picture_hdr_curtain_gain + isIMAXImageMode: no gain in IMAX Enhanced. */
-    public static boolean hdrGainAllowed(int pictureMode) {
-        return pictureMode != ProPictureSequences.MODE_IMAX;
-    }
-
-    /** Stock size step: 186 for the gain, 185 with that gain and the new size, then 186. -1 when nothing was sent. */
-    public static int screenSizeSet(ColorHal h, int size) throws Exception {
-        if (!contains(HDR_SIZES, size)) throw new IllegalArgumentException("screen size " + size);
-        int[] now = h.screen();
-        if (now == null || !DolbyScreen.isGain(now[0])) return -1;
-        h.screenSet(now[0], size);
-        int[] back = h.screen();
-        return back == null ? -1 : back[1];
-    }
-
-    /** Stock gain step: 186 for the size, 185 with the new gain and that size, then 186. -1 when nothing was sent. */
-    public static int screenGainSet(ColorHal h, int gain) throws Exception {
-        if (!DolbyScreen.isGain(gain)) throw new IllegalArgumentException("screen gain " + gain);
-        int[] now = h.screen();
-        if (now == null || !contains(HDR_SIZES, now[1])) return -1;
-        h.screenSet(gain, now[1]);
-        int[] back = h.screen();
-        return back == null ? -1 : back[0];
-    }
-
-    /**
-     * After a picture reset with the HDR screen page on screen: 186, then 185 with the gain and size it read (the
-     * vendor's reset re-applies the screen metadata per HDR type and leaves HDR10 with none, its log says
-     * "Cleared HDR panel nits for type 1", while 186 still reads the user's values). False when nothing was sent.
-     */
-    public static boolean screenAgain(ColorHal h) throws Exception {
-        int[] now = h.screen();
-        if (now == null || !DolbyScreen.isGain(now[0]) || !contains(HDR_SIZES, now[1])) return false;
-        h.screenSet(now[0], now[1]);
-        return true;
-    }
+    /** HLG too: capacity_hdr_screen has bit 8 on every model of this line. */
+    public static boolean hdrPageShown(int hdrType) { return HdrScreen.shown(hdrType, true); }
 
     // ------------------------------------------------------------------ Dolby Vision screen (picture_dolby_curtain)
 

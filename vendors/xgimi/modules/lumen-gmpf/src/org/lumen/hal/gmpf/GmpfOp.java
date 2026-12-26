@@ -91,6 +91,7 @@ public enum GmpfOp {
     GET_RAINBOW_REDUCTION_STATUS("getRainbowReductionStatus"),
     GET_CUSTOM_IMAGE_MODE_MAPPING("GetCustomImageModeMapping"),
     GET_SATURATION("getSaturation"),
+    GET_SCREEN_META_DATA("GetScreenMetaData"),
     GET_SCREEN_ON_OFF("getScreenOnOff"),
     GET_SCREEN_ROTATION_INFO("getScreenRotationInfo"),
     GET_SHARPNESS("getSharpness"),
@@ -198,6 +199,7 @@ public enum GmpfOp {
     /** setPictureMode of a user picture mode id: its own key, so only a model with user modes maps it. */
     SET_CUSTOM_PICTURE_MODE("setPictureMode"),
     SET_SATURATION("setSaturation"),
+    SET_SCREEN_META_DATA("SetScreenMetaData"),
     SET_SCREEN_ON_OFF("setScreenOnOff"),
     SET_SCREEN_ON_OFF_WITH_ACTION("setScreenOnOffWithAction"),
     SET_SCREEN_ROTATION("setScreenRotation"),

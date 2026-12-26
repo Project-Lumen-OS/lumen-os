@@ -459,4 +459,69 @@ public final class HidlPictureTest extends GmpfSession {
         assertThat(looksAgain()).containsAtLeast(BLACK_ON, "g2 30(3)").inOrder();
         assertThat(now().get(STEP)).isEqualTo("high");
     }
+
+    // ------------------------------------------------------------------ the screen of HDR on the T10
+    private static final FeatureId PAGE = FeatureId.PICTURE_HDR, INCHES = FeatureId.PICTURE_HDR_SCREEN_SIZE, GAIN = FeatureId.PICTURE_HDR_SCREEN_GAIN;
+    private static final String GET_SCREEN = "g2 1280", SET_SCREEN = "g2 1279";
+    private static final int HDR10 = 1, HLG = 4, HDR10_PLUS = 5, HDR_VIVID = 6;
+
+    private void hdrOnTheT10(int hdr, int mode) throws Exception {
+        OwnCalls.ofTheT10(true);
+        film("g0070", hdr, mode);
+        Vendor.STRUCTS.put(GET_SCREEN, HidlFamily.hdrScreen(12, 120));
+        order();
+    }
+
+    /** One choice: the vendor has it afterwards, and the struct is the one of the stock, 80 bytes with nothing else in it. */
+    private void sends(FeatureId f, String v, int gain, int size) throws Exception {
+        FakeHwParcel.sent = null;
+        assertThat(set(f, v)).isEqualTo(ResultKind.DONE);
+        assertThat(sent(SET_SCREEN)).containsExactly(SET_SCREEN + "(buffer)");
+        assertThat(FakeHwParcel.sent.bytes()).hasLength(HidlFamily.SCREEN_WORDS * Integer.BYTES);
+        assertThat(FakeHwParcel.sent.fields(HidlFamily.SCREEN_WORDS)).isEqualTo(HidlFamily.hdrScreen(gain, size));
+    }
+
+    @Test public void theHdrScreenKeepsTheOtherOfItsTwoValues() throws Exception {
+        hdrOnTheT10(HDR10, SPORT);
+        assertThat(now().hidden(PAGE)).isFalse();
+        assertThat(now().get(INCHES)).isEqualTo("120");
+        assertThat(now().get(GAIN)).isEqualTo("12");
+        order();
+        sends(INCHES, "300", 12, 300);
+        sends(GAIN, "7", 7, 300);
+        Vendor.effect = call -> { };
+        assertWithMessage("the vendor kept its own").that(set(GAIN, "8")).isEqualTo(ResultKind.FAILED);
+        order();
+        for (String none : new String[] {"85", "0", "big"}) assertThat(set(INCHES, none)).isEqualTo(ResultKind.FAILED);
+        for (String none : new String[] {"4", "21"}) assertThat(set(GAIN, none)).isEqualTo(ResultKind.FAILED);
+        assertThat(sent(SET_SCREEN)).isEmpty();
+    }
+
+    /** capacity_hdr_screen of the T10 leaves HLG out, and Dolby Vision has a screen of its own. */
+    @Test public void theHdrScreenIsThereForTheFormatsOfTheStock() throws Exception {
+        for (int hdr : new int[] {HDR10, HDR10_PLUS, HDR_VIVID}) {
+            hdrOnTheT10(hdr, SPORT);
+            assertWithMessage("hdr " + hdr).that(now().hidden(PAGE)).isFalse();
+        }
+        for (int hdr : new int[] {SDR, DOLBY, HLG}) {
+            hdrOnTheT10(hdr, SPORT);
+            assertWithMessage("hdr " + hdr).that(now().hidden(PAGE)).isTrue();
+            assertThat(set(INCHES, "90")).isEqualTo(ResultKind.REFUSED);
+            assertThat(set(GAIN, "9")).isEqualTo(ResultKind.REFUSED);
+            assertThat(sent(SET_SCREEN)).isEmpty();
+        }
+    }
+
+    @Test public void imaxHasThreeSizesAndOneGain() throws Exception {
+        hdrOnTheT10(HDR10, IMAX);
+        assertThat(now().options(INCHES)).containsExactly("80", "135", "200").inOrder();
+        assertThat(now().get(GAIN)).isEqualTo("10");
+        order();
+        assertThat(set(GAIN, "9")).isEqualTo(ResultKind.REFUSED);
+        assertThat(set(INCHES, "120")).isEqualTo(ResultKind.REFUSED);
+        assertThat(sent(SET_SCREEN)).isEmpty();
+        sends(INCHES, "135", 12, 135);
+        Vendor.ANSWERS.put(MODE, SPORT);
+        assertThat(now().options(INCHES)).doesNotContain("135");
+    }
 }

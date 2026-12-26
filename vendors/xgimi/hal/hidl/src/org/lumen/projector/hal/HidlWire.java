@@ -196,9 +196,15 @@ final class HidlWire extends HidlCaller implements GmpfWire<HidlCode> {
     }
 
     @Override public boolean i32StructRetBool(HidlCode k, int a, int[] fields) throws RemoteException {
+        return send(k, request().i32(a).buffer(struct(fields)), RET_BOOL);
+    }
+
+    @Override public int structRetI32(HidlCode k, int[] fields) throws RemoteException { return send(k, request().buffer(struct(fields)), RET_I32); }
+
+    private static HwBlob struct(int[] fields) {
         HwBlob blob = new HwBlob(fields.length * I32);
         for (int i = 0; i < fields.length; i++) blob.putInt32((long) i * I32, fields[i]);
-        return send(k, request().i32(a).buffer(blob), RET_BOOL);
+        return blob;
     }
 
     /** MsensorDataStruct, 14 bytes: int16 acc x, y, z and gyro x, y, z, u8 type, 1 pad. */

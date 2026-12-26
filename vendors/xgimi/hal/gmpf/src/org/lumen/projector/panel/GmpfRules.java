@@ -3,6 +3,7 @@ package org.lumen.projector.panel;
 
 import org.lumen.aipq.AutoSwitch;
 import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.HdrScreen;
 import org.lumen.aipq.StyleFilter;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.HdrFormat;
@@ -14,14 +15,17 @@ import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.TemperatureText;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.geometry.Placement;
+import org.lumen.projector.hal.Gmpf2Base;
 import org.lumen.projector.hal.HsyType;
 import org.lumen.projector.hal.WbItem;
 import org.lumen.projector.picture.PictureModes;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 /**
  * What the menu of every gmpf projector shows for what was read, in one place for both families: a row that the unit does not
@@ -133,11 +137,25 @@ public final class GmpfRules {
         r.on(FeatureId.PICTURE_AUTO_SWITCH, in.autoSwitch).hideIf(FeatureId.PICTURE_AUTO_SWITCH, ok && !autoSwitchShown(in));
         boolean dolby = in.hdr != null && DolbyScreen.shown(in.hdr);
         r.number(FeatureId.PICTURE_DV_SCREEN_SIZE, in.dolbySize).number(FeatureId.PICTURE_DV_SCREEN_GAIN, in.dolbyGain).hideIf(FeatureId.PICTURE_DV_SCREEN, ok && !dolby);
+        hdrScreen(r, in, ok);
         r.put(FeatureId.PICTURE_STYLE_FILTER, in.styleFilter).hideIf(FeatureId.PICTURE_STYLE_FILTER, !StyleFilter.FILTER.equals(in.styleFilter));
         r.on(FeatureId.PICTURE_ULTRA120, in.ultra120);
         ThreeDMode m = ThreeDMode.read(in.format3d, in.to2d);
         r.put(FeatureId.PICTURE_3D, m == null ? null : m.token);
         r.put(FeatureId.PICTURE_CUSTOM_BASE, modes.token(FeatureId.PICTURE_CUSTOM_BASE, in.customBase));
+    }
+
+    /** Whether the page of the HDR screen is one of the picture on screen. HLG has none: capacity_hdr_screen is 55 on the T10, the one model with the page. */
+    static boolean hdrScreenShown(Integer hdr) { return hdr != null && HdrScreen.shown(hdr, false); }
+
+    private static void hdrScreen(Rows r, Snapshot in, boolean ok) {
+        r.hideIf(FeatureId.PICTURE_HDR, ok && !hdrScreenShown(in.hdr));
+        if (in.hdrScreen == null || in.pictureMode == null) return;
+        int[] sizes = Gmpf2Base.SCREEN.sizes(in.pictureMode);
+        if (r.has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) r.b.options(FeatureId.PICTURE_HDR_SCREEN_SIZE, Arrays.stream(sizes).mapToObj(String::valueOf).collect(Collectors.toList()));
+        int gain = HdrScreen.gainAllowed(in.pictureMode) ? in.hdrScreen[0] : DolbyScreen.GAIN_DEFAULT, size = in.hdrScreen[1];
+        r.number(FeatureId.PICTURE_HDR_SCREEN_SIZE, Arrays.stream(sizes).anyMatch(s -> s == size) ? size : null)
+                .number(FeatureId.PICTURE_HDR_SCREEN_GAIN, DolbyScreen.isGain(gain) ? gain : null);
     }
 
     private static boolean autoSwitchShown(Snapshot in) {

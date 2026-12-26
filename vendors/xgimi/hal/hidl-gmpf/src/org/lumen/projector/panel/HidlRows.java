@@ -8,6 +8,7 @@ import android.util.Log;
 
 import org.lumen.aipq.DolbyMode;
 import org.lumen.aipq.DolbyScreen;
+import org.lumen.aipq.HdrScreen;
 import org.lumen.aipq.StyleFilter;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.FeatureId;
@@ -34,6 +35,7 @@ import org.lumen.projector.hal.OutputTimingInfo;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.system.UnitModel;
 
+import java.util.Arrays;
 import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntPredicate;
@@ -76,6 +78,7 @@ public final class HidlRows extends GmpfOwnRows {
         if (menu.has(FeatureId.SETTINGS_HIGH_ALTITUDE)) in.highAltitude = read(g2::getHighAltitude);
         String filter = read(g2::getStyleFilter);
         in.styleFilter = filter == null ? null : StyleFilter.token(filter, UnitModel.code());
+        if (menu.has(FeatureId.PICTURE_HDR) && g2.hasScreen() && GmpfRules.hdrScreenShown(in.hdr)) in.hdrScreen = read(g2::screen);
         if (in.hdr == null || !DolbyScreen.shown(in.hdr)) return;
         in.dolbySize = listed(read(g::dvSize), DolbyScreen::isSize);
         in.dolbyGain = listed(read(g::dvGain), DolbyScreen::isGain);
@@ -115,6 +118,8 @@ public final class HidlRows extends GmpfOwnRows {
             case SOUND_ENHANCEMENT: return enhancement(f, v, cb);
             case PICTURE_DV_SCREEN_SIZE: return dolbyScreen(f, v, DolbyScreen::isSize, DolbyScreen::size, cb);
             case PICTURE_DV_SCREEN_GAIN: return dolbyScreen(f, v, DolbyScreen::isGain, DolbyScreen::gain, cb);
+            case PICTURE_HDR_SCREEN_SIZE: return hdrScreen(f, v, Gmpf2Client.SCREEN::isSize, cb);
+            case PICTURE_HDR_SCREEN_GAIN: return hdrScreen(f, v, DolbyScreen::isGain, cb);
             case PICTURE_STYLE_FILTER: return styleFilter(f, v, cb);
             default: break;
         }
@@ -185,6 +190,22 @@ public final class HidlRows extends GmpfOwnRows {
         menu.write(f, "dolby vision screen " + f + " " + n, (g, g2) -> {
             if (!DolbyScreen.shown(g.getHdrType())) return Result.refused(null, null);
             return set.to(g, n) == n ? null : Result.failed(null);
+        }, cb);
+        return true;
+    }
+
+    /** The size or the gain of the HDR screen, done when the vendor has it afterwards. IMAX Enhanced has three sizes and one gain. */
+    private boolean hdrScreen(FeatureId f, String v, IntPredicate list, Consumer<Result> cb) {
+        final Integer n = number(v, 0, Integer.MAX_VALUE);
+        if (!menu.has(f) || n == null || !list.test(n)) return false;
+        final boolean size = f == FeatureId.PICTURE_HDR_SCREEN_SIZE;
+        menu.write(f, "hdr screen " + f + " " + n, (g, g2) -> {
+            if (!g2.hasScreen() || !GmpfRules.hdrScreenShown(g.getHdrType())) return Result.refused(null, null);
+            int mode = g.getPictureModeRaw();
+            if (!size && !HdrScreen.gainAllowed(mode)) return Result.refused("lumen_m_imax_no_gain", null);
+            if (size && Arrays.stream(Gmpf2Client.SCREEN.sizes(mode)).noneMatch(s -> s == n)) return Result.refused(null, null);
+            int now = size ? Gmpf2Client.SCREEN.size(g2, n) : Gmpf2Client.SCREEN.gain(g2, n);
+            return now == n ? null : Result.failed(null);
         }, cb);
         return true;
     }

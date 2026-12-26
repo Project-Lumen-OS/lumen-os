@@ -105,6 +105,8 @@ class HalCodesTest {
         assertThat(row(table, "getB")).startsWith("IGmpf2\tGMPF2_GET_B\t8\t")
         assertThat(row(table, "ping")).startsWith("IBase\tBASE_PING\t0x0f\t")
         assertThat(row(table, "own")).isEqualTo("IGmpf\tGMPF_OWN\t6\town\tW=writeBool\tset\tApp@other\tstock stock/second.tsv by name; seen\t0|1")
+        val struct = made(spec to { it.replace("seen 0|1", "seen client") })
+        assertWithMessage("a struct has no list").that(row(struct.getValue("vendors/v/tables/other/hal/codes.tsv"), "own")).endsWith("\tstock stock/second.tsv by name; seen")
         assertThat(row(table, "setC")).isEqualTo("# absent\tIGmpf\tGMPF_SET_C\tsetC\t($TABLE 3)")
         assertThat(made().getValue("vendors/v/tables/other/src/org/one/HalCodes.java")).contains("GMPF_GET_A = new HidlCode(4, ")
     }

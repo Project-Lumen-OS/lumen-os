@@ -11,5 +11,8 @@ own	IGmpf2	GMPF2_GET_DYNAMIC_BLACK_LEVEL	getDynamicBlackLevel	W= R=readInt32	get
 own	IGmpf2	GMPF2_SET_DYNAMIC_BLACK_LEVEL	setDynamicBlackLevel	W=writeInt32 R=readBool	set	SET_DYNAMIC_BLACK_LEVEL	client Gmpf2Client: the level, then setDynamicBlackType (stock PictureViewModel PICTURE_IMAGE_MODE_SET_DYNAMIC_STATE_ACTION)	1..3
 own	IGmpf2	GMPF2_GET_VIBRANT_HDRX_COEFF	getVibrantHDRXCoeff	W= R=readDouble	get	GET_VIBRANT_HDRX_COEFF	client Gmpf2Client: the level tuning (stock VibrantCorrectDialog.getCurValue)	-
 own	IGmpf2	GMPF2_SET_VIBRANT_HDRX_COEFF	setVibrantHDRXCoeff	W=writeDouble R=readBool	set	SET_VIBRANT_HDRX_COEFF	client Gmpf2Client: the level tuning (stock VibrantCorrectDialog.setValue)	d:-0.02..0.02
+# The screen of HDR (node picture_hdr_enhancement of its tree). The struct is 80 bytes, read from vendor/lib64/xgimi.hardware.gmpf@1.0.so of v1.6.3.
+own	IGmpf2	GMPF2_GET_SCREEN_META_DATA	GetScreenMetaData	W= R=readInt32,readBuffer	get	GET_SCREEN_META_DATA	client Gmpf2Client: the size and the gain of the screen (stock PictureRepository.getHdrCurtainSizeValue)	-
+own	IGmpf2	GMPF2_SET_SCREEN_META_DATA	SetScreenMetaData	W=writeBuffer R=readInt32	set	SET_SCREEN_META_DATA	client Gmpf2Client: both values in one struct (stock PictureRepository.setHdrCurtainSize and setHdrCurtainGain)	client
 map	vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java	vendors/xgimi/hal-tables/gmpf-hidl-352/hal/app/src/org/lumen/projector/hal/OpCodes.java
 menu	vendors/xgimi/hal-tables/gmpf-hidl-352/gmpf-hidl-352.menu.json	vendors/xgimi/lines/rs20/rs20-dolby.menu.json
