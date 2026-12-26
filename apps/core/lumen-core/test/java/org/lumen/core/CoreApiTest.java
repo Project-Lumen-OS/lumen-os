@@ -261,17 +261,16 @@ public final class CoreApiTest {
         assertThat(core.call(A, "nope.x", new HashMap<>()).get(CoreProtocol.KEY_EVENT_SEQ)).isEqualTo(1L);
     }
 
-    /**
-     * The generated reference of the protocol (docs/architecture/LUMEN_CORE_API_REF.md) matches this Core.
-     */
+    /** The generated reference of the protocol (docs/architecture/LUMEN_CORE_API_REF.md) is the one of this Core. */
     @Test void referenceIsCurrent() throws Exception {
         java.nio.file.Path gsi = java.nio.file.Paths.get(System.getProperty("lumen.gsi"));
-        java.nio.file.Path ref = gsi.resolve("docs/architecture/LUMEN_CORE_API_REF.md");
+        java.nio.file.Path ref = gsi.resolve("docs/architecture/LUMEN_CORE_API_REF.md"), fresh = gsi.resolve("build/gradle/lumen-core/LUMEN_CORE_API_REF.md");
         String want = CoreApiReference.render(core.call(A, CoreProtocol.OP_CAPS, new HashMap<>()));
-        java.nio.file.Path fresh = java.nio.file.Files.createTempFile("LUMEN_CORE_API_REF", ".md");
-        java.nio.file.Files.writeString(fresh, want);
         String have = java.nio.file.Files.exists(ref) ? java.nio.file.Files.readString(ref) : "";
-        assertWithMessage("stale reference: cp " + fresh + " docs/architecture/LUMEN_CORE_API_REF.md").that(have).isEqualTo(want);
+        if (have.equals(want)) return;
+        java.nio.file.Files.createDirectories(fresh.getParent());
+        java.nio.file.Files.writeString(fresh, want);
+        assertWithMessage("stale reference: cp build/gradle/lumen-core/LUMEN_CORE_API_REF.md docs/architecture/").that(have).isEqualTo(want);
     }
 
     @Test void everySessionHasANumberOfItsOwn() {
