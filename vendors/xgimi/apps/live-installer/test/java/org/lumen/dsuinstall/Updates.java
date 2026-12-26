@@ -5,7 +5,6 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.io.File;
 import java.io.RandomAccessFile;
-import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -331,14 +330,4 @@ final class Updates {
 
     /** merge status m written from the other slot than the running one, as libsnapshot leaves it after the reboot into an update */
     static void mergeStatus(Scenario s, int m) throws Exception { vab(s, Misc.VAB_VERSION, Misc.VAB_MAGIC, m, "_b".equals(s.d.prop("ro.boot.slot_suffix")) ? 0 : 1); }
-
-    // ---------------------------------------------------------------------- the planner in Python
-
-    /** what plan_reference.py says, which knows nothing of the installer */
-    static String reference(String... args) throws Exception {
-        List<String> cmd = new ArrayList<>(Arrays.asList("python3", "-B", new File(System.getProperty("lumen.gsi"), "vendors/xgimi/apps/live-installer/test/plan_reference.py").getPath()));
-        cmd.addAll(Arrays.asList(args));
-        Process p = new ProcessBuilder(cmd).redirectErrorStream(true).start();
-        return new String(p.getInputStream().readAllBytes(), StandardCharsets.UTF_8).trim();
-    }
 }

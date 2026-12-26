@@ -4,11 +4,9 @@ package org.lumen.dsuinstall;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.lumen.dsuinstall.Installs.dir;
 import static org.lumen.dsuinstall.Updates.afterOtas;
 import static org.lumen.dsuinstall.Updates.cowNames;
 import static org.lumen.dsuinstall.Updates.hbSpec;
-import static org.lumen.dsuinstall.Updates.reference;
 import static org.lumen.dsuinstall.Updates.z9xSpec;
 
 import java.io.File;
@@ -59,16 +57,15 @@ final class PlannerTest {
         assertThat(z.dropped).containsExactly("product_b", "system_ext_b");
     }
 
-    /** the planner in Python, which knows nothing of this one, makes the same table */
+    /** the table and the place of the new system that the first prototype made of this projector, see LpTest */
     @Test
-    void theReferencePlannerMakesTheSameTable() throws Exception {
-        File head = new File(dir(), "head");
-        Files.write(head.toPath(), Updates.z9xHead(1));
+    void theTableIsThatOfTheFirstPrototype() throws Exception {
         Lp.Spec sp = new Lp.Spec();
         sp.fresh.put(Profile.SYSTEM, 633720832L);
         sp.share.addAll(Arrays.asList("vendor", "product", "system_ext"));
-        Lp.Plan lp = Lp.planInactive(Files.readAllBytes(head.toPath()), sp);
-        assertThat(reference(head.getPath(), "633720832")).isEqualTo(lp.newTableSha256 + " " + lp.placed.get("system_b").startSector);
+        Lp.Plan lp = Lp.planInactive(Updates.z9xHead(1), sp);
+        assertThat(lp.newTableSha256).isEqualTo("63a63889ca810e042b95909b5e4afa16ff675e7ee7b5cd99ae9c196a357a7462");
+        assertThat(lp.placed.get("system_b").startSector).isEqualTo(5146624);
     }
 
     /** the trial image, the files of the stock and Google services fit into a real Z9X beside its stock */

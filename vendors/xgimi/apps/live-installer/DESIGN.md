@@ -178,7 +178,7 @@ So the choice never picks another system image (`Google.java`):
 - Proof: `GoogleTest` (choice, default, saved choice, channel, add-on image, fake HB end to
   end, refusals), `FetchTest` (the download against a GitHub-like server on a bad line: a speed limit per
   connection, a flow that goes silent after 16 KB, the whole path freezing again and again, a first answer that never
-  comes, 404 and 503, a redirect off the hosts, resume after a cancel, the older one-connection .part), `test/gapps_image_tests.sh` (fsck.erofs, dump.erofs owner/mode/label, erofs_kcheck, the
+  comes, 404 and 503, a redirect off the hosts, resume after a cancel, the older one-connection .part), `test/gapps_image_tests.sh` (fsck.erofs, dump.erofs owner/mode/label, the
   image's lumen_gapps_addon.sh `check` and boot run accept the add-on built from the fixture zip AND from the real
   MindTheGapps arm ATV zip of the HB).
 - Not proven on a projector: the HB kernel mounting this writer's erofs (fsck.erofs and the script accept it; the
@@ -234,8 +234,8 @@ progress so he sees the end. Layers (`InstallLock.java` holds the rules):
 Not used by design, even if it accepted the payload: under Virtual A/B its COW images would live in the DSU's own
 /data (`/data/gsi/ota` of `userdata_gsi`), which does not exist when slot t boots outside the DSU, and the data wipe
 of the first boot would meet a pending merge. The direct path (LP table + dm-linear) has no state outside the two
-slots and was already verified byte for byte against liblp on the HB and X50 super (the first prototype,
-`test/plan_reference.py`; `LpTest` holds the Java planner to it).
+slots and was already verified byte for byte against liblp on the HB and X50 super (the first prototype;
+`LpTest` and `PlannerTest` hold the Java planner to its answers).
 
 ## 4. Per model (Profile.java)
 

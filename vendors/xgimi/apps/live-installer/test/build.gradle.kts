@@ -2,7 +2,7 @@
 // Host tests of the installer of Lumen OS Live (docs/TESTING.md): ./gradlew :live-installer:check
 //   test             JUnit 5 + Truth (test/java): the check, the dry run and the whole install on made-up projectors (Scenario), each write guard,
 //                    the recorded sequences of a check, a dry run and an install (SequenceTest, test/recorded)
-//                    and the readers of the formats of a stock system. It needs python3 and mke2fs. RealStockTest wants files of real projectors
+//                    and the readers of the formats of a stock system. It needs mke2fs. RealStockTest wants files of real projectors
 //   robolectricTest  on Android 14 without a device (test/robolectric): its texts (InstallerTextsTest), its screens in every
 //                    language (InstallerScreensTest), the keys and the lock of a running install (InstallKeysTest), and the entry on the home
 //                    screen (OfferReceiverTest)
@@ -34,7 +34,7 @@ tasks.test {
     lumen.fileProperty(this, "installer.res", lumen.moduleDir.resolve("res"))
     lumen.fileProperty(this, "installer.recorded", lumen.moduleDir.resolve("test/recorded"))
     systemProperty("lumen.recorded", layout.buildDirectory.dir("recorded").get().asFile.path)
-    lumen.readsTree(this, "vendors/xgimi/apps/live-installer/test/plan_reference.py", "release/ota/image/blobs_allow.txt", "release/ota/image/gapps_allow.txt",
+    lumen.readsTree(this, "release/ota/image/blobs_allow.txt", "release/ota/image/gapps_allow.txt",
         "release/ota/test/gapps_heads", "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt", "vendors/xgimi/lines/hb/image/blobs_allow.txt", "release/ota/image/gapps_allow_arm32.txt")
     for (stock in listOf("LF_SUPER_HEADS", "LF_SLOT_PARTS", "LF_KERNELS", "LF_STOCK_VNDK_APEX"))
         inputs.property(stock, providers.environmentVariable(stock).orElse(""))

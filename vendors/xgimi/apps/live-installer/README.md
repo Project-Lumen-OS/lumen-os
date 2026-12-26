@@ -10,7 +10,7 @@ the catalog of Lumen OS Live is made of the same lines.
 
 - Build: `./gradlew app -Papp=LumenDsuInstall` (app + root engine).
 - Tests: `./gradlew :live-installer:check`. Whole installs on made-up projectors, each guard before a write, the readers of the formats of
-  a stock system, and the keys and the lock of the screens until the install ends (DESIGN.md 2b). They want `python3` and `mke2fs`.
+  a stock system, and the keys and the lock of the screens until the install ends (DESIGN.md 2b). They want `mke2fs`.
 - Whether these tests see a guard that is gone: `./gradlew :live-installer:pitCheck`. A new mutant that survives needs a test, or its
   proof in `test/pit-equivalents.tsv`.
 - What the programs of an image and erofs-utils say about what the installer writes: `./gradlew suite-live-installer`. The root wrapper:

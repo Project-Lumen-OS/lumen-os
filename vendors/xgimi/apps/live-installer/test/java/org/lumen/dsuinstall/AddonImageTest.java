@@ -9,9 +9,12 @@ import java.io.ByteArrayInputStream;
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
+import java.util.ArrayDeque;
 import java.util.Arrays;
+import java.util.HashSet;
 import java.util.HexFormat;
 import java.util.List;
+import java.util.Set;
 import java.util.zip.CRC32C;
 
 import org.junit.jupiter.api.Test;
@@ -74,6 +77,29 @@ final class AddonImageTest {
         assertThat(b[SB + 13]).isEqualTo((byte) 0);
         byte[] name = Arrays.copyOf(Erofs.VOLUME.getBytes(StandardCharsets.US_ASCII), 64);
         assertThat(Arrays.copyOfRange(b, SB + 64, SB + 128)).isEqualTo(name);
+    }
+
+    /**
+     * The kernel of the Z9X (5.15, fs/erofs/data.c "inline data cross block boundary") refuses a file whose data begin behind its inode and end in the next block, and fsck.erofs does not. The
+     * writer never puts data there, not even those of a folder. Lumen OS 1.0 had four such links, and the projector died in the first seconds of every start.
+     */
+    @Test
+    void noDataLieBehindAnInode() throws Exception {
+        byte[] b = image();
+        long meta = Bin.u32le(b, SB + 40) * Erofs.BLK;
+        ArrayDeque<Long> left = new ArrayDeque<>(List.of((long) Bin.u16le(b, SB + 14)));
+        Set<Long> seen = new HashSet<>();
+        while (!left.isEmpty()) {
+            long nid = left.pop();
+            if (!seen.add(nid)) continue;
+            int at = (int) (meta + 32 * nid);
+            assertWithMessage("the layout of inode " + nid).that(Bin.u16le(b, at) >> 1 & 7).isEqualTo(0);
+            if ((Bin.u16le(b, at + 4) & 0170000) != 0040000) continue;
+            int data = (int) Bin.u32le(b, at + 16) * Erofs.BLK, end = data + (int) Bin.u32le(b, at + 8);
+            for (; data < end; data += Erofs.BLK) for (int entry = 0; entry < Bin.u16le(b, data + 8); entry += 12) left.push(Bin.u32le(b, data + entry));
+        }
+        // four files, the root and the nine folders on the way to them
+        assertThat(seen).hasSize(4 + 1 + 9);
     }
 
     @Test

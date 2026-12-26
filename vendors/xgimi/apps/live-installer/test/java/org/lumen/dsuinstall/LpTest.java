@@ -3,11 +3,8 @@ package org.lumen.dsuinstall;
 
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.lumen.dsuinstall.Installs.dir;
 
-import java.io.File;
 import java.nio.charset.StandardCharsets;
-import java.nio.file.Files;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -59,11 +56,14 @@ final class LpTest {
         return m;
     }
 
-    /** every field of a table is read and written as the reference does it */
+    /**
+     * Every field of a table is read and written as liblp does it. The digest is the one of what the first prototype said about the same tables, a program in Python that knew nothing of this one and
+     * wrote all six tables of a stock HB and X50 byte for byte: whoever changes a table here changes what Android reads.
+     */
     @Test
-    void theReferenceReadsAndWritesTheSameTables() throws Exception {
+    void theTablesAreThoseOfTheFirstPrototype() throws Exception {
         Random r = new Random(3);
-        StringBuilder hex = new StringBuilder(), want = new StringBuilder();
+        StringBuilder all = new StringBuilder();
         for (int i = 0; i < 60; i++) {
             Lp.Metadata m = full(r);
             byte[] blob = Lp.serialize(m);
@@ -74,12 +74,10 @@ final class LpTest {
             byte[] in = new byte[blob.length + 700];
             System.arraycopy(blob, 0, in, 512, blob.length);
             assertThat(described(Lp.parse(in, 512, in.length - 512))).isEqualTo(described(m));
-            hex.append(Bin.hex(blob)).append('\n');
-            want.append(back.sha256).append(" True ").append(described(m)).append('\n');
+            assertThat(back.sha256).isEqualTo(Bin.hex(Bin.sha256(blob)));
+            all.append(back.sha256).append(" True ").append(described(m)).append('\n');
         }
-        File f = new File(dir(), "tables");
-        Files.write(f.toPath(), hex.toString().getBytes(StandardCharsets.US_ASCII));
-        assertThat(Updates.reference("tables", f.getPath())).isEqualTo(want.toString().trim());
+        assertThat(Bin.hex(Bin.sha256(all.toString().trim().getBytes(StandardCharsets.US_ASCII)))).isEqualTo("fbca2ff6d6bc17c5e835ef72ec04fe5b61aa4b5f0f4875fd25901c59b9e6cbbe");
     }
 
     // ------------------------------------------------------------------------------------------------ damaged tables
