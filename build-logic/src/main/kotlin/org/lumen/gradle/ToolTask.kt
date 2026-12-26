@@ -44,6 +44,9 @@ abstract class ToolTask : DefaultTask() {
     /** For a step that only asks: an empty file that says it has been green for these files. Without it the step always runs. */
     @get:OutputFile @get:Optional abstract val passed: RegularFileProperty
 
+    // Without this Gradle takes the property for an output even if it has no value, and starts the same step only once.
+    init { outputs.upToDateWhen { (it as ToolTask).passed.isPresent } }
+
     @TaskAction
     fun run() {
         workers.classLoaderIsolation { classpath.from(program) }.submit(ToolWork::class.java) {
