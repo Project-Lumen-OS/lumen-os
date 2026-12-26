@@ -1,5 +1,5 @@
 # The stock HDMI-CEC defaults behind devices/_image/cec_defaults.tsv, read from the stock dumps with
-# `tools/devices/cec_defaults.py stock APK...`. tools/devices/cec_defaults.py check holds every column and every set
+# `aapt2 dump resources framework-res.apk`, the bools config_cec*. ./gradlew guardGenerated holds every column and every set
 # line against the table: a model whose stock differs needs a device line there.
 #
 #   dump  ID  DEVICES  SHA256        one stock file (DEVICES: the Lumen devices that run that stock system, comma)
@@ -61,7 +61,7 @@ config_cecTvSendStandbyOnSleepDisabled_default                  false  true   tr
 config_cecTvSendStandbyOnSleepEnabled_default                   true   false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
 config_cecTvWakeOnOneTouchPlayDisabled_default                  false  true   true   true   true   true   true  true  true  true  true   true  true           true  true  true  true  true  true  true
 config_cecTvWakeOnOneTouchPlayEnabled_default                   true   false  false  false  false  false  false  false  false  false  false  false  false          false  false  false  false  false  false  false
-# query_sad_*: which codecs RequestSadAction asks the soundbar for (2026-11-26, read with `cec_defaults.py stock`
+# query_sad_*: which codecs RequestSadAction asks the soundbar for (2026-11-26, read in the same way
 # from the framework-res.apk of each dump). Every stock asks only AC-3, DTS, E-AC-3 and
 # TrueHD/MAT (one <Request Short Audio Descriptor>); LineageOS asks all
 # fifteen in four messages. 'unread' = no copy of that stock file was left on the hosts (its OTA was unpacked and

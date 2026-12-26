@@ -21,28 +21,17 @@ class PipelinePlugin : Plugin<Project> {
         val guards = mutableListOf<TaskProvider<LumenTask>>()
         // no script deletes below a temporary folder that it never checked
         guard(p, guards, "guardTmpGlobs", "tools/gradle/tmp_glob_check.py")
-        // no committed file that a program makes of a table is behind its table
-        val files = generated.map { (name, command) -> task(p, "guardGenerated$name", "compare: ${command.joinToString(" ")}", listOf("python3", "-B") + command) }
-        // some of them ask for the recipes and the menus of the apps
-        for (one in files) one.configure {
-            environment.put(AppsProgram.VARIABLE, AppsProgram.classPath(p))
-            dependsOn(AppsProgram.tasks(p))
-        }
-        p.tasks.register("guardGenerated") {
-            group = "verification"
-            description = "Every committed file that a program makes is what the program makes now: the theme, the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings."
-            dependsOn(files)
-            if (p.findProject(":generate") != null) dependsOn(":generate:guardGenerated")
-        }
         val allGuards = p.tasks.register("guards") {
             group = "verification"
             description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the table of the suites, " +
                 "network addresses, camera and microphone permissions, windows over a video. Part of check."
             guards.forEach { dependsOn(it) }
-            dependsOn("guardGenerated")
             // A copy of a part of the tree for the test of one module has none of the three projects.
-            // no screen has a colour, a size or a duration of its own (tools/generate)
-            if (p.findProject(":generate") != null) dependsOn(":generate:guardTheme")
+            if (p.findProject(":generate") != null) dependsOn(
+                // no committed file that a program makes of a table is behind its table
+                ":generate:guardGenerated",
+                // no screen has a colour, a size or a duration of its own
+                ":generate:guardTheme")
             if (p.findProject(":kt") != null) dependsOn(
                 // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt
                 // net-endpoints check: purpose, payload, switch; Lumen's servers exactly what No contact cuts)
@@ -98,10 +87,6 @@ class PipelinePlugin : Plugin<Project> {
     companion object {
         const val GROUP = "lumen"
 
-        /** The programs that make files which are committed, with the word that only compares. Each one says how it writes them. The tables about the models are a task of image-plan. */
-        private val generated = linkedMapOf(
-            "Cec" to listOf("tools/devices/cec_defaults.py", "check"),
-        )
 
         fun task(p: Project, name: String, what: String, cmd: List<String>): TaskProvider<LumenTask> =
             p.tasks.register(name, LumenTask::class.java) {

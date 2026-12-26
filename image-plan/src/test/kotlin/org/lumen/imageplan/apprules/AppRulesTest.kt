@@ -38,6 +38,7 @@ private val hidl = mapOf(
     CODES to java("$HIDL/X", "final class HalCodes {\n    static final HidlCode GMPF_SET_LAMP = new HidlCode(3, \"setLamp\", \"1..10\");\n    static final HidlCode GMPF2_GET_LENS = new HidlCode(8, \"getLens\", null);\n    static final HidlCode GMPF2_GET_LENS_V1 = new HidlCode(7, \"getLens\", null);\n}"),
     MANIFEST to manifest("org.lumen.two"),
 )
+private const val CEC = "res/values/lumen_cec.xml"
 private val codesOrigin = "vendors/v/hal/two/$CODES"
 
 private val plain = mapOf(
@@ -72,7 +73,7 @@ private class RuleLab(private val scratch: Path) {
         return AppRules(top.resolve("checkout"), AppTree.read(top.resolve("sources"), keys), keys.isEmpty()).faults()
     }
 
-    private fun origin(name: String) = when (name) { CODES -> codesOrigin; in overlay -> "apps/overlays/framework/$name"; else -> "apps/x/$name" }
+    private fun origin(name: String) = when (name) { CODES -> codesOrigin; CEC -> "vendors/xgimi/overlays/framework/$name"; in overlay -> "apps/overlays/framework/$name"; else -> "apps/x/$name" }
 
     /** With this [change] every one of the [problems] is named, and nothing else. */
     fun named(vararg problems: String, change: List<Pair<String, String?>>, more: Map<String, Triple<String, String, Map<String, String>>> = emptyMap()) = faults(*change.toTypedArray(), more = more).let { found ->
@@ -258,6 +259,15 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("0 packages say what is in the power menu ()", "FW:$list" to null)
         named("FW: res/layout/shutdown_dialog.xml is missing, and there is one for every model", "FW:res/layout/shutdown_dialog.xml" to null)
         named("m1: 2 packages say what is in the power menu (FW FW2)", change = emptyList(), more = mapOf("FW2" to Triple("LumenPowerOverlay", "m1", overlay)))
+    },
+    "hdmi-cec" to {
+        val said = "<resources><bool name=\"config_cecSetMenuLanguageEnabled_default\">true</bool></resources>"
+        val xgimi = table("vendors/v/lines/one/one.toml", "vendor = 'v'", "vendor = 'xgimi'")
+        named(change = listOf(xgimi, "FW:$CEC" to said))
+        named("m1: 0 packages have", "m2: 0 packages have", change = listOf(xgimi))
+        named("m1: 2 packages have", change = listOf(xgimi, "FW:$CEC" to said), more = mapOf("FW2" to Triple("LumenOther", "m1", mapOf(CEC to said, MANIFEST to manifest("org.lumen.other")))))
+        named("FW: apps/x/res/values/config.xml says something about HDMI-CEC", "FW:res/values/config.xml" to said)
+        named("P1: it has the page of HDMI-CEC, and assets/lumen_cec/defaults.tsv is missing", "P1:src/org/lumen/projector/cec/CecStockDefaults.java" to java("src/org/lumen/projector/cec/X", "final class CecStockDefaults {}"))
     },
     // As dexdump shows the classes.
     "classes" to {

@@ -13,7 +13,7 @@ import java.util.Map;
  * The HDMI-CEC defaults of every Lumen image (devices/_image/cec_defaults.tsv, shipped as the app asset
  * {@value #ASSET}): the stock value of each framework setting, per device where its stock differs, and the
  * switches a device puts back to stock once after the update to this table. The image's framework RRO carries the
- * same values (tools/devices/cec_defaults.py), so a unit that never stored a value has them already; the one-time
+ * same values (./gradlew generateCec), so a unit that never stored a value has them already; the one-time
  * step is only for a value the old Lumen image may have stored by itself. Plain Java, host tested. Lines ('#' starts
  * a comment):
  * <pre>

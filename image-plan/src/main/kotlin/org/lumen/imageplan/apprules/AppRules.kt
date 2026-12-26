@@ -17,6 +17,7 @@ import org.lumen.models.Models
  * * [Components]: what a manifest declares is in its app, and no two apps of an image want the same name,
  * * [ModuleTables]: the table that a module gets from the model names only what the module knows,
  * * [PowerMenu]: Android has one power menu on every model,
+ * * [CecDefaults]: HDMI-CEC starts on every projector of XGIMI as its stock does,
  * * [ImageHelpers]: the scripts of the image that work for an app know the app and the model.
  *
  * What a module needs of the manifest of its app is asked while the sources are put together (AppModule), and which rows a menu may name by MenuGuard. A question that cannot be
@@ -32,7 +33,7 @@ internal class AppRules(private val root: Path, private val trees: List<AppTree>
     private fun model(id: String) = models.model(id)
 
     /** Everything that is wrong, one line for each problem. */
-    fun faults(): List<String> = listOf<() -> List<String>>({ HalCalls(trees, ::model, ::table).faults(every) }, ::keys, { Components(trees).faults() }, { trees.flatMap { ModuleTables(it).faults() } }, { PowerMenu(trees).faults(every) }, { ImageHelpers(trees, ::model, ::text).faults() }).flatMap { question ->
+    fun faults(): List<String> = listOf<() -> List<String>>({ HalCalls(trees, ::model, ::table).faults(every) }, ::keys, { Components(trees).faults() }, { trees.flatMap { ModuleTables(it).faults() } }, { PowerMenu(trees).faults(every) }, { CecDefaults(trees) { model(it).vendor }.faults(every) }, { ImageHelpers(trees, ::model, ::text).faults() }).flatMap { question ->
         try { question() } catch (wrong: IllegalArgumentException) { listOf(wrong.message ?: "$wrong") }
     }.distinct()
 
@@ -157,6 +158,24 @@ internal class PowerMenu(private val trees: List<AppTree>) {
         const val HOME = "apps/overlays/framework"
         val wanted = listOf("power", "restart")
         val shared = listOf("res/values/lumen_power_menu.xml", "res/layout/shutdown_dialog.xml", "res/values/lumen_shutdown.xml")
+    }
+}
+
+/** What HDMI-CEC does before the user says something: one file of resources for all projectors of XGIMI, and the table behind it for the page of the projector app. ./gradlew generateCec makes the one of the other. */
+internal class CecDefaults(private val trees: List<AppTree>, private val vendor: (String) -> String) {
+    fun faults(every: Boolean): List<String> {
+        val with = trees.associateWith { tree -> tree.origins.keys.filter { it.startsWith("res/values") && "\"config_cec" in tree.text(it) } }.filterValues { it.isNotEmpty() }
+        val problems = with.flatMap { (tree, files) -> files.map(tree.origins::getValue).filter { it != MADE }.map { "${tree.key}: $it says something about HDMI-CEC, and that belongs into $TABLE" } } +
+            trees.filter { it.has(PAGE) && it.origins[ASSET] != TABLE }.map { "${it.key}: it has the page of HDMI-CEC, and $ASSET is ${it.origins[ASSET] ?: "missing"} in place of $TABLE" }
+        if (!every) return problems
+        return problems + trees.flatMap { it.models }.distinct().sorted().filter { vendor(it) == "xgimi" }.associateWith { model -> with.keys.count { model in it.models } }.filterValues { it != 1 }.map { (model, count) -> "$model: $count packages have $MADE, and it has to be one" }
+    }
+
+    private companion object {
+        const val TABLE = "devices/_image/cec_defaults.tsv"
+        const val MADE = "vendors/xgimi/overlays/framework/res/values/lumen_cec.xml"
+        const val ASSET = "assets/lumen_cec/defaults.tsv"
+        const val PAGE = "src/org/lumen/projector/cec/CecStockDefaults.java"
     }
 }
 

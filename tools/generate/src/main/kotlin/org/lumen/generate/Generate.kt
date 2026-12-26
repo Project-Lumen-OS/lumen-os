@@ -3,6 +3,7 @@ package org.lumen.generate
 
 import java.io.File
 import java.util.function.BiFunction
+import org.lumen.generate.cec.Cec
 import org.lumen.generate.hal.HalCodes
 import org.lumen.generate.keyboard.Keyboard
 import org.lumen.generate.remotes.Remotes
@@ -36,6 +37,6 @@ class Generate(private val subjects: Map<String, Subject> = SUBJECTS) : BiFuncti
     }
 
     companion object {
-        val SUBJECTS: Map<String, Subject> = mapOf("halCodes" to HalCodes, "keyboard" to Keyboard(), "remotes" to Remotes, "theme" to Theme)
+        val SUBJECTS: Map<String, Subject> = mapOf("cec" to Cec, "halCodes" to HalCodes, "keyboard" to Keyboard(), "remotes" to Remotes, "theme" to Theme)
     }
 }

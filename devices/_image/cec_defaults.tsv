@@ -1,6 +1,6 @@
 # The HDMI-CEC defaults of every Lumen image: the stock XGIMI values (2026-11-15: do it the way stock does it).
 # One table for all models, a model differs only where its own stock does (evidence: devices/_image/cec_stock.tsv).
-# tools/devices/cec_defaults.py writes the values into the framework RRO of each image (res/values/lumen_cec.xml,
+# ./gradlew generateCec writes the values into the framework RRO of each image (res/values/lumen_cec.xml,
 # read by system_server's HdmiCecConfig: a value the user stored wins). Every projector app with the HDMI-CEC page
 # ships this file as the asset lumen_cec/defaults.tsv (apps/core/lumen-cec CecDefaults).
 #
@@ -58,5 +58,5 @@ owner    tv_wake_on_one_touch_play                 1
 # with the projector" goes back to stock 0 on every unit: the image ships 0, the all-on step leaves the row alone, and
 # every unit gets 0 ONCE on the first start of this build, also where the user had switched the row (flag
 # cec_stock_again_v1_applied); after that the user's choice is never touched again. 0 here = the maintainer's value above.
-# CecDefaults and tools/devices/cec_defaults.py read it.
+# CecDefaults of the app reads it, and generateCec with the same class.
 stock_again  tv_send_standby_on_sleep  1

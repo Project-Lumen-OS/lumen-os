@@ -12,8 +12,15 @@ plugins {
 
 // The menu of a model has one reader, and it lies with the program that makes the packages.
 tasks.compileKotlin { source(listOf("Json", "ProjectorMenu").map { rootDir.resolve("image-plan/src/main/kotlin/org/lumen/imageplan/$it.kt") }) }
-// tokens.json has fractions, which that reader refuses.
-sourceSets.main { java { srcDir(rootDir.resolve("apps/core/lumen-json/src")) } }
+// The app reads the table of HDMI-CEC with the same classes. tokens.json has fractions, which the reader of the menus refuses, and that of the apps does not.
+sourceSets.main {
+    java {
+        srcDirs(listOf("lumen-cec", "lumen-json").map { rootDir.resolve("apps/core/$it/src") })
+        include("org/lumen/cec/CecDefaults.java", "org/lumen/cec/CecRow.java", "org/lumen/cec/CecSetting.java", "org/lumen/json/Json.java")
+    }
+}
+
+dependencies { implementation(project(":models")) }
 
 fun ToolTask.generates(vararg said: String) {
     root = rootDir
@@ -39,6 +46,8 @@ fun subject(task: String, name: String, what: String, vararg files: String) {
     compare.configure { reads.from(fileTree(rootDir) { include(*files) }) }
 }
 
+subject("generateCec", "cec", "the HDMI-CEC defaults of the projectors of XGIMI as resources of Android",
+    "devices/_image/cec_*.tsv", "vendors/xgimi/overlays/framework/res/values/lumen_cec.xml", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/**/*.toml")
 subject("generateHalCodes", "halCodes", "the classes with the codes of the vendor HALs, and the tables of the firmwares that number the same calls in another way",
     "devices/*/hal/*", "vendors/xgimi/hal/**", "vendors/xgimi/hal-tables/**", "vendors/xgimi/apps/eyeguard/src/**/HalCodes.java", "devices/_menu/*.json", "vendors/**/*.menu.json")
 subject("generateKeyboard", "keyboard", "the Cyrillic and Arabic pages of Lumen Keyboard", "apps/keyboard/res/xml/lumen_*.xml")
