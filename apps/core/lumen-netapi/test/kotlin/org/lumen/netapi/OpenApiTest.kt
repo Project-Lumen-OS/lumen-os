@@ -153,10 +153,10 @@ class OpenApiTest {
             ask("PATCH", o.url(), freshToken(), null)
         }
         ask("GET", "/v1/nothing", freshToken(), null)
+        projector.vol = IntArray(0)                                        // an answer that nobody expects
+        for (o in operations) take(call(o, freshToken()))
         projector.motors = emptySet()
         projector.feats.clear()
-        for (o in operations) take(call(o, freshToken()))
-        projector.recall = { throw IllegalStateException("a projector that fails") }
         for (o in operations) take(call(o, freshToken()))
         repeat(Pairing.MAX_TRIES + 1) { ask("POST", "/v1/pair", null, "{\"pin\":\"not it\"}") }
         for (request in listOf("no request\r\n\r\n", "POST /v1/pair HTTP/1.1\r\nContent-Length: ${Http.MAX_BODY + 1}\r\n\r\n")) {
