@@ -12,7 +12,6 @@ import org.gradle.api.attributes.Attribute
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.Directory
 import org.gradle.api.plugins.JavaPlugin
-import org.gradle.api.provider.Property
 import org.gradle.api.provider.Provider
 import org.gradle.api.tasks.Classpath
 import org.gradle.api.tasks.PathSensitivity
@@ -104,12 +103,6 @@ class HostTestPlugin : Plugin<Project> {
 open class LumenExtension(private val project: Project) {
     /** The gsi tree (the root of the test build). */
     val gsi: File get() = project.rootDir
-
-    /**
-     * How many mutants the tests of this module may leave, for a module that has no proof of each (test/pit-equivalents.tsv).
-     * It is what they leave today, so the number only goes down.
-     */
-    val mutantsLeft: Property<Int> = project.objects.property(Int::class.java)
 
     /** The module folder: the parent of the test/ project folder (apps/core/lumen-signal). */
     val moduleDir: File get() = project.projectDir.parentFile
@@ -281,14 +274,12 @@ class PitestPlugin : Plugin<Project> {
         val eq = File(p.projectDir, "pit-equivalents.tsv")
         p.tasks.register("pitCheck", LumenTask::class.java) {
             group = "verification"
-            description = "every PIT survivor killed or proven equivalent (test/pit-equivalents.tsv), or no more of them than lumen.mutantsLeft"
+            description = "every PIT survivor killed or proven equivalent (test/pit-equivalents.tsv; without that file none may be left)"
             gsi.set(p.rootDir)
             dependsOn("pitest")
-            val most = p.extensions.getByType(LumenExtension::class.java).mutantsLeft
             command.set(p.provider {
-                val limit = if (eq.isFile) listOf("--equivalents", eq.path, "--check")
-                    else listOf("--at-most", "${most.getOrElse(0)}")
-                listOf("python3", "-B", "tools/gradle/pit_report.py", report.get().asFile.path, "--survivors") + limit
+                listOf("python3", "-B", "tools/gradle/pit_report.py", report.get().asFile.path, "--survivors", "--check") +
+                    if (eq.isFile) listOf("--equivalents", eq.path) else emptyList()
             })
             output.set(p.layout.buildDirectory.file("reports/pit.txt").get().asFile)
         }
