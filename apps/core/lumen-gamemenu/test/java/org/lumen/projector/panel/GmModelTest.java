@@ -3,14 +3,12 @@ package org.lumen.projector.panel;
 
 import static com.google.common.truth.Truth.assertWithMessage;
 
-import java.util.Arrays;
 import java.util.List;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
-import org.lumen.hdmiports.GameDevice;
 
-/** The rules of the game menu: its items and what a model has of them, what refuses what, the presets, the focus, the pictures and the timers. */
+/** The rules of the game menu: its items and what a model has of them, what refuses what, the presets and the frame counter. */
 final class GmModelTest {
     private static void ok(boolean c, String what) {
         assertWithMessage(what).that(c).isTrue();
@@ -27,8 +25,6 @@ final class GmModelTest {
         GmModel.setCsOptions(null);
         GmModel.setVrrTopSpeed(false);
     }
-
-    private static String arr(int[] a) { return Arrays.toString(a); }
 
     private static GmModel.Caps allCaps() {
         GmModel.Caps c = new GmModel.Caps();
@@ -68,19 +64,6 @@ final class GmModelTest {
             s.set(GmModel.AR, ar[0]);
             eq(GmModel.popupRefused(GmModel.SO, s), ar[1], "so refusal with aspect " + ar[0]);
         }
-        int[] band = GmModel.shiftBand(new int[] {0, 257, 3840, 1646, 2160});
-        eq(band[0] + "," + band[1], "128,823", "so: 21:9 on the 2160-line panel, band top 128 height 823 (stock casts)");
-        int[] one = GmModel.shiftBand(new int[] {0, 129, 1920, 823, 0});
-        eq(one[0] + "," + one[1], "129,823", "so: unknown panel lines, vOffset 1 (stock start value)");
-        eq(GmModel.shiftNudge(128, 823, GmModel.UP), 125, "so: UP 3 lines");
-        eq(GmModel.shiftNudge(128, 823, GmModel.DOWN), 131, "so: DOWN 3 lines");
-        eq(GmModel.shiftNudge(2, 823, GmModel.UP), 0, "so: top kept at 0");
-        eq(GmModel.shiftNudge(256, 823, GmModel.DOWN), 257, "so: bottom kept on screen (1080 - 823)");
-        eq(GmModel.shiftNudge(257, 823, GmModel.DOWN), 257, "so: no move past the bottom");
-        eq(GmModel.shiftNudge(128, 823, GmModel.LEFT), 128, "so: LEFT moves nothing");
-        eq(GmModel.shiftWire(131, 2160), 262, "so: panel line (int) (131 / 0.5)");
-        eq(GmModel.shiftWire(125, 1080), 125, "so: panel line on a 1080-line panel");
-        eq(GmModel.shiftWire(101, 2000), 187, "so: panel line truncated as stock (101 / 0.54)");
     }
 
     @Test void theItems() {
@@ -146,21 +129,22 @@ final class GmModelTest {
         ok(!c.visible(GmModel.SND), "sound 189 hidden");
         c.onRead(GmModel.SND, 0);
         ok(c.visible(GmModel.SND), "sound 0 (stock: off) shown");
-        c.onNoAnswer(GmModel.SND);
-        ok(!c.visible(GmModel.SND), "no answer hides again");
+        c.onRead(GmModel.SND, 7);
+        ok(c.visible(GmModel.SND), "an item that has answered in this boot stays while its getter says nothing of use");
+        c.close(java.util.Set.of("snd"));
+        ok(!c.visible(GmModel.SND), "the projector has closed the item");
         c.onRead(GmModel.SND, 191);
-        ok(c.onReadBack(GmModel.SND, 2, 192), "sound read-back 192 = story ok");
-        ok(c.visible(GmModel.SND), "still visible after a good read-back");
-        ok(!c.onReadBack(GmModel.SND, 1, 192), "sound read-back mismatch");
-        ok(!c.visible(GmModel.SND), "mismatch hides the item");
-        eq(c.get(GmModel.SND), GmModel.CAP_FAILED, "mismatch = failed");
-        c.onRead(GmModel.SND, 191);
-        ok(!c.visible(GmModel.SND), "a failed item stays hidden even when the getter answers again");
-        c.onNoAnswer(GmModel.SND);
-        eq(c.get(GmModel.SND), GmModel.CAP_FAILED, "failed survives a later no-answer");
-        ok(c.onReadBack(GmModel.SR, 1, 1), "proven item read-back ok");
-        ok(!c.onReadBack(GmModel.SR, 1, 0), "proven item mismatch reported");
-        ok(c.visible(GmModel.SR), "a proven item is never hidden by a mismatch");
+        ok(!c.visible(GmModel.SND), "a closed item stays hidden although its getter answers");
+        c.close(java.util.Set.of());
+        ok(c.visible(GmModel.SND), "the projector says which are closed, the menu keeps no list of its own");
+        c.gate(List.of(GmModel.SR));
+        ok(!c.visible(GmModel.SR), "an item that the profile gates waits for its getter");
+        c.onRead(GmModel.SR, 0);
+        ok(c.visible(GmModel.SR), "and is there with the first answer");
+        eq(GmModel.read(GmModel.SND, 192), 2, "sound read back 192 = story");
+        eq(GmModel.read(GmModel.AR, 1), 1, "aspect read back 1 = 16:9");
+        eq(GmModel.read(GmModel.AR, 4), GmModel.BAD, "a frame that the menu does not have is none of its values");
+        eq(GmModel.read(GmModel.SR, GmModel.BAD), GmModel.BAD, "nothing read back");
         GmModel.Caps all = allCaps();
         eq(GmModel.visibleOrder(all).size(), 12, "all 12 after good reads");
         List<String[]> g = GmModel.visibleGroups(new GmModel.Caps());
@@ -204,7 +188,7 @@ final class GmModelTest {
         GmModel.Caps c5 = new GmModel.Caps();
         c5.onRead(GmModel.SND, 194);
         ok(c5.visible(GmModel.SND), "a unit left on 194 by stock keeps the tile");
-        ok(c5.onReadBack(GmModel.SND, 3, 193), "read-back 193 = clarity ok");
+        eq(GmModel.read(GmModel.SND, 193), 3, "read back 193 = clarity");
         for (int bad : new int[] {2, 6}) {
             threw = false;
             try { GmModel.setSounds(bad); } catch (IllegalArgumentException e) { threw = true; }
@@ -361,9 +345,12 @@ final class GmModelTest {
         eq(GmModel.presetMatch(s, c), -1, "the same values with every item visible match no preset");
         // VRR stays on (hidden VRR read as on): HFR may not go off
         GmModel.Caps noVrr = allCaps();
-        noVrr.onReadBack(GmModel.VRR, 1, 0);
+        noVrr.close(java.util.Set.of(GmModel.VRR));
         s = state(0, 1, 1, 0, 0, 0, 0, 0);
         eq(plan(GmModel.P_STORY, s, noVrr), "[pic=2, dark=0, sr=1, snd=2]", "HFR kept on while a hidden VRR reads on");
+        // the vendor does not say whether VRR is on: it is sent off before HFR may go off
+        s = state(0, GmModel.BAD, 1, 0, 0, 0, 0, 0);
+        eq(plan(GmModel.P_STORY, s, c), "[vrr=0, speed=0, pic=2, dark=0, sr=1, snd=2]", "story with a VRR that is not known");
         s = state(1, 0, 0, 0, 0, 0, 0, 0);
         eq(GmModel.presetMatch(s, c), -1, "no preset matches turbo without HFR");
         boolean threw = false;
@@ -374,149 +361,21 @@ final class GmModelTest {
         eq(GmModel.preset(GmModel.P_STORY).toString(), "{lat=0, vrr=0, hfr=0, pic=2, dark=0, sr=1, snd=2}", "story values");
     }
 
-    @Test void theFocus() {
-        int D = GmModel.Z_DOCK, P = GmModel.Z_PRESETS;
-        eq(arr(GmModel.move(D, 0, 0, GmModel.LEFT, 10, 3)), "[0, 0, 0]", "dock LEFT at the first tile stays");
-        eq(arr(GmModel.move(D, 9, 9, GmModel.RIGHT, 10, 3)), "[0, 9, 9]", "dock RIGHT at the last tile stays");
-        eq(arr(GmModel.move(D, 4, 4, GmModel.RIGHT, 10, 3)), "[0, 5, 5]", "dock RIGHT");
-        eq(arr(GmModel.move(D, 4, 4, GmModel.LEFT, 10, 3)), "[0, 3, 3]", "dock LEFT");
-        eq(arr(GmModel.move(D, 0, 0, GmModel.UP, 10, 3)), "[1, 0, 0]", "UP from the first tile to Competitive");
-        eq(arr(GmModel.move(D, 5, 5, GmModel.UP, 10, 3)), "[1, 1, 5]", "UP from the middle to Balance");
-        eq(arr(GmModel.move(D, 9, 9, GmModel.UP, 10, 3)), "[1, 2, 9]", "UP from the last tile to Story");
-        eq(arr(GmModel.move(D, 3, 3, GmModel.DOWN, 10, 3)), "[0, 3, 3]", "DOWN on the dock stays");
-        eq(arr(GmModel.move(P, 1, 7, GmModel.DOWN, 10, 3)), "[0, 7, 7]", "DOWN from presets back to the remembered tile");
-        eq(arr(GmModel.move(P, 2, 7, GmModel.RIGHT, 10, 3)), "[1, 2, 7]", "presets RIGHT at the end stays");
-        eq(arr(GmModel.move(P, 0, 7, GmModel.LEFT, 10, 3)), "[1, 0, 7]", "presets LEFT at the start stays");
-        eq(arr(GmModel.move(P, 0, 7, GmModel.RIGHT, 10, 3)), "[1, 1, 7]", "presets RIGHT");
-        eq(arr(GmModel.move(P, 1, 7, GmModel.UP, 10, 3)), "[1, 1, 7]", "UP on presets stays");
-        eq(arr(GmModel.move(P, 0, 12, GmModel.DOWN, 6, 3)), "[0, 5, 12]", "remembered tile clamped to a shorter dock");
-        eq(GmModel.presetBelow(2, 6, 3), 1, "6 tiles: third tile under Balance");
-        eq(GmModel.presetBelow(0, 1, 3), 0, "one tile: Competitive");
-        eq(GmModel.popupMove(0, GmModel.UP, 4), 0, "popup UP at the top stays");
-        eq(GmModel.popupMove(3, GmModel.DOWN, 4), 3, "popup DOWN at the bottom stays");
-        eq(GmModel.popupMove(1, GmModel.DOWN, 4), 2, "popup DOWN");
-        eq(GmModel.popupMove(1, GmModel.LEFT, 4), 1, "popup LEFT does nothing");
-    }
-
-    @Test void theCrosshair() {
-        int S = GmModel.AIM_ROW_STYLE, C = GmModel.AIM_ROW_COLOUR;
-        eq(arr(GmModel.aimMove(S, 0, 0, GmModel.LEFT)), "[1, 9, 0]", "style LEFT wraps to the last");
-        eq(arr(GmModel.aimMove(S, 9, 0, GmModel.RIGHT)), "[1, 0, 0]", "style RIGHT wraps to the first");
-        eq(arr(GmModel.aimMove(S, 2, 0, GmModel.DOWN)), "[1, 7, 0]", "DOWN to the second line");
-        eq(arr(GmModel.aimMove(S, 7, 0, GmModel.DOWN)), "[2, 7, 0]", "DOWN from the second line to the colours");
-        eq(arr(GmModel.aimMove(S, 7, 0, GmModel.UP)), "[1, 2, 0]", "UP to the first line");
-        eq(arr(GmModel.aimMove(S, 2, 0, GmModel.UP)), "[0, 2, 0]", "UP from the first line to the switch");
-        eq(arr(GmModel.aimMove(C, 0, 0, GmModel.LEFT)), "[2, 0, 4]", "colour LEFT wraps");
-        eq(arr(GmModel.aimMove(C, 0, 4, GmModel.RIGHT)), "[2, 0, 0]", "colour RIGHT wraps");
-        eq(arr(GmModel.aimMove(C, 0, 1, GmModel.DOWN)), "[3, 0, 1]", "colours DOWN to Move");
-        eq(arr(GmModel.aimMove(GmModel.AIM_ROW_MOVE, 0, 1, GmModel.DOWN)), "[3, 0, 1]", "Move is the last row");
-        eq(arr(GmModel.aimMove(GmModel.AIM_ROW_TOGGLE, 3, 1, GmModel.LEFT)), "[0, 3, 1]", "LEFT on the switch does nothing");
-        eq(GmModel.AIM_COLOURS[0], 0xFF51E915, "stock default colour first");
-        eq(GmModel.AIM_COLOURS.length, 5, "5 colours");
-        eq(arr(GmModel.aimNudge(960, 540, GmModel.LEFT)), "[954, 540]", "nudge 6 px");
-        eq(arr(GmModel.aimNudge(80, 80, GmModel.UP)), "[80, 80]", "top edge kept");
-        eq(arr(GmModel.aimNudge(1840, 1000, GmModel.RIGHT)), "[1840, 1000]", "right edge kept");
-        eq(arr(GmModel.aimNudge(1840, 1000, GmModel.DOWN)), "[1840, 1000]", "bottom edge kept");
-        eq(arr(GmModel.aimNudge(83, 500, GmModel.LEFT)), "[80, 500]", "clamped at the left");
-        // stock draws both in its HDMI activity under the game menu activity: the open menu covers them
-        ok(GmModel.layerAim(false, false, true), "menu closed: the layer draws the crosshair");
-        ok(!GmModel.layerAim(true, false, true), "menu open: not the layer, the menu draws it under itself");
-        ok(GmModel.layerAim(true, true, false) && GmModel.layerAim(true, true, true), "moving: the layer draws it");
-        ok(!GmModel.layerAim(false, false, false), "crosshair off: nothing");
-        ok(GmModel.layerFps(false, GmModel.FPS_LEFT) && !GmModel.layerFps(true, GmModel.FPS_LEFT), "frame counter: layer only with the menu closed");
-        ok(!GmModel.layerFps(false, 0), "frame counter off: nothing");
-        ok(GmModel.menuAim(false, true) && !GmModel.menuAim(true, true) && !GmModel.menuAim(false, false), "under the menu: on and not moving");
-    }
-
-    /**
-     * The menu theme row (stock xhplayer MENU_THEME): values in the stock order, Auto when nothing (or something
-     * unknown) is stored, Default and Mecha hidden until their own art lands, the picture of each value.
-     */
-    @Test void thePickedPicture() {
-        eq(String.join(",", GmModel.THEMES), "default,switch,ps,xbox,mecha,auto", "stock order: Default, Switch, Play Station, Xbox, Mecha, Auto");
+    /** The menu theme row (stock MENU_THEME): shown wherever the profile names it, Default and Mecha not offered until their own art lands. */
+    @Test void theThemeRow() {
         eq(GmModel.count(GmModel.TH), 6, "six theme values");
         eq(GmModel.options(GmModel.TH).toString(), "[1, 2, 3, 5]", "offered now: Switch, PlayStation, Xbox, Auto (Default and Mecha wait for their art)");
-        ok(!GmModel.optionOffered(GmModel.TH, GmModel.THEME_DEFAULT), "Default hidden");
-        ok(!GmModel.optionOffered(GmModel.TH, GmModel.THEME_MECHA), "Mecha hidden");
-        eq(GmModel.refuse(GmModel.TH, GmModel.THEME_MECHA, state(0, 0, 1, 0, 0, 0, 0, 190)), GmModel.R_NOT_OFFERED, "a hidden theme is refused");
-        eq(GmModel.refuse(GmModel.TH, GmModel.THEME_PS, state(0, 0, 1, 0, 0, 0, 0, 190)), GmModel.OK, "PlayStation may be picked");
+        ok(!GmModel.optionOffered(GmModel.TH, GmTheme.THEME_DEFAULT), "Default hidden");
+        ok(!GmModel.optionOffered(GmModel.TH, GmTheme.THEME_MECHA), "Mecha hidden");
+        eq(GmModel.refuse(GmModel.TH, GmTheme.THEME_MECHA, state(0, 0, 1, 0, 0, 0, 0, 190)), GmModel.R_NOT_OFFERED, "a hidden theme is refused");
+        eq(GmModel.refuse(GmModel.TH, GmTheme.THEME_PS, state(0, 0, 1, 0, 0, 0, 0, 190)), GmModel.OK, "PlayStation may be picked");
         eq(GmModel.popupRefused(GmModel.TH, state(0, 1, 1, 0, 0, 0, 0, 190)), GmModel.OK, "the theme row opens in any state");
-        eq(GmModel.themeIndex(null), GmModel.THEME_AUTO, "nothing stored: Auto (stock default menu_theme.auto)");
-        eq(GmModel.themeIndex("bogus"), GmModel.THEME_AUTO, "unknown token: Auto");
-        for (int i = 0; i < GmModel.THEMES.length; i++) eq(GmModel.themeIndex(GmModel.themeToken(i)), i, "token round trip " + i);
-        eq(GmModel.picture(GmModel.THEME_AUTO, GmModel.TH_APPLE), GmModel.TH_APPLE, "Auto keeps the device's own picture");
-        eq(GmModel.picture(GmModel.THEME_AUTO, GmModel.TH_PS), GmModel.TH_PS, "Auto with a PS5: PS");
-        eq(GmModel.picture(GmModel.THEME_PS, GmModel.TH_XBOX), GmModel.TH_PS, "PlayStation picked on an Xbox: PS");
-        eq(GmModel.picture(GmModel.THEME_XBOX, GmModel.TH_COMPUTER), GmModel.TH_XBOX, "Xbox picked: Xbox");
-        eq(GmModel.picture(GmModel.THEME_SWITCH, GmModel.TH_PS), GmModel.TH_SWITCH, "Switch picked: Switch");
-        eq(GmModel.picture(GmModel.THEME_DEFAULT, GmModel.TH_PS), GmModel.THEME_PLACEHOLDER, "Default: placeholder until its art");
-        eq(GmModel.picture(GmModel.THEME_MECHA, GmModel.TH_PS), GmModel.THEME_PLACEHOLDER, "Mecha: placeholder until its art");
-        ok(GmModel.isConsole(GmModel.THEME_PLACEHOLDER), "the placeholder has a controller");
         GmModel.Caps c = new GmModel.Caps();
         ok(c.visible(GmModel.TH), "not gated: shown wherever the profile names it");
         ok(!GmModel.isGated(GmModel.TH), "no vendor call behind the theme");
         c.allow(java.util.Arrays.asList(GmModel.LAT, GmModel.AIM));
         ok(!c.visible(GmModel.TH), "a profile without theme (Z9X, HB) shows no theme tile");
         eq(GmModel.visibleGroups(c).size(), 2, "no empty Menu group");
-    }
-
-    @Test void thePictureOfADevice() {
-        eq(GmModel.theme("PlayStation 5", 0, true), GmModel.TH_PS, "PlayStation 5");
-        eq(GmModel.theme("PS5", 0, true), GmModel.TH_PS, "PS5");
-        eq(GmModel.theme("PS4 Pro", 0, true), GmModel.TH_PS, "PS4");
-        eq(GmModel.theme("Xbox Series X", 0, true), GmModel.TH_XBOX, "Xbox");
-        eq(GmModel.theme("XBOX ONE", 0, true), GmModel.TH_XBOX, "XBOX upper case");
-        eq(GmModel.theme("Nintendo Switch", 0, true), GmModel.TH_SWITCH, "Switch");
-        eq(GmModel.theme("Switch", 0, true), GmModel.TH_SWITCH, "Switch alone");
-        eq(GmModel.theme("NINTENDO", 0, true), GmModel.TH_SWITCH, "Nintendo");
-        eq(GmModel.theme("", GameDevice.VENDOR_SONY, true), GmModel.TH_PS, "nameless Sony playback = PS5");
-        eq(GmModel.theme("", GameDevice.VENDOR_SONY, false), GmModel.TH_COMPUTER, "nameless Sony non-playback");
-        eq(GmModel.theme("BDP-S6700", GameDevice.VENDOR_SONY, true), GmModel.TH_COMPUTER, "named Sony Blu-ray is no console");
-        eq(GmModel.theme("MacBook Pro", 0, true), GmModel.TH_APPLE, "MacBook = Apple icon");
-        eq(GmModel.theme("Guest's Mac", 0, true), GmModel.TH_APPLE, "Mac as a word");
-        eq(GmModel.theme("iMac", 0, true), GmModel.TH_APPLE, "iMac");
-        eq(GmModel.theme("Mac mini", 0, true), GmModel.TH_APPLE, "Mac mini");
-        eq(GmModel.theme("Apple TV", 0, true), GmModel.TH_APPLE, "Apple");
-        eq(GmModel.theme("Machine", 0, true), GmModel.TH_COMPUTER, "Mac only as a word");
-        eq(GmModel.theme("Windows PC", 0, true), GmModel.TH_WINDOWS, "Windows");
-        eq(GmModel.theme("GAMING PC", 0, true), GmModel.TH_WINDOWS, "PC as a word");
-        eq(GmModel.theme("Microsoft Surface", 0, true), GmModel.TH_WINDOWS, "Microsoft");
-        eq(GmModel.theme("Xbox Microsoft", 0, true), GmModel.TH_XBOX, "Xbox before Microsoft");
-        eq(GmModel.theme("Topcon", 0, true), GmModel.TH_COMPUTER, "pc only as a word");
-        eq(GmModel.theme("Chromecast", 0, true), GmModel.TH_COMPUTER, "other source = laptop icon");
-        eq(GmModel.theme(null, 0, false), GmModel.TH_COMPUTER, "no CEC = laptop icon");
-        // the framework's placeholder names are no names (PS5 on the Play 6: Playback_1 first, vendor 0xFFFFFF)
-        eq(GmModel.theme("Playback_1", GameDevice.VENDOR_SONY, true), GmModel.TH_PS, "Sony playback with the placeholder = PS5");
-        eq(GmModel.theme("Playback_1", 0xFFFFFF, true), GmModel.TH_COMPUTER, "placeholder, unknown vendor, no hint");
-        eq(GmModel.theme("Playback_1", 0xFFFFFF, true, true), GmModel.TH_PAD, "placeholder, unknown vendor, ALLM = pad");
-        eq(GmModel.theme("", 0x0050F2, true), GmModel.TH_XBOX, "nameless Microsoft block = Xbox");
-        eq(GmModel.theme(null, 0x0009BF, true), GmModel.TH_SWITCH, "nameless Nintendo block = Switch");
-        eq(GmModel.theme("Surface Hub", 0x0050F2, true), GmModel.TH_COMPUTER, "a named Microsoft device is no Xbox");
-        eq(GmModel.theme(null, 0, false, true), GmModel.TH_PAD, "no CEC but a console hint = generic pad");
-        eq(GmModel.theme("MacBook Pro", 0, false, true), GmModel.TH_APPLE, "a Mac never gets a pad, hint or not");
-        eq(GmModel.theme("Windows PC", 0, false, true), GmModel.TH_WINDOWS, "a PC never gets a pad, hint or not");
-        eq(GmModel.theme("Steam Deck", 0, true), GmModel.TH_PAD, "a console without a controller of its own = pad");
-        eq(GmModel.theme("Retro box", 0, true, true), GmModel.TH_PAD, "unknown named device with ALLM = pad");
-        eq(GmModel.theme(new GmModel.Source("PS5", 0, true), false), GmModel.TH_PS, "Source overload");
-        eq(GmModel.theme((GmModel.Source) null, true), GmModel.TH_PAD, "no source, hint");
-        ok(GmModel.isConsole(GmModel.TH_PAD), "the generic pad turns");
-        eq(String.join(",", GmModel.CONSOLE_THEMES), "ps,xbox,switch,pad", "themes with a controller");
-        eq(GmModel.shownName(new GmModel.Source("Playback_1", GameDevice.VENDOR_SONY, true)), "PlayStation", "brand word, never the placeholder");
-        eq(GmModel.shownName(new GmModel.Source("PlayStation 5", 0, true)), "PlayStation 5", "own name first");
-        eq(GmModel.shownName(GmModel.Source.NONE), null, "no name: the port");
-        eq(GmModel.shownName(new GmModel.Source("Playback_1", 0, true)), null, "placeholder of an unknown maker: the port");
-        ok(new GmModel.Source("A", 1, true).same(new GmModel.Source(" A ", 1, true)), "same source");
-        ok(!new GmModel.Source("A", 1, true).same(new GmModel.Source("A", 2, true)), "vendor differs");
-        eq(GmModel.glow(GmModel.TH_PS), 0xFF4C7DFF, "PS glow");
-        eq(GmModel.glow(GmModel.TH_XBOX), 0xFF3FBF5B, "Xbox glow");
-        eq(GmModel.glow(GmModel.TH_SWITCH), 0xFFFF5A51, "Switch glow");
-        eq(GmModel.glow(GmModel.TH_COMPUTER), 0xFF3B78E7, "computer glow = accent");
-        ok(GmModel.isConsole(GmModel.TH_PS) && GmModel.isConsole(GmModel.TH_XBOX) && GmModel.isConsole(GmModel.TH_SWITCH),
-                "consoles show a controller");
-        for (String c : new String[] {GmModel.TH_APPLE, GmModel.TH_WINDOWS, GmModel.TH_COMPUTER})
-            ok(!GmModel.isConsole(c), "no gamepad for a computer: " + c);
-        ok(GmModel.isKnownComputer(GmModel.TH_APPLE) && GmModel.isKnownComputer(GmModel.TH_WINDOWS)
-                && !GmModel.isKnownComputer(GmModel.TH_COMPUTER) && !GmModel.isKnownComputer(GmModel.TH_PS), "known computers");
     }
 
     @Test void theTimers() {

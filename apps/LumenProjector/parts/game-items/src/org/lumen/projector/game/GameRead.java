@@ -2,7 +2,9 @@
 package org.lumen.projector.game;
 
 import java.util.EnumMap;
+import java.util.EnumSet;
 import java.util.Map;
+import java.util.Set;
 
 /** One read of what the game menu shows. What did not answer, or not with a value of this projector, is not there. */
 public final class GameRead {
@@ -14,6 +16,8 @@ public final class GameRead {
     /** The source asks for the game mode; null: not read here. */
     public Boolean allm;
     final Map<GameItem, Integer> raw = new EnumMap<>(GameItem.class);
+    /** The items that take no write in this boot any more: a read-back has disagreed. */
+    public final Set<GameItem> closed = EnumSet.noneOf(GameItem.class);
 
     /** The vendor's own value, null without one. */
     public Integer raw(GameItem i) { return raw.get(i); }

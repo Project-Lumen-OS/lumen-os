@@ -121,10 +121,10 @@ final class GmPopup extends GmPart {
         GmOverlays ov = ctl.overlays;
         boolean on = ov != null && ov.aimOn();
         int style = ov == null ? 1 : ov.aimStyle(), col = ov == null ? 0 : ov.aimColour();
-        int colour = GmModel.AIM_COLOURS[col];
+        int colour = GmFocus.AIM_COLOURS[col];
         // switch row
         RectF row = new RectF(x, y, x + w, y + 68);
-        boolean f0 = ctl.aimRow == GmModel.AIM_ROW_TOGGLE;
+        boolean f0 = ctl.aimRow == GmFocus.AIM_ROW_TOGGLE;
         if (f0) { fill.setColor(ACCENT); c.drawRoundRect(row, Theme.Radius.MENU_ROW, Theme.Radius.MENU_ROW, fill); }
         tRow.setColor(INK);
         c.drawText(cx.getString(R.string.lumen_gm_aim), x + 18, row.centerY() + 8, tRow);
@@ -135,12 +135,12 @@ final class GmPopup extends GmPart {
         c.drawCircle(on ? sw.right - 16 : sw.left + 16, sw.centerY(), 13, fill);
         y += 68;
         // styles
-        boolean f1 = ctl.aimRow == GmModel.AIM_ROW_STYLE;
+        boolean f1 = ctl.aimRow == GmFocus.AIM_ROW_STYLE;
         tSmallLabel.setColor(f1 ? Theme.Color.WHITE : MUTE);
         c.drawText(cx.getString(R.string.lumen_gm_aim_style), x + 18, y + 22, tSmallLabel);
         y += 30;
         float gap = 10, cw = (w - 16 - 4 * gap) / 5;
-        for (int i = 0; i < GmModel.AIM_STYLES; i++) {
+        for (int i = 0; i < GmFocus.AIM_STYLES; i++) {
             float gx = x + 8 + (i % 5) * (cw + gap), gy = y + (i / 5) * (72 + gap);
             RectF cell = new RectF(gx, gy, gx + cw, gy + 72);
             boolean fc = f1 && i == style;
@@ -158,11 +158,11 @@ final class GmPopup extends GmPart {
         }
         y += 2 * 72 + gap + 16;
         // colours
-        boolean f2 = ctl.aimRow == GmModel.AIM_ROW_COLOUR;
+        boolean f2 = ctl.aimRow == GmFocus.AIM_ROW_COLOUR;
         tSmallLabel.setColor(f2 ? Theme.Color.WHITE : MUTE);
         c.drawText(cx.getString(R.string.lumen_gm_aim_colour), x + 18, y + 22, tSmallLabel);
         y += 30;
-        for (int i = 0; i < GmModel.AIM_COLOURS.length; i++) {
+        for (int i = 0; i < GmFocus.AIM_COLOURS.length; i++) {
             float sx = x + 18 + 22 + i * (44 + 14), sy = y + 22;
             boolean fc = f2 && i == col;
             float rad = fc ? 22 * 1.18f : 22;
@@ -172,7 +172,7 @@ final class GmPopup extends GmPart {
                 fill.setColor(Palette.alpha(PANEL, Theme.Alpha.OPAQUE));
                 c.drawCircle(sx, sy, rad + 3, fill);
             }
-            fill.setColor(GmModel.AIM_COLOURS[i]);
+            fill.setColor(GmFocus.AIM_COLOURS[i]);
             c.drawCircle(sx, sy, rad, fill);
         }
         y += 44 + 14;
@@ -180,7 +180,7 @@ final class GmPopup extends GmPart {
         c.drawRect(x + 18, y + 8, x + w - 18, y + 9, fill);
         y += 17;
         // move row
-        boolean f3 = ctl.aimRow == GmModel.AIM_ROW_MOVE;
+        boolean f3 = ctl.aimRow == GmFocus.AIM_ROW_MOVE;
         RectF mr = new RectF(x, y, x + w, y + 68);
         if (f3) { fill.setColor(ACCENT); c.drawRoundRect(mr, Theme.Radius.MENU_ROW, Theme.Radius.MENU_ROW, fill); }
         tRow.setColor(INK);

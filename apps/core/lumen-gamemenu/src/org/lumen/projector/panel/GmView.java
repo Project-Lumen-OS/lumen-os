@@ -106,7 +106,7 @@ final class GmView extends View implements Gm3dView.Listener {
     private void startPicture(String theme) {
         pictureTheme = theme;
         picture.show(theme);
-        if (!GmModel.isConsole(theme)) gate.off();
+        if (!GmTheme.isConsole(theme)) gate.off();
         else if (model != null && gate.begin(theme, true, isHardwareAccelerated(), SystemClock.uptimeMillis())) {
             model.show(theme);
             return;

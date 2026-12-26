@@ -45,7 +45,7 @@ final class Gm3dTest {
         }
     }
 
-    static final String[] THEMES = GmModel.CONSOLE_THEMES;
+    static final String[] THEMES = GmTheme.CONSOLES;
     private static final ThreadMXBean WORK = ManagementFactory.getThreadMXBean();
 
     private static final Path DIR = Path.of(System.getProperty("gm3d"));

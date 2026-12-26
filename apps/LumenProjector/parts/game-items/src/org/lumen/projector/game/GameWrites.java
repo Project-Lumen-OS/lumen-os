@@ -17,7 +17,8 @@ import java.util.function.IntUnaryOperator;
  *   <li>A write ends with the vendor's own answer to the getter, asked again until it agrees or its time is over. Each question is a
  *       job of its own ({@link GameLane}).</li>
  *   <li>An item is written only after its getter answered with a value of this projector in this boot. A read-back that disagrees
- *       closes it until the next boot ({@link GameSteps#proven} ones excepted).</li>
+ *       closes it until the next boot ({@link GameSteps#proven} ones excepted), one that does not come says nothing about it. Every
+ *       {@link #read} names the closed ones ({@link GameRead#closed}), so nobody keeps a list of his own.</li>
  *   <li>Nothing goes out for an input that is not on the window: the vendor keeps all of it per input.</li>
  * </ul>
  * What takes a {@link GameHal} is on the HAL thread, the rest is for any thread. Plain Java.
@@ -225,7 +226,7 @@ public final class GameWrites {
 
     private void readBack(GameHal h, GameItem i, int want, Get back, Done done) {
         poll(i.key, h, back, raw -> agrees(i, raw, want), lane.now() + ITEM_WAIT_MS, ITEM_POLL_MS, (h2, raw) -> {
-            if (h2 != null && !agrees(i, raw, want) && !steps.proven(i)) gates.put(i, Gate.CLOSED);
+            if (h2 != null && raw != NONE && !agrees(i, raw, want) && !steps.proven(i)) gates.put(i, Gate.CLOSED);
             done.done(h2, raw);
         });
     }
@@ -272,6 +273,7 @@ public final class GameWrites {
     private void read(GameRead r, GameHal h, GameItem i, Get get) {
         int raw = read(h, i, get);
         if (raw != NONE) r.raw.put(i, raw);
+        if (gate(i) == Gate.CLOSED) r.closed.add(i);
     }
 
     /** One getter: its answer opens the item or not. {@link #NONE}: none, or not one of this projector. */

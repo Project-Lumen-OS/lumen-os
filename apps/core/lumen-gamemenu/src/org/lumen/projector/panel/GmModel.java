@@ -1,12 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
-import org.lumen.hdmiports.GameDevice;
-
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
 
 /**
@@ -26,8 +23,8 @@ import java.util.Map;
  *   aim  crosshair        no vendor call, our own window
  *   fps  frame counter    no write, our own window, the frame rate of 662 (proven)
  *   fs   AMD FreeSync Premium (stock xhplayer AMD_FREE_SYNC_PREMIUM: TV 172 / 173)                  NEW, gated
- * A gated item is shown only after its getter answered a value inside the stock range on this unit (capability
- * check), and every write is read back: a read-back that disagrees hides the item for the rest of this boot.
+ * A gated item is shown only after its getter answered a value inside the stock range on this unit ({@link Caps}), and
+ * every write is read back.
  * 21:9 and 32:9 (stock common values 6 / 7) are offered where the profile names their wire values (game_menu.ar_wide:
  * TV 35 setAspectRatio 5 / 6, stock GmDisplayManager.getVideoRatioFromCommonVal on GMPF2); a profile that names none does not
  * have them (the 665 values for them were never read live). Stock rules: VRR and FreeSync not with a wide
@@ -88,7 +85,7 @@ final class GmModel {
             case FPS: return 4;
             case AR: return 4;          // Auto, 16:9, 21:9, 32:9 (the wide two only with the profile's ar_wide)
             case AIM: case SO: return 0;
-            case TH: return THEMES.length;
+            case TH: return GmTheme.THEMES.length;
             default: return 2;
         }
     }
@@ -104,49 +101,35 @@ final class GmModel {
     }
 
     // ================================================================== capabilities
-    static final int CAP_UNKNOWN = 0, CAP_OK = 1, CAP_FAILED = 2;
-
-    /** Capability of every gated item on this unit, this boot. */
+    /**
+     * Which tiles this unit has: those of its profile, the gated ones once their getter has answered with a value of the stock in this
+     * boot. One that does not answer for a moment stays, its value is not known then. The projector closes an item whose read-back has
+     * disagreed, and says so with every read ({@link GameMenu.Snap#closed}).
+     */
     static final class Caps {
-        final Map<String, Integer> cap = new LinkedHashMap<>();
-
-        Caps() { for (String g : GATED) cap.put(g, CAP_UNKNOWN); }
-
-        int get(String k) { Integer v = cap.get(k); return v == null ? CAP_OK : v; }
-
-        /** A getter answered: OK when the raw value is inside the stock range; a FAILED item stays failed. */
-        void onRead(String k, int raw) {
-            if (!cap.containsKey(k) || get(k) == CAP_FAILED) return;
-            cap.put(k, plain(k, raw) == BAD ? CAP_UNKNOWN : CAP_OK);
-        }
-
-        /** The getter threw or the HAL did not answer: not proven, hidden (a FAILED item stays failed). */
-        void onNoAnswer(String k) {
-            if (cap.containsKey(k) && get(k) != CAP_FAILED) cap.put(k, CAP_UNKNOWN);
-        }
-
-        /** A write was read back. Returns true when it took; a disagreeing read-back hides the item. */
-        boolean onReadBack(String k, int want, int rawBack) {
-            boolean ok = plain(k, rawBack) == want;
-            if (!ok && cap.containsKey(k)) cap.put(k, CAP_FAILED);
-            return ok;
-        }
-
+        /** Every gated item, and whether its getter has answered. */
+        private final Map<String, Boolean> gated = new LinkedHashMap<>();
+        private java.util.Set<String> closed = java.util.Collections.emptySet();
         /** The device profile's game_menu.items (null: every item); an item the profile lacks is never shown. */
         private java.util.Set<String> allowed;
+
+        Caps() { for (String g : GATED) gated.put(g, false); }
+
+        /** A getter answered {@code raw}. */
+        void onRead(String k, int raw) { if (gated.containsKey(k) && plain(k, raw) != BAD) gated.put(k, true); }
+
+        void close(java.util.Collection<String> items) { closed = new java.util.HashSet<>(items); }
 
         void allow(java.util.Collection<String> items) {
             allowed = items == null ? null : new java.util.HashSet<>(items);
         }
 
         /** Items the device profile gates (game_menu.gated): hidden until their getter answered in range. */
-        void gate(java.util.Collection<String> items) {
-            if (items != null) for (String k : items) if (!cap.containsKey(k)) cap.put(k, CAP_UNKNOWN);
-        }
+        void gate(java.util.Collection<String> items) { if (items != null) for (String k : items) gated.putIfAbsent(k, false); }
 
         boolean visible(String k) {
             if (SO.equals(k) && !visible(AR)) return false;      // the shift moves the aspect item's wide frame
-            return (allowed == null || allowed.contains(k)) && (!cap.containsKey(k) || get(k) == CAP_OK);
+            return (allowed == null || allowed.contains(k)) && !closed.contains(k) && gated.getOrDefault(k, true);
         }
     }
 
@@ -210,6 +193,13 @@ final class GmModel {
         return SND_OFF + v;
     }
 
+    /** The menu value of what the projector reads after a write of {@code k}, BAD for none of the menu's. */
+    static int read(String k, int raw) {
+        if (raw == BAD || !AR.equals(k)) return raw == BAD ? BAD : plain(k, raw);
+        int v = arOf(raw);
+        return v < 0 ? BAD : v;
+    }
+
     /** Response speed of a 647 option: 1 turbo (2, 3), 0 standard (0, 1), BAD otherwise. */
     static int latOf(int opt) { return (opt == 2 || opt == 3) ? 1 : (opt == 0 || opt == 1) ? 0 : BAD; }
 
@@ -269,7 +259,7 @@ final class GmModel {
     /** Whether option {@code i} of item {@code k} is offered on this device. */
     static boolean optionOffered(String k, int i) {
         if (AR.equals(k)) return arWire(i) >= 0;
-        if (TH.equals(k)) return i >= 0 && i < THEMES.length && THEME_DRAWN[i];
+        if (TH.equals(k)) return i >= 0 && i < GmTheme.THEMES.length && GmTheme.DRAWN[i];
         if (CS.equals(k)) return i >= 0 && i < csOffered.length && csOffered[i];
         return i >= 0 && i < count(k);
     }
@@ -354,31 +344,6 @@ final class GmModel {
         return newLat == 1 && curLat != 1 && !Boolean.TRUE.equals(fullFrame);
     }
 
-    // ================================================================== screen shift
-    /** GameMenu.Io.shift ops. */
-    static final int SHIFT_READ = 0, SHIFT_MOVE = 1, SHIFT_RESET = 2;
-    /** Stock ScreenOffsetDialog: 3 UI lines per UP / DOWN on the 1080-line UI. */
-    static final int SHIFT_STEP = 3, UI_LINES = 1080;
-
-    /** Stock vOffset = 1080f / the panel lines (DM 57 disp_height); 1 while unknown (the stock field's start value). */
-    static float shiftScale(int panel) { return panel > 0 ? UI_LINES / (float) panel : 1f; }
-
-    /** The band in UI lines {top, height} of an Io.shift answer {left, top, width, height, panel} (stock initDisplayArea). */
-    static int[] shiftBand(int[] a) {
-        float k = shiftScale(a[4]);
-        return new int[] {(int) (a[1] * k), (int) (a[3] * k)};
-    }
-
-    /** UP / DOWN: the band top 3 lines up or down, kept on the screen (stock dispatchKeyEvent); other keys: as is. */
-    static int shiftNudge(int top, int height, int d) {
-        if (d == UP) return Math.max(0, top - SHIFT_STEP);
-        if (d == DOWN) return Math.max(0, Math.min(UI_LINES - height, top + SHIFT_STEP));
-        return top;
-    }
-
-    /** The panel line stock sends for a UI top: (int) (top / vOffset). */
-    static int shiftWire(int top, int panel) { return (int) (top / shiftScale(panel)); }
-
     // ================================================================== presets
     static final int P_COMPETE = 0, P_BALANCE = 1, P_STORY = 2, PRESETS = 3;
 
@@ -427,7 +392,7 @@ final class GmModel {
         boolean vrrVisible = c.visible(VRR);
         Integer vrrWant = vrrVisible ? want.get(VRR) : null;
         if (vrrWant != null && vrrWant == 1 && s.get(AR) >= 2) out.add(new Step(AR, 0));
-        if (vrrWant != null && vrrWant == 0 && vrrNow == 1) out.add(new Step(VRR, 0));
+        if (vrrWant != null && vrrWant == 0 && vrrNow != 0) out.add(new Step(VRR, 0));      // also when it is not known: it may be on
         int lat = s.get(LAT), hfr = s.get(HFR);
         int latW = want.containsKey(LAT) ? want.get(LAT) : lat;
         int hfrW = want.containsKey(HFR) ? want.get(HFR) : hfr;
@@ -461,245 +426,6 @@ final class GmModel {
         }
         return -1;
     }
-
-    // ================================================================== focus map (D-pad)
-    static final int UP = 0, DOWN = 1, LEFT = 2, RIGHT = 3;
-    static final int Z_DOCK = 0, Z_PRESETS = 1;
-
-    /**
-     * Next focus {zone, index, rememberedDockIndex} for a D-pad key. Dock: LEFT / RIGHT along the tiles (no wrap),
-     * UP to the preset below the tile's third of the dock. Presets: LEFT / RIGHT, DOWN back to the remembered tile.
-     */
-    static int[] move(int zone, int idx, int lastDock, int key, int tiles, int presets) {
-        if (tiles <= 0) return new int[] {Z_PRESETS, Math.max(0, Math.min(idx, presets - 1)), 0};
-        if (zone == Z_DOCK) {
-            switch (key) {
-                case LEFT: return new int[] {Z_DOCK, Math.max(0, idx - 1), Math.max(0, idx - 1)};
-                case RIGHT: return new int[] {Z_DOCK, Math.min(tiles - 1, idx + 1), Math.min(tiles - 1, idx + 1)};
-                case UP: return new int[] {Z_PRESETS, presetBelow(idx, tiles, presets), idx};
-                default: return new int[] {Z_DOCK, idx, idx};
-            }
-        }
-        switch (key) {
-            case LEFT: return new int[] {Z_PRESETS, Math.max(0, idx - 1), lastDock};
-            case RIGHT: return new int[] {Z_PRESETS, Math.min(presets - 1, idx + 1), lastDock};
-            case DOWN: return new int[] {Z_DOCK, Math.max(0, Math.min(tiles - 1, lastDock)), lastDock};
-            default: return new int[] {Z_PRESETS, idx, lastDock};
-        }
-    }
-
-    static int presetBelow(int idx, int tiles, int presets) {
-        if (presets <= 0) return 0;
-        return Math.max(0, Math.min(presets - 1, idx * presets / Math.max(1, tiles)));
-    }
-
-    /** Popup list: UP / DOWN clamp; returns the new row. */
-    static int popupMove(int row, int key, int rows) {
-        if (key == UP) return Math.max(0, row - 1);
-        if (key == DOWN) return Math.min(rows - 1, row + 1);
-        return row;
-    }
-
-    // ---- crosshair popup: rows toggle, styles (5 x 2), colours, move
-    static final int AIM_ROW_TOGGLE = 0, AIM_ROW_STYLE = 1, AIM_ROW_COLOUR = 2, AIM_ROW_MOVE = 3, AIM_ROWS = 4;
-    static final int AIM_STYLES = 10, AIM_COLS = 5;
-    /** Colours of the crosshair, the stock default #51E915 first. */
-    static final int[] AIM_COLOURS = {0xFF51E915, 0xFFFFE600, 0xFF1A8DF2, 0xFFF62522, 0xFFFFFFFF};
-
-    /**
-     * Crosshair popup key {row, style, colour}: in the style grid LEFT / RIGHT walk all styles (wrapping), DOWN on the
-     * first line goes to the second line, UP on the second line to the first; in the colours LEFT / RIGHT wrap; other
-     * UP / DOWN move between rows.
-     */
-    static int[] aimMove(int row, int style, int colour, int key) {
-        if (row == AIM_ROW_STYLE) {
-            if (key == LEFT) return new int[] {row, (style + AIM_STYLES - 1) % AIM_STYLES, colour};
-            if (key == RIGHT) return new int[] {row, (style + 1) % AIM_STYLES, colour};
-            if (key == DOWN && style < AIM_COLS) return new int[] {row, style + AIM_COLS, colour};
-            if (key == UP && style >= AIM_COLS) return new int[] {row, style - AIM_COLS, colour};
-        }
-        if (row == AIM_ROW_COLOUR) {
-            int n = AIM_COLOURS.length;
-            if (key == LEFT) return new int[] {row, style, (colour + n - 1) % n};
-            if (key == RIGHT) return new int[] {row, style, (colour + 1) % n};
-        }
-        return new int[] {popupMove(row, key, AIM_ROWS), style, colour};
-    }
-
-    /** Crosshair position in design px (1920 x 1080), 6 px per key, kept 80 px off the edges. */
-    /**
-     * Where the crosshair and the frame counter are drawn. Stock xhplayer draws them inside its HDMI activity
-     * (InputActivity GameView: CrossHairCell, FpsCell; their visibility is their own switch only) and its game menu is a
-     * translucent activity above it (GameMenuActivity), so the open menu covers them. Here the layer window draws them
-     * while the menu is closed; while it is open the menu draws them as its bottom layer (GmView: under the shade, the
-     * cards, the dock and the popups) and the layer keeps only the crosshair being moved (Lumen's move mode).
-     */
-    static boolean layerAim(boolean menu, boolean moving, boolean aimOn) { return moving || (aimOn && !menu); }
-
-    /** The frame counter of the layer window: only while the menu is closed (the menu draws it under itself). */
-    static boolean layerFps(boolean menu, int fpsPos) { return fpsPos != 0 && !menu; }
-
-    /** The crosshair the open menu draws under itself: switched on and not being moved (the layer shows that one). */
-    static boolean menuAim(boolean moving, boolean aimOn) { return aimOn && !moving; }
-
-    static final int AIM_STEP = 6, AIM_MIN_X = 80, AIM_MAX_X = 1840, AIM_MIN_Y = 80, AIM_MAX_Y = 1000;
-
-    static int[] aimNudge(int x, int y, int key) {
-        int dx = key == LEFT ? -AIM_STEP : key == RIGHT ? AIM_STEP : 0;
-        int dy = key == UP ? -AIM_STEP : key == DOWN ? AIM_STEP : 0;
-        return new int[] {Math.max(AIM_MIN_X, Math.min(AIM_MAX_X, x + dx)), Math.max(AIM_MIN_Y, Math.min(AIM_MAX_Y, y + dy))};
-    }
-
-    // ================================================================== console theme and its controller
-    static final String TH_PS = "ps", TH_XBOX = "xbox", TH_SWITCH = "switch";
-    /**
-     * A console without a controller of its own (Steam Deck), and one that does not say which it is while it asks for game mode
-     * itself (ALLM) or the user marked the input as a console: the generic gamepad (the same licensed paxillop pad as
-     * Xbox, graphite, no letters).
-     */
-    static final String TH_PAD = "pad";
-    /** Computers: no gamepad, a flat monochrome icon with a soft glow and no turntable. */
-    static final String TH_APPLE = "apple", TH_WINDOWS = "windows", TH_COMPUTER = "computer";
-    /** Every theme with a controller, a model in assets/gm3d and a still picture in assets/gamemenu. */
-    static final String[] CONSOLE_THEMES = {TH_PS, TH_XBOX, TH_SWITCH, TH_PAD};
-
-    /**
-     * What the HDMI-CEC device list says about the device behind the port (HdmiDeviceInfo of the first source device
-     * on that port). The PS5 first shows up as "Playback_1" with an unknown vendor, then about a second later as
-     * Sony 0x080046 "PlayStation 5": read it again while the menu is
-     * open instead of keeping the first answer.
-     */
-    static final class Source {
-        static final Source NONE = new Source(null, 0, false);
-        final String name;
-        final int vendor;
-        final boolean playback;
-
-        Source(String name, int vendor, boolean playback) {
-            this.name = name == null ? null : name.trim();
-            this.vendor = vendor;
-            this.playback = playback;
-        }
-
-        boolean same(Source o) {
-            return o != null && vendor == o.vendor && playback == o.playback
-                    && (name == null ? o.name == null : name.equals(o.name));
-        }
-
-        @Override public String toString() {
-            return "'" + name + "' vendor=0x" + Integer.toHexString(vendor) + (playback ? " playback" : "");
-        }
-    }
-
-    /** {@link #theme(String, int, boolean, boolean)} without a console hint. */
-    static String theme(String cecName, int vendorId, boolean playback) {
-        return theme(cecName, vendorId, playback, false);
-    }
-
-    static String theme(Source s, boolean consoleHint) {
-        Source x = s == null ? Source.NONE : s;
-        return theme(x.name, x.vendor, x.playback, consoleHint);
-    }
-
-    /**
-     * Picture for the device behind the HDMI port. Consoles (lumen-hdmiports GameDevice, the one rule of every Lumen app)
-     * get their licensed controller.
-     * a computer never gets a gamepad: a Mac (name says Mac, MacBook, iMac or Apple) the Apple icon,
-     * a Windows PC (Windows, Microsoft, PC as a word) the Windows icon. A device that names nothing known gets the
-     * generic gamepad when {@code consoleHint} (it asks for game mode itself with ALLM, or the user marked the input
-     * as a console: computers do neither), else the plain laptop icon.
-     */
-    static String theme(String cecName, int vendorId, boolean playback, boolean consoleHint) {
-        GameDevice.Brand console = GameDevice.brand(cecName, vendorId, playback);
-        if (console != null) {
-            switch (console) {
-                case PLAYSTATION: return TH_PS;
-                case XBOX: return TH_XBOX;
-                case NINTENDO: return TH_SWITCH;
-                default: return TH_PAD;
-            }
-        }
-        String real = GameDevice.realName(cecName);
-        String n = real == null ? "" : real.toLowerCase(Locale.ROOT);
-        if (n.contains("apple") || n.contains("macbook") || n.contains("imac") || n.matches(".*\\bmac\\b.*")
-                || n.contains("mac mini") || n.contains("mac studio") || n.contains("mac pro")) return TH_APPLE;
-        if (n.contains("windows") || n.contains("microsoft") || n.matches(".*\\bpc\\b.*")) return TH_WINDOWS;
-        return consoleHint ? TH_PAD : TH_COMPUTER;
-    }
-
-    /**
-     * Name on the status card: the device's own name; a console found by its vendor alone gets the plain brand word;
-     * null otherwise (the card shows the port). Never the framework's placeholder.
-     */
-    static String shownName(Source s) {
-        String real = GameDevice.realName(s.name);
-        if (real != null) return real;
-        GameDevice.Brand console = GameDevice.brand(s.name, s.vendor, s.playback);
-        return console == null ? null : console.label;
-    }
-
-    /** Glow behind the picture (computers: a soft neutral glow). */
-    static int glow(String theme) {
-        switch (theme) {
-            case TH_PS: return 0xFF4C7DFF;
-            case TH_XBOX: return 0xFF3FBF5B;
-            case TH_SWITCH: return 0xFFFF5A51;
-            case TH_APPLE: return 0xFFB9C3D6;
-            case TH_WINDOWS: return 0xFF2D8CFF;
-            default: return 0xFF3B78E7;
-        }
-    }
-
-    // ---- the menu theme row (stock MENU_THEME)
-    /**
-     * Theme values in the stock list order (xhplayer BaseConfigKt.MENU_THEME: Default, Switch, Play Station, Xbox,
-     * Mecha, Auto); stored per HDMI port by these tokens (stock GameMenuUtils menuTheme_<hdmi name>, Auto when unset).
-     */
-    static final String[] THEMES = {"default", "switch", "ps", "xbox", "mecha", "auto"};
-    static final int THEME_DEFAULT = 0, THEME_SWITCH = 1, THEME_PS = 2, THEME_XBOX = 3, THEME_MECHA = 4, THEME_AUTO = 5;
-    /**
-     * Themes with our own art. Default and Mecha wait for the pick of their art: hidden from the
-     * list until then, and a stored value of theirs shows the PLACEHOLDER picture below.
-     */
-    static final boolean[] THEME_DRAWN = {false, true, true, true, false, true};
-    /** PLACEHOLDER picture of Default and Mecha until their own art lands: the generic pad. */
-    static final String THEME_PLACEHOLDER = TH_PAD;
-
-    /** Menu value of a stored token: Auto for none or an unknown token. */
-    static int themeIndex(String token) {
-        for (int i = 0; i < THEMES.length; i++) if (THEMES[i].equals(token)) return i;
-        return THEME_AUTO;
-    }
-
-    static String themeToken(int v) {
-        if (v < 0 || v >= THEMES.length) throw new IllegalArgumentException("theme " + v);
-        return THEMES[v];
-    }
-
-    /**
-     * The card's picture for menu theme {@code v}: Auto keeps {@code auto} (the device's own picture, {@link #theme});
-     * a console theme its controller; Default and Mecha the placeholder until their art lands.
-     */
-    static String picture(int v, String auto) {
-        switch (v) {
-            case THEME_SWITCH: return TH_SWITCH;
-            case THEME_PS: return TH_PS;
-            case THEME_XBOX: return TH_XBOX;
-            case THEME_DEFAULT: case THEME_MECHA: return THEME_PLACEHOLDER;
-            default: return auto;
-        }
-    }
-
-    /** A console: its controller turns, then sways. Computers show a still icon. */
-    static boolean isConsole(String theme) {
-        return TH_PS.equals(theme) || TH_XBOX.equals(theme) || TH_SWITCH.equals(theme) || TH_PAD.equals(theme);
-    }
-
-    /** A known computer (Mac or Windows): the status line says "computer". */
-    static boolean isKnownComputer(String theme) { return TH_APPLE.equals(theme) || TH_WINDOWS.equals(theme); }
-
-    /** The still picture of a console among the assets. */
-    static String picturePath(String theme) { return "gamemenu/" + theme + ".webp"; }
 
     // ================================================================== frame counter
     static final int FPS_OFF = 0, FPS_LEFT = 1, FPS_CENTRE = 2, FPS_RIGHT = 3;

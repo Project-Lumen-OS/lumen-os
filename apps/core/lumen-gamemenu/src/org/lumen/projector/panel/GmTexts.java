@@ -73,12 +73,12 @@ final class GmTexts {
     /** Stock theme names: the console names as brands (stock "Switch", "Play Station", "Xbox"), the rest translated. */
     private static String theme(Context c, int v) {
         switch (v) {
-            case GmModel.THEME_DEFAULT: return c.getString(R.string.lumen_gm_theme_default);
-            case GmModel.THEME_SWITCH: return "Switch";
-            case GmModel.THEME_PS: return "PlayStation";
-            case GmModel.THEME_XBOX: return "Xbox";
-            case GmModel.THEME_MECHA: return c.getString(R.string.lumen_gm_theme_mecha);
-            case GmModel.THEME_AUTO: return c.getString(R.string.lumen_gm_auto);
+            case GmTheme.THEME_DEFAULT: return c.getString(R.string.lumen_gm_theme_default);
+            case GmTheme.THEME_SWITCH: return "Switch";
+            case GmTheme.THEME_PS: return "PlayStation";
+            case GmTheme.THEME_XBOX: return "Xbox";
+            case GmTheme.THEME_MECHA: return c.getString(R.string.lumen_gm_theme_mecha);
+            case GmTheme.THEME_AUTO: return c.getString(R.string.lumen_gm_auto);
             default: return "";
         }
     }
@@ -90,12 +90,13 @@ final class GmTexts {
             if (raw == GmModel.AR_ORIGINAL) return c.getString(R.string.lumen_m_panel_aspect_original);
         }
         if (GmModel.SO.equals(k)) return option(c, k, 0);   // stock: the button text Adjust, no value
-        if (v == GmModel.BAD) return loaded ? "" : "\u2026";
+        if (v == GmModel.BAD) return loaded ? "\u2014" : "\u2026";
         return option(c, k, v);
     }
 
     /** The text above the values of an open item, "" for one that the stock says nothing about. */
     static String description(Context c, String k, int v) {
+        if (v == GmModel.BAD) return "";
         switch (k) {
             case GmModel.LAT: return c.getString(v == 1 ? R.string.lumen_gm_lat_d1 : R.string.lumen_gm_lat_d0);
             case GmModel.VRR: return c.getString(v == 1 ? R.string.lumen_gm_vrr_d1 : R.string.lumen_gm_vrr_d0);

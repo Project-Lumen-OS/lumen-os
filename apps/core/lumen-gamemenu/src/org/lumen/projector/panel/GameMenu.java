@@ -25,6 +25,7 @@ import org.lumen.projector.ui.PanelHost;
 import org.lumen.projector.ui.Stay;
 
 import java.util.List;
+import java.util.Set;
 import java.util.function.Consumer;
 
 /**
@@ -38,8 +39,8 @@ import java.util.function.Consumer;
  * session (Io.activePort). The watcher polls 55 every 3 s only while an HDMI session is on screen and the
  * screen is on; it also keeps our own crosshair and frame counter windows (GmOverlays) up only during a game.
  *
- * The projector is behind {@link Io}: this module makes no vendor call and knows no family. An item that its getter has not
- * answered is not shown (GmModel.Caps), and every write is read back.
+ * The projector is behind {@link Io}: this module makes no vendor call and knows no family. An item that its getter has never
+ * answered is not shown (GmModel.Caps), one that does not answer now has a dash, and every write is read back.
  *
  * <p>Windows: through the PanelHost given to {@link #install}, the overlay host unless the
  * device gives its activity host; the crosshair and frame counter layers need a host with static layers (an
@@ -55,7 +56,7 @@ public final class GameMenu {
 
     private GameMenu() {}
 
-    /** Capabilities of the gated items on this unit, this boot (shared by every show). */
+    /** Which tiles this unit has, learned from every read since the start (shared by every show). */
     static final GmModel.Caps CAPS = new GmModel.Caps();
 
     // ================================================================== HAL side
@@ -71,6 +72,8 @@ public final class GameMenu {
         Integer vrr, pic, dark, snd;         // raw replies of the gated getters, null = no answer
         Integer cs, hdrMode;                 // menu values (GmModel.CS / HDR), null = no answer or not offered now
         Integer fs;                          // AMD FreeSync Premium 0 / 1, null = no answer
+        /** The items that the projector takes no write of in this boot any more, null = it did not answer. */
+        Set<String> closed;
     }
 
     /** The menu's access to the projector (panel/GameMenuIo of the app; a test gives its own). Callbacks on main. */
@@ -99,7 +102,7 @@ public final class GameMenu {
         default int hdmiPorts() { return 2; }
 
         /**
-         * Screen shift (stock SCREEN_OFFSET, ScreenOffsetDialog): {@code op} GmModel.SHIFT_READ, SHIFT_MOVE to panel line
+         * Screen shift (stock SCREEN_OFFSET, ScreenOffsetDialog): {@code op} GmShift.READ, SHIFT_MOVE to panel line
          * {@code top}, SHIFT_RESET; cb on the main thread with {left, top, width, height, panel lines} after it, null when
          * refused or unanswered (a device without the item: always null).
          */
@@ -119,7 +122,7 @@ public final class GameMenu {
     static PanelHost sHost;
 
     /**
-     * The menu theme picked on each HDMI port (GmModel.THEMES tokens, null = never picked: Auto). Stock keeps it per
+     * The menu theme picked on each HDMI port (GmTheme.THEMES tokens, null = never picked: Auto). Stock keeps it per
      * HDMI input name in its own storage (GameMenuUtils menuTheme_<hdmi name>); here the menu's preferences.
      */
     interface Themes {
@@ -206,7 +209,7 @@ public final class GameMenu {
         Context app = c.getApplicationContext();
         if (sPanel != null && sPanel.isShowing()) return;
         Watch w = Watch.sInstance;
-        GmModel.Source src = w == null ? GmModel.Source.NONE : w.source(port);
+        GmTheme.Source src = w == null ? GmTheme.Source.NONE : w.source(port);
         boolean marked = false;
         try { marked = sIo.isConsolePort(port); } catch (Throwable t) { Log.d(TAG, "console mark: " + t); }
         GmController ctl = new GmController(app, sIo, port, first, src, marked);
@@ -234,7 +237,7 @@ public final class GameMenu {
             final int port = sIo.activePort();
             if (!hdmiPort(port)) { fallback.run(); return; }
             sIo.gameRunning(running -> {
-                if (Boolean.TRUE.equals(running) && sIo.activePort() == port) show(app, port, false);
+                if (runs(running) && sIo.activePort() == port) show(app, port, false);
                 else fallback.run();
             });
         } catch (Throwable t) {
@@ -255,7 +258,7 @@ public final class GameMenu {
             final int port = sIo.activePort();
             if (!hdmiPort(port)) { sHost.note(app.getString(R.string.lumen_gm_need_source)); return; }
             sIo.gameRunning(running -> {
-                if (Boolean.TRUE.equals(running) && sIo.activePort() == port) show(app, port, false);
+                if (runs(running) && sIo.activePort() == port) show(app, port, false);
                 else sHost.note(app.getString(R.string.lumen_gm_need_game_mode));
             });
         } catch (Throwable t) {
@@ -328,6 +331,9 @@ public final class GameMenu {
         return out;
     }
 
+    /** What the vendor has just answered; without an answer what the watcher knows. */
+    private static boolean runs(Boolean answer) { return answer == null ? gameRunning() : answer; }
+
     /** Game mode is running on the HDMI input on screen (last watcher read, at most a few seconds old). Main. */
     static boolean gameRunning() {
         Watch w = Watch.sInstance;
@@ -347,8 +353,8 @@ public final class GameMenu {
         volatile int runningPort;
         private boolean firstPending;
         private long cecAt;
-        private final GmModel.Source[] sources = {GmModel.Source.NONE, GmModel.Source.NONE, GmModel.Source.NONE,
-                GmModel.Source.NONE};                  // index = HDMI port 1..3
+        private final GmTheme.Source[] sources = {GmTheme.Source.NONE, GmTheme.Source.NONE, GmTheme.Source.NONE,
+                GmTheme.Source.NONE};                  // index = HDMI port 1..3
         private final String[] logged = new String[sources.length];   // index = HDMI port 1..3
         private final Runnable tick = this::tick;
 
@@ -358,7 +364,7 @@ public final class GameMenu {
             main.postDelayed(tick, TICK_MS);
         }
 
-        GmModel.Source source(int port) { return hdmiPort(port) && port < sources.length ? sources[port] : GmModel.Source.NONE; }
+        GmTheme.Source source(int port) { return hdmiPort(port) && port < sources.length ? sources[port] : GmTheme.Source.NONE; }
 
         /** A CEC read of {@code port} now (the menu just opened). Main thread. */
         void refreshCec(int port) {
@@ -401,8 +407,9 @@ public final class GameMenu {
             }
             sIo.gameRunning(r -> {
                 boolean was = running;
-                running = Boolean.TRUE.equals(r) && sIo.activePort() == port;
-                runningPort = port;
+                if (r != null) running = r && sIo.activePort() == port;
+                else running = gameRunning();                  // no answer says nothing: the game of before runs on, on its own input
+                if (running) runningPort = port;
                 if (running && !was) {
                     Log.i(TAG, "game mode runs on HDMI " + port);
                     if (!prefs.getBoolean(K_FIRST_SHOWN, false)) firstPending = true;
@@ -422,7 +429,7 @@ public final class GameMenu {
          * the open menu of that port at once.
          */
         private void readCec(int port) {
-            GmModel.Source src = GmModel.Source.NONE;
+            GmTheme.Source src = null;                          // Android did not say: the device of before stays
             StringBuilder all = new StringBuilder();
             try {
                 HdmiControlManager m = app.getSystemService(HdmiControlManager.class);
@@ -430,11 +437,9 @@ public final class GameMenu {
                 if (list != null) {
                     for (HdmiDeviceInfo d : list) if (d != null && d.isCecDevice()) all.append(" [").append(GameDevices.describe(d)).append(']');
                     List<HdmiDeviceInfo> sources = GameDevices.sources(list, port);
-                    if (!sources.isEmpty()) {
-                        HdmiDeviceInfo d = sources.get(0);
-                        src = new GmModel.Source(d.getDisplayName(), d.getVendorId(),
-                                d.getDeviceType() == HdmiDeviceInfo.DEVICE_PLAYBACK);
-                    }
+                    HdmiDeviceInfo d = sources.isEmpty() ? null : sources.get(0);
+                    src = d == null ? GmTheme.Source.NONE : new GmTheme.Source(d.getDisplayName(), d.getVendorId(),
+                            d.getDeviceType() == HdmiDeviceInfo.DEVICE_PLAYBACK);
                 } else {
                     all.append(m == null ? " no HdmiControlManager" : " no list");
                 }
@@ -447,7 +452,8 @@ public final class GameMenu {
                 logged[port] = line;
                 Log.i(TAG, line);
             }
-            final GmModel.Source s = src;
+            if (src == null) return;
+            final GmTheme.Source s = src;
             main.post(() -> {
                 sources[port] = s;
                 MenuPanel p = sPanel;

@@ -75,9 +75,9 @@ final class GmIcons {
             case "p:2": return R.drawable.lumen_gm_ic_film;
             case "info": return R.drawable.lumen_qpd_ic_info;
             case "gear": return R.drawable.lumen_gm_ic_gear;
-            case "pc:" + GmModel.TH_APPLE: return R.drawable.lumen_gm_ic_apple;
-            case "pc:" + GmModel.TH_WINDOWS: return R.drawable.lumen_gm_ic_windows;
-            case "pc:" + GmModel.TH_COMPUTER: return R.drawable.lumen_gm_ic_laptop;
+            case "pc:" + GmTheme.APPLE: return R.drawable.lumen_gm_ic_apple;
+            case "pc:" + GmTheme.WINDOWS: return R.drawable.lumen_gm_ic_windows;
+            case "pc:" + GmTheme.COMPUTER: return R.drawable.lumen_gm_ic_laptop;
             default: return 0;
         }
     }

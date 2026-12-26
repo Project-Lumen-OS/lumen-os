@@ -21,6 +21,7 @@ final class GameMenu {
         Integer vrr, pic, dark, snd;
         Integer cs, hdrMode;
         Integer fs;
+        java.util.Set<String> closed;
     }
 
     /** Same shape as the real store; tests replace it (an in-memory map per port). */

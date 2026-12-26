@@ -24,15 +24,15 @@ final class GmController {
     final int port;
     final boolean first;
     /** What the CEC list says about the device behind the port; replaced while the menu is open (onSource). */
-    GmModel.Source source;
+    GmTheme.Source source;
     /** The user marked this input as a console (GamePrefs, Projector settings). */
     final boolean consolePort;
     /**
-     * Name on the card (GmModel.shownName, null = the port), the device's own picture (autoTheme, from source and the
+     * Name on the card (GmTheme.shownName, null = the port), the device's own picture (autoTheme, from source and the
      * ALLM read) and the picture shown (theme: autoTheme unless the menu theme row names another).
      */
     String cecName, theme, autoTheme;
-    /** The menu theme row (GmModel.THEMES index), kept per HDMI port (GameMenu.sThemes); Auto unless picked. */
+    /** The menu theme row (GmTheme.THEMES index), kept per HDMI port (GameMenu.sThemes); Auto unless picked. */
     int menuTheme;
     GmOverlays overlays;
 
@@ -42,7 +42,7 @@ final class GmController {
     int arRaw = GmModel.BAD;
 
     // ---- focus
-    int zone = GmModel.Z_DOCK, idx, lastDock, preset;
+    int zone = GmFocus.Z_DOCK, idx, lastDock, preset;
     String popup;               // item whose popup is open, null = none
     int prow;                   // focused row of the popup (index into GmModel.options or AIM_ROW_*)
     int aimRow;
@@ -62,14 +62,14 @@ final class GmController {
     /** The window content: the stage with the real-time model, or the view alone (GmStage.wrap). */
     private View root;
 
-    GmController(Context app, GameMenu.Io io, int port, boolean first, GmModel.Source source, boolean consolePort) {
+    GmController(Context app, GameMenu.Io io, int port, boolean first, GmTheme.Source source, boolean consolePort) {
         this.app = app;
         this.io = io;
         this.port = port;
         this.first = first;
-        this.source = source == null ? GmModel.Source.NONE : source;
+        this.source = source == null ? GmTheme.Source.NONE : source;
         this.consolePort = consolePort;
-        menuTheme = GmModel.themeIndex(GameMenu.sThemes.get(port));
+        menuTheme = GmTheme.index(GameMenu.sThemes.get(port));
         state.set(GmModel.TH, menuTheme);
         updateTheme();
     }
@@ -81,19 +81,19 @@ final class GmController {
      */
     private void updateTheme() {
         boolean hint = consolePort || (snap != null && Boolean.TRUE.equals(snap.allm));
-        String a = GmModel.theme(source, hint);
-        String t = GmModel.picture(menuTheme, a);
+        String a = GmTheme.theme(source, hint);
+        String t = GmTheme.picture(menuTheme, a);
         if (!t.equals(theme) || !a.equals(autoTheme)) {
             Log.i(GameMenu.TAG, "HDMI " + port + " device " + source + (hint ? " (console hint)" : "") + ": " + a
-                    + (t.equals(a) ? "" : ", menu theme " + GmModel.themeToken(menuTheme) + ": " + t));
+                    + (t.equals(a) ? "" : ", menu theme " + GmTheme.token(menuTheme) + ": " + t));
         }
         autoTheme = a;
         theme = t;
-        cecName = GmModel.shownName(source);
+        cecName = GmTheme.shownName(source);
     }
 
     /** A fresh CEC read of the port (GameMenu.Watch). Main thread. */
-    void onSource(GmModel.Source s) {
+    void onSource(GmTheme.Source s) {
         if (s == null || s.same(source)) return;
         source = s;
         updateTheme();
@@ -155,29 +155,21 @@ final class GmController {
 
     // ================================================================== reads
     void applySnap(GameMenu.Snap s) {
-        if (s == null) return;
         snap = s;
-        GmModel.Caps c = GameMenu.CAPS;
+        if (s.closed != null) GameMenu.CAPS.close(s.closed);
         state.set(GmModel.LAT, GmModel.latOf(s.opt));
         state.set(GmModel.HFR, GmModel.hfrOf(s.opt));
-        state.set(GmModel.SR, s.sr == 0 || s.sr == 1 ? s.sr : GmModel.BAD);
-        if (c.cap.containsKey(GmModel.SR)) {                   // the profile gates it (it must answer 0 / 1 first)
-            if (s.sr == 0 || s.sr == 1) c.onRead(GmModel.SR, s.sr);
-            else c.onNoAnswer(GmModel.SR);
-        }
+        item(GmModel.SR, s.sr == 0 || s.sr == 1 ? s.sr : null);
         arRaw = s.ar;
-        if (c.cap.containsKey(GmModel.AR)) {                   // the profile gates it (it must answer first)
-            if (s.ar != GmModel.BAD) c.onRead(GmModel.AR, s.ar);
-            else c.onNoAnswer(GmModel.AR);
-        }
-        state.set(GmModel.AR, s.ar == GmModel.BAD ? GmModel.BAD : GmModel.arOf(s.ar));
-        gated(c, GmModel.VRR, s.vrr);
-        gated(c, GmModel.PIC, s.pic);
-        gated(c, GmModel.DARK, s.dark);
-        gated(c, GmModel.SND, s.snd);
-        gated(c, GmModel.CS, s.cs);
-        gated(c, GmModel.HDR, s.hdrMode);
-        gated(c, GmModel.FS, s.fs);
+        item(GmModel.AR, s.ar == GmModel.BAD ? null : s.ar);
+        if (s.ar != GmModel.BAD) state.set(GmModel.AR, GmModel.arOf(s.ar));       // -1 for a frame of the HDMI page
+        item(GmModel.VRR, s.vrr);
+        item(GmModel.PIC, s.pic);
+        item(GmModel.DARK, s.dark);
+        item(GmModel.SND, s.snd);
+        item(GmModel.CS, s.cs);
+        item(GmModel.HDR, s.hdrMode);
+        item(GmModel.FS, s.fs);
         state.width = s.width;
         state.height = s.height;
         state.hdr = s.hdr;
@@ -189,14 +181,10 @@ final class GmController {
         clampFocus();
     }
 
-    private void gated(GmModel.Caps c, String k, Integer raw) {
-        if (raw == null) {
-            c.onNoAnswer(k);
-            state.set(k, GmModel.BAD);
-            return;
-        }
-        c.onRead(k, raw);
-        state.set(k, GmModel.plain(k, raw));
+    /** {@code raw} null: the vendor did not say it. */
+    private void item(String k, Integer raw) {
+        if (raw != null) GameMenu.CAPS.onRead(k, raw);
+        state.set(k, raw == null ? GmModel.BAD : GmModel.plain(k, raw));
     }
 
     void clampFocus() {
@@ -210,10 +198,10 @@ final class GmController {
     // ================================================================== keys
     private static int dir(int code) {
         switch (code) {
-            case KeyEvent.KEYCODE_DPAD_UP: return GmModel.UP;
-            case KeyEvent.KEYCODE_DPAD_DOWN: return GmModel.DOWN;
-            case KeyEvent.KEYCODE_DPAD_LEFT: return GmModel.LEFT;
-            case KeyEvent.KEYCODE_DPAD_RIGHT: return GmModel.RIGHT;
+            case KeyEvent.KEYCODE_DPAD_UP: return GmFocus.UP;
+            case KeyEvent.KEYCODE_DPAD_DOWN: return GmFocus.DOWN;
+            case KeyEvent.KEYCODE_DPAD_LEFT: return GmFocus.LEFT;
+            case KeyEvent.KEYCODE_DPAD_RIGHT: return GmFocus.RIGHT;
             default: return -1;
         }
     }
@@ -260,24 +248,24 @@ final class GmController {
     private void dockKey(int d, boolean ok) {
         int nTiles = tiles().size();
         if (ok) {
-            if (zone == GmModel.Z_PRESETS) applyPreset(preset);
+            if (zone == GmFocus.Z_PRESETS) applyPreset(preset);
             else if (focusedTile() != null) openPopup(focusedTile());
             return;
         }
-        int[] m = GmModel.move(zone, zone == GmModel.Z_DOCK ? idx : preset, lastDock, d, nTiles, GmModel.PRESETS);
+        int[] m = GmFocus.move(zone, zone == GmFocus.Z_DOCK ? idx : preset, lastDock, d, nTiles, GmModel.PRESETS);
         int oldZone = zone;
         String oldFocus = focusId();
         zone = m[0];
-        if (zone == GmModel.Z_DOCK) idx = m[1]; else preset = m[1];
+        if (zone == GmFocus.Z_DOCK) idx = m[1]; else preset = m[1];
         lastDock = m[2];
-        if (oldZone == GmModel.Z_DOCK && zone == GmModel.Z_DOCK) lastDock = idx;
+        if (oldZone == GmFocus.Z_DOCK && zone == GmFocus.Z_DOCK) lastDock = idx;
         String now = focusId();
         if (!now.equals(oldFocus)) gmView().onFocusMoved(oldFocus, now);
     }
 
     /** Id of the focused dock element: "t:<item>" or "p:<preset>". */
     String focusId() {
-        if (zone == GmModel.Z_PRESETS) return "p:" + preset;
+        if (zone == GmFocus.Z_PRESETS) return "p:" + preset;
         String t = focusedTile();
         return t == null ? "none" : "t:" + t;
     }
@@ -289,7 +277,7 @@ final class GmController {
         if (GmModel.SO.equals(k)) { startShift(); return; }
         popup = k;
         if (GmModel.AIM.equals(k)) {
-            aimRow = GmModel.AIM_ROW_TOGGLE;
+            aimRow = GmFocus.AIM_ROW_TOGGLE;
             prow = 0;
         } else {
             List<Integer> o = GmModel.options(k);
@@ -316,9 +304,9 @@ final class GmController {
             if (prow >= 0 && prow < o.size()) choose(k, o.get(prow));
             return;
         }
-        if (d == GmModel.UP || d == GmModel.DOWN) {
+        if (d == GmFocus.UP || d == GmFocus.DOWN) {
             int was = prow;
-            prow = GmModel.popupMove(prow, d, o.size());
+            prow = GmFocus.popupMove(prow, d, o.size());
             if (prow != was) gmView().onPopupRow(was, prow);
         }
     }
@@ -329,22 +317,22 @@ final class GmController {
         if (moving) {
             if (ok) { setMoving(false); return; }
             if (d >= 0) {
-                int[] p = GmModel.aimNudge(ov.aimX(), ov.aimY(), d);
+                int[] p = GmFocus.aimNudge(ov.aimX(), ov.aimY(), d);
                 ov.setAimPos(p[0], p[1]);
             }
             return;
         }
         if (ok) {
             switch (aimRow) {
-                case GmModel.AIM_ROW_TOGGLE: ov.setAimOn(!ov.aimOn()); break;
-                case GmModel.AIM_ROW_MOVE: ov.setAimOn(true); setMoving(true); break;
+                case GmFocus.AIM_ROW_TOGGLE: ov.setAimOn(!ov.aimOn()); break;
+                case GmFocus.AIM_ROW_MOVE: ov.setAimOn(true); setMoving(true); break;
                 default: ov.setAimOn(true); break;
             }
             state.set(GmModel.AIM, ov.aimOn() ? 1 : 0);
             return;
         }
         if (d < 0) return;
-        int[] m = GmModel.aimMove(aimRow, ov.aimStyle(), ov.aimColour(), d);
+        int[] m = GmFocus.aimMove(aimRow, ov.aimStyle(), ov.aimColour(), d);
         boolean changed = m[1] != ov.aimStyle() || m[2] != ov.aimColour();
         aimRow = m[0];
         if (changed) {
@@ -360,7 +348,7 @@ final class GmController {
         shiftArea = null;
         shiftTop = -1;
         shiftResetHeld = false;
-        io.shift(GmModel.SHIFT_READ, port, 0, this::onShiftArea);
+        io.shift(GmShift.READ, port, 0, this::onShiftArea);
         invalidate();
     }
 
@@ -373,7 +361,7 @@ final class GmController {
             return;
         }
         shiftArea = a;
-        int[] b = GmModel.shiftBand(a);
+        int[] b = GmShift.band(a);
         shiftTop = b[0];
         shiftH = b[1];
         invalidate();
@@ -385,15 +373,15 @@ final class GmController {
         if (ok) {
             if (longOk && !shiftResetHeld) {
                 shiftResetHeld = true;
-                io.shift(GmModel.SHIFT_RESET, port, 0, this::onShiftArea);
+                io.shift(GmShift.RESET, port, 0, this::onShiftArea);
             }
             return;
         }
-        if (d != GmModel.UP && d != GmModel.DOWN) return;
-        int top = GmModel.shiftNudge(shiftTop, shiftH, d);
+        if (d != GmFocus.UP && d != GmFocus.DOWN) return;
+        int top = GmShift.nudge(shiftTop, shiftH, d);
         if (top == shiftTop) return;
         shiftTop = top;
-        io.shift(GmModel.SHIFT_MOVE, port, GmModel.shiftWire(top, shiftArea[4]), a -> {
+        io.shift(GmShift.MOVE, port, GmShift.wire(top, shiftArea[4]), a -> {
             if (a == null) onShiftArea(null); else shiftArea = a;      // the band stays where the user put it
         });
     }
@@ -411,7 +399,7 @@ final class GmController {
     }
 
     private void confirmKey(int d, boolean ok) {
-        if (d == GmModel.LEFT || d == GmModel.RIGHT) confirmIdx = 1 - confirmIdx;
+        if (d == GmFocus.LEFT || d == GmFocus.RIGHT) confirmIdx = 1 - confirmIdx;
         else if (ok) {
             Runnable r = confirmOk;
             confirmOk = null;
@@ -435,7 +423,7 @@ final class GmController {
             if (!GmModel.optionOffered(k, v) || v == menuTheme) return;
             menuTheme = v;
             state.set(k, v);
-            GameMenu.sThemes.put(port, GmModel.themeToken(v));
+            GameMenu.sThemes.put(port, GmTheme.token(v));
             updateTheme();
             invalidate();
             return;
@@ -480,17 +468,10 @@ final class GmController {
         invalidate();
         io.apply(key, value, port, (back, s) -> {
             pending.remove(item);
-            boolean ok;
-            boolean hidden = false;
-            if (GmModel.SPEED.equals(key)) ok = back == value;
-            else if (GmModel.AR.equals(key)) ok = back != GmModel.BAD && GmModel.arOf(back) == value;
-            else if (GmModel.isGated(key)) {
-                ok = back != GmModel.BAD && GameMenu.CAPS.onReadBack(key, value, back);
-                hidden = !GameMenu.CAPS.visible(key);
-                if (back == GmModel.BAD) { GameMenu.CAPS.onReadBack(key, value, Integer.MIN_VALUE + 1); hidden = true; }
-            } else ok = back == value;
+            boolean ok = GmModel.SPEED.equals(key) ? back == value : GmModel.read(key, back) == value;
             applySnap(s);
             if (!ok) {
+                boolean hidden = !GameMenu.CAPS.visible(item);
                 Log.w(GameMenu.TAG, key + "=" + value + " not confirmed (read back " + back + "), was " + before
                         + (hidden ? ": item hidden this boot" : ""));
                 if (after == null) toast(hidden ? R.string.lumen_gm_failed : R.string.lumen_gm_failed_soft);

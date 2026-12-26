@@ -11,6 +11,7 @@ import org.lumen.projector.game.GameRead;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.game.GameWrites;
 
+import java.util.HashSet;
 import java.util.Map;
 import java.util.function.Consumer;
 import java.util.function.Supplier;
@@ -119,6 +120,8 @@ public final class GameMenuIo implements GameMenu.Io {
         s.fs = r.raw(GameItem.FREE_SYNC);
         Integer cs = r.raw(GameItem.COLOR_SPACE);
         s.cs = cs == null ? null : shown(GameItem.COLOR_SPACE, cs);
+        s.closed = new HashSet<>();
+        for (GameItem i : r.closed) s.closed.add(i.key);
         return s;
     }
 

@@ -107,7 +107,7 @@ final class GmDock extends GmPart {
     void draw(Canvas c, long now) {
         card(c, frame, Theme.Radius.MENU_PANEL_GAME_STATUS);
         // the group of the focused tile has a white label, also while its popup is open
-        String focused = ctl.zone == GmModel.Z_DOCK ? ctl.focusedTile() : null;
+        String focused = ctl.zone == GmFocus.Z_DOCK ? ctl.focusedTile() : null;
         int[] groupNames = {R.string.lumen_gm_group_speed, R.string.lumen_gm_group_picture, R.string.lumen_gm_group_sound,
                 R.string.lumen_gm_group_overlay, R.string.lumen_m_hdr_menu};
         for (String[] row : GmModel.visibleGroups(GameMenu.CAPS)) {
@@ -120,7 +120,7 @@ final class GmDock extends GmPart {
         // unfocused tiles first, the focused one last (it grows over its neighbours)
         String top = null;
         for (String k : GmModel.visibleOrder(GameMenu.CAPS)) {
-            if (motion.focused("t:" + k) && ctl.zone == GmModel.Z_DOCK) { top = k; continue; }
+            if (motion.focused("t:" + k) && ctl.zone == GmFocus.Z_DOCK) { top = k; continue; }
             drawTile(c, k, now);
         }
         if (top != null) drawTile(c, top, now);
