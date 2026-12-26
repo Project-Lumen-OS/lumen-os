@@ -28,10 +28,10 @@ import org.lumen.ui.theme.Ui;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * The assistant, the way Siri looks since iOS 27 (MacStories review:
- * the edge glow is gone, "a floating dark orb made out of Liquid Glass" descends from the top, pulses while listening,
- * its multicolour waveform reacting to the voice; it shrinks into a small "thinking" indicator and expands into a
- * dark translucent panel with the result).
+ * The assistant, the way Siri looks since iOS 27: a dark glass
+ * capsule comes down from the top, pulses while listening, its waveform follows the voice; it shrinks into a small
+ * indicator while it thinks and widens into a
+ * dark translucent panel with the result.
  *
  * One view draws it all so the shapes can flow into each other: a dark glass capsule (dark gradient, a soft top
  * highlight, a thin light rim, a shadow) whose rectangle and corner follow springs, so it drops out of the top edge

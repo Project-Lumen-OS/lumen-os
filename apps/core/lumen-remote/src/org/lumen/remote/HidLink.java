@@ -12,7 +12,7 @@ import android.util.Log;
 import org.lumen.projector.SafeHandler;
 
 /**
- * Connects a bonded remote whose link is down over the HID host of Android (from the X50 RemotePair). On the thread of the pairing.
+ * Connects a bonded remote whose link is down over the HID host of Android. On the thread of the pairing.
  */
 final class HidLink {
     private static final String TAG = RemotePairing.TAG;

@@ -4,7 +4,7 @@ package org.lumen.remote;
 import java.util.Locale;
 
 /**
- * Which advertiser is a remote and may be bonded now (pure, host-tested: test/run.sh). The names come from the remote
+ * Which advertiser is a remote and may be bonded now (plain Java). The names come from the remote
  * table (RemoteCatalog): a remote matches when its advertised name CONTAINS one of the names of a BLE_REMOTE row,
  * ignoring case and reading '-' and '_' as spaces (the stock RcPair rule of every XGIMI model is String.contains of
  * "XGIMI RC" / "BLuetooth 4.0 RC", case-sensitive; Lumen OS 1.0 matched the prefix "XGIMI RC" ignoring case; both stay
