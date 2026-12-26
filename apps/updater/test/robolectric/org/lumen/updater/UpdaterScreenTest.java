@@ -87,8 +87,9 @@ public final class UpdaterScreenTest extends OnAProjector {
         return out;
     }
 
-    /** A press on the text, or on the row that it stands in. */
+    /** A press on the text, or on the row that it stands in, once the screen has drawn it: it asks for its state on a thread of its own. */
     private void press(String text) {
+        p.until(text, () -> words().contains(text));
         for (TextView t : texts(screen.getWindow().getDecorView())) {
             if (!text.contentEquals(t.getText())) continue;
             for (View v = t; v.getParent() instanceof View; v = (View) v.getParent()) {
