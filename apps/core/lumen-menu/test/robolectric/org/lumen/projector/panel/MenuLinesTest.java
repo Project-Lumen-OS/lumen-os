@@ -20,7 +20,7 @@ public final class MenuLinesTest {
                 FeatureId.LAMP,                 // the keys to Boost
                 FeatureId.BOOST,                // the text of the stock
                 FeatureId.SIGNAL_REFRESH,       // reading often can cost frames
-                FeatureId.SETTINGS_SCREENSAVER, FeatureId.SETTINGS_SCREENSAVER_LIGHT,   // what they do to the light
+                FeatureId.SETTINGS_SCREENSAVER, // off, the projector goes to sleep in its place
                 FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_DBLE_OFF_3D, FeatureId.PICTURE_IRIS_LIGHT));
     }
 }

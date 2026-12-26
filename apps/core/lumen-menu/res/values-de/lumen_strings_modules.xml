@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">Wenn aus, wechselt der Projektor nach der Leerlaufzeit in den Ruhemodus</string>
     <string name="lumen_m_dream_light">Helligkeit</string>
-    <string name="lumen_m_dream_light_note">Senkt die Projektorhelligkeit, solange der Bildschirmschoner läuft – spart Strom und ist leiser</string>
     <string name="lumen_m_dream_light_lowest">Minimal</string>
     <string name="lumen_m_dream_light_low">Niedrig</string>
     <string name="lumen_m_dream_light_unchanged">Unverändert</string>

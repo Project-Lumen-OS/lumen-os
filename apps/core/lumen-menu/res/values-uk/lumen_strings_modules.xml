@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">Якщо вимкнено, проєктор засинає після часу бездіяльності</string>
     <string name="lumen_m_dream_light">Яскравість заставки</string>
-    <string name="lumen_m_dream_light_note">Знижує яскравість проєктора, поки працює заставка: менше енергії й тихіший вентилятор</string>
     <string name="lumen_m_dream_light_lowest">Мінімальна</string>
     <string name="lumen_m_dream_light_low">Низька</string>
     <string name="lumen_m_dream_light_unchanged">Без змін</string>

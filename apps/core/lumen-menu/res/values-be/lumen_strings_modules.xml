@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">Калі выключана, праектар засынае пасля часу бяздзейнасці</string>
     <string name="lumen_m_dream_light">Яркасць застаўкі</string>
-    <string name="lumen_m_dream_light_note">Зніжае яркасць праектара, пакуль працуе застаўка: менш энергіі і цішэй вентылятар</string>
     <string name="lumen_m_dream_light_lowest">Мінімальная</string>
     <string name="lumen_m_dream_light_low">Нізкая</string>
     <string name="lumen_m_dream_light_unchanged">Без змен</string>

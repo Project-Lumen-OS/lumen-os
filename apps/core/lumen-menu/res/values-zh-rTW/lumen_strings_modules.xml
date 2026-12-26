@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">關閉後，投影機會在閒置時間結束後進入休眠</string>
     <string name="lumen_m_dream_light">螢幕保護亮度</string>
-    <string name="lumen_m_dream_light_note">螢幕保護執行時降低投影機亮度，更省電、更安靜</string>
     <string name="lumen_m_dream_light_lowest">最低</string>
     <string name="lumen_m_dream_light_low">低</string>
     <string name="lumen_m_dream_light_unchanged">不變</string>

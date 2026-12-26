@@ -6,3 +6,4 @@
 - X50, TITAN, RS30, MIRA, AURA and Dangbei: For developers has the page Diagnostics, as on the Z9X.
 - Checked by tests, not yet on a projector.
 - X50 and TITAN: the autofocus without a test picture ends the screensaver, so that it measures at full light. Checked by tests, not yet on a projector.
+- Every projector: the row Screensaver light has no line of explanation under it any more, it only repeated the name.

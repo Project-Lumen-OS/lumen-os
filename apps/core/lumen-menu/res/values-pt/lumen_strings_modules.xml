@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">Se desativado, o projetor entra em repouso após o tempo de inatividade</string>
     <string name="lumen_m_dream_light">Brilho do protetor de tela</string>
-    <string name="lumen_m_dream_light_note">Reduz o brilho do projetor enquanto o protetor de tela está ativo: economiza energia e faz menos ruído</string>
     <string name="lumen_m_dream_light_lowest">Mínimo</string>
     <string name="lumen_m_dream_light_low">Baixo</string>
     <string name="lumen_m_dream_light_unchanged">Sem alteração</string>

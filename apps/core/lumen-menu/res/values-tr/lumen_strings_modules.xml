@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">Kapalıyken projektör boşta kalma süresinden sonra uyku moduna geçer</string>
     <string name="lumen_m_dream_light">Ekran koruyucu parlaklığı</string>
-    <string name="lumen_m_dream_light_note">Ekran koruyucu çalışırken projektör parlaklığını düşürür: daha az enerji, daha sessiz</string>
     <string name="lumen_m_dream_light_lowest">En düşük</string>
     <string name="lumen_m_dream_light_low">Düşük</string>
     <string name="lumen_m_dream_light_unchanged">Değişmez</string>

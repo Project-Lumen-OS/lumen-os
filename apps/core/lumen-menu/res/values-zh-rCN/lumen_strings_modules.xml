@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">关闭后，投影仪在闲置时间结束后进入休眠</string>
     <string name="lumen_m_dream_light">屏保亮度</string>
-    <string name="lumen_m_dream_light_note">屏保运行时降低投影仪亮度，更省电、更安静</string>
     <string name="lumen_m_dream_light_lowest">最低</string>
     <string name="lumen_m_dream_light_low">低</string>
     <string name="lumen_m_dream_light_unchanged">不变</string>

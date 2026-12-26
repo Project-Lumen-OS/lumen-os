@@ -234,7 +234,6 @@ final class MenuLabels {
             case "picture.dble_off_3d": return R.string.lumen_m_dble_off_3d_note;
             case "picture.iris_light": return R.string.lumen_m_iris_light_note;
             case "settings.screensaver": return R.string.lumen_m_dream_note;
-            case "settings.screensaver_light": return R.string.lumen_m_dream_light_note;
             default: return 0;
         }
     }

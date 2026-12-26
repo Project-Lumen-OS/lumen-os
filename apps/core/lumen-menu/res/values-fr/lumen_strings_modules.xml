@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">Si désactivé, le projecteur se met en veille après la durée d\'inactivité</string>
     <string name="lumen_m_dream_light">Luminosité</string>
-    <string name="lumen_m_dream_light_note">Baisse la luminosité du projecteur pendant l\'économiseur d\'écran : moins d\'énergie et moins de bruit</string>
     <string name="lumen_m_dream_light_lowest">Minimale</string>
     <string name="lumen_m_dream_light_low">Basse</string>
     <string name="lumen_m_dream_light_unchanged">Inchangée</string>

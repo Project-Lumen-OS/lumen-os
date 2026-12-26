@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">Gdy wyłączony, projektor przechodzi w uśpienie po czasie bezczynności</string>
     <string name="lumen_m_dream_light">Jasność wygaszacza</string>
-    <string name="lumen_m_dream_light_note">Obniża jasność projektora podczas działania wygaszacza: mniej energii i ciszej</string>
     <string name="lumen_m_dream_light_lowest">Najniższa</string>
     <string name="lumen_m_dream_light_low">Niska</string>
     <string name="lumen_m_dream_light_unchanged">Bez zmian</string>

@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">Se disattivato, il proiettore va in standby dopo il tempo di inattività</string>
     <string name="lumen_m_dream_light">Luminosità salvaschermo</string>
-    <string name="lumen_m_dream_light_note">Riduce la luminosità del proiettore mentre il salvaschermo è attivo: meno consumi e meno rumore</string>
     <string name="lumen_m_dream_light_lowest">Minima</string>
     <string name="lumen_m_dream_light_low">Bassa</string>
     <string name="lumen_m_dream_light_unchanged">Invariata</string>

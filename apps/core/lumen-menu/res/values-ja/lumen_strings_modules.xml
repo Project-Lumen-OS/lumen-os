@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">オフの場合、操作がない時間が過ぎるとプロジェクターはスリープします</string>
     <string name="lumen_m_dream_light">スクリーンセーバーの明るさ</string>
-    <string name="lumen_m_dream_light_note">スクリーンセーバー中はプロジェクターの明るさを下げ、省電力で静かにします</string>
     <string name="lumen_m_dream_light_lowest">最低</string>
     <string name="lumen_m_dream_light_low">低</string>
     <string name="lumen_m_dream_light_unchanged">変更しない</string>

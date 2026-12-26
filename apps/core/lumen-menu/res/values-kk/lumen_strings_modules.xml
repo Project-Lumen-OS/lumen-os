@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">Өшірулі болса, проектор әрекетсіз уақыттан кейін ұйқы режиміне өтеді</string>
     <string name="lumen_m_dream_light">Жарықтық</string>
-    <string name="lumen_m_dream_light_note">Скринсейвер жұмыс істеп тұрғанда проектор жарықтығын азайтады: қуат үнемделеді, желдеткіш тынышырақ</string>
     <string name="lumen_m_dream_light_lowest">Ең төмен</string>
     <string name="lumen_m_dream_light_low">Төмен</string>
     <string name="lumen_m_dream_light_unchanged">Өзгеріссіз</string>

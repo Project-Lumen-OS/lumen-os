@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">عند الإيقاف، ينتقل جهاز العرض إلى السكون بعد مدة عدم النشاط</string>
     <string name="lumen_m_dream_light">سطوع شاشة التوقف</string>
-    <string name="lumen_m_dream_light_note">يخفض سطوع جهاز العرض أثناء تشغيل شاشة التوقف لتوفير الطاقة وتقليل الضجيج</string>
     <string name="lumen_m_dream_light_lowest">الأدنى</string>
     <string name="lumen_m_dream_light_low">منخفض</string>
     <string name="lumen_m_dream_light_unchanged">بدون تغيير</string>

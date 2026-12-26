@@ -3,7 +3,6 @@
 <resources>
     <string name="lumen_m_dream_note">Si está desactivado, el proyector entra en reposo tras el tiempo de inactividad</string>
     <string name="lumen_m_dream_light">Brillo del salvapantallas</string>
-    <string name="lumen_m_dream_light_note">Reduce el brillo del proyector mientras se muestra el salvapantallas: ahorra energía y hace menos ruido</string>
     <string name="lumen_m_dream_light_lowest">Mínimo</string>
     <string name="lumen_m_dream_light_low">Bajo</string>
     <string name="lumen_m_dream_light_unchanged">Sin cambios</string>
