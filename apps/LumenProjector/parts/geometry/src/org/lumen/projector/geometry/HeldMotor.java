@@ -4,9 +4,15 @@ package org.lumen.projector.geometry;
 /**
  * A motor that runs from its start call until its stop call, while a key is held: the vendor has no timeout of its own.
  * So every way out is a stop. A key repeat sends nothing and only feeds the watchdog; without a repeat and without the
- * key up the watchdog stops; a stop that got lost is sent again until one goes through; a start that got lost still gets
- * its stop. That the motor may run is also on disk ({@link Mark}), so the next process stops what a dead one left
- * running. A stop goes out only while the motor may run, because the same call would end an autofocus of the vendor.
+ * key up the watchdog stops; a start that got lost still gets its stop. That the motor may run is also on disk ({@link Mark}),
+ * so the next process stops what a dead one left running. A stop goes out only while the motor may run, because the same
+ * call would end an autofocus of the vendor.
+ *
+ * <p>A stop that got lost is sent again as long as the motor can still move: every 0.2 s for ten seconds, then every 2 s until two
+ * minutes are over. Each of these motors has an end where it stands by itself, and reaches it long before (the focus needs
+ * some 5 s for its whole way). Later nothing is asked for any more, but the stop stays owed, and whatever comes next sends it
+ * again, with new tries: the next press, the end of a screen, the screen that goes off, a vendor that starts again, the next
+ * process.
  *
  * Plain Java, one thread: the owner's ({@link MotorThread}). After every call the owner waits {@link #timer} ms and then
  * calls {@link #timeUp}, unless another call comes first. Any thread may ask {@link #moving} and {@link #stopLost}.
@@ -14,9 +20,9 @@ package org.lumen.projector.geometry;
 public final class HeldMotor {
     /** No key repeat and no key up for this long: stop (the first repeat of a held key comes after 400 to 500 ms). */
     public static final long WATCHDOG_MS = 700;
-    /** A lost stop goes out again after this long, {@link #QUICK_RETRIES} times in a row, then at the slow pace. */
+    /** A lost stop goes out again after this long, {@link #QUICK_RETRIES} times in a row, then {@link #SLOW_RETRIES} times at the slow pace. */
     public static final long RETRY_MS = 200, SLOW_RETRY_MS = 2_000;
-    public static final int QUICK_RETRIES = 50;
+    public static final int QUICK_RETRIES = 50, SLOW_RETRIES = 55;
 
     /** The two calls to the vendor. */
     public interface Drive {
@@ -115,7 +121,10 @@ public final class HeldMotor {
     /** The time of {@link #timer} is over: the watchdog, or a lost stop once more. As {@link #stop} it says what it did. */
     public boolean timeUp() throws Exception { return send(); }
 
-    /** The vendor is gone: nothing can be sent. The mark stays, the next connection stops the motor. */
+    /** For a new reason to stop: a lost stop has all its tries again. */
+    void again() { lost = 0; }
+
+    /** Nothing can be sent, or nothing more: the vendor is gone, or the motor stands at the end of its way. The mark stays, and the next stop is sent. */
     public void gone() {
         way = NONE;
         lost = 0;
@@ -129,7 +138,7 @@ public final class HeldMotor {
         try {
             drive.stop();
         } catch (Exception e) {
-            lost++;
+            if (++lost > QUICK_RETRIES + SLOW_RETRIES) gone();
             throw e;
         }
         forget();

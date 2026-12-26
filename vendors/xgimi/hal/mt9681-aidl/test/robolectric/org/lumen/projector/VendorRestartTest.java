@@ -17,7 +17,9 @@ import org.lumen.hdmi.HdmiApp;
 import org.lumen.menu.Model;
 import org.lumen.projector.audio.PeqProfile;
 import org.lumen.projector.hal.FakeVendor;
+import org.lumen.projector.geometry.Focuser;
 import org.lumen.projector.hal.FakeVendor.Stock;
+import org.lumen.projector.panel.FocusCard;
 import org.lumen.projector.panel.MenuOnScreen;
 import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.FakeAudio;
@@ -88,6 +90,28 @@ public final class VendorRestartTest {
         out.removeIf(c -> !c.matches("(setFocusCallback|setGmTvCallback|setAudioCallback|switchInputSource|setAudioOutput|SetPEQEnable)\\b.*"));
         out.replaceAll(c -> c.contains("Callback") ? c.split(" ")[0] : c);
         return out;
+    }
+
+    /** The key up falls into the gap between the two processes, and then the tries of its stop end: the new one hears it all the same, once. */
+    @Test public void aMotorThatRanUnderTheOldOneIsStopped() throws Exception {
+        appStarts();
+        AppProcess.run(200_000, 1_000);
+        FakeVendor.asked();
+        Focuser.LENS.start(FocusCard.LEFT);
+        AppProcess.settle();
+        FakeVendor.die();
+        fresh();
+        Focuser.LENS.stop();
+        AppProcess.run(150_000, 1_000);
+        FakeVendor.asked();
+        FakeVendor.again(FIRMWARE);
+        AppProcess.run(20_000, 100);
+        List<String> focus = new ArrayList<>(FakeVendor.asked());
+        focus.removeIf(c -> !c.startsWith("manualFocus"));
+        assertThat(focus).containsExactly("manualFocus 2");
+        system.sendBroadcast(new Intent(Intent.ACTION_SCREEN_OFF));
+        AppProcess.run(5_000, 100);
+        assertWithMessage("a stop too many would end an autofocus").that(FakeVendor.asked()).doesNotContain("manualFocus 2");
     }
 
     @Test public void theNewProcessHearsWhatTheOldOneKnew() throws Exception {

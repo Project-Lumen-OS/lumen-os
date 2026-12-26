@@ -44,7 +44,7 @@ the row and its words        the stock's order of calls        one method, one c
   does not have. No motor, corner or placement moves on a model until its table says that somebody has read these calls in its own stock (`ModelMenu.MOVES`, the row `proven`).
 - **After every write the vendor is asked again.** The menu shows what it answers.
 - **A vendor that starts again knows nothing.** `VendorEvents` waits for each new process, gives it the callbacks, and then everybody who asked with `whenConnected` tells it
-  what it has to know: the path of the sound, the input on the window, the equalizer, the held picture values. `VendorRestartTest` plays it over the whole app.
+  what it has to know: the path of the sound, the input on the window, the equalizer, the held picture values, the stop of a motor that got lost. `VendorRestartTest` plays it over the whole app.
 - Calls never go out on the main thread. The menu, "lumen-hal", the focus and the cards of the geometry have a thread each, and on each one call follows the other.
 
 Never sent: 56 generateLogoByTrapezoid (the vendor draws its boot logo by itself), the numbers for XGIMI's statistics, and the factory channel for brightness.

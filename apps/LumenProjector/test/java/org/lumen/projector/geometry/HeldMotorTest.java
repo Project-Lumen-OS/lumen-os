@@ -108,24 +108,42 @@ public final class HeldMotorTest {
         assertThat(motor.timer()).isEqualTo(-1);
     }
 
-    /** Nobody else stops the motor, so the retries only become slower. */
+    /** The tries become slower, and end when the motor stands at the end of its way. The stop is owed all the same. */
     @Test
-    public void aLostStopIsNeverGivenUp() throws Exception {
+    public void aLostStopIsSentAsLongAsTheMotorCanMove() throws Exception {
         motor.press(1);
         lost = true;
         assertThrows(IOException.class, motor::stop);
-        for (int i = 1; i < HeldMotor.QUICK_RETRIES; i++) {
-            assertThat(motor.timer()).isEqualTo(HeldMotor.RETRY_MS);
+        long waited = 0;
+        for (int i = 1; motor.timer() >= 0; i++) {
+            assertThat(motor.stopLost()).isEqualTo(i);
+            assertThat(motor.moving()).isTrue();
+            assertThat(motor.timer()).isEqualTo(i <= HeldMotor.QUICK_RETRIES ? HeldMotor.RETRY_MS : HeldMotor.SLOW_RETRY_MS);
+            waited += motor.timer();
             assertThrows(IOException.class, motor::timeUp);
         }
-        assertThat(motor.stopLost()).isEqualTo(HeldMotor.QUICK_RETRIES);
-        assertThrows(IOException.class, motor::timeUp);
-        assertThat(motor.timer()).isEqualTo(HeldMotor.SLOW_RETRY_MS);
-        assertThrows(IOException.class, motor::stop);                  // a key up begins the quick ones again
+        assertThat(waited).isEqualTo(120_000);
+        assertThat(motor.moving()).isFalse();
+        assertThat(motor.stopLost()).isEqualTo(0);                      // others may move again
+        assertThat(motor.running()).isTrue();
+        assertThrows(IOException.class, motor::stop);                  // the next reason to stop has all the tries again
         assertThat(motor.timer()).isEqualTo(HeldMotor.RETRY_MS);
         lost = false;
         assertThat(motor.timeUp()).isTrue();
+        assertThat(motor.running()).isFalse();
+    }
+
+    @Test
+    public void aKeyUpBeginsTheQuickTriesAgain() throws Exception {
+        motor.press(1);
+        lost = true;
+        for (int i = 0; i <= HeldMotor.QUICK_RETRIES; i++) assertThrows(IOException.class, motor::timeUp);
+        assertThat(motor.timer()).isEqualTo(HeldMotor.SLOW_RETRY_MS);
+        assertThrows(IOException.class, motor::stop);
+        assertThat(motor.timer()).isEqualTo(HeldMotor.RETRY_MS);
+        motor.again();
         assertThat(motor.stopLost()).isEqualTo(0);
+        assertThat(motor.moving()).isTrue();
     }
 
     @Test
