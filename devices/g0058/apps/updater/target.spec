@@ -5,7 +5,7 @@
 doc The Play 6 (G0058) facts of the shared updater (apps/core/lumen-updater, UpdateTarget): the ro.lumen.*
 doc properties, wire id play6, the play6 channel (no beta channel), the general install guide, a whole recovery
 doc package on /cache installed by XGIMI's recovery after a restart (it trusts the Lumen certificate after the
-doc one-time step, release/ota/block/recovery_trust.py).
+doc one-time step by hand).
 props ro.lumen
 device play6
 versions legacy

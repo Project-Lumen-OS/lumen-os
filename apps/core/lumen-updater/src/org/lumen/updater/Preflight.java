@@ -165,7 +165,7 @@ public final class Preflight {
     }
 
     /**
-     * The recovery trusts the Lumen certificate: lumen_recovery.sh publishes sys.lumen.recovery_cert at boot ("ok" =
+     * The recovery trusts the Lumen certificate: the image says so in sys.lumen.recovery_cert at boot ("ok" =
      * a Lumen recovery, "stock" = XGIMI's own, which would refuse the package).
      */
     static Block recoveryCert() {

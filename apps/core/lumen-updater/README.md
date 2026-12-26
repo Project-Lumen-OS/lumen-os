@@ -40,7 +40,7 @@ neutral one with its image properties) and a recipe, never a copy of a class.
 |---|---|---|
 | `LUMEN_GATE` | VBMETA, STORAGE, GATE_PROBE, SLOT_STATE, THERMAL, ENGINE | release/ota/image/lumen_ota.sh |
 | `WITHOUT_PROBE` | VBMETA, PENDING, THERMAL, ENGINE | the same gate (Z9X) |
-| `RECOVERY` | RECOVERY_CERT, POWER, THERMAL | lumen_recovery.sh (Play 6) |
+| `RECOVERY` | RECOVERY_CERT, POWER, THERMAL | nothing yet: no image of the Play 6 says whether its recovery trusts the certificate |
 
 ## The models
 

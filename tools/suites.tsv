@@ -44,6 +44,5 @@ release-signature	test	program:openssl	@models,@release,keys/public	tools/releas
 release-stable	test	-	@models,@release	tools/release/test/stable_test.py
 release-stage	test	-	@models,@release	tools/release/test/stage_test.py
 release-store-gate	test	-	devices/_image,keys/public	tools/release/test/store_gate_test.py
-release-trust-kit	hand	-	-	release/ota/block/test_trust_kit.py
 release-wave	test	-	@models,@release	tools/release/test/wave_test.py
 release-withdraw	test	-	@models,@release	tools/release/test/withdraw_test.py

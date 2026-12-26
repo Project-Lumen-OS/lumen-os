@@ -18,7 +18,7 @@ import java.util.zip.ZipFile;
 
 /**
  * Trust anchors: the certificates in /system/etc/security/otacerts.zip (Lumen "ota" first, then the
- * spare "ota_next" for one key rotation; written by release/ota/make_otacerts.py). The same file
+ * spare "ota_next" for one key rotation; written by ./gradlew modelFiles). The same file
  * update_engine uses for the payload signatures.
  */
 public final class Trust {

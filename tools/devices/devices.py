@@ -130,8 +130,7 @@ VALUE_RE = re.compile(r"^[A-Za-z0-9 ._:/~,-]*$")
 WIRE = {
     "update_engine": (("release/ota/make_ota.py", "pre-device={id}"),
                       ("release/ota/make_manifest.py", '"device": "{id}"')),
-    "recovery-block": (("release/ota/block/make_manifest.py", '"device": "{id}"'),
-                       ("devices/{codename}/apps/updater/target.spec", "\ndevice {id}\n")),
+    "recovery-block": (("devices/{codename}/apps/updater/target.spec", "\ndevice {id}\n"),),
 }
 # ota_conf=yes: the tools take the device from the registry and read its wire id from its table [ota], which must say the
 # same as ota_wire_id

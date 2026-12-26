@@ -10,8 +10,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * The signed update manifest (schema 1: release/ota/make_manifest.py, and
- * release/ota/block/make_manifest.py for a whole package). Parsed only after its signature was verified. What a package must carry
+ * The signed update manifest (schema 1, written by ChannelFile of the project
+ * release). Parsed only after its signature was verified. What a package must carry
  * follows this model's InstallKind (payloadFacts). Deltas: "delta" entries of "packages" (the 1.0.9 form, read by every
  * updater) and the optional "incremental" list (read only by updaters that fall back to the full package when a delta
  * fails: DeltaRule); a malformed incremental entry is skipped, it never costs the full package.
@@ -45,7 +45,7 @@ public final class UpdateManifest {
             size = o.getLong("size");
             sha256 = o.getString("sha256").toLowerCase(Locale.ROOT);
             // update_engine needs the payload range, its metadata and properties; a whole package for the recovery
-            // (release/ota/block/make_manifest.py) has none of them and is only ever full
+            // has none of them and is only ever full
             boolean payload = Ota.T.install.payloadFacts;
             payloadOffset = payload ? o.getLong("payload_offset") : o.optLong("payload_offset", 0);
             payloadSize = payload ? o.getLong("payload_size") : o.optLong("payload_size", 0);
