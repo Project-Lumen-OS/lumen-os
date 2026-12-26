@@ -6,6 +6,7 @@ import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.net.Uri;
+import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.home.data.AppSource;
@@ -76,6 +77,20 @@ public final class Launch {
     public static void openApp(Context c, String pkg) {
         Intent i = IntentGuard.appLaunch(c, pkg);
         if (i != null && !org.lumen.parental.Parental.guard(c, pkg, i)) start(c, i, "app " + pkg);
+    }
+
+    /** Android's page of an app. */
+    public static void appInfo(Context c, String pkg) {
+        start(c, about(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, pkg), "app info");
+    }
+
+    /** Android asks whether the app shall go. */
+    public static void uninstall(Context c, String pkg) {
+        start(c, about(Intent.ACTION_DELETE, pkg), "uninstall");
+    }
+
+    private static Intent about(String action, String pkg) {
+        return new Intent(action, Uri.parse("package:" + pkg)).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK);
     }
 
     public static void start(Context c, Intent i, String what) {

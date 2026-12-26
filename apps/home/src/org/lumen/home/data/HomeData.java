@@ -1,12 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.data;
 
+import org.lumen.home.model.HomeLayout;
 import org.lumen.home.model.RowPlan;
 
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
 
-/** Everything one Home screen shows, built on the io thread by {@link HomeLoader}. */
+/** Everything one Home screen shows, built on the data lane by {@link HomeLoader}. */
 public final class HomeData {
     /** Visible apps in the user's order (Card.APP). */
     public final List<Card> apps = new ArrayList<>();
@@ -22,6 +24,48 @@ public final class HomeData {
     public final List<Card> inputs = new ArrayList<>();
     public boolean online;
     public RowPlan plan;
+
+    /** The apps of a folder card, in the folder's order (only visible ones are in its members). */
+    public List<Card> members(Card folder) {
+        ArrayList<Card> out = new ArrayList<>();
+        if (folder.members == null || folder.members.isEmpty()) return out;
+        HashMap<String, Card> by = new HashMap<>();
+        for (Card a : apps) by.put(a.pkg, a);
+        for (String pkg : folder.members.split("\n")) {
+            Card a = by.get(pkg);
+            if (a != null) out.add(a);
+        }
+        return out;
+    }
+
+    /** The card of the folder {@code id}, null when it is gone (its last app hidden or removed). */
+    public Card folder(String id) {
+        for (Card k : dock) if (k.kind == Card.FOLDER && k.id.equals(HomeLayout.FOLDER + id)) return k;
+        return null;
+    }
+
+    /** The top level as the user sees it now: packages and folder tokens. */
+    public List<String> dockTokens() {
+        ArrayList<String> t = new ArrayList<>();
+        for (Card k : dock) t.add(k.kind == Card.FOLDER ? k.id : k.pkg);
+        return t;
+    }
+
+    /** HDMI ports among the inputs (the TV input list's ports come first). */
+    public int ports() {
+        int n = 0;
+        for (Card k : inputs) if (k.kind == Card.INPUT) n++;
+        return n;
+    }
+
+    /** What the hero turns through: the Continue items that the plan gives it, then TMDB; without both the first Continue item. */
+    public List<Card> heroPages() {
+        ArrayList<Card> p = new ArrayList<>();
+        for (int i = 0; i < plan.heroContinue && i < cont.size(); i++) p.add(cont.get(i));
+        p.addAll(hero);
+        if (p.isEmpty() && !cont.isEmpty()) p.add(cont.get(0));
+        return p;
+    }
 
     /** True when Continue watching has the card {@code id}. */
     public boolean hasContinue(String id) {

@@ -59,6 +59,17 @@ public class ListPanel extends ViewGroup {
             return i;
         }
 
+        public static Item action(Context c, int icon, int text, Runnable r) {
+            return action(icon, c.getString(text), r);
+        }
+
+        public static Item header(CharSequence text) {
+            Item i = new Item();
+            i.kind = HEADER;
+            i.text = text;
+            return i;
+        }
+
         public Item value(CharSequence v) {
             value = v == null ? "" : v;
             return this;

@@ -487,7 +487,7 @@ public final class HomeModelTest {
     static final int[] SIZES = { 6, 2 + Vitrina.ROUNDS };
     static final int GRID = 6;
 
-    /** How many elements show the focus when the activity paints them all from the map (HomeActivity.applyFocus). */
+    /** How many elements show the focus when the activity paints them all from the map (HomeActivity.paint). */
     static int lit(FocusMap f, int gridIndex) {
         int n = 0;
         for (int b = 0; b < 2; b++) if (f.heroFocus() == b) n++;
@@ -534,12 +534,12 @@ public final class HomeModelTest {
         f.move(FocusMap.RIGHT);
         assertWithMessage("paint: All apps alone").that(lit(f, 0) == 1 && f.itemFocused(1, ALL_APPS)).isTrue();
         assertWithMessage("ring: on All apps only").that(rings(f, 0)).isEqualTo(1);
-        // OK on All apps: the Apps page (HomeActivity.setPage), only its first tile
+        // OK on All apps: the Apps page (HomeActivity.showPage), only its first tile
         f.page = FocusMap.H_APPS;
         assertWithMessage("paint: Apps page, All apps off").that(lit(f, 0) == 1 && f.gridFocused(0, 0) && !f.itemFocused(1, ALL_APPS)).isTrue();
         assertWithMessage("paint: Apps page tile 3").that(lit(f, 3) == 1 && f.gridFocused(3, 3)).isTrue();
         assertWithMessage("ring: Apps page tile 3 only, not All apps").that(rings(f, 3)).isEqualTo(1);
-        // BACK (HomeActivity.backFromApps): Home, the focus on All apps
+        // BACK (HomeActivity.leaveApps): Home, the focus on All apps
         f.page = FocusMap.H_HOME;
         f.focusItem(1, ALL_APPS);
         assertWithMessage("paint: back on All apps alone").that(lit(f, 3) == 1 && f.itemFocused(1, ALL_APPS) && !f.gridFocused(3, 3)).isTrue();
