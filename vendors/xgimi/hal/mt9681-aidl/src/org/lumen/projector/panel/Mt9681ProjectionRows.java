@@ -19,7 +19,7 @@ final class Mt9681ProjectionRows extends Mt9681Rows {
         if (!features.contains(FeatureId.PROJECTION_MODE) && !features.contains(FeatureId.PROJECTION_REAR)) return;
         read(b, x -> {
             int put = env.geometry.putMode();
-            x.put(FeatureId.PROJECTION_MODE, Placement.token(put, env.geometry.autoReverse()));
+            x.put(FeatureId.PROJECTION_MODE, word(Placement.token(put, env.geometry.autoReverse())));
             x.on(FeatureId.PROJECTION_REAR, Placement.rearShown(put));
         });
     }

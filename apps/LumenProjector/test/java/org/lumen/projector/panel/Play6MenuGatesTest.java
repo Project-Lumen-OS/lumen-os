@@ -335,8 +335,9 @@ public final class Play6MenuGatesTest {
 
     // ------------------------------------------------------------------ ranges
 
+    /** A slider has no place for it. A list stays open with nothing marked, so that the user can choose. */
     @Test
-    void aValueOutsideTheStockListIsNotShown() {
+    void aValueOutsideTheStockListIsNoOption() {
         for (int v = -2; v <= 12; v++) {
             Play6MenuGates.Read r = read(3, 1, true, 0);
             r.lamp = v;
@@ -360,7 +361,7 @@ public final class Play6MenuGatesTest {
         MenuState s = state(r);
         for (FeatureId f : new FeatureId[] {FeatureId.PICTURE_MEMC, FeatureId.PICTURE_COLOR_TEMP, FeatureId.SOUND_MODE, FeatureId.HDMI_RANGE,
                 FeatureId.HDMI_EDID}) {
-            check(!s.has(f) && s.hidden(f), f + ": a value outside the stock list is shown");
+            check("".equals(s.get(f)) && !s.hidden(f), f + ": a value outside the stock list");
         }
         for (int m = 0; m <= 30; m++) {
             boolean hdr = m == 10 || m == 1 || m == 9 || m == 7 || m == 3 || m == 25 || (m >= 10 && m <= 17);
@@ -409,7 +410,7 @@ public final class Play6MenuGatesTest {
         check("original".equals(Play6MenuGates.aspectToken(Play6MenuGates.ASPECT_ORIGINAL, true)), "Original where it fits");
         check("r4_3".equals(Play6MenuGates.aspectToken(0, false)) && "r16_9".equals(Play6MenuGates.aspectToken(1, false))
                 && "auto".equals(Play6MenuGates.aspectToken(2, false)), "aspect tokens");
-        check("auto".equals(Play6MenuGates.aspectToken(9, true)) && Play6MenuGates.aspectToken(null, true) == null, "aspect repair");
+        check("".equals(Play6MenuGates.aspectToken(9, true)) && Play6MenuGates.aspectToken(null, true) == null, "no shape that the stock names, and none that was read");
     }
 
     // ------------------------------------------------------------------ the stock questions

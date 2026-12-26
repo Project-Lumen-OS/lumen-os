@@ -25,7 +25,7 @@ final class Mt9681SoundRows extends Mt9681Rows {
     }
 
     void readMode(MenuState.Builder b) {
-        read(b, x -> x.put(FeatureId.SOUND_MODE, soundToken(sound.soundEffect())));
+        read(b, x -> x.put(FeatureId.SOUND_MODE, word(soundToken(sound.soundEffect()))));
     }
 
     /** Strong effect and volume balance, after the sound mode as the stock page lists them. */

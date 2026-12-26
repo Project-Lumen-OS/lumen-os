@@ -104,16 +104,16 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
     public boolean available(FeatureId feature) { return Play6MenuGates.available(feature, eyeReady, Device.hasBattery()); }
 
     @Override
-    public Note blocked(FeatureId feature, String value, MenuState now) { return Play6MenuGates.blocked(feature, value, last); }
+    public Note blocked(FeatureId feature, String value, MenuState now) { return Play6MenuGates.blocked(feature, value, Play6MenuGates.of(now)); }
 
     @Override
     public Note blockedPage(String section, MenuState now) {
-        return Play6MenuGates.gameSection(section) ? Play6MenuGates.gamePage(last) : ProjectorFeatures.super.blockedPage(section, now);
+        return Play6MenuGates.gameSection(section) ? Play6MenuGates.gamePage(Play6MenuGates.of(now)) : ProjectorFeatures.super.blockedPage(section, now);
     }
 
     @Override
     public Confirm confirm(FeatureId feature, String value, MenuState now) {
-        return Play6MenuGates.confirm(feature, value, last, prefs.getBoolean(EcoQuestion.answered(true), false),
+        return Play6MenuGates.confirm(feature, value, Play6MenuGates.of(now), prefs.getBoolean(EcoQuestion.answered(true), false),
                 prefs.getBoolean(EcoQuestion.answered(false), false));
     }
 
@@ -184,10 +184,11 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         return r;
     }
 
+    /** The menu's state of the last read, null when the projector did not answer it. */
     MenuState state() {
-        if (last != null) last.holdsContrast = ContrastHold.on();
+        if (last == null) return null;
+        last.holdsContrast = ContrastHold.on();
         MenuState s = Play6MenuGates.state(last, this::text);
-        if (last == null) return s;
         MenuState.Builder b = MenuState.builder();
         OutputRows.put(b, SoundOutput.state());
         return s.with(b.build());

@@ -107,6 +107,9 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
         /** Runs {@code r} on the main thread {@code ms} later (the level angle reads and their heartbeat). */
         void later(Runnable r, long ms);
 
+        /** A text of the app. Any thread. */
+        String text(int res);
+
         /** The stock "Turn off screen" (lamp.off): the app's one shared LampOff (Mt9681LampOff). Main thread. */
         void lampOff(Consumer<Result> cb);
 
@@ -129,6 +132,23 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
         Result lensStep(String motor, String dir, int steps);
     }
 
+    /** What the rules of the menu ask beside the values, read with them ({@link MenuState#source}): a rule answers from the state that it is given. */
+    private static final class Reads {
+        final boolean gameFast;
+        /** Why the picture mode keeps the iris row closed, null when it is open. */
+        final String irisLock;
+        final PictureSettingsRule.Reads page;
+
+        Reads(boolean gameFast, String irisLock, PictureSettingsRule.Reads page) {
+            this.gameFast = gameFast;
+            this.irisLock = irisLock;
+            this.page = page;
+        }
+
+        /** Null while nothing was read. */
+        static Reads of(MenuState now) { return now == null ? null : (Reads) now.source(); }
+    }
+
     // ------------------------------------------------------------------ the adapter: the sections, composed
 
     private final Clients vendor;
@@ -137,10 +157,6 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
     private final Set<FeatureId> features;
     /** this model's picture mode list has IMAX Enhanced (its stock feature.xml support_imax) */
     private final boolean imaxMode;
-    /** GeometrySession.gameFast as the last state read found it (HAL thread writes, main thread reads). */
-    private volatile boolean gameFast;
-    /** The picture settings page reads of the last state read, for the press before a row moves (same threads). */
-    private volatile PictureSettingsRule.Reads pageReads;
     private final Mt9681EyeRows eye;
     private final Mt9681KeystoneRows keystone;
     private final Mt9681PictureRows picture;
@@ -223,36 +239,32 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
         HdrFormat format = formatNow();
         b.hdr(format, imaxNow(format));                              // the format named and the kind SignalRule greys by
         for (Mt9681Rows p : parts) p.readRows(b);
-        gameFast = gameFastNow();
-        pageReads = proRows.readPage();
-        return b.build();
+        return b.source(new Reads(gameFastNow(), picture.irisLock(), proRows.readPage())).build();
     }
 
     /** The stock game check of the geometry entries, read now (HAL thread); a failed read counts as not refused. */
     boolean gameFastNow() { return GeometrySession.gameFast(vendor.game::gameOption, vendor.picture::pictureMode, vendor.hdmi::gameProp); }
 
     /**
-     * The stock refusals before anything moves (main thread, last read): the toast before any geometry entry while the
+     * The stock refusals before anything moves (main thread): the toast before any geometry entry while the
      * game mode runs at top speed, the motors taken by an auto keystone or a lens move, then the picture settings page
      * rule (shared PictureSettingsRule). The write checks the page rule again on fresh reads (pageRule).
      */
     @Override public Note blocked(FeatureId feature, String value, MenuState now) {
-        if (gameFast && Mt9681Rules.GAME_FAST_REFUSED.contains(feature)) return Note.toast(Mt9681Rules.gameFastText(feature));
+        Reads read = Reads.of(now);
+        if (read != null && read.gameFast && Mt9681Rules.GAME_FAST_REFUSED.contains(feature)) return Note.toast(Mt9681Rules.gameFastText(feature));
         String taken = Mt9681Rules.taken(feature);
         return taken != null ? Note.toast(taken) : locked(feature, now);
     }
 
     /**
      * The closed look of a row: the iris in the office and performance picture modes (the page row and the quick menu
-     * slider, PicturePageSequences.irisLock, the stock toast), the picture settings page rows by the same rule on the page reads
-     * of the last state read.
+     * slider, PicturePageSequences.irisLock, the stock toast), the picture settings page rows by the same rule.
      */
     @Override public Note locked(FeatureId feature, MenuState now) {
-        if (FeatureId.PICTURE_IRIS == feature) {
-            String why = picture.irisLock();
-            return why == null ? null : Note.toast(why);
-        }
-        return PictureSettingsRule.blocked(Mt9681ProRows.PICTURE_PAGES, feature, pageReads);
+        Reads read = Reads.of(now);
+        if (FeatureId.PICTURE_IRIS == feature) return read == null || read.irisLock == null ? null : Note.toast(read.irisLock);
+        return PictureSettingsRule.blocked(Mt9681ProRows.PICTURE_PAGES, feature, read == null ? null : read.page);
     }
 
     /** The signal format the picture page names (GmTvManager 78), null without a client or when the read fails. HAL thread. */

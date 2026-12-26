@@ -20,7 +20,7 @@ public final class Mt9681EyeRows extends Mt9681Rows {
     Mt9681EyeRows(RowsEnv env) { super(env); }
 
     public void readRows(MenuState.Builder b) {
-        read(b, x -> x.put(FeatureId.EYE, value(EyeSequences.eyeSwitch(env.eye, env.props))));
+        read(b, x -> x.put(FeatureId.EYE, word(value(EyeSequences.eyeSwitch(env.eye, env.props)))));
     }
 
     /** The row's value for the switch as read: with modes the mode too, null for one that nobody knows. */

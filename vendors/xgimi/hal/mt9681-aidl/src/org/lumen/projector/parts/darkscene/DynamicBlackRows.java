@@ -56,7 +56,7 @@ final class DynamicBlackRows extends Mt9681Rows {
             if (!on) for (FeatureId f : OFF_GREYED) if (features.contains(f)) x.disable(f);
         });
         if (features.contains(FeatureId.PICTURE_DB_LEVEL)) {
-            read(b, x -> x.put(FeatureId.PICTURE_DB_LEVEL, levelToken(page.dynamicBlackLevel())));
+            read(b, x -> x.put(FeatureId.PICTURE_DB_LEVEL, word(levelToken(page.dynamicBlackLevel()))));
         }
     }
 

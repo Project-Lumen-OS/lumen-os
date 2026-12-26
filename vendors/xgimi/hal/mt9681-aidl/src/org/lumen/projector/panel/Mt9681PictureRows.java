@@ -70,11 +70,8 @@ final class Mt9681PictureRows extends Mt9681Rows {
     /** HAL thread, after the rows of one read pass: the picture mode on screen. */
     PictureNow now(boolean gameRuns, Set<Integer> userIds) { return Mt9681PictureNow.of(env.menu, mode, gameRuns, userIds, dolby); }
 
-    /** Why the picture mode of the last read keeps the iris row closed (PicturePageSequences.irisLock), null when open or unread. */
-    private volatile String irisLock;
-
-    /** The closed iris row of the last state read (HAL thread writes, main thread reads), or null. */
-    String irisLock() { return irisLock; }
+    /** HAL thread, after the rows of one read pass: why its picture mode keeps the iris row closed (PicturePageSequences.irisLock), null when open or unread. */
+    String irisLock() { return iris() && mode != null ? PicturePageSequences.irisLock(mode, env.light) : null; }
 
     /** The Boost step of the light slider (stock support_brightness_boost 2). */
     boolean boostRow() { return lamp() && stock(FeatureId.BOOST); }
@@ -105,14 +102,14 @@ final class Mt9681PictureRows extends Mt9681Rows {
     private List<String> options3d() { return ModelMenu.threeD(env.bootModel); }
 
     /**
-     * 3D, the last Picture row: the mode read back (24 / 25), none outside this model's options. Then
+     * 3D, the last Picture row: the mode read back (24 / 25). One outside this model's options leaves the list open, so that Off can be chosen. Then
      * the options Turn off DBLE in 3D, Turn off original frame rate in 3D and Turn off rainbow reduction in 3D under it
      * and their look at this 3D (a 3D pick reads back here too).
      */
     void readThreeD(MenuState.Builder b) {
         if (!threeD()) return;
         ThreeDMode m = Mt9681Stereo.read(env.threeD);
-        if (m != null && options3d().contains(m.token)) b.put(FeatureId.PICTURE_3D, m.token);
+        if (m != null) b.put(FeatureId.PICTURE_3D, options3d().contains(m.token) ? m.token : "");
         if (dbleOff3dRow()) b.on(FeatureId.PICTURE_DBLE_OFF_3D, PictureHolds.threeD().on());
         if (frameOff3dRow()) b.on(FeatureId.PICTURE_NATIVE_FPS_OFF_3D, PictureHolds.frame3d().on());
         if (rbeOff3dRow()) b.on(FeatureId.PICTURE_ANTI_RBE_OFF_3D, PictureHolds.rbe3d().on());
@@ -179,7 +176,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
         }
         if (iris()) read(b, x -> {
             int v = page.irisLevel();
-            x.put(FeatureId.PICTURE_IRIS, irisToken(v));
+            x.put(FeatureId.PICTURE_IRIS, word(irisToken(v)));
             // the option on at f/5.5 or f/7: the user's narrow level (the stored level read above is not what the light
             // does) and the top level there, never above the stock light (IrisLight.top)
             if (irisLight() && env.narrow.on() && env.narrow.free(page, v)) {
@@ -188,12 +185,10 @@ final class Mt9681PictureRows extends Mt9681Rows {
             }
         });
         if (irisLight()) b.on(FeatureId.PICTURE_IRIS_LIGHT, env.narrow.on());
-        irisLock = null;
         mode = null;
         dolby = null;
         read(b, x -> {
             int m = page.pictureMode();
-            if (iris()) irisLock = PicturePageSequences.irisLock(m, env.light);
             dolby = Mt9681PictureNow.dolby(env.menu, env.color);
             mode = m;
         });
@@ -204,7 +199,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
                 if (dynamicBlack()) x.on(FeatureId.PICTURE_DYNAMIC_BLACK, PicturePageSequences.dynamicBlackOn(type));
                 if (blackSteps()) {
                     if (!PicturePageSequences.dynamicBlackOn(type)) x.hide(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL);
-                    else x.put(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, DynamicBlack.token(page.dynamicBlackLevel()));
+                    else x.put(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, word(DynamicBlack.token(page.dynamicBlackLevel())));
                 }
                 if (blackTuning()) {
                     if (type == 0) x.hide(FeatureId.PICTURE_BLACK_TUNING);
@@ -253,10 +248,10 @@ final class Mt9681PictureRows extends Mt9681Rows {
     void readExtras(MenuState.Builder b) {
         PictureHal p = env.picture;
         if (extra(FeatureId.PICTURE_MEMC)) {
-            read(b, x -> x.put(FeatureId.PICTURE_MEMC, PictureSequences.memcToken(PictureSequences.memcRead(p))));
+            read(b, x -> x.put(FeatureId.PICTURE_MEMC, word(PictureSequences.memcToken(PictureSequences.memcRead(p)))));
         }
         if (extra(FeatureId.PICTURE_GAMUT)) {
-            read(b, x -> x.put(FeatureId.PICTURE_GAMUT, gamutToken(PictureSequences.gamutRead(p, host.hdmiPort()))));
+            read(b, x -> x.put(FeatureId.PICTURE_GAMUT, word(gamutToken(PictureSequences.gamutRead(p, host.hdmiPort())))));
         }
         if (extra(FeatureId.PICTURE_AI_CONTRAST)) {
             read(b, x -> x.hideIf(FeatureId.PICTURE_AI_CONTRAST, !aiContrastShown(hdrType())));
@@ -293,8 +288,8 @@ final class Mt9681PictureRows extends Mt9681Rows {
     private void readRbeMode(MenuState.Builder x, boolean on) throws Exception {
         x.hideIf(FeatureId.PICTURE_ANTI_RBE_MODE, !on);
         if (!on) return;
-        x.put(FeatureId.PICTURE_ANTI_RBE_MODE, PictureSequences.token(PictureSequences.RBE_TOKENS, PictureSequences.RBE_VALUES,
-                env.picture.antiRbeMode()));
+        x.put(FeatureId.PICTURE_ANTI_RBE_MODE, word(PictureSequences.token(PictureSequences.RBE_TOKENS, PictureSequences.RBE_VALUES,
+                env.picture.antiRbeMode())));
         x.greyIf(FeatureId.PICTURE_ANTI_RBE_MODE, "enhanced", !enhancedOpen());
     }
 

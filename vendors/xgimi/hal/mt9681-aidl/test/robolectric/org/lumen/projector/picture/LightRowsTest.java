@@ -129,7 +129,7 @@ public final class LightRowsTest extends Mt9681Evening {
                 assertWithMessage(m).that(r.after.get(FeatureId.PICTURE_IRIS)).isEqualTo(stop);
             }
             iris(ODD);
-            assertWithMessage(m + ": a stop that the stock does not name").that(shows(FeatureId.PICTURE_IRIS)).isNull();
+            assertWithMessage(m + ": a stop that the stock does not name").that(shows(FeatureId.PICTURE_IRIS)).isEmpty();
         });
     }
 

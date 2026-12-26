@@ -43,7 +43,7 @@ final class Mt9681CustomRows extends Mt9681Rows {
             x.hideIf(FeatureId.PICTURE_CUSTOM_NEW, dolby);              // stock handleDolbyVideo: no user mode cells
             int mode = page.pictureMode();
             if (dolby || !userIds().contains(mode)) return;
-            if (features.contains(FeatureId.PICTURE_CUSTOM_BASE)) x.put(FeatureId.PICTURE_CUSTOM_BASE, env.menu.pictureToken(custom.customBase(mode)));
+            if (features.contains(FeatureId.PICTURE_CUSTOM_BASE)) x.put(FeatureId.PICTURE_CUSTOM_BASE, word(env.menu.pictureToken(custom.customBase(mode))));
         });
     }
 

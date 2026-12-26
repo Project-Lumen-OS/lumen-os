@@ -2,8 +2,10 @@
 package org.lumen.projector.panel;
 
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.R;
 import org.lumen.projector.game.GameFrameRate;
 import org.lumen.projector.game.GameHal;
 import org.lumen.projector.game.GameState;
@@ -82,14 +84,20 @@ final class Mt9681GameRows extends Mt9681Rows {
     public void readRows(MenuState.Builder b, boolean onHdmi) {
         running = false;                                                 // of an earlier read: the input may be gone since then
         if (frameRow()) b.on(FeatureId.GAME_NATIVE_FPS, PictureHolds.frameGame().on());
-        if (!onHdmi) return;
+        if (!onHdmi) {                                                  // the vendor keeps them for the input on the window
+            b.hide(FeatureId.GAME_MODE).hide(FeatureId.GAME_SPEED).hide(FeatureId.GAME_ALLM);
+            if (host != null && features.contains(FeatureId.GAME_MODE)) b.note(MenuSpec.GAME, host.text(R.string.hdmi_only));
+            return;
+        }
         read(b, x -> {
             GameState now = env.game.gameNow();
             if (now == null) return;
             running = now.running;
             x.put(FeatureId.GAME_MODE, GAME_TOKENS[now.mode()]);
-            if (HdmiRules.allmShown(now.mode())) x.put(FeatureId.GAME_ALLM, env.game.allm() ? ALLM_SIGNAL : ALLM_DEVICE);
-            if (HdmiRules.speedShown(now.mode()) && GameState.isSpeed(now.option)) x.put(FeatureId.GAME_SPEED, GameState.topSpeed(now.option) ? SPEED_TOP : SPEED_BASIC);
+            boolean allm = HdmiRules.allmShown(now.mode()), speed = HdmiRules.speedShown(now.mode());
+            x.hideIf(FeatureId.GAME_ALLM, !allm).hideIf(FeatureId.GAME_SPEED, !speed);
+            if (speed) x.put(FeatureId.GAME_SPEED, !GameState.isSpeed(now.option) ? "" : GameState.topSpeed(now.option) ? SPEED_TOP : SPEED_BASIC);
+            if (allm) x.put(FeatureId.GAME_ALLM, env.game.allm() ? ALLM_SIGNAL : ALLM_DEVICE);
         });
     }
 

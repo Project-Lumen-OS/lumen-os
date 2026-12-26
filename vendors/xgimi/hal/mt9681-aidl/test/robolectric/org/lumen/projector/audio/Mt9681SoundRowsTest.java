@@ -27,7 +27,7 @@ public final class Mt9681SoundRowsTest extends Mt9681Evening {
             }
             for (int none : new int[] {0, 5, 6, 21, 22, 99}) {
                 FakeVendor.answers("getSoundeffect", none);
-                assertWithMessage(m + none).that(shows(FeatureId.SOUND_MODE)).isNull();
+                assertWithMessage(m + none).that(shows(FeatureId.SOUND_MODE)).isEmpty();
             }
         });
     }

@@ -29,14 +29,17 @@ public final class Mt9681HdmiRows extends Mt9681Rows {
         } catch (Exception e) {
             onHdmi = false;
         }
-        if (!onHdmi) return;
+        if (!onHdmi) {                                                  // the vendor keeps them for the input on the window
+            b.hide(FeatureId.HDMI_RANGE).hide(FeatureId.HDMI_EDID).hide(FeatureId.PICTURE_ASPECT);
+            return;
+        }
         read(b, x -> {
             int r = hdmi.hdmiRange();
-            if (r >= 0 && r < RANGE_TOKENS.length) x.put(FeatureId.HDMI_RANGE, RANGE_TOKENS[r]);
+            x.put(FeatureId.HDMI_RANGE, r >= 0 && r < RANGE_TOKENS.length ? RANGE_TOKENS[r] : "");
         });
         read(b, x -> x.put(FeatureId.HDMI_EDID, HdmiHal.EDID.row(hdmi.edidVersion()) == EdidModes.ENHANCED ? EDID_20 : EDID_14));
         if (features.contains(FeatureId.PICTURE_ASPECT)) {
-            read(b, x -> x.put(FeatureId.PICTURE_ASPECT, aspectToken(HdmiSequences.aspectRead(hdmi))));
+            read(b, x -> x.put(FeatureId.PICTURE_ASPECT, word(aspectToken(HdmiSequences.aspectRead(hdmi)))));
         }
     }
 

@@ -171,6 +171,8 @@ public final class MenuHost {
 
         @Override public void later(Runnable r, long ms) { MAIN.postDelayed(r, ms); }
 
+        @Override public String text(int res) { return app.getString(res); }
+
         @Override public void lampOff(Consumer<Result> cb) { Mt9681LampOff.get(app).run(cb); }
 
         @Override public void menuChanged() { ProjectorMenu.moved(); }

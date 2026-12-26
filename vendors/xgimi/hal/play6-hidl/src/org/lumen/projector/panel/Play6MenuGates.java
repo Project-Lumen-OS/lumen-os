@@ -67,12 +67,15 @@ public final class Play6MenuGates {
             this.wires = wires;
         }
 
-        /** The token of a wire value, or null (a value outside the stock list is never shown). */
+        /** The token of a wire value, or null for one outside of the stock list. */
         String token(Integer wire) {
             if (wire == null) return null;
             for (int i = 0; i < wires.length; i++) if (wires[i] == wire) return tokens[i];
             return null;
         }
+
+        /** What the row says: null for a value that was not read, "" for one outside of the stock list, which keeps the list open with nothing marked. */
+        String word(Integer wire) { return wire == null ? null : named(token(wire)); }
 
         /** The wire value of a token, or null (not an option of this list). */
         Integer wire(String token) {
@@ -161,8 +164,7 @@ public final class Play6MenuGates {
         if (v == null) return null;
         int shown = v == ASPECT_POINT ? ASPECT_ORIGINAL : v;
         if (shown == ASPECT_ORIGINAL && !originalFits) shown = ASPECT_AUTO;
-        String t = ASPECT.token(shown);
-        return t != null ? t : "auto";
+        return ASPECT.word(shown);
     }
 
     /** Light level 1..10 (stock brightness_adjustment_progress). */
@@ -242,6 +244,11 @@ public final class Play6MenuGates {
         Boolean eqOk;
     }
 
+    /** What {@code now} was read from, null while nothing was read. */
+    static Read of(MenuState now) { return now == null ? null : (Read) now.source(); }
+
+    private static String named(String token) { return token == null ? "" : token; }
+
     /** HDMI is the current source (696 == 1): the HDMI rows and game mode belong to it. */
     static boolean hdmi(Read r) { return r.source != null && r.source == SOURCE_HDMI1; }
 
@@ -262,7 +269,7 @@ public final class Play6MenuGates {
      * {@code text} turns a string resource name into its text (the adapter's context; tests pass the name back).
      */
     static MenuState state(Read r, java.util.function.Function<String, String> text) {
-        MenuState.Builder b = MenuState.builder();
+        MenuState.Builder b = MenuState.builder().source(r);
         if (r == null) return b.build();                       // nothing read: the menu says "not ready"
         b.on(FeatureId.EYE, r.eye);
         b.format(HdrFormat.ofHdrType(r.hdr));                   // the picture page names the signal format (620)
@@ -282,27 +289,27 @@ public final class Play6MenuGates {
             else b.hide(f);
         }
         if (custom) {
-            b.put(FeatureId.PICTURE_COLOR_TEMP, PictureModes.model().token(FeatureId.PICTURE_COLOR_TEMP, r.colorTemp));
+            if (r.colorTemp != null) b.put(FeatureId.PICTURE_COLOR_TEMP, named(PictureModes.model().token(FeatureId.PICTURE_COLOR_TEMP, r.colorTemp)));
             if (r.gmpf2) b.on(FeatureId.PICTURE_DYNAMIC_CONTRAST, r.dynContrast);
         } else {
             b.hide(FeatureId.PICTURE_RESET);
         }
-        if (memcMode(r.pictureMode)) b.put(FeatureId.PICTURE_MEMC, MEMC.token(r.memc));
+        if (memcMode(r.pictureMode)) b.put(FeatureId.PICTURE_MEMC, MEMC.word(r.memc));
         professional(b, r, custom);
         // HDMI rows: only while the HDMI input is the current source
         if (hdmi(r)) {
-            b.put(FeatureId.HDMI_RANGE, HDMI_RANGE.token(r.hdmiRange));
-            b.put(FeatureId.HDMI_EDID, EDID.token(r.edid));
+            b.put(FeatureId.HDMI_RANGE, HDMI_RANGE.word(r.hdmiRange));
+            b.put(FeatureId.HDMI_EDID, EDID.word(r.edid));
             b.put(FeatureId.PICTURE_ASPECT, aspectToken(r.aspect, originalFits(r.hdmiInfo)));
             // Original only for a signal smaller than the panel (it changes nothing otherwise, stock image_ratio_none)
             if (!originalFits(r.hdmiInfo)) b.options(FeatureId.PICTURE_ASPECT, java.util.Arrays.asList("auto", "r4_3", "r16_9"));
             if (r.gmpf2 && r.gameMode >= 0) b.put(FeatureId.GAME_MODE, GAME_MODE.token(r.gameMode));
         }
-        b.put(FeatureId.SOUND_MODE, SOUND_MODE.token(r.soundEffect));
+        b.put(FeatureId.SOUND_MODE, SOUND_MODE.word(r.soundEffect));
         b.on(FeatureId.SOUND_EARC, r.earc);
         // the Lumen equalizer on the Play 6 speaker: no entry while it cannot work (DTS on, another output)
         if (Boolean.FALSE.equals(r.eqOk)) b.hide(FeatureId.SOUND_EQ);
-        b.put(FeatureId.PROJECTION_MODE, Placement.token(r.putMode, r.autoReverse));
+        if (r.putMode != null) b.put(FeatureId.PROJECTION_MODE, named(Placement.token(r.putMode, r.autoReverse)));
         b.on(FeatureId.PROJECTION_REAR, Placement.rearShown(r.putMode));
         b.put(FeatureId.SETTINGS_TEMPERATURE, TemperatureText.of(r.temperature));
         // every value row without a value now: hidden (another mode or input, or its getter failed)
@@ -314,10 +321,9 @@ public final class Play6MenuGates {
     /** The rows behind picture.pro: each has its picture modes in the stock tree, and Game has none of them. */
     private static void professional(MenuState.Builder b, Read r, boolean custom) {
         if (custom) {
-            b.put(FeatureId.PICTURE_NOISE, NOISE.token(r.noise));
-            if (r.gmpf2) b.put(FeatureId.PICTURE_GAMMA_INDEX, GAMMA.token(r.gamma));
-            // a style that the stock has no name for leaves the list open, with nothing marked
-            if (r.style != null) b.put(FeatureId.PICTURE_STYLE, STYLE.token(r.style) != null ? STYLE.token(r.style) : "");
+            b.put(FeatureId.PICTURE_NOISE, NOISE.word(r.noise));
+            if (r.gmpf2) b.put(FeatureId.PICTURE_GAMMA_INDEX, GAMMA.word(r.gamma));
+            b.put(FeatureId.PICTURE_STYLE, STYLE.word(r.style));
         }
         boolean gains = false, own = custom && r.colorTemp != null && r.colorTemp == CT_CUSTOM;
         for (int i = 0; i < GAINS.size(); i++) {
@@ -326,7 +332,7 @@ public final class Play6MenuGates {
             gains |= v != null;
         }
         b.hideIf(FeatureId.PICTURE_WB, !gains);
-        if (memcMode(r.pictureMode)) b.put(FeatureId.PICTURE_LOCAL_CONTRAST, LOCAL_CONTRAST.token(r.localContrast));
+        if (memcMode(r.pictureMode)) b.put(FeatureId.PICTURE_LOCAL_CONTRAST, LOCAL_CONTRAST.word(r.localContrast));
         if (r.pictureMode != null && !gamePicture(r.pictureMode)) b.on(FeatureId.PICTURE_KEEP_CONTRAST, r.holdsContrast);
         if (hdrMode(r.pictureMode)) b.on(FeatureId.PICTURE_HDR_AUTO, r.hdrAuto);
         boolean light = customLight(r);

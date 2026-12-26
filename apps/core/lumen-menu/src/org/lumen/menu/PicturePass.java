@@ -219,7 +219,9 @@ final class PicturePass {
         return profile.has(f);
     }
 
+    /** It has a value that can be written: "" is one that none of the options names. */
     static boolean shown(MenuState st, FeatureId f) {
-        return st != null && st.get(f) != null && !st.hidden(f) && !st.disabled(f);
+        String v = st == null ? null : st.get(f);
+        return v != null && !v.isEmpty() && !st.hidden(f) && !st.disabled(f);
     }
 }

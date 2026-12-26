@@ -36,7 +36,7 @@ final class Mt9681ProRows extends Mt9681Rows {
     public void readRows(MenuState.Builder b) {
         ProPictureHal p = env.pro;
         if (has(FeatureId.PICTURE_COLOR_TEMP)) {
-            read(b, x -> x.put(FeatureId.PICTURE_COLOR_TEMP, ProPictureSequences.colorTempRead(p, env.menu)));
+            read(b, x -> x.put(FeatureId.PICTURE_COLOR_TEMP, word(ProPictureSequences.colorTempRead(p, env.menu))));
         }
         if (has(FeatureId.PICTURE_COLOR_OPT) || has(FeatureId.PICTURE_LOCAL_CONTRAST)) {
             read(b, x -> {
@@ -52,16 +52,18 @@ final class Mt9681ProRows extends Mt9681Rows {
             read(b, x -> x.options(FeatureId.PICTURE_GAMMA, ProPictureSequences.gammaOptions(p.hdrType())));
             read(b, x -> {
                 int level = p.gamma();
-                x.put(FeatureId.PICTURE_GAMMA, ProPictureSequences.gammaToken(level));
-                if (has(FeatureId.PICTURE_GAMMA_INDEX)) x.put(FeatureId.PICTURE_GAMMA_INDEX, ProPictureSequences.gammaIndexToken(level));
+                x.put(FeatureId.PICTURE_GAMMA, word(ProPictureSequences.gammaToken(level)));
+                if (!has(FeatureId.PICTURE_GAMMA_INDEX)) return;
+                String index = ProPictureSequences.gammaIndexToken(level);
+                x.put(FeatureId.PICTURE_GAMMA_INDEX, index).hideIf(FeatureId.PICTURE_GAMMA_INDEX, index == null);   // only the manual curve has one
             });
         }
         if (has(FeatureId.PICTURE_HDR_MAPPING)) read(b, x -> x.on(FeatureId.PICTURE_HDR_MAPPING, p.hdrMapping() == ProPictureHal.ON));
         if (has(FeatureId.PICTURE_LOCAL_CONTRAST)) {
-            read(b, x -> x.put(FeatureId.PICTURE_LOCAL_CONTRAST, ProPictureSequences.at(ProPictureSequences.LOCAL_CONTRAST_TOKENS, p.localContrast())));
+            read(b, x -> x.put(FeatureId.PICTURE_LOCAL_CONTRAST, word(ProPictureSequences.at(ProPictureSequences.LOCAL_CONTRAST_TOKENS, p.localContrast()))));
         }
-        if (has(FeatureId.PICTURE_NOISE)) read(b, x -> x.put(FeatureId.PICTURE_NOISE, ProPictureSequences.at(ProPictureSequences.NOISE_TOKENS, p.noise())));
-        if (has(FeatureId.EYE_ELDER_COLOR)) read(b, x -> x.put(FeatureId.EYE_ELDER_COLOR, ProPictureSequences.elderRead(p)));
+        if (has(FeatureId.PICTURE_NOISE)) read(b, x -> x.put(FeatureId.PICTURE_NOISE, word(ProPictureSequences.at(ProPictureSequences.NOISE_TOKENS, p.noise()))));
+        if (has(FeatureId.EYE_ELDER_COLOR)) read(b, x -> x.put(FeatureId.EYE_ELDER_COLOR, word(ProPictureSequences.elderRead(p))));
     }
 
     /**

@@ -41,6 +41,12 @@ public abstract class Mt9681Rows {
     /** Runs {@code action} and reads back, or null when it is not in this section. HAL thread. */
     public Result run(FeatureId action) throws Exception { return null; }
 
+    /**
+     * The word of a value that the vendor gave: "" for one that is none of the options, so its list stays open with nothing marked and the row says
+     * Other. A value that was not read has no word at all: its reading throws, and the row says that.
+     */
+    public static String word(String token) { return token == null ? "" : token; }
+
     public MenuState readNow() { return env.now.get(); }
 
     public Result check(boolean ok) {

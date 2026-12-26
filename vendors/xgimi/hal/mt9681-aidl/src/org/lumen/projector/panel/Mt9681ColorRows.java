@@ -40,8 +40,8 @@ final class Mt9681ColorRows extends Mt9681Rows {
         ColorHal c = env.color;
         if (has(FeatureId.PICTURE_DV_SCREEN)) {
             read(b, x -> { if (!DolbyScreen.shown(c.hdrType())) x.disable(FeatureId.PICTURE_DV_SCREEN); });
-            if (has(FeatureId.PICTURE_DV_SCREEN_SIZE)) read(b, x -> x.put(FeatureId.PICTURE_DV_SCREEN_SIZE, sizeToken(c.dvSize())));
-            if (has(FeatureId.PICTURE_DV_SCREEN_GAIN)) read(b, x -> x.put(FeatureId.PICTURE_DV_SCREEN_GAIN, gainToken(c.dvGain())));
+            if (has(FeatureId.PICTURE_DV_SCREEN_SIZE)) read(b, x -> x.put(FeatureId.PICTURE_DV_SCREEN_SIZE, word(sizeToken(c.dvSize()))));
+            if (has(FeatureId.PICTURE_DV_SCREEN_GAIN)) read(b, x -> x.put(FeatureId.PICTURE_DV_SCREEN_GAIN, word(gainToken(c.dvGain()))));
         }
         if (has(FeatureId.PICTURE_AUTO_SWITCH)) {
             read(b, x -> {
@@ -81,9 +81,9 @@ final class Mt9681ColorRows extends Mt9681Rows {
                 if (has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) x.options(FeatureId.PICTURE_HDR_SCREEN_SIZE, tokens(ColorSequences.SCREEN.sizes(mode)));
                 int[] s = c.screen();
                 if (s == null) return;
-                if (has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) x.put(FeatureId.PICTURE_HDR_SCREEN_SIZE, ColorSequences.SCREEN.isSize(s[1]) ? String.valueOf(s[1]) : null);
+                if (has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) x.put(FeatureId.PICTURE_HDR_SCREEN_SIZE, ColorSequences.SCREEN.isSize(s[1]) ? String.valueOf(s[1]) : "");
                 if (has(FeatureId.PICTURE_HDR_SCREEN_GAIN)) {
-                    x.put(FeatureId.PICTURE_HDR_SCREEN_GAIN, HdrScreen.gainAllowed(mode) ? gainToken(s[0])
+                    x.put(FeatureId.PICTURE_HDR_SCREEN_GAIN, HdrScreen.gainAllowed(mode) ? word(gainToken(s[0]))
                             : String.valueOf(DolbyScreen.GAIN_DEFAULT));
                 }
             });
@@ -91,7 +91,7 @@ final class Mt9681ColorRows extends Mt9681Rows {
         if (has(FeatureId.PICTURE_STYLE_FILTER)) {
             read(b, x -> {
                 String t = StyleFilter.token(c.lut(), env.bootModel);
-                x.put(FeatureId.PICTURE_STYLE_FILTER, t);
+                x.put(FeatureId.PICTURE_STYLE_FILTER, word(t));
                 x.hideIf(FeatureId.PICTURE_STYLE_FILTER, StyleFilter.ORIGINAL.equals(t));
             });
         }
