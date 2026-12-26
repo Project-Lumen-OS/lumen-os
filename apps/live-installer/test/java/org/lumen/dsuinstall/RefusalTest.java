@@ -248,7 +248,7 @@ final class RefusalTest {
         Scenario s = hb();
         assertThat(run(s, "check", null)).isEqualTo(0);
         List<String> ids = new ArrayList<>();
-        for (Engine.Check c : plan(s).checks) ids.add(c.level + " " + c.id);
+        for (Check c : plan(s).checks) ids.add(c.level + " " + c.id);
         assertThat(ids).containsExactly("0 model", "0 revision", "0 product", "0 config", "0 dsu", "0 image", "0 orange", "0 ab", "0 misc", "0 ota", "0 super", "0 leftover",
                 "0 source", "0 slots", "0 vbmeta", "0 blobs", "0 hal", "0 gsi", "0 google", "3 power", "3 stick", "3 erase");
         assertThat(line(plan(s), "google").text).isEqualTo("Google services: no");
@@ -260,7 +260,7 @@ final class RefusalTest {
         byte[] img = Files.readAllBytes(plain.system.toPath());
         Files.write(plain.system.toPath(), Arrays.copyOf(img, 2 << 20));
         assertThat(line(plan(plain), "source").text).endsWith("no AVB hash tree: the copy is checked by sha256 only");
-        assertThat(line(plan(plain), "source").level).isEqualTo(Engine.WARN);
+        assertThat(line(plan(plain), "source").level).isEqualTo(Check.WARN);
         assertThat(install(plain).hashtree).isNull();
     }
 }

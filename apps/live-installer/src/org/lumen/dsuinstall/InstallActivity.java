@@ -11,34 +11,27 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.text.SpannableStringBuilder;
 import android.util.Log;
-import android.view.Gravity;
 import android.view.KeyEvent;
 import android.view.View;
-import android.view.ViewGroup;
 import android.view.WindowManager;
 import android.widget.LinearLayout;
 import android.widget.ProgressBar;
-import android.widget.ScrollView;
 import android.widget.TextView;
 
 import org.lumen.icons.IconStatus;
 import org.lumen.icons.IconText;
-import org.lumen.ui.LumenTheme;
 import org.lumen.ui.LumenTheme;
 import org.lumen.ui.page.PillButton;
 import org.lumen.ui.page.Ask;
 import org.lumen.ui.page.AskDialog;
 import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
-import org.lumen.ui.theme.ThemeDimen;
-import org.lumen.ui.theme.Ui;
 
 import java.io.File;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.Arrays;
 import java.util.List;
-import org.lumen.ui.theme.Theme.Size;
 
 /**
  * "Install Lumen OS": welcome with the Google services choice -> (the Google download when yes) -> Check (read-only,
@@ -47,7 +40,7 @@ import org.lumen.ui.theme.Theme.Size;
  * sys.lumen.dsu.request (and .confirm = the plan id it showed, .fwcopy = the plan id the user allowed the copy of the
  * XGIMI files for) and follows sys.lumen.dsu.*. The only files it writes
  * are its own (the saved choice, the download) in its files folder and the technical report for help in its external
- * files folder ({@link #saveForHelp}). The "i" of every screen opens About.
+ * files folder ({@link #saveForHelp}). The "i" of every screen opens About. How a screen is drawn is {@link InstallPage}'s.
  *
  * Details on screen are plain words only (CheckText): the engine's technical lines go to the saved report for help
  * (adb pull /sdcard/Android/data/org.lumen.dsuinstall/files/), never onto the screen.
@@ -63,7 +56,7 @@ public class InstallActivity extends Activity {
     static final String TAG = "LumenDsuInstall";
     static final String P = "sys.lumen.dsu.";
     final Handler h = new Handler(Looper.getMainLooper());
-    LinearLayout col;
+    private InstallPage page;
     String screen = "intro", planId = "";
     /** the plan id the user allowed the copy of the XGIMI files for in the dialog ("" = not asked or not allowed) */
     String fwAllowedFor = "";
@@ -79,26 +72,24 @@ public class InstallActivity extends Activity {
     boolean statsOn;
     /** Restart was pressed: the ping and the restart request are on their way */
     boolean restarting;
-    volatile boolean cancelDownload;
+    /** the Google download of now, null for none: it goes with its screen */
+    Download download;
 
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
-        ScrollView sv = new ScrollView(this);
-        sv.setFillViewport(true);
-        sv.setDefaultFocusHighlightEnabled(false);   // a screen without buttons (progress) focuses the scroller itself
-        col = new LinearLayout(this);
-        col.setOrientation(LinearLayout.VERTICAL);
-        col.setClipChildren(false);
-        col.setClipToPadding(false);
-        col.setPadding(dp(Space.PAGE_PAD_H_LIVE), dp(Space.PAGE_PAD_V_LIVE_COL_A), dp(Space.PAGE_PAD_H_LIVE), dp(Space.PAGE_PAD_V_LIVE_COL));
-        sv.addView(col);
-        sv.setBackgroundColor(Look.BG);
-        setContentView(sv);
+        page = new InstallPage(this);
         offer = readOffer();
         googleOn = Google.shown(offer, Google.load(getFilesDir()));
         statsOn = getSharedPreferences("lumen_dsu", MODE_PRIVATE).getBoolean("stats", org.lumen.stats.Device.statsDefault());
         first();
+    }
+
+    /** Nothing of this screen goes on without it: no poll, and no check from a download that ends later. */
+    @Override protected void onDestroy() {
+        h.removeCallbacksAndMessages(null);
+        endDownload();
+        super.onDestroy();
     }
 
     /** The Google services offer of this trial, from the same properties and allow-list the root side reads. */
@@ -150,7 +141,7 @@ public class InstallActivity extends Activity {
     }
 
     @Override public boolean onKeyDown(int code, KeyEvent e) {
-        if (code == KeyEvent.KEYCODE_BACK && "download".equals(screen)) { cancelDownload = true; showIntro(); return true; }
+        if (code == KeyEvent.KEYCODE_BACK && "download".equals(screen)) { endDownload(); showIntro(); return true; }
         return super.onKeyDown(code, e);
     }
 
@@ -165,75 +156,30 @@ public class InstallActivity extends Activity {
 
     // ------------------------------------------------------------------------------------------- screens
     void showNotDsu() {
-        reset("notdsu");
-        title(R.string.app_name);             // the screen says what the app is called (X50 live audit 2026-11-24)
-        body(getString(R.string.not_dsu));
-        buttons(button(R.string.btn_close, true, v -> finish()));
+        screen("notdsu", R.string.app_name);  // the screen says what the app is called (X50 live audit 2026-11-24)
+        page.body(getString(R.string.not_dsu));
+        page.buttons(page.button(R.string.btn_close, true, v -> finish()));
     }
 
     void showIntro() {
-        reset("intro");
-        title(R.string.app_name);
-        body(getString(R.string.intro));
-        PillButton go = button(R.string.btn_continue, true, v -> next());
+        screen("intro", R.string.app_name);
+        page.body(getString(R.string.intro));
+        PillButton go = page.button(R.string.btn_continue, true, v -> next());
         go.setId(View.generateViewId());
-        googleRow(go.getId());
-        statsRow(go.getId());
-        buttons(go, button(R.string.btn_not_now, false, v -> finish()));
-    }
-
-    /** The statistics switch: a focusable card row like the Google one, OK flips yes / no. */
-    void statsRow(int downId) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPaddingRelative(dp(Space.ROW_PAD_H_LIVE_ROW), dp(Space.ROW_PAD_V_LIVE), dp(Space.ROW_PAD_H_LIVE_GOOGLE_ROW), dp(Space.ROW_PAD_V_LIVE));
-        LinearLayout txt = new LinearLayout(this);
-        txt.setOrientation(LinearLayout.VERTICAL);
-        txt.addView(Look.text(this, getString(R.string.stats_title), Look.CARD_TITLE, Look.TEXT));
-        TextView s = Look.text(this, getString(statsOn ? R.string.stats_sub_on : R.string.stats_sub_off), Look.SUB, Look.DIM);
-        txt.addView(s, margins(0, dp(Space.TEXT_GAP_LIVE_GOOGLE_ROW), 0, 0));
-        row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(Look.pill(this, getString(statsOn ? R.string.google_yes : R.string.google_no), statsOn), margins(dp(Space.ITEM_GAP_LIVE_BUTTONS), 0, 0, 0));
-        Look.focusRow(row);
-        row.setOnClickListener(v -> {
+        // the Google services switch can be flipped only when this trial lets the user choose
+        int google = offer.kind == GoogleKind.BUILT_IN ? R.string.google_fixed_on : offer.kind == GoogleKind.NONE
+                ? R.string.google_fixed_off : googleOn ? R.string.google_sub_on : R.string.google_sub_off;
+        page.toggle("google", R.string.google_title, google, googleOn, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW_A), go.getId(), !offer.canChoose() ? null : () -> {
+            googleOn = !googleOn;
+            try { Google.save(getFilesDir(), googleOn); } catch (Exception ignored) { /* shown anyway; asked again next time */ }
+            showIntro();
+        });
+        page.toggle("stats", R.string.stats_title, statsOn ? R.string.stats_sub_on : R.string.stats_sub_off, statsOn, 0, go.getId(), () -> {
             statsOn = !statsOn;
             getSharedPreferences("lumen_dsu", MODE_PRIVATE).edit().putBoolean("stats", statsOn).apply();
             showIntro();
-            col.post(() -> { View r = col.findViewWithTag("stats"); if (r != null) r.requestFocus(); });
         });
-        row.setTag("stats");
-        row.setNextFocusDownId(downId);
-        col.addView(row, full(0, 0, 0, dp(Space.ROW_GAP_LIVE_GOOGLE_ROW)));
-    }
-
-    /** The Google services switch: a focusable card row, OK flips yes / no (only when this trial lets the user choose). */
-    void googleRow(int downId) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setPaddingRelative(dp(Space.ROW_PAD_H_LIVE_ROW), dp(Space.ROW_PAD_V_LIVE), dp(Space.ROW_PAD_H_LIVE_GOOGLE_ROW), dp(Space.ROW_PAD_V_LIVE));
-        LinearLayout txt = new LinearLayout(this);
-        txt.setOrientation(LinearLayout.VERTICAL);
-        txt.addView(Look.text(this, getString(R.string.google_title), Look.CARD_TITLE, Look.TEXT));
-        int sub = offer.kind == GoogleKind.BUILT_IN ? R.string.google_fixed_on : offer.kind == GoogleKind.NONE
-                ? R.string.google_fixed_off : googleOn ? R.string.google_sub_on : R.string.google_sub_off;
-        TextView s = Look.text(this, getString(sub), Look.SUB, Look.DIM);
-        txt.addView(s, margins(0, dp(Space.TEXT_GAP_LIVE_GOOGLE_ROW), 0, 0));
-        row.addView(txt, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        row.addView(Look.pill(this, getString(googleOn ? R.string.google_yes : R.string.google_no), googleOn), margins(dp(Space.ITEM_GAP_LIVE_BUTTONS), 0, 0, 0));
-        if (offer.canChoose()) {
-            Look.focusRow(row);
-            row.setOnClickListener(v -> {
-                googleOn = !googleOn;
-                try { Google.save(getFilesDir(), googleOn); } catch (Exception ignored) { /* shown anyway; asked again next time */ }
-                showIntro();
-                col.post(() -> { View r = col.findViewWithTag("google"); if (r != null) r.requestFocus(); });
-            });
-            row.setTag("google");
-            row.setNextFocusDownId(downId);   // DOWN from the wide row lands on Continue, never on Not now
-        } else row.setBackground(Look.round(Look.CARD, dp(Radius.CARD_LIVE_FOCUS_ROW), 0, 0));
-        col.addView(row, full(0, dp(Space.ROW_GAP_LIVE_GOOGLE_ROW_A), 0, dp(Space.ROW_GAP_LIVE_GOOGLE_ROW)));
+        page.buttons(go, page.button(R.string.btn_not_now, false, v -> finish()));
     }
 
     /** Continue: the Google download first when yes needs it, else the check. */
@@ -243,58 +189,69 @@ public class InstallActivity extends Activity {
     }
 
     void showDownload() {
-        reset("download");
-        title(R.string.dl_title);
-        body(getString(R.string.dl_body));
-        bar = progressBar();
-        col.addView(bar, full(0, dp(Space.SECTION_GAP_LIVE_DOWNLOAD_TOP), 0, dp(Space.SECTION_GAP_LIVE_DOWNLOAD)));
+        screen("download", R.string.dl_title);
+        page.body(getString(R.string.dl_body));
+        bar = page.progress(page.dp(Space.SECTION_GAP_LIVE_DOWNLOAD));
         stepText = Look.text(this, "", Look.LINE, Look.TEXT);
-        col.addView(stepText, margins(0, 0, 0, 0));
-        buttons(button(R.string.btn_back, true, v -> { cancelDownload = true; showIntro(); }));
-        cancelDownload = false;
-        final Google.Zip z = offer.zip;
-        final String at = screen;
+        page.add(stepText, page.margins(0, 0, 0, 0));
+        page.buttons(page.button(R.string.btn_back, true, v -> { endDownload(); showIntro(); }));
         Fetch.noContact = () -> org.lumen.privacy.NoContact.on(getApplicationContext());
-        new Thread(() -> {
-            String r = Fetch.get(z, getFilesDir(), new Fetch.Progress() {
-                long last;
+        endDownload();
+        download = new Download(offer.zip);
+        download.start();
+    }
 
-                @Override public void at(long done, long total) {
-                    long now = System.currentTimeMillis();
-                    if (now - last < 300) return;
-                    last = now;
-                    h.post(() -> {
-                        if (!at.equals(screen)) return;
-                        bar.setProgress((int) (done * 1000 / Math.max(total, 1)));
-                        stepText.setText(getString(R.string.dl_progress, Long.toString(done >> 20), Long.toString(total >> 20)));
-                    });
-                }
+    /** The download of now ends at its next step and says nothing more to the screen. */
+    private void endDownload() {
+        if (download != null) download.cancelled = true;
+        download = null;
+    }
 
-                @Override public boolean cancelled() { return cancelDownload; }
-            });
+    /** One download with its own end: another one, or a screen that is gone, never hears of it. */
+    final class Download extends Thread implements Fetch.Progress {
+        private final Google.Zip zip;
+        private volatile boolean cancelled;
+        private long last;
+
+        Download(Google.Zip zip) { super("google-download"); this.zip = zip; }
+
+        @Override public void run() {
+            String r = Fetch.get(zip, getFilesDir(), this);
             h.post(() -> {
-                if (!at.equals(screen) || Fetch.CANCELLED.equals(r)) return;
+                if (download != this) return;
+                download = null;
                 if (r == null) startCheck();
                 else downloadFailed(Fetch.BAD.equals(r), r);
             });
-        }, "google-download").start();
+        }
+
+        @Override public void at(long done, long total) {
+            long now = System.currentTimeMillis();
+            if (now - last < 300) return;
+            last = now;
+            h.post(() -> {
+                if (download != this) return;
+                bar.setProgress((int) (done * 1000 / Math.max(total, 1)));
+                stepText.setText(getString(R.string.dl_progress, Long.toString(done >> 20), Long.toString(total >> 20)));
+            });
+        }
+
+        @Override public boolean cancelled() { return cancelled; }
     }
 
     void downloadFailed(boolean damaged, String why) {
-        reset("dlfailed");
-        title(R.string.dl_title);
-        body(getString(damaged ? R.string.dl_bad : R.string.dl_failed));
+        screen("dlfailed", R.string.dl_title);
+        page.body(getString(damaged ? R.string.dl_bad : R.string.dl_failed));
         saveForHelp("download", why);
-        buttons(button(R.string.btn_retry, true, v -> showDownload()), button(R.string.btn_back, false, v -> showIntro()));
+        page.buttons(page.button(R.string.btn_retry, true, v -> showDownload()), page.button(R.string.btn_back, false, v -> showIntro()));
     }
 
     void startCheck() {
-        reset("checking");
-        title(R.string.app_name);
-        body(getString(R.string.checking));
+        screen("checking", R.string.app_name);
+        page.body(getString(R.string.checking));
         bar = new ProgressBar(this);
         bar.setIndeterminateTintList(ColorStateList.valueOf(Look.ACC));
-        col.addView(bar, margins(0, dp(Space.SECTION_GAP_LIVE_DOWNLOAD), 0, 0));
+        page.add(bar, page.margins(0, page.dp(Space.SECTION_GAP_LIVE_DOWNLOAD), 0, 0));
         SystemProperties.set(P + "state", "");
         SystemProperties.set(Google.PROP, googleOn ? "on" : "off");
         SystemProperties.set(P + "request", "check");
@@ -306,36 +263,35 @@ public class InstallActivity extends Activity {
     }
 
     void showChecked(boolean ready) {
-        reset("checked");
+        screen("checked", ready ? R.string.ready_title : R.string.blocked_title);
         planId = SystemProperties.get(P + "plan", "");
         boolean live = "1".equals(SystemProperties.get(P + "live", ""));
-        title(ready ? R.string.ready_title : R.string.blocked_title);
         String[] rep = report();
         if (ready) {
-            body(getString(R.string.ready_body));
+            page.body(getString(R.string.ready_body));
             String g = SystemProperties.get(Google.PLAN_PROP, "");
             LinearLayout c = Look.card(this);
             c.addView(Look.text(this, getString("on".equals(g) ? R.string.ready_google_on : R.string.ready_google_off), Look.LINE_TITLE,
                     Look.TEXT));
             for (int r : new int[] {R.string.what_1, R.string.what_2, R.string.what_3, R.string.what_dark})
-                c.addView(Look.text(this, IconText.bullet(getString(r), Look.TEXT, dp(Radius.ART), dp(Space.ITEM_GAP_LIVE_CHECKED)), Look.ITEM,
-                        Look.TEXT), margins(0, dp(Space.SECTION_GAP_LIVE_DOWNLOAD), 0, 0));
-            col.addView(c, full(0, dp(Space.ROW_GAP_LIVE_GOOGLE_ROW), 0, dp(Space.ROW_GAP_LIVE_GOOGLE_ROW_A)));
-            if (!live) body(gateText());
+                c.addView(Look.text(this, IconText.bullet(getString(r), Look.TEXT, page.dp(Radius.ART), page.dp(Space.ITEM_GAP_LIVE_CHECKED)), Look.ITEM,
+                        Look.TEXT), page.margins(0, page.dp(Space.SECTION_GAP_LIVE_DOWNLOAD), 0, 0));
+            page.add(c, page.full(0, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW), 0, page.dp(Space.ROW_GAP_LIVE_GOOGLE_ROW_A)));
+            if (!live) page.body(gateText());
         } else {
-            body(getString(R.string.blocked_body));
+            page.body(getString(R.string.blocked_body));
             for (String line : rep) {
                 String[] f = CheckText.parse(line);
-                if (f != null && "2".equals(f[0])) body(reason(f[1], f[2]));
+                if (f != null && "2".equals(f[0])) page.body(reason(f[1], f[2]));
             }
             String gate = SystemProperties.get(P + "gate", "");
-            if ("refuse".equals(gate)) body(gateText());
+            if ("refuse".equals(gate)) page.body(gateText());
         }
         saveForHelp("check", String.join("\n", rep));
-        details(plainDetails(rep));
+        page.details(plainDetails(rep));
         if (ready && live && planId.length() == 64)
-            buttons(button(R.string.btn_install, false, v -> confirm()), button(R.string.btn_cancel, true, v -> finish()));
-        else buttons(button(R.string.btn_close, true, v -> finish()));
+            page.buttons(page.button(R.string.btn_install, false, v -> confirm()), page.button(R.string.btn_cancel, true, v -> finish()));
+        else page.buttons(page.button(R.string.btn_close, true, v -> finish()));
     }
 
     /** One refusal of the check in plain words (CheckText.failKey: chk_<id>, the Google ones by their cause). */
@@ -427,13 +383,11 @@ public class InstallActivity extends Activity {
     }
 
     void showProgress() {
-        reset(InstallLock.SCREEN_PROGRESS);
-        title(R.string.installing);
-        body(getString(R.string.installing_body));
-        bar = progressBar();
-        col.addView(bar, full(0, dp(Space.SECTION_GAP_LIVE_DOWNLOAD_TOP), 0, dp(Space.SECTION_GAP_LIVE_PROGRESS)));
+        screen(InstallLock.SCREEN_PROGRESS, R.string.installing);
+        page.body(getString(R.string.installing_body));
+        bar = page.progress(page.dp(Space.SECTION_GAP_LIVE_PROGRESS));
         stepText = Look.text(this, "", Look.STEP, Look.TEXT);
-        col.addView(stepText, margins(0, 0, 0, dp(Space.TEXT_GAP_LIVE_PROGRESS)));
+        page.add(stepText, page.margins(0, 0, 0, page.dp(Space.TEXT_GAP_LIVE_PROGRESS)));
         final InstallLock.Watch watch = new InstallLock.Watch();
         poll(() -> {
             bar.setProgress(parse(SystemProperties.get(P + "pct", "0")) * 10);
@@ -455,11 +409,10 @@ public class InstallActivity extends Activity {
     }
 
     void showDone() {
-        reset(InstallLock.SCREEN_DONE);
-        title(R.string.done_title);
-        body(getString(R.string.done_body));
-        body(getString(R.string.what_dark));                       // after Restart: the wipe and the first start
-        buttons(button(R.string.btn_restart, true, v -> restart()));
+        screen(InstallLock.SCREEN_DONE, R.string.done_title);
+        page.body(getString(R.string.done_body));
+        page.body(getString(R.string.what_dark));                       // after Restart: the wipe and the first start
+        page.buttons(page.button(R.string.btn_restart, true, v -> restart()));
     }
 
     /**
@@ -489,15 +442,14 @@ public class InstallActivity extends Activity {
 
     void showFailed(boolean safe) {
         unlock();
-        reset("failed");
-        title(R.string.failed_title);
-        body(getString(safe ? R.string.failed_safe : R.string.failed_unsafe));
+        screen("failed", R.string.failed_title);
+        page.body(getString(safe ? R.string.failed_safe : R.string.failed_unsafe));
         String stepId = SystemProperties.get(P + "step", ""), fail = SystemProperties.get(P + "fail", "");
-        body(getString(R.string.det_help_code, CheckText.helpCode(Arrays.asList(Engine.STEPS), stepId, fail)));
+        page.body(getString(R.string.det_help_code, CheckText.helpCode(Arrays.asList(Engine.STEPS), stepId, fail)));
         saveForHelp("failed", stepId + " (" + fail + "): " + SystemProperties.get(P + "msg", ""));
         String step = stepName(stepId);
-        details((step.isEmpty() ? "" : getString(R.string.det_stopped_at, step) + "\n") + getString(R.string.det_saved));
-        buttons(button(R.string.btn_close, true, v -> finish()));
+        page.details((step.isEmpty() ? "" : getString(R.string.det_stopped_at, step) + "\n") + getString(R.string.det_saved));
+        page.buttons(page.button(R.string.btn_close, true, v -> finish()));
     }
 
     // ------------------------------------------------------------------------------------------- helpers
@@ -545,101 +497,10 @@ public class InstallActivity extends Activity {
         try { return Integer.parseInt(s.trim()); } catch (NumberFormatException e) { return 0; }
     }
 
-    void reset(String s) {
-        screen = s;
-        col.removeAllViews();
-    }
-
-    /** The header: the screen title and, at its end, the round "i" for About. */
-    void title(int res) {
-        LinearLayout head = new LinearLayout(this);
-        head.setOrientation(LinearLayout.HORIZONTAL);
-        head.setGravity(Gravity.CENTER_VERTICAL);
-        head.setClipChildren(false);
-        TextView t = Look.text(this, getString(res), Look.TITLE, Look.TEXT);
-        head.addView(t, new LinearLayout.LayoutParams(0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f));
-        if (!"progress".equals(screen)) {
-            TextView i = Look.infoButton(this);
-            i.setContentDescription(getString(R.string.about_title));
-            i.setOnClickListener(v -> startActivity(new Intent(this, AboutActivity.class)));
-            head.addView(i, new LinearLayout.LayoutParams(dp(Size.PAGE_ICON), dp(Size.PAGE_ICON)));
-        }
-        col.addView(head, full(0, 0, 0, dp(Space.ROW_GAP_LIVE_TITLE)));
-    }
-
-    void body(String s) {
-        if (s == null || s.isEmpty()) return;
-        col.addView(Look.text(this, s, Look.BODY, Look.TEXT), full(0, 0, 0, dp(Space.TEXT_GAP_LIVE_BODY)));
-    }
-
-    /** The plain details of a screen, folded away behind "Details" (never engine text: saveForHelp keeps that). */
-    void details(CharSequence s) {
-        if (s == null || s.toString().trim().isEmpty()) return;
-        TextView d = Look.text(this, s, Look.NOTE, Look.DIM);
-        d.setVisibility(View.GONE);
-        d.setPadding(dp(Space.CARD_PAD_H_LIVE_DETAILS), dp(Space.CARD_PAD_V), dp(Space.CARD_PAD_H_LIVE_DETAILS), dp(Space.CARD_PAD_V));
-        d.setBackground(Look.round(Look.CARD, dp(Radius.CARD_LIVE_DETAILS), 0, 0));
-        PillButton b = button(R.string.btn_details, false, null);
-        b.setOnClickListener(v -> {
-            boolean show = d.getVisibility() != View.VISIBLE;
-            d.setVisibility(show ? View.VISIBLE : View.GONE);
-            b.setText(show ? R.string.btn_hide_details : R.string.btn_details);
-        });
-        b.setTag("details");
-        col.addView(d, full(0, dp(Space.SECTION_GAP), 0, dp(Space.SECTION_GAP)));
-        detailsButton = b;
-    }
-
-    PillButton detailsButton;
-
-    ProgressBar progressBar() {
-        ProgressBar p = new ProgressBar(this, null, android.R.attr.progressBarStyleHorizontal);
-        p.setMax(1000);
-        p.setProgressTintList(ColorStateList.valueOf(Look.ACC));
-        p.setProgressBackgroundTintList(ColorStateList.valueOf(Look.CARD2));
-        return p;
-    }
-
-    /** A button of the row under a screen; {@code focus}: the one that the screen starts on. */
-    PillButton button(int res, boolean focus, View.OnClickListener l) {
-        PillButton b = new PillButton(this, LumenTheme.DARK, getText(res), focus ? PillButton.Role.PRIMARY : PillButton.Role.SECONDARY, PillButton.PAGE);
-        b.setMinWidth(dp(Size.PAGE_BUTTON_MIN_W));
-        b.setOnClickListener(l);
-        return b;
-    }
-
-    void buttons(PillButton... bs) {
-        LinearLayout row = new LinearLayout(this);
-        row.setOrientation(LinearLayout.HORIZONTAL);
-        row.setGravity(Gravity.CENTER_VERTICAL);
-        row.setClipChildren(false);
-        row.setPadding(dp(Space.LIST_PAD), dp(Space.LIST_PAD), dp(Space.LIST_PAD), dp(Space.LIST_PAD));   // room for the focused button's scale
-        for (PillButton b : bs) row.addView(b, margins(0, 0, dp(Space.ITEM_GAP_LIVE_BUTTONS), 0));
-        if (detailsButton != null) { row.addView(detailsButton, margins(0, 0, dp(Space.ITEM_GAP_LIVE_BUTTONS), 0)); detailsButton = null; }
-        col.addView(row, margins(0, dp(Space.ROW_GAP), 0, 0));
-        View first = PillButton.first(java.util.Arrays.asList(bs));
-        if (first != null) first.post(first::requestFocus);
-    }
-
-    /** A theme size (design px) in real px. */
-    int dp(@ThemeDimen float design) { return Ui.px(this, design); }
-
-    LinearLayout.LayoutParams wrap() {
-        return new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-    }
-
-    /** {@code start} and {@code end} in the reading direction. */
-    LinearLayout.LayoutParams margins(int start, int t, int end, int b) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        p.setMargins(0, t, 0, b);
-        p.setMarginStart(start);
-        p.setMarginEnd(end);
-        return p;
-    }
-
-    LinearLayout.LayoutParams full(int l, int t, int r, int b) {
-        LinearLayout.LayoutParams p = new LinearLayout.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.WRAP_CONTENT);
-        p.setMargins(l, t, r, b);
-        return p;
+    /** Another screen begins: its name (InstallLock), an empty page, its title. */
+    private void screen(String name, int title) {
+        screen = name;
+        page.clear();
+        page.title(title, !InstallLock.SCREEN_PROGRESS.equals(name));
     }
 }

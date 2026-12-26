@@ -26,8 +26,8 @@ final class WriterTest {
     private static final String SYSTEM = "lumen_dsu_system", GAPPS = "lumen_dsu_gapps";
 
     private Scenario s;
-    private Engine.Plan p;
-    private Engine.Writer w, dry;
+    private Plan p;
+    private Writer w, dry;
     private final List<String> lines = new ArrayList<>();
     private final List<Long> progress = new ArrayList<>();
 
@@ -42,8 +42,8 @@ final class WriterTest {
         });
         p = e.check();
         assertThat(failing(p)).isNull();
-        w = e.new Writer(true, e.new WriteGuard(p));
-        dry = e.new Writer(false, e.new WriteGuard(p));
+        w = new Writer(e.d, e.l, true, new WriteGuard(e.d, p));
+        dry = new Writer(e.d, e.l, false, new WriteGuard(e.d, p));
         lines.clear();
         progress.clear();
         s.d.events.clear();
@@ -89,11 +89,11 @@ final class WriterTest {
         Lp.Placement at = p.lp.placed.get("system_b");
         dry.viaDm(SYSTEM, at, p.sourcePath, img.length, sha(img, img.length), null);
         assertThat(s.d.events).isEmpty();
-        assertThat(lines).containsExactly("WOULD: dm-linear lumen_dsu_system = super sectors " + at.startSector + "+" + at.numSectors + ", write " + Engine.mib(img.length) + " MiB");
+        assertThat(lines).containsExactly("WOULD: dm-linear lumen_dsu_system = super sectors " + at.startSector + "+" + at.numSectors + ", write " + Bin.mib(img.length) + " MiB");
         w.viaDm(SYSTEM, at, p.sourcePath, img.length, sha(img, img.length), null);
         assertThat(placed("system_b", img.length)).isEqualTo(img);
         assertThat(s.d.events).containsExactly("dmCreate lumen_dsu_system rw", "write-open dm lumen_dsu_system", "dmDelete lumen_dsu_system").inOrder();
-        assertThat(lines.get(1)).isEqualTo("written: lumen_dsu_system (" + Engine.mib(img.length) + " MiB at sector " + at.startSector + ")");
+        assertThat(lines.get(1)).isEqualTo("written: lumen_dsu_system (" + Bin.mib(img.length) + " MiB at sector " + at.startSector + ")");
         assertThat(progress.size()).isGreaterThan(1);
         assertThat(progress).isInStrictOrder();
         assertThat(progress.get(progress.size() - 1)).isEqualTo(1000);
@@ -131,11 +131,11 @@ final class WriterTest {
         Files.write(f.toPath(), x);
         dry.viaDmFile(GAPPS, at, f, x.length, sha(x, x.length));
         assertThat(s.d.events).isEmpty();
-        assertThat(lines).containsExactly("WOULD: dm-linear lumen_dsu_gapps = super sectors " + at.startSector + "+" + at.numSectors + ", write " + Engine.mib(x.length) + " MiB");
+        assertThat(lines).containsExactly("WOULD: dm-linear lumen_dsu_gapps = super sectors " + at.startSector + "+" + at.numSectors + ", write " + Bin.mib(x.length) + " MiB");
         w.viaDmFile(GAPPS, at, f, x.length, sha(x, x.length));
         assertThat(placed(Google.PART + "_b", x.length)).isEqualTo(x);
         assertThat(s.d.events).containsExactly("dmCreate lumen_dsu_gapps rw", "write-open dm lumen_dsu_gapps", "dmDelete lumen_dsu_gapps").inOrder();
-        assertThat(lines.get(1)).isEqualTo("written: lumen_dsu_gapps (" + Engine.mib(x.length) + " MiB at sector " + at.startSector + ")");
+        assertThat(lines.get(1)).isEqualTo("written: lumen_dsu_gapps (" + Bin.mib(x.length) + " MiB at sector " + at.startSector + ")");
         assertThat(progress.get(progress.size() - 1)).isEqualTo(1000);
         fails("plan", "lumen_dsu_gapps: no planned extent", () -> w.viaDmFile(GAPPS, null, f, x.length, ""));
         fails("plan", "lumen_dsu_gapps: " + (at.bytes() + 1) + " bytes do not fit the planned " + at.bytes(), () -> w.viaDmFile(GAPPS, at, f, at.bytes() + 1, ""));

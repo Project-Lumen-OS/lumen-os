@@ -325,8 +325,8 @@ final class StockSet {
     }
 
     /** the line of the check that keeps the other build, with its level */
-    static String slotsetLine(Engine.Plan p) {
-        Engine.Check c = line(p, "slotset");
+    static String slotsetLine(Plan p) {
+        Check c = line(p, "slotset");
         return c == null ? null : c.level + " " + c.text;
     }
 
@@ -338,7 +338,7 @@ final class StockSet {
     static void refusedSet(Scenario s, String why) throws Exception {
         Map<String, String> before = s.snapshot();
         byte[] sup = s.superBytes();
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("check " + failing(p)).that(p.ok() && p.id != null).isTrue();
         assertWithMessage("nothing kept as slot b's own: " + p.otherStock + " " + p.kept).that(p.otherStock == null && p.kept.isEmpty()).isTrue();
         assertThat(line(p, "slots").text).contains("copied from the running slot");

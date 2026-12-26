@@ -38,19 +38,19 @@ final class X50Test {
             assertWithMessage("stock").that(s.d.prop("sys.lumen.dsu.stock")).isEqualTo("1.2.66");
             assertWithMessage("gate").that(s.d.prop("sys.lumen.dsu.gate")).isEqualTo("live");
             assertWithMessage("live").that(s.d.prop("sys.lumen.dsu.live")).isEqualTo("1");
-            Engine.Plan p = plan(s);
+            Plan p = plan(s);
             assertWithMessage("copied").that(p.copy.toString()).isEqualTo("[optee, owl, satf, vbmeta_system, xgimiconfig]");
             assertWithMessage("equal (the first stage: both areas hold the vendor's file)").that(p.same.toString()).isEqualTo("[boot, bootdata, dtbo, mboot, tvconfig, tvservice, rom_emmc_boot]");
             assertWithMessage("blobs 16 MiB").that(p.lp.placed.get("lumen_blobs_b").bytes()).isEqualTo(16L << 20);
             assertWithMessage("shared").that(p.lp.shared.toString()).isEqualTo("[vendor_b, product_b, system_ext_b]");
             assertWithMessage("hal").that(p.halKind).isEqualTo("aidl");
             assertWithMessage("vbmeta_a with flags 3 in the plan").that(p.vbmetaStockNew != null && Avb.flags(p.vbmetaStockNew) == 3).isTrue();
-            Engine.Check vb = p.checks.stream().filter(c -> c.id.equals("vbmeta")).findFirst().orElse(null);
-            assertWithMessage("vbmeta line " + vb).that(vb != null && vb.level == Engine.OK && vb.text.contains("only after the slot switch")).isTrue();
+            Check vb = p.checks.stream().filter(c -> c.id.equals("vbmeta")).findFirst().orElse(null);
+            assertWithMessage("vbmeta line " + vb).that(vb != null && vb.level == Check.OK && vb.text.contains("only after the slot switch")).isTrue();
             assertWithMessage("no owner line any more").that(p.checks.stream().noneMatch(c -> c.id.equals("owner"))).isTrue();
-            assertWithMessage("eye line").that(p.checks.stream().anyMatch(c -> c.id.equals("eye") && c.level == Engine.OK)).isTrue();
-            assertWithMessage("product line").that(p.checks.stream().anyMatch(c -> c.id.equals("product") && c.level == Engine.OK)).isTrue();
-            assertWithMessage("config line").that(p.checks.stream().anyMatch(c -> c.id.equals("config") && c.level == Engine.OK && c.text.contains(m))).isTrue();
+            assertWithMessage("eye line").that(p.checks.stream().anyMatch(c -> c.id.equals("eye") && c.level == Check.OK)).isTrue();
+            assertWithMessage("product line").that(p.checks.stream().anyMatch(c -> c.id.equals("product") && c.level == Check.OK)).isTrue();
+            assertWithMessage("config line").that(p.checks.stream().anyMatch(c -> c.id.equals("config") && c.level == Check.OK && c.text.contains(m))).isTrue();
             assertWithMessage("partitions").that(s.snapshot()).isEqualTo(before);
             assertWithMessage("super").that(Arrays.equals(sup, s.superBytes())).isTrue();
             untouched(s);
@@ -99,7 +99,7 @@ final class X50Test {
     void theInstallWithGoogleServices() throws Exception {
         Scenario s = x50At("G0111", "1.2.66");
         GoogleKit.yes(s);
-        Engine.Plan p = install(s);
+        Plan p = install(s);
         assertWithMessage("google on").that(p.google.on && p.gappsFile != null).isTrue();
     }
 
@@ -158,7 +158,7 @@ final class X50Test {
         Scenario s = x50At("G0111", "1.2.66");
         s.d.props.put("ro.lumen.ota.manifest_url", "https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-x50-test.json");
         String id = checkOk(s);
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan id").that(p.id).isEqualTo(id);
         assertWithMessage("vbmeta_a with flags 3 in the plan").that(p.vbmetaStockNew != null && Avb.flags(p.vbmetaStockNew) == 3).isTrue();
         assertWithMessage("no channel line").that(p.checks.stream().noneMatch(c -> c.id.equals("channel"))).isTrue();
@@ -168,7 +168,7 @@ final class X50Test {
     /** the Ultra Max plan equals the Ultra plan but the model, product and image (one firmware build) */
     @Test
     void thePlanNamesTheModel() throws Exception {
-        Engine.Plan u = plan(x50At("G0111", "1.2.64")), m = plan(x50At("G0100", "1.2.64"));
+        Plan u = plan(x50At("G0111", "1.2.64")), m = plan(x50At("G0100", "1.2.64"));
         assertWithMessage("Ultra plan").that(failing(u)).isNull();
         assertWithMessage("Ultra Max plan").that(failing(m)).isNull();
         assertWithMessage("same writes").that(m.copy + " " + m.same + " " + m.lp.shared + " " + m.lp.dropped + " " + (m.vbmetaStockNew == null)).isEqualTo(u.copy + " " + u.same + " " + u.lp.shared + " " + u.lp.dropped + " " + (u.vbmetaStockNew == null));

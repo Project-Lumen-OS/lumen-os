@@ -140,7 +140,7 @@ final class RetryTest {
         writeSlot(after, g, 2, spare, true, true);
         Scenario r = z9xAt("6.15.62");
         useHead(r, after);
-        Engine.Plan p = install(r);
+        Plan p = install(r);
         assertThat(p.lp.reusedOld).contains("system_b@1");
         assertThat(line(p, "super").text).contains("in the space of slot b's old system_b@1");
     }

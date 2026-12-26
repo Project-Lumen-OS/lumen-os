@@ -38,7 +38,7 @@ final class FirstStageTest {
         byte[] older = s.random(s.firstStage.length);
         older[0] = 2;
         s.put(s.d.byName("rom_emmc_boot_b"), Scenario.area(older));
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage(failing(p)).that(!p.ok() && failing(p).contains("post-install step /vendor/bin/postinst_mtk") && failing(p).contains("not one whose code was read")).isTrue();
         assertWithMessage("written: " + s.d.events).that(s.d.events.stream().noneMatch(e -> e.startsWith("write-open") || e.startsWith("sys "))).isTrue();
     }
@@ -76,7 +76,7 @@ final class FirstStageTest {
                 System.arraycopy(f, 0, a, 0, f.length);
                 s.put(s.d.byName("rom_emmc_boot_a"), a);
             }
-            Engine.Plan p = plan(s);
+            Plan p = plan(s);
             assertWithMessage(failing(p)).that(!p.ok() && failing(p).contains(c[1])).isTrue();
             assertWithMessage("written: " + s.d.events).that(s.d.events.stream().noneMatch(e -> e.startsWith("write-open") || e.startsWith("sys "))).isTrue();
         }
@@ -102,7 +102,7 @@ final class FirstStageTest {
         areaB[areaB.length - 1] = 9;   // past the file: stock never writes there, neither does the copy
         s.put(s.d.byName("rom_emmc_boot_b"), areaB);
         String id = checkOk(s);
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("the first stage is the last copy: " + p.copy).that(p.copy.get(p.copy.size() - 1)).isEqualTo("rom_emmc_boot");
         Map<String, String> before = s.snapshot();
         assertWithMessage("" + s.d.log).that(run(s, "install", id)).isEqualTo(0);
@@ -132,9 +132,9 @@ final class FirstStageTest {
         knowTheStep();
         s.put(s.d.byName("rom_emmc_boot_b"), Scenario.area(s.random(s.firstStage.length)));
         Engine e = new Engine(s.d, null);
-        Engine.Plan p = e.check();
+        Plan p = e.check();
         assertThat(p.copy).contains("rom_emmc_boot");
-        Engine.WriteGuard g = e.new WriteGuard(p);
+        WriteGuard g = new WriteGuard(e.d, p);
         g.allowWritable("mmcblk0boot1");
         assertThat(g.why(s.d.byName("rom_emmc_boot_b"), 0, s.firstStage.length)).isNull();
         for (String node : new String[] {"mmcblk0boot0", "mmcblk0", "mmcblk1boot1", ""}) closed(g, node, "is not the first-stage area of slot b in this plan");
@@ -149,7 +149,7 @@ final class FirstStageTest {
         closed(g, "mmcblk0boot1", "no confirmed plan");
     }
 
-    private static void closed(Engine.WriteGuard g, String node, String why) {
+    private static void closed(WriteGuard g, String node, String why) {
         try {
             g.allowWritable(node);
         } catch (Engine.Failure f) {
@@ -164,12 +164,12 @@ final class FirstStageTest {
     void readingOpensNoBootArea() throws Exception {
         Scenario s = hb();
         Engine e = new Engine(s.d, null);
-        Engine.WriteGuard g = e.new WriteGuard(e.check());
-        for (Engine.Writer w : new Engine.Writer[] {null, e.new Writer(false, g)})
+        WriteGuard g = new WriteGuard(e.d, e.check());
+        for (Writer w : new Writer[] {null, new Writer(e.d, e.l, false, g)})
             for (boolean ro : new boolean[] {false, true})
-                assertThat(assertThrows(IOException.class, () -> e.bootAreas(w).setReadOnly("mmcblk0boot1", ro))).hasMessageThat().contains("read only");
-        assertThat(assertThrows(IOException.class, () -> e.bootAreas(e.new Writer(true, g)).setReadOnly("mmcblk0boot0", false))).hasMessageThat().contains("refused to make mmcblk0boot0 writable");
-        assertThat(assertThrows(IOException.class, () -> e.bootAreas(null).vendorFile("/system/bin/sh"))).hasMessageThat().contains("is no file of the vendor");
+                assertThat(assertThrows(IOException.class, () -> new XgimiCopy(e.d, e.l).bootAreas(w).setReadOnly("mmcblk0boot1", ro))).hasMessageThat().contains("read only");
+        assertThat(assertThrows(IOException.class, () -> new XgimiCopy(e.d, e.l).bootAreas(new Writer(e.d, e.l, true, g)).setReadOnly("mmcblk0boot0", false))).hasMessageThat().contains("refused to make mmcblk0boot0 writable");
+        assertThat(assertThrows(IOException.class, () -> new XgimiCopy(e.d, e.l).bootAreas(null).vendorFile("/system/bin/sh"))).hasMessageThat().contains("is no file of the vendor");
         untouched(s);
     }
 }

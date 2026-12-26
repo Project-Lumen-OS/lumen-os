@@ -48,7 +48,7 @@ final class FailureTest {
         Path pa = s.d.f(s.d.byName("vbmeta_a")).toPath();
         Files.write(pa, Avb.withFlags(Files.readAllBytes(pa), 3));
         String id = checkOk(s);
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("vbmeta_a planned although it has flags 3").that(p.vbmetaStockNew).isNull();
         assertWithMessage("record " + p.stockRecord).that(p.stockRecord != null && p.stockRecord.startsWith("stock_slot=_a\nstock_system=")).isTrue();
         byte[] va0 = Files.readAllBytes(pa);
@@ -90,7 +90,7 @@ final class FailureTest {
         for (String mode : new String[] {"bad switch", "HAL says no but switched"}) {
             Scenario s = hb();
             String id = checkOk(s);
-            Engine.Plan p = plan(s);
+            Plan p = plan(s);
             if (mode.startsWith("bad")) s.d.badActivate = true; else s.d.lieSetActive = true;
             s.d.noWayBack = true;
             assertWithMessage("rc").that(run(s, "install", id)).isEqualTo(1);
@@ -109,7 +109,7 @@ final class FailureTest {
     void aWayBackIsJudgedByWhatIsRead() throws Exception {
         Scenario s = hb();
         String id = checkOk(s);
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         s.d.badActivate = true;
         s.d.noopWayBack = true;
         assertWithMessage("rc").that(run(s, "install", id)).isEqualTo(1);
@@ -125,7 +125,7 @@ final class FailureTest {
     void nothingIsTakenBackAfterTheSwitch() throws Exception {
         Scenario s = hb();
         String id = checkOk(s);
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         s.d.throwOnGsiWipe = true;
         assertWithMessage("rc").that(run(s, "install", id)).isEqualTo(1);
         assertWithMessage("state").that(s.d.prop("sys.lumen.dsu.state")).isEqualTo("failed");
@@ -249,14 +249,14 @@ final class FailureTest {
         for (int stockTries : new int[] {2, 0}) {
             Scenario s = hb();
             Engine e = new Engine(s.d, null);
-            Engine.Plan p = e.check();
+            Plan p = e.check();
             s.d.noopSetActive = true;
             s.d.edit(st -> { st.slots[0].tries = stockTries; st.raw = Misc.encode(st); return st; });
             assertWithMessage("tries " + stockTries).that(e.backToStock(p, s.d.byName("misc"))).isEqualTo(stockTries > 0);
         }
         Scenario s = hb();
         Engine e = new Engine(s.d, null);
-        Engine.Plan p = e.check();
+        Plan p = e.check();
         s.d.noopSetActive = s.d.lieUnbootable = true;
         s.put(s.d.byName("misc"), new byte[1 << 20]);
         assertWithMessage("a boot record that cannot be read").that(e.backToStock(p, s.d.byName("misc"))).isFalse();

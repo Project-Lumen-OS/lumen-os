@@ -72,7 +72,7 @@ final class SlotSetTest {
     void theSameBuildInBothSlots() throws Exception {
         Scenario s = beside("6.15.58");
         for (String n : SET) s.put(s.d.byName(n + "_b"), s.read(n + "_a"));
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertThat(failing(p)).isNull();
         assertThat(p.otherStock).isNull();
         assertThat(slotsetLine(p)).isNull();
@@ -82,11 +82,11 @@ final class SlotSetTest {
     /** the older build in slot b keeps its whole boot chain, only the folder that belongs to the running vendor is copied */
     @Test
     void anOlderBuildKeepsItsBootChain() throws Exception {
-        Engine.Plan p = install(beside("6.15.19"));
+        Plan p = install(beside("6.15.19"));
         assertThat(p.otherStock).isEqualTo("6.15.19");
         assertThat(p.copy).containsExactly("xgimiconfig");
         assertThat(p.kept).containsExactly("optee", "owl", "satf", "vbmeta_system");
-        assertThat(slotsetLine(p)).startsWith(Engine.OK + " slot b holds stock 6.15.19, the running stock is 6.15.58");
+        assertThat(slotsetLine(p)).startsWith(Check.OK + " slot b holds stock 6.15.19, the running stock is 6.15.58");
     }
 
     /** the first boot stage of the older build stays with its chain, so nobody asks for the step that would write it */
@@ -94,7 +94,7 @@ final class SlotSetTest {
     void theFirstStageStaysWithItsChain() throws Exception {
         Scenario s = beside("6.15.19");
         s.put(s.d.byName("rom_emmc_boot_b"), Scenario.area(s.random(s.firstStage.length)));
-        Engine.Plan p = install(s);
+        Plan p = install(s);
         assertThat(p.otherStock).isEqualTo("6.15.19");
         assertThat(p.kept).containsExactly("optee", "owl", "satf", "vbmeta_system", "rom_emmc_boot");
         for (String e : s.d.events) assertThat(e).doesNotContain("rom_emmc_boot");
@@ -108,7 +108,7 @@ final class SlotSetTest {
         s.put(s.d.byName("rom_emmc_boot_b"), Scenario.area(s.random(s.firstStage.length)));
         refused(s, "slots", "not one whose code was read");
         knowTheStep();
-        Engine.Plan p = install(s);
+        Plan p = install(s);
         assertThat(p.otherStock).isNull();
         assertThat(p.copy).containsAtLeast("boot", "mboot", "rom_emmc_boot").inOrder();
         assertThat(p.copy.get(p.copy.size() - 1)).isEqualTo("rom_emmc_boot");
@@ -123,7 +123,7 @@ final class SlotSetTest {
     void anUnbootableSlotIsNeverKept() throws Exception {
         Scenario s = beside("6.15.19");
         s.d.edit(st -> { st.slots[1].tries = 0; st.slots[1].successful = 0; st.raw = Misc.encode(st); return st; });
-        Engine.Plan p = install(s);
+        Plan p = install(s);
         assertThat(p.otherStock).isNull();
         assertThat(p.kept).isEmpty();
         assertThat(slotsetLine(p)).isNull();
@@ -145,7 +145,7 @@ final class SlotSetTest {
     void theSameBuildInOtherBytesIsCopied() throws Exception {
         Scenario s = beside("6.15.58");
         set(s, "_b", "6.15.58", null, BANNER);        // other random bytes around the same marks
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("check " + p.checks).that(p.ok()).isTrue();
         assertWithMessage("no other build").that(p.otherStock).isNull();
         for (String n : new String[] {"boot", "optee", "xgimiconfig"}) assertWithMessage(n + " copied: " + p.copy).that(p.copy.contains(n)).isTrue();
@@ -234,7 +234,7 @@ final class SlotSetTest {
         byte[] odd = squash(s, EXT4);
         s.put(s.d.byName("tvconfig_b"), odd);
         known(() -> {
-            Engine.Plan p = plan(s);
+            Plan p = plan(s);
             assertWithMessage("check " + p.checks).that(p.ok()).isTrue();
             assertWithMessage("build").that(p.otherStock).isEqualTo("6.15.19");
             SlotPart x = p.parts.get("tvconfig_b");
@@ -252,7 +252,7 @@ final class SlotSetTest {
         s.put(s.d.byName("tvservice_b"), odd);
         int img = EXT4 / 2 + 4096 * 3 + 512;
         known(() -> {
-            Engine.Plan p = plan(s);
+            Plan p = plan(s);
             assertWithMessage("check " + p.checks).that(p.ok()).isTrue();
             SlotPart x = p.parts.get("tvservice_b");
             assertWithMessage("tvservice_b by the sha256 of its first bytes").that(x.version).isEqualTo("6.15.19");
@@ -267,7 +267,7 @@ final class SlotSetTest {
         byte[] odd = squash(s, EXT4);
         s.put(s.d.byName("bootdata_a"), odd);
         known(() -> {
-            Engine.Plan p = plan(s);
+            Plan p = plan(s);
             assertWithMessage("check " + p.checks).that(p.ok()).isTrue();
             assertWithMessage("running bootdata").that(p.parts.get("bootdata_a").version).isEqualTo("6.15.58");
         }, known("G0082", "bootdata", odd.length, sha(odd, odd.length), "6.15.58"));
@@ -287,7 +287,7 @@ final class SlotSetTest {
             rs.add(known("G0082", n, img.length, sha(img, img.length), StockBuilds.FACTORY_251021));
         }
         known(() -> {
-            Engine.Plan p = plan(s);
+            Plan p = plan(s);
             assertWithMessage("check " + p.checks).that(p.ok()).isTrue();
             assertWithMessage("slot b's build by its name").that(p.otherStock).isEqualTo(StockBuilds.FACTORY_251021);
             assertWithMessage("copied (the vendor's config)").that(p.copy.toString()).isEqualTo("[xgimiconfig]");
@@ -498,7 +498,7 @@ final class SlotSetTest {
         Updates.useHead(s, Updates.afterOtas(64, 1), 1);
         set(s, "_b", "6.15.58", null, USER_BANNER_B);
         set(s, "_a", "6.15.19", null, USER_BANNER_A);
-        Engine.Plan p = install(s);
+        Plan p = install(s);
         assertThat(p.t).isEqualTo("_a");
         assertThat(p.otherStock).isEqualTo("6.15.19");
         assertThat(slotsetLine(p)).contains("(slot a: " + FACTORY_STAMP + ")");

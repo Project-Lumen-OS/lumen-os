@@ -100,7 +100,7 @@ final class KernelTest {
     void onlyTheNameOfTheTimeZoneMayDiffer() throws Exception {
         Scenario s = beside("6.15.19", null, USER_BANNER_A);
         set(s, "_a", "6.15.58", null, USER_BANNER_B);
-        Engine.Plan p = install(s);
+        Plan p = install(s);
         assertThat(p.otherStock).isEqualTo("6.15.19");
         assertThat(slotsetLine(p)).contains("kernel 5.15.167-android14-11-g6af14f615a75-dirty #1 SMP PREEMPT Wed Aug 20 13:52:29 HKT 2025");
         assertThat(slotsetLine(p)).contains("(slot b: " + FACTORY_STAMP + ")");
@@ -163,7 +163,7 @@ final class KernelTest {
         refusedSet(s, "the running kernel's module table cannot be read, its own can");
         Scenario n = kernelBeside(kern().noTable().banner(STAMPED));
         n.put(n.d.byName("boot_a"), boot(fp("6.15.58"), kern().noTable(), n));
-        Engine.Plan p = plan(n);
+        Plan p = plan(n);
         assertWithMessage("check " + p.checks).that(p.ok()).isTrue();
         assertThat(slotsetLine(p)).contains("the same config, no module table in either kernel (no table of exported symbols");
     }
@@ -188,7 +188,7 @@ final class KernelTest {
         Scenario s = z9xAt("6.15.62");
         set(s, "_a", "6.15.62", null, BANNER);
         set(s, "_b", "6.15.58", null, BANNER);
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("check " + p.checks).that(p.ok()).isTrue();
         assertWithMessage("target").that(p.t).isEqualTo("_b");
         assertWithMessage("slot b's build").that(p.otherStock).isEqualTo("6.15.58");

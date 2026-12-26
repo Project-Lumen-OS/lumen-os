@@ -35,7 +35,7 @@ final class CopyTest {
         for (String n : StockSet.SET) {
             Scenario s = z9x();
             otherBuild(s, n + "_b");
-            Engine.Plan p = plan(s);
+            Plan p = plan(s);
             assertWithMessage(n).that(failing(p)).isNull();
             assertThat(p.copy).contains(n);
             assertThat(p.otherStock).isNull();
@@ -123,12 +123,12 @@ final class CopyTest {
     void thePlanNamesWhatIsCopied() throws Exception {
         Scenario s = z9x();
         Engine e = new Engine(s.d, null);
-        Engine.Plan p = e.check();
+        Plan p = e.check();
         assertWithMessage("plan").that(failing(p)).isNull();
-        assertWithMessage("the id of the check").that(Engine.planId(p)).isEqualTo(p.id);
+        assertWithMessage("the id of the check").that(p.planId()).isEqualTo(p.id);
         assertWithMessage("the fake copies " + p.fw.copyNames()).that(p.fw.copyNames()).isNotEmpty();
-        p.fw = e.fwCopy(null, null).plan(p.fwSet, p.s, p.t, p.slotSha, p.fw.copyNames());
-        assertWithMessage("another copy plan " + p.fw.copyNames() + ", the same plan id").that(p.fw.copyNames().isEmpty() && !Engine.planId(p).equals(p.id)).isTrue();
+        p.fw = new XgimiCopy(e.d, e.l).over(null, null).plan(p.fwSet, p.s, p.t, p.slotSha, p.fw.copyNames());
+        assertWithMessage("another copy plan " + p.fw.copyNames() + ", the same plan id").that(p.fw.copyNames().isEmpty() && !p.planId().equals(p.id)).isTrue();
     }
 
     /** after an update of the stock every partition of the other half is of another build, the boot loader too: the whole set is copied */
@@ -140,7 +140,7 @@ final class CopyTest {
             set.removeAll(FwSet.postNames(FwModel.of(mv[1])));   // both areas hold the same first stage here
             assertThat(set).containsAtLeast("boot", "mboot");
             for (String n : set) otherBuild(s, n + "_b");
-            Engine.Plan p = install(s);
+            Plan p = install(s);
             assertThat(p.copy).isEqualTo(set);
             assertWithMessage("kept as the other slot's own").that(p.kept).isEmpty();
             for (String e : s.d.events) assertThat(e).doesNotContain("rom_emmc_boot");

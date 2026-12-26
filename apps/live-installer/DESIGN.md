@@ -3,7 +3,7 @@
 > **Rules.** A real write is open for a model code on an exact stock version, and nobody but the table `[release]` of
 > `devices/<code>/model.toml` says which ones: `live` installs, `dry` checks and tries only, `refuse` stops at the check, and a
 > version without a line is refused. The task `modelTables` makes `InstallModels.java` of these lines, `Revisions` looks them up,
-> and the signed list of Lumen OS Live is made of the same ones. Every write of every model passes `Engine.WriteGuard`
+> and the signed list of Lumen OS Live is made of the same ones. Every write of every model passes `WriteGuard`
 > (section 4.3). On every model the stock vbmeta gets flags 3 after the verified switch, because updates go to the
 > stock slot. A model without a profile (MIRA, AURA, the Play 6) is refused by its code. The dates in this document are those of
 > the first installs, its lists of versions are not kept up: the file of the model has them.
@@ -20,13 +20,17 @@ check, asks twice (the second time: erase everything), and the root side writes 
 slot. The stock slot stays as it is and is the A/B fallback until the first Lumen OS update.
 
 Parts:
-- `src/.../Engine.java`: checks, plan, install; `Lp` (LP metadata), `Misc` (A/B block + BCB), `Avb` (footer, hash
+- `src/.../Planner.java`: the check, one step per question; its answer is a `Plan`. `Engine.java`: the install of a confirmed plan, step
+  by step, and what is taken back after a failure. `WriteGuard`: what a plan allows; `Writer`: every write, read back; `XgimiCopy`:
+  the shared copy of the XGIMI files on this projector; `StockFiles`: the stock slot, read only. `test/recorded` has what a check and
+  an install say and write, line for line (`SequenceTest`).
+- `Lp` (LP metadata), `Misc` (A/B block + BCB), `Avb` (footer, hash
   tree, vbmeta flags), `Blobs` (codec/audio files, ustar), `Apex` (stock APEX payloads), `Ext4` (read-only ext4
   reader for those payloads), `Profile` (per model).
   Pure Java, no `android.*`: the host tests run the same classes against a fake projector.
 - `src/.../RootMain.java` + `AndroidDevice.java`: root entry under `app_process` (`probe | check | dry ID |
   install ID | reboot`), tools of the image (`dmctl`, `mount`, `losetup`, `gsi_tool`, `service`/`bootctl`).
-- `src/.../InstallActivity.java`: the UI; sets `sys.lumen.dsu.request` / `.confirm`, follows `sys.lumen.dsu.*`.
+- `src/.../InstallActivity.java`: the screens (`InstallPage` draws them); sets `sys.lumen.dsu.request` / `.confirm`, follows `sys.lumen.dsu.*`.
 - `image/lumen_dsu_install.rc` + `.sh`: init services, every trigger gated on `ro.gsid.image_running=1`; kill switch
   `ro.lumen.dsu_install=0`. Integration: `image/INTEGRATION.md`.
 
@@ -350,7 +354,7 @@ tvservice, bootdata (must be equal in both slots, else refused), vbmeta_system (
 boot areas, uenv, xgimidatabase / xgimisps / xgimicri / persist / project_id / tvcertificate, userdata / metadata
 (the stock recovery wipes them on the next start, as XGIMI's own reset does), and anything of slot a but `vbmeta_a`.
 
-`Engine.WriteGuard` makes that a rule of the writer, not of the plan: `Writer.put` / `copy` / `viaDm` and the boot
+`WriteGuard` makes that a rule of the writer, not of the plan: `Writer.put` / `copy` / `viaDm` and the boot
 HAL's unbootable call ask the guard before opening anything, in the dry run as well (a dry run that would be refused
 fails the same way). Allowed: exactly the list above. A profile that listed boot or vendor, a plan that placed system_b
 on a stock extent, a write into slot a's metadata, a write to `vbmeta_a` before the switch: refused, nothing written

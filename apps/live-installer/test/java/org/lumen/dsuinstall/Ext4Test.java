@@ -100,8 +100,8 @@ final class Ext4Test {
         return cur;
     }
 
-    static Engine.Check blobsCheck(Engine.Plan p) {
-        for (Engine.Check c : p.checks) if (c.id.equals("blobs")) return c;
+    static Check blobsCheck(Plan p) {
+        for (Check c : p.checks) if (c.id.equals("blobs")) return c;
         return null;
     }
 
@@ -162,7 +162,7 @@ final class Ext4Test {
         assertWithMessage(model + ": libraries in an APEX").that(inApex).isGreaterThan(0);
         if (!flat) s.stockApexPayload(Mkfs.apexPayload(apex));
         s.put(s.allowPath(), out.toString().getBytes(StandardCharsets.US_ASCII));
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage(model).that(failing(p)).isNull();
         assertWithMessage(model).that(p.blobs.rels).hasSize(n);
         assertWithMessage(model).that(logHas(s, flat ? "the flattened" : "ext4 payload read in-process")).isTrue();
@@ -256,7 +256,7 @@ final class Ext4Test {
         checkOk(s);
         assertWithMessage("no loop mount: " + s.d.events).that(eventHas(s, "mount-image")).isFalse();
         assertWithMessage("log names the in-process read").that(logHas(s, "ext4 payload read in-process")).isTrue();
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         int i = p.blobs.rels.indexOf("etc/xgimi/libstagefright_foundation.so");
         assertWithMessage("collected").that(i >= 0).isTrue();
         assertWithMessage("source").that(p.blobs.sources.get(i)).isEqualTo("/apex/com.android.vndk.v34/lib/libstagefright_foundation.so");
@@ -317,9 +317,9 @@ final class Ext4Test {
                 link(new File(t2, "lib/libstagefright_foundation.so"), "../lib64/real.so");
             }
             s.stockApexPayload(Mkfs.apexPayload(t2));
-            Engine.Plan p = plan(s);
-            Engine.Check b = blobsCheck(p);
-            assertWithMessage((abs ? "absolute" : "relative") + " link: " + failing(p)).that(b != null && b.level == Engine.OK).isTrue();
+            Plan p = plan(s);
+            Check b = blobsCheck(p);
+            assertWithMessage((abs ? "absolute" : "relative") + " link: " + failing(p)).that(b != null && b.level == Check.OK).isTrue();
         }
     }
 

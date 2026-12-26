@@ -88,8 +88,8 @@ public final class RootMain {
         try {
             switch (cmd) {
                 case "probe": {   // read-only, also outside a DSU try; never a plan id
-                    Engine.Plan p = e.check(true);
-                    for (Engine.Check c : p.checks) lis.line(c.level + "\t" + c.id + "\t" + c.text);
+                    Plan p = e.check(true);
+                    for (Check c : p.checks) lis.line(c.level + "\t" + c.id + "\t" + c.text);
                     parts(p, out, rep);
                     if (p.lp != null)
                         for (Lp.Placement pl : p.lp.placed.values()) lis.line("PLACE\t" + pl.name + "\t" + pl.startSector + "+" + pl.numSectors);
@@ -101,10 +101,10 @@ public final class RootMain {
                     d.setProp("sys.lumen.dsu.plan", "");
                     d.setProp("sys.lumen.dsu.live", "0");
                     d.setProp(Engine.FW_PLAN, "");
-                    Engine.Plan p = e.check();
+                    Plan p = e.check();
                     publishGate(d, p);
                     publishGoogle(d, p);
-                    for (Engine.Check c : p.checks) lis.line(c.level + "\t" + c.id + "\t" + c.text);
+                    for (Check c : p.checks) lis.line(c.level + "\t" + c.id + "\t" + c.text);
                     parts(p, out, rep);
                     d.setProp(Engine.FW_CONSENT, FwConsent.kept(consent, p.ok() ? p.id : null));
                     boolean ok = p.ok() && publishPlan(d, e, p, lis);
@@ -157,7 +157,7 @@ public final class RootMain {
      * check compared, both slots, then the KERNEL lines of the kernels the slot-set rule compared (Kernel.reportLine).
      * Only stdout and report.txt get them (not sys.lumen.dsu.msg, not the screen).
      */
-    static void parts(Engine.Plan p, java.io.PrintStream out, StringBuilder rep) {
+    static void parts(Plan p, java.io.PrintStream out, StringBuilder rep) {
         List<String> lines = new ArrayList<>();
         for (SlotPart sp : p.parts.values()) lines.add(sp.reportLine());
         for (Map.Entry<String, Kernel> k : p.kernels.entrySet()) lines.add(k.getValue().reportLine(k.getKey()));
@@ -172,14 +172,14 @@ public final class RootMain {
      * FwConsent). Each value is read back: one that did not stick would let the app skip the question about the copy,
      * so the check is blocked instead (a line the app shows as an internal error).
      */
-    static boolean publishPlan(Device d, Engine e, Engine.Plan p, Engine.Listener lis) {
+    static boolean publishPlan(Device d, Engine e, Plan p, Engine.Listener lis) {
         lis.line("PLAN\t" + p.id);
         String fw = FwConsent.published(p.copy);
         d.setProp("sys.lumen.dsu.plan", p.id);
         d.setProp("sys.lumen.dsu.live", e.realAllowed(p) ? "1" : "0");
         d.setProp(Engine.FW_PLAN, fw);
         if (p.id.equals(d.prop("sys.lumen.dsu.plan")) && fw.equals(d.prop(Engine.FW_PLAN))) return true;
-        lis.line(Engine.FAIL + "\treport\tthe plan could not be handed to the app (sys.lumen.dsu.plan, " + Engine.FW_PLAN
+        lis.line(Check.FAIL + "\treport\tthe plan could not be handed to the app (sys.lumen.dsu.plan, " + Engine.FW_PLAN
                 + " not kept); nothing was written");
         d.setProp("sys.lumen.dsu.plan", "");
         d.setProp("sys.lumen.dsu.live", "0");
@@ -190,7 +190,7 @@ public final class RootMain {
      * For the app's own (localized) text: sys.lumen.dsu.model = the model code, .stock = the stock version ("" when
      * unknown), .gate = live | dry | refuse for a profile gated by Revisions, "" otherwise.
      */
-    static void publishGate(Device d, Engine.Plan p) {
+    static void publishGate(Device d, Plan p) {
         d.setProp("sys.lumen.dsu.model", p.model == null ? "" : p.model);
         d.setProp("sys.lumen.dsu.stock", p.stock == null ? "" : p.stock);
         d.setProp("sys.lumen.dsu.gate", p.rev == null ? "" : p.rev.verdict.name().toLowerCase(java.util.Locale.ROOT));
@@ -200,7 +200,7 @@ public final class RootMain {
      * For the app: sys.lumen.dsu.google_kind = addon | built_in | none, .google_default = on | off (what the trial runs
      * with), .google_plan = on | off (the choice the plan id holds; "" when the check stopped before it).
      */
-    static void publishGoogle(Device d, Engine.Plan p) {
+    static void publishGoogle(Device d, Plan p) {
         Google.Offer o = p.googleOffer;
         d.setProp(Google.KIND_PROP, o == null ? "" : o.kind.name().toLowerCase(java.util.Locale.ROOT));
         d.setProp(Google.DEFAULT_PROP, o == null ? "" : o.defaultOn ? "on" : "off");

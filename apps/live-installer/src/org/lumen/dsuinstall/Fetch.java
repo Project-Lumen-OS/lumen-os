@@ -91,8 +91,11 @@ public final class Fetch {
 
     static boolean cut(String u) { return !LumenServers.allowed(u, noContact.getAsBoolean()); }
 
-    /** Download (or finish) the zip. null = ready; NET + ": why", BAD (deleted, start again), CANCELLED (kept). */
-    public static String get(Google.Zip z, File filesDir, Progress p) { return get(z, filesDir, p, Net.DEFAULT); }
+    /**
+     * Download (or finish) the zip. null = ready; NET + ": why", BAD (deleted, start again), CANCELLED (kept). One at a time: they write
+     * the same file, so one that begins waits for the end of one that was cancelled.
+     */
+    public static synchronized String get(Google.Zip z, File filesDir, Progress p) { return get(z, filesDir, p, Net.DEFAULT); }
 
     static String get(Google.Zip z, File filesDir, Progress p, Net net) {
         if (ready(z, filesDir)) return null;

@@ -56,7 +56,7 @@ final class CowClearTest {
             Scenario s = hb();
             if (copies.length > 0) s.addCow(copies);
             s.put("/metadata/ota/state", new byte[0]);
-            Engine.Plan p = plan(s);
+            Plan p = plan(s);
             assertWithMessage(Arrays.toString(copies)).that(failing(p)).isNull();
             assertThat(p.lp.cleared).containsExactlyElementsIn(copies);
         }
@@ -76,7 +76,7 @@ final class CowClearTest {
     /** refused as leftover with nothing written: the check names the reason, an install with any id changes nothing */
     static void keepsRefusal(Scenario s, String why) throws Exception {
         refused(s, "leftover", why);
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("planned: " + p.checks).that(p.id == null && p.lp == null).isTrue();
         assertWithMessage("one refusal: " + p.checks).that(fails(p)).isEqualTo(1);
         Map<String, String> before = s.snapshot();
@@ -92,10 +92,10 @@ final class CowClearTest {
     @Test
     void theNewTableIsMadeWithoutThem() throws Exception {
         Scenario s = stale();
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan: " + p.checks).that(failing(p)).isNull();
-        Engine.Check c = line(p, "leftover");
-        assertWithMessage("leftover line").that(c.level).isEqualTo(Engine.INFO);
+        Check c = line(p, "leftover");
+        assertWithMessage("leftover line").that(c.level).isEqualTo(Check.INFO);
         assertWithMessage(c.text).that(c.text.contains("system_a-cow, vendor_a-cow (2 MiB of super)") && c.text.contains("the stock table stays as it is")).isTrue();
         assertWithMessage("cleared").that(p.lp.cleared.toString()).isEqualTo("[system_a-cow, vendor_a-cow]");
         noCowIn(p.lp.table);
@@ -108,7 +108,7 @@ final class CowClearTest {
     @Test
     void withoutLeftoversNothingIsCleared() throws Exception {
         Scenario s = hb();
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan").that(failing(p)).isNull();
         assertWithMessage("cleared " + p.lp.cleared).that(p.lp.cleared.isEmpty() && p.lp.freeBytesKept == p.lp.freeBytesBefore).isTrue();
     }
@@ -136,9 +136,9 @@ final class CowClearTest {
     void aFinishedMergeClearsThem() throws Exception {
         Scenario s = stale();
         s.put("/metadata/ota/state", Updates.b(0x08, 0x05));
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan: " + p.checks).that(failing(p)).isNull();
-        assertWithMessage("leftover line").that(line(p, "leftover").level).isEqualTo(Engine.INFO);
+        assertWithMessage("leftover line").that(line(p, "leftover").level).isEqualTo(Check.INFO);
         assertWithMessage("cleared").that(p.lp.cleared.toString()).isEqualTo("[system_a-cow, vendor_a-cow]");
         s.put("/metadata/ota/snapshot-boot", "_b".getBytes(StandardCharsets.US_ASCII));
         refused(s, "ota", "merge-completed");
@@ -180,7 +180,7 @@ final class CowClearTest {
         s.d.unreadable.add("/metadata/ota/snapshots");
         keepsRefusal(s, "/metadata/ota/snapshots/ cannot be read");
         Scenario s2 = stale();
-        Engine.wipeTree(s2.d.f("/metadata/ota"));
+        StockFiles.wipeTree(s2.d.f("/metadata/ota"));
         keepsRefusal(s2, "/metadata/ota is missing, although an update ran");
     }
 
@@ -246,7 +246,7 @@ final class CowClearTest {
         m.find("vendor_a-cow").extents.remove(1);
         m.find("vendor_a-cow").extents.add(new Lp.Extent(8, 0, end, 0));
         setTable(s, m);
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("touching: " + p.checks).that(failing(p)).isNull();
         assertWithMessage("cleared").that(p.lp.cleared.toString()).isEqualTo("[system_a-cow, vendor_a-cow]");
     }
@@ -429,7 +429,7 @@ final class CowClearTest {
         writeSlot(s.head, g, 1, tgt, true, true);
         writeSlot(s.head, g, 2, spare, true, true);
         try (RandomAccessFile r = new RandomAccessFile(s.d.f(s.d.byName("super")), "rw")) { r.seek(0); r.write(s.head); }
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan: " + p.checks).that(failing(p)).isNull();
         assertWithMessage("old").that(p.lp.ignoredOld.toString()).isEqualTo("[system_b-cow]");
         for (Lp.Placement pl : p.lp.placed.values())
@@ -455,7 +455,7 @@ final class CowClearTest {
         Scenario s = z9xAt("6.15.58");
         useHead(s, afterOtas(64, 2));
         s.put("/metadata/ota/state", new byte[0]);
-        Engine.Plan p = install(s);
+        Plan p = install(s);
         assertThat(p.lp.cleared).containsExactly("system_a-cow", "vendor_a-cow");
         assertThat(p.lp.ignoredOld).containsExactly("system_b-cow", "vendor_b-cow");
         assertThat(unmapped(s)).containsExactly("dmRemove system_a-cow", "dmRemove vendor_a-cow").inOrder();
@@ -467,7 +467,7 @@ final class CowClearTest {
         Scenario s = z9xAt("6.15.58");
         runOnB(s);
         useHead(s, afterOtas(64, 1), 1);
-        Engine.Plan p = install(s);
+        Plan p = install(s);
         assertThat(p.t).isEqualTo("_a");
         assertThat(p.lp.cleared).containsExactly("system_b-cow", "vendor_b-cow");
         assertThat(p.lp.ignoredOld).isEmpty();

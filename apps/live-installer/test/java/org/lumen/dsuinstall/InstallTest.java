@@ -77,7 +77,7 @@ final class InstallTest {
     @Test
     void onlyThePlannedWritesAreDone() throws Exception {
         assertThat(install(hb()).copy).containsExactly("armfw", "optee", "vbmeta_system", "xgimiconfig");
-        Engine.Plan p = install(z9x());
+        Plan p = install(z9x());
         assertThat(p.copy).containsExactly("optee", "owl", "satf", "vbmeta_system", "xgimiconfig");
         assertThat(p.same).containsExactly("boot", "bootdata", "dtbo", "mboot", "tvconfig", "tvservice", "rom_emmc_boot");
         // an earlier install from a computer had opened slot b
@@ -120,9 +120,9 @@ final class InstallTest {
         Map<String, String> before = s.snapshot();
         byte[] sup = s.superBytes();
         assertWithMessage("probe rc").that(run(s, "probe", null)).isEqualTo(0);
-        Engine.Plan p = new Engine(s.d, null).check(true);
+        Plan p = new Engine(s.d, null).check(true);
         assertWithMessage("probe plan id").that(p.id).isNull();
-        assertWithMessage("no probe warning").that(p.checks.stream().anyMatch(c -> c.id.equals("dsu") && c.level == Engine.WARN)).isTrue();
+        assertWithMessage("no probe warning").that(p.checks.stream().anyMatch(c -> c.id.equals("dsu") && c.level == Check.WARN)).isTrue();
         assertWithMessage("install after probe").that(run(s, "install", "0".repeat(64))).isEqualTo(1);
         assertWithMessage("partitions").that(s.snapshot()).isEqualTo(before);
         assertWithMessage("super").that(Arrays.equals(sup, s.superBytes())).isTrue();
@@ -131,7 +131,7 @@ final class InstallTest {
     /** the slot that runs is Lumen OS itself: the files of the stock come from its own partition, and its Google services are not carried over */
     @Test
     void theStockSlotMayAlreadyBeLumenOs() throws Exception {
-        Engine.Plan p = install(scenario("hb", true));
+        Plan p = install(scenario("hb", true));
         for (String from : p.blobs.sources) assertThat(from).contains("lumen_blobs partition");
         assertThat(p.lp.dropped).contains("lumen_gapps_addon_b");
         assertThat(p.lp.placed).containsKey("lumen_blobs_b");
@@ -141,7 +141,7 @@ final class InstallTest {
     @Test
     void theFilesOfTheStockSystemAreATar() throws Exception {
         Scenario s = hb();
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         File out = new File(s.root, "lumen_blobs.img");
         Files.write(out.toPath(), p.blobsImage);
         Process pr = new ProcessBuilder("tar", "-tf", out.getPath()).redirectErrorStream(true).start();
@@ -165,7 +165,7 @@ final class InstallTest {
     void theInstallWithGoogleServices() throws Exception {
         Scenario s = z9x();
         GoogleKit.yes(s);
-        Engine.Plan p = install(s);
+        Plan p = install(s);
         assertWithMessage("google on").that(p.google.on && p.gappsFile != null).isTrue();
         assertThat(Installs.line(p, "google").text).startsWith("Google services: yes, " + GoogleKit.FILES.size() + " files of MindTheGapps-test-arm-ATV.zip checked, add-on ");
         assertThat(Installs.line(new Engine(s.d, null).check(true), "google").text).startsWith("Google services: yes (the add-on is built at check time");
@@ -182,7 +182,7 @@ final class InstallTest {
     @Test
     void aStockForTrialsOnlyIsNeverWritten() throws Exception {
         Scenario s = z9xAt("6.15.19");
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan").that(failing(p)).isNull();
         assertWithMessage("not published before check").that(s.d.prop("sys.lumen.dsu.live")).isEqualTo("");
         checkOk(s);

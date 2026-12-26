@@ -50,7 +50,7 @@ tasks.named<Test>("robolectricTest") {
 // PIT watches what stands between a plan and a write: the guard and the writer, the boot record, the tables of super, the versions, the
 // answer about the copy and the lock. Only the tests that ask them directly, for a whole install takes a second
 pitest {
-    val guards = listOf("Engine\$WriteGuard", "Engine\$Writer", "Misc*", "Lp*", "Revisions*", "FwConsent", "InstallLock*")
+    val guards = listOf("WriteGuard", "Writer", "Misc*", "Lp*", "Revisions*", "FwConsent", "InstallLock*")
     val tests = listOf("WriteGuard", "Writer", "FirstStage", "Misc", "Lp", "Planner", "Retry", "Revisions", "Consent", "InstallLock")
     targetClasses = guards.map { "org.lumen.dsuinstall.$it" }.toSet()
     targetTests = tests.map { "org.lumen.dsuinstall.${it}Test" }.toSet()

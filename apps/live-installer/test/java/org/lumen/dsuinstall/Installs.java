@@ -119,7 +119,7 @@ final class Installs {
 
     static int run(Scenario s, String cmd, String id, String consent) { return RootMain.run(s.d, cmd, id, consent, QUIET); }
 
-    static Engine.Plan plan(Scenario s) { return new Engine(s.d, null).check(); }
+    static Plan plan(Scenario s) { return new Engine(s.d, null).check(); }
 
     /** the check as the app starts it, and the answer yes to the copy of the XGIMI files; the id of the plan */
     static String checkOk(Scenario s) {
@@ -129,26 +129,26 @@ final class Installs {
         return id;
     }
 
-    static Engine.Check line(Engine.Plan p, String id) {
-        for (Engine.Check c : p.checks) if (c.id.equals(id)) return c;
+    static Check line(Plan p, String id) {
+        for (Check c : p.checks) if (c.id.equals(id)) return c;
         return null;
     }
 
     /** the first line that fails, null when none does */
-    static String failing(Engine.Plan p) {
-        for (Engine.Check c : p.checks) if (c.level == Engine.FAIL) return c.id + ": " + c.text;
+    static String failing(Plan p) {
+        for (Check c : p.checks) if (c.level == Check.FAIL) return c.id + ": " + c.text;
         return null;
     }
 
-    static int fails(Engine.Plan p) {
+    static int fails(Plan p) {
         int n = 0;
-        for (Engine.Check c : p.checks) if (c.level == Engine.FAIL) n++;
+        for (Check c : p.checks) if (c.level == Check.FAIL) n++;
         return n;
     }
 
     /** the check refuses with this rule, and gives no plan */
     static void refused(Scenario s, String id, String contains) {
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         String f = failing(p);
         that(f != null, "expected a refusal (" + id + ")");
         that(f.startsWith(id + ":"), "refused by " + f + ", want " + id);
@@ -208,10 +208,10 @@ final class Installs {
      * A real install, from the check to the restart, on a projector whose super fits into memory: every write of the plan is done, and
      * nothing else has changed, not a byte of the stock slot but the flags of its vbmeta.
      */
-    static Engine.Plan install(Scenario s) throws Exception {
+    static Plan install(Scenario s) throws Exception {
         String id = checkOk(s);
         that(s.d.prop("sys.lumen.dsu.live").equals("1") && s.d.prop("sys.lumen.dsu.gate").equals("live"), "the app is not told that this projector is open");
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         same(p.id, id, "the plan id of the same projector");
         String o = p.s, t = p.t;
         Map<String, String> before = s.snapshot();
@@ -294,7 +294,7 @@ final class Installs {
     }
 
     /** what lumen_ota.sh stock_record reads: where the stock system starts and the head of its table, with their digests */
-    private static String stockRecord(Scenario s, Engine.Plan p, byte[] sup) throws Exception {
+    private static String stockRecord(Scenario s, Plan p, byte[] sup) throws Exception {
         long sector = Lp.readSlot(s.head, p.si, false).find(Profile.SYSTEM + p.s).extents.get(0).targetData;
         int table = (int) Lp.slotOffsets(Lp.geometry(s.head), p.si)[0], at = (int) (sector * 512);
         return "stock_slot=" + p.s + "\nstock_system=" + sector + ":" + Bin.hex(Bin.sha256(Arrays.copyOfRange(sup, at, at + 4096)))

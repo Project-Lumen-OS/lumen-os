@@ -82,16 +82,16 @@ final class UpdateTest {
     @Test
     void noUpdate() throws Exception {
         Scenario s = hb();
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("no state file").that(failing(p)).isNull();
-        assertWithMessage("ota line").that(line(p, "ota").level).isEqualTo(Engine.OK);
+        assertWithMessage("ota line").that(line(p, "ota").level).isEqualTo(Check.OK);
         assertThat(line(p, "ota").text).contains("update state none");
-        assertWithMessage("leftover line").that(line(p, "leftover").level).isEqualTo(Engine.OK);
+        assertWithMessage("leftover line").that(line(p, "leftover").level).isEqualTo(Check.OK);
         for (byte[] c : new byte[][] {new byte[0], "none".getBytes(StandardCharsets.US_ASCII), b(0x42, 0x01, 0x61), b(0x08, 0x07)}) {
             state(s, c);
             p = plan(s);
             assertWithMessage("state " + c.length + " bytes").that(failing(p)).isNull();
-            assertWithMessage("ota line, state " + c.length + " bytes").that(line(p, "ota").level).isEqualTo(Engine.OK);
+            assertWithMessage("ota line, state " + c.length + " bytes").that(line(p, "ota").level).isEqualTo(Check.OK);
         }
     }
 
@@ -114,9 +114,9 @@ final class UpdateTest {
     void aFinishedMergeIsNoUpdate() throws Exception {
         Scenario s = hb();
         state(s, b(0x08, 0x05));
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan: " + p.checks).that(failing(p)).isNull();
-        assertWithMessage("ota line").that(line(p, "ota").level).isEqualTo(Engine.OK);
+        assertWithMessage("ota line").that(line(p, "ota").level).isEqualTo(Check.OK);
         assertThat(line(p, "ota").text).contains("update state merge-completed");
         s.put("/metadata/ota/snapshot-boot", "_b".getBytes(StandardCharsets.US_ASCII));
         refused(s, "ota", "merge-completed");
@@ -129,7 +129,7 @@ final class UpdateTest {
         assertWithMessage("decoded").that(v.version + " " + Long.toHexString(v.magic) + " " + v.mergeStatus + " " + v.sourceSlot).isEqualTo("2 56740ab0 0 0");
         assertWithMessage("the dump bytes").that(Bin.hex(Arrays.copyOf(Scenario.STOCK_VAB, 7))).isEqualTo("02b00a74560000");
         Scenario s = hb();
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan: " + p.checks).that(failing(p)).isNull();
         assertThat(line(p, "misc").text).endsWith("; boot HAL merge status none (0), source slot a");
         // the BCAB bitfield's merge_status (bits 6..8 at 0x800, never written by libboot_control) is not the HAL's word
@@ -160,7 +160,7 @@ final class UpdateTest {
     void aSnapshotOfTheRunningSlotIsNoUpdate() throws Exception {
         Scenario s = hb();
         vab(s, 2, Misc.VAB_MAGIC, 2, 0);
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan: " + p.checks).that(failing(p)).isNull();
         assertThat(line(p, "misc").text).endsWith("; boot HAL merge status none (0), snapshotted (2) from the running source slot a");
         String[] names = {"none", "unknown", "snapshotted", "merging", "cancelled"};
@@ -243,9 +243,9 @@ final class UpdateTest {
     void aPreparedUpdateIsOnlyAWarning() throws Exception {
         Scenario s = hb();
         state(s, b(0x08, UpdateState.INITIATED));
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan").that(failing(p)).isNull();
-        assertWithMessage("ota line").that(line(p, "ota").level).isEqualTo(Engine.WARN);
+        assertWithMessage("ota line").that(line(p, "ota").level).isEqualTo(Check.WARN);
         assertThat(line(p, "ota").text).contains("initiated");
     }
 
@@ -254,9 +254,9 @@ final class UpdateTest {
     void aStateThatNobodyKnowsIsOnlyAWarning() throws Exception {
         Scenario s = hb();
         state(s, b(0xff));
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan").that(failing(p)).isNull();
-        assertWithMessage("ota line").that(line(p, "ota").level).isEqualTo(Engine.WARN);
+        assertWithMessage("ota line").that(line(p, "ota").level).isEqualTo(Check.WARN);
         assertThat(line(p, "ota").text).contains("unknown");
     }
 
@@ -266,12 +266,12 @@ final class UpdateTest {
         Scenario s = hb();
         s.addCow("system_a-cow", "vendor_a-cow");
         state(s, new byte[0]);
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("no refusal: " + p.checks).that(fails(p)).isEqualTo(0);
-        assertWithMessage("ota line").that(line(p, "ota").level).isEqualTo(Engine.OK);
-        assertWithMessage("leftover line").that(line(p, "leftover").level).isEqualTo(Engine.INFO);
+        assertWithMessage("ota line").that(line(p, "ota").level).isEqualTo(Check.OK);
+        assertWithMessage("leftover line").that(line(p, "leftover").level).isEqualTo(Check.INFO);
         assertThat(line(p, "leftover").text).contains("system_a-cow, vendor_a-cow (2 MiB of super)");
-        assertWithMessage("not planned: " + p.checks).that(line(p, "super") != null && line(p, "super").level == Engine.OK).isTrue();
+        assertWithMessage("not planned: " + p.checks).that(line(p, "super") != null && line(p, "super").level == Check.OK).isTrue();
     }
 
     /** -cow with an undecodable state file and nothing else still counts as leftovers */
@@ -310,7 +310,7 @@ final class UpdateTest {
         Scenario s = hb();
         s.addCow("system_a-cow");
         s.put("/metadata/ota/snapshot-boot", "_b".getBytes(StandardCharsets.US_ASCII));
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertThat(failing(p)).startsWith("ota:");
         assertWithMessage("one refusal: " + p.checks).that(fails(p)).isEqualTo(1);
         assertWithMessage("went on: " + p.checks).that(line(p, "leftover") == null && line(p, "super") == null).isTrue();

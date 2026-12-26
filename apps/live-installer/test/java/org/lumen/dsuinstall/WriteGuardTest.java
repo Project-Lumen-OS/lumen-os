@@ -34,8 +34,8 @@ final class WriteGuardTest {
 
     private Scenario s;
     private Engine e;
-    private Engine.Plan p;
-    private Engine.WriteGuard g;
+    private Plan p;
+    private WriteGuard g;
 
     /** the guard over the checked plan of this projector */
     private void on(Scenario projector) {
@@ -43,7 +43,7 @@ final class WriteGuardTest {
         e = new Engine(s.d, null);
         p = e.check();
         assertThat(failing(p)).isNull();
-        g = e.new WriteGuard(p);
+        g = new WriteGuard(e.d, p);
     }
 
     private String why(String partition, long off, long len) { return g.why(BY_NAME + partition, off, len); }
@@ -71,7 +71,7 @@ final class WriteGuardTest {
 
     @Test
     void withoutAWholePlanNothingIsWritten() throws Exception {
-        List<java.util.function.Consumer<Engine.Plan>> broken = Arrays.asList(q -> q.profile = null, q -> q.lp = null, q -> q.s = null, q -> q.t = null, q -> q.t = q.s);
+        List<java.util.function.Consumer<Plan>> broken = Arrays.asList(q -> q.profile = null, q -> q.lp = null, q -> q.s = null, q -> q.t = null, q -> q.t = q.s);
         for (int i = 0; i < broken.size(); i++) {
             on(hb());
             assertThat(why("misc", 0, 2048)).isNull();
@@ -372,13 +372,13 @@ final class WriteGuardTest {
         File file = new File(s.root, "file");
         Files.write(file.toPath(), new byte[4096]);
         for (boolean real : new boolean[] {true, false}) {
-            Engine.Writer w = e.new Writer(real, g);
+            Writer w = new Writer(e.d, e.l, real, g);
             refused(() -> w.put(BY_NAME + "boot_a", 0, new byte[4096], "x"));
             refused(() -> w.viaDm("lumen_dsu_system", over, p.sourcePath, 4096, "x", null));
             refused(() -> w.viaDm("lumen_dsu_system", over, null, 4096, "x", new byte[4096]));
             refused(() -> w.viaDmFile("lumen_dsu_system", over, file, 4096, "x"));
         }
-        refused(() -> e.new Writer(true, g).stream(p.sourcePath, MAPPER + "system_a", 0, 4096, null));
+        refused(() -> new Writer(e.d, e.l, true, g).stream(p.sourcePath, MAPPER + "system_a", 0, 4096, null));
         assertThat(s.snapshot()).isEqualTo(before);
         assertThat(Arrays.equals(sup, s.superBytes())).isTrue();
         untouched(s);

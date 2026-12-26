@@ -90,7 +90,7 @@ final class RevisionInstallTest {
     @Test
     void theOtherStockHasItsOwnAudioPolicy() throws Exception {
         Scenario s = hbRev("G0130", "6.17.12");
-        assertThat(line(plan(s), "blobs").level).isEqualTo(Engine.OK);
+        assertThat(line(plan(s), "blobs").level).isEqualTo(Check.OK);
         Files.write(new File(s.vendorDir, "etc/audio_policy_configuration.xml").toPath(), "<another firmware/>\n".getBytes(StandardCharsets.US_ASCII));
         refused(s, "blobs", "hb_audio_policy_configuration.xml");
     }
@@ -127,7 +127,7 @@ final class RevisionInstallTest {
         s.d.props.remove("ro.vendor.xgimi.product.name");
         checkOk(s);
         assertWithMessage("live").that(s.d.prop("sys.lumen.dsu.live")).isEqualTo("1");
-        assertWithMessage("product warning").that(plan(s).checks.stream().anyMatch(c -> c.id.equals("product") && c.level == Engine.WARN)).isTrue();
+        assertWithMessage("product warning").that(plan(s).checks.stream().anyMatch(c -> c.id.equals("product") && c.level == Check.WARN)).isTrue();
     }
 
     /** the stock vendor without the model's config folder fails; no xgimiconfig at all only warns */
@@ -137,10 +137,10 @@ final class RevisionInstallTest {
         Files.delete(s.d.f(Profile.XGIMICONFIG + "/G0130/system.ini").toPath());
         refused(s, "config", "no config folder for the G0130");
         Scenario n = hb();
-        Engine.wipeTree(n.d.f(Profile.XGIMICONFIG));
+        StockFiles.wipeTree(n.d.f(Profile.XGIMICONFIG));
         checkOk(n);
         assertWithMessage("live without a readable xgimiconfig").that(n.d.prop("sys.lumen.dsu.live")).isEqualTo("1");
-        assertWithMessage("config warning").that(plan(n).checks.stream().anyMatch(c -> c.id.equals("config") && c.level == Engine.WARN)).isTrue();
+        assertWithMessage("config warning").that(plan(n).checks.stream().anyMatch(c -> c.id.equals("config") && c.level == Check.WARN)).isTrue();
     }
 
     /** a REFUSE row says why; dry run refused */

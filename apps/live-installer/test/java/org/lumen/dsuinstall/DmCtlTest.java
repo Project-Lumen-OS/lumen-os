@@ -70,9 +70,9 @@ final class DmCtlTest {
             }
             if (deleteFailures > 0) { deleteFailures--; return new Device.Result(234, "Failed to delete device: Device or resource busy"); }
             try {
-                if (node != null && deleteRecreates) { Engine.wipeTree(new File(sys, node)); add(node.replace("dm-", "dm-1"), cmd[2]); }
+                if (node != null && deleteRecreates) { StockFiles.wipeTree(new File(sys, node)); add(node.replace("dm-", "dm-1"), cmd[2]); }
                 else if (node != null && deleteRenames) add(node, "other_device");
-                else if (node != null && !deleteKeeps) Engine.wipeTree(new File(sys, node));
+                else if (node != null && !deleteKeeps) StockFiles.wipeTree(new File(sys, node));
             } catch (IOException e) {
                 return new Device.Result(1, e.getMessage());
             }
@@ -126,7 +126,7 @@ final class DmCtlTest {
                 {0, "/dev/block/dm-9", true}, {0, "something else", true}, {1, "/dev/block/dm-8", true}, {0, "/dev/block/dm-3", false},
                 {0, "/dev/block/dm-88", true}, {0, "/dev/dm-8", true}};
         for (Object[] b : bad) {
-            if ((Boolean) b[2]) f.add("dm-8", "vendor_a-cow"); else Engine.wipeTree(new File(sys, "dm-8"));
+            if ((Boolean) b[2]) f.add("dm-8", "vendor_a-cow"); else StockFiles.wipeTree(new File(sys, "dm-8"));
             f.getpathRc = (Integer) b[0];
             f.getpathOut = (String) b[1];
             f.calls.clear();
@@ -165,7 +165,7 @@ final class DmCtlTest {
         assertWithMessage("a name made again on dm-18 read as removed").that(dc.remove("vendor_a-cow", log::add)).isFalse();
         f.deleteRecreates = false;
         // holders by sysfs (dm-N/holders): none, one, the folder unreadable or missing = cannot tell
-        Engine.wipeTree(sys);
+        StockFiles.wipeTree(sys);
         sys.mkdirs();
         f.add("dm-4", "system_a-cow");
         new File(sys, "dm-4/holders").mkdirs();
@@ -173,11 +173,11 @@ final class DmCtlTest {
         assertWithMessage("no device").that(dc.holders("vendor_a-cow").toString()).isEqualTo("[]");
         new File(sys, "dm-4/holders/dm-6").mkdirs();
         assertWithMessage("held").that(dc.holders("system_a-cow").toString()).isEqualTo("[dm-6]");
-        Engine.wipeTree(new File(sys, "dm-4/holders"));
+        StockFiles.wipeTree(new File(sys, "dm-4/holders"));
         boolean thr = false;
         try { dc.holders("system_a-cow"); } catch (IOException e) { thr = e.getMessage().endsWith("cannot be read"); }
         assertWithMessage("a holders folder that cannot be read taken as none").that(thr).isTrue();
-        Engine.wipeTree(new File(sys, "dm-4"));   // dmctl answers from sysfs: the blind probe below must find no device
+        StockFiles.wipeTree(new File(sys, "dm-4"));   // dmctl answers from sysfs: the blind probe below must find no device
         // sysfs that cannot be read
         DmCtl blind = new DmCtl(f, new File(sys, "missing"), pauses::add);
         boolean threw = false;

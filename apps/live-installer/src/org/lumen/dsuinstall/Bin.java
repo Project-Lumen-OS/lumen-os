@@ -103,4 +103,7 @@ public final class Bin {
         }
         return hex(d.digest());
     }
+
+    /** bytes in MiB, rounded up */
+    static long mib(long b) { return (b + (1 << 20) - 1) >> 20; }
 }

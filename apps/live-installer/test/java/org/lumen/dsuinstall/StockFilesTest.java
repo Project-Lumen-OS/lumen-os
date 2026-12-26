@@ -41,7 +41,7 @@ final class StockFilesTest {
         checkOk(s);
         assertWithMessage("vendor_a mounted again: " + s.d.events).that(s.d.events.stream().noneMatch(e -> e.equals("mount vendor_a"))).isTrue();
         assertWithMessage("no log line: " + s.d.log).that(s.d.log.stream().anyMatch(l -> l.contains("vendor_a is the running"))).isTrue();
-        assertWithMessage("blobs not ok").that(plan(s).checks.stream().anyMatch(c -> c.id.equals("blobs") && c.level == Engine.OK)).isTrue();
+        assertWithMessage("blobs not ok").that(plan(s).checks.stream().anyMatch(c -> c.id.equals("blobs") && c.level == Check.OK)).isTrue();
     }
 
     /** vendor_a held under a dm-verity layer at /vendor and the mount refused as busy: read from /vendor */
@@ -75,7 +75,7 @@ final class StockFilesTest {
     @Test
     void theLibraryComesFromTheStockAndNotFromTheTrial() throws Exception {
         Scenario s = hb();
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("plan").that(failing(p)).isNull();
         int i = p.blobs.rels.indexOf("lib/hb_vndk33/libstagefright_foundation.so");
         assertWithMessage("no VNDK blob").that(i >= 0).isTrue();

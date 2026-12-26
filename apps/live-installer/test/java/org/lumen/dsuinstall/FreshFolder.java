@@ -27,7 +27,7 @@ final class FreshFolder implements BeforeEachCallback, AfterEachCallback {
         } finally {
             Installs.made.clear();
             Installs.forgetTheStep();
-            Engine.wipeTree(Installs.folder);
+            StockFiles.wipeTree(Installs.folder);
         }
     }
 

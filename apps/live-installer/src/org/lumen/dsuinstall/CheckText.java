@@ -10,7 +10,7 @@ import java.util.Map;
 
 /**
  * The check report on screen in plain words (2026-11-13: no engine words in front of people). The engine writes
- * one line per check into report.txt, "level TAB id TAB text" (Engine.OK / WARN / FAIL / INFO), with the full technical
+ * one line per check into report.txt, "level TAB id TAB text" (Check.OK / WARN / FAIL / INFO), with the full technical
  * text for support. The screen shows only the mark of the level and the string resource this class names for the
  * check id; the engine text stays in report.txt, log.txt and the copy the app saves for help (InstallActivity).
  * Plain Java (no android.*), host-tested by CheckTextTest.

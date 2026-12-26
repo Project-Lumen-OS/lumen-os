@@ -226,7 +226,7 @@ final class GoogleTest {
         assertWithMessage("plan holds yes").that(s.d.prop(Google.PLAN_PROP)).isEqualTo("on");
         assertWithMessage("kind").that(s.d.prop(Google.KIND_PROP)).isEqualTo("addon");
         assertWithMessage("default of this trial").that(s.d.prop(Google.DEFAULT_PROP)).isEqualTo("off");
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         Lp.Placement gp = p.lp.placed.get("lumen_gapps_addon_b");
         assertWithMessage("lumen_gapps_addon_b planned").that(gp).isNotNull();
         assertWithMessage("image size").that(p.gappsFile.length()).isEqualTo(p.gappsLayout.bytes());
@@ -253,7 +253,7 @@ final class GoogleTest {
         s.d.props.put(Google.PROP, "off");
         String id = checkOk(s);
         assertWithMessage("plan holds no").that(s.d.prop(Google.PLAN_PROP)).isEqualTo("off");
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         assertWithMessage("no add-on planned").that(p.lp.placed.get("lumen_gapps_addon_b") == null && p.gappsFile == null).isTrue();
         assertWithMessage("rc").that(run(s, "install", id)).isEqualTo(0);
         Lp.Metadata nm = Lp.readSlot(s.superBytes(), 1, false);
@@ -363,7 +363,7 @@ final class GoogleTest {
         Scenario s = new Scenario(dir(), true);
         kit(s, true);
         s.d.props.put(Google.PROP, "on");
-        Engine.Plan p = plan(s);
+        Plan p = plan(s);
         if (p.ok()) {
             Lp.Metadata nm = Lp.parse(p.lp.blob, 0, p.lp.blob.length);
             int n = 0;

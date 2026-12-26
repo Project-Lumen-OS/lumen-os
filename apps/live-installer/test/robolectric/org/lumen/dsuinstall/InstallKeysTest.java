@@ -17,6 +17,7 @@ import android.view.ViewGroup;
 import android.view.WindowManager;
 
 import java.io.File;
+import java.nio.file.Files;
 import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -140,6 +141,61 @@ public final class InstallKeysTest {
         // an earlier yes does not count for the next question
         press(page(a), "btn_install");
         assertThat(SystemProperties.get(Engine.FW_CONSENT)).isEmpty();
+    }
+
+    // ------------------------------------------------------------------------------------------------ the end of a screen
+
+    /** a download that is ready at once, as after an earlier one */
+    private InstallActivity downloading() throws Exception {
+        InstallActivity a = open(InstallActivity.class);
+        Google.Zip z = new Google.Zip();
+        z.name = "ready.zip";
+        z.size = 1;
+        z.sha256 = "ab";
+        File d = Fetch.folder(a.getFilesDir());
+        d.mkdirs();
+        Files.write(new File(d, z.name).toPath(), new byte[1]);
+        Files.write(new File(d, z.name + ".sha256").toPath(), "ab".getBytes("US-ASCII"));
+        a.offer.zip = z;
+        a.showDownload();
+        return a;
+    }
+
+    @Test
+    public void theCheckFollowsTheDownload() throws Exception {
+        InstallActivity a = downloading();
+        a.download.join();
+        pass(100);
+        assertThat(a.screen).isEqualTo("checking");
+        assertThat(SystemProperties.get(REQUEST)).isEqualTo("check");
+    }
+
+    /** Back, or a screen that Android has taken away: a download that ends after it starts nothing */
+    @Test
+    public void aDownloadThatNobodyWaitsForStartsNoCheck() throws Exception {
+        InstallActivity a = downloading();
+        Thread t = a.download;
+        a.onKeyDown(KeyEvent.KEYCODE_BACK, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_BACK));
+        t.join();
+        pass(100);
+        assertThat(a.screen).isEqualTo("intro");
+        InstallActivity b = downloading();
+        t = b.download;
+        b.onDestroy();
+        t.join();
+        pass(100);
+        assertThat(SystemProperties.get(REQUEST)).isEmpty();
+    }
+
+    /** the screen that is gone does not go on asking how the check ended */
+    @Test
+    public void aScreenThatIsGoneFollowsNothing() {
+        InstallActivity a = open(InstallActivity.class);
+        a.startCheck();
+        a.onDestroy();
+        SystemProperties.set(STATE, "ready");
+        pass(2000);
+        assertThat(a.screen).isEqualTo("checking");
     }
 
     // ------------------------------------------------------------------------------------------------ the lock
