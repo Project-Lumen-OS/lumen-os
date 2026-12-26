@@ -2,14 +2,13 @@
 
 Stock `xgimiconfig/G0147/system.ini` BluetoothDeviceName "Z6X Pro" + tri-colour laser + the word for flagship,
 product `Product_mengqinpro`, `ro.product.device` goat_elegant, MT9660 (`ro.board.platform` mt5873), 32-bit userspace,
-Android 13 vendor, stock v3.2.1. Decision 2026-12-18: a beta that runs as Lumen OS Live from the stock system
+Android 13 vendor, stock v3.2.1. It is a beta that runs as Lumen OS Live from the stock system
 only (back to stock at the next restart); no install for good, no updater, no channel.
 
 ## Sources
 - The official FULL package `MTK9660_AOSP/mengqin-hl/MTK9660_AOSP_GEMINI_3.2.1_20260827-180426/
   XGIMI_GOATELEGANT_XP05A3_FULL_V3.2.1.zip` (1586889682 B, md5 507844baa442b9c612f365fe5bf4c37e, sha256
   f3b278ec486599a602c4ce8d88f99216f1d94cd1797b9539e902d95526c06c99).
-  The image recipe reads its unpacked partitions (`var.DUMP`).
 - a user report (a G0147 unit on stock v3.2.1): getprop (slot _a, verifiedbootstate orange,
   `persist.xgimi.rc.version` B940D_CY06_CY_V1.0.3), `/proc/meminfo` MemTotal 1406936 kB, MemAvailable 492868 kB on
   stock.
@@ -22,7 +21,7 @@ only (back to stock at the next restart); no install for good, no updater, no ch
 | vintf, fstab.mt9660, dtb | equal | the Lumen OS Live prerequisites (gsid, /metadata, GSI AVB keys) are the HB ones |
 | super and groups | super 3464495104, group_oem_a/b 3460300800; system_a 692813824 | the line budget 2021269504 fits (limit 2035781632) |
 | keylayouts (`vendor/usr/keylayout`) | every file equal | the remotes.tsv rows of G0130 name G0147 |
-| audio policy, VNDK libstagefright_foundation | d4783b3e (= G0130 v6.16.24), b029d806 (= `var.SF_SHA`) | the blob set hb-v61624-a serves the trial run as it is |
+| audio policy, VNDK libstagefright_foundation | d4783b3e (= G0130 v6.16.24), b029d806 | the blob set hb-v61624-a serves the trial run as it is |
 
 ## Its own data (devices/g0147)
 - `model.toml`: identity, keys (`{keys}/g0147`, generated only where the keys are), `install_flow` live, `ota_engine`

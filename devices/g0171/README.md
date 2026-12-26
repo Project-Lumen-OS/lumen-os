@@ -16,9 +16,8 @@ B872C). The image says `ro.lumen.device=g0171`,
 1-byte probe scan, 23.7 min before the build): `XGIMI_HORSEPOPULAR_XR05C.bin` 2441351936 B (md5 = ETag
 63b9ece7e05776f63d1f5e813581780e) and `XGIMI_HORSEPOPULAR_XR05C_FULL_V1.2.11.zip` 1818586010 B (md5 = ETag
 bc51d09645ec211e590552d9934c896d). XR06C (G0157, G0169) and XR08C (G0155) in that folder are the same objects: one
-build, the model chosen at boot. The zip's metadata post-timestamp is the unit's `ro.build.date.utc`. The
-recipe takes the stock kernel (Linux
-5.15.192-android14-11, arm64 kernel under the 32-bit userspace) from its boot.img. Facts: `research/stock_v1211.tsv`, held against the data by
+build, the model chosen at boot. The zip's metadata post-timestamp is the unit's `ro.build.date.utc`. Its
+kernel is Linux 5.15.192-android14-11, arm64 under the 32-bit userspace. Facts: `research/stock_v1211.tsv`, held against the data by
 `./gradlew :image-plan:modelRules`.
 
 ## What it shares with the G0155
@@ -38,7 +37,7 @@ Its own: the model props (`image/g0171_model_prop.txt`, the G0155 lines with its
 wall colour conf (model line), the keys and the catalog row.
 
 ## Stock v1.1.66 (a test unit)
-The maintainer's G0171 runs stock v1.1.66 (built 2026-10-21 03:26:58 CST, branch MT9681_YDN3.5_4K120_ALL_TAG_Temp_20261020,
+A G0171 runs stock v1.1.66 (built 2026-10-21 03:26:58 CST, branch MT9681_YDN3.5_4K120_ALL_TAG_Temp_20261020,
 slot `_a`), the official build of folder `MTK9681_DOHKO_1.1.66_20261021-022104` (XR05C.bin 2360939264 B, ETag
 13f9c2c74b626ce4dbc090eb8db6bdc4, one object with XR06C and XR08C). Lumen OS Live runs on the unit's own stock vendor and kernel, so v1.1.66 was held
 against v1.2.11 input by input (`research/stock_v1166.tsv`, read on the unit over adb and from the OTA): the gmpf

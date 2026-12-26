@@ -1,6 +1,6 @@
 # The stock model property files of the Z9X HB the image sets (LayerModelProps.kt in image-plan makes lumen_model_props.rc of it): one
 # row per model code and vendor firmware whose file the stock dumps have (DUMP = the image's own stock dump, here the G0130
-# v6.16.24 one (var.DUMP), V148 = the G0148 v6.17.12 dump on the build host, model.toml). G0148 on v6.16.24 has no file (that firmware has no G0148 config).
+# v6.16.24 one, V148 = the G0148 v6.17.12 dump). G0148 on v6.16.24 has no file (that firmware has no G0148 config).
 # Every line of the model rule (lines = rule), as the X50, RS30 and Titan images append them.
 ## One HB image serves G0130, G0148 and G0118 on two vendor firmwares, and G0118's file differs between them. Among
 ## the lines: vendor.mstar.hwc.framebuffer.format (vendor hwcomposer), ro.xgimi.mem.policy (vendor init.fusion.rc

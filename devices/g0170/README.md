@@ -1,6 +1,6 @@
 # XGIMI RS30 Ultra 高亮版 (G0170): Lumen codename g0170
 
-Released as `rs30ultra-<version>`. On which stock versions Lumen OS Live starts here and may be installed for good is
+Released as `rs30ultrahighlight-<version>`. On which stock versions Lumen OS Live starts here and may be installed for good is
 said by `[release]` in `model.toml`.
 
 ## Identity
@@ -14,18 +14,17 @@ MT9681_YDN3.5_2-3Q_MP_20260729, kernel 5.15.192, remote B872C). The image says `
 The XGIMI build of the RS30 3.5 line serves G0155, G0157 and G0167 to G0171 (one xgimiconfig, the model chosen at boot).
 So this model is the G0155's data with its own identity: the same base `arm32` (`docs/BASE.md`),
 the same recipe (`image-plan/layer/recipes/rs30.tsv`, this model's files and identity as words of `[image]`), the same MT9681
-apps under its own recipes (`app/`). Its own data: `menu.json` from its stock tree
+apps. Its own data: `menu.json` from its stock tree
 (settings_tree_product_athena35ultrahl: the G0155 tree but the single iris f/2.0, f/3.5, f/5.0, dynamic, motion
 compensation without the original frame, colour temperature warm for vendor mode 17), the gmpf interface hash of its
 stock v1.2.5 (`research/aidl_codes_v125.tsv`), its model props (`image/g0170_model_prop.txt`) and its blobs allow-list
 (`image/g0170_blobs_allow.txt`).
 
 ## Full dump (2026-11-21)
-A LumenDump of a unit on stock v1.2.5 (`dump/` as uploaded, `info/` the checks,
-`work/fs/` the trees). Every partition of its active slot _b equals the official v1.2.5 FULL OTA byte for byte (boot,
+A LumenDump of a unit on stock v1.2.5. Every partition of its active slot _b equals the official v1.2.5 FULL OTA byte for byte (boot,
 dtbo, vbmeta, vbmeta_system, system, vendor, product, system_ext, tvconfig, tvservice, bootdata, mboot, owl, satf,
 the AVB chain verifies); the only difference is a file the unit writes itself in xgimiconfig (its Dolby Vision user
-values). The recipe takes the stock kernel from this dump (its boot_b). The facts the
+values). The facts the
 model data follows are in `research/stock_v125.tsv`, held against the data by `./gradlew :image-plan:modelRules`
 (one rule for every model with stock facts).
 

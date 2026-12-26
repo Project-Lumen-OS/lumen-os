@@ -1,6 +1,6 @@
 # Dangbei D7X Pro (G0092): Lumen codename g0092
 
-Status (2026-12-25): registry data and menu profile only, LUMEN OS LIVE ONLY. It gets its image as soon as the questions
+Registry data and a menu, LUMEN OS LIVE ONLY. It gets its image as soon as the questions
 of "What the image needs" have an answer, and until then `image-plan/registry.toml` leaves it out. No image yet
 (`image = 'none'`), no release, no catalog build: nothing is offered to a unit, nothing has run on one. Like the JMGO KD11CN it is never
 installed for good: there is no official restore file for it (neither on XGIMI's firmware server nor on Dangbei's

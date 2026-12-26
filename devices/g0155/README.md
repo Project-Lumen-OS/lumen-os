@@ -16,8 +16,7 @@ Z9X and the X50), board mt5877 / mt9681, stock v1.1.42 (built 2026-10-07), VNDK 
 
 ## Apps
 LumenEyeGuard, LumenPowerOverlay (gear, its hold, projector keys and power), LumenProjector and LumenTvInput (org.lumen.tvinput,
-the HDMI inputs behind the input, HDMI and game rows: the same tv.input AIDL HAL as the X50) under their own recipes
-(`app/`), the same code as the X50: every HAL code they send is
+the HDMI inputs behind the input, HDMI and game rows: the same tv.input AIDL HAL as the X50) are the same code as on the X50: every HAL code they send is
 proven against this model's stock table (`research/aidl_codes.tsv`); only the interface hash differs
 (`org.lumen.hal.GmpfModel`). The menu profile `menu.json` offers only what the stock settings tree has, Performance (id 5) included behind the stock overheating warning (this model has no
 Boost).
