@@ -6,14 +6,15 @@
 > and the signed list of Lumen OS Live is made of the same ones. Every write of every model passes `WriteGuard`
 > (section 4.3). On every model the stock vbmeta gets flags 3 after the verified switch, because updates go to the
 > stock slot. A model without a profile (MIRA, AURA, the Play 6) is refused by its code. The dates in this document are those of
-> the first installs, its lists of versions are not kept up: the file of the model has them.
+> the first installs, its lists of versions are not kept up: the file of the model has them. The "computer install" that it names is an
+> installer that the project had until December 2026. It is gone, and the systems that it has made are still in use.
 
 Labels: **PROVEN** = live on a unit (date), or a host test against real stock bytes / the real image scripts.
 **LIKELY** = follows from proven facts and AOSP source. **UNPROVEN** = no unit has shown it yet (section 6).
 
 ## 1. What it does
 
-Lumen OS runs as a DSU try on top of stock (`ro.gsid.image_running=1`; how it got there: LumenFlasher TRY, or adb
+Lumen OS runs as a DSU try on top of stock (`ro.gsid.image_running=1`; how it got there: the app Lumen OS Live, or adb
 with `gsi_tool`, PROVEN on a test Z9X 2026-11-08 with the stock gsid). The Setup welcome screen and the
 Updater then offer **Install Lumen OS on this projector**. The app (`org.lumen.dsuinstall`) shows the read-only
 check, asks twice (the second time: erase everything), and the root side writes Lumen OS into the **inactive** A/B
@@ -44,7 +45,7 @@ or with verity_corrupted even when it is marked successful), no stock update pen
 or `state` Unverified..MergeFailed: refusal `ota`, the user waits on stock), no `-cow` in the running table (an update
 still using them, by `snapshots/<name>` or a `<name>-base|-src|-cow-img|-user-cow*` device: `ota`, otherwise the
 leftovers of a finished update, which libsnapshot drops only when the next update starts: refusal `leftover`, waiting
-never helps, only a stick restore or the computer install clears them, `Snapshots.java`, tests
+never helps, only a stick restore clears them, `Snapshots.java`, tests
 `UpdateTest` and `CowClearTest`), an update that was only begun for slot t (section 2c), the plan of the new table fits, the /data of
 the trial has the space for the add-on image and the backups (`data`, a line only when it has not),
 static slot partitions (must-be-same equal; copy-list noted), vbmeta, every allow-listed codec/audio file found
@@ -276,8 +277,7 @@ slots and was already verified byte for byte against liblp on the HB and X50 sup
 | offer | Setup welcome row + Updater (HB layers) + home-screen entry `.Offer` | home-screen entry `.Offer` (OfferReceiver) | home-screen entry `.Offer` (OfferReceiver) |
 
 ### 4.2 HB: model code x stock version
-The Z9X HB (goat_elegant, MT9660) ships under three model codes, **G0130, G0118, G0148**, on stock **6.16.24** and
-**6.17.12**. The HB profile (partition layout, HAL, blobs size) is shared; what each code may do on a stock version is a line
+The Z9X HB (goat_elegant, MT9660) ships under three model codes, **G0130, G0118, G0148**. The HB profile (partition layout, HAL, blobs size) is shared; what each code may do on a stock version is a line
 of `[release]` in `devices/g0130/model.toml`. `Profile.of` maps every model code of the rows to the HB profile; a goat_elegant code
 without rows (e.g. G0101) is "not supported". The stock version is `ro.vendor.build.version.incremental` of the
 running vendor (`v6.16.24`; in a DSU try `/vendor` is the stock vendor), fallback: the `v<x.y.z>:` segment of
