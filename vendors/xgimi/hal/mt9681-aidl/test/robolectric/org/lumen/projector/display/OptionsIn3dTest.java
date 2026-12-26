@@ -57,7 +57,7 @@ public final class OptionsIn3dTest extends Mt9681Evening {
     // ------------------------------------------------------------------ DBLE
     @Test public void dbleGoesForTheGlassesAndComesBackWithItsLevel() {
         everyModelWith(DBLE, m -> {
-            boolean level = menu.implemented().contains(FeatureId.PICTURE_DB_LEVEL);
+            boolean level = hasBlackLevel();
             isOn("getDynamicBlackType", 1);
             isOn("getDynamicBlackLevel", 3);
             assertWithMessage(m).that(shows(DBLE)).isEqualTo("off");

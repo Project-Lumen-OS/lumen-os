@@ -43,7 +43,7 @@
     "zoom.memory": {"state": "adapter", "why": "the stock settings have it (lens_memory, IGmpf2 97 to 104 NimbleOpticalPos): no code for it in the HIDL adapter, and it moves motors"},
     "settings.high_altitude": {"state": "adapter", "why": "the stock settings have it (high_altitude_mode, IGmpf2 127 and 128): no code for it in the HIDL adapter"},
     "settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master": {"state": "adapter", "why": "the stock settings have it (serial_port_control_state, IGmpf2 133 to 146): no code for it in the HIDL adapter"},
-    "picture.black_tuning": {"state": "adapter", "why": "the stock settings have it (image_mode_vibrant_correct, IGmpf2 15 and 16) beside a dynamic black in four steps (image_mode_set_dynamic_state): no code for either in the HIDL adapter"},
+    "picture.dynamic_black_level picture.black_tuning": {"state": "adapter", "why": "the stock settings have it (image_mode_vibrant_correct, IGmpf2 15 and 16) beside a dynamic black in four steps (image_mode_set_dynamic_state): no code for either in the HIDL adapter"},
     "picture.hdr picture.hdr.screen_size picture.hdr.screen_gain": {"state": "adapter", "why": "the stock settings have it (picture_hdr_enhancement, screen size and gain by IGmpf2 279 and 280): no code for it in the HIDL adapter, which has the tone mapping of that page (picture.hdr_mapping)"}
   },
   "sections": {

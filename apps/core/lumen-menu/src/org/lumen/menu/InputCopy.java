@@ -101,7 +101,7 @@ public final class InputCopy {
             FeatureId.PICTURE_GAMUT, FeatureId.PICTURE_COLOR_OPT, FeatureId.PICTURE_GAMMA, FeatureId.PICTURE_GAMMA_INDEX,
             FeatureId.PICTURE_HDR_MAPPING, FeatureId.PICTURE_LOCAL_CONTRAST, FeatureId.PICTURE_DYNAMIC_CONTRAST,
             FeatureId.PICTURE_AI_CONTRAST, FeatureId.PICTURE_DB_SWITCH, FeatureId.PICTURE_DB_LEVEL,
-            FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_NOISE,
+            FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, FeatureId.PICTURE_BLACK_TUNING, FeatureId.PICTURE_NOISE,
             FeatureId.PICTURE_SUPER_RES};
 
     /**
@@ -129,7 +129,7 @@ public final class InputCopy {
     static {
         EnumSet<FeatureId> s = EnumSet.copyOf(PictureSettingsRule.GAME_LATENCY);
         s.addAll(EnumSet.of(FeatureId.PICTURE_DB_SWITCH,
-                FeatureId.PICTURE_DB_LEVEL, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_BLACK_TUNING));
+                FeatureId.PICTURE_DB_LEVEL, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, FeatureId.PICTURE_BLACK_TUNING));
         NOT_INTO_GAME = Collections.unmodifiableSet(s);
     }
 

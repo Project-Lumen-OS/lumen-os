@@ -57,6 +57,9 @@ final class Mt9681PictureRows extends Mt9681Rows {
 
     boolean dynamicBlack() { return stock(FeatureId.PICTURE_DYNAMIC_BLACK); }
 
+    /** The level row under the switch, which stand for the one row of four steps of this stock (ModelMenu.blackSteps). */
+    private boolean blackSteps() { return dynamicBlack() && features.contains(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL) && env.menu.blackSteps(); }
+
     boolean iris() { return stock(FeatureId.PICTURE_IRIS); }
 
     /** The picture mode answer of the last read (34), null when it failed, and the Dolby Vision mode while it plays. HAL thread. */
@@ -198,6 +201,10 @@ final class Mt9681PictureRows extends Mt9681Rows {
             read(b, x -> {
                 int type = page.dynamicBlack();
                 if (dynamicBlack()) x.on(FeatureId.PICTURE_DYNAMIC_BLACK, PicturePageSequences.dynamicBlackOn(type));
+                if (blackSteps()) {
+                    if (!PicturePageSequences.dynamicBlackOn(type)) x.hide(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL);
+                    else x.put(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, MenuTokens.blackStep(page.dynamicBlackLevel()));
+                }
                 if (blackTuning()) {
                     if (type == 0) x.hide(FeatureId.PICTURE_BLACK_TUNING);
                     else x.number(FeatureId.PICTURE_BLACK_TUNING, PicturePageSequences.blackTuningRead(page));
@@ -475,11 +482,24 @@ final class Mt9681PictureRows extends Mt9681Rows {
                 if (StereoRun.NOT_TAKEN.equals(no)) return Result.failed(null);
                 return Result.refusedWith(Note.titledBy(Mt9681Stereo.TITLE, no), readNow());
             }
+            case PICTURE_DYNAMIC_BLACK_LEVEL: {                           // stock image_mode_set_dynamic_state: 173, then 172(1)
+                if (!blackSteps()) return Result.refused(R_UNAVAILABLE, readNow());
+                int level = MenuTokens.blackStep(value);
+                if (level < 0) throw new IllegalArgumentException("dynamic black level " + value);
+                int mode = page.pictureMode();
+                if (!PicturePageSequences.dynamicBlackAllowed(mode)) return Result.refused(dynamicBlackBlocked(mode), readNow());
+                page.dynamicBlackLevelSet(level);
+                boolean done = PicturePageSequences.dynamicBlackUserSet(page, true) && page.dynamicBlackLevel() == level;
+                if (done) PictureHolds.chose(PictureHoldTable.black(page, env.pro, env.threeD));
+                return check(done);
+            }
             case PICTURE_DYNAMIC_BLACK: {
                 if (!dynamicBlack()) return Result.refused(R_UNAVAILABLE, readNow());
                 boolean want = onOff(value);
                 int mode = page.pictureMode();
                 if (!PicturePageSequences.dynamicBlackAllowed(mode)) return Result.refused(dynamicBlackBlocked(mode), readNow());
+                // its Off leaves level 0 behind on a stock with four steps, which goes from there to low
+                if (want && blackSteps() && page.dynamicBlackLevel() < PicturePageHal.DYNAMIC_BLACK_LOW) page.dynamicBlackLevelSet(PicturePageHal.DYNAMIC_BLACK_LOW);
                 boolean done = PicturePageSequences.dynamicBlackUserSet(page, want) == want;
                 if (done) PictureHolds.chose(PictureHoldTable.black(page, env.pro, env.threeD));
                 return check(done);

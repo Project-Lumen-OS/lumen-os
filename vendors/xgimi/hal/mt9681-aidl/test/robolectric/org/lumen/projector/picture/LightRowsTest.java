@@ -182,6 +182,7 @@ public final class LightRowsTest extends Mt9681Evening {
     // ------------------------------------------------------------------ the dynamic black
     @Test public void theDynamicBlackIsOneCallAndReadBack() {
         everyModelWith(FeatureId.PICTURE_DYNAMIC_BLACK, m -> {
+            FakeVendor.answers("getDynamicBlackLevel", 2);
             done(m, choose(FeatureId.PICTURE_DYNAMIC_BLACK, "on"), "setDynamicBlackType 1");
             FakeVendor.stubborn("setDynamicBlackType", true);
             Result r = choose(FeatureId.PICTURE_DYNAMIC_BLACK, "off");
@@ -191,6 +192,30 @@ public final class LightRowsTest extends Mt9681Evening {
             FakeVendor.answers("getDynamicBlackType", 2);
             assertWithMessage(m).that(shows(FeatureId.PICTURE_DYNAMIC_BLACK)).isEqualTo("off");
         });
+    }
+
+    /** The stock of the AURA 3 Max has one row of four steps: its Off is the switch, the level goes out before it. */
+    @Test public void theAuraHasThreeLevelsOfTheDynamicBlack() {
+        FeatureId row = FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL;
+        on("g0104");
+        assertThat(read().hidden(row)).isTrue();
+        done("from the Off of the stock", choose(FeatureId.PICTURE_DYNAMIC_BLACK, "on"), "setDynamicBlackLevel 1", "setDynamicBlackType 1");
+        String[] steps = {"low", "medium", "high"};
+        for (int i = 0; i < steps.length; i++) {
+            Result r = choose(row, steps[i]);
+            assertThat(r.after.get(row)).isEqualTo(steps[i]);
+            done(steps[i], r, "setDynamicBlackLevel " + (i + 1), "setDynamicBlackType 1");
+        }
+        done("the level stays", choose(FeatureId.PICTURE_DYNAMIC_BLACK, "off"), "setDynamicBlackType 0");
+        done("the level stays", choose(FeatureId.PICTURE_DYNAMIC_BLACK, "on"), "setDynamicBlackType 1");
+        assertThat(shows(row)).isEqualTo("high");
+        failed("x", choose(row, "x"));
+        pictureMode(OFFICE);
+        refused("office", choose(row, "low"), "black_not_office");
+        for (String other : new String[] {"g0109", "g0155"}) {
+            on(other);
+            refused(other, choose(row, "low"), "unavailable");
+        }
     }
 
     @Test public void thePcOfficeAndVividModesHaveNoDynamicBlack() {

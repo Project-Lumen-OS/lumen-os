@@ -74,6 +74,7 @@
         "filmmaker"
       ]
     },
+    "picture.dynamic_black_level": {"options": ["low", "medium", "high"], "ordered": true, "note": "with picture.dynamic_black the four steps of image_mode_set_dynamic_state: off is the switch"},
     "picture.dv_screen": {},
     "picture.dv_screen.size": {
       "options": [
@@ -119,9 +120,6 @@
     }
   },
   "off": {
-    "picture.dynamic_black": {"state": "adapter", "why": "the oscar tree has image_mode_set_dynamic_state (off, low, medium, high), not the family switch: not offered, open"},
-    "picture.black_tuning": {"state": "adapter", "why": "its level tuning hangs on that four step dynamic black: not offered, open"},
-    "picture.dble_off_3d": {"state": "adapter", "why": "Turn off DBLE in 3D needs the family's dynamic black switch, which this model does not offer"},
     "eye.elder_color": "no support_elder_color in the G0104 feature.xml (stock hides the senior colour row)"
   },
   "sections": {
@@ -180,6 +178,8 @@
                     "picture.local_contrast",
                     "picture.dynamic_contrast",
                     "picture.ai_contrast",
+                    "picture.dynamic_black",
+                    "picture.dynamic_black_level",
                     "picture.black_tuning",
                     "picture.keep_contrast"
                   ]
@@ -208,6 +208,7 @@
           "header": "image_more",
           "rows": [
             "picture.3d",
+            "picture.dble_off_3d",
             "picture.style_filter",
             "picture.anti_rbe"
           ]

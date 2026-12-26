@@ -49,8 +49,8 @@ public interface PicturePageHal {
 
     boolean pictureSet(PictureItem item, int value) throws Exception;
 
-    /** The dynamic black page's levels (stock dynamic_black_level map 1 low, 3 high, XGIMI v1.3.38). */
-    int DYNAMIC_BLACK_LOW = 1, DYNAMIC_BLACK_HIGH = 3;
+    /** The levels of the dynamic black: 1 and 3 on its page (dynamic_black_level, XGIMI v1.3.38), all three in the row of four steps. */
+    int DYNAMIC_BLACK_LOW = 1, DYNAMIC_BLACK_MEDIUM = 2, DYNAMIC_BLACK_HIGH = 3;
 
     /** DisplayManager 175 getDynamicBlackLevel (v1.3.38): stock shows high for 3, low for anything else. */
     int dynamicBlackLevel() throws Exception;

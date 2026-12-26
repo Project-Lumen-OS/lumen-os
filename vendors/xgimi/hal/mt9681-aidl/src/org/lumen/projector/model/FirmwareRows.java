@@ -31,7 +31,7 @@ public final class FirmwareRows {
     /** Is {@code f} a row of the v1.3.38 dynamic black page? */
     public static boolean dynamicBlack(FeatureId f) {
         GmpfFirmware fw = firmwareOf(f);
-        return fw == GmpfFirmware.DYNAMIC_BLACK_LEVEL || fw == GmpfFirmware.SUBTITLE_MASK;
+        return fw == GmpfFirmware.DYNAMIC_BLACK_PAGE || fw == GmpfFirmware.SUBTITLE_MASK;
     }
 
     /**

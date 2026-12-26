@@ -26,17 +26,22 @@ public final class PictureHoldTable {
         return PictureHolds.ai(pro::hdrType, p::aiContrast, v -> p.aiContrastSet(v == PictureHal.ON));
     }
 
-    /** The dynamic black level as stock shows it: high for 3, low for anything else. */
-    static int levelShown(int read) {
-        return read == PicturePageHal.DYNAMIC_BLACK_HIGH ? PicturePageHal.DYNAMIC_BLACK_HIGH : PicturePageHal.DYNAMIC_BLACK_LOW;
+    private static final int[] PAGE_LEVELS = {PicturePageHal.DYNAMIC_BLACK_LOW, PicturePageHal.DYNAMIC_BLACK_HIGH},
+            STEP_LEVELS = {PicturePageHal.DYNAMIC_BLACK_LOW, PicturePageHal.DYNAMIC_BLACK_MEDIUM, PicturePageHal.DYNAMIC_BLACK_HIGH};
+
+    /** The dynamic black level as stock shows it: one of its {@code levels}, low for anything else. */
+    static int levelShown(int read, int[] levels) {
+        for (int l : levels) if (l == read) return l;
+        return PicturePageHal.DYNAMIC_BLACK_LOW;
     }
 
-    static PictureHold.Field dble(PicturePageHal h, ProPictureHal pro, boolean level) {
+    /** {@code levels}: those of the row, null without one. */
+    static PictureHold.Field dble(PicturePageHal h, ProPictureHal pro, int[] levels) {
         PictureHold.Gate gate = () -> PictureHolds.video(pro.hdrType()) && PicturePageSequences.dynamicBlackAllowed(h.pictureMode());
         PictureHold.Part sw = new PictureHold.Part(h::dynamicBlack, v -> PicturePageSequences.dynamicBlackSet(h, v == 1), 0, 1);
-        if (!level) return new PictureHold.Field(PictureHolds.BLACK, gate, sw);
-        return new PictureHold.Field(PictureHolds.BLACK, gate, sw, new PictureHold.Part(() -> levelShown(h.dynamicBlackLevel()),
-                h::dynamicBlackLevelSet, PicturePageHal.DYNAMIC_BLACK_LOW, PicturePageHal.DYNAMIC_BLACK_HIGH));
+        if (levels == null) return new PictureHold.Field(PictureHolds.BLACK, gate, sw);
+        return new PictureHold.Field(PictureHolds.BLACK, gate, sw, new PictureHold.Part(() -> levelShown(h.dynamicBlackLevel(), levels),
+                h::dynamicBlackLevelSet, levels));
     }
 
     public static PictureHold.Field local(ProPictureHal pro) {
@@ -55,7 +60,7 @@ public final class PictureHoldTable {
         if (h == null || pro == null || !rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK) && !rows.contains(FeatureId.PICTURE_DB_SWITCH)) {
             return null;
         }
-        return dble(h, pro, rows.contains(FeatureId.PICTURE_DB_LEVEL));
+        return dble(h, pro, rows.contains(FeatureId.PICTURE_DB_LEVEL) ? PAGE_LEVELS : rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL) ? STEP_LEVELS : null);
     }
 
     /**

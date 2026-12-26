@@ -82,7 +82,7 @@ public enum GmpfCall implements AidlTransport.Method {
     GET_DYNAMIC_BLACK_TYPE(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_TYPE, "getDynamicBlackType"),
     // the dynamic black page of XGIMI v1.3.38: the level low 1 / high 3, the subtitle masks (region 0 top,
     // 1 bottom, two points in 1920 x 1080: the typed array words N 2, then per point 1, size 12, x, y) and their reset
-    SET_DYNAMIC_BLACK_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_LEVEL, "setDynamicBlackLevel", "1|3", GmpfFirmware.DYNAMIC_BLACK_LEVEL),
+    SET_DYNAMIC_BLACK_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_LEVEL, "setDynamicBlackLevel", "1..3", GmpfFirmware.DYNAMIC_BLACK_LEVEL),
     GET_DYNAMIC_BLACK_LEVEL(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_LEVEL, "getDynamicBlackLevel", "-", GmpfFirmware.DYNAMIC_BLACK_LEVEL),
     SET_DYNAMIC_BLACK_SUBTITLE_REGION(GmpfIface.DISPLAY, HalCodes.DM_SET_DYNAMIC_BLACK_SUBTITLE_REGION, "setDynamicBlackSubtitleRegion", "0|1,2,1,12,0..1920,0..1080,1,12,0..1920,0..1080", GmpfFirmware.SUBTITLE_MASK),
     GET_DYNAMIC_BLACK_SUBTITLE_REGION(GmpfIface.DISPLAY, HalCodes.DM_GET_DYNAMIC_BLACK_SUBTITLE_REGION, "getDynamicBlackSubtitleRegion", "0|1,2", GmpfFirmware.SUBTITLE_MASK),

@@ -50,17 +50,17 @@ public final class Mt9681PictureValues implements PictureValues {
         color.hsySet(kind, b);
     }
 
-    /** The switch (174) and, on a firmware with the dynamic black page, its level (175). */
+    /** The switch (174) and, where the stock has a row of it, its level (175). */
     @Override public int[] black() throws Exception {
         if (!rows.contains(FeatureId.PICTURE_DB_SWITCH) && !rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK)) return null;
         int on = hal.dynamicBlack();
-        return rows.contains(FeatureId.PICTURE_DB_LEVEL) ? new int[] {on, hal.dynamicBlackLevel()} : new int[] {on};
+        return rows.contains(FeatureId.PICTURE_DB_LEVEL) || rows.contains(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL) ? new int[] {on, hal.dynamicBlackLevel()} : new int[] {on};
     }
 
     @Override public void setBlack(int[] was) throws Exception {
         boolean on = PicturePageSequences.dynamicBlackOn(was[0]);
         if (PicturePageSequences.dynamicBlackOn(hal.dynamicBlack()) != on) PicturePageSequences.dynamicBlackUserSet(hal, on);
-        if (was.length > 1 && hal.dynamicBlackLevel() != was[1]) hal.dynamicBlackLevelSet(was[1]);
+        if (was.length > 1 && was[1] >= PicturePageHal.DYNAMIC_BLACK_LOW && hal.dynamicBlackLevel() != was[1]) hal.dynamicBlackLevelSet(was[1]);
     }
 
     /** Only while the page of the HDR screen is there (78). */

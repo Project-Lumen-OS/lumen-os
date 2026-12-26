@@ -129,7 +129,7 @@ final class MenuLabels {
             case "picture.dynamic_black": return R.string.lumen_m_dynamic_black;
             case "picture.db_page": return R.string.lumen_m_db_page;
             case "picture.db_page.switch": return R.string.lumen_m_dynamic_black;
-            case "picture.db_page.level": return R.string.lumen_m_db_level;
+            case "picture.db_page.level": case "picture.dynamic_black_level": return R.string.lumen_m_db_level;
             case "picture.db_page.subtitle_top": return R.string.lumen_m_db_subtitle_top;
             case "picture.db_page.subtitle_bottom": return R.string.lumen_m_db_subtitle_bottom;
             case "picture.db_page.reset": return R.string.lumen_m_db_reset;
@@ -396,7 +396,7 @@ final class MenuLabels {
             case "picture.ai_contrast": return R.drawable.lumen_qpd_ic_ai;
             case "picture.dynamic_black":
             case "picture.db_page":
-            case "picture.black_tuning": return R.drawable.lumen_qpd_ic_black;
+            case "picture.dynamic_black_level": case "picture.black_tuning": return R.drawable.lumen_qpd_ic_black;
             case "picture.dynamic_contrast":
             case "picture.local_contrast":
             case "picture.keep_contrast": return R.drawable.lumen_qpd_ic_dcontrast;
@@ -600,8 +600,9 @@ final class MenuLabels {
             case "picture.noise|high": return R.string.lumen_m_level_high;
             case "picture.local_contrast|off": return R.string.lumen_m_panel_off;
             case "picture.local_contrast|low": return R.string.lumen_m_level_low;
-            case "picture.db_page.level|low": return R.string.lumen_m_level_low;
-            case "picture.db_page.level|high": return R.string.lumen_m_level_high;
+            case "picture.db_page.level|low": case "picture.dynamic_black_level|low": return R.string.lumen_m_level_low;
+            case "picture.dynamic_black_level|medium": return R.string.lumen_m_level_medium;
+            case "picture.db_page.level|high": case "picture.dynamic_black_level|high": return R.string.lumen_m_level_high;
             case "picture.local_contrast|medium": return R.string.lumen_m_level_medium;
             case "picture.local_contrast|high": return R.string.lumen_m_level_high;
             case "eye.elder_color|off": return R.string.lumen_m_panel_off;

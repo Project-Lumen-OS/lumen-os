@@ -264,6 +264,11 @@ public abstract class Mt9681Evening {
         return got.get(0);
     }
 
+    /** The dynamic black of this model on its firmware has a level, on its page or in the row of steps. */
+    public final boolean hasBlackLevel() {
+        return menu.implemented().contains(FeatureId.PICTURE_DB_LEVEL) || menu.implemented().contains(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL);
+    }
+
     /** What is due now on any thread of the app is done. */
     public static void settle() {
         for (int i = 0; i < 4; i++) {

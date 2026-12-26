@@ -82,14 +82,19 @@ public class PictureGmpf extends Gmpf implements PicturePageHal, PictureHal, Pro
         return call(GmpfCall.SET_DYNAMIC_BLACK_TYPE, p -> p.writeInt(on ? 1 : 0), Parcel::readBoolean);
     }
 
+    private static boolean blackSteps() { return ModelMenu.of(Unit.model()).blackSteps(); }
+
+    /** The row that brings the level: the one under the switch, or that of the page. */
+    private static FeatureId blackLevelRow() { return blackSteps() ? FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL : FeatureId.PICTURE_DB_LEVEL; }
+
     @Override public int dynamicBlackLevel() throws RemoteException {
-        extraGuard(FeatureId.PICTURE_DB_LEVEL, "dynamicBlackLevel");
+        extraGuard(blackLevelRow(), "dynamicBlackLevel");
         return call(GmpfCall.GET_DYNAMIC_BLACK_LEVEL, null, Parcel::readInt);
     }
 
     @Override public boolean dynamicBlackLevelSet(int level) throws RemoteException {
-        extraGuard(FeatureId.PICTURE_DB_LEVEL, "dynamicBlackLevelSet");
-        if (level != PicturePageHal.DYNAMIC_BLACK_LOW && level != PicturePageHal.DYNAMIC_BLACK_HIGH) throw new IllegalArgumentException("level " + level);
+        extraGuard(blackLevelRow(), "dynamicBlackLevelSet");
+        if (level != DYNAMIC_BLACK_LOW && level != DYNAMIC_BLACK_HIGH && !(level == DYNAMIC_BLACK_MEDIUM && blackSteps())) throw new IllegalArgumentException("level " + level);
         return call(GmpfCall.SET_DYNAMIC_BLACK_LEVEL, p -> p.writeInt(level), Parcel::readBoolean);
     }
 

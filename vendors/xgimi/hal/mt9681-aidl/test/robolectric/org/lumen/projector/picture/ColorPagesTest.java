@@ -96,7 +96,7 @@ public final class ColorPagesTest extends Mt9681Evening {
         for (Object[] u : units) {
             for (int hdr : new int[] {SDR, HDR10}) {
                 on((String) u[0], (Stock) u[1]);
-                boolean level = menu.implemented().contains(FeatureId.PICTURE_DB_LEVEL);
+                boolean level = hasBlackLevel();
                 content(hdr);
                 screen(20, 80);
                 Consumer<String> keeps = FakeVendor.effect;

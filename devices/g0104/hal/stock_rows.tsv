@@ -4,15 +4,16 @@
 # here, or a file of its own, once its own stock was read.
 # Product_oscar, V1.3.1.
 # rows, absent: the projection page and the eye protection of the MIRA line (vendors/xgimi/lines/mira/hal/stock_rows.tsv)
-G0104	rows	keystone.on_move
+G0104	rows	keystone.on_move picture.dynamic_black_level
 G0104	absent	zoom keystone.realtime keystone.obstacle keystone.curtain keystone.rotation keystone.angle_h keystone.angle_v focus.smart eye
 G0104	traits	dolby_modes
 # picture_gamut_athenaultra
 G0104	picture.gamut	native bt2020 adobe p3 bt709
 # image_3d_info_state: no frame packing
 G0104	picture.3d	off sbs tb sbs_2d tb_2d
-# The light: no Boost. Its dynamic black is a list of four steps (image_mode_set_dynamic_state), not the switch of the family: not offered, open.
-G0104	light	lamp picture.iris
+# The light: no Boost. Its dynamic black is one row of four steps (image_mode_set_dynamic_state: off 0, low, medium, high 3) and not the switch of the
+# family: Lumen shows the switch and the three levels under it (picture.dynamic_black_level in rows). image_mode_vibrant_correct is the tuning.
+G0104	light	lamp picture.iris picture.dynamic_black picture.black_tuning
 # picture_iris_ring_adjustment. Its picture database has not been read: no iris_f2_modes, no lumens_mode.
 G0104	picture.iris	f2 f3 f4 f5_5 f7 dynamic
 # The stock of these models sends the calls behind these rows, so Lumen may too (ModelMenu.MOVES).

@@ -15,11 +15,14 @@ import java.util.List;
  * menu rows, none for calls behind another page. Plain Java, host-tested.
  */
 public enum GmpfFirmware {
+    /** The page of the dynamic black. */
+    DYNAMIC_BLACK_PAGE("picture.db_page picture.db_page.switch picture.db_page.level", GmpfHash.X50_V1338, GmpfHash.TITAN_V1344),
     /**
-     * The dynamic black page's level, low or high (DisplayManager 173 / 175, map 1 / 3). On v1.2.64 the vendor
-     * dynamicBlack.ini forces the low level (force_level = 1) and the stock tree has no level row.
+     * The level of the dynamic black (DisplayManager 173 / 175): low or high on that page (map 1 / 3), low, medium or high on the AURA 3 Max,
+     * whose tree has one row of four steps (image_mode_set_dynamic_state, off is 0). On v1.2.64 the vendor dynamicBlack.ini forces the
+     * low level (force_level = 1) and the stock tree has no level row.
      */
-    DYNAMIC_BLACK_LEVEL("picture.db_page picture.db_page.switch picture.db_page.level", GmpfHash.X50_V1338, GmpfHash.TITAN_V1344),
+    DYNAMIC_BLACK_LEVEL("", GmpfHash.X50_V1338, GmpfHash.TITAN_V1344, GmpfHash.MIRA),
     /** The subtitle masks at the top and the bottom of the screen and their reset (DisplayManager 233 / 234 / 235). */
     SUBTITLE_MASK("picture.db_page.subtitle_top picture.db_page.subtitle_bottom picture.db_page.reset", GmpfHash.X50_V1338, GmpfHash.TITAN_V1344),
     /**

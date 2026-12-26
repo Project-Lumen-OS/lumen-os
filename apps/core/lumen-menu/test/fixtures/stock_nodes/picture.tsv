@@ -52,7 +52,7 @@ image_mode_4_color_temp_athena35	row	picture.color_temp
 image_mode_4_color_temp_athena3	row	picture.color_temp
 image_mode_4_color_temp_bollywood	row	picture.color_temp
 image_mode_4_color_temp_oscar	row	picture.color_temp
-image_mode_set_dynamic_state	elsewhere	no Lumen row: the AURA 3 four step dynamic black (open)
+image_mode_set_dynamic_state	row	picture.dynamic_black picture.dynamic_black_level
 image_mode_prof_setting_whiteBalance	row	picture.wb
 picture_gamut_diana	row	picture.gamut
 picture_gamut_athenaultra	row	picture.gamut

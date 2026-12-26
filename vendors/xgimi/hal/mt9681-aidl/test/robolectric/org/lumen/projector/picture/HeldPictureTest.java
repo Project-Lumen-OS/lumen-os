@@ -54,7 +54,7 @@ public final class HeldPictureTest extends Mt9681Evening {
         if (has(FeatureId.PICTURE_LOCAL_CONTRAST)) all.put("getUcdLevel", new int[] {2, 0});
         if (has(FeatureId.PICTURE_DYNAMIC_CONTRAST)) all.put("getTvDynamicContrastEnable", new int[] {1, 0});
         if (has(FeatureId.PICTURE_DYNAMIC_BLACK) || has(FeatureId.PICTURE_DB_SWITCH)) all.put("getDynamicBlackType", new int[] {1, 0});
-        if (has(FeatureId.PICTURE_DB_LEVEL)) all.put("getDynamicBlackLevel", new int[] {3, 0});
+        if (hasBlackLevel()) all.put("getDynamicBlackLevel", new int[] {3, 0});
         return all;
     }
 

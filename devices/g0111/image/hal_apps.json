@@ -101,7 +101,7 @@
       ["GmTvManager", 34, "getPictureMode"],
       ["DisplayManager", 172, "setDynamicBlackType"],
       ["DisplayManager", 174, "getDynamicBlackType"],
-      ["DisplayManager", 173, "setDynamicBlackLevel", "1|3"],
+      ["DisplayManager", 173, "setDynamicBlackLevel", "1..3"],
       ["DisplayManager", 175, "getDynamicBlackLevel", "-"],
       ["DisplayManager", 233, "setDynamicBlackSubtitleRegion", "0|1,2,1,12,0..1920,0..1080,1,12,0..1920,0..1080"],
       ["DisplayManager", 234, "getDynamicBlackSubtitleRegion", "0|1,2"],

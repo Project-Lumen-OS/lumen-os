@@ -299,6 +299,12 @@ public final class ModelMenu {
 
     public boolean aiContrastInHdr() { return traits.contains("ai_contrast_in_hdr"); }
 
+    /**
+     * The stock has one row of four steps for the dynamic black (off, low, medium, high) and no page: its Off is level 0, and a level
+     * turns it on.
+     */
+    public boolean blackSteps() { return has(FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL); }
+
     /** Is {@code f} one of this model's rows (Gmpf refuses their calls everywhere else)? */
     public boolean has(FeatureId f) { return extras.contains(f); }
 

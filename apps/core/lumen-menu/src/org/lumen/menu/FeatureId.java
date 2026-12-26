@@ -182,7 +182,7 @@ public enum FeatureId {
      * other motion levels stay off (org.lumen.aipq.GameOriginalFrame); where the model's motion row has the Original frame
      */
     GAME_NATIVE_FPS("game.native_fps", FeatureKind.TOGGLE),
-    /** the game mode starts by itself when a console is found on the HDMI input (core game/GameHold); on as it comes */
+    /** the game mode starts by itself when a console is found on the HDMI input (GameHold); off as it comes where the stock has an Auto of its own */
     GAME_AUTO_CONSOLE("game.auto_console", FeatureKind.TOGGLE, Trait.MODULE),
     /** the found console is offered 120 Hz: the game speed goes from Standard to Standard + HFR with the game mode */
     GAME_HFR_CONSOLES("game.hfr_consoles", FeatureKind.TOGGLE, Trait.MODULE),
@@ -518,6 +518,11 @@ public enum FeatureId {
      * power-on melody and power on with mains, in the stock order; a page of the menu's own rows on every model
      */
     SETTINGS_POWER_ON_OFF("settings.power_on_off", FeatureKind.PAGE, Trait.OWN),
+    /**
+     * how strong the dynamic black is where the stock has it in one row of steps (image_mode_set_dynamic_state: off, low, medium, high), shown
+     * only while {@link #PICTURE_DYNAMIC_BLACK}, its Off, is on; options in the profile
+     */
+    PICTURE_DYNAMIC_BLACK_LEVEL("picture.dynamic_black_level", FeatureKind.CHOICE),
     /**
      * dynamic black level tuning (stock image_mode_vibrant_correct, right under the dynamic black switch and shown only
      * while it is on): a two-way slider, min and max in the profile (stock -40..40, 0 in the middle)
