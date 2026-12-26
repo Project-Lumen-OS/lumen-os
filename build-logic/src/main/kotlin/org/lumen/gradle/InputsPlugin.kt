@@ -11,6 +11,7 @@ import org.lumen.gradle.base.BaseSourcesTask
 import org.lumen.gradle.base.BaseTask
 import org.lumen.gradle.base.BuildBaseTask
 import org.lumen.gradle.base.FrameworkHeadersTask
+import org.lumen.gradle.base.OtaToolsTask
 import org.lumen.gradle.inputs.AndroidSdk
 import org.lumen.gradle.inputs.DoctorTask
 import org.lumen.gradle.inputs.FetchInputsTask
@@ -29,6 +30,7 @@ import org.lumen.gradle.inputs.StoreTask
  *   ./gradlew sdk -PacceptAndroidSdkLicence=... [-PwithNdk=true]   the parts of the Android SDK, from Google
  *   ./gradlew modelFiles                             what an image takes of its model.toml: its capabilities and otacerts.zip
  *   ./gradlew basePlan | baseSources | buildBase -Pbase=arm64   a base of your own from the Android sources
+ *   ./gradlew otaTools -PbaseOut=DIR                 the programs for update packages out of such a build, and their row in inputs.lock
  */
 class InputsPlugin : Plugin<Project> {
     override fun apply(p: Project) {
@@ -91,6 +93,12 @@ class InputsPlugin : Plugin<Project> {
             this.root.set(root)
             build.set(directory("baseOut"))
             this.out.set(File(out, "framework-headers"))
+        }
+        p.tasks.register("otaTools", OtaToolsTask::class.java) {
+            group = BASE_GROUP
+            description = "pack the programs that make and read an update package out of the finished Android build in -PbaseOut, and print their row for inputs.lock"
+            build.set(directory("baseOut"))
+            this.out.set(File(out, "ota-tools"))
         }
     }
 

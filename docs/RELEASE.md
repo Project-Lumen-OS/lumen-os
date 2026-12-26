@@ -52,7 +52,7 @@ Moving a build from beta to stable is a decision about this model and this build
 GH_TOKEN=... ./gradlew releaseStable -Pmodel=g0111 -PimageVersion=1.0.12-beta3 -Pwork=<dir> -Phandover=<dir> -Preally=<tag>
 ```
 
-The first stable of a model with a table `[ota]` needs one more thing: `devices/<model>/install/OTA_RESULTS.tsv` with a row that somebody took a real update over the air on this projector, test `T7`. The head of [ota_conf.py](../release/ota/ota_conf.py) has the form. Without it the stable channel is closed.
+The first stable of a model with a table `[ota]` needs one more thing: `devices/<model>/install/OTA_RESULTS.tsv` with a row that somebody took a real update over the air on this projector, test `T7`. A row has five cells with a tab between them: the test, `pass` or `fail`, the day as `2026-11-03`, the build and a note. Without it the stable channel is closed.
 
 It takes only what the beta channel of the model offers now, and nothing below the stable that is out. The release becomes a normal one, the stable channel gets the file of the beta channel with another word in `channel`, and `liveCatalogue` follows. A version without a mark, `1.0.12`, goes out through `releaseRun` like a beta, and `releasePublish` makes it the stable at the end.
 
@@ -64,11 +64,11 @@ An update package is made and proven by two programs of Android, `delta_generato
 ./gradlew fetchInputs -Pinputs=ota-tools -PlumenInputs=<directory with the file>
 ```
 
-`release/ota` and `tools/release` take the two programs from there, unless `DELTA_GENERATOR`, `OTA_EXTRACTOR` or `PATH` name others. Without them no package is finished and none is accepted. They come out of the sources of the `arm64` base ([BASE.md](BASE.md)), and the last line that the second command prints is the row for `inputs.lock`:
+The steps of a release take the two programs from there, unless the variables `DELTA_GENERATOR` and `OTA_EXTRACTOR` name others. Without them no package is finished and none is accepted. They come out of the sources of the `arm64` base ([BASE.md](BASE.md)), and the second command packs them and prints the row for `inputs.lock`:
 
 ```sh
 ./gradlew buildBase -Pbase=arm64 -PbaseTargets=delta_generator,ota_extractor -PbaseSources=/big/android -PbaseOut=/big/ota-tools
-bash release/ota/pack_ota_tools.sh /big/ota-tools/host/linux-x86 <directory>
+./gradlew otaTools -PbaseOut=/big/ota-tools
 ```
 
 ## Checking build, beta, stable
