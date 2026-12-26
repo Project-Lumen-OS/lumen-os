@@ -13,7 +13,7 @@ import org.gradle.api.tasks.UntrackedTask
 
 /**
  * What of this tree the modules of the Store go by. [taken] are the shared modules that their recipes name (`module` and `take` in an app.layers). Two questions, because a menu or the description of a model
- * can move a row of a module without a line of code that the module is built from.
+ * can move a row of a module without a line of code that the module is built from. The rules stand here and nowhere else: the nightly run of lumen-modules asks `storeModules` too.
  */
 internal class StoreNeeds(private val taken: Set<String>) {
     /** A module is built from it, or its tests open it: asked with `assemble check`. */
@@ -59,10 +59,13 @@ abstract class StoreModules : DefaultTask() {
     @get:Input @get:Optional abstract val checkout: Property<String>
     /** A branch of lumen-modules that follows this change. Without such a branch it is main. */
     @get:Input @get:Optional abstract val branch: Property<String>
+    /** The tasks that were asked, one in each line, for a workflow: empty when nothing that the modules go by is another one. */
+    @get:Internal abstract val answer: Property<File>
 
     @TaskAction
     fun check() {
         val there = place.get().apply { mkdirs() }
+        answer.get().delete()       // no answer of an earlier run stays when this one ends early
         val own = checkout.orNull?.ifBlank { null }?.let { root.get().resolve(it).canonicalFile }
         val from = own?.path ?: URL
         val asked = branch.orNull?.ifBlank { null }
@@ -87,6 +90,7 @@ abstract class StoreModules : DefaultTask() {
             !known || run(here, listOf("git", "diff", "--name-only", "--no-renames", "-z", pinned), quiet = true) { changed += it.split('\u0000').filter(String::isNotEmpty) } != 0 -> listOf("assemble", "check", "checkLumenOs")
             else -> StoreNeeds.of(there).tasks(changed)
         }
+        answer.get().writeText(tasks.joinToString("") { "$it\n" })
         if (tasks.isEmpty()) {
             logger.lifecycle("What the modules go by is as in the Lumen OS that lumen-modules is built with.")
             return

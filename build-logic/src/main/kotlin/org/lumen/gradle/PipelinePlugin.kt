@@ -68,6 +68,7 @@ class PipelinePlugin : Plugin<Project> {
                 "-PlumenModules=<checkout> takes a checkout of this computer, -PmodulesBranch=<branch> a branch, if there is one. It needs an Android SDK."
             root.set(p.rootDir)
             place.set(File(out, "lumen-modules"))
+            answer.set(File(out, "store-modules.txt"))
             checkout.set(p.providers.gradleProperty("lumenModules"))
             branch.set(p.providers.gradleProperty("modulesBranch"))
         }

@@ -22,7 +22,7 @@ class StoreNeedsTest {
     @Test
     fun `a menu, a model and the Store only move rows`() {
         for (path in listOf("devices/g0111/model.toml", "devices/g0082/hal/menu.json", "vendors/xgimi/lines/z9x/menu.json", "apps/store/src/org/lumen/store/Catalog.java", "tools/models/src/main/kotlin/org/lumen/models/Toml.kt",
-            "image-plan/src/main/kotlin/org/lumen/imageplan/appsource/AppReport.kt")) assertEquals("checkLumenOs", asked(path))
+            "image-plan/src/main/kotlin/org/lumen/imageplan/appsource/AppReport.kt", "build-logic/src/main/kotlin/org/lumen/gradle/AppReports.kt")) assertEquals("checkLumenOs", asked(path))
     }
 
     @Test
