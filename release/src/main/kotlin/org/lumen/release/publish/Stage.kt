@@ -3,6 +3,8 @@ package org.lumen.release.publish
 
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Duration
+import java.time.Instant
 import org.lumen.release.Refused
 import org.lumen.release.Wave
 import org.lumen.release.need
@@ -50,6 +52,16 @@ class Stages(private val wave: Wave, private val place: Path, private val commit
                 else -> "stopped at ${stand.step?.word}, the reason is in the log"
             }
         }, left.isEmpty(), left.isNotEmpty() && left.all { it is Unsigned }, left.filterIsInstance<Unsigned>().flatMap { it.questions.entries }.associate { it.key to it.value })
+    }
+
+    companion object {
+        private val KEEP: Duration = Duration.ofDays(30)
+        private val WORD = Regex("[0-9]{1,19}\\.[0-9a-f]{40}")
+
+        /** Takes the work of releases away that nobody has started a stage of for [KEEP]: images that were never let go, and what is left of those that are out. Only folders with the word of images go. */
+        fun tidy(releases: Path, now: Instant = Instant.now()): List<String> = Files.list(releases).use { it.toList() }
+            .filter { WORD.matches("${it.fileName}") && Files.getLastModifiedTime(it.resolve("models.tsv").takeIf(Files::exists) ?: it).toInstant() < now - KEEP }
+            .map { old -> check(old.toFile().deleteRecursively()) { "$old cannot be taken away" }; "${old.fileName}" }
     }
 
     /** The models of these images with their versions. Each has to be the one that the table gives out next: one table decides, not two. */

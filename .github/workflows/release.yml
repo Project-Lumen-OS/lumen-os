@@ -114,7 +114,7 @@ jobs:
     name: build ${{ inputs.images || needs.ask.outputs.revision }}
     environment: lumen-build
     runs-on: ubuntu-26.04
-    timeout-minutes: 355
+    timeout-minutes: 350
     outputs:
       word: ${{ steps.made.outputs.word }}
       models: ${{ steps.made.outputs.models }}
@@ -229,7 +229,7 @@ jobs:
     name: publish ${{ needs.build.outputs.word }}
     environment: lumen-release
     runs-on: ubuntu-26.04
-    timeout-minutes: 355
+    timeout-minutes: 350
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
