@@ -35,14 +35,14 @@ Then find its nearest family in `vendors/<maker>/lines`: the same chip, the same
 | file | what |
 |---|---|
 | `devices/<code>/model.toml` | `extends`, the four `[facts]`, and only what differs from the family |
-| `devices/<code>/menu.json` | `include` of the family, `device`, `model`, the rows that it has more or less |
+| `devices/<code>/menu.json` | `include` of the family, `device`, `model`, the rows that it has more or less, and in `sections` the `stock` of the pages keystone and picture: the tree of its own settings, as in `devices/g0125/menu.json` |
 | `devices/<code>/image/<code>_model_prop.txt` | the properties that the original firmware sets for this model only |
 | `devices/<code>/certs/ota.x509.pem` and `ota_next.x509.pem` | the public certificates of its updates, the one in use and the spare one. No other model may have the same. Whoever publishes makes the keys with `tools/devices/gen_device_keys.sh`. For a first image two without a key will do, see below |
-| `devices/<code>/certs/platform.x509.pem` | the public certificate of its packages, only if `[image]` of its family says `{platform_cert}` |
+| `devices/<code>/certs/platform.x509.pem` | the public certificate of its packages. Every recipe wants one but `z9x` |
 | `devices/<code>/stock.tsv` | the facts, each with the file of the firmware that it was read from |
 | what its recipe names beside that | [the table below](#what-a-recipe-needs) |
 
-A sister of the RS 20 Plus is whole with this:
+The `model.toml` of a sister of the RS 20 Plus, and certificates for a first image:
 
 ```toml
 extends = 'vendors/xgimi/firmware/rs20-1.6.52'
@@ -68,7 +68,7 @@ install = [
 ```
 
 ```sh
-for name in ota ota_next; do
+for name in platform ota ota_next; do
   openssl req -x509 -newkey rsa:4096 -sha256 -nodes -days 10000 -subj "/CN=G0990 $name test" \
       -keyout /dev/null -out "devices/g0990/certs/$name.x509.pem"
 done
@@ -77,7 +77,7 @@ done
 ## 3. Make the tables and look at them
 
 ```sh
-git add -f devices/g0990                                                 # the guards see only files that Git knows. -f because .gitignore keeps every .pem out
+git add devices/g0990                                                    # the guards see only files that Git knows
 ./gradlew :image-plan:modelTables -PmodelTablesWrite=true
 ./gradlew :image-plan:reviewedReport
 cp image-plan/build/reviewed/Reviewed.kt image-plan/src/main/kotlin/org/lumen/imageplan/Reviewed.kt
@@ -98,7 +98,10 @@ These tables are still written by hand, because they are evidence or a decision 
 |---|---|
 | `vendors/<maker>/remotes/remotes.tsv` | the code in the row of each remote that comes with the projector or works with it |
 | `devices/_menu/stock_*.tsv`, `devices/_image/cec_stock.tsv` | facts of the original menu and of its HDMI-CEC settings |
-| `hal/stock_rows.tsv` and `hal/picture_modes.tsv` of the line, on the MT9681 | the light and the picture modes. Add the code only after you have read its own firmware: without a row it has no light level, no iris and no dynamic black, and without its row `proven` no motor, no corner and no placement moves |
+| `projection_screen.json` and `picture_image.json` in `apps/core/lumen-menu/test/stock` | the nodes of its tree of the original settings, if the tree that its `sections` name is not there yet |
+| `vendors/<maker>/remotes/focus_guide.tsv` | the remote that it comes with, if its menu has the row `focus.guide` |
+| `hal/stock_rows.tsv` and `hal/picture_modes.tsv` of the line, on the MT9681 | the light and the picture modes. Add the code only after you have read its own firmware: without a row it has no light level, no iris and no dynamic black, and without its row `proven` no motor, no corner and no placement moves. What the table does not have is `off` in its menu |
+| `SET_CUSTOMIZED_3D_LUT` in `GmpfCall.java` of the MT9681 and its line in `devices/g0111/research/allowed_lumenprojector.tsv` | the path of the model's own colours, `/mnt/vendor/xgimiconfig/<CODE>/HDR/3dlut0.cube`, as the numbers that go to the vendor: its length, then two characters in each number, the first in the low half. Without it the row `picture.style_filter` cannot be taken back |
 | `image-plan/policy/device_files.tsv` | a row, if the model has a list of codec files of its own |
 | `image-plan/published/codes.tsv` | a row with the name of the line, only if a package of this line has another package name than that of the others |
 | `apps/store/core_permissions.tsv` | the model in the row `family` of the recipe that its Projector has |
@@ -137,9 +140,11 @@ A word that neither the model nor a family of it says is never guessed. These ar
 | `projector` in `[image]` | every task that reads the packages | `registry.toml names no projector for <code>` |
 | the interface in `families` of `vendor.conf` | `modelTables` | `[device] hal_family is one of the families in vendors/<maker>/vendor.conf, not x` |
 | a file that the recipe names, such as `<code>_model_prop.txt` | `matrixCheck` | `INPUT_UNKNOWN <code>`, the table, its line and the path |
-| `certs/platform.x509.pem` | `modelTables` | `[image] word.PCERT has {platform_cert}, and <code> has no such word` |
+| `certs/platform.x509.pem` | `matrixCheck`, `modelTables` | `FILE signing.tsv line N: devices/<code>/certs/platform.x509.pem`, `[image] word.PCERT has {platform_cert}, and <code> has no such word` |
 | `certs/ota.x509.pem` or `certs/ota_next.x509.pem` of a model with updates | `modelFiles`, a part of `image` | `no certificate devices/<code>/certs/ota_next.x509.pem` |
 | `menu.json`, or another table that the recipe of the projector app takes with `{device}/` | `assembleApps` | the recipe with its line, `no menu.json in devices/<code>` and the folders of the families where it was looked for too |
+| `stock` beside an order in `sections` | `assembleApps` | `sections.keystone has an order of its own, and no "stock" that says where it was read` |
+| a row in `stock_rows.tsv` for a row of the menu | `./gradlew :mt9681-aidl:check` | `the menu has <row>, which is not proven in its stock_rows.tsv` |
 | the answer to a row of the menu that another model has, `features` or `off` | `modelRules` | `nothing is said about the row <row> on <code>` |
 | the recipe of an app in `apps` | `assembleApps` | `LumenX of devices/<code> has no recipe` |
 | the row in `device_files.tsv` | `imagePolicyTest` | `device_files.tsv has no devices/<code>/image/<code>_blobs_allow.txt, which the image of <code> has` |
