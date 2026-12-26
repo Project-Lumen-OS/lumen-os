@@ -1,5 +1,7 @@
 # What looks like a private word in this repository and is none (ci/src/org/lumen/ci/PrivateWords.kt reads it, part of ciContracts).
 # file from the root of the repository	kind	the text	why it may stand there
+apps/airplay/test/native/playlist_test.c	an address of a host	://x	a made-up address in an earlier commit of this file
+apps/airplay/test/native/server_test.c	an address of a host	://x	a made-up address in an earlier commit of this file
 apps/core/lumen-control/test/java/org/lumen/control/utils/LanAddressTest.java	a private address	100.64.0.1	a made-up address of the test
 apps/core/lumen-control/test/java/org/lumen/control/utils/LanAddressTest.java	a private address	169.254.1.1	a made-up address of the test
 apps/core/lumen-menu/src/org/lumen/projector/panel/TextFields.java	a secret	PASSWORD = "hotspot_password"	the name of a field and no value
