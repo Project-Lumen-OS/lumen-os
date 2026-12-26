@@ -73,6 +73,11 @@ public final class EdidBridge {
         return r != null && r.endsWith(" " + WAS);
     }
 
+    /** Every bind away; false when the bridge did not do it, so that a copy may still lie over a vendor file. */
+    public static synchronized boolean release() {
+        return !present() || ask("unbind") != null;
+    }
+
     /** The image has the bridge (its init file). */
     public static boolean present() {
         return file(RC).isFile();

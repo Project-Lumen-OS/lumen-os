@@ -25,7 +25,7 @@ class HdmiAudioCapTest {
         final List<String> trace = Collections.synchronizedList(new ArrayList<>());
         final Map<String, byte[]> stock = new LinkedHashMap<>();
         volatile Map<String, byte[]> bound;
-        volatile boolean earc = true, bindOk = true, reloadOk = true, bindThrows, stockGone;
+        volatile boolean earc = true, bindOk = true, reloadOk = true, unbindOk = true, bindThrows, stockGone;
         volatile int shown;
         /** set: bind (unbind) counts {@code *Inside} down and waits for {@code *Release} (a bridge that takes long) */
         volatile CountDownLatch bindInside, bindRelease, unbindInside, unbindRelease;
@@ -56,6 +56,7 @@ class HdmiAudioCapTest {
         @Override public boolean unbind() throws Exception {
             trace.add("unbind");
             slow(unbindInside, unbindRelease);
+            if (!unbindOk) return false;
             bound = null;
             return true;
         }
@@ -159,6 +160,42 @@ class HdmiAudioCapTest {
         assertThat(u.trace).containsExactly("reload 3 stock EDID");
         assertThat(cap.held()).isEmpty();
         assertThat(cap.last()).isEqualTo("back: back");
+    }
+
+    /** The bridge does not answer while the module goes: the copies lie there still, so no input reads its EDID, and it is asked again when an input comes on the screen. */
+    @Test void copiesThatTheBridgeDidNotTakeAwayAreAskedForAgain() {
+        u.shown = 2;
+        pcm(MOD, 6);
+        u.trace.clear();
+        u.unbindOk = false;
+        core.clientGone(MOD);
+        assertThat(call(MOD, "info")).containsAtLeast("held", false, "channels", 2);
+        cap.onPort(3);
+        assertThat(u.trace).containsExactly("unbind", "unbind").inOrder();
+        u.unbindOk = true;
+        u.shown = 3;
+        cap.onPort(3);                                                        // it has never read the copy
+        cap.onPort(2);
+        cap.onPort(2);
+        assertThat(u.trace).containsExactly("unbind", "unbind", "unbind", "reload 2 stock EDID").inOrder();
+        assertThat(u.bound).isNull();
+    }
+
+    /** eARC goes at the same moment, and another module takes the inputs: its copies lie in the place of the old ones, and nothing is owed any more. */
+    @Test void newCopiesTakeThePlaceOfThoseThatWereLeft() {
+        pcm(MOD, 6);
+        u.unbindOk = false;
+        core.clientGone(MOD);
+        u.trace.clear();
+        assertThat(pcm(OTHER, 8).get("held")).isEqualTo(true);
+        cap.onPort(1);
+        assertThat(u.trace).containsExactly("stock", "bind 6 8ch", "reload 1 multichannel PCM EDID").inOrder();
+        u.trace.clear();
+        cap.onEarc(false);
+        u.unbindOk = true;
+        u.shown = 1;
+        cap.onEarc(false);
+        assertThat(u.trace).containsExactly("unbind", "unbind", "reload 1 stock EDID").inOrder();
     }
 
     @Test void withoutEarcNothingIsBoundAndLosingEarcTakesTheCopiesBack() {

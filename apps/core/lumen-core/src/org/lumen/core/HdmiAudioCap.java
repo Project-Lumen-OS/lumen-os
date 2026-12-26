@@ -68,7 +68,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         /** Binds these copies over the vendor files (replaces an earlier bind). */
         boolean bind(Map<String, byte[]> files) throws Exception;
 
-        /** Takes every bind away: the vendor files are stock again. */
+        /** Takes every bind away: true when the vendor files are stock again, else it is asked again ({@link HdmiAudioCap#onPort}). */
         boolean unbind() throws Exception;
 
         /** The HDMI input on screen (1..4), 0 when none (a cheap read). */
@@ -116,6 +116,8 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     /** per input what it read last as far as Core knows; absent = its stock files */
     private final Map<Integer, String> loaded = new TreeMap<>();
     private String last = "";
+    /** An unbind that did not go through: copies that belong to nobody lie over the vendor files. Under {@link #io}. */
+    private boolean stuck;
 
     /** A capability whose gone holders are released on the reporting thread (the host tests). */
     public HdmiAudioCap(Unit unit) {
@@ -170,6 +172,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     public void onPort(int port) {
         if (port <= 0) return;
         synchronized (io) {
+            if (stuck) unbindQuietly();
             reloadIfDue(port);
         }
     }
@@ -177,6 +180,9 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
     /** The eARC link changed: without it the PCM layer goes at once (plain ARC carries two channels). The watcher. */
     public void onEarc(boolean linked) {
         if (linked) return;
+        synchronized (io) {
+            if (stuck && unbindQuietly()) syncShown();
+        }
         synchronized (this) {
             if (holder == null && steps == 0) return;
         }
@@ -334,7 +340,13 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         }
         boolean ok;
         try {
-            ok = copies.isEmpty() ? unbindQuietly() : unit.bind(copies);
+            if (copies.isEmpty()) {
+                unbindQuietly();                                  // nobody holds anything, also when the bridge still owes the way back
+                ok = true;
+            } else {
+                ok = unit.bind(copies);
+                if (ok) stuck = false;                            // they lie in the place of the ones that were left
+            }
         } catch (Exception x) {
             ok = false;
         }
@@ -366,13 +378,14 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
         syncShown();
     }
 
+    /** True when no copy is left. Else the next input on screen asks again, the next bind replaces them, a reboot drops them. */
     private boolean unbindQuietly() {
         try {
-            unit.unbind();
-        } catch (Exception ignored) {
-            // the next bind replaces them, a reboot drops them
+            stuck = !unit.unbind();
+        } catch (Exception e) {
+            stuck = true;
         }
-        return true;
+        return !stuck;
     }
 
     /** The input on screen reads its files again when they are not what it read last. Under {@link #io}. */
@@ -382,6 +395,7 @@ public final class HdmiAudioCap implements CoreCalls.Capability {
 
     /** {@code port} reads its files again when they are not what it read last. Under {@link #io}. */
     private void reloadIfDue(int port) {
+        if (stuck) return;                                    // it would read the copy again, and count as done
         String w, why;
         synchronized (this) {
             w = want.get(port);

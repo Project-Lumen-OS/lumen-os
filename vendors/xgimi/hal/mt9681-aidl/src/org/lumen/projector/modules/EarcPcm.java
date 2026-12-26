@@ -50,10 +50,7 @@ public final class EarcPcm {
 
             @Override public boolean bind(Map<String, byte[]> files) throws Exception { return EdidBridge.bind(files); }
 
-            @Override public boolean unbind() throws Exception {
-                EdidBridge.unbind();
-                return true;
-            }
+            @Override public boolean unbind() { return EdidBridge.release(); }
 
             @Override public int shownPort() { return InputWindow.get().session(); }
 
