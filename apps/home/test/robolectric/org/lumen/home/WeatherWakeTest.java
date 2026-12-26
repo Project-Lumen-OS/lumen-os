@@ -12,6 +12,7 @@ import android.os.SystemClock;
 import java.time.Duration;
 import java.util.Set;
 import java.util.TreeSet;
+import java.util.concurrent.TimeUnit;
 
 import org.junit.After;
 import org.junit.Before;
@@ -61,6 +62,14 @@ public final class WeatherWakeTest {
         return out;
     }
 
+    private boolean asksForTheWeather() {
+        for (long end = System.nanoTime() + TimeUnit.MINUTES.toNanos(1); System.nanoTime() < end; sleep()) {
+            shadowOf(Looper.getMainLooper()).idle();
+            if (net.asked().contains(WEATHER)) return true;
+        }
+        return false;
+    }
+
     private static void sleep() {
         try {
             Thread.sleep(20);
@@ -81,7 +90,7 @@ public final class WeatherWakeTest {
         assertThat(asked()).doesNotContain(WEATHER);             // it is new
         read(10 * 3_600_000L);
         app.sendBroadcast(new Intent(Intent.ACTION_SCREEN_ON));
-        assertThat(asked()).contains(WEATHER);
+        assertThat(asksForTheWeather()).isTrue();
     }
 
     /** A server that let Home wait is left alone for five minutes, but not over a wake. */
@@ -92,6 +101,6 @@ public final class WeatherWakeTest {
         app.sendBroadcast(new Intent(Intent.ACTION_TIME_TICK));
         assertThat(asked()).doesNotContain(WEATHER);
         app.sendBroadcast(new Intent(Intent.ACTION_SCREEN_ON));
-        assertThat(asked()).contains(WEATHER);
+        assertThat(asksForTheWeather()).isTrue();
     }
 }

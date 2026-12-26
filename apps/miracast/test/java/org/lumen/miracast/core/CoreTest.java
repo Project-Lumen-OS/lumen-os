@@ -721,7 +721,7 @@ public final class CoreTest {
                 await.apply("M5 teardown reply");
                 RtspMessage td = await.apply("TEARDOWN");
                 out.write(resp(td.cseq(), 200).serialize());
-                Thread.sleep(200);
+                while (in.read() >= 0) { }                       // the sink closes, not the source
             } catch (Throwable t) {
                 srcError.set(String.valueOf(t));
             }

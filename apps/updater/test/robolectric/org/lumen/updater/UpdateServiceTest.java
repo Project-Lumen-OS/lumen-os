@@ -409,11 +409,9 @@ public final class UpdateServiceTest extends OnAProjector {
             };
             p.ask(UpdateService.ACTION_DOWNLOAD, true);
             p.until("the server is asked", () -> p.github.asked.contains(file));
-            long pressed = System.nanoTime();
+            p.nobodyIsLeftBehind();
             p.ask(UpdateService.ACTION_CANCEL, false);
-            p.until("the end of the service", p::idle);
-            long ms = (System.nanoTime() - pressed) / 1_000_000;
-            assertWithMessage(silent + ", ms").that(ms).isLessThan(JobRunner.JOIN_MS / 2);
+            p.until("the end of the service, with the server still silent", p::idle);
             speaks.countDown();
             Projector.pass(500);
             assertWithMessage(silent).that(p.store().state()).isEqualTo(UpdateState.AVAILABLE);

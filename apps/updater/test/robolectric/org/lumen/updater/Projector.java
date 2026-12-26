@@ -151,6 +151,9 @@ final class Projector implements AutoCloseable {
         deliver();
     }
 
+    /** From now on a job waits without end for the one before it, so that one that does not come back is seen. */
+    void nobodyIsLeftBehind() { ReflectionHelpers.setField(ReflectionHelpers.getField(service, "jobs"), "joinMs", Long.MAX_VALUE / 2_000_000); }
+
     /** The service has done its work and is gone. */
     boolean idle() { return service == null || shadowOf(service).isStoppedBySelf(); }
 

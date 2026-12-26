@@ -26,7 +26,6 @@ import org.lumen.home.FilesLink;
 import org.lumen.home.Launch;
 import org.lumen.home.Prefs;
 import org.lumen.home.R;
-import org.lumen.home.data.AppSource;
 import org.lumen.home.data.Card;
 import org.lumen.home.img.ArtUrl;
 import org.lumen.home.img.ImageLoader;
@@ -59,7 +58,6 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     private static final long DEBOUNCE_MS = 250;
     static final long TAP_MS = 400;
     private static final String KEYBOARD_APP = "com.google.android.inputmethod.latin";
-    private static final String YT = AppSource.PKG_YOUTUBE;
     /** Zones: the mic, the field, then the visible result rows. */
     private static final int Z_MIC = -1, Z_FIELD = 0;
     /** The field's text and the mic sit above the field box, whose own elevation (up to 10) once hid the query. */

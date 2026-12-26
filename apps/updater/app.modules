@@ -12,6 +12,7 @@ module    lumen-icons
 module    lumen-ui
 # the XGIMI set update_engine copies, checked before an install (vendors/xgimi/modules/lumen-fwcopy, one with the installer)
 module    lumen-fwcopy
+file      vendors/xgimi/app/updater/Firmware.java src/org/lumen/updater/Firmware.java
 # the QR codes of the update screen (apps/core/lumen-qr)
 module    lumen-qr
 # the parallel resumable download of the OTA zip, one with Lumen Installer (apps/core/lumen-download)
