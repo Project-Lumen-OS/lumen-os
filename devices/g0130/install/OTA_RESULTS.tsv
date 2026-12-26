@@ -1,0 +1,5 @@
+# Real updates of the XGIMI Z9X HB that somebody has watched on a projector. UpdateRules of the project release reads the file (docs/RELEASE.md): the channel for everybody
+# is closed as long as the last row of T7 says fail. Without a row the numbers of the statistics server count, so nobody has to write one after a good update.
+# One row for each time, added and never changed: test, pass or fail, day, build (ro.lumen.build_id), a note.
+T7	pass	2026-11-04	lumen-hb-1.0.8-beta4-202611041536	beta3 to beta4, slot a to b, USB stick, LumenUpdater; vold marked b, merge completed in 3.7 s
+T7	pass	2026-11-04	lumen-hb-1.0.8-beta5-202611041737	beta4 to beta5 delta, slot b to a, USB stick, LumenUpdater; marked a, merge completed (snapshotctl none)
