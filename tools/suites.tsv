@@ -81,7 +81,7 @@ release-delta	test	-	@models,@release	tools/release/test/delta_test.py
 release-finished	test	-	@models,@release,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,platform/image,tools/sign/testcerts	release/ota/test/check_finished_test.py
 release-gapps	test	-	tools/lumen/nogms_remove.txt	release/ota/test/gapps.sh
 release-image-policy	test	-	@release,devices,image-plan/layer/plans,image-plan/policy,image-plan/policy/README.md,platform/image,tools/sign/testcerts,vendors	release/ota/test/image_policy_test.py
-release-kit	test	-	@models,@release,NOTICE,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,release/ota,tools/sign/testcerts,tools/sign/third_party,vendors/xgimi/trial.sh.in	tools/release/test/kit_test.py
+release-kit	test	-	@models,@release,NOTICE,apps/sdk/testkeys,image-plan/layer/plans,image-plan/policy,keys/public,platform/image,release/ota,tools/sign/testcerts,tools/sign/third_party,vendors/xgimi/trial.sh.in	tools/release/test/kit_test.py
 release-known	test	-	@models,@release	tools/release/test/known_test.py
 release-model	test	-	@release,NOTICE,devices,image-plan/contracts/version_codes.tsv,image-plan/layer/plans,image-plan/policy,keys/public,release/ota,vendors	tools/release/test/model_test.py
 release-naming	test	-	@models,@release,README.md,README.ru.md,docs/install,tools/stats	tools/release/test/naming_test.py
