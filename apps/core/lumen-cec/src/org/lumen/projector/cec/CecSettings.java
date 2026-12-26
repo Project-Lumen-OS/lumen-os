@@ -203,9 +203,10 @@ public final class CecSettings {
         try { return prefs(c).getBoolean(K_AVR_ON, true); } catch (Throwable t) { return true; }
     }
 
-    static void setAvrOn(Context c, boolean on) {
-        try { prefs(c).edit().putBoolean(K_AVR_ON, on).apply(); } catch (Throwable t) { Log.w(TAG, "prefs: " + t); }
-        Log.i(TAG, "setting: soundbar on with the projector " + (on ? "on" : "off"));
+    static boolean setAvrOn(Context c, boolean on) {
+        boolean stored = prefs(c).edit().putBoolean(K_AVR_ON, on).commit();
+        Log.i(TAG, "setting: soundbar on with the projector " + (on ? "on" : "off") + (stored ? "" : " NOT STORED"));
+        return stored;
     }
 
     /**

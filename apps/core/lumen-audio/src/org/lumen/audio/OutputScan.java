@@ -25,7 +25,8 @@ import java.util.Set;
  * (HdmiControlManager.getConnectedDevices, as the HDMI-CEC page reads it), the Bluetooth alias (BtA2dp.name) and the USB
  * product name; Bluetooth A2DP devices the stack has connected but not made active are listed too (BtA2dp.connected). Paired Bluetooth audio devices that are not connected are the offline
  * rows (a normal A2DP connect through {@link BtA2dp#connect}). Where media plays now: the media route
- * (getDevicesForAttributes) by what the listener hears (OutputRules.HEARD), never by list order. Any thread; never throws.
+ * (getDevicesForAttributes) by what the listener hears (OutputRules.HEARD), never by list order. Off the main thread, but for {@link #outputs};
+ * never throws.
  */
 public final class OutputScan {
     private static final String TAG = "LumenOutScan";
@@ -36,12 +37,15 @@ public final class OutputScan {
     private OutputScan() {}
 
     /** Everything the output page lists. */
-    public static OutputDevice.Scan read(Context ctx) { return scan(ctx, true); }
+    public static OutputDevice.Scan read(Context ctx) { return scan(ctx, true, true); }
 
     /** Without the paired devices that are off (one Bluetooth call each): what SoundOutput needs. */
-    static OutputDevice.Scan now(Context ctx) { return scan(ctx, false); }
+    static OutputDevice.Scan now(Context ctx) { return scan(ctx, false, true); }
 
-    private static OutputDevice.Scan scan(Context ctx, boolean paired) {
+    /** The outputs of Android alone. HDMI-CEC is not asked for a soundbar: it answers late while the vendor sends, and this is for the main thread. */
+    static OutputDevice.Scan outputs(Context ctx) { return scan(ctx, false, false); }
+
+    private static OutputDevice.Scan scan(Context ctx, boolean paired, boolean cec) {
         Context app = ctx.getApplicationContext();
         List<OutputDevice> connected = new ArrayList<>();
         Set<String> btSeen = new HashSet<>();
@@ -76,7 +80,7 @@ public final class OutputScan {
         for (String addr : BtA2dp.connected()) {               // connected, not active: AudioManager does not list it
             if (btSeen.add(lower(addr))) connected.add(new OutputDevice(OutputDevice.BT, addr, BtA2dp.name(addr), false, true));
         }
-        HdmiDeviceInfo bar = audioSystem(app);
+        HdmiDeviceInfo bar = cec ? audioSystem(app) : null;
         return new OutputDevice.Scan(connected, paired ? offline(btSeen) : null, playKind, playAddr, bar != null,
                 bar == null ? null : str(bar.getDisplayName()));
     }

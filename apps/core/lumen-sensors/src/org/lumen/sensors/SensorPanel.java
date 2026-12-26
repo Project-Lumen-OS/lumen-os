@@ -51,7 +51,11 @@ public final class SensorPanel {
     private static SensorValues sValues = new SensorValues();
     private static String sDrawn;
     private static long sSystemAt;
-    private static boolean sReading;
+    /** An answer that takes longer is lost: the vendor's service has gone with the question. */
+    static final long LOST_MS = 5_000L;
+    /** The question to the reader that is open, and since when; 0 = none. */
+    private static int sQuestion;
+    private static long sAskedAt;
 
     private static final CardHold.Card CARD = new CardHold.Card() {
         @Override public PanelMode mode() { return TOGGLE.mode(); }
@@ -133,6 +137,7 @@ public final class SensorPanel {
             sValues = new SensorValues();
             sBudget.reset();
             sSystemAt = 0;
+            sAskedAt = 0;
         }
         draw(true);
         TICK.run();
@@ -155,12 +160,15 @@ public final class SensorPanel {
                     });
                 });
             }
-            List<SensorItem> due = sReading || sReader == null ? null : sBudget.due(now, true, mode == PanelMode.DETAIL);
+            boolean waits = sAskedAt != 0 && now - sAskedAt < LOST_MS;
+            List<SensorItem> due = waits || sReader == null ? null : sBudget.due(now, true, mode == PanelMode.DETAIL);
             if (due != null && !due.isEmpty()) {
-                sReading = true;
+                sAskedAt = now;
+                final int mine = ++sQuestion;
                 final List<SensorItem> asked = due;
                 sReader.read(asked, fresh -> {
-                    sReading = false;
+                    if (mine != sQuestion) return;
+                    sAskedAt = 0;
                     if (fresh != null && TOGGLE.mode().visible()) {
                         sValues.merge(fresh, asked);
                         draw(false);

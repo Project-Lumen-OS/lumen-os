@@ -98,10 +98,15 @@ public final class StockVolume {
         sH.post(() -> sync("process start", true));
     }
 
+    /** lumen-chipvol: what AudioService has not taken yet. */
+    private static void split(Context app, ChipTable t, String why) {
+        DspOwned.apply(app, t.owned(avrcpAbsolute()), why);
+        fixedVolume(app, t);
+    }
+
     /** lumen-chipvol. */
     private static void follow(Context app, ChipTable t) {
-        DspOwned.apply(app, t.owned(avrcpAbsolute()), "process start");
-        fixedVolume(app, t);
+        split(app, t, "process start");
         try {
             BroadcastReceiver r = new BroadcastReceiver() {
                 @Override public void onReceive(Context c, Intent i) {
@@ -138,6 +143,7 @@ public final class StockVolume {
     /** BOOT_COMPLETED: every level again (the HAL may have been reopened since the process started). */
     public static void onBootCompleted(Context ctx) {
         install(ctx);
+        sH.post(() -> split(sApp, table(sApp), "boot completed"));
         sH.post(() -> sync("boot completed", true));
     }
 

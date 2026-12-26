@@ -28,7 +28,7 @@ public final class InputWindowTest {
         long now;
         int order, source, reads, asked, ports = 3;
         int[] shown = {};
-        boolean connected = true, standby, deaf, unreadable;
+        boolean connected = true, standby, deaf, unreadable, refuses, silent;
 
         @Override public int sourceOf(int port) { return port >= 1 && port <= ports ? port : -1; }
 
@@ -51,8 +51,9 @@ public final class InputWindowTest {
         @Override public boolean switchTo(int to) throws Exception {
             if (deaf) throw new Exception("HAL gone");
             calls.add(now + " switch " + to);
+            if (refuses) return false;
             source = to;
-            return true;
+            return !silent;
         }
 
         @Override public void beforePort() { calls.add(now + " player starts"); }
@@ -98,6 +99,29 @@ public final class InputWindowTest {
         heard.clear();
         p.log.clear();
         assertThat(p.calls).isEmpty();                          // the apps are on the window and nothing is shown
+    }
+
+    /** The vendor says no: the port is not on the window, and it is tried once more, not for ever. */
+    @Test void aRefusedSwitchIsTriedOnceMore() {
+        p.refuses = true;
+        open(1, 1);
+        p.to(10_000);
+        assertThat(p.switches()).hasSize(2);
+        assertThat(window.port()).isEqualTo(InputWindow.NONE);
+        p.refuses = false;
+        window.onSession(1, true);
+        p.to(12_000);
+        assertThat(p.switches()).hasSize(3);
+        assertThat(window.port()).isEqualTo(1);
+    }
+
+    /** It answers no and switches all the same: its own word about the input counts. */
+    @Test void aSwitchThatReadsBackCounts() {
+        p.silent = true;
+        open(1, 1);
+        p.to(10_000);
+        assertThat(p.switches()).hasSize(1);
+        assertThat(window.port()).isEqualTo(1);
     }
 
     private void open(int port, int... shown) {

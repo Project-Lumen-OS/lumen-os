@@ -28,12 +28,14 @@ import org.robolectric.shadows.ShadowAudioSystem;
 @Config(sdk = 34, shadows = {DspOwnedTest.Volumes.class, DspOwnedTest.Policy.class})
 public final class DspOwnedTest {
     private static final List<String> OWNED = new ArrayList<>(), INDEX = new ArrayList<>();
+    private static int refused;
 
     @Implements(AudioDeviceVolumeManager.class)
     public static class Volumes {
         @Implementation
         protected void setDeviceAbsoluteVolumeBehavior(AudioDeviceAttributes d, VolumeInfo v, Executor e,
                 AudioDeviceVolumeManager.OnAudioDeviceVolumeChangedListener l, boolean adjusts) {
+            if (d.getType() == refused) throw new IllegalStateException("AudioService is busy");
             OWNED.add(d.getType() + " stream " + v.getStreamType() + (adjusts ? " adjusts" : ""));
         }
     }
@@ -59,7 +61,11 @@ public final class DspOwnedTest {
         }
         assertWithMessage("clicks too, a muted stream stays as it is").that(INDEX).containsExactlyElementsIn(want).inOrder();
         assertThat(want).hasSize(20);
-        DspOwned.apply(RuntimeEnvironment.getApplication(), new int[] {3}, "again");
+        refused = 3;
+        DspOwned.apply(RuntimeEnvironment.getApplication(), new int[] {2, 8, 3}, "again");
         assertThat(OWNED).hasSize(2);
+        refused = 0;
+        DspOwned.apply(RuntimeEnvironment.getApplication(), new int[] {2, 8, 3}, "boot completed");
+        assertWithMessage("only the one that was refused").that(OWNED).containsExactly("2 stream 3", "8 stream 3", "3 stream 3").inOrder();
     }
 }

@@ -35,7 +35,7 @@ public final class GameDevice {
     private static final Pattern PS_NUMBER = Pattern.compile("\\bps[2-9]\\b");
     /** What the framework calls a device before its own name arrives, or for good when it never sends one. */
     private static final Pattern PLACEHOLDER = Pattern.compile(
-            "(?i)(tv|audio|audiosystem|secondary_tv|(playback|recorder|tuner|audio|backup|reserved)[_ ]\\d+)");
+            "(?i)(tv|audio|audio ?system|secondary_tv|free ?use|unknown|(playback|recorder|tuner|audio|backup|reserved)[_ ]\\d+)");
 
     private GameDevice() {}
 

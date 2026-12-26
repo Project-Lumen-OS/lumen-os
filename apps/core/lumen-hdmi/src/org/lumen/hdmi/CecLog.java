@@ -2,14 +2,13 @@
 package org.lumen.hdmi;
 
 import java.util.ArrayList;
-import java.util.Collections;
 import java.util.List;
 
 /**
  * The CEC message history of {@code dumpsys hdmi_control} (HdmiCecController keeps the last 250 messages and 5 V
- * events): the one place an app can see a received CEC message on Android 14, read with DUMP (SourceFollow). Lines:
+ * events): the one place an app can see a received CEC message on Android 14, read with DUMP ({@link CecDump}). Lines:
  * {@code [R] time=2026-11-26 11:32:34 message=<InActive Source> 80:9D:10:00}, {@code [S] ... (ACK)},
- * {@code [H] time=... hotplug port=1 connected=false}. {@link #fresh} gives what came since the previous read.
+ * {@code [H] time=... hotplug port=1 connected=false}.
  */
 public final class CecLog {
     /** One history line: received 'R', sent 'S' or a 5 V change 'H'. */
@@ -23,10 +22,6 @@ public final class CecLog {
         public final boolean connected;
         /** The line's {@code time=} as the framework prints it ("2026-11-26 11:32:34", local time), "" without one. */
         public final String time;
-
-        Entry(char dir, int initiator, int destination, int opcode, int[] params, int port, boolean connected) {
-            this(dir, initiator, destination, opcode, params, port, connected, "");
-        }
 
         Entry(char dir, int initiator, int destination, int opcode, int[] params, int port, boolean connected, String time) {
             this.dir = dir;
@@ -53,13 +48,15 @@ public final class CecLog {
         }
     }
 
-    /** The history lines of the previous read, null before the first read of a viewing. */
-    private List<String> last;
+    private CecLog() {}
 
     /** Every history entry of a dump, oldest first. */
     public static List<Entry> entries(String dump) {
         List<Entry> out = new ArrayList<>();
-        for (String l : lines(dump)) out.add(parse(l));
+        for (String line : dump.split("\n")) {
+            Entry e = parse(line);
+            if (e != null) out.add(e);
+        }
         return out;
     }
 
@@ -94,34 +91,5 @@ public final class CecLog {
         int[] params = new int[Math.max(0, v.length - 2)];
         System.arraycopy(v, Math.min(2, v.length), params, 0, params.length);
         return new Entry(dir, v[0] >> 4, v[0] & 0xF, v.length > 1 ? v[1] : -1, params, -1, false, time);
-    }
-
-    /** A new viewing: the next read is the baseline again. */
-    public void reset() {
-        last = null;
-    }
-
-    /**
-     * The entries added to the history since the previous read (the first read of a viewing is the baseline: none).
-     * The history only drops its oldest lines and appends new ones, so the new lines follow the longest tail of the
-     * previous read that starts the new one. {@code dump} null (the read failed): nothing, the baseline stays.
-     */
-    public List<Entry> fresh(String dump) {
-        if (dump == null) return Collections.emptyList();
-        List<String> now = lines(dump);
-        List<String> prev = last;
-        last = now;
-        if (prev == null) return Collections.emptyList();
-        int keep = Math.min(prev.size(), now.size());           // ends at 0: nothing is the same as nothing
-        while (!prev.subList(prev.size() - keep, prev.size()).equals(now.subList(0, keep))) keep--;
-        List<Entry> out = new ArrayList<>();
-        for (String l : now.subList(keep, now.size())) out.add(parse(l));
-        return out;
-    }
-
-    private static List<String> lines(String dump) {
-        List<String> out = new ArrayList<>();
-        for (String l : dump.split("\n")) if (parse(l) != null) out.add(l.trim());
-        return out;
     }
 }

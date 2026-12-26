@@ -91,12 +91,3 @@ the key. A sleep the framework starts itself (the remote's KEYCODE_POWER on the 
 (ExitSelect: the internal source at once when the session ends while Android is not interactive). Independent of the
 standby switch, as stock. The Play 6 sleeps with the lamp-only standby unless its STR switch is on, so its watched device
 puts it to sleep the way its power key does (`SourceFollow.install(ctx, sleep)`). Tests: `SleepCecTest` (both traces, the AOSP standby model checked on the live trace).
-
-## The <Inactive Source> rule (InactiveSleep), off on every projector
-
-Not decided yet, and off: the watched device says `<Inactive Source>` and is not back (`<Active Source>`, its `<Text
-View On>` / `<Image View On>`) within 5 s, no key (a key sent to a device in the history, or a projector key),
-standby switch on: the projector sleeps. Behind `InactiveSleep.ON`, which is false: with it off nothing is read. With it on, SourceFollow reads the CEC history of dumpsys hdmi_control
-every 2.5 s while a port is shown and the switch is on (no HAL call, nothing sent); sleep 5 to 7.5 s after the
-message. Replays: `InactiveSleepTest` on both live PS5 histories.
-

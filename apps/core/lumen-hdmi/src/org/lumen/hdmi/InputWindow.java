@@ -23,7 +23,8 @@ import java.util.concurrent.atomic.AtomicInteger;
  *       the new session of the HDMI app does that.</li>
  *   <li>A standby with the light off and Android awake gets no HDMI picture and no HDMI sound behind the black screen: a
  *       switch to a port waits until it ends. A switch back to {@link #MEDIA} goes out at once.</li>
- *   <li>A call that did not reach the vendor does not count as sent, the next event tries again.</li>
+ *   <li>A call that did not reach the vendor does not count as sent, the next event tries again. One that the vendor refused, and whose
+ *       source it does not read back, is decided once more after {@value #ASK_AGAIN_MS} ms.</li>
  * </ul>
  *
  * Listeners hear the port after every decision, also while a standby holds the switch. Plain Java: threads, vendor calls and
@@ -239,28 +240,29 @@ public final class InputWindow {
             return;
         }
         session = pick(ports);
-        follow(h, v, session, why);
+        if (!follow(h, v, session, why) && asked == 0) decideIn(ASK_AGAIN_MS, why, 1);
         tell();
     }
 
-    private void follow(Host h, Vendor v, int port, String why) {
+    /** False when the vendor refused the switch. */
+    private boolean follow(Host h, Vendor v, int port, String why) {
         int target = port == NONE ? MEDIA : h.sourceOf(port);
         if (target < 0) {
             h.log("HDMI " + port + " has no vendor source (" + why + "): nothing sent", true);
-            return;
+            return true;
         }
         held = target != MEDIA && h.standby();
         if (held) {
             h.log("HDMI " + port + " shown during the standby (" + why + "): the switch waits until it ends", false);
-            return;
+            return true;
         }
         int now = source < 0 ? read(h, v::read) : source;
         if (now == target) {
             source = target;
-            return;
+            return true;
         }
         if (target != MEDIA && portOf(now) == NONE) step(h, v::beforePort);
-        send(h, v, now, target, why + (now < 0 ? "" : ", was " + now));
+        return send(h, v, now, target, why + (now < 0 ? "" : ", was " + now));
     }
 
     /** HDMI is on the window and the HDMI app shows none: the window goes back to the apps. */
@@ -277,7 +279,8 @@ public final class InputWindow {
         tell();
     }
 
-    private void send(Host h, Vendor v, int from, int to, String why) {
+    /** False when the vendor refused it. */
+    private boolean send(Host h, Vendor v, int from, int to, String why) {
         final int left = portOf(from);
         if (left != NONE) for (Listener l : listeners) step(h, () -> l.beforeLeave(left));
         step(h, () -> v.beforeSwitch(to));
@@ -286,11 +289,13 @@ public final class InputWindow {
             accepted = v.switchTo(to);
         } catch (Throwable t) {
             h.log("source " + to + " not delivered (" + why + "): " + t, true);
-            return;
+            return true;
         }
-        source = to;
-        h.log("source " + to + " -> " + accepted + " (" + why + ")", false);
+        final boolean there = accepted || read(h, v::read) == to;
+        source = there ? to : UNKNOWN;
+        h.log("source " + to + " -> " + accepted + " (" + why + ")", !there);
         step(h, () -> v.afterSwitch(to, accepted));
+        return there;
     }
 
     /** What a projector does around a switch: a failure there never stops the switch. */

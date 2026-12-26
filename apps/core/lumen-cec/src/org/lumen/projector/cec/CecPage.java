@@ -111,7 +111,7 @@ public final class CecPage {
         sendStandby = toggle(CecRow.SEND_STANDBY, R.string.lumen_cec_send_standby, w -> CecSettings.setSendStandby(app, w));
         if (sendStandby != null) page.add(new TextRow(app, s(R.string.lumen_cec_follow_info)));
         soundbar = toggle(CecRow.SOUNDBAR, R.string.lumen_cec_soundbar, w -> CecSettings.setSoundbar(app, w));
-        avrOn = toggle(CecRow.SOUNDBAR_ON, R.string.lumen_cec_avr_on, w -> { CecSettings.setAvrOn(app, w); return true; });
+        avrOn = toggle(CecRow.SOUNDBAR_ON, R.string.lumen_cec_avr_on, w -> CecSettings.setAvrOn(app, w));
         control = toggle(CecRow.REMOTE, R.string.lumen_cec_control,
                 w -> CecSettings.setTvinputPref(app, CecSettings.TV_CONTROL, w));
         internalExit = toggle(CecRow.LEAVE_NOTICE, R.string.lumen_cec_internal_exit,

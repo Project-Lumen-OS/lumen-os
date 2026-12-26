@@ -138,7 +138,7 @@ public final class CecStockDefaults {
                 case WAKE: return CecSettings.setWake(c, on);
                 case SEND_STANDBY: return CecSettings.setSendStandby(c, on);
                 case SOUNDBAR: return CecSettings.setSoundbar(c, on);
-                case SOUNDBAR_ON: CecSettings.setAvrOn(c, on); return true;
+                case SOUNDBAR_ON: return CecSettings.setAvrOn(c, on);
                 default: return CecSettings.setTvinputPref(c, tvKey(r), on);
             }
         }

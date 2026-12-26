@@ -38,9 +38,6 @@ public final class SourceFollow {
     /** Uptime of the last read of the switch: read again after {@link SourceOff#SWITCH_READ_MS}. */
     private static volatile long sFollowAt;
 
-    /** The rule behind {@link InactiveSleep#ON}: main thread. */
-    private static final InactiveSleep INACTIVE = new InactiveSleep();
-
     private SourceFollow() {}
 
     /** App start, once: the projector sleeps as Android does (SleepSource). */
@@ -67,14 +64,11 @@ public final class SourceFollow {
         if (port == sPort) return;
         sGen++;
         sPort = port;
-        INACTIVE.reset();
         sMain.removeCallbacks(TICK);
-        sMain.removeCallbacks(ITICK);
         if (port == InputWindow.NONE) return;
         RULE.reset();
         sFollow = null;
         sMain.postDelayed(TICK, SourceOff.FIRST_READ_MS);
-        if (InactiveSleep.ON) sMain.postDelayed(ITICK, InactiveSleep.READ_MS);
     }
 
     private static final Runnable TICK = SourceFollow::tick;
@@ -110,51 +104,6 @@ public final class SourceFollow {
                 Log.w(TAG, "follow sleep: " + t);
             }
         });
-    }
-
-    private static final Runnable ITICK = SourceFollow::inactiveTick;
-
-    /** Main, only with {@link InactiveSleep#ON}: one read of the CEC history on the worker, InactiveSleep decides. */
-    private static void inactiveTick() {
-        final int port = sPort, gen = sGen;
-        if (port == InputWindow.NONE) return;
-        sMain.postDelayed(ITICK, InactiveSleep.READ_MS);
-        final boolean awake = SleepSource.awake(sApp);
-        sWork.post(() -> {
-            try {
-                final boolean on = follow();
-                final String dump = on && awake ? hdmiDump() : null;
-                final int[] behind = on && awake ? sources(port) : new int[0];
-                sMain.post(() -> {
-                    if (gen != sGen || port != sPort) return;
-                    if (!INACTIVE.read(SystemClock.uptimeMillis(), dump, behind, on, awake)) return;
-                    Log.i(TAG, "HDMI " + port + ": <Inactive Source> and not back in "
-                            + InactiveSleep.WAIT_MS / 1000 + " s, no key: the projector follows it");
-                    sleep();
-                });
-            } catch (Throwable t) {
-                Log.w(TAG, "follow history: " + t);
-            }
-        });
-    }
-
-    /** Worker: the logical addresses of the sources behind {@code port} (not us, no audio system). */
-    private static int[] sources(int port) {
-        HdmiControlManager m = sApp.getSystemService(HdmiControlManager.class);
-        List<HdmiDeviceInfo> list = m == null ? null : m.getConnectedDevices();
-        if (list == null) return new int[0];
-        int[] out = new int[list.size()];
-        int n = 0;
-        for (HdmiDeviceInfo d : list) {
-            if (d == null || !d.isCecDevice() || d.getPortId() != port || d.getLogicalAddress() == 0) continue;
-            if (SourceOff.source(d.getDeviceType())) out[n++] = d.getLogicalAddress();
-        }
-        return java.util.Arrays.copyOf(out, n);
-    }
-
-    /** Worker: the text of dumpsys hdmi_control (DUMP), null when it fails or takes over 2 s (CecDump). */
-    private static String hdmiDump() {
-        return CecDump.read();
     }
 
     /** Worker: the cached CEC power status of every source behind {@code port} (not us, no audio system). */
