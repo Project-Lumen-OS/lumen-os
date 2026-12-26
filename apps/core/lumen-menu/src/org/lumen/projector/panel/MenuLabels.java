@@ -168,7 +168,7 @@ final class MenuLabels {
             case "keystone.on_move": return R.string.lumen_m_panel_move_ak;
             case "keystone.restore": return R.string.lumen_m_kst_restore;
             case "keystone.rotation": return R.string.lumen_m_rot_title;
-            case "keystone.wall_color": return R.string.lumen_wallcolor_title;
+            case "keystone.wall_color": return R.string.lumen_wall_color_adaptation;
             case "keystone.color_uniformity": return R.string.lumen_m_color_uniformity;
             case "lamp": return R.string.lumen_m_panel_lamp;
             case "picture.3d": return R.string.lumen_m_3d_title;

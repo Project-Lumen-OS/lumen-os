@@ -2,7 +2,7 @@
 <!-- lumen-wallcolor: the wall colour adaptation (README.md). Stock meanings: newsettings brightnessWallColorCalibration
      dialog, SystemUI WallColorCore toasts and OverWindowV2; Lumen wording, every locale of the projector apps. -->
 <resources>
-    <string name="lumen_wallcolor_title">Wall color adaptation</string>
+    <string name="lumen_wallcolor_title">@string/lumen_wall_color_adaptation</string>
     <string name="lumen_wallcolor_desc">Matches the picture to the color of your wall for the most accurate colors.</string>
     <string name="lumen_wallcolor_desc_ambient">For the best result the picture goes to full brightness and automatic brightness turns off.</string>
     <string name="lumen_wallcolor_start">Start</string>

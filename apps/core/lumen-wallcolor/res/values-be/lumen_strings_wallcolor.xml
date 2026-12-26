@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lumen_wallcolor_title">Адаптацыя да колеру сцяны</string>
     <string name="lumen_wallcolor_desc">Падладжвае колеры выявы пад колер вашай сцяны, каб яны былі дакладнейшымі.</string>
     <string name="lumen_wallcolor_desc_ambient">Для лепшага выніку выява стане максімальна яркай, а аўтаяркасць выключыцца.</string>
     <string name="lumen_wallcolor_start">Пачаць</string>

@@ -1,6 +1,8 @@
 # The projector app of the Z9X and of the RS 20 line, which differ in their version, their menu and the codes of their firmware.
 include   vendors/xgimi/app/LumenProjector.gmpf
 module    lumen-gamemenu
+# the wall colour adaptation of the stock: its card, pattern and result bar, with the data of the model
+module    lumen-wallcolor
 file      {device}/wallcolor.conf assets/lumen_wallcolor/model.conf
 # what the arguments of a call may be, asked by the HIDL transport as by the AIDL one
 file      vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/ArgSpec.java src/org/lumen/hal/ArgSpec.java

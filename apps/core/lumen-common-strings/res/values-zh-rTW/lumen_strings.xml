@@ -308,4 +308,5 @@
     <string name="lumen_password">密碼</string>
     <string name="lumen_save">儲存</string>
     <string name="lumen_saved">已儲存</string>
+    <string name="lumen_wall_color_adaptation">牆面顏色適配</string>
 </resources>

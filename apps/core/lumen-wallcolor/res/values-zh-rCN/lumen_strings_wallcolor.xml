@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lumen_wallcolor_title">墙面颜色适配</string>
     <string name="lumen_wallcolor_desc">智能匹配投影墙面颜色，以达到最佳色彩效果。</string>
     <string name="lumen_wallcolor_desc_ambient">为获得最佳色彩效果，画面将自动升至最高亮度，并关闭亮度自适应。</string>
     <string name="lumen_wallcolor_start">开始适配</string>

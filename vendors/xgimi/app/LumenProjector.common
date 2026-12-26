@@ -6,6 +6,8 @@ include   apps/LumenProjector/app.modules
 module    lumen-about
 module    lumen-qr
 module    lumen-download
+# the picture quality that the stock chooses by the scene, and what holds it in 3D and in games
+module    lumen-aipq
 # the input on the video window and what follows it
 module    lumen-hdmi
 # the voice assistant: the mic key, the capsule, its commands and its rows of the menu

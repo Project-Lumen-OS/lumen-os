@@ -3,6 +3,8 @@ app       LumenProjector
 include   vendors/xgimi/app/LumenProjector.common
 module    lumen-gamemenu
 module    lumen-hal
+# the wall colour adaptation of the stock: its card, pattern and result bar, with the data of the model
+module    lumen-wallcolor
 file      {device}/wallcolor.conf assets/lumen_wallcolor/model.conf
 file      {device}/signal.model.tsv assets/lumen_signal/model.tsv
 # what the stock menu of the model has of its own and its light (mt9681-aidl ModelMenu, StockLight)

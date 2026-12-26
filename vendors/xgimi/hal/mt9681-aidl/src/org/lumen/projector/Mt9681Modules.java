@@ -56,6 +56,7 @@ import org.lumen.projector.panel.Mt9681SensorReader;
 import org.lumen.projector.panel.Mt9681SignalReader;
 import org.lumen.projector.panel.ProfileSound;
 import org.lumen.projector.panel.ProjectorMenu;
+import org.lumen.projector.panel.WallColorEntry;
 import org.lumen.projector.panel.XgimiSystemPage;
 import org.lumen.projector.picture.AiScenes;
 import org.lumen.projector.picture.ColorSequences;
@@ -171,7 +172,10 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("GameMenu", () -> GameMenu.install(app, Family.gameIo(app), MenuHost.host(app))));
         s.add(ModuleStep.of("SignalPanel", () -> SignalPanel.install(app, new Mt9681SignalReader(() -> CustomPictures.ids(app)), new MenuSignalText())));
         s.add(ModuleStep.of("SensorPanel", () -> SensorPanel.install(app, new Mt9681SensorReader())));
-        s.add(ModuleStep.of("WallColor", () -> WallColor.install(app, new Mt9681WallColor())));
+        s.add(ModuleStep.of("WallColor", () -> {
+            WallColor.install(app, new Mt9681WallColor());
+            if (WallColor.available(app)) WallColorEntry.enter(WallColor::open);
+        }));
         s.add(ModuleStep.of("Assistant", () -> Assistant.install(app, new AssistantHost(false))));
         s.add(CommonSteps.menuKeys(app));
         // the stock "Turn off screen": an off light of this boot stays ours, a mark from an earlier boot relights

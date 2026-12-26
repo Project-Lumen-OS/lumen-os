@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lumen_wallcolor_title">Duvar rengine uyum</string>
     <string name="lumen_wallcolor_desc">Renklerin daha doğru olması için görüntü renklerini duvarınızın rengine uyarlar.</string>
     <string name="lumen_wallcolor_desc_ambient">En iyi sonuç için görüntü en yüksek parlaklığa çıkar ve otomatik parlaklık kapanır.</string>
     <string name="lumen_wallcolor_start">Başlat</string>

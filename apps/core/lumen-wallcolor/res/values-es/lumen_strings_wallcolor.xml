@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lumen_wallcolor_title">Adaptación al color de la pared</string>
     <string name="lumen_wallcolor_desc">Ajusta los colores de la imagen al color de tu pared para que sean más precisos.</string>
     <string name="lumen_wallcolor_desc_ambient">Para el mejor resultado, la imagen pasa al brillo máximo y el brillo automático se apaga.</string>
     <string name="lumen_wallcolor_start">Empezar</string>

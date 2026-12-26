@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lumen_wallcolor_title">Adaptation à la couleur du mur</string>
     <string name="lumen_wallcolor_desc">Adapte les couleurs de l\'image à la couleur de votre mur pour des couleurs plus justes.</string>
     <string name="lumen_wallcolor_desc_ambient">Pour un meilleur résultat, l\'image passe à la luminosité maximale et la luminosité automatique se désactive.</string>
     <string name="lumen_wallcolor_start">Démarrer</string>

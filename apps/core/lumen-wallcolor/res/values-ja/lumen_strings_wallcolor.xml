@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lumen_wallcolor_title">壁の色に合わせる</string>
     <string name="lumen_wallcolor_desc">壁の色に合わせて映像の色を調整し、より正確な色にします。</string>
     <string name="lumen_wallcolor_desc_ambient">最良の結果のため、映像は最大の明るさになり、明るさの自動調整はオフになります。</string>
     <string name="lumen_wallcolor_start">開始</string>

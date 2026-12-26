@@ -308,4 +308,5 @@
     <string name="lumen_password">Senha</string>
     <string name="lumen_save">Salvar</string>
     <string name="lumen_saved">Salvo</string>
+    <string name="lumen_wall_color_adaptation">Adaptação à cor da parede</string>
 </resources>

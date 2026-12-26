@@ -130,7 +130,7 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         val one = app("R.string.lumen_a")
         check(one.names.filter { it.startsWith("res/") } == listOf("res/values-ru/more.xml", "res/values/look.xml", "res/values/more.xml", "res/values/strings.xml")) { one.names }
         check(one.text("res/values/more.xml") == "<!-- all -->\n" + strings("lumen_a") && one.text("res/values-ru/more.xml") == strings("lumen_a") && one.text("res/values/look.xml") == "<resources>\n    <color name=\"lumen_red\">#f00</color>\n</resources>\n")
-        check(one.files.getValue("res/values/more.xml").origin == "$X/res/values/more.xml with what the app names" && one.files.getValue("res/values/strings.xml").origin == "$X/res/values/strings.xml")
+        check(one.getValue("res/values/more.xml").origin == "$X/res/values/more.xml with what the app names" && one.getValue("res/values/strings.xml").origin == "$X/res/values/strings.xml")
         // An own text that stands for one of the module, a table of the assets, and a picture that has another one in it.
         check("lumen_b" in app("", "apps/small/res/values/own.xml" to "<resources><string name=\"b\">@string/lumen_b</string></resources>").text("res/values-ru/late.xml"))
         check("lumen_b" in app("", "apps/small/assets/rows.tsv" to "row\tlumen_b\n").text("res/values/more.xml"))

@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lumen_wallcolor_title">Қабырға түсіне бейімдеу</string>
     <string name="lumen_wallcolor_desc">Түстер дәлірек болуы үшін сурет түстерін қабырғаңыздың түсіне бейімдейді.</string>
     <string name="lumen_wallcolor_desc_ambient">Ең жақсы нәтиже үшін сурет ең жарық болады, ал автожарықтық өшеді.</string>
     <string name="lumen_wallcolor_start">Бастау</string>

@@ -39,7 +39,6 @@ import org.lumen.system.SettingsPage;
 import org.lumen.system.SystemIntent;
 import org.lumen.system.SystemPages;
 import org.lumen.ui.TvFocus;
-import org.lumen.wallcolor.WallColor;
 
 import java.util.Collections;
 import java.util.EnumSet;
@@ -128,7 +127,7 @@ final class ModuleScreens implements ValueSource {
         if (f == FeatureId.BLUETOOTH_ADD) return BtPage.available(c);
         if (f == FeatureId.SIGNAL_PANEL || f == FeatureId.SIGNAL_PIN) return SignalPanel.available(c);
         if (f == FeatureId.SIGNAL_REFRESH) return SignalPanel.receiverInfo(c);
-        if (f == FeatureId.KEYSTONE_WALL_COLOR) return WallColor.available(c);
+        if (f == FeatureId.KEYSTONE_WALL_COLOR) return WallColorEntry.available();
         if (f == FeatureId.SOUND_KEY_TONE || f == FeatureId.SETTINGS_COLOUR_VISION) return true;
         if (f == FeatureId.BLUETOOTH_ABS_VOLUME) return true;          // an Android property, every model's stock row
         if (f == FeatureId.SETTINGS_SCREENSAVER_NOW || f == FeatureId.SETTINGS_SCREENSAVER_DELAY) return true;
@@ -184,7 +183,7 @@ final class ModuleScreens implements ValueSource {
         if (f == FeatureId.SIGNAL_PANEL) return SignalPanel.press(c);
         if (f == FeatureId.SENSORS_PANEL) return SensorPanel.press(c);
         if (f == FeatureId.SETTINGS_SCREENSAVER_NOW) return ScreensaverStart.now(c);
-        if (f == FeatureId.KEYSTONE_WALL_COLOR) return WallColor.open(c);
+        if (f == FeatureId.KEYSTONE_WALL_COLOR) return WallColorEntry.open(c);
         if (f == FeatureId.VOICE_KEY) return VoiceRows.openKey(c);
         if (f == FeatureId.SETTINGS_REMOTE) {                    // 120 s fast LE scan with the module's own prompt
             org.lumen.remote.RemotePairing.startPairing(c);

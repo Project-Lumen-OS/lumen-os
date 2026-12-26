@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lumen_wallcolor_title">التكيف مع لون الجدار</string>
     <string name="lumen_wallcolor_desc">يضبط ألوان الصورة على لون جدارك لتكون الألوان أدق.</string>
     <string name="lumen_wallcolor_desc_ambient">للحصول على أفضل نتيجة تصبح الصورة بأقصى سطوع ويتوقف السطوع التلقائي.</string>
     <string name="lumen_wallcolor_start">ابدأ</string>

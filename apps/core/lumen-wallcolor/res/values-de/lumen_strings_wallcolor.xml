@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lumen_wallcolor_title">Wandfarbenanpassung</string>
     <string name="lumen_wallcolor_desc">Passt die Bildfarben an die Farbe Ihrer Wand an, damit sie genauer wirken.</string>
     <string name="lumen_wallcolor_desc_ambient">Für das beste Ergebnis wird das Bild maximal hell und die automatische Helligkeit schaltet sich aus.</string>
     <string name="lumen_wallcolor_start">Starten</string>

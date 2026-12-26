@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lumen_wallcolor_title">Dopasowanie do koloru ściany</string>
     <string name="lumen_wallcolor_desc">Dopasowuje kolory obrazu do koloru Twojej ściany, aby były wierniejsze.</string>
     <string name="lumen_wallcolor_desc_ambient">Dla najlepszego wyniku obraz przejdzie na pełną jasność, a automatyczna jasność się wyłączy.</string>
     <string name="lumen_wallcolor_start">Rozpocznij</string>

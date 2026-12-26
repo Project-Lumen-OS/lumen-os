@@ -4,6 +4,7 @@ package org.lumen.projector;
 import android.content.Context;
 import android.util.Log;
 
+import org.lumen.projector.panel.WallColorEntry;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.wallcolor.WallColor;
 import org.lumen.wallcolor.WallColorStep;
@@ -21,6 +22,7 @@ public final class GmpfWallColor implements WallColorHal {
     /** App.onCreate: the module with this HAL. */
     public static void install(Context app) {
         WallColor.install(app, new GmpfWallColor());
+        if (WallColor.available(app)) WallColorEntry.enter(WallColor::open);
         Hal.addFocusEventListener(WallColor::onFocusEvent);
     }
 

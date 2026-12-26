@@ -6,6 +6,8 @@ include   vendors/xgimi/app/LumenProjector.gmpf
 module    lumen-gamemenu
 # the one raw Binder path of every AIDL family. AidlWire is its subclass here
 module    lumen-hal
+# the wall colour adaptation of the stock: its card, pattern and result bar, with the data of the model
+module    lumen-wallcolor
 file      {device}/wallcolor.conf assets/lumen_wallcolor/model.conf
 # which rows of the menu each model code hides (aidl-gmpf AidlFeatures)
 file      {device}/hal/model_features.tsv assets/lumen_hal/model_features.tsv

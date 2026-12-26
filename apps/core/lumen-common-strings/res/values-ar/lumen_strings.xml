@@ -308,4 +308,5 @@
     <string name="lumen_password">كلمة المرور</string>
     <string name="lumen_save">حفظ</string>
     <string name="lumen_saved">تم الحفظ</string>
+    <string name="lumen_wall_color_adaptation">التكيف مع لون الجدار</string>
 </resources>

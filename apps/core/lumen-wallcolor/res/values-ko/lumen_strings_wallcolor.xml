@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="lumen_wallcolor_title">벽 색상 맞춤</string>
     <string name="lumen_wallcolor_desc">벽 색상에 맞춰 화면 색을 조정해 더 정확한 색을 보여 줍니다.</string>
     <string name="lumen_wallcolor_desc_ambient">가장 좋은 결과를 위해 화면이 최대 밝기가 되고 자동 밝기가 꺼집니다.</string>
     <string name="lumen_wallcolor_start">시작</string>
