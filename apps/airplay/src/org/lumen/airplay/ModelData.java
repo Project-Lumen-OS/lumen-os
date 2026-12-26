@@ -1,6 +1,6 @@
 /*
- * This projector's row of the casting model table (assets/cast/models.tsv, made by the task modelTables), keyed on
- * ro.boot.xgimi.modelname: the model data of the shared casting feature (no model checks in code).
+ * This projector's row of the casting model table (assets/cast/models.tsv, made by the task modelTables), by the code of
+ * its model: the model data of the shared casting feature (no model checks in code).
  *
  * Copyright (C) 2026 Lumen OS
  * SPDX-License-Identifier: GPL-3.0-or-later
@@ -11,6 +11,7 @@ import android.content.Context;
 import android.util.Log;
 
 import org.lumen.airplay.cast.CastModels;
+import org.lumen.system.UnitModel;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
@@ -29,23 +30,12 @@ final class ModelData {
                 byte[] buf = new byte[4096];
                 int n;
                 while ((n = in.read(buf)) > 0) out.write(buf, 0, n);
-                sModel = CastModels.parse(out.toString(StandardCharsets.UTF_8.name())).find(bootModel());
+                sModel = CastModels.parse(out.toString(StandardCharsets.UTF_8.name())).find(UnitModel.code());
             } catch (Exception e) {
                 Log.w(AirPlayService.TAG, "cast models: " + e);
                 sModel = CastModels.UNKNOWN;
             }
         }
         return sModel;
-    }
-
-    /** ro.boot.xgimi.modelname, "" when unreadable (android.os.SystemProperties is hidden: read by reflection). */
-    private static String bootModel() {
-        try {
-            Object v = Class.forName("android.os.SystemProperties").getMethod("get", String.class)
-                    .invoke(null, "ro.boot.xgimi.modelname");
-            return v == null ? "" : v.toString();
-        } catch (ReflectiveOperationException | RuntimeException e) {
-            return "";
-        }
     }
 }

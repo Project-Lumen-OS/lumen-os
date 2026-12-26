@@ -8,5 +8,7 @@ module    lumen-ui
 module    lumen-icons
 # the lease that keeps the search of the screen mirroring receiver quiet while AirPlay plays: one class for both apps
 file      apps/miracast/src/org/lumen/miracast/core/DiscoveryHold.java src/org/lumen/miracast/core/DiscoveryHold.java
+# the model code of the projector, from the property of whichever maker sets it
+file      apps/core/lumen-system/src/org/lumen/system/UnitModel.java src/org/lumen/system/UnitModel.java
 top       apps/airplay
 skip      build/ store/ test/ tools/ jni/ *.apk CHANGES*.md BUILD_PLAN.md README*.md .DS_Store app.layers

@@ -11,7 +11,7 @@ import java.util.Map;
 /**
  * The model table of the casting screen (assets/cast/models.tsv, made by the task modelTables of the tables
  * [cast] and [device] of the models): model code, codename, ABI and whether the 4K mirroring quality is
- * offered. Keyed on ro.boot.xgimi.modelname. A model the table does not know gets no 4K option.
+ * offered, by the code of the model (lumen-system UnitModel). A model the table does not know gets no 4K option.
  */
 public final class CastModels {
     /** One model row. */
@@ -51,7 +51,7 @@ public final class CastModels {
         return new CastModels(m);
     }
 
-    /** The row of {@code bootModel} (ro.boot.xgimi.modelname), {@link #UNKNOWN} when absent. */
+    /** The row of {@code bootModel} (UnitModel.code), {@link #UNKNOWN} when absent. */
     public Model find(String bootModel) {
         Model r = bootModel == null ? null : rows.get(bootModel.trim());
         return r == null ? UNKNOWN : r;

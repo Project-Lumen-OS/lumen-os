@@ -15,7 +15,7 @@ X50 Ultra Max, RS30 Ultra Max, TITAN H0061 to H0063). One code path, model diffe
 
 Model data: the table `[cast]` of the model or its family (`airplay`, `miracast`, `mirror_4k`). `./gradlew :image-plan:modelRules`
 asks for them (every model has the sink and its Wi-Fi Direct overlay among its apps, and the two menu entries), and the policy of the images for no
-Store app. The task `modelTables` makes `apps/airplay/assets/cast/models.tsv`, which the app reads by `ro.boot.xgimi.modelname`.
+Store app. The task `modelTables` makes `apps/airplay/assets/cast/models.tsv`, which the app reads by the code of the model (`UnitModel` of lumen-system).
 Only the Play 6 (1080p) has `mirror_4k=0`: the 4K (HEVC) mirroring option is hidden there.
 
 The DLNA card shows Lumen Play's real state: the casting screen asks its renderer for the device description on
