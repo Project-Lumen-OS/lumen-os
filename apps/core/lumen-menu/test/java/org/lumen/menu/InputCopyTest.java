@@ -260,6 +260,7 @@ final class InputCopyTest {
                 };
                 c.check(x -> last = x);
                 went = d.calls >= at;
+                assertWithMessage(when + ": the levels where the user left them").that(d.wbLevel + " " + d.ccColor).isEqualTo("5 red");
                 Map<String, String> hdr = d.of(2, "movie", HdrFormat.HDR10), fresh = factory();
                 assertWithMessage(when).that(hdr.keySet().stream().filter(k -> !hdr.get(k).equals(fresh.get(k))).count()).isAtMost(1);
                 d.at = Integer.MAX_VALUE;
