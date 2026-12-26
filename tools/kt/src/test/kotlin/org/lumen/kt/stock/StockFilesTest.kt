@@ -130,7 +130,7 @@ class StockFilesTest {
                 () "LineageOS version"
                 (ru) "Версия LineageOS"
                 (en-rXA) "[LineageOS]"
-                (fr) "Version d\\'LineageOS & co"
+                (fr) "Version d\'LineageOS & co"
               resource 0x3f0b0002 string/lineage_updates
                 () "Updates"
                 (ast-rES) "LineageOS"
