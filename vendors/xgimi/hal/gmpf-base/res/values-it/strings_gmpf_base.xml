@@ -2,7 +2,6 @@
 <!-- What every projector with the gmpf interface says: the focus, the keystone, the projection mode, the eye protection. -->
 <resources>
     <string name="panel_kst_game_mode">Il trapezio è disattivato nella modalità gioco Turbo</string>
-    <string name="panel_proj_confirm_flip">L\'immagine verrà capovolta. Continuare?</string>
     <string name="panel_proj_confirm_ceiling">Passare al montaggio a soffitto? L\'immagine viene capovolta. Alcune funzioni non sono disponibili a soffitto.</string>
     <string name="panel_pm_performance_msg">Assicurati che le prese d\'aria non siano ostruite e che la stanza non superi i 25 °C. Non usare questa modalità a lungo.</string>
     <string name="panel_game_hdmi_only">Disponibile solo mentre è visualizzato un ingresso HDMI</string>

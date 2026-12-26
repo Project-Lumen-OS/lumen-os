@@ -15,6 +15,7 @@ import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ThreeDMode;
+import org.lumen.projector.GmpfFeatureList;
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
 import org.lumen.projector.audio.GmpfPeq;
@@ -66,8 +67,7 @@ public final class HidlRows extends GmpfOwnRows {
         return threeD(g) ? Result.refusedWith(Note.titledBy("panel_game_mode", "panel_boost_3d"), null) : null;
     }
 
-    /** This stock's rear switch ends the auto flip too, and the way to the ceiling switches the push-pull screen off. */
-    @Override PlacementRows placement() { return new PlacementRows(PlacementRows.Question.FLIP_OR_CEILING, true, true); }
+    @Override PlacementRows placement() { return new PlacementRows(() -> GmpfFeatureList.asksForCeiling(GmpfFeatureList.read(UnitModel.code()))); }
 
     /** The options for 3D have a row where the projector has the calls that they switch; no vendor call for them. */
     @Override void read(Snapshot in, GmpfClient g, Gmpf2Client g2) {

@@ -46,7 +46,6 @@ public final class PlacementTest {
         Placement.Move on = Placement.AUTO.from(2, false);
         assertThat(on.autoFlip).isTrue();
         assertThat(on.putMode).isEqualTo(Placement.STAYS);
-        assertThat(on.flips()).isTrue();
         assertThat(Placement.AUTO.from(2, true).nothing()).isTrue();
         assertThrows(IllegalStateException.class, () -> Placement.AUTO.putMode(0));
     }
@@ -56,7 +55,6 @@ public final class PlacementTest {
         Placement.Move end = Placement.DESK.from(2, true);
         assertThat(end.autoFlip).isFalse();
         assertThat(end.putMode).isEqualTo(Placement.STAYS);
-        assertThat(end.flips()).isFalse();                             // nothing to ask
         assertThat(Placement.CEILING.from(3, false).nothing()).isTrue();
     }
 
@@ -65,7 +63,6 @@ public final class PlacementTest {
         Placement.Move up = Placement.CEILING.from(0, false);
         assertThat(up.putMode).isEqualTo(1);
         assertThat(up.autoFlip).isFalse();
-        assertThat(up.flips()).isTrue();
         assertThat(up.toCeiling()).isTrue();
         assertThat(up.nothing()).isFalse();
         assertThat(Placement.DESK.from(1, true).toCeiling()).isFalse();
@@ -74,10 +71,9 @@ public final class PlacementTest {
 
     @Test
     public void theRearSwitchIsNeverAMoveToTheCeiling() {
-        for (int now = 0; now <= 3; now++) assertThat(Placement.rear(now, true, true).toCeiling()).isFalse();
-        assertThat(Placement.rear(1, true, false).autoFlip).isNull();
-        assertThat(Placement.rear(1, true, true).autoFlip).isFalse();
-        assertThat(Placement.rear(2, true, true).nothing()).isTrue();
+        for (int now = 0; now <= 3; now++) assertThat(Placement.rear(now, true).toCeiling()).isFalse();
+        assertThat(Placement.rear(1, true).autoFlip).isNull();
+        assertThat(Placement.rear(2, true).nothing()).isTrue();
     }
 
     /** A report of a user is read by these words. */
@@ -85,6 +81,6 @@ public final class PlacementTest {
     public void theLogSaysWhatWasSent() {
         assertThat(Placement.CEILING.from(0, true).toString()).isEqualTo("put mode 0 -> 1, auto flip off");
         assertThat(Placement.AUTO.from(2, false).toString()).isEqualTo("put mode 2, auto flip on");
-        assertThat(Placement.rear(1, true, false).toString()).isEqualTo("put mode 1 -> 3");
+        assertThat(Placement.rear(1, true).toString()).isEqualTo("put mode 1 -> 3");
     }
 }

@@ -27,6 +27,8 @@ package org.lumen.projector.hal;
 import android.content.Context;
 import android.util.Log;
 
+import org.lumen.projector.GmpfFeatureList;
+
 
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
@@ -264,10 +266,7 @@ public final class AidlFeatures {
     /** What the stock decides by a key that is no row, as on the G0130 until the file of the unit is read (package-private for the host test). */
     static volatile boolean asksForCeiling = true, correctsIn3d;
 
-    /**
-     * The stock asks before a projector that stands is hung: one of its functions does not work under the ceiling, a 0 in the list
-     * unsupported_inversion_functions (stock FeatureUtils.getHasNotSupportFunUnderHoisting, ProjectionViewModel). Without the key it never asks.
-     */
+    /** {@link GmpfFeatureList#asksForCeiling}. */
     public static boolean asksForCeiling() { return asksForCeiling; }
 
     /** The keystone works in 3D: support_Trapezoid_3D 2 or 3, without the key 0 (stock DisplayHelper.isKeyStone3DMutex). */
@@ -367,7 +366,7 @@ public final class AidlFeatures {
         }
         Map<String, String> values = new HashMap<>();
         for (Matcher m = p.matcher(xml); m.find(); ) values.putIfAbsent(m.group(1), m.group(2).trim());
-        asksForCeiling = Arrays.asList(values.getOrDefault("unsupported_inversion_functions", "").split("_")).contains("0");
+        asksForCeiling = GmpfFeatureList.asksForCeiling(xml);
         correctsIn3d = Arrays.asList("2", "3").contains(values.get("support_Trapezoid_3D"));
         Log.i(TAG, "asks before the ceiling: " + asksForCeiling + ", keystone in 3D: " + correctsIn3d);
     }

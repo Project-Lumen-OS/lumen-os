@@ -3,15 +3,19 @@ package org.lumen.projector;
 
 import android.util.Log;
 
+import org.lumen.menu.StockFeature;
+
 import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
 
 /**
  * The unit's stock feature list of the gmpf families that read it at run time as their stock does
  * (GmFeatureSupportUtils): /mnt/vendor/xgimiconfig/&lt;model&gt;/feature/feature.xml of the model code the core read
- * (UnitModel). Today: the pattern of the auto keystone screen (Family.akInstall, core ak/ControllerAkHost.forFeatures).
+ * (UnitModel): the pattern of the auto keystone screen (Family.akInstall, core ak/ControllerAkHost.forFeatures), the Boost step of the light, the
+ * question before the ceiling.
  */
 public final class GmpfFeatureList {
     private static final String TAG = "LumenFeatures";
@@ -53,6 +57,15 @@ public final class GmpfFeatureList {
         String v = null;
         while (m.find()) v = m.group(1).trim();
         return v == null || !v.equals("0");
+    }
+
+    /**
+     * The stock asks before a projector that stands is hung: its list unsupported_inversion_functions has a 0, a function that does not work
+     * under the ceiling (stock FeatureUtils.getHasNotSupportFunUnderHoisting, ProjectionViewModel). A list without the key asks nothing; one that
+     * cannot be read counts as one that asks. Pure, any thread.
+     */
+    public static boolean asksForCeiling(String featureXml) {
+        return featureXml == null || Arrays.asList(StockFeature.value(featureXml, "unsupported_inversion_functions", "").split("_")).contains("0");
     }
 
     /** The text of the model's feature list, null when the model is unknown or the file is not readable. Any thread. */

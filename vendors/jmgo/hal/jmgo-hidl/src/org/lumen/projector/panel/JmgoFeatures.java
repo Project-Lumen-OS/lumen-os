@@ -109,7 +109,7 @@ public final class JmgoFeatures implements ProjectorFeatures {
         switch (feature) {
             case LAMP: write(() -> light != null && light.set(Integer.parseInt(value)), cb); return;
             case PROJECTION_MODE: write(() -> turn(now -> Placement.of(value).from(now, false)), cb); return;
-            case PROJECTION_REAR: write(() -> turn(now -> Placement.rear(now, "on".equals(value), false)), cb); return;
+            case PROJECTION_REAR: write(() -> turn(now -> Placement.rear(now, "on".equals(value))), cb); return;
             default:
                 if (ProjectorFeatures.offers(JmgoPicture.ROWS, feature)) onTv(() -> picture.set(feature, value), cb);
                 else cb.accept(Result.refused(null, null));

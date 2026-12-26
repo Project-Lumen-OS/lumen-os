@@ -60,10 +60,7 @@ public final class AidlRows extends GmpfOwnRows {
 
     @Override PictureNow picture(Snapshot in, GmpfClient g) { return now(in.pictureMode); }
 
-    /** Asks before the ceiling where the stock does; the way there switches the push-pull screen off. */
-    @Override PlacementRows placement() {
-        return new PlacementRows(AidlFeatures.asksForCeiling() ? PlacementRows.Question.CEILING : PlacementRows.Question.NONE, false, true);
-    }
+    @Override PlacementRows placement() { return new PlacementRows(AidlFeatures::asksForCeiling); }
 
     private interface Get<T> { T get() throws Exception; }
 

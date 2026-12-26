@@ -46,19 +46,16 @@ public final class PlacementRowsTest {
         return rows.write(row, value, confirmed, new Vendor(), new Vendor2());
     }
 
-    private static PlacementRows z9x() { return new PlacementRows(PlacementRows.Question.FLIP_OR_CEILING, true, true); }
-
-    private static PlacementRows play6() { return new PlacementRows(PlacementRows.Question.FLIP, false, false); }
-
-    private static PlacementRows hb() { return new PlacementRows(PlacementRows.Question.CEILING, false, true); }
+    /** The Z9X, the RS 20, the HB: a function of theirs does not work under the ceiling. The Play 6 has none. */
+    private static final PlacementRows ASKS = new PlacementRows(() -> true), NEVER_ASKS = new PlacementRows(() -> false);
 
     @Test
     public void nothingIsSentBeforeTheAnswer() throws Exception {
-        Result r = write(z9x(), FeatureId.PROJECTION_MODE, "ceiling", false);
+        Result r = write(ASKS, FeatureId.PROJECTION_MODE, "ceiling", false);
         assertThat(r.kind).isEqualTo(ResultKind.ASK);
         assertThat(r.confirm.message).isEqualTo("panel_proj_confirm_ceiling");
         assertThat(sent).isEmpty();
-        assertThat(write(z9x(), FeatureId.PROJECTION_MODE, "ceiling", true)).isNull();
+        assertThat(write(ASKS, FeatureId.PROJECTION_MODE, "ceiling", true)).isNull();
         assertThat(sent).containsExactly("flip false", "put 1", "push-pull off").inOrder();
     }
 
@@ -67,64 +64,41 @@ public final class PlacementRowsTest {
     public void theAutoFlipMayHaveMovedThePutMode() throws Exception {
         auto = true;
         put = 1;
-        assertThat(write(z9x(), FeatureId.PROJECTION_MODE, "ceiling", false)).isNull();
+        assertThat(write(ASKS, FeatureId.PROJECTION_MODE, "ceiling", false)).isNull();
         assertThat(sent).containsExactly("flip false");                // it already hangs: no question, no put mode
     }
 
+    /** The stock asks before a projector that stands is hung, in front of the screen or behind it, and before nothing else. */
     @Test
-    public void theRearSwitchKeepsTheAutoFlipWhereTheStockDoes() throws Exception {
-        auto = true;
-        assertThat(write(play6(), FeatureId.PROJECTION_REAR, "on", false).confirm.message).isEqualTo("panel_proj_confirm_flip");
-        write(play6(), FeatureId.PROJECTION_REAR, "on", true);
-        assertThat(sent).containsExactly("put 2");
-        write(hb(), FeatureId.PROJECTION_REAR, "off", false);
-        assertThat(sent).containsExactly("put 0");
-        write(z9x(), FeatureId.PROJECTION_REAR, "on", true);
-        assertThat(sent).containsExactly("flip false", "put 2").inOrder();
-    }
-
-    @Test
-    public void thePlay6HasNoPushPullStep() throws Exception {
-        write(play6(), FeatureId.PROJECTION_MODE, "ceiling", true);
-        assertThat(sent).containsExactly("flip false", "put 1").inOrder();
-    }
-
-    /** Its stock asks before a projector that stands is hung, in front of the screen or behind it, and before nothing else. */
-    @Test
-    public void theHbAsksBeforeTheCeilingAlone() throws Exception {
+    public void onlyTheWayToTheCeilingIsAskedFor() throws Exception {
         for (int desk : new int[] {0, 2}) {
             for (boolean flip : new boolean[] {false, true}) {
                 put = desk;
                 auto = flip;
-                Result r = write(hb(), FeatureId.PROJECTION_MODE, "ceiling", false);
-                assertThat(r.kind).isEqualTo(ResultKind.ASK);
-                assertThat(r.confirm.message).isEqualTo("panel_proj_confirm_ceiling");
-                assertThat(sent).isEmpty();
-                assertThat(write(hb(), FeatureId.PROJECTION_MODE, "ceiling", true)).isNull();
+                assertThat(write(ASKS, FeatureId.PROJECTION_MODE, "ceiling", false).kind).isEqualTo(ResultKind.ASK);
+                assertThat(write(ASKS, FeatureId.PROJECTION_MODE, "ceiling", true)).isNull();
                 assertThat(sent).containsExactly("flip false", "put " + (desk + 1), "push-pull off").inOrder();
                 auto = true;
-                assertThat(write(hb(), FeatureId.PROJECTION_MODE, "ceiling", false)).isNull();          // it hangs already
-                assertThat(sent).containsExactly("flip false");
-                assertThat(write(hb(), FeatureId.PROJECTION_MODE, "table", false)).isNull();
+                assertThat(write(ASKS, FeatureId.PROJECTION_MODE, "table", false)).isNull();
                 assertThat(sent).containsExactly("flip false", "put " + desk).inOrder();
-                assertThat(write(hb(), FeatureId.PROJECTION_MODE, "auto", false)).isNull();
+                assertThat(write(ASKS, FeatureId.PROJECTION_MODE, "auto", false)).isNull();
                 assertThat(sent).containsExactly("flip true");
-                assertThat(write(hb(), FeatureId.PROJECTION_REAR, desk == 0 ? "on" : "off", false)).isNull();
-                assertThat(sent).containsExactly("put " + (2 - desk));
+                assertThat(write(ASKS, FeatureId.PROJECTION_REAR, desk == 0 ? "on" : "off", false)).isNull();
+                assertThat(sent).containsExactly("put " + (2 - desk));                                  // the auto flip stays on
             }
         }
     }
 
     @Test
     public void aStockWithoutTheQuestionIsNotGivenOne() throws Exception {
-        assertThat(write(new PlacementRows(PlacementRows.Question.NONE, false, true), FeatureId.PROJECTION_MODE, "ceiling", false)).isNull();
-        assertThat(sent).containsExactly("flip false", "put 1", "push-pull off").inOrder();
+        assertThat(write(NEVER_ASKS, FeatureId.PROJECTION_MODE, "ceiling", false)).isNull();
+        assertThat(sent).containsExactly("flip false", "put 1").inOrder();
     }
 
     @Test
     public void anUnknownPutModeIsNeverAGuess() throws Exception {
         put = 9;
-        Result r = write(z9x(), FeatureId.PROJECTION_MODE, "table", true);
+        Result r = write(ASKS, FeatureId.PROJECTION_MODE, "table", true);
         assertThat(r.kind).isEqualTo(ResultKind.REFUSED);
         assertThat(r.reason).isEqualTo("toast_not_ready");
         assertThat(sent).isEmpty();
