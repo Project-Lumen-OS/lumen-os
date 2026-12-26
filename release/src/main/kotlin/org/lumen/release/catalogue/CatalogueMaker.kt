@@ -99,7 +99,10 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
             val stocks = if (offers.isNotEmpty() && offers.all { it.alone }) row.stocks.map { it.copy(install = false) } else row.stocks
             val builds = offers.map { offer -> offer.build.copy(stocks = stocks.map { it.version }.filter { offer.stocks == null || it in offer.stocks }) }
                 .filter { build -> build.stocks.isNotEmpty().also { if (!it) say("$code: ${build.tag} fits none of its stocks") } }
-            row.copy(stocks = stocks, note = words, builds = trials(code, builds)).takeIf { it.builds.isNotEmpty() } ?: null.also { say("$code: there is no build, so it is not in the lists") }
+            val offered = trials(code, builds)
+            // A stock that the owner has opened after the build is named with the next one. The site shows this list too, and nobody may read that Lumen OS runs where it cannot be started yet.
+            val named = stocks.filter { stock -> offered.any { stock.version in it.stocks }.also { if (!it && offered.isNotEmpty()) say("$code: no build is for ${stock.version} yet") } }
+            row.copy(stocks = named, note = words, builds = offered).takeIf { it.builds.isNotEmpty() } ?: null.also { say("$code: there is no build, so it is not in the lists") }
         }
     }
 

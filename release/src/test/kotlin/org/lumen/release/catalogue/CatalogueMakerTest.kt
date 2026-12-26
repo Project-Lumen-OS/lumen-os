@@ -42,6 +42,12 @@ class CatalogueMakerTest {
         assertThat(made.rows.associate { it.code to it.controller }.filterValues { it != null }.keys).containsExactly("G0100", "G0111", "H0061", "H0062", "H0063")
     }
 
+    @Test fun `a stock that was opened after the build is not in the row yet`() {
+        assertThat(Checkout.models["g0111"].stocks).contains("v1.3.38")
+        assertThat(day.make().row("G0111").stocks.map { it.version }).containsExactly("v1.2.64", "v1.2.54")
+        assertThat(day.said).contains("G0111: no build is for v1.3.38 yet")
+    }
+
     @Test fun `what a build cannot do yet is said by its own sources and not by those of today`() {
         val file = "devices/g0082/model.toml"
         fun said(edit: (String) -> String): Map<String, String> = Recorded().also { it.sources["z9x-1.0.11-beta9/$file"] = edit(Checkout.text(file)) }.make().row("G0082").note
