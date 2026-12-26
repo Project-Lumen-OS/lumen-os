@@ -5,12 +5,12 @@ base	arm64	ead543d71ea27ab82e9ba4e06b12ad5bc50817b9ebc5b9bb38e6356cc7b57670	ab9d
 flag	ota
 flag	pub
 flag	xgimi
-word.BLOBS_CONF	devices/g0111/image/blobs.conf
+word.BLOBS_CONF	vendors/xgimi/platforms/mt9681/image/blobs.conf
 word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 word.MODEL	H0061
 word.MPROPF	devices/h0061/image/h0061_model_prop.txt
 word.NAME	XGIMI TITAN Noir
-word.OTA_GATE	devices/g0111/image/ota_gate.conf
+word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 word.PCERT	84a69942218749e93265ba907d31af48e5d6a2d4f5957bb874a5975a1c7e7097
 word.PREFIX	titannoir
 word.PROPF	vendors/xgimi/lines/x50/image/x50_prop.txt
@@ -30,7 +30,7 @@ directory	-	product/usr/idc	-	-	0755	0	0	u:object_r:system_file:s0
 check	boot-animation	.	platform/image/bootanimation.zip	-	-	-	-	-
 file	-	product/media/bootanimation.zip	platform/image/bootanimation.zip	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot_sound.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_adb_net.rc	devices/g0082/image/v1/lumen_adb_net.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_adb_net.rc	platform/image/lumen_adb_net.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_device_config.rc	platform/image/lumen_device_config.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_report.rc	apps/core/lumen-report/image/lumen_report.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -57,7 +57,7 @@ file	-	etc/init/lumen_gapps_addon.rc	release/ota/image/lumen_gapps_addon.rc	-	06
 file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps_allow.txt	release/ota/image/gapps_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	release/ota/image/lumen-gapps-addon-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_swappiness.rc	devices/g0082/image/v1/lumen_swappiness.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_swappiness.rc	platform/image/lumen_swappiness.rc	-	0644	0	0	u:object_r:system_file:s0
 present	-	product/etc/init/init.lineage.atv.scaling.rc	-	-	-	-	-	-
 file	-	product/etc/init/init.lineage.atv.scaling.rc	platform/image/ui_size.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/z9x-home.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
@@ -125,9 +125,9 @@ edit	props-word	product/etc/build.prop	-	NAME=XGIMI TITAN Noir	-	-	-	-
 edit	props-word	product/etc/build.prop	-	PREFIX=titannoir	-	-	-	-
 edit	props-word	product/etc/build.prop	-	CODENAME=h0061	-	-	-	-
 edit	props-word	product/etc/build.prop	-	MODEL=H0061	-	-	-	-
-file	-	etc/init/lumen_nui.rc	devices/g0111/image/lumen_nui.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/blobs.conf	devices/g0111/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/x50_blobs_allow.txt	devices/g0111/image/x50_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_nui.rc	vendors/xgimi/lines/x50/image/lumen_nui.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/blobs.conf	vendors/xgimi/platforms/mt9681/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/x50_blobs_allow.txt	vendors/xgimi/lines/x50/image/x50_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 empty	-	lib64/xgimi.hardware.gmpf-V1-ndk.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
 edit	power-keys	product/usr/keylayout	-	-	-	-	-	-
 file	-	etc/init/lumen_dsu_install.rc	vendors/xgimi/apps/live-installer/image/lumen_dsu_install.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -136,7 +136,7 @@ file	-	etc/security/otacerts.zip	made/devices/h0061/image/otacerts.zip	-	0644	0	
 file	-	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh	-	0755	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/ota_gate.conf	devices/g0111/image/ota_gate.conf	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/ota_gate.conf	vendors/xgimi/platforms/mt9681/image/ota_gate.conf	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/lumen-updater.xml	release/ota/image/lumen-updater-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
@@ -145,4 +145,4 @@ edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	
 edit	priv-apps	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0
 check	first-start-asked	.	devices/_image/first_start_prop.txt	-	-	-	-	-
 check	image-asked	.	platform/image/arm64_verify.tsv,devices/_image/kept_apks.tsv	-	-	-	-	-
-check	image-asked	.	devices/g0111/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,devices/g0111/image/hal_apps.json	model=H0061|prefix=titannoir|pcert=84a69942218749e93265ba907d31af48e5d6a2d4f5957bb874a5975a1c7e7097	-	-	-	-
+check	image-asked	.	vendors/xgimi/lines/x50/image/verify.tsv,vendors/xgimi/image/vendor_log_prop.txt,vendors/xgimi/lines/x50/image/hal_apps.json	model=H0061|prefix=titannoir|pcert=84a69942218749e93265ba907d31af48e5d6a2d4f5957bb874a5975a1c7e7097	-	-	-	-

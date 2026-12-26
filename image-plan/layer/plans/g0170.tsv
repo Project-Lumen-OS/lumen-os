@@ -5,12 +5,12 @@ base	arm32	eab6179966c6ed886e1f379177c71768463d7735ea156d4d4b997b3e34bde5d9	933c
 flag	ota
 flag	pub
 word.ALLOWF	devices/g0170/image/g0170_blobs_allow.txt
-word.GAPPS_ALLOW	devices/g0130/image/gapps_allow.txt
+word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 word.MODEL	G0170
 word.MPROPF	devices/g0170/image/g0170_model_prop.txt
 word.NAME	XGIMI RS30 Ultra Highlight
 word.OTADEV	rs30ultra
-word.OTA_GATE	devices/g0111/image/ota_gate.conf
+word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 word.PRODUCT	Product_athena35ultrahl
 word.PROPF	vendors/xgimi/lines/rs30/image/rs30_prop.txt
 word.TAGP	rs30ultrahighlight
@@ -33,7 +33,7 @@ directory	-	product/usr/idc	-	-	0755	0	0	u:object_r:system_file:s0
 check	boot-animation	.	platform/image/bootanimation.zip	-	-	-	-	-
 file	-	product/media/bootanimation.zip	platform/image/bootanimation.zip	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot_sound.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_adb_net.rc	devices/g0082/image/v1/lumen_adb_net.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_adb_net.rc	platform/image/lumen_adb_net.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_device_config.rc	platform/image/lumen_device_config.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_report.rc	apps/core/lumen-report/image/lumen_report.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -112,7 +112,7 @@ edit	props-word	product/etc/build.prop	-	MODEL=G0170	-	-	-	-
 edit	props-word	product/etc/build.prop	-	OTADEV=rs30ultra	-	-	-	-
 edit	props-word	product/etc/build.prop	-	OTACH=rs30ultra-test	-	-	-	-
 file	-	etc/init/xgimi_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/blobs.conf	devices/g0111/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/blobs.conf	vendors/xgimi/platforms/mt9681/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/x50_blobs_allow.txt	devices/g0170/image/g0170_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 absent	-	lib/xgimi.hardware.gmpf-V1-ndk.so	-	-	-	-	-	-
 empty	-	lib/xgimi.hardware.gmpf-V1-ndk.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
@@ -126,7 +126,7 @@ file	-	etc/security/otacerts.zip	made/devices/g0170/image/otacerts.zip	-	0644	0	
 file	-	etc/init/update_verifier.rc	release/ota/image/lumen_update_verifier.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_ota.rc	release/ota/image/lumen_ota.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_ota.sh	release/ota/image/lumen_ota.sh	-	0755	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/ota_gate.conf	devices/g0111/image/ota_gate.conf	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/ota_gate.conf	vendors/xgimi/platforms/mt9681/image/ota_gate.conf	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_escape.rc	release/ota/image/lumen_escape.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_escape.sh	release/ota/image/lumen_escape.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/lumen-updater.xml	release/ota/image/lumen-updater-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
@@ -134,12 +134,12 @@ directory	-	etc/lumen/gapps	-	-	0755	0	0	u:object_r:system_file:s0
 directory	-	etc/lumen/gapps/sysconfig	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_gapps_addon.rc	release/ota/image/lumen_gapps_addon.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	0755	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/gapps_allow.txt	devices/g0130/image/gapps_allow.txt	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/gapps_allow.txt	release/ota/image/gapps_allow_arm32.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	release/ota/image/lumen-gapps-addon-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 append	-	product/etc/build.prop	release/ota/image/gapps_addon_prop.txt	-	-	-	-	-
-check	add-on	.	devices/g0130/image/gapps_allow.txt	-	-	-	-	-
+check	add-on	.	release/ota/image/gapps_allow_arm32.txt	-	-	-	-	-
 check	roles	.	-	priv-app/LumenSetup/LumenSetup.apk:org.lumen.setup:setup priv-app/LumenHome/LumenHome.apk:org.lumen.home:home priv-app/LumenFiles/LumenFiles.apk:org.lumen.files:nohome priv-app/LumenStore/LumenStore.apk:org.lumen.store:nohome priv-app/LumenMiracast/LumenMiracast.apk:org.lumen.miracast:nohome priv-app/LumenProjector/LumenProjector.apk:org.lumen.x50.projector:nohome	-	-	-	-
-file	-	etc/sysconfig/rs30.xml	devices/g0155/image/rs30-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/sysconfig/rs30.xml	vendors/xgimi/lines/rs30/image/rs30-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
 append	-	product/etc/build.prop	made/devices/g0170/image/capabilities_prop.txt	-	-	-	-	-
 edit	first-start	product/etc/build.prop	devices/_image/first_start_prop.txt	-	-	-	-	-
 edit	priv-apps	etc/permissions/privapp-permissions-lumen.xml	-	-	0644	0	0	u:object_r:system_file:s0

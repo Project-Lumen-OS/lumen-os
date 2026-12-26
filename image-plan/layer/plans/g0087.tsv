@@ -27,7 +27,7 @@ directory	-	product/usr/idc	-	-	0755	0	0	u:object_r:system_file:s0
 check	boot-animation	.	platform/image/bootanimation.zip	-	-	-	-	-
 file	-	product/media/bootanimation.zip	platform/image/bootanimation.zip	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_boot_sound.rc	apps/core/lumen-audio/image/lumen_boot_sound.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_adb_net.rc	devices/g0082/image/v1/lumen_adb_net.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_adb_net.rc	platform/image/lumen_adb_net.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_device_config.rc	platform/image/lumen_device_config.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/sysconfig/z9x.xml	platform/image/etc/sysconfig-nogms.xml	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_report.rc	apps/core/lumen-report/image/lumen_report.rc	-	0644	0	0	u:object_r:system_file:s0
@@ -54,7 +54,7 @@ file	-	etc/init/lumen_gapps_addon.rc	release/ota/image/lumen_gapps_addon.rc	-	06
 file	-	etc/lumen/lumen_gapps_addon.sh	release/ota/image/lumen_gapps_addon.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps_allow.txt	release/ota/image/gapps_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/gapps/sysconfig/lumen-gapps-addon.xml	release/ota/image/lumen-gapps-addon-sysconfig.xml	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_swappiness.rc	devices/g0082/image/v1/lumen_swappiness.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_swappiness.rc	platform/image/lumen_swappiness.rc	-	0644	0	0	u:object_r:system_file:s0
 present	-	product/etc/init/init.lineage.atv.scaling.rc	-	-	-	-	-	-
 file	-	product/etc/init/init.lineage.atv.scaling.rc	platform/image/ui_size.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/z9x-home.xml	platform/image/etc/home-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
@@ -78,8 +78,8 @@ empty	-	lib64/libcodec2_soft_common.so	-	-	0644	0	0	u:object_r:system_lib_file:s
 directory	-	etc/xgimi	-	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/init/lumen_nui_fifo.rc	vendors/xgimi/image/nui_fifo.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/xgimi/lumen_nui_fifo.sh	vendors/xgimi/image/nui_fifo.sh	-	0755	0	0	u:object_r:system_file:s0
-file	-	etc/init/lumen_bootinfo.rc	devices/g0082/image/v1/lumen_bootinfo.rc	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/xgimi/lumen_bootinfo.sh	devices/g0082/image/v1/lumen_bootinfo.sh	-	0755	0	0	u:object_r:system_file:s0
+file	-	etc/init/lumen_bootinfo.rc	vendors/xgimi/lines/z9x/image/lumen_bootinfo.rc	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/xgimi/lumen_bootinfo.sh	vendors/xgimi/lines/z9x/image/lumen_bootinfo.sh	-	0755	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/blobs.conf	release/ota/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/blobs_allow.txt	release/ota/image/blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 file	-	product/etc/default-permissions/z9x-projector.xml	platform/image/etc/projector-default-permissions.xml	-	0644	0	0	u:object_r:system_file:s0
