@@ -142,6 +142,10 @@ class InputListsTest {
             assertEquals(root.resolve(sdk.ndk.home), place())
         }
         assertTrue("$home" in ask(false)[0].what)
+        // It says the right version of itself, and its compiler is no file of Google.
+        val clang = sdk.ndkLacks(place()).single().removeSuffix(" is missing")
+        place().resolve(clang).apply { parentFile.mkdirs() }.writeText("another one")
+        assertEquals(listOf("$clang is another version"), sdk.ndkLacks(place()))
     }
 
     @Test

@@ -38,7 +38,8 @@ UxPlay  1.74 development line, commit 3dbf7ceee65932154e85a2f83963d53520a799fa
         bounded wait for audio resends in the RTP reorder buffer), z9x-0011 (ours: audio
         resends awaited until the packet's play deadline, resend statistics), lumen-0012
         (the clock of the sender, from the later UxPlay commits dc5ce103fb, 02306026e1 and
-        4c86094d3b), z9x-0101 (BoringSSL base64).
+        4c86094d3b), z9x-0101 (BoringSSL base64), z9x-0102 (ours: the order of the pairing
+        steps and the lengths of what a sender gives), z9x-0103 (ours: the end of a playlist).
 
 android-airplay-server  v0.0.31, commit c8defdd7
         https://github.com/jqssun/android-airplay-server

@@ -36,13 +36,20 @@ class AndroidSdk(root: File, withNdk: Boolean = false) {
     val ndk: SdkArchive = all.single { it.file.startsWith("android-ndk-r29-") }
     val archives: List<SdkArchive> = all.filter { withNdk || it !== ndk }
 
-    val files: List<SdkFile> = rows(File(root, "android-tools.lock"), 7).mapNotNull { row ->
+    private val tools = rows(File(root, "android-tools.lock"), 7)
+    val files: List<SdkFile> = tools.mapNotNull { row ->
         val archive = archives.firstOrNull { row[1].startsWith("${it.top}/") } ?: return@mapNotNull null
         SdkFile(row[0], archive.home + row[1].removePrefix(archive.top), Fingerprint(row[4].toLong(), row[5]))
     }
 
     /** The files that an SDK in [dir] lacks or has in another version, each with a word about it. */
-    fun lacks(dir: File): List<String> = files.mapNotNull { wanted ->
+    fun lacks(dir: File): List<String> = lacks(dir, files)
+
+    /** The same for the [ndk] in [dir], wherever that is: its compiler. The version is only what the NDK says of itself. */
+    fun ndkLacks(dir: File): List<String> =
+        lacks(dir, tools.filter { it[1].startsWith("${ndk.top}/") }.map { SdkFile(it[0], it[1].removePrefix("${ndk.top}/"), Fingerprint(it[4].toLong(), it[5])) })
+
+    private fun lacks(dir: File, all: List<SdkFile>): List<String> = all.mapNotNull { wanted ->
         val file = File(dir, wanted.path)
         when {
             !file.isFile -> "${wanted.path} is missing"

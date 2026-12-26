@@ -39,7 +39,7 @@ The package is `image-plan/build/apps/store/AirPlay.apk`. `./gradlew storeApps` 
 * the sources of the four projects that the receiver is made of, 72 MB from GitHub: the rows `airplay-*` of `inputs.lock`, which `apps/airplay/NOTICE` names too,
 * the NDK r29 of `android-sdk.lock`, 750 MB from Google and 2.4 GB on the disk, into `~/.cache/lumen/android-sdk`. That is under the [licence of the SDK](ENVIRONMENT.md#the-android-sdk), so somebody has to have accepted it on this computer. An NDK of this version that is there already is taken.
 
-After that the libraries are compiled only when their sources change, one and a half minutes on four cores, and they come out of the build cache otherwise. The same sources give the same bytes on every computer. `./gradlew doctor` says what will be fetched.
+After that the libraries are compiled only when their sources change, one minute on four cores, and they come out of the build cache otherwise. The same sources give the same bytes on every computer. `./gradlew doctor` says what will be fetched.
 
 A new version of one of the four projects is a new row in `inputs.lock` and the same address, size and SHA-256 in `apps/airplay/NOTICE` and its copy in `assets/licenses`. `./gradlew :airplay:check` compares them.
 

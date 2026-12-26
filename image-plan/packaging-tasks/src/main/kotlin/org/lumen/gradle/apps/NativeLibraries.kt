@@ -88,7 +88,7 @@ abstract class NativeLibraries : DefaultTask() {
         val (parts, own) = AndroidSdk(root.get()) to AndroidSdk.own(cache.get())
         val place = AndroidSdk.ndkPlace(parts.ndk.version, ndk.orNull, sdk.get(), cache.get(), System::getenv)
         val found = AndroidSdk.ndkVersion(place)
-        if (found == parts.ndk.version) return place
+        if (found == parts.ndk.version) return place.also { parts.ndkLacks(it).let { lacks -> if (lacks.isNotEmpty()) throw GradleException("the NDK in $place is not the one of android-tools.lock: ${lacks.joinToString(", ")}") } }
         if (ndk.isPresent || found != null) throw GradleException("${app.get()} takes the NDK ${parts.ndk.version} of android-sdk.lock, and ${if (found == null) "there is none in $place" else "the one in $place is $found"}")
         val store = InputStore(File(cache.get(), "inputs"), offer.orNull, offline.get()) { logger.lifecycle(it) }
         parts.bring(listOf(parts.ndk), own, licence.orNull, store, "sdk -PwithNdk=true", listOf(sdk.get(), own)) { logger.lifecycle(it) }
