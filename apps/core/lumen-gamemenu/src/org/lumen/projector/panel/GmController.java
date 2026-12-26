@@ -297,14 +297,14 @@ final class GmController {
             int at = o.indexOf(cur);
             prow = at < 0 ? 0 : at;
         }
-        gmView().onPopup(true);
+        gmView().onPopup();
         invalidate();
     }
 
     void closePopup() {
         setMoving(false);
         popup = null;
-        gmView().onPopup(false);
+        gmView().onPopup();
         invalidate();
     }
 

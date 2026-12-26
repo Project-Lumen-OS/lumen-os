@@ -20,6 +20,6 @@ final class GmView extends View {
     void release() { }
     void onFocusMoved(String from, String to) { focus = to; invalidate(); }
     void syncFocus(String id) { focus = id; }
-    void onPopup(boolean open) { invalidate(); }
+    void onPopup() { invalidate(); }
     void onPopupRow(int from, int to) { popupRows++; invalidate(); }
 }

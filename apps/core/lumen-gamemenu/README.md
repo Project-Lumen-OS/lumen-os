@@ -12,8 +12,10 @@ opens a menu that is not there.
 | `GameMenu` | the way in, the window, the watcher of the game mode |
 | `GameMenu.Io` | what the menu reads and writes on the projector. The projector app has one for every family, `GameMenuIo`: it turns the menu's numbers into the vendor's, and `game/GameWrites` sends them |
 | `GmModel` | items, rules, presets and the way of the focus, plain Java |
-| `GmController`, `GmView`, `GmOverlays` | keys, drawing, the layers over the game |
-| `Gm3d*` | the turning controller on the GPU. Without it the pictures of `assets/gamemenu` are shown ([tools/gm3d](tools/gm3d/README.md)) |
+| `GmController` | the state and the keys of an open menu |
+| `GmView` | its drawing. `GmMotion` says how far each thing has moved, plain Java, `GmTexts` what an item and its values are called, `GmIcons` has the icons |
+| `GmOverlays` | the layers over the game: crosshair and frame counter |
+| `Gm3d*` | the turning controller on the GPU. Without it `GmFrames` shows the pictures of `assets/gamemenu` ([tools/gm3d](tools/gm3d/README.md)) |
 
 An app starts it with `GameMenu.install(context, io, host)`. With `io` null the unit has no game menu, and only the credits of
 the pictures go to the page Licences. The projector menu (`lumen-menu`) knows the module as `GameMenuEntry` and works without it:

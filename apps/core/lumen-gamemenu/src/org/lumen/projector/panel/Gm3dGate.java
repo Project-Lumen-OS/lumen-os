@@ -3,7 +3,7 @@ package org.lumen.projector.panel;
 
 /**
  * Which picture the game menu card shows for a console (plain Java, main thread): the real-time model (Gm3dView) or
- * the frame strip (GmView.Frames). The model is tried first (the strip's hero frame holds the card while it loads);
+ * the frame strip (GmFrames). The model is tried first (the strip's hero frame holds the card while it loads);
  * the strip takes over when the model is switched off
  * (debug.lumen.gm3d=0), the window has no GPU drawing, the model does not come up in READY_MS, or GL fails. A GL
  * failure keeps this menu on the strip; a hard one (EGL, shader, upload) keeps the whole process on it.
