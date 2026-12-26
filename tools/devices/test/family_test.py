@@ -91,9 +91,10 @@ except layered.LayerError as e:
     ok("family folder names are unique over the axes (%s)" % e, False)
 for f, d in sorted(fams.items()):
     for p in sorted(os.listdir(os.path.join(G, d))):
-        for kind in (".toml", ".menu.json"):
-            if p.endswith(kind):
-                ok("%s/%s is named after its folder (%s%s)" % (d, p, f, kind), p == f + kind)
+        if p.endswith(".toml"):
+            ok("%s/%s is named after its folder (%s.toml)" % (d, p, f), p == f + ".toml")
+        elif p.endswith(".menu.json"):   # a second layer, for the models that have more: FAMILY-WHAT.menu.json
+            ok("%s/%s is named after its folder (%s.menu.json, %s-WHAT.menu.json)" % (d, p, f, f), p == f + ".menu.json" or p.startswith(f + "-"))
 for v in sorted(os.listdir(os.path.join(G, "vendors"))):
     for x in sorted(os.listdir(os.path.join(G, "vendors", v))):
         if os.path.isdir(os.path.join(G, "vendors", v, x)) and any(n.endswith(".toml") for n in os.listdir(os.path.join(G, "vendors", v, x))):
