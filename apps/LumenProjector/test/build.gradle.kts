@@ -40,6 +40,7 @@
 //                    power/: the remote's power key, the power actions and the sleep timer over a projector that the test plays
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
 //                    ui/PagedPanelTest: a page that is drawn anew in the middle of its own change
+//                    home/FailedStartTest: apps that crash before their first window
 //                    AkPatternTest: which board the camera sees; CornerViewTest, ZoomStageTest, ShiftRangeViewTest: their pictures and words in every language
 //                    dream/ScreensaverTest, ScreensaverRowsTest: a night with a screensaver on any projector and its rows
 //                    StatsJobTest: the statistics go once a day where the updater sends them too
@@ -98,7 +99,7 @@ tasks.named<Test>("test") {
 // the cards and the power key reach the menu, and the menu reaches into most of the shared modules. The adapter of the MT9681 stands behind Family here
 val adapters = listOf("mt9681-aidl", "gmpf-base", "gmpf", "hidl", "hidl-gmpf", "play6-hidl").map { lumen.root.resolve("vendors/xgimi/hal/$it") }
 lumen.androidClasses(plain + app + adapters.map { it.resolve("src") } + adapters[0].resolve("test/parts"),
-    *listOf("App", "BootReceiver", "KeyReceiver", "dream/ClockDream", "eye/EyeKeys", "geometry/MotorThread", "geometry/OwedStore", "home/HomeScreens", "home/PanelRequestReceiver", "panel/CornerPanel", "panel/GameMenuIo", "panel/PlacementRows",
+    *listOf("App", "BootReceiver", "KeyReceiver", "dream/ClockDream", "eye/EyeKeys", "geometry/MotorThread", "geometry/OwedStore", "home/FailedStart", "home/HomeScreens", "home/PanelRequestReceiver", "panel/CornerPanel", "panel/GameMenuIo", "panel/PlacementRows",
         "panel/ZoomPanel", "power/LevelLoan", "power/OtaStateReceiver", "power/PowerKey", "power/SleepRule", "sys/AndroidBoot", "sys/CastOff", "video/VideoCards", "video/VideoFormat")
         .map { "org/lumen/projector/$it.java" }.toTypedArray(),
     "org/lumen/aipq/StyleTable.java", "org/lumen/core/android/ModuleMenu.java", "org/lumen/stats/StatsJob.java")

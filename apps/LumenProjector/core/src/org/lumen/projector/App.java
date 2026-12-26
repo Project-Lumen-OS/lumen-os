@@ -15,6 +15,7 @@ import android.util.Log;
 
 import org.lumen.core.android.RollbackWatch;
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.home.FailedStart;
 import org.lumen.projector.host.ModuleStep;
 import org.lumen.projector.host.PartsStart;
 import org.lumen.projector.host.ProjectorModules;
@@ -80,6 +81,7 @@ public final class App extends Application {
         }
         List<ModuleStep> all = new ArrayList<>();
         ModuleStep.run("parts", () -> all.addAll(modules.steps(this)));
+        all.add(ModuleStep.of("FailedStart", () -> FailedStart.install(this)));
         all.add(ModuleStep.of("screen receiver", this::listenToScreen));
         all.add(ModuleStep.of("after the start", () -> modules.started(this)));
         all.add(ModuleStep.of("what waited for the parts", PartsStart::over));

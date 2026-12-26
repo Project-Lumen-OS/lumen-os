@@ -107,6 +107,7 @@ public abstract class Projector {
         ReflectionHelpers.setStaticField(org.lumen.projector.ui.OverlayHost.class, "sInstance", null);
         ReflectionHelpers.setStaticField(OverlayPanelHost.class, "sInstance", null);
         ReflectionHelpers.setStaticField(PowerKey.class, "sPress", null);
+        ReflectionHelpers.setStaticField(org.lumen.projector.host.PartsStart.class, "sOver", 0L);
         ReflectionHelpers.setStaticField(PowerKey.class, "sMenu", null);
         display(true);
         startApp();

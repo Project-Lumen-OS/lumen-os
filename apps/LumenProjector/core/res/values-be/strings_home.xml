@@ -6,4 +6,5 @@
     <string name="launcher_confirm_lumen">Уключыцца Lumen Home, а класічны галоўны экран выключыцца. Вярнуцца можна тут у любы момант.</string>
     <string name="launcher_switch_failed">Не ўдалося змяніць галоўны экран</string>
     <string name="search_unavailable">Пошук недаступны</string>
+    <string name="toast_app_not_started">Праграма не запусцілася</string>
 </resources>

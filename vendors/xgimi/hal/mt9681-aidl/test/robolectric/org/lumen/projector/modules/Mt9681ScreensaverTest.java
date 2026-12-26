@@ -113,7 +113,7 @@ public final class Mt9681ScreensaverTest extends Mt9681Evening {
         settle();
         assertThat(sent()).isEmpty();
         shadowOf(app.getSystemService(PowerManager.class)).turnScreenOn(true);
-        MenuHost.halThread().execute(core::wake);
+        MenuHost.halThread().execute(core.waking());
         settle();
         assertThat(sent()).containsExactly(call(LEVEL, 0));
         light.giveBack();

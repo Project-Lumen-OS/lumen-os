@@ -6,4 +6,5 @@
     <string name="launcher_confirm_lumen">Включится Lumen Home, а классический главный экран выключится. Вернуться можно здесь в любой момент.</string>
     <string name="launcher_switch_failed">Не удалось сменить главный экран</string>
     <string name="search_unavailable">Поиск недоступен</string>
+    <string name="toast_app_not_started">Приложение не запустилось</string>
 </resources>

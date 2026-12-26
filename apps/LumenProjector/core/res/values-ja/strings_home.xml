@@ -6,4 +6,5 @@
     <string name="launcher_confirm_lumen">Lumen Home がオンになり、クラシックのホーム画面はオフになります。ここからいつでも戻せます。</string>
     <string name="launcher_switch_failed">ホーム画面を切り替えられませんでした</string>
     <string name="search_unavailable">検索を利用できません</string>
+    <string name="toast_app_not_started">アプリを起動できませんでした</string>
 </resources>

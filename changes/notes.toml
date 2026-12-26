@@ -62,6 +62,14 @@ jmgo = "kd11cn"
 
 # ---------------------------------------------------------------- since the betas of 25 December
 [[note]]
+id = "no-hangs"
+day = "2026-12-26"
+for = "all"
+from = "no-hangs-1226.md"
+en = "Fewer errors: the power key or the gear right after the start, the end of a screensaver with a clock, and a slider in a page that closes no longer make Android stop an app. When an app crashes as it starts, the home screen comes back and says so."
+ru = "Меньше ошибок: кнопка питания или шестерёнка сразу после запуска, выход из заставки с часами и ползунок на странице, которая закрывается, больше не приводят к ошибке Android. Если приложение упало при запуске, вернётся главный экран и скажет об этом."
+
+[[note]]
 id = "files-waits"
 day = "2026-12-26"
 for = "all"

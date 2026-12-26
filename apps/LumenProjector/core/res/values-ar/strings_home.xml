@@ -6,4 +6,5 @@
     <string name="launcher_confirm_lumen">سيتم تشغيل Lumen Home وإيقاف الشاشة الرئيسية الكلاسيكية. يمكنك العودة من هنا في أي وقت.</string>
     <string name="launcher_switch_failed">تعذّر تبديل الشاشة الرئيسية</string>
     <string name="search_unavailable">البحث غير متاح</string>
+    <string name="toast_app_not_started">لم يبدأ التطبيق</string>
 </resources>
