@@ -78,4 +78,7 @@
     <string name="update_chip_busy">جارٍ التحديث إلى Lumen OS %1$s</string>
     <string name="update_chip_restart">أعد التشغيل للتحديث</string>
     <string name="update_hide">إخفاء حتى الإصدار التالي</string>
+    <string name="battery_level">البطارية %1$s</string>
+    <string name="battery_charging">البطارية %1$s، قيد الشحن</string>
+    <string name="battery_plugged">البطارية %1$s، محوّل الطاقة موصول</string>
 </resources>

@@ -78,4 +78,7 @@
     <string name="update_chip_busy">Update auf Lumen OS %1$s läuft</string>
     <string name="update_chip_restart">Zum Aktualisieren neu starten</string>
     <string name="update_hide">Bis zur nächsten Version ausblenden</string>
+    <string name="battery_level">Akku %1$s</string>
+    <string name="battery_charging">Akku %1$s, wird geladen</string>
+    <string name="battery_plugged">Akku %1$s, Netzteil angeschlossen</string>
 </resources>

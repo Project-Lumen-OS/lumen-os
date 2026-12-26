@@ -78,4 +78,7 @@
     <string name="update_chip_busy">Lumen OS %1$s(으)로 업데이트 중</string>
     <string name="update_chip_restart">다시 시작하여 업데이트</string>
     <string name="update_hide">다음 버전까지 숨기기</string>
+    <string name="battery_level">배터리 %1$s</string>
+    <string name="battery_charging">배터리 %1$s, 충전 중</string>
+    <string name="battery_plugged">배터리 %1$s, 전원 어댑터 연결됨</string>
 </resources>

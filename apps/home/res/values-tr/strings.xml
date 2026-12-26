@@ -78,4 +78,7 @@
     <string name="update_chip_busy">Lumen OS %1$s sürümüne güncelleniyor</string>
     <string name="update_chip_restart">Güncellemek için yeniden başlat</string>
     <string name="update_hide">Sonraki sürüme kadar gizle</string>
+    <string name="battery_level">Pil %1$s</string>
+    <string name="battery_charging">Pil %1$s, şarj oluyor</string>
+    <string name="battery_plugged">Pil %1$s, güç adaptörü takılı</string>
 </resources>

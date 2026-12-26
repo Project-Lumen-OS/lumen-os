@@ -13,6 +13,7 @@ import android.content.IntentFilter;
 import android.content.pm.ActivityInfo;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
+import android.content.pm.ProviderInfo;
 import android.database.Cursor;
 import android.database.MatrixCursor;
 import android.media.tv.TvContract;
@@ -50,6 +51,7 @@ import org.lumen.home.data.HomeData;
 import org.lumen.home.data.SnapshotFile;
 import org.lumen.home.data.TvpSource;
 import org.lumen.home.model.Lanes;
+import org.lumen.home.proj.ProjectorBridge;
 import org.lumen.home.ui.CalmView;
 import org.lumen.home.ui.StatusView;
 import org.lumen.home.ui.TileView;
@@ -94,6 +96,7 @@ final class HomeOnScreen {
         Tv.NEXT.clear();
         Tv.keeps = false;
         Updater.state = "";
+        ReflectionHelpers.setStaticField(ProjectorBridge.class, "sDevice", null);
         Clicks.HEARD.clear();
         assets();
         shadowOf(app).grantPermissions(TvpSource.PERM_ALL);
@@ -209,6 +212,23 @@ final class HomeOnScreen {
     HomeOnScreen update(String state, String version) {
         Updater.state = state;
         Updater.version = version;
+        return this;
+    }
+
+    /** The projector has a battery of its own, and its app says how full it is. */
+    HomeOnScreen battery(int level, boolean adapter) {
+        Battery.level = level;
+        Battery.adapter = adapter;
+        if (app.getPackageManager().resolveContentProvider(ProjectorBridge.DEVICE_AUTHORITY, 0) == null) {
+            ProviderInfo p = new ProviderInfo();
+            p.authority = ProjectorBridge.DEVICE_AUTHORITY;
+            p.name = Battery.class.getName();
+            p.packageName = "org.lumen.projector";
+            p.applicationInfo = component("org.lumen.projector", p.name, "Projector", true).applicationInfo;
+            shadowOf(app.getPackageManager()).addOrUpdateProvider(p);
+            Robolectric.setupContentProvider(Battery.class, ProjectorBridge.DEVICE_AUTHORITY);
+        }
+        app.getContentResolver().notifyChange(ProjectorBridge.DEVICE_BATTERY_URI, null);
         return this;
     }
 
@@ -513,6 +533,33 @@ final class HomeOnScreen {
             Bundle b = new Bundle();
             b.putString("state", state);
             b.putString("version", version);
+            return b;
+        }
+
+        @Override public Cursor query(Uri u, String[] p, String s, String[] a, String o) { return null; }
+
+        @Override public String getType(Uri u) { return null; }
+
+        @Override public Uri insert(Uri u, ContentValues v) { return null; }
+
+        @Override public int delete(Uri u, String s, String[] a) { return 0; }
+
+        @Override public int update(Uri u, ContentValues v, String s, String[] a) { return 0; }
+    }
+
+    /** The projector app of a projector with a battery. */
+    public static final class Battery extends ContentProvider {
+        static int level;
+        static boolean adapter;
+
+        @Override public boolean onCreate() { return true; }
+
+        @Override public Bundle call(String method, String arg, Bundle extras) {
+            Bundle b = new Bundle();
+            b.putBoolean("present", level >= 0);
+            b.putInt("level", level);
+            b.putBoolean("adapter", adapter);
+            b.putBoolean("charging", adapter && level < 100);
             return b;
         }
 

@@ -11,7 +11,9 @@ import android.media.tv.TvContract;
 import android.os.SystemClock;
 import android.provider.Settings;
 import android.view.KeyEvent;
+import android.view.View;
 
+import java.util.ArrayList;
 import java.util.Map;
 
 import org.junit.After;
@@ -142,6 +144,34 @@ public final class HomePartsTest {
         home.pass(1_000);
         assertThat(home.dump().get("lumen.cont")).isEqualTo("ids=wn:1,wn:3,wn:4");
         assertThat(focus()).isEqualTo("continue:1");
+    }
+
+    private String corner() { return home.dump().get("lumen.status"); }
+
+    /** A projector with a battery of its own tells how full it is, and Home follows it. */
+    @Test public void theBatteryOfTheProjector() {
+        home.apps(1).battery(64, false).open();
+        assertThat(corner()).contains(" battery=64% ");
+        assertWithMessage("read aloud").that(said("64%")).isEqualTo("battery_level 64%");
+        home.battery(65, true).pass(1_000);
+        assertThat(corner()).contains(" battery=65% ");
+        assertThat(said("65%")).isEqualTo("battery_charging 65%");
+        home.battery(100, true).pass(1_000);
+        assertThat(said("100%")).isEqualTo("battery_plugged 100%");
+        home.battery(-1, false).pass(1_000);
+        assertWithMessage("it cannot be read").that(corner()).doesNotContain("battery");
+    }
+
+    private String said(String figure) {
+        ArrayList<View> found = new ArrayList<>();
+        home.screen().getWindow().getDecorView().findViewsWithText(found, figure, View.FIND_VIEWS_WITH_TEXT);
+        return String.valueOf(found.get(0).getContentDescription());
+    }
+
+    @Test public void aProjectorWithoutABatteryHasNoMark() {
+        home.apps(1).open();
+        assertThat(corner()).startsWith("net=");
+        assertThat(corner()).doesNotContain("battery");
     }
 
     /** The next start shows the last screen before anything is loaded, also what was changed on it. */

@@ -78,4 +78,7 @@
     <string name="update_chip_busy">Оновлення до Lumen OS %1$s</string>
     <string name="update_chip_restart">Перезапустити для оновлення</string>
     <string name="update_hide">Сховати до наступної версії</string>
+    <string name="battery_level">Батарея %1$s</string>
+    <string name="battery_charging">Батарея %1$s, заряджається</string>
+    <string name="battery_plugged">Батарея %1$s, блок живлення підключено</string>
 </resources>

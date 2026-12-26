@@ -78,4 +78,7 @@
     <string name="update_chip_busy">Lumen OS %1$s нұсқасына жаңартылуда</string>
     <string name="update_chip_restart">Жаңарту үшін қайта іске қосу</string>
     <string name="update_hide">Келесі нұсқаға дейін жасыру</string>
+    <string name="battery_level">Батарея %1$s</string>
+    <string name="battery_charging">Батарея %1$s, зарядталуда</string>
+    <string name="battery_plugged">Батарея %1$s, қуат адаптері қосулы</string>
 </resources>

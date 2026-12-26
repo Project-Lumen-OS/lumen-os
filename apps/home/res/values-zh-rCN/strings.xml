@@ -78,4 +78,7 @@
     <string name="update_chip_busy">正在更新到 Lumen OS %1$s</string>
     <string name="update_chip_restart">重启以完成更新</string>
     <string name="update_hide">在下个版本前隐藏</string>
+    <string name="battery_level">电池电量 %1$s</string>
+    <string name="battery_charging">电池电量 %1$s，正在充电</string>
+    <string name="battery_plugged">电池电量 %1$s，电源适配器已接入</string>
 </resources>

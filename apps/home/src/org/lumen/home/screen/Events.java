@@ -29,8 +29,8 @@ import java.util.List;
 import java.util.function.Consumer;
 
 /**
- * What Home hears of while it is on screen: the time, apps, drives, HDMI ports, the network, the updater, Continue watching
- * and a layout that somebody else wrote. Each one goes to the part of the page that it is about.
+ * What Home hears of while it is on screen: the time, apps, drives, HDMI ports, the network, the battery, the updater, Continue
+ * watching and a layout that somebody else wrote. Each one goes to the part of the page that it is about.
  */
 public final class Events {
     private final Context mContext;
@@ -44,7 +44,7 @@ public final class Events {
 
     private final List<BroadcastReceiver> mReceivers = new ArrayList<>();
     private final List<ContentObserver> mObservers = new ArrayList<>();
-    private boolean mProgramsHeard;
+    private boolean mUnlockedHeard;
     private HdmiPorts.Watch mPorts;
     private ConnectivityManager.NetworkCallback mNet;
 
@@ -74,7 +74,7 @@ public final class Events {
         mApp.setHomeListener(() -> mContent.loadSoon(false));
         // a cable in or out, a device asleep
         mPorts = HdmiPorts.watch(mContext, mMain, () -> mContent.loadSoon(false));
-        programs();
+        unlocked();
         // Home's own writes are on screen already (or on the way): only another writer's layout is laid out. The settings
         // provider is direct boot aware, unlike TvProvider
         observe(Settings.Secure.getUriFor(HomeLayout.KEY), false, () -> {
@@ -91,17 +91,28 @@ public final class Events {
         mApp.setHomeListener(null);
         mReceivers.clear();
         mObservers.clear();
-        mProgramsHeard = false;
+        mUnlockedHeard = false;
         mNet = null;
         mPorts = null;
     }
 
-    /** Continue watching. TvProvider is not direct boot aware: it is heard after the unlock only, which calls this again. */
-    public void programs() {
-        if (mProgramsHeard || !mApp.gate().unlocked()) return;
-        mProgramsHeard = true;
+    /** Continue watching and the battery. Their providers are not direct boot aware: heard after the unlock only, which calls this again. */
+    public void unlocked() {
+        if (mUnlockedHeard || !mApp.gate().unlocked()) return;
+        mUnlockedHeard = true;
         observe(TvContract.WatchNextPrograms.CONTENT_URI, true, () -> mContent.loadSoon(false));
         observe(TvContract.PreviewPrograms.CONTENT_URI, true, () -> mContent.loadSoon(false));
+        // the projector app of a projector with a battery of its own tells of it, after the unlock too. The others have nobody to ask
+        if (!ProjectorBridge.hasDeviceState(mContext)) return;
+        observe(ProjectorBridge.DEVICE_BATTERY_URI, false, this::battery);
+        battery();
+    }
+
+    private void battery() {
+        mApp.io().post(() -> {
+            ProjectorBridge.Battery b = ProjectorBridge.battery(mContext);
+            mMain.post(() -> mCorner.setBattery(b));
+        });
     }
 
     private void network() {

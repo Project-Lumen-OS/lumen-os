@@ -8,6 +8,8 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import org.lumen.home.R;
+import org.lumen.home.proj.ProjectorBridge;
 import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Elevation;
 import org.lumen.ui.theme.Theme.Space;
@@ -15,8 +17,12 @@ import org.lumen.ui.theme.Theme.Type;
 import org.lumen.ui.theme.Theme.Weight;
 import org.lumen.ui.theme.Theme.Text;
 
+import java.text.NumberFormat;
+import java.util.Locale;
+
 /**
- * The Витрина's corner: the update chip while an update waits ({@link UpdateChip}), the network mark, weather (icon
+ * The Витрина's corner: the update chip while an update waits ({@link UpdateChip}), the network mark, the battery of a
+ * projector that has one ({@link BatteryIcon} and its figure, never made on the others), weather (icon
  * 32, 26/500) and the clock (34/600, tabular digits), right aligned on the margin at y 56. White with a soft shadow
  * over art, the theme's ink on the bare field.
  */
@@ -24,6 +30,11 @@ public class StatusView extends LinearLayout {
     private final ImageView mWxIcon, mNet, mVpn;
     private final TextView mWx, mClock;
     private final UpdateChip mUpdate;
+    private ImageView mBatteryIcon;
+    private TextView mBattery;
+    /** This little is left, on the battery alone: its mark stands out of the others. */
+    private static final int BATTERY_LOW = 20;
+    private boolean mBatteryLow;
     private boolean mOnArt = true;
 
     public StatusView(Context c) {
@@ -81,12 +92,19 @@ public class StatusView extends LinearLayout {
         // digits only: laid out left to right in every language (in Arabic the right to left paragraph with the
         // clock's negative tracking measured it short and cut its last digit, 14:0)
         mClock.setTextDirection(View.TEXT_DIRECTION_LTR);
+        if (mBattery != null) {
+            int ink = mBatteryLow ? t1 : t2;
+            Theme.text(mBattery, Text.CAPTION, ink);
+            mBattery.setFontFeatureSettings("tnum");
+            mBatteryIcon.setColorFilter(ink);
+        }
         mWxIcon.setColorFilter(t2);
         mNet.setColorFilter(t2);
         mVpn.setColorFilter(t2);
         float r = mOnArt ? Theme.pxf(Elevation.E5) : 0;
         mWx.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? Color.BLACK_SHADOW_HOME_CLOCK : 0);
         mClock.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? Color.BLACK_SHADOW_HOME_CLOCK : 0);
+        if (mBattery != null) mBattery.setShadowLayer(r, 0, mOnArt ? Theme.pxf(1) : 0, mOnArt ? Color.BLACK_SHADOW_HOME_CLOCK : 0);
         if (mUpdate != null) mUpdate.restyle();
     }
 
@@ -108,12 +126,39 @@ public class StatusView extends LinearLayout {
         mVpn.setVisibility(vpn ? VISIBLE : GONE);
     }
 
+    /** The internal battery behind the network mark, null: none, or it could not be read. */
+    public void setBattery(ProjectorBridge.Battery b) {
+        if (b == null && mBattery == null) return;
+        if (mBattery == null) {
+            int at = indexOfChild(mVpn) + 1;
+            mBatteryIcon = new ImageView(getContext());
+            LayoutParams ip = new LayoutParams(Theme.px(30), Theme.px(30));
+            ip.setMarginStart(Theme.px(Space.ITEM_GAP_HOME_STATUS_GAP));
+            addView(mBatteryIcon, at, ip);
+            mBattery = new TextView(getContext());
+            LayoutParams tp = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT);
+            tp.setMarginStart(Theme.px(Space.ICON_GAP_HOME_STATUS));
+            addView(mBattery, at + 1, tp);
+        }
+        mBatteryIcon.setVisibility(b == null ? GONE : VISIBLE);
+        mBattery.setVisibility(b == null ? GONE : VISIBLE);
+        if (b == null) return;
+        String figure = NumberFormat.getPercentInstance(Locale.getDefault()).format(b.level / 100.0);
+        mBattery.setText(figure);
+        mBattery.setContentDescription(getContext().getString(!b.adapter ? R.string.battery_level
+                : b.charging ? R.string.battery_charging : R.string.battery_plugged, figure));
+        mBatteryIcon.setImageDrawable(new BatteryIcon(b.level, b.adapter));
+        mBatteryLow = !b.adapter && b.level <= BATTERY_LOW;
+        restyle();
+    }
+
     private boolean mTimeShown = true, mWxOn, mVpnOn;
     private int mNetIcon = -1;
 
     /** The corner for {@code dumpsys activity} (test/ui): the network mark (NetIcon, -1 never set), VPN key, clock. */
     public String state() {
-        return "net=" + mNetIcon + " vpn=" + mVpnOn + " clock=" + mTimeShown + " update="
+        return "net=" + mNetIcon + " vpn=" + mVpnOn
+                + (mBattery == null || mBattery.getVisibility() != VISIBLE ? "" : " battery=" + mBattery.getText()) + " clock=" + mTimeShown + " update="
                 + (mUpdate.getVisibility() == VISIBLE ? mUpdate.getText() : "-");
     }
 

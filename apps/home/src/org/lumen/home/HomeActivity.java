@@ -208,7 +208,7 @@ public class HomeActivity extends Activity {
         mContent.unlocked();
         Log.i(App.TAG, "boot: unlocked, full load");
         if (!mStarted) return; // onStart loads
-        mEvents.programs();
+        mEvents.unlocked();
         mContent.load(true);
         mClock.refresh();
     }

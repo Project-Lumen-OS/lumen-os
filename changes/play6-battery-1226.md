@@ -1,0 +1,1 @@
+- Play 6: Lumen Home shows the battery in its corner again, beside the network: how full it is, a bolt while the power adapter is in. It was gone since the new start page of November, and nothing else in Lumen showed it. Checked by tests, not yet on a projector.

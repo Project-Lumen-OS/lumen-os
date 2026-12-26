@@ -120,4 +120,8 @@
     <string name="update_chip_restart">Restart to update</string>
     <string name="update_chip_sub">@string/lumen_lumen_os_update</string>
     <string name="update_hide">Hide until the next version</string>
+    <!-- the internal battery in the corner, read aloud: %1$s is its level, "85 %" -->
+    <string name="battery_level">Battery %1$s</string>
+    <string name="battery_charging">Battery %1$s, charging</string>
+    <string name="battery_plugged">Battery %1$s, power adapter connected</string>
 </resources>
