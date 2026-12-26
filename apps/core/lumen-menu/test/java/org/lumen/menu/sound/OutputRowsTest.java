@@ -46,7 +46,6 @@ final class OutputRowsTest {
         assertThat(shown.hidden(FeatureId.SOUND_FORMAT)).isFalse();
         assertWithMessage("the value stays known").that(hidden.get(FeatureId.SOUND_FORMAT)).isEqualTo("auto");
         assertThat(hidden.hidden(FeatureId.SOUND_FORMAT)).isTrue();
-        assertWithMessage("a projector that sends none").that(menu("SPEAKER", null, false, device("SPEAKER", null, false)).has(FeatureId.SOUND_FORMAT)).isFalse();
     }
 
     @Test

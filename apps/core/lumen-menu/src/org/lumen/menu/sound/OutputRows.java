@@ -33,7 +33,6 @@ public final class OutputRows {
             if (d.earc) b.label(FeatureId.SOUND_OUTPUT, t, EARC);
         }
         b.options(FeatureId.SOUND_OUTPUT, tokens).put(FeatureId.SOUND_OUTPUT, token(s.shown));
-        if (s.format == null) return;
         b.put(FeatureId.SOUND_FORMAT, s.format.equals(OutputRules.BYPASS) ? PASSTHROUGH : s.format);
         b.hideIf(FeatureId.SOUND_FORMAT, !s.formatShown);
     }

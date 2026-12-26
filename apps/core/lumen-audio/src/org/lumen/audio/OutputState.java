@@ -17,7 +17,7 @@ public final class OutputState {
     public final String shown;
     /** The outputs to offer: Auto, Speaker, the others. One row for each kind. */
     public final List<OutputDevice> rows;
-    /** The audio format of the soundbar and the optical jack, null on a projector that does not send it. */
+    /** The audio format of the soundbar and the optical jack. */
     public final String format;
     /** The format matters now: only then a menu shows it. */
     public final boolean formatShown;
@@ -39,6 +39,6 @@ public final class OutputState {
 
     @Override public String toString() {
         return "chosen " + chosen + ", plays on " + routed + ", shown " + shown + ", rows " + rows
-                + (format == null ? "" : ", format " + format + (formatShown ? "" : " (hidden)"));
+                + ", format " + format + (formatShown ? "" : " (hidden)");
     }
 }

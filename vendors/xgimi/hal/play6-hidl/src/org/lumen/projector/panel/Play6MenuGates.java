@@ -186,7 +186,7 @@ public final class Play6MenuGates {
             FeatureId.PICTURE_KEEP_CONTRAST, FeatureId.PICTURE_HDR_AUTO, FeatureId.PICTURE_STYLE, FeatureId.PICTURE_LIGHT_RED,
             FeatureId.PICTURE_LIGHT_GREEN, FeatureId.PICTURE_LIGHT_BLUE, FeatureId.PICTURE_LIGHT_RESET, FeatureId.PICTURE_RESET,
             FeatureId.HDMI_RANGE, FeatureId.HDMI_EDID, FeatureId.PICTURE_ASPECT,
-            FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT,
+            FeatureId.SOUND_MODE, FeatureId.SOUND_EQ, FeatureId.SOUND_EARC, FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT,
             FeatureId.INPUT, FeatureId.BLUETOOTH, FeatureId.NETWORK, FeatureId.MIRRORING,
             FeatureId.GAME_MODE, FeatureId.PROJECTION_MODE, FeatureId.PROJECTION_REAR,
             FeatureId.SETTINGS_SYSTEM,

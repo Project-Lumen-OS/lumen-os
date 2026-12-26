@@ -46,12 +46,9 @@ public final class SoundOutputTest {
     /** The projector of a test. */
     private static final class Unit implements SoundOutput.Adapter {
         Jack jack = Jack.SENSED;
-        boolean digital = true;
         long again;
 
         @Override public Jack jack() { return jack; }
-
-        @Override public boolean digitalFormat() { return digital; }
 
         @Override public long reapplyAfterMs() { return again; }
     }
@@ -345,19 +342,5 @@ public final class SoundOutputTest {
         audio.connect(TYPE_HDMI_ARC, "", "arc");
         settle(0);
         assertThat(formats()).containsExactly("pcm", "pcm");
-    }
-
-    @Test
-    public void aProjectorThatDoesNotTakeTheFormatGetsNone() {
-        unit.digital = false;
-        audio.connect(TYPE_HDMI_ARC, "", "arc");
-        start();
-        model(null, MediaPath.ARC);
-        sound.booted();
-        assertThat(sound.choseFormat("bypass")).isFalse();
-        settle(0);
-        assertThat(formats()).isEmpty();
-        assertThat(sound.read().format).isNull();
-        assertThat(sound.read().formatShown).isFalse();
     }
 }

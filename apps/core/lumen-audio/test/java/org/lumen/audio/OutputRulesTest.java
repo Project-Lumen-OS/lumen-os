@@ -118,9 +118,6 @@ final class OutputRulesTest {
         Facts optical = new Facts().chosen(OPTICAL, OPTICAL);
         optical.optical = true;
         assertWithMessage("the optical jack chosen").that(optical.state().formatShown).isTrue();
-        Facts none = new Facts().with(ARC);
-        none.format = null;
-        assertWithMessage("a projector that sends none").that(none.state().formatShown).isFalse();
     }
 
     @Test

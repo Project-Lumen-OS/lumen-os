@@ -124,7 +124,7 @@ public final class Play6LiveMenuTest extends Play6Session implements LiveMenu.Wo
 
     @Test public void everyRowIsAnsweredAndEveryOptionTaken() {
         assertThat(Hal.hasGmpf2()).isTrue();
-        MenuCheck check = menu.rows().leaves(FeatureId.SOUND_OUTPUT);           // Android's sound: SoundOutputTest, OutputRowsTest
+        MenuCheck check = menu.rows().leaves(FeatureId.SOUND_OUTPUT, FeatureId.SOUND_FORMAT);           // Android's sound: SoundOutputTest, OutputRowsTest
         check.in(() -> evening(() -> pictureMode(MOVIE)));
         check.in(() -> evening(() -> pictureMode(AI)));
         check.in(() -> evening(() -> {

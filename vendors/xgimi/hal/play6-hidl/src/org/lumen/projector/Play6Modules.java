@@ -195,10 +195,8 @@ public final class Play6Modules implements ProjectorModules {
         // the vendor path switch and the chip levels, the A2DP force-use fix; behind the gate sys.boot_completed is 1, so
         // PathSwitch.install runs its boot step itself
         s.add(ModuleStep.of("BtAudio", () -> BtAudio.install(app)));
-        // after the path switch. digital_output_format is not checked on the mt5889, so its format is not sent and not offered
+        // after the path switch
         s.add(ModuleStep.of("SoundOutput", () -> SoundOutput.install(app, new ProfileSound(app) {
-            @Override public boolean digitalFormat() { return false; }
-
             @Override public long reapplyAfterMs() { return 30_000; }
         })));
         s.add(ModuleStep.of("EyeGuard", () -> EyeGuard.install(app)));

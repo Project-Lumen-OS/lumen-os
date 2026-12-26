@@ -86,7 +86,7 @@ public final class OutputRules {
 
     /**
      * {@code scan}: the outputs now; {@code addr}: the stored address of the choice; {@code settling}: the choice is younger
-     * than {@link #SETTLE_MS}; {@code seen}: a soundbar was there since the start; {@code format}: null where none is sent.
+     * than {@link #SETTLE_MS}; {@code seen}: a soundbar was there since the start.
      */
     static OutputState state(OutputDevice.Scan scan, String chosen, String addr, boolean settling, boolean seen, Jack jack,
                              boolean optical, String format) {
@@ -101,6 +101,6 @@ public final class OutputRules {
             rows.add(d);
         }
         String shown = shown(chosen, scan.playingKind, settling);
-        return new OutputState(chosen, scan.playingKind, shown, rows, format, format != null && formatShown(arcNow, soundbar, chosen));
+        return new OutputState(chosen, scan.playingKind, shown, rows, format, formatShown(arcNow, soundbar, chosen));
     }
 }

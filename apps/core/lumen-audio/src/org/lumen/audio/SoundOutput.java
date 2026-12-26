@@ -55,9 +55,6 @@ public final class SoundOutput {
 
         default Jack jack() { return Jack.SENSED; }
 
-        /** The audio HAL takes digital_output_format. */
-        default boolean digitalFormat() { return true; }
-
         /** The vendor reports the eARC link now. */
         default boolean earcLinked() { return false; }
 
@@ -185,7 +182,7 @@ public final class SoundOutput {
         if (scan.soundbar || scan.find(OutputDevice.ARC, null) != null) soundbarSeen = true;
         boolean settling = choseAt > 0 && SystemClock.uptimeMillis() - choseAt < OutputRules.SETTLE_MS;
         return OutputRules.state(scan, chosen(), prefs().getString(KEY_ADDR, ""), settling, soundbarSeen, unit.jack(), optical(),
-                unit.digitalFormat() ? format() : null);
+                format());
     }
 
     boolean chose(String kind) {
@@ -203,7 +200,7 @@ public final class SoundOutput {
     }
 
     boolean choseFormat(String format) {
-        if (!unit.digitalFormat() || format == null || !format.equals(OutputRules.format(format))) return false;
+        if (format == null || !format.equals(OutputRules.format(format))) return false;
         prefs().edit().putString(KEY_FORMAT, format).apply();
         h.post(() -> sendFormat("user"));
         return true;
@@ -286,7 +283,6 @@ public final class SoundOutput {
     }
 
     private void sendFormat(String why) {
-        if (!unit.digitalFormat()) return;
         String f = format();
         try {
             app.getSystemService(AudioManager.class).setParameters("digital_output_format=" + f);

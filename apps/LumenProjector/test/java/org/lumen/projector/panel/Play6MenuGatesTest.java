@@ -90,7 +90,8 @@ public final class Play6MenuGatesTest {
         switch (feature) {
             case PICTURE_MODE:
             case PICTURE_COLOR_TEMP: return PictureModes.model().wire(feature, token) != null;
-            case SOUND_OUTPUT: return true;                     // lumen-audio SoundOutput takes every kind, no wire
+            case SOUND_OUTPUT:
+            case SOUND_FORMAT: return true;                     // lumen-audio SoundOutput takes every kind and format, no wire
             case PROJECTION_MODE: return Placement.of(token) != null;
             case EYE: return "on".equals(token) || "off".equals(token);
             default: return false;

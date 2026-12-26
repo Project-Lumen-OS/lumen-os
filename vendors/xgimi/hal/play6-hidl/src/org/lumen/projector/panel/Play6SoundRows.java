@@ -11,7 +11,7 @@ import org.lumen.projector.hal.Play6Values;
 
 import java.util.function.Consumer;
 
-/** Sound mode, eARC and the sound output. */
+/** Sound mode, eARC, the sound output and its format. */
 final class Play6SoundRows extends Play6Rows {
     Play6SoundRows(Play6Features menu) { super(menu); }
 
@@ -33,9 +33,10 @@ final class Play6SoundRows extends Play6Rows {
         }
     }
 
-    /** Sound output: lumen-audio SoundOutput, no HAL. */
-    void setOutput(String value, Consumer<Result> cb) {
-        if (!SoundOutput.choose(OutputRows.kind(value))) { refuse(cb, null); return; }
+    /** Android's side of the sound: lumen-audio SoundOutput, no HAL. */
+    void setOutput(FeatureId feature, String value, Consumer<Result> cb) {
+        boolean ok = feature == FeatureId.SOUND_OUTPUT ? SoundOutput.choose(OutputRows.kind(value)) : SoundOutput.chooseFormat(OutputRows.format(value));
+        if (!ok) { refuse(cb, null); return; }
         menu.read(st -> cb.accept(Result.done(st)));
     }
 }

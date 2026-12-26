@@ -222,7 +222,8 @@ public final class Play6Features implements ProjectorFeatures, ProjectorFeatures
         if (no != null) { refuse(cb, no.isEmpty() ? null : no); return; }
         boolean on = "on".equals(value);
         switch (feature) {
-            case SOUND_OUTPUT: sound.setOutput(value, cb); return;
+            case SOUND_OUTPUT:
+            case SOUND_FORMAT: sound.setOutput(feature, value, cb); return;
             case LAMP_ECO: general.setEco(on, cb); return;
             case PICTURE_MODE: picture.setPictureMode(value, r, cb); return;
             case PICTURE_KEEP_CONTRAST: cb.accept(ContrastHold.option(on) ? Result.done(state()) : Result.failed(state())); return;

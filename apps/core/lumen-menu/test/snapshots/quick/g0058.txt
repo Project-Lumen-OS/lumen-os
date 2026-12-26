@@ -112,6 +112,7 @@ catalogue
     sound.eq action wide/small/round
     sound.earc toggle small/wide/round
     sound.output choice wide/small/round
+    sound.format choice wide/small/round
     sound.key_tone toggle small/wide/round
   developer
     signal.panel action wide/small
