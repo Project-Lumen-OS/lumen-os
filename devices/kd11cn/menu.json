@@ -114,7 +114,8 @@
     "settings.diagnostics": "the recorder of the gmpf projectors: it reads their vendor service",
     "power.on_ac": "it decides what a cold start does, and after one the stock runs again: its own setting counts (jmgo.option.general powerboot)"
   },
+  "hints": {"picture.mode": null},
   "keys": {"gear_long": "none"},
-  "game_menu": {"enabled": false},
+  "game_menu": {"enabled": false, "themes": null, "cec_detect": null},
   "sections": {"keystone": {"stock": "jmgo.option.projection of the stock names prjMode among the rows of the projection, the others are off", "groups": [{"rows": ["projection.mode", "projection.rear"]}]}}
 }

@@ -197,7 +197,7 @@ What its stock has to answer before the first start, because no table can know i
 
 ## Another vendor interface
 
-For a projector whose hardware nobody here can speak to yet, of a new maker or a known one. The JMGO KD11CN is the smallest example in the tree: its adapter has about 550 lines, half of them the menu, and gives an image that starts, plays, takes the keys of its remote, switches its light at sleep, and has the menu of Lumen with the rows whose calls are known. Open an issue before you begin, with the output of `getprop`.
+For a projector whose hardware nobody here can speak to yet, of a new maker or a known one. The JMGO KD11CN is the smallest example in the tree: its adapter has about 450 lines, a third of them the menu, and gives an image that starts, plays, takes the keys of its remote, switches its light at sleep, and has the menu of Lumen with the rows whose calls are known. Open an issue before you begin, with the output of `getprop`.
 
 | part of the tree | reused as it is | written once for the interface or its maker | written for each model |
 |---|---|---|---|
@@ -235,9 +235,9 @@ whose part is not in the app, and a part whose rows no menu shows.
 
 **What the second maker needed.** This is what the KD11CN took to get its menu, in the order in which it paid off:
 
-1. **A menu first, and a reason for every row.** Four rows of ten need no hardware at all: language, network, storage, screensaver, parental controls, the remote, the sleep timer. `include` of `devices/_menu/base.menu.json`, and `off` with the class or the property of the stock for everything else.
+1. **A menu first, and a reason for every row.** Of the 41 rows that the KD11CN shows only five ask its hardware. Language, storage, screensaver, parental controls, the remote and the sleep timer work by themselves. `include` of `devices/_menu/base.menu.json`, and `off` with the class or the property of the stock for everything else.
    The list of options that the stock itself reads (`jmgo.option.*` in `image/kd11cn_model_prop.txt`) says quickly what the model has. A row is `adapter` when the projector could do it, and only a text when its stock has no such thing. `featureMatrix` then has no `unread` left.
-2. **A mode of the class decides about a number.** The class of the stock with the ids had two numbers for most calls, one for DLP and one for LCoS, chosen at the start. Reading only the first branch gave a wrong actuator number for a month. Look for the switch, and for the line in a log of the unit that says which way it went.
+2. **A mode of the class decides about a number.** The class of the stock with the ids had two numbers for most calls, one for DLP and one for LCoS, chosen at the start. Reading only the first branch gave a wrong actuator number for three weeks. Look for the switch, and for the line in a log of the unit that says which way it went.
 3. **The layout of a call comes from the proxy library**, not from the Java class: `llvm-objdump -d` of `<interface>.so` shows the order of `writeUint32`, `writeBuffer` and the transaction code.
 4. **A limit that Lumen cannot keep is a limit of its own.** The stock lowers the light by the temperature of the lasers and drives the fan. None of that runs under Lumen, so the light level goes only below the light that the projector had at the start (`DlpBrightness`). A row without such a bound stays off: no focus, no zoom, no iris.
 5. **Numbers are translated in the adapter.** The projection modes 1 and 2 of this vendor are those of XGIMI the other way round. The shared rule (`Placement`) keeps its own, and `JmgoFeatures` has a table of four.

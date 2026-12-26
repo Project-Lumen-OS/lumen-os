@@ -406,8 +406,12 @@ public final class MenuProfile {
             problem(at + ": " + pm.get("page") + " is no page of a profile (a PAGE feature outside MenuSpec's fixed pages)");
             return null;
         }
+        Set<FeatureId> before = new HashSet<>(named);
         pageOrders.put(f, readGroups(sec, at + "." + f, pm.get("groups"), named));
-        if (!features.containsKey(f)) problem(at + ": page " + f + " is not a feature of the profile (its rows would vanish)");
+        // a page of a wider layer that this profile has nothing for is only not there
+        if (!features.containsKey(f) && named.stream().anyMatch(row -> !before.contains(row) && features.containsKey(row))) {
+            problem(at + ": page " + f + " is not a feature of the profile (its rows would vanish)");
+        }
         return f;
     }
 

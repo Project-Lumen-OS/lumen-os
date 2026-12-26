@@ -314,6 +314,11 @@ final class MenuSpecTest {
         // the page named in sections but not a feature of the profile: its rows would vanish
         MenuProfile gone = MenuProfile.parse(String.format(base, "", ok).replace("\"picture.settings\": {}, ", ""));
         assertWithMessage("stock page: a page row without its feature accepted").that(gone.ok()).isFalse();
+        // nor any of its rows: a wider layer names the page, and this projector has nothing for it
+        MenuProfile nothing = MenuProfile.parse(String.format(base, "", ok).replace("\"picture.settings\": {}, ", "")
+                .replace("\"picture.dynamic_black\": {}, \"picture.black_tuning\": {\"min\": -40, \"max\": 40}, \"picture.reset\": {}", "\"lamp.off\": {}"));
+        assertWithMessage("stock page: a page that this projector has nothing for refused " + nothing.problems()).that(nothing.ok()).isTrue();
+        assertWithMessage("stock page: what is left of the page").that(MenuSpec.of(nothing).rowsOf(MenuSpec.PICTURE)).containsExactly(FeatureId.LAMP, FeatureId.PICTURE_MODE).inOrder();
         // the light level of another section than Picture
         String keystoneLamp = ", \"sections\": {\"keystone\": {\"stock\": \"t\", \"groups\": [{\"rows\": [\"lamp\"]}]}, "
                 + ok.substring(", \"sections\": {".length());

@@ -2,7 +2,6 @@
 package org.lumen.projector;
 
 import static com.google.common.truth.Truth.assertThat;
-import static org.robolectric.Shadows.shadowOf;
 
 import android.app.Application;
 import android.os.PowerManager;
@@ -15,13 +14,14 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.projector.power.JmgoSleep;
 import org.lumen.projector.power.PowerActions;
+import org.lumen.testkit.AndroidCalls;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 
 /** The parts of the app of a JMGO projector, and what its power key does. */
 @RunWith(RobolectricTestRunner.class)
-@Config(sdk = 34)
+@Config(sdk = 34, shadows = AndroidCalls.Power.class)
 public final class JmgoStartTest {
     private final Application app = RuntimeEnvironment.getApplication();
 
@@ -33,8 +33,9 @@ public final class JmgoStartTest {
 
     @Test public void theSleepIsAndroidsOwn() {
         PowerActions.install(app, new JmgoSleep());
+        AndroidCalls.reset();
         PowerActions.sleep("test");
-        assertThat(app.getSystemService(PowerManager.class).isInteractive()).isFalse();
+        assertThat(AndroidCalls.calls()).containsExactly("0 sleep " + PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON + " 0");
     }
 
     /** The key of a remote is this app's, the one on the projector Android's. */

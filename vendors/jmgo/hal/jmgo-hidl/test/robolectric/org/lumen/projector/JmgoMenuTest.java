@@ -34,7 +34,7 @@ public final class JmgoMenuTest {
 
     /** What nobody has proven stays off: no motor, no camera, no eye protection that might miss somebody, and no light above the stock's table. */
     @Test public void noRowMovesAMotorOrPromisesAnEyeProtection() {
-        assertThat(model.menu.ok()).isTrue();
+        assertThat(model.menu.problems()).isEmpty();
         for (FeatureId f : new FeatureId[] {FeatureId.EYE, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_AF_NOW, FeatureId.ZOOM, FeatureId.ZOOM_MOVE, FeatureId.KEYSTONE_MANUAL,
                 FeatureId.PICTURE_IRIS, FeatureId.BOOST}) assertThat(model.menu.has(f)).isFalse();
     }
