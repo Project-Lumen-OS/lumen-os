@@ -544,7 +544,7 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         kept("an image with another magic number", sealed(full) { it.put(1024, 0) })
         kept("an image with larger blocks", sealed(full) { it.put(1024 + 12, 13) })
         kept("an image without a checksum", sealed(full) { it.putInt(1024 + 8, it.getInt(1024 + 8) and 1.inv()) })
-        kept("an image with another feature", sealed(full) { it.putInt(1024 + 80, 3) })
+        kept("an image with another feature", sealed(full) { it.putInt(1024 + 80, 5) })
         kept("an image with another length", sealed(full) { it.putInt(1024 + 36, it.getInt(1024 + 36) + 1) })
         kept("an image that was cut", full.copyOf(full.size - 4096))
         kept("an image with a wrong checksum", full.clone().also { it[1028] = (it[1028].toInt() xor 1).toByte() })
