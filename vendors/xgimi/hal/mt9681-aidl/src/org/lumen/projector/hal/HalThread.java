@@ -52,7 +52,7 @@ public final class HalThread {
     }
 
     /** {@code j} until the vendor takes it, for {@code ms} at most. A call that this model does not have is not waited for. */
-    static void until(String what, long ms, Job j) { attempt(what, ms, j, 0); }
+    public static void until(String what, long ms, Job j) { attempt(what, ms, j, 0); }
 
     private static void attempt(String what, long left, Job j, long wait) {
         h().postDelayed(() -> {

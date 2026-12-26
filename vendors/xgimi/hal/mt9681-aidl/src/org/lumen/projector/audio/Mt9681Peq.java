@@ -6,6 +6,7 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.panel.SoundState;
 import org.lumen.xgimi.audio.MediaPath;
 import org.lumen.xgimi.audio.PathSwitch;
@@ -32,7 +33,6 @@ public final class Mt9681Peq implements PeqEngine.Vendor {
     private static final AtomicInteger CHANGES = new AtomicInteger();
     /** When Lumen itself turned the filters on or off. */
     private static volatile long sWroteAt = -ECHO_MS;
-    private static volatile Runnable sConnected = () -> { };
 
     private Mt9681Peq() {}
 
@@ -41,9 +41,6 @@ public final class Mt9681Peq implements PeqEngine.Vendor {
         PeqEngine eq = PeqEngine.install(app, PROFILE, new Mt9681Peq());
         PathSwitch.addConfirmedListener(path -> eq.again("output " + path + " confirmed", AFTER_OUTPUT_MS));
     }
-
-    /** "lumen-hal": the vendor has its callbacks, at its start and after every new one. */
-    public static void connected() { sConnected.run(); }
 
     /** An audio event of the vendor, on its binder thread. */
     public static void onAudioEvent(int type) {
@@ -67,7 +64,7 @@ public final class Mt9681Peq implements PeqEngine.Vendor {
     /** The vendor's service needs no handshake from this app. */
     @Override public boolean ready() { return true; }
 
-    @Override public void onConnected(Runnable r) { sConnected = r; }
+    @Override public void onConnected(Runnable r) { VendorEvents.whenConnected(loaded -> r.run()); }
 
     @Override public long[] afterConnect(boolean first) { return first ? AFTER_START_MS.clone() : AFTER_RECONNECT_MS.clone(); }
 

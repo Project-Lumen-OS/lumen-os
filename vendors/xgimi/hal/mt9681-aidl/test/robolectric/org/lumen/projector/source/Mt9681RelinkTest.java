@@ -6,8 +6,10 @@ import org.junit.Test;
 import org.lumen.hdmi.HdmiRelink;
 import org.lumen.hdmi.RelinkSession;
 import org.lumen.projector.Mt9681Evening;
+import org.lumen.projector.Mt9681Unit;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.VendorEvents;
 import org.lumen.testkit.AppProcess;
 import org.robolectric.annotation.Config;
 
@@ -25,8 +27,10 @@ public final class Mt9681RelinkTest extends Mt9681Evening {
             on(model);
             relink = new RelinkSession(app, new RelinkSession.World() {
                 @Override public void starts() {
+                    Mt9681Unit.newProcess();
                     Mt9681InputWindow.install(app);
                     HdmiRelink.install(app, new Mt9681RelinkHost());
+                    VendorEvents.install();
                 }
 
                 @Override public void pass(long ms) {

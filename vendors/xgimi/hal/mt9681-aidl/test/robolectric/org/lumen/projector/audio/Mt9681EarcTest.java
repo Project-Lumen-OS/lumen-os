@@ -17,9 +17,12 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.audio.SoundOutput;
+import org.lumen.projector.Mt9681Evening;
+import org.lumen.projector.Mt9681Unit;
 import org.lumen.projector.cec.EarcLink;
 import org.lumen.projector.hal.FakeVendor;
 import org.lumen.projector.hal.FakeVendor.Stock;
+import org.lumen.projector.hal.VendorEvents;
 import org.lumen.testkit.AppProcess;
 import org.lumen.testkit.FakeAudio;
 import org.lumen.testkit.WordParcel;
@@ -46,6 +49,7 @@ public final class Mt9681EarcTest {
         nobodyListens();
         ShadowSystemProperties.override("ro.boot.xgimi.modelname", "G0111");
         FakeVendor.start(Stock.X50_V1338);
+        Mt9681Unit.newProcess();
         FakeVendor.answers("getEARCStatus", ARC_ONLY);
         audio = FakeAudio.of(app);
         audio.connect(AudioDeviceInfo.TYPE_BUILTIN_SPEAKER, "", "speaker");
@@ -53,6 +57,7 @@ public final class Mt9681EarcTest {
         SoundOutput.install(app, new SoundOutput.Adapter() { });
         SoundOutput.chooseFormat("bypass");
         EarcLink.install(app);
+        VendorEvents.install();
         AppProcess.settle();
         audio.hal.clear();
         this.arc = arc;
@@ -91,7 +96,7 @@ public final class Mt9681EarcTest {
     @Test public void theFormatOfTheUserGoesOutAgainWithEachChangeOfTheLink() {
         assertThat(EarcLink.linked()).isFalse();
         assertThat(told()).isEqualTo(0);
-        assertThat(FakeVendor.asked()).containsExactly("getEARCStatus");
+        assertThat(Mt9681Evening.sentOf("getEARCStatus")).containsExactly("getEARCStatus");
         assertThat(formats(LINKED)).containsExactly("digital_output_format=bypass");
         assertThat(EarcLink.linked()).isTrue();
         assertThat(told()).isEqualTo(1);

@@ -34,6 +34,9 @@ public final class Mt9681StartTest {
         before("CecVendorWake", "SleepSource", "a sleep asks the wake flag");
         before("Mt9681InputWindow", "GameMenu", "the game menu asks which input is shown");
         before("Mt9681LampOff", "PowerActions", "the power key gives the light of this boot back");
+        for (String s : new String[] {"FocusEvents", "Mt9681AudioPath", "Mt9681Peq", "HdmiRelink", "Mt9681InputWindow", "Mt9681Parts", "EarcLink"}) {
+            before(s, "TvEvents", "it hears of every connect of the vendor, which begins there");
+        }
         assertWithMessage("no part twice").that(order).containsNoDuplicates();
     }
 }

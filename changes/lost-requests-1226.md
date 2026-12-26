@@ -3,3 +3,5 @@
 - Every projector: a problem report, a new HDMI mode, the HDMI receiver and the device files at the start no longer lose a request that comes while the helper of the one before is just ending. Checked by tests, not yet on a projector.
 - Z9X, RS 20, T10 and Z9X HB: when Lumen's top speed for a console gets lost on its way to the vendor, the speed of the user still comes back after the game. After a new picture on HDMI the rate is read before the settings for a console are judged. Checked by tests, not yet on a projector.
 - The statistics go once a day. Before, a projector with Lumen Updater sent them twice.
+- X50, TITAN, RS30, MIRA, AURA, Dangbei S9: after a restart of the projector's control program the sound path, the HDMI input on the window, the HDMI mode of an input and
+  the eARC link are told or asked again at once. Before, the sound could stay muted until the screen went off and on. The commands of the serial port come again too.

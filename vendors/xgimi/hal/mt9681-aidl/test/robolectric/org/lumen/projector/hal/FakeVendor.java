@@ -123,13 +123,13 @@ public final class FakeVendor extends ShadowServiceManager {
     }
 
     /** The vendor starts, after its death too. */
-    static void again(Stock stock) {
+    public static void again(Stock stock) {
         ShadowSystemProperties.override("ro.vendor.build.version.incremental", stock.version);
         sNow = new Process(stock);
     }
 
     /** The vendor process ends, and Android tells who watches it. */
-    static void die() {
+    public static void die() {
         Process p = sNow;
         sNow = null;
         for (IBinder.DeathRecipient r : p.watchers) r.binderDied();

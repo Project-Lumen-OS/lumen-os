@@ -10,18 +10,18 @@ import org.lumen.hdmi.RelinkHost;
 import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.hal.HdmiGmpf;
+import org.lumen.projector.hal.VendorEvents;
 
 import java.util.function.Consumer;
 
 /**
  * The family's side of the shared HDMI relink (apps/core/lumen-hdmi HdmiRelink): GmTvManager 106 getSignalStatus
  * and 39 / 40 get / setEdidVersion with the two stock HDMI mode values (HdmiHal.EDID: Compatible 0, Enhanced 1), on
- * the "lumen-hal" thread. The vendor binder is fetched per call (lumen-hal AidlTransport), so there is no connect event:
- * what a dead process owed is looked at once at the process start. Data and plumbing only.
+ * the "lumen-hal" thread. Data and plumbing only.
  */
 public final class Mt9681RelinkHost implements RelinkHost {
     private static final String TAG = "LumenRelink";
-    /** The EDID versions TV 40 takes on this family (Gmpf.edidVersionSet refuses any other). */
+    /** The EDID versions TV 40 takes on this family (HdmiGmpf.edidVersionSet refuses any other). */
     static final int[] EDID_VERSIONS = HdmiHal.EDID.wires();
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
 
@@ -70,5 +70,5 @@ public final class Mt9681RelinkHost implements RelinkHost {
         return true;
     }
 
-    @Override public void onConnect(Job j) { run(j); }
+    @Override public void onConnect(Job j) { VendorEvents.whenConnected(loaded -> run(j)); }
 }

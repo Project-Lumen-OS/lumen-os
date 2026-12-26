@@ -13,6 +13,7 @@ import org.lumen.hdmi.InputWindow;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.VendorEvents;
 
 /**
  * The input window (lumen-hdmi InputWindow) of the MT9681 projectors: GmTvManager 3 switchInputSource and 4
@@ -47,8 +48,7 @@ public final class Mt9681InputWindow implements InputWindow.Host {
         HalThread.postDelayed("input window", g -> job.run(vendor(g)), ms);
     }
 
-    /** The binder is fetched for every call, so there is no connect to wait for: once, now. */
-    @Override public void onConnect(Runnable r) { HalThread.post("input window", g -> r.run()); }
+    @Override public void onConnect(Runnable r) { VendorEvents.whenConnected(loaded -> r.run()); }
 
     @Override public int[] shown() { return HdmiPorts.shown(app); }
 

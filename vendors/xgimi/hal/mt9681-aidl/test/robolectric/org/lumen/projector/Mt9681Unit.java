@@ -46,13 +46,18 @@ public final class Mt9681Unit {
         ShadowSystemProperties.override(HashRule.FIRMWARE_PROP, firmware);
         ModelMenu.load(name -> Files.newInputStream(model.asset(name)));
         Parts.ALL = parts(model);
+        newProcess();
+        ReflectionHelpers.setStaticField(Mt9681Game.class, "sWrites", null);
+        PictureHolds.use(new PictureHoldStore(app));
+        return GmpfModel.ruleOf(code).hashOn(firmware);
+    }
+
+    /** The app has asked no vendor yet, and nobody in it waits for one. */
+    public static void newProcess() {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
         ReflectionHelpers.<List<?>>getStaticField(Gmpf.class, "AGAIN").clear();
         ReflectionHelpers.<List<?>>getStaticField(VendorEvents.class, "CONNECTED").clear();
-        ReflectionHelpers.setStaticField(Mt9681Game.class, "sWrites", null);
-        PictureHolds.use(new PictureHoldStore(app));
         ReflectionHelpers.setStaticField(HalThread.class, "sVendor", new Clients());                       // what its clients know of the projector is that of the last one
-        return GmpfModel.ruleOf(code).hashOn(firmware);
     }
 
     /** The optional parts of the app of this model, as its recipe takes them: the class *Part in the folder of each. */

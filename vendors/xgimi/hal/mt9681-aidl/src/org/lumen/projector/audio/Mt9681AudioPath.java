@@ -7,6 +7,7 @@ import android.media.AudioManager;
 import android.os.Handler;
 
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.VendorEvents;
 import org.lumen.xgimi.audio.PathSwitch;
 import org.lumen.xgimi.audio.VendorAudio;
 import org.lumen.xgimi.audio.VendorCall;
@@ -46,7 +47,7 @@ public final class Mt9681AudioPath implements VendorAudio {
         return true;
     }
 
-    @Override public void onConnected(Runnable r) {}
+    @Override public void onConnected(Runnable r) { VendorEvents.whenConnected(loaded -> r.run()); }
 
     @Override public void registerDevices(Context app, AudioDeviceCallback cb, Handler h) {
         AudioManager am = app.getSystemService(AudioManager.class);

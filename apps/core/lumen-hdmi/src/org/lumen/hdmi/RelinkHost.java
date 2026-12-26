@@ -47,6 +47,6 @@ public interface RelinkHost {
     /** {@code j} on the HAL thread after {@code ms}; {@code ifSkipped} there when the HAL is not connected then. false = not queued. */
     boolean runDelayed(Job j, long ms, Runnable ifSkipped);
 
-    /** {@code j} on the HAL thread after every connect of the HAL (a host without connects: once, now). */
+    /** {@code j} on the HAL thread after every connect of the HAL. */
     void onConnect(Job j);
 }

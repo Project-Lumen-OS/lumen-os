@@ -12,6 +12,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureStore;
 import org.lumen.menu.FeatureStore.Origin;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.MenuTokens;
@@ -32,7 +33,7 @@ import java.util.function.Consumer;
  */
 final class SerialPort {
     private static final String TAG = "LumenSerial";
-    private static final long START_MAX_MS = 120_000L, START_POLL_MS = 2_000L;
+    private static final long START_MAX_MS = 120_000L;
     /** A command meets the values of now, not those of a menu that was open an hour ago. */
     private static final long FRESH_MS = 2_000L;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
@@ -47,25 +48,14 @@ final class SerialPort {
         if (sApp != null || !ModelMenu.of(Unit.model()).has(FeatureId.SERIAL_SWITCH)) return;
         sApp = ctx.getApplicationContext();
         SerialRows.onEnabled = () -> HalThread.post("serial listen", g -> listen());
-        start(0);
-    }
-
-    private static void start(long waited) {
-        HalThread.postDelayed("serial start", g -> {
-            try {
-                if (PORT.serialOn()) listen();
-            } catch (Exception e) {
-                if (waited < START_MAX_MS) start(waited + START_POLL_MS);
-                else Log.w(TAG, "serial port control: no vendor for " + START_MAX_MS / 1000 + " s: " + e);
-            }
-        }, waited == 0 ? 0 : START_POLL_MS);
+        VendorEvents.whenConnected(loaded -> HalThread.until("serial console events", START_MAX_MS, g -> { if (PORT.serialOn()) listen(); }));
     }
 
     private static void listen() throws Exception {
         if (PORT.systemCallbackSet(SerialPort::onEvent)) Log.i(TAG, "serial console events registered");
     }
 
-    /** SCREEN_ON: again after a vendor restart (a new binder), while the switch is on. */
+    /** SCREEN_ON: once more if the vendor has not got it, while the switch is on. */
     static void onScreenOn() {
         if (sApp == null) return;
         HalThread.post("serial screen on", g -> { if (PORT.serialOn()) listen(); });

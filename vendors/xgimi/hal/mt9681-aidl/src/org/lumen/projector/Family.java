@@ -8,6 +8,7 @@ import org.lumen.projector.ak.AkScreen;
 import org.lumen.projector.ak.Mt9681AkHost;
 import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ProjectorModules;
@@ -44,11 +45,11 @@ public final class Family {
     /** cec.EarcLink: one getEARCStatus read (TV 79) on "lumen-hal", its value to status there. */
     public static void earcStatus(IntConsumer status) { HalThread.earcStatus(status); }
 
-    /** cec.EarcLink: the calls of "lumen-hal" wait for the vendor service themselves, no connect hook. */
-    public static void whenHalConnected(Runnable r) {}
+    /** cec.EarcLink: {@code r} at the start of the app, when the vendor answers, and after every new start of the vendor. */
+    public static void whenHalConnected(Runnable r) { VendorEvents.whenConnected(loaded -> r.run()); }
 
-    /** cec.EarcLink: the first read may go at once. */
-    public static boolean halReady() { return true; }
+    /** cec.EarcLink: the first read is that of the connect, which comes after the parts of the app have started. */
+    public static boolean halReady() { return false; }
 
     /** This boot's id (what is done once per boot is stored with it), null when unreadable. */
     public static String bootId() {

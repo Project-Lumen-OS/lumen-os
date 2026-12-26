@@ -22,6 +22,8 @@ All of it is in `src/org/lumen/projector`, with the folders that the other adapt
 | `geometry` | focus, keystone, placement, and what an open page owes the vendor (`GeometryOwed`) |
 | `game`, `audio`, `source`, `cec` | the game mode, the sound, its equalizer and the path of its output, the HDMI input on screen, HDMI-CEC |
 | `eye`, `power` | the card over the cover of the eye protection, the sleep and the light that goes off |
+| `dream` | the light during a screensaver. The rest of the screensaver is shared |
+| `ak`, `setup`, `diag`, `sys` | one class each, what the shared auto keystone screen, Lumen Setup, the row Diagnostics and the 120 Hz of the menus ask of this family |
 | `modules` | what Lumen Core and the modules of the Store get here: the light, the vendor's dynamic black, the frames of the picture, Dolby Vision black, multichannel sound |
 | `parts/<part>` | what only some models have, a folder for each: its row, its calls, its screen |
 
@@ -41,6 +43,8 @@ the row and its words        the stock's order of calls        one method, one c
 - **Fail closed.** An interface with an unknown hash gets nothing, a call that this firmware does not have is not sent, and neither is one whose row the stock of the model
   does not have. No motor, corner or placement moves on a model until its table says that somebody has read these calls in its own stock (`ModelMenu.MOVES`, the row `proven`).
 - **After every write the vendor is asked again.** The menu shows what it answers.
+- **A vendor that starts again knows nothing.** `VendorEvents` waits for each new process, gives it the callbacks, and then everybody who asked with `whenConnected` tells it
+  what it has to know: the path of the sound, the input on the window, the equalizer, the held picture values. `VendorRestartTest` plays it over the whole app.
 - Calls never go out on the main thread. The menu, "lumen-hal", the focus and the cards of the geometry have a thread each, and on each one call follows the other.
 
 Never sent: 56 generateLogoByTrapezoid (the vendor draws its boot logo by itself), the numbers for XGIMI's statistics, and the factory channel for brightness.

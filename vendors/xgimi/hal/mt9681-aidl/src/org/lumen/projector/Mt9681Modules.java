@@ -266,7 +266,6 @@ public final class Mt9681Modules implements ProjectorModules {
         TvEvents.add(VideoFormat::onTvEvent);
         TvEvents.add(ImaxAnswer::onTvEvent);
         VendorEvents.whenConnected(AiScenes::connected);
-        VendorEvents.whenConnected(loaded -> Mt9681Peq.connected());
         VendorEvents.install();
     }
 

@@ -15,6 +15,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.Mt9681Unit;
 import org.lumen.projector.hal.FakeVendor;
+import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.xgimi.audio.MediaPath;
 import org.lumen.xgimi.audio.PathSwitch;
@@ -42,10 +43,12 @@ public final class Mt9681PeqTest extends Mt9681Evening {
         ReflectionHelpers.setStaticField(PeqEngine.class, "sEngine", null);
         ReflectionHelpers.<Collection<?>>getStaticField(PathSwitch.class, "CONFIRMED").clear();
         Mt9681Unit.nothingWaits();
+        Mt9681Unit.newProcess();
         output(MediaPath.NONE);
         Mt9681Peq.install(app);
         eq = PeqEngine.get();
-        Mt9681Peq.connected();
+        VendorEvents.install();
+        settle();
     }
 
     @After public void noEngine() {

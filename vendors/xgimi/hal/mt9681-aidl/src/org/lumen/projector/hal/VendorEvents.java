@@ -33,8 +33,19 @@ public final class VendorEvents {
 
     private VendorEvents() {}
 
-    /** Before {@link #install}. */
+    /** Whoever has to tell the vendor something again when its process has started again asks here, before {@link #install}. */
     public static void whenConnected(Connected c) { CONNECTED.add(c); }
+
+    /** One that fails keeps nothing from the others. */
+    private static void tell(boolean loaded) {
+        for (Connected c : CONNECTED) {
+            try {
+                c.on(loaded);
+            } catch (Throwable t) {
+                Log.w(TAG, "after the connect: " + t);
+            }
+        }
+    }
 
     /** Process start, once, after the sinks added themselves to TvEvents. */
     public static void install() {
@@ -46,7 +57,7 @@ public final class VendorEvents {
         HalThread.until("TV events", START_MAX_MS, g -> {
             if (!g.events.tvCallbackSet(TvEvents::dispatch)) return;       // the screen on was first
             Log.i(TAG, "GmTvManager event callback registered");
-            for (Connected c : CONNECTED) c.on(true);
+            tell(true);
         });
         HalThread.until("audio events", START_MAX_MS, VendorEvents::audio);
     }
@@ -57,7 +68,7 @@ public final class VendorEvents {
         HalThread.post("TV events screen on", g -> {
             if (!g.events.tvCallbackSet(TvEvents::dispatch)) return;
             Log.i(TAG, "GmTvManager event callback registered again (new vendor binder)");
-            for (Connected c : CONNECTED) c.on(false);
+            tell(false);
         });
     }
 
