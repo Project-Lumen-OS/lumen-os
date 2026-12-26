@@ -658,7 +658,7 @@ public final class Theme {
     /**
      * The text roles: size, Inter weight, line height and letter spacing as one TextStyle (Ui.text, Ui.textSp,
      * Ui.paint). Code takes a role (Theme.Text.X), never a Type or Weight step. A variant is a place whose text
-     * differs from its role today (zero visual change); the design notes propose the unified value.
+     * differs from its role today (zero visual change); tools/theme/DESIGN.md has the unified value.
      */
     public static final class Text {
         private Text() {}
@@ -773,28 +773,28 @@ public final class Theme {
          */
         public static final TextStyle STORE_TITLE = new TextStyle(36, Weight.W680, 0f, -0.5f / 36f);
         /**
-         * Variant of BODY: MirrorActivity ALBUM (kept at today's size: the now playing screen is read across the
-         * room; the role's 24 would be 40 % smaller) (40 px, regular 400)
+         * Variant of BODY: MirrorActivity ALBUM (a size of its own: the now playing screen is read across the room;
+         * the role's 24 would be 40 % smaller) (40 px, regular 400)
          */
         public static final TextStyle BODY_AIRPLAY_ALBUM = new TextStyle(40, Weight.REGULAR);
         /**
-         * Variant of BODY: MirrorActivity STATUS (kept at today's size: the receiver screen's only line; the role's
-         * 24 would be 45 % smaller) (44 px, regular 400)
+         * Variant of BODY: MirrorActivity STATUS (a size of its own: the receiver screen's only line; the role's 24
+         * would be 45 % smaller) (44 px, regular 400)
          */
         public static final TextStyle BODY_AIRPLAY_STATUS = new TextStyle(44, Weight.REGULAR);
         /**
-         * Variant of BODY: Look BODY (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (open question) (38 px, regular 400, line 1.18)
+         * Variant of BODY: Look BODY (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away
+         * (38 px, regular 400, line 1.18)
          */
         public static final TextStyle BODY_LIVE = new TextStyle(38, Weight.REGULAR, 1.18f, 0f);
         /**
-         * Variant of BODY: Look LINE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (open question) (36 px, regular 400, line 1.18)
+         * Variant of BODY: Look LINE (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away
+         * (36 px, regular 400, line 1.18)
          */
         public static final TextStyle BODY_LIVE_LINE = new TextStyle(36, Weight.REGULAR, 1.18f, 0f);
         /**
-         * Variant of BODY: MirrorActivity (kept at today's size: the mirroring screen's only line; the role's 24
-         * would be 40 % smaller) (40 px, regular 400)
+         * Variant of BODY: MirrorActivity (a size of its own: the mirroring screen's only line; the role's 24 would
+         * be 40 % smaller) (40 px, regular 400)
          */
         public static final TextStyle BODY_MIRACAST_STATUS = new TextStyle(40, Weight.REGULAR);
         /**
@@ -804,52 +804,49 @@ public final class Theme {
          */
         public static final TextStyle BODY_STRONG_LIVE_LINE = new TextStyle(36, Weight.MEDIUM, 1.18f, 0f);
         /**
-         * Variant of BODY_STRONG: OrbView (the reply); kept at today's size: its role is 30 % or more away (open
-         * question) (40 px, medium 500)
+         * Variant of BODY_STRONG: OrbView (the reply); a size of its own: its role is 30 % or more away (40 px,
+         * medium 500)
          */
         public static final TextStyle BODY_STRONG_VOICE = new TextStyle(40, Weight.MEDIUM);
         /**
-         * Variant of BODY: Ui BODY (the updater (system face)); kept at today's size: its role is 30 % or more away
-         * (open question) (36 px, regular 400, line 1.18)
+         * Variant of BODY: Ui BODY (the updater (system face)); a size of its own: its role is 30 % or more away (36
+         * px, regular 400, line 1.18)
          */
         public static final TextStyle BODY_UPDATER = new TextStyle(36, Weight.REGULAR, 1.18f, 0f);
         /**
-         * Variant of BUTTON: SafeModeView (the system face) (kept at today's size: the safe mode list rows (840 x
-         * 88); the role's 22 would be 35 % smaller) (34 px, regular 400)
+         * Variant of BUTTON: SafeModeView (the system face) (a size of its own: the safe mode list rows (840 x 88);
+         * the role's 22 would be 35 % smaller) (34 px, regular 400)
          */
         public static final TextStyle BUTTON_HOME_SAFE = new TextStyle(34, Weight.REGULAR);
         /**
-         * Variant of BUTTON: Look INFO (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (open question) (40 px, bold 700, line 1.18)
+         * Variant of BUTTON: Look INFO (Lumen OS Live (system face)); a size of its own: its role is 30 % or more
+         * away (40 px, bold 700, line 1.18)
          */
         public static final TextStyle BUTTON_LIVE_INFO = new TextStyle(40, Weight.BOLD, 1.18f, 0f);
         /**
-         * Variant of BUTTON: Look PILL (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (open question) (34 px, medium 500, line 1.18)
+         * Variant of BUTTON: Look PILL (Lumen OS Live (system face)); a size of its own: its role is 30 % or more
+         * away (34 px, medium 500, line 1.18)
          */
         public static final TextStyle BUTTON_LIVE_PILL = new TextStyle(34, Weight.MEDIUM, 1.18f, 0f);
         /**
-         * Variant of CAPTION: MirrorActivity TIME (kept at today's size: the now playing time, read across the room;
-         * the role's 20 would be 38 % smaller) (32 px, regular 400)
+         * Variant of CAPTION: MirrorActivity TIME (a size of its own: the now playing time, read across the room; the
+         * role's 20 would be 38 % smaller) (32 px, regular 400)
          */
         public static final TextStyle CAPTION_AIRPLAY_TIME = new TextStyle(32, Weight.REGULAR);
-        /**
-         * Variant of CAPTION: ClockView; kept at today's size: its role is 30 % or more away (open question) (44 px,
-         * light 300)
-         */
+        /** Variant of CAPTION: ClockView; a size of its own: its role is 30 % or more away (44 px, light 300) */
         public static final TextStyle CAPTION_DREAM_AMPM = new TextStyle(44, Weight.LIGHT);
         /**
-         * Variant of CAPTION: ClockView (letter spacing set on the paint); kept at today's size: its role is 30 % or
-         * more away (open question) (34 px, regular 400)
+         * Variant of CAPTION: ClockView (letter spacing set on the paint); a size of its own: its role is 30 % or
+         * more away (34 px, regular 400)
          */
         public static final TextStyle CAPTION_DREAM_DATE = new TextStyle(34, Weight.REGULAR);
         /**
-         * Variant of CAPTION: Look SUB (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (open question) (32 px, regular 400, line 1.18)
+         * Variant of CAPTION: Look SUB (Lumen OS Live (system face)); a size of its own: its role is 30 % or more
+         * away (32 px, regular 400, line 1.18)
          */
         public static final TextStyle CAPTION_LIVE = new TextStyle(32, Weight.REGULAR, 1.18f, 0f);
         /**
-         * Variant of DISPLAY: MirrorActivity PIN_CODE (kept at today's size: the pairing code typed on the phone from
+         * Variant of DISPLAY: MirrorActivity PIN_CODE (a size of its own: the pairing code typed on the phone from
          * the couch; the role's 44 would be 80 % smaller) (220 px, bold 700)
          */
         public static final TextStyle DISPLAY_AIRPLAY_PIN = new TextStyle(220, Weight.BOLD);
@@ -859,75 +856,71 @@ public final class Theme {
          */
         public static final TextStyle DISPLAY_PANE_CODE = new TextStyle(92, Weight.SEMIBOLD, 0f, 0.01f);
         /**
-         * Variant of DISPLAY: SkyDreamService (kept at today's size: the screensaver's clock; the role's 44/650 would
-         * be 67 % smaller and bold) (132 px, thin 200, tracking -0.015 em)
+         * Variant of DISPLAY: SkyDreamService (a size of its own: the screensaver's clock; the role's 44/650 would be
+         * 67 % smaller and bold) (132 px, thin 200, tracking -0.015 em)
          */
         public static final TextStyle DISPLAY_SKY_CLOCK = new TextStyle(132, Weight.THIN, 0f, -0.015f);
         /** Variant of HERO: ShelfView (52 px, bold 700, tracking -1.4 px) */
         public static final TextStyle HERO_SMALL = new TextStyle(52, Weight.BOLD, 0f, -1.4f / 52f);
         /**
-         * Variant of LABEL: Look ITEM (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (open question) (34 px, regular 400, line 1.18)
+         * Variant of LABEL: Look ITEM (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away
+         * (34 px, regular 400, line 1.18)
          */
         public static final TextStyle LABEL_LIVE_ITEM = new TextStyle(34, Weight.REGULAR, 1.18f, 0f);
-        /**
-         * Variant of LABEL: PaneStyle; kept at today's size: its role is 30 % or more away (open question) (32 px,
-         * medium 500)
-         */
+        /** Variant of LABEL: PaneStyle; a size of its own: its role is 30 % or more away (32 px, medium 500) */
         public static final TextStyle LABEL_PANE = new TextStyle(32, Weight.MEDIUM);
         /**
-         * Variant of LABEL: Ui ROW (the updater (system face)); kept at today's size: its role is 30 % or more away
-         * (open question) (34 px, regular 400, line 1.18)
+         * Variant of LABEL: Ui ROW (the updater (system face)); a size of its own: its role is 30 % or more away (34
+         * px, regular 400, line 1.18)
          */
         public static final TextStyle LABEL_UPDATER_ROW = new TextStyle(34, Weight.REGULAR, 1.18f, 0f);
         /**
-         * Variant of LABEL: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size:
-         * its role is 30 % or more away (open question) (40 px, regular 400)
+         * Variant of LABEL: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); a size of its own: its
+         * role is 30 % or more away (40 px, regular 400)
          */
         public static final TextStyle LABEL_MT9681_ROW = new TextStyle(40, Weight.REGULAR);
         /**
-         * Variant of LABEL: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size:
-         * its role is 30 % or more away (open question) (40 px, bold 700)
+         * Variant of LABEL: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); a size of its own: its
+         * role is 30 % or more away (40 px, bold 700)
          */
         public static final TextStyle LABEL_MT9681_ROW_CURRENT = new TextStyle(40, Weight.BOLD);
         /**
-         * Variant of TITLE: NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is
-         * 30 % or more away (open question) (40 px, medium 500)
+         * Variant of TITLE: NoticeActivity (the system face (sans-serif-medium)); a size of its own: its role is 30 %
+         * or more away (40 px, medium 500)
          */
         public static final TextStyle TITLE_EYE_NOTICE = new TextStyle(40, Weight.MEDIUM);
         /**
-         * Variant of TITLE: Look CARD_TITLE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or
-         * more away (open question) (42 px, medium 500, line 1.18)
+         * Variant of TITLE: Look CARD_TITLE (Lumen OS Live (system face)); a size of its own: its role is 30 % or
+         * more away (42 px, medium 500, line 1.18)
          */
         public static final TextStyle TITLE_LIVE_CARD = new TextStyle(42, Weight.MEDIUM, 1.18f, 0f);
         /**
-         * Variant of TITLE: Look STEP (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more
-         * away (open question) (44 px, medium 500, line 1.18)
+         * Variant of TITLE: Look STEP (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away
+         * (44 px, medium 500, line 1.18)
          */
         public static final TextStyle TITLE_LIVE_STEP = new TextStyle(44, Weight.MEDIUM, 1.18f, 0f);
         /**
-         * Variant of TITLE: RotatePanel, SpeakerMode (the system face (EdgeGrid / panel text)); kept at today's size:
-         * its role is 30 % or more away (open question) (40 px, regular 400)
+         * Variant of TITLE: RotatePanel, SpeakerMode (the system face (EdgeGrid / panel text)); a size of its own:
+         * its role is 30 % or more away (40 px, regular 400)
          */
         public static final TextStyle TITLE_PANEL = new TextStyle(40, Weight.REGULAR);
         /**
-         * Variant of TITLE: Ui NOTICE_TITLE (the updater (system face)); kept at today's size: its role is 30 % or
-         * more away (open question) (52 px, regular 400, line 1.18)
+         * Variant of TITLE: Ui NOTICE_TITLE (the updater (system face)); a size of its own: its role is 30 % or more
+         * away (52 px, regular 400, line 1.18)
          */
         public static final TextStyle TITLE_UPDATER_NOTICE = new TextStyle(52, Weight.REGULAR, 1.18f, 0f);
         /**
-         * Variant of TITLE: WallColorWindows; kept at today's size: its role is 30 % or more away (open question) (40
-         * px, medium 500)
+         * Variant of TITLE: WallColorWindows; a size of its own: its role is 30 % or more away (40 px, medium 500)
          */
         public static final TextStyle TITLE_WALL = new TextStyle(40, Weight.MEDIUM);
         /**
-         * Variant of TITLE: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size:
-         * its role is 30 % or more away (open question) (48 px, bold 700)
+         * Variant of TITLE: LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); a size of its own: its
+         * role is 30 % or more away (48 px, bold 700)
          */
         public static final TextStyle TITLE_MT9681_MEMORY = new TextStyle(48, Weight.BOLD);
         /**
-         * Variant of VALUE: Ui ROW_VALUE (the updater (system face)); kept at today's size: its role is 30 % or more
-         * away (open question) (32 px, regular 400, line 1.18)
+         * Variant of VALUE: Ui ROW_VALUE (the updater (system face)); a size of its own: its role is 30 % or more
+         * away (32 px, regular 400, line 1.18)
          */
         public static final TextStyle VALUE_UPDATER = new TextStyle(32, Weight.REGULAR, 1.18f, 0f);
         /**
@@ -946,8 +939,8 @@ public final class Theme {
         /** Variant of KEYBOARD: xml a suggestion (36 px, regular 400) */
         public static final TextStyle KEYBOARD_SUGGESTION = new TextStyle(36, Weight.REGULAR);
         /**
-         * Variant of LABEL: LanguagesActivity NAME (kept at today's size: a language row next to its 88 px switch;
-         * the role's 22 would be 39 % smaller) (36 px, regular 400)
+         * Variant of LABEL: LanguagesActivity NAME (a size of its own: a language row next to its 88 px switch; the
+         * role's 22 would be 39 % smaller) (36 px, regular 400)
          */
         public static final TextStyle LABEL_KEYBOARD_LANGUAGE = new TextStyle(36, Weight.REGULAR);
         /**
@@ -965,13 +958,13 @@ public final class Theme {
         /** Variant of MENU_LABEL: GmView (the least a tile title shrinks to) (12 px, semibold 600, line 1.12) */
         public static final TextStyle MENU_LABEL_GAME_FIT_MIN = new TextStyle(12, Weight.SEMIBOLD, 1.12f, 0f);
         /**
-         * Variant of TITLE: MirrorActivity ARTIST (kept at today's size: the now playing artist under a 56 px track
+         * Variant of TITLE: MirrorActivity ARTIST (a size of its own: the now playing artist under a 56 px track
          * title; the role's 28 would be 42 % smaller) (48 px, regular 400)
          */
         public static final TextStyle TITLE_AIRPLAY_ARTIST = new TextStyle(48, Weight.REGULAR);
         /**
-         * Variant of VALUE: StatusView (kept at today's size: Home's clock; the role's 22 would be 35 % smaller) (34
-         * px, semibold 600, tracking -0.6 px)
+         * Variant of VALUE: StatusView (a size of its own: Home's clock; the role's 22 would be 35 % smaller) (34 px,
+         * semibold 600, tracking -0.6 px)
          */
         public static final TextStyle VALUE_HOME_CLOCK = new TextStyle(34, Weight.SEMIBOLD, 0f, -0.6f / 34f);
         /** Variant of EYE_MASK: EyeMaskView (the system face) (28 px, regular 400) */
@@ -1199,7 +1192,7 @@ public final class Theme {
         @ThemeDimen public static final int W7 = 7;
         @ThemeDimen public static final int W8 = 8;
         @ThemeDimen public static final int W12 = 12;
-        /** The focus ring of Home and the quick menu (2026-11-19, both themes). (= W3) */
+        /** The focus ring of Home and the quick menu (both themes). (= W3) */
         @ThemeDimen public static final int FOCUS_RING = 3;
         /** The clear gap between the element and its focus ring. (= W3) */
         @ThemeDimen public static final int FOCUS_RING_GAP = 3;

@@ -57,7 +57,7 @@ screen never keeps a scale or a dp helper of its own. Text sizes are design px t
    alone `Ui.size(c, role)`, a new text view `Ui.label(c, text, role, colour)`. The face is always Inter
    (`Theme.Type.FAMILY`) through `Inter.of`: no screen builds its own face (`ThemeApiTest`); its optical size follows
    the text size unless the role names one (`opsz`). `Inter.of` reports the weight, so a glyph Inter lacks (Arabic,
-   Chinese) falls back at the role's weight. Every place takes its role's value (2026-11-29: one value
+   Chinese) falls back at the role's weight. Every place takes its role's value (one value
    per text role). A text variant (`ROLE_PLACE`, its place and reason in tokens.json) exists only for a stock copy
    (text.exact) or a step the role cannot be: a shrink-to-fit floor or start size (`Text.MENU_LABEL_GAME_FIT_MIN`,), Home's small shelf hero; or a place whose
    role is 30 % or more from its size today and no role of its purpose is closer (it keeps today's size until the owner
@@ -316,27 +316,27 @@ White or black at the opacity of an alpha role or variant, `Theme.Color.WHITE_<A
 | `warn` | #FF754400 | #FFF2B544 | The focus ring every focusable of Home and the quick menu wears (Lumen |
 | `elevation` | #1C1E1810 | #00000000 | The focus ring every focusable of Home and the quick menu wears (Lumen |
 | `focusFill` | #FF2F62D0 | #FF3B78E7 | The filled focus of the quick menu (a focused tile, popup row, rail it |
-| `menuPanel` | panel @ 0.97 | #F016171A | The quick menu of layout D (qp_design/proto_d3 |
-| `menuTile` | surface | #FF34353A | The quick menu of layout D (qp_design/proto_d3 |
-| `menuTileHi` | surface2 | #FF3E3F45 | The quick menu of layout D (qp_design/proto_d3 |
-| `menuInk` | ptext1 | #FFF4F4F6 | The quick menu of layout D (qp_design/proto_d3 |
-| `menuMute` | ptext1 @ 0.68 | #8FF4F4F6 | The quick menu of layout D (qp_design/proto_d3 |
-| `menuTrack` | ptext1 @ 0.14 | #24FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuRing` | focusRing | #D9FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuDotOff` | ptext1 @ 0.45 | #73FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuSwitchOff` | ptext1 @ 0.2 | #33FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuDivider` | ptext1 @ 0.08 | #14FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuRowTrack` | ptext1 @ 0.2 | #33FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuRailCircle` | ptext1 @ 0.08 | #14FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuRailCurrent` | ptext1 @ 0.06 | #14FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuIcon` | ptext1 | #FFFFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuFill` | ptext1 | #FFFFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuSelected` | focusRing | #FF8FB4FF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuFaint` | ptext1 @ 0.4 | #57F4F4F6 | The quick menu of layout D (qp_design/proto_d3 |
-| `menuAccent` | focusFill | focusFill | The quick menu of layout D (qp_design/proto_d3 |
-| `menuValueFocused` | #E0FFFFFF | #D1FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuRowValueFocused` | #E0FFFFFF | #D9FFFFFF | The quick menu of layout D (qp_design/proto_d3 |
-| `menuDisabled` | #FF828282 | #FF616161 | The quick menu of layout D (qp_design/proto_d3 |
+| `menuPanel` | panel @ 0.97 | #F016171A | The quick menu (the game menu shares it) |
+| `menuTile` | surface | #FF34353A | The quick menu (the game menu shares it) |
+| `menuTileHi` | surface2 | #FF3E3F45 | The quick menu (the game menu shares it) |
+| `menuInk` | ptext1 | #FFF4F4F6 | The quick menu (the game menu shares it) |
+| `menuMute` | ptext1 @ 0.68 | #8FF4F4F6 | The quick menu (the game menu shares it) |
+| `menuTrack` | ptext1 @ 0.14 | #24FFFFFF | The quick menu (the game menu shares it) |
+| `menuRing` | focusRing | #D9FFFFFF | The quick menu (the game menu shares it) |
+| `menuDotOff` | ptext1 @ 0.45 | #73FFFFFF | The quick menu (the game menu shares it) |
+| `menuSwitchOff` | ptext1 @ 0.2 | #33FFFFFF | The quick menu (the game menu shares it) |
+| `menuDivider` | ptext1 @ 0.08 | #14FFFFFF | The quick menu (the game menu shares it) |
+| `menuRowTrack` | ptext1 @ 0.2 | #33FFFFFF | The quick menu (the game menu shares it) |
+| `menuRailCircle` | ptext1 @ 0.08 | #14FFFFFF | The quick menu (the game menu shares it) |
+| `menuRailCurrent` | ptext1 @ 0.06 | #14FFFFFF | The quick menu (the game menu shares it) |
+| `menuIcon` | ptext1 | #FFFFFFFF | The quick menu (the game menu shares it) |
+| `menuFill` | ptext1 | #FFFFFFFF | The quick menu (the game menu shares it) |
+| `menuSelected` | focusRing | #FF8FB4FF | The quick menu (the game menu shares it) |
+| `menuFaint` | ptext1 @ 0.4 | #57F4F4F6 | The quick menu (the game menu shares it) |
+| `menuAccent` | focusFill | focusFill | The quick menu (the game menu shares it) |
+| `menuValueFocused` | #E0FFFFFF | #D1FFFFFF | The quick menu (the game menu shares it) |
+| `menuRowValueFocused` | #E0FFFFFF | #D9FFFFFF | The quick menu (the game menu shares it) |
+| `menuDisabled` | #FF828282 | #FF616161 | The quick menu (the game menu shares it) |
 
 XML: the colours listed in the `apps/core/lumen-ui/res/values/lumen_tokens.xml` output of tokens.json (`lumen_light_*`, `lumen_night_*`), each one a token; a layout that needs another colour adds its row.
 
@@ -558,51 +558,51 @@ Family `Theme.Type.FAMILY` = `fonts/InterVariable.ttf`. A text role is one `Text
 | `STORE_TAB` |  | 26 | 560 |  |  | Lumen Store: a category tab. |
 | `STORE_TAB_ON` |  | 26 | 650 |  |  | Lumen Store: the selected or focused category tab. |
 | `STORE_TITLE` |  | 36 | 680 |  | -0.5 px | Lumen Store: the app's name in the header, the module's name on the passport. |
-| `BODY_AIRPLAY_ALBUM` | `BODY` | 40 | 400 |  |  | MirrorActivity ALBUM (kept at today's size: the now playing screen is read across the room; the role's 24 would be 40 % smaller) |
-| `BODY_AIRPLAY_STATUS` | `BODY` | 44 | 400 |  |  | MirrorActivity STATUS (kept at today's size: the receiver screen's only line; the role's 24 would be 45 % smaller) |
-| `BODY_LIVE` | `BODY` | 38 | 400 | 1.18 |  | Look BODY (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `BODY_LIVE_LINE` | `BODY` | 36 | 400 | 1.18 |  | Look LINE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `BODY_MIRACAST_STATUS` | `BODY` | 40 | 400 |  |  | MirrorActivity (kept at today's size: the mirroring screen's only line; the role's 24 would be 40 % smaller) |
+| `BODY_AIRPLAY_ALBUM` | `BODY` | 40 | 400 |  |  | MirrorActivity ALBUM (a size of its own: the now playing screen is read across the room; the role's 24 would be 40 % smaller) |
+| `BODY_AIRPLAY_STATUS` | `BODY` | 44 | 400 |  |  | MirrorActivity STATUS (a size of its own: the receiver screen's only line; the role's 24 would be 45 % smaller) |
+| `BODY_LIVE` | `BODY` | 38 | 400 | 1.18 |  | Look BODY (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away |
+| `BODY_LIVE_LINE` | `BODY` | 36 | 400 | 1.18 |  | Look LINE (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away |
+| `BODY_MIRACAST_STATUS` | `BODY` | 40 | 400 |  |  | MirrorActivity (a size of its own: the mirroring screen's only line; the role's 24 would be 40 % smaller) |
 | `BODY_STRONG_LIVE_LINE` | `BODY_STRONG` | 36 | 500 | 1.18 |  | Look LINE_TITLE (Lumen OS Live (system face)); kept at today's size with the line it heads (BODY_LIVE_LINE 36): on BODY_STRONG 26 the bold title read smaller than its text |
-| `BODY_STRONG_VOICE` | `BODY_STRONG` | 40 | 500 |  |  | OrbView (the reply); kept at today's size: its role is 30 % or more away (open question) |
-| `BODY_UPDATER` | `BODY` | 36 | 400 | 1.18 |  | Ui BODY (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `BUTTON_HOME_SAFE` | `BUTTON` | 34 | 400 |  |  | SafeModeView (the system face) (kept at today's size: the safe mode list rows (840 x 88); the role's 22 would be 35 % smaller) |
-| `BUTTON_LIVE_INFO` | `BUTTON` | 40 | 700 | 1.18 |  | Look INFO (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `BUTTON_LIVE_PILL` | `BUTTON` | 34 | 500 | 1.18 |  | Look PILL (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `CAPTION_AIRPLAY_TIME` | `CAPTION` | 32 | 400 |  |  | MirrorActivity TIME (kept at today's size: the now playing time, read across the room; the role's 20 would be 38 % smaller) |
-| `CAPTION_DREAM_AMPM` | `CAPTION` | 44 | 300 |  |  | ClockView; kept at today's size: its role is 30 % or more away (open question) |
-| `CAPTION_DREAM_DATE` | `CAPTION` | 34 | 400 |  |  | ClockView (letter spacing set on the paint); kept at today's size: its role is 30 % or more away (open question) |
-| `CAPTION_LIVE` | `CAPTION` | 32 | 400 | 1.18 |  | Look SUB (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `DISPLAY_AIRPLAY_PIN` | `DISPLAY` | 220 | 700 |  |  | MirrorActivity PIN_CODE (kept at today's size: the pairing code typed on the phone from the couch; the role's 44 would be 80 % smaller) |
+| `BODY_STRONG_VOICE` | `BODY_STRONG` | 40 | 500 |  |  | OrbView (the reply); a size of its own: its role is 30 % or more away |
+| `BODY_UPDATER` | `BODY` | 36 | 400 | 1.18 |  | Ui BODY (the updater (system face)); a size of its own: its role is 30 % or more away |
+| `BUTTON_HOME_SAFE` | `BUTTON` | 34 | 400 |  |  | SafeModeView (the system face) (a size of its own: the safe mode list rows (840 x 88); the role's 22 would be 35 % smaller) |
+| `BUTTON_LIVE_INFO` | `BUTTON` | 40 | 700 | 1.18 |  | Look INFO (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away |
+| `BUTTON_LIVE_PILL` | `BUTTON` | 34 | 500 | 1.18 |  | Look PILL (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away |
+| `CAPTION_AIRPLAY_TIME` | `CAPTION` | 32 | 400 |  |  | MirrorActivity TIME (a size of its own: the now playing time, read across the room; the role's 20 would be 38 % smaller) |
+| `CAPTION_DREAM_AMPM` | `CAPTION` | 44 | 300 |  |  | ClockView; a size of its own: its role is 30 % or more away |
+| `CAPTION_DREAM_DATE` | `CAPTION` | 34 | 400 |  |  | ClockView (letter spacing set on the paint); a size of its own: its role is 30 % or more away |
+| `CAPTION_LIVE` | `CAPTION` | 32 | 400 | 1.18 |  | Look SUB (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away |
+| `DISPLAY_AIRPLAY_PIN` | `DISPLAY` | 220 | 700 |  |  | MirrorActivity PIN_CODE (a size of its own: the pairing code typed on the phone from the couch; the role's 44 would be 80 % smaller) |
 | `DISPLAY_PANE_CODE` | `DISPLAY` | 92 | 600 |  | 0.01 em | PaneStyle, Ask: a code that is read off the wall and typed elsewhere |
-| `DISPLAY_SKY_CLOCK` | `DISPLAY` | 132 | 200 |  | -0.015 em | SkyDreamService (kept at today's size: the screensaver's clock; the role's 44/650 would be 67 % smaller and bold) |
+| `DISPLAY_SKY_CLOCK` | `DISPLAY` | 132 | 200 |  | -0.015 em | SkyDreamService (a size of its own: the screensaver's clock; the role's 44/650 would be 67 % smaller and bold) |
 | `HERO_SMALL` | `HERO` | 52 | 700 |  | -1.4 px | ShelfView |
-| `LABEL_LIVE_ITEM` | `LABEL` | 34 | 400 | 1.18 |  | Look ITEM (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_PANE` | `LABEL` | 32 | 500 |  |  | PaneStyle; kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_UPDATER_ROW` | `LABEL` | 34 | 400 | 1.18 |  | Ui ROW (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_MT9681_ROW` | `LABEL` | 40 | 400 |  |  | LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or more away (open question) |
-| `LABEL_MT9681_ROW_CURRENT` | `LABEL` | 40 | 700 |  |  | LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_EYE_NOTICE` | `TITLE` | 40 | 500 |  |  | NoticeActivity (the system face (sans-serif-medium)); kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_LIVE_CARD` | `TITLE` | 42 | 500 | 1.18 |  | Look CARD_TITLE (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_LIVE_STEP` | `TITLE` | 44 | 500 | 1.18 |  | Look STEP (Lumen OS Live (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_PANEL` | `TITLE` | 40 | 400 |  |  | RotatePanel, SpeakerMode (the system face (EdgeGrid / panel text)); kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_UPDATER_NOTICE` | `TITLE` | 52 | 400 | 1.18 |  | Ui NOTICE_TITLE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_WALL` | `TITLE` | 40 | 500 |  |  | WallColorWindows; kept at today's size: its role is 30 % or more away (open question) |
-| `TITLE_MT9681_MEMORY` | `TITLE` | 48 | 700 |  |  | LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); kept at today's size: its role is 30 % or more away (open question) |
-| `VALUE_UPDATER` | `VALUE` | 32 | 400 | 1.18 |  | Ui ROW_VALUE (the updater (system face)); kept at today's size: its role is 30 % or more away (open question) |
+| `LABEL_LIVE_ITEM` | `LABEL` | 34 | 400 | 1.18 |  | Look ITEM (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away |
+| `LABEL_PANE` | `LABEL` | 32 | 500 |  |  | PaneStyle; a size of its own: its role is 30 % or more away |
+| `LABEL_UPDATER_ROW` | `LABEL` | 34 | 400 | 1.18 |  | Ui ROW (the updater (system face)); a size of its own: its role is 30 % or more away |
+| `LABEL_MT9681_ROW` | `LABEL` | 40 | 400 |  |  | LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); a size of its own: its role is 30 % or more away |
+| `LABEL_MT9681_ROW_CURRENT` | `LABEL` | 40 | 700 |  |  | LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); a size of its own: its role is 30 % or more away |
+| `TITLE_EYE_NOTICE` | `TITLE` | 40 | 500 |  |  | NoticeActivity (the system face (sans-serif-medium)); a size of its own: its role is 30 % or more away |
+| `TITLE_LIVE_CARD` | `TITLE` | 42 | 500 | 1.18 |  | Look CARD_TITLE (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away |
+| `TITLE_LIVE_STEP` | `TITLE` | 44 | 500 | 1.18 |  | Look STEP (Lumen OS Live (system face)); a size of its own: its role is 30 % or more away |
+| `TITLE_PANEL` | `TITLE` | 40 | 400 |  |  | RotatePanel, SpeakerMode (the system face (EdgeGrid / panel text)); a size of its own: its role is 30 % or more away |
+| `TITLE_UPDATER_NOTICE` | `TITLE` | 52 | 400 | 1.18 |  | Ui NOTICE_TITLE (the updater (system face)); a size of its own: its role is 30 % or more away |
+| `TITLE_WALL` | `TITLE` | 40 | 500 |  |  | WallColorWindows; a size of its own: its role is 30 % or more away |
+| `TITLE_MT9681_MEMORY` | `TITLE` | 48 | 700 |  |  | LensMemoryActivity (1.x screens of the MT9681 projectors, in sp); a size of its own: its role is 30 % or more away |
+| `VALUE_UPDATER` | `VALUE` | 32 | 400 | 1.18 |  | Ui ROW_VALUE (the updater (system face)); a size of its own: its role is 30 % or more away |
 | `DISPLAY_UPDATER_PROGRESS` | `DISPLAY` | 80 | 300 | 1.05 |  | UpdaterActivity progress figure: the share done of a download or an install, read across the room beside the bytes and the time left |
 | `KEYBOARD_ENTER` | `KEYBOARD` | 36 | 400 |  |  | xml the enter key's label |
 | `KEYBOARD_HINT` | `KEYBOARD` | 20 | 400 |  |  | xml the long press hint in a key's corner |
 | `KEYBOARD_LABEL` | `KEYBOARD` | 32 | 400 |  |  | xml a word on a key (mode change, the space bar's language) |
 | `KEYBOARD_LANGUAGE` | `KEYBOARD` | 32 | 500 |  |  | xml the language key's code |
 | `KEYBOARD_SUGGESTION` | `KEYBOARD` | 36 | 400 |  |  | xml a suggestion |
-| `LABEL_KEYBOARD_LANGUAGE` | `LABEL` | 36 | 400 |  |  | LanguagesActivity NAME (kept at today's size: a language row next to its 88 px switch; the role's 22 would be 39 % smaller) |
+| `LABEL_KEYBOARD_LANGUAGE` | `LABEL` | 36 | 400 |  |  | LanguagesActivity NAME (a size of its own: a language row next to its 88 px switch; the role's 22 would be 39 % smaller) |
 | `LABEL_KEYS` | `LABEL` | 34 | 400 |  |  | KeyBindView (a row name of the remote buttons page, sized for its 88 px rows and 56 px icons: no role names a row at this size) |
 | `MENU_LABEL_GAME` | `MENU_LABEL` | 17 | 600 | 1.12 |  | GmView, GmView (the start of a two-line tile title: the fit shrinks it from here) |
 | `MENU_LABEL_GAME_3_LINES` | `MENU_LABEL` | 15 | 600 | 1.12 |  | GmView (three lines of a long tile title) |
 | `MENU_LABEL_GAME_FIT_MIN` | `MENU_LABEL` | 12 | 600 | 1.12 |  | GmView (the least a tile title shrinks to) |
-| `TITLE_AIRPLAY_ARTIST` | `TITLE` | 48 | 400 |  |  | MirrorActivity ARTIST (kept at today's size: the now playing artist under a 56 px track title; the role's 28 would be 42 % smaller) |
-| `VALUE_HOME_CLOCK` | `VALUE` | 34 | 600 |  | -0.6 px | StatusView (kept at today's size: Home's clock; the role's 22 would be 35 % smaller) |
+| `TITLE_AIRPLAY_ARTIST` | `TITLE` | 48 | 400 |  |  | MirrorActivity ARTIST (a size of its own: the now playing artist under a 56 px track title; the role's 28 would be 42 % smaller) |
+| `VALUE_HOME_CLOCK` | `VALUE` | 34 | 600 |  | -0.6 px | StatusView (a size of its own: Home's clock; the role's 22 would be 35 % smaller) |
 | `EYE_MASK_HINT` | `EYE_MASK` | 28 | 400 |  |  | EyeMaskView (the system face) |
 | `EYE_MASK_TEXT` | `EYE_MASK` | 30 | 400 |  |  | EyeMaskView (the system face) |
 | `FIT_GUIDE_HINT` | `FIT_GUIDE` | 26 | 400 |  |  | CurtainAlignOverlay |
@@ -723,7 +723,7 @@ The scale (in an XML output `Radius.R<value>`): 1.5, 3, 4, 6, 8, 9, 10, 12, 13, 
 
 | role | value | use |
 |---|---|---|
-| `FOCUS_RING` | 3 | The focus ring of Home and the quick menu (2026-11-19, both themes). |
+| `FOCUS_RING` | 3 | The focus ring of Home and the quick menu (both themes). |
 | `FOCUS_RING_GAP` | 3 | The clear gap between the element and its focus ring. |
 | `RING` | 4 | The 2.0 card ring. |
 | `RING_GAP` | 4 | The gap of the 2.0 card ring. |
