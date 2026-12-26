@@ -35,7 +35,11 @@ public final class ProjectorRemoteHostTest {
     private final Application app = RuntimeEnvironment.getApplication();
     private final RemoteHost host = new ProjectorRemoteHost();
 
-    @Before public void aFilm() { front("org.example.film"); }
+    @Before public void aFilm() {
+        front("org.example.film");
+        // each test begins at the same uptime again, so a key that an earlier one has pressed in this JVM would lie in the future
+        ReflectionHelpers.setStaticField(HdmiWake.class, "sKeyAt", -1L);
+    }
 
     @After public void nothingRuns() {
         ReflectionHelpers.setStaticField(AkScreen.class, "sShown", false);
