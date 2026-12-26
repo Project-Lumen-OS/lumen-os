@@ -24,4 +24,5 @@
     <string name="eco_off_title">關閉節能模式？</string>
     <string name="eco_off_msg">使用 XGIMI 電池支架或行動電源供電時，關閉節能模式可能會增加耗電量或導致投影機關機。</string>
     <string name="eco_turn_on">開啟</string>
+    <string name="eco_blocks_performance">請關閉節能模式後再試</string>
 </resources>

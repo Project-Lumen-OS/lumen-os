@@ -24,4 +24,5 @@
     <string name="eco_off_title">Қуат үнемдеуді өшіру керек пе?</string>
     <string name="eco_off_msg">XGIMI батареялы тұғырында немесе пауэрбанкпен қуат үнемдеуді өшірсеңіз, қуат шығыны артуы немесе проектор өшіп қалуы мүмкін.</string>
     <string name="eco_turn_on">Қосу</string>
+    <string name="eco_blocks_performance">Қуат үнемдеуді өшіріп, қайталап көріңіз</string>
 </resources>

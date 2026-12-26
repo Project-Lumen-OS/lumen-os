@@ -24,4 +24,5 @@
     <string name="eco_off_title">Güç tasarrufu kapatılsın mı?</string>
     <string name="eco_off_msg">XGIMI pilli stantta veya powerbank ile güç tasarrufunu kapatmak tüketimi artırabilir veya projektörün kapanmasına neden olabilir.</string>
     <string name="eco_turn_on">Aç</string>
+    <string name="eco_blocks_performance">Güç tasarrufunu kapatıp tekrar deneyin</string>
 </resources>

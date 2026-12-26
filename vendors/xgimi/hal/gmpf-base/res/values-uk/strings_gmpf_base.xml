@@ -24,4 +24,5 @@
     <string name="eco_off_title">Вимкнути енергозбереження?</string>
     <string name="eco_off_msg">На підставці XGIMI з батареєю або від павербанка вимкнення енергозбереження може збільшити витрату енергії або призвести до вимкнення проєктора.</string>
     <string name="eco_turn_on">Увімкнути</string>
+    <string name="eco_blocks_performance">Вимкніть енергозбереження і спробуйте ще раз</string>
 </resources>

@@ -24,4 +24,5 @@
     <string name="eco_off_title">Wyłączyć oszczędzanie energii?</string>
     <string name="eco_off_msg">Na podstawce z baterią XGIMI lub przy zasilaniu z powerbanku wyłączenie oszczędzania energii może zwiększyć zużycie energii lub spowodować wyłączenie projektora.</string>
     <string name="eco_turn_on">Włącz</string>
+    <string name="eco_blocks_performance">Wyłącz oszczędzanie energii i spróbuj ponownie</string>
 </resources>

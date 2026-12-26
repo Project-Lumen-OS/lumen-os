@@ -24,4 +24,5 @@
     <string name="eco_off_title">Disattivare il risparmio energetico?</string>
     <string name="eco_off_msg">Sul supporto con batteria XGIMI o con un power bank, disattivare il risparmio energetico può aumentare i consumi o spegnere il proiettore.</string>
     <string name="eco_turn_on">Attiva</string>
+    <string name="eco_blocks_performance">Disattiva il risparmio energetico e riprova</string>
 </resources>

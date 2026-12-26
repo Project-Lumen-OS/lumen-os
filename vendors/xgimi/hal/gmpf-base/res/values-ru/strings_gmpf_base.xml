@@ -24,4 +24,5 @@
     <string name="eco_off_title">Выключить энергосбережение?</string>
     <string name="eco_off_msg">На подставке XGIMI с батареей или от пауэрбанка выключение энергосбережения может увеличить расход энергии или привести к выключению проектора.</string>
     <string name="eco_turn_on">Включить</string>
+    <string name="eco_blocks_performance">Выключите энергосбережение и повторите</string>
 </resources>

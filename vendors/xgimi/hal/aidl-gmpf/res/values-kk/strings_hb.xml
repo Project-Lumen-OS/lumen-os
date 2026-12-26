@@ -9,5 +9,4 @@
     <string name="hb_boost_locked">«%1$s» сурет режимінде Boost режимнің бөлігі, оны мұнда өшіруге болмайды. Басқа сурет режимін таңдаңыз.</string>
     <string name="pro_cs_hdr_hb">HDR мазмұнында түс кеңістігі қолдау көрсетілмейді</string>
     <string name="boost_blocks_change">Boost өшіріп, қайталап көріңіз</string>
-    <string name="eco_blocks_performance">Қуат үнемдеуді өшіріп, қайталап көріңіз</string>
 </resources>

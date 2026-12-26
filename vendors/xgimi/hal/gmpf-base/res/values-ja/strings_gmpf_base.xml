@@ -24,4 +24,5 @@
     <string name="eco_off_title">省電モードをオフにしますか？</string>
     <string name="eco_off_msg">XGIMIバッテリースタンドやモバイルバッテリーで使用中に省電モードをオフにすると、消費電力が増えたり、プロジェクターの電源が切れたりすることがあります。</string>
     <string name="eco_turn_on">オンにする</string>
+    <string name="eco_blocks_performance">省電モードをオフにしてからもう一度お試しください</string>
 </resources>

@@ -24,4 +24,5 @@
     <string name="eco_off_title">¿Desactivar el ahorro de energía?</string>
     <string name="eco_off_msg">En la base con batería XGIMI o con una batería externa, desactivar el ahorro de energía puede aumentar el consumo o apagar el proyector.</string>
     <string name="eco_turn_on">Activar</string>
+    <string name="eco_blocks_performance">Desactiva el ahorro de energía y vuelve a intentarlo</string>
 </resources>

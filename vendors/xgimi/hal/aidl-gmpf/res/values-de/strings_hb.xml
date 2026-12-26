@@ -9,5 +9,4 @@
     <string name="hb_boost_locked">Im Bildmodus „%1$s“ gehört Boost zum Modus und lässt sich hier nicht ausschalten. Wählen Sie einen anderen Bildmodus.</string>
     <string name="pro_cs_hdr_hb">Der Farbraum wird bei HDR-Inhalten nicht unterstützt</string>
     <string name="boost_blocks_change">Boost ausschalten und erneut versuchen</string>
-    <string name="eco_blocks_performance">Energiesparmodus ausschalten und erneut versuchen</string>
 </resources>

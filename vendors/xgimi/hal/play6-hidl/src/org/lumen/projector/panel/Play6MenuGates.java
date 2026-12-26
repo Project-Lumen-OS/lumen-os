@@ -345,12 +345,14 @@ public final class Play6MenuGates {
     /**
      * The stock refusal of a press before anything moves (the module's blocked hook), from the last read: the game
      * page off HDMI (stock game mode lives on the HDMI input only), the picture mode and the professional settings in Game
-     * (locked, the stock hint), a write the read already refuses with a note. Null = allowed (the write still checks on p6-hal).
+     * (locked, the stock hint), Performance with power saving on, a write the read already refuses with a note. Null = allowed (the write still checks on p6-hal).
      */
     static Note blocked(FeatureId feature, String value, Read r) {
         if (r == null) return null;                            // not read yet: the menu's not ready path
         // the list of modes and the page of the professional settings stay closed in Game
         if (value == null && feature != FeatureId.PICTURE_MODE && feature != FeatureId.PICTURE_PRO) return null;
+        Note eco = EcoQuestion.refusal(feature, value, r.eco);
+        if (eco != null) return eco;
         String no = refusal(feature, r);
         return no == null || no.isEmpty() ? null : Note.of(no);
     }

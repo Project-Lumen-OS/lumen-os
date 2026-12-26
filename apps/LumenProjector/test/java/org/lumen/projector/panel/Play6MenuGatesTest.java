@@ -369,6 +369,20 @@ public final class Play6MenuGatesTest {
         check(!Play6MenuGates.hdrMode(null) && !Play6MenuGates.memcMode(null) && !Play6MenuGates.custom(null), "no mode: no rows");
     }
 
+    // ------------------------------------------------------------------ power saving
+
+    /** Every platform file of its settings app refuses Performance then, before it asks about the heat. */
+    @Test
+    void powerSavingKeepsPerformanceAway() {
+        for (Boolean eco : new Boolean[] {true, false, null}) {
+            Play6MenuGates.Read r = read(1, 0, true, 0);
+            r.eco = eco;
+            ProjectorFeatures.Note no = Play6MenuGates.blocked(FeatureId.PICTURE_MODE, "performance", r);
+            check(Boolean.TRUE.equals(eco) ? no != null && "eco_blocks_performance".equals(no.res) && "@panel_pm_performance".equals(no.title) : no == null, "Performance, power saving " + eco);
+            for (String v : new String[] {null, "ai", "movie", "sport", "tv", "custom", "office"}) check(Play6MenuGates.blocked(FeatureId.PICTURE_MODE, v, r) == null, v + ", power saving " + eco);
+        }
+    }
+
     // ------------------------------------------------------------------ projection
 
     @Test

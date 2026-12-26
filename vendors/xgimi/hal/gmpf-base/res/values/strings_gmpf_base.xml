@@ -33,4 +33,5 @@
     <string name="eco_off_msg">On the XGIMI battery stand or a power bank, turning power saving off can increase consumption or make the projector turn off.</string>
     <string name="eco_turn_on">Turn on</string>
     <string name="eco_turn_off">@string/lumen_turn_off</string>
+    <string name="eco_blocks_performance">Turn off power saving and try again</string>
 </resources>

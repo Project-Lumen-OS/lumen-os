@@ -24,4 +24,5 @@
     <string name="eco_off_title">إيقاف توفير الطاقة؟</string>
     <string name="eco_off_msg">على حامل البطارية من XGIMI أو مع بنك طاقة، قد يؤدي إيقاف توفير الطاقة إلى زيادة الاستهلاك أو إيقاف جهاز العرض.</string>
     <string name="eco_turn_on">تشغيل</string>
+    <string name="eco_blocks_performance">أوقف توفير الطاقة وحاول مرة أخرى</string>
 </resources>
