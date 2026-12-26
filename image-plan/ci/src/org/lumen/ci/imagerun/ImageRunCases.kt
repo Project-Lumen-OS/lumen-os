@@ -14,7 +14,6 @@ import org.lumen.ci.releasepick.LiveStarts
 import org.lumen.ci.releasepick.ModelStock
 import org.lumen.ci.releasepick.StableVersion
 import org.lumen.ci.releasepick.StartSource
-import org.lumen.ci.releasepick.hasTrial
 import org.lumen.ci.sourcesOf
 import org.lumen.imageplan.Mark
 import org.lumen.imageplan.Planner
@@ -147,7 +146,7 @@ private fun formRefuses() {
         good.replace("\"main\"", "\"--upload-pack=x\"") to "revision is main, a tag or a commit", good.replace("\"main\"", "\"a..b\"") to "revision is main, a tag or a commit",
         form("g0092") to "g0092 is excluded", form("g0118") to "g0118 runs the image of g0130, choose g0130", form("g0148") to "choose g0130",
         form("g0111", kind = "live") to "Lumen Live is a way to deliver", form("g0111", kind = "test") to "kind is check, beta or stable", form("g0111", kind = "Beta") to "kind is check",
-        form("g0111", delivery = "live") to "a check build is not delivered", form("g0111", kind = "beta", delivery = "usb") to "delivery is as_allowed, computer, live, ota",
+        form("g0111", delivery = "live") to "a check build is not delivered", form("g0111", kind = "beta", delivery = "usb") to "delivery is as_allowed, live, ota",
         form("g0111", kind = "stable") to "a stable needs its version", form("g0111", kind = "stable", version = "1.0") to "version is auto or three numbers",
         form("g0111", kind = "beta", version = "1.1.1-beta1") to "version is auto or three numbers", form("g0111", version = "1.0.10") to "only a stable takes a version",
         good.replace("{", "{\"kind\":\"beta\",") to "each field once", good.replace("{", "{\"k\\u0069nd\":\"beta\",") to "each field once", good.replace("{", "{\"publish\":\"yes\",") to "other fields",
@@ -169,7 +168,7 @@ private fun answers() {
     same(all.images.size to all.left, registry.planned().size to held)
     fun row(model: String) = all.images.single { it.model == model }
     // Buildable is not publishable. A check says both and publishes nothing.
-    same(row("g0058").beta, "no: outside of the betas")
+    same(row("g0058").beta, "no: no way of delivery, and a projector with a single slot has no Lumen Live")
     for (model in listOf("g0153", "kd11cn")) same(row(model).run { beta to stable.startsWith("no: ") }, "yes" to true)
     same(row("g0111").run { beta to stable }, "yes" to "no: no confirmed Stable policy, no published beta that a Stable could follow")
     check(all.images.all { it.ways.isEmpty() && it.stable.startsWith("no: ") })
@@ -178,21 +177,26 @@ private fun answers() {
     same(plan(form("all", kind = "beta"), given).names(), betas.map { it.id }.toSet())
 
     fun ways(model: String, stock: String) = waysOf(planner, starts, registry.model(model), stock)
-    same(ways("g0111", "v1.3.38"), setOf(Way.INSTALL, Way.OTA, Way.LIVE))
+    same(ways("g0111", "v1.3.38"), setOf(Way.OTA, Way.LIVE))
     same(ways("g0111", "v1.2.64"), setOf(Way.LIVE)) // DRY: a trial, and nothing for good
     for (model in listOf("g0104", "g0109", "g0110")) same(ways(model, "v1.3.1"), setOf(Way.LIVE))
-    same(ways("g0171", "v1.2.11"), setOf(Way.INSTALL, Way.OTA, Way.LIVE))
+    same(ways("g0171", "v1.2.11"), setOf(Way.OTA, Way.LIVE))
     for ((model, stock) in listOf("g0171" to "v1.1.78", "g0171" to "v1.1.66", "g0153" to "v6.9.26", "kd11cn" to "1.1.52.6")) same(ways(model, stock), setOf(Way.LIVE))
-    same(ways("g0058", "v1.8.127"), setOf(Way.INSTALL, Way.OTA)) // one slot: no trial, and a computer installs it
+    same(ways("g0058", "v1.8.127"), emptySet()) // no way onto it is open
     // The one image of a model goes every way that is open on any of its stocks.
-    same(listOf("g0111", "g0171", "g0104", "g0058").map { waysOf(planner, starts, registry.model(it)) }, listOf(setOf(Way.INSTALL, Way.OTA, Way.LIVE), setOf(Way.INSTALL, Way.OTA, Way.LIVE), setOf(Way.LIVE), setOf(Way.INSTALL, Way.OTA)))
+    same(listOf("g0111", "g0171", "g0104", "g0058").map { waysOf(planner, starts, registry.model(it)) }, listOf(setOf(Way.OTA, Way.LIVE), setOf(Way.OTA, Way.LIVE), setOf(Way.LIVE), emptySet()))
 
     closedModels()
     for ((brand, model) in listOf("jmgo" to "kd11cn", "dangbei" to "g0153")) {
         check(plan(form("brand-$brand", kind = "beta"), given).images.any { it.model == model && it.ways == setOf(Way.LIVE) })
         refused("delivery ota is not open for this model, only live") { plan(form(model, kind = "beta", delivery = "ota"), given) }
     }
-    refused("g0058: outside of the betas") { plan(form("g0058", kind = "beta"), given) }
+    refused("g0058: no way of delivery") { plan(form("g0058", kind = "beta"), given) }
+    // A way alone does not bring a model into the betas. The decision of the owner does.
+    val twin = Planner.parse(Files.readString(module.resolve("registry.toml")).let { it.replace(it.substringAfter("[model_g0058]").substringBefore("\n["), it.substringAfter("[model_g0058]").substringBefore("\n[").replace("slots = 'single'", "slots = 'ab'")) },
+        Files.readString(module.resolve("revisions.tsv")), Files.readString(module.resolve("app-operations.tsv")))
+    val row = LiveStarts.parse("${LiveStarts.HEAD}\ng0058\tv1.8.127\towner 26.12.2026, neutral note", twin.registry)
+    refused("g0058: outside of the betas") { planImages(Rules(twin, emptyMap(), emptySet(), row), ImageForm.read(form("g0058", kind = "beta"), twin.registry), given, run) }
     refused("delivery ota is not open for this model, only live") { plan(form("g0104", "beta", "ota"), given) }
     check(live("g0082").first.containsAll(listOf("v6.15.58", "v6.15.62", "v6.15.19")))
     // Of a family those are left out that the way is closed for.
@@ -257,7 +261,8 @@ private fun closedModels() {
 
 /**
  * Which stocks Live may start is one question and what may be written for good another one. The list is a copy of what the signed catalog, serial
- * 1797691916, offers for every stock: a trial or an installation by a computer, and whether the trial may install it for good.
+ * 1797691916, offers for every stock: a trial, and whether it may install Lumen OS for good. The word `computer` has the last release of the Play 6, which brought an installer
+ * of its own. No way onto that projector is open now.
  */
 private fun liveStarts() {
     fun verdict(profile: Profile, stock: String, model: String = profile.id) = planner.policy.review(profile, model, stock)
@@ -270,15 +275,16 @@ private fun liveStarts() {
         val ways = waysOf(planner, starts, profile, pair.stock)
         val trial = offer.getValue("way") == "trial"
         check(starts.open(pair) == trial && (Way.LIVE in ways) == trial) { "$pair has the ways $ways" }
-        check(if (trial) Way.INSTALL !in ways || verdict(profile, pair.stock, pair.model) == Verdict.LIVE else Way.INSTALL in ways) { "$pair has the ways $ways" }
-        check(offer.getValue("install") == "no" || Way.INSTALL in ways) { "$pair has the ways $ways" }
+        val lasting = trial && verdict(profile, pair.stock, pair.model) == Verdict.LIVE
+        check(Way.OTA !in ways || lasting) { "$pair has the ways $ways" }
+        check(offer.getValue("install") == "no" || lasting) { "$pair may not be installed for good" }
     }
-    // DRY leaves the trial alone. Without a row no verdict opens anything, because an installation begins in a trial. Only a computer goes on.
+    // DRY leaves the trial alone. Without a row no verdict opens anything, because an installation begins in a trial.
     val none = LiveStarts.parse(LiveStarts.HEAD, registry)
     for (profile in registry.profiles.values) for (stock in profile.versions) {
         val open = waysOf(planner, starts, profile, stock)
         check(verdict(profile, stock) != Verdict.DRY || (open - Way.LIVE).isEmpty()) { "${profile.id} $stock" }
-        same(waysOf(planner, none, profile, stock), if (profile.hasTrial) emptySet() else open)
+        same(waysOf(planner, none, profile, stock), emptySet())
     }
 
     // G0147 was never started on a projector. Its image can be built, and one row with its source opens its beta for Live and for nothing else.
@@ -307,7 +313,7 @@ private fun liveStarts() {
         check(error is IllegalArgumentException && error.message.orEmpty().run { startsWith("live-starts.tsv line 2: g0147 v3.2.1: ") && reason in this }) { "$source: expected \"$reason\", seen $error" }
     }
     refused("delivery ota is not open for this model, only live") { beta(opened, "ota") }
-    refused("delivery live is not open for this model, only install ota, and a projector with a single slot has no Lumen Live") { plan(form("g0058", "beta", "live"), given) }
+    refused("g0058: no way of delivery, and a projector with a single slot has no Lumen Live") { plan(form("g0058", "beta", "live"), given) }
     refused("g0063: no way of delivery, and $missing") { planImages(Rules(planner, emptyMap(), emptySet(), none), read(form("g0063", "beta")), given, run) }
 
     // A new model has no row yet, and hears the same.
@@ -879,7 +885,7 @@ private fun graphRepeat() {
 
 private fun graphRefused() {
     for ((form, reason) in listOf(emptyMap<String, String>() to "choose a model, a family, a brand or all",
-        mapOf("target" to "g0058", "kind" to "beta") to "outside of the betas", mapOf("models" to "g9999") to "unknown model or family")) {
+        mapOf("target" to "g0058", "kind" to "beta") to "no way of delivery", mapOf("models" to "g9999") to "unknown model or family")) {
         val ran = graph("graph-refused-${reason.hashCode()}", LocalStart(form, 1))
         ran.states("plan" to "failure")
         ran.said(reason)
@@ -907,7 +913,7 @@ private fun graphButton() {
     wrong.states("ask" to "failure")
     val shut = host.start(LocalStart(mapOf("target" to "g0058", "kind" to "beta"), 4, button = true), REVISION)
     shut.states("ask" to "success", "lumen" to "failure")
-    check("outside of the betas" in Files.readString(root.resolve("artifacts-5/public/public.md")))
+    check("no way of delivery" in Files.readString(root.resolve("artifacts-5/public/public.md")))
     // What an earlier run has not finished is known there alone, and so is whether it left something open.
     val again = host.start(LocalStart(mapOf("repeat" to "9002"), 6, button = true), REVISION)
     again.states("ask" to "success", "lumen" to "failure")
@@ -944,15 +950,9 @@ private fun graphRelease() {
     stage(LocalStage(2, "take", 2)).said("this approval of lumen-take was used already")
     stage(LocalStage(2, "take", 3, attempt = 2)).said("a stage is not repeated: it needs a new approval, start release again")
     stage(LocalStage(2, "take", 4, word = "9002.${"0".repeat(40)}")).said("the approval is for other images")
-    // The image of the one model with ext4 has another name, which the image job and the gate have to agree about. No release of it is
-    // open in the reviewed sources, so a copy of them admits its Stable.
-    val admitting = place("graph-ext4-source")
-    for (name in sourcesOf(source)) Files.copy(source.resolve(name), admitting.resolve(name).also { Files.createDirectories(it.parent) })
-    Files.writeString(admitting.resolve("image-plan/ci/stable-admitted.tsv"), "model\tdecision\ng0058\tadmitted\n")
-    val stable = LocalStart(mapOf("target" to "g0058", "kind" to "stable", "version" to "1.0.10"), 1)
-    val ext4 = hosts(place("graph-ext4"), LocalRunner.neutralInputs(place("graph-ext4-inputs"), mapOf("g0058" to "arm32-legacy"), listOf(release("play6-1.0.9-beta1", "g0058"))), from = admitting)
-    ext4.start(stable, REVISION).states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
-    ext4.start(LocalRelease(1), REVISION).states("ask" to "success", *Approval.STAGES.map { it to "success" }.toTypedArray())
+    // The image of the one model with ext4 has another name. No way of delivery is open for it, so its image is only checked.
+    val ext4 = hosts(place("graph-ext4"), LocalRunner.neutralInputs(place("graph-ext4-inputs"), mapOf("g0058" to "arm32-legacy")))
+    ext4.start(LocalStart(mapOf("target" to "g0058"), 1), REVISION).states("plan" to "success", "common" to "success", "image" to "success", "report" to "success")
 }
 
 /** Nobody has started the computer with the keys yet. The run ends instead of waiting on a runner, says who waits, and goes on where it stopped. */

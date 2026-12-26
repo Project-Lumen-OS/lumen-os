@@ -9,7 +9,8 @@ import org.lumen.imageplan.Registry
 
 /** Live is a way to deliver a Beta or a Stable, never a third kind. A check is delivered nowhere. */
 enum class Kind { CHECK, BETA, STABLE }
-enum class Way { INSTALL, OTA, LIVE }
+/** Lumen Live starts the image, and an installed system updates itself to it. Whoever has started it live may install it for good where revisions.tsv allows that. */
+enum class Way { OTA, LIVE }
 
 internal sealed interface Choice {
     data object All : Choice
@@ -67,7 +68,7 @@ internal data class ImageForm(val choice: Choice, val kind: Kind, val delivery: 
         private const val STOCK = "stock"
         /** Every field with the value of one that is left out. The form of a fork has only some of them. */
         val defaults = linkedMapOf("target" to Choice.NOTHING, "models" to "", "kind" to "check", "delivery" to "as_allowed", "version" to "auto", "revision" to "main", "repeat" to "")
-        val ways = linkedMapOf("as_allowed" to null, "computer" to Way.INSTALL, "live" to Way.LIVE, "ota" to Way.OTA)
+        val ways = linkedMapOf("as_allowed" to null, "live" to Way.LIVE, "ota" to Way.OTA)
         /** What Git may be asked for: a branch, a tag or a commit. The job plan asks whether it is on main. */
         private val REVISION = Regex("[A-Za-z0-9][A-Za-z0-9._/-]{0,99}")
 

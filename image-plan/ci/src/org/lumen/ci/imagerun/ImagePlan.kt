@@ -15,7 +15,6 @@ import org.lumen.ci.pool.Snapshot
 import org.lumen.ci.releasepick.LiveStarts
 import org.lumen.ci.releasepick.ModelStock
 import org.lumen.ci.releasepick.StableVersion
-import org.lumen.ci.releasepick.hasTrial
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.Request
@@ -48,14 +47,13 @@ private val Profile.updates get() = routes.engine != "none" && "LumenUpdater" in
 internal fun waysOf(planner: Planner, starts: LiveStarts, profile: Profile): Set<Way> = profile.versions.flatMap { waysOf(planner, starts, profile, it) }.toSet()
 
 /**
- * The ways that are open on one [stock] of a model. A start of Lumen Live writes nothing for good and asks live-starts.tsv alone. An installation and an update do,
- * so they ask revisions.tsv too. That table is about what a trial may write and has no rule for a projector without one, which a computer installs.
+ * The ways that are open on one [stock] of a model. A start of Lumen Live writes nothing for good and asks live-starts.tsv alone. An update does, and whoever takes one
+ * has installed Lumen OS out of a trial, so it asks revisions.tsv too.
  */
 internal fun waysOf(planner: Planner, starts: LiveStarts, profile: Profile, stock: String): Set<Way> = buildSet {
     if (profile.boundary == Boundary.HOLD) return@buildSet
     val start = starts.open(ModelStock(profile.id, stock))
-    val lasting = !profile.hasTrial || start && planner.policy.review(profile, profile.id, stock) == Verdict.LIVE
-    if (lasting && profile.boundary != Boundary.LIVE_ONLY && profile.routes.flow != "live") add(Way.INSTALL)
+    val lasting = start && planner.policy.review(profile, profile.id, stock) == Verdict.LIVE
     if (lasting && profile.boundary == Boundary.DECLARATION_ONLY && profile.updates) add(Way.OTA)
     if (start) add(Way.LIVE)
 }

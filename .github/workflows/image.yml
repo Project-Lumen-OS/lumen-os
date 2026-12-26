@@ -31,7 +31,7 @@ run-name: ${{ inputs.form && 'images' || format('{0} {1}, delivery {2}, version 
         description: Only for a beta or a stable. as_allowed takes every way that is open for the model
         required: true
         type: choice
-        options: [as_allowed, computer, live, ota]
+        options: [as_allowed, live, ota]
         default: as_allowed
       version:
         description: auto, or for a stable its version such as 1.0.10. For a beta three numbers raise its x.y.z
