@@ -23,6 +23,11 @@ enum class Language {
         override fun guide(address: String) = "How to install, update and go back to the system of {maker}: $address"
         override fun version(version: ReleaseVersion) = "Lumen OS ${version.base} beta ${version.number}."
         override val whole = "The full update is downloaded, your data stays."
+        override fun announced(betas: Boolean) = if (betas) "**New betas of Lumen OS**" else "**A new version of Lumen OS**"
+        override fun row(model: String, version: ReleaseVersion, way: Way) = "$model: ${if (version.number > 0) "beta ${version.number}" else "$version"}" + if (way == Way.LIVE) ", Lumen OS Live only" else ""
+        override val forAll = "What is new"
+        override fun only(models: String) = "Only for $models"
+        override val get = "Lumen OS is installed: Lumen OS update in the settings, for a beta with the switch Beta. Your data stays. Lumen OS Live: open the app, it offers the new version by itself."
     },
     RU {
         override val or = " или "
@@ -41,6 +46,11 @@ enum class Language {
         override fun guide(address: String) = "Как поставить, обновить и вернуть систему {maker}: $address"
         override fun version(version: ReleaseVersion) = "Lumen OS ${version.base} бета ${version.number}."
         override val whole = "Обновление скачивается целиком, ваши данные сохраняются."
+        override fun announced(betas: Boolean) = if (betas) "**Новые беты Lumen OS**" else "**Новая версия Lumen OS**"
+        override fun row(model: String, version: ReleaseVersion, way: Way) = "$model: ${if (version.number > 0) "бета ${version.number}" else "$version"}" + if (way == Way.LIVE) ", только Lumen OS Live" else ""
+        override val forAll = "Что нового"
+        override fun only(models: String) = "Только для $models"
+        override val get = "Lumen OS уже установлена: «Обновление Lumen OS» в настройках, для беты с переключателем «Бета». Данные сохраняются. Lumen OS Live: откройте приложение, оно само предложит новую версию."
     };
 
     /** Between the last two of several things. */
@@ -59,4 +69,11 @@ enum class Language {
     abstract fun version(version: ReleaseVersion): String
     /** The last words for the updater. */
     abstract val whole: String
+    // For the announcement of a whole wave.
+    abstract fun announced(betas: Boolean): String
+    abstract fun row(model: String, version: ReleaseVersion, way: Way): String
+    abstract val forAll: String
+    abstract fun only(models: String): String
+    /** How somebody gets it. */
+    abstract val get: String
 }

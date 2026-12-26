@@ -61,6 +61,17 @@ class Notes private constructor(private val models: Models, private val wave: Wa
     /** The same as a file, out of which the channels of the updates take their words. */
     fun changelog(release: NextRelease): String = Json.Table(updater(release).entries.associate { (language, text) -> language.name.lowercase() to Json.Text(text) }).pretty(1) + "\n"
 
+    /** The files of changes/ among [changed] that have nothing new for anybody any more, once these are the next releases, and [source] without the notes about them. */
+    fun told(source: String, changed: Set<String>, next: List<NextRelease>): Pair<Set<String>, String> {
+        val (left, gone) = notes.partition { note -> next.any(note::isNewFor) }
+        val done = changed - left.flatMap { it.from }.toSet()
+        val blocks = source.split(Regex("(?m)^(?=\\[\\[note]]$)"))
+        val ids = gone.map { it.id }.toSet()
+        // A comment above a note belongs to the one before it in this split, so only the lines of the note itself go.
+        val kept = blocks.map { block -> if (ID.find(block)?.groupValues?.get(1) !in ids || !block.startsWith("[[note]]")) block else block.lines().dropWhile { it.isNotBlank() && !it.startsWith("#") }.dropWhile { it.isBlank() }.joinToString("\n") }
+        return done to kept.joinToString("").lines().filterNot { line -> LEFT.matchEntire(line)?.let { it.groupValues[1] in done } == true }.joinToString("\n")
+    }
+
     /** What is wrong with the source as a whole. [changed] are the names of the files in changes/. */
     fun problems(changed: Set<String>): List<String> {
         val told = notes.flatMap { it.from }.toSet()
@@ -82,6 +93,8 @@ class Notes private constructor(private val models: Models, private val wave: Wa
         fun of(root: Path, models: Models = Models.of(root), wave: Wave = Wave.read(Files.readString(root.resolve(Wave.FILE)))): Notes = read(Files.readString(root.resolve(FILE)), models, wave, Guides.of(root))
 
         private const val APP = "https://github.com/Project-Lumen-OS/lumen-installer/releases/latest"
+        private val ID = Regex("(?m)^id = \"([^\"]+)\"$")
+        private val LEFT = Regex("\"([^\"]+[.]md)\" = \".*\"")
         private val keys = setOf("id", "day", "for", "had", "way", "from", "en", "ru", "short")
         private val cyrillic = Regex("[а-яё]")
 

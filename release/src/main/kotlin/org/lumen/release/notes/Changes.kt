@@ -18,17 +18,17 @@ class Changes(private val root: Path) {
         if (lines.isEmpty()) listOf("$FOLDER/$name is empty") else lines.filter { !it.startsWith("- ") && !it.startsWith("  ") }.map { "$FOLDER/$name has a line that is no item of a list: ${it.take(80)}" }
     }
 
-    /** Moves all of them to the top of the first list in [NEXT], the newest first, and deletes the files. Returns how many there were. */
-    fun fold(): Int {
+    /** Moves [which] of them to the top of the first list in [NEXT], the newest first, and deletes the files. Returns how many there were. */
+    fun fold(which: Collection<String> = names): Int {
         val file = root.resolve(NEXT)
         val lines = Files.readString(file).split('\n')
         val heading = lines.indexOfFirst { it.startsWith("## ") }.coerceAtLeast(0)
         val at = (heading until lines.size).firstOrNull { lines[it].startsWith("- ") } ?: lines.size
         val days = days()
-        val items = names.sortedByDescending { days["$FOLDER/$it"] ?: Long.MAX_VALUE }.flatMap { name -> text(name).trimEnd('\n').split('\n').filter { it.isNotBlank() } }
+        val items = which.sortedByDescending { days["$FOLDER/$it"] ?: Long.MAX_VALUE }.flatMap { name -> text(name).trimEnd('\n').split('\n').filter { it.isNotBlank() } }
         Files.writeString(file, (lines.take(at) + items + lines.drop(at)).joinToString("\n"))
-        names.forEach { Files.delete(folder.resolve(it)) }
-        return names.size
+        which.forEach { Files.delete(folder.resolve(it)) }
+        return which.size
     }
 
     /** When Git got each file, the last time if that was more than once. */

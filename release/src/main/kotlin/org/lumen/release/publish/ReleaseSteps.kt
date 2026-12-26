@@ -6,11 +6,13 @@ import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
 import java.util.function.BiFunction
+import org.lumen.imageplan.Registry
 import org.lumen.models.Model
 import org.lumen.models.Models
 import org.lumen.models.ReleaseVersion
 import org.lumen.models.TrialVersion
 import org.lumen.release.Certificates
+import org.lumen.release.NextRelease
 import org.lumen.release.REPOSITORY
 import org.lumen.release.Refused
 import org.lumen.release.ReleaseFacts
@@ -19,6 +21,8 @@ import org.lumen.release.Waits
 import org.lumen.release.Wave
 import org.lumen.release.catalogue.LiveLists
 import org.lumen.release.need
+import org.lumen.release.notes.Changes
+import org.lumen.release.notes.Notes
 import org.lumen.release.offers.OffersStep
 import org.lumen.release.ota.OwnUpdates
 import org.lumen.sign.QuestionKind
@@ -148,6 +152,9 @@ internal class Release(private val root: Path, private val given: Given, private
         "releaseOffers", "releaseOffersCheck" -> OffersStep(root, models, given, token() != null, { hub(repository = it) }, say).run(red = task == "releaseOffersCheck")
         "releaseStage" -> stage()
         "releaseKnown" -> known()
+        "releaseNext" -> next()
+        "releaseAfter" -> after()
+        "releaseReport" -> given.need("kind", "ends", "to").let { (kind, ends, to) -> RunReport(models, wave, Notes.of(root, models, wave)).write(kind, given["word"], given.list("models"), ends, Files.createDirectories(root.resolve(to))) }
         "signedFiles" -> given.need("imageVersion", "order", "handover", "to").let { (version, order, handover, to) ->
             val waits = signedFiles(root.resolve(handover), given.list("models").ifEmpty { given.need("model") }, version, root.resolve(order), root.resolve(to))
             // For signed.sh: one file for each model that waits, with its question.
@@ -205,6 +212,36 @@ internal class Release(private val root: Path, private val given: Given, private
         val table = try { knownReleases(hub(), tags) } catch (failed: HubFailed) { if (token() == null) throw failed; knownReleases(hub(null), tags) }
         Files.writeString(file, table)
         say("${table.lines().size - 2} versions are known")
+    }
+
+    private fun nextWave() = hub().let { hub -> NextWave(wave, models, Registry.load(root.resolve("image-plan/registry.toml")), hub.releases(), hub.tags()) }
+    private fun write(rows: List<NextRelease>) {
+        val file = root.resolve(Wave.FILE)
+        Files.writeString(file, NextWave.text(Files.readString(file), rows))
+        NextWave.changed(wave, rows).ifEmpty { listOf("the table says all of it already") }.forEach(say)
+    }
+
+    private fun next() {
+        val table = nextWave()
+        val rows = table.rows()
+        val decision = given["decision"] ?: return write(rows)
+        val decided = table.decided(rows, decision, given.list("models"))
+        for (row in decided.filter { it.decision == decision }) root.resolve("devices/${row.model}/model.toml").let { file -> Files.writeString(file, NextWave.allowed(Files.readString(file), row)) }
+        write(decided)
+        say("The tables of image-plan follow: ./gradlew :image-plan:modelTables -PmodelTablesWrite=true")
+    }
+
+    /** Only what is out moves on, so after half a wave the other half stays, with what is new for it. */
+    private fun after() {
+        val rows = nextWave().rows()
+        if (rows.zip(wave.rows).all { (new, old) -> new === old }) return say("Nothing of the table is out yet")
+        val changes = Changes(root)
+        val source = root.resolve(Notes.FILE)
+        val (done, notes) = Notes.of(root, models, wave).told(Files.readString(source), changes.names.toSet(), rows)
+        changes.fold(done)
+        Files.writeString(source, notes)
+        write(rows)
+        say("${done.size} files of ${Changes.FOLDER} are in ${Changes.NEXT} now, ${changes.names.size - done.size} stay")
     }
 
     private fun prune() {
