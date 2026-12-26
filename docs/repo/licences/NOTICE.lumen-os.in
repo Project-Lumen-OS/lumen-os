@@ -40,5 +40,5 @@ projects, unmodified unless a patch in lineage/patches says otherwise):
     /system/etc/NOTICE.xml.gz.
   - LineageOS 21, Apache License 2.0 (and the licenses of its components).
   - The font Inter (Copyright 2016 The Inter Project Authors), SIL Open Font License 1.1, inside the
-    apps of Lumen OS, with its OFL text beside it. The boot animation (tools/brand/boot_animation) is drawn from geometry and
+    apps of Lumen OS, with its OFL text beside it. The boot animation (platform/image/bootanimation.zip) is drawn from geometry and
     uses no font.
