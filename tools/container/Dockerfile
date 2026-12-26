@@ -19,13 +19,16 @@ RUN apt-get update \
       zstd=1.5.7+dfsg-3ubuntu0.1 \
       unzip=6.0-29ubuntu1 \
       git=1:2.53.0-1ubuntu1.2 \
+      jq=1.8.1-4ubuntu2.2 \
       gcc=4:15.2.0-5ubuntu1 \
       g++=4:15.2.0-5ubuntu1 \
       mksh=59c-43 \
+      gawk=1:5.3.2-1ubuntu1.1 \
       bison=2:3.8.2+dfsg-1ubuntu0.26.04.1 \
       patch=2.8-2ubuntu0.26.04.2 \
       rsync=3.5.2+ds1-2ubuntu0.26.04.1 \
       libfreetype6=2.14.2+dfsg-1ubuntu0.2 \
+      libharfbuzz0b=12.3.2-2 \
       libfontconfig1=2.17.1-3ubuntu1 \
  && rm -rf /var/lib/apt/lists/* \
  && git config --system --add safe.directory /work

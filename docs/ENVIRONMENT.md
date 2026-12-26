@@ -25,7 +25,7 @@ lumen() { docker run --rm --init -u "$(id -u):$(id -g)" -v "$PWD:/work" -v "$HOM
 lumen doctor
 ```
 
-The guides say `./gradlew <task>`, in the container it is `lumen <task>`. `/work` is the clone and `/cache` keeps everything that is downloaded. A directory of your computer that the build has to see needs a `-v` of its own. The list of the programs is `tools/container/programs.tsv`. The rows with `tests` there are only for the [tests that are scripts](TESTING.md#tests-that-are-scripts), those with `release` for a [release](RELEASE.md).
+The guides say `./gradlew <task>`, in the container it is `lumen <task>`. `/work` is the clone and `/cache` keeps everything that is downloaded. A directory of your computer that the build has to see needs a `-v` of its own. The list of the programs is `tools/container/programs.tsv`. The rows with `tests` are only for the [tests of the scripts of a projector](TESTING.md#scripts-of-a-projector-and-our-c-programs), those with `release` for a [release](RELEASE.md).
 
 The programs that pack an image decide its bytes. With another version of them you still get an image, but it can differ from ours, and `doctor` says so. For a release this is an error, and so is everything else that only a release needs: `./gradlew doctor -Prelease=true`.
 
