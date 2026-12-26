@@ -13,6 +13,8 @@ import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.Collections;
 import java.util.List;
+import java.util.Map;
+import java.util.TreeMap;
 import javax.net.ssl.HttpsURLConnection;
 import javax.net.ssl.SSLContext;
 import javax.net.ssl.SSLServerSocket;
@@ -201,6 +203,47 @@ final class UploadTest {
             HttpsURLConnection.setDefaultSSLSocketFactory(old);
             deleteTree(dir);
         }
+    }
+
+    /** The headers of a request without those that every HTTP client sets, by the names as the server of the test writes them. */
+    static Map<String, String> said(com.sun.net.httpserver.Headers all) {
+        Map<String, String> own = new TreeMap<>();
+        all.forEach((name, values) -> {
+            if (!List.of("Host", "Connection", "Content-length", "Cache-control", "Pragma").contains(name)) own.put(name, String.join(",", values));
+        });
+        return own;
+    }
+
+    /** What the server knows a report by. Its own tests have these headers as a sample: a new or another one goes to the server first. */
+    @Test void theHeadersOfAReport(@TempDir File keys) throws Exception {
+        SSLContext ctx = OwnTls.context(keys);
+        File dir = Files.createTempDirectory("reporthead").toFile();
+        List<Map<String, String>> seen = Collections.synchronizedList(new ArrayList<>());
+        com.sun.net.httpserver.HttpsServer srv = com.sun.net.httpserver.HttpsServer.create(new java.net.InetSocketAddress(InetAddress.getLoopbackAddress(), 0), 0);
+        srv.setHttpsConfigurator(new com.sun.net.httpserver.HttpsConfigurator(ctx));
+        srv.createContext("/lumen/v1/report", ex -> {
+            seen.add(said(ex.getRequestHeaders()));
+            ex.getRequestBody().readAllBytes();
+            byte[] answer = "{\"code\":\"LR-HEAD01\"}".getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            ex.sendResponseHeaders(201, answer.length);
+            ex.getResponseBody().write(answer);
+            ex.close();
+        });
+        srv.start();
+        SSLSocketFactory old = HttpsURLConnection.getDefaultSSLSocketFactory();
+        try {
+            HttpsURLConnection.setDefaultSSLSocketFactory(ctx.getSocketFactory());
+            String code = new ReportUploader(() -> false).upload("https://localhost:" + srv.getAddress().getPort() + "/lumen/v1/report", file(dir, "r.zip", 4),
+                    "0123456789abcdef01234567", "1.0.10-beta9", "g0111", ReportKind.CRASH, (s, n) -> true, 60_000);
+            check("LR-HEAD01".equals(code), "the code of the server: " + code);
+        } finally {
+            HttpsURLConnection.setDefaultSSLSocketFactory(old);
+            srv.stop(0);
+            deleteTree(dir);
+        }
+        assertWithMessage("the headers of a report").that(seen).containsExactly(Map.of("Content-type", "application/zip", "Accept", "application/json",
+                "User-agent", "Lumen-OS-Report/2", "X-lumen-report", "1", "X-lumen-install", "0123456789abcdef01234567", "X-lumen-version", "1.0.10-beta9",
+                "X-lumen-model", "g0111", "X-lumen-kind", "crash"));
     }
 
     @Test void theAnswerAndTheHeaders() {

@@ -26,7 +26,7 @@ final class PartUploadTest {
         assertWithMessage(what).that(ok).isTrue();
     }
 
-    /** A local part server as tools/stats/server/lumen_reports.py answers: parts in any order (the byte ranges it has),
+    /** A local part server that answers as the real one (README.md): parts in any order (the byte ranges it has),
      *  202 with the complete start, 201 with the code at the end and again for a later part, the state query (404 for
      *  an upload it does not have). choke: a part over 20000 bytes gets no answer, as a Russian network does with a
      *  Cloudflare address; fail: the calls answered 503 once or dropped without an answer. */
@@ -91,6 +91,42 @@ final class PartUploadTest {
 
         String url() { return "http://127.0.0.1:" + srv.getAddress().getPort() + "/lumen/v1/report"; }
     }
+
+    /** What the server knows a part by. Its own tests have these headers as a sample: a new or another one goes to the server first. */
+    @Test void theHeadersOfAPart() throws Exception {
+        java.io.File zip = java.io.File.createTempFile("lumen_part", ".zip");
+        java.nio.file.Files.write(zip.toPath(), new byte[] {'P', 'K', 3, 4});
+        java.util.List<java.util.Map<String, String>> seen = java.util.Collections.synchronizedList(new java.util.ArrayList<>());
+        com.sun.net.httpserver.HttpServer srv = com.sun.net.httpserver.HttpServer.create(new java.net.InetSocketAddress("127.0.0.1", 0), 0);
+        srv.createContext("/report/part", ex -> {
+            seen.add(UploadTest.said(ex.getRequestHeaders()));
+            boolean query = ex.getRequestHeaders().containsKey("X-Lumen-Query");
+            ex.getRequestBody().readAllBytes();
+            byte[] answer = (query ? "{\"error\":\"no upload\"}" : "{\"code\":\"LR-PART01\"}").getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            ex.sendResponseHeaders(query ? 404 : 201, answer.length);
+            ex.getResponseBody().write(answer);
+            ex.close();
+        });
+        srv.start();
+        try {
+            String code = new PartUpload("0123456789abcdef01234567", "1.0.10-beta9", "g0111", "dump", "c0de", true).send(
+                    java.util.Arrays.asList("http://127.0.0.1:" + srv.getAddress().getPort() + "/report"), zip, "9".repeat(32), (s, t) -> true);
+            check(code.equals("LR-PART01"), "the code of the server: " + code);
+        } finally {
+            srv.stop(0);
+            zip.delete();
+        }
+        java.util.Map<String, String> part = new java.util.TreeMap<>(java.util.Map.of("Content-type", "application/octet-stream", "Accept", "application/json",
+                "User-agent", "Lumen-OS-Report/2", "X-lumen-report", "1", "X-lumen-install", "0123456789abcdef01234567", "X-lumen-version", "1.0.10-beta9",
+                "X-lumen-model", "g0111", "X-lumen-kind", "dump", "X-lumen-unit", "c0de"));
+        part.putAll(java.util.Map.of("X-lumen-upload", "9".repeat(32), "X-lumen-offset", "0", "X-lumen-total", "4", "X-lumen-sha256", PK));
+        java.util.Map<String, String> query = new java.util.TreeMap<>(part);
+        query.put("X-lumen-query", "1");
+        assertWithMessage("the question what the server has, and the part").that(seen).containsExactly(query, part).inOrder();
+    }
+
+    /** SHA-256 of the four bytes that a zip begins with. */
+    private static final String PK = "8dcc7e601606217f3b754766511182a916b17e9a26a94c9d887104eba92e9bb2";
 
     @Test void everyWay() throws Exception {
         java.io.File zip = java.io.File.createTempFile("lumen_parts", ".zip");
