@@ -16,6 +16,7 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | part | what | what it asks of the adapter | needs |
 | --- | --- | --- | --- |
 | `overlay-host` | the texts and themes of an app whose menu is an overlay window, the app keys, the events of the HDMI app | | |
+| `activity-host` | the window of an app that adds no overlay windows: its menu is one translucent activity | | |
 | `icon` | icon and banner of `org.lumen.projector` | | |
 | `menu-requests` | the pages and tiles that other apps ask for | | `power-key` |
 | `power-key` | the power key and its menu, sleep, the sleep timer | `SleepPath` | |

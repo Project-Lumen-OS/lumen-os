@@ -9,6 +9,7 @@
 //                    its steps and its boards; AfAfterTest, AfTipsTest: what follows the autofocus, and the tip of a slow one
 //                    AkRunTest: an auto keystone whose screen the user has hidden; EarcRulesTest: the output of an eARC soundbar; VideoFormatRulesTest: the tips and the logos of the video formats;
 //                    StrPrepareTest: one deep sleep after the other
+//                    LayerSetTest: which layers lie over the video while something covers it
 //                    TileActionTest: when a request from outside is not run; ManifestTest: what each app declares for the menu and for
 //                    older images
 //                    PartsTest: the optional parts that the recipe of a family takes are the ones that its class Parts names
@@ -56,7 +57,7 @@ val app = lumen.projector.map { it.resolve("src") }.filter { it.isDirectory }
 
 lumen.classes("main", app + plain,
     *listOf("CornerSession", "GeometryOwner", "HeldMotor", "LensSpot", "OwedCalls", "Placement", "Way", "ZoomScale", "ZoomSession", "ZoomSteps").map { "org/lumen/projector/geometry/$it.java" }.toTypedArray(),
-    "org/lumen/projector/home/TileAction.java", "org/lumen/projector/panel/ZoomDial.java", "org/lumen/projector/display/StereoRun.java",
+    "org/lumen/projector/home/TileAction.java", "org/lumen/projector/panel/ZoomDial.java", "org/lumen/projector/ui/LayerSet.java", "org/lumen/projector/display/StereoRun.java",
     *listOf("AfAfter", "AfTips", "ak/AkBoards", "ak/AkPatternSpec", "ak/AkRun", "ak/AkSteps", "cec/EarcRules", "power/StrPrepare",
         "video/VideoFormatRules").map { "org/lumen/projector/$it.java" }.toTypedArray())
 

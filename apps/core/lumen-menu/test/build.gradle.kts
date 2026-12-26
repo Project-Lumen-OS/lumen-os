@@ -25,7 +25,7 @@ plugins {
 val src = lumen.moduleDir.resolve("src")
 val shared = listOf("lumen-audio", "lumen-ui").map { lumen.core(it).resolve("src") }
 lumen.classes("main", listOf(src) + shared, "org/lumen/menu/**/*.java", "org/lumen/projector/panel/MenuLayout.java", "org/lumen/projector/panel/SoundState.java",
-    "org/lumen/projector/panel/RepaintGate.java", "org/lumen/projector/ui/LayerSet.java", "org/lumen/ui/Palette.java",
+    "org/lumen/projector/panel/RepaintGate.java", "org/lumen/ui/Palette.java",
     "org/lumen/ui/theme/Theme.java")
 
 // the menu reaches into most of the shared modules, as in every projector app
