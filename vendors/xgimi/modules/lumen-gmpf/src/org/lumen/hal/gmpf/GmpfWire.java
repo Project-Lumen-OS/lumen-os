@@ -63,6 +63,11 @@ public interface GmpfWire<K> {
         throw new UnsupportedOperationException(name(k) + ": no string and int write on this transport");
     }
 
+    /** An int32 and a string argument, a boolean return (createNimbleOpticalPos). */
+    default boolean i32StrRetBool(K k, int a, String s) throws RemoteException {
+        throw new UnsupportedOperationException(name(k) + ": no int and string write on this transport");
+    }
+
     /** Registers the transport's one focus callback object with the vendor. */
     void focusCallback(K k) throws RemoteException;
 

@@ -24,7 +24,7 @@ final class HidlStock implements GmpfStock {
     /** Every row that this family serves; which of them a model has is its menu. */
     private static final Set<FeatureId> FEATURES = Collections.unmodifiableSet(EnumSet.of(
             FeatureId.EYE, FeatureId.KEYSTONE_AK_NOW, FeatureId.KEYSTONE_FIT_NOW, FeatureId.KEYSTONE_MANUAL,
-            FeatureId.ZOOM, FeatureId.KEYSTONE_ROTATION, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_MOVE,
+            FeatureId.ZOOM, FeatureId.ZOOM_MEMORY, FeatureId.KEYSTONE_ROTATION, FeatureId.KEYSTONE_REALTIME, FeatureId.KEYSTONE_ON_MOVE,
             FeatureId.KEYSTONE_ON_POWER, FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_OBSTACLE, FeatureId.KEYSTONE_RESTORE,
             FeatureId.KEYSTONE_ANGLE_H, FeatureId.KEYSTONE_ANGLE_V,
             FeatureId.FOCUS_AF_NOW, FeatureId.FOCUS_MANUAL, FeatureId.FOCUS_SMART, FeatureId.LAMP, FeatureId.BOOST, FeatureId.PICTURE_MODE,

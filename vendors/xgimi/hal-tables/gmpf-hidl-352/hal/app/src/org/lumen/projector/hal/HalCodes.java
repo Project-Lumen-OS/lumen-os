@@ -235,6 +235,12 @@ final class HalCodes {
     static final HidlCode GMPF2_GET_CONSOLE_ID = new HidlCode(145, "getConsoleID", "-");
     static final HidlCode GMPF2_SET_CONSOLE_ID = new HidlCode(146, "setConsoleID", null);
     static final HidlCode GMPF2_SET_CONSOLE_CMD = new HidlCode(124, "setConsoleCmd", "3|4|5|14,0..255");
+    static final HidlCode GMPF2_GET_NIMBLE_OPTICAL_POS_LIST = new HidlCode(101, "getNimbleOpticalPosList", "-");
+    static final HidlCode GMPF2_GET_CUR_NIMBLE_OPTICAL_STATUS = new HidlCode(104, "getCurNimbleOpticalStatus", "-");
+    static final HidlCode GMPF2_CREATE_NIMBLE_OPTICAL_POS = new HidlCode(99, "createNimbleOpticalPos", null);
+    static final HidlCode GMPF2_UPDATE_NIMBLE_OPTICAL_POS = new HidlCode(98, "updateNimbleOpticalPos", null);
+    static final HidlCode GMPF2_DELETE_NIMBLE_OPTICAL_POS = new HidlCode(100, "deleteNimbleOpticalPos", "1..999");
+    static final HidlCode GMPF2_EXECUTE_NIMBLE_OPTICAL_POS = new HidlCode(97, "executeNimbleOpticalPos", "1..999");
 
     // IGmpf
     static final HidlCode GMPF_SET_SYSTEM_LISTENER = new HidlCode(428, "setSystemListener", null);

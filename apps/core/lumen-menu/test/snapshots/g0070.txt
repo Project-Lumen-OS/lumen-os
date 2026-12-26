@@ -17,6 +17,7 @@ section keystone  (stock order: settings_tree_product_xwgnjy projection_screen (
   screen focus.manual
   page focus.settings
   screen zoom
+  screen zoom.memory
   action keystone.restore
   info keystone.angle_h
   info keystone.angle_v
@@ -216,6 +217,7 @@ popup keystone (rows with a tile of their own left out)
   keystone.on_move
   -- line
   keystone.manual
+  zoom.memory
   keystone.restore
   keystone.angle_h
   keystone.angle_v

@@ -1,4 +1,6 @@
 # The optional parts of the projector app on the gmpf families (image-plan/README-apps.md): what only some models have. The model or its family names
 # its parts (app/LumenProjector.parts), and the class Parts beside that file names the same ones for the code (GmpfPart). `row:` is the row of the menu that
-# a part is there for: a menu with the row and an app without the part, or the other way round, is refused.
-rotation   row:keystone.rotation src/org/lumen/projector/panel/RotationPart.java src/org/lumen/projector/panel/GmpfRotateIo.java
+# a part is there for: a menu with the row and an app without the part, or the other way round, is refused. A part without files here is the shared one of
+# apps/LumenProjector/parts with an adapter in the folder of the one model that has it (devices/g0070/app/parts).
+rotation     row:keystone.rotation src/org/lumen/projector/panel/RotationPart.java src/org/lumen/projector/panel/GmpfRotateIo.java
+lens-memory  row:zoom.memory

@@ -6,6 +6,7 @@ import android.content.SharedPreferences;
 import android.util.Log;
 
 import org.lumen.projector.ak.AkOverlay;
+import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.MotorThread;
 import org.lumen.projector.geometry.OwedStore;
@@ -19,7 +20,7 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * The focus motor of the gmpf families and the Play 6, a {@link HeldMotor} on a thread of its own. What this class adds:
- *  - no move while an auto keystone runs: the vendor moves the same motor then;
+ *  - no move while an auto keystone runs or the lens goes to a stored position: the vendor moves the same motor then;
  *  - a move the other way, or on top of a stop that did not go through, sends the stop first and starts only after it;
  *  - a start that fails is stopped at once;
  *  - when the vendor is gone the mark on disk stays, and {@link #stopAndWait} of the next connection sends the stop.
@@ -172,6 +173,11 @@ final class MotorController implements FocusCard.Lens {
         }
         if (AkOverlay.isActive()) {          // the vendor's auto keystone runs its own autofocus and zoom motor
             Log.i(TAG, "move refused: auto keystone overlay active");
+            return;
+        }
+        if (GeometryOwner.isOpen(GeometryOwner.Tool.MEMORY)) {      // and so does its way back to a stored lens position
+            Log.i(TAG, "move refused: the lens goes to a stored position");
+            Ui.toast(app, R.string.lumen_the_lens_is_moving);
             return;
         }
         if (motor.running() && motor.way() != way) {

@@ -108,6 +108,8 @@ final class HidlWire extends HidlCaller implements GmpfWire<HidlCode> {
 
     @Override public boolean strI32RetBool(HidlCode k, String s, int a) throws RemoteException { return send(k, request().str(s).i32(a), RET_BOOL); }
 
+    @Override public boolean i32StrRetBool(HidlCode k, int a, String s) throws RemoteException { return send(k, request().i32(a).str(s), RET_BOOL); }
+
     @Override public byte strRetI8(HidlCode k, String s) throws RemoteException {
         return send(k, request().str(s), RET_I8);
     }

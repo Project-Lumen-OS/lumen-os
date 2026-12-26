@@ -156,9 +156,12 @@ public final class LensMemory {
         if (s != null && s.whole()) store.put(SNAP + id, s.encode());
     }
 
+    /** Lumen has a lens to move by itself, so a position has the option "restore without autofocus". */
+    public boolean hasOwnWay() { return lens != null; }
+
     /** The option of this position (off by default: the stock recall). */
     public boolean noAutofocus(int id) {
-        return "1".equals(store.get(NO_AF + id));
+        return lens != null && "1".equals(store.get(NO_AF + id));
     }
 
     /** The values behind the option, for the log: what the copy knows ("-" = that value could not be read at the save). */

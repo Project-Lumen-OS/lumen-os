@@ -53,7 +53,7 @@ import java.util.function.Predicate;
  * {@link GmpfStock}), and one way to write. The sections send the calls; what only one family has is its own section
  * ({@link GmpfOwnRows}). The pages of the menu that need the vendor are {@link GmpfMenuPages}.
  */
-public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.LensSteps, ProjectorFeatures.Live {
+public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.LensSteps, ProjectorFeatures.LensPositions, ProjectorFeatures.Live {
     static final String TAG = "LumenFeatures";
     private static final Set<String> LENS_AND_FOCUS = Set.of(FOCUS, ZOOM);
 
@@ -340,5 +340,26 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
 
     @Override public Result lensStep(String motor, String dir, int steps) {
         return ZOOM.equals(motor) ? GmpfZoom.step(app, dir, steps) : MotorSteps.step(app, motor, dir, steps);
+    }
+
+    // ================================================================== the stored positions of the lens
+
+    /** Of the part that has them. Null: this projector has none, and its menu no such row. */
+    private LensPositions positions() {
+        for (GmpfPart p : Parts.ALL) {
+            LensPositions of = p.lens(app);
+            if (of != null) return of;
+        }
+        return null;
+    }
+
+    @Override public LensList lensList() {
+        LensPositions of = positions();
+        return of == null ? null : of.lensList();
+    }
+
+    @Override public Result lensRecall(int id) {
+        LensPositions of = positions();
+        return of == null ? Result.failed(null) : of.lensRecall(id);
     }
 }

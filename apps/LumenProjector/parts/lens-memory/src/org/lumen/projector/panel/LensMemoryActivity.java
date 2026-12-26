@@ -31,6 +31,7 @@ import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
+import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
 
@@ -166,16 +167,17 @@ public final class LensMemoryActivity extends Activity {
     }
 
     /**
-     * OK on a stored position: the stock item menu, then Lumen's option of that position, "restore without autofocus"
-     * (off = the stock recall; on = LensMemory's own restore of its copy, no autofocus).
+     * OK on a stored position: the stock item menu, then, where Lumen moves the lens itself, its option of that position, "restore without
+     * autofocus" (off = the stock recall; on = LensMemory's own restore of its copy, no autofocus).
      */
     private void actions(LensMemory.Entry e) {
         final boolean noAf = mem.noAutofocus(e.id);
-        CharSequence[] items = {getString(R.string.lm_go), getString(R.string.lm_rename), getString(R.string.lm_update),
-                getString(R.string.lm_delete), getString(noAf ? R.string.lm_noaf_on : R.string.lm_noaf_off)};
+        List<CharSequence> items = new ArrayList<>();
+        for (int text : new int[] {R.string.lm_go, R.string.lm_rename, R.string.lm_update, R.string.lm_delete}) items.add(getString(text));
+        if (mem.hasOwnWay()) items.add(getString(noAf ? R.string.lm_noaf_on : R.string.lm_noaf_off));
         AlertDialog d = new AlertDialog.Builder(this, android.R.style.Theme_DeviceDefault_Dialog_Alert)
                 .setTitle(e.name)
-                .setItems(items, (x, which) -> {
+                .setItems(items.toArray(new CharSequence[0]), (x, which) -> {
                     switch (which) {
                         case 0: run(e, () -> go(e)); break;
                         case 1: askName(e, e.id); break;
