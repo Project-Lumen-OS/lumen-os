@@ -3,7 +3,7 @@
 # version, the build id and what every model has, and what adb may do is written by the policy (image-plan/policy).
 # Comment lines are dropped when appended.
 ro.lumen.device=goat_elegant
-# the model code this image is for (= model.toml models; tools/devices/test/blobs_trial_test.sh
+# the model code this image is for (= model.toml models; the test ImagesTest
 # checks that): in a trial run the blobs reader takes the codec and audio files from the stock slot only on one of them
 ro.lumen.models=G0147
 # GPU driver name: the vendor ships only /vendor/lib/egl/libGLES_mali.so and sets no ro.hardware.egl; Android 14

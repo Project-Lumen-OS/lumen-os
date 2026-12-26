@@ -73,7 +73,8 @@ class Projector(shell: String = "sh") : AutoCloseable {
     /** Seconds since 1970 on the projector. */
     var clock = 1_765_600_000.0
         private set
-    private val sleepers = mutableListOf<Double>()
+    private class Sleeper(val until: Double)
+    private val sleepers = mutableListOf<Sleeper>()
     private val events = mutableListOf<Pair<Double, () -> Unit>>()
     private var held = false
     private val door = ServerSocket(0, 256, InetAddress.getLoopbackAddress())
@@ -148,18 +149,18 @@ class Projector(shell: String = "sh") : AutoCloseable {
 
     private fun sleep(seconds: Double) = lock.withLock {
         if (!held) return@withLock go(clock + seconds)
-        val until = clock + seconds
-        sleepers += until
+        val sleeper = Sleeper(clock + seconds)
+        sleepers += sleeper
         moved.signalAll()
-        while (clock < until) moved.await()
-        sleepers -= until
+        while (clock < sleeper.until) moved.await()
+        sleepers -= sleeper
     }
 
     /** [seconds] go by for a script that was [start]ed. It has done everything of this time when this returns, and sleeps again or has ended. */
     fun pass(seconds: Double) = lock.withLock {
         val to = clock + seconds
         while (true) {
-            val next = sleepers.filter { it > clock }.minOrNull()?.takeIf { it <= to } ?: break
+            val next = sleepers.map { it.until }.filter { it > clock }.minOrNull()?.takeIf { it <= to } ?: break
             go(next)
             moved.signalAll()
             rest()
@@ -168,7 +169,7 @@ class Projector(shell: String = "sh") : AutoCloseable {
     }
 
     /** Until every script sleeps or has ended. */
-    private fun rest() = until("the script sleeps") { sleepers.count { it > clock } >= started.count { it.goesOn } && sleepers.none { it <= clock } }
+    private fun rest() = until("the script sleeps") { sleepers.count { it.until > clock } >= started.count { it.goesOn } && sleepers.none { it.until <= clock } }
 
     /** Waits in real time, which only ends a hang. */
     fun until(what: String, holds: () -> Boolean) = lock.withLock {
@@ -213,6 +214,8 @@ class Projector(shell: String = "sh") : AutoCloseable {
             ProcessBuilder("kill", "-$name", "$pid").start().waitFor()
             if (name != "KILL" && sleepers.isNotEmpty()) pass(100.0)
             ended()
+            // its sleep goes on without it, and nobody waits for that one any more
+            lock.withLock { if (started.none { it.goesOn }) sleepers.clear() }
         }
 
         fun ended(): Int {

@@ -1,7 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""blobs_fixture.py: fake lumen_blobs files for the host tests (release/ota/test/blobs.sh and
-its mutants). Never reads or writes a real MediaTek / XGIMI file: every file is made-up text, and the
+"""blobs_fixture.py: fake lumen_blobs files for the test of the installer of Lumen OS Live (readers.sh). Never reads or writes a real MediaTek / XGIMI file: every file is made-up text, and the
 test allow-list keeps the real one's structure (paths, sources, bind= targets, from= line ranges) with the
 fake files' hashes.
 

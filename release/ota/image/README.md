@@ -66,7 +66,7 @@ remounts the tmpfs read-only after the binds. Result `sys.lumen.blobs` = `ok` | 
 enforced by `check_payload.py`); a non-partial payload would delete it.
 
 The policy of the images (`image-plan/policy`) refuses an image that has a file of these lists with a content, and
-`release/ota/check_finished.py` asks the finished one. Host tests: `sh release/ota/test/blobs.sh`.
+`release/ota/check_finished.py` asks the finished one. Tests: `./gradlew :ota-image:check`.
 
 ## 2b. The Google services add-on
 
