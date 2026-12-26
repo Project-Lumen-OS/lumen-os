@@ -5,18 +5,24 @@ beside/black	beside picture.dynamic_black (page picture.pro)	g0063 g0067 g0070 g
 beside/black	beside picture.dynamic_black (page picture.settings)	g0114 g0115 g0124 g0125 g0155 g0168 g0169 g0170 g0171
 beside/black	beside picture.dynamic_contrast (page picture.settings)	g0104 g0153
 beside/black	beside picture.dynamic_contrast (section picture)	g0058
+beside/black	the end of picture	kd11cn
 beside/contrast	beside picture.dynamic_contrast (page picture.pro)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
 beside/contrast	beside picture.dynamic_contrast (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
 beside/contrast	beside picture.dynamic_contrast (section picture)	g0058
+beside/contrast	the end of picture	kd11cn
 beside/earc	beside sound.earc (section sound)	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0130 g0147 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
+beside/earc	the end of sound	kd11cn
 beside/edid	beside hdmi.edid (section picture)	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0130 g0147 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
+beside/edid	the end of picture	kd11cn
 beside/gamut	beside picture.gamut (page picture.pro)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
 beside/gamut	beside picture.gamut (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
-beside/gamut	the end of picture	g0058
+beside/gamut	the end of picture	g0058 kd11cn
 beside/hdr	beside picture.hdr (page picture.settings)	g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
 beside/hdr	beside picture.hdr_auto (page picture.pro)	g0058
 beside/hdr	beside picture.hdr_mapping (page picture.pro)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0130 g0147
+beside/hdr	the end of picture	kd11cn
 beside/screen	beside hdmi.edid (section picture)	g0058 g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0109 g0110 g0130 g0147
 beside/screen	beside picture.dv_screen (section picture)	g0100 g0104 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
+beside/screen	the end of picture	kd11cn
 beside/three_d	beside picture.3d (section picture)	g0063 g0067 g0070 g0077 g0078 g0079 g0082 g0086 g0087 g0088 g0089 g0092 g0100 g0104 g0109 g0110 g0111 g0114 g0115 g0124 g0125 g0153 g0155 g0168 g0169 g0170 g0171 h0061 h0062 h0063
-beside/three_d	the end of picture	g0058 g0130 g0147
+beside/three_d	the end of picture	g0058 g0130 g0147 kd11cn

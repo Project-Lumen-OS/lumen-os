@@ -5,6 +5,7 @@ import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Arrays;
 import java.util.HashMap;
 import java.util.HashSet;
@@ -68,6 +69,9 @@ final class StockPagesTest {
     }
 
     /** The page of the profile as its layers give it, or null. */
+    /** The trees are those of the settings of XGIMI. */
+    static Collection<Model> xgimi() { return Model.by("xgimi"); }
+
     private static Map<?, ?> page(Model x, String section) {
         Object all = ((Map<?, ?>) MenuJson.parse(x.json)).get("sections");
         return all == null ? null : (Map<?, ?>) ((Map<?, ?>) all).get(section);
@@ -192,7 +196,7 @@ final class StockPagesTest {
         return out;
     }
 
-    @ParameterizedTest @MethodSource("org.lumen.menu.Model#all")
+    @ParameterizedTest @MethodSource("xgimi")
     void theImageCorrectionIsThePageOfTheStock(Model x) {
         assertWithMessage(x + ": rows of the keystone or the zoom").that(x.menu.features().stream().anyMatch(f -> f.id.startsWith("keystone.") || f.id.startsWith("zoom"))).isTrue();
         Map<?, ?> page = page(x, MenuSpec.KEYSTONE);
@@ -311,7 +315,7 @@ final class StockPagesTest {
     private static final Set<String> HIDDEN_OR_ELSEWHERE = Set.of("digital_zoom_and_displacement", "picture_anti_rbe");
 
     /** No reason in {@code off} says that the stock does not have a row whose node is in its tree. */
-    @ParameterizedTest @MethodSource("org.lumen.menu.Model#all")
+    @ParameterizedTest @MethodSource("xgimi")
     void whatTheStockHasIsNotCalledMissing(Model x) {
         Set<String> denied = x.denied();
         for (String tree : trees(x, page(x, MenuSpec.KEYSTONE), KEYSTONE_TREES)) notDenied(x, denied, KEYSTONE, (List<?>) ((Map<?, ?>) KEYSTONE_TREES.get(tree)).get("projection_screen"));

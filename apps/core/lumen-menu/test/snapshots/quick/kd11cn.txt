@@ -1,0 +1,62 @@
+quick menu of kd11cn (every runtime check passing)
+catalogue
+  general
+    theme theme round/small/wide
+    general pinned round/footer
+    edit pinned round/footer
+    network action wide/small/round
+    mirroring action wide/small/round
+    lamp.off action wide/small/round
+    settings.language action wide/small/round
+    settings.date_time action wide/small/round
+    settings.power_key choice wide/small/round
+    settings.sleep_timer action wide/small/round
+    settings.screensaver_now action wide/small/round
+    settings.screensaver_delay choice wide/small/round
+    settings.screensaver_show choice wide/small/round
+    settings.colour_vision choice wide/small/round
+    settings.menu_side choice wide/small/round
+    settings.menu_density choice wide/small/round
+    settings.anim_speed choice wide/small/round
+    settings.remote action wide/small/round
+    settings.remote_keys action wide/small/round
+    settings.remote_reminder toggle small/wide/round
+    settings.launcher choice wide/small/round
+    settings.recents action wide/small/round
+    settings.casting action wide/small/round
+    settings.parental action wide/small/round
+    settings.advanced action wide/small/round
+    settings.power_on_off action wide/small/round
+    power.on_music toggle small/wide/round
+    settings.storage action wide/small/round
+    settings.about action wide/small/round
+    settings.report action wide/small/round
+    settings.stats toggle small/wide/round
+    settings.no_contact toggle small/wide/round
+    settings.licences action wide/small/round
+    settings.system action wide/small/round
+  keystone
+    projection.mode choice wide/small/round
+    projection.rear toggle small/wide/round
+  bluetooth
+    bluetooth action wide/small/round
+    bluetooth.add action wide/small/round
+    bluetooth.abs_volume toggle small/wide/round
+  sound
+    sound section wide/small/round
+    sound.volume slider slider/wide/small/round
+    sound.key_tone toggle small/wide/round
+  developer
+    dev.mirror_diag action wide/small
+    dev.network_adb toggle small/wide
+    dev.android action wide/small
+  picture
+    lamp slider slider/wide/small/round
+  projection
+    projection section wide/small/round
+default tiles [theme round, edit round, general round, sound small, bluetooth small, network small, projection small, mirroring small, lamp slider]
+top [theme round, edit round, general round]
+148+124 tiles [sound small, bluetooth small, network small, projection small]
+288+120 tiles [mirroring small]
+430+96 slider [lamp slider]
+height 568

@@ -4,6 +4,8 @@ package org.lumen.menu;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import java.util.ArrayList;
+import java.util.stream.Collectors;
+import java.util.Collection;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
@@ -89,7 +91,9 @@ final class TitanUxMenuTest {
         return out;
     }
 
-    @ParameterizedTest @MethodSource("org.lumen.menu.Model#all")
+    static Collection<Model> withFocus() { return Model.all().stream().filter(m -> m.menu.has(FeatureId.FOCUS_AF_NOW) || m.menu.has(FeatureId.FOCUS_MANUAL)).collect(Collectors.toList()); }
+
+    @ParameterizedTest @MethodSource("withFocus")
     void theFocusStandsOnThePageOfTheImageCorrection(Model model) {
         String dev = model.code;
         MenuProfile p = model.menu;

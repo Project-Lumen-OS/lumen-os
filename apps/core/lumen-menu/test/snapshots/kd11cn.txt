@@ -1,0 +1,67 @@
+device kd11cn model KD11CN
+card
+  top: round theme | round general
+  row 1: small sound
+  row 2: small bluetooth | small network
+  row 3: small projection (yields) | small mirroring
+  slider: lamp 1..10
+section keystone  (stock order: jmgo.option.projection of the stock names prjMode among the rows of the projection, the others are off)
+  choice projection.mode [table, ceiling]
+  toggle projection.rear  hint picture rear_projection
+section lamp
+  slider lamp 1..10
+section sound
+  toggle sound.key_tone
+section projection
+  choice projection.mode [table, ceiling]
+  toggle projection.rear  hint picture rear_projection
+section bluetooth
+  screen bluetooth.add
+  toggle bluetooth.abs_volume
+section general
+  -- language_time
+  screen settings.language
+  screen settings.date_time
+  -- power
+  choice settings.power_key [power_menu, sleep]
+  screen settings.sleep_timer
+  -- display_menu
+  screen settings.screensaver_now
+  choice settings.screensaver_delay [never, m1, m5, m10, m30, m60] ordered
+  choice settings.screensaver_show [sky, gallery, photos, clock]
+  choice settings.colour_vision [off, gray, red_green, green_red, blue_yellow]
+  choice settings.menu_side [left, right] ordered
+  choice settings.menu_density [normal, compact]
+  choice settings.anim_speed [normal, fast, off]
+  -- remote_voice
+  screen settings.remote
+  screen settings.remote_keys
+  toggle settings.remote_reminder
+  -- apps_devices
+  choice settings.launcher [lumen, classic]
+  screen settings.recents
+  screen settings.casting
+  screen settings.parental
+  -- more
+  page settings.advanced
+  -- storage_updates
+  screen settings.storage
+  screen settings.about
+  -- help
+  screen settings.report
+  toggle settings.stats
+  toggle settings.no_contact
+  screen settings.licences
+  screen settings.system
+section developer
+  screen dev.mirror_diag
+  -- system
+  toggle dev.network_adb
+  screen dev.android
+page settings.power_on_off
+  toggle power.on_music
+page settings.advanced
+  page settings.power_on_off
+all settings: general keystone bluetooth sound developer
+keys: gear short quick_menu, gear long none, eye_gear_short restore
+game menu: none

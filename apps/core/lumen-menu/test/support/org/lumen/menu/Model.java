@@ -45,6 +45,12 @@ public final class Model {
 
     public static Collection<Model> all() { return ALL.values(); }
 
+    /** Those with a page for the picture. A projector whose picture calls nobody has read has none, and no row of a module for the picture either. */
+    public static Collection<Model> withPicture() { return ALL.values().stream().filter(m -> m.spec.hasSection(MenuSpec.PICTURE)).collect(Collectors.toList()); }
+
+    /** Those of one maker, the name of its folder in vendors/. */
+    public static Collection<Model> by(String maker) { return ALL.values().stream().filter(m -> maker.equals(m.said("vendor"))).collect(Collectors.toList()); }
+
     /** The models whose projector app has the sources of {@code folder} as a layer, as the parameters of a test. */
     public static List<Object[]> on(String folder) {
         List<Object[]> out = new ArrayList<>();
@@ -64,12 +70,18 @@ public final class Model {
 
     /** The stock firmwares that its image takes, from its own file or from the family that it extends. */
     public List<String> firmwares() {
+        String said = said("vendor_firmware");
+        return said == null ? List.of() : List.of(said.split(" "));
+    }
+
+    /** The word of its model.toml, or of the nearest family that has it. */
+    private String said(String key) {
         for (String file = "devices/" + code + "/model.toml"; file != null; ) {
-            String all = file(file), own = value(all, "vendor_firmware"), above = value(all, "extends");
-            if (own != null) return List.of(own.split(" "));
+            String all = file(file), own = value(all, key), above = value(all, "extends");
+            if (own != null) return own;
             file = above == null ? null : above + above.substring(above.lastIndexOf('/')) + ".toml";
         }
-        return List.of();
+        return null;
     }
 
     private static String value(String toml, String key) {

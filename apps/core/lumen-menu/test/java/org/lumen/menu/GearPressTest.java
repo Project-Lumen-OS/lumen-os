@@ -70,9 +70,11 @@ final class GearPressTest {
         // that look is the row's Picture choice, off until the user picks it; each profile has the row with both choices
         for (Model x : Model.all()) {
             assertWithMessage(x + ": the settings button starts on the quick menu").that(x.menu.gearShortChoice()).isEqualTo(GearKeyChoice.QUICK_MENU);
-            assertWithMessage(x + ": General has Short press of the settings button with both choices")
-                    .that(x.menu.has(FeatureId.SETTINGS_GEAR_KEY)
-                            && Arrays.asList("quick_menu", "picture").equals(x.menu.options(FeatureId.SETTINGS_GEAR_KEY))).isTrue();
+            assertWithMessage(x + ": General has Short press of the settings button where there is a page Picture to choose")
+                    .that(x.menu.has(FeatureId.SETTINGS_GEAR_KEY)).isEqualTo(x.spec.hasSection(MenuSpec.PICTURE));
+        }
+        for (Model x : Model.withPicture()) {
+            assertWithMessage(x + ": both choices").that(x.menu.options(FeatureId.SETTINGS_GEAR_KEY)).isEqualTo(Arrays.asList("quick_menu", "picture"));
         }
     }
 

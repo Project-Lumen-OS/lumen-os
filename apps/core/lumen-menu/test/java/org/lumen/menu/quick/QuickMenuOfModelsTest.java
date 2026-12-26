@@ -51,10 +51,11 @@ final class QuickMenuOfModelsTest {
             for (int k = 0; k < 2 && s < smalls.size(); k++) r.add(smalls.get(s++));
             want.add(r);
         }
+        for (; s < smalls.size(); s += 4) want.add(new ArrayList<>(smalls.subList(s, Math.min(s + 4, smalls.size()))));   // no wide tile left: four small ones in its place
+        int rows = want.size() - 1;
         int sliders = 0;
         for (MenuSpec.Tile t : spec.sliders) if (usable.test(t.id)) { want.add(Collections.singletonList(t.id)); sliders++; }
         assertWithMessage(dev + ": the default menu packs to today's card " + c.keyRows() + " vs " + want).that(c.keyRows()).isEqualTo(want);
-        int rows = wides.size();
         int h = 24 + 124 + rows * 120 + (rows - 1) * 16 + (sliders > 0 ? 16 + 120 + (sliders - 1) * 112 : 0) + 24;
         assertWithMessage(dev + ": the default card is today's height " + h + " (" + c.height + ")").that(c.height == h).isTrue();
         assertWithMessage(dev + ": the default card fits").that(c.fits()).isTrue();
@@ -308,7 +309,7 @@ final class QuickMenuOfModelsTest {
      * under its group, several beside one anchor in key order whatever order they come in; an anchor the model lacks
      * falls to the next one, none at all: after the model's own as before; never beside another add-on.
      */
-    @ParameterizedTest @MethodSource("org.lumen.menu.Model#all")
+    @ParameterizedTest @MethodSource("org.lumen.menu.Model#withPicture")
     void aRowOfAModuleStandsBehindTheFirstAnchorOfTheModel(Model model) {
         MenuSpec spec = model.spec;
         String dbl = spec.profile.has(FeatureId.PICTURE_DYNAMIC_BLACK) ? "picture.dynamic_black" : null;

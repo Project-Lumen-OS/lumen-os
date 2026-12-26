@@ -107,7 +107,8 @@ final class BesideTest {
      * Every row of every Store module, also the modules that name no place (General's and the developer page's rows end
      * at their section), has its section in every model's profile: the menu puts a module's row on a section page of
      * the profile and says "not shown: this profile has no such section" (MenuPages.place) for any other, so a
-     * profile without the section would hide the row for good, quietly. The places snapshot above lists only the
+     * profile without the section would hide the row for good, quietly. A projector without a page for the picture has no
+     * module for the picture. The places snapshot above lists only the
      * modules with places, and prints the section of a row whatever the profile has.
      */
     @Test void everyModelHasTheSectionOfEveryModuleRow() throws Exception {
@@ -124,7 +125,7 @@ final class BesideTest {
             MenuSpec spec = dev.spec;
             List<String> lost = new ArrayList<>();
             for (Map.Entry<String, Set<String>> m : sections.entrySet()) {
-                for (String s : m.getValue()) if (!spec.hasSection(s)) lost.add(m.getKey() + " (" + s + ")");
+                for (String s : m.getValue()) if (!spec.hasSection(s) && (!s.equals(MenuSpec.PICTURE) || Model.withPicture().contains(dev))) lost.add(m.getKey() + " (" + s + ")");
             }
             assertWithMessage(dev + ": the profile has the section of every Store module row" + (lost.isEmpty() ? "" : ", not shown: " + lost))
                     .that(lost.isEmpty()).isTrue();

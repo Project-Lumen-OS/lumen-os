@@ -146,6 +146,7 @@ final class SoundOutputsTest {
                 Collections.singletonList(paired("33:44", "JBL")), OutputDevice.BT, "11:22", "LG SOUND BAR");
         for (Model d : Model.all()) {
             MenuProfile p = d.menu;
+            if (!p.has(FeatureId.SOUND_OUTPUT)) continue;
             List<String> model = p.options(FeatureId.SOUND_OUTPUT);
             SoundOutputs o = SoundOutputs.of(model, null, "auto", full, p.jackSensed(), null);
             List<String> kinds = new ArrayList<>();
