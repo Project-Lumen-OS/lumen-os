@@ -155,6 +155,6 @@ final class BesideTest {
             }
         }
         for (Map.Entry<String, List<String>> e : models.entrySet()) out.append(e.getKey()).append('\t').append(String.join(" ", e.getValue())).append('\n');
-        Model.RECORDED.same("places/modules.txt", out.toString());
+        MenuSnapshot.RECORDED.same("places/modules.txt", out.toString());
     }
 }

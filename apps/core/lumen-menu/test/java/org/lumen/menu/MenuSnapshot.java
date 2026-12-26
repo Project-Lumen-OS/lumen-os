@@ -3,11 +3,16 @@ package org.lumen.menu;
 
 import java.util.List;
 
+import org.lumen.testkit.Recorded;
+
 /**
  * The menu of a profile as text: every tile, every row with its options and its hint picture, the popups that leave out rows with a tile of
  * their own, Boost, the keys and the game menu.
  */
-final class MenuSnapshot {
+public final class MenuSnapshot {
+    /** The menus as text. */
+    public static final Recorded RECORDED = new Recorded("apps/core/lumen-menu/test/snapshots");
+
     private MenuSnapshot() {}
 
     static String render(MenuProfile p) {

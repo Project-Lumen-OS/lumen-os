@@ -33,13 +33,13 @@ public final class MenuOfModelsTest {
     @ParameterizedTest @MethodSource(EVERY)
     void theMenuAsRecorded(Model x) {
         assertWithMessage(x + ": " + x.menu.problems()).that(x.menu.ok()).isTrue();
-        Model.RECORDED.same(x + ".txt", MenuSnapshot.render(x.menu));
+        MenuSnapshot.RECORDED.same(x + ".txt", MenuSnapshot.render(x.menu));
     }
 
     @Test void noMenuIsRecordedForAModelThatIsGone() {
         List<String> codes = Model.all().stream().map(x -> x.code).collect(Collectors.toList());
-        assertWithMessage("snapshots").that(Model.RECORDED.names("")).isEqualTo(codes);
-        assertWithMessage("snapshots/quick").that(Model.RECORDED.names("quick")).isEqualTo(codes);
+        assertWithMessage("snapshots").that(MenuSnapshot.RECORDED.names("")).isEqualTo(codes);
+        assertWithMessage("snapshots/quick").that(MenuSnapshot.RECORDED.names("quick")).isEqualTo(codes);
     }
 
     /** A folder that got another name keeps the old one in its menu.json, which is a file of the package (devices/ALIASES.tsv). */
