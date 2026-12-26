@@ -4,6 +4,7 @@
 //   ./gradlew guardNotes                 every change for users has its words in both languages, or a reason why nobody is told (a part of ./gradlew guards)
 //   ./gradlew guardSource                nothing in the repository that may not be public, every file under its licence (a part of ./gradlew guards)
 //   ./gradlew :release:check             the tests
+import java.util.concurrent.Callable
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 import org.lumen.gradle.ToolTask
 import org.lumen.gradle.TreeArg
@@ -14,11 +15,13 @@ plugins { id("lumen.kotlin") }
 val formats = files(listOf("plan", "packaging-adapter", "ci").map { rootDir.resolve("image-plan/build/classes/$it.jar") })
 /** The small signed packages of the tests there. */
 val lab = files(rootDir.resolve("image-plan/build/classes/packaging-checks.jar"))
+/** The tasks themselves and not their names: whoever asks a finished plan of tasks what a task needs can look up no name any more (ci/local.gradle.kts of image-plan). */
+fun made(vararg names: String) = Callable { names.map { project(":image-plan").tasks.getByName(it) } }
 dependencies {
     implementation(project(":models"))
     implementation(project(":signer"))
-    implementation(files(formats).builtBy(":image-plan:compilePackagingAdapter", ":image-plan:compileLocalCi"))
-    testImplementation(files(lab).builtBy(":image-plan:compilePackagingChecks"))
+    implementation(files(formats).builtBy(made("compilePackagingAdapter", "compileLocalCi")))
+    testImplementation(files(lab).builtBy(made("compilePackagingChecks")))
 }
 // Here without the names of the tasks that make them: the compiler asks while the build runs, and without a configuration cache, as in the workflows, Gradle would wait there for itself.
 tasks.withType<KotlinCompile>().configureEach { friendPaths.from(formats, lab) }
