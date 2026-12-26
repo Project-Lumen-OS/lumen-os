@@ -64,6 +64,13 @@ class Model internal constructor(val id: String, private val chain: List<Folder>
     val slugs: List<String> get() = listOfNotNull(get(CATALOG, "tag")).plus(words(get(CATALOG, "tags_before").orEmpty())).map { tag ->
         tag.removeSuffix(VERSION).also { if (it == tag || '{' in it) refuse(CATALOG, "tag", "is a name and then $VERSION, not $tag") }
     }
+    /**
+     * The official file that each stock goes back with, `CODE:STOCK>VERSION,STOCK>VERSION ...`, empty if there is none: each stock with its own version, if `restore_files` has it. Where a stock
+     * goes back with another version, or a code has other ways than the rest, `restore_stock` says them all.
+     */
+    val waysBack: String get() = get(CATALOG, "restore_stock") ?: words(get(CATALOG, "restore_files").orEmpty()).map { it.substringBefore(':').lowercase() }.let { files ->
+        stocks.filter { it.lowercase() in files }.takeIf { it.isNotEmpty() }?.joinToString(",") { "$it>$it" }?.let { own -> codes.joinToString(" ") { "$it:$own" } }.orEmpty()
+    }
     /** What the stock of [code] calls itself, null if nobody has written it down. */
     fun product(code: String): String? = byCode("model_products")[code] ?: get(DEVICE, "product").takeIf { code == codes.first() }
     /** What [key] of [DEVICE] says about some codes of the model, `CODE:text,CODE:text`. */

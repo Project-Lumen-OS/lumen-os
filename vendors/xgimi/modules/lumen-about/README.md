@@ -100,7 +100,7 @@ projector changes: the way back stays the XGIMI recovery USB stick, Lumen OS its
   Project-Lumen-OS/lumen-installer, verified with the list certificate `assets/lumen_about/index.x509.pem`, the same
   file as in the app itself). Each model entry may carry
   `"restore": {"file": NAME, "files": [{"stock": "v6.15.58", "version": "v6.15.62", "size": N, "url": URL}]}`, made
-  by `WayBack.kt` in `release` from the keys `restore_*` in the table `[catalog]` of `devices/<codename>/model.toml`. A row is used
+  by `WayBack.kt` in `release` from the keys `restore_files` and `restore_stock` in the table `[catalog]` of `devices/<codename>/model.toml`. A row is used
   only when its address is on XGIMI's firmware server and ends in the stick name, when that name is the one the
   unit's own config names and when its version is not older than the unit's firmware: the stick may refuse a file
   older than the projector's firmware (XGIMI's anti-rollback). The generator keeps the same rule: each stock goes back

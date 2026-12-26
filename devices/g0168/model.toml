@@ -28,9 +28,7 @@ gmpf_hash = 'rs30-ultra'
 # The way back (Settings > About > Back to the XGIMI system): the official XGIMI file of its own stock v1.2.5, the
 # model's UpdateBinName (xgimiconfig G0168 system.ini XR04C2) in the folder of that build (the RS30 3.5 line build sits
 # in the athenathirtyfivepro project; built 2026-11-12 17:38:12 CST, the unit's ro.build.date; the same object as XR07C, the G0170's file).
-restore_file = 'XGIMI_HORSEPOPULAR_XR04C2.bin'
 restore_files = 'v1.2.5:2414220032:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfivepro/MTK9681_DOHKO_1.2.5_20261112-171555/XGIMI_HORSEPOPULAR_XR04C2.bin'
-restore_stock = 'G0168:v1.2.5>v1.2.5'
 
 [release]
 decision = 'OPEN'

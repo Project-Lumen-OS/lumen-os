@@ -87,8 +87,7 @@ slug = 'rs20x'
 product = 'Product_x'
 
 [catalog]
-restore_file = 'XGIMI_HORSEPOPULAR_XR0990A.bin'
-# ... and restore_files and restore_stock, the way back to the original system
+restore_files = 'v1.6.52:<bytes>:<address of the official file>'   # the way back to the original system
 
 [release]
 decision = 'OPEN'
@@ -163,7 +162,7 @@ A later build of a stock that is there already can be the same in all that Lumen
 | `install` and `starts` in `[release]` | a line for each code | `modelTables` for `install`. Without a line in `starts` Lumen OS Live does not offer it |
 | `<code>_model_props.tsv`, if the image has one | a row for each code with the same file | `modelRules` |
 | `GmpfHash.java` | a pair of the version and the hash that it answers, unless that is the first hash of the rule | nobody: the projector app then sends nothing at all on it |
-| `restore_files` and `restore_stock` | the official file, never an older one | nobody: About shows only the name for the stick |
+| `restore_files`, and `restore_stock` if a stock has no file of its own | the official file, never an older one | nobody: About shows only the name for the stick |
 | the guide of the line in `docs/install` | the version | nobody |
 
 The digests of the registry in `Reviewed.kt` change with it, so a second person looks at every new stock.

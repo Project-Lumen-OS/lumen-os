@@ -31,9 +31,7 @@ vendor_firmware = 'v1.2.28 v1.2.11 v1.1.78 v1.1.66'
 # v1.1.66 (ETag 13f9c2c74b626ce4dbc090eb8db6bdc4), v1.1.78 (HEAD 2026-12-12, ETag 9c641376ef8aea51c918299ed90d77b2, the
 # XR05C object of the G0171 entry), v1.2.11 (ETag 63b9ece7e05776f63d1f5e813581780e) and v1.2.28 (HEAD 2026-12-25, ETag
 # 0285b02ac05255b83efb135f122bdd54, the XR05C object of the G0171 entry).
-restore_file = 'XGIMI_HORSEPOPULAR_XR06C.bin'
 restore_files = 'v1.1.66:2360939264:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.66_20261021-022104/XGIMI_HORSEPOPULAR_XR06C.bin v1.1.78:2360873728:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.1.78_20261104-153435/XGIMI_HORSEPOPULAR_XR06C.bin v1.2.11:2441351936:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.11_20261116-155115/XGIMI_HORSEPOPULAR_XR06C.bin v1.2.28:2442924800:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenathirtyfiveultramax/MTK9681_DOHKO_1.2.28_20261217-140855/XGIMI_HORSEPOPULAR_XR06C.bin'
-restore_stock = 'G0169:v1.2.28>v1.2.28,v1.2.11>v1.2.11,v1.1.78>v1.1.78,v1.1.66>v1.1.66'
 
 [release]
 decision = 'OPEN'

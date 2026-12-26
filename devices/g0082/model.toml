@@ -60,7 +60,6 @@ leftovers_cleared_from = '1.0.11-beta3'
 # model the stock versions with the official version each goes back with: its own, else a newer one, never an
 # older one (WayBack.kt in release refuses it). V6.15.58 sits only in XGIMI's debug tree, so it goes back with the
 # newer release V6.15.62.
-restore_file = 'XGIMI_HORSEPOPULAR_XR03D.bin'
 restore_files = 'v6.15.19:2589266736:https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/MTK9681_LEO_6.15.19_20251014-012201/XGIMI_HORSEPOPULAR_XR03D.bin v6.15.62:2656047920:https://product-library.static.xgimi.com/firmware/release/MTK9681/dapengend/MTK9681_LEO_6.15.62_20260325-154151/XGIMI_HORSEPOPULAR_XR03D.bin'
 restore_stock = 'G0082:v6.15.19>v6.15.19,v6.15.58>v6.15.62,v6.15.62>v6.15.62'
 

@@ -55,7 +55,7 @@ interface Published {
  *    the one that is marked Latest,
  *  - `leftovers_cleared_from`: the first version whose installer takes away what a finished update of the maker has left,
  *  - `unread`: the stocks that users have and nobody here has read, see [UnreadStocks],
- *  - `restore_file`, `restore_files` and `restore_stock`, see [WayBack], and `note.<language>`: words that the app shows with the model, always in English too. A list has those of the
+ *  - `restore_files` and `restore_stock`, see [WayBack], and `note.<language>`: words that the app shows with the model, always in English too. A list has those of the
  *    sources that its build was made of.
  *
  * And in `[installer]`:
@@ -200,7 +200,7 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
         private val note = Regex("note[.]([a-z]{2}(?:-r[A-Z]{2})?)")
         /** A note as it stands in a TOML file: a text on one line without an escape. */
         private val noted = Regex("['\"]${note.pattern}['\"] *= *(?:'([^']*)'|\"([^\"\\\\]*)\")")
-        private val keys = setOf("tag", "tags_before", "image", "images_before", "certs", Released.STABLE, Released.BETA, "channels_before", "leftovers_cleared_from", UnreadStocks.KEY, "restore_file", "restore_files", "restore_stock")
+        private val keys = setOf("tag", "tags_before", "image", "images_before", "certs", Released.STABLE, Released.BETA, "channels_before", "leftovers_cleared_from", UnreadStocks.KEY, "restore_files", "restore_stock")
         private val dash = Regex("[\u2014\u2013;]")
         private val line = Regex("([0-9a-f]{64}) [ *](\\S+)")
     }

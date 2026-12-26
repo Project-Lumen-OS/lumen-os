@@ -137,12 +137,11 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
     /** The way back to the stock: one file of the vendor for each version, with the name that this projector takes. */
     private fun restore(model: Model, facts: StockFacts): List<String> {
         val name = facts.fact("update_bin") ?: facts.fact("restore_bin") ?: return emptyList()
-        if (model["catalog", "restore_file"] == null) return emptyList()
         val stocks = model.stocks
-        val offered = words(model["catalog", "restore_files"].orEmpty()).map { it.split(':', limit = 3) }
+        val offered = words(model["catalog", "restore_files"] ?: return emptyList()).map { it.split(':', limit = 3) }
         val wrong = offered.filter { it.size != 3 || it[0] !in stocks || !it[2].endsWith("/$name") || facts.fact("folder")?.let { folder -> folder in it[2] } == false }
-        val ways = words(model["catalog", "restore_stock"].orEmpty()).associate { way -> way.substringBefore(':') to way.substringAfter(':').split(',').associate { it.substringBefore('>') to it.substringAfter('>') } }
-        return same("[catalog] restore_file", model["catalog", "restore_file"], name) + wrong.map { "[catalog] restore_files: ${it.joinToString(":")} is not $name of a stock of this model" } +
+        val ways = words(model.waysBack).associate { way -> way.substringBefore(':') to way.substringAfter(':').split(',').associate { it.substringBefore('>') to it.substringAfter('>') } }
+        return wrong.map { "[catalog] restore_files: ${it.joinToString(":")} is not $name of a stock of this model" } +
             model.codes.flatMap { code -> same("[catalog] restore_stock of $code", ways[code]?.keys?.sorted(), stocks.sorted()) + ways[code].orEmpty().values.filter { to -> offered.none { it[0] == to } }.map { "[catalog] restore_stock of $code goes back to $it, which has no file" } }
     }
 

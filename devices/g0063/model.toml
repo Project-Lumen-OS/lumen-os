@@ -11,9 +11,7 @@ slug = 'rs20plus'
 product = 'Product_athena'
 
 [catalog]
-restore_file = 'XGIMI_HORSEPOPULAR_XR03A.bin'
 restore_files = 'v1.6.52:2632061744:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.52_20260212-151502/XGIMI_HORSEPOPULAR_XR03A.bin'
-restore_stock = 'G0063:v1.6.52>v1.6.52'
 
 [release]
 decision = 'OPEN'

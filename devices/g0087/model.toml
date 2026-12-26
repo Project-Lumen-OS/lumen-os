@@ -12,9 +12,7 @@ product = 'Product_athenayouth'
 vendor_firmware = 'v1.6.55'
 
 [catalog]
-restore_file = 'XGIMI_HORSEPOPULAR_XR03C.bin'
 restore_files = 'v1.6.55:2652705584:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.55_20260214-103117/XGIMI_HORSEPOPULAR_XR03C.bin'
-restore_stock = 'G0087:v1.6.55>v1.6.55'
 
 [release]
 decision = 'OPEN'
