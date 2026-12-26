@@ -163,6 +163,9 @@ object Needs {
 internal class SuiteRoom(private val free: () -> Long) {
     private var taken = 0L
 
+    /** Whether there is enough now. */
+    fun has(gigabytes: Long): Boolean = synchronized(this) { free() - taken >= gigabytes + KEPT }
+
     /** Waits for running suites to end if need be. False if there is not enough room without any of them either. */
     fun take(gigabytes: Long): Boolean = synchronized(this) {
         while (free() - taken < gigabytes + KEPT) {
@@ -221,9 +224,11 @@ internal fun File.eraseWritten() {
 interface SuiteParameters : WorkParameters {
     val name: Property<String>
     val root: Property<File>
-    /** What the suite gets of [root]. Without a word it runs in [root] itself, because somebody has started it by hand. */
+    /** What the suite gets of [root]. One that somebody starts by hand runs in [root] itself. */
     val files: ConfigurableFileCollection
     val byHand: Property<Boolean>
+    /** Whether Gradle takes a good end of this run for an answer that stands. */
+    val kept: Property<Boolean>
     val command: ListProperty<String>
     val needs: ListProperty<String>
     val env: MapProperty<String, String>
@@ -286,12 +291,15 @@ abstract class HostSuite : DefaultTask() {
         outputs.cacheIf("a good answer about the files and programs that its row names", Kept)
     }
 
-    /** A suite that this computer lacks something for does not run, so it has no answer that could stand for another run. */
     private object Kept : Spec<Task> {
-        override fun isSatisfiedBy(task: Task) = (task as HostSuite).run {
-            !byHand.get() && computer.isPresent && needs.get().none { Needs.isMoment(it) || Needs.missing(it, root.get(), env.get()) != null }
-        }
+        override fun isSatisfiedBy(task: Task) = (task as HostSuite).keeps()
     }
+
+    private var keeps: Boolean? = null
+
+    /** A suite that this computer lacks something for does not run, so it has no answer that could stand for another run. Asked once, because the disk changes. */
+    private fun keeps(): Boolean = keeps ?: (!byHand.get() && computer.isPresent && needs.get().none { Needs.isMoment(it) || Needs.missing(it, root.get(), env.get()) != null } &&
+        SuiteRoom.of(work.get().parentFile.apply { mkdirs() }).has(SuiteRoom.need(needs.get()))).also { keeps = it }
 
     @get:Inject abstract val workers: WorkerExecutor
 
@@ -304,6 +312,7 @@ abstract class HostSuite : DefaultTask() {
             root.set(task.root)
             files.from(task.files)
             byHand.set(task.byHand)
+            kept.set(task.keeps())
             command.set(task.command)
             needs.set(task.needs)
             env.set(task.env)
@@ -329,7 +338,8 @@ abstract class RunSuite : WorkAction<SuiteParameters> {
         val gigabytes = SuiteRoom.need(p.needs.get())
         if (!room.take(gigabytes)) {
             dir.erase()
-            return skip(0, "needs $gigabytes ${Needs.KNOWN.getValue("room")} and ${SuiteRoom.KEPT} more for the rest of the computer")
+            val why = "needs $gigabytes ${Needs.KNOWN.getValue("room")} and ${SuiteRoom.KEPT} more for the rest of the computer"
+            return if (p.kept.get()) throw GradleException("suite ${p.name.get()} $why".also { say("RED", 0, why) }) else skip(0, why)
         }
         var process: Process? = null
         // The folder goes in every case: green, red, a build that somebody stops, and a Gradle that ends in the middle.
@@ -475,6 +485,7 @@ object HostSuites {
             val hand = s.kind == "hand"
             val given = mutableMapOf("PATH" to path, "JAVA_HOME" to java, "LANG" to "C.UTF-8", "PYTHONDONTWRITEBYTECODE" to "1")
             if (hand || "sdk" in s.needs) given += mapOf("ANDROID_HOME" to sdk, "ANDROID_SDK" to sdk)
+            if (!hand && "sdk" in s.needs) tools.from(p.fileTree("$sdk/build-tools") { include("*/source.properties") }) // which versions are there
             if (hand || "tool:kt" in s.needs) { tools.from(kt); given["LUMEN_KT_LIB"] = kt.dir.path }
             if (hand) {
                 tools.from(AppsProgram.files(p))

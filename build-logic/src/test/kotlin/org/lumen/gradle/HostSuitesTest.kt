@@ -73,6 +73,7 @@ class HostSuitesTest {
         given.root.set(File(dir, "tree"))
         given.files.from((files + "a/test/run.sh").map { File(dir, "tree/$it") })
         given.byHand.set(byHand)
+        given.kept.set(!byHand)
         given.command.set(listOf("a/test/run.sh"))
         given.needs.set(needs.toList())
         given.env.set(mapOf("PATH" to System.getenv("PATH")))
@@ -110,8 +111,9 @@ class HostSuitesTest {
     fun `suites wait for the disk that the running ones may still fill`() {
         var free = 10L
         val room = SuiteRoom { free }
-        assertFalse(room.take(9))   // two stay free for everybody else
-        assertTrue(room.take(5))
+        assertFalse(room.take(9) || room.has(9))   // two stay free for everybody else
+        assertTrue(room.has(5) && room.take(5))
+        assertFalse(room.has(5))
         val second = CompletableFuture.supplyAsync { room.take(4) }
         assertThrows(TimeoutException::class.java) { second.get(300, TimeUnit.MILLISECONDS) }
         room.give(5)
