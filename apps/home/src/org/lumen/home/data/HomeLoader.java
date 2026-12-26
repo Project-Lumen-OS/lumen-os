@@ -191,7 +191,8 @@ public final class HomeLoader {
     /** HDMI ports with their CEC names, screen mirroring, USB drives ("Входы"). */
     private static void inputs(Context c, Prefs p, HomeData d) {
         Resources r = c.getResources();
-        for (Card k : InputSource.inputs(c, p.map(Prefs.K_INPUT_LABELS))) {
+        InputNames.moveOnce(c, p);
+        for (Card k : InputSource.inputs(c)) {
             // the port's name over the device's or the state's word (the one wording, lumen-hdmiports)
             PortChip.lines(k, state -> HdmiPorts.words(c, state));
             if (k.icon != R.drawable.ic_gamepad) k.icon = R.drawable.ic_hdmi;

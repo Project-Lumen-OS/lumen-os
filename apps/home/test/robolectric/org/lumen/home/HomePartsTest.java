@@ -21,6 +21,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.home.model.BootGate;
+import org.lumen.testkit.FakePorts;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
 import org.lumen.ui.LumenTheme;
@@ -122,16 +123,16 @@ public final class HomePartsTest {
         assertThat(String.join(" ", home.outside())).contains("org.test.app01/.Main");
     }
 
-    /** What a console is says the HDMI app, not the name that the user gave the input. */
-    @Test public void aConsoleWithANameOfTheUser() {
+    /** A name that the user gave a port, here on the Home of before 18 November, is the name of the port. What a console is says the HDMI app, not that name. */
+    @Test public void aConsoleOnAPortWithANameOfTheUser() {
         Drawable pad = new ColorDrawable(), plug = new ColorDrawable();
         NamedResources.picture("lumen_ic_gamepad", () -> pad);
         NamedResources.picture("lumen_ic_hdmi", () -> plug);
-        home.app.prefs().putMap(Prefs.K_INPUT_LABELS, Map.of("org.lumen.tvinput/.HdmiInputService/HW2", "Living room", "org.lumen.tvinput/.HdmiInputService/HW1", "PlayStation shelf"));
+        home.app.prefs().putMap("input_labels", Map.of(FakePorts.id(2), "Living room", FakePorts.id(1), "PlayStation shelf"));
         home.apps(1).open();
-        assertThat(home.dump().get("lumen.chips")).contains("HDMI 1 (ARC)|PlayStation shelf|on;HDMI 2|Living room|on");
-        assertThat((Drawable) ReflectionHelpers.getField(home.tile("HDMI 2"), "mIcon")).isSameInstanceAs(pad);
-        assertThat((Drawable) ReflectionHelpers.getField(home.tile("HDMI 1 (ARC)"), "mIcon")).isSameInstanceAs(plug);
+        assertThat(home.dump().get("lumen.chips")).contains("PlayStation shelf|LG WOWCAST|on;Living room|PlayStation 5|on");
+        assertThat((Drawable) ReflectionHelpers.getField(home.tile("Living room"), "mIcon")).isSameInstanceAs(pad);
+        assertThat((Drawable) ReflectionHelpers.getField(home.tile("PlayStation shelf"), "mIcon")).isSameInstanceAs(plug);
     }
 
     /** The face of a folder is a picture that Home draws itself: it changes with the theme, on the dock and on the page All apps. */

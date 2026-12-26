@@ -7,7 +7,6 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import android.app.Application;
 
 import java.util.List;
-import java.util.Map;
 
 import org.junit.Before;
 import org.junit.Test;
@@ -32,9 +31,9 @@ public final class PortsOfHomeTest {
     }
 
     /** The cards of the inputs, read on a worker. */
-    private List<Card> cards(Map<String, String> names) throws Exception {
+    private List<Card> cards() throws Exception {
         List<?>[] out = new List<?>[1];
-        Thread t = new Thread(() -> out[0] = InputSource.inputs(app, names));
+        Thread t = new Thread(() -> out[0] = InputSource.inputs(app));
         t.start();
         t.join();
         @SuppressWarnings("unchecked") List<Card> cards = (List<Card>) out[0];
@@ -42,7 +41,7 @@ public final class PortsOfHomeTest {
     }
 
     @Test public void theChipsSayWhatTheHdmiAppSays() throws Exception {
-        List<Card> cards = cards(Map.of());
+        List<Card> cards = cards();
         assertThat(cards).hasSize(FakePorts.SAID.length);
         for (int i = 0; i < FakePorts.SAID.length; i++) {
             String[] said = FakePorts.SAID[i];
@@ -54,12 +53,5 @@ public final class PortsOfHomeTest {
             assertWithMessage(said[1]).that(k.meta).isEqualTo(said[2].isEmpty() ? said[3] : said[2]);
             assertWithMessage(said[1]).that(k.showing).isEqualTo(!said[4].isEmpty());
         }
-    }
-
-    @Test public void theNameOfTheUserComesFirst() throws Exception {
-        Card k = cards(Map.of("org.lumen.tvinput/.HdmiInputService/HW2", "Living room")).get(1);
-        PortChip.lines(k, s -> HdmiPorts.words(app, s));
-        assertThat(k.title).isEqualTo("HDMI 2");
-        assertThat(k.meta).isEqualTo("Living room");
     }
 }

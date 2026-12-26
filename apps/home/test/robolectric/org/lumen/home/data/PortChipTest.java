@@ -25,27 +25,24 @@ public final class PortChipTest {
     @Test
     public void theLinesOfAChip() {
         // X50 beta24 at 19:31: the provider as it was (no soundbar name yet) and as it is now (PortRule names HDMI 1)
-        chip(port(1, "HDMI 1 (ARC)", null, HdmiPort.ON), null, "HDMI 1 (ARC)", CONNECTED, false,
+        chip(port(1, "HDMI 1 (ARC)", null, HdmiPort.ON), "HDMI 1 (ARC)", CONNECTED, false,
                 "X50 HDMI 1, eARC soundbar, no name");
-        chip(port(1, "HDMI 1 (ARC)", "LG WOWCAST", HdmiPort.ON), null, "HDMI 1 (ARC)", "LG WOWCAST", false,
+        chip(port(1, "HDMI 1 (ARC)", "LG WOWCAST", HdmiPort.ON), "HDMI 1 (ARC)", "LG WOWCAST", false,
                 "X50 HDMI 1, the soundbar's CEC name");
-        chip(port(2, "HDMI 2", "Box R 4K Plus", HdmiPort.ASLEEP), null, "HDMI 2", "Box R 4K Plus", false,
+        chip(port(2, "HDMI 2", "Box R 4K Plus", HdmiPort.ASLEEP), "HDMI 2", "Box R 4K Plus", false,
                 "X50 HDMI 2, box asleep");
-        chip(port(3, "HDMI 3", null, HdmiPort.ON), null, "HDMI 3", CONNECTED, false, "X50 HDMI 3, +5V without CEC");
+        chip(port(3, "HDMI 3", null, HdmiPort.ON), "HDMI 3", CONNECTED, false, "X50 HDMI 3, +5V without CEC");
         // the other states
-        chip(port(3, "HDMI 3", null, HdmiPort.NO_SIGNAL), null, "HDMI 3", NO_SIGNAL, false, "+5V without a picture");
-        chip(port(2, "HDMI 2", null, HdmiPort.ASLEEP), null, "HDMI 2", ASLEEP, false, "a device asleep without a name");
-        chip(port(3, "HDMI 3", null, HdmiPort.DISCONNECTED), null, "HDMI 3", NOT_CONNECTED, true, "an empty port");
-        chip(port(1, "HDMI 1 (ARC)", "LG WOWCAST", HdmiPort.DISCONNECTED), null, "HDMI 1 (ARC)", NOT_CONNECTED, true,
+        chip(port(3, "HDMI 3", null, HdmiPort.NO_SIGNAL), "HDMI 3", NO_SIGNAL, false, "+5V without a picture");
+        chip(port(2, "HDMI 2", null, HdmiPort.ASLEEP), "HDMI 2", ASLEEP, false, "a device asleep without a name");
+        chip(port(3, "HDMI 3", null, HdmiPort.DISCONNECTED), "HDMI 3", NOT_CONNECTED, true, "an empty port");
+        chip(port(1, "HDMI 1 (ARC)", "LG WOWCAST", HdmiPort.DISCONNECTED), "HDMI 1 (ARC)", NOT_CONNECTED, true,
                 "an empty port never shows a stale name");
-        chip(port(1, "HDMI 1", null, HdmiPort.UNKNOWN), null, "HDMI 1", NOT_CONNECTED, true,
+        chip(port(1, "HDMI 1", null, HdmiPort.UNKNOWN), "HDMI 1", NOT_CONNECTED, true,
                 "a port the HDMI app does not know yet");
-        chip(port(1, null, null, HdmiPort.ON), null, "HDMI 1", CONNECTED, false, "a port without a label: HDMI n");
-        // the user's own name for the input wins over the device's
-        chip(port(2, "HDMI 2", "Box R 4K Plus", HdmiPort.ON), "Living room", "HDMI 2", "Living room", false,
-                "the user's name of the input");
-        chip(port(2, "HDMI 2", null, HdmiPort.DISCONNECTED), "Living room", "HDMI 2", NOT_CONNECTED, true,
-                "the user's name of an empty input");
+        chip(port(1, null, null, HdmiPort.ON), "HDMI 1", CONNECTED, false, "a port without a label: HDMI n");
+        // the name that the user gave the port in Android
+        chip(port(2, "Living room", "Box R 4K Plus", HdmiPort.ON), "Living room", "Box R 4K Plus", false, "a port with a name of the user");
         // another TV input's input: its framework state as a port state, the same words
         assertWithMessage("another TV input's connected input").that(PortChip.ofTif(0) == HdmiPort.ON && !PortChip.off(PortChip.ofTif(0))).isTrue();
         assertWithMessage("another TV input's input in standby").that(PortChip.ofTif(1)).isEqualTo(HdmiPort.ASLEEP);
@@ -86,9 +83,9 @@ public final class PortChipTest {
     }
 
     /** The chip of {@code p} as Home builds it (InputSource.portCard, then PortChip.lines): its two lines and grey. */
-    private static void chip(HdmiPort p, String custom, String title, String line, boolean off, String what) {
+    private static void chip(HdmiPort p, String title, String line, boolean off, String what) {
         Card k = new Card(Card.INPUT, p.inputId, "");
-        InputSource.portCard(k, p, custom);
+        InputSource.portCard(k, p);
         PortChip.lines(k, WORDS);
         boolean grey = PortChip.off(k.state);
         assertWithMessage(what + ": \"" + k.title + " | " + k.meta + "\"" + (grey ? " off" : ""))

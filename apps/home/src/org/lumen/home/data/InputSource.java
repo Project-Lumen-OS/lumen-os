@@ -36,10 +36,11 @@ public final class InputSource {
     /**
      * The Inputs chips' cards: every HDMI port of ours as the HDMI app reports it (lumen-hdmiports, its one port
      * state, its order), then the inputs of other TV inputs from the framework (ours too when the HDMI app does not
-     * answer). Each card: {@code desc} the port's name, {@code title} the name of what is on it (the user's name of
-     * the input, else the device's; empty without one), {@code state} a port state. PortChip makes the chip's lines.
+     * answer). Each card: {@code desc} the port's name, {@code title} the name of what is on it (empty without one),
+     * {@code state} a port state. PortChip makes the chip's lines. A name of the user is in both already: the HDMI app
+     * and Android say it (InputNames).
      */
-    public static List<Card> inputs(Context c, Map<String, String> customLabels) {
+    public static List<Card> inputs(Context c) {
         ArrayList<Card> out = new ArrayList<>();
         TvInputManager tim = c.getSystemService(TvInputManager.class);
         // the one HDMI port state (lumen-hdmiports, org.lumen.tvinput PortState): never decided here
@@ -52,7 +53,7 @@ public final class InputSource {
                 k.icon = R.drawable.ic_hdmi;
                 k.pkg = TVINPUT_PKG;
                 k.showing = contains(showing, p.port);
-                portCard(k, p, customLabels.get(p.inputId));
+                portCard(k, p);
                 // the device's own input routes to it; on an asleep device the HDMI app's viewer offers OK to wake
                 k.intent = TvContract.buildChannelUriForPassthroughInput(p.target()).toString();
                 out.add(k);
@@ -91,8 +92,6 @@ public final class InputSource {
             k.icon = icon(kids != null && !kids.isEmpty() ? kids.get(0).getHdmiDeviceInfo() : null);
             k.pkg = ii.getServiceInfo().packageName;
             k.desc = label(c, ii);
-            String custom = customLabels.get(ii.getId());
-            k.title = custom != null ? custom : "";
             int st;
             try {
                 st = tim.getInputState(ii.getId());
@@ -165,12 +164,12 @@ public final class InputSource {
 
     /**
      * The card of one of our HDMI ports, as the HDMI app describes it (lumen-hdmiports HdmiPort): its state, the port's
-     * name ({@code desc}), the name of what is on it ({@code title}: the user's name of the input, else the device's
-     * CEC name, else empty), the glyph of its kind in a softened brand accent. Plain Java (PortChipTest).
+     * name ({@code desc}), the name of what is on it ({@code title}, empty without one), the glyph of its kind in a
+     * softened brand accent. Plain Java (PortChipTest).
      */
-    static void portCard(Card k, HdmiPort p, String custom) {
+    static void portCard(Card k, HdmiPort p) {
         k.desc = p.label;
-        k.title = custom != null && !custom.trim().isEmpty() ? custom.trim() : p.title != null ? p.title : "";
+        k.title = p.title != null ? p.title : "";
         k.state = p.state;
         if ("console".equals(p.kind)) k.icon = R.drawable.ic_gamepad;
         else if ("player".equals(p.kind)) k.icon = R.drawable.ic_player;
