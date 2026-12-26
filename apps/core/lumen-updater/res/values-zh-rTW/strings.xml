@@ -107,7 +107,7 @@
     <string name="n_available_body">開啟即可下載並安裝。</string>
     <string name="n_ready_title">重新啟動以完成更新</string>
     <string name="n_auto_title">正在自動安裝 Lumen OS %1$s</string>
-    <string name="blk_recovery">這台投影機還不能透過網路安裝更新:尚未完成一次性設定。請在電腦上用 lumen-install 更新。</string>
+    <string name="blk_recovery">這台投影機還不能透過網路安裝更新:尚未完成一次性設定。請參閱 lumen-os.net 上適用於你的投影機的指南。</string>
     <string name="blk_power">請連接電源轉接器:更新需要幾分鐘。</string>
     <string name="consent_title_recovery">要安裝更新嗎?</string>
     <string name="consent_body_recovery">投影機會重新啟動進入更新畫面約 5 分鐘,然後重新啟動 Lumen OS。請保持電源轉接器連接,不要關閉投影機。只替換 Lumen OS 系統:您的應用程式、設定和 XGIMI 韌體保持不變。</string>

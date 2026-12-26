@@ -107,7 +107,7 @@
     <string name="n_available_body">열어서 다운로드하고 설치하세요.</string>
     <string name="n_ready_title">다시 시작하여 업데이트 완료</string>
     <string name="n_auto_title">Lumen OS %1$s 자동 설치 중</string>
-    <string name="blk_recovery">이 프로젝터는 아직 인터넷으로 업데이트를 설치할 수 없습니다. 한 번만 하는 설정이 되어 있지 않습니다. 컴퓨터에서 lumen-install로 업데이트하세요.</string>
+    <string name="blk_recovery">이 프로젝터는 아직 인터넷으로 업데이트를 설치할 수 없습니다. 한 번만 하는 설정이 되어 있지 않습니다. lumen-os.net에 있는 이 프로젝터용 가이드를 참고하세요.</string>
     <string name="blk_power">전원 어댑터를 연결하세요. 업데이트는 몇 분 걸립니다.</string>
     <string name="consent_title_recovery">업데이트를 설치할까요?</string>
     <string name="consent_body_recovery">프로젝터가 약 5분 동안 업데이트 화면으로 다시 시작한 뒤 Lumen OS가 다시 켜집니다. 전원 어댑터를 빼거나 프로젝터를 끄지 마세요. Lumen OS 시스템만 바뀌며 앱, 설정, XGIMI 펌웨어는 그대로 유지됩니다.</string>

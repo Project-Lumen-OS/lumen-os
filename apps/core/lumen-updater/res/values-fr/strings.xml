@@ -109,7 +109,7 @@
     <string name="n_available_body">Ouvrez pour télécharger et installer.</string>
     <string name="n_ready_title">Redémarrez pour terminer la mise à jour</string>
     <string name="n_auto_title">Installation automatique de Lumen OS %1$s</string>
-    <string name="blk_recovery">Ce projecteur ne peut pas encore installer de mises à jour par Internet : la configuration unique manque. Mettez-le à jour depuis un ordinateur avec lumen-install.</string>
+    <string name="blk_recovery">Ce projecteur ne peut pas encore installer de mises à jour par Internet : la configuration unique manque. Consultez le guide de votre projecteur sur lumen-os.net.</string>
     <string name="blk_power">Branchez l\'adaptateur secteur : la mise à jour prend quelques minutes.</string>
     <string name="consent_title_recovery">Installer la mise à jour ?</string>
     <string name="consent_body_recovery">Le projecteur redémarre sur l\'écran de mise à jour pendant environ 5 minutes, puis Lumen OS redémarre. Laissez l\'adaptateur secteur branché et n\'éteignez pas le projecteur. Seul le système Lumen OS est remplacé : vos applications, vos réglages et le micrologiciel XGIMI restent tels quels.</string>

@@ -112,7 +112,7 @@
     <string name="n_available_body">افتح للتنزيل والتثبيت.</string>
     <string name="n_ready_title">أعِد التشغيل لإكمال التحديث</string>
     <string name="n_auto_title">جارٍ تثبيت Lumen OS %1$s تلقائيًا</string>
-    <string name="blk_recovery">لا يمكن لهذا الجهاز تثبيت التحديثات عبر الإنترنت بعد: الإعداد لمرة واحدة غير مكتمل. حدّثه من جهاز كمبيوتر باستخدام lumen-install.</string>
+    <string name="blk_recovery">لا يمكن لهذا الجهاز تثبيت التحديثات عبر الإنترنت بعد: الإعداد لمرة واحدة غير مكتمل. راجع دليل جهاز العرض على lumen-os.net.</string>
     <string name="blk_power">وصّل محوّل الطاقة: يستغرق التحديث بضع دقائق.</string>
     <string name="consent_title_recovery">هل تريد تثبيت التحديث؟</string>
     <string name="consent_body_recovery">يُعاد تشغيل جهاز العرض على شاشة التحديث لمدة 5 دقائق تقريبًا، ثم يبدأ Lumen OS من جديد. أبقِ محوّل الطاقة موصولًا ولا تطفئ جهاز العرض. يُستبدل نظام Lumen OS فقط: تبقى تطبيقاتك وإعداداتك وبرنامج XGIMI الثابت كما هي.</string>

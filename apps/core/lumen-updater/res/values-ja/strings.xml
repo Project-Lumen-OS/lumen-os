@@ -107,7 +107,7 @@
     <string name="n_available_body">開いてダウンロードとインストールを行います。</string>
     <string name="n_ready_title">再起動してアップデートを完了</string>
     <string name="n_auto_title">Lumen OS %1$s を自動でインストールしています</string>
-    <string name="blk_recovery">このプロジェクターはまだインターネット経由でアップデートをインストールできません。1回限りの設定が済んでいません。パソコンから lumen-install でアップデートしてください。</string>
+    <string name="blk_recovery">このプロジェクターはまだインターネット経由でアップデートをインストールできません。1回限りの設定が済んでいません。lumen-os.net にあるお使いのプロジェクターのガイドをご覧ください。</string>
     <string name="blk_power">電源アダプターを接続してください。アップデートには数分かかります。</string>
     <string name="consent_title_recovery">アップデートをインストールしますか?</string>
     <string name="consent_body_recovery">プロジェクターはアップデート画面で約5分間再起動し、その後 Lumen OS がもう一度起動します。電源アダプターを外したり、プロジェクターの電源を切ったりしないでください。置き換えられるのは Lumen OS システムだけです。アプリ、設定、XGIMI のファームウェアはそのまま残ります。</string>

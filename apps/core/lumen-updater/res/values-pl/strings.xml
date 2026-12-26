@@ -110,7 +110,7 @@
     <string name="n_available_body">Otwórz, aby pobrać i zainstalować.</string>
     <string name="n_ready_title">Uruchom ponownie, aby dokończyć aktualizację</string>
     <string name="n_auto_title">Automatyczna instalacja Lumen OS %1$s</string>
-    <string name="blk_recovery">Ten projektor nie może jeszcze instalować aktualizacji przez Internet: brakuje jednorazowej konfiguracji. Zaktualizuj go z komputera za pomocą lumen-install.</string>
+    <string name="blk_recovery">Ten projektor nie może jeszcze instalować aktualizacji przez Internet: brakuje jednorazowej konfiguracji. Zobacz instrukcję dla Twojego projektora na lumen-os.net.</string>
     <string name="blk_power">Podłącz zasilacz: aktualizacja potrwa kilka minut.</string>
     <string name="consent_title_recovery">Zainstalować aktualizację?</string>
     <string name="consent_body_recovery">Projektor uruchomi się ponownie na ekranie aktualizacji na około 5 minut, a potem Lumen OS uruchomi się znowu. Nie odłączaj zasilacza i nie wyłączaj projektora. Wymieniany jest tylko system Lumen OS: twoje aplikacje, ustawienia i oprogramowanie XGIMI pozostają bez zmian.</string>

@@ -164,7 +164,7 @@
     <string name="n_ready_title">Restart to finish the update</string>
     <string name="n_auto_title">Installing Lumen OS %1$s automatically</string>
     <!-- The install through the recovery -->
-    <string name="blk_recovery">This projector cannot install updates over the air yet: the one-time setup is missing. Update it from a computer with lumen-install.</string>
+    <string name="blk_recovery">This projector cannot install updates over the air yet: the one-time setup is missing. See the guide for your projector on lumen-os.net.</string>
     <string name="blk_power">Connect the power adapter: the update takes a few minutes.</string>
     <string name="consent_title_recovery">Install the update?</string>
     <string name="consent_body_recovery">The projector restarts into the update screen for about 5 minutes, then Lumen OS starts again. Keep the power adapter connected and do not switch the projector off. Only the Lumen OS system is replaced: your apps, settings and the XGIMI firmware stay as they are.</string>

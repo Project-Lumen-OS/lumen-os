@@ -108,7 +108,7 @@
     <string name="n_available_body">İndirip yüklemek için açın.</string>
     <string name="n_ready_title">Güncellemeyi bitirmek için yeniden başlatın</string>
     <string name="n_auto_title">Lumen OS %1$s otomatik olarak yükleniyor</string>
-    <string name="blk_recovery">Bu projektör henüz internet üzerinden güncelleme yükleyemiyor: tek seferlik kurulum eksik. Bir bilgisayardan lumen-install ile güncelleyin.</string>
+    <string name="blk_recovery">Bu projektör henüz internet üzerinden güncelleme yükleyemiyor: tek seferlik kurulum eksik. lumen-os.net adresindeki projektörünüze ait kılavuza bakın.</string>
     <string name="blk_power">Güç adaptörünü takın: güncelleme birkaç dakika sürer.</string>
     <string name="consent_title_recovery">Güncelleme yüklensin mi?</string>
     <string name="consent_body_recovery">Projektör yaklaşık 5 dakika boyunca güncelleme ekranında yeniden başlar, ardından Lumen OS yeniden açılır. Güç adaptörünü takılı tutun ve projektörü kapatmayın. Yalnızca Lumen OS sistemi değiştirilir: uygulamalarınız, ayarlarınız ve XGIMI yazılımı olduğu gibi kalır.</string>

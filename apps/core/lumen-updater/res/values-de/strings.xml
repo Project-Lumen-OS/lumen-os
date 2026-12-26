@@ -108,7 +108,7 @@
     <string name="n_available_body">Öffnen, um herunterzuladen und zu installieren.</string>
     <string name="n_ready_title">Zum Abschließen des Updates neu starten</string>
     <string name="n_auto_title">Lumen OS %1$s wird automatisch installiert</string>
-    <string name="blk_recovery">Dieser Projektor kann noch keine Updates über das Internet installieren: die einmalige Einrichtung fehlt. Aktualisiere ihn vom Computer mit lumen-install.</string>
+    <string name="blk_recovery">Dieser Projektor kann noch keine Updates über das Internet installieren: die einmalige Einrichtung fehlt. Siehe die Anleitung für deinen Projektor auf lumen-os.net.</string>
     <string name="blk_power">Schließe das Netzteil an: das Update dauert einige Minuten.</string>
     <string name="consent_title_recovery">Update installieren?</string>
     <string name="consent_body_recovery">Der Projektor startet für etwa 5 Minuten in den Update-Bildschirm, danach startet Lumen OS wieder. Lass das Netzteil angeschlossen und schalte den Projektor nicht aus. Nur das Lumen OS System wird ersetzt: deine Apps, Einstellungen und die XGIMI-Firmware bleiben, wie sie sind.</string>

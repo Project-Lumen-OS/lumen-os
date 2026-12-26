@@ -109,7 +109,7 @@
     <string name="n_available_body">Abra para baixar e instalar.</string>
     <string name="n_ready_title">Reinicie para concluir a atualização</string>
     <string name="n_auto_title">Instalando o Lumen OS %1$s automaticamente</string>
-    <string name="blk_recovery">Este projetor ainda não pode instalar atualizações pela internet: falta a configuração única. Atualize-o a partir de um computador com lumen-install.</string>
+    <string name="blk_recovery">Este projetor ainda não pode instalar atualizações pela internet: falta a configuração única. Consulte o guia do seu projetor em lumen-os.net.</string>
     <string name="blk_power">Conecte o adaptador de energia: a atualização leva alguns minutos.</string>
     <string name="consent_title_recovery">Instalar a atualização?</string>
     <string name="consent_body_recovery">O projetor reinicia na tela de atualização por cerca de 5 minutos e depois o Lumen OS inicia de novo. Mantenha o adaptador de energia conectado e não desligue o projetor. Só o sistema Lumen OS é substituído: seus apps, configurações e o firmware da XGIMI continuam como estão.</string>
