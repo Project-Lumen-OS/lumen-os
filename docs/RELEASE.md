@@ -27,6 +27,7 @@ One computer takes the signed images of all models that get a beta through these
 ./gradlew releaseGo -Pwork=<dir> -Pmodel=g0111 -Ptag=<tag> -Pcommit=<commit>    # a person lets one model go
 GH_TOKEN=... ./gradlew releasePublish -Pwork=<dir>               # what has its go, and nothing else
 GH_TOKEN=... ./gradlew liveCatalogue -Pwork=<dir> -Phandover=<dir> -Preally=true      # the lists of Lumen OS Live. Without -Preally it only shows
+./gradlew releaseOffersCheck -Pmodels=g0111 -Pwait=20            # what users of this model really get now, red if it is not this release
 ```
 
 `-Pmodels=g0111,g0063` narrows most of them. `releaseAgain` forgets a step, and `releaseWithdraw` takes a bad beta back.
@@ -42,6 +43,28 @@ It is no part of a build and no runner, and nobody can call it. Whoever needs a 
 | sums | `releaseRun`, `trialUpdate`, `wayBack` | `SHA256SUMS` and the channel files, for a stick its one file |
 | stable | `releaseStable` | the file of a stable channel |
 | catalogue | `liveCatalogue` | the three lists |
+
+### What users really get
+
+The releases on GitHub are the one place that says which versions of a model are out. Nobody writes a second table of them. What people are offered follows from them by the rules in the class `Released`, and the lists of Lumen OS Live are made of it:
+
+| a user asks | he gets | who writes it |
+|---|---|---|
+| GitHub | the release with its image and the signed sums | `releasePublish` |
+| the updater of an installed system | what the channel files name: the stable one, and with the switch Beta the newer of both | `releasePublish`, `releaseStable`, `releaseWithdraw` |
+| Lumen OS Live | the version that the channels name, on the stocks that `[release]` of the model opens, and an installation for good where it says `live`. A model without updates gets its newest release. Live is no channel of its own | `liveCatalogue` |
+| the site | the newest stable and beta of GitHub, and the stocks from the lists of Lumen OS Live | the site itself, every hour or night |
+
+If a publication breaks off between the release and its channel, everybody stays at the version that the channel names, Lumen OS Live too. The same call of `releasePublish` goes on from there. A version that was taken back is offered nowhere. A model whose releases do not fit together keeps its rows in the lists, `liveCatalogue` says `STAYS` with the reason, and the other models do not wait for it.
+
+`releaseOffers` asks all four places as a user does, for every model and for every version of a program that is still in use: the three lists of Lumen OS Live, the updater with and without Beta, the oldest apps, and older systems that ask for their channel at another place (`channels_before` in `[catalog]`). It needs no key and no token, and changes nothing. `releaseOffersCheck` is the same and red if an answer is another one than the rules give. It is the last step of a release and can be started on any day.
+
+```sh
+./gradlew releaseOffers -Pto=offers.tsv                          # everything as a table
+./gradlew releaseOffersCheck -Pmodels=g0111,g0063 -Psources=ota,live -Pwait=20 -Preport=offers.md
+```
+
+An answer is `right`, `wrong`, or `late`: a stock that came after the release is named by the next one, and the site may take a day.
 
 ### From a beta to a stable
 

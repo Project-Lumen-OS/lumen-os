@@ -112,4 +112,4 @@ A new slug is the name of the model in lowercase letters and digits, never its b
 
 Save what goes first: every file and the release.json, and INDEX.tsv with `repo tag asset size sha256`. The same with `GH_TOKEN` and `-Parchive=INDEX.tsv` deletes a release with its tag, and only one whose files INDEX.tsv has with the size and the digest of GitHub.
 
-After a release `./gradlew modelsTable` writes the tables of the projectors in the READMEs and in the guides. `./gradlew :release:releaseKnown -Pto=FILE` writes every version that is out or was. The plan of the images counts by it.
+After a release `./gradlew releaseOffersCheck` asks what users really get ([docs/RELEASE.md](../../docs/RELEASE.md#what-users-really-get)), and `./gradlew modelsTable` writes the tables of the projectors in the READMEs and in the guides. `./gradlew :release:releaseKnown -Pto=FILE` writes every version that is out or was. The plan of the images counts by it.

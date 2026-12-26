@@ -144,7 +144,8 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
         need(size in 1..LARGEST && size % BLOCK == 0L) { "${release.tag}: $image has $size bytes, and an image has whole blocks and at most $LARGEST" }
         (channel?.get("image") as? Json.Table)?.let { need(it.text("name") == image && it.number("size") == size && it.text("sha256") == sha256) { "${model.id}: the image of the channel is not the $image of ${release.tag}" } }
 
-        val delivery = if (model.slots == Slots.SINGLE) Delivery.COMPUTER else Delivery.TRIAL
+        // A projector without another half got its releases from an installer on a computer once, which lies among their files. One without it is started by the app.
+        val delivery = if (model.slots == Slots.SINGLE && release.files.any { it.name.endsWith("-installer.zip") }) Delivery.COMPUTER else Delivery.TRIAL
         val install = delivery == Delivery.TRIAL && !whole.alone && published.look(release.tag, image, size, sha256!!)?.installer == true
         val since = model[Model.CATALOG, "leftovers_cleared_from"]?.let { ReleaseVersion.read(it) ?: model.refuse(Model.CATALOG, "leftovers_cleared_from", "is a version, not $it") }
         return Offer(Build(whole.version, beta, delivery, release.tag, image, size, sha256!!, install, install && since != null && whole.version >= since, emptyList()),
