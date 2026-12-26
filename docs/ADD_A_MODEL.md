@@ -155,6 +155,19 @@ cp image-plan/build/review-draft/reviews.tsv image-plan/reviews.tsv      # keep 
 
 The version in `vendor_firmware` of the model or of its family, a line about it in `install` of every model that has it, then step 3 and step 4. If the interface to the hardware has changed with it, it needs its own table in `vendors/<maker>/hal-tables`.
 
+A later build of a stock that is there already can be the same in all that Lumen OS uses: the hash of the interface, the kernel banner and modules, the properties of the model, the originals of the blobs list and the partitions. Compare them with two reports of Lumen OS Live, one of each version. Then nothing new is to be made, and the version goes beside the one it equals:
+
+| where | what | who says that it is missing |
+|---|---|---|
+| `vendor_firmware` | the version | nobody: without it the version is unknown everywhere |
+| `install` and `starts` in `[release]` | a line for each code | `modelTables` for `install`. Without a line in `starts` Lumen OS Live does not offer it |
+| `<code>_model_props.tsv`, if the image has one | a row for each code with the same file | `modelRules` |
+| `GmpfHash.java` | a pair of the version and the hash that it answers, unless that is the first hash of the rule | nobody: the projector app then sends nothing at all on it |
+| `restore_files` and `restore_stock` | the official file, never an older one | nobody: About shows only the name for the stick |
+| the guide of the line in `docs/install` | the version | nobody |
+
+The digests of the registry in `Reviewed.kt` change with it, so a second person looks at every new stock.
+
 ## When a value is missing
 
 A word that neither the model nor a family of it says is never guessed. These are the answers of the tasks of step 3 if a word or a file is not there:

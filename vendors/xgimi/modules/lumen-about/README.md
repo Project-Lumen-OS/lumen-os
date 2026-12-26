@@ -113,11 +113,14 @@ projector changes: the way back stays the XGIMI recovery USB stick, Lumen OS its
 |---|---|
 | G0082 Z9X | V6.15.19 -> V6.15.19, V6.15.58 and V6.15.62 -> V6.15.62 (`XGIMI_HORSEPOPULAR_XR03D.bin`, V6.15.58 is only in XGIMI's debug tree) |
 | G0130 HB | V6.16.24 -> V6.16.24, V6.17.12 -> V6.17.12 (`XGIMI_GOATELEGANT_XR03D.bin`) |
-| G0148 HB | V6.17.12 -> V6.17.12 |
+| G0148 HB, G0118 | V6.17.12 -> V6.17.12 |
 | G0058 Play 6 | V1.7.116 -> V1.7.116, V1.8.127 -> V1.8.127 (`XGIMI_DRAGONHEALTHY_XN03C.bin`) |
 | G0111 X50 Ultra | V1.2.54 -> V1.2.54, V1.2.64 -> V1.2.64 (`XGIMI_HORSEPOPULAR_XR04E.bin`) |
 | G0100 X50 Ultra Max | V1.2.54 -> V1.2.54, V1.2.64 -> V1.2.64 (`XGIMI_HORSEPOPULAR_XR03E.bin`) |
 | G0155, H0062, H0063 | none known yet: the stick name from the unit, the guide's QR code |
+
+V6.17.18 of the HB has no row: the address of its official file is not known, and an older file is never offered. The screen shows
+the stick name and the guide there.
 
 The published catalog carries these rows once it is built and signed again (until then the screen shows the stick
 name and the guide).
