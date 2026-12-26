@@ -36,7 +36,7 @@ object Scripts {
     private val python = Regex("tools/stats/.*\\.py")
 
     /** Folders with scripts of the time before. Each one goes with its last script, and no new folder comes here. */
-    private val left = listOf("lineage/gmsprops/test/", "release/ota/", "tools/devices/", "tools/lumen/", "tools/release/", "tools/sign/", "vendors/xgimi/lines/x50/test/")
+    private val left = listOf("lineage/gmsprops/test/", "release/ota/", "tools/devices/", "tools/lumen/", "tools/release/", "vendors/xgimi/lines/x50/test/")
 
     /** Why the script [file] may not be where it is, null if it may. */
     fun misplaced(file: String): String? = when {

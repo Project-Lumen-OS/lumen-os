@@ -51,13 +51,12 @@ licence = 'Apache-2.0'
 holder = 'Copyright The Android Open Source Project; Copyright The LineageOS Project'
 source = 'https://android.googlesource.com, https://github.com/LineageOS'
 text = 'LICENSES/Apache-2.0.txt'
-what = 'upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, avbtool, the published AOSP test keys, our patches to LineageOS'
+what = 'upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, the published AOSP test keys, our patches to LineageOS'
 paths = [
     '^apps/keyboard/(?:AndroidManifest\.xml|LICENSE|res/|src/com/android/)',
     '^apps/overlays/framework/res/',
     '^(?:devices|vendors/[^/]+/[^/]+)/[^/]+/overlays/[^/]+/(?:AndroidManifest\.xml$|res/)',
     '(?:^|/)keylayout/[^/]+\.kl$',
-    '^tools/sign/third_party/',
     '^(?:tools/sign/testcerts|apps/sdk/testkeys)/',
     '^lineage/patches/.*\.patch$',
 ]

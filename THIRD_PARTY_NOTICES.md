@@ -31,7 +31,7 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
 - Licence: Apache-2.0 (LICENSES/Apache-2.0.txt)
 - Copyright: Copyright The Android Open Source Project; Copyright The LineageOS Project
 - Source: https://android.googlesource.com, https://github.com/LineageOS
-- What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, avbtool, the published AOSP test keys, our patches to LineageOS
+- What: upstream files and our changed copies of them: the keyboard (LeanbackIME, apps/keyboard/LICENSE), the resource overlays of framework and system apps, key layouts, TvSettings sources and compile stubs of their APIs, the published AOSP test keys, our patches to LineageOS
 - Files:
   - `apps/keyboard/`
   - `apps/keyboard/res/`
@@ -58,7 +58,6 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
   - `lineage/patches/tvinput/`
   - `lineage/patches/wifi/`
   - `tools/sign/testcerts/`
-  - `tools/sign/third_party/`
   - `vendors/xgimi/image/`
   - `vendors/xgimi/lines/`
   - `vendors/xgimi/platforms/`
