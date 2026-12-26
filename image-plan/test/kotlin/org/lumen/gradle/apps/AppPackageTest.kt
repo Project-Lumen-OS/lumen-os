@@ -4,6 +4,9 @@ package org.lumen.gradle.apps
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 
 // The table of the packages, the sources of one and the questions to a finished one. Small neutral files, no Android SDK and no build.
 
@@ -73,8 +76,10 @@ private fun pages(apk: ByteArray, gap: Int): ByteArray {
     return out.toByteArray() + directory + tail
 }
 
-private val cases = linkedMapOf<String, () -> Unit>(
-    "table" to {
+class AppPackageTest {
+    @BeforeEach fun place(@TempDir place: File) { scratch = place.canonicalFile }
+
+    @Test fun table() {
         val table = PackageTable(ROWS, REGISTRY)
         // Two models with one build of the Projector share its code. Every other package has its own.
         same(table.rows.map { "${it.key} ${it.code}" }, "Home Home", "Up Up", "UpOld UpOld", "Projector-m1 Projector-one", "Projector-m2 Projector-one", "Projector-m3 Projector-two")
@@ -87,9 +92,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         refused("apps/packages.tsv:3: a row is a key, an app and a model") { PackageTable(ROWS.replace("Up\tLumenUp\tm1", "Up\tLumenUp"), REGISTRY) }
         refused("apps/packages.tsv:4: the key Up is there twice") { PackageTable(ROWS.replace("UpOld", "Up"), REGISTRY) }
         refused("apps/packages.tsv:7: registry.toml names no projector for m4") { PackageTable(ROWS.replace("m3", "m4"), REGISTRY) }
-    },
+    }
+
     // Whatever would be missing in the package without a word is refused, and so are sources that are not there.
-    "sources" to {
+    @Test fun sources() {
         val sources = AppTree("Home", tree("BUILD_VERSION" to "7 0.7\n", "R_EXTRA_PACKAGES" to "org.lumen.icons # shared\n\n", "test/T.kt" to "t", "README.md" to "r", "core.tsv" to "t", "image/x.xml" to "i"))
         same(sources.sources.map { it.name }, "A.java", "B.java")
         same(sources.assets.map { it.first }, "f.ttf", "x/one.tsv")
@@ -102,9 +108,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         refused("Home: BUILD_VERSION is a number and a name") { AppTree("Home", tree("BUILD_VERSION" to "0.7")) }
         val empty = fresh()
         refused("Home: no sources in $empty, where assembleApps puts them. With -Papp only the named ones are there") { AppTree("Home", empty) }
-    },
+    }
+
     // A work directory can have a link to the sources in it.
-    "emptied" to {
+    @Test fun emptied() {
         val (kept, work) = fresh() to fresh()
         kept.resolve("source").writeText("s")
         java.nio.file.Files.createSymbolicLink(work.resolve("link").toPath(), kept.toPath())
@@ -113,16 +120,18 @@ private val cases = linkedMapOf<String, () -> Unit>(
         work.erase()
         work.erase()
         check(!work.exists() && kept.list()!!.toList() == listOf("source"))
-    },
-    "shared code" to {
+    }
+
+    @Test fun sharedCode() {
         fun whole(root: File) = AppTree("Home", root).run { resources() + code() }
         val (mine, theirs) = listOf(tree("assets/x/one.tsv" to "2"), tree()).map(::whole)
         same(PackageCheck.shared(mine, theirs))
         val other = whole(tree("src/a/A.java" to "other", "res/values/more.xml" to "m", "src/a/B.java" to null))
         same(PackageCheck.shared(other, theirs), "res/values/more.xml", "src/a/A.java", "src/a/B.java")
-    },
+    }
+
     // The classes stand last and uncompressed, and the entries of aapt2 keep their bytes.
-    "archive" to {
+    @Test fun archive() {
         val apk = packed()
         same(ApkArchive(apk.readBytes()).names, *sound.map { it.first }.toTypedArray(), "classes.dex")
         ZipFile(apk).use { zip -> check(zip.entries().toList().all { it.method == ZipEntry.STORED } && zip.getInputStream(zip.getEntry("classes.dex")).readBytes().decodeToString() == "dex") }
@@ -133,8 +142,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
         val signed = (bytes.take(directory) + "APK Sig Block 42".encodeToByteArray().toList() + bytes.drop(directory)).toByteArray()
         java.nio.ByteBuffer.wrap(signed).order(java.nio.ByteOrder.LITTLE_ENDIAN).putInt(signed.size - 6, directory + 16)
         for (wrong in listOf(signed, bytes + 0, byteArrayOf(0) + bytes, bytes.copyOf(40), ByteArray(0))) refused(PLAIN_ARCHIVE) { ApkArchive(wrong) }
-    },
-    "entries" to {
+    }
+
+    @Test fun entries() {
         same(faults(packed()))
         same(faults(linked(sound), code = false))
         same(faults(packed(sound - ("assets/x/one.tsv" to "1"))), "it lacks assets/x/one.tsv")
@@ -146,9 +156,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(faults(packed(sound + ("assets/tmdb_key" to "k"))), "it has the foreign assets/tmdb_key")
         same(faults(packed(sound + ("assets/tmdb_key" to "k")), own = setOf(PackageCheck.TMDB)))
         same(faults(packed(), own = setOf(PackageCheck.TMDB)), "it lacks assets/tmdb_key")
-    },
+    }
+
     // The finished overlays of the package installer and of the system UI, as aapt2 shows them.
-    "overlays" to {
+    @Test fun overlays() {
         fun style(name: String, vararg kinds: String) = "    resource 0x7f010001 style/$name\n" + kinds.joinToString("") { "      ($it) (style) size=1 parent=@android:style/Theme\n        android:x=1\n" }
         val themes = style("Theme.AlertDialogActivity", "television", "television-night") + style("Theme.AlertDialogActivity.NoActionBar", "television", "television-night")
         fun manifest(target: String, priority: Int) = "    E: overlay (line=3)\n$A:targetPackage(0x01010021)=\"$target\" (Raw: \"$target\")\n$A:priority(0x0101001c)=$priority\n"
@@ -162,9 +173,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(panel("false", "21"))
         same(panel("true", "8388629", "    resource 0x7f030000 string/x\n      () \"x\"\n"), "its bool/config_volumeDialogUseBackgroundBlur is () true, not () false", "its integer/volume_dialog_gravity is () 8388629, not () 21", "it changes string/x too")
         same(Overlays.faults("LumenSystemUIOverlay", "", manifest("com.android.systemui", 100)), "its bool/config_volumeDialogUseBackgroundBlur is missing, not () false", "its integer/volume_dialog_gravity is missing, not () 21")
-    },
+    }
+
     // Every image has these four files, so none of them may be another one than the recorded.
-    "sign-in helper" to {
+    @Test fun signInHelper() {
         val made = GmsFiles.NAMES.associateWith { it.encodeToByteArray() }
         val table = made.map { (name, bytes) -> "${GmsFiles.sha256(bytes)}  $name\n" }
         val want = GmsFiles.digests(table.joinToString(""))
@@ -182,9 +194,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         val source = File("/x/src")
         check(GmsFiles.call(source, "t", true, File("/o")).run { "-shared" in this && "-pie" !in this && takeLast(2) == listOf("/x/src/gmsprops_conf.c", "/x/src/gmsprops_hook.c") })
         check(GmsFiles.call(source, "t", false, File("/o")).run { "-pie" in this && "-shared" !in this && last() == "/x/src/gmsprops_init.c" })
-    },
+    }
+
     // Android loads a library out of the package. So it lies there as it is, at the start of a page, for each processor and with its own headers.
-    "libraries" to {
+    @Test fun libraries() {
         val names = listOf("arm64-v8a/libx.so", "armeabi-v7a/libx.so")
         val files = names.associateWith { name -> fresh().resolve("x").apply { writeBytes(library(name)) } }
         same(NativeLibrary.incomplete(names))
@@ -219,9 +232,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         val twice = "libraries, and the manifest does not say extractNativeLibs=false, so Android would keep a second copy of each"
         same(PackageCheck.manifest(BADGING, "    E: application (line=5)\n", true, true).second, twice)
         same(PackageCheck.manifest(BADGING, "    E: application (line=5)\n$A:extractNativeLibs(0x010104ea)=false\n", true, true).second)
-    },
+    }
+
     // What the sources say and what aapt2 reads out of the package have to be the same.
-    "index" to {
+    @Test fun index() {
         val sources = "key\tapp\tpackage\tcode\tversion\tmodels\nHome\tLumenHome\torg.lumen.home\t110\t1.0.10\tg1,g2\nM\tLumenM\torg.lumen.m\t1\t1.0\t-\n"
         fun fact(key: String, code: Int) = "$key\tLumen$key\torg.lumen.${key.lowercase()}\t$code\t${if (code == 1) "1.0" else "1.0.10"}\t7\tsum\t-\n"
         check(AppsTable.joined(sources, listOf(fact("Home", 110), fact("M", 1))) == listOf("Home LumenHome org.lumen.home 110 1.0.10 g1,g2 7 sum -", "M LumenM org.lumen.m 1 1.0 - 7 sum -").map { it.split(' ') })
@@ -231,8 +245,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
         check(listOf(setOf("g1"), setOf("g2"), setOf("g1", "g2"), setOf("g"), setOf("-x")).map { packagesOf(more, it) } == listOf(setOf("Home"), setOf("Home", "Up"), setOf("Home", "Up"), emptySet(), emptySet()))
         refused("Home: the package is org.lumen.home 111 1.0.10, and its sources say org.lumen.home 110 1.0.10") { AppsTable.joined(sources, listOf(fact("Home", 111))) }
         refused("Up: assembleApps does not know this package") { AppsTable.joined(sources, listOf(fact("Up", 1))) }
-    },
-    "manifest" to {
+    }
+
+    @Test fun manifest() {
         fun ask(badging: String = BADGING, manifest: String = "    E: application (line=5)\n", code: Boolean = true) = PackageCheck.manifest(badging, manifest, code)
         check(ask() == PackageFacts("org.lumen.home", 110, "1.0.10") to emptyList<String>()) { ask() }
         same(ask(manifest = OVERLAY, code = false).second)
@@ -247,18 +262,5 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(ask(BADGING.replace("targetSdkVersion:'34'", "targetSdkVersion:'33'")).second, "targetSdkVersion is not 34")
         same(ask(BADGING.replace("minSdkVersion:'34'\n", "")).second, "minSdkVersion is not 34")
         same(ask(BADGING.replace("110", "")).second, "no package name with a version: package: name='org.lumen.home' versionCode='' versionName='1.0.10' compileSdkVersion='34'")
-    },
-)
-
-/** Arguments: an empty directory, then "all" or case names. */
-fun main(args: Array<String>) {
-    scratch = File(args[0]).canonicalFile
-    val asked = args.drop(1)
-    val names = if (asked == listOf("all")) cases.keys else asked.toSet()
-    require(names.isNotEmpty() && names.all(cases::containsKey)) { "unknown selection" }
-    for (name in names) {
-        println("RUN $name")
-        cases.getValue(name)()
     }
-    println("APP PACKAGES ${names.size}/${cases.size}")
 }

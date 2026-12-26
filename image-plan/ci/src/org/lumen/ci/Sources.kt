@@ -7,8 +7,8 @@ import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.attribute.BasicFileAttributes
 
-/** Directories that a build and the Python tools make for themselves. Everything else below the root of a checkout is a source. */
-private val made = setOf("build", ".gradle", ".kotlin", ".git", "__pycache__")
+/** Directories that a build makes for itself. Everything else below the root of a checkout is a source. */
+private val made = setOf("build", ".gradle", ".kotlin", ".git")
 
 /** Gradle makes "build" beside the script of a project. Anywhere else it is a name like any other, for a package too. */
 private fun isMade(dir: Path) =
@@ -33,20 +33,4 @@ internal fun sourcesOf(root: Path): Set<String> {
     })
     require(found.isNotEmpty()) { "BLOCKED: no sources" }
     return found
-}
-
-/** On a neutral tree. What is left out here would be missing in a rehearsal, and would not be searched for private words. */
-internal fun sourceCases() = scratch(tmpRoot()) { root ->
-    val sources = setOf("settings.gradle.kts", "build.gradle.kts", "gradle/wrapper/gradle-wrapper.properties", "part/build.gradle.kts",
-        // "build" is a name like any other for a package, for a folder that is no project, and for a file.
-        "part/src/main/kotlin/neutral/build/Note.kt", "part/src/main/java/neutral/build/inner/build/Note.java", "part/contracts/build/note.txt", "part/contracts/plain/build",
-        // A project of its own below src, as the graphs of some tests.
-        "part/src/test/graph/build.gradle.kts", "part/src/test/graph/gradle/wrapper/gradle-wrapper.jar")
-    val left = setOf("gradle/wrapper/gradle-wrapper.jar", ".git/HEAD", ".gradle/9.8.0/neutral.lock", ".kotlin/sessions/neutral", "tools/__pycache__/neutral.cpython-314.pyc", "build/neutral.txt", "part/.gradle/neutral.lock",
-        "part/build/classes/neutral/build/Note.class", "part/src/test/graph/build/neutral.txt",
-        // A copy of sources that a test has made is still an output.
-        "part/build/tmp/copy/build.gradle.kts", "part/build/tmp/copy/src/neutral/build/Note.kt")
-    for (file in sources + left) root.resolve(file).let { Files.createDirectories(it.parent); Files.writeString(it, "neutral\n") }
-    val seen = sourcesOf(root)
-    check(seen == sources) { "lost ${sources - seen}, not a source ${seen - sources}" }
 }

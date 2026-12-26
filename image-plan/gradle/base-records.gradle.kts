@@ -1,12 +1,8 @@
-import org.lumen.gradle.suite.SuiteKind.ADAPTER
-import org.lumen.gradle.suite.SuiteRun
-import org.lumen.gradle.suite.suites
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
-// The records of an Android base from the directory of its finished build. packagingClasses and packagingLibraries come from packaging-adapter.gradle.kts, packagingChecks too.
+// The records of an Android base from the directory of its finished build. packagingClasses and packagingLibraries come from packaging-adapter.gradle.kts.
 val baseRecordsRuntime = files(extra["packagingClasses"], extra["packagingLibraries"])
-val baseRecordsChecks = files(extra["packagingChecks"])
 
 tasks.register<JavaExec>("baseRecords") {
     group = "lumen base"
@@ -30,15 +26,3 @@ tasks.register<JavaExec>("baseRecords") {
     }
 }
 
-suites.add("baseRecordsTest", ADAPTER, "org.lumen.imageplan.baserecords.BaseRecordsTestKt")
-tasks.register<SuiteRun>("baseRecordsTest") {
-    group = "verification"
-    description = "Make the records of a synthetic build and refuse every one that is incomplete, of another run or different (-PbaseRecordsCase=id,id). No file of a real build."
-    dependsOn("compilePackagingChecks")
-    val selection = providers.gradleProperty("baseRecordsCase").orElse("all")
-    inputs.files(fileTree("layer"), fileTree("src/packagingTest/buildout")).withPathSensitivity(PathSensitivity.RELATIVE)
-    classpath = baseRecordsChecks + baseRecordsRuntime
-    mainClass.set("org.lumen.imageplan.baserecords.BaseRecordsTestKt")
-    maxHeapSize = "256m"
-    takes(listOf(projectDir, scratch.get().asFile, selection.get()))
-}

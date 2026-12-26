@@ -7,6 +7,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.Base64
 import java.util.zip.ZipFile
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.digest
@@ -16,8 +18,11 @@ import org.lumen.imageplan.digest
 private const val HOME = "android.intent.category.HOME"
 private const val WIZARD = "android.intent.category.SETUP_WIZARD"
 
-private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
-    "modules" to {
+class LayerEditsArmTest {
+    @TempDir lateinit var scratch: Path
+    private val desk by lazy { LayerRowDesk(scratch.toRealPath()) }
+
+    @Test fun modules(): Unit = desk.run {
         val plain = ByteArray(300_000) { (it * it shr 7).toByte() }
         fun packed(vararg entries: Pair<String, ByteArray>, stored: Boolean = true) = Files.readAllBytes(zip("m", *entries, stored = stored))
         val (own, other) = ImageAttributes("0600", 0, 7, "u:object_r:one:s0") to ImageAttributes("0600", 0, 7, "u:object_r:two:s0")
@@ -44,8 +49,9 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         val whole = packed("original_apex" to plain)
         refuse("m.capex: damaged original_apex") { unpack(whole.copyOf().also { it[200]++ }) }
         for (cut in listOf(whole.size / 2, 0)) refuse("m.capex: not a readable module") { unpack(whole.copyOf(cut)) }
-    },
-    "compiled" to {
+    }
+
+    @Test fun compiled(): Unit = desk.run {
         fun oat(notes: String, pages: Int = 1, version: String = "241", size: Int = notes.length) = ByteArray(4096 * pages) { 1 } +
             ByteBuffer.allocate(68).order(LITTLE_ENDIAN).put("oat\n$version\u0000".bytes()).putInt(64, size).array() + notes.bytes() + ByteArray(9) { 2 }
         fun ask(file: ByteArray, key: String, value: String = "true") { put("system/framework/boot.oat", file); run("oat-key", "framework/boot.oat", "$key=$value") }
@@ -59,8 +65,9 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         for (version in listOf("24", "24x")) refuse("boot.oat: not one header") { ask(oat(notes, version = version), "last") }
         refuse("boot.oat: not one header") { ask(ByteArray(0), "last") }
         refuse("boot.oat: no compiled classes") { LayerEditOat.note(Path.of("/nonexistent/boot.oat"), "last") }
-    },
-    "start" to {
+    }
+
+    @Test fun start(): Unit = desk.run {
         val block = "# first\nro.product.locale=en-US\npersist.sys.language=\npersist.sys.country=\npersist.sys.locale=\npersist.sys.timezone=\n\nro.density=240\n"
         val files = mapOf("build.prop" to "ro.product.locale=xx\n", "system_ext/etc/build.prop" to "persist.sys.timezone=X\n", "product/etc/build.prop" to "ro.a=1\nimport /b.prop\n$block",
             "etc/init/a.rc" to "on fs\n    setprop ro.density 320\n    setprop persist.sys.language \"\"\n# setprop persist.sys.language zh\n    setprop persist.sys.languages zh\n",
@@ -102,8 +109,9 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         check(ask(mapOf("build.prop" to "persist.sys.localevar=POSIX\n", "product/etc/build.prop" to "persist.sys.localevar=\n$chosen"), settings = chosen).isEmpty())
         refuse("no setting") { ask(settings = "# nothing\n") }
         clear(); refuse("no product/etc/build.prop") { run("first-start-asked", ".", null, "first.txt" to block.bytes()) }
-    },
-    "animation" to {
+    }
+
+    @Test fun animation(): Unit = desk.run {
         fun wav(length: Int, kind: Int = 1, channels: Int = 2, rate: Int = 48000, frame: Int = 4, bits: Int = 16, before: ByteArray = ByteArray(0), said: Int = length): ByteArray =
             ByteBuffer.allocate(44 + before.size + length).order(LITTLE_ENDIAN).put("RIFF".bytes()).putInt(36 + before.size + length).put("WAVE".bytes()).put(before).put("fmt ".bytes()).putInt(16)
                 .putShort(kind.toShort()).putShort(channels.toShort()).putInt(rate).putInt(rate * frame).putShort(frame.toShort()).putShort(bits.toShort()).put("data".bytes()).putInt(said).array()
@@ -136,9 +144,10 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         for (broken in listOf(changed(end + 10, 1), changed(end + 10, 3), changed(end + 16, whole[end + 16] + 1), changed(end - 1, 0).copyOfRange(1, whole.size))) refuse("boot animation: damaged directory") { animation(broken) }
         refuse("boot animation: part0/audio.wav is damaged") { animation(changed(1000, 7)) }
         refuse("boot animation: part0/audio.wav is not stored") { animation(changed(whole.indices.first { whole.copyOfRange(it, it + 4).contentEquals("PK\u0003\u0004".bytes()) && it > 0 }, 0)) }
-    },
+    }
+
     // What an image check asks of the properties, the names and the packages. Every question has a tree that it accepts and one that it does not.
-    "image" to {
+    @Test fun image(): Unit = desk.run {
         val rows = """
             # the check of one image
             *;prop-is;product/etc/build.prop;ro.device={codename};ro.v={v}
@@ -193,9 +202,10 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
             refuse("image check line 1: $reason") { ask(text = "$row\n") }
         for (row in listOf("system/a.apk\tone", "system/a.apk\tone\t ")) refuse("kept.tsv has a row without its reason") { ask(kept = "$row\n") }
         refuse("nothing is asked") { ask(text = "nobody\tabsent\tx\n") }
-    },
+    }
+
     // The questions of the same check that look into packages, compiled classes and other archives.
-    "image-files" to {
+    @Test fun imageFiles(): Unit = desk.run {
         fun packed(name: String, vararg entries: Pair<String, String>): Path = zip("app.apk", "AndroidManifest.xml" to ZipFile(apk(layerApp(name)).toFile()).use { it.getInputStream(it.getEntry("AndroidManifest.xml")).readAllBytes() },
             *entries.map { it.first to it.second.bytes() }.toTypedArray())
         fun compiled(note: String): ByteArray = "concurrent-copying\u0000$note\u0000".bytes().let { ByteBuffer.allocate(68 + it.size).order(LITTLE_ENDIAN).put("oat\n230\u0000".bytes()).position(64).putInt(it.size).put(it).array() }
@@ -252,8 +262,9 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         one("lib/new.so names the interface gmpf of the vendor", "lib/new.so" to "vendor.gmpf.IPower"); one("lib/tool names the interface gmpf of the vendor", "lib/tool" to "\u007fELF vendor.gmpf.IPower")
         one("etc/deep/short.txt names fifo", "etc/deep/short.txt" to "a fifo")
         refuse("line 1: apps.json has no NEW_APP") { ask(text = "*\thal-app\tNEW_APP\tapps.json\n") }
-    },
-    "add-on" to {
+    }
+
+    @Test fun addOn(): Unit = desk.run {
         val directories = listOf("system", "system/bin", "system/product", "system/product/app", "system/system_ext", "system/system_ext/priv-app", "system/system_ext/etc",
             "system/system_ext/etc/permissions", "system/app", "system/etc", "system/etc/permissions", "system/etc/sysconfig")
         val file = Payload.Regular(1, "0".repeat(64))
@@ -282,8 +293,9 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         run("add-on", ".", null, "allow.txt" to list.bytes())
         apps["product/app/Two/Two.apk"] = Path.of("/nonexistent/Two.apk")
         refuse("line 5: product/app/Two/Two.apk is already in the image") { run("add-on", ".", null, "allow.txt" to list.bytes()) }
-    },
-    "roles" to {
+    }
+
+    @Test fun roles(): Unit = desk.run {
         val setup = "priv-app/Setup/Setup.apk"
         val launcher = "priv-app/Home/Home.apk"
         val rows = listOf("$setup:a.setup:setup", "$launcher:a.home:home")
@@ -338,11 +350,5 @@ private val cases = linkedMapOf<String, LayerRowDesk.() -> Unit>(
         ask(); put("system/product/priv-app/O/O.apk", Files.readAllBytes(apk(layerApp("o", layerActivity(layerFilter(3, HOME)))))); put("system/app/P/P.apk", "no package")
         check(problems { run("roles", ".", rows.joinToString(" ")) } == listOf("product/priv-app/O/O.apk: asks for the home key with 3, the launcher with 3"))
         for (row in listOf("app/A/A.apk:a", "app/A/A.apk:a:other", "app/A/A.apk:a:b:home")) refuse("roles: $row") { run("roles", ".", row) }
-    },
-)
-
-/** Arguments: private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 2)
-    layerRows("LAYEREDITS ARM", cases, Path.of(args[0]), args[1], ::LayerRowDesk)
+    }
 }

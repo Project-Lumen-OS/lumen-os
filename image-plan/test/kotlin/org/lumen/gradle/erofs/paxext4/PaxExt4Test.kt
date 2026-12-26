@@ -1,19 +1,27 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.erofs.paxext4
 
-import org.lumen.gradle.erofs.ToolPin
-import org.lumen.gradle.erofs.localimage.imageHost
-import org.lumen.imageplan.packchain.PackChainTables
 import java.nio.file.Files
 import java.nio.file.Path
 import java.time.Duration
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.gradle.erofs.ToolPin
+import org.lumen.gradle.erofs.requirePrograms
+import org.lumen.imageplan.Here
+import org.lumen.imageplan.packchain.PackChainTables
 
 // The writer of ext4 images. Neutral trees only, no firmware and no approval. The pinned programs run wherever they can show a
 // fault. A stand-in replaces one of them only for a fault that it never has by itself.
 
-private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
+class PaxExt4Test {
+    @BeforeEach fun thePinnedPrograms() = requirePrograms("ext4")
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { Ext4Lab(scratch.toRealPath()) }
+
     // Every kind of node and every attribute comes back, and the same archive gives the same bytes at any time.
-    "sound" to {
+    @Test fun sound(): Unit = lab.run {
         val tree = neutralTree()
         val one = write(tree)
         check(one.nodes == tree.size && one.files == tree.count { it.bytes != null } && one.capabilities == 2)
@@ -28,43 +36,49 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         // Each value of the order reaches the image.
         val others = listOf(order.copy(epochSeconds = EPOCH + 1), order.copy(uuid = SEED, hashSeed = UUID), order.copy(reserve = 2L shl 20)).map { write(tree, it).sha256 }
         check((others + one.sha256).toSet().size == 4) { "a value of the order is lost" }
-    },
-    "small" to {
+    }
+
+    @Test fun small(): Unit = lab.run {
         val root = listOf(Neutral("", "0755", label = ROOTFS), Neutral(LOST, "0700", label = ROOTFS))
         check(write(root).run { nodes == 2 && files == 0 && capabilities == 0 })
         check(write(root, order.copy(reserve = 0)).nodes == 2)
         // Without a reserve there is still room for the tables of the second pass.
         check(write(neutralTree(), order.copy(reserve = 0)).nodes == neutralTree().size)
-    },
+    }
+
     // Larger than one group of blocks, with the copies of the superblock between the files.
-    "groups" to {
+    @Test fun groups(): Unit = lab.run {
         val big = (1..3).map { n -> Neutral("big-$n", "0644", bytes = ByteArray(60_000_000) { ((it ushr 12) * n + it).toByte() }) }
         val written = write((neutralTree() + big).sortedBy { it.path }, order.copy(reserve = Ext4Order.SYSTEM_RESERVE))
         check("blocks=" + Files.size(written.image) / 4096 in written.report && Files.size(written.image) / 4096 > 32768)
-    },
+    }
+
     // Sizes around the end of a group: the last one is left out while it is too small, and every node is there all the same.
-    "last-group" to {
+    @Test fun lastGroup(): Unit = lab.run {
         val tree = neutralTree()
         fun filled(blocks: Int) = write((tree + Neutral("filler", "0644", bytes = ByteArray(blocks * 4096) { ((it ushr 12) + it).toByte() })).sortedBy { it.path }, order.copy(reserve = Ext4Order.SYSTEM_RESERVE)).report.lines()
             .associate { it.substringBefore('=') to it.substringAfter('=') }.let { it.getValue("arguments").substringAfterLast(' ').toLong() to it.getValue("blocks").toLong() }
         val (some, _) = filled(1000)
         val left = (listOf(1L, 40L, 300L).map { over -> filled((1000 + 32768 - some + over).toInt()) }).onEach { println("  ordered ${it.first}, made ${it.second}") }
         check(left.first().run { first > 32768 && second == 32768L } && left.last().run { first > 32768 && second == first }) { "$left" }
-    },
+    }
+
     // 64 MiB are the free room of the Android build. The reserve of a model can be another one.
-    "reserve" to {
+    @Test fun reserve(): Unit = lab.run {
         check(Ext4Order.SYSTEM_RESERVE == 67108864L && Ext4Order.SYSTEM_RESERVE == 67108864L)
         check(listOf(0L, 4096L, 67108864L, 1L shl 30).map(Ext4Order::leastFree) == listOf(0L, 0L, 15620L, 258922L))
-    },
+    }
+
     // The numbers of a run of the Android build by hand: 2900 of 19556 blocks and 19 of 32 inodes used, then 19284 and 20 ordered.
-    "size" to {
+    @Test fun size(): Unit = lab.run {
         check(Ext4Size.fitted(Ext4Used(19556, 19556 - 2900, 32, 13), Ext4Order.SYSTEM_RESERVE) == Ext4Size(19284, 20))
         check(Ext4Size.fitted(Ext4Used(300_000, 100_000, 7000, 1000), 0) == Ext4Size(200_601, 6012))
         val estimate = Ext4Size.estimate(neutralTree().map { it.item.copy(size = it.bytes?.size?.toLong() ?: 0) }, 0)
         check(estimate.inodes > neutralTree().size + 11 && estimate.blocks > neutralTree().size)
-    },
+    }
+
     // The reference values are from uuid5 of Python, and the Android build wrote its base with the same rule.
-    "names" to {
+    @Test fun names(): Unit = lab.run {
         check(Ext4Order.ofFingerprint("neutral/neutral/neutral:1/A/1:user/none") == ("45d66fc1-6527-5d60-9943-e35781df6110" to "1a2cc392-a2a2-5f63-afdf-06a2c967f81a")) { "${Ext4Order.ofFingerprint("neutral/neutral/neutral:1/A/1:user/none")}" }
         // The property file of the old Play 6 recipe has no fingerprint. An empty one is still a mistake.
         check(Ext4Order.ofFingerprint(null) == ("d392d8bb-6c67-58f7-b0b2-091ad46c5bc2" to "baea5dae-7c08-5576-9e9b-a8d3c3d94800"))
@@ -77,9 +91,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         refused("One UUID for the image and for its hashes") { order.copy(hashSeed = UUID) }
         refused("Invalid reserve of 1 bytes") { order.copy(reserve = 1) }
         refused("Invalid reserve of -4096 bytes") { order.copy(reserve = -4096) }
-    },
+    }
+
     // The reader has to notice every single attribute, whoever lost it.
-    "attributes" to {
+    @Test fun attributes(): Unit = lab.run {
         val tree = neutralTree()
         val image = write(tree).image
         val items = tree.map { node -> node.item.copy(size = node.bytes?.size?.toLong() ?: 0) }
@@ -114,9 +129,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         refused("The separate reader found filesystem [ext4, $UUID, $bytes], not [ext4, ${UUID.replace('0', '1')}, $bytes]") { seen(image, emptyList()).requireOrder(order.copy(uuid = UUID.replace('0', '1')), bytes) }
         refused("The separate reader found filesystem [ext4, $UUID, $bytes], not [ext4, $UUID, ${bytes + 4096}]") { seen(image, emptyList()).requireOrder(order, bytes + 4096) }
         refusedAs({ it.startsWith("The separate reader found") && it.endsWith("are the reserve") }, "reserve") { seen(image, emptyList()).requireOrder(order.copy(reserve = 8L shl 20), bytes) }
-    },
+    }
+
     // The table of the reader is accepted whole or not at all.
-    "table" to {
+    @Test fun table(): Unit = lab.run {
         val good = "ext4-seen\t1\nhash-seed\ta\nvolume\t/\nmounted\t/\nepoch\t1\nforeign-times\t0\nfeatures\ta\tb\tc\ninodes\t1\t1\t256\nblocks\t1\t1\t0\next4-census\t1\norigin\tREAD\n" +
             "image\t${"0".repeat(64)}\t4096\nfilesystem\text4\tu\t4096\nnode\t.\tdirectory\t0755\t0\t0\tl\tnone\t2\t-\t-\t-\nend\t1\n"
         Ext4Read.of(good)
@@ -126,8 +142,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             check(bad != good)
             refused("The table of the separate reader has no valid $what") { Ext4Read.of(bad) }
         }
-    },
-    "archive" to {
+    }
+
+    @Test fun archive(): Unit = lab.run {
         val tree = neutralTree()
         val sound = neutralArchive(tree)
         refused("Not the archive that was handed over") {
@@ -143,8 +160,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         // Java and the host keep such a target in another form.
         val slash = (tree + Neutral("etc/slash", "0777", target = "/a//b")).sortedBy { it.path }
         refused("Link target cannot be staged unchanged: etc/slash") { write(slash) }
-    },
-    "documents" to {
+    }
+
+    @Test fun documents(): Unit = lab.run {
         fun items(change: (String) -> String = { it }, declare: (String) -> String = { it }): List<Ext4Item> {
             val directory = fresh()
             val inventory = Files.writeString(directory.resolve("inventory.tsv"), change("paxstream-inventory\t3\ncapability\tbin/run\t0xc0\nnode\t.\tdirectory\t0x0\t-\nnode\tbin\tdirectory\t0x0\t-\n" +
@@ -162,9 +180,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         refused("The root is not the first node") { items({ it.replace("node\t.\tdirectory\t0x0\t-\n", "") }, { it.replace("entry\t.\t0755\t0\t0\t$ROOTFS\n", "") }) }
         refused("Kind outside the proven case") { items({ it.replace("symlink", "socket") }) }
         for (name in listOf("bin/s\"h", "bin/s'h", "bin/<8>", "bin/s h")) refused("Name outside the proven case: $name") { items({ it.replace("bin/sh", name) }, { it.replace("bin/sh", name) }) }
-    },
+    }
+
     // Programs that do not do what they were told.
-    "programs" to {
+    @Test fun programs(): Unit = lab.run {
         val tree = neutralTree()
         fun with(mke2fs: ToolPin = MKE2FS, debugfs: ToolPin = DEBUGFS, e2fsck: ToolPin = E2FSCK, limit: Duration = Duration.ofSeconds(60)) = Ext4Programs(mke2fs, debugfs, e2fsck, limit)
         fun fails(reason: String, programs: Ext4Programs) = refused(reason) { write(tree, programs = programs) }
@@ -196,28 +215,15 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         // A stand-in that does its work says in the report that it was there.
         val honest = write(tree, programs = with(e2fsck = standIn(E2FSCK, "exec \$REAL \"\$@\"")))
         check(honest.report.lines().count { it.startsWith("standIn.e2fsckSha256=") } == 1 && honest.sha256 == write(tree).sha256)
-    },
-    "task" to { Ext4TaskChecks(this, PackChainTables(registry)).all() },
-    // The only model with ext4, on neutral files.
-    "chain" to { Ext4ChainChecks(this, PackChainTables(registry)).containers() },
-    // Another program of the Android build that a model with ext4 needs. It has nothing to do with the image itself.
-    "compiler" to { CompilerChecks(this).all() },
-    "answers" to { Ext4ChainChecks(this, PackChainTables(registry)).answers() },
-)
-
-internal lateinit var registry: Path
-
-/** Arguments: registry.toml, an empty scratch directory, all or a list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3) { "registry, scratch directory and selection required" }
-    imageHost("ext4").run { lacks + others }.let { require(it.isEmpty()) { "BLOCKED: this suite starts programs of the host. ${it.joinToString(". ")}" } }
-    registry = Path.of(args[0])
-    val names = if (args[2] == "all") cases.keys else args[2].split(',').toSet()
-    require(names.isNotEmpty() && names.all(cases::containsKey)) { "unknown selection" }
-    val lab = Ext4Lab(Path.of(args[1]).toRealPath())
-    for (name in names) {
-        println("RUN $name")
-        cases.getValue(name)(lab)
     }
-    println("PAXEXT4 ${names.size}/${cases.size} refusals=${lab.refusals} neutral trees, no firmware")
+
+    @Test fun task(): Unit = lab.run { Ext4TaskChecks(this, PackChainTables(Here.teachingTables)).all() }
+
+    // The only model with ext4, on neutral files.
+    @Test fun chain(): Unit = lab.run { Ext4ChainChecks(this, PackChainTables(Here.teachingTables)).containers() }
+
+    // Another program of the Android build that a model with ext4 needs. It has nothing to do with the image itself.
+    @Test fun compiler(): Unit = lab.run { CompilerChecks(this).all() }
+
+    @Test fun answers(): Unit = lab.run { Ext4ChainChecks(this, PackChainTables(Here.teachingTables)).answers() }
 }

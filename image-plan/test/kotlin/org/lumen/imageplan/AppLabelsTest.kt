@@ -1,12 +1,12 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan
 
-import java.nio.file.Path
-import org.lumen.imageplan.applabelbind.labelBindCases
+import org.junit.jupiter.api.DynamicTest.dynamicTest
+import org.junit.jupiter.api.TestFactory
 import org.lumen.imageplan.bind.BindLab
+import org.lumen.imageplan.bind.OnBindLab
 import org.lumen.imageplan.bind.SYSTEM_FILE
 import org.lumen.imageplan.bind.model
-import org.lumen.imageplan.bind.together
 
 private const val HOME_POLICY = "etc/sysconfig/z9x.xml"
 private const val NO_ROW = "application row without owner or open label"
@@ -94,10 +94,8 @@ private fun BindLab.refusals(): Map<String, () -> Unit> = buildMap {
     }
 }
 
-/** Declare the label of every app of a model or refuse the model, and then hold an audited tree against what was declared. */
-fun main(args: Array<String>) {
-    require(args.size == 3) { "expected registry, scratch parent and selection" }
-    val lab = BindLab(Path.of(args[0]), Path.of(args[1]))
-    val cases = together(lab.declarations(), lab.refusals(), lab.labelBindCases())
-    lab.run(cases, args[2])
+/** The label of every app of a model is declared, or the model is refused. AppLabelBindTest holds an audited tree against it. */
+internal class AppLabelsTest : OnBindLab() {
+    @TestFactory fun everyModelHasItsLabels() = lab.declarations().map { (name, asks) -> dynamicTest(name, asks) }
+    @TestFactory fun whatIsRefused() = lab.refusals().map { (name, asks) -> dynamicTest(name, asks) }
 }

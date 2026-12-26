@@ -8,38 +8,16 @@ import java.nio.file.attribute.PosixFilePermissions
 import org.lumen.models.Beta
 import org.lumen.models.Boundary
 
-// Every case by name, apart from the code that runs it: one that is no longer reached is still declared here.
-private val modelCases = listOf("held-model", "unlisted-model", "absent-model")
-private val targetCases = listOf(
-    "native-identity", "foreign-library", "foreign-native", "empty-native", "unknown-native", "foreign-input", "no-digest",
-    "missing-app", "repeated-app", "app-order", "no-apps", "other-digest", "short-output", "long-output",
-    "occupied-output", "outside-output", "linked-root", "output-behind-link", "directory-mode", "linked-directory",
-    "extra-entry", "missing-file", "directory-as-file", "linked-file", "hard-linked-file", "file-mode", "file-time",
-    "file-length", "file-digest", "restored",
-)
-
-/** What treeTests has to complete, in its order: the models, the bindings of each of them, then the damage for each target. */
-internal fun treeCases(planner: Planner): List<String> = modelCases +
-    planner.registry.planned().map { "bindings/${it.id}" } +
-    Target.entries.flatMap { abi -> targetCases.map { "${abi.system}/$it" } }
-
-/** The cases that this run has completed. No real model is on hold today, so [teaching] has the one that is refused. */
-internal fun treeTests(planner: Planner, teaching: Planner, scratch: Path): List<String> {
-    val passed = mutableListOf<String>()
-    var denied = 0
-    fun deny(case: String, reason: String, test: () -> Unit) {
-        rejects(reason, test)
-        println("TREE REJECT $reason")
-        denied++
-        passed += case
-    }
+/** No real model is on hold today, so [teaching] has the one that is refused. */
+internal fun treeTests(planner: Planner, teaching: Planner, scratch: Path) {
+    fun deny(reason: String, test: () -> Unit) = rejects(reason, test)
     fun resolve(model: String) = AppLayout.resolve(planner, model)
     val profiles = planner.registry.profiles
     val shared = profiles.getValue("g0153").capabilities.component
     val held = teaching.registry.model("held000")
-    deny("held-model", "held profile") { AppLayout.resolve(teaching, held.id) }
-    deny("unlisted-model", "unknown model") { resolve("g0092") }
-    deny("absent-model", "unknown model") { resolve("absent") }
+    deny("held profile") { AppLayout.resolve(teaching, held.id) }
+    deny("unknown model") { resolve("g0092") }
+    deny("unknown model") { resolve("absent") }
     val models = planner.registry.planned()
     val ids = mutableSetOf<String>()
     var combinations = 0
@@ -62,10 +40,8 @@ internal fun treeTests(planner: Planner, teaching: Planner, scratch: Path): List
             check(planner.plan(p.id, state).store == state)
             combinations++
         }
-        passed += "bindings/${p.id}"
     }
     check(ids.size == models.size && affected in 1 until models.size && combinations == 30 * models.size)
-    println("TREE BINDINGS identities=${ids.size} shared=$affected store=$combinations")
 
     for (abi in Target.entries) {
         val label = abi.system
@@ -80,36 +56,34 @@ internal fun treeTests(planner: Planner, teaching: Planner, scratch: Path): List
         check(mixed.identity != bound(first.copy(native = setOf(abi.primary))).identity)
         check(managed.identity != bound(first.copy(sha256 = digest("changed"))).identity)
         abi.requireLibrary(abi.primary)
-        passed += "$label/native-identity"
-        deny("$label/foreign-library", "incompatible system library") { abi.requireLibrary(opposite) }
-        deny("$label/foreign-native", "incompatible native app") { bound(first.copy(native = setOf(opposite))) }
-        deny("$label/empty-native", "incompatible native app") { bound(first.copy(native = emptySet())) }
-        deny("$label/unknown-native", "unknown native ABI") { bound(first.copy(native = setOf(abi.primary, "other"))) }
-        deny("$label/foreign-input", "foreign app input") { bound(first.copy(layoutId = digest("foreign"))) }
-        deny("$label/no-digest", "missing content commitment") { bound(first.copy(sha256 = "")) }
-        for ((case, wrong) in listOf("missing-app" to inputs.drop(1), "repeated-app" to inputs + first,
-            "app-order" to inputs.reversed(), "no-apps" to emptyList<Content>())) {
-            deny("$label/$case", "incomplete or unordered app inputs") { AppTree(layout, wrong, CONTROL_TIME) }
+        deny("incompatible system library") { abi.requireLibrary(opposite) }
+        deny("incompatible native app") { bound(first.copy(native = setOf(opposite))) }
+        deny("incompatible native app") { bound(first.copy(native = emptySet())) }
+        deny("unknown native ABI") { bound(first.copy(native = setOf(abi.primary, "other"))) }
+        deny("foreign app input") { bound(first.copy(layoutId = digest("foreign"))) }
+        deny("missing content commitment") { bound(first.copy(sha256 = "")) }
+        for (wrong in listOf(inputs.drop(1), inputs + first, inputs.reversed(), emptyList())) {
+            deny("incomplete or unordered app inputs") { AppTree(layout, wrong, CONTROL_TIME) }
         }
-        deny("$label/other-digest", "producer digest mismatch") { bound(first.copy(sha256 = digest("other"))).prepare(scratch.resolve("bad-$label")) }
-        deny("$label/short-output", "short producer output") { bound(first.copy(size = first.size + 1)).prepare(scratch.resolve("short-$label")) }
-        deny("$label/long-output", "long producer output") { bound(first.copy(size = first.size - 1)).prepare(scratch.resolve("long-$label")) }
+        deny("producer digest mismatch") { bound(first.copy(sha256 = digest("other"))).prepare(scratch.resolve("bad-$label")) }
+        deny("short producer output") { bound(first.copy(size = first.size + 1)).prepare(scratch.resolve("short-$label")) }
+        deny("long producer output") { bound(first.copy(size = first.size - 1)).prepare(scratch.resolve("long-$label")) }
         val dir = scratch.resolve(label)
         managed.prepare(dir)
-        deny("$label/occupied-output", "unsafe or occupied output") { managed.prepare(dir) }
-        deny("$label/outside-output", "unsafe or occupied output") { managed.prepare(dir.resolve("../outside")) }
+        deny("unsafe or occupied output") { managed.prepare(dir) }
+        deny("unsafe or occupied output") { managed.prepare(dir.resolve("../outside")) }
         val alias = Files.createSymbolicLink(scratch.resolve("alias-$label"), dir.fileName)
-        deny("$label/linked-root", "unsafe tree root") { managed.verify(alias) }
-        deny("$label/output-behind-link", "unsafe or occupied output") { managed.prepare(alias.resolve("outside")) }
+        deny("unsafe tree root") { managed.verify(alias) }
+        deny("unsafe or occupied output") { managed.prepare(alias.resolve("outside")) }
         val dirStamp = Files.getLastModifiedTime(dir)
         val dirMode = Files.getPosixFilePermissions(dir)
         Files.setPosixFilePermissions(dir, PosixFilePermissions.fromString("rwx------"))
-        deny("$label/directory-mode", "tree metadata mismatch") { managed.verify(dir) }
+        deny("tree metadata mismatch") { managed.verify(dir) }
         Files.setPosixFilePermissions(dir, dirMode)
         val nested = dir.resolve(layout.entries.first().path.substringBefore('/'))
         val original = Files.move(nested, scratch.resolve("moved-$label"))
         Files.createSymbolicLink(nested, original)
-        deny("$label/linked-directory", "invalid tree directory") { managed.verify(dir) }
+        deny("invalid tree directory") { managed.verify(dir) }
         Files.delete(nested)
         Files.move(original, nested)
         Files.setLastModifiedTime(dir, dirStamp)
@@ -119,40 +93,36 @@ internal fun treeTests(planner: Planner, teaching: Planner, scratch: Path): List
         val mode = Files.getPosixFilePermissions(file)
         val parentStamp = Files.getLastModifiedTime(file.parent)
         val extra = Files.createDirectory(file.resolveSibling("extra"))
-        deny("$label/extra-entry", "unexpected tree entry") { managed.verify(dir) }
+        deny("unexpected tree entry") { managed.verify(dir) }
         Files.delete(extra)
         Files.delete(file)
-        deny("$label/missing-file", "incomplete tree") { managed.verify(dir) }
+        deny("incomplete tree") { managed.verify(dir) }
         Files.createDirectory(file)
-        deny("$label/directory-as-file", "invalid tree file") { managed.verify(dir) }
+        deny("invalid tree file") { managed.verify(dir) }
         Files.delete(file)
         val copy = Files.write(scratch.resolve("sibling-$label"), bytes)
         Files.createSymbolicLink(file, copy)
-        deny("$label/linked-file", "invalid tree file") { managed.verify(dir) }
+        deny("invalid tree file") { managed.verify(dir) }
         Files.delete(file)
         Files.createLink(file, copy)
-        deny("$label/hard-linked-file", "invalid tree file") { managed.verify(dir) }
+        deny("invalid tree file") { managed.verify(dir) }
         Files.delete(file)
         Files.write(file, bytes)
         Files.setLastModifiedTime(file.parent, parentStamp)
         Files.setLastModifiedTime(file, stamp)
         Files.setPosixFilePermissions(file, PosixFilePermissions.fromString("rw-------"))
-        deny("$label/file-mode", "tree metadata mismatch") { managed.verify(dir) }
+        deny("tree metadata mismatch") { managed.verify(dir) }
         Files.setPosixFilePermissions(file, mode)
         Files.setLastModifiedTime(file, FileTime.fromMillis(stamp.toMillis() + 2000))
-        deny("$label/file-time", "tree metadata mismatch") { managed.verify(dir) }
+        deny("tree metadata mismatch") { managed.verify(dir) }
         Files.write(file, bytes.copyOf(1))
         Files.setLastModifiedTime(file, stamp)
-        deny("$label/file-length", "tree length mismatch") { managed.verify(dir) }
+        deny("tree length mismatch") { managed.verify(dir) }
         Files.write(file, bytes.reversedArray())
         Files.setLastModifiedTime(file, stamp)
-        deny("$label/file-digest", "tree digest mismatch") { managed.verify(dir) }
+        deny("tree digest mismatch") { managed.verify(dir) }
         Files.write(file, bytes)
         Files.setLastModifiedTime(file, stamp)
         managed.verify(dir)
-        passed += "$label/restored"
     }
-    check(denied > 0)
-    println("TREE TESTS rejected=$denied restored=${Target.entries.size}")
-    return passed
 }

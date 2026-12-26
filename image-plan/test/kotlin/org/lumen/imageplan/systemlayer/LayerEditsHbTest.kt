@@ -9,6 +9,9 @@ import java.util.Base64
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.ext4reader.Ext4Lab
@@ -80,8 +83,11 @@ private class HbDesk(fixtures: Path, scratch: Path) : LayerRowDesk(scratch) {
     }
 }
 
-private val cases = linkedMapOf<String, HbDesk.() -> Unit>(
-    "block" to {
+class LayerEditsHbTest {
+    @TempDir lateinit var scratch: Path
+    private val desk by lazy { HbDesk(Here.ext4, scratch.toRealPath()) }
+
+    @Test fun block(): Unit = desk.run {
         val whole = """# recipe
 nobody|usb;line
 *;line;# release {v}
@@ -114,8 +120,9 @@ usb;line;never
         val row = "ota\tline\tt={tag} {vcode} {stats_apps}\n*\trows\t{PROPF}\nusb\trows\t{LPROPF}\n"
         check(text("props-block", PRODUCT, "tag=t-1 vname=1", "props.tsv" to row.bytes(), "one.txt" to "b=2\n".bytes(), "two.txt" to "c=3\n".bytes(), "vendor.txt" to "d=4\n".bytes(), "update.txt" to "e=5\n".bytes(),
             model = neutralModel(setOf("ota"), mapOf("PROPF" to "devices/x/one.txt", "LPROPF" to "devices/x/two.txt"))) == "a=1\nt=t-1 1020399 a.b,c.d\nb=2\n")
-    },
-    "update" to {
+    }
+
+    @Test fun update(): Unit = desk.run {
         val rows = UPDATE.lines().drop(2).dropLast(1)
         check(LayerEditUpdate.channel(UPDATE.bytes(), "hb-nogms") == rows)
         check(LayerEditUpdate.channel(UPDATE.bytes(), "hb-test") == rows.dropLast(1) + "${URL}test.json")
@@ -127,8 +134,9 @@ usb;line;never
         for ((from, to) in listOf("armfw," to "armfw,mboot,", "gate=1" to "gate=0", "device=hb" to "device=hb2", "last_copy=xgimiconfig\n" to "", "z9x-hb" to "z9x", "nogms" to "test", "# note" to "a=b"))
             refuse("other keys, order or values") { ask(UPDATE.replaceFirst(from, to)) }
         refuse("other keys, order or values") { ask((rows.drop(1) + rows.first()).joinToString("\n")) }
-    },
-    "certificates" to {
+    }
+
+    @Test fun certificates(): Unit = desk.run {
         val (a, b, old) = listOf(1, 2, 3).map { layerCertificate(it) }
         val first = "ota.x509.pem"
         val next = "ota_next.x509.pem"
@@ -150,8 +158,9 @@ usb;line;never
         refuse("no certificate") { ask(layerArchive(first to a, next to "-----BEGIN CERTIFICATE-----\nAAAA\n-----END CERTIFICATE-----\n")) }
         refuse("other entries") { ask("nothing".bytes()) }
         refuse("too long") { ask(layerArchive(first to "n".repeat((1 shl 16) + 1), next to b)) }
-    },
-    "contexts" to {
+    }
+
+    @Test fun contexts(): Unit = desk.run {
         fun label(type: String) = "u:object_r:$type:s0"
         val first = "# rules\n/(.*)? ${label("any")}\n\n/system(/.*)?\t${label("sys")}\n/system/bin/a\\.b  --  ${label("exact")}\n/system/lib(64)?(/.*)? ${label("lib")}\n/x -d ${label("x_dir")}\n/x -l <<none>>\n"
         val second = "/system/lib/deep(/.*)? -l ${label("deep_link")}\n/system/bin/.* ${label("late")}\n"
@@ -177,8 +186,9 @@ usb;line;never
         run("contexts", ".", "etc/one etc/two")
         put("system/etc/more", "")
         refuse("1 nodes with another label") { run("contexts", ".", "etc/one etc/two") }
-    },
-    "add-on" to {
+    }
+
+    @Test fun addOn(): Unit = desk.run {
         val sha = "0".repeat(64)
         val zip = "zip=$sha MindTheGapps-14.0.0-arm-ATV-neutral.zip size=1 part=2 gmsversion=1.x url=https://github.com/MindTheGapps/a/b.zip\n"
         val sound = "# note\n$zip$sha 3 product/a/b.apk\n$sha 4 system/app/c.apk\n\n$zip$sha 5 system_ext/priv-app/d\n"
@@ -189,21 +199,24 @@ usb;line;never
         for ((from, to) in listOf("-arm-" to "-arm64-", "ATV" to "TV", "size=1" to "size=x", "https" to "http", "MindTheGapps/a" to "Other/a"))
             refuse("no archive for this system") { ask(zip.replaceFirst(from, to).also { check(it != zip) } + "$sha 3 product/a\n") }
         for (text in listOf(zip, "# nothing\n")) refuse("no archive with files") { ask(text) }
-    },
-    "module" to {
+    }
+
+    @Test fun module(): Unit = desk.run {
         val library = ByteArray(BLOCK) { 7 }
         put("system/apex/any.apex", module(library))
         run("module-file", "apex/any.apex", "$LIBRARY ${digest(library)}")
         refuse("$LIBRARY is another build") { run("module-file", "apex/any.apex", "$LIBRARY ${digest(ByteArray(1))}") }
         refuse("no lib/other.so in it") { run("module-file", "apex/any.apex", "lib/other.so ${digest(library)}") }
-    },
-    "input" to {
+    }
+
+    @Test fun input(): Unit = desk.run {
         fun word(text: String, fact: String = "12ab") = run("input-word", ".", "$fact ^([0-9a-f]{4})", "a.sha256" to text.bytes())
         word("12ab  a\n")
         for ((text, found) in listOf("12ac  a\n" to "12ac", " 12ab  a\n" to "null", "# note\n12ab  a\n" to "null")) refuse("a.sha256 says $found, and the model 12ab") { word(text) }
         refuse("a.sha256 says 12ab, and the model 12ac") { word("12ab  a\n", "12ac") }
-    },
-    "roles" to {
+    }
+
+    @Test fun roles(): Unit = desk.run {
         val rows = "priv-app/Home/Home.apk:a.home:home priv-app/Plain/Plain.apk:a.plain:plain app/Other/Other.apk:a.other:plain"
         fun ask(rows: String) = run("roles", ".", rows)
         apps["priv-app/Home/Home.apk"] = apk(layerApp("a.home", layerActivity(layerFilter(3, HOME))))
@@ -215,11 +228,5 @@ usb;line;never
         apps["app/Other/Other.apk"] = apk(layerApp("a.other"))
         ask(rows)
         refuse("roles: app/Other/Other.apk:a.other:plain?") { ask("$rows?") }
-    },
-)
-
-/** Arguments: the directory of the neutral file systems, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3)
-    layerRows("LAYEREDITS HB", cases, Path.of(args[1]), args[2]) { HbDesk(Path.of(args[0]).toRealPath(), it) }
+    }
 }

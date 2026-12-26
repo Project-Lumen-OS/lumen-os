@@ -54,7 +54,7 @@ Nobody writes `registry.toml`, `revisions.tsv`, `ci/live-starts.tsv`, `layer/mod
 `./gradlew :image-plan:modelTables -PmodelTablesWrite=true` makes the tables of them (`ModelTables.kt`, and the reader of the files in `tools/models`). Without the property the task compares them, as `guards` and `check` do.
 
 `matrixCheck` asks everything about them that needs no base: some seconds, a part of `check`. It names each wrong row with its line and the models that take it. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.md) says what a
-new model needs, and [the last chapter](#what-a-message-means) what the messages mean. The suites about packaging run on [tables of their own](src/test/fixtures/registry/README.md), so a model that is not finished turns only the checks of the models red.
+new model needs, and [the last chapter](#what-a-message-means) what the messages mean. The tests about packaging run on [tables of their own](test/fixtures/registry/README.md), so a model that is not finished turns only the checks of the models red.
 
 ## How a review works
 
@@ -215,9 +215,9 @@ second time with the tools of that build, because Android keeps no list of owner
 | `FILE signing.tsv line N: devices/NEW/certs/platform.x509.pem` in `matrixCheck` | the public certificate of the model is not there, or its recipe has no key of its own. `new-keys` of [tools/sign](../tools/sign/README.md#the-keys-of-a-new-model) makes the key once, on the computer that has the others. A new recipe needs its rows in `layer/signing.tsv` |
 | `UNUSED ... which no model needs` in `matrixCheck` | the code has an editor, a word or an operation that no table uses any more. Take it out of the code too |
 | `DUPLICATE models.tsv NEW word.NAME is that of g0125 too` | two models have the same name, certificate, update channel, property file or image name |
-| `not as in the public image` in `planCases`, `are not the flags of its public image` in `matrixCheck` | `flags` in `[image]` or the switches of the apps are those of no model with the same recipe |
+| `not as in the public image` in `PlanTest`, `are not the flags of its public image` in `matrixCheck` | `flags` in `[image]` or the switches of the apps are those of no model with the same recipe |
 | `REVIEWED plans/NEW.tsv ...` | the tables give another plan than the reviewed one, or nobody has reviewed one. The message has the first line that differs as both have it. Run `layerReport`, look at the difference and copy the file |
-| `POLICY ...` in `matrixStage`, or a list that `imagePolicyTest` misses | the tree has something that no image may have, and the line says what and where, see [policy/](policy/README.md). A list of the files that the image takes from its projector has a row in `policy/device_files.tsv`. `modelTables` writes it if the list is the word `ALLOWF` of the model, and the list of a recipe is written there by hand |
+| `POLICY ...` in `matrixStage`, or a list that `ImagePolicyTest` misses | the tree has something that no image may have, and the line says what and where, see [policy/](policy/README.md). A list of the files that the image takes from its projector has a row in `policy/device_files.tsv`. `modelTables` writes it if the list is the word `ALLOWF` of the model, and the list of a recipe is written there by hand |
 | `questions.tsv line N: the recipe ... has to ask ...`, `asks ..., and questions.tsv does not know it ...` | a recipe has lost a question or has a new one, see [layer/FORMAT.md](layer/FORMAT.md#questionstsv) |
 | `LAYER_RULE` | the directory of a package has another mode, owner or label in the base than every package has it |
 | `ROW` in `matrixCheck` | the row in this line of `revisions.tsv` or `app-operations.tsv` cannot be read, is there twice or does not fit the others. Only the models that take it are left out. A build says the same as `revisions.tsv line N: ...` |
@@ -227,10 +227,6 @@ second time with the tools of that build, because Android keeps no list of owner
 | `EVIDENCE_DOCUMENT` | the records of a base were changed, and its `origin.tsv` names another digest. The message has the right one |
 | `REVIEW` | an image with the version of a release differs from `reviews.tsv`, or has no row there. Run `reviewDraft` to see what stands behind it |
 | `RELEASE` | the version of a release is asked for and something that it needs is not there, see [above](#what-a-release-asks-more) |
-| `... looks like a suite and is not in the book` | a new suite has no place there, see [TESTING.md](../docs/TESTING.md#adding-a-suite-of-image-plan) |
 
-`check` needs no input from outside and starts no program that packs an image. A pull request is asked the same, and beside it `verifyTreeControls`, which has a digest of its own for a new model:
-ask `ciFast` before you send one. Before a merge ask `checkAll`, which names what it could not run, see [TESTING.md](../docs/TESTING.md#the-checks-of-image-plan).
-As long as the model is not finished, only the suites about the models are red: `planRegistry`, `planCases`, `matrixCheck` and the few others that read the real tables. The suites about packaging run on
-[teaching tables](src/test/fixtures/registry/README.md) and need no row for it. One of them that is red has found something else.
-`imageRunTest`, a part of `check`, runs the whole image workflow with neutral files. It reads the real tables too.
+`:image-plan:check` needs no input from outside and packs no image. As long as a model is not finished it is red, and with it the tests that read the real tables, such as `PlanTest`, `ImageTablesTest` and `ReleaseGraphTest`. The tests about
+packaging run on [teaching tables](test/fixtures/registry/README.md) and need no row for the model. One of them that is red has found something else. The tests are in `:image-plan-test`, see [TESTING.md](../docs/TESTING.md#the-checks-of-image-plan).

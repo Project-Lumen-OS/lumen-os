@@ -6,6 +6,7 @@ import java.nio.file.Path
 import kotlin.system.exitProcess
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Profile
+import org.lumen.imageplan.packinputs.PackStage
 import org.lumen.imageplan.systemlayer.LayerContract
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFiles
@@ -227,8 +228,10 @@ internal fun matrixCheck(module: Path, packages: Path, scratch: Path, whole: Boo
     return models
 }
 
-/** Arguments: the module, or a copy of its declared files, the table of the packages that assembleApps leaves, and a scratch directory. */
+/** Arguments: the module, and the table of the packages that assembleApps leaves. */
 fun main(args: Array<String>) {
-    require(args.size == 3) { "BLOCKED: module, packages.tsv and scratch directory required" }
-    matrixCheck(Path.of(args[0]), Path.of(args[1]), Files.createDirectories(Path.of(args[2])), whole = true) ?: exitProcess(1)
+    require(args.size == 2) { "BLOCKED: module and packages.tsv required" }
+    val scratch = Files.createTempDirectory("matrix-check-")
+    val models = try { matrixCheck(Path.of(args[0]), Path.of(args[1]), scratch, whole = true) } finally { PackStage.discard(scratch) }
+    if (models == null) exitProcess(1)
 }

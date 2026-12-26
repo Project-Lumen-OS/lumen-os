@@ -4,11 +4,6 @@ package org.lumen.ci.imagerun
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
-import org.lumen.ci.outcomes.Outcome
-import org.lumen.ci.outcomes.RunOutcomes
-import org.lumen.ci.outcomes.Stage
-import org.lumen.ci.outcomes.Status
-import org.lumen.ci.outcomes.summarizeOutcomes
 import org.lumen.ci.privateWords
 import org.lumen.imageplan.Target
 import org.lumen.imageplan.imageanswers.AnswerRow as Row
@@ -209,7 +204,13 @@ private fun readResult(planned: Planned, image: PlannedImage, commonSha256: Stri
  * Every image of the plan with what is known about it. The plan says what has to be there, not the files that happened to arrive. [answers] has the summary of each image. [waits] are the ones without
  * their signed files, and [asked] all questions that this start has ever laid down, answered or not: so the same table comes out as long as nothing new is asked.
  */
-internal class Checked(val outcomes: RunOutcomes, val images: List<List<String>>, val made: Map<String, MadeOn>, val table: Table, val answers: Map<String, Path>, val waits: Set<String>, val asked: Map<String, String>)
+internal class Checked(val outcomes: Map<String, Outcome>, val images: List<List<String>>, val made: Map<String, MadeOn>, val table: Table, val answers: Map<String, Path>, val waits: Set<String>, val asked: Map<String, String>) {
+    val whole get() = outcomes.isNotEmpty() && outcomes.values.all { it.status == Status.PASS }
+}
+
+/** What became of the image of one model. BLOCKED is one about which nothing can be said, because something before it is missing. */
+internal class Outcome(val status: Status, val reason: String = "")
+internal enum class Status { PASS, FAIL, BLOCKED }
 
 /** The folder image-<model> of each result. A job leaves one artifact with all of its results. GitHub unpacks several artifacts into folders with their names, but a single one into [results] itself. */
 private fun placesOf(results: Path): Map<String, Path> {
@@ -241,25 +242,22 @@ internal fun checkResults(planned: Planned, commons: Path, results: Path, waitin
     val made = mutableMapOf<String, MadeOn>()
     val answers = mutableMapOf<String, Path>()
     val bases = mutableMapOf<String, String>()
-    val facts = expected.map { (place, image) ->
-        val common = shared.getValue(image.abi).getOrNull()
-        image.model to mapOf("result" to when {
-            place !in present -> Outcome(Status.BLOCKED, listOf(if (image.model in waits) WAITS else "no result from the image job"))
-            common == null -> Outcome(Status.BLOCKED, listOf("no common part to compare with"))
+    val outcomes = expected.map { (place, image) ->
+        val common = shared.getValue(image.abi)
+        image.model to when {
+            place !in present -> Outcome(Status.BLOCKED, if (image.model in waits) WAITS else "no result from the image job")
+            common.isFailure -> Outcome(Status.BLOCKED, "no common part to compare with: ${common.exceptionOrNull()?.message?.removePrefix("BLOCKED: ")}")
             else -> try {
-                val read = readResult(planned, image, common, present.getValue(place))
+                val read = readResult(planned, image, common.getOrThrow(), present.getValue(place))
                 need(bases.getOrPut(image.base) { read.base } == read.base, "made on another base ${image.base} than the images before it")
                 val answer = present.getValue(place).resolve(SUMMARY)
                 images += read.image + look(answer).sha256
                 answers[image.model] = answer
                 made[image.model] = read.made
                 Outcome(Status.PASS)
-            }
-                catch (refused: ImageRefused) { Outcome(Status.FAIL, listOf(refused.message!!.removePrefix("BLOCKED: "))) }
-        })
+            } catch (refused: ImageRefused) { Outcome(Status.FAIL, refused.message!!.removePrefix("BLOCKED: ")) }
+        }
     }.toMap()
-    val outcomes = summarizeOutcomes(plan.images.associate { it.model to mapOf("image" to Stage(setOf("result"), setOf("common-${it.abi}"))) }, facts,
-        shared.map { (abi, seen) -> "common-$abi" to (if (seen.isSuccess) Outcome(Status.PASS) else Outcome(Status.FAIL, listOf("${seen.exceptionOrNull()?.message}"))) }.toMap())
     return Checked(outcomes, images, made, Table(ACCEPTED, planned.head + images.map { listOf("image") + it }), answers, expected.values.filter { "image-${it.model}" !in present && it.model in waits }.map { it.model }.toSet(), Questions.read(left.values))
 }
 
@@ -295,9 +293,9 @@ internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false, /
     for (image in plan.images) {
         val name = image.model
         val built = checked?.let {
-            val outcome = it.outcomes.models[name]?.outcome
+            val outcome = it.outcomes[name]
             val made = it.made[name]
-            listOf(outcome?.run { if (status == Status.PASS) "built" else "$status ${reasons.joinToString(", ")}" } ?: "not built") +
+            listOf(outcome?.run { if (status == Status.PASS) "built" else "$status $reason" } ?: "not built") +
                 (made?.run { listOfNotNull(runner.takeIf { !open }, "%.1f".format(java.util.Locale.ROOT, seconds / 60.0)) } ?: listOfNotNull("-".takeIf { !open }, "-")) + listOfNotNull(done[name]?.get(1) ?: "-", (made?.kept ?: "-").takeIf { !open })
         }.orEmpty()
         line(listOf(name) + built + if (may) listOf(image.beta, image.stable, image.ways.joinToString(" ") { it.name.lowercase() }.ifEmpty { "-" }) else emptyList())

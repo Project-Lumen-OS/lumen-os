@@ -4,10 +4,11 @@ package org.lumen.imageplan.published
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.Security
 import java.util.zip.ZipFile
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.PackageIdentity
-import org.lumen.imageplan.StandIns
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.imageanswers.ImageAnswer
 import org.lumen.imageplan.largeio.LargeFile
@@ -18,7 +19,6 @@ import org.lumen.imageplan.paxreader.readPaxReaderImage
 import org.lumen.imageplan.systemlayer.LayerPackages
 import org.lumen.imageplan.systemlayer.LayerTag
 import org.lumen.imageplan.systemlayer.LayerWord
-import org.lumen.imageplan.teachingModule
 
 // Lost files and every other kind of difference, planted into neutral lists. The images are the golden ones of the EROFS reader, and the packages and the
 // delivery are made here. No published image, no APK and no file of a base.
@@ -108,9 +108,17 @@ private class PublishedLab(val module: Path, private val fixtures: Path, private
     fun summary(version: String, model: String = MODEL) = ImageAnswer.read("model\t$model\nlayer-version\t$version\t202612220000\n")
 }
 
-private val cases = linkedMapOf<String, PublishedLab.() -> String>(
+class PublishedTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy {
+        val place = scratch.toRealPath()
+        val module = Here.teachingModule(place)
+        module.resolve(PublishedRule.TABLE).let { Files.createDirectories(it.parent); Files.copy(Here.module.resolve(PublishedRule.TABLE), it) }
+        PublishedLab(module, Here.erofs, place)
+    }
+
     // What an image can lose, and what nobody has asked for: the data files of the Projector, the commit of the sources, the repairs of the base and a version.
-    "losses" to {
+    @Test fun losses(): Unit = lab.run {
         check(compare { }.isEmpty())
         val data = (1..240).map { "assets/data/$it.bin" }
         val found = compare({ for (name in data) packages.getValue(PROJECTOR)[name] = name }) { }
@@ -128,18 +136,18 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
             packages.getValue(PROJECTOR).remove("res/a.xml"); packages.getValue(BASE)["classes.dex"] = "as in the base"
             properties.getValue(PROPERTIES).removeIf { "source_commit" in it }; versions[PROJECTOR] = PackageIdentity("org.lumen.neutral", 1, "1.0")
         }.count { it.open } == 4)
-        "named"
-    },
-    "paths" to {
+    }
+
+    @Test fun paths(): Unit = lab.run {
         expect(compare { files.remove("system/etc/neutral.conf"); links.clear(); directories.clear() }, "gone-path system/etc/neutral.conf -", "gone-path bin -", "gone-path mnt -")
         expect(compare { files["system/etc/more/new.conf"] = "new"; directories += "odm" }, "new-path system/etc/more/new.conf -", "new-path odm -")
         // The same name, and something else behind it.
         expect(compare { files.remove("system/bin/tool"); links["system/bin/tool"] = "other" }, "gone-path system/bin/tool -", "new-path system/bin/tool -")
         expect(compare { modes["bin"] = "0644"; modes["system/bin/tool"] = "0755"; links["bin"] = "/bin"; files["system/etc/neutral.conf"] = "other" },
             "other-link bin attributes", "other-link bin target", "other-attributes system/bin/tool attributes", "other-content system/etc/neutral.conf -")
-        "named"
-    },
-    "packages" to {
+    }
+
+    @Test fun packages(): Unit = lab.run {
         expect(compare { packages.getValue(PROJECTOR)["res/b.xml"] = "b" }, "new-entry $PROJECTOR res/b.xml")
         expect(compare { versions[PROJECTOR] = PackageIdentity("org.lumen.neutral", 113, "1.0.13") }, "other-version $PROJECTOR version")
         for (after in listOf(null, PackageIdentity("org.lumen.other", 200, "2.0"), PackageIdentity("org.lumen.neutral", null, null)))
@@ -148,9 +156,9 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
         val file = Neutral().list()
         val broken = PublishedCompare(file, PublishedList(file.nodes + (BASE to file.nodes.getValue(BASE).copy(sha256 = digest("broken"))), file.packages - BASE, file.properties), emptyList(), emptySet()) { false }.run()
         expect(broken, "gone-entry $BASE classes.dex", "gone-entry $BASE AndroidManifest.xml", "lower-version $BASE version")
-        "named"
-    },
-    "properties" to {
+    }
+
+    @Test fun properties(): Unit = lab.run {
         expect(compare { properties.getValue(PROPERTIES).replaceAll { it.replace("ro.neutral=1", "ro.neutral=2") }; properties.getValue(PROPERTIES) += "ro.new=1" }, "other-line $PROPERTIES ro.neutral", "new-line $PROPERTIES ro.new")
         // A line that is in another file by now is not gone, and the one that stood twice says which value has left.
         val moved = compare { properties.getValue(PROPERTIES).remove("ro.neutral=1"); properties.getValue("system/build.prop") += "ro.neutral=1" }
@@ -162,9 +170,9 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
         // Only a comment is another one.
         val list = Neutral().list()
         expect(PublishedCompare(list, PublishedList(list.nodes + (PROPERTIES to list.nodes.getValue(PROPERTIES).copy(sha256 = digest("comment"))), list.packages, list.properties), emptyList(), emptySet()) { false }.run(), "other-content $PROPERTIES -")
-        "named"
-    },
-    "rules" to {
+    }
+
+    @Test fun rules(): Unit = lab.run {
         fun one(path: String, vararg rows: String, change: Neutral.() -> Unit = {}) = compare({ files[path] = "old" }, rules(*rows), change).single { it.kind == PublishedKind.GONE_PATH }
         check(one("system/etc/a.rc", "gone-path|*|system/etc/*.rc|-|-|reason").run { decision == "reason" && !open })
         check(one("system/etc/more/a.rc", "gone-path|*|system/etc/*.rc|-|-|one star has no slash").open && !one("system/etc/more/a.rc", "gone-path|*|system/**|-|-|reason").open)
@@ -181,10 +189,10 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
         check(asked.single { it.kind == PublishedKind.GONE_ENTRY }.open && !asked.single { it.kind == PublishedKind.GONE_PATH }.open)
         for (row in listOf("gone-path|*|**|-|-|-", "gone-path|*|**|-|reason", "lost-path|*|**|-|-|reason", "gone-path|*||-|-|reason")) refused("line 2") { rules(row) }
         refused("header") { PublishedRule.parse("kind\n") }
-        "named"
-    },
+    }
+
     // The table of the repository: the steps behind the build are explained, and nothing that is gone passes by them.
-    "table" to {
+    @Test fun table(): Unit = lab.run {
         val apex = "system/apex/com.neutral"
         val signed = compare({
             packages.getValue(BASE) += listOf("META-INF/MANIFEST.MF" to "m", "META-INF/COM.SF" to "s", "META-INF/COM.RSA" to "r")
@@ -197,9 +205,9 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
         check(compare({ packages.getValue(BASE)["META-INF/services/neutral"] = "x" }, real) { }.single().open)
         check(real.map { it.decision }.none { it.isBlank() })
         named += 5
-        "rows=${real.size}"
-    },
-    "list" to {
+    }
+
+    @Test fun list(): Unit = lab.run {
         val list = Neutral().list()
         val text = list.text()
         check(PublishedList.parse(text).text() == text && list.whole)
@@ -211,9 +219,9 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
         PublishedList.parse(more.text()).run { check(packages.getValue(BASE).run { entries == mapOf("assets/closed" to null) && identity == PackageIdentity("com.neutral", null, null) } && properties == more.properties && image == more.image) }
         val row = text.lines().first { it.split('\t')[1] == "f" }
         for (bad in listOf("", "a\tb", "a\tx\tc", row.substringBeforeLast('\t'), row.replace(Regex("[0-9a-f]{64}"), "0"), "$row\n$row", "a\te\tb\t1\tx", "a\ti\tb")) refused("no row of a list") { PublishedList.parse(bad) }
-        "named"
-    },
-    "archives" to {
+    }
+
+    @Test fun archives(): Unit = lab.run {
         val keyEntry = "assets/tmdb_key"
         val archive = checkNotNull(PublishedRead.archive(apk(7, "1.0.7", keyEntry to "neutral value", "res/a.xml" to "a")))
         check(archive.identity == PackageIdentity("org.lumen.neutral", 7, "1.0.7") && archive.entries.keys == setOf("AndroidManifest.xml", keyEntry, "res/a.xml"))
@@ -222,10 +230,10 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
         check(PublishedRead.archive(archives.zip("other.zip", "a" to ByteArray(0)))?.run { identity == null && entries.getValue("a")?.first == 0L } == true)
         check(listOf("a/b.apk", "a/b.capex", "c.jar").all(PublishedRead::isPackage) && listOf("a.apk/b", "apk", "a.so").none(PublishedRead::isPackage) && PublishedRead.isProperties("etc/prop.default"))
         named += 5
-        "named"
-    },
+    }
+
     // Images of the pinned packer: whatever the reader hands out is the content that its digest is about, and what lies behind the file system is left alone.
-    "images" to {
+    @Test fun images(): Unit = lab.run {
         for (golden in packed.goldens) {
             val image = fresh().resolve("neutral.img")
             Files.write(image, packed.raw(golden) + ByteArray(4096) { 7 })
@@ -239,10 +247,10 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
             check(list.nodes.size == entries.size && list.nodes.getValue(".").kind == PublishedNode.DIRECTORY && list.image?.second == Files.size(image)) { golden.name }
             check(PublishedList.parse(list.text()).nodes == list.nodes && Files.list(scratch).use { it.count() } == 0L) { golden.name }
         }
-        "images=${packed.goldens.size}"
-    },
+    }
+
     // From a finished image to the answer: a checking build gets its report, and one with the version of a release is refused as long as something is open.
-    "delivery" to {
+    @Test fun delivery(): Unit = lab.run {
         val lines = arrayOf("ro.lumen.build_id=1", "ro.lumen.source_commit=abc")
         val sound = image(*lines)
         check(sound.packages.getValue(BASE).identity == PackageIdentity("org.lumen.neutral", 34, "14"))
@@ -268,25 +276,5 @@ private val cases = linkedMapOf<String, PublishedLab.() -> String>(
         refused("another model") { publishedReport(module, MODEL, sound, summary("0.0.0", "g0082"), list(sound.text()), fresh().resolve("report")) }
         refused("names no version") { publishedReport(module, MODEL, sound, ImageAnswer.read("model\t$MODEL\n"), list(sound.text()), fresh().resolve("report")) }
         named += 4
-        "named"
-    },
-)
-
-/** Arguments: teaching tables, the real changes.tsv, the golden images, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 5)
-    val names = if (args[4] == "all") cases.keys.toList() else args[4].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching published cases" }
-    check(Security.insertProviderAt(StandIns, 1) == 1)
-    val scratch = Path.of(args[3]).toRealPath()
-    val module = teachingModule(Path.of(args[0]), scratch)
-    module.resolve(PublishedRule.TABLE).let { Files.createDirectories(it.parent); Files.copy(Path.of(args[1]), it) }
-    val lab = PublishedLab(module, Path.of(args[2]).toRealPath(), scratch)
-    val failed = names.filter { name ->
-        val result = runCatching { cases.getValue(name)(lab) }
-        println("PUBLISHED ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "Published" in it.className }.take(4).map { "${it.fileName}:${it.lineNumber}" }}" }}")
-        result.isFailure
     }
-    check(failed.isEmpty()) { "PUBLISHED failed=$failed" }
-    println("PUBLISHED cases=${names.size} named=${lab.named} neutral lists, packages and images, NOT_GRANTED")
 }

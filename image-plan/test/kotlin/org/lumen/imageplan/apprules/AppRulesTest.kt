@@ -3,6 +3,8 @@ package org.lumen.imageplan.apprules
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 
 // Two projectors with a vendor HAL and their apps, all made up: m1 and m2 have an AIDL one, m3 a HIDL one. Every case plants one fault into sound sources and wants it named.
 
@@ -104,17 +106,22 @@ private const val ONE = "vendors/v/lines/one/one.toml"
 private const val ALLOWED = "vendors/v/allowed.tsv"
 private const val LIST = "devices/m3/hal/codes.tsv"
 
-private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
-    "sound" to { check(faults().isEmpty()) { faults() } },
+class AppRulesTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { RuleLab(scratch.toRealPath()) }
+
+    @Test fun sound(): Unit = lab.run { check(faults().isEmpty()) { faults() } }
+
     // The number of a call is nothing without the firmware: there it is this call, another one, or none.
-    "numbers of an AIDL HAL" to {
+    @Test fun numbersOfAnAIDLHAL(): Unit = lab.run {
         named("SET, LampManager 5 setLamp, is dimLamp in vendors/v/new.tsv", table("vendors/v/new.tsv", "setLamp", "dimLamp"))
         named("GET, LampManager 6 getLamp, is no call in vendors/v/new.tsv", table("vendors/v/new.tsv", "LampManager\t6", "LampManager\t60"))
         named("GET, LampManager 6 getLamp, is not the same in vendors/v/old.tsv:3 and vendors/v/new.tsv:3, so it may not be sent", table("vendors/v/new.tsv", "getLamp\tint()", "getLamp\tlong()"))
         named("GET has the code 6, and that is no constant of HalCodes", one(CALLS, "HalCodes.LAMP_GET", "6"))
         named("VERSION, - 5 getInterfaceVersion, has no interface", "is not in $ALLOWED", "the app has no call - 0x00FFFFFF", change = listOf(one("src/org/lumen/one/HalCodes.java", "META = 0x00FFFFFF", "META = 5")))
-    },
-    "firmwares of a call" to {
+    }
+
+    @Test fun firmwaresOfACall(): Unit = lab.run {
         // 7 opens a page on the old firmware and moves the lens on the new one.
         named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", "is for every firmware, and $ALLOWED:5 says PAGE", change = listOf(one(CALLS, ", GmpfFirmware.PAGE", "")))
         named("PAGE, LensManager 7 openPage, is moveLens in vendors/v/new.tsv", one(CALLS, "GmpfFirmware.PAGE", "GmpfFirmware.LENS"), table(ALLOWED, "fw:PAGE", "fw:LENS"))
@@ -123,16 +130,18 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("vendors/v/new.tsv: it says no hash of its interface", table("vendors/v/new.tsv", ", hash $NEW", ""))
         named("the app opens on [$OLD, $NEW], and the code tables of the model are of [$OLD]", table(ONE, "hal_codes_also = 'vendors/v/new.tsv'\n", ""))
         named("the app opens on [$OLD], and the code tables of the model are of [$OLD, $NEW]", one("$AIDL/GmpfHash.java", "new HashRule(OLD, NEW_FIRMWARE, NEW)", "new HashRule(OLD)"))
-    },
-    "reviewed calls" to {
+    }
+
+    @Test fun reviewedCalls(): Unit = lab.run {
         named("GET, LampManager 6 getLamp, is not in $ALLOWED, so nobody has allowed it", table(ALLOWED, "LampManager\t6\tgetLamp\tint()\tthe light\n", ""))
         named("$ALLOWED:7: the app has no call LampManager 9 resetLamp", ALLOWED to plain.getValue(ALLOWED) + "LampManager\t9\tresetLamp\tvoid()\tnobody sends it\n")
         named("PAGE, LensManager 7 openPage, may have the values 0..2, and $ALLOWED:5 allows 0..1", one(CALLS, "\"0..1\"", "\"0..2\""))
         named("GET, LampManager 6 getLamp, may have any values, and $ALLOWED:4 allows 1", table(ALLOWED, "getLamp\tint()\t", "getLamp\tint()\targs:1\t"))
         for (values in listOf("1..0", "1,,2", "x", "f:1..0", "b5:0..1", "s:0", "99999999999", "d:1")) named("\" in \"$values\" is no value of an argument", one(CALLS, "\"0..1\"", "\"$values\""), table(ALLOWED, "args:0..1", "args:$values"))
         for (values in listOf("-", "1|2|5", "-5..5,f:0", "f:-1.5..2;7", "d:-0.02..0.02", "1..9,s:512", "7,b4:0..100,b3:0..100")) check(faults(one(CALLS, "\"0..1\"", "\"$values\""), table(ALLOWED, "args:0..1", "args:$values")).isEmpty()) { values }
-    },
-    "banned calls" to {
+    }
+
+    @Test fun bannedCalls(): Unit = lab.run {
         named("SET, LampManager 5 setLamp, is banned, see vendors/v/banned.tsv:2", "vendors/v/unbanned.tsv" to "")
         named("is banned, see vendors/v/banned.tsv:2", "vendors/v/unbanned.tsv:1: the app has no such call with these values", change = listOf(table("vendors/v/unbanned.tsv", "1..10", "1..20")))
         named("is banned, see vendors/v/banned.tsv:2", "is for LumenOther, and this is the list of LumenProjector", change = listOf(table("vendors/v/unbanned.tsv", "LumenProjector", "LumenOther")))
@@ -143,8 +152,9 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("APPLY, LensManager 7 moveLens, is banned", table("vendors/v/banned.tsv", "EXCEPTION", "BANNED"))
         named("is not banned in vendors/v/banned.tsv", "the app has no such call", change = listOf("vendors/v/unbanned.tsv" to plain.getValue("vendors/v/unbanned.tsv") + "LumenProjector\tLampManager\t9\tdimLamp\targs:1\tx\n"))
         named("the model says no hal_banned", table(ONE, "hal_banned = 'vendors/v/banned.tsv'\n", ""))
-    },
-    "nobody forgets an app" to {
+    }
+
+    @Test fun nobodyForgetsAnApp(): Unit = lab.run {
         named("P1 of m1 m2: LumenProjector talks to the vendor HAL, and hal_calls of the model names no list of its calls", table(ONE, "hal_calls = 'LumenProjector:$ALLOWED'\n", ""))
         named("hal_calls names LumenGuard, and no such app of its image talks to a HAL", table(ONE, "LumenProjector:$ALLOWED", "LumenProjector:$ALLOWED LumenGuard:$ALLOWED"))
         named("hal_calls has allowed.tsv, and it takes APP:LIST", table(ONE, "LumenProjector:$ALLOWED", "allowed.tsv"))
@@ -152,8 +162,9 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         // With only some packages at hand the others are not missed.
         check(faults(table(ONE, "LumenProjector:$ALLOWED", "LumenProjector:$ALLOWED LumenGuard:$ALLOWED"), keys = setOf("P1")).isEmpty())
         check(runCatching { faults(keys = setOf("P1", "P9")) }.exceptionOrNull().let { it is RuleRefused && it.message!!.startsWith("no sources of P9 in ") })
-    },
-    "around the transport" to {
+    }
+
+    @Test fun aroundTheTransport(): Unit = lab.run {
         named("App.java:2: it sends a transaction itself. Only $AIDL/AidlTransport.java does", app("class App { void x(Remote b) { b.transact(9, a, r, 0); } }"))
         named("App.java:2: it sends a transaction itself", app("class App { Sender s = b::transact; }"))
         for ((word, body) in mapOf("IBinder" to "IBinder b;", "Parcel" to "Parcel p;", "ServiceManager" to "Object o = ServiceManager.getService(n);", "getMethod" to "Object o = c.getMethod(n);", "forName" to "Object o = Class.forName(n);", "invoke" to "Object o = m.invoke(t);"))
@@ -173,8 +184,9 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("LensGmpf.java:3: Parcel, which leads around", apart("org.lumen.two.Gmpf"))
         val plainApp = mapOf("X" to Triple("LumenX", "m1", mapOf(MANIFEST to manifest("org.lumen.x"), "src/org/lumen/x/B.java" to java("src/org/lumen/x/B", "class B { int x = b.transact(1); IBinder b; }"))))
         named("X: src/org/lumen/x/B.java:2: it sends a transaction itself. Only an app with a transport does", change = emptyList(), more = plainApp)
-    },
-    "calls of a HIDL HAL" to {
+    }
+
+    @Test fun callsOfAHIDLHAL(): Unit = lab.run {
         named("$codesOrigin: GMPF_SET_LAMP is not the one of $LIST", two("\"1..10\"", "\"1..11\""))
         named("$codesOrigin: GMPF_SET_LAMP is not the one of $LIST", two("HidlCode(3,", "HidlCode(4,"))
         named("GMPF_SET_LAMP, IGmpf 4 setLamp, is resetLamp in vendors/w/new.tsv", two("HidlCode(3,", "HidlCode(4,"), table(LIST, "LAMP\t3", "LAMP\t4"))
@@ -185,8 +197,9 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("GMPF2_GET_LENS, IGmpf2 8 getLens, has no number of the firmware V1", two("    static final HidlCode GMPF2_GET_LENS_V1 = new HidlCode(7, \"getLens\", null);\n", ""), table(LIST, "IGmpf2\tGMPF2_GET_LENS_V1\t7\tgetLens\tR\tget\tLumenProjector\twhy\n", ""))
         named("\"1..\" in \"1..\" is no value of an argument", two("\"1..10\"", "\"1..\""), table(LIST, "1..10", "1.."))
         named("its HalCodes is $codesOrigin, and $LIST makes another class", table(LIST, codesOrigin, "vendors/v/hal/three/$CODES"))
-    },
-    "global keys" to {
+    }
+
+    @Test fun globalKeys(): Unit = lab.run {
         check(faults(keys()).isEmpty()) { faults(keys()) }
         named("\"Q\" is no name of a key", keys("<key keyCode=\"Q\" component=\"a.b/.C\"/>"))
         named("KEYCODE_MACRO_1 goes to \"nothing\", which is no package/.Class", keys(KEY.format("MACRO_1", "nothing")))
@@ -196,8 +209,9 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("KEYCODE_PAIRING needs dispatchWhenNonInteractive", keys(of = television.with(" dispatchWhenNonInteractive=\"true\"", "")))
         named("it is no <global_keys version=\"1\">", "FW:$KEYS" to "<global_keys>$television</global_keys>")
         named("FW: apps/x/$KEYS: ", "FW:$KEYS" to "<global_keys")
-    },
-    "buttons of a remote" to {
+    }
+
+    @Test fun buttonsOfARemote(): Unit = lab.run {
         val layout = "vendors/v/image/keylayout/Vendor_000d_Product_3838.kl"
         val tables = mapOf("vendors/v/remotes/remotes.tsv" to "id\tkind\tnames\tvid_pid\nrc\tble\tn\t000d:3838\n", "vendors/v/remotes/keys.tsv" to "remote\tscancode\tstock_label\tstock_action\tkeycode\tbind\tunbound\nrc\t183\tAMBIENT\tx\tMACRO_1\tapp\thost\nrc\t430\tSOURCE\tx\tTV_INPUT\tno\t-\nkeyboard\t-\tF1\tx\tF1\tapp\thost\n",
             "vendors/v/remotes/key_actions.tsv" to "id\tkeycode\tintent\tfeature\nsource\tTV_INPUT\t-\t-\n3d\t-\torg.lumen.THREE_D\tpicture.3d\n", layout to "# neutral\nkey 183 MACRO_1   # the picture button\nkey 88\tTV_DATA_SERVICE\nkey 430 TV_INPUT\n")
@@ -217,16 +231,18 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         val menu = "P1:$MENU" to """{"features": {"picture.3d": {}}}"""
         named("P1: its menu offers picture.3d for a button, and no component of the app knows org.lumen.THREE_D", change = sound + menu)
         named(change = sound + menu + ("P1:$MANIFEST" to manifest("org.lumen.one", "<receiver android:name=\".App\"><intent-filter><action android:name=\"org.lumen.THREE_D\"/></intent-filter></receiver>")))
-    },
-    "manifests" to {
+    }
+
+    @Test fun manifests(): Unit = lab.run {
         named("$MANIFEST declares org.lumen.one.Job, and the app has no such class", "P1:$MANIFEST" to manifest("org.lumen.one", "<service android:name=\".Job\"/>"))
         val provider = "<provider android:name=\".App\" android:authorities=\"org.lumen.core;org.lumen.more\"/>"
         fun second(models: String) = mapOf("X" to Triple("LumenX", models, mapOf(MANIFEST to manifest("org.lumen.x", provider), "src/org/lumen/x/App.java" to java("src/org/lumen/x/App", "class App {}"))))
         val first = listOf("P1:$MANIFEST" to manifest("org.lumen.one", provider.with(";org.lumen.more", "")))
         named("m2: P1 and X both want the authority org.lumen.core", change = first, more = second("m2,m3"))
         named(change = first, more = second("m3"))
-    },
-    "tables of the modules" to {
+    }
+
+    @Test fun tablesOfTheModules(): Unit = lab.run {
         val item = "P1:src/org/lumen/signal/SignalItem.java" to java("src/org/lumen/signal/X", "public enum SignalItem {\n    HDR(\"hdr\", true, ReadSpeed.CARD, true),\n    FORMAT(\"hdmi_format\", false, ReadSpeed.CARD, true, true),\n    SCREEN(\"screen\", false, ReadSpeed.CARD, false);\n}")
         fun items(rows: String, own: String? = null) = listOf(item, "P1:assets/lumen_signal/items.tsv" to "# notes\nitem\tcall\n$rows", "P1:assets/lumen_signal/model.tsv" to own) +
             listOf("m1", "m2").map { "image-plan/layer/plans/$it.tsv" to "" }
@@ -245,22 +261,25 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("the signal panel has no row hdmi_format, and the image has", change = items("hdmi_format\tbridge ports=1:2\n", "-hdmi_format\tx\n") + plans())
         named("hdmi_format does not say which port of the receiver each HDMI input is", change = items("hdmi_format\tbridge\n") + plans())
         named("m2: [capabilities] hdmi_receiver is 'no', so apps/core/lumen-signal/image/lumen_hdmirx.sh refuses", change = format + plans() + ("devices/m2/model.toml" to plain.getValue("devices/m2/model.toml") + "[capabilities]\nhdmi_receiver = 'no'\n"))
-    },
-    "logs for a report" to {
+    }
+
+    @Test fun logsForAReport(): Unit = lab.run {
         val report = "P1:src/org/lumen/report/ReportActivity.java" to java("src/org/lumen/report/X", "class ReportActivity {}")
         val helper = "apps/core/lumen-report/image/lumen_scrub.sh"
         named(change = listOf(report, helper to "HOSTS=\"org.lumen.other org.lumen.one\"\n"))
         named("$helper does not serve org.lumen.one", report, helper to "HOSTS=\"org.lumen.other\"\n")
         named("$helper: no line HOSTS=", report, helper to "")
-    },
-    "power menu" to {
+    }
+
+    @Test fun powerMenu(): Unit = lab.run {
         val list = "res/values/lumen_power_menu.xml"
         named("FW: config_globalActionsList is [power, restart, screenshot], not [power, restart]", "FW:$list" to overlay.getValue(list).with("</string-array>", "<item>screenshot</item></string-array>"))
         named("0 packages say what is in the power menu ()", "FW:$list" to null)
         named("FW: res/layout/shutdown_dialog.xml is missing, and there is one for every model", "FW:res/layout/shutdown_dialog.xml" to null)
         named("m1: 2 packages say what is in the power menu (FW FW2)", change = emptyList(), more = mapOf("FW2" to Triple("LumenPowerOverlay", "m1", overlay)))
-    },
-    "hdmi-cec" to {
+    }
+
+    @Test fun hdmiCec(): Unit = lab.run {
         val said = "<resources><bool name=\"config_cecSetMenuLanguageEnabled_default\">true</bool></resources>"
         val xgimi = table("vendors/v/lines/one/one.toml", "vendor = 'v'", "vendor = 'xgimi'")
         named(change = listOf(xgimi, "FW:$CEC" to said))
@@ -268,9 +287,10 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         named("m1: 2 packages have", change = listOf(xgimi, "FW:$CEC" to said), more = mapOf("FW2" to Triple("LumenOther", "m1", mapOf(CEC to said, MANIFEST to manifest("org.lumen.other")))))
         named("FW: apps/x/res/values/config.xml says something about HDMI-CEC", "FW:res/values/config.xml" to said)
         named("P1: it has the page of HDMI-CEC, and assets/lumen_cec/defaults.tsv is missing", "P1:src/org/lumen/projector/cec/CecStockDefaults.java" to java("src/org/lumen/projector/cec/X", "final class CecStockDefaults {}"))
-    },
+    }
+
     // As dexdump shows the classes.
-    "classes" to {
+    @Test fun classes(): Unit = lab.run {
         val own = "org/lumen/hal/AidlTransport"
         fun method(name: String) = "0002a4:                                        |[0002a4] $name:(ILandroid/os/Parcel;)V\n"
         fun call(of: String) = "0002b4: 7240 0000 3210                         |0002: invoke-interface {v2, v3, v0, v1}, L$of:(ILandroid/os/Parcel;)Z // method@0001\n"
@@ -298,14 +318,5 @@ private val cases = linkedMapOf<String, RuleLab.() -> Unit>(
         same(both, "org.lumen.jmgo.tv.TvBinder sends a transaction with android/os/IBinder", by = of(light))
         same(both + call("android/os/IBinder;.transact"), "$tv sends at 2 places, and it has to be one", by = of(light, tv))
         same(method("org.lumen.jmgo.tv.TvBinder.send") + call("android/os/IBinder;.transact"), "$light sends at 0 places, and it has to be one", by = of(light, tv))
-    },
-)
-
-/** Arguments: private scratch directory and the names of the cases, or all. */
-fun main(args: Array<String>) {
-    require(args.size == 2)
-    val lab = RuleLab(Path.of(args[0]).toRealPath())
-    val asked = if (args[1] == "all") cases.keys else args[1].split(',').toSet().also { require(cases.keys.containsAll(it)) { "unknown case ${it - cases.keys}" } }
-    for ((name, case) in cases) if (name in asked) try { lab.case() } catch (wrong: Exception) { throw IllegalStateException("$name: ${wrong.message}", wrong) }
-    println("APP RULES cases=${asked.size} neutral files, no app and no model")
+    }
 }

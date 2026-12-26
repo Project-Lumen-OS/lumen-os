@@ -1,4 +1,4 @@
-# What looks like a private word in this repository and is none (ci/src/org/lumen/ci/PrivateWords.kt reads it, part of ciContracts).
+# What looks like a private word in this repository and is none (./gradlew :release:guardSource reads it).
 # file from the root of the repository	kind	the text	why it may stand there
 apps/core/lumen-control/test/java/org/lumen/control/utils/LanAddressTest.java	a private address	100.64.0.1	a made-up address of the test
 apps/core/lumen-control/test/java/org/lumen/control/utils/LanAddressTest.java	a private address	169.254.1.1	a made-up address of the test

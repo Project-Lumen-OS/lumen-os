@@ -8,7 +8,8 @@ import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
-import java.security.Security
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 
 // Host modes of the projection staging under the umask this JVM inherited. Neutral bytes only, no application.
 // Nodes are inspected when they appear, before their first byte, because a later chmod would hide a wide start.
@@ -65,9 +66,13 @@ private fun Content.reading(before: () -> Unit) = copy(open = {
     }
 })
 
-private val stagingCases = linkedMapOf<String, (Bench, Path) -> String>(
+class StagingModeTest {
+    @TempDir lateinit var place: Path
+    private val scratch by lazy { place.toRealPath().also { mode(it, PRIVATE_DIR) } }
+    private val bench by lazy { Bench(Here.teachingModule(scratch), scratch) }
+
     // The parent is deliberately not private: it must be left as it was.
-    "created" to { bench, scratch ->
+    @Test fun created() {
         val top = scratch.resolve("created").create(0x1e8)
         val expected = mutableListOf<String>()
         var seen = 0
@@ -89,10 +94,10 @@ private val stagingCases = linkedMapOf<String, (Bench, Path) -> String>(
         val rows = onDisk(top)
         check(rows == expected.sorted() && seen == bench.layouts().values.sumOf { it.entries.size })
         mode(top, 0x1e8)
-        "inspected=$seen rows=${rows.size} sha256=${digest(rows.joinToString("\n", postfix = "\n"))}"
-    },
+    }
+
     // What a failed producer leaves behind is not readable by others either, and is never reused.
-    "failed" to { bench, scratch ->
+    @Test fun failed() {
         val layout = bench.layouts().values.first()
         val inputs = layout.controls()
         val last = inputs.last()
@@ -113,10 +118,10 @@ private val stagingCases = linkedMapOf<String, (Bench, Path) -> String>(
             rejects("unsafe or occupied output") { tree.prepare(root) }
             check(onDisk(root) == left)
         }
-        "reasons=${broken.size}"
-    },
+    }
+
     // A node that is already there is refused as it is: not followed, not overwritten, not given another mode.
-    "planted" to { bench, scratch ->
+    @Test fun planted() {
         val layout = bench.layouts().values.first()
         val inputs = layout.controls()
         val outside = Files.writeString(scratch.resolve("outside"), "outside\n")
@@ -143,10 +148,10 @@ private val stagingCases = linkedMapOf<String, (Bench, Path) -> String>(
         }
         check(Files.readString(outside) == "outside\n" && Files.notExists(absent, NOFOLLOW_LINKS))
         mode(outside, 0x1a4)
-        "refused=${plants.size * 2}"
-    },
+    }
+
     // The caller's root is checked before anything is written there, and never repaired.
-    "root" to { bench, scratch ->
+    @Test fun root() {
         val set = bench.projection()
         val occupied = "unexpected projection entries"
         rejects(occupied) { set.prepare() }
@@ -167,9 +172,9 @@ private val stagingCases = linkedMapOf<String, (Bench, Path) -> String>(
         rejects(occupied) { set.prepare() }
         mode(trees, 0x1ed)
         Files.delete(trees)
-        "wide=${wide.map(::octal)} missing link occupied"
-    },
-    "projection" to { bench, _ ->
+    }
+
+    @Test fun projection() {
         val set = bench.projection()
         Files.createDirectory(set.root, PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")))
         set.prepare()
@@ -196,27 +201,5 @@ private val stagingCases = linkedMapOf<String, (Bench, Path) -> String>(
         }
         set.verifyExisting()
         rejects("unexpected projection entries") { set.prepare() }
-        "rows=${rows.size} damaged=${damage.size} inventory=${digest(set.inventory)} " +
-            "sha256=${digest(rows.joinToString("\n", postfix = "\n"))}"
-    },
-)
-
-/**
- * Arguments as in ProducerBindTest: teaching tables, scratch directory, "all" or a comma-separated list of cases.
- * A JVM cannot change its umask. The optional fourth argument is the expected one, so that a run cannot claim another.
- */
-fun main(args: Array<String>) {
-    require(args.size in 3..4)
-    val names = if (args[2] == "all") stagingCases.keys.toList() else args[2].split(',')
-    require(names.distinct().size == names.size && names.all { it in stagingCases }) { "BLOCKED: no matching staging cases" }
-    val umask = Files.readAllLines(Path.of("/proc/self/status")).single { it.startsWith("Umask:") }.substringAfter(':').trim()
-    require(args.size == 3 || umask.toInt(8) == args[3].toInt(8)) { "BLOCKED: umask is $umask, not ${args[3]}" }
-    check(Security.insertProviderAt(StandIns, 1) == 1)
-    val scratch = Files.createTempDirectory(Path.of(args[1]).toRealPath(), "staging-mode-")
-    mode(scratch, PRIVATE_DIR)
-    val bench = Bench(teachingModule(Path.of(args[0]), scratch), scratch)
-    for (name in names) {
-        println("STAGING MODE $name ${stagingCases.getValue(name)(bench, scratch)}")
     }
-    println("STAGING MODE REVIEW_ONLY umask=$umask cases=${names.size} neutral files, no APK, NOT_GRANTED")
 }

@@ -2,8 +2,13 @@
 package org.lumen.gradle.suite
 
 import java.io.File
+import java.io.InputStream
+import java.io.OutputStream
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.security.DigestInputStream
+import java.security.MessageDigest
+import java.util.HexFormat
 import java.util.concurrent.ConcurrentHashMap
 import java.util.jar.JarFile
 import org.gradle.api.Action
@@ -182,3 +187,11 @@ abstract class KotlinJar : WorkerExec() {
 }
 
 private fun plain(file: File) = Files.isRegularFile(file.toPath(), NOFOLLOW_LINKS)
+
+internal fun sha256(input: InputStream): String {
+    val digest = MessageDigest.getInstance("SHA-256")
+    DigestInputStream(input, digest).use { it.transferTo(OutputStream.nullOutputStream()) }
+    return HexFormat.of().formatHex(digest.digest())
+}
+
+internal fun sha256(file: File): String = sha256(Files.newInputStream(file.toPath(), NOFOLLOW_LINKS))

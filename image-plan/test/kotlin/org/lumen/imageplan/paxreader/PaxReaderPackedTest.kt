@@ -10,6 +10,9 @@ import java.util.HexFormat
 import java.util.Random
 import java.util.zip.GZIPInputStream
 import kotlin.system.measureTimeMillis
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter
 import org.lumen.imageplan.PrepackTreeAudit
@@ -30,7 +33,7 @@ import org.lumen.imageplan.paxreader.PaxReaderProfile.LZ4_PUBLISHED
 import org.lumen.imageplan.paxreader.PaxReaderProfile.UNCOMPRESSED
 import org.lumen.imageplan.paxreader.PaxReaderReason.*
 
-// Compressed images. The golden ones come from the pinned mkfs.erofs and lie in src/packagingTest/fixtures/erofs-lz4 with
+// Compressed images. The golden ones come from the pinned mkfs.erofs and lie in test/fixtures/erofs-lz4 with
 // their arguments and digests; paxReaderToolCheck makes them again. What they have to contain comes from PackedTree alone.
 // All of it is synthetic. No tool, mount or device is used here.
 
@@ -203,8 +206,23 @@ private fun none(path: String, capability: ByteArray? = null, shared: Boolean = 
     NeutralNode(path, NeutralBytes(0, emptyList()), inline = false, shared = shared, label = label, capability = capability, copy = copy)
 private fun link(path: String, length: Int) = NeutralNode(path, NeutralBytes("t".repeat(length).toByteArray()), mode = 0x1ff, link = true)
 
-private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
-    "golden" to {
+/** Three wrong values for every byte, with the checksum repaired. */
+private fun damagedBytes(image: ByteArray, use: (Int, ByteArray) -> Unit) {
+    val raw = image.clone()
+    for (at in raw.indices) for (mask in listOf(1, 0x80, 0xff)) {
+        raw[at] = (image[at].toInt() xor mask).toByte()
+        if (at < BLOCK && at !in SUPER + 4 until SUPER + 8) NeutralImage.little(4).putInt(paxReaderChecksum(raw).toInt()).array().copyInto(raw, SUPER + 4)
+        use(at, raw)
+        raw[at] = image[at]
+        image.copyInto(raw, SUPER + 4, SUPER + 4, SUPER + 8)
+    }
+}
+
+class PaxReaderPackedTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { PackedLab(Here.erofs, scratch.toRealPath()) }
+
+    @Test fun golden(): Unit = lab.run {
         for (golden in goldens) {
             val tree = golden.nodes()
             val (source, facts) = tree.tar(java.io.OutputStream.nullOutputStream(), golden.ownTimes)
@@ -236,9 +254,10 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
         check(long("tiny") == listOf("/d/plain") && long("tiny-own-time") == listOf("/d", "/d/plain", "/packed"))
         val shared = both(raw(golden("directory"))).regions.filter { it.owner.startsWith("shared attribute") }
         check(shared.size == 1) { "$shared" }
-    },
+    }
+
     // The neutral profile refuses each compressed image at the superblock, and a compressed file even without that mark.
-    "profiles" to {
+    @Test fun profiles(): Unit = lab.run {
         for (golden in goldens) refused(SUPERBLOCK, "unsupported incompatible features", raw(golden), UNCOMPRESSED)
         check(PaxReaderProfile.entries.size == 5 && outcome { readPaxReaderImage(raw(golden("compact"))) } == outcome { readPaxReaderImage(raw(golden("compact")), UNCOMPRESSED) })
         for (name in listOf("compact", "full")) {
@@ -272,9 +291,10 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
         val plain = time.u32(SUPER + 0x50, 0).u16(SUPER + 0x54, 0).u16(time.inode("/"), 5).sealed()
         refused(INODE_FORMAT, "/ format 5", plain, UNCOMPRESSED)
         for (image in neutralSamples().values) refused(SUPERBLOCK, "unsupported image without padded LZ4 compression", image.bytes.array())
-    },
+    }
+
     // Everything the profile leaves out is refused by its name.
-    "named" to {
+    @Test fun named(): Unit = lab.run {
         val raw = raw(golden("compact"))
         val image = both(raw)
         fun patch() = Patch(raw, image)
@@ -313,8 +333,9 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
         refused(CLUSTER_MAP, "$path: unsupported second algorithm", full().run { u16(map(path) + 16, 3) }.sealed())
         refused(CLUSTER_MAP, "$path: unknown flags 5", full().run { u16(map(path) + 16, 5) }.sealed())
         refused(CLUSTER_MAP, "$path: data behind the header", full().run { u8(map(path) + 12, 1) }.sealed())
-    },
-    "damage" to {
+    }
+
+    @Test fun damage(): Unit = lab.run {
         val raw = raw(golden("compact"))
         val image = both(raw)
         fun patch() = Patch(raw, image)
@@ -411,9 +432,10 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
         val deep = patch().run { attributes("/table/deep") + entry("/table/deep").xattrSize + 2 * 12 }
         check(patch().u32(deep) * 32 == patch().inode("/table/deep/deeper"))
         refused(REVISITED, "/table/deep/deeper nid ${table / 32}: hard link or cycle", patch().u32(deep, table / 32).sealed())
-    },
+    }
+
     // Linux 5.15 cannot read an inline tail that goes on in the next block. The reader refuses it for every kind of node that has one.
-    "tails" to {
+    @Test fun tails(): Unit = lab.run {
         val target = "t".repeat(200)
         val label = "u:object_r:neutral_file:s0"
         fun lay(packed: Boolean, length: Int, fits: (String, Long, Long) -> Boolean) = NeutralImage(listOf(NeutralNode("/", null, mode = 0x1ed),
@@ -430,9 +452,10 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
             val full = lay(packed, length) { node, tail, size -> if (node == "/link") tail % BLOCK + size == BLOCK.toLong() else inside(tail, size) }
             check(readPaxReaderImage(full, profile).entries.single { it.path == "/link" }.link?.text == target.take(length))
         }
-    },
+    }
+
     // The limits for a whole system image, and what lies just above each of them.
-    "limits" to {
+    @Test fun limits(): Unit = lab.run {
         fun flat(count: Int, name: (Int) -> String) = packedNeutral((1 until count).map { none(name(it)) })
         fun file(image: NeutralImage) = image.bytes.let { bytes -> bytes.write(fresh()).let { path -> try { LargeFile.open(path).use { readPaxReaderImage(it, LZ4_NOINLINE) } } finally { Files.delete(path) } } }
         fun refused(detail: String, image: NeutralImage) = outcome { file(image) }.let {
@@ -463,9 +486,10 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
         // The neutral profile keeps the limits it had.
         val neutral = PaxReaderProfile.UNCOMPRESSED.limits
         check(neutral.bytes == 1 shl 20 && neutral.inodes == 4096 && neutral.directories == neutral.bytes && neutral.depth == 32 && neutral.path == 1024)
-    },
+    }
+
     // A long value on every node would fill the heap although each of the numbers above is kept.
-    "values" to {
+    @Test fun values(): Unit = lab.run {
         val number: (Int) -> String = { "/n%06d".format(it) }
         fun label(size: Int) = "u:object_r:".padEnd(size - 4, 'a') + ":s0" // with the NUL behind it
         check(PaxReaderProfile.entries.all { it.limits.label == 256 } && MANY_TARGETS == 4L shl 20 && UNCOMPRESSED.limits.targets == 4096L * BLOCK)
@@ -492,9 +516,10 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
         check(file(packedNeutral(full)).entries.sumOf { it.link?.text?.length?.toLong() ?: 0L } == MANY_TARGETS)
         refused("/n001026: ${MANY_TARGETS + 1} bytes of link targets so far, at most $MANY_TARGETS", packedNeutral(full + link(number(1026), 1)))
         refused("/n001076: ${1076 * 3900} bytes of link targets so far, at most $MANY_TARGETS", packedNeutral((1..1100).map { link(number(it), 3900) }))
-    },
+    }
+
     // Absent, present with nothing in it, and present: three answers that stay apart up to the comparison with an audited tree.
-    "capability" to {
+    @Test fun capability(): Unit = lab.run {
         val golden = golden("compact")
         val raw = raw(golden)
         val image = both(raw)
@@ -562,9 +587,10 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
         check(onDisk(raw) { path -> LargeFile.open(path).use { runCatching { PackHandoff.readback(it, "system") } } }.exceptionOrNull() is PaxReaderRefusal)
         val seen = onDisk(raw) { path -> LargeFile.open(path).use { PackHandoff.readback(it, "system", LZ4_NOINLINE) } }.nodes.associate { it.path to it.capability }
         check(seen["capability-zero"] == Capability.Raw("0000000200000000000000000000000000000000") && seen["small"] == Capability.Absent && null !in seen.values)
-    },
+    }
+
     // No comparison with an audited tree knows a time. So the readback, the table and the check of a local image have to agree on it.
-    "times" to {
+    @Test fun times(): Unit = lab.run {
         fun agree(raw: ByteArray, vararg own: String) {
             val rows = onDisk(NeutralBytes(raw)) { paxReaderTable(it, LZ4_NOINLINE) }.lines().map { it.split('\t') }
             check(rows.filter { it.first() == "node" && it.last() == "own" }.map { "/" + it[1].removePrefix(".") } == own.toList()) { "table" }
@@ -589,9 +615,10 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
         // Apart from their times the two images say the same of every node.
         val twins = listOf("tiny", "tiny-own-time").map { both(raw(golden(it))).entries.map { entry -> entry.fact().copy(modified = null) } }
         check(twins[0] == twins[1]) { "the two images differ in more than their times" }
-    },
+    }
+
     // An extent longer than one read of LargeFile. No golden image has one, so both sources are asked for it directly.
-    "window" to {
+    @Test fun window(): Unit = lab.run {
         val raw = PackedContent.noise((1 shl 20) + 3 * BLOCK, 12)
         onDisk(NeutralBytes(raw)) { file ->
             for (size in listOf(BLOCK, LargeFile.WINDOW, LargeFile.WINDOW + BLOCK, 3 * LargeFile.WINDOW - BLOCK, 1 shl 20)) for (start in listOf(0, 3 * BLOCK)) {
@@ -600,8 +627,9 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
                 check(PaxReaderFile(file).cluster(start.toLong(), size).contentEquals(want)) { "$size bytes at $start of the file" }
             }
         }
-    },
-    "lz4" to {
+    }
+
+    @Test fun lz4(): Unit = lab.run {
         val abc = "abcdefghijklmnopqrstuvwxyz".toByteArray()
         val five = abc.copyOf(5)
         // The last match begins at least twelve bytes before the end, and the shortest one has four.
@@ -651,9 +679,10 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
         val decoder = PaxReaderLz4()
         decoder.unpack(block, 0, 30, "/x") { _, _, _ -> }
         check(runCatching { decoder.unpack(Lz4Writer().sequence(five, 9, 20).last(five).block(), 0, 30, "/x") { _, _, _ -> } }.exceptionOrNull() is PaxReaderRefusal)
-    },
+    }
+
     // Every byte of small images damaged in turn: a refusal by name, another reading, or bytes that unpack to the same file.
-    "sweep" to {
+    @Test fun sweep(): Unit = lab.run {
         val reasons = sortedSetOf<PaxReaderReason>()
         for (golden in goldens.filter { it.tree == "tiny" }) {
             val raw = raw(golden)
@@ -688,29 +717,5 @@ private val cases: Map<String, PackedLab.() -> Unit> = linkedMapOf(
         }
         println("  $reasons")
         check(reasons.containsAll(listOf(CLUSTER_MAP, CLUSTER_DATA, CAPABILITY)) && LIMIT !in reasons)
-    },
-)
-
-/** Three wrong values for every byte, with the checksum repaired. */
-private fun damagedBytes(image: ByteArray, use: (Int, ByteArray) -> Unit) {
-    val raw = image.clone()
-    for (at in raw.indices) for (mask in listOf(1, 0x80, 0xff)) {
-        raw[at] = (image[at].toInt() xor mask).toByte()
-        if (at < BLOCK && at !in SUPER + 4 until SUPER + 8) NeutralImage.little(4).putInt(paxReaderChecksum(raw).toInt()).array().copyInto(raw, SUPER + 4)
-        use(at, raw)
-        raw[at] = image[at]
-        image.copyInto(raw, SUPER + 4, SUPER + 4, SUPER + 8)
     }
-}
-
-/** Arguments: directory of the fixtures, scratch directory, then all or case names separated by commas. */
-fun main(args: Array<String>) {
-    val names = if (args[2] == "all") cases.keys else args[2].split(',').toSet()
-    require(names.isNotEmpty() && names.all { it in cases }) { "unknown selection" }
-    val lab = PackedLab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath())
-    for (name in names) {
-        println("RUN $name")
-        println("  ${measureTimeMillis { cases.getValue(name)(lab) }} ms")
-    }
-    println("PAXREADER PACKED ${names.size}/${cases.size} synthetic images only")
 }

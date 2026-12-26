@@ -3,6 +3,8 @@ package org.lumen.imageplan.isolation
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.appsource.AppSources
 import org.lumen.imageplan.appsource.Checkout
 
@@ -104,8 +106,11 @@ private fun missing(id: String, what: String) = "$id: $what is missing, and "
 private fun foreign(id: String, what: String, from: String) = "$id: $what is there from $from"
 private const val NOBODY = ", and nothing in the files of the model asks for it"
 
-private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
-    "sound" to {
+class IsolationTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { IsolationLab(scratch.toRealPath()) }
+
+    @Test fun sound(): Unit = lab.run {
         val answers = answers()
         check(answers.all { it.faults.isEmpty() }) { answers.flatMap { it.faults } }
         // Every optional thing with its size, and nothing that all three have.
@@ -117,8 +122,9 @@ private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
         check(table.take(3) == listOf("model\tstock\tbase\timage\tfile system\toptional bytes", "m1\tv1\tbase-m1\timages/m1/system.img\terofs\t5071", "m1\tv2\tbase-m1\timages/m1/system.img\terofs\t5071") && table.size == 8) { table }
         check("m3\tkernel\tport_k2.ko\t7000" in IsolationTables.parts(answers).lines())
         check(IsolationTables.line(answers.last()) == "ISOLATION m3 v1 v2 -> base-m3 -> images/m3/system.img: port_k2.ko 7K, com.android.vndk.v30.apex 6K, kernel-modules 1K, b 1K") { IsolationTables.line(answers.last()) }
-    },
-    "class" to {
+    }
+
+    @Test fun `class`(): Unit = lab.run {
         named(missing("m1", "the class $ZOOM (zoom)") + "its menu shows the row zoom") { lose("m1", ZOOM) }
         named(missing("m2", "the class src/org/lumen/p/Old.java (old)") + "apps/proj/two.layers names the part") { lose("m2", "src/org/lumen/p/Old.java") }
         named(missing("m2", "the class $CLOCK (clock)") + "apps/proj/two.layers names the part") { lose("m2", CLOCK) }
@@ -126,26 +132,30 @@ private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
         named(foreign("m2", "the class $ZOOM (zoom)", "$HOST/$ZOOM as $ZOOM in P-m2") + NOBODY) { give("m2", "m1", ZOOM) }
         // A copy in a folder of the model itself is the same class.
         named(foreign("m2", "the class $ZOOM (zoom)", "devices/m2/Z.java as src/Z.java in P-m2")) { give("m2", "m1", ZOOM) { it.replace("$HOST/$ZOOM", "devices/m2/Z.java").replace(ZOOM, "src/Z.java") } }
-    },
-    "menu" to {
+    }
+
+    @Test fun menu(): Unit = lab.run {
         // The menu of the model decides, whatever the recipe says.
         named(foreign("m1", "the class $ZOOM (zoom)", HOST), foreign("m1", "the resource $TEXTS (zoom)", HOST), foreign("m1", "the component org.lumen.p.ZoomActivity (zoom)", "the manifest of P-m1")) {
             write("devices/m1/menu.json", """{"features": {"eye": {}}, "game_menu": {"enabled": true}}""")
         }
         named(foreign("m1", "the resource $PAD (game-menu)", "$GAME/$PAD")) { write("devices/m1/menu.json", """{"features": {"zoom": {}}, "game_menu": {"enabled": false}}""") }
         named(missing("m2", "the class $ZOOM (zoom)"), missing("m2", "the resource $TEXTS (zoom)"), missing("m2", "the component org.lumen.p.ZoomActivity (zoom)")) { write("devices/m2/menu.json", """{"features": {"zoom": {}}}""") }
-    },
-    "component" to {
+    }
+
+    @Test fun component(): Unit = lab.run {
         named(missing("m1", "the component org.lumen.p.ZoomActivity (zoom)")) { screen("m1", ".ZoomActivity", ".OtherActivity") }
         named(foreign("m2", "the component org.lumen.p.ZoomActivity (zoom)", "the manifest of P-m2") + NOBODY) { screen("m2", "    </application>", "$SCREEN    </application>") }
-    },
-    "resource" to {
+    }
+
+    @Test fun resource(): Unit = lab.run {
         named(missing("m1", "the resource $TEXTS (zoom)")) { lose("m1", TEXTS) }
         named(foreign("m2", "the resource $TEXTS (zoom)", "$HOST/$TEXTS")) { give("m2", "m1", TEXTS) }
         named(missing("m1", "the resource $PAD (game-menu)") + "its menu has the game menu") { lose("m1", PAD) }
         named(foreign("m2", "the resource $PAD (game-menu)", "$GAME/$PAD")) { give("m2", "m1", PAD) }
-    },
-    "sisters" to {
+    }
+
+    @Test fun sisters(): Unit = lab.run {
         // m1 and m2 share an interface, so a file of the shared folders that only one of them has needs a reason. m3 is no sister.
         named(foreign("m1", "the class src/org/lumen/p/Host.java (no part of Proj)", "$HOST/src/org/lumen/p/Host.java, which not every model")) { lose("m2", "src/org/lumen/p/Host.java") }
         // The same class from two shared folders is two classes. One that a model has in a folder of its own is its own.
@@ -153,37 +163,42 @@ private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
         named(foreign("m1", "the class $host (no part of Proj)", "$HOST/$host"), foreign("m2", "the class $host (no part of Proj)", "apps/other/$host")) { move("m2", host, "apps/other/$host") }
         named { move("m2", host, "devices/m2/$host") }
         named(foreign("m1", "the class src/org/lumen/p/X.java (no part of Proj)", "apps/proj/core/src/org/lumen/p/X.java")) { give("m1", "m1", ZOOM) { "src/org/lumen/p/X.java\t1\txx\tapps/proj/core/src/org/lumen/p/X.java" } }
-    },
-    "service" to {
+    }
+
+    @Test fun service(): Unit = lab.run {
         named(missing("m1", "the program $HDMI.sh (hdmi_receiver)") + "[capabilities] hdmi_receiver is yes") { plan("m1", "file\t-\tetc/hdmi.sh\t$HDMI.sh\t-\n", "") }
         named(foreign("m2", "the program $HDMI.rc (hdmi_receiver)", "$HDMI.rc as /system/etc/x.rc") + NOBODY) { more("m2", "etc/x.rc", "$HDMI.rc") }
         named(foreign("m2", "the program $HDMI.sh (hdmi_receiver)", "devices/m2/copy.sh as /system/etc/x.sh"), more = mapOf("devices/m2/copy.sh" to "sh hdmi")) { more("m2", "etc/x.sh", "devices/m2/copy.sh") }
         named(missing("m2", "the program vendors/v/hal/a/image/a.sh (a-programs)") + "its hal_family is a") { plan("m2", "vendors/v/hal/a/image/a.sh", "apps/log.sh") }
         named(foreign("m3", "the program vendors/v/hal/a/image/a.sh (a-programs)", "vendors/v/hal/a/image/a.sh")) { more("m3", "etc/a.sh", "vendors/v/hal/a/image/a.sh") }
         named(foreign("m2", "the program $LOADER.sh (kernel-modules)", "$LOADER.sh")) { more("m2", "etc/kmod.sh", "$LOADER.sh") }
-    },
-    "kernel" to {
+    }
+
+    @Test fun kernel(): Unit = lab.run {
         named(missing("m1", "the kernel module port_k1.ko (port_k1.ko)") + "the kernel of its stock is k1") { plan("m1", "file\t-\tetc/port_k1.ko\tinputs/port-k1\t-\n", "") }
         named(foreign("m1", "the kernel module port_k2.ko (port_k2.ko)", "the plan as /system/etc/port_k2.ko")) { more("m1", "etc/port_k2.ko", "inputs/port-k2") }
         // In an app too, and for a projector whose kernel has none.
         named(foreign("m2", "the kernel module port_k1.ko (port_k1.ko)", "assets/port_k1.ko of P-m2")) { give("m2", "m1", ZOOM) { "assets/port_k1.ko\t1\txx\tdevices/m2/port_k1.ko" } }
         val wrong = runCatching { answers { model("m3", "'k2'", "'k9'") } }.exceptionOrNull()
         check(wrong?.message == "devices/m3/model.toml: no vendor has a module for the kernel k9") { "$wrong" }
-    },
-    "interface" to {
+    }
+
+    @Test fun vendorInterface(): Unit = lab.run {
         named(missing("m1", "the vendor interface vendors/v/lines/one (one)") + "its model.toml extends this table") { lose("m1", "src/org/lumen/h/Codes.java") }
         named(foreign("m1", "the vendor interface vendors/v/lines/two (two)", "P-m1"), foreign("m1", "the class src/org/lumen/h/Codes2.java (no part of Proj)", "vendors/v/lines/two")) { give("m1", "m2", "src/org/lumen/h/Codes.java") { it.replace("h/Codes.java\t", "h/Codes2.java\t") } }
         named(missing("m3", "the vendor interface vendors/v/hal/b (b)") + "it is the hal_family of the model") { lose("m3", "src/org/lumen/h/B.java") }
         named(foreign("m3", "the vendor interface vendors/v/hal/a (a)", "P-m3")) { give("m3", "m1", "src/org/lumen/h/A.java") }
-    },
-    "base" to {
+    }
+
+    @Test fun base(): Unit = lab.run {
         named(missing("m1", "the part of the base ${vndk(33)} (com.android.vndk.v33.apex)") + "vendor_sdk of its stock is 33", foreign("m1", "the part of the base ${vndk(34)} (com.android.vndk.v34.apex)", "$LEFT, which keeps it for the recipe r-m1") + NOBODY) {
             model("m1", "vendor_sdk = '34'", "vendor_sdk = '33'")
         }
         // An app of the base that one recipe keeps has no reason in the files of any model.
         named(foreign("m2", "the part of the base app/Camera (Camera)", "$LEFT, which keeps it for the recipe r-m2") + NOBODY) { write(LEFT, left("app/Camera\tr-m2", "${vndk(30)}\tr-m3", "${vndk(34)}\tr-m1 r-m2")) }
-    },
-    "leftover" to {
+    }
+
+    @Test fun leftover(): Unit = lab.run {
         val texts = "$CORE/res/values/words.xml"
         val app = "$CORE/src/org/lumen/p/App.java"
         fun words(vararg names: String) = names.joinToString("", "<resources>\n", "</resources>\n") { "    <string name=\"$it\">$it</string>\n" }
@@ -195,17 +210,9 @@ private val cases = linkedMapOf<String, IsolationLab.() -> Unit>(
         for (how in listOf("$CORE/res/layout/page.xml" to "<a b=\"@string/old_note\" c=\"@drawable/dot\"/>", "vendors/v/hal/b/src/org/lumen/h/B.java" to "text(\"old_note\")", "vendors/v/hal/b/src/org/lumen/h/B.java" to "note(\"@old_note\")",
             "vendors/v/hal/a/src/org/lumen/h/A.java" to "text(\"old_\" + what)",
             "vendors/v/hal/a/src/org/lumen/h/A.java" to "text(what + \"_note\")", "$CORE/assets/rows.tsv" to "row\told_note\n")) named(more = mapOf(texts to words("note", "old_note"), app to "R.string.note R.layout.page R.drawable.dot", "$CORE/res/drawable/dot.xml" to "<vector/>", how))
-    },
-    "package" to {
-        named(missing("m3", "the package Other (Other)") + "its list apps has it", foreign("m3", "the package Proj (Proj)", "the package P-m3") + NOBODY) { model("m3", "apps = 'Proj'", "apps = 'Other'") }
-    },
-)
+    }
 
-/** Arguments: private scratch directory and the names of the cases, or all. */
-fun main(args: Array<String>) {
-    require(args.size == 2)
-    val lab = IsolationLab(Path.of(args[0]).toRealPath())
-    val asked = if (args[1] == "all") cases.keys else args[1].split(',').toSet().also { require(cases.keys.containsAll(it)) { "unknown case ${it - cases.keys}" } }
-    for ((name, case) in cases) if (name in asked) try { lab.case() } catch (wrong: Exception) { throw IllegalStateException("$name: ${wrong.message}", wrong) }
-    println("ISOLATION cases=${asked.size} made-up models, no app and no image")
+    @Test fun `package`(): Unit = lab.run {
+        named(missing("m3", "the package Other (Other)") + "its list apps has it", foreign("m3", "the package Proj (Proj)", "the package P-m3") + NOBODY) { model("m3", "apps = 'Proj'", "apps = 'Other'") }
+    }
 }

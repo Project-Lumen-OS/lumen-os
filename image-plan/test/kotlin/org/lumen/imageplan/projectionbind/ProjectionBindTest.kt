@@ -3,10 +3,12 @@ package org.lumen.imageplan.projectionbind
 
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.Security
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.AppProjection
 import org.lumen.imageplan.Bench
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ModelPackages
 import org.lumen.imageplan.Planner
@@ -21,15 +23,13 @@ import org.lumen.imageplan.PrepackTreeAudit.Entry
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.ReviewApk
-import org.lumen.imageplan.StandIns
-import org.lumen.imageplan.teachingModule
 import org.lumen.imageplan.apkdelta.ApkDelta
 import org.lumen.imageplan.apkdelta.ApkDeltaRejected
 import org.lumen.imageplan.baseproof.ReviewedSystemBase
 import org.lumen.imageplan.createPrivateDirectory
 import org.lumen.imageplan.digest
-import org.lumen.imageplan.taken
 import org.lumen.imageplan.projector
+import org.lumen.imageplan.taken
 import org.lumen.imageplan.treebind.TreeBind
 import org.lumen.imageplan.treebind.TreeBindBound
 import org.lumen.imageplan.treebind.TreeBindDeclared
@@ -130,9 +130,12 @@ private class Lab(module: Path, private val scratch: Path) {
 private fun AppLayout.path(app: String) = entries.single { it.app == app }.path
 private fun AppProjection.others(own: ReviewApk) = producers.values.filter { it.app == own.app && it != own }
 
-private val cases = linkedMapOf<String, Lab.() -> String>(
+class ProjectionBindTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { scratch.toRealPath().let { Lab(Here.teachingModule(it), it) } }
+
     // Every declared model. The expected variants come from the tables.
-    "exact" to {
+    @Test fun exact(): Unit = lab.run {
         val tables = (bench.placements()).groupBy { it[1] }
         for ((model, job) in set.jobs) {
             val run = staged(model = model)
@@ -143,10 +146,10 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
             for (row in tables.getValue(model)) check(receipt.recipes[row[0]] == row[2].takeUnless { row[0] in test })
             check(receipt.recipes[PROJECTOR] == "Projector-${job.first.profile.id}")
         }
-        "models=${set.jobs.size} apks=${set.jobs.values.sumOf { it.second.size }} projectors=${set.jobs.values.map { it.first.projector() }.distinct().size}"
-    },
+    }
+
     // Stage, delta and review agree on another variant: right name, right place and its own valid pin.
-    "foreign-variant" to {
+    @Test fun foreignVariant(): Unit = lab.run {
         val seen = sortedMapOf<String, Int>()
         // One model for each code build of the Projector with the packages of all other models, then the other apps of the largest one.
         val targets = set.jobs.map { (model, job) -> model to job.second.single { it.app == PROJECTOR } }.distinctBy { (model, _) -> set.jobs.getValue(model).first.projector() } +
@@ -162,27 +165,24 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         }
         // The neutral files differ in length by chance, so only the total is fixed.
         check(seen.filterKeys { it.startsWith(PROJECTOR) }.values.sum() == set.jobs.values.distinctBy { it.first.projector() }.size * (bench.models - 1)) { "$seen" }
-        "$seen"
-    },
+    }
+
     // Another package than the one that was staged and reviewed, and not all of them. Where the bytes are the same the receipt still names the build that is said to have made them.
-    "wrong-record" to {
+    @Test fun wrongRecord(): Unit = lab.run {
         val clean = staged()
         val (layout, apks) = set.jobs.getValue(model)
-        var same = 0
-        var all = 0
         for (own in apks) for (other in set.others(own)) {
             val packages = ModelPackages(layout, apks.with(own, other))
             // The neutral files of builds with one pin differ in length by chance.
             val issue = if (Files.size(own.file) != Files.size(other.file)) "SIZE" else if (other.pin != own.pin) "SHA" else null
-            if (issue == null) { check(clean.check(packages).recipes[own.app] == other.recipe); same++ } else refuse("delta $issue ${own.app}") { clean.check(packages) }
-            all++
+            if (issue == null) { check(clean.check(packages).recipes[own.app] == other.recipe) } else refuse("delta $issue ${own.app}") { clean.check(packages) }
         }
         for (wrong in listOf(apks.dropLast(1), apks.drop(1), apks.reversed(), apks + apks.last(), emptyList())) refuse("projection incomplete or unordered app inputs") { ModelPackages(layout, wrong) }
         clean.check(set)
-        "records=$all same=$same"
-    },
+    }
+
     // A file replaced after the projection was built. Its content still promises the pin, and the stage is right.
-    "changed-producer" to {
+    @Test fun changedProducer(): Unit = lab.run {
         val set = published()
         val run = staged(set)
         val (_, apks) = set.jobs.getValue(model)
@@ -209,10 +209,10 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         Files.delete(own.file)
         Files.move(copy, own.file)
         run.check(set)
-        "apps=${apks.size}"
-    },
+    }
+
     // Reviewed as another change, or already in the base: the bytes of a producer outside its placement.
-    "repeated" to {
+    @Test fun repeated(): Unit = lab.run {
         val (_, apks) = set.jobs.getValue(model)
         for (apk in apks) {
             val bytes = mapOf(SPARE to Files.readAllBytes(apk.file))
@@ -224,19 +224,19 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         val neutral = mapOf(SPARE to "NEUTRAL other\n".encodeToByteArray())
         staged(files = neutral).check(set)
         staged(old = neutral).check(set)
-        "copies=${apks.size}"
-    },
-    "model" to {
+    }
+
+    @Test fun model(): Unit = lab.run {
         // Two models with the same apps at the same places: the layout identity separates them before any package is compared.
         val (one, two) = set.jobs.entries.groupBy { (_, job) -> job.first.entries.map { it.path } }
             .values.first { it.size > 1 }.map { staged(model = it.key) }
         refuse("delta LAYOUT") { one.check(two.packages(set)) }
         refuse("delta LAYOUT") { one.check(set, delta = two.delta) }
         refuse("delta DELTA") { one.check(two.packages(set), two.delta) }
-        "foreign"
-    },
+    }
+
     // The delta or the stage lacks an app, or the stage changed after the bind.
-    "incomplete" to {
+    @Test fun incomplete(): Unit = lab.run {
         val run = staged()
         val edits = run.delta.body.edits
         for ((app, path) in run.layout.entries) {
@@ -256,20 +256,5 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         refuse("stage EXTRA") { run.check(set) }
         Files.delete(run.dir.resolve(SPARE))
         run.check(set)
-        "apps=${run.layout.entries.size}"
-    },
-)
-
-/** Arguments: teaching tables, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3)
-    val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching projectionbind cases" }
-    check(Security.insertProviderAt(StandIns, 1) == 1)
-    val scratch = Path.of(args[1]).toRealPath()
-    val lab = Lab(teachingModule(Path.of(args[0]), scratch), scratch)
-    for (name in names) {
-        println("PROJECTIONBIND PASS $name ${cases.getValue(name)(lab)}")
     }
-    println("PROJECTIONBIND cases=${names.size} refused=${lab.refused} neutral files, no APK, NOT_GRANTED")
 }

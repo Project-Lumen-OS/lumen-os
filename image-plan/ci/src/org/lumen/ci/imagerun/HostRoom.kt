@@ -9,15 +9,6 @@ import java.nio.file.StandardOpenOption.CREATE
 import java.nio.file.StandardOpenOption.WRITE
 import java.time.Duration
 import java.time.Instant
-import org.lumen.ci.pool.Demand
-import org.lumen.ci.pool.Job
-import org.lumen.ci.pool.Mode
-import org.lumen.ci.pool.Origin
-import org.lumen.ci.pool.PoolInventory
-import org.lumen.ci.pool.PoolPlanner
-import org.lumen.ci.pool.Reason
-import org.lumen.ci.pool.Runner
-import org.lumen.ci.pool.Snapshot
 
 /** The state that the jobs of one host share, outside of every checkout. The lock is held by one process at a time. */
 internal class HostState(val root: Path, inputs: ImageInputs) {
@@ -63,19 +54,18 @@ private fun memoryLimit(): Long? {
 
 /**
  * Whether this host can take one more image now, or the trees of a whole plan. GitHub gives a job to any free runner of the pool, so the slots are its part. It
- * does not know the disk, the memory or a second runner on the same host. That is asked here, by the rule of [PoolPlanner], before
+ * does not know the disk, the memory or a second runner on the same host. That is asked here, by [Runner.refuses], before
  * anything large is written. A place is held by a small file with its [Demand] until the job gives it back or its time is over. The space of a running
  * image counts in full although a part of it is written already: that errs on the safe side.
  */
-internal class HostRoom(private val pool: PoolPlanner, private val state: HostState, private val runner: Runner) {
-    fun take(holder: String, model: String, now: Instant, host: HostNow, demand: Demand = IMAGE_DEMAND): Reason? = state.locked("room") { place ->
+internal class HostRoom(private val state: HostState, private val runner: Runner) {
+    fun take(holder: String, now: Instant, host: HostNow, demand: Demand = IMAGE_DEMAND): Reason? = state.locked("room") { place ->
         val held = leases(place, now).filterKeys { it != holder }.values
         val seen = runner.copy(total = host.total, freeMemoryMib = (host.memoryMib - held.sumOf { it.memoryMib }).coerceIn(0, host.total.memoryMib),
             freeDiskMib = (host.diskMib - held.sumOf { it.diskMib }).coerceIn(0, host.total.diskMib), occupiedSlots = minOf(held.size, runner.slots))
-        val job = Job("j_0", model, Mode.LOCAL_IMAGE, now, 0, demand, requiresTrustedRunner = true)
-        val answer = pool.place(Snapshot(Origin.INTERNAL, now, listOf(job), PoolInventory.validated(listOf(seen))))
-        if (answer.assignments.isNotEmpty()) Table(KIND, listOf(listOf("until", "${now.plus(HOLD).epochSecond}"), listOf("memory", "${demand.memoryMib}"), listOf("disk", "${demand.diskMib}"))).write(place.resolve(file(holder)))
-        answer.blocked.singleOrNull()?.reason
+        val refused = seen.refuses(demand)
+        if (refused == null) Table(KIND, listOf(listOf("until", "${now.plus(HOLD).epochSecond}"), listOf("memory", "${demand.memoryMib}"), listOf("disk", "${demand.diskMib}"))).write(place.resolve(file(holder)))
+        refused
     }
 
     fun giveBack(holder: String): Boolean = state.locked("room") { place -> Files.deleteIfExists(place.resolve(file(holder))) }

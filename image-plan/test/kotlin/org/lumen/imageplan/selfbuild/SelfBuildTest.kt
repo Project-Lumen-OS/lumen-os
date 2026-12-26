@@ -3,9 +3,11 @@ package org.lumen.imageplan.selfbuild
 
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.Security
-import org.lumen.imageplan.PrepackTreeAudit.Node
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.StandIns
+import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.imageanswers.BaseOrigin
 import org.lumen.imageplan.packinputs.Desk
@@ -14,7 +16,6 @@ import org.lumen.imageplan.packinputs.PackInputsIssue
 import org.lumen.imageplan.packinputs.PackInputsRefused
 import org.lumen.imageplan.packinputs.PackOrder
 import org.lumen.imageplan.publishedPackages
-import org.lumen.imageplan.quietly
 import org.lumen.imageplan.selfbuild.SelfIssue.*
 import org.lumen.imageplan.systemlayer.LayerDesk
 import org.lumen.imageplan.systemlayer.LayerTables
@@ -58,9 +59,12 @@ private class SelfLab(val module: Path, scratch: Path) {
     fun refuse(issue: PackInputsIssue, where: String, desk: Desk = own(), change: Desk.() -> Unit = {}) = refuse<PackInputsRefused>("$issue $where", desk.apply(change)) { it.issue == issue && where in it.where }
 }
 
-private val cases = linkedMapOf<String, SelfLab.() -> String>(
+class SelfBuildTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { StandIns.use(); SelfLab(Here.module, scratch.toRealPath()) }
+
     // The same chain takes it and says so in the place of the recorded base.
-    "accepted" to {
+    @Test fun accepted(): Unit = lab.run {
         val own = own()
         lab.stage(own)
         val rows = lab.said(own)
@@ -77,10 +81,10 @@ private val cases = linkedMapOf<String, SelfLab.() -> String>(
         check(listOf("review", "none", "0", "none", "none") in lab.said(own))
         val (trees, problems) = lab.matrixAnswer(own)
         check(trees == listOf(OWN) && problems.isEmpty()) { "$trees $problems" }
-        "nodes=${rows.single { it[0] == "nodes" }[1]}"
-    },
+    }
+
     // The product, the ABI and the stamp are asked of base.tsv, and then of the base itself.
-    "kind" to {
+    @Test fun kind(): Unit = lab.run {
         refuse(PRODUCT, "has the product neutral, and base.tsv has generic") { row("product", "generic") }
         refuse(ABI, "needs a base for arm64-v8a, and base.tsv has armeabi-v7a") { row("abi", "armeabi-v7a") }
         refuse(MODEL, "in the place of other") { row("base", "other") }
@@ -99,10 +103,10 @@ private val cases = linkedMapOf<String, SelfLab.() -> String>(
         for ((id, source, word) in listOf(Triple("g0082", other.source, "arm32"), Triple("g0058", model.base.source, "needs the base"))) runCatching { base(source).requireFor(tables.models.getValue(id), "arm64-v8a", tables) }.exceptionOrNull().let { check(it is SelfRefused && it.issue == MODEL && word in it.where) { "$id: $it" }; refused++ }
         val compiled = tables.models.getValue("g0058")
         runCatching { own().run { row("base", compiled.base.name); SelfBase.load(records) }.requireFor(compiled, "armeabi-v7a", tables) }.exceptionOrNull().let { check(it is SelfRefused && it.issue == MODEL && "compiled for the recorded base" in it.where) { "$it" }; refused++ }
-        "asked"
-    },
+    }
+
     // Only the word about the build of the base follows the own base. Everything else in the plan is what somebody has reviewed.
-    "stamp" to {
+    @Test fun stamp(): Unit = lab.run {
         val tables = LayerTables.load(module.resolve("layer"))
         val own = own().run { row("base", "arm64"); SelfBase.load(records) }
         for (model in listOf("g0082", "g0111")) {
@@ -112,34 +116,16 @@ private val cases = linkedMapOf<String, SelfLab.() -> String>(
             val word = tables.models.getValue(model).words["INCREMENTAL"]
             check(changed.all { (old, new) -> if (old.startsWith("base\t")) own.ground.image in new else word != null && old.replace(word, "$BUILT.lumen10") == new } && changed.size > if (word == null) 0 else 2) { "$changed" }
         }
-        "word=INCREMENTAL"
-    },
-    "missing" to {
+    }
+
+    @Test fun missing(): Unit = lab.run {
         val names = listOf("sources.tsv", "inventory.tsv", "origin.tsv", "capabilities.tsv", SelfBase.FILE)
         for (name in names) refuse(PackInputsIssue.MISSING, name) { Files.delete(document(name)) }
         refuse(PackInputsIssue.MISSING, "build list") { Files.delete(records.resolve(SelfBase.LIST)) }
-        "records=${names.size}"
-    },
-    // Not even with a decision that would let a recorded base have the version of a release.
-    "release" to {
-        refuse(PackInputsIssue.RELEASE, "an image on a base of your own has the version 0.0.0") { version = "1.0.10-beta4"; commit = "0123456789".repeat(4) }
-        "1.0.10-beta4"
-    },
-)
-
-/** Arguments: module directory, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3)
-    val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching self build cases" }
-    check(Security.insertProviderAt(StandIns, 1) == 1)
-    val lab = SelfLab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath())
-    // One failed case must not hide what the others found.
-    val failed = names.filter { name ->
-        val result = quietly { cases.getValue(name)(lab) }
-        println("SELF BUILD ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "SelfBuildTest" in it.className }.take(3).map { it.lineNumber }}" }}")
-        result.isFailure
     }
-    check(failed.isEmpty()) { "SELF BUILD failed=$failed" }
-    println("SELF BUILD cases=${names.size} refused=${lab.refused} neutral base, no APK, image or build, NOT_GRANTED")
+
+    // Not even with a decision that would let a recorded base have the version of a release.
+    @Test fun release(): Unit = lab.run {
+        refuse(PackInputsIssue.RELEASE, "an image on a base of your own has the version 0.0.0") { version = "1.0.10-beta4"; commit = "0123456789".repeat(4) }
+    }
 }

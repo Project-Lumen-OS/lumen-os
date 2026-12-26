@@ -12,7 +12,7 @@ import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.paxreader.PaxReaderArray
 import org.lumen.imageplan.paxreader.PaxReaderSource
 
-// Neutral images only. How they were made and what they have to be read as is in src/packagingTest/ext4/MANIFEST.txt.
+// Neutral images only. How they were made and what they have to be read as is in test/fixtures/ext4/MANIFEST.txt.
 internal const val PAGE = 4096
 private const val HEAD = 1024
 

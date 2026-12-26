@@ -9,6 +9,9 @@ import java.nio.file.Path
 import java.util.zip.CRC32
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.Here
 
 // Neutral texts and packages made here, no file of a base and no APK of a build. Every expected text is written by hand.
 private const val SYSTEM = "# neutral\n\nro.a=1\n ro.b = 2 \nro.c=3\nro.lineage.display.version=old\n# end\n"
@@ -26,7 +29,6 @@ ro.q=@WHO@
 +ro.code=@VC@
 """
 
-private fun String.bytes() = encodeToByteArray()
 
 private fun inputs(edits: String = EDITS, model: String = "# stock\nro.m=a=b\n", vendor: String = "# vendor\nlog.tag.X=I\n",
     more: List<String> = listOf("[system]\n+ro.more=@WHO@\n[product]\n+ro.empty=\n"), words: Map<String, String> = mapOf("WHO" to "me,you"),
@@ -161,8 +163,11 @@ private val known = setOf("p.BOTH", "p.FLAG", "p.OLD", "p.OLDER")
 private fun list(vararg rows: Pair<String, String>) = rows.joinToString("", "<?xml version=\"1.0\"?>\n<permissions>", "</permissions>") { (app, body) ->
     "<privapp-permissions package=\"$app\">$body</privapp-permissions>" }.bytes()
 
-private val cases = linkedMapOf<String, Lab.() -> Unit>(
-    "props" to {
+class LayerEditsTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { Lab(scratch.toRealPath(), Here.checkout.resolve("vendors/xgimi/image/keylayout"), Here.checkout.resolve("vendors/xgimi/image/test/keylayout")) }
+
+    @Test fun props(): Unit = lab.run {
         val (system, product) = props(inputs())
         check(system == "# neutral\n\nro.a=1.2.3-beta4 of 202603050607-x\n ro.b = 2 \nro.lineage.display.version=1.2.3-beta4 (kmuradoff)\n# end\n" +
             "ro.date=Thu Mar  5 06:07:00 UTC 2026=1772690820\nro.more=me,you\n") { system }
@@ -171,8 +176,9 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         // The key of a line is what init reads, and the whole line is replaced.
         check("\nro.b=5\n" in props(inputs(EDITS.replace("-ro.c", "ro.b=5"))).first)
         check(props(inputs(model = "")).second.endsWith("log.tag.X=I\n# ---- model\n"))
-    },
-    "props-refused" to {
+    }
+
+    @Test fun propsRefused(): Unit = lab.run {
         fun edits(old: String, new: String) = inputs(EDITS.replace(old, new).also { check(it != EDITS) })
         refuse("ro.a is there 0 times") { props(inputs(), system = SYSTEM.replace("ro.a", "ro.z")) }
         refuse("ro.a is there 2 times") { props(inputs(), system = SYSTEM + "ro.a=1\n") }
@@ -207,8 +213,9 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         for (mark in listOf("", "model", "# a\nro.x=1")) refuse("mark: not one comment line") { props(inputs(mark = mark)) }
         refuse("system build.prop: a carriage return") { props(inputs(), system = SYSTEM.replace("\n", "\r\n")) }
         refuse("product build.prop: not UTF-8") { LayerEditProps.build(SYSTEM.bytes(), byteArrayOf(-1), inputs()) }
-    },
-    "version" to {
+    }
+
+    @Test fun version(): Unit = lab.run {
         val id = "202612312359"
         for ((version, code) in mapOf("0.0.0" to "99", "1.0.10" to "1001099", "1.0.10-beta1" to "1001001", "1.0.10-beta49" to "1001049",
             "2.11.3-rc1" to "2110351", "12.99.99-rc48" to "12999998", "1.0.10-beta1-trial1" to "1001000", "1.1.0-beta21-trial2" to "1010020")) check(filled("@VC@", version, id) == code) { version }
@@ -216,16 +223,18 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         for (version in listOf("1.0.0-beta0", "1.0.0-beta50", "1.0.0-rc0", "1.0.0-rc49")) refuse("beta 1 to 49 or rc 1 to 48") { filled("@VC@", version, id) }
         // Only a file that asks for the number needs a release version.
         check(filled("@V@", "t20", id) == "t20")
-    },
-    "build-id" to {
+    }
+
+    @Test fun buildId(): Unit = lab.run {
         val days = listOf("Thu Jan  1", "Sun Feb  1", "Sun Mar  1", "Wed Apr  1", "Fri May  1", "Mon Jun  1", "Wed Jul  1", "Sat Aug  1", "Tue Sep  1", "Thu Oct  1", "Sun Nov  1", "Tue Dec  1")
         for ((at, day) in days.withIndex()) check(filled("@DATE@", "1", "2026%02d010009".format(at + 1)) == "$day 00:09:00 UTC 2026")
         check(filled("@UTC@ @DATE@", "1", "202802292359-tail") == "1835481540 Tue Feb 29 23:59:00 UTC 2028")
         check(filled("@BID@", "1", "any") == "any")
         for (id in listOf("", "20260101000", "x202601010000")) refuse("no minute in front") { filled("@UTC@", "1", id) }
         for (id in listOf("202602290000", "202613010000", "202601012400", "202601010060")) refuse("no such minute") { filled("@DATE@", "1", id) }
-    },
-    "first-start" to {
+    }
+
+    @Test fun firstStart(): Unit = lab.run {
         val settings = "# first\nro.product.locale=en-US\n\npersist.sys.timezone=\n# last\n\n\n"
         val product = "# a\nro.product.locale=xx\n persist.sys.timezone = x\nro.product.locale.region=X\nro.product.locale.language=x\nimport /a.prop\nro.b=1\n\n\n"
         fun first(product: String, settings: String) = LayerEditProps.firstStart(product.bytes(), settings.bytes()).decodeToString()
@@ -235,14 +244,16 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         refuse("no setting") { first(product, "# only\n") }
         refuse("a key is there twice") { first(product, "a=1\na=1\n") }
         refuse("first start line 2: not KEY=VALUE") { first(product, "a=1\nb\n") }
-    },
-    "patch" to {
+    }
+
+    @Test fun patch(): Unit = lab.run {
         val diff = "--- a/k.kl\n+++ b/k.kl\n@@ -2,1 +2,2 @@\n-key 2 B\n+key 2 D  # own\n+# key 3\n"
         fun patched(file: String) = LayerEdits.patched(file.encodeToByteArray(), diff.encodeToByteArray()).decodeToString()
         check(patched("key 1 A\nkey 2 B\nkey 4 C\n") == "key 1 A\nkey 2 D  # own\n# key 3\nkey 4 C\n")
         refuse("diff: does not fit at line 2. The shared file has changed") { patched("key 1 A\nkey 2 E\nkey 4 C\n") }
-    },
-    "power-keys" to {
+    }
+
+    @Test fun powerKeys(): Unit = lab.run {
         val other = "Vendor_045e_Product_0719.kl" to "key 1 ESCAPE\n# key 2 STB_POWER WAKE\n"
         // Only changed files come back, and a file without a rule never does.
         check(keys(other, "readme.txt" to "key 1 STB_POWER") == layouts.mapValues { it.value.second })
@@ -252,8 +263,9 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         val resume = "key 190 STB_POWER WAKE\nkey 75 STB_POWER WAKE\nkey 116 WAKEUP # own\nkey 139 HOME"
         check("\nkey 116 WAKEUP # own\n" in keys("Vendor_3697_Product_0001.kl" to resume).getValue("Vendor_3697_Product_0001.kl"))
         check("Vendor_26e3_Product_af02.kl" in keys("Vendor_26e3_Product_af02.kl" to "key 116 STB_POWER WAKE\n"))
-    },
-    "power-keys-refused" to {
+    }
+
+    @Test fun powerKeysRefused(): Unit = lab.run {
         val infrared = "Vendor_3697_Product_0001.kl"
         val remote = "Vendor_000d_Product_3838.kl"
         val focus = "Vendor_000d_Product_3843.kl"
@@ -275,9 +287,10 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         refuse("$infrared: STB_POWER on a key") { keys(infrared to layouts.getValue(infrared).first + "key 7 STB_POWER\n") }
         refuse("Other.kl: STB_POWER on a key") { keys("Other.kl" to "key 113 STB_POWER WAKE # x\n") }
         refuse("Other.kl: a carriage return") { keys("Other.kl" to "key 1 ESCAPE\r\n") }
-    },
+    }
+
     // The tests of the remotes replay keys on the finished layouts, so these have to be what the edits make of the placed ones.
-    "finished-layouts" to {
+    @Test fun finishedLayouts(): Unit = lab.run {
         fun read(directory: Path) = Files.list(directory).use { all -> all.filter { "$it".endsWith(".kl") }.toList() }.associate { "${it.fileName}" to Files.readString(it) }
         val all = read(placed)
         val made = mapOf("mt9681" to LayerEditKeys.apply(all.mapValues { it.value.bytes() }).mapValues { it.value.decodeToString() },
@@ -287,15 +300,17 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
             check(kept.keys == layouts.keys) { "$name: ${kept.keys} and not ${layouts.keys}" }
             for ((file, text) in layouts) check(kept[file] == text) { "$finished/$name/$file is not what the edit makes of $placed/$file" }
         }
-    },
-    "empty-zip" to {
+    }
+
+    @Test fun emptyZip(): Unit = lab.run {
         val full = ByteArrayOutputStream().also { out -> ZipOutputStream(out).use { it.putNextEntry(ZipEntry("a")); it.write(1) } }.toByteArray()
         val empty = LayerEdits.emptyZip(full)
         check(empty.size == 22 && empty.contentEquals(ByteArrayOutputStream().also { ZipOutputStream(it).close() }.toByteArray()))
         refuse("no entry already") { LayerEdits.emptyZip(empty) }
         for (other in listOf(ByteArray(0), "P".bytes(), "neutral".bytes())) refuse("is no zip") { LayerEdits.emptyZip(other) }
-    },
-    "debloat" to {
+    }
+
+    @Test fun debloat(): Unit = lab.run {
         val paths = setOf("system/app", "system/app/One", "system/app/One/One.apk", "system/app/One/oat", "system/app/One/oat/x", "system/app/OneMore",
             "system/app/Two.apk", "system/app/Two2.apk", "system/app/Sub", "system/app/Sub/Two.apk", "system/link")
         val head = "layer-debloat\t1\npath\tkept\twhy\n"
@@ -327,8 +342,9 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         // The class path names the module, and not one whose name only begins so.
         check(LayerDebloat.modules(setOf("a/com.a.apex", "com.b.c.capex", "a/com.a", "apex/x.apex/y")) == listOf("com.a", "com.b.c"))
         check(LayerDebloat.needed("com.a", "\u0000/apex/com.a/javalib/a.jar".bytes()) && !LayerDebloat.needed("com.a", "/apex/com.a.b/javalib/a.jar".bytes()))
-    },
-    "privileged" to {
+    }
+
+    @Test fun privileged(): Unit = lab.run {
         for (short in listOf(true, false)) for (plain in listOf(true, false))
             check(LayerEditApps.privileged(apk(*framework.toTypedArray(), short = short, plain = plain)) == known) { "short=$short plain=$plain" }
         // Lengths with two parts, in both forms.
@@ -339,8 +355,9 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         refuse("defines no privileged permission") { LayerEditApps.privileged(apk(owner("android"), permission("p.SIGNATURE", 2))) }
         refuse("protectionLevel is no number") { LayerEditApps.privileged(apk(permission("p.A", 1, 0x01))) }
         refuse("a permission without a sound name") { LayerEditApps.privileged(apk(Element("permission", Attribute("protectionLevel", LEVEL, 0x11, null, 0x10)))) }
-    },
-    "allow-list" to {
+    }
+
+    @Test fun allowList(): Unit = lab.run {
         fun wants(app: String, vararg names: String) = arrayOf(owner(app), *names.map { named("uses-permission", it) }.toTypedArray())
         val apps = mapOf("system/priv-app/B/B.apk" to apk(*wants("app.b", "p.OLD", "p.FLAG", "p.OLD", "p.SIGNATURE", "p.unknown")),
             "system/priv-app/A/A.apk" to apk(owner("app.a"), named("uses-permission-sdk-23", "p.BOTH"), named("permission", "p.FLAG"), short = false),
@@ -374,8 +391,9 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
             refuse("a uses-permission without a sound name") { one(owner("a"), named("uses-permission", name)) }
         }
         refuse("a uses-permission without a sound name") { one(owner("a"), Element("uses-permission", Attribute("name", NAME, 1, null, 7))) }
-    },
-    "partitions" to {
+    }
+
+    @Test fun partitions(): Unit = lab.run {
         fun app(name: String) = apk(owner(name), named("uses-permission", "p.OLD"), named("uses-permission", "p.FLAG"), named("uses-permission", "p.free"))
         val apps = mapOf("system/priv-app/A/A.apk" to app("a"), "system/product/priv-app/B/B.apk" to app("b"), "system/system_ext/priv-app/C/C.apk" to app("c"))
         val given = "<permission name=\"p.OLD\"/>"
@@ -401,16 +419,18 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
             mapOf("a" to setOf("p.FLAG"), "d" to setOf("p.FLAG")))
         for (text in listOf("", "<permissions>", "<!DOCTYPE permissions [<!ENTITY a \"text\">]><permissions>&a;</permissions>"))
             refuse("no readable XML in a.xml") { LayerEditApps.denied(mapOf("etc/permissions/a.xml" to text.bytes())) }
-    },
-    "props-without-model" to {
+    }
+
+    @Test fun propsWithoutModel(): Unit = lab.run {
         // A model whose properties an init file sets has no lines here. The mark stays.
         val (system, product) = props(inputs(EDITS + "+ro.url=@URL@\n+ro.id=@ID@\n", model = "", words = mapOf("WHO" to "me,you", "URL" to "https://a.b/c-d.json", "ID" to "x-1.2.3-beta4-202603050607np")))
         check(system == props(inputs()).first)
         check(product == "ro.p=1\n#ro.q=no\nro.q=me,you\nro.lumen.version=1.2.3-beta4\nro.lumen.build_id=x-1.2.3-beta4-202603050607-x\nro.code=1020304\n" +
             "ro.url=https://a.b/c-d.json\nro.id=x-1.2.3-beta4-202603050607np\nro.empty=\nlog.tag.X=I\n# ---- model\n") { product }
         refuse("unknown placeholder") { props(inputs(EDITS + "+ro.url=@URL@\n", model = "")) }
-    },
-    "model-props" to {
+    }
+
+    @Test fun modelProps(): Unit = lab.run {
         val sums = listOf("1".repeat(64), "2".repeat(64))
         val table = "# neutral\n## Two versions of one model,\n## and one of another.\n#model\tstock\n" +
             "M0001\tv1.0.1\tab_model_prop_one.txt\t${sums[0]}\tD1\tread\n\nM0001\tv1.0.12\tab_model_prop_one.txt\t${sums[1]}\tD2\tread\nN000X\tv2.10.0\tcd_model_prop_2.txt\t${sums[1]}\tE\trule\n"
@@ -461,8 +481,9 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         refuse("not the one that") { ask(rest = texts.map { (name, text) -> name to text.replace("-1", "-2") }) }
         refuse("model_props.rc: not the name of the init file of lumen_model_props.tsv") { ask(name = "model_props.rc") }
         refuse("other files than its rows name") { ask(rest = texts.dropLast(1)) }
-    },
-    "damaged-package" to {
+    }
+
+    @Test fun damagedPackage(): Unit = lab.run {
         val whole = manifest(framework)
         fun packed(bytes: ByteArray) = apk(listOf("AndroidManifest.xml" to bytes))
         fun ask(bytes: ByteArray) = LayerEditApps.privileged(packed(bytes))
@@ -497,18 +518,5 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
             val e = runCatching { ask(whole.copyOf().also { it[at] = value.toByte(); it[at + 1] = (value shr 8).toByte() }) }.exceptionOrNull()
             check(e == null || e is LayerEditRefused) { "field $at=$value: $e" }
         }
-    },
-)
-
-fun main(args: Array<String>) {
-    require(args.size == 4) { "expected scratch parent, selection, placed and finished layouts" }
-    val lab = Lab(Files.createTempDirectory(Path.of(args[0]).toRealPath(), "layeredits"), Path.of(args[2]), Path.of(args[3]))
-    val names = if (args[1] == "all") cases.keys.toList() else args[1].split(",")
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: unknown layer edits case" }
-    for (name in names) {
-        lab.refused = 0
-        cases.getValue(name)(lab)
-        println("LAYEREDITS CASE $name OK refused=${lab.refused}")
     }
-    println("LAYEREDITS CASES ${names.size}/${cases.size}")
 }

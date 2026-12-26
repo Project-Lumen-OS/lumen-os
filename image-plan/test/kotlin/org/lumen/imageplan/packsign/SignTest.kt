@@ -3,12 +3,13 @@ package org.lumen.imageplan.packsign
 
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.Security
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
-import org.lumen.imageplan.StandIns
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.ext4reader.Ext4Lab
 import org.lumen.imageplan.matrix.signOrder
@@ -30,7 +31,6 @@ import org.lumen.imageplan.systemlayer.LayerTools
 import org.lumen.imageplan.systemlayer.LayerWord
 import org.lumen.imageplan.systemlayer.manifest
 import org.lumen.imageplan.systemlayer.sister
-import org.lumen.imageplan.teachingModule
 
 // From the certificates in a finished tree to the order for the signing computer, and from what comes back to the signed tree, with every way in which it can be wrong. The keys live as long as this
 // JVM, the packages and modules are made by SignLab, and the desk around them is the neutral one of PackInputsTest. No package, module or key of an image.
@@ -159,9 +159,15 @@ private class SignCases(val lab: InputsLab, val files: ByteArray) {
     fun tree(desk: Desk, path: String): ByteArray = Files.readAllBytes(desk.destination.resolve("tree/$path"))
 }
 
-private val cases = linkedMapOf<String, SignCases.() -> String>(
+class SignTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy {
+        val place = scratch.toRealPath()
+        SignCases(InputsLab(Here.teachingModule(place), place), Ext4Lab(Here.ext4, Files.createDirectory(place.resolve("ext4")), place).image("plain").raw.clone())
+    }
+
     // The form of a package: every byte has a place in it.
-    "zip" to {
+    @Test fun zip(): Unit = lab.run {
         fun read(bytes: ByteArray) = SignZip(PaxReaderArray(bytes))
         val whole = SignLab.zip(items(), 64)
         val zip = read(whole)
@@ -183,10 +189,10 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         // A zip in another one is the content of an entry and nothing else.
         val inside = SignLab.zip(listOf(SignItem("a", SignLab.zip(listOf(SignItem("b", "neutral"))))))
         check(read(inside).entries.single().name == "a")
-        "entries=${zip.entries.size}"
-    },
+    }
+
     // One signer, his certificate, both schemes and every digest.
-    "scheme" to {
+    @Test fun scheme(): Unit = lab.run {
         val plain = SignLab.zip(items())
         fun verified(bytes: ByteArray, least: Int? = 34) = SignScheme.verified(SignZip(PaxReaderArray(bytes))) { least }.sha256
         fun two(change: (ByteArray) -> ByteArray = { it }) = SignLab.scheme(plain, 2, listOf(Keys.own), attributes = SignLab.beside, change = change)
@@ -210,10 +216,10 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         refuse("its signature is about another content") { verified(block().also { it[4000]++ }) }
         // The first scheme alone is an old signature that nobody may take for none.
         refuse("only signed by the first scheme") { SignScheme.claimed(SignZip(PaxReaderArray(SignLab.zip(small("a") + SignItem("META-INF/CERT.RSA", "neutral"))))) }
-        "sound=4"
-    },
+    }
+
     // The same package with another signature, and nothing else.
-    "package" to {
+    @Test fun `package`(): Unit = lab.run {
         val before = SignLab.sign(SignLab.zip(items()), Keys.platform)
         fun after(items: List<SignItem> = items(), key: SignKey = Keys.own) = SignLab.sign(SignLab.zip(items), key)
         proven(before, after())
@@ -248,10 +254,10 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         refuse("the entry ${SignProof.FILM} is another one") { proven(with, after(items() + SignItem(SignProof.FILM, "0123456789abcdeX")), home = true) }
         // The same length and the same checksum in the header, and still another content.
         refuse("the entry classes.dex has another content") { proven(before, after().also { bytes -> val at = SignZip(PaxReaderArray(bytes))["classes.dex"].data.toInt(); bytes[at + 9]++ }) }
-        "sound=5"
-    },
+    }
+
     // The container, the seal and the files of a module.
-    "module" to {
+    @Test fun module(): Unit = lab.run {
         val before = container(payload(inner(Keys.platform), Keys.module), Keys.module)
         fun after(files: ByteArray = SignLab.filesystem(this.files, inner(Keys.own)), seal: (ByteArray) -> ByteArray = { SignLab.seal(it, Keys.module) }) = container(seal(files), Keys.module)
         module(before, after())
@@ -293,10 +299,10 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         other("apex_payload.img does not begin with a page", around { all -> listOf(SignItem("AndroidManifest.xml", "neutral".toByteArray(), stored = false)) + all.filter { it.name != "AndroidManifest.xml" }.map { SignItem(it.name, it.bytes, it.stored) } })
         // It is put together anew, so another compression of the same content is no change.
         module(before, around { all -> all.map { if (it.name == "AndroidManifest.xml") SignItem(it.name, it.bytes, stored = false, time = 0x2830) else it } })
-        "sound=5"
-    },
+    }
+
     // The plain module in a packed one, which names its digest.
-    "packed" to {
+    @Test fun packed(): Unit = lab.run {
         val (old, new) = payload(inner(Keys.platform), Keys.module) to payload(inner(Keys.own), Keys.ownModule)
         val before = packed(old, Keys.module, MODULE)
         capex(before, packed(new, Keys.ownModule, MODULE))
@@ -313,10 +319,10 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         refuse("the package ab.apk in the module is not signed") { capex(before, packed(payload(inner(Keys.platform), Keys.ownModule), Keys.ownModule, MODULE)) }
         // What an order reads out of it: the certificates of both containers have to be one.
         refuse("the packed module and the plain one in it have another signature") { SignSeen.of("a.capex", PaxReaderArray(SignLab.sign(SignLab.bare(before), Keys.foreign))) }
-        "sound=2"
-    },
+    }
+
     // The table that says what becomes of a certificate, and the certificates that it names.
-    "table" to {
+    @Test fun table(): Unit = lab.run {
         val sound = table(false).lines().filter { it.isNotEmpty() }.drop(2).map { it.split('\t') }
         fun rows(change: (MutableList<List<String>>) -> Unit) = LayerSigner.rows("signing.tsv", 3, sound.toMutableList().also(change))
         check(rows {}.size == 4 && rows { all -> all.replaceAll { row -> listOf("neutral,other") + row.drop(1) } }.map { it.recipe }.toSet() == setOf("neutral", "other"))
@@ -331,10 +337,10 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         wrong(LayerIssue.VALUE, "line 4: platform has another certificate in line 3", cell(1, 4, "keys/public/a.x509.pem"))
         wrong(LayerIssue.DUPLICATE, "line 7 for neutral") { it += it[1] }
         for (row in listOf(0 to "unsigned", 3 to "module")) wrong(LayerIssue.ROWS, "no row ${row.second} for neutral") { it.removeAt(row.first) }
-        "rows=${sound.size}"
-    },
+    }
+
     // Which files get another signature follows from the certificates in the finished tree.
-    "order" to {
+    @Test fun order(): Unit = lab.run {
         val desk = desk()
         val order = ordered(desk)
         val lines = Files.readAllLines(order.resolve("$MODEL/order.tsv"))
@@ -367,10 +373,10 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         // The version of a release asks all that a release is asked.
         check(rows(ordered(desk(released = true))).size == rows.size)
         unsignable("REVIEW", desk(released = true).also { it.review("delta", digest("another")) })
-        "rows=${rows.size} full=${full.size}"
-    },
+    }
+
     // What comes back takes the place of the unsigned files, and every process behind the stage works out the same tree.
-    "signed" to {
+    @Test fun signed(): Unit = lab.run {
         for (full in listOf(false, true)) {
             val desk = desk(full)
             stage(desk)
@@ -418,10 +424,10 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         desk.signed = answer(ordered(desk))
         stage(desk)
         check(lab.said(desk).let { all -> listOf("review", "same", "0", "none", "checking") in all && all.any { it[0] == "release-candidate" } && all.any { it[0] == "signed" } })
-        "trees=4"
-    },
+    }
+
     // Whatever else comes back is refused before anything is in its place.
-    "returned" to {
+    @Test fun returned(): Unit = lab.run {
         val desk = desk()
         val order = ordered(desk)
         fun other(word: String, change: Path.() -> Unit = {}, answer: () -> Path) = refuse(SIGNED, word, desk.also { it.signed = answer().also(change) })
@@ -456,10 +462,10 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         given("a damaged signing block", RES, SignLab.sign(SignLab.zip(small("res\n")), Keys.own).also { bytes -> val at = SignZip(PaxReaderArray(bytes)).directory.toInt(); bytes[at - 24] = 0; bytes[at - 23] = 0 })
         given("the package ab.apk in the module is not signed", APEX, SignLab.sign(SignLab.bare(base(false).getValue(APEX)!!), Keys.module, long = true))
         given("it has the certificate ${Keys.ownModule.sha256}", APEX, container(payload(inner(Keys.own), Keys.ownModule), Keys.ownModule))
-        "rows=${rows.size}"
-    },
+    }
+
     // The last questions about the whole tree, and the table by which Android knows the platform.
-    "whole" to {
+    @Test fun whole(): Unit = lab.run {
         fun signed(desk: Desk) = desk.also { it.signed = answer(ordered(it)) }
         // A module keeps the certificate of its container, and nobody noticed that it is the one that gives way.
         val container = desk { it[APEX] = SignLab.sign(SignLab.bare(it.getValue(APEX)!!), Keys.platform) }
@@ -481,25 +487,5 @@ private val cases = linkedMapOf<String, SignCases.() -> String>(
         stage(beside(Keys.foreign))
         refuse(SIGNING, "product_mac_permissions.xml: it names the certificate ${Keys.platform.sha256}", beside(Keys.platform))
         refuse(SIGNING, "the tree has no file $SEINFO", signed(desk { it.remove(SEINFO) }))
-        "refusals=7"
-    },
-)
-
-/** Arguments: teaching tables, the small file systems of ext4ReadTest, a private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 4)
-    val names = if (args[3] == "all") cases.keys.toList() else args[3].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching sign cases" }
-    check(Security.insertProviderAt(StandIns, 1) == 1)
-    val scratch = Path.of(args[2]).toRealPath()
-    val module = teachingModule(Path.of(args[0]), scratch)
-    val files = Ext4Lab(Path.of(args[1]).toRealPath(), Files.createDirectory(scratch.resolve("ext4")), scratch).image("plain").raw.clone()
-    val lab = SignCases(InputsLab(module, scratch), files)
-    val failed = names.filter { name ->
-        val result = runCatching { cases.getValue(name)(lab) }
-        println("SIGN ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "SignTest" in it.className }.take(4).map { it.lineNumber }}" }}")
-        result.isFailure
     }
-    check(failed.isEmpty()) { "SIGN failed=$failed" }
-    println("SIGN cases=${names.size} refused=${lab.refused} neutral packages and throwaway keys, NOT_GRANTED")
 }

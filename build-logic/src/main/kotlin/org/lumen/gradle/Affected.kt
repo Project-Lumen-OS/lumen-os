@@ -70,7 +70,7 @@ internal class Affected(val modules: Set<String>, val apps: Boolean, val whole: 
         /** The answer for this build: what lies between the commit -Psince and this one, or everything without it. Asked when all projects are configured. */
         fun of(root: Project): Affected = root.extensions.run { findByName(KEY) as Affected? ?: find(root).also { add(Affected::class.java, KEY, it) } }
 
-        /** The projects with tests of their own. image-plan has its own way, and every row asks all of it. */
+        /** The projects with tests of their own. The questions of :image-plan to the tables are a row of their own. */
         fun modules(root: Project): List<Project> = root.subprojects.filter { it.plugins.hasPlugin(HostTestPlugin::class.java) || it.plugins.hasPlugin(KotlinPlugin::class.java) }
 
         private fun find(root: Project): Affected {

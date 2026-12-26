@@ -264,7 +264,7 @@ internal class OrderSignerTest {
         /** The small file system of the reader of ext4. */
         val raw: ByteArray by lazy {
             val scratch = Files.createTempDirectory("signer-ext4").toRealPath()
-            try { Ext4Lab(Path.of("../../image-plan/src/packagingTest/ext4").toRealPath(), Files.createDirectory(scratch.resolve("ext4")), scratch).image("plain").raw.clone() } finally { scratch.wipe() }
+            try { Ext4Lab(Path.of("../../image-plan/test/fixtures/ext4").toRealPath(), Files.createDirectory(scratch.resolve("ext4")), scratch).image("plain").raw.clone() } finally { scratch.wipe() }
         }
     }
 }

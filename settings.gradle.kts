@@ -65,9 +65,9 @@ for ((name, test) in found) {
     project(":$name").projectDir = test
 }
 
-// The Kotlin projects around the images: the command line kt, the reader of the models, the generators of committed files, the steps of a release, the program of the computer
+// The Kotlin projects around the images: the command line kt, the reader of the models, the tests of image-plan, the generators of committed files, the steps of a release, the program of the computer
 // with the keys, and the harness for the tests of a shell program.
-for ((name, folder) in listOf("kt" to "tools/kt", "models" to "tools/models", "generate" to "tools/generate", "release" to "release", "signer" to "tools/sign", "shell-testkit" to "tools/shell-testkit")) {
+for ((name, folder) in listOf("kt" to "tools/kt", "models" to "tools/models", "image-plan-test" to "image-plan/test", "generate" to "tools/generate", "release" to "release", "signer" to "tools/sign", "shell-testkit" to "tools/shell-testkit")) {
     include(":$name")
     project(":$name").projectDir = file(folder)
 }

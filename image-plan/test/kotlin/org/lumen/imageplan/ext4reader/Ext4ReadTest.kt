@@ -9,7 +9,9 @@ import java.nio.file.Path
 import java.nio.file.StandardOpenOption.READ
 import java.nio.file.StandardOpenOption.WRITE
 import java.nio.file.attribute.PosixFilePermissions
-import kotlin.system.measureTimeMillis
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
@@ -60,9 +62,12 @@ private fun Ext4Lab.nothingLeft(expected: String, image: Path, sha: String, limi
     check(Files.list(parent).use { it.toList() }.isEmpty()) { "left behind after $expected" }
 }
 
-private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
+class Ext4ReadTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { Ext4Lab(Here.ext4, scratch.toRealPath(), Here.teachingTables) }
+
     // The whole way for every image. The expected census and tree come from the list that the image was made of.
-    "golden" to {
+    @Test fun golden(): Unit = lab.run {
         check(names == listOf("plain", "sums", "names", "short", "shared", "groups"))
         for (name in names - "short") {
             val image = image(name)
@@ -88,9 +93,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             check(left.isEmpty()) { "missing ${left.keys}" }
             println("  $name ${census.nodes.size} nodes")
         }
-    },
+    }
+
     // A base that is there is not read again, and the one before it goes.
-    "current" to {
+    @Test fun current(): Unit = lab.run {
         val (old, new) = image("plain") to image("names")
         val base = fresh().resolve("base")
         fun ask(raw: ByteArray) = BaseTree.current(file(raw), sum(raw), base)
@@ -101,9 +107,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         ask(new.raw)
         check(Files.readAllBytes(base.resolve("census.tsv")).contentEquals(new.census))
         check(Files.walk(base.resolve("tree")).use { it.count() } == Ext4Census.decode(new.census).nodes.size.toLong()) { "something of the other image is left" }
-    },
+    }
+
     // 4 GiB and five bytes, of which three are stored. The tree of this image is not written.
-    "long" to {
+    @Test fun long(): Unit = lab.run {
         val image = image("short")
         val sha = sum(image.raw)
         fun read(limits: Ext4Limits) = LargeFile.open(file(image.raw)).use { file ->
@@ -112,8 +119,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         check(read(Ext4Limits(content = 5L shl 30)).encode().contentEquals(image.census))
         refused("LIMIT: long of 4294967301 bytes: more than 4294967296 bytes in files") { read(Ext4Limits()) }
         nothingLeft("LIMIT: long of 4294967301 bytes: more than 4294967296 bytes in files", file(image.raw), sha)
-    },
-    "superblock" to {
+    }
+
+    @Test fun superblock(): Unit = lab.run {
         all(
             plain("MAGIC: not ext4") { short(head(0x38), 0xef52) },
             plain("SUPERBLOCK: revision 0") { int(head(0x4c), 0) },
@@ -143,9 +151,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         val longer = raw.copyOf(raw.size + PAGE + 1)
         check(structure(longer) == structure(raw))
         BaseTree.read(file(longer), sum(longer), fresh().resolve("base")).run { check(bytes == raw.size.toLong() && imageBytes == longer.size.toLong()) }
-    },
+    }
+
     // Every bit of the three words. A name that is missing in the reader would be reported as unknown.
-    "features" to {
+    @Test fun features(): Unit = lab.run {
         val accepted = mapOf(0x5c to setOf(2, 3, 4, 5), 0x60 to setOf(1, 6, 7, 9, 13), 0x64 to setOf(0, 1, 3, 4, 5, 6, 10, 12, 14))
         val titles = mapOf(0x5c to "compatible", 0x60 to "incompatible", 0x64 to "read-only")
         val some = mapOf(0x60 to mapOf(0 to "compression", 2 to "needs_recovery", 3 to "journal_dev", 4 to "meta_bg", 8 to "mmp", 10 to "ea_inode",
@@ -169,9 +178,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         )
         // Read-only and a clean journal change nothing.
         check(structure(image("plain").edited { int(head(0x64), u32(head(0x64)) or 0x1000); int(head(0x5c), u32(head(0x5c)) or 4) }) == structure(image("plain").raw))
-    },
+    }
+
     // One byte in every structure that has a checksum, in images where nothing else is wrong.
-    "checksums" to {
+    @Test fun checksums(): Unit = lab.run {
         fun sums(what: String, change: Ext4Edit.() -> Unit) = Damage("sums", "CHECKSUM: $what", change)
         fun names(what: String, change: Ext4Edit.() -> Unit) = Damage("names", "CHECKSUM: $what", change)
         all(
@@ -190,8 +200,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         )
         // The UUID of this image is not the source of its checksums. Only the stored seed is.
         check(image("names").rows[3][2] != image("sums").rows[3][2])
-    },
-    "groups" to {
+    }
+
+    @Test fun groups(): Unit = lab.run {
         fun bare(expected: String, change: Ext4Edit.() -> Unit) = plain(expected) { bare(); short(group(0x12), 0); change() }
         check(structure(image("plain").edited { bare(); short(group(0x12), 0) }) == structure(image("plain").raw))
         all(
@@ -203,9 +214,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             bare("GROUP: group 0 flags 1") { short(group(0x12), 1) },
             bare("GROUP: group 0 flags 8") { short(group(0x12), 8) },
         )
-    },
+    }
+
     // Most inodes and blocks of a real image are behind the first group, and most of its data is behind the first 64 KiB of an extent.
-    "several groups" to {
+    @Test fun severalGroups(): Unit = lab.run {
         fun groups(expected: String, change: Ext4Edit.() -> Unit) = Damage("groups", expected, change)
         fun Ext4Edit.used(group: Int, at: Int) = raw.fill(-1, u32(group(at, group)) * PAGE, u32(group(at, group)) * PAGE + 32)
         val image = image("groups")
@@ -227,8 +239,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             groups("GROUP: group 2: 33 unused inodes") { short(group(0x1c, 2), 33); seal(2) },
             groups("GROUP: group 2: inode 10 used and unused") { short(group(0x1c, 2), 22); seal(2) },
         )
-    },
-    "extents" to {
+    }
+
+    @Test fun extents(): Unit = lab.run {
         all(
             plain("OUT_OF_BOUNDS: block data at block 256+1 of 256") { int(extent("block") + 8, 256) },
             plain("OUT_OF_BOUNDS: block data at block 0+1 of 256") { int(extent("block") + 8, 0) },
@@ -267,9 +280,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             Damage("shared", "OVERLAP: a data at block 4+2") { int(extent("a") + 8, 4) },
             Damage("shared", "OVERLAP: b data at block 11+2") { int(head(0x64), u32(head(0x64)) and 0x4000.inv()) },
         )
-    },
+    }
+
     // The journal has no name, so only its inode says which blocks are taken. The checksums of this image are taken away first.
-    "journal" to {
+    @Test fun journal(): Unit = lab.run {
         fun bare(expected: String, change: Ext4Edit.() -> Unit) = Damage("sums", expected) { int(head(0x64), u32(head(0x64)) and 0x400.inv()); change() }
         val blocks = mutableListOf<Int>()
         image("sums").edited {
@@ -288,8 +302,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         // Its length is bounded in the same way and is none of the content of the tree.
         Ext4Reader(PaxReaderArray(image("sums").raw), Ext4Limits(content = 1024L * PAGE)).read()
         refused("LIMIT: the journal of 4194304 bytes: more than 4194303 bytes in files", image("sums").raw, Ext4Limits(content = 1024L * PAGE - 1))
-    },
-    "inodes" to {
+    }
+
+    @Test fun inodes(): Unit = lab.run {
         all(*listOf(4 to "immutable", 11 to "encrypted", 20 to "verity", 21 to "ea_inode", 28 to "inline_data", 30 to "casefold", 9 to "unknown bit 9")
             .map { (bit, name) -> plain("INODE_FLAG: one flag $name") { int(inode("one") + 0x20, 0x80000 or (1 shl bit)) } }.toTypedArray())
         // A pipe, both devices, a socket and three numbers that stand for nothing.
@@ -312,8 +327,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             plain("LINKS: /bin links 1, expected 2") { short(inode("bin") + 0x1a, 1) },
         )
         refused("LIMIT: one of 4294967299 bytes: more than 4294967296 bytes in files", image("plain").edited { int(inode("one") + 0x6c, 1) })
-    },
-    "directories" to {
+    }
+
+    @Test fun directories(): Unit = lab.run {
         fun rename(name: String, to: String): Ext4Edit.() -> Unit = { record(".", name).let { byte(it + 6, to.length); text(it + 8, to) } }
         all(
             plain("DIRECTORY: / record of 0 bytes at 0") { short(block(".") * PAGE + 4, 0) },
@@ -345,9 +361,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             plain("DIRECTORY: /bin size 4000 in 1 blocks") { int(inode("bin") + 4, 4000) },
             plain("DIRECTORY: /bin size 4096 in 0 blocks") { short(extent("bin") + 4, 0x8001) },
         )
-    },
+    }
+
     // The checksums of this image are taken away first, so that the tree itself is looked at.
-    "hash tree" to {
+    @Test fun hashTree(): Unit = lab.run {
         fun tree(expected: String, change: Ext4Edit.(Int) -> Unit) = Damage("names", expected) {
             int(head(0x64), u32(head(0x64)) and 0x400.inv()); int(head(0x60), u32(head(0x60)) and 0x2000.inv()); short(group(0x12), 0)
             val root = block("names") * PAGE
@@ -369,8 +386,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             tree("DIRECTORY: /names hash tree: root") { byte(it + 0x1d, 16) },
             tree("DIRECTORY: /names hash tree: root") { short(it + 16, 12) },
         )
-    },
-    "links" to {
+    }
+
+    @Test fun links(): Unit = lab.run {
         all(
             plain("LINK: link59 target of 58 bytes in the inode") { int(inode("link59") + 4, 58) },
             plain("LINK: link59 target of 0 bytes in the inode") { int(inode("link59") + 4, 0) },
@@ -388,8 +406,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             val raw = image("plain").edited { text(inode("etc/one") + 0x28, target); int(inode("etc/one") + 4, target.length) }
             nothingLeft("LINK: etc/one has a target that cannot be written unchanged", file(raw), sum(raw))
         }
-    },
-    "attributes" to {
+    }
+
+    @Test fun attributes(): Unit = lab.run {
         fun Ext4Edit.far() = u32(inode("bin/tool") + 0x68) * PAGE
         fun Ext4Edit.near(path: String) = inode(path) + 0x80 + u16(inode(path) + 0x80)
         fun Ext4Edit.value(path: String) = (near(path) + 4).let { it + u16(it + 2) }
@@ -431,9 +450,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         // Bits that no mask shows are kept: another inheritable set gives another census.
         val changed = image("plain").edited { byte(far() + u16(far() + 34) + 8, 9) }
         check("Raw(hex=0100000205000000090000000000000000000000)" in structure(changed))
-    },
+    }
+
     // One wrong bit in the structures of an image with checksums is refused, or it was in a place without a meaning.
-    "one bit" to {
+    @Test fun oneBit(): Unit = lab.run {
         // In a run of equal bytes every 31st stands for its neighbours.
         fun places(raw: ByteArray) = raw.indices.filter { it > 0 && (raw[it] != raw[it - 1] || it % 31 == 0 && raw[it].toInt() != 0) ||
             it % 31 == 0 && (it / PAGE * PAGE until it / PAGE * PAGE + PAGE).any { at -> raw[at].toInt() != 0 } }
@@ -466,8 +486,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             raw[at] = before
         }
         println("  plain $count")
-    },
-    "limits" to {
+    }
+
+    @Test fun limits(): Unit = lab.run {
         val raw = image("plain").raw
         val size = raw.size.toLong()
         check(Ext4Limits().run { listOf(image, content, nodes.toLong(), directories, depth.toLong(), path.toLong()) } == listOf(4L shl 30, 4L shl 30, 65536L, 32L shl 20, 32L, 1024L))
@@ -494,8 +515,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         image("names").edited { check((0..4).map { block("names", it) in asked } == listOf(true, true, false, false, false)) { "$asked" } }
         // Two names of one file are two files in the tree.
         nothingLeft("LIMIT: 201965 bytes to write, at most 201964", file(raw), sum(raw), Ext4Limits(content = 201964))
-    },
-    "digest" to {
+    }
+
+    @Test fun digest(): Unit = lab.run {
         val raw = image("plain").raw
         val sha = sum(raw)
         val other = sum(byteArrayOf(1))
@@ -508,9 +530,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         nothingLeft("PATH: canonical absolute path of an existing file required", linked, sha)
         nothingLeft("PATH: canonical absolute path of an existing file required", Path.of("neutral.img"), sha)
         nothingLeft("KIND: not a regular file", fresh(), sha)
-    },
+    }
+
     // The digest was right, and then the file changes: before the first structure, between two of them and while files are written.
-    "meanwhile" to {
+    @Test fun meanwhile(): Unit = lab.run {
         val raw = image("plain").raw
         var requests = 0
         LargeFile.open(file(raw)).use { file ->
@@ -564,8 +587,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             println("  mapping $seen")
         }
         println("  $requests requests")
-    },
-    "destination" to {
+    }
+
+    @Test fun destination(): Unit = lab.run {
         val raw = image("plain").raw
         val image = file(raw)
         fun occupied(destination: Path) = refused("DESTINATION: a new directory in a real one required") { BaseTree.read(image, sum(raw), destination) }
@@ -616,8 +640,9 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             }
         }
         check(Files.list(full).use { it.count() } == 0L)
-    },
-    "written tree" to {
+    }
+
+    @Test fun writtenTree(): Unit = lab.run {
         val raw = image("plain").raw
         fun changed(expected: String, change: (Path) -> Unit) {
             val base = fresh().resolve("base")
@@ -638,9 +663,10 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
         changed("TREE: bin/second: mode 100644 or 2 links") {
             Files.createLink(it.resolveSibling("another"), it.resolve("bin/second"))
         }
-    },
+    }
+
     // Whatever is done with this census, it stays a repetition of the image.
-    "origin" to {
+    @Test fun origin(): Unit = lab.run {
         val image = image("plain")
         val census = Ext4Census.decode(image.census)
         check(census.origin == InventoryOrigin.READ_FROM_IMAGE && census.copy(nodes = census.nodes.take(1)).origin == InventoryOrigin.READ_FROM_IMAGE)
@@ -704,17 +730,5 @@ private val cases: Map<String, Ext4Lab.() -> Unit> = linkedMapOf(
             refused("CENSUS: not in the form of this version") { Ext4Census.decode(other) }
         refused("CENSUS: node row") { Ext4Census.decode(image.census + image.census) }
         check(census.entries().size == 22 && census.entries().first().run { path.isEmpty() && node.payload == folder })
-    },
-)
-
-/** Arguments: fixtures, scratch directory, registry, then all or case names separated by commas. */
-fun main(args: Array<String>) {
-    val names = if (args[3] == "all") cases.keys else args[3].split(',').toSet()
-    require(names.isNotEmpty() && names.all { it in cases }) { "unknown selection" }
-    val lab = Ext4Lab(Path.of(args[0]), Path.of(args[1]).toRealPath(), Path.of(args[2]))
-    for (name in names) {
-        println("RUN $name")
-        println("  ${measureTimeMillis { cases.getValue(name)(lab) }} ms")
     }
-    println("EXT4 READ ${names.size}/${cases.size}")
 }

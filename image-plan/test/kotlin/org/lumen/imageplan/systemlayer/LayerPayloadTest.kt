@@ -5,6 +5,9 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
@@ -52,16 +55,20 @@ private fun call(path: String, value: String?, files: Map<String, String> = empt
 private fun nodes(change: Map<String, String> = emptyMap()) = (labels + change).mapValues { (path, type) ->
     Node(when (path) { "system/link" -> Payload.Symlink("etc"); "system/etc/a" -> Payload.Regular(1, "0".repeat(64)); else -> Payload.Directory }, ImageAttributes("0755", 0, 0, "u:object_r:$type:s0"))
 }
-private val cases = linkedMapOf<String, (PayloadLab) -> Unit>(
-    "read" to { lab ->
+class LayerPayloadTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { PayloadLab(Here.ext4, scratch.toRealPath()) }
+
+    @Test fun read() {
         // The digests are the ones of the reader's own fixtures.
         for ((image, path, sha) in listOf(Triple("plain", "bin/first", "dc8ffdbf2736dbdf39508017ac594e0d069f3eee9b0f29ece256aa7d831f9ef6"),
             Triple("plain", "block", "5389688abf55bc46639385085bfaf1fda3552f63303e4d4a55d664d0f515d6ac"), Triple("shared", "b", "fb2aa56e692237739ab3f51cff052fa260e686e6dc0704c3c1747d40173e683b"))) {
             val module = lab.module("apex_manifest.pb" to ByteArray(3), ENTRY to lab.image(image))
             check(digest(LayerPayload.file(module, path)) == sha) { "$image $path" }
         }
-    },
-    "rows" to { lab ->
+    }
+
+    @Test fun rows() {
         val recipe = "ota\tline\tt={tag} {vcode} {stats_apps}\n*\trows\t{PROPF}\nusb\trows\t{LPROPF}\n"
         val words = LayerWords(neutralModel(setOf("ota"), mapOf("PROPF" to "devices/x/one.txt", "LPROPF" to "devices/x/two.txt")), LayerValues("neutral", "1.2.3", "202612170949", "a.b,c.d"))
         val made = LayerEditors["props-block"]!!.run(call(PRODUCT, "tag=t-1 vname=1", mapOf(PRODUCT to "a=1\n"), linkedMapOf("props.tsv" to recipe, "one.txt" to "# note\nb=2\n", "two.txt" to "c=3\n")), words)
@@ -76,8 +83,9 @@ private val cases = linkedMapOf<String, (PayloadLab) -> Unit>(
         check(library("dc8ffdbf2736dbdf39508017ac594e0d069f3eee9b0f29ece256aa7d831f9ef6").isEmpty())
         lab.refuse("bin/first is another build") { library("0".repeat(64)) }
         lab.refuse("not a name and a digest") { library("a b") }
-    },
-    "refused" to { lab ->
+    }
+
+    @Test fun refused() {
         val image = lab.image("plain")
         val module = lab.module(ENTRY to image)
         for (path in listOf("bin/none", "/bin/first", ".")) lab.refuse("no $path in it", module, path)
@@ -91,18 +99,5 @@ private val cases = linkedMapOf<String, (PayloadLab) -> Unit>(
         // The digest of the entry is in the directory of the zip, so a changed one does not agree with the bytes.
         val sum = whole.indices.last { at -> at + 4 < whole.size && whole.slice(at until at + 4) == listOf<Byte>(0x50, 0x4b, 1, 2) } + 16
         lab.refuse("neutral.apex", module.also { Files.write(it, whole.clone().also { bytes -> bytes[sum] = (bytes[sum] + 1).toByte() }) }, "bin/first")
-    },
-)
-
-/** Arguments: the directory of the neutral file systems, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3)
-    val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching payload cases" }
-    val lab = PayloadLab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath())
-    for (name in names) {
-        cases.getValue(name)(lab)
-        println("LAYER PAYLOAD PASS $name")
     }
-    println("LAYER PAYLOAD cases=${names.size} refused=${lab.refused}")
 }

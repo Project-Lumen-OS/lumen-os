@@ -1,6 +1,3 @@
-import org.lumen.gradle.suite.SuiteKind.PACKAGING
-import org.lumen.gradle.suite.SuiteRun
-import org.lumen.gradle.suite.suites
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
@@ -17,14 +14,4 @@ tasks.register<JavaExec>("isolation") {
     maxHeapSize = "512m"
     args(projectDir.parentFile, layout.buildDirectory.dir("app-sources").get().asFile, layout.buildDirectory.dir("reports/isolation").get().asFile)
 }
-suites.add("isolationTest", PACKAGING, "org.lumen.imageplan.isolation.IsolationTestKt")
-tasks.register<SuiteRun>("isolationTest") {
-    group = "verification"
-    description = "Put two small projectors together, plant one fault of each kind into what the build has left, and require that it is named (-PisolationCase=id,id)."
-    dependsOn("compilePlanTests")
-    val selection = providers.gradleProperty("isolationCase").orElse("all")
-    classpath = files(planner, layout.buildDirectory.file("classes/check.jar"))
-    mainClass.set("org.lumen.imageplan.isolation.IsolationTestKt")
-    maxHeapSize = "128m"
-    takes(listOf(scratch.get().asFile, selection.get()))
-}
+

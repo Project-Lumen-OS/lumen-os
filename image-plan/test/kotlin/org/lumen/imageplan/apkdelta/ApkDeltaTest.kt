@@ -3,9 +3,12 @@ package org.lumen.imageplan.apkdelta
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.AppTree
 import org.lumen.imageplan.Content
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.PrepackTreeAudit
@@ -31,7 +34,6 @@ import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReview
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootReview
-import org.lumen.models.Boundary
 
 // Neutral text only: no APK, image, real inventory or policy. The base file is never a file system.
 private const val OTHER = "etc/sysconfig/neutral.xml"
@@ -123,9 +125,12 @@ private class Lab(val planner: Planner, private val scratch: Path) {
     }
 }
 
-private val cases = linkedMapOf<String, Lab.() -> Unit>(
+class ApkDeltaTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { Lab(Here.teaching, scratch.toRealPath()) }
+
     // Every declared model, with the same identity that AppTree gives these contents.
-    "exact" to {
+    @Test fun exact(): Unit = lab.run {
         for (layout in layouts) {
             val run = staged(layout)
             val receipt = run.check()
@@ -133,29 +138,33 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
             check(receipt.tree == run.bound.audit(run.dir) && receipt.tree.review.key == run.delta.key)
         }
         println("APKDELTA models=${layouts.size} placements=${layouts.sumOf { it.entries.size }}")
-    },
+    }
+
     // The gap: delta and stage agree on a foreign app, and the bind and its audit accept it.
-    "foreign-sha" to {
+    @Test fun foreignSha(): Unit = lab.run {
         for (app in layout.required) {
             val run = replaced(app, digest("foreign $app"))
             run.bound.audit(run.dir)
             refuse(SHA, app) { run.check() }
         }
-    },
-    "foreign-size" to {
+    }
+
+    @Test fun foreignSize(): Unit = lab.run {
         val app = layout.required.last()
         val run = replaced(app, "NEUTRAL longer than any produced app, which is a hexadecimal digest\n")
         run.bound.audit(run.dir)
         refuse(SIZE, app) { run.check() }
-    },
-    "swapped-apps" to {
+    }
+
+    @Test fun swappedApps(): Unit = lab.run {
         val made = layout.produced()
         val (one, two) = layout.entries.map { it.app }
         val run = Staged(planner, layout, root(), made + mapOf(one to made.getValue(two), two to made.getValue(one)))
         run.bound.audit(run.dir)
         refuse(SHA, one) { run.check() }
-    },
-    "duplicate" to {
+    }
+
+    @Test fun duplicate(): Unit = lab.run {
         val run = staged()
         val all = layout.contents()
         for (wrong in listOf(all + all.first(), all.dropLast(1) + all.first(), all.flatMap { listOf(it, it) })) {
@@ -171,8 +180,9 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
             }
             refuse(CHANGE_REPEATED, app) { twice.check() }
         }
-    },
-    "other-layout" to {
+    }
+
+    @Test fun otherLayout(): Unit = lab.run {
         // Same apps in the same order, so only the layout identity separates the two.
         val (one, two) = layouts.groupBy { it.required }.values.first { it.size > 1 }
         val run = staged(one)
@@ -183,17 +193,19 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         refuse(LAYOUT) { run.check(delta = alien.delta) }
         // Contents, layout and delta agree, but the audited stage belongs to the first layout.
         refuse(DELTA) { run.check(two.contents(), alien.delta, two) }
-    },
+    }
+
     // A clean description must not vouch for a stage audited against another one.
-    "unaudited-delta" to {
+    @Test fun unauditedDelta(): Unit = lab.run {
         val app = layout.required.first()
         val run = replaced(app, digest("foreign $app"))
         refuse(DELTA) { run.check(delta = staged().delta) }
         val clean = staged()
         val odd = Edit("etc/\uD800", null, file(base))
         refuse(DELTA) { clean.check(delta = clean.delta.edits(clean.delta.body.edits + odd)) }
-    },
-    "missing-change" to {
+    }
+
+    @Test fun missingChange(): Unit = lab.run {
         val run = staged()
         val edits = run.delta.body.edits
         for ((app, path) in layout.entries) {
@@ -204,8 +216,9 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
             val wrong = edits.map { if (it.path == path) it.copy(after = after) else it }
             refuse(CHANGE_MISSING, app) { run.check(delta = run.delta.edits(wrong)) }
         }
-    },
-    "contract" to {
+    }
+
+    @Test fun contract(): Unit = lab.run {
         val run = staged()
         val all = layout.contents()
         val order = "incomplete or unordered app inputs"
@@ -217,24 +230,27 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
         val opposite = Target.entries.single { it != layout.target }.primary
         refuse(CONTENT, reason = "incompatible native app") { run.check(first { copy(native = setOf(opposite)) }) }
         check(run.check(first { copy(native = setOf(primary)) }).appTree != run.check().appTree)
-    },
+    }
+
     // Reviewed system files need no producer contract and never change the app result.
-    "other-files" to {
+    @Test fun otherFiles(): Unit = lab.run {
         val one = staged()
         val two = Staged(planner, layout, root(), other = "NEUTRAL other, changed\n")
         check(one.delta != two.delta && one.check().appTree == two.check().appTree)
         val extra = layout.contents().first().copy(app = "HomePolicy")
         refuse(CONTENT, reason = "incomplete or unordered app inputs") { one.check(layout.contents() + extra) }
-    },
+    }
+
     // A stage changed after the bind fails in the audit itself, not as an app mismatch.
-    "changed-stage" to {
+    @Test fun changedStage(): Unit = lab.run {
         val run = staged()
         Files.write(run.dir.resolve(layout.entries.first().path), digest("later").encodeToByteArray())
         val failure = runCatching { run.check() }.exceptionOrNull()
         check(failure is PrepackTreeAudit.Mismatch && failure.issue == PrepackTreeAudit.Issue.DIGEST) { "got $failure" }
         refused++
-    },
-    "shifting-lists" to {
+    }
+
+    @Test fun shiftingLists(): Unit = lab.run {
         val app = layout.required.first()
         val run = replaced(app, digest("foreign $app"))
         val rows = Shifting(staged().delta.body.edits, run.delta.body.edits)
@@ -243,17 +259,5 @@ private val cases = linkedMapOf<String, Lab.() -> Unit>(
             if (it.app == app) it.copy(sha256 = digest(digest("foreign $app"))) else it
         }
         refuse(SHA, app) { run.check(Shifting(layout.contents(), foreign)) }
-    },
-)
-
-fun main(args: Array<String>) {
-    require(args.size == 3) { "module, scratch directory and case selection required" }
-    val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching apkdelta cases" }
-    val lab = Lab(Planner.unreviewed(Path.of(args[0])), Path.of(args[1]).toRealPath())
-    for (name in names) {
-        cases.getValue(name)(lab)
-        println("APKDELTA PASS $name")
     }
-    println("APKDELTA cases=${names.size} refused=${lab.refused}")
 }

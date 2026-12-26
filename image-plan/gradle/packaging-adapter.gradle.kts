@@ -33,20 +33,5 @@ tasks.register<KotlinJar>("compilePackagingAdapter") {
     jar.set(adapterJar)
 }
 
-// Checks of the adapter module. Never on the classpath of a packaging task.
-val adapterCheckSources = fileTree("src/packagingTest/kotlin") { include("**/*.kt") }
-val adapterCheckJar = layout.buildDirectory.file("classes/packaging-checks.jar")
-val adapterPlanChecks = layout.buildDirectory.file("classes/check.jar")
-tasks.register<KotlinJar>("compilePackagingChecks") {
-    group = "verification"
-    description = "Compile the neutral checks of the packaging adapter."
-    // PackRouteTest borrows the neutral producers of ProducerBindTest instead of keeping a second set of them.
-    dependsOn("compilePackagingAdapter", "compilePlanTests")
-    sources.from(adapterCheckSources)
-    libraries.from(adapterCp, adapterJar, adapterPlanChecks)
-    friends.from(adapterApi, adapterJar, adapterPlanChecks)
-    jar.set(adapterCheckJar)
-}
 extra["packagingLibraries"] = files(adapterKotlin, adapterLibraries.filter { !it.name.startsWith("commons-codec-") })
 extra["packagingClasses"] = files(adapterApi, adapterJar).builtBy("compilePackagingAdapter")
-extra["packagingChecks"] = files(adapterCheckJar).builtBy("compilePackagingChecks")

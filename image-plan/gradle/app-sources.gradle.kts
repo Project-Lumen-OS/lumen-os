@@ -1,7 +1,4 @@
 import org.lumen.gradle.apps.AssembleApps
-import org.lumen.gradle.suite.SuiteKind.PACKAGING
-import org.lumen.gradle.suite.SuiteRun
-import org.lumen.gradle.suite.suites
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
@@ -23,14 +20,3 @@ tasks.register<AssembleApps>("assembleApps") {
     reports.set(layout.buildDirectory.dir("app-sources/reports"))
 }
 
-suites.add("appSourceTest", PACKAGING, "org.lumen.imageplan.appsource.AppSourceTestKt")
-tasks.register<SuiteRun>("appSourceTest") {
-    group = "verification"
-    description = "Hold every rule of the recipes of the apps to a small neutral checkout, with the refusals and their places (-PappSourceCase=id,id)."
-    dependsOn("compilePlanTests")
-    val selection = providers.gradleProperty("appSourceCase").orElse("all")
-    classpath = files(planner, layout.buildDirectory.file("classes/check.jar"))
-    mainClass.set("org.lumen.imageplan.appsource.AppSourceTestKt")
-    maxHeapSize = "128m"
-    takes(listOf(scratch.get().asFile, selection.get()))
-}

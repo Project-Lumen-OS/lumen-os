@@ -16,6 +16,9 @@ import org.gradle.api.internal.tasks.TaskExecutionOutcome
 import org.gradle.api.internal.tasks.TaskStateInternal
 import org.gradle.api.tasks.TaskProvider
 import org.gradle.testfixtures.ProjectBuilder
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.gradle.erofs.ErofsProfile
 import org.lumen.gradle.erofs.FSCK
 import org.lumen.gradle.erofs.LIBLZ4
@@ -34,6 +37,8 @@ import org.lumen.gradle.erofs.packwire.losses
 import org.lumen.gradle.erofs.packwire.registerPackWire
 import org.lumen.gradle.erofs.paxprofile.PaxErofsProfile
 import org.lumen.gradle.erofs.paxreceipt.registerPaxReceipt
+import org.lumen.gradle.erofs.requirePrograms
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.packchain.PackChainSample
 import org.lumen.imageplan.packchain.PackChainTables
@@ -323,8 +328,12 @@ private fun neutralTar(files: List<Triple<String, String, String>>): ByteArray {
 
 private fun flipped(path: Path, at: Long) = Files.readAllBytes(path)[at.toInt()].toInt() xor 1
 
-private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
-    "packed" to {
+class PaxErofsTest {
+    @BeforeEach fun thePinnedPrograms() = requirePrograms("erofs")
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { PaxErofsLab(PackChainTables(Here.teachingTables), scratch.toRealPath()) }
+
+    @Test fun packed(): Unit = lab.run {
         val digests = listOf("g0171", "eye000").map { model ->
             val w = wired(chain(model))
             refused(":pack did not pack an image in this build") { w.pack.published() }
@@ -340,8 +349,9 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         check(digests.distinct().size == 2)
         // A stand-in that only calls the real program is accepted, so no refusal below comes from the stand-in itself.
         accepted(making("exec $REAL \"\$@\""))
-    },
-    "changed-archive" to {
+    }
+
+    @Test fun changedArchive(): Unit = lab.run {
         val own = making("$REAL \"\$@\" || exit 9; /usr/bin/chmod 600 in.tar; echo >> in.tar")
         fails("The archive of run a was changed while it was packed", own)
         val d = chain()
@@ -355,8 +365,9 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         fails("Archive does not end after the current inventory", late)
         Files.delete(late.delivery.tar)
         fails("image.tar is missing or linked", late)
-    },
-    "foreign-receipt" to {
+    }
+
+    @Test fun foreignReceipt(): Unit = lab.run {
         // The archive and receipt of another model with the same apps, which agree with each other.
         val w = wired(chain())
         val other = chain("twin000")
@@ -373,15 +384,16 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         val unaudited = wired(chain())
         finish(unaudited.audit, outcome = TaskExecutionOutcome.UP_TO_DATE)
         fails(":audit did not complete in this build, the tree may be laid out for another root", unaudited)
-    },
-    "profile" to {
+    }
+
+    @Test fun profile(): Unit = lab.run {
         // The profile of the other packer gets through every gate before this task, and no further.
         fails(":pack does not implement PAX_EXT4_V1", wired(chain(), ErofsProfile.PAX_EXT4_V1))
         for (other in listOf("lz4", "none")) refused("No command is known for compression $other") { PaxErofsProfile.PAX_LZ4HC_NOINLINE_V1.copy(compression = other).mkfsArguments("a", "b") }
-    },
+    }
 
     // With capabilities and files that become shorter.
-    "lz4hc" to {
+    @Test fun lz4hc(): Unit = lab.run {
         val w = wired(local())
         val first = accepted(w, 2)
         val report = Files.readString(w.delivery.erofs.resolve("report.txt"))
@@ -392,17 +404,19 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         accepted(making("exec $REAL \"\$@\"", local()), 2)
         // Every kind of loss is known from the declaration, and this one has none.
         check(LZ4.losses(PackWireEntry("bin/tool", 'F', "0 2000", "0750", 0xc0uL)).isEmpty())
-    },
+    }
+
     // The same tree in clusters of 64 KiB. The links that Linux 5.15 refuses are moved there too: the reader of the profile would not take the image with one of them.
-    "lz4hc-clusters" to {
+    @Test fun lz4hcClusters(): Unit = lab.run {
         val small = accepted(wired(local(links = 1200)), 2)
         val large = accepted(wired(local(links = 1200), LARGE), 2, LARGE)
         println("  CLUSTERS ${small.size} -> ${large.size} moved=${large.movedLinks}")
         check(large.size <= small.size && checkNotNull(large.movedLinks) >= 5 && large.sha256 != small.sha256)
         check(LARGE.losses(PackWireEntry("bin/tool", 'F', "0 2000", "0750", 0xc0uL)).isEmpty())
         refused("No command is known for clusters of 5000 bytes") { PaxErofsProfile.PAX_LZ4HC_NOINLINE_V1.copy(clusterSize = 5000).mkfsArguments("a", "b") }
-    },
-    "lz4hc-limits" to {
+    }
+
+    @Test fun lz4hcLimits(): Unit = lab.run {
         val local = checkNotNull(PaxErofsBounds.of(LZ4))
         check(local.run { archive == 4_294_967_296L && image == 2_500_000_000L && program == Duration.ofMinutes(10) && reader == Duration.ofMinutes(5) && readerHeap == "768m" && packed == "LZ4_NOINLINE_4K" })
         check(PaxErofsBounds.of(ErofsProfile.PAX_EXT4_V1) == null)
@@ -426,9 +440,10 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         check(pack(wired(local()).also { it.pack.budget.set(bytes) }).run { budget == bytes && size == bytes && "imageBudget=$bytes" in Files.readAllLines(image.toPath().resolveSibling("report.txt")) })
         check(local.forModel(3_072_716_800L).run { image == 3_072_716_800L && archive == local.archive && packed == local.packed } && local.forModel(null) === local)
         fails("No budget of 0 bytes for a local unsigned image", wired(local()).also { it.pack.budget.set(0L) })
-    },
+    }
+
     // mkfs.erofs puts the targets of some links behind the block of their inode, where Linux 5.15 does not look for them.
-    "lz4hc-links" to {
+    @Test fun lz4hcLinks(): Unit = lab.run {
         val d = local(links = 1200)
         val raw = raw(d)
         fun read(image: Path, profile: PaxReaderProfile) = LargeFile.open(image).use { readPaxReaderImage(it, profile) }
@@ -495,9 +510,10 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         val root = before.entries.single { it.path == "/etc" }.nid * 32
         val endless = Files.write(fresh().resolve("endless.erofs"), sealed { it.putInt((root + 8).toInt(), 4194305) })
         refused("The links of this image cannot be moved: directories of more than 4194304 bytes") { moveLinks(endless, MOST) }
-    },
+    }
+
     // mkfs.erofs now and then leaves bytes of its own memory behind an inode. Here they are put there, up to both ends of a gap.
-    "lz4hc-padding" to {
+    @Test fun lz4hcPadding(): Unit = lab.run {
         val d = local(links = 1200)
         val wild = Files.readAllBytes(raw(d))
         fun image(bytes: ByteArray) = Files.write(fresh().resolve("image.erofs"), bytes)
@@ -564,9 +580,10 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         val seen = fresh().toRealPath()
         val own = accepted(making("$REAL \"\$@\" && exec /usr/bin/cp out.erofs '$seen/'\"\${PWD##*/}\"", d), 2)
         check(own.sha256 == sound.sha256 && own.clearedPaddings == listOf("run-a", "run-b").map { left(Files.readAllBytes(seen.resolve(it))) }) { "${own.clearedPaddings}" }
-    },
+    }
+
     // The same memory of the program behind the index of a compressed file. The separate reader says where each index ends.
-    "lz4hc-index-end" to {
+    @Test fun lz4hcIndexEnd(): Unit = lab.run {
         // From two records on, and labels of every length, so that an index begins at every place of its slot.
         val tar = Files.write(fresh().resolve("neutral.tar"), neutralTar((2..52).map { count ->
             Triple("neutral-$count.conf", "u:object_r:neutral_${"n".repeat(count % 33)}:s0", "$count blocks\n".run { repeat(count * 4096 / length) }) } + Triple("neutral.conf", "u:object_r:neutral:s0", "short\n")))
@@ -602,9 +619,10 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
             val image = file(bytes)
             check(clearPadding(image, MOST) == 0 && Files.readAllBytes(image).contentEquals(bytes)) { "written into the ${index.owner}" }
         }
-    },
+    }
+
     // Images that fsck.erofs accepts. The reader is told the profile and refuses whatever does not follow from it.
-    "lz4hc-foreign" to {
+    @Test fun lz4hcForeign(): Unit = lab.run {
         fun without(what: String) = "for a; do shift; case \"\$a\" in $what) ;; *) set -- \"\$@\" \"\$a\";; esac; done; exec $REAL \"\$@\""
         fails("The separate reader refused the image: SUPERBLOCK: unsupported image without padded LZ4 compression", making(without("-zlz4hc"), local()))
         fails("The separate reader refused the image: DATA_LAYOUT: a file with inline data", making(without("-E|noinline_data"), local())) {
@@ -642,9 +660,9 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         fails("CAPABILITY=LOST", making("exec /usr/bin/cp '$less' out.erofs", local())) { said ->
             said.lines().any { it.startsWith("CAPABILITY=LOST nodes=2 different=") } && "objection=" !in said
         }
-    },
+    }
 
-    "tool-pin" to {
+    @Test fun toolPin(): Unit = lab.run {
         fails("Declared SHA-256 is not the fixed Lab pin for mkfs.erofs", wired(chain(), makerSha = FSCK_SHA))
         fails("Declared SHA-256 is not the fixed Lab pin for fsck.erofs", wired(chain(), checkerSha = MKFS_SHA))
         // Another file in the place of the program, and one that is exchanged after the first run.
@@ -682,9 +700,10 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         // On this one the first program is there, whatever it has for ext4. No pin of the table leads to a stand-in.
         check(imageHostTable().startsWith("container\tlacks\nerofs\t\next4\t") && imagePackers.values.flatMap { it.first + it.second }.all { it.bytes == it.sha && it.path.startsWith("/usr") })
         check(MKFS.path == Path.of(REAL) && MKFS.sha == MKFS_SHA && MKFS.bytes == MKFS_SHA && FSCK.sha == FSCK_SHA && FSCK.bytes == FSCK_SHA)
-    },
+    }
+
     // A checking build takes the program of the computer, whatever its version is, and its answer names it. The separate reader still compares every node.
-    "any-version" to {
+    @Test fun anyVersion(): Unit = lab.run {
         val w = wired(chain())
         val other = standIn("mkfs.erofs", "exec $REAL \"\$@\"", version = "echo 'mkfs.erofs (erofs-utils) 1.8.10'; exit 0")
         val mkfs = ToolPin("mkfs.erofs", MKFS_SHA, other.path.parent, library = LIBLZ4, release = "neutral-tools 1")
@@ -697,21 +716,24 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         check(MKFS.installed() === MKFS && mkfs.installed()!!.run { anyVersion && sha == MKFS_SHA && library === LIBLZ4 } && ToolPin("mkfs.erofs", MKFS_SHA, fresh().toRealPath()).installed() == null)
         w.pack.programs = PaxErofsPrograms(mkfs = ToolPin("mkfs.erofs", MKFS_SHA, standIn("mkfs.erofs", "exit 9", version = "echo neutral; exit 0").path.parent))
         fails("no word about its version", w) { "does not say what it is: neutral" in it }
-    },
-    "version" to {
+    }
+
+    @Test fun version(): Unit = lab.run {
         fails("Version mismatch for mkfs.erofs", wired(chain(), maker = "1.9.1"))
         fails("Version mismatch for fsck.erofs", wired(chain(), checker = "1.8"))
         // Whatever the program answers, it is an answer about its version.
         val w = wired(chain())
         w.pack.programs = PaxErofsPrograms(mkfs = standIn("mkfs.erofs", "exit 9", version = "printf '\\377 neutral'; exit 0"))
         fails("Version mismatch for mkfs.erofs", w)
-    },
-    "unequal-runs" to {
+    }
+
+    @Test fun unequalRuns(): Unit = lab.run {
         val w = making("if [ -e \"\$0.ran\" ]; then exec $REAL \"\$@\" -T946684801; fi; : > \"\$0.ran\"; exec $REAL \"\$@\"")
         fails("Two runs wrote different images", w) { it.matches(Regex("Two runs wrote different images: ([0-9a-f]{64}) and (?!\\1)[0-9a-f]{64}")) }
-    },
+    }
+
     // Two equal images that fsck.erofs accepts. Only the separate reader can tell that they are not this archive.
-    "reader" to {
+    @Test fun reader(): Unit = lab.run {
         fun concluded(vararg wanted: String): (String) -> Boolean = { said -> wanted.all { row -> said.lines().any { it.startsWith(row) } } }
         fails("UID=LOST GID=LOST", making("exec $REAL \"\$@\" --all-root"), accept = concluded("UID=LOST nodes=41 telling=1 different=1", "GID=LOST nodes=41 telling=6 different=6", "MODE=KEPT", "LABEL=KEPT"))
         fails("objection=image header", making("exec $REAL \"\$@\" -U$OTHER_UUID"), accept = concluded("objection=image header is not the declared one"))
@@ -732,9 +754,10 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         val octal = flipped(sound.image.toPath(), entry.start).toString(8).padStart(3, '0')
         val damage = "$REAL \"\$@\" || exit 9; /usr/bin/printf '\\$octal' | /usr/bin/dd of=out.erofs bs=1 seek=${entry.start} conv=notrunc 2>&1"
         fails("The separate reader found other contents in 1 files, wanted 19, the first is ${entry.owner.removePrefix("/").removeSuffix(" data")}", making(damage))
-    },
+    }
+
     // Whatever is missing in the table of the reader, nobody guesses it.
-    "lz4hc-table" to {
+    @Test fun lz4hcTable(): Unit = lab.run {
         val image = accepted(wired(local()), 2).image.toPath().toRealPath()
         val table = LargeFile.open(image).use { paxReaderTable(it, PaxReaderProfile.LZ4_NOINLINE_4K) }
         fun seen(text: String) = PaxErofsSeen.of(text, "LZ4_NOINLINE_4K")
@@ -771,9 +794,9 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         broken("time", table.replace(file, file.dropLast(1) + "later"))
         refused("The separate reader found 1 nodes with a time of their own") { seen(table.replace(file, file.dropLast(1) + "own")).requireCompressed(4096) }
         refused("The separate reader found no compressed file among 25, and 2 are longer than a block") { seen(table.replace("\tlz4\t", "\tplain\t")).requireCompressed(4096) }
-    },
+    }
 
-    "failing-tool" to {
+    @Test fun failingTool(): Unit = lab.run {
         fails("mkfs.erofs exited 3", making("echo neutral refusal; exit 3"))
         fails("Run a wrote no image", making("exit 0"))
         // Its first superblock byte, which only fsck.erofs can refuse here.
@@ -794,9 +817,10 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         check(said(ByteArray(20_000) { 'a'.code.toByte() }, "the end".toByteArray()) == "a".repeat(16 * 1024 - 7) + "the end")
         Files.delete(log)
         check(ToolFailure("neutral", log).said().startsWith("The output cannot be read: java.nio.file.NoSuchFileException"))
-    },
+    }
+
     // Programs get nothing from the environment of the build, and nothing that they do beside their own output goes unseen.
-    "surroundings" to {
+    @Test fun surroundings(): Unit = lab.run {
         val seen = fresh().toRealPath()
         // As the kernel has it: the shell of the stand-in adds variables of its own.
         val note = "/usr/bin/cat /proc/\$\$/environ >"
@@ -825,9 +849,10 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         val late = wired(chain())
         late.pack.reader.setFrom(changingReader(), late.pack.reader.files)
         fails("The image of g0171 differs from its control", late) { it.matches(Regex("The image of g0171 differs from its control: [0-9a-f]{64}")) }
-    },
+    }
+
     // Somebody else puts a result into the same place while this one is made. An empty directory could be replaced by a move.
-    "appeared" to {
+    @Test fun appeared(): Unit = lab.run {
         for (body in listOf("", "echo neutral > 'D/image.erofs';")) {
             val d = chain()
             val w = wired(d)
@@ -841,23 +866,25 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         accepted(w)
         w.pack.state.setOutcome(IllegalStateException("neutral failure of a later action"))
         refused(":pack did not pack an image in this build") { w.pack.published() }
-    },
-    "timeout" to {
+    }
+
+    @Test fun timeout(): Unit = lab.run {
         val started = System.nanoTime()
         fails("Timed out: mkfs.erofs", making("exec /usr/bin/sleep 60", limit = Duration.ofSeconds(3)))
         check(Duration.ofNanos(System.nanoTime() - started) < Duration.ofSeconds(45)) { "the program was not stopped" }
         check(ProcessHandle.current().children().noneMatch { it.isAlive && it.info().command().orElse("").endsWith("sleep") }) { "the program still runs" }
-    },
+    }
 
-    "occupied" to {
+    @Test fun occupied(): Unit = lab.run {
         val w = wired(chain())
         accepted(w)
         val lock = Files.createDirectory(w.stages.resolve(".erofs-lock"))
         fails("The stage is occupied by another run, or one was killed. Delete ${w.stages.toRealPath()} only if none is running", w, setOf(".erofs-lock"))
         Files.delete(lock)
         accepted(w)
-    },
-    "stale" to {
+    }
+
+    @Test fun stale(): Unit = lab.run {
         // A real result, then a failure: nothing is left that could pass for the image of the changed archive.
         val w = wired(chain())
         accepted(w)
@@ -876,19 +903,5 @@ private val cases: Map<String, PaxErofsLab.() -> Unit> = linkedMapOf(
         val note = Files.writeString(w.delivery.erofs.resolve("note.txt"), "neutral\n")
         refused("Not a result of :pack: erofs/[note.txt]") { pack(w) }
         check(names(w.delivery.erofs) == setOf("note.txt") && Files.readString(note) == "neutral\n")
-    },
-)
-
-/** Arguments: registry.toml, an empty scratch directory, all or a list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3) { "registry, scratch directory and selection required" }
-    imageHost("erofs").run { lacks + others }.let { require(it.isEmpty()) { "BLOCKED: this suite starts programs of the host. ${it.joinToString(". ")}" } }
-    val names = if (args[2] == "all") cases.keys else args[2].split(',').toSet()
-    require(names.isNotEmpty() && names.all(cases::containsKey)) { "unknown selection" }
-    val lab = PaxErofsLab(PackChainTables(Path.of(args[0])), Path.of(args[1]).toRealPath())
-    for (name in names) {
-        println("RUN $name")
-        cases.getValue(name)(lab)
     }
-    println("PAXEROFS ${names.size}/${cases.size} refusals=${lab.refusals} neutral trees, no firmware")
 }

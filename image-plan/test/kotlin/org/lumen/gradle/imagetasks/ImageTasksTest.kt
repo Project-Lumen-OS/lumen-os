@@ -6,6 +6,11 @@ import java.nio.file.Path
 import org.gradle.testkit.runner.GradleRunner
 import org.gradle.testkit.runner.TaskOutcome
 import org.gradle.testkit.runner.UnexpectedBuildResultException
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.gradle.erofs.requirePrograms
+import org.lumen.imageplan.Here
 
 // The tasks of images.gradle.kts as that script connects them, in whole nested builds of a NeutralCheckout with the pinned programs. packInputsTest and paxProfileTest hold the classes
 // behind them and cannot notice a fault in the script: what runs again and what does not, what a refused image leaves, and whether a step can be left out.
@@ -24,11 +29,20 @@ private class Build(val ok: Boolean, val output: String, val tasks: Map<String, 
     }
 }
 
-private class Lab(source: Path, private val scratch: Path, private val distribution: Path, classes: String, libraries: String, types: Path) {
-    private val home = Files.createDirectory(scratch.resolve("testkit"))
+/** The Gradle and the programs of this build, see build.gradle.kts. The nested builds of all tests share one home, and with it the daemon. */
+private object Given {
+    val distribution: Path = Path.of(System.getProperty("lumen.gradle"))
+    val classes: String = System.getProperty("lumen.packaging.classes")
+    val libraries: String = System.getProperty("lumen.packaging.libraries")
+    val types: Path = Path.of(System.getProperty("lumen.packaging.tasks"))
+    val home: Path = Files.createDirectories(Path.of(System.getProperty("lumen.testkit")))
+}
+
+private class Lab(private val scratch: Path) {
+    private val home = Given.home
     private val logs = Files.createDirectory(scratch.resolve("logs"))
     private var builds = 0
-    val checkout = NeutralCheckout(source, Files.createDirectory(scratch.resolve("checkout")), classes, libraries, types)
+    val checkout = NeutralCheckout(Here.checkout, Files.createDirectory(scratch.resolve("checkout")), Given.classes, Given.libraries, Given.types)
     private val images = checkout.module.resolve("build/images")
 
     init { Files.writeString(home.resolve("gradle.properties"), "org.gradle.jvmargs=-Xmx1g -XX:ActiveProcessorCount=2 -Duser.home=${System.getProperty("user.home")}\n") }
@@ -41,7 +55,7 @@ private class Lab(source: Path, private val scratch: Path, private val distribut
         val all = listOf("--offline", "--no-build-cache", "--no-configuration-cache", "--console=plain", "--no-watch-fs") + workers +
             given.filterValues { it != null }.map { (name, value) -> "-P$name=$value" } + arguments.map { if (it.startsWith("-")) it else ":image-plan:$it" }
         val result = try {
-            GradleRunner.create().withProjectDir(checkout.root.toFile()).withGradleInstallation(distribution.toFile()).withTestKitDir(home.toFile()).withArguments(all).run()
+            GradleRunner.create().withProjectDir(checkout.root.toFile()).withGradleInstallation(Given.distribution.toFile()).withTestKitDir(home.toFile()).withArguments(all).run()
         } catch (error: UnexpectedBuildResultException) { error.buildResult }
         val ok = "BUILD SUCCESSFUL" in result.output
         check(ok != "BUILD FAILED" in result.output) { "no outcome:\n${result.output}" }
@@ -71,9 +85,17 @@ private class Lab(source: Path, private val scratch: Path, private val distribut
     fun requireNone(model: String) = check(Files.notExists(images.resolve(model)) && Files.notExists(images.resolve("work/$model"))) { "$model: something is left" }
 }
 
-private val cases = linkedMapOf<String, Lab.() -> String>(
+class ImageTasksTest {
+    private lateinit var lab: Lab
+
+    @BeforeEach fun aCheckout(@TempDir scratch: Path) {
+        requirePrograms("erofs")
+        requirePrograms("ext4")
+        lab = Lab(scratch.toRealPath())
+    }
+
     // Both containers in one build, then what a later build does again: nothing, the images that a changed file goes into, and no other one.
-    "again" to {
+    @Test fun again(): Unit = lab.run {
         both().run {
             requireOk()
             for (model in MODELS) check(steps.all { ran("image$it-$model") } && ran("image-$model") && "IMAGE $model is made, because it is not there" in output && "nobody has reviewed this model" in output) { output }
@@ -111,10 +133,10 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         // Whoever brings signed files never gets the unsigned image that is there. The neutral recipe has no row in signing.tsv, so the stage says that nobody can sign it.
         build("image", "-Pmodel=g0111", change = mapOf("signedFiles" to "${checkout.root}")).run { requireFailure("imageStage-${MODELS[0]}", "SIGNING g0111: layer/signing.tsv has no row for "); check("IMAGE ${MODELS[0]} is made, because a table, a program, the signed files, the version, the build id or the commit is another one" in output) { output } }
         requireNone(MODELS[0])
-        "images=${first.map { it.take(12) }}"
-    },
+    }
+
     // Two at a time give the same bytes as one after the other, and one that is refused takes nothing from the other one.
-    "together" to {
+    @Test fun together(): Unit = lab.run {
         fun wipe() = MODELS.forEach { file(it, "system.img").parent.toFile().deleteRecursively() }
         val two = arrayOf("-PimagesTogether=2", "--max-workers=4")
         both().requireOk()
@@ -134,10 +156,10 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         check(Files.list(shop.resolve("work")).use { it.count() } == 0L)
         both("-PimagesIn=${shop.resolve("none")}").requireFailure("imageRefused", "is no directory with its full path")
         both("-PimagesTogether=0").requireFailure("imageRefused", "BLOCKED: -PimagesTogether is a number from 1 to 9")
-        "same=${alone.size}"
-    },
+    }
+
     // Whatever stops an image behind the packing, neither it nor the one before it is left. With --continue the other one is made, and the last lines name both.
-    "refused" to {
+    @Test fun refused(): Unit = lab.run {
         for (model in MODELS) {
             val other = MODELS.single { it != model }
             for ((wrong, task, reason) in listOf(Triple("image-before-check", "imageCheck", "finished with non-zero exit value 1"), Triple("image-after-check", "image", "BLOCKED: the image is no longer the one that was compared"),
@@ -152,10 +174,10 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
                 requireImage(other)
             }
         }
-        "named"
-    },
+    }
+
     // A step that somebody leaves out is missed by name, and there is no image.
-    "excluded" to {
+    @Test fun excluded(): Unit = lab.run {
         val model = MODELS[0]
         for ((step, task, reason) in listOf(Triple("imageNeed", "image", "BLOCKED: :image-plan:imageNeed-$model did not run in this build"), Triple("imagePlan", "packwirePrepare_image", null), Triple("imageVerify", "imagePack", null),
             Triple("imageCheck", "image", "BLOCKED: :image-plan:imageCheck-$model did not run in this build"))) {
@@ -165,10 +187,10 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
             println("  REFUSED without $step: ${build.tasks.filterValues { it == TaskOutcome.FAILED }.keys}")
             requireNone(model)
         }
-        "named"
-    },
+    }
+
     // Without a directory of somebody the packages come from this build, and only those that the asked models have.
-    "packages" to {
+    @Test fun packages(): Unit = lab.run {
         for ((words, models) in listOf("-Pmodel=g0111" to MODELS.take(1), "-Pmodels=g0111,g0058" to MODELS, "-Pmodel=g0058" to MODELS.drop(1))) {
             build("imageOrder", words, change = mapOf("lumenApps" to null)).run { requireOk(); check(ran("imagePackages")) { output } }
             val there = checkout.module.resolve("build/images/apps").let { all -> Files.list(all).use { files -> files.map { "${it.fileName}" to digest(it) }.toList() }.toMap() }
@@ -176,10 +198,10 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
             check(there.keys == wanted.map { "$it.apk" }.toSet() + "apps.tsv" && wanted.containsAll(models.flatMap { checkout.taken.getValue(it) }) && wanted.all { there["$it.apk"] == digest(checkout.packages.resolve("$it.apk")) }) { "$words more=${there.keys - wanted.map { "$it.apk" }} less=${wanted.map { "$it.apk" } - there.keys}" }
             check(Files.readAllLines(checkout.module.resolve("build/images/apps/apps.tsv")).drop(1).map { it.substringBefore('\t') } == wanted)
         }
-        "named"
-    },
+    }
+
     // What is wrong with the request itself, or with this computer, is said before anything is staged.
-    "words" to {
+    @Test fun words(): Unit = lab.run {
         fun refused(task: String, reason: String, vararg words: String, change: Map<String, String?> = emptyMap()) = build(*words, change = change).run { requireFailure(task, reason); check(tasks.keys.none { it.startsWith("imageStage") && ran(it) }) { output } }
         refused("imageRefused", "BLOCKED: say which image: -Pmodel=g0111", "image")
         refused("imageRefused", "BLOCKED: image makes one image and needs -Pmodel", "image", "-Pmodels=g0111,g0058")
@@ -192,22 +214,5 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         // A release needs more than a checking build, and the stage says what.
         build("image", "-Pmodel=g0111", "-PimageVersion=1.0.12").run { requireFailure("imageStage-${MODELS[0]}", "RELEASE 1.0.12 for ${MODELS[0]}: ") }
         requireNone(MODELS[0])
-        "named"
-    },
-)
-
-/** Arguments: the checkout, a private scratch directory, the Gradle distribution, the classes and the libraries of the programs, the JAR of the task types, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 7)
-    val names = if (args[6] == "all") cases.keys.toList() else args[6].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching cases of the image tasks" }
-    val lab = Lab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath(), Path.of(args[2]), args[3], args[4], Path.of(args[5]))
-    // One failed case must not hide what the others found.
-    val failed = names.filter { name ->
-        val result = runCatching { cases.getValue(name)(lab) }
-        println("IMAGE TASKS ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "ImageTasksTest" in it.className }.take(3).map { it.lineNumber }}" }}")
-        result.isFailure
     }
-    check(failed.isEmpty()) { "IMAGE TASKS failed=$failed" }
-    println("IMAGE TASKS cases=${names.size} neutral base, packages and layer, no real image, NOT_GRANTED")
 }

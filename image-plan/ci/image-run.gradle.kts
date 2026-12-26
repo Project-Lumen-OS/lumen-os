@@ -1,4 +1,3 @@
-import org.lumen.gradle.suite.SuiteRun
 import org.lumen.gradle.suite.WorkerExec
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
@@ -60,36 +59,6 @@ for ((model, made) in extra["imageMadeOf"] as Map<String, TaskProvider<out Task>
 
 fun JavaExec.fresh(): File { delete(temporaryDir); return temporaryDir } // the getter creates it again
 val imageCheckout: File = rootDir
-
-// The step that takes the signed files belongs to the project release, and the test runs it as it is.
-val releaseSteps = configurations.create("releaseSteps") {
-    isCanBeConsumed = false
-    attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
-}
-dependencies.add(releaseSteps.name, project(":release"))
-evaluationDependsOn(":release")
-
-// It is about the workflows, the programs behind them and the tables of the models. Its copy of the checkout has nothing else, see SuiteRun.
-tasks.register<SuiteRun>("imageRunTest") {
-    group = "image workflow"
-    description = "Refuse wrong forms and spoiled results, and run image.yml and stage.yml with neutral files (-PimageRunCase=id,id)."
-    dependsOn("compileLocalCi")
-    module.set(imageCheckout)
-    inputs.files(fileTree(imageCheckout) {
-        include(".github/workflows/*.yml", "build-logic/build.gradle.kts", "gradle/**", "image-plan/**", "tools/release/wave.tsv")
-        include("devices/**/*.toml", "vendors/**/*.toml")
-        exclude("**/build/**", "**/.gradle/**", "**/*.md", "image-plan/src/**", "image-plan/ci/src/**", "image-plan/packaging-tasks/**")
-    }, fileTree("src/test/fixtures/registry") { include("**/*.toml", "**/*.tsv") }).withPropertyName("sources").withPathSensitivity(PathSensitivity.RELATIVE)
-    // From the root build, whose classes this script does not see. Bash runs the steps of the workflows.
-    @Suppress("UNCHECKED_CAST")
-    computer.set(rootProject.extra["computer"] as Provider<String>)
-    classpath = imageClasspath + releaseSteps
-    mainClass.set("org.lumen.ci.imagerun.cases.ImageRunTestKt")
-    maxHeapSize = "256m"
-    // The names of the tasks that a workflow can call. The suites of the root build are none of them.
-    val callable = rootProject.tasks.names.filter { !it.startsWith("suite-") }.map { ":$it" } + listOf(project, project(":release")).flatMap { one -> one.tasks.names.map { "${one.path}:$it" } }
-    takes(listOf(imageCheckout, scratch.get().asFile, providers.gradleProperty("imageRunCase").getOrElse("all"), callable.sorted().joinToString(",")))
-}
 
 // GitHub takes the words of a list only as text. This compares them with the registry, in image.yml of this checkout and, with a directory, in the forms of the
 // repository with the runners, or writes both.

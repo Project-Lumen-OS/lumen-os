@@ -6,13 +6,8 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.time.Duration
 import java.time.Instant
-import org.lumen.ci.pool.Demand
-import org.lumen.ci.pool.Health
-import org.lumen.ci.pool.Runner
-import org.lumen.ci.pool.TrustPool
 import org.lumen.ci.releasepick.codeOf
 import org.lumen.imageplan.Registry
-import org.lumen.imageplan.Target
 import org.lumen.models.TrialVersion
 
 /** Stands for a value that the recipe of an image gives, or that is known only when the image is made. */
@@ -68,7 +63,7 @@ internal abstract class ImageInputs(private val env: Map<String, String>) {
     private fun Map<String, String>.number(name: String) = getValue(name).toLongOrNull()?.takeIf { it > 0 } ?: refuse("the list of the computers has a damaged row")
     private fun runner(id: String, slots: Int, total: Demand, memory: Long, disk: Long): Runner {
         need(id.matches(NeutralInputs.RUNNER), "the list of the computers has a damaged row")
-        return Runner(id, TrustPool.INTERNAL_ONLY, Health.READY, 0, total, minOf(memory, total.memoryMib), minOf(disk, total.diskMib), slots, 0, Target.entries.toSet())
+        return Runner(id, total, minOf(memory, total.memoryMib), minOf(disk, total.diskMib), slots)
     }
 
     private fun hostsOf(place: Path, now: Instant): List<PoolHost> {

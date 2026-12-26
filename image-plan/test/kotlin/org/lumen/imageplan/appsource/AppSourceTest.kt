@@ -3,6 +3,8 @@ package org.lumen.imageplan.appsource
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.digest
 
@@ -59,8 +61,11 @@ private const val B = "src/a/B.java"
 private const val AT = "$RECIPE:3"
 private const val X = "apps/core/lumen-x"
 
-private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
-    "base and list" to {
+class AppSourceTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { SourceLab(scratch.toRealPath()) }
+
+    @Test fun baseAndList(): Unit = lab.run {
         // Neither the recipe nor a note is a part of a package.
         check(small("").names == listOf(MANIFEST, A, B))
         val made = small("base apps/more apps/more.list # some\nfile apps/other/c.txt assets/c.txt\n", "apps/more/src/m/M.java" to "m", "apps/more/src/m/N.java" to "n", "apps/more.list" to "# these\nsrc/m/M.java\n", "apps/other/c.txt" to "c")
@@ -70,31 +75,36 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
             tree(checkout(RECIPE to "app Small\nbase apps/small\nbase apps/none\nfile apps/none.txt assets/n\nbase apps/small apps/more.list\n", "apps/more.list" to "src/Z.java\n"))
         }
         refused("$RECIPE: the app has no $MANIFEST") { small("drop $MANIFEST\n") }
-    },
-    "words" to {
+    }
+
+    @Test fun words(): Unit = lab.run {
         for (line in listOf("frob x", "base", "file a", "skip", "feature Bad", "version 1.2 12", "version 1 1\nversion 2 2", "app Other")) line.lines().let { lines ->
             refused("$RECIPE:${2 + lines.size}: cannot read \"${lines.last()}\"") { small("$line\n") }
         }
         refused("$RECIPE: no line app") { tree(checkout(RECIPE to "base apps/small\n")) }
         refused("$RECIPE: no base, no module and no file") { tree(checkout(RECIPE to "app Small\n")) }
         refused("$AT: ../x is no plain name in an app") { small("file apps/small/README.md ../x\n") }
-    },
-    "include" to {
+    }
+
+    @Test fun include(): Unit = lab.run {
         check(small("include apps/part\n", "apps/part" to "module lumen-x\nskip X.java\n").names == listOf(MANIFEST, "assets/x/parts.tsv", A, B))
         refused("apps/part:2: a fragment says nothing about version") { small("include apps/part\n", "apps/part" to "\nversion 1 1.0\n") }
         refused("apps/part:1: a circle through $RECIPE") { small("include apps/part\n", "apps/part" to "include $RECIPE\n") }
         refused("$AT: no file apps/none") { small("include apps/none\n") }
-    },
-    "skip" to {
+    }
+
+    @Test fun skip(): Unit = lab.run {
         check(small("skip B.java\n").names == listOf(MANIFEST, A) && small("skip src/*/A.java\n").names == listOf(MANIFEST, B) && small("skip src/\n").names == listOf(MANIFEST) && small("skip ?.java\n").names == listOf(MANIFEST))
         check(small("skip a/\n").names.size == 3) { "a folder is meant from the top" }
-    },
-    "drop" to {
+    }
+
+    @Test fun drop(): Unit = lab.run {
         check(small("drop $B\n").names == listOf(MANIFEST, A) && small("drop src/*B.java\n").names == listOf(MANIFEST, A) && small("drop src/\n").names == listOf(MANIFEST))
         refused("$AT: there is no src/C.java to drop") { small("drop src/C.java\n") }
         refused("$RECIPE:4: src/org/lumen/x/X.java belongs to the module $X, and a module is taken as a whole") { small("module lumen-x\ndrop src/org/\n") }
-    },
-    "module" to {
+    }
+
+    @Test fun module(): Unit = lab.run {
         check(small("module lumen-x\n").names == listOf(MANIFEST, "assets/x/parts.tsv", "res/values/strings.xml", A, B, "src/org/lumen/x/X.java"))
         val vendor = arrayOf("vendors/v/modules/lumen-y/module.conf" to "name=lumen-y\npackage=org.lumen.y\ndepends=lumen-x\n", "vendors/v/modules/lumen-y/src/org/lumen/y/Y.java" to "y")
         check("src/org/lumen/y/Y.java" in small("module lumen-x\nmodule lumen-y\n", *vendor).names && small("module $X\n").names.size == 6)
@@ -119,8 +129,9 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("$X/manifest/other.xml: a module has its files in src/, res/ and assets/, and manifest/lumen-x.xml") { small("module lumen-x\n", app(), part("other")) }
         val own = small("module lumen-x\n", "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\npackages=org.lumen.x.deep\nbody=yes\n", "$X/res/drawable/icon.xml" to "i", "$X/src/org/lumen/x/deep/D.java" to "d")
         check("res/drawable/icon.xml" in own.names && "src/org/lumen/x/deep/D.java" in own.names)
-    },
-    "texts of a module" to {
+    }
+
+    @Test fun textsOfAModule(): Unit = lab.run {
         fun strings(vararg names: String) = names.joinToString("", "<resources>\n", "</resources>\n") { "    <string name=\"$it\">$it</string>\n" }
         val texts = arrayOf("$X/res/values/more.xml" to "<!-- all -->\n" + strings("lumen_a", "lumen_b", "lumen_key_one", "lumen_key_two"), "$X/res/values-ru/more.xml" to strings("lumen_a", "lumen_b"), "$X/res/values-ru/late.xml" to strings("lumen_b"),
             "$X/res/values/look.xml" to "<resources>\n    <color name=\"lumen_red\">#f00</color>\n    <string name=\"lumen_b\">b</string>\n</resources>\n",
@@ -140,8 +151,9 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         check("res/values/more.xml" !in app("R.string.my_lumen_a, \"lumen_key\", R.string.lumen_ab").names)
         // A module that is the whole app keeps all it has.
         check(small("module lumen-x\n", *texts, "$X/module.conf" to "name=lumen-x\npackage=org.lumen.x\nbody=yes\n").names.count { it.startsWith("res/") } == 8)
-    },
-    "feature" to {
+    }
+
+    @Test fun feature(): Unit = lab.run {
         val table = "apps/small.features" to "b-part $B\n"
         check(small("", table).names == listOf(MANIFEST, A) && small("feature b-part\n", table).names == listOf(MANIFEST, A, B))
         refused("$RECIPE: none of its folders has the feature c-part") { small("feature c-part\n", table) }
@@ -149,23 +161,26 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("apps/small.features:2: apps/small has no file src/Z.java") { small("", "apps/small.features" to "b-part $B\nz src/Z.java\n") }
         refused("apps/small.features: $B belongs to b-part and c-part, one is allowed") { small("feature b-part\n", "apps/small.features" to "b-part $B\nc-part src/*B.java\n") }
         refused("apps/l: names $B of the feature b-part, which the recipe does not name") { tree(checkout(RECIPE to "app Small\nbase apps/small apps/l\n", "apps/l" to "$MANIFEST\n$B\n", table)) }
-    },
-    "patch" to {
+    }
+
+    @Test fun patch(): Unit = lab.run {
         fun diff(line: String) = "apps/m.diff" to "--- a/$MANIFEST\n+++ b/$MANIFEST\n@@ -1,3 +1,4 @@\n <manifest/>\n-$line\n+uno\n+due\n two\n"
         val made = small("patch apps/m.diff\n", diff("one"))
         check(made.text(MANIFEST) == "<manifest/>\nuno\ndue\ntwo\n" && made.getValue(MANIFEST).origin == "apps/small/$MANIFEST with apps/m.diff")
         refused("$AT: apps/m.diff: does not fit at line 2. The shared file has changed: look at it, then make the diff again") { small("patch apps/m.diff\n", diff("eins")) }
         refused("$AT: apps/m.diff changes none.xml, which no part gives") { small("patch apps/m.diff\n", "apps/m.diff" to "+++ b/none.xml\n") }
         refused("apps/top/$MANIFEST stands in front of a file that a patch changes. Put the change into the patch") { small("patch apps/m.diff\ntop apps/top\n", diff("one"), "apps/top/$MANIFEST" to "x") }
-    },
-    "top" to {
+    }
+
+    @Test fun top(): Unit = lab.run {
         check(small("top apps/top\n", "apps/top/src/t/T.java" to "t").names == listOf(MANIFEST, A, B, "src/t/T.java"))
         val (own, base) = "apps/top/$A" to "apps/small/$A"
         refused("$own stands in front of $base. Leave the common part there and keep what is different: in a file of its own, or as a patch") { small("top apps/top\n", own to "other") }
         refused("$own is the same as $base. Delete it") { small("top apps/top\n", own to "a") }
         refused("apps/top/src/org/lumen/x/X.java stands in front of a file of the module $X. Change the module, or give this file another name") { small("module lumen-x\ntop apps/top\n", "apps/top/src/org/lumen/x/X.java" to "mine") }
-    },
-    "places" to {
+    }
+
+    @Test fun places(): Unit = lab.run {
         val only = "an app is made of files below ${places.joinToString(" ")} only, not below apps/sdk"
         refused("$AT: tools/x.txt: $only") { small("file tools/x.txt assets/x\n", "tools/x.txt" to "x") }
         refused("$AT: apps/sdk/x.txt: $only") { small("file apps/sdk/x.txt assets/x\n", "apps/sdk/x.txt" to "x") }
@@ -174,8 +189,9 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         val root = root(emptyMap())
         Files.createSymbolicLink(root.resolve("apps/small/src/L.java"), root.resolve("apps/small/$A"))
         refused("$RECIPE:2: apps/small/src/L.java: a link") { tree(Checkout(root, places)) }
-    },
-    "model" to {
+    }
+
+    @Test fun model(): Unit = lab.run {
         val lines = "file {device}/d.txt assets/d\nfile {device}/wallcolor.conf assets/w\n"
         val files = arrayOf("vendors/v/lines/near/d.txt" to "line", "devices/n2/d.txt" to "own")
         val made = small(lines, *files, model = "n1")
@@ -188,14 +204,16 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("$AT: no d.txt in devices/n3") { small(lines, model = "n3") }
         refused("$AT: {device}/d.txt needs a model, and this app is made for none") { small(lines) }
         refused("devices/n1/model.toml: extends vendors/none, which has no none.toml") { small(lines, "devices/n1/model.toml" to "extends = 'vendors/none'\n[device]\ncodename = 'n1'\n", model = "n1") }
-    },
-    "generator" to {
+    }
+
+    @Test fun generator(): Unit = lab.run {
         val spec = "apps/target.spec" to "doc About <it>\nprops ro.x\ncompressed_snapshots ota.conf\n"
         val made = small("gen updater-target apps/target.spec src/T.java\n", spec).text("src/T.java")
         check(" * About &lt;it&gt;\n" in made && ".props(\"ro.x\")\n" in made && ".compressedSnapshots(\"one-x\")\n" in made) { made }
         refused("$AT: no generator apps/G.java. There is updater-target") { small("gen apps/G.java apps/target.spec src/T.java\n", spec) }
-    },
-    "packages" to {
+    }
+
+    @Test fun packages(): Unit = lab.run {
         val layers = arrayOf(named, "vendors/v/lines/near/app/Small.layers" to "app Small\nbase apps/small\nversion 7 0.7\n", "apps/more/app.layers" to "app More\nbase apps/small\nfile {device}/d.txt assets/d\n",
             "apps/idle/app.layers" to "app Idle\nbase apps/small\n", "apps/sdk/app.layers" to "app Small", "vendors/v/lines/near/d.txt" to "line", "devices/n2/d.txt" to "own", "devices/n3/d.txt" to "own", "apps/small/BUILD_VERSION" to "3 0.3\n",
             KEYS to "key\tapp\tmodel\nM\tMore\tn1\nOwn\tMore\tn3\nS\tSmall\tn2\nSOwn\tSmall\tn3\n")
@@ -229,8 +247,9 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
             "S\tSmall\torg.lumen.small\t7\t0.7\tn1,n2\nSOwn\tSmall\torg.lumen.small\t3\t0.3\tn3\n")
         check(Files.readString(out.resolve("made/S/BUILD_VERSION")) == "7 0.7\n" && Files.notExists(out.resolve("made/M/BUILD_VERSION")))
         refused("apps/more/app.layers: More of n2 is the same as no package; M has another assets/d; Own has another assets/d. Give it a key") { made("devices/n2/d.txt" to "third") }
-    },
-    "menu of all models" to {
+    }
+
+    @Test fun menuOfAllModels(): Unit = lab.run {
         fun menu(change: Map<String, String> = emptyMap(), java: String = "") = checkout(*(mapOf(
             MenuGuard.BASE to """{"model_rows": ["net.own"], "features": {"gen.a": {}, "pic.a": {}}}""", MenuGuard.IDS to "  GEN_A(\"gen.a\", FeatureKind.PAGE),\n  PIC_A(\"pic.a\", FeatureKind.CHOICE),\n  PIC_B(\"pic.b\", FeatureKind.CHOICE, Trait.CLOSE_FIRST),\n  NET_OWN(\"net.own\", FeatureKind.PAGE),\n  MOD(\"mod.a\", FeatureKind.PAGE, Trait.OWN),\n  EACH(\"each.a\", FeatureKind.SLIDER, Trait.OWN, Trait.EVERY_MODEL),\n",
             MenuGuard.SPEC to listOf("GENERAL", "DEVELOPER", "SOURCE", "BLUETOOTH").joinToString("") { "{$it, new Object[][]{{FeatureId.GEN_A}}}\n" } + "{NETWORK, new Object[][]{{FeatureId.NET_OWN}}}\n",
@@ -254,8 +273,9 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
             menu(java = "case MOD: return;") to "vendors/v/hal/one/src/H.java: handles the row MOD, which belongs to a module",
         )) check(made == listOf(problem)) { "expected $problem, got $made" }
         refused("$AT: devices/n1/menu.json is one layer of a menu. Take it with the word menu") { small("file {device}/menu.json assets/m.json\n", "devices/n1/menu.json" to "{}", model = "n1") }
-    },
-    "game menu" to {
+    }
+
+    @Test fun gameMenu(): Unit = lab.run {
         val module = arrayOf("apps/core/lumen-gamemenu/module.conf" to "name=lumen-gamemenu\npackage=org.lumen.g\n", "apps/core/lumen-gamemenu/assets/g/pad.webp" to "p")
         fun app(lines: String, on: Boolean) = small(lines, *module, "devices/n1/menu.json" to """{"game_menu": {"enabled": $on}}""", model = "n1")
         val menu = "menu {device}/menu.json assets/m.json\n"
@@ -263,9 +283,10 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("$AT: devices/n1/menu.json has a game menu, and the recipe does not name the module lumen-gamemenu") { app(menu, true) }
         refused("$RECIPE:4: the module lumen-gamemenu is for a model whose menu has a game menu") { app("${menu}module lumen-gamemenu\n", false) }
         refused("$AT: the module lumen-gamemenu is for a model whose menu has a game menu") { app("module lumen-gamemenu\n", true) }
-    },
+    }
+
     // A part of the app and its row of the menu are there together or not at all.
-    "rows of a part" to {
+    @Test fun rowsOfAPart(): Unit = lab.run {
         val table = "apps/small.features" to "b-part $B row:pic.b row:pic.c\nx-part $A\n"
         val menu = "menu {device}/menu.json assets/m.json\n"
         fun app(lines: String, vararg rows: String) = small(menu + lines, table, "devices/n1/menu.json" to rows.joinToString(", ", """{"features": {""", "}}") { "\"$it\": {}" }, model = "n1")
@@ -273,9 +294,10 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("$AT: devices/n1/menu.json shows the row pic.b, and the recipe does not name the feature b-part") { app("", "pic.b", "pic.c") }
         refused("$AT: the feature b-part is for a model whose menu shows pic.b or pic.c, and devices/n1/menu.json does not") { app("feature b-part\n", "pic.a") }
         check(B in small("feature b-part\n", table).names) // an app without a menu
-    },
+    }
+
     // A folder below the folder of the parts is one of them. Nothing else has to say so.
-    "folder of parts" to {
+    @Test fun folderOfParts(): Unit = lab.run {
         val own = "src/org/lumen/small/Own.java"
         val parts = arrayOf("apps/parts/README.md" to "for people", "apps/parts/b-part/$own" to "b", "apps/parts/b-part/README.md" to "why", "apps/parts/b-part/test/T.java" to "t", "apps/parts/c-part/$own" to "another")
         fun app(lines: String, vararg more: Pair<String, String?>) = small("parts apps/parts\nskip README*.md\n$lines", *parts, *more)
@@ -285,8 +307,9 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         refused("$RECIPE:6: $own belongs to a feature. Leave out its line feature instead") { app("feature b-part\ndrop $own\n") }
         refused("$AT: apps/parts/Odd: the name of a part has small letters, digits and hyphens") { app("", "apps/parts/Odd/$own" to "b") }
         refused("$AT: no folder apps/none") { small("parts apps/none\n") }
-    },
-    "manifest of a part" to {
+    }
+
+    @Test fun manifestOfAPart(): Unit = lab.run {
         val manifest = "apps/small/$MANIFEST" to "<manifest package=\"p\">\n    <application>\n        <activity android:name=\".A\" />\n    </application>\n</manifest>\n"
         val table = "apps/small.features" to "b-part manifest/b.xml\n"
         fun app(fragment: String, lines: String = "feature b-part\n") = small(lines, manifest, table, "apps/small/manifest/b.xml" to fragment)
@@ -307,12 +330,16 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
             "<manifest package=\"p\">\n    <application>\n    </application>\n<uses-permission $scan $flag />\n<uses-permission android:name=\"more\" />\n</manifest>\n")
         refused("1: uses-permission $scan is asked for with other words than before") { joined("<uses-permission $scan $flag />\n", "<uses-permission $scan />\n") }
         refused("${from}apps/small/manifest/b.xml: its application is the plain tag, what belongs to all of the app is said by the app") { app("<manifest><application android:label=\"x\"></application></manifest>") }
-    },
-    "merged menu" to { mergedMenu() },
-    "rows of a menu" to { menuRows() },
-    "refused menu" to { refusedMenus() },
+    }
+
+    @Test fun theLayersOfAMenu() = mergedMenu()
+
+    @Test fun rowsOfAMenu(): Unit = lab.run { menuRows() }
+
+    @Test fun refusedMenu(): Unit = lab.run { refusedMenus() }
+
     // The version of the manifest counts, then the one of the recipe, and without both it is version 1.
-    "name and version" to {
+    @Test fun nameAndVersion(): Unit = lab.run {
         fun identity(text: String, given: Pair<String, String>? = null) = PackageManifest.identity("S", Files.createTempFile(scratch, "manifest-", ".xml").also { Files.writeString(it, text) }, given)
         fun manifest(own: String) = "<manifest xmlns:android=\"http://schemas.android.com/apk/res/android\" package=\"org.lumen.small\" $own/>"
         val own = "android:versionCode=\"7\" android:versionName=\"0.7\""
@@ -320,8 +347,9 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         check(identity(manifest("")) == PackageIdentity("org.lumen.small", 1, "1.0"))
         refused("S: versionCode @integer/code is no number") { identity(manifest("android:versionCode=\"@integer/code\"")) }
         refused("S: its manifest names no package") { identity(manifest("").replace("org.lumen.small", "")) }
-    },
-    "same bytes anywhere" to {
+    }
+
+    @Test fun sameBytesAnywhere(): Unit = lab.run {
         fun made(): Map<String, String> = checkout(named, RECIPE to HEAD + "module lumen-x\n", KEYS to "key\tapp\tmodel\nS\tSmall\tn1\n").let { checkout ->
             val out = Files.createTempDirectory(Files.createTempDirectory(scratch, "place-"), "out-")
             AppSources.plan(checkout, mapOf("n1" to listOf("Small")), KEYS, emptySet(), out)
@@ -332,18 +360,5 @@ private val cases = linkedMapOf<String, SourceLab.() -> Unit>(
         val first = made()
         check(first == made() && first.keys.containsAll(listOf("models.tsv", "lists/S.tsv", "made/S/$A")) && "$A\t1\t${digest("a")}\tapps/small/$A\n" in first.getValue("lists/S.tsv"))
         check(first.getValue("trees.tsv") == "tree\tkey\tapp\tversionCode\tversionName\tmodels\trecipe\nS\tS\tSmall\t-\t-\tn1\t$RECIPE\n")
-    },
-)
-
-/** Arguments: private scratch directory and the names of the cases, or all. */
-fun main(args: Array<String>) {
-    require(args.size == 2)
-    val lab = SourceLab(Path.of(args[0]).toRealPath())
-    val asked = if (args[1] == "all") cases.keys else args[1].split(',').toSet().also { require(cases.keys.containsAll(it)) { "unknown case ${it - cases.keys}" } }
-    val passed = mutableListOf<String>()
-    for ((name, case) in cases) if (name in asked) {
-        try { lab.case() } catch (wrong: Exception) { throw IllegalStateException("$name: ${wrong.message}", wrong) }
-        passed += name
     }
-    println("APP SOURCES cases=${passed.size} neutral files, no app and no package")
 }

@@ -4,8 +4,11 @@ package org.lumen.imageplan.treebind
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Content
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter
 import org.lumen.imageplan.ImageMetadataWriter.Declaration
@@ -39,7 +42,6 @@ import org.lumen.imageplan.packwire.PackWireLayout
 import org.lumen.imageplan.treebind.TreeBindIssue.*
 import org.lumen.imageplan.treebind.TreeBindPart.*
 import org.lumen.imageplan.treebind.TreeBindRootIssue.*
-import org.lumen.models.Boundary
 
 // Layouts of the teaching tables over neutral text files, under both roots. No image, app or observed base is read. Which root
 // a real base has is not known here: every root below is stated by the test, as a reviewer would state it.
@@ -150,9 +152,12 @@ private class AppRootSample(
     }
 }
 
-private class AppRootCases(private val planner: Planner, private val scratch: Path) {
+internal class AppRootTest {
+    @TempDir lateinit var place: Path
+    private val scratch by lazy { place.toRealPath() }
+    private val planner get() = Here.teaching
     var refused = 0
-    private val models = planner.registry.planned().map { it.id }
+    private val models get() = planner.registry.planned().map { it.id }
 
     private fun sample(model: String, root: TreeBindRoot, stated: TreeBindRoot? = root, alter: AppRootDraft.() -> Unit = {}) =
         AppRootSample(planner, scratch, model, root, stated, alter)
@@ -176,185 +181,177 @@ private class AppRootCases(private val planner: Planner, private val scratch: Pa
     private fun refuse(reason: String, action: () -> Any?) =
         refuse<IllegalArgumentException>(action).let { check(it.message == reason) { "expected '$reason', got $it" } }
 
-    val all = linkedMapOf<String, () -> Unit>(
-        // By hand from the {sys}/ destinations of 09, and then every placement of every model.
-        "paths" to {
-            val known = mapOf("LumenTvInput" to "app/LumenTvInput/LumenTvInput.apk", "LumenHome" to HOME,
-                "LumenKeyboard" to "product/app/LeanbackIME/LeanbackIME.apk",
-                "LumenSystemUIOverlay" to "product/overlay/LumenSystemUIOverlay.apk")
-            for (model in owners) {
-                val layout = AppLayout.resolve(planner, model)
-                val inside = TreeBindRoot.BELOW.place(layout).associate { it.app to it.path }
-                val logical = layout.entries.associate { it.app to it.path }
-                for ((app, path) in known) check(logical[app] == path && inside[app] == "system/$path") { "$model $app ${inside[app]}" }
-            }
-            for (model in models) {
-                val layout = AppLayout.resolve(planner, model)
-                val inside = TreeBindRoot.BELOW.place(layout)
-                check(TreeBindRoot.PARTITION.place(layout) == layout.entries)
-                check(inside.map { it.path } == layout.entries.map { "system/${it.path}" })
-                check(inside.none { it.path.startsWith("system/system") })
-                // The path is all that differs, and the layout itself stays logical: another placing starts from it again.
-                check(inside.map { it.copy(path = "") } == layout.entries.map { it.copy(path = "") })
-                check(TreeBindRoot.BELOW.place(layout) == inside && AppLayout.resolve(planner, model).entries == layout.entries)
-            }
-        },
-        "chain" to {
-            both { model, root ->
-                val s = sample(model, root)
-                val bound = s.bind()
-                check(bound.root == root)
-                val receipt = s.apps()
-                val tree = checkNotNull(receipt.tree.checked.tree)
-                check(receipt.tree.root == root && tree.binding.layoutId == s.layout.identity)
-                val files = tree.entries.associate { it.path to (it.node.payload as? Payload.Regular)?.sha256 }
-                for ((app, path) in s.layout.entries) check(files[s.draft.at(path)] == digest(s.draft.text(app)))
-                // DirBind reads the root from the base by itself. Here both answers have to be the same.
-                check(s.directories(receipt.tree).directories.prefix == root.prefix)
-                println("  ${s.model} root='${root.prefix}' home=${s.draft.at(HOME)} nodes=${receipt.tree.checked.nodes}")
-            }
-        },
-        "metadata" to {
-            for (model in owners) {
-                val written = TreeBindRoot.entries.associateWith { root ->
-                    val s = sample(model, root)
-                    val receipt = s.apps().tree
-                    val out = s.export("out", receipt)
-                    // The first name on a line is the partition, the rest is the path inside it.
-                    for ((_, path) in s.layout.entries) {
-                        check("system/${s.draft.at(path)} 0 0 0644 capabilities=0x0" in out.getValue("fs_config").lines())
-                        val pattern = "/system/${s.draft.at(path)}".replace(".", "\\.")
-                        check("$pattern\\z -- $LABEL" in out.getValue("file_contexts").lines()) { pattern }
-                    }
-                    if (root == TreeBindRoot.PARTITION) check(s.plain("plain") == out)
-                    else refuse("layout file missing from the inventory") { s.plain("plain") }
-                    out.getValue("layout.txt").lines()
-                }
-                // The document still names the logical layout and the base. The root is a fact about that base.
-                val (partition, system) = TreeBindRoot.entries.map { written.getValue(it).filterNot { line -> "Contexts" in line || "Config" in line } }
-                check(partition == system && partition.size == 6 && partition.first() == "schema=packwire-layout-v1") { "$partition $system" }
-            }
-        },
-        // A tree that is right in every other respect does not tell its own root.
-        "unknown" to {
-            both { model, root ->
-                val s = sample(model, root, stated = null)
-                refuse(NO_PROOF) { s.bind() }
-                refuse(NO_PROOF) { s.bind(input = s.input.copy(candidate = s.dir.resolve("absent"))) }
-                val known = sample(model, root)
-                val receipt = known.bind().audit(known.stage)
-                // The statement counts only for the inventory it was reviewed with.
-                refuse(CONTENT, INVENTORY) { known.bind(known.review.copy(inventorySha256 = digest("x"))) }
-                refuse(FOREIGN_PROOF) { known.bind(rows = known.rows.map { it.copy(inventorySha256 = digest("x")) }) }
-                refuse(AMBIGUOUS_PROOF) { known.bind(rows = known.rows + known.rows) }
-                refuse("an audit without its tree") { known.export("out", receipt.copy(checked = receipt.checked.copy())) }
-                val foreign = receipt.review.key.run { copy(binding = binding.copy(baseArtifactSha256 = digest("x"))) }
-                refuse("review of another tree") { known.export("out", receipt.copy(review = receipt.review.copy(key = foreign))) }
-            }
-        },
-        // The other root is never tried instead.
-        "wrong" to {
-            both { model, root ->
-                val other = TreeBindRoot.entries.single { it != root }
-                val s = sample(model, root, stated = other)
-                val first = s.layout.entries.first().path
-                refuse(CHANGE_MISSING, DELTA, if (other == TreeBindRoot.BELOW) "system/$first" else first) { s.bind() }
-                val right = sample(model, root)
-                val receipt = right.bind().audit(right.stage)
-                refuse("layout file missing from the inventory") {
-                    right.export("out", receipt.copy(root = other))
-                }
-            }
-        },
-        "twice" to {
-            for (model in owners) {
-                val s = sample(model, TreeBindRoot.BELOW) {
-                    for ((_, path) in layout.entries) put("system/system/$path", checkNotNull(final.remove("system/$path")))
-                }
-                refuse(CHANGE_MISSING, DELTA, "system/${s.layout.entries.first().path}") { s.bind() }
-                // No system directory in the base: the delta must not bring one along to make the statement true.
-                val absent = sample(model, TreeBindRoot.BELOW) {
-                    base.keys.removeIf { it == "system" || it.startsWith("system/") }
-                    final.remove("system/etc/keep") // Everything else is an app, a reviewed change or a parent of them.
-                }
-                refuse(CHANGE_UNDECLARED, DELTA, "system") { absent.bind() }
-            }
-        },
-        "other-files" to {
-            for (model in owners) {
-                // Two files with one name, both changed. Each stays where the review says it is.
-                val s = sample(model, TreeBindRoot.BELOW) { put("etc/edit", file("partition after")); other += "etc/edit" }
-                val files = checkNotNull(s.apps().tree.checked.tree).entries.associate { it.path to it.node }
-                check(files["etc/edit"] == s.draft.file("partition after") && files["system/etc/edit"] == s.draft.file("edit after"))
-                for (path in listOf("init.conf", "etc/keep", "system/etc/keep")) check(files[path] == s.draft.base[path])
-                check("system/init.conf" !in files && "system/system" !in files && "app" !in files && "priv-app" !in files)
+    // By hand from the {sys}/ destinations of 09, and then every placement of every model.
+    @Test fun paths() {
+        val known = mapOf("LumenTvInput" to "app/LumenTvInput/LumenTvInput.apk", "LumenHome" to HOME,
+            "LumenKeyboard" to "product/app/LeanbackIME/LeanbackIME.apk",
+            "LumenSystemUIOverlay" to "product/overlay/LumenSystemUIOverlay.apk")
+        for (model in owners) {
+            val layout = AppLayout.resolve(planner, model)
+            val inside = TreeBindRoot.BELOW.place(layout).associate { it.app to it.path }
+            val logical = layout.entries.associate { it.app to it.path }
+            for ((app, path) in known) check(logical[app] == path && inside[app] == "system/$path") { "$model $app ${inside[app]}" }
+        }
+        for (model in models) {
+            val layout = AppLayout.resolve(planner, model)
+            val inside = TreeBindRoot.BELOW.place(layout)
+            check(TreeBindRoot.PARTITION.place(layout) == layout.entries)
+            check(inside.map { it.path } == layout.entries.map { "system/${it.path}" })
+            check(inside.none { it.path.startsWith("system/system") })
+            // The path is all that differs, and the layout itself stays logical: another placing starts from it again.
+            check(inside.map { it.copy(path = "") } == layout.entries.map { it.copy(path = "") })
+            check(TreeBindRoot.BELOW.place(layout) == inside && AppLayout.resolve(planner, model).entries == layout.entries)
+        }
+    }
 
-                refuse(CHANGE_MISSING, DELTA, "etc/edit") {
-                    sample(model, TreeBindRoot.BELOW) { other.clear(); other += "etc/edit" }.bind()
-                }
-                refuse(CHANGE_UNDECLARED, DELTA, "etc/keep") {
-                    sample(model, TreeBindRoot.BELOW) { put("etc/keep", file("quiet")) }.bind()
-                }
-                // The directories of the applications are implied under the stated root only.
-                refuse(CHANGE_UNDECLARED, DELTA, "app") { sample(model, TreeBindRoot.BELOW) { put("app", folder) }.bind() }
-                refuse(CHANGE_UNDECLARED, DELTA, "system") { sample(model, TreeBindRoot.PARTITION) { put("system", folder) }.bind() }
-            }
-        },
-        // A second copy is refused after the audit. Before that it already does not pass for the application.
-        "decoy" to {
-            both { model, root ->
-                val s = sample(model, root) {
-                    val aside = if (root == TreeBindRoot.BELOW) HOME else "system/$HOME"
-                    put(aside, final.getValue(at(HOME)))
-                    other += aside
-                    put(at(HOME), file("x" + text("LumenHome").drop(1)))
-                }
-                refuse(TWO_ROOTS) { s.bind().audit(s.stage) }
-                val e = refuse<ApkDeltaRejected> { s.apps() }
-                check(e.issue == ApkDeltaIssue.SHA && e.app == "LumenHome") { "$e" }
-            }
-        },
-        // The layout says product/ below the system directory. Where a base links it elsewhere, nothing is redirected.
-        "linked-product" to {
-            both { model, root ->
-                val s = sample(model, root) {
-                    val link = Node(Payload.Symlink("/product"), folder.attributes)
-                    base[at("product")] = link
-                    final[at("product")] = link
-                }
-                val bound = s.bind()
-                val e = refuse<PrepackTreeAudit.Mismatch> { bound.audit(s.dir) }
-                check(e.issue == PrepackTreeAudit.Issue.DELTA && e.relativePath.orEmpty().startsWith(s.draft.at("product/"))) { "$e ${e.relativePath}" }
-            }
-        },
-        "all-models" to {
-            var placed = 0
-            var exported = 0
-            for (model in models) for (root in TreeBindRoot.entries) {
+    @Test fun chain() {
+        both { model, root ->
+            val s = sample(model, root)
+            val bound = s.bind()
+            check(bound.root == root)
+            val receipt = s.apps()
+            val tree = checkNotNull(receipt.tree.checked.tree)
+            check(receipt.tree.root == root && tree.binding.layoutId == s.layout.identity)
+            val files = tree.entries.associate { it.path to (it.node.payload as? Payload.Regular)?.sha256 }
+            for ((app, path) in s.layout.entries) check(files[s.draft.at(path)] == digest(s.draft.text(app)))
+            // DirBind reads the root from the base by itself. Here both answers have to be the same.
+            check(s.directories(receipt.tree).directories.prefix == root.prefix)
+            println("  ${s.model} root='${root.prefix}' home=${s.draft.at(HOME)} nodes=${receipt.tree.checked.nodes}")
+        }
+    }
+
+    @Test fun metadata() {
+        for (model in owners) {
+            val written = TreeBindRoot.entries.associateWith { root ->
                 val s = sample(model, root)
                 val receipt = s.apps().tree
-                check(s.directories(receipt).directories.prefix == root.prefix)
-                placed += s.layout.entries.size
-                if (s.layout.profile.capabilities.fs == "erofs") { s.export("out", receipt); exported++ }
-                else refuse("not an EROFS layout") { s.export("out", receipt) }
+                val out = s.export("out", receipt)
+                // The first name on a line is the partition, the rest is the path inside it.
+                for ((_, path) in s.layout.entries) {
+                    check("system/${s.draft.at(path)} 0 0 0644 capabilities=0x0" in out.getValue("fs_config").lines())
+                    val pattern = "/system/${s.draft.at(path)}".replace(".", "\\.")
+                    check("$pattern\\z -- $LABEL" in out.getValue("file_contexts").lines()) { pattern }
+                }
+                if (root == TreeBindRoot.PARTITION) check(s.plain("plain") == out)
+                else refuse("layout file missing from the inventory") { s.plain("plain") }
+                out.getValue("layout.txt").lines()
             }
-            val layouts = models.map { AppLayout.resolve(planner, it) }
-            check(models.containsAll(owners) && placed == 2 * layouts.sumOf { it.entries.size } && exported == 2 * layouts.count { it.profile.capabilities.fs == "erofs" }) { "$placed $exported" }
-        },
-    )
-}
-
-fun main(args: Array<String>) {
-    require(args.size == 3) { "expected registry, scratch parent and selection" }
-    val scratch = Files.createTempDirectory(Path.of(args[1]).toRealPath(), "approot")
-    val cases = AppRootCases(Planner.unreviewed(Path.of(args[0])), scratch)
-    val names = if (args[2] == "all") cases.all.keys.toList() else args[2].split(",")
-    require(names.distinct().size == names.size && names.all { it in cases.all }) { "BLOCKED: unknown approot case" }
-    for (name in names) {
-        cases.refused = 0
-        cases.all.getValue(name).invoke()
-        println("APPROOT CASE $name OK refused=${cases.refused}")
+            // The document still names the logical layout and the base. The root is a fact about that base.
+            val (partition, system) = TreeBindRoot.entries.map { written.getValue(it).filterNot { line -> "Contexts" in line || "Config" in line } }
+            check(partition == system && partition.size == 6 && partition.first() == "schema=packwire-layout-v1") { "$partition $system" }
+        }
     }
-    println("APPROOT CASES ${names.size}/${cases.all.size}")
-    scratch.toFile().deleteRecursively()
+
+    // A tree that is right in every other respect does not tell its own root.
+    @Test fun unknown() {
+        both { model, root ->
+            val s = sample(model, root, stated = null)
+            refuse(NO_PROOF) { s.bind() }
+            refuse(NO_PROOF) { s.bind(input = s.input.copy(candidate = s.dir.resolve("absent"))) }
+            val known = sample(model, root)
+            val receipt = known.bind().audit(known.stage)
+            // The statement counts only for the inventory it was reviewed with.
+            refuse(CONTENT, INVENTORY) { known.bind(known.review.copy(inventorySha256 = digest("x"))) }
+            refuse(FOREIGN_PROOF) { known.bind(rows = known.rows.map { it.copy(inventorySha256 = digest("x")) }) }
+            refuse(AMBIGUOUS_PROOF) { known.bind(rows = known.rows + known.rows) }
+            refuse("an audit without its tree") { known.export("out", receipt.copy(checked = receipt.checked.copy())) }
+            val foreign = receipt.review.key.run { copy(binding = binding.copy(baseArtifactSha256 = digest("x"))) }
+            refuse("review of another tree") { known.export("out", receipt.copy(review = receipt.review.copy(key = foreign))) }
+        }
+    }
+
+    // The other root is never tried instead.
+    @Test fun wrong() {
+        both { model, root ->
+            val other = TreeBindRoot.entries.single { it != root }
+            val s = sample(model, root, stated = other)
+            val first = s.layout.entries.first().path
+            refuse(CHANGE_MISSING, DELTA, if (other == TreeBindRoot.BELOW) "system/$first" else first) { s.bind() }
+            val right = sample(model, root)
+            val receipt = right.bind().audit(right.stage)
+            refuse("layout file missing from the inventory") {
+                right.export("out", receipt.copy(root = other))
+            }
+        }
+    }
+
+    @Test fun twice() {
+        for (model in owners) {
+            val s = sample(model, TreeBindRoot.BELOW) {
+                for ((_, path) in layout.entries) put("system/system/$path", checkNotNull(final.remove("system/$path")))
+            }
+            refuse(CHANGE_MISSING, DELTA, "system/${s.layout.entries.first().path}") { s.bind() }
+            // No system directory in the base: the delta must not bring one along to make the statement true.
+            val absent = sample(model, TreeBindRoot.BELOW) {
+                base.keys.removeIf { it == "system" || it.startsWith("system/") }
+                final.remove("system/etc/keep") // Everything else is an app, a reviewed change or a parent of them.
+            }
+            refuse(CHANGE_UNDECLARED, DELTA, "system") { absent.bind() }
+        }
+    }
+
+    @Test fun otherFiles() {
+        for (model in owners) {
+            // Two files with one name, both changed. Each stays where the review says it is.
+            val s = sample(model, TreeBindRoot.BELOW) { put("etc/edit", file("partition after")); other += "etc/edit" }
+            val files = checkNotNull(s.apps().tree.checked.tree).entries.associate { it.path to it.node }
+            check(files["etc/edit"] == s.draft.file("partition after") && files["system/etc/edit"] == s.draft.file("edit after"))
+            for (path in listOf("init.conf", "etc/keep", "system/etc/keep")) check(files[path] == s.draft.base[path])
+            check("system/init.conf" !in files && "system/system" !in files && "app" !in files && "priv-app" !in files)
+
+            refuse(CHANGE_MISSING, DELTA, "etc/edit") {
+                sample(model, TreeBindRoot.BELOW) { other.clear(); other += "etc/edit" }.bind()
+            }
+            refuse(CHANGE_UNDECLARED, DELTA, "etc/keep") {
+                sample(model, TreeBindRoot.BELOW) { put("etc/keep", file("quiet")) }.bind()
+            }
+            // The directories of the applications are implied under the stated root only.
+            refuse(CHANGE_UNDECLARED, DELTA, "app") { sample(model, TreeBindRoot.BELOW) { put("app", folder) }.bind() }
+            refuse(CHANGE_UNDECLARED, DELTA, "system") { sample(model, TreeBindRoot.PARTITION) { put("system", folder) }.bind() }
+        }
+    }
+
+    // A second copy is refused after the audit. Before that it already does not pass for the application.
+    @Test fun decoy() {
+        both { model, root ->
+            val s = sample(model, root) {
+                val aside = if (root == TreeBindRoot.BELOW) HOME else "system/$HOME"
+                put(aside, final.getValue(at(HOME)))
+                other += aside
+                put(at(HOME), file("x" + text("LumenHome").drop(1)))
+            }
+            refuse(TWO_ROOTS) { s.bind().audit(s.stage) }
+            val e = refuse<ApkDeltaRejected> { s.apps() }
+            check(e.issue == ApkDeltaIssue.SHA && e.app == "LumenHome") { "$e" }
+        }
+    }
+
+    // The layout says product/ below the system directory. Where a base links it elsewhere, nothing is redirected.
+    @Test fun linkedProduct() {
+        both { model, root ->
+            val s = sample(model, root) {
+                val link = Node(Payload.Symlink("/product"), folder.attributes)
+                base[at("product")] = link
+                final[at("product")] = link
+            }
+            val bound = s.bind()
+            val e = refuse<PrepackTreeAudit.Mismatch> { bound.audit(s.dir) }
+            check(e.issue == PrepackTreeAudit.Issue.DELTA && e.relativePath.orEmpty().startsWith(s.draft.at("product/"))) { "$e ${e.relativePath}" }
+        }
+    }
+
+    @Test fun allModels() {
+        var placed = 0
+        var exported = 0
+        for (model in models) for (root in TreeBindRoot.entries) {
+            val s = sample(model, root)
+            val receipt = s.apps().tree
+            check(s.directories(receipt).directories.prefix == root.prefix)
+            placed += s.layout.entries.size
+            if (s.layout.profile.capabilities.fs == "erofs") { s.export("out", receipt); exported++ }
+            else refuse("not an EROFS layout") { s.export("out", receipt) }
+        }
+        val layouts = models.map { AppLayout.resolve(planner, it) }
+        check(models.containsAll(owners) && placed == 2 * layouts.sumOf { it.entries.size } && exported == 2 * layouts.count { it.profile.capabilities.fs == "erofs" }) { "$placed $exported" }
+    }
 }

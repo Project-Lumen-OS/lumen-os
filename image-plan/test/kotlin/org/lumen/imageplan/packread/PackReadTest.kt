@@ -3,7 +3,10 @@ package org.lumen.imageplan.packread
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppLayout
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter
 import org.lumen.imageplan.ImageMetadataWriter.Kind
@@ -44,7 +47,6 @@ import org.lumen.imageplan.treebind.TreeBindKey
 import org.lumen.imageplan.treebind.TreeBindReceipt
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootReview
-import org.lumen.models.Boundary
 
 // From the audited tree of one model to the comparison with what was read back: PackManifest hands the tree over as the reference,
 // PackReadCompare holds a reading against it. The tree is the one of PackChainSample. Most readings are values written here, some come
@@ -182,8 +184,11 @@ private class Lab(val tables: PackChainTables, private val scratch: Path) {
     }
 }
 
-private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
-    "exact" to {
+class PackReadTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { Lab(PackChainTables(Here.teachingTables), scratch.toRealPath()) }
+
+    @Test fun exact(): Unit = lab.run {
         // The audited value itself is handed over, and it is the tree that the sample was told to make.
         here.reference.run {
             check(entries === here.receipt.checked.tree?.entries && entries.associate { it.path to it.node } == here.sample.tree && entries.size == here.sample.nodes)
@@ -191,8 +196,9 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         }
         exact(here.compare())
         exact(here.compare(here.nodes.reversed(), here.reference.copy(entries = here.reference.entries.reversed())))
-    },
-    "registry-models" to {
+    }
+
+    @Test fun registryModels(): Unit = lab.run {
         val planner = tables.planner
         val models = planner.registry.planned()
         val subjects = models.map { model ->
@@ -207,40 +213,49 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         val report = here.compare(from = here.reference.copy(subject = other))
         check(report.verdict == Verdict.REJECTED && report.gaps.single().issue == Issue.BINDING)
         check(report.rows().single().startsWith("${other.model}\tsystem\t"))
-    },
-    "content-same-length" to {
+    }
+
+    @Test fun contentSameLength(): Unit = lab.run {
         differs(here.compare(here.edited(NOTE) { it.copy(found = Found.Node(Payload.Regular(6, CHANGED))) }), "/$NOTE SHA256 $AFTER $CHANGED")
-    },
-    "content-length" to {
+    }
+
+    @Test fun contentLength(): Unit = lab.run {
         differs(here.compare(here.edited(NOTE) { it.copy(found = Found.Node(Payload.Regular(0, NOTHING))) }), "/$NOTE LENGTH 6 0", "/$NOTE SHA256 $AFTER $NOTHING")
-    },
-    "missing-and-extra" to {
+    }
+
+    @Test fun missingAndExtra(): Unit = lab.run {
         differs(here.compare(here.edited(NOTE) { it.copy(path = "etc/changed.CONF") }.filter { it.path != EMPTY }),
             "/etc/changed.CONF EXTRA - regular", "/$NOTE MISSING regular -", "/$EMPTY MISSING directory -")
-    },
-    "link-target" to {
+    }
+
+    @Test fun linkTarget(): Unit = lab.run {
         differs(here.compare(here.edited(LINK) { it.copy(found = Found.Node(Payload.Symlink("./neutral-tool"))) }), "/$LINK LINK_TARGET neutral-tool ./neutral-tool")
-    },
-    "type" to {
+    }
+
+    @Test fun type(): Unit = lab.run {
         fun found(path: String, found: Found) = here.compare(here.edited(path) { it.copy(found = found) })
         differs(found(BLANK, Found.Node(Payload.Directory)), "/$BLANK TYPE regular directory", "/$BLANK LENGTH 0 -", "/$BLANK SHA256 $NOTHING -")
         differs(found(EMPTY, Found.Special), "/$EMPTY TYPE directory special")
         // What following a link gives: the bytes of its target as a file.
         differs(found(LINK, Found.Node(Payload.Regular(6, AFTER))), "/$LINK TYPE symlink regular", "/$LINK LENGTH - 6", "/$LINK SHA256 - $AFTER", "/$LINK LINK_TARGET neutral-tool -")
-    },
-    "mode" to {
+    }
+
+    @Test fun mode(): Unit = lab.run {
         differs(here.compare(here.attributes(TOOL) { it.copy(mode = "4750") }), "/$TOOL MODE 0750 4750")
         differs(here.compare(here.attributes("") { it.copy(mode = "0700") }), "/ MODE 0755 0700")
-    },
-    "owner" to {
+    }
+
+    @Test fun owner(): Unit = lab.run {
         differs(here.compare(here.attributes(CONF) { it.copy(uid = 0) }), "/$CONF UID 1000 0")
         differs(here.compare(here.attributes(TOOL) { it.copy(gid = 0) }), "/$TOOL GID 2000 0")
-    },
-    "selinux" to {
+    }
+
+    @Test fun selinux(): Unit = lab.run {
         differs(here.compare(here.attributes(TOOL) { it.copy(label = FILE_LABEL) }), "/$TOOL SELINUX $EXEC_LABEL $FILE_LABEL")
         differs(here.compare(here.attributes("etc") { it.copy(label = "unlabeled") }), "/etc SELINUX $FILE_LABEL unlabeled")
-    },
-    "capabilities" to {
+    }
+
+    @Test fun capabilities(): Unit = lab.run {
         fun stored(path: String, value: Capability) = here.compare(here.edited(path) { it.copy(capability = value) })
         differs(stored(TOOL, Capability.Absent), "/$TOOL CAPABILITY $TOOL_CAPS absent")
         // Neither side may drop a bit of the upper half.
@@ -255,15 +270,17 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         // An explicit empty set is not the same as no xattr.
         val empty = "0100000200000000000000000000000000000000"
         differs(stored(NOTE, Capability.Raw(empty)), "/$NOTE CAPABILITY absent $empty")
-    },
-    "all-differences" to {
+    }
+
+    @Test fun allDifferences(): Unit = lab.run {
         val nodes = here.edited(TOOL) { Seen(TOOL, Found.Node(Payload.Regular(6, CHANGED)), ImageAttributes("0755", 1, 1, FILE_LABEL), Capability.Absent) }
             .edited("") { it.copy(attributes = it.attributes?.copy(uid = 1000)) }
         val tool = here.sample.tree.getValue(TOOL).payload as Payload.Regular
         differs(here.compare(nodes), "/ UID 0 1000", "/$TOOL LENGTH ${tool.length} 6", "/$TOOL SHA256 ${tool.sha256} $CHANGED", "/$TOOL MODE 0750 0755",
             "/$TOOL UID 0 1", "/$TOOL GID 2000 1", "/$TOOL SELINUX $EXEC_LABEL $FILE_LABEL", "/$TOOL CAPABILITY $TOOL_CAPS absent")
-    },
-    "unread-attributes" to {
+    }
+
+    @Test fun unreadAttributes(): Unit = lab.run {
         fun unread(change: (Seen) -> Seen) = here.compare(here.edited(NOTE, change))
         rejected(here.compare(here.attributes(NOTE) { it.copy(uid = null) }), "READBACK UID /$NOTE")
         rejected(here.compare(here.attributes(NOTE) { it.copy(gid = null) }), "READBACK GID /$NOTE")
@@ -273,8 +290,9 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         // Two unknowns are not an agreement.
         val unknown = here.evidence { all -> all.map { if (it.relativePath == NOTE) it.copy(verifiedCapabilityMask = null) else it } }
         rejected(here.compare(here.edited(NOTE) { it.copy(capability = null) }, here.reference.copy(metadata = unknown)), "REFERENCE CAPABILITY /$NOTE", "READBACK CAPABILITY /$NOTE")
-    },
-    "unusable-attributes" to {
+    }
+
+    @Test fun unusableAttributes(): Unit = lab.run {
         for (mode in listOf("", "644", "0888", "100644")) rejected(here.compare(here.attributes(NOTE) { it.copy(mode = mode) }), "READBACK MODE /$NOTE")
         rejected(here.compare(here.attributes(NOTE) { it.copy(uid = -1, gid = -1) }), "READBACK UID /$NOTE", "READBACK GID /$NOTE")
         rejected(here.compare(here.attributes(NOTE) { it.copy(label = "$FILE_LABEL\u0000") }), "READBACK SELINUX /$NOTE")
@@ -282,15 +300,17 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         for (value in listOf("", "0", "0X", "AB", "absent")) {
             rejected(here.compare(here.edited(NOTE) { it.copy(capability = Capability.Raw(value)) }), "READBACK CAPABILITY /$NOTE")
         }
-    },
-    "unread-content" to {
+    }
+
+    @Test fun unreadContent(): Unit = lab.run {
         fun content(path: String, found: Found?) = here.compare(here.edited(path) { it.copy(found = found) })
         rejected(content(NOTE, null), "READBACK CONTENT /$NOTE")
         for (value in listOf("", AFTER.uppercase(), AFTER.dropLast(1))) rejected(content(NOTE, Found.Node(Payload.Regular(6, value))), "READBACK CONTENT /$NOTE")
         rejected(content(NOTE, Found.Node(Payload.Regular(-1, AFTER))), "READBACK CONTENT /$NOTE")
         rejected(content(LINK, Found.Node(Payload.Symlink(""))), "READBACK CONTENT /$LINK")
-    },
-    "incomplete-listing" to {
+    }
+
+    @Test fun incompleteListing(): Unit = lab.run {
         val nodes = here.nodes
         fun listing(change: (Readback) -> Readback) = here.read(change(readback(nodes)))
         rejected(listing { it.copy(enumerated = null) }, "READBACK COUNT -")
@@ -302,8 +322,9 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         rejected(here.compare(nodes.filter { it.path != "bin" }), *below.map { "READBACK TREE /${it.path}" }.toTypedArray())
         rejected(here.compare(nodes + nodes.last()), "READBACK DUPLICATE /${nodes.last().path}")
         for (path in listOf("/etc", "etc/", "etc//x", "etc/../x", "etc/a\tb", "etc/\uFFFD")) rejected(here.compare(nodes + nodes.last().copy(path = path)), "READBACK PATH -")
-    },
-    "wrong-image" to {
+    }
+
+    @Test fun wrongImage(): Unit = lab.run {
         val sound = readback(here.nodes)
         for (value in listOf(null, "", OTHER_IMAGE, IMAGE.uppercase())) rejected(here.read(sound.copy(imageSha256 = value)), "READBACK IMAGE -")
         check("read=$OTHER_IMAGE" in here.read(sound.copy(imageSha256 = OTHER_IMAGE)).summary())
@@ -311,8 +332,9 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         for (value in listOf("", IMAGE.uppercase())) {
             check(runCatching { here.reference.subject.copy(imageSha256 = value) }.exceptionOrNull() is IllegalArgumentException)
         }
-    },
-    "incomplete-reference" to {
+    }
+
+    @Test fun incompleteReference(): Unit = lab.run {
         val reference = here.reference
         val note = reference.entries.single { it.path == NOTE }
         fun attributes(change: (ImageAttributes) -> ImageAttributes) = reference.copy(entries = reference.entries.map {
@@ -333,13 +355,14 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         rejected(evidence { all -> all + all.last() }, "REFERENCE DUPLICATE /${here.sample.evidence.nodes.last().relativePath}")
         val foreign = here.sample.evidence.run { copy(binding = binding.copy(partition = "vendor")) }
         rejected(here.compare(from = reference.copy(metadata = foreign)), "REFERENCE BINDING -")
-    },
-    "gap-outranks-difference" to {
+    }
+
+    @Test fun gapOutranksDifference(): Unit = lab.run {
         rejected(here.compare(here.edited(NOTE) { it.copy(found = Found.Node(Payload.Regular(6, CHANGED))) }.edited(EMPTY) { it.copy(capability = null) }), "READBACK CAPABILITY /$EMPTY")
-    },
+    }
 
     // What PackManifest makes of an audit, the evidence and the record of the packer, before anything is read.
-    "equal-counts" to {
+    @Test fun equalCounts(): Unit = lab.run {
         val (one, two) = listOf("one" to "after", "two" to "other").map { (name, text) -> pack(more = mapOf("etc/$name" to "added", "etc/text" to text)) }
         check(one.receipt.checked == two.receipt.checked && one.key == two.key) { "the fixture must have equal counts" }
         check(one.reference.subject == two.reference.subject && one.reference.entries != two.reference.entries)
@@ -349,8 +372,9 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
             setOf("etc/text" to Field.SHA256, "etc/one" to Field.MISSING, "etc/two" to Field.EXTRA)) { crossed.summary() }
         // Evidence taken for the other tree does not fit either.
         denied(EVIDENCE, CAPABILITY, Issue.CAPABILITY) { one.reference(evidence = two.sample.evidence) }
-    },
-    "changed-lists" to {
+    }
+
+    @Test fun changedLists(): Unit = lab.run {
         val made = pack()
         val (key, review) = made.receipt.review.run { key to this }
         val input = made.sample.request(made.root.resolve("base.bin")).second.input
@@ -379,8 +403,9 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         fixed("evidence") { (reference.metadata.nodes as MutableList<VerifiedNode>).removeAt(0) }
         fixed("types") { (reference.metadata.resolvedSelinuxTypes as MutableSet<String>).clear() }
         check(made.compare(from = reference).verdict == Verdict.EXACT)
-    },
-    "counts-only" to {
+    }
+
+    @Test fun countsOnly(): Unit = lab.run {
         val checked = plain.receipt.checked
         val counts = checked.run { Checked(nodes, regularFiles, symlinks) }
         // Whoever uses only the counts sees one value, one text and one equality.
@@ -388,8 +413,9 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         check(counts.regularFiles == plain.sample.tree.values.count { it.payload is Payload.Regular })
         check(checked.toString() == "Checked(nodes=${counts.nodes}, regularFiles=${counts.regularFiles}, symlinks=${counts.symlinks})")
         for (bare in listOf(counts, checked.copy())) denied(NO_TREE, RECEIPT) { plain.reference(plain.receipt.copy(checked = bare)) }
-    },
-    "fields" to {
+    }
+
+    @Test fun fields(): Unit = lab.run {
         val other = digest("other")
         val (key, binding, packed) = plain.run { Triple(key, key.binding, packed()) }
         fun relabel(key: TreeBindKey) = plain.receipt.run { copy(review = review.copy(key = key)) }
@@ -408,8 +434,9 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
             denied(LAYOUT, TREE) { plain.reference(on = on) }
             denied(LAYOUT, TREE) { plain.reference(relabel(key.copy(model = name)), packed = packed.copy(model = name), on = on) }
         }
-    },
-    "evidence" to {
+    }
+
+    @Test fun evidence(): Unit = lab.run {
         val at = plain.sample.evidence.nodes.single { it.relativePath == NOTE }
         fun with(change: (List<VerifiedNode>) -> List<VerifiedNode>) = plain.reference(evidence = plain.evidence(change))
         fun changed(change: (VerifiedNode) -> VerifiedNode) = with { all -> all.map { if (it === at) change(it) else it } }
@@ -424,10 +451,10 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         // A proven nonzero mask is handed over as it is, not reduced to zero.
         val found = plain.compare(from = changed { it.copy(verifiedCapabilityMask = 0x400uL) })
         check(found.differences.map { it.path to it.field } == listOf(NOTE to Field.CAPABILITY)) { found.summary() }
-    },
+    }
 
     // The same comparison of an image. The digest comes from its builder, and the one of the bytes that were read never stands in for it.
-    "recorded" to {
+    @Test fun recorded(): Unit = lab.run {
         val sound = plain.image()
         val recorded = sound.sha256()
         plain.checkImage(sound, recorded, fresh().resolve("image")).run { requireExact(); check(nodes == plain.sample.nodes) }
@@ -444,8 +471,9 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         check(late.verdict == Verdict.REJECTED && late.gaps.map { it.issue } == listOf(Issue.IMAGE) && late.differences.isEmpty()) { late.summary() }
         val known = plain.checkImage(changed, changed.sha256(), fresh().resolve("image"))
         check(known.verdict == Verdict.DIFFERENT && known.differences.map { it.path to it.field } == listOf(CONF to Field.SHA256)) { known.summary() }
-    },
-    "file" to {
+    }
+
+    @Test fun file(): Unit = lab.run {
         val bytes = plain.image()
         val directory = fresh()
         val path = bytes.write(directory.resolve("image"))
@@ -459,18 +487,5 @@ private val cases: Map<String, Lab.() -> Unit> = linkedMapOf(
         lost(LargeFileReason.PATH, directory.resolve("missing"))
         lost(LargeFileReason.KIND, directory)
         plain.sample.checkImage(plain.receipt, bytes.sha256(), path).requireExact()
-    },
-)
-
-/** Arguments: registry.toml, an empty private directory, "all" or case names separated by commas. */
-fun main(args: Array<String>) {
-    require(args.size == 3) { "registry, scratch and selection required" }
-    val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
-    require(names.isNotEmpty() && names.toSet().size == names.size && names.all { it in cases }) { "unknown or repeated selection" }
-    val lab = Lab(PackChainTables(Path.of(args[0])), Path.of(args[1]).toRealPath())
-    for (name in names) {
-        cases.getValue(name)(lab)
-        println("packread $name ok")
     }
-    println("PACKREAD CHECKS ${names.size}/${cases.size} neutral trees and images, inodes=${ImageInodes.NOT_TESTED}")
 }

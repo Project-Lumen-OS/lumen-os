@@ -6,6 +6,8 @@ import java.nio.file.Path
 import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import java.util.zip.ZipOutputStream
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
@@ -96,8 +98,11 @@ private fun placed(kind: String, bytes: ByteArray, apk: Path?, reference: ByteAr
 
 private fun text(made: Map<String, LayerMade>, path: String) = (made.getValue(path) as LayerMade.File).content.decodeToString()
 
-private val cases = linkedMapOf<String, (Play6Lab) -> Unit>(
-    "resume" to { lab ->
+class LayerPlay6Test {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { Play6Lab(scratch.toRealPath()) }
+
+    @Test fun resume() {
         fun user(layout: String) = LayerEditResume.user(layout.toByteArray()).decodeToString()
         val layout = "# note 116\nkey 115   VOLUME_UP\nkey 116        WAKEUP  # why\nkey 1160 A\n"
         val wanted = "# note 116\nkey 115   VOLUME_UP\nkey 116        STB_POWER WAKE\nkey 1160 A\n"
@@ -110,9 +115,10 @@ private val cases = linkedMapOf<String, (Play6Lab) -> Unit>(
         val place = "product/usr/keylayout"
         check(text(LayerEditorsPlay6.resume(call(place, "play6", mapOf("$place/${LayerEditResume.LAYOUT}" to layout))), "$place/${LayerEditResume.LAYOUT}") == wanted)
         lab.refuse("no rule for hb") { LayerEditorsPlay6.resume(call(place, "hb")) }
-    },
+    }
+
     // Only texts of the code count in an archive, and each of them has to be there, in whichever part.
-    "marks" to { lab ->
+    @Test fun marks() {
         // Written out here too, so that a text that somebody takes away is missed: with fewer of them more bases pass for patched ones.
         check(Patch.entries.associate { it.path to it.texts } == mapOf(
             "framework/services.jar" to listOf("HdmiVendorEarc", "sys.lumen.vendor_earc_glue", "don't disconnect ARC while eARC mode", "ro.lumen.cec.standby_rule", "adjust-only absolute volume"),
@@ -124,8 +130,9 @@ private val cases = linkedMapOf<String, (Play6Lab) -> Unit>(
         LayerEditMarks.require(Patch.KEYSTONE, lab.file(byteArrayOf(0x7f, 0, -1) + keystone.joinToString("\u0000").toByteArray() + 0))
         for (one in keystone) lab.refuse("bin/surfaceflinger: built without the patch") { LayerEditMarks.require(Patch.KEYSTONE, lab.file((keystone - one).joinToString("\u0000").toByteArray())) }
         check(LayerEditorsPlay6.patched(Patch.KEYSTONE, call("bin/surfaceflinger", null, file = lab.file(keystone.joinToString("|").toByteArray()))).isEmpty())
-    },
-    "boot" to { lab ->
+    }
+
+    @Test fun boot() {
         val files = mapOf("framework/arm/boot.art" to "1", "framework/arm/boot-ext.oat" to "2", "framework/boot-ext.vdex" to "3")
         // Neither a link to the code nor another file beside them counts.
         val others = mapOf("framework/arm/boot-ext.vdex" to "4", "framework/arm/other.oat" to "5", "framework/boot.jar" to "6", "framework/oat/arm/boot.oat" to "7")
@@ -133,9 +140,10 @@ private val cases = linkedMapOf<String, (Play6Lab) -> Unit>(
         check(check(files + others).isEmpty())
         for (path in files.keys) { lab.refuse("not the ones of the build") { check(files + others - path) }; lab.refuse("3 files that") { check(files + others + (path to "9")) } }
         lab.refuse("4 files that") { check(files + ("framework/arm/boot-more.art" to "8")) }
-    },
+    }
+
     // Compiled code that Android would leave aside without a word: for another package, another place or other boot classes.
-    "compiled" to { lab ->
+    @Test fun compiled() {
         val (one, two) = "neutral code\n" to "more neutral code\n"
         val apk = lab.apk("classes.dex" to one, "classes2.dex" to two)
         val entries = listOf("/system/$HOME" to crc(one), "/system/$HOME!classes2.dex" to crc(two))
@@ -183,8 +191,9 @@ private val cases = linkedMapOf<String, (Play6Lab) -> Unit>(
         placed("odex", good, lab.apk("classes.dex" to one, "classes2.dex" to two, manifest = lab.manifest(30, "meta-data")))
         check(LayerEditorsPlay6.packageOf("app/Any/oat/arm/Any.vdex") == "app/Any/Any.apk")
         for (path in listOf("app/Any/oat/arm/Other.odex", "app/Any/oat/arm64/Any.odex", "product/app/Any/oat/arm/Any.odex", "app/Any/oat/arm/Any.art")) lab.refuse("no place of compiled code") { LayerEditorsPlay6.packageOf(path) }
-    },
-    "block" to { lab ->
+    }
+
+    @Test fun block() {
         val recipe = "*\trows\tproduct_prop.txt\n*\trows\tvendor_log_prop.txt\n*\tline\tversion={vname}\n*\tline\tcode={vcode}\n*\tline\tid={build_id}\n*\tline\tapps={stats_apps}\n"
         fun block(version: String) = LayerEditors["props-play6"]!!.run(call(PRODUCT, "vname=$version build_id=b-1", mapOf(PRODUCT to "p=1\n"), linkedMapOf("props.tsv" to recipe, "product_prop.txt" to "# note\nx=2\n", "vendor_log_prop.txt" to "l=I\n")),
             LayerWords(model(setOf("pub")), LayerValues("neutral", version, "202612170949", "a.b")))
@@ -192,18 +201,5 @@ private val cases = linkedMapOf<String, (Play6Lab) -> Unit>(
         check(text(block("1.0.10-beta5"), PRODUCT) == "p=1\nx=2\nl=I\nversion=1.0.10-beta5\ncode=10010\nid=b-1\napps=a.b\n")
         for ((version, code) in listOf("0.0.0" to "0", "1.0.10" to "10010", "2.13.4-rc1" to "21304")) check("\ncode=$code\n" in text(block(version), PRODUCT)) { version }
         lab.refuse("no release version") { block("1.0") }
-    },
-)
-
-/** Arguments: private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 2)
-    val names = if (args[1] == "all") cases.keys.toList() else args[1].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching Play 6 cases" }
-    val lab = Play6Lab(Path.of(args[0]).toRealPath())
-    for (name in names) {
-        cases.getValue(name)(lab)
-        println("LAYER PLAY6 PASS $name")
     }
-    println("LAYER PLAY6 cases=${names.size} refused=${lab.refused}")
 }

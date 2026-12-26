@@ -2,6 +2,7 @@
 package org.lumen.imageplan.dirbind49
 
 import java.nio.file.Path
+import org.junit.jupiter.api.Test
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter.Kind
@@ -14,13 +15,13 @@ import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.bind.BindLab
 import org.lumen.imageplan.bind.BindModel
 import org.lumen.imageplan.bind.Nodes
+import org.lumen.imageplan.bind.OnBindLab
 import org.lumen.imageplan.bind.apps
 import org.lumen.imageplan.bind.census
 import org.lumen.imageplan.bind.file
 import org.lumen.imageplan.bind.folder
 import org.lumen.imageplan.bind.link
 import org.lumen.imageplan.bind.model
-import org.lumen.imageplan.bind.together
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.dirbind49.DirBindIssue.*
 import org.lumen.imageplan.dirpolicy.DirPolicyEntry
@@ -100,7 +101,7 @@ private class Sample(lab: BindLab, layout: AppLayout, val root: TreeBindRoot) : 
 }
 
 /** Every application directory of the audited tree against the reviewed base. */
-private class BindCases(private val lab: BindLab) {
+internal class DirBindTest : OnBindLab() {
     private val roots = TreeBindRoot.entries
     private fun sample(root: TreeBindRoot, layout: AppLayout = lab.layout("g0171")) = Sample(lab, layout, root)
     private fun both(block: Sample.() -> Unit) = roots.forEach { sample(it).block() }
@@ -127,196 +128,196 @@ private class BindCases(private val lab: BindLab) {
         }
     }
 
-    val all = linkedMapOf<String, () -> Unit>(
-        // Two makers, both slots of the Projector, arm32 and arm64.
-        "inherited" to {
-            for (model in listOf("g0171", "line000", "other000")) for (root in roots) sample(root, lab.layout(model)).run {
-                val receipt = receipt()
-                val passed = verify(receipt = receipt)
-                confirmed(passed)
-                check(passed.tree === receipt && passed.undecided == listOf(at(OVERLAYS)))
-                check(passed.directories.declarations().single { it.relativePath == at(INPUT) }.attributes == old)
-                // A rule may repeat the base. Another value in it is a conflict, not a correction.
-                confirmed(verify(rules = rules + DirPolicyRule(INPUT, old.mode, null, null, null, "neutral:2")))
-                refuses(DIRECTORIES, stop(INPUT, DirPolicyIssue.CONFLICT)) {
-                    verify(rules = rules + DirPolicyRule(INPUT, "0755", null, null, null, "neutral:2"))
-                }
+    // Two makers, both slots of the Projector, arm32 and arm64.
+    @Test fun inherited() {
+        for (model in listOf("g0171", "line000", "other000")) for (root in roots) sample(root, lab.layout(model)).run {
+            val receipt = receipt()
+            val passed = verify(receipt = receipt)
+            confirmed(passed)
+            check(passed.tree === receipt && passed.undecided == listOf(at(OVERLAYS)))
+            check(passed.directories.declarations().single { it.relativePath == at(INPUT) }.attributes == old)
+            // A rule may repeat the base. Another value in it is a conflict, not a correction.
+            confirmed(verify(rules = rules + DirPolicyRule(INPUT, old.mode, null, null, null, "neutral:2")))
+            refuses(DIRECTORIES, stop(INPUT, DirPolicyIssue.CONFLICT)) {
+                verify(rules = rules + DirPolicyRule(INPUT, "0755", null, null, null, "neutral:2"))
             }
-        },
-        // Each directory and field on its own: inherited values, stated values and the keyboard under another name.
-        "different" to {
-            both {
-                for (directory in directories) for ((field, change) in otherValue) {
-                    val path = at(directory.path)
-                    refuses(DIRECTORIES, DirBindFinding(path, different = setOf(field))) { verify(final = final.with(path, change)) }
-                }
-                // Resetting an existing directory to the norm is a change like any other.
-                refuses(DIRECTORIES, DirBindFinding(at(INPUT), different = DirPolicyField.entries.toSet())) {
-                    verify(final = final.with(at(INPUT)) { dirPolicyNorm })
-                }
-                // Every fault is named at once.
-                refuses(DIRECTORIES, DirBindFinding(at(INPUT), different = setOf(UID)), DirBindFinding(at(HOME), different = setOf(MODE, GID))) {
-                    verify(final = final.with(at(INPUT)) { it.copy(uid = 0) }.with(at(HOME)) { it.copy(mode = "0755", gid = 0) })
-                }
-            }
-        },
-        "unconfirmed" to {
-            both {
-                // The tree agrees with the proposal in every field, and it is still only a proposal.
-                val normal = final.with(at(HOME)) { dirPolicyNorm }
-                refuses(DIRECTORIES, DirBindFinding(at(HOME), unconfirmed = DirPolicyField.entries.toSet())) {
-                    verify(final = normal, rules = rules(HOME) { null })
-                }
-                refuses(DIRECTORIES, *fresh.map { DirBindFinding(at(it), unconfirmed = DirPolicyField.entries.toSet()) }.toTypedArray()) {
-                    verify(final = fresh.fold(final) { tree, path -> tree.with(at(path)) { dirPolicyNorm } }, rules = emptyList())
-                }
-                val silent = rules(HOME) { it.copy(uid = null, label = null) }
-                refuses(DIRECTORIES, DirBindFinding(at(HOME), unconfirmed = setOf(UID, LABEL))) {
-                    verify(final = normal.with(at(HOME)) { it.copy(mode = stated.mode, gid = stated.gid) }, rules = silent)
-                }
-                refuses(DIRECTORIES, DirBindFinding(at(HOME), unconfirmed = setOf(UID, LABEL), different = setOf(MODE, GID))) {
-                    verify(final = normal, rules = silent)
-                }
-                // The values are right here too, but nobody established them.
-                refuses(DIRECTORIES, stop(HOME, DirPolicyIssue.OPEN_CONDITION)) { verify(rules = rules(HOME) { it.copy(open = setOf("neutral")) }) }
-                refuses(DIRECTORIES, stop(HOME, DirPolicyIssue.SYMBOLIC_LABEL)) { verify(rules = rules(HOME) { it.copy(label = "{LABEL}") }) }
-                val moved = base - at(KEYBOARD)
-                refuses(DIRECTORIES, stop(KEYBOARD, DirPolicyIssue.NEEDS_DECISION)) { verify(base = moved) }
-                refuses("rule outside application directories") { verify(rules = rules + rules.first().copy(path = OVERLAYS)) }
-            }
-        },
-        "exception" to {
-            both {
-                val special = ImageAttributes("0711", 0, 0, stated.label)
-                val exceptions = DirPolicyExceptions.of(planner, listOf(DirPolicyException("g0171", HOME, special, "neutral", digest("neutral"))))
-                val changed = final.with(at(HOME)) { special }
-                check(verify(final = changed, rules = rules(HOME) { null }, exceptions = exceptions).directories.outcomes
-                    .single { it.directory.path == HOME }.let { (it as DirPolicyEntry).reason is DirPolicyReason.Exception })
-                refuses(DIRECTORIES, DirBindFinding(at(HOME), different = setOf(MODE, GID))) {
-                    verify(rules = rules(HOME) { null }, exceptions = exceptions)
-                }
-            }
-        },
-        "type" to {
-            both {
-                for (node in listOf(file(at(HOME)), link("LumenTvInput"))) {
-                    refuses(DIRECTORIES, stop(HOME, DirPolicyIssue.BASE_NOT_DIRECTORY)) { verify(base = base + (at(HOME) to node)) }
-                }
-                for (kind in Kind.entries - Kind.DIRECTORY) refuses(CENSUS) {
-                    verify(evidence = evidence(final).run { copy(nodes = nodes.map { if (it.relativePath == at(HOME)) it.copy(kind = kind) else it }) })
-                }
-            }
-            // The bind refuses these two earlier, because the application file is gone as well.
-            sample(TreeBindRoot.BELOW).run {
-                val gone = final - at("$HOME/LumenHome.apk") - at(HOME)
-                refuses(DIRECTORIES, stop(HOME, DirPolicyIssue.NOT_IN_IMAGE)) { verify(final = gone) }
-                refuses(DIRECTORIES, stop(HOME, DirPolicyIssue.NOT_DIRECTORY)) { verify(final = gone + (at(HOME) to link("LumenSetup"))) }
-            }
-        },
-        "inventory" to {
-            both {
-                val receipt = receipt()
-                fun refused(inventory: TreeBindDeclared<BaseInventory>) = refuses(INVENTORY) { verify(receipt = receipt, inventory = inventory) }
-                val whole = declared(base)
-                verify(receipt = receipt, inventory = whole.copy(body = whole.body.copy(entries = whole.body.entries.reversed())))
-                // Without its row the inherited directory would look new. Every other missing row counts the same.
-                for (path in base.keys) refused(declared(base - path))
-                refused(declared(emptyMap()))
-                refused(declared(base.with(at(INPUT)) { stated }))
-                refused(declared(base + (at("etc/\uD800") to file("x"))))
+        }
+    }
 
-                // Another model with the same places, as it is and under the key of this run.
-                val foreign = sample(root, lab.layout("twin000"))
-                val rows = foreign.base.with(at(INPUT)) { it.copy(mode = "0700") }
-                refused(foreign.declared(rows))
-                refused(declared(rows))
-                val b = key.binding
-                val bindings = listOf(b.copy(layoutId = digest("x")), b.copy(baseArtifactSha256 = digest("x")), b.copy(partition = "vendor"))
-                for (other in listOf(key.copy(model = "x"), key.copy(sourceId = "x")) + bindings.map { key.copy(binding = it) })
-                    refused(whole.copy(key = other))
-                for (other in bindings) refused(whole.copy(body = whole.body.copy(binding = other)))
-                // Even a reviewed description must not name a path twice.
-                val twice = whole.copy(body = whole.body.copy(entries = whole.body.entries + Entry(at(INPUT), folder())))
-                refuses(INVENTORY) {
-                    verify(receipt = receipt.copy(review = receipt.review.copy(inventorySha256 = TreeBindDigest.inventory(twice))), inventory = twice)
-                }
+    // Each directory and field on its own: inherited values, stated values and the keyboard under another name.
+    @Test fun different() {
+        both {
+            for (directory in directories) for ((field, change) in otherValue) {
+                val path = at(directory.path)
+                refuses(DIRECTORIES, DirBindFinding(path, different = setOf(field))) { verify(final = final.with(path, change)) }
             }
-        },
-        "receipt" to {
-            both {
-                val receipt = receipt()
-                refuses(NO_TREE) { verify(receipt = receipt.copy(checked = receipt.checked.copy())) }
-                // The same assignments of another model do not make its receipt usable.
-                val sibling = AppLayout.resolve(planner, "twin000")
-                check(sibling.entries == layout.entries)
-                refuses(MODEL) { verify(receipt = receipt, layout = sibling) }
-                // Same model and same places, another revision of a component.
-                val revised = AppLayout.resolve(planner, "g0171", revisions = mapOf(layout.profile.capabilities.component to 2))
-                check(revised.entries == layout.entries)
-                refuses("foreign directory layout") { verify(receipt = receipt, layout = revised) }
-                fun relabelled(key: TreeBindKey) = refuses(MODEL) {
-                    verify(receipt = receipt.copy(review = receipt.review.copy(key = key)), inventory = declared(base).copy(key = key))
-                }
-                relabelled(key.copy(model = "twin000"))
-                relabelled(key.copy(binding = key.binding.copy(baseArtifactSha256 = digest("x"))))
-                // A review row that names another source than the inventory it describes.
-                refuses(INVENTORY) { verify(receipt = receipt.copy(review = receipt.review.copy(key = key.copy(sourceId = "x")))) }
+            // Resetting an existing directory to the norm is a change like any other.
+            refuses(DIRECTORIES, DirBindFinding(at(INPUT), different = DirPolicyField.entries.toSet())) {
+                verify(final = final.with(at(INPUT)) { dirPolicyNorm })
             }
-        },
-        "evidence" to {
-            both {
-                val receipt = receipt()
-                val e = evidence(final)
-                fun given(evidence: VerifiedInventory) = verify(receipt = receipt, evidence = evidence)
-                refuses(CENSUS) { given(e.copy(nodes = e.nodes.filter { it.relativePath != at("etc/keep") })) }
-                refuses(CENSUS) { given(e.copy(nodes = e.nodes + VerifiedNode(at("etc/more"), Kind.REGULAR, 0uL))) }
-                refuses("duplicate image node") { given(e.copy(nodes = e.nodes + e.nodes.last())) }
-                refuses("foreign base evidence") { given(e.copy(binding = e.binding.copy(baseArtifactSha256 = digest("x")))) }
-                refuses("foreign directory layout") { given(e.copy(binding = e.binding.copy(layoutId = digest("x")))) }
-                val label = stated.label!!.split(':')[2]
-                refuses(DIRECTORIES, *fresh.map { stop(it, DirPolicyIssue.TYPE_NOT_ALLOWED) }.toTypedArray()) {
-                    given(e.copy(resolvedSelinuxTypes = e.resolvedSelinuxTypes - label))
-                }
+            // Every fault is named at once.
+            refuses(DIRECTORIES, DirBindFinding(at(INPUT), different = setOf(UID)), DirBindFinding(at(HOME), different = setOf(MODE, GID))) {
+                verify(final = final.with(at(INPUT)) { it.copy(uid = 0) }.with(at(HOME)) { it.copy(mode = "0755", gid = 0) })
             }
-        },
-        "root" to {
-            both {
-                refuses(SYSTEM_ROOT) { verify(base = base - at("app") - at("priv-app") - at(INPUT)) }
-                // One slot is enough to tell, the missing one is then new and shared.
-                check(verify(base = base - at("priv-app")).undecided == listOf(at("priv-app"), at(OVERLAYS)))
-            }
-            val inside = TreeBindRoot.BELOW.prefix
-            sample(TreeBindRoot.BELOW).run { refuses(SYSTEM_ROOT) { verify(final = final + ("app" to folder())) } }
-            // The bind accepts applications beside the system directory of this base, where Android would not look.
-            sample(TreeBindRoot.PARTITION).run {
-                val slots = listOf("app", "priv-app")
-                val whole = base - slots.toSet() - INPUT + (slots.map { dirPolicyKey(inside, it) } + inside).associateWith { folder() }
-                refuses(SYSTEM_ROOT) { verify(base = whole, final = whole + final) }
-                refuses(SYSTEM_ROOT) { verify(base = base + whole, final = base + whole + final) }
-            }
-        },
-        // Not decided here and not hidden either.
-        "shared" to {
-            both {
-                val stock = base + (at(OVERLAYS) to folder())
-                check(verify(base = stock).undecided.isEmpty())
-                check(verify(base = stock, final = final.with(at("app")) { it.copy(mode = "0777") }).undecided == listOf(at("app")))
-            }
-        },
-        "models" to {
-            for (layout in lab.layouts) for (root in roots) sample(root, layout).run {
-                confirmed(verify())
-                val last = directories.last { it.place == DirPolicyPlace.OWN }.path
-                refuses(DIRECTORIES, DirBindFinding(at(last), different = setOf(MODE))) { verify(final = final.with(at(last)) { it.copy(mode = "0700") }) }
-            }
-        },
-    )
-}
+        }
+    }
 
-/** Decide the attributes of new application directories or stop, see [PolicyCases], and confirm every one of the audited tree against its base. */
-fun main(args: Array<String>) {
-    require(args.size == 3) { "expected registry, scratch parent and selection" }
-    val lab = BindLab(Path.of(args[0]), Path.of(args[1]))
-    val cases = together(PolicyCases(lab).all, BindCases(lab).all)
-    lab.run(cases, args[2])
+    @Test fun unconfirmed() {
+        both {
+            // The tree agrees with the proposal in every field, and it is still only a proposal.
+            val normal = final.with(at(HOME)) { dirPolicyNorm }
+            refuses(DIRECTORIES, DirBindFinding(at(HOME), unconfirmed = DirPolicyField.entries.toSet())) {
+                verify(final = normal, rules = rules(HOME) { null })
+            }
+            refuses(DIRECTORIES, *fresh.map { DirBindFinding(at(it), unconfirmed = DirPolicyField.entries.toSet()) }.toTypedArray()) {
+                verify(final = fresh.fold(final) { tree, path -> tree.with(at(path)) { dirPolicyNorm } }, rules = emptyList())
+            }
+            val silent = rules(HOME) { it.copy(uid = null, label = null) }
+            refuses(DIRECTORIES, DirBindFinding(at(HOME), unconfirmed = setOf(UID, LABEL))) {
+                verify(final = normal.with(at(HOME)) { it.copy(mode = stated.mode, gid = stated.gid) }, rules = silent)
+            }
+            refuses(DIRECTORIES, DirBindFinding(at(HOME), unconfirmed = setOf(UID, LABEL), different = setOf(MODE, GID))) {
+                verify(final = normal, rules = silent)
+            }
+            // The values are right here too, but nobody established them.
+            refuses(DIRECTORIES, stop(HOME, DirPolicyIssue.OPEN_CONDITION)) { verify(rules = rules(HOME) { it.copy(open = setOf("neutral")) }) }
+            refuses(DIRECTORIES, stop(HOME, DirPolicyIssue.SYMBOLIC_LABEL)) { verify(rules = rules(HOME) { it.copy(label = "{LABEL}") }) }
+            val moved = base - at(KEYBOARD)
+            refuses(DIRECTORIES, stop(KEYBOARD, DirPolicyIssue.NEEDS_DECISION)) { verify(base = moved) }
+            refuses("rule outside application directories") { verify(rules = rules + rules.first().copy(path = OVERLAYS)) }
+        }
+    }
+
+    @Test fun exception() {
+        both {
+            val special = ImageAttributes("0711", 0, 0, stated.label)
+            val exceptions = DirPolicyExceptions.of(planner, listOf(DirPolicyException("g0171", HOME, special, "neutral", digest("neutral"))))
+            val changed = final.with(at(HOME)) { special }
+            check(verify(final = changed, rules = rules(HOME) { null }, exceptions = exceptions).directories.outcomes
+                .single { it.directory.path == HOME }.let { (it as DirPolicyEntry).reason is DirPolicyReason.Exception })
+            refuses(DIRECTORIES, DirBindFinding(at(HOME), different = setOf(MODE, GID))) {
+                verify(rules = rules(HOME) { null }, exceptions = exceptions)
+            }
+        }
+    }
+
+    @Test fun type() {
+        both {
+            for (node in listOf(file(at(HOME)), link("LumenTvInput"))) {
+                refuses(DIRECTORIES, stop(HOME, DirPolicyIssue.BASE_NOT_DIRECTORY)) { verify(base = base + (at(HOME) to node)) }
+            }
+            for (kind in Kind.entries - Kind.DIRECTORY) refuses(CENSUS) {
+                verify(evidence = evidence(final).run { copy(nodes = nodes.map { if (it.relativePath == at(HOME)) it.copy(kind = kind) else it }) })
+            }
+        }
+        // The bind refuses these two earlier, because the application file is gone as well.
+        sample(TreeBindRoot.BELOW).run {
+            val gone = final - at("$HOME/LumenHome.apk") - at(HOME)
+            refuses(DIRECTORIES, stop(HOME, DirPolicyIssue.NOT_IN_IMAGE)) { verify(final = gone) }
+            refuses(DIRECTORIES, stop(HOME, DirPolicyIssue.NOT_DIRECTORY)) { verify(final = gone + (at(HOME) to link("LumenSetup"))) }
+        }
+    }
+
+    @Test fun inventory() {
+        both {
+            val receipt = receipt()
+            fun refused(inventory: TreeBindDeclared<BaseInventory>) = refuses(INVENTORY) { verify(receipt = receipt, inventory = inventory) }
+            val whole = declared(base)
+            verify(receipt = receipt, inventory = whole.copy(body = whole.body.copy(entries = whole.body.entries.reversed())))
+            // Without its row the inherited directory would look new. Every other missing row counts the same.
+            for (path in base.keys) refused(declared(base - path))
+            refused(declared(emptyMap()))
+            refused(declared(base.with(at(INPUT)) { stated }))
+            refused(declared(base + (at("etc/\uD800") to file("x"))))
+
+            // Another model with the same places, as it is and under the key of this run.
+            val foreign = sample(root, lab.layout("twin000"))
+            val rows = foreign.base.with(at(INPUT)) { it.copy(mode = "0700") }
+            refused(foreign.declared(rows))
+            refused(declared(rows))
+            val b = key.binding
+            val bindings = listOf(b.copy(layoutId = digest("x")), b.copy(baseArtifactSha256 = digest("x")), b.copy(partition = "vendor"))
+            for (other in listOf(key.copy(model = "x"), key.copy(sourceId = "x")) + bindings.map { key.copy(binding = it) })
+                refused(whole.copy(key = other))
+            for (other in bindings) refused(whole.copy(body = whole.body.copy(binding = other)))
+            // Even a reviewed description must not name a path twice.
+            val twice = whole.copy(body = whole.body.copy(entries = whole.body.entries + Entry(at(INPUT), folder())))
+            refuses(INVENTORY) {
+                verify(receipt = receipt.copy(review = receipt.review.copy(inventorySha256 = TreeBindDigest.inventory(twice))), inventory = twice)
+            }
+        }
+    }
+
+    @Test fun receipt() {
+        both {
+            val receipt = receipt()
+            refuses(NO_TREE) { verify(receipt = receipt.copy(checked = receipt.checked.copy())) }
+            // The same assignments of another model do not make its receipt usable.
+            val sibling = AppLayout.resolve(planner, "twin000")
+            check(sibling.entries == layout.entries)
+            refuses(MODEL) { verify(receipt = receipt, layout = sibling) }
+            // Same model and same places, another revision of a component.
+            val revised = AppLayout.resolve(planner, "g0171", revisions = mapOf(layout.profile.capabilities.component to 2))
+            check(revised.entries == layout.entries)
+            refuses("foreign directory layout") { verify(receipt = receipt, layout = revised) }
+            fun relabelled(key: TreeBindKey) = refuses(MODEL) {
+                verify(receipt = receipt.copy(review = receipt.review.copy(key = key)), inventory = declared(base).copy(key = key))
+            }
+            relabelled(key.copy(model = "twin000"))
+            relabelled(key.copy(binding = key.binding.copy(baseArtifactSha256 = digest("x"))))
+            // A review row that names another source than the inventory it describes.
+            refuses(INVENTORY) { verify(receipt = receipt.copy(review = receipt.review.copy(key = key.copy(sourceId = "x")))) }
+        }
+    }
+
+    @Test fun evidence() {
+        both {
+            val receipt = receipt()
+            val e = evidence(final)
+            fun given(evidence: VerifiedInventory) = verify(receipt = receipt, evidence = evidence)
+            refuses(CENSUS) { given(e.copy(nodes = e.nodes.filter { it.relativePath != at("etc/keep") })) }
+            refuses(CENSUS) { given(e.copy(nodes = e.nodes + VerifiedNode(at("etc/more"), Kind.REGULAR, 0uL))) }
+            refuses("duplicate image node") { given(e.copy(nodes = e.nodes + e.nodes.last())) }
+            refuses("foreign base evidence") { given(e.copy(binding = e.binding.copy(baseArtifactSha256 = digest("x")))) }
+            refuses("foreign directory layout") { given(e.copy(binding = e.binding.copy(layoutId = digest("x")))) }
+            val label = stated.label!!.split(':')[2]
+            refuses(DIRECTORIES, *fresh.map { stop(it, DirPolicyIssue.TYPE_NOT_ALLOWED) }.toTypedArray()) {
+                given(e.copy(resolvedSelinuxTypes = e.resolvedSelinuxTypes - label))
+            }
+        }
+    }
+
+    @Test fun root() {
+        both {
+            refuses(SYSTEM_ROOT) { verify(base = base - at("app") - at("priv-app") - at(INPUT)) }
+            // One slot is enough to tell, the missing one is then new and shared.
+            check(verify(base = base - at("priv-app")).undecided == listOf(at("priv-app"), at(OVERLAYS)))
+        }
+        val inside = TreeBindRoot.BELOW.prefix
+        sample(TreeBindRoot.BELOW).run { refuses(SYSTEM_ROOT) { verify(final = final + ("app" to folder())) } }
+        // The bind accepts applications beside the system directory of this base, where Android would not look.
+        sample(TreeBindRoot.PARTITION).run {
+            val slots = listOf("app", "priv-app")
+            val whole = base - slots.toSet() - INPUT + (slots.map { dirPolicyKey(inside, it) } + inside).associateWith { folder() }
+            refuses(SYSTEM_ROOT) { verify(base = whole, final = whole + final) }
+            refuses(SYSTEM_ROOT) { verify(base = base + whole, final = base + whole + final) }
+        }
+    }
+
+    // Not decided here and not hidden either.
+    @Test fun shared() {
+        both {
+            val stock = base + (at(OVERLAYS) to folder())
+            check(verify(base = stock).undecided.isEmpty())
+            check(verify(base = stock, final = final.with(at("app")) { it.copy(mode = "0777") }).undecided == listOf(at("app")))
+        }
+    }
+
+    @Test fun models() {
+        for (layout in lab.layouts) for (root in roots) sample(root, layout).run {
+            confirmed(verify())
+            val last = directories.last { it.place == DirPolicyPlace.OWN }.path
+            refuses(DIRECTORIES, DirBindFinding(at(last), different = setOf(MODE))) { verify(final = final.with(at(last)) { it.copy(mode = "0700") }) }
+        }
+    }
 }

@@ -31,10 +31,10 @@ An Android base is never built there, and no image. The guards and a few checks 
 
 Beside the rows a pull request has the job `store-modules`: it builds and tests the modules of Lumen Store, and asks the menus and the Store rules, when something that they read has changed (`./gradlew storeModules`). A merge does not wait for it, because lumen-modules follows such a change afterwards, [in this order](STRUCTURE.md#the-modules-of-the-store).
 
-For this a task must not read what it has not declared. The suites of image-plan get a copy with the declared files alone, so a file that nobody has declared is not there. The build script of a module names every file that its tests open.
+For this a task must not read what it has not declared. The build script of a module names every file that its tests open.
 
 **`main` leaves nothing out**, because the run of the commit before may have been red or may still go on. It takes kept answers for the same inputs, and those are its own: only `main` writes the caches, and a pull request
-cannot. `ciContracts` holds the workflow to all of this.
+cannot. `CheckWorkflowsTest` holds the workflow to all of this.
 
 **[thorough](../.github/workflows/thorough.yml) believes no kept answer.** Every night it asks the newest commit of `main` everything anew without a cache, and beside it what takes long: the mutants of the modules and the
 planted faults of the scripts. An answer that was kept by mistake is seen there at the latest. The images of a beta or a stable are only made of a commit for which `check` on `main` and `thorough` have ended well. For a commit
@@ -52,7 +52,7 @@ What the owner sets up once:
 |---|---|
 | environments of this repository | `lumen-build` and `lumen-release`: the owner as required reviewer, only the branch `main`, administrators may not bypass. No other one is used |
 | secret `LUMEN_INFRA_TOKEN` | in both of them, the same token. Never a secret of the whole repository. A fine-grained token of the owner for `lumen-infra` alone, with **Actions: read and write** and nothing else, for 90 days |
-| rule of `main` | a pull request, and the checks `tree`, `images` and `host-tests` of GitHub Actions. These are the names that `check` gives its jobs, and `ciContracts` holds the workflow to them |
+| rule of `main` | a pull request, and the checks `tree`, `images` and `host-tests` of GitHub Actions. These are the names that `check` gives its jobs, and `CheckWorkflowsTest` holds the workflow to them |
 
 Without the secret the job says so in one line and starts nothing. The forms of the private repository work without it. Without a reviewer GitHub would let everybody with write access through, so the job also asks whether somebody has approved it, and else does not start anything.
 
@@ -203,8 +203,8 @@ A stable follows a published beta of the same model, its code is above every kno
 ## Without GitHub
 
 ```sh
-./gradlew :image-plan:imageRunTest
+./gradlew :image-plan-test:test --tests 'org.lumen.ci.*'
 ./gradlew :image-plan:imageRehearsal '-PimageForm={"models":"g0111"}' [-PimageReal=yes] [-PimageReleaseToo=yes]
 ```
 
-`imageRunTest` presses both buttons and runs the gate of every stage with neutral files, also with wrong approvals, without a signature and with a computer that goes off in the middle. The steps behind the gate have tests of their own, `./gradlew :release:check`. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`. With `-PimageReleaseToo=yes` the form goes to the button `release` and through all of its jobs. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.
+The first line presses both buttons and runs the gate of every stage with neutral files, also with wrong approvals, without a signature and with a computer that goes off in the middle. The steps behind the gate have tests of their own, `./gradlew :release:check`. `imageRehearsal` reads the workflows and the forms themselves and runs their jobs, conditions and bash lines on this computer, each in a checkout of its own. Without `-PimageReal=yes` everything is neutral and no image is made. With it the jobs make a real one, without network unless `LUMEN_OFFLINE=no` is set, so give them what this computer has already: `ANDROID_HOME`, `LUMEN_CACHE` with the inputs and `LUMEN_GRADLE_USER_HOME`. Not the same as on GitHub: the choice of the runner, its limits, the steps that ask Git or GitHub, the approval itself, and `hosted.sh`. With `-PimageReleaseToo=yes` the form goes to the button `release` and through all of its jobs. A real beta ends there where it needs its signature, and the stages of a release are rehearsed with neutral files alone.

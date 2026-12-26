@@ -8,18 +8,13 @@ import java.nio.file.attribute.PosixFilePermissions
 import java.time.Duration
 import java.time.Instant
 import kotlin.system.exitProcess
-import org.lumen.ci.outcomes.Status
-import org.lumen.ci.pool.Demand
-import org.lumen.ci.pool.PoolPlanner
 import org.lumen.ci.releasepick.LiveStarts
 import org.lumen.ci.releasepick.StableVersion
 import org.lumen.imageplan.Planner
-import org.lumen.imageplan.Target
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.approval.Button
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.imageanswers.IMAGE_APART_MIB
-import org.lumen.models.Boundary
 
 private const val RESULTS = "imageresults-v1"
 private const val NOTHING = ":image-plan:imageNothing"
@@ -98,11 +93,11 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
             // The checkout stays on the runner until its next job. Its trees and archives must not, they are most of the space.
             for (large in listOf("images", "tmp", ORDER.removePrefix("build/"))) LocalRunner.wipe(module.resolve("build").resolve(large))
             host().tmpfs?.let { LocalRunner.wipe(shopIn(it)) }
-            HostRoom(PoolPlanner(rules.planner), state, runner).giveBack(holder)
+            HostRoom(state, runner).giveBack(holder)
             say("IMAGE ROOM given back after ${taskCounts(env["LUMEN_TASK_COUNTS"])}")
         }
         "imageSharedBack" -> {
-            HostRoom(PoolPlanner(rules.planner), state, runner).giveBack(sharedHolder)
+            HostRoom(state, runner).giveBack(sharedHolder)
             say("IMAGE ROOM of the shared part given back")
         }
         "imageCheck" -> check()
@@ -193,7 +188,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     /** The calls that make what all images share. A rehearsal with neutral files has it already. */
     private fun shared() {
         val images = planned.plan.images
-        room(sharedHolder, images.first().model, "what ${images.size} images share", listOf(SHARED_DEMAND))
+        room(sharedHolder, "what ${images.size} images share", listOf(SHARED_DEMAND))
         Files.createDirectories(work)
         Files.write(work.resolve("shared.args"), if (directory == null) SHARED_CALL else listOf(NOTHING, RECORD_CALL))
         say("IMAGE SHARED images=${images.size}")
@@ -203,12 +198,12 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     private val packages: Path get() = directory?.packages ?: module.resolve(APPS)
 
     /** Waits for room on this host, at most -PimageRoomMinutes, and takes the first of [demands] that it has now. The last one is the least that will do. */
-    private fun room(holder: String, model: String, what: String, demands: Collection<Demand>): Demand {
-        val room = HostRoom(PoolPlanner(rules.planner), state, runner)
+    private fun room(holder: String, what: String, demands: Collection<Demand>): Demand {
+        val room = HostRoom(state, runner)
         val end = Instant.now().plus(Duration.ofMinutes(options["imageRoomMinutes"]?.toLongOrNull()?.takeIf { it in 0..60 } ?: 0))
         while (true) {
             val now = host()
-            val reasons = demands.map { demand -> room.take(holder, model, Instant.now(), now, demand) ?: return demand }
+            val reasons = demands.map { demand -> room.take(holder, Instant.now(), now, demand) ?: return demand }
             val least = demands.last()
             val seen = "${reasons.last()}. ${now.diskMib} MiB of disk and ${now.memoryMib} MiB of memory are free before what other jobs there hold, ${least.diskMib} and ${least.memoryMib} are needed"
             need(Instant.now() < end, "no room for $what on ${runner.id}: $seen. Free some space there or start the failed jobs of this run again")
@@ -240,7 +235,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         val now = host()
         // What went wrong in memory is not tried there again.
         val places = (minOf(TOGETHER, light.size) downTo 1).filter { run.attempt == 1 && now.tmpfs != null && now.tmpfsMib >= it * IMAGE_APART_MIB }.associateBy { if (large.isEmpty()) inMemory(it) else inMemory(it, IMAGE_DEMAND.diskMib) }
-        val together = if (open.isEmpty()) 0 else places[room(holder, open.first().model, open.joinToString(" ") { it.model }, places.keys + IMAGE_DEMAND)] ?: 0
+        val together = if (open.isEmpty()) 0 else places[room(holder, open.joinToString(" ") { it.model }, places.keys + IMAGE_DEMAND)] ?: 0
         val shop = if (together == 0) null else Files.createDirectory(shopIn(now.tmpfs!!), PosixFilePermissions.asFileAttribute(PosixFilePermissions.fromString("rwx------")))
         for ((i, images) in open.groupBy { it.made["version"] to (it.container == "ext4") }.values.withIndex()) {
             val place = shop.takeIf { images.first() !in large }
@@ -317,13 +312,13 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     private fun check() {
         val checked = checkResults(planned, handover.resolve("common"), handover.resolve("results"), handover.resolve("waits"))
         Files.createDirectories(work)
-        Table(RESULTS, planned.head + checked.outcomes.models.map { (name, seen) -> listOf("result", name, "${seen.outcome.status}", checked.made[name]?.runner ?: LATER) }).write(work.resolve("results/results.tsv"))
+        Table(RESULTS, planned.head + checked.outcomes.map { (name, seen) -> listOf("result", name, "${seen.status}", checked.made[name]?.runner ?: LATER) }).write(work.resolve("results/results.tsv"))
         // Started by a person here, nobody could prove that these questions are approved, so a person answers them too.
         val asked = planned.plan.approval?.takeIf { checked.waits.isNotEmpty() }?.let { Questions(env).lay(Asked(it, planned.plan.run.revision, null, Button.IMAGES, checked.asked)) }
         page(report(planned.plan, checked, asked = asked), report(planned.plan, checked, open = true, asked = asked))
-        for ((name, seen) in checked.outcomes.models) say("IMAGE CHECK $name ${seen.outcome.status} ${seen.outcome.reasons.joinToString(", ")}")
+        for ((name, seen) in checked.outcomes) say("IMAGE CHECK $name ${seen.status} ${seen.reason}".trimEnd())
         need(checked.waits.size + checked.images.size < planned.plan.images.size || checked.waits.isEmpty(), "${checked.waits.size} of ${planned.plan.images.size} images wait for their signature. The others are done, and nothing goes on before all are")
-        need(checked.outcomes.outcome.status == Status.PASS, "not every image of the plan is there and right: ${checked.images.size} of ${planned.plan.images.size}. Nothing goes on from here")
+        need(checked.whole, "not every image of the plan is there and right: ${checked.images.size} of ${planned.plan.images.size}. Nothing goes on from here")
         val file = checked.table.write(work.resolve("accepted/accepted.tsv"))
         for ((name, answer) in checked.answers) Files.copy(answer, file.resolveSibling("$name.tsv"))
         if (planned.plan.kind.goesOut) for (page in listOf("summary.md", "public.md"))

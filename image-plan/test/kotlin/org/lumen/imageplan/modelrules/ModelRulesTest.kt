@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.modelrules
 
+import org.junit.jupiter.api.Test
 import org.lumen.models.Models
 
 // Two projectors of a made-up vendor. The first one can be installed for good and its stock has been read, the second one is only started live. Every case plants one fault into sound
@@ -151,9 +152,10 @@ private fun named(vararg problems: String, change: Map<String, String?> = emptyM
 }
 private fun with(name: String, old: String, new: String) = sound.getValue(name).let { text -> check(old in text) { "no $old in $name" }; mapOf(name to text.replaceFirst(old, new)) }
 
-private val cases = linkedMapOf<String, () -> Unit>(
-    "sound" to { named() },
-    "files of an image" to {
+class ModelRulesTest {
+    @Test fun sound() { named() }
+
+    @Test fun filesOfAnImage() {
         named("o0001: apps/log/log.rc names /system/etc/empty_dir, and no row", change = with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/other\t-\t-"))
         val part = "apps/log/log.sh" to "  . \"\$R/system/etc/lumen/log_part.sh\"\n"
         named("o0001: apps/log/log.sh reads /system/etc/lumen/log_part.sh, and no row", "t0002: apps/log/log.sh reads /system/etc/lumen/log_part.sh, and no row", change = mapOf(part))
@@ -167,8 +169,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("o0001: it takes compiled files of the framework away: framework/oat/arm/services.odex", change = mapOf("image/away.txt" to "framework/oat/arm/services.odex\n"))
         named("o0001: it takes compiled files of the framework away: framework/oat", change = with(PLAN, "remove\t-\t.", "remove\t-\tframework/oat"))
         named("$PLAN: no plan", change = mapOf(PLAN to "layer-plan\t2\n"))
-    },
-    "space for the installation" to {
+    }
+
+    @Test fun spaceForTheInstallation() {
         val profile = "$ONE/model.toml"
         named("o0001: an image of its budget needs 21979394 bytes of super for the install from Lumen OS Live, and beside its stock there are 21979393", change = with(profile, "30000000", "21979393"))
         named(change = with(profile, "30000000", "21979394"))
@@ -179,13 +182,15 @@ private val cases = linkedMapOf<String, () -> Unit>(
         val list = with(PLAN, "etc/lumen/gapps_allow.txt\tmade/x", "etc/lumen/gapps_allow.txt\t$ONE/image/list.txt") + ("$ONE/image/list.txt" to "# a list\nzip=1 a.zip\n0 4097 a\n0 1 b\nzip=2 b.zip\n0 4096 c\n")
         named("needs 23040258 bytes", change = list + with(profile, "30000000", "23040257"))
         named(change = list + with(profile, "30000000", "23040258"))
-    },
-    "properties of the stock model" to {
+    }
+
+    @Test fun propertiesOfTheStockModel() {
         named("a_model_props.rc: not the one that a_model_props.tsv makes", change = with("$ONE/image/a_model_prop_one.txt", "a.b=1", "a.b=2"))
         named("$ONE/image/a_model_props.tsv has no row for O0001 on v1.0.2", change = with("$ONE/model.toml", "refuse nobody has it", "live"))
         named("o0001: the image does not have $ONE/image/a_model_props.rc", change = with(PLAN, "file\t-\tetc/init/props.rc\t$ONE", "file\t-\tetc/init/props.rc\tmade"))
-    },
-    "services" to {
+    }
+
+    @Test fun services() {
         val rc = "apps/log/log.rc"
         val adjust = "    oom_score_adjust 800\n"
         named("the service log runs as long as the projector: $TABLE says 800, and the file nothing", change = with(rc, adjust, ""))
@@ -205,8 +210,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("$TABLE: no image has gone any more", change = with(TABLE, "short\tonce", "short\tgone\t-\tends\nshort\tonce"))
         named("$TABLE: once is there twice", change = with(TABLE, "short\tonce", "short\tonce\t-\tends\nshort\tonce"))
         named("$TABLE: not a table of the format 1", change = with(TABLE, "lasting\tlog\t800", "lasting\tlog\t-"))
-    },
-    "buttons" to {
+    }
+
+    @Test fun buttons() {
         val (rc, ir) = "Vendor_000d_Product_3841.kl" to "Vendor_3697_Product_0001.kl"
         fun both(what: String, change: Map<String, String?>) = named("o0001: $what", "t0002: $what", change = change)
         both("$rc: button 127 (MENU) is the gear held and makes ALL_APPS", with("$KEYS/$rc", "TV_MEDIA_CONTEXT_MENU", "ALL_APPS"))
@@ -222,13 +228,15 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("o0001: $rc: button 66 (MOVE_HOME) is the gear and makes HOME", change = own + with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\nedit\tpatch\tproduct/usr/keylayout/$rc\t$ONE/image/own.diff\t-"))
         // The edit of the Play 6 gives the key back to the user.
         named(change = with(PLAN, "directory\t-\tetc/empty_dir\t-\t-", "directory\t-\tetc/empty_dir\t-\t-\t-\t0\t0\t-\nedit\tresume-key\tproduct/usr/keylayout\t-\tplay6"))
-    },
-    "screen of a phone" to {
+    }
+
+    @Test fun screenOfAPhone() {
         named("t0002: [device] apps has no LumenWifiP2pOverlay", change = with("$TWO/model.toml", " LumenWifiP2pOverlay", ""))
         named("t0002: [cast] miracast is not '1'", change = with("$TWO/model.toml", "miracast = '1'", "miracast = '0'"))
         named("t0002: the menu has no row settings.casting", "the row settings.casting on t0002", change = with("$TWO/menu.json", ", \"settings.casting\": {}", ""))
-    },
-    "tables of the stock" to {
+    }
+
+    @Test fun tablesOfTheStock() {
         val table = "devices/_menu/stock_anti_rbe.tsv"
         named("o0001: the row picture.anti_rbe is there, and its stock has no such thing", "GmpfFirmware offers picture.anti_rbe on O0001 v1.0.1", "GmpfFirmware offers picture.anti_rbe on O0001 v1.0.2", change = with(table, "yes\ttrue", "no\t-"))
         named("GmpfFirmware does not offer picture.anti_rbe on O0001 v1.0.1", "GmpfFirmware does not offer picture.anti_rbe on O0001 v1.0.2", firmware = Fake(rainbow = false))
@@ -243,8 +251,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("t0002: the row picture.keep_contrast is there, and the menu has none of picture.ai_contrast", change = mapOf(second("picture.keep_contrast")))
         named(change = mapOf(second("picture.dynamic_contrast", "picture.keep_contrast")))
         named("stock_pq_hold.tsv has no row for O0001", "stock_pq_hold.tsv: no model has the code O0009", change = with(hold, "O0001", "O0009"))
-    },
-    "profile against the stock" to {
+    }
+
+    @Test fun profileAgainstTheStock() {
         named("[device] vendor_firmware is [v1.0.1, v1.0.2], and the stock says [v1.0.1]", change = mapOf("$ONE/research/stock_v102.tsv" to null))
         named("[device] product is Product_one, and the stock says Product_two", change = with(FACTS, "product\tProduct_one", "product\tProduct_two"))
         named("[device] phone_remote is [205, v2.5], and the stock says [206, v2.5]", change = with(FACTS, "v2.5 205", "v2.5 206"))
@@ -255,8 +264,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("[catalog] restore_stock of O0001 is [v1.0.1], and the stock says [v1.0.1, v1.0.2]", change = with("$ONE/model.toml", ",v1.0.2>v1.0.2", ""))
         named(change = with("$ONE/model.toml", "restore_stock = 'O0001:v1.0.1>v1.0.1,v1.0.2>v1.0.2'\n", ""))
         named("$FACTS: \"facts a b c\" is no kind, key, value and evidence", change = with(FACTS, "# what", "facts\ta\tb\tc\n# what"))
-    },
-    "menu against the stock" to {
+    }
+
+    @Test fun menuAgainstTheStock() {
         named("the choice of picture.mode is [ai, movie], and the stock says [ai, sport]", change = with(FACTS, "ai movie", "ai sport"))
         named("the row picture.iris is there, and the settings of its stock have no such node", "the row picture.iris on t0002", change = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"picture.iris\": {}"))
         named("the row zoom is there, and its stock has no such thing (support_optical_zoom)", change = with(FACTS, "support_optical_zoom\ttrue", "support_optical_zoom\tfalse"))
@@ -276,16 +286,18 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("Boost is there, and its stock has no such thing", "the row boost on t0002", change = with("$ONE/menu.json", "\"zoom\": {}", "\"zoom\": {}, \"boost\": {}"))
         named("[wallcolor] type is 3, and the stock says 5", change = with(FACTS, "adjust_type\t3", "adjust_type\t5"))
         named("[wallcolor] camera is not of the CameraType 6", change = with(FACTS, "camera_type\t5", "camera_type\t6"))
-    },
-    "settings of the stock against those of the first model" to {
+    }
+
+    @Test fun settingsOfTheStockAgainstThoseOfTheFirstModel() {
         val more = "diff\tzoom_and_shift\tstock only\tx\ndiff\timage_ai\tZ9X only\tx\n"
         fun tree(rows: String) = with(FACTS, "tree\tabsent", rows + "tree\tabsent")
         named("picture.mode:ai is there, and the settings of its stock have no image_ai", change = tree(more))
         named(change = tree("diff\tzoom_and_shift\tstock only\tx\ndiff\tzoom_and_move\tZ9X only\tx\n"))
         named("nothing is said about the node smart_wall", change = tree("diff\tsmart_wall\tstock only\tx\n"))
         named(change = tree("diff\tsmart_wall\tstock only\tx\ngap\tsmart_wall\tnot shown\tx\n"))
-    },
-    "reason for a row that is not there" to {
+    }
+
+    @Test fun reasonForARowThatIsNotThere() {
         named("nothing is said about the row zoom on t0002: give it in features, or say in off why it is not there", change = with("$TWO/menu.json", " zoom ", " "))
         // A reason alone names a row too, and then the other models have to say something about it.
         fun off(reason: String) = with("$ONE/menu.json", "\"game_menu\"", "\"off\": {\"picture.hdr\": $reason}, \"game_menu\"") + with("$TWO/menu.json", "zoom", "zoom picture.hdr")
@@ -293,21 +305,13 @@ private val cases = linkedMapOf<String, () -> Unit>(
         val stock = with(FACTS, "tree\tabsent", "diff\thdr_page\tstock only\tx\ntree\tabsent") + with("devices/_menu/stock_nodes.tsv", "zoom\t", "picture.hdr\thdr_sheet hdr_page\tx\nzoom\t")
         named("o0001: picture.hdr is off as something that its stock does not have, and the settings of its stock have hdr_page", change = off("\"no page\"") + stock)
         named(change = off("{\"state\": \"adapter\", \"why\": \"no code\"}") + stock)
-    },
-    "tables of a HIDL interface" to {
+    }
+
+    @Test fun tablesOfAHIDLInterface() {
         val stock = "vendors/v/tables/one.tsv"
         fun said(table: String, hash: String) = with(FACTS, "tree\tabsent", "fact\thal_table\t$table\tx\nfact\tgmpf_lib64\tabc\tx\ntree\tabsent") + mapOf("$ONE/hal/codes.from" to "calls\tx\nstock\tIGmpf\t$stock\tBp\n", stock to "# sha256 $hash\n")
         named(change = said(stock, "abc"))
         named("$stock was not read from the library of its stock", change = said(stock, "abd"))
         named("the tables of hal/codes.from is [$stock], and the stock says [other.tsv]", change = said("other.tsv", "abc"))
-    },
-)
-
-/** Arguments: the names of the cases, or all. */
-fun main(args: Array<String>) {
-    require(args.size == 1)
-    val asked = if (args[0] == "all") cases.keys else args[0].split(',').toSet().also { require(cases.keys.containsAll(it)) { "unknown case ${it - cases.keys}" } }
-    val wrong = cases.filterKeys { it in asked }.mapNotNull { (name, case) -> try { case(); null } catch (wrong: Exception) { "$name: ${wrong.message}" } }
-    check(wrong.isEmpty()) { wrong.joinToString("\n") }
-    println("MODEL RULES cases=${asked.size} neutral files and no real model")
+    }
 }

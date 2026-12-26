@@ -4,6 +4,10 @@ package org.lumen.gradle.erofs.localimage
 import java.io.File
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.Here
 
 // Which images a changed line of the tables makes anew, with copies of the real tables.
 private lateinit var scratch: File
@@ -26,9 +30,16 @@ private fun same(what: String, found: Set<String>, wanted: Collection<String>) {
 }
 private fun File.edit(name: String, old: String, new: String) = resolve(name).run { writeText(readText().also { check(old in it) { "$name has no $old" } }.replaceFirst(old, new)) }
 
-private val cases = linkedMapOf<String, () -> Unit>(
+class ImageTablesTest {
+    /** Only the tables. The module has a build directory beside them. */
+    @BeforeEach fun tables(@TempDir place: File) {
+        scratch = place.canonicalFile
+        module = scratch.resolve("tables")
+        for (name in listOf("registry.toml", "app-operations.tsv", "reviews.tsv", "published", "layer", "policy", "bases")) Here.module.resolve(name).toFile().copyRecursively(module.resolve(name))
+    }
+
     // A line that no image has would be a change that nobody builds.
-    "whole" to {
+    @Test fun whole() {
         val seen = models.map { ImageTables(module).of(it) }
         val names = seen.flatMap { it.keys }.toSet()
         val all = listOf("layer", "policy", "bases").flatMap { directory -> module.resolve(directory).walk().filter { it.isFile && it.extension == "tsv" } } + listOf("registry.toml", "app-operations.tsv", "reviews.tsv", "published/codes.tsv").map(module::resolve)
@@ -39,8 +50,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
             file.readLines().forEachIndexed { at, line -> check(line in mine) { "$name line ${at + 1} is about no image: $line" } }
         }
         check(all.isNotEmpty())
-    },
-    "one model" to {
+    }
+
+    @Test fun oneModel() {
         for (model in listOf("g0111", "g0058").onEach { check(it in models) }) {
             same("the plan of $model", changed { it.edit("layer/plans/$model.tsv", "\n", "\nanother line\n") }, listOf(model))
             same("a fact of $model", changed { it.edit("layer/models.tsv", "\n$model\t", "\n$model\tword.new\tx\n$model\t") }, listOf(model))
@@ -50,8 +62,9 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same("a review", changed { it.edit("reviews.tsv", "\n$model\t", "\n$model\tnew") }, listOf(model))
         // Where an image may be installed is no question about the image.
         check(changed { it.resolve("revisions.tsv").appendText("$model\t$model\t0.0.1\tDRY\n") }.isEmpty()) { "a verdict about a stock makes images" }
-    },
-    "one recipe" to {
+    }
+
+    @Test fun oneRecipe() {
         for ((recipe, models) in fact("recipe")) {
             same("the recipe $recipe", changed { it.edit("layer/recipes/$recipe.tsv", "\n", "\nanother line\n") }, models)
             same("a question of $recipe", changed { it.resolve("layer/questions.tsv").appendText("new\t$recipe\t*\t1\n") }, models)
@@ -66,22 +79,25 @@ private val cases = linkedMapOf<String, () -> Unit>(
         val direct = module.resolve("layer/recipes").listFiles()!!.map { it.nameWithoutExtension }.filter { recipe -> module.resolve("layer/recipes/$recipe.tsv").readLines().any { it.split('\t').getOrNull(4) == through } }
         val found = changed { it.edit("layer/parts/$through.tsv", "\n", "\nanother line\n") }
         check(direct.isNotEmpty() && found.containsAll(direct.flatMap(fact("recipe")::getValue)) && (found - direct.flatMap(fact("recipe")::getValue).toSet()).isNotEmpty()) { "$through is no longer also the part of a part: $direct, $found" }
-    },
-    "one base" to {
+    }
+
+    @Test fun oneBase() {
         for ((base, models) in fact("base")) {
             same("the records of $base", changed { it.edit("bases/$base/inventory.tsv", "\n", "\nanother line\n") }, models)
             same("the row of $base", changed { it.edit("layer/bases.tsv", "\n$base\t", "\n$base\tnew") }, models)
         }
-    },
+    }
+
     // What is about all of them, and what nobody has told this class about.
-    "all" to {
+    @Test fun all() {
         val all = models
         for (name in listOf("policy/rules.tsv", "published/codes.tsv")) same(name, changed { it.resolve(name).appendText("another line\n") }, all)
         same("a new table", changed { it.resolve("layer/new.tsv").writeText("model\tkey\ng0111\tx\n") }, all)
         check(changed { it.resolve("policy/cases.tsv").appendText("another line\n") }.isEmpty()) { "a case of a test makes images" }
-    },
+    }
+
     // The digests of the reviewed tables are in a program, and any other class of it is a part of every image.
-    "programs" to {
+    @Test fun programs() {
         fun program(name: String, vararg classes: Pair<String, String>) = scratch.resolve(name).also { file ->
             ZipOutputStream(file.outputStream()).use { zip -> for ((path, text) in classes) { zip.putNextEntry(ZipEntry(path)); zip.write(text.toByteArray()) } }
         }
@@ -91,24 +107,5 @@ private val cases = linkedMapOf<String, () -> Unit>(
         check(first != ImageTables.program(program("c.jar", reviewed to "one", other to "y"))) { "another class is no change of the program" }
         val plain = program("d.jar", other to "x")
         check(ImageTables.program(plain) == imageDigest(plain))
-    },
-)
-
-/** Arguments: the directory image-plan, a private scratch directory, "all" or the names of cases. */
-fun main(args: Array<String>) {
-    module = File(args[0]).absoluteFile.canonicalFile
-    scratch = File(args[1])
-    // Only the tables. The module has a build directory beside them.
-    val tables = scratch.resolve("tables")
-    for (name in listOf("registry.toml", "app-operations.tsv", "reviews.tsv", "published", "layer", "policy", "bases")) module.resolve(name).copyRecursively(tables.resolve(name))
-    module = tables
-    val names = args.drop(2).let { if (it == listOf("all")) cases.keys.toList() else it }
-    require(names.isNotEmpty() && names.all { it in cases }) { "BLOCKED: no matching cases of the image tables" }
-    val failed = names.filter { name ->
-        val result = runCatching { cases.getValue(name)() }
-        println("IMAGE TABLES ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.exceptionOrNull() ?: ""}")
-        result.isFailure
     }
-    check(failed.isEmpty()) { "IMAGE TABLES failed=$failed" }
-    println("IMAGE TABLES cases=${names.size}")
 }

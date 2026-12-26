@@ -5,13 +5,6 @@ import com.google.gson.Gson
 import java.nio.file.Files
 import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
-import java.time.Instant
-import org.lumen.ci.pool.Job
-import org.lumen.ci.pool.Mode
-import org.lumen.ci.pool.Origin
-import org.lumen.ci.pool.PoolInventory
-import org.lumen.ci.pool.PoolPlanner
-import org.lumen.ci.pool.Snapshot
 import org.lumen.ci.releasepick.LiveStarts
 import org.lumen.ci.releasepick.ModelStock
 import org.lumen.ci.releasepick.StableVersion
@@ -202,12 +195,10 @@ internal fun planImages(rules: Rules, form: ImageForm, given: ImageInputs, run: 
     val (open, closed) = answers.partition { it.against(form.kind).isEmpty() }
     fun reasons(rows: List<Answer>) = rows.joinToString("; ") { "${it.model.id}: ${it.against(form.kind).distinct().joinToString(", ")}" }
     need(open.isNotEmpty() && closed.none { form.named(it.model.id) }, "refused as ${form.kind.name.lowercase()}: ${reasons(closed.take(8))}${if (closed.size > 8) "; and ${closed.size - 8} more" else ""}")
-    val pool = PoolPlanner(rules.planner)
     for (one in open) {
         // An empty pool, one job: what does not fit here fits never, and is said before the first job starts.
-        val job = Job("j_0", one.model.id, Mode.LOCAL_IMAGE, Instant.EPOCH, 0, IMAGE_DEMAND, requiresTrustedRunner = true)
-        val seen = pool.place(Snapshot(Origin.INTERNAL, Instant.EPOCH, listOf(job), PoolInventory.validated(inputs.pool)))
-        need(seen.assignments.size == 1, "no runner of the pool can hold ${one.model.id}: ${seen.blocked.singleOrNull()?.reason ?: seen.issue}")
+        val refused = inputs.pool.map { it.refuses(IMAGE_DEMAND) }
+        need(null in refused, "no runner of the pool can hold ${one.model.id}: ${refused.filterNotNull().distinct().sorted().joinToString(", ")}")
     }
     fun said(answer: Answer, kind: Kind) = if (answer.unbuildable.isEmpty() && answer.unpublishable.getValue(kind).isEmpty()) "yes" else "no: " + answer.unpublishable.getValue(kind).joinToString(", ")
     return ImagePlan(run, form.kind, form.version?.toString() ?: if (form.kind == Kind.TRIAL) "trial${form.trial}" else "auto", inputs.rehearsal, maxOf(1, inputs.slots), inputs.releasesSha256, open.map {

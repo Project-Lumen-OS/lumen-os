@@ -5,7 +5,7 @@ Everything here runs on a computer, without a projector and without an emulator.
 | command | what it runs |
 |---|---|
 | `./gradlew check` | the guards of the tree, the JUnit and Robolectric tests of the modules, and the fast checks of [image-plan](../image-plan/README.md). It needs JDK 21, Git and, for the first run, the network. The tests of the scripts and of our C programs take a C compiler, bison and erofs-utils too, where they are there |
-| `./gradlew checkAll` | all of it, with the mutation tests, the planted faults of the scripts and the checks of image-plan that need inputs |
+| `./gradlew checkAll` | all of it, with the mutation tests and the planted faults of the scripts |
 
 The modules of Lumen Store have their tests in lumen-modules. `./gradlew storeModules` builds and tests the modules with this tree, and asks the menus and the Store rules, when something that they read has changed. It is no part of `check` and needs an Android SDK. It takes `main` of lumen-modules from GitHub, `-PmodulesBranch=<branch>` a branch if there is one, and `-PlumenModules=<checkout>` the last commit of your own checkout.
 
@@ -151,32 +151,21 @@ task that a document or a comment of the tree names is there (`Documents.kt` in 
 
 ## The checks of image-plan
 
-They ask the tables of all models, the rules of an image and the programs that build it, with small neutral files. `check`
-has all of them that need nothing from outside. Lines that begin with `FAILED`, `REFUSED` or `BLOCKED` in a green build are planted
-faults: the suite asks whether each of them is found.
+`:image-plan:check` asks the real tables of all models and the sources of the apps: what a model lacks, what two models have by mistake, whether every stock has its plan. It takes some seconds, and it is what turns red while a new model
+is not finished.
+
+The programs that plan, pack and check an image, and those behind the workflows, have JUnit tests in the project `:image-plan-test` (`image-plan/test`), over small neutral files. A `FAILED`, `REFUSED` or `BLOCKED` in the output of a green
+test is a planted fault that was found.
 
 ```sh
-./gradlew :image-plan:check                            # all of these
-./gradlew :image-plan:matrixCheck                      # the tables of every model and stock, some seconds
-./gradlew :image-plan:layerPlanTest                    # one suite
-./gradlew :image-plan:matrixTest -PmatrixCase=<case>   # one case of a suite
+./gradlew :image-plan:check                                        # the tables of every model and stock
+./gradlew :image-plan-test:test --tests '*LayerPlanTest'           # one class
+./gradlew :image-plan-test:test --tests '*PlanTest.betaChecks'     # one case of it
 ```
 
-`:image-plan:checkAll` runs the ones that need an input too, and ends with a line for each that it could not run, with
-the property that would give it the input. One of them is `-PtestLibraries=<directory>` with `junit-4.13.2.jar` and
-`hamcrest-core-1.3.jar` from Maven Central.
-
-### Adding a suite of image-plan
-
-A suite says once, where it is registered, what it is: `packagingCheck` and `adapterCheck` do it by themselves, any other script with
-`suites.add(name, KIND, start classes)` before `image-plan/gradle/source-checks.gradle.kts` is applied. What `checkAll` asks follows from that, and `suiteBook`, a part of `check`,
-holds the book to the tasks. What a suite reads is declared as inputs of its task and nowhere else: Gradle decides by them when it runs again, and a `SuiteRun` does not even
-see any other file of the module. A suite about packaging is given `teachingRegistry`, or `teachingDirectory` if it goes through the packages of the apps, and reads [the teaching tables](../image-plan/src/test/fixtures/registry/README.md).
-`projectDir` stands for the real tables and belongs to a suite about the models alone. A check that is no suite says why with `suites.apart`. A task counts as a check by its type, by its name or by its main class, if that lies
-among the test sources.
-
-An input from outside gets its line in `IsolatedInputs.kt`, with the form of its value, and is read with `isolated("name")` while the task
-is configured. A task that goes on without it says there what it leaves out then, `isolated("name", without = "...")`, and `checkAll` repeats it. `isolatedReaders` prints who reads which one, and refuses an input that no task of a complete run asks for.
+`Here.kt` has the places that a test may read. A test about packaging takes [the teaching tables](../image-plan/test/fixtures/registry/README.md), a test about the models `Here.module`. What a class reads outside of its own folder is an input in
+`image-plan/test/build.gradle.kts`, by which Gradle decides whether to ask again. A test that starts the pinned packers says so with `requirePrograms` and is left out where they are missing, but not on GitHub. Each class has a JVM of its own,
+because some of them set what a whole JVM has, and as many run at once as half of the workers of the build.
 
 ## Libraries
 

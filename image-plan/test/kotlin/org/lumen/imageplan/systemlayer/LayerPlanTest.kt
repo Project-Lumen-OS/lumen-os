@@ -3,7 +3,10 @@ package org.lumen.imageplan.systemlayer
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppLayout
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.digest
@@ -54,8 +57,11 @@ private class LayerLab(registry: Path, val scratch: Path) {
     }
 }
 
-private val cases = linkedMapOf<String, LayerLab.() -> String>(
-    "plan" to {
+class LayerPlanTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { LayerLab(Here.teachingTables, scratch.toRealPath()) }
+
+    @Test fun plan(): Unit = lab.run {
         val desk = desk()
         val sound = plan(desk)
         val start = Files.readAllLines(desk.plan).indexOfFirst { it.startsWith("when\t") } + 1
@@ -162,9 +168,9 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         bad(INCLUDE, "more.tsv is included twice") { edit(it) { all -> all.toMutableList().also { list -> list.add(include, list[include - 1]) } } }
         bad(INCLUDE, "more.tsv line", LayerDesk::part) { edit(it) { all -> all + Files.readAllLines(desk.plan)[include - 1] } }
         bad(VALUE, "$name line $include path") { swap(it, include, "include\t-\t-", "include\t-\tetc") }
-        "refused"
-    },
-    "models" to {
+    }
+
+    @Test fun models(): Unit = lab.run {
         val desk = desk()
         /**
          * The lines of these rows. `ID|sister|OTHER` stands for every fact of the other model but those for which ID has rows here. It gets a property file of its own, one that the neutral layer has anyway.
@@ -223,10 +229,10 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         for (first in listOf("layer-models\t3", "layer-model\t2")) check(runCatching { LayerFacts.rows(first + "\n" + text.substringAfter('\n')) }.exceptionOrNull()?.message == "BLOCKED: models.tsv has another format than 2")
         val model = other("g0001", "g0001|sister|${desk.model}", "g0001|flag|a", "g0001|flag|b", "g0001|flag|pub").model
         for ((condition, holds) in listOf("*" to true, "a" to true, "!a" to false, "c" to false, "!c" to true, "a,b" to true, "a,c" to false, "a,!c" to true, "c|b" to true, "c,a|!b" to false, "c|a,b" to true)) check(model.holds(condition) == holds) { condition }
-        "refused"
-    },
+    }
+
     // A change of the tables needs a second one in the plan of each model that has it, and nothing may lie in layer/ that no model uses.
-    "review" to {
+    @Test fun review(): Unit = lab.run {
         val reviewed = LayerTables.planFile(layout.profile.id)
         fun changed(file: (LayerDesk) -> Path, change: (Path) -> Unit) = desk().also { change(file(it)) }
         val desk = desk()
@@ -263,10 +269,10 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         refuse(UNUSED, "old/verify.tsv: no model has the flag nobody") { audit(asked("ota|!nobody")) }
         whole { facts += "flag" to "otaa" }.let { refuse(UNUSED, "flag otaa of models.tsv") { audit(it) } }
         whole().let { desk -> edit(desk.models) { it + sister(desk.models, desk.model, "g0082", "word.MPROPF" to "old/conf.txt") }; refuse(FILE, LayerTables.planFile("g0082")) { audit(desk) } }
-        "refused"
-    },
+    }
+
     // How somebody adds a file to the system: the file, its row and its line in the plan, each written by hand here. Then the image has it.
-    "new-row" to {
+    @Test fun newRow(): Unit = lab.run {
         val label = "u:object_r:system_file:s0"
         val desk = desk()
         val (recipe, last) = desk.at(desk.row("logger"))
@@ -278,10 +284,10 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         contract(desk)
         val change = work(desk)
         check(change.contents.getValue("system/etc/new.conf").decodeToString() == "new\n" && change.after.keys == LayerDesk.after(layout).keys.map { "system/$it" }.toSet() + "system/etc/new.conf")
-        "line=${next + 1}"
-    },
+    }
+
     // A row that is gone from the recipe is still a line of the plan, also if it was the last one.
-    "lost-row" to {
+    @Test fun lostRow(): Unit = lab.run {
         for ((tag, line) in listOf("rm" to "remove - etc/stale - - - - - -", "list" to "edit priv-apps etc/permissions/neutral-list.xml - - 0644 0 0 u:object_r:system_file:s0")) {
             val desk = desk()
             val at = Files.readAllLines(desk.plans).indexOfFirst { it.replace('\t', ' ') == line } + 1
@@ -291,10 +297,10 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
             check(at > 0 && refusal is LayerRefused && refusal.issue == REVIEWED && refusal.where.startsWith("${LayerTables.planFile(desk.model)} line $at: the tables give ") && "and the file has \"$line\"." in refusal.where) { "$line: $refusal" }
             refused++
         }
-        "refused"
-    },
+    }
+
     // The questions that a recipe has to ask stand a second time in questions.tsv, so nobody loses one by taking it out of the recipe and out of the plan.
-    "questions" to {
+    @Test fun questions(): Unit = lab.run {
         val row = "append|check|roles|.|-|-|-|-|-|app/Old/Old.apk:a.b:plain"
         val file = "neutral.tsv line"
         /** A desk whose plan is the reviewed one, whatever it asks. */
@@ -314,10 +320,10 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         audit(listOf("roles|*|1"))
         refuse(UNUSED, "questions.tsv line 4: no model takes this row") { audit(listOf("roles|*|1", "roles|!ota|1")) }
         refuse(UNUSED, "questions.tsv line 3: no model has the flag otaa") { audit(listOf("roles|!otaa|1")) }
-        "refused"
-    },
+    }
+
     // What nobody does yet, one sentence for each fact. The answer about an image counts those of its model.
-    "left" to {
+    @Test fun left(): Unit = lab.run {
         fun table(vararg rows: String) = desk { lacks.clear(); lacks += rows }
         plan(desk()).left.let { all -> check(all.map { it.state } == listOf(LayerState.KEY, LayerState.STOCK_DATA, LayerState.INPUT_MISSING, LayerState.OPEN) && all[1].what == "A neutral file is not compared with a device.") }
         check(plan(table("!xgimi|open|Another image.", "*|in-part|This image.")).left.single().what == "This image.")
@@ -328,9 +334,9 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         refuse(UNUSED, "left.tsv line 3: no model takes this row") { audit(table("!xgimi|open|A sentence.")) }
         refuse(UNUSED, "left.tsv line 3: no model has the flag xgimmi") { audit(table("!xgimmi|open|A sentence.")) }
         refuse(UNUSED, "left.tsv line 3: no model takes this row") { audit(desk().also { swap(it.left, 3, "neutral", "other") }) }
-        "refused"
-    },
-    "inputs" to {
+    }
+
+    @Test fun inputs(): Unit = lab.run {
         val desk = desk()
         val plan = plan(desk)
         fun files(desk: LayerDesk, made: List<Path> = emptyList(), fetched: Map<String, Path> = emptyMap()) = LayerFiles(desk.checkout, made, fetched)
@@ -364,10 +370,10 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         }
         refuse(OBJECT_MISSING, "made/arm32-legacy/Other.odex: no task has made it") { read(files(desk, listOf(one)), "made/arm32-legacy/Other.odex") }
         refuse(OBJECT_MISSING, "inputs/neutral-2: not fetched, see inputs.lock") { read(files(desk, fetched = mapOf("neutral-1" to fetched)), "inputs/neutral-2") }
-        "files=${inputs.size}"
-    },
+    }
+
     // The whole neutral recipe on the neutral base. The result was written by hand in LayerDesk.
-    "change" to {
+    @Test fun change(): Unit = lab.run {
         val change = work(desk())
         val wanted = LayerDesk.after(layout).mapKeys { "system/${it.key}" }
         val nodes = wanted.mapValues { it.value?.first }
@@ -385,10 +391,10 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         work(desk()) { it["etc/permissions/base.xml"] = LayerDesk.file("Base\ndeny a.b neutral.A\n"); it["product/etc/sysconfig/own.xml"] = LayerDesk.file("Own\ndeny c.d neutral.A\n") }.let { other ->
             check(other.contents.getValue("system/etc/permissions/neutral-list.xml").decodeToString().endsWith(" [neutral.A] {a.b=[neutral.A]}\n"))
         }
-        "changed=${change.after.size}"
-    },
+    }
+
     // The questions about a tree: the one at that place of the plan, the one of the base and the finished one with the packages.
-    "conditions" to {
+    @Test fun conditions(): Unit = lab.run {
         fun ask(row: String, change: LayerDesk.() -> Unit = {}) = desk { change(); val (operation, moment, path, source, value) = row.split('|'); rows += "privileged|$operation|$moment|$path|$source|-|-|-|-|$value" }
         val home = "priv-app/LumenHome"
         for (row in listOf("line|final|etc/policy.cil|-|(more)", "line|base|etc/policy.cil|-|(base)", "line|base|etc/old.conf|-|old", "line-start|final|build.prop|-|s=", "line-start|base|product/etc/build.prop|-|p", "no-line|final|product/usr/keylayout/*.kl|-|^key +STB",
@@ -411,10 +417,10 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         no("no-name|final|.|-|LumenHome.apk", "$home/LumenHome.apk")
         // Before the packages are there, their places are free.
         work(desk { rows.add(20, "logger|absent|-|$home|-|-|-|-|-") })
-        "refused"
-    },
+    }
+
     // What an editor gives back: contents, new files, removals, and nothing that its row does not speak about.
-    "editors" to {
+    @Test fun editors(): Unit = lab.run {
         val label = "u:object_r:system_file:s0"
         val keys = "product/usr/keylayout"
         fun tools(editor: LayerEditor) = object : LayerTools by LayerDesk.Tools { override fun editor(word: String) = if (word == editor.word) editor else LayerEditors[word]!! }
@@ -464,10 +470,10 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         desk { rows.add(20, "logger|directory|-|etc/new|-|0755|0|0|-") }.let { refuse(LABEL, "neutral.tsv line", "system/etc/new") { work(it) } }
         // Two lists do the same as one.
         check(work(desk { files["below.txt"] = LayerDesk.removal("etc/old.conf"); files["remove.txt"] = LayerDesk.removal("app/Old"); rows.add(1, "remove|remove|-|.|below.txt|-|-|-|-") }).after == work(desk()).after)
-        "refused"
-    },
+    }
+
     // One list for all recipes. What a recipe keeps stays with everything below it, and no module goes that the class path of the system needs.
-    "debloat" to {
+    @Test fun debloat(): Unit = lab.run {
         val before = LayerDesk.after(layout).filterValues { it == null }.keys
         fun gone(vararg rows: String, change: (MutableMap<String, Pair<Node, String?>>) -> Unit = {}) =
             work(desk { files["remove.txt"] = LayerDesk.removal() + rows.joinToString("") { it.replace('|', '\t') + "\n" } }, change = change).after.filterValues { it == null }.keys.map { it.removePrefix("system/") }.toSet()
@@ -488,9 +494,9 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         // A recipe that no model has, and a row that nobody follows.
         for ((kept, what) in listOf("neutral other" to "no model has the recipe other", "neutral" to "every recipe keeps it"))
             desk { files["remove.txt"] = LayerDesk.removal("app/Old") + "etc/old.conf\t$kept\tn\n" }.let { sick -> Files.writeString(sick.layer.resolve("FORMAT.md"), "neutral\n"); refuse(UNUSED, "$line: removal list line 4: $what") { LayerTables.load(sick.layer).audit() } }
-        "refused"
-    },
-    "refused" to {
+    }
+
+    @Test fun refused(): Unit = lab.run {
         val label = "u:object_r:system_file:s0"
         /** One more row before the last one, or other rows. */
         fun rows(issue: LayerIssue, path: String?, vararg more: String, base: (MutableMap<String, Pair<Node, String?>>) -> Unit = {}) =
@@ -555,25 +561,10 @@ private val cases = linkedMapOf<String, LayerLab.() -> String>(
         check(work(desk()) { it["etc/stats.conf"] = LayerDesk.file("ro.lumen.stats.apps=x\n"); it["product/default.prop"] = LayerDesk.file("xro.lumen.stats.apps=\n") }.unchanged == 1)
         // A file that is too long to be edited is refused by its record, before it is read.
         refuse(BASE_FILE, "neutral.tsv line", "system/etc/policy.cil") { work(desk()) { it["etc/policy.cil"] = LayerDesk.file("n".repeat((8 shl 20) + 1)) } }
-        "refused"
-    },
-    // The words, the operations, the texts and the functions behind the rows, and what happens if one of them does not know another.
-    "contract" to { layerContract(scratch) },
-    "contract-faults" to { layerContractFaults(::desk) },
-)
-
-/** Arguments: the teaching registry, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3)
-    val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching layer cases" }
-    val lab = LayerLab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath())
-    // One failed case must not hide what the others found.
-    val failed = names.filter { name ->
-        val result = runCatching { cases.getValue(name)(lab) }
-        println("LAYER PLAN ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "LayerPlanTest" in it.className }.take(3).map { it.lineNumber }}" }}")
-        result.isFailure
     }
-    check(failed.isEmpty()) { "LAYER PLAN failed=$failed" }
-    println("LAYER PLAN cases=${names.size} refused=${lab.refused} neutral inputs, no file of a base or a layer, NOT_GRANTED")
+
+    // The words, the operations, the texts and the functions behind the rows, and what happens if one of them does not know another.
+    @Test fun contract(): Unit = lab.run { layerContract(scratch) }
+
+    @Test fun contractFaults(): Unit = lab.run { layerContractFaults(::desk) }
 }

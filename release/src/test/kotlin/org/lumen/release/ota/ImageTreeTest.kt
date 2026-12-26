@@ -12,10 +12,10 @@ import org.junit.jupiter.api.io.TempDir
 /** The readers of the build have tests of their own. Here it is asked that both of them give the same kind of tree. */
 class ImageTreeTest {
     @TempDir lateinit var dir: Path
-    private fun image(name: String): Path = dir.resolve("image").also { to -> GZIPInputStream(Files.newInputStream(tree.resolve("image-plan/src/packagingTest/$name.img.gz"))).use { Files.write(to, it.readAllBytes()) } }
+    private fun image(name: String): Path = dir.resolve("image").also { to -> GZIPInputStream(Files.newInputStream(tree.resolve("image-plan/test/fixtures/$name.img.gz"))).use { Files.write(to, it.readAllBytes()) } }
 
     @Test fun `an image of each file system`() {
-        for (name in listOf("fixtures/erofs-lz4/tiny", "ext4/plain")) {
+        for (name in listOf("erofs-lz4/tiny", "ext4/plain")) {
             val image = image(name)
             val all = ImageTree.read(image)
             val files = all.nodes.filterValues { it != null }

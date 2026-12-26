@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.profile
 
+import org.junit.jupiter.api.Test
 import org.lumen.imageplan.LivePolicy
 import org.lumen.imageplan.Registry
 import org.lumen.imageplan.digest
@@ -8,11 +9,6 @@ import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
 import org.lumen.models.Decision
 import org.lumen.models.Models
-import org.lumen.models.Release
-import org.lumen.models.Toml
-import org.lumen.models.TomlException
-import org.lumen.models.TomlValue
-import org.lumen.models.Verdict
 import org.lumen.models.VersionCode
 
 // The tables that are made of a small tree in memory: two models of one line, one that is only started live, and one without an image. No model, code or certificate of it is real.
@@ -158,9 +154,9 @@ private fun edit(name: String, from: String, to: String): Pair<String, String> =
 private fun refused(reason: String, action: () -> Unit) = runCatching(action).exceptionOrNull().let { check(it is IllegalArgumentException && it.message == reason) { "expected: $reason\ngot: $it" } }
 private fun same(found: Any?, wanted: Any?) = check(found == wanted) { "expected: $wanted\nfound: $found" }
 
-private val cases = linkedMapOf<String, () -> Unit>(
+class ModelTablesTest {
     // What a program of the image cannot see on the projector stands in the image. Nothing follows from a word that nobody asks for, and the menu shows no row that would do nothing.
-    "capabilities" to {
+    @Test fun capabilities() {
         fun problems(vararg change: Pair<String, String?>) = tables(*change).problems()
         same(Capability.properties(model("one001")).lines(), listOf("# What the projector can do, for the programs of this image: [capabilities] in $ONE and in the files of its families",
             "ro.lumen.cap.hdmi_receiver=yes", "ro.lumen.cap.eye_card=vendor", "ro.lumen.cap.edid_bridge=yes", ""))
@@ -171,9 +167,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(problems(edit(ONE, "[release]", "[capabilities]\neye_card = 'none'\n[release]")), listOf("devices/one001/menu.json shows the row eye, and [capabilities] eye_card is 'none' ($ONE)"))
         refused("$LIVE: [capabilities] eye_card is one of lumen, vendor, none, not yes") { problems(edit(LIVE, "eye_card = 'lumen'", "eye_card = 'yes'")) }
         refused("$LIVE: neither this file nor a family of it has [capabilities] edid_bridge") { problems(edit(LIVE, "edid_bridge = 'no'\n", "")) }
-    },
+    }
+
     // The tables as their readers take them.
-    "tables" to {
+    @Test fun theTables() {
         val made = tables()
         val registry = Registry.parse(made.registry())
         same(registry.excluded to registry.profiles.keys.toList(), setOf("none001") to listOf("live001", "one001", "two001"))
@@ -203,9 +200,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         // A word that no table takes would be lost without a sound.
         same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\nbugdet = '1'\nflag = 'ota'\n'word.NOBODY' = '1'")).problems(), listOf("bugdet", "flag", "word.NOBODY").map { "$LINE: [image] has an unknown key $it" })
         same(tables("devices/none001/model.toml" to tree.getValue("devices/none001/model.toml") + "[release]\ndecision = 'OPEN'\n").problems(), listOf("devices/none001/model.toml: [release] of a model without an image"))
-    },
+    }
+
     // Two tables that are partly written by hand: which models have the Core of a row, and which lists of files of the manufacturers there are.
-    "parts of tables" to {
+    @Test fun partsOfTables() {
         fun permissions(vararg change: Pair<String, String?>) = tables(*change).all().getValue(ModelTables.PERMISSIONS)
         same(permissions(), "# family KEY MODEL\nfamily\tnear\tone001\ttwo001\nperm\tnear\ta.b.ONE\nfamily\tfar\tlive001\nperm\tfar\ta.b.TWO\n")
         refused("${ModelTables.PERMISSIONS}: no row family has a model with the vendor interface jmgo-hidl: add one with live001 and the permissions of its Projector") { permissions(edit(ModelTables.PERMISSIONS, "family\tfar\tlive001\nperm\tfar\ta.b.TWO\n", "")) }
@@ -215,9 +213,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(lists(), listOf(first, last))
         same(lists(edit(LINE, "'word.TAGP' = '{slug}'", "'word.TAGP' = '{slug}'\n'word.ALLOWF' = 'devices/{codename}/image/{codename}_allow.txt'")),
             listOf(first) + listOf("one001" to "Neutral One", "two001" to "Neutral Two").map { (id, name) -> "list\tdevices/$id/image/${id}_allow.txt\twhat the image of $name takes from the stock system of the projector" } + last)
-    },
+    }
+
     // A model that is only described: what nobody has read on it, and what its sister has and it has not. A word that its stock contradicts is a fault of the tables.
-    "gaps" to {
+    @Test fun whatAModelLacks() {
         val none = "devices/none001/model.toml"
         val near = tree.getValue(none).replace("extends = 'vendors/v'", "extends = 'vendors/v/lines/near'")
         fun gaps(vararg change: Pair<String, String?>) = read(*change).let { read ->
@@ -241,9 +240,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(gaps(none to tree.getValue(none).replace("Neutral None", "Neutral NONE001")).missing, listOf("[facts] name: the name under which it is sold, not its code"))
         same(tables(none to near, facts("soc1")).problems(), emptyList<String>())
         same(tables(none to near, facts("soc9")).problems(), listOf("devices/none001/stock.tsv: platform is soc9, and [device] platform is soc1 ($LINE)"))
-    },
+    }
+
     // What the apps and the statistics know about a model that tells them its code alone.
-    "apps" to {
+    @Test fun apps() {
         val made = tables().all()
         fun table(name: String) = made.entries.single { it.key.endsWith("/$name") }.value
         same(table("Models.java").lines().filter { "case" in it }.map { it.trim() }, listOf("LIVE001" to "live001", "NONE001" to "none001", "ONE001" to "one001", "ONE002" to "one001", "TWO001" to "far_neutral").map { (code, name) -> "case \"$code\": return \"$name\";" })
@@ -262,17 +262,19 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(published("devices/none001/model.toml" to "without = 'catalog'\n" + tree.getValue("devices/none001/model.toml"))[2], rows[1].removeSuffix("none") + "-")
         same(tables(*made.toList().toTypedArray()).all(), made)
         refused("$TWO: the code ONE002 belongs to one001 too") { tables(edits(TWO, "[device]" to "[device]\nmodels = '{code} ONE002'", "'TWO001 v2.0.0 refuse'" to "'TWO001 v2.0.0 refuse', 'ONE002 v2.0.0 refuse'")).all() }
-    },
+    }
+
     // An image that serves several codes or stock versions sets the properties of each one with an init file, which is made of the files that its plan names before it.
-    "properties" to {
+    @Test fun properties() {
         val (plan, place) = "image-plan/layer/plans/one001.tsv" to "devices/one001/image"
         val files = arrayOf(plan to "layer-plan\t2\nmodel\tone001\noperation\tby\tpath\tsource\tvalue\tmode\tuid\tgid\tlabel\ncheck\tmodel-props\t.\t$place/a_model_props.tsv,$place/a_model_prop_one.txt,$place/a_model_props.rc\t-\t-\t-\t-\t-\n",
             "$place/a_model_props.tsv" to "ONE01\tv1.0.1\ta_model_prop_one.txt\t${"0".repeat(64)}\tD1\trule\n", "$place/a_model_prop_one.txt" to "a.b=1\n")
         same("    setprop a.b 1" in tables(*files).all().getValue("$place/a_model_props.rc").lines(), true)
         refused("$plan: $place/a_model_prop_one.txt is not there") { tables(files[0], files[1]).all() }
-    },
+    }
+
     // The installer in a trial has the decisions of the owner, and what it needs to tell a projector from its sister. A version without a row is refused there.
-    "installer" to {
+    @Test fun installer() {
         fun items(vararg change: Pair<String, String?>) = tables(*change).all().getValue(InstallTables.FILE).lines().map { it.trim().removeSuffix(",") }.filter { it.startsWith("Profile.") || it.startsWith("new ") }
         same(items(), listOf("Profile.x50(\"first\", \"ONE001\", \"Neutral One\")") + listOf(
             "\"ONE001\", \"Neutral One\", \"1.0.1\", RevisionVerdict.LIVE, \"Product_one\", \"neutral-1\", null",
@@ -286,9 +288,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         // Without its name the installer could not see that a projector has the firmware of another model.
         refused("$ONE: [device] has no product name of the stock of ONE002, which is open for an installation") { items(edit(ONE, "model_products = 'ONE002:Product_other'\n", "")) }
         refused("$ONE: [device] has no product name of the stock of ONE001, which is open for an installation") { items(edit(ONE, "product = 'Product_one'\n", "")) }
-    },
+    }
+
     // The computer that signs has no checkout. It takes the keys of a model from this table, and refuses a model that has no row.
-    "keys" to {
+    @Test fun keys() {
         fun rows(vararg change: Pair<String, String?>) = tables(*change).all().getValue(KeyTable.FILE).lines().filter { !it.startsWith("#") }.also { same(it.first(), "model\tkeys\tpackages\tmodules") }.drop(1).dropLast(1)
         val line = listOf("one001", "two001").map { "$it\t$it\tplatform\tmodule" }
         same(rows(), listOf("live001\tlive001\tmedia,platform\trelease") + line)
@@ -298,9 +301,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         refused("$LIVE: [device] keys_dir is {keys} or a folder in it, not neutral") { rows(edit(LIVE, "[image]", "keys_dir = 'neutral'\n[image]")) }
         refused("${KeyTable.SIGNING}: says 0 times what the modules of x50 get") { rows(whole, edit(KeyTable.SIGNING, "x50\tmodule\tall\trelease\t-\n", "")) }
         refused("${KeyTable.SIGNING}: is not there") { rows(whole, KeyTable.SIGNING to null) }
-    },
+    }
+
     // What each model has, with the reason where one lacks something. A row that a model does not mention at all is a question, never a silent no.
-    "matrix" to {
+    @Test fun matrix() {
         val menu = "devices/two001/menu.json" to """{"include": "devices/_menu/menu.json", "features": {"zoom": {}}, "off": {"focus.now": {"state": "unread", "why": "no dump"}, "focus.af_now": {"state": "adapter", "why": "no code"}}}"""
         val read = read(menu, edit(ONE, "'ONE001 v1.0.1 catalog 1, 1.0.0-beta1'", "'ONE001 v1.0.2 catalog 1, 1.0.0-beta1'"))
         val models = listOf("live001", "one001", "two001").map(models(read)::model)
@@ -321,9 +325,10 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(lines["release updates"], listOf("no", "yes: update_engine", "no"))
         val page = matrix.page()
         for (said in listOf("0 of 4 are on every model that has a `menu.json`, and live001 has none.", "| zoom | unread | ? | yes |", "### Neither the function nor a reason: 1\n\n* `zoom` on one001\n", "* `focus.now` on two001: no dump\n")) check(said in page) { page }
-    },
+    }
+
     // The digest is that of the file which zipfile of Python makes of the same two entries, as the published images have it.
-    "certificates" to {
+    @Test fun certificates() {
         val files = listOf("devices/one001/certs/ota.x509.pem" to "first\n", "devices/one001/certs/ota_next.x509.pem" to "second\n")
         same(digest(OtaCerts.zip(files)), "365c0d8f398a9cb0863aed2f9fc99ad35df70cc71604f56bfa51b088c850fad7")
         refused("key.pem has a private key, only a certificate belongs here") { OtaCerts.zip(listOf("key.pem" to "-----BEGIN " + "PRIVATE KEY-----")) }
@@ -333,17 +338,5 @@ private val cases = linkedMapOf<String, () -> Unit>(
         same(digest(files().getValue("devices/one001/image/otacerts.zip")), digest(OtaCerts.zip(files)))
         refused("$ONE: no certificate devices/one001/certs/ota.x509.pem") { files(files[0].first to null) }
         refused("$TWO: one001 has the certificate devices/one001/certs/ota.x509.pem too") { files(edit(TWO, "[release]", "[installer]\ncerts = 'devices/one001/certs/ota.x509.pem'\n[release]")) }
-    },
-)
-
-/** Arguments: the names of the cases, or all. */
-fun main(args: Array<String>) {
-    require(args.size == 1)
-    val asked = if (args[0] == "all") cases.keys else args[0].split(',').toSet().also { require(cases.keys.containsAll(it)) { "unknown case ${it - cases.keys}" } }
-    val passed = mutableListOf<String>()
-    for ((name, case) in cases) if (name in asked) {
-        try { case() } catch (wrong: Exception) { throw IllegalStateException("$name: ${wrong.message}", wrong) }
-        passed += name
     }
-    println("MODEL TABLES cases=${passed.size}, a neutral tree and no real model")
 }

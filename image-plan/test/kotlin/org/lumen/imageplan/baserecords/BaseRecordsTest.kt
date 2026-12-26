@@ -11,6 +11,9 @@ import java.nio.file.attribute.PosixFilePermissions
 import java.util.concurrent.TimeUnit.NANOSECONDS
 import java.util.zip.GZIPInputStream
 import kotlin.io.path.name
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.baserecords.BaseIssue.*
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.ext4reader.Ext4Edit
@@ -25,7 +28,7 @@ import org.lumen.imageplan.systemlayer.LayerGround
 import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerTables
 
-// SYNTHETIC: the directory of an Android build that never was. Its image is the small one of src/packagingTest/buildout, its lists,
+// SYNTHETIC: the directory of an Android build that never was. Its image is the small one of test/fixtures/buildout, its lists,
 // log and tree are written here by hand in the form of the real tools. No file of a real build or base, and no record here is about one.
 private const val PRODUCT = "neutral"
 private val toolNames = listOf("build_image", "mkuserimg_mke2fs", "mke2fs", "e2fsdroid")
@@ -126,8 +129,8 @@ private class Places(val build: Path, val sources: Path, val second: Path, val s
 
 private class BaseLab(module: Path, private val scratch: Path) {
     val registry: Path = module.resolve("registry.toml")
-    private val fixture = GZIPInputStream(Files.newInputStream(module.resolve("src/packagingTest/buildout/base.img.gz"))).use { it.readAllBytes() }.also {
-        val named = Regex("(?m)^([0-9a-f]{64}) {2}base\\.img$").find(Files.readString(module.resolve("src/packagingTest/buildout/MANIFEST.txt")))
+    private val fixture = GZIPInputStream(Files.newInputStream(Here.buildout.resolve("base.img.gz"))).use { it.readAllBytes() }.also {
+        val named = Regex("(?m)^([0-9a-f]{64}) {2}base\\.img$").find(Files.readString(Here.buildout.resolve("MANIFEST.txt")))
         check(digest(it) == named!!.groupValues[1]) { "the synthetic image differs from its manifest" }
     }
     private var serial = 0
@@ -194,8 +197,11 @@ private class BaseLab(module: Path, private val scratch: Path) {
     }
 }
 
-private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
-    "sound" to {
+class BaseRecordsTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { BaseLab(Here.module, scratch.toRealPath()) }
+
+    @Test fun sound(): Unit = lab.run {
         val places = write()
         val result = run(places)
         val names = Files.walk(result).use { all -> all.filter { Files.isRegularFile(it) }.map { "${result.relativize(it)}" }.toList() }.toSet()
@@ -229,9 +235,10 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         // The module reads them as the records of the base.
         val four = fresh().also { to -> for (name in PackBase.names) Files.copy(result.resolve(name), to.resolve(name)) }
         check(PackBase.load(four, places.pin).run { own == null && this.origin == InventoryOrigin.BUILD_STAGE && nodes.size == 13 })
-    },
+    }
+
     // An Android build does not repeat byte for byte. Whoever has another image than the recorded one has a base of his own, and its directory is all that an image needs.
-    "own" to {
+    @Test fun own(): Unit = lab.run {
         val places = write { saying(said) }
         val recorded = LayerGround("neutral", digest("another image"), digest("other sources"), PRODUCT)
         val result = run(places, recorded)
@@ -245,9 +252,10 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         check(Files.notExists(run(places, destination = places.build.resolveSibling("recorded")).resolve("base.tsv")))
         for (lost in said.trimEnd().lines()) check((runCatching { run(write { saying(said.replace("$lost\n", "")) }, recorded) }.exceptionOrNull() as? SelfRefused)?.run { issue == SelfIssue.PROPERTY && lost.substringBefore('=') in where } == true) { lost }
         refused += 3
-    },
+    }
+
     // The one table of the bases in the module, and the one that says which base a model has.
-    "bases" to {
+    @Test fun bases(): Unit = lab.run {
         val module = registry.parent
         val tables = LayerTables.load(module.resolve("layer"))
         check(tables.models.values.all { it.base == tables.bases[it.base.name] } && tables.models.getValue("g0111").base.name == "arm64" && tables.bases.getValue("arm64").product == "generic_arm64") { "${tables.bases}" }
@@ -268,9 +276,10 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
             check(e is LayerRefused && where in e.message.orEmpty()) { "$where $e" }
             refused++
         }
-    },
+    }
+
     // No record has a replacement, and none is read through a link.
-    "missing" to {
+    @Test fun missing(): Unit = lab.run {
         val records = toolNames.map { "host/linux-x86/bin/$it" } + listOf(".ninja_log", "BASE_INFO.txt",
             "$PLACE/installed-files.json", "$PLACE/installed-files-root.json", "$PLACE/installed-files.txt", "$PLACE/system.img", "$PACKAGING/system.img", "$PACKAGING/system_image_info.txt", LABELS)
         for (name in records) {
@@ -282,8 +291,9 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         val places = write()
         for (product in listOf("another", "../neutral")) check((runCatching { BaseBuild(places.build, product) }.exceptionOrNull() as BaseRefused).issue in setOf(MISSING, BUILD))
         check((runCatching { BaseBuild(Files.createSymbolicLink(places.build.resolveSibling("link"), places.build), PRODUCT) }.exceptionOrNull() as BaseRefused).issue == BUILD)
-    },
-    "log" to {
+    }
+
+    @Test fun log(): Unit = lab.run {
         refuse(FORM, ".ninja_log", change = { head = "# ninja log v4" })
         for (row in listOf("installed-files.json", "installed-files-root.json", "obj/PACKAGING/systemimage_intermediates/system.img", "system.img"))
             refuse(LOG_ROW, "no row of $row", change = { logs.removeAll { it.output == row } })
@@ -308,8 +318,9 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         // The image was ready at 9003.
         for (tool in toolNames) refuse(TOOL_NEWER, "$tool is newer") { touch(it.at("host/linux-x86/bin/$tool"), RUN + 9004 * MILLI) }
         run(write().also { for (tool in toolNames) touch(it.at("host/linux-x86/bin/$tool"), RUN + 9003 * MILLI) })
-    },
-    "identity" to {
+    }
+
+    @Test fun identity(): Unit = lab.run {
         refuse(FORM, "no root_dir", change = { info = info.replace("root_dir=", "top=") })
         refuse(FORM, "root_dir", change = { info = info.replace("$PLACE/root", "target/product/other/root") })
         refuse(FORM, "leads out", change = { info = info.replace("/out/$LABELS", "/out/../labels") })
@@ -319,8 +330,9 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         refuse(UUID_DIFFERENT, "UUID", change = { info = info.replace("NONE/1:", "NONE/2:") })
         refuse(IDENTITY, "build.prop", after = { val file = it.stage.resolve("build.prop"); Files.writeString(file, Files.readString(file).replace("NONE/1:", "NONE/2:")) })
         check("${BaseBuild.uuid(FINGERPRINT)}" == "23d582f2-260c-515d-a11d-a420a619aea9")
-    },
-    "image" to {
+    }
+
+    @Test fun image(): Unit = lab.run {
         refuse(IMAGE_DIFFERENT, "not the image of BASE_INFO.txt", change = { saying(said); pinnedImage = "0".repeat(64) })
         fun flip(file: Path, at: Int) { val time = Files.getLastModifiedTime(file); Files.write(file, Files.readAllBytes(file).also { it[at] = (it[at] + 1).toByte() }); Files.setLastModifiedTime(file, time) }
         refuse(IMAGE_DIFFERENT, "not the image of BASE_INFO.txt") { flip(it.at("$PLACE/system.img"), 200_000) }
@@ -330,8 +342,9 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         refuse(IMAGE_TAIL, "no hash tree", change = { tail[4051]++ })
         refuse(IMAGE_TAIL, "something is behind", change = { tail = ByteArray(8) })
         run(write { tail = ByteArray(0) }) // an image without Android's own hash tree
-    },
-    "sources" to {
+    }
+
+    @Test fun sources(): Unit = lab.run {
         refuse(SOURCE_KEY, "another source key than bases.tsv has for neutral", change = { pinnedSource = "0".repeat(64) })
         refuse(SOURCE_KEY, "another source key than bases.tsv has for neutral", pin = { copy(source = "0".repeat(64)) })
         refuse(SOURCE_KEY, "the text of the sources has another digest", after = { Files.writeString(it.sources, "${Files.readString(it.sources)}\n") })
@@ -342,9 +355,10 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         form("line 2 ") { it.replaceFirst("dockerfile f", "dockerfile F") }
         form("twice or lacks one") { it.replace("dockerfile ${hex.reversed()}\n", "") }
         form("twice or lacks one") { it + "manifest $hex\n" }
-    },
+    }
+
     // The image and a list that is not about it, in both directions.
-    "lists" to {
+    @Test fun lists(): Unit = lab.run {
         fun Build.row(name: String) = (systemRows + rootRows).single { it.name == name }
         refuse(LIST_FILE, "installed-files.json line", "system/bin/tool", change = { row("/system/bin/tool").sha256 = hex })
         refuse(LIST_FILE, "installed-files.json line", "system/bin/tool", change = { row("/system/bin/tool").size++ })
@@ -370,8 +384,9 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
             val same = row("/system/etc/neutral.conf")
             row("/system/etc/empty").run { size = same.size; sha256 = same.sha256 }
         })
-    },
-    "stage" to {
+    }
+
+    @Test fun stage(): Unit = lab.run {
         val old = RUN - HOUR
         fun Places.add(name: String, make: (Path) -> Unit) { val path = at("$PLACE/$name"); make(path); touch(path, old); touch(path.parent, old) }
         fun Places.drop(name: String) { Files.delete(at("$PLACE/$name")); touch(at("$PLACE/$name").parent, old) }
@@ -385,9 +400,10 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         refuse(STAGE_KIND, "twice", "system/bin") { it.add("root/system/bin", Files::createDirectory) }
         refuse(STAGE_NEWER, "changed after", "system/etc/neutral.conf") { touch(it.stage.resolve("etc/neutral.conf"), RUN + 9004 * MILLI) }
         refuse(STAGE_NEWER, "changed after", "system/bin/alias") { touch(it.stage.resolve("bin/alias"), RUN + HOUR) }
-    },
+    }
+
     // Everything that no record of the build says: modes, owners, labels and capabilities.
-    "packing" to {
+    @Test fun packing(): Unit = lab.run {
         fun ByteArray.find(text: ByteArray) = (0..size - text.size).single { at -> text.indices.all { this[at + it] == text[it] } }
         refuse(PACKING_SAME, "same time as the image", change = { second = system.clone() })
         // A copy with another time in its superblock, and one node that was not made again.
@@ -412,9 +428,10 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         run(write { second { for (at in times) int(inode(free()) + at, 7) } })
         for (at in listOf(0x34, 0x44, 0x104, 0x10c)) refuse(PACKING_BYTES, "byte ${1024 + at} ", change = { second { flip(head(at)) } })
         refuse(PACKING_FORM, "another length", change = { second += ByteArray(4096) })
-    },
+    }
+
     // The program that packs again is the one of the build, and it gets the orders of the build.
-    "packer" to {
+    @Test fun packer(): Unit = lab.run {
         val places = write { info += "avb_avbtool=avbtool\nother=a=b /out/x\nskip_fsck=true\n" }
         run(places)
         fun seen(name: String) = Files.readString(places.seen.resolve(name)).trimEnd().lines()
@@ -434,12 +451,14 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         refuse(STAGE_NEWER, "changed after", "system/etc/neutral.conf", change = { packer = "touch \"$1/etc/neutral.conf\"" })
         refuse(STAGE_KIND, "changed while", change = { packer = "ln -s x \"$1/etc/more\"; touch -h -d @1600000000 \"$1/etc/more\" \"$1/etc\"" })
         refuse(LOG_TIME, "installed-files.json", change = { packer = "touch \"$1/../installed-files.json\"" })
-    },
-    "label" to {
+    }
+
+    @Test fun label(): Unit = lab.run {
         // Both packings agree in a node without any attribute.
         refuse(LABEL, "without a label", "system/etc/empty", change = { both { val start = inode("system/etc/empty") + 128; for (at in start + u16(start) until start + 128) byte(at, 0) } })
-    },
-    "capability" to {
+    }
+
+    @Test fun capability(): Unit = lab.run {
         // Both packings agree in a set that a mask alone cannot say: an inheritable bit, then no effective bit.
         for ((at, value) in listOf(8 to 1, 0 to 0)) refuse(CAPABILITY, "a mask alone", "system/bin/tool", change = {
             for (raw in listOf(system, second)) {
@@ -447,8 +466,9 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
                 raw[start + at] = value.toByte()
             }
         })
-    },
-    "destination" to {
+    }
+
+    @Test fun destination(): Unit = lab.run {
         val places = write()
         fun refusal(destination: Path) = (runCatching { run(places, destination = destination) }.exceptionOrNull() as? BaseRefused)?.issue
         val occupied = Files.createDirectory(places.build.resolveSibling("records"))
@@ -456,21 +476,5 @@ private val cases: Map<String, BaseLab.() -> Unit> = linkedMapOf(
         check(refusal(Path.of("records")) == DESTINATION && refusal(places.build.resolveSibling("none/records")) == DESTINATION && refusal(places.at("records")) == DESTINATION)
         check(Files.notExists(places.at("records")))
         refused += 4
-    },
-)
-
-/** Arguments: module directory, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3)
-    val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching cases of the base records" }
-    val lab = BaseLab(Path.of(args[0]).toRealPath(), Path.of(args[1]).toRealPath())
-    // One failed case must not hide what the others found.
-    val failed = names.filter { name ->
-        val result = runCatching { cases.getValue(name)(lab) }
-        println("BASE RECORDS ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.exceptionOrNull()?.let { e -> "$e at ${e.stackTrace.filter { "BaseRecordsTest" in it.className }.take(4).map { it.lineNumber }}" }.orEmpty()}")
-        result.isFailure
     }
-    check(failed.isEmpty()) { "BASE RECORDS failed=$failed" }
-    println("BASE RECORDS cases=${names.size} refused=${lab.refused} SYNTHETIC build, no file of a real one, NOT_GRANTED")
 }

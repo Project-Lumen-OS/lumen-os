@@ -3,10 +3,12 @@ package org.lumen.imageplan.rootarchive
 
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.Security
 import org.apache.commons.compress.archivers.tar.TarArchiveInputStream
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppProjection
 import org.lumen.imageplan.Bench
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageMetadataWriter
 import org.lumen.imageplan.ImageMetadataWriter.Declaration
 import org.lumen.imageplan.ImageMetadataWriter.Declarations
@@ -15,8 +17,6 @@ import org.lumen.imageplan.ImageMetadataWriter.VerifiedInventory
 import org.lumen.imageplan.ImageMetadataWriter.VerifiedNode
 import org.lumen.imageplan.PrepackTreeAudit.Entry
 import org.lumen.imageplan.PrepackTreeAudit.Payload
-import org.lumen.imageplan.StandIns
-import org.lumen.imageplan.teachingModule
 import org.lumen.imageplan.createPrivateDirectory
 import org.lumen.imageplan.packchain.PackChainSample
 import org.lumen.imageplan.packchain.PackChainTables
@@ -233,20 +233,23 @@ private class RootLab(module: Path, private val scratch: Path) {
     }
 }
 
-private val cases = linkedMapOf<String, RootLab.() -> String>(
+class RootArchiveTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { scratch.toRealPath().let { RootLab(Here.teachingModule(it), it) } }
+
     // The positive control: the real route, its documents, its archive.
-    "packroute" to {
+    @Test fun packroute(): Unit = lab.run {
         for ((model, places) in models) {
             val archive = Opened(deliver(model).root)
             archive.requirePlaces(places.atRoot)
             check(archive.names.none { it.startsWith("system") })
             record(model, "PACKROUTE", archive)
         }
-        "models=${models.size} g0082=${g0082.atRoot.size} g0171=${g0171.atRoot.size}"
-    },
+    }
+
     // The same base with its system directory inside the partition, through the same route. The reviewed root is all
     // that says so, and the paths are again the ones written out above.
-    "directory" to {
+    @Test fun directory(): Unit = lab.run {
         for ((model, places) in models) {
             val archive = Opened(deliver(model, TreeBindRoot.BELOW).root)
             archive.requirePlaces(places.inDirectory)
@@ -254,10 +257,10 @@ private val cases = linkedMapOf<String, RootLab.() -> String>(
             check(Files.mismatch(archive.tar, Opened(repack(deliver(model), place = ::inDirectory)).tar) == -1L)
             record(model, "PACKROUTE_BELOW", archive)
         }
-        "models=${models.size} g0082=${g0082.inDirectory.size} g0171=${g0171.inDirectory.size}"
-    },
+    }
+
     // The part below the route packs either layout as it is given.
-    "directory-lower" to {
+    @Test fun directoryLower(): Unit = lab.run {
         for ((model, places) in models) {
             val from = deliver(model)
             val above = Opened(from.root)
@@ -270,10 +273,10 @@ private val cases = linkedMapOf<String, RootLab.() -> String>(
             for (entry in above.entries) check(byPath.getValue(inDirectory(entry.path)) == entry.copy(path = inDirectory(entry.path)))
             record(model, "LOWER_PART_ONLY", below)
         }
-        "models=${models.size} g0082=${g0082.inDirectory.size} g0171=${g0171.inDirectory.size}"
-    },
+    }
+
     // One level too many or too few, for the whole tree and for a single app.
-    "level" to {
+    @Test fun level(): Unit = lab.run {
         for ((model, places) in models) {
             val from = deliver(model)
             val root = setOf("./")
@@ -290,9 +293,9 @@ private val cases = linkedMapOf<String, RootLab.() -> String>(
                 check(extra == names("app/ app/LumenTvInput/ app/LumenTvInput/LumenTvInput.apk"))
             }
         }
-        "refused=${models.size * 4}"
-    },
-    "partition-name" to {
+    }
+
+    @Test fun partitionName(): Unit = lab.run {
         for ((model, places) in models) {
             val from = deliver(model)
             val archive = Opened(from.root)
@@ -309,21 +312,5 @@ private val cases = linkedMapOf<String, RootLab.() -> String>(
                 check(Files.mismatch(renamed.tar, Opened(repack(from, place = place)).tar) == -1L)
             }
         }
-        "models=${models.size}"
-    },
-)
-
-/** Arguments: teaching tables, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3)
-    val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching rootarchive cases" }
-    check(Security.insertProviderAt(StandIns, 1) == 1)
-    val scratch = Path.of(args[1]).toRealPath()
-    val lab = RootLab(teachingModule(Path.of(args[0]), scratch), scratch)
-    for (name in names) {
-        println("ROOTARCHIVE PASS $name ${cases.getValue(name)(lab)}")
     }
-    Files.write(scratch.resolve("paths.tsv"), listOf("model\tsource\tarchive_name\tfs_config_name\tlabel") + lab.rows)
-    println("ROOTARCHIVE cases=${names.size} neutral producers and base, no APK or image, NOT_GRANTED")
 }

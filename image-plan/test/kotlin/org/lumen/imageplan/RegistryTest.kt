@@ -3,6 +3,8 @@ package org.lumen.imageplan
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.junit.jupiter.api.DynamicTest.dynamicTest
+import org.junit.jupiter.api.TestFactory
 import org.lumen.models.Beta
 import org.lumen.models.Boundary
 import org.lumen.models.Decision
@@ -13,24 +15,10 @@ internal fun rejects(reason: String, action: () -> Unit) {
     check(failure is IllegalArgumentException && failure.message == reason) { "expected rejection: $reason" }
 }
 
-/** The registry and all or some of its cases by name. An unknown, an empty or a repeated name is refused before any of them runs. */
-fun main(args: Array<String>) {
-    require(args.size == 2)
-    val cases = registryCases(Path.of(args[0]))
-    val names = if (args[1] == "all") cases.keys.toList() else args[1].split(',')
-    require(names.isNotEmpty() && names.distinct().size == names.size && names.all(cases::containsKey)) { "BLOCKED: no matching plan cases" }
-    for (name in names) {
-        cases.getValue(name)()
-        println("PLAN CASE $name OK")
-    }
-    println("PLAN CASES ${names.size}/${cases.size}")
+/** What holds for the registry and the plan of every model. */
+class RegistryTest {
+    @TestFactory fun theModels() = registryCases(Here.module.resolve("registry.toml")).map { (name, asks) -> dynamicTest(name, asks) }
 }
-
-/**
- * The teaching tables beside the registry [input]. They have a model for each decision of the owner, so a word that no real model has today is still asked, and
- * the next model that gets it finds its rules.
- */
-internal fun teachingTables(input: Path): Path = input.resolveSibling("src/test/fixtures/registry/registry.toml")
 
 /** What holds for the matrix whichever models it has. Nothing here counts them. planRegistry holds what the tables give to the reviewed digests, row by row. */
 private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> Unit> {
@@ -43,7 +31,7 @@ private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> 
             check("1.1.52.6" in stocks("kd11cn"))
             check(registry.profiles.getValue("g0058").hardware.line == null)
         },
-        "live" to {
+        "live-only" to {
             // A model that is only for Lumen Live and has no way of updates has neither the installer nor the updater.
             check(registry.profiles.getValue("g0153").run { "LumenDsuInstall" !in apps.build && "LumenUpdater" !in apps.build && routes.flow == "live" && routes.engine == "none" })
         },
@@ -73,10 +61,9 @@ private fun matrixCases(planner: Planner, teaching: Planner): Map<String, () -> 
     )
 }
 
-// The program above is planCases. The gate for the same cases is the JUnit lane planTest.
 fun registryCases(input: Path): Map<String, () -> Unit> {
     val planner = Planner.load(input)
-    val teaching = Planner.unreviewed(teachingTables(input))
+    val teaching = Here.teaching
     val matrix = matrixCases(planner, teaching)
     return matrix + linkedMapOf(
         "beta" to {
@@ -84,7 +71,7 @@ fun registryCases(input: Path): Map<String, () -> Unit> {
             versionCodeTable(input.resolveSibling("contracts/version_codes.tsv"))
         },
         "registry-form" to {
-            val words = Files.readString(teachingTables(input))
+            val words = Files.readString(Here.teachingTables)
             registryFactChecks(Files.readString(input), words)
             candidateChecks(Files.readString(input), words)
             for ((name, case) in matrixCases(sisters(input), teaching)) runCatching(case).onFailure { throw IllegalStateException("$name wants to know every model by its name", it) }

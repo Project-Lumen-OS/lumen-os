@@ -11,7 +11,7 @@ import java.util.concurrent.TimeUnit
  */
 internal object RulesBehind {
     /** The programs that judge and make a release, and what builds them. */
-    private val programs = listOf(".github/workflows/stage.yml", "image-plan/ci/src", ":(glob)image-plan/ci/*.sh", ":(glob)image-plan/ci/*.kts", ":(exclude)image-plan/ci/src/org/lumen/ci/imagerun/cases", "image-plan/src/main", "image-plan/src/packaging", "release/src/main", "release/build.gradle.kts", "tools/models/src/main",
+    private val programs = listOf(".github/workflows/stage.yml", "image-plan/ci/src", ":(glob)image-plan/ci/*.sh", ":(glob)image-plan/ci/*.kts", "image-plan/src/main", "image-plan/src/packaging", "release/src/main", "release/build.gradle.kts", "tools/models/src/main",
         "tools/sign/src/main", "build-logic", "gradle", "settings.gradle.kts", "build.gradle.kts")
     private const val MAIN = "refs/remotes/origin/main"
 

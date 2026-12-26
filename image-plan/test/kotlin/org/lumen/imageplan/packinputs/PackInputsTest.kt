@@ -6,9 +6,10 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.StandardCopyOption.REPLACE_EXISTING
 import java.nio.file.attribute.PosixFilePermissions
-import java.security.Security
 import java.util.HexFormat
 import java.util.UUID
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppBundle
 import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
@@ -17,6 +18,7 @@ import org.lumen.imageplan.Bench
 import org.lumen.imageplan.FileCapabilities
 import org.lumen.imageplan.FileCapability
 import org.lumen.imageplan.FileCapabilityRow
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter
 import org.lumen.imageplan.PACKAGES
@@ -38,11 +40,9 @@ import org.lumen.imageplan.StandIns
 import org.lumen.imageplan.allowing
 import org.lumen.imageplan.applabelbind.AppLabelVerdict
 import org.lumen.imageplan.baseproof.BaseProofReason
-import org.lumen.imageplan.createPrivateDirectory
 import org.lumen.imageplan.digest
 import org.lumen.imageplan.ext4reader.Ext4Census
 import org.lumen.imageplan.ext4reader.Ext4Node
-import org.lumen.imageplan.imageanswers.AnswerRow
 import org.lumen.imageplan.inputreceipt.InputReceiptIssue
 import org.lumen.imageplan.inputreceipt.InputReceiptPart
 import org.lumen.imageplan.inputreceipt.InputReceiptProblem.*
@@ -67,7 +67,6 @@ import org.lumen.imageplan.systemlayer.LayerIssue
 import org.lumen.imageplan.systemlayer.LayerRefused
 import org.lumen.imageplan.systemlayer.LayerTools
 import org.lumen.imageplan.systemlayer.LayerValues
-import org.lumen.imageplan.teachingModule
 import org.lumen.imageplan.treebind.TreeBindDeclared
 import org.lumen.imageplan.treebind.TreeBindDigest
 import org.lumen.imageplan.treebind.TreeBindKey
@@ -410,9 +409,12 @@ private fun laid(from: PackAdmitted, root: Path, capable: Set<String> = emptySet
 private fun receipt(vararg issues: Pair<InputReceiptPart, org.lumen.imageplan.inputreceipt.InputReceiptProblem>): (ReceiptBindRefused) -> Boolean =
     { e -> e.refusal.issues == issues.map { InputReceiptIssue(it.first, it.second) }.toSet() && e.refusal.proof == null }
 
-private val cases = linkedMapOf<String, InputsLab.() -> String>(
+class PackInputsTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { scratch.toRealPath().let { InputsLab(Here.teachingModule(it), it, Here.erofs) } }
+
     // From the order to the compared archive. Every node of the tree is looked at from outside.
-    "sound" to {
+    @Test fun sound(): Unit = lab.run {
         val archives = mutableListOf<String>()
         for (model in listOf(TITAN, "g0082", TITAN)) {
             val desk = desk(model)
@@ -452,10 +454,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
             archives += report.subject.imageSha256
         }
         check(archives.toSet().size == 2 && archives.first() == archives.last()) { "$archives" }
-        "exact=${archives.size}"
-    },
+    }
+
     // What the Gradle script writes for every process of an image, and what is asked of it before anything is read.
-    "order" to {
+    @Test fun order(): Unit = lab.run {
         val sound = desk { it["system/etc/neutral.conf"] = file("kept\n") to "kept\n" }
         fun text(change: (List<String>) -> List<String> = { it }) = fresh().resolve("order.tsv").also { file -> sound.order.write(file); Files.write(file, change(Files.readAllLines(file))) }
         val read = PackOrder.read(sound.module, text())
@@ -475,10 +477,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         for (file in listOf(linked, linked.resolveSibling("none"))) check((runCatching { PackOrder.read(sound.module, file) }.exceptionOrNull() as? PackInputsRefused)?.issue == NOT_A_FILE)
         // An input that nobody has fetched is named with the way to get it.
         for (name in listOf("base-$BASE", "base-$BASE-files")) refuse<PackInputsRefused>(change = { it.inputs -= name }) { it.issue == MISSING && name in it.where && "fetchInputs" in it.where }
-        "refused"
-    },
+    }
+
     // Everything that the version of a release asks more. None of it stops a checking build.
-    "release" to {
+    @Test fun release(): Unit = lab.run {
         val decided = released()
         stage(decided)
         val rows = said(decided)
@@ -520,10 +522,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         // matrixStage works out the same tree, or refuses it with the same words. It brings a registry that it has read before.
         check(matrixAnswer(released()) == listOf(TITAN) to emptyList<String>())
         matrixAnswer(released("1.0.10-beta5 10-NEUTRAL")).let { (made, problems) -> check(made.isEmpty() && problems.single().startsWith("RELEASE\t$TITAN\t") && "has no entry for this version" in problems.single()) { "$made $problems" } }
-        "10-NEUTRAL"
-    },
+    }
+
     // The finished packages in one directory. Each of them has to be the one of its line in apps.tsv. No digest of a package is kept anywhere else, so another one is another image and not a refusal, and the answer names it.
-    "packages" to {
+    @Test fun packages(): Unit = lab.run {
         val packages = apks(TITAN)
         fun moved(change: (Path) -> Unit) = desk().also { it.apps = copyOfBundle().also(change) }
         for (apk in packages) refuse<PackInputsRefused>(moved { Files.delete(it.resolve("${apk.recipe}.apk")) }) { it.issue == MISSING && it.where == "the package ${apk.recipe}.apk of ${apk.app}, which apps.tsv has" }
@@ -549,9 +551,9 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         check(rows.single { it.take(2) == listOf("package", "LumenHome") }[3] == sum && listOf("review", "other", "1", "delta", "checking") in rows) { "$rows" }
         val change = Files.readAllLines(other.destination.resolve("differences.tsv")).drop(1).single().split('\t')
         check(change[0] == place && change[1] == "-" && change[2] == "f 0644 0 0 $SYSTEM ${Files.size(other.apps.resolve(name))} $sum") { "$change" }
-        "packages=${packages.size} others=${others.size}"
-    },
-    "files" to {
+    }
+
+    @Test fun files(): Unit = lab.run {
         for (name in documents) {
             unread(MISSING, "$name of the base neutral") { Files.delete(it.document(name)) }
             unread(NOT_A_FILE, name) { Files.move(it.document(name), it.root.resolve("elsewhere")); Files.createSymbolicLink(it.document(name), it.root.resolve("elsewhere")) }
@@ -565,9 +567,9 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
             check(e is PackInputsRefused && e.issue == DIRECTORY) { "$path: $e" }
             refused++
         }
-        "documents=${documents.size}"
-    },
-    "form" to {
+    }
+
+    @Test fun form(): Unit = lab.run {
         for (name in documents) {
             fun bytes(it: Desk, change: (ByteArray) -> ByteArray) { Files.write(it.document(name), change(Files.readAllBytes(it.document(name)))) }
             unread(TEXT, name) { bytes(it) { all -> all.dropLast(1).toByteArray() } }
@@ -604,9 +606,9 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
             unread(CELLS, "$name line 2", many(name, header, "a\t", "a\n"))
             unread(UNKNOWN_COLUMN, name, many(name, "", "a\t", "a\n"))
         }
-        "refused"
-    },
-    "values" to {
+    }
+
+    @Test fun values(): Unit = lab.run {
         val conf = "system/$CONF"
         fun bad(name: String, key: String?, column: String, vararg values: String) {
             for (value in values) {
@@ -658,10 +660,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         for (name in listOf("inventory", "sources")) unread(ROWS, "origin.tsv") { it.edit("origin.tsv") { all -> all.removeAll { row -> row.startsWith("$name\t") } } }
         unread(ROWS, "origin.tsv") { it.edit("origin.tsv") { all -> all.removeAll { row -> row.startsWith("build-list\t") } } }
         PackBase.load(sound.records, ground(sound)).let { check(it.evidence.map { row -> row.name } == listOf("build-list", "inventory", "neutral-log", "sources")) }
-        "refused"
-    },
+    }
+
     // The origin has to be about these very documents, and an inventory that was only read from its image is none.
-    "documents" to {
+    @Test fun documents(): Unit = lab.run {
         refuse<ReceiptBindRefused>(change = { it.cell("origin.tsv", "BUILD_STAGE", "name", "READ_FROM_IMAGE") }, ok = receipt(InputReceiptPart.INVENTORY to NOT_INDEPENDENT))
         // Another source set or inventory than the one that the origin was written for. The refusal has the digest that it would have to name.
         for (change in listOf<(Desk) -> Unit>({ it.cell("sources.tsv", "neutral/base", "revision", digest("foreign").take(40)) }, { it.edit("sources.tsv") { all -> all.removeLast() } }))
@@ -673,10 +675,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
             check((runCatching { PackSources(desk.module, desk.order, model, LayerDesk.Tools) }.exceptionOrNull() as? PackInputsRefused)?.run { issue == PackInputsIssue.MODEL && word in where } == true) { word }
             refused++
         }
-        "refused"
-    },
+    }
+
     // What a person has looked at. A checking build says path by path what is otherwise and goes on.
-    "reviews" to {
+    @Test fun reviews(): Unit = lab.run {
         fun differs(desk: Desk): Pair<List<String>, List<List<String>>> { stage(desk); return said(desk).single { it[0] == "review" } to Files.readAllLines(desk.destination.resolve("differences.tsv")).drop(1).map { it.split('\t') } }
         for (column in listOf("inventory", "delta", "policy", "capabilities", "other_changes")) differs(desk().also { it.review(column, digest("changed")) }).let { (row, paths) -> check(row == listOf("review", "other", "0", column, "checking") && paths.isEmpty()) { "$column $row $paths" } }
         differs(desk().also { it.edit(PackReviews.TABLE) { all -> all.removeLast() } }).let { (row, paths) -> check(row == listOf("review", "none", "0", "none", "none") && paths.isEmpty()) { "$row $paths" } }
@@ -708,9 +710,9 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         val draft = sources(tried).complete().first.draft
         check(differs(tried).first == listOf("review", "same", "0", "none", "tried") && !draft.tried && PackReviews.text(tried.module, mapOf(TITAN to draft)) == Files.readString(tried.document(PackReviews.TABLE)))
         check(PackReviews.text(tried.module, mapOf(TITAN to draft.copy(delta = digest("another")))).lines()[1].split('\t')[1] == "checking")
-        "refused"
-    },
-    "image" to {
+    }
+
+    @Test fun image(): Unit = lab.run {
         fun proof(reason: BaseProofReason): (ReceiptBindRefused) -> Boolean =
             { it.refusal.issues == setOf(InputReceiptIssue(InputReceiptPart.IMAGE, BASE_PROOF)) && it.refusal.proof?.reason == reason }
         refuse<ReceiptBindRefused>(change = { Files.writeString(it.image, Files.readString(it.image).replace("NEUTRAL", "neutral")) }, ok = proof(BaseProofReason.FULL_SHA256_MISMATCH))
@@ -719,10 +721,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
             Files.move(it.image, it.root.resolve("elsewhere"))
             Files.createSymbolicLink(it.image, it.root.resolve("elsewhere"))
         }, ok = proof(BaseProofReason.NOT_REGULAR_FILE))
-        "refused"
-    },
+    }
+
     // Records that agree with each other, but not with what the image says about itself.
-    "census" to {
+    @Test fun census(): Unit = lab.run {
         val other = desk { it["system/etc/other"] = file("other\n") to "other\n" }
         fun census(it: Desk): Path = it.baseTree.resolve("census.tsv")
         refuse(CENSUS_IMAGE, null) { Files.copy(census(other), census(it), java.nio.file.StandardCopyOption.REPLACE_EXISTING) }
@@ -749,10 +751,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
             rows.add(index, rows[index].replace("neutral.conf", "more"))
             Files.write(census(it), rows.dropLast(1) + "end\t${rows.size - 5}")
         }
-        "refused"
-    },
+    }
+
     // The list of the build against the inventory. All of it comes before the base tree is looked at, so there is none here.
-    "build-list" to {
+    @Test fun buildList(): Unit = lab.run {
         val conf = "system/$CONF"
         val tool = "system/$TOOL"
         val bound = "system/bin/neutral-link"
@@ -806,10 +808,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         }
         // The later words of the build stage do not help an inventory that says of itself where it was read.
         refuse<ReceiptBindRefused>(change = { it.cell("origin.tsv", "BUILD_STAGE", "name", "READ_FROM_IMAGE"); Files.delete(it.buildList) }, ok = receipt(InputReceiptPart.INVENTORY to NOT_INDEPENDENT))
-        "files and links"
-    },
+    }
+
     // The published image of a base has zeros in the place of a file that may not be published. The records and the list of the build know its content, and no image may have it.
-    "blanked" to {
+    @Test fun blanked(): Unit = lab.run {
         val old = "system/app/Old/Old.apk" // the recipe takes it away
         val desk = desk(blanked = setOf(old))
         val whole = desk()
@@ -833,10 +835,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         refuse(LIST_FILE_DIFFERENT, old, desk(blanked = setOf(old))) { it.list { all -> all.replace(listRow("/$old", digest("NOT AN APK\n"), 11), listRow("/$old", digest("\u0000".repeat(11)), 11)) } }
         refuse(CENSUS_NODE, old, desk(blanked = setOf(old))) { it.edit("blanked.tsv") { all -> all[1] = "system/etc/old.conf\tneutral" } }
         refuse(TREE_CONTENT, old, desk(blanked = setOf(old))) { Files.writeString(it.tree.resolve(old), "NOT AN APK\n") }
-        "zeros=11"
-    },
+    }
+
     // The text of the list alone. Every change is a valid list for somebody else, or none at all.
-    "build-list-form" to {
+    @Test fun buildListForm(): Unit = lab.run {
         val file = fresh().resolve("list")
         val sum = digest("neutral")
         fun read(text: String) = Files.writeString(file, text).let { PackBuildList.read(it, digest(text)) }
@@ -884,9 +886,9 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         check(read(many(PackBuildList.MAX_ROWS)).rows.size == PackBuildList.MAX_ROWS)
         bad(LIMIT, " has more than ${PackBuildList.MAX_ROWS} rows", many(PackBuildList.MAX_ROWS + 1))
         bad(LIMIT, " has more than ${PackBuildList.MAX_BYTES} bytes", text + "\n".repeat(PackBuildList.MAX_BYTES + 1 - text.length))
-        "refused"
-    },
-    "tree" to {
+    }
+
+    @Test fun tree(): Unit = lab.run {
         val conf = "system/$CONF"
         refuse(TREE_MISSING, conf) { Files.delete(it.tree.resolve(conf)) }
         refuse(TREE_MISSING, "system/etc/empty") { Files.delete(it.tree.resolve("system/etc/empty")) }
@@ -904,10 +906,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
             Files.createSymbolicLink(it.tree.resolve("system/bin/neutral-link"), Path.of("../bin/neutral-tool"))
         }
         refuse(TREE_MISSING, null) { Files.move(it.tree, it.root.resolve("elsewhere")); Files.createSymbolicLink(it.tree, it.root.resolve("elsewhere")) }
-        "refused"
-    },
+    }
+
     // A new directory has the mode, owner and label of every package directory, and it has to be like those that the base already has beside it.
-    "beside" to {
+    @Test fun beside(): Unit = lab.run {
         val layout = layout(TITAN)
         val beside = listOf("system/app/Neutral", "system/app/Old")
         val first = layout.entries.map { it.path }.filter { it.startsWith("app/") }.minOf { "system/" + it.substringBeforeLast('/') }
@@ -932,10 +934,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         // A file or a link beside it is no directory to be compared with.
         val alone = desk(recipe = { files["remove.txt"] = LayerDesk.removal("etc/old.conf") }, after = { all -> all.keys.removeAll { it.startsWith("app/Old") } }) { base -> base.keys.removeAll { it.startsWith("system/app/") }; base["system/app/neutral"] = file("n\n", "0600") to "n\n"; base["system/app/link"] = link("..") to null }
         check(counted(alone) == listOf(same - apps, mixed, none + apps))
-        "apps=$apps"
-    },
+    }
+
     // The base already has the directory and the file of one app, as with the keyboard of the system. The file is replaced.
-    "replaced" to {
+    @Test fun replaced(): Unit = lab.run {
         fun MutableMap<String, Pair<Node, String?>>.keyboard(last: Pair<Node, String?>) {
             for (path in listOf("product/app", KEYBOARD)) put("system/$path", folder(label = SYSTEM) to null)
             put("system/$KEYBOARD/LeanbackIME.apk", last)
@@ -958,15 +960,15 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         val moded = same("0600")
         stage(moded).let { PackHandoff.check(it.layout, it.checked.tree, it.evidence, archive(moded.destination)).requireExact() }
         refuse(NOT_A_DIRECTORY, "system/app", desk { base -> base.keys.removeAll { it.startsWith("system/app") }; base["system/app"] = link("etc") to null }) {}
-        "one app"
-    },
+    }
+
     // An image of the system partition has its system directory below the root, and the apps lie in there.
-    "system-root" to {
+    @Test fun systemRoot(): Unit = lab.run {
         refuse(SYSTEM_ROOT, null) { it.named("inventory.tsv") { all -> all.removeAll { row -> row.startsWith("system") } } }
-        "never concluded"
-    },
+    }
+
     // A model whose apps have no declared owner and label is not completed from the records.
-    "undeclared" to {
+    @Test fun undeclared(): Unit = lab.run {
         for (model in listOf("hb000", "ext4000")) {
             val desk = desk(model)
             val sources = sources(desk)
@@ -978,10 +980,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
             // The ext4 model is staged in paxExt4Test.
             if (model != "ext4000") check(stage(desk).checked.labels.verdict == AppLabelVerdict.MATCHES_DECLARATION)
         }
-        "refused"
-    },
+    }
+
     // The mask is read, the row is reviewed, and the digest of the review says that it was exactly these rows. None of them stands in for another.
-    "capability" to {
+    @Test fun capability(): Unit = lab.run {
         val tool = "system/$TOOL"
         val conf = "system/$CONF"
         val both = mapOf(tool to NET, conf to IDS)
@@ -1020,10 +1022,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
             check(HexFormat.of().parseHex(other).size == 20)
             refuse(CENSUS_NODE, tool, desk(capability = mapOf(tool to other))) {}
         }
-        "rows=2"
-    },
+    }
+
     // A build ends at the first refusal. Whoever looks at many models hears every one that does not rest on another, and what nobody asked because of it.
-    "all-at-once" to {
+    @Test fun allAtOnce(): Unit = lab.run {
         val wrong = desk().also { Files.delete(it.baseTree.resolve("census.tsv")); Files.writeString(it.buildList, "[]"); }
         val (failures, skipped) = mutableListOf<Exception>() to mutableListOf<String>()
         val asked = sources(wrong).ask(first = true, refused = failures::add, skipped = skipped::add) { }
@@ -1031,10 +1033,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         failures.clear()
         val layer = desk().also { it.tree.resolve("system/build.prop").let { file -> Files.writeString(file, "S=1\n") }; it.edit(PackReviews.TABLE) { all -> all.removeLast() } }
         check(sources(layer).ask(first = true, refused = failures::add, skipped = skipped::add) { } == null && failures.single() is LayerRefused && skipped == listOf("its review and the attributes of its new directories")) { "$failures $skipped" }
-        "refusals=3"
-    },
+    }
+
     // The later processes of the chain. Each one reads the records again and audits the delivery as it is then.
-    "again" to {
+    @Test fun again(): Unit = lab.run {
         val desk = desk(capability = mapOf("system/$TOOL" to NET))
         stage(desk)
         val archives = archive(desk.destination)
@@ -1090,11 +1092,11 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
             { it: Desk -> it.apps = copyOfBundle().also { all -> Files.delete(all.resolve("SYSTEM.apk")) }; Unit } to { it is PackInputsRefused && it.issue == MISSING })
         for ((change, ok) in refusals) refused(ok) { verify(desk(capability = mapOf("system/$TOOL" to NET)).also(change)) }
         refused({ it.message!!.startsWith("BLOCKED: one of the actions") }) { audit("verify", desk, report) }
-        "plan and archive"
-    },
+    }
+
     // The two joints around the archive. The documents belong to one audit of one model and to the evidence about the same tree, and the
     // digest of an archive is the one that its writer reported, never one that was made of the bytes that lie there.
-    "handover" to {
+    @Test fun handover(): Unit = lab.run {
         val desk = desk()
         val admitted = stage(desk)
         val (checked, evidence) = admitted.checked.tree to admitted.evidence
@@ -1124,10 +1126,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         Files.delete(archives.resolve("receipt.tsv"))
         verify().let { check(it == "archive without a receipt") { "$it" } }
         refused += 2
-        "documents and archive"
-    },
+    }
+
     // An LZ4 image of the delivery, laid out here node by node. No packer is involved, so no file of it is compressed.
-    "image-again" to {
+    @Test fun imageAgain(): Unit = lab.run {
         val desk = desk(capability = mapOf("system/$TOOL" to NET))
         val admitted = stage(desk)
         val tree = desk.destination.resolve("tree")
@@ -1181,10 +1183,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         facts("tiny").requireProfile()
         check(facts("tiny").let { listOf(it.files, it.compressed, it.capabilities) } == listOf(3, 2, 1))
         refused({ it is PackInputsRefused && it.issue == IMAGE_TIMES && it.where == "2 nodes have a time of their own" }) { facts("tiny-own-time").requireProfile() }
-        "nodes=$count"
-    },
+    }
+
     // The rows of stage.tsv about the layer.
-    "layer" to {
+    @Test fun layer(): Unit = lab.run {
         val desk = desk()
         stage(desk)
         val rows = said(desk).filter { it[0].startsWith("layer") }.map { it.joinToString("\t") }
@@ -1196,10 +1198,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         check(sources(desk { it["system/etc/more"] = LayerDesk.file("n\n") }).layer.inputs.sha256 != sum) // the plan names the base
         val other = desk.also { Files.writeString(it.module.parent.resolve("old/scale.rc"), "SCALED\n") }
         check(sources(other).layer.inputs.sha256 != sum)
-        "changed=${desk.layered.size}"
-    },
+    }
+
     // A layer that does not fit the base, the apps or what somebody reviewed. The copy has not begun when the first of them speak.
-    "layer-refused" to {
+    @Test fun layerRefused(): Unit = lab.run {
         fun layer(issue: LayerIssue, path: String?, desk: Desk, change: (Desk) -> Unit = {}) = refuse<LayerRefused>(desk, change) { it.issue == issue && it.relativePath == path }
         layer(LayerIssue.ALREADY_THERE, "system/lib/absent.so", desk { it["system/lib/absent.so"] = LayerDesk.file("there\n") })
         layer(LayerIssue.NOT_A_FILE, "system/etc/scale.rc", desk { it["system/etc/scale.rc"] = LayerDesk.folder() })
@@ -1222,10 +1224,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         early(LayerIssue.VALUE) { table(it, "left.tsv", "\topen\t", "\tdone\t") }
         early(LayerIssue.CONTRACT) { table(it, "questions.tsv", "times\n", "times\nroles\tneutral\t*\t1\n") }
         refuse(DESTINATION, null) { it.destination = it.records.resolve("delivery") }
-        "refused"
-    },
+    }
+
     // The later processes work the layer out again. A delivery cannot vouch for itself, and neither can the inputs of the stage.
-    "layer-again" to {
+    @Test fun layerAgain(): Unit = lab.run {
         val desk = desk()
         stage(desk)
         val archives = archive(desk.destination)
@@ -1257,10 +1259,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         refused({ it is PrepackTreeAudit.Mismatch }) { changed(desk.module.parent.resolve("old/scale.rc"), "SCALED\n") { verify() } }
         refused({ it is PrepackTreeAudit.Mismatch }) { verify(desk(order = { buildId = "202612220001" })) }
         refused({ it is LayerRefused && it.issue == LayerIssue.INPUT_UNKNOWN }) { verify(desk().also { Files.delete(it.module.parent.resolve("old/scale.rc")) }) }
-        "verify"
-    },
+    }
+
     // The same for an image: the process that compares its nodes works the layer out from the base tree and the files of the checkout.
-    "layer-image" to {
+    @Test fun layerImage(): Unit = lab.run {
         val desk = desk()
         val admitted = stage(desk)
         val tree = desk.destination.resolve("tree")
@@ -1286,11 +1288,11 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         refused({ "PACKREAD DIFFERENT " in it.message.orEmpty() || it is PrepackTreeAudit.Mismatch }) { image(it = desk(order = { buildId = "202612220001" })) }
         refused({ it is LayerRefused && it.issue == LayerIssue.BASE_FILE }) { image(it = desk().also { Files.writeString(it.tree.resolve("system/build.prop"), "S=1\n") }) }
         refused({ "PACKREAD DIFFERENT " in it.message.orEmpty() || it is PrepackTreeAudit.Mismatch }) { image(it = desk().also { Files.writeString(it.module.parent.resolve("old/scale.rc"), "SCALED\n") }) }
-        "nodes=${entries.size}"
-    },
+    }
+
     // A model whose application plan names neither owner nor label of a package, on a base whose file contexts are asked too.
     // The declaration of AppLabels stands for both, and every later process takes it from there again.
-    "layer-install" to {
+    @Test fun layerInstall(): Unit = lab.run {
         val model = "hb000"
         val name = "etc/selinux/neutral_contexts"
         val own = desk(model).run { base + layered.mapNotNull { (path, entry) -> entry?.let { path to it } } } + mapOf(name to LayerDesk.file(""), name.substringBeforeLast('/') to LayerDesk.folder()).mapKeys { "system/${it.key}" }
@@ -1307,9 +1309,9 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         check(admitted.checked.labels.run { verdict == AppLabelVerdict.MATCHES_DECLARATION && rows.size == admitted.layout.entries.size && rows.all { it.actual == ImageAttributes("0644", 0, 0, SYSTEM) } })
         audit("verify", sound, sound.destination, archive(sound.destination), sound.out.resolve("report.tsv"))
         check(Files.readString(sound.out.resolve("report.tsv")).startsWith("PACKREAD EXACT model=$model "))
-        "labels"
-    },
-    "destination" to {
+    }
+
+    @Test fun destination(): Unit = lab.run {
         refuse(DESTINATION, null) { Files.writeString(Files.createDirectory(it.destination).resolve("kept"), "kept\n") }
         refuse(DESTINATION, null) { Files.createDirectory(it.destination) }
         // The first answer of all, not the one after everything was copied.
@@ -1331,10 +1333,10 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         val desk = desk()
         stage(desk)
         refuse(DESTINATION, null, desk) {}
-        "refused"
-    },
+    }
+
     // The row that a person puts into reviews.tsv is the one that the lab has worked out for itself, whatever the table has so far.
-    "draft" to {
+    @Test fun draft(): Unit = lab.run {
         val desks = listOf(desk(), desk(capability = mapOf("system/$TOOL" to NET)), desk("g0082"), desk(blanked = setOf("system/app/Old/Old.apk")))
         for (desk in desks) {
             val sound = desk.reviewed
@@ -1355,25 +1357,5 @@ private val cases = linkedMapOf<String, InputsLab.() -> String>(
         val pins = apks(TITAN).associateBy { it.app }
         for (entry in layout(TITAN).entries) check(rows.getValue("system/${entry.path}")[1].endsWith(" ${pins.getValue(entry.app).pin}"))
         check(rows.values.any { it[0] == "-" } && rows.values.any { it[1] == "-" } && rows.values.any { "-" !in it })
-        "desks=${desks.size}"
-    },
-)
-
-/** Arguments: teaching tables, the golden images, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 4)
-    val names = if (args[3] == "all") cases.keys.toList() else args[3].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching packinputs cases" }
-    check(Security.insertProviderAt(StandIns, 1) == 1)
-    val scratch = Path.of(args[2]).toRealPath()
-    val module = teachingModule(Path.of(args[0]), scratch)
-    val lab = InputsLab(module, scratch, Path.of(args[1]))
-    // One failed case must not hide what the others found.
-    val failed = names.filter { name ->
-        val result = runCatching { cases.getValue(name)(lab) }
-        println("PACK INPUTS ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "PackInputsTest" in it.className }.take(3).map { it.lineNumber }}" }}")
-        result.isFailure
     }
-    check(failed.isEmpty()) { "PACK INPUTS failed=$failed" }
-    println("PACK INPUTS cases=${names.size} refused=${lab.refused} neutral records, no APK, base or image, NOT_GRANTED")
 }

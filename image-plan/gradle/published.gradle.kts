@@ -1,17 +1,11 @@
-import org.lumen.gradle.suite.SuiteKind.ADAPTER
-import org.lumen.gradle.suite.SuiteRun
-import org.lumen.gradle.suite.suites
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
-// What a finished image has lost against the last published image of its model. packagingClasses, packagingLibraries and packagingChecks come from packaging-adapter.gradle.kts.
+// What a finished image has lost against the last published image of its model. packagingClasses and packagingLibraries come from packaging-adapter.gradle.kts.
 // The lists name the files of a base, so they lie outside of the repository. PublishedList.kt describes their form.
 val publishedRuntime = files(extra["packagingClasses"], extra["packagingLibraries"])
-val publishedChecks = files(extra["packagingChecks"], publishedRuntime, layout.buildDirectory.file("classes/check.jar"))
 val publishedRoot = layout.buildDirectory.dir("published")
 val publishedSuffix = ".tsv"
-val publishedDirectory = extra["teachingDirectory"] as File
-val publishedTables = extra["teachingTables"] as FileTree
 
 fun publishedModel(): String = publishedProperty("publishedModel").also { require(it.matches(Regex("[a-z0-9]+"))) { "BLOCKED: publishedModel is no id of a model" } }
 fun publishedProperty(name: String): String = requireNotNull(providers.gradleProperty(name).orNull?.takeIf { it.isNotBlank() }) { "BLOCKED: $name required" }
@@ -61,17 +55,3 @@ tasks.register<JavaExec>("publishedReport") {
     }
 }
 
-suites.add("publishedTest", ADAPTER, "org.lumen.imageplan.published.PublishedTestKt")
-tasks.register<SuiteRun>("publishedTest") {
-    group = "verification"
-    description = "Lose files, entries, properties, versions and repairs in neutral lists, packages and a neutral delivery, and require that the report names each of them (-PpublishedCase=id,id). No published image, no APK."
-    dependsOn("compilePackagingChecks")
-    val selection = providers.gradleProperty("publishedCase").orElse("all")
-    val images = file("src/packagingTest/fixtures/erofs-lz4")
-    inputs.files(publishedTables, "published/changes.tsv").withPathSensitivity(PathSensitivity.RELATIVE)
-    inputs.dir(images).withPathSensitivity(PathSensitivity.RELATIVE)
-    classpath = publishedChecks
-    mainClass.set("org.lumen.imageplan.published.PublishedTestKt")
-    maxHeapSize = "256m"
-    takes(listOf(publishedDirectory, file("published/changes.tsv"), images, scratch.get().asFile, selection.get()))
-}

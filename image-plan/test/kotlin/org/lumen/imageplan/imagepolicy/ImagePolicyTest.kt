@@ -3,6 +3,9 @@ package org.lumen.imageplan.imagepolicy
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
@@ -148,26 +151,27 @@ private class Family(private val lab: PolicyLab, val plan: LayerPlan) {
     companion object { const val VERSION = "1.0.12-beta3" }
 }
 
-private val cases = linkedMapOf<String, PolicyLab.() -> String>(
+class ImagePolicyTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { PolicyLab(Here.checkout, scratch.toRealPath()) }
+
     // As init reads a file. The lines of the policy say where something stands, so they count from 1.
-    "property-file" to {
+    @Test fun propertyFile(): Unit = lab.run {
         val file = PropertyFile.read("# a=0\n a = 1 \r\n\n\tb=\nc\na=2=3\nimport /x/y.prop a.*\nimporter=1\n#\n d.e= f g ".encodeToByteArray())
         check(file.lines.map { listOf(it.number, it.key, it.value, it.import) } == listOf(listOf(2, "a", "1", null), listOf(4, "b", "", null), listOf(5, "c", null, null), listOf(6, "a", "2=3", null), listOf(7, "", null, "/x/y.prop"), listOf(8, "importer", "1", null), listOf(10, "d.e", "f g", null))) { file.lines.map { "${it.number} ${it.key} ${it.value} ${it.import}" } }
         check(file.values == mapOf("a" to "2=3", "b" to "", "importer" to "1", "d.e" to "f g"))
         for ((text, values) in listOf("a=1\nb=2\u0000\nc=3\n" to mapOf("a" to "1"), "a=1\u0000" to emptyMap(), "" to emptyMap())) check(PropertyFile.read(text.encodeToByteArray()).values == values) { text }
         for ((path, one) in listOf("build.prop" to true, "x/default.prop" to true, "etc/prop.default" to true, "x/build.props" to false, "x/prop" to false)) check(PropertyFile.isOne(path) == one) { path }
-        "read"
-    },
+    }
+
     // Every case for every kind of image. Exactly the rules that it names say something, and what is accepted keeps adb closed on a device that says the worst.
-    "cases" to {
-        var asked = 0
+    @Test fun cases(): Unit = lab.run {
         val named = steps.map { it.case }.distinct()
         for (scope in scopes) for (case in named) {
             val own = steps.filter { it.case == case && it.holds(scope) }
             check(own.map { it.want to it.says }.filter { it.first.isNotEmpty() || it.second != null }.distinct().size <= 1) { "$case has two answers" }
             val want = own.lastOrNull { it.want.isNotEmpty() } ?: own.lastOrNull() ?: continue
             for (tree in trees(case, scope)) {
-                asked++
                 val problems = policy.ask(tree, scope).problems
                 check(problems.map { it.rule }.toSet() == want.want) { "$case of $scope: ${problems.ifEmpty { "nothing is wrong" }}, and not ${want.want}" }
                 if (want.says != null) check(problems.single().what.startsWith("${want.says}: ")) { "$case: ${problems.single().what}" }
@@ -176,10 +180,10 @@ private val cases = linkedMapOf<String, PolicyLab.() -> String>(
             }
         }
         check(reasons.keys == steps.flatMap { it.want }.toSet()) { "no case for ${reasons.keys - steps.flatMap { it.want }.toSet()}" }
-        "cases=${named.size} kinds=${scopes.size} asked=$asked"
-    },
+    }
+
     // The policy makes the files of the GSI right, repairs each wrong line about a state, and leaves a file alone in which nothing is wrong.
-    "write" to {
+    @Test fun write(): Unit = lab.run {
         var repaired = 0
         for (scope in scopes) {
             val open = trees("sound", scope).single()
@@ -199,10 +203,11 @@ private val cases = linkedMapOf<String, PolicyLab.() -> String>(
                 repaired++
             }
         }
-        "repaired=$repaired"
-    },
+        check(repaired > 0)
+    }
+
     // Every model with the rows of its own recipe. No row of exceptions.tsv may be there for nothing, and the policy knows every list of files that an image takes from its device.
-    "families" to {
+    @Test fun families(): Unit = lab.run {
         val used = mutableSetOf<Int>()
         for (id in tables.models.keys) {
             val family = Family(this, tables.resolve(id))
@@ -216,11 +221,11 @@ private val cases = linkedMapOf<String, PolicyLab.() -> String>(
             for (row in family.rows) if (row.path.endsWith("blobs_allow.txt")) check(policy.knows(row.input.file)) { "device_files.tsv has no ${row.input.file}, which the image of $id has" }
         }
         policy.idle(scopes, used).let { check(it.isEmpty()) { "$it" } }
-        "models=${tables.models.size}"
-    },
+    }
+
     // Nobody but the policy says what adb may do. Without it the rows of a recipe leave a product file that says nothing about it, and with it a base with a wrong line that no recipe knows is
     // closed too.
-    "only-writer" to {
+    @Test fun onlyWriter(): Unit = lab.run {
         for (id in tables.models.keys) PropertyFile.read(Family(this, tables.resolve(id)).work(policy = ImagePolicy.NONE).texts.getValue(PRODUCT)).values.keys.filter { it == KEY || it == USB || "adb" in it }.let { check(it.isEmpty()) { "$id: a row of the recipe speaks about $it" } }
         val families = tables.models.values.distinctBy { it.recipe }.map { Family(this, tables.resolve(it.id)) }
         for (family in families) family.work(more = mapOf("etc/prop.default" to "a=b\n$KEY=0\n$USB=adb\n")).let { tree ->
@@ -228,10 +233,10 @@ private val cases = linkedMapOf<String, PolicyLab.() -> String>(
             requireClosed(tree, family.plan.model.id)
             check("$KEY=0" !in tree.texts.getValue("system/etc/prop.default").decodeToString())
         }
-        "models=${tables.models.size} recipes=${families.size}"
-    },
+    }
+
     // What the policy may not repair stops the layer, and everything is said at once.
-    "refused" to {
+    @Test fun refused(): Unit = lab.run {
         val family = Family(this, tables.resolve("g0130"))
         val more = mapOf("etc/init/test.rc" to "on boot\n    setprop $PORT 5555\n", "etc/security/adb_keys" to "test\n", "etc/test.prop" to "$PORT=5555\n")
         val refused = runCatching { family.work(more = more) }.exceptionOrNull()
@@ -241,10 +246,10 @@ private val cases = linkedMapOf<String, PolicyLab.() -> String>(
             .map { (rule, what) -> "POLICY $rule g0130 ${Family.VERSION} $what: ${reasons.getValue(rule)}" }) { "$said" }
         // Without the policy of the checkout, as in the neutral tests, nobody asks.
         family.work(more = more, policy = ImagePolicy.NONE)
-        "problems=${said.size}"
-    },
+    }
+
     // The faults of the tables. A row that says nothing is as wrong as one that says too much.
-    "tables" to {
+    @Test fun tables(): Unit = lab.run {
         fun refuse(word: String, change: (String, String) -> String) = runCatching { policy(change) }.exceptionOrNull().let { check(it is PolicyRefused && word in it.message!!) { "expected $word, got $it" } }
         fun edit(table: String, from: String, to: String): (String, String) -> String = { name, text -> if (name != table) text else text.also { check(from in it) { from } }.replaceFirst(from, to) }
         val (rules, exceptions) = ImagePolicy.RULES to ImagePolicy.EXCEPTIONS
@@ -277,21 +282,5 @@ private val cases = linkedMapOf<String, PolicyLab.() -> String>(
         scopes.first { it.recipe == "rs30" }.let { scope -> runCatching { twice.ask(trees("sound", scope).single(), scope) }.exceptionOrNull().let { check(it is PolicyRefused && "$exceptions line 4: line 3 says something else" in it.message!!) { "$it" } } }
         check(policy(edit(exceptions, "recipe:rs30", "recipe:rs31")).idle(scopes, (3..7).toSet()) == listOf("$exceptions line 3: no model has recipe:rs31"))
         check(policy.idle(scopes, setOf(3, 5, 6, 7)) == listOf("$exceptions line 4: no image needs it"))
-        "refused"
-    },
-)
-
-/** Arguments: the module directory, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3)
-    val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching cases of the policy" }
-    val lab = PolicyLab(Path.of(args[0]).toRealPath().parent, Path.of(args[1]).toRealPath())
-    val failed = names.filter { name ->
-        val result = runCatching { cases.getValue(name)(lab) }
-        println("IMAGE POLICY ${if (result.isSuccess) "PASS" else "FAIL"} $name ${result.getOrElse { e -> "$e at ${e.stackTrace.filter { "ImagePolicyTest" in it.className }.take(3).map { it.lineNumber }}" }}")
-        result.isFailure
     }
-    check(failed.isEmpty()) { "IMAGE POLICY failed=$failed" }
-    println("IMAGE POLICY cases=${names.size} kinds=${lab.scopes.size}, no file of a base, NOT_GRANTED")
 }

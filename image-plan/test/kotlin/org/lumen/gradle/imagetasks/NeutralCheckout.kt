@@ -12,6 +12,7 @@ import org.lumen.imageplan.AppBundle
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.AppRow
 import org.lumen.imageplan.AppRows
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.digest
@@ -41,7 +42,7 @@ internal class NeutralCheckout(private val source: Path, val root: Path, classes
     private val table: AppRows
 
     init {
-        val fixtures = source.resolve("image-plan/src/imageTasksTest/base")
+        val fixtures = Here.base
         GZIPInputStream(Files.newInputStream(fixtures.resolve("base.img.gz"))).use { Files.copy(it, image) }
         val sums = Files.readAllLines(fixtures.resolve("MANIFEST.txt")).mapNotNull { Regex("([0-9a-f]{64}) {2}(base[.]\\w+)").matchEntire(it)?.destructured }.associate { (sum, name) -> name to sum }
         check(sums == mapOf("base.img" to digest(image), "base.tsv" to digest(fixtures.resolve("base.tsv")))) { "the base differs from its manifest" }

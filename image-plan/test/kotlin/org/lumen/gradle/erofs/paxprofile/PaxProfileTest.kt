@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.erofs.paxprofile
 
+import java.nio.file.Files
+import org.junit.jupiter.api.Test
 import org.lumen.gradle.erofs.ErofsProfile
 import org.lumen.gradle.erofs.PackagingTarget
 import org.lumen.gradle.erofs.PreparedErofsIdentity
@@ -9,6 +11,9 @@ import org.lumen.gradle.erofs.identityread.ErofsIdentityIssue
 import org.lumen.gradle.erofs.identityread.ErofsIdentitySeen
 import org.lumen.gradle.erofs.identityread.readbackIssues
 import org.lumen.gradle.erofs.identityread.requireReadback
+import org.lumen.gradle.erofs.localimage.imageAnswersCase
+import org.lumen.gradle.erofs.localimage.imageFactsCase
+import org.lumen.gradle.erofs.localimage.imageSelectionCase
 import org.lumen.gradle.erofs.paxhandover.PaxHandover
 import org.lumen.gradle.erofs.paxprofile.PaxErofsAttribute.GID
 import org.lumen.gradle.erofs.paxprofile.PaxErofsAttribute.LABEL
@@ -18,10 +23,6 @@ import org.lumen.gradle.erofs.paxprofile.PaxErofsAttribute.UID
 import org.lumen.gradle.erofs.paxprofile.PaxErofsFate.KEPT
 import org.lumen.gradle.erofs.paxprofile.PaxErofsFate.LOST
 import org.lumen.gradle.erofs.paxprofile.PaxErofsFate.UNPROVEN
-import org.lumen.gradle.erofs.localimage.imageAnswersCase
-import org.lumen.gradle.erofs.localimage.imageFactsCase
-import org.lumen.gradle.erofs.localimage.imageSelectionCase
-import java.nio.file.Files
 
 // Values only: no archive, image, reader or packer. The documents and the readback are written out separately, so
 // that neither is derived from the other. Spaces in the documents stand for tabs.
@@ -136,8 +137,8 @@ private fun refused(text: String, block: () -> Unit) {
     check(error is IllegalArgumentException && text in error.message.orEmpty()) { "expected '$text', got $error" }
 }
 
-private val cases: Map<String, () -> Unit> = linkedMapOf(
-    "kept" to {
+class PaxProfileTest {
+    @Test fun kept() {
         val conclusion = conclude()
         conclusion.expect(KEPT)
         // Every attribute speaks for itself and for this archive.
@@ -161,11 +162,13 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         check(runCatching { conclusion.requireSameImage(OTHER) }.exceptionOrNull() is IllegalStateException)
         // The reader is free to choose its order.
         conclude(CONTROL.copy(nodes = READ.reversed())).expect(KEPT)
-    },
+    }
+
     // Nothing is assumed to be kept. The refusal lists all five attributes, not an empty set of losses.
-    "no-control" to { conclude(null).expect(UNPROVEN, objections = listOf("no control")) },
+    @Test fun noControl() { conclude(null).expect(UNPROVEN, objections = listOf("no control")) }
+
     // Two equal digests are the same control after two runs and after one, so one run must not get as far as a control.
-    "runs" to {
+    @Test fun runs() {
         val twice = PaxErofsControl(ARCHIVE, PROFILE, listOf(IMAGE, IMAGE), IMAGE, HEADER, READ)
         check(CONTROL == twice && control(SECOND, FIRST) == twice) { "$CONTROL" }
         conclude(CONTROL).expect(KEPT)
@@ -200,9 +203,10 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         // The limit: a copy with an invented PID and time is accepted, because nothing in it is wrong.
         val invented = SECOND.copy(mkfs = PaxErofsProcess(103, 3000, 4000), fsck = PaxErofsProcess(104, 4000, 4500))
         conclude(control(FIRST, invented)).expect(KEPT)
-    },
+    }
+
     // An empty or incomplete list of findings is not a conclusion, and no finding outweighs an objection.
-    "incomplete" to {
+    @Test fun incomplete() {
         fun of(findings: List<PaxErofsFinding>, vararg objections: String) =
             PaxErofsConclusion("g0082", LAYOUT, ARCHIVE, 6, IMAGE, objections.toList(), findings)
         val kept = conclude().findings
@@ -210,8 +214,9 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         for (faulty in listOf(of(emptyList()), of(kept.drop(1)), of(kept + kept.first()), of(kept, "no control"))) {
             check(runCatching { faulty.requireKept() }.exceptionOrNull() is IllegalStateException) { faulty.render() }
         }
-    },
-    "lost" to {
+    }
+
+    @Test fun lost() {
         conclude(readback(CONF) { it.copy(uid = 0) }).expect(KEPT, UID to LOST)
         conclude(readback(CONF) { it.copy(gid = 0) }).expect(KEPT, GID to LOST)
         conclude(readback(CONF) { it.copy(mode = "0644") }).expect(KEPT, MODE to LOST)
@@ -224,8 +229,9 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         // What a packer does that ignores the archive: root, staged modes and no label.
         conclude(CONTROL.copy(nodes = READ.map { it.copy(uid = 0, gid = 0, mode = stagedMode(it), xattrs = emptyMap()) }))
             .expect(LOST, LINK_TARGET to KEPT)
-    },
-    "unread" to {
+    }
+
+    @Test fun unread() {
         conclude(readback("etc") { it.copy(uid = null) }).expect(KEPT, UID to UNPROVEN)
         conclude(readback("etc") { it.copy(gid = null) }).expect(KEPT, GID to UNPROVEN)
         conclude(readback("etc") { it.copy(mode = null) }).expect(KEPT, MODE to UNPROVEN)
@@ -233,9 +239,10 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         // Without a listing it is also unknown whether there is anything but a label.
         conclude(readback("etc") { it.copy(xattrs = null) })
             .expect(UNPROVEN, objections = listOf("extended attributes not listed or more than a label"))
-    },
+    }
+
     // A profile that does not take an attribute from the archive loses it, whatever its control claims to have read.
-    "losing-profile" to {
+    @Test fun losingProfile() {
         for (attribute in PaxErofsAttribute.entries) for (source in listOf(PaxErofsSource.FORCED, PaxErofsSource.DROPPED)) {
             val losing = PROFILE.copy(sources = PROFILE.sources + (attribute to source))
             conclude(CONTROL.copy(profile = losing), profile = losing)
@@ -243,8 +250,9 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         }
         refused("explicit source") { PROFILE.copy(sources = PROFILE.sources - LABEL) }
         refused("explicit source") { PROFILE.copy(sources = emptyMap()) }
-    },
-    "declaration" to {
+    }
+
+    @Test fun declaration() {
         val foreign = listOf("declared time, UUID or tools are not those of the profile")
         // Only the exact text is the version: no later patch level, longer spelling or other release.
         for (version in listOf("1.9.1", "1.9.0", "1.10")) {
@@ -259,8 +267,9 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         // A real target is refused even with the time, UUID and tools of a local build.
         conclude(identity = identity(version = "v6.15.58")).expect(UNPROVEN, objections = listOf("target is not local and unsigned"))
         conclude(identity = identity(revision = "beta16")).expect(UNPROVEN, objections = listOf("target is not local and unsigned"))
-    },
-    "control" to {
+    }
+
+    @Test fun control() {
         fun rejected(control: PaxErofsControl, vararg objections: String) = conclude(control).expect(UNPROVEN, objections = objections.toList())
         rejected(CONTROL.copy(archiveSha256 = OTHER), "control of another archive")
         val repeated = "control without two equal builds"
@@ -275,8 +284,9 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         }
         // Independent findings do not hide each other.
         rejected(CONTROL.copy(archiveSha256 = OTHER, readSha256 = OTHER), "control of another archive", "reader consumed another image")
-    },
-    "nodes" to {
+    }
+
+    @Test fun nodes() {
         fun rejected(nodes: List<PaxErofsNode>, vararg more: String) = conclude(CONTROL.copy(nodes = nodes))
             .expect(UNPROVEN, objections = listOf("reader found other nodes or types") + more)
         rejected(emptyList())
@@ -287,16 +297,18 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         rejected(READ.map { if (it.path == CONF) it.copy(path = "etc/other") else it })
         for (type in listOf('F', 'D')) rejected(readback(LINK) { it.copy(type = type) }.nodes, "target of a node that is not a link")
         for (type in listOf('X', null)) rejected(readback(CONF) { it.copy(type = type) }.nodes)
-    },
-    "extra" to {
+    }
+
+    @Test fun extra() {
         for (name in listOf("security.capability", "user.neutral", "system.posix_acl_access")) {
             conclude(readback(CONF) { it.copy(xattrs = it.xattrs.orEmpty() + (name to "00")) })
                 .expect(UNPROVEN, objections = listOf("extended attributes not listed or more than a label"))
         }
         conclude(readback(CONF) { it.copy(target = "tool") }).expect(UNPROVEN, objections = listOf("target of a node that is not a link"))
-    },
+    }
+
     // The profile of a local image has one command and one target. Time and UUID are those of the build.
-    "lz4hc" to {
+    @Test fun lz4hc() {
         val value = PaxErofsProfile.PAX_LZ4HC_NOINLINE_V1
         val all = PaxErofsAttribute.entries.associateWith { PaxErofsSource.ARCHIVE }
         check(value == PaxErofsProfile("lz4hc", 4096, 4, 0, "", "1.9", MAKER, "1.9", CHECKER, all)) { "$value" }
@@ -328,12 +340,16 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         rejected("control with other parameters", control = control.copy(profile = PROFILE))
         rejected("control with other parameters", control = control.copy(profile = declared.copy(workers = 20)))
         rejected("image header is not the declared one", control = control.copy(header = HEADER))
-    },
-    "image-facts" to { imageFactsCase() },
-    "image-selection" to { imageSelectionCase() },
-    "image-answers" to { imageAnswersCase(Files.createTempDirectory(scratch, "image")) },
+    }
+
+    @Test fun imageFacts() { imageFactsCase() }
+
+    @Test fun imageSelection() { imageSelectionCase() }
+
+    @Test fun imageAnswers() { imageAnswersCase(Files.createTempDirectory(scratch, "image")) }
+
     // Proven only by the exact bytes in the control: equal builds, a separate reader and nothing else on any other node.
-    "capability" to {
+    @Test fun capability() {
         fun of(nodes: List<PaxErofsNode>, control: PaxErofsControl = CONTROL, inventory: String = CAPABLE) = conclude(control.copy(nodes = nodes), input(inventory))
         fun expect(conclusion: PaxErofsConclusion, fate: PaxErofsFate, different: Int, unread: Int, rest: PaxErofsFate = KEPT, objections: List<String> = emptyList()) {
             check(conclusion.capability == PaxErofsCapability(fate, 1, different, unread) && conclusion.objections == objections &&
@@ -368,16 +384,18 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
             check(faulty != CAPABLE)
             refused("Capability outside the proven case") { conclude(input = input(faulty)) }
         }
-    },
-    "input" to {
+    }
+
+    @Test fun theInput() {
         refused("Node type") { conclude(input = input(INVENTORY.replace("conf regular", "conf fifo"))) }
         refused("Capability") { conclude(input = input(INVENTORY.replace("conf regular 0x0", "conf regular 0x400"))) }
         refused("Documents") { conclude(input = input(entries = 7)) }
         refused("Documents") { conclude(input = input(declarations = DECLARATIONS.replace("entry etc/conf", "entry etc/other"))) }
         refused("Documents") { conclude(input = input(inventory = "", declarations = "")) }
-    },
+    }
+
     // Equal values prove nothing if a packer that ignores the archive would have written them too.
-    "telling" to {
+    @Test fun telling() {
         fun silent(attribute: PaxErofsAttribute, declarations: String, nodes: List<PaxErofsNode>, inventory: String = INVENTORY) {
             val conclusion = conclude(CONTROL.copy(nodes = nodes), input(inventory, declarations, nodes.size))
             conclusion.expect(KEPT, attribute to UNPROVEN)
@@ -390,37 +408,43 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         // Without a link nothing is known about link targets.
         fun unlinked(text: String) = text.lines().filter { LINK !in it }.joinToString("\n")
         silent(LINK_TARGET, unlinked(DECLARATIONS), READ.filter { it.path != LINK }, unlinked(INVENTORY))
-    },
+    }
+
     // The header of an image alone: which build it says that it comes from.
-    "match" to {
+    @Test fun match() {
         seen(UUID, EPOCH)
         seen(ELSEWHERE, EPOCH, declared = identity(uuid = ELSEWHERE))
-    },
-    "uuid" to {
+    }
+
+    @Test fun uuid() {
         // Another image, one digit, nothing written by the packer, and a reader that failed without saying so.
         for (uuid in listOf(ELSEWHERE, UUID.dropLast(1) + "2", "00000000-0000-0000-0000-000000000000", "")) seen(uuid, EPOCH, uuidIssue(uuid))
         // The same 128 bits in another spelling are refused, not normalized.
         for (uuid in listOf(ELSEWHERE.uppercase(), ELSEWHERE.replace("-", ""), " $ELSEWHERE")) {
             seen(uuid, EPOCH, uuidIssue(uuid, ELSEWHERE), declared = identity(uuid = ELSEWHERE))
         }
-    },
-    "epoch" to {
+    }
+
+    @Test fun epoch() {
         for (epoch in listOf(EPOCH - 1, EPOCH + 1, 0L, EPOCH * 1000)) seen(UUID, epoch, epochIssue(epoch))
-    },
-    "not-read" to {
+    }
+
+    @Test fun notRead() {
         seen(null, EPOCH, uuidIssue(null))
         seen(UUID, null, epochIssue(null))
         seen(null, null, uuidIssue(null), epochIssue(null))
-    },
-    "limits" to {
+    }
+
+    @Test fun limits() {
         val last = 4_294_967_295L
         for (epoch in listOf(1L, 1L shl 31, last)) seen(UUID, epoch, declared = identity(epoch = epoch))
         // One step outside, and the values that a reader truncating to 32 bits would confuse with the limits.
         for (epoch in listOf(0L, 1L + (1L shl 32))) seen(UUID, epoch, epochIssue(epoch, 1), declared = identity(epoch = 1))
         for (epoch in listOf(last + 1, last.toInt().toLong(), Long.MIN_VALUE, Long.MAX_VALUE)) seen(UUID, epoch, epochIssue(epoch, last), declared = identity(epoch = last))
         for (epoch in listOf(0L, last + 1)) check(runCatching { identity(epoch = epoch) }.exceptionOrNull() is IllegalArgumentException) { "declared $epoch" }
-    },
-    "message" to {
+    }
+
+    @Test fun message() {
         fun message(uuid: String?, epoch: Long?) = runCatching { identity().requireReadback(ErofsIdentitySeen(uuid, epoch)) }.exceptionOrNull()?.message
         val prefix = "EROFS readback does not match the declaration of g0082: "
         val both = message(ELSEWHERE, EPOCH + 1)
@@ -428,16 +452,5 @@ private val cases: Map<String, () -> Unit> = linkedMapOf(
         val unread = message(null, null)
         check(unread == "${prefix}UUID expected $UUID, not read; EPOCH_SECONDS expected 946684800, not read") { "$unread" }
         println("  $both")
-    },
-)
-
-/** Arguments: "all" or case names. */
-fun main(args: Array<String>) {
-    val names = if (args.toList() == listOf("all")) cases.keys else args.toSet()
-    require(names.isNotEmpty() && names.all(cases::containsKey)) { "unknown selection" }
-    for (name in names) {
-        println("RUN $name")
-        cases.getValue(name)()
     }
-    println("PAXPROFILE ${names.size}/${cases.size} values only, no image")
 }

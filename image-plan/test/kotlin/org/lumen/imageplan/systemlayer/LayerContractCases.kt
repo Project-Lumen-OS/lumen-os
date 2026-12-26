@@ -1,9 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.systemlayer
 
-import java.nio.file.Files
 import java.nio.file.Path
-import org.lumen.imageplan.digest
 import org.lumen.imageplan.imageanswers.AnswerRow
 import org.lumen.imageplan.publishedFlags
 import org.lumen.models.VersionCode
@@ -11,7 +9,7 @@ import org.lumen.models.VersionCode
 // Whether the words, the texts and the functions of a layer agree. What the real tables make of them is asked by matrixCheck. Here the code is asked alone, and then with a neutral recipe.
 
 /** Every editor that takes words gets them from a neutral row, and every term has a value and a name of its own. */
-internal fun layerContract(scratch: Path): String {
+internal fun layerContract(scratch: Path) {
     for (editor in LayerEditors.every) editor.hands?.let { hands -> check((hands.terms + hands.all(null)).all { it.spelled(hands.text) != null }) { "${editor.word} hands on a word that its text cannot name" } }
     for (editor in LayerEditors.every.filter { it.hands != null && it.word !in LayerEditors.props }) (calls[editor.word] ?: error("${editor.word} takes words and has no neutral call here")).let { call -> runCatching { call.of(editor, scratch) }.onFailure { error("${editor.word}: $it") } }
     // A fact belongs to its model. Everything else has a value as soon as there are records, and only the UUID of an image names the base.
@@ -19,7 +17,6 @@ internal fun layerContract(scratch: Path): String {
     for (term in LayerTerm.entries.filter { it.origin != LayerOrigin.FACT } - LayerTerm.BASE_SHA256) check(words.value(term) != null) { "nobody says what $term is" }
     for (text in LayerText.entries) LayerTerm.entries.filter { it.origin == LayerOrigin.FACT || it.origin == LayerOrigin.MODEL }.mapNotNull { it.spelled(text) }.let { all -> check(all.distinct().size == all.size) { "$text: two words with one name" } }
     check(AnswerRow.layer.takeLast(LayerState.entries.size).map { it.word } == LayerState.entries.map { "layer-${it.word}-rows" })
-    return "editors=${LayerEditors.every.size} words=${LayerTerm.entries.size}"
 }
 
 private val records = LayerValues("neutral", "1.2.3", "202612170949", "a.b")
@@ -50,7 +47,7 @@ private val calls: Map<String, NeutralCall> = LayerPlaces.PRODUCT_PROPS.let { pr
  * The error that stopped ten images in their stage: a text wants something that nobody hands on. It is planted in the code, in a row and in a text, and each time
  * it is known before a tree is read.
  */
-internal fun layerContractFaults(desk: (LayerDesk.() -> Unit) -> LayerDesk): String {
+internal fun layerContractFaults(desk: (LayerDesk.() -> Unit) -> LayerDesk) {
     val label = "u:object_r:system_file:s0"
     /** A neutral recipe with one more question, whose first input has these [lines]. */
     fun asking(vararg lines: String, value: String = "name=n") = desk {
@@ -133,12 +130,9 @@ internal fun layerContractFaults(desk: (LayerDesk.() -> Unit) -> LayerDesk): Str
     check(places(LayerText.EDITS, "[system]", "+$key=@V@", "[product]", "-$key", "+${key}_code=1") == mapOf(system to "*") && places(LayerText.EDITS, "[product]", "$key=1") == mapOf(product to "*"))
     check(places(LayerText.BLOCK, "pub;line;$key=x", "*;line;ro.x=1", "*;about;$key=1") == mapOf(LayerUses.OWN to "pub") && places(LayerText.BLOCK, "pub;line;$key=x", "!pub;line;$key=y") == mapOf(LayerUses.OWN to "*"))
     // A row that no function could answer is refused with its line as soon as the file is there, whether the model asks it or not.
-    var refused = 0
     for ((row, what) in listOf("*\tprop-is\tbuild.prop" to "another number of arguments for prop-is", "!xgimi\tgrants\tx" to "another number of arguments for grants", "xgimi" to "not a condition and an operation", "a,\tabsent\tx" to "not a condition and an operation")) asking(row).let { sick ->
         val problem = "old/verify.tsv: verify.tsv line 2: $what"
         check(problem in ask(sick).first) { "$problem: ${ask(sick).first}" }
         runCatching { LayerContract.require(plan(sick)) }.exceptionOrNull().let { check(it is LayerRefused && it.issue == LayerIssue.CONTRACT) { "$problem: $it" } }
-        refused++
     }
-    return "refused=$refused"
 }

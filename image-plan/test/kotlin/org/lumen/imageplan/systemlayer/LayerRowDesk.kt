@@ -1,7 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.systemlayer
 
-import java.nio.file.Files
 import java.nio.file.Path
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Node
@@ -82,14 +81,4 @@ internal open class LayerRowDesk(scratch: Path) : LayerPackages(scratch) {
         val plain = ImageAttributes("0644", 0, 0, "u:object_r:any:s0")
         val found = Regex("([0-9]+) problems, first (.*)", RegexOption.DOT_MATCHES_ALL)
     }
-}
-
-/** Runs the cases of [selection], each on a desk of its own, and gives their names for the reviewed list. */
-internal fun <D : LayerRowDesk> layerRows(suite: String, cases: Map<String, D.() -> Unit>, scratch: Path, selection: String, desk: (Path) -> D): List<String> {
-    val names = if (selection == "all") cases.keys.toList() else selection.split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: unknown case of $suite" }
-    val own = Files.createTempDirectory(scratch.toRealPath(), "layer-")
-    for (name in names) desk(Files.createDirectory(own.resolve(name))).let { cases.getValue(name)(it); println("$suite CASE $name OK refused=${it.refused}") }
-    println("$suite CASES ${names.size}/${cases.size}")
-    return names
 }

@@ -3,11 +3,12 @@ package org.lumen.imageplan.packchain
 
 import java.nio.file.Files
 import java.nio.file.Path
-import java.security.Security
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppProjection
 import org.lumen.imageplan.Bench
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageVariant
-import org.lumen.imageplan.StandIns
 import org.lumen.imageplan.createPrivateDirectory
 import org.lumen.imageplan.dirbind49.DirBindIssue
 import org.lumen.imageplan.dirbind49.DirBindRejected
@@ -22,13 +23,11 @@ import org.lumen.imageplan.projectionbind.ProjectionBindIssue
 import org.lumen.imageplan.projectionbind.ProjectionBindRejected
 import org.lumen.imageplan.receiptbind.ReceiptBindRefused
 import org.lumen.imageplan.taken
-import org.lumen.imageplan.teachingModule
 import org.lumen.imageplan.treebind.TreeBindIssue
 import org.lumen.imageplan.treebind.TreeBindRejected
 import org.lumen.imageplan.treebind.TreeBindRoot
 import org.lumen.imageplan.treebind.TreeBindRootIssue
 import org.lumen.imageplan.treebind.TreeBindRootRejected
-import org.lumen.models.Boundary
 
 // The complete route from published producers to a compared archive, in one JVM. One model of each recipe: most declare every
 // attribute of their apps, the others stop before the documents. The trees of all models are worked out by matrixStage from the real
@@ -69,14 +68,16 @@ private class RouteLab(module: Path, private val scratch: Path) {
     }
 }
 
-private val cases = linkedMapOf<String, RouteLab.() -> String>(
+class PackRouteTest {
+    @TempDir lateinit var scratch: Path
+    private val lab by lazy { scratch.toRealPath().let { RouteLab(Here.teachingModule(it), it) } }
+
     // Producers, stage, documents, archive, its independent reading and the comparison of every node.
     // The recipe says what is asked of a model, so the first model of each one stands for the others.
-    "every-recipe" to {
+    @Test fun everyRecipe(): Unit = lab.run {
         val rows = planner.registry.planned().distinctBy { it.recipe }
         check(rows.map { it.capabilities.abi }.toSet().size == 2 && rows.map { it.capabilities.fs }.toSet() == setOf("erofs", "ext4")) { "$rows" }
         var placed = 0
-        var nodes = 0
         val undeclared = mutableListOf<String>()
         // An archive does not name its model: models with the same apps in the same places share one, and no others do.
         val archives = mutableMapOf<String, Map<String, String>>()
@@ -98,16 +99,15 @@ private val cases = linkedMapOf<String, RouteLab.() -> String>(
             check(report.nodes == sample.nodes && archives.getOrPut(report.subject.imageSha256) { apps } == apps)
             exact++
             placed += sample.layout.entries.size
-            nodes += report.nodes
         }
         val roots = TreeBindRoot.entries.size
         val (open, declared) = rows.partition { it.recipe in listOf("hb", "play6") }
         check(exact == roots * declared.size && undeclared.size == roots * open.size && undeclared.toSet().size == open.size)
         check(placed == roots * declared.sumOf { it.apps.placed(ImageVariant.PUBLIC).size } && archives.values.toSet().size == archives.size)
-        "exact=$exact placements=$placed nodes=$nodes archives=${archives.size} under two roots, undeclared=${undeclared.toSet()}"
-    },
+    }
+
     // The route must not fall back to contents that only promise the pin of a producer.
-    "producers" to {
+    @Test fun producers(): Unit = lab.run {
         val set = published()
         val sample = sample(set = set)
         val root = staged(sample)
@@ -125,18 +125,18 @@ private val cases = linkedMapOf<String, RouteLab.() -> String>(
         }
         val admitted = sample.admit(root, set)
         check(admitted.apps.receipt.recipes.keys == layout.required.toSet() && admitted.checked.tree === admitted.apps.receipt.apks.tree)
-        "apps=${apks.size}"
-    },
-    "comparison" to {
+    }
+
+    @Test fun comparison(): Unit = lab.run {
         val sample = sample()
         val root = staged(sample)
         check(sample.admit(root, set).apps.input.use == InputUse.PACKAGING)
         val e = refuse<ReceiptBindRefused> { sample.admit(root, set, use = InputUse.LOCAL_COMPARISON) }
         check(e.refusal.issues == setOf(InputReceiptIssue(InputReceiptPart.USE, InputReceiptProblem.OTHER_USE)))
-        "comparison is not packaging"
-    },
+    }
+
     // Where the system directory lies has to be recorded, even if the directory names suggest an answer.
-    "root" to {
+    @Test fun root(): Unit = lab.run {
         val sample = sample()
         val root = staged(sample)
         sample.admit(root, set)
@@ -147,10 +147,10 @@ private val cases = linkedMapOf<String, RouteLab.() -> String>(
             val e = refuse<TreeBindRejected> { moved.admit(staged(moved), set, system = stated) }
             check(e.issue == TreeBindIssue.CHANGE_MISSING && e.relativePath == stated.place(sample.layout).first().path)
         }
-        "never concluded"
-    },
+    }
+
     // Both kinds of directory, each without an answer, with another one and with one too many.
-    "directories" to {
+    @Test fun directories(): Unit = lab.run {
         val sample = sample()
         val root = staged(sample)
         val own = dirPolicyDirectories(sample.layout).map { it.path }.toSet()
@@ -176,30 +176,15 @@ private val cases = linkedMapOf<String, RouteLab.() -> String>(
         admit(sample.rules + again.copy(source = "neutral:2"))
         shared(SHARED_UNDECIDED, SHARED, sample.rules + again.copy(mode = "0700"))
         shared(RULE_UNUSED, "etc", sample.rules + again.copy(path = "etc"))
-        "own=${sample.rules.count { it.path in own }} shared=${sample.rules.count { it.path !in own }}"
-    },
+    }
+
     // The stage changed after it was prepared, in the file of a producer and beside it.
-    "stage" to {
+    @Test fun stage(): Unit = lab.run {
         val sample = sample()
         for (path in listOf(SPARE, sample.layout.entries.first().path)) {
             val root = staged(sample)
             Files.write(root.resolve("tree").resolve(path), Files.readAllBytes(root.resolve("tree").resolve(path)) + 0)
             refuse<IllegalStateException> { sample.admit(root, set) }
         }
-        "changes=2"
-    },
-)
-
-/** Arguments: teaching tables, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3)
-    val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching packroute cases" }
-    check(Security.insertProviderAt(StandIns, 1) == 1)
-    val scratch = Path.of(args[1]).toRealPath()
-    val lab = RouteLab(teachingModule(Path.of(args[0]), scratch), scratch)
-    for (name in names) {
-        println("PACKROUTE PASS $name ${cases.getValue(name)(lab)}")
     }
-    println("PACKROUTE cases=${names.size} refused=${lab.refused} neutral producers, no APK or image, NOT_GRANTED")
 }

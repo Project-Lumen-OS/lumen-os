@@ -4,9 +4,11 @@ package org.lumen.imageplan.bind
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.StandardOpenOption.CREATE_NEW
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.AppLabels
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.Content
+import org.lumen.imageplan.Here
 import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.ImageMetadataWriter
 import org.lumen.imageplan.ImageMetadataWriter.Kind
@@ -94,8 +96,7 @@ internal fun Nodes.census(binding: Binding, types: Set<String> = values.map { it
 internal val AppLayout.model get() = profile.id
 
 /** The registry with the tables beside it, taken in here and nowhere else, and a place for the files of the cases. */
-internal class BindLab(registry: Path, parent: Path) {
-    val planner = Planner.unreviewed(registry)
+internal class BindLab(val planner: Planner, parent: Path) {
     val labels = AppLabels.every
     val layouts = planner.registry.planned().map { AppLayout.resolve(planner, it.id) }
     /** The model of every case that needs no other one. */
@@ -103,7 +104,7 @@ internal class BindLab(registry: Path, parent: Path) {
     val held = planner.registry.profiles.values.first { it.boundary == Boundary.HOLD }.id
     private val scratch = Files.createTempDirectory(parent.toRealPath(), "bind")
     private var serial = 0
-    /** Counted for each case. */
+    /** Counted for each test. */
     var refused = 0
 
     fun layout(model: String) = layouts.single { it.model == model }
@@ -129,25 +130,12 @@ internal class BindLab(registry: Path, parent: Path) {
         refused++
         return e
     }
-
-    /** Runs [chosen], all of [cases] or some of them by name. The names of what has passed. */
-    fun run(cases: Map<String, () -> Unit>, chosen: String): List<String> {
-        val names = if (chosen == "all") cases.keys.toList() else chosen.split(",")
-        require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: unknown or repeated case in $chosen" }
-        for (name in names) {
-            refused = 0
-            cases.getValue(name)()
-            println("CASE $name OK refused=$refused")
-        }
-        println("CASES ${names.size}/${cases.size}")
-        scratch.toFile().deleteRecursively()
-        return names
-    }
 }
 
-/** The cases of a suite from its parts. Of two with one name the first would be lost without a word. */
-internal fun together(vararg parts: Map<String, () -> Unit>): Map<String, () -> Unit> = buildMap {
-    for (part in parts) for ((name, case) in part) check(put(name, case) == null) { "repeated case $name" }
+/** Each test has a lab, and a place, of its own. */
+internal abstract class OnBindLab {
+    @TempDir lateinit var place: Path
+    protected val lab by lazy { BindLab(Here.teaching, place) }
 }
 
 /** What an independent reviewer keeps about images: their revisions, their inventories and what they may be used for. */

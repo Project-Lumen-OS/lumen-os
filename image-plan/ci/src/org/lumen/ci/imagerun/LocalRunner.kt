@@ -8,27 +8,16 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.nio.file.SimpleFileVisitor
 import java.nio.file.StandardCopyOption
-import java.nio.file.StandardOpenOption.APPEND
-import java.nio.file.StandardOpenOption.CREATE
 import java.nio.file.attribute.BasicFileAttributes
 import java.time.Instant
 import java.util.concurrent.TimeUnit
 import kotlin.concurrent.thread
 import org.lumen.ci.form.FlatJson
-import org.lumen.ci.pool.Demand
-import org.lumen.ci.pool.Job
-import org.lumen.ci.pool.Mode
-import org.lumen.ci.pool.Origin
-import org.lumen.ci.pool.PoolInventory
-import org.lumen.ci.pool.PoolPlanner
-import org.lumen.ci.pool.Runner
-import org.lumen.ci.pool.Snapshot
 import org.lumen.ci.sourcesOf
 import org.lumen.imageplan.Planner
 import org.lumen.imageplan.approval.APPROVERS
 import org.lumen.imageplan.approval.Asked
 import org.lumen.imageplan.approval.Button
-import org.lumen.imageplan.imageanswers.AnswerRow
 
 /** One start for the images: by the form of the private repository, or with [button] by hand in the public one. */
 internal data class LocalStart(val form: Map<String, String>, val number: Long, val attempt: Int = 1, val button: Boolean = false)
@@ -185,13 +174,11 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
             if (label != IMAGES && label != COMMON) return mapOf(rows.first() to label)
             if (pool.isEmpty()) return rows.take(3).withIndex().associate { (i, row) -> row to "r_${i + 1}" }
             if (rows.first().get("batch") == null) return rows.zip(pool).associate { (row, host) -> row to host.id }
-            val jobs = rows.mapIndexed { i, row ->
-                Job("j_$i", row.get("models").asString.substringBefore(' '), Mode.LOCAL_IMAGE, Instant.EPOCH, -i, IMAGE_DEMAND, requiresTrustedRunner = true)
-            }
             // GitHub gives no job to a runner that is not online.
-            val seen = PoolPlanner(planner).place(Snapshot(Origin.INTERNAL, Instant.EPOCH, jobs, PoolInventory.validated(pool.filterNot { attempt > 1 && away(it.id) })))
-            need(seen.assignments.isNotEmpty(), "no host takes a job: ${seen.blocked.map { it.reason }.distinct()}")
-            return seen.assignments.associate { rows[it.jobId.removePrefix("j_").toInt()] to it.runnerId }
+            val online = pool.filterNot { attempt > 1 && away(it.id) }
+            val hosts = spread(rows.size, online, IMAGE_DEMAND)
+            need(hosts.isNotEmpty(), "no host takes a job: ${online.map { it.refuses(IMAGE_DEMAND) }.distinct()}")
+            return rows.zip(hosts).toMap()
         }
 
         /** The outputs of the job. Anything that goes wrong in it is an exception. */

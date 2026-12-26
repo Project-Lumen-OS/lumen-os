@@ -3,6 +3,8 @@ package org.lumen.imageplan
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 import org.lumen.imageplan.ImageMetadataWriter.Binding
 import org.lumen.imageplan.ImageMetadataWriter.Declaration
 import org.lumen.imageplan.ImageMetadataWriter.Declarations
@@ -24,24 +26,6 @@ private const val LINK = "bin/alias"
 private const val TARGET = "bin/tool"
 private const val TOOL_TEXT = "neutral tool\n"
 private const val LIBRARY_TEXT = "neutral library\n"
-
-/** Every case by its printed name. Listed apart from the code that runs them: a case that is gone from there stays open here. */
-private val linkCases = listOf(
-    "links by their own path", "one rule for each path", "files and directories unchanged, with a real audit",
-    "order of the inputs does not matter", "nothing is inherited from the target", "same evidence as PackReadCompare",
-    "old-call", "old-call bin/alias", "old-call lib/libc++.so", "old-call lib/tools",
-    "audit of another layout", "audit of another base", "audit of another partition", "declarations of another partition",
-    "links without an audit of them", "one link not audited", "audited link left out", "audited under another name",
-    "node below a link", "audited file called a link", "audited directory called a link", "audited link called a file",
-    "audited link called a directory", "unknown kind", "root is a link", "link and file at one path",
-    "path /bin/alias", "path bin/alias/", "path bin//alias", "path bin/./alias", "path lib/../bin/alias",
-    "path bin/a b", "path bin/a#b", "path bin/a\\b", "path bin/\u0431",
-    "link not declared", "declared by the text of the target", "declared twice", "declared again as the target",
-    "attributes of the target", "another mode", "another uid", "another gid", "another label", "another mode of a file",
-    "capabilities not proven", "capabilities not zero",
-    "a node below a link", "an empty target", "a line break in a target"
-) + listOf("no uid", "no gid", "no label", "label template", "short mode", "unknown type")
-    .flatMap { listOf(it, "$it, audited value ignored") }
 
 private val linkBinding = Binding("1".repeat(64), "2".repeat(64), "system")
 private val linkAudit = PrepackTreeAudit.Binding(linkBinding.layoutId, linkBinding.baseArtifactSha256, linkBinding.partition)
@@ -106,11 +90,8 @@ private class LinkMetaStandIn(real: Tree) {
 
 private fun text(bytes: ByteArray) = bytes.decodeToString()
 
-private fun accepted(checked: PrepackTreeAudit.Checked, standIn: LinkMetaStandIn, passed: MutableSet<String>) {
-    fun ok(name: String) {
-        println("LINKMETA OK $name")
-        check(passed.add(name)) { "repeated case $name" }
-    }
+private fun accepted(checked: PrepackTreeAudit.Checked, standIn: LinkMetaStandIn) {
+    // Each link has a line by its own path.
     val output = ImageMetadataWriter.renderAudited(census(nodes(linked)), declared(linked), standIn.tree(linked))
     check(text(output.fsConfig) == """
         system 0 0 0755 capabilities=0x0
@@ -132,7 +113,6 @@ private fun accepted(checked: PrepackTreeAudit.Checked, standIn: LinkMetaStandIn
         /system/lib/libz\.so\z -- u:object_r:sample_lib:s0
         /system/lib/tools\z -l u:object_r:sample_link:s0
     """.trimIndent() + "\n")
-    ok("links by their own path")
 
     // Read the rules as a consumer does: exactly one of them matches each path, with its own type and label.
     val tokens = mapOf(Kind.DIRECTORY to "-d", Kind.REGULAR to "--", Kind.SYMLINK to "-l")
@@ -143,7 +123,6 @@ private fun accepted(checked: PrepackTreeAudit.Checked, standIn: LinkMetaStandIn
         check(rules.single { Regex(it[0]).matches(name) }.drop(1) == listOf(tokens[kind], node.attributes.label))
     }
     check(rules.none { Regex(it[0]).matches("/system/lib/libcxx.so") || Regex(it[0]).matches("/system/bin/alias/x") })
-    ok("one rule for each path")
 
     // Files and directories: the old call without the links gives the same lines, byte for byte.
     val before = ImageMetadataWriter.render(census(nodes(ordinary)), declared(ordinary))
@@ -153,12 +132,11 @@ private fun accepted(checked: PrepackTreeAudit.Checked, standIn: LinkMetaStandIn
     check(without(output.fileContexts) { " -l " in it }.contentEquals(before.fileContexts))
     val same = ImageMetadataWriter.renderAudited(census(nodes(ordinary)), declared(ordinary), requireNotNull(checked.tree))
     check(same.fsConfig.contentEquals(before.fsConfig) && same.fileContexts.contentEquals(before.fileContexts))
-    ok("files and directories unchanged, with a real audit")
 
+    // The order of the inputs does not matter.
     val reordered = ImageMetadataWriter.renderAudited(census(nodes(linked).reversed()), declared(linked.shuffled(java.util.Random(1))),
         standIn.tree(linked.sortedByDescending { it.path }))
     check(reordered.fsConfig.contentEquals(output.fsConfig) && reordered.fileContexts.contentEquals(output.fileContexts))
-    ok("order of the inputs does not matter")
 
     // Only the target changes: its own line follows, the line of the link does not.
     val moved = linked.owner(TARGET) { owned("0700", 5, 6, "sample_lib") }
@@ -166,23 +144,18 @@ private fun accepted(checked: PrepackTreeAudit.Checked, standIn: LinkMetaStandIn
     fun lines(bytes: ByteArray) = text(bytes).lines()
     check((lines(output.fsConfig) - lines(after.fsConfig).toSet()) == listOf("system/bin/tool 0 2000 0750 capabilities=0x0"))
     check((lines(output.fileContexts) - lines(after.fileContexts).toSet()) == listOf("/system/bin/tool\\z -- u:object_r:sample_exec:s0"))
-    ok("nothing is inherited from the target")
 
     // The same census and tree are a usable reference for the comparison after packaging.
     val subject = PackReadCompare.Subject("model", linkAudit, "3".repeat(64))
     val gaps = PackReadCompare.compare(PackReadCompare.Reference(subject, linked, census(nodes(linked))),
         PackReadCompare.Readback(null, null, null, emptyList())).gaps
     check(gaps.none { it.side == PackReadCompare.Side.REFERENCE })
-    ok("same evidence as PackReadCompare")
 }
 
-private fun refused(checked: PrepackTreeAudit.Checked, standIn: LinkMetaStandIn, passed: MutableSet<String>): Int {
-    val names = mutableSetOf<String>()
+private fun refused(checked: PrepackTreeAudit.Checked, standIn: LinkMetaStandIn) {
     fun reject(name: String, want: Issue, action: () -> Unit) {
         val failure = runCatching(action).exceptionOrNull()
         check(failure is ImageMetadataWriter.Rejected && failure.issue == want) { "$name: expected $want, got $failure" }
-        check(names.add(name) && passed.add(name))
-        println("LINKMETA REJECT $name $want")
     }
     fun refuse(name: String, want: Issue, nodes: List<VerifiedNode> = nodes(linked), declared: Declarations = declared(linked),
                tree: Tree = standIn.tree(linked)) =
@@ -245,36 +218,27 @@ private fun refused(checked: PrepackTreeAudit.Checked, standIn: LinkMetaStandIn,
     unspecified("unknown type", Issue.UNRESOLVED_TYPE) { it.copy(label = "u:object_r:sample_unknown:s0") }
     refuse("capabilities not proven", Issue.CAPABILITY_UNPROVEN, nodes = nodes(linked).node(LINK) { it.copy(verifiedCapabilityMask = null) })
     refuse("capabilities not zero", Issue.CAPABILITY_UNSUPPORTED, nodes = nodes(linked).node(LINK) { it.copy(verifiedCapabilityMask = 1uL) })
-    return names.size
 }
 
 /** What the evidence type guarantees by itself. These audits stop before they look at any file. */
-private fun evidence(checked: PrepackTreeAudit.Checked, scratch: Path, passed: MutableSet<String>) {
+private fun evidence(checked: PrepackTreeAudit.Checked, scratch: Path) {
     check(PrepackTreeAudit.Checked(8, 2, 3).tree == null && checked.copy().tree == null)
     fun invalid(name: String, entries: List<Entry>) {
         val failure = runCatching { audit(scratch.resolve("not-there"), entries) }.exceptionOrNull()
         check(failure is PrepackTreeAudit.Mismatch && failure.issue == PrepackTreeAudit.Issue.INVENTORY) { "$name: $failure" }
-        println("LINKMETA AUDIT REFUSES $name")
-        check(passed.add(name)) { "repeated case $name" }
     }
     invalid("a node below a link", linked + Entry("lib/tools/tool", ordinary.single { it.path == TARGET }.node))
     invalid("an empty target", linked.changed(LINK) { it.copy(payload = Payload.Symlink("")) })
     invalid("a line break in a target", linked.changed(LINK) { it.copy(payload = Payload.Symlink("tool\nsystem")) })
 }
 
-fun main() {
-    val passed = mutableSetOf<String>()
-    val scratch = Files.createTempDirectory("linkmeta-")
-    try {
-        val checked = auditedFiles(scratch)
-        val standIn = LinkMetaStandIn(requireNotNull(checked.tree))
-        accepted(checked, standIn, passed)
-        val refused = refused(checked, standIn, passed)
-        check(refused == 53) { "cases: $refused" }
-        evidence(checked, scratch, passed)
-        check(passed == linkCases.toSet()) { "cases: ${linkCases - passed} left out, ${passed - linkCases.toSet()} unknown" }
-        println("LINKMETA PASSED accepted=6 refused=$refused audit=3; links on disk and image inodes NOT_TESTED")
-    } finally {
-        scratch.toFile().deleteRecursively()
-    }
+/** The metadata of symbolic links comes from an audited tree and from nothing else. */
+class LinkMetaTest {
+    @TempDir lateinit var scratch: Path
+    private val checked by lazy { auditedFiles(scratch) }
+    private val standIn by lazy { LinkMetaStandIn(requireNotNull(checked.tree)) }
+
+    @Test fun eachLinkHasALineOfItsOwn() = accepted(checked, standIn)
+    @Test fun whatIsNotAuditedIsRefused() = refused(checked, standIn)
+    @Test fun anAuditStopsBeforeTheFiles() = evidence(checked, scratch)
 }

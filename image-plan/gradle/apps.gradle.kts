@@ -11,10 +11,6 @@ import org.lumen.gradle.apps.NativeLibraries
 import org.lumen.gradle.apps.PackageRow
 import org.lumen.gradle.apps.PackageTable
 import org.lumen.gradle.apps.ShowPackages
-import org.lumen.gradle.suite.SuiteKind.PACKAGING
-import org.lumen.gradle.suite.SuiteRun
-import org.lumen.gradle.suite.isolated
-import org.lumen.gradle.suite.suites
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
@@ -37,8 +33,7 @@ fun stored(name: String): File {
     val row = lock.lines().map { it.split('\t') }.firstOrNull { it.size > 3 && it[1] == name } ?: error("inputs.lock has no file $name")
     return kept.resolve("inputs/${row[3]}")
 }
-/** The Android SDK for this task, which counts as a reader of that input from now on. */
-fun Task.sdkPlace(): File = isolated("androidSdk").orNull?.takeIf(String::isNotBlank)?.let { projectDir.parentFile.resolve(it) } ?: variable("ANDROID_HOME") ?: variable("ANDROID_SDK_ROOT") ?: kept.resolve("android-sdk")
+fun sdkPlace(): File = named("androidSdk") ?: variable("ANDROID_HOME") ?: variable("ANDROID_SDK_ROOT") ?: kept.resolve("android-sdk")
 val trees: Provider<Directory> = tasks.named<AssembleApps>("assembleApps").flatMap { it.destination }
 /** With -Papp only these are assembled. */
 val asked: Provider<List<PackageRow>> = providers.gradleProperty("app").map(table::asked)
@@ -74,17 +69,7 @@ val appRules = tasks.register<AppRules>("appRules") {
     keys.set(asked.map { rows -> rows.map { it.key } }.orElse(emptyList()))
     answer.set(out.map { it.file("rules.txt") })
 }
-suites.add("appRulesTest", PACKAGING, "org.lumen.imageplan.apprules.AppRulesTestKt")
-tasks.register<SuiteRun>("appRulesTest") {
-    group = "verification"
-    description = "Plant one fault after another into the sources of made-up apps and their tables, and require that the rules name it (-PappRulesCase=id,id)."
-    dependsOn("compilePlanTests")
-    val selection = providers.gradleProperty("appRulesCase").orElse("all")
-    classpath = files(layout.buildDirectory.file("classes/plan.jar"), layout.buildDirectory.file("classes/check.jar"), requireNotNull(gradle.gradleHomeDir).resolve("lib/kotlin-stdlib-2.4.10.jar"))
-    mainClass.set("org.lumen.imageplan.apprules.AppRulesTestKt")
-    maxHeapSize = "128m"
-    takes(listOf(scratch.get().asFile, selection.get()))
-}
+
 // Any package of a code will do, for each one is held to the sources of its code.
 val treeOfCode = table.rows.groupBy { it.code }.mapValues { (code, rows) ->
     trees.zip(asked.map { all -> all.firstOrNull { it.code == code } ?: rows.first() }.orElse(rows.first())) { all, row -> all.dir(row.key) }

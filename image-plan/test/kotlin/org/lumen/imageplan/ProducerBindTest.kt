@@ -4,37 +4,10 @@ package org.lumen.imageplan
 import java.nio.file.Files
 import java.nio.file.Path
 import java.nio.file.attribute.PosixFilePermissions
-import java.security.MessageDigest
-import java.security.MessageDigestSpi
-import java.security.Provider
-import java.security.Security
-import java.util.HexFormat
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
-
-/** The digests of the teaching tables are answered with the reviewed ones, see teachingModule. All others are real. */
-internal object StandIns : Provider("LumenStandIns", "1", "teaching tables, test JVM only") {
-    val pins = mutableMapOf<String, String>()
-
-    init {
-        putService(object : Service(this, "MessageDigest", "SHA-256", Sha256::class.java.name, null, null) {
-            override fun newInstance(parameter: Any?): Any = Sha256()
-        })
-    }
-
-    fun real(): MessageDigest = MessageDigest.getInstance("SHA-256", "SUN")
-
-    class Sha256 : MessageDigestSpi() {
-        private val sha = real()
-        override fun engineUpdate(input: Byte) = sha.update(input)
-        override fun engineUpdate(input: ByteArray, offset: Int, len: Int) = sha.update(input, offset, len)
-        override fun engineReset() = sha.reset()
-        override fun engineDigest(): ByteArray {
-            val sum = sha.digest()
-            return pins[HexFormat.of().formatHex(sum)]?.let { HexFormat.of().parseHex(it) } ?: sum
-        }
-    }
-}
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.io.TempDir
 
 /** The real AppProjection on neutral archives in the place of the packages of [table]. This proves nothing about a real package. */
 internal class Bench(private val source: Path, private val scratch: Path, private val table: Path = source.resolve(PACKAGES)) {
@@ -107,8 +80,11 @@ private fun signed(own: ReviewApk) =
     own.copy(file = own.file.resolveSibling("signed.apk"), pin = digest("signed ${own.recipe}"))
 private fun <T> List<T>.with(index: Int, value: T) = toMutableList().also { it[index] = value }
 
-private val cases = linkedMapOf<String, (Bench) -> String>(
-    "bindings" to { bench ->
+class ProducerBindTest {
+    @TempDir lateinit var scratch: Path
+    private val bench by lazy { scratch.toRealPath().let { Bench(Here.teachingModule(it), it) } }
+
+    @Test fun bindings() {
         val set = bench.projection()
         for ((layout, apks) in set.jobs.values) {
             val own = apks.map { Content(it.app, layout.identity, Files.size(it.file), it.pin, null) { error("unopened") } }
@@ -124,10 +100,10 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
         val placed = set.jobs.values.flatMap { it.second }.map { it.recipe }.toSet()
         // Only a test image has the others.
         check(set.producers.keys - placed == rows.filter { (app, model) -> app in bench.planner().registry.profiles.getValue(model).apps.test }.map { it[2] }.toSet() - placed)
-        "models=${set.jobs.size} records=${set.jobs.values.sumOf { it.second.size }} packages=${set.producers.size} placed=${placed.size} rows=${rows.size}"
-    },
+    }
+
     // What apps.tsv and the directory say about each other, and about this registry.
-    "table" to { bench ->
+    @Test fun table() {
         fun refused(reason: String, change: (Path) -> Unit) = bench.bundle().let { bundle ->
             change(bundle)
             val failure = runCatching { AppProjection(bench.planner(), bundle, bundle.resolveSibling("unused")) }.exceptionOrNull()
@@ -152,10 +128,10 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
         check(some.jobs.keys == setOf("g0082") && some.packages("g0082").isNotEmpty())
         rejects("the packages of eye000 are not complete: there is no package of LumenEyeGuard for eye000") { some.packages("eye000") }
         rejects("the packages of held000 are not complete: no such model can be built") { some.packages("held000") }
-        "refused=10"
-    },
+    }
+
     // The right name and the variant's own valid pin. Four Updater recipes even share one pin.
-    "variant" to { bench ->
+    @Test fun variant() {
         var samePin = 0
         val refused = bench.forge(::wrong) { own ->
             producers.values.filter { it.app == own.app && it != own }.onEach { if (it.pin == own.pin) samePin++ }
@@ -163,28 +139,28 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
         val set = bench.projection()
         val foreign = set.jobs.values.flatMap { (_, apks) -> apks.flatMap { own -> set.producers.values.filter { it.app == own.app && it != own }.map { it.pin == own.pin } } }
         check(refused["LumenProjector"] == set.jobs.size * (bench.models - 1) && set.producers.size == bench.packages && refused.values.sum() == foreign.size && samePin == foreign.count { it } && samePin > 0)
-        "$refused samePin=$samePin"
-    },
-    "recipe" to { bench ->
+    }
+
+    @Test fun recipe() {
         val refused = bench.forge(::wrong) { own -> (producers.keys - own.recipe).map { own.copy(recipe = it) } }
-        "refused=${refused.values.sum()}"
-    },
-    "content" to { bench ->
+    }
+
+    @Test fun content() {
         val refused = bench.forge({ OTHER_STAGE }) { own ->
             (producers.values - own).map { own.copy(file = it.file, pin = it.pin) }
         }
-        "refused=${refused.values.sum()}"
-    },
-    "signed" to { bench ->
+    }
+
+    @Test fun signed() {
         val refused = bench.forge({ OTHER_STAGE }) { own ->
             val after = signed(own)
             listOf(after, own.copy(pin = after.pin), own.copy(file = after.file))
         }
         val set = bench.withoutFiles()
         for ((layout, apks) in set.jobs.values) rejects(OTHER_STAGE) { set.tree(layout, apks.map(::signed)) }
-        "refused=${refused.values.sum()} complete=${set.jobs.size}"
-    },
-    "order" to { bench ->
+    }
+
+    @Test fun order() {
         val set = bench.withoutFiles()
         var swapped = 0
         for ((layout, apks) in set.jobs.values) {
@@ -199,17 +175,16 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
                 swapped++
             }
         }
-        "lists=${set.jobs.size * 5} swapped=$swapped"
-    },
-    "models" to { bench ->
+        check(swapped > 0)
+    }
+
+    @Test fun models() {
         val set = bench.withoutFiles()
         var refused = 0
-        var same = 0
         for ((layout, own) in set.jobs.values) for ((_, other) in set.jobs.values) {
             if (other === own || other.map { it.app } != layout.required) continue
             if (other == own) {
                 set.validateBindings(layout, other)
-                same++
             } else {
                 val first = own.zip(other).first { (a, b) -> a != b }.first
                 rejects(wrong(first)) { set.tree(layout, other) }
@@ -217,9 +192,9 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
             }
         }
         check(refused > 0)
-        "refused=$refused sameChoice=$same"
-    },
-    "layout" to { bench ->
+    }
+
+    @Test fun layout() {
         val set = bench.withoutFiles()
         val planner = bench.planner()
         for ((layout, apks) in set.jobs.values) {
@@ -228,9 +203,9 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
             check(revised.required == layout.required && revised.identity != layout.identity)
             rejects("unreviewed app layout") { set.tree(revised, apks) }
         }
-        "refused=${set.jobs.size}"
-    },
-    "shifting" to { bench ->
+    }
+
+    @Test fun shifting() {
         val set = bench.projection()
         var accepted = 0
         for ((layout, apks) in set.jobs.values) {
@@ -251,10 +226,10 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
             }
         }
         check(accepted > 0)
-        "accepted=$accepted"
-    },
+    }
+
     // The trees of all models as a stage makes them, and every damage to them or to their inventory. The root belongs to the caller, so this one has to make it private.
-    "staged" to { bench ->
+    @Test fun staged() {
         val set = bench.projection()
         createPrivateDirectory(set.root)
         set.prepare()
@@ -275,20 +250,5 @@ private val cases = linkedMapOf<String, (Bench) -> String>(
         Files.setLastModifiedTime(item, time)
         rejects("tree digest mismatch") { tree.verify(dir) }
         rejects("unsafe or occupied output") { tree.prepare(dir) }
-        "models=${set.jobs.size}"
-    },
-)
-
-/** Arguments: teaching tables, private scratch directory, "all" or a comma-separated list of cases. */
-fun main(args: Array<String>) {
-    require(args.size == 3)
-    val names = if (args[2] == "all") cases.keys.toList() else args[2].split(',')
-    require(names.distinct().size == names.size && names.all { it in cases }) { "BLOCKED: no matching producer cases" }
-    check(Security.insertProviderAt(StandIns, 1) == 1)
-    val scratch = Path.of(args[1]).toRealPath()
-    val bench = Bench(teachingModule(Path.of(args[0]), scratch), scratch)
-    for (name in names) {
-        println("PRODUCER BIND $name ${cases.getValue(name)(bench)}")
     }
-    println("PRODUCER BIND REVIEW_ONLY cases=${names.size} neutral files, no APK, NOT_GRANTED")
 }
