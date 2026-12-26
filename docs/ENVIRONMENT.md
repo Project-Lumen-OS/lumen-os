@@ -50,7 +50,7 @@ Some files are too large for Git or come out of an Android build. They are liste
 
 ```sh
 ./gradlew inputs          # which of them are here
-./gradlew fetchInputs     # download everything that is given out, 20 MB
+./gradlew fetchInputs     # download everything that is given out, 20 MB, but for the sources of LumenAirPlay (airplay-*), which its build brings
 ./gradlew fetchInputs -Pinputs=framework-headers     # only this one
 ```
 
@@ -89,13 +89,10 @@ The container does not see an SDK of your computer. Give it one with `-v <direct
 
 The NDK r27c compiles the [sign-in helper](../lineage/gmsprops/README.md) of the images, no package needs it. One that you have elsewhere: `-PimageNdk=<directory>`.
 
-`-PwithNdk=true` adds the NDK r29. Only [LumenAirPlay of the Store](BUILD.md#lumenairplay) needs it. It is 750 MB to download and 2.4 GB on the disk, and the same licence is for it:
+Whoever has accepted the licence for an SDK before, with this command or with `sdkmanager` of Google, is not asked again: both write it down in the directory `licenses` of the SDK.
 
-```sh
-./gradlew sdk -PwithNdk=true -PacceptAndroidSdkLicence=android-sdk-license
-```
-
-An NDK that you have already is taken from the directory `ndk/29.0.14206865` of your SDK, from `-PandroidNdk=<directory>` or from `ANDROID_NDK_HOME`. It has to be this version.
+The NDK r29 is only for [LumenAirPlay of the Store](BUILD.md#lumenairplay), and its build brings it by itself. For a computer that will have no network later, `./gradlew sdk -PwithNdk=true` brings it now, 750 MB to download and 2.4 GB on the disk.
+It is taken from the directory `ndk/29.0.14206865` of the SDK or of `~/.cache/lumen/android-sdk`, from `ANDROID_NDK_HOME` if that is this version, or from `-PandroidNdk=<directory>`.
 
 ## The Android base
 

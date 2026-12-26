@@ -136,7 +136,7 @@ It needs the Android SDK and `framework-headers.jar`, see [docs/ENVIRONMENT.md](
 | `code<key>` | the classes of an app. The Projectors of models with the same `projector` in `registry.toml` share theirs, and their resources, and differ only in their assets |
 | `package<key>` | the package: resources, assets and classes, aligned |
 | `gmsProps` | the [Google sign-in helper](../lineage/gmsprops/README.md) of the images for both processors, compared with its recorded SHA-256 |
-| `nativeAirPlay` | the library of LumenAirPlay for both processors, out of the submodules in `apps/third_party`, with the NDK r29 of `android-sdk.lock` |
+| `nativeAirPlay` | the library of LumenAirPlay for both processors, out of the rows `airplay-*` of `inputs.lock`, with the NDK r29 of `android-sdk.lock`. It brings the NDK if there is none |
 
 Nobody has to write down what is in a package. Its task holds it to its sources: every asset with its bytes and no other file, no signature, `classes.dex` and fonts uncompressed, SDK 34, a name and a version. An overlay has to be static and without classes. A Projector has to have the classes and resources that it shares. A file in the sources that would not get into the package is refused, and so are native libraries that the build has not made itself. The same sources give the same bytes in every directory and on every computer with the same JDK 21.
 
@@ -168,7 +168,7 @@ The same task refuses a list of global keys that Android would not read, a butto
 
 A new part needs nothing here, and neither does a new model. The task prints model, stock versions, base, image and the size of each optional part (of its sources, before anything is compiled), and writes them to `build/reports/isolation/images.tsv` and `parts.tsv`.
 
-LumenAirPlay is the one app with code for the processor. No image has it, and only `storeApps` and `app -Papp=LumenAirPlay` build it: the submodules with the four sources of others and `./gradlew sdk -PwithNdk=true` come first ([docs/BUILD.md](../docs/BUILD.md#lumenairplay)), and a build without them says so. Its libraries lie uncompressed at pages of 16 KB in the package, for Android loads them from there.
+LumenAirPlay is the one app with code for the processor. No image has it, and only `storeApps` and `app -Papp=LumenAirPlay` build it ([docs/BUILD.md](../docs/BUILD.md#lumenairplay)). Its libraries lie uncompressed at pages of 16 KB in the package, for Android loads them from there.
 
 The tests of the modules read about recipes, menus and manifests what `./gradlew appReports` writes with the program behind `assembleApps`.
 

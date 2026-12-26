@@ -131,6 +131,9 @@ ends. The scripts run with `mksh`, the shell of Android, if this computer has it
 
 `tools/shell-testkit/faults.txt` has the planted faults, each with the text that goes and the one that comes in its place. A rule that must not get lost has its fault there.
 
+The AirPlay server is C and C++ of others with our patches. `NativeServerTest` of `:airplay` compiles it for this computer out of the sources that the app is made of, which the build brings by itself, and
+the programs in `apps/airplay/test/native` talk to it as a sender in the network does. The address sanitizer is on, so a read behind the end of a request is a failure.
+
 ## Scripts
 
 Lumen OS is built, checked and released with Gradle and Kotlin. A script is only where nothing else can be: what runs on the projector (the folders `image`), what runs before Gradle does (`image-plan/ci`, `tools/container`), and what calls
