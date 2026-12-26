@@ -1,0 +1,21 @@
+# PIT mutants of the projector app that no test can kill: the mutated code gives the same result for every input the code
+# can get. One row per mutant: class, method, line, bytecode index and description as
+# build/gradle/LumenProjector/reports/pitest/mutations.xml names them, then the proof. pitCheck holds the list to the report.
+class	method	line	index	description	reason
+CornerSession	ahead	180	58	changed conditional boundary	a step of 0 has returned at the top of the method, so step > 0 and step >= 0 are the same
+CornerSession	move	156	26	replaced boolean return with true for org/lumen/projector/geometry/CornerSession::move	the value that stands there is true already
+CornerSession	move	160	128	changed conditional boundary	dx is not 0 there, so dx < 0 and dx <= 0 are the same
+CornerSession	move	160	156	changed conditional boundary	dy is not 0 there, so dy < 0 and dy <= 0 are the same
+CornerSession	move	164	235	Replaced integer addition with subtraction	the number is only compared with the one of a moment ago: counted down it is another one just as well
+CornerSession	move	166	259	replaced boolean return with true for org/lumen/projector/geometry/CornerSession::move	the value that stands there is true already
+GameHold	onShown	268	40	Replaced integer addition with subtraction	the number is only compared with an older one: counted down it is another one just as well
+GameHold	onTick	364	77	Replaced integer addition with subtraction	only the remainder is asked whether it is 0, and that comes as often when the number is counted down
+GameKeep	lambda$again$2	51	18	Replaced integer addition with subtraction	the number is only compared with an older one: counted down it is another one just as well
+GamePicture$Latency	read	75	14	changed conditional boundary	an answer of exactly as many as there are levels is no level, and restore() asks only whether the answer is the level that is off, which is one of the levels: no, either way
+GameSession	lambda$shown$1	74	12	Replaced integer addition with subtraction	the number is only compared with an older one: counted down it is another one just as well
+ZoomScale	<init>	62	37	changed conditional boundary	a limit of 0 gives 0 either way
+ZoomScale	<init>	64	59	changed conditional boundary	a count of 0 gives 0 either way
+ZoomSession	press	319	31	changed conditional boundary	a press is +1 or -1, never 0
+ZoomSession	press	323	76	changed conditional boundary	a press is +1 or -1, never 0
+ZoomSteps$1	lambda$start$0	84	8	replaced return value with null for org/lumen/projector/geometry/ZoomSteps$1::lambda$start$0	start() throws the place away: the shift of the network API looks once before and once after its steps
+ZoomSteps$1	lambda$stop$1	86	7	replaced return value with null for org/lumen/projector/geometry/ZoomSteps$1::lambda$stop$1	stop() throws the place away: the shift of the network API looks once before and once after its steps

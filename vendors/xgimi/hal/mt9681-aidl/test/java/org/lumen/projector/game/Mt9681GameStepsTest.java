@@ -91,7 +91,9 @@ public final class Mt9681GameStepsTest {
     @Test
     void aSignalIsReadOnlyWithARealPicture() {
         assertThat(Mt9681GameSteps.signal(new int[] {1, 3840, 2160, 5994, 1, 0})).isEqualTo(new int[] {3840, 2160, 5994});
-        for (int[] none : new int[][] {null, {1, 1920}, {0, 1920, 1080, 6000}, {1, 0, 1080, 6000}, {1, 1920, 9000, 6000}, {1, 1920, 1080, 0}, {1, 1920, 1080, 60_000}}) {
+        assertThat(Mt9681GameSteps.signal(new int[] {1, 7680, 4320, 50_000})).isEqualTo(new int[] {7680, 4320, 50_000});
+        for (int[] none : new int[][] {null, {1, 1920}, {1, 1920, 1080}, {0, 1920, 1080, 6000}, {1, 0, 1080, 6000}, {1, 7681, 1080, 6000}, {1, 1920, 0, 6000}, {1, 1920, 4321, 6000},
+                {1, 1920, 1080, 0}, {1, 1920, 1080, 50_001}}) {
             assertThat(Mt9681GameSteps.signal(none)).isNull();
         }
     }

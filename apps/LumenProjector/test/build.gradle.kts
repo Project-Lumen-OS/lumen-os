@@ -2,7 +2,7 @@
 // Host tests of the projector app on Gradle (docs/TESTING.md): ./gradlew :LumenProjector:check
 //   test             JUnit 5 + Truth: geometry (parts geometry, corners, zoom): the rules of keystone, zoom and motors; CornerSessionTest: the four corners against
 //                    a projector that refuses, loses or changes them; ZoomSessionTest, ZoomStepsTest: the same for the zoom, with and without
-//                    its screen
+//                    its screen; AcceptedLineTest: the corners that a vendor took
 //                    StereoRunTest: 3D from the pick to the end of its video
 //                    AkPatternSpecTest: the unit of the corners that the vendor reports for the auto keystone pattern; AkStepsTest, AkBoardsTest:
 //                    its steps and its boards; AfAfterTest, AfTipsTest: what follows the autofocus, and the tip of a slow one
@@ -13,12 +13,15 @@
 //                    PartsTest: the optional parts that the recipe of a family takes are the ones that its class Parts names
 //                    game (parts game-mode, game-items): the rules of the game mode against vendors that record their calls; GameWritesTest: what each
 //                    family is sent for a speed and for the items of the game menu, and that the light never waits for it;
-//                    GameHoldTest: evenings with a console, a player, two inputs and a process that dies; GameSessionTest: when the
+//                    GameHoldTest: evenings with a console, a player, two inputs and a process that dies; GameHoldTimesTest: how long each of its waits
+//                    is, and what a lost call leaves; GameSessionTest: when the
 //                    game mode of each kind of projector starts and ends by itself; GameKeepTest: what it gets back after a start;
 //                    GameStylesTest: the picture settings under a style of the game menu; PictureResetsTest: what a reset leaves behind, in a game
 //                    and outside of one, on each family
+//                    EyeRequestTest: what covers the picture for the eyes of somebody near the lens, and when it goes
 //                    picture: the picture modes of every model against its finished menu; panel: the menu rules of the three
 //                    gmpf families (HidlStock and AidlStock on GmpfRules, GmpfTables, Play6MenuGates); audio: the rules of the sound settings
+//   pitest           the plain rules with mutants, each one that is left with its proof in pit-equivalents.tsv
 //   robolectricTest  VideoCardsTest (test/robolectric): the cards of a video format start as they are drawn
 //                    EyeKeysTest: the keys while the eye protection window is up; LevelLoanTest: the light level that a page of
 //                    the Play 6 borrows
@@ -36,6 +39,7 @@
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
 //                    AkPatternTest: which board the camera sees; CornerViewTest, ZoomStageTest: their pictures and words in every language
 //                    dream/ScreensaverTest, ScreensaverRowsTest: a night with a screensaver on any projector and its rows
+//                    StatsJobTest: the statistics go once a day where the updater sends them too
 //                    RecentsActivityTest: the long press of Home; HomeRowsTest: the home screen and the recent apps in the menu; CastOffTest:
 //                    Google's Cast receiver
 // What an adapter alone does has its tests beside the adapter (vendors/<maker>/hal/<interface>/test).
@@ -112,8 +116,10 @@ tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "projector.font", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }
 
-// the plain rules whose fault would harm the motors, the lamp, the eyes or what the user has set
+// the plain rules whose fault would harm the motors, the sleep, the eyes or what the user has set
 pitest {
     targetClasses = setOf("org.lumen.projector.geometry.*", "org.lumen.projector.power.*", "org.lumen.projector.eye.*", "org.lumen.projector.picture.*", "org.lumen.projector.game.*",
         "org.lumen.projector.display.*", "org.lumen.projector.Af*")
+    // of the MT9681 adapter, here for the calls of its family in GameWritesTest: :mt9681-aidl:pitest asks them
+    excludedClasses = setOf("org.lumen.projector.game.Mt9681GameSteps*", "org.lumen.projector.picture.PictureHolds*")
 }

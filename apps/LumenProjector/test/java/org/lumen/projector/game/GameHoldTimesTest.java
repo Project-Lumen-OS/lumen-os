@@ -268,6 +268,7 @@ public final class GameHoldTimesTest extends HoldEvening {
         after(3_000);                                                       // the first of the two looks
         vendor.then.put("link", () -> vendor.shows(2));
         assertThat(after(6_000)).isEmpty();
+        assertThat(lines("top speed")).isEqualTo(0);
         assertThat(disk.kept.get(1)[2]).isEqualTo(GameState.BASIC_HFR);
     }
 

@@ -1,0 +1,5 @@
+- X50, TITAN, RS30, MIRA and AURA, Dangbei S9 Ultra Max: Lumen asks the vendor for its sound events until the sound service is there. Before, a sound service that came up after the picture service was asked again only when the screen went off and on. Checked by tests, not yet on a projector.
+- Every projector with the full menu: a page that is open while the vendor's service starts again shows the new values by itself. Checked by tests, not yet on a projector.
+- Every projector: a problem report, a new HDMI mode, the HDMI receiver and the device files at the start no longer lose a request that comes while the helper of the one before is just ending. Checked by tests, not yet on a projector.
+- Z9X, RS 20, T10 and Z9X HB: when Lumen's top speed for a console gets lost on its way to the vendor, the speed of the user still comes back after the game. After a new picture on HDMI the rate is read before the settings for a console are judged. Checked by tests, not yet on a projector.
+- The statistics go once a day. Before, a projector with Lumen Updater sent them twice.

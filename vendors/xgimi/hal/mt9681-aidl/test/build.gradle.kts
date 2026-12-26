@@ -15,6 +15,7 @@
 //                    modules          ModuleFramesTest, ModuleDbleTest: the frames of the picture and the dynamic black for the Store modules; VssBufferTest:
 //                                     the buffer of the capture
 //                    game             Mt9681GameStepsTest: the game mode as the stock player writes it
+//                    picture          PictureHoldsTest: which settings of the picture are held for the user, and in which picture
 //   robolectricTest  Mt9681Evening: the real menu of a model over a vendor that the test plays (hal/FakeVendor), down to the words of each call. On it,
 //                    what the vendor gets for each row and in which order:
 //                    picture          LightRowsTest (light level, Boost, iris, black), PictureModeTest, PictureSettingsTest, ColorPagesTest, DolbyAndImaxTest,
@@ -41,6 +42,7 @@
 //                    the picture mode has one name on the card, in its list and on its page
 plugins {
     id("lumen.host-test")
+    id("lumen.pitest")
     id("lumen.robolectric")
 }
 
@@ -61,6 +63,10 @@ lumen.classes("main", sources, "org/lumen/hal/GmpfModel.java", "org/lumen/menu/L
 lumen.androidClasses(sources + projectDir.resolve("parts"), "org/lumen/projector/App.java", "org/lumen/projector/BootReceiver.java",
     "org/lumen/projector/home/PanelRequestReceiver.java", "org/lumen/projector/power/OtaStateReceiver.java", "org/lumen/projector/setup/Mt9681SetupBridge.java",
     "org/lumen/projector/parts/*/*Part.java", "org/lumen/x50/projector/KeyReceiver.java", "org/lumen/x50/projector/SourceReceiver.java")
+
+// what the projector app's own mutants (:LumenProjector:pitest) leave to this adapter
+pitest { targetClasses = setOf("org.lumen.projector.game.Mt9681GameSteps*", "org.lumen.projector.picture.PictureHolds*") }
+
 val res = app.map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.resourceNames("org.lumen.projector", *res)
 lumen.resourceNames("org.lumen.icons")
