@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Lumen OS 1.0: /system/product/etc/default-permissions/z9x-home.xml
-     RECORD_AUDIO for the SpeechRecognizer client of Lumen Home search (mic key, home spec 4).
+<!-- /system/product/etc/default-permissions/z9x-home.xml
+     RECORD_AUDIO for the SpeechRecognizer client of Lumen Home search (mic key).
      Applied by DefaultPermissionGrantPolicy on the first boot of a user or after a fingerprint change.
      The app also self-grants it as a fallback (GRANT_RUNTIME_PERMISSIONS, signature).
-     Lumen OS 1.0.0: + READ_TV_LISTINGS, the only DANGEROUS permission of TvProvider on this image
+     READ_TV_LISTINGS is the only DANGEROUS permission of TvProvider on this image
      (READ_EPG_DATA / WRITE_EPG_DATA normal; ACCESS_ALL_EPG_DATA signature|privileged, which Home has
-     as a privileged app). Lumen Home reads Watch Next and the preview channels with
+     as a privileged app). Lumen Home reads Watch Next with
      ACCESS_ALL_EPG_DATA; this grant keeps its "limited" fallback (searchable programs) working. -->
 <exceptions>
     <exception package="org.lumen.home">
