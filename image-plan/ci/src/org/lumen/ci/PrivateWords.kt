@@ -59,9 +59,10 @@ internal class PrivateNames(lines: List<String>) {
 /** A place that looks like a private one and is none: `file kind text reason` in [TABLE]. A row allows this text in this file and nothing else, and it goes when nothing needs it. */
 internal data class Known(val file: String, val what: String, val text: String)
 
-internal fun knownWords(table: Path): Set<Known> = Files.readAllLines(table).filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
+internal fun knownWords(table: Path): Set<Known> = knownWords(Files.readAllLines(table))
+internal fun knownWords(lines: List<String>): Set<Known> = lines.filter { it.isNotBlank() && !it.startsWith("#") }.map { line ->
     val cells = line.split("\t")
-    require(cells.size == 4 && cells.none(String::isBlank)) { "BLOCKED: ${table.fileName} wants file, kind, text and reason: $line" }
+    require(cells.size == 4 && cells.none(String::isBlank)) { "BLOCKED: $TABLE wants file, kind, text and reason: $line" }
     Known(cells[0], cells[1], cells[2])
 }.toSet()
 

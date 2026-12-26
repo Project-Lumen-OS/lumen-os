@@ -87,6 +87,14 @@ class PublicSourceTest {
         assertThat(ask(third, second)).isEmpty()
         assertThat(ask(none, second)).isEmpty() // a branch is deleted
         assertThat(ask(commit("About the secret-place", "c.txt", "x\n"), third).single()).contains("its message: a pattern of the list")
+        // A made-up address with its row in the table, and then both of them go.
+        val table = repo.resolve("image-plan/ci/private-words.tsv")
+        val rows = Files.readString(table)
+        val before = git("rev-parse", "HEAD")
+        Files.writeString(table, "${rows}e.txt\ta private address\t192.168" + ".1.7\ta made-up address\n")
+        commit("With a row", "e.txt", "see 192.168" + ".1.7\n")
+        Files.writeString(table, rows)
+        assertThat(ask(commit("Without it", "e.txt", null), before)).isEmpty()
         mail = "stranger@somewhere" + ".org"
         val fifth = commit("Five", "d.txt", "x\n")
         val said = ask(fifth, git("rev-parse", "HEAD~1"))

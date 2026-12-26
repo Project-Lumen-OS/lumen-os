@@ -28,7 +28,9 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
     private val keys: Set<String> = Path.of(System.getProperty("user.home"), ".config/lumen/key_hashes").takeIf(Files::isRegularFile)?.let(Files::readAllLines).orEmpty().map { it.substringBefore('#').trim() }.filter { it.isNotEmpty() }.toSet()
 
     /** Everything that is wrong with the file [name] of the repository. */
-    fun wrong(name: String, bytes: ByteArray): List<String> = buildList {
+    fun wrong(name: String, bytes: ByteArray): List<String> = wrong(name, bytes, known)
+
+    private fun wrong(name: String, bytes: ByteArray, known: Set<Known>): List<String> = buildList {
         val key = privateKey(bytes)
         val test = key == TEST_KEY
         if (never.containsMatchIn(name) || keyFolder(name)) add("a place of which nothing is published")
@@ -68,10 +70,13 @@ class PublicSource(private val root: Path, private val text: PublicText = Public
             val range = if (theirs == none) listOf(ours, "--not", "--remotes") else listOf(ours, "--not", theirs)
             for (line in git.run("rev-list", "--objects", *range.toTypedArray()).decodeToString().lines().filter { it.isNotEmpty() }) names.putIfAbsent(line.substringBefore(' '), line.substringAfter(' ', ""))
         }
+        // A file of an earlier commit is held to the table of its time, whose row may have gone with it.
+        val then = known.toMutableSet()
+        git.objects(names.filterValues { it == TABLE }.keys) { _, _, bytes -> then += knownWords(bytes.decodeToString().lines()) }
         return buildList {
             git.objects(names.keys) { id, kind, bytes ->
                 when (kind) {
-                    "blob" -> addAll(wrong(names.getValue(id), bytes).map { "${names[id]} (${id.take(12)}): $it" })
+                    "blob" -> addAll(wrong(names.getValue(id), bytes, then).map { "${names[id]} (${id.take(12)}): $it" })
                     "commit", "tag" -> addAll(wrongCommit(bytes).map { "$kind ${id.take(12)}: $it" })
                 }
             }
