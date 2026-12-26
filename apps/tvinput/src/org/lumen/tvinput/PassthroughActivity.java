@@ -247,6 +247,7 @@ public class PassthroughActivity extends Activity {
             try {
                 HdmiInputs.notify(this, getString(R.string.status_bad_input));
             } catch (Throwable ignored) {
+                // the viewer closes with or without a word
             }
             finish();
         }
@@ -362,6 +363,7 @@ public class PassthroughActivity extends Activity {
                 try {
                     mTim.unregisterCallback(mStateCallback);
                 } catch (Throwable ignored) {
+                    // the TV service has died and has forgotten it
                 }
             }
             // Releases our TIS session -> HdmiSession.onRelease -> setSurface(null) +
@@ -635,6 +637,7 @@ public class PassthroughActivity extends Activity {
                     if (seg != null && seg.size() >= 2) id = seg.get(1);
                 }
             } catch (Throwable ignored) {
+                // an address of another form names no input of ours
             }
         }
         if (TextUtils.isEmpty(id)) return null;

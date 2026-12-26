@@ -116,6 +116,7 @@ public final class Notify {
                 try {
                     TvFocus.toast(app, title, false);
                 } catch (Throwable ignored) {
+                    // the card has failed too, and nothing else is left to show it with
                 }
             }
         });

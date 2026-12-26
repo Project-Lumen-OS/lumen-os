@@ -272,6 +272,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
                 st.recordCrash(boot, SystemClock.elapsedRealtime());
                 L.e("crash recorded", e);
             } catch (Throwable ignored) {
+                // the process ends now in any case: the crash goes on to Android, only its count is missing
             }
             if (prev != null) prev.uncaughtException(t, e);
         });
@@ -336,6 +337,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             try {
                 unregisterReceiver(mBridgeRcv);
             } catch (RuntimeException ignored) {
+                // Android has taken it away already
             }
             mReceiverOn = false;
         }

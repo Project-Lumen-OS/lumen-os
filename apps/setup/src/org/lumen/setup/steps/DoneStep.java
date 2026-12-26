@@ -95,7 +95,8 @@ public class DoneStep extends Step {
             try {
                 Account[] a = AccountManager.get(host).getAccountsByType("com.google");
                 if (a.length > 0) acc = a[0].name;
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException e) {
+                L.w("accounts", e);
             }
             info(list, R.string.done_google, acc != null ? acc : s(R.string.done_not_signed_in));
         }
@@ -258,6 +259,7 @@ public class DoneStep extends Step {
         try {
             n = Settings.Global.getString(host.getContentResolver(), Settings.Global.DEVICE_NAME);
         } catch (RuntimeException ignored) {
+            // the name of the model is shown
         }
         return n == null || n.trim().isEmpty() ? Build.MODEL : n;
     }

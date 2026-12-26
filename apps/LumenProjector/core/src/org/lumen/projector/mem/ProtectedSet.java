@@ -92,7 +92,9 @@ final class ProtectedSet {
                 try {
                     ServiceInfo si = pm.getServiceInfo(r.service, 0);
                     if ("android.permission.BIND_VPN_SERVICE".equals(si.permission)) s.add(r.service.getPackageName());
-                } catch (Throwable ignored) { }
+                } catch (Throwable ignored) {
+                    // the service has gone with its app
+                }
             }
         } catch (Throwable t) {
             Log.w(TAG, "vpn services: " + t);

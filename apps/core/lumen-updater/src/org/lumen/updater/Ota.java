@@ -66,6 +66,7 @@ public final class Ota {
         try {
             if (!vc.isEmpty()) return Integer.parseInt(vc.trim());
         } catch (NumberFormatException ignored) {
+            // the version says it, below
         }
         return versionCode(prop(T.props + ".version"));
     }

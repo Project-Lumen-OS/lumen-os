@@ -121,6 +121,7 @@ final class PortState {
             try {
                 if (childInfo != null) custom = childInfo.loadCustomLabel(c);
             } catch (Throwable ignored) {
+                // the device keeps the name that it says itself
             }
             s.title = PortRule.title(custom == null ? null : custom.toString(), s.device != null,
                     s.brand != null ? s.brand.name : Brands.realName(s.device), Brands.realName(s.audio));

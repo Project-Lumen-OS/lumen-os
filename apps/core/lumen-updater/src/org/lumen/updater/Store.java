@@ -285,6 +285,7 @@ public final class Store implements Newest.Offers {
         try {
             if (!fromUsb()) method = "ota_" + UpdateManifest.Pkg.parse(packageJson()).type;
         } catch (JSONException ignored) {
+            // "ota" says enough
         }
         p.edit().putString("stats_method", method).putString("stats_method_build", targetBuildId).apply();
         p.edit().putString("pend_target", targetBuildId).putString("pend_version", targetVersion)

@@ -19,6 +19,7 @@ final class Safe {
             try {
                 Log.e(tag, what + " failed", t);
             } catch (Throwable ignored) {
+                // an error whose own text throws: the app goes on without the line
             }
         }
     }

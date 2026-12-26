@@ -164,6 +164,7 @@ public class NetworkStep extends Step {
             try {
                 host.unregisterReceiver(mRcv);
             } catch (RuntimeException ignored) {
+                // Android has taken it away already
             }
             mReceiverOn = false;
         }
@@ -590,6 +591,7 @@ public class NetworkStep extends Step {
             try {
                 c = WifiUtil.findSaved(wm().getPrivilegedConfiguredNetworks(), a.ssid);
             } catch (RuntimeException ignored) {
+                // without the saved network the broadcasts and the time of the try decide
             }
             if (a.wrong(WifiUtil.wrongPasswordCount(c), WifiUtil.disabledByWrongPassword(c), SystemClock.elapsedRealtime())) host.main.post(() -> wrongPassword(a));
         });
@@ -645,7 +647,8 @@ public class NetworkStep extends Step {
             try {
                 WifiConfiguration c = WifiUtil.findSaved(wm().getPrivilegedConfiguredNetworks(), a.ssid);
                 if (c != null && !c.getNetworkSelectionStatus().hasEverConnected()) wm().forget(c.networkId, null);
-            } catch (RuntimeException ignored) {
+            } catch (RuntimeException e) {
+                L.w("forget " + a.networkId, e);
             }
         });
     }

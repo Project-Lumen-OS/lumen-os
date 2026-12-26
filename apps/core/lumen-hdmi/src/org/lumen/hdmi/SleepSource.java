@@ -45,6 +45,7 @@ public final class SleepSource {
             PowerManager pm = ctx.getSystemService(PowerManager.class);
             if (pm != null && !pm.isInteractive()) return false;
         } catch (Throwable ignored) {
+            // not known: the standby decides alone
         }
         return !InputWindow.get().standby();
     }

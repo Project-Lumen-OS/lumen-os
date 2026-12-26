@@ -620,6 +620,7 @@ public final class UpdaterActivity extends Activity {
                     android.content.pm.PackageManager.MATCH_DISABLED_COMPONENTS);
             gms = true;
         } catch (android.content.pm.PackageManager.NameNotFoundException ignored) {
+            // an image without Google
         }
         int[] ids = gms ? new int[] {R.string.lic_lumen, R.string.lic_aosp, R.string.lic_gapps, R.string.lic_thirdparty,
                 R.string.lic_icons, R.string.lic_full, R.string.lic_disclaimer}

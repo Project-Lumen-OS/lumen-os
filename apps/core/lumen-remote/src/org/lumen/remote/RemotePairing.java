@@ -489,7 +489,9 @@ public final class RemotePairing {
         long now = SystemClock.elapsedRealtime();
         BluetoothAdapter a = sBluetooth.adapter();
         BluetoothDevice d = null;
-        try { d = a == null ? null : a.getRemoteDevice(addr); } catch (Throwable ignored) { }
+        try { d = a == null ? null : a.getRemoteDevice(addr); } catch (Throwable ignored) {
+            // no device: the candidate is dropped below
+        }
         String keep = !sScanning || sMode == PairingWindow.IDLE || busy() || d == null ? "window closed"
                 : c.waking(now, sMode == PairingWindow.MANUAL && sWindow.manual(now));
         if (keep == null && d.getBondState() != BluetoothDevice.BOND_BONDED) keep = "no longer bonded";

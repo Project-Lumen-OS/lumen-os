@@ -147,6 +147,7 @@ final class HdmiInputs {
         try {
             if (i != null && i.getParentId() != null) return i.getParentId();
         } catch (Throwable ignored) {
+            // the input stands for itself
         }
         return inputId;
     }
@@ -190,12 +191,14 @@ final class HdmiInputs {
                         ? parent : parent + " · " + l;
             }
         } catch (Throwable ignored) {
+            // the label of the input alone, below
         }
         try {
             CharSequence l = info.loadCustomLabel(c);
             if (TextUtils.isEmpty(l)) l = info.loadLabel(c);
             if (!TextUtils.isEmpty(l)) return l.toString();
         } catch (Throwable ignored) {
+            // the number of the port, below
         }
         int port = portOf(info);
         try {

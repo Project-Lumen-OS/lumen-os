@@ -199,7 +199,9 @@ final class ViaUpdateEngine implements InstallWay {
                 follow(h, st, life);
             } else if (applying(s) || s == Ota.UE_NEED_REBOOT) {
                 UpdateManifest m = null;
-                try { m = new UpdateManifest(st.manifestJson()); } catch (JSONException ignored) { }
+                try { m = new UpdateManifest(st.manifestJson()); } catch (JSONException ignored) {
+                    // not our update: nothing to follow
+                }
                 if (m != null) attach(h, st, m, s, life);
                 else if (s == Ota.UE_NEED_REBOOT) h.complete(Ota.ERR_SUCCESS);
             } else {

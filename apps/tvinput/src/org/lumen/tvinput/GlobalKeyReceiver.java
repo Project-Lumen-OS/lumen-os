@@ -76,10 +76,7 @@ public class GlobalKeyReceiver extends BroadcastReceiver {
     private static void openPort(Context c, int port) {
         String id = HdmiInputs.findInputIdForPort(c, port);
         if (id == null) {
-            try {
-                HdmiInputs.notify(c, c.getString(R.string.toast_no_input, c.getString(R.string.input_label, port)));
-            } catch (Throwable ignored) {
-            }
+            HdmiInputs.notify(c, c.getString(R.string.toast_no_input, c.getString(R.string.input_label, port)));
             return;
         }
         HdmiInputs.openViewer(c, id, "key");

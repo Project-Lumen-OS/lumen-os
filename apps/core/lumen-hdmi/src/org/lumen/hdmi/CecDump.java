@@ -43,6 +43,7 @@ public final class CecDump {
                     try {
                         write.close();
                     } catch (IOException ignored) {
+                        // the reader has gone, there is nobody to write for
                     }
                 }
             }, "lumen-hdmi-dump");
@@ -53,6 +54,7 @@ public final class CecDump {
                 try {
                     read.close();
                 } catch (IOException ignored) {
+                    // closed already
                 }
             };
             MAIN.postDelayed(stop, WAIT_MS);
@@ -74,6 +76,7 @@ public final class CecDump {
                 try {
                     pipe[0].close();                                  // the write end is the dump thread's
                 } catch (IOException ignored) {
+                    // closed already
                 }
             }
         }

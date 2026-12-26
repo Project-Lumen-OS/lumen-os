@@ -399,7 +399,9 @@ public final class LauncherSwitcher {
             try {
                 boolean off = pm.getComponentEnabledSetting(cn) == PackageManager.COMPONENT_ENABLED_STATE_DISABLED;
                 if (lumen == off) return cn.getShortClassName() + (off ? " disabled" : " enabled");
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+                // a component that is gone needs no repair
+            }
         }
         for (String p : CLASSIC_PKGS) {
             if (!installed(app, p)) continue;

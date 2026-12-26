@@ -383,7 +383,9 @@ public final class GameMenu {
             try {
                 PowerManager pm = app.getSystemService(PowerManager.class);
                 screen = pm == null || pm.isInteractive();
-            } catch (Throwable ignored) { }
+            } catch (Throwable ignored) {
+                // not known: the menu only skips its work on a dark projector
+            }
             if (!hdmiPort(port) || !screen) {
                 if (running) Log.i(TAG, "game mode left (no HDMI session or screen off)");
                 running = false;

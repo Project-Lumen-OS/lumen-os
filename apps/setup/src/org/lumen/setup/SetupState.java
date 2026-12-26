@@ -92,6 +92,7 @@ public final class SetupState {
             try {
                 out.add(new long[]{Long.parseLong(s.substring(0, c)), Long.parseLong(s.substring(c + 1))});
             } catch (NumberFormatException ignored) {
+                // a broken entry is no crash
             }
         }
         return out;
