@@ -66,11 +66,12 @@
 # the marker, the log (after the budget's last check, about 3 short processes) and the repair's marker FIX.
 # Bounded (init waits for this exec and the vendor PWM watchdog reboots
 # when early-boot is late, margin ~7 s): it reads only the partition's metadata (about 60 entries, one stat
-# per listed file), the overlay mounts only look up directories: about 60 short processes, roughly 0.2 s.
-# One time budget for the whole boot run, BUDGET (2 s), checked from /proc/uptime (a shell read, no
-# process) before the mount, before every find and before every overlay: over it, bad:slow. With the
-# mount's own 2 s (each try) and each tree listing's 1 s timeout the worst case is about 3 s (a refused type
-# returns at once). 'check' has no budget.
+# per listed file), the overlay mounts only look up directories: about 68 short processes, 0.9 s on the arm64
+# models and 1.9 to 2.15 s on the Z9X HB.
+# One time budget for the whole boot run, BUDGET (4 s; it was 2 s, which the Z9X HB met by chance: a start had
+# Google services or not), checked from /proc/uptime (a shell read, no process) before the mount, before every find
+# and before every overlay: over it, bad:slow. A tree listing has a timeout of 1 s, so with a mounted partition the
+# worst case is about 5 s (a refused type returns at once, each try to mount has its own 2 s). 'check' has no budget.
 TAG=lumen_gapps_addon
 R=${Z9X_ROOT:-}        # empty on the projector; tools/ota/test/gapps.sh points it at a temp dir
 MODE=${1:-boot}
@@ -81,7 +82,7 @@ LOG=$R/metadata/lumen_gapps_addon/log.txt
 FIX=$R/metadata/lumen_gapps_addon/repair
 LOGON=                 # set once a boot run found the partition: its result goes into LOG
 CTX=u:object_r:system_file:s0
-BUDGET=200             # centiseconds for the whole boot run (see above)
+BUDGET=400             # centiseconds for the whole boot run (see above)
 case "$MODE" in
   boot) M=$R/mnt/lumen_gapps_addon ;;
   check) M=$R/mnt/lumen_gapps_addon_check ;;

@@ -318,8 +318,8 @@ cases() {
   fi
   if want repair_over_budget; then
     # the mount tries used the boot run's time budget up: bad:slow before the repair reads anything
-    rbegin repair_over_budget; slow mount 100 erofs; run
-    expect_prop sys.lumen.gapps_addon bad:slow; expect_log "bad:slow: 2000 ms, at repair"
+    rbegin repair_over_budget; slow mount 200 erofs; run
+    expect_prop sys.lumen.gapps_addon bad:slow; expect_log "bad:slow: 4000 ms, at repair"
     cmp -s "$(part).head" "$WORK/broken.head" && [ "$(writes)" = 0 ] || fail "written over the budget"
     end
   fi
@@ -628,29 +628,29 @@ cases() {
     end
   fi
   if want ok_within_budget; then
-    # every find takes 50 ms (about 27 of them, 1.35 s): within the 2 s budget
-    begin ok_within_budget; slow find 5; run
+    # every find takes 100 ms (about 27 of them, 2.7 s, more than a Z9X HB needs for everything): within the 4 s budget
+    begin ok_within_budget; slow find 10; run
     expect_prop sys.lumen.gapps_addon ok; [ "$(overlays)" = 6 ] || fail "$(overlays) overlays"
     end
   fi
   if want bad_slow_mount; then
-    # the ext4 mount takes 2.5 s: the run stops before its first find, the partition is unmounted again
-    begin bad_slow_mount; slow mount 250 ext4; run
-    expect_prop sys.lumen.gapps_addon bad:slow; expect_log "bad:slow: 2500 ms, at MANIFEST"; expect_nothing_mounted
+    # the ext4 mount takes 4.5 s: the run stops before its first find, the partition is unmounted again
+    begin bad_slow_mount; slow mount 450 ext4; run
+    expect_prop sys.lumen.gapps_addon bad:slow; expect_log "bad:slow: 4500 ms, at MANIFEST"; expect_nothing_mounted
     grep -qx "umount $R/mnt/lumen_gapps_addon" "$T/umount.log" || fail "the partition was not unmounted"
     end
   fi
   if want bad_slow_files; then
-    # every find takes 100 ms: the budget runs out at the 20th listed file (the MANIFEST size check is the 1st find)
-    begin bad_slow_files; slow find 10; run
+    # every find takes 200 ms: the budget runs out at the 20th listed file (the MANIFEST size check is the 1st find)
+    begin bad_slow_files; slow find 20; run
     f20=$(awk '$1 !~ /^#/ && $1 !~ /^zip=/ && NF == 3 { if (++n == 20) print $3 }' "$ALLOW")
-    expect_prop sys.lumen.gapps_addon bad:slow; expect_log "bad:slow: 2000 ms, at $f20\$"; expect_nothing_mounted
+    expect_prop sys.lumen.gapps_addon bad:slow; expect_log "bad:slow: 4000 ms, at $f20\$"; expect_nothing_mounted
     [ -z "$(prop sys.lumen.gapps_addon.zip)" ] || fail "sys.lumen.gapps_addon.zip set"
     end
   fi
   if want bad_slow_overlay; then
-    # every overlay mount takes 1 s: the third one is not started, the two before it and the partition go
-    begin bad_slow_overlay; slow mount 100 overlay; run
+    # every overlay mount takes 2 s: the third one is not started, the two before it and the partition go
+    begin bad_slow_overlay; slow mount 200 overlay; run
     expect_prop sys.lumen.gapps_addon bad:slow; expect_log "at overlay $SEP"; expect_nothing_mounted
     [ "$(sed -n 's/^umount //p' "$T/umount.log" | tr '\n' ' ')" = "$R$PR $R$SC $R/mnt/lumen_gapps_addon " ] \
       || fail "undo order: $(tr '\n' ' ' < "$T/umount.log")"
@@ -658,7 +658,7 @@ cases() {
   fi
   if want check_no_budget; then
     # 'check' (the installer, on a running system) has no time budget
-    begin check_no_budget; KEEP_OUT=1; slow find 10; run check
+    begin check_no_budget; KEEP_OUT=1; slow find 20; run check
     [ "$RC" = 0 ] || fail "check exit $RC: $(cat "$T/out")"
     end
   fi

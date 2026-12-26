@@ -161,8 +161,8 @@ write (`conv=fsync`), read-only again, buffers flushed, read back, then the moun
 with it, never again. Anything else is refused without a write; the log line says `repair:refused <why>`,
 `repair:failed <why>` or `repair:done`. The heads it goes by: `release/ota/test/gapps_heads` (`gapps.sh` repairs
 broken.hex into fixed.hex; the Lumen OS Live writer's own host test holds both to the writer and to the stock kernels).
-Bounded: one 2 s budget for the whole run (`bad:slow` when used up), the ext4 mount 2 s, each tree listing
-1 s: at most about 3 s while init waits (the PWM watchdog margin is ~7 s).
+Bounded: one 4 s budget for the whole run (`bad:slow` when used up), each try to mount 2 s, each tree listing
+1 s: at most about 5 s while init waits (the PWM watchdog margin is ~7 s).
 Any failure: the system starts without Google services. The partition is not in /data (kept by factory
 resets) and is kept by Lumen OS updates because every payload is PARTIAL (release/ota/image/README.md). The add-on's files are
 byte for byte the Google edition's MindTheGapps members minus the five it already dropped (Katniss,
