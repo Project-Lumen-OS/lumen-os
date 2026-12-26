@@ -268,7 +268,6 @@ public final class Theme {
         @ThemeColor public static final int BLACK_SCRIM_POWER_A = 0xB3000000;
         @ThemeColor public static final int BLACK_SCRIM_POWER_B = 0xD9000000;
         @ThemeColor public static final int BLACK_SCRIM_RECENTS = 0xE0000000;
-        @ThemeColor public static final int BLACK_SCRIM_UPDATER = 0x99000000;
         @ThemeColor public static final int BLACK_SHADOW_FILES = 0xCC000000;
         @ThemeColor public static final int BLACK_SHADOW_GAME = 0xCC000000;
         @ThemeColor public static final int BLACK_SHADOW_HOME_CLOCK = 0x59000000;
@@ -528,8 +527,6 @@ public final class Theme {
         @ThemeAlpha public static final float SCRIM_POWER_B = 0.85f;
         /** Variant of SCRIM: RecentsView. */
         @ThemeAlpha public static final float SCRIM_RECENTS = 0.88f;
-        /** Variant of SCRIM: NoticeActivity. */
-        @ThemeAlpha public static final float SCRIM_UPDATER = 0.6f;
         /** Variant of SCRIM: WallColorWindows. */
         @ThemeAlpha public static final float SCRIM_WALL_INTRO = 0.72f;
         /** Variant of SCRIM: WallColorWindows. */
@@ -904,11 +901,6 @@ public final class Theme {
          */
         public static final TextStyle TITLE_PANEL = new TextStyle(40, Weight.REGULAR);
         /**
-         * Variant of TITLE: Ui NOTICE_TITLE (the updater (system face)); a size of its own: its role is 30 % or more
-         * away (52 px, regular 400, line 1.18)
-         */
-        public static final TextStyle TITLE_UPDATER_NOTICE = new TextStyle(52, Weight.REGULAR, 1.18f, 0f);
-        /**
          * Variant of TITLE: WallColorWindows; a size of its own: its role is 30 % or more away (40 px, medium 500)
          */
         public static final TextStyle TITLE_WALL = new TextStyle(40, Weight.MEDIUM);
@@ -1101,8 +1093,6 @@ public final class Theme {
         @ThemeDimen public static final int CARD_STORE_MENU = 24;
         /** Variant of CARD: Ui. */
         @ThemeDimen public static final int CARD_UPDATER_CARD = 36;
-        /** Variant of CARD: NoticeActivity. */
-        @ThemeDimen public static final int CARD_UPDATER_CARD_A = 40;
         /** Variant of CARD: LensMemoryActivity. */
         @ThemeDimen public static final int CARD_MT9681 = 56;
         /** Variant of CHIP: FocusCard. */
@@ -1350,7 +1340,7 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_H_AIRPLAY_AUDIO_BOX = 120;
         /** Variant of CARD_PAD_H: MirrorActivity. */
         @ThemeDimen public static final int CARD_PAD_H_AIRPLAY_OVERLAYS = 64;
-        /** Variant of CARD_PAD_H: CastActivity. */
+        /** Variant of CARD_PAD_H: CastViews. */
         @ThemeDimen public static final int CARD_PAD_H_CAST_CARD = 36;
         /** Variant of CARD_PAD_H: Sheet. */
         @ThemeDimen public static final int CARD_PAD_H_FILES_A = 20;
@@ -1378,8 +1368,6 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_H_STORE = 26;
         /** Variant of CARD_PAD_H: StoreStyle. */
         @ThemeDimen public static final int CARD_PAD_H_STORE_PASSPORT = 36;
-        /** Variant of CARD_PAD_H: NoticeActivity. */
-        @ThemeDimen public static final int CARD_PAD_H_UPDATER_A = 64;
         /** Variant of CARD_PAD_H: Ui. */
         @ThemeDimen public static final int CARD_PAD_H_UPDATER_CARD = 16;
         /** Variant of CARD_PAD_H: WallColorWindows. */
@@ -1396,7 +1384,7 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_AIRPLAY_OVERLAYS = 8;
         /** Variant of CARD_PAD_V: Ask. */
         @ThemeDimen public static final int CARD_PAD_V_ASK = 40;
-        /** Variant of CARD_PAD_V: CastActivity. */
+        /** Variant of CARD_PAD_V: CastViews. */
         @ThemeDimen public static final int CARD_PAD_V_CAST = 28;
         /** Variant of CARD_PAD_V: PlacesStrip. */
         @ThemeDimen public static final int CARD_PAD_V_FILES_CARD = 12;
@@ -1418,8 +1406,6 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_STORE_MENU = 18;
         /** Variant of CARD_PAD_V: StoreStyle. */
         @ThemeDimen public static final int CARD_PAD_V_STORE_PASSPORT = 34;
-        /** Variant of CARD_PAD_V: NoticeActivity. */
-        @ThemeDimen public static final int CARD_PAD_V_UPDATER = 56;
         /** Variant of CARD_PAD_V: VideoCards (the video format screen tip). */
         @ThemeDimen public static final int CARD_PAD_V_VIDEO_TIP = 36;
         /** Variant of CARD_PAD_V: WallColorWindows. */
@@ -1432,7 +1418,7 @@ public final class Theme {
         @ThemeDimen public static final int CARD_PAD_V_MT9681_ASK_NAME = 16;
         /** Variant of CARD_PAD_V: LensMemoryActivity. */
         @ThemeDimen public static final int CARD_PAD_V_MT9681_CARD_A = 40;
-        /** Variant of CHIP_PAD_H: CastActivity. */
+        /** Variant of CHIP_PAD_H: CastViews. */
         @ThemeDimen public static final int CHIP_PAD_H_CAST = 18;
         /** Variant of CHIP_PAD_H: FocusCard. */
         @ThemeDimen public static final int CHIP_PAD_H_FOCUS = 64;
@@ -1490,7 +1476,7 @@ public final class Theme {
         @ThemeDimen public static final int ICON_GAP_SETUP_ACTION = 28;
         /** Variant of ICON_GAP: NetworkStep. */
         @ThemeDimen public static final int ICON_GAP_SETUP_CONNECTED = 24;
-        /** Variant of ICON_GAP: NetworkStep, PictureStep, Pill +1. */
+        /** Variant of ICON_GAP: PasswordPage, PictureStep, Pill +1. */
         @ThemeDimen public static final int ICON_GAP_SETUP_PASSWORD = 12;
         /** Variant of ICON_GAP: GoogleStep. */
         @ThemeDimen public static final int ICON_GAP_SETUP_WAIT = 20;
@@ -1506,9 +1492,9 @@ public final class Theme {
         @ThemeDimen public static final int ICON_GAP_UPDATER_ROW = 32;
         /** Variant of ICON_GAP: UpdaterActivity. */
         @ThemeDimen public static final int ICON_GAP_UPDATER_SIDE = 40;
-        /** Variant of INSET: CastActivity. */
+        /** Variant of INSET: CastViews. */
         @ThemeDimen public static final int INSET_CAST_CARD = 12;
-        /** Variant of INSET: CastActivity. */
+        /** Variant of INSET: CastViews. */
         @ThemeDimen public static final int INSET_CAST_CARD_START = 20;
         /** Variant of INSET: SourceMenu. */
         @ThemeDimen public static final int INSET_HOME_A = 18;
@@ -1520,7 +1506,7 @@ public final class Theme {
         @ThemeDimen public static final int INSET_PANEL = 36;
         /** Variant of INSET: LauncherStep. */
         @ThemeDimen public static final int INSET_SETUP_HEAD = 6;
-        /** Variant of INSET: NetworkStep, Ui. */
+        /** Variant of INSET: PasswordPage, Ui. */
         @ThemeDimen public static final int INSET_SETUP_HEADER = 28;
         /** Variant of INSET: LensMemoryActivity. */
         @ThemeDimen public static final int INSET_MT9681_TITLE = 32;
@@ -1566,7 +1552,7 @@ public final class Theme {
         @ThemeDimen public static final int ITEM_GAP_SETUP_B = 84;
         /** Variant of ITEM_GAP: LauncherStep. */
         @ThemeDimen public static final int ITEM_GAP_SETUP_C = 88;
-        /** Variant of ITEM_GAP: NetworkStep, Row, Sheet. */
+        /** Variant of ITEM_GAP: ManualPage, Row, Sheet. */
         @ThemeDimen public static final int ITEM_GAP_SETUP_MANUAL = 20;
         /** Variant of ITEM_GAP: Ui. */
         @ThemeDimen public static final int ITEM_GAP_SETUP_SEPARATOR = 28;
@@ -1582,7 +1568,7 @@ public final class Theme {
         @ThemeDimen public static final int ITEM_GAP_STORE_STEPS = 34;
         /** Variant of ITEM_GAP: StoreStyle. */
         @ThemeDimen public static final int ITEM_GAP_STORE_TAB = 10;
-        /** Variant of ITEM_GAP: NoticeActivity, UpdaterActivity. */
+        /** Variant of ITEM_GAP: UpdaterActivity. */
         @ThemeDimen public static final int ITEM_GAP_UPDATER_BUTTON = 28;
         /** Variant of ITEM_GAP: UpdaterActivity. */
         @ThemeDimen public static final int ITEM_GAP_UPDATER_PROBLEM = 48;
@@ -1598,7 +1584,7 @@ public final class Theme {
         @ThemeDimen public static final int LIST_PAD_FILES = 12;
         /** Variant of LIST_PAD: ListPanel. */
         @ThemeDimen public static final int LIST_PAD_HOME = 40;
-        /** Variant of LIST_PAD: NetworkStep, ThemeStep. */
+        /** Variant of LIST_PAD: ThemeStep. */
         @ThemeDimen public static final int LIST_PAD_SETUP_EMPTY = 28;
         /** Variant of LIST_PAD: NetworkStep. */
         @ThemeDimen public static final int LIST_PAD_SETUP_LIST_EMPTY = 40;
@@ -1722,7 +1708,7 @@ public final class Theme {
         @ThemeDimen public static final int PAGE_PAD_H_PANE_PAD_START = 64;
         /** Variant of PAGE_PAD_H: PinActivity. */
         @ThemeDimen public static final int PAGE_PAD_H_PARENTAL = 28;
-        /** Variant of PAGE_PAD_H: NetworkStep, Field. */
+        /** Variant of PAGE_PAD_H: Field. */
         @ThemeDimen public static final int PAGE_PAD_H_SETUP_FIELD = 28;
         /** Variant of PAGE_PAD_H: DoneStep. */
         @ThemeDimen public static final int PAGE_PAD_H_SETUP_NOTE = 24;
@@ -1796,7 +1782,7 @@ public final class Theme {
         @ThemeDimen public static final int PAGE_PAD_V_SETUP_TOP = 18;
         /** Variant of PAGE_PAD_V: UpdaterActivity. */
         @ThemeDimen public static final int PAGE_PAD_V_UPDATER = 64;
-        /** Variant of ROW_GAP: CastActivity. */
+        /** Variant of ROW_GAP: CastViews. */
         @ThemeDimen public static final int ROW_GAP_CAST = 24;
         /** Variant of ROW_GAP: EyeMaskView. */
         @ThemeDimen public static final int ROW_GAP_EYE_MASK = 60;
@@ -1804,7 +1790,7 @@ public final class Theme {
         @ThemeDimen public static final int ROW_GAP_FILES = 16;
         /** Variant of ROW_GAP: CalmView. */
         @ThemeDimen public static final int ROW_GAP_HOME_A = 12;
-        /** Variant of ROW_GAP: SearchActivity. */
+        /** Variant of ROW_GAP: ResultRows. */
         @ThemeDimen public static final int ROW_GAP_HOME_ROW_GAP = 76;
         /** Variant of ROW_GAP: ShelfView. */
         @ThemeDimen public static final int ROW_GAP_HOME_TOP = 8;
@@ -1842,17 +1828,17 @@ public final class Theme {
         @ThemeDimen public static final int ROW_GAP_SETUP_C = 48;
         /** Variant of ROW_GAP: SetupActivity. */
         @ThemeDimen public static final int ROW_GAP_SETUP_D = 56;
-        /** Variant of ROW_GAP: GoogleStep, NetworkStep, Sheet. */
+        /** Variant of ROW_GAP: GoogleStep, ManualPage, Sheet. */
         @ThemeDimen public static final int ROW_GAP_SETUP_FAILED = 28;
-        /** Variant of ROW_GAP: GoogleStep, NetworkStep. */
+        /** Variant of ROW_GAP: GoogleStep, JoinPage. */
         @ThemeDimen public static final int ROW_GAP_SETUP_FAILED_TOP = 32;
-        /** Variant of ROW_GAP: NetworkStep. */
+        /** Variant of ROW_GAP: ManualPage. */
         @ThemeDimen public static final int ROW_GAP_SETUP_MANUAL = 12;
         /** Variant of ROW_GAP: PictureStep. */
         @ThemeDimen public static final int ROW_GAP_SETUP_TOP = 20;
         /** Variant of ROW_GAP: UpdaterActivity. */
         @ThemeDimen public static final int ROW_GAP_UPDATER_CHANGELOG = 28;
-        /** Variant of ROW_GAP: UpdaterActivity. */
+        /** Variant of ROW_GAP: UpdateScreens. */
         @ThemeDimen public static final int ROW_GAP_UPDATER_PROBLEM = 20;
         /** Variant of ROW_GAP: UpdaterActivity. */
         @ThemeDimen public static final int ROW_GAP_UPDATER_PROGRESS = 24;
@@ -1860,7 +1846,7 @@ public final class Theme {
         @ThemeDimen public static final int ROW_GAP_WALL = 48;
         /** Variant of ROW_PAD_H: Ask, a typed field. */
         @ThemeDimen public static final int ROW_PAD_H_ASK_FIELD = 20;
-        /** Variant of ROW_PAD_H: CastActivity. */
+        /** Variant of ROW_PAD_H: CastViews. */
         @ThemeDimen public static final int ROW_PAD_H_CAST = 20;
         /** Variant of ROW_PAD_H: FileRows. */
         @ThemeDimen public static final int ROW_PAD_H_FILES_BASE_ROW = 28;
@@ -1944,17 +1930,15 @@ public final class Theme {
         @ThemeDimen public static final int SECTION_GAP_SETUP_A = 44;
         /** Variant of SECTION_GAP: LauncherStep. */
         @ThemeDimen public static final int SECTION_GAP_SETUP_B = 64;
-        /** Variant of SECTION_GAP: GoogleStep, NetworkStep, WelcomeStep. */
+        /** Variant of SECTION_GAP: GoogleStep, WelcomeStep. */
         @ThemeDimen public static final int SECTION_GAP_SETUP_BOTTOM = 6;
-        /** Variant of SECTION_GAP: SetupActivity, NetworkStep. */
+        /** Variant of SECTION_GAP: SetupActivity, ManualPage. */
         @ThemeDimen public static final int SECTION_GAP_SETUP_LIST = 28;
-        /** Variant of SECTION_GAP: NetworkStep. */
+        /** Variant of SECTION_GAP: PasswordPage. */
         @ThemeDimen public static final int SECTION_GAP_SETUP_PASSWORD = 18;
-        /** Variant of SECTION_GAP: NoticeActivity. */
-        @ThemeDimen public static final int SECTION_GAP_UPDATER_BOTTOM = 44;
-        /** Variant of SECTION_GAP: NoticeActivity, UpdaterActivity. */
+        /** Variant of SECTION_GAP: UpdaterActivity. */
         @ThemeDimen public static final int SECTION_GAP_UPDATER_MAIN = 24;
-        /** Variant of SECTION_GAP: NoticeActivity, UpdaterActivity. */
+        /** Variant of SECTION_GAP: UpdateScreens. */
         @ThemeDimen public static final int SECTION_GAP_UPDATER_PROBLEM = 20;
         /** Variant of SECTION_GAP: UpdaterActivity. */
         @ThemeDimen public static final int SECTION_GAP_UPDATER_SIDE = 32;
@@ -1972,9 +1956,9 @@ public final class Theme {
         @ThemeDimen public static final int TEXT_GAP_ASK_FIELD = 8;
         /** Variant of TEXT_GAP: CastActivity. */
         @ThemeDimen public static final int TEXT_GAP_CAST_CAP = 40;
-        /** Variant of TEXT_GAP: CastActivity. */
+        /** Variant of TEXT_GAP: CastViews. */
         @ThemeDimen public static final int TEXT_GAP_CAST_HEADER = 10;
-        /** Variant of TEXT_GAP: CastActivity. */
+        /** Variant of TEXT_GAP: CastViews. */
         @ThemeDimen public static final int TEXT_GAP_CAST_HEADER_TOP = 28;
         /** Variant of TEXT_GAP: CastActivity. */
         @ThemeDimen public static final int TEXT_GAP_CAST_SUB = 12;
@@ -2034,9 +2018,9 @@ public final class Theme {
         @ThemeDimen public static final int TEXT_GAP_SETUP_D = 24;
         /** Variant of TEXT_GAP: SetupActivity. */
         @ThemeDimen public static final int TEXT_GAP_SETUP_E = 56;
-        /** Variant of TEXT_GAP: NetworkStep. */
+        /** Variant of TEXT_GAP: ManualPage. */
         @ThemeDimen public static final int TEXT_GAP_SETUP_LIST = 12;
-        /** Variant of TEXT_GAP: NetworkStep. */
+        /** Variant of TEXT_GAP: PasswordPage. */
         @ThemeDimen public static final int TEXT_GAP_SETUP_PASSWORD = 10;
         /** Variant of TEXT_GAP: AliceStep, Sheet. */
         @ThemeDimen public static final int TEXT_GAP_SETUP_SHEET = 20;
@@ -2046,7 +2030,7 @@ public final class Theme {
         @ThemeDimen public static final int TEXT_GAP_SETUP_WORKING = 28;
         /** Variant of TEXT_GAP: StoreStyle. */
         @ThemeDimen public static final int TEXT_GAP_STORE_BY = 8;
-        /** Variant of TEXT_GAP: NoticeActivity, UpdaterActivity. */
+        /** Variant of TEXT_GAP: UpdaterActivity. */
         @ThemeDimen public static final int TEXT_GAP_UPDATER_BODY = 20;
         /** Variant of TEXT_GAP: UpdaterActivity. */
         @ThemeDimen public static final int TEXT_GAP_UPDATER_BRAND = 28;
@@ -2170,8 +2154,6 @@ public final class Theme {
         @ThemeDimen public static final int KEYBOARD_VOICE = 192;
         /** Lumen Keyboard: the microphone button. */
         @ThemeDimen public static final int KEYBOARD_VOICE_BUTTON = 128;
-        /** The updater's statistics notice card (never wider than the screen). */
-        @ThemeDimen public static final int UPDATE_NOTICE_W = 1240;
         /** The widest caption line of a photo screensaver (the Gallery's place and credit); longer ends in an ellipsis. */
         @ThemeDimen public static final int DREAM_CAPTION_W = 1000;
         /** The widest line of a screensaver's own text (the Photos screensaver without photos); longer wraps. */

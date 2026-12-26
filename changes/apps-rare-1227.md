@@ -1,0 +1,6 @@
+- Every projector with updates: a press on the update screen while it still looks whether there is a beta is done when the look is over. Until now it was lost. Checked by tests, not yet on a projector.
+- Every projector with updates: a power cut in the last moment of a download no longer makes it begin anew. The result of an update is said after the restart also when the check for it failed once.
+- Every projector: the child lock keeps what the parent has set in the very moment in which it counts a minute, and a fifth arrow key pressed quickly no longer ends the password screen with an error. Checked by tests, not yet on a projector.
+- Every projector: Home writes no backup of the menus when a setting cannot be read, and never writes its default layout over one of the user that it could not read. Until now such a backup would have taken the setting away.
+- Lumen AirPlay: the page Screen casting no longer builds its rows anew every three seconds, so a press in that moment is not lost. A phone that has just given its code is remembered also when the receiver starts again in that moment. Checked by tests, not yet on a projector.
+- Screen mirroring: one search for phones is planned at a time, and none begins while the projector is off.

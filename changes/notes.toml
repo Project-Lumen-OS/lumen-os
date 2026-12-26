@@ -36,6 +36,7 @@ jmgo = "kd11cn"
 "airplay-pause-1226.md" = "an app of the Store, its page there tells it"
 "auto-colorspace-1217.md" = "a module of the Store, its page there tells it"
 "core-older-images-1224.md" = "it is about the Core of the Store on systems that are older than this one"
+"apps-rare-1227.md" = "moments of less than a second or a power cut in one of them, and nobody has reported one"
 "dv-black-1216.md" = "a module of the Store, its page there tells it"
 "dv-edid-1216.md" = "a module of the Store, its page there tells it"
 "fewer-lines-1226.md" = "some lines of text less, nothing works in another way"
@@ -63,6 +64,15 @@ jmgo = "kd11cn"
 "z6x-pro-flagship-live-1218.md" = "that model is not in this wave"
 
 # ---------------------------------------------------------------- since the betas of 25 December
+[[note]]
+id = "setup-late"
+day = "2026-12-27"
+for = "all"
+from = "setup-late-1227.md"
+en = "The first setup no longer leaves out the picture step on a projector that is slow at its very first start, and it asks for the time zone again when the first answer does not come."
+ru = "Первая настройка больше не пропускает шаг с изображением, если проектор при самом первом включении отвечает не сразу, и ещё раз спрашивает часовой пояс, если первый ответ не пришёл."
+short = ["The first setup always has the picture step.", "Шаг с изображением в первой настройке есть всегда."]
+
 [[note]]
 id = "setup-end"
 day = "2026-12-26"
