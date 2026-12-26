@@ -74,7 +74,7 @@ public interface ZoomHal extends GeometryHal {
     /** DisplayManager 63 zoomControl(q, 10) for q 11 / 12 / 13, (18, 1) for q 18: the stock reads. */
     int zoomQuery(int q) throws Exception;
 
-    /** ProjectorFocusManager 3 autoFocus(47): only from Mt9681Zoom.close (owner unban, unbanned_lumenprojector.tsv). */
+    /** ProjectorFocusManager 3 autoFocus(47): only from Mt9681Zoom.close (owner unban, the column ban of vendors/xgimi/hal/mt9681-aidl/calls.tsv). */
     void zoomAutoFocus() throws Exception;
 
     /** ProjectorFocusManager 94 getShiftProfessionalMode. */

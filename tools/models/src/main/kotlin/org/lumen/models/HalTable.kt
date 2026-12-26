@@ -63,6 +63,11 @@ class Hal internal constructor(val tables: List<HalTable>, val firmwares: List<H
     fun code(service: String, method: String, signature: String, firmware: HalTable.Firmware): Int? =
         on(firmware).firstNotNullOfOrNull { (table, codes) -> table.methods.firstOrNull { it.service == service && it.name == method && it.signature == signature }?.code(codes) }
 
+    /** Whether [service] has another number for a call on [other] than on [firmware]. */
+    fun renumbered(service: String, firmware: HalTable.Firmware, other: HalTable.Firmware): Boolean = on(firmware).zip(on(other)).any { (one, two) ->
+        one.first.methods.any { call -> call.service == service && call.code(one.second).let { it != null && it != (call.code(two.second) ?: it) } }
+    }
+
     companion object {
         /** What [model] says in `hal_tables` and `hal_firmwares`, null for a model whose vendor has no table here. */
         internal fun of(model: Model, table: (String) -> HalTable): Hal? {

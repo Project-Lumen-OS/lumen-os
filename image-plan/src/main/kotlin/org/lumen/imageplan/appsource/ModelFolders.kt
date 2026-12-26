@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.imageplan.appsource
 
+import org.lumen.models.Hal
 import org.lumen.models.Model
 import org.lumen.models.Models
 
@@ -21,6 +22,9 @@ internal class ModelFolders(private val checkout: Checkout) {
 
     /** The word of [model] about [key] of the device. */
     fun device(model: String, key: String): String? = asked { model(model)[Model.DEVICE, key] }
+
+    /** What is known of the service of its vendor. */
+    fun hal(model: String): Hal? = asked { model(model).hal }
 
     /** The words of the table that the name of a file stands for, as `wallcolor.conf` in the folder of a model does for [wallcolor] of the model. None if it stands for no table. */
     fun table(name: String): Map<String, String> {

@@ -33,7 +33,7 @@ internal class AppRules(private val root: Path, private val trees: List<AppTree>
     private fun model(id: String) = models.model(id)
 
     /** Everything that is wrong, one line for each problem. */
-    fun faults(): List<String> = listOf<() -> List<String>>({ HalCalls(trees, ::model, ::table).faults(every) }, ::keys, { Components(trees).faults() }, { trees.flatMap { ModuleTables(it).faults() } }, { PowerMenu(trees).faults(every) }, { CecDefaults(trees) { model(it).vendor }.faults(every) }, { ImageHelpers(trees, ::model, ::text).faults() }).flatMap { question ->
+    fun faults(): List<String> = listOf<() -> List<String>>({ HalCalls(trees, ::model, ::text).faults() }, ::keys, { Components(trees).faults() }, { trees.flatMap { ModuleTables(it).faults() } }, { PowerMenu(trees).faults(every) }, { CecDefaults(trees) { model(it).vendor }.faults(every) }, { ImageHelpers(trees, ::model, ::text).faults() }).flatMap { question ->
         try { question() } catch (wrong: IllegalArgumentException) { listOf(wrong.message ?: "$wrong") }
     }.distinct()
 

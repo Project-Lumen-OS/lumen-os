@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * Which image may talk to the vendor of which projector, and on which stock firmware. The hashes are the answers of the firmwares that somebody has
- * read (research/aidl_codes*.tsv). On any other one the same numbers may be other calls, so nothing is sent.
+ * read (vendors/xgimi/hal-tables/gmpf-aidl). On any other one the same numbers may be other calls, so nothing is sent.
  */
 final class GmpfModelTest {
     private static final String X50 = "715affd032170b4d256c28c9bbc3c6cbaf5de492", X50_V1254 = "ecadd76e79d0cdf0ad9fd7237cba71c772d83729", X50_V1338 = "dda0c216eced6e8f14cbda50c8d2156a5de168f5",

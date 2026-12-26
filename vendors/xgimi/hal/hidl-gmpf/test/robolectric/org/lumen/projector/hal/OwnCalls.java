@@ -32,7 +32,7 @@ import org.lumen.hal.gmpf.GmpfOp;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
- * The calls that only the table of the T10 has (vendors/xgimi/hal-tables/gmpf-hidl-352/hal/codes.from, the lines own), put into the table of the Z9X, with
+ * The calls that only the table of the T10 has (calls.tsv, the column firmwares), put into the table of the Z9X, with
  * which these tests run for every model. The numbers of the level are those of the Z9X, whose library has the call too; the app sends no call 15 or 16 there.
  * The screen of HDR and the positions of the lens have numbers of these tests: their own, 279 and 280 and 97 to 104, are other calls on the Z9X.
  */

@@ -1,5 +1,5 @@
 # XGIMI RS 20 (G0087, stock Product_athenayouth, USB file XGIMI_HORSEPOPULAR_XR03C.bin)
-extends = 'vendors/xgimi/hal-tables/gmpf-hidl-330'
+extends = 'vendors/xgimi/lines/rs20'
 
 [facts]
 code = 'G0087'
@@ -10,6 +10,11 @@ slug = 'rs20'
 [device]
 product = 'Product_athenayouth'
 vendor_firmware = 'v1.6.55'
+hal_firmwares = 'rs20-v1.6.55'
+
+[image]
+# the package of the projector app with the numbers of that library, whose IGmpf2 has 330 methods
+projector = 'rs20-330'
 
 [catalog]
 restore_files = 'v1.6.55:2652705584:https://product-library.static.xgimi.com/firmware/release/MTK9681/athenaultra/MTK9681_DOHKO_1.6.55_20260214-103117/XGIMI_HORSEPOPULAR_XR03C.bin'

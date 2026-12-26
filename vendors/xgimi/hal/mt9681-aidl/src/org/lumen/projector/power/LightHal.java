@@ -7,7 +7,7 @@ package org.lumen.projector.power;
  * GmDisplayManager.setScreenOnOffWithAction(false, 1), which falls back to setScreenOnOff(false) when the vendor says
  * no; services.jar XgimiWindowManagerDomestic.kPPowerPress with the light off: getHumanDetectScreenOnOff() false ->
  * setHumanDetectScreenOnOff(true), then setScreenOnOff(true). Every method is one call with stock values only
- * (devices/g0111/research/allowed_lumenprojector.tsv).
+ * (vendors/xgimi/hal/mt9681-aidl/calls.tsv).
  */
 public interface LightHal {
     /** setScreenOnOffWithAction's action: stock GmDisplayManager.EN_SCREEN_ACTION_SCREEN_ON_OFF, what shutScreen sends. */

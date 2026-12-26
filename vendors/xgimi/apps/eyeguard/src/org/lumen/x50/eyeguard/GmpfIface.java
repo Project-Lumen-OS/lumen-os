@@ -1,13 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-/*
- * GmpfIface: the vendor interfaces of LumenEyeGuard (Gmpf.java), a top-level type since the HAL codes became HalCodes constants
- * (devices/g0111/hal/codes.tsv). The transport keeps the binder and guard state it always had.
- */
 package org.lumen.x50.eyeguard;
 
 import org.lumen.hal.AidlTransport;
 
-
+/** The services of the vendor that the calls of {@link GmpfCall} belong to. */
 enum GmpfIface implements AidlTransport.Service {
     DISPLAY("xgimi.hardware.gmpf.IDisplayManager"),
     SYSTEM("xgimi.hardware.gmpf.ISystemManager"),

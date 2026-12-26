@@ -41,12 +41,12 @@ private val checkout = mapOf(
     "$GAME/module.conf" to "name=lumen-gamemenu\npackage=org.lumen.g\n", "$GAME/$PAD" to "pad",
     "vendors/v/hal/a/src/org/lumen/h/A.java" to "a", "vendors/v/hal/a/image/a.sh" to "sh a", "vendors/v/hal/b/src/org/lumen/h/B.java" to "b",
     "vendors/v/image/kprofiles.tsv" to "# kernels\nprofile\tk1\tarm64\nhub\tk1\t1\tport_k1.ko\taa\nhub\tk2\t1\tport_k2.ko\tbb\n", "inputs.lock" to "name\tfile\tsize\nport-k1\tport_k1.ko\t5000\nport-k2\tport_k2.ko\t7000\n",
-    "vendors/v/lines/one/one.toml" to "[build]\nx = 'y'\n", "vendors/v/lines/one/hal/app/src/org/lumen/h/Codes.java" to "codes one",
-    "vendors/v/lines/two/two.toml" to "[build]\nx = 'y'\n", "vendors/v/lines/two/hal/app/src/org/lumen/h/Codes.java" to "codes two",
+    "vendors/v/lines/one/one.toml" to "[build]\nx = 'y'\n",
+    "vendors/v/lines/two/two.toml" to "[build]\nx = 'y'\n",
     "$HDMI.sh" to "sh hdmi", "$HDMI.rc" to "service hdmi", "$LOADER.sh" to "sh kmod", "$LOADER.rc" to "service kmod", "apps/log.sh" to "log",
     LEFT to left("app/Camera\t-", "${vndk(30)}\tr-m3", "${vndk(33)}\t-", "${vndk(34)}\tr-m1 r-m2"), "image-plan/bases/base-m3/inventory.tsv" to "system/${vndk(30)}\tf\t0644\t0\t0\tlabel\t0x0\t6000\taa\t-\n",
-    "apps/proj/one.layers" to "app Proj\nbase $CORE\nbase $HOST\nbase vendors/v/hal/a\nbase vendors/v/lines/one/hal/app\nmodule lumen-gamemenu\nmenu devices/m1/menu.json assets/lumen_menu/menu.json\nfeature zoom\n",
-    "apps/proj/two.layers" to "app Proj\nbase $CORE\nbase $HOST\nbase vendors/v/hal/a\nbase vendors/v/lines/two/hal/app\nmenu devices/m2/menu.json assets/lumen_menu/menu.json\nparts $PARTS\nfeature old clock\n",
+    "apps/proj/one.layers" to "app Proj\nbase $CORE\nbase $HOST\nbase vendors/v/hal/a\nmodule lumen-gamemenu\nmenu devices/m1/menu.json assets/lumen_menu/menu.json\nfeature zoom\n",
+    "apps/proj/two.layers" to "app Proj\nbase $CORE\nbase $HOST\nbase vendors/v/hal/a\nmenu devices/m2/menu.json assets/lumen_menu/menu.json\nparts $PARTS\nfeature old clock\n",
     "apps/proj/three.layers" to "app Proj\nbase $CORE\nbase vendors/v/hal/b\n",
     "devices/m1/menu.json" to """{"features": {"zoom": {}}, "game_menu": {"enabled": true}}""", "devices/m2/menu.json" to """{"features": {"eye": {}}}""",
     model("m1", "extends = 'vendors/v/lines/one'\n${device("hal_family = 'a'\nkernel = 'k1'\n")}${able("yes")}"), model("m2", "extends = 'vendors/v/lines/two'\n${device("hal_family = 'a'\nkernel = 'none'\n")}${able("no")}"),
@@ -184,8 +184,6 @@ class IsolationTest {
     }
 
     @Test fun vendorInterface(): Unit = lab.run {
-        named(missing("m1", "the vendor interface vendors/v/lines/one (one)") + "its model.toml extends this table") { lose("m1", "src/org/lumen/h/Codes.java") }
-        named(foreign("m1", "the vendor interface vendors/v/lines/two (two)", "P-m1"), foreign("m1", "the class src/org/lumen/h/Codes2.java (no part of Proj)", "vendors/v/lines/two")) { give("m1", "m2", "src/org/lumen/h/Codes.java") { it.replace("h/Codes.java\t", "h/Codes2.java\t") } }
         named(missing("m3", "the vendor interface vendors/v/hal/b (b)") + "it is the hal_family of the model") { lose("m3", "src/org/lumen/h/B.java") }
         named(foreign("m3", "the vendor interface vendors/v/hal/a (a)", "P-m3")) { give("m3", "m1", "src/org/lumen/h/A.java") }
     }

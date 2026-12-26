@@ -23,14 +23,10 @@ hal_family = 'aidl-gmpf'
 install_flow = 'live-install'
 ota_engine = 'update_engine'
 prop_namespace = 'ro.lumen'
-hal_calls = 'LumenProjector:devices/g0130/research/allowed.tsv'
-hal_codes = 'devices/g0130/research/aidl_codes.tsv'
-# V6.17.12: XGIMI changed the frozen gmpf V1 in place (hash 715affd0, 40 methods more, FOCUS 102 changed): every call
-# the app sends must be the same row in both tables. V6.17.18 (build of 2026-11-25) answers the same hash, so it has this table too
-hal_codes_also = 'devices/g0130/research/aidl_codes_v61712.tsv'
-hal_banned = 'devices/g0130/research/banned.tsv'
-# what the projector app may call of those: PowerManager 6 goToSleep(0, 0), the stock xgimiPrepareSleep step only
-hal_unbanned = 'LumenProjector:devices/g0130/research/unbanned_lumenprojector.tsv'
+hal_tables = 'vendors/xgimi/hal-tables/gmpf-aidl'
+# V6.17.12: XGIMI changed the frozen gmpf V1 in place (40 methods more, ProjectorFocusManager 102 changed), so every call that the app
+# sends has to be the same on both. V6.17.18 (build of 2026-11-25) gives the same answer
+hal_firmwares = 'hb-v6.16.24 hb-v6.17.12 hb-v6.17.18'
 apps = 'LumenProjector LumenFrameworkOverlay LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 
 [image]
@@ -63,5 +59,5 @@ miracast = '1'
 model = '{code}'
 type = '3'
 ambient_light = 'false'
-# the stock calls (codes in hal/codes.tsv) and the event that the flow follows
+# the stock calls (vendors/xgimi/hal/aidl-gmpf/calls.tsv) and the event that the flow follows
 hal = 'DisplayManager 150 setAEOnOff, 108 startAutoColor, 115 setAutoColorCalibration, 114 setAutoColorDefault; events ProjectorFocusManager 1 setFocusCallback, type 11001'

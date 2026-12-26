@@ -5,7 +5,7 @@ import static org.lumen.hal.gmpf.GmpfOp.*;
 
 import org.lumen.hal.gmpf.GmpfCodes;
 
-/** The codes of the shared gmpf calls on the HIDL gmpf family (IGmpf and IGmpf2): each op to its generated HalCodes constant (devices/g0082/hal/codes.tsv; a derived table of another firmware keeps the rows of the methods it has). */
+/** The codes of the shared gmpf calls on the HIDL gmpf family (IGmpf and IGmpf2): each op to its generated HalCodes constant (calls.tsv). A constant is null on a firmware without the call, and then the op is not there. */
 final class OpCodes {
     private OpCodes() {}
 
@@ -148,7 +148,9 @@ final class OpCodes {
             .put(UI_HEART_BEAT_SET, HalCodes.GMPF_UI_HEART_BEAT_SET)
             .put(ZOOM_CONTROL, HalCodes.GMPF_ZOOM_CONTROL)
             .put(ZOOM_FINISH, HalCodes.GMPF_ZOOM_FINISH)
-            .put(ZOOM_START, HalCodes.GMPF_ZOOM_START);
+            .put(ZOOM_START, HalCodes.GMPF_ZOOM_START)
+            // on the firmwares of some models only, see the column firmwares of calls.tsv
+            .put(SET_SYSTEM_LISTENER, HalCodes.GMPF_SET_SYSTEM_LISTENER);
 
     static final GmpfCodes<HidlCode> GMPF2 = new GmpfCodes<HidlCode>()
             .put(DO_KEYSTONE_RATIO, HalCodes.GMPF2_DO_KEYSTONE_RATIO)
@@ -210,5 +212,23 @@ final class OpCodes {
             .put(TOGGLE_AI_CONTRAST, HalCodes.GMPF2_TOGGLE_AI_CONTRAST)
             .put(TOGGLE_AUTO_MODE, HalCodes.GMPF2_TOGGLE_AUTO_MODE)
             .put(TOGGLE_FD_BOOST, HalCodes.GMPF2_TOGGLE_FD_BOOST)
-            .put(TOGGLE_HDR_DY_TONE_MAPPING, HalCodes.GMPF2_TOGGLE_HDR_DY_TONE_MAPPING);
+            .put(TOGGLE_HDR_DY_TONE_MAPPING, HalCodes.GMPF2_TOGGLE_HDR_DY_TONE_MAPPING)
+            // on the firmwares of some models only, see the column firmwares of calls.tsv
+            .put(GET_DYNAMIC_BLACK_LEVEL, HalCodes.GMPF2_GET_DYNAMIC_BLACK_LEVEL)
+            .put(SET_DYNAMIC_BLACK_LEVEL, HalCodes.GMPF2_SET_DYNAMIC_BLACK_LEVEL)
+            .put(GET_VIBRANT_HDRX_COEFF, HalCodes.GMPF2_GET_VIBRANT_HDRX_COEFF)
+            .put(SET_VIBRANT_HDRX_COEFF, HalCodes.GMPF2_SET_VIBRANT_HDRX_COEFF)
+            .put(GET_SCREEN_META_DATA, HalCodes.GMPF2_GET_SCREEN_META_DATA)
+            .put(SET_SCREEN_META_DATA, HalCodes.GMPF2_SET_SCREEN_META_DATA)
+            .put(GET_CONSOLE_ENABLE, HalCodes.GMPF2_GET_CONSOLE_ENABLE)
+            .put(SET_CONSOLE_ENABLE, HalCodes.GMPF2_SET_CONSOLE_ENABLE)
+            .put(GET_CONSOLE_SERIES_HOST, HalCodes.GMPF2_GET_CONSOLE_SERIES_HOST)
+            .put(SET_CONSOLE_SERIES_HOST, HalCodes.GMPF2_SET_CONSOLE_SERIES_HOST)
+            .put(GET_CONSOLE_ALL_ACK_ENABLE, HalCodes.GMPF2_GET_CONSOLE_ALL_ACK_ENABLE)
+            .put(SET_CONSOLE_ALL_ACK_ENABLE, HalCodes.GMPF2_SET_CONSOLE_ALL_ACK_ENABLE)
+            .put(GET_CONSOLE_GROUP_ACK_ENABLE, HalCodes.GMPF2_GET_CONSOLE_GROUP_ACK_ENABLE)
+            .put(SET_CONSOLE_GROUP_ACK_ENABLE, HalCodes.GMPF2_SET_CONSOLE_GROUP_ACK_ENABLE)
+            .put(GET_CONSOLE_ID, HalCodes.GMPF2_GET_CONSOLE_ID)
+            .put(SET_CONSOLE_ID, HalCodes.GMPF2_SET_CONSOLE_ID)
+            .put(SET_CONSOLE_CMD, HalCodes.GMPF2_SET_CONSOLE_CMD);
 }

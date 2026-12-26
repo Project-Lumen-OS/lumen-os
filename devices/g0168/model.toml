@@ -20,9 +20,8 @@ slug = 'rs30prohighlight'
 [device]
 product = 'Product_athena35pro'
 vendor_firmware = 'v1.2.5'
-# the gmpf code table of its build: the G0170 v1.2.5 one (one vendor partition, one interface hash)
-hal_codes = 'devices/g0170/research/aidl_codes_v125.tsv'
-gmpf_hash = 'rs30-ultra'
+# the gmpf interface of its build: that of the G0170 v1.2.5 (one vendor partition, one interface hash)
+hal_firmwares = 'rs30-highlight-v1.2.5'
 
 [catalog]
 # The way back (Settings > About > Back to the XGIMI system): the official XGIMI file of its own stock v1.2.5, the

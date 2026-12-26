@@ -93,10 +93,10 @@ own eye-protection cover (light flag 0x400, events 503 / 603). None of them is s
 - A cover that fails 3 times or sticks for 15 s: "the picture could not be turned off, do not look into the lens"
   (FAILED). A dialog (`NoticeActivity`, dark card, TvFocus OK button) when it runs as a persistent system app, a long
   toast otherwise.
-- The complete call list is `devices/g0111/research/allowed_x50eyeguard.tsv` (8 calls), enforced by
+- The complete call list is `vendors/xgimi/apps/eyeguard/calls.tsv` (8 calls), enforced by
   the rules of the packages on the sources (`appRules`) and the dex (`dexRules`). None of 61, 66, 101 and 126 is one of them, and every test of
   the whole app looks at what its vendor got. Interface guard: version 1 and a hash that the rule of the model takes on the firmware that
-  runs (`org.lumen.hal.GmpfHash`), or nothing is sent. Every table behind these hashes has the calls of this app with the same codes.
+  runs (`org.lumen.hal.GmpfModel`), or nothing is sent. Every table behind these hashes has the calls of this app with the same codes.
 - Works on every model of `org.lumen.hal.GmpfModel` (`Device`: `ro.lumen.device` and `ro.boot.xgimi.modelname` name the
   same row). An image of the family on another model keeps the cover up (`ForeignBlank`); on any other image the app is idle.
 

@@ -24,8 +24,8 @@ changed. Its vendor image is 8192 bytes larger, so the line's budget keeps that 
 v1.3.1 and each version goes back with its own official file.
 
 What the line shares with the RS30 family: the arm32 base and recipe of the G0155 (`image-plan/layer/recipes/rs30.tsv`),
-the kernel line, the boot HAL, fstab, the VNDK and the gmpf table of the G0155 v1.1.42 (`research/aidl_codes_v131.tsv`,
-`GmpfHash.MIRA_RULE`: lens memory at ProjectorFocusManager 107..111, isKeystoneAdjusted, no rainbow reduction). Its own
+the kernel line, the boot HAL, fstab, the VNDK and the gmpf calls of the G0155 v1.1.42 without the rainbow reduction
+(`vendors/xgimi/hal-tables/gmpf-aidl`, column mira-v1.3.1: lens memory at ProjectorFocusManager 107..111, isKeystoneAdjusted). Its own
 data: the line's menu layer (`mira.menu.json`: its picture modes, colour temperature, the rows its trees lack), the blob
 allow list (`image/mira_blobs_allow.txt`), each model's stock model props, wall colour and tree rows, and what the
 projector app needs to know of the stock (`hal/picture_modes.tsv`, `hal/stock_rows.tsv`, the AURA 3 Max has its own in `devices/g0104/hal`).

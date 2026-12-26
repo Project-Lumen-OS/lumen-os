@@ -32,9 +32,6 @@ channel = 'none'
 keys_dir = '{keys}/{codename}'
 # no fastbootd flow uses it (install_flow live)
 fastboot_product = 'none'
-# the per-app exception of the HB line (PowerManager 6 goToSleep(0, 0), the stock xgimiPrepareSleep step), this
-# model's own list
-hal_unbanned = 'LumenProjector:devices/g0147/research/unbanned_lumenprojector.tsv'
 
 [image]
 flags = 'liveonly lumen pub'

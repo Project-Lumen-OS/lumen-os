@@ -25,8 +25,7 @@ The G0155's data with its own identity, through the Flagship line file `vendors/
 family): the same base `arm32` (`docs/BASE.md`), the same recipe (`image-plan/layer/recipes/rs30.tsv`,
 this model's files and identity as words of `[image]`), the same MT9681 apps. Read from v1.2.11:
 - settings tree `settings_tree_product_athena35profs` = `athena35ultramax` node for node (383 nodes, same order);
-- gmpf interface hash 3a8aa5e6 = GmpfHash.RS30, the code table row for row the G0155 v1.1.42 one
-  (`devices/g0155/research/aidl_codes.tsv`);
+- the gmpf interface of the G0155 v1.1.42 (hash 3a8aa5e6, `vendors/xgimi/hal-tables/gmpf-aidl`, column rs30-flagship-v1.1.42);
 - feature.xml = the G0155 one of the same build (only a comment differs); against the G0155 v1.1.42 file that its
   profile follows, `support_vrr_only_at_top_speed` is false (VRR at any game speed, `menu.json` game_menu);
 - every stock file the blobs reader takes has the sha256 of the G0155 v1.1.42 set (`image/g0171_blobs_allow.txt`, its

@@ -58,7 +58,7 @@ An example: on the RS 20 the light does not come back after a screensaver.
 
 1. **The part.** The [table of the parts](../apps/LumenProjector/README.md) has `screensaver`, and that it asks the adapter for a `ScreensaverLight`. Another app has a table of its classes in its own README.
 2. **The adapter.** [vendors/xgimi/hal](../vendors/xgimi/hal/README.md) says that the RS 20 has `gmpf` and `hidl-gmpf`. `git grep -l ScreensaverLight -- vendors` names the class in them, `dream/DreamLamp`. The state and the decision are there: which level is owed, and when it may go back.
-3. **The call.** The class asks a client, `GmpfClient.setLampLevel`. The number of the call and its values are in the table of the calls, `devices/g0082/hal/codes.tsv`.
+3. **The call.** The class asks a client, `GmpfClient.setLampLevel`. The call and its values are a line of `vendors/xgimi/hal/hidl-gmpf/calls.tsv`, and its number is that of the firmware in `vendors/xgimi/hal-tables/gmpf-hidl/codes.tsv`.
 4. **The test.** `git grep -l DreamLamp -- '*Test.java'` names `LentLightTest`, and `./gradlew :hidl-gmpf:robolectricTest --tests '*LentLightTest'` asks only this one ([which task a test has](TESTING.md#modules-with-junit)).
 
 ## The modules of the Store

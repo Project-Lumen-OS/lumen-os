@@ -13,7 +13,7 @@ import org.lumen.projector.FakeHwParcel;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
-/** What the table of a HIDL model allows is all that its transport sends: hal/codes.tsv, the last column. */
+/** What the table of a HIDL model allows is all that its transport sends: calls.tsv, the column values. */
 @RunWith(RobolectricTestRunner.class)
 @Config(shadows = {FakeHwBinder.class, FakeHwParcel.class})
 public final class HidlValuesTest {

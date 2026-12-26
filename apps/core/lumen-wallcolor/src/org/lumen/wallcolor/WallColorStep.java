@@ -3,7 +3,7 @@ package org.lumen.wallcolor;
 
 /**
  * The four stock vendor calls of the wall colour adaptation, in the order the stock flow makes them. Each projector's
- * WallColorHal maps them onto its own HAL client (codes in devices/&lt;c&gt;/hal/codes.tsv). No other vendor call is part
+ * WallColorHal maps them onto its own HAL client (calls.tsv of the adapter). No other vendor call is part
  * of the feature: never the factory calibration (startAutoColorCalibration, its check, its data).
  */
 public enum WallColorStep {

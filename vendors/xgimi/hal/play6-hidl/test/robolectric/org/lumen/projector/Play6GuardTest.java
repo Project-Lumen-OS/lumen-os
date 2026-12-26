@@ -31,7 +31,7 @@ public final class Play6GuardTest {
         PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.root"), "devices/g0058/hal/picture_modes.tsv")));
         g = new Play6Gmpf();
         assertThat(g.connect()).isTrue();
-        guard = SetterGuard.hidl("vendors/xgimi/hal-tables/gmpf-hidl/play6-v1.7.116.tsv");
+        guard = SetterGuard.hidl("play6-v1.7.116");
     }
 
     @After public void over() { guard.close(); }

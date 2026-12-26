@@ -3,10 +3,8 @@ package org.lumen.hal;
 
 /**
  * lumen-hal: the argument range of one allow-listed call, checked by {@link AidlTransport} on the written argument words
- * before anything is sent (plain Java, host-tested). The HIDL transport asks it too, with the last column of hal/codes.tsv. The same text is the "args:" column of the app's allow list
- * (devices/<c>/research/allowed_<app>.tsv) and of a per-app unban list (unbanned_<app>.tsv); the rules of the packages
- * (./gradlew :image-plan:appRules) hold the enum Call text equal to those columns, so a range is written once and enforced twice: by the build
- * check on the sources and by the transport on the device.
+ * before anything is sent (plain Java, host-tested). The HIDL transport asks it too. The text is
+ * the column values of the list of calls of the app (calls.tsv beside its sources), which the class with its calls is made of.
  *
  * Grammar: spec = alt (";" alt)*; alt = "-" (no argument word) | word ("," word)*; word = INT | INT ".." INT |
  * INT ("|" INT)+ (one of these values) | "f:" FLOAT (one float word, compared by its bits) | "f:" FLOAT ".." FLOAT (one

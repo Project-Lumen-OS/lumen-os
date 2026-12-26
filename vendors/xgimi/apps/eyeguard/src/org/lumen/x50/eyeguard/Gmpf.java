@@ -10,12 +10,12 @@ import org.lumen.hal.GmpfModel;
 /**
  * The one path from this app to XGIMI's stable AIDL vendor services
  * "xgimi.hardware.gmpf.I{Display,System,Power}Manager/default" (format aidl, V1, hash rule of the model,
- * org.lumen.hal.GmpfModel; devices/g0111/research/aidl_codes.tsv). Raw Binder transactions laid out as the stock Java
+ * org.lumen.hal.GmpfModel). Raw Binder transactions laid out as the stock Java
  * proxies: writeInterfaceToken + arguments -> transact -> readException + value (the wire of
  * AidlCaller of the projector app).
  *
- * Allow list: only the members of {@link GmpfCall} can be sent; the list equals devices/g0111/research/allowed_x50eyeguard.tsv
- * and is held to it by the rules of the packages (also on the dex). Writes are
+ * Allow list: only the members of {@link GmpfCall} can be sent; it is made of the list calls.tsv
+ * beside the app, and the rules of the packages hold it to that list and to every firmware (also on the dex). Writes are
  * only the stock boot handshake (Handshake), each value a constant of one method: SystemManager 32 setBootAnimState
  * 1 / 2, 36 setSystemUIState 1, PowerManager 2 goToBootCompleted 0 / 1. Getters: 127 eye-protection mode, 62 the
  * user's eye-protection switch, 33 boot-animation state.
@@ -28,9 +28,8 @@ import org.lumen.hal.GmpfModel;
  * the blank is this app's own full-screen cover (Cover). Nothing on the laser current or the heartbeat (99 / 100).
  *
  * Guard: before the first call on an interface getInterfaceVersion must be 1 and getInterfaceHash a hash the model's
- * rule accepts (org.lumen.hal.GmpfHash: the X50 v1.2.64 hash on any firmware, the v1.2.54 hash only on v1.2.54, whose
- * table devices/g0111/research/aidl_codes_v1254.tsv is v1.2.64's without DisplayManager 217..223, every call of this
- * class with the same code and signature there; the RS30 hash on the RS30); a mismatch closes that interface for the
+ * rule accepts (on an X50 that of v1.2.64 on any firmware and that of v1.2.54 only on v1.2.54; every call of this class has
+ * the same number on each of them); a mismatch closes that interface for the
  * process (an HB, whose hash differs, or another firmware gets nothing).
  * checkService only (never the blocking getService); calls on the main thread are refused. The guard, the transaction and the
  * call log are those of the shared org.lumen.hal.AidlTransport (vendors/xgimi/modules/lumen-hal).

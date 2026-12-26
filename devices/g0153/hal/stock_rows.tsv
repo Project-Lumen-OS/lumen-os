@@ -8,7 +8,7 @@
 # original_timing: its app sends setOutputTiming(6) with every original frame and never looks at real_cinema_mode, which its feature.xml has.
 # pan_tilt: feature.xml support_pantilt_type 1, support_zoom_and_displacement_type 2.
 G0153	traits	dolby_modes original_frame original_timing pan_tilt
-# high_altitude_mode is in its tree: SystemManager 226 and 227, in the table of the line (devices/g0155/research/aidl_codes.tsv). digital_move is the
+# high_altitude_mode is in its tree: SystemManager 226 and 227, in the table of the line (vendors/xgimi/hal-tables/gmpf-aidl/codes.tsv). digital_move is the
 # screen displacement with the pan-tilt head.
 G0153	rows	settings.high_altitude zoom.move
 # Rows of the family that are off: not in its stock (lens memory, level angles, automatic mode switch, style filter), or not read (the fit to the

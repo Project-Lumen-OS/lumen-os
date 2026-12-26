@@ -37,9 +37,8 @@ the row and its words        the stock's order of calls        one method, one c
 ```
 
 - **A sequence is what the stock does**, call by call, and its comment names the place in the stock. Interfaces and sequences are plain Java, so tests run without a projector.
-- **Only what is in `GmpfCall` can go out.** The list is one for all clients. `./gradlew :image-plan:appRules` compares it with the reviewed list of the models
-  (`research/allowed_lumenprojector.tsv`) and with the code table of every firmware, and `dexRules` asks the finished package again. The codes are in `HalCodes`, made from
-  `devices/g0111/hal/codes.tsv` by `./gradlew generateHalCodes`.
+- **Only what is in `GmpfCall` can go out.** The list is one for all clients, made of `calls.tsv` by `./gradlew generateHalCodes`. `./gradlew :image-plan:appRules` compares it with that list and with the
+  calls of every firmware (`vendors/xgimi/hal-tables/gmpf-aidl`), and `dexRules` asks the finished package again.
 - **Fail closed.** An interface with an unknown hash gets nothing, a call that this firmware does not have is not sent, and neither is one whose row the stock of the model
   does not have. No motor, corner or placement moves on a model until its table says that somebody has read these calls in its own stock (`ModelMenu.MOVES`, the row `proven`).
 - **After every write the vendor is asked again.** The menu shows what it answers. A value that none of the options names is the word "" (`Mt9681Rows.word`): the list stays open and says Other.
@@ -54,7 +53,7 @@ Never sent: 56 generateLogoByTrapezoid (the vendor draws its boot logo by itself
 
 ### A new call
 
-1. A row in `devices/g0111/hal/codes.tsv`, then `./gradlew generateHalCodes`. A line in `GmpfCall` with the values that may go out, and the same one in `devices/g0111/research/allowed_lumenprojector.tsv`.
+1. A line in `calls.tsv` with the number, the values that may go out and who sends the call in the stock, then `./gradlew generateHalCodes`, which writes `GmpfCall`.
 2. A method in the client of its subject, and the row in its `Mt9681...Rows`. `ModelRows.BASE` names a row that every model has, `rows` in `hal/stock_rows.tsv` one that only some have. If those need classes of their own, it is a part, as `parts/altitude`.
 3. A door in `VendorDoors` of the tests: `VendorGuardTest` then calls it with every number, on every model and firmware.
 

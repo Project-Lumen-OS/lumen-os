@@ -39,7 +39,7 @@ public final class AidlGuardTest {
     @Before public void aVendor() throws Exception {
         Vendor.reset();
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
-        guard = SetterGuard.aidl("devices/g0130/research/aidl_codes.tsv");
+        guard = SetterGuard.aidl("hb-v6.16.24");
         on("G0130");
         g = new GmpfClient((type, value) -> { });
         g2 = new Gmpf2Client();

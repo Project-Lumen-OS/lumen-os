@@ -24,7 +24,7 @@ What you may do with the image is another question. It is not signed and has the
 | `ro.vndk.version` | `vendor_sdk` in `[device]`: the Android version of the vendor part, and so which libraries of the base the image keeps for its programs |
 | `/proc/version` (`adb shell cat /proc/version`) | `kernel` in `[device]`: the name of the row with this line in `vendors/<maker>/image/kprofiles.tsv` |
 | `CONFIG_USERFAULTFD` in its boot image (`tools/kt/kt kmod config BOOT_IMAGE`) | `uffd` in `[image]`, and with it the Android base ([BASE.md](BASE.md)) |
-| the library of the interface `gmpf` in its vendor partition (`tools/kt/kt hal-codes hidl LIB > TABLE.tsv`, or `tools/kt/kt hal-codes aidl LIB JAR > TABLE.tsv`) | the numbers of its calls, to compare them with the table of the nearest family |
+| the library of the interface `gmpf` in its vendor partition (`tools/kt/kt hal-codes hidl LIB rs20-v1.6.60 "where it is from"`, or `aidl LIB JAR ...`) | `hal_firmwares` in `[device]`: the numbers of its calls come into `vendors/xgimi/hal-tables`, and the tool says which interface is the nearest and what is different |
 
 **A fact that nobody has read has a word of its own.** `uffd = 'unread'`, `kernel = 'none'` (then no module of Lumen is in the image), `hdmi_receiver = 'no'`, a row of the menu that is off with the state `unread`
 ([the menu](../devices/README.md#the-menu)). Never write the value of a sister because it is probably the same: two firmwares with one name for an interface can have other numbers for its calls, and a wrong number moves a motor or switches a laser.
@@ -132,7 +132,7 @@ These tables are still written by hand, because they are evidence or a decision 
 | `projection_screen.json` and `picture_image.json` in `apps/core/lumen-menu/test/stock` | the nodes of its tree of the original settings, if the tree that its `sections` name is not there yet |
 | `vendors/<maker>/remotes/own_remotes.tsv` | the remote that it comes with, if its menu has the row `focus.guide`. Where units come with different ones there is no row, and the hint in its menu is `focus_guide_remote` |
 | `hal/stock_rows.tsv` and `hal/picture_modes.tsv` of the line, on the MT9681 | the light and the picture modes. Add the code only after you have read its own firmware: without a row it has no light level, no iris and no dynamic black, and without its row `proven` no motor, no corner and no placement moves. What the table does not have is `off` in its menu |
-| `SET_CUSTOMIZED_3D_LUT` in `GmpfCall.java` of the MT9681 and its line in `devices/g0111/research/allowed_lumenprojector.tsv` | the path of the model's own colours, `/mnt/vendor/xgimiconfig/<CODE>/HDR/3dlut0.cube`, as the numbers that go to the vendor: its length, then two characters in each number, the first in the low half. Without it the row `picture.style_filter` cannot be taken back |
+| `SET_CUSTOMIZED_3D_LUT` in `GmpfCall.java` of the MT9681 and its line in `vendors/xgimi/hal/mt9681-aidl/calls.tsv` | the path of the model's own colours, `/mnt/vendor/xgimiconfig/<CODE>/HDR/3dlut0.cube`, as the numbers that go to the vendor: its length, then two characters in each number, the first in the low half. Without it the row `picture.style_filter` cannot be taken back |
 | `image-plan/published/codes.tsv` | a row with the name of the line, only if a package of this line has another package name than that of the others |
 | `tools/release/wave.tsv` | a row, once it is a part of the betas |
 
@@ -265,7 +265,7 @@ without `trial.sh.in` the kit of a release stops with `the start of a trial on t
 with the next one. Rows for a call that you only guess are worse than none.
 
 **3. Write the bridge.** A module `vendors/<maker>/modules/<bridge>` with `module.conf`: the calls as a closed list (`SharkCall`), the transport with the one place that sends (`SharkHidl`), and the sequences of the stock over an interface that a test can play (`DlpPower`). Its folder `test` with
-`build.gradle.kts` makes it a project, so `./gradlew :<bridge>:check` runs its tests, and one of them holds the list of calls to the table of step 2. `hal_calls` in `[device]` names a list that `appRules` compares with the code tables of every firmware. It knows the two ways
+`build.gradle.kts` makes it a project, so `./gradlew :<bridge>:check` runs its tests, and one of them holds the list of calls to the table of step 2. `hal_tables` and `hal_firmwares` in `[device]` name what is known of the vendor, and `appRules` compares the list `calls.tsv` beside the bridge with it. It knows the two ways
 of XGIMI, HIDL and AIDL. With `none` nobody asks but your own test.
 
 **4. Write the adapter.** `vendors/<maker>/hal/<interface>/src/org/lumen/projector` has four classes that every adapter needs, and `vendors/jmgo/hal/jmgo-hidl` shows how little each of them can be:

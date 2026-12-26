@@ -63,7 +63,7 @@ public final class Family {
     /** power.StandbyActivity: the hold never lasts longer, also with the waking key held down. */
     public static final long WAKE_HOLD_MAX_MS = 1500;
 
-    /** power.VendorHalt: whether the stock tells the vendor before a power off and a restart to stop its parts: nobody has read the shutdown of its stock services.jar, so the exception of unbanned_lumenprojector.tsv stays at (0, 0). */
+    /** power.VendorHalt: whether the stock tells the vendor before a power off and a restart to stop its parts: nobody has read the shutdown of its stock services.jar, so its call in calls.tsv stays at (0, 0). */
     public static final boolean HALT_STEP = false;
 
     /** ManualFocusWindow: none on the HB (its stock wheel path is not read yet). */
@@ -321,7 +321,7 @@ public final class Family {
         return org.lumen.projector.hal.GmpfClient.nuiReaderReady();
     }
 
-    /** No vendor UI watchdog on the HB: its calls (DisplayManager 99 / 100) are not in the code table (devices/g0130/research/banned.tsv). */
+    /** No vendor UI watchdog on the HB: its calls (DisplayManager 99 / 100) are not reviewed yet (vendors/xgimi/hal-tables/gmpf-aidl/banned.tsv). */
     public static void eyeWatchdog(boolean on) {
     }
 

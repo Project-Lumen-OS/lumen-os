@@ -10,8 +10,8 @@ plugins {
     id("lumen.kotlin")
 }
 
-// The menu of a model has one reader, and it lies with the program that makes the packages.
-tasks.compileKotlin { source(rootDir.resolve("image-plan/src/main/kotlin/org/lumen/imageplan/ProjectorMenu.kt")) }
+// The classes with the calls to a vendor have one maker, and it lies with the program that makes the packages.
+tasks.compileKotlin { source(rootDir.resolve("image-plan/src/main/kotlin/org/lumen/imageplan/appsource/HalClasses.kt")) }
 // The app reads the table of HDMI-CEC with the same classes. tokens.json has fractions, which the reader of the menus refuses, and that of the apps does not.
 sourceSets.main {
     java {
@@ -48,8 +48,8 @@ fun subject(task: String, name: String, what: String, vararg files: String) {
 
 subject("generateCec", "cec", "the HDMI-CEC defaults of the projectors of XGIMI as resources of Android",
     "devices/_image/cec_*.tsv", "vendors/xgimi/overlays/framework/res/values/lumen_cec.xml", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/**/*.toml")
-subject("generateHalCodes", "halCodes", "the classes with the codes of the vendor HALs, and the tables of the firmwares that number the same calls in another way",
-    "devices/*/hal/*", "vendors/xgimi/hal/**", "vendors/xgimi/hal-tables/**", "vendors/xgimi/apps/eyeguard/src/**/HalCodes.java", "devices/_menu/*.json", "vendors/**/*.menu.json")
+subject("generateHalCodes", "halCodes", "the classes with the calls to the vendor HALs",
+    "vendors/**/calls.tsv", "vendors/*/hal-tables/**", "vendors/**/hal/GmpfCall.java", "vendors/**/hal/HalCodes.java", "vendors/**/eyeguard/GmpfCall.java", "vendors/**/GmpfIface.java", "devices/ALIASES.tsv", "devices/*/model.toml", "vendors/**/*.toml")
 subject("generateKeyboard", "keyboard", "the Cyrillic and Arabic pages of Lumen Keyboard", "apps/keyboard/res/xml/lumen_*.xml")
 subject("generateRemotes", "remotes", "the catalog of the remotes and the table of their keys in lumen-remote",
     "vendors/xgimi/remotes/*.tsv", "apps/core/lumen-remote/src/org/lumen/remote/RemoteCatalog.java", "apps/core/lumen-remote/src/org/lumen/remote/keys/KeyTable.java")

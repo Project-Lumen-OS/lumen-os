@@ -101,14 +101,14 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         val modes = rows.any { it[7] == "yes" }
         val own = files.text("devices/${model.id}/hal/model_features.tsv")?.let { files.rows("devices/${model.id}/hal/model_features.tsv") }?.associate { it[0] to words(it.getOrElse(1) { "" }) }
         val hidden = own?.let { table -> has.filter { (code, stock) -> (ANTI in table[code].orEmpty()) == stock }.map { (code, stock) -> "hal/model_features.tsv ${if (stock) "hides" else "does not hide"} $ANTI on $code" } }.orEmpty()
-        val calls = if (model[Model.DEVICE, AppTables.GMPF_HASH] == null) emptyList() else has.filterKeys { it in model.codes }.flatMap { (code, stock) -> model.stocks.filter { firmware.offered(RAINBOW, code, it) != stock }.map { "GmpfFirmware ${if (stock) "does not offer" else "offers"} $RAINBOW on $code $it" } }
+        val calls = if (!AppTables.asksFirmware(model)) emptyList() else has.filterKeys { it in model.codes }.flatMap { (code, stock) -> model.stocks.filter { firmware.offered(RAINBOW, code, it) != stock }.map { "GmpfFirmware ${if (stock) "does not offer" else "offers"} $RAINBOW on $code $it" } }
         return lost + shown("the row $RAINBOW", RAINBOW in menu, has.values.any { it }, "stock_anti_rbe.tsv") + shown("the row ${RAINBOW}_mode", "${RAINBOW}_mode" in menu, modes, "stock_anti_rbe.tsv") + hidden + calls
     }
 
     /** Lumen offers one value for all inputs and picture modes where the model has a setting that it can hold, and on the MT9681 only if its stock keeps a value for each of them. */
     private fun contrast(model: Model, menu: Menu): List<String> {
         val holds = held.any { it in menu }
-        if (model[Model.DEVICE, AppTables.GMPF_HASH] == null) return if (CONTRAST in menu && !holds) listOf("the row $CONTRAST is there, and the menu has none of ${held.joinToString(", ")}") else emptyList()
+        if (!AppTables.asksFirmware(model)) return if (CONTRAST in menu && !holds) listOf("the row $CONTRAST is there, and the menu has none of ${held.joinToString(", ")}") else emptyList()
         return model.codes.flatMap { code ->
             val stock = contrast[code] ?: return@flatMap listOf("$TABLES/stock_pq_hold.tsv has no row for $code")
             shown("the row $CONTRAST", CONTRAST in menu, stock == "yes" && holds, "stock_pq_hold.tsv")
@@ -125,13 +125,11 @@ internal class StockRules(private val files: RuleFiles, private val menus: Model
         }
         // The version name comes first in the package of the stock.
         val phone = facts.firmware[stocks.first()]?.get("vcontrol")?.let { words(it).take(2).reversed() }
-        val table = model.file("hal/codes.from")?.let(files::rows)?.filter { it[0] == "stock" }?.map { it[2] }?.toSet()
         return same("[device] vendor_firmware", stocks.sorted(), facts.firmware.keys.sorted()) + (facts.fact("code")?.let { if (it in model.codes) emptyList() else listOf("[device] models has no $it, whose stock was read") }.orEmpty()) +
             (facts.fact("product")?.let { same("[device] product", model[Model.DEVICE, "product"], it) }.orEmpty()) + voice.map { "remotes.tsv does not say that the stock of ${model.codes.joinToString(" ")} has the remote $it" } +
             (phone?.let { same("[device] phone_remote", words(model[Model.DEVICE, "phone_remote"].orEmpty()).take(2), it) }.orEmpty()) +
             facts.firmware.flatMap { (stock, said) -> said["gmpf_hash"]?.let { hash -> model.codes.flatMap { same("the hash that the app expects on $it $stock", firmware.hash(it, stock), hash) } }.orEmpty() } +
-            (if (table == null) emptyList() else same("the tables of hal/codes.from", table, facts.fact("hal_table")?.let { words(it).toSet() }) +
-                table.filter { name -> facts.fact("gmpf_lib64").let { it == null || "sha256 $it" !in files.need(name).take(2000) } }.map { "$it was not read from the library of its stock" })
+            (facts.fact("gmpf_lib64")?.let { library -> same("the library of ${model.hal?.firmwares?.first()?.name} in hal_firmwares", model.hal?.firmwares?.first()?.answer, library) }.orEmpty())
     }
 
     /** The way back to the stock: one file of the vendor for each version, with the name that this projector takes. */

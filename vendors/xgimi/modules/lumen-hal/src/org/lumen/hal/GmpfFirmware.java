@@ -10,7 +10,7 @@ import java.util.List;
  * stock analysis). Two checks use it: the menu offers the row only where the running firmware's hash
  * ({@link HashRule#hashOn}) is listed, and the app's transport sends a call of the row only after the guard accepted
  * a listed hash for its interface, so a v1.3.38 call never reaches a v1.2.64 vendor. The TITAN v1.3.44 table is the
- * v1.3.38 one plus appended methods (vendors/xgimi/lines/titan/research/aidl_codes_v1344.tsv) and its settings trees are
+ * v1.3.38 one plus appended methods (vendors/xgimi/hal-tables/gmpf-aidl) and its settings trees are
  * the v1.3.38 ones, so its hash offers every row the v1.3.38 hash offers. The first word of a constant has the ids of its
  * menu rows, none for calls behind another page. Plain Java, host-tested.
  */
@@ -35,18 +35,18 @@ public enum GmpfFirmware {
      * The colour space line of the signal panel (GmTvManager 204 getHdmiColorSpaceInfo). The RS30 Flagship table
      * (G0155 v1.1.42, G0169 and G0171 on v1.1.66, v1.1.78 and v1.2.11: one hash) has it, and the stock HDMI input
      * activity (xhplayer InputActivity, the signal information dialog, every 4 s while it shows) reads it there, in
-     * every one of those firmwares (the evidence is the reason column of the row in
-     * devices/g0111/research/allowed_lumenprojector.tsv).
+     * every one of those firmwares (the evidence is the column why of the row in
+     * vendors/xgimi/hal/mt9681-aidl/calls.tsv).
      */
-    HDMI_COLOR_SPACE("", GmpfHash.X50_V1338, GmpfHash.TITAN_V1344, GmpfHash.V1_3A8AA5E6),
+    HDMI_COLOR_SPACE("", GmpfHash.X50_V1338, GmpfHash.TITAN_V1344, GmpfHash.RS30),
     /**
      * The colour uniformity adjustment of the keystone page (DisplayManager 217..223): the stock tree has it from
-     * v1.3.38, the calls are in the X50 v1.2.64 table and the TITAN v1.2.99 one with the same codes and signatures
-     * (devices/g0111/research/aidl_codes*.tsv, devices/h0062/research/aidl_codes_v1299.tsv), not in the v1.2.54 one.
+     * v1.3.38, the calls are in the X50 v1.2.64 table and the TITAN v1.2.99 one with the same codes and signatures,
+     * not in the v1.2.54 one.
      */
     COLOR_UNIFORMITY("keystone.color_uniformity", GmpfHash.X50, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344),
     /**
-     * The calls every table has but the RS30 Ultra v1.2.5 one (devices/g0170/research/aidl_codes_v125.tsv):
+     * The calls every table has but the RS30 Ultra v1.2.5 one:
      * DisplayManager 207 isKeystoneAdjusted, the lens memory ProjectorFocusManager 107..111 and 121, and the shift page
      * flag getUitiltShiftSwithStatus at 112.
      */
@@ -55,7 +55,7 @@ public enum GmpfFirmware {
     SHIFT_PAGE("", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30),
     /**
      * Rainbow reduction (DisplayManager 203 getRainbowReductionStatus, 205 setRainbowReductionStatus): every table but
-     * the RS30 old line's v1.1.47 and v1.2.27 ones (vendors/xgimi/lines/rs30-v1/research/aidl_codes_v*.tsv), whose stock
+     * the RS30 old line's v1.1.47 and v1.2.27 ones, whose stock
      * tree has no picture_anti_rbe node either.
      */
     RAINBOW_REDUCTION("picture.anti_rbe picture.anti_rbe_mode", GmpfHash.X50, GmpfHash.X50_V1254, GmpfHash.X50_V1338, GmpfHash.TITAN_V1299, GmpfHash.TITAN_V1344, GmpfHash.RS30, GmpfHash.RS30_ULTRA),

@@ -4,8 +4,8 @@
 # image, so no tool takes it for either of them. Stock read on 2026-11-07: v1.1.42, ro.build.date Wed Oct 7 13:52:50 CST
 # 2026, branch MT9681_YDN3.5_RS30UltraMax_OTA_Release_20260925, Product_athena35ultramax, board mt9681, 32-bit userspace
 # (zygote32, armeabi-v7a only) on an arm64 5.15 kernel with CONFIG_USERFAULTFD=y, VNDK 34. The X50 apps run on it
-# unchanged: every HAL code they send is the same on its stock table (devices/g0111/hal/codes.tsv proves each row
-# against devices/g0155/research/aidl_codes.tsv too); only the interface hash differs (org.lumen.hal.GmpfModel). Its
+# unchanged: every call that they send has the same number there (vendors/xgimi/hal-tables/gmpf-aidl); only the interface hash
+# differs (hal_firmwares of the line). Its
 # menu offers only what its stock settings tree has (menu.json). Stock firmware: v1.1.42 (its own build, the dump above
 # = the official FULL OTA of folder MTK9681_DOHKO_1.1.42_20261007-134216 file for file), v1.1.78 and v1.1.66 (the builds
 # of the athenathirtyfiveultramax project that XGIMI's updater gives it: XR08C.bin of each folder is one object with the

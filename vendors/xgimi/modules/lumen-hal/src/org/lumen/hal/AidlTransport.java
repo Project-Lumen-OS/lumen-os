@@ -23,7 +23,7 @@ import java.util.Set;
  * writeInterfaceToken + arguments -> transact -> readException + value.
  *
  * Allow list: an app subclasses this class once (its Gmpf) with its own enum Call implementing {@link Method}. That enum
- * is the app's allow list (= devices/<c>/research/allowed_<app>.tsv, held to it by the rules of the packages, ./gradlew
+ * is the app's allow list (made of calls.tsv beside its sources; the rules of the packages hold it to that list, ./gradlew
  * :image-plan:appRules on the sources and dexRules on the classes) and the only type {@link #call} accepts (the type parameter), so nothing outside the list can be
  * sent. The subclass fixes every value a setter may carry; this class adds no call of its own beyond the two meta calls
  * of the guard. A Call with an argument range (Method.args, ArgSpec) is also refused here when its written words fall

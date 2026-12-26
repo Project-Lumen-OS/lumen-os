@@ -5,7 +5,7 @@ import org.lumen.hdmi.EdidModes;
 
 /**
  * The vendor calls of the HDMI input on screen and of eARC, one method for one call with the values of the stock. The caller of each in the stock is in
- * devices/g0111/research/allowed_lumenprojector.tsv. Plain Java.
+ * vendors/xgimi/hal/mt9681-aidl/calls.tsv. Plain Java.
  */
 public interface HdmiHal {
     /**

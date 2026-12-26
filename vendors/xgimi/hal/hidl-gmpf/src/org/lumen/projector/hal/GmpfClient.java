@@ -7,13 +7,13 @@ import android.os.RemoteException;
 /**
  * GmpfClient of the Z9X: the shared IGmpf client (GmpfBase) over the HIDL interface
  *   xgimi.hardware.gmpf@1.0::IGmpf/default   (vendor service "gmpfHw", domain hal_gmpf_xgimi)
- * with the codes of devices/g0082/hal/codes.tsv (OpCodes) and the Z9X calls of its own: the keystone point
+ * with the calls of calls.tsv beside this folder (OpCodes) and the Z9X calls of its own: the keystone point
  * structs, the stock keystone reset with correctKeystone(50), newAutoKst, the HDMI and output timing structs.
  * IGmpf2 is a separate interface with its own codes: see Gmpf2Client.
  *
  * SAFETY (hard rules of the Z9X project): no generic transact; never autoFocus 301, 299, factory or calibration
  * codes, 155 / 80 (no sensor), power 229 / 233 / 241 / 422 / 543, newAutoKst 24, manualFocus other than {17, 0, 1, 2}
- * (vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv names the forbidden calls, the values of the others are in hal/codes.tsv,
+ * (vendors/xgimi/hal-tables/gmpf-hidl/banned.tsv names the forbidden calls, the values of the others are in calls.tsv,
  * and the transport refuses the rest). The focusEvent callback (HidlFocusCallback) answers at once and never calls the HAL.
  */
 public final class GmpfClient extends GmpfBase<HidlCode> {

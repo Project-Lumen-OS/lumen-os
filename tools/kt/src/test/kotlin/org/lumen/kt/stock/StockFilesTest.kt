@@ -18,9 +18,16 @@ class StockFilesTest {
     @TempDir lateinit var dir: File
 
     private fun file(name: String, text: String = "") = File(dir, name).also { it.parentFile.mkdirs(); it.writeText(text) }
-    private fun codes(tools: Map<String, String>, vararg words: String): List<String> = ByteArrayOutputStream().also { out ->
-        HalCodes { tool, said -> tools.getValue(listOf(tool, "$tool ${said[0]}").first { it in tools }).trimIndent().lines() }.main(words.asList(), Io(PrintStream(out, true), System.err))
-    }.toString().trimEnd('\n').lines().filter { !it.startsWith("#") }
+    private fun table(folder: String, name: String) = File(dir, "vendors/xgimi/hal-tables/$folder/$name")
+    private fun run(tools: Map<String, String>, vararg words: String): String = ByteArrayOutputStream().also { out ->
+        HalCodes(dir) { tool, said -> tools.getValue(listOf(tool, "$tool ${said[0]}").first { it in tools }).trimIndent().lines() }.main(words.asList(), Io(PrintStream(out, true), System.err))
+    }.toString().trimEnd('\n')
+    /** What the table [folder] says after a firmware came into it. Before, it knew one with [rows]. */
+    private fun codes(folder: String, head: String, rows: String, tools: Map<String, String>, vararg words: String): List<String> {
+        file("vendors/xgimi/hal-tables/$folder/codes.tsv", "# notes\n$head\told-v1.0\n$rows")
+        file("vendors/xgimi/hal-tables/$folder/firmwares.tsv", "firmware\tinterface\tanswer\tread\nold-v1.0\told-v1.0\taaaa\tsomewhere\n")
+        return run(tools, *words).lines() + table(folder, "codes.tsv").readLines()
+    }
 
     private val both = "android::hardware::IInterface*, android::hardware::details::HidlInstrumentor*"
     private val hidl = """
@@ -32,11 +39,21 @@ class StockFilesTest {
         00002020 W vendor::V1_0::BnHwGmpf::_hidl_setA(android::hidl::base::V1_0::BnHwBase*)
     """
 
+    private val plain = "service\tmethod\tsignature"
+
     @Test fun `the place of a HIDL method is its number`() {
         val lib = file("vendor.so").path
-        assertThat(codes(mapOf("llvm-nm" to hidl), "hidl", lib)).containsExactly("BpHwGmpf\t1\t_hidl_getB()", "BpHwGmpf\t2\t_hidl_setA(int, std::__1::function<void (int, bool)>)", "BpHwGmpf2\t1\t_hidl_only()").inOrder()
+        fun read(tool: String, rows: String = "IGmpf\tgetB\t-\t1\nIGmpf\tgone\t-\t2\nIGmpf\tsetA\tint\t3\n") = codes("gmpf-hidl", plain, rows, mapOf("llvm-nm" to tool), "hidl", lib, "new-v1.1", "a package")
+        assertThat(read(hidl)).containsExactly("new-v1.1 has an interface of its own, next to old-v1.0: 1 calls are the same", "with other arguments: IGmpf.setA", "new: IGmpf2.only", "gone: IGmpf.gone",
+            "# notes", "$plain\told-v1.0\tnew-v1.1", "IGmpf\tgetB\t-\t1\t1", "IGmpf\tgone\t-\t2\t-", "IGmpf\tsetA\tint\t3\t-", "IGmpf\tsetA\tint, std::function<void (int, bool)>\t-\t2", "IGmpf2\tonly\t-\t-\t1").inOrder()
+        assertThat(table("gmpf-hidl", "firmwares.tsv").readLines().last()).matches("new-v1.1\tnew-v1.1\t[0-9a-f]{64}\ta package")
+        // The same interface under another name has no column of its own.
+        val same = "IGmpf\tgetB\t-\t1\nIGmpf\tsetA\tint, std::function<void (int, bool)>\t2\nIGmpf2\tonly\t-\t1\n"
+        assertThat(read(hidl, same).take(3)).containsExactly("new-v1.1 has the interface old-v1.0", "# notes", "$plain\told-v1.0").inOrder()
+        assertThat(table("gmpf-hidl", "firmwares.tsv").readLines().last()).startsWith("new-v1.1\told-v1.0\t")
+        assertThat(runCatching { run(mapOf("llvm-nm" to hidl), "hidl", lib, "new-v1.1", "again") }.exceptionOrNull()).hasMessageThat().isEqualTo("new-v1.1 is there already")
         for ((old, new, why) in listOf(Triple("BnHwGmpf::_hidl_getB", "BnHwGmpf::_hidl_other", "in another order"), Triple("getB($both)", "getB(int)", "does not begin with"), Triple("BpHwGmpf2", "BpHwOther", "no proxy BpHwGmpf2"))) {
-            val wrong = runCatching { codes(mapOf("llvm-nm" to hidl.replace(old, new)), "hidl", lib) }.exceptionOrNull()
+            val wrong = runCatching { read(hidl.replace(old, new)) }.exceptionOrNull()
             assertWithMessage(why).that(wrong).isInstanceOf(ToolError::class.java)
             assertThat(wrong).hasMessageThat().contains(why)
         }
@@ -80,9 +97,11 @@ class StockFilesTest {
         """)
 
     @Test fun `an AIDL number stands in the library and in the jar`() {
-        val (lib, jar) = file("vendor.so").path to File(dir, "middle.jar").also { ZipOutputStream(it.outputStream()).use { zip -> zip.putNextEntry(ZipEntry("classes.dex")) } }.path
-        assertThat(codes(aidl, "aidl", lib, jar)).containsExactly("LampManager\t301\tsetLamp\tboolean(int, int[], IType.Point)\tint, std::vector<int> const&, bool*\tmethod\tndk+java",
-            "LampManager\t16777215\tgetInterfaceVersion\tint()\tint*\tmeta\tjava").inOrder()
+        val (lib, jar) = file("vendor.so", "\u0000${"5ea1".repeat(10)}\u0000").path to File(dir, "middle.jar").also { ZipOutputStream(it.outputStream()).use { zip -> zip.putNextEntry(ZipEntry("classes.dex")) } }.path
+        fun read(tools: Map<String, String>) = codes("gmpf-aidl", "$plain\tnative", "LampManager\tsetLamp\tvoid(int)\tint\t300\n", tools, "aidl", lib, jar, "new-v1.1", "a package")
+        // The two questions that every service answers are no calls of this one.
+        assertThat(read(aidl).takeLast(2)).containsExactly("LampManager\tsetLamp\tboolean(int, int[], IType.Point)\tint, std::vector<int> const&, bool*\t-\t301", "LampManager\tsetLamp\tvoid(int)\tint\t300\t-").inOrder()
+        assertThat(table("gmpf-aidl", "firmwares.tsv").readLines().last()).isEqualTo("new-v1.1\tnew-v1.1\t${"5ea1".repeat(10)}\ta package")
         val faults = listOf(
             Triple("dexdump", "value         : 301" to "value         : 302", "LampManager.setLamp is 301 in vendor.so and 302 in middle.jar"),
             Triple("dexdump", "TRANSACTION_setLamp" to "TRANSACTION_other", "LampManager.other is only in middle.jar"),
@@ -90,7 +109,7 @@ class StockFilesTest {
             Triple("llvm-readelf -r", "AIBinder_transact" to "AIBinder_other", "never calls AIBinder_transact"),
             Triple("dexdump", "ILampManager${'$'}Stub" to "ILampManager${'$'}Default", "is only in vendor.so"))
         for ((tool, change, why) in faults) {
-            val wrong = runCatching { codes(aidl + (tool to aidl.getValue(tool).also { check(change.first in it) }.replace(change.first, change.second)), "aidl", lib, jar) }.exceptionOrNull()
+            val wrong = runCatching { read(aidl + (tool to aidl.getValue(tool).also { check(change.first in it) }.replace(change.first, change.second))) }.exceptionOrNull()
             assertWithMessage(why).that(wrong).isInstanceOf(ToolError::class.java)
             assertThat(wrong).hasMessageThat().contains(why)
         }

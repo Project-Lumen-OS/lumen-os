@@ -13,7 +13,7 @@ import org.lumen.projector.model.Unit;
  * own stock feature.xml (capacity_hdr_screen, support_dolby_vision, display_picture_mode_version: the X50, TITAN and
  * RS30 trees have 63, true, 3; MIRA and AURA have no Dolby Vision), the rules run on this app's HAL thread, the TV events
  * come from lumen-hdmi TvEvents. Calls: TV 78 getHdrType, DisplayManager 138 / 139 setDolbyDefaultMode /
- * getDolbyDefaultMode, GmAudioManager 3 getAudioOutput and 40 getSoundProcessType (allowed_lumenprojector.tsv).
+ * getDolbyDefaultMode, GmAudioManager 3 getAudioOutput and 40 getSoundProcessType (vendors/xgimi/hal/mt9681-aidl/calls.tsv).
  */
 public final class Mt9681VideoFormat {
     private Mt9681VideoFormat() {}

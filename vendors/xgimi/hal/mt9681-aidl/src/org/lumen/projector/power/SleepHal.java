@@ -11,7 +11,7 @@ package org.lumen.projector.power;
  * suspend entry (power HAL APM_USER_SUSPEND -> goToSleep(2, 1)) and its wake lock stays held after the first resume.
  * When the vendor control must stay awake (PJLink, the serial control), stock skips Android's sleep and sends the
  * light standby instead ({@link SleepSequences#lightStandby}).
- * Every method is one call with stock values only (devices/g0111/research/allowed_lumenprojector.tsv). The STR prepare
+ * Every method is one call with stock values only (vendors/xgimi/hal/mt9681-aidl/calls.tsv). The STR prepare
  * is the one rule of every family ({@link StrPrepare}: vendorSleep, screenOn, setScreen).
  */
 public interface SleepHal extends StrPrepare.Vendor {

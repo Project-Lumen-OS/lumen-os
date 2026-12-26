@@ -1,5 +1,5 @@
 {
-  "include": "vendors/xgimi/hal-tables/gmpf-hidl-312/gmpf-hidl-312-dolby.menu.json",
+  "include": "vendors/xgimi/lines/rs20/rs20-dolby.menu.json",
   "note": "RS 20 Ultra Master (G0078, Product_athenaultramax): the RS 20 profile, stock tree settings_tree_product_athenaultramax (devices/g0078/stock.tsv).",
   "features": {
     "network.hotspot": {"name": "Lumen RS 20 Ultra Master", "iface": "ap0"}

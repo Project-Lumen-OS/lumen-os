@@ -1,0 +1,1219 @@
+# The calls of the vendor service xgimi.hardware.gmpf V1 (stable AIDL): a line for each call, and its number in a column for each interface that somebody has read. - is an interface without the call.
+# signature is the one of the client in Java, native the arguments of the client in C++, which also shows what a call gives back in its arguments. A service that ends in Callback is one of the app, and the vendor calls it.
+# Written by kt hal-codes, which reads a firmware and adds its column. Nobody writes a number by hand.
+service	method	signature	native	x50-v1.2.54	x50-v1.2.64	x50-v1.3.38	titan-v1.2.99	titan-v1.3.44	rs30-old-v1.1.47	rs30-old-v1.2.27	rs30-highlight-v1.2.5	rs30-flagship-v1.1.42	mira-v1.3.1	hb-v6.16.24
+AudioCallback	audioEvent	void(int, String)	int, std::string const&	1	1	1	1	1	1	1	1	1	1	1
+ConfigManager	getGmuiVersion	String()	std::string*	5	5	5	5	5	5	5	5	5	5	5
+ConfigManager	getIchipProduct	byte()	signed char*	2	2	2	2	2	2	2	2	2	2	2
+ConfigManager	getProductName	String()	std::string*	1	1	1	1	1	1	1	1	1	1	1
+ConfigManager	getSocType	byte()	signed char*	7	7	7	7	7	7	7	7	7	7	7
+ConfigManager	getUpdateBinName	String()	std::string*	3	3	3	3	3	3	3	3	3	3	3
+ConfigManager	getUpdateOtaName	String()	std::string*	4	4	4	4	4	4	4	4	4	4	4
+ConfigManager	getXgimiApiVersion	int()	int*	6	6	6	6	6	6	6	6	6	6	6
+DataBaseManager	getDbInt	int(String)	std::string const&, int*	1	1	1	1	1	1	1	1	1	1	1
+DataBaseManager	getDbString	String(String)	std::string const&, std::string*	3	3	3	3	3	3	3	3	3	3	3
+DataBaseManager	updateDbInt	int(String, int)	std::string const&, int, int*	2	2	2	2	2	2	2	2	2	2	2
+DataBaseManager	updateDbString	int(String, String)	std::string const&, std::string const&, int*	4	4	4	4	4	4	4	4	4	4	4
+DisplayCallback	displayEvent	void(int, String)	int, std::string const&	1	1	1	1	1	1	1	1	1	1	1
+DisplayManager	CalibrateLcosColorSensorCalib	int(int)	int, int*	-	-	245	-	245	-	-	-	-	-	-
+DisplayManager	GetCurrentZoomLimitStep	int(st_ZoomStep)	IDisplayType::st_ZoomStep*, int*	190	190	190	190	190	190	190	190	190	190	190
+DisplayManager	GetDisplayHwInfo	String(int)	int, std::string*	215	215	215	215	215	-	-	-	215	-	-
+DisplayManager	GetMultiCorrectKeystone	void(PointCoordinate[], KstGridState)	std::vector<IDisplayType::PointCoordinate>*, IDisplayType::KstGridState*	188	188	188	188	188	188	188	188	188	188	188
+DisplayManager	MultiCorrectKeystone	int(PointCoordinate[], KstGridState)	std::vector<IDisplayType::PointCoordinate> const&, IDisplayType::KstGridState const&, int*	187	187	187	187	187	187	187	187	187	187	187
+DisplayManager	PreGoToShutdown	boolean(int, int)	int, int, bool*	202	202	202	202	202	202	202	202	202	202	202
+DisplayManager	RestoreLcosColorSensorCalib	int(int)	int, int*	-	-	246	-	246	-	-	-	-	-	-
+DisplayManager	SetBrightnessBoostForTest	boolean(boolean)	bool, bool*	191	191	191	191	191	191	191	191	191	191	191
+DisplayManager	SetDLPRomInvalidate	void(int)	int	71	71	71	71	71	71	71	71	71	71	71
+DisplayManager	SetOpticalZoomLimitStep	int(int)	int, int*	189	189	189	189	189	189	189	189	189	189	189
+DisplayManager	checkAngleTrapezoidCoordinate	boolean(int, int)	int, int, bool*	182	182	182	182	182	182	182	182	182	182	182
+DisplayManager	checkCurtainState	boolean()	bool*	181	181	181	181	181	181	181	181	181	181	181
+DisplayManager	checkMultiTrapezoidCoordinate	boolean(PointCoordinate[], KstGridState, boolean[])	std::vector<IDisplayType::PointCoordinate> const&, IDisplayType::KstGridState const&, std::vector<bool>*, bool*	186	186	186	186	186	186	186	186	186	186	186
+DisplayManager	checkTrapezoidCoordinate	boolean(KstPoint)	IDisplayType::KstPoint const&, bool*	64	64	64	64	64	64	64	64	64	64	64
+DisplayManager	correctKeystone	int(byte)	signed char, int*	11	11	11	11	11	11	11	11	11	11	11
+DisplayManager	correctKeystoneAngle	int(int, int)	int, int, int*	18	18	18	18	18	18	18	18	18	18	18
+DisplayManager	correctKeystoneAngleEx	int(int, int)	int, int, int*	54	54	54	54	54	54	54	54	54	54	54
+DisplayManager	correctKeystoneEx	int(byte)	signed char, int*	51	51	51	51	51	51	51	51	51	51	51
+DisplayManager	correctKeystoneFloatArray	boolean(PointCoordinateFloat_st[], int)	std::vector<IDisplayType::PointCoordinateFloat_st> const&, int, bool*	142	142	142	142	142	142	142	142	142	142	142
+DisplayManager	correctKeystoneFullPiontEx	int(KstPoint)	IDisplayType::KstPoint const&, int*	53	53	53	53	53	53	53	53	53	53	53
+DisplayManager	correctKeystonePiont	int(stDisplayKeyStone)	IDisplayType::stDisplayKeyStone const&, int*	13	13	13	13	13	13	13	13	13	13	13
+DisplayManager	correctKeystonePiontEx	int(stDisplayKeyStone)	IDisplayType::stDisplayKeyStone const&, int*	52	52	52	52	52	52	52	52	52	52	52
+DisplayManager	correctKeystonePiontMode	void(stDisplayKeyStoneInfo, byte)	IDisplayType::stDisplayKeyStoneInfo const&, signed char	20	20	20	20	20	20	20	20	20	20	20
+DisplayManager	correctKeystoneReset	void(byte)	signed char	38	38	38	38	38	38	38	38	38	38	38
+DisplayManager	dispWhiteBalance	boolean(int, XGIMI_RGB_LED, int)	int, IDisplayType::XGIMI_RGB_LED const&, int, bool*	118	118	118	118	118	118	118	118	118	118	118
+DisplayManager	dlpDebug	String(String, String, String, String)	std::string const&, std::string const&, std::string const&, std::string const&, std::string*	197	197	197	197	197	197	197	197	197	197	197
+DisplayManager	doKeystoneRatio	boolean(int)	int, bool*	157	157	157	157	157	157	157	157	157	157	157
+DisplayManager	dumpInfo	String()	std::string*	73	73	73	73	73	73	73	73	73	73	73
+DisplayManager	enable3D	boolean(byte)	signed char, bool*	22	22	22	22	22	22	22	22	22	22	22
+DisplayManager	enable3DTo2D	boolean(byte)	signed char, bool*	23	23	23	23	23	23	23	23	23	23	23
+DisplayManager	enableUnifomityGain	int(int)	int, int*	40	40	40	40	40	40	40	40	40	40	40
+DisplayManager	execUniformCommand	String(String, String, String, String)	std::string const&, std::string const&, std::string const&, std::string const&, std::string*	165	165	165	165	165	165	165	165	165	165	165
+DisplayManager	externDisplay	String(String, String, String, String)	std::string const&, std::string const&, std::string const&, std::string const&, std::string*	39	39	39	39	39	39	39	39	39	39	39
+DisplayManager	fastTrapezoidCorrect	boolean(int)	int, bool*	88	88	88	88	88	88	88	88	88	88	88
+DisplayManager	generateLogoByTrapezoid	int(int)	int, int*	56	56	56	56	56	56	56	56	56	56	56
+DisplayManager	get3DSaveStatus	boolean()	bool*	195	195	195	195	195	195	195	195	195	195	195
+DisplayManager	get3DSavedType	int()	int*	196	196	196	196	196	196	196	196	196	196	196
+DisplayManager	get3DSyncDelay	int()	int*	-	-	227	227	227	-	-	-	227	-	-
+DisplayManager	get3DSyncType	int()	int*	-	-	225	225	225	-	-	-	225	-	-
+DisplayManager	getALOnOff	boolean()	bool*	60	60	60	60	60	60	60	60	60	60	60
+DisplayManager	getALOnType	int()	int*	135	135	135	135	135	135	135	135	135	135	135
+DisplayManager	getActuatorParam	String(boolean)	bool, std::string*	171	171	171	171	171	171	171	171	171	171	171
+DisplayManager	getAllZoomStep	ZoomMaxStep()	IDisplayType::ZoomMaxStep*	80	80	80	80	80	80	80	80	80	80	80
+DisplayManager	getAutoColorCalibrationData	String()	std::string*	122	122	122	122	122	122	122	122	122	122	122
+DisplayManager	getAutoColorCalibrationStatus	boolean()	bool*	111	111	111	111	111	111	111	111	111	111	111
+DisplayManager	getAutoColorIsRunning	boolean()	bool*	109	109	109	109	109	109	109	109	109	109	109
+DisplayManager	getAutoColorStatus	boolean()	bool*	110	110	110	110	110	110	110	110	110	110	110
+DisplayManager	getCalcLightAndColorPoint	boolean(int, int, double[], ColorPoint_st[])	int, int, std::vector<double>*, std::vector<IDisplayType::ColorPoint_st>*, bool*	129	129	129	129	129	129	129	129	129	129	129
+DisplayManager	getColorEnhance	int()	int*	133	133	133	133	133	133	133	133	133	133	133
+DisplayManager	getColorEnhanceType	int()	int*	137	137	137	137	137	137	137	137	137	137	137
+DisplayManager	getColorPointCorrectStatus	int()	int*	-	-	230	230	230	-	-	-	230	-	-
+DisplayManager	getColorSpaceInfo	boolean(int, int, ColorSpaceInfo_st)	int, int, IDisplayType::ColorSpaceInfo_st*, bool*	145	145	145	145	145	145	145	145	145	145	145
+DisplayManager	getCorrectKeystone	byte()	signed char*	12	12	12	12	12	12	12	12	12	12	12
+DisplayManager	getCorrectKeystoneAngle	IKeystoneAngle()	IKeystoneAngle*	19	19	19	19	19	19	19	19	19	19	19
+DisplayManager	getCorrectKeystoneFullPiont	KstPoint(byte)	signed char, IDisplayType::KstPoint*	16	16	16	16	16	16	16	16	16	16	16
+DisplayManager	getCorrectKeystonePiont	stDisplayKeyStone()	IDisplayType::stDisplayKeyStone*	14	14	14	14	14	14	14	14	14	14	14
+DisplayManager	getCorrectKeystonePointOffset	KstPointOffset(byte)	signed char, IDisplayType::KstPointOffset*	17	17	17	17	17	17	17	17	17	17	17
+DisplayManager	getCurColorTempSupportInfo	String()	std::string*	213	213	213	213	213	-	-	-	213	-	-
+DisplayManager	getCurrent3DFormat	byte()	signed char*	24	24	24	24	24	24	24	24	24	24	24
+DisplayManager	getCurrentKeystoneMode	int()	int*	84	84	84	84	84	84	84	84	84	84	84
+DisplayManager	getCurrentZoomStep	int(int)	int, int*	81	81	81	81	81	81	81	81	81	81	81
+DisplayManager	getCurrentZoomStep2	int(st_ZoomStep)	IDisplayType::st_ZoomStep*, int*	98	98	98	98	98	98	98	98	98	98	98
+DisplayManager	getDispColorSpace	int(int, int)	int, int, int*	103	103	103	103	103	103	103	103	103	103	103
+DisplayManager	getDispContrastEnhanceLvl	int()	int*	167	167	167	167	167	167	167	167	167	167	167
+DisplayManager	getDispImageUpgradeState	DispImageUpgradeState(int)	int, IDisplayType::DispImageUpgradeState*	132	132	132	132	132	132	132	132	132	132	132
+DisplayManager	getDispLumensLevel	int()	int*	178	178	178	178	178	178	178	178	178	178	178
+DisplayManager	getDispOutputFps	int()	int*	179	179	179	179	179	179	179	179	179	179	179
+DisplayManager	getDlpFunctionSupportedByType	boolean(int, boolean[])	int, std::vector<bool>*, bool*	214	214	214	214	214	-	-	-	214	-	-
+DisplayManager	getDlpImageVersion	String()	std::string*	37	37	37	37	37	37	37	37	37	37	37
+DisplayManager	getDlpLumensComponent_RGB_Level	stDisplayRgB()	IDisplayType::stDisplayRgB*	9	9	9	9	9	9	9	9	9	9	9
+DisplayManager	getDlpLumensLevel	byte()	signed char*	7	7	7	7	7	7	7	7	7	7	7
+DisplayManager	getDlpLumensMode	byte()	signed char*	5	5	5	5	5	5	5	5	5	5	5
+DisplayManager	getDlpReduceCurrentFlag	int()	int*	69	69	69	69	69	69	69	69	69	69	69
+DisplayManager	getDlpRgbFromINI	stDisplayRgB(int)	int, IDisplayType::stDisplayRgB*	58	58	58	58	58	58	58	58	58	58	58
+DisplayManager	getDlpXPRMode	boolean()	bool*	45	45	45	45	45	45	45	45	45	45	45
+DisplayManager	getDolbyDefaultMode	int()	int*	139	139	139	139	139	139	139	139	139	139	139
+DisplayManager	getDualLightMode	int()	int*	160	160	160	160	160	160	160	160	160	160	160
+DisplayManager	getDynamicBlackLevel	int()	int*	175	175	175	175	175	175	175	175	175	175	175
+DisplayManager	getDynamicBlackSubtitleRegion	int(int, PointCoordinate[])	int, std::vector<IDisplayType::PointCoordinate>*, int*	-	-	234	-	234	-	-	-	234	-	-
+DisplayManager	getDynamicBlackType	int()	int*	174	174	174	174	174	174	174	174	174	174	174
+DisplayManager	getFluorescent	int()	int*	154	154	154	154	154	154	154	154	154	154	154
+DisplayManager	getGameModeOption	int()	int*	77	77	77	77	77	77	77	77	77	77	77
+DisplayManager	getGameModeOptionForSource2	int(int)	int, int*	83	83	83	83	83	83	83	83	83	83	83
+DisplayManager	getGameModeProp	boolean(GameModeProp_st)	IDisplayType::GameModeProp_st*, bool*	148	148	148	148	148	148	148	148	148	148	148
+DisplayManager	getHighColorGamutMode	int(int, int, int, boolean)	int, int, int, bool, int*	141	141	141	141	141	141	141	141	141	141	141
+DisplayManager	getHightColorGamutFlag	int(int)	int, int*	156	156	156	156	156	156	156	156	156	156	156
+DisplayManager	getHumanDetectMode	int()	int*	127	127	127	127	127	127	127	127	127	127	127
+DisplayManager	getHumanDetectOnOff	boolean()	bool*	62	62	62	62	62	62	62	62	62	62	62
+DisplayManager	getHumanDetectScreenOnOff	boolean()	bool*	67	67	67	67	67	67	67	67	67	67	67
+DisplayManager	getIrisStep	int(byte, int)	signed char, int, int*	158	158	158	158	158	158	158	158	158	158	158
+DisplayManager	getKstAdjustType	int()	int*	90	90	90	90	90	90	90	90	90	90	90
+DisplayManager	getLcosPalnActiveRegionMode	int()	int*	-	-	237	-	237	-	-	-	-	-	-
+DisplayManager	getLcosPalnActiveWorkMode	int()	int*	-	-	-	-	248	-	-	-	-	-	-
+DisplayManager	getLcosPalnGlobalShift	LcosPalnGlobalShift_st()	IDisplayType::LcosPalnGlobalShift_st*	-	-	239	-	239	-	-	-	-	-	-
+DisplayManager	getLcosPalnRegionCell	LcosPalnCell_st(int, int, int, int)	int, int, int, int, IDisplayType::LcosPalnCell_st*	-	-	241	-	241	-	-	-	-	-	-
+DisplayManager	getLcosPalnRegionGrid	LcosPalnCell_st[](int)	int, std::vector<IDisplayType::LcosPalnCell_st>*	-	-	242	-	242	-	-	-	-	-	-
+DisplayManager	getLcosPalnRegionPoints	LcosPalnCell_st[](int, int)	int, int, std::vector<IDisplayType::LcosPalnCell_st>*	-	-	-	-	250	-	-	-	-	-	-
+DisplayManager	getLensDispMode	int()	int*	152	152	152	152	152	152	152	152	152	152	152
+DisplayManager	getLightUsageCycleInfo	String()	std::string*	209	209	209	209	209	-	-	-	209	-	-
+DisplayManager	getLightUsageInfo	String()	std::string*	176	176	176	176	176	176	176	176	176	176	176
+DisplayManager	getLowPowerByLumensLvl	boolean(int)	int, bool*	125	125	125	125	125	125	125	125	125	125	125
+DisplayManager	getLowPowerLumensConfig	int(int)	int, int*	105	105	105	105	105	105	105	105	105	105	105
+DisplayManager	getLumensAdjState	int(int)	int, int*	92	92	92	92	92	92	92	92	92	92	92
+DisplayManager	getLumensLevelByUser	boolean(int, UserLumensLevel_st)	int, IDisplayType::UserLumensLevel_st*, bool*	107	107	107	107	107	107	107	107	107	107	107
+DisplayManager	getOutputTiming	int(int)	int, int*	50	50	50	50	50	50	50	50	50	50	50
+DisplayManager	getOutputTimingInfo	boolean(OutputTimingInfo)	IDisplayType::OutputTimingInfo*, bool*	57	57	57	57	57	57	57	57	57	57	57
+DisplayManager	getOverLapOnOff	boolean()	bool*	75	75	75	75	75	75	75	75	75	75	75
+DisplayManager	getPhotesenorColorData	String()	std::string*	211	211	211	211	211	-	-	-	211	-	-
+DisplayManager	getPixelReprotWindow	boolean(int, int, int, int, stColorInfo_t)	int, int, int, int, IDisplayType::stColorInfo_t*, bool*	169	169	169	169	169	169	169	169	169	169	169
+DisplayManager	getProjectorPutMode	byte()	signed char*	3	3	3	3	3	3	3	3	3	3	3
+DisplayManager	getRainbowReductionLevel	int()	int*	204	204	204	204	204	-	-	204	204	204	204
+DisplayManager	getRainbowReductionStatus	int()	int*	203	203	203	203	203	-	-	203	203	203	203
+DisplayManager	getScreenOnOff	boolean()	bool*	28	28	28	28	28	28	28	28	28	28	28
+DisplayManager	getScreenResolution	ScreenResolution()	IDisplayType::ScreenResolution*	31	31	31	31	31	31	31	31	31	31	31
+DisplayManager	getScreenZoomfactor	byte()	signed char*	32	32	32	32	32	32	32	32	32	32	32
+DisplayManager	getSensitivity	byte()	signed char*	35	35	35	35	35	35	35	35	35	35	35
+DisplayManager	getTemperatureTestMode	int()	int*	201	201	201	201	201	201	201	201	201	201	201
+DisplayManager	getUnifomityGain	IUnifomityGain()	IUnifomityGain*	43	43	43	43	43	43	43	43	43	43	43
+DisplayManager	getUniformityResult	int()	int*	47	47	47	47	47	47	47	47	47	47	47
+DisplayManager	getUserColorUniformityCell	int(int, byte, byte, GMHAL_COLOR_UNIF_CELL_INFO_st)	int, signed char, signed char, IDisplayType::GMHAL_COLOR_UNIF_CELL_INFO_st*, int*	-	218	218	218	218	-	-	-	218	-	-
+DisplayManager	getUserColorUniformityGrid	int(int, GMHAL_COLOR_UNIF_GRID_INFO_st)	int, IDisplayType::GMHAL_COLOR_UNIF_GRID_INFO_st*, int*	-	220	220	220	220	-	-	-	220	-	-
+DisplayManager	getUserColorUniformityInfo	int(GMHAL_COLOR_UNIF_INFO_st)	IDisplayType::GMHAL_COLOR_UNIF_INFO_st*, int*	-	217	217	217	217	-	-	-	217	-	-
+DisplayManager	getUserLumensLevel	boolean(int, boolean, boolean, UserLumensLvlInfo_st)	int, bool, bool, IDisplayType::UserLumensLvlInfo_st*, bool*	117	117	117	117	117	117	117	117	117	117	117
+DisplayManager	getVibrantHDRXCoeff	double()	double*	192	192	192	192	192	192	192	192	192	192	192
+DisplayManager	getWhiteBalanceHalVersion	String()	std::string*	164	164	164	164	164	164	164	164	164	164	164
+DisplayManager	getWhitebalanceTestMode	int()	int*	199	199	199	199	199	199	199	199	199	199	199
+DisplayManager	getZoomStepRange	int(st_ZoomStepRange)	IDisplayType::st_ZoomStepRange*, int*	97	97	97	97	97	97	97	97	97	97	97
+DisplayManager	getcorrectKeystonePiontModeArry	PointCoordinate[](byte)	signed char, std::vector<IDisplayType::PointCoordinate>*	21	21	21	21	21	21	21	21	21	21	21
+DisplayManager	is3DFormatSupported	boolean(byte)	signed char, bool*	48	48	48	48	48	48	48	48	48	48	48
+DisplayManager	is3DTo2DEnabled	boolean()	bool*	25	25	25	25	25	25	25	25	25	25	25
+DisplayManager	isDispDynamicFeatureSupported	String(int)	int, std::string*	-	-	236	-	236	-	-	-	236	-	-
+DisplayManager	isDispReady	boolean()	bool*	79	79	79	79	79	79	79	79	79	79	79
+DisplayManager	isKeystoneAdjusted	KeystoneAdjustedResult_st(int)	int, IDisplayType::KeystoneAdjustedResult_st*	207	207	207	207	207	-	-	-	207	207	-
+DisplayManager	isPlayingHDRVideo	boolean()	bool*	26	26	26	26	26	26	26	26	26	26	26
+DisplayManager	isSupportCCB	boolean()	bool*	128	128	128	128	128	128	128	128	128	128	128
+DisplayManager	isSupportDlpLumensMode	boolean(int)	int, bool*	121	121	121	121	121	121	121	121	121	121	121
+DisplayManager	isVideoPlaying	boolean()	bool*	10	10	10	10	10	10	10	10	10	10	10
+DisplayManager	recoverLumensMode	boolean(int)	int, bool*	143	143	143	143	143	143	143	143	143	143	143
+DisplayManager	resetCycleUsageData	void()	-	210	210	210	210	210	-	-	-	210	-	-
+DisplayManager	resetDynamicBlackSubtitleRegion	int()	int*	-	-	235	-	235	-	-	-	235	-	-
+DisplayManager	resetLcosPaln	int(int, int)	int, int, int*	-	-	244	-	244	-	-	-	-	-	-
+DisplayManager	resetLcosPalnEx	int(int, int, int)	int, int, int, int*	-	-	-	-	251	-	-	-	-	-	-
+DisplayManager	resetUnifomityGain	int(int)	int, int*	41	41	41	41	41	41	41	41	41	41	41
+DisplayManager	resetUserColorUniformity	int(int, int)	int, int, int*	-	223	223	223	223	-	-	-	223	-	-
+DisplayManager	restoreLumensMode	boolean(int)	int, bool*	123	123	123	123	123	123	123	123	123	123	123
+DisplayManager	set3DSaveStatus	boolean(boolean)	bool, bool*	194	194	194	194	194	194	194	194	194	194	194
+DisplayManager	set3DSyncDelay	boolean(int)	int, bool*	-	-	226	226	226	-	-	-	226	-	-
+DisplayManager	set3DSyncType	boolean(int)	int, bool*	-	-	224	224	224	-	-	-	224	-	-
+DisplayManager	setAEOnOff	int(boolean)	bool, int*	150	150	150	150	150	150	150	150	150	150	150
+DisplayManager	setALOnOff	int(boolean)	bool, int*	59	59	59	59	59	59	59	59	59	59	59
+DisplayManager	setALOnType	boolean(int)	int, bool*	134	134	134	134	134	134	134	134	134	134	134
+DisplayManager	setActuatorParam	int(String)	std::string const&, int*	170	170	170	170	170	170	170	170	170	170	170
+DisplayManager	setAutoColorCalibration	boolean()	bool*	115	115	115	115	115	115	115	115	115	115	115
+DisplayManager	setAutoColorDefault	boolean()	bool*	114	114	114	114	114	114	114	114	114	114	114
+DisplayManager	setColorEnhance	boolean(int)	int, bool*	130	130	130	130	130	130	130	130	130	130	130
+DisplayManager	setColorEnhanceType	boolean(int)	int, bool*	136	136	136	136	136	136	136	136	136	136	136
+DisplayManager	setColorPointCorrected	boolean()	bool*	-	-	232	232	232	-	-	-	232	-	-
+DisplayManager	setColorPointDefault	boolean()	bool*	-	-	231	231	231	-	-	-	231	-	-
+DisplayManager	setColorSpaceType	boolean(int)	int, bool*	144	144	144	144	144	144	144	144	144	144	144
+DisplayManager	setCorrectKeystoneFullPiont	boolean(byte, KstPoint)	signed char, IDisplayType::KstPoint const&, bool*	15	15	15	15	15	15	15	15	15	15	15
+DisplayManager	setCurtainState	boolean(boolean)	bool, bool*	180	180	180	180	180	180	180	180	180	180	180
+DisplayManager	setDigitalZoomStep	int(int)	int, int*	96	96	96	96	96	96	96	96	96	96	96
+DisplayManager	setDispContrastEnhanceLvl	int(int)	int, int*	166	166	166	166	166	166	166	166	166	166	166
+DisplayManager	setDispLumensLevel	boolean(int)	int, bool*	177	177	177	177	177	177	177	177	177	177	177
+DisplayManager	setDisplayCallback	void(IDisplayCallback)	std::shared_ptr<IDisplayCallback> const&	1	1	1	1	1	1	1	1	1	1	1
+DisplayManager	setDlpFunctionSupportedByType	boolean(int, boolean)	int, bool, bool*	216	216	216	216	216	-	-	-	216	-	-
+DisplayManager	setDlpLumensComponent_RGB_Level	void(stDisplayRgB)	IDisplayType::stDisplayRgB const&	8	8	8	8	8	8	8	8	8	8	8
+DisplayManager	setDlpLumensLevel	void(byte)	signed char	6	6	6	6	6	6	6	6	6	6	6
+DisplayManager	setDlpLumensMode	void(byte)	signed char	4	4	4	4	4	4	4	4	4	4	4
+DisplayManager	setDlpReduceCurrentFlag	void(int)	int	70	70	70	70	70	70	70	70	70	70	70
+DisplayManager	setDlpXPRMode	void(boolean)	bool	44	44	44	44	44	44	44	44	44	44	44
+DisplayManager	setDolbyDefaultMode	boolean(int)	int, bool*	138	138	138	138	138	138	138	138	138	138	138
+DisplayManager	setDualLightMode	boolean(int)	int, bool*	159	159	159	159	159	159	159	159	159	159	159
+DisplayManager	setDynamicBlackLevel	boolean(int)	int, bool*	173	173	173	173	173	173	173	173	173	173	173
+DisplayManager	setDynamicBlackSubtitleRegion	int(int, PointCoordinate[])	int, std::vector<IDisplayType::PointCoordinate> const&, int*	-	-	233	-	233	-	-	-	233	-	-
+DisplayManager	setDynamicBlackType	boolean(int)	int, bool*	172	172	172	172	172	172	172	172	172	172	172
+DisplayManager	setDynamicBlackTypeEx	boolean(int, boolean)	int, bool, bool*	184	184	184	184	184	184	184	184	184	184	184
+DisplayManager	setEnergyConMode	int(int, int)	int, int, int*	163	163	163	163	163	163	163	163	163	163	163
+DisplayManager	setFluorescent	boolean(int)	int, bool*	153	153	153	153	153	153	153	153	153	153	153
+DisplayManager	setFreerunEnable	boolean(boolean)	bool, bool*	183	183	183	183	183	183	183	183	183	183	183
+DisplayManager	setGameModeOption	boolean(int)	int, bool*	76	76	76	76	76	76	76	76	76	76	76
+DisplayManager	setGameModeOptionForSource2	boolean(int, int)	int, int, bool*	82	82	82	82	82	82	82	82	82	82	82
+DisplayManager	setGameModeState	boolean(int)	int, bool*	146	146	146	146	146	146	146	146	146	146	146
+DisplayManager	setGameModeType	boolean(int)	int, bool*	147	147	147	147	147	147	147	147	147	147	147
+DisplayManager	setHighColorGamutMode	boolean(int, int, int, int, boolean)	int, int, int, int, bool, bool*	140	140	140	140	140	140	140	140	140	140	140
+DisplayManager	setHightColorGamutFlag	boolean(int, int)	int, int, bool*	155	155	155	155	155	155	155	155	155	155	155
+DisplayManager	setHumanDetectMode	boolean(int)	int, bool*	126	126	126	126	126	126	126	126	126	126	126
+DisplayManager	setHumanDetectOnOff	boolean(boolean)	bool, bool*	61	61	61	61	61	61	61	61	61	61	61
+DisplayManager	setHumanDetectOnOffEx	boolean(boolean, boolean)	bool, bool, bool*	101	101	101	101	101	101	101	101	101	101	101
+DisplayManager	setHumanDetectScreenOnOff	boolean(boolean)	bool, bool*	66	66	66	66	66	66	66	66	66	66	66
+DisplayManager	setKstAdjustType	boolean(int, boolean)	int, bool, bool*	89	89	89	89	89	89	89	89	89	89	89
+DisplayManager	setKstPrepare	boolean(boolean, int)	bool, int, bool*	185	185	185	185	185	185	185	185	185	185	185
+DisplayManager	setLcosPalnActiveWorkMode	int(int)	int, int*	-	-	-	-	247	-	-	-	-	-	-
+DisplayManager	setLcosPalnGlobalShift	int(LcosPalnGlobalShift_st)	IDisplayType::LcosPalnGlobalShift_st const&, int*	-	-	238	-	238	-	-	-	-	-	-
+DisplayManager	setLcosPalnRegionCell	int(int, LcosPalnCell_st)	int, IDisplayType::LcosPalnCell_st const&, int*	-	-	240	-	240	-	-	-	-	-	-
+DisplayManager	setLcosPalnRegionPoints	int(int, int, LcosPalnCell_st[])	int, int, std::vector<IDisplayType::LcosPalnCell_st> const&, int*	-	-	-	-	249	-	-	-	-	-	-
+DisplayManager	setLensDispMode	boolean(int)	int, bool*	151	151	151	151	151	151	151	151	151	151	151
+DisplayManager	setLightOnOff	int(int)	int, int*	87	87	87	87	87	87	87	87	87	87	87
+DisplayManager	setLowPowerByLumensLvl	boolean(int, int)	int, int, bool*	124	124	124	124	124	124	124	124	124	124	124
+DisplayManager	setLowPowerLumensConfig	boolean(int, int)	int, int, bool*	104	104	104	104	104	104	104	104	104	104	104
+DisplayManager	setLumensAdjState	boolean(int, int)	int, int, bool*	91	91	91	91	91	91	91	91	91	91	91
+DisplayManager	setLumensModeAndLevelByUser	boolean(int, CustomerLumensLvl_st)	int, IDisplayType::CustomerLumensLvl_st const&, bool*	106	106	106	106	106	106	106	106	106	106	106
+DisplayManager	setOpticalZoomStep	int(int)	int, int*	95	95	95	95	95	95	95	95	95	95	95
+DisplayManager	setOutputTiming	boolean(int)	int, bool*	49	49	49	49	49	49	49	49	49	49	49
+DisplayManager	setOverLapOnOff	void(boolean)	bool	74	74	74	74	74	74	74	74	74	74	74
+DisplayManager	setPhotesenorMatrix	boolean(String)	std::string const&, bool*	212	212	212	212	212	-	-	-	212	-	-
+DisplayManager	setProjectorPutMode	void(byte)	signed char	2	2	2	2	2	2	2	2	2	2	2
+DisplayManager	setRainbowReductionLevel	boolean(int)	int, bool*	206	206	206	206	206	-	-	206	206	206	206
+DisplayManager	setRainbowReductionStatus	boolean(int)	int, bool*	205	205	205	205	205	-	-	205	205	205	205
+DisplayManager	setRequestWBInfo	boolean(int, WBInfo_st)	int, IDisplayType::WBInfo_st const&, bool*	119	119	119	119	119	119	119	119	119	119	119
+DisplayManager	setRequestWBInfo2	boolean(int, int, WBInfo_st, String)	int, int, IDisplayType::WBInfo_st const&, std::string const&, bool*	161	161	161	161	161	161	161	161	161	161	161
+DisplayManager	setScreenAndDoorOnOff	void(boolean, boolean)	bool, bool	86	86	86	86	86	86	86	86	86	86	86
+DisplayManager	setScreenMute	void(byte)	signed char	33	33	33	33	33	33	33	33	33	33	33
+DisplayManager	setScreenOnOff	void(boolean)	bool	27	27	27	27	27	27	27	27	27	27	27
+DisplayManager	setScreenOnOffWithAction	boolean(boolean, int)	bool, int, bool*	168	168	168	168	168	168	168	168	168	168	168
+DisplayManager	setScreenResolution	int(ScreenResolution)	IDisplayType::ScreenResolution const&, int*	29	29	29	29	29	29	29	29	29	29	29
+DisplayManager	setScreenResolutionEx	int(ScreenResolution)	IDisplayType::ScreenResolution const&, int*	55	55	55	55	55	55	55	55	55	55	55
+DisplayManager	setScreenZoomfactor	void(byte)	signed char	30	30	30	30	30	30	30	30	30	30	30
+DisplayManager	setSensitivity	void(byte)	signed char	34	34	34	34	34	34	34	34	34	34	34
+DisplayManager	setTempColorMonitorState	boolean(boolean, boolean, int)	bool, bool, int, bool*	162	162	162	162	162	162	162	162	162	162	162
+DisplayManager	setTemperatureTestMode	boolean(int)	int, bool*	200	200	200	200	200	200	200	200	200	200	200
+DisplayManager	setUnifomityGain	int(stColorUniformity)	IDisplayType::stColorUniformity const&, int*	42	42	42	42	42	42	42	42	42	42	42
+DisplayManager	setUniformityResult	int(int)	int, int*	46	46	46	46	46	46	46	46	46	46	46
+DisplayManager	setUserColorUniformityCell	int(int, GMHAL_COLOR_UNIF_CELL_st)	int, IDisplayType::GMHAL_COLOR_UNIF_CELL_st const&, int*	-	219	219	219	219	-	-	-	219	-	-
+DisplayManager	setUserColorUniformityGrid	int(int, GMHAL_COLOR_UNIF_GRID_st)	int, IDisplayType::GMHAL_COLOR_UNIF_GRID_st const&, int*	-	221	221	221	221	-	-	-	221	-	-
+DisplayManager	setUserLumensModeAndLevel	boolean(int, UserLumensLvlCfg_st)	int, IDisplayType::UserLumensLvlCfg_st const&, bool*	116	116	116	116	116	116	116	116	116	116	116
+DisplayManager	setVibrantHDRXCoeff	boolean(double)	double, bool*	193	193	193	193	193	193	193	193	193	193	193
+DisplayManager	setWBCompensateParam	boolean(String)	std::string const&, bool*	149	149	149	149	149	149	149	149	149	149	149
+DisplayManager	setWBSampleData	boolean(int, int, ColorCoordinate_st)	int, int, IDisplayType::ColorCoordinate_st const&, bool*	120	120	120	120	120	120	120	120	120	120	120
+DisplayManager	setWhitebalanceTestMode	boolean(int)	int, bool*	198	198	198	198	198	198	198	198	198	198	198
+DisplayManager	startAutoColor	boolean()	bool*	108	108	108	108	108	108	108	108	108	108	108
+DisplayManager	startAutoColorCalibration	boolean()	bool*	112	112	112	112	112	112	112	112	112	112	112
+DisplayManager	startAutoColorCalibrationCheck	boolean()	bool*	113	113	113	113	113	113	113	113	113	113	113
+DisplayManager	startColorPointCorrect	boolean()	bool*	-	-	229	229	229	-	-	-	229	-	-
+DisplayManager	startDispUpgrade	void()	-	208	208	208	208	208	-	-	-	208	208	-
+DisplayManager	switch3DSyncLR	boolean()	bool*	-	-	228	228	228	-	-	-	228	-	-
+DisplayManager	switchDispColorSpace	int(int)	int, int*	102	102	102	102	102	102	102	102	102	102	102
+DisplayManager	switchKeystoneMode	boolean(int, int)	int, int, bool*	85	85	85	85	85	85	85	85	85	85	85
+DisplayManager	switchLcosPalnRegionMode	int(int)	int, int*	-	-	243	-	243	-	-	-	-	-	-
+DisplayManager	switchUserColorUniformityMode	int(int)	int, int*	-	222	222	222	222	-	-	-	222	-	-
+DisplayManager	testPattern	void(byte, byte)	signed char, signed char	36	36	36	36	36	36	36	36	36	36	36
+DisplayManager	translationKst	int(int, boolean)	int, bool, int*	72	72	72	72	72	72	72	72	72	72	72
+DisplayManager	translationKstEx	int(int, boolean, float)	int, bool, float, int*	78	78	78	78	78	78	78	78	78	78	78
+DisplayManager	uiAkDisplay	void(int)	int	68	68	68	68	68	68	68	68	68	68	68
+DisplayManager	uiHeartBeatDo	byte(String)	std::string const&, signed char*	100	100	100	100	100	100	100	100	100	100	100
+DisplayManager	uiHeartBeatSet	byte(String, int, int)	std::string const&, int, int, signed char*	99	99	99	99	99	99	99	99	99	99	99
+DisplayManager	upgradeDispImage	boolean(int, String, int, String, String)	int, std::string const&, int, std::string const&, std::string const&, bool*	131	131	131	131	131	131	131	131	131	131	131
+DisplayManager	userCalibration	int(int, int)	int, int, int*	65	65	65	65	65	65	65	65	65	65	65
+DisplayManager	zoomControl	int(int, int)	int, int, int*	63	63	63	63	63	63	63	63	63	63	63
+DisplayManager	zoomFinish	int(int)	int, int*	94	94	94	94	94	94	94	94	94	94	94
+DisplayManager	zoomStart	int(int)	int, int*	93	93	93	93	93	93	93	93	93	93	93
+FactoryCallback	factoryEvent	void(int, String)	int, std::string const&	1	1	1	1	1	1	1	1	1	1	1
+GmAudioManager	SetDRC	int(int, int, int, int, int, int, int)	int, int, int, int, int, int, int, int*	20	20	20	20	20	20	20	20	20	20	20
+GmAudioManager	SetDRCEnable	int(boolean)	bool, int*	19	19	19	19	19	19	19	19	19	19	19
+GmAudioManager	SetHPF	int(boolean, int, int, int)	bool, int, int, int, int*	21	21	21	21	21	21	21	21	21	21	21
+GmAudioManager	SetPEQ	int(int, int, int, int)	int, int, int, int, int*	16	16	16	16	16	16	16	16	16	16	16
+GmAudioManager	SetPEQEnable	int(boolean)	bool, int*	15	15	15	15	15	15	15	15	15	15	15
+GmAudioManager	SetPreScale	int(int, int)	int, int, int*	18	18	18	18	18	18	18	18	18	18	18
+GmAudioManager	SetVolumeDb	int(int, int)	int, int, int*	17	17	17	17	17	17	17	17	17	17	17
+GmAudioManager	SetXgimiPathVolumeDb	int(int, int)	int, int, int*	73	73	73	73	73	73	73	73	73	73	73
+GmAudioManager	enableAudioCertificationVersion	boolean(boolean)	bool, bool*	27	27	27	27	27	27	27	27	27	27	27
+GmAudioManager	getARCType	byte()	signed char*	28	28	28	28	28	28	28	28	28	28	28
+GmAudioManager	getAmpVersion	String()	std::string*	9	9	9	9	9	9	9	9	9	9	9
+GmAudioManager	getAudioDelay	int()	int*	13	13	13	13	13	13	13	13	13	13	13
+GmAudioManager	getAudioDeviceSupportType	byte(byte)	signed char, signed char*	34	34	34	34	34	34	34	34	34	34	34
+GmAudioManager	getAudioDeviceSwitchMode	byte()	signed char*	32	32	32	32	32	32	32	32	32	32	32
+GmAudioManager	getAudioOutput	byte()	signed char*	3	3	3	3	3	3	3	3	3	3	3
+GmAudioManager	getAudioSpectrum	boolean(int, long[])	int, std::vector<long long>*, bool*	70	70	70	70	70	70	70	70	70	70	70
+GmAudioManager	getDolbyAc4De	int()	int*	61	61	61	61	61	61	61	61	61	61	61
+GmAudioManager	getDolbyDialogEnhancer	int()	int*	63	63	63	63	63	63	63	63	63	63	63
+GmAudioManager	getDolbySurroundEnable	boolean()	bool*	50	50	50	50	50	50	50	50	50	50	50
+GmAudioManager	getDolbySurroundVirtual	boolean()	bool*	59	59	59	59	59	59	59	59	59	59	59
+GmAudioManager	getDolbyVolumeLeveler	boolean()	bool*	57	57	57	57	57	57	57	57	57	57	57
+GmAudioManager	getDtsDialogClarityEnable	boolean()	bool*	48	48	48	48	48	48	48	48	48	48	48
+GmAudioManager	getDtsDrc	int()	int*	72	72	72	72	72	72	72	72	72	72	72
+GmAudioManager	getDtsEffectsEnable	boolean()	bool*	23	23	23	23	23	23	23	23	23	23	23
+GmAudioManager	getDtsTruBassEnable	boolean()	bool*	42	42	42	42	42	42	42	42	42	42	42
+GmAudioManager	getDtsTruSurroundEnable	boolean()	bool*	44	44	44	44	44	44	44	44	44	44	44
+GmAudioManager	getDtsTruVolumeEnable	boolean()	bool*	46	46	46	46	46	46	46	46	46	46	46
+GmAudioManager	getEnableRemoteVoice	boolean()	bool*	36	36	36	36	36	36	36	36	36	36	36
+GmAudioManager	getGamingSoundEffectMode	int()	int*	76	76	76	76	76	76	76	76	76	76	76
+GmAudioManager	getMute	boolean(byte)	signed char, bool*	5	5	5	5	5	5	5	5	5	5	5
+GmAudioManager	getPlaybackSceneState	byte()	signed char*	65	65	65	65	65	65	65	65	65	65	65
+GmAudioManager	getRemoteVoiceMute	boolean()	bool*	38	38	38	38	38	38	38	38	38	38	38
+GmAudioManager	getRemoteVoiceRecordFilePath	String()	std::string*	53	53	53	53	53	53	53	53	53	53	53
+GmAudioManager	getRemoteVoiceTestResult	boolean()	bool*	55	55	55	55	55	55	55	55	55	55	55
+GmAudioManager	getSoundProcessType	int()	int*	40	40	40	40	40	40	40	40	40	40	40
+GmAudioManager	getSoundeffect	byte()	signed char*	7	7	7	7	7	7	7	7	7	7	7
+GmAudioManager	getSpdifType	byte()	signed char*	29	29	29	29	29	29	29	29	29	29	29
+GmAudioManager	getSyncImageSoundEffects	boolean()	bool*	66	66	66	66	66	66	66	66	66	66	66
+GmAudioManager	getVideoDelay	int()	int*	12	12	12	12	12	12	12	12	12	12	12
+GmAudioManager	getVolumeBalanceEnable	boolean()	bool*	25	25	25	25	25	25	25	25	25	25	25
+GmAudioManager	isAudioCertificationVersion	boolean()	bool*	26	26	26	26	26	26	26	26	26	26	26
+GmAudioManager	isAudioDeviceConnected	boolean(byte)	signed char, bool*	33	33	33	33	33	33	33	33	33	33	33
+GmAudioManager	resetPluginFarFieldVoiceModule	boolean(int)	int, bool*	69	69	69	69	69	69	69	69	69	69	69
+GmAudioManager	setAudioCallback	void(IAudioCallback)	std::shared_ptr<IAudioCallback> const&	1	1	1	1	1	1	1	1	1	1	1
+GmAudioManager	setAudioDelay	void(int)	int	10	10	10	10	10	10	10	10	10	10	10
+GmAudioManager	setAudioDeviceSwitchMode	boolean(byte)	signed char, bool*	31	31	31	31	31	31	31	31	31	31	31
+GmAudioManager	setAudioOutput	void(byte)	signed char	2	2	2	2	2	2	2	2	2	2	2
+GmAudioManager	setAutoSoundEffectsModeAndProcess	boolean(int, int)	int, int, bool*	68	68	68	68	68	68	68	68	68	68	68
+GmAudioManager	setAutoSoundeffect	void(byte)	signed char	8	8	8	8	8	8	8	8	8	8	8
+GmAudioManager	setDeviceConnectionState	void(byte, byte)	signed char, signed char	14	14	14	14	14	14	14	14	14	14	14
+GmAudioManager	setDolbyAc4De	boolean(int)	int, bool*	60	60	60	60	60	60	60	60	60	60	60
+GmAudioManager	setDolbyDialogEnhancer	boolean(int)	int, bool*	62	62	62	62	62	62	62	62	62	62	62
+GmAudioManager	setDolbySurroundEnable	boolean(boolean)	bool, bool*	49	49	49	49	49	49	49	49	49	49	49
+GmAudioManager	setDolbySurroundVirtual	boolean(boolean)	bool, bool*	58	58	58	58	58	58	58	58	58	58	58
+GmAudioManager	setDolbyVolumeLeveler	boolean(boolean)	bool, bool*	56	56	56	56	56	56	56	56	56	56	56
+GmAudioManager	setDtsDialogClarityEnable	boolean(boolean)	bool, bool*	47	47	47	47	47	47	47	47	47	47	47
+GmAudioManager	setDtsDrc	boolean(int)	int, bool*	71	71	71	71	71	71	71	71	71	71	71
+GmAudioManager	setDtsEffectsEnable	boolean(boolean)	bool, bool*	22	22	22	22	22	22	22	22	22	22	22
+GmAudioManager	setDtsTruBassEnable	boolean(boolean)	bool, bool*	41	41	41	41	41	41	41	41	41	41	41
+GmAudioManager	setDtsTruSurroundEnable	boolean(boolean)	bool, bool*	43	43	43	43	43	43	43	43	43	43	43
+GmAudioManager	setDtsTruVolumeEnable	boolean(boolean)	bool, bool*	45	45	45	45	45	45	45	45	45	45	45
+GmAudioManager	setEnableRemoteVoice	boolean(boolean)	bool, bool*	35	35	35	35	35	35	35	35	35	35	35
+GmAudioManager	setGamingSoundEffectMode	boolean(int)	int, bool*	75	75	75	75	75	75	75	75	75	75	75
+GmAudioManager	setMute	void(byte, boolean)	signed char, bool	4	4	4	4	4	4	4	4	4	4	4
+GmAudioManager	setOpticalFiberLedOnOff	boolean(boolean)	bool, bool*	74	74	74	74	74	74	74	74	74	74	74
+GmAudioManager	setPlaybackSceneState	boolean(byte)	signed char, bool*	64	64	64	64	64	64	64	64	64	64	64
+GmAudioManager	setRemoteVoiceMute	boolean(boolean)	bool, bool*	37	37	37	37	37	37	37	37	37	37	37
+GmAudioManager	setRemoteVoiceTestResult	boolean(boolean)	bool, bool*	54	54	54	54	54	54	54	54	54	54	54
+GmAudioManager	setSoundProcessType	boolean(int)	int, bool*	39	39	39	39	39	39	39	39	39	39	39
+GmAudioManager	setSoundeffect	void(byte)	signed char	6	6	6	6	6	6	6	6	6	6	6
+GmAudioManager	setSyncImageSoundEffects	boolean(boolean)	bool, bool*	67	67	67	67	67	67	67	67	67	67	67
+GmAudioManager	setVideoDelay	void(int)	int	11	11	11	11	11	11	11	11	11	11	11
+GmAudioManager	setVolumeBalanceEnable	boolean(boolean)	bool, bool*	24	24	24	24	24	24	24	24	24	24	24
+GmAudioManager	startRemoteVoiceRecord	boolean(int)	int, bool*	51	51	51	51	51	51	51	51	51	51	51
+GmAudioManager	stopRemoteVoiceRecord	boolean()	bool*	52	52	52	52	52	52	52	52	52	52	52
+GmAudioManager	syncOutputDevice	void(int)	int	30	30	30	30	30	30	30	30	30	30	30
+GmFactoryManager	GetDlpDuty	boolean(stDutyInfo, int)	IFactoryType::stDutyInfo*, int, bool*	134	134	134	134	134	134	134	134	134	134	134
+GmFactoryManager	GetMIoTDeviceID	String()	std::string*	136	136	136	136	136	136	136	136	136	136	136
+GmFactoryManager	GetMIoTKey	String()	std::string*	138	138	138	138	138	138	138	138	138	138	138
+GmFactoryManager	SetMIoTDeviceID	boolean(String)	std::string const&, bool*	135	135	135	135	135	135	135	135	135	135	135
+GmFactoryManager	SetMIoTKey	boolean(String)	std::string const&, bool*	137	137	137	137	137	137	137	137	137	137	137
+GmFactoryManager	adjustFocusControl	boolean(byte)	signed char, bool*	24	24	24	24	24	24	24	24	24	24	24
+GmFactoryManager	agingStart	boolean(boolean)	bool, bool*	129	129	129	129	129	129	129	129	129	129	129
+GmFactoryManager	checkTofStructureTightness	String()	std::string*	118	118	118	118	118	118	118	118	118	118	118
+GmFactoryManager	controlWBDevice	String(int, String)	int, std::string const&, std::string*	126	126	126	126	126	126	126	126	126	126	126
+GmFactoryManager	delErrlogPath	boolean()	bool*	127	127	127	127	127	127	127	127	127	127	127
+GmFactoryManager	dlpCCAOnOff	boolean(boolean)	bool, bool*	28	28	28	28	28	28	28	28	28	28	28
+GmFactoryManager	dlpCCIOnOff	boolean(boolean)	bool, bool*	29	29	29	29	29	29	29	29	29	29	29
+GmFactoryManager	dlpWhiteBalance	boolean(int, stWbRgb)	int, IFactoryType::stWbRgb const&, bool*	26	26	26	26	26	26	26	26	26	26	26
+GmFactoryManager	factoryControlMotor	boolean(int, int)	int, int, bool*	106	106	106	106	106	106	106	106	106	106	106
+GmFactoryManager	factoryControlRadar	boolean(int)	int, bool*	121	121	121	121	121	121	121	121	121	121	121
+GmFactoryManager	factoryControlTof	boolean(int)	int, bool*	119	119	119	119	119	119	119	119	119	119	119
+GmFactoryManager	factoryGetDeviceVersion	String()	std::string*	125	125	125	125	125	125	125	125	125	125	125
+GmFactoryManager	getAFCalibrationData	String()	std::string*	41	41	41	41	41	41	41	41	41	41	41
+GmFactoryManager	getActivation	boolean()	bool*	59	59	59	59	59	59	59	59	59	59	59
+GmFactoryManager	getActuatorOff	boolean()	bool*	48	48	48	48	48	48	48	48	48	48	48
+GmFactoryManager	getApertureParaString	String()	std::string*	107	107	107	107	107	107	107	107	107	107	107
+GmFactoryManager	getAppCrashBoxShowEnabled	boolean()	bool*	61	61	61	61	61	61	61	61	61	61	61
+GmFactoryManager	getAutoBurninMode	boolean()	bool*	105	105	105	105	105	105	105	105	105	105	105
+GmFactoryManager	getBrightnessNonLine	int(int)	int, int*	67	67	67	67	67	67	67	67	67	67	67
+GmFactoryManager	getBuildInTestTotal	byte()	signed char*	14	14	14	14	14	14	14	14	14	14	14
+GmFactoryManager	getBurninTime	String()	std::string*	91	91	91	91	91	91	91	91	91	91	91
+GmFactoryManager	getCaliPicPath	String(int)	int, std::string*	123	123	123	123	123	123	123	123	123	123	123
+GmFactoryManager	getColorTempNonLine	int(int)	int, int*	82	82	82	82	82	82	82	82	82	82	82
+GmFactoryManager	getContrastNonLine	int(int)	int, int*	69	69	69	69	69	69	69	69	69	69	69
+GmFactoryManager	getCurHwCurrent	boolean(XGIMI_RGB_LED)	IDisplayType::XGIMI_RGB_LED*, bool*	128	128	128	128	128	128	128	128	128	128	128
+GmFactoryManager	getCurrentBuildInTestCount	byte()	signed char*	16	16	16	16	16	16	16	16	16	16	16
+GmFactoryManager	getCustomerId	String()	std::string*	12	12	12	12	12	12	12	12	12	12	12
+GmFactoryManager	getDispOemInfo	boolean(byte, int, int, byte[], byte[])	signed char, int, int, std::vector<unsigned char>*, std::vector<unsigned char>*, bool*	117	117	117	117	117	117	117	117	117	117	117
+GmFactoryManager	getDlpCCAOnOff	boolean()	bool*	31	31	31	31	31	31	31	31	31	31	31
+GmFactoryManager	getDlpCCIOnOff	boolean()	bool*	32	32	32	32	32	32	32	32	32	32	32
+GmFactoryManager	getDlpDuty	byte()	signed char*	20	20	20	20	20	20	20	20	20	20	20
+GmFactoryManager	getDlpDutyRgb	stDutyRgb()	IFactoryType::stDutyRgb*	27	27	27	27	27	27	27	27	27	27	27
+GmFactoryManager	getDlpLook	byte()	signed char*	22	22	22	22	22	22	22	22	22	22	22
+GmFactoryManager	getDlpWhiteBalance	stWbRgb(int)	int, IFactoryType::stWbRgb*	30	30	30	30	30	30	30	30	30	30	30
+GmFactoryManager	getDoorSubdivisionLevel	int()	int*	99	99	99	99	99	99	99	99	99	99	99
+GmFactoryManager	getEnvironment	String(String)	std::string const&, std::string*	3	3	3	3	3	3	3	3	3	3	3
+GmFactoryManager	getErrlogPath	String()	std::string*	97	97	97	97	97	97	97	97	97	97	97
+GmFactoryManager	getFactAgingPantiltPositionCfg	String()	std::string*	131	131	131	131	131	131	131	131	131	131	131
+GmFactoryManager	getFactoryBurninStep	String()	std::string*	94	94	94	94	94	94	94	94	94	94	94
+GmFactoryManager	getFactoryFirmwareTime	String()	std::string*	66	66	66	66	66	66	66	66	66	66	66
+GmFactoryManager	getFactoryMode	int()	int*	96	96	96	96	96	96	96	96	96	96	96
+GmFactoryManager	getFilterParaString	String()	std::string*	108	108	108	108	108	108	108	108	108	108	108
+GmFactoryManager	getFocusEmptyStep	String()	std::string*	64	64	64	64	64	64	64	64	64	64	64
+GmFactoryManager	getFocusSubdivisionLevel	int()	int*	101	101	101	101	101	101	101	101	101	101	101
+GmFactoryManager	getHdmiDebug	boolean()	bool*	18	18	18	18	18	18	18	18	18	18	18
+GmFactoryManager	getHueNonLine	int(int)	int, int*	75	75	75	75	75	75	75	75	75	75	75
+GmFactoryManager	getLensFilterState	int(int)	int, int*	110	110	110	110	110	110	110	110	110	110	110
+GmFactoryManager	getLensIrisLevel	int()	int*	112	112	112	112	112	112	112	112	112	112	112
+GmFactoryManager	getLensTorqueTestCnt	int()	int*	53	53	53	53	53	53	53	53	53	53	53
+GmFactoryManager	getLensTorqueTestErrType1Cnt	int()	int*	55	55	55	55	55	55	55	55	55	55	55
+GmFactoryManager	getLensTorqueTestErrType2Cnt	int()	int*	57	57	57	57	57	57	57	57	57	57	57
+GmFactoryManager	getLensWhiteBalanceFlag	int()	int*	116	116	116	116	116	116	116	116	116	116	116
+GmFactoryManager	getMacAddress	String()	std::string*	6	6	6	6	6	6	6	6	6	6	6
+GmFactoryManager	getMiulSsc	stMiulSsc()	IFactoryType::stMiulSsc*	86	86	86	86	86	86	86	86	86	86	86
+GmFactoryManager	getModelName	String()	std::string*	10	10	10	10	10	10	10	10	10	10	10
+GmFactoryManager	getMotorAgeingCnt	int(int)	int, int*	133	133	133	133	133	133	133	133	133	133	133
+GmFactoryManager	getMucVersion	String()	std::string*	17	17	17	17	17	17	17	17	17	17	17
+GmFactoryManager	getPanelSsc	stPanelSsc()	IFactoryType::stPanelSsc*	84	84	84	84	84	84	84	84	84	84	84
+GmFactoryManager	getPanelSwing	int()	int*	78	78	78	78	78	78	78	78	78	78	78
+GmFactoryManager	getPowerOnAKFlag	boolean()	bool*	46	46	46	46	46	46	46	46	46	46	46
+GmFactoryManager	getPowerOnMode	byte()	signed char*	37	37	37	37	37	37	37	37	37	37	37
+GmFactoryManager	getRadarParaString	String()	std::string*	122	122	122	122	122	122	122	122	122	122	122
+GmFactoryManager	getSaturationNonLine	int(int)	int, int*	71	71	71	71	71	71	71	71	71	71	71
+GmFactoryManager	getSerialNumber	String()	std::string*	8	8	8	8	8	8	8	8	8	8	8
+GmFactoryManager	getSharpnessNonLine	int(int)	int, int*	73	73	73	73	73	73	73	73	73	73	73
+GmFactoryManager	getSixDirectionMode	byte()	signed char*	44	44	44	44	44	44	44	44	44	44	44
+GmFactoryManager	getTOFCalibrationStatus	String()	std::string*	42	42	42	42	42	42	42	42	42	42	42
+GmFactoryManager	getTofRectangularCoordinate	boolean(PointCoordinate, PointCoordinate)	IDisplayType::PointCoordinate*, IDisplayType::PointCoordinate*, bool*	124	124	124	124	124	124	124	124	124	124	124
+GmFactoryManager	getTofStructureTightnessResult	String()	std::string*	130	130	130	130	130	130	130	130	130	130	130
+GmFactoryManager	getTofXtalkParaString	String(int)	int, std::string*	120	120	120	120	120	120	120	120	120	120	120
+GmFactoryManager	getTypecVersion	String()	std::string*	89	89	89	89	89	89	89	89	89	89	89
+GmFactoryManager	getUSBMode	byte(byte)	signed char, signed char*	35	35	35	35	35	35	35	35	35	35	35
+GmFactoryManager	getValidModelNames	String()	std::string*	63	63	63	63	63	63	63	63	63	63	63
+GmFactoryManager	getWatchDog	boolean()	bool*	80	80	80	80	80	80	80	80	80	80	80
+GmFactoryManager	getWhiteBalanceFlag	byte()	signed char*	50	50	50	50	50	50	50	50	50	50	50
+GmFactoryManager	getZoomSubdivisionLevel	int()	int*	103	103	103	103	103	103	103	103	103	103	103
+GmFactoryManager	isHwBatteryIn	boolean()	bool*	38	38	38	38	38	38	38	38	38	38	38
+GmFactoryManager	readNdefBytes	boolean(byte[], int)	std::vector<unsigned char>*, int, bool*	88	88	88	88	88	88	88	88	88	88	88
+GmFactoryManager	saveAFCalibrationData	String()	std::string*	40	40	40	40	40	40	40	40	40	40	40
+GmFactoryManager	savePowerOnAKFlag	void(boolean)	bool	45	45	45	45	45	45	45	45	45	45	45
+GmFactoryManager	saveSixDirectionMode	void(byte)	signed char	43	43	43	43	43	43	43	43	43	43	43
+GmFactoryManager	setActivation	int(boolean)	bool, int*	60	60	60	60	60	60	60	60	60	60	60
+GmFactoryManager	setActuatorOff	boolean(boolean)	bool, bool*	47	47	47	47	47	47	47	47	47	47	47
+GmFactoryManager	setAppCrashBoxShowEnabled	int(boolean)	bool, int*	62	62	62	62	62	62	62	62	62	62	62
+GmFactoryManager	setAutoBurninMode	boolean(boolean)	bool, bool*	104	104	104	104	104	104	104	104	104	104	104
+GmFactoryManager	setBrightnessNonLine	boolean(int, int)	int, int, bool*	68	68	68	68	68	68	68	68	68	68	68
+GmFactoryManager	setBuildInTestTotal	void(byte)	signed char	13	13	13	13	13	13	13	13	13	13	13
+GmFactoryManager	setBurninTime	boolean(String)	std::string const&, bool*	90	90	90	90	90	90	90	90	90	90	90
+GmFactoryManager	setColorTempNonLine	boolean(int, int)	int, int, bool*	81	81	81	81	81	81	81	81	81	81	81
+GmFactoryManager	setCommonCmd	String(String, String, String, String)	std::string const&, std::string const&, std::string const&, std::string const&, std::string*	4	4	4	4	4	4	4	4	4	4	4
+GmFactoryManager	setContrastNonLine	boolean(int, int)	int, int, bool*	70	70	70	70	70	70	70	70	70	70	70
+GmFactoryManager	setCurrentBuildInTestCount	void(byte)	signed char	15	15	15	15	15	15	15	15	15	15	15
+GmFactoryManager	setCustomerId	void(String)	std::string const&	11	11	11	11	11	11	11	11	11	11	11
+GmFactoryManager	setDlpDuty	boolean(byte)	signed char, bool*	21	21	21	21	21	21	21	21	21	21	21
+GmFactoryManager	setDlpLook	boolean(byte)	signed char, bool*	23	23	23	23	23	23	23	23	23	23	23
+GmFactoryManager	setDlpSplash	boolean(boolean, byte)	bool, signed char, bool*	51	51	51	51	51	51	51	51	51	51	51
+GmFactoryManager	setDoorSubdivisionLevel	void(int)	int	98	98	98	98	98	98	98	98	98	98	98
+GmFactoryManager	setEnforceOnNextBoot	void(boolean)	bool	39	39	39	39	39	39	39	39	39	39	39
+GmFactoryManager	setEnvironment	byte(String, String)	std::string const&, std::string const&, signed char*	2	2	2	2	2	2	2	2	2	2	2
+GmFactoryManager	setFactoryBurninStep	void(String)	std::string const&	93	93	93	93	93	93	93	93	93	93	93
+GmFactoryManager	setFactoryCallback	void(IFactoryCallback)	std::shared_ptr<IFactoryCallback> const&	1	1	1	1	1	1	1	1	1	1	1
+GmFactoryManager	setFactoryFirmwareTime	boolean(String)	std::string const&, bool*	65	65	65	65	65	65	65	65	65	65	65
+GmFactoryManager	setFactoryMode	boolean(int, boolean)	int, bool, bool*	95	95	95	95	95	95	95	95	95	95	95
+GmFactoryManager	setFanDuty	byte(byte)	signed char, signed char*	25	25	25	25	25	25	25	25	25	25	25
+GmFactoryManager	setFocusModuleTest	void(byte)	signed char	33	33	33	33	33	33	33	33	33	33	33
+GmFactoryManager	setFocusSubdivisionLevel	void(int)	int	100	100	100	100	100	100	100	100	100	100	100
+GmFactoryManager	setHdmiDebug	byte(boolean)	bool, signed char*	19	19	19	19	19	19	19	19	19	19	19
+GmFactoryManager	setHueNonLine	boolean(int, int)	int, int, bool*	76	76	76	76	76	76	76	76	76	76	76
+GmFactoryManager	setKeyFactoryTest	void(boolean)	bool	92	92	92	92	92	92	92	92	92	92	92
+GmFactoryManager	setLensFilterState	boolean(int, int, int)	int, int, int, bool*	109	109	109	109	109	109	109	109	109	109	109
+GmFactoryManager	setLensIrisLevel	boolean(int, int)	int, int, bool*	111	111	111	111	111	111	111	111	111	111	111
+GmFactoryManager	setLensTorqueTestCnt	int(int)	int, int*	54	54	54	54	54	54	54	54	54	54	54
+GmFactoryManager	setLensTorqueTestErrType1Cnt	int(int)	int, int*	56	56	56	56	56	56	56	56	56	56	56
+GmFactoryManager	setLensTorqueTestErrType2Cnt	int(int)	int, int*	58	58	58	58	58	58	58	58	58	58	58
+GmFactoryManager	setLensWhiteBalanceFlag	boolean(int)	int, bool*	115	115	115	115	115	115	115	115	115	115	115
+GmFactoryManager	setMacAddress	void(String)	std::string const&	5	5	5	5	5	5	5	5	5	5	5
+GmFactoryManager	setMiulSsc	boolean(stMiulSsc)	IFactoryType::stMiulSsc const&, bool*	85	85	85	85	85	85	85	85	85	85	85
+GmFactoryManager	setModelName	void(String)	std::string const&	9	9	9	9	9	9	9	9	9	9	9
+GmFactoryManager	setPanelSsc	boolean(stPanelSsc)	IFactoryType::stPanelSsc const&, bool*	83	83	83	83	83	83	83	83	83	83	83
+GmFactoryManager	setPanelSwing	boolean(int)	int, bool*	77	77	77	77	77	77	77	77	77	77	77
+GmFactoryManager	setPowerOnMode	void(byte)	signed char	36	36	36	36	36	36	36	36	36	36	36
+GmFactoryManager	setSaturationNonLine	boolean(int, int)	int, int, bool*	72	72	72	72	72	72	72	72	72	72	72
+GmFactoryManager	setSerialNumber	void(String)	std::string const&	7	7	7	7	7	7	7	7	7	7	7
+GmFactoryManager	setSharpnessNonLine	boolean(int, int)	int, int, bool*	74	74	74	74	74	74	74	74	74	74	74
+GmFactoryManager	setUSBMode	void(byte, byte)	signed char, signed char	34	34	34	34	34	34	34	34	34	34	34
+GmFactoryManager	setWBSampleExtInfo	boolean(int, int, int)	int, int, int, bool*	113	113	113	113	113	113	113	113	113	113	113
+GmFactoryManager	setWBVerifySampleData	boolean(WBVerifySampleInfo, ColorCoordinate_st)	IFactoryType::WBVerifySampleInfo const&, IDisplayType::ColorCoordinate_st const&, bool*	114	114	114	114	114	114	114	114	114	114	114
+GmFactoryManager	setWatchDog	boolean(boolean)	bool, bool*	79	79	79	79	79	79	79	79	79	79	79
+GmFactoryManager	setWbConfigs	String(String)	std::string const&, std::string*	132	132	132	132	132	132	132	132	132	132	132
+GmFactoryManager	setWhiteBalanceFlag	void(byte)	signed char	49	49	49	49	49	49	49	49	49	49	49
+GmFactoryManager	setZoomSubdivisionLevel	void(int)	int	102	102	102	102	102	102	102	102	102	102	102
+GmFactoryManager	testImgSharpnessChange	String(int)	int, std::string*	52	52	52	52	52	52	52	52	52	52	52
+GmFactoryManager	writeNdefBytes	boolean(byte[], int)	std::vector<unsigned char> const&, int, bool*	87	87	87	87	87	87	87	87	87	87	87
+GmTvCallback	gmTvEvent	void(int, String)	int, std::string const&	1	1	1	1	1	1	1	1	1	1	1
+GmTvManager	ApplyDispCali	int(byte[])	std::vector<unsigned char> const&, int*	184	184	184	184	184	184	184	184	184	184	184
+GmTvManager	ApplyTvParams	int(String)	std::string const&, int*	176	176	176	176	176	176	176	176	176	176	176
+GmTvManager	CreateNewCustomImageMode	int(int)	int, int*	195	195	195	195	195	195	195	195	195	195	195
+GmTvManager	DeleteCustomImageMode	int(int)	int, int*	196	196	196	196	196	196	196	196	196	196	196
+GmTvManager	DispCali	stRspDispCali(stReqDispCali)	IGmTvType::stReqDispCali const&, IGmTvType::stRspDispCali*	183	183	183	183	183	183	183	183	183	183	183
+GmTvManager	DispSettingsExport	String(int, String)	int, std::string const&, std::string*	177	177	177	177	177	177	177	177	177	177	177
+GmTvManager	DispSettingsImport	int(int, String, String)	int, std::string const&, std::string const&, int*	178	178	178	178	178	178	178	178	178	178	178
+GmTvManager	GetCustomImageModeMapping	int(int)	int, int*	198	198	198	198	198	198	198	198	198	198	198
+GmTvManager	GetHDRDyToneMappingStatus	int(int)	int, int*	175	175	175	175	175	175	175	175	175	175	175
+GmTvManager	GetIrisLevel	int()	int*	200	200	200	200	200	200	200	200	200	200	200
+GmTvManager	GetParamDirectHW	stRspGetDispParamDirectHW(stReqGetDispParamDirectHW)	IGmTvType::stReqGetDispParamDirectHW const&, IGmTvType::stRspGetDispParamDirectHW*	190	190	190	190	190	190	190	190	190	190	190
+GmTvManager	GetParamInfo	stRspDispParamInfo(stReqDispParamInfo)	IGmTvType::stReqDispParamInfo const&, IGmTvType::stRspDispParamInfo*	187	187	187	187	187	187	187	187	187	187	187
+GmTvManager	GetParamsInfo	stRspDispParamsInfo(stReqDispParamsInfo)	IGmTvType::stReqDispParamsInfo const&, IGmTvType::stRspDispParamsInfo*	188	188	188	188	188	188	188	188	188	188	188
+GmTvManager	GetScreenMetaData	int(stScreenMeta)	IGmTvType::stScreenMeta*, int*	186	186	186	186	186	186	186	186	186	186	186
+GmTvManager	GetTvParams	String(String)	std::string const&, std::string*	194	194	194	194	194	194	194	194	194	194	194
+GmTvManager	ResetPictureToDefault	boolean(int, int, int)	int, int, int, bool*	164	164	164	164	164	164	164	164	164	164	164
+GmTvManager	SetIrisLevel	int(int)	int, int*	199	199	199	199	199	199	199	199	199	199	199
+GmTvManager	SetParamDirectHW	stRspSetDispParamDirectHW(stReqSetDispParamDirectHW)	IGmTvType::stReqSetDispParamDirectHW const&, IGmTvType::stRspSetDispParamDirectHW*	189	189	189	189	189	189	189	189	189	189	189
+GmTvManager	SetScreenMetaData	int(stScreenMeta)	IGmTvType::stScreenMeta const&, int*	185	185	185	185	185	185	185	185	185	185	185
+GmTvManager	SwitchCustomImageModeMapping	int(int, int)	int, int, int*	197	197	197	197	197	197	197	197	197	197	197
+GmTvManager	ToggleHDRDyToneMapping	boolean(int, int)	int, int, bool*	174	174	174	174	174	174	174	174	174	174	174
+GmTvManager	UpdateCustomImageMode	int(int)	int, int*	203	203	203	203	203	-	-	-	203	-	-
+GmTvManager	clearCecLogicAddress	boolean()	bool*	68	68	68	68	68	68	68	68	68	68	68
+GmTvManager	detectInputSource	boolean(int)	int, bool*	37	37	37	37	37	37	37	37	37	37	37
+GmTvManager	doImaxVideoAction	boolean(int)	int, bool*	128	128	128	128	128	128	128	128	128	128	128
+GmTvManager	enableAiPq	boolean(int, boolean)	int, bool, bool*	138	138	138	138	138	138	138	138	138	138	138
+GmTvManager	get3DNR	int(int)	int, int*	30	30	30	30	30	30	30	30	30	30	30
+GmTvManager	getAIContrastLevel	int(int)	int, int*	159	159	159	159	159	159	159	159	159	159	159
+GmTvManager	getAIContrastStatus	int(int)	int, int*	157	157	157	157	157	157	157	157	157	157	157
+GmTvManager	getAiPqEnableStatus	boolean(int)	int, bool*	139	139	139	139	139	139	139	139	139	139	139
+GmTvManager	getAisrLevel	int()	int*	108	108	108	108	108	108	108	108	108	108	108
+GmTvManager	getAisrType	int()	int*	121	121	121	121	121	121	121	121	121	121	121
+GmTvManager	getAllmEnableState	boolean()	bool*	130	130	130	130	130	130	130	130	130	130	130
+GmTvManager	getAllmStatus	boolean(int)	int, bool*	131	131	131	131	131	131	131	131	131	131	131
+GmTvManager	getAmdFreeSyncState	boolean()	bool*	173	173	173	173	173	173	173	173	173	173	173
+GmTvManager	getAspectRatio	int()	int*	36	36	36	36	36	36	36	36	36	36	36
+GmTvManager	getBrightness	int(int)	int, int*	8	8	8	8	8	8	8	8	8	8	8
+GmTvManager	getCecWakeUpState	boolean()	bool*	53	53	53	53	53	53	53	53	53	53	53
+GmTvManager	getColorTempBlueGain	int(int)	int, int*	22	22	22	22	22	22	22	22	22	22	22
+GmTvManager	getColorTempBlueOffset	int(int)	int, int*	28	28	28	28	28	28	28	28	28	28	28
+GmTvManager	getColorTempGreenGain	int(int)	int, int*	20	20	20	20	20	20	20	20	20	20	20
+GmTvManager	getColorTempGreenOffset	int(int)	int, int*	26	26	26	26	26	26	26	26	26	26	26
+GmTvManager	getColorTempRedGain	int(int)	int, int*	18	18	18	18	18	18	18	18	18	18	18
+GmTvManager	getColorTempRedOffset	int(int)	int, int*	24	24	24	24	24	24	24	24	24	24	24
+GmTvManager	getColorTemperature	int(int)	int, int*	16	16	16	16	16	16	16	16	16	16	16
+GmTvManager	getContrast	int(int)	int, int*	6	6	6	6	6	6	6	6	6	6	6
+GmTvManager	getCurrentInputSource	int()	int*	4	4	4	4	4	4	4	4	4	4	4
+GmTvManager	getCustomized3DLut	String()	std::string*	155	155	155	155	155	155	155	155	155	155	155
+GmTvManager	getDV3DNR	int(int)	int, int*	105	105	105	105	105	105	105	105	105	105	105
+GmTvManager	getDVBrightness	int(int)	int, int*	83	83	83	83	83	83	83	83	83	83	83
+GmTvManager	getDVColorTempBlueGain	int(int)	int, int*	97	97	97	97	97	97	97	97	97	97	97
+GmTvManager	getDVColorTempBlueOffset	int(int)	int, int*	103	103	103	103	103	103	103	103	103	103	103
+GmTvManager	getDVColorTempGreenGain	int(int)	int, int*	95	95	95	95	95	95	95	95	95	95	95
+GmTvManager	getDVColorTempGreenOffset	int(int)	int, int*	101	101	101	101	101	101	101	101	101	101	101
+GmTvManager	getDVColorTempRedGain	int(int)	int, int*	93	93	93	93	93	93	93	93	93	93	93
+GmTvManager	getDVColorTempRedOffset	int(int)	int, int*	99	99	99	99	99	99	99	99	99	99	99
+GmTvManager	getDVColorTemperature	int(int)	int, int*	91	91	91	91	91	91	91	91	91	91	91
+GmTvManager	getDVContrast	int(int)	int, int*	81	81	81	81	81	81	81	81	81	81	81
+GmTvManager	getDVHue	int(int)	int, int*	89	89	89	89	89	89	89	89	89	89	89
+GmTvManager	getDVSaturation	int(int)	int, int*	85	85	85	85	85	85	85	85	85	85	85
+GmTvManager	getDVSharpness	int(int)	int, int*	87	87	87	87	87	87	87	87	87	87	87
+GmTvManager	getDarkBoostState	boolean(int, int)	int, int, bool*	150	150	150	150	150	150	150	150	150	150	150
+GmTvManager	getDeviceListTotal	int[](int)	int, std::vector<int>*	152	152	152	152	152	152	152	152	152	152	152
+GmTvManager	getDisplayArea	boolean(stDisplayArea)	IGmTvType::stDisplayArea*, bool*	151	151	151	151	151	151	151	151	151	151	151
+GmTvManager	getDolbyVisionPicMode	int()	int*	75	75	75	75	75	75	75	75	75	75	75
+GmTvManager	getDolbyVisionTmaxGain	int()	int*	77	77	77	77	77	77	77	77	77	77	77
+GmTvManager	getDolbyVisionTmaxSize	int()	int*	76	76	76	76	76	76	76	76	76	76	76
+GmTvManager	getEARCEnableState	boolean()	bool*	66	66	66	66	66	66	66	66	66	66	66
+GmTvManager	getEARCStatus	int()	int*	79	79	79	79	79	79	79	79	79	79	79
+GmTvManager	getEdidVersion	int()	int*	39	39	39	39	39	39	39	39	39	39	39
+GmTvManager	getElderColorLevel	int()	int*	181	181	181	181	181	181	181	181	181	181	181
+GmTvManager	getElderColorTone	int()	int*	179	179	179	179	179	179	179	179	179	179	179
+GmTvManager	getExtDecInfo	int(String)	std::string const&, int*	163	163	163	163	163	163	163	163	163	163	163
+GmTvManager	getFDBoostStatus	int(int)	int, int*	161	161	161	161	161	161	161	161	161	161	161
+GmTvManager	getFFMState	int(int)	int, int*	141	141	141	141	141	141	141	141	141	141	141
+GmTvManager	getGameModeOptionForSource	int(int)	int, int*	62	62	62	62	62	62	62	62	62	62	62
+GmTvManager	getGamePictureMode	int(int)	int, int*	148	148	148	148	148	148	148	148	148	148	148
+GmTvManager	getHGiGMode	boolean()	bool*	192	192	192	192	192	192	192	192	192	192	192
+GmTvManager	getHdmiColorSpaceInfo	int(int)	int, int*	-	-	204	-	204	-	-	-	204	-	-
+GmTvManager	getHdmiConnectStatus	boolean(byte)	signed char, bool*	70	70	70	70	70	70	70	70	70	70	70
+GmTvManager	getHdmiHwConfig	stHdmiHwCfg(int)	int, IGmTvType::stHdmiHwCfg*	153	153	153	153	153	153	153	153	153	153	153
+GmTvManager	getHdmiInfo	stHdmiInfo()	IGmTvType::stHdmiInfo*	38	38	38	38	38	38	38	38	38	38	38
+GmTvManager	getHdmiRange	byte()	signed char*	64	64	64	64	64	64	64	64	64	64	64
+GmTvManager	getHdrEnable	boolean()	bool*	51	51	51	51	51	51	51	51	51	51	51
+GmTvManager	getHdrType	int()	int*	78	78	78	78	78	78	78	78	78	78	78
+GmTvManager	getHdrVividState	int(int, int)	int, int, int*	134	134	134	134	134	134	134	134	134	134	134
+GmTvManager	getHsyColorModel	boolean(int, int, byte[])	int, int, std::vector<unsigned char>*, bool*	118	118	118	118	118	118	118	118	118	118	118
+GmTvManager	getHsyPictureModeEnable	boolean(int)	int, bool*	112	112	112	112	112	112	112	112	112	112	112
+GmTvManager	getHue	int(int)	int, int*	14	14	14	14	14	14	14	14	14	14	14
+GmTvManager	getImaxState	int(int)	int, int*	126	126	126	126	126	126	126	126	126	126	126
+GmTvManager	getImaxType	int()	int*	132	132	132	132	132	132	132	132	132	132	132
+GmTvManager	getInputRect	boolean(stInputRect)	IGmTvType::stInputRect*, bool*	168	168	168	168	168	168	168	168	168	168	168
+GmTvManager	getInstalled3DLutCubeList	String()	std::string*	193	193	193	193	193	193	193	193	193	193	193
+GmTvManager	getMemcLevel	int(int)	int, int*	32	32	32	32	32	32	32	32	32	32	32
+GmTvManager	getOneOfMultiPointWB	boolean(int, stOneOfMultiPointWB)	int, IGmTvType::stOneOfMultiPointWB*, bool*	166	166	166	166	166	166	166	166	166	166	166
+GmTvManager	getPictureMode	int(int)	int, int*	34	34	34	34	34	34	34	34	34	34	34
+GmTvManager	getPictureModeJson	stRspPictureModeJson(int, int)	int, int, IGmTvType::stRspPictureModeJson*	202	202	202	202	202	-	-	-	202	202	202
+GmTvManager	getPictureSplicingState	boolean()	bool*	170	170	170	170	170	170	170	170	170	170	170
+GmTvManager	getSaturation	int(int)	int, int*	10	10	10	10	10	10	10	10	10	10	10
+GmTvManager	getSharpness	int(int)	int, int*	12	12	12	12	12	12	12	12	12	12	12
+GmTvManager	getShortCutKeyValue	int()	int*	110	110	110	110	110	110	110	110	110	110	110
+GmTvManager	getSignalStatus	int()	int*	106	106	106	106	106	106	106	106	106	106	106
+GmTvManager	getTvDynamicContrastEnable	boolean(int)	int, bool*	114	114	114	114	114	114	114	114	114	114	114
+GmTvManager	getTvGammaLevel	int(int)	int, int*	116	116	116	116	116	116	116	116	116	116	116
+GmTvManager	getUcdLevel	int(int)	int, int*	49	49	49	49	49	49	49	49	49	49	49
+GmTvManager	getVRREnableState	int(int)	int, int*	146	146	146	146	146	146	146	146	146	146	146
+GmTvManager	getVideoInfo	boolean(stVideoInfo)	IGmTvType::stVideoInfo*, bool*	122	122	122	122	122	122	122	122	122	122	122
+GmTvManager	getVideoMuteStatus	boolean(int)	int, bool*	48	48	48	48	48	48	48	48	48	48	48
+GmTvManager	getWakeUpSource	int()	int*	58	58	58	58	58	58	58	58	58	58	58
+GmTvManager	getWakeupMode	int()	int*	111	111	111	111	111	111	111	111	111	111	111
+GmTvManager	getWolWakeUp	boolean()	bool*	57	57	57	57	57	57	57	57	57	57	57
+GmTvManager	getWowWakeUp	boolean()	bool*	55	55	55	55	55	55	55	55	55	55	55
+GmTvManager	gmTvDumpInfo	String()	std::string*	59	59	59	59	59	59	59	59	59	59	59
+GmTvManager	hdrEnable	boolean(boolean)	bool, bool*	2	2	2	2	2	2	2	2	2	2	2
+GmTvManager	isFFMPlaying	boolean()	bool*	142	142	142	142	142	142	142	142	142	142	142
+GmTvManager	isHdrVividPlaying	boolean()	bool*	135	135	135	135	135	135	135	135	135	135	135
+GmTvManager	isImaxVideoPlaying	boolean()	bool*	127	127	127	127	127	127	127	127	127	127	127
+GmTvManager	isKstSupport	boolean(int)	int, bool*	60	60	60	60	60	60	60	60	60	60	60
+GmTvManager	resetPqSettings	int(int)	int, int*	42	42	42	42	42	42	42	42	42	42	42
+GmTvManager	restoreWinByAspRatio	boolean(int)	int, bool*	171	171	171	171	171	171	171	171	171	171	171
+GmTvManager	sendCecTxMsg	boolean(stCecFrameDescription)	IGmTvType::stCecFrameDescription const&, bool*	72	72	72	72	72	72	72	72	72	72	72
+GmTvManager	set3DNR	boolean(int, int)	int, int, bool*	29	29	29	29	29	29	29	29	29	29	29
+GmTvManager	setAIContrastLevel	boolean(int, int)	int, int, bool*	158	158	158	158	158	158	158	158	158	158	158
+GmTvManager	setARCEnable	boolean(boolean)	bool, bool*	71	71	71	71	71	71	71	71	71	71	71
+GmTvManager	setAisrLevel	boolean(int)	int, bool*	107	107	107	107	107	107	107	107	107	107	107
+GmTvManager	setAisrType	boolean(int)	int, bool*	120	120	120	120	120	120	120	120	120	120	120
+GmTvManager	setAllmEnable	boolean(boolean)	bool, bool*	129	129	129	129	129	129	129	129	129	129	129
+GmTvManager	setAmdFreeSyncState	boolean(boolean)	bool, bool*	172	172	172	172	172	172	172	172	172	172	172
+GmTvManager	setAspectRatio	boolean(int)	int, bool*	35	35	35	35	35	35	35	35	35	35	35
+GmTvManager	setBrightness	boolean(int, int)	int, int, bool*	7	7	7	7	7	7	7	7	7	7	7
+GmTvManager	setCecEnable	boolean(boolean)	bool, bool*	69	69	69	69	69	69	69	69	69	69	69
+GmTvManager	setCecLogicAddress	boolean(byte)	signed char, bool*	67	67	67	67	67	67	67	67	67	67	67
+GmTvManager	setCecWakeUp	boolean(boolean)	bool, bool*	52	52	52	52	52	52	52	52	52	52	52
+GmTvManager	setColorTempBlueGain	boolean(int, int)	int, int, bool*	21	21	21	21	21	21	21	21	21	21	21
+GmTvManager	setColorTempBlueOffset	boolean(int, int)	int, int, bool*	27	27	27	27	27	27	27	27	27	27	27
+GmTvManager	setColorTempGreenGain	boolean(int, int)	int, int, bool*	19	19	19	19	19	19	19	19	19	19	19
+GmTvManager	setColorTempGreenOffset	boolean(int, int)	int, int, bool*	25	25	25	25	25	25	25	25	25	25	25
+GmTvManager	setColorTempRedGain	boolean(int, int)	int, int, bool*	17	17	17	17	17	17	17	17	17	17	17
+GmTvManager	setColorTempRedOffset	boolean(int, int)	int, int, bool*	23	23	23	23	23	23	23	23	23	23	23
+GmTvManager	setColorTemperature	boolean(int, int)	int, int, bool*	15	15	15	15	15	15	15	15	15	15	15
+GmTvManager	setContrast	boolean(int, int)	int, int, bool*	5	5	5	5	5	5	5	5	5	5	5
+GmTvManager	setCustomized3DLut	boolean(String)	std::string const&, bool*	154	154	154	154	154	154	154	154	154	154	154
+GmTvManager	setDV3DNR	boolean(int, int)	int, int, bool*	104	104	104	104	104	104	104	104	104	104	104
+GmTvManager	setDVBrightness	boolean(int, int)	int, int, bool*	82	82	82	82	82	82	82	82	82	82	82
+GmTvManager	setDVColorTempBlueGain	boolean(int, int)	int, int, bool*	96	96	96	96	96	96	96	96	96	96	96
+GmTvManager	setDVColorTempBlueOffset	boolean(int, int)	int, int, bool*	102	102	102	102	102	102	102	102	102	102	102
+GmTvManager	setDVColorTempGreenGain	boolean(int, int)	int, int, bool*	94	94	94	94	94	94	94	94	94	94	94
+GmTvManager	setDVColorTempGreenOffset	boolean(int, int)	int, int, bool*	100	100	100	100	100	100	100	100	100	100	100
+GmTvManager	setDVColorTempRedGain	boolean(int, int)	int, int, bool*	92	92	92	92	92	92	92	92	92	92	92
+GmTvManager	setDVColorTempRedOffset	boolean(int, int)	int, int, bool*	98	98	98	98	98	98	98	98	98	98	98
+GmTvManager	setDVColorTemperature	boolean(int, int)	int, int, bool*	90	90	90	90	90	90	90	90	90	90	90
+GmTvManager	setDVContrast	boolean(int, int)	int, int, bool*	80	80	80	80	80	80	80	80	80	80	80
+GmTvManager	setDVHue	boolean(int, int)	int, int, bool*	88	88	88	88	88	88	88	88	88	88	88
+GmTvManager	setDVSaturation	boolean(int, int)	int, int, bool*	84	84	84	84	84	84	84	84	84	84	84
+GmTvManager	setDVSharpness	boolean(int, int)	int, int, bool*	86	86	86	86	86	86	86	86	86	86	86
+GmTvManager	setDarkBoostOnoff	int(boolean, int, int)	bool, int, int, int*	149	149	149	149	149	149	149	149	149	149	149
+GmTvManager	setDisplayArea	boolean(int, int, int, int)	int, int, int, int, bool*	41	41	41	41	41	41	41	41	41	41	41
+GmTvManager	setDlcLevel	boolean(int, int)	int, int, bool*	44	44	44	44	44	44	44	44	44	44	44
+GmTvManager	setDolbyVisionPicMode	boolean(int)	int, bool*	74	74	74	74	74	74	74	74	74	74	74
+GmTvManager	setDolbyVisionTmax	boolean(int, int)	int, int, bool*	73	73	73	73	73	73	73	73	73	73	73
+GmTvManager	setEARCEnable	boolean(boolean)	bool, bool*	65	65	65	65	65	65	65	65	65	65	65
+GmTvManager	setEdidVersion	boolean(int)	int, bool*	40	40	40	40	40	40	40	40	40	40	40
+GmTvManager	setElderColorLevel	boolean(int)	int, bool*	182	182	182	182	182	182	182	182	182	182	182
+GmTvManager	setElderColorTone	boolean(int)	int, bool*	180	180	180	180	180	180	180	180	180	180	180
+GmTvManager	setFFMState	boolean(int, int)	int, int, bool*	140	140	140	140	140	140	140	140	140	140	140
+GmTvManager	setFFMVideoTag	boolean(boolean)	bool, bool*	143	143	143	143	143	143	143	143	143	143	143
+GmTvManager	setGameModeOptionForSource	boolean(int, int)	int, int, bool*	61	61	61	61	61	61	61	61	61	61	61
+GmTvManager	setGamePictureMode	int(int, int)	int, int, int*	147	147	147	147	147	147	147	147	147	147	147
+GmTvManager	setGmTvCallback	void(IGmTvCallback)	std::shared_ptr<IGmTvCallback> const&	1	1	1	1	1	1	1	1	1	1	1
+GmTvManager	setHGiGMode	boolean(boolean)	bool, bool*	191	191	191	191	191	191	191	191	191	191	191
+GmTvManager	setHdmiRange	boolean(byte)	signed char, bool*	63	63	63	63	63	63	63	63	63	63	63
+GmTvManager	setHdrEnable	boolean(boolean)	bool, bool*	50	50	50	50	50	50	50	50	50	50	50
+GmTvManager	setHdrVividState	boolean(int, int, int)	int, int, int, bool*	133	133	133	133	133	133	133	133	133	133	133
+GmTvManager	setHsyColorModel	boolean(int, int, byte[])	int, int, std::vector<unsigned char> const&, bool*	117	117	117	117	117	117	117	117	117	117	117
+GmTvManager	setHsyPictureMode	boolean(int, int)	int, int, bool*	43	43	43	43	43	43	43	43	43	43	43
+GmTvManager	setHsyPictureModeEnable	boolean(int, boolean)	int, bool, bool*	119	119	119	119	119	119	119	119	119	119	119
+GmTvManager	setHue	boolean(int, int)	int, int, bool*	13	13	13	13	13	13	13	13	13	13	13
+GmTvManager	setImaxState	boolean(int, int)	int, int, bool*	123	123	123	123	123	123	123	123	123	123	123
+GmTvManager	setImaxVideoTag	boolean(boolean)	bool, bool*	125	125	125	125	125	125	125	125	125	125	125
+GmTvManager	setInputRect	boolean(stInputRect)	IGmTvType::stInputRect const&, bool*	167	167	167	167	167	167	167	167	167	167	167
+GmTvManager	setMemcLevel	boolean(int, int)	int, int, bool*	31	31	31	31	31	31	31	31	31	31	31
+GmTvManager	setOneOfMultiPointWB	boolean(int, stOneOfMultiPointWB)	int, IGmTvType::stOneOfMultiPointWB const&, bool*	165	165	165	165	165	165	165	165	165	165	165
+GmTvManager	setPictureMode	boolean(int, int)	int, int, bool*	33	33	33	33	33	33	33	33	33	33	33
+GmTvManager	setPictureModeJson	int(int, String, int)	int, std::string const&, int, int*	201	201	201	201	201	-	-	-	201	201	201
+GmTvManager	setPictureSplicing	boolean(boolean)	bool, bool*	169	169	169	169	169	169	169	169	169	169	169
+GmTvManager	setSaturation	boolean(int, int)	int, int, bool*	9	9	9	9	9	9	9	9	9	9	9
+GmTvManager	setSharpness	boolean(int, int)	int, int, bool*	11	11	11	11	11	11	11	11	11	11	11
+GmTvManager	setShortCutKeyValue	boolean(int)	int, bool*	109	109	109	109	109	109	109	109	109	109	109
+GmTvManager	setTvDynamicContrastEnable	boolean(int, boolean)	int, bool, bool*	113	113	113	113	113	113	113	113	113	113	113
+GmTvManager	setTvGammaLevel	boolean(int, int)	int, int, bool*	115	115	115	115	115	115	115	115	115	115	115
+GmTvManager	setUcdLevel	boolean(int, int)	int, int, bool*	45	45	45	45	45	45	45	45	45	45	45
+GmTvManager	setVRRModeEnable	int(int, int)	int, int, int*	145	145	145	145	145	145	145	145	145	145	145
+GmTvManager	setVideoMute	boolean(int, int)	int, int, bool*	46	46	46	46	46	46	46	46	46	46	46
+GmTvManager	setVideoUnmute	boolean(int)	int, bool*	47	47	47	47	47	47	47	47	47	47	47
+GmTvManager	setVividVideoTag	boolean(boolean)	bool, bool*	136	136	136	136	136	136	136	136	136	136	136
+GmTvManager	setWolWakeUp	boolean(boolean)	bool, bool*	56	56	56	56	56	56	56	56	56	56	56
+GmTvManager	setWowWakeUp	boolean(boolean)	bool, bool*	54	54	54	54	54	54	54	54	54	54	54
+GmTvManager	switchDisplayFFM	boolean(boolean)	bool, bool*	144	144	144	144	144	144	144	144	144	144	144
+GmTvManager	switchDisplayImax	boolean(boolean)	bool, bool*	124	124	124	124	124	124	124	124	124	124	124
+GmTvManager	switchDisplayVivid	boolean(boolean)	bool, bool*	137	137	137	137	137	137	137	137	137	137	137
+GmTvManager	switchInputSource	boolean(int)	int, bool*	3	3	3	3	3	3	3	3	3	3	3
+GmTvManager	toggleAIContrast	boolean(int, int)	int, int, bool*	156	156	156	156	156	156	156	156	156	156	156
+GmTvManager	toggleAutoMode	boolean(int, boolean)	int, bool, bool*	162	162	162	162	162	162	162	162	162	162	162
+GmTvManager	toggleFDBoost	boolean(int, int)	int, int, bool*	160	160	160	160	160	160	160	160	160	160	160
+Gmpf	checkTrapezoidCoordinate	boolean(KstPoint)	IDisplayType::KstPoint const&, bool*	5	5	5	5	5	5	5	5	5	5	5
+Gmpf	disconnectAudioManager	void(int)	int	1	1	1	1	1	1	1	1	1	1	1
+Gmpf	disconnectConfigManager	void(int)	int	3	3	3	3	3	3	3	3	3	3	3
+Gmpf	disconnectDataBaseManager	void(int)	int	22	22	22	22	22	22	22	22	22	22	22
+Gmpf	disconnectDisplayManager	void(int)	int	6	6	6	6	6	6	6	6	6	6	6
+Gmpf	disconnectFactoryManager	void(int)	int	19	19	19	19	19	19	19	19	19	19	19
+Gmpf	disconnectGmTvManager	void(int)	int	26	26	26	26	26	26	26	26	26	26	26
+Gmpf	disconnectMotionDetectionManager	void(int)	int	23	23	23	23	23	23	23	23	23	23	23
+Gmpf	disconnectMusicPlayerManager	void(int)	int	9	9	9	9	9	9	9	9	9	9	9
+Gmpf	disconnectPowerManager	void(int)	int	11	11	11	11	11	11	11	11	11	11	11
+Gmpf	disconnectProjectorFocusManager	void(int)	int	13	13	13	13	13	13	13	13	13	13	13
+Gmpf	disconnectSystemManager	void(int)	int	15	15	15	15	15	15	15	15	15	15	15
+Gmpf	disconnectTemperatureManager	void(int)	int	17	17	17	17	17	17	17	17	17	17	17
+Gmpf	getDispImageUpgradeState_generates	void(boolean, DispImageUpgradeState)	bool, IDisplayType::DispImageUpgradeState const&	4	4	4	4	4	4	4	4	4	4	4
+Gmpf	getFactoryModelName	String()	std::string*	20	20	20	20	20	20	20	20	20	20	20
+Gmpf	setAudioListener	void(int, IAudioCallback)	int, std::shared_ptr<IAudioCallback> const&	2	2	2	2	2	2	2	2	2	2	2
+Gmpf	setDisplayListener	void(int, IDisplayCallback)	int, std::shared_ptr<IDisplayCallback> const&	8	8	8	8	8	8	8	8	8	8	8
+Gmpf	setFactoryListener	void(int, IFactoryCallback)	int, std::shared_ptr<IFactoryCallback> const&	21	21	21	21	21	21	21	21	21	21	21
+Gmpf	setGmTvListener	void(int, IGmTvCallback)	int, std::shared_ptr<IGmTvCallback> const&	27	27	27	27	27	27	27	27	27	27	27
+Gmpf	setMotionDetectionListener	void(int, IMotionDetectionCallback)	int, std::shared_ptr<IMotionDetectionCallback> const&	24	24	24	24	24	24	24	24	24	24	24
+Gmpf	setMusicPlayerListener	void(int, IMusicPlayerCallback)	int, std::shared_ptr<IMusicPlayerCallback> const&	10	10	10	10	10	10	10	10	10	10	10
+Gmpf	setPowerListener	void(int, IPowerCallback)	int, std::shared_ptr<IPowerCallback> const&	12	12	12	12	12	12	12	12	12	12	12
+Gmpf	setProjectorFocusListener	void(int, IProjectorFocusCallback)	int, std::shared_ptr<IProjectorFocusCallback> const&	14	14	14	14	14	14	14	14	14	14	14
+Gmpf	setSystemListener	void(int, ISystemCallback)	int, std::shared_ptr<ISystemCallback> const&	16	16	16	16	16	16	16	16	16	16	16
+Gmpf	setTemperatureListener	void(int, ITemperatureCallback)	int, std::shared_ptr<ITemperatureCallback> const&	18	18	18	18	18	18	18	18	18	18	18
+Gmpf	switchInputSourceWithCallingPid	boolean(int, int)	int, int, bool*	25	25	25	25	25	25	25	25	25	25	25
+Gmpf	testPatternWithCallingPid	void(byte, byte, int)	signed char, signed char, int	7	7	7	7	7	7	7	7	7	7	7
+Gmpf2	dumpSysInfo	String()	std::string*	1	1	1	1	1	1	1	1	1	1	1
+MotionDetectionCallback	motionDetectionEvent	void(int, String)	int, std::string const&	1	1	1	1	1	1	1	1	1	1	1
+MotionDetectionManager	MotionSensorReverseAdjustForFactory	boolean()	bool*	22	22	22	22	22	22	22	22	22	22	22
+MotionDetectionManager	getAccTriggerAK	boolean()	bool*	7	7	7	7	7	7	7	7	7	7	7
+MotionDetectionManager	getAngTriggerAF	boolean()	bool*	5	5	5	5	5	5	5	5	5	5	5
+MotionDetectionManager	getAutoReverse	boolean()	bool*	9	9	9	9	9	9	9	9	9	9	9
+MotionDetectionManager	getMotionAdjustData	MsensorAdjustDataStruct(int)	int, IMotionType::MsensorAdjustDataStruct*	18	18	18	18	18	18	18	18	18	18	18
+MotionDetectionManager	getMotionAttitude	boolean(stAttitudeInfo)	IMotionType::stAttitudeInfo*, bool*	25	25	25	25	25	25	25	25	25	25	25
+MotionDetectionManager	getMotionDetection	MsensorDataStruct()	IMotionType::MsensorDataStruct*	2	2	2	2	2	2	2	2	2	2	2
+MotionDetectionManager	getMotionSensorAdjustDataForFactory	String()	std::string*	12	12	12	12	12	12	12	12	12	12	12
+MotionDetectionManager	getMotionSensorReverseAdjustDataForFactory	String()	std::string*	23	23	23	23	23	23	23	23	23	23	23
+MotionDetectionManager	getMotionTemperature	String(int)	int, std::string*	19	19	19	19	19	19	19	19	19	19	19
+MotionDetectionManager	getRotateMatrix	IRotateMatrix(double[], boolean)	std::vector<double> const&, bool, IRotateMatrix*	13	13	13	13	13	13	13	13	13	13	13
+MotionDetectionManager	getState	boolean(int)	int, bool*	17	17	17	17	17	17	17	17	17	17	17
+MotionDetectionManager	getSwitchModeTriggerAK	boolean()	bool*	21	21	21	21	21	21	21	21	21	21	21
+MotionDetectionManager	gyroscopeCorrection	boolean()	bool*	3	3	3	3	3	3	3	3	3	3	3
+MotionDetectionManager	gyroscopeCorrectionForFactory	boolean()	bool*	11	11	11	11	11	11	11	11	11	11	11
+MotionDetectionManager	motionDetectionTest	String(int, String, String, String)	int, std::string const&, std::string const&, std::string const&, std::string*	14	14	14	14	14	14	14	14	14	14	14
+MotionDetectionManager	motionSensorAdjustReset	boolean()	bool*	10	10	10	10	10	10	10	10	10	10	10
+MotionDetectionManager	setAccTriggerAK	boolean(boolean)	bool, bool*	6	6	6	6	6	6	6	6	6	6	6
+MotionDetectionManager	setAngTriggerAF	boolean(boolean)	bool, bool*	4	4	4	4	4	4	4	4	4	4	4
+MotionDetectionManager	setAutoReverse	boolean(boolean)	bool, bool*	8	8	8	8	8	8	8	8	8	8	8
+MotionDetectionManager	setMotionACalEnable	boolean(boolean)	bool, bool*	24	24	24	24	24	24	24	24	24	24	24
+MotionDetectionManager	setMotionDetectionCallback	void(IMotionDetectionCallback)	std::shared_ptr<IMotionDetectionCallback> const&	1	1	1	1	1	1	1	1	1	1	1
+MotionDetectionManager	setSwitchModeTriggerAK	boolean(boolean)	bool, bool*	20	20	20	20	20	20	20	20	20	20	20
+MotionDetectionManager	switchState	boolean(int, boolean)	int, bool, bool*	16	16	16	16	16	16	16	16	16	16	16
+MotionDetectionManager	temporarySwitchTrigger	boolean(int, boolean)	int, bool, bool*	15	15	15	15	15	15	15	15	15	15	15
+MusicPlayerCallback	musicplayerEvent	void(int, int, int)	int, int, int	1	1	1	1	1	1	1	1	1	1	1
+MusicPlayerManager	getLightType	int()	int*	11	11	11	11	11	11	11	11	11	11	11
+MusicPlayerManager	getMachineKeySwitch	boolean()	bool*	16	16	16	16	16	16	16	16	16	16	16
+MusicPlayerManager	getMusicPlayerAutoPlay	boolean()	bool*	9	9	9	9	9	9	9	9	9	9	9
+MusicPlayerManager	getMusicPlayerMode	byte()	signed char*	3	3	3	3	3	3	3	3	3	3	3
+MusicPlayerManager	getMusicPlayerPriority	byte()	signed char*	6	6	6	6	6	6	6	6	6	6	6
+MusicPlayerManager	getTouchInfo	String()	std::string*	14	14	14	14	14	14	14	14	14	14	14
+MusicPlayerManager	isBootSounderMode	boolean()	bool*	8	8	8	8	8	8	8	8	8	8	8
+MusicPlayerManager	setBootSounderMode	int(int)	int, int*	13	13	13	13	13	13	13	13	13	13	13
+MusicPlayerManager	setLightType	boolean(int)	int, bool*	10	10	10	10	10	10	10	10	10	10	10
+MusicPlayerManager	setMachineKeySwitch	boolean(boolean)	bool, bool*	15	15	15	15	15	15	15	15	15	15	15
+MusicPlayerManager	setMusicPlayerAutoPlay	void(boolean)	bool	7	7	7	7	7	7	7	7	7	7	7
+MusicPlayerManager	setMusicPlayerCallback	void(IMusicPlayerCallback)	std::shared_ptr<IMusicPlayerCallback> const&	1	1	1	1	1	1	1	1	1	1	1
+MusicPlayerManager	setMusicPlayerMode	void(byte)	signed char	2	2	2	2	2	2	2	2	2	2	2
+MusicPlayerManager	setMusicPlayerPriority	void(byte)	signed char	5	5	5	5	5	5	5	5	5	5	5
+MusicPlayerManager	setSystemVolume	boolean(int)	int, bool*	12	12	12	12	12	12	12	12	12	12	12
+MusicPlayerManager	syncMusicPlayerStatus	void(byte)	signed char	4	4	4	4	4	4	4	4	4	4	4
+PowerCallback	powerEvent	void(int, String)	int, std::string const&	1	1	1	1	1	1	1	1	1	1	1
+PowerManager	getAutoEcoMode	boolean()	bool*	19	19	19	19	19	19	19	19	19	19	19
+PowerManager	getBatteryLevel	byte()	signed char*	5	5	5	5	5	5	5	5	5	5	5
+PowerManager	getBootReason	byte()	signed char*	11	11	11	11	11	11	11	11	11	11	11
+PowerManager	getCopowerBatteryLevel	byte()	signed char*	15	15	15	15	15	15	15	15	15	15	15
+PowerManager	getCopowerDeviceIsPairing	boolean()	bool*	16	16	16	16	16	16	16	16	16	16	16
+PowerManager	getCopowerDeviceType	int()	int*	14	14	14	14	14	14	14	14	14	14	14
+PowerManager	getIdleStandby	int()	int*	22	22	22	22	22	22	22	22	22	22	22
+PowerManager	getPowerMode	int()	int*	13	13	13	13	13	13	13	13	13	13	13
+PowerManager	getPowerSupplyVoltage	float()	float*	20	20	20	20	20	20	20	20	20	20	20
+PowerManager	getStandbyStage	int()	int*	7	7	7	7	7	7	7	7	7	7	7
+PowerManager	getTravelMode	int()	int*	10	10	10	10	10	10	10	10	10	10	10
+PowerManager	goToBootCompleted	boolean(int)	int, bool*	2	2	2	2	2	2	2	2	2	2	2
+PowerManager	goToSleep	void(int, int)	int, int	6	6	6	6	6	6	6	6	6	6	6
+PowerManager	isAdapterPowered	boolean()	bool*	3	3	3	3	3	3	3	3	3	3	3
+PowerManager	isBatteryChargedFull	boolean()	bool*	4	4	4	4	4	4	4	4	4	4	4
+PowerManager	setAutoEcoMode	boolean(boolean)	bool, bool*	18	18	18	18	18	18	18	18	18	18	18
+PowerManager	setCopowerDevicePairing	void(boolean)	bool	17	17	17	17	17	17	17	17	17	17	17
+PowerManager	setIdleStandby	boolean(int)	int, bool*	21	21	21	21	21	21	21	21	21	21	21
+PowerManager	setPowerCallback	void(IPowerCallback)	std::shared_ptr<IPowerCallback> const&	1	1	1	1	1	1	1	1	1	1	1
+PowerManager	setStandbyStage	int(int)	int, int*	8	8	8	8	8	8	8	8	8	8	8
+PowerManager	setTravelMode	void(int)	int	9	9	9	9	9	9	9	9	9	9	9
+PowerManager	wakeUp	int(int)	int, int*	12	12	12	12	12	12	12	12	12	12	12
+ProjectorFocusCallback	focusEvent	void(int, String)	int, std::string const&	1	1	1	1	1	1	1	1	1	1	1
+ProjectorFocusManager	akMotorReset	boolean()	bool*	21	21	21	21	21	21	21	21	21	21	21
+ProjectorFocusManager	applyLensSaveData	boolean(int)	int, bool*	117	117	117	117	117	-	-	-	117	-	-
+ProjectorFocusManager	autoFocus	void(byte)	signed char	3	3	3	3	3	3	3	3	3	3	3
+ProjectorFocusManager	autoKst	byte()	signed char*	27	27	27	27	27	27	27	27	27	27	27
+ProjectorFocusManager	calculteCharacteristicPoints	boolean(byte)	signed char, bool*	9	9	9	9	9	9	9	9	9	9	9
+ProjectorFocusManager	calculteCoordinates	KstPoint()	IDisplayType::KstPoint*	11	11	11	11	11	11	11	11	11	11	11
+ProjectorFocusManager	caliTiltShiftPosition	boolean(int)	int, bool*	91	91	91	91	91	91	91	91	91	91	91
+ProjectorFocusManager	calibrationCheck	int()	int*	19	19	19	19	19	19	19	19	19	19	19
+ProjectorFocusManager	cameraDetection	boolean()	bool*	54	54	54	54	54	54	54	54	54	54	54
+ProjectorFocusManager	cameraFactorySwitch	boolean(boolean)	bool, bool*	58	58	58	58	58	58	58	58	58	58	58
+ProjectorFocusManager	checkAllTofTestItem	String()	std::string*	73	73	73	73	73	73	73	73	73	73	73
+ProjectorFocusManager	checkBadPoint	String()	std::string*	66	66	66	66	66	66	66	66	66	66	66
+ProjectorFocusManager	checkCenterAverageValue	String()	std::string*	64	64	64	64	64	64	64	64	64	64	64
+ProjectorFocusManager	checkCenterStandardDeviation	String()	std::string*	63	63	63	63	63	63	63	63	63	63	63
+ProjectorFocusManager	checkFOV	boolean(position_t[])	std::vector<IProjectorFocusType::position_t>*, bool*	67	67	67	67	67	67	67	67	67	67	67
+ProjectorFocusManager	checkFlatness	String()	std::string*	65	65	65	65	65	65	65	65	65	65	65
+ProjectorFocusManager	checkLightLeakage	boolean()	bool*	70	70	70	70	70	70	70	70	70	70	70
+ProjectorFocusManager	checkMotor	boolean()	bool*	22	22	22	22	22	22	22	22	22	22	22
+ProjectorFocusManager	checkSighalStrength	String()	std::string*	62	62	62	62	62	62	62	62	62	62	62
+ProjectorFocusManager	checkTimeDomainDataRange	String()	std::string*	72	72	72	72	72	72	72	72	72	72	72
+ProjectorFocusManager	checkTimeDomainDataStd	String()	std::string*	71	71	71	71	71	71	71	71	71	71	71
+ProjectorFocusManager	cleanAllCalibrationData	boolean()	bool*	100	100	100	100	100	100	100	100	100	100	100
+ProjectorFocusManager	closeCamera	byte(CameraBufInfo)	IProjectorFocusType::CameraBufInfo const&, signed char*	26	26	26	26	26	26	26	26	26	26	26
+ProjectorFocusManager	closeTargetCamera	boolean(int)	int, bool*	32	32	32	32	32	32	32	32	32	32	32
+ProjectorFocusManager	controlZoomMotor	boolean(byte)	signed char, bool*	28	28	28	28	28	28	28	28	28	28	28
+ProjectorFocusManager	createLensSaveData	boolean(int, String)	int, std::string const&, bool*	113	113	113	113	113	-	-	-	113	-	-
+ProjectorFocusManager	createNimbleOpticalPos	boolean(int, String)	int, std::string const&, bool*	109	109	109	109	109	-	-	-	109	109	109
+ProjectorFocusManager	deleteLensSaveData	boolean(int)	int, bool*	115	115	115	115	115	-	-	-	115	-	-
+ProjectorFocusManager	deleteNimbleOpticalPos	boolean(int)	int, bool*	110	110	110	110	110	-	-	-	110	110	110
+ProjectorFocusManager	doAligningPhotoScreen	int(String)	std::string const&, int*	101	101	101	101	101	101	101	101	101	101	101
+ProjectorFocusManager	doProImgFusionOverlap	boolean(int, KstPoint)	int, IDisplayType::KstPoint const&, bool*	-	-	-	-	-	102	102	102	-	102	102
+ProjectorFocusManager	doProImgFusionOverlap	boolean(int, KstPoint)	int, IDisplayType::KstPoint*, bool*	102	102	102	102	102	-	-	-	102	-	-
+ProjectorFocusManager	executeNimbleOpticalPos	boolean(int)	int, bool*	107	107	107	107	107	-	-	-	107	107	107
+ProjectorFocusManager	executeNimbleOpticalTempPos	boolean()	bool*	118	118	118	118	118	-	-	-	118	-	-
+ProjectorFocusManager	factoryCalibration	boolean()	bool*	10	10	10	10	10	10	10	10	10	10	10
+ProjectorFocusManager	finishCalibration	boolean()	bool*	13	13	13	13	13	13	13	13	13	13	13
+ProjectorFocusManager	focusAutoCompensateEnable	void(boolean)	bool	6	6	6	6	6	6	6	6	6	6	6
+ProjectorFocusManager	getAFCaliPreStatus	int()	int*	84	84	84	84	84	84	84	84	84	84	84
+ProjectorFocusManager	getAkTofExtrinsic	String()	std::string*	81	81	81	81	81	81	81	81	81	81	81
+ProjectorFocusManager	getAmbientLight	int()	int*	50	50	50	50	50	50	50	50	50	50	50
+ProjectorFocusManager	getCalibrationStatus	int()	int*	16	16	16	16	16	16	16	16	16	16	16
+ProjectorFocusManager	getCameraNum	int()	int*	29	29	29	29	29	29	29	29	29	29	29
+ProjectorFocusManager	getCurNimbleOpticalStatus	String()	std::string*	121	121	121	121	121	-	-	-	121	-	-
+ProjectorFocusManager	getDefocusCurveIndex	int()	int*	-	-	141	-	141	-	-	-	-	-	-
+ProjectorFocusManager	getDefocusOnOff	boolean()	bool*	-	-	123	123	123	-	-	-	123	-	-
+ProjectorFocusManager	getDoorDelayOpenEnable	void(boolean[], int[])	std::vector<bool>*, std::vector<int>*	-	-	131	-	131	-	-	-	-	-	-
+ProjectorFocusManager	getDoorPPS	int()	int*	45	45	45	45	45	45	45	45	45	45	45
+ProjectorFocusManager	getDoorParaString	String(byte)	signed char, std::string*	38	38	38	38	38	38	38	38	38	38	38
+ProjectorFocusManager	getFaceTofFlag	boolean()	bool*	79	79	79	79	79	79	79	79	79	79	79
+ProjectorFocusManager	getFinalCheckStatus	int()	int*	18	18	18	18	18	18	18	18	18	18	18
+ProjectorFocusManager	getFocusBackCurHallValue	int()	int*	-	-	129	-	129	-	-	-	129	-	-
+ProjectorFocusManager	getFocusBackCurStep	int()	int*	-	-	128	-	128	-	-	-	128	-	-
+ProjectorFocusManager	getFocusBackSelfTestInfo	String()	std::string*	-	-	127	127	127	-	-	-	127	-	-
+ProjectorFocusManager	getFocusBackSpeed	int()	int*	-	-	126	126	126	-	-	-	126	-	-
+ProjectorFocusManager	getFocusMotorCurrentStep	int()	int*	59	59	59	59	59	59	59	59	59	59	59
+ProjectorFocusManager	getFocusMotorPhaseOrder	int()	int*	-	-	137	-	137	-	-	-	-	-	-
+ProjectorFocusManager	getFocusMotorPpsLevel	int()	int*	-	-	139	-	139	-	-	-	-	-	-
+ProjectorFocusManager	getFocusPPS	int()	int*	41	41	41	41	41	41	41	41	41	41	41
+ProjectorFocusManager	getFovTestFlag	boolean()	bool*	77	77	77	77	77	77	77	77	77	77	77
+ProjectorFocusManager	getLensParams	String()	std::string*	-	-	132	-	132	-	-	-	-	-	-
+ProjectorFocusManager	getLensSaveData	String()	std::string*	-	-	133	-	133	-	-	-	-	-	-
+ProjectorFocusManager	getLensSaveDataList	String()	std::string*	116	116	116	116	116	-	-	-	116	-	-
+ProjectorFocusManager	getLensType	int()	int*	120	120	120	120	120	-	-	-	120	-	-
+ProjectorFocusManager	getNimbleOpticalPosList	String()	std::string*	111	111	111	111	111	-	-	-	111	111	111
+ProjectorFocusManager	getPictureAdjustEnableAutoColor	boolean()	bool*	76	76	76	76	76	76	76	76	76	76	76
+ProjectorFocusManager	getPowerOnAFUseDistance	boolean()	bool*	86	86	86	86	86	86	86	86	86	86	86
+ProjectorFocusManager	getProjCurtainAdp	boolean()	bool*	36	36	36	36	36	36	36	36	36	36	36
+ProjectorFocusManager	getProjScreenAdp	boolean()	bool*	34	34	34	34	34	34	34	34	34	34	34
+ProjectorFocusManager	getShiftProfessionalMode	int()	int*	94	94	94	94	94	94	94	94	94	94	94
+ProjectorFocusManager	getTiltShiftCalibrationData	String(int)	int, std::string*	92	92	92	92	92	92	92	92	92	92	92
+ProjectorFocusManager	getTiltShiftCtrlStatus	int(int)	int, int*	99	99	99	99	99	99	99	99	99	99	99
+ProjectorFocusManager	getTiltShiftCurPositionInfo	String()	std::string*	96	96	96	96	96	96	96	96	96	96	96
+ProjectorFocusManager	getTiltShiftMovePositionPercentage	String(int)	int, std::string*	98	98	98	98	98	98	98	98	98	98	98
+ProjectorFocusManager	getTiltShiftMoveStatus	boolean(int)	int, bool*	97	97	97	97	97	97	97	97	97	97	97
+ProjectorFocusManager	getTiltShiftSelfTestInfo	String()	std::string*	95	95	95	95	95	95	95	95	95	95	95
+ProjectorFocusManager	getTiltShiftSpeed	int(int)	int, int*	90	90	90	90	90	90	90	90	90	90	90
+ProjectorFocusManager	getTofBitErrorResult	String()	std::string*	82	82	82	82	82	82	82	82	82	82	82
+ProjectorFocusManager	getTofDistance	int()	int*	46	46	46	46	46	46	46	46	46	46	46
+ProjectorFocusManager	getTofImageInfo	boolean(int, tofImageInfo_t)	int, IProjectorFocusType::tofImageInfo_t*, bool*	69	69	69	69	69	69	69	69	69	69	69
+ProjectorFocusManager	getTurboLightOnOff	boolean()	bool*	48	48	48	48	48	48	48	48	48	48	48
+ProjectorFocusManager	getUitiltShiftSwithStatus	void(boolean)	bool	112	112	112	112	112	-	107	107	112	112	-
+ProjectorFocusManager	getUserCalculateAngle	boolean(stUserCalKeyOffset)	IProjectorFocusType::stUserCalKeyOffset*, bool*	61	61	61	61	61	61	61	61	61	61	61
+ProjectorFocusManager	getXlabProcRunState	int(int)	int, int*	49	49	49	49	49	49	49	49	49	49	49
+ProjectorFocusManager	getZoomPPS	int()	int*	43	43	43	43	43	43	43	43	43	43	43
+ProjectorFocusManager	isCustomFocusCalibration	boolean()	bool*	52	52	52	52	52	52	52	52	52	52	52
+ProjectorFocusManager	isFocusAutoCompensateEnable	boolean()	bool*	7	7	7	7	7	7	7	7	7	7	7
+ProjectorFocusManager	isPowerOnAFEnabled	boolean()	bool*	5	5	5	5	5	5	5	5	5	5	5
+ProjectorFocusManager	isUserFocusCalibAngleValid	int()	int*	87	87	87	87	87	87	87	87	87	87	87
+ProjectorFocusManager	judgeTiltShiftPosXlabFuncEnable	boolean(int)	int, bool*	106	106	106	106	106	106	106	106	106	106	106
+ProjectorFocusManager	kstUserCalibrate	void(int)	int	39	39	39	39	39	39	39	39	39	39	39
+ProjectorFocusManager	kstUserCalibrateManually	void(int, float, float)	int, float, float	83	83	83	83	83	83	83	83	83	83	83
+ProjectorFocusManager	manualFocus	void(byte)	signed char	2	2	2	2	2	2	2	2	2	2	2
+ProjectorFocusManager	newAutoKst	byte(int)	int, signed char*	53	53	53	53	53	53	53	53	53	53	53
+ProjectorFocusManager	openCamera	CameraBufInfo()	IProjectorFocusType::CameraBufInfo*	24	24	24	24	24	24	24	24	24	24	24
+ProjectorFocusManager	openTargetCamera	CameraInfo(int)	int, IProjectorFocusType::CameraInfo*	30	30	30	30	30	30	30	30	30	30	30
+ProjectorFocusManager	photo	boolean(int, boolean)	int, bool, bool*	14	14	14	14	14	14	14	14	14	14	14
+ProjectorFocusManager	powerOnAFEnable	void(boolean)	bool	4	4	4	4	4	4	4	4	4	4	4
+ProjectorFocusManager	readCamera	int()	int*	25	25	25	25	25	25	25	25	25	25	25
+ProjectorFocusManager	readTargetCamera	boolean(int)	int, bool*	31	31	31	31	31	31	31	31	31	31	31
+ProjectorFocusManager	resetTargetCamera	boolean(int)	int, bool*	51	51	51	51	51	51	51	51	51	51	51
+ProjectorFocusManager	sendFocusStatus	void(byte)	signed char	8	8	8	8	8	8	8	8	8	8	8
+ProjectorFocusManager	setCalibrationStatus	void(int)	int	15	15	15	15	15	15	15	15	15	15	15
+ProjectorFocusManager	setCameraAE	boolean(boolean)	bool, bool*	23	23	23	23	23	23	23	23	23	23	23
+ProjectorFocusManager	setDefocusCurveIndex	boolean(int)	int, bool*	-	-	140	-	140	-	-	-	-	-	-
+ProjectorFocusManager	setDefocusOnOff	boolean(boolean)	bool, bool*	-	-	122	122	122	-	-	-	122	-	-
+ProjectorFocusManager	setDoorBurin	boolean()	bool*	57	57	57	57	57	57	57	57	57	57	57
+ProjectorFocusManager	setDoorDelayOpenEnable	boolean(boolean, int)	bool, int, bool*	-	-	130	-	130	-	-	-	-	-	-
+ProjectorFocusManager	setDoorMachineState	void(byte)	signed char	37	37	37	37	37	37	37	37	37	37	37
+ProjectorFocusManager	setDoorPPS	void(int)	int	44	44	44	44	44	44	44	44	44	44	44
+ProjectorFocusManager	setFaceTofFlag	boolean(boolean)	bool, bool*	80	80	80	80	80	80	80	80	80	80	80
+ProjectorFocusManager	setFinalCheckStatus	boolean(int)	int, bool*	17	17	17	17	17	17	17	17	17	17	17
+ProjectorFocusManager	setFocusBackMove	boolean(int, float)	int, float, bool*	-	-	124	124	124	-	-	-	124	-	-
+ProjectorFocusManager	setFocusBackSpeed	void(int)	int	-	-	125	125	125	-	-	-	125	-	-
+ProjectorFocusManager	setFocusCallback	void(IProjectorFocusCallback)	std::shared_ptr<IProjectorFocusCallback> const&	1	1	1	1	1	1	1	1	1	1	1
+ProjectorFocusManager	setFocusMotorPhaseOrder	boolean(int)	int, bool*	-	-	136	-	136	-	-	-	-	-	-
+ProjectorFocusManager	setFocusMotorPpsLevel	boolean(int)	int, bool*	-	-	138	-	138	-	-	-	-	-	-
+ProjectorFocusManager	setFocusPPS	void(int)	int	40	40	40	40	40	40	40	40	40	40	40
+ProjectorFocusManager	setFovTestFlag	boolean(boolean)	bool, bool*	78	78	78	78	78	78	78	78	78	78	78
+ProjectorFocusManager	setLensParams	boolean(String)	std::string const&, bool*	-	-	135	-	135	-	-	-	-	-	-
+ProjectorFocusManager	setLightSourceOnOff	boolean(boolean)	bool, bool*	74	74	74	74	74	74	74	74	74	74	74
+ProjectorFocusManager	setPictureAdjustEnableAutoColor	void(boolean)	bool	75	75	75	75	75	75	75	75	75	75	75
+ProjectorFocusManager	setPowerOnAFUseDistance	boolean(boolean)	bool, bool*	85	85	85	85	85	85	85	85	85	85	85
+ProjectorFocusManager	setPrjImgMainLocation	boolean(int)	int, bool*	103	103	103	103	103	103	103	103	103	103	103
+ProjectorFocusManager	setProjCurtainAdp	void(boolean)	bool	35	35	35	35	35	35	35	35	35	35	35
+ProjectorFocusManager	setProjScreenAdp	void(boolean)	bool	33	33	33	33	33	33	33	33	33	33	33
+ProjectorFocusManager	setShiftProfessionalMode	boolean(int)	int, bool*	93	93	93	93	93	93	93	93	93	93	93
+ProjectorFocusManager	setTiltShiftCompensation	boolean()	bool*	105	105	105	105	105	105	105	105	105	105	105
+ProjectorFocusManager	setTiltShiftKstAlgInfo	boolean()	bool*	104	104	104	104	104	104	104	104	104	104	104
+ProjectorFocusManager	setTiltShiftMove	boolean(int, float)	int, float, bool*	88	88	88	88	88	88	88	88	88	88	88
+ProjectorFocusManager	setTiltShiftSpeed	void(int, int)	int, int	89	89	89	89	89	89	89	89	89	89	89
+ProjectorFocusManager	setTofWorkMode	boolean(int)	int, bool*	56	56	56	56	56	56	56	56	56	56	56
+ProjectorFocusManager	setTurboLightOnOff	boolean(boolean)	bool, bool*	47	47	47	47	47	47	47	47	47	47	47
+ProjectorFocusManager	setUserCalculateKeyValue	void(int)	int	60	60	60	60	60	60	60	60	60	60	60
+ProjectorFocusManager	setZoomPPS	void(int)	int	42	42	42	42	42	42	42	42	42	42	42
+ProjectorFocusManager	specialAutoFocus	boolean()	bool*	20	20	20	20	20	20	20	20	20	20	20
+ProjectorFocusManager	startCalibration	boolean()	bool*	12	12	12	12	12	12	12	12	12	12	12
+ProjectorFocusManager	startLensTest	boolean(int)	int, bool*	-	-	134	-	134	-	-	-	-	-	-
+ProjectorFocusManager	storeNimbleOpticalTempPos	boolean()	bool*	119	119	119	119	119	-	-	-	119	-	-
+ProjectorFocusManager	syncTofImage	boolean(int)	int, bool*	68	68	68	68	68	68	68	68	68	68	68
+ProjectorFocusManager	tofPowerOnOff	void(boolean)	bool	55	55	55	55	55	55	55	55	55	55	55
+ProjectorFocusManager	updateLensSaveData	boolean(int, String)	int, std::string const&, bool*	114	114	114	114	114	-	-	-	114	-	-
+ProjectorFocusManager	updateNimbleOpticalPos	boolean(int, String)	int, std::string const&, bool*	108	108	108	108	108	-	-	-	108	108	108
+SystemCallback	nuiEvent	void(int, String, String)	int, std::string const&, std::string const&	2	2	2	2	2	2	2	2	2	2	2
+SystemCallback	onGmpfCalled	void(String, String)	std::string const&, std::string const&	3	3	3	3	3	3	3	3	3	3	3
+SystemCallback	systemEvent	void(int, String)	int, std::string const&	1	1	1	1	1	1	1	1	1	1	1
+SystemManager	agingApertureByIndex	boolean(int)	int, bool*	249	249	249	249	249	249	249	249	249	249	249
+SystemManager	checkMcuHardFault	boolean(byte)	signed char, bool*	98	98	98	98	98	98	98	98	98	98	98
+SystemManager	deleteAlarm	boolean(byte)	signed char, bool*	69	69	69	69	69	69	69	69	69	69	69
+SystemManager	deleteAllAlarm	boolean()	bool*	70	70	70	70	70	70	70	70	70	70	70
+SystemManager	deleteIotPairedDevice	boolean(int, String)	int, std::string const&, bool*	114	114	114	114	114	114	114	114	114	114	114
+SystemManager	deletePantiltLocationInfo	boolean(int)	int, bool*	128	128	128	128	128	128	128	128	128	128	128
+SystemManager	enablePowerOnMusic	void(boolean)	bool	5	5	5	5	5	5	5	5	5	5	5
+SystemManager	getAlarmSettings	boolean(ghalAlarm_t[])	std::vector<IDisplayType::ghalAlarm_t>*, bool*	71	71	71	71	71	71	71	71	71	71	71
+SystemManager	getAllFeatureList	String()	std::string*	23	23	23	23	23	23	23	23	23	23	23
+SystemManager	getAperturePPSByIndex	int(int)	int, int*	251	251	251	251	251	251	251	251	251	251	251
+SystemManager	getAtmosColor	boolean(AtmosColor_st)	IDisplayType::AtmosColor_st*, bool*	176	176	176	176	176	176	176	176	176	176	176
+SystemManager	getAtmosCustomLight	byte(byte)	signed char, signed char*	166	166	166	166	166	166	166	166	166	166	166
+SystemManager	getAtmosCustomTone	byte(byte)	signed char, signed char*	168	168	168	168	168	168	168	168	168	168	168
+SystemManager	getAtmosDefaultLight	byte(byte)	signed char, signed char*	174	174	174	174	174	174	174	174	174	174	174
+SystemManager	getAtmosDefaultTone	byte(byte)	signed char, signed char*	173	173	173	173	173	173	173	173	173	173	173
+SystemManager	getAtmosLightDynamicSpeed	byte()	signed char*	172	172	172	172	172	172	172	172	172	172	172
+SystemManager	getAtmosLightMode	int()	int*	164	164	164	164	164	164	164	164	164	164	164
+SystemManager	getAtmosLightStatus	int()	int*	160	160	160	160	160	160	160	160	160	160	160
+SystemManager	getBluetoothDeviceName	String()	std::string*	19	19	19	19	19	19	19	19	19	19	19
+SystemManager	getBootAnimState	int()	int*	33	33	33	33	33	33	33	33	33	33	33
+SystemManager	getBootCount	long()	long long*	-	-	-	-	265	-	-	-	-	-	-
+SystemManager	getBootMode	int()	int*	48	48	48	48	48	48	48	48	48	48	48
+SystemManager	getBootWizard	boolean()	bool*	9	9	9	9	9	9	9	9	9	9	9
+SystemManager	getCeilingDeviceVersion	String()	std::string*	60	60	60	60	60	60	60	60	60	60	60
+SystemManager	getCeilingLampAutoBrightnessByProjectorOn	boolean()	bool*	63	63	63	63	63	63	63	63	63	63	63
+SystemManager	getCeilingLampBrightness	byte(byte)	signed char, signed char*	41	41	41	41	41	41	41	41	41	41	41
+SystemManager	getCeilingLampBrightnessGradually	byte()	signed char*	73	73	73	73	73	73	73	73	73	73	73
+SystemManager	getCeilingLampColorTemp	byte(byte)	signed char, signed char*	43	43	43	43	43	43	43	43	43	43	43
+SystemManager	getCeilingLampColorTempGradually	byte()	signed char*	74	74	74	74	74	74	74	74	74	74	74
+SystemManager	getCeilingLampDetection	String()	std::string*	90	90	90	90	90	90	90	90	90	90	90
+SystemManager	getCeilingLampGraduallyMode	byte()	signed char*	65	65	65	65	65	65	65	65	65	65	65
+SystemManager	getCeilingLampMode	byte()	signed char*	47	47	47	47	47	47	47	47	47	47	47
+SystemManager	getCeilingLampOnOff	boolean()	bool*	45	45	45	45	45	45	45	45	45	45	45
+SystemManager	getConsoleAllAckEnable	boolean()	bool*	213	213	213	213	213	213	213	213	213	213	213
+SystemManager	getConsoleConnect	int()	int*	217	217	217	217	217	217	217	217	217	217	217
+SystemManager	getConsoleEnable	boolean()	bool*	221	221	221	221	221	221	221	221	221	221	221
+SystemManager	getConsoleGroupAckEnable	boolean()	bool*	211	211	211	211	211	211	211	211	211	211	211
+SystemManager	getConsoleHWI	int()	int*	215	215	215	215	215	215	215	215	215	215	215
+SystemManager	getConsoleID	String()	std::string*	209	209	209	209	209	209	209	209	209	209	209
+SystemManager	getConsoleImageQualitySyncEnable	boolean()	bool*	244	244	244	244	244	244	244	244	244	244	244
+SystemManager	getConsoleLightSyncEnable	boolean()	bool*	241	241	241	241	241	241	241	241	241	241	241
+SystemManager	getConsoleProjectionDataSyncConnect	int()	int*	239	239	239	239	239	239	239	239	239	239	239
+SystemManager	getConsoleProjectionDataSyncMode	int()	int*	237	237	237	237	237	237	237	237	237	237	237
+SystemManager	getConsoleSeriesHost	boolean()	bool*	219	219	219	219	219	219	219	219	219	219	219
+SystemManager	getConsoleType	int()	int*	248	248	248	248	248	248	248	248	248	248	248
+SystemManager	getConvexLensType	int()	int*	196	196	196	196	196	196	196	196	196	196	196
+SystemManager	getCurrentNimbleWall	int()	int*	133	133	133	133	133	133	133	133	133	133	133
+SystemManager	getCustomBootLogoState	int()	int*	223	223	223	223	223	223	223	223	223	223	223
+SystemManager	getDeviceActivated	int()	int*	254	254	254	254	254	-	-	-	254	254	-
+SystemManager	getDeviceBuildInSize	String()	std::string*	22	22	22	22	22	22	22	22	22	22	22
+SystemManager	getDeviceMemorySize	String()	std::string*	20	20	20	20	20	20	20	20	20	20	20
+SystemManager	getDeviceName	String()	std::string*	3	3	3	3	3	3	3	3	3	3	3
+SystemManager	getDeviceShowName	String()	std::string*	18	18	18	18	18	18	18	18	18	18	18
+SystemManager	getDeviceSystemPartitionSize	String()	std::string*	21	21	21	21	21	21	21	21	21	21	21
+SystemManager	getDisplayPanelPowerSaveMode	int()	int*	183	183	183	183	183	183	183	183	183	183	183
+SystemManager	getDisplayPanelPowerSaveModeTimeout	int(int)	int, int*	182	182	182	182	182	182	182	182	182	182	182
+SystemManager	getDisplayPanelPowerSaveStatus	int()	int*	180	180	180	180	180	180	180	180	180	180	180
+SystemManager	getDndModeInfo	boolean(DndisturbInfo_t)	IDisplayType::DndisturbInfo_t*, bool*	79	79	79	79	79	79	79	79	79	79	79
+SystemManager	getDustGauzeAliveTime	int()	int*	119	119	119	119	119	119	119	119	119	119	119
+SystemManager	getDustGauzeState	String()	std::string*	121	121	121	121	121	121	121	121	121	121	121
+SystemManager	getEcoState	boolean()	bool*	100	100	100	100	100	100	100	100	100	100	100
+SystemManager	getElfCoordinates	boolean(ElfCoordinate_st[])	std::vector<IDisplayType::ElfCoordinate_st>*, bool*	143	143	143	143	143	143	143	143	143	143	143
+SystemManager	getElfMode	byte(byte)	signed char, signed char*	152	152	152	152	152	152	152	152	152	152	152
+SystemManager	getExtNetworkAdapterEnable	boolean()	bool*	-	-	258	258	258	-	-	-	258	-	-
+SystemManager	getFactoryResetDate	String()	std::string*	94	94	94	94	94	94	94	94	94	94	94
+SystemManager	getFeature	String(String)	std::string const&, std::string*	24	24	24	24	24	24	24	24	24	24	24
+SystemManager	getGestureOnOff	boolean()	bool*	202	202	202	202	202	202	202	202	202	202	202
+SystemManager	getHdmiAutoSwitch	boolean()	bool*	25	25	25	25	25	25	25	25	25	25	25
+SystemManager	getHighAltitudeMode	boolean()	bool*	227	227	227	227	227	227	227	227	227	227	227
+SystemManager	getInterruptAtmosPriority	byte()	signed char*	170	170	170	170	170	170	170	170	170	170	170
+SystemManager	getIotBluetoothPairStatus	int()	int*	117	117	117	117	117	117	117	117	117	117	117
+SystemManager	getIotBtConnectStatus	int()	int*	109	109	109	109	109	109	109	109	109	109	109
+SystemManager	getIotBtEnable	boolean()	bool*	113	113	113	113	113	113	113	113	113	113	113
+SystemManager	getIotBtPairedList	String()	std::string*	108	108	108	108	108	108	108	108	108	108	108
+SystemManager	getIotBtRssiValue	int()	int*	107	107	107	107	107	107	107	107	107	107	107
+SystemManager	getIotModuleName	String()	std::string*	116	116	116	116	116	116	116	116	116	116	116
+SystemManager	getIotModuleNetworkInfo	boolean(gmhalIotNetworkInfo_t)	IDisplayType::gmhalIotNetworkInfo_t*, bool*	83	83	83	83	83	83	83	83	83	83	83
+SystemManager	getIotModuleSV	String()	std::string*	57	57	57	57	57	57	57	57	57	57	57
+SystemManager	getIotModuleWifiRssi	byte()	signed char*	58	58	58	58	58	58	58	58	58	58	58
+SystemManager	getIotSwitchPanelListInfo	ISwitchPanelListInfo(byte)	signed char, ISwitchPanelListInfo*	84	84	84	84	84	84	84	84	84	84	84
+SystemManager	getIotSwitchPanelListInfoExt	ISwitchPanelListInfoExt(byte)	signed char, ISwitchPanelListInfoExt*	89	89	89	89	89	89	89	89	89	89	89
+SystemManager	getIotTimestamp	long()	long long*	75	75	75	75	75	75	75	75	75	75	75
+SystemManager	getIotWakeupEnable	boolean()	bool*	111	111	111	111	111	111	111	111	111	111	111
+SystemManager	getIrCtrlId	int()	int*	235	235	235	235	235	235	235	235	235	235	235
+SystemManager	getIsAutoAtmoSphereLight	boolean()	bool*	200	200	200	200	200	200	200	200	200	200	200
+SystemManager	getIsInDndMode	boolean()	bool*	80	80	80	80	80	80	80	80	80	80	80
+SystemManager	getLampLightEnable	boolean()	bool*	-	-	260	260	260	-	-	-	260	-	-
+SystemManager	getLightOffDelay	int()	int*	192	192	192	192	192	192	192	192	192	192	192
+SystemManager	getLightPowerOnMode	int()	int*	162	162	162	162	162	162	162	162	162	162	162
+SystemManager	getMachineUsageTime	int(int)	int, int*	206	206	206	206	206	206	206	206	206	206	206
+SystemManager	getMagicAirPlaneCoordinates	void(IMagicAirPlane)	IMagicAirPlane*	146	146	146	146	146	146	146	146	146	146	146
+SystemManager	getMagicAirPlaneState	int()	int*	148	148	148	148	148	148	148	148	148	148	148
+SystemManager	getMcuUpgradeSchedule	float()	float*	195	195	195	195	195	195	195	195	195	195	195
+SystemManager	getMcuUpgradeState	int()	int*	194	194	194	194	194	194	194	194	194	194	194
+SystemManager	getModelName	String()	std::string*	4	4	4	4	4	4	4	4	4	4	4
+SystemManager	getNetActivation	int()	int*	29	29	29	29	29	29	29	29	29	29	29
+SystemManager	getNetworkPort	int()	int*	256	256	256	256	256	-	-	-	256	-	-
+SystemManager	getNimbleWallCurtainEnable	byte(int)	int, signed char*	186	186	186	186	186	186	186	186	186	186	186
+SystemManager	getNimbleWallHandStartEnable	byte(int)	int, signed char*	156	156	156	156	156	156	156	156	156	156	156
+SystemManager	getNimbleWallPowerOnInfo	boolean(NimbleWallPowerOnInfo_st)	IDisplayType::NimbleWallPowerOnInfo_st*, bool*	132	132	132	132	132	132	132	132	132	132	132
+SystemManager	getPJlinkEnable	boolean()	bool*	225	225	225	225	225	225	225	225	225	225	225
+SystemManager	getPantiltAngle	boolean(PantiltAngInfo_st)	IDisplayType::PantiltAngInfo_st*, bool*	123	123	123	123	123	123	123	123	123	123	123
+SystemManager	getPantiltCaliPara	String(int)	int, std::string*	139	139	139	139	139	139	139	139	139	139	139
+SystemManager	getPantiltFunctionState	byte(int)	int, signed char*	130	130	130	130	130	130	130	130	130	130	130
+SystemManager	getPantiltLocationInfo	boolean(int, PantiltLocationInfo_st)	int, IDisplayType::PantiltLocationInfo_st*, bool*	127	127	127	127	127	127	127	127	127	127	127
+SystemManager	getPantiltSpeed	int(int)	int, int*	125	125	125	125	125	125	125	125	125	125	125
+SystemManager	getPowerOnAction	int()	int*	189	189	189	189	189	189	189	189	189	189	189
+SystemManager	getPowerOnAutoProject	boolean()	bool*	138	138	138	138	138	138	138	138	138	138	138
+SystemManager	getProjectionLensLock	boolean()	bool*	233	233	233	233	233	233	233	233	233	233	233
+SystemManager	getProjectorModeState	int()	int*	158	158	158	158	158	158	158	158	158	158	158
+SystemManager	getPushPullScreenOnOff	boolean()	bool*	141	141	141	141	141	141	141	141	141	141	141
+SystemManager	getRadarDetectOnOff	boolean()	bool*	151	151	151	151	151	151	151	151	151	151	151
+SystemManager	getRadarScanResults	String()	std::string*	106	106	106	106	106	106	106	106	106	106	106
+SystemManager	getRadarSensitivity	int()	int*	105	105	105	105	105	105	105	105	105	105	105
+SystemManager	getRadarStatus	int()	int*	184	184	184	184	184	184	184	184	184	184	184
+SystemManager	getScreenRotationInfo	boolean(ScreenRotationInfo_st)	IDisplayType::ScreenRotationInfo_st*, bool*	142	142	142	142	142	142	142	142	142	142	142
+SystemManager	getSettingDataSavePath	String()	std::string*	245	245	245	245	245	245	245	245	245	245	245
+SystemManager	getShiftCurrentStep	int()	int*	52	52	52	52	52	52	52	52	52	52	52
+SystemManager	getShiftLensMovementSwitchStatus	int()	int*	53	53	53	53	53	53	53	53	53	53	53
+SystemManager	getShiftMaxStep	int()	int*	95	95	95	95	95	95	95	95	95	95	95
+SystemManager	getShiftParaString	String()	std::string*	50	50	50	50	50	50	50	50	50	50	50
+SystemManager	getShortCutKeyValue2	int()	int*	102	102	102	102	102	102	102	102	102	102	102
+SystemManager	getShutdownCount	long()	long long*	-	-	-	-	266	-	-	-	-	-	-
+SystemManager	getSilentMode	boolean()	bool*	229	229	229	229	229	229	229	229	229	229	229
+SystemManager	getSlaveModelName	String()	std::string*	197	197	197	197	197	197	197	197	197	197	197
+SystemManager	getSlideFunc	byte()	signed char*	203	203	203	203	203	203	203	203	203	203	203
+SystemManager	getSmartCurtainBtMacAddr	String()	std::string*	97	97	97	97	97	97	97	97	97	97	97
+SystemManager	getStandVerticalAngle	float()	float*	190	190	190	190	190	190	190	190	190	190	190
+SystemManager	getStreamVideoSDKType	int()	int*	-	-	264	-	264	-	-	-	-	-	-
+SystemManager	getSupportFeature	String(int)	int, std::string*	207	207	207	207	207	207	207	207	207	207	207
+SystemManager	getSystemState	int()	int*	35	35	35	35	35	35	35	35	35	35	35
+SystemManager	getSystemUIState	int()	int*	37	37	37	37	37	37	37	37	37	37	37
+SystemManager	getSystemVersionInfo	String()	std::string*	81	81	81	81	81	81	81	81	81	81	81
+SystemManager	getSystemWindowReady	boolean()	bool*	55	55	55	55	55	55	55	55	55	55	55
+SystemManager	getTemperatureFromSensorStatus	boolean(byte)	signed char, bool*	88	88	88	88	88	88	88	88	88	88	88
+SystemManager	getTotalStorageSize	int()	int*	11	11	11	11	11	11	11	11	11	11	11
+SystemManager	getUSBUpdateBinFlag	int()	int*	13	13	13	13	13	13	13	13	13	13	13
+SystemManager	getWakeupMode2	int()	int*	103	103	103	103	103	103	103	103	103	103	103
+SystemManager	goToShutdown	void(byte)	signed char	8	8	8	8	8	8	8	8	8	8	8
+SystemManager	interruptAtmosCtl	boolean(byte, int)	signed char, int, bool*	169	169	169	169	169	169	169	169	169	169	169
+SystemManager	isConvexLensIn	boolean()	bool*	187	187	187	187	187	187	187	187	187	187	187
+SystemManager	isDispParmSynchronizing	boolean()	bool*	242	242	242	242	242	242	242	242	242	242	242
+SystemManager	isPowerOnMusicEnabled	boolean()	bool*	6	6	6	6	6	6	6	6	6	6	6
+SystemManager	isStolenDevice	boolean()	bool*	-	-	262	-	262	-	-	-	262	-	-
+SystemManager	lightOffDelay	boolean(int)	int, bool*	193	193	193	193	193	193	193	193	193	193	193
+SystemManager	notifyAutoProject	boolean(int)	int, bool*	136	136	136	136	136	136	136	136	136	136	136
+SystemManager	notifyAutokst	boolean(int)	int, bool*	149	149	149	149	149	149	149	149	149	149	149
+SystemManager	notifyNuiError	int(int)	int, int*	17	17	17	17	17	17	17	17	17	17	17
+SystemManager	notifyNuiStatus	int(String, int)	std::string const&, int, int*	16	16	16	16	16	16	16	16	16	16	16
+SystemManager	pantiltElectricMove	boolean(int, float)	int, float, bool*	122	122	122	122	122	122	122	122	122	122	122
+SystemManager	registerGmpfCalledListener	void()	-	38	38	38	38	38	38	38	38	38	38	38
+SystemManager	registerLiveMonitor	int(int, int)	int, int, int*	153	153	153	153	153	153	153	153	153	153	153
+SystemManager	registerNui	int(int)	int, int*	14	14	14	14	14	14	14	14	14	14	14
+SystemManager	registerRadarMonitor	boolean(int)	int, bool*	177	177	177	177	177	177	177	177	177	177	177
+SystemManager	resetShiftToDefault	void(byte)	signed char	51	51	51	51	51	51	51	51	51	51	51
+SystemManager	resetToDefault	void(byte)	signed char	7	7	7	7	7	7	7	7	7	7	7
+SystemManager	resetToDefaultEx	boolean(byte)	signed char, bool*	27	27	27	27	27	27	27	27	27	27	27
+SystemManager	saveNetActivation	boolean(int)	int, bool*	28	28	28	28	28	28	28	28	28	28	28
+SystemManager	savePantiltLocationInfo	boolean(int)	int, bool*	126	126	126	126	126	126	126	126	126	126	126
+SystemManager	setAlarm	boolean(ghalAlarm_t)	IDisplayType::ghalAlarm_t const&, bool*	72	72	72	72	72	72	72	72	72	72	72
+SystemManager	setAperturePPSByIndex	boolean(int, int)	int, int, bool*	250	250	250	250	250	250	250	250	250	250	250
+SystemManager	setAtmosColor	boolean(AtmosColor_st)	IDisplayType::AtmosColor_st const&, bool*	175	175	175	175	175	175	175	175	175	175	175
+SystemManager	setAtmosCustomLight	boolean(byte, byte, boolean)	signed char, signed char, bool, bool*	165	165	165	165	165	165	165	165	165	165	165
+SystemManager	setAtmosCustomTone	boolean(byte, byte, boolean)	signed char, signed char, bool, bool*	167	167	167	167	167	167	167	167	167	167	167
+SystemManager	setAtmosLightDynamicSpeed	boolean(byte)	signed char, bool*	171	171	171	171	171	171	171	171	171	171	171
+SystemManager	setAtmosLightMode	boolean(int)	int, bool*	163	163	163	163	163	163	163	163	163	163	163
+SystemManager	setAtmosLightStatus	boolean(int)	int, bool*	159	159	159	159	159	159	159	159	159	159	159
+SystemManager	setAutoAtmosphereLight	boolean(boolean)	bool, bool*	199	199	199	199	199	199	199	199	199	199	199
+SystemManager	setBootAnimState	void(int)	int	32	32	32	32	32	32	32	32	32	32	32
+SystemManager	setBootMode	void(int, boolean)	int, bool	252	252	252	252	252	-	-	-	252	252	252
+SystemManager	setBootReason	boolean(String)	std::string const&, bool*	31	31	31	31	31	31	31	31	31	31	31
+SystemManager	setBootWizard	void(boolean)	bool	10	10	10	10	10	10	10	10	10	10	10
+SystemManager	setCeilingLampAutoBrightnessByProjectorOn	boolean(boolean)	bool, bool*	62	62	62	62	62	62	62	62	62	62	62
+SystemManager	setCeilingLampBrightness	boolean(byte, byte)	signed char, signed char, bool*	40	40	40	40	40	40	40	40	40	40	40
+SystemManager	setCeilingLampBrightnessGradually	boolean(byte, boolean)	signed char, bool, bool*	66	66	66	66	66	66	66	66	66	66	66
+SystemManager	setCeilingLampColorTemp	boolean(byte, byte)	signed char, signed char, bool*	42	42	42	42	42	42	42	42	42	42	42
+SystemManager	setCeilingLampColorTempGradually	boolean(byte, boolean)	signed char, bool, bool*	67	67	67	67	67	67	67	67	67	67	67
+SystemManager	setCeilingLampGraduallyMode	boolean(byte)	signed char, bool*	64	64	64	64	64	64	64	64	64	64	64
+SystemManager	setCeilingLampOnOff	boolean(boolean)	bool, bool*	44	44	44	44	44	44	44	44	44	44	44
+SystemManager	setCeilingLampParam	boolean(boolean, byte, byte, int)	bool, signed char, signed char, int, bool*	87	87	87	87	87	87	87	87	87	87	87
+SystemManager	setConsoleAllAckEnable	boolean(boolean)	bool, bool*	212	212	212	212	212	212	212	212	212	212	212
+SystemManager	setConsoleCmd	boolean(int, int)	int, int, bool*	230	230	230	230	230	230	230	230	230	230	230
+SystemManager	setConsoleEnable	boolean(boolean)	bool, bool*	220	220	220	220	220	220	220	220	220	220	220
+SystemManager	setConsoleGroupAckEnable	boolean(boolean)	bool, bool*	210	210	210	210	210	210	210	210	210	210	210
+SystemManager	setConsoleID	boolean(String, int)	std::string const&, int, bool*	208	208	208	208	208	208	208	208	208	208	208
+SystemManager	setConsoleImageQualitySyncEnable	boolean(boolean)	bool, bool*	243	243	243	243	243	243	243	243	243	243	243
+SystemManager	setConsoleLightSyncEnable	boolean(boolean)	bool, bool*	240	240	240	240	240	240	240	240	240	240	240
+SystemManager	setConsoleProjectionDataSyncConnect	boolean(int)	int, bool*	238	238	238	238	238	238	238	238	238	238	238
+SystemManager	setConsoleProjectionDataSyncMode	boolean(int)	int, bool*	236	236	236	236	236	236	236	236	236	236	236
+SystemManager	setConsoleSeriesHost	boolean(boolean)	bool, bool*	218	218	218	218	218	218	218	218	218	218	218
+SystemManager	setCustomBootLogoState	int(int, String, long)	int, std::string const&, long long, int*	222	222	222	222	222	222	222	222	222	222	222
+SystemManager	setDeviceActivated	void(int)	int	253	253	253	253	253	-	-	-	253	253	-
+SystemManager	setDeviceName	void(String)	std::string const&	2	2	2	2	2	2	2	2	2	2	2
+SystemManager	setDisplayPanelPowerSaveMode	boolean(int)	int, bool*	188	188	188	188	188	188	188	188	188	188	188
+SystemManager	setDisplayPanelPowerSaveModeTimeout	boolean(int, int)	int, int, bool*	181	181	181	181	181	181	181	181	181	181	181
+SystemManager	setDisplayPanelPowerSaveStatus	boolean(int)	int, bool*	179	179	179	179	179	179	179	179	179	179	179
+SystemManager	setDndModeInfo	boolean(DndisturbInfo_t)	IDisplayType::DndisturbInfo_t const&, bool*	78	78	78	78	78	78	78	78	78	78	78
+SystemManager	setDustGauzeAliveTime	boolean(int)	int, bool*	118	118	118	118	118	118	118	118	118	118	118
+SystemManager	setDustGauzeState	boolean(String)	std::string const&, bool*	120	120	120	120	120	120	120	120	120	120	120
+SystemManager	setEcoState	void(boolean)	bool	99	99	99	99	99	99	99	99	99	99	99
+SystemManager	setElfMode	boolean(byte)	signed char, bool*	144	144	144	144	144	144	144	144	144	144	144
+SystemManager	setExtNetworkAdapterEnable	boolean(boolean)	bool, bool*	-	-	257	257	257	-	-	-	257	-	-
+SystemManager	setFactoryFuncStage	int(int, int, boolean)	int, int, bool, int*	61	61	61	61	61	61	61	61	61	61	61
+SystemManager	setFactoryResetDate	void(String)	std::string const&	93	93	93	93	93	93	93	93	93	93	93
+SystemManager	setFeatureLevel	boolean(int)	int, bool*	30	30	30	30	30	30	30	30	30	30	30
+SystemManager	setGestureOnOff	boolean(boolean)	bool, bool*	201	201	201	201	201	201	201	201	201	201	201
+SystemManager	setHdmiAutoSwitch	boolean(boolean)	bool, bool*	26	26	26	26	26	26	26	26	26	26	26
+SystemManager	setHighAltitudeMode	boolean(boolean)	bool, bool*	226	226	226	226	226	226	226	226	226	226	226
+SystemManager	setIotBtEnable	boolean(boolean)	bool, bool*	112	112	112	112	112	112	112	112	112	112	112
+SystemManager	setIotDefault	void(int)	int	59	59	59	59	59	59	59	59	59	59	59
+SystemManager	setIotModuleFwUpgrade	void(String)	std::string const&	77	77	77	77	77	77	77	77	77	77	77
+SystemManager	setIotModuleName	boolean(String)	std::string const&, bool*	115	115	115	115	115	115	115	115	115	115	115
+SystemManager	setIotSwitchPanelDevRemoveBind	boolean(String)	std::string const&, bool*	85	85	85	85	85	85	85	85	85	85	85
+SystemManager	setIotSwitchPanelUpgradeFw	boolean(String)	std::string const&, bool*	92	92	92	92	92	92	92	92	92	92	92
+SystemManager	setIotTimestamp	boolean(long)	long long, bool*	76	76	76	76	76	76	76	76	76	76	76
+SystemManager	setIotWakeupEnable	boolean(boolean)	bool, bool*	110	110	110	110	110	110	110	110	110	110	110
+SystemManager	setIotWifiInfo	void(String, String)	std::string const&, std::string const&	54	54	54	54	54	54	54	54	54	54	54
+SystemManager	setIrCtrlId	void(int)	int	234	234	234	234	234	234	234	234	234	234	234
+SystemManager	setLampLightEnable	boolean(boolean)	bool, bool*	-	-	259	259	259	-	-	-	259	-	-
+SystemManager	setLightOffDelay	boolean(int)	int, bool*	191	191	191	191	191	191	191	191	191	191	191
+SystemManager	setLightPowerOnMode	boolean(int)	int, bool*	161	161	161	161	161	161	161	161	161	161	161
+SystemManager	setMachineUsageTime	boolean(int, int)	int, int, bool*	205	205	205	205	205	205	205	205	205	205	205
+SystemManager	setMagicAirPlaneState	boolean(int)	int, bool*	145	145	145	145	145	145	145	145	145	145	145
+SystemManager	setNimbleWallCurtainEnable	boolean(byte, int)	signed char, int, bool*	185	185	185	185	185	185	185	185	185	185	185
+SystemManager	setNimbleWallHandStartEnable	boolean(byte, int)	signed char, int, bool*	155	155	155	155	155	155	155	155	155	155	155
+SystemManager	setNimbleWallPowerOnEnable	boolean(byte, int)	signed char, int, bool*	131	131	131	131	131	131	131	131	131	131	131
+SystemManager	setPJlinkEnable	boolean(boolean)	bool, bool*	224	224	224	224	224	224	224	224	224	224	224
+SystemManager	setPantiltFunctionState	boolean(int, byte)	int, signed char, bool*	129	129	129	129	129	129	129	129	129	129	129
+SystemManager	setPantiltSpeed	boolean(int, int)	int, int, bool*	124	124	124	124	124	124	124	124	124	124	124
+SystemManager	setPowerOnAutoProject	void(boolean)	bool	137	137	137	137	137	137	137	137	137	137	137
+SystemManager	setProjectionLensLock	boolean(boolean)	bool, bool*	232	232	232	232	232	232	232	232	232	232	232
+SystemManager	setProjectorModeState	boolean(int)	int, bool*	157	157	157	157	157	157	157	157	157	157	157
+SystemManager	setPushPullScreenOnOff	boolean(boolean)	bool, bool*	140	140	140	140	140	140	140	140	140	140	140
+SystemManager	setPushPullScreenState	boolean(int)	int, bool*	147	147	147	147	147	147	147	147	147	147	147
+SystemManager	setRadarDetectOnOff	boolean(boolean)	bool, bool*	150	150	150	150	150	150	150	150	150	150	150
+SystemManager	setRadarSensitivity	boolean(int)	int, bool*	104	104	104	104	104	104	104	104	104	104	104
+SystemManager	setScreenRotation	boolean(int, float)	int, float, bool*	134	134	134	134	134	134	134	134	134	134	134
+SystemManager	setSettingSyncEvent	boolean(int)	int, bool*	246	246	246	246	246	246	246	246	246	246	246
+SystemManager	setShortCutKeyValue2	boolean(int)	int, bool*	101	101	101	101	101	101	101	101	101	101	101
+SystemManager	setSilentMode	boolean(boolean)	bool, bool*	228	228	228	228	228	228	228	228	228	228	228
+SystemManager	setSlaveModelName	boolean(String)	std::string const&, bool*	198	198	198	198	198	198	198	198	198	198	198
+SystemManager	setSlideFunc	boolean(byte)	signed char, bool*	204	204	204	204	204	204	204	204	204	204	204
+SystemManager	setSmartCurtainBtMacAddr	boolean(String)	std::string const&, bool*	96	96	96	96	96	96	96	96	96	96	96
+SystemManager	setStolenDevice	boolean(boolean)	bool, bool*	-	-	261	-	261	-	-	-	261	-	-
+SystemManager	setStreamVideoSDKType	boolean(int)	int, bool*	-	-	263	-	263	-	-	-	-	-	-
+SystemManager	setSystemCallback	void(ISystemCallback)	std::shared_ptr<ISystemCallback> const&	1	1	1	1	1	1	1	1	1	1	1
+SystemManager	setSystemState	void(int)	int	34	34	34	34	34	34	34	34	34	34	34
+SystemManager	setSystemUIState	void(int)	int	36	36	36	36	36	36	36	36	36	36	36
+SystemManager	setSystemVersionInfo	boolean(String)	std::string const&, bool*	82	82	82	82	82	82	82	82	82	82	82
+SystemManager	setSystemWindowReady	boolean(boolean)	bool, bool*	56	56	56	56	56	56	56	56	56	56	56
+SystemManager	setUIRotation	boolean(int)	int, bool*	231	231	231	231	231	231	231	231	231	231	231
+SystemManager	setUSBUpdateBinFlag	void(int)	int	12	12	12	12	12	12	12	12	12	12	12
+SystemManager	shieldCeilingLampMovieMode	boolean(boolean)	bool, bool*	86	86	86	86	86	86	86	86	86	86	86
+SystemManager	shiftAdjust	void(int)	int	49	49	49	49	49	49	49	49	49	49	49
+SystemManager	startAutoProject	boolean(int)	int, bool*	135	135	135	135	135	135	135	135	135	135	135
+SystemManager	startCeilingLampDetection	String()	std::string*	91	91	91	91	91	91	91	91	91	91	91
+SystemManager	startDlpUpgradeMode	boolean(int, String)	int, std::string const&, bool*	247	247	247	247	247	247	247	247	247	247	247
+SystemManager	switchCeilingLampMode	boolean(byte)	signed char, bool*	46	46	46	46	46	46	46	46	46	46	46
+SystemManager	switchConsoleConnect	boolean(int)	int, bool*	216	216	216	216	216	216	216	216	216	216	216
+SystemManager	switchConsoleHWI	boolean(int)	int, bool*	214	214	214	214	214	214	214	214	214	214	214
+SystemManager	switchNetworkPort	boolean(int)	int, bool*	255	255	255	255	255	-	-	-	255	-	-
+SystemManager	unRegisterGmpfCalledListener	void()	-	39	39	39	39	39	39	39	39	39	39	39
+SystemManager	unRegisterNui	int(int)	int, int*	15	15	15	15	15	15	15	15	15	15	15
+SystemManager	unregisterLiveMonitor	int(int, int)	int, int, int*	154	154	154	154	154	154	154	154	154	154	154
+SystemManager	unregisterRadarMonitor	boolean(int)	int, bool*	178	178	178	178	178	178	178	178	178	178	178
+SystemManager	updateAlarm	boolean(byte, byte)	signed char, signed char, bool*	68	68	68	68	68	68	68	68	68	68	68
+SystemManager	updateBootCount	boolean(int)	int, bool*	-	-	-	-	267	-	-	-	-	-	-
+SystemManager	updateShutdownCount	boolean(int)	int, bool*	-	-	-	-	268	-	-	-	-	-	-
+TemperatureCallback	temperatureEvent	void(int, String)	int, std::string const&	1	1	1	1	1	1	1	1	1	1	1
+TemperatureManager	GetHumidityFromSensor	byte(byte)	signed char, signed char*	14	14	14	14	14	-	-	-	14	-	-
+TemperatureManager	GetSensorsTemperatureInfo	String()	std::string*	-	-	-	-	22	-	-	-	-	-	-
+TemperatureManager	SetDehumidifierMode	boolean(byte)	signed char, bool*	13	13	13	13	13	-	-	-	13	-	-
+TemperatureManager	extendCmd	String(String, String, String, String)	std::string const&, std::string const&, std::string const&, std::string const&, std::string*	9	9	9	9	9	9	9	9	9	9	9
+TemperatureManager	getAverageLaserTemperature	byte()	signed char*	-	-	21	21	21	-	-	-	21	-	-
+TemperatureManager	getFanMode	byte()	signed char*	3	3	3	3	3	3	3	3	3	3	3
+TemperatureManager	getFanNum	byte()	signed char*	15	15	15	15	15	-	-	-	15	-	-
+TemperatureManager	getFanRotationRate	int(byte)	signed char, int*	5	5	5	5	5	5	5	5	5	5	5
+TemperatureManager	getFanStandMode	boolean()	bool*	11	11	11	11	11	11	11	11	11	11	11
+TemperatureManager	getPumpRotationRate	int(byte)	signed char, int*	17	17	17	17	17	-	-	-	17	-	-
+TemperatureManager	getSystemTemperature	byte()	signed char*	6	6	6	6	6	6	6	6	6	6	6
+TemperatureManager	getTECSpeed	int(byte)	signed char, int*	19	19	19	19	19	-	-	-	19	-	-
+TemperatureManager	getTemperatureFromSensor	byte(byte)	signed char, signed char*	7	7	7	7	7	7	7	7	7	7	7
+TemperatureManager	getTemperatureFromSensorFloat	float(byte)	signed char, float*	8	8	8	8	8	8	8	8	8	8	8
+TemperatureManager	getTemperatureSensorNum	byte()	signed char*	20	20	20	20	20	-	-	-	20	-	-
+TemperatureManager	isTempUltraHigh	boolean()	bool*	12	12	12	12	12	12	12	12	12	12	12
+TemperatureManager	setFanMode	void(byte)	signed char	2	2	2	2	2	2	2	2	2	2	2
+TemperatureManager	setFanRotationRate	boolean(byte, byte)	signed char, signed char, bool*	4	4	4	4	4	4	4	4	4	4	4
+TemperatureManager	setFanStandMode	boolean(boolean)	bool, bool*	10	10	10	10	10	10	10	10	10	10	10
+TemperatureManager	setPumpRotationRate	boolean(byte, int)	signed char, int, bool*	16	16	16	16	16	-	-	-	16	-	-
+TemperatureManager	setTECSpeed	boolean(byte, boolean, int, boolean)	signed char, bool, int, bool, bool*	18	18	18	18	18	-	-	-	18	-	-
+TemperatureManager	setTemperatureCallback	void(ITemperatureCallback)	std::shared_ptr<ITemperatureCallback> const&	1	1	1	1	1	1	1	1	1	1	1

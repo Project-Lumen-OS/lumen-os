@@ -3,6 +3,7 @@ package org.lumen.imageplan.appsource
 
 import org.lumen.imageplan.ProjectorMenu
 import org.lumen.imageplan.UpdaterTargetRenderer
+import org.lumen.models.Table
 
 /** One file of an app. [origin] says where it is from, in the words of the checkout. */
 internal class Taken(val origin: String, read: () -> ByteArray) { val bytes by lazy(LazyThreadSafetyMode.NONE, read) }
@@ -85,8 +86,13 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
                 })
                 is Part.Menu -> ProjectorMenu.text(part.from, checkout::bytes).encodeToByteArray().let { give(part.at, part.to, Taken(part.from) { it }) }
                 is Part.Made -> {
-                    require(part.by == UPDATER_TARGET) { "no generator ${part.by}. There is $UPDATER_TARGET" }
-                    val made = atLine(part.from) { UpdaterTargetRenderer.renderAdmitted(checkout.text(part.from), snapshots()) }
+                    val made = atLine(part.from) {
+                        when (part.by) {
+                            Recipes.UPDATER_TARGET -> UpdaterTargetRenderer.renderAdmitted(checkout.text(part.from), snapshots())
+                            Recipes.HAL_CODES -> HalClasses.hidl(Table.read(part.from, checkout.text(part.from)), folders.hal(checkNotNull(model)) ?: refuse("$model has no hal_tables"))
+                            else -> refuse("no generator ${part.by}. There is ${Recipes.UPDATER_TARGET} and ${Recipes.HAL_CODES}")
+                        }
+                    }
                     give(part.at, part.to, Taken(part.from) { made.encodeToByteArray() })
                 }
             }
@@ -198,8 +204,6 @@ internal class Assembler(private val checkout: Checkout, private val folders: Mo
     }
 
     companion object {
-        /** The one generator: the class Target of the updater, out of the data of a model. */
-        private const val UPDATER_TARGET = "updater-target"
         private const val GAME_MENU = "lumen-gamemenu"
         /** The word of a table of features in front of a row of the menu. */
         const val ROW = "row:"

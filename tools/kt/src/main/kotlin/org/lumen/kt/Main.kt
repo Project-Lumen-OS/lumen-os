@@ -36,7 +36,7 @@ import org.lumen.kt.video.VideoPlane
  *   kt scripts [--root DIR] check   no Python, and shell only where it is at home
  *   kt kmod (accept | record | record-client | symvers | gate) ...   Lumen kernel modules against every stock kernel
  *                                                   that they load into (platform/kernel/lumen_port/README.md)
- *   kt hal-codes (hidl | aidl) ...   the number of every call of a vendor HAL out of the files of a stock firmware
+ *   kt hal-codes (hidl | aidl) ...   a stock firmware more in the tables of the vendor HAL: the number of every call, out of its files
  *   kt key-layouts VENDOR LABELS OUT [MAP]   the key layouts of a stock vendor with the keys that Android knows
  *   kt stub-ids APK...   the numbers of the resources that our overlays name, against the apps of a new Android base
  *   kt lineage-overlay APK   the texts of LineageOS with our name in them, out of a new Android base

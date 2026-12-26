@@ -34,7 +34,6 @@ channel = 'none'
 fastboot_product = 'none'
 # LumenProjector calls the shark HAL only through jmgo-shark and the TV service only through jmgo-tv. The list of calls of each is
 # data (vendors/jmgo/hal-tables), and :jmgo-shark:check and :jmgo-tv:check refuse any other call
-hal_calls = 'none'
 
 [image]
 recipe = 'x50'

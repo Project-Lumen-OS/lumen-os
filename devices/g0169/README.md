@@ -35,7 +35,7 @@ The G0155's data with its own identity, through the Flagship line file `vendors/
 family): the same base `arm32` (`docs/BASE.md`), the same recipe (`image-plan/layer/recipes/rs30.tsv`,
 this model's files and identity as words of `[image]`), the same MT9681 apps. Read from v1.1.66:
 - settings tree `settings_tree_product_athena35ultrafs` = the `athena35ultramax` file (the line README);
-- gmpf code table = `devices/g0155/research/aidl_codes.tsv` (0 rows differ), interface hash of the build GmpfHash.RS30;
+- the gmpf interface of the line (`vendors/xgimi/hal-tables/gmpf-aidl`, column rs30-flagship-v1.1.42);
 - feature.xml = a link to the G0155 file of the same build (xgimiconfig G0169/feature/feature.xml): wall colour type 5
   with the ambient light card, rainbow reduction, the original frame (real_cinema_mode 1); its VRR at any game speed
   (support_vrr_only_at_top_speed false on v1.1.66, v1.1.78 and v1.2.11) comes from the unit's own file at start

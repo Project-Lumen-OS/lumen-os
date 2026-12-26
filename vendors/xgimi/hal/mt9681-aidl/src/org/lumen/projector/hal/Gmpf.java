@@ -23,8 +23,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  * all, and an optional part has its client in its folder. Here is what they share: the guards, and the reads that several subjects make.
  *
  * <p>What can go out: only a member of the allow list {@link GmpfCall}, one for all clients, with its code of the stock's table, its range of arguments and the
- * firmwares that have it. ./gradlew :image-plan:appRules holds the list to the reviewed one of the models (research/allowed_lumenprojector.tsv) and to the code
- * table of every firmware. Every client checks its arguments against the values of the stock before it asks, and there is no generic entry. Before the first call on an
+ * firmwares that have it. ./gradlew :image-plan:appRules holds the list to calls.tsv, which it is made of, and to the calls of
+ * every firmware. Every client checks its arguments against the values of the stock before it asks, and there is no generic entry. Before the first call on an
  * interface the vendor has to answer version 1 and a hash that the rule of the model accepts, or the interface stays closed ({@link AidlTransport}).
  *
  * <p>What a model must not get is refused here before any lookup, whoever asks: {@link #offered} the motors and corners that nobody has proven on it,

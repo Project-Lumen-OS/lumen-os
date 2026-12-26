@@ -1,8 +1,7 @@
 # The signal panel rows of the MT9681 projectors (apps/core/lumen-signal README.md), in the app as assets/lumen_signal/items.tsv.
 # One row per vendor read the panel may make here, read only while the panel is on screen, at most 2 calls per second.
 # A model without a row never shows that line. Columns (tab separated): item (SignalItem token), call, note.
-# X50, X50 Ultra, TITAN, RS30, MIRA, AURA: the same GmTvManager codes (devices/g0111/hal/codes.tsv, the RS30 Ultra v1.2.5 table
-# devices/g0170/research/aidl_codes_v125.tsv, the MIRA v1.3.1 table vendors/xgimi/lines/mira/research/aidl_codes_v131.tsv). What a
+# X50, X50 Ultra, TITAN, RS30, MIRA, AURA: the same GmTvManager codes (vendors/xgimi/hal/mt9681-aidl/calls.tsv, the same numbers on every firmware of vendors/xgimi/hal-tables/gmpf-aidl). What a
 # line or a model has otherwise is its signal.model.tsv (assets/lumen_signal/model.tsv): "-item" = this row is not there, a row of
 # the same item in place of this one, a row that only that model has. The ports of the receiver differ, so every line names them.
 item	call	note

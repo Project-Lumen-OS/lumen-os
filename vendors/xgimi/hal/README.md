@@ -17,16 +17,17 @@ needs one of `apps/LumenProjector/parts`, such as the stored lens positions, is 
 
 ## A new call to the vendor
 
-**Z9X, RS 20 and T10.** Nobody writes the numbers of the RS 20 and the T10, they follow from the names of the calls:
+**Z9X, RS 20 and T10.** Nobody writes a number. It follows from the name of the call and the firmware (`../hal-tables/gmpf-hidl/codes.tsv`):
 
-1. A row in `devices/g0082/hal/codes.tsv`, whose head explains the columns: the number of the Z9X, the arguments, and which values may go out. A call that one firmware alone has is a line `own` in `hal/codes.from` of its table (`../hal-tables/gmpf-hidl-*`).
+1. A line in `hidl-gmpf/calls.tsv`, whose head explains the columns: the call by its name, its arguments, which values may go out, and the firmwares that have it if not all do.
 2. The operation in `GmpfOp` of `../modules/lumen-gmpf`, and its constant in `OpCodes` of `hidl-gmpf`.
-3. `./gradlew generateHalCodes` writes `HalCodes` and the tables of the other firmwares.
+3. `./gradlew generateHalCodes` writes `HalCodes` with the numbers of the Z9X. The packages of the other models get theirs while they are put together (`gen hal-codes`), by `hal_firmwares` of the model.
 4. A method in `GmpfClient` or `Gmpf2Client`. For a row of the menu: a field of `Snapshot`, its value in `HidlRows.read` and `GmpfRules.state`, the press in `HidlRows.set`, its name in `HidlStock`. What the Z9X HB has too goes into the `Gmpf...Rows`.
-5. A line in `../hal-tables/gmpf-hidl/needs.tsv`: on a firmware without the call the row is off.
-6. `./gradlew :lumen-gmpf:check :hidl-gmpf:check :image-plan:appRules`. The first two compare with recorded sessions and say where the new one is.
+5. `./gradlew :lumen-gmpf:check :hidl-gmpf:check :image-plan:appRules`. The first two compare with recorded sessions and say where the new one is.
 
-**Z9X HB and Play 6.** The same with the table in `devices/g0130/hal` or `devices/g0058/hal`, and `HbCodes` or `Play6Codes`.
+**Z9X HB and Play 6.** The same with `calls.tsv` of their adapter, and `HbCodes` or `Play6Codes`.
+
+**A new firmware.** `kt hal-codes` reads its library and adds a column to `../hal-tables/gmpf-hidl` or `../hal-tables/gmpf-aidl`. It says which calls are new, gone or have other arguments. Then `hal_firmwares` of the model names it, and `appRules` says whether every call of the app is there.
 
 **MT9681.** See [its README](mt9681-aidl/README.md#a-new-call).
 

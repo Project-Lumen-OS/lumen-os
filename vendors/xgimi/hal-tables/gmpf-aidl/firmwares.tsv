@@ -1,0 +1,16 @@
+# The stock firmwares whose vendor service somebody has read. hal_firmwares of a model names those that its projectors can have, the main one first, and an app sends nothing on any other one.
+# interface is the column in codes.tsv, answer what every service gives for getInterfaceHash: XGIMI changes the frozen V1 from firmware to firmware, and the answer with it. read says where the numbers are from.
+firmware	interface	answer	read
+x50-v1.2.54	x50-v1.2.54	ecadd76e79d0cdf0ad9fd7237cba71c772d83729	G0111 and G0100: official package XGIMI_HORSEPOPULAR_XR03E_FULL_V1.2.54.zip (md5 86d25f89), library sha256 13dce888, com.xgimi.middle.jar sha256 90f716fa
+x50-v1.2.64	x50-v1.2.64	715affd032170b4d256c28c9bbc3c6cbaf5de492	G0111: dump of a projector, library sha256 afc5c7fe, com.xgimi.middle.jar sha256 0e860b7a. The TITANs have it on every version that has no line of its own here
+x50-v1.3.38	x50-v1.3.38	dda0c216eced6e8f14cbda50c8d2156a5de168f5	G0111 and G0100: official package XGIMI_HORSEPOPULAR_XR04E_FULL_V1.3.38.zip (md5 9a645472), library sha256 655bf61c, com.xgimi.middle.jar sha256 5b8df976. The TITAN package v1.3.38 has the same two files
+titan-v1.2.99	titan-v1.2.99	ad74d059b11cf5c5816cff11e285f8ec3bdc9270	H0062: official overseas package (md5 67805866), library sha256 d341d6f1, com.xgimi.middle.jar sha256 a05f69fa
+titan-v1.3.44	titan-v1.3.44	5eae3414edfad2e275214353aac2a3de4093d9bd	H0061, H0062 and H0063: official overseas package XGIMI_HORSEPOPULAR_XR03EOS_FULL_V1.3.44.zip (md5 4da4d1f2), library sha256 29044da3, com.xgimi.middle.jar sha256 9d00133c
+rs30-old-v1.1.47	rs30-old-v1.1.47	850a1b32c89dc7a084b5513b54d0883a2d1e7107	G0125, G0124, G0114 and G0115: official package XGIMI_HORSEPOPULAR_XR04C_FULL_V1.1.47.zip (md5 de791ec7)
+rs30-old-v1.2.27	rs30-old-v1.2.27	c7654bc598ee91a1e750fbc0bf84697acb1a3690	G0125, G0124, G0114 and G0115: official package XGIMI_HORSEPOPULAR_XR08C_FULL_V1.2.27.zip (md5 152a5279)
+rs30-highlight-v1.2.5	rs30-highlight-v1.2.5	09e5998d368df12cc6f1662b8a6f3d8a54a5775b	G0170 and G0168: official package XGIMI_HORSEPOPULAR_XR07C_FULL_V1.2.5.zip (md5 0d936512), library sha256 ddb79629, com.xgimi.middle.jar sha256 0fb3411a
+rs30-flagship-v1.1.42	rs30-flagship-v1.1.42	3a8aa5e6c42eb994e5922a154ac5a0bae146628f	G0155: dump of a projector, library sha256 00eb0865, com.xgimi.middle.jar sha256 c489fc27. The same library is in v1.1.66, v1.1.78, v1.2.11 and v1.2.28 of G0155, G0169 and G0171
+mira-v1.3.1	mira-v1.3.1	20a6fcc512dc6f26121c70204d9f90ea90988680	G0109, G0110 and G0104: official package XGIMI_HORSEPOPULAR_XR03G_FULL_V1.3.1.zip (md5 56a863ad). v1.4.3 has the same interface
+hb-v6.16.24	hb-v6.16.24	908de964b7da427ad21df846e629b80ffdc183ab	G0130: stock v6.16.24
+hb-v6.17.12	x50-v1.2.64	715affd032170b4d256c28c9bbc3c6cbaf5de492	G0130 and G0148: stock v6.17.12, whose interface is that of the X50 v1.2.64, call by call
+hb-v6.17.18	x50-v1.2.64	715affd032170b4d256c28c9bbc3c6cbaf5de492	G0148: a projector on v6.17.18 answers with this hash

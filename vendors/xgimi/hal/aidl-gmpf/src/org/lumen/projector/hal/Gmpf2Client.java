@@ -6,7 +6,7 @@ import android.os.RemoteException;
 /**
  * Gmpf2Client of the Z9X HB: the shared IGmpf2 client (Gmpf2Base) over the HB AIDL managers (DisplayManager,
  * GmTvManager, SystemManager, ProjectorFocusManager; one connection state with GmpfClient), with HbCodes and HbRules.
- * setKstPrepare type 0 (manual keystone) stays refused (devices/g0130/research/banned.tsv); type 2 is the zoom session of Gmpf2Base.
+ * setKstPrepare type 0 (manual keystone) stays refused (vendors/xgimi/hal-tables/gmpf-aidl/banned.tsv); type 2 is the zoom session of Gmpf2Base.
  */
 public final class Gmpf2Client extends Gmpf2Base<GmpfCall> {
     /** Z9X public API (the IGmpf2 descriptor); on the HB the Z9X IGmpf2 methods are spread over the managers. */

@@ -11,8 +11,9 @@ import java.util.EnumMap;
 public final class GmpfCodes<K> {
     private final EnumMap<GmpfOp, K> keys = new EnumMap<>(GmpfOp.class);
 
+    /** A null {@code key}: the firmware of this projector does not have the call. */
     public GmpfCodes<K> put(GmpfOp op, K key) {
-        if (key == null || keys.put(op, key) != null) throw new IllegalArgumentException("code row " + op);
+        if (key != null && keys.put(op, key) != null) throw new IllegalArgumentException("code row " + op);
         return this;
     }
 

@@ -19,8 +19,7 @@ slug = 'rs30ultrahighlight'
 [device]
 product = 'Product_athena35ultrahl'
 vendor_firmware = 'v1.2.5'
-hal_codes = 'devices/g0170/research/aidl_codes_v125.tsv'
-gmpf_hash = 'rs30-ultra'
+hal_firmwares = 'rs30-highlight-v1.2.5'
 
 [catalog]
 # the tag of the builds published before the slug became the model name's (2026-12-08): those releases keep it

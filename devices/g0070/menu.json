@@ -1,5 +1,5 @@
 {
-  "include": "vendors/xgimi/hal-tables/gmpf-hidl-352/gmpf-hidl-352.menu.json",
+  "include": "vendors/xgimi/lines/rs20/rs20-dolby.menu.json",
   "note": "T10 (G0070, Product_xwgnjy): the RS 20 profile of the Z9X family with what the T10 stock tree settings_tree_product_xwgnjy has differently (devices/g0070/stock.tsv: newsettings 6.03.05.13 of the official v1.6.3 package, diff rows against settings_tree_product_dapeng of the same APK). Picture modes: no Standard and no Office mode (image_mode_standard and image_mode_office_platform_9270 are not in its image_mode_3_state). Rows off where the T10 tree has no node for them and its feature.xml agrees. Stock rows that Lumen has no row for (lens shift, PJLink, the gyroscope calibration) are gap rows of stock.tsv.",
   "features": {
     "picture.mode": {

@@ -75,7 +75,7 @@ tasks.named<Test>("test") {
 
 // the tables of a made-up unit, and the vendor under the menu as a test plays it
 lumen.file("vendors/xgimi/hal/mt9681-aidl/test/java/org/lumen/projector/parts/irislight/LaserTables.java", "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/LiveMenu.java",
-    "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/Vendor.java", "vendors/xgimi/hal/aidl-gmpf/test/services/org/lumen/projector/FakeServices.java", set = "robolectricTest")
+    "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/Vendor.java", "vendors/xgimi/hal/gmpf/test/vendor/org/lumen/projector/StockCalls.java", "vendors/xgimi/hal/aidl-gmpf/test/services/org/lumen/projector/FakeServices.java", set = "robolectricTest")
 // The optional parts are those of a test (parts/), which takes the ones of its model: they stand in front of those of the app.
 sourceSets["robolectricTest"].java.srcDirs(listOf("parts") + listOf("support", "screen").map { lumen.core("lumen-menu").resolve("test/$it") } + lumen.core("lumen-hdmi").resolve("test/relink") + lumen.core("lumen-system").resolve("test/support"))
 tasks.named<Test>("robolectricTest") {

@@ -12,7 +12,7 @@ import org.lumen.projector.parts.zoom.ZoomGmpf;
  * The vendor's list of stored lens positions, ProjectorFocusManager 107 to 111 and 121, only on a gmpf hash whose firmware has the calls
  * (GmpfFirmware.LENS_MEMORY: the X50, TITAN and RS30 Flagship tables, not the RS30 Ultra v1.2.5, the RS30 old line or the MIRA ones); where the row
  * shows is the menu layer's. 107 to 110 are banned for every other app and allowed here with these arguments
- * (devices/g0111/research/unbanned_lumenprojector.tsv).
+ * (the column ban of vendors/xgimi/hal/mt9681-aidl/calls.tsv).
  */
 public final class LensMemoryGmpf extends ZoomGmpf implements LensMemoryHal {
     private static void lensId(String what, int id) {
