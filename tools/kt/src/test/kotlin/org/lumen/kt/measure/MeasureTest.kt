@@ -44,11 +44,11 @@ class MeasureTest {
         answer("bootstat -p", "Boot events:\n------------\nboot_complete\t24\nabsolute_boot_time\t31\n")
         answer(log, """
             --------- beginning of events
-             1798285000.500  1000   700   700 I boot_progress_pms_ready: 14200
-             1798285003.500  1000   700   700 I boot_progress_ams_ready: 17200
-             1798285006.000  1000   700   760 I boot_progress_enable_screen: 19700
-             1798285009.250  1000   700   760 I wm_activity_launch_time: [0,123,org.lumen.home/.HomeActivity,900]
-             1798285099.250  1000   700   760 I wm_activity_launch_time: [0,123,org.lumen.home/.HomeActivity,90]
+             1798285000.500  700   700 I boot_progress_pms_ready: 14200
+             1798285003.500  700   700 I boot_progress_ams_ready: 17200
+             1798285006.000  700   760 I boot_progress_enable_screen: 19700
+             1798285009.250  700   760 I wm_activity_launch_time: [0,123,org.lumen.home/.HomeActivity,900]
+             1798285099.250  700   760 I wm_activity_launch_time: [0,123,org.lumen.home/.HomeActivity,90]
         """.trimIndent())
         assertThat(run("start")).containsExactly("start.zygote", 11.5, "start.odsign_to_zygote", 2.5, "start.packages", 14.2, "start.system", 17.2, "start.screen", 19.7,
             "start.completed", 24.0, "start.home", 22.95, "start.system_server", 1.0)
@@ -56,7 +56,7 @@ class MeasureTest {
 
     /** An hour later the log begins behind the start. What is still known is told, and what is not is no zero. */
     @Test fun aForgottenStartIsNoFastOne() {
-        answer(log, " 1798289000.500  1000   700   700 I SomeTag: hello\n")
+        answer(log, " 1798289000.500  700   700 I SomeTag: hello\n")
         assertThat(run("start").keys).containsExactly("start.zygote", "start.odsign_to_zygote", "start.system_server")
         assertThat("$told").contains("the log has forgotten the start")
     }
@@ -104,13 +104,13 @@ class MeasureTest {
 
     @Test fun theMenuCountsFromTheKey() {
         answer(log, """
-             1798285000.000  1000   900   900 I LumenKeys: gear SHORT heard 20 ms after the key
-             1798285000.180  1000   900   950 I LumenPanel: drawn 90 ms after it was begun
-             1798285010.000  1000   900   950 I LumenPanel: drawn 70 ms after it was begun
-             1798285020.000  1000   900   900 I LumenKeys: gear SHORT heard 10 ms after the key
-             1798285020.110  1000   900   950 I LumenPanel: drawn 60 ms after it was begun
-             1798285040.000  1000   900   900 I LumenKeys: gear LONG heard 10 ms after the key
-             1798285060.110  1000   900   950 I LumenPanel: drawn 65 ms after it was begun
+             1798285000.000  900   900 I LumenKeys: gear SHORT heard 20 ms after the key
+             1798285000.180  900   950 I LumenPanel: drawn 90 ms after it was begun
+             1798285010.000  900   950 I LumenPanel: drawn 70 ms after it was begun
+             1798285020.000  900   900 I LumenKeys: gear SHORT heard 10 ms after the key
+             1798285020.110  900   950 I LumenPanel: drawn 60 ms after it was begun
+             1798285040.000  900   900 I LumenKeys: gear LONG heard 10 ms after the key
+             1798285060.110  900   950 I LumenPanel: drawn 65 ms after it was begun
         """.trimIndent())
         val seen = run("menu")
         assertThat(seen.keys).containsExactly("menu.opened", "menu.median", "menu.longest")
@@ -169,7 +169,7 @@ class MeasureTest {
     /** A second scenario stays beside the first, and the same one again takes its place. */
     @Test fun aFolderHoldsOneLook() {
         memory()
-        answer(log, " 1798285000.500  1000   700   700 I LumenPanel: drawn 90 ms after it was begun\n")
+        answer(log, " 1798285000.500  700   700 I LumenPanel: drawn 90 ms after it was begun\n")
         run("memory")
         run("menu")
         answer("dumpsys -t 100 meminfo", "Total PSS by process:\n    1,024K: org.lumen.home (pid 910)\n\n")
