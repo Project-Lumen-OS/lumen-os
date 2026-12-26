@@ -58,7 +58,7 @@ public final class ViewerTest {
         static final List<String> calls = new ArrayList<>();
 
         @Implementation protected void tune(String input, Uri channel) { calls.add("tune " + input); }
-        @Implementation protected void reset() { calls.add("reset"); }
+        @Implementation(methodName = "reset") protected void noInput() { calls.add("reset"); }
     }
 
     @Implements(value = CecHelper.class, isInAndroidSdk = false)

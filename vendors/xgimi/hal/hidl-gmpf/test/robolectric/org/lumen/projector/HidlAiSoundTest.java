@@ -12,7 +12,6 @@ import java.time.Duration;
 import java.util.ArrayList;
 import java.util.Collection;
 import java.util.List;
-import java.util.Map;
 import java.util.function.IntConsumer;
 
 import org.junit.Before;
@@ -41,7 +40,6 @@ public final class HidlAiSoundTest extends GmpfSession {
         Object[][] fresh = {{"sInstalled", false}, {"sAiMode", false}, {"sScreenOn", true}, {"sLast", null}, {"sConfirmed", false}, {"sConnects", 0}, {"sFgPkg", null},
                 {"sFgSince", 0L}, {"sLastEventTs", 0L}, {"sLastSendAt", -10_000L}, {"sBlockedUntil", 0L}, {"sInFlight", false}, {"sLoggedPostpone", null}};
         for (Object[] f : fresh) ReflectionHelpers.setStaticField(AiSoundEngine.class, (String) f[0], f[1]);
-        ReflectionHelpers.<Map<?, ?>>getStaticField(AiSoundEngine.class, "sPlayers").clear();
         ReflectionHelpers.<Collection<?>>getStaticField(PathSwitch.class, "CONFIRMED").clear();
         ReflectionHelpers.<Collection<?>>getStaticField(VendorSoundWatch.class, "LISTENERS").clear();
         boot();
