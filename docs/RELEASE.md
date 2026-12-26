@@ -13,7 +13,7 @@ The packages are signed before the image is packed, not behind it: `signOrder` s
 | release | the files, the sums and the notes on GitHub, then the channels by which installed systems hear of them, and for a stable its stable channel | works, below |
 | live-catalogue | Lumen OS Live offers the version for the stocks that it may start | works, `liveCatalogue` below |
 
-There are two doors to the same steps: the tasks below on one computer, and the buttons `image` and `release` on GitHub ([CI.md](CI.md)). The second one is not connected yet.
+The way of a release is the button `release` on GitHub ([CI.md](CI.md#a-release)): it builds, asks for the signatures, publishes behind the approval of the owner and looks at what users get. The tasks below are the same steps on one computer, for whoever has to look into one of them or repairs something.
 
 ## From the signed images to the publication
 
@@ -34,7 +34,7 @@ GH_TOKEN=... ./gradlew liveCatalogue -Pwork=<dir> -Phandover=<dir> -Preally=true
 
 ### What the computer with the keys is asked
 
-It is no part of a build and no runner, and nobody can call it. Whoever needs a signature lays the files into one folder, `-Phandover=<dir>` or `LUMEN_HANDOVER`, and ends. A person starts `signer.jar` on that computer. It opens the connection, shows what is asked, signs it and brings the answers ([tools/sign](../tools/sign/README.md)). The same command as before then goes on, after it has held each signature to the public certificates. There are five questions:
+It is no part of a build and no runner, and nobody can call it. Whoever needs a signature lays the files into one folder, `-Phandover=<dir>` or `LUMEN_HANDOVER`, and ends. For a run of the button that computer finds the question by itself, asks GitHub whether the owner has approved it, and answers ([CI.md](CI.md#signatures)). For everything else a person starts `signer.jar` there. It opens the connection, shows what is asked, signs it and brings the answers ([tools/sign](../tools/sign/README.md)). The same command as before then goes on, after it has held each signature to the public certificates. There are five questions:
 
 | question | who asks | what is signed |
 |---|---|---|
@@ -93,6 +93,20 @@ The steps of a release take the two programs from there, unless the variables `D
 ./gradlew buildBase -Pbase=arm64 -PbaseTargets=delta_generator,ota_extractor -PbaseSources=/big/android -PbaseOut=/big/ota-tools
 ./gradlew otaTools -PbaseOut=/big/ota-tools
 ```
+
+## The next releases
+
+[wave.tsv](../tools/release/wave.tsv) has a row for each model that gets a release: what is out, what comes next, and the word of the decision about it. Nobody types the versions. This moves each row whose version is out on to the version that comes next, by the same rule that a trial has:
+
+```sh
+./gradlew releaseNext                                              # what is out becomes `last`, the next version waits for a decision
+./gradlew releaseNext -Pdecision=owner-20270102 -Pmodels=g0111     # the owner has decided: the row and the file of the model allow this version. Without -Pmodels for all
+./gradlew :image-plan:modelTables -PmodelTablesWrite=true && ./gradlew releaseCheck guardNotes
+```
+
+The change goes to `main` by a pull request, and then the button takes it. As long as a row says `open`, no beta of this model is built. A model gets its first row by hand, because that is a decision of its own.
+
+Behind a wave the run of the button leaves `after-release.patch`. It is what `./gradlew releaseAfter modelsTable` makes: the table moved on, the files of `changes` that everybody was told in `CHANGELOG-next.md`, without their notes, and the tables of the projectors in the READMEs. If only a part of the models is out, what is new for the others stays.
 
 ## Checking build, trial, beta, stable
 

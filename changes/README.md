@@ -10,8 +10,8 @@ Whoever adds a file here adds its note there, or a line in `[left_out]` with the
 ```sh
 ./gradlew guardNotes                    # every file here is a list and has its note, both languages, and the room of the update screen (a part of guards)
 ./gradlew releaseNotes -Pmodel=g0111    # what the next release of a model tells its users
-./gradlew foldChanges                   # after a release: moves all files into CHANGELOG-next.md and deletes them
+./gradlew releaseAfter                  # behind a wave: what everybody was told goes into CHANGELOG-next.md
 ```
 
-Nothing starts `foldChanges` by itself. Somebody does it once the betas of a wave are out, enters them as `last` and `day` in [wave.tsv](../tools/release/wave.tsv),
-and takes the notes of the folded files out of `notes.toml`.
+`releaseAfter` asks GitHub what is out, moves the rows of [wave.tsv](../tools/release/wave.tsv) on, and takes the files and notes away that have nothing new for anybody any more. The run of the button
+`release` leaves the same as a patch ([docs/RELEASE.md](../docs/RELEASE.md#the-next-releases)). `./gradlew foldChanges` moves all files at once, whoever was told.

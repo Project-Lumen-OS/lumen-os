@@ -56,7 +56,7 @@ A beta never writes a stable channel, and nothing here moves the mark Latest.
 
 `next` is the next beta of the same x.y.z, the first beta of a higher one, or the x.y.z itself: a stable with a build of its own. That one goes the way of a beta, so whoever follows the betas gets it first, and the step `stable` at the end makes it the stable.
 
-After the wave its versions become `last`, and what was told goes out of `changes` ([its README](../../changes/README.md)).
+Nobody types the versions: `./gradlew releaseNext` moves the table on, and behind a wave `releaseAfter` does it together with `changes` ([docs/RELEASE.md](../../docs/RELEASE.md#the-next-releases)).
 
 ## A bad beta
 

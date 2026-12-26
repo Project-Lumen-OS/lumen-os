@@ -7,7 +7,7 @@ The Kotlin behind the workflows: the plan of a run, what one job hands to the ne
 | `forms/` | the two forms of a repository with runners, written there by `imageForms` |
 | `step.sh`, `hosted.sh` | one Gradle call of a job, the settings of a fresh runner of GitHub |
 | `bases.sh` | brings the Android bases of some images from the private repository into the store of a runner |
-| `lumen.sh` | starts a form of the private repository, waits and shows its report. The only script that sees a secret |
+| `lumen.sh` | does the steps of an approved job on the computers of the project: starts a form of the private repository, waits, starts again what has failed or has waited for a signature, shows the report. The only script that sees a secret |
 | `known.sh` | which versions of each model are out |
 | `checked.sh` | whether `check` of this commit ended well on `main`, for a beta or a stable |
 | `signed.sh` | the signed files of the images of a beta or a stable, or the questions for them |
