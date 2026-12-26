@@ -25,10 +25,8 @@ fun main(args: Array<String>) {
             "imageNothing+imageCommon" -> called.forEach { job(it, options) }
             // The one step of the project release that a rehearsal does for real. Its answer comes from the neutral signer.
             "release:signedFiles" -> releaseStep("signedFiles", options)
-            // These two ask GitHub or read what no rehearsal has.
-            "release:releaseOffersCheck" -> Files.writeString(Path.of(options.getValue("report")), "* neutral\n")
-            "release:releaseReport" -> Files.writeString(Files.createDirectories(Path.of(options.getValue("to"))).resolve("summary.md"), "neutral report, ${options["ends"]}\n")
-            "release:releaseAfter", "release:modelsTable" -> println("RELEASE $name stands in the build")
+            // It reads the words for users, which this copy of the checkout does not have.
+            "release:releaseReport" -> Files.writeString(Files.createDirectories(Path.of(options.getValue("to"))).resolve("summary.md"), "neutral report of ${options["models"]}, ${options["ends"]}\n")
             "signOrder" -> job("imageStandIn", mapOf("imageModels" to "${options["models"]}", "imageOrder" to "yes"))
             "images+imageResults" -> { apps(module); job("imageStandIn", mapOf("imageModels" to "${options["models"]}")) }
             else -> job(name, options)

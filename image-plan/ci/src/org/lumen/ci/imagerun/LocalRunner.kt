@@ -218,7 +218,7 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                     val uses = step["uses"] as? String
                     when {
                         // These ask git or GitHub, and here is neither.
-                        name in listOf("Only the main form", "Get the history of main", "Only main of the project", "Only main of the project and whole words", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project", "Get the programs of an update package", "Make the change that belongs behind a wave", "Ask GitHub what is out", "Only a commit that main has asked everything") -> Unit
+                        name in listOf("Only the main form", "Get the history of main", "Only main of the project", "Only main of the project and whole words", "Only images of a commit of main", "Ask GitHub which run made the images", "Get the base of the project", "Get the programs of an update package", "Make the change that belongs behind a wave", "Ask as a user does what each model is offered now", "Ask GitHub what is out", "Only a commit that main has asked everything") -> Unit
                         name == "Name the commit" -> steps[step["id"] as String] = mapOf("revision" to revision)
                         name == "Only a commit of main" -> { checkOut(checkout); steps[step["id"] as String] = mapOf("revision" to revision) }
                         name == "Get the sources" -> { need(Expression.fill((step["env"] as Map<*, *>)["REVISION"] as String, seen(true)) == revision, "the sources of something else"); checkOut(checkout) }
@@ -284,7 +284,8 @@ internal class LocalRunner(private val source: Path, private val place: Path, pr
                 }
                 done += step
             }
-            Files.writeString(kept.resolve("made"), "word=$word\nmodels=neutral\n")
+            val models = releases.resolve(word.ifEmpty { "none" }).resolve("models.tsv").let { if (Files.exists(it)) Files.readAllLines(it).joinToString(",") { line -> line.substringBefore('\t') } else "" }
+            Files.writeString(kept.resolve("made"), "word=$word\nmodels=$models\n")
             return emptyMap()
         }
     }

@@ -1137,7 +1137,11 @@ private fun graphRelease() {
         check(log.count { "IMAGE PLAN kind=" in it } == 1) { "the images were made twice" }
     }
     // All of it in one go.
-    host.start(LocalRelease(mapOf("target" to "g0111")), REVISION).run { states(*WAY); said("STAGE live-catalogue done: g0111 1.0.10-beta1") }
+    host.start(LocalRelease(mapOf("target" to "g0111")), REVISION).run {
+        states(*WAY)
+        said("STAGE live-catalogue done: g0111 1.0.10-beta1")
+        same(Files.readString(artifacts.resolve("after-release/summary.md")), "neutral report of g0111, ask=success,build=success,publish=success,offers=success\n")
+    }
     // A trial is signed and goes no further, and nobody is asked about a publication.
     host.start(LocalRelease(mapOf("target" to "g0111", "kind" to "trial")), REVISION).run {
         states("ask" to "success", "build" to "success", "report" to "success")
