@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.x50.eyeguard;
 
+import android.app.DreamManager;
 import android.content.Context;
 import android.content.Intent;
 import android.os.Handler;
@@ -20,6 +21,9 @@ import android.util.Log;
  * system app may start an activity from the background (as NoticeActivity). {@link #blank} and {@link #unblank} wait for the
  * result and run on the HAL thread, never on the main thread; {@link #ensure} puts the window back within
  * {@link #RELAUNCH_MS} when another one (Home, an app) hid it.
+ *
+ * <p>Android keeps a screensaver over every other window. It ends for the blank, which protects somebody. The window for a person only
+ * tells why the picture is gone, so it waits until the screensaver is over: somebody who walks past does not wake the projector.
  */
 final class Cover {
     private static final String TAG = "LumenEye";
@@ -89,10 +93,12 @@ final class Cover {
         main.post(CoverWindow::settle);
     }
 
-    /** The window for a person waits for the screen ({@link #ensure} asks again): switched off, there is no picture to explain. */
+    /** The window for a person waits for a picture that it could explain ({@link #ensure} asks again): switched off, or in a screensaver, there is none. */
     private void start(CoverState w) {
         lastStart = SystemClock.elapsedRealtime();
-        if (w == CoverState.PERSON && !screenOn()) return;
+        boolean screensaver = screensaver();
+        if (w == CoverState.PERSON && (screensaver || !screenOn())) return;
+        if (screensaver) endScreensaver();
         app.startActivity(new Intent(app, w == CoverState.BLANK ? CoverActivity.class : PersonActivity.class)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_REORDER_TO_FRONT
                         | Intent.FLAG_ACTIVITY_NO_ANIMATION));
@@ -101,6 +107,25 @@ final class Cover {
     private boolean screenOn() {
         PowerManager pm = app.getSystemService(PowerManager.class);
         return pm == null || pm.isInteractive();
+    }
+
+    private boolean screensaver() {
+        DreamManager dm = app.getSystemService(DreamManager.class);
+        try {
+            return dm != null && dm.isDreaming();
+        } catch (RuntimeException e) {
+            Log.w(TAG, "screensaver: " + e);
+            return false;
+        }
+    }
+
+    private void endScreensaver() {
+        try {
+            app.getSystemService(DreamManager.class).stopDream();
+            Log.i(TAG, "a screensaver ends: the picture must be covered");
+        } catch (RuntimeException e) {
+            Log.w(TAG, "the screensaver does not end: " + e);
+        }
     }
 
     private boolean waitFor(boolean visible) {

@@ -14,8 +14,9 @@
   can be stale) decides nothing. directBootAware: the handshake starts before unlock,
   as on stock (SystemUI, XRMService). persistent: the process runs from boot on and keeps the watch alive; a
   persistent system app may also start its cover and notice activities from the background. usesNonSdkApi:
-  android.os.SystemProperties and ServiceManager (honoured for system apps only). Permission: RECEIVE_BOOT_COMPLETED
-  (normal) only; this app sends no eye-protection setter.
+  android.os.SystemProperties and ServiceManager (honoured for system apps only). Permissions: RECEIVE_BOOT_COMPLETED, and
+  the two that end a screensaver, which Android keeps over every other window, the cover too. This app sends no
+  eye-protection setter.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="org.lumen.x50.eyeguard"
@@ -28,6 +29,8 @@
     <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
 
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.READ_DREAM_STATE" />
+    <uses-permission android:name="android.permission.WRITE_DREAM_STATE" />
 
     <application
         android:name=".App"

@@ -47,14 +47,15 @@ final class ManifestTest {
         });
     }
 
-    /** The switch and the mode of eye protection belong to the menu alone. */
+    /** The switch and the mode of eye protection belong to the menu alone. Beside its start it may end a screensaver, which lies over any window. */
     @Test
-    void itMayDoNothingButStart() throws Exception {
+    void itMayDoNothingButStartAndEndAScreensaver() throws Exception {
         everyModel(() -> {
             assertThat(all("permission")).isEmpty();
             List<String> asked = new ArrayList<>();
             for (Element p : all("uses-permission")) asked.add(of(p, "name"));
-            assertThat(asked).containsExactly("android.permission.RECEIVE_BOOT_COMPLETED");
+            assertThat(asked).containsExactly("android.permission.RECEIVE_BOOT_COMPLETED", "android.permission.READ_DREAM_STATE",
+                    "android.permission.WRITE_DREAM_STATE");
         });
     }
 
