@@ -52,7 +52,7 @@ ro.product.product.model=@NAME@
 +ro.lumen.ota.gate=1
 +ro.lumen.ota.device=@PREFIX@
 +ro.lumen.ota.manifest_url=https://github.com/Project-Lumen-OS/lumen-os/releases/download/x50/update-@PREFIX@-test.json
-# what every image on the base arm64 says (vendors/xgimi/lines/x50/base-parity.md): a TV, the Bluetooth class, the memory
+# what every image on the base arm64 says: a TV, the Bluetooth class, the memory
 # killer, the dex2oat threads, the limit of the picture size, the edition
 ro.build.characteristics=tv
 bluetooth.device.class_of_device=44,4,60
