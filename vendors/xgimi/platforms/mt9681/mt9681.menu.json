@@ -4,6 +4,7 @@
     "picture.memc": {"options": ["off", "low", "medium", "high", "original"], "ordered": true},
     "hdmi.edid": {"options": ["hdmi_1_4", "hdmi_2_0"], "ordered": true},
     "game.speed": {"options": ["basic", "top_speed"], "ordered": true},
+    "zoom.move": {},
     "keystone.angle_h": {},
     "keystone.angle_v": {},
     "picture.dble_off_3d": {"note": "Lumen option Turn off DBLE in 3D, off = stock (stock 1.3.38 never touches DBLE in 3D): on, DBLE is switched off with the row's own setter while 3D for glasses is on and given back exactly (switch and level) on the key it was taken from when 3D ends; DLP-Link glasses lose their sync light when DBLE dims the lasers (org.lumen.aipq.ThreeDBlack)"},
