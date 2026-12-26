@@ -122,7 +122,7 @@ and the simulations write some GB there. Its whole answer is in
 **A suite sees only the files of its row**: the folder of its script, or the one above its `test` folder, and what the column `reads` names. They are laid down
 in a copy of the tree, where it may write as it likes. So `No such file` in the answer of a new suite means that its row lacks a word. In return a good answer is kept until one of
 these files changes, or a program of the computer, or the plugin that runs the suites. `./gradlew suite-<name> --rerun` asks again. The column `needs` names everything else: a program, a module of Python, the network,
-and with `tool:kt` or `tool:apps` a program that this build makes. An answer about a private file or about Git is never kept.
+and with `tool:kt` a program that this build makes. An answer about a private file or about Git is never kept.
 
 Suites of the kind `hand` are started by somebody who has what they want: an emulator, the files of a projector, a server. They run in the checkout, and exit 77 means that something is missing.
 

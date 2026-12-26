@@ -52,7 +52,7 @@ tasks.register<SuiteRun>("imageRunTest") {
     inputs.files(fileTree(imageCheckout) {
         include(".github/workflows/*.yml", "build-logic/build.gradle.kts", "gradle/**", "image-plan/**")
         // tools/release/signature.py with what it takes of its neighbours and of the models.
-        include("tools/release/*.py", "tools/sign/*.py", "tools/devices/*.py", "tools/lumen/*.py", "release/ota/*.py", "vendors/*/modules/lumen-fwcopy/src/**")
+        include("tools/release/*.py", "tools/release/*.tsv", "tools/sign/*.py", "tools/devices/*.py", "tools/lumen/*.py", "release/ota/*.py", "vendors/*/modules/lumen-fwcopy/src/**")
         include("devices/**/*.toml", "devices/*/certs/**", "vendors/**/*.toml", "keys/public/**")
         exclude("**/build/**", "**/.gradle/**", "**/*.md", "image-plan/src/**", "image-plan/ci/src/**", "image-plan/packaging-tasks/**")
     }, fileTree("src/test/fixtures/registry") { include("**/*.toml", "**/*.tsv") }).withPropertyName("sources").withPathSensitivity(PathSensitivity.RELATIVE)
