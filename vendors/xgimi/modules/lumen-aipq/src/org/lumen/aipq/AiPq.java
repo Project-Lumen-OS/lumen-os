@@ -236,5 +236,8 @@ public final class AiPq {
         lastPlaying = playing;
     }
 
+    /** Nothing is left of the last video type: the next passes of the monitor would write nothing, as before the first one. */
+    boolean atRest() { return !lastPlaying && allowPopUps && !youkuPlaying && !unknownType && empty(aiPkg) && curPic == picDefault; }
+
     private static boolean empty(String s) { return s == null || s.isEmpty(); }
 }

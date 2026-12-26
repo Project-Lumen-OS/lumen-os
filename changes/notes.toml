@@ -95,6 +95,14 @@ ru = "Заставка теперь включается сама, убавля�
 short = ["Screensaver with its own light and a clock.", "Заставка со своей яркостью и часами."]
 
 [[note]]
+id = "background-work"
+day = "2026-12-26"
+for = "all"
+from = "background-work-1226.md"
+en = "The projector does less work in the background, and the system is a little smaller."
+ru = "Проектор делает меньше работы в фоне, а сама система стала немного меньше."
+
+[[note]]
 id = "start-watch"
 day = "2026-12-26"
 for = "mira aura dangbei jmgo"

@@ -1,0 +1,4 @@
+- All models: the log that a problem report needs costs the projector far less work in the background, about 60 short programs a minute instead of 330, and it no longer reads the memory of every app every 15 minutes, which took some seconds and could make a film stutter. Checked by tests, not yet on a projector.
+- Z9X: the second log of each start is gone. It ran beside the common one, looked at the projector every 5 seconds until it was switched off, and took up to 40 MB. The first start of the new version clears them.
+- X50, TITAN, RS30, MIRA, AURA and Dangbei S9 Ultra Max: the picture setting that a source reads about multichannel sound goes back at once when eARC ends, not up to two seconds later.
+- All models: the system is 7 to 12 MB smaller, without programs that only developers of Android use. The one of the RS30 Pro Flagship is about 75 MB smaller, because it is packed more tightly. Not yet tried on a projector.

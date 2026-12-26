@@ -277,6 +277,42 @@ final class AiPqTest {
         p.wrote();
     }
 
+    /** The look at the video asks the vendor every 1.5 s, so it ends when it would write nothing any more. */
+    @Test
+    void theLookEndsWhenNothingIsLeftOfTheVideo() throws Exception {
+        Projector p = inAi();
+        assertWithMessage("AI was only just picked").that(p.ai.atRest()).isFalse();
+        p.look(false);
+        assertThat(p.ai.atRest()).isTrue();
+        p.plays("football", true);
+        assertThat(p.ai.atRest()).isFalse();
+        p.look(true);
+        assertThat(p.ai.atRest()).isFalse();
+        p.look(false);
+        p.wrote(FOOTBALL, FILM);
+        assertThat(p.ai.atRest()).isTrue();
+        p.plays("football", false);
+        assertWithMessage("an app has said what it will play").that(p.ai.atRest()).isFalse();
+        p.look(true);
+        p.look(false);
+        assertThat(p.ai.atRest()).isTrue();
+        p.look(true);
+        assertWithMessage("a video plays").that(p.ai.atRest()).isFalse();
+    }
+
+    /** The same outside of AI, where the words of the apps are only remembered. */
+    @Test
+    void theLookGoesOnWhileAWordIsRemembered() throws Exception {
+        for (String[] words : new String[][] {{"football", "film"}, {"a kind of tomorrow", "anime"}, {AiPq.YOUKU_PLAY, AiPq.YOUKU_STOP}}) {
+            Projector p = new Projector().startsIn(STANDARD);
+            assertThat(p.ai.atRest()).isTrue();
+            p.ai.onVideoType(p, words[0], "", true);
+            assertWithMessage(words[0]).that(p.ai.atRest()).isFalse();
+            p.ai.onVideoType(p, words[1], "", words[1].equals("film"));
+            assertWithMessage(words[1]).that(p.ai.atRest()).isTrue();
+        }
+    }
+
     /** 3D, IMAX, Dolby Vision, HDR Vivid and two windows are no place for a scene. */
     @Test
     void aSceneIsNotForEveryPicture() throws Exception {
