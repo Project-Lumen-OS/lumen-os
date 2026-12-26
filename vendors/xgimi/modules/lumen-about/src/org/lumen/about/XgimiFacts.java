@@ -20,8 +20,8 @@ public final class XgimiFacts {
     public static final String FIRMWARE_PROP = "ro.vendor.build.version.incremental";
     /** the same version as the system names it: XGIMI's own only while the XGIMI system runs */
     static final String SYSTEM_FIRMWARE_PROP = "ro.build.version.incremental";
-    /** set by Lumen OS (and by its older builds), and while a trial runs: the system is not XGIMI's then */
-    static final String[] LUMEN_PROPS = {"ro.lumen.version", "ro.lumen.version"};
+    /** set by Lumen OS: the system is not XGIMI's then, and neither is it while a trial runs */
+    static final String LUMEN_PROP = "ro.lumen.version";
     static final String TRIAL_PROP = "ro.gsid.image_running";
     /** the MediaTek platform release of the XGIMI vendor, a world readable file */
     public static final String PLATFORM_FILE = "/vendor/etc/version.txt";
@@ -97,7 +97,7 @@ public final class XgimiFacts {
 
     /** the XGIMI system itself runs: no Lumen OS, no trial */
     static boolean xgimiSystem(Function<String, String> props) {
-        for (String p : LUMEN_PROPS) if (!trim(props.apply(p)).isEmpty()) return false;
+        if (!trim(props.apply(LUMEN_PROP)).isEmpty()) return false;
         return !"1".equals(trim(props.apply(TRIAL_PROP)));
     }
 
