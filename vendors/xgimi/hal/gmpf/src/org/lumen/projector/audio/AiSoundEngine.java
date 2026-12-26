@@ -5,14 +5,8 @@ import android.app.usage.UsageEvents;
 import android.app.usage.UsageStatsManager;
 import android.content.Context;
 import android.content.SharedPreferences;
-import android.content.pm.ApplicationInfo;
-import android.content.pm.PackageManager;
-import android.media.AudioAttributes;
 import android.media.AudioManager;
 import android.media.AudioPlaybackConfiguration;
-import android.media.session.MediaController;
-import android.media.session.MediaSessionManager;
-import android.media.session.PlaybackState;
 import android.os.Handler;
 import android.os.HandlerThread;
 import android.os.PowerManager;
@@ -27,10 +21,7 @@ import org.lumen.projector.hal.AudioPath;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
 
-import java.util.HashSet;
 import java.util.List;
-import java.util.Map;
-import java.util.Set;
 
 /**
  * v6.4 "AI sound", as stock: sound mode 3 (AUTO) + a per-app sub-mode, i.e. switching between the 4
@@ -48,6 +39,8 @@ import java.util.Set;
  *    speaker (SetOutputType), when the gaming sound mode ends, and after Resume (MUSIC/MOVIE).
  *  - stock XRMService did this on every top-app change from /system/media/auto_effect_pkg.json
  *    (Chinese apps only): property always, 63 only when 62 == 3, unmatched apps = no call.
+ *
+ * What an app wants to sound like is {@link AppSound}, who plays meanwhile {@link PlayingApps}; when it is asked for is decided here.
  *
  * Ours (org.lumen.projector persistent process, thread "lumen-aisound"; HAL calls on "lumen-hal"):
  *  - active only while 62 == 3 (cached from our reads / writes) and the screen is on;
@@ -114,43 +107,10 @@ public final class AiSoundEngine {
     private static final long PROP_FALLBACK_63_MS = 300;
     private static final long FIRST_LOOKBACK_MS = 6 * 3600_000L;
 
-    private static final String PKG_AIRPLAY = "org.lumen.airplay";
-    private static final String PKG_MEDIASHELL = "com.google.android.apps.mediashell";
-
-    /** Curated lists (category_map.json; stock auto_effect_pkg.json apps included). */
-    private static final Set<String> MUSIC = set(
-            "com.spotify.tv.android", "ru.yandex.music", "com.yandex.tv.music", "com.google.android.youtube.tvmusic",
-            "deezer.android.tv", "com.zvooq.openplay", "com.vkontakte.android", "com.apple.android.music",
-            "com.aspiro.tidal", "tunein.player", "com.hifimusic.xgimi", "com.kanjian.radio.tv", "fm.wawa.tv",
-            "com.iptv.lxyy", "com.rainbowex", "cn.kuwo.music.tv", "com.kugou.android.tv", "tv.icntv.migu",
-            "hk.reco.qqmusic", "com.tencent.qqmusictv", "com.xgimi.doubanfm");
-    private static final Set<String> VIDEO = set(
-            "ru.kinopoisk.tv", "com.google.android.youtube.tv", "com.teamsmart.videomanager.tv",
-            "com.liskovsoft.smarttubetv.beta", "com.liskovsoft.smarttubetv", "top.rootu.lampa", "org.videolan.vlc",
-            "org.xbmc.kodi", "com.mxtech.videoplayer.ad", "is.xyz.mpv", "tv.twitch.android.app", "ru.ivi.client",
-            "ru.okko.tv", "ru.more.play", "ru.rt.video.app.tv", "ru.mts.mtstv", "ru.start.androidmobile",
-            "com.netflix.ninja", "com.amazon.amazonvideo.livingroom", "com.disney.disneyplus", "com.plexapp.android",
-            "org.jellyfin.androidtv", "com.xgimi.xhplayer", "com.gitvjimi.video", "com.xiaodianshi.tv.yst",
-            "com.ktcp.tvvideo", "com.vcinema.client.tv", "cn.cibntv.ott_4k", "net.cibntv.ott.sk",
-            "com.xgimi.gimiplayer", "net.myvst.v2", "com.hunantv.license", "com.cibn.tv",
-            "com.bestv.ott.baseservices", "com.newtv.cboxtv", "com.huanxi.tv", "tv.fun.orange",
-            "com.sohuott.tv.vod", "com.utv.android", "com.baofeng.tv", "com.moretv.android",
-            "com.pptv.androidxl", "com.iptv.liyuanhang_ott", "tv.fun.foods", "cn.beevideo");
-    private static final Set<String> KTV = set(
-            "com.changba.sd", "com.tencent.karaoketv", "com.iflytek.aichang.tv", "cn.kuwo.sing.tv", "com.baosheng.ktv");
-    private static final Set<String> SPORTS = set("com.pptv.tvsports", "com.dazn", "ru.matchtv.android");
-    /** Foreground = KEEP (no request): launcher, settings, HDMI input, our apps. */
-    private static final Set<String> KEEP = set(
-            "com.google.android.tvlauncher", "com.google.android.apps.tv.launcherx", "com.android.tv.settings",
-            "com.google.android.tungsten.setupwraith", "org.lumen.tvinput", "org.lumen.btpair", "com.android.vending");
-    /** Not a foreground change at all (overlays / dialogs over the app the user watches). */
-    private static final Set<String> TRANSIENT = set(
-            "com.android.systemui", "org.lumen.projector", "com.google.android.katniss",
-            "com.android.inputmethod.leanback", "com.google.android.inputmethod.latin", "android",
-            "com.android.permissioncontroller", "com.google.android.permissioncontroller");
-
     private static Context sApp;
     private static Handler sH;
+    private static PlayingApps sPlayers;
+    private static AppSound sSounds;
     private static boolean sInstalled;
 
     /** 62 == 3 as last seen (our reads and writes). */
@@ -173,9 +133,6 @@ public final class AiSoundEngine {
     private static long sBlockedUntil;
     private static boolean sInFlight;
     private static String sLoggedPostpone;
-    /** STARTED media players: player id -> {uid, wall start time, content type}. */
-    private static final Map<Integer, long[]> sPlayers = new java.util.concurrent.ConcurrentHashMap<>();
-
     private static final Runnable POLL = AiSoundEngine::poll;
 
     private AiSoundEngine() {}
@@ -189,6 +146,8 @@ public final class AiSoundEngine {
             sApp = ctx.getApplicationContext();
             HandlerThread t = new HandlerThread("lumen-aisound");
             t.start();
+            sPlayers = new PlayingApps(sApp);
+            sSounds = new AppSound(sApp, sPlayers);
             sH = new Handler(t.getLooper());
             sLast = persisted(sApp);
             sConfirmed = false;                                 // vendor boot restore ignores our property
@@ -201,11 +160,11 @@ public final class AiSoundEngine {
             AudioManager am = sApp.getSystemService(AudioManager.class);
             if (am != null) {
                 sH.post(() -> {
-                    try { updatePlayers(am.getActivePlaybackConfigurations(), true); } catch (Throwable e) { Log.w(TAG, "players: " + e); }
+                    try { sPlayers.update(am.getActivePlaybackConfigurations(), true); } catch (Throwable e) { Log.w(TAG, "players: " + e); }
                 });
                 am.registerAudioPlaybackCallback(new AudioManager.AudioPlaybackCallback() {
                     @Override public void onPlaybackConfigChanged(List<AudioPlaybackConfiguration> configs) {
-                        updatePlayers(configs, false);
+                        sPlayers.update(configs, false);
                         if (sAiMode && sScreenOn) evaluate();           // a guard may have cleared
                     }
                 }, sH);
@@ -346,7 +305,7 @@ public final class AiSoundEngine {
             if (t > sLastEventTs) sLastEventTs = t;
             if (e.getEventType() != UsageEvents.Event.ACTIVITY_RESUMED) continue;
             String p = e.getPackageName();
-            if (p == null || TRANSIENT.contains(p)) continue;
+            if (p == null || AppSound.TRANSIENT.contains(p)) continue;
             if (t >= ts) { ts = t; pkg = p; }
         }
         if (pkg != null && !pkg.equals(sFgPkg)) {
@@ -364,11 +323,11 @@ public final class AiSoundEngine {
         if (pkg == null) return;
         long wall = System.currentTimeMillis();
         if (wall - sFgSince < STABLE_MS) return;
-        SoundEffect cat = categoryOf(pkg);
+        SoundEffect cat = sSounds.of(pkg);
         String guardPkg = pkg;
         if (cat == null) {                                  // launcher / unknown: AirPlay audio in the background?
-            cat = airplayPlayingCategory();
-            if (cat != null) guardPkg = PKG_AIRPLAY;        // its own player is the one playing
+            cat = sSounds.airplayPlaying();
+            if (cat != null) guardPkg = AppSound.PKG_AIRPLAY;        // its own player is the one playing
         }
         if (cat == null) return;
         final boolean same = cat == sLast;
@@ -377,7 +336,7 @@ public final class AiSoundEngine {
         long now = SystemClock.elapsedRealtime();
         if (now < sBlockedUntil || now - sLastSendAt < MIN_GAP_MS) return;   // the next poll looks again
         // re-confirming the sub-mode the label shows is not a category change: no playback guard
-        if (!same && postpone(guardPkg)) {
+        if (!same && sPlayers.holdsBack(guardPkg, sFgSince)) {
             if (!pkg.equals(sLoggedPostpone)) {
                 Log.i(TAG, pkg + " -> " + cat + " postponed: an earlier media player is still playing");
                 sLoggedPostpone = pkg;
@@ -443,13 +402,13 @@ public final class AiSoundEngine {
         String pkg = sFgPkg;
         try {
             if (pkg != null && System.currentTimeMillis() - sFgSince >= STABLE_MS) {
-                SoundEffect fg = categoryOf(pkg);
+                SoundEffect fg = sSounds.of(pkg);
                 String guardPkg = pkg;
                 if (fg == null) {
-                    fg = airplayPlayingCategory();
-                    guardPkg = PKG_AIRPLAY;
+                    fg = sSounds.airplayPlaying();
+                    guardPkg = AppSound.PKG_AIRPLAY;
                 }
-                if (fg != null && fg != cat && !postpone(guardPkg)) cat = fg;
+                if (fg != null && fg != cat && !sPlayers.holdsBack(guardPkg, sFgSince)) cat = fg;
             }
         } catch (Throwable t) {
             Log.d(TAG, "re-send category: " + t);
@@ -510,7 +469,6 @@ public final class AiSoundEngine {
         }
     }
 
-    // ------------------------------------------------------------------ categories
     /** Any worker thread: category of the current foreground app right now (fresh UsageStats read). */
     private static SoundEffect categoryNow() {
         UsageStatsManager usm = sApp.getSystemService(UsageStatsManager.class);
@@ -523,150 +481,13 @@ public final class AiSoundEngine {
         while (ev.hasNextEvent()) {
             ev.getNextEvent(e);
             if (e.getEventType() == UsageEvents.Event.ACTIVITY_RESUMED && e.getPackageName() != null
-                    && !TRANSIENT.contains(e.getPackageName())) pkg = e.getPackageName();
+                    && !AppSound.TRANSIENT.contains(e.getPackageName())) pkg = e.getPackageName();
         }
-        SoundEffect cat = pkg == null ? null : categoryOf(pkg);
-        return cat != null ? cat : airplayPlayingCategory();             // AirPlay audio behind the launcher
-    }
-
-    /** MOVIE / MUSIC / SPORTS / KARAOKE, or null = keep the current sub-mode. */
-    static SoundEffect categoryOf(String pkg) {
-        if (pkg == null || KEEP.contains(pkg)) return null;
-        if (PKG_AIRPLAY.equals(pkg)) return airplayCategory();
-        if (PKG_MEDIASHELL.equals(pkg)) return playerCategory(pkg);
-        if (SPORTS.contains(pkg)) return SoundEffect.SPORTS;
-        if (VIDEO.contains(pkg)) return SoundEffect.MOVIE;
-        if (MUSIC.contains(pkg)) return SoundEffect.MUSIC;
-        if (KTV.contains(pkg)) return SoundEffect.KARAOKE;
-        try {
-            ApplicationInfo ai = sApp.getPackageManager().getApplicationInfo(pkg, 0);
-            if (ai.category == ApplicationInfo.CATEGORY_AUDIO) return SoundEffect.MUSIC;
-            if (ai.category == ApplicationInfo.CATEGORY_VIDEO) return SoundEffect.MOVIE;
-        } catch (Throwable t) {
-            Log.d(TAG, "category of " + pkg + ": " + t);
-        }
-        return null;                                                          // games, tools, unknown: keep
-    }
-
-    /**
-     * org.lumen.airplay: its MediaSession is active with skip actions for AirPlay audio (music,
-     * podcasts) and with fast-forward / rewind for AirPlay video; mirroring has no active session.
-     * Its players always say CONTENT_TYPE_MOVIE, so they cannot tell music apart.
-     */
-    private static SoundEffect airplayCategory() {
-        try {
-            MediaSessionManager msm = sApp.getSystemService(MediaSessionManager.class);
-            if (msm != null) {
-                for (MediaController mc : msm.getActiveSessions(null)) {
-                    if (!PKG_AIRPLAY.equals(mc.getPackageName())) continue;
-                    PlaybackState st = mc.getPlaybackState();
-                    long a = st == null ? 0 : st.getActions();
-                    if ((a & PlaybackState.ACTION_SKIP_TO_NEXT) != 0 && (a & PlaybackState.ACTION_FAST_FORWARD) == 0) {
-                        return SoundEffect.MUSIC;
-                    }
-                    return SoundEffect.MOVIE;
-                }
-            }
-        } catch (Throwable t) {
-            Log.d(TAG, "airplay session: " + t);
-        }
-        return SoundEffect.MOVIE;                                  // mirroring / unknown
-    }
-
-    /**
-     * Category of a PLAYING (or buffering) org.lumen.airplay media session, else null. Used when the
-     * foreground app is KEEP / unknown: with MUSIC_SCREEN off LumenAirPlay plays audio without bringing
-     * its screen to the front.
-     */
-    private static SoundEffect airplayPlayingCategory() {
-        try {
-            MediaSessionManager msm = sApp.getSystemService(MediaSessionManager.class);
-            if (msm == null) return null;
-            for (MediaController mc : msm.getActiveSessions(null)) {
-                if (!PKG_AIRPLAY.equals(mc.getPackageName())) continue;
-                PlaybackState st = mc.getPlaybackState();
-                if (st == null) continue;
-                int s = st.getState();
-                if (s != PlaybackState.STATE_PLAYING && s != PlaybackState.STATE_BUFFERING) continue;
-                long a = st.getActions();
-                return (a & PlaybackState.ACTION_SKIP_TO_NEXT) != 0 && (a & PlaybackState.ACTION_FAST_FORWARD) == 0
-                        ? SoundEffect.MUSIC : SoundEffect.MOVIE;
-            }
-        } catch (Throwable t) {
-            Log.d(TAG, "airplay session (background): " + t);
-        }
-        return null;
-    }
-
-    /** Content type of the playing media players of {@code pkg}'s uid: MUSIC / MOVIE, else keep. */
-    private static SoundEffect playerCategory(String pkg) {
-        int uid = uidOf(pkg);
-        if (uid < 0) return null;
-        boolean music = false, movie = false;
-        for (long[] p : sPlayers.values()) {
-            if (p[0] != uid) continue;
-            if (p[2] == AudioAttributes.CONTENT_TYPE_MUSIC) music = true;
-            if (p[2] == AudioAttributes.CONTENT_TYPE_MOVIE) movie = true;
-        }
-        return movie ? SoundEffect.MOVIE : music ? SoundEffect.MUSIC : null;
-    }
-
-    // ------------------------------------------------------------------ playback guard
-    /** Engine thread: tracks the STARTED media players with their start time. */
-    private static void updatePlayers(List<AudioPlaybackConfiguration> configs, boolean initial) {
-        Set<Integer> seen = new HashSet<>();
-        long now = System.currentTimeMillis();
-        if (configs != null) {
-            for (AudioPlaybackConfiguration c : configs) {
-                try {
-                    if (c.getPlayerState() != AudioPlaybackConfiguration.PLAYER_STATE_STARTED) continue;
-                    AudioAttributes aa = c.getAudioAttributes();
-                    if (aa == null || aa.getUsage() != AudioAttributes.USAGE_MEDIA) continue;
-                    int id = c.getPlayerInterfaceId();
-                    seen.add(id);
-                    long[] p = sPlayers.get(id);
-                    if (p == null) sPlayers.put(id, new long[]{c.getClientUid(), initial ? 0 : now, aa.getContentType()});
-                    else p[2] = aa.getContentType();
-                } catch (Throwable t) {
-                    Log.d(TAG, "player: " + t);
-                }
-            }
-        }
-        sPlayers.keySet().retainAll(seen);
-    }
-
-    /**
-     * True when a media player that started before the foreground change is still playing and no
-     * player of the foreground app (or, with an unknown uid, none newer than the change) plays.
-     */
-    private static boolean postpone(String fgPkg) {
-        int fgUid = uidOf(fgPkg);
-        boolean old = false, fresh = false;
-        for (long[] p : sPlayers.values()) {
-            long uid = p[0];
-            if (uid >= 0 && fgUid >= 0) {
-                if (uid == fgUid) fresh = true;
-                else if (p[1] < sFgSince) old = true;
-            } else if (p[1] < sFgSince) {
-                old = true;
-            } else {
-                fresh = true;
-            }
-        }
-        return old && !fresh;
+        SoundEffect cat = pkg == null ? null : sSounds.of(pkg);
+        return cat != null ? cat : sSounds.airplayPlaying();             // AirPlay audio behind the launcher
     }
 
     // ------------------------------------------------------------------ helpers
-    private static int uidOf(String pkg) {
-        try {
-            return sApp.getPackageManager().getPackageUid(pkg, 0);
-        } catch (PackageManager.NameNotFoundException e) {
-            return -1;
-        } catch (Throwable t) {
-            return -1;
-        }
-    }
-
     /** Best effort (default_prop; works on this permissive build only). Read back. */
     private static boolean setProp(SoundEffect cat) {
         String v = Integer.toString(cat.wire);
@@ -699,11 +520,5 @@ public final class AiSoundEngine {
         } catch (Throwable t) {
             return app.getSharedPreferences(PREFS, Context.MODE_PRIVATE);
         }
-    }
-
-    private static Set<String> set(String... s) {
-        Set<String> out = new HashSet<>();
-        java.util.Collections.addAll(out, s);
-        return out;
     }
 }
