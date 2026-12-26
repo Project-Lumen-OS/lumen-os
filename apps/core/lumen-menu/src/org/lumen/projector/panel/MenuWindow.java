@@ -384,9 +384,12 @@ final class MenuWindow {
         put(v);
     }
 
-    /** Remote brightness: the slider alone in a slim bar, closing a moment after the last key. */
+    /**
+     * Remote brightness: the slider alone in a slim bar, closing a moment after the last key. A model without a light level has the brightness
+     * of its picture on the picture page ("brightness", said to the voice assistant).
+     */
     private void showBar() {
-        if (quick.lamp() == null) { show(null, null); return; }
+        if (quick.lamp() == null) { show(menu.profile.items(FeatureId.PICTURE_PQ).contains("brightness") ? MenuSpec.PICTURE : null, null); return; }
         if (ours() && panel.isBar()) panel.resetAutoHide();
         else put(window(true));
     }

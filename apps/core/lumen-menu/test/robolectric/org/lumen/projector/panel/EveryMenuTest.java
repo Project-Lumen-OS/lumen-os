@@ -34,6 +34,7 @@ import org.lumen.projector.ui.Row;
 import org.lumen.projector.ui.TextRow;
 import org.lumen.testkit.NamedResources;
 import org.lumen.testkit.NoVirtualDevices;
+import org.lumen.voice.Commands;
 import org.robolectric.ParameterizedRobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
@@ -125,6 +126,19 @@ public final class EveryMenuTest {
             if (screen.menu.isShowing() && screen.panel().depth() > 1) assertWithMessage(key + ": its popup").that(screen.panel().currentPage().rows()).isNotEmpty();
             screen.show(null);
         }
+    }
+
+    /** A word to the voice assistant opens its page, and the two that start a motor have one. */
+    @Test
+    public void everyPlaceThatTheVoiceNamesIsThere() {
+        assumeTrue(model.menu.has(FeatureId.VOICE_KEY));
+        for (String place : new String[] {Commands.SEC_SOUND, Commands.SEC_PICTURE, Commands.SEC_LAMP}) {
+            screen.menu.dismiss();
+            MenuOnScreen.idle(2_000);
+            screen.show(place);
+            assertWithMessage(place).that(screen.panel().isBar() || screen.panel().depth() > 1).isTrue();
+        }
+        assertThat(model.menu.features()).containsAtLeast(FeatureId.of(Commands.SEC_INPUT), FeatureId.FOCUS_AF_NOW, FeatureId.KEYSTONE_AK_NOW);
     }
 
     /** The gear at the top of the card leads to all settings, which begin with General. */

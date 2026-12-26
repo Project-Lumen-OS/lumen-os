@@ -245,7 +245,8 @@ public final class MenuRemote implements Projector {
 
     @Override public Outcome standby() { return panel("lamp_standby"); }
 
-    @Override public Outcome autofocus() { return panel("autofocus"); }
+    /** Without the row there is no focus motor behind it: said, not sent to nobody. */
+    @Override public Outcome autofocus() { return has(FeatureId.FOCUS_AF_NOW) ? panel("autofocus") : Outcome.FAILED; }
 
     /** Lumen Home's tile request (SHOW_PANEL action): the family's own receiver runs it as the tile does. */
     private Outcome panel(String action) {

@@ -310,8 +310,8 @@ final class KeysTest {
         ok("one HDMI input: no HDMI 2", ids(KeyActions.available(c)).equals(Arrays.asList(
                 "do:source", "do:hdmi_1", "do:keystone", "do:focus", "do:quick")));
         c.tv.inputs.clear();
-        ok("no TV input list: no HDMI action", ids(KeyActions.available(c)).equals(Arrays.asList(
-                "do:source", "do:keystone", "do:focus", "do:quick")));
+        ok("no HDMI input: no HDMI action, and no source to choose", ids(KeyActions.available(c)).equals(Arrays.asList(
+                "do:keystone", "do:focus", "do:quick")));
         FakeContext three = apps(ctx("ru"));
         three.tv.inputs.add(new android.media.tv.TvInputInfo(android.media.tv.TvInputInfo.TYPE_HDMI, null));
         ok("three HDMI ports (X50 family): HDMI 3 offered right after HDMI 2", KeyActions.hdmiInputs(three) == 3
@@ -473,6 +473,7 @@ final class KeysTest {
         ok("the 3D action sends the intent of the projector app, no key", intent.equals(KeyTable.ACTION_INTENT[i])
                 && KeyTable.ACTION_CODES[i] == 0 && "picture.3d".equals(KeyTable.ACTION_FEATURE[i]));
         FakeContext none = apps(ctx(""));
+        none.assets.files.clear();
         ok("no device profile (an app without the menu): no 3D", !ids(KeyActions.available(none)).contains("do:3d"));
         for (File menu : new File(System.getProperty("lumen.models")).listFiles(File::isDirectory)) {
             File json = new File(menu, "menu.json");
@@ -489,6 +490,10 @@ final class KeysTest {
                     && ids(KeyActions.available(c)).contains("do:sensors") == f.contains("sensors.panel"));
             ok(menu.getName() + ": the iris setting (stock 1009) offered exactly when its profile has picture.iris",
                     ids(KeyActions.available(c)).contains("do:iris") == f.contains("picture.iris"));
+            ok(menu.getName() + ": the autofocus offered exactly when its profile has it",
+                    ids(KeyActions.available(c)).contains("do:focus") == f.contains("focus.af_now"));
+            ok(menu.getName() + ": the game menu offered exactly when its profile has one",
+                    ids(KeyActions.available(c)).contains("do:game_menu") == text.replaceAll("\\s", "").contains("\"gear_long\":\"game_menu\""));
         }
         int iris = KeyActions.index("do:iris");
         ok("the iris action: the projector app's iris request, its own text and icon", iris >= 0
@@ -498,16 +503,16 @@ final class KeysTest {
         ok("the Professional settings action stays the projector app's own request",
                 "org.lumen.projector.action.PICTURE_PRO".equals(KeyTable.ACTION_INTENT[KeyActions.index("do:picture_pro")]));
         FakeContext no3d = apps(ctx("ru"));
-        no3d.assets.files.put(KeyFeatures.PROFILE, "{\"schema\": 3, \"features\": {\"eye\": {\"options\": [\"off\", \"on\"]}, "
+        no3d.assets.files.put(KeyFeatures.PROFILE, "{\"schema\": 3, \"features\": {\"focus.af_now\": {}, \"eye\": {\"options\": [\"off\", \"on\"]}, "
                 + "\"picture.mode\": {}}, \"hints\": {\"picture.3d\": \"x\"}, \"keys\": {\"gear_short\": \"quick_menu\"}}");
         ok("a model whose stock has no 3D: the action is hidden (picture.3d only as a hint key)", !ids(KeyActions.available(no3d)).contains("do:3d"));
         Env plain = new Env(no3d);
         KeyScreen s = new KeyScreen(plain, TV_SATELLITE_CS);
         ok("the choice of a model without 3D lists no 3D", !labels(s).contains("3D"));
         FakeContext has = apps(ctx("ru"));
-        has.assets.files.put(KeyFeatures.PROFILE, "{\"features\": {\"eye\": {}, \"picture.3d\": {\"note\": \"a } and \\\" in text\"}, \"zoom\": {}}}");
+        has.assets.files.put(KeyFeatures.PROFILE, "{\"features\": {\"focus.af_now\": {}, \"eye\": {}, \"picture.3d\": {\"note\": \"a } and \\\" in text\"}, \"zoom\": {}}}");
         ok("the profile features of a text with braces and quotes in strings", KeyFeatures.of(has).equals(
-                new java.util.HashSet<>(Arrays.asList("eye", "picture.3d", "zoom"))));
+                new java.util.HashSet<>(Arrays.asList("focus.af_now", "eye", "picture.3d", "zoom"))));
         List<KeyApp> av = KeyActions.available(has);
         ok("a model whose stock has 3D: the action is offered, last, as 3D", ids(av).get(av.size() - 1).equals("do:3d")
                 && av.get(av.size() - 1).label.equals("3D"));
@@ -720,7 +725,7 @@ final class KeysTest {
         for (String loc : new String[] {"ru", "en"}) {
             String l = loc.equals("en") ? "" : loc;
             Env e = new Env(apps(ctx(l)));
-            e.c.assets.files.put(KeyFeatures.PROFILE, "{\"features\": {\"picture.3d\": {}}}");   // a model whose stock has 3D
+            e.c.assets.files.put(KeyFeatures.PROFILE, "{\"features\": {\"focus.af_now\": {}, \"picture.3d\": {}}}");   // a model whose stock has 3D
             KeyScreen s = new KeyScreen(e, -1);
             BufferedImage empty = shot(dir, loc + "_1_list_empty", e, s);
             ok(loc + ": Assign a button draws the add icon", e.c.drawn.contains("lumen_ic_add.xml"));
@@ -811,7 +816,7 @@ final class KeysTest {
         }
         // a right to left language: the page mirrors (tiles and names at the right, the radio at the left end)
         Env ea = new Env(apps(ctx("ar")));
-        ea.c.assets.files.put(KeyFeatures.PROFILE, "{\"features\": {\"picture.3d\": {}}}");
+        ea.c.assets.files.put(KeyFeatures.PROFILE, "{\"features\": {\"focus.af_now\": {}, \"picture.3d\": {}}}");
         KeyScreen sa = new KeyScreen(ea, -1);
         sa.onKey(KeyEvent.KEYCODE_DPAD_CENTER);
         sa.onCaptured(TV_SATELLITE_CS);
@@ -828,7 +833,7 @@ final class KeysTest {
         ok("ar: the page title at the right", count(ar, KeyBindView.TITLE, 1920 - 160 - 400, 100, 1920 - 160, 160) > 200
                 && count(ar, KeyBindView.TITLE, 160, 100, 560, 160) == 0);
         Env ee = new Env(apps(ctx("")));
-        ee.c.assets.files.put(KeyFeatures.PROFILE, "{\"features\": {\"picture.3d\": {}}}");
+        ee.c.assets.files.put(KeyFeatures.PROFILE, "{\"features\": {\"focus.af_now\": {}, \"picture.3d\": {}}}");
         KeyScreen se = new KeyScreen(ee, -1);
         se.onKey(KeyEvent.KEYCODE_DPAD_CENTER);
         se.onCaptured(TV_SATELLITE_CS);
@@ -893,6 +898,7 @@ final class KeysTest {
         c.pm.add(PLAY, "Lumen Play", true, false, 0xFF3B78E7);
         c.pm.add("org.lumen.projector", "Projector", true, true, 0xFF555555);
         c.pm.add("org.lumen.service", "Service", false, false, 0xFF777777);
+        c.assets.files.put(KeyFeatures.PROFILE, "{\"features\": {\"focus.af_now\": {}}}");
         return c;
     }
 }

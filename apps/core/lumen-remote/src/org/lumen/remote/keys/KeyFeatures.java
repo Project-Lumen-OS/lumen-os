@@ -8,14 +8,17 @@ import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
 import java.util.HashSet;
 import java.util.Set;
+import java.util.regex.Pattern;
 
 /**
  * The features of this projector from its device profile (devices/&lt;c&gt;/menu.json, in the app as
  * assets/lumen_menu/menu.json, the same file the shared menu reads): an action of a function not every stock has
  * (KeyTable ACTION_FEATURE, the 3D window) is offered only where the profile names that feature. No profile = none.
+ * {@link #GAME_MENU} is no feature of the profile but there where its game menu is on.
  */
 final class KeyFeatures {
-    static final String PROFILE = "lumen_menu/menu.json";
+    static final String PROFILE = "lumen_menu/menu.json", GAME_MENU = "game_menu";
+    private static final Pattern GAME_MENU_ON = Pattern.compile("\"game_menu\"\\s*:\\s*\\{[^{}]*\"enabled\"\\s*:\\s*true");
 
     private KeyFeatures() {}
 
@@ -24,7 +27,10 @@ final class KeyFeatures {
             ByteArrayOutputStream out = new ByteArrayOutputStream();
             byte[] buf = new byte[8192];
             for (int n; (n = in.read(buf)) > 0; ) out.write(buf, 0, n);
-            return keys(out.toString("UTF-8"), "features");
+            String json = out.toString("UTF-8");
+            Set<String> has = keys(json, "features");
+            if (GAME_MENU_ON.matcher(json).find()) has.add(GAME_MENU);
+            return has;
         } catch (Throwable t) {
             Log.i(KeyBinds.TAG, "no device profile: " + t);
             return new HashSet<>();

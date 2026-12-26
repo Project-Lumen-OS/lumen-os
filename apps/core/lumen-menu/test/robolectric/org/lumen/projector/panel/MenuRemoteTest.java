@@ -20,6 +20,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureStore;
+import org.lumen.menu.MenuRequest;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.netapi.Projector;
@@ -269,5 +270,16 @@ public final class MenuRemoteTest {
         MenuRemote r = new MenuRemote(app, AppStore.of(app, paged, new OneThread()), pages::add);
         assertThat(call(() -> r.open("sound.eq")).kind).isEqualTo(Outcome.Kind.DONE);
         assertThat(pages).containsExactly(FeatureId.SOUND_EQ);
+    }
+
+    /** A module that asks for a focus on a projector without one hears so. */
+    @Test
+    public void withoutAFocusMotorNoAutofocusIsPromised() throws Exception {
+        assertThat(call(remote::autofocus)).isEqualTo(Outcome.FAILED);
+        assertThat(shadowOf(app).getBroadcastIntents().stream().filter(i -> MenuRequest.SHOW_PANEL.equals(i.getAction())).count()).isEqualTo(0);
+        TestProjector focus = new TestProjector(FeatureId.FOCUS_AF_NOW);
+        TestProjector.profile(app, "\"focus.af_now\": {}");
+        assertThat(call(new MenuRemote(app, AppStore.of(app, focus, new OneThread()), pages::add)::autofocus)).isEqualTo(Outcome.DONE);
+        assertThat(shadowOf(app).getBroadcastIntents().stream().filter(i -> "autofocus".equals(i.getStringExtra("action"))).count()).isEqualTo(1);
     }
 }

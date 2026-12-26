@@ -28,8 +28,8 @@ public final class Commands {
     }
 
     /** The places of the menu that the commands open (lumen-menu MenuSpec, "input": the Source key). */
-    public static final String SEC_SOUND = "sound", SEC_PICTURE = "picture", SEC_LAMP = "lamp", SEC_FOCUS = "focus",
-            SEC_KEYSTONE = "keystone", SEC_INPUT = "input";
+    public static final String SEC_SOUND = "sound", SEC_PICTURE = "picture", SEC_LAMP = "lamp",
+            SEC_INPUT = "input";
 
     /**
      * Cyrillic counts as letters for \\b and \\w: on Android (ICU) that is the default and the flag is refused

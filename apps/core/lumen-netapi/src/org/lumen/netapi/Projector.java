@@ -125,7 +125,7 @@ public interface Projector {
 
     Outcome input(String input);
 
-    /** Autofocus the way the remote's focus key starts it; false where the unit has none. */
+    /** Autofocus the way the remote's focus key starts it; {@link Outcome#FAILED} where the unit has none. */
     Outcome autofocus();
 
     /** Shows a short notice on the projector: {@link #NOTICE_PAIR_CODE} or {@link #NOTICE_PAIRED} with its text. */

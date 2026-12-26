@@ -33,7 +33,8 @@ val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("
 lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/panel/MenuController.java",
     "org/lumen/projector/panel/AppStore.java", "org/lumen/projector/panel/KeyPlaces.java", "org/lumen/projector/panel/MenuRemote.java",
     "org/lumen/projector/panel/PowerMenu.java", "org/lumen/projector/panel/SleepTimerNotice.java", "org/lumen/projector/ui/ToolWindow.java",
-    "org/lumen/projector/ui/ToolActivity.java", "org/lumen/projector/ui/PanelActivity.java", "org/lumen/projector/panel/ShiftRangeView.java")
+    "org/lumen/projector/ui/ToolActivity.java", "org/lumen/projector/ui/PanelActivity.java", "org/lumen/projector/panel/ShiftRangeView.java",
+    "org/lumen/voice/Commands.java")
 lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")

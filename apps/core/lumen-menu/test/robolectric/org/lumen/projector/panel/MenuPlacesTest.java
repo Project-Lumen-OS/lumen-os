@@ -161,6 +161,17 @@ public final class MenuPlacesTest {
         assertThat(opens(MenuRequest.BRIGHTNESS, null)).isEqualTo("card");
     }
 
+    /** "Brightness", said to a projector without a light level: that of its picture. */
+    @Test
+    public void withoutALightLevelTheBrightnessIsOnThePicturePage() throws Exception {
+        String picture = home("picture");
+        assertThat(picture).isNotEqualTo("card");
+        TestProjector.profile(app, "\"picture.mode\": {\"options\": [\"standard\", \"movie\"]}, \"picture.pq\": {\"items\": [\"brightness\"], \"min\": 0, \"max\": 50}");
+        menu.dispose();
+        menu = new MenuController(app, AppStore.of(app, new Device(), new OneThread()), null, OverlayPanelHost.get(app));
+        assertThat(home(MenuSpec.LAMP)).isEqualTo(picture);
+    }
+
     @Test
     public void theKeysOfTheRemoteOpenTheirPageAndOneBackClosesIt() {
         assertThat(opens(MenuRequest.PICTURE_PRO, null)).isNotEqualTo("card");

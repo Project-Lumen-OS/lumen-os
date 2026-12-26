@@ -31,12 +31,12 @@ final class KeyTable {
     /** The intent action sent to the projector app itself (a shared screen answers it), null = a key press. */
     static final String[] ACTION_INTENT = {null, null, null, null, null, null, null, "org.lumen.projector.action.QUICK_3D", "org.lumen.projector.action.SIGNAL_PANEL", "org.lumen.projector.action.SENSORS_PANEL", "org.lumen.projector.action.PICTURE_PRO", "org.lumen.projector.action.BRIGHTNESS", "org.lumen.projector.action.IRIS", "org.lumen.projector.action.GAME_MODE", "org.lumen.projector.action.GAME_MENU"};
     /** Shown only where the device profile (assets/lumen_menu/menu.json) has this feature, null = always. */
-    static final String[] ACTION_FEATURE = {null, null, null, null, null, null, null, "picture.3d", "signal.panel", "sensors.panel", "picture.pq", "lamp", "picture.iris", "game.mode", "game.mode"};
+    static final String[] ACTION_FEATURE = {null, null, null, null, null, "focus.af_now", null, "picture.3d", "signal.panel", "sensors.panel", "picture.pq", "lamp", "picture.iris", "game.mode", "game_menu"};
     /** Text: string lumen_remote_keys_do_<NAME> with NUMBER as its argument (0 = none). */
     static final String[] ACTION_NAME = {"source", "hdmi", "hdmi", "hdmi", "keystone", "focus", "quick", "3d", "signal", "sensors", "picture_pro", "brightness", "iris", "game_mode", "game_menu"};
     static final int[] ACTION_NUMBER = {0, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     /** Shown only with at least this many HDMI inputs, 0 = always. */
-    static final int[] ACTION_HDMI = {0, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
+    static final int[] ACTION_HDMI = {1, 1, 2, 3, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0};
     /** Icon on the screen: res/drawable/lumen_ic_<ICON> (KeyIcons). */
     static final String[] ACTION_ICON = {"input", "hdmi", "hdmi", "hdmi", "keystone", "focus", "settings", "3d", "info", "sensors", "picture_mode", "brightness", "contrast", "gamepad", "tiles"};
 }

@@ -12,6 +12,7 @@
 #           answers, else a broadcast), exactly one of keycode and intent
 #  feature  shown only on a model whose device profile (devices/<c>/menu.json "features", in the app as
 #           assets/lumen_menu/menu.json) has this feature: the per-model data of a function not every stock has
+#           (game_menu: the profile has a game menu)
 #  name     the text: lumen_remote_keys_do_<name>, <name>_<N> = with N as its argument
 #  hdmi     shown only when the projector has at least this many HDMI inputs (TvInputManager), 0 = always
 #  icon     its Lumen icon on the screen: res/drawable/lumen_ic_<icon> of apps/core/lumen-icons (Material Symbols,
@@ -19,12 +20,12 @@
 #  stock    stock function codes it stands for (_i.json functionCode: title)
 #  note     why
 id	keycode	intent	feature	name	hdmi	icon	stock	note
-source	TV_INPUT	-	-	source	0	input	-	the input chooser (the stock Source key 2115)
+source	TV_INPUT	-	-	source	1	input	-	the input chooser (the stock Source key 2115): nothing to choose without an HDMI input
 hdmi_1	TV_INPUT_HDMI_1	-	-	hdmi_1	1	hdmi	1001: HDMI 1	switches to HDMI 1 (org.lumen.tvinput)
 hdmi_2	TV_INPUT_HDMI_2	-	-	hdmi_2	2	hdmi	1002: HDMI 2	switches to HDMI 2 (org.lumen.tvinput)
 hdmi_3	TV_INPUT_HDMI_3	-	-	hdmi_3	3	hdmi	1003: HDMI 3	switches to HDMI 3: only where the TV input list has a third port (X50, Max, RS30, Titan)
 keystone	TV_NETWORK	-	-	keystone	0	keystone	1004: Auto Keystone Correction, 1005: Manual Keystone Correction, 1006: Optical Zoom & Lens Shift, 1015: Lens Memory	the keystone key of the projector panel (each model's keystone and lens page)
-focus	FOCUS	-	-	focus	0	focus	-	the focus key (autofocus)
+focus	FOCUS	-	focus.af_now	focus	0	focus	-	the focus key (autofocus)
 quick	SETTINGS	-	-	quick	0	settings	-	the gear: quick settings with brightness and picture
 3d	-	org.lumen.projector.action.QUICK_3D	picture.3d	3d	0	3d	1011: 3D Settings (three_d_settings)	the small 3D mode window (Off, Side by side, Top and bottom, 3D to 2D): branch quick-3d registers the intent and gives picture.3d to the models whose stock has 3D
 signal	-	org.lumen.projector.action.SIGNAL_PANEL	signal.panel	signal	0	info	-	the signal panel of apps/core/lumen-signal (the stock Titan has a signal panel too): card, full panel, hidden, the user can give it any remote key in Remote buttons (the Shortcut key keeps its stock app list default)
@@ -33,4 +34,4 @@ picture_pro	-	org.lumen.projector.action.PICTURE_PRO	picture.pq	picture_pro	0	pi
 brightness	-	org.lumen.projector.action.BRIGHTNESS	lamp	brightness	0	brightness	1008: Brightness Adjustment	the light level bar (stock Settings brightness/brightness_bottom)
 iris	-	org.lumen.projector.action.IRIS	picture.iris	iris	0	contrast	1009: Aperture Adjustment (aperture)	the iris row of the picture menu, focused (stock Settings picture/iris_ring_adjustment): only on the models whose stock has an iris
 game_mode	-	org.lumen.projector.action.GAME_MODE	game.mode	game_mode	0	gamepad	1012: Game Enhanced Mode	the game section of the menu: game mode, speed, ALLM (stock Settings signalSource/game)
-game_menu	-	org.lumen.projector.action.GAME_MENU	game.mode	game_menu	0	tiles	1013: Game Menu	the game menu while game mode runs on HDMI, else the stock note: turn game mode on, or connect a source
+game_menu	-	org.lumen.projector.action.GAME_MENU	game_menu	game_menu	0	tiles	1013: Game Menu	the game menu while game mode runs on HDMI, else the stock note: turn game mode on, or connect a source
