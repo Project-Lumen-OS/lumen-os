@@ -137,7 +137,7 @@ Two more tables in `image-plan` are about what went out:
 A build for one of our own projectors takes no number of a beta. Its name is that of the version that comes next with `-trial1` behind it, then `-trial2` and so on up to 99. No step of a release knows such a name, and `candidates` can have none. Its image is signed like that of a beta and is asked the same, but for the review: it says in what it is different.
 
 ```sh
-./gradlew signOrder -Pmodel=g0082 -PimageVersion=1.1.0-beta21-trial1                         # then signedFiles and image, as for a beta. Or the button image with the kind trial
+./gradlew signOrder -Pmodel=g0082 -PimageVersion=1.1.0-beta21-trial1                         # then signedFiles and image, as for a beta. Or the button release with the kind trial, up to the image
 ./gradlew trialUpdate -Pmodel=g0082 -Pimage=image-plan/build/images/g0082/system.img -Pwork=<new dir> -Phandover=<dir>
 ./gradlew wayBack -Pmodel=g0082 -PimageVersion=1.1.0-beta21-trial1 -Pwork=<another new dir> -Phandover=<dir>
 ./gradlew trialLive -Pmodel=g0171 -Pimage=image-plan/build/images/g0171/system.img -Pwork=<new dir>       # beside the stock, with Lumen OS Live
