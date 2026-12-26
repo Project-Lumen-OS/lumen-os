@@ -1048,6 +1048,14 @@ en = "Short notices, the update screen and the installer are in the same font as
 ru = "Короткие сообщения, экран обновления и установщик теперь набраны тем же шрифтом, что и меню."
 
 [[note]]
+id = "jmgo-menu"
+day = "2026-12-26"
+for = "jmgo"
+from = "jmgo-menu-1226.md"
+en = "The Lumen menu is here: light level, projection from the ceiling or from behind, power menu with sleep timer, remote buttons, screensaver, parental controls. The light can only be lowered from the level that you set in the JMGO system. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Появилось меню Lumen: яркость, проекция с потолка и на просвет, меню питания с таймером сна, кнопки пульта, заставка, родительский контроль. Яркость можно только уменьшить от той, что выбрана в системе JMGO. На проекторе меню ещё никто не пробовал, поэтому напишите, как всё прошло."
+
+[[note]]
 id = "jmgo-tiles"
 day = "2026-12-26"
 for = "jmgo"
