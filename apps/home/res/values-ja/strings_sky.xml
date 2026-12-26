@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Japanese translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">毎日変わる</string>
     <string name="sky_scene_mountains">山の湖</string>
     <string name="sky_scene_sea">海</string>
     <string name="sky_scene_hills">丘</string>

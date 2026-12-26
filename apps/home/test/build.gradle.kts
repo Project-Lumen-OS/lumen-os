@@ -24,7 +24,7 @@ lumen.classes("main", listOf(src, download.resolve("src")) + listOf("lumen-ui", 
     *home("watch", "WatchApps", "WatchPick", "Showcase", "Region"),
     *home("weather", "CitySearch", "WeatherDue"),
     *home("search", "Relevance"),
-    *home("sky", "SkyLook"),
+    *home("sky", "SkyLook", "SkyMotion"),
     *home("img", "ArtDownload"),
     "org/lumen/ui/FocusRing.java", "org/lumen/privacy/LumenServers.java", "org/lumen/ui/theme/Theme*.java")
 

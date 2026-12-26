@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Kazakh translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">Күн сайын жаңа</string>
     <string name="sky_scene_mountains">Тау көлі</string>
     <string name="sky_scene_sea">Теңіз</string>
     <string name="sky_scene_hills">Төбелер</string>

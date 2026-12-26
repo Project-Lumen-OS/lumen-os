@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Arabic translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">جديد كل يوم</string>
     <string name="sky_scene_mountains">بحيرة جبلية</string>
     <string name="sky_scene_sea">البحر</string>
     <string name="sky_scene_hills">التلال</string>

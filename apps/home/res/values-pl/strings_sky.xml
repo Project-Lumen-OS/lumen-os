@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Polish translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">Codziennie inny</string>
     <string name="sky_scene_mountains">Górskie jezioro</string>
     <string name="sky_scene_sea">Morze</string>
     <string name="sky_scene_hills">Wzgórza</string>

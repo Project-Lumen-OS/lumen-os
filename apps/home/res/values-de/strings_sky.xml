@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- German translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">Jeden Tag neu</string>
     <string name="sky_scene_mountains">Bergsee</string>
     <string name="sky_scene_sea">Meer</string>
     <string name="sky_scene_hills">Hügel</string>

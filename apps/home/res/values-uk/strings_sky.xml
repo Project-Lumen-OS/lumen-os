@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ukrainian translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">Щодня новий</string>
     <string name="sky_scene_mountains">Гірське озеро</string>
     <string name="sky_scene_sea">Море</string>
     <string name="sky_scene_hills">Пагорби</string>

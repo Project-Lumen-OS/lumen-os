@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Turkish translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">Her gün yeni</string>
     <string name="sky_scene_mountains">Dağ gölü</string>
     <string name="sky_scene_sea">Deniz</string>
     <string name="sky_scene_hills">Tepeler</string>

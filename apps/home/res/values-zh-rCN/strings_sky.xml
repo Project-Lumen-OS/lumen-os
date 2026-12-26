@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Simplified Chinese translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">每天一换</string>
     <string name="sky_scene_mountains">山间湖泊</string>
     <string name="sky_scene_sea">大海</string>
     <string name="sky_scene_hills">丘陵</string>

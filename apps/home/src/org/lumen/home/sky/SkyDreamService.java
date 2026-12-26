@@ -12,6 +12,7 @@ import android.view.ViewGroup;
 import android.widget.FrameLayout;
 import android.widget.TextView;
 
+import org.lumen.home.R;
 import org.lumen.home.weather.Weather;
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.Theme;
@@ -20,7 +21,7 @@ import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Space;
 
 /**
- * Lumen screensaver (prototype D_Saver): the live sky full screen with the scene of the wallpaper, a big
+ * Lumen screensaver (prototype D_Saver): the living sky ({@link SkyView}) full screen, a big
  * clock (Prata) and the date with the temperature bottom-left ({@link DreamClock}, shared with the Photos
  * screensaver), the scene name bottom-right. Place and weather come from what Home already has ({@link SkyEnv},
  * no network). After 5 minutes everything dims to 55 %. Not interactive: any key wakes the projector (DreamService
@@ -32,6 +33,10 @@ public class SkyDreamService extends DreamService {
     private static final long DIM_AFTER_MS = 5 * 60_000L, DIM_MS = 4000;
     private static final float DIM_ALPHA = Alpha.DIM_SKY;
     private static final int WRAP = ViewGroup.LayoutParams.WRAP_CONTENT, MATCH = ViewGroup.LayoutParams.MATCH_PARENT;
+
+    /** The names of the scenes, in the order of {@link SkyLook#IDS}. */
+    private static final int[] SCENES = {R.string.sky_scene_mountains, R.string.sky_scene_sea, R.string.sky_scene_hills, R.string.sky_scene_city,
+            R.string.sky_scene_dunes, R.string.sky_scene_forest};
 
     private final Handler mH = new Handler(Looper.getMainLooper());
     private final double[] mLoc = new double[2];
@@ -54,7 +59,7 @@ public class SkyDreamService extends DreamService {
         FrameLayout root = new FrameLayout(this);
         root.setBackgroundColor(BG);
         mSky = new SkyView(this);
-        mSky.setScrim(0f, DreamClock.SCRIM); // D_Saver: 0.7 at the bottom
+        mSky.setScrim(DreamClock.SCRIM); // D_Saver: 0.7 at the bottom
         mSky.setScene(SkySettings.scene(this));
         env(reading()); // before the first render, so it is already the right place and weather
         root.addView(mSky, new FrameLayout.LayoutParams(MATCH, MATCH));
@@ -134,6 +139,6 @@ public class SkyDreamService extends DreamService {
         Weather.Now n = reading();
         env(n);
         mClock.update(n);
-        mCaption.setText(SkyView.sceneTitle(this, mSky.sceneNow()));
+        mCaption.setText(SCENES[mSky.sceneNow()]);
     }
 }

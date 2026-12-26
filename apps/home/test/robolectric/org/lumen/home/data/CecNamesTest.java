@@ -6,7 +6,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import org.junit.Test;
 
 /**
- * The friendly names and marks of CEC devices on the Inputs cards (CecNames, switch cec_names): placeholders
+ * The friendly names and marks of CEC devices on the Inputs cards (CecNames): placeholders
  * never shown, known devices by name or by an unambiguous vendor id, their own model names kept, the
  * console accents readable on the card.
  */

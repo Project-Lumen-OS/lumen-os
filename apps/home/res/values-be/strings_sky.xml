@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Belarusian translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">Кожны дзень новы</string>
     <string name="sky_scene_mountains">Горнае возера</string>
     <string name="sky_scene_sea">Мора</string>
     <string name="sky_scene_hills">Пагоркі</string>

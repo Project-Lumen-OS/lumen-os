@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Korean translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">매일 새롭게</string>
     <string name="sky_scene_mountains">산속 호수</string>
     <string name="sky_scene_sea">바다</string>
     <string name="sky_scene_hills">언덕</string>

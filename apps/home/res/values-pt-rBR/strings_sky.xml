@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Portuguese (Brazil) translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">Uma nova a cada dia</string>
     <string name="sky_scene_mountains">Lago na montanha</string>
     <string name="sky_scene_sea">Mar</string>
     <string name="sky_scene_hills">Colinas</string>

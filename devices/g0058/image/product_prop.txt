@@ -33,24 +33,6 @@ dalvik.vm.background-dex2oat-cpu-set=3
 # vendors/xgimi/image/vendor_log_prop.txt, appended after this file by props.tsv. MCU_BUS, IOT_CTRL and FACTORY_ENV
 # stay at their default: they are the only vendor traces of the power state that test B19 needs.
 
-# ---- Lumen Home on the Play 6 GPU (Mali-G52, one core at 504 MHz; every frame is also composed by the GPU).
-# Read by Lumen Home (Props.java)
-# from the t14 build on; an older Home ignores the new ones. The Z9X sets none of them, so Home draws there
-# exactly as 1.0.2. Test other values on a test build with: adb shell setprop debug.lumen.home.sky_fps N
-# (or .sky_scale, .sky_yield, .lite, .cec_names), then adb shell am force-stop org.lumen.home (debug.* wins over ro.*, gone
-# after a reboot).
-# the living sky at most 12 frames/s, its particles on a run clock (no jumps; t13's still sky 0 looked dead)
-ro.lumen.home.sky_fps=12
-# the sky in parts: static parts in one cached layer, clouds and fog at half resolution drawn enlarged, the
-# small particles crisp (about 11 ms of GPU per sky frame with clouds instead of about 25 ms)
-ro.lumen.home.sky_scale=0.5
-# the sky stops during keys, transitions and while the quick panel has the focus; back 1.5 s later, eased in
-ro.lumen.home.sky_yield=1
-# no starting-window background under the sky, GPU layers for the hero stage, layers for fades
-ro.lumen.home.lite=1
-# Inputs cards: a friendly name and mark for HDMI-CEC devices instead of the raw "Playback_1" (t15)
-ro.lumen.home.cec_names=1
-
 # Lumen OS 1.0.6: this base carries lineage/patches/input (PhoneWindowManager hands the volume keys to the
 # focused window while sys.lumen.volkeys_until is in the future). The zoom and shift screen then uses stock's keys
 # (arrows move, VOLUME UP / DOWN size); without this mark it has the two pages of the other projectors.

@@ -2,7 +2,6 @@
 <!-- Live sky and screensaver (org.lumen.home.sky). -->
 <resources>
     <string name="sky_dream_label">@string/lumen_live_landscape</string>
-    <string name="sky_scene_auto">New every day</string>
     <string name="sky_scene_mountains">Mountain lake</string>
     <string name="sky_scene_sea">Sea</string>
     <string name="sky_scene_hills">Hills</string>

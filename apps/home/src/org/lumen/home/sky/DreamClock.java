@@ -93,10 +93,10 @@ public final class DreamClock {
 
             @Override
             protected void onSizeChanged(int w, int h, int ow, int oh) {
-                top = h - SkyView.SCRIM_H * SCRIM * scale;
+                top = h - SkyPainter.SCRIM_H * SCRIM * scale;
                 p.setShader(new LinearGradient(0, h, 0, top,
                         new int[] {Palette.alpha(bg, SCRIM), Palette.alpha(bg, SCRIM), Palette.alpha(bg, 0f)},
-                        new float[] {0, SkyView.SCRIM_SOLID, 1}, Shader.TileMode.CLAMP));
+                        new float[] {0, SkyPainter.SCRIM_SOLID, 1}, Shader.TileMode.CLAMP));
             }
 
             @Override

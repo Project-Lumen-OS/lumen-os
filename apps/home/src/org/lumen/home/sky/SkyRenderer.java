@@ -36,7 +36,6 @@ final class SkyRenderer {
     static final float CLOUD_W = 820, CLOUD_H = 320, CLOUD_BASE = 215;
     static final float FOG_W = 2500, FOG_H = 320, FOG_PAD = 90; // theme: sky art
     static final float MOON_R = 34, MOON_BOX = 80; // theme: sky art
-    static final int MAX_CLOUDS = 5;
 
     /** What to render (built on the UI thread). */
     static final class Params {
@@ -50,7 +49,7 @@ final class SkyRenderer {
     static final class Frame {
         final SkyLook look = new SkyLook();
         Bitmap sky, land, moon, fog;
-        final Bitmap[] clouds = new Bitmap[MAX_CLOUDS];
+        final Bitmap[] clouds = new Bitmap[SkyMotion.CLOUDS];
         float scale;
         /** Top of the land layer (design px): {@link Scenes#LAND_TOP} moved up onto a whole real pixel. */
         float landTop = Scenes.LAND_TOP;
@@ -275,7 +274,7 @@ final class SkyRenderer {
     /** Bytes of the largest frame (all clouds, the moon and fog) at a view scale: the memory estimate. */
     static long frameBytes(float scale) {
         int[] z = sizes(scale);
-        long px = (long) z[SKY_W] * z[SKY_H] + (long) z[LAND_W] * z[LAND_H] + (long) MAX_CLOUDS * z[CLOUD_PX_W] * z[CLOUD_PX_H]
+        long px = (long) z[SKY_W] * z[SKY_H] + (long) z[LAND_W] * z[LAND_H] + (long) SkyMotion.CLOUDS * z[CLOUD_PX_W] * z[CLOUD_PX_H]
                 + (long) z[MOON] * z[MOON] + (long) z[FOG_PX_W] * z[FOG_PX_H];
         return px * 4;
     }

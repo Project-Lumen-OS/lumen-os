@@ -42,29 +42,20 @@ public final class SkyEnv {
         return false;
     }
 
-    /** SkyView.WEATHER_* of the reading Home shows, WEATHER_CLEAR without one. */
-    public static int weather(Context c) {
-        try {
-            return weather(Weather.current(c));
-        } catch (Throwable t) {
-            return SkyView.WEATHER_CLEAR;
-        }
-    }
-
-    /** SkyView.WEATHER_* of a reading from {@link Weather#current}; WEATHER_CLEAR for null. */
+    /** The weather of {@link SkyLook} for a reading from {@link Weather#current}, clear for none. */
     public static int weather(Weather.Now n) {
-        return n == null ? SkyView.WEATHER_CLEAR : weatherFromWmo(n.code);
+        return n == null ? SkyLook.CLEAR : weatherFromWmo(n.code);
     }
 
-    /** WMO weather code (Open-Meteo) to SkyView.WEATHER_*. */
+    /** WMO weather code (Open-Meteo) to the weather of {@link SkyLook}. */
     public static int weatherFromWmo(int code) {
-        if (code <= 1) return SkyView.WEATHER_CLEAR;
-        if (code == 2) return SkyView.WEATHER_CLOUDS;      // partly cloudy: the sun between the clouds
-        if (code == 3) return SkyView.WEATHER_OVERCAST;    // overcast: a closed grey deck, no sun disc or moon
-        if (code == 45 || code == 48) return SkyView.WEATHER_FOG;
-        if ((code >= 71 && code <= 77) || code == 85 || code == 86) return SkyView.WEATHER_SNOW;
-        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return SkyView.WEATHER_RAIN;
-        return SkyView.WEATHER_CLOUDS;
+        if (code <= 1) return SkyLook.CLEAR;
+        if (code == 2) return SkyLook.CLOUDS;      // partly cloudy: the sun between the clouds
+        if (code == 3) return SkyLook.OVERCAST;    // overcast: a closed grey deck, no sun disc or moon
+        if (code == 45 || code == 48) return SkyLook.FOG;
+        if ((code >= 71 && code <= 77) || code == 85 || code == 86) return SkyLook.SNOW;
+        if ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95) return SkyLook.RAIN;
+        return SkyLook.CLOUDS;
     }
 
     private static SharedPreferences prefs(Context c) {

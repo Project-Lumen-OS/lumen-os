@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Russian translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">Новый каждый день</string>
     <string name="sky_scene_mountains">Горное озеро</string>
     <string name="sky_scene_sea">Море</string>
     <string name="sky_scene_hills">Холмы</string>

@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Italian translation of res/values/strings_sky.xml. -->
 <resources>
-    <string name="sky_scene_auto">Nuovo ogni giorno</string>
     <string name="sky_scene_mountains">Lago di montagna</string>
     <string name="sky_scene_sea">Mare</string>
     <string name="sky_scene_hills">Colline</string>
