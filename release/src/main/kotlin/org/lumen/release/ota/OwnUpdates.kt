@@ -20,7 +20,7 @@ import org.lumen.release.need
 import org.lumen.release.sha256
 
 /**
- * An update for one of our own projectors, as the folder `lumen-os` of a USB stick: "Install from a USB drive" on the update screen takes it. Nothing of it goes out, and no step of a release takes it.
+ * An update for one of our own projectors, as the folder `lumen-os` of a USB stick: "Install from a USB stick" on the update screen takes it. Nothing of it goes out, and no step of a release takes it.
  *
  *  - [trial] is the way there, out of the image of a trial such as 1.1.0-beta21-trial1.
  *  - [back] is the way back from it to the release before, 1.1.0-beta20, out of the image that everybody has. No byte of that one is another, so the projector goes on like every other one.

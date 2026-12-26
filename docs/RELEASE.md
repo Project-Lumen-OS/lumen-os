@@ -38,8 +38,8 @@ It is no part of a build and no runner, and nobody can call it. Whoever needs a 
 | question | who asks | what is signed |
 |---|---|---|
 | files | the image of a beta or a stable, before it is packed | packages and modules, and Lumen Home gets the key of the film database |
-| digests | `releaseRun` | the update package |
-| sums | `releaseRun` | `SHA256SUMS` and the channel files |
+| digests | `releaseRun`, `trialUpdate`, `wayBack` | the update package |
+| sums | `releaseRun`, `trialUpdate`, `wayBack` | `SHA256SUMS` and the channel files, for a stick its one file |
 | stable | `releaseStable` | the file of a stable channel |
 | catalogue | `liveCatalogue` | the three lists |
 
@@ -52,7 +52,7 @@ Moving a build from beta to stable is a decision about this model and this build
 GH_TOKEN=... ./gradlew releaseStable -Pmodel=g0111 -PimageVersion=1.0.12-beta3 -Pwork=<dir> -Phandover=<dir> -Preally=<tag>
 ```
 
-The first stable of a model with a table `[ota]` needs one more thing: `devices/<model>/install/OTA_RESULTS.tsv` with a row that somebody took a real update over the air on this projector, test `T7`. A row has five cells with a tab between them: the test, `pass` or `fail`, the day as `2026-11-03`, the build and a note. Without it the stable channel is closed.
+The stable channel of a model with a table `[ota]` opens only after a real update over the air on this projector. Nobody has to write one down: `releaseStable` asks the public numbers of the statistics server, where a projector counts that has come from one version to the next this way, and says what it has found. Who has watched an update himself can add a row to `devices/<model>/install/OTA_RESULTS.tsv`, test `T7`. It has five cells with a tab between them: the test, `pass` or `fail`, the day as `2026-11-03`, the build and a note. The last row comes before the numbers, so a `fail` closes the channel until somebody has seen a good update.
 
 It takes only what the beta channel of the model offers now, and nothing below the stable that is out. The release becomes a normal one, the stable channel gets the file of the beta channel with another word in `channel`, and `liveCatalogue` follows. A version without a mark, `1.0.12`, goes out through `releaseRun` like a beta, and `releasePublish` makes it the stable at the end.
 
@@ -71,11 +71,12 @@ The steps of a release take the two programs from there, unless the variables `D
 ./gradlew otaTools -PbaseOut=/big/ota-tools
 ```
 
-## Checking build, beta, stable
+## Checking build, trial, beta, stable
 
 | | version | who gets it |
 |---|---|---|
 | checking build | 0.0.0 | whoever has built it. It can differ from the reviewed state, and the build says in what |
+| trial | `1.0.12-beta3-trial1` | our own projectors, from a USB stick or with Lumen OS Live, before that beta goes out. Nobody has to decide about it, and it never goes out |
 | beta | `1.0.12-beta3` | people who have chosen Beta |
 | stable | `1.0.12` | everybody. It follows a beta of the same model that was used on projectors |
 
@@ -94,13 +95,29 @@ Two more tables in `image-plan` are about what went out:
 | `ci/stable-admitted.tsv` | the models that may become stable |
 | `published/codes.tsv` | the version code that each package went out with. A lower one is refused, because Android takes none. After Lumen Store has delivered a package an equal one is refused too, see [below](#another-version-of-an-app) |
 
+### A trial
+
+A build for one of our own projectors takes no number of a beta. Its name is that of the version that comes next with `-trial1` behind it, then `-trial2` and so on up to 99. No step of a release knows such a name, and `candidates` can have none. Its image is signed like that of a beta and is asked the same, but for the review: it says in what it is different.
+
+```sh
+./gradlew signOrder -Pmodel=g0082 -PimageVersion=1.1.0-beta21-trial1                         # then signedFiles and image, as for a beta. Or the button image with the kind trial
+./gradlew trialUpdate -Pmodel=g0082 -Pimage=image-plan/build/images/g0082/system.img -Pwork=<new dir> -Phandover=<dir>
+./gradlew wayBack -Pmodel=g0082 -PimageVersion=1.1.0-beta21-trial1 -Pwork=<another new dir> -Phandover=<dir>
+```
+
+Both of the last two leave the folder `lumen-os` in their work folder. It goes onto a USB stick as it is, and the update screen has "Install from a USB stick". Each waits twice for the computer with the keys, and the same command goes on. A model without updates over the air has no such stick, Lumen OS Live starts its trial.
+
+`wayBack` is made before anybody installs the trial. It takes the image that everybody has of the release before, byte for byte, and only its package is new, because Android refuses one that is older than the running system. Apps and settings stay. So the projector is back on the published version and not on a copy of it.
+
+The number of a trial is the one below the version that it tries, here 1010020, and both sticks offer 1010021. So an updater of any age takes the trial over 1.1.0-beta20, the next trial and the way back over the trial, and 1.1.0-beta21 itself over all of them. `trialUpdate` asks GitHub whether the version is the next one: after a trial of a later one the projector would miss those between them.
+
 ## Version codes
 
 An installed system compares numbers, not names. A version `x.y.z` gives
 
     x*1000000 + y*10000 + z*100 + n        n = 1 to 49 for a beta, 51 to 98 for a release candidate, 99 for the release
 
-So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 49 betas, and the build refuses a fiftieth: raise `z` then. Two models differ. The Z9X began with small numbers, and everything up to `1.0.11-beta1` keeps them. The Play 6 has `x*10000 + y*100 + z`, and a beta has the number of its release. `versionCode` in `registry.toml` names the rule of a recipe. Examples are in [version_codes.tsv](../image-plan/contracts/version_codes.tsv), and the test of every program that makes or compares a code reads them.
+So `1.0.10-beta5` is 1001005 and `1.0.10` is 1001099. One version has room for 49 betas, and the build refuses a fiftieth: raise `z` then. Two models differ. The Z9X began with small numbers, and everything up to `1.0.11-beta1` keeps them. The Play 6 has `x*10000 + y*100 + z`, and a beta has the number of its release. A trial has the number below that of the version that it tries. `versionCode` in `registry.toml` names the rule of a recipe. Examples are in [version_codes.tsv](../image-plan/contracts/version_codes.tsv), and the test of every program that makes or compares a code reads them.
 
 ### Another version of an app
 

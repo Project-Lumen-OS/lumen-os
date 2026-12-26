@@ -81,9 +81,9 @@ The form has these fields:
 | field | |
 |---|---|
 | `target` or `models` | one word of the list, or several in the text field. A family, a brand and `all` take the supported models, the report names every other one with its reason |
-| `kind` | `check` is built and goes nowhere. `beta` and `stable` have their version inside, which needs a decision in `candidates` of the model |
+| `kind` | `check` is built and goes nowhere. `trial` is signed, for our own projectors alone, and tries the version that comes next ([RELEASE.md](RELEASE.md#a-trial)). `beta` and `stable` have their version inside, which needs a decision in `candidates` of the model |
 | `delivery` | for a beta or a stable: `as_allowed`, `live` or `ota`. Lumen Live is a way of delivery and no kind |
-| `version` | `auto`. A stable needs its number, and three numbers raise that of a beta |
+| `version` | `auto`. A stable needs its number, and three numbers raise that of a beta. `trial2` is the second trial of a version |
 | `revision` | a commit or tag **on `main`** of the public repository. Anything else is refused before its code runs. One from before the bases went into the private repository needs a runner that has them already |
 | `repeat` | the number of an earlier run: only the images that it did not finish |
 

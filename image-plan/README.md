@@ -14,7 +14,7 @@ That is all on a computer that has the Android bases. The project does not give 
 | `-Pmodel` | one image. The names stand in [registry.toml](registry.toml) |
 | `-Pmodels=a,b` `-Pfamily=x50` `-Pbrand=xgimi` `-Pall` | several, for `images`. A family is a recipe, a line or a family of the registry. All words have to fit |
 | `-PbuildId=yyyyMMddHHmm` | the minute in UTC that the image shows as its build. Without it, it is that of the commit, so the same commit gives the same image |
-| `-PimageVersion=1.0.12` | the version of a release, see below. Without it the image is a checking build with the version 0.0.0 |
+| `-PimageVersion=1.0.12` | the version of a release, or of [a trial](../docs/RELEASE.md#a-trial), see below. Without it the image is a checking build with the version 0.0.0 |
 | `-PsignedFiles=<dir>` | what came back from the signing computer for the order of `signOrder`, see below. Without it the image is unsigned |
 | `-PlumenApps=<dir>` | finished packages with their `apps.tsv`, as `./gradlew apps` leaves them in `build/apps/packages`, instead of those that this build would make |
 | `-PlumenInputs=<dir>` | a directory with files of `inputs.lock`, for a computer without a network |
@@ -112,7 +112,7 @@ What comes back is `<model>/signed.tsv` with `lumen-signed 1`, `order <SHA-256 o
 The build itself writes the certificate of the model into `plat_mac_permissions.xml`, by which Android knows the packages of the platform. Every process behind that, from the stage to the check of the image, works out the signed tree again.
 `summary.tsv` says `signed` with the SHA-256 of both tables, `signed-by` with each certificate and `signed-file` with every path that has changed and its file before and after.
 
-A checking build with the version 0.0.0 can be signed in the same way, for the first trial on a projector.
+A checking build with the version 0.0.0 can be signed in the same way. One for a projector of ours has a version of its own, see [a trial](../docs/RELEASE.md#a-trial).
 
 `publishedList -PpublishedImage=<image> -PpublishedModel=<model>` writes down what the last published image has, and `publishedReport -PpublishedModel=<model> -PpublishedList=<model>.tsv` names every file, entry of a package and
 property that the new one lacks. Each of them needs a reason in `published/changes.tsv`, or in a table of your own of the same form with `-PpublishedDecisions=<file>`. The lists name the files of a base, so they stay outside of the repository.
