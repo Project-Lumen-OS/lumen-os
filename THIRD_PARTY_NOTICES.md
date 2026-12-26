@@ -39,7 +39,9 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
   - `apps/overlays/framework/`
   - `apps/sdk/testkeys/`
   - `devices/g0058/overlays/`
+  - `lineage/patches/activitymanager/`
   - `lineage/patches/adb/`
+  - `lineage/patches/audio/`
   - `lineage/patches/bt/`
   - `lineage/patches/bt-sbc48k/`
   - `lineage/patches/codec2/`

@@ -1,0 +1,320 @@
+Lumen OS: Bluetooth waits for its HAL and controller at the start and does not abort.
+
+The Bluetooth process that starts again after a hardware error (0003) is there before the controller is. The AIC8800 of
+the HB line leaves the USB bus for some four seconds, and its HAL answers INITIALIZATION_ERROR until it is back. Android
+14 aborts at that answer (hci_hal_android_hidl.cc, CHECK_EQ), when the service is not registered within 500 ms, and when
+a call fails because the service has just died. Each abort counts as one of the five restarts after which the system
+leaves Bluetooth off (6 problem reports from 4 units, one of them with all five).
+
+One attempt gets the service, calls initialize and waits 3 s for the answer. After a failed one the HAL is closed and
+the next one follows after 500 ms. After 8 s in all the process ends itself as in 0003, without a crash dump, and
+BluetoothManagerService starts it again, as often as before. The death of the service is watched once it has answered.
+StackManager gives the start 11 s in place of 3 s, because the 8 s are in it. Both kinds of HAL, HIDL and AIDL, go this
+way. A start that works at the first attempt is the one of before. Every model.
+
+--- a/packages/modules/Bluetooth/system/gd/hal/hci_hal_android_hidl.cc
++++ b/packages/modules/Bluetooth/system/gd/hal/hci_hal_android_hidl.cc
+@@ -23,15 +23,19 @@
+ #include <android/hardware/bluetooth/1.0/types.h>
+ #include <android/hardware/bluetooth/1.1/IBluetoothHci.h>
+ #include <android/hardware/bluetooth/1.1/IBluetoothHciCallbacks.h>
++#include <signal.h>
+ #include <stdlib.h>
++#include <unistd.h>
+ 
+ // AIDL uses syslog.h, so these defines conflict with os/log.h
+ #undef LOG_DEBUG
+ #undef LOG_INFO
+ #undef LOG_WARNING
+ 
++#include <atomic>
+ #include <future>
+ #include <mutex>
++#include <thread>
+ #include <vector>
+ 
+ #include "common/init_flags.h"
+@@ -42,7 +46,6 @@
+ #include "hal/snoop_logger.h"
+ #include "os/alarm.h"
+ #include "os/log.h"
+-#include "os/system_properties.h"
+ 
+ using ::android::hardware::hidl_vec;
+ using ::android::hardware::Return;
+@@ -72,6 +75,37 @@
+ 
+ android::sp<HciDeathRecipient> hci_death_recipient_ = new HciDeathRecipient();
+ 
++// Lumen OS: how long the HAL has to come up. AOSP aborted when the HAL answered with an error or was not there after
++// 500 ms, and the system leaves Bluetooth off after five aborts. But after a hardware error this process is back before
++// the controller is: one on USB is away for some four seconds, for as long the HAL answers INITIALIZATION_ERROR, and the
++// one of the AIC8800 dies after such an answer, so init has to start it again. Now the start is tried again until this
++// limit. Then the process ends without a crash dump, and the system starts it again, as often as before.
++// The main thread waits for it, so it stays below the 10 s that Android gives an app for a broadcast.
++constexpr std::chrono::milliseconds kHalStartLimit = std::chrono::seconds(8);
++// for the answer to one initialize, as long as AOSP gives the whole stack
++constexpr std::chrono::milliseconds kHalAnswerLimit = std::chrono::seconds(3);
++constexpr std::chrono::milliseconds kHalRetryDelay = std::chrono::milliseconds(500);
++
++// Lumen OS: the first answer of the HAL to one initialize
++class InitAnswer {
++ public:
++  void Set(bool success) {
++    if (!answered_.exchange(true)) {
++      promise_.set_value(success);
++    }
++  }
++
++  // false for an error and for no answer
++  bool Wait() {
++    auto future = promise_.get_future();
++    return future.wait_for(kHalAnswerLimit) == std::future_status::ready && future.get();
++  }
++
++ private:
++  std::atomic_bool answered_{false};
++  std::promise<bool> promise_;
++};
++
+ template <class VecType>
+ std::string GetTimerText(const char* func_name, VecType vec) {
+   return common::StringFormat(
+@@ -84,9 +118,7 @@
+ class InternalHciCallbacks : public IBluetoothHciCallbacks_1_1 {
+  public:
+   InternalHciCallbacks(SnoopLogger* btsnoop_logger, LinkClocker* link_clocker)
+-      : btsnoop_logger_(btsnoop_logger), link_clocker_(link_clocker) {
+-    init_promise_ = new std::promise<void>();
+-  }
++      : btsnoop_logger_(btsnoop_logger), link_clocker_(link_clocker) {}
+ 
+   void SetCallback(HciHalCallbacks* callback) {
+     std::lock_guard<std::mutex> incoming_packet_callback_lock(incoming_packet_callback_mutex_);
+@@ -100,15 +132,14 @@
+     callback_ = nullptr;
+   }
+ 
+-  std::promise<void>* GetInitPromise() {
+-    return init_promise_;
++  InitAnswer& GetInitAnswer() {
++    return init_answer_;
+   }
+ 
+   Return<void> initializationComplete(HidlStatus status) {
+     common::StopWatch stop_watch(__func__);
+     LOG_INFO("initialization complete with status: %d", status);
+-    CHECK_EQ(status, HidlStatus::SUCCESS);
+-    init_promise_->set_value();
++    init_answer_.Set(status == HidlStatus::SUCCESS);
+     return Void();
+   }
+ 
+@@ -172,7 +203,7 @@
+ 
+  private:
+   std::mutex incoming_packet_callback_mutex_;
+-  std::promise<void>* init_promise_ = nullptr;
++  InitAnswer init_answer_;
+   HciHalCallbacks* callback_ = nullptr;
+   SnoopLogger* btsnoop_logger_ = nullptr;
+   LinkClocker* link_clocker_ = nullptr;
+@@ -184,9 +215,7 @@
+ class AidlHciCallbacks : public ::aidl::android::hardware::bluetooth::BnBluetoothHciCallbacks {
+  public:
+   AidlHciCallbacks(SnoopLogger* btsnoop_logger, LinkClocker* link_clocker)
+-      : btsnoop_logger_(btsnoop_logger), link_clocker_(link_clocker) {
+-    init_promise_ = new std::promise<void>();
+-  }
++      : btsnoop_logger_(btsnoop_logger), link_clocker_(link_clocker) {}
+ 
+   void SetCallback(HciHalCallbacks* callback) {
+     std::lock_guard<std::mutex> incoming_packet_callback_lock(incoming_packet_callback_mutex_);
+@@ -199,14 +228,14 @@
+     callback_ = nullptr;
+   }
+ 
+-  std::promise<void>* GetInitPromise() {
+-    return init_promise_;
++  InitAnswer& GetInitAnswer() {
++    return init_answer_;
+   }
+ 
+   ::ndk::ScopedAStatus initializationComplete(AidlStatus status) {
+     common::StopWatch stop_watch(__func__);
+-    ASSERT(status == AidlStatus::SUCCESS);
+-    init_promise_->set_value();
++    LOG_INFO("initialization complete with status: %d", static_cast<int>(status));
++    init_answer_.Set(status == AidlStatus::SUCCESS);
+     return ::ndk::ScopedAStatus::ok();
+   }
+ 
+@@ -290,7 +319,7 @@
+ 
+  private:
+   std::mutex incoming_packet_callback_mutex_;
+-  std::promise<void>* init_promise_ = nullptr;
++  InitAnswer init_answer_;
+   HciHalCallbacks* callback_ = nullptr;
+   SnoopLogger* btsnoop_logger_ = nullptr;
+   LinkClocker* link_clocker_ = nullptr;
+@@ -379,84 +408,84 @@
+     link_clocker_ = GetDependency<LinkClocker>();
+     btsnoop_logger_ = GetDependency<SnoopLogger>();
+ 
+-    if (AServiceManager_isDeclared(kBluetoothAidlHalServiceName)) {
+-      start_aidl();
+-      aidl_callbacks_->GetInitPromise()->get_future().wait();
+-    } else {
+-      start_hidl();
+-      hidl_callbacks_->GetInitPromise()->get_future().wait();
++    // Lumen OS: getting the service can block this thread, so the limit runs on the one of the handler
++    auto limit_alarm = new os::Alarm(GetHandler());
++    limit_alarm->Schedule(
++        BindOnce([] {
++          LOG_ERROR("The Bluetooth HAL did not come up in time, restarting Bluetooth");
++          kill(getpid(), SIGKILL);
++        }),
++        kHalStartLimit);
++    const bool aidl = AServiceManager_isDeclared(kBluetoothAidlHalServiceName);
++    while (!(aidl ? start_aidl() : start_hidl())) {
++      LOG_WARN("The Bluetooth HAL did not start, trying again");
++      std::this_thread::sleep_for(kHalRetryDelay);
+     }
++    limit_alarm->Cancel();
++    delete limit_alarm;
+   }
+ 
+-  void start_aidl() {
++  // Lumen OS: start_aidl and start_hidl are one attempt each. A failed one leaves nothing here and closes the HAL, which
++  // takes no second initialize without that. The death of the service is watched once it has answered: before that it is
++  // one more failed attempt and no reason to abort.
++  bool start_aidl() {
+     common::StopWatch stop_watch(__func__);
+     ::ndk::SpAIBinder binder(AServiceManager_waitForService(kBluetoothAidlHalServiceName));
+-    aidl_hci_ = IBluetoothHci::fromBinder(binder);
+-    if (aidl_hci_ != nullptr) {
+-      LOG_INFO("Using the AIDL interface");
+-      aidl_death_recipient_ =
+-          ::ndk::ScopedAIBinder_DeathRecipient(AIBinder_DeathRecipient_new([](void* /* cookie*/) {
+-            LOG_ERROR("The Bluetooth HAL service died. Dumping logs and crashing in 1 second.");
+-            common::StopWatch::DumpStopWatchLog();
+-            // At shutdown, sometimes the HAL service gets killed before Bluetooth.
+-            std::this_thread::sleep_for(std::chrono::seconds(1));
+-            LOG_ALWAYS_FATAL("The Bluetooth HAL died.");
+-          }));
++    auto hci = IBluetoothHci::fromBinder(binder);
++    if (hci == nullptr) {
++      return false;
++    }
++    LOG_INFO("Using the AIDL interface");
++    auto callbacks = ::ndk::SharedRefBase::make<AidlHciCallbacks>(btsnoop_logger_, link_clocker_);
++    auto death_recipient =
++        ::ndk::ScopedAIBinder_DeathRecipient(AIBinder_DeathRecipient_new([](void* /* cookie*/) {
++          LOG_ERROR("The Bluetooth HAL service died. Dumping logs and crashing in 1 second.");
++          common::StopWatch::DumpStopWatchLog();
++          // At shutdown, sometimes the HAL service gets killed before Bluetooth.
++          std::this_thread::sleep_for(std::chrono::seconds(1));
++          LOG_ALWAYS_FATAL("The Bluetooth HAL died.");
++        }));
+ 
+-      auto death_link =
+-          AIBinder_linkToDeath(aidl_hci_->asBinder().get(), aidl_death_recipient_.get(), this);
+-
+-      ASSERT_LOG(
+-          death_link == STATUS_OK, "Unable to set the death recipient for the Bluetooth HAL");
+-
+-      aidl_callbacks_ =
+-          ::ndk::SharedRefBase::make<AidlHciCallbacks>(btsnoop_logger_, link_clocker_);
+-      aidl_hci_->initialize(aidl_callbacks_);
++    if (!hci->initialize(callbacks).isOk() || !callbacks->GetInitAnswer().Wait() ||
++        AIBinder_linkToDeath(hci->asBinder().get(), death_recipient.get(), this) != STATUS_OK) {
++      if (!hci->close().isOk()) {
++        LOG_ERROR("Error calling close on the Bluetooth HAL");
++      }
++      return false;
+     }
++    aidl_hci_ = hci;
++    aidl_callbacks_ = callbacks;
++    aidl_death_recipient_ = std::move(death_recipient);
++    return true;
+   }
+ 
+-  void start_hidl() {
++  bool start_hidl() {
+     common::StopWatch stop_watch(__func__);
+ 
+     LOG_INFO("Trying to find a HIDL interface");
+ 
+-    auto get_service_alarm = new os::Alarm(GetHandler());
+-    get_service_alarm->Schedule(
+-        BindOnce([] {
+-          const std::string kBoardProperty = "ro.product.board";
+-          const std::string kCuttlefishBoard = "cutf";
+-          auto board_name = os::GetSystemProperty(kBoardProperty);
+-          bool emulator = board_name.has_value() && board_name.value() == kCuttlefishBoard;
+-          if (emulator) {
+-            LOG_ERROR("board_name: %s", board_name.value().c_str());
+-            LOG_ERROR("Unable to get a Bluetooth service after 500ms, start the HAL before starting Bluetooth");
+-            return;
+-          }
+-          LOG_ALWAYS_FATAL("Unable to get a Bluetooth service after 500ms, start the HAL before starting Bluetooth");
+-        }),
+-        std::chrono::milliseconds(500));
+-
+-    bt_hci_1_1_ = IBluetoothHci_1_1::getService();
+-
+-    if (bt_hci_1_1_ != nullptr) {
+-      bt_hci_ = bt_hci_1_1_;
+-    } else {
+-      bt_hci_ = IBluetoothHci_1_0::getService();
++    android::sp<IBluetoothHci_1_1> hci_1_1 = IBluetoothHci_1_1::getService();
++    android::sp<IBluetoothHci_1_0> hci = hci_1_1;
++    if (hci == nullptr) {
++      hci = IBluetoothHci_1_0::getService();
+     }
++    if (hci == nullptr) {
++      return false;
++    }
+ 
+-    get_service_alarm->Cancel();
+-    delete get_service_alarm;
+-
+-    ASSERT(bt_hci_ != nullptr);
+-    auto death_link = bt_hci_->linkToDeath(hci_death_recipient_, 0);
+-    ASSERT_LOG(death_link.isOk(), "Unable to set the death recipient for the Bluetooth HAL");
+-    hidl_callbacks_ = new InternalHciCallbacks(btsnoop_logger_, link_clocker_);
+-
+-    if (bt_hci_1_1_ != nullptr) {
+-      bt_hci_1_1_->initialize_1_1(hidl_callbacks_);
+-    } else {
+-      bt_hci_->initialize(hidl_callbacks_);
++    android::sp<InternalHciCallbacks> callbacks = new InternalHciCallbacks(btsnoop_logger_, link_clocker_);
++    auto initialized = hci_1_1 != nullptr ? hci_1_1->initialize_1_1(callbacks) : hci->initialize(callbacks);
++    if (!initialized.isOk() || !callbacks->GetInitAnswer().Wait() ||
++        !hci->linkToDeath(hci_death_recipient_, 0).withDefault(false)) {
++      if (!hci->close().isOk()) {
++        LOG_ERROR("Error calling close on the Bluetooth HAL");
++      }
++      return false;
+     }
++    bt_hci_ = hci;
++    bt_hci_1_1_ = hci_1_1;
++    hidl_callbacks_ = callbacks;
++    return true;
+   }
+ 
+   void Stop() override {
+--- a/packages/modules/Bluetooth/system/gd/stack_manager.cc
++++ b/packages/modules/Bluetooth/system/gd/stack_manager.cc
+@@ -98,7 +98,9 @@
+ std::chrono::milliseconds StackManager::get_gd_stack_timeout_ms(bool is_start) {
+   auto gd_timeout = os::GetSystemPropertyUint32(
+         is_start ? "bluetooth.gd.start_timeout" : "bluetooth.gd.stop_timeout",
+-        /* default_value = */ is_start ? 3000 : 5000);
++        // Lumen OS: 3000 for the start in AOSP. The HAL alone may take 8 s now (kHalStartLimit in
++        // hal/hci_hal_android_hidl.cc), the others have their 3 s after that
++        /* default_value = */ is_start ? 11000 : 5000);
+   return std::chrono::milliseconds(
+       gd_timeout * os::GetSystemPropertyUint32("ro.hw_timeout_multiplier",
+                                                /* default_value = */ 1));
