@@ -34,14 +34,8 @@ kotlin {
     sourceSets.named("test") { kotlin.srcDir("kotlin") }
 }
 
-// the documentation the projector serves (assets/lumen_netapi/) and the sources whose error codes it lists
-tasks.named<Test>("test") {
-    lumen.fileProperties(this, mapOf(
-        "netapi.assets" to lumen.moduleDir.resolve("assets/lumen_netapi"),
-        "netapi.router" to src.resolve("org/lumen/netapi/Router.java"),
-        "netapi.http" to src.resolve("org/lumen/netapi/Http.java"),
-    ))
-}
+// the documentation the projector serves (assets/lumen_netapi/)
+tasks.named<Test>("test") { lumen.fileProperty(this, "netapi.assets", lumen.moduleDir.resolve("assets/lumen_netapi")) }
 
 pitest {
     targetClasses = setOf("org.lumen.netapi.*")

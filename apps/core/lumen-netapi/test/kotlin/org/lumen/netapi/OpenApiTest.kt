@@ -6,6 +6,7 @@ import com.google.common.truth.Truth.assertWithMessage
 import java.io.File
 import java.security.SecureRandom
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.lumen.control.KeyAction
 import org.lumen.control.RemoteKey
 import org.lumen.control.vcontrol.Json
@@ -132,10 +133,36 @@ class OpenApiTest {
         assertThat(enumOf("KeyAction")).containsExactlyElementsIn(KeyAction.values().map { it.name.lowercase() }).inOrder()
         assertThat(enumOf("FeatureKind")).containsExactly(Projector.TOGGLE, Projector.CHOICE, Projector.SLIDER,
             Projector.ACTION, Projector.SCREEN, Projector.INFO).inOrder()
-        val src = File(System.getProperty("netapi.router")).readText() + File(System.getProperty("netapi.http")).readText()
-        val codes = Regex("""(?:Bad\(\d+, |error\(\d+, |put\("code", )"([a-z_]+)"""").findAll(src).map { it.groupValues[1] }.toSet()
-        assertThat(codes).isNotEmpty()
-        assertThat(enumOf("ErrorCode")).containsExactlyElementsIn(codes)
+    }
+
+    /** A program that uses the network API is written after this document: an answer with another word would be one that it does not know. */
+    @Test fun everyRefusalHasACodeOfTheDocument() {
+        val seen = sortedSetOf<String>()
+        fun take(r: Http.Response) { if (r.status >= 400) seen += ((Json.parse(r.body) as Map<*, *>)["error"] as Map<*, *>)["code"].toString() }
+        fun ask(method: String, path: String, token: String?, body: String?, type: String = "application/json") =
+            take(router.handle(Http.Request(method, path, listOfNotNull(token?.let { "authorization" to "Bearer $it" }, "content-type" to type).toMap(), body ?: "")))
+        for (o in operations) {
+            for (outcome in listOf(Projector.Outcome.DONE, Projector.Outcome.NOT_READY, Projector.Outcome.TIMEOUT, Projector.Outcome.FAILED, Projector.Outcome.refused("a_reason"))) {
+                projector.outcome = outcome
+                take(call(o, freshToken()))
+            }
+            projector.outcome = Projector.Outcome.DONE
+            take(call(o, null))
+            for (body in listOf("{}", "[]", "no json", "{\"value\":\"no such value\"}")) ask(o.method, o.url(), freshToken(), body)
+            ask(o.method, o.url(), freshToken(), "{}", "text/plain")
+            ask("PATCH", o.url(), freshToken(), null)
+        }
+        ask("GET", "/v1/nothing", freshToken(), null)
+        projector.motors = emptySet()
+        projector.feats.clear()
+        for (o in operations) take(call(o, freshToken()))
+        projector.recall = { throw IllegalStateException("a projector that fails") }
+        for (o in operations) take(call(o, freshToken()))
+        repeat(Pairing.MAX_TRIES + 1) { ask("POST", "/v1/pair", null, "{\"pin\":\"not it\"}") }
+        for (request in listOf("no request\r\n\r\n", "POST /v1/pair HTTP/1.1\r\nContent-Length: ${Http.MAX_BODY + 1}\r\n\r\n")) {
+            seen += assertThrows<Http.Bad> { Http.read(request.byteInputStream()) }.code
+        }
+        assertThat(seen).containsExactlyElementsIn(((schemas["ErrorCode"] as Map<*, *>)["enum"] as List<*>).map { it.toString() })
     }
 
     @Test fun limitsAndNumbersAreTheCodes() {
