@@ -4,7 +4,8 @@
 //   robolectricTest  SetupState on Android's own preferences (test/robolectric): what is left when the process dies;
 //                    SetupScreensTest: the steps and their questions in every language, and where the focus goes;
 //                    FinisherTest: the end of the setup, and what it leaves on when a part of it fails;
-//                    WifiAttemptTest: what a try to join a network has come to; NetworkStepTest: its pages
+//                    WifiAttemptTest: what a try to join a network has come to; NetworkStepTest: its pages;
+//                    UnitWatchTest: a projector app that answers late
 //                    FlowTest: the rules behind the steps (the counter, the search for the remote, the networks, the order of the
 //                    languages, a QR code that a phone can read)
 plugins {

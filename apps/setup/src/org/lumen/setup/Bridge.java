@@ -73,7 +73,7 @@ public final class Bridge {
         return t;
     });
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
-    /** The states that a step asks for once or twice a second, while the projector app still owes the last answer. */
+    /** What is asked for again and again, while the projector app still owes the last answer. */
     private static final Set<String> OWED = ConcurrentHashMap.newKeySet();
 
     private Bridge() {}
@@ -127,7 +127,7 @@ public final class Bridge {
         return r;
     }
 
-    private static boolean polled(String method) { return M_HAL_STATE.equals(method) || M_REMOTE_STATE.equals(method); }
+    private static boolean polled(String method) { return M_HAL_STATE.equals(method) || M_REMOTE_STATE.equals(method) || M_PING.equals(method); }
 
     /**
      * Async call; the callback runs on the main thread exactly once (result or timeout). A state that is polled is not asked for again while

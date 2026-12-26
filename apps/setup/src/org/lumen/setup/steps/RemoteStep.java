@@ -70,7 +70,7 @@ public class RemoteStep extends Step {
 
     /** Nothing to do here once a remote worked: BACK from the language step goes nowhere. */
     @Override
-    public boolean revisitable() { return !host.remoteConnected && !host.state.remoteSeen(); }
+    public boolean revisitable() { return !host.unit.remoteConnected && !host.state.remoteSeen(); }
 
     @Override
     public CharSequence title() { return s(R.string.remote_title); }
@@ -190,7 +190,7 @@ public class RemoteStep extends Step {
         @Override
         public void run() {
             if (!mVisible) return;
-            if (!Boolean.FALSE.equals(host.bridgeOk)) {
+            if (!Boolean.FALSE.equals(host.unit.bridgeOk)) {
                 Bridge.remoteState(host, r -> {
                     if (Bridge.ok(r)) apply(r);
                     else tick();
@@ -265,7 +265,7 @@ public class RemoteStep extends Step {
     private void onConnected() {
         mConnected = true;
         mSearch.connected();
-        host.setRemoteConnected(true);
+        host.unit.remote(true);
         show(RemoteSearch.State.CONNECTED);
         L.i("remote connected on the step -> waiting for OK on the remote");
     }

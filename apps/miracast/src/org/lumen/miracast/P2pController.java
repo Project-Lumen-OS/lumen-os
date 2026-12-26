@@ -356,6 +356,14 @@ final class P2pController {
         mgr.discoverPeers(channel, stageListener("discoverPeers", Diag.Stage.VISIBLE, "discovery"));
     }
 
+    /** One search is planned at a time: every end of a search asks for the next one, and each of them takes the radio away from the Wi-Fi network. */
+    private void visibleIn(long ms) {
+        main.removeCallbacks(visible);
+        main.postDelayed(visible, ms);
+    }
+
+    private final Runnable visible = this::becomeVisible;
+
     /**
      * No discovery for ms (a lease the holder renews), 0 = discover again at once. The stock firmware stops its screen
      * mirroring service while its AirPlay screen is in front for the same reason: the scans of discovery take the
@@ -574,14 +582,14 @@ final class P2pController {
                         Log.i(TAG, "group gone");
                         cb.onGroupGone();
                         setState(P2pState.STARTING);
-                        main.postDelayed(P2pController.this::becomeVisible, 1000);
+                        visibleIn(1000);
                     }
                     break;
                 }
                 case WifiP2pManager.WIFI_P2P_DISCOVERY_CHANGED_ACTION: {
                     int st = i.getIntExtra(WifiP2pManager.EXTRA_DISCOVERY_STATE, WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED);
                     if (st == WifiP2pManager.WIFI_P2P_DISCOVERY_STOPPED && running && !groupFormed) {
-                        main.postDelayed(P2pController.this::becomeVisible, DISCOVER_RETRY_MS);
+                        visibleIn(DISCOVER_RETRY_MS);
                     } else if (st == WifiP2pManager.WIFI_P2P_DISCOVERY_STARTED) {
                         setState(P2pState.VISIBLE);
                     }

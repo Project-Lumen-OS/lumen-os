@@ -23,8 +23,6 @@ import android.widget.FrameLayout;
 import com.android.internal.app.LocalePicker;
 
 import org.lumen.setup.net.NetMon;
-import org.lumen.setup.net.TimeZones;
-import org.lumen.setup.net.TzLookup;
 import org.lumen.setup.steps.AliceStep;
 import org.lumen.setup.steps.DoneStep;
 import org.lumen.setup.steps.GoogleStep;
@@ -63,19 +61,14 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     private static final long CRASH_WINDOW_MS = 180_000;
     private static final int CRASH_LIMIT = 3;
     private static final long SKIP_HOLD_MS = 8_000;
-    private static final long REMOTE_PREFETCH_MS = 3_000;
 
     public SetupState state;
     public NetMon net;
     public final Handler main = new Handler(Looper.getMainLooper());
     public final ExecutorService bg = worker();
 
-    // cached async state (main thread)
-    /** null = not known yet, then the SetupBridge answered ping or not. */
-    public Boolean bridgeOk;
-    public boolean remoteConnected;
-    public Bundle aliceInfo;
-    private boolean mGeoStarted;
+    /** What is found out in the background: the projector app, the remote, Alice, the time zone. */
+    public final UnitWatch unit = new UnitWatch(this);
 
     // views
     /** The window's content: holds the skeleton, two of them for a moment while a new theme fades in. */
@@ -115,20 +108,6 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         if (r != null) r.run();
     };
 
-    private final Runnable mRemotePrefetch = new Runnable() {
-        @Override
-        public void run() {
-            Step s = current();
-            if (s == null || mFinishing || isDestroyed() || !Boolean.TRUE.equals(bridgeOk)) return;
-            String id = s.id();
-            if (!WelcomeStep.ID.equals(id) && !ThemeStep.ID.equals(id) && !NetworkStep.ID.equals(id)) return;
-            Bridge.remoteState(SetupActivity.this, r -> {
-                if (Bridge.ok(r)) setRemoteConnected(r.getBoolean("connected", false));
-            });
-            main.postDelayed(this, REMOTE_PREFETCH_MS);
-        }
-    };
-
     private final Runnable mKill = () -> {
         L.i("finish kill");
         Process.killProcess(Process.myPid());
@@ -140,7 +119,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             Bundle ex = i.getExtras();
             if (ex == null) return;
             if ("remote".equals(ex.getString("what")) && ex.containsKey("connected")) {
-                setRemoteConnected(ex.getBoolean("connected"));
+                unit.remote(ex.getBoolean("connected"));
             }
             Step s = current();
             if (s != null) s.onBridgeEvent(ex);
@@ -385,67 +364,20 @@ public class SetupActivity extends Activity implements NetMon.Listener {
                 L.w("wifi kick", e);
             }
         });
-        Bridge.ping(this, r -> {
-            bridgeOk = Bridge.ok(r) && r.getInt("version", 0) >= Bridge.API;
-            if (isDestroyed()) return;
-            L.i("bridge ping ok=" + bridgeOk + " projector=" + (r == null ? "?" : r.get("projectorVersion")));
-            refreshDots();
-            if (!bridgeOk) return;
-            Bridge.remoteState(this, rs -> {
-                if (Bridge.ok(rs)) setRemoteConnected(rs.getBoolean("connected", false));
-            });
-            Bridge.feature(this, "alice", fr -> {
-                aliceInfo = Bridge.ok(fr) && fr.getBoolean("enabled", false) ? fr : null;
-                refreshDots();
-            });
-            main.postDelayed(mRemotePrefetch, REMOTE_PREFETCH_MS);
-        });
-    }
-
-    /** Bridge / remote step: the XGIMI remote is connected (its keys work) or not. Main thread. */
-    public void setRemoteConnected(boolean c) {
-        if (c && !remoteConnected) L.i("remote connected (bridge)");
-        remoteConnected = c;
-        if (c) state.setRemoteSeen(true);
+        unit.start();
     }
 
     /** Availability of later steps changed (bridge, network): recount the progress dots. */
-    private void refreshDots() {
+    void refreshDots() {
         if (current() != null && !mFinishing) updateDots();
     }
 
     @Override
     public void onNetChanged() {
-        if (net != null && net.online() && !mGeoStarted) startGeo();
+        if (net != null && net.online()) unit.online();
         refreshDots();
         Step s = current();
         if (s != null) s.onNetChanged();
-    }
-
-    /** IP time zone, once per process, in the background; never blocks the UI. */
-    private void startGeo() {
-        mGeoStarted = true;
-        if (state.tzManual()) return;
-        Thread t = new Thread(() -> {
-            TzLookup.Result r = TzLookup.lookup(getApplicationContext());
-            main.post(() -> {
-                if (r != null) state.setGeo(r.json, r.country, System.currentTimeMillis());
-                if (state.tzManual()) return;
-                if (r == null || r.tz == null) {
-                    L.i("tz source=none id=" + java.util.TimeZone.getDefault().getID());
-                    return;
-                }
-                if (TimeZones.apply(this, r.tz)) {
-                    state.setTzSource(r.src);
-                    java.util.TimeZone.setDefault(java.util.TimeZone.getTimeZone(r.tz));
-                    L.i("tz source=" + r.src + " id=" + r.tz);
-                    Step s = current();
-                    if (s != null) s.onNetChanged(); // lets the summary re-read the zone
-                }
-            });
-        }, "lumen-setup-geo");
-        t.setDaemon(true);
-        t.start();
     }
 
     // ------------------------------------------------------------------ the views around the steps
@@ -471,6 +403,9 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     }
 
     // ------------------------------------------------------------------ navigation
+
+    /** The end runs: nothing is asked for the steps any more. */
+    boolean finishing() { return mFinishing; }
 
     public Step current() { return mPath == null || mPath.at() < 0 ? null : mSteps.get(mPath.at()); }
 
@@ -726,7 +661,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         Step s = current();
         if (s != null) s.onExit();
         if (mFrame != null) mFrame.hideAsk();
-        main.removeCallbacks(mRemotePrefetch);
+        unit.stop();
         end(mNoQuestions);
     }
 

@@ -146,6 +146,9 @@ public final class WifiUtil {
         return c;
     }
 
+    /** Whether a network of this security can have this password: at least 8 characters for WPA2, any for WPA3, 63 at most. */
+    public static boolean password(int sec, String pw) { return pw.length() >= (sec == SEC_PSK ? 8 : 1) && pw.length() <= 63; }
+
     /** Saved configuration for an SSID (privileged list, NETWORK_SETTINGS), or null. */
     public static WifiConfiguration findSaved(List<WifiConfiguration> saved, String ssid) {
         if (saved == null || ssid == null) return null;

@@ -87,7 +87,7 @@ public class DoneStep extends Step {
         }
         info(list, R.string.done_network, net);
 
-        boolean remote = host.remoteConnected || host.state.remoteSeen();
+        boolean remote = host.unit.remoteConnected || host.state.remoteSeen();
         info(list, R.string.done_remote, remote ? s(R.string.done_remote_ok) : s(R.string.done_remote_none));
 
         if (Sys.installed(host, Sys.PKG_GMS)) {
