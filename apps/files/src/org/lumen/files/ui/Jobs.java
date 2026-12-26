@@ -50,6 +50,7 @@ final class Jobs {
     private final ExecutorService mThread = Executors.newSingleThreadExecutor();
     private final AtomicBoolean mStop = new AtomicBoolean();
     private long mShown;
+    private boolean mClosed;
 
     /** {@code done} hears of each end, when the card is gone. */
     Jobs(Context c, Handler main, Words words, Ask card, Consumer<End> done) {
@@ -74,6 +75,7 @@ final class Jobs {
             }
             final End e = end;
             mMain.post(() -> {
+                if (mClosed) return;
                 mCard.hide();
                 mDone.accept(e);
             });
@@ -94,6 +96,7 @@ final class Jobs {
 
     /** The screen is gone: the job stops and nobody hears of its end. */
     void close() {
+        mClosed = true;
         mStop.set(true);
         mThread.shutdownNow();
     }

@@ -1,18 +1,25 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.files.ui;
 
+import static com.google.common.truth.Truth.assertThat;
+import static org.robolectric.Shadows.shadowOf;
+
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
+import android.os.Looper;
 
 import androidx.test.platform.app.InstrumentationRegistry;
 
 import java.io.File;
+import java.util.concurrent.CountDownLatch;
 
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
+import org.lumen.files.R;
 import org.lumen.files.model.Category;
+import org.lumen.files.model.Outcome;
 import org.lumen.files.model.Upnp;
 import org.lumen.files.net.NetServers;
 import org.lumen.testkit.NamedResources;
@@ -25,6 +32,8 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.GraphicsMode;
+import org.robolectric.shadows.ShadowToast;
+import org.robolectric.util.ReflectionHelpers;
 
 /**
  * Walks with the remote through every page of Files. What a key moves, opens and says, and what lies on the drives afterwards, stands in
@@ -96,6 +105,37 @@ public final class FilesWalkTest {
         files.press("#pack.zip hold @files_select #files_select_all ok #files_unselect ok #film.mkv hold @files_select #files_delete ok right ok").drives();
         files.press("#pack.zip hold @files_copy #files_cancel ok back");
         recorded.same("copy.txt", files.walk());
+    }
+
+    /** Files is closed while it still copies: the end of the copy finds nobody, and Files does not break over it. */
+    @Test public void aJobThatOutlivesTheScreen() throws Exception {
+        files.open(new Intent());
+        Jobs jobs = ReflectionHelpers.getField(files.get(), "mJobs");
+        CountDownLatch works = new CountDownLatch(1), ends = new CountDownLatch(1);
+        Thread[] worker = new Thread[1];
+        jobs.run(R.string.files_deleting, stop -> {
+            worker[0] = Thread.currentThread();
+            works.countDown();
+            until(ends);
+            return new Jobs.End(Outcome.DONE, null, "copied");
+        });
+        until(works);
+        files.screen.pause().stop().destroy();
+        ends.countDown();
+        worker[0].join();
+        shadowOf(Looper.getMainLooper()).idle();
+        assertThat(ShadowToast.getLatestToast()).isNull();
+    }
+
+    private static void until(CountDownLatch l) {
+        while (true) {
+            try {
+                l.await();
+                return;
+            } catch (InterruptedException e) {
+                // the screen lets go of its threads, but a copy does not end in the middle of a block
+            }
+        }
     }
 
     /** A new folder, an archive that is unpacked beside itself, and a search in the folder and over all drives. */

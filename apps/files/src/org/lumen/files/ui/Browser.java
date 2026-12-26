@@ -76,6 +76,7 @@ final class Browser {
 
     /** Looks for the drives; {@code then} runs when they are there. */
     void findVolumes(Runnable then) {
+        if (mClosed) return;
         final Context app = mContext.getApplicationContext();
         mIo.execute(() -> {
             List<Volumes.Volume> v = Volumes.list(app);
@@ -146,6 +147,7 @@ final class Browser {
 
     /** Reads the place anew; the focus goes to the row {@code focus}. */
     void load(String focus) {
+        if (mClosed) return;
         final int seq = ++mSeq;
         final Nav.Loc t = nav.top();
         if (t == null) return;
