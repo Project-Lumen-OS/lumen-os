@@ -17,10 +17,16 @@ object HalCodes : Subject {
         val files = tree.below("devices", "vendors")
         val derived = files.filter { it.endsWith("/hal/codes.from") }.map { OtherFirmware(tree, it).files() }.fold(emptyMap<String, String>()) { all, more -> all + more }
         val tables = (files + derived.keys).filter { it.endsWith(TABLE) }.toSortedSet().map { CodesTable(it, derived[it] ?: tree.text(it)) }
-        return derived + tables.flatMap { table -> table.classes.map { it.path to source(table, it) } }
+        return derived + tables.flatMap { table -> library(tree, table).let { from -> table.classes.map { it.path to source(table, it, from) } } }
     }
 
-    private fun source(table: CodesTable, made: HalClass): String {
+    private val libraryLine = Regex("# library \\S+ sha256 ([0-9a-f]{64})")
+
+    /** The library of the stock that the numbers of a HIDL table are from, by the SHA-256 that kt hal-codes writes above its table. Null where a table is for several firmwares: such an app asks the vendor itself. */
+    private fun library(tree: Tree, table: CodesTable): String? = if (table.variants.isNotEmpty()) null else table.stock.filter { it.service in CodesTable.HIDL }.map { it.file }.distinct()
+        .map { file -> tree.text(file).lineSequence().takeWhile { it.startsWith("#") }.firstNotNullOfOrNull { libraryLine.matchEntire(it)?.groupValues?.get(1) } }.distinct().singleOrNull()
+
+    private fun source(table: CodesTable, made: HalClass, library: String?): String {
         val calls = table.calls.filter { made.app in it.apps }
         val shown = if (made.public) "public " else ""
         val width = calls.maxOfOrNull { it.name.length + it.code.length } ?: 0
@@ -29,6 +35,7 @@ object HalCodes : Subject {
             val head = if (call.service == calls.getOrNull(index - 1)?.service) "" else "\n    // ${of[call.service] ?: call.service}\n"
             head + "    ${shown}static final " + (if (call.service in CodesTable.HIDL) hidl(table, call) else aidl(call, width)) + "\n"
         }
+        val from = if (library == null) "" else "\n    /** The SHA-256 of the stock library that the numbers are from (StockLibrary). */\n    static final String LIBRARY = \"$library\";\n"
         return """
             // $LICENCE
             /*
@@ -42,7 +49,7 @@ object HalCodes : Subject {
 
             ${shown}final class $name {
                 private $name() {}
-            """.trimIndent() + "\n$constants}\n"
+            """.trimIndent() + "\n$from$constants}\n"
     }
 
     private fun aidl(call: Call, width: Int): String =

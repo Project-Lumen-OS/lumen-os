@@ -52,9 +52,9 @@ Why nothing is built on the likeness alone:
 - **The numbers of the vendor calls.** A HIDL call is a number, the place of its method in `xgimi.hardware.gmpf@1.0.so`, and
   the interface has one name on every firmware. IGmpf2 has 312 methods on the RS 20 v1.6.52, 330 on v1.6.55, 333 on the
   Z9X v6.15.62 and 352 on the T10 (`vendors/xgimi/hal-tables/gmpf-hidl`), so the same number is another call there. VINTF
-  names the interface and not this table. The app of the HIDL family does not ask the projector for the hash of its library,
-  as the AIDL family does, so on another table it would send light, focus and keystone calls to wrong places. At every start
-  it sends the two calls that tell the vendor how far the boot is, so an image without the app is no way round it.
+  names the interface and not this table. The app compares the library of the projector with the one of its table before the
+  first call (`StockLibrary`), so on another table it sends nothing and says so. No light, no focus and no lamp-off then: an image
+  for a unit whose library nobody has read would be safe, and of no use if the table is another one.
 - **The model properties.** The stock `vendor/etc/xgimimodelname/G0092/build.prop` of v6.9.25 differs from the copy in the Z9X
   firmware. Two Lumen Installer reports have the whole file (LR-YPA6TM and LR-7A94V4, `root/build_props.txt`), so it is no question any
   more: it is taken from there once the first point is answered.

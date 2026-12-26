@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 // Host tests of the HIDL gmpf adapter (Z9X, RS 20 line) on Gradle (docs/TESTING.md): ./gradlew :hidl-gmpf:check
 //   test             PanelRulesTest, Lamp3dTest: what the stock refuses
+//                    StockLibraryTest: which library of the vendor lets a call go out
 //                    BoostRulesTest, LampRulesTest, DreamDefaultsTest and RecentCountTest (gmpf/test/java): the Boost of the user and of a picture
 //                    mode; which light level is Lumen's own; which screensaver an update replaces; how often something happened lately
 //   robolectricTest  HidlSessionTest: the HAL session of the app over a made-up IGmpf, every call and its time

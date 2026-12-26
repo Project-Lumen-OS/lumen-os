@@ -19,6 +19,8 @@ import android.os.RemoteException;
 public final class GmpfClient extends GmpfBase<HidlCode> {
     public static final String IGMPF = "xgimi.hardware.gmpf@1.0::IGmpf";
     public static final String IPROJECTOR_FOCUS_CALLBACK = HidlFocusCallback.DESCRIPTOR;
+    /** Asked before the first call of either interface. */
+    static final StockLibrary LIBRARY = new StockLibrary(StockLibrary.PLACE, HalCodes.LIBRARY);
 
     /** correctKeystone argument of stock setLowConfigureKeyStoneValue(50): the old one-axis value back to the centre. */
     private static final int KEYSTONE_ONE_AXIS_CENTRE = 50;
@@ -31,7 +33,7 @@ public final class GmpfClient extends GmpfBase<HidlCode> {
     private final HidlWire hidl;
 
     public GmpfClient(FocusEventSink sink) {
-        this(new HidlWire(IGMPF, false), sink);
+        this(new HidlWire(IGMPF, false, LIBRARY), sink);
     }
 
     private GmpfClient(HidlWire hidl, FocusEventSink sink) {
@@ -44,6 +46,11 @@ public final class GmpfClient extends GmpfBase<HidlCode> {
     public boolean connect(DeathListener death) {
         return hidl.connect(cookie -> death.onVendorDied(), 0);
     }
+
+    @Override public boolean refused() { return hidl.refused(); }
+
+    /** For the log and the diagnostics: whether the vendor is the one that the numbers of this app are from. */
+    public static String library() { return LIBRARY.toString(); }
 
     // ------------------------------------------------------------------ keystone
     /** 272 newAutoKst(9 / 10 / 11 / 12). May block: keystone thread only. */

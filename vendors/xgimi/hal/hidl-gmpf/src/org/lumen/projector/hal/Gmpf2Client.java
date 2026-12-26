@@ -54,7 +54,7 @@ public final class Gmpf2Client extends Gmpf2Base<HidlCode> implements SerialHal 
     private static final float FULL_TURN = 360f;
 
     public Gmpf2Client() {
-        super(new HidlWire(IGMPF2, true), OpCodes.GMPF2, HidlRules.RULES);
+        super(new HidlWire(IGMPF2, true, GmpfClient.LIBRARY), OpCodes.GMPF2, HidlRules.RULES);
     }
 
     // ------------------------------------------------------------------ keystone

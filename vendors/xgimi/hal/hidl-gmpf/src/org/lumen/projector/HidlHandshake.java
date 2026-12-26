@@ -5,6 +5,7 @@ import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.projector.hal.BootStage;
+import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.ReplyException;
 
 /**
@@ -12,6 +13,7 @@ import org.lumen.projector.hal.ReplyException;
  *   wait sys.boot_completed=1 and (vendor.xgimi.ledOn=true or 30 s after boot_completed was seen);
  *   a process that starts again within a boot that already passed this wait (crash or update of the persistent process)
  *   skips the lamp, so a flagged move is stopped at once
+ *   -> the library of the vendor against the one that the numbers of the calls are from (StockLibrary): with another one it ends here
  *   -> getService + linkToDeath (retry with backoff)
  *   -> if a dead process owes the stop of the focus motor: manualFocus(2)
  *   -> 298 connectProjectorFocusManager(pid, cb) -> 306 setProjectorFocusListener(pid, same cb)
@@ -66,7 +68,8 @@ final class HidlHandshake implements Handshake {
         String gm = HalController.prop("init.svc.gmpf_main");
         HalController.line(out, "gmpf_main", "running".equals(gm) ? "running" : ("NOT running (" + gm + ")"));
         HalController.line(out, "gmpfHw", HalController.prop("init.svc.gmpfHw"));
-        HalController.line(out, "HAL", hc.isConnected() ? "connected" : "not connected");
+        HalController.line(out, "HAL", hc.isConnected() ? "connected" : hc.client().refused() ? "refused (a table of calls that this Lumen OS does not know)" : "not connected");
+        HalController.line(out, "Table of calls", GmpfClient.library());
         HalController.line(out, "IGmpf2", hc.client2().isConnected() ? "connected" : "not connected (lazy)");
         HalController.line(out, "Handshake", stage.text);
     }
@@ -107,9 +110,13 @@ final class HidlHandshake implements Handshake {
             }
             case CONNECT: {
                 if (!hc.firstConnect()) {
-                    hc.again(hc.nextBackoff());
+                    if (hc.client().refused()) {              // the library stays what it is until the next firmware
+                        Log.e(TAG, "the vendor has another table of calls than this Lumen OS: nothing is sent. " + GmpfClient.library());
+                        hc.vendorRefused();
+                    } else hc.again(hc.nextBackoff());
                     return;
                 }
+                Log.i(TAG, "table of calls: " + GmpfClient.library());
                 next(Stage.EARLY);
                 return;
             }

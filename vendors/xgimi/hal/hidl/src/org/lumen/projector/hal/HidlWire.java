@@ -25,9 +25,15 @@ final class HidlWire extends HidlCaller implements GmpfWire<HidlCode> {
     private final String descriptor;
     private final String shortName;
     private final boolean lazy;
+    private final StockLibrary library;
 
-    HidlWire(String descriptor, boolean lazy) {
+    /** For a vendor that is asked in another way which table it has, as that of the Play 6. */
+    HidlWire(String descriptor, boolean lazy) { this(descriptor, lazy, null); }
+
+    /** {@code library}: what the numbers of the app are from. */
+    HidlWire(String descriptor, boolean lazy, StockLibrary library) {
         super(descriptor);
+        this.library = library;
         this.descriptor = descriptor;
         this.shortName = descriptor.substring(descriptor.indexOf("::") + 2);
         this.lazy = lazy;
@@ -36,6 +42,8 @@ final class HidlWire extends HidlCaller implements GmpfWire<HidlCode> {
     boolean connect(IHwBinder.DeathRecipient death, long cookie) { return connectInternal(death, cookie); }
 
     @Override boolean onTransactFailed() { return lazy; }
+
+    @Override boolean refused() { return library != null && library.found() == StockLibrary.Found.OTHER; }
 
     @Override public int code(HidlCode k) { return k.code; }
 

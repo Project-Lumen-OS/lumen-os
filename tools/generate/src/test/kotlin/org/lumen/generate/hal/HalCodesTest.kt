@@ -76,6 +76,16 @@ class HalCodesTest {
             "    // android.hidl.base@1.0::IBase", "    static final HidlCode BASE_PING = new HidlCode(0x0f, \"ping\", null);", "}").inOrder()
     }
 
+    /** The app compares it with the library of its projector before the first call. */
+    @Test fun `a class names the library that its numbers are from`() {
+        fun library(sum: Char): (String) -> String = { if (it.startsWith("BpHwGmpf ") && ("_getA" in it)) "#|library|lib.so|sha256|${"$sum".repeat(64)}\n$it" else it }
+        val both = made("stock/first.tsv" to library('a'), "stock/second.tsv" to library('b'))
+        for ((path, sum) in mapOf("vendors/v/hal/src/org/one/HalCodes.java" to 'a', "vendors/v/tables/other/src/org/one/HalCodes.java" to 'b')) {
+            assertThat(both.getValue(path)).contains("\n    static final String LIBRARY = \"${"$sum".repeat(64)}\";\n\n    // IGmpf\n")
+        }
+        assertThat(made().getValue("vendors/v/hal/src/org/one/HalCodes.java")).doesNotContain("LIBRARY")
+    }
+
     @Test fun `a call of AIDL is a number, and a class can be for everybody`() {
         File(root, "devices/x/hal").mkdirs()
         File(root, "devices/x/hal/codes.tsv").writeText("java\tApp\tapp/src/org/two/Codes.java\tpublic\nTvManager\tTV_LONG_NAME\t12\tlongName\tint\tget\tApp,Other\twhy\n-\tMETA\t0xff\tmeta\t-\tmeta\tApp\twhy\nTvManager\tTV_NO\t3\tno\t-\tget\tOther\twhy\n")

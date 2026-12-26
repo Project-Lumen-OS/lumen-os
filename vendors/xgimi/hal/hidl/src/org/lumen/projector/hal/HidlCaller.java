@@ -54,6 +54,7 @@ abstract class HidlCaller {
      */
     synchronized boolean connectInternal(IHwBinder.DeathRecipient death, long cookie) {
         if (binder != null) return true;
+        if (refused()) return false;
         try {
             IHwBinder b = HwBinder.getService(descriptor, INSTANCE, false);
             if (b == null) return false;
@@ -69,6 +70,9 @@ abstract class HidlCaller {
             return false;
         }
     }
+
+    /** The vendor has another table of calls than this app: no connection, so nothing is ever sent. */
+    boolean refused() { return false; }
 
     /** Forget the binder after a death notice (no HAL call). */
     public synchronized void dropConnection() {

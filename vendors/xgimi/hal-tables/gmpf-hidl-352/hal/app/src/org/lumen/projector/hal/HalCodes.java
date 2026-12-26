@@ -11,6 +11,9 @@ package org.lumen.projector.hal;
 final class HalCodes {
     private HalCodes() {}
 
+    /** The SHA-256 of the stock library that the numbers are from (StockLibrary). */
+    static final String LIBRARY = "635b586c08c7716bc0a74a3d9aab0c775704e13e2d505e522c08c29934f37017";
+
     // IGmpf
     static final HidlCode GMPF_GET_SOUND_PROCESS_TYPE = new HidlCode(26, "getSoundProcessType", null);
     static final HidlCode GMPF_SET_SOUND_PROCESS_TYPE = new HidlCode(27, "setSoundProcessType", null);

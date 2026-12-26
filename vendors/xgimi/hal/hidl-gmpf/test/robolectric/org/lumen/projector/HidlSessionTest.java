@@ -13,6 +13,9 @@ import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
 import org.lumen.hdmi.InputWindow;
+import org.lumen.projector.hal.GmpfClient;
+import org.lumen.projector.ui.DialogPanel;
+import org.lumen.projector.ui.OverlayHost;
 import org.lumen.testkit.AppProcess;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowProcess;
@@ -26,6 +29,9 @@ import org.robolectric.util.ReflectionHelpers;
 @Config(shadows = {FakeHwBinder.class, FakeHwParcel.class})
 public final class HidlSessionTest extends GmpfSession {
     private static final int PID = 4321;
+    /** What the numbers of the calls are compared with before the first one. */
+    private static final Object LIBRARY = ReflectionHelpers.getStaticField(GmpfClient.class, "LIBRARY");
+    private static final Class<?> FOUND = LIBRARY.getClass().getDeclaredClasses()[0];
 
     @Before public void process() { ShadowProcess.setPid(PID); }
 
@@ -87,6 +93,32 @@ public final class HidlSessionTest extends GmpfSession {
         assertThat(Vendor.CALLS).isEmpty();
         run(100);
         assertThat(Vendor.calls().get(0)).isEqualTo("7500 298(pid, callback)");
+    }
+
+    /** Its library has another method behind a number: the same call would move something else there. The user reads why, once in a boot and again at a press. */
+    @Test public void aVendorWithAnotherTableOfCallsHearsNothing() {
+        ReflectionHelpers.setField(LIBRARY, "found", ReflectionHelpers.getStaticField(FOUND, "OTHER"));
+        try {
+            prop("sys.boot_completed", "1");
+            prop("vendor.xgimi.ledOn", "true");
+            prop("init.svc.bootanim", "stopped");
+            Vendor.second = true;
+            startProcess();
+            run(60_000);
+            assertThat(hal.client().refused()).isTrue();
+            assertThat(diagnostics()).contains("refused");
+            assertThat(hal.client2().isConnected()).isFalse();
+            hal.onBootCompleted();
+            settle();
+            assertThat(OverlayHost.get(app).current()).isInstanceOf(DialogPanel.class);
+            OverlayHost.get(app).dismissAll(false);
+            assertThat(hal.focus().requestAutofocus()).isEqualTo(HalController.REQ_NOT_READY);
+            settle();
+            assertThat(Vendor.CALLS).isEmpty();
+        } finally {
+            ReflectionHelpers.setField(LIBRARY, "found", null);
+            OverlayHost.get(app).dismissAll(false);
+        }
     }
 
     @Test public void aMoveThatADeadProcessLeftRunningIsStoppedFirst() {
@@ -235,7 +267,7 @@ public final class HidlSessionTest extends GmpfSession {
         prop("init.svc.gmpf_main", "running");
         prop("init.svc.gmpfHw", "running");
         assertThat(diagnostics()).isEqualTo("ro.lumen.version: 1.0\nvendor.xgimi.ledOn: true\ngmpf_main: running\ngmpfHw: running\n"
-                + "HAL: connected\nIGmpf2: not connected (lazy)\nHandshake: done\nsystemUIState / bootAnimState: 1 / 2\n"
+                + "HAL: connected\nIGmpf2: not connected (lazy)\nTable of calls: /vendor/lib64/xgimi.hardware.gmpf@1.0.so: UNREAD\nHandshake: done\nsystemUIState / bootAnimState: 1 / 2\n"
                 + "Focus motor: idle\nRecent focus events: none");
     }
 

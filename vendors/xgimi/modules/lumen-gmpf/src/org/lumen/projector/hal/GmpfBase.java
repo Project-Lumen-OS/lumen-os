@@ -110,8 +110,8 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
     }
 
     /**
-     * The vendor is there and its interface is one that this Lumen OS does not know: nothing was sent, and no wait changes
-     * that. HIDL has no such question, so there it is false.
+     * The interface of the vendor is one that this Lumen OS does not know, by its hash (AIDL) or by the library that numbers
+     * its calls (HIDL): nothing was sent, and no wait changes that.
      */
     public boolean refused() { return false; }
 
