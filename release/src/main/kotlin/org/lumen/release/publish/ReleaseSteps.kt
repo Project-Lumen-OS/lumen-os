@@ -148,7 +148,12 @@ internal class Release(private val root: Path, private val given: Given, private
         "releaseOffers", "releaseOffersCheck" -> OffersStep(root, models, given, token() != null, { hub(repository = it) }, say).run(red = task == "releaseOffersCheck")
         "releaseStage" -> stage()
         "releaseKnown" -> known()
-        "signedFiles" -> given.need("model", "imageVersion", "order", "handover", "to").let { (model, version, order, handover, to) -> signedFiles(root.resolve(handover), model, version, root.resolve(order), root.resolve(to)) }
+        "signedFiles" -> given.need("imageVersion", "order", "handover", "to").let { (version, order, handover, to) ->
+            val waits = signedFiles(root.resolve(handover), given.list("models").ifEmpty { given.need("model") }, version, root.resolve(order), root.resolve(to))
+            // For signed.sh: one file for each model that waits, with its question.
+            given["waiting"]?.let { folder -> for ((model, question) in waits) Files.writeString(Files.createDirectories(root.resolve(folder)).resolve(model), "${question.first}\t${question.second}\n") }
+            if (waits.isNotEmpty()) throw Unsigned(waits.keys.joinToString(" "))
+        }
         "releasePrune" -> prune()
         else -> throw Refused("there is no step $task")
     }

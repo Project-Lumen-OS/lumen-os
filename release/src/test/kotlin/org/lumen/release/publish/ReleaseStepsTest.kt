@@ -58,12 +58,11 @@ class ReleaseStepsTest {
 
     @Test fun `a signature that is missing leaves its mark for the workflow`() {
         Files.writeString(Files.createDirectories(dir.resolve("order/objects")).resolve("a".repeat(64)), "x")
-        Files.writeString(Files.createDirectory(dir.resolve("order/g0111")).resolve("order.tsv"), "x\n")
+        Files.writeString(Files.createDirectory(dir.resolve("order/g0111")).resolve("order.tsv"), "x\t${"a".repeat(64)}\n")
         Files.createDirectory(dir.resolve("handover"))
-        fun ask(version: String) = ReleaseSteps().apply(Checkout.root.toFile(), listOf("signedFiles", "model=g0111", "imageVersion=$version", "order=$dir/order", "handover=$dir/handover", "to=$dir/signed", "waits=$dir/waits")).single()
+        fun ask(version: String) = ReleaseSteps().apply(Checkout.root.toFile(), listOf("signedFiles", "model=g0111", "imageVersion=$version", "order=$dir/order", "handover=$dir/handover", "to=$dir/signed", "waiting=$dir/waiting")).single()
         assertThat(ask("1.0.10-beta5")).contains("Start signer.jar on the computer with the keys")
-        assertThat(Files.readString(dir.resolve("waits"))).contains("files-g0111-")
+        assertThat(Files.readString(dir.resolve("waiting/g0111"))).matches("files-g0111-[^\t]+\t[0-9a-f]{64}\n")
         assertThat(ask("a version")).contains("is no model with a version")
-        assertThat(Files.exists(dir.resolve("waits"))).isFalse()
     }
 }
