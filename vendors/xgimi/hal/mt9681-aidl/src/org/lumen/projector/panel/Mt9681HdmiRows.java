@@ -57,7 +57,7 @@ public final class Mt9681HdmiRows extends Mt9681Rows {
             case PICTURE_ASPECT: {
                 int v = aspectValue(value);
                 if (v < 0) throw new IllegalArgumentException("aspect " + value);
-                if (HdmiSequences.aspectGameRefused(hal.pictureMode(), hdmi.gameProp())) return Result.refused(R_GAME, readNow());
+                if (HdmiSequences.aspectGameRefused(page.pictureMode(), hdmi.gameProp())) return Result.refused(R_GAME, readNow());
                 return check(HdmiSequences.aspectSet(hdmi, v) == v);
             }
             default:

@@ -8,8 +8,8 @@ import org.lumen.aipq.AiPqDriver;
 import org.lumen.aipq.AiPqVendor;
 import org.lumen.aipq.PictureHold;
 import org.lumen.projector.display.Mt9681Stereo;
-import org.lumen.projector.hal.Gmpf;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.PictureGmpf;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.video.Mt9681VideoFormat;
@@ -35,7 +35,7 @@ public final class AiScenes {
     /** Process start, main thread, once. */
     public static synchronized void install(Context ctx) {
         if (sDriver != null) return;
-        AiPqDriver d = new AiPqDriver(TAG, task -> HalThread.post("ai picture", g -> task.run(new Vendor(g))),
+        AiPqDriver d = new AiPqDriver(TAG, task -> HalThread.post("ai picture", g -> task.run(new Vendor(g.picture))),
                 MODEL_SCENE, MODEL_MULTIPQ);
         sDriver = d;
         PictureChecks.checks(AiScenes::holdCheck);                // the checks after a menu write (an iris the user set)
@@ -71,7 +71,7 @@ public final class AiScenes {
     }
 
     /** Right after the menu's own 33 (Gmpf.pictureModeWritten, the menu worker): the vendor event of that write. */
-    public static void afterOwnWrite(Gmpf g, int mode) {
+    public static void afterOwnWrite(PictureGmpf g, int mode) {
         AiPqDriver d = sDriver;
         if (d != null) d.afterOwnWrite(new Vendor(g), mode);
     }
@@ -81,9 +81,9 @@ public final class AiScenes {
      * playing, as on the gmpf projectors (no Chinese firmware content on Lumen).
      */
     private static final class Vendor implements AiPqVendor {
-        private final Gmpf g;
+        private final PictureGmpf g;
 
-        public Vendor(Gmpf g) { this.g = g; }
+        public Vendor(PictureGmpf g) { this.g = g; }
 
         @Override public int pictureMode() throws Exception { return g.pictureMode(); }
         @Override public void setPictureMode(int mode) throws Exception { g.aiSceneSet(mode); }
@@ -113,11 +113,11 @@ public final class AiScenes {
      */
     private static void holdCheck(long ms) {
         HalThread.postDelayed("picture holds", g -> {
-            if (PictureHolds.threeD().active()) PictureHoldTable.look(Mt9681Stereo.read(g), g, g, g);
-            if (PictureHolds.rbe3d().active()) logHold("rainbow reduction in 3d", () -> PictureHoldTable.lookRbe(Mt9681Stereo.read(g), g, g, g, g));
-            if (PictureHolds.frame3d().owes()) logHold("original frame in 3d", () -> PictureHoldTable.lookFrame(Mt9681Stereo.read(g), g));
-            logHold("contrast hold", () -> PictureHolds.hold().checkAll(PictureHoldTable.table(g, g, g, g)));
-            logHold("iris light hold", () -> PictureChecks.narrow(g, StockLight.boost(Unit.model())));
+            if (PictureHolds.threeD().active()) PictureHoldTable.look(Mt9681Stereo.read(g.stereo), g.picture, g.picture, g.stereo);
+            if (PictureHolds.rbe3d().active()) logHold("rainbow reduction in 3d", () -> PictureHoldTable.lookRbe(Mt9681Stereo.read(g.stereo), g.picture, g.picture, g.picture, g.stereo));
+            if (PictureHolds.frame3d().owes()) logHold("original frame in 3d", () -> PictureHoldTable.lookFrame(Mt9681Stereo.read(g.stereo), g.picture));
+            logHold("contrast hold", () -> PictureHolds.hold().checkAll(PictureHoldTable.table(g.picture, g.picture, g.picture, g.stereo)));
+            logHold("iris light hold", () -> PictureChecks.narrow(g.picture, StockLight.boost(Unit.model())));
         }, ms);
     }
 

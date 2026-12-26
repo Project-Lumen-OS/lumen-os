@@ -5,13 +5,13 @@ import android.os.Parcel;
 import android.os.RemoteException;
 
 import org.lumen.projector.geometry.GeometryHal;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.GeometryGmpf;
 import org.lumen.projector.hal.GmpfCall;
 
 /**
  * The picture rotation.
  */
-public final class RotationGmpf extends Gmpf implements RotationHal {
+public final class RotationGmpf extends GeometryGmpf implements RotationHal {
     /**
      * 142 getScreenRotationInfo(out ScreenRotationInfo_st): reply = boolean, then the out parcelable (int non-null, int
      * size, float minAng, maxAng, curAng, startAng; a longer one is skipped by its size). Null when the vendor says false.

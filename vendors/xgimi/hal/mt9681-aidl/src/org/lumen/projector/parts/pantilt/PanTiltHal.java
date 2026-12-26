@@ -39,7 +39,7 @@ public interface PanTiltHal {
     boolean moveAkTriggerSet(boolean on) throws Exception;
 
     /**
-     * DisplayManager setKstPrepare(enter, type), type Hal.PREPARE_SHIFT here: stock OnlyDisplacementView tells the vendor
+     * DisplayManager setKstPrepare(enter, type), type GeometryHal.PREPARE_SHIFT here: stock OnlyDisplacementView tells the vendor
      * a displacement session starts at the page's first key (true) and ends at its close (false).
      */
     boolean kstPrepare(boolean enter, int type) throws Exception;

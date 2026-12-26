@@ -5,7 +5,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.game.PictureResets;
-import org.lumen.projector.hal.Hal;
+import org.lumen.projector.picture.PicturePageHal;
 import org.lumen.projector.source.HdmiHal;
 
 import java.util.Set;
@@ -16,14 +16,14 @@ import java.util.Set;
  */
 public abstract class Mt9681Rows {
     public final RowsEnv env;
-    public final Hal hal;
+    public final PicturePageHal page;
     public final HdmiHal hdmi;
     public final Mt9681Features.Host host;
     public final Set<FeatureId> features;
 
     public Mt9681Rows(RowsEnv env) {
         this.env = env;
-        this.hal = env.hal;
+        this.page = env.page;
         this.hdmi = env.hdmi;
         this.host = env.host;
         this.features = env.features;

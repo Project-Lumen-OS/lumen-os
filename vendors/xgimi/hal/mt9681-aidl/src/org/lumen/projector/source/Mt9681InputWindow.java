@@ -11,7 +11,7 @@ import android.view.WindowManager;
 import org.lumen.core.android.LumenCore;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.hdmiports.HdmiPorts;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.HalThread;
 
 /**
@@ -59,11 +59,11 @@ public final class Mt9681InputWindow implements InputWindow.Host {
         else Log.i(TAG, line);
     }
 
-    private InputWindow.Vendor vendor(Gmpf g) {
+    private InputWindow.Vendor vendor(Clients g) {
         return new InputWindow.Vendor() {
-            @Override public int read() throws Exception { return g.currentInputSource(); }
+            @Override public int read() throws Exception { return g.hdmi.currentInputSource(); }
 
-            @Override public boolean switchTo(int source) throws Exception { return g.switchInputSource(source); }
+            @Override public boolean switchTo(int source) throws Exception { return g.hdmi.switchInputSource(source); }
 
             @Override public void beforePort() { Mt9681AreaReset.onPlayerStart(screen(), g); }
 

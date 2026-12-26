@@ -2,7 +2,6 @@
 package org.lumen.projector.picture;
 
 import org.lumen.menu.PictureNow;
-import org.lumen.projector.hal.Hal;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.source.HdmiHal;
 import org.lumen.projector.source.HdmiSequences;
@@ -29,7 +28,7 @@ public final class Mt9681PictureNow {
     }
 
     /** HAL thread: for a surface without a read pass of its own (the signal card, the menu over the eye cover). */
-    public static PictureNow read(Hal hal, HdmiHal hdmi, ColorHal color, ModelMenu menu, Set<Integer> userIds) throws Exception {
+    public static PictureNow read(PicturePageHal hal, HdmiHal hdmi, ColorHal color, ModelMenu menu, Set<Integer> userIds) throws Exception {
         int mode = hal.pictureMode();
         boolean game;
         try {

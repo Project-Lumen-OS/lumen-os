@@ -68,9 +68,9 @@ public final class VendorSleep {
         java.util.concurrent.CountDownLatch done = new java.util.concurrent.CountDownLatch(1);
         HalThread.post("vendor sleep before the sleep", g -> {
             try {
-                if (sPrepared || SleepSequences.lightStandby(g, temperatureErr, otaOnBoot) != null) return;
+                if (sPrepared || SleepSequences.lightStandby(g.power, temperatureErr, otaOnBoot) != null) return;
                 if (stockPowerOff(c, "before the sleep")) return;   // getShutdownMode comes before the prepare
-                SleepSequences.prepare(g);
+                SleepSequences.prepare(g.power);
                 sPrepared = true;
                 Log.i(Unit.TAG, "sleep: vendor goToSleep(0, 0) sent before the sleep (stock xgimiPrepareSleep in goToSleep)");
             } finally {
@@ -102,7 +102,7 @@ public final class VendorSleep {
                     Log.i(Unit.TAG, "sleep: the vendor prepare went out before the sleep, nothing more at SCREEN_OFF");
                     return;
                 }
-                String light = SleepSequences.sleep(g, temperatureErr, otaOnBoot, () -> stockPowerOff(c, "screen off"));
+                String light = SleepSequences.sleep(g.power, temperatureErr, otaOnBoot, () -> stockPowerOff(c, "screen off"));
                 if (light == null) {
                     if (sPoweringOff) return;
                     sSuspendsAtSleep = at;
@@ -134,9 +134,9 @@ public final class VendorSleep {
             if (prefs(c).getBoolean(LIGHT, false)) {
                 prefs(c).edit().putBoolean(LIGHT, false).commit();
                 try {
-                    g.lightWake();
+                    g.power.lightWake();
                     music(c, AudioManager.ADJUST_UNMUTE);
-                    LightSequences.on(g);
+                    LightSequences.on(g.power);
                     Log.i(Unit.TAG, "wake: light standby ended, vendor wakeUp(2) sent (stock SleepThread)");
                 } finally {
                     if (sLight != null) sLight.release();
@@ -145,7 +145,7 @@ public final class VendorSleep {
             }
             if (before == null || !before.equals(now)) return;   // an STR ran: the power HAL resumed the vendor
             Log.i(Unit.TAG, "wake without STR: the light back (the vendor was not resumed)");
-            LightSequences.on(g);
+            LightSequences.on(g.power);
         });
     }
 

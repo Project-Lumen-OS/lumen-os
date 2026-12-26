@@ -15,11 +15,10 @@ import org.lumen.projector.geometry.CardVendor;
 import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.geometry.ZoomIo;
 import org.lumen.projector.geometry.ZoomSteps;
-import org.lumen.projector.hal.Hal;
 
 /** The steps of the network API on an MT9681 projector: the calls of the screen, and what became of them: done, at the end, or not done. */
 public final class LensStepsTest {
-    private static final String LEFT = "shiftMove[" + Hal.SHIFT_LEFT + "]", STOP = "shiftMove[" + Hal.SHIFT_STOP + "]", SETTLE = "shiftCompensation[]",
+    private static final String LEFT = "shiftMove[" + ZoomHal.SHIFT_LEFT + "]", STOP = "shiftMove[" + ZoomHal.SHIFT_STOP + "]", SETTLE = "shiftCompensation[]",
             LAST = "pushPullScreenState[0]";
 
     private final MovingVendor vendor = new MovingVendor();
@@ -58,7 +57,7 @@ public final class LensStepsTest {
     public void theWordsAreThoseOfThePictureAlsoUnderACeiling() {
         vendor.put = Placement.FRONT_CEILING;
         run(LensSteps.SHIFT, LensSteps.LEFT, 1);
-        assertThat(vendor.sent).contains("shiftMove[" + Hal.SHIFT_RIGHT + "]");
+        assertThat(vendor.sent).contains("shiftMove[" + ZoomHal.SHIFT_RIGHT + "]");
         assertThat(vendor.sent).doesNotContain(LEFT);
     }
 

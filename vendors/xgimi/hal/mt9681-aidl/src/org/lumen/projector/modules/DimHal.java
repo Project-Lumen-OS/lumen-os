@@ -29,7 +29,7 @@ public interface DimHal {
     /** The game mode properties (GameState.running). */
     int[] gameProp() throws Exception;
 
-    /** The vendor's dynamic black (DBLE) read: Sequences.dynamicBlackOn. */
+    /** The vendor's dynamic black (DBLE) read: PicturePageSequences.dynamicBlackOn. */
     int dynamicBlack() throws Exception;
 
     /** The vendor's dynamic black on or off. */

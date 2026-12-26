@@ -3,12 +3,12 @@ package org.lumen.projector.ak;
 
 import android.util.Log;
 
+import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.hal.HalThread;
-import org.lumen.projector.hal.Sequences;
 
 /**
  * The MT9681 app's side of the one auto keystone screen (core AkScreen, AkHost): the ack on the lumen-hal thread
- * (Sequences.akShown = DisplayManager 68 uiAkDisplay), no lamp-only standby on this app, and the measured boards as the
+ * (GeometrySequences.akShown = DisplayManager 68 uiAkDisplay), no lamp-only standby on this app, and the measured boards as the
  * pattern (the stock SystemUI of these firmwares draws ak4_bg, or the LCK steps on the short-throw models, and has the
  * 108 step). The screen's window and cards are the core's (OverlayHost, Notify), as in the other apps.
  */
@@ -18,7 +18,7 @@ public final class Mt9681AkHost implements AkHost {
 
     @Override public boolean ack(int type) {
         HalThread.post("ak ack " + type, g -> {
-            Sequences.akShown(g, type);
+            GeometrySequences.akShown(g.geometry, type);
             Log.i(TAG, "68 uiAkDisplay(" + type + ") sent");
         });
         return true;

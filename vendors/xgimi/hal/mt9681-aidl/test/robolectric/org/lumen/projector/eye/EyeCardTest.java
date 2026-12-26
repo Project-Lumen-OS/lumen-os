@@ -24,7 +24,7 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.projector.R;
-import org.lumen.projector.hal.Hal;
+import org.lumen.projector.hal.Clients;
 import org.lumen.projector.panel.Mt9681EyeRows;
 import org.lumen.projector.panel.Mt9681Features;
 import org.lumen.testkit.NamedResources;
@@ -51,12 +51,12 @@ public final class EyeCardTest {
 
     private final List<String> sent = new ArrayList<>(), written = new ArrayList<>();
     private boolean on = true, answers = true, takes = true, closed;
-    private int mode = Hal.EYE_MODE_FOLLOW;
+    private int mode = EyeHal.EYE_MODE_FOLLOW;
     private Ask ask;
     /** What waits for the vendor, null when it answers at once. */
     private List<Runnable> waiting;
 
-    private final Hal vendor = (Hal) Proxy.newProxyInstance(Hal.class.getClassLoader(), new Class<?>[] {Hal.class}, (p, m, a) -> {
+    private final EyeHal vendor = (EyeHal) Proxy.newProxyInstance(EyeHal.class.getClassLoader(), new Class<?>[] {EyeHal.class}, (p, m, a) -> {
         if (!answers) throw new IllegalStateException("no answer");
         switch (m.getName()) {
             case "eyeSwitch": sent.add("switch"); return on;
@@ -86,7 +86,7 @@ public final class EyeCardTest {
         ask = new Ask(a, LumenTheme.DARK);
         a.setContentView(ask);
         Executor hal = r -> { if (waiting == null) r.run(); else waiting.add(r); }, main = new Handler(Looper.getMainLooper())::post;
-        Mt9681EyeRows eye = new Mt9681Features(vendor, null, null, null, null, null, null, null, (k, v) -> sent.add(k + "=" + v), "G0111", "", hal, main,
+        Mt9681EyeRows eye = new Mt9681Features(new Clients(vendor), (k, v) -> sent.add(k + "=" + v), "G0111", "", hal, main,
                 null, options).eye();
         new EyeCard(ask, eye, hal, main, written::add, () -> closed = true).open();
         idle(100);

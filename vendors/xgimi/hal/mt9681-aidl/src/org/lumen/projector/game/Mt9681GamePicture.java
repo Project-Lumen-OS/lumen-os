@@ -20,7 +20,7 @@ import java.util.Set;
 final class Mt9681GamePicture {
     private Mt9681GamePicture() {}
 
-    /** {@code features}: the model's rows (Mt9681Features.featuresOf). */
+    /** {@code features}: the model's rows (ModelRows.of). */
     static List<GamePicture.Latency> latency(PictureHal pic, ProPictureHal pro, Set<FeatureId> features) {
         List<GamePicture.Latency> out = new ArrayList<>();
         if (features.contains(FeatureId.PICTURE_MEMC)) {            // 4: the original frame, FD boost on

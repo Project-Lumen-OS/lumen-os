@@ -190,7 +190,7 @@ public final class HeldPictureTest extends Mt9681Evening {
     /** The moment after the start of a game when the app sends its values again. */
     private List<String> lookAgain() {
         sent();
-        HalThread.post("frame", g -> GameFrameRate.look(g, g, g, menu.implemented()));
+        HalThread.post("frame", g -> GameFrameRate.look(g.hdmi, g.picture, g.picture, menu.implemented()));
         settle();
         return sent();
     }

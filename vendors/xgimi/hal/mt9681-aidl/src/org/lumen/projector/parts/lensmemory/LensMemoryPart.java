@@ -8,6 +8,7 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures;
 import org.lumen.projector.Mt9681Part;
 import org.lumen.projector.Mt9681Parts;
+import org.lumen.projector.hal.PictureGmpf;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -22,6 +23,6 @@ public final class LensMemoryPart implements Mt9681Part {
     }
 
     @Override public ProjectorFeatures.LensPositions lens(Context app) {
-        return new LensRecall(LensMemory.withCopies(new LensMemoryGmpf(), LensMemoryActivity.store(app)));
+        return new LensRecall(LensMemory.withCopies(new LensMemoryGmpf(), new PictureGmpf(), LensMemoryActivity.store(app)));
     }
 }

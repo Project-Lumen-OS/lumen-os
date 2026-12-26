@@ -5,8 +5,8 @@ import org.lumen.menu.MenuJson;
 import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.GeometryOwner;
 import org.lumen.projector.geometry.Keystone;
-import org.lumen.projector.hal.Hal;
 import org.lumen.projector.parts.zoom.ZoomHal;
+import org.lumen.projector.picture.PicturePageHal;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -87,22 +87,22 @@ final class LensMemory {
     private LensSnapshot.Clock clock = LensSnapshot.REAL;
 
     LensMemory(LensMemoryHal h) {
-        this(h, null, new MemoryStore());
+        this(h, null, null, new MemoryStore());
     }
 
-    LensMemory(LensMemoryHal h, ZoomHal hal, Store store) {
+    LensMemory(LensMemoryHal h, ZoomHal hal, PicturePageHal page, Store store) {
         this.h = h;
-        this.lens = hal == null ? null : lens(hal);
+        this.lens = hal == null ? null : lens(hal, page);
         this.store = store;
     }
 
     /** The page's list with Lumen's own copies: one client that is both the list's calls and the lens reads and moves. */
-    static <T extends LensMemoryHal & ZoomHal> LensMemory withCopies(T h, Store store) {
-        return new LensMemory(h, h, store);
+    static <T extends LensMemoryHal & ZoomHal> LensMemory withCopies(T h, PicturePageHal page, Store store) {
+        return new LensMemory(h, h, page, store);
     }
 
-    /** The family's calls as the lens snapshot asks for them: the stock pages' reads and moves over {@link Hal}. */
-    static LensSnapshot.Lens lens(ZoomHal h) {
+    /** The family's calls as the lens snapshot asks for them: the stock pages' reads and moves over the zoom and the light. */
+    static LensSnapshot.Lens lens(ZoomHal h, PicturePageHal page) {
         return new LensSnapshot.Lens() {
             @Override public void zoomStart() throws Exception {
                 GeometryOwed.owe(GeometryOwed.ZOOM);
@@ -127,18 +127,18 @@ final class LensMemory {
             @Override public String shiftHalls() throws Exception { return h.shiftHalls(); }
 
             @Override public boolean shiftAim(LensSnapshot.Axis axis, int hall) throws Exception {
-                return h.shiftAim(axis == LensSnapshot.Axis.H ? Hal.SHIFT_AIM_H : Hal.SHIFT_AIM_V, hall);
+                return h.shiftAim(axis == LensSnapshot.Axis.H ? ZoomHal.SHIFT_AIM_H : ZoomHal.SHIFT_AIM_V, hall);
             }
 
-            @Override public int irisLevel() throws Exception { return h.irisLevel(); }
+            @Override public int irisLevel() throws Exception { return page.irisLevel(); }
 
-            @Override public void irisLevelSet(int level) throws Exception { h.irisLevelSet(level); }
+            @Override public void irisLevelSet(int level) throws Exception { page.irisLevelSet(level); }
 
-            @Override public int lightLevel() throws Exception { return h.lightLevel(); }
+            @Override public int lightLevel() throws Exception { return page.lightLevel(); }
 
-            @Override public boolean lightTakes(int level) { return level >= Hal.LIGHT_MIN && level <= Hal.LIGHT_MAX; }
+            @Override public boolean lightTakes(int level) { return level >= PicturePageHal.LIGHT_MIN && level <= PicturePageHal.LIGHT_MAX; }
 
-            @Override public void lightLevelSet(int level) throws Exception { h.lightLevelSet(level); }
+            @Override public void lightLevelSet(int level) throws Exception { page.lightLevelSet(level); }
 
             /** The keystone grid's four corners (Keystone.CORNER order), in the four-point mode only. */
             @Override public int[] corners() throws Exception { return Keystone.corners(h.keystoneGet()); }

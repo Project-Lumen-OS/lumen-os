@@ -4,8 +4,8 @@ package org.lumen.projector.panel;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.hal.HalToggle;
-import org.lumen.projector.hal.Sequences;
 
 import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.menu.utils.MenuValues.read;
@@ -19,12 +19,12 @@ final class Mt9681PowerRows extends Mt9681Rows {
 
     public void readRows(MenuState.Builder b) {
         if (!features.contains(FeatureId.POWER_ON_AC)) return;
-        read(b, x -> x.on(FeatureId.POWER_ON_AC, hal.get(HalToggle.POWER_ON_AC)));
+        read(b, x -> x.on(FeatureId.POWER_ON_AC, env.geometry.get(HalToggle.POWER_ON_AC)));
     }
 
     @Override public Result set(FeatureId feature, String value) throws Exception {
         if (feature != FeatureId.POWER_ON_AC) return null;
         boolean want = onOff(value);
-        return check(Sequences.toggle(hal, HalToggle.POWER_ON_AC, want) == want);
+        return check(GeometrySequences.toggle(env.geometry, HalToggle.POWER_ON_AC, want) == want);
     }
 }

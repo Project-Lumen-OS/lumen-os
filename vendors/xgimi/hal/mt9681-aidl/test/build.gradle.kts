@@ -49,9 +49,9 @@ val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.r
 val app = listOf(lumen.moduleDir) + lumen.projector + modules
 val sources = app.map { it.resolve("src") }.filter { it.isDirectory }
 
-lumen.classes("main", sources, "org/lumen/menu/LensPulse.java",
-    *listOf("geometry/GeometryOwed", "geometry/GeometrySession", "geometry/ZoomSteps", "hal/Sequences", "display/Mt9681Stereo", "game/Mt9681GameSteps",
-        "model/ModelMenu", "model/RealCinema", "modules/DbleStrength", "modules/ModuleCaps", "modules/VssBuffer",
+lumen.classes("main", sources, "org/lumen/hal/GmpfModel.java", "org/lumen/menu/LensPulse.java", "org/lumen/menu/MenuProfile.java",
+    *listOf("geometry/GeometryOwed", "geometry/GeometrySession", "geometry/ZoomSteps", "eye/EyeSequences", "game/GameWrites", "game/Mt9681GameSteps",
+        "model/ModelRows", "model/RealCinema", "modules/DbleStrength", "modules/ModuleCaps", "modules/VssBuffer", "panel/Mt9681Rules", "picture/ColorSequences", "picture/ProPictureSequences",
         "parts/darkscene/SubtitleMask", "parts/irislight/IrisLight", "parts/lensmemory/LensRecall", "parts/pantilt/PanTiltShift",
         "parts/serial/SerialCommand", "parts/serial/SerialId", "parts/uniformity/ColorUniformityEditor", "parts/zoom/Mt9681Zoom")
         .map { "org/lumen/projector/$it.java" }.toTypedArray())

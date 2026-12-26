@@ -4,7 +4,7 @@ package org.lumen.projector.source;
 import android.util.Log;
 
 import org.lumen.hdmi.SwitchBlank;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.model.Unit;
 
@@ -54,12 +54,12 @@ public final class Mt9681SwitchBlank {
         return sRule;
     }
 
-    private static SwitchBlank.Out out(Gmpf g) {
+    private static SwitchBlank.Out out(Clients g) {
         return new SwitchBlank.Out() {
             @Override public void screen(boolean on) {
                 String head = "DM 168 setScreenOnOffWithAction(" + on + ", " + SwitchBlank.ACTION_SWITCH_SOURCE + ")";
                 try {
-                    Log.i(TAG, head + " -> " + g.switchScreen(on));
+                    Log.i(TAG, head + " -> " + g.power.switchScreen(on));
                 } catch (Throwable t) {
                     Log.w(TAG, head + " -> not delivered: " + t);
                 }
@@ -72,7 +72,7 @@ public final class Mt9681SwitchBlank {
     }
 
     /** HAL thread, right before TV 3 switchInputSource(source). */
-    static void onSwitch(Gmpf g, int source) {
+    static void onSwitch(Clients g, int source) {
         rule().onSwitch(source, out(g));
     }
 

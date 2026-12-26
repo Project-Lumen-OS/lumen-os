@@ -33,4 +33,28 @@ public interface SoundHal {
 
     /** GmAudioManager 24 setVolumeBalanceEnable. */
     boolean volumeBalanceSet(boolean on) throws Exception;
+
+    /** GmAudioManager 7 getSoundeffect. */
+    int soundEffect() throws Exception;
+
+    /** GmAudioManager 6 setSoundeffect(stock SoundEnum value). */
+    void soundEffectSet(int mode) throws Exception;
+
+    /**
+     * GmAudioManager 2 setAudioOutput, EN_XGIMI_AUDIO_PATH as the stock libxgimiaudiopolicy.so sends it (stock
+     * newsettings VoiceEnum: INTERNAL_SPEAKER 0, ARC 2, BLUETOOTH 3, HEADSET 4, USB 6) and 100 = the switch start.
+     * Never 1 (SPDIF: the X50 has no optical jack, feature support_spdif=false).
+     */
+    int PATH_SPEAKER = 0;
+    /** The optical jack (stock threadInit for a SPDIF sink; only models whose audio.ini has spdif_jack_type 1). */
+    int PATH_SPDIF = 1;
+    int PATH_ARC = 2;
+    int PATH_BT = 3;
+    int PATH_WIRED = 4;
+    int PATH_USB = 6;
+    int PATH_SWITCHING = 100;
+
+    void audioOutput(int path) throws Exception;
+
+    int audioOutputRead() throws Exception;
 }

@@ -48,14 +48,14 @@ public final class FocusEvents {
     /** SCREEN_ON: the callback if the vendor has not got it yet; a no-op otherwise. */
     public static void onScreenOn() {
         HalThread.post("focus callback screen on", g -> {
-            if (g.focusCallbackSet(FocusEvents::onEvent)) Log.i(TAG, "focus event callback registered again (new vendor binder)");
+            if (g.events.focusCallbackSet(FocusEvents::onEvent)) Log.i(TAG, "focus event callback registered again (new vendor binder)");
         });
     }
 
     private static void register(long waited) {
         HalThread.postDelayed("focus callback", g -> {
             try {
-                g.focusCallbackSet(FocusEvents::onEvent);
+                g.events.focusCallbackSet(FocusEvents::onEvent);
             } catch (Exception e) {
                 if (waited >= START_MAX_MS) {
                     Log.w(TAG, "focus event callback: no vendor for " + START_MAX_MS / 1000 + " s: " + e);

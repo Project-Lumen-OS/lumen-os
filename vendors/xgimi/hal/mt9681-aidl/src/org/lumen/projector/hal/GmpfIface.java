@@ -8,7 +8,6 @@ package org.lumen.projector.hal;
 import org.lumen.hal.AidlTransport;
 import org.lumen.hal.HashRule;
 
-
 public enum GmpfIface implements AidlTransport.Service {
     DISPLAY("xgimi.hardware.gmpf.IDisplayManager"),
     FOCUS("xgimi.hardware.gmpf.IProjectorFocusManager"),

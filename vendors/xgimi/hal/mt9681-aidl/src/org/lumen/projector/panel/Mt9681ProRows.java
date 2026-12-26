@@ -29,7 +29,7 @@ final class Mt9681ProRows extends Mt9681Rows {
     Mt9681ProRows(RowsEnv env) { super(env); }
 
     /** Is {@code f} one of this model's rows, with a client to send it? */
-    boolean has(FeatureId f) { return features.contains(f) && env.menu.has(f) && env.pro != null; }
+    boolean has(FeatureId f) { return features.contains(f) && env.menu.has(f); }
 
     /** The rows in the stock order of the professional page, then the senior colour row. */
     public void readRows(MenuState.Builder b) {
@@ -72,8 +72,8 @@ final class Mt9681ProRows extends Mt9681Rows {
      */
     void keepHdrMapping(VendorSideEffects.Action gameSwitch) throws Exception {
         ProPictureHal p = env.pro;
-        if (GameHdr.picked() || p == null || !has(FeatureId.PICTURE_HDR_MAPPING)
-                || !ProPictureSequences.hdrMappingAllowed(p.hdrType(), hal.pictureMode())) {
+        if (GameHdr.picked() || !has(FeatureId.PICTURE_HDR_MAPPING)
+                || !ProPictureSequences.hdrMappingAllowed(p.hdrType(), page.pictureMode())) {
             gameSwitch.run();
             return;
         }
@@ -86,7 +86,7 @@ final class Mt9681ProRows extends Mt9681Rows {
     /** The AI contrast of the user's option Same contrast and DBLE everywhere (PictureHolds), null without its row. */
     private org.lumen.aipq.PictureHold.Field aiField() {
         PictureHal ai = env.picture;
-        return ai == null || env.pro == null || !features.contains(FeatureId.PICTURE_AI_CONTRAST) ? null
+        return ai == null || !features.contains(FeatureId.PICTURE_AI_CONTRAST) ? null
                 : PictureHoldTable.ai(ai, env.pro);
     }
 
@@ -105,7 +105,7 @@ final class Mt9681ProRows extends Mt9681Rows {
         switch (feature) {
             case PICTURE_COLOR_TEMP: {
                 if (!env.menu.colorTemp(value)) throw new IllegalArgumentException("colour temperature " + value);
-                int mode = hal.pictureMode();
+                int mode = page.pictureMode();
                 if (!ProPictureSequences.colorTempAllowed(mode)) return Result.refused(R_NOT_OFFICE, readNow());
                 return check(value.equals(ProPictureSequences.colorTempSet(p, value, env.menu)));
             }
@@ -127,7 +127,7 @@ final class Mt9681ProRows extends Mt9681Rows {
             case PICTURE_HDR_MAPPING: {
                 boolean want = onOff(value);
                 int type = p.hdrType();
-                if (!ProPictureSequences.hdrMappingAllowed(type, hal.pictureMode())) return Result.refused(R_HDR10, readNow());
+                if (!ProPictureSequences.hdrMappingAllowed(type, page.pictureMode())) return Result.refused(R_HDR10, readNow());
                 boolean done = ProPictureSequences.hdrMappingSet(p, want) == want;
                 if (done) pickedInGame(type, want);
                 PictureHolds.after(aiField());                           // the vendor link tone mapping -> AI contrast
@@ -143,7 +143,7 @@ final class Mt9681ProRows extends Mt9681Rows {
             case PICTURE_NOISE:
                 return check(value.equals(ProPictureSequences.noiseSet(p, value)));
             default: {                                                    // EYE_ELDER_COLOR
-                int mode = hal.pictureMode();
+                int mode = page.pictureMode();
                 if (!ProPictureSequences.elderAllowed(mode)) {
                     return Result.refused(ProPictureSequences.colorTempAllowed(mode) ? R_UNAVAILABLE : R_NOT_OFFICE, readNow());
                 }
@@ -178,15 +178,15 @@ final class Mt9681ProRows extends Mt9681Rows {
      */
     Result pageRule(FeatureId f) throws Exception {
         String why = PictureSettingsRule.check(PICTURE_PAGES, f, () -> HdmiSequences.gameHere(hdmi),
-                hal::pictureMode, () -> env.pro == null ? null : env.pro.hdrType());
+                page::pictureMode, env.pro::hdrType);
         return why == null ? null : Result.refused(why, readNow());
     }
 
     /** The same three reads with every state read (148, then 34, then 78 only in AI or Performance), null when one fails. */
     PictureSettingsRule.Reads readPage() {
         try {
-            return PictureSettingsRule.Reads.read(() -> HdmiSequences.gameHere(hdmi), hal::pictureMode,
-                    () -> env.pro == null ? null : env.pro.hdrType());
+            return PictureSettingsRule.Reads.read(() -> HdmiSequences.gameHere(hdmi), page::pictureMode,
+                    env.pro::hdrType);
         } catch (Exception e) {
             return null;
         }

@@ -4,10 +4,11 @@ package org.lumen.projector.panel;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.projector.audio.SoundHal;
-import org.lumen.projector.hal.Hal;
+import org.lumen.projector.audio.SoundSequences;
+import org.lumen.projector.eye.EyeHal;
 import org.lumen.projector.hal.HalToggle;
-import org.lumen.projector.hal.Sequences;
 import org.lumen.projector.picture.PictureItem;
+import org.lumen.projector.picture.PicturePageSequences;
 import org.lumen.projector.source.HdmiHal;
 
 /** Tokens of the X50 menu profiles and their stock wire values: plain data and pure mappings. */
@@ -17,7 +18,7 @@ public final class MenuTokens {
     /** eye options (stock more_eye_state: switch, follow, be at ease; the RS30 old line more_eye: the switch only). */
     public static final String EYE_OFF = "off", EYE_ON = "on", EYE_FOLLOW = "follow", EYE_REST = "rest";
 
-    /** sound.mode tokens in the X50 tree order (sound_effect) and their values (Sequences.SOUND_MODES). */
+    /** sound.mode tokens in the X50 tree order (sound_effect) and their values (SoundSequences.SOUND_MODES). */
     static final String[] SOUND_TOKENS = {"ai", "music", "movie", "karaoke", "sports", "standard"};
 
     /** sound.enhancement tokens in the stock sound_strong_effect order (Harman Kardon v5, DTS Virtual:X) and their process types. */
@@ -61,19 +62,19 @@ public final class MenuTokens {
     static final int[] ASPECT_VALUES = {HdmiHal.ASPECT_AUTO, HdmiHal.ASPECT_4_3, HdmiHal.ASPECT_16_9, HdmiHal.ASPECT_ORIGINAL};
 
     /**
-     * picture.iris tokens, values Sequences.IRIS_LEVELS (dynamic 0, then f/2.0 .. f/7.0 = 20 .. 70, and the single
+     * picture.iris tokens, values PicturePageSequences.IRIS_LEVELS (dynamic 0, then f/2.0 .. f/7.0 = 20 .. 70, and the single
      * iris' f/3.5 and f/5.0 = 35 and 50).
      */
     public static final String[] IRIS_TOKENS = {"dynamic", "f2", "f3", "f4", "f5_5", "f7", "f3_5", "f5"};
 
     public static int irisValue(String token) {
-        for (int i = 0; i < IRIS_TOKENS.length; i++) if (IRIS_TOKENS[i].equals(token)) return Sequences.IRIS_LEVELS[i];
+        for (int i = 0; i < IRIS_TOKENS.length; i++) if (IRIS_TOKENS[i].equals(token)) return PicturePageSequences.IRIS_LEVELS[i];
         return -1;
     }
 
     /** The token of a GetIrisLevel read, null outside the stock map (no value invented). */
     public static String irisToken(int v) {
-        for (int i = 0; i < Sequences.IRIS_LEVELS.length; i++) if (Sequences.IRIS_LEVELS[i] == v) return IRIS_TOKENS[i];
+        for (int i = 0; i < PicturePageSequences.IRIS_LEVELS.length; i++) if (PicturePageSequences.IRIS_LEVELS[i] == v) return IRIS_TOKENS[i];
         return null;
     }
 
@@ -118,12 +119,12 @@ public final class MenuTokens {
     }
 
     public static int soundValue(String token) {
-        for (int i = 0; i < SOUND_TOKENS.length; i++) if (SOUND_TOKENS[i].equals(token)) return Sequences.SOUND_MODES[i];
+        for (int i = 0; i < SOUND_TOKENS.length; i++) if (SOUND_TOKENS[i].equals(token)) return SoundSequences.SOUND_MODES[i];
         return -1;
     }
 
     public static String soundToken(int v) {
-        for (int i = 0; i < Sequences.SOUND_MODES.length; i++) if (Sequences.SOUND_MODES[i] == v) return SOUND_TOKENS[i];
+        for (int i = 0; i < SoundSequences.SOUND_MODES.length; i++) if (SoundSequences.SOUND_MODES[i] == v) return SOUND_TOKENS[i];
         return null;
     }
 
@@ -145,8 +146,8 @@ public final class MenuTokens {
         if (on == null) return null;
         if (!on) return EYE_OFF;
         if (mode == null) return null;
-        if (mode == Hal.EYE_MODE_FOLLOW) return EYE_FOLLOW;
-        if (mode == Hal.EYE_MODE_FULL) return EYE_REST;
+        if (mode == EyeHal.EYE_MODE_FOLLOW) return EYE_FOLLOW;
+        if (mode == EyeHal.EYE_MODE_FULL) return EYE_REST;
         return null;
     }
 

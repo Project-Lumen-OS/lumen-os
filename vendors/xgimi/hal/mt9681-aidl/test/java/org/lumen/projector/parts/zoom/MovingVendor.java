@@ -14,7 +14,6 @@ import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.Keystone;
 import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.Placement;
-import org.lumen.projector.hal.Hal;
 import org.lumen.projector.parts.pantilt.PanTiltHal;
 import org.lumen.projector.parts.pantilt.PanTiltMove;
 
@@ -40,8 +39,8 @@ public final class MovingVendor implements InvocationHandler {
     /** The reads of the dial are written down too. */
     boolean tellsReads;
 
-    public final ZoomHal hal = (ZoomHal) Proxy.newProxyInstance(Hal.class.getClassLoader(), new Class<?>[] {ZoomHal.class}, this);
-    public final PanTiltHal head = (PanTiltHal) Proxy.newProxyInstance(Hal.class.getClassLoader(), new Class<?>[] {PanTiltHal.class}, this);
+    public final ZoomHal hal = (ZoomHal) Proxy.newProxyInstance(ZoomHal.class.getClassLoader(), new Class<?>[] {ZoomHal.class}, this);
+    public final PanTiltHal head = (PanTiltHal) Proxy.newProxyInstance(PanTiltHal.class.getClassLoader(), new Class<?>[] {PanTiltHal.class}, this);
 
     public MovingVendor() { process(); }
 
@@ -65,7 +64,7 @@ public final class MovingVendor implements InvocationHandler {
             case "zoomRange": return read(m, args, new int[] {0, 0, opticalMax, digitalMin, digitalMax});
             case "zoomStep": return read(m, args, new int[] {0, optical, digital});
             case "zoomLimitStep": return read(m, args, new int[] {0, limit, 0});
-            case "zoomQuery": return read(m, args, (int) args[0] == Hal.ZOOM_Q_LIMIT_STEPS ? limits : (int) args[0] == Hal.ZOOM_Q_LIMIT_END ? ratio + 2 : ratio);
+            case "zoomQuery": return read(m, args, (int) args[0] == ZoomHal.ZOOM_Q_LIMIT_STEPS ? limits : (int) args[0] == ZoomHal.ZOOM_Q_LIMIT_END ? ratio + 2 : ratio);
             default:
         }
         if (m.getName().equals("translate") && (boolean) args[1]) return free.contains(args[0]) ? PanTiltHal.CAN_MOVE : PanTiltHal.AT_EDGE;

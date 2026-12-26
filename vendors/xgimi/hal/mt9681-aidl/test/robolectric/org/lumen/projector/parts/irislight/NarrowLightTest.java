@@ -69,7 +69,7 @@ public final class NarrowLightTest extends Mt9681Evening {
         IrisLight.unitDir(LaserTables.unit(disk.newFolder().toPath(), TOP_55, TOP_70));
         new IrisLightPart().start(app);
         IrisLight.use(store);
-        PictureChecks.checks(ms -> HalThread.postDelayed("narrow", g -> PictureChecks.narrow(g, StockLight.boost(Unit.model())), ms));
+        PictureChecks.checks(ms -> HalThread.postDelayed("narrow", g -> PictureChecks.narrow(g.picture, StockLight.boost(Unit.model())), ms));
         FakeVendor.answers("GetIrisLevel", F4);
         FakeVendor.answers("getDlpLumensLevel", 4);
         runs = 4;

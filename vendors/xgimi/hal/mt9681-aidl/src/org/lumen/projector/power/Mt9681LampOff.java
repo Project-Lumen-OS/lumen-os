@@ -5,7 +5,7 @@ import android.content.Context;
 import android.util.Log;
 
 import org.lumen.menu.LampOff;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.PowerGmpf;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.modules.CoreLight;
 import org.lumen.projector.panel.MenuHost;
@@ -35,7 +35,7 @@ public final class Mt9681LampOff implements LampOff.Light {
 
     /** The app's LampOff; the first call restores the state of this boot (App start). */
     public static synchronized LampOff get(Context c) {
-        if (sLight == null) sLight = new Mt9681LampOff(new Gmpf(), MenuHost.halThread(), MenuHost.mainThread());
+        if (sLight == null) sLight = new Mt9681LampOff(new PowerGmpf(), MenuHost.halThread(), MenuHost.mainThread());
         return LampOffHost.get(c, sLight);
     }
 

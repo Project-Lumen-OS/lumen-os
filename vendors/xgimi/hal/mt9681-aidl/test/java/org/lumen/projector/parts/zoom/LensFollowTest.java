@@ -8,7 +8,6 @@ import org.junit.jupiter.api.Test;
 import org.lumen.menu.LensSpot;
 import org.lumen.menu.LensSpot.Motion;
 import org.lumen.projector.geometry.Way;
-import org.lumen.projector.hal.Hal;
 import org.lumen.projector.parts.zoom.LensFollow.State;
 
 /** The picture of the lens shows what the vendor answers, for as long as the lens moves, whoever moved it. */
@@ -103,7 +102,7 @@ public final class LensFollowTest {
         assertThat(follow.state(lens)).isEqualTo(State.UNKNOWN);
 
         vendor.horizontal = "0,0";
-        vendor.refused.add("shiftMove[" + Hal.SHIFT_RIGHT + "]");
+        vendor.refused.add("shiftMove[" + ZoomHal.SHIFT_RIGHT + "]");
         follow.open();
         follow.read();
         follow.begin(0);

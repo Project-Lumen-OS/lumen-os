@@ -1,21 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
-import org.lumen.projector.Mt9681Parts;
-import org.lumen.projector.Mt9681Keys;
-import org.lumen.projector.eye.EyeCover;
-import org.lumen.projector.game.Mt9681Game;
-import org.lumen.projector.geometry.FocusPanel;
-import org.lumen.projector.geometry.Focuser;
-import org.lumen.projector.hal.Gmpf;
-import org.lumen.projector.hal.Hal;
-import org.lumen.projector.model.ModelMenu;
-import org.lumen.projector.model.Unit;
-import org.lumen.projector.picture.NarrowLight;
-import org.lumen.projector.power.Mt9681LampOff;
-import org.lumen.hal.HashRule;
-import org.lumen.projector.cec.EarcLink;
-import org.lumen.projector.geometry.GeometryOwner;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -25,13 +10,27 @@ import android.os.Looper;
 import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
-
 import org.lumen.audio.OutputState;
 import org.lumen.audio.SoundOutput;
+import org.lumen.hal.HashRule;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.Mt9681Keys;
+import org.lumen.projector.Mt9681Parts;
+import org.lumen.projector.cec.EarcLink;
+import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.game.GameWrites;
+import org.lumen.projector.game.Mt9681Game;
+import org.lumen.projector.geometry.FocusPanel;
+import org.lumen.projector.geometry.Focuser;
+import org.lumen.projector.geometry.GeometryHal;
+import org.lumen.projector.geometry.GeometryOwner;
+import org.lumen.projector.hal.Clients;
+import org.lumen.projector.model.ModelMenu;
+import org.lumen.projector.model.Unit;
+import org.lumen.projector.picture.NarrowLight;
+import org.lumen.projector.power.Mt9681LampOff;
 import org.lumen.projector.ui.ActivityPanelHost;
 import org.lumen.projector.ui.CoverLayers;
 import org.lumen.projector.ui.ScreenReturnActivity;
@@ -65,8 +64,7 @@ public final class MenuHost {
 
     /** The adapter on the menu's HAL thread with the Android side of this app. */
     public static org.lumen.menu.ProjectorFeatures newFeatures(Context app) {
-        Gmpf g = new Gmpf();
-        return new Mt9681Features(g, g, g, g, g, g, g, g, SystemProperties::set, Unit.model(),
+        return new Mt9681Features(new Clients(), SystemProperties::set, Unit.model(),
                 SystemProperties.get(HashRule.FIRMWARE_PROP, ""), HAL, MAIN::post, new AndroidSide(app),
                 MenuController.profile(app).options(FeatureId.EYE));      // the eye switch or its modes: the menu layer
     }
@@ -190,8 +188,8 @@ public final class MenuHost {
 
         private static Result steps(String motor, String dir, int steps) {
             if (org.lumen.menu.ProjectorFeatures.LensSteps.FOCUS.equals(motor)) {
-                int d = org.lumen.menu.ProjectorFeatures.LensSteps.NEAR.equals(dir) ? Hal.FOCUS_NEAR
-                        : org.lumen.menu.ProjectorFeatures.LensSteps.FAR.equals(dir) ? Hal.FOCUS_FAR : -1;
+                int d = org.lumen.menu.ProjectorFeatures.LensSteps.NEAR.equals(dir) ? GeometryHal.FOCUS_NEAR
+                        : org.lumen.menu.ProjectorFeatures.LensSteps.FAR.equals(dir) ? GeometryHal.FOCUS_FAR : -1;
                 if (d < 0) return Result.failed(null);
                 return Focuser.pulse(d, steps) == steps ? Result.done(null) : Result.failed(null);
             }

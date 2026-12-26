@@ -4,7 +4,7 @@ package org.lumen.projector.game;
 import org.lumen.aipq.GameOriginalFrame;
 import org.lumen.aipq.PictureHold;
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.panel.Mt9681Features;
+import org.lumen.projector.model.ModelRows;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHolds;
 import org.lumen.projector.picture.PictureSequences;
@@ -38,7 +38,7 @@ public final class GameFrameRate {
 
     /** This unit offers the option row: the model's rows (no vendor call). */
     public static Set<FeatureId> rows(String bootModel) {
-        return Mt9681Features.featuresOf(bootModel);
+        return ModelRows.of(bootModel);
     }
 
     /** The picture key on screen: the HDMI port (TV 4) and the HDR type (TV 78); null when no HDMI port is on screen. */

@@ -182,7 +182,7 @@ public final class VendorGuardTest {
         FakeVendor.start(Stock.TITAN_V1344);
         ParcelFileDescriptor buffer = new ParcelFileDescriptor((ParcelFileDescriptor) null);
         onHal(() -> {
-            Gmpf g = App.on(MODEL).g;
+            CaptureGmpf g = App.on(MODEL).capture;
             for (int[] bad : new int[][] {{0, 10, 4000}, {10, 0, 4000}, {-10, -10, 4000}, {10, 10, 399}, {10, 10, 0}}) {
                 assertThrows(Arrays.toString(bad), IllegalArgumentException.class, () -> g.vssCapture(1, 0, bad[0], bad[1], buffer, bad[2]));
             }
@@ -199,7 +199,7 @@ public final class VendorGuardTest {
             Keystone.Grid grid = new Keystone.Grid(Keystone.MODE_FOUR_POINT);
             grid.x[10] = 3839;
             grid.y[10] = 2159;
-            App.on(MODEL).g.keystoneApply(grid);
+            App.on(MODEL).vendor.geometry.keystoneApply(grid);
             return FakeVendor.asked().get(0);
         });
         String[] w = asked.split("[ ,]");
@@ -353,10 +353,10 @@ public final class VendorGuardTest {
         tablesWithout("");
         FakeVendor.start(Stock.TITAN_V1344);
         onHal(() -> {
-            App.on(MODEL).g.pictureMode();
-            App.on(MODEL).g.pictureMode();
+            App.on(MODEL).vendor.picture.pictureMode();
+            App.on(MODEL).vendor.picture.pictureMode();
             assertThat(FakeVendor.guardQuestions()).isEqualTo(2);
-            App.on(MODEL).g.lightLevel();
+            App.on(MODEL).vendor.picture.lightLevel();
             assertThat(FakeVendor.guardQuestions()).isEqualTo(4);
             return null;
         });

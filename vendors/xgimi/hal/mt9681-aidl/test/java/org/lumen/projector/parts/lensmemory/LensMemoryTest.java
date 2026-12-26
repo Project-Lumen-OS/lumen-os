@@ -162,7 +162,7 @@ public final class LensMemoryTest {
 
     // ------------------------------------------------------------------ Lumen's own copy of a position
     private final LensMemory.MemoryStore store = new LensMemory.MemoryStore();
-    private final LensMemory copies = new LensMemory(vendor.memory, vendor.lens, store);
+    private final LensMemory copies = new LensMemory(vendor.memory, vendor.lens, vendor.page, store);
 
     @Test
     void aCopyComesWithASaveAndGoesWithThePosition() throws Exception {

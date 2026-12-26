@@ -12,9 +12,9 @@ import android.util.Log;
 public final class HalThread {
     private static final String TAG = "LumenHal";
     private static Handler sH;
-    private static final Gmpf G = new Gmpf();
+    private static Clients sVendor = new Clients();
 
-    public interface Job { void run(Gmpf g) throws Exception; }
+    public interface Job { void run(Clients vendor) throws Exception; }
 
     private HalThread() {}
 
@@ -30,7 +30,7 @@ public final class HalThread {
     /** cec.EarcLink through Family.earcStatus: one TV 79 read, its value to status on this thread. */
     public static void earcStatus(java.util.function.IntConsumer status) {
         post("eARC status", g -> {
-            int s = g.earcStatus();
+            int s = g.hdmi.earcStatus();
             status.accept(s);
         });
     }
@@ -42,7 +42,7 @@ public final class HalThread {
     public static void postDelayed(String what, Job j, long ms) {
         h().postDelayed(() -> {
             try {
-                j.run(G);
+                j.run(sVendor);
             } catch (Throwable t) {
                 Log.w(TAG, what + ": " + t);
             }

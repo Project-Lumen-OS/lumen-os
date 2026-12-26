@@ -2,7 +2,6 @@
 package org.lumen.projector.display;
 
 import org.lumen.menu.ThreeDMode;
-import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.panel.Mt9681Features;
 import org.lumen.projector.source.HdmiRules;
 
@@ -36,12 +35,6 @@ public final class Mt9681Stereo implements StereoRun.Unit {
     public static final String TITLE = "lumen_m_3d_title";
     static final String R_GAME = "lumen_m_3d_game", R_NO_VIDEO = "lumen_m_3d_no_video", R_4K = "lumen_m_3d_4k",
             R_HDR = "lumen_m_3d_hdr", R_HIGH_FPS = "lumen_m_3d_120hz", R_HDMI_120 = "lumen_m_3d_high_fps";
-
-    /** The 3D options of this model's stock tree, in its order; empty for a model that the tables do not name. */
-    public static List<String> options(String bootModel) {
-        ModelMenu m = ModelMenu.known(bootModel);
-        return m == null ? Collections.emptyList() : m.threeD;
-    }
 
     /** What the refusal list reads; null = that read failed (its rule is skipped, as the Z9X does). */
     static final class In {

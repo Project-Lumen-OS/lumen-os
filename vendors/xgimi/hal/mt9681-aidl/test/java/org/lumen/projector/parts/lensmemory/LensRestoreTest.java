@@ -4,8 +4,8 @@ package org.lumen.projector.parts.lensmemory;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
-import org.lumen.projector.hal.Hal;
 import org.lumen.projector.parts.zoom.WalkingLens;
+import org.lumen.projector.parts.zoom.ZoomHal;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -25,7 +25,7 @@ public final class LensRestoreTest {
     private final WalkingLens vendor = new WalkingLens();
     private final List<String> sent = vendor.sent;
     private final LensMemory.MemoryStore store = new LensMemory.MemoryStore();
-    private final LensMemory memory = new LensMemory(vendor.memory, vendor.lens, store);
+    private final LensMemory memory = new LensMemory(vendor.memory, vendor.lens, vendor.page, store);
 
     @BeforeEach
     void aVendorAsItIs() {
@@ -81,8 +81,8 @@ public final class LensRestoreTest {
         vendor.iris = 20;
         vendor.light = 8;
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.DONE);
-        assertThat(sent).containsExactly("zoomStart[]", optical(3), optical(4), optical(5), optical(6), digital(1), "zoomFinish[]", aim(Hal.SHIFT_AIM_H, -300),
-                aim(Hal.SHIFT_AIM_V, 1200), "irisLevelSet[40]", "lightLevelSet[5]", CHECK, CORNERS).inOrder();
+        assertThat(sent).containsExactly("zoomStart[]", optical(3), optical(4), optical(5), optical(6), digital(1), "zoomFinish[]", aim(ZoomHal.SHIFT_AIM_H, -300),
+                aim(ZoomHal.SHIFT_AIM_V, 1200), "irisLevelSet[40]", "lightLevelSet[5]", CHECK, CORNERS).inOrder();
         isAt("", 6, 1, -300, 1200);
         assertWithMessage("it waited for the shift").that(vendor.sleeps).isGreaterThan(5);
         sent.clear();
@@ -125,7 +125,7 @@ public final class LensRestoreTest {
     private LensSnapshot.Outcome to(int optical, int digital, int limit) throws Exception {
         sent.clear();
         vendor.now = 0;
-        return new LensSnapshot(optical, digital, limit, 0, 0, LensSnapshot.NONE, LensSnapshot.NONE, null).restore(LensMemory.lens(vendor.lens), vendor);
+        return new LensSnapshot(optical, digital, limit, 0, 0, LensSnapshot.NONE, LensSnapshot.NONE, null).restore(LensMemory.lens(vendor.lens, vendor.page), vendor);
     }
 
     private void inOrder(String... calls) { assertThat(sent).containsAtLeastElementsIn(calls).inOrder(); }
@@ -147,7 +147,7 @@ public final class LensRestoreTest {
         vendor.stands(5, 0, 900, 0);
         assertThat(to(1, 0, 0)).isEqualTo(LensSnapshot.Outcome.DONE);
         assertThat(count(optical(2))).isEqualTo(2);
-        inOrder(optical(2), aim(Hal.SHIFT_AIM_H, 0), optical(2), optical(1));
+        inOrder(optical(2), aim(ZoomHal.SHIFT_AIM_H, 0), optical(2), optical(1));
     }
 
     @Test
@@ -236,7 +236,7 @@ public final class LensRestoreTest {
     void aLensThatDoesNotArriveIsBroughtByTheVendorOnce() throws Exception {
         saved(6, 1, -300, 1200);
         vendor.stands(6, 1, 900, -40);
-        vendor.refused.add(aim(Hal.SHIFT_AIM_H, -300));
+        vendor.refused.add(aim(ZoomHal.SHIFT_AIM_H, -300));
         assertThat(memory.recall(ID)).isEqualTo(LensMemory.Recall.WITH_AUTOFOCUS);
         assertWithMessage("a refused aim is not waited for").that(vendor.sleeps).isEqualTo(0);
         assertThat(count(VENDORS)).isEqualTo(1);

@@ -25,7 +25,7 @@ import java.util.Set;
  * Every MT9681 xgimipq.db read keeps all of them per window-input-mode-videotype key (devices/_menu/stock_pq_hold.tsv),
  * which is why the vendor loads another value on a picture mode, signal or input change. The gate: SDR or HDR10 on
  * screen (78 reads 0 or 1; Dolby Vision, HLG and the other kinds stay as stock) and, for the dynamic black, a picture
- * mode the vendor takes it in (Sequences.dynamicBlackAllowed). Plain Java, the calls on the caller's HAL thread.
+ * mode the vendor takes it in (PicturePageSequences.dynamicBlackAllowed). Plain Java, the calls on the caller's HAL thread.
  */
 public final class PictureHolds {
     private PictureHolds() {}

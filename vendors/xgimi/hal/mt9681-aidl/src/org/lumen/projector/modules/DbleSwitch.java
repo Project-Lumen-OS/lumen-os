@@ -10,7 +10,7 @@ package org.lumen.projector.modules;
  * <p>Who turned DBLE on decides the pause: only the user's own write of the DBLE row ({@link #user}: the menu, the
  * quick menu, a favourite key) against a module's hold pauses Dynamic laser (no fight). The vendor re-applies the
  * stored DBLE of the picture by itself at a signal or picture mode change (libxgimi "check and %s dynamicblack state",
- * Sequences.dynamicBlackSet); such a DBLE read on under a hold is {@link Check#RESTORED} and goes off again
+ * PicturePageSequences.dynamicBlackSet); such a DBLE read on under a hold is {@link Check#RESTORED} and goes off again
  * ({@link #retake}). Before, any DBLE read on under a hold latched the pause for as long as DBLE stayed on, so the first
  * signal change of a user with DBLE on in his picture mode stopped Dynamic laser for good (X50 beta34, AVS).
  */

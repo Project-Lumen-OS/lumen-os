@@ -8,10 +8,9 @@ import org.lumen.projector.R;
 import org.lumen.projector.geometry.Corners;
 import org.lumen.projector.geometry.CornersIo;
 import org.lumen.projector.geometry.GeometryHal;
+import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.geometry.GeometrySession;
 import org.lumen.projector.geometry.Keystone;
-import org.lumen.projector.hal.Hal;
-import org.lumen.projector.hal.Sequences;
 import org.lumen.projector.model.RealCinema;
 import org.lumen.projector.model.Unit;
 
@@ -20,7 +19,7 @@ import org.lumen.projector.model.Unit;
  * window session ({@link GeometrySession}: 147(1) and the move auto keystone paused, 185(true, 0) with the first key that is not
  * BACK, and back), 16 the corners, 64 the check, 15 the new corners, and 16 again before the next step. As on the stock, a corner
  * moves from wherever it is if its new place passes the check. The reset is the stock's MENU: the corners alone
- * ({@link Sequences#cornerReset}). The step is the one of the unit's feature.xml (user_manu_keystone_step_x and _y; the MIRA 4K has y
+ * ({@link GeometrySequences#cornerReset}). The step is the one of the unit's feature.xml (user_manu_keystone_step_x and _y; the MIRA 4K has y
  * 3.0). Not sent, as from no page of Lumen here: generateLogoByTrapezoid (56), the vendor draws its boot logo by itself.
  */
 public final class Mt9681Corners implements CornersIo {
@@ -55,17 +54,15 @@ public final class Mt9681Corners implements CornersIo {
         @Override protected Corners blank() { return new OnGrid(from); }
     }
 
-    private final Hal h;
-    private final GeometryHal window;
+    private final GeometryHal h;
     private final GeometrySession session;
 
-    public Mt9681Corners(Hal h, GeometryHal window) {
+    public Mt9681Corners(GeometryHal h) {
         this.h = h;
-        this.window = window;
-        this.session = new GeometrySession(window, GeometrySession.Kind.KEYSTONE);
+        this.session = new GeometrySession(h, GeometrySession.Kind.KEYSTONE);
     }
 
-    @Override public int refusal() throws Exception { return GeometrySession.gameFast(window) ? R.string.game_fast_keystone : 0; }
+    @Override public int refusal() throws Exception { return GeometrySession.gameFast(h) ? R.string.game_fast_keystone : 0; }
 
     /** Each call stands alone, as on the stock: one that got lost does not keep the page shut. */
     @Override public boolean open(String who) {
@@ -83,7 +80,7 @@ public final class Mt9681Corners implements CornersIo {
 
     @Override public int apply(Corners c) throws Exception { return h.keystoneApply(((OnGrid) c).grid()) ? 1 : 0; }
 
-    @Override public String reset() throws Exception { return "38(0)" + (Sequences.cornerReset(h) ? ", 85(0, 0)" : ""); }
+    @Override public String reset() throws Exception { return "38(0)" + (GeometrySequences.cornerReset(h) ? ", 85(0, 0)" : ""); }
 
     @Override public KeystoneStep step() { return KeystoneStep.of(RealCinema.featureXml(Unit.model())); }
 

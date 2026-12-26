@@ -40,7 +40,7 @@ public final class AudioPath implements VendorAudio {
     }
 
     @Override public boolean post(String what, VendorCall call, Runnable onSkipped) {
-        HalThread.post(what, g -> call.run(new HalOutput(g)));
+        HalThread.post(what, g -> call.run(new HalOutput(g.sound)));
         return true;
     }
 

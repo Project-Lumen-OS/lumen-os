@@ -11,9 +11,9 @@ import java.util.List;
 import java.util.Set;
 
 import org.lumen.projector.geometry.Keystone;
-import org.lumen.projector.hal.Hal;
 import org.lumen.projector.parts.lensmemory.LensMemoryHal;
 import org.lumen.projector.parts.lensmemory.LensSnapshot;
+import org.lumen.projector.picture.PicturePageHal;
 
 /**
  * A lens as the vendor of the TITANs moves it: one step of the zoom for each call, whatever step was asked for, the corners go along, the
@@ -48,6 +48,7 @@ public final class WalkingLens implements InvocationHandler, LensSnapshot.Clock 
 
     public final ZoomHal lens = as(ZoomHal.class);
     public final LensMemoryHal memory = as(LensMemoryHal.class);
+    public final PicturePageHal page = as(PicturePageHal.class);
 
     private <T> T as(Class<T> hal) { return hal.cast(Proxy.newProxyInstance(hal.getClassLoader(), new Class<?>[] {hal}, this)); }
 
@@ -90,7 +91,7 @@ public final class WalkingLens implements InvocationHandler, LensSnapshot.Clock 
                 if (!zoomStands) limit += Integer.signum((int) args[0] - limit);
                 return 0;
             case "shiftAim":
-                if ((int) args[0] == Hal.SHIFT_AIM_H) aimH = (int) args[1];
+                if ((int) args[0] == ZoomHal.SHIFT_AIM_H) aimH = (int) args[1];
                 else aimV = (int) args[1];
                 return true;
             case "irisLevelSet": iris = (int) args[0]; return null;

@@ -13,7 +13,6 @@ import java.util.Map;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.display.Mt9681Stereo;
 import org.lumen.projector.picture.PictureModes;
 
 /** What the MT9681 projectors take from the tables of their model, and what is left when a table does not know the model. */
@@ -111,7 +110,7 @@ public final class ModelMenuTest {
         for (String code : new String[] {"G0003", "g0001", "", null}) {
             assertThat(ModelMenu.of(code)).isSameInstanceAs(ModelMenu.of("G0001"));
             assertThat(ModelMenu.known(code)).isNull();
-            assertThat(Mt9681Stereo.options(code)).isEmpty();
+            assertThat(ModelMenu.threeD(code)).isEmpty();
         }
     }
 

@@ -2,7 +2,7 @@
 package org.lumen.projector.modules;
 
 import org.lumen.core.LightGovernor;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.PictureGmpf;
 
 /**
  * The MT9681 family's light under Lumen Core (lumen-core LightGovernor): the stock
@@ -51,7 +51,7 @@ public final class CoreLight implements LightGovernor.Hal {
     }
 
     /** The light calls of the family's one HAL client (the app layer never names it). */
-    static DimHal dimHal() { return new Gmpf(); }
+    static DimHal dimHal() { return new PictureGmpf(); }
 
     @Override public int user() throws Exception { return dim.user(); }
 

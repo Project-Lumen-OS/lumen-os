@@ -5,14 +5,14 @@ import android.os.Parcel;
 import android.os.RemoteException;
 
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.GeometryGmpf;
 import org.lumen.projector.hal.GmpfCall;
 
 /**
  * The colour uniformity adjustment: DisplayManager 217..223 (ColorUniformity: the parcels as DisplayManagerWrapper sends them), each behind
  * the firmware guard: the X50 v1.2.64 and v1.3.38 and the TITAN v1.2.99 hashes have them, the X50 v1.2.54 has not.
  */
-public final class UniformityGmpf extends Gmpf implements UniformityHal {
+public final class UniformityGmpf extends GeometryGmpf implements UniformityHal {
     private void uniformityGuard(String what) throws RemoteException {
         extraGuard(FeatureId.KEYSTONE_COLOR_UNIFORMITY, what);
     }

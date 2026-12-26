@@ -3,7 +3,7 @@ package org.lumen.projector.video;
 
 import android.content.Context;
 
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.source.Mt9681SwitchBlank;
@@ -27,17 +27,17 @@ public final class Mt9681VideoFormat {
         });
     }
 
-    public static VideoFormat.Hal hal(Gmpf g) {
+    public static VideoFormat.Hal hal(Clients g) {
         return new VideoFormat.Hal() {
-            @Override public int hdrType() throws Exception { return g.hdrType(); }
+            @Override public int hdrType() throws Exception { return g.picture.hdrType(); }
 
-            @Override public int dolbyDefaultMode() throws Exception { return g.dolbyDefaultMode(); }
+            @Override public int dolbyDefaultMode() throws Exception { return g.picture.dolbyDefaultMode(); }
 
-            @Override public void setDolbyDefaultMode(int mode) throws Exception { g.dolbyDefaultModeSet(mode); }
+            @Override public void setDolbyDefaultMode(int mode) throws Exception { g.picture.dolbyDefaultModeSet(mode); }
 
-            @Override public int audioOutput() throws Exception { return g.audioOutputRead(); }
+            @Override public int audioOutput() throws Exception { return g.sound.audioOutputRead(); }
 
-            @Override public int soundProcessType() throws Exception { return g.soundProcess(); }
+            @Override public int soundProcessType() throws Exception { return g.sound.soundProcess(); }
         };
     }
 }

@@ -27,10 +27,10 @@ final class Mt9681CustomRows extends Mt9681Rows {
 
     Mt9681CustomRows(RowsEnv env) {
         super(env);
-        custom = env.hal instanceof CustomPictureHal ? (CustomPictureHal) env.hal : null;
+        custom = env.custom;
     }
 
-    private boolean on() { return custom != null && features.contains(FeatureId.PICTURE_CUSTOM_NEW); }
+    private boolean on() { return features.contains(FeatureId.PICTURE_CUSTOM_NEW); }
 
     /** The vendor ids of the user's modes; none on a model without them. */
     Set<Integer> userIds() { return on() ? host.userModes() : Collections.emptySet(); }
@@ -41,7 +41,7 @@ final class Mt9681CustomRows extends Mt9681Rows {
         read(b, x -> {
             boolean dolby = dolbyPlays();
             x.hideIf(FeatureId.PICTURE_CUSTOM_NEW, dolby);              // stock handleDolbyVideo: no user mode cells
-            int mode = hal.pictureMode();
+            int mode = page.pictureMode();
             if (dolby || !userIds().contains(mode)) return;
             if (features.contains(FeatureId.PICTURE_CUSTOM_BASE)) x.put(FeatureId.PICTURE_CUSTOM_BASE, env.menu.pictureToken(custom.customBase(mode)));
         });
@@ -82,7 +82,7 @@ final class Mt9681CustomRows extends Mt9681Rows {
     /** Dolby Vision plays: the vendor reads its own Dolby Vision mode id, the picture mode is Mt9681PictureRows'. */
     private boolean dolbyPlays() {
         try {
-            return env.color != null && ColorSequences.dvShown(env.color.hdrType());
+            return ColorSequences.dvShown(env.color.hdrType());
         } catch (Exception e) {
             return false;
         }
@@ -90,11 +90,11 @@ final class Mt9681CustomRows extends Mt9681Rows {
 
     private boolean select(int id) throws Exception {
         custom.customSelect(id);                                       // TV 33
-        return hal.pictureMode() == id;                                // TV 34
+        return page.pictureMode() == id;                                // TV 34
     }
 
     private int modeNow() throws Exception {
-        int mode = hal.pictureMode();
+        int mode = page.pictureMode();
         if (!userIds().contains(mode)) throw new IllegalStateException("picture mode " + mode + " is not a user mode");
         return mode;
     }

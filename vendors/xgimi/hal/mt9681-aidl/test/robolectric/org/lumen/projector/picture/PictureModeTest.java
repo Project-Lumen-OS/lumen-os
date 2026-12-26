@@ -16,7 +16,6 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.hal.FakeVendor;
-import org.lumen.projector.hal.Sequences;
 import org.lumen.projector.model.ModelMenu;
 
 /** The picture mode of an MT9681 projector: what a pick sends, what its slow or unwilling vendor makes of it, and when the list is closed. */
@@ -87,7 +86,7 @@ public final class PictureModeTest extends Mt9681Evening {
         assertThat(calls.size()).isAtLeast(5);
         assertThat(calls).doesNotContain(SHARPNESS[0]);
         assertThat(r.kind).isEqualTo(ResultKind.FAILED);
-        assertThat(Sequences.PICTURE_READ_TRIES * Sequences.PICTURE_READ_GAP_MS).isAtMost(1200L);
+        assertThat(PicturePageSequences.PICTURE_READ_TRIES * PicturePageSequences.PICTURE_READ_GAP_MS).isAtMost(1200L);
     }
 
     /** The stock warns of the heat and stands on its Switch button. */

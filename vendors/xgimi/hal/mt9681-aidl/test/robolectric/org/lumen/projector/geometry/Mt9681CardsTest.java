@@ -23,7 +23,6 @@ import org.junit.Before;
 import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.projector.R;
-import org.lumen.projector.hal.Hal;
 import org.lumen.projector.parts.corners.Mt9681Corners;
 import org.lumen.projector.parts.rotation.Mt9681RotateIo;
 import org.lumen.projector.parts.rotation.RotationHal;
@@ -100,7 +99,7 @@ public final class Mt9681CardsTest implements InvocationHandler {
     private int refused;
 
     private CornerSession corners() {
-        CornersIo io = new Mt9681Corners(vendor(Hal.class), vendor(GeometryHal.class));
+        CornersIo io = new Mt9681Corners(vendor(GeometryHal.class));
         CardVendor<CornersIo> thread = new CardVendor<CornersIo>() {
             @Override public boolean ready() { return true; }
 

@@ -9,7 +9,7 @@ import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.projector.R;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.Mt9681EyeRows;
-import org.lumen.projector.panel.Mt9681Features;
+import org.lumen.projector.panel.Mt9681Rules;
 import org.lumen.ui.TvFocus;
 import org.lumen.ui.page.Ask;
 
@@ -23,7 +23,7 @@ import static org.lumen.projector.panel.MenuTokens.EYE_ON;
 
 /**
  * The switch of the eye protection for somebody whose picture LumenEyeGuard covered ({@link EyeCover}): the state is read, then
- * the stock question of the menu row ({@link Mt9681Features#question}); a model with modes lists them first. Nothing is sent
+ * the stock question of the menu row ({@link Mt9681Rules#question}); a model with modes lists them first. Nothing is sent
  * before the answer, and the protection goes off only after an explicit Turn off. The calls are those of the menu row
  * ({@link Mt9681EyeRows}), also on MIRA and AURA, whose menu has no such row but whose picture can be covered too. Main thread.
  */
@@ -107,7 +107,7 @@ final class EyeCard {
 
     /** The question of {@code value} where stock asks one. A No to Turn on sends off once more, as stock does. */
     private void pick(boolean on, String value) {
-        Confirm q = Mt9681Features.question(FeatureId.EYE, value, on, null, null);
+        Confirm q = Mt9681Rules.question(FeatureId.EYE, value, on, null, null);
         if (q == null) {
             write(value);
             return;

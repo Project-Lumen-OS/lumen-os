@@ -5,21 +5,20 @@ import android.os.Parcel;
 import android.os.RemoteException;
 
 import org.lumen.hal.GmpfFirmware;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.GeometryGmpf;
 import org.lumen.projector.hal.GmpfCall;
 import org.lumen.projector.hal.GmpfIface;
-import org.lumen.projector.hal.Hal;
 
 /**
  * The zoom and the lens shift.
  */
-public class ZoomGmpf extends Gmpf implements ZoomHal {
+public class ZoomGmpf extends GeometryGmpf implements ZoomHal {
     @Override public int zoomStart() throws RemoteException {
-        return call(GmpfCall.ZOOM_START, p -> p.writeInt(Hal.ZOOM_CODE), Parcel::readInt);
+        return call(GmpfCall.ZOOM_START, p -> p.writeInt(ZoomHal.ZOOM_CODE), Parcel::readInt);
     }
 
     @Override public int zoomFinish() throws RemoteException {
-        return call(GmpfCall.ZOOM_FINISH, p -> p.writeInt(Hal.ZOOM_CODE), Parcel::readInt);
+        return call(GmpfCall.ZOOM_FINISH, p -> p.writeInt(ZoomHal.ZOOM_CODE), Parcel::readInt);
     }
 
     /**
@@ -53,15 +52,15 @@ public class ZoomGmpf extends Gmpf implements ZoomHal {
     }
 
     @Override public int zoomQuery(int q) throws RemoteException {
-        if (q != Hal.ZOOM_Q_END && q != Hal.ZOOM_Q_LIMIT_STEPS && q != Hal.ZOOM_Q_LIMIT_END && q != Hal.ZOOM_Q_START) {
+        if (q != ZoomHal.ZOOM_Q_END && q != ZoomHal.ZOOM_Q_LIMIT_STEPS && q != ZoomHal.ZOOM_Q_LIMIT_END && q != ZoomHal.ZOOM_Q_START) {
             throw new IllegalArgumentException("zoomControl read " + q + " is not a stock read (11, 12, 13, 18)");
         }
-        final int steps = q == Hal.ZOOM_Q_START ? 1 : 10;
+        final int steps = q == ZoomHal.ZOOM_Q_START ? 1 : 10;
         return call(GmpfCall.ZOOM_CONTROL, p -> { p.writeInt(q); p.writeInt(steps); }, Parcel::readInt);
     }
 
     @Override public void zoomAutoFocus() throws RemoteException {
-        call(GmpfCall.AUTO_FOCUS, p -> p.writeByte((byte) Hal.AF_AFTER_ZOOM), p -> null);
+        call(GmpfCall.AUTO_FOCUS, p -> p.writeByte((byte) ZoomHal.AF_AFTER_ZOOM), p -> null);
     }
 
     @Override public int shiftProMode() throws RemoteException {
@@ -69,19 +68,19 @@ public class ZoomGmpf extends Gmpf implements ZoomHal {
     }
 
     @Override public boolean shiftMove(int type) throws RemoteException {
-        if (type < Hal.SHIFT_UP || type > Hal.SHIFT_STOP) throw new IllegalArgumentException("setTiltShiftMove type " + type);
+        if (type < ZoomHal.SHIFT_UP || type > ZoomHal.SHIFT_STOP) throw new IllegalArgumentException("setTiltShiftMove type " + type);
         return call(GmpfCall.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(type); p.writeFloat(0f); }, Parcel::readBoolean);
     }
 
     @Override public boolean shiftSteps(int type, int steps) throws RemoteException {
-        if (type < Hal.SHIFT_STEPS_UP || type > Hal.SHIFT_STEPS_RIGHT || steps != Hal.SHIFT_FINE_STEPS) {
+        if (type < ZoomHal.SHIFT_STEPS_UP || type > ZoomHal.SHIFT_STEPS_RIGHT || steps != ZoomHal.SHIFT_FINE_STEPS) {
             throw new IllegalArgumentException("setTiltShiftMove steps " + type + ", " + steps);
         }
         return call(GmpfCall.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(type); p.writeFloat(steps); }, Parcel::readBoolean);
     }
 
     @Override public boolean shiftAim(int type, int hall) throws RemoteException {
-        if ((type != Hal.SHIFT_AIM_H && type != Hal.SHIFT_AIM_V) || hall < Hal.HALL_MIN || hall > Hal.HALL_MAX) {
+        if ((type != ZoomHal.SHIFT_AIM_H && type != ZoomHal.SHIFT_AIM_V) || hall < ZoomHal.HALL_MIN || hall > ZoomHal.HALL_MAX) {
             throw new IllegalArgumentException("setTiltShiftMove aim " + type + ", " + hall);
         }
         return call(GmpfCall.SET_TILT_SHIFT_MOVE, p -> { p.writeInt(type); p.writeFloat(hall); }, Parcel::readBoolean);

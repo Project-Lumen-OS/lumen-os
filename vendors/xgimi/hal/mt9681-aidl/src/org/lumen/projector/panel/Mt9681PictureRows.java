@@ -11,14 +11,15 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.display.Mt9681Stereo;
 import org.lumen.projector.display.StereoRun;
-import org.lumen.projector.hal.Hal;
-import org.lumen.projector.hal.Sequences;
+import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.picture.ColorSequences;
 import org.lumen.projector.picture.Mt9681PictureNow;
 import org.lumen.projector.picture.PictureHal;
 import org.lumen.projector.picture.PictureHoldTable;
 import org.lumen.projector.picture.PictureHolds;
 import org.lumen.projector.picture.PictureItem;
+import org.lumen.projector.picture.PicturePageHal;
+import org.lumen.projector.picture.PicturePageSequences;
 import org.lumen.projector.picture.PictureSequences;
 import org.lumen.projector.picture.VendorSideEffects;
 
@@ -39,7 +40,7 @@ import static org.lumen.projector.panel.MenuTokens.*;
  * rules, PictureSequences), the light level refused while the iris holds it ({@link IrisRule}, stock
  * DisplayMutexManager.setDlpLumenLevel) unless the user's option frees it at f/5.5 and f/7 ({@code IrisLight}), the
  * iris refused in the picture modes stock refuses it
- * ({@link Sequences#irisRefusal}). 3D in the modes of this model's stock tree, behind the stock refusal list, Off always
+ * ({@link PicturePageSequences#irisRefusal}). 3D in the modes of this model's stock tree, behind the stock refusal list, Off always
  * ({@link Mt9681Stereo}). While Dolby Vision plays the picture mode is its Bright or Dark (ColorHal 74 / 75) and the
  * normal modes are refused, as stock closes them.
  */
@@ -64,7 +65,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
     /** HAL thread, after the rows of one read pass: the picture mode on screen. */
     PictureNow now(boolean gameRuns, Set<Integer> userIds) { return Mt9681PictureNow.of(env.menu, mode, gameRuns, userIds, dolby); }
 
-    /** Why the picture mode of the last read keeps the iris row closed (Sequences.irisLock), null when open or unread. */
+    /** Why the picture mode of the last read keeps the iris row closed (PicturePageSequences.irisLock), null when open or unread. */
     private volatile String irisLock;
 
     /** The closed iris row of the last state read (HAL thread writes, main thread reads), or null. */
@@ -93,10 +94,10 @@ final class Mt9681PictureRows extends Mt9681Rows {
 
     private boolean boost() { return env.light != null && env.light.boost; }
 
-    /** 3D: in this model's features (its stock tree has it, Mt9681Features.featuresOf). */
-    boolean threeD() { return features.contains(FeatureId.PICTURE_3D) && env.threeD != null; }
+    /** 3D: in this model's features (its stock tree has it, ModelRows.of). */
+    boolean threeD() { return features.contains(FeatureId.PICTURE_3D); }
 
-    private List<String> options3d() { return Mt9681Stereo.options(env.bootModel); }
+    private List<String> options3d() { return ModelMenu.threeD(env.bootModel); }
 
     /**
      * 3D, the last Picture row: the mode read back (24 / 25), none outside this model's options. Then
@@ -119,14 +120,14 @@ final class Mt9681PictureRows extends Mt9681Rows {
      */
     private boolean originalFrame() { return env.menu.originalFrame(); }
 
-    /** The option Turn off Original frame rate in 3D: this model's row (Mt9681Features.featuresOf), the motion row's calls. */
-    private boolean frameOff3dRow() { return features.contains(FeatureId.PICTURE_NATIVE_FPS_OFF_3D) && env.picture != null; }
+    /** The option Turn off Original frame rate in 3D: this model's row (ModelRows.of), the motion row's calls. */
+    private boolean frameOff3dRow() { return features.contains(FeatureId.PICTURE_NATIVE_FPS_OFF_3D); }
 
-    /** The option Turn off DBLE in 3D: this model's row (the 3D row and a dynamic black switch, Mt9681Features.featuresOf). */
-    private boolean dbleOff3dRow() { return features.contains(FeatureId.PICTURE_DBLE_OFF_3D) && env.pro != null; }
+    /** The option Turn off DBLE in 3D: this model's row (the 3D row and a dynamic black switch, ModelRows.of). */
+    private boolean dbleOff3dRow() { return features.contains(FeatureId.PICTURE_DBLE_OFF_3D); }
 
     /** The option Turn off rainbow reduction in 3D: this model's row (the 3D row and the rainbow reduction row, PictureHolds). */
-    private boolean rbeOff3dRow() { return features.contains(FeatureId.PICTURE_ANTI_RBE_OFF_3D) && env.picture != null; }
+    private boolean rbeOff3dRow() { return features.contains(FeatureId.PICTURE_ANTI_RBE_OFF_3D); }
 
     /**
      * HAL thread: the 3D read now for Turn off DBLE in 3D (PictureHoldTable.look: DBLE off when glasses 3D starts,
@@ -135,9 +136,8 @@ final class Mt9681PictureRows extends Mt9681Rows {
      * open menu reads again after a write.
      */
     private void look3d(ThreeDMode m) {
-        if (env.threeD == null) return;
-        int r = env.pro == null ? org.lumen.aipq.PictureHold.SKIPPED : PictureHoldTable.look(m, hal, env.pro, env.threeD);
-        int a = PictureHoldTable.lookRbe(m, hal, env.picture, env.pro, env.threeD);
+        int r = PictureHoldTable.look(m, page, env.pro, env.threeD);
+        int a = PictureHoldTable.lookRbe(m, page, env.picture, env.pro, env.threeD);
         int f = PictureHoldTable.lookFrame(m, env.picture);
         if (r == org.lumen.aipq.PictureHold.WRITTEN || a == org.lumen.aipq.PictureHold.WRITTEN
                 || f == org.lumen.aipq.PictureHold.WRITTEN) host.menuChanged();
@@ -167,17 +167,17 @@ final class Mt9681PictureRows extends Mt9681Rows {
     void readLightAndModes(MenuState.Builder b) {
         if (lamp()) {
             read(b, x -> {
-                int v = Sequences.lightRead(hal, boost());
-                if (boostRow()) x.on(FeatureId.BOOST, v == Hal.LIGHT_BOOST);
-                if (v >= Hal.LIGHT_MIN && v <= Hal.LIGHT_MAX) x.number(FeatureId.LAMP, v);
+                int v = PicturePageSequences.lightRead(page, boost());
+                if (boostRow()) x.on(FeatureId.BOOST, v == PicturePageHal.LIGHT_BOOST);
+                if (v >= PicturePageHal.LIGHT_MIN && v <= PicturePageHal.LIGHT_MAX) x.number(FeatureId.LAMP, v);
             });
         }
         if (iris()) read(b, x -> {
-            int v = hal.irisLevel();
+            int v = page.irisLevel();
             x.put(FeatureId.PICTURE_IRIS, irisToken(v));
             // the option on at f/5.5 or f/7: the user's narrow level (the stored level read above is not what the light
             // does) and the top level there, never above the stock light (IrisLight.top)
-            if (irisLight() && env.narrow.on() && env.narrow.free(hal, v)) {
+            if (irisLight() && env.narrow.on() && env.narrow.free(page, v)) {
                 x.number(FeatureId.LAMP, env.narrow.shown(v));
                 x.top(FeatureId.LAMP, env.narrow.top(v));
             }
@@ -187,26 +187,26 @@ final class Mt9681PictureRows extends Mt9681Rows {
         mode = null;
         dolby = null;
         read(b, x -> {
-            int m = hal.pictureMode();
-            if (iris()) irisLock = Sequences.irisLock(m, env.light);
+            int m = page.pictureMode();
+            if (iris()) irisLock = PicturePageSequences.irisLock(m, env.light);
             dolby = Mt9681PictureNow.dolby(env.menu, env.color);
             mode = m;
         });
-        read(b, x -> x.on(FeatureId.PICTURE_DYNAMIC_CONTRAST, hal.dynamicContrast()));
+        read(b, x -> x.on(FeatureId.PICTURE_DYNAMIC_CONTRAST, page.dynamicContrast()));
         if (dynamicBlack() || blackTuning()) {
             read(b, x -> {
-                int type = hal.dynamicBlack();
-                if (dynamicBlack()) x.on(FeatureId.PICTURE_DYNAMIC_BLACK, Sequences.dynamicBlackOn(type));
+                int type = page.dynamicBlack();
+                if (dynamicBlack()) x.on(FeatureId.PICTURE_DYNAMIC_BLACK, PicturePageSequences.dynamicBlackOn(type));
                 if (blackTuning()) {
                     if (type == 0) x.hide(FeatureId.PICTURE_BLACK_TUNING);
-                    else x.number(FeatureId.PICTURE_BLACK_TUNING, Sequences.blackTuningRead(hal));
+                    else x.number(FeatureId.PICTURE_BLACK_TUNING, PicturePageSequences.blackTuningRead(page));
                 }
             });
         }
     }
 
     /** This model's picture mode list has the Dolby Vision modes (ModelMenu.dolbyModes), with a client to send them. */
-    private boolean dolbyModes() { return env.menu.dolbyModes && env.color != null; }
+    private boolean dolbyModes() { return env.menu.dolbyModes; }
 
     private boolean dolbyPlays() { return Mt9681PictureNow.dolbyPlays(env.menu, env.color); }
 
@@ -217,12 +217,12 @@ final class Mt9681PictureRows extends Mt9681Rows {
     }
 
     /** Is {@code f} one of this model's rows, with a client to send it? */
-    boolean extra(FeatureId f) { return features.contains(f) && env.menu.has(f) && env.picture != null; }
+    boolean extra(FeatureId f) { return features.contains(f) && env.menu.has(f); }
 
     /** The content kind (GmTvManager 78) for the HDR rules, -1 when there is no client or the read failed. */
     private int hdrType() {
         try {
-            return env.pro == null ? -1 : env.pro.hdrType();
+            return env.pro.hdrType();
         } catch (Exception e) {
             return -1;
         }
@@ -273,7 +273,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
 
     /** The option Same contrast and DBLE everywhere: this model's row, with the content kind read to gate it. */
     private boolean keepRow() {
-        return features.contains(FeatureId.PICTURE_KEEP_CONTRAST) && env.pro != null;
+        return features.contains(FeatureId.PICTURE_KEEP_CONTRAST);
     }
 
     /**
@@ -291,7 +291,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
 
     /** PictureSequences.antiRbeEnhancedOpen on this model now (HAL thread). */
     private boolean enhancedOpen() throws Exception {
-        return PictureSequences.antiRbeEnhancedOpen(boostRead(), boostRead() ? hal.lensDispMode() : Hal.LENS_DISP_NORMAL);
+        return PictureSequences.antiRbeEnhancedOpen(boostRead(), boostRead() ? page.lensDispMode() : PicturePageHal.LENS_DISP_NORMAL);
     }
 
     /**
@@ -325,7 +325,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
                 int v = PictureSequences.value(PictureSequences.GAMUT_TOKENS, PictureSequences.GAMUT_VALUES, value);
                 if (v < 0 || !env.menu.gamut(value)) throw new IllegalArgumentException("gamut " + value);
                 if (!PictureSequences.gamutAllowed(p.pictureMode())) return Result.refused(R_NOT_OFFICE, readNow());
-                if (boostRead() && PictureSequences.gamutBoostRefused(hal.lensDispMode())) return Result.refused(R_NOT_BOOST, readNow());
+                if (boostRead() && PictureSequences.gamutBoostRefused(page.lensDispMode())) return Result.refused(R_NOT_BOOST, readNow());
                 return check(PictureSequences.gamutSet(p, v, host.hdmiPort()) == v);
             }
             case PICTURE_AI_CONTRAST: {
@@ -333,7 +333,7 @@ final class Mt9681PictureRows extends Mt9681Rows {
                 boolean want = onOff(value);
                 if (!aiContrastShown(hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
                 boolean done = PictureSequences.aiContrastSet(p, want) == want;
-                if (done && env.pro != null) PictureHolds.chose(PictureHoldTable.ai(p, env.pro));   // the held value
+                if (done) PictureHolds.chose(PictureHoldTable.ai(p, env.pro));   // the held value
                 return check(done);
             }
             case PICTURE_SUPER_RES: {
@@ -344,14 +344,14 @@ final class Mt9681PictureRows extends Mt9681Rows {
             case PICTURE_ANTI_RBE: {
                 if (!extra(feature)) return Result.refused(R_UNAVAILABLE, readNow());
                 boolean want = onOff(value);
-                boolean on = PictureHoldTable.antiRbeWrite(hal, p, env.pro, want);   // the colour temperature kept
+                boolean on = PictureHoldTable.antiRbeWrite(page, p, env.pro, want);   // the colour temperature kept
                 // the vendor link rainbow_reduction_status -> dynamic_black_sw: the user's option puts the held one back
-                PictureHolds.after(PictureHoldTable.black(hal, env.pro, env.threeD));
+                PictureHolds.after(PictureHoldTable.black(page, env.pro, env.threeD));
                 return check(on == want);
             }
             case PICTURE_KEEP_CONTRAST: {
                 if (!keepRow()) return Result.refused(R_UNAVAILABLE, readNow());
-                return check(PictureHolds.hold().option(onOff(value), PictureHoldTable.table(hal, p, env.pro, env.threeD)));
+                return check(PictureHolds.hold().option(onOff(value), PictureHoldTable.table(page, p, env.pro, env.threeD)));
             }
             case PICTURE_DBLE_OFF_3D: {
                 if (!dbleOff3dRow() || !threeD()) return Result.refused(R_UNAVAILABLE, readNow());
@@ -390,15 +390,15 @@ final class Mt9681PictureRows extends Mt9681Rows {
      */
     boolean resendSharpness() throws Exception {
         if (!features.contains(FeatureId.PICTURE_PQ)) return false;
-        return VendorSideEffects.resend(() -> hal.pictureGet(PictureItem.SHARPNESS), x -> hal.pictureSet(PictureItem.SHARPNESS, x),
-                Hal.PICTURE_MIN, Hal.PICTURE_MAX);
+        return VendorSideEffects.resend(() -> page.pictureGet(PictureItem.SHARPNESS), x -> page.pictureSet(PictureItem.SHARPNESS, x),
+                PicturePageHal.PICTURE_MIN, PicturePageHal.PICTURE_MAX);
     }
 
     void readPq(MenuState.Builder b) {
         for (PictureItem p : PictureItem.values()) {
             read(b, x -> {
-                int v = hal.pictureGet(p);
-                if (v >= Hal.PICTURE_MIN && v <= Hal.PICTURE_MAX) x.number(FeatureId.pq(p.name().toLowerCase(Locale.ROOT)), v);
+                int v = page.pictureGet(p);
+                if (v >= PicturePageHal.PICTURE_MIN && v <= PicturePageHal.PICTURE_MAX) x.number(FeatureId.pq(p.name().toLowerCase(Locale.ROOT)), v);
             });
         }
     }
@@ -408,30 +408,30 @@ final class Mt9681PictureRows extends Mt9681Rows {
         if (item != null) {
             if (!features.contains(FeatureId.PICTURE_PQ)) return Result.refused(R_UNAVAILABLE, readNow());
             int v = Integer.parseInt(value.trim());
-            if (v < Hal.PICTURE_MIN || v > Hal.PICTURE_MAX) throw new IllegalArgumentException(feature + " " + v);
-            hal.pictureSet(item, v);
-            return check(hal.pictureGet(item) == v);
+            if (v < PicturePageHal.PICTURE_MIN || v > PicturePageHal.PICTURE_MAX) throw new IllegalArgumentException(feature + " " + v);
+            page.pictureSet(item, v);
+            return check(page.pictureGet(item) == v);
         }
         switch (feature) {
             case LAMP: {
                 if (!lamp()) return Result.refused(R_UNAVAILABLE, readNow());
                 int v = Integer.parseInt(value.trim());
-                if (v < Hal.LIGHT_MIN || v > Hal.LIGHT_MAX) throw new IllegalArgumentException("lamp " + v);
-                int irisNow = iris() ? hal.irisLevel() : -1;
-                boolean free = irisLight() && env.narrow.on() && env.narrow.free(hal, irisNow);   // the user's option
+                if (v < PicturePageHal.LIGHT_MIN || v > PicturePageHal.LIGHT_MAX) throw new IllegalArgumentException("lamp " + v);
+                int irisNow = iris() ? page.irisLevel() : -1;
+                boolean free = irisLight() && env.narrow.on() && env.narrow.free(page, irisNow);   // the user's option
                 String held = iris() && !free ? IrisRule.heldNote(irisToken(irisNow)) : null;
                 if (held != null) return Result.refused(held, readNow());
                 if (free) v = Math.min(v, env.narrow.top(irisNow));              // never above the stock light there
-                int back = free ? env.narrow.lightSend(hal, v, boost()) : Sequences.lightSend(hal, v, boost());
-                if (back == Hal.LIGHT_BOOST) return Result.refused(R_BOOST, readNow());
+                int back = free ? env.narrow.lightSend(page, v, boost()) : PicturePageSequences.lightSend(page, v, boost());
+                if (back == PicturePageHal.LIGHT_BOOST) return Result.refused(R_BOOST, readNow());
                 return check(back == v);
             }
             case PICTURE_BLACK_TUNING: {                                  // stock VibrantCorrectDialog
                 if (!blackTuning()) return Result.refused(R_UNAVAILABLE, readNow());
                 int v = Integer.parseInt(value.trim());
-                if (v < Hal.BLACK_TUNING_MIN || v > Hal.BLACK_TUNING_MAX) throw new IllegalArgumentException("black tuning " + v);
-                if (hal.dynamicBlack() == 0) return Result.refused(R_UNAVAILABLE, readNow());   // stock: no row then
-                Integer back = Sequences.blackTuningSend(hal, v);
+                if (v < PicturePageHal.BLACK_TUNING_MIN || v > PicturePageHal.BLACK_TUNING_MAX) throw new IllegalArgumentException("black tuning " + v);
+                if (page.dynamicBlack() == 0) return Result.refused(R_UNAVAILABLE, readNow());   // stock: no row then
+                Integer back = PicturePageSequences.blackTuningSend(page, v);
                 return check(back != null && back == v);
             }
             case PICTURE_IRIS: {
@@ -441,13 +441,13 @@ final class Mt9681PictureRows extends Mt9681Rows {
                 if (v < 0 || !env.light.irisTokens().contains(value)) {
                     throw new IllegalArgumentException("iris " + value);
                 }
-                String no = Sequences.irisRefusal(hal.pictureMode(), v, env.light);
+                String no = PicturePageSequences.irisRefusal(page.pictureMode(), v, env.light);
                 if (no != null) return Result.refused(no, readNow());
-                return check((irisLight() ? env.narrow.irisSend(hal, v, boost()) : Sequences.irisSend(hal, v)) == v);
+                return check((irisLight() ? env.narrow.irisSend(page, v, boost()) : PicturePageSequences.irisSend(page, v)) == v);
             }
             case PICTURE_IRIS_LIGHT: {
                 if (!irisLight()) return Result.refused(R_UNAVAILABLE, readNow());
-                return check(env.narrow.optionSet(hal, onOff(value), boost()));
+                return check(env.narrow.optionSet(page, onOff(value), boost()));
             }
             case PICTURE_MODE: {
                 if (CustomModes.value(value) != null) return null;         // a user mode: Mt9681CustomRows
@@ -456,13 +456,13 @@ final class Mt9681PictureRows extends Mt9681Rows {
                 int id = env.menu.pictureId(value);
                 if (id < 0) throw new IllegalArgumentException("picture mode " + value);
                 if (dolbyPlays()) return Result.refused(R_UNAVAILABLE, readNow());   // stock: closed with Dolby Vision
-                boolean done = Sequences.pictureModeChoose(hal, env.menu, id, host::pause) == id;
+                boolean done = PicturePageSequences.pictureModeChoose(page, env.menu, id, host::pause) == id;
                 return check(done);
             }
             case PICTURE_DYNAMIC_CONTRAST: {
                 boolean want = onOff(value);
-                boolean done = Sequences.dynamicContrastSet(hal, want) == want;
-                if (done && env.pro != null) PictureHolds.chose(PictureHoldTable.dynamic(hal, env.pro));
+                boolean done = PicturePageSequences.dynamicContrastSet(page, want) == want;
+                if (done) PictureHolds.chose(PictureHoldTable.dynamic(page, env.pro));
                 return check(done);
             }
             case PICTURE_3D: {                                            // stock PictureRepository.setImage3D
@@ -477,10 +477,10 @@ final class Mt9681PictureRows extends Mt9681Rows {
             case PICTURE_DYNAMIC_BLACK: {
                 if (!dynamicBlack()) return Result.refused(R_UNAVAILABLE, readNow());
                 boolean want = onOff(value);
-                int mode = hal.pictureMode();
-                if (!Sequences.dynamicBlackAllowed(mode)) return Result.refused(dynamicBlackBlocked(mode), readNow());
-                boolean done = Sequences.dynamicBlackUserSet(hal, want) == want;
-                if (done) PictureHolds.chose(PictureHoldTable.black(hal, env.pro, env.threeD));
+                int mode = page.pictureMode();
+                if (!PicturePageSequences.dynamicBlackAllowed(mode)) return Result.refused(dynamicBlackBlocked(mode), readNow());
+                boolean done = PicturePageSequences.dynamicBlackUserSet(page, want) == want;
+                if (done) PictureHolds.chose(PictureHoldTable.black(page, env.pro, env.threeD));
                 return check(done);
             }
             default:

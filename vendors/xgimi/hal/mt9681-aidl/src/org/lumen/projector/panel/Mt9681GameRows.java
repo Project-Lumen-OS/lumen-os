@@ -107,5 +107,5 @@ final class Mt9681GameRows extends Mt9681Rows {
     }
 
     /** The option Allow original frame rate in game mode: this unit's row (Mt9681Features), the motion row's calls. */
-    private boolean frameRow() { return features.contains(FeatureId.GAME_NATIVE_FPS) && env.picture != null; }
+    private boolean frameRow() { return features.contains(FeatureId.GAME_NATIVE_FPS); }
 }

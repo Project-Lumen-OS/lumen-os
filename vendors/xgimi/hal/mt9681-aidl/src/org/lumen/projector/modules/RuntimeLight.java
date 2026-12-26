@@ -3,7 +3,7 @@ package org.lumen.projector.modules;
 
 import org.lumen.aipq.DynamicLight;
 import org.lumen.projector.game.GameState;
-import org.lumen.projector.hal.Sequences;
+import org.lumen.projector.picture.PicturePageSequences;
 
 import java.util.concurrent.Executor;
 import java.util.function.BooleanSupplier;
@@ -39,10 +39,10 @@ final class RuntimeLight {
         halThread.execute(RuntimeLight::dbleBack);
     }
 
-    /** The vendor's dynamic black of the HAL (Sequences.dynamicBlackOn reads it as stock does). */
+    /** The vendor's dynamic black of the HAL (PicturePageSequences.dynamicBlackOn reads it as stock does). */
     private static DbleSwitch.Vendor vendor(DimHal h) {
         return new DbleSwitch.Vendor() {
-            @Override public boolean on() throws Exception { return Sequences.dynamicBlackOn(h.dynamicBlack()); }
+            @Override public boolean on() throws Exception { return PicturePageSequences.dynamicBlackOn(h.dynamicBlack()); }
 
             @Override public void set(boolean on) throws Exception { h.dynamicBlackSet(on); }
         };

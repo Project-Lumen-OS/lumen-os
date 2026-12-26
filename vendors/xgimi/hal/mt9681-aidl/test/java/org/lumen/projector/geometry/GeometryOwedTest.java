@@ -4,12 +4,11 @@ package org.lumen.projector.geometry;
 import static com.google.common.truth.Truth.assertThat;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
-import org.lumen.projector.hal.Hal;
-import org.lumen.projector.hal.Sequences;
 import org.lumen.projector.parts.pantilt.PanTiltHal;
 import org.lumen.projector.parts.pantilt.PanTiltMove;
 import org.lumen.projector.parts.zoom.MovingVendor;
 import org.lumen.projector.parts.zoom.Mt9681Zoom;
+import org.lumen.projector.parts.zoom.ZoomHal;
 
 import java.io.IOException;
 
@@ -52,7 +51,7 @@ public final class GeometryOwedTest {
         z.key(false);
         z.press(Way.UP, false);
         restart();
-        assertThat(vendor.sent).containsExactly("shiftMove[" + Hal.SHIFT_STOP + "]", "shiftCompensation[]", "zoomFinish[]",
+        assertThat(vendor.sent).containsExactly("shiftMove[" + ZoomHal.SHIFT_STOP + "]", "shiftCompensation[]", "zoomFinish[]",
                 "kstPrepare[false, 1]", "kstPrepare[false, 2]", SCREEN_OFF).inOrder();
         assertThat(restart()).isEqualTo(0);
         assertThat(vendor.sent).isEmpty();
@@ -84,7 +83,7 @@ public final class GeometryOwedTest {
     /** The level angles of the menu and a page both pause it; the first that closes must not switch it on under the other. */
     @Test
     public void theKeystoneAfterAMoveResumesWithTheLastOneThatPausedIt() throws Exception {
-        Sequences.AngleWatch angles = new Sequences.AngleWatch(vendor.hal);
+        GeometrySequences.AngleWatch angles = new GeometrySequences.AngleWatch(vendor.hal);
         PanTiltMove page = new PanTiltMove(vendor.head, true);
         angles.start();
         page.open();
@@ -104,7 +103,7 @@ public final class GeometryOwedTest {
     /** The three tries of a start can all fail, and then the mark is there for as long as the process lives. */
     @Test
     public void aPauseThatADeadProcessLeftDoesNotKeepTheKeystoneOffAfterTheNextPage() throws Exception {
-        Sequences.AngleWatch angles = new Sequences.AngleWatch(vendor.hal);
+        GeometrySequences.AngleWatch angles = new GeometrySequences.AngleWatch(vendor.hal);
         PanTiltMove page = new PanTiltMove(vendor.head, true);
         angles.start();
         vendor.lost.add(RESUME);
@@ -122,7 +121,7 @@ public final class GeometryOwedTest {
         assertThat(restart()).isEqualTo(1);
         vendor.lost.clear();
         vendor.sent.clear();
-        angles = new Sequences.AngleWatch(vendor.hal);
+        angles = new GeometrySequences.AngleWatch(vendor.hal);
         angles.start();
         angles.stop();
         assertThat(vendor.sent).contains(RESUME);
@@ -130,7 +129,7 @@ public final class GeometryOwedTest {
 
     @Test
     public void aResumeThatGotLostIsMadeUpForByTheNextPage() throws Exception {
-        Sequences.AngleWatch angles = new Sequences.AngleWatch(vendor.hal);
+        GeometrySequences.AngleWatch angles = new GeometrySequences.AngleWatch(vendor.hal);
         PanTiltMove page = new PanTiltMove(vendor.head, true);
         angles.start();
         vendor.lost.add(RESUME);

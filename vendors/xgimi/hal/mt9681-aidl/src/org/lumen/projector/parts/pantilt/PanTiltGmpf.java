@@ -5,13 +5,13 @@ import android.os.Parcel;
 import android.os.RemoteException;
 
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.GeometryGmpf;
 import org.lumen.projector.hal.GmpfCall;
 
 /**
  * The screen displacement and the pan-tilt head, only where the stock menu of the model names them.
  */
-public final class PanTiltGmpf extends Gmpf implements PanTiltHal {
+public final class PanTiltGmpf extends GeometryGmpf implements PanTiltHal {
     @Override public int translate(int direction, boolean onlyCheck) throws RemoteException {
         extraGuard(FeatureId.ZOOM_MOVE, "translate");
         if (direction < PanTiltHal.UP || direction > PanTiltHal.RIGHT) throw new IllegalArgumentException("direction " + direction);

@@ -8,11 +8,11 @@ import android.util.Log;
 import org.lumen.aipq.StyleTable;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.GameGmpf;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.model.ModelRows;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.GamePictureFreePrefs;
-import org.lumen.projector.panel.Mt9681Features;
 import org.lumen.projector.panel.ProjectorMenu;
 
 /**
@@ -46,8 +46,8 @@ public final class Mt9681Game {
         GamePicturePrefs.installOwn(app);
         final GameWrites writes = writes(app);
         GameFrameRate.log(s -> Log.i(TAG, s));
-        if (sSession != null || !Mt9681Features.featuresOf(Unit.model()).contains(FeatureId.GAME_MODE)) return;
-        final GameKeep keep = new GameKeep(writes, h -> "held levels: " + levels((Gmpf) h), h -> "original frame: " + frame(h));
+        if (sSession != null || !ModelRows.of(Unit.model()).contains(FeatureId.GAME_MODE)) return;
+        final GameKeep keep = new GameKeep(writes, h -> "held levels: " + levels((GameGmpf) h), h -> "original frame: " + frame(h));
         final GameSession session = new GameSession(writes.lane(), new GameThread(), new GameSession.Host() {
             @Override public GamePeer peer(int port) { return GamePeers.behind(app, port); }
 
@@ -77,21 +77,21 @@ public final class Mt9681Game {
     }
 
     /** Nothing is read without a held level. */
-    private static String levels(Gmpf g) throws Exception {
+    private static String levels(GameGmpf g) throws Exception {
         if (!GamePicture.busy()) return "nothing held";
-        return GamePicture.restore(g, g::pictureMode, Mt9681GamePicture.latency(g, g, Mt9681Features.featuresOf(Unit.model())));
+        return GamePicture.restore(g, g::pictureMode, Mt9681GamePicture.latency(g, g, ModelRows.of(Unit.model())));
     }
 
     private static String frame(GameHal h) {
-        Gmpf g = (Gmpf) h;
-        return GameFrameRate.look(g, g, g, GameFrameRate.rows(Unit.model()));
+        GameGmpf g = (GameGmpf) h;
+        return GameFrameRate.look(g.hdmi, g, g, GameFrameRate.rows(Unit.model()));
     }
 
     private static final class Lane implements GameLane {
         @Override public void post(String what, long ms, Job job, Runnable lost) {
             HalThread.postDelayed(what, g -> {
                 try {
-                    job.run(g);
+                    job.run(g.game);
                 } catch (Exception e) {
                     log(what + ": " + e);
                     lost.run();

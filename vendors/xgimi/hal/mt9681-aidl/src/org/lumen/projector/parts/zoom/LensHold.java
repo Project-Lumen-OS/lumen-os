@@ -2,12 +2,12 @@
 package org.lumen.projector.parts.zoom;
 
 import org.lumen.menu.LensSpot;
+import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.Way;
-import org.lumen.projector.hal.Hal;
 
 /**
  * The lens shift of the stock X50 zoom and lens shift screen ({@link Mt9681Zoom}; plain Java, the thread of the cards). Stock: ZoomMoveView's DisplacementView with isOnlyTiltShiftLens true -> TiltShiftLensViewModel.setShiftAdjust
@@ -45,7 +45,7 @@ final class LensHold {
         this.motor = new HeldMotor(new HeldMotor.Drive() {
             @Override public void start(int type) throws Exception { refused = !h.shiftMove(type); }
 
-            @Override public void stop() throws Exception { h.shiftMove(Hal.SHIFT_STOP); }
+            @Override public void stop() throws Exception { h.shiftMove(ZoomHal.SHIFT_STOP); }
         }, GeometryOwed.mark(GeometryOwed.SHIFT), HeldMotor.Written.AFTER_THE_START);
     }
 
@@ -81,10 +81,10 @@ final class LensHold {
     static int direction(Way k, int putMode) {
         boolean front = Placement.isDesk(putMode);
         switch (k) {
-            case UP: return front ? Hal.SHIFT_UP : Hal.SHIFT_DOWN;
-            case DOWN: return front ? Hal.SHIFT_DOWN : Hal.SHIFT_UP;
-            case LEFT: return front ? Hal.SHIFT_LEFT : Hal.SHIFT_RIGHT;
-            case RIGHT: return front ? Hal.SHIFT_RIGHT : Hal.SHIFT_LEFT;
+            case UP: return front ? ZoomHal.SHIFT_UP : ZoomHal.SHIFT_DOWN;
+            case DOWN: return front ? ZoomHal.SHIFT_DOWN : ZoomHal.SHIFT_UP;
+            case LEFT: return front ? ZoomHal.SHIFT_LEFT : ZoomHal.SHIFT_RIGHT;
+            case RIGHT: return front ? ZoomHal.SHIFT_RIGHT : ZoomHal.SHIFT_LEFT;
             default: throw new IllegalArgumentException("shift key " + k);
         }
     }
@@ -93,8 +93,8 @@ final class LensHold {
     void firstKey() throws Exception {
         if (prepared) return;
         prepared = true;
-        GeometryOwed.owe(GeometryOwed.prepare(Hal.PREPARE_SHIFT));
-        h.kstPrepare(true, Hal.PREPARE_SHIFT);
+        GeometryOwed.owe(GeometryOwed.prepare(GeometryHal.PREPARE_SHIFT));
+        h.kstPrepare(true, GeometryHal.PREPARE_SHIFT);
     }
 
     /**
@@ -146,7 +146,7 @@ final class LensHold {
         if (!at.known() || ShiftIo.atEnd(at, k)) return false;
         if (motor.running()) stop();
         nudged = true;                                               // before the call: one failing half way still settles
-        refused = !h.shiftSteps(direction(k, put) + Hal.SHIFT_STEPS_OFFSET, Hal.SHIFT_FINE_STEPS);
+        refused = !h.shiftSteps(direction(k, put) + ZoomHal.SHIFT_STEPS_OFFSET, ZoomHal.SHIFT_FINE_STEPS);
         return true;
     }
 
@@ -174,8 +174,8 @@ final class LensHold {
         }
         if (prepared) {
             prepared = false;
-            h.kstPrepare(false, Hal.PREPARE_SHIFT);
-            GeometryOwed.paid(GeometryOwed.prepare(Hal.PREPARE_SHIFT));
+            h.kstPrepare(false, GeometryHal.PREPARE_SHIFT);
+            GeometryOwed.paid(GeometryOwed.prepare(GeometryHal.PREPARE_SHIFT));
         }
         if (first != null) throw first;
     }

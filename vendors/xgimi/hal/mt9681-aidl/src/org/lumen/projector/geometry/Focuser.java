@@ -5,8 +5,7 @@ import android.os.Handler;
 import android.os.HandlerThread;
 
 import org.lumen.menu.LensPulse;
-import org.lumen.projector.hal.Gmpf;
-import org.lumen.projector.hal.Hal;
+import org.lumen.projector.hal.GeometryGmpf;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.panel.FocusCard;
 
@@ -25,11 +24,11 @@ public final class Focuser {
     private Focuser() {}
 
     private static final Handler H;
-    private static final Hal HAL = new Gmpf();
+    private static final GeometryHal HAL = new GeometryGmpf();
     private static final HeldMotor MOTOR = new HeldMotor(new HeldMotor.Drive() {
         @Override public void start(int way) throws Exception { HAL.manualFocus(way); }
 
-        @Override public void stop() throws Exception { HAL.manualFocus(Hal.FOCUS_STOP); }
+        @Override public void stop() throws Exception { HAL.manualFocus(GeometryHal.FOCUS_STOP); }
     }, GeometryOwed.mark(GeometryOwed.FOCUS), HeldMotor.Written.AFTER_THE_START);
 
     static {
@@ -40,7 +39,7 @@ public final class Focuser {
 
     /** For the keys of the manual focus. */
     public static final FocusCard.Lens LENS = new FocusCard.Lens() {
-        @Override public void start(int way) { press(way == FocusCard.LEFT ? Hal.FOCUS_NEAR : Hal.FOCUS_FAR); }
+        @Override public void start(int way) { press(way == FocusCard.LEFT ? GeometryHal.FOCUS_NEAR : GeometryHal.FOCUS_FAR); }
 
         @Override public void feed() { Focuser.feed(); }
 
@@ -51,10 +50,10 @@ public final class Focuser {
 
     /** The overlay opens: manualFocus(17). */
     public static void enter() {
-        run("enter", () -> HAL.manualFocus(Hal.FOCUS_ENTER));
+        run("enter", () -> HAL.manualFocus(GeometryHal.FOCUS_ENTER));
     }
 
-    /** A focus key DOWN, repeat 0: Hal.FOCUS_NEAR (LEFT) or Hal.FOCUS_FAR (RIGHT). */
+    /** A focus key DOWN, repeat 0: GeometryHal.FOCUS_NEAR (LEFT) or GeometryHal.FOCUS_FAR (RIGHT). */
     public static void press(int dir) {
         THREAD.post("press " + dir, () -> start(dir));
     }
@@ -105,7 +104,7 @@ public final class Focuser {
     public static void run(String what, MotorThread.Job j) { THREAD.post(what, j); }
 
     private static void start(int dir) throws Exception {
-        if (dir != Hal.FOCUS_NEAR && dir != Hal.FOCUS_FAR) throw new IllegalArgumentException("focus direction " + dir);
+        if (dir != GeometryHal.FOCUS_NEAR && dir != GeometryHal.FOCUS_FAR) throw new IllegalArgumentException("focus direction " + dir);
         MOTOR.press(dir);
     }
 }

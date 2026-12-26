@@ -3,15 +3,15 @@ package org.lumen.projector.parts.zoom;
 
 import org.lumen.menu.LensSpot;
 import org.lumen.menu.ZoomDial;
+import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometryOwed;
+import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.geometry.ZoomIo;
 import org.lumen.projector.geometry.ZoomScale;
-import org.lumen.projector.hal.Hal;
-import org.lumen.projector.hal.Sequences;
 
 import java.util.Arrays;
 import java.util.List;
@@ -33,7 +33,7 @@ import java.util.function.Consumer;
  * then 94 zoomFinish, 185(false), 147(0), each tried whatever became of the others. Not sent: 56 generateLogoByTrapezoid, the vendor
  * draws its boot logo by itself.
  *
- * <p>The reset is the stock's MENU, the whole keystone reset ({@link Sequences#keystoneReset}): the lens travels home.
+ * <p>The reset is the stock's MENU, the whole keystone reset ({@link GeometrySequences#keystoneReset}): the lens travels home.
  */
 public final class Mt9681Zoom implements ZoomIo, ShiftIo {
     /**
@@ -68,7 +68,7 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
     /** What a dead process can still owe: the stop of the lens with its compensation, the end of the zoom session. */
     public static List<OwedCalls.Close> owed(ZoomHal h) {
         return Arrays.asList(new OwedCalls.Close(GeometryOwed.SHIFT, () -> {
-            h.shiftMove(Hal.SHIFT_STOP);
+            h.shiftMove(ZoomHal.SHIFT_STOP);
             h.shiftCompensation();
         }), new OwedCalls.Close(GeometryOwed.ZOOM, h::zoomFinish));
     }
@@ -136,15 +136,15 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
     private void prepare() throws Exception {
         if (!session || prepared) return;
         prepared = true;
-        GeometryOwed.owe(GeometryOwed.prepare(Hal.PREPARE_ZOOM));
-        h.kstPrepare(true, Hal.PREPARE_ZOOM);
+        GeometryOwed.owe(GeometryOwed.prepare(GeometryHal.PREPARE_ZOOM));
+        h.kstPrepare(true, GeometryHal.PREPARE_ZOOM);
     }
 
     private void unprepare() throws Exception {
         if (!prepared) return;
         prepared = false;
-        h.kstPrepare(false, Hal.PREPARE_ZOOM);
-        GeometryOwed.paid(GeometryOwed.prepare(Hal.PREPARE_ZOOM));
+        h.kstPrepare(false, GeometryHal.PREPARE_ZOOM);
+        GeometryOwed.paid(GeometryOwed.prepare(GeometryHal.PREPARE_ZOOM));
     }
 
     @Override public Size page(boolean position, Size last) throws Exception {
@@ -175,8 +175,8 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
             session = true;                                                  // before the call: one that fails half way gets its end
             h.zoomStart();
             Size now = read(0, 0);
-            int ratio = ZoomDial.ratio(h.zoomQuery(Hal.ZOOM_Q_END), MOST_RATIO);
-            int atLimit = now.dial.limit() > 0 ? ZoomDial.ratio(h.zoomQuery(Hal.ZOOM_Q_LIMIT_END), MOST_RATIO) : ratio;
+            int ratio = ZoomDial.ratio(h.zoomQuery(ZoomHal.ZOOM_Q_END), MOST_RATIO);
+            int atLimit = now.dial.limit() > 0 ? ZoomDial.ratio(h.zoomQuery(ZoomHal.ZOOM_Q_LIMIT_END), MOST_RATIO) : ratio;
             return new Size(now.dial, now.at, now.lens, ratio, atLimit);
         } catch (Exception e) {
             log.accept("no sizes: " + e);
@@ -186,7 +186,7 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
 
     private Size read(int ratio, int limitRatio) throws Exception {
         int[] r = h.zoomRange(), s = h.zoomStep();
-        int count = h.zoomQuery(Hal.ZOOM_Q_LIMIT_STEPS);
+        int count = h.zoomQuery(ZoomHal.ZOOM_Q_LIMIT_STEPS);
         if (count < 0 || count > MAX_LIMIT) count = 0;                       // the stock: no limit positions without a count
         int limit = count > 0 ? h.zoomLimitStep()[1] : 0;
         require(r != null && s != null && r.length >= 5 && s.length >= 3, "97 or 98 gave no answer");
@@ -221,7 +221,7 @@ public final class Mt9681Zoom implements ZoomIo, ShiftIo {
     }
 
     @Override public long reset() throws Exception {
-        Sequences.keystoneReset(h);
+        GeometrySequences.keystoneReset(h);
         hold.forget();
         follow.begin(LensFollow.AFTER_A_RESET);
         return AFTER_RESET_MS;

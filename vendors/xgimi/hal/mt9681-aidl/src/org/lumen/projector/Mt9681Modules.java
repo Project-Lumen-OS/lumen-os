@@ -35,8 +35,10 @@ import org.lumen.projector.eye.EyeSwitch;
 import org.lumen.projector.game.Mt9681Game;
 import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.OwedStore;
+import org.lumen.projector.hal.ColorGmpf;
 import org.lumen.projector.hal.FocusEvents;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.GeometryGmpf;
+import org.lumen.projector.hal.UnitGmpf;
 import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.host.CommonSteps;
 import org.lumen.projector.host.ModuleStep;
@@ -212,13 +214,13 @@ public final class Mt9681Modules implements ProjectorModules {
         XgimiSystemPage.install();
         AboutProvider.install(new AboutHost() {
             @Override public UsageHours usageHours() {
-                Gmpf g = new Gmpf();
+                UnitGmpf g = new UnitGmpf();
                 return UsageHours.read(g::machineMinutes, g::lightUsageInfo, p -> Log.w(TAG, p));
             }
 
             @Override public String dlpImageLine() {
                 try {
-                    return new Gmpf().dlpImageVersion();
+                    return new UnitGmpf().dlpImageVersion();
                 } catch (Exception e) {
                     Log.w(TAG, "light engine line: " + e);
                     return null;
@@ -256,7 +258,7 @@ public final class Mt9681Modules implements ProjectorModules {
         DvBlackFamily.install(app, new DvBlackFamily.Vendor() {
             @Override public boolean screenPage() { return ModelMenu.of(Unit.model()).has(FeatureId.PICTURE_DV_SCREEN); }
 
-            @Override public boolean rebuild() throws Exception { return ColorSequences.dvRebuild(new Gmpf()); }
+            @Override public boolean rebuild() throws Exception { return ColorSequences.dvRebuild(new ColorGmpf()); }
 
             @Override public void onScreen(Runnable r) { ColorSequences.afterDvSet = r; }
         });
@@ -271,7 +273,7 @@ public final class Mt9681Modules implements ProjectorModules {
 
     /** What the geometry pages and motors of a dead process still owe, HAL thread. */
     private static void settleGeometry(int tries) {
-        if (GeometryOwed.settle(new Gmpf(), Mt9681Parts.owed()) > 0 && tries > 1) {
+        if (GeometryOwed.settle(new GeometryGmpf(), Mt9681Parts.owed()) > 0 && tries > 1) {
             new Handler(Looper.getMainLooper()).postDelayed(
                     () -> MenuHost.halThread().execute(() -> settleGeometry(tries - 1)), SETTLE_EVERY_MS);
         }

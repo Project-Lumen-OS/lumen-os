@@ -6,6 +6,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import android.os.SystemProperties;
 
+import java.lang.reflect.Proxy;
 import java.util.List;
 
 import org.junit.Test;
@@ -15,10 +16,7 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.hal.FakeVendor;
-import org.lumen.projector.hal.Gmpf;
-import org.lumen.projector.hal.Hal;
 import org.lumen.projector.hal.HalThread;
-import org.lumen.projector.hal.Sequences;
 import org.robolectric.shadows.ShadowSystemProperties;
 import org.robolectric.util.ReflectionHelpers;
 
@@ -115,11 +113,9 @@ public final class EyeRowTest extends Mt9681Evening {
 
     /** The installer may be no reader of this projector: its copy never stands in the way of the switch. */
     @Test public void theEyeProtectionIsNotLostOverACopy() {
-        Hal vendor = new Gmpf() {
-            @Override public boolean eyeSwitch() { return true; }
-        };
+        EyeHal vendor = (EyeHal) Proxy.newProxyInstance(EyeHal.class.getClassLoader(), new Class<?>[] {EyeHal.class}, (p, m, a) -> m.getName().equals("eyeSwitch"));
         try {
-            assertThat(Sequences.eyeSwitch(vendor, (key, value) -> { throw new IllegalStateException("denied"); })).isTrue();
+            assertThat(EyeSequences.eyeSwitch(vendor, (key, value) -> { throw new IllegalStateException("denied"); })).isTrue();
         } catch (Exception e) {
             throw new AssertionError(e);
         }
@@ -134,7 +130,7 @@ public final class EyeRowTest extends Mt9681Evening {
             watches((boolean) b[0], FOLLOW);
             ShadowSystemProperties.override(STOCK, (String) b[1]);
             FakeVendor.asked();
-            HalThread.post("eye", g -> Sequences.eyePropFollow(g, SystemProperties::set, (String) b[1]));
+            HalThread.post("eye", g -> EyeSequences.eyePropFollow(g.eye, SystemProperties::set, (String) b[1]));
             settle();
             assertWithMessage(b[0] + " over " + b[1]).that(FakeVendor.asked()).containsExactly("getHumanDetectOnOff");
             assertWithMessage(b[0] + " over " + b[1]).that(SystemProperties.get(STOCK)).isEqualTo(b[2] == null ? b[1] : b[2]);

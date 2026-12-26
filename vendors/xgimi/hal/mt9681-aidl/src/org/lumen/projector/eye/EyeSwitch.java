@@ -5,14 +5,13 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
-import org.lumen.projector.hal.Gmpf;
-import org.lumen.projector.hal.Sequences;
+import org.lumen.projector.hal.EyeGmpf;
 import org.lumen.projector.model.Unit;
 
 /**
  * The switch of the eye protection is the vendor's (62, Env HumanDetect_OnOff), shared by every system on the unit. This system's
  * copy, persist.sys.humandetect.enable, lies in its own /data and goes stale when somebody changes the switch in another system,
- * so it follows the switch once per process (Sequences.eyePropFollow), which also tells the installer (sys.lumen.eye: no install
+ * so it follows the switch once per process (EyeSequences.eyePropFollow), which also tells the installer (sys.lumen.eye: no install
  * while the switch reads off). Never sends 61 / 126.
  */
 public final class EyeSwitch {
@@ -30,12 +29,12 @@ public final class EyeSwitch {
         long t0 = SystemClock.elapsedRealtime();
         Exception last = null;
         while (SystemClock.elapsedRealtime() - t0 < MAX_MS) {
-            String before = SystemProperties.get(Sequences.EYE_PROP, "");
+            String before = SystemProperties.get(EyeSequences.EYE_PROP, "");
             try {
-                boolean on = Sequences.eyePropFollow(new Gmpf(), SystemProperties::set, before);
+                boolean on = EyeSequences.eyePropFollow(new EyeGmpf(), SystemProperties::set, before);
                 sFollowed = true;
-                String after = SystemProperties.get(Sequences.EYE_PROP, "");
-                Log.i(Unit.TAG, "eye switch (" + why + "): 62 " + (on ? "on" : "off") + ", " + Sequences.EYE_PROP + " '"
+                String after = SystemProperties.get(EyeSequences.EYE_PROP, "");
+                Log.i(Unit.TAG, "eye switch (" + why + "): 62 " + (on ? "on" : "off") + ", " + EyeSequences.EYE_PROP + " '"
                         + before + "'" + (after.equals(before) ? " kept" : " -> '" + after + "' (follows the vendor switch)"));
                 return;
             } catch (Exception e) {

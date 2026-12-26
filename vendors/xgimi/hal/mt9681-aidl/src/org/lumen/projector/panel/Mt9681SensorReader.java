@@ -5,7 +5,7 @@ import android.os.Handler;
 import android.os.Looper;
 import android.util.Log;
 
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.HalThread;
 import org.lumen.sensors.SensorItem;
 import org.lumen.sensors.SensorReader;
@@ -41,13 +41,13 @@ public final class Mt9681SensorReader implements SensorReader {
         });
     }
 
-    static SensorValues readOnHal(Gmpf g, List<SensorItem> items) {
+    static SensorValues readOnHal(Clients g, List<SensorItem> items) {
         SensorValues v = new SensorValues();
         for (SensorItem i : items) {
             try {
-                if (i == SensorItem.TEMP_SYSTEM) v.tempSystem = SensorValues.temp(g.systemTemperature());
-                else if (i == SensorItem.TEMP_LIGHT) v.tempLight = SensorValues.temp(g.laserTemperature());
-                else if (i == SensorItem.TEMP_DMD) v.tempDmd = SensorValues.temp(g.dmdTemperature());
+                if (i == SensorItem.TEMP_SYSTEM) v.tempSystem = SensorValues.temp(g.unit.systemTemperature());
+                else if (i == SensorItem.TEMP_LIGHT) v.tempLight = SensorValues.temp(g.unit.laserTemperature());
+                else if (i == SensorItem.TEMP_DMD) v.tempDmd = SensorValues.temp(g.unit.dmdTemperature());
             } catch (Throwable t) {
                 Log.d(TAG, i + ": " + t);
             }

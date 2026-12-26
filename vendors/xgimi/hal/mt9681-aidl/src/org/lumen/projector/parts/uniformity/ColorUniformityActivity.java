@@ -12,7 +12,7 @@ import android.view.KeyEvent;
 
 import org.lumen.projector.R;
 import org.lumen.projector.eye.EyeCover;
-import org.lumen.projector.hal.Sequences;
+import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.model.Unit;
 import org.lumen.projector.ui.ToolActivity;
 import org.lumen.ui.TvFocus;
@@ -21,7 +21,7 @@ import org.lumen.ui.TvFocus;
  * The stock colour uniformity adjustment (keystone page color_uniformity_adjustment: KeyStoneViewModel postAction,
  * ColorUniformityDialog / View / GridView and the color_uniformity_param_dialog float page), from the menu's row:
  *  - on a corrected picture (ColorUniformityEditor.keystoneAdjusted) the stock note comes first: Later closes, Restore
- *    sends the keystone chip reset (setIChipReset = Sequences.iChipReset) and opens the editor;
+ *    sends the keystone chip reset (setIChipReset = GeometrySequences.iChipReset) and opens the editor;
  *  - a white full-screen grid (4 x 3 or 12 x 9), the chosen cell marked by black corners and a cross, arrows move
  *    around it, OK opens the panel, BACK asks before it closes;
  *  - the panel (at the bottom, at the top when the cell is under it): block size (left / right toggles, asks first
@@ -155,7 +155,7 @@ public final class ColorUniformityActivity extends ToolActivity {
             view.state = LOADING;
             H.post(() -> {
                 try {
-                    Sequences.iChipReset(HAL);
+                    GeometrySequences.iChipReset(HAL);
                 } catch (Exception e) {
                     Log.w(Unit.TAG, "colour uniformity keystone reset: " + e);
                 }

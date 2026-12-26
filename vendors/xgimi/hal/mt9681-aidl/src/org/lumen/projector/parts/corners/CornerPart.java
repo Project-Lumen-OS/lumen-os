@@ -9,7 +9,7 @@ import org.lumen.projector.R;
 import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.geometry.CornersIo;
 import org.lumen.projector.geometry.Mt9681Card;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.GeometryGmpf;
 import org.lumen.projector.panel.CornerPanel;
 import org.lumen.projector.panel.MenuHost;
 
@@ -22,7 +22,6 @@ public final class CornerPart implements Mt9681Part {
 
     @Override public boolean open(Context app, FeatureId screen, Runnable back) {
         if (!EyeCover.allows(app, "four corners")) return false;
-        Gmpf g = new Gmpf();
-        return CornerPanel.open(app, MenuHost.host(app), new Mt9681Card<CornersIo>(new Mt9681Corners(g, g)), R.string.lumen_fine_corner_adjustment, back);
+        return CornerPanel.open(app, MenuHost.host(app), new Mt9681Card<CornersIo>(new Mt9681Corners(new GeometryGmpf())), R.string.lumen_fine_corner_adjustment, back);
     }
 }

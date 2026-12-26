@@ -23,17 +23,17 @@ import android.widget.LinearLayout;
 import android.widget.ScrollView;
 import android.widget.TextView;
 
+import java.util.List;
+import org.lumen.menu.FeatureId;
 import org.lumen.projector.R;
 import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.geometry.Mt9681Card;
+import org.lumen.projector.hal.PictureGmpf;
+import org.lumen.projector.model.ModelRows;
 import org.lumen.projector.model.Unit;
-import org.lumen.projector.panel.Mt9681Features;
-import org.lumen.menu.FeatureId;
 import org.lumen.ui.Inter;
 import org.lumen.ui.TvFocus;
 import org.lumen.ui.theme.Theme;
-
-import java.util.List;
 import org.lumen.ui.theme.Ui;
 
 /**
@@ -64,7 +64,7 @@ public final class LensMemoryActivity extends android.app.Activity {
 
     /** The page's list over the app's HAL client with the app's store of Lumen's own copies, one per process. */
     private static synchronized LensMemory mem(android.content.Context c) {
-        if (sMem == null) sMem = LensMemory.withCopies(new LensMemoryGmpf(), store(c));
+        if (sMem == null) sMem = LensMemory.withCopies(new LensMemoryGmpf(), new PictureGmpf(), store(c));
         return sMem;
     }
 
@@ -98,9 +98,9 @@ public final class LensMemoryActivity extends android.app.Activity {
     @Override protected void onCreate(Bundle b) {
         super.onCreate(b);
         mem = mem(this);
-        // the model's menu layer names the row and its firmware has the calls (Mt9681Features.featuresOf: LENS_MEMORY)
+        // the model's menu layer names the row and its firmware has the calls (ModelRows.of: LENS_MEMORY)
         if (!Unit.known() || !org.lumen.projector.panel.MenuController.profile(this).has(FeatureId.ZOOM_MEMORY)
-                || !Mt9681Features.featuresOf(Unit.model(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
+                || !ModelRows.of(Unit.model(), android.os.SystemProperties.get(org.lumen.hal.HashRule.FIRMWARE_PROP, ""))
                         .contains(FeatureId.ZOOM_MEMORY)
                 || !EyeCover.allows(this, "lens memory") || Mt9681Card.refused(this)) {
             finish();

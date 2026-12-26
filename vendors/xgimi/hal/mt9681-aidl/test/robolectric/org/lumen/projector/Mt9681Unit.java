@@ -23,6 +23,7 @@ import org.lumen.hal.GmpfModel;
 import org.lumen.hal.HashRule;
 import org.lumen.menu.Model;
 import org.lumen.projector.game.Mt9681Game;
+import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.Gmpf;
 import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.model.ModelMenu;
@@ -48,9 +49,7 @@ public final class Mt9681Unit {
         ReflectionHelpers.<List<?>>getStaticField(Gmpf.class, "AGAIN").clear();
         ReflectionHelpers.setStaticField(Mt9681Game.class, "sWrites", null);
         PictureHolds.use(new PictureHoldStore(app));
-        Gmpf shared = ReflectionHelpers.getStaticField(HalThread.class, "G");      // what this client knows of its projector is that of the last one
-        ReflectionHelpers.setField(AidlTransport.class, shared, "rule", GmpfModel.ruleOf(code));
-        ReflectionHelpers.setField(Gmpf.class, shared, "timingStep", null);
+        ReflectionHelpers.setStaticField(HalThread.class, "sVendor", new Clients());                       // what its clients know of the projector is that of the last one
         return GmpfModel.ruleOf(code).hashOn(firmware);
     }
 

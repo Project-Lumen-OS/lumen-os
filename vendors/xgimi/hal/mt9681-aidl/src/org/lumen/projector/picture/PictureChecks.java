@@ -2,7 +2,6 @@
 package org.lumen.projector.picture;
 
 import org.lumen.aipq.PictureHold;
-import org.lumen.projector.hal.Hal;
 
 /**
  * When the family's user picture options are checked again: Same contrast and DBLE everywhere, Turn off DBLE in 3D and
@@ -31,7 +30,7 @@ public final class PictureChecks {
     }
 
     /** One check of that light level (PictureHold: WRITTEN, FAILED or nothing to do). HAL thread. */
-    public static int narrow(Hal h, boolean boost) throws Exception {
+    public static int narrow(PicturePageHal h, boolean boost) throws Exception {
         NarrowLight n = sNarrow;
         return n == null ? PictureHold.SKIPPED : n.check(h, boost);
     }

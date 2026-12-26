@@ -17,7 +17,7 @@ import org.lumen.projector.Mt9681Unit;
 import org.lumen.projector.ak.Mt9681AkHost;
 import org.lumen.projector.geometry.Focuser;
 import org.lumen.projector.hal.FakeVendor;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.PowerGmpf;
 import org.lumen.projector.panel.FocusCard;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.source.HdmiInfo;
@@ -28,7 +28,7 @@ public final class ScreenCallsTest extends Mt9681Evening {
     @Before public void anX50() { on("g0111"); }
 
     // ------------------------------------------------------------------ turn off screen
-    private final Mt9681LampOff lamp = new Mt9681LampOff(new Gmpf(), MenuHost.halThread(), MenuHost.mainThread());
+    private final Mt9681LampOff lamp = new Mt9681LampOff(new PowerGmpf(), MenuHost.halThread(), MenuHost.mainThread());
 
     private boolean off() {
         List<Boolean> got = new ArrayList<>();

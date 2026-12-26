@@ -2,22 +2,22 @@
 package org.lumen.projector.game;
 
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.hal.Hal;
-import org.lumen.projector.hal.Sequences;
 import org.lumen.projector.picture.ColorHal;
 import org.lumen.projector.picture.ColorSequences;
 import org.lumen.projector.picture.PictureItem;
+import org.lumen.projector.picture.PicturePageHal;
+import org.lumen.projector.picture.PicturePageSequences;
 
 import java.util.Set;
 
 /** {@link PictureValues} over the calls of the MT9681 projectors: the picture page, the colour pages, the dynamic black page, the HDR screen. */
 public final class Mt9681PictureValues implements PictureValues {
-    private final Hal hal;
+    private final PicturePageHal hal;
     private final ColorHal color;
     private final Set<FeatureId> rows;
 
     /** {@code rows}: what this unit's menu has. */
-    public Mt9681PictureValues(Hal hal, ColorHal color, Set<FeatureId> rows) {
+    public Mt9681PictureValues(PicturePageHal hal, ColorHal color, Set<FeatureId> rows) {
         this.hal = hal;
         this.color = color;
         this.rows = rows;
@@ -58,8 +58,8 @@ public final class Mt9681PictureValues implements PictureValues {
     }
 
     @Override public void setBlack(int[] was) throws Exception {
-        boolean on = Sequences.dynamicBlackOn(was[0]);
-        if (Sequences.dynamicBlackOn(hal.dynamicBlack()) != on) Sequences.dynamicBlackUserSet(hal, on);
+        boolean on = PicturePageSequences.dynamicBlackOn(was[0]);
+        if (PicturePageSequences.dynamicBlackOn(hal.dynamicBlack()) != on) PicturePageSequences.dynamicBlackUserSet(hal, on);
         if (was.length > 1 && hal.dynamicBlackLevel() != was[1]) hal.dynamicBlackLevelSet(was[1]);
     }
 

@@ -8,7 +8,7 @@ import android.util.Log;
 import org.lumen.aipq.BlackFrame;
 import org.lumen.aipq.FrameStats;
 import org.lumen.aipq.VssWire;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.CaptureGmpf;
 
 import java.io.FileInputStream;
 import java.nio.ByteOrder;
@@ -54,7 +54,7 @@ final class VssFrames implements FrameHub.Capture {
 
     /** The frame source over the family's HAL client. */
     VssFrames(BlackFrame.Tuning t) {
-        this(t, new Gmpf());
+        this(t, new CaptureGmpf());
     }
 
     VssFrames(BlackFrame.Tuning t, CaptureHal hal) {

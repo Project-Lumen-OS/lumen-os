@@ -1,7 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
-import org.lumen.projector.hal.Gmpf;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.SystemProperties;
+import android.util.Log;
+import org.lumen.hal.GmpfFirmware;
+import org.lumen.hal.GmpfModel;
+import org.lumen.hal.HashRule;
+import org.lumen.hdmi.InputWindow;
+import org.lumen.projector.game.GameState;
+import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.GmpfParcels;
 import org.lumen.projector.hal.HalThread;
 import org.lumen.projector.model.ModelMenu;
@@ -10,16 +19,6 @@ import org.lumen.projector.picture.Mt9681PictureNow;
 import org.lumen.projector.picture.PictureSequences;
 import org.lumen.projector.source.HdmiHal;
 import org.lumen.projector.source.HdmiInfo;
-import org.lumen.hal.HashRule;
-import org.lumen.hal.GmpfModel;
-import org.lumen.hal.GmpfFirmware;
-import org.lumen.projector.game.GameState;
-import android.os.SystemProperties;
-import android.os.Handler;
-import android.os.Looper;
-import android.util.Log;
-
-import org.lumen.hdmi.InputWindow;
 import org.lumen.signal.Rate;
 import org.lumen.signal.SignalFormat;
 import org.lumen.signal.SignalItem;
@@ -108,13 +107,13 @@ public final class Mt9681SignalReader implements SignalReader {
         });
     }
 
-    private SignalValues readOnHal(Gmpf g, List<SignalItem> items, int port) {
+    private SignalValues readOnHal(Clients g, List<SignalItem> items, int port) {
         SignalValues v = new SignalValues();
         for (SignalItem i : items) {
             try {
                 switch (i) {
                     case HDMI_INFO: {
-                        int[] s = g.videoInfo();
+                        int[] s = g.hdmi.videoInfo();
                         if (s != null && s.length >= FIELDS && s[OK] == 1
                                 && SignalFormat.plausible(s[WIDTH], s[HEIGHT], s[RATE])) {
                             v.width = s[WIDTH];
@@ -128,40 +127,40 @@ public final class Mt9681SignalReader implements SignalReader {
                         }
                         break;
                     }
-                    case HDR: v.hdrType = g.hdrType(); break;
+                    case HDR: v.hdrType = g.picture.hdrType(); break;
                     case VIDEO: {
                         // Over the apps the frame rate field of 122 holds mHz (24000, 23976), over HDMI 1/100 Hz
                         // (HDMI_INFO): never read as mHz with an input on screen. Whether it is a film's rate at all
                         // is LocalVideo's decision (playback evidence, verified rates); a failed read stays 0.
                         if (port >= 1) break;
-                        int[] s = g.videoInfo();
+                        int[] s = g.hdmi.videoInfo();
                         if (s != null && s.length >= FIELDS && s[OK] == 1 && s[RATE] > 0) v.videoRate = Rate.milli(s[RATE]);
                         break;
                     }
                     case PANEL: {
                         if (port >= 1) break;
-                        int hz = g.panelTimingHz();
+                        int hz = g.hdmi.panelTimingHz();
                         if (hz >= PANEL_HZ_MIN && hz <= PANEL_HZ_MAX) v.panelRate = Rate.wholeHz(hz);
                         break;
                     }
                     case CHIP_RATE:
                         if (!v.chipRate.known()) chip(g, v);          // the timing of the same task has read it
                         break;
-                    case RANGE: v.range = SignalFormat.rangeToken(g.hdmiRange()); break;
-                    case EDID: v.edid = SignalFormat.edidToken(g.edidVersion()); break;
-                    case ASPECT: v.aspectSetting = SignalFormat.aspectSettingToken(g.aspect()); break;
+                    case RANGE: v.range = SignalFormat.rangeToken(g.hdmi.hdmiRange()); break;
+                    case EDID: v.edid = SignalFormat.edidToken(g.hdmi.edidVersion()); break;
+                    case ASPECT: v.aspectSetting = SignalFormat.aspectSettingToken(g.hdmi.aspect()); break;
                     case VRR: {
                         if (port < 1) break;
-                        int r = g.vrr(port);
+                        int r = g.game.vrr(port);
                         if (r == 0 || r == 1) v.vrr = r == 1;
                         break;
                     }
-                    case ALLM: if (port >= 1) v.allm = g.allmStatus(port); break;
-                    case FREESYNC: v.freesync = g.freeSync(); break;
-                    case IMAX: v.imax = g.contentFlag(GmpfParcels.IMAX_KEY) == 1; break;
-                    case FILMMAKER: v.filmmaker = g.contentFlag(GmpfParcels.FILMMAKER_KEY) == 1; break;
+                    case ALLM: if (port >= 1) v.allm = g.game.allmStatus(port); break;
+                    case FREESYNC: v.freesync = g.game.freeSync(); break;
+                    case IMAX: v.imax = g.picture.contentFlag(GmpfParcels.IMAX_KEY) == 1; break;
+                    case FILMMAKER: v.filmmaker = g.picture.contentFlag(GmpfParcels.FILMMAKER_KEY) == 1; break;
                     case PORT_HW: {
-                        int[] f = port >= 1 ? g.hdmiHwConfig(port) : null;
+                        int[] f = port >= 1 ? g.hdmi.hdmiHwConfig(port) : null;
                         if (f != null && f.length >= HW_FIELDS) {
                             v.cec = f[HW_CEC] != 0;
                             v.arc = f[HW_ARC] != 0;
@@ -169,25 +168,25 @@ public final class Mt9681SignalReader implements SignalReader {
                         }
                         break;
                     }
-                    case DV_MODE: v.dvMode = g.dolbyVisionPicMode(); break;
-                    case HGIG: v.hgig = g.hgig(); break;
-                    case TONE_MAP: v.toneMap = g.hdrMapping() == 1; break;
-                    case TEMP_LIGHT: v.tempLight = SignalFormat.temp(g.laserTemperature()); break;
-                    case TEMP_SYSTEM: v.tempSystem = SignalFormat.temp(g.systemTemperature()); break;
+                    case DV_MODE: v.dvMode = g.color.dolbyVisionPicMode(); break;
+                    case HGIG: v.hgig = g.game.hgig(); break;
+                    case TONE_MAP: v.toneMap = g.picture.hdrMapping() == 1; break;
+                    case TEMP_LIGHT: v.tempLight = SignalFormat.temp(g.unit.laserTemperature()); break;
+                    case TEMP_SYSTEM: v.tempSystem = SignalFormat.temp(g.unit.systemTemperature()); break;
                     // the menu's own reads and tokens: picture mode, MEMC with Original (FD boost)
                     case PICTURE_MODE:
-                        v.pictureMode = Mt9681PictureNow.read(g, g, g, ModelMenu.of(Unit.model()), userIds.get()).token;
+                        v.pictureMode = Mt9681PictureNow.read(g.picture, g.hdmi, g.color, ModelMenu.of(Unit.model()), userIds.get()).token;
                         break;
-                    case MEMC: v.memc = PictureSequences.memcToken(PictureSequences.memcRead(g)); break;
+                    case MEMC: v.memc = PictureSequences.memcToken(PictureSequences.memcRead(g.picture)); break;
                     case COLOR_SPACE:
                         if (port >= HdmiHal.SOURCE_HDMI1 && port <= HdmiHal.SOURCE_HDMI3) {
-                            int code = g.hdmiColorSpace(port);
+                            int code = g.hdmi.hdmiColorSpace(port);
                             v.colorSpace = colorSpaceToken(code);
                             v.colorSpaceCode = code;
                         }
                         break;
                     case GAME: {
-                        GameState game = GameState.of(g.gameProp());
+                        GameState game = GameState.of(g.picture.gameProp());
                         if (game != null) v.game = game.running;
                         break;
                     }
@@ -202,9 +201,9 @@ public final class Mt9681SignalReader implements SignalReader {
     }
 
     /** GmTvManager 38, null when it does not tell: the timing beside it stays. */
-    private static Boolean dvi(Gmpf g) {
+    private static Boolean dvi(Clients g) {
         try {
-            return HdmiInfo.dvi(g.hdmiInfo());
+            return HdmiInfo.dvi(g.hdmi.hdmiInfo());
         } catch (Throwable t) {
             Log.d(TAG, "hdmiInfo: " + t);
             return null;
@@ -216,9 +215,9 @@ public final class Mt9681SignalReader implements SignalReader {
      * whole Hz (libxgimi DispDispatchV3 logs "VideoFrameRate: 24 Hz, InputSourceFreq: 23 Hz, FinalFps: 23 Hz" for a 23.976
      * Hz source, its VRR freq 23977).
      */
-    private static void chip(Gmpf g, SignalValues v) {
+    private static void chip(Clients g, SignalValues v) {
         try {
-            int f = g.outputFps();
+            int f = g.game.outputFps();
             if (f > 0 && f <= 240) v.chipRate = Rate.wholeHz(f);
         } catch (Throwable t) {
             Log.d(TAG, "outputFps: " + t);

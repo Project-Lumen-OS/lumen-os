@@ -5,17 +5,17 @@ import android.content.Context;
 import android.os.Bundle;
 import android.util.Log;
 
-import org.lumen.projector.Mt9681Parts;
 import org.lumen.projector.Mt9681Keys;
+import org.lumen.projector.Mt9681Parts;
 import org.lumen.projector.Ui;
 import org.lumen.projector.ak.AkScreen;
 import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.geometry.FocusPanel;
+import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometryOwner;
-import org.lumen.projector.hal.Gmpf;
-import org.lumen.projector.hal.Hal;
+import org.lumen.projector.geometry.GeometrySequences;
+import org.lumen.projector.hal.GeometryGmpf;
 import org.lumen.projector.hal.HalToggle;
-import org.lumen.projector.hal.Sequences;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.Unit;
 import org.lumen.remote.RemotePairing;
@@ -38,7 +38,7 @@ public final class Mt9681SetupBridge extends SetupBridge {
 
     @Override protected Bundle hardware(Context app, String method, String arg, Bundle x) throws Exception {
         if (!Unit.known()) return err("not_ready");
-        Hal hal = new Gmpf();
+        GeometryHal hal = new GeometryGmpf();
         switch (method) {
             case "remote_state": {
                 Bundle b = RemotePairing.state(app).bundle();
@@ -68,7 +68,7 @@ public final class Mt9681SetupBridge extends SetupBridge {
                 if (!GeometryOwner.take(GeometryOwner.Tool.KEYSTONE, run)) return err("busy");
                 new Thread(() -> {
                     try {
-                        Sequences.autoKeystone(new Gmpf());
+                        GeometrySequences.autoKeystone(new GeometryGmpf());
                     } catch (Exception e) {
                         Log.w(Unit.TAG, "bridge kst_auto: " + e);
                     } finally {
@@ -93,7 +93,7 @@ public final class Mt9681SetupBridge extends SetupBridge {
                 String name = x.getString("name");
                 if (name == null || !x.containsKey("on")) return err("denied");
                 if (!"MOVE_AK".equals(name)) return err("denied");    // the only Setup switch the X50 has
-                Sequences.toggle(hal, HalToggle.MOVE_AK, x.getBoolean("on"));
+                GeometrySequences.toggle(hal, HalToggle.MOVE_AK, x.getBoolean("on"));
                 return toggles(hal);
             }
             default:
@@ -108,7 +108,7 @@ public final class Mt9681SetupBridge extends SetupBridge {
         return ok();
     }
 
-    private static Bundle toggles(Hal hal) throws Exception {
+    private static Bundle toggles(GeometryHal hal) throws Exception {
         Bundle b = ok();
         b.putBoolean("MOVE_AK", hal.get(HalToggle.MOVE_AK));
         return b;

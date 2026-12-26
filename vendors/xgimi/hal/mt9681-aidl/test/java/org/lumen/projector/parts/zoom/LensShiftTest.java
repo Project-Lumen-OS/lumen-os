@@ -12,7 +12,6 @@ import org.junit.jupiter.api.Test;
 import org.lumen.menu.LensPulse;
 import org.lumen.projector.geometry.Placement;
 import org.lumen.projector.geometry.Way;
-import org.lumen.projector.hal.Hal;
 
 /**
  * The lens shift (LensHold): a held arrow moves the motor once and every way out of it is a stop, also after a
@@ -29,7 +28,7 @@ public final class LensShiftTest {
     private static String move(int direction) { return "shiftMove[" + direction + "]"; }
 
     private static String step(int direction) {
-        return "shiftSteps[" + (direction + Hal.SHIFT_STEPS_OFFSET) + ", " + Hal.SHIFT_FINE_STEPS + "]";
+        return "shiftSteps[" + (direction + ZoomHal.SHIFT_STEPS_OFFSET) + ", " + ZoomHal.SHIFT_FINE_STEPS + "]";
     }
 
     @Test
@@ -41,14 +40,14 @@ public final class LensShiftTest {
         assertThat(lens.stop()).isTrue();
         assertThat(lens.stop()).isFalse();
         lens.hide();
-        assertThat(sent).containsExactly(PREPARE, move(Hal.SHIFT_RIGHT), move(Hal.SHIFT_STOP), SETTLE, move(Hal.SHIFT_LEFT),
-                move(Hal.SHIFT_STOP), SETTLE, "kstPrepare[false, 1]").inOrder();
+        assertThat(sent).containsExactly(PREPARE, move(ZoomHal.SHIFT_RIGHT), move(ZoomHal.SHIFT_STOP), SETTLE, move(ZoomHal.SHIFT_LEFT),
+                move(ZoomHal.SHIFT_STOP), SETTLE, "kstPrepare[false, 1]").inOrder();
     }
 
     /** One step of the network API: the vendor refuses the start, but nobody knows whether the motor runs. */
     @Test
     public void aStepWhoseStartGotLostIsStoppedAndEndsTheRun() {
-        vendor.lost.add(move(Hal.SHIFT_LEFT));
+        vendor.lost.add(move(ZoomHal.SHIFT_LEFT));
         List<Long> waits = new ArrayList<>();
         assertThrows(IOException.class, () -> LensPulse.run(new LensPulse.Motor() {
             @Override public void start() throws Exception { lens.press(Way.LEFT); }
@@ -56,7 +55,7 @@ public final class LensShiftTest {
             @Override public void stop() throws Exception { lens.stop(); }
         }, 2, LensPulse.SHIFT_MS, waits::add));
         assertThat(waits).isEmpty();
-        assertThat(sent).containsExactly(PREPARE, move(Hal.SHIFT_LEFT), move(Hal.SHIFT_STOP), SETTLE).inOrder();
+        assertThat(sent).containsExactly(PREPARE, move(ZoomHal.SHIFT_LEFT), move(ZoomHal.SHIFT_STOP), SETTLE).inOrder();
         assertThat(lens.moving()).isFalse();
     }
 
@@ -67,7 +66,7 @@ public final class LensShiftTest {
         assertThat(sent).containsExactly(PREPARE);                     // the page may prepare, the motor stays still
         vendor.horizontal = "0,0.989";
         assertThat(lens.nudge(Way.RIGHT)).isTrue();
-        assertThat(sent).containsExactly(PREPARE, step(Hal.SHIFT_RIGHT)).inOrder();
+        assertThat(sent).containsExactly(PREPARE, step(ZoomHal.SHIFT_RIGHT)).inOrder();
     }
 
     /** Under a ceiling the vendor's two values change sides, and so does the way the motor turns. */
@@ -82,21 +81,21 @@ public final class LensShiftTest {
         assertThat(lens.nudge(Way.UP)).isFalse();
         assertThat(sent).containsExactly(PREPARE);
         assertThat(lens.nudge(Way.LEFT)).isTrue();
-        assertThat(sent).containsExactly(PREPARE, step(Hal.SHIFT_RIGHT)).inOrder();
+        assertThat(sent).containsExactly(PREPARE, step(ZoomHal.SHIFT_RIGHT)).inOrder();
     }
 
     /** The compensation moves the picture: it waits for the stop that went through. */
     @Test
     public void aLostStopIsSentAgainBeforeAnythingElse() throws Exception {
         lens.press(Way.RIGHT);
-        vendor.lost.add(move(Hal.SHIFT_STOP));
+        vendor.lost.add(move(ZoomHal.SHIFT_STOP));
         assertThrows(IOException.class, lens::stop);
         assertThat(lens.moving()).isTrue();
-        assertThat(sent).containsExactly(PREPARE, move(Hal.SHIFT_RIGHT), move(Hal.SHIFT_STOP)).inOrder();
+        assertThat(sent).containsExactly(PREPARE, move(ZoomHal.SHIFT_RIGHT), move(ZoomHal.SHIFT_STOP)).inOrder();
         vendor.lost.clear();
         assertThat(lens.stop()).isTrue();
         assertThat(lens.moving()).isFalse();
-        assertThat(sent).containsExactly(PREPARE, move(Hal.SHIFT_RIGHT), move(Hal.SHIFT_STOP), move(Hal.SHIFT_STOP), SETTLE).inOrder();
+        assertThat(sent).containsExactly(PREPARE, move(ZoomHal.SHIFT_RIGHT), move(ZoomHal.SHIFT_STOP), move(ZoomHal.SHIFT_STOP), SETTLE).inOrder();
     }
 
     /** The motor counts its steps without an end check, so it needs a position to start from. */
@@ -108,7 +107,7 @@ public final class LensShiftTest {
         assertThat(lens.nudge(Way.RIGHT)).isFalse();
         assertThat(sent).containsExactly(PREPARE);
         lens.press(Way.RIGHT);                                         // held, the vendor stops it at the end by itself
-        assertThat(sent).containsExactly(PREPARE, move(Hal.SHIFT_RIGHT)).inOrder();
+        assertThat(sent).containsExactly(PREPARE, move(ZoomHal.SHIFT_RIGHT)).inOrder();
     }
 
     @Test
@@ -119,12 +118,12 @@ public final class LensShiftTest {
         LensHold next = new LensHold(vendor.hal);
         assertThat(next.moving()).isFalse();
         next.press(Way.DOWN);
-        assertThat(sent).containsExactly(PREPARE, move(Hal.SHIFT_STOP), SETTLE, move(Hal.SHIFT_DOWN)).inOrder();
+        assertThat(sent).containsExactly(PREPARE, move(ZoomHal.SHIFT_STOP), SETTLE, move(ZoomHal.SHIFT_DOWN)).inOrder();
     }
 
     @Test
     public void theAnswerOfTheLastArrowIsKeptUntilThePageGoes() throws Exception {
-        vendor.refused.add(move(Hal.SHIFT_LEFT));
+        vendor.refused.add(move(ZoomHal.SHIFT_LEFT));
         lens.press(Way.LEFT);
         assertThat(lens.moving()).isTrue();                            // whatever it answered, the stop goes out
         lens.stop();

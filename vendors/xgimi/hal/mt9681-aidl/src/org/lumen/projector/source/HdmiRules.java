@@ -4,19 +4,11 @@ package org.lumen.projector.source;
 import org.lumen.projector.game.GameState;
 
 /**
- * The HDMI input and game mode decisions of the MT9681 projectors with their stock values, and the paths the vendor's audio
- * output call takes. Plain Java, no HAL access.
+ * The HDMI input and game mode decisions of the MT9681 projectors with their stock values. Plain Java, no HAL access.
  */
 public final class HdmiRules {
     private HdmiRules() {}
 
-    /** The values AUDIO 2 setAudioOutput may carry (Gmpf refuses every other byte). */
-    public static boolean isStockPath(int p) {
-        return p == HdmiHal.PATH_SPEAKER || p == HdmiHal.PATH_SPDIF || p == HdmiHal.PATH_ARC || p == HdmiHal.PATH_BT || p == HdmiHal.PATH_WIRED
-                || p == HdmiHal.PATH_USB || p == HdmiHal.PATH_SWITCHING;
-    }
-
-    // ------------------------------------------------------------------ HDMI
     /** tvinput port (TV input hardware hdmi_port 1..3) -> vendor source of TV 3 / 4; -1 for a port the X50 lacks. */
     static int sourceOfPort(int port) {
         return port >= HdmiHal.SOURCE_HDMI1 && port <= HdmiHal.SOURCE_HDMI3 ? port : -1;

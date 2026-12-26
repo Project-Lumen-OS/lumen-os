@@ -2,12 +2,12 @@
 package org.lumen.projector.parts.pantilt;
 
 import org.lumen.menu.PictureSpot;
+import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometryOwed;
 import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.Keystone;
 import org.lumen.projector.geometry.OwedCalls;
 import org.lumen.projector.geometry.Way;
-import org.lumen.projector.hal.Hal;
 
 import java.util.Collections;
 import java.util.List;
@@ -103,8 +103,8 @@ public final class PanTiltMove {
         head.feed();
         if (!prepared) {
             prepared = true;
-            GeometryOwed.owe(GeometryOwed.prepare(Hal.PREPARE_SHIFT));
-            h.kstPrepare(true, Hal.PREPARE_SHIFT);
+            GeometryOwed.owe(GeometryOwed.prepare(GeometryHal.PREPARE_SHIFT));
+            h.kstPrepare(true, GeometryHal.PREPARE_SHIFT);
         }
         int r = h.translate(d, true);
         boolean can = r == PanTiltHal.CAN_MOVE;
@@ -158,7 +158,7 @@ public final class PanTiltMove {
      * (DisplayManager 16) and the stock four way check (72 with onlyCheck, as the tint of the stock arrows). Corners that
      * the vendor does not answer are unknown, a way that it does not answer is closed. The head has no position to read.
      */
-    PictureSpot spot(Hal corners) {
+    PictureSpot spot(GeometryHal corners) {
         int[] c;
         try {
             c = Keystone.corners(corners.keystoneGet());
@@ -190,8 +190,8 @@ public final class PanTiltMove {
             } finally {
                 if (prepared) {
                     prepared = false;
-                    h.kstPrepare(false, Hal.PREPARE_SHIFT);
-                    GeometryOwed.paid(GeometryOwed.prepare(Hal.PREPARE_SHIFT));
+                    h.kstPrepare(false, GeometryHal.PREPARE_SHIFT);
+                    GeometryOwed.paid(GeometryOwed.prepare(GeometryHal.PREPARE_SHIFT));
                 }
             }
         }

@@ -39,7 +39,7 @@ public final class VendorEvents {
     private static void start(long waited) {
         HalThread.postDelayed("vendor events start", g -> {
             try {
-                if (!g.tvCallbackSet(TvEvents::dispatch)) return;          // the screen on was first
+                if (!g.events.tvCallbackSet(TvEvents::dispatch)) return;          // the screen on was first
             } catch (Exception e) {
                 if (waited >= START_MAX_MS) {
                     Log.w(TAG, "GmTvManager event callback: no vendor for " + START_MAX_MS / 1000 + " s: " + e);
@@ -58,15 +58,15 @@ public final class VendorEvents {
     public static void onScreenOn() {
         HalThread.post("vendor events screen on", g -> {
             audio(g);
-            if (!g.tvCallbackSet(TvEvents::dispatch)) return;
+            if (!g.events.tvCallbackSet(TvEvents::dispatch)) return;
             Log.i(TAG, "GmTvManager event callback registered again (new vendor binder)");
             sConnected.on(false);
         });
     }
 
-    private static void audio(Gmpf g) {
+    private static void audio(Clients g) {
         try {
-            if (g.audioCallbackSet(VendorAudioRelay::onAudioEvent)) Log.i(TAG, "GmAudioManager event callback registered");
+            if (g.events.audioCallbackSet(VendorAudioRelay::onAudioEvent)) Log.i(TAG, "GmAudioManager event callback registered");
         } catch (Throwable t) {
             Log.w(TAG, "GmAudioManager event callback: " + t);
         }

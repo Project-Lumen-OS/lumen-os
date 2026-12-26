@@ -6,7 +6,7 @@ import android.content.Context;
 import org.lumen.cec.CecDriver;
 import org.lumen.cec.CecRow;
 import org.lumen.cec.CecWakeFlag;
-import org.lumen.projector.hal.Gmpf;
+import org.lumen.projector.hal.HdmiGmpf;
 
 import java.util.EnumSet;
 import java.util.Set;
@@ -33,7 +33,7 @@ public final class Mt9681Cec implements CecDriver {
             CecRow.SWITCH);
 
     private final Executor worker;
-    private final CecHal hal = new Gmpf();
+    private final CecHal hal = new HdmiGmpf();
 
     public Mt9681Cec(Executor worker) {
         this.worker = worker;
@@ -55,7 +55,7 @@ public final class Mt9681Cec implements CecDriver {
 
     /** lumen-cec CecVendorWake (App start): the flag the wake row reads and writes (CecSequences.vendor). */
     public static CecWakeFlag.Vendor vendorWake() {
-        return CecSequences.vendor(new Gmpf());
+        return CecSequences.vendor(new HdmiGmpf());
     }
 
     private static CecSequences.Framework framework(Context c) {

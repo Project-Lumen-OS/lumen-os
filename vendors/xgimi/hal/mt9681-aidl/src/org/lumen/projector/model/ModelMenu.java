@@ -218,6 +218,12 @@ public final class ModelMenu {
         return NOTHING;
     }
 
+    /** The options of 3D of a model's stock tree, in its order; empty for a model that the tables do not name. */
+    public static List<String> threeD(String bootModel) {
+        ModelMenu m = known(bootModel);
+        return m == null ? Collections.emptyList() : m.threeD;
+    }
+
     /** Is {@code token} one of this model's stock colour temperatures? */
     public boolean colorTemp(String token) { return colorTempWire(token) != null; }
 

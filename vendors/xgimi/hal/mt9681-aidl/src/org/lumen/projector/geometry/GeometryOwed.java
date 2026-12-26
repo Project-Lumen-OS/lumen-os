@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.geometry;
 
-import org.lumen.projector.hal.Hal;
-
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
@@ -27,7 +25,7 @@ public final class GeometryOwed {
     public static final String MOVE_AK = "move_ak_paused", ANGLES_AK = "angles_ak_paused";
     /** 147 setPushPullScreenState(0) owed. */
     public static final String SCREEN = "screen_open";
-    /** The setKstPrepare types the pages send (GeometryHal.PREPARE_KEYSTONE, Hal.PREPARE_SHIFT, Hal.PREPARE_ZOOM). */
+    /** The setKstPrepare types the pages send (GeometryHal.PREPARE_KEYSTONE, GeometryHal.PREPARE_SHIFT, GeometryHal.PREPARE_ZOOM). */
     static final int[] TYPES = {0, 1, 2};
 
     private static volatile OwedCalls sCalls = memory();
@@ -85,9 +83,9 @@ public final class GeometryOwed {
      * Process start, HAL thread: sends every close a dead process still owed, the focus first, then those of the {@code parts} (the motors of
      * the lens and the head, the zoom session), then the ones that every page can owe. Returns how many threw.
      */
-    public static int settle(Hal h, List<OwedCalls.Close> parts) {
+    public static int settle(GeometryHal h, List<OwedCalls.Close> parts) {
         List<OwedCalls.Close> closes = new ArrayList<>();
-        closes.add(new OwedCalls.Close(FOCUS, () -> h.manualFocus(Hal.FOCUS_STOP)));
+        closes.add(new OwedCalls.Close(FOCUS, () -> h.manualFocus(GeometryHal.FOCUS_STOP)));
         closes.addAll(parts);
         for (int t : TYPES) closes.add(new OwedCalls.Close(prepare(t), () -> h.kstPrepare(false, t)));
         closes.add(new OwedCalls.Close(ANGLES_AK, () -> { if (!owed(MOVE_AK)) h.moveAkTriggerSet(true); }));

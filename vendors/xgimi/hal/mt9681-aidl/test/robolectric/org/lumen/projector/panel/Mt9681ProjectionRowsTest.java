@@ -17,8 +17,8 @@ import org.lumen.menu.ProjectorFeatures;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.Mt9681Evening;
+import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.hal.FakeVendor;
-import org.lumen.projector.hal.Sequences;
 
 /** Where an MT9681 projector stands and how its picture lies: the projection, the keystone with its switches, and the angles of its page. */
 public final class Mt9681ProjectionRowsTest extends Mt9681Evening {
@@ -77,7 +77,7 @@ public final class Mt9681ProjectionRowsTest extends Mt9681Evening {
         done("two old answers", choose(FeatureId.PROJECTION_MODE, "auto"), "setAutoReverse 1");
         FakeVendor.answers("getAutoReverse", 0);
         failed("not at all", choose(FeatureId.PROJECTION_MODE, "auto"), "setAutoReverse 1");
-        assertThat(Sequences.AUTO_READ_TRIES * Sequences.AUTO_READ_GAP_MS).isAtMost(1200L);
+        assertThat(GeometrySequences.AUTO_READ_TRIES * GeometrySequences.AUTO_READ_GAP_MS).isAtMost(1200L);
     }
 
     // ------------------------------------------------------------------ the keystone

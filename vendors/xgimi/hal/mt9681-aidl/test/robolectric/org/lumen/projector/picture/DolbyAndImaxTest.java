@@ -195,7 +195,7 @@ public final class DolbyAndImaxTest extends Mt9681Evening {
 
     private PictureNow card() {
         PictureNow[] now = new PictureNow[1];
-        HalThread.post("card", g -> now[0] = Mt9681PictureNow.read(g, g, g, ModelMenu.of("G0111"), org.lumen.projector.panel.CustomPictures.ids(app)));
+        HalThread.post("card", g -> now[0] = Mt9681PictureNow.read(g.picture, g.hdmi, g.color, ModelMenu.of("G0111"), org.lumen.projector.panel.CustomPictures.ids(app)));
         settle();
         return now[0];
     }

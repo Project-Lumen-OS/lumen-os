@@ -2,7 +2,6 @@
 package org.lumen.projector.picture;
 
 import org.lumen.aipq.ThreeDOriginalFrame;
-import org.lumen.projector.hal.Hal;
 
 /**
  * The X50 family's motion compensation, colour gamut, AI contrast, super resolution and rainbow reduction rows (first
@@ -189,7 +188,7 @@ public final class PictureSequences {
      * (Boost) the enhanced option is greyed. {@code lensDispMode}: the 152 read.
      */
     public static boolean antiRbeEnhancedOpen(boolean boostModel, int lensDispMode) {
-        return boostModel && lensDispMode != Hal.LENS_DISP_BOOST;
+        return boostModel && lensDispMode != PicturePageHal.LENS_DISP_BOOST;
     }
 
     /**
@@ -242,7 +241,7 @@ public final class PictureSequences {
      * on a model with the Boost step that may send 152 (Mt9681PictureRows.boostRead). {@code lensDispMode}: the 152 read.
      */
     public static boolean gamutBoostRefused(int lensDispMode) {
-        return lensDispMode == Hal.LENS_DISP_BOOST;
+        return lensDispMode == PicturePageHal.LENS_DISP_BOOST;
     }
 
     /**

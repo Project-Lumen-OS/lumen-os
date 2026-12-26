@@ -5,8 +5,8 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
+import org.lumen.projector.geometry.GeometrySequences;
 import org.lumen.projector.hal.HalToggle;
-import org.lumen.projector.hal.Sequences;
 
 import java.util.function.Consumer;
 
@@ -17,7 +17,7 @@ import static org.lumen.projector.panel.MenuTokens.*;
 
 /**
  * Keystone and focus switches, Auto keystone now, keystone reset, and the level angles (read only while the keystone
- * page is on screen, inside the stock AngleMonitorDialog calls of {@link Sequences.AngleWatch}).
+ * page is on screen, inside the stock AngleMonitorDialog calls of {@link GeometrySequences.AngleWatch}).
  */
 final class Mt9681KeystoneRows extends Mt9681Rows {
     /** The switch features in the stock read order. */
@@ -25,20 +25,20 @@ final class Mt9681KeystoneRows extends Mt9681Rows {
             FeatureId.KEYSTONE_CURTAIN, FeatureId.KEYSTONE_OBSTACLE, FeatureId.FOCUS_SMART};
 
     /** The stock angle dialog's calls (HAL thread only). */
-    private final Sequences.AngleWatch angles;
+    private final GeometrySequences.AngleWatch angles;
     /** Main thread: the generation of the angle reads (a new onScreen ends the old reads) and where they go. */
     private int angleGen;
     private Consumer<MenuState> angleLive;
 
     Mt9681KeystoneRows(RowsEnv env) {
         super(env);
-        this.angles = new Sequences.AngleWatch(hal);
+        this.angles = new GeometrySequences.AngleWatch(env.geometry);
     }
 
     void readSwitches(MenuState.Builder b) {
         for (FeatureId f : SWITCHES) {
             read(b, x -> {
-                boolean on = hal.get(toggleOf(f));
+                boolean on = env.geometry.get(toggleOf(f));
                 x.on(f, on);
                 // the same vendor switch, as the stock trees without real-time keystone name it
                 if (f == FeatureId.KEYSTONE_REALTIME) x.on(FeatureId.KEYSTONE_ON_MOVE, on);
@@ -50,7 +50,7 @@ final class Mt9681KeystoneRows extends Mt9681Rows {
     void readAngles(MenuState.Builder b) {
         if (angles.active()) {
             read(b, x -> {
-                MenuState a = anglesState(Sequences.levelAngles(hal));
+                MenuState a = anglesState(GeometrySequences.levelAngles(env.geometry));
                 if (a != null) copyValues(a, x);
             });
         }
@@ -60,19 +60,19 @@ final class Mt9681KeystoneRows extends Mt9681Rows {
         HalToggle t = toggleOf(feature);
         if (t == null) return null;
         boolean want = onOff(value);
-        return check(Sequences.toggle(hal, t, want) == want);
+        return check(GeometrySequences.toggle(env.geometry, t, want) == want);
     }
 
     /** Runs Auto keystone now or the keystone reset (HAL thread), or null when it is not one of them. */
     @Override public Result run(FeatureId action) throws Exception {
         switch (action) {
             case KEYSTONE_AK_NOW: {
-                int v = Sequences.autoKeystoneIfFree(hal);
-                return v == Sequences.AK_STARTED ? Result.done(null) : Result.refused(R_AK, null);
+                int v = GeometrySequences.autoKeystoneIfFree(env.geometry);
+                return v == GeometrySequences.AK_STARTED ? Result.done(null) : Result.refused(R_AK, null);
             }
             case KEYSTONE_RESTORE:
                 // the whole stock reset; its return value is only whether the chip half switched the mode back
-                Sequences.keystoneReset(hal);
+                GeometrySequences.keystoneReset(env.geometry);
                 return check(true);
             default:
                 return null;
@@ -81,7 +81,7 @@ final class Mt9681KeystoneRows extends Mt9681Rows {
 
     /**
      * The keystone page came on screen (stock AngleMonitorDialog show): the watch starts on the HAL thread, the angles
-     * are read at once and every Sequences.ANGLE_REFRESH_MS, the heartbeat runs every Sequences.ANGLE_HEARTBEAT_MS. Any
+     * are read at once and every GeometrySequences.ANGLE_REFRESH_MS, the heartbeat runs every GeometrySequences.ANGLE_HEARTBEAT_MS. Any
      * other page or none (dismiss): the reads end and the watch stops (move AK resumed if it paused it).
      */
     void onScreen(String section, Consumer<MenuState> live) {
@@ -96,7 +96,7 @@ final class Mt9681KeystoneRows extends Mt9681Rows {
         }
         if (!was) env.halThread.execute(this::anglesStart);
         angleRead(gen);
-        host.later(() -> angleBeat(gen), Sequences.ANGLE_HEARTBEAT_MS);
+        host.later(() -> angleBeat(gen), GeometrySequences.ANGLE_HEARTBEAT_MS);
     }
 
     private void anglesStart() {
@@ -121,7 +121,7 @@ final class Mt9681KeystoneRows extends Mt9681Rows {
         env.halThread.execute(() -> {
             MenuState s;
             try {
-                s = angles.active() ? anglesState(Sequences.levelAngles(hal)) : null;
+                s = angles.active() ? anglesState(GeometrySequences.levelAngles(env.geometry)) : null;
             } catch (Exception e) {
                 return;                                      // no more reads after a failure
             }
@@ -129,7 +129,7 @@ final class Mt9681KeystoneRows extends Mt9681Rows {
             env.main.execute(() -> {
                 if (gen != angleGen || angleLive == null) return;
                 if (got != null) angleLive.accept(got);
-                host.later(() -> angleRead(gen), Sequences.ANGLE_REFRESH_MS);
+                host.later(() -> angleRead(gen), GeometrySequences.ANGLE_REFRESH_MS);
             });
         });
     }
@@ -143,6 +143,6 @@ final class Mt9681KeystoneRows extends Mt9681Rows {
                 // the next beat tries again
             }
         });
-        host.later(() -> angleBeat(gen), Sequences.ANGLE_HEARTBEAT_MS);
+        host.later(() -> angleBeat(gen), GeometrySequences.ANGLE_HEARTBEAT_MS);
     }
 }

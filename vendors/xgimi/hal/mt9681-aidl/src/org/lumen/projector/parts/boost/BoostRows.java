@@ -5,15 +5,17 @@ import org.lumen.menu.FeatureId;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.display.Mt9681Stereo;
-import org.lumen.projector.hal.Hal;
-import org.lumen.projector.hal.Sequences;
 import org.lumen.projector.panel.Mt9681Rows;
 import org.lumen.projector.panel.RowsEnv;
+import org.lumen.projector.picture.PicturePageHal;
+import org.lumen.projector.picture.PicturePageSequences;
 
 import static org.lumen.menu.utils.MenuValues.onOff;
 import static org.lumen.projector.panel.MenuTokens.R_BOOST_3D;
 import static org.lumen.projector.panel.MenuTokens.R_BOOST_IMAX;
 import static org.lumen.projector.panel.MenuTokens.R_UNAVAILABLE;
+
+import java.util.function.LongConsumer;
 
 /**
  * The Boost step of the light slider (stock support_brightness_boost 2, BrightnessCell version 2), on a model whose stock has it. Whether it is
@@ -35,7 +37,7 @@ final class BoostRows extends Mt9681Rows {
         boolean want = onOff(value);
         String refusal = refusal(want);
         if (refusal != null) return Result.refused(refusal, readNow());
-        return check(send(boost, want, host::pause) == want);
+        return check(send(boost, page, want, host::pause) == want);
     }
 
     /**
@@ -44,7 +46,7 @@ final class BoostRows extends Mt9681Rows {
      * A failed read skips its rule, as the 3D refusal list does.
      */
     private String refusal(boolean on) {
-        ThreeDMode m = env.threeD == null ? null : Mt9681Stereo.read(env.threeD);
+        ThreeDMode m = Mt9681Stereo.read(env.threeD);
         if (m != null && m.on()) return R_BOOST_3D;
         if (!on) return null;
         try {
@@ -56,13 +58,13 @@ final class BoostRows extends Mt9681Rows {
 
     /**
      * The stock switch (newsettings BrightnessCell.startBoostMode / exitBoostMode, X50 1.2.64, TITAN 1.2.99): GmDisplayManager.setLensDispMode(1 on /
-     * 0 off), then setLedLevel(11 / 10) = 200 ms later (jobDelay, {@link Sequences#LIGHT_SEND_DELAY_MS}) BrightnessManager.setLedLight =
+     * 0 off), then setLedLevel(11 / 10) = 200 ms later (jobDelay, {@link PicturePageSequences#LIGHT_SEND_DELAY_MS}) BrightnessManager.setLedLight =
      * DisplayManager 6. Read back by 152; true = the Boost is on now. Not sent, as for the level: MiddlewareManager.syncBrightness (the RS232 mirror).
      */
-    static boolean send(BoostHal h, boolean on, Sequences.Pause pause) throws Exception {
-        h.lensDispModeSet(on ? Hal.LENS_DISP_BOOST : Hal.LENS_DISP_NORMAL);
-        pause.ms(Sequences.LIGHT_SEND_DELAY_MS);
-        h.lightLevelSet(on ? Hal.LIGHT_BOOST : Hal.LIGHT_MAX);
-        return h.lensDispMode() == Hal.LENS_DISP_BOOST;
+    static boolean send(BoostHal h, PicturePageHal page, boolean on, LongConsumer pause) throws Exception {
+        h.lensDispModeSet(on ? PicturePageHal.LENS_DISP_BOOST : PicturePageHal.LENS_DISP_NORMAL);
+        pause.accept(PicturePageSequences.LIGHT_SEND_DELAY_MS);
+        page.lightLevelSet(on ? PicturePageHal.LIGHT_BOOST : PicturePageHal.LIGHT_MAX);
+        return page.lensDispMode() == PicturePageHal.LENS_DISP_BOOST;
     }
 }

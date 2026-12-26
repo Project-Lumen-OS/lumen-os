@@ -23,21 +23,21 @@ final class Mt9681WallColor implements WallColorHal {
             try {
                 switch (c) {
                     case AE_OFF:
-                        Log.i(TAG, "setAEOnOff(false) = " + g.autoExposureOff());
+                        Log.i(TAG, "setAEOnOff(false) = " + g.wall.autoExposureOff());
                         ok = true;
                         break;
                     case START:
                         // the process's one focus sink (FocusEvents): wall colour messages and the autofocus card
-                        Log.i(TAG, "setFocusCallback = " + g.focusCallbackSet(FocusEvents::onEvent));
-                        ok = g.autoColorStart();
+                        Log.i(TAG, "setFocusCallback = " + g.events.focusCallbackSet(FocusEvents::onEvent));
+                        ok = g.wall.autoColorStart();
                         Log.i(TAG, "startAutoColor() = " + ok);
                         break;
                     case USE_MATCHED:
-                        ok = g.autoColorMatched();
+                        ok = g.wall.autoColorMatched();
                         Log.i(TAG, "setAutoColorCalibration() = " + ok);
                         break;
                     default:
-                        ok = g.autoColorOriginal();
+                        ok = g.wall.autoColorOriginal();
                         Log.i(TAG, "setAutoColorDefault() = " + ok);
                 }
             } catch (Exception e) {

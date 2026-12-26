@@ -2,8 +2,8 @@
 package org.lumen.projector.model;
 
 import org.lumen.menu.FeatureId;
-import org.lumen.projector.hal.Sequences;
 import org.lumen.projector.panel.MenuTokens;
+import org.lumen.projector.picture.PicturePageSequences;
 
 import java.util.Arrays;
 import java.util.HashSet;
@@ -25,7 +25,7 @@ import java.util.Set;
  *
  * A model without the row light has no light row at all: the adapter does not offer, read or send them, and Gmpf refuses the calls.
  * Nothing is guessed for a model whose stock nobody has read. The rules that the stock settings app applies on every model are IrisRule
- * and Sequences.irisRefusal.
+ * and PicturePageSequences.irisRefusal.
  */
 public final class StockLight {
     private static final List<FeatureId> KNOWN = Arrays.asList(FeatureId.LAMP, FeatureId.BOOST, FeatureId.PICTURE_IRIS,
@@ -88,7 +88,7 @@ public final class StockLight {
     public List<String> irisTokens() { return iris; }
 
     /** The iris has f/5.5 and f/7, the stops at which the vendor forces the light level 10. */
-    private boolean narrowIris() { return iris.contains(MenuTokens.irisToken(Sequences.IRIS_F5_5)) && iris.contains(MenuTokens.irisToken(Sequences.IRIS_F7)); }
+    private boolean narrowIris() { return iris.contains(MenuTokens.irisToken(PicturePageSequences.IRIS_F5_5)) && iris.contains(MenuTokens.irisToken(PicturePageSequences.IRIS_F7)); }
 
     /** Whether the light level at f/5.5 and f/7 can be given back to the user, on a unit whose laser tables can be read. */
     public boolean narrowLight() { return !lumensModes.isEmpty(); }

@@ -16,10 +16,10 @@ import org.lumen.projector.eye.EyeCardActivity;
 import org.lumen.projector.eye.EyeCover;
 import org.lumen.projector.geometry.FocusPanel;
 import org.lumen.projector.geometry.Focuser;
+import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.GeometryOwner;
-import org.lumen.projector.hal.Gmpf;
-import org.lumen.projector.hal.Hal;
-import org.lumen.projector.hal.Sequences;
+import org.lumen.projector.geometry.GeometrySequences;
+import org.lumen.projector.hal.GeometryGmpf;
 import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.Unit;
@@ -109,7 +109,7 @@ public final class Mt9681Keys implements KeyActions {
     /** Through the page of the manual focus, as the stock FocusAdjust: it opens if it has to, and the lens moves while the key is held. */
     @Override public void focusStep(Context c, int way, boolean first) {
         if (!first) Focuser.feed();
-        else if (FocusPanel.open(c, null)) Focuser.press(way == 1 ? Hal.FOCUS_NEAR : Hal.FOCUS_FAR);
+        else if (FocusPanel.open(c, null)) Focuser.press(way == 1 ? GeometryHal.FOCUS_NEAR : GeometryHal.FOCUS_FAR);
     }
 
     /** The stock's apps are Chinese services: all apps. */
@@ -133,7 +133,7 @@ public final class Mt9681Keys implements KeyActions {
         }
         if (notice) focusNotice(c);
         Focuser.stop();
-        Focuser.run("auto", () -> Sequences.autoFocus(new Gmpf()));
+        Focuser.run("auto", () -> GeometrySequences.autoFocus(new GeometryGmpf()));
         return true;
     }
 

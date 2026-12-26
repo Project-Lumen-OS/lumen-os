@@ -4,8 +4,8 @@ package org.lumen.projector.panel;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures.Result;
-import org.lumen.projector.hal.Hal;
-import org.lumen.projector.hal.Sequences;
+import org.lumen.projector.eye.EyeHal;
+import org.lumen.projector.eye.EyeSequences;
 
 import java.util.List;
 
@@ -20,12 +20,12 @@ public final class Mt9681EyeRows extends Mt9681Rows {
     Mt9681EyeRows(RowsEnv env) { super(env); }
 
     public void readRows(MenuState.Builder b) {
-        read(b, x -> x.put(FeatureId.EYE, value(Sequences.eyeSwitch(hal, env.props))));
+        read(b, x -> x.put(FeatureId.EYE, value(EyeSequences.eyeSwitch(env.eye, env.props))));
     }
 
     /** The row's value for the switch as read: with modes the mode too, null for one that nobody knows. */
     private String value(boolean on) throws Exception {
-        return env.eyeModes ? eyeToken(on, on ? hal.eyeMode() : null) : eyeSwitchToken(on);
+        return env.eyeModes ? eyeToken(on, on ? env.eye.eyeMode() : null) : eyeSwitchToken(on);
     }
 
     /** What the row can be set to: off first. A model whose menu has no such row (MIRA, AURA) has the switch. */
@@ -34,7 +34,7 @@ public final class Mt9681EyeRows extends Mt9681Rows {
     /** The switch now (62, published for the installer), null when the vendor does not answer. */
     public Boolean switchNow() {
         try {
-            return Sequences.eyeSwitch(hal, env.props);
+            return EyeSequences.eyeSwitch(env.eye, env.props);
         } catch (Exception e) {
             return null;
         }
@@ -55,14 +55,14 @@ public final class Mt9681EyeRows extends Mt9681Rows {
 
     /** The stock calls of {@code value}; true when the vendor reads it back. */
     public boolean write(String value) throws Exception {
-        if (EYE_OFF.equals(value)) return !Sequences.eyeSet(hal, env.props, false);
+        if (EYE_OFF.equals(value)) return !EyeSequences.eyeSet(env.eye, env.props, false);
         if (!env.eyeModes) {
             if (!EYE_ON.equals(value)) throw new IllegalArgumentException("eye " + value);
-            return Sequences.eyeSet(hal, env.props, true);
+            return EyeSequences.eyeSet(env.eye, env.props, true);
         }
-        int mode = EYE_FOLLOW.equals(value) ? Hal.EYE_MODE_FOLLOW : EYE_REST.equals(value) ? Hal.EYE_MODE_FULL : -1;
+        int mode = EYE_FOLLOW.equals(value) ? EyeHal.EYE_MODE_FOLLOW : EYE_REST.equals(value) ? EyeHal.EYE_MODE_FULL : -1;
         if (mode < 0) throw new IllegalArgumentException("eye " + value);
-        if (!Sequences.eyeSwitch(hal, env.props) && !Sequences.eyeSet(hal, env.props, true)) return false;
-        return Sequences.eyeMode(hal, mode) == mode;
+        if (!EyeSequences.eyeSwitch(env.eye, env.props) && !EyeSequences.eyeSet(env.eye, env.props, true)) return false;
+        return EyeSequences.eyeMode(env.eye, mode) == mode;
     }
 }

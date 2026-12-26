@@ -29,7 +29,7 @@ final class Mt9681ColorRows extends Mt9681Rows {
     Mt9681ColorRows(RowsEnv env) { super(env); }
 
     /** Is {@code f} one of this model's rows, with a client to send it? */
-    boolean has(FeatureId f) { return features.contains(f) && env.menu.has(f) && env.color != null; }
+    boolean has(FeatureId f) { return features.contains(f) && env.menu.has(f); }
 
     /** The rows in the stock order of the picture page. */
     public void readRows(MenuState.Builder b) {
@@ -43,7 +43,7 @@ final class Mt9681ColorRows extends Mt9681Rows {
             read(b, x -> {
                 boolean on = c.autoSwitch() == ColorSequences.AUTO_ON;
                 x.on(FeatureId.PICTURE_AUTO_SWITCH, on);
-                x.hideIf(FeatureId.PICTURE_AUTO_SWITCH, !ColorSequences.autoSwitchShown(hal.pictureMode(), on, c.hdrType()));
+                x.hideIf(FeatureId.PICTURE_AUTO_SWITCH, !ColorSequences.autoSwitchShown(page.pictureMode(), on, c.hdrType()));
             });
         }
         for (int i = 0; i < ColorSequences.WB2_ROWS.length; i++) {
@@ -73,7 +73,7 @@ final class Mt9681ColorRows extends Mt9681Rows {
         if (has(FeatureId.PICTURE_HDR)) {
             read(b, x -> {
                 x.hideIf(FeatureId.PICTURE_HDR, !ColorSequences.hdrPageShown(c.hdrType()));
-                int mode = hal.pictureMode();
+                int mode = page.pictureMode();
                 if (has(FeatureId.PICTURE_HDR_SCREEN_SIZE)) x.options(FeatureId.PICTURE_HDR_SCREEN_SIZE, tokens(ColorSequences.hdrSizes(mode)));
                 int[] s = c.screen();
                 if (s == null) return;
@@ -142,14 +142,14 @@ final class Mt9681ColorRows extends Mt9681Rows {
                 int size = Integer.parseInt(value.trim());
                 if (!ColorSequences.contains(ColorSequences.HDR_SIZES, size)) throw new IllegalArgumentException("screen size " + value);
                 if (!ColorSequences.hdrPageShown(c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
-                if (!ColorSequences.contains(ColorSequences.hdrSizes(hal.pictureMode()), size)) return Result.refused(R_UNAVAILABLE, readNow());
+                if (!ColorSequences.contains(ColorSequences.hdrSizes(page.pictureMode()), size)) return Result.refused(R_UNAVAILABLE, readNow());
                 return check(ColorSequences.screenSizeSet(c, size) == size);
             }
             case PICTURE_HDR_SCREEN_GAIN: {
                 int gain = Integer.parseInt(value.trim());
                 if (!ColorSequences.gain(gain)) throw new IllegalArgumentException("screen gain " + value);
                 if (!ColorSequences.hdrPageShown(c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
-                if (!ColorSequences.hdrGainAllowed(hal.pictureMode())) return Result.refused(R_IMAX_GAIN, readNow());
+                if (!ColorSequences.hdrGainAllowed(page.pictureMode())) return Result.refused(R_IMAX_GAIN, readNow());
                 return check(ColorSequences.screenGainSet(c, gain) == gain);
             }
             case PICTURE_DV_SCREEN_SIZE: {
@@ -166,7 +166,7 @@ final class Mt9681ColorRows extends Mt9681Rows {
             }
             case PICTURE_AUTO_SWITCH: {
                 boolean want = onOff(value);
-                if (want && !ColorSequences.autoSwitchShown(hal.pictureMode(), false, c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
+                if (want && !ColorSequences.autoSwitchShown(page.pictureMode(), false, c.hdrType())) return Result.refused(R_UNAVAILABLE, readNow());
                 return check(ColorSequences.autoSwitchSet(c, want) == want);
             }
             default: {                                                    // PICTURE_STYLE_FILTER
@@ -174,7 +174,7 @@ final class Mt9681ColorRows extends Mt9681Rows {
                     if (ColorSequences.LUT_FILTER.equals(value)) return Result.refused(R_UNAVAILABLE, readNow());
                     throw new IllegalArgumentException("style filter " + value);
                 }
-                if (!ColorSequences.filterAllowed(hal.pictureMode())) return Result.refused(R_IMAX_FILTER, readNow());
+                if (!ColorSequences.filterAllowed(page.pictureMode())) return Result.refused(R_IMAX_FILTER, readNow());
                 return check(ColorSequences.LUT_ORIGINAL.equals(ColorSequences.lutOriginalSet(c, env.bootModel)));
             }
         }

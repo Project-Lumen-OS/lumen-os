@@ -2,11 +2,11 @@
 package org.lumen.projector.parts.pantilt;
 
 import org.lumen.menu.PictureSpot;
+import org.lumen.projector.geometry.GeometryHal;
 import org.lumen.projector.geometry.HeldMotor;
 import org.lumen.projector.geometry.ShiftIo;
 import org.lumen.projector.geometry.Way;
 import org.lumen.projector.geometry.ZoomIo;
-import org.lumen.projector.hal.Hal;
 
 import java.util.function.Consumer;
 
@@ -23,7 +23,7 @@ final class PanTiltShift implements ZoomIo, ShiftIo {
     private static final long EVERY_MS = 300;
 
     private final PanTiltMove move;
-    private final Hal corners;
+    private final GeometryHal corners;
     private final Consumer<String> log;
     /** Sets the timer of the head anew, after every call that touched it. */
     private Runnable timer = () -> { };
@@ -32,7 +32,7 @@ final class PanTiltShift implements ZoomIo, ShiftIo {
     private boolean stepped, edge;
 
     /** {@code pan}: the head turns left and right too, as every RS30's (support_pantilt_type 1; the stock leaves it out for type 3 only). */
-    PanTiltShift(PanTiltHal h, Hal corners, boolean pan, Consumer<String> log) {
+    PanTiltShift(PanTiltHal h, GeometryHal corners, boolean pan, Consumer<String> log) {
         this.move = new PanTiltMove(h, pan);
         this.corners = corners;
         this.log = log;
