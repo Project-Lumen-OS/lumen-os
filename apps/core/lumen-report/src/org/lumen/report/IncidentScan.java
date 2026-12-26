@@ -24,6 +24,13 @@ final class IncidentScan {
     private static final Pattern PROCESS = Pattern.compile("(?m)^Process: ([\\w.:-]{1,128})");
     private static final Pattern PANIC = Pattern.compile(
             "Kernel panic - not syncing|Internal error: Oops|Last boot reason: (kernel_panic|watchdog)");
+    /** A program that somebody runs with app_process, from a computer for example (scrcpy). Android books its crash on system_server. */
+    private static final Pattern RUN_BY_HAND = Pattern.compile("(?m)^\\s+at (com\\.genymobile\\.|com\\.android\\.internal\\.os\\.RuntimeInit\\.main\\()");
+    /** The code of an app of the image in a stack: its package, two words behind org.lumen, com.android and the like. */
+    private static final Pattern OWN_FRAME = Pattern.compile(
+            "(?m)^\\s+at ((?:org\\.lumen|org\\.lineageos|com\\.android(?!\\.(?:internal|server|okhttp|org)\\.))\\.\\w+)\\.");
+    private static final Pattern PID = Pattern.compile("(?m)^PID: (\\d+)");
+    private static final Pattern FIRST_CALL = Pattern.compile("\\n\"main\" [^\\n]*\\n(?:  [^a\\n][^\\n]*\\n)*  at ([\\w.$]+)");
     private static final Pattern BAD_BOOT = Pattern.compile("(panic|watchdog|wdt)");
 
     private IncidentScan() {}
@@ -61,9 +68,9 @@ final class IncidentScan {
     }
 
     /**
-     * The incident of one DropBox entry ({@code text} = its start, for SYSTEM_LAST_KMSG the whole entry), or null
-     * when automatic reports leave it out: not a watched tag, an app that is not the image's, a last kernel log of
-     * a normal restart, an entry older than MAX_AGE_MS or not newer than {@code since}.
+     * The incident of one DropBox entry with its {@code text}, or null
+     * when automatic reports leave it out: not a watched tag, an app that is not the image's, a program that somebody runs by hand, a freeze
+     * that is none of the app that it names, a last kernel log of a normal restart, an entry older than MAX_AGE_MS or not newer than {@code since}.
      */
     static Incident of(String tag, long time, String text, long since, long now) {
         ReportKind k = kindOf(tag);
@@ -74,7 +81,16 @@ final class IncidentScan {
         }
         String p = process(text);
         return p != null && OwnApps.own(p) ? new Incident(tag, time, k, p) : null;
+        if (tag.equals("system_server_crash") && text != null) {
+            if (RUN_BY_HAND.matcher(text).find()) return null;
+            // an app that Android had forgotten already: its name is gone, so its code says whether it is one of the image
+            if ("unknown".equals(process(text))) {
+                Matcher own = OWN_FRAME.matcher(text);
+                return own.find() ? new Incident(tag, time, k, own.group(1)) : null;
+            }
+        }
     }
+        if (k == ReportKind.ANR && waitsForAnotherApp(text)) return null;
 
     /** The process named in a crash or ANR header ("Process: org.lumen.home"), without a ":suffix". */
     static String process(String text) {
@@ -82,6 +98,21 @@ final class IncidentScan {
         Matcher m = PROCESS.matcher(text);
         if (!m.find()) return null;
         String p = m.group(1);
+    /**
+     * No window has the focus, and the main thread of the app that Android names has nothing to do. The app that was started last has no window yet
+     * or has crashed before its first one, and the key press is booked on the one that was in front (Home).
+     */
+    static boolean waitsForAnotherApp(String text) {
+        if (text == null || !text.contains("does not have a focused window")) return false;
+        Matcher pid = PID.matcher(text);
+        if (!pid.find()) return false;
+        int at = text.indexOf("\n----- pid " + pid.group(1) + " at ");
+        if (at < 0) return false;
+        int end = text.indexOf("\n----- end " + pid.group(1), at);
+        Matcher first = FIRST_CALL.matcher(end < 0 ? text.substring(at) : text.substring(at, end));
+        return first.find() && first.group(1).equals("android.os.MessageQueue.nativePollOnce");
+    }
+
         int colon = p.indexOf(':');
         return colon > 0 ? p.substring(0, colon) : p;
     }

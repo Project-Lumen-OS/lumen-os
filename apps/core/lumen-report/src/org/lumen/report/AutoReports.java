@@ -22,9 +22,8 @@ import java.util.List;
  */
 final class AutoReports {
     private static final String TAG = ReportConfig.TAG;
-    /** SYSTEM_LAST_KMSG ends with the panic: read all of it (the entry itself is capped by DropBox). */
-    private static final int KMSG_CHARS = 256 * 1024;
-    private static final int HEADER_CHARS = 4096;
+    /** All of an entry (DropBox caps it): the last kernel log ends with the panic, a freeze with its stacks, a crash with the start of the program. */
+    private static final int WHOLE_CHARS = 256 * 1024;
     private static final int SCAN_PER_TAG = 200;
 
     private static final ReportDraft.Progress SILENT = new ReportDraft.Progress() {
@@ -83,7 +82,7 @@ final class AutoReports {
                         if (e == null) break;
                         try {
                             t = e.getTimeMillis();
-                            String text = e.getText("SYSTEM_LAST_KMSG".equals(tag) ? KMSG_CHARS : HEADER_CHARS);
+                            String text = e.getText(WHOLE_CHARS);
                             Incident i = IncidentScan.of(tag, t, text, since, now);
                             if (i != null) out.add(i);
                         } finally {

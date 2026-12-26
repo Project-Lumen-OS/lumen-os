@@ -55,6 +55,43 @@ final class AutomaticReportsTest {
         check("org.lumen.x".equals(IncidentScan.process("Build: x\nProcess: org.lumen.x:remote\n")), "process line anywhere");
     }
 
+    private static Incident crash(String process, String... frames) {
+        StringBuilder sb = new StringBuilder("Process: " + process + "\nFlags: 0x0\n\njava.lang.SecurityException: refused\n");
+        for (String f : frames) sb.append("\tat ").append(f).append('\n');
+        return IncidentScan.of("system_server_crash", 2, sb.toString(), 1, 3);
+    }
+
+    /** Android books the crash of everything without an app on system_server. */
+    @Test void whatIsNoCrashOfSystemServer() {
+        String zygote = "com.android.internal.os.ZygoteInit.main(ZygoteInit.java:971)";
+        Incident own = crash("system_server", "com.android.server.audio.AudioService.x(AudioService.java:1)", "com.android.server.SystemServer.main(SystemServer.java:1)", zygote);
+        check(own != null && "system_server".equals(own.process), "system_server itself");
+        check(crash("system_server", "android.os.HandlerThread.run(HandlerThread.java:67)") != null, "a thread of it");
+        check(crash("system_server", "com.genymobile.scrcpy.Server.main(Server.java:1)", "com.android.internal.os.RuntimeInit.main(RuntimeInit.java:1)") == null, "scrcpy");
+        check(crash("system_server", "com.genymobile.scrcpy.audio.AudioEncoder.run(AudioEncoder.java:1)", "java.lang.Thread.run(Thread.java:1)") == null, "a thread of scrcpy");
+        check(crash("system_server", "org.tool.Main.main(Main.java:1)", "com.android.internal.os.RuntimeInit.main(RuntimeInit.java:1)") == null, "any program run by hand");
+        check(crash("unknown", "android.app.ActivityThread.main(ActivityThread.java:1)", zygote) == null, "an app of somebody else that Android had forgotten");
+        Incident home = crash("unknown", "org.lumen.home.App.onCreate(App.java:1)", "android.app.ActivityThread.main(ActivityThread.java:1)", zygote);
+        check(home != null && "crash:org.lumen.home".equals(home.key()), "an app of the image that Android had forgotten");
+        Incident ui = crash("unknown", "com.android.systemui.Dock.x(Dock.java:1)", zygote);
+        check(ui != null && "com.android.systemui".equals(ui.process), "one of Android too");
+    }
+
+    private static Incident freeze(String subject, String first) {
+        String text = "Process: org.lumen.home\nPID: 1234\nSubject: Input dispatching timed out (" + subject + ").\n\n----- pid 1234 at 2026-12-18 08:32:27 -----\n"
+                + "Cmd line: org.lumen.home\n\n\"main\" prio=5 tid=1 Native\n  | group=\"main\" sCount=1\n  native: #00 pc 0009  libc.so\n  at " + first + "\n  at java.lang.Object.x(x)\n\n"
+                + "\"other\" prio=5 tid=2 Waiting\n  at java.lang.Object.wait(Native method)\n\n----- end 1234 -----\n";
+        return IncidentScan.of("system_app_anr", 2, text, 1, 3);
+    }
+
+    @Test void aFreezeOfAnotherAppIsNotOneOfHome() {
+        String nobody = "Application does not have a focused window", idle = "android.os.MessageQueue.nativePollOnce(Native method)";
+        check(freeze(nobody, idle) == null, "another app has no window yet, and Home has nothing to do");
+        check(freeze(nobody, "org.lumen.home.App.load(App.java:1)") != null, "Home is busy itself");
+        check(freeze("c1 HomeActivity (server) is not responding. Waited 5001ms for KeyEvent", idle) != null, "the window of Home got the key");
+        check(IncidentScan.of("system_app_anr", 2, "Process: org.lumen.home\nPID: 1234\nSubject: " + nobody, 1, 3) != null, "nothing says what Home did");
+    }
+
     @Test void consentAndLimits() {
         check(AutoPolicy.DEFAULT_ON, "automatic reports are on by default (like the statistics)");
         check(AutoPolicy.allowed(true, true, true, false), "allowed");

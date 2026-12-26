@@ -33,7 +33,9 @@ the boot reason of this start (`IncidentScan`):
 | boot | system_server_watchdog, SYSTEM_RESTART (framework restart), SYSTEM_LAST_KMSG with a kernel panic, sys.boot.reason panic / watchdog |
 
 Never: data_app_* (apps the user installed), tombstones of other apps, history from before the first look (the first
-scan after an install only remembers the time). `AutoPolicy`: only while the image has a server, the switch is on
+scan after an install only remembers the time). Two records name the wrong one and are left out (`IncidentScan`): Android books the crash of a program
+without an app on system_server (scrcpy, everything that app_process starts, an app that it had forgotten already), and a key press that no window takes on
+the app that was in front, although that one has nothing to do and the app that was just started is late or has crashed. `AutoPolicy`: only while the image has a server, the switch is on
 and the first-run setup ended (the statistics rule); one report per incident (kind + process) a day, at most 4 a
 day, at most 5 incidents in one report. The same General > Help switch stops usage statistics and automatic reports. Queued automatic reports are dropped
 unsent; manually requested reports still work, subject to the separate No contact switch.
