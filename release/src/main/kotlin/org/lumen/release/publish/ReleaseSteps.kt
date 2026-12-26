@@ -94,7 +94,14 @@ internal class Release(private val root: Path, private val given: Given, private
             queue(path("work")).run(given.list("models"), order(null, publish = true))
         }
         "releaseAgain" -> given.need("work", "model", "step").let { (work, model, step) -> queue(root.resolve(work)).again(models[model].id, Step.of(step)) }
-        "releaseDelta" -> given.need("work", "model", "from").let { (work, model, from) -> queue(root.resolve(work)).delta(models[model].id, root.resolve(from)) }
+        "releaseDelta" -> given.need("work", "model").let { (work, model) ->
+            val place = root.resolve(work)
+            val from = given["from"]?.let(root::resolve) ?: place.resolve("${models[model].id}/before").also { folder ->
+                val facts = wave[models[model].id]?.let { ReleaseFacts.of(models[model], it.next, wave) } as? ReleaseFacts.Updates ?: throw Refused("$model gets no release with updates in ${Wave.FILE}")
+                offeredBuild(facts, hub(), certificates.of(facts), folder, say)
+            }
+            queue(place).delta(models[model].id, from)
+        }
         "releaseStable" -> given.need("model", "imageVersion", "work", "handover").let { (model, version, work) ->
             val facts = facts(model, version)
             val really = really(facts)

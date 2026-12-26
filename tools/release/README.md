@@ -86,7 +86,7 @@ A whole package is the whole system. A delta holds the blocks that differ from o
 
 ```sh
 ./gradlew releaseRun -Pwork=DIR -Pimages=IMAGES -Pmodels=CODE -Puntil=finish
-./gradlew releaseDelta -Pwork=DIR -Pmodel=CODE -Pfrom=FOLDER      # the published image of the older build with SHA256SUMS and SHA256SUMS.sig
+./gradlew releaseDelta -Pwork=DIR -Pmodel=CODE      # from the build that the channel offers now. -Pfrom=FOLDER has the published image of another one with SHA256SUMS and SHA256SUMS.sig
 ```
 
 It waits for its signature like the package, and is applied to the old image to prove that the new one comes out. The channel file names it in `incremental`, with the build that it starts from. An updater takes it only on that build, and after any failure the whole package of the same file (DeltaRule of `apps/core/lumen-updater`). Older updaters read only `packages`.

@@ -60,7 +60,7 @@ fun release(name: String, takes: String, what: String, more: ToolTask.() -> Unit
 release("releaseCheck", "tags", "Compare tools/release/wave.tsv with the models, and with -Ptags=<file of tag names> with what is out.")
 release("releaseRun", "work images models freeGib handover until", "Take the signed images of -Pimages through the steps of a release in -Pwork, as far as each model of -Pmodels gets. Publishes nothing.")
 release("releaseStatus", "work models", "Show how far each model of the release in -Pwork is, and what it waits for.")
-release("releaseDelta", "work model from handover", "Add an update that holds only what is new since an older build to the finished package of -Pmodel in -Pwork. -Pfrom has the published image of that build with its signed sums.")
+release("releaseDelta", "work model from handover", "Add an update that holds only what is new since an older build to the finished package of -Pmodel in -Pwork. That build is the one that the channel offers now, or the one whose published image lies in -Pfrom with its signed sums.")
 release("releaseGo", "work model tag commit", "Let one model go after its dry run: -Pwork, -Pmodel, -Ptag and -Pcommit as releaseRun names them.")
 release("releasePublish", "work models freeGib handover until", "Publish the models in -Pwork that somebody has let go. Needs GH_TOKEN.")
 release("releaseAgain", "work model step", "Forget -Pstep of -Pmodel in -Pwork and what came after it, so that releaseRun does it again.")
