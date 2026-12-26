@@ -7,7 +7,7 @@
  * (HDR10 with a histogram or, with meta_mode, the stream's metadata), that the curve is a valid one, that a curve is
  * handed on again unchanged while no rewrite is due and rewritten at once when the driver has not taken it or the
  * scene cut, the custom LUT of mode 2, hdr10_type, restore, register at load and unregister at unload.
- *   sh kernel/test/client_test.sh (suite lumen_hdr_mt9681)
+ * HubClientTest builds and runs it.
  */
 #include "../lumen_hdr_main.c"
 

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
  * client_shim.h: the kernel interfaces Lumen HDR's hub client (../lumen_hdr_main.c) uses, as host stand-ins for its
- * host test (client_host.c, client_test.sh makes every <linux/...> header it includes point here). Time is the test's
+ * host test (client_host.c, HubClientTest makes every <linux/...> header it includes point here). Time is the test's
  * own jiffies (HZ = 1000); sysfs is inert (the test calls the attribute functions itself); registering on the hub keeps
  * the handler for the test (the test plays the hub's picture binding).
  */

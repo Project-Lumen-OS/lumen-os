@@ -7,7 +7,7 @@
  * VR. Checks: the read-only layout probe, nothing without a handler, the HDR10-only reads, the write rules (HDR10 only,
  * stock value, the curve written last, the PQ dropping the customer mode, clamp, decreasing curve), the stock state
  * back byte for byte on every leave (other signal, stock value, no handler, no window, suspend, unload), refusals and
- * a failing display API until the handler set changes. test/run.sh builds and runs it.
+ * a failing display API until the handler set changes. PictureBindingTest builds and runs it.
  */
 #include "host_kernel.h"
 #include "lp_os.h"

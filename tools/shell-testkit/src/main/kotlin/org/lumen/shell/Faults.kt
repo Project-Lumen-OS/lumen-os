@@ -102,7 +102,7 @@ object Faults {
                     val file = Tree.file(fault.file)
                     val copy = broken.resolve(file.name).also { it.writeText(fault.plant(file.readText())); it.toFile().setExecutable(Files.isExecutable(file)) }
                     Tree.broken = fault.file to copy
-                    run(asked, stopAtRed = true).firstOrNull()
+                    run(asked, stopAtRed = true).firstOrNull().also { require(it == null || Native.NO_PROGRAM !in it) { "no test sees it, because the program $it" } }
                 }
                 Tree.broken = null
                 if (red.getOrNull() == null) alive++

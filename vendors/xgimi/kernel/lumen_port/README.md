@@ -43,7 +43,7 @@ JMGO KD11CN (k192 ABI) has no kernel row and gets no hub (that is a decision of 
 A new stock firmware: profile its boot image into KW/prof (`tools/kt/kt kmod profile --out KW/prof BOOT`), add its kernel row, then step 2
 for its profile (the gate is red until the record has a build for the new row).
 
-## What the gate checks in CI (`kt kmod gate`, suite lumen_port_gate)
+## What the gate checks in CI (`kt kmod gate`, asked by `KmodTest`)
 The file's sha256 = record = kprofiles hub row; the API = `lumen_port.h`; the tree's source = the recorded source;
 the profile row's arch, struct module size and module_layout = the file's; every kernel row of the profile has a
 recorded stock build and every recorded build is a kernel row; the insmod model run again on the file against each

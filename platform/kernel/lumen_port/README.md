@@ -14,9 +14,8 @@ write.
 | `lumen_port_main.c` | module glue: the exports (namespace `LUMEN_PORT` on 5.x), `/sys/kernel/lumen_port/{api,stages,install_order,selftest,selftest_result}` |
 | `lp_bind_none.c` | the bindings of a hub without a vendor binding (only the selftest stages) |
 | `lp_os.h` | the few primitives the core needs, kernel or host |
-| `test/run.sh`, `test/host_chain.c` | host test of the registry and chain (suite `lumen_port`) |
-| `test/mutate.sh` | mutation check of the core: every rule removed once, the host test must turn red (CI mutator `lumen_port`) |
-| `test/gate.sh` | `tools/kt/kt kmod gate`: the prebuilt hubs against their gate records (suite `lumen_port_gate`) |
+| `test/` | the test of the registry and the chain (`ChainTest`, its questions are in `host_chain.c`) |
+| `tools/shell-testkit/faults.txt` | every rule of the core taken away once: the test must see it (`./gradlew plantedFaults`) |
 
 ## Chain, order, versions
 - Value 0 of a stage is the stock value (what the vendor path does without Lumen); handler k gets value k-1 and returns

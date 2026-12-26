@@ -14,7 +14,6 @@ import java.math.RoundingMode
  *   kt lumen-hdr tables [OUT]                     lumen_hdr_tables.h: ST 2084 (PQ) EOTF and gamma 2.2 (public formulas)
  *   kt lumen-hdr symvers IMAGE OUT [MOD.ko...]    Module.symvers for a stock kernel: its ksymtab CRCs + the __crc_* of MOD
  *   kt lumen-hdr verify-ko KO IMAGE REF_KO MOD.ko...   the offline load gate (KO.gate.json; exit 1 when RED)
- *   kt lumen-hdr meta-test LH_HOST GOLDEN [--write-golden]   the highlight options of the engine (exit 1 when RED)
  *
  * GPL-2.0 like the module: these files are the scripts that control the module's build, so they are published with
  * its source and need nothing else of tools/kt. Without the tree's launcher:
@@ -28,7 +27,7 @@ fun main(args: Array<String>) {
 }
 
 object LumenHdr {
-    const val USAGE = "usage: kt lumen-hdr (tables [OUT] | symvers IMAGE OUT [MOD.ko...] | verify-ko KO IMAGE REF_KO MOD.ko... | meta-test LH_HOST GOLDEN [--write-golden])"
+    const val USAGE = "usage: kt lumen-hdr (tables [OUT] | symvers IMAGE OUT [MOD.ko...] | verify-ko KO IMAGE REF_KO MOD.ko...)"
 
     private class Usage(message: String) : Exception(message)
 
@@ -68,11 +67,6 @@ object LumenHdr {
             "verify-ko" -> {
                 if (a.size < 3) throw Usage("verify-ko needs KO, IMAGE, REF_KO and the stock modules")
                 KoGate.verify(a[0], a[1], a[2], a.drop(3), out)
-            }
-            "meta-test" -> {
-                val pos = a.filter { it != "--write-golden" }
-                if (pos.size != 2) throw Usage("meta-test needs the lh_host binary and the golden file")
-                MetaTest.run(pos[0], File(pos[1]), "--write-golden" in a, out)
             }
             else -> throw Usage("unknown lumen-hdr command ${args.firstOrNull() ?: "(none)"}")
         }

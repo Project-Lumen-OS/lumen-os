@@ -884,3 +884,434 @@ pending kept
 bad b64 ok
 -case "$b" in ''|*[!A-Za-z0-9+/=]*) continue ;; esac
 +:
+
+== platform/kernel/lumen_port/lumen_port_core.c
+
+any major
+-(h->abi >> 16) != LUMEN_PORT_API ||
++0 ||
+
+any minor
+-(h->abi & 0xffff) > LUMEN_PORT_API_MINOR ||
++0 ||
+
+any size
+-h->size < sizeof(struct lumen_port_handler))
++0)
+
+no fn
+-!h || !out || !h->fn
++!h || !out
+
+register unbound
+-	st = find_stage(h->stage);
+-	if (!st || !st->bound)
++	st = find_stage(h->stage);
++	if (!st)
+
+kind unbound
+-if (!st || !st->bound)
+-		return 0;
++if (!st)
++		return 0;
+
+run unbound
+-if (!st || !st->bound)
+-		return -ENOENT;
+-	if (!stock
++if (!st)
++		return -ENOENT;
++	if (!stock
+
+run any kind
+-if (!stock || !result || stock->kind != st->kind || result->kind != st->kind)
++if (!stock || !result)
+
+twice
+-st->r[i]->h.owner == h->owner && st->r[i]->h.fn == h->fn
++0
+
+no limit
+-if (st->n == LUMEN_PORT_MAX_HANDLERS) {
++if (st->n == LUMEN_PORT_MAX_HANDLERS + 1) {
+
+# call order
+
+priority desc
+-return a->h.priority < b->h.priority;
++return a->h.priority > b->h.priority;
+
+install desc
+-return oa < ob;
++return oa > ob;
+
+unknown first
+-unsigned int oa = a->order ? a->order : ~0u, ob = b->order ? b->order : ~0u;
++unsigned int oa = a->order, ob = b->order;
+
+newest first
+-return a->seq < b->seq;
++return a->seq > b->seq;
+
+no install order
+-r->order = install_order(lp_owner_name(h->owner));
++r->order = 0;
+
+order rows twice
+-if (!strcmp(order_tab[i].module, module))
+-			break;
++if (0)
++			break;
+
+order empty name
+-!module || !*module ||
++!module ||
+
+# the chain
+
+pass is set
+-if (rc == LUMEN_PORT_SET && valid_set(st, &out, nxt)) {
++if (rc >= LUMEN_PORT_PASS && valid_set(st, &out, nxt)) {
+
+bool any
+-return v->num == 0 || v->num == 1;
++return 1;
+
+blob any buffer
+-return v->data == buf && (st->fixed
++return (st->fixed
+
+blob any size
+-(st->fixed ? v->size == st->size : v->size <= st->size)
++(v->size <= st->size)
+
+out not copy
+-memcpy(nxt, cur, in.size);
++;
+
+always changed
+-changed = !same(st, &in, stock);
++changed = 1;
+
+blob same by size
+-return a->size == b->size && !memcmp(a->data, b->data, a->size);
++return a->size == b->size;
+
+no flags
+-ctx.flags = flags;
++ctx.flags = 0;
+
+no info
+-ctx.info = info;
++ctx.info = NULL;
+
+# faults and modules going away
+
+no fault skip
+-if (r->fault_run >= LUMEN_PORT_MAX_FAULTS || !lp_get(r->h.owner))
++if (!lp_get(r->h.owner))
+
+no pin
+-if (r->fault_run >= LUMEN_PORT_MAX_FAULTS || !lp_get(r->h.owner))
++if (r->fault_run >= LUMEN_PORT_MAX_FAULTS)
+
+pin kept
+-		lp_put(r->h.owner);
+-		r->calls++;
++		r->calls++;
+
+fault early
+-++r->fault_run == LUMEN_PORT_MAX_FAULTS
++(r->fault_run += 2) >= LUMEN_PORT_MAX_FAULTS
+
+# unregister and exit
+
+unregister no wait
+-	lp_rw_write(&lp_lock_all);	/* waits for every running chain */
++	/* no wait */
+
+handler count kept
+-		st->gen++;
+-		lp_nhandlers--;
++		st->gen++;
+
+exit keeps bound
+-		stages[i].bound = 0;
+
+# the handlers of a stage (bindings)
+
+gen not on register
+-	st->n++;
+-	st->gen++;
++	st->n++;
+
+gen not on unregister
+-		st->r[--st->n] = NULL;
+-		st->gen++;
++		st->r[--st->n] = NULL;
+
+stage count all
+-	n = st->n;
+-	if (gen)
++	n = lp_nhandlers;
++	if (gen)
+
+== vendors/xgimi/kernel/lumen_port/bind_mt9681.c
+
+# the layout probe
+
+layout bit on
+-if (KDrv_XC_VR_ReadByte(VR_TMO_MODE) & VR_TMO_BIT)
++if (0)
+
+layout desc
+-if (KDrv_XC_VR_ReadByte(VR_TMO_DESC + k))
++if (0)
+
+layout 3dlut bit
+-if (!(KDrv_XC_VR_ReadByte(VR_3DLUT_MODE) & VR_3DLUT_BIT))
++if (0)
+
+layout 3dlut at
+-if (a != VR_3DLUT_AT || s != VR_3DLUT_SIZE)
++if (s != VR_3DLUT_SIZE)
+
+layout 3dlut size
+-if (a != VR_3DLUT_AT || s != VR_3DLUT_SIZE)
++if (a != VR_3DLUT_AT)
+
+layout tail
+-if (KDrv_XC_VR_ReadByte(VR_TAIL + k))
++if (0)
+
+bind any layout
+-	mt.layout = mt_layout_check();
++	mt.layout = NULL;
+
+# the handler gate and the handler set
+
+runs without handler
+-if (n <= 0 || mt.paused) {
++if (mt.paused) {
+
+runs while suspended
+-if (n <= 0 || mt.paused) {
++if (n <= 0) {
+
+refused kept
+-		mt.gen = gen;
+-		mt.refused = 0;
++		mt.gen = gen;
+
+dead kept
+-		mt.dead = 0;
+
+dead ignored
+-	if (mt.dead)
+-		goto out;
+
+api errors endless
+-if (++mt.api_errs > MT_MAX_API_ERRORS) {
++if (++mt.api_errs > 100000) {
+
+api errors reset kept
+-	mt.api_errs = 0;
+-	if (type != mt.hdr_type)
++	if (type != mt.hdr_type)
+
+# reads
+
+reads every signal
+-	if (hdr10)
+-		mt_read_hdr10(now);
++	if (1)
++		mt_read_hdr10(now);
+
+meta not at once
+-		mt.meta_seen = 0;	/* the next HDR10 tick
++		;	/* the next HDR10 tick
+
+meta every tick
+-if (!mt.meta_seen || time_after_eq(
++if (1 || time_after_eq(
+
+meta once
+-if (!mt.meta_seen || time_after_eq(now, mt.last_meta
++if (!mt.meta_seen || 0 * time_after_eq(now, mt.last_meta
+
+no bins
+-		mt.info.bins = bins;
+
+no dt
+-	mt.last_tick = now;
+
+hdr10 any
+-hdr10 = hdr10_type >= 0 && type == (u32)hdr10_type;
++hdr10 = 1;
+
+hdr10 no off
+-hdr10 = hdr10_type >= 0 && type == (u32)hdr10_type;
++hdr10 = type == (u32)hdr10_type;
+
+# write rules
+
+writes any signal
+-if (!hdr10 || rc == 0 || res.size != sizeof(mt.res)) {
++if (rc == 0 || res.size != sizeof(mt.res)) {
+
+writes stock
+-if (!hdr10 || rc == 0 || res.size != sizeof(mt.res)) {
++if (!hdr10 || res.size != sizeof(mt.res)) {
+
+refused writes
+-	if (mt.refused)
+-		goto out;
+-	if (!mt_curve_ok
++	if (!mt_curve_ok
+
+decreasing written
+-		if (i && c[i] < c[i - 1])
+-			return 0;
+
+no clamp
+-		if (c[i] > LP_PQ_MAX_CODE)
+-			c[i] = LP_PQ_MAX_CODE;
+
+no reassert
+-force = mt_pq_keep();
++force = 0; mt_pq_keep();
+
+no dedup
+-!memcmp(mt.res, mt.last, sizeof(mt.res))
++0
+
+always dedup
+-if (!force && mt.last_ok && !memcmp
++if (!force && !memcmp
+
+lut in linear
+-		mt.lut->in[i] = 4 * i;
++		mt.lut->in[i] = i;
+
+lut flags lost
+-	mt.lut->flag2 = (lut_flags >> 16) & 0xff;
++	mt.lut->flag2 = 0;
+
+refusals endless
+-if (++mt.write_fails >= LP_PQ_MAX_REFUSED) {
++if (++mt.write_fails >= 100000) {
+
+refused no restore
+-			mt_restore("refused");
+
+enter fail retries
+-			mt.refused = 1;	/* no usable customer block
++			;	/* no usable customer block
+
+info written
+-mt.info.written = mt.last_ok;
++mt.info.written = 0;
+
+info refused
+-mt.info.refused = mt.refused;
++mt.info.refused = 0;
+
+# every way back to stock
+
+restore keeps last
+-	mt.last_ok = 0;
+-	if (!mt_pq_active())
++	if (!mt_pq_active())
+
+no restore without window
+-		mt_restore("no video window");
+
+no restore on stock
+-		mt_restore(hdr10 ? "stock curve" : "not HDR10");
+
+no restore on bad curve
+-		mt_restore("decreasing curve");
+
+suspend no restore
+-		mt.paused = 1;
+-		mt_restore("suspend");
++		mt.paused = 1;
+
+suspend no pause
+-		mt.paused = 1;
+-		mt_restore
++		mt_restore
+
+unload no restore
+-		mt_restore("unload");
+
+== vendors/xgimi/modules/lumen-hdr-mt9681/kernel/lumen_hdr_main.c
+
+# when the vendor curve stays
+
+off sets
+-if (!enable || mode <= 0 || !lh_hdr10) {
++if (mode <= 0 || !lh_hdr10) {
+
+sdr sets
+-if (!enable || mode <= 0 || !lh_hdr10) {
++if (!enable || mode <= 0) {
+
+hdr10 type ignored
+-lh_hdr10 = hdr10_type < 0 ? i->hdr10 : i->hdr_type == (u32)hdr10_type;
++lh_hdr10 = i->hdr10;
+
+refused ignored
+-if (i->refused) {
++if (0) {
+
+old info taken
+-if (!i || i->size < sizeof(*i) || out->size != sizeof(lh_cur))
++if (!i || out->size != sizeof(lh_cur))
+
+any blob size
+-if (!i || i->size < sizeof(*i) || out->size != sizeof(lh_cur))
++if (!i || i->size < sizeof(*i))
+
+observe sets
+-if (mode != 3)
+-		goto out;
+
+no data curve
+-if (!i->hist_ok && !lh_c.meta_mode) {
++if (0) {
+
+scene kept
+-if (lh_have_cur || lh_st.frames)
+-			lh_forget();
+
+# when a curve is due
+
+written ignored
+-due = !lh_have_cur || !i->written || cut ||
++due = !lh_have_cur || cut ||
+
+always due
+-(lh_curve_diff(lh_next, lh_cur) >= (u32)max(min_delta, 1) &&
++(1 &&
+
+# the custom LUT, the metadata peak, restore, unload
+
+custom dropped
+-memcpy(out->data, lh_custom, sizeof(lh_custom));
+
+custom falling
+-if (x > 1023 || (i && x < v[i - 1]))
++if (x > 1023)
+
+mastering units
+-return m->max_lum / 10000;
++return m->max_lum;
+
+restore noop
+-mutex_lock(&lh_lock);
+-	enable = 0;
++mutex_lock(&lh_lock);
+
+exit keeps handler
+-lumen_port_unregister(lh_reg);

@@ -32,7 +32,7 @@ import org.lumen.kt.video.VideoPlane
  *   kt hal-codes (hidl | aidl) ...   the number of every call of a vendor HAL out of the files of a stock firmware
  *   kt key-layouts VENDOR LABELS OUT [MAP]   the key layouts of a stock vendor with the keys that Android knows
  *   kt stub-ids APK...   the numbers of the resources that our overlays name, against the apps of a new Android base
- *   kt lumen-hdr (tables | symvers | verify-ko | meta-test) ...   the build and the checks of the Lumen HDR kernel module
+ *   kt lumen-hdr (tables | symvers | verify-ko) ...   the build and the checks of the Lumen HDR kernel module
  *
  * The tree is --root, else -Dlumen.root (the launcher's own checkout), else the current folder. Exit 0 = done,
  * 1 = the command's own red result or an error, 2 = a usage error.

@@ -2,7 +2,7 @@
 /*
  * host_chain.c: host test of the hub's registry and chain (lumen_port_core.c built with LP_HOST): API and stage gates,
  * call order (priority, install order, registration), the chain on on/off and blob stages, faults, a module being
- * unloaded, the limits, and unregister waiting for a running call. test/run.sh builds and runs it.
+ * unloaded, the limits, and unregister waiting for a running call. ChainTest builds and runs it.
  */
 #include <stdio.h>
 #include <string.h>

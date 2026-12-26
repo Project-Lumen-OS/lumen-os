@@ -15,7 +15,7 @@ val asked = configurations.create("asked") {
     attributes { attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME)) }
 }
 dependencies {
-    for (tests in listOf(":platform-image", ":xgimi-image")) asked(project(tests, "shellTests"))
+    for (tests in listOf(":platform-image", ":xgimi-image", ":lumen-port", ":xgimi-lumen-port", ":lumen-hdr-mt9681")) asked(project(tests, "shellTests"))
 }
 
 tasks.register<JavaExec>("plantedFaults") {

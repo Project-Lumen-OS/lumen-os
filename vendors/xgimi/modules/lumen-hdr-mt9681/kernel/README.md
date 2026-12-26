@@ -72,8 +72,8 @@ read-only VR layout check on a unit, an HDR10 pattern test (every highlight step
 mids brighter than stock), then one row of `support.rows`.
 
 ## Tests
-`sh test/run_host.sh`: generates the tables, builds `lh_host` from the module's own C file, runs
-`kt lumen-hdr meta-test lh_host test/legacy_golden.json`, then, if LH_CLIP names a test clip (`test/make_clip.py`
-makes one) and LH_INI a stock HDR.ini, `host_test.py` on both. That needs numpy and imageio_ffmpeg (LH_PY).
+`./gradlew :lumen-hdr-mt9681:check`: `CurveTest` builds the module's own C file with the tables of the module and compares its curve with a reference in floating point and with the
+first engine, bit for bit. `HubClientTest` plays the kernel hub for `lumen_hdr_main.c`. `../test` has both.
+
 For the picture on a unit take a still with patches of known light (PQ, BT.2020, 100 to 4000 nits), and look at stock and Lumen HDR on
 the very same frame.
