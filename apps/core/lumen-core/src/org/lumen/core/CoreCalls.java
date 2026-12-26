@@ -279,16 +279,18 @@ public final class CoreCalls {
     }
 
     private Map<String, Object> read(String id) throws NotReady {
-        Map<String, String> all = engine().read();
+        Projector.Reading all = engine().reading();
         Map<String, Object> r = ok();
         if (id != null) {
-            String v = all.get(id);
-            if (v == null) return error(CoreProtocol.ERR_BAD_ARGS);
+            String v = all.values.get(id);
+            // the projector has it and did not say it now, which is something else than a name that nobody knows
+            if (v == null) return error(all.unread.contains(id) ? CoreProtocol.ERR_NOT_READY : CoreProtocol.ERR_BAD_ARGS);
             r.put(CoreProtocol.KEY_VALUE, v);
             return r;
         }
-        r.put(CoreProtocol.KEY_IDS, all.keySet().toArray(new String[0]));
-        r.put(CoreProtocol.KEY_VALUES, all.values().toArray(new String[0]));
+        r.put(CoreProtocol.KEY_IDS, all.values.keySet().toArray(new String[0]));
+        r.put(CoreProtocol.KEY_VALUES, all.values.values().toArray(new String[0]));
+        r.put(CoreProtocol.KEY_UNREAD, all.unread.toArray(new String[0]));
         return r;
     }
 
@@ -324,7 +326,11 @@ public final class CoreCalls {
 
     static Map<String, Object> outcome(Projector.Outcome o) {
         switch (o.kind) {
-            case DONE: return ok();
+            case DONE: {
+                Map<String, Object> r = ok();
+                if (o.now != null) r.put(CoreProtocol.KEY_VALUE, o.now);
+                return r;
+            }
             case REFUSED: {
                 Map<String, Object> r = error(CoreProtocol.ERR_REFUSED);
                 if (o.reason != null) r.put(CoreProtocol.KEY_REASON, o.reason);

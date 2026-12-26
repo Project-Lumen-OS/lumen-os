@@ -83,13 +83,15 @@ public final class CoreProjector implements Projector {
         return features;
     }
 
-    @Override public Map<String, String> read() {
+    @Override public Map<String, String> read() { return reading().values; }
+
+    @Override public Reading reading() {
         Map<String, Object> r = call(CoreProtocol.OP_READ, null);
-        if (!CorePort.ok(r)) return Collections.emptyMap();
+        if (!CorePort.ok(r)) return new Reading(Collections.emptyMap(), Collections.emptySet());
         Map<String, String> m = new LinkedHashMap<>();
         String[] ids = strings(r, CoreProtocol.KEY_IDS), values = strings(r, CoreProtocol.KEY_VALUES);
         for (int k = 0; k < ids.length && k < values.length; k++) m.put(ids[k], values[k]);
-        return m;
+        return new Reading(m, new LinkedHashSet<>(Arrays.asList(strings(r, CoreProtocol.KEY_UNREAD))));
     }
 
     @Override public Outcome set(String id, String value) {
@@ -221,7 +223,7 @@ public final class CoreProjector implements Projector {
 
     /** A Core answer as the menu's outcome: ok, refused with its reason, timeout, not ready, else failed. */
     static Outcome outcome(Map<String, Object> r) {
-        if (CorePort.ok(r)) return Outcome.DONE;
+        if (CorePort.ok(r)) return Outcome.done(CorePort.s(r, CoreProtocol.KEY_VALUE));
         String e = str(r, CoreProtocol.KEY_ERROR, "");
         switch (e) {
             case CoreProtocol.ERR_REFUSED: return Outcome.refused(str(r, CoreProtocol.KEY_REASON, "refused"));

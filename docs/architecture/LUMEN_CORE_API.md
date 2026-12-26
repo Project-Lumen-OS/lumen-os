@@ -28,7 +28,7 @@ for each of them. `./gradlew storeModules` builds the modules of today with this
   level 6 = `stereo` and `rows.set`, level 7 = `kmod`, level 8 = `cec` and `edid`, level 9 = the analysis feed
   `frames.feed`, the overlay host `overlay`, the HUD fields `hud` and `byte[]` in the door's Bundle (section "Level
   9"), level 10 = `hdmi_dv`, level 11 = `dv_black`, level 12 = `colorspace` and the `signal` event, level 13 =
-  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
+  `hud.line`, level 14 = the rates of `signal.info` one by one, level 15 = several parameters in one `kmod.param`, `unread` of `read` and the value in the answer of `set`. A Core lists in `caps` only what it has. `info` answers both numbers; it also answers `unit`
   (lumen-privacy `UnitId`: 4 hex digits of a slow hash of the serial, never the serial; "" when the serial is not
   readable) and `stock` (the stock firmware's version, "" when unknown), what a module may send to Lumen's servers
   instead of `serial_sha256` (a plain hash of a structured serial, so never part of a report); a catalog build names
@@ -92,6 +92,9 @@ the first-run setup runs with `setup_running`. A row whose id changed answers to
 the event `feature`: `settings.remote_quiet` (on = nobody is asked for the remote) is `settings.remote_reminder` now, with the opposite
 value. Everything else is `CAPABILITY.VERB`; `caps` answers which capabilities THIS unit has, their verbs and
 limits, so a module adapts instead of guessing by model. Every answer carries `event_seq`.
+
+A value is only what the projector has said. `read` without an id has the ones that it has and did not say now in `unread`, and `read` of one of them answers `not_ready`, where a name
+that nobody knows answers `bad_args`. `set` with `ok` says that the projector took the command; its `value` is what the projector reads after it, and without one nobody has read it yet (all level 15).
 
 `read` of `picture.mode` may answer a token that is not among the options of the row: `game` (the vendor's own game picture
 is on screen), `custom_ID` (a mode of the user), `hdr_vivid` (a mode that the signal chose) and `other` (a mode that no list
