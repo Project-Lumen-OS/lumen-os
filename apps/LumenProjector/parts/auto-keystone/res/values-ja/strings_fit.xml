@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fit to the screen now: what it needs first, and the hint window on the way (ak.CurtainAlignView), whose last line is btn1, the OK key, btn2 -->
+<resources>
+    <string name="fit_needs_switch">先に「スクリーンに合わせる」をオンにしてください</string>
+    <string name="fit_guide_title">スクリーンに合わせる</string>
+    <string name="fit_guide_desc">画面がスクリーンの各辺から少しはみ出すようにプロジェクターを置いてください。</string>
+    <string name="fit_guide_btn1">準備ができたら</string>
+    <string name="fit_guide_btn2">を押して続行</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fit to the screen now: what it needs first, and the hint window on the way (ak.CurtainAlignView), whose last line is btn1, the OK key, btn2 -->
+<resources>
+    <string name="fit_needs_switch">請先開啟「對齊布幕」</string>
+    <string name="fit_guide_title">對準布幕</string>
+    <string name="fit_guide_desc">擺放投影機，讓畫面在布幕每一邊都稍微超出一點。</string>
+    <string name="fit_guide_btn1">準備好後按</string>
+    <string name="fit_guide_btn2">鍵繼續</string>
+</resources>

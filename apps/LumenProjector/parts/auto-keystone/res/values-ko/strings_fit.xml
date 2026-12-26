@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fit to the screen now: what it needs first, and the hint window on the way (ak.CurtainAlignView), whose last line is btn1, the OK key, btn2 -->
+<resources>
+    <string name="fit_needs_switch">먼저 ‘스크린에 맞추기’를 켜세요</string>
+    <string name="fit_guide_title">스크린에 맞추기</string>
+    <string name="fit_guide_desc">화면이 스크린의 각 가장자리를 조금씩 넘도록 프로젝터를 놓으세요.</string>
+    <string name="fit_guide_btn1">준비되면</string>
+    <string name="fit_guide_btn2">키를 눌러 계속하세요</string>
+</resources>

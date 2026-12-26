@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fit to the screen now: what it needs first, and the hint window on the way (ak.CurtainAlignView), whose last line is btn1, the OK key, btn2 -->
+<resources>
+    <string name="fit_needs_switch">Zuerst „An Leinwand anpassen“ einschalten</string>
+    <string name="fit_guide_title">Auf die Leinwand ausrichten</string>
+    <string name="fit_guide_desc">Stellen Sie den Projektor so, dass das Bild an jeder Kante etwas über die Leinwand hinausgeht.</string>
+    <string name="fit_guide_btn1">Wenn alles passt,</string>
+    <string name="fit_guide_btn2">zum Fortfahren drücken</string>
+</resources>

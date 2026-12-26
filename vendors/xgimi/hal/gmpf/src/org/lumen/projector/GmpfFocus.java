@@ -264,7 +264,7 @@ final class GmpfFocus {
                 return;
             }
             if (fit && !hc.client().getCurtainFit()) {
-                Ui.toast(hc.appContext(), R.string.toast_need_curtain);
+                Ui.toast(hc.appContext(), R.string.fit_needs_switch);
                 return;
             }
             if (!fit && Family.keystoneRefused(hc.appContext(), hc.client(), hc.client2())) return;

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fit to the screen now: what it needs first, and the hint window on the way (ak.CurtainAlignView), whose last line is btn1, the OK key, btn2 -->
+<resources>
+    <string name="fit_needs_switch">Önce “Ekrana sığdır” seçeneğini açın</string>
+    <string name="fit_guide_title">Perdeye hizalama</string>
+    <string name="fit_guide_desc">Projektörü, görüntü perdenin her kenarından biraz taşacak şekilde yerleştirin.</string>
+    <string name="fit_guide_btn1">Hazır olunca</string>
+    <string name="fit_guide_btn2">tuşuna basıp devam edin</string>
+</resources>

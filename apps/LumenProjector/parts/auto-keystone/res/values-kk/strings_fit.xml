@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fit to the screen now: what it needs first, and the hint window on the way (ak.CurtainAlignView), whose last line is btn1, the OK key, btn2 -->
+<resources>
+    <string name="fit_needs_switch">Алдымен «Экранға сыйғызу» параметрін қосыңыз</string>
+    <string name="fit_guide_title">Полотноға қарай туралау</string>
+    <string name="fit_guide_desc">Сурет полотноның әр шетінен сәл шығып тұратындай проекторды қойыңыз.</string>
+    <string name="fit_guide_btn1">Дайын болғанда</string>
+    <string name="fit_guide_btn2">түймесін басып, жалғастырыңыз</string>
+</resources>

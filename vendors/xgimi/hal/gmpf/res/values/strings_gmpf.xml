@@ -13,5 +13,4 @@
     <string name="panel_sound_karaoke">@string/lumen_karaoke</string>
     <string name="panel_dts_vx" translatable="false">DTS Virtual:X</string>
     <string name="toast_fit">Fitting to the screen…</string>
-    <string name="toast_need_curtain">Turn on “Fit to the screen” first</string>
 </resources>

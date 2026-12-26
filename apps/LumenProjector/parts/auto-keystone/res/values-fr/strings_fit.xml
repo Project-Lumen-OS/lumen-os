@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fit to the screen now: what it needs first, and the hint window on the way (ak.CurtainAlignView), whose last line is btn1, the OK key, btn2 -->
+<resources>
+    <string name="fit_needs_switch">Activez d\'abord « Ajuster à l\'écran »</string>
+    <string name="fit_guide_title">Caler sur la toile</string>
+    <string name="fit_guide_desc">Placez le projecteur pour que l’image déborde un peu de chaque bord de la toile.</string>
+    <string name="fit_guide_btn1">Une fois prêt, appuyez sur</string>
+    <string name="fit_guide_btn2">pour continuer</string>
+</resources>

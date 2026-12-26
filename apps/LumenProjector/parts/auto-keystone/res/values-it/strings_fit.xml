@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fit to the screen now: what it needs first, and the hint window on the way (ak.CurtainAlignView), whose last line is btn1, the OK key, btn2 -->
+<resources>
+    <string name="fit_needs_switch">Prima attiva «Adatta allo schermo»</string>
+    <string name="fit_guide_title">Allinea al telo</string>
+    <string name="fit_guide_desc">Sistema il proiettore in modo che l’immagine superi di poco ogni bordo del telo.</string>
+    <string name="fit_guide_btn1">Quando è pronto, premi</string>
+    <string name="fit_guide_btn2">per proseguire</string>
+</resources>

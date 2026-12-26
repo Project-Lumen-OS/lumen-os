@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fit to the screen now: what it needs first, and the hint window on the way (ak.CurtainAlignView), whose last line is btn1, the OK key, btn2 -->
+<resources>
+    <string name="fit_needs_switch">فعّل «ملاءمة الشاشة» أولاً</string>
+    <string name="fit_guide_title">المحاذاة مع الشاشة</string>
+    <string name="fit_guide_desc">ضع جهاز العرض بحيث تتجاوز الصورة كل حافة من حواف الشاشة قليلًا.</string>
+    <string name="fit_guide_btn1">عند الجاهزية اضغط</string>
+    <string name="fit_guide_btn2">للمتابعة</string>
+</resources>

@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fit to the screen now: what it needs first, and the hint window on the way (ak.CurtainAlignView), whose last line is btn1, the OK key, btn2 -->
+<resources>
+    <string name="fit_needs_switch">Спачатку ўключыце «Упісваць у экран»</string>
+    <string name="fit_guide_title">Выраўноўванне па палатне</string>
+    <string name="fit_guide_desc">Пастаўце праектар так, каб выява крыху заходзіла за кожны край палатна.</string>
+    <string name="fit_guide_btn1">Калі ўсё гатова, націсніце</string>
+    <string name="fit_guide_btn2">каб працягнуць</string>
+</resources>
