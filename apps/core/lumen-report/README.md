@@ -153,8 +153,7 @@ A report request also gets the kept files: hard links in `/data/misc/lumen_logs/
 listed in `persist.txt`; the app (`BootLogs`) picks the chunks per start, filters (`LogcatFilter`) and scrubs
 (`Scrubber`) every line again, and the helper waits up to 10 minutes for its ack. A report over 5 MB goes in parts
 (`ReportUploader.parts`, `PartUpload`, upload id = the start of the zip's sha256, so a try from the queue resumes it).
-Tests: `test/logkeep_test.sh` (host), `test/logkeep_rss_test.sh` (the writers' memory under one-true-awk 20231124
-built from source; `LUMEN_LOGKEEP_RSS_LINES=2000000` for the long run).
+Tests: `KeptLogTest`, and `AwkMemoryTest` for the writers' memory under one-true-awk 20231124, built from source.
 
 ## Where it goes
 
@@ -198,7 +197,7 @@ comes from the log helper (above), so no app ever shows Android's log access dia
 - `./gradlew :lumen-report:check`: redaction, the texts about HDMI, the settings and power, incidents, consent and limits, the
   queue, the addresses, the zip, the way in parts, the switch No contact in every request, the log helper's token, answer and
   file rules (RootLogs), the unexpected stop: a freeze against every normal way out over several simulated starts.
-- `./gradlew suite-lumen-report-report-helper`: the helper on a fake root (tokens, refusals, scrub, caps, modes, cleanup). What the module needs in the manifest of an app it brings itself (`manifest/lumen-report.xml`), and
+- `./gradlew :lumen-report-image:check`: the helper on a made-up projector (tokens, refusals, scrub, caps, modes, cleanup) and the log of the last starts. What the module needs in the manifest of an app it brings itself (`manifest/lumen-report.xml`), and
   `./gradlew :image-plan:appRules` asks whether the helper serves the app.
 
 ## Where the reports go

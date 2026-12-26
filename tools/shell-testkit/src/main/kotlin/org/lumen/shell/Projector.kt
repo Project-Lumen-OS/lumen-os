@@ -202,7 +202,7 @@ class Projector(shell: String = "sh") : AutoCloseable {
     /** A script that goes on. */
     inner class Running internal constructor(script: Path, args: List<String>, with: Map<String, String>) {
         private val out = Files.createTempFile(beside, "out", "")
-        internal val process: Process = ProcessBuilder(listOf(shell, "$script") + args).redirectErrorStream(true).redirectOutput(out.toFile()).redirectInput(java.io.File("/dev/null"))
+        internal val process: Process = ProcessBuilder(listOf("setsid", "${real(shell)}", "$script") + args).redirectErrorStream(true).redirectOutput(out.toFile()).redirectInput(java.io.File("/dev/null"))
             .apply { environment().run { clear(); put("PATH", "$programs:$HOST"); put("LANG", "C.UTF-8"); put("HOME", "$beside"); put("TMPDIR", "$beside"); putAll(with) } }.start()
         val pid: Long get() = process.pid()
         val goesOn: Boolean get() = process.isAlive
@@ -220,8 +220,9 @@ class Projector(shell: String = "sh") : AutoCloseable {
             return process.exitValue()
         }
 
+        /** With everything that it has started, also what goes on without it: they are one group. */
         internal fun kill() {
-            process.descendants().forEach { it.destroyForcibly() }
+            ProcessBuilder("kill", "-KILL", "--", "-$pid").redirectErrorStream(true).redirectOutput(ProcessBuilder.Redirect.DISCARD).start().waitFor()
             process.destroyForcibly().waitFor()
         }
     }
@@ -237,6 +238,12 @@ class Projector(shell: String = "sh") : AutoCloseable {
     companion object {
         /** A shell as on the projector, mksh, if this computer has one. Else [other]. */
         fun found(other: String): String = if (program("mksh") != null) "mksh" else other
+
+        /** A test that wants these programs of this computer does not run without them. Where every test has to run (-PsuitesComplete=true) that is an error. */
+        fun needs(vararg names: String) = names.filter { program(it) == null }.let { missing ->
+            check(missing.isEmpty() || !java.lang.Boolean.getBoolean("lumen.complete")) { "this computer has no $missing" }
+            org.junit.jupiter.api.Assumptions.assumeTrue(missing.isEmpty(), "this computer has no $missing")
+        }
 
         /** A program of this computer, whatever stands in for it. */
         fun real(name: String): Path = checkNotNull(program(name)) { "this computer has no $name" }

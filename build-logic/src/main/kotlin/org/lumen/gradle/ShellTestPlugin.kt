@@ -46,6 +46,7 @@ class ShellTestPlugin : Plugin<Project> {
             // the shell, awk, sed and the compiler of this computer have their part in the answer
             inputs.property("shell", Needs.program("mksh", System.getenv("PATH").orEmpty())?.path).optional(true)
             @Suppress("UNCHECKED_CAST") inputs.property("computer", p.rootProject.extensions.extraProperties["computer"] as Provider<String>).optional(true)
+            systemProperty("lumen.complete", p.providers.gradleProperty("suitesComplete").getOrElse("false"))
             environment("LANG", "C.UTF-8")
             usesService(room)
         }

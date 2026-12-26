@@ -29,15 +29,10 @@ devices-picture-state	test	-	vendors/xgimi/hal-tables/gmpf-hidl	tools/devices/te
 x50-blobs	simulation	-	release/ota,vendors/xgimi/platforms/mt9681/image	vendors/xgimi/lines/x50/test/x50_blobs_test.sh
 gmsprops	test	program:cc,program:python3	devices/_image/gmsprops	lineage/gmsprops/test/run.sh
 gmsprops-mutate	mutants	program:cc,program:python3	devices/_image/gmsprops	lineage/gmsprops/test/mutate.sh
-image-play6-gapps	test	-	devices/g0058/image,release/ota/test/stubs	vendors/xgimi/image/test/play6_gapps_test.sh
 kernel-lumen-port	test	program:cc	platform/kernel/lumen_port	vendors/xgimi/kernel/lumen_port/test/run.sh
 kernel-lumen-port-mutate	mutants	program:cc	platform/kernel/lumen_port	vendors/xgimi/kernel/lumen_port/test/mutate.sh
 live-installer	simulation	program:fsck.erofs	@models,apps/core/lumen-download/src,apps/core/lumen-icons/src,apps/core/lumen-privacy/src,apps/core/lumen-snapshot/src,apps/core/lumen-system/src,release/ota,tools/devices,tools/lumen/nogms_remove.txt,tools/sign/third_party,vendors/xgimi/modules/lumen-fwcopy/src	vendors/xgimi/apps/live-installer/test/readers.sh
 lumen-port-gate	test	kernel,file:vendors/xgimi/modules/lumen-hdr-mt9681/assets/lumen_kmod/lumen_hdr_k192.ko,tool:kt	tools/kt/kt,vendors	platform/kernel/lumen_port/test/gate.sh
-lumen-report-logkeep	test	program:gawk	-	apps/core/lumen-report/test/logkeep_test.sh
-lumen-report-logkeep-rss	test	program:bison,network,program:cc,program:curl	-	apps/core/lumen-report/test/logkeep_rss_test.sh
-lumen-report-report-helper	test	-	-	apps/core/lumen-report/test/report_helper_test.sh
-modules-lumen-hdr-mt9681-guard	test	-	-	vendors/xgimi/modules/lumen-hdr-mt9681/test/guard_test.sh
 modules-lumen-hdr-mt9681-kernel-client	test	program:cc,tool:kt	platform/kernel/lumen_port,tools/kt/kt	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_test.sh
 modules-lumen-hdr-mt9681-kernel-client-mutate	mutants	program:cc,tool:kt	platform/kernel/lumen_port,tools/kt/kt	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/client_mutate.sh
 modules-lumen-hdr-mt9681-kernel-frames	test	program:cc,env:LH_CLIP,env:LH_INI,env:LH_PY,tool:kt	tools/kt/kt	vendors/xgimi/modules/lumen-hdr-mt9681/kernel/test/run_host.sh

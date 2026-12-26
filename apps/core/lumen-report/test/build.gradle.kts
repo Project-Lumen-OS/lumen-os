@@ -4,7 +4,7 @@
 //           power), AutomaticReportsTest (incidents, consent, limits, the queue), AliveTest (the unexpected stop), UploadTest and
 //           PartUploadTest (the way to the server), NoContactNetTest (the switch No contact in every request), ReportFilesTest, ReportDraftTest,
 //           ReportViewTest
-// The scripts of the image have suites of their own (tools/suites.tsv): report_helper_test.sh, logkeep_test.sh, logkeep_rss_test.sh.
+// The script of the image has tests of its own, :lumen-report-image in image/test.
 plugins { id("lumen.host-test") }
 
 lumen.classes("main", listOf(lumen.moduleDir, lumen.core("lumen-privacy")).map { it.resolve("src") },

@@ -141,7 +141,7 @@ class CarryTest {
     @Test fun withoutTheProgramForTheSettingsTheDatabaseStillGoes() {
         // a folder with links to the programs that it needs, and `settings` is not among them
         val few = unit.beside.resolve("few").createDirectories()
-        for (name in listOf("sed", "awk", "head", "ls", "cp", "mv", "rm", "mkdir", "chmod", "cat", "tr", "sha256sum", "readlink", "grep")) few.resolve(name).createSymbolicLinkPointingTo(Projector.real(name))
+        for (name in listOf("sed", "awk", "head", "ls", "cp", "mv", "rm", "mkdir", "chmod", "cat", "tr", "sha256sum", "readlink", "grep", "printf")) few.resolve(name).createSymbolicLinkPointingTo(Projector.real(name))
         for (name in listOf("getprop", "sleep", "sync")) few.resolve(name).createSymbolicLinkPointingTo(unit.standIn(name))
         few.resolve("bash").createSymbolicLinkPointingTo(Projector.real("bash"))
         val said = unit.run(script, "save", with = mapOf("PATH" to "$few", "LC_DATA" to "$stock", "LC_METADATA" to "${unit.root}/metadata", "LC_PROC" to "${unit.root}/proc"))

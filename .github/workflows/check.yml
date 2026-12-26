@@ -30,9 +30,10 @@ jobs:
           # The tables of every model, the plan, the packers, and image.yml and release.yml themselves with neutral files. No base, no package and no image.
           - job: images
             tasks: :image-plan:ciFast
-          # The JUnit and Robolectric tests of the modules.
+          # The JUnit and Robolectric tests of the modules, and those of the scripts and C programs of a projector.
           - job: modules
-            tasks: --continue moduleTests
+            tasks: --continue -PsuitesComplete=true moduleTests
+            programs: tests
             reports: build/gradle/*/reports/tests
           # Whether these tests see broken code (PIT), each half of the modules on a machine of its own.
           - job: mutants-1
