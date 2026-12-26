@@ -792,7 +792,7 @@ static void lk_mmc_keep(struct device *dev)
 
 /* device_shutdown() of this kernel step by step (drivers/base/core.c of 4.19, kernel_110 c065c688), the devices on
  * the mmc bus excepted. Nothing printed: it runs after the point of no return and the console may go down on the way.
- * noinline: test/emu_walk7.py runs this very function under Unicorn next to the stock device_shutdown */
+ * noinline: so it can be run alone in an emulator, next to the device_shutdown of the stock */
 static noinline void lk_shutdown_keep_mmc(void)
 {
 	struct kset *kset = *ks.devices_kset;

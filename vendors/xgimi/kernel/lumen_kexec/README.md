@@ -8,7 +8,7 @@ brings it back). Use and parameters: the comment at the top of `lk_main.c`.
 | file | what |
 |---|---|
 | `lk_main.c` | the module: probe, load, the page list, prepare, the start, the RAM log, the watchdog and USB power handling of the jump |
-| `lk_ram.h` | the RAM log slots (shared with the host test of the log reader) |
+| `lk_ram.h` | the RAM log slots |
 | `lk_reloc.S` | the relocation code: `arch/arm/kernel/relocate_kernel.S` of Linux 4.19 with its parameter words kept inside the copy |
 | `lk_fdt*.c` | the kernel tree's libfdt (`scripts/dtc/libfdt`) built into the module: the stock kernel exports none of it |
 | `Kbuild` | the module's objects |

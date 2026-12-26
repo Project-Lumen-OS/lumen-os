@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: GPL-2.0 */
 /*
- * lk_ram.h: the RAM log of lumen_kexec v3. Shared, unchanged, by the module (lk_main.c, __KERNEL__) and the host test
- * (test/ram_test.c), so the format the device writes and reads is the one the test exercises.
+ * lk_ram.h: the RAM log of lumen_kexec: the format that the module (lk_main.c, __KERNEL__) writes and reads. It is
+ * plain C without __KERNEL__, for a program on a computer that reads such a log.
  *
  * Where: LK_RAM_PHYS = MI_TSP_SECT_BUF of the Play 6 MI memory map (MBOOT env MI_TSP_SECT_BUF_ADR=0x25310000 on MIU0,
  * LEN 0x400000; MIU0 starts at physical 0x20000000, as MI_PM51_MEM 0x24810000 = PM51_ADDR 0x44810000). It is DRAM
@@ -159,7 +159,7 @@ static inline void lk_canary_check(const uint32_t *w, uint32_t n, uint32_t *bad,
 		}
 }
 
-/* the report line of one slot (the module's ramread and the host test print the same) */
+/* the report line of one slot (the module's ramread prints it) */
 static inline int lk_hdr_line(char *out, size_t cap, uint32_t s, const struct lk_ram_hdr *h, int hdr_ok, int crc_ok)
 {
 	if (!hdr_ok)
