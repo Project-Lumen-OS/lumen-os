@@ -185,7 +185,4 @@ Gradle. Every file is checked against `gradle/verification-metadata.xml`, and th
 
 ## On GitHub
 
-[check.yml](../.github/workflows/check.yml) asks every pull request and every commit of `main` for the guards of the tree, the
-checks of image-plan that need no input, `moduleTests`, `mutants` and `apps`, on runners of GitHub. A pull request runs only what its change touches
-([CI.md](CI.md#what-a-pull-request-runs)).
-There a test that lacks a program of the computer is an error (`-PtestsComplete=true`). The reports of the tests are attached to the run.
+[CI.md](CI.md#what-a-pull-request-runs) says what a pull request and `main` are asked. There a test that lacks a program of the computer is an error (`-PtestsComplete=true`). The reports of the tests are attached to the run.
