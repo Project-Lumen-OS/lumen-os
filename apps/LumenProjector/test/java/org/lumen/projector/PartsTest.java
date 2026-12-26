@@ -49,6 +49,16 @@ public final class PartsTest {
         return of;
     }
 
+    /** A part that one model alone has: the shared one of the core has the same name, LensMemoryPart that of lens-memory, and lies beside the class Parts. */
+    private static Map<String, String> alone(Path recipe) throws IOException {
+        Map<String, String> of = new HashMap<>();
+        try (Stream<Path> files = Files.walk(recipe.resolveSibling("parts/src"))) {
+            files.map(f -> f.getFileName().toString()).filter(f -> f.endsWith("Part.java")).map(f -> f.replace(".java", ""))
+                    .forEach(name -> of.put(name.replaceAll("Part$", "").replaceAll("(?<=[a-z])(?=[A-Z])", "-").toLowerCase(java.util.Locale.ROOT), name));
+        }
+        return of;
+    }
+
     @Test
     void theClassOfAFamilyNamesThePartsOfItsRecipe() throws IOException {
         Map<String, Map<String, String>> parts = new HashMap<>();
@@ -65,7 +75,8 @@ public final class PartsTest {
             String own = Files.readString(recipe.resolveSibling("parts/src/org/lumen/projector/Parts.java"));
             List<String> of = ADAPTERS.keySet().stream().filter(a -> own.contains(" " + ADAPTERS.get(a) + "[] ALL")).collect(Collectors.toList());
             assertWithMessage("the class Parts beside " + recipe).that(of).hasSize(1);
-            Map<String, String> classes = parts.get(of.get(0));
+            Map<String, String> classes = new HashMap<>(parts.get(of.get(0)));
+            classes.putAll(alone(recipe));
             List<String> taken = Files.readAllLines(recipe).stream().filter(l -> l.startsWith("feature "))
                     .flatMap(l -> Arrays.stream(l.split("\\s+")).skip(1)).map(classes::get).filter(Objects::nonNull)      // a part of the core has no class here
                     .collect(Collectors.toList());

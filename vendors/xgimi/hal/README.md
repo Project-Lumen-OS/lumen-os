@@ -11,7 +11,8 @@
 | `mt9681-aidl` | every projector with the MT9681 chip: X50, TITAN, RS30, MIRA, AURA, Dangbei S9 ([README](mt9681-aidl/README.md)). It takes nothing of gmpf |
 
 What only some models of `gmpf` have, such as the rotation of the picture, is a feature of `gmpf.features` and a `GmpfPart`. The model or its family takes it in `app/LumenProjector.parts` and names it in the class
-`Parts` beside that file; the shared code asks `Parts.ALL`. A menu with the row and an app without the part, or the other way round, is refused.
+`Parts` beside that file; the shared code asks `Parts.ALL`. A menu with the row and an app without the part, or the other way round, is refused. If one model alone has a part, its adapter lies beside
+that class: the stored lens positions of the T10 in `devices/g0070/app/parts`.
 
 ## A new call to the vendor
 

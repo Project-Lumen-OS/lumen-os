@@ -27,6 +27,7 @@
 //                    LentLightTest: the light that Lumen lowers for a screensaver and before the end of the sleep timer, and gives back
 //                    HidlEyeTest (gmpf/test/robolectric EyeEvenings): somebody in front of the lens, with both kinds of detectors
 //                    HidlAnglesTest: the level angles and the keystone that waits for them, the fans for thin air
+//                    HidlLensMemoryTest: the stored positions of the lens of the T10, and what waits while it goes to one
 //                    HidlSensorsTest: the sensors; HidlCornersTest, HidlZoomTest, HidlRotationTest: the calls of the four corners, the zoom and the rotation
 plugins {
     id("lumen.host-test")
@@ -35,6 +36,9 @@ plugins {
 }
 
 lumen.app("LumenProjector", "g0082")
+// the part that the T10 alone has, beside those of the Z9X
+lumen.with("apps/LumenProjector/parts/lens-memory")
+lumen.file(*listOf("LensMemoryPart", "T10LensMemory").map { "devices/g0070/app/parts/src/org/lumen/projector/panel/$it.java" }.toTypedArray())
 
 sourceSets["test"].java.srcDir(lumen.moduleDir.resolveSibling("gmpf/test/java"))
 
