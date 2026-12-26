@@ -5,7 +5,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.regex.PatternSyntaxException
 import kotlin.text.RegexOption.IGNORE_CASE
 import org.lumen.imageplan.digest
-import org.lumen.models.ReleaseVersion
+import org.lumen.imageplan.systemlayer.LayerWords
 import org.lumen.models.VersionCode
 
 /** A table of the policy that nobody can read, or that says something without a meaning. */
@@ -282,9 +282,8 @@ internal class ImagePolicy private constructor(private val rules: List<Rule>, pr
             val text = templates.replace(form) { hit ->
                 when (hit.groupValues[1]) {
                     "version" -> version
-                    "code" -> ReleaseVersion.read(version)?.let(VersionCode.ORDERED::inside)
-                    // The mark does not count, and a local image can have any word there.
-                    else -> ReleaseVersion.read(version.substringBefore('-'))?.let(VersionCode.UNMARKED::inside)
+                    "code" -> VersionCode.ORDERED.inside(version)
+                    else -> VersionCode.UNMARKED.inside(LayerWords.unmarked(version))
                 }?.toString().also { if (it == null) known = false }.orEmpty()
             }
             return text.takeIf { known }

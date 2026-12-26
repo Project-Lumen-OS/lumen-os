@@ -45,7 +45,7 @@ internal class PackSources(private val module: Path, val order: PackOrder, priva
     val planner get() = registry.planner
     val layout: AppLayout = AppLayout.resolve(planner, id)
     private val profile = layout.profile
-    /** What the version of a release is asked more, null for a checking build. */
+    /** What the version of a release or of a trial is asked more, null for a checking build. */
     val release: PackRelease? = PackRelease.of(order, profile)
     private val model: LayerModel = shared.model(profile.id)
     val tables: LayerTables get() = shared.tables

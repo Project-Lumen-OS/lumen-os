@@ -206,7 +206,7 @@ internal class StageAnswer(image: LocalImage, nodes: Int, sha256: String, staged
         // An unsigned image says what it lacks, and a signed one which order was answered, by whose keys and in which files.
         check((answer.one(Row.SIGNED) != null) == image.signed && answer.all(Row.SIGNED_BY).isNotEmpty() == image.signed && answer.all(Row.SIGNED_FILE).isNotEmpty() == image.signed && (!image.signed || answer.all(Row.UNSIGNED).isEmpty())) {
             "BLOCKED: stage.tsv is about ${if (image.signed) "an unsigned delivery, and the image was ordered with signed files" else "signed files, and the image was ordered without any"}" }
-        check(image.signed || Row.localVersion(image.version)) { "BLOCKED: an image with the version ${image.version} is only finished with its signed files, -PsignedFiles=<directory>" }
+        check(image.signed || Row.checkingVersion(image.version)) { "BLOCKED: an image with the version ${image.version} is only finished with its signed files, -PsignedFiles=<directory>" }
         head = listOf(Row.IMAGE_SUMMARY.row(1), Row.NOTE.row(imageNote(image.signed)), Row.MODEL.row(image.model), Row.BASE.row(image.base), Row.BASE_FILE.row(image.baseFile), Row.STAGE.row(staged), Row.ORIGIN.row(origin.single(), list.single())) +
             answer.of(listOf(Row.COMMIT, Row.REVIEW, Row.PACKAGE))
         tail = answer.of(listOf(Row.UNSIGNED)) + answer.of(listOf(Row.SIGNED, Row.SIGNED_BY, Row.SIGNED_FILE)) + listOf(Row.BUILD.row(image.identity.buildId)) + answer.of(listOf(Row.RELEASE_CANDIDATE)) + listOf(Row.AUTHORIZATION.row(Row.NOT_GRANTED))

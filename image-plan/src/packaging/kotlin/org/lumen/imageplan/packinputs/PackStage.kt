@@ -196,7 +196,7 @@ internal object PackStage {
         val rows = listOf(Row.PACK_STAGE.row(1), Row.MODEL.row(input.subject.model), Row.IMAGE.row(input.subject.imageSha256),
             Row.SOURCE.row(input.subject.sourceId), Row.SOURCES.row(input.revisionId), Row.ORIGIN.row(input.origin.name), Row.COMMIT.row(sources.order.commit ?: Row.NONE),
             Row.REVIEW.row(if (difference.same) Row.SAME else if (difference.review == null) Row.NONE else Row.OTHER, difference.paths.size, difference.columns.joinToString(",").ifEmpty { Row.NONE }, difference.review?.state ?: Row.NONE),
-            Row.AUTHORIZATION.row(Row.NOT_GRANTED)) + listOfNotNull(sources.release?.let { Row.RELEASE_CANDIDATE.row(it.decision) }) + listOf(
+            Row.AUTHORIZATION.row(Row.NOT_GRANTED)) + listOfNotNull(sources.release?.decision?.let { Row.RELEASE_CANDIDATE.row(it) }) + listOf(
             Row.NODES.row(inputs.final.size), Row.APPS.row(inputs.apps.size), Row.DIRECTORIES.row(inputs.directories.size),
             Row.BUILD_LIST.row(covered.sha256), Row.LISTED_FILES.row(covered.files), Row.LISTED_LINKS.row(covered.links),
             Row.FILES_WITH_OWN_EVIDENCE.row(covered.named), Row.AS_RECORDED.row(RECORDED), Row.RULES_LIKE_ALL_BESIDE.row(ground.same),

@@ -1,6 +1,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The version code of a release, by example: x.y.z[-betaN|-rcN] is x*1000000 + y*10000 + z*100 + n, n is N of a beta, 50 + N of a
-# candidate and 99 of the release itself. "-" is a version that has no code. Every program that makes or compares a code is held to
+# candidate and 99 of the release itself. A trial, a build for our own projectors, has the code below that of the version that it tries, so
+# that this version is newer (docs/RELEASE.md). "-" is a version that has no code. Every program that makes or compares a code is held to
 # this table by its own test: VersionCode of tools/models (what an image has inside, and every step of a release),
 # VersionScheme of lumen-updater (what a projector offers) and Ping of lumen-stats.
 # version	code
@@ -25,3 +26,13 @@
 2.11.3-rc1	2110351
 2.13.4	2130499
 12.99.99-rc48	12999998
+1.0.10-beta5-trial1	1001004
+1.0.10-beta5-trial12	1001004
+1.0.10-beta1-trial1	1001000
+1.0.10-rc1-trial1	1001050
+1.0.10-trial3	1001098
+1.0.10-beta50-trial1	-
+1.0.10-beta5-trial0	-
+1.0.10-beta5-trial100	-
+1.0.10-beta5-trial	-
+1.0.10-trial1-beta5	-
