@@ -4,6 +4,7 @@
 //   ./gradlew :kt:guardNetEndpoints        every network address of Lumen code is a row of docs/privacy/endpoints.tsv
 //   ./gradlew :kt:guardSensorPermissions   no Lumen app asks for a camera or a microphone without a reviewed row
 //   ./gradlew :kt:guardVideoPlane          no window of Lumen takes a video off its hardware plane
+//   ./gradlew :kt:guardScripts             no Python, and shell only where it is at home
 //   ./gradlew :kt:guardTexts               every text that people read is there in every language, once, and written like the others
 // The guards are part of ./gradlew guards.
 import org.lumen.gradle.TreeArg
@@ -41,6 +42,7 @@ guard("guardNetEndpoints", "Every network address of Lumen code is a row of docs
 guard("guardSensorPermissions", "No Lumen app asks for a camera or a microphone without its row in tools/privacy/sensor_permissions.tsv.",
     "sensor-perms", "check")
 guard("guardVideoPlane", "No window of Lumen takes a video off its hardware plane.", "video-plane", "check")
+guard("guardScripts", "No Python, and shell only on the projector, before Gradle and around make and clang.", "scripts", "check")
 guard("guardTexts", "Every text that people read is there in every language, once, and written like the others.", "texts", "check")
 
 // KmodTest reads the files of the kernel hub and its first client, and checks the gates on a copy of them.

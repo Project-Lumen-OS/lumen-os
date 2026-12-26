@@ -5,7 +5,6 @@ import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.BasePlugin
-import org.gradle.api.tasks.TaskProvider
 
 /**
  * `lumen.pipeline`: the tasks of the root build. `./gradlew tasks --group lumen` shows the few commands that a developer needs.
@@ -18,14 +17,10 @@ class PipelinePlugin : Plugin<Project> {
         val out = p.outputs()
 
         // the tree guards: every check that reads the tree, not classes, and runs without private inputs
-        val guards = mutableListOf<TaskProvider<LumenTask>>()
-        // no script deletes below a temporary folder that it never checked
-        guard(p, guards, "guardTmpGlobs", "tools/gradle/tmp_glob_check.py")
         val allGuards = p.tasks.register("guards") {
             group = "verification"
-            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the notes of the next releases, the table of the suites, " +
+            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the notes of the next releases, the table of the suites, the places of the scripts, " +
                 "network addresses, camera and microphone permissions, windows over a video. Part of check."
-            guards.forEach { dependsOn(it) }
             // A copy of a part of the tree for the test of one module has none of these projects.
             if (p.findProject(":generate") != null) dependsOn(
                 // no committed file that a program makes of a table is behind its table
@@ -42,6 +37,8 @@ class PipelinePlugin : Plugin<Project> {
                 ":kt:guardSensorPermissions",
                 // no window of Lumen may pull a video off its own plane (kt video-plane check)
                 ":kt:guardVideoPlane",
+                // no Python, and shell only where it is at home (kt scripts check)
+                ":kt:guardScripts",
                 // every text that people read is there in every language, once, and written like the others, and every file that a document or a program names is there (kt texts check)
                 ":kt:guardTexts")
             if (p.findProject(":image-plan") != null) dependsOn(
@@ -89,20 +86,5 @@ class PipelinePlugin : Plugin<Project> {
 
     companion object {
         const val GROUP = "lumen"
-
-
-        fun task(p: Project, name: String, what: String, cmd: List<String>): TaskProvider<LumenTask> =
-            p.tasks.register(name, LumenTask::class.java) {
-                description = what
-                root.set(p.rootDir)
-                command.set(cmd)
-            }
-
-        private fun guard(p: Project, guards: MutableList<TaskProvider<LumenTask>>, name: String, script: String, vararg args: String) {
-            val cmd = (if (script.endsWith(".sh")) listOf("bash", script) else listOf("python3", "-B", script)) + args
-            val t = task(p, name, "guard: " + (listOf(script) + args).joinToString(" "), cmd)
-            t.configure { group = "verification" }
-            guards += t
-        }
     }
 }

@@ -11,6 +11,7 @@ import org.lumen.kt.kmod.Kmod
 import org.lumen.kt.netapi.NetApiClient
 import org.lumen.kt.privacy.NetEndpoints
 import org.lumen.kt.privacy.SensorPermissions
+import org.lumen.kt.scripts.Scripts
 import org.lumen.kt.stock.HalCodes
 import org.lumen.kt.stock.KeyLayouts
 import org.lumen.kt.stock.LineageOverlay
@@ -28,6 +29,7 @@ import org.lumen.kt.video.VideoPlane
  *                                                   row of tools/privacy/sensor_permissions.tsv names it
  *   kt video-plane [--root DIR] check   no window of Lumen takes a video off its hardware plane
  *   kt texts [--root DIR] (check | list)   every text that people read is there in every language, once, and written like the others
+ *   kt scripts [--root DIR] check   no Python, and shell only where it is at home
  *   kt kmod (accept | record | record-client | symvers | gate) ...   Lumen kernel modules against every stock kernel
  *                                                   that they load into (platform/kernel/lumen_port/README.md)
  *   kt hal-codes (hidl | aidl) ...   the number of every call of a vendor HAL out of the files of a stock firmware
@@ -58,7 +60,7 @@ class UsageError(val usage: String, message: String) : Exception(message)
 class ToolError(message: String) : Exception(message)
 
 object Kt {
-    const val USAGE = "usage: kt (netapi | net-endpoints | sensor-perms | video-plane | texts | kmod | hal-codes | key-layouts | stub-ids | lineage-overlay | lumen-hdr) [ARGS]"
+    const val USAGE = "usage: kt (netapi | net-endpoints | sensor-perms | video-plane | texts | scripts | kmod | hal-codes | key-layouts | stub-ids | lineage-overlay | lumen-hdr) [ARGS]"
 
     /** The tree a command works on when no --root is given. */
     fun defaultRoot(): File = File(System.getProperty("lumen.root") ?: ".")
@@ -75,6 +77,7 @@ object Kt {
             "sensor-perms" -> SensorPermissions.main(args.drop(1), io)
             "video-plane" -> VideoPlane.main(args.drop(1), io)
             "texts" -> AppTexts.main(args.drop(1), io)
+            "scripts" -> Scripts.main(args.drop(1), io)
             "net-endpoints" -> NetEndpoints.main(args.drop(1), io)
             else -> throw UsageError(USAGE, "unknown command ${args.firstOrNull() ?: "(none)"}")
         }

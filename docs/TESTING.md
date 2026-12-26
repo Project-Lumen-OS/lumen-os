@@ -151,6 +151,11 @@ A test script that nothing starts is refused by `./gradlew guards`. It needs its
 
 A new test for plain Java or Kotlin is a JUnit test of a module.
 
+## Scripts
+
+Lumen OS is built, checked and released with Gradle and Kotlin. A script is only where nothing else can be: what runs on the projector (the folders `image`), what runs before Gradle does (`image-plan/ci`, `tools/container`), and what calls
+make, clang or the build of Android. `./gradlew :kt:guardScripts`, a part of `guards`, refuses any other one and names its places. A tool for a developer is a command of [tools/kt](../tools/kt/kt), a step of the build is a task.
+
 ## Files that a program makes
 
 The theme, the tables of the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings are made by programs and committed. `./gradlew guardGenerated`, a part of

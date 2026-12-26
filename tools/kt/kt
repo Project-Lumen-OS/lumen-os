@@ -3,6 +3,7 @@
 # kt COMMAND [ARGS]: the Kotlin command line of the repository's own tools (tools/kt).
 #   kt netapi ...        a client of the network control API of a projector
 #   kt net-endpoints ... every network address of Lumen code is a row of docs/privacy/endpoints.tsv
+#   kt scripts ...       no Python, and shell only where it is at home
 #   kt sensor-perms ...  no Lumen app asks for a camera or a microphone without its reviewed row
 #   kt kmod ...          Lumen kernel modules against the stock kernels that they load into
 #   kt hal-codes ...     the number of every call of a vendor HAL out of a stock firmware
@@ -11,8 +12,8 @@
 #   kt lineage-overlay ... the texts of LineageOS with our name, out of a new Android base
 #   kt lumen-hdr ...     the build and the checks of the Lumen HDR kernel module
 # The program is built by ./gradlew :kt:installDist when one of its sources (or the build files it depends on) is
-# newer than the last build (one build at a time, Gradle's output on stderr); it then runs on the JDK that
-# tools/gradle/env.sh finds (JAVA_HOME; else java on PATH). With TMPDIR set, every JVM keeps its temp files there.
+# newer than the last build (one build at a time, Gradle's output on stderr); it then runs on the JDK 21 of
+# JAVA_HOME, that of a runner of GitHub, that of a Mac, or else java on PATH. LUMEN_OFFLINE=1 forbids the network. With TMPDIR set, every JVM keeps its temp files there.
 set -eu
 if [ -n "${LUMEN_KT_LIB:-}" ] && [ -d "$LUMEN_KT_LIB" ]; then   # a suite that Gradle started: the program is built already
   exec "$JAVA_HOME/bin/java" "-Djava.io.tmpdir=${TMPDIR:-/tmp}" -Dlumen.root="$(cd "$(dirname "$0")/../.." && pwd)" -cp "$LUMEN_KT_LIB/*" org.lumen.kt.MainKt "$@"
@@ -21,8 +22,11 @@ H=$(cd "$(dirname "$0")" && pwd)
 G=$(cd "$H/../.." && pwd)
 D=$G/build/gradle/kt
 STAMP=$D/kt.stamp
-. "$G/tools/gradle/env.sh"
-J=${JAVA_HOME:-}
+J=${JAVA_HOME:-${JAVA_HOME_21_X64:-}}
+[ -n "$J" ] || [ ! -x /usr/libexec/java_home ] || J=$(/usr/libexec/java_home -v 21)
+[ -z "$J" ] || export JAVA_HOME="$J"
+OFF=
+[ "${LUMEN_OFFLINE:-}" != 1 ] || OFF=--offline
 stale() {
   [ ! -f "$STAMP" ] || [ ! -d "$D/install/kt/lib" ] || [ -n "$(find "$H/src" "$H/build.gradle.kts" "$G/build-logic/src" \
     "$G/build-logic/build.gradle.kts" "$G/settings.gradle.kts" "$G/gradle/libs.versions.toml" -newer "$STAMP" -print \
