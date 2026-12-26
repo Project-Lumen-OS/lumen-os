@@ -7,10 +7,11 @@ import java.util.Map;
 import java.util.Set;
 
 /**
- * What the network API may ask of the projector: the engines the remote and the menu already use (the menu's own
- * reads and writes, its actions and screens, the remote's keys and volume, Turn off screen, the Source key, Lumen
- * Home's Sleep and Autofocus requests). The API names no vendor, model or HAL; the projector app gives the one
- * implementation (lumen-menu MenuRemote). Every call may block up to a few seconds and never runs on the main thread.
+ * The projector for a caller without its remote, Lumen Core and through it the network API and the modules of the Store: the engines
+ * the remote and the menu already use (the menu's own reads and writes, its actions and screens, the remote's keys and
+ * volume, Turn off screen, the Source key, Lumen Home's Sleep and Autofocus requests). It names no vendor, model or HAL; the
+ * projector app gives the one implementation (lumen-menu MenuRemote). Every call may block up to a few seconds and never runs on
+ * the main thread.
  */
 public interface Projector {
 
@@ -50,6 +51,9 @@ public interface Projector {
         public boolean settable() {
             return TOGGLE.equals(kind) || CHOICE.equals(kind) || SLIDER.equals(kind);
         }
+
+        /** It has a value: what can be set, and what is only shown. */
+        public boolean readable() { return settable() || INFO.equals(kind); }
     }
 
     String TOGGLE = "toggle", CHOICE = "choice", SLIDER = "slider", ACTION = "action", SCREEN = "screen", INFO = "info";
@@ -58,23 +62,30 @@ public interface Projector {
     final class Outcome {
         public enum Kind { DONE, REFUSED, FAILED, NOT_READY, TIMEOUT }
 
+        /** DONE: the projector took the command. That it has the value now is known from {@link #now} alone. */
         public final Kind kind;
         /** REFUSED: why, as the menu names it (a string resource name or a short token); else null. */
         public final String reason;
+        /** DONE of a write: the value that the projector reads after it; null when it was not read, or for no write. */
+        public final String now;
 
-        private Outcome(Kind kind, String reason) {
+        private Outcome(Kind kind, String reason, String now) {
             this.kind = kind;
             this.reason = reason;
+            this.now = now;
         }
 
-        public static final Outcome DONE = new Outcome(Kind.DONE, null);
-        public static final Outcome FAILED = new Outcome(Kind.FAILED, null);
-        public static final Outcome NOT_READY = new Outcome(Kind.NOT_READY, null);
-        public static final Outcome TIMEOUT = new Outcome(Kind.TIMEOUT, null);
+        public static final Outcome DONE = new Outcome(Kind.DONE, null, null);
+        public static final Outcome FAILED = new Outcome(Kind.FAILED, null, null);
+        public static final Outcome NOT_READY = new Outcome(Kind.NOT_READY, null, null);
+        public static final Outcome TIMEOUT = new Outcome(Kind.TIMEOUT, null, null);
 
-        public static Outcome refused(String reason) { return new Outcome(Kind.REFUSED, reason); }
+        /** {@link #DONE}, and the projector reads {@code now} then (null: it was not read). */
+        public static Outcome done(String now) { return now == null ? DONE : new Outcome(Kind.DONE, null, now); }
 
-        @Override public String toString() { return reason == null ? kind.name() : kind + " " + reason; }
+        public static Outcome refused(String reason) { return new Outcome(Kind.REFUSED, reason, null); }
+
+        @Override public String toString() { return kind + (reason == null ? "" : " " + reason) + (now == null ? "" : ", reads " + now); }
     }
 
     /** Model code, marketing name, device name and Lumen build of this unit. */
@@ -85,6 +96,21 @@ public interface Projector {
 
     /** The current value of every readable feature (id to value); a value the device did not answer is left out. */
     Map<String, String> read();
+
+    /** One answer to the question for every value: what the projector said, and what it has and did not say. */
+    final class Reading {
+        public final Map<String, String> values;
+        /** The readable features whose value is not known now. They are there: no value may stand in for theirs. */
+        public final Set<String> unread;
+
+        public Reading(Map<String, String> values, Set<String> unread) {
+            this.values = values;
+            this.unread = unread;
+        }
+    }
+
+    /** {@link #read}, and the features whose value was asked for and not said. */
+    default Reading reading() { return new Reading(read(), Collections.emptySet()); }
 
     /** Writes a toggle ("on" / "off"), choice (an option token) or slider (a number), after the stock refusals. */
     Outcome set(String id, String value);

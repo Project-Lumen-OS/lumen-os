@@ -169,6 +169,37 @@ public final class MenuRemoteTest {
         assertThat(now).doesNotContainKey("dev.network_adb");
     }
 
+    /** What the projector has and does not say is named, and what it does not have with this picture is not. */
+    @Test
+    public void whatWasNotSaidIsNotLeftOutWithoutAWord() throws Exception {
+        device.holds.remove(FeatureId.PQ_CONTRAST);
+        Projector.Reading now = call(remote::reading);
+        assertThat(now.values).containsEntry("picture.mode", "standard");
+        assertThat(now.unread).contains("picture.pq.contrast");
+        assertThat(now.unread).containsNoneOf("picture.mode", "picture.reset", "keystone.manual", "eye");
+        TestProjector silent = new TestProjector(FeatureId.PICTURE_MODE) {
+            @Override public void read(java.util.function.Consumer<org.lumen.menu.MenuState> cb) { cb.accept(null); }
+        };
+        now = call(new MenuRemote(app, AppStore.of(app, silent, new OneThread()), pages::add)::reading);
+        assertThat(now.values).isEmpty();
+        assertThat(now.unread).contains("picture.mode");
+    }
+
+    /** The projector takes the command and keeps another value: the caller hears of the one that it has. */
+    @Test
+    public void aWriteAnswersWithTheValueThatIsThere() throws Exception {
+        assertThat(call(() -> remote.set("picture.pq.contrast", "30")).now).isEqualTo("30");
+        TestProjector stubborn = new TestProjector(FeatureId.PICTURE_MODE) {
+            @Override public void set(FeatureId f, String value, java.util.function.Consumer<ProjectorFeatures.Result> cb) {
+                cb.accept(ProjectorFeatures.Result.done(org.lumen.menu.MenuState.builder().put(FeatureId.PICTURE_MODE, "standard").build()));
+            }
+        };
+        MenuRemote r = new MenuRemote(app, AppStore.of(app, stubborn, new OneThread()), pages::add);
+        Outcome o = call(() -> r.set("picture.mode", "movie"));
+        assertThat(o.kind).isEqualTo(Outcome.Kind.DONE);
+        assertThat(o.now).isEqualTo("standard");
+    }
+
     /** The projector is busy and answers late, or not at all: the client gets the value of now or none, never one of some time ago. */
     @Test
     public void aValueIsNotOlderThanTheQuestion() throws Exception {
