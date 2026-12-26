@@ -10,7 +10,7 @@ Which file an image has, with which owner, mode and label, is no question of the
 | `rules.tsv` | `rule kind subject want write why`, see below |
 | `exceptions.tsv` | `rule scope path match want reason`: what is right for some images all the same. The scope is `*`, `recipe:<name>` or `flag:<name>`, never a model. A row that no image needs is refused, so the table only shrinks |
 | `packages.tsv` | `kind package why`: packages of Google and those that Lumen OS has given up. `*` stands for any part of a name |
-| `device_files.tsv` | `kind what why`: the files of the manufacturers. `list` is a table of the checkout whose digests count, `sha256` one digest, `path` a place that no image has, `empty` a place that has to be empty. A new model with a list of its own needs a row here |
+| `device_files.tsv` | `kind what why`: the files of the manufacturers. `list` is a table of the checkout whose digests count, `sha256` one digest, `path` a place that no image has, `empty` a place that has to be empty. `modelTables` writes the rows of the lists that a model or its family names in `word.ALLOWF`. The others are written by hand |
 | `cases.tsv` | `case scope do path text want says`: trees with one fault and the rule that has to refuse it. `imagePolicyTest` asks them of every kind of image |
 | `services.tsv` | `kind name place why`: what happens to every service of our init files, and to every command that init runs by itself, when the memory gets short. No part of the policy: `modelRules` asks it of the plans, see `ServiceRules.kt` |
 

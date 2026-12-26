@@ -11,7 +11,9 @@ apps and on the server is made of it. [docs/ADD_A_MODEL.md](../docs/ADD_A_MODEL.
 | `certs/` | the public certificates of its keys: `platform`, `ota`, and `apex/` if its modules have keys of their own. There is no private key in this repository |
 | `hal/` `signal.tsv` `source.tsv` `sensors.tsv` | tables of its app: picture modes, rows of the original menu, the signal panel, the inputs, the sensors. Most models take those of their family |
 | `app/` | a recipe or an optional part of an app that only this model has |
-| `stock.tsv` `research/` | the evidence: facts of the original firmware, each with the file that it was read from. Never a file of the firmware itself |
+| `stock.tsv` `research/` | the evidence: facts of the original firmware, each with the file that it was read from. A fact with the name of a word about the hardware, such as `platform`, is held against that word. Never a file of the firmware itself |
+
+A model with `image = 'none'` in `[device]` is in preparation: it is described, has no table `[release]` and gets no image, no start and no release. `./gradlew :image-plan:modelGaps` says what it still lacks.
 
 A code that is sold with the image of another one has no folder: `models` of that model names it, as `g0130` does with G0148 and G0118. `_menu` and `_image` have what is the same for all, and `ALIASES.tsv` the names that folders had before.
 
@@ -119,6 +121,7 @@ out of the files above.
 | `GmpfModels.java` | the apps for the stable AIDL interface of XGIMI: which hashes a firmware may answer with |
 | `Models.java` `VcontrolModels.java` `cast/models.tsv` `dlp_parts.tsv` | statistics, the phone remote, screen mirroring, the page About |
 | `lumen_model_props.rc` beside `lumen_model_props.tsv` | an image that serves several codes or stock versions: the properties that the stock sets for each |
+| the rows `family` of `apps/store/core_permissions.tsv` and the lists of the models in `image-plan/policy/device_files.tsv` | the Store, which asks what the Core of an image may do, and the policy of the images. The other rows of both are written by hand |
 | `models.tsv` in this folder | whoever meets a projector from outside of this repository: each model code with its name for users, its name in the statistics and the tags of its releases. The server of the statistics has a copy |
 
 They are committed, so a change of a family is read there model by model. Nobody edits them, and `guards` refuses one that says something else. Two files are only made for an image, by `modelFiles`:

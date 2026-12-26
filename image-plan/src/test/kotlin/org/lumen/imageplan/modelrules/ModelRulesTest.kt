@@ -93,6 +93,7 @@ private val sound: Map<String, String> = mapOf(
     second(),
     "devices/_menu/stock_anti_rbe.tsv" to "# model code tree node key state evidence modes\no0001\tO0001\ta\tyes\ttrue\topen\tx\tno\nt0002\tT0002\tb\tyes\t-\topen\tx\tno\n",
     "devices/_menu/stock_pq_hold.tsv" to "O0001\tv1.0.1\tyes\tno\tno\tx\n", "devices/_menu/stock_nodes.tsv" to "picture.mode:ai\timage_ai\tx\nzoom\tzoom_and_move zoom_and_shift\tx\n",
+    "vendors/v/vendor.conf" to "name=V\nstock_tables=devices/_menu\n",
     "vendors/v/remotes/remotes.tsv" to "id\tkind\tvid_pid\tstock\tlumen_kl\nrc\tble_remote\t000d:3841\tO0001,T0002\t1\nir\tir\t3697:0001\tO0001\t1\nold\tble_remote\t-\tO0001\t0\n",
     "$KEYS/Vendor_000d_Product_3841.kl" to "# notes\nkey 113\tSTB_POWER WAKE  # XGIMI: KPPOWER (BT)\nkey 127 TV_MEDIA_CONTEXT_MENU  # XGIMI: MENU = the gear held\nkey 66 SETTINGS  # XGIMI: MOVE_HOME; the gear\nkey 103 DPAD_UP\n",
     "$KEYS/Vendor_3697_Product_0001.kl" to "key 116\tWAKEUP  # XGIMI: POWER, sent by the vendor\nkey 75 STB_POWER WAKE  # XGIMI: DORMANCY\n",
@@ -215,6 +216,8 @@ private val cases = linkedMapOf<String, () -> Unit>(
         named("GmpfFirmware does not offer picture.anti_rbe on O0001 v1.0.1", "GmpfFirmware does not offer picture.anti_rbe on O0001 v1.0.2", firmware = Fake(rainbow = false))
         named("o0001: the row picture.anti_rbe_mode is missing, and its stock has it", change = with(table, "x\tno", "x\tyes"))
         named("o0001: $table has no row for O0001", change = with(table, "O0001", "O0009"))
+        // The tables are about the settings app of one maker. The menu alone answers for the models of another one.
+        named(change = with(table, "O0001", "O0009") + ("vendors/v/vendor.conf" to "name=V\n"))
         named("hal/model_features.tsv hides ANTI_RBE on O0001", change = mapOf("$ONE/hal/model_features.tsv" to "# code\toff\nO0001\tBOOST ANTI_RBE\n"))
         named("$table: there is no model gone", change = with(table, "t0002\t", "gone\tGONE\ta\tno\t-\topen\tx\tno\nt0002\t"))
         val hold = "devices/_menu/stock_pq_hold.tsv"

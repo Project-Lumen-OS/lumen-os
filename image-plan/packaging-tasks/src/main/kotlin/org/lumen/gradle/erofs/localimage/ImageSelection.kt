@@ -16,10 +16,13 @@ class ImageSelection(registry: String) {
     }
 
     private val models: Map<String, Model>
+    /** Models that are described and have no image yet. */
+    private val prepared: Set<String>
 
     init {
-        val tables = Toml.parse(registry, "registry.toml").tables.filterKeys { it.startsWith(MODEL) }
-        models = tables.map { (name, own) -> Model(name.removePrefix(MODEL), own.mapNotNull { (key, value) -> (value as? TomlValue.Str)?.let { key to it.value } }.toMap()) }.associateBy { it.id }
+        val all = Toml.parse(registry, "registry.toml").tables
+        prepared = (all[EXCLUDED]?.get("members") as? TomlValue.Str)?.value.orEmpty().split(' ').filter { it.isNotEmpty() }.toSet()
+        models = all.filterKeys { it.startsWith(MODEL) }.map { (name, own) -> Model(name.removePrefix(MODEL), own.mapNotNull { (key, value) -> (value as? TomlValue.Str)?.let { key to it.value } }.toMap()) }.associateBy { it.id }
     }
 
     /** The one image of [model]. */
@@ -46,10 +49,14 @@ class ImageSelection(registry: String) {
     /** Every image that can be made: each model that is not on hold. */
     fun every(): List<String> = models.values.filterNot { it.held }.map { it.id }
 
-    private fun model(id: String) = requireNotNull(models[id.lowercase()]) { "BLOCKED: the registry has no model $id. It has ${models.keys.sorted().joinToString(", ")}" }
+    private fun model(id: String) = requireNotNull(models[id.lowercase()]) {
+        if (id.lowercase() in prepared) "BLOCKED: $id is in preparation and has no image yet. ./gradlew :image-plan:modelGaps -Pmodel=${id.lowercase()} says what it lacks"
+        else "BLOCKED: the registry has no model $id. It has ${models.keys.sorted().joinToString(", ")}"
+    }
     private fun free(model: Model) = model.also { require(!it.held) { "BLOCKED: ${it.id} is on hold, no image is made of it" } }
 
     private companion object {
         const val MODEL = "model_"
+        const val EXCLUDED = "excluded"
     }
 }

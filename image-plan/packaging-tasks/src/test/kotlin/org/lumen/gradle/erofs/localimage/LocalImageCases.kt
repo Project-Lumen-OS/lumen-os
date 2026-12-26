@@ -180,7 +180,8 @@ internal fun imageSelectionCase() {
     same(many(family = "x50", brand = "jmgo"), "kd11cn")
     same(all.container("g0002") + all.container("kd11cn"), "erofsext4")
     refused("BLOCKED: say which images") { many() }
-    refused("BLOCKED: the registry has no model g0092. It has g0001, g0002, g0153, kd11cn") { all.one("g0092") }
+    refused("BLOCKED: the registry has no model g0093. It has g0001, g0002, g0153, kd11cn") { all.one("g0093") }
+    refused("BLOCKED: g0092 is in preparation and has no image yet. ./gradlew :image-plan:modelGaps -Pmodel=g0092 says what it lacks") { all.one("g0092") }
     for (held in listOf({ all.one("g0153") }, { many("g0001,g0153") }, { many("g0153") })) refused("BLOCKED: g0153 is on hold, no image is made of it") { held() }
     refused("BLOCKED: the registry has no family rs99, only big, bigger, horse, rs30, x50, z9x") { many(family = "rs99") }
     refused("BLOCKED: the registry has no brand sony") { many(brand = "sony") }

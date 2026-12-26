@@ -143,6 +143,8 @@ private val tree = mapOf(
     "devices/_menu/menu.json" to "{\"features\": {\"focus.af_now\": {}, \"focus.now\": {}, \"eye\": {}}}",
     "devices/ALIASES.tsv" to "# old name, code\nfar_neutral\ttwo001\n",
     KeyTable.SIGNING to "layer-signing\t2\nrecipe\tfound\twhat\trole\tpublic\nrs20,x50\tunsigned\tours\tplatform\t-\nx50\taa\tanother\tmedia\t-\nrs20\taa\tanother\t-\t-\nx50\tmodule\tall\trelease\t-\nrs20\tmodule\tall\tmodule\t-\n",
+    ModelTables.PERMISSIONS to "# family KEY MODEL\nfamily\tnear\tone001\tgone\nperm\tnear\ta.b.ONE\nfamily\tfar\tlive001\nperm\tfar\ta.b.TWO\n",
+    ModelTables.DEVICE_FILES to "neutral\t1\nkind\twhat\twhy\nlist\tlists/of/a/recipe.txt\tby hand\nlist\tdevices/gone/image/gone.txt\tof a model that is gone\nsha256\t${"0".repeat(64)}\tone file\n",
     PACKAGES to "key\tapp\tmodel\nHome\tLumenHome\tone001\nProjector-gone\tLumenProjector\tgone\nAirPlay\tLumenAirPlay\t-\n",
 ).mapValues { (name, text) -> if (name.endsWith(".toml")) text.trimIndent() + "\n" else text }
 
@@ -201,6 +203,43 @@ private val cases = linkedMapOf<String, () -> Unit>(
         // A word that no table takes would be lost without a sound.
         same(tables(edit(LINE, "base = 'arm64'", "base = 'arm64'\nbugdet = '1'\nflag = 'ota'\n'word.NOBODY' = '1'")).problems(), listOf("bugdet", "flag", "word.NOBODY").map { "$LINE: [image] has an unknown key $it" })
         same(tables("devices/none001/model.toml" to tree.getValue("devices/none001/model.toml") + "[release]\ndecision = 'OPEN'\n").problems(), listOf("devices/none001/model.toml: [release] of a model without an image"))
+    },
+    // Two tables that are partly written by hand: which models have the Core of a row, and which lists of files of the manufacturers there are.
+    "parts of tables" to {
+        fun permissions(vararg change: Pair<String, String?>) = tables(*change).all().getValue(ModelTables.PERMISSIONS)
+        same(permissions(), "# family KEY MODEL\nfamily\tnear\tone001\ttwo001\nperm\tnear\ta.b.ONE\nfamily\tfar\tlive001\nperm\tfar\ta.b.TWO\n")
+        refused("${ModelTables.PERMISSIONS}: no row family has a model with the vendor interface jmgo-hidl: add one with live001 and the permissions of its Projector") { permissions(edit(ModelTables.PERMISSIONS, "family\tfar\tlive001\nperm\tfar\ta.b.TWO\n", "")) }
+        refused("${ModelTables.PERMISSIONS}: the row family far has the models of 2 vendor interfaces, or of one that another row has too") { permissions(edit(ModelTables.PERMISSIONS, "far\tlive001", "far\tlive001\tone001")) }
+        fun lists(vararg change: Pair<String, String?>) = tables(*change).all().getValue(ModelTables.DEVICE_FILES).lines().drop(2).dropLast(1)
+        val (first, last) = "list\tlists/of/a/recipe.txt\tby hand" to "sha256\t${"0".repeat(64)}\tone file"
+        same(lists(), listOf(first, last))
+        same(lists(edit(LINE, "'word.TAGP' = '{slug}'", "'word.TAGP' = '{slug}'\n'word.ALLOWF' = 'devices/{codename}/image/{codename}_allow.txt'")),
+            listOf(first) + listOf("one001" to "Neutral One", "two001" to "Neutral Two").map { (id, name) -> "list\tdevices/$id/image/${id}_allow.txt\twhat the image of $name takes from the stock system of the projector" } + last)
+    },
+    // A model that is only described: what nobody has read on it, and what its sister has and it has not. A word that its stock contradicts is a fault of the tables.
+    "gaps" to {
+        val none = "devices/none001/model.toml"
+        val near = tree.getValue(none).replace("extends = 'vendors/v'", "extends = 'vendors/v/lines/near'")
+        fun gaps(vararg change: Pair<String, String?>) = read(*change).let { read ->
+            val names = (tree + change).filterValues { it != null }.keys
+            ModelGaps(models(read), read) { folder -> names.filter { it.startsWith("$folder/") }.map { it.removePrefix("$folder/").substringBefore('/') }.distinct() }.of(models(read).model("none001"))
+        }
+        fun facts(platform: String) = "devices/none001/stock.tsv" to "# notes\nfact\tplatform\t$platform\tgetprop\nfact\tabi\tarm64\tgetprop\n"
+        val certificates = listOf("ota", "ota_next", "platform").map { "devices/none001/certs/$it.x509.pem" }
+        val base = "the Android base arm64, which the project does not give out (docs/BASE.md)"
+        gaps(none to near, facts("soc1")).run {
+            same(sister?.id to seen, "one001" to listOf("platform", "abi"))
+            check(unread.size == 8 && unread.any { it.startsWith("[device] slots = 'ab-virtual' ($LINE): ") } && unread.any { it.startsWith("[device] kernel, which no file says: ") }) { "$unread" }
+            same(missing.map { it.substringBefore(": ") }, listOf("model_names", "product", "model_products", "phone_remote").map { "[device] $it" } + "[release]" + certificates + "devices/none001/menu.json" + base)
+        }
+        // A word of its own is an answer, but for the one that says that there is none.
+        same(gaps(none to near + "slots = 'single'\n[image]\nuffd = 'yes'\n").seen, listOf("slots", "uffd"))
+        same(gaps(none to near + "[image]\nuffd = 'unread'\n").seen, emptyList<String>())
+        val menu = "devices/none001/menu.json" to """{"include": "devices/_menu/menu.json", "off": {"eye": {"state": "unread", "why": "no dump"}}}"""
+        same(gaps(none to near, menu, *certificates.map { it to "x" }.toTypedArray()).missing.drop(5), listOf("the answer of its stock to these rows of the menu: eye", base))
+        same(gaps().run { sister to missing }, null to emptyList<String>())
+        same(tables(none to near, facts("soc1")).problems(), emptyList<String>())
+        same(tables(none to near, facts("soc9")).problems(), listOf("devices/none001/stock.tsv: platform is soc9, and [device] platform is soc1 ($LINE)"))
     },
     // What the apps and the statistics know about a model that tells them its code alone.
     "apps" to {

@@ -34,6 +34,7 @@ internal class ModelTables(private val all: Models, private val read: (String) -
     /** The words that no table takes. What is wrong with the descriptions themselves is said by [Models.problems]. */
     fun problems(): List<String> = Capability.problems(models, read) { menus.of(it)?.on } +
         models.flatMap { model -> (model.keys(Model.IMAGE) - RegistryWord.entries.map { it.key }.toSet()).filter { it != FLAGS && fact(it) == null }.map { "${model.origin(Model.IMAGE, it)}: [${Model.IMAGE}] has an unknown key $it" } }.distinct() +
+        ModelGaps(all, read) { emptyList() }.wrong() +
         (described - models.toSet()).filter { it.own.has(Release.TABLE) }.map { "${it.own.file}: [${Release.TABLE}] of a model without an image" } +
         described.filter { ModelId.read(it.id) == null }.map { "${it.own.file}: ${it.id} is no name of a model" }
 
@@ -88,6 +89,35 @@ internal class ModelTables(private val all: Models, private val read: (String) -
         return (rows.take(at) + made + rows.drop(at).filterIndexed { index, _ -> at + index !in old }).joinToString("\n", postfix = "\n")
     }
 
+    /**
+     * The table of the permissions of Core as it is [now], each row `family` with every model whose image has that Core. One vendor interface is one Core, so a row stands for the interface of the
+     * models that it has, and a new model comes in by itself. An interface without a row is refused: the Store would take no update of Core on its projectors, and nobody would see why.
+     */
+    fun permissions(now: String): String {
+        val interfaces = built.filter { PROJECTOR in it.apps }.groupBy { it.device("hal_family") }
+        val taken = HashSet<String>()
+        val made = now.split('\n').map { line ->
+            val cells = line.split('\t')
+            if (cells[0] != FAMILY || cells.size < 3) return@map line
+            val of = interfaces.filterValues { models -> models.any { it.id in cells.drop(2) } }.keys
+            val one = of.singleOrNull()?.takeIf(taken::add) ?: throw ModelRefused(PERMISSIONS, "the row $FAMILY ${cells[1]} has the models of ${of.size} vendor interfaces, or of one that another row has too")
+            (cells.take(2) + interfaces.getValue(one).map { it.id }.sorted()).joinToString("\t")
+        }
+        (interfaces.keys - taken).firstOrNull()?.let { throw ModelRefused(PERMISSIONS, "no row $FAMILY has a model with the vendor interface $it: add one with ${interfaces.getValue(it).first().id} and the permissions of its Projector") }
+        return made.joinToString("\n")
+    }
+
+    /**
+     * The table of the files of the manufacturers as it is [now], with a row `list` for each list that a model names in its word ALLOWF. The other lists belong to a recipe, and its part names them.
+     */
+    fun deviceFiles(now: String): String {
+        val lists = built.mapNotNull { model -> model.image(LayerFact.WORD + LayerTerm.ALLOWF.table)?.let { it to model.name } }.groupBy({ it.first }, { it.second }).toSortedMap()
+            .map { (file, names) -> "$LIST\t$file\twhat the image of ${names.joinToString(", ")} takes from the stock system of the projector" }
+        val rows = now.removeSuffix("\n").split('\n').filter { row -> row.split('\t').let { it[0] != LIST || !it[1].startsWith("devices/") && lists.none { made -> made.split('\t')[1] == it[1] } } }
+        val at = rows.indexOfLast { it.startsWith("$LIST\t") }.let { if (it < 0) minOf(2, rows.size) else it + 1 }
+        return (rows.take(at) + lists + rows.drop(at)).joinToString("\n", postfix = "\n")
+    }
+
     /** The init files that set what the stock of a model sets for itself, each one made of the files that its plan names before it. */
     private fun properties(): Map<String, String> = models.mapNotNull(all::plan).flatMap { plan -> plan.rows.filter { it.by == "model-props" }.map { row ->
         val files = row.sources.dropLast(1).associate { it.substringAfterLast('/') to (read(it) ?: throw ModelRefused(plan.name, "$it is not there")).encodeToByteArray() }
@@ -97,8 +127,10 @@ internal class ModelTables(private val all: Models, private val read: (String) -
 
     /** Every table by its name in the checkout. */
     fun all(): Map<String, String> = linkedMapOf("$MODULE/registry.toml" to registry(), "$MODULE/revisions.tsv" to revisions(), "$MODULE/layer/models.tsv" to layer(), "$MODULE/ci/live-starts.tsv" to starts(),
-        "$MODULE/$PACKAGES".let { it to packages(read(it) ?: throw ModelRefused(it, "is not there")) },
+        "$MODULE/$PACKAGES".let { it to packages(there(it)) }, PERMISSIONS to permissions(there(PERMISSIONS)), DEVICE_FILES to deviceFiles(there(DEVICE_FILES)),
     ) + InstallTables(models).all() + KeyTable(models, read).all() + AppTables(described, menus).all() + properties()
+
+    private fun there(name: String) = read(name) ?: throw ModelRefused(name, "is not there")
 
     private fun table(head: List<String>, rows: List<List<String>>) = (listOf(head) + rows).joinToString("") { it.joinToString("\t") + "\n" }
 
@@ -106,6 +138,10 @@ internal class ModelTables(private val all: Models, private val read: (String) -
         private const val MODULE = "image-plan"
         private const val PACKAGES = "apps/packages.tsv"
         private const val PROJECTOR = "LumenProjector"
+        const val PERMISSIONS = "apps/store/core_permissions.tsv"
+        private const val FAMILY = "family"
+        const val DEVICE_FILES = "$MODULE/policy/device_files.tsv"
+        private const val LIST = "list"
         /** One key for all flags of an image. */
         private const val FLAGS = "flags"
         const val WRITER = "./gradlew :image-plan:modelTables -PmodelTablesWrite=true"

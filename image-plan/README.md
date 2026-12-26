@@ -192,6 +192,9 @@ second time with the tools of that build, because Android keeps no list of owner
 | --- | --- |
 | `missing or unreviewed snapshot: registry.toml`, `PIN` in `matrixCheck` | the tables are not those in `Reviewed.kt`. Run `reviewedReport` |
 | `controlled inventory differs from reference, now ...` in `verifyTreeControls` | the one digest that `reviewedReport` does not write. Put the one that it says to `tree-controls` in `Reviewed.kt` |
+| `NEW is in preparation and has no image yet` in `image` | `[device] image` is `'none'`. `./gradlew :image-plan:modelGaps -Pmodel=NEW` says what the model lacks, see [ADD_A_MODEL.md](../docs/ADD_A_MODEL.md#a-model-in-preparation) |
+| `devices/NEW/stock.tsv: platform is ..., and [device] platform is ...` in `modelTables` | the family says another word than the stock of this model. Give the model a word of its own |
+| `core_permissions.tsv: no row family has a model with the vendor interface ...` in `modelTables` | the first model of a new interface. `apps/store/core_permissions.tsv` needs a row `family` with it, and the permissions of its Projector |
 | `NO_ROW` in `matrixCheck` | the table that it names has no row for this model. |
 | `registry.toml line N has ..., and the models say ...` in `modelTables` | somebody has changed a `model.toml` or a family and not the tables. Run it with `-PmodelTablesWrite=true` and read what has changed |
 | `[release] install: no line for CODE STOCK` | nobody has decided whether this stock may be installed for good. The line can say `refuse` |
@@ -214,7 +217,7 @@ second time with the tools of that build, because Android keeps no list of owner
 | `DUPLICATE models.tsv NEW word.NAME is that of g0125 too` | two models have the same name, certificate, update channel, property file or image name |
 | `not as in the public image` in `planCases`, `are not the flags of its public image` in `matrixCheck` | `flags` in `[image]` or the switches of the apps are those of no model with the same recipe |
 | `REVIEWED plans/NEW.tsv ...` | the tables give another plan than the reviewed one, or nobody has reviewed one. The message has the first line that differs as both have it. Run `layerReport`, look at the difference and copy the file |
-| `POLICY ...` in `matrixStage`, or a list that `imagePolicyTest` misses | the tree has something that no image may have, and the line says what and where, see [policy/](policy/README.md). A list of the files that the image takes from its projector needs a row in `policy/device_files.tsv` |
+| `POLICY ...` in `matrixStage`, or a list that `imagePolicyTest` misses | the tree has something that no image may have, and the line says what and where, see [policy/](policy/README.md). A list of the files that the image takes from its projector has a row in `policy/device_files.tsv`. `modelTables` writes it if the list is the word `ALLOWF` of the model, and the list of a recipe is written there by hand |
 | `questions.tsv line N: the recipe ... has to ask ...`, `asks ..., and questions.tsv does not know it ...` | a recipe has lost a question or has a new one, see [layer/FORMAT.md](layer/FORMAT.md#questionstsv) |
 | `LAYER_RULE` | the directory of a package has another mode, owner or label in the base than every package has it |
 | `ROW` in `matrixCheck` | the row in this line of `revisions.tsv` or `app-operations.tsv` cannot be read, is there twice or does not fit the others. Only the models that take it are left out. A build says the same as `revisions.tsv line N: ...` |
