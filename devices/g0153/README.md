@@ -35,17 +35,18 @@ The Flagship line layer with the stock order of its own Keystone and Picture pag
 `image_mode_custom_base_dapao`, `image_mode_4_color_temp_db_optimusprime`. Picture modes in stock order: AI 10, movie 1,
 sport 9, colour accuracy 29, bright 40, performance 5, Dolby Vision bright and dark; no IMAX Enhanced (feature off,
 `apps/core/lumen-menu/test/stock/picture_modes.json`), no HDR Vivid; Dangbei's picture master 37 has no Lumen row. The
-iris has no dynamic step (f/2.0 to f/7.0). Off with the reason in `menu.json`: zoom and lens shift windows (its tree
-opens other SystemUI windows), lens memory, level angles, remote focus picture, projection mode, the automatic mode
-switch and the style filter (no node). Rainbow reduction: node and feature on (`devices/_menu/stock_anti_rbe.tsv`).
-Iris light: not offered, the lock of the light at f/5.5 and f/7 is unread (no xgimipq.db in a report).
-Light level, iris and dynamic black: off until a full dump. The projector app offers them only on a model with a
-`light` row in its `hal/stock_rows.tsv`, and that waits for the f/2.0 picture modes of its own `G0153/pq` database. So the
-profile and the row `absent` turn the three rows off, and the app's host tests check exactly that
-(`StockTablesTest`). Four corner keystone and keystone reset are off
-too: what their calls do on this model is not proven without its own files. So its `hal/stock_rows.tsv` has no row `proven`,
-and the app refuses the calls of zoom, lens shift, projection mode, corners and keystone reset whoever asks
-(`ModelMenu.MOVES`).
+iris has no dynamic step (f/2.0 to f/7.0). Rainbow reduction: node and feature on (`devices/_menu/stock_anti_rbe.tsv`).
+
+Its settings app came with the reports of its users. It is a build of XGIMI's own: compared class by class with the app of the G0171,
+the keystone, the four corners, the zoom, the shift of the lens and of the picture, the light level, the iris, the dynamic black, the projection mode
+and the motion compensation send the same vendor calls with the same values. So Lumen has these rows here, and `hal/stock_rows.tsv` names them `proven`
+(`ModelMenu.MOVES`). Three things differ:
+- The original frame always comes with the timing step (`original_timing`): this app does not know the feature `real_cinema_mode`.
+- The projection settings open an app of Dangbei (`com.dangbei.lerad.etna`). The settings app has the put modes of the family beside it, and Lumen uses those.
+- The iris stays at f/2.0 in three picture modes (`iris_f2_modes`), as the vendor has it on the other Flagships. Its own picture database is unread.
+
+Off with the reason in `menu.json`: the lens memory, the level angles, the remote focus picture, the automatic mode switch and the style filter (not in its
+stock), the fit to the screen (it goes through a SystemUI of its own), the light at f/5.5 and f/7 and Same contrast (both wait for `G0153/pq/xgimipq.db`).
 
 ## Remote
 Dangbei remote, HID 1d5a:c081 (the xgimi_rc_ai ids, `Vendor_1d5a_Product_c081.kl` in /vendor), advertised "Dangbei";
@@ -62,11 +63,9 @@ its rows for updates and for an installation, as MIRA and AURA have it. What it 
   hash is refused alone (no partial bind of the eye protection pair): then there is no hardware codec plugin store.
 - Vendor calls: the interface hash of the projector decides when the image runs. The G0171 hash opens the G0171 table. Any
   other hash refuses every call, and LumenEyeGuard, whose handshake starts the vendor's human detection, covers the picture.
-  Light level, iris and dynamic black stay off (no StockLight row), as do the rows that `menu.json` turns off.
 - HDMI-CEC defaults: those of the MT9681 platform, because its own framework-res is unread (`devices/_image/cec_stock.tsv`).
 
 Lumen OS Live writes only to `/data/gsi` and `/metadata/gsi` through the stock gsid. A restart goes back to Dangbei.
 
 Not known until somebody starts it: whether the picture comes up, and whether the four libraries and the interface have
-the G0171 hashes. One read-only sha256 list of the stock partitions, or one full LumenDump, answers the second question and
-would open the rows that are off today.
+the G0171 hashes. One read-only sha256 list of the stock partitions, or one full LumenDump, answers the second question.
