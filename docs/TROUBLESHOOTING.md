@@ -18,6 +18,6 @@
 | lines with `FAILED`, `REFUSED` or `BLOCKED` in a build that ends with `BUILD SUCCESSFUL` | No error. The checks of `image-plan` plant faults and ask whether they are found. What counts is the end of the build |
 | `BLOCKED: this computer cannot pack the image` | The rest of the line has the reason, most often the free disk or a program. `./gradlew doctor` says how to get it |
 | `Starting a Gradle Daemon, 1 incompatible and 2 stopped Daemons could not be reused` | No error. In the container the helper of the last command is gone with its container |
-| `Configuration cache entry discarded with 7 problems`, `Deprecated Gradle features were used` | No error. The checks work, Gradle only plans them again the next time |
+| `Configuration cache entry discarded with 14 problems`, `Deprecated Gradle features were used` | No error. The checks work, Gradle only plans them again the next time |
 
 An error that is not here: open an [issue](https://github.com/Project-Lumen-OS/lumen-os/issues) with the command, the message, `git rev-parse HEAD` and the output of `./gradlew doctor`. Look through a log before you send it: it can have your user name in a path.

@@ -18,7 +18,7 @@ import org.gradle.api.tasks.testing.Test
  * timestamped folders, and the test JVM's -D files (lumen.fileProperty, lumen.readsTree) given to PIT's test JVMs too.
  * Run: ./gradlew :<module>:pitest (not part of check: a mutation run takes minutes). `pitCheck` reads the report
  * ([MutantReport]): a survivor must be killed or proven equivalent in the module's test/pit-equivalents.tsv
- * (./gradlew mutants asks it of every module, -Pshard=1/3 of a third of them, as the rows of check.yml do).
+ * (./gradlew mutants asks it of every module, -Pshard=1/3 of a third of them, as the rows of thorough.yml do).
  */
 class PitestPlugin : Plugin<Project> {
     override fun apply(p: Project) {
