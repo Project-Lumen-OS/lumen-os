@@ -5,7 +5,7 @@ import java.util.function.Consumer;
 
 /** Host stub: the GameMenu members GmController uses, same shapes as the real class. */
 final class GameMenu {
-    static final String TAG = "Z9xGameMenu";
+    static final String TAG = "LumenGameMenu";
     static GmModel.Caps CAPS = new GmModel.Caps();
 
     private GameMenu() {}
