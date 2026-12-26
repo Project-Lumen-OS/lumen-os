@@ -24,7 +24,7 @@ import org.lumen.info.core.HalStructs;
  *
  * Guard (as LumenProjector): before the first call on an interface getInterfaceVersion must be 1 and
  * getInterfaceHash a V1 hash GmpfHash.accepted for ro.vendor.build.version.incremental (908de964 of V6.16.24
- * anywhere, 715affd0 only on v6.17.12); a mismatch closes that interface for the process. checkService only
+ * anywhere, 715affd0 only on v6.17.12 and v6.17.18); a mismatch closes that interface for the process. checkService only
  * (never the blocking getService); calls on the main thread are refused. The vendor policy lets only system_app
  * reach these services, so this works only in the platform-signed build (sharedUserId android.uid.system); in
  * any other build {@link #available} is false and the app shows the vendor rows as not available.

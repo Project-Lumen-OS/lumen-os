@@ -6,7 +6,7 @@
 #   bash tools/devices/test/hb_gmpf_hash_test.sh
 # 1. The copies are one file: equal apart from the package line and the one doc line naming the app's transport.
 # 2. The rule of each copy, compiled and run: 908de964 (V6.16.24) on any firmware; 715affd0 (V6.17.12) only on exactly
-#    v6.17.12 (never on v6.16.24, an empty or a null firmware, V6.17.12 in upper case, a value with a space); any other
+#    v6.17.12 and v6.17.18 (never on v6.17.17, v6.17.19, v6.16.24, an empty or a null firmware, V6.17.12 in upper case, a value with a space); any other
 #    hash, a null or empty one, the hashes in upper case: refused. answer() gives back the accepted hash.
 # 3. The hashes and the firmware are pinned (the strings of the stock gmpf-V1-ndk.so of each dump).
 # 4. The HB projector app's transport (AidlWire on the shared lumen-hal AidlTransport) builds its guard rule once from
@@ -56,16 +56,16 @@ public class HashRule {
             Class<?> c = Class.forName(cls);
             Method m = c.getMethod("accepted", String.class, String.class), ans = c.getMethod("answer", String.class);
             String v1 = (String) c.getField("V61624").get(null), v2 = (String) c.getField("V61712").get(null);
-            String fw = (String) c.getField("V61712_FIRMWARE").get(null), prop = (String) c.getField("FIRMWARE_PROP").get(null);
-            if (!A.equals(v1) || !B.equals(v2) || !"v6.17.12".equals(fw) || !"ro.vendor.build.version.incremental".equals(prop)) {
+            String fw = c.getField("V61712_FIRMWARE").get(null) + " " + c.getField("V61718_FIRMWARE").get(null), prop = (String) c.getField("FIRMWARE_PROP").get(null);
+            if (!A.equals(v1) || !B.equals(v2) || !"v6.17.12 v6.17.18".equals(fw) || !"ro.vendor.build.version.incremental".equals(prop)) {
                 fails++; System.out.println("FAIL pin: " + cls + " " + v1 + " " + v2 + " " + fw + " " + prop);
             }
-            for (String f : new String[] {"v6.16.24", "v6.17.12", "v6.18.3", "", null}) want(cls, m, A, f, true);
-            want(cls, m, B, "v6.17.12", true);
-            for (String f : new String[] {"v6.16.24", "v6.18.3", "V6.17.12", "v6.17.12 ", " v6.17.12", "6.17.12", "", null}) want(cls, m, B, f, false);
+            for (String f : new String[] {"v6.16.24", "v6.17.12", "v6.17.18", "v6.18.3", "", null}) want(cls, m, A, f, true);
+            for (String f : new String[] {"v6.17.12", "v6.17.18"}) want(cls, m, B, f, true);
+            for (String f : new String[] {"v6.16.24", "v6.17.17", "v6.17.19", "v6.18.3", "V6.17.12", "v6.17.12 ", " v6.17.12", "6.17.12", "", null}) want(cls, m, B, f, false);
             for (String h : new String[] {null, "", A.toUpperCase(), B.toUpperCase(), A.substring(0, 39), B + "0",
                     "0000000000000000000000000000000000000000", "notfrozen"}) {
-                for (String f : new String[] {"v6.16.24", "v6.17.12", "", null}) want(cls, m, h, f, false);
+                for (String f : new String[] {"v6.16.24", "v6.17.12", "v6.17.18", "", null}) want(cls, m, h, f, false);
             }
             if (!B.equals(ans.invoke(null, B)) || !A.equals(ans.invoke(null, A))) { fails++; System.out.println("FAIL answer: " + cls); }
         }
@@ -99,9 +99,9 @@ for t in $TRANSPORTS; do
     bad "transport: $t: the firmware '$var' is not read from GmpfHash.FIRMWARE_PROP"
   else ok "transport: $t asks GmpfHash.accepted once, firmware from GmpfHash.FIRMWARE_PROP"; fi
 done
-n=$(grep -c 'new HashRule(GmpfHash\.V61624, GmpfHash\.V61712_FIRMWARE, GmpfHash\.V61712)' "$G/$WIRE")
+n=$(grep -c 'new HashRule(GmpfHash\.V61624, GmpfHash\.V61712_FIRMWARE, GmpfHash\.V61712, GmpfHash\.V61718_FIRMWARE, GmpfHash\.V61712)' "$G/$WIRE")
 if [ "$n" = 1 ] && grep -q 'super(TAG, VERSION, RULE,' "$G/$WIRE"; then ok "transport: $WIRE guards with the GmpfHash rule"
-else bad "transport: $WIRE: the guard rule is not new HashRule(V61624, V61712_FIRMWARE, V61712) once"; fi
+else bad "transport: $WIRE: the guard rule is not new HashRule(V61624, V61712_FIRMWARE, V61712, V61718_FIRMWARE, V61712) once"; fi
 mkdir -p "$W/s2/org/lumen/hal" "$W/s2/org/lumen/projector/hal" "$W/o2"
 cp "$G/vendors/xgimi/modules/lumen-hal/src/org/lumen/hal/HashRule.java" "$W/s2/org/lumen/hal/"
 cp "$G/vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal/GmpfHash.java" "$W/s2/org/lumen/projector/hal/"
@@ -109,10 +109,10 @@ cat > "$W/s2/Same.java" <<'EOF'
 import org.lumen.projector.hal.GmpfHash;
 public class Same {
     public static void main(String[] a) {
-        org.lumen.hal.HashRule r = new org.lumen.hal.HashRule(GmpfHash.V61624, GmpfHash.V61712_FIRMWARE, GmpfHash.V61712);
+        org.lumen.hal.HashRule r = new org.lumen.hal.HashRule(GmpfHash.V61624, GmpfHash.V61712_FIRMWARE, GmpfHash.V61712, GmpfHash.V61718_FIRMWARE, GmpfHash.V61712);
         int bad = 0;
         for (String h : new String[] {GmpfHash.V61624, GmpfHash.V61712, null, "", GmpfHash.V61624.toUpperCase(), "notfrozen"})
-            for (String f : new String[] {"v6.16.24", "v6.17.12", "v6.18.3", "V6.17.12", "6.17.12", "", null})
+            for (String f : new String[] {"v6.16.24", "v6.17.12", "v6.17.18", "v6.17.19", "v6.18.3", "V6.17.12", "6.17.12", "", null})
                 if (r.accepted(h, f) != GmpfHash.accepted(h, f)) { bad++; System.out.println("differs " + h + " " + f); }
         System.out.println(bad == 0 ? "same" : bad + " differ");
         System.exit(bad == 0 ? 0 : 1);

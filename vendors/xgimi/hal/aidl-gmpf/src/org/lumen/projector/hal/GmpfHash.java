@@ -12,9 +12,10 @@ package org.lumen.projector.hal;
  * never sent) and appends 40 methods; every call this app can send has the same code and signature in both tables
  * (tools/devices/check_aidl_hal.py with both tables). So:
  *   V61624 on any firmware (the 6.16.24 interface, every 6.17.12 code Lumen uses is equal to it);
- *   V61712 ONLY when the firmware is exactly V61712_FIRMWARE, never on another or an unknown one;
+ *   V61712 ONLY when the firmware is exactly V61712_FIRMWARE or V61718_FIRMWARE, never on another or an unknown one
+ *     (V6.17.18, the stock of 2026-11-25, answers this very hash: a problem report of a G0148 on it);
  *   anything else, null or an empty firmware: refused (the guard latches the interface closed, nothing is sent).
- * The same three constants and rule are in apps/LumenProjector, apps/HbBoot and apps/LumenInfo (one app each, no shared
+ * The same constants and rule are in apps/LumenProjector, apps/HbBoot and apps/LumenInfo (one app each, no shared
  * library between them); tools/devices/test/hb_gmpf_hash_test.sh runs the rule of all three copies.
  */
 public final class GmpfHash {
@@ -22,8 +23,8 @@ public final class GmpfHash {
     public static final String V61624 = "908de964b7da427ad21df846e629b80ffdc183ab";
     /** V1 hash of the stock V6.17.12 vendor (vendor gmpf-V1-ndk.so sha256 b008632e...). */
     public static final String V61712 = "715affd032170b4d256c28c9bbc3c6cbaf5de492";
-    /** The only firmware on which V61712 is accepted (ro.vendor.build.version.incremental). */
-    public static final String V61712_FIRMWARE = "v6.17.12";
+    /** The two firmwares on which V61712 is accepted (ro.vendor.build.version.incremental). */
+    public static final String V61712_FIRMWARE = "v6.17.12", V61718_FIRMWARE = "v6.17.18";
     /** The property the transport passes as firmware. */
     public static final String FIRMWARE_PROP = "ro.vendor.build.version.incremental";
 
@@ -32,7 +33,7 @@ public final class GmpfHash {
     /** true when the interface hash {@code hash} is accepted on the vendor firmware {@code firmware}. */
     public static boolean accepted(String hash, String firmware) {
         if (V61624.equals(hash)) return true;
-        return V61712.equals(hash) && V61712_FIRMWARE.equals(firmware);
+        return V61712.equals(hash) && (V61712_FIRMWARE.equals(firmware) || V61718_FIRMWARE.equals(firmware));
     }
 
     /** The hash a callback stub of this app answers: the one the vendor reported and the guard accepted. */
