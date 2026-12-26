@@ -47,15 +47,16 @@ public interface ProjectorFeatures {
     boolean ready();
 
     /**
-     * Reads the current value of every feature of the profile in one go. A value the device could not read is left
-     * out of the state (the row then shows no value), never invented.
+     * Reads the current value of every feature of the profile in one go. What the device did not say is left out of the state and never
+     * invented: its row says that it could not be read ({@link Known#FAILED}). A row that the model has and the content on screen does not
+     * is hidden ({@link Known#ABSENT}). Null when the device said nothing at all.
      */
     void read(Consumer<MenuState> cb);
 
     /**
      * Writes one feature and reads it back. {@code value} is "on"/"off" (TOGGLE), an option token (CHOICE) or a
-     * number (SLIDER). The result carries the read-back state; a refusal names the reason (a string resource name of
-     * the app or of lumen-menu) so the menu can show it.
+     * number (SLIDER). The result carries the read-back state: DONE says that the device took the command, and only this state what it
+     * has now ({@link Answer#confirmed}). A refusal names the reason (a string resource name of the app or of lumen-menu) so the menu can show it.
      */
     void set(FeatureId feature, String value, Consumer<Result> cb);
 

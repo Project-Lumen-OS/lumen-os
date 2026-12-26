@@ -46,7 +46,10 @@ public final class ProjectorMenu {
         return sStore;
     }
 
-    /** Values of the projector have moved without a write of their rows ({@link FeatureStore#stale}). Any thread. */
+    /**
+     * Values of the projector have moved without a write of their rows ({@link FeatureStore#stale}): the vendor changed them by itself, or
+     * Lumen did it for another reason. What was read before counts for nobody any more, and a menu on the screen shows the new ones. Any thread.
+     */
     public static void moved() {
         Ui.main().post(() -> {
             if (sStore != null) sStore.stale();
@@ -113,8 +116,7 @@ public final class ProjectorMenu {
         if (sStore != null) sStore.outdated();
     };
     private static final Runnable REREAD = () -> {
-        MenuController m = sMenu;
-        if (m != null) m.refreshIfShowing();
+        if (sStore != null) sStore.stale();
     };
     private static Context sInputsApp;
     private static final Runnable INPUTS_CHECK = () -> {

@@ -32,12 +32,13 @@ final class ConsoleRows implements ValueSource {
 
     @Override public Set<FeatureId> features() { return ROWS; }
 
-    /** Without an HDMI input on screen there is none to mark: no value, the row is closed. */
+    /** Without an HDMI input on screen there is none to mark, and no row for it, as every row of an input. */
     @Override public void read(MenuState now, MenuState.Builder b) {
         b.on(FeatureId.GAME_AUTO_CONSOLE, prefs.consoles());
         b.on(FeatureId.GAME_HFR_CONSOLES, prefs.fastConsoles());
         int port = InputWindow.get().session();
-        if (port != InputWindow.NONE) b.on(FeatureId.GAME_INPUT_CONSOLE, prefs.marked(port));
+        if (port == InputWindow.NONE) b.hide(FeatureId.GAME_INPUT_CONSOLE);
+        else b.on(FeatureId.GAME_INPUT_CONSOLE, prefs.marked(port));
     }
 
     @Override public void set(FeatureId f, String value, Consumer<Result> cb) {

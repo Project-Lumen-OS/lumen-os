@@ -94,6 +94,17 @@ public abstract class Row extends View {
 
     public String key() { return key; }
 
+    private boolean unread;
+
+    /** The projector was asked for the value and did not say it: a dash, and not the dots of a value on its way. */
+    public void setUnread(boolean u) {
+        if (unread == u) return;
+        unread = u;
+        invalidate();
+    }
+
+    public boolean isUnread() { return unread; }
+
     /** Disabled rows are drawn in the disabled grey and skipped by D-pad focus. */
     public void setRowEnabled(boolean enabled) {
         if (rowEnabled == enabled) return;

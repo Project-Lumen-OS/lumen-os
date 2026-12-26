@@ -60,14 +60,6 @@ public final class QuickPanel {
         else Ui.toast(app, R.string.toast_setup_running);
     }
 
-    /** Re-reads the values of the menu on screen (no-op without one). */
-    public static void refreshIfShowing() {
-        safe("refresh", () -> {
-            MenuController m = ProjectorMenu.built();
-            if (m != null) m.refreshIfShowing();
-        });
-    }
-
     /** What reopens the menu where it is now (an overlay closing over it), null when the menu is not the panel shown. */
     public static Runnable restorer() {
         try {

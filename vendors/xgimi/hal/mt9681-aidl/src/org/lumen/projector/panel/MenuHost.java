@@ -173,7 +173,7 @@ public final class MenuHost {
 
         @Override public void lampOff(Consumer<Result> cb) { Mt9681LampOff.get(app).run(cb); }
 
-        @Override public void menuChanged() { MAIN.post(QuickPanel::refreshIfShowing); }
+        @Override public void menuChanged() { ProjectorMenu.moved(); }
 
         /**
          * Neither a stored lens position nor a step of the network API moves anything while a page of the app has the

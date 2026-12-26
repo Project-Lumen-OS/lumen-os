@@ -14,7 +14,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.device.DeviceStateProvider;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Gmpf2;
-import org.lumen.projector.panel.QuickPanel;
+import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.power.ScreenState;
 
 import java.util.Objects;
@@ -300,7 +300,7 @@ public final class Battery {
             default:                                            // 4 stand level (P2), 6 usage statistics
                 break;
         }
-        if (type == EV_SOURCE_TYPE || type == EV_ECO) QuickPanel.refreshIfShowing();   // B7: the new light level
+        if (type == EV_SOURCE_TYPE || type == EV_ECO) ProjectorMenu.moved();   // B7: the new light level
         BatteryNotices.onPowerEvent(app, type, value, test);
     }
 

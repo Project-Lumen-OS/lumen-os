@@ -45,7 +45,7 @@ public final class HidlSerial {
     /** The start of the app: on a model with the page, and again after every connection with the vendor. */
     public static synchronized void install(Context app) {
         if (!MenuController.profile(app).has(FeatureId.SERIAL_SWITCH)) return;
-        sConsole = new SerialConsole(app, NAMES, () -> ProjectorMenu.store(app), () -> InputWindow.get().port() != InputWindow.NONE, QuickPanel::refreshIfShowing);
+        sConsole = new SerialConsole(app, NAMES, () -> ProjectorMenu.store(app), () -> InputWindow.get().port() != InputWindow.NONE);
         Hal.addConnectedListener(HidlSerial::connected);
         connected();
     }

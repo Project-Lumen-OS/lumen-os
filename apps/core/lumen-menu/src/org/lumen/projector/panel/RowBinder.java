@@ -182,6 +182,7 @@ final class RowBinder {
     private void showRow(FeatureId f, RowForm form, Row row, Steps steps, MenuState st) {
         RowLook l = RowLook.of(f, form, st);
         if (st != null) row.setVisibility(l.shown ? View.VISIBLE : View.GONE);
+        row.setUnread(l.failed);
         if (row instanceof ToggleRow) ((ToggleRow) row).setChecked(l.on);
         else if (steps != null) showSteps(f, steps, l, st);
         else if (row instanceof SliderRow) {

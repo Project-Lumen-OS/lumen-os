@@ -8,7 +8,6 @@ import org.lumen.aipq.PictureHold;
 import org.lumen.menu.ThreeDMode;
 import org.lumen.projector.Hal;
 import org.lumen.projector.R;
-import org.lumen.projector.Ui;
 import org.lumen.projector.game.GameState;
 import org.lumen.projector.hal.GameModeOption;
 import org.lumen.projector.hal.Gmpf2Client;
@@ -17,7 +16,7 @@ import org.lumen.projector.hal.HdmiSignal;
 import org.lumen.projector.hal.Mode3D;
 import org.lumen.projector.hal.OutputTimingInfo;
 import org.lumen.projector.panel.PanelRules;
-import org.lumen.projector.panel.QuickPanel;
+import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.RefusalReason;
 import org.lumen.projector.panel.RuleNotes;
 import org.lumen.projector.picture.ContrastHold;
@@ -143,7 +142,7 @@ public final class HidlStereo implements StereoRun.Unit {
 
     @Override public void ended() {
         Log.i(TAG, "3D ended with its video or its signal");
-        Ui.main().post(QuickPanel::refreshIfShowing);
+        ProjectorMenu.moved();
     }
 
     @Override public void later(Runnable step, long ms) { Hal.runDelayed((g, g2) -> step.run(), ms, step); }

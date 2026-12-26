@@ -46,7 +46,8 @@ final class MenuRowFrame extends ViewGroup {
     static final int NATIVE = 0, RADIO = 1, TOGGLE = 2, NAV = 3, CHOICE = 4, SLIDER = 5, HEADER = 6, TEXT = 7;
     /** Scale of a row drawn by itself (its 30 px title becomes 24 px). */
     static final float NATIVE_SCALE = Theme.Focus.MENU_NATIVE;
-    private static final CharSequence UNKNOWN = "\u2026";
+    /** A value on its way, and one that the projector did not say ({@link Row#isUnread}). */
+    private static final CharSequence UNKNOWN = "\u2026", UNREAD = "\u2014";
 
     /**
      * A radio row of the menu's own (the input picker): selected state, a value on the right, a status dot. Its own
@@ -202,19 +203,21 @@ final class MenuRowFrame extends ViewGroup {
         return kind == RADIO ? px(MenuLayout.DOT + MenuLayout.DOT_GAP) : 0f;
     }
 
+    private CharSequence unknown() { return row instanceof Row && ((Row) row).isUnread() ? UNREAD : UNKNOWN; }
+
     private CharSequence valueText() {
         switch (kind) {
             case RADIO: return row instanceof Radio ? ((Radio) row).radioValue() : null;
             case NAV: return ((NavRow) row).getValue();
             case CHOICE: {
                 CharSequence l = ((ChoiceRow) row).getSelectedText();
-                return l == null ? UNKNOWN : l;
+                return l == null ? unknown() : l;
             }
             case SLIDER: {
                 SliderRow s = (SliderRow) row;
-                return s.isBlank() || s.isKnown() ? s.valueText() : UNKNOWN;
+                return s.isBlank() || s.isKnown() ? s.valueText() : unknown();
             }
-            case TOGGLE: return ((ToggleRow) row).isChecked() == null ? UNKNOWN : null;
+            case TOGGLE: return ((ToggleRow) row).isChecked() == null ? unknown() : null;
             default: return null;
         }
     }
@@ -592,7 +595,7 @@ final class MenuRowFrame extends ViewGroup {
             case TOGGLE: {
                 ToggleRow t = (ToggleRow) row;
                 if (t.isChecked() == null) {
-                    drawValueEnd(c, UNKNOWN, end, vBase, right - left, rtl);
+                    drawValueEnd(c, unknown(), end, vBase, right - left, rtl);
                     return;
                 }
                 if (knobT < 0f) knobT = t.isChecked() ? 1f : 0f;

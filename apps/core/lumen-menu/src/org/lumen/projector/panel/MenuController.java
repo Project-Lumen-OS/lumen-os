@@ -231,12 +231,14 @@ public final class MenuController {
     // ================================================================== values
 
     /** The values changed, by whoever. A closed menu only takes those it asked for itself: the next opening shows the others. */
-    private final FeatureStore.Listener values = this::changed;
+    private final FeatureStore.Listener values = new FeatureStore.Listener() {
+        @Override public void changed(MenuState st) {
+            if (asked || shows()) apply(st);
+            else behind = true;
+        }
 
-    private void changed(MenuState st) {
-        if (asked || window.ours() || proKeys != null && proKeys.bar() != null) apply(st);
-        else behind = true;
-    }
+        @Override public boolean shows() { return window.ours() || proKeys != null && proKeys.bar() != null; }
+    };
 
     /** Shows the values of the store on every row and tile. */
     private void apply(MenuState st) {
@@ -255,9 +257,6 @@ public final class MenuController {
         asked = true;
         store.refresh();
     }
-
-    /** Re-reads the values only while the menu is on screen (the automatic game mode, voice). */
-    public void refreshIfShowing() { if (window.ours()) refresh(); }
 
     /** A row of a Store module has another value now: its tile says so. */
     public void moduleRowsChanged() { quick.items(now()); }

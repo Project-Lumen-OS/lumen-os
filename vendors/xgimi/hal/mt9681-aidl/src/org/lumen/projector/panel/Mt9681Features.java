@@ -112,7 +112,7 @@ public final class Mt9681Features implements ProjectorFeatures, ProjectorFeature
 
         /**
          * Any thread: a value changed by itself (the 3D watch turned 3D off), the open quick menu reads again
-         * (MenuController.refreshIfShowing, the shared path the Z9X panel takes after its 3D watch).
+         * (ProjectorMenu.moved, the shared path the Z9X panel takes after its 3D watch).
          */
         void menuChanged();
 
