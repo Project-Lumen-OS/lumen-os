@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.parts.serial;
+package org.lumen.xgimi.serial;
 
 import org.lumen.menu.FeatureId;
 
@@ -10,7 +10,7 @@ public enum SerialFlag {
     MASTER(FeatureId.SERIAL_MASTER);
 
     /** The menu row of the flag (the tests walk the rows by it). */
-    final FeatureId feature;
+    public final FeatureId feature;
 
     SerialFlag(FeatureId feature) { this.feature = feature; }
 }

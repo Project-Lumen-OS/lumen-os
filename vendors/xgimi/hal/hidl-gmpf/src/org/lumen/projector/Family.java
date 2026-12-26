@@ -154,6 +154,7 @@ public final class Family {
      */
     public static void start(Context app) {
         AfCardOverlay.useStockKeys();
+        org.lumen.projector.panel.HidlSerial.install(app);
         org.lumen.projector.picture.ContrastHold.useFrames((g, g2) -> org.lumen.projector.picture.ContrastFields.frame3d(g2,
                 () -> org.lumen.projector.picture.ContrastModes.frameRefused(g)));
     }

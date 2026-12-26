@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.menu.MenuState;
 import org.lumen.menu.PictureNow;
 
 /**
@@ -54,6 +55,8 @@ final class Snapshot implements Cloneable {
     Boolean dbleOff3d, nativeFpsOff3d;
     /** The fans for thin air, and power saving: where the menu of the model has the row. */
     Boolean highAltitude, eco;
+    /** The page of the serial port, where the menu of the model has it. */
+    MenuState serial;
 
     // ---- what the app keeps
     /** A game mode just set, shown until the vendor answers it. */

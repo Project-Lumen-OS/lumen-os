@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.parts.serial;
+package org.lumen.xgimi.serial;
 
 /**
  * One serial console event of the vendor (SystemManager callback event 29, text "CC:V"), read as stock

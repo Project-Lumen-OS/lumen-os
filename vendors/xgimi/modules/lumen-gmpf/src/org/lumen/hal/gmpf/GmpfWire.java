@@ -58,6 +58,11 @@ public interface GmpfWire<K> {
     byte strI32I32RetI8(K k, String s, int a, int b) throws RemoteException;
     byte strRetI8(K k, String s) throws RemoteException;
 
+    /** A string and an int32 argument, a boolean return (setConsoleID). */
+    default boolean strI32RetBool(K k, String s, int a) throws RemoteException {
+        throw new UnsupportedOperationException(name(k) + ": no string and int write on this transport");
+    }
+
     /** Registers the transport's one focus callback object with the vendor. */
     void focusCallback(K k) throws RemoteException;
 
@@ -69,6 +74,11 @@ public interface GmpfWire<K> {
     /** Registers the transport's one audio event callback object (the vendor's audio events to sink) with the vendor. */
     default void audioCallback(K k, AudioEventSink sink) throws RemoteException {
         throw new RemoteException(name(k) + ": no audio event callback on this transport");
+    }
+
+    /** Registers the transport's one system event callback object (the vendor's system events to sink) with the vendor. */
+    default void systemCallback(K k, SystemEventSink sink) throws RemoteException {
+        throw new RemoteException(name(k) + ": no system event callback on this transport");
     }
 
     /** An int32 return, then a struct of n int32: {ret, f0 .. fn-1}. */

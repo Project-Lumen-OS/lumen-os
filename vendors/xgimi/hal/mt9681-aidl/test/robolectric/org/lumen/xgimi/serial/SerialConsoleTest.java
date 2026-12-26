@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.parts.serial;
+package org.lumen.xgimi.serial;
 
 import static com.google.common.truth.Truth.assertThat;
 
@@ -18,8 +18,6 @@ import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuProfile;
 import org.lumen.menu.MenuState;
 import org.lumen.menu.ProjectorFeatures;
-import org.lumen.projector.model.ModelMenu;
-import org.lumen.projector.picture.PictureModes;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.annotation.Config;
 
@@ -29,7 +27,7 @@ import org.robolectric.annotation.Config;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
-public final class SerialPortTest {
+public final class SerialConsoleTest {
     /** A projector that asks before every value: at the port each write has to come as a confirmed one. */
     private static final class Device implements ProjectorFeatures {
         final List<String> sent = new ArrayList<>();
@@ -47,7 +45,12 @@ public final class SerialPortTest {
         @Override public boolean open(FeatureId screen, Runnable back) { throw new AssertionError("no screen is opened"); }
     }
 
-    private static final ModelMenu MODEL = ModelMenu.parse("G0111\ttraits\tdolby_modes\n", PictureModes.parse("picture.mode\tai\t10\npicture.mode\tsport\t9\n")).get("G0111");
+    private static final SerialNames NAMES = new SerialNames() {
+        @Override public String picture(int number) { return number == 9 ? "sport" : null; }
+        @Override public int pictureNumber(String token) { throw new AssertionError("nothing is reported"); }
+        @Override public String sound(int number) { return number == 1 ? "movie" : null; }
+        @Override public int soundNumber(String token) { throw new AssertionError("nothing is reported"); }
+    };
 
     private final Device device = new Device();
     private final List<String> told = new ArrayList<>();
@@ -65,7 +68,7 @@ public final class SerialPortTest {
             }, (f, v) -> told.add(f + "=" + v));
 
     private void command(String text, boolean onHdmi) {
-        SerialPort.write(store, SerialCommand.parse(text), MODEL, onHdmi, answers::add);
+        SerialConsole.write(store, SerialCommand.parse(text), NAMES, onHdmi, answers::add);
     }
 
     private void took() { device.open.remove(0).accept(ProjectorFeatures.Result.done(MenuState.builder().build())); }

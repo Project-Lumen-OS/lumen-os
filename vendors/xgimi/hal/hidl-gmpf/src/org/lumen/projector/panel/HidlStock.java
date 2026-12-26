@@ -49,7 +49,9 @@ final class HidlStock implements GmpfStock {
             FeatureId.PROJECTION_REAR, FeatureId.SETTINGS_SYSTEM, FeatureId.SETTINGS_CEC,
             FeatureId.LAMP_OFF, FeatureId.POWER_ON_AC,
             FeatureId.SETTINGS_DIAGNOSTICS,
-            FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_HIGH_ALTITUDE));
+            FeatureId.SETTINGS_TEMPERATURE, FeatureId.SETTINGS_HIGH_ALTITUDE,
+            FeatureId.SETTINGS_SERIAL, FeatureId.SERIAL_SWITCH, FeatureId.SERIAL_ID_GROUP, FeatureId.SERIAL_ID_NUMBER, FeatureId.SERIAL_ACK_GROUP,
+            FeatureId.SERIAL_ACK_ALL, FeatureId.SERIAL_MASTER));
 
     private static final GmpfTables.Table SPEEDS = new GmpfTables.Table(FeatureId.GAME_SPEED,
             "basic", 0, "basic_hfr", 1, "top_speed", 3, "top_speed_hfr", 2);

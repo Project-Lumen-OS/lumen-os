@@ -8,7 +8,7 @@
 //                    parts/lensmemory LensMemoryTest: the stored positions of the lens; LensRestoreTest: the way back to one without the autofocus of the vendor
 //                    parts/irislight  UnitLaserTablesTest: how far a unit may lower its light at f/5.5 and f/7, from its own laser tables (LaserTables);
 //                                     LaserTableCopyTest: the step of the boot that copies them; IrisLightTest: which level goes out at each iris
-//                    parts/uniformity, parts/darkscene, parts/serial   the two editors over the picture, the words of the serial port
+//                    parts/uniformity, parts/darkscene   the two editors over the picture
 //                    geometry         GeometryOwedTest: a page whose process died; GeometrySessionTest: what each page opens and closes; GeometrySequencesTest: the
 //                                     resets, the placement, the level angles; MotorsTakenTest
 //                    eye              EyeSequencesTest: the switch of the eye protection and its two copies
@@ -28,7 +28,7 @@
 //                                     keeps the HDMI mode of its user), Mt9681CecTest
 //                    audio            Mt9681SoundRowsTest (sound, high altitude), Mt9681PeqTest (when the curve of the equalizer goes out), Mt9681EarcTest
 //                    panel            Mt9681ProjectionRowsTest (projection, keystone, angles), Mt9681MenuPagesTest, Mt9681GameMenuTest (its VRR rule), Mt9681SensorsTest
-//                    parts            NarrowLightTest (the light at f/5.5 and f/7), DarkScenePageTest, SerialPageTest, SerialPortTest (what a command writes)
+//                    parts            NarrowLightTest (the light at f/5.5 and f/7), DarkScenePageTest, SerialPageTest, SerialConsoleTest (what a command writes)
 //                    game             Mt9681GameStyleTest: a style of the game menu and a reset in a game on every model; Mt9681ConsolesTest: an input marked as a console
 //                    video            Mt9681FormatMarkTest: the cards of the video formats on the vendor's event, on every model
 //                    power            Mt9681SleepPathTest, VendorSleepTest: how it sleeps; ScreenCallsTest (screen off, the cards of autofocus and auto keystone, the focus)
@@ -61,7 +61,7 @@ lumen.classes("main", sources, "org/lumen/hal/GmpfModel.java", "org/lumen/menu/L
     *listOf("geometry/GeometryOwed", "geometry/GeometrySession", "geometry/ZoomSteps", "eye/EyeSequences", "game/GameWrites", "game/Mt9681GameSteps",
         "model/ModelRows", "model/RealCinema", "modules/DbleStrength", "modules/ModuleCaps", "modules/VssBuffer", "panel/Mt9681Rules", "picture/ColorSequences", "picture/ProPictureSequences",
         "parts/darkscene/SubtitleMask", "parts/irislight/IrisLight", "parts/lensmemory/LensRecall", "parts/pantilt/PanTiltShift",
-        "parts/serial/SerialCommand", "parts/serial/SerialId", "parts/uniformity/ColorUniformityEditor", "parts/zoom/Mt9681Zoom")
+        "parts/uniformity/ColorUniformityEditor", "parts/zoom/Mt9681Zoom")
         .map { "org/lumen/projector/$it.java" }.toTypedArray())
 
 // the app from its process on. The optional parts are those of a test (parts/), which takes the ones of its model

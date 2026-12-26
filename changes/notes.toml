@@ -595,6 +595,14 @@ en = "Eye protection: the light goes down when somebody stands in front of the l
 ru = "Защита глаз: свет гаснет, когда перед объективом кто-то стоит. Переключатель в быстром меню."
 
 [[note]]
+id = "serial-t10"
+day = "2026-12-26"
+for = "t10"
+from = "serial-t10-1226.md"
+en = "Serial port control: the projector takes commands from a USB to RS-232 adapter, as in the XGIMI system."
+ru = "Управление по последовательному порту: проектор принимает команды через адаптер USB - RS-232, как в системе XGIMI."
+
+[[note]]
 id = "hdr-screen-t10"
 day = "2026-12-26"
 for = "t10"

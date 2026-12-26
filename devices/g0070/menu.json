@@ -43,6 +43,13 @@
     "picture.hdr.screen_gain": {"options": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "ordered": true},
     "keystone.angle_h": {},
     "settings.high_altitude": {},
+    "settings.serial": {},
+    "serial.switch": {},
+    "serial.id_group": {"options": ["a", "b", "c", "d", "e", "f", "g", "h", "i", "j", "k", "l", "m", "n", "o", "p", "q", "r", "s", "t", "u", "v", "w", "x", "y", "z"], "ordered": true},
+    "serial.id_number": {"options": ["0", "1", "2", "3", "4", "5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "ordered": true},
+    "serial.ack_group": {},
+    "serial.ack_all": {},
+    "serial.master": {},
     "focus.guide": {"note": "remote_focus_img_guide; its remote is a B970C with the focus key at the front (vendors/xgimi/remotes/focus_guide.tsv)"}
   },
   "off": {
@@ -55,8 +62,7 @@
     "keystone.wall_color": "support_wall_color_adjust is false in its feature.xml, and the T10 tree has no wall_color_calibration node (devices/g0070/stock.tsv)",
     "keystone.rotation": "the T10 tree has no picture_screen_rotation node and feature.xml support_pantilt_type=0 (devices/g0070/stock.tsv)",
     "focus.smart": "the T10 focus page has no smart_auto_focus node (its boot_focus and displacement_focus rows are stock.tsv gaps)",
-    "zoom.memory": {"state": "adapter", "why": "the stock settings have it (lens_memory, IGmpf2 97 to 104 NimbleOpticalPos), with the records of the X50: the list, its window and what is owed after a move are written for the AIDL adapter alone (parts/lensmemory of mt9681-aidl) and have to move into a part that the HIDL adapter shares"},
-    "settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master": {"state": "adapter", "why": "the stock settings have it (serial_port_control_state), and the calls of the page are in the table (IGmpf2 133 to 136 and 141 to 146, the report to the port 124). What comes in at the port for the input, the light, the picture and the sound reaches the settings as event 29 of ISystemCallback (IGmpf 428 setSystemListener). The callback of the Z9X 6.15.62 is systemEvent(int, string), nobody has read that of the T10 (xgimi.hardware.gmpf@1.0.so in its official package v1.6.3): without it a port that is on would take the keys and the power, and drop the rest"}
+    "zoom.memory": {"state": "adapter", "why": "the stock settings have it (lens_memory, IGmpf2 97 to 104 NimbleOpticalPos), with the records of the X50: the list, its window and what is owed after a move are written for the AIDL adapter alone (parts/lensmemory of mt9681-aidl) and have to move into a part that the HIDL adapter shares"}
   },
   "sections": {
     "picture": {

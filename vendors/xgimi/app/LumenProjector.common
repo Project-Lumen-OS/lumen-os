@@ -16,6 +16,8 @@ module    lumen-voice
 module    xgimi-audio
 # the remote of the XGIMI phone app
 module    xgimi-phone-remote
+# the serial port of the stock, where the menu has its page
+module    xgimi-serial
 # HDMI-CEC: the page, the vendor's wake flag, what the devices hear of the standby, and the stock defaults of every model
 module    lumen-cec
 file      devices/_image/cec_defaults.tsv assets/lumen_cec/defaults.tsv

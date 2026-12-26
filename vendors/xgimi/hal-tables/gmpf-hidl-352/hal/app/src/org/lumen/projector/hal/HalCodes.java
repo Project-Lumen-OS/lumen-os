@@ -224,4 +224,18 @@ final class HalCodes {
     static final HidlCode GMPF2_SET_VIBRANT_HDRX_COEFF = new HidlCode(15, "setVibrantHDRXCoeff", "d:-0.02..0.02");
     static final HidlCode GMPF2_GET_SCREEN_META_DATA = new HidlCode(280, "GetScreenMetaData", "-");
     static final HidlCode GMPF2_SET_SCREEN_META_DATA = new HidlCode(279, "SetScreenMetaData", null);
+    static final HidlCode GMPF2_GET_CONSOLE_ENABLE = new HidlCode(133, "getConsoleEnable", "-");
+    static final HidlCode GMPF2_SET_CONSOLE_ENABLE = new HidlCode(134, "setConsoleEnable", "0|1");
+    static final HidlCode GMPF2_GET_CONSOLE_SERIES_HOST = new HidlCode(135, "getConsoleSeriesHost", "-");
+    static final HidlCode GMPF2_SET_CONSOLE_SERIES_HOST = new HidlCode(136, "setConsoleSeriesHost", "0|1");
+    static final HidlCode GMPF2_GET_CONSOLE_ALL_ACK_ENABLE = new HidlCode(141, "getConsoleAllAckEnable", "-");
+    static final HidlCode GMPF2_SET_CONSOLE_ALL_ACK_ENABLE = new HidlCode(142, "setConsoleAllAckEnable", "0|1");
+    static final HidlCode GMPF2_GET_CONSOLE_GROUP_ACK_ENABLE = new HidlCode(143, "getConsoleGroupAckEnable", "-");
+    static final HidlCode GMPF2_SET_CONSOLE_GROUP_ACK_ENABLE = new HidlCode(144, "setConsoleGroupAckEnable", "0|1");
+    static final HidlCode GMPF2_GET_CONSOLE_ID = new HidlCode(145, "getConsoleID", "-");
+    static final HidlCode GMPF2_SET_CONSOLE_ID = new HidlCode(146, "setConsoleID", null);
+    static final HidlCode GMPF2_SET_CONSOLE_CMD = new HidlCode(124, "setConsoleCmd", "3|4|5|14,0..255");
+
+    // IGmpf
+    static final HidlCode GMPF_SET_SYSTEM_LISTENER = new HidlCode(428, "setSystemListener", null);
 }

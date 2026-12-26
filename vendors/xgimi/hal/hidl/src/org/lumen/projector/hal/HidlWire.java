@@ -9,6 +9,7 @@ import android.os.RemoteException;
 
 import org.lumen.hal.gmpf.GmpfWire;
 import org.lumen.hal.gmpf.AudioEventSink;
+import org.lumen.hal.gmpf.SystemEventSink;
 import org.lumen.hal.gmpf.TvEventSink;
 
 /**
@@ -105,6 +106,8 @@ final class HidlWire extends HidlCaller implements GmpfWire<HidlCode> {
         return send(k, request().str(s).i32(a).i32(b), RET_I8);
     }
 
+    @Override public boolean strI32RetBool(HidlCode k, String s, int a) throws RemoteException { return send(k, request().str(s).i32(a), RET_BOOL); }
+
     @Override public byte strRetI8(HidlCode k, String s) throws RemoteException {
         return send(k, request().str(s), RET_I8);
     }
@@ -146,6 +149,12 @@ final class HidlWire extends HidlCaller implements GmpfWire<HidlCode> {
     @Override public void audioCallback(HidlCode k, AudioEventSink sink) throws RemoteException {
         HidlAudioCallback.attach(sink);
         send(k, request().i32(Process.myPid()).binder(HidlAudioCallback.get()), RET_VOID);
+    }
+
+    /** IGmpf setSystemListener(id, cb) of the T10: the vendor keeps one listener for each id. */
+    @Override public void systemCallback(HidlCode k, SystemEventSink sink) throws RemoteException {
+        HidlSystemCallback.attach(sink);
+        send(k, request().i32(Process.myPid()).binder(HidlSystemCallback.get()), RET_VOID);
     }
 
     @Override public int[] i32Struct(HidlCode k, int n) throws RemoteException {

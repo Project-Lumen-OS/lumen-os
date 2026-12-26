@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.parts.serial;
+package org.lumen.xgimi.serial;
 
 /**
- * The vendor calls of the stock serial port control (SystemManager 208..213, 218..221, 230), of the part rs232.
+ * The vendor calls of the stock serial port control. The numbers are those of the MT9681 projectors (SystemManager 208..213, 218..221, 230); the T10 has the
+ * same methods in IGmpf2 (vendors/xgimi/hal-tables/gmpf-hidl/t10-v1.6.3.tsv).
  */
 public interface SerialHal {
     /** SystemManager 221 getConsoleEnable: the stock serial port control switch (SerialPortControlRepository). */

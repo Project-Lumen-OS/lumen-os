@@ -7,6 +7,9 @@ import android.os.RemoteException;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.hal.Gmpf;
 import org.lumen.projector.hal.GmpfCall;
+import org.lumen.xgimi.serial.SerialFlag;
+import org.lumen.xgimi.serial.SerialHal;
+import org.lumen.xgimi.serial.SerialId;
 
 /**
  * The serial port control of the part rs232: its calls and the console events of the vendor.

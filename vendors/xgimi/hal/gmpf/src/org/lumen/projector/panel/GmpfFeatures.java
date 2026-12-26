@@ -163,7 +163,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
         }
         MenuState.Builder b = MenuState.builder();
         OutputRows.put(b, SoundOutput.state());
-        return GmpfRules.state(stock, in, this::text).with(b.build());
+        return GmpfRules.state(stock, in, this::text).with(b.build()).with(in.serial);
     }
 
     // ================================================================== rules
@@ -290,7 +290,8 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     @Override public void setConfirmed(FeatureId f, String v, Consumer<Result> cb) { set(f, v, true, cb); }
 
     private void set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
-        if (ProjectorFeatures.offers(implemented(), f)) for (GmpfRows s : sections) if (s.set(f, v, confirmed, cb)) return;
+        Consumer<Result> told = own.told(f, v, cb);
+        if (ProjectorFeatures.offers(implemented(), f)) for (GmpfRows s : sections) if (s.set(f, v, confirmed, told)) return;
         Log.w(TAG, "set " + f + "=" + v + ": no row or no value of this projector");
         cb.accept(Result.failed(null));
     }

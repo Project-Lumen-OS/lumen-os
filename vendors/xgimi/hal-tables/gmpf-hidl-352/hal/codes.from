@@ -14,5 +14,18 @@ own	IGmpf2	GMPF2_SET_VIBRANT_HDRX_COEFF	setVibrantHDRXCoeff	W=writeDouble R=read
 # The screen of HDR (node picture_hdr_enhancement of its tree). The struct is 80 bytes, read from vendor/lib64/xgimi.hardware.gmpf@1.0.so of v1.6.3.
 own	IGmpf2	GMPF2_GET_SCREEN_META_DATA	GetScreenMetaData	W= R=readInt32,readBuffer	get	GET_SCREEN_META_DATA	client Gmpf2Client: the size and the gain of the screen (stock PictureRepository.getHdrCurtainSizeValue)	-
 own	IGmpf2	GMPF2_SET_SCREEN_META_DATA	SetScreenMetaData	W=writeBuffer R=readInt32	set	SET_SCREEN_META_DATA	client Gmpf2Client: both values in one struct (stock PictureRepository.setHdrCurtainSize and setHdrCurtainGain)	client
+# The serial port (node serial_port_control_state of its tree): the page, and event 29 of ISystemCallback for the commands that the settings app of the stock carries out.
+own	IGmpf2	GMPF2_GET_CONSOLE_ENABLE	getConsoleEnable	W= R=readBool	get	GET_CONSOLE_ENABLE	client Gmpf2Client: the page of the serial port (stock SerialPortControlRepository of newsettings 6.03.05.13)	-
+own	IGmpf2	GMPF2_SET_CONSOLE_ENABLE	setConsoleEnable	W=writeBool R=readBool	set	SET_CONSOLE_ENABLE	client Gmpf2Client: the page of the serial port (stock SerialPortControlRepository of newsettings 6.03.05.13)	0|1
+own	IGmpf2	GMPF2_GET_CONSOLE_SERIES_HOST	getConsoleSeriesHost	W= R=readBool	get	GET_CONSOLE_SERIES_HOST	client Gmpf2Client: the page of the serial port (stock SerialPortControlRepository of newsettings 6.03.05.13)	-
+own	IGmpf2	GMPF2_SET_CONSOLE_SERIES_HOST	setConsoleSeriesHost	W=writeBool R=readBool	set	SET_CONSOLE_SERIES_HOST	client Gmpf2Client: the page of the serial port (stock SerialPortControlRepository of newsettings 6.03.05.13)	0|1
+own	IGmpf2	GMPF2_GET_CONSOLE_ALL_ACK_ENABLE	getConsoleAllAckEnable	W= R=readBool	get	GET_CONSOLE_ALL_ACK_ENABLE	client Gmpf2Client: the page of the serial port (stock SerialPortControlRepository of newsettings 6.03.05.13)	-
+own	IGmpf2	GMPF2_SET_CONSOLE_ALL_ACK_ENABLE	setConsoleAllAckEnable	W=writeBool R=readBool	set	SET_CONSOLE_ALL_ACK_ENABLE	client Gmpf2Client: the page of the serial port (stock SerialPortControlRepository of newsettings 6.03.05.13)	0|1
+own	IGmpf2	GMPF2_GET_CONSOLE_GROUP_ACK_ENABLE	getConsoleGroupAckEnable	W= R=readBool	get	GET_CONSOLE_GROUP_ACK_ENABLE	client Gmpf2Client: the page of the serial port (stock SerialPortControlRepository of newsettings 6.03.05.13)	-
+own	IGmpf2	GMPF2_SET_CONSOLE_GROUP_ACK_ENABLE	setConsoleGroupAckEnable	W=writeBool R=readBool	set	SET_CONSOLE_GROUP_ACK_ENABLE	client Gmpf2Client: the page of the serial port (stock SerialPortControlRepository of newsettings 6.03.05.13)	0|1
+own	IGmpf2	GMPF2_GET_CONSOLE_ID	getConsoleID	W= R=readString	get	GET_CONSOLE_ID	client Gmpf2Client: "group,number" (stock SerialPortControlRepository of newsettings 6.03.05.13)	-
+own	IGmpf2	GMPF2_SET_CONSOLE_ID	setConsoleID	W=writeBuffer,writeInt32 R=readBool	set	SET_CONSOLE_ID	client Gmpf2Client: a letter and 0 to 20 (stock SerialPortControlRepository of newsettings 6.03.05.13)	client
+own	IGmpf2	GMPF2_SET_CONSOLE_CMD	setConsoleCmd	W=writeInt32,writeInt32 R=readBool	set	SET_CONSOLE_CMD	client Gmpf2Client: a change in the menu told to the port (stock MiddlewareManager.sync*)	3|4|5|14,0..255
+own	IGmpf	GMPF_SET_SYSTEM_LISTENER	setSystemListener	W=writeInt32,writeStrongBinderERKNS_2spINS0_7IBinderEE R=	set	SET_SYSTEM_LISTENER	client GmpfClient: event 29 is a command of the serial port (stock SerialPortControlRepository.observeRS232Listener)	client
 map	vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java	vendors/xgimi/hal-tables/gmpf-hidl-352/hal/app/src/org/lumen/projector/hal/OpCodes.java
 menu	vendors/xgimi/hal-tables/gmpf-hidl-352/gmpf-hidl-352.menu.json	vendors/xgimi/lines/rs20/rs20-dolby.menu.json

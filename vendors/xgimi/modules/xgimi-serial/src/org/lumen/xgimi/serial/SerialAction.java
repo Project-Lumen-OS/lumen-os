@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-package org.lumen.projector.parts.serial;
+package org.lumen.xgimi.serial;
 
 /**
  * What a serial console event asks for, by its stock prefix (newsettings ConstantSerialPortControl RS232COMMAND_*), in

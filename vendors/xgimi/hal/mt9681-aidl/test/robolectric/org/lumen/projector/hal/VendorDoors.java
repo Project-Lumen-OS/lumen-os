@@ -10,7 +10,7 @@ import org.lumen.projector.parts.darkscene.DarkSceneGmpf;
 import org.lumen.projector.parts.lensmemory.LensMemoryGmpf;
 import org.lumen.projector.parts.pantilt.PanTiltGmpf;
 import org.lumen.projector.parts.rotation.RotationGmpf;
-import org.lumen.projector.parts.serial.SerialFlag;
+import org.lumen.xgimi.serial.SerialFlag;
 import org.lumen.projector.parts.serial.SerialGmpf;
 import org.lumen.projector.parts.uniformity.UniformityGmpf;
 import org.lumen.projector.parts.zoom.ZoomGmpf;
