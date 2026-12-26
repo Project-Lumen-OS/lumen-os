@@ -2,7 +2,9 @@
 // :ota-image, the tests of the scripts that watch over updates, over the start and over what a user has added (release/ota/image): ./gradlew :ota-image:check
 plugins { id("lumen.shell-test") }
 
-// which image gets which files (ImagesTest)
-dependencies { testImplementation(project(":models")) }
+dependencies {
+    testImplementation(project(":models")) // which image gets which files (ImagesTest)
+    testImplementation(project(":live-installer", "written")) // what the installer of Lumen OS Live writes (InstalledFilesTest)
+}
 
 scripts.reads("release/ota/image", "devices", "vendors", "image-plan/layer/plans")

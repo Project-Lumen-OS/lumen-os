@@ -7,7 +7,7 @@
 //                    language (InstallerScreensTest), the keys and the lock of a running install (InstallKeysTest), and the entry on the home
 //                    screen (OfferReceiverTest)
 //   pitCheck         whether the tests see a guard that is gone (pit-equivalents.tsv has the proofs of what no test can see)
-// What the programs of the image and erofs-utils say about what it writes is asked by test/readers.sh, the suite live-installer.
+// What the scripts of an image and erofs-utils say about what it writes is asked in :ota-image, which gets these classes as "written" (Written).
 plugins {
     id("lumen.host-test")
     id("lumen.pitest")
@@ -35,7 +35,7 @@ tasks.test {
     lumen.fileProperty(this, "installer.recorded", lumen.moduleDir.resolve("test/recorded"))
     systemProperty("lumen.recorded", layout.buildDirectory.dir("recorded").get().asFile.path)
     lumen.readsTree(this, "release/ota/image/blobs_allow.txt", "release/ota/image/gapps_allow.txt",
-        "release/ota/test/gapps_heads", "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt", "vendors/xgimi/lines/hb/image/blobs_allow.txt", "release/ota/image/gapps_allow_arm32.txt")
+        "release/ota/image/test/gapps_heads", "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt", "vendors/xgimi/lines/hb/image/blobs_allow.txt", "release/ota/image/gapps_allow_arm32.txt")
     for (stock in listOf("LF_SUPER_HEADS", "LF_SLOT_PARTS", "LF_KERNELS", "LF_STOCK_VNDK_APEX"))
         inputs.property(stock, providers.environmentVariable(stock).orElse(""))
 }
@@ -55,4 +55,13 @@ pitest {
     val tests = listOf("WriteGuard", "Writer", "FirstStage", "Misc", "Lp", "Planner", "Retry", "Revisions", "Consent", "InstallLock")
     targetClasses = guards.map { "org.lumen.dsuinstall.$it" }.toSet()
     targetTests = tests.map { "org.lumen.dsuinstall.${it}Test" }.toSet()
+}
+
+val written = tasks.register<Jar>("writtenJar") {
+    archiveClassifier = "written"
+    from(sourceSets.main.get().output, sourceSets.test.get().output)
+}
+configurations.create("written") {
+    isCanBeResolved = false
+    outgoing.artifact(written)
 }

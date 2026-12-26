@@ -78,6 +78,7 @@ class Init(private val files: List<Rc>, private val properties: MutableMap<Strin
         when (words[0]) {
             "setprop" -> expanded(words[2].removeSurrounding("\""))?.let { change(words[1], it) }
             "start" -> files.firstNotNullOfOrNull { it.services[words[1]] }.let { start(words[1], it) }
+            "exec" -> service(Rc.Service("exec", line.substringAfter(" -- "), emptyList()))   // init waits for it
         }
     }
 

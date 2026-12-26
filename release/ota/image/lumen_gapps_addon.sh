@@ -70,7 +70,7 @@
 # mount's own 2 s (each try) and each tree listing's 1 s timeout the worst case is about 3 s (a refused type
 # returns at once). 'check' has no budget.
 TAG=lumen_gapps_addon
-R=${Z9X_ROOT:-}        # empty on the projector; release/ota/test/gapps.sh points it at a temp dir
+R=${Z9X_ROOT:-}        # empty on the projector, a folder of the test in :ota-image
 MODE=${1:-boot}
 ALLOW=$R/system/etc/lumen/gapps_allow.txt
 CFG=$R/system/etc/lumen/gapps/sysconfig

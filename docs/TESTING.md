@@ -26,7 +26,7 @@ of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20), 
 | card, menu and hardware say different things | `LiveMenu.thePictureModeHasOneName`, `LiveMenu.anOpenMenuFollowsTheVendor` | `EyeRowTest`, `PictureTrace` |
 | the source changes while something is open | `LiveMenu.anOpenMenuFollowsTheVendor`, `LiveMenu.aChoiceForAnotherInputIsNotDoneOnThisOne`, `GameSessionTest` | `RelinkSession` (gmpf and MT9681; the Play 6 has no relink) |
 | a service or the app starts again | `LiveMenu.afterARestartOfTheVendorTheNewValueStandsEverywhere` | `HidlSessionTest`, `AidlSessionTest`, `Play6HandshakeTest`, `VendorEventsTest`, `OwedStoreTest`; `ModuleRestartTest` for a module of the Store |
-| an update does not fit what is installed | `ManifestTest` for the names that older images and other apps use, `matrixCheck` for the version codes, `CoreUpdateTest`, `UpdaterTargetsTest` | the suites of the kind `simulation` |
+| an update does not fit what is installed | `ManifestTest` for the names that older images and other apps use, `matrixCheck` for the version codes, `CoreUpdateTest`, `UpdaterTargetsTest` | `:ota-image`, the start of an update and the way back, `:live-installer`, whole installations |
 | an image has the wrong contents | `modelRules`, `matrixCheck` and the other checks of image-plan, for every model | `PartsTest`, `StockTablesTest`, `ChipTableTest` |
 | a protection does not work | the light: `HidlGuardTest`, `AidlGuardTest`, `Play6GuardTest`, `VendorGuardTest`, `LightGovernorTest`. The eyes: `HidlEyeTest`, `AidlEyeTest`, `Play6EyeTest`, the tests of `eyeguard` | `FinalInstallTest`, `InstallGuardTest`, `CatalogSigTest`, `ImagePolicyTest` for adb |
 
@@ -130,7 +130,7 @@ ends. The scripts run with `mksh`, the shell of Android, if this computer has it
 `tools/suites.tsv` has one row for each of them: its name, its kind, what it needs, what it reads, and the command. Each is a task:
 
 ```sh
-./gradlew suite-release-gapps          # one suite
+./gradlew suite-release-wave           # one suite
 ./gradlew mutantSuites                 # those that break the code on purpose and ask whether the tests see it
 ./gradlew simulations                  # whole installations and updates on made-up partitions
 ```

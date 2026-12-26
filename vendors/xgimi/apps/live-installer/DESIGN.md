@@ -178,9 +178,9 @@ So the choice never picks another system image (`Google.java`):
 - Proof: `GoogleTest` (choice, default, saved choice, channel, add-on image, fake HB end to
   end, refusals), `FetchTest` (the download against a GitHub-like server on a bad line: a speed limit per
   connection, a flow that goes silent after 16 KB, the whole path freezing again and again, a first answer that never
-  comes, 404 and 503, a redirect off the hosts, resume after a cancel, the older one-connection .part), `test/gapps_image_tests.sh` (fsck.erofs, dump.erofs owner/mode/label, the
-  image's lumen_gapps_addon.sh `check` and boot run accept the add-on built from the fixture zip AND from the real
-  MindTheGapps arm ATV zip of the HB).
+  comes, 404 and 503, a redirect off the hosts, resume after a cancel, the older one-connection .part), `GappsAddonTest` of `:ota-image` (fsck.erofs, dump.erofs
+  for owner, mode and label, and the script of the image accept the add-on that the installer makes of a made-up download). In November the real
+  MindTheGapps arm ATV zip of the HB went the same way.
 - Not proven on a projector: the HB kernel mounting this writer's erofs (fsck.erofs and the script accept it; the
   computer installer's mkfs.erofs image is the one proven live), Google sign-in after an in-trial install,
   an update keeping the add-on made this way.
@@ -357,8 +357,8 @@ Way back on the Z9X:
   table header in super is byte-equal to the recorded one and the recorded sector still starts with the recorded
   4096 bytes. An update to slot s rewrites that table first (libsnapshot), and lumen_blobs goes along to the new slot,
   so the record then names the running slot: from then on there is no stock slot and the first-start escape below
-  does not act. Host proof: `test/readers.sh` installs the fake HB with the engine and runs the gate's
-  `hb:first_engine` cases on its super, lumen_blobs_b and vbmeta_a (a hung first start goes back to stock,
+  does not act. Host proof: `FirstStartTest` of `:ota-image` installs on the made-up HB with the engine and runs the
+  gate on its super, lumen_blobs_b and vbmeta_a (a hung first start goes back to stock,
   refused after one byte of slot a's table changes). Not yet run on a projector.
 - Texts: all 18 languages, plain words, no semicolons, no long dashes, no technical words (`InstallerTextsTest`). The check
   list shows `chk_<id>` texts, the engine's own lines stand in no screen.
@@ -390,6 +390,6 @@ Way back on the Z9X:
 | MBOOT honours the BCB wipe request + `reboot,recovery` on the HB, recovery wipes /data and /metadata | UNPROVEN |
 | MBOOT boots a slot whose vbmeta is the stock vbmeta with flags 3 | PROVEN on an HB (stock vbmeta + flags 3 in both slots; stock and Lumen booted, an update switched a -> b -> a) |
 | slot t boots with copied optee/armfw/xgimiconfig; A/B fallback to s | LIKELY (the copies are byte-equal to s on the dump except filler) |
-| first-start escape: BCB, set-active read-back, refusals, the last step of each family | PROVEN host (`tools/devices/test/lumen_ota_test.sh` first_*); live UNPROVEN |
+| first-start escape: BCB, set-active read-back, refusals, the last step of each family | PROVEN host (`FirstStartTest` of `:ota-image`); live UNPROVEN |
 | X50: dump facts of 4.1, plan on the real X50 head, fake X50 install end to end (every model of the family: `X50Test`), the image's lumen_blobs.sh accepts the engine's 16 MiB partition (11 of 11, sys.lumen.nui=ok) | PROVEN host |
 | X50: boot HAL in the DSU, MBOOT with flag-3 vbmeta_b, slot b first boot, recovery wipe via BCB, A/B fallback | UNPROVEN |

@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /**
  * The finishing step (Finish): the request to the boot gate's root step (lumen_ota.sh finish), the
  * answer read, the hold of the remote only for that window, and the decision what follows. Plain Java, a fake property
- * store and clock; the root step itself: tools/devices/test/lumen_ota_finish_test.sh.
+ * store and clock; the root step itself: LastCopyTest of :ota-image.
  */
 public final class FinishTest {
     /** Props of a unit: setprop log, the gate answering after {@code after} ms with {@code answer} ("" = never). */

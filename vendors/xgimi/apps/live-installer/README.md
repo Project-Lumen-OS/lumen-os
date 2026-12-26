@@ -13,7 +13,7 @@ the catalog of Lumen OS Live is made of the same lines.
   a stock system, and the keys and the lock of the screens until the install ends (DESIGN.md 2b). They want `mke2fs`.
 - Whether these tests see a guard that is gone: `./gradlew :live-installer:pitCheck`. A new mutant that survives needs a test, or its
   proof in `test/pit-equivalents.tsv`.
-- What the programs of an image and erofs-utils say about what the installer writes: `./gradlew suite-live-installer`. The root wrapper:
+- What the scripts of an image and erofs-utils say about what the installer writes: `./gradlew :ota-image:check`. The root wrapper:
   `./gradlew :live-installer-image:check`.
 - Files of real projectors are never in the tree. Who has them runs `RealStockTest`, which names the variable for each.
 - The check details on screen are plain words (`CheckText`, `res/values*/strings_details.xml`). The app speaks every

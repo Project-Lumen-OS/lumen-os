@@ -1,6 +1,6 @@
 # The first 4 KiB of the same small add-on as broken.hex, as the install from Lumen OS Live writes it now: volume name
 # lumen_gapps, no feature flag. The writer's own host test checks that it still writes exactly these bytes and that
-# the stock kernels mount them; gapps.sh checks that the boot reader's repair turns broken.hex into them.
+# the stock kernels mount them; GappsAddonTest checks that the boot reader's repair turns broken.hex into them.
 # Hex, 32 bytes a line; lines starting with # are notes.
 0000000000000000000000000000000000000000000000000000000000000000
 0000000000000000000000000000000000000000000000000000000000000000

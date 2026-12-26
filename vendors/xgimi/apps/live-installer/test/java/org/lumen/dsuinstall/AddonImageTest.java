@@ -127,7 +127,7 @@ final class AddonImageTest {
     }
 
     private static byte[] head(String name) throws Exception {
-        List<String> lines = Files.readAllLines(new File(System.getProperty("lumen.gsi"), "release/ota/test/gapps_heads/" + name).toPath());
+        List<String> lines = Files.readAllLines(new File(System.getProperty("lumen.gsi"), "release/ota/image/test/gapps_heads/" + name).toPath());
         lines.removeIf(l -> l.startsWith("#"));
         return HexFormat.of().parseHex(String.join("", lines).replace(" ", ""));
     }

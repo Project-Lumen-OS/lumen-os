@@ -35,7 +35,7 @@
 # Writes only its own files; init writes the fastbootd request into misc (bootloader message) exactly
 # as for 'adb reboot fastboot'. No HAL call, no /data access: a few short process spawns per boot.
 
-R=${Z9X_ROOT:-}        # empty on the projector; tools/devices/test/lumen_ota_test.sh points it at a temp dir
+R=${Z9X_ROOT:-}        # empty on the projector, a folder of the test in :ota-image
 D=$R/metadata/lumen_rescue
 # The state folder of an image before the files were named by their function (platform/image/lumen_legacy_names.tsv): this script reads it
 # at 'on init', before lumen_migrate.sh (post-fs-data), so it moves it itself, once.

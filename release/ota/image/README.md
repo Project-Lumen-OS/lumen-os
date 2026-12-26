@@ -26,9 +26,8 @@ What ends a start that never completes (8 starts of system_server, or 15 minutes
    row, and only for a half that never completed a start, so that the bootloader takes its tries of it.
 4. Lumen OS Live: a restart, which is the stock system.
 
-`ota_props.txt` has the properties of the Z9X. Host test of all of it, with the data of every family and with the boot rescue:
-`sh tools/devices/test/lumen_ota_test.sh`. The device shell is mksh, a ksh, so the test runs the scripts under ksh too
-where there is one.
+`ota_props.txt` has the properties of the Z9X. `./gradlew :ota-image:check` plays all of it, with the data of every family, a boot HAL and a bootloader that keep the
+halves in misc, and the boot rescue (`test/kotlin/org/lumen/ota/start`).
 
 `ro.lumen.keys=release` is true only in an image that was packed with its signed files (`tools/sign/README.md`). An unsigned one goes nowhere.
 
@@ -117,7 +116,7 @@ feature, the old name and 0x6e, the rest zero, its block count within the partit
 write (`conv=fsync`), read-only again, buffers flushed, read back, then the mount again. Once per unit: the marker
 `/metadata/lumen_gapps_addon/repair` = `try|done|fail <slot> <build> [why]` before the write and after the read-back;
 with it, never again. Anything else is refused without a write; the log line says `repair:refused <why>`,
-`repair:failed <why>` or `repair:done`. The heads it goes by: `release/ota/test/gapps_heads` (`gapps.sh` repairs
+`repair:failed <why>` or `repair:done`. The heads it goes by: `release/ota/image/test/gapps_heads` (`GappsAddonTest` repairs
 broken.hex into fixed.hex; the Lumen OS Live writer's own host test holds both to the writer and to the stock kernels).
 Bounded: one 2 s budget for the whole run (`bad:slow` when used up), the ext4 mount 2 s, each tree listing
 1 s: at most about 3 s while init waits (the PWM watchdog margin is ~7 s).
@@ -128,8 +127,8 @@ DfuService, GoogleOneTimeInitializer, GoogleCalendarSyncAdapter, GoogleFeedback)
 helpers that are not in the zip (LineageCustomizer, LineageGoogleSetupWraithOverlay).
 
 Gates: the plan of each model (`image-plan/layer/parts/gapps_addon.tsv`: the files byte for byte with their modes and labels) and
-`./gradlew guardAddOns` for the lists. `./gradlew addOnList -Pdownload=<zip> -Purl=<address>` prints the block of a new download. Host tests:
-`sh release/ota/test/gapps.sh` (the row `release-gapps` of `tools/suites.tsv`, its mutants `release-ota-gapps-mutate`).
+`./gradlew guardAddOns` for the lists. `./gradlew addOnList -Pdownload=<zip> -Purl=<address>` prints the block of a new download. Its tests:
+`GappsAddonTest` of `./gradlew :ota-image:check`.
 
 ## 3. Properties and broadcasts the projector app may use
 

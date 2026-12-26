@@ -14,8 +14,7 @@ import org.junit.jupiter.api.Test;
 
 /**
  * The updater asks the boot gate of the image through a property, and init starts what belongs to its value. A request that
- * the image does not know would wait for an answer that never comes. The answers: tools/devices/test/lumen_ota_test.sh and
- * lumen_ota_finish_test.sh.
+ * the image does not know would wait for an answer that never comes. The answers: the tests of :ota-image.
  */
 public final class GateRequestsTest {
     @Test

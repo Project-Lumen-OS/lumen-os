@@ -76,7 +76,7 @@
 # and reads it back; its kill switch: ro.lumen.tostock=0. 'finish' writes the OTHER
 # half's copy of the partitions ro.lumen.ota.last_copy names, with the running half's own bytes.
 
-R=${LUMEN_OTA_ROOT:-}  # empty on the projector; tools/devices/test/lumen_ota_test.sh points it at a temp dir
+R=${LUMEN_OTA_ROOT:-}  # empty on the projector, a folder of the test in :ota-image
 D=$R/metadata/lumen_ota
 CONF=$R/system/etc/lumen/ota_gate.conf
 HAL=android.hardware.boot.IBootControl/default
@@ -678,7 +678,7 @@ fi
 # no list, a name that is not a plain partition name or one FwSet never copies, a missing half, halves of other sizes.
 FINISH_TRIES=2
 FINISH_TIMEOUT=300      # s per read or write of one partition (150 MB on the X50: about 2 s)
-# vendors/xgimi/modules/lumen-fwcopy FwSet.NEVER, POST_ONLY and DYNAMIC (tools/devices/test/lumen_ota_finish_test.sh pins them)
+# vendors/xgimi/modules/lumen-fwcopy FwSet.NEVER, POST_ONLY and DYNAMIC (LastCopyTest asks for each of them)
 FINISH_NEVER=" vbmeta mmcblk0 mmcblk0boot0 mmcblk0boot1 uenv recovery init_boot vendor_boot xgimicri xgimisps \
 xgimidatabase persist project_id tvcertificate tvcustomer factory calibration frp misc metadata userdata cache super \
 rom_emmc_boot system system_ext product vendor odm vendor_dlkm odm_dlkm system_dlkm "

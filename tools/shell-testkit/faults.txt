@@ -2035,3 +2035,751 @@ conf serial 1
 conf no print
 -FINGERPRINT=
 +#FINGERPRINT=
+
+== release/ota/image/lumen_ota.sh
+# an update: when it is taken back
+
+the update is no update
+-[ -n "$src" ] && [ "$src" != "$cur" ]
+-}
+-
+-gate_off
++false
++}
++
++gate_off
+
+one attempt too many
+-elif [ "$n" -gt "$MAX_ATTEMPTS" ]; then rb="boot attempts"
++elif [ "$n" -gt $((MAX_ATTEMPTS + 1)) ]; then rb="boot attempts"
+
+one attempt too few
+-elif [ "$n" -gt "$MAX_ATTEMPTS" ]; then rb="boot attempts"
++elif [ "$n" -ge "$MAX_ATTEMPTS" ]; then rb="boot attempts"
+
+a marked half taken back
+-      0) nr="slot $cur is already marked successful" ;;
++      0) ;;
+-  if [ "$M_CUR" = 0 ]; then
++  if false; then
+
+taken back during the merge
+-        cancelled) nr="the update was cancelled (system written again)" ;;
+-
+
+taken back to a half that cannot start
+-        1) nr="slot $other is not bootable" ;;
+-
+
+taken back without knowing the mark
+-      2) nr="cannot read whether slot $cur is marked (boot HAL)" ;;
+-
+
+the switch not read back
+-  [ "$HV" = "$1" ] && return 0
+-  say "active slot reads $HV after setActiveBootSlot($1)"
+-  return 1
++  return 0
+
+the switch of bootctl not read back
+-      say "active slot reads $HV after set-active-boot-slot $1"; return 1
++      return 0
+
+the restart forgotten
+-  setprop sys.powerctl "reboot,lumen-ota-rollback"
+-
+
+no reason kept
+-  put "$D/rolledback" "$(date +%Y%m%d-%H%M%S) $cur $1"
+-
+
+the gate has no switch
+-gate_off() { [ "$(getprop ro.lumen.ota.gate)" = "0" ]; }
++gate_off() { false; }
+
+no drill
+-  if [ "$(getprop ro.lumen.ota.test_fail)" = 1 ]; then
++  if false; then
+
+a record of an earlier update holds
+-  if [ "$n" = 1 ] && [ "$(firstword "$D/no_rollback")" = "$cur" ]; then
++  if false; then
+
+taken back twice
+-      put "$D/no_rollback" "$cur rollback to $other did not take effect"
+-
+
+the marker of the crash loop later
+-[ "$sc" -ge "$START_MAX" ]
++[ "$sc" -gt "$START_MAX" ]
+
+no time limit
+-  rollback "no boot_completed within ${DEADLINE}s" && exit 0
+-
+
+a start that hangs stays
+-  setprop sys.powerctl "reboot,lumen-ota-stuck"
+-  ;;
++  ;;
+
+# a good one
+
+marked without a look at the health
+-  hw=$(health_ok); hok=$?
++  hw=; hok=0
+
+the lamp may stand still
+-  for s in $HEALTH; do
++  for s in zygote; do
+
+a crash of system_server is healthy
+-    *) [ "$sc" -le 1 ] || {
++    *) [ "$sc" -le 9 ] || {
+
+the mark not read back
+-    1) say "mark accepted, but slot $cur reads back as not marked" ;;
++    1) return 0 ;;
+
+the verifier marks the update
+-      pending|rollback) say "update_verifier: not run
++      never) say "update_verifier: not run
+
+no wait before the health
+-  [ "$1" = health ] && sleep $HEALTH_DELAY
+-
+
+# the answers of the boot HAL
+
+yes with something behind it
+-    0:1) return 0 ;;
++    0:1*) return 0 ;;
+
+no without a word
+-    70:0) return 1 ;;
++    70:*) return 1 ;;
+
+no time limit for the HAL
+-  say "boot HAL call $hc failed (rc $rc): 
++  say "boot HAL call $hc failed: 
+
+bootctl never helps
+-  [ -x "$BOOTCTL" ] || return 2
+-  bc_flag "$2" "$3"
++  return 2
+
+the count asks the HAL
+-  if gate_off; then setprop sys.lumen.ota none; exit 0; fi
+-  if ota_slot; then
++  HK=aidl; is_marked 0 >/dev/null 2>&1
++  if gate_off; then setprop sys.lumen.ota none; exit 0; fi
++  if ota_slot; then
+
+# ota_gate.conf
+
+a key twice
+-    case "$seen" in *" $k "*) CONF_WHY="line $ln: $k given twice"; return 1 ;; esac
+-
+
+an unknown key
+-      *) CONF_WHY="line $ln: unknown key"; return 1 ;;
++      *) continue ;;
+
+a number with a zero in front
+-  case "$1" in ''|*[!0-9]*|0?*|?????*) return 1 ;; esac
++  case "$1" in ''|*[!0-9]*|?????*) return 1 ;; esac
+
+a lamp that nobody watches
+-    case " $HEALTH " in *" $LAMP "*) ;; *) CONF_WHY="lamp is not in health"; return 1 ;; esac
++    :
+
+a service with any name
+-name_ok() { case "$1" in ''|*[!a-z0-9_.-]*) return 1 ;; esac
++name_ok() { case "$1" in ''|*[!a-z0-9_.-]*) return 0 ;; esac
+
+a missing key
+-    case "$seen" in *" $k "*) ;; *) CONF_WHY="$k missing"; return 1 ;; esac
++    :
+
+# the files of its own
+
+a state file written in place
+-  put_t=$1.$$.tmp 
++  put_t=$1 
+
+what a loss of power left stays
+-  rm -f "$D"/*.tmp 2>/dev/null
++  :
+
+the log grows
+-LOG_MAX=65536
++LOG_MAX=99999999
+
+the older image does not learn of the way back
+-  put "$D/rolledback" "$(date +%Y%m%d-%H%M%S) $cur $1"
+-  mirror
++  put "$D/rolledback" "$(date +%Y%m%d-%H%M%S) $cur $1"
+
+init waits for the delete of the cache
+-mv "$pc" "$pc.lumen_old" 2>/dev/null ||
++false ||
+
+a cache that stays counts as gone
+-|| { timeout 2 rm -rf "$pc" 2>/dev/null; [ ! -e "$pc" ]; }; then
++|| true; then
+
+# the first start after an installation
+
+back to a half that is no stock
+-    *) TS_WHY="vbmeta$other flags $vf: no stock system in slot $other"; return 1 ;;
++    *) ;;
+
+back without a record
+-    3) stock_record || {
++    3) true || {
+
+the table of the stock not compared
+-  [ "$th" = "${rtab#*:}" ] || {
++  true || {
+
+the system of the stock not compared
+-  [ "$hd" = "${rsys#*:}" ] || {
++  true || {
+
+the record of the other half
+-  [ "$rs" = "$other" ] || {
++  true || {
+
+back during an update
+-  if [ -e "$R/metadata/ota/snapshot-boot" ]; then TS_WHY="an update is pending"; return 1; fi
+-
+
+back during a merge
+-  if [ "$MS" != none ]; then TS_WHY="snapshot merge status ${MS:-unknown}"; return 1; fi
+-
+
+back from a half that has started before
+-    0) say "escape: slot $cur is marked successful: not a first start"; return 1 ;;
++    0) ;;
+
+the data of Lumen OS stay for the stock
+-  if ! bcb_wipe lumen-firstboot; then
++  if false; then
+
+switched without the request
+-say "escape: the wipe request could not be written"; return 1; fi
++say "escape: the wipe request could not be written"; fi
+
+restarted into the system
+-  setprop sys.powerctl reboot,recovery
++  setprop sys.powerctl reboot
+
+no last look
+-  completed && return 0
+-  if ! bcb_wipe
++  if ! bcb_wipe
+
+no way to turn it off
+-  if [ "$(getprop ro.lumen.tostock)" = 0 ]; then
++  if false; then
+
+restarts without end
+-  if [ "$n" -ge $RESTARTS_MAX ]; then
++  if false; then
+
+the restarts of the other half
+-  [ "$s" = "$cur" ] || n=0
+-  if [ "$n" -ge $RESTARTS_MAX ]
++  if [ "$n" -ge $RESTARTS_MAX ]
+
+a half that has started is restarted
+-    0) say "escape: slot $cur completed a start before (marked successful): it stays as it is"; return ;;
++    0) ;;
+
+the way back in a trial
+-  [ "$(getprop ro.gsid.image_running)" = 1 ] && exit 0
+-  mkdir
++  mkdir
+
+the gate acts in a trial
+-if [ "$(getprop ro.gsid.image_running)" = 1 ]; then
+-  case
++if false; then
++  case
+
+# the last copy before the switch
+
+read before the vendor has written
+-    sync; fin_flush "$src" "$dst"
+-    h1=
++    h1=
+
+read out of the cache
+-      sync; fin_flush "$dst" "$src"
++      sync
+
+the copy not checked
+-      if [ "$h1" = "$h2" ] && [ "$h1" = "$h3" ]; then
++      if true; then
+
+the running half not read again
+-      if [ "$h1" = "$h2" ] && [ "$h1" = "$h3" ]; then
++      if [ "$h1" = "$h2" ]; then
+
+the copy not read
+-      if [ "$h1" = "$h2" ] && [ "$h1" = "$h3" ]; then
++      if [ "$h1" = "$h3" ]; then
+
+one try
+-FINISH_TRIES=2
++FINISH_TRIES=1
+
+any partition
+-    case "$FINISH_NEVER" in *" $n "*) fin_bad "never $n" ;; esac
+-
+
+vbmeta copied
+-FINISH_NEVER=" vbmeta 
++FINISH_NEVER=" 
+
+the name of a half
+-*[!a-z0-9_]*|*_a|*_b) fin_bad
++*[!a-z0-9_]*) fin_bad
+
+over an update that waits
+-  [ "$(getprop sys.lumen.ota)" = pending ] && fin_bad "pending"
+-
+
+halves of other sizes
+-[ -n "$zs" ] && [ "$zs" -gt 0 ] && [ "$zs" = "$zd" ] ||
++[ -n "$zs" ] ||
+
+a half that is not there
+-  [ -e "$src" ] && [ -e "$dst" ] || { FWHY="no $1 in both halves"; return 2; }
+-
+
+ok before the copy
+-  setprop sys.lumen.ota.finish copying
++  setprop sys.lumen.ota.finish ok
+
+copied over the running half
+-  src=$R/dev/block/by-name/$1$cur; dst=$R/dev/block/by-name/$1$other
++  src=$R/dev/block/by-name/$1$other; dst=$R/dev/block/by-name/$1$cur
+
+ok after a failure
+-    fin_one "$n" || fin_bad "$FWHY"
++    fin_one "$n" || true
+
+a write error called a change
+-      fw=write
++      fw=changed
+
+# Lumen OS Live asks to be written again
+
+any version
+-  printf '%s\n' "$v" | grep -qxE '[0-9]+\.[0-9]+\.[0-9]+(-[0-9a-z]+)*' || next_bad
++  true || next_bad
+
+a version without end
+-  [ ${#v} -le 40 ] || next_bad "version too long"
+-
+
+any model
+-  case "$m" in ''|*[!A-Z0-9,]*) next_bad "models
++  case "$m" in x) next_bad "models
+
+models with spaces
+-$(getprop ro.lumen.models | tr ' ' ',')
++$(getprop ro.lumen.models)
+
+models in small letters
+-*[!A-Z0-9,]*) next_bad "models
++*[!A-Za-z0-9,]*) next_bad "models
+
+a request without models
+-printf 'version=%s\nmodels=%s\n' "$v" "$m"
++printf 'version=%s\n' "$v"
+
+a request that all can read
+-chmod 600 "$t"
++chmod 644 "$t"
+
+an installed system asks
+-[ "$1" = next ] && next_bad not_live
+-
+
+no answer to the updater
+-    setprop sys.lumen.ota.next ok
+-
+
+== release/ota/image/lumen_ota.rc
+
+nobody hears the request
+-on property:sys.lumen.ota.request=next
+-    start lumen_ota_next
+-
+
+the service without its rights
+-lumen_ota.sh next
+-    user root
+-    group root system
+-    seclabel u:r:su:s0
++lumen_ota.sh next
++    user root
++    group root system
++    seclabel u:r:shell:s0
+
+the count not at the start
+-    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_ota.sh count
+-
+
+nobody decides
+-    start lumen_ota_decide
+-    start lumen_ota_watch
++    start lumen_ota_watch
+
+nobody looks at the health
+-on property:sys.boot_completed=1 && property:sys.lumen.ota=pending
+-    start lumen_ota_health
+-
+
+the user cannot keep it
+-    start lumen_ota_mark
+-
+
+nobody makes the last copy
+-    start lumen_ota_finish
+-
+
+== release/ota/image/lumen_escape.sh
+
+a quarter of an hour less
+-LIMIT=900 
++LIMIT=600 
+
+one start less
+-STARTS=8 
++STARTS=7 
+
+it does not wait for the gate
+-    if gate_acts; then
++    if false; then
+
+it waits for the gate for ever
+-  if [ "$t" -lt $LIMIT ]; then
+-    n=
++  if [ "$t" -lt $LIMIT ] || gate_acts; then
++    n=
+
+it waits for a gate that has given up
+-  [ "$nr" != "$cur" ]
++  true
+
+no last look
+-  completed && { say "completed after all"; exit 0; }
+-
+
+the row of restarts goes on after a good start
+-  live || rm -f "$D/restarts" 2>/dev/null
+-
+
+a trial goes into fastbootd
+-    setprop sys.powerctl reboot
++    setprop sys.powerctl reboot,fastboot
+
+a trial like an installation
+-live() { [ "$(getprop ro.gsid.image_running)" = 1 ]; }
++live() { false; }
+
+no wait for the boot logger
+-  sleep 15
+-
+
+== release/ota/image/lumen_rescue.sh
+
+one start later
+-RESCUE_AFTER=3 
++RESCUE_AFTER=4 
+
+it does not wait for the gate
+-    if ota_waits &&
++    if false &&
+
+it waits for the gate for ever
+-[ "$n" -lt $((RESCUE_AFTER + OTA_GRACE)) ]
++true
+
+no switch
+-off() { [ "$(getprop ro.lumen.rescue)" = 0 ] || [ -e "$D/off" ]; }
++off() { false; }
+
+no file as a switch
+- || [ -e "$D/off" ]; }
++; }
+
+the starts of the other half
+-  if [ "$s" != "$cur" ]; then
++  if false; then
+
+the row not begun anew
+-echo "0 $cur" 2>/dev/null > "$D/count"; then
+-      say "RESCUE
++true; then
++      say "RESCUE
+
+a completed start does not count
+-  if echo "0 $cur" 2>/dev/null > "$D/count"; then say "boot completed
++  if true; then say "boot completed
+
+a gate that has given up
+-  [ "$nr" != "$cur" ]
++  true
+
+the switch of an older image
+-[ -d "$R/metadata/z9x_rescue" ] && [ ! -e "$D" ] && mv
++false && mv
+
+the log grows
+-LOG_MAX=65536
++LOG_MAX=99999999
+
+== release/ota/image/lumen_rescue.rc
+
+not counted
+-    exec u:r:su:s0 root root -- /system/bin/sh /system/etc/lumen/lumen_rescue.sh count
+-
+
+a good start not counted
+-    start lumen_rescue_ok
+-
+
+== release/ota/image/lumen_gapps_addon.sh
+
+update slot never recognised
+-[ "$upd" = 1 ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 1
++[ "$upd" = 9 ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 1
+
+every slot an update slot
+-[ "$upd" = 1 ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 1
++[ "$upd" = 1 ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 0
+
+gate switch ignored
+-[ "$upd" = 1 ] && [ "$(getprop ro.lumen.ota.gate)" != 0 ] || return 1
++[ "$upd" = 1 ] || return 1
+
+no_rollback ignored
+-[ "$nr" != "$cur" ]
++[ "$nr" != "_x" ]
+
+indicator compared with itself
+-[ -z "$src" ] || [ "$src" = "$cur" ] || upd=1
++[ -z "$src" ] || [ "$src" = "$src" ] || upd=1
+
+no indicator = update slot
+-[ -z "$src" ] || [ "$src" = "$cur" ] || upd=1
++[ "$src" = "$cur" ] || upd=1
+
+update slot still writes the marker
+-    if ota_waits; then
++    if ota_waits; then
++      echo "$rn $cur $bid" > "$OFF"
+
+update slot turned off for this start
+-Google services stay on (the OTA gate rolls the update back by itself)"
++Google services stay on (the OTA gate rolls the update back by itself)"; fail off "update slot"
+
+threshold moved
+-if [ "$s" = "$cur" ] && [ "$rn" -ge 3 ]; then
++if [ "$s" = "$cur" ] && [ "$rn" -ge 4 ]; then
+
+no log line for ok
+-glog "ok: $n files ($fs${REP:+, $REP})"
+
+no log line for a failure
+-  glog "$1${2:+: $2}"
+-
+
+log before the partition check
+-LOGON=                 #
++LOGON=1                #
+
+log never rotated
+--size +16384c 2>/dev/null)" ] || mv -f
++-size +99999999c 2>/dev/null)" ] || mv -f
+
+log keeps growing in place
+-mv -f "$LOG" "${LOG%.txt}.old" 2>/dev/null
++: "$LOG" 2>/dev/null
+
+log without the time
+-: $1 ($ms ms)"
++: $1"
+
+log without the update flag
+-update ${upd:-0}:
++update 0:
+
+log without the start number
+-start ${rn:-?}
++start ?
+
+log overwritten every start
+-2>/dev/null >> "$LOG"
++2>/dev/null > "$LOG"
+
+log open error printed
+-2>/dev/null >> "$LOG"
++>> "$LOG"
+
+no shared signal
+-  setprop sys.lumen.gapps "$sv"
+-
+
+shared signal after the old name
+-  setprop sys.lumen.gapps "$sv"
+-  setprop sys.lumen.gapps_addon "$1"
++  setprop sys.lumen.gapps_addon "$1"
++  setprop sys.lumen.gapps "$sv"
+
+shared signal ok in the old word
+-ok) sv=mounted:$NOV ;;
++ok) sv=ok ;;
+
+shared signal without the overlay count
+-  NOV=$((NOV + 1))
+-
+
+the Google edition not builtin
+-skip) sv=builtin ;;
++skip) sv=skip ;;
+
+the Google edition as an add-on
+-skip) sv=builtin ;;
++skip) sv=mounted:1 ;;
+
+a failure said as on
+-*) sv=$1 ;;
++*) sv=builtin ;;
+
+repair: anything before the superblock
+-  [ -z "$(hx 0 1024 | tr -d 0)" ] || { echo boot-area; return; }
+-
+
+repair: no erofs magic
+-*) echo magic; return ;;
++*) ;;
+
+repair: a superblock checksum
+-p=$p$Z8$Z8;
++p=$p????????????????;
+
+repair: another block size
+-p=${p}0c002400;
++p=${p}????2400;
+
+repair: any inode count
+-p=$p????000000000000;
++p=$p????????????????;
+
+repair: any build time
+-p=${p}80075c4900000000$Z8;
++p=${p}????????????????$Z8;
+
+repair: any uuid
+-p=$p????????$Z8$Z8$Z8$Z8$Z8$Z8;
++p=$p????????$Z8$Z8????????????????????????????????;
+
+repair: any name and incompat
+-p=$p$1;
++p=$p????????????????????????????????????????;
+
+repair: any tail
+-p=$p$Z8$Z8$Z8$Z8$Z8$Z8$Z8$Z8$Z8$Z8$Z8;
++p=$p*;
+
+repair: any root inode
+-  case "$(hx 1152 84)" in $GSB_ROOT) ;; *) echo root; return ;; esac
+-
+
+repair: blocks beyond the partition
+-  [ "$b" -ge 2 ] && [ $((b * 8)) -le "$n" ] || echo size
+-
+
+repair: no partition size
+-  case "$b.$n" in *[!0-9.]*|.*|*.) echo size; return ;; esac
+-
+
+repair: tried twice
+-  if [ -z "$why" ] && [ -e "$FIX" ]; then
++  if false; then
+
+repair: in check too
+-  [ "$MODE" = boot ] || return 1
+-
+
+repair: over the budget
+-  budget repair
+-
+
+repair: written while read-only
+-blockdev --setrw "$dev" 2>/dev/null || { REP="repair:refused read-only"; say "$REP"; return 1; }
++blockdev --setrw "$dev" 2>/dev/null
+
+repair: written without its marker
+-    blockdev --setro "$dev" 2>/dev/null; REP="repair:refused marker"; say "$REP"; return 1; }
++    : ; }
+
+repair: marker after the write
+-  echo "try $cur $bid" 2>/dev/null > "$FIX" || {
++  true || {
+
+repair: left read-write
+-  blockdev --setro "$dev" 2>/dev/null || say "cannot set $dev read-only"
+-
+
+repair: read back from the cache
+-  blockdev --flushbufs "$dev" 2>/dev/null
+-
+
+repair: not read back
+-then why=$(sbwhy "$GSB_NEW"); else
++then why=; else
+
+repair: a failed write unseen
+-if [ "$wr" = 0 ]; then
++if true; then
+
+repair: no fsync
+-conv=notrunc,fsync
++conv=notrunc
+
+repair: another offset
+-seek=1088 count=20
++seek=1089 count=20
+
+repair: another name
+-printf 'lumen_gapps\000
++printf 'lumen_gappz\000
+
+repair: read back against the old mark
+-GSB_NEW=6c756d656e5f6761707073000000000000000000
++GSB_NEW=6c756d656e5f67617070735f6164646f6e000000
+
+repair: no done marker
+-  echo "done $cur $bid" 2>/dev/null > "$FIX"
+-
+
+repair: no fail marker
+-    echo "fail $cur $bid $why" 2>/dev/null > "$FIX"
+-
+
+repair: at every start
+-mnt || { sbfix && mnt; } ||
++{ sbfix; mnt; } ||
+
+repair: not said in the ok line
+-glog "ok: $n files ($fs${REP:+, $REP})"
++glog "ok: $n files ($fs)"
+
+repair: not said in the failure
+-fail bad:mount "$dev${REP:+ ($REP)}"
++fail bad:mount "$dev"

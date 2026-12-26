@@ -2,7 +2,7 @@
 # from Lumen OS Live wrote it from the rename of its erofs volume name to the fix: its 17-byte volume name
 # lumen_gapps_addon runs over feature_incompat (0x6e at 1104), which the stock kernels refuse. Every other byte equals
 # fixed.hex. Hex, 32 bytes a line; lines starting with # are notes. The writer's own host test holds it to the
-# kernels' superblock rules and to the writer; gapps.sh: the boot reader's one repair turns this head into fixed.hex.
+# kernels' superblock rules and to the writer; GappsAddonTest: the boot reader's one repair turns this head into fixed.hex.
 0000000000000000000000000000000000000000000000000000000000000000
 0000000000000000000000000000000000000000000000000000000000000000
 0000000000000000000000000000000000000000000000000000000000000000

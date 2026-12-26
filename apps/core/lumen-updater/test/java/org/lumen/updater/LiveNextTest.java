@@ -13,7 +13,7 @@ import org.junit.jupiter.api.Test;
 /**
  * Lumen OS Live's "Restart and reinstall with VERSION" (LiveNext): the version checked, the request to the boot gate's
  * root step (lumen_ota.sh next) and its answer read. Plain Java, a fake property store and clock; the root step itself:
- * tools/devices/test/lumen_ota_test.sh live_next*.
+ * LiveTrialTest of :ota-image.
  */
 public final class LiveNextTest {
     /** Props of a unit: setprop log, the gate answering after {@code after} ms with {@code answer} ("" = never). */

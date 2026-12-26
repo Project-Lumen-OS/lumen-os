@@ -19,7 +19,7 @@
 # /metadata/lumen_ota/no_rollback does not name this slot. The gate acts first (a rollback after 4 system_server
 # starts or 480 s, or reboot,lumen-ota-stuck). Once it wrote no_rollback for this slot, or the slot is marked, the
 # rules above apply again. The 15 min hold even while the gate can act, should its watch not run.
-R=${LUMEN_OTA_ROOT:-}  # empty on the projector; tools/devices/test/lumen_ota_test.sh points it at a temp dir
+R=${LUMEN_OTA_ROOT:-}  # empty on the projector, a folder of the test in :ota-image
 D=$R/metadata/lumen_ota
 LIMIT=900              # s awake without boot_completed
 STARTS=8               # starts of system_server without boot_completed
