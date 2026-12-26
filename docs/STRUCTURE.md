@@ -5,7 +5,7 @@
 | `apps/` | the apps of Lumen OS, one folder for each: `home`, `setup`, `files`, `store`, `updater`, `tvinput`, `miracast`, `airplay`, `keyboard`, `live-installer`, and `LumenProjector`, which has the quick menu and all settings of the projector |
 | `apps/core/` | modules that several apps share, such as `lumen-ui` (look and theme), `lumen-menu`, `lumen-hdmi`, `lumen-signal`. Each has its texts, its resources and its tests beside its code |
 | `apps/overlays/` | resource overlays for Android itself |
-| `vendors/<vendor>/` | everything about the projectors of one manufacturer: `hal` (the ways to talk to the hardware), `lines` and `platforms` (what the models of one family share), `modules`, `remotes`, `kernel`, `image` |
+| `vendors/<vendor>/` | everything about the projectors of one manufacturer: `hal` (the ways to talk to the hardware), `lines` and `platforms` (what the models of one family share), `modules` (what several of its adapters or apps share), `apps` (apps that only its projectors have), `remotes`, `kernel`, `image` |
 | `devices/<model>/` | what only this model has: `model.toml`, its menu, its files for the image, its public certificates ([README](../devices/README.md)). A folder has the model code of the manufacturer, `./gradlew models` prints them with their names |
 | `platform/` | files and kernel modules for every image, whoever made the projector |
 | `lineage/` | the Android base: the pinned sources, our patches, the recipes of the bases. In `gmsprops` the Google sign-in helper of the images |
@@ -18,6 +18,21 @@
 | `docs/` | these guides, and the guides for people who only use Lumen OS (`docs/install`, `docs/guide`) |
 
 In the root: `inputs.lock` lists the files that Git cannot hold, `android-sdk.lock` and `android-tools.lock` the parts of the Android SDK, `gradle/libs.versions.toml` the libraries of the tests.
+
+## Where something new goes
+
+| what it is | where |
+|---|---|
+| a rule, a row of the menu, a window that is the same for every maker | a module of `apps/core`, or `apps/LumenProjector` |
+| a call to the vendor, its code, a property or a file of its firmware | the adapter `vendors/<vendor>/hal/<interface>`, or `vendors/<vendor>/modules` if several adapters need it |
+| a fact about a model: a row of its menu, a table, a file of its image | `devices/<model>`, or the highest family for which it is true |
+
+Shared code asks for no maker and no model. It has an interface that the adapter implements, such as `AkHost` or `SleepPath`, and what a maker adds to a shared page its
+adapter installs when the app starts, as in `StockSystemPage`. A name that a vendor really has stands in one class: the property of the model code in `UnitModel` of `lumen-system`,
+the keys of the audio HAL in `HalSink` of `lumen-audio`.
+
+Some words of the code: the **stock** is the firmware of the maker. **gmpf** is the service of XGIMI for light, motors, picture and power, over HIDL or AIDL. **AK** is the
+auto keystone and **AF** the autofocus. **STR** is the deep sleep, suspend to RAM. **Live** is Lumen OS started from the stock without an installation.
 
 ## Families
 

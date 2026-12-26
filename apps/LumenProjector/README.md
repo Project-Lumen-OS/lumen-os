@@ -9,7 +9,7 @@ The app that is the projector: its menu, its keys, its picture, light and geomet
 | `app.modules` | what every recipe includes: `core`, the door to `parts`, and the shared modules of `apps/core` |
 | `AndroidManifest.xml` | what belongs to the app `org.lumen.projector` itself. The Z9X HB and the KD11CN patch it, the Play 6 and the MT9681 have their own. Every module, part and adapter brings its components and permissions in `manifest/<name>.xml` |
 | `vendors/<maker>/hal/<interface>` | everything that one interface to the hardware has alone: the clients with their codes, the rows of the menu, its own screens and texts |
-| `vendors/xgimi/app` | what every XGIMI projector app takes beside that, and what those with the gmpf interface take |
+| `vendors/xgimi/app` | the lines that every recipe of an XGIMI projector app includes, and those with the gmpf interface |
 
 `core` and `parts` name no maker and no interface. They ask the class `Family` of the adapter, or an interface of their own that the adapter implements, as `ZoomIo` and `AkHost`.
 
