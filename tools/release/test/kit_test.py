@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""kit_test.py: BUILD_INFO.txt (build_info.py) and the kit of a release of Lumen OS Live alone or for the computer (ota.sh kit), with the real programs
+"""kit_test.py: BUILD_INFO.txt (build_info.py) and the kit of a release of Lumen OS Live alone (ota.sh kit), with the real programs
 on a small image that is made here (release/ota/test/finished_fixture.py): python3 tools/release/test/kit_test.py"""
 import hashlib
 import os
