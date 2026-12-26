@@ -45,20 +45,9 @@ ok("keyboard own part is own", L.component("apps/keyboard/src/org/lumen/keyboard
 ok("Material Symbols icon", L.component("apps/core/lumen-icons/res/drawable/lumen_ic_wifi.xml") == "material")
 ok("Lucide icon", L.component("apps/core/lumen-report/res/drawable/lumen_report_ic_check.xml") == "lucide")
 ok("AirPlay stays GPL", L.component("apps/airplay/src/org/lumen/airplay/A.java") == "airplay")
-ok("the PC installer is own", L.component("installer/lumen-install.sh", b"") == "own")
-ok("the test of the installer is own", L.component("release/ota/test/installer_play6.sh", b"") == "own")
 shield = b"# SPDX-License-" + b"Identifier: LicenseRef-PolyForm-" + b"Shield-1.0.0\nx=1\n"
 ok("an own header of another PolyForm licence is rewritten", L.fixed("tools/x.py", shield) ==
    b"# SPDX-License-Identifier: " + L.OWN.encode() + b"\nx=1\n")
-snip = (b"#!/usr/bin/env bash\n# SPDX-License-Identifier: " + L.OWN.encode() + b"\na=1\n# SPDX-" + b"SnippetBegin\n"
-        b"# SPDX-" + b"License-Identifier: Apache-2.0\nf() { :; }\n# SPDX-" + b"SnippetEnd\n")
-ok("an own file with its marked Apache snippet is clean", L.problems("installer/lumen-install.sh", snip) == [])
-ok("fix leaves the snippet as it is", L.fixed("installer/lumen-install.sh", snip) == snip)
-ok("the snippet may not go", L.problems("installer/lumen-install.sh", snip.split(b"# SPDX-" + b"SnippetBegin")[0]))
-ok("the snippet may not change its licence", L.problems("installer/lumen-install.sh",
-                                                       snip.replace(b"Apache-2.0", L.OWN.encode())))
-ok("an Apache id outside the snippet is a problem", L.problems("installer/lumen-install.sh",
-                                                               snip.replace(L.OWN.encode(), b"Apache-2.0", 1)))
 ok("own research script is own", L.component("devices/g0130/research/gen/own.sh", b"") == "own")
 ok("licences.py itself is own", L.component("release/ota/licences.py", open(L.__file__, "rb").read()) == "own")
 # generated files: one header rule for every generator (generated, current, unheaded)
@@ -84,9 +73,6 @@ ok("unheaded leaves another licence", L.unheaded("// SPDX-License-" + "Identifie
 who = L.HOLDER.encode()
 ok("the licensor's name is allowed in NOTICE", who not in L.without_licensor("NOTICE", who))
 ok("and nowhere else", L.without_licensor("docs/x.md", who) == who)
-for c in L.CREDITED:
-    ok("a credited contributor's name is allowed in NOTICE", c not in L.without_licensor("NOTICE", c))
-    ok("and nowhere else", L.without_licensor("installer/lumen-install.sh", c) == c)
 
 d = tempfile.mkdtemp()
 try:
@@ -102,7 +88,6 @@ try:
     ok("LICENSE is the text OWN names", lic.startswith("# " + L.LICENCES[L.OWN]["title"]))
     notice = open(os.path.join(d, "NOTICE"), encoding="utf-8").read().splitlines()
     ok("NOTICE has the Required Notice", L.REQUIRED_NOTICE in notice)
-    ok("NOTICE credits the contributions", all(any(c.decode() in x for x in notice) for c in L.CREDITED))
     ok("NOTICE has no template field left", not any("{" in x for x in notice))
     ok("NOTICE keeps the earlier Apache rights in one sentence",
        sum("keep the rights that licence gave" in x for x in notice) == 1)

@@ -28,7 +28,7 @@ WORK=$(cd "$WORK" && pwd)
 trap 'rm -rf "$WORK"' EXIT
 BIN=$WORK/bin
 mkdir -p "$BIN"
-for f in getprop setprop log timeout mount umount blockdev chcon chown sync; do
+for f in getprop setprop log timeout mount umount blockdev chcon chown; do
   cp "$HERE/stubs/$f" "$BIN/$f" && chmod 755 "$BIN/$f"
 done
 PASS=0; FAIL=0; CASE=; CFAIL=0; SHN=-
@@ -696,9 +696,8 @@ if [ -z "$ONLY" ] || [ "$ONLY" = allowlist ]; then
   for z in "$GSI"/lineage/gapps/MindTheGapps-*-arm64-ATV-*.zip; do [ -f "$z" ] && set -- "$@" "$z"; done
   python3 "$GSI/release/ota/gapps_allow.py" check "$IMG/gapps_allow.txt" "$@" > "$WORK/allow.out" 2>&1 || fail "$(cat "$WORK/allow.out")"
   [ $# -gt 0 ] && echo "     (with the local MindTheGapps zip: $(cat "$WORK/allow.out"))"
-  # the other two lists of the tree: 32 bit, and the Play 6
+  # the other list of the tree: 32 bit
   python3 "$GSI/release/ota/gapps_allow.py" check "$GSI/release/ota/image/gapps_allow_arm32.txt" > "$WORK/allow4.out" 2>&1 || fail "$(cat "$WORK/allow4.out")"
-  python3 "$GSI/release/ota/gapps_allow_play6.py" check > "$WORK/allow5.out" 2>&1 || fail "$(cat "$WORK/allow5.out")"
   grep -q '^zip=.*-arm64-ATV-' "$GSI/release/ota/image/gapps_allow_arm32.txt" && fail "a zip for 64 bit in the list for 32 bit"
   grep '^zip=' "$IMG/gapps_allow.txt" | grep -qv -e '-arm64-ATV-' && fail "a zip for 32 bit in the list for 64 bit"
   python3 "$GSI/release/ota/gapps_allow.py" check "$ALLOW" "$ZIP" > "$WORK/allow2.out" 2>&1 || fail "test list: $(cat "$WORK/allow2.out")"

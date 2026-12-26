@@ -1,8 +1,7 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 """gapps_allow.py: the allow-lists of the Google services add-on of Lumen OS without Google, release/ota/image/gapps_allow.txt for the
-images with 64 bit and release/ota/image/gapps_allow_arm32.txt for those with 32 bit (image path /system/etc/lumen/gapps_allow.txt). The
-Play 6 has a list of another format, see gapps_allow_play6.py.
+images with 64 bit and release/ota/image/gapps_allow_arm32.txt for those with 32 bit (image path /system/etc/lumen/gapps_allow.txt).
 
     gapps_allow.py gen ZIP --url URL       print the block of one MindTheGapps zip (to append to the list)
     gapps_allow.py check ALLOW [ZIP...]    check the list's format and rules; for each local ZIP given, that

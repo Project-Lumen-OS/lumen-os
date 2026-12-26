@@ -16,8 +16,6 @@
 !devices/*/certs/apex/*.pubkey.pem
 # the Lumen module API's TEST certificate (never trusted: lumen-core ModuleCertsTest), read by the public host tests
 !apps/core/lumen-module-api/test/keys/*.x509.pem
-# the Play 6 OTA certificate (public; the installer checks the Play 6 SHA256SUMS.sig with it)
-!installer/certs/play6/ota.x509.pem
 !apps/sdk/testkeys/platform.x509.pem
 # the PUBLIC AOSP platform test key (dev builds); check_publish.py lets it through only because its
 # public key is the published AOSP one, never by path
@@ -86,10 +84,6 @@ node_modules/
 # ---- personal / local
 apps_installed.txt
 local.properties
-.lumen-installer/
-Lumen-backup/
-# Google's Platform-Tools the installer downloads next to itself (never passed on: Android SDK license)
-installer/tools/
 
 # ---- OS / editor
 .DS_Store

@@ -12,7 +12,6 @@
 | `image-plan/` | the build of packages and images: `registry.toml` has the facts of every model in one place, made of the files `model.toml`, `layer/` says what an image has beside its base and its packages, `src/` is the program |
 | `build-logic/` | the plugins of the root build: tests, guards of the tree, files from outside |
 | `release/`, `tools/release/`, `tools/sign/` | what follows an image: signature, update package, publication ([RELEASE.md](RELEASE.md)) |
-| `installer/` | the installer for a computer. Only the Play 6 needs it |
 | `keys/public/` | public certificates. There is no private key here but the test key that Android itself publishes |
 | `tools/` | generators and checks. `tools/models` reads what a model is, for all of them. `tools/container` is the environment of the build, `tools/suites.tsv` the list of all tests that are scripts |
 | `docs/` | these guides, and the guides for people who only use Lumen OS (`docs/install`, `docs/guide`) |

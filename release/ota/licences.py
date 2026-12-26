@@ -15,12 +15,10 @@
 
 Our own code is under OWN (below). Everything another author wrote keeps its licence: COMPONENTS names
 each such part with its origin and licence, RULES and CONTENT_RULES find its files. A file that mixes upstream
-code with our changes stays under the upstream licence. A contribution inside an own file keeps its licence as a
-marked snippet (SNIPPETS). check reports:
+code with our changes stays under the upstream licence. check reports:
   - an own source file (CODE_EXT) without 'SPDX-License-Identifier: <OWN>' in its first lines,
   - an own file whose header still names another licence (an SPDX id, 'Licensed under the Apache License'),
   - a third-party file that carries the own licence id,
-  - a SNIPPETS file whose marked snippet is gone or names another licence,
   - a root file (LICENSE, NOTICE, THIRD_PARTY_NOTICES.md, TRADEMARKS.md, LICENSES/) missing or not for OWN.
 """
 import os
@@ -100,14 +98,6 @@ COMPONENTS = {  # key: (name, SPDX licence, copyright / authors, source, licence
                    "facts the code must match to work with the hardware (feature tables, EDID, model files) "
                    "kept as test data. The Lumen licence does not cover them"),
 }
-# contributions under Apache-2.0 inside own files: path -> (what, author). The part sits between
-# 'SPDX-SnippetBegin' and 'SPDX-SnippetEnd' with its own 'SPDX-License-Identifier: Apache-2.0' line
-SNIPPETS = {
-    "installer/lumen-install.sh": ("pt_reap, the wait for a finished adb or fastboot call that bash 3.2 cannot miss",
-                                   "saandrevv (https://github.com/saandrevv)"),
-}
-SNIPPET = re.compile(rb"SPDX-SnippetBegin.*?SPDX-SnippetEnd", re.S)
-CREDITED = tuple(a.split()[0].encode() for _, a in SNIPPETS.values())
 # a licence an outside author has not confirmed in writing yet: docs/repo/licences/pending.tsv (KEY<TAB>what is pending).
 # While a row names a component, licences.py root and pending refuse a tree with a file of it.
 PENDING = "docs/repo/licences/pending.tsv"
@@ -193,13 +183,9 @@ def problems(rel, data):
     key = component(rel, data)
     if key == "meta":
         return []
-    head = SNIPPET.sub(b"", data)[:HEAD]
+    head = data[:HEAD]
     ids = [m.group(1).decode() for m in SPDX.finditer(head)]
     out = []
-    if rel in SNIPPETS:
-        snip = SNIPPET.findall(data)
-        if not snip or any(SPDX.search(x) is None or SPDX.search(x).group(1) != b"Apache-2.0" for x in snip):
-            out.append(f"the Apache-2.0 snippet of {SNIPPETS[rel][1]} is gone or names another licence")
     if key == "own":
         if ext(rel) in CODE_EXT and OWN not in ids:
             out.append(f"own source without 'SPDX-License-Identifier: {OWN}' (run release/ota/licences.py fix)")
@@ -217,8 +203,6 @@ def fixed(rel, data):
     if component(rel, data) != "own":
         return data
     head, tail = data[:HEAD], data[HEAD:]
-    if SNIPPET.search(head):
-        return data
     head = SPDX.sub(lambda m: m.group(0) if m.group(1) == OWN.encode() or not re.search(rb"Apache|PolyForm", m.group(1))
                     else b"SPDX-License-Identifier: " + OWN.encode(), head)
     head = APACHE_PROSE.sub(b"", head)
@@ -263,12 +247,9 @@ NAMED_BLOCK = re.compile(r"(?:^|/)(?:README(?:\.ru)?|ROOT_README)\.md$")
 
 
 def without_licensor(rel, data):
-    """data without the licensor's name where it belongs (NAMED files, the README licence block), and without the
-    names of the credited contributors in NAMED files (NOTICE and THIRD_PARTY_NOTICES.md credit them)."""
+    """data without the licensor's name where it belongs (NAMED files, the README licence block)."""
     name = HOLDER.encode()
     if NAMED.match(rel):
-        for who in CREDITED:
-            data = data.replace(who, b"")
         return data.replace(name, b"")
     if NAMED_BLOCK.search(rel):
         a, b = data.find(BEGIN.encode()), data.find(END.encode())
@@ -398,20 +379,8 @@ def _vars(kind, root=None):
           "lumen-installer": ("Apache 2.0 for the Material Symbols icons", "Apache 2.0 у значков Material Symbols")}[kind]
     return {"title": lic["title"], "url": lic["url"], "spdx": OWN, "notice": REQUIRED_NOTICE,
             "since_en": f"{d} {months_en[m - 1]} {y}", "since_ru": f"{d} {months_ru[m - 1]} {y}",
-            "contrib": contributions(kind, root),
             "repo": repo, "name": name, "holder": HOLDER, "tp_en": tp[0], "tp_ru": tp[1],
             "it_ru": {"lumen-os": "её", "lumen-installer": "его"}[kind]}
-
-
-def contributions(kind, root=None):
-    """the NOTICE lines that credit the Apache-2.0 contributions inside own files of this repository"""
-    out = ""
-    rows = [(p, w, a) for p, (w, a) in SNIPPETS.items() if kind == "lumen-os"]
-    if rows:
-        out = "\n".join(["", "Contributions under the Apache License, Version 2.0 (LICENSES/Apache-2.0.txt), marked in the",
-                         "file between SPDX-SnippetBegin and SPDX-SnippetEnd:"]
-                        + [f"  - {p}: {w}. Copyright 2026 {a}." for p, w, a in rows]) + "\n"
-    return out
 
 
 def third_party_md(root, kind):
@@ -434,16 +403,10 @@ def third_party_md(root, kind):
         out += [f"  - `{d}/` ({n})" for d, n in sorted(dirs.items())]
         out.append("")
     inside = [f for f in LUCIDE_INSIDE if os.path.isfile(os.path.join(root, f))]
-    snips = [(f, w, a) for f, (w, a) in SNIPPETS.items() if os.path.isfile(os.path.join(root, f))]
-    if inside or snips:
-        out.append("## Inside own files\n")
     if inside:
+        out.append("## Inside own files\n")
         out.append("- Icon outlines from Lucide (ISC, LICENSES/ISC-Lucide.txt) are written out in these own files. The "
                    "outlines stay under ISC: " + ", ".join(f"`{f}`" for f in inside) + ".")
-    for f, w, a in snips:
-        out.append(f"- `{f}`: {w}, by {a}, Apache-2.0 (LICENSES/Apache-2.0.txt), the part between "
-                   "SPDX-SnippetBegin and SPDX-SnippetEnd.")
-    if inside or snips:
         out.append("")
     out += [f"## Not in this repository, shipped with the {'system image' if kind == 'lumen-os' else 'app'}\n"]
     if kind == "lumen-os":
@@ -456,7 +419,6 @@ def third_party_md(root, kind):
                 "- Lumen Play (the prebuilt player of earlier images, its NOTICE.txt beside the APK): GPL-3.0 as a whole, with "
                 "libVLC (LGPL-2.1), the Jellyfin Media3 FFmpeg decoder (GPL-3.0), TorrServer (GPL-3.0) and AndroidX "
                 "Media3 (Apache-2.0).",
-                "- Android Platform-Tools are downloaded from Google by the installer for a computer.",
                 "- Not shipped at all: Google apps (MindTheGapps), XGIMI and MediaTek files (NOTICE)."]
     else:
         out += ["- The Onest font (SIL Open Font License 1.1), downloaded at build time."]
