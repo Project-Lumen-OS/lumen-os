@@ -9,7 +9,7 @@ import org.lumen.imageplan.ImageAttributes
 import org.lumen.imageplan.PrepackTreeAudit.Node
 import org.lumen.imageplan.PrepackTreeAudit.Payload
 import org.lumen.imageplan.digest
-import org.lumen.tracks.ext4reader.Ext4Lab
+import org.lumen.imageplan.ext4reader.Ext4Lab
 
 // Modules that are zips around the small neutral file systems of the ext4 reader, and rows of the HB family on a tree of a few neutral
 // nodes. No module and no file of a base.

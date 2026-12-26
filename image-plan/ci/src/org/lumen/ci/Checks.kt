@@ -3,10 +3,10 @@ package org.lumen.ci
 
 import java.nio.file.Files
 import java.nio.file.Path
+import org.lumen.ci.imagerun.Yaml
+import org.lumen.ci.outcomes.main as outcomesTest
+import org.lumen.ci.pool.main as poolTest
 import org.lumen.imageplan.*
-import org.lumen.tracks.imagerun.Yaml
-import org.lumen.tracks.outcomes.main as outcomesTest
-import org.lumen.tracks.pool.main as poolTest
 
 val registryFile: Path = Path.of("registry.toml")
 

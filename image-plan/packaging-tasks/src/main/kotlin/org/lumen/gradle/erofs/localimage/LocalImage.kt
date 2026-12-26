@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.erofs.localimage
 
+import java.util.HexFormat
 import org.lumen.gradle.erofs.ErofsProfile
 import org.lumen.gradle.erofs.PackagingTarget
 import org.lumen.gradle.erofs.PreparedErofsIdentity
@@ -18,15 +19,14 @@ import org.lumen.gradle.erofs.paxprofile.LOCAL
 import org.lumen.gradle.erofs.paxprofile.PaxErofsProfile
 import org.lumen.gradle.erofs.paxprofile.UNSIGNED
 import org.lumen.gradle.erofs.sha256
+import org.lumen.imageplan.imageanswers.AnswerRow as Row
+import org.lumen.imageplan.imageanswers.BaseOrigin
+import org.lumen.imageplan.imageanswers.ImageAnswer
 import org.lumen.imageplan.systemlayer.LayerFact
 import org.lumen.imageplan.systemlayer.LayerFacts
 import org.lumen.imageplan.systemlayer.LayerStamps
 import org.lumen.imageplan.systemlayer.LayerTerm
 import org.lumen.imageplan.systemlayer.layerImageUuid
-import org.lumen.tracks.imageanswers.AnswerRow as Row
-import org.lumen.tracks.imageanswers.BaseOrigin
-import org.lumen.tracks.imageanswers.ImageAnswer
-import java.util.HexFormat
 
 // What an image is ordered as and the answers about it, apart from gradle/images.gradle.kts so that they can be checked.
 // Everything here is about one local image. None of it is a permission to install, sign or release.

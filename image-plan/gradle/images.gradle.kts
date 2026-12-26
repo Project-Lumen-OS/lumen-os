@@ -28,8 +28,8 @@ import org.lumen.gradle.erofs.paxpack.bindPaxErofs
 import org.lumen.gradle.erofs.paxreceipt.registerPaxReceipt
 import org.lumen.gradle.erofs.paxreceipt.requirePaxReceipt
 import org.lumen.gradle.suite.WorkerExec
-import org.lumen.tracks.imageanswers.AnswerRow
-import org.lumen.tracks.imageanswers.ImageAnswer
+import org.lumen.imageplan.imageanswers.AnswerRow
+import org.lumen.imageplan.imageanswers.ImageAnswer
 
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
@@ -239,7 +239,7 @@ val imageTrees: Map<String, TaskProvider<out Task>> = imageAsked?.getOrNull()?.l
         outputs.upToDateWhen { tree.resolve("tree").isDirectory }
         outputs.doNotCacheIf("a tree of some gigabytes is read again as fast") { true }
         classpath = imageRuntime
-        mainClass.set("org.lumen.tracks.ext4reader.BaseTreeKt")
+        mainClass.set("org.lumen.imageplan.ext4reader.BaseTreeKt")
         maxHeapSize = "256m"
         doFirst {
             delete(tree, tree.parentFile.listFiles { file -> file.name.startsWith(".${tree.name}.basetree-") }.orEmpty())

@@ -4,7 +4,7 @@ import org.lumen.gradle.suite.WorkerExec
 buildscript { dependencies { classpath("org.lumen.gradle:packaging-tasks") } }
 
 // The jobs of .github/workflows/image.yml and stage.yml as Gradle tasks, the test of them and a rehearsal of both without GitHub.
-// Everything they decide is in ci/src/org/lumen/tracks/imagerun. No key is connected to them. What publishes is in tools/release, behind imageStage.
+// Everything they decide is in ci/src/org/lumen/ci/imagerun. No key is connected to them. What publishes is in tools/release, behind imageStage.
 // What a computer gives them in its environment is in docs/CI.md.
 val imageClasspath = extra["ciClasspath"] as FileCollection
 val imageOptions = listOf("imageModel", "imageRoomMinutes", "imageOrder")
@@ -14,7 +14,7 @@ fun imageTask(name: String, about: String, main: String, arguments: () -> List<A
     description = about
     dependsOn("compileLocalCi")
     classpath = imageClasspath
-    mainClass.set("org.lumen.tracks.imagerun.${main}Kt")
+    mainClass.set("org.lumen.ci.imagerun.${main}Kt")
     maxHeapSize = "256m"
     outputs.doNotCacheIf("an answer belongs to its run") { true }
     outputs.upToDateWhen { false }
@@ -60,7 +60,7 @@ tasks.register<SuiteRun>("imageRunTest") {
     @Suppress("UNCHECKED_CAST")
     computer.set(rootProject.extra["computer"] as Provider<String>)
     classpath = imageClasspath
-    mainClass.set("org.lumen.tracks.imagerun.ImageRunCasesKt")
+    mainClass.set("org.lumen.ci.imagerun.ImageRunCasesKt")
     maxHeapSize = "256m"
     // The names of the tasks that a workflow can call. The suites of the root build are none of them.
     val callable = rootProject.tasks.names.filter { !it.startsWith("suite-") }.map { ":$it" } + tasks.names.map { "${project.path}:$it" }

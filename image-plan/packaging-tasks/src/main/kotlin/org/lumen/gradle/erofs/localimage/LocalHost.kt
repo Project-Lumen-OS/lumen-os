@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.erofs.localimage
 
+import java.io.File
+import java.nio.file.Files
 import org.lumen.gradle.erofs.LIBLZ4
 import org.lumen.gradle.erofs.ToolPin
 import org.lumen.gradle.erofs.paxext4.Ext4Programs
 import org.lumen.gradle.erofs.paxpack.PaxErofsPrograms
-import org.lumen.tracks.imageanswers.IMAGE_DISK_MIB
-import java.io.File
-import java.nio.file.Files
+import org.lumen.imageplan.imageanswers.IMAGE_DISK_MIB
 
 /** The programs that the task for an image of each container starts, and the library that does their work. */
 internal val imagePackers: Map<String, Pair<List<ToolPin>, ToolPin>> =

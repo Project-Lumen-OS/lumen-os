@@ -6,6 +6,7 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.ImageAttributes
+import org.lumen.imageplan.imageanswers.AnswerRow as Row
 import org.lumen.imageplan.imagepolicy.ImagePolicy
 import org.lumen.imageplan.packinputs.PackInputsIssue.*
 import org.lumen.imageplan.systemlayer.LayerBase
@@ -18,7 +19,6 @@ import org.lumen.imageplan.systemlayer.LayerState
 import org.lumen.imageplan.systemlayer.LayerTools
 import org.lumen.imageplan.systemlayer.LayerValues
 import org.lumen.imageplan.systemlayer.LayerWork
-import org.lumen.tracks.imageanswers.AnswerRow as Row
 
 /** The directory that a package brings along. It has one owner, mode and label in every image, and because no row of a layer makes it, this is the only place that says so. */
 internal object PackDirectories {

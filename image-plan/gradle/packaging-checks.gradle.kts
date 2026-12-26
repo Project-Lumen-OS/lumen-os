@@ -97,17 +97,17 @@ adapterCheck("paxExportTest", "paxExportCase", "org.lumen.imageplan.paxexport.Pa
     asksHost.set(small.isPresent) // that file system is no declared file
     listOf(teachingRegistry, scratch, small.getOrElse("-"), case)
 }
-adapterCheck("linkReadTest", "linkReadCase", "org.lumen.tracks.linkread.LinkReadChecksKt",
+adapterCheck("linkReadTest", "linkReadCase", "org.lumen.imageplan.linkread.LinkReadChecksKt",
     "Decode link targets, read them from neutral images and match them with an inventory, in memory.") { _, case -> listOf(case) }
-adapterCheck("paxReaderFileTest", "paxReaderFileCase", "org.lumen.tracks.paxreader.PaxReaderFileTestKt",
+adapterCheck("paxReaderFileTest", "paxReaderFileCase", "org.lumen.imageplan.paxreader.PaxReaderFileTestKt",
     "Read neutral images from arrays and from sparse files with one parser.") { scratch, case -> listOf(scratch, case) }
 // Images of the pinned mkfs.erofs in src/packagingTest/fixtures/erofs-lz4, all of synthetic trees.
 val packedFixtures = file("src/packagingTest/fixtures/erofs-lz4")
-adapterCheck("paxReaderPackedTest", "paxReaderPackedCase", "org.lumen.tracks.paxreader.PaxReaderPackedTestKt",
+adapterCheck("paxReaderPackedTest", "paxReaderPackedCase", "org.lumen.imageplan.paxreader.PaxReaderPackedTestKt",
     "Read LZ4 images under the profile that allows them, and refuse all damage to them by its cause.") { scratch, case -> listOf(packedFixtures, scratch, case) }
     .configure { inputs.dir(packedFixtures).withPathSensitivity(PathSensitivity.RELATIVE) }
 // Its cases are golden, extract and scale.
-adapterCheck("paxReaderToolCheck", "paxReaderToolCase", "org.lumen.tracks.paxreader.PaxReaderToolCheckKt",
+adapterCheck("paxReaderToolCheck", "paxReaderToolCase", "org.lumen.imageplan.paxreader.PaxReaderToolCheckKt",
     "Make the golden images again and compare the reader with fsck.erofs on synthetic trees. Needs the pinned tools.",
     apart = "paxReaderPackedTest" to "It starts the pinned mkfs.erofs and fsck.erofs of this host.") { scratch, case -> listOf(packedFixtures, scratch, case) }
     .configure {

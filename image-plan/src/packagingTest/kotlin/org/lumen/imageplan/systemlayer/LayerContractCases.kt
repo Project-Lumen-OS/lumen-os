@@ -5,8 +5,8 @@ import java.nio.file.Files
 import java.nio.file.Path
 import org.lumen.imageplan.VersionCode
 import org.lumen.imageplan.digest
+import org.lumen.imageplan.imageanswers.AnswerRow
 import org.lumen.imageplan.publishedFlags
-import org.lumen.tracks.imageanswers.AnswerRow
 
 // Whether the words, the texts and the functions of a layer agree. What the real tables make of them is asked by matrixCheck. Here the code is asked alone, and then with a neutral recipe.
 

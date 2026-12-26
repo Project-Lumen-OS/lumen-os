@@ -12,8 +12,8 @@ import java.security.interfaces.RSAPublicKey
 import java.util.Base64
 import java.util.zip.CRC32
 import java.util.zip.Deflater
-import org.lumen.tracks.ext4reader.Ext4Reader
-import org.lumen.tracks.paxreader.PaxReaderArray
+import org.lumen.imageplan.ext4reader.Ext4Reader
+import org.lumen.imageplan.paxreader.PaxReaderArray
 
 // Small packages and modules with real signatures of keys that live as long as the test. It is written from the documents of Android and avbtool and shares no line with the reader under test.
 // Every key is made when it is first needed, and none is ever written down.

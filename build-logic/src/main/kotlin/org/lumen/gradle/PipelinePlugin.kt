@@ -28,7 +28,7 @@ class PipelinePlugin : Plugin<Project> {
         guard(p, guards, "guardTheme", "tools/theme/check_theme.py")
         guard(p, guards, "guardRegistry", "tools/devices/devices.py", "validate")
         // no script deletes below a temporary folder that it never checked
-        guard(p, guards, "guardTmpGlobs", "tools/arch/tmp_glob_check.py")
+        guard(p, guards, "guardTmpGlobs", "tools/gradle/tmp_glob_check.py")
         // no committed file that a program makes of a table is behind its table
         val files = generated.map { (name, command) -> task(p, "guardGenerated$name", "compare: ${command.joinToString(" ")}", listOf("python3", "-B") + command) }
         // some of them ask for the recipes and the menus of the apps

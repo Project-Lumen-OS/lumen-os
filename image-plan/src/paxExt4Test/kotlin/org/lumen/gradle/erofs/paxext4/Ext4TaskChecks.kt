@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.erofs.paxext4
 
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.Path
 import org.gradle.api.Task
 import org.gradle.api.internal.tasks.TaskExecutionOutcome
 import org.gradle.api.internal.tasks.TaskStateInternal
@@ -8,14 +11,15 @@ import org.gradle.api.tasks.TaskProvider
 import org.gradle.testfixtures.ProjectBuilder
 import org.lumen.gradle.erofs.ErofsProfile
 import org.lumen.gradle.erofs.PackagingTarget
+import org.lumen.gradle.erofs.PreparedErofsIdentity
+import org.lumen.gradle.erofs.Scratch
 import org.lumen.gradle.erofs.localimage.LocalImage
 import org.lumen.gradle.erofs.localimage.report
 import org.lumen.gradle.erofs.localimage.summary
-import org.lumen.gradle.erofs.PreparedErofsIdentity
-import org.lumen.gradle.erofs.Scratch
 import org.lumen.gradle.erofs.packwire.registerPackWire
 import org.lumen.gradle.erofs.paxreceipt.registerPaxReceipt
 import org.lumen.imageplan.PrepackTreeAudit.Node
+import org.lumen.imageplan.imageanswers.AnswerRow as Row
 import org.lumen.imageplan.packchain.PackChainSample
 import org.lumen.imageplan.packchain.PackChainTables
 import org.lumen.imageplan.packchain.PackExt4
@@ -26,10 +30,6 @@ import org.lumen.imageplan.packread.PackReadCompare
 import org.lumen.imageplan.packwire.PackContainer
 import org.lumen.imageplan.systemlayer.LayerGround
 import org.lumen.imageplan.systemlayer.LayerModel
-import org.lumen.tracks.imageanswers.AnswerRow as Row
-import java.nio.file.Files
-import java.nio.file.LinkOption.NOFOLLOW_LINKS
-import java.nio.file.Path
 
 /** The real gates and the real task in one project. The producers before them are placeholders, whose files are made by the real code. */
 internal class Ext4TaskChecks(private val lab: Ext4Lab, private val tables: PackChainTables) {

@@ -5,6 +5,9 @@ import java.nio.file.Path
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.ImageMetadataWriter.VerifiedInventory
 import org.lumen.imageplan.PrepackTreeAudit.Payload
+import org.lumen.imageplan.ext4reader.Ext4Census
+import org.lumen.imageplan.ext4seen.Ext4Seen
+import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.packmanifest.PackManifest
 import org.lumen.imageplan.packmanifest.PackManifestPacked
 import org.lumen.imageplan.packread.PackReadCompare
@@ -12,9 +15,6 @@ import org.lumen.imageplan.packread.PackReadCompare.Capability
 import org.lumen.imageplan.packread.PackReadCompare.Found
 import org.lumen.imageplan.packread.PackReadCompare.Seen
 import org.lumen.imageplan.treebind.TreeBindReceipt
-import org.lumen.tracks.ext4reader.Ext4Census
-import org.lumen.tracks.ext4seen.Ext4Seen
-import org.lumen.tracks.largeio.LargeFile
 
 /** What an ext4 image says beside its nodes, and what their comparison does not see. */
 internal class PackExt4Facts(val uuid: String, val head: Map<String, List<String>>, census: Ext4Census) {

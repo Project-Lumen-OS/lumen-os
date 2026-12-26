@@ -126,7 +126,7 @@ A stage on the computer that publishes believes nothing that it is told. It asks
 
 * the run is `release.yml` of this repository, started by hand on `main`, from a commit of `main`, not cancelled and not repeated,
 * its title is about exactly these images, whose digest is worked out anew,
-* the environment of this stage was approved by somebody in `APPROVERS` of [Approval.kt](../image-plan/ci/src/org/lumen/tracks/imagerun/Approval.kt), by his login and his number,
+* the environment of this stage was approved by somebody in `APPROVERS` of [Approval.kt](../image-plan/ci/src/org/lumen/ci/imagerun/Approval.kt), by his login and his number,
 * the approval is not older than 24 hours and was not used before,
 * the run that made the images is `image.yml` of the private repository on `main`, called `image.yml` of `main` here, and ended well,
 * nothing that is out by now speaks against these versions, and this computer has `LUMEN_PUBLISH_TOKEN_FILE`.

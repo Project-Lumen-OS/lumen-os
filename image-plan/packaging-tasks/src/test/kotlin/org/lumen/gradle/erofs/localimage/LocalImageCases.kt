@@ -1,14 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.erofs.localimage
 
-import org.lumen.gradle.erofs.paxpack.PaxErofsPublished
-import org.lumen.imageplan.systemlayer.layerImageUuid
-import org.lumen.tracks.imageanswers.IMAGE_DISK_MIB
 import java.io.File
 import java.nio.file.Files
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.HexFormat
+import org.lumen.gradle.erofs.paxpack.PaxErofsPublished
+import org.lumen.imageplan.imageanswers.IMAGE_DISK_MIB
+import org.lumen.imageplan.systemlayer.layerImageUuid
 
 // What an image is ordered as, which images somebody means and the answers about them, as texts: no image, archive or packer. The cases belong to PaxProfileTest.
 private const val MODEL = "g0111"

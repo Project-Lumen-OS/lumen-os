@@ -7,8 +7,8 @@ import java.security.KeyFactory
 import java.security.MessageDigest
 import java.security.Signature
 import java.security.spec.RSAPublicKeySpec
-import org.lumen.tracks.paxreader.PaxReaderArray
-import org.lumen.tracks.paxreader.PaxReaderSource
+import org.lumen.imageplan.paxreader.PaxReaderArray
+import org.lumen.imageplan.paxreader.PaxReaderSource
 
 /**
  * The seal of the [payload] of a module, as avbtool writes it behind the file system: a tree of hashes over every block, one descriptor about it, the signature over that, and a footer in the last

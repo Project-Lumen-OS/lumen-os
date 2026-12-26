@@ -1,6 +1,16 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.erofs.paxpack
 
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.Path
+import java.nio.file.StandardOpenOption.APPEND
+import java.nio.file.attribute.PosixFilePermissions
+import java.security.MessageDigest
+import java.time.Duration
+import java.util.HexFormat
 import org.gradle.api.Task
 import org.gradle.api.internal.tasks.TaskExecutionOutcome
 import org.gradle.api.internal.tasks.TaskStateInternal
@@ -24,31 +34,21 @@ import org.lumen.gradle.erofs.packwire.losses
 import org.lumen.gradle.erofs.packwire.registerPackWire
 import org.lumen.gradle.erofs.paxprofile.PaxErofsProfile
 import org.lumen.gradle.erofs.paxreceipt.registerPaxReceipt
+import org.lumen.imageplan.largeio.LargeFile
 import org.lumen.imageplan.packchain.PackChainSample
 import org.lumen.imageplan.packchain.PackChainTables
-import org.lumen.imageplan.packchain.archive
 import org.lumen.imageplan.packchain.PackHandoff
-import org.lumen.tracks.largeio.LargeFile
-import org.lumen.tracks.paxreader.NeutralBytes
-import org.lumen.tracks.paxreader.NeutralImage
-import org.lumen.tracks.paxreader.NeutralNode
-import org.lumen.tracks.paxreader.PaxReaderEntry
-import org.lumen.tracks.paxreader.PaxReaderImage
-import org.lumen.tracks.paxreader.PaxReaderProfile
-import org.lumen.tracks.paxreader.PaxReaderType
-import org.lumen.tracks.paxreader.paxReaderChecksum
-import org.lumen.tracks.paxreader.paxReaderTable
-import org.lumen.tracks.paxreader.readPaxReaderImage
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
-import java.nio.file.Files
-import java.nio.file.LinkOption.NOFOLLOW_LINKS
-import java.nio.file.Path
-import java.nio.file.StandardOpenOption.APPEND
-import java.nio.file.attribute.PosixFilePermissions
-import java.security.MessageDigest
-import java.time.Duration
-import java.util.HexFormat
+import org.lumen.imageplan.packchain.archive
+import org.lumen.imageplan.paxreader.NeutralBytes
+import org.lumen.imageplan.paxreader.NeutralImage
+import org.lumen.imageplan.paxreader.NeutralNode
+import org.lumen.imageplan.paxreader.PaxReaderEntry
+import org.lumen.imageplan.paxreader.PaxReaderImage
+import org.lumen.imageplan.paxreader.PaxReaderProfile
+import org.lumen.imageplan.paxreader.PaxReaderType
+import org.lumen.imageplan.paxreader.paxReaderChecksum
+import org.lumen.imageplan.paxreader.paxReaderTable
+import org.lumen.imageplan.paxreader.readPaxReaderImage
 
 // The tasks around the pinned EROFS programs. Neutral trees only, no firmware and no approval. The pinned programs run
 // wherever they can show a fault. A stand-in replaces one of them only for a fault that it never has by itself.
@@ -214,9 +214,9 @@ internal class PaxErofsLab(private val tables: PackChainTables, private val scra
 
     /** The real reader, behind a class of its name that adds a byte to the image when the real one is done. */
     fun changingReader(): Path {
-        val name = "org.lumen.tracks.paxreader.PaxReaderMainKt"
-        val source = Files.writeString(Files.createDirectories(fresh().resolve("org/lumen/tracks/paxreader")).resolve("PaxReaderMainKt.java"), """
-            package org.lumen.tracks.paxreader;
+        val name = "org.lumen.imageplan.paxreader.PaxReaderMainKt"
+        val source = Files.writeString(Files.createDirectories(fresh().resolve("org/lumen/imageplan/paxreader")).resolve("PaxReaderMainKt.java"), """
+            package org.lumen.imageplan.paxreader;
             import java.net.*; import java.nio.file.*; import java.util.*;
             public class PaxReaderMainKt {
                 public static void main(String[] args) throws Exception {

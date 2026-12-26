@@ -6,7 +6,7 @@ import java.nio.file.LinkOption.NOFOLLOW_LINKS
 import java.nio.file.Path
 import java.security.MessageDigest
 import java.util.HexFormat
-import org.lumen.tracks.imageanswers.RecordVersion
+import org.lumen.imageplan.imageanswers.RecordVersion
 
 internal fun reviewed(path: Path, label: String, pin: String): String {
     require(Files.isRegularFile(path, NOFOLLOW_LINKS)) { "$label missing or linked" }

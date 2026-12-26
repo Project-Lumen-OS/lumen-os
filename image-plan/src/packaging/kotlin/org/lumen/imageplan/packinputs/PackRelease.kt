@@ -6,8 +6,8 @@ import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.Profile
 import org.lumen.imageplan.PublishedCodes
+import org.lumen.imageplan.imageanswers.RecordVersion
 import org.lumen.imageplan.packinputs.PackInputsIssue.*
-import org.lumen.tracks.imageanswers.RecordVersion
 
 /**
  * Everything that the version of a release asks more than a checking build. A checking build has the version 0.0.0, says what is otherwise than the reviewed state and goes on. An

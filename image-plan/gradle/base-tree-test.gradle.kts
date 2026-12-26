@@ -9,7 +9,7 @@ val baseTreeRuntime = files(extra["packagingClasses"], extra["packagingLibraries
 val baseTreeChecks = files(extra["packagingChecks"])
 val baseTreeRegistry = extra["teachingRegistry"] as File
 
-suites.add("ext4ReadTest", ADAPTER, "org.lumen.tracks.ext4reader.Ext4ReadTestKt")
+suites.add("ext4ReadTest", ADAPTER, "org.lumen.imageplan.ext4reader.Ext4ReadTestKt")
 tasks.register<SuiteRun>("ext4ReadTest") {
     group = "verification"
     description = "Read small neutral ext4 images, sound and damaged, and write their trees (-Pext4ReadCase=id,id)."
@@ -19,7 +19,7 @@ tasks.register<SuiteRun>("ext4ReadTest") {
     inputs.dir(fixtures).withPathSensitivity(PathSensitivity.RELATIVE)
     inputs.file(baseTreeRegistry).withPathSensitivity(PathSensitivity.RELATIVE)
     classpath = baseTreeChecks + baseTreeRuntime
-    mainClass.set("org.lumen.tracks.ext4reader.Ext4ReadTestKt")
+    mainClass.set("org.lumen.imageplan.ext4reader.Ext4ReadTestKt")
     maxHeapSize = "256m"
     takes(listOf(fixtures.asFile, scratch.get().asFile, baseTreeRegistry, selection.get()))
 }

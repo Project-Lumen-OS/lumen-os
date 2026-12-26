@@ -1,6 +1,14 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.erofs.paxpack
 
+import java.io.File
+import java.nio.file.FileAlreadyExistsException
+import java.nio.file.Files
+import java.nio.file.LinkOption.NOFOLLOW_LINKS
+import java.nio.file.Path
+import java.nio.file.StandardCopyOption.ATOMIC_MOVE
+import java.nio.file.attribute.PosixFilePermissions
+import java.time.Duration
 import org.gradle.api.Action
 import org.gradle.api.DefaultTask
 import org.gradle.api.Task
@@ -43,14 +51,6 @@ import org.lumen.gradle.erofs.paxreceipt.PaxReceiptContract
 import org.lumen.gradle.erofs.paxreceipt.PaxReceiptVerify
 import org.lumen.gradle.erofs.stageLock
 import org.lumen.gradle.erofs.verifyImage
-import java.io.File
-import java.nio.file.FileAlreadyExistsException
-import java.nio.file.Files
-import java.nio.file.LinkOption.NOFOLLOW_LINKS
-import java.nio.file.Path
-import java.nio.file.StandardCopyOption.ATOMIC_MOVE
-import java.nio.file.attribute.PosixFilePermissions
-import java.time.Duration
 
 /** The programs of one task. The defaults are the only ones outside the checks of this package. Null leaves the time to the profile. */
 internal class PaxErofsPrograms(val mkfs: ToolPin = MKFS, val fsck: ToolPin = FSCK, val limit: Duration? = null) {
@@ -271,7 +271,7 @@ abstract class PaxErofsPack : DefaultTask() {
     }
 
     private companion object {
-        const val READER = "org.lumen.tracks.paxreader.PaxReaderMainKt"
+        const val READER = "org.lumen.imageplan.paxreader.PaxReaderMainKt"
         const val STAGED_ARCHIVE = "in.tar"
         const val STAGED_IMAGE = "out.erofs"
     }

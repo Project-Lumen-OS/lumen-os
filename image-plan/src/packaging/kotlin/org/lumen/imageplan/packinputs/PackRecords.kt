@@ -4,10 +4,10 @@ package org.lumen.imageplan.packinputs
 import org.lumen.imageplan.AppLayout
 import org.lumen.imageplan.PackageIdentity
 import org.lumen.imageplan.dirpolicy.DirPolicyRule
+import org.lumen.imageplan.imageanswers.AnswerRow
 import org.lumen.imageplan.inputreceipt.InputSubject
 import org.lumen.imageplan.systemlayer.LayerModel
 import org.lumen.imageplan.systemlayer.LayerValues
-import org.lumen.tracks.imageanswers.AnswerRow
 
 /**
  * What is known about one image before anything of it is made. All of it follows from the registry, the tables, the [base] and the order: [subject] names the model and its base, [layer]

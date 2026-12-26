@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle.erofs.paxext4
 
-import org.lumen.gradle.erofs.Scratch
-import org.lumen.gradle.erofs.ToolPin
 import java.io.ByteArrayOutputStream
 import java.nio.file.Files
 import java.nio.file.Path
@@ -10,6 +8,8 @@ import java.nio.file.attribute.PosixFilePermissions
 import java.security.MessageDigest
 import java.time.Duration
 import java.util.HexFormat
+import org.lumen.gradle.erofs.Scratch
+import org.lumen.gradle.erofs.ToolPin
 
 internal const val EPOCH = 946684800L
 internal const val UUID = "0b7c1d2e-3f40-4a5b-8c6d-7e8f9a0b1c2d"
@@ -99,7 +99,7 @@ internal class Ext4Lab(private val scratch: Path) {
         Files.write(own.resolve("commands"), commands)
         run(own, listOf("${DEBUGFS.path}", "-w", "-f", "commands", "image"), epoch)
         val table = own.resolve("table")
-        run(own, listOf("${Path.of(System.getProperty("java.home"), "bin", "java")}", "-cp", classes, "org.lumen.tracks.ext4seen.Ext4SeenKt", "$copy", "$table"), epoch)
+        run(own, listOf("${Path.of(System.getProperty("java.home"), "bin", "java")}", "-cp", classes, "org.lumen.imageplan.ext4seen.Ext4SeenKt", "$copy", "$table"), epoch)
         return Ext4Read.of(Files.readString(table))
     }
 

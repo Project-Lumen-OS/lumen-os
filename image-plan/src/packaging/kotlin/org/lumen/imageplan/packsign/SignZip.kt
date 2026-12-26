@@ -5,7 +5,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder.LITTLE_ENDIAN
 import java.util.zip.CRC32
 import java.util.zip.Inflater
-import org.lumen.tracks.paxreader.PaxReaderSource
+import org.lumen.imageplan.paxreader.PaxReaderSource
 
 /**
  * One entry. [record] is its row in the directory without its place, [head] the fixed part of the header in front of its data without the checksum and the lengths, which are those of the [record], [extra] those of them that do

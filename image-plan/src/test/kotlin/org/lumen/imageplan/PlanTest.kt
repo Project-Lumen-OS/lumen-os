@@ -3,7 +3,7 @@ package org.lumen.imageplan
 
 import java.nio.file.Files
 import java.nio.file.Path
-import org.lumen.tracks.imageanswers.RecordVersion
+import org.lumen.imageplan.imageanswers.RecordVersion
 
 internal fun Planner.liveChecks() {
     val models = registry.profiles.values

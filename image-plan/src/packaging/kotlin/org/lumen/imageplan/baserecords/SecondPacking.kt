@@ -3,9 +3,9 @@ package org.lumen.imageplan.baserecords
 
 import java.util.Arrays
 import org.lumen.imageplan.baserecords.BaseIssue.*
-import org.lumen.tracks.ext4reader.Ext4Census
-import org.lumen.tracks.ext4reader.Ext4Fields
-import org.lumen.tracks.largeio.LargeFile
+import org.lumen.imageplan.ext4reader.Ext4Census
+import org.lumen.imageplan.ext4reader.Ext4Fields
+import org.lumen.imageplan.largeio.LargeFile
 
 /** What the comparison of the bytes found: [bytes] different ones in [fields] fields of a time, and [tail] bytes of the base behind the file system. */
 internal class PackingFacts(val bytes: Long, val fields: Int, val tail: Long)
