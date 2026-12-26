@@ -13,6 +13,7 @@
 | `warn  mkfs.erofs is another one than in erofs-utils 1.9.1-1` | Your image can have other bytes than ours, and it works all the same. The container has the right program. A release refuses this |
 | `miss  ... GiB free for an image` | An image wants 14 GB while it is made. The trees of a build that failed can lie in `image-plan/build`: take that folder away. It has only built things |
 | `SKIP lumen-remote-keys: needs the libraries that draw text for Java` | No error. This computer cannot ask this test, and the line says what to install. The container has everything |
+| `No tests found for given includes: [*XTest](--tests filter)` | The class is in another task: `test` has those of `test/java`, `robolectricTest` those of `test/robolectric` ([TESTING.md](TESTING.md#modules-with-junit)) |
 | lines with `FAILED`, `REFUSED` or `BLOCKED` in a build that ends with `BUILD SUCCESSFUL` | No error. The checks of `image-plan` plant faults and ask whether they are found. What counts is the end of the build |
 | `BLOCKED: this computer cannot pack the image` | The rest of the line has the reason, most often the free disk or a program. `./gradlew doctor` says how to get it |
 | `Starting a Gradle Daemon, 1 incompatible and 2 stopped Daemons could not be reused` | No error. In the container the helper of the last command is gone with its container |

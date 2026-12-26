@@ -50,6 +50,15 @@ This is the only description of a model. The tables in `image-plan` about every 
 
 Put a file at the highest place where it is true for everybody below. Code never asks for the name of a model. It asks for a property that the data of the model gives: an app for a row of its menu or a table in its assets, a script of the image for `ro.lumen.cap.*`. [devices/README.md](../devices/README.md) has every file and key of a model, and `./gradlew :image-plan:featureMatrix` shows what each one has.
 
+## From a fault to its class
+
+An example: on the RS 20 the light does not come back after a screensaver.
+
+1. **The part.** The [table of the parts](../apps/LumenProjector/README.md) has `screensaver`, and that it asks the adapter for a `ScreensaverLight`. Another app has a table of its classes in its own README.
+2. **The adapter.** [vendors/xgimi/hal](../vendors/xgimi/hal/README.md) says that the RS 20 has `gmpf` and `hidl-gmpf`. `git grep -l ScreensaverLight -- vendors` names the class in them, `dream/DreamLamp`. The state and the decision are there: which level is owed, and when it may go back.
+3. **The call.** The class asks a client, `GmpfClient.setLampLevel`. The number of the call and its values are in the table of the calls, `devices/g0082/hal/codes.tsv`.
+4. **The test.** `git grep -l DreamLamp -- '*Test.java'` names `LentLightTest`, and `./gradlew :hidl-gmpf:robolectricTest --tests '*LentLightTest'` asks only this one ([which task a test has](TESTING.md#modules-with-junit)).
+
 ## The modules of the Store
 
 A module adds something to the menu, such as Dynamic laser or CEC tools. The modules are not here but in [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules), and nothing here knows their names. An image has Lumen Store and Lumen Core. Everything else comes through the Store, and a new version of a module, or of Lumen Core itself, needs no new image.

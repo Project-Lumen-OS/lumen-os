@@ -47,13 +47,17 @@ class, repeats a table, or holds a number that goes up with every model or app.
 
 ```sh
 ./gradlew :lumen-signal:check          # the tests of one module
-./gradlew :lumen-signal:test --tests '*SignalTest'     # one class of them
+./gradlew :lumen-signal:test --tests '*SignalTest'     # one class of them, from test/java
+./gradlew :hidl-gmpf:robolectricTest --tests '*LentLightTest'     # one class from test/robolectric
 ./gradlew :lumen-signal:pitest         # its mutation test, the report is in build/gradle/lumen-signal/reports/pitest
 ./gradlew :lumen-signal:pitCheck       # every survivor is killed or has its proof
 ./gradlew moduleTests                  # the tests of every module
 ./gradlew mutants                      # the mutation tests of every module, -Pshard=1/2 for one half
 ./gradlew hostTests                    # both
 ```
+
+The folder of a test says its task: `java` is `test`, `robolectric` is `robolectricTest`, and a [set with stand-ins](#threads-and-time) such as `wire` has a task of its name. With the wrong one Gradle answers
+`No tests found for given includes`. What several adapters share, such as `gmpf`, has no project: its tests run in the projects of the adapters, `:hidl-gmpf` and `:aidl-gmpf`.
 
 A module joins by having `test/build.gradle.kts` (`apps/core/<module>/test`, `apps/<app>/test`,
 `vendors/<vendor>/modules/<module>/test`, `vendors/<vendor>/hal/<adapter>/test`, `vendors/<vendor>/apps/<app>/test`) with the plugins `lumen.host-test`,
