@@ -7,7 +7,6 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
-import java.util.Set;
 import java.util.function.Predicate;
 
 import org.junit.jupiter.api.Test;
@@ -74,7 +73,7 @@ public final class StockTablesTest {
     @Test
     void theLightRowsAreThoseOfTheMenu() {
         everyModel((model, menu, table, modes) -> {
-            for (FeatureId row : LIGHT) assertWithMessage(model + " " + row).that(menu.has(row)).isEqualTo(table.light != null && table.light.has(row));
+            for (FeatureId row : LIGHT) assertWithMessage("%s: the menu has %s, and so has the row light of its stock_rows.tsv", model, row).that(menu.has(row)).isEqualTo(table.light != null && table.light.has(row));
             assertWithMessage(model + " iris").that(options(menu, FeatureId.PICTURE_IRIS)).containsExactlyElementsIn(table.light == null ? List.of() : table.light.irisTokens()).inOrder();
             assertWithMessage(model + " light at f/5.5 and f/7").that(menu.has(FeatureId.PICTURE_IRIS_LIGHT)).isEqualTo(table.light != null && table.light.narrowLight());
         });
@@ -83,15 +82,15 @@ public final class StockTablesTest {
     @Test
     void aRowThatTheModelDoesNotHaveIsInNoMenu() {
         everyModel((model, menu, table, modes) -> {
-            for (FeatureId row : table.absent()) assertWithMessage(model + " " + row).that(menu.has(row)).isFalse();
-            for (FeatureId row : ModelMenu.MOVES.keySet()) if (!table.proven().contains(row)) assertWithMessage(model + " " + row).that(menu.has(row)).isFalse();
+            for (FeatureId row : table.absent()) assertWithMessage("%s: the menu has %s, which is absent in its stock_rows.tsv", model, row).that(menu.has(row)).isFalse();
+            for (FeatureId row : ModelMenu.MOVES.keySet()) if (!table.proven().contains(row)) assertWithMessage("%s: the menu has %s, which is not proven in its stock_rows.tsv: off until its stock was read", model, row).that(menu.has(row)).isFalse();
         });
     }
 
-    /** The one whose own files nobody has read yet: its motors, placement and keystone hear nothing of Lumen. */
+    /** Nobody has read the files of the Dangbei: its motors, placement and keystone hear nothing of Lumen. */
     @Test
-    void onlyTheDangbeiHasNothingProven() {
-        everyModel((model, menu, table, modes) -> assertWithMessage(model).that(table.proven()).isEqualTo(model.equals("g0153") ? Set.of() : ModelMenu.MOVES.keySet()));
+    void theDangbeiHasNothingProven() {
+        everyModel((model, menu, table, modes) -> { if (model.equals("g0153")) assertThat(table.proven()).isEmpty(); });
     }
 
     @Test

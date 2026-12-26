@@ -130,7 +130,7 @@ final class Session {
         Set<String> all = new LinkedHashSet<>(then.keySet());
         all.addAll(now.keySet());
         return all.stream().map(part -> DynamicTest.dynamicTest(part, () -> {
-            assertWithMessage("recorded (a new one is in %s)", System.getProperty("wire.now")).that(then).containsKey(part);
+            assertWithMessage("a call that is not recorded. The session of now, to copy over the one in test/wire/golden: %s", Path.of(System.getProperty("wire.now")).resolve(name).toAbsolutePath().normalize()).that(then).containsKey(part);
             assertWithMessage("still there").that(now).containsKey(part);
             assertThat(titles(now.get(part))).isEqualTo(titles(then.get(part)));
             for (int i = 0; i < then.get(part).size(); i++) {
