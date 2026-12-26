@@ -269,25 +269,15 @@ private fun closedModels() {
     }
 }
 
-/**
- * Which stocks Live may start is one question and what may be written for good another one. The list is a copy of what the signed catalog, serial
- * 1797691916, offers for every stock: a trial, and whether it may install Lumen OS for good. The word `computer` has the last release of the Play 6, which brought an installer
- * of its own. No way onto that projector is open now.
- */
+/** Which stocks Live may start is one question and what may be written for good another one. What its lists offer in the end is asked by `releaseOffersCheck`. */
 private fun liveStarts() {
     fun verdict(profile: Profile, stock: String, model: String = profile.id) = planner.policy.review(profile, model, stock)
-    val published = listed(module.resolve("ci/live-published.tsv"), "model", "stock", "way", "install")
-    same(published.groupingBy { it.getValue("way") }.eachCount(), mapOf("computer" to 2, "trial" to 62))
-    for (offer in published) {
-        // A member has the image and the ways of its model, and a start and a verdict of its own.
-        val pair = ModelStock(offer.getValue("model"), offer.getValue("stock"))
-        val profile = registry.profiles.values.single { pair.model in it.members }
+    // A member has the image and the ways of its model, and a start and a verdict of its own.
+    val open = registry.profiles.values.flatMap { profile -> profile.members.flatMap { model -> profile.versions.map { profile to ModelStock(model, it) } } }.filter { (_, pair) -> starts.open(pair) }
+    check(open.isNotEmpty()) { "Live may start no stock at all" }
+    for ((profile, pair) in open) {
         val ways = waysOf(planner, starts, profile, pair.stock)
-        val trial = offer.getValue("way") == "trial"
-        check(starts.open(pair) == trial && (Way.LIVE in ways) == trial) { "$pair has the ways $ways" }
-        val lasting = trial && verdict(profile, pair.stock, pair.model) == Verdict.LIVE
-        check(Way.OTA !in ways || lasting) { "$pair has the ways $ways" }
-        check(offer.getValue("install") == "no" || lasting) { "$pair may not be installed for good" }
+        check(Way.LIVE in ways && (Way.OTA !in ways || verdict(profile, pair.stock, pair.model) == Verdict.LIVE)) { "$pair has the ways $ways" }
     }
     // DRY leaves the trial alone. Without a row no verdict opens anything, because an installation begins in a trial.
     val none = LiveStarts.parse(LiveStarts.HEAD, registry)

@@ -28,7 +28,7 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
         val live = lists.associateWith(::live)
         val out = live.mapValues { Json.parse(it.value) as Json.Table }
         val catalogue = make(maxOf(now, out.values.maxOf { it.number(SERIAL) } + 1))
-        val new = lists.associateWith { list -> AppRules.demand(catalogue, list); catalogue.text(list) }
+        val new = lists.associateWith { list -> AppRules.demand(catalogue, list); catalogue.text(list, out[list]) }
         if (lists.all { said(new.getValue(it).encodeToByteArray()) == said(live.getValue(it)) }) return false
         if (!keeps(new, live)) {
             Files.createDirectories(folder)
@@ -52,8 +52,8 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
         return bytes
     }
 
-    /** What a list says beside its serial. */
-    private fun said(bytes: ByteArray): Json = (Json.parse(bytes) as Json.Table).with(SERIAL, 0)
+    /** What a list says beside its serial, whatever the order of its projectors is. */
+    private fun said(bytes: ByteArray): Json = (Json.parse(bytes) as Json.Table).let { it.with(SERIAL, 0).with("models", Json.Table(ListChanges.rows(it))) }
 
     /** Whether the files of an earlier run still say what [new] says, and may go in the place of [live]. */
     private fun keeps(new: Map<LiveList, String>, live: Map<LiveList, ByteArray>): Boolean = lists.all { list ->
@@ -83,7 +83,7 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
             val certificate = Certificate(root.resolve(CERTIFICATE))
             val published = PublicReleases(GitHub(org.lumen.release.REPOSITORY, token), work.resolve("images.json"))
             return LiveLists(work.resolve("new"), GitHub(REPOSITORY, token), certificate, { folder, serial, names -> sign(certificate, folder, serial, names) }, say)
-                .run(Instant.now().epochSecond, really) { serial -> CatalogueMaker(root, Models.of(root), published, say).make(serial) }
+                .run(Instant.now().epochSecond, really) { serial -> CatalogueMaker(root, Models.of(root), published, say).make(serial, others = true) }
         }
     }
 }

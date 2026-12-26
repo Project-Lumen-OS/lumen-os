@@ -64,12 +64,21 @@ class CatalogueMakerTest {
         assertThat(day.make().row("G0130").builds.single().tag).isEqualTo("z9x-hb-1.0.10-beta16")
         assertThat(day.said).contains("g0130: z9x-hb-1.0.10-beta17 is out, and update-hb-test.json still offers 1.0.10-beta16, so the lists stay at what the channels offer")
         day.out.removeIf { it.tag == "z9x-hb-1.0.10-beta16" }
-        assertThat(refusal { day.make() }).isEqualTo("g0130: update-hb-test.json offers 1.0.10-beta16, and there is no such release that people can take")
+        val why = "g0130: update-hb-test.json offers 1.0.10-beta16, and there is no such release that people can take"
+        assertThat(refusal { day.make() }).isEqualTo(why)
+        // The rows of this one projector stay as they are, and nobody else waits for it.
+        val before = Recorded().make().json(LiveList.THIRD)
+        val made = day.maker().make(2, others = true)
+        assertThat(made.stay).containsExactly("G0130", "G0148", "G0118")
+        assertThat(day.said).contains("STAYS G0130 G0148 G0118: $why")
+        assertThat(ListChanges.of(before, made.json(LiveList.THIRD, before))).isEmpty()
+        assertThat(ListChanges.of(before, made.json(LiveList.THIRD))).containsExactly("G0130: is gone", "G0148: is gone")
     }
 
     @Test fun `a release without its image or a draft is no build, and an image has whole blocks`() {
         for (release in day.out.toList()) if (release.tag.startsWith("rs30-")) day.change(release.tag) { it.with(files = it.files.filter { file -> file.name != "system_dsu.img" }) }
         for (release in day.out.toList()) if (release.tag.startsWith("x50-")) day.change(release.tag) { it.with(draft = true) }
+        day.files["x50/update-x50-beta.json"] = null
         assertThat(codes(day.make())).containsNoneOf("G0155", "G0111")
         assertThat(day.said).contains("g0155: rs30-1.0.10-beta6 has no lumen-os-rs30ultramaxflagship-1.0.10-beta6-nogms-system.img with its signed sums, so it is no build")
         day.change("z9x-1.0.11-beta9") { it.with(files = it.files.map { file -> if (file.name.endsWith(".img")) Recorded.file(file.name, file.size + 512) else file }) }

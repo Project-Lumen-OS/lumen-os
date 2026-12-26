@@ -9,19 +9,21 @@ import org.lumen.release.publicAddress
 
 /**
  * What the app Lumen OS Live offers. A projector can take Lumen OS from the app when, and only when, there is a [Row] with a build for its model code. [makers] name a projector
- * that no row fits yet, and [reports] are the addresses of the server that takes the report of a stock system.
+ * that no row fits yet, and [reports] are the addresses of the server that takes the report of a stock system. About the codes in [stay] nobody can say anything now, so their rows stay as
+ * they are in the list that is out.
  */
-class Catalogue(val serial: Long, val rows: List<Row>, val makers: List<StockSystem>, val reports: List<String> = listOf("https://stats.lumen-os.net/lumen/v1/report")) {
+class Catalogue(val serial: Long, val rows: List<Row>, val makers: List<StockSystem>, val reports: List<String> = listOf("https://stats.lumen-os.net/lumen/v1/report"), val stay: Set<String> = emptySet()) {
     /** The rows that the apps of [list] can take. */
     fun rows(list: LiveList): List<Row> = rows.filter(list::takes)
 
-    fun json(list: LiveList): Json.Table = Json.table("schema" to 1, "kind" to "lumen-installer-catalog", "serial" to serial, "releases" to "https://github.com/$REPOSITORY/releases",
-        "guide" to "https://github.com/$REPOSITORY/blob/main/docs/install/en.md", "models" to rows(list).map { it.json(list) }, "reports" to reports).let {
+    /** [out] is the list that everybody gets now. */
+    fun json(list: LiveList, out: Json.Table? = null): Json.Table = Json.table("schema" to 1, "kind" to "lumen-installer-catalog", "serial" to serial, "releases" to "https://github.com/$REPOSITORY/releases",
+        "guide" to "https://github.com/$REPOSITORY/blob/main/docs/install/en.md", "models" to rows(list).map { it.json(list) } + out?.let(ListChanges::rows).orEmpty().filterKeys { it in stay }.values, "reports" to reports).let {
         if (list == LiveList.THIRD) it.with("makers", makers.map(StockSystem::json)) else it
     }
 
     /** The file, byte for byte as it is signed. */
-    fun text(list: LiveList): String = json(list).pretty(1) + "\n"
+    fun text(list: LiveList, out: Json.Table? = null): String = json(list, out).pretty(1) + "\n"
 }
 
 /**
