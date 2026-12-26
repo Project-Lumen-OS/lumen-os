@@ -3407,6 +3407,14 @@ C hasNativeFrameRate()() s2
   = false
 C hasNativeFrameRate()() s3
   = false
+C hasScreen()() s0
+  = false
+C hasScreen()() s1
+  = false
+C hasScreen()() s2
+  = false
+C hasScreen()() s3
+  = false
 C hasStrPrepareSleep()() s0
   = true
 C hasStrPrepareSleep()() s1
@@ -3650,6 +3658,14 @@ C nuiReaderReady()() s1
 C nuiReaderReady()() s2
   = false
 C nuiReaderReady()() s3
+  = false
+C refused()() s0
+  = false
+C refused()() s1
+  = false
+C refused()() s2
+  = false
+C refused()() s3
   = false
 C regenerateBootLogo()() s0
   ! NotOnHbException: generateLogoByTrapezoid: not on the Z9X HB, nothing sent
@@ -3909,6 +3925,338 @@ C rotateScreen(boolean,float)(true,-1.0) s0
 C rotateScreen(boolean,float)(true,-1.0) s2
   GATE ROTATION setScreenRotation
   ! IllegalArgumentException: rotation step -1.0
+C screen()() s0
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screen()() s1
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screen()() s2
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screen()() s3
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(-1,-1) s0
+  ! IllegalArgumentException: HDR screen -1 -1
+C screenSet(int,int)(-1,-1) s2
+  ! IllegalArgumentException: HDR screen -1 -1
+C screenSet(int,int)(-1,0) s0
+  ! IllegalArgumentException: HDR screen -1 0
+C screenSet(int,int)(-1,0) s2
+  ! IllegalArgumentException: HDR screen -1 0
+C screenSet(int,int)(-1,1) s0
+  ! IllegalArgumentException: HDR screen -1 1
+C screenSet(int,int)(-1,1) s2
+  ! IllegalArgumentException: HDR screen -1 1
+C screenSet(int,int)(-1,2) s0
+  ! IllegalArgumentException: HDR screen -1 2
+C screenSet(int,int)(-1,2) s2
+  ! IllegalArgumentException: HDR screen -1 2
+C screenSet(int,int)(-1,5) s0
+  ! IllegalArgumentException: HDR screen -1 5
+C screenSet(int,int)(-1,5) s2
+  ! IllegalArgumentException: HDR screen -1 5
+C screenSet(int,int)(-1,13) s0
+  ! IllegalArgumentException: HDR screen -1 13
+C screenSet(int,int)(-1,13) s2
+  ! IllegalArgumentException: HDR screen -1 13
+C screenSet(int,int)(-1,50) s0
+  ! IllegalArgumentException: HDR screen -1 50
+C screenSet(int,int)(-1,50) s2
+  ! IllegalArgumentException: HDR screen -1 50
+C screenSet(int,int)(-1,100) s0
+  ! IllegalArgumentException: HDR screen -1 100
+C screenSet(int,int)(-1,100) s2
+  ! IllegalArgumentException: HDR screen -1 100
+C screenSet(int,int)(-1,160) s0
+  ! IllegalArgumentException: HDR screen -1 160
+C screenSet(int,int)(-1,160) s2
+  ! IllegalArgumentException: HDR screen -1 160
+C screenSet(int,int)(0,-1) s0
+  ! IllegalArgumentException: HDR screen 0 -1
+C screenSet(int,int)(0,-1) s2
+  ! IllegalArgumentException: HDR screen 0 -1
+C screenSet(int,int)(0,0) s0
+  ! IllegalArgumentException: HDR screen 0 0
+C screenSet(int,int)(0,0) s2
+  ! IllegalArgumentException: HDR screen 0 0
+C screenSet(int,int)(0,1) s0
+  ! IllegalArgumentException: HDR screen 0 1
+C screenSet(int,int)(0,1) s2
+  ! IllegalArgumentException: HDR screen 0 1
+C screenSet(int,int)(0,2) s0
+  ! IllegalArgumentException: HDR screen 0 2
+C screenSet(int,int)(0,2) s2
+  ! IllegalArgumentException: HDR screen 0 2
+C screenSet(int,int)(0,5) s0
+  ! IllegalArgumentException: HDR screen 0 5
+C screenSet(int,int)(0,5) s2
+  ! IllegalArgumentException: HDR screen 0 5
+C screenSet(int,int)(0,13) s0
+  ! IllegalArgumentException: HDR screen 0 13
+C screenSet(int,int)(0,13) s2
+  ! IllegalArgumentException: HDR screen 0 13
+C screenSet(int,int)(0,50) s0
+  ! IllegalArgumentException: HDR screen 0 50
+C screenSet(int,int)(0,50) s2
+  ! IllegalArgumentException: HDR screen 0 50
+C screenSet(int,int)(0,100) s0
+  ! IllegalArgumentException: HDR screen 0 100
+C screenSet(int,int)(0,100) s2
+  ! IllegalArgumentException: HDR screen 0 100
+C screenSet(int,int)(0,160) s0
+  ! IllegalArgumentException: HDR screen 0 160
+C screenSet(int,int)(0,160) s2
+  ! IllegalArgumentException: HDR screen 0 160
+C screenSet(int,int)(1,-1) s0
+  ! IllegalArgumentException: HDR screen 1 -1
+C screenSet(int,int)(1,-1) s2
+  ! IllegalArgumentException: HDR screen 1 -1
+C screenSet(int,int)(1,0) s0
+  ! IllegalArgumentException: HDR screen 1 0
+C screenSet(int,int)(1,0) s2
+  ! IllegalArgumentException: HDR screen 1 0
+C screenSet(int,int)(1,1) s0
+  ! IllegalArgumentException: HDR screen 1 1
+C screenSet(int,int)(1,1) s2
+  ! IllegalArgumentException: HDR screen 1 1
+C screenSet(int,int)(1,2) s0
+  ! IllegalArgumentException: HDR screen 1 2
+C screenSet(int,int)(1,2) s2
+  ! IllegalArgumentException: HDR screen 1 2
+C screenSet(int,int)(1,5) s0
+  ! IllegalArgumentException: HDR screen 1 5
+C screenSet(int,int)(1,5) s2
+  ! IllegalArgumentException: HDR screen 1 5
+C screenSet(int,int)(1,13) s0
+  ! IllegalArgumentException: HDR screen 1 13
+C screenSet(int,int)(1,13) s2
+  ! IllegalArgumentException: HDR screen 1 13
+C screenSet(int,int)(1,50) s0
+  ! IllegalArgumentException: HDR screen 1 50
+C screenSet(int,int)(1,50) s2
+  ! IllegalArgumentException: HDR screen 1 50
+C screenSet(int,int)(1,100) s0
+  ! IllegalArgumentException: HDR screen 1 100
+C screenSet(int,int)(1,100) s2
+  ! IllegalArgumentException: HDR screen 1 100
+C screenSet(int,int)(1,160) s0
+  ! IllegalArgumentException: HDR screen 1 160
+C screenSet(int,int)(1,160) s2
+  ! IllegalArgumentException: HDR screen 1 160
+C screenSet(int,int)(2,-1) s0
+  ! IllegalArgumentException: HDR screen 2 -1
+C screenSet(int,int)(2,-1) s2
+  ! IllegalArgumentException: HDR screen 2 -1
+C screenSet(int,int)(2,0) s0
+  ! IllegalArgumentException: HDR screen 2 0
+C screenSet(int,int)(2,0) s2
+  ! IllegalArgumentException: HDR screen 2 0
+C screenSet(int,int)(2,1) s0
+  ! IllegalArgumentException: HDR screen 2 1
+C screenSet(int,int)(2,1) s2
+  ! IllegalArgumentException: HDR screen 2 1
+C screenSet(int,int)(2,2) s0
+  ! IllegalArgumentException: HDR screen 2 2
+C screenSet(int,int)(2,2) s2
+  ! IllegalArgumentException: HDR screen 2 2
+C screenSet(int,int)(2,5) s0
+  ! IllegalArgumentException: HDR screen 2 5
+C screenSet(int,int)(2,5) s2
+  ! IllegalArgumentException: HDR screen 2 5
+C screenSet(int,int)(2,13) s0
+  ! IllegalArgumentException: HDR screen 2 13
+C screenSet(int,int)(2,13) s2
+  ! IllegalArgumentException: HDR screen 2 13
+C screenSet(int,int)(2,50) s0
+  ! IllegalArgumentException: HDR screen 2 50
+C screenSet(int,int)(2,50) s2
+  ! IllegalArgumentException: HDR screen 2 50
+C screenSet(int,int)(2,100) s0
+  ! IllegalArgumentException: HDR screen 2 100
+C screenSet(int,int)(2,100) s2
+  ! IllegalArgumentException: HDR screen 2 100
+C screenSet(int,int)(2,160) s0
+  ! IllegalArgumentException: HDR screen 2 160
+C screenSet(int,int)(2,160) s2
+  ! IllegalArgumentException: HDR screen 2 160
+C screenSet(int,int)(5,-1) s0
+  ! IllegalArgumentException: HDR screen 5 -1
+C screenSet(int,int)(5,-1) s2
+  ! IllegalArgumentException: HDR screen 5 -1
+C screenSet(int,int)(5,0) s0
+  ! IllegalArgumentException: HDR screen 5 0
+C screenSet(int,int)(5,0) s2
+  ! IllegalArgumentException: HDR screen 5 0
+C screenSet(int,int)(5,1) s0
+  ! IllegalArgumentException: HDR screen 5 1
+C screenSet(int,int)(5,1) s2
+  ! IllegalArgumentException: HDR screen 5 1
+C screenSet(int,int)(5,2) s0
+  ! IllegalArgumentException: HDR screen 5 2
+C screenSet(int,int)(5,2) s2
+  ! IllegalArgumentException: HDR screen 5 2
+C screenSet(int,int)(5,5) s0
+  ! IllegalArgumentException: HDR screen 5 5
+C screenSet(int,int)(5,5) s2
+  ! IllegalArgumentException: HDR screen 5 5
+C screenSet(int,int)(5,13) s0
+  ! IllegalArgumentException: HDR screen 5 13
+C screenSet(int,int)(5,13) s2
+  ! IllegalArgumentException: HDR screen 5 13
+C screenSet(int,int)(5,50) s0
+  ! IllegalArgumentException: HDR screen 5 50
+C screenSet(int,int)(5,50) s2
+  ! IllegalArgumentException: HDR screen 5 50
+C screenSet(int,int)(5,100) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(5,100) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(5,160) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(5,160) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,-1) s0
+  ! IllegalArgumentException: HDR screen 13 -1
+C screenSet(int,int)(13,-1) s2
+  ! IllegalArgumentException: HDR screen 13 -1
+C screenSet(int,int)(13,0) s0
+  ! IllegalArgumentException: HDR screen 13 0
+C screenSet(int,int)(13,0) s2
+  ! IllegalArgumentException: HDR screen 13 0
+C screenSet(int,int)(13,1) s0
+  ! IllegalArgumentException: HDR screen 13 1
+C screenSet(int,int)(13,1) s2
+  ! IllegalArgumentException: HDR screen 13 1
+C screenSet(int,int)(13,2) s0
+  ! IllegalArgumentException: HDR screen 13 2
+C screenSet(int,int)(13,2) s2
+  ! IllegalArgumentException: HDR screen 13 2
+C screenSet(int,int)(13,5) s0
+  ! IllegalArgumentException: HDR screen 13 5
+C screenSet(int,int)(13,5) s2
+  ! IllegalArgumentException: HDR screen 13 5
+C screenSet(int,int)(13,13) s0
+  ! IllegalArgumentException: HDR screen 13 13
+C screenSet(int,int)(13,13) s2
+  ! IllegalArgumentException: HDR screen 13 13
+C screenSet(int,int)(13,50) s0
+  ! IllegalArgumentException: HDR screen 13 50
+C screenSet(int,int)(13,50) s2
+  ! IllegalArgumentException: HDR screen 13 50
+C screenSet(int,int)(13,100) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,100) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,160) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,160) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(50,-1) s0
+  ! IllegalArgumentException: HDR screen 50 -1
+C screenSet(int,int)(50,-1) s2
+  ! IllegalArgumentException: HDR screen 50 -1
+C screenSet(int,int)(50,0) s0
+  ! IllegalArgumentException: HDR screen 50 0
+C screenSet(int,int)(50,0) s2
+  ! IllegalArgumentException: HDR screen 50 0
+C screenSet(int,int)(50,1) s0
+  ! IllegalArgumentException: HDR screen 50 1
+C screenSet(int,int)(50,1) s2
+  ! IllegalArgumentException: HDR screen 50 1
+C screenSet(int,int)(50,2) s0
+  ! IllegalArgumentException: HDR screen 50 2
+C screenSet(int,int)(50,2) s2
+  ! IllegalArgumentException: HDR screen 50 2
+C screenSet(int,int)(50,5) s0
+  ! IllegalArgumentException: HDR screen 50 5
+C screenSet(int,int)(50,5) s2
+  ! IllegalArgumentException: HDR screen 50 5
+C screenSet(int,int)(50,13) s0
+  ! IllegalArgumentException: HDR screen 50 13
+C screenSet(int,int)(50,13) s2
+  ! IllegalArgumentException: HDR screen 50 13
+C screenSet(int,int)(50,50) s0
+  ! IllegalArgumentException: HDR screen 50 50
+C screenSet(int,int)(50,50) s2
+  ! IllegalArgumentException: HDR screen 50 50
+C screenSet(int,int)(50,100) s0
+  ! IllegalArgumentException: HDR screen 50 100
+C screenSet(int,int)(50,100) s2
+  ! IllegalArgumentException: HDR screen 50 100
+C screenSet(int,int)(50,160) s0
+  ! IllegalArgumentException: HDR screen 50 160
+C screenSet(int,int)(50,160) s2
+  ! IllegalArgumentException: HDR screen 50 160
+C screenSet(int,int)(100,-1) s0
+  ! IllegalArgumentException: HDR screen 100 -1
+C screenSet(int,int)(100,-1) s2
+  ! IllegalArgumentException: HDR screen 100 -1
+C screenSet(int,int)(100,0) s0
+  ! IllegalArgumentException: HDR screen 100 0
+C screenSet(int,int)(100,0) s2
+  ! IllegalArgumentException: HDR screen 100 0
+C screenSet(int,int)(100,1) s0
+  ! IllegalArgumentException: HDR screen 100 1
+C screenSet(int,int)(100,1) s2
+  ! IllegalArgumentException: HDR screen 100 1
+C screenSet(int,int)(100,2) s0
+  ! IllegalArgumentException: HDR screen 100 2
+C screenSet(int,int)(100,2) s2
+  ! IllegalArgumentException: HDR screen 100 2
+C screenSet(int,int)(100,5) s0
+  ! IllegalArgumentException: HDR screen 100 5
+C screenSet(int,int)(100,5) s2
+  ! IllegalArgumentException: HDR screen 100 5
+C screenSet(int,int)(100,13) s0
+  ! IllegalArgumentException: HDR screen 100 13
+C screenSet(int,int)(100,13) s2
+  ! IllegalArgumentException: HDR screen 100 13
+C screenSet(int,int)(100,50) s0
+  ! IllegalArgumentException: HDR screen 100 50
+C screenSet(int,int)(100,50) s2
+  ! IllegalArgumentException: HDR screen 100 50
+C screenSet(int,int)(100,100) s0
+  ! IllegalArgumentException: HDR screen 100 100
+C screenSet(int,int)(100,100) s2
+  ! IllegalArgumentException: HDR screen 100 100
+C screenSet(int,int)(100,160) s0
+  ! IllegalArgumentException: HDR screen 100 160
+C screenSet(int,int)(100,160) s2
+  ! IllegalArgumentException: HDR screen 100 160
+C screenSet(int,int)(160,-1) s0
+  ! IllegalArgumentException: HDR screen 160 -1
+C screenSet(int,int)(160,-1) s2
+  ! IllegalArgumentException: HDR screen 160 -1
+C screenSet(int,int)(160,0) s0
+  ! IllegalArgumentException: HDR screen 160 0
+C screenSet(int,int)(160,0) s2
+  ! IllegalArgumentException: HDR screen 160 0
+C screenSet(int,int)(160,1) s0
+  ! IllegalArgumentException: HDR screen 160 1
+C screenSet(int,int)(160,1) s2
+  ! IllegalArgumentException: HDR screen 160 1
+C screenSet(int,int)(160,2) s0
+  ! IllegalArgumentException: HDR screen 160 2
+C screenSet(int,int)(160,2) s2
+  ! IllegalArgumentException: HDR screen 160 2
+C screenSet(int,int)(160,5) s0
+  ! IllegalArgumentException: HDR screen 160 5
+C screenSet(int,int)(160,5) s2
+  ! IllegalArgumentException: HDR screen 160 5
+C screenSet(int,int)(160,13) s0
+  ! IllegalArgumentException: HDR screen 160 13
+C screenSet(int,int)(160,13) s2
+  ! IllegalArgumentException: HDR screen 160 13
+C screenSet(int,int)(160,50) s0
+  ! IllegalArgumentException: HDR screen 160 50
+C screenSet(int,int)(160,50) s2
+  ! IllegalArgumentException: HDR screen 160 50
+C screenSet(int,int)(160,100) s0
+  ! IllegalArgumentException: HDR screen 160 100
+C screenSet(int,int)(160,100) s2
+  ! IllegalArgumentException: HDR screen 160 100
+C screenSet(int,int)(160,160) s0
+  ! IllegalArgumentException: HDR screen 160 160
+C screenSet(int,int)(160,160) s2
+  ! IllegalArgumentException: HDR screen 160 160
 C sendAfCardClosed()() s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 8 f0 5
   TX xgimi.hardware.gmpf.IProjectorFocusManager 8 f0 3
@@ -15416,6 +15764,14 @@ C hasNativeFrameRate()() s2
   = false
 C hasNativeFrameRate()() s3
   = false
+C hasScreen()() s0
+  = false
+C hasScreen()() s1
+  = false
+C hasScreen()() s2
+  = false
+C hasScreen()() s3
+  = false
 C hasStrPrepareSleep()() s0
   = true
 C hasStrPrepareSleep()() s1
@@ -15660,6 +16016,14 @@ C nuiReaderReady()() s2
   = true
 C nuiReaderReady()() s3
   = true
+C refused()() s0
+  = false
+C refused()() s1
+  = false
+C refused()() s2
+  = false
+C refused()() s3
+  = false
 C regenerateBootLogo()() s0
   ! NotOnHbException: generateLogoByTrapezoid: not on the Z9X HB, nothing sent
 C regenerateBootLogo()() s1
@@ -15922,6 +16286,338 @@ C rotateScreen(boolean,float)(true,-1.0) s0
 C rotateScreen(boolean,float)(true,-1.0) s2
   GATE ROTATION setScreenRotation
   ! IllegalArgumentException: rotation step -1.0
+C screen()() s0
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screen()() s1
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screen()() s2
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screen()() s3
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(-1,-1) s0
+  ! IllegalArgumentException: HDR screen -1 -1
+C screenSet(int,int)(-1,-1) s2
+  ! IllegalArgumentException: HDR screen -1 -1
+C screenSet(int,int)(-1,0) s0
+  ! IllegalArgumentException: HDR screen -1 0
+C screenSet(int,int)(-1,0) s2
+  ! IllegalArgumentException: HDR screen -1 0
+C screenSet(int,int)(-1,1) s0
+  ! IllegalArgumentException: HDR screen -1 1
+C screenSet(int,int)(-1,1) s2
+  ! IllegalArgumentException: HDR screen -1 1
+C screenSet(int,int)(-1,2) s0
+  ! IllegalArgumentException: HDR screen -1 2
+C screenSet(int,int)(-1,2) s2
+  ! IllegalArgumentException: HDR screen -1 2
+C screenSet(int,int)(-1,5) s0
+  ! IllegalArgumentException: HDR screen -1 5
+C screenSet(int,int)(-1,5) s2
+  ! IllegalArgumentException: HDR screen -1 5
+C screenSet(int,int)(-1,13) s0
+  ! IllegalArgumentException: HDR screen -1 13
+C screenSet(int,int)(-1,13) s2
+  ! IllegalArgumentException: HDR screen -1 13
+C screenSet(int,int)(-1,50) s0
+  ! IllegalArgumentException: HDR screen -1 50
+C screenSet(int,int)(-1,50) s2
+  ! IllegalArgumentException: HDR screen -1 50
+C screenSet(int,int)(-1,100) s0
+  ! IllegalArgumentException: HDR screen -1 100
+C screenSet(int,int)(-1,100) s2
+  ! IllegalArgumentException: HDR screen -1 100
+C screenSet(int,int)(-1,160) s0
+  ! IllegalArgumentException: HDR screen -1 160
+C screenSet(int,int)(-1,160) s2
+  ! IllegalArgumentException: HDR screen -1 160
+C screenSet(int,int)(0,-1) s0
+  ! IllegalArgumentException: HDR screen 0 -1
+C screenSet(int,int)(0,-1) s2
+  ! IllegalArgumentException: HDR screen 0 -1
+C screenSet(int,int)(0,0) s0
+  ! IllegalArgumentException: HDR screen 0 0
+C screenSet(int,int)(0,0) s2
+  ! IllegalArgumentException: HDR screen 0 0
+C screenSet(int,int)(0,1) s0
+  ! IllegalArgumentException: HDR screen 0 1
+C screenSet(int,int)(0,1) s2
+  ! IllegalArgumentException: HDR screen 0 1
+C screenSet(int,int)(0,2) s0
+  ! IllegalArgumentException: HDR screen 0 2
+C screenSet(int,int)(0,2) s2
+  ! IllegalArgumentException: HDR screen 0 2
+C screenSet(int,int)(0,5) s0
+  ! IllegalArgumentException: HDR screen 0 5
+C screenSet(int,int)(0,5) s2
+  ! IllegalArgumentException: HDR screen 0 5
+C screenSet(int,int)(0,13) s0
+  ! IllegalArgumentException: HDR screen 0 13
+C screenSet(int,int)(0,13) s2
+  ! IllegalArgumentException: HDR screen 0 13
+C screenSet(int,int)(0,50) s0
+  ! IllegalArgumentException: HDR screen 0 50
+C screenSet(int,int)(0,50) s2
+  ! IllegalArgumentException: HDR screen 0 50
+C screenSet(int,int)(0,100) s0
+  ! IllegalArgumentException: HDR screen 0 100
+C screenSet(int,int)(0,100) s2
+  ! IllegalArgumentException: HDR screen 0 100
+C screenSet(int,int)(0,160) s0
+  ! IllegalArgumentException: HDR screen 0 160
+C screenSet(int,int)(0,160) s2
+  ! IllegalArgumentException: HDR screen 0 160
+C screenSet(int,int)(1,-1) s0
+  ! IllegalArgumentException: HDR screen 1 -1
+C screenSet(int,int)(1,-1) s2
+  ! IllegalArgumentException: HDR screen 1 -1
+C screenSet(int,int)(1,0) s0
+  ! IllegalArgumentException: HDR screen 1 0
+C screenSet(int,int)(1,0) s2
+  ! IllegalArgumentException: HDR screen 1 0
+C screenSet(int,int)(1,1) s0
+  ! IllegalArgumentException: HDR screen 1 1
+C screenSet(int,int)(1,1) s2
+  ! IllegalArgumentException: HDR screen 1 1
+C screenSet(int,int)(1,2) s0
+  ! IllegalArgumentException: HDR screen 1 2
+C screenSet(int,int)(1,2) s2
+  ! IllegalArgumentException: HDR screen 1 2
+C screenSet(int,int)(1,5) s0
+  ! IllegalArgumentException: HDR screen 1 5
+C screenSet(int,int)(1,5) s2
+  ! IllegalArgumentException: HDR screen 1 5
+C screenSet(int,int)(1,13) s0
+  ! IllegalArgumentException: HDR screen 1 13
+C screenSet(int,int)(1,13) s2
+  ! IllegalArgumentException: HDR screen 1 13
+C screenSet(int,int)(1,50) s0
+  ! IllegalArgumentException: HDR screen 1 50
+C screenSet(int,int)(1,50) s2
+  ! IllegalArgumentException: HDR screen 1 50
+C screenSet(int,int)(1,100) s0
+  ! IllegalArgumentException: HDR screen 1 100
+C screenSet(int,int)(1,100) s2
+  ! IllegalArgumentException: HDR screen 1 100
+C screenSet(int,int)(1,160) s0
+  ! IllegalArgumentException: HDR screen 1 160
+C screenSet(int,int)(1,160) s2
+  ! IllegalArgumentException: HDR screen 1 160
+C screenSet(int,int)(2,-1) s0
+  ! IllegalArgumentException: HDR screen 2 -1
+C screenSet(int,int)(2,-1) s2
+  ! IllegalArgumentException: HDR screen 2 -1
+C screenSet(int,int)(2,0) s0
+  ! IllegalArgumentException: HDR screen 2 0
+C screenSet(int,int)(2,0) s2
+  ! IllegalArgumentException: HDR screen 2 0
+C screenSet(int,int)(2,1) s0
+  ! IllegalArgumentException: HDR screen 2 1
+C screenSet(int,int)(2,1) s2
+  ! IllegalArgumentException: HDR screen 2 1
+C screenSet(int,int)(2,2) s0
+  ! IllegalArgumentException: HDR screen 2 2
+C screenSet(int,int)(2,2) s2
+  ! IllegalArgumentException: HDR screen 2 2
+C screenSet(int,int)(2,5) s0
+  ! IllegalArgumentException: HDR screen 2 5
+C screenSet(int,int)(2,5) s2
+  ! IllegalArgumentException: HDR screen 2 5
+C screenSet(int,int)(2,13) s0
+  ! IllegalArgumentException: HDR screen 2 13
+C screenSet(int,int)(2,13) s2
+  ! IllegalArgumentException: HDR screen 2 13
+C screenSet(int,int)(2,50) s0
+  ! IllegalArgumentException: HDR screen 2 50
+C screenSet(int,int)(2,50) s2
+  ! IllegalArgumentException: HDR screen 2 50
+C screenSet(int,int)(2,100) s0
+  ! IllegalArgumentException: HDR screen 2 100
+C screenSet(int,int)(2,100) s2
+  ! IllegalArgumentException: HDR screen 2 100
+C screenSet(int,int)(2,160) s0
+  ! IllegalArgumentException: HDR screen 2 160
+C screenSet(int,int)(2,160) s2
+  ! IllegalArgumentException: HDR screen 2 160
+C screenSet(int,int)(5,-1) s0
+  ! IllegalArgumentException: HDR screen 5 -1
+C screenSet(int,int)(5,-1) s2
+  ! IllegalArgumentException: HDR screen 5 -1
+C screenSet(int,int)(5,0) s0
+  ! IllegalArgumentException: HDR screen 5 0
+C screenSet(int,int)(5,0) s2
+  ! IllegalArgumentException: HDR screen 5 0
+C screenSet(int,int)(5,1) s0
+  ! IllegalArgumentException: HDR screen 5 1
+C screenSet(int,int)(5,1) s2
+  ! IllegalArgumentException: HDR screen 5 1
+C screenSet(int,int)(5,2) s0
+  ! IllegalArgumentException: HDR screen 5 2
+C screenSet(int,int)(5,2) s2
+  ! IllegalArgumentException: HDR screen 5 2
+C screenSet(int,int)(5,5) s0
+  ! IllegalArgumentException: HDR screen 5 5
+C screenSet(int,int)(5,5) s2
+  ! IllegalArgumentException: HDR screen 5 5
+C screenSet(int,int)(5,13) s0
+  ! IllegalArgumentException: HDR screen 5 13
+C screenSet(int,int)(5,13) s2
+  ! IllegalArgumentException: HDR screen 5 13
+C screenSet(int,int)(5,50) s0
+  ! IllegalArgumentException: HDR screen 5 50
+C screenSet(int,int)(5,50) s2
+  ! IllegalArgumentException: HDR screen 5 50
+C screenSet(int,int)(5,100) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(5,100) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(5,160) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(5,160) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,-1) s0
+  ! IllegalArgumentException: HDR screen 13 -1
+C screenSet(int,int)(13,-1) s2
+  ! IllegalArgumentException: HDR screen 13 -1
+C screenSet(int,int)(13,0) s0
+  ! IllegalArgumentException: HDR screen 13 0
+C screenSet(int,int)(13,0) s2
+  ! IllegalArgumentException: HDR screen 13 0
+C screenSet(int,int)(13,1) s0
+  ! IllegalArgumentException: HDR screen 13 1
+C screenSet(int,int)(13,1) s2
+  ! IllegalArgumentException: HDR screen 13 1
+C screenSet(int,int)(13,2) s0
+  ! IllegalArgumentException: HDR screen 13 2
+C screenSet(int,int)(13,2) s2
+  ! IllegalArgumentException: HDR screen 13 2
+C screenSet(int,int)(13,5) s0
+  ! IllegalArgumentException: HDR screen 13 5
+C screenSet(int,int)(13,5) s2
+  ! IllegalArgumentException: HDR screen 13 5
+C screenSet(int,int)(13,13) s0
+  ! IllegalArgumentException: HDR screen 13 13
+C screenSet(int,int)(13,13) s2
+  ! IllegalArgumentException: HDR screen 13 13
+C screenSet(int,int)(13,50) s0
+  ! IllegalArgumentException: HDR screen 13 50
+C screenSet(int,int)(13,50) s2
+  ! IllegalArgumentException: HDR screen 13 50
+C screenSet(int,int)(13,100) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,100) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,160) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,160) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(50,-1) s0
+  ! IllegalArgumentException: HDR screen 50 -1
+C screenSet(int,int)(50,-1) s2
+  ! IllegalArgumentException: HDR screen 50 -1
+C screenSet(int,int)(50,0) s0
+  ! IllegalArgumentException: HDR screen 50 0
+C screenSet(int,int)(50,0) s2
+  ! IllegalArgumentException: HDR screen 50 0
+C screenSet(int,int)(50,1) s0
+  ! IllegalArgumentException: HDR screen 50 1
+C screenSet(int,int)(50,1) s2
+  ! IllegalArgumentException: HDR screen 50 1
+C screenSet(int,int)(50,2) s0
+  ! IllegalArgumentException: HDR screen 50 2
+C screenSet(int,int)(50,2) s2
+  ! IllegalArgumentException: HDR screen 50 2
+C screenSet(int,int)(50,5) s0
+  ! IllegalArgumentException: HDR screen 50 5
+C screenSet(int,int)(50,5) s2
+  ! IllegalArgumentException: HDR screen 50 5
+C screenSet(int,int)(50,13) s0
+  ! IllegalArgumentException: HDR screen 50 13
+C screenSet(int,int)(50,13) s2
+  ! IllegalArgumentException: HDR screen 50 13
+C screenSet(int,int)(50,50) s0
+  ! IllegalArgumentException: HDR screen 50 50
+C screenSet(int,int)(50,50) s2
+  ! IllegalArgumentException: HDR screen 50 50
+C screenSet(int,int)(50,100) s0
+  ! IllegalArgumentException: HDR screen 50 100
+C screenSet(int,int)(50,100) s2
+  ! IllegalArgumentException: HDR screen 50 100
+C screenSet(int,int)(50,160) s0
+  ! IllegalArgumentException: HDR screen 50 160
+C screenSet(int,int)(50,160) s2
+  ! IllegalArgumentException: HDR screen 50 160
+C screenSet(int,int)(100,-1) s0
+  ! IllegalArgumentException: HDR screen 100 -1
+C screenSet(int,int)(100,-1) s2
+  ! IllegalArgumentException: HDR screen 100 -1
+C screenSet(int,int)(100,0) s0
+  ! IllegalArgumentException: HDR screen 100 0
+C screenSet(int,int)(100,0) s2
+  ! IllegalArgumentException: HDR screen 100 0
+C screenSet(int,int)(100,1) s0
+  ! IllegalArgumentException: HDR screen 100 1
+C screenSet(int,int)(100,1) s2
+  ! IllegalArgumentException: HDR screen 100 1
+C screenSet(int,int)(100,2) s0
+  ! IllegalArgumentException: HDR screen 100 2
+C screenSet(int,int)(100,2) s2
+  ! IllegalArgumentException: HDR screen 100 2
+C screenSet(int,int)(100,5) s0
+  ! IllegalArgumentException: HDR screen 100 5
+C screenSet(int,int)(100,5) s2
+  ! IllegalArgumentException: HDR screen 100 5
+C screenSet(int,int)(100,13) s0
+  ! IllegalArgumentException: HDR screen 100 13
+C screenSet(int,int)(100,13) s2
+  ! IllegalArgumentException: HDR screen 100 13
+C screenSet(int,int)(100,50) s0
+  ! IllegalArgumentException: HDR screen 100 50
+C screenSet(int,int)(100,50) s2
+  ! IllegalArgumentException: HDR screen 100 50
+C screenSet(int,int)(100,100) s0
+  ! IllegalArgumentException: HDR screen 100 100
+C screenSet(int,int)(100,100) s2
+  ! IllegalArgumentException: HDR screen 100 100
+C screenSet(int,int)(100,160) s0
+  ! IllegalArgumentException: HDR screen 100 160
+C screenSet(int,int)(100,160) s2
+  ! IllegalArgumentException: HDR screen 100 160
+C screenSet(int,int)(160,-1) s0
+  ! IllegalArgumentException: HDR screen 160 -1
+C screenSet(int,int)(160,-1) s2
+  ! IllegalArgumentException: HDR screen 160 -1
+C screenSet(int,int)(160,0) s0
+  ! IllegalArgumentException: HDR screen 160 0
+C screenSet(int,int)(160,0) s2
+  ! IllegalArgumentException: HDR screen 160 0
+C screenSet(int,int)(160,1) s0
+  ! IllegalArgumentException: HDR screen 160 1
+C screenSet(int,int)(160,1) s2
+  ! IllegalArgumentException: HDR screen 160 1
+C screenSet(int,int)(160,2) s0
+  ! IllegalArgumentException: HDR screen 160 2
+C screenSet(int,int)(160,2) s2
+  ! IllegalArgumentException: HDR screen 160 2
+C screenSet(int,int)(160,5) s0
+  ! IllegalArgumentException: HDR screen 160 5
+C screenSet(int,int)(160,5) s2
+  ! IllegalArgumentException: HDR screen 160 5
+C screenSet(int,int)(160,13) s0
+  ! IllegalArgumentException: HDR screen 160 13
+C screenSet(int,int)(160,13) s2
+  ! IllegalArgumentException: HDR screen 160 13
+C screenSet(int,int)(160,50) s0
+  ! IllegalArgumentException: HDR screen 160 50
+C screenSet(int,int)(160,50) s2
+  ! IllegalArgumentException: HDR screen 160 50
+C screenSet(int,int)(160,100) s0
+  ! IllegalArgumentException: HDR screen 160 100
+C screenSet(int,int)(160,100) s2
+  ! IllegalArgumentException: HDR screen 160 100
+C screenSet(int,int)(160,160) s0
+  ! IllegalArgumentException: HDR screen 160 160
+C screenSet(int,int)(160,160) s2
+  ! IllegalArgumentException: HDR screen 160 160
 C sendAfCardClosed()() s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 8 f0 5
   TX xgimi.hardware.gmpf.IProjectorFocusManager 8 f0 3
@@ -27325,6 +28021,14 @@ C hasNativeFrameRate()() s2
   = false
 C hasNativeFrameRate()() s3
   = false
+C hasScreen()() s0
+  = false
+C hasScreen()() s1
+  = false
+C hasScreen()() s2
+  = false
+C hasScreen()() s3
+  = false
 C hasStrPrepareSleep()() s0
   = true
 C hasStrPrepareSleep()() s1
@@ -27561,6 +28265,14 @@ C nuiReaderReady()() s2
   = true
 C nuiReaderReady()() s3
   = true
+C refused()() s0
+  = false
+C refused()() s1
+  = false
+C refused()() s2
+  = false
+C refused()() s3
+  = false
 C regenerateBootLogo()() s0
   ! NotOnHbException: generateLogoByTrapezoid: not on the Z9X HB, nothing sent
 C regenerateBootLogo()() s1
@@ -27807,6 +28519,338 @@ C rotateScreen(boolean,float)(true,-1.0) s0
 C rotateScreen(boolean,float)(true,-1.0) s2
   GATE ROTATION setScreenRotation
   ! NotOnHbException: setScreenRotation (ROTATION is OFF): not on the Z9X HB, nothing sent
+C screen()() s0
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screen()() s1
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screen()() s2
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screen()() s3
+  ! NotOnHbException: GetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(-1,-1) s0
+  ! IllegalArgumentException: HDR screen -1 -1
+C screenSet(int,int)(-1,-1) s2
+  ! IllegalArgumentException: HDR screen -1 -1
+C screenSet(int,int)(-1,0) s0
+  ! IllegalArgumentException: HDR screen -1 0
+C screenSet(int,int)(-1,0) s2
+  ! IllegalArgumentException: HDR screen -1 0
+C screenSet(int,int)(-1,1) s0
+  ! IllegalArgumentException: HDR screen -1 1
+C screenSet(int,int)(-1,1) s2
+  ! IllegalArgumentException: HDR screen -1 1
+C screenSet(int,int)(-1,2) s0
+  ! IllegalArgumentException: HDR screen -1 2
+C screenSet(int,int)(-1,2) s2
+  ! IllegalArgumentException: HDR screen -1 2
+C screenSet(int,int)(-1,5) s0
+  ! IllegalArgumentException: HDR screen -1 5
+C screenSet(int,int)(-1,5) s2
+  ! IllegalArgumentException: HDR screen -1 5
+C screenSet(int,int)(-1,13) s0
+  ! IllegalArgumentException: HDR screen -1 13
+C screenSet(int,int)(-1,13) s2
+  ! IllegalArgumentException: HDR screen -1 13
+C screenSet(int,int)(-1,50) s0
+  ! IllegalArgumentException: HDR screen -1 50
+C screenSet(int,int)(-1,50) s2
+  ! IllegalArgumentException: HDR screen -1 50
+C screenSet(int,int)(-1,100) s0
+  ! IllegalArgumentException: HDR screen -1 100
+C screenSet(int,int)(-1,100) s2
+  ! IllegalArgumentException: HDR screen -1 100
+C screenSet(int,int)(-1,160) s0
+  ! IllegalArgumentException: HDR screen -1 160
+C screenSet(int,int)(-1,160) s2
+  ! IllegalArgumentException: HDR screen -1 160
+C screenSet(int,int)(0,-1) s0
+  ! IllegalArgumentException: HDR screen 0 -1
+C screenSet(int,int)(0,-1) s2
+  ! IllegalArgumentException: HDR screen 0 -1
+C screenSet(int,int)(0,0) s0
+  ! IllegalArgumentException: HDR screen 0 0
+C screenSet(int,int)(0,0) s2
+  ! IllegalArgumentException: HDR screen 0 0
+C screenSet(int,int)(0,1) s0
+  ! IllegalArgumentException: HDR screen 0 1
+C screenSet(int,int)(0,1) s2
+  ! IllegalArgumentException: HDR screen 0 1
+C screenSet(int,int)(0,2) s0
+  ! IllegalArgumentException: HDR screen 0 2
+C screenSet(int,int)(0,2) s2
+  ! IllegalArgumentException: HDR screen 0 2
+C screenSet(int,int)(0,5) s0
+  ! IllegalArgumentException: HDR screen 0 5
+C screenSet(int,int)(0,5) s2
+  ! IllegalArgumentException: HDR screen 0 5
+C screenSet(int,int)(0,13) s0
+  ! IllegalArgumentException: HDR screen 0 13
+C screenSet(int,int)(0,13) s2
+  ! IllegalArgumentException: HDR screen 0 13
+C screenSet(int,int)(0,50) s0
+  ! IllegalArgumentException: HDR screen 0 50
+C screenSet(int,int)(0,50) s2
+  ! IllegalArgumentException: HDR screen 0 50
+C screenSet(int,int)(0,100) s0
+  ! IllegalArgumentException: HDR screen 0 100
+C screenSet(int,int)(0,100) s2
+  ! IllegalArgumentException: HDR screen 0 100
+C screenSet(int,int)(0,160) s0
+  ! IllegalArgumentException: HDR screen 0 160
+C screenSet(int,int)(0,160) s2
+  ! IllegalArgumentException: HDR screen 0 160
+C screenSet(int,int)(1,-1) s0
+  ! IllegalArgumentException: HDR screen 1 -1
+C screenSet(int,int)(1,-1) s2
+  ! IllegalArgumentException: HDR screen 1 -1
+C screenSet(int,int)(1,0) s0
+  ! IllegalArgumentException: HDR screen 1 0
+C screenSet(int,int)(1,0) s2
+  ! IllegalArgumentException: HDR screen 1 0
+C screenSet(int,int)(1,1) s0
+  ! IllegalArgumentException: HDR screen 1 1
+C screenSet(int,int)(1,1) s2
+  ! IllegalArgumentException: HDR screen 1 1
+C screenSet(int,int)(1,2) s0
+  ! IllegalArgumentException: HDR screen 1 2
+C screenSet(int,int)(1,2) s2
+  ! IllegalArgumentException: HDR screen 1 2
+C screenSet(int,int)(1,5) s0
+  ! IllegalArgumentException: HDR screen 1 5
+C screenSet(int,int)(1,5) s2
+  ! IllegalArgumentException: HDR screen 1 5
+C screenSet(int,int)(1,13) s0
+  ! IllegalArgumentException: HDR screen 1 13
+C screenSet(int,int)(1,13) s2
+  ! IllegalArgumentException: HDR screen 1 13
+C screenSet(int,int)(1,50) s0
+  ! IllegalArgumentException: HDR screen 1 50
+C screenSet(int,int)(1,50) s2
+  ! IllegalArgumentException: HDR screen 1 50
+C screenSet(int,int)(1,100) s0
+  ! IllegalArgumentException: HDR screen 1 100
+C screenSet(int,int)(1,100) s2
+  ! IllegalArgumentException: HDR screen 1 100
+C screenSet(int,int)(1,160) s0
+  ! IllegalArgumentException: HDR screen 1 160
+C screenSet(int,int)(1,160) s2
+  ! IllegalArgumentException: HDR screen 1 160
+C screenSet(int,int)(2,-1) s0
+  ! IllegalArgumentException: HDR screen 2 -1
+C screenSet(int,int)(2,-1) s2
+  ! IllegalArgumentException: HDR screen 2 -1
+C screenSet(int,int)(2,0) s0
+  ! IllegalArgumentException: HDR screen 2 0
+C screenSet(int,int)(2,0) s2
+  ! IllegalArgumentException: HDR screen 2 0
+C screenSet(int,int)(2,1) s0
+  ! IllegalArgumentException: HDR screen 2 1
+C screenSet(int,int)(2,1) s2
+  ! IllegalArgumentException: HDR screen 2 1
+C screenSet(int,int)(2,2) s0
+  ! IllegalArgumentException: HDR screen 2 2
+C screenSet(int,int)(2,2) s2
+  ! IllegalArgumentException: HDR screen 2 2
+C screenSet(int,int)(2,5) s0
+  ! IllegalArgumentException: HDR screen 2 5
+C screenSet(int,int)(2,5) s2
+  ! IllegalArgumentException: HDR screen 2 5
+C screenSet(int,int)(2,13) s0
+  ! IllegalArgumentException: HDR screen 2 13
+C screenSet(int,int)(2,13) s2
+  ! IllegalArgumentException: HDR screen 2 13
+C screenSet(int,int)(2,50) s0
+  ! IllegalArgumentException: HDR screen 2 50
+C screenSet(int,int)(2,50) s2
+  ! IllegalArgumentException: HDR screen 2 50
+C screenSet(int,int)(2,100) s0
+  ! IllegalArgumentException: HDR screen 2 100
+C screenSet(int,int)(2,100) s2
+  ! IllegalArgumentException: HDR screen 2 100
+C screenSet(int,int)(2,160) s0
+  ! IllegalArgumentException: HDR screen 2 160
+C screenSet(int,int)(2,160) s2
+  ! IllegalArgumentException: HDR screen 2 160
+C screenSet(int,int)(5,-1) s0
+  ! IllegalArgumentException: HDR screen 5 -1
+C screenSet(int,int)(5,-1) s2
+  ! IllegalArgumentException: HDR screen 5 -1
+C screenSet(int,int)(5,0) s0
+  ! IllegalArgumentException: HDR screen 5 0
+C screenSet(int,int)(5,0) s2
+  ! IllegalArgumentException: HDR screen 5 0
+C screenSet(int,int)(5,1) s0
+  ! IllegalArgumentException: HDR screen 5 1
+C screenSet(int,int)(5,1) s2
+  ! IllegalArgumentException: HDR screen 5 1
+C screenSet(int,int)(5,2) s0
+  ! IllegalArgumentException: HDR screen 5 2
+C screenSet(int,int)(5,2) s2
+  ! IllegalArgumentException: HDR screen 5 2
+C screenSet(int,int)(5,5) s0
+  ! IllegalArgumentException: HDR screen 5 5
+C screenSet(int,int)(5,5) s2
+  ! IllegalArgumentException: HDR screen 5 5
+C screenSet(int,int)(5,13) s0
+  ! IllegalArgumentException: HDR screen 5 13
+C screenSet(int,int)(5,13) s2
+  ! IllegalArgumentException: HDR screen 5 13
+C screenSet(int,int)(5,50) s0
+  ! IllegalArgumentException: HDR screen 5 50
+C screenSet(int,int)(5,50) s2
+  ! IllegalArgumentException: HDR screen 5 50
+C screenSet(int,int)(5,100) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(5,100) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(5,160) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(5,160) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,-1) s0
+  ! IllegalArgumentException: HDR screen 13 -1
+C screenSet(int,int)(13,-1) s2
+  ! IllegalArgumentException: HDR screen 13 -1
+C screenSet(int,int)(13,0) s0
+  ! IllegalArgumentException: HDR screen 13 0
+C screenSet(int,int)(13,0) s2
+  ! IllegalArgumentException: HDR screen 13 0
+C screenSet(int,int)(13,1) s0
+  ! IllegalArgumentException: HDR screen 13 1
+C screenSet(int,int)(13,1) s2
+  ! IllegalArgumentException: HDR screen 13 1
+C screenSet(int,int)(13,2) s0
+  ! IllegalArgumentException: HDR screen 13 2
+C screenSet(int,int)(13,2) s2
+  ! IllegalArgumentException: HDR screen 13 2
+C screenSet(int,int)(13,5) s0
+  ! IllegalArgumentException: HDR screen 13 5
+C screenSet(int,int)(13,5) s2
+  ! IllegalArgumentException: HDR screen 13 5
+C screenSet(int,int)(13,13) s0
+  ! IllegalArgumentException: HDR screen 13 13
+C screenSet(int,int)(13,13) s2
+  ! IllegalArgumentException: HDR screen 13 13
+C screenSet(int,int)(13,50) s0
+  ! IllegalArgumentException: HDR screen 13 50
+C screenSet(int,int)(13,50) s2
+  ! IllegalArgumentException: HDR screen 13 50
+C screenSet(int,int)(13,100) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,100) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,160) s0
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(13,160) s2
+  ! NotOnHbException: SetScreenMetaData: not on the Z9X HB, nothing sent
+C screenSet(int,int)(50,-1) s0
+  ! IllegalArgumentException: HDR screen 50 -1
+C screenSet(int,int)(50,-1) s2
+  ! IllegalArgumentException: HDR screen 50 -1
+C screenSet(int,int)(50,0) s0
+  ! IllegalArgumentException: HDR screen 50 0
+C screenSet(int,int)(50,0) s2
+  ! IllegalArgumentException: HDR screen 50 0
+C screenSet(int,int)(50,1) s0
+  ! IllegalArgumentException: HDR screen 50 1
+C screenSet(int,int)(50,1) s2
+  ! IllegalArgumentException: HDR screen 50 1
+C screenSet(int,int)(50,2) s0
+  ! IllegalArgumentException: HDR screen 50 2
+C screenSet(int,int)(50,2) s2
+  ! IllegalArgumentException: HDR screen 50 2
+C screenSet(int,int)(50,5) s0
+  ! IllegalArgumentException: HDR screen 50 5
+C screenSet(int,int)(50,5) s2
+  ! IllegalArgumentException: HDR screen 50 5
+C screenSet(int,int)(50,13) s0
+  ! IllegalArgumentException: HDR screen 50 13
+C screenSet(int,int)(50,13) s2
+  ! IllegalArgumentException: HDR screen 50 13
+C screenSet(int,int)(50,50) s0
+  ! IllegalArgumentException: HDR screen 50 50
+C screenSet(int,int)(50,50) s2
+  ! IllegalArgumentException: HDR screen 50 50
+C screenSet(int,int)(50,100) s0
+  ! IllegalArgumentException: HDR screen 50 100
+C screenSet(int,int)(50,100) s2
+  ! IllegalArgumentException: HDR screen 50 100
+C screenSet(int,int)(50,160) s0
+  ! IllegalArgumentException: HDR screen 50 160
+C screenSet(int,int)(50,160) s2
+  ! IllegalArgumentException: HDR screen 50 160
+C screenSet(int,int)(100,-1) s0
+  ! IllegalArgumentException: HDR screen 100 -1
+C screenSet(int,int)(100,-1) s2
+  ! IllegalArgumentException: HDR screen 100 -1
+C screenSet(int,int)(100,0) s0
+  ! IllegalArgumentException: HDR screen 100 0
+C screenSet(int,int)(100,0) s2
+  ! IllegalArgumentException: HDR screen 100 0
+C screenSet(int,int)(100,1) s0
+  ! IllegalArgumentException: HDR screen 100 1
+C screenSet(int,int)(100,1) s2
+  ! IllegalArgumentException: HDR screen 100 1
+C screenSet(int,int)(100,2) s0
+  ! IllegalArgumentException: HDR screen 100 2
+C screenSet(int,int)(100,2) s2
+  ! IllegalArgumentException: HDR screen 100 2
+C screenSet(int,int)(100,5) s0
+  ! IllegalArgumentException: HDR screen 100 5
+C screenSet(int,int)(100,5) s2
+  ! IllegalArgumentException: HDR screen 100 5
+C screenSet(int,int)(100,13) s0
+  ! IllegalArgumentException: HDR screen 100 13
+C screenSet(int,int)(100,13) s2
+  ! IllegalArgumentException: HDR screen 100 13
+C screenSet(int,int)(100,50) s0
+  ! IllegalArgumentException: HDR screen 100 50
+C screenSet(int,int)(100,50) s2
+  ! IllegalArgumentException: HDR screen 100 50
+C screenSet(int,int)(100,100) s0
+  ! IllegalArgumentException: HDR screen 100 100
+C screenSet(int,int)(100,100) s2
+  ! IllegalArgumentException: HDR screen 100 100
+C screenSet(int,int)(100,160) s0
+  ! IllegalArgumentException: HDR screen 100 160
+C screenSet(int,int)(100,160) s2
+  ! IllegalArgumentException: HDR screen 100 160
+C screenSet(int,int)(160,-1) s0
+  ! IllegalArgumentException: HDR screen 160 -1
+C screenSet(int,int)(160,-1) s2
+  ! IllegalArgumentException: HDR screen 160 -1
+C screenSet(int,int)(160,0) s0
+  ! IllegalArgumentException: HDR screen 160 0
+C screenSet(int,int)(160,0) s2
+  ! IllegalArgumentException: HDR screen 160 0
+C screenSet(int,int)(160,1) s0
+  ! IllegalArgumentException: HDR screen 160 1
+C screenSet(int,int)(160,1) s2
+  ! IllegalArgumentException: HDR screen 160 1
+C screenSet(int,int)(160,2) s0
+  ! IllegalArgumentException: HDR screen 160 2
+C screenSet(int,int)(160,2) s2
+  ! IllegalArgumentException: HDR screen 160 2
+C screenSet(int,int)(160,5) s0
+  ! IllegalArgumentException: HDR screen 160 5
+C screenSet(int,int)(160,5) s2
+  ! IllegalArgumentException: HDR screen 160 5
+C screenSet(int,int)(160,13) s0
+  ! IllegalArgumentException: HDR screen 160 13
+C screenSet(int,int)(160,13) s2
+  ! IllegalArgumentException: HDR screen 160 13
+C screenSet(int,int)(160,50) s0
+  ! IllegalArgumentException: HDR screen 160 50
+C screenSet(int,int)(160,50) s2
+  ! IllegalArgumentException: HDR screen 160 50
+C screenSet(int,int)(160,100) s0
+  ! IllegalArgumentException: HDR screen 160 100
+C screenSet(int,int)(160,100) s2
+  ! IllegalArgumentException: HDR screen 160 100
+C screenSet(int,int)(160,160) s0
+  ! IllegalArgumentException: HDR screen 160 160
+C screenSet(int,int)(160,160) s2
+  ! IllegalArgumentException: HDR screen 160 160
 C sendAfCardClosed()() s0
   TX xgimi.hardware.gmpf.IProjectorFocusManager 8 f0 5
   TX xgimi.hardware.gmpf.IProjectorFocusManager 8 f0 3
