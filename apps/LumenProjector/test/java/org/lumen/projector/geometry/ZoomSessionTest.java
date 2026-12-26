@@ -596,6 +596,17 @@ public final class ZoomSessionTest {
         assertThat(sent()).containsExactly("smaller", "smaller");
     }
 
+    /** A slow vendor must not get a queue of presses: the ones that wait go out in the job of the first. */
+    @Test public void pressesThatWaitAreOneJob() {
+        opened(true, Kind.NONE);
+        size(1);
+        size(1);
+        assertThat(queue).hasSize(1);
+        assertThat(sent()).containsExactly("smaller", "smaller");
+        size(1);
+        assertThat(queue).hasSize(1);
+    }
+
     @Test public void pressesThatWaitBehindALostCallAreDropped() {
         opened(true, Kind.NONE);
         lost = true;

@@ -11,6 +11,4 @@ public final class GameThread implements GameTimer {
         h.removeCallbacks(r);
         h.postDelayed(r, ms);
     }
-
-    @Override public void drop(Runnable r) { h.removeCallbacks(r); }
 }

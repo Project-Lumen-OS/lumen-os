@@ -180,7 +180,7 @@ public final class GameHold {
     private boolean proven;
     private Reason reason;
     private GamePeer peer = GamePeer.UNKNOWN;
-    private long shownAt, namedAt, allmAt, lostAt, fastUntil, waitUntil, raiseAt, ownAt = NOT;
+    private long shownAt, namedAt, allmAt, lostAt, fastUntil, waitUntil, raiseAt, ownAt = -OWN_WRITE_MS;
     private boolean allmTold, allmSeen, linked;
     private int rate, looks, fastLooks;
     /** The {@link #turn} in which the user was told of a start, and of a refusal. */
@@ -213,7 +213,6 @@ public final class GameHold {
         timer.later(() -> {
             screen = on;
             if (!on) {
-                timer.drop(tick);
                 host.over();
             } else if (port != 0) {
                 wake(FIRST_LOOK_MS);
@@ -269,8 +268,6 @@ public final class GameHold {
         turn++;
         port = p;
         host.over();
-        timer.drop(tick);
-        for (Runnable r : names) timer.drop(r);
         kept = p == 0 ? null : store.load(p);
         proven = off = allmTold = allmSeen = linked = false;
         reason = null;
@@ -283,7 +280,6 @@ public final class GameHold {
             timer.later(ultra, ULTRA_BACK_MS);
             return;
         }
-        timer.drop(ultra);
         lane.log("HDMI " + p + " is on the window" + (kept == null ? "" : ", it has the settings for a console"));
         namesAgain();
         wake(FIRST_LOOK_MS);
@@ -441,7 +437,7 @@ public final class GameHold {
             lane.log("HDMI " + port + ": " + (off ? "the user has set the game mode to Off" : "no console any more") + ", its settings go in " + LOST_MS + " ms");
             timer.later(tick, LOOK_MS);
         }
-        if (now - lostAt >= LOST_MS && (ownAt == NOT || now - ownAt >= OWN_WRITE_MS)) giveBack(off ? "the user's Off" : "no console");
+        if (now - lostAt >= LOST_MS && now - ownAt >= OWN_WRITE_MS) giveBack(off ? "the user's Off" : "no console");
     }
 
     // ================================================================== the start

@@ -43,7 +43,7 @@ public final class GeometryOwner {
     }
 
     private static volatile Open sOpen;
-    private static volatile BooleanSupplier sKeystone = () -> false;
+    private static volatile BooleanSupplier sKeystone;
     private static final List<HeldMotor> MOTORS = new CopyOnWriteArrayList<>();
 
     /** The window of {@code card} is up, its session with the vendor begins. A card that was open is replaced. */
@@ -73,10 +73,13 @@ public final class GeometryOwner {
 
     public static boolean busy() { return sOpen != null; }
 
-    /** App start: how this family sees that an auto keystone runs, also one that the vendor started. */
+    /** App start: how this family sees that an auto keystone runs, also one that the vendor started; null: it does not see it. */
     public static void keystone(BooleanSupplier runs) { sKeystone = runs; }
 
-    public static boolean keystoneRuns() { return isOpen(Tool.KEYSTONE) || sKeystone.getAsBoolean(); }
+    public static boolean keystoneRuns() {
+        BooleanSupplier runs = sKeystone;
+        return isOpen(Tool.KEYSTONE) || runs != null && runs.getAsBoolean();
+    }
 
     /** Null = a screen may open. Another screen is no refusal: it closes. */
     public static Refusal refusal() {

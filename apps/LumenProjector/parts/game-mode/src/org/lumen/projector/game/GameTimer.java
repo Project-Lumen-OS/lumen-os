@@ -5,6 +5,4 @@ package org.lumen.projector.game;
 public interface GameTimer {
     /** Runs {@code r} on the thread after {@code ms}; the same {@code r} that still waits is dropped. Any thread. */
     void later(Runnable r, long ms);
-
-    void drop(Runnable r);
 }

@@ -29,7 +29,9 @@ final class GameVendor implements GameHal {
     /** The speed that getGameModeProp tells, when it is another one than getGameModeOption's. */
     int otherSpeed = -1;
     /** The keystone is the full frame, 3D is on, the picture of the input is up. */
-    boolean fullFrame = true, stereo, ready = true;
+    boolean fullFrame = true, stereo, ready = true, noLink;
+    /** Once, right after this getter has answered: what happens in the middle of a job. */
+    final Map<String, Runnable> then = new HashMap<>();
     /** 1/100 Hz of the input. */
     int rate = 6_000;
     /** A start of the game mode turns Ultra 120 Hz off; the game mode does not go off. */
@@ -156,11 +158,9 @@ final class GameVendor implements GameHal {
         @Override public void post(String what, long ms, Job job, Runnable lost) { queue.add(new Waiting(now + ms, job, lost, null)); }
 
         @Override public void later(Runnable r, long ms) {
-            drop(r);
+            queue.removeIf(w -> w.own == r);
             queue.add(new Waiting(now + ms, null, null, r));
         }
-
-        @Override public void drop(Runnable r) { queue.removeIf(w -> w.own == r); }
 
         @Override public long now() { return now; }
 
@@ -218,7 +218,14 @@ final class GameVendor implements GameHal {
     private int get(String what) {
         calls.add(what + "?");
         if (silent.contains(what)) throw new IllegalStateException(what + " does not answer");
-        return has.getOrDefault(what, 0);
+        int answer = has.getOrDefault(what, 0);
+        answered(what);
+        return answer;
+    }
+
+    private void answered(String what) {
+        Runnable r = then.remove(what);
+        if (r != null) r.run();
     }
 
     private boolean set(String what, int value) {
@@ -258,11 +265,14 @@ final class GameVendor implements GameHal {
     @Override public int[] gameProp() {
         calls.add("game?");
         if (silent.contains("game")) throw new IllegalStateException("the game mode does not answer");
-        return new int[] {runs ? 0 : 1, bit(auto), otherSpeed >= 0 ? otherSpeed : has.getOrDefault("speed", 0)};
+        int[] answer = {runs ? 0 : 1, bit(auto), otherSpeed >= 0 ? otherSpeed : has.getOrDefault("speed", 0)};
+        answered("game");
+        return answer;
     }
 
     @Override public boolean gameStateSet(boolean on) {
         calls.add("game=" + (on ? "on" : "off"));
+        arrives("game");
         if (on || !stays) runs = on;
         if (on && gameEndsUltra) has.put("ultra", 0);
         return takes("game");
@@ -281,7 +291,14 @@ final class GameVendor implements GameHal {
     }
 
     @Override public Boolean fullFrame() { return fullFrame; }
-    @Override public GameLink link() { calls.add("link?"); return new GameLink(ready, ready ? rate : 0, "test"); }
+
+    @Override public GameLink link() {
+        calls.add("link?");
+        GameLink answer = noLink ? null : new GameLink(ready, ready ? rate : 0, "test");
+        answered("link");
+        return answer;
+    }
+
     @Override public boolean stereo() { return stereo; }
     @Override public Boolean ultra120() { return get("ultra") == 1; }
     @Override public boolean ultra120On() { return set("ultra", 1); }

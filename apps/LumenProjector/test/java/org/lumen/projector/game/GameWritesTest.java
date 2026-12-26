@@ -345,6 +345,13 @@ public final class GameWritesTest {
         assertThat(vendor.writes()).containsExactly("mapping=0", "hgig=1", "the rest").inOrder();
     }
 
+    /** Both ends of a slider are places of it. */
+    @Test
+    void aValueOfASliderIsFrom0To100() {
+        for (int v : new int[] {0, 100}) assertThat(PictureValues.valid(v)).isTrue();
+        for (int v : new int[] {-1, 101}) assertThat(PictureValues.valid(v)).isFalse();
+    }
+
     @Test
     void anItemHasItsKeyInTheMenu() {
         assertThat(GameItem.of("vrr")).isEqualTo(GameItem.VRR);

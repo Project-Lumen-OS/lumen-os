@@ -564,6 +564,25 @@ public final class CornerSessionTest {
         assertThat(drawn).isEqualTo(4);
     }
 
+    /** What a projector does that leaves a part of the interface out. */
+    @Test
+    void whatAnAdapterLeavesOutIsTheStock() {
+        CornersIo bare = new CornersIo() {
+            @Override public boolean open(String who) { return true; }
+            @Override public Corners read() { return holds; }
+            @Override public boolean check(Corners c) { return true; }
+            @Override public int apply(Corners c) { return 0; }
+            @Override public String reset() { return null; }
+            @Override public boolean close(String who, boolean moved) { return true; }
+            @Override public boolean badReply(Throwable t) { return false; }
+        };
+        KeystoneStep stock = KeystoneStep.stock(), step = bare.step();
+        assertThat(new float[] {step.x(), step.y()}).isEqualTo(new float[] {stock.x(), stock.y()});
+        assertThat(bare.startsAnywhere()).isFalse();
+        assertThat(bare.readsBack()).isFalse();
+        assertThat(vendor.closesIdle()).isTrue();
+    }
+
     // ------------------------------------------------------------------ a held key
     /** The first repeats are as slow as single presses, and the picture has to be within reach behind them. */
     @ParameterizedTest
