@@ -55,12 +55,16 @@ class CatalogueMakerTest {
         assertThat(wrong { it.files["z9x-1.0.11-beta9/SHA256SUMS.sig"] = it.file("play6-1.0.10", "SHA256SUMS.sig") }).isEqualTo("z9x-1.0.11-beta9/SHA256SUMS is not there or has no signature of its model")
         assertThat(wrong { it.files["rs30-1.0.10-beta6/SHA256SUMS"] = "${"0".repeat(64)}  system_dsu.img\n".encodeToByteArray() }).startsWith("rs30-1.0.10-beta6/SHA256SUMS")
         assertThat(wrong { for (name in listOf("SHA256SUMS", "SHA256SUMS.sig")) it.files["titannoir-1.0.10-beta15/$name"] = it.file("titanpro-1.0.10-beta16", name) }).startsWith("titannoir-1.0.10-beta15/SHA256SUMS")
-        assertThat(wrong { it.files["x50/update-x50-beta.json"] = null }).startsWith("x50/update-x50-beta.json is not there")
+        assertThat(wrong { it.files["x50/update-x50-beta.json"] = null }).startsWith("g0111: update-x50-beta.json is not there, and x50-1.0.10-beta8 is not the first release with updates")
+        assertThat(wrong { it.files["x50/update-x50-beta.json.sig"] = null }).isEqualTo("x50/update-x50-beta.json has no signature of its model")
     }
 
-    @Test fun `the channel and the newest release have to be one version`() {
+    @Test fun `the lists say what the channels say, and one that offers a release that is not there stops them`() {
+        day.out += day.out.single { it.tag == "z9x-hb-1.0.10-beta16" }.let { HubRelease(0, "z9x-hb-1.0.10-beta17", false, true, it.files.map { file -> Recorded.file(file.name.replace("beta16", "beta17"), file.size) }) }
+        assertThat(day.make().row("G0130").builds.single().tag).isEqualTo("z9x-hb-1.0.10-beta16")
+        assertThat(day.said).contains("g0130: z9x-hb-1.0.10-beta17 is out, and update-hb-test.json still offers 1.0.10-beta16, so the lists stay at what the channels offer")
         day.out.removeIf { it.tag == "z9x-hb-1.0.10-beta16" }
-        assertThat(refusal { day.make() }).isEqualTo("g0130: the channel names 1.0.10-beta16, and the newest release is z9x-hb-1.0.10-beta15. The channel comes first")
+        assertThat(refusal { day.make() }).isEqualTo("g0130: update-hb-test.json offers 1.0.10-beta16, and there is no such release that people can take")
     }
 
     @Test fun `a release without its image or a draft is no build, and an image has whole blocks`() {

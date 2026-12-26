@@ -28,13 +28,11 @@ class Catalogue(val serial: Long, val rows: List<Row>, val makers: List<StockSys
  * The files of the release `index` of Lumen OS Live, all made at once. An old app refuses its whole file for one row that it does not understand, so each file has only the rows that all
  * of its apps can take. [code] and [stock] are what they accept.
  */
-enum class LiveList(val file: String, val code: Regex, val stock: Regex) {
-    /** Lumen OS Live 1.0.3. */
-    FIRST("catalog.json", Regex("G[0-9]{4}"), Regex("[vV][0-9]{1,4}([.][0-9]{1,4}){1,4}")),
-    /** 1.0.4 to 1.0.14. */
-    SECOND("catalog-v2.json", Regex("[A-Z][0-9]{4}"), FIRST.stock),
-    /** 1.0.15 and later. These know no model and no maker, so each row says how to recognise its projector and how to work with its stock. */
-    THIRD("catalog-v3.json", Regex("[A-Z][A-Z0-9]{3,11}"), Regex("[vV]?[0-9]{1,4}([.][0-9]{1,4}){1,4}"));
+enum class LiveList(val file: String, /** The versions of the app that read it. */ val apps: String, val code: Regex, val stock: Regex) {
+    FIRST("catalog.json", "1.0.3", Regex("G[0-9]{4}"), Regex("[vV][0-9]{1,4}([.][0-9]{1,4}){1,4}")),
+    SECOND("catalog-v2.json", "1.0.4 to 1.0.14", Regex("[A-Z][0-9]{4}"), FIRST.stock),
+    /** These apps know no model and no maker, so each row says how to recognise its projector and how to work with its stock. */
+    THIRD("catalog-v3.json", "1.0.15 and later", Regex("[A-Z][A-Z0-9]{3,11}"), Regex("[vV]?[0-9]{1,4}([.][0-9]{1,4}){1,4}"));
 
     /** The older apps have the stock system of XGIMI in their code, and no note. */
     fun takes(row: Row): Boolean = code.matches(row.code) && row.stocks.all { stock.matches(it.version) } && (this == THIRD || row.system == StockSystem.BUILT_IN && row.note.isEmpty())

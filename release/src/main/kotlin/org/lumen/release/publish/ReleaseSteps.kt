@@ -5,6 +5,8 @@ import java.io.File
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.Path
+import java.time.Duration
+import java.time.Instant
 import java.util.function.BiFunction
 import org.lumen.models.Model
 import org.lumen.models.Models
@@ -20,6 +22,11 @@ import org.lumen.release.Wave
 import org.lumen.release.catalogue.LiveLists
 import org.lumen.release.need
 import org.lumen.release.ota.OwnUpdates
+import org.lumen.release.offers.Answer
+import org.lumen.release.offers.OffersCheck
+import org.lumen.release.offers.PublicOutside
+import org.lumen.release.offers.Source
+import org.lumen.release.offers.State
 import org.lumen.sign.QuestionKind
 
 /** The properties that somebody has given to a task, `name=value`. */
@@ -144,6 +151,8 @@ internal class Release(private val root: Path, private val given: Given, private
             val changed = lists(Files.createDirectories(root.resolve(work)), root.resolve(handover), token(), really)
             say(if (!changed) "The lists say all of it already" else if (really) "DONE" else "Nothing was changed. -Preally=true does it")
         }
+        "releaseOffers" -> offers(red = false)
+        "releaseOffersCheck" -> offers(red = true)
         "releaseStage" -> stage()
         "releaseKnown" -> known()
         "signedFiles" -> given.need("model", "imageVersion", "order", "handover", "to").let { (model, version, order, handover, to) -> signedFiles(root.resolve(handover), model, version, root.resolve(order), root.resolve(to)) }
@@ -155,6 +164,33 @@ internal class Release(private val root: Path, private val given: Given, private
     private fun lists(work: Path, handover: Path, token: String?, really: Boolean): Boolean = LiveLists.renew(root, work, token, really, { certificate, folder, serial, names ->
         Signatures(handover, certificates).sign(QuestionKind.CATALOGUE, "live", "$serial", certificate, folder, names)
     }, say)
+
+    /**
+     * What users really get now, see [OffersCheck]. If it has to be right ([red]), it is asked again for the minutes of -Pwait: GitHub shows an old copy of a file for a while. Whoever asks
+     * without a token may ask GitHub only sixty times in an hour, so there is more time in between.
+     */
+    private fun offers(red: Boolean) {
+        val sources = given.list("sources").map(Source::of).toSet().ifEmpty { Source.entries.toSet() }
+        val only = given.list("models").map { models[it].id }.toSet()
+        val memory = Files.createDirectories(given["work"]?.let(root::resolve) ?: root.resolve("release/build/offers")).resolve("images.json")
+        val until = Instant.now().plus(Duration.ofMinutes(given["wait"]?.let { it.toLongOrNull() ?: throw Refused("-Pwait=$it is no number of minutes") } ?: 0))
+        var answers: List<Answer>
+        while (true) {
+            answers = OffersCheck(root, models, PublicOutside(hub(), hub(repository = LiveLists.REPOSITORY), memory)).answers(sources, only)
+            val wrong = answers.count { it.state == State.WRONG }
+            val rest = Duration.ofMinutes(if (token() == null) 10 else 2)
+            if (!red || wrong == 0 || Instant.now().plus(rest) > until) break
+            say("$wrong answers are not right yet, asking again in ${rest.toMinutes()} minutes")
+            Thread.sleep(rest)
+        }
+        val wrong = OffersCheck.lines(answers, State.WRONG)
+        val lines = listOf("${answers.size} answers to ${sources.joinToString(" ") { it.word }}: ${State.entries.joinToString(", ") { state -> "${answers.count { it.state == state }} ${state.name.lowercase()}" }}") +
+            wrong.map { "wrong: $it" } + OffersCheck.lines(answers, State.LATE).map { "later: $it" }
+        lines.forEach(say)
+        given["to"]?.let { Files.writeString(root.resolve(it), OffersCheck.table(answers)) }
+        given["report"]?.let { file -> Files.writeString(root.resolve(file), lines.joinToString("") { "* $it\n" }) }
+        need(!red || wrong.isEmpty()) { "users do not get what is released:\n${wrong.joinToString("\n")}" }
+    }
 
     private fun check() {
         val out = given["tags"]?.let { Files.readString(root.resolve(it)).split(Regex("\\s+")).filter(String::isNotEmpty) }

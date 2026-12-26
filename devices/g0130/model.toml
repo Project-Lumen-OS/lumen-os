@@ -42,6 +42,8 @@ tag = 'hb-{v}'
 image = 'lumen-os-hb-{version}-nogms-system.img'
 stable_manifest = '{updates}/update-hb-nogms.json'
 beta_manifest = '{updates}/update-hb-test.json'
+# the first systems of November 2026 ask for their channel at this tag
+channels_before = 'hb'
 leftovers_cleared_from = '1.0.10-beta12'
 # The way back (Settings > About > Back to the XGIMI system, vendors/xgimi/modules/lumen-about): the file name the XGIMI recovery
 # USB stick needs, the official XGIMI files (version:size in bytes:address, sizes read from XGIMI's server) and per

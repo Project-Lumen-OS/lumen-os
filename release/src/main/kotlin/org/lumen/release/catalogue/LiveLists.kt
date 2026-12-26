@@ -34,7 +34,7 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
             Files.createDirectories(folder)
             for ((list, text) in new) { Files.writeString(file(list), text); Files.deleteIfExists(signature(list)) }
         }
-        for ((list, was) in out) for (line in changes(was, Json.parse(Files.readAllBytes(file(list))) as Json.Table)) say("${list.file}: $line")
+        for ((list, was) in out) for (line in ListChanges.of(was, Json.parse(Files.readAllBytes(file(list))) as Json.Table)) say("${list.file}: $line")
         val serial = (Json.parse(Files.readAllBytes(file(lists.first()))) as Json.Table).number(SERIAL)
         sign(folder, serial, lists.map { it.file })
         say("ok   the lists $serial are signed")
@@ -59,11 +59,6 @@ class LiveLists(private val folder: Path, private val hub: GitHub, private val c
     private fun keeps(new: Map<LiveList, String>, live: Map<LiveList, ByteArray>): Boolean = lists.all { list ->
         val before = file(list).takeIf(Files::isRegularFile)?.let(Files::readAllBytes) ?: return false
         said(before) == said(new.getValue(list).encodeToByteArray()) && (before.contentEquals(live[list]) || (Json.parse(before) as Json.Table).number(SERIAL) > (Json.parse(live.getValue(list)) as Json.Table).number(SERIAL))
-    }
-
-    private fun changes(was: Json.Table, now: Json.Table): List<String> {
-        val (old, new) = listOf(was, now).map { list -> list.row("models").map { it as Json.Table }.associateBy { it.text("model") } }
-        return (old.keys + new.keys).sorted().filter { old[it] != new[it] }.map { "$it is ${if (it !in old) "added" else if (it !in new) "gone" else "changed"}" }
     }
 
     /** The signature goes first. Until the list follows, an app keeps the one that it has. */

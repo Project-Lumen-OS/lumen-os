@@ -13,6 +13,7 @@ import java.nio.file.StandardOpenOption.CREATE
 import java.nio.file.StandardOpenOption.TRUNCATE_EXISTING
 import java.nio.file.StandardOpenOption.WRITE
 import java.time.Duration
+import java.time.Instant
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
@@ -21,8 +22,8 @@ import org.lumen.models.Json
 /** GitHub does not answer, or not to what was asked. */
 class HubFailed(message: String) : Exception(message)
 
-/** A release as GitHub knows it. A draft is seen by those alone who may write. */
-class HubRelease(val id: Long, val tag: String, val draft: Boolean, val beta: Boolean, val files: List<HubFile>) {
+/** A release as GitHub knows it. A draft is seen by those alone who may write, and was not [published]. */
+class HubRelease(val id: Long, val tag: String, val draft: Boolean, val beta: Boolean, val files: List<HubFile>, val published: Instant? = null) {
     fun file(name: String): HubFile? = files.singleOrNull { it.name == name }
 }
 
@@ -51,7 +52,14 @@ class GitHub(val repository: String, private val token: String? = null, private 
     fun release(tag: String): HubRelease? = read("releases/tags/$tag")?.let(::releaseOf)
     /** The release that is marked Latest. */
     fun latest(): HubRelease = releaseOf(read("releases/latest") ?: throw HubFailed("$repository has no release that is marked Latest"))
-    fun releases(): List<HubRelease> = every("releases").map(::releaseOf)
+    /**
+     * Every release. The list of GitHub can leave one out for days that everybody sees and downloads, as it did with a beta of 25 December 2026. Nothing in the list says so, and
+     * whoever believes it takes the beta before for the newest. So each tag without a release in the list is asked by itself.
+     */
+    fun releases(): List<HubRelease> = every("releases").map(::releaseOf).let { listed ->
+        val there = listed.mapTo(HashSet()) { it.tag }
+        listed + tags().filter { it !in there }.mapNotNull(::release)
+    }
     fun tags(): List<String> = every("tags").map { it.text("name") }
     /** The commit that a tag is on, null without such a tag. */
     fun commitOf(tag: String): String? = read("git/ref/tags/$tag")?.table("object")?.text("sha")
@@ -219,7 +227,7 @@ class GitHub(val repository: String, private val token: String? = null, private 
 
     private fun releaseOf(said: Json.Table) = HubRelease(said.number("id"), said.text("tag_name"), said.flag("draft"), said.flag("prerelease"), said.row("assets").map { it as Json.Table }.map { file ->
         HubFile(file.number("id"), file.text("name"), file.number("size"), file.text("state") == "uploaded", (file["digest"] as? Json.Text)?.of?.removePrefix("sha256:"), file.text("browser_download_url"))
-    })
+    }, (said["published_at"] as? Json.Text)?.let { Instant.parse(it.of) })
 
     private companion object {
         const val TRIES = 4

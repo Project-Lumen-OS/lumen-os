@@ -75,6 +75,8 @@ release("wayBack", "model imageVersion from work handover", "The same way back f
 release("releaseWithdraw", "model imageVersion before first really", "Take a bad beta back: -Pmodel, -PimageVersion and -Pbefore=<the live_before of its kit>, or - for one of Lumen OS Live alone. Only shows what it would do, unless -Preally=<tag> names the release.")
 release("releasePrune", "texts but archive addresses", "Show which releases GitHub keeps and which go. -Ptexts are trees whose links keep a release, -Pbut the files there that do not count. Deletes what -Parchive=<INDEX.tsv> proves to be saved. -Paddresses=true only asks whether every address in the live files answers.")
 release("signedFiles", "model imageVersion order handover to waits", "Lay the order of signOrder, -Porder, into -Phandover, and once it is answered the signed files into the new folder -Pto, for image -PsignedFiles.")
+release("releaseOffers", "models sources to report work", "What a user of each model really gets now from GitHub, the update channels, the lists of Lumen OS Live and the site (-Psources=github,ota,live,site). -Pto=<file> gets it as a table, -Preport=<file> as text. Reads only.")
+release("releaseOffersCheck", "models sources to report work wait", "The same, and red if an answer is not what the releases and the files of the models say. -Pwait=<minutes> asks again until it is right.")
 // Two steps that the workflows start, see image-plan/ci.
 release("releaseKnown", "to", "Write the table of every version that is out or was, as GitHub has it, into -Pto.") { group = "image workflow" }
 release("releaseStage", "stage releases images handover commit report waits", "Do one stage of a release for the images that the owner has approved.") { group = "image workflow" }

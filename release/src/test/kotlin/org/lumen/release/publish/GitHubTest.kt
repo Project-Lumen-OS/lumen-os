@@ -45,6 +45,14 @@ class GitHubTest {
         assertThat(played.asked).containsExactly("GET tags", "GET tags", "GET tags")
     }
 
+    @Test fun `a release that the list leaves out is there too`() {
+        for (tag in listOf("one", "two", "three")) played.release(tag)
+        played.unlisted += "two"
+        played.tags["bare"] = "c"
+        assertThat(hub.releases().map { it.tag }).containsExactly("one", "three", "two")
+        assertThat(played.asked.filter { "releases/tags" in it }).containsExactly("GET releases/tags/two", "GET releases/tags/bare")
+    }
+
     @Test fun `everybody reads, and a draft is seen by those who may write`() {
         played.release("one", draft = true)
         assertThat(played.hub(null).releases()).isEmpty()
