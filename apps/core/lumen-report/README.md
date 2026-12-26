@@ -89,7 +89,7 @@ of every kept start, pstore of a hard stop, info.txt per start and budget.txt; g
 Automatic (at most 1 MB): summary.txt with the incidents, props.txt, the newest logcat lines that fit and the crash
 buffer of the system and image apps only, the DropBox records of those incidents of the last day.
 Every line passes `Scrubber`: e-mail, IP and MAC addresses, Wi-Fi names (also the saved ones and URL-encoded),
-paired Bluetooth names, the projector's own name, account and user names, phone numbers, serials and device ids
+names of paired, connected and found devices, the projector's own name, account and user names, phone numbers, serials and device ids
 (android_id, gsf_id, gaia_id), tokens, passwords, cookies, mDNS host names. The install id of reports is random
 (not the serial, not the statistics id).
 
@@ -101,7 +101,7 @@ root oneshot `image/lumen_report.{rc,sh}` (`/system/etc/init`, `/system/etc/lume
 `./gradlew :image-plan:modelRules`). `RootLogs`
 sets `sys.lumen.report.req` to a fresh token ([0-9a-z-], at most 24), the helper writes `/dev/lumen_report`
 (tmpfs; folder 0750, files 0640, owner root, group = the uid of the report app from packages.list, `HOSTS`):
-`token`, `logcat.txt` (main, system, events, the last 6 MiB), `crash.txt`, `kernel.txt` (dmesg, 1 MiB),
+`token`, `names.txt` (the names of the saved networks, the own hotspot and the paired devices, for the `Scrubber` alone), `logcat.txt` (main, system, events, the last 6 MiB), `crash.txt`, `kernel.txt` (dmesg, 1 MiB),
 `hdmi_control.txt`, `audio.txt`, `power.txt` (dumpsys, 5 s and 256 KiB each), every line scrubbed in the helper
 (e-mail and MAC addresses, Wi-Fi names, passwords, keys, tokens, authorization headers, secret URL parameters, account
 names), answers `sys.lumen.report.done` = `<token> ok|busy|none|refused` (busy: less than 10 s after the last one;
@@ -111,6 +111,11 @@ passes the logs through `LogcatFilter` and `Scrubber` as before and the dumps th
 whole audio dump lists the apps that played sound and stays out). Without an answer in 30 s (90 s for a manual report: a
 busy unit can take longer) the app runs logcat itself
 (often its own lines only; summary.txt says which source it was; a run the time limit stops keeps what it read) and
+A name goes as a whole or not at all. It may hold blanks, commas, quotes and brackets, so a value behind the key of a name ends only where the next key
+begins (`Scrubber.nameEnd`, and `name_end` in the script, which would else cut a name in half before the app sees it). The names that the system has
+stored come from the log helper (`names.txt`, `KnownNames`): Android tells an app without a system permission no saved network, and nobody a paired
+device while Bluetooth is off. The apps of Lumen write no name of a device into the log.
+
 hdmi.txt names both parts not readable. When the helper answers while the app read its own log, its files replace the
 app's ("answered late" in summary.txt).
 

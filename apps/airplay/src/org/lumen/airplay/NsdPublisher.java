@@ -76,7 +76,7 @@ final class NsdPublisher {
             main.post(() -> {
                 registered = true;
                 if (!closing) retries = 0;
-                Log.i(TAG, type + " registered as '" + si.getServiceName() + "'");
+                Log.i(TAG, type + " registered");
                 changed();
             });
         }

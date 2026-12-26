@@ -24,7 +24,8 @@ model means a unit can never be traced back to one serial, not even by trying ev
 number itself never leaves the projector. The details and the math: `docs/privacy/UNIT_ID.md`.
 
 **Problem reports** (only automatic ones need your switch; you can also send one yourself). Logs of the projector with
-the serial number, MAC and IP addresses, account names and tokens removed on the projector before sending. Kept 30 days.
+the serial number, MAC and IP addresses, names of networks and devices, account names and tokens removed on the projector before sending. A pulled
+plug makes no report, the projector only counts it. Kept 30 days.
 
 **HDMI reports** (only when you press "Send EDID and CEC logs for analysis" in CEC tools or EDID info, never by
 themselves). Before anything goes, a screen lists every value that will be sent: the model, the Lumen OS and stock

@@ -28,8 +28,8 @@ import java.util.zip.GZIPOutputStream;
  * important lines), kernel.N (dmesg), snap.N (dumpsys snapshots), pstore files of its hard stop and info.txt.
  * {@link Caps} says how much of each stream a report takes per start age (0 = this start, 1 = the one before, ...):
  * the whole stream when it fits, else its first chunks (the boot) and its last ones (the moments before the end), with
- * one line naming what was left out between them. Every line passes the report's filter (LogcatFilter for the logcat
- * streams: no lines of apps the user installed) and the Scrubber again, and goes gzipped into the report as
+ * one line naming what was left out between them. Every line passes the report's filter (LogcatFilter for everything of
+ * logcat: no lines of apps the user installed) and the Scrubber again, and goes gzipped into the report as
  * boots/start-K/&lt;stream&gt;.txt.gz (stored as is in the zip). Plain Java, host-tested in ReportTest.
  */
 final class BootLogs {
@@ -261,9 +261,11 @@ final class BootLogs {
             if (s.info != null) plain.add(0, s.info);
             for (Item i : plain) {
                 String name = i.stream.equals("info") ? "info.txt" : "pstore/" + i.name.substring(15);
-                File f = new File(outDir, "start" + age + "_" + name.replace('/', '_'));
+                File f = new File(outDir, "start" + s.age + "_" + name.replace('/', '_'));
+                // the end of logcat as the kernel kept it has the lines of every app
+                LineFilter lf = name.equals("pstore/logcat_pmsg.txt") && logFilters != null ? logFilters.get() : null;
                 try (Writer w = new BufferedWriter(new OutputStreamWriter(new FileOutputStream(f), StandardCharsets.UTF_8))) {
-                    copy(new File(exportDir, i.name), w, null, scrub, cancel, new long[3], 4L << 20);
+                    copy(new File(exportDir, i.name), w, lf, scrub, cancel, new long[3], 4L << 20);
                 }
                 out.add(new Out(zipDir + name, f));
             }

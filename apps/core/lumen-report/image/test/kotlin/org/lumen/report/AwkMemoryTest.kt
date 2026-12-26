@@ -63,7 +63,7 @@ class AwkMemoryTest {
     /** The most memory that a process ever had, in kB. */
     private fun peak(process: Long): Int = runCatching { Files.readAllLines(Path.of("/proc/$process/status")).first { it.startsWith("VmHWM:") }.filter(Char::isDigit).toInt() }.getOrDefault(0)
 
-    /** Lines as logcat writes them, with fifty thousand tags. A third has something that the scrub takes out, and each one ends with its number. */
+    /** Lines as logcat writes them, with fifty thousand tags. A third has something that the scrub takes out, and each one ends with its number (behind a key: a password goes up to the next one). */
     private fun lines(count: Int, take: (String) -> Unit) {
         val dice = Random(7)
         val words = "frame state ssid token key password auth session cookie account id_str= mac psk level value update Motion GM_DISP été 中文 \uD83D\uDE00".split(' ')
@@ -80,7 +80,7 @@ class AwkMemoryTest {
             }
             val process = dice.nextInt(100, 32_000)
             take("11-28 %02d:%02d:%02d.%03d %5d %5d %5d %c Tag%05d: ".format(10 + minute / 60 % 14, minute % 60, at / 200 % 60, at % 1000, dice.nextInt(1000, 11_000), process, process + 1, "VDIWEF"[dice.nextInt(6)], dice.nextInt(50_000)) +
-                List(dice.nextInt(2, 9)) { words[dice.nextInt(words.size)] }.joinToString(" ") + "$personal n$at\n")
+                List(dice.nextInt(2, 9)) { words[dice.nextInt(words.size)] }.joinToString(" ") + "$personal n=$at\n")
         }
     }
 
@@ -98,7 +98,7 @@ class AwkMemoryTest {
         val personal = Regex("password=pw|@example|token=[0-9a-f]|\"net\\d+\"")
         var cleaned = 0
         for (chunk in run.log) chunk.forEachLine { line ->
-            assertThat(line).endsWith(" n${at++}")
+            assertThat(line).endsWith(" n=${at++}")
             assertWithMessage(line).that(personal.containsMatchIn(line)).isFalse()
             if ("password=<secret>" in line) cleaned++
         }

@@ -120,6 +120,7 @@ final class ReportLogs {
             keptStarts(root);
         } finally {
             RootLogs.ack(PROPS, token);
+            KnownNames.feed(readText(new File(root, KnownNames.FILE), 64 << 10), r.scrubber);
         }
     }
 

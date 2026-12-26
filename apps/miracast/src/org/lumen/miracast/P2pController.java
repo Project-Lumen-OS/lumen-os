@@ -468,8 +468,7 @@ final class P2pController {
                 dev = new WifiP2pDevice();
                 dev.deviceAddress = config.deviceAddress;
             }
-            String who = dev == null ? "?"
-                    : (dev.deviceName != null && !dev.deviceName.isEmpty() ? dev.deviceName + " " : "") + dev.deviceAddress;
+            String who = dev == null ? "?" : dev.deviceAddress;     // never its name: this goes into the log and into a problem report
             Log.i(TAG, "connection request type=" + type + " from " + who + " wps=" + wps);
             diag.newAttempt(who + " type=" + typeName(type) + " wps=" + P2pRules.wpsName(wps)
                     + " wfd=" + (dev != null && dev.getWfdInfo() != null ? "port " + dev.getWfdInfo().getControlPort() : "none")

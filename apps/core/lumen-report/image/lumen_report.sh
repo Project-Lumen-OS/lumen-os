@@ -15,6 +15,8 @@
 #   kernel.txt         dmesg, the last CAP_KERNEL bytes
 #   hdmi_control.txt   dumpsys hdmi_control (CEC), audio.txt dumpsys audio, power.txt dumpsys power: the first
 #                      CAP_DUMP bytes each, every dumpsys bounded to DUMP_TIMEOUT seconds
+#   names.txt          the names of networks and devices that the system has stored (NAMES_AWK). No part of a report: the app takes
+#                      each of them out of every line, and Android tells an app without a system permission none of them
 # Every line passes scrub() before it is written: e-mail addresses, MAC addresses (BSSID), Wi-Fi names (ssid keys,
 # quoted names after SSID, WifiConfiguration keys, wpa_supplicant id_str), passwords, keys, tokens, cookies,
 # authorization headers, secret URL parameters and account names. The app's Scrubber runs over everything again (it
@@ -52,7 +54,7 @@ CAP_CRASH=524288
 CAP_KERNEL=1048576
 CAP_DUMP=262144
 DUMP_TIMEOUT=5
-FILES="token logcat.txt crash.txt kernel.txt hdmi_control.txt audio.txt power.txt persist.txt"
+FILES="token names.txt logcat.txt crash.txt kernel.txt hdmi_control.txt audio.txt power.txt persist.txt"
 # the app reads the kept starts for up to some minutes (filter and scrub of up to a few hundred MB): the wait for its
 # ack when it got them, 0.25 s steps
 ACK_STEPS_KEPT=${LUMEN_REPORT_ACK_STEPS_KEPT:-2400}
@@ -132,6 +134,71 @@ function has_qkey(lc,   k, p, i, c) {
   }
   return 0
 }
+# the key of another value begins at j: a word and = behind it, or one of COLON and a colon. loose (behind a comma): any words and a colon
+function next_key(s, j, loose,   c, w, b) {
+  while ((c = substr(s, j, 1)) == " " || c == "\t") j++
+  w = ""; b = 0
+  while ((c = substr(s, j, 1)) != "" && (index(KEYC, c) || (loose && c == " "))) { if (c == " ") b = 1; w = w c; if (length(w) > 40) return 0; j++ }
+  if (w == "" || index("0123456789-.", substr(w, 1, 1))) return 0
+  if (!b) while ((c = substr(s, j, 1)) == " ") j++
+  if (c == "=") return 1
+  return c == ":" && (loose || index(COLON, " " tolower(w) " ") > 0)
+}
+# the quote q at j closes a name: what follows is no letter of it, and the next quote that is not in a word opens another text
+function closes(s, j, q,   n, k, b, a) {
+  n = substr(s, j + 1, 1)
+  if (n != "" && !index(ENDC, n) && !(q == "\"" && wifi_type(substr(s, j + 1, 12)))) return 0
+  for (k = j + 1; k <= length(s); k++) if (substr(s, k, 1) == q) {
+    b = substr(s, k - 1, 1); a = substr(s, k + 1, 1)
+    if (b == "\\") b = substr(s, k - 2, 1)
+    if (index(OPENC, b)) return 1
+    if (a == "" || index(ENDC, a)) return 0
+  }
+  return 1
+}
+function wifi_type(t,   k) {
+  t = tolower(t); if (substr(t, 1, 1) == "-") t = substr(t, 2)
+  for (k = 1; k <= NWW; k++) if (index(t, WW[k]) == 1) return 1
+  return 0
+}
+# where a name ends that begins at i. It may hold blanks, commas, quotes and brackets: a quoted one ends at the quote that closes it, a bare one where the
+# next key begins, at a bracket that was open before it, or with the line
+function name_end(s, i,   q, n, c, j, d) {
+  n = length(s); q = substr(s, i, 1)
+  if (q == "\\") q = substr(s, ++i, 1)
+  if (q == "\"" || q == "\047") {
+    for (j = i + 1; j <= n; j++) if (substr(s, j, 1) == q && closes(s, j, q)) return j + 1
+    return n + 1
+  }
+  d = 0
+  for (j = i; j <= n; j++) {
+    c = substr(s, j, 1)
+    if (index("([{", c)) d++
+    else if (index(")]}", c)) { if (--d < 0) return j }
+    else if ((c == "," || c == ";") && next_key(s, j + 1, 1)) return j
+    else if ((c == " " || c == "\t" || c == "&") && next_key(s, j + 1, 0)) return j
+  }
+  return n + 1
+}
+# every value behind the key e (sep: with : or = between them, else one in quotes) goes whole, up to name_end. A bssid is an address and has gone before
+function named(s, e, mark, sep,   o, lc, i, j, c, q) {
+  o = ""
+  while (1) {
+    lc = tolower(s); i = index(lc, e)
+    if (i == 0) return o s
+    j = i + length(e)
+    if (e == "ssid" && i > 1 && substr(lc, i - 1, 1) == "b") { o = o substr(s, 1, j - 1); s = substr(s, j); continue }
+    if (e == "wep_key" || e == "wepkey") while ((c = substr(s, j, 1)) != "" && index("0123456789", c)) j++
+    c = substr(s, j, 1)
+    if (c == "\\") c = substr(s, ++j, 1)
+    if (c == "\"" || c == "\047") { q = substr(s, j + 1, 1); if (q == ":" || q == "=" || q == " ") c = substr(s, ++j, 1) }
+    while (c == " " || c == "\t") c = substr(s, ++j, 1)
+    if (c == ":" || c == "=") { j++; while ((c = substr(s, j, 1)) == " " || c == "\t") j++ }
+    else if (sep || (c != "\"" && c != "\047") || j == i + length(e)) { o = o substr(s, 1, i + length(e) - 1); s = substr(s, i + length(e)); continue }
+    if (c == "") return o s
+    o = o substr(s, 1, j - 1) mark; s = substr(s, name_end(s, j))
+  }
+}
 function email(s,   o, m, at) {
   o = ""
   while (match(s, /[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z][A-Za-z]+/)) {
@@ -164,6 +231,10 @@ function scrub_init() {
   NKE = split("password passwd passphrase psk key token secret session_id sessionid cookie authorization", KE, " ")
   NQK = split("token access_token id_token auth key api_key apikey sig signature password pass pwd session sid secret code ticket", QK, " ")
   NKW = split("pass psk key token secret session cookie auth", KW, " ")
+  # the words of a password, which may hold blanks as the name of a network does
+  NPW = split("password passwd passphrase psk pre_shared_key presharedkey wep_key wepkey", PW, " ")
+  KEYC = AZ "_-."; ENDC = " \t,;.:)]}\\"; OPENC = " \t=:([{,<"
+  COLON = " bssid mac rssi freq frequency security state supplicant nid id psk pass password passphrase flags level caps channel link score linkspeed hidden "
 }
 function has_word(lc,   k) {
   for (k = 1; k <= NKW; k++) if (index(lc, KW[k])) return 1
@@ -177,17 +248,15 @@ function nonblank_after(lc, e,   p, i, c) {
   }
   return 0
 }
-function scrub(s,   lc) {
+function scrub(s,   lc, k) {
   lc = tolower(s)
   if (index(s, "@") && has_mail(s)) s = email(s)
   if (index(s, ":") && has_mac(s)) s = whole(s, MAC, "<mac>")
-  if (index(lc, "ssid")) {
-    if (sep_after(tolower(s), "ssid")) s = keyed(s, "ssid" SEP, VAL, "<ssid>")
-    if (then_char(tolower(s), "ssid", 1, "\"\047")) s = keyed(s, "ssid[ \t]+", "(\"[^\"]*\"|\047[^\047]*\047)", "\047<ssid>\047")
-  }
+  if (index(lc, "ssid")) s = named(s, "ssid", "<ssid>", 0)
   if (index(s, "\"") && has_wifi(tolower(s))) s = wifikey(s)
   if (index(lc, "id_str=") && nonblank_after(tolower(s), "id_str=")) s = keyed(s, "id_str=", "[^ \t]+", "<ssid>")
   if (has_word(lc)) {
+    for (k = 1; k <= NPW; k++) if (index(lc, PW[k])) s = named(s, PW[k], "<secret>", 1)
     if (has_key(tolower(s))) s = keyed(s, KEYS SEP, "((bearer|basic|digest|token)[ \t]+)?" VAL, "<secret>")
     if (index(s, "=") && has_qkey(tolower(s))) s = keyed(s, "[?&;]" QKEYS "=", "[^&# \t\"\047<>]+", "<secret>")
   }
@@ -215,6 +284,26 @@ collect() {
   tail -c "$cap" "$OUT/.scrubbed" > "$OUT/$name.new"
   rm -f "$OUT/.raw" "$OUT/.scrubbed"
   put "$name"
+}
+
+# "<wifi|bluetooth> <name>" of every network, of the own hotspot and of every device in the files of the system, for names.txt
+NAMES_AWK='
+index(FILENAME, ".xml") {
+  if (!index($0, "name=\"SSID\"") && !index($0, "name=\"WifiSsid\"")) next
+  v = substr($0, index($0, ">") + 1); i = index(v, "</")
+  if (i > 1) print "wifi " substr(v, 1, i - 1)
+  next
+}
+index($0, "Name = ") == 1 || index($0, "Aliase = ") == 1 { print "bluetooth " substr($0, index($0, "= ") + 2) }'
+names() {
+  set --
+  for f in "$R/data/misc/apexdata/com.android.wifi/WifiConfigStore.xml" "$R/data/misc/apexdata/com.android.wifi/WifiConfigStoreSoftAp.xml" \
+      "$R/data/misc/bluedroid/bt_config.conf"; do
+    [ -f "$f" ] && set -- "$@" "$f"
+  done
+  : > "$OUT/names.txt.new"
+  [ $# -gt 0 ] && awk "$NAMES_AWK" "$@" 2> /dev/null | head -c 65536 > "$OUT/names.txt.new"
+  put names.txt
 }
 
 valid() {
@@ -290,6 +379,7 @@ serve() {
   chmod 0600 "$OUT/.last"
   umask 077
 
+  names
   collect logcat.txt "$CAP_LOG" logcat -d -D -b main,system,events -v threadtime -v uid
   collect crash.txt "$CAP_CRASH" logcat -d -b crash -v threadtime -v uid
   collect kernel.txt "$CAP_KERNEL" dmesg

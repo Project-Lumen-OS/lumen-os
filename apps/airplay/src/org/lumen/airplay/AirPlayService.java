@@ -290,7 +290,7 @@ public final class AirPlayService extends Service {
         advertisedName = c.name;
         String rn = up.raopName != null && !up.raopName.isEmpty() ? up.raopName : c.name;
         nsd.publish(c.name, rn, port, up.raopTxt, up.airplayTxt);
-        Log.i(TAG, "AirPlay receiver '" + c.name + "' on port " + port);
+        Log.i(TAG, "AirPlay receiver on port " + port);
         updateNotification();
         routeScreen();
         notifyListeners();
@@ -395,7 +395,7 @@ public final class AirPlayService extends Service {
         @Override public boolean isTrustedClient(String pk) { return pk != null && s.trusted.contains(pk); }
         @Override public void onTrustClient(String deviceId, String pk, String name) {
             if (pk == null || pk.isEmpty()) return;
-            Log.i(TAG, "trusted sender " + name + " (" + deviceId + ")");
+            Log.i(TAG, "one more sender is trusted");
             s.trusted.add(pk);
             post(s::saveTrusted);
         }
