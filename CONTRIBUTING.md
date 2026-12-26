@@ -18,9 +18,9 @@ GitHub asks every pull request what your `./gradlew check` asks, as far as your 
 |---|---|
 | `tree` | `./gradlew guards`: no key, private address or file of a manufacturer, a licence for each file, one theme, every text in every language, every network address listed in `docs/privacy/endpoints.tsv`, no new permission for a camera or a microphone without its row, no dead path in a document |
 | `images` | every model can still be planned. A changed plan in `image-plan/layer/plans` shows the reviewer which image gets what |
-| `modules` | the tests of the modules that the change touches. Whether they notice code that is broken on purpose is asked every night (`./gradlew mutants`) |
-| `apps` | every package can be built |
-| `store-modules` | the modules of Lumen Store work with the change. A merge does not wait for it |
+| `modules` | the tests of the modules that the change touches. Whether they notice code that is broken on purpose is asked every night (`./gradlew mutants`, `./gradlew plantedFaults`) |
+| `apps` | every package can be built, if the change touches an app |
+| `store-modules` | the modules of Lumen Store work with the change, if it touches something that they read. A merge does not wait for it. If they have to follow, the change is made [in both repositories](docs/STRUCTURE.md#the-modules-of-the-store) |
 
 What no program asks is for the reviewer: shared code names no model and no maker ([docs/ARCHITECTURE.md](docs/ARCHITECTURE.md#rules-that-hold-it-together)).
 

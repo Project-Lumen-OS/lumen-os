@@ -7,7 +7,7 @@ Everything here runs on a computer, without a projector and without an emulator.
 | `./gradlew check` | the guards of the tree, the JUnit and Robolectric tests of the modules, and the fast checks of [image-plan](../image-plan/README.md). It needs JDK 21, Git and, for the first run, the network. The tests of the scripts and of our C programs take a C compiler, bison and erofs-utils too, where they are there |
 | `./gradlew checkAll` | all of it, with the mutation tests, the planted faults of the scripts and the checks of image-plan that need inputs |
 
-The modules of Lumen Store have their tests in lumen-modules. `./gradlew storeModules` runs them with the shared parts of this tree. It is no part of `check`.
+The modules of Lumen Store have their tests in lumen-modules. `./gradlew storeModules` builds and tests the modules with this tree, and asks the menus and the Store rules, when something that they read has changed. It is no part of `check` and needs an Android SDK. It takes `main` of lumen-modules from GitHub, `-PmodulesBranch=<branch>` a branch if there is one, and `-PlumenModules=<checkout>` the last commit of your own checkout.
 
 On 12 cores `check` takes up to ten minutes the first time, `mutants` twenty, and `plantedFaults` longer. After that each of them does again only what a change touches:
 half a minute for a word in a document, a few minutes for a class that many apps have.
@@ -20,7 +20,7 @@ How fast a projector starts, what it needs at rest and how smooth it is cannot b
 ## What the tests are for
 
 A test is there for a fault that somebody would meet. These eight are asked on every interface to the hardware, over a vendor that the test plays and by the calls that the stock sends. `LiveMenu` is one set
-of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20), `AidlLiveMenusTest` (Z9X HB), `Play6LiveMenuTest` and `Mt9681LiveMenusTest` put them.
+of questions to the real menu of every model. `HidlLiveMenusTest` (Z9X, RS 20, T10), `AidlLiveMenusTest` (Z9X HB), `Play6LiveMenuTest` and `Mt9681LiveMenusTest` put them.
 
 | fault | on every adapter | beside it |
 |---|---|---|

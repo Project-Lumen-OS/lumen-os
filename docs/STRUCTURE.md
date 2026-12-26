@@ -65,7 +65,16 @@ An example: on the RS 20 the light does not come back after a screensaver.
 
 A module adds something to the menu, such as Dynamic laser or CEC tools. The modules are not here but in [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules), and nothing here knows their names. An image has Lumen Store and Lumen Core. Everything else comes through the Store, and a new version of a module, or of Lumen Core itself, needs no new image.
 
-What a module is built from is here: [what Lumen Core offers](architecture/LUMEN_CORE_API.md), [every name of that protocol](architecture/LUMEN_CORE_API_REF.md), `apps/core/lumen-module-api` and the shared modules of `apps/core` that the recipes of lumen-modules name. It has no copy of them: its `gradle.properties` names one commit of this repository (`lumenOsCommit`), and its build fetches that. A change goes one way: it is merged here, then lumen-modules names the newer commit. Whether the modules still work with a change here says `./gradlew storeModules`: it builds and tests all modules of lumen-modules with this tree. A pull request is asked the same. If the modules have to follow a change, a branch of lumen-modules with the name of the one here has what they need.
+What a module is built from is here: [what Lumen Core offers](architecture/LUMEN_CORE_API.md), [every name of that protocol](architecture/LUMEN_CORE_API_REF.md), `apps/core/lumen-module-api` and the shared modules of `apps/core` that the recipes of lumen-modules name. It has no copy of them: its `gradle.properties` names one commit of this repository (`lumenOsCommit`), and its build fetches that. A change goes one way: it is merged here, then lumen-modules names the newer commit.
+
+Whether the modules still work with a change here says `./gradlew storeModules`: it builds and tests the modules with this tree, and asks the menus and the Store rules, when something that they read has changed. A pull request is asked the same.
+
+**If the modules have to follow a change**, it is made in both repositories, in this order:
+
+1. A branch with the same name in both. `store-modules` in the pull request here takes the branch of that name from lumen-modules itself, not from a fork. Until lumen-os is merged, `lumenOsCommit` there names a commit of the branch here that is on GitHub.
+2. The pull request here is merged first, with a merge commit and never squashed: so every commit that lumen-modules has named stays in `main`.
+3. In lumen-modules `lumenOsCommit` becomes the commit that `main` here has now, and its checks run with it.
+4. Then lumen-modules is merged. Its `main` goes on with the earlier commit until then, so it never waits for this repository.
 
 ## From a source file to an image
 
