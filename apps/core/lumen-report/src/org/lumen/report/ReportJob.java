@@ -53,7 +53,7 @@ final class ReportJob {
 
     private final List<Listener> listeners = new ArrayList<>();
     private ReportState state = ReportState.IDLE;
-    private int step, steps = ReportCollector.STEPS;
+    private int step, steps = ReportView.STEPS;
     private long sent, total;
     private String code;
     private ReportFailure failure;
@@ -146,7 +146,7 @@ final class ReportJob {
                 if (old != null) for (File d : old) if (!d.equals(r.dir)) AutoReports.deleteDir(d);
                 AutoReports.deleteDir(r.dir);
                 if (!r.dir.mkdirs()) throw new IOException("no dir " + r.dir);
-                ReportCollector col = new ReportCollector(app, r.dir, new ReportCollector.Progress() {
+                ReportCollector col = new ReportCollector(app, r.dir, new ReportDraft.Progress() {
                     @Override public void onStep(int s, int n) { post(r, () -> { step = s; steps = n; notifyListeners(); }); }
                     @Override public boolean isCanceled() { return r.canceled; }
                     @Override public void setProcess(Process p) { r.process = p; }

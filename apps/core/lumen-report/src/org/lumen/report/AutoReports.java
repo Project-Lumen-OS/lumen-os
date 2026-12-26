@@ -27,7 +27,7 @@ final class AutoReports {
     private static final int HEADER_CHARS = 4096;
     private static final int SCAN_PER_TAG = 200;
 
-    private static final ReportCollector.Progress SILENT = new ReportCollector.Progress() {
+    private static final ReportDraft.Progress SILENT = new ReportDraft.Progress() {
         @Override public void onStep(int step, int total) {}
         @Override public boolean isCanceled() { return false; }
         @Override public void setProcess(Process p) {}
