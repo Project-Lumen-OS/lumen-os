@@ -1,7 +1,7 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # hb_revisions_mutate.sh: mutation check of the gates of the Z9X HB by model and stock firmware: G0130 on V6.16.24 and
-# V6.17.12, G0148 and G0118 on V6.17.12 only. Each mutant below breaks one gate in a scratch copy of the tree (symlinks to the tree, the mutated file's folders copied);
+# V6.17.12, G0148 and G0118 on V6.17.12 only, and V6.17.18 where V6.17.12 is. Each mutant below breaks one gate in a scratch copy of the tree (symlinks to the tree, the mutated file's folders copied);
 # the suite named with it must turn red, and the unmutated copy must pass every suite used.
 #   bash tools/devices/test/hb_revisions_mutate.sh             every mutant
 #   MUT_ONLY='gmpf_ f4_' bash tools/devices/test/hb_revisions_mutate.sh    only mutants whose name starts so
@@ -104,7 +104,7 @@ for s in hash features dsu index aidl info parity tostock hooks; do clean "$s"; 
 
 HP=vendors/xgimi/hal/aidl-gmpf/src/org/lumen/projector/hal
 LIH=support/apps/LumenInfo/src/org/lumen/info/hal
-RULE='return V61712.equals(hash) && V61712_FIRMWARE.equals(firmware);'
+RULE='return V61712.equals(hash) && (V61712_FIRMWARE.equals(firmware) || V61718_FIRMWARE.equals(firmware));'
 # the vendor gmpf V1 hash, bound to the firmware
 mut gmpf_hp_61712_any_fw hash $HP/GmpfHash.java "$RULE" 'return V61712.equals(hash);'
 mut gmpf_info_61712_any_fw hash $LIH/GmpfHash.java "$RULE" 'return V61712.equals(hash);'
@@ -119,7 +119,7 @@ mut gmpf_hp_61712_refused hash $HP/GmpfHash.java "$RULE" 'return false;'
 mut gmpf_hp_61624_only_on_61624 hash $HP/GmpfHash.java 'if (V61624.equals(hash)) return true;' 'if (V61624.equals(hash)) return !V61712_FIRMWARE.equals(firmware);'
 mut gmpf_hp_case_blind hash $HP/GmpfHash.java 'V61712_FIRMWARE.equals(firmware)' 'V61712_FIRMWARE.equalsIgnoreCase(firmware)'
 mut gmpf_hp_fw_pinned hash $HP/GmpfHash.java 'V61712_FIRMWARE = "v6.17.12"' 'V61712_FIRMWARE = "v6.17.13"'
-mut gmpf_hp_transport_wrong_fw hash $HP/AidlWire.java 'new HashRule(GmpfHash.V61624, GmpfHash.V61712_FIRMWARE, GmpfHash.V61712)' 'new HashRule(GmpfHash.V61624, "v6.16.24", GmpfHash.V61712)'
+mut gmpf_hp_transport_wrong_fw hash $HP/AidlWire.java 'GmpfHash.V61712_FIRMWARE, GmpfHash.V61712, GmpfHash.V61718_FIRMWARE, GmpfHash.V61712)' 'GmpfHash.V61712_FIRMWARE, GmpfHash.V61712)'
 mut gmpf_info_transport_fixed_fw hash $LIH/HbGmpf.java '!GmpfHash.accepted(h, fw)' '!GmpfHash.accepted(h, GmpfHash.V61712_FIRMWARE)'
 mut gmpf_info_literal_hash hash $LIH/HbGmpf.java '!GmpfHash.accepted(h, fw)' '!(GmpfHash.accepted(h, fw) || "715affd032170b4d256c28c9bbc3c6cbaf5de492".equals(h))'
 # the per-model stock feature.xml and the G0148 model rule (its row is data: devices/g0130/hal/model_features.tsv)
@@ -255,9 +255,9 @@ hb.MODELS_NOT_YET=G0118
 mut parity_dsu_g0148_dry parity $R 'public static final boolean G0148_LIVE = true;' 'public static final boolean G0148_LIVE = false;'
 mut parity_li_g0148_stops parity $M '"install": verdict == "live"} for verdict' '"install": verdict == "live" and m != "G0148"} for verdict'
 mut parity_li_g0118_stops parity $M '"install": verdict == "live"} for verdict' '"install": verdict == "live" and m != "G0118"} for verdict'
-mut parity_g0148_61624_ok parity $C 'hb.MODELS_OK=G0130:v6.16.24,v6.17.12 G0148:v6.17.12' 'hb.MODELS_OK=G0130:v6.16.24,v6.17.12 G0148:v6.16.24,v6.17.12'
-mut parity_g0118_not_ok parity $C 'hb.MODELS_OK=G0130:v6.16.24,v6.17.12 G0148:v6.17.12 G0118:v6.17.12' 'hb.MODELS_OK=G0130:v6.16.24,v6.17.12 G0148:v6.17.12'
-mut parity_g0118_61624_ok parity $C 'G0148:v6.17.12 G0118:v6.17.12' 'G0148:v6.17.12 G0118:v6.16.24,v6.17.12'
+mut parity_g0148_61624_ok parity $C ' G0148:v6.17.12,v6.17.18' ' G0148:v6.16.24,v6.17.12,v6.17.18'
+mut parity_g0118_not_ok parity $C ' G0118:v6.17.12,v6.17.18' ''
+mut parity_g0118_61624_ok parity $C ' G0118:v6.17.12,v6.17.18' ' G0118:v6.16.24,v6.17.12,v6.17.18'
 mut parity_g0118_product parity $C 'G0118:Product_dapenghm' 'G0118:Product_dapengfhm'
 mut parity_sh_gate_flash parity $SH '    abf_device
     abf_live_gate

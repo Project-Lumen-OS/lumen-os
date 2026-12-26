@@ -991,7 +991,8 @@ public final class DsuTests {
         t("hb fw: no slot-set rule on the HB (its two stock builds have different kernels): no marks, nothing kept as the other slot's own", () -> {
             check(Profile.HB.marks.isEmpty() && Profile.HB.vendorPaired.isEmpty(), "Profile.HB marks " + Profile.HB.marks);
         });
-        for (String[] mv : new String[][] {{"G0130", "6.16.24"}, {"G0130", "6.17.12"}, {"G0148", "6.17.12"}, {"G0118", "6.17.12"}})
+        for (String[] mv : new String[][] {{"G0130", "6.16.24"}, {"G0130", "6.17.12"}, {"G0130", "6.17.18"}, {"G0148", "6.17.12"}, {"G0148", "6.17.18"},
+                {"G0118", "6.17.12"}, {"G0118", "6.17.18"}})
             t("hb fw: " + mv[0] + " on " + mv[1] + ", the other slot holds another stock build after XGIMI's own update (every pair differs, the MBoot "
                     + "too): the whole set copied from the running slot with the consent, read back, slot a untouched, the first stages (the same "
                     + "build in both areas) untouched", () -> {
@@ -1092,12 +1093,13 @@ public final class DsuTests {
      * The verdict for THIS image (2026-11-10, the design notes with the 6.17.12 changes in the
      * image; 2026-11-11 for the public beta 1.0.10-beta9: G0148 on 6.17.12 LIVE before a live G0148 test;
      * 2026-12-01: G0118 on 6.17.12 LIVE, its six stock reports byte-equal to the G0148 6.17.12 dump but the amplifier):
-     * G0130 on 6.16.24 and 6.17.12 LIVE, G0148 and G0118 on 6.17.12 LIVE, the rest REFUSE (G0148 on 6.16.24 is
+     * 2026-12-26: 6.17.18 as 6.17.12 on all three.
+     * G0130 on 6.16.24, 6.17.12 and 6.17.18 LIVE, G0148 and G0118 on 6.17.12 and 6.17.18 LIVE, the rest REFUSE (G0148 on 6.16.24 is
      * cross-flashed, no G0118 on 6.16.24 was ever read, other firmware unknown).
      */
     static RevisionVerdict matrix(String m, String v) {
-        if ("G0130".equals(m) && ("6.16.24".equals(v) || "6.17.12".equals(v))) return RevisionVerdict.LIVE;
-        if (("G0148".equals(m) || "G0118".equals(m)) && "6.17.12".equals(v)) return RevisionVerdict.LIVE;
+        if ("G0130".equals(m) && "6.16.24".equals(v)) return RevisionVerdict.LIVE;
+        if ("6.17.12".equals(v) || "6.17.18".equals(v)) return RevisionVerdict.LIVE;
         return RevisionVerdict.REFUSE;
     }
 
@@ -1355,7 +1357,7 @@ public final class DsuTests {
         else s.d.props.put("ro.vendor.build.version.incremental", "v" + v);
         Revisions.Row r = Revisions.lookup("hb", m, v);
         if (r != null && r.product != null) s.d.props.put("ro.vendor.xgimi.product.name", r.product);
-        if ("6.17.12".equals(v)) s.stockPolicy61712();   // that stock's own audio policy original (second from=)
+        if (v.startsWith("6.17.1")) s.stockPolicy61712();   // the audio policy original of 6.17.12 and 6.17.18 (second from=)
         return s;
     }
 
@@ -1365,9 +1367,9 @@ public final class DsuTests {
 
     /** the HB model codes x stock versions of Revisions: verdict, published gate, dry run, real install (2026-11-09) */
     static void revisions() throws Exception {
-        t("revisions: the table = the matrix (LIVE G0130 on 6.16.24 and 6.17.12, G0148 and G0118 on 6.17.12; the rest REFUSE)", () -> {
-            eq(Revisions.live("hb").toString(), "[G0130 6.16.24, G0130 6.17.12, G0148 6.17.12, G0118 6.17.12]",
-                    "LIVE rows (decisions 2026-11-10, 2026-11-11, 2026-12-01)");
+        t("revisions: the table = the matrix (LIVE G0130 on 6.16.24, 6.17.12 and 6.17.18, G0148 and G0118 on 6.17.12 and 6.17.18; the rest REFUSE)", () -> {
+            eq(Revisions.live("hb").toString(), "[G0130 6.16.24, G0130 6.17.12, G0130 6.17.18, G0148 6.17.12, G0148 6.17.18, G0118 6.17.12, G0118 6.17.18]",
+                    "LIVE rows (decisions 2026-11-10, 2026-11-11, 2026-12-01, 2026-12-26)");
             check(Revisions.G0148_LIVE, "G0148_LIVE is on (2026-11-11, public beta 1.0.10-beta9)");
             eq(Revisions.lookup("hb", "G0148", "6.17.12").verdict, RevisionVerdict.LIVE, "G0148 6.17.12 follows G0148_LIVE");
             eq(Revisions.lookup("hb", "G0148", "6.16.24").verdict, RevisionVerdict.REFUSE, "G0148 6.16.24 (cross-flash) refused");
@@ -1382,7 +1384,7 @@ public final class DsuTests {
                 Revisions.Row any = Revisions.lookup("hb", m, "9.9.9");
                 check(any != null && Revisions.ANY.equals(any.version), m + " has an ANY row");
                 eq(any.verdict, RevisionVerdict.REFUSE, m + ": an unknown stock version is refused (matrix: other firmware)");
-                for (String v : new String[] {"6.16.24", "6.17.12"}) eq(Revisions.lookup("hb", m, v).verdict, matrix(m, v), m + " " + v);
+                for (String v : new String[] {"6.16.24", "6.17.12", "6.17.17", "6.17.18", "6.17.19"}) eq(Revisions.lookup("hb", m, v).verdict, matrix(m, v), m + " " + v);
             }
             for (Revisions.Row r : Revisions.TABLE) {
                 if (!r.profile.equals("hb")) continue;
@@ -1396,8 +1398,10 @@ public final class DsuTests {
             for (Revisions.Row r : Revisions.TABLE) {
                 if (r.profile.equals("hb") && r.verdict != RevisionVerdict.REFUSE) eq(r.blobsSet, "hb-v61624-a", "a row that may run pins the blobs set: " + r);
             }
-            eq(Revisions.lookup("hb", "G0148", "6.17.12").product, "Product_dapengfhm", "G0148 product (dump getprop)");
-            eq(Revisions.lookup("hb", "G0118", "6.17.12").product, "Product_dapenghm", "G0118 product (report LR-UXZ7KR getprop)");
+            for (String v : new String[] {"6.17.12", "6.17.18"}) {
+                eq(Revisions.lookup("hb", "G0148", v).product, "Product_dapengfhm", "G0148 product (dump getprop)");
+                eq(Revisions.lookup("hb", "G0118", v).product, "Product_dapenghm", "G0118 product (report LR-UXZ7KR getprop)");
+            }
             check(Profile.of("G0101") == null, "an HB-family code without rows is not supported");
             check(Revisions.has("x50") && Revisions.has("x50max") && Revisions.has("z9x"), "every profile is gated by the table");
         });
@@ -1415,7 +1419,7 @@ public final class DsuTests {
             s.d.props.put("ro.vendor.build.fingerprint", "XGIMI/x/goat_elegant:13/TP1A/1234:user/dev-keys");
             eq(Revisions.stockVersion(s.d), "", "no version anywhere");
         });
-        String[] versions = {"6.16.24", "6.17.12", "6.18.3", ""};
+        String[] versions = {"6.16.24", "6.17.12", "6.17.18", "6.18.3", ""};
         for (String m : Revisions.models("hb")) {
             for (String v : versions) {
                 RevisionVerdict want = matrix(m, v);

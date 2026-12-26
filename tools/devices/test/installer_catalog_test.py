@@ -422,9 +422,9 @@ def index_cases(t):
     old = {m["model"]: m for m in ii.build(serial=1)["models"]}
     g = old.get("G0118", {})
     check(g.get("status") == "supported" and g.get("name") == "XGIMI Z9X Flagship (G0118)"
-          and g.get("product") == "Product_dapenghm" and g.get("stock") == [{"version": "v6.17.12", "trial": True, "install": True}]
+          and g.get("product") == "Product_dapenghm" and g.get("stock") == [{"version": v, "trial": True, "install": True} for v in ("v6.17.12", "v6.17.18")]
           and [r["version"] for r in g.get("refused", [])] == ["v6.16.24"],
-          "devices.json (Lumen Installer 1.0 to 1.0.2 read it): G0118 on 6.17.12 as the G0148, its own name: %s"
+          "devices.json (Lumen Installer 1.0 to 1.0.2 read it): G0118 on 6.17.12 and 6.17.18 as the G0148, its own name: %s"
           % {k: v for k, v in g.items() if k != "certs"})
     conf = t / "installer.conf"
     conf.write_text("status=supported\nrefused_H0062_v1.2.64_en=The X50 Ultra firmware\nrefused_H0062_v1.2.64_ru=Прошивка X50 Ultra\n")

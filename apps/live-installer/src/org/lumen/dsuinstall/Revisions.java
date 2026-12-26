@@ -18,7 +18,7 @@ import java.util.regex.Pattern;
  * its rows, and {@link Profile#LIVE_MODELS} alone no longer opens a real write for it.
  *
  * <p>The Z9X HB (goat_elegant, MT9660) ships under three model codes, G0130, G0118 and G0148, on stock firmware
- * 6.16.24 and 6.17.12 (skill dev-hb.md; stock analysis is the support matrix this table
+ * 6.16.24, 6.17.12 and 6.17.18 (skill dev-hb.md; stock analysis is the support matrix this table
  * follows, section 5). Lumen rule 2026-11-09: the matrix decides; a real write only for a LIVE row, DRY rows get the
  * check and the dry run, REFUSE rows not even the check. 2026-11-10: G0130 on 6.16.24 and on 6.17.12 LIVE (this
  * image carries the 6.17.12 changes of the matrix). 2026-11-11 (public HB beta 1.0.10-beta9): G0148 on 6.17.12
@@ -27,7 +27,8 @@ import java.util.regex.Pattern;
  * its stock reports (a user report and five more) give boot, dtbo, mboot, vbmeta, tvconfig, tvservice, the super layout, the
  * kernel and the vendor byte for byte equal to the G0148 6.17.12 dump; only its xgimiconfig/G0118 differs (a TI speaker
  * amplifier where the G0148 has an Awinic one, one cooling value), which the vendor reads itself. G0118 on 6.16.24 stays
- * refused (no unit on it was ever read). A model code that is not in the table is refused by {@link Profile#of} ("not
+ * refused (no unit on it was ever read). 2026-12-26: 6.17.18 LIVE on all three codes, by the maintainer: a later build of 6.17.12 that is the same in
+ * all that this install reads. A model code that is not in the table is refused by {@link Profile#of} ("not
  * supported").
  *
  * <p>The Z9X (G0082) is gated the same way since 2026-11-11 (decision: a real install on his unit on stock
@@ -161,7 +162,7 @@ public final class Revisions {
     /**
      * The table, the support matrix of stock analysis (2026-11-09, section 5) applied to THIS
      * image, which carries the 6.17.12 changes of the matrix (section 4): LumenProjector / HbBoot / LumenInfo accept the
-     * vendor gmpf HAL hash 715affd0 only when ro.vendor.build.version.incremental is v6.17.12 (every call they send has
+     * vendor gmpf HAL hash 715affd0 only when ro.vendor.build.version.incremental is v6.17.12 or v6.17.18 (every call they send has
      * the same code and signature there), LumenProjector reads the feature.xml of the unit's own model and hides Boost,
      * user picture modes and colour temperature on the G0148, and the blobs allow-list derives the same audio policy
      * file from the 6.17.12 original (93a25325) as from the 6.16.24 one, so every row that may run keeps the set
@@ -174,22 +175,31 @@ public final class Revisions {
                     "the verified combination"),
             row("hb", "G0130", HB, "6.17.12", RevisionVerdict.LIVE, "Product_dapengse", "hb-v61624-a",
                     "the 6.17.12 changes are in this image (gmpf hash per firmware, second audio policy source); 2026-11-10"),
+            row("hb", "G0130", HB, "6.17.18", RevisionVerdict.LIVE, "Product_dapengse", "hb-v61624-a",
+                    "2026-12-26: two stock reports of a G0148 on it against three of 6.17.12: the same partitions, kernel, modules, properties of the three codes and audio policy original, "
+                    + "and the gmpf hash of 6.17.12 (a report of beta41 on it)"),
             row("hb", "G0130", HB, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the G0130 is not supported (only 6.16.24 and 6.17.12; other versions only after a dump)"),
+                    "this stock firmware of the G0130 is not supported (only 6.16.24, 6.17.12 and 6.17.18; other versions only after a dump)"),
             row("hb", "G0148", HB + " (G0148)", "6.17.12", G0148_LIVE ? RevisionVerdict.LIVE : RevisionVerdict.DRY, "Product_dapengfhm", "hb-v61624-a",
                     G0148_LIVE ? "opened for the public beta before a live G0148 test (2026-11-11); the 6.17.12 changes as on the G0130"
                             : "check and dry run only: a real install only after one live G0148 test (Revisions.G0148_LIVE)"),
+            row("hb", "G0148", HB + " (G0148)", "6.17.18", RevisionVerdict.LIVE, "Product_dapengfhm", "hb-v61624-a",
+                    "2026-12-26: two stock reports of a G0148 on it against three of 6.17.12: the same partitions, kernel, modules, properties of the three codes and audio policy original, "
+                    + "and the gmpf hash of 6.17.12 (a report of beta41 on it)"),
             row("hb", "G0148", HB + " (G0148)", "6.16.24", RevisionVerdict.REFUSE, null, null,
                     "a G0148 on 6.16.24 is cross-flashed (6.16.24 has no G0148 config): restore stock 6.17.12 first"),
             row("hb", "G0148", HB + " (G0148)", ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the G0148 is not supported (only 6.17.12 is planned)"),
+                    "this stock firmware of the G0148 is not supported (only 6.17.12 and 6.17.18)"),
             row("hb", "G0118", HB_FLAGSHIP, "6.17.12", RevisionVerdict.LIVE, "Product_dapenghm", "hb-v61624-a",
                     "2026-12-01: the G0148 6.17.12 boot chain, super layout and vendor byte for byte (six stock reports), "
                     + "its own amplifier config read by the vendor; the 6.17.12 changes as on the G0148"),
+            row("hb", "G0118", HB_FLAGSHIP, "6.17.18", RevisionVerdict.LIVE, "Product_dapenghm", "hb-v61624-a",
+                    "2026-12-26: two stock reports of a G0148 on it against three of 6.17.12: the same partitions, kernel, modules, properties of the three codes and audio policy original, "
+                    + "and the gmpf hash of 6.17.12 (a report of beta41 on it)"),
             row("hb", "G0118", HB_FLAGSHIP, "6.16.24", RevisionVerdict.REFUSE, "Product_dapengse", null,
                     "a G0118 on 6.16.24 was never read: update it to its stock 6.17.12 first"),
             row("hb", "G0118", HB_FLAGSHIP, ANY, RevisionVerdict.REFUSE, null, null,
-                    "this stock firmware of the G0118 is not supported (only 6.17.12)"),
+                    "this stock firmware of the G0118 is not supported (only 6.17.12 and 6.17.18)"),
             // the Z9X (G0082, horse_popular, MT9952): decision 2026-11-11, live on his unit on stock 6.15.58.
             // 6.15.62: everything this install reads or writes is byte-identical to 6.15.58 (full dump + official
             // FULL OTAs, stock analysis: super 4617928704 with 3 x 64 KiB metadata, group_oem_a/_b

@@ -27,7 +27,7 @@ engine = 'update_engine'
 buildApps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 deviceApps = 'LumenProjector LumenFrameworkOverlay LumenInfo LumenUpdater LumenTvInput LumenSetup LumenDsuInstall LumenHome LumenLineagePlatformOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore'
 testApps = 'LumenInfo'
-stock = 'v6.16.24 v6.17.12'
+stock = 'v6.16.24 v6.17.12 v6.17.18'
 line = 'hb'
 projector = 'hb'
 

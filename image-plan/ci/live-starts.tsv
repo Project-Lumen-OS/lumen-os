@@ -31,13 +31,16 @@ g0114	v1.1.47	catalog 1797691916, 1.0.10-beta8
 g0115	v1.2.27	catalog 1797691916, 1.0.10-beta8
 g0115	v1.1.47	catalog 1797691916, 1.0.10-beta8
 g0118	v6.17.12	catalog 1797691916, 1.0.10-beta40
+g0118	v6.17.18	owner 26.12.2026, a later build of v6.17.12 with the same interface
 g0124	v1.2.27	catalog 1797691916, 1.0.10-beta9
 g0124	v1.1.47	catalog 1797691916, 1.0.10-beta9
 g0125	v1.2.27	catalog 1797691916, 1.0.10-beta9
 g0125	v1.1.47	catalog 1797691916, 1.0.10-beta9
 g0130	v6.16.24	catalog 1797691916, 1.0.10-beta40
 g0130	v6.17.12	catalog 1797691916, 1.0.10-beta40
+g0130	v6.17.18	owner 26.12.2026, a later build of v6.17.12 with the same interface
 g0148	v6.17.12	catalog 1797691916, 1.0.10-beta40
+g0148	v6.17.18	owner 26.12.2026, a later build of v6.17.12 with the same interface
 g0153	v6.9.26	owner 25.12.2026, released for Lumen OS Live without an earlier start on a projector
 g0155	v1.2.28	owner 25.12.2026, devices/g0155/README.md
 g0155	v1.1.42	catalog 1797691916, 1.0.10-beta22

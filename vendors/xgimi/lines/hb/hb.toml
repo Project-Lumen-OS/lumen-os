@@ -15,7 +15,7 @@ hardware = 'mt9660'
 abi = 'arm32'
 base_product = 'lineage_gsi_tv_arm'
 vendor_sdk = '33'
-vendor_firmware = 'v6.16.24 v6.17.12'
+vendor_firmware = 'v6.16.24 v6.17.12 v6.17.18'
 hal_transport = 'aidl'
 image_fs = 'erofs'
 slots = 'ab-virtual'
@@ -32,7 +32,7 @@ hal_check = 'aidl-table'
 hal_app = 'vendors/xgimi/hal/aidl-gmpf'
 hal_codes = 'devices/g0130/research/aidl_codes.tsv'
 # V6.17.12: XGIMI changed the frozen gmpf V1 in place (hash 715affd0, 40 methods more, FOCUS 102 changed): every call
-# the app sends must be the same row in both tables
+# the app sends must be the same row in both tables. V6.17.18 answers the hash of V6.17.12
 hal_codes_also = 'devices/g0130/research/aidl_codes_v61712.tsv'
 hal_banned = 'devices/g0130/research/banned.tsv'
 hal_allowed = 'devices/g0130/research/allowed.tsv'
