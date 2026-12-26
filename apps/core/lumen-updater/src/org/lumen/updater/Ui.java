@@ -277,7 +277,7 @@ final class Ui {
                 if (rtl) rect.set(w - f, 0, w, h); else rect.set(0, 0, f, h);
                 cv.drawRoundRect(rect, r, r, fg);
             } else {
-                float t = (System.currentTimeMillis() % Theme.Motion.MS1600) / (float) Theme.Motion.MS1600;
+                float t = (android.os.SystemClock.uptimeMillis() % Theme.Motion.MS1600) / (float) Theme.Motion.MS1600;
                 float seg = w * 0.25f, x = -seg + (w + seg) * t;
                 if (rtl) x = w - x - seg;
                 rect.set(Math.max(0, x), 0, Math.min(w, x + seg), h);
