@@ -37,7 +37,7 @@ Then find its nearest family in `vendors/<maker>/lines`: the same chip, the same
 | `devices/<code>/model.toml` | `extends`, the four `[facts]`, and only what differs from the family |
 | `devices/<code>/menu.json` | `include` of the family, `device`, `model`, the rows that it has more or less, and in `sections` the `stock` of the pages keystone and picture: the tree of its own settings, as in `devices/g0125/menu.json` |
 | `devices/<code>/image/<code>_model_prop.txt` | the properties that the original firmware sets for this model only |
-| `devices/<code>/certs/ota.x509.pem` and `ota_next.x509.pem` | the public certificates of its updates, the one in use and the spare one. No other model may have the same. Whoever publishes makes the keys with `tools/devices/gen_device_keys.sh`. For a first image two without a key will do, see below |
+| `devices/<code>/certs/ota.x509.pem` and `ota_next.x509.pem` | the public certificates of its updates, the one in use and the spare one. No other model may have the same. Whoever publishes makes the keys ([tools/sign](../tools/sign/README.md#the-keys-of-a-new-model)). For a first image two without a key will do, see below |
 | `devices/<code>/certs/platform.x509.pem` | the public certificate of its packages. Every recipe wants one but `z9x` |
 | `devices/<code>/stock.tsv` | the facts, each with the file of the firmware that it was read from |
 | what its recipe names beside that | [the table below](#what-a-recipe-needs) |

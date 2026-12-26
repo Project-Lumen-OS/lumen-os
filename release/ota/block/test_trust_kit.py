@@ -115,7 +115,7 @@ def patch(inp, out, certs, allow_unknown=True):
 def main():
     kroot = os.path.join(os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"), "play6/ota")
     if not os.path.isdir(kroot):
-        sys.exit("test_trust_kit: run tools/devices/gen_device_keys.sh first (test keys go under %s)" % kroot)
+        sys.exit("test_trust_kit: no test keys (they go under %s)" % kroot)
     kd = tempfile.mkdtemp(prefix=".test.", dir=kroot)
     td = tempfile.mkdtemp(prefix="trust_kit_test.")
     try:

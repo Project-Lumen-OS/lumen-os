@@ -10,7 +10,7 @@
 # (adb exec-out 'dd if=/dev/block/by-name/recovery bs=1048576' > FILE). ALLOW_UNKNOWN=1 when its SHA-256
 # is not in recovery_trust.KNOWN. RECOVERY_REF=IMG (optional) names a second dump to compare with; it is
 # recorded in manifest.json (for example the stock backup when RECOVERY_IMG is a live dump).
-# Needs the Play 6 OTA key (bash tools/devices/gen_device_keys.sh).
+# Needs the Play 6 OTA key (tools/sign).
 #
 # Writes (private, build/ is never published):
 #   build/play6/recovery/   recovery_lumen.img (flash this), manifest.json, verify.txt, SHA256SUMS,
@@ -41,7 +41,7 @@ die() { echo "make_trust_kit: ERROR: $*" >&2; exit 1; }
 [ -n "$IN" ] || die "no recovery image: pass the stock recovery dump as an argument or in RECOVERY_IN"
 [ -f "$IN" ] || die "no recovery image $IN"
 [ -z "$REF" ] || [ -f "$REF" ] || die "no reference image $REF (RECOVERY_REF)"
-[ -f "$KEY" ] && [ -f "$CERT" ] || die "no Play 6 OTA key; run: bash tools/devices/gen_device_keys.sh"
+[ -f "$KEY" ] && [ -f "$CERT" ] || die "no Play 6 OTA key, see tools/sign/README.md"
 cmp -s "$CERT" "$C" || die "$C is not the certificate of $KEY"
 
 echo "== 1. recovery: add the Play 6 OTA certificate"

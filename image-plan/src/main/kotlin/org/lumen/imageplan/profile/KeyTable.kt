@@ -29,6 +29,6 @@ internal class KeyTable(private val models: List<Model>, private val read: (Stri
         const val FILE = "tools/sign/keys.tsv"
         const val SIGNING = "image-plan/layer/signing.tsv"
         private const val MODULE = "module"
-        private const val NOTE = "# Which keys sign the files of a model, for sign_order.py. ${AppTables.NOTE}\n"
+        private const val NOTE = "# Which keys sign the files of a model, for the signer (tools/sign). ${AppTables.NOTE}\n"
     }
 }

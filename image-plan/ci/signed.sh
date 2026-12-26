@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # The signed files of the image of a beta or a stable, which are packed into it. Makes the order for them, and lays it into LUMEN_HANDOVER, a folder that all computers
-# here share. The computer with the keys is no runner and nobody here can call it: a person starts sign_job.py there, and it takes the orders and brings the answers. If
+# here share. The computer with the keys is no runner and nobody here can call it: a person starts signer.jar there, and it takes the orders and brings the answers. If
 # the answer is there, the image is made with it, and the build holds each file to the public certificates. If not, the job ends: `Re-run failed jobs` finds the answer to the same
 # order later. So nobody waits on a runner. A check has no order and nothing to do here.
 # usage: signed.sh MODEL, such as g0111
@@ -21,6 +21,6 @@ case $code in
   3)
     # The report tells this one from an image that failed.
     mkdir -p "$work/waits"; echo "$version" > "$work/waits/$model"
-    echo "::error::$model waits for its signature. Start sign_job.py on the computer with the keys, and then the failed jobs of this run again"; exit 1 ;;
+    echo "::error::$model waits for its signature. Start signer.jar on the computer with the keys, and then the failed jobs of this run again"; exit 1 ;;
   *) echo "::error::the signed files of $model are refused, the reason is above"; exit 1 ;;
 esac

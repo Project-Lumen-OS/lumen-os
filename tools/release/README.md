@@ -7,7 +7,7 @@ every repository, in one directory, `{keys}` in the descriptors. No program here
 
 | what | where |
 |---|---|
-| the keys of a model and the signing of the files that the build orders | `tools/sign/`, `tools/devices/gen_device_keys.sh`, the public certificates in `keys/public` and `devices/*/certs` |
+| the keys of a model and the signing of the files that the build orders | `tools/sign/`, the public certificates in `keys/public` and `devices/*/certs` |
 | update packages, their payload, manifests and checks | `release/ota/` without `image/`, `licences.py` and `check_publish.py` |
 | the kit, the names, the channels, the publication, what stays online | `tools/release/` |
 | the catalog of the installer | `tools/devices/installer_catalog.py` |
@@ -32,7 +32,7 @@ name, `build-host` in the descriptors, and `IMAGE_HOST` gives another one for on
 | tables | any | `./gradlew modelsTable` after every release or new list: the tables of the projectors in the READMEs and the overview of the guides, from the live list and the releases. `-Pfiles=<path>` writes the one in the README of Lumen OS Live |
 | order | build host | `./gradlew signOrder -Pmodel=CODE -PimageVersion=V`: the packages, and the files that need a signature ([image-plan](../../image-plan/README.md#signed-files)) |
 | signed files | build host | `python3 tools/release/signature.py files CODE V image-plan/build/sign-order HANDOVER --to DIR`: lays the order into the hand-over folder, and once it is answered the signed files into DIR |
-| signatures | signing computer | `sign_job.py HOST:HANDOVER --work DIR --keys DIR` out of the archive of `pack_signer.sh` ([tools/sign](../sign/README.md)): the answer to every question of this table. It is the one way for every model |
+| signatures | signing computer | `signer.jar HOST:HANDOVER --work DIR --keys DIR` out of the archive of `signerArchive` ([tools/sign](../sign/README.md)): the answer to every question of this table. It is the one way for every model |
 | image | build host | `./gradlew image -Pmodel=CODE -PimageVersion=V -PsignedFiles=DIR` with what came back. Without it the image is unsigned, and none has the version of a release. What follows takes the signed image with its receipt `summary.tsv` beside it |
 | finished image | build host | `python3 -B release/ota/check_finished.py --model CODE IMAGE`: the receipt, the signers, the [policy of the images](../../image-plan/policy/README.md) (adb, keys, the version code, foreign apps, files of the manufacturer), the film database key, the boot gate, the lists of the privileged packages, the update certificates. The tools of `release/ota` ask it by themselves (`scanner` in the `[ota]` tables), `ota.sh` asks it for the others |
 | digests | build host | `bash tools/release/ota.sh unsigned CODENAME VERSION IMAGE OUT` (models with updates): make_ota.py unsigned (`--device` with an ota table, else the model's `SUPER_GROUP`), then `check_payload.py` recomputes `payload.hash` / `metadata.hash`. Then `signature.py digests CODENAME VERSION OUT HANDOVER` until their signatures are there |
@@ -83,7 +83,7 @@ tag and the commit of one model after its dry run, and without it nothing is pub
 ./gradlew releaseCheck -Ptags=tags.txt                       # the table against the registry and the releases
 python3 -B tools/release/wave.py candidates                  # the lines `candidates` for each devices/<model>/model.toml
 ./gradlew releaseRun -Pwork=DIR -Pimages=image-plan/build/images
-python3 tools/sign/sign_job.py HOST:DIR/handover --work W --keys K    # on the signing computer, then the queue again
+java -jar lumen-signer/signer.jar HOST:DIR/handover --work W --keys K    # on the signing computer, then the queue again
 ./gradlew releaseGo -Pwork=DIR -Pmodel=g0111 -Ptag=TAG -Pcommit=COMMIT
 GH_TOKEN=... ./gradlew releasePublish -Pwork=DIR
 ```

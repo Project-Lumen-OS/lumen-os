@@ -19,7 +19,7 @@ ota_engine = 'update_engine'
 ota_conf = 'yes'
 channel = '{id}-nogms {id}-test {id}-beta'
 prop_namespace = 'ro.lumen'
-# each model's own platform and OTA keys (tools/devices/gen_device_keys.sh <codename>; public
+# each model's own platform and OTA keys (tools/sign; public
 # certificates in devices/<codename>/certs); the APKs of the base stay its unchanged bytes, the model's own apps are
 # signed with its platform key (./gradlew apps)
 keys_dir = '{keys}/{codename}'

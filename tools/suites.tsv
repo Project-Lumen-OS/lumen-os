@@ -18,7 +18,6 @@ devices-blobs-reader-mutate	mutants	-	@models,image-plan/layer/plans,release/ota
 devices-blobs-trial	simulation	-	@models,image-plan/layer/plans,release/ota	tools/devices/test/blobs_trial_test.sh
 devices-devices	test	-	@models	tools/devices/test/devices_test.sh
 devices-family	test	-	devices,vendors	tools/devices/test/family_test.py
-devices-gen-device-keys	test	-	apps/sdk/testkeys,devices,keys/public,tools/sign/testcerts,vendors	tools/devices/test/gen_device_keys_test.sh
 devices-installer-catalog	test	-	@models,@release,docs/install,keys/public,vendors/*/live.conf	tools/devices/test/installer_catalog_test.py
 devices-lumen-ota	simulation	-	@models,release/ota	tools/devices/test/lumen_ota_test.sh
 devices-lumen-ota-finish	simulation	-	release/ota,vendors/xgimi/modules/lumen-fwcopy/src	tools/devices/test/lumen_ota_finish_test.sh
@@ -54,7 +53,3 @@ release-store-gate	test	-	devices/_image,keys/public	tools/release/test/store_ga
 release-trust-kit	hand	-	-	release/ota/block/test_trust_kit.py
 release-wave	test	-	@models,@release	tools/release/test/wave_test.py
 release-withdraw	test	-	@models,@release	tools/release/test/withdraw_test.py
-sign-job-far	test	program:rsync	-	tools/sign/test/sign_job_far_test.py
-sign-order	test	sdk,program:openssl	apps/sdk/testkeys	tools/sign/test/sign_order_test.py
-sign-order-module	test	sdk,program:openssl,env:LUMEN_APEX_TOOLS,env:LUMEN_MODULE_KEYS,env:LUMEN_MODULE	apps/sdk/testkeys	tools/sign/test/sign_order_module_test.py
-sign-order-mutate	mutants	sdk,program:openssl	apps/sdk/testkeys	tools/sign/test/sign_order_mutate.py

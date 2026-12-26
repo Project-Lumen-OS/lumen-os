@@ -100,9 +100,9 @@ For a beta or a stable `plan` also asks GitHub whether `check` of this commit en
 An image is packed with files that are signed already ([README of image-plan](../image-plan/README.md#signed-files)), so the signature comes before the image and not behind it. The job `image` of a beta or a stable works out which files need one, and lays them into `LUMEN_HANDOVER`. If the answer is there, it goes on. If not, it ends with `waits for its signature`, and the report names every image that does.
 
 ```sh
-# on the computer with the keys, out of the archive of tools/sign/pack_signer.sh
-python3 lumen-signer/tools/sign/sign_job.py HOST:HANDOVER --work DIR --keys DIR --check     # what is asked, signs nothing
-python3 lumen-signer/tools/sign/sign_job.py HOST:HANDOVER --work DIR --keys DIR
+# on the computer with the keys, out of the archive that signerArchive makes (tools/sign)
+java -jar lumen-signer/signer.jar HOST:HANDOVER --work DIR --keys DIR --check     # what is asked, signs nothing
+java -jar lumen-signer/signer.jar HOST:HANDOVER --work DIR --keys DIR
 ```
 
 Then **Re-run failed jobs** of the same run finds the answers. A question is named by its content, so the same files are never asked twice. No job waits on a runner meanwhile.
@@ -120,7 +120,7 @@ The report of a beta or a stable ends with one word, `<run>.<40 signs of a diges
 | `ota` | offers them to installed systems. A stable goes to its beta channel first and then to the stable one | the signature of the stable channel |
 | `live-catalogue` | makes the lists of Lumen OS Live out of what is out now | their signature |
 
-These are the programs of [tools/release](../tools/release/README.md), the same ones that a person starts by hand ([RELEASE.md](RELEASE.md)). A stage that only waits for a signature gives its approval back and ends. Start `sign_job.py`, and then the form `stage` of the private repository with the same number, or `release` again: it goes on where it was.
+These are the programs of [tools/release](../tools/release/README.md), the same ones that a person starts by hand ([RELEASE.md](RELEASE.md)). A stage that only waits for a signature gives its approval back and ends. Start `signer.jar` there, and then the form `stage` of the private repository with the same number, or `release` again: it goes on where it was.
 
 A stage on the computer that publishes believes nothing that it is told. It asks the public API, and goes on only if
 

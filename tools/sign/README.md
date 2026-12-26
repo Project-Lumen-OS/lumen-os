@@ -1,29 +1,29 @@
 # Signing the files of an image
 
 The build makes unsigned images and never sees a private key. For a release it writes an **order**: the files that need another signature, each once,
-and for each model a table with what happens to them. `sign_order.py` signs them on the computer that has the keys and gives back an **answer**
-of the same form. The build puts the signed files into the image and asks each of them whether anything but its signature is different. Both
-forms stand in the head of `sign_order.py`.
+and for each model a table with what happens to them ([README of image-plan](../../image-plan/README.md#signed-files)). The program in this folder signs them on the computer that has the keys and
+gives back a table of the same form. The build puts the signed files into the image and asks each of them whether anything but its signature is different.
 
 ```sh
-# on a build computer, once for a new version of these files or of the base
-tools/sign/pack_signer.sh <base build>/out/host/linux-x86 <public AOSP module keys> signer.tar.xz
+# on a build computer, once for a new version of this program, of a table of the models or of the base
+./gradlew signerArchive -PbaseTools=<base build>/out/host/linux-x86 -PmoduleKeys=<public AOSP module keys>     # build/gradle/signer/signer.tar.gz
 
-# on the computer with the keys. It needs a JDK 21, the build-tools 36.0.0 of Android, openssl, rsync and Python 3, no root and no checkout
-tar xf signer.tar.xz
-python3 lumen-signer/tools/sign/sign_job.py HOST:HANDOVER --work DIR --keys DIR --check     # shows and checks what is asked, signs nothing
-python3 lumen-signer/tools/sign/sign_job.py HOST:HANDOVER --work DIR --keys DIR
+# on the computer with the keys. It needs a JDK 21, the build-tools 36.0.0 of Android and rsync, no root and no checkout
+tar xf signer.tar.gz
+java -jar lumen-signer/signer.jar HOST:HANDOVER --work DIR --keys DIR --check     # shows and checks what is asked, signs nothing
+java -jar lumen-signer/signer.jar HOST:HANDOVER --work DIR --keys DIR
 ```
 
 `HANDOVER` is a folder of a build computer. Whoever needs a signature lays a question into it: an order, the digests of an update package, the sums and channel files of a release,
-the lists of Lumen OS Live. The head of [handover.py](handover.py) has the form. **This computer is no runner and no build computer can call it.** `sign_job.py` opens the connection when a person starts
-it, shows every question, signs with the key whose certificate the question names, and brings the answers. A question gets no key of another kind: the key of an update
-signs no package, and the key of a package no update. The answer is proven over there with the public certificates. `sign_order.py ORDER SIGNED --keys DIR` signs one order alone.
+the lists of Lumen OS Live. [Handover.kt](src/main/kotlin/org/lumen/sign/Handover.kt) has the form, and both sides use it. **This computer is no runner and no build computer can call it.** The program opens the
+connection when a person starts it, shows every question, signs with the key whose certificate the question names, and brings the answers. A question gets no key of another kind: the key of an
+update signs no package, and the key of a package no update. The answer is proven over there with the public certificates.
 
-`JAVA_HOME` and `BUILD_TOOLS` name the two tools, without them it is `~/tools/jdk-21` and `~/tools/build-tools-36.0.0`.
+`BUILD_TOOLS` names the build-tools, without it they are in `~/tools/build-tools-36.0.0`. A new archive takes the place of the folder `lumen-signer` of the old one. Nothing else is kept in it.
 
 Which keys a model has is a row of [keys.tsv](keys.tsv), made by `./gradlew :image-plan:modelTables` of `keys_dir` in its `model.toml` and of
 [signing.tsv](../../image-plan/layer/signing.tsv): the folder `KEYS` below `DIR`, the keys that its packages may get, and what becomes of its modules. An order for a model without a row is refused.
+Both tables are in the jar, and signing.tsv says too which certificate of AOSP gives way to which key.
 
 | what | which key |
 |---|---|
@@ -38,22 +38,29 @@ the private files 600.
 The key of the film database lies here too, as `DIR/tmdb_key` in one line. Lumen Home comes without it, and gets it as its last entry `assets/tmdb_key` before it is signed. The build allows this one
 file in this one package. An order for a release without that key is refused.
 
-An order with the certificate of another key ends before the first signature. So does one with a file that it does not name. The program keeps
-what it has signed in `~/.cache/lumen/sign-order`, so the files of a base are signed once for each model. An order for all models with the Z9X takes three to
-four minutes on 20 threads, the same one again some seconds. It wants up to 7 GB of disk.
+An order with the certificate of another key ends before the first signature. So does one with a file that it does not name. The payload of a module is first rebuilt as it is, and has to come out byte for
+byte as the base has it, before a signed package goes into it. At the end every signed file is held to the unsigned one by the same class that the build asks, [SignProof.kt](../../image-plan/src/packaging/kotlin/org/lumen/imageplan/packsign/SignProof.kt).
+The program keeps what it has signed in `~/.cache/lumen/signer`, so the same order again takes some seconds. The folder may be deleted at any time.
+
+## The keys of a new model
+
+They are made once, on the computer that has the others, when the model has its row in keys.tsv and the archive with it is installed:
+
+```sh
+java -jar lumen-signer/signer.jar new-keys g0111 --keys DIR --certs certs          # its packages, its updates and a spare one for the updates
+java -jar lumen-signer/signer.jar new-keys g0058 --keys DIR --certs apex com.android.permission    # the keys of a module, for a model that gives its modules keys of their own
+```
+
+`certs` is what goes into `devices/<model>/certs`, `apex` into the folder `apex` there: certificates and public keys only. A key that exists is never made again. Whoever lost the platform key of a model could only start
+anew on every projector, with all settings and apps gone. So keep two copies of the folder that are not on this computer.
 
 ## Tests
 
-| suite | what it asks |
-|---|---|
-| `./gradlew suite-release-signature` | a question of each small kind from `tools/release/signature.py` to `sign_job.py` and back, with throwaway keys, and what each side refuses |
-| `./gradlew suite-sign-job-far` | the same over `rsync`: what comes over the line, and that nobody sees half an answer |
-| `./gradlew suite-sign-order` | made-up packages and throwaway keys: the answer, what is not signed twice, what is refused |
-| `./gradlew suite-sign-order-module` | a real module of a base with throwaway keys, compared with the original node by node by a reader of its own. The head of the test names the three variables that it needs |
-| `./gradlew suite-sign-order-mutate` | whether these two notice code that is broken on purpose. The faults in the part for the modules are only asked when it is started by hand with the three variables |
+`./gradlew :signer:check` asks all of it with made-up packages, modules and questions and with keys that live as long as the test: what is signed, what is not signed twice, what is refused, and what comes over the line.
+The payload of a module can only be rebuilt with the programs of a base build, so a person starts that test after a change:
 
-## The other files here
+```sh
+LUMEN_APEX_TOOLS=<base build>/out/host/linux-x86 LUMEN_MODULE=<com.android.permission.capex of the base> ./gradlew :signer:test --tests '*RealModuleTest'
+```
 
-`apexlib.py` knows what a module is made of. `key_files.py` asks a key pair whether it lies where it should and belongs together, also for the keys of the
-updates in `release/ota`. `keymap.json` says which role takes the place of which public certificate of AOSP, `testcerts` has these certificates.
-`gen_keys.sh` makes the keys of the Z9X, [gen_device_keys.sh](../devices/gen_device_keys.sh) those of every other model.
+`testcerts` has the public certificates of AOSP that give way.

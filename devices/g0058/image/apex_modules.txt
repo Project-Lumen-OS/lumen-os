@@ -1,4 +1,4 @@
-# APEX modules of the Play 6 base with a key of their own (tools/devices/gen_device_keys.sh --apex g0058 THIS_FILE).
+# APEX modules of the Play 6 base with a key of their own (new-keys of tools/sign).
 # Each holds an APK on the AOSP test platform certificate. That APK gets the Play 6 platform key together with
 # framework-res, so its payload is rebuilt and signed with a Play 6 APEX payload key, and the container with a Play 6
 # APEX container key (image-plan/layer/signing.tsv, tools/sign/README.md). None of them may be removed (classpath jars).

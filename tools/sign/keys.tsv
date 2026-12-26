@@ -1,4 +1,4 @@
-# Which keys sign the files of a model, for sign_order.py. Made of the files model.toml by ./gradlew :image-plan:modelTables -PmodelTablesWrite=true. Do not edit it.
+# Which keys sign the files of a model, for the signer (tools/sign). Made of the files model.toml by ./gradlew :image-plan:modelTables -PmodelTablesWrite=true. Do not edit it.
 model	keys	packages	modules
 g0058	play6	platform	changed
 g0063	g0063	platform	module

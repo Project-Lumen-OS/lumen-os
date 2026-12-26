@@ -4,7 +4,7 @@ extends = 'vendors/xgimi/lines/z9x'
 # The RS 20 line: nine model codes of one MT9681 firmware line
 # (project athenaultra, job DOHKO, branch MTK9681_YDN_SWK_TEMP_20260212), the Z9X chip, kernel, fstab and HIDL HAL with
 # IGmpf2 numbered its own way (hal/codes.from). Install for good and updates on every model.
-# Each model has its own keys (tools/devices/gen_device_keys.sh), never the Z9X release set
+# Each model has its own keys (tools/sign), never the Z9X release set
 keys_dir = '{keys}/{codename}'
 # the apps of its image, in the order in which they are placed
 apps = 'LumenProjector LumenHome LumenSetup LumenTvInput LumenFrameworkOverlay LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenTvSettingsOverlay LumenDsuInstall LumenUpdater'

@@ -13,6 +13,6 @@ python3 -B tools/release/stage.py "$LUMEN_STAGE" "$LUMEN_RELEASES" "$IMAGES" "$L
 if [[ -f $work/stage.md ]]; then for page in summary public; do cat "$work/stage.md" >> "$work/$page.md"; done; fi
 if [[ $code == 3 ]]; then
   echo "waits=yes" >> "$GITHUB_OUTPUT"
-  echo "::error::this stage waits for a signature. Start sign_job.py on the computer with the keys, and then this stage again. The approval stays good for the rest of its day"
+  echo "::error::this stage waits for a signature. Start signer.jar on the computer with the keys, and then this stage again. The approval stays good for the rest of its day"
 fi
 exit "$code"

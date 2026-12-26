@@ -291,7 +291,7 @@ internal fun report(plan: ImagePlan, checked: Checked?, open: Boolean = false): 
         line(listOf(name) + built + if (may) listOf(image.beta, image.stable, image.ways.joinToString(" ") { it.name.lowercase() }.ifEmpty { "-" }) else emptyList())
     }
     if (!plan.rehearsal) appendLine(if (plan.kind == Kind.CHECK) "\nEvery image is local and unsigned. Nothing here signs or publishes one." else "\nEvery image is packed with files that the computer with the keys has signed. Nothing here publishes one.")
-    checked?.waits?.takeIf { it.isNotEmpty() }?.let { appendLine("\n${it.size} of them wait for their signature: ${it.sorted().joinToString(" ")}. Start `sign_job.py` on the computer with the keys, and then `Re-run failed jobs` here.") }
+    checked?.waits?.takeIf { it.isNotEmpty() }?.let { appendLine("\n${it.size} of them wait for their signature: ${it.sorted().joinToString(" ")}. Start `signer.jar` on the computer with the keys, and then `Re-run failed jobs` here.") }
     for (image in plan.images) image.made["version"]?.takeIf { it != "-" && !Row.localVersion(it) }?.let { appendLine("* ${image.model} has the version $it inside, as a candidate") }
     if (plan.left.isNotEmpty()) appendLine("\nLeft out:")
     for ((model, reason) in plan.left) appendLine("* $model: $reason")

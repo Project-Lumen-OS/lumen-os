@@ -13,7 +13,6 @@
 !keys/public/**/*.pem
 !tools/sign/testcerts/*.x509.pem
 !devices/*/certs/**/*.x509.pem
-!devices/*/certs/apex/*.pubkey.pem
 # the Lumen module API's TEST certificate (never trusted: lumen-core ModuleCertsTest), read by the public host tests
 !apps/core/lumen-module-api/test/keys/*.x509.pem
 !apps/sdk/testkeys/platform.x509.pem

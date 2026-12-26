@@ -550,7 +550,7 @@ private fun handover() {
         LocalRunner.wipe(root.resolve(one))
         seen().let { left ->
             check(left.outcomes.models.getValue("g0111").outcome.reasons.single().endsWith(WAITS) && left.waits == setOf("g0111")) { "${left.outcomes.models}" }
-            check("1 of them wait for their signature: g0111. Start `sign_job.py`" in report(planned.plan, left)) { report(planned.plan, left) }
+            check("1 of them wait for their signature: g0111. Start `signer.jar`" in report(planned.plan, left)) { report(planned.plan, left) }
         }
     }
     refused("the plan is not the one of the plan job") { ImagePlan.read(good.root.resolve("plan.tsv"), sha(1)) }
@@ -966,7 +966,7 @@ private fun graphWaits() {
     first.states("plan" to "success", "common" to "success", "image" to "failure", "report" to "failure")
     for (model in listOf("g0082", "g0155")) first.said("$model waits for its signature")
     first.said("2 of 2 images wait for their signature")
-    check("2 of them wait for their signature: g0082 g0155. Start `sign_job.py`" in Files.readString(root.resolve("artifacts-1/public/public.md")))
+    check("2 of them wait for their signature: g0082 g0155. Start `signer.jar`" in Files.readString(root.resolve("artifacts-1/public/public.md")))
     // Each model asks one question, and no image was made without its answer.
     val asked = { Files.list(root.resolve("handover")).use { all -> all.map { "${it.fileName}" }.sorted().toList() } }
     same(asked().map { it.substringBeforeLast('-') }, listOf("files-g0082", "files-g0155"))
