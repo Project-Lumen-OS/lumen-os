@@ -54,6 +54,7 @@ interface Published {
  *  - `beta_manifest` and `stable_manifest`: the files of the two update channels, and `channels_before`: the tags of the releases where older systems still ask for the same files. `latest` is
  *    the one that is marked Latest,
  *  - `leftovers_cleared_from`: the first version whose installer takes away what a finished update of the maker has left,
+ *  - `unread`: the stocks that users have and nobody here has read, see [UnreadStocks],
  *  - `restore_file`, `restore_files` and `restore_stock`, see [WayBack], and `note.<language>`: words that the app shows with the model, always in English too. A list has those of the
  *    sources that its build was made of.
  *
@@ -102,7 +103,8 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
             val offered = trials(code, builds)
             // A stock that the owner has opened after the build is named with the next one. The site shows this list too, and nobody may read that Lumen OS runs where it cannot be started yet.
             val named = stocks.filter { stock -> offered.any { stock.version in it.stocks }.also { if (!it && offered.isNotEmpty()) say("$code: no build is for ${stock.version} yet") } }
-            row.copy(stocks = named, note = words, builds = offered).takeIf { it.builds.isNotEmpty() } ?: null.also { say("$code: there is no build, so it is not in the lists") }
+            if (named.isEmpty()) return@mapNotNull null.also { say("$code: there is no build, so it is not in the lists") }
+            row.copy(stocks = named, refused = row.refused + UnreadStocks.of(model, row.system.maker, named.map { it.version }), note = words, builds = offered)
         }
     }
 
@@ -198,7 +200,7 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
         private val note = Regex("note[.]([a-z]{2}(?:-r[A-Z]{2})?)")
         /** A note as it stands in a TOML file: a text on one line without an escape. */
         private val noted = Regex("['\"]${note.pattern}['\"] *= *(?:'([^']*)'|\"([^\"\\\\]*)\")")
-        private val keys = setOf("tag", "tags_before", "image", "images_before", "certs", Released.STABLE, Released.BETA, "channels_before", "leftovers_cleared_from", "restore_file", "restore_files", "restore_stock")
+        private val keys = setOf("tag", "tags_before", "image", "images_before", "certs", Released.STABLE, Released.BETA, "channels_before", "leftovers_cleared_from", UnreadStocks.KEY, "restore_file", "restore_files", "restore_stock")
         private val dash = Regex("[\u2014\u2013;]")
         private val line = Regex("([0-9a-f]{64}) [ *](\\S+)")
     }

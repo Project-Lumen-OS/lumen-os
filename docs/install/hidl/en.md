@@ -96,8 +96,8 @@ installs only after your OK. Your apps, settings and files stay.
 ## Something went wrong
 
 - Lumen OS Live stops with a message. Do what it says. It always tells you when nothing was changed.
-- Your XGIMI firmware is not in the list. Update the XGIMI system over Wi-Fi first. To only try Lumen OS on
-  your version, tick **Start Lumen OS Live anyway**. Installing permanently from that version is not possible.
+- Your XGIMI firmware is not in the list. Lumen OS Live says which version Lumen OS needs. How you get it:
+  [Your projector or firmware is not in the list](../en.md#new-model).
 - The download keeps failing. Check that the projector is online and press **Prepare Lumen OS Live** again.
   The download goes on from where it stopped.
 - Lumen OS Live does not work right. Restart the projector. It goes back to the XGIMI system. To free the space,

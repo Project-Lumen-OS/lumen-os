@@ -69,8 +69,17 @@ the XGIMI system are on the [Play 6 page](play6/en.md).
 
 ## Your projector or firmware is not in the list
 
-Lumen OS Live tells you so. If the model is known and only the XGIMI firmware is not in the list, you can
-tick **Start Lumen OS Live anyway**. Then only Lumen OS Live is possible, not the install.
+Lumen OS Live tells you so. If the model is known and only the XGIMI firmware is not in the list, there is no start
+on it: Lumen OS could not control the picture, the focus and the eye protection there.
+
+- **Your firmware is older than the one Lumen OS needs.** Update the XGIMI system first: open the settings of the
+  projector, find the system update and start it. Then open Lumen OS Live again. If the projector does not offer the
+  version you need, put it on with the XGIMI recovery stick. The official file and the steps are on the page of your
+  projector, under Back to the XGIMI system. This erases everything on the projector. Never take a file that is
+  older than the firmware you have.
+- **Lumen OS does not know your firmware yet**, for example because it is new. Press **Send info**, it helps us add
+  it. Lumen OS Live offers the start as soon as Lumen OS works with it. Do not put an older firmware on the projector
+  for this: it may not know the parts that your projector was built with, and then the Wi-Fi is gone, for example.
 
 You can also help us make Lumen OS for your projector. The button works only on the XGIMI system and changes
 nothing on the projector.

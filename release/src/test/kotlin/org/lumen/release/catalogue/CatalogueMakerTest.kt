@@ -36,7 +36,7 @@ class CatalogueMakerTest {
     @Test fun `a row says what the files of its model say`() {
         val made = day.make()
         made.row("G0082").let { assertThat(it.stocks).containsExactly(Stock("v6.15.58", true), Stock("v6.15.62", true), Stock("v6.15.19", false)).inOrder(); assertThat(it.product).isEqualTo("Product_dapeng"); assertThat(it.checksSettings).isFalse() }
-        made.row("G0148").let { assertThat(it.name).isEqualTo("XGIMI Z9X HB (G0148)"); assertThat(it.checksSettings).isTrue(); assertThat(it.refused.single().version).isEqualTo("v6.16.24"); assertThat(it.refused.single().en).contains("6.17.12") }
+        made.row("G0148").let { assertThat(it.name).isEqualTo("XGIMI Z9X HB (G0148)"); assertThat(it.checksSettings).isTrue(); assertThat(it.refused.first().version).isEqualTo("v6.16.24"); assertThat(it.refused.first().en).contains("6.17.12") }
         made.row("H0062").let { assertThat(listOf(it.name, it.board, it.platform, it.product, it.controller)).containsExactly("XGIMI TITAN Noir Pro", "mt9681", "mt5877", "Product_dianahypro", "TI DLPC8455").inOrder()
             assertThat(it.certificates).containsExactly(Checkout.text("devices/h0062/certs/ota.x509.pem"), Checkout.text("devices/h0062/certs/ota_next.x509.pem")).inOrder() }
         assertThat(made.rows.associate { it.code to it.controller }.filterValues { it != null }.keys).containsExactly("G0100", "G0111", "H0061", "H0062", "H0063")
@@ -56,6 +56,18 @@ class CatalogueMakerTest {
         // A file of the time before the families, which no program reads as a whole any more.
         assertThat(said { "[facts]   # given by more than one kind\n[device]\ncodename = { fact = 'codename' }\n[catalog]\n'note.en' = \"It's quiet.\"\n" }).containsExactly("en", "It's quiet.")
         assertThat(refusal { said { "'note.en' = [ 'No' ]\n" } }).isEqualTo("g0082: a note of z9x-1.0.11-beta9 cannot be read: 'note.en' = [ 'No' ]")
+    }
+
+    @Test fun `nobody is offered a start on a stock that nobody here has read, and its owner reads what helps`() {
+        // A newer one than all that is known stands in no file now.
+        val made = CatalogueMaker(Checkout.root, Checkout.with(HB) { it.replace(LEFTOVERS, "$LEFTOVERS\nunread = 'v6.18.3'") }, day) {}.make(1)
+        fun words(code: String, stock: String) = made.row(code).let { row -> assertThat(row.stocks.map { it.version }).doesNotContain(stock); row.refused.single { it.version == stock } }
+        words("G0111", "v1.1.38").let { assertThat(it.en).startsWith("Lumen OS needs XGIMI firmware 1.2.64, and this projector has 1.1.38. Update"); assertThat(it.ru).contains("нужна прошивка XGIMI 1.2.64, а на проекторе стоит 1.1.38") }
+        // 1.3.38 is opened, but the build that is out does not take it yet: nobody is sent there.
+        assertThat(words("G0111", "v1.2.80").en).startsWith("Lumen OS does not know XGIMI firmware 1.2.80 yet.")
+        // No advice to go back to an older one.
+        for (code in listOf("G0130", "G0148")) words(code, "v6.18.3").let { assertThat(it.en).containsMatch("^Lumen OS does not know XGIMI firmware 6.18.3 yet. It works with 6[.]17[.][0-9]+[.] Please do not put an older"); assertThat(it.ru).contains("не знает прошивку XGIMI 6.18.3") }
+        for (row in made.rows) for (one in row.refused) for (text in listOf(one.en, one.ru)) { assertThat(text.length).isAtMost(400); assertThat(text).doesNotContainMatch("[\u2014\u2013;]") }
     }
 
     @Test fun `nobody is offered an installation of a release of Lumen OS Live alone, whatever its image has inside`() {
@@ -132,8 +144,10 @@ class CatalogueMakerTest {
     }
 
     @Test fun `what stands in the files of a model has to be known`() {
-        fun wrong(edit: (String) -> String) = refusal { CatalogueMaker(Checkout.root, Checkout.with("devices/g0130/model.toml", edit), day) {}.make(1) }
+        fun wrong(edit: (String) -> String) = refusal { CatalogueMaker(Checkout.root, Checkout.with(HB, edit), day) {}.make(1) }
         assertThat(wrong { it.replace("[catalog]\n", "[catalog]\nnotes = 'x'\n") }).isEqualTo("devices/g0130/model.toml: [catalog] notes is no key")
+        assertThat(wrong { it.replace(LEFTOVERS, "$LEFTOVERS\nunread = 'v6.17.12'") }).contains("[catalog] unread has v6.17.12, and vendor_firmware has it too")
+        assertThat(wrong { it.replace(LEFTOVERS, "$LEFTOVERS\nunread = 'newest'") }).contains("[catalog] unread has the versions of stocks, not newest")
         assertThat(wrong { it.replace("config_check = 'yes'", "config_check = 'no'") }).contains("config_check is yes or left out, not no")
         assertThat(wrong { it.replace("leftovers_cleared_from = '1.0.10-beta12'", "leftovers_cleared_from = 'beta12'") }).contains("leftovers_cleared_from is a version, not beta12")
         assertThat(wrong { it.replace("[installer]\n", "[installer]\nstatus = 'open'\n") }).contains("status is supported or not_yet, not open")
@@ -149,5 +163,10 @@ class CatalogueMakerTest {
             val text = Checkout.text("${Guides.FOLDER}/$page/en.md").takeIf { WayBack.SERVER in it } ?: continue
             for (file in checkNotNull(row.wayBack).files) assertWithMessage(row.code).that(text).contains(file.url)
         }
+    }
+
+    private companion object {
+        const val HB = "devices/g0130/model.toml"
+        const val LEFTOVERS = "leftovers_cleared_from = '1.0.10-beta12'"
     }
 }
