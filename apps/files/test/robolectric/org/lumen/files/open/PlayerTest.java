@@ -14,6 +14,7 @@ import org.junit.Test;
 import org.junit.runner.RunWith;
 import org.lumen.files.R;
 import org.lumen.testkit.NamedResources;
+import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.Robolectric;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ActivityController;
@@ -26,7 +27,7 @@ import java.nio.file.Files;
 
 /** A film that is left with HOME or by the sleep of the projector goes on where it was, and nothing plays behind another app. */
 @RunWith(RobolectricTestRunner.class)
-@Config(shadows = NamedResources.class)
+@Config(shadows = {NamedResources.class, NoVirtualDevices.class})
 public final class PlayerTest {
     private ActivityController<PlayerActivity> player;
     private VideoView video;
