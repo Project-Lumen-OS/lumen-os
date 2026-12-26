@@ -1,4 +1,4 @@
-# The sensor card rows of this model (apps/core/lumen-sensors README.md), in the app as assets/lumen_sensors/items.tsv.
+# The sensor card rows of the models of this line (apps/core/lumen-sensors README.md), in the app as assets/lumen_sensors/items.tsv.
 # One row per vendor read the card may make here, only while it is on screen. Processor temperature, load and memory come from kernel files.
 # Columns (tab separated): item (SensorItem token), call, note.
 item	call	note

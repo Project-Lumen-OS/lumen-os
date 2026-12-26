@@ -7,8 +7,8 @@ import java.util.Map;
 
 /**
  * Where the thermistors of a model are, as its stock has it (hippo_configs.xml SAR_IIO_DEVICE and TEMPERATURE_..._CHANNEL_MUX): the converter that
- * measures them, and for each its channel, its resistance at 25 degrees and its B value, and the resistor before it. Data of the model:
- * devices/&lt;code&gt;/hal/heat.tsv.
+ * measures them, and for each its channel, its resistance at 25 degrees and its B value, and the resistor before it. Data of the model or
+ * of its line: hal/heat.tsv.
  */
 public final class HeatTable {
     /** One thermistor; the two resistors in the same unit. */

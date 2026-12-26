@@ -4,7 +4,6 @@ package org.lumen.projector.panel;
 import static com.google.common.truth.Truth.assertThat;
 
 import java.nio.file.Files;
-import java.nio.file.Path;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Deque;
@@ -15,6 +14,7 @@ import org.junit.runner.RunWith;
 import org.lumen.jmgo.heat.DlpHeat;
 import org.lumen.jmgo.heat.HeatTable;
 import org.lumen.jmgo.power.FakeShark;
+import org.lumen.menu.Model;
 import org.lumen.projector.R;
 import org.lumen.projector.diag.JmgoDiagnostics;
 import org.lumen.sensors.SensorItem;
@@ -32,15 +32,16 @@ public final class JmgoSensorsTest {
     private final FakeShark hal = new FakeShark();
     private final Deque<Runnable> thread = new ArrayDeque<>();
 
-    private static String file(String name) throws Exception { return Files.readString(Path.of(System.getProperty("lumen.root"), "devices/kd11cn", name)); }
+    /** A table of its app, wherever it lies: in the folder of the model or in that of its line. */
+    private static String asset(String name) throws Exception { return Files.readString(Model.of("kd11cn").asset(name)); }
 
-    private DlpHeat heat() throws Exception { return new DlpHeat(hal, HeatTable.parse(file("hal/heat.tsv"))); }
+    private DlpHeat heat() throws Exception { return new DlpHeat(hal, HeatTable.parse(asset("lumen_jmgo/heat.tsv"))); }
 
     private void work() { while (!thread.isEmpty()) thread.poll().run(); }
 
     @Test public void theCardShowsTheHottestLaser() throws Exception {
         JmgoSensorReader reader = new JmgoSensorReader(heat(), thread::add, Runnable::run);
-        assertThat(reader.items()).containsExactlyElementsIn(SensorItems.parse(file("sensors.tsv")));
+        assertThat(reader.items()).containsExactlyElementsIn(SensorItems.parse(asset("lumen_sensors/items.tsv")));
         hal.volts.put(2, 512);
         hal.volts.put(4, 250);
         List<SensorValues> got = new ArrayList<>();

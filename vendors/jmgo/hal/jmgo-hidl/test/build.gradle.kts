@@ -26,5 +26,5 @@ sourceSets["robolectricTest"].java.srcDirs(listOf("jmgo-shark", "jmgo-tv").map {
 val models = lumen.models()
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "lumen.models", models)
-    lumen.readsTree(this, "devices/kd11cn/hal", "devices/kd11cn/sensors.tsv")
+    lumen.readsTree(this, "vendors/jmgo/lines", *fileTree(lumen.root) { include("devices/*/hal/light.tsv") }.map { it.relativeTo(lumen.root).path }.sorted().toTypedArray())
 }

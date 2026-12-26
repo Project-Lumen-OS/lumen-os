@@ -116,7 +116,7 @@ changes something. The end puts the settings of the first start behind all other
 | `blobs_reader`, `codec_places` | the files that a projector brings along itself, and the empty places for them |
 | `gapps_addon`, `live_install`, `update_client` | Google services from the installer, the installation out of Lumen OS Live, the updates |
 | `start_watch` | the way back from a start that never completes, for every projector with two system halves, also where only Lumen OS Live starts |
-| `model_steps` | the KD11CN |
+| `model_steps` | the models of JMGO |
 
 `when` is the condition (`*`, `flag`, `!flag`, `,` and, `|` or). `path` is below the
 system directory, `.` is this directory. The `mode` of a script below `etc/` is the word `script`: 0755, or 0644 for a model with `labels contexts`. `value` is a text for the row, in `"` if it begins or ends with a blank or a `"`.

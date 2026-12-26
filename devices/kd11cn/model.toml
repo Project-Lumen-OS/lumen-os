@@ -1,5 +1,7 @@
 # JMGO N5S Ultra Max (KD11CN), the first projector of another vendor (devices/kd11cn/README.md). Lumen OS Live only:
 # public Live betas (x.y.z-betaN, catalog-v3.json row of the Lumen OS Live app); no install, no OTA.
+extends = 'vendors/jmgo/lines/n5s'
+
 [facts]
 code = 'KD11CN'
 name = 'JMGO N5S Ultra Max'
@@ -7,84 +9,13 @@ id = 'kd11cn'
 slug = 'jmgo-kd11cn'
 
 [device]
-name = '{name}'
-models = '{code}'
 vendor_firmware = '1.1.52.6'
-# Lumen's own apps, this tree's build on this model's platform key (Gradle apks, the shared recipes); the one projector
-# app LumenProjector (devices/kd11cn/app/LumenProjector.layers) carries the JMGO layer (vendors/jmgo/hal/jmgo-hidl and the
-# bridges jmgo-shark, with the stock light sequence at screen off and on, and jmgo-tv, with the picture settings)
-apps = 'LumenHome LumenSetup LumenTvInput LumenMiracast LumenWifiP2pOverlay LumenKeyboard LumenPackageInstallerOverlay LumenSystemUIOverlay LumenFiles LumenStore LumenLineagePlatformOverlay LumenFrameworkOverlay LumenProjector'
-installer_id = '{id}'
-# the vendor and the MT9681 platform (one model: the vendor's and the family's keys stay in this file). Facts: the stock dump of a KD11CN on 1.1.52.6 (README.md): ro.board.platform
-# mt5877, ro.boot.hardware mt9952, ro.jmgo.platform mt9681, ro.vndk.version 34, arm64 + arm32 (zygote64_32), kernel
-# 5.15, virtual A/B with compression, erofs system / vendor / product / system_ext, /data f2fs with file and metadata
-# encryption.
-vendor = 'jmgo'
-platform = 'mt5877'
-hardware = 'mt9952'
-abi = 'arm64'
-vendor_sdk = '34'
-# nobody has looked yet whether a module of Lumen loads on it (vendors/xgimi/image/kprofiles.tsv)
-kernel = 'none'
-hal_transport = 'hidl'
-# the HAL family of vendors/jmgo/vendor.conf, its adapter vendors/jmgo/hal/jmgo-hidl (the projector app LumenProjector)
-hal_family = 'jmgo-hidl'
-image_fs = 'erofs'
-slots = 'ab-virtual'
-# Lumen OS Live only (a DSU start from /data, nothing written to the stock partitions); no install path yet
-install_flow = 'live'
-ota_engine = 'none'
-prop_namespace = 'ro.lumen'
-keys_dir = '{keys}/kd11cn'
-channel = 'none'
-# no fastbootd flow uses it (install_flow live)
-fastboot_product = 'none'
-# LumenProjector calls the shark HAL only through jmgo-shark and the TV service only through jmgo-tv. The list of calls of each is
-# data (vendors/jmgo/hal-tables), and :jmgo-shark:check and :jmgo-tv:check refuse any other call
-hal_calls = 'none'
 
 [image]
-recipe = 'x50'
-base = 'arm64'
-# CONFIG_USERFAULTFD=y of the kernel 5.15.192 in its boot image
-uffd = 'yes'
-projector = 'kd11cn'
-flags = 'liveonly pub'
-tag = 'kd11cn-{v}-pub'
-uuid = 'lumen-jmgo:{tag}:{bid}:{base_sha256}'
-epoch = '1230768000'
-budget = '2500000000'
+# the line as it went out with the first images
 mark = '# ---- JMGO KD11CN (N5S Ultra Max) stock feature properties: devices/kd11cn/image/kd11cn_model_prop.txt'
-'word.BLOBS_CONF' = 'devices/kd11cn/image/blobs.conf'
-'word.MODEL' = '{code}'
-'word.MPROPF' = 'devices/kd11cn/image/kd11cn_model_prop.txt'
-'word.PCERT' = '{platform_cert}'
-'word.PREFIX' = '{id}'
-'word.PROPF' = 'devices/kd11cn/image/kd11cn_prop.txt'
-'word.VPROPF' = 'platform/image/composer3_prefreeze_prop.txt'
-
-[capabilities]
-hdmi_receiver = 'no'
-eye_card = 'none'
-edid_bridge = 'no'
-
-[cast]
-# android.hardware.wifi.direct and the video decoders of the MT9681 are in its vendor, as on every projector with this chip
-airplay = '1'
-miracast = '1'
-
-[build]
-tag = 'kd11cn-{v}-pub'
 
 [catalog]
-# Lumen OS Live app catalog (CatalogueMaker.kt in release): where the Lumen OS Live builds of this projector are
-# published. The builds come from the releases (newest beta). Its row is in catalog-v3.json only (Lumen OS Live app 1.0.15
-# and later: a model code of another form, the stock version 1.1.52.6 without a v, the stock system facts of
-# vendors/jmgo/live.conf: its match rule, maker, stock version property, root over adb).
-# Live only: the image has no installer, so the row says install false; no way back row (no official JMGO file).
-tag = '{slug}-{version}'
-image = 'system_dsu.img'
-certs = 'devices/{codename}/certs/ota.x509.pem devices/{codename}/certs/ota_next.x509.pem'
 # shown with the model on the main screen of the app. The betas up to 1.0.10-beta5 had open adb and their note said so
 # first. An image of today asks for the key of the computer as every other one does
 'note.en' = 'Lumen OS Live only: it runs from the projector memory and never replaces the JMGO system. Not working yet: focus, keystone, eye protection, HDMI input, the microphone and focus keys of the remote. The light can only be lowered: set the level you want in the JMGO settings first. First turn on network debugging (ADB) in the JMGO settings. Restart the projector to go back to JMGO.'

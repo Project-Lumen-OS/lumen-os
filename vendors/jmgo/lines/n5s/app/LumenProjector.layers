@@ -1,4 +1,4 @@
-# The projector app of the JMGO KD11CN: what the app of every maker has, the JMGO adapter (Family, the parts of the process, the keys, the menu) and the
+# The projector app of the JMGO line n5s: what the app of every maker has, the JMGO adapter (Family, the parts of the process, the keys, the menu) and the
 # bridges to its hardware, jmgo-shark (the light engine) and jmgo-tv (the picture settings of the chip). A part of apps/LumenProjector/parts joins with its line `feature` when the adapter serves it.
 app       LumenProjector
 # above the released 1 (image-plan/published/codes.tsv)
@@ -16,4 +16,4 @@ file      {device}/hal/heat.tsv assets/lumen_jmgo/heat.tsv
 file      {device}/sensors.tsv assets/lumen_sensors/items.tsv
 file      {device}/hal/picture_modes.tsv assets/lumen_hal/picture_modes.tsv
 # sharedUserId system as stock's hippo, no component of a class this app lacks
-patch     devices/kd11cn/app/LumenProjector.manifest.diff
+patch     vendors/jmgo/lines/n5s/app/LumenProjector.manifest.diff

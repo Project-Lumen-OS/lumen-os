@@ -627,12 +627,14 @@ kd11cn	base	arm64
 kd11cn	uffd	yes
 kd11cn	flag	liveonly
 kd11cn	flag	pub
-kd11cn	word.BLOBS_CONF	devices/kd11cn/image/blobs.conf
+kd11cn	word.ALLOWF	devices/kd11cn/image/kd11cn_blobs_allow.txt
+kd11cn	word.BLOBS_CONF	vendors/jmgo/lines/n5s/image/blobs.conf
 kd11cn	word.MODEL	KD11CN
 kd11cn	word.MPROPF	devices/kd11cn/image/kd11cn_model_prop.txt
+kd11cn	word.NAME	JMGO N5S Ultra Max
 kd11cn	word.PCERT	286a7be5cecbddedf9edd613add693d4755296bb58a726ddd179eb5cb2faa89e
 kd11cn	word.PREFIX	kd11cn
-kd11cn	word.PROPF	devices/kd11cn/image/kd11cn_prop.txt
+kd11cn	word.PROPF	vendors/jmgo/lines/n5s/image/n5s_prop.txt
 kd11cn	word.VPROPF	platform/image/composer3_prefreeze_prop.txt
 kd11cn	mark	# ---- JMGO KD11CN (N5S Ultra Max) stock feature properties: devices/kd11cn/image/kd11cn_model_prop.txt
 kd11cn	uuid	lumen-jmgo:{tag}:{bid}:{base_sha256}

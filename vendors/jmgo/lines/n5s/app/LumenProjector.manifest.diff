@@ -1,4 +1,4 @@
-# The manifest of the JMGO KD11CN: the one of apps/LumenProjector as the system user, like the app of the stock that calls the shark HAL.
+# The manifest of the JMGO line n5s: the one of apps/LumenProjector as the system user, like the app of the stock that calls the shark HAL.
 # After a change of the base make the diff again: diff -u --label a/AndroidManifest.xml --label b/AndroidManifest.xml apps/LumenProjector/AndroidManifest.xml NEW
 --- a/AndroidManifest.xml
 +++ b/AndroidManifest.xml

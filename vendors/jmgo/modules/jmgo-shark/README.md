@@ -18,7 +18,7 @@ no XGIMI code calls it, no XGIMI code is called from it. Facts and the plan of e
   the stock's "Turn off screen": light, then actuator, while Android goes on.
 - `light/DlpBrightness`: the light level over the table of the model (`LightTable`, `devices/<code>/hal/light.tsv`). It
   never goes above the light of the first look of the boot: the stock's guards against heat do not run under Lumen.
-- `heat/DlpHeat`: the temperatures of the lasers and of the lens over the table of the model (`HeatTable`, `devices/<code>/hal/heat.tsv`), read only: the
+- `heat/DlpHeat`: the temperatures of the lasers and of the lens over the table of the model (`HeatTable`, `hal/heat.tsv` of its line), read only: the
   voltage of a thermistor and the stock's formula for it.
 - `picture/DlpFlip`: the projection mode, with the picture frozen while it turns.
 

@@ -1,6 +1,0 @@
-# devices/kd11cn/app/LumenFrameworkOverlay.layers: the one framework RRO of apps/overlays/framework (the Lumen power menu
-# list, the power off / restart screen, the keys of the remote for the projector app) with this model's data folder
-app       LumenFrameworkOverlay
-include   apps/overlays/framework.layers
-feature   projector-keys
-top       {device}/overlays/framework

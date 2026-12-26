@@ -39,8 +39,6 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
   - `apps/overlays/framework/`
   - `apps/sdk/testkeys/`
   - `devices/g0058/overlays/`
-  - `devices/kd11cn/image/`
-  - `devices/kd11cn/overlays/`
   - `lineage/patches/adb/`
   - `lineage/patches/bt/`
   - `lineage/patches/bt-sbc48k/`
@@ -58,6 +56,7 @@ which files these are, and `./gradlew guardSource` asks whether none of them car
   - `lineage/patches/tvinput/`
   - `lineage/patches/wifi/`
   - `tools/sign/testcerts/`
+  - `vendors/jmgo/lines/`
   - `vendors/xgimi/image/`
   - `vendors/xgimi/lines/`
   - `vendors/xgimi/platforms/`

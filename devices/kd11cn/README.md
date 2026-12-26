@@ -1,9 +1,7 @@
 # JMGO KD11CN (N5S Ultra Max)
 
-The first projector of another vendor (docs/ADD_A_MODEL.md tells how a second one is added): vendor `vendors/jmgo`
-(vendor.conf; with one model the vendor's and the family's keys stay in
-`model.toml`), this model
-as data. LUMEN OS LIVE ONLY: betas for a start from memory (`image-plan/registry.toml` says `LIVE_ONLY`), no install, no OTA, no
+The first projector of another vendor: vendor `vendors/jmgo`, line `vendors/jmgo/lines/n5s`, which it shares with the
+[KD21CN](../kd21cn/README.md), and what only this model has as data here. LUMEN OS LIVE ONLY: betas for a start from memory (`image-plan/registry.toml` says `LIVE_ONLY`), no install, no OTA, no
 update channel. Restarting the projector goes back to JMGO.
 
 ## Stock facts (dump of a unit on 1.1.52.6, Android 14 userdebug, slot a)
@@ -25,10 +23,10 @@ update channel. Restarting the projector goes back to JMGO.
 
 The shared MT9681 recipe (`image-plan/layer/recipes/x50.tsv`) without the flags `xgimi` and `ota`: the base `arm64` with its platform set on this model's key and its own apps, the shared image parts
 (boot animation, first start settings, the blobs reader)
-and this model's rows (`image-plan/layer/parts/model_steps.tsv`, `image/verify.tsv`): the codec and audio files read
+and the rows of its line (`image-plan/layer/parts/model_steps.tsv`, `vendors/jmgo/lines/n5s/image/verify.tsv`): the codec and audio files read
 read-only from the stock slot (`image/kd11cn_blobs_allow.txt`), the stock key layouts without JMGO's own key
-labels (`image/keylayout`, made by `tools/kt/kt key-layouts`) and the settings of its two Bluetooth
-remotes (`image/idc`: only the power key wakes the projector). The layouts of XGIMI's remotes are not in this image.
+labels (`vendors/jmgo/lines/n5s/image/keylayout`, made by `tools/kt/kt key-layouts`) and the settings of its two Bluetooth
+remotes (`vendors/jmgo/lines/n5s/image/idc`: only the power key wakes the projector). The layouts of XGIMI's remotes are not in this image.
 
 ## Display (Lumen OS Live beta 2 boot loop, fixed in beta 3)
 
@@ -102,28 +100,28 @@ Read from the stock dump (hippo, services.jar and the system_ext apps). The Lume
 - Fan and temperature: hippo drives the fans (`GeneralFanPolicy`: a PID over the laser NTC temperatures, `FAN_CURVE`,
   duty 230, sleep level 35) and lowers the laser when hot; Lumen writes no fan value until a unit shows what the fan does
   without hippo. This is why Lumen never makes the light brighter than it was at the start.
-- The one projector app on this model: `app/LumenProjector.layers` (what the app of every maker has,
+- The one projector app on this model: `vendors/jmgo/lines/n5s/app/LumenProjector.layers` (what the app of every maker has,
   `apps/LumenProjector` with eight of its parts, the JMGO HIDL family `vendors/jmgo/hal/jmgo-hidl`, `jmgo-shark`, `jmgo-tv`; manifest
-  `app/LumenProjector.manifest.diff`: sharedUserId system as stock's hippo). It has the menu, the keys, the power menu with
+  `LumenProjector.manifest.diff` beside it: sharedUserId system as stock's hippo). It has the menu, the keys, the power menu with
   the sleep timer, the screensaver, the pairing of the remote and the DLP light of sleep and wake (`DlpLight`: light off at screen off under
   a wake lock, on 1000 ms after screen on; no real wake check, Lumen has no JMGO step that sends Android back to sleep).
-  The image carries it in `/system/priv-app/LumenProjector` (`apps` in `model.toml`).
+  The image carries it in `/system/priv-app/LumenProjector` (`apps` in `n5s.toml`).
 
 ## The menu
 
-`menu.json` has every row of Lumen's menu: those that work here, and for each other one the reason, with the class or the
+`vendors/jmgo/lines/n5s/n5s.menu.json` has every row of Lumen's menu: those that work here, and for each other one the reason, with the class or the
 property of the stock that says it. What goes to the hardware, all of it untried on a unit:
 
 | row | stock | Lumen |
 |---|---|---|
 | Brightness | `LightCfg70`, ten levels, hippo `set(512)` -> `BaseDisplayPolicy.setBrightness`: the currents of the lasers as one text, call 201, in steps of 20 % | `DlpBrightness` with the table `hal/light.tsv`. Only downwards from the light that the projector had when Lumen started, and back. No row at level 1 |
 | Projection, Rear projection | `ProjectionModelCfg`, hippo `set(108)` -> `DlpDevicePolicy.setProjectionModelImpl`: freeze 204, flip 202, loudspeakers 261, freeze off | `DlpFlip`. The choice Auto follows the position sensor in the stock and is not offered |
-| Picture mode | hippo `set(14)` -> `JmGOTvSettingService.setPictureMode`: the mode, the text of a computer in Office, 100 ms later the motion compensation, which is one for all modes in the stock | `TvPicture.mode` with the table `hal/picture_modes.tsv`. Without performance and vivid-bright, which come with more current for the lasers. While Dolby Vision plays only its bright and its dark mode, as the stock |
+| Picture mode | hippo `set(14)` -> `JmGOTvSettingService.setPictureMode`: the mode, the text of a computer in Office, 100 ms later the motion compensation, which is one for all modes in the stock | `TvPicture.mode` with the table `hal/picture_modes.tsv` of the line. Without performance and vivid-bright, which come with more current for the lasers. While Dolby Vision plays only its bright and its dark mode, as the stock |
 | Brightness, contrast, saturation, sharpness, colour temperature, motion compensation, colour space, the seven colours, gamma, HDR, local, dynamic and AI contrast, noise reduction, super resolution | one setting of the TV service each (`vendors/jmgo/hal-tables/tvapi/keys.tsv`), which it keeps for every picture mode by itself | `TvPicture.set`, read back. Office has no sharpness, noise reduction, local and dynamic contrast and motion compensation, as the stock. Super resolution is a switch: the stock hides two of its strengths (`AisrCfg`) |
 | Reset of the picture mode | hippo `set(1283)`: the settings of this mode, the screen of Dolby Vision, then the mode once more | `TvPicture.reset`, asked before |
 | Dolby Vision settings | `ScreenSizeCfg`, `ScreenGainCfg`: size and gain of the screen, always both | `TvPicture.screen`, there while Dolby Vision plays |
 | Turn off screen | the stock's power menu, `shut_light` -> hippo `set(120, 1)` -> `DlpDevicePolicy.setDlpPowerImpl`: light 205, actuator 208 | `DlpPower.dark` and `relight` |
-| Sensor card, Diagnostics | `TemperaturePolicy`: the voltages of the thermistors at the lasers and at the lens, call 530 | `DlpHeat` with the table `hal/heat.tsv`: the hottest laser on the card, all of them in the diagnostics. Lumen only looks: it dims nothing and writes no fan |
+| Sensor card, Diagnostics | `TemperaturePolicy`: the voltages of the thermistors at the lasers and at the lens, call 530 | `DlpHeat` with the table `hal/heat.tsv` of the line: the hottest laser on the card, all of them in the diagnostics. Lumen only looks: it dims nothing and writes no fan |
 
 Off for want of a proven limit or call, in short:
 
