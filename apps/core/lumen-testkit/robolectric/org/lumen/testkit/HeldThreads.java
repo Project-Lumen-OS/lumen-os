@@ -178,11 +178,19 @@ public final class HeldThreads extends ShadowPausedMessageQueue {
         }
     }
 
-    /** It does nothing of this test: it stands at its gate or has ended. Waits a millisecond for that. */
+    /** It does nothing of this test at this moment: it stands at its gate or has ended. */
+    static boolean restsNow(Looper l) {
+        HeldThreads q = of(l);
+        synchronized (q) {
+            return q.stands || !l.getThread().isAlive() || q.left && l.getThread().getState() != Thread.State.RUNNABLE;
+        }
+    }
+
+    /** The same, and waits a millisecond for that. */
     static boolean rests(Looper l) {
         HeldThreads q = of(l);
         synchronized (q) {
-            if (q.stands || !l.getThread().isAlive() || q.left && l.getThread().getState() != Thread.State.RUNNABLE) return true;
+            if (restsNow(l)) return true;
             try {
                 q.wait(1);
             } catch (InterruptedException e) {

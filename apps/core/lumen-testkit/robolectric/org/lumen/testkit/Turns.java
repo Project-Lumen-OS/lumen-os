@@ -58,8 +58,24 @@ final class Turns {
         return any;
     }
 
-    /** Until each of them stands at its gate or waits for another thread. The answer: whether one is back that has waited. */
+    /**
+     * Until each of them stands at its gate or waits for another thread. The answer: whether one is back that has waited. One that was seen
+     * waiting can have what it waits for a moment later, from a thread that is looked at after it, and then it is the next to go on. So they
+     * are looked at again until nobody has moved in between.
+     */
     private static boolean rest(List<Looper> all, BooleanSupplier enough) {
+        boolean back = look(all, enough);
+        while (!enough.getAsBoolean() && !(still(all) && still(all))) back |= look(all, enough);
+        return back;
+    }
+
+    /** Twice in a row: the first look can pass one by whom the last of them wakes. */
+    private static boolean still(List<Looper> all) {
+        for (Looper l : all) if (HeldThreads.restsNow(l) ? OPEN.contains(l) : !waits(l.getThread())) return false;
+        return true;
+    }
+
+    private static boolean look(List<Looper> all, BooleanSupplier enough) {
         boolean back = false;
         for (Looper l : all) {
             for (long since = System.nanoTime(); ; hangs(l.getThread(), since)) {
