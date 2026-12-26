@@ -10,8 +10,8 @@ once: reports on every model, sent automatically to our own server, with an off 
 - The screen (`ReportActivity`) is the shared
   two-pane page of lumen-ui (`org.lumen.ui.page.TwoPane`): on the left where the user is, what a report does and the
   code of the last report (manual or automatic, the newer one), a privacy line at the bottom; on the right the actions
-  **Send report** (the focus starts here), **Send automatically** (switch, on by default), **What is in a report**
-  (a page: what a report holds and what is never sent, Back) and **Close**. Sending shows a moving bar with Cancel,
+  **Send report** (the focus starts here), **What happened?** (one line of the user, optional, at most 200 letters: the line `what happened` of
+  summary.txt), **What is in a report** (a page: what a report holds and what is never sent, Back) and **Close**. Sending shows a moving bar with Cancel,
   then the code `LR-XXXXXX` in large even digits to read out; a refused report says why with **Try again**; without
   a connection the report waits in the queue (the offline screen) and its code shows as the last report once it went
   out. BACK goes back to the start from every screen (a running report is stopped), and leaves from the start.

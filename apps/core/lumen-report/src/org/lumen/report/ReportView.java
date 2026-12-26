@@ -8,7 +8,7 @@ import java.util.List;
 /**
  * What the report screen shows for a job state (plain Java, host tested): the screen, its actions in order and the one
  * that has the focus when the screen appears, and where BACK goes. The look is ReportActivity's (lumen-ui TwoPane).
- *   START     Send report (focus), What is in a report (opens DETAILS), Close
+ *   START     Send report (focus), What happened (one line of the user, optional), What is in a report (opens DETAILS), Close
  *   DETAILS   what a report holds and what is never sent, Back (focus)
  *   PROGRESS  collecting / sending with a bar, Cancel (focus)
  *   DONE      the report code, Done (focus)
@@ -18,7 +18,7 @@ import java.util.List;
 final class ReportView {
     enum Screen { START, DETAILS, PROGRESS, DONE, QUEUED, FAILED }
 
-    enum Action { SEND, DETAILS, CLOSE, BACK, CANCEL, DONE, RETRY }
+    enum Action { SEND, NOTE, DETAILS, CLOSE, BACK, CANCEL, DONE, RETRY }
 
     /** What BACK does on a screen: leave the screen, go back to START, or stop the running report first. */
     enum Back { LEAVE, START, CANCEL }
@@ -48,7 +48,7 @@ final class ReportView {
             default:
                 return details
                         ? new ReportView(Screen.DETAILS, Action.BACK, Action.BACK)
-                        : new ReportView(Screen.START, Action.SEND, Action.SEND, Action.DETAILS, Action.CLOSE);
+                        : new ReportView(Screen.START, Action.SEND, Action.SEND, Action.NOTE, Action.DETAILS, Action.CLOSE);
         }
     }
 

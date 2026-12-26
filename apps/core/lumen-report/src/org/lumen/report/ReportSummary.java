@@ -31,13 +31,14 @@ import java.util.TimeZone;
 final class ReportSummary {
     private ReportSummary() {}
 
-    static String text(Context c, ReportDraft r, ReportKind kind, List<Incident> incidents, String bluetooth, long now) {
+    static String text(Context c, ReportDraft r, ReportKind kind, String note, List<Incident> incidents, String bluetooth, long now) {
         StringBuilder sb = new StringBuilder(4096);
         SimpleDateFormat utc = new SimpleDateFormat("yyyy-MM-dd'T'HH:mm:ss'Z'", Locale.US);
         utc.setTimeZone(TimeZone.getTimeZone("UTC"));
         int off = TimeZone.getDefault().getOffset(now) / 60_000;
         sb.append("Lumen OS problem report (format 2)\n");
         line(sb, "kind", kind.wire);
+        if (!note.isEmpty()) line(sb, "what happened", note.replaceAll("\\s+", " "));
         line(sb, "created", utc.format(new Date(now)) + String.format(Locale.US, " (local time is UTC%s%02d:%02d)",
                 off < 0 ? "-" : "+", Math.abs(off) / 60, Math.abs(off) % 60));
         for (Incident i : incidents) {

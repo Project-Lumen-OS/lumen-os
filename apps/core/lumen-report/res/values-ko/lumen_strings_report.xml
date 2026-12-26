@@ -41,4 +41,7 @@
     <string name="lumen_report_code">보고서 코드</string>
     <string name="lumen_report_inc_starts">최근 5번 시작의 로그. 보고서는 최대 약 25MB입니다.</string>
     <string name="lumen_report_err_no_contact">‘Lumen 서버와 통신 안 함’이 켜져 있어 서버로 아무것도 보내지 않습니다. 보고서를 보내려면 설정에서 끄세요.</string>
+    <string name="lumen_report_note">무슨 일이 있었나요?</string>
+    <string name="lumen_report_note_sub">한 줄로 적어 주세요. 선택 사항입니다</string>
+    <string name="lumen_report_note_ask">입력한 내용은 보고서에 포함됩니다. 이름이나 비밀번호는 적지 마세요.</string>
 </resources>

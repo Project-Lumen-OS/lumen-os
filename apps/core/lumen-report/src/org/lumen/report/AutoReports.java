@@ -58,7 +58,7 @@ final class AutoReports {
             deleteDir(dir);
             if (!dir.mkdirs()) throw new java.io.IOException("no dir " + dir);
             ReportKind kind = pick.get(0).kind;
-            File zip = new ReportCollector(c, dir, SILENT, kind, pick).collect();
+            File zip = new ReportCollector(c, dir, SILENT, kind, pick, "").collect();
             ReportSender.enqueue(c, zip, kind);
             ReportPrefs.setAutoLog(c, AutoPolicy.record(ReportPrefs.autoLog(c), pick, now));
             Log.i(TAG, "automatic " + kind.wire + " report queued for " + pick);

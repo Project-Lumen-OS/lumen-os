@@ -22,7 +22,7 @@ import java.util.Set;
  * Collects one problem report on a worker thread (never on the main thread) and writes the zip. Model-neutral: the
  * same sections on every projector, a file or property a model does not have is a line in summary.txt.
  * A manual report (the consent screen lists the same):
- *   summary.txt          kind, model, versions, build, slot, trial or installed, uptime, boot reason, memory, storage,
+ *   summary.txt          kind, what happened in the words of the user, model, versions, build, slot, trial or installed, uptime, boot reason, memory, storage,
  *                        displays, thermal status, network TYPE only, section status
  *   props.txt            allow-listed system properties (PropFilter: build, boot, Lumen, display; never serial / MAC)
  *   logcat.txt           main + system + events of the whole buffer, system and image apps only (LogcatFilter)
@@ -62,13 +62,16 @@ final class ReportCollector {
     private final ReportKind kind;
     private final List<Incident> incidents;
     /** The unexpected stop among the incidents, or null. */
+    /** What happened, in the words of the user; empty without any. */
+    private final String note;
     private final Incident stop;
     private final ReportDraft r;
 
-    ReportCollector(Context c, File dir, ReportDraft.Progress progress, ReportKind kind, List<Incident> incidents) {
+    ReportCollector(Context c, File dir, ReportDraft.Progress progress, ReportKind kind, List<Incident> incidents, String note) {
         this.c = c.getApplicationContext();
         this.kind = kind;
         this.r = new ReportDraft(dir, !kind.automatic(), progress);
+        this.note = note;
         this.incidents = incidents == null ? Collections.emptyList() : incidents;
         Incident s = null;
         for (Incident i : this.incidents) if (Alive.STOP_TAG.equals(i.tag)) s = i;
@@ -128,7 +131,7 @@ final class ReportCollector {
         r.step(ReportView.STEP_ZIP);
         File zip = new File(r.dir, "lumen-report.zip");
         long max = r.manual ? ReportConfig.MAX_ZIP_BYTES : ReportConfig.AUTO_MAX_ZIP_BYTES;
-        int shrink = ReportZip.writeWithin(zip, r.parts(ReportZip.Part.text("summary.txt", ReportSummary.text(c, r, kind, incidents, bluetooth, now))), max);
+        int shrink = ReportZip.writeWithin(zip, r.parts(ReportZip.Part.text("summary.txt", ReportSummary.text(c, r, kind, note, incidents, bluetooth, now))), max);
         if (shrink < 0) throw new IOException("report does not fit " + max + " bytes");
         Log.i(ReportConfig.TAG, kind.wire + " report zip " + zip.length() + " bytes (shrink " + shrink + ", "
                 + r.scrubber.replacedCount() + " replacements)");

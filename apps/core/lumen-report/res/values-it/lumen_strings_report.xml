@@ -41,4 +41,7 @@
     <string name="lumen_report_code">Codice della segnalazione</string>
     <string name="lumen_report_inc_starts">Log degli ultimi 5 avvii. Un rapporto pesa fino a circa 25 MB.</string>
     <string name="lumen_report_err_no_contact">«Nessun contatto con i server Lumen» è attivo: non viene inviato nulla ai nostri server. Disattivalo nelle impostazioni per inviare la segnalazione.</string>
+    <string name="lumen_report_note">Che cosa è successo?</string>
+    <string name="lumen_report_note_sub">Una riga con parole tue, facoltativa</string>
+    <string name="lumen_report_note_ask">Il testo entra nella segnalazione. Non scrivere nomi o password.</string>
 </resources>

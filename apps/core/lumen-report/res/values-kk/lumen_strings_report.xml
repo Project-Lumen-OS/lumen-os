@@ -41,4 +41,7 @@
     <string name="lumen_report_code">Есеп коды</string>
     <string name="lumen_report_inc_starts">Соңғы 5 іске қосудың журналдары. Есеп көлемі 25 МБ дейін.</string>
     <string name="lumen_report_err_no_contact">«Lumen серверлерімен байланыссыз» қосулы: біздің серверлерге ештеңе жіберілмейді. Есепті жіберу үшін оны параметрлерде өшіріңіз.</string>
+    <string name="lumen_report_note">Не болды?</string>
+    <string name="lumen_report_note_sub">Өз сөзіңізбен бір жол, міндетті емес</string>
+    <string name="lumen_report_note_ask">Мәтін есепке қосылады. Онда аттар мен құпиясөздерді жазбаңыз.</string>
 </resources>

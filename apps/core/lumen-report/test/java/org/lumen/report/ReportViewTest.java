@@ -19,8 +19,8 @@ final class ReportViewTest {
         ReportView v = ReportView.of(ReportState.IDLE, false);
         check(v.screen == ReportView.Screen.START, "idle shows the start screen");
         check(v.focus == ReportView.Action.SEND, "the focus starts on Send report");
-        check(v.actions.equals(java.util.Arrays.asList(ReportView.Action.SEND,
-                ReportView.Action.DETAILS, ReportView.Action.CLOSE)), "start: send, automatic, what is in it, close");
+        check(v.actions.equals(java.util.Arrays.asList(ReportView.Action.SEND, ReportView.Action.NOTE,
+                ReportView.Action.DETAILS, ReportView.Action.CLOSE)), "start: send, what happened, what is in it, close");
         check(v.back() == ReportView.Back.LEAVE, "back on start leaves");
         ReportView d = ReportView.of(ReportState.IDLE, true);
         check(d.screen == ReportView.Screen.DETAILS && d.focus == ReportView.Action.BACK
