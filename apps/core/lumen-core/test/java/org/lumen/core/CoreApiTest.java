@@ -274,6 +274,28 @@ public final class CoreApiTest {
         assertWithMessage("stale reference: cp build/gradle/lumen-core/LUMEN_CORE_API_REF.md docs/architecture/").that(have).isEqualTo(want);
     }
 
+    /**
+     * published.tsv: the operations and words in the packages that the Store has given out. A module keeps the package that it has while Core is updated, so one word that goes or
+     * is written in another way breaks a module that nobody builds any more. The build of lumen-modules sees only the sources of today.
+     */
+    @Test void everyPublishedModuleIsUnderstood() throws Exception {
+        java.nio.file.Path api = java.nio.file.Paths.get(System.getProperty("lumen.root"), "apps/core/lumen-module-api");
+        java.util.Set<String> operations = new java.util.TreeSet<>(), words = new java.util.TreeSet<>();
+        for (String line : java.nio.file.Files.readAllLines(api.resolve("levels.tsv"))) if (!line.startsWith("#")) operations.add(line.split("\t")[0]);
+        for (java.lang.reflect.Field f : CoreProtocol.class.getFields()) if (f.getType() == String.class) words.add((String) f.get(null));
+        List<String> modules = new ArrayList<>();
+        for (String line : java.nio.file.Files.readAllLines(api.resolve("published.tsv"))) {
+            if (line.isBlank() || line.startsWith("#")) continue;
+            String[] f = line.split("\t");
+            assertWithMessage(line).that(f).hasLength(4);
+            modules.add(f[0] + " " + f[1]);
+            if (!f[2].isEmpty()) assertWithMessage(f[0] + " " + f[1] + " asks for").that(operations).containsAtLeastElementsIn(f[2].split(" "));
+            assertWithMessage(f[0] + " " + f[1] + " says").that(words).containsAtLeastElementsIn(f[3].split(" "));
+        }
+        assertThat(modules).containsNoDuplicates();
+        assertThat(modules).isNotEmpty();
+    }
+
     @Test void everySessionHasANumberOfItsOwn() {
         Map<String, Object> token = new HashMap<>();
         token.put(CoreProtocol.KEY_TOKEN, "t1");

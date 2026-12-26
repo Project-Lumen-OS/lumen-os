@@ -26,7 +26,7 @@ pitest {
 val treeReads = arrayOf("keys/public/lumen-module.x509.pem", "keys/public/FINGERPRINTS.txt",
     "keys/public/platform.x509.pem", "apps/core/lumen-module-api/test/keys",
     "apps/core/lumen-core/res/values/lumen_core_certs.xml", "docs/architecture/LUMEN_CORE_API_REF.md",
-    "apps/core/lumen-module-api/levels.tsv")
+    "apps/core/lumen-module-api/levels.tsv", "apps/core/lumen-module-api/published.tsv")
 
 tasks.test {
     lumen.readsTree(this, *treeReads)

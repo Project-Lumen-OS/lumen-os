@@ -8,7 +8,9 @@ modules of the Store are in a repository of their own, [lumen-modules](https://g
 which is built with one named commit of this one and has no copy of anything here. No image has a module: Lumen Store brings them, and it can bring a newer Lumen Core too.
 
 A published module relies on what stands here. So a name, a key, a value or an anchor of the menu that is in use only gets
-company: it does not go away and keeps its meaning. What is new gets a new level.
+company: it does not go away and keeps its meaning. What is new gets a new level. Two checks hold that. `published.tsv`
+beside the module API has the operations and words of every package that the Store has given out, and `CoreApiTest` asks
+for each of them. `./gradlew storeModules` builds the modules of today with this tree and runs their tests on its Core.
 
 ## Transport, trust, versions
 
@@ -139,6 +141,19 @@ asks for a row here when a capability is new.
 What a module holds comes back when its row goes off, when it is updated or removed, when its process dies (the session
 tells) and, for a hold with a lease, when it falls silent. A client that has no session, such as an older module that
 runs on while Core starts anew, counts as gone after a minute without a call (`CoreSessions.heard`).
+
+When Core itself ends (a crash, its own update) or the power goes, nobody is left to give anything back, so the next Core does it at its start:
+
+| what | after the end of Core | after a restart or a power cut |
+|---|---|---|
+| light off or dimmed | the RAM marks tell it, and the light of the user comes back | the vendor's stored light |
+| 3D mode | the RAM mark `sys.lumen.stereo` tells it: the mode goes off if it still shows and no module has set one again | nothing is left of it |
+| EDID copies (`hdmi_audio`, `hdmi_dv`) | the binds go, and an input that had one reads the vendor's file when it is on screen. A bridge that did not answer is asked again with the next input | the binds were in RAM |
+| `dv_black` | the stock floor goes into the layer, unless the module asks again within a minute | the vendor's own files |
+| kernel modules | they stay, for they are the wish of the module and not of its process | Core loads them again after the boot, unless one took the kernel down |
+| cards, the line of the HUD | gone with the app | gone |
+
+A module that is removed has no files any more, so Core remembers itself which kernel modules it had loaded.
 
 ## The signal (signal.info, apps/core/lumen-signal SignalState)
 
