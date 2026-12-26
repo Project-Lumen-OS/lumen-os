@@ -424,7 +424,6 @@ g0147	flag	liveonly
 g0147	flag	lumen
 g0147	flag	pub
 g0147	word.BC_SHA	ca2e3127620b9b84b8d8d5e932bf807a9a5296bd87eac4daaa2c9c3041151eb4
-g0147	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0147	word.LPROPF	devices/g0147/image/z6xpro_lumen_prop.txt
 g0147	word.MODEL_PROPS	devices/g0147/image/lumen_model_prop_mengqinpro.txt
 g0147	word.PROPF	devices/g0147/image/z6xpro_prop.txt
@@ -628,10 +627,8 @@ kd11cn	uffd	yes
 kd11cn	flag	liveonly
 kd11cn	flag	pub
 kd11cn	word.BLOBS_CONF	devices/kd11cn/image/blobs.conf
-kd11cn	word.GAPPS_ALLOW	release/ota/image/gapps_allow.txt
 kd11cn	word.MODEL	KD11CN
 kd11cn	word.MPROPF	devices/kd11cn/image/kd11cn_model_prop.txt
-kd11cn	word.OTA_GATE	vendors/xgimi/platforms/mt9681/image/ota_gate.conf
 kd11cn	word.PCERT	286a7be5cecbddedf9edd613add693d4755296bb58a726ddd179eb5cb2faa89e
 kd11cn	word.PREFIX	kd11cn
 kd11cn	word.PROPF	devices/kd11cn/image/kd11cn_prop.txt
