@@ -55,10 +55,12 @@ import android.util.Log;
 import org.lumen.audio.SoundOutput;
 import org.lumen.projector.Family;
 import org.lumen.projector.power.ScreenState;
+import org.lumen.ui.Newest;
 
 import java.util.List;
 import java.util.concurrent.Callable;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.Consumer;
 
 public final class EarcLink {
     private static final String TAG = Family.EARC_TAG;
@@ -72,6 +74,8 @@ public final class EarcLink {
     /** EarcLink connected the HDMI ARC output and has not removed it ("lumen-earc"). */
     private static boolean sOurs;
     private static volatile int sLastStatus = -1;
+    /** The reads of the status, on "lumen-earc": an event is news, and a read that was asked for before it is not. */
+    private static final Newest READS = new Newest();
     private static final List<Listener> LISTENERS = new CopyOnWriteArrayList<>();
 
     private EarcLink() {}
@@ -132,7 +136,10 @@ public final class EarcLink {
         int s = EarcRules.eventStatus(type, msg);
         Handler h = sH;
         if (s < 0 || h == null || sApp == null) return;
-        h.post(() -> onStatus(s, "event " + msg));
+        h.post(() -> {
+            READS.drop();
+            onStatus(s, "event " + msg);
+        });
     }
 
     /** The last link status (event or read) was 3. Any thread. */
@@ -156,7 +163,10 @@ public final class EarcLink {
     private static void read(String why) {
         Handler h = handler();
         if (h == null) return;
-        Family.earcStatus(s -> h.post(() -> onStatus(s, "read, " + why)));
+        h.post(() -> {
+            Consumer<Integer> newest = READS.only(s -> onStatus(s, "read, " + why));
+            Family.earcStatus(s -> h.post(() -> newest.accept(s)));
+        });
     }
 
     /** "lumen-earc": a status from the vendor (event or read). */
@@ -196,8 +206,7 @@ public final class EarcLink {
                 if (connect(true)) setOurs(true);
                 break;
             case DISCONNECT:
-                connect(false);
-                setOurs(false);
+                if (connect(false)) setOurs(false);             // else it is there still, and the next event or wake takes it away
                 break;
             default:
                 if (status != EarcRules.EARC_LINKED && sOurs) {

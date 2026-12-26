@@ -41,6 +41,7 @@
 //                    CornerPanelTest, RotatePanelTest, FocusCardTest, ZoomPanelTest: the keys of these cards on every projector
 //                    ui/PagedPanelTest: a page that is drawn anew in the middle of its own change
 //                    home/FailedStartTest: apps that crash before their first window
+//                    cec/EarcLinkTest: the link of an eARC soundbar between its events and the reads
 //                    AkPatternTest: which board the camera sees; CornerViewTest, ZoomStageTest, ShiftRangeViewTest: their pictures and words in every language
 //                    dream/ScreensaverTest, ScreensaverRowsTest: a night with a screensaver on any projector and its rows; IdleTimeTest: the
 //                    time until it after an update, and whose choice it was
