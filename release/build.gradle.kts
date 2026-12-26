@@ -11,15 +11,16 @@ import org.lumen.gradle.TreeArg
 plugins { id("lumen.kotlin") }
 
 // The formats of images and packages, and what no image of a model may be, are those of the build: a finished image is asked by the same rules as the tree that it was made of.
-val formats = files(listOf("plan", "packaging-adapter", "ci").map { rootDir.resolve("image-plan/build/classes/$it.jar") }).builtBy(":image-plan:compilePackagingAdapter", ":image-plan:compileLocalCi")
+val formats = files(listOf("plan", "packaging-adapter", "ci").map { rootDir.resolve("image-plan/build/classes/$it.jar") })
 /** The small signed packages of the tests there. */
-val lab = files(rootDir.resolve("image-plan/build/classes/packaging-checks.jar")).builtBy(":image-plan:compilePackagingChecks")
+val lab = files(rootDir.resolve("image-plan/build/classes/packaging-checks.jar"))
 dependencies {
     implementation(project(":models"))
     implementation(project(":signer"))
-    implementation(formats)
-    testImplementation(lab)
+    implementation(files(formats).builtBy(":image-plan:compilePackagingAdapter", ":image-plan:compileLocalCi"))
+    testImplementation(files(lab).builtBy(":image-plan:compilePackagingChecks"))
 }
+// Here without the names of the tasks that make them: the compiler asks while the build runs, and without a configuration cache, as in the workflows, Gradle would wait there for itself.
 tasks.withType<KotlinCompile>().configureEach { friendPaths.from(formats, lab) }
 
 /** What the models, the table of the next releases and the words for users are read from. */
@@ -52,6 +53,26 @@ step("guardAddOns", "gapps.AddOnSteps", listOf("check"), "The lists of the downl
     passed = layout.buildDirectory.file("add-ons.passed")
 }
 step("addOnList", "gapps.AddOnSteps", listOf("block") + listOf("download", "url").map { providers.gradleProperty(it).orNull.orEmpty() }, "Print what the list of the add-ons says about -Pdownload, a file on this computer that everybody gets from -Purl.")
+/** A step of ReleaseSteps.kt. It gets the properties of [takes] that somebody gives, and says itself what it cannot do without. */
+fun release(name: String, takes: String, what: String, more: ToolTask.() -> Unit = {}) =
+    step(name, "publish.ReleaseSteps", listOf(name) + takes.split(' ').mapNotNull { property -> providers.gradleProperty(property).orNull?.let { "$property=$it" } }, what, more)
+
+release("releaseCheck", "tags", "Compare tools/release/wave.tsv with the models, and with -Ptags=<file of tag names> with what is out.")
+release("releaseRun", "work images models freeGib handover until", "Take the signed images of -Pimages through the steps of a release in -Pwork, as far as each model of -Pmodels gets. Publishes nothing.")
+release("releaseStatus", "work models", "Show how far each model of the release in -Pwork is, and what it waits for.")
+release("releaseDelta", "work model from handover", "Add an update that holds only what is new since an older build to the finished package of -Pmodel in -Pwork. -Pfrom has the published image of that build with its signed sums.")
+release("releaseGo", "work model tag commit", "Let one model go after its dry run: -Pwork, -Pmodel, -Ptag and -Pcommit as releaseRun names them.")
+release("releasePublish", "work models freeGib handover until", "Publish the models in -Pwork that somebody has let go. Needs GH_TOKEN.")
+release("releaseAgain", "work model step", "Forget -Pstep of -Pmodel in -Pwork and what came after it, so that releaseRun does it again.")
+release("releaseStable", "model imageVersion work handover really", "Make a release that is out the stable of its model: -Pmodel, -PimageVersion, a new -Pwork for its files and -Phandover for its signature. Only shows what it would do, unless -Preally=<tag> names the release.")
+release("liveCatalogue", "work handover really", "Make the lists of Lumen OS Live of what is out now, in -Pwork, and ask for their signature in -Phandover. Only with -Preally=true they go up.")
+release("releaseWithdraw", "model imageVersion before first really", "Take a bad beta back: -Pmodel, -PimageVersion and -Pbefore=<the live_before of its kit>, or - for one of Lumen OS Live alone. Only shows what it would do, unless -Preally=<tag> names the release.")
+release("releasePrune", "texts but archive addresses", "Show which releases GitHub keeps and which go. -Ptexts are trees whose links keep a release, -Pbut the files there that do not count. Deletes what -Parchive=<INDEX.tsv> proves to be saved. -Paddresses=true only asks whether every address in the live files answers.")
+release("signedFiles", "model imageVersion order handover to waits", "Lay the order of signOrder, -Porder, into -Phandover, and once it is answered the signed files into the new folder -Pto, for image -PsignedFiles.")
+// Two steps that the workflows start, see image-plan/ci.
+release("releaseKnown", "to", "Write the table of every version that is out or was, as GitHub has it, into -Pto.") { group = "image workflow" }
+release("releaseStage", "stage releases images handover commit report waits", "Do one stage of a release for the images that the owner has approved.") { group = "image workflow" }
+
 step("modelsTable", "catalogue.TableStep", providers.gradleProperty("files").orNull.orEmpty().split(',').filter { it.isNotBlank() },
     "Write the table of the projectors in the READMEs and in docs/install, or in -Pfiles=<files>, as the list of Lumen OS Live and the releases are now.")
 

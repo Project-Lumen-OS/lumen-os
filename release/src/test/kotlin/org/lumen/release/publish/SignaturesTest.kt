@@ -1,0 +1,121 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.release.publish
+
+import com.google.common.truth.Truth.assertThat
+import java.nio.file.Files
+import java.nio.file.Path
+import java.util.Base64
+import org.junit.jupiter.api.BeforeEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.models.Json
+import org.lumen.release.Certificate
+import org.lumen.release.ReleaseFacts
+import org.lumen.release.SUMS
+import org.lumen.release.hex
+import org.lumen.release.sha256
+
+/** A signature from the question to the files that a release takes, with the test key on the other side. How a question and an answer look is asked in tools/sign. */
+class SignaturesTest {
+    @TempDir lateinit var dir: Path
+    private lateinit var scene: Scene
+    private val facts = Neutral.facts("g0111", "1.0.10-beta5") as ReleaseFacts.Updates
+    private val place get() = scene.dir.resolve("handover")
+    private val kit get() = scene.dir.resolve("kit")
+
+    @BeforeEach fun begin() {
+        scene = Scene(Files.createTempDirectory(dir, "scene"))
+        scene.kit(facts)
+        for (file in Files.walk(kit).use { it.toList() }) if ("$file".endsWith(".sig")) Files.delete(file)
+        Files.createDirectory(place)
+    }
+
+    private fun signatures() = Signatures(place, scene.certificates)
+    private fun questions() = Files.list(place).use { all -> all.map { "${it.fileName}" }.sorted().toList() }
+
+    private fun answer(make: (String, ByteArray) -> ByteArray = { _, bytes -> Neutral.signature(bytes) }) = answerAll(place, make)
+    private fun refused(reason: String, action: () -> Unit) = assertThat(assertThrows<Exception>(action)).hasMessageThat().contains(reason)
+    private fun sums() = signatures().sums(facts, kit)
+    private fun signed() = Files.walk(kit).use { all -> all.filter { "$it".endsWith(".sig") }.map { "${kit.relativize(it)}" }.sorted().toList() }
+
+    @Test fun `the small files of a kit`() {
+        assertThrows<Unsigned> { sums() }
+        assertThrows<Unsigned> { sums() } // asked once
+        assertThat(questions().single()).matches("sums-g0111-[0-9a-f]{16}")
+        assertThat(signed()).isEmpty()
+        answer()
+        sums()
+        val names = listOf(SUMS) + facts.channels.map { "channel/${it.file}" }
+        assertThat(signed()).containsExactlyElementsIn(names.map { "$it.sig" })
+        for (name in names) assertThat(Certificate(Neutral.certificate).signed(kit.resolve(name), kit.resolve("$name.sig"))).isTrue()
+        scene.write("kit/$SUMS", "another kit\n") // another question
+        assertThrows<Unsigned> { sums() }
+        assertThat(questions()).hasSize(2)
+    }
+
+    @Test fun `the digests of an update package are signed as they are`() {
+        val out = Files.createDirectory(scene.dir.resolve("out"))
+        for (name in listOf("payload", "metadata")) Files.write(out.resolve("$name.hash"), sha256(name.encodeToByteArray()))
+        assertThrows<Unsigned> { signatures().digests(facts, out) }
+        answer { name, _ -> Neutral.signature(name.removeSuffix(".hash").encodeToByteArray()) } // the signature of a text is that of its digest
+        signatures().digests(facts, out)
+        for (name in listOf("payload", "metadata")) assertThat(Certificate(Neutral.certificate).signed(Files.readAllBytes(out.resolve("$name.hash")), Files.readAllBytes(out.resolve("$name.sig")))).isTrue()
+    }
+
+    @Test fun `a channel file of something else is not asked for`() {
+        for ((key, value) in listOf("device" to "x50max", "version" to "1.0.10-beta4", "version_code" to 1001004, "channel" to "x50-nogms")) {
+            begin()
+            val channel = facts.channels[1]
+            scene.write("kit/channel/${channel.file}", (Json.parse(scene.offer(facts, channel.name).encodeToByteArray()) as Json.Table).with(key, value).pretty(2))
+            refused("channel/${channel.file} is not of this release: $key") { sums() }
+            assertThat(questions()).isEmpty()
+        }
+    }
+
+    @Test fun `an answer that is not right leaves nothing behind`() {
+        for ((reason, spoil) in listOf<Pair<String, (Path) -> Unit>>(
+            "is not the file of its table" to { folder -> Files.write(folder.resolve("answer/$SUMS"), ByteArray(256)) },
+            "answers another question" to { folder -> folder.resolve("answer.tsv").let { Files.writeString(it, Files.readString(it).replace(Regex("job\t[0-9a-f]+"), "job\t${"0".repeat(64)}")) } })) {
+            begin()
+            assertThrows<Unsigned> { sums() }
+            answer()
+            spoil(place.resolve(questions().single()))
+            refused(reason) { sums() }
+            assertThat(signed()).isEmpty()
+        }
+        begin()
+        assertThrows<Unsigned> { sums() }
+        answer { name, bytes -> if (name == SUMS) Neutral.signature(bytes) else ByteArray(256) { 1 } }
+        refused("does not verify with") { sums() }
+        assertThat(signed()).isEmpty()
+    }
+
+    @Test fun `a signature that another model takes too is by a wrong key`() {
+        // The same key in another certificate: its last byte belongs to the signature of the certificate, which nobody asks for here.
+        val der = Base64.getMimeDecoder().decode(Files.readString(Neutral.certificate).lines().filter { !it.startsWith("-----") }.joinToString(""))
+        der[der.size - 1] = (der.last().toInt() xor 1).toByte()
+        scene.write("checkout/devices/g0100/certs/ota.x509.pem", "-----BEGIN CERTIFICATE-----\n${Base64.getMimeEncoder(64, "\n".toByteArray()).encodeToString(der)}\n-----END CERTIFICATE-----\n")
+        assertThrows<Unsigned> { sums() }
+        answer()
+        refused("the signature of $SUMS also verifies with ${scene.dir.resolve("checkout/devices/g0100")}") { sums() }
+        assertThat(signed()).isEmpty()
+    }
+
+    @Test fun `the signed files of an image`() {
+        val objects = listOf("one", "two").associateBy { sha256(it.encodeToByteArray()).hex() }
+        for ((sha, text) in objects) scene.write("order/objects/$sha", text)
+        scene.write("order/g0111/order.tsv", "lumen-sign-order\t1\n")
+        val (order, to) = scene.dir.resolve("order") to scene.dir.resolve("signed")
+        fun files(there: Path = to) = signedFiles(place, "g0111", "1.0.10-beta5", order, there)
+        assertThrows<Unsigned> { files() }
+        val table = "lumen-signed\t1\norder\tx\npath\tunsigned\tsigned\tsize\n" + objects.entries.joinToString("") { (sha, text) -> (1..2).joinToString("") { n -> "system/$text$n.apk\t$sha\t${sha256("signed $text".encodeToByteArray()).hex()}\t9\n" } } // each file has two places
+        answer { name, bytes -> if (name == "g0111/order.tsv") table.encodeToByteArray() else "signed ".encodeToByteArray() + bytes }
+        files()
+        assertThat(Files.list(to.resolve("objects")).use { all -> all.map { "${it.fileName}" }.toList() }).containsExactlyElementsIn(objects.values.map { sha256("signed $it".encodeToByteArray()).hex() })
+        assertThat(scene.read("signed/g0111/signed.tsv")).isEqualTo(table)
+        refused("is there already") { files() }
+        scene.write("order/g0100/order.tsv", "x")
+        refused("is not the order of g0111 alone") { files(scene.dir.resolve("signed2")) }
+    }
+}

@@ -1,0 +1,81 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.release.publish
+
+import com.google.common.truth.Truth.assertThat
+import com.sun.net.httpserver.HttpServer
+import java.net.InetSocketAddress
+import java.nio.file.Files
+import java.nio.file.Path
+import java.time.Duration
+import org.junit.jupiter.api.AfterEach
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.models.Json
+import org.lumen.release.Certificate
+import org.lumen.release.Checkout
+import org.lumen.release.Refused
+
+/** An image goes out only while Lumen Store serves the apps that it leaves out. */
+class StoreGateTest {
+    @TempDir lateinit var dir: Path
+    private val files = HashMap<String, ByteArray>()
+    private var busy = 0
+    private val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0).apply {
+        createContext("/") { exchange -> exchange.use {
+            val bytes = files[it.requestURI.path.trimStart('/')]
+            if (busy > 0) { busy--; it.sendResponseHeaders(503, -1) } else if (bytes == null) it.sendResponseHeaders(404, -1) else { it.sendResponseHeaders(200, bytes.size.toLong()); it.responseBody.write(bytes) }
+        } }
+        start()
+    }
+    @AfterEach fun close() = server.stop(0)
+
+    private fun build(code: Int, vararg models: String) = Json.table("version_code" to code, "models" to models.toList())
+    private fun app(id: String, installed: Boolean, vararg builds: Json, kind: String = "app") = Json.table("id" to id, "package" to "org.example.$id", "kind" to kind, "preinstalled" to installed, "builds" to builds.toList())
+    private fun put(catalog: String, format: Int, vararg modules: Json) {
+        val text = Json.table("format" to format, "modules" to modules.toList()).line().encodeToByteArray()
+        files["$catalog/catalog.json"] = text
+        files["$catalog/catalog.json.sig"] = Neutral.signature(text)
+    }
+    private fun whole(preinstalled: Boolean, alpha: Int = 5, vararg models: String = arrayOf("m1")) = arrayOf(app("alpha", preinstalled, build(alpha, *models)), app("beta", preinstalled, build(2, "*")))
+    private fun begin() { files.clear(); put("v3", 3, *whole(true)); put("v4", 4, *whole(false)) }
+    private fun lacks(model: String = "m1"): List<String> {
+        Files.createDirectories(dir.resolve("devices/_image")).let { Files.writeString(it.resolve("bare_apps.tsv"), "# id\nalpha\torg.example.alpha\t5\tA\nbeta\torg.example.beta\t2\tB\n") }
+        return StoreGate(dir, "http://127.0.0.1:${server.address.port}", Certificate(Neutral.certificate), Duration.ZERO).lacks(model)
+    }
+
+    @Test fun `both catalogs serve every app`() {
+        begin()
+        assertThat(lacks()).isEmpty()
+        busy = 2
+        assertThat(lacks()).isEmpty()
+        put("v4", 4, *whole(false, 5, "m1", "m2"))
+        assertThat(lacks("m2")).isEmpty() // no projector of this model reads v3
+    }
+
+    @Test fun `what is missing`() {
+        for ((lack, fault) in listOf<Pair<String, () -> Unit>>(
+            "store/v3: alpha for m1 is 4, and devices/_image/bare_apps.tsv wants 5 or newer" to { put("v3", 3, *whole(true, 4)) },
+            "store/v3: alpha (org.example.alpha) is not a preinstalled app" to { put("v3", 3, whole(false)[0], whole(true)[1]) },
+            "store/v4: beta (org.example.beta) is not an app that the Store installs" to { put("v4", 4, whole(false)[0]) },
+            "store/v4: beta (org.example.beta) is not an app that the Store installs" to { put("v4", 4, whole(false)[0], whole(true)[1]) },
+            "store/v4: beta (org.example.beta) is not an app that the Store installs" to { put("v4", 4, whole(false)[0], app("beta", false, build(2, "*"), kind = "module")) },
+            "store/v4: alpha has no build for m1" to { put("v4", 4, *whole(false, 5, "m2")) },
+            "store/v4 has the format 3, not 4" to { put("v4", 3, *whole(false)) },
+            "store/v3 has no catalog with the signature of the Store" to { files["v3/catalog.json"] = files.getValue("v3/catalog.json") + ' '.code.toByte() },
+            "store/v3 has no catalog with the signature of the Store" to { files -= "v3/catalog.json.sig" },
+            "store/v4 has no catalog with the signature of the Store" to { files -= "v4/catalog.json" })) {
+            begin()
+            fault()
+            assertThat(lacks()).containsExactly(lack)
+        }
+    }
+
+    @Test fun `a server that does not answer says nothing about the Store`() {
+        begin()
+        busy = 99
+        assertThat(assertThrows<Refused> { lacks() }).hasMessageThat().contains("cannot be read, so nothing is known about the Store: it says 503")
+    }
+
+    @Test fun `the table of the checkout`() { StoreGate(Checkout.root) }
+}

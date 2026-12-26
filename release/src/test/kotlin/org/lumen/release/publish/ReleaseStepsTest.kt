@@ -1,0 +1,69 @@
+// SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+package org.lumen.release.publish
+
+import com.google.common.truth.Truth.assertThat
+import java.nio.file.Files
+import java.nio.file.Path
+import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.io.TempDir
+import org.lumen.release.Checkout
+import org.lumen.release.Refused
+
+/** The steps with their properties, on the real models, as far as these go without an image and without the network. */
+class ReleaseStepsTest {
+    @TempDir lateinit var dir: Path
+    private val said = mutableListOf<String>()
+
+    private fun run(task: String, vararg given: Pair<String, Any>, env: Map<String, String> = emptyMap()) { said.clear(); Release(Checkout.root, Given(task, given.map { "${it.first}=${it.second}" }), env, said::add).run(task) }
+    private fun refused(reason: String, task: String, vararg given: Pair<String, Any>, env: Map<String, String> = emptyMap()) = assertThat(assertThrows<Refused> { run(task, *given, env = env) }).hasMessageThat().contains(reason)
+
+    @Test fun `a step says which properties it lacks`() {
+        refused("releaseGo needs -Ptag=... -Pcommit=... (docs/RELEASE.md)", "releaseGo", "work" to dir, "model" to "g0111")
+        refused("releaseRun needs -Pimages=...", "releaseRun", "work" to dir, "images" to " ")
+        refused("releaseStable needs -Pwork=... -Phandover=...", "releaseStable", "model" to "g0111", "imageVersion" to "1.0.10-beta5")
+        refused("there is no step nothing", "releaseRun", "work" to dir, "images" to dir, "until" to "nothing")
+        assertThat(ReleaseSteps().apply(Checkout.root.toFile(), listOf("releaseStatus"))).containsExactly("releaseStatus needs -Pwork=... (docs/RELEASE.md)")
+    }
+
+    @Test fun `the queue on the real table`() {
+        run("releaseStatus", "work" to dir, "models" to "g0111, g0063")
+        assertThat(said.map { it.substringBefore(' ') }).containsExactly("g0111", "g0063")
+        run("releaseRun", "work" to dir, "images" to dir, "models" to "g0111", "freeGib" to 1)
+        assertThat(said.first()).startsWith("WAITS    g0111 at image")
+        refused("no dry run yet", "releaseGo", "work" to dir, "model" to "g0111", "tag" to "a-tag", "commit" to "0".repeat(40))
+        run("releaseAgain", "work" to dir, "model" to "g0111", "step" to "kit")
+        run("releaseCheck")
+        refused("the newest release is none", "releaseCheck", "tags" to Files.writeString(dir.resolve("tags"), "\n"))
+    }
+
+    @Test fun `nothing is published without the token and the tag of this release`() {
+        refused("GH_TOKEN is not set", "releasePublish", "work" to dir, "models" to "g0111")
+        val stable = arrayOf<Pair<String, Any>>("model" to "g0111", "imageVersion" to "1.0.10-beta5", "work" to dir.resolve("stable"), "handover" to dir)
+        refused("-Preally=another-tag, and this is x50-1.0.10-beta5", "releaseStable", *stable, "really" to "another-tag", env = mapOf("GH_TOKEN" to "t"))
+        refused("GH_TOKEN is not set", "releaseStable", *stable, "really" to "x50-1.0.10-beta5")
+        refused("-Preally=x50, and this is x50-1.0.10-beta5", "releaseWithdraw", "model" to "g0111", "imageVersion" to "1.0.10-beta5", "before" to dir, "really" to "x50", env = mapOf("GH_TOKEN" to "t"))
+        assertThat(ReleaseSteps().apply(Checkout.root.toFile(), listOf("releaseWithdraw", "model=g0058", "imageVersion=1.0.10-beta1", "before=-")).single()).contains("there is nothing to release")
+    }
+
+    @Test fun `a stage that publishes needs the token of this computer`() {
+        fun stage(word: String) = arrayOf<Pair<String, Any>>("stage" to word, "releases" to dir, "images" to "9.x", "handover" to dir, "commit" to Neutral.COMMIT, "report" to dir.resolve("report"))
+        for (word in listOf("release", "ota", "live-catalogue")) refused("has no LUMEN_PUBLISH_TOKEN_FILE", "releaseStage", *stage(word), env = mapOf("GH_TOKEN" to "t", "LUMEN_PUBLISH_TOKEN_FILE" to "$dir/none"))
+        refused("there is no stage sign", "releaseStage", *stage("sign"))
+        // An image that the table does not give out, and the page for everybody has no reason.
+        Files.writeString(Files.createDirectory(dir.resolve("9.x")).resolve("models.tsv"), "g0111\t0.0.1\n")
+        refused("the image of g0111 is 0.0.1", "releaseStage", *stage("take"))
+        assertThat(Files.readString(dir.resolve("report"))).isEqualTo("* take stopped, the reason is in the log\n")
+    }
+
+    @Test fun `a signature that is missing leaves its mark for the workflow`() {
+        Files.writeString(Files.createDirectories(dir.resolve("order/objects")).resolve("a".repeat(64)), "x")
+        Files.writeString(Files.createDirectory(dir.resolve("order/g0111")).resolve("order.tsv"), "x\n")
+        Files.createDirectory(dir.resolve("handover"))
+        fun ask(version: String) = ReleaseSteps().apply(Checkout.root.toFile(), listOf("signedFiles", "model=g0111", "imageVersion=$version", "order=$dir/order", "handover=$dir/handover", "to=$dir/signed", "waits=$dir/waits")).single()
+        assertThat(ask("1.0.10-beta5")).contains("Start signer.jar on the computer with the keys")
+        assertThat(Files.readString(dir.resolve("waits"))).contains("files-g0111-")
+        assertThat(ask("a version")).contains("is no model with a version")
+        assertThat(Files.exists(dir.resolve("waits"))).isFalse()
+    }
+}
