@@ -1,8 +1,8 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS on the XGIMI RS30 Pro Highlight (G0168): the MediaTek / XGIMI files the image needs from the user's own stock
-# system. Hashes only; the files themselves are proprietary and are never in git or in an image. This model runs Lumen OS
-# only as a trial (devices/g0168/README.md; its system is the G0170 build, so these are the G0170 files), so the
-# reader takes them read only from the stock slot (lumen_blobs.sh, stock_collect) and refuses any file whose sha256 is not listed here.
+# system. Hashes only; the files themselves are proprietary and are never in git or in an image. Its system is the G0170 build,
+# so these are the G0170 files. A trial takes them read only from the stock slot (lumen_blobs.sh, stock_collect), an installed system from
+# its partition lumen_blobs, and the reader refuses any file whose sha256 is not listed here.
 # Image path: the MT9681 family's blobs allow-list in /system/etc/lumen, read there by the family's blobs reader.
 #   - the MT9681 family set (vendors/xgimi/lines/x50/image/x50_blobs_allow.txt) for a 32-bit-only userspace: no lib64 line. libcodec2_soft_common,
 #     the VNDK libstagefright_foundation and the audio policy source have the X50's sha256; the two system_ext MTK

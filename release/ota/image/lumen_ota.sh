@@ -41,7 +41,7 @@
 # 'verifier' runs the real /system/bin/update_verifier exactly like the stock rc, 'decide' is not started (a
 # normal boot makes zero boot HAL calls) and the other modes only publish properties.
 #
-# Image data: /system/etc/lumen/ota_gate.conf (devices/<codename>/image/ota_gate.conf), read strictly by every
+# Image data: /system/etc/lumen/ota_gate.conf (the word OTA_GATE of the family names the file), read strictly by every
 # mode except count and verifier: key=value lines, '#' comments, each key once, nothing else:
 #   hal=bootctl|aidl  health=<1 to 8 init service names that must run>  lamp=<one of them: the lamp/fans service>
 #   ns=ro.lumen  max_attempts=1..9  deadline=60..840  health_delay=0..600  start_count_max=2..20

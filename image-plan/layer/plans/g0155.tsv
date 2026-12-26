@@ -4,7 +4,7 @@ recipe	rs30
 base	arm32	eab6179966c6ed886e1f379177c71768463d7735ea156d4d4b997b3e34bde5d9	933ccc8e832f393ef98869713c53d428dca1906c24085b2ae63ec076c28f3e98
 flag	ota
 flag	pub
-word.ALLOWF	devices/g0155/image/rs30_blobs_allow.txt
+word.ALLOWF	devices/g0155/image/g0155_blobs_allow.txt
 word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 word.MODEL	G0155
 word.MPROPF	devices/g0155/image/g0155_model_prop.txt
@@ -113,7 +113,7 @@ edit	props-word	product/etc/build.prop	-	OTADEV=rs30	-	-	-	-
 edit	props-word	product/etc/build.prop	-	OTACH=rs30-test	-	-	-	-
 file	-	etc/init/xgimi_compat.rc	release/ota/image/lumen_compat.rc	-	0644	0	0	u:object_r:system_file:s0
 file	-	etc/lumen/blobs.conf	vendors/xgimi/platforms/mt9681/image/blobs.conf	-	0644	0	0	u:object_r:system_file:s0
-file	-	etc/lumen/x50_blobs_allow.txt	devices/g0155/image/rs30_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
+file	-	etc/lumen/x50_blobs_allow.txt	devices/g0155/image/g0155_blobs_allow.txt	-	0644	0	0	u:object_r:system_file:s0
 absent	-	lib/xgimi.hardware.gmpf-V1-ndk.so	-	-	-	-	-	-
 empty	-	lib/xgimi.hardware.gmpf-V1-ndk.so	-	-	0644	0	0	u:object_r:system_lib_file:s0
 file	-	product/usr/keylayout/Generic.kl	vendors/xgimi/image/keylayout/Generic.kl	-	0644	0	0	u:object_r:system_file:s0

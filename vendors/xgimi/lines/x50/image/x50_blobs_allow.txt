@@ -25,12 +25,12 @@
 #   alt=       <firmware>:<sha256>: the copy of another XGIMI stock firmware (ro.vendor.build.version.incremental),
 #              accepted as it is only while that firmware's vendor runs (the image's lumen_blobs.sh and the install
 #              for good); the need=eye files are all base copies or all that firmware's.
-#              v1.2.54 (the firmware notes): the nine codec / audio sources are byte-equal to v1.2.64,
+#              v1.2.54: the nine codec / audio sources are byte-equal to v1.2.64,
 #              only the eye-protection pair differs. v1.2.99 (the overseas TITAN Noir Pro / Max build, official FULL
-#              OTA, the firmware notes): the same nine sources (the VNDK APEX byte-equal), its own pair.
-#              v1.3.38 (official FULL OTA of 2026-11-18, the firmware notes): the same nine sources
+#              OTA): the same nine sources (the VNDK APEX byte-equal), its own pair.
+#              v1.3.38 (official FULL OTA of 2026-11-18): the same nine sources
 #              (the VNDK APEX byte-equal), its own pair.
-#              The TITAN overseas v1.3.38 (FULL OTA of 2026-11-16, the firmware notes): all eleven
+#              The TITAN overseas v1.3.38 (FULL OTA of 2026-11-16): all eleven
 #              sources byte-equal to the X50 v1.3.38 ones, so its alt=v1.3.38 copies are these.
 #              The TITAN overseas v1.3.44 (FULL OTA of 2026-12-04 and a TITAN Noir Max dump on it):
 #              the same nine sources (the VNDK APEX byte-equal), its own pair. The set

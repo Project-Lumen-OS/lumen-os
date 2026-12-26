@@ -1,11 +1,10 @@
 #!/system/bin/sh
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# The one blobs reader of every Lumen OS image (Z9X, Z9X HB, X50 Ultra and Ultra Max, TITAN Noir Pro and Max, RS30
-# Ultra Max). Image path /system/etc/lumen/lumen_blobs.sh 0755; lumen_blobs.rc runs it as an exec at post-fs-data, after
+# The one blobs reader of every Lumen OS image. Image path /system/etc/lumen/lumen_blobs.sh 0755; lumen_blobs.rc runs it as an exec at post-fs-data, after
 # init.rc's part of that trigger (default mount namespace, APEXes active), before the vendor's part (system rc files
 # are parsed first) and before 'on boot', where the media services, audioserver and the vendor HALs start.
-# A model differs only in data: /system/etc/lumen/blobs.conf (its reader settings, see below; release/ota/image/blobs.conf
-# for the Z9X, devices/<codename>/image/blobs.conf for the others) and the allow-list that file names.
+# A model differs only in data: /system/etc/lumen/blobs.conf (its reader settings, see below; the word BLOBS_CONF or the recipe of
+# its family names the file) and the allow-list that file names.
 #
 # The user's own MediaTek / XGIMI files (codecs, the VNDK libstagefright_foundation the vendor codec2 plugin and audio
 # HAL need, the audio policy without XGIMI's enums; on the MT9681 projectors also the stock eye-protection drawer) are never

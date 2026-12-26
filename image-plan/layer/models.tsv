@@ -458,7 +458,7 @@ g0155	base	arm32
 g0155	uffd	yes
 g0155	flag	ota
 g0155	flag	pub
-g0155	word.ALLOWF	devices/g0155/image/rs30_blobs_allow.txt
+g0155	word.ALLOWF	devices/g0155/image/g0155_blobs_allow.txt
 g0155	word.GAPPS_ALLOW	release/ota/image/gapps_allow_arm32.txt
 g0155	word.MODEL	G0155
 g0155	word.MPROPF	devices/g0155/image/g0155_model_prop.txt

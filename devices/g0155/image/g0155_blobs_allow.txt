@@ -1,12 +1,12 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen OS on the XGIMI RS30 Ultra Max (G0155): the MediaTek / XGIMI files the image needs from the user's own stock
-# system. Hashes only; the files themselves are proprietary and are never in git or in an image. This model runs Lumen OS
-# only as a trial (devices/g0155/README.md), so the reader takes them read only from the stock slot
-# (lumen_blobs.sh, stock_collect) and refuses any file whose sha256 is not listed here.
+# system. Hashes only; the files themselves are proprietary and are never in git or in an image. A trial takes
+# them read only from the stock slot (lumen_blobs.sh, stock_collect), an installed system from its partition lumen_blobs, and the reader
+# refuses any file whose sha256 is not listed here.
 # Image path /system/etc/lumen/x50_blobs_allow.txt (read by /system/etc/lumen/lumen_blobs.sh, the one blobs reader).
 #   - the X50 set (vendors/xgimi/lines/x50/image/x50_blobs_allow.txt) for a 32-bit-only userspace: no lib64 line. libcodec2_soft_common,
 #     the VNDK libstagefright_foundation and the audio policy source have the X50's sha256; the two system_ext MTK
-#     libraries and the eye-protection pair are this firmware's own (stock v1.1.42, the firmware notes 7.2);
+#     libraries and the eye-protection pair are this firmware's own (stock v1.1.42);
 #   - need=eye: the stock eye-protection drawer /system/bin/nativeui and the gmpf NDK library it links. All or nothing.
 # Line format and options: the header of vendors/xgimi/lines/x50/image/x50_blobs_allow.txt.
 set=rs30-v1142-a
