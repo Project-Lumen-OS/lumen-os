@@ -46,7 +46,7 @@ static void the_addresses_of_a_master_playlist(void) {
     free(master);
 }
 
-#define CONDENSED "#EXTM3U\n#YT-EXT-CONDENSED-URL:BASE-URI=\"https://x/base\",PARAMS=\"begin,len\",PREFIX=\"s/\"\n" \
+#define CONDENSED "#EXTM3U\n#YT-EXT-CONDENSED-URL:BASE-URI=\"https://example.org/base\",PARAMS=\"begin,len\",PREFIX=\"s/\"\n" \
     "#EXTINF:5.5,\ns/0/5500\n#EXTINF:4.5,\ns/5500/4500\n#EXT-X-ENDLIST\n"
 
 static void a_short_playlist_becomes_a_whole_one(void) {
@@ -56,7 +56,7 @@ static void a_short_playlist_becomes_a_whole_one(void) {
     int count = analyze_media_playlist(list, &duration, &end);
     CHECK(count == 2 && duration == 10.0f && end, "%d parts, %f seconds", count, duration);
     char *whole = adjust_yt_condensed_playlist(list, count);
-    CHECK(whole && strstr(whole, "\nhttps://x/base/begin/0/len/5500\n") && strstr(whole, "\nhttps://x/base/begin/5500/len/4500\n"), "%s", whole ? whole : "nothing");
+    CHECK(whole && strstr(whole, "\nhttps://example.org/base/begin/0/len/5500\n") && strstr(whole, "\nhttps://example.org/base/begin/5500/len/4500\n"), "%s", whole ? whole : "nothing");
     free(whole);
     free(list);
     for (size_t length = 0; length < strlen(CONDENSED); length++) for (int parts = 0; parts < 4; parts++) {

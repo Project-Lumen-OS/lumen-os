@@ -67,8 +67,7 @@ polyformproject.org	-	ref	third	none	the licence link of the network API's docum
 scripts.sil.org	-	ref	third	none	the font licence (OFL)	never contacted	apps/core/lumen-ui assets/fonts
 android.googlesource.com	-	ref	third	none	source links in build notes and kernel module gate records	never contacted	vendors/xgimi kernel gate records
 # Build hosts only
-boringssl.googlesource.com	-	build	third	none	AirPlay's native build: the BoringSSL source	nothing from a projector	apps/airplay/jni/build_native.sh
-codeload.github.com	-	build	third	none	AirPlay's native build: the UxPlay sources	nothing from a projector	apps/airplay/jni/build_native.sh
+boringssl.googlesource.com	-	ref	third	none	the home of BoringSSL in the licence texts	never contacted	apps/airplay licences
 cdn.kernel.org	-	build	third	none	the build of the Lumen kernel modules: the Linux 4.19.116 source, checked against its sha256	nothing from a projector	vendors/xgimi/kernel/tools/prep_kw.sh
 # The projector itself
 127.0.0.1	-	local	user	none	the host tests' local servers (allowed only in test builds of the engines, never in an app)	nothing leaves the computer	Lumen Installer, apps/core/lumen-report, apps/core/lumen-stats Post, vendors/xgimi/apps/live-installer Fetch

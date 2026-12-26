@@ -368,7 +368,7 @@ static bool verify(int fd, bool known) {
 }
 
 /* Whether the sender of this connection may show something. RECORD changes nothing without a stream. */
-static bool served(int fd) { return rtsp(fd, "RECORD rtsp://x/1", NULL, NULL, 0)->code == 200; }
+static bool served(int fd) { return rtsp(fd, "RECORD rtsp://example.org/1", NULL, NULL, 0)->code == 200; }
 
 /* ---- what is asked ---- */
 static void the_right_code_opens(void) {
@@ -389,7 +389,7 @@ static void the_right_code_opens(void) {
 static void nobody_gets_in_without_the_code(void) {
     start(FIXED_CODE);
     int fd = dial();
-    static const char *closed[] = { "SETUP rtsp://x/1", "POST /fp-setup", "SET_PARAMETER rtsp://x/1", "POST /feedback", "FLUSH rtsp://x/1", "POST /audioMode" };
+    static const char *closed[] = { "SETUP rtsp://example.org/1", "POST /fp-setup", "SET_PARAMETER rtsp://example.org/1", "POST /feedback", "FLUSH rtsp://example.org/1", "POST /audioMode" };
     for (size_t i = 0; i < sizeof(closed) / sizeof(*closed); i++) {
         int code = rtsp(fd, closed[i], PLIST, "bplist00", 8)->code;
         CHECK(code == 470, "%s without a pairing is answered with %d", closed[i], code);
@@ -506,7 +506,7 @@ static void rubbish_ends_nothing(void) {
     unsigned char challenge[164] = { 'F', 'P', 'L', 'Y', 3 };
     start(-1);
     static const char *lines[] = { "POST /pair-setup", "POST /pair-verify", "POST /pair-setup-pin", "POST /fp-setup", "POST /audioMode", "POST /feedback", "GET /info",
-        "SETUP rtsp://x/1", "SET_PARAMETER rtsp://x/1", "GET_PARAMETER rtsp://x/1", "RECORD rtsp://x/1", "FLUSH rtsp://x/1", "TEARDOWN rtsp://x/1", "OPTIONS *", "PUT /x" };
+        "SETUP rtsp://example.org/1", "SET_PARAMETER rtsp://example.org/1", "GET_PARAMETER rtsp://example.org/1", "RECORD rtsp://example.org/1", "FLUSH rtsp://example.org/1", "TEARDOWN rtsp://example.org/1", "OPTIONS *", "PUT /x" };
     static const char *types[] = { PLIST, "application/octet-stream", "text/parameters", "application/x-dmap-tagged", "image/jpeg" };
     static const int sizes[] = { 0, 1, 3, 4, 8, 16, 20, 32, 40, 68, 164, 1500 };
     static const char *starts[] = { "", "bplist00", "volume: ", "volume\r\n", "progress: 1/", "\1\0\0\0", "\0\0\0\0", "mper\0\0\xff\xff", "FPLY\3\1\1" };
@@ -534,7 +534,7 @@ static void rubbish_ends_nothing(void) {
     }
     /* Keys that are shorter than they have to be, and a stream without them. */
     for (int length = 1; length <= 72; length += 7) {
-        rtsp_list(fd, "SETUP rtsp://x/1", (item_t[]) { { "ekey", noise, length }, { "eiv", noise, length < 16 ? length : 1 }, { NULL, NULL, 0 } });
+        rtsp_list(fd, "SETUP rtsp://example.org/1", (item_t[]) { { "ekey", noise, length }, { "eiv", noise, length < 16 ? length : 1 }, { NULL, NULL, 0 } });
         rtsp_list(fd, "POST /pair-setup-pin", (item_t[]) { { "epk", noise, length < 32 ? length : 1 }, { "authTag", noise, length < 16 ? length : 1 }, { NULL, NULL, 0 } });
         close(fd);
         fd = dial();
@@ -548,7 +548,7 @@ static void rubbish_ends_nothing(void) {
     plist_array_append_item(streams, plist_new_string("x"));
     plist_dict_set_item(setup, "streams", streams);
     plist_to_bin(setup, &packed, &size);
-    rtsp(fd, "SETUP rtsp://x/1", PLIST, packed, (int) size);
+    rtsp(fd, "SETUP rtsp://example.org/1", PLIST, packed, (int) size);
     plist_mem_free(packed);
     plist_free(setup);
     close(fd);
