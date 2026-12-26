@@ -80,8 +80,15 @@ internal fun recipesOf(layer: Path): Map<String, Recipe> {
     }
 }
 
-/** [recipes] are the models of the layer tables, [admitted] those of stable-admitted.tsv and [starts] the stocks of live-starts.tsv, all parts of the reviewed sources. */
-internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val admitted: Set<String>, val starts: LiveStarts) {
+/** The table of the next releases, from the root of the checkout. */
+internal const val WAVE = "tools/release/wave.tsv"
+
+/** How each model of the table [file] goes out. The class Wave of the project release reads all of it, and refuses what is wrong there. */
+internal fun waveOf(file: Path): Map<String, Way> = Files.readAllLines(file).filter { it.isNotEmpty() && !it.startsWith("#") }.map { it.split('\t') }
+    .associate { cells -> cells[0] to (Way.entries.singleOrNull { it.name.lowercase() == cells.getOrNull(4) } ?: refuse("$WAVE has a damaged row of ${cells[0]}")) }
+
+/** [recipes] are the models of the layer tables, [admitted] those of stable-admitted.tsv, [starts] the stocks of live-starts.tsv and [wave] the ways of [WAVE], all parts of the reviewed sources. */
+internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val admitted: Set<String>, val starts: LiveStarts, val wave: Map<String, Way> = emptyMap()) {
     private val betas = planner.registry.betaCandidates(Request.ALL, "")
 
     fun answer(profile: Profile, form: ImageForm, inputs: ImageInputs, releases: List<KnownRelease>): Answer {
@@ -103,6 +110,8 @@ internal class Rules(val planner: Planner, val recipes: Map<String, Recipe>, val
             val closed = profile.versions.firstNotNullOfOrNull { starts.closed(profile, it) }
             if (!held && ways.isEmpty() && profile.beta != Beta.DENY_BETA) add((if (profile.boundary == Boundary.LIVE_ONLY || profile.routes.flow == "live") "only for Lumen Live" else "no way of delivery") + ", and $closed")
             form.delivery?.let { if (!held && ways.isNotEmpty() && it !in ways) add("delivery ${it.name.lowercase()} is not open for this model, only ${ways.joinToString(" ") { way -> way.name.lowercase() }}" + if (it == Way.LIVE) ", and $closed" else "") }
+            // Nothing but that table decides how a release goes out, so another word in the form would be a promise that nobody keeps.
+            form.delivery?.let { asked -> wave[id]?.let { way -> if (!held && asked in ways && way != asked) add("$WAVE gives it out as ${way.name.lowercase()}, not ${asked.name.lowercase()}: change its row, or leave delivery on as_allowed") } }
         }
         // An image says inside which release it is. Neutral inputs have a version too, but it means nothing.
         val known = !inputs.rehearsal && facts != null && unbuildable.isEmpty()

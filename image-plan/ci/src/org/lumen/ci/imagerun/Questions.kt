@@ -18,10 +18,14 @@ import org.lumen.imageplan.approval.Asked
 internal class Questions(env: Map<String, String>, private val now: () -> Instant = Instant::now) {
     private val place = env["LUMEN_HANDOVER"]?.takeIf { it.isNotBlank() }?.let(Path::of)?.takeIf { Files.isDirectory(it, NOFOLLOW_LINKS) } ?: refuse("this runner names no LUMEN_HANDOVER, where the computer with the keys finds what it has to sign, see docs/CI.md")
 
-    /** Lays [asked] down and says it in one sentence, which has the name for the public run. The same table is laid down only once. */
+    /**
+     * Lays [asked] down and says it in one sentence, which has the name for the public run. What the same run has asked already is no new question: when some of the answers are there, the table of all of them
+     * stands for those that are left.
+     */
     fun lay(asked: Asked): String {
-        val file = place.resolve(asked.name + Asked.ENDING)
-        if (Files.notExists(file, NOFOLLOW_LINKS)) {
+        val there = earlier(asked)
+        if (there == null) {
+            val file = place.resolve(asked.name + Asked.ENDING)
             val draft = Files.createTempFile(place, ".asked-", "")
             try {
                 Files.writeString(draft, asked.text)
@@ -29,8 +33,13 @@ internal class Questions(env: Map<String, String>, private val now: () -> Instan
                 Files.move(draft, file, ATOMIC_MOVE, REPLACE_EXISTING)
             } finally { Files.deleteIfExists(draft) }
         }
-        return "The computer with the keys is asked for it as `${asked.name}`, and this goes on by itself when it has answered. ${seen()}"
+        return "The computer with the keys is asked for it as `${(there ?: asked).name}`, and this goes on by itself when it has answered. ${seen()}"
     }
+
+    /** The table of this run that has every question of [asked]. */
+    private fun earlier(asked: Asked): Asked? = Files.list(place).use { all -> all.filter { Asked.FILE.matches("${it.fileName}") && Files.isRegularFile(it, NOFOLLOW_LINKS) }.toList() }.sorted()
+        .mapNotNull { file -> try { Asked.read("${file.fileName}", Files.readString(file)) } catch (_: IllegalArgumentException) { null } }
+        .firstOrNull { it.approval == asked.approval && it.commit == asked.commit && it.images == asked.images && it.stage == asked.stage && it.questions.entries.containsAll(asked.questions.entries) }
 
     /** When that computer has looked into the folder. It writes that down each time, so nobody waits for one that is off without knowing it. */
     private fun seen(): String {

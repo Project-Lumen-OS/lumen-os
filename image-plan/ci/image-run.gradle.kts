@@ -16,8 +16,7 @@ fun imageTask(name: String, about: String, main: String, arguments: () -> List<A
     classpath = imageClasspath
     mainClass.set("org.lumen.ci.imagerun.${main}Kt")
     maxHeapSize = "256m"
-    outputs.doNotCacheIf("an answer belongs to its run") { true }
-    outputs.upToDateWhen { false }
+    doNotTrackState("an answer belongs to its run")
     doFirst { args(arguments()) }
 }
 
@@ -77,7 +76,7 @@ tasks.register<SuiteRun>("imageRunTest") {
     dependsOn("compileLocalCi")
     module.set(imageCheckout)
     inputs.files(fileTree(imageCheckout) {
-        include(".github/workflows/*.yml", "build-logic/build.gradle.kts", "gradle/**", "image-plan/**")
+        include(".github/workflows/*.yml", "build-logic/build.gradle.kts", "gradle/**", "image-plan/**", "tools/release/wave.tsv")
         include("devices/**/*.toml", "vendors/**/*.toml")
         exclude("**/build/**", "**/.gradle/**", "**/*.md", "image-plan/src/**", "image-plan/ci/src/**", "image-plan/packaging-tasks/**")
     }, fileTree("src/test/fixtures/registry") { include("**/*.toml", "**/*.tsv") }).withPropertyName("sources").withPathSensitivity(PathSensitivity.RELATIVE)
@@ -85,7 +84,7 @@ tasks.register<SuiteRun>("imageRunTest") {
     @Suppress("UNCHECKED_CAST")
     computer.set(rootProject.extra["computer"] as Provider<String>)
     classpath = imageClasspath + releaseSteps
-    mainClass.set("org.lumen.ci.imagerun.ImageRunCasesKt")
+    mainClass.set("org.lumen.ci.imagerun.cases.ImageRunTestKt")
     maxHeapSize = "256m"
     // The names of the tasks that a workflow can call. The suites of the root build are none of them.
     val callable = rootProject.tasks.names.filter { !it.startsWith("suite-") }.map { ":$it" } + listOf(project, project(":release")).flatMap { one -> one.tasks.names.map { "${one.path}:$it" } }

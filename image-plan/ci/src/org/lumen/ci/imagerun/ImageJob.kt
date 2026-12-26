@@ -55,7 +55,7 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
     private val rules by lazy {
         val planner = reviewed()
         Rules(planner, recipesOf(tables.resolve("layer")), admittedModels(tables.resolve("ci/stable-admitted.tsv"), planner.registry),
-            LiveStarts.load(tables.resolve("registry.toml"), planner.registry))
+            LiveStarts.load(tables.resolve("registry.toml"), planner.registry), waveOf(tables.resolveSibling(WAVE)))
     }
     private val run by lazy { Run.of(env) }
     private val handover by lazy { Path.of(env["LUMEN_IMAGE_HANDOVER"]?.takeIf { it.isNotBlank() } ?: refuse("LUMEN_IMAGE_HANDOVER is not set")) }
@@ -217,8 +217,11 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
         }
     }
 
-    /** The directory of this runner in the memory of its host, for the images that are being made. Nothing but the job that runs uses it, so what a killed one has left there goes. */
-    private fun shopIn(tmpfs: Path): Path = tmpfs.resolve("lumen-images-${java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest("${state.root}".toByteArray())).take(12)}")
+    /**
+     * The directory of this runner in the memory of its host, for the images that are being made. It is named after the checkout, which only one job at a time has, so what a killed one has left there goes, and the
+     * images of another runner of the same computer stay.
+     */
+    private fun shopIn(tmpfs: Path): Path = tmpfs.resolve("lumen-images-${java.util.HexFormat.of().formatHex(java.security.MessageDigest.getInstance("SHA-256").digest("${module.toRealPath()}".toByteArray())).take(12)}")
 
     /**
      * Compares the inputs of this computer with the plan, takes room, and writes the calls that make the images: `calls/<n>` with image.args, one for each version and file system. For a trial, a beta or a
@@ -346,6 +349,8 @@ internal class ImageJob(private val module: Path, private val work: Path, privat
             "publication is not connected: this computer has no LUMEN_PUBLISH_TOKEN_FILE, and nothing goes out")
         val place = Path.of(env["LUMEN_RELEASES"]?.takeIf { it.isNotBlank() } ?: refuse("LUMEN_RELEASES of this runner is not set")).also { need(it.isAbsolute && Files.isDirectory(it, NOFOLLOW_LINKS), "the folder of the releases is missing or linked") }
             .resolve(Approval.word(planned.plan.run.id, accepted))
+        // The table of the releases says how a model goes out, and whoever has pressed the button may have said it too. Then both have to mean the same, also after the table has changed.
+        for (image in planned.plan.images) rules.wave[image.model]?.let { way -> need(way in image.ways, "${image.model} goes out as ${way.name.lowercase()} by $WAVE, and this run was started for ${image.ways.joinToString(" ") { it.name.lowercase() }}") }
         if (stage == Button.TAKE) lay(images, place) else need(Files.isRegularFile(place.resolve(MODELS), NOFOLLOW_LINKS), "the stage ${Button.TAKE} has left nothing about these images on this computer")
         approval.use(stage, state)
         say("IMAGE APPROVED $stage by $who")
