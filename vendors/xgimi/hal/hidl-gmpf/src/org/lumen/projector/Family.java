@@ -49,6 +49,9 @@ public final class Family {
         return org.lumen.projector.power.GmpfStrVendor.of(g);
     }
 
+    /** power.VendorHalt: whether the stock tells the vendor before a power off and a restart to stop its parts: read in the stock services.jar of the Z9X and the T10, and noted for the RS 20. */
+    public static final boolean HALT_STEP = true;
+
     /** power.StandbyActivity: how long the window keeps the focus after a wake by OK (0: it closes at once). */
     public static final long WAKE_HOLD_MS = 0;
     /** power.StandbyActivity: the hold never lasts longer, also with the waking key held down. */
