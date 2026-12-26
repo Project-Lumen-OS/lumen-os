@@ -33,7 +33,7 @@ import org.lumen.privacy.StatisticsConsent;
  */
 final class ConsentVisibilityTest {
     private static final String UPDATER = "org.lumen.updater";
-    private static final Path TREE = Path.of(System.getProperty("lumen.gsi"));
+    private static final Path TREE = Path.of(System.getProperty("lumen.root"));
     private static final Pattern PACKAGE = Pattern.compile("<manifest\\b[^>]*?\\bpackage=\"([^\"]+)\"", Pattern.DOTALL);
     private static final Pattern QUERIES = Pattern.compile("<queries>(.*?)</queries>", Pattern.DOTALL);
     private static final Pattern QUERY_PACKAGE = Pattern.compile("<package\\s+android:name=\"([^\"]+)\"");

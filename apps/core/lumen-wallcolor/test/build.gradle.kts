@@ -12,7 +12,7 @@ lumen.classes("main", src, *listOf("WallColorStep", "WallColorHal", "WallColorEv
     "WallColorPattern", "WallColorModel", "WallColorLog").map { "org/lumen/wallcolor/$it.java" }.toTypedArray())
 
 // its windows are windows of the projector app
-val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
+val modules = lumen.root.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
 lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/wallcolor/WallColorWindows.java")
 lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
 lumen.resourceNames("org.lumen.icons")

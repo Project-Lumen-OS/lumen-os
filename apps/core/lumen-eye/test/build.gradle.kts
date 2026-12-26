@@ -12,5 +12,5 @@ lumen.resourceNames("org.lumen.eye", lumen.moduleDir.resolve("res"))
 
 tasks.named<Test>("robolectricTest") {
     lumen.fileProperty(this, "eye.res", lumen.moduleDir.resolve("res"))
-    lumen.fileProperty(this, "projector.res", lumen.gsi.resolve("vendors/xgimi/hal/gmpf-base/res"))
+    lumen.fileProperty(this, "projector.res", lumen.root.resolve("vendors/xgimi/hal/gmpf-base/res"))
 }

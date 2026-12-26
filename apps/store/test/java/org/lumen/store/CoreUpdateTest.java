@@ -346,7 +346,7 @@ public final class CoreUpdateTest {
 
     // ------------------------------------------------------------------ the tree
     static Path root() {
-        return Paths.get(System.getProperty("lumen.gsi"));            // lumen.readsTree in test/build.gradle.kts
+        return Paths.get(System.getProperty("lumen.root"));            // lumen.readsTree in test/build.gradle.kts
     }
 
     static String read(String rel) throws Exception {

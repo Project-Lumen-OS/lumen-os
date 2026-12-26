@@ -21,6 +21,7 @@ RUN apt-get update \
       git=1:2.53.0-1ubuntu1.2 \
       gcc=4:15.2.0-5ubuntu1 \
       g++=4:15.2.0-5ubuntu1 \
+      mksh=59c-43 \
       bison=2:3.8.2+dfsg-1ubuntu0.26.04.1 \
       patch=2.8-2ubuntu0.26.04.2 \
       rsync=3.5.2+ds1-2ubuntu0.26.04.1 \

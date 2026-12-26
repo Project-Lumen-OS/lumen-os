@@ -130,7 +130,7 @@ final class SourceTest {
             if (row[1].equals("LumenProjector") && row[2].equals("menu")
                     && Files.readString(Path.of(System.getProperty("lumen.models"), row[0], "menu.json")).contains("\"input\"")) models.add(row[0]);
             if (row.length == 5 && row[4].equals("assets/lumen_source/source.tsv")) {
-                rules.put(row[0], SourceRule.parse(Files.readString(Path.of(System.getProperty("lumen.gsi"), row[3]))));
+                rules.put(row[0], SourceRule.parse(Files.readString(Path.of(System.getProperty("lumen.root"), row[3]))));
             }
         }
         assertThat(models).isNotEmpty();

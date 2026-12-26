@@ -13,7 +13,7 @@ import org.w3c.dom.NodeList;
 
 /** The menu's own texts as its res folders have them. */
 public final class Strings {
-    private static final File RES = new File(System.getProperty("lumen.gsi"), "apps/core/lumen-menu/res");
+    private static final File RES = new File(System.getProperty("lumen.root"), "apps/core/lumen-menu/res");
 
     private Strings() {}
 

@@ -37,7 +37,7 @@ final class BlobsTest {
     /** the real X50 allow-list parses (label=, mode=, need=eye) with all eleven lines */
     @Test
     void theListOfTheX50() throws Exception {
-        String g = System.getProperty("lumen.gsi");
+        String g = System.getProperty("lumen.root");
         File f = new File(g, "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt");
         assertWithMessage("no " + f).that(f.isFile()).isTrue();
         Blobs.Allow al = Blobs.parse(new String(Files.readAllBytes(f.toPath()), StandardCharsets.UTF_8));
@@ -66,7 +66,7 @@ final class BlobsTest {
     /** the real Z9X and HB allow-lists parse */
     @Test
     void theListsOfTheZ9xAndTheHb() throws Exception {
-        String g = System.getProperty("lumen.gsi");
+        String g = System.getProperty("lumen.root");
         for (String a : new String[] {"release/ota/image/blobs_allow.txt", "vendors/xgimi/lines/hb/image/blobs_allow.txt"}) {
             Blobs.Allow al = Blobs.parse(new String(Files.readAllBytes(new File(g, a).toPath()), StandardCharsets.UTF_8));
             assertWithMessage(a + ": " + al.lines.size() + " lines").that(al.lines.size() >= 2).isTrue();
@@ -163,7 +163,7 @@ final class BlobsTest {
     /** the TITAN v1.3.38 FULL OTA: its eleven blobs sources pass the image's allow-list on v1.3.38, the eye pair only there */
     @Test
     void theFilesOfTheTitanStock() throws Exception {
-        File gsi = new File(System.getProperty("lumen.gsi"));
+        File gsi = new File(System.getProperty("lumen.root"));
         byte[] img = Files.readAllBytes(new File(gsi, "vendors/xgimi/lines/x50/image/x50_blobs_allow.txt").toPath());
         Blobs.Allow a = Blobs.parse(new String(img, StandardCharsets.UTF_8));
         assertWithMessage("set of the row").that(a.set).isEqualTo(Scenario.X50_SET);

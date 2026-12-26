@@ -28,7 +28,7 @@ lumen.androidClasses(listOf(src), "org/lumen/jmgo/tv/TvBinder.java")
 tasks.test {
     lumen.fileProperty(this, "tv.keys", tables.resolve("keys.tsv"))
     lumen.fileProperty(this, "tv.transactions", tables.resolve("transactions.tsv"))
-    lumen.fileProperty(this, "tv.modes", lumen.gsi.resolve("devices/kd11cn/hal/picture_modes.tsv"))
+    lumen.fileProperty(this, "tv.modes", lumen.root.resolve("devices/kd11cn/hal/picture_modes.tsv"))
 }
 
 pitest {

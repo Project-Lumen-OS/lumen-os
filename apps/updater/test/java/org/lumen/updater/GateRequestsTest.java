@@ -21,7 +21,7 @@ public final class GateRequestsTest {
     void theImageKnowsEveryRequest() throws IOException {
         Map<String, String> starts = new HashMap<>();
         String trigger = "";
-        for (String l : Files.readAllLines(Path.of(System.getProperty("lumen.gsi"), "release/ota/image/lumen_ota.rc"))) {
+        for (String l : Files.readAllLines(Path.of(System.getProperty("lumen.root"), "release/ota/image/lumen_ota.rc"))) {
             if (l.startsWith("on ")) trigger = l.substring(3).trim();
             else if (l.trim().startsWith("start ")) starts.put(trigger, l.trim().substring(6));
         }

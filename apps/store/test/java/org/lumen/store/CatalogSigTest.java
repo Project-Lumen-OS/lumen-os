@@ -26,7 +26,7 @@ import org.lumen.moduleapi.Signers;
  */
 public final class CatalogSigTest {
     static byte[] tree(String rel) throws Exception {
-        return Files.readAllBytes(Paths.get(System.getProperty("lumen.gsi"), rel));
+        return Files.readAllBytes(Paths.get(System.getProperty("lumen.root"), rel));
     }
 
     static byte[] sign(PrivateKey k, byte[] data) throws Exception {

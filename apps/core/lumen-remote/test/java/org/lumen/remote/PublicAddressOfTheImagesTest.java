@@ -20,7 +20,7 @@ import org.junit.jupiter.api.Test;
  * Only the text of the images can say it: Android reads the property long before the module starts.
  */
 final class PublicAddressOfTheImagesTest {
-    private static final Path TREE = Path.of(System.getProperty("lumen.gsi"));
+    private static final Path TREE = Path.of(System.getProperty("lumen.root"));
     /** A line of an init file, of a property file, or of the edits of one. */
     private static final Pattern PUBLIC = Pattern.compile("(?m)^(\\s*setprop |\\+)?bluetooth\\.core\\.gap\\.le\\.privacy\\.enabled[ =]false$");
 

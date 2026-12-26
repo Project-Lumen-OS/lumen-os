@@ -98,7 +98,7 @@ class HostTestPlugin : Plugin<Project> {
  */
 open class LumenExtension(private val project: Project) {
     /** The checkout. */
-    val gsi: File get() = project.rootDir
+    val root: File get() = project.rootDir
 
     /** The module folder: the parent of the test/ project folder (apps/core/lumen-signal). */
     val moduleDir: File get() = project.projectDir.parentFile
@@ -108,9 +108,9 @@ open class LumenExtension(private val project: Project) {
      * vendor layer's vendors/<vendor>/modules/NAME (the places where a recipe looks for a module).
      */
     fun core(name: String): File {
-        val own = File(gsi, "apps/core/$name")
+        val own = File(root, "apps/core/$name")
         if (own.isDirectory) return own
-        return File(gsi, "vendors").listFiles()?.sortedBy { it.name }?.map { File(it, "modules/$name") }
+        return File(root, "vendors").listFiles()?.sortedBy { it.name }?.map { File(it, "modules/$name") }
             ?.firstOrNull { it.isDirectory } ?: own
     }
 
@@ -129,18 +129,18 @@ open class LumenExtension(private val project: Project) {
     fun fileProperties(test: Test, files: Map<String, Any>) = files.forEach { (k, f) -> fileProperty(test, k, f) }
 
     /** The folders of the projector app that belong to no maker: what every such app has, and each part of apps/LumenProjector/parts. */
-    val projector: List<File> get() = File(gsi, "apps/LumenProjector").let { app -> listOf(app.resolve("core")) + app.resolve("parts").listFiles { file -> file.isDirectory }!!.sorted() }
+    val projector: List<File> get() = File(root, "apps/LumenProjector").let { app -> listOf(app.resolve("core")) + app.resolve("parts").listFiles { file -> file.isDirectory }!!.sorted() }
 
     /**
-     * `-Dlumen.gsi=<the checkout>` for tests that read files of the tree;
+     * `-Dlumen.root=<the checkout>` for tests that read files of the tree;
      * `reads`: the files and folders it reads, relative to the tree, so a change of them reruns the test and an
      * unchanged tree may come from the build cache. Name every path the test opens.
      */
     fun readsTree(test: Test, vararg reads: String) {
         val arg = project.objects.newInstance(TreeArg::class.java)
-        arg.key.set("lumen.gsi")
-        arg.tree.set(gsi.absolutePath)
-        for (r in reads) arg.reads.from(File(gsi, r))
+        arg.key.set("lumen.root")
+        arg.tree.set(root.absolutePath)
+        for (r in reads) arg.reads.from(File(root, r))
         test.jvmArgumentProviders.add(arg)
     }
 

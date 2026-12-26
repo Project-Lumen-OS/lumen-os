@@ -21,7 +21,7 @@ lumen.stubs("controller", "controller", src, "org/lumen/projector/panel/GmContro
 tasks.named<JavaCompile>("compileControllerJava") { options.sourcepath = options.sourcepath!!.plus(files(tasks.named("resourceNames"))) }
 
 // the menu that it hangs on reaches into most of the shared modules, as in every projector app
-val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
+val modules = lumen.root.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
 lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/panel/GameMenu.java",
     "org/lumen/projector/panel/AppStore.java")
 lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())

@@ -21,7 +21,7 @@ import org.junit.jupiter.api.Test;
  * file, and the permissions that Free up memory needs.
  */
 public final class LayoutTest {
-    private static final File HOME = new File(System.getProperty("lumen.gsi"), "apps/home");
+    private static final File HOME = new File(System.getProperty("lumen.root"), "apps/home");
 
     static String read(String rel) throws Exception {
         return new String(Files.readAllBytes(new File(HOME, rel).toPath()), "UTF-8");

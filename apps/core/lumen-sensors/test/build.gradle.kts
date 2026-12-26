@@ -13,8 +13,8 @@ plugins {
 lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), *listOf("SensorItem", "SensorItems", "SensorValues", "SensorBudget", "SensorSheet",
     "SystemStats").map { "org/lumen/sensors/$it.java" }.toTypedArray())
 
-val tables = fileTree(lumen.gsi) { include("devices/*/sensors.tsv", "vendors/*/*/*/sensors.tsv") }
-tasks.test { lumen.readsTree(this, *tables.files.map { it.relativeTo(lumen.gsi).path }.sorted().toTypedArray()) }
+val tables = fileTree(lumen.root) { include("devices/*/sensors.tsv", "vendors/*/*/*/sensors.tsv") }
+tasks.test { lumen.readsTree(this, *tables.files.map { it.relativeTo(lumen.root).path }.sorted().toTypedArray()) }
 
 val modules = listOf("lumen-signal", "lumen-common-strings", "lumen-remote", "lumen-icons", "lumen-ui").map(lumen::core)
 lumen.androidClasses(listOf(lumen.moduleDir.resolve("src")) + modules.map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/sensors/SensorPanel.java")

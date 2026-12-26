@@ -17,7 +17,7 @@ import java.util.stream.Stream;
  * recorded one. The test task reads the folder ({@code lumen.readsTree}) and says with the property lumen.recorded where the new texts go.
  */
 public final class Recorded {
-    private static final Path TREE = Path.of(System.getProperty("lumen.gsi")), NEW = TREE.resolve(System.getProperty("lumen.recorded"));
+    private static final Path TREE = Path.of(System.getProperty("lumen.root")), NEW = TREE.resolve(System.getProperty("lumen.recorded"));
     private final Path files;
 
     /** {@code folder} from the root of the tree. */

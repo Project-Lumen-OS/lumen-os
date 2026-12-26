@@ -40,7 +40,7 @@ import org.robolectric.util.ReflectionHelpers;
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34)
 public final class UiRateTest {
-    private static final Path DEVICES = Path.of(System.getProperty("lumen.gsi"), "devices");
+    private static final Path DEVICES = Path.of(System.getProperty("lumen.root"), "devices");
     private static final String LOWEST = "min_refresh_rate", TIMING = "vendor.xgimi.display.real_timing_refresh_rate";
     private static final String[] HOME = {"org.lumen.home", "org.lumen.home.HomeActivity"}, FILM = {"org.example.player", "org.example.player.PlayerActivity"}, MENU = {"org.lumen.projector", "org.lumen.projector.Menu"};
 

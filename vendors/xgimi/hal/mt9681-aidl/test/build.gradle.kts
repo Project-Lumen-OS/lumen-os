@@ -52,7 +52,7 @@ plugins {
 }
 
 // the menu reaches into most of the shared modules, so the compiler takes what it needs of the whole app
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
+val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.root.resolve(it).listFiles()!!.sorted() }
     .filter { it.resolve("module.conf").isFile }
 val app = listOf(lumen.moduleDir) + lumen.projector + modules
 val sources = app.map { it.resolve("src") }.filter { it.isDirectory }
@@ -84,7 +84,7 @@ lumen.resourceNames("org.lumen.remote.art")
 
 // the finished menu of every model, as the packages get it
 val models = lumen.models()
-val tables = lumen.gsi.resolve("apps/LumenProjector/test/java/org/lumen/projector/picture/ModelTables.java")
+val tables = lumen.root.resolve("apps/LumenProjector/test/java/org/lumen/projector/picture/ModelTables.java")
 tasks.named<JavaCompile>("compileTestJava") { source(tables) }
 tasks.named<Test>("test") {
     lumen.fileProperty(this, "projector.models", models)

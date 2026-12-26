@@ -24,7 +24,7 @@ import org.junit.jupiter.api.Test;
  * (fixtures/modules, named like real ones) on every model, recorded.
  */
 final class BesideTest {
-    private static final File MODULES = new File(System.getProperty("lumen.gsi"), "apps/core/lumen-menu/test/fixtures/modules");
+    private static final File MODULES = new File(System.getProperty("lumen.root"), "apps/core/lumen-menu/test/fixtures/modules");
 
     @Test void theFirstAnchorShownWins() {
         Set<String> shown = new HashSet<>(Arrays.asList("picture.dynamic_black", "picture.hdr"));

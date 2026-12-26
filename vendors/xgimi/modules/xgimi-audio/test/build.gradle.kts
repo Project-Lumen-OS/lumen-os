@@ -19,8 +19,8 @@ tasks.test {
     lumen.fileProperty(this, "lumen.models", models)
     lumen.readsTree(this, "vendors/xgimi/image/bt_volume.rc", "image-plan/layer/plans",
         *listOf("devices", "vendors/xgimi/lines", "vendors/xgimi/platforms").flatMap { top ->
-        lumen.gsi.resolve(top).listFiles()!!.sorted().flatMap { m ->
+        lumen.root.resolve(top).listFiles()!!.sorted().flatMap { m ->
             listOf("$top/${m.name}/audio") + (m.resolve("image").listFiles { f -> "_prop" in f.name }?.sorted()?.map { "$top/${m.name}/image/${it.name}" } ?: emptyList())
         }
-    }.filter { lumen.gsi.resolve(it).exists() }.toTypedArray())
+    }.filter { lumen.root.resolve(it).exists() }.toTypedArray())
 }

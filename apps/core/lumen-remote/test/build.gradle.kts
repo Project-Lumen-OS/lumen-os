@@ -18,7 +18,7 @@ lumen.classes("main", listOf(lumen.moduleDir.resolve("src")),
 tasks.named<Test>("test") { lumen.readsTree(this, "image-plan/layer/plans", "devices", "vendors/xgimi") }
 
 // the window of the reminder is one of the projector app
-val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
+val modules = lumen.root.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
 lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory },
     "org/lumen/remote/RemotePairing.java", "org/lumen/remote/LowBattery.java", "org/lumen/remote/keys/KeyTable.java")
 lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())

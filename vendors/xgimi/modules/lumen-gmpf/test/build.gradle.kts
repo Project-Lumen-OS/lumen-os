@@ -16,18 +16,18 @@ plugins {
 lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/hal/gmpf/ZoomGuard.java")
 pitest { targetClasses = setOf("org.lumen.hal.gmpf.ZoomGuard*") }
 
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }.filter { it.resolve("module.conf").isFile }
+val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.root.resolve(it).listFiles()!!.sorted() }.filter { it.resolve("module.conf").isFile }
 
 /** The clients of one family, from the layers [adapter] of its app, held to the sessions of [model]. [own]: a stand-in of the family; [tests]: the folder of its tests. */
 fun family(name: String, model: String, adapter: List<String>, clients: List<String>, tests: String, vararg own: File) {
-    val layers = adapter.map { lumen.gsi.resolve("vendors/xgimi/hal/$it") } + lumen.projector + modules
+    val layers = adapter.map { lumen.root.resolve("vendors/xgimi/hal/$it") } + lumen.projector + modules
     lumen.stubs(name, "wire", own.toList() + layers.map { it.resolve("src") }.filter { it.isDirectory },
         *clients.map { "org/lumen/projector/hal/$it.java" }.toTypedArray(), "org/lumen/projector/picture/ContrastFields.java", "org/lumen/projector/picture/ContrastModes.java",
         "org/lumen/menu/ThreeDMode.java").configure {
         systemProperty("wire.model", model)
         systemProperty("wire.now", layout.buildDirectory.dir("wire").get().asFile.relativeTo(projectDir).path)
         lumen.fileProperty(this, "wire.golden", file("wire/golden"))
-        lumen.fileProperty(this, "wire.modes", lumen.gsi.resolve("devices/$model/hal/picture_modes.tsv"))
+        lumen.fileProperty(this, "wire.modes", lumen.root.resolve("devices/$model/hal/picture_modes.tsv"))
         setForkEvery(1)       // the clients keep a zoom step and the times of their reads for the whole process
     }
     sourceSets["${name}Test"].java.srcDir("wire/$tests")

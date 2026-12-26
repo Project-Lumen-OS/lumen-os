@@ -43,7 +43,7 @@ import org.robolectric.RobolectricTestRunner;
 /** What each model of the Z9X HB line has, from Lumen's own table, the row of the model and the feature list of the unit: one that says no is enough. */
 @RunWith(RobolectricTestRunner.class)
 public final class AidlFeaturesTest {
-    private static final Path TREE = Path.of(System.getProperty("lumen.gsi")), LISTS = TREE.resolve("vendors/xgimi/hal/aidl-gmpf/test/features");
+    private static final Path TREE = Path.of(System.getProperty("lumen.root")), LISTS = TREE.resolve("vendors/xgimi/hal/aidl-gmpf/test/features");
     /** The models of the line, in the tables of the Z9X HB and of the Z6X Pro. */
     private static final List<String> MODELS = List.of("G0118", "G0130", "G0147", "G0148");
 

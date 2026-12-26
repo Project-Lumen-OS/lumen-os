@@ -336,5 +336,5 @@ public final class UpdaterTargetsTest {
         assertWithMessage("the entry of the system settings").that(answers).contains("android.settings.SYSTEM_UPDATE_SETTINGS");
     }
 
-    private static Path tree(String file) { return Path.of(System.getProperty("lumen.gsi"), file); }
+    private static Path tree(String file) { return Path.of(System.getProperty("lumen.root"), file); }
 }

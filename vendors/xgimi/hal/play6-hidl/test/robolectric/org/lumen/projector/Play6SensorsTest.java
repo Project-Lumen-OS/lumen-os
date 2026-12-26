@@ -27,7 +27,7 @@ public final class Play6SensorsTest extends Play6Session {
 
     @Test public void theTableOfTheModelIsRead() throws Exception {
         Vendor.ANSWERS.put("438", 41);
-        String table = Files.readString(Path.of(System.getProperty("lumen.gsi"), "devices/g0058/sensors.tsv"));
+        String table = Files.readString(Path.of(System.getProperty("lumen.root"), "devices/g0058/sensors.tsv"));
         Set<SensorItem> items = SensorItems.read(SensorItems.parse(table), new GmpfSensorReader().items());
         assertThat(read(items).tempSystem).isEqualTo(41);
         assertThat(order()).containsExactly("438()");

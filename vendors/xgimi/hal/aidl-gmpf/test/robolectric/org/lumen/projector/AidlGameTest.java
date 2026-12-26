@@ -24,7 +24,7 @@ public final class AidlGameTest extends GameDoorsTrace {
     @Before public void process() throws Exception {
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
         for (AidlFeatures.F f : AidlFeatures.F.values()) ReflectionHelpers.setField(f, "offByModel", false);
-        String models = Files.readString(Path.of(System.getProperty("lumen.gsi"), "devices/g0130/hal/model_features.tsv"));
+        String models = Files.readString(Path.of(System.getProperty("lumen.root"), "devices/g0130/hal/model_features.tsv"));
         ReflectionHelpers.callStaticMethod(AidlFeatures.class, "rows", ClassParameter.from(String.class, models));
         ReflectionHelpers.callStaticMethod(AidlFeatures.class, "init", ClassParameter.from(String.class, "G0130"), ClassParameter.from(String.class, "<features/>"));
     }

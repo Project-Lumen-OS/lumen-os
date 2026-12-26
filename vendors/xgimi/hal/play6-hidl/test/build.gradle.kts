@@ -21,7 +21,7 @@ plugins {
 lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/projector/P6AfRules.java")
 
 // the classes of the adapter come before those of the core with the same names, as in the recipe of the app
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
+val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.root.resolve(it).listFiles()!!.sorted() }
     .filter { it.resolve("module.conf").isFile }
 val app = lumen.projector
 val adapter = listOf("play6-hidl", "hidl", "gmpf-base").map { lumen.moduleDir.resolveSibling(it) }

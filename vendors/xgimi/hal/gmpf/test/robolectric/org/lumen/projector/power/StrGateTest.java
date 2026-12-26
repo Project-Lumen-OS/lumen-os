@@ -28,7 +28,7 @@ public final class StrGateTest {
     private final Application app = RuntimeEnvironment.getApplication();
 
     @Before public void theImageOfTheZ9xHb() throws Exception {
-        for (String line : Files.readAllLines(Path.of(System.getProperty("lumen.gsi"), "devices/g0130/image/hb_lumen_prop.txt"))) {
+        for (String line : Files.readAllLines(Path.of(System.getProperty("lumen.root"), "devices/g0130/image/hb_lumen_prop.txt"))) {
             int eq = line.indexOf('=');
             if (eq > 0 && !line.startsWith("#")) ShadowSystemProperties.override(line.substring(0, eq).trim(), line.substring(eq + 1).trim());
         }

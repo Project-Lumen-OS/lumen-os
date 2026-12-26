@@ -16,7 +16,7 @@ lumen.classes("main", listOf(lumen.moduleDir.resolve("src")), "org/lumen/airplay
     "org/lumen/airplay/cast/DlnaProbe.java", "org/lumen/airplay/AudioProgress.java", "org/lumen/airplay/NetworkAddresses.java")
 // the service and the screen; the lease on the search of screen mirroring is tested in :miracast
 val shared = listOf("lumen-common-strings", "lumen-icons", "lumen-ui").map { lumen.core(it) }
-lumen.androidClasses((shared + lumen.core("lumen-system") + lumen.moduleDir + lumen.gsi.resolve("apps/miracast")).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/airplay/CastActivity.java",
+lumen.androidClasses((shared + lumen.core("lumen-system") + lumen.moduleDir + lumen.root.resolve("apps/miracast")).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/airplay/CastActivity.java",
     "org/lumen/airplay/AirPlayService.java")
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.airplay", *(shared + lumen.moduleDir).map { it.resolve("res") }.toTypedArray())

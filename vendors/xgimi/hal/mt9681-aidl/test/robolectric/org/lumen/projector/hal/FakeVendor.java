@@ -75,7 +75,7 @@ public final class FakeVendor extends ShadowServiceManager {
         private Table(String file) {
             List<String> lines;
             try {
-                lines = Files.readAllLines(Path.of(System.getProperty("lumen.gsi"), file));
+                lines = Files.readAllLines(Path.of(System.getProperty("lumen.root"), file));
             } catch (IOException e) {
                 throw new UncheckedIOException(e);
             }

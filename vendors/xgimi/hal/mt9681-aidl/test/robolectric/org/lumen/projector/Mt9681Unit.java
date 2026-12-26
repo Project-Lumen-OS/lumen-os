@@ -69,7 +69,7 @@ public final class Mt9681Unit {
             if (line.startsWith("#") || !taken.contains(line.split("\\s+")[0])) continue;
             Matcher m = folder.matcher(line);
             assertWithMessage(line).that(m.find()).isTrue();
-            String[] own = Path.of(System.getProperty("lumen.gsi"), "vendors/xgimi/hal/mt9681-aidl/src", m.group(2)).toFile().list((d, n) -> n.endsWith("Part.java"));
+            String[] own = Path.of(System.getProperty("lumen.root"), "vendors/xgimi/hal/mt9681-aidl/src", m.group(2)).toFile().list((d, n) -> n.endsWith("Part.java"));
             assertWithMessage(line).that(own).hasLength(1);
             out.add((Mt9681Part) Class.forName(m.group(2).replace('/', '.') + "." + own[0].replace(".java", "")).getDeclaredConstructor().newInstance());
         }

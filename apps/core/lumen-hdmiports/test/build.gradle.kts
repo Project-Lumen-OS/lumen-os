@@ -11,7 +11,7 @@ plugins {
 }
 
 val src = listOf(lumen.moduleDir.resolve("src"))
-val hdmiApp = lumen.gsi.resolve("apps/tvinput")
+val hdmiApp = lumen.root.resolve("apps/tvinput")
 val modules = listOf("lumen-ui", "lumen-icons", "lumen-system").map(lumen::core)
 
 lumen.classes("main", src, "org/lumen/hdmiports/GameDevice.java", "org/lumen/hdmiports/HdmiPort.java")

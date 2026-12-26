@@ -127,7 +127,7 @@ public final class CastTest {
     @Test
     void whatAModelCanShow() throws Exception {
         // the model table: the generated asset of the tree
-        CastModels m = CastModels.parse(Files.readString(Path.of(System.getProperty("lumen.gsi"), "apps/airplay/assets/cast/models.tsv")));
+        CastModels m = CastModels.parse(Files.readString(Path.of(System.getProperty("lumen.root"), "apps/airplay/assets/cast/models.tsv")));
         assertWithMessage("Play 6 (1080p) offers no 4K").that(!m.find("G0058").mirror4k).isTrue();
         assertWithMessage("Z9X offers 4K").that(m.find("G0082").mirror4k && "horse_popular".equals(m.find("G0082").codename)).isTrue();
         assertWithMessage("X50 Ultra offers 4K").that(m.find("G0111").mirror4k).isTrue();

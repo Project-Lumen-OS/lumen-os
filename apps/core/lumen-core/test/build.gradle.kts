@@ -61,10 +61,10 @@ val treeReads = arrayOf("keys/public/lumen-module.x509.pem", "keys/public/FINGER
 tasks.test {
     lumen.readsTree(this, *treeReads)
     // SignalInfoTest: the rows of the models as they are shipped
-    lumen.fileProperty(this, "signal.z9x", lumen.gsi.resolve("vendors/xgimi/lines/z9x/signal.tsv"))
-    lumen.fileProperty(this, "signal.hb", lumen.gsi.resolve("vendors/xgimi/lines/hb/signal.tsv"))
-    lumen.fileProperty(this, "signal.mt9681", lumen.gsi.resolve("vendors/xgimi/platforms/mt9681/signal.tsv"))
-    lumen.fileProperty(this, "signal.x50", lumen.gsi.resolve("vendors/xgimi/lines/x50/signal.model.tsv"))
-    lumen.fileProperty(this, "signal.play6", lumen.gsi.resolve("devices/g0058/signal.tsv"))
+    lumen.fileProperty(this, "signal.z9x", lumen.root.resolve("vendors/xgimi/lines/z9x/signal.tsv"))
+    lumen.fileProperty(this, "signal.hb", lumen.root.resolve("vendors/xgimi/lines/hb/signal.tsv"))
+    lumen.fileProperty(this, "signal.mt9681", lumen.root.resolve("vendors/xgimi/platforms/mt9681/signal.tsv"))
+    lumen.fileProperty(this, "signal.x50", lumen.root.resolve("vendors/xgimi/lines/x50/signal.model.tsv"))
+    lumen.fileProperty(this, "signal.play6", lumen.root.resolve("devices/g0058/signal.tsv"))
 }
 tasks.named<Test>("robolectricTest") { lumen.readsTree(this, *treeReads) }

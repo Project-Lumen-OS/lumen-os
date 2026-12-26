@@ -27,7 +27,7 @@ import org.robolectric.annotation.GraphicsMode;
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(sdk = 34)
 public final class LabelFitTest {
-    private static final File TREE = new File(System.getProperty("lumen.gsi")), SHARED = new File(TREE, "apps/core/lumen-common-strings/res");
+    private static final File TREE = new File(System.getProperty("lumen.root")), SHARED = new File(TREE, "apps/core/lumen-common-strings/res");
     private static final Typeface SEMIBOLD = new Typeface.Builder(new File(TREE, "apps/core/lumen-ui/assets/fonts/InterVariable.ttf"))
             .setFontVariationSettings("'wght' 600, 'opsz' 24").setWeight(600).build();
     /** The room for a label in pixels of the design. */

@@ -15,7 +15,7 @@ import org.junit.jupiter.api.Test;
 
 /** What the signal panel reads on each model, from the tables as they are shipped. */
 class ModelRowsTest {
-    private static final Path TREE = Paths.get(System.getProperty("lumen.gsi"));
+    private static final Path TREE = Paths.get(System.getProperty("lumen.root"));
     private static final String MT9681 = "vendors/xgimi/platforms/mt9681/signal.tsv";
     /** What every MT9681 projector has. */
     private static final String PLATFORM = "hdmi_info hdr vrr allm game chip_rate range aspect edid port_hw hgig tone_map temp_light temp_system"

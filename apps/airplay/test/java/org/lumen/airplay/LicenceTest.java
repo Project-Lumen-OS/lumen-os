@@ -17,7 +17,7 @@ import org.junit.jupiter.api.Test;
  * really made of, and the app carries this NOTICE and the licence.
  */
 final class LicenceTest {
-    private static final Path APP = Path.of(System.getProperty("lumen.gsi"), "apps/airplay");
+    private static final Path APP = Path.of(System.getProperty("lumen.root"), "apps/airplay");
 
     @Test void theNoticeNamesTheCommitOfEverySubmodule() throws Exception {
         String notice = Files.readString(APP.resolve("NOTICE"));

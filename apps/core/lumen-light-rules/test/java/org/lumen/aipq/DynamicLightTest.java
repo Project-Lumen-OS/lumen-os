@@ -256,7 +256,7 @@ final class DynamicLightTest {
     @Test
     void theFileThatIsShippedIsRead() throws Exception {
         List<String> wrong = new ArrayList<>();
-        DynamicLight.Tuning t = DynamicLight.Tuning.parse(Files.readAllLines(new File(System.getProperty("lumen.gsi"), "apps/core/lumen-light-rules/assets/lumen_aipq/dynamic_light.tsv").toPath()), wrong);
+        DynamicLight.Tuning t = DynamicLight.Tuning.parse(Files.readAllLines(new File(System.getProperty("lumen.root"), "apps/core/lumen-light-rules/assets/lumen_aipq/dynamic_light.tsv").toPath()), wrong);
         assertThat(wrong).isEmpty();
         assertThat(t.values()).isEqualTo(DynamicLight.Tuning.DEFAULT.values());
         assertThat(t.values()).isEqualTo(new int[] {100, 450, 850, 150, 350, 60, 4, 5, 200, 4, 100, 1500, 5, 2000, 24, 120, 9, 320, 180, 0});

@@ -19,7 +19,7 @@ import java.util.stream.Stream;
 
 /** A model of the tree with the finished menu that its packages get (the task `models`). */
 public final class Model {
-    private static final Path MODELS = Path.of(System.getProperty("lumen.models")), TREE = Path.of(System.getProperty("lumen.gsi"));
+    private static final Path MODELS = Path.of(System.getProperty("lumen.models")), TREE = Path.of(System.getProperty("lumen.root"));
     private static final Map<String, Model> ALL = new TreeMap<>();
 
     static {

@@ -22,7 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
  * projector. It never writes to the vendor, and a copy that is not whole does not say that it is.
  */
 public final class LaserTableCopyTest {
-    private static final Path SCRIPT = Path.of(System.getProperty("lumen.gsi"), "vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh");
+    private static final Path SCRIPT = Path.of(System.getProperty("lumen.root"), "vendors/xgimi/hal/mt9681-aidl/image/lumen_wbtable.sh");
     private static final String MODEL = "ro.boot.xgimi.modelname", OTHER_LENS = "wbElecsEN_LENS_FIVE_SEG_iris0LvL0.json";
     private static final int MOST = 200;
 

@@ -60,7 +60,7 @@ public final class HidlPictureTest extends GmpfSession {
     @Override protected void report(int type, String value) { FakeHwBinder.event(type, value); }
 
     private void on(String data) {
-        PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.gsi"), data, "picture_modes.tsv")));
+        PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.root"), data, "picture_modes.tsv")));
         boot();
         Vendor.ANSWERS.put("667", 1);
         menu = HidlRows.menu(app);
@@ -399,7 +399,7 @@ public final class HidlPictureTest extends GmpfSession {
     private void t10(int type, int level) throws Exception {
         OwnCalls.ofTheT10(true);
         film(SDR, SPORT);
-        PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.gsi"), T10, "picture_modes.tsv")));
+        PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.root"), T10, "picture_modes.tsv")));
         Vendor.keeps("g2 31", BLACK);
         for (String write : new String[] {"g2 30", "g2 31"}) Vendor.ANSWERS.put(write, 1);       // it says yes
         Vendor.ANSWERS.put(BLACK, type);

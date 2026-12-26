@@ -19,7 +19,7 @@ import org.robolectric.RobolectricTestRunner;
 /** The numbers in the table of the keys, which a program writes, are those of Android for the names in the tables of the remotes. */
 @RunWith(RobolectricTestRunner.class)
 public final class KeyCodesTest {
-    private static final Path REMOTES = Path.of(System.getProperty("lumen.gsi"), "vendors/xgimi/remotes");
+    private static final Path REMOTES = Path.of(System.getProperty("lumen.root"), "vendors/xgimi/remotes");
 
     /** The number of a key in Android, 0 for the - of a table. */
     private static int android(String name) {

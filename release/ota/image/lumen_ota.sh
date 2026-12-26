@@ -398,9 +398,8 @@ rollback() {  # reason -> 0: the other slot is active and the reboot is requeste
       merge_state
       case "$MS" in
         merging) nr="the snapshot merge has started" ;;
-        # cancelled in fastbootd ('fastboot snapshot-update cancel', typed by hand; 'lumen-install rescue' stops
-        # on an update and never cancels): a later write of this slot's system lands on storage the old slot
-        # shares with it under Virtual A/B, so no way back
+        # cancelled in fastbootd ('fastboot snapshot-update cancel', typed by hand): a later write of this slot's
+        # system lands on storage the old slot shares with it under Virtual A/B, so no way back
         cancelled) nr="the update was cancelled (system written again)" ;;
         ''|other) [ "$HK" = bootctl ] && nr="the snapshot merge status is unknown (boot HAL)" ;;
       esac

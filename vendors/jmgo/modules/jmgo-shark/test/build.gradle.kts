@@ -34,7 +34,7 @@ sourceSets.named("android") {
 tasks.test {
     lumen.fileProperty(this, "shark.functions", tables.resolve("functions.tsv"))
     lumen.fileProperty(this, "shark.transactions", tables.resolve("transactions.tsv"))
-    lumen.fileProperty(this, "jmgo.light", lumen.gsi.resolve("devices/kd11cn/hal/light.tsv"))
+    lumen.fileProperty(this, "jmgo.light", lumen.root.resolve("devices/kd11cn/hal/light.tsv"))
 }
 
 pitest {

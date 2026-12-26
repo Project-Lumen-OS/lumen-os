@@ -88,7 +88,7 @@ final class FilesOnScreen {
 
     FilesOnScreen() throws Exception {
         NamedResources.use(R.class);
-        File tree = new File(System.getProperty("lumen.gsi"));
+        File tree = new File(System.getProperty("lumen.root"));
         Map<String, String> texts = AppTexts.names(AppTexts.shown("", new File(tree, "apps/core/lumen-common-strings/res"), new File(tree, "apps/files/res")));
         texts.put("files_units", "KB|MB|GB|TB");
         NamedResources.texts(texts);

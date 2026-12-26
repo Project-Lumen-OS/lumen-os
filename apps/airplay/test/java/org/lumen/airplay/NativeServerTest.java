@@ -21,7 +21,7 @@ import org.junit.jupiter.api.io.TempDir;
 
 /** The clocks of the native server: the sources that the app is built from, compiled for this computer, with a sender and a network that a simulation plays (test/native). */
 final class NativeServerTest {
-    private static final Path TREE = Path.of(System.getProperty("lumen.gsi"));
+    private static final Path TREE = Path.of(System.getProperty("lumen.root"));
     private static final Path OWN = TREE.resolve("apps/airplay/test/native"), OTHERS = TREE.resolve("apps/third_party");
     @TempDir Path dir;
 

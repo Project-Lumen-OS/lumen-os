@@ -97,7 +97,7 @@ public final class BootWindowTest {
 
     @Test
     void theBootOfAnX50() throws IOException {
-        List<Row> x50 = load(Path.of(System.getProperty("lumen.gsi"), "apps/tvinput/test/boot_x50_g0111.tsv"));
+        List<Row> x50 = load(Path.of(System.getProperty("lumen.root"), "apps/tvinput/test/boot_x50_g0111.tsv"));
         long screen = at(x50, "boot_screen_end", 0);
 
         // the reported case: HDMI 1 = the eARC port with the soundbar, auto switch on, return home off

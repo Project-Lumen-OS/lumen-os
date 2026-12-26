@@ -25,7 +25,7 @@ import org.junit.jupiter.api.Test;
  * under the same name, so a test can run only one of them, and the others are read here.
  */
 public final class PartsTest {
-    private static final Path TREE = Path.of(System.getProperty("lumen.gsi"));
+    private static final Path TREE = Path.of(System.getProperty("lumen.root"));
 
     /** The adapters with optional parts, and what each calls one. */
     private static final Map<String, String> ADAPTERS = Map.of("mt9681-aidl", "Mt9681Part", "gmpf", "GmpfPart");

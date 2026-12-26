@@ -32,7 +32,7 @@ public final class LegacyPrefsTest {
         return f.exists() ? new String(Files.readAllBytes(f.toPath()), "UTF-8") : null;
     }
 
-    private final File table = new File(System.getProperty("lumen.gsi"), "platform/image/lumen_legacy_names.tsv");
+    private final File table = new File(System.getProperty("lumen.root"), "platform/image/lumen_legacy_names.tsv");
     private final List<String[]> rows = LegacyPrefs.rows(table);
 
     /** Every name moves to one of its own: two old files under one new name would be the settings of one of them lost. */

@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test;
 
 /** The sensors.tsv of the models: a name that no item has would be a row that never comes. */
 public final class SensorTablesTest {
-    private static final Path TREE = Path.of(System.getProperty("lumen.gsi"));
+    private static final Path TREE = Path.of(System.getProperty("lumen.root"));
 
     private static List<Path> tables() throws IOException {
         List<Path> out = new ArrayList<>();

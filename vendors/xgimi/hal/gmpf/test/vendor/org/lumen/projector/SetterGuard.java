@@ -56,7 +56,7 @@ final class SetterGuard {
     }
 
     private static List<String[]> lines(String table) throws Exception {
-        return Files.readAllLines(Path.of(System.getProperty("lumen.gsi"), table)).stream().filter(l -> !l.startsWith("#")).map(l -> l.split("\t")).toList();
+        return Files.readAllLines(Path.of(System.getProperty("lumen.root"), table)).stream().filter(l -> !l.startsWith("#")).map(l -> l.split("\t")).toList();
     }
 
     void close() { hal.shutdownNow(); }

@@ -50,7 +50,7 @@ plugins {
     id("lumen.robolectric")
 }
 
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
+val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.root.resolve(it).listFiles()!!.sorted() }
     .filter { it.resolve("module.conf").isFile }
 val plain = modules.map { it.resolve("src") }.filter { it.isDirectory }
 val app = lumen.projector.map { it.resolve("src") }.filter { it.isDirectory }
@@ -68,18 +68,18 @@ tasks.named<Test>("test") {
 }
 
 // the rules of the game mode, and how each family writes it
-lumen.classes("main", app + listOf("gmpf", "gmpf-base", "mt9681-aidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") } + plain,
+lumen.classes("main", app + listOf("gmpf", "gmpf-base", "mt9681-aidl").map { lumen.root.resolve("vendors/xgimi/hal/$it/src") } + plain,
     *listOf("GameState", "GameHold", "GameKeep", "GameSession", "GameTypeAuto", "GameSwitch", "Mt9681GameSteps", "PictureResets").map { "org/lumen/projector/game/$it.java" }.toTypedArray())
 
 // when a sound setting is written again, and how often an absent audio policy is asked
-lumen.classes("main", app + lumen.gsi.resolve("vendors/xgimi/hal/hidl-gmpf/src"),
+lumen.classes("main", app + lumen.root.resolve("vendors/xgimi/hal/hidl-gmpf/src"),
     *listOf("AudioPortRules", "EqWrite", "WakeReapply").map { "org/lumen/projector/audio/$it.java" }.toTypedArray())
 
 // what has to be over the picture for the eyes of somebody near the lens
-lumen.classes("main", listOf(lumen.gsi.resolve("vendors/xgimi/hal/gmpf-base/src")), "org/lumen/projector/eye/EyeRequest.java")
+lumen.classes("main", listOf(lumen.root.resolve("vendors/xgimi/hal/gmpf-base/src")), "org/lumen/projector/eye/EyeRequest.java")
 
 // the picture modes and the menu rules of the gmpf families
-lumen.classes("main", app + listOf("gmpf", "gmpf-base", "hidl-gmpf", "aidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
+lumen.classes("main", app + listOf("gmpf", "gmpf-base", "hidl-gmpf", "aidl-gmpf", "play6-hidl").map { lumen.root.resolve("vendors/xgimi/hal/$it/src") }, "org/lumen/projector/picture/PictureModes.java",
     "org/lumen/projector/ak/StockPattern.java", "org/lumen/projector/panel/HidlStock.java", "org/lumen/projector/panel/AidlStock.java", "org/lumen/projector/panel/Play6MenuGates.java",
     "org/lumen/menu/ElderColorRule.java", "org/lumen/aipq/DynamicBlack.java")
 
@@ -94,7 +94,7 @@ tasks.named<Test>("test") {
 }
 
 // the cards and the power key reach the menu, and the menu reaches into most of the shared modules. The adapter of the MT9681 stands behind Family here
-val adapters = listOf("mt9681-aidl", "gmpf-base", "gmpf", "hidl", "hidl-gmpf", "play6-hidl").map { lumen.gsi.resolve("vendors/xgimi/hal/$it") }
+val adapters = listOf("mt9681-aidl", "gmpf-base", "gmpf", "hidl", "hidl-gmpf", "play6-hidl").map { lumen.root.resolve("vendors/xgimi/hal/$it") }
 lumen.androidClasses(plain + app + adapters.map { it.resolve("src") } + adapters[0].resolve("test/parts"),
     *listOf("App", "BootReceiver", "KeyReceiver", "dream/ClockDream", "eye/EyeKeys", "geometry/OwedStore", "home/HomeScreens", "home/PanelRequestReceiver", "panel/CornerPanel", "panel/GameMenuIo", "panel/PlacementRows",
         "panel/ZoomPanel", "power/LevelLoan", "power/OtaStateReceiver", "power/PowerKey", "power/SleepRule", "sys/AndroidBoot", "sys/CastOff", "video/VideoCards", "video/VideoFormat")
@@ -110,7 +110,7 @@ sourceSets["robolectricTest"].java.srcDirs(listOf("support", "screen").map { lum
 tasks.named<Test>("robolectricTest") {
     lumen.readsTree(this, "devices", "vendors/xgimi/lines")
     lumen.fileProperties(this, mapOf("projector.models" to ofModels, "lumen.models" to ofModels))
-    lumen.fileProperty(this, "projector.parts", lumen.gsi.resolve("apps/LumenProjector/parts"))
+    lumen.fileProperty(this, "projector.parts", lumen.root.resolve("apps/LumenProjector/parts"))
     lumen.fileProperty(this, "projector.menu.texts", lumen.core("lumen-menu").resolve("res/values/lumen_strings_menu.xml"))
     lumen.fileProperty(this, "projector.font", lumen.core("lumen-ui").resolve("assets/fonts/InterVariable.ttf"))
 }

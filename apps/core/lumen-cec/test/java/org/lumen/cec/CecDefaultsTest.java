@@ -28,7 +28,7 @@ final class CecDefaultsTest {
     private final List<String> log = new ArrayList<>();
 
     private static CecDefaults shipped() throws IOException {
-        return CecDefaults.parse(Files.readString(Path.of(System.getProperty("lumen.gsi"), "devices/_image/cec_defaults.tsv")));
+        return CecDefaults.parse(Files.readString(Path.of(System.getProperty("lumen.root"), "devices/_image/cec_defaults.tsv")));
     }
 
     /** A table with every default and nothing else. */

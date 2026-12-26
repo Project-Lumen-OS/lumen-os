@@ -27,10 +27,10 @@ plugins {
 }
 
 // the session reaches the focus card, the keystone screens and the menu, so the compiler takes what it needs of the whole app
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
+val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.root.resolve(it).listFiles()!!.sorted() }
     .filter { it.resolve("module.conf").isFile }
 val app = lumen.projector
-val adapter = listOf("gmpf-base", "gmpf", "aidl-gmpf").map { lumen.moduleDir.resolveSibling(it) } + lumen.gsi.resolve("vendors/xgimi/lines/hb/app/parts")
+val adapter = listOf("gmpf-base", "gmpf", "aidl-gmpf").map { lumen.moduleDir.resolveSibling(it) } + lumen.root.resolve("vendors/xgimi/lines/hb/app/parts")
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/App.java",
     "org/lumen/projector/power/PowerPolicy.java",
     "org/lumen/projector/panel/GmpfSensorReader.java", "org/lumen/projector/power/StrNoticeRules.java",
@@ -39,7 +39,7 @@ lumen.resourceNames("org.lumen.projector", *(modules + app + adapter).map { it.r
 lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 lumen.classes("main", listOf("vendors/xgimi/hal/aidl-gmpf/src", "apps/LumenProjector/parts/quick-3d/src", "apps/core/lumen-core/src", "apps/core/lumen-menu/src",
-    "apps/core/lumen-module-api/src", "apps/core/lumen-netapi/src").map(lumen.gsi::resolve), "org/lumen/projector/display/RuntimeStereo.java",
+    "apps/core/lumen-module-api/src", "apps/core/lumen-netapi/src").map(lumen.root::resolve), "org/lumen/projector/display/RuntimeStereo.java",
     "org/lumen/projector/panel/ColorSpaceRule.java")
 // the vendor raises the light for 3D and leaves it there: this class gives the level of the user back
 pitest { targetClasses = setOf("org.lumen.projector.display.RuntimeStereo*") }

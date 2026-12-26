@@ -125,7 +125,7 @@ final class Ext4Test {
         Scenario s = scenario(model, false);
         boolean flat = model.equals("hb");
         File sys = new File(s.root, "stock/system"), apex = dir();
-        List<String> lines = Files.readAllLines(new File(System.getProperty("lumen.gsi"), list).toPath());
+        List<String> lines = Files.readAllLines(new File(System.getProperty("lumen.root"), list).toPath());
         StringBuilder out = new StringBuilder();
         int n = 0, inApex = 0;
         for (String line : lines) {

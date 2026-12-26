@@ -31,7 +31,7 @@ public final class HidlSensorsTest extends GmpfSession {
     @Override protected void report(int type, String value) { FakeHwBinder.event(type, value); }
 
     @Test public void theTableOfTheModelIsRead() throws Exception {
-        String table = Files.readString(Path.of(System.getProperty("lumen.gsi"), "vendors/xgimi/lines/z9x/sensors.tsv"));
+        String table = Files.readString(Path.of(System.getProperty("lumen.root"), "vendors/xgimi/lines/z9x/sensors.tsv"));
         Set<SensorItem> model = SensorItems.parse(table), items = SensorItems.read(model, new GmpfSensorReader().items());
         assertThat(items).isEqualTo(model);
         boot();

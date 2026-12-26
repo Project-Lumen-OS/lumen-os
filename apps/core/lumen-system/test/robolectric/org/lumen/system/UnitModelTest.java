@@ -23,7 +23,7 @@ public final class UnitModelTest {
     /** A new maker is a line in its vendor.conf and one in the class. */
     @Test public void everyMakerIsAsked() throws IOException {
         List<String> props = new ArrayList<>();
-        try (Stream<Path> makers = Files.list(Path.of(System.getProperty("lumen.gsi"), "vendors"))) {
+        try (Stream<Path> makers = Files.list(Path.of(System.getProperty("lumen.root"), "vendors"))) {
             for (Path conf : makers.map(m -> m.resolve("vendor.conf")).filter(Files::isRegularFile).sorted().toList()) {
                 Files.readAllLines(conf).stream().filter(l -> l.startsWith("model_prop=")).forEach(l -> props.add(l.substring("model_prop=".length()).trim()));
             }

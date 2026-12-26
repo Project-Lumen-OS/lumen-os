@@ -114,7 +114,7 @@ final class RealStockTest {
         Ext4 x = Ext4.open(pl.file, pl.offset, pl.size);
         String from = "/apex/com.android.vndk.v34/";
         int n = 0;
-        for (Blobs.Line l : Blobs.parse(new String(Files.readAllBytes(new File(System.getProperty("lumen.gsi"), "release/ota/image/blobs_allow.txt").toPath()), StandardCharsets.UTF_8)).lines) {
+        for (Blobs.Line l : Blobs.parse(new String(Files.readAllBytes(new File(System.getProperty("lumen.root"), "release/ota/image/blobs_allow.txt").toPath()), StandardCharsets.UTF_8)).lines) {
             if (!l.src.startsWith(from)) continue;
             Ext4.Inode at = x.root();
             for (String c : l.src.substring(from.length()).split("/")) at = x.inode(x.child(at, c));

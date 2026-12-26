@@ -19,7 +19,7 @@ import org.junit.jupiter.api.Test;
  * neither, headphones play at full level or hardly at all.
  */
 final class BluetoothVolumeOfTheImagesTest {
-    private static final File TREE = new File(System.getProperty("lumen.gsi"));
+    private static final File TREE = new File(System.getProperty("lumen.root"));
     private static final String PROP = "persist.bluetooth.disableabsvol";
 
     private static String read(String path) throws Exception {

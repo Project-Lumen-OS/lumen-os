@@ -71,7 +71,7 @@ final class PlannerTest {
     /** the trial image, the files of the stock and Google services fit into a real Z9X beside its stock */
     @Test
     void theRealSizesFitWithGoogleServices() throws Exception {
-        String al = new String(Files.readAllBytes(new File(System.getProperty("lumen.gsi"), "release/ota/image/gapps_allow.txt").toPath()), StandardCharsets.UTF_8);
+        String al = new String(Files.readAllBytes(new File(System.getProperty("lumen.root"), "release/ota/image/gapps_allow.txt").toPath()), StandardCharsets.UTF_8);
         Lp.Spec sp = Updates.z9xSpec("_a", "_b");
         sp.fresh.put(Google.PART, Erofs.layout(Google.items(Google.parseAllow(al).get(0))).bytes());
         sp.drop.remove(Google.PART);

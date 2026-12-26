@@ -24,7 +24,7 @@ public final class UpdaterTextsTest {
     /** The text {@code name} of a res folder by its folder ("values", "values-de"): what aapt2 puts into the app. */
     private static Map<String, String> text(String res, String name) throws Exception {
         Map<String, String> out = new TreeMap<>();
-        File[] folders = new File(System.getProperty("lumen.gsi"), res).listFiles((d, n) -> n.startsWith("values"));
+        File[] folders = new File(System.getProperty("lumen.root"), res).listFiles((d, n) -> n.startsWith("values"));
         for (File folder : folders) {
             for (File file : folder.listFiles((d, n) -> n.endsWith(".xml"))) {
                 NodeList all = DocumentBuilderFactory.newInstance().newDocumentBuilder().parse(file).getElementsByTagName("string");

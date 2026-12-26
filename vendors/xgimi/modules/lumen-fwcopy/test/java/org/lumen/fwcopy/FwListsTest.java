@@ -20,7 +20,7 @@ import org.lumen.models.Models;
 
 /** The lists that an image carries for update_engine and for the updater are those of the model, wherever they are written down. */
 final class FwListsTest {
-    private static final Path TREE = Path.of(System.getProperty("lumen.gsi"));
+    private static final Path TREE = Path.of(System.getProperty("lumen.root"));
 
     /** KEY=VALUE rows; a line that adds one to those of the stock begins with a plus. A key that stands twice has both values, which no list is. */
     private static Properties properties(String text) {

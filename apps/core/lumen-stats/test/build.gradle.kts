@@ -31,11 +31,11 @@ val manifests = lumen.manifests()
 tasks.test {
     // each class in a process of its own: an app reads its unit once, and RealSenders gives the senders another address
     setForkEvery(1)
-    lumen.fileProperty(this, "version.codes", lumen.gsi.resolve("image-plan/contracts/version_codes.tsv"))
+    lumen.fileProperty(this, "version.codes", lumen.root.resolve("image-plan/contracts/version_codes.tsv"))
     lumen.fileProperty(this, "lumen.models", models)
     lumen.fileProperty(this, "lumen.manifests", manifests)
-    lumen.readsTree(this, *fileTree(lumen.gsi) {
+    lumen.readsTree(this, *fileTree(lumen.root) {
         include("apps/core/*/module.conf", "vendors/*/modules/*/module.conf")
         exclude("**/test/**", "**/build/**")
-    }.map { it.relativeTo(lumen.gsi).path }.sorted().toTypedArray())
+    }.map { it.relativeTo(lumen.root).path }.sorted().toTypedArray())
 }

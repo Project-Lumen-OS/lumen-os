@@ -17,4 +17,4 @@ lumen.classes("main", src, *names("FinalInstall", "HotspotProblem", "HotspotRule
 lumen.androidClasses(src, *names("AnimationSpeed", "ColourVision", "LegacyPrefs", "ProjectorApp", "ScreensaverDelay", "ScreensaverDreams", "SystemPages", "UnitModel"))
 
 tasks.named<Test>("robolectricTest") { lumen.readsTree(this, "platform/image/lumen_legacy_names.tsv",
-    *lumen.gsi.resolve("vendors").listFiles()!!.map { "vendors/${it.name}/vendor.conf" }.filter { lumen.gsi.resolve(it).isFile }.sorted().toTypedArray()) }
+    *lumen.root.resolve("vendors").listFiles()!!.map { "vendors/${it.name}/vendor.conf" }.filter { lumen.root.resolve(it).isFile }.sorted().toTypedArray()) }

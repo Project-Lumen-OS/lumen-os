@@ -19,7 +19,7 @@ sourceSets.main {
 }
 
 // the assistant shows itself through the menu's windows, and the menu reaches into most of the shared modules
-val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
+val modules = lumen.root.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
 lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory },
     "org/lumen/voice/MicKey.java", "org/lumen/voice/VoiceKeyActivity.java")
 lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())
@@ -27,7 +27,7 @@ lumen.resourceNames("org.lumen.icons")
 lumen.resourceNames("org.lumen.remote.art")
 
 // the languages that the menu offers have to be languages that the assistant can store
-tasks.named<Test>("robolectricTest") { lumen.fileProperty(this, "menu", lumen.gsi.resolve("devices/_menu/base.menu.json")) }
+tasks.named<Test>("robolectricTest") { lumen.fileProperty(this, "menu", lumen.root.resolve("devices/_menu/base.menu.json")) }
 
 pitest {
     targetClasses = setOf("org.lumen.voice.*")

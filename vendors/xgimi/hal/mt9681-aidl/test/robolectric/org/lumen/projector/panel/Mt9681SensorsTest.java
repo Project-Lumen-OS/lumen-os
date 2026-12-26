@@ -18,7 +18,7 @@ import org.robolectric.annotation.Config;
 public final class Mt9681SensorsTest {
     @Test
     public void theReaderKnowsEveryItemOfTheTable() throws Exception {
-        String table = Files.readString(Path.of(System.getProperty("lumen.gsi"), "vendors/xgimi/platforms/mt9681/sensors.tsv"));
+        String table = Files.readString(Path.of(System.getProperty("lumen.root"), "vendors/xgimi/platforms/mt9681/sensors.tsv"));
         assertThat(new Mt9681SensorReader().items()).containsAtLeastElementsIn(SensorItems.parse(table));
     }
 }

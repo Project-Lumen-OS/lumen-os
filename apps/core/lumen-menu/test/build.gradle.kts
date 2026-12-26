@@ -29,7 +29,7 @@ lumen.classes("main", listOf(src) + shared, "org/lumen/menu/**/*.java", "org/lum
     "org/lumen/ui/theme/Theme.java")
 
 // the menu reaches into most of the shared modules, as in every projector app
-val modules = lumen.gsi.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
+val modules = lumen.root.resolve("apps/core").listFiles()!!.filter { it.resolve("module.conf").isFile }.sorted()
 lumen.androidClasses((modules + lumen.projector).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/panel/MenuController.java",
     "org/lumen/projector/panel/AppStore.java", "org/lumen/projector/panel/KeyPlaces.java", "org/lumen/projector/panel/MenuRemote.java",
     "org/lumen/projector/panel/PowerMenu.java", "org/lumen/projector/panel/SleepTimerNotice.java", "org/lumen/projector/ui/ToolWindow.java",
@@ -44,7 +44,7 @@ for (set in listOf("test", "robolectricTest")) sourceSets[set].java.srcDirs("sup
 sourceSets["robolectricTest"].java.srcDir("screen")
 
 val models = lumen.models()
-val layers = fileTree(lumen.gsi) { include("vendors/**/*.menu.json", "vendors/**/res/xml/global_keys.xml") }.files.map { it.relativeTo(lumen.gsi).path }.sorted()
+val layers = fileTree(lumen.root) { include("vendors/**/*.menu.json", "vendors/**/res/xml/global_keys.xml") }.files.map { it.relativeTo(lumen.root).path }.sorted()
 for (name in listOf("test", "robolectricTest")) tasks.named<Test>(name) {
     lumen.fileProperty(this, "lumen.models", models)
     lumen.readsTree(this, "devices", "vendors/xgimi/remotes/focus_guide.tsv", "apps/overlays/framework/res/xml/global_keys.xml", "apps/core/lumen-menu/res", "apps/core/lumen-common-strings/res", "apps/core/lumen-parental/res",

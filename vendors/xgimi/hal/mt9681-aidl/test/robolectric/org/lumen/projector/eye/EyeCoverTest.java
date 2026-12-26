@@ -129,7 +129,7 @@ public final class EyeCoverTest {
 
     /** The rule names another app of the image: under any other name its cover would be an app like any other. */
     @Test public void theCoverIsLumenEyeGuard() throws Exception {
-        String manifest = Files.readString(Path.of(System.getProperty("lumen.gsi"), "vendors/xgimi/apps/eyeguard/AndroidManifest.xml"));
+        String manifest = Files.readString(Path.of(System.getProperty("lumen.root"), "vendors/xgimi/apps/eyeguard/AndroidManifest.xml"));
         assertThat(manifest).contains("package=\"" + EyeCover.GUARD + "\"");
     }
 

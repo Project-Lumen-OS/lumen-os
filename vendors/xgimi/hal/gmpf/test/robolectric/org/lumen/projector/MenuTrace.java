@@ -295,7 +295,7 @@ public abstract class MenuTrace extends MenuSession {
     }
 
     private void check(String golden) throws IOException {
-        Path tree = Path.of(System.getProperty("lumen.gsi")), file = tree.resolve(golden);
+        Path tree = Path.of(System.getProperty("lumen.root")), file = tree.resolve(golden);
         String got = record.toString();
         if (Files.isRegularFile(file) && Files.readString(file).equals(got)) return;
         File out = tree.resolve("build").resolve(file.getFileName()).toFile();

@@ -38,7 +38,7 @@ final class UcontrolKeysTest {
 
     private static Map<Integer, String> layout(String kl) throws IOException {
         Map<Integer, String> keys = new HashMap<>();
-        for (String line : Files.readAllLines(Paths.get(System.getProperty("lumen.gsi"), kl), StandardCharsets.UTF_8)) {
+        for (String line : Files.readAllLines(Paths.get(System.getProperty("lumen.root"), kl), StandardCharsets.UTF_8)) {
             String[] w = line.replaceAll("#.*", "").trim().split("\\s+");
             if (w.length >= 3 && w[0].equals("key")) keys.put(Integer.parseInt(w[1]), w[2]);
         }

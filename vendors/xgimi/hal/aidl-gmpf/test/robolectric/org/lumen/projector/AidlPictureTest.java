@@ -67,7 +67,7 @@ public final class AidlPictureTest extends GmpfSession {
 
     /** The app on a unit of {@code model}, its tables read as at the app's start. */
     private void on(String model) throws Exception {
-        Path data = Path.of(System.getProperty("lumen.gsi"), "devices", model.toLowerCase(java.util.Locale.ROOT), "hal");
+        Path data = Path.of(System.getProperty("lumen.root"), "devices", model.toLowerCase(java.util.Locale.ROOT), "hal");
         for (AidlFeatures.F f : AidlFeatures.F.values()) ReflectionHelpers.setField(f, "offByModel", false);
         ReflectionHelpers.callStaticMethod(AidlFeatures.class, "rows", ClassParameter.from(String.class, Files.readString(data.resolve("model_features.tsv"))));
         ReflectionHelpers.callStaticMethod(AidlFeatures.class, "init", ClassParameter.from(String.class, model), ClassParameter.from(String.class, "<features/>"));

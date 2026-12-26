@@ -90,7 +90,7 @@ final class HomeOnScreen {
 
     HomeOnScreen() throws Exception {
         NamedResources.use(R.class);
-        File tree = new File(System.getProperty("lumen.gsi"));
+        File tree = new File(System.getProperty("lumen.root"));
         Map<String, String> texts = AppTexts.names(AppTexts.shown("", new File(tree, "apps/core/lumen-common-strings/res"), new File(tree, "apps/home/res")));
         NamedResources.texts(texts);
         Tv.NEXT.clear();
@@ -111,7 +111,7 @@ final class HomeOnScreen {
 
     /** Home's own assets: the looks and the table of the apps that play a title. */
     private void assets() throws Exception {
-        Path from = Path.of(System.getProperty("lumen.gsi"), "apps/home/assets");
+        Path from = Path.of(System.getProperty("lumen.root"), "apps/home/assets");
         File zip = File.createTempFile("home", ".zip", app.getCacheDir());
         try (ZipOutputStream z = new ZipOutputStream(new FileOutputStream(zip)); Stream<Path> all = Files.walk(from)) {
             for (Path p : (Iterable<Path>) all.filter(Files::isRegularFile).sorted()::iterator) {

@@ -28,7 +28,7 @@ public final class Play6GuardTest {
     @Before public void aPlay6() throws Exception {
         ShadowProcess.setPid(1_000_003);                                  // no number that a test sends
         Vendor.reset();
-        PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.gsi"), "devices/g0058/hal/picture_modes.tsv")));
+        PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.root"), "devices/g0058/hal/picture_modes.tsv")));
         g = new Play6Gmpf();
         assertThat(g.connect()).isTrue();
         guard = SetterGuard.hidl("vendors/xgimi/hal-tables/gmpf-hidl/play6-v1.7.116.tsv");

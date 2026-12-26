@@ -38,7 +38,7 @@ import org.robolectric.annotation.Config;
 public final class MenuLabelsTest {
     /** The menu's own texts, and those of others that it says as well. */
     private static final File[] RES = Stream.of("lumen-menu", "lumen-common-strings", "lumen-parental")
-            .map(module -> new File(System.getProperty("lumen.gsi"), "apps/core/" + module + "/res")).toArray(File[]::new);
+            .map(module -> new File(System.getProperty("lumen.root"), "apps/core/" + module + "/res")).toArray(File[]::new);
 
     private Application app;
 

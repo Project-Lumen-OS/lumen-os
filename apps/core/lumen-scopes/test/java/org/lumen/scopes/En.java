@@ -26,7 +26,7 @@ final class En implements Words {
         while (m.find()) text.put(m.group(1), m.group(2).replace("\\'", "'").replace("&amp;", "&"));
     }
 
-    static File tree(String path) { return new File(System.getProperty("lumen.gsi"), path); }
+    static File tree(String path) { return new File(System.getProperty("lumen.root"), path); }
 
     static String read(String path) {
         try {

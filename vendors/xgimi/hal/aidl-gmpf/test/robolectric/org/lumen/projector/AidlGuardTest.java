@@ -52,7 +52,7 @@ public final class AidlGuardTest {
 
     /** The tables of a model of the line, read as at the start of the app. */
     private static void on(String model) throws Exception {
-        Path data = Path.of(System.getProperty("lumen.gsi"), "devices", model.toLowerCase(Locale.ROOT), "hal");
+        Path data = Path.of(System.getProperty("lumen.root"), "devices", model.toLowerCase(Locale.ROOT), "hal");
         for (AidlFeatures.F f : AidlFeatures.F.values()) ReflectionHelpers.setField(f, "offByModel", false);
         ReflectionHelpers.callStaticMethod(AidlFeatures.class, "rows", ClassParameter.from(String.class, Files.readString(data.resolve("model_features.tsv"))));
         ReflectionHelpers.callStaticMethod(AidlFeatures.class, "init", ClassParameter.from(String.class, model), ClassParameter.from(String.class, "<features/>"));

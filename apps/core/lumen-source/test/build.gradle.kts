@@ -9,5 +9,5 @@ lumen.classes("main", listOf(lumen.moduleDir, lumen.core("lumen-hdmiports")).map
 val models = lumen.models()
 tasks.test {
     lumen.fileProperty(this, "lumen.models", models)
-    lumen.readsTree(this, *fileTree(lumen.gsi) { include("devices/*/source.tsv", "vendors/*/*/*/source.tsv") }.map { it.relativeTo(lumen.gsi).path }.sorted().toTypedArray())
+    lumen.readsTree(this, *fileTree(lumen.root) { include("devices/*/source.tsv", "vendors/*/*/*/source.tsv") }.map { it.relativeTo(lumen.root).path }.sorted().toTypedArray())
 }

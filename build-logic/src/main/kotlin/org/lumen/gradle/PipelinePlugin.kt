@@ -21,19 +21,17 @@ class PipelinePlugin : Plugin<Project> {
             group = "verification"
             description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the notes of the next releases, what may be public and its licences, the places of the scripts, " +
                 "network addresses, camera and microphone permissions, windows over a video. Part of check."
-            // A copy of a part of the tree for the test of one module has none of these projects.
-            if (p.findProject(":generate") != null) dependsOn(
+            dependsOn(
                 // no committed file that a program makes of a table is behind its table
                 ":generate:guardGenerated",
                 // no screen has a colour, a size or a duration of its own
-                ":generate:guardTheme")
-            // every change for users is told, in both languages
-            if (p.findProject(":release") != null) dependsOn(":release:guardNotes",
+                ":generate:guardTheme",
+                // every change for users is told, in both languages
+                ":release:guardNotes",
                 // nothing goes out that is not ours to show, and every file has its licence
                 ":release:guardSource",
                 // a projector takes an add-on by these lists alone
-                ":release:guardAddOns")
-            if (p.findProject(":kt") != null) dependsOn(
+                ":release:guardAddOns",
                 // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt
                 // net-endpoints check: purpose, payload, switch; Lumen's servers exactly what No contact cuts)
                 ":kt:guardNetEndpoints",
@@ -44,8 +42,7 @@ class PipelinePlugin : Plugin<Project> {
                 // no Python, and shell only where it is at home (kt scripts check)
                 ":kt:guardScripts",
                 // every text that people read is there in every language, once, and written like the others, and every file that a document or a program names is there (kt texts check)
-                ":kt:guardTexts")
-            if (p.findProject(":image-plan") != null) dependsOn(
+                ":kt:guardTexts",
                 // what the models say holds together, and the tables about them are those that their files give
                 ":image-plan:modelTables",
                 // a plan forgets nothing, and a menu shows what the stock of the model has (ModelRules.kt)
@@ -62,8 +59,7 @@ class PipelinePlugin : Plugin<Project> {
         p.tasks.register("checkAll") {
             group = GROUP
             description = "Everything that this computer can check: check, mutation tests of the modules, and planted faults of the scripts."
-            dependsOn("check", "hostTests")
-            if (p.findProject(":shell-testkit") != null) dependsOn(":shell-testkit:plantedFaults")
+            dependsOn("check", "hostTests", ":shell-testkit:plantedFaults")
         }
         // every module's check joins it (HostTestPlugin, KotlinCliPlugin)
         p.tasks.register("moduleTests") {

@@ -48,7 +48,7 @@ final class BootSoundTest {
 
     @Test
     void theShippedSound() throws Exception {
-        byte[] w = Files.readAllBytes(new File(System.getProperty("lumen.gsi"), "apps/core/lumen-audio/assets/lumen_audio/poweron.wav").toPath());
+        byte[] w = Files.readAllBytes(new File(System.getProperty("lumen.root"), "apps/core/lumen-audio/assets/lumen_audio/poweron.wav").toPath());
         int[] p = BootSoundRules.pcm(w);
         assertWithMessage("asset: 48 kHz").that(p[2]).isEqualTo(48000);
         assertWithMessage("asset: stereo").that(p[3]).isEqualTo(2);

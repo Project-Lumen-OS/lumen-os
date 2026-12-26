@@ -28,8 +28,7 @@ object Scripts {
 
     /** What is at home there, for a script that nobody can write in Kotlin. */
     private val places = listOf(
-        "runs on the projector" to Regex("(platform|vendors|devices|release|apps)/(.*/)?image/[^/]+\\.sh|vendors/.*/assets/.*\\.sh|installer/lib/play6/.*\\.sh"),
-        "is started by a user on a computer without any tool" to Regex("installer/lumen-install\\.sh"),
+        "runs on the projector" to Regex("(platform|vendors|devices|release|apps)/(.*/)?image/[^/]+\\.sh|vendors/.*/assets/.*\\.sh"),
         "runs before Gradle does" to Regex("image-plan/ci/[^/]+\\.sh|tools/container/[^/]+\\.sh"),
         "calls make, clang or the build of Android" to Regex("(platform|vendors/[^/]+|vendors/.*/modules/[^/]+)/kernel/(?!.*test/).*\\.sh|lineage/[^/]+\\.sh|lineage/patches/(?!.*test/).*\\.sh|apps/airplay/jni/[^/]+\\.sh"),
     )

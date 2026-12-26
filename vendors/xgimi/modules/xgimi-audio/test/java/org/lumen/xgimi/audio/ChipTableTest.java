@@ -31,7 +31,7 @@ final class ChipTableTest {
     /** The same rows on a model with the optical jack (stock audio.ini spdif_jack_type 1): SPDIF is the threadInit path 1. */
     private static final List<String> A14_OPTICAL = optical(A14);
     private static final List<String> OPTICAL_TABLES = Arrays.asList("devices/g0100", "devices/g0111", "devices/h0061", "devices/h0062", "devices/h0063");
-    private static final File TREE = new File(System.getProperty("lumen.gsi"));
+    private static final File TREE = new File(System.getProperty("lumen.root"));
 
     @Test
     void everyTableIsTheStockOne() throws Exception {

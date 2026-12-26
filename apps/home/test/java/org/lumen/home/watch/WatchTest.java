@@ -28,7 +28,7 @@ public final class WatchTest {
     static final String TODAY = "2026-11-19";
 
     private static WatchApps shipped() throws java.io.IOException {
-        return WatchApps.parse(Files.readString(Paths.get(System.getProperty("lumen.gsi"), "apps/home/assets", WatchApps.ASSET)));
+        return WatchApps.parse(Files.readString(Paths.get(System.getProperty("lumen.root"), "apps/home/assets", WatchApps.ASSET)));
     }
 
     // ------------------------------------------------------------------ the table

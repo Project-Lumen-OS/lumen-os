@@ -43,7 +43,7 @@ public final class ManifestTest {
 
     private static String packageOf(File m) throws Exception { return all(m, "manifest").get(0).getAttribute("package"); }
 
-    private static File file(String path) { return new File(System.getProperty("lumen.gsi"), path); }
+    private static File file(String path) { return new File(System.getProperty("lumen.root"), path); }
 
     private static List<Element> all(File path, String tag) throws Exception {
         DocumentBuilderFactory f = DocumentBuilderFactory.newInstance();

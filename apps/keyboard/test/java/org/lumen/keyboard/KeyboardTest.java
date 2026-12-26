@@ -25,7 +25,7 @@ import org.w3c.dom.NodeList;
 
 /** The languages of the keyboard, the way of the D-pad over every page, and every letter of every language. */
 public final class KeyboardTest {
-    private static final File APP = new File(System.getProperty("lumen.gsi"), "apps/keyboard"), XML = new File(APP, "res/xml");
+    private static final File APP = new File(System.getProperty("lumen.root"), "apps/keyboard"), XML = new File(APP, "res/xml");
     /** The letters of each language, small and large. The apostrophe is a letter of the Ukrainian and Belarusian spelling. */
     private static final Map<KeyboardLanguage, String[]> ALPHABETS = Map.of(
             LATIN, new String[] {"abcdefghijklmnopqrstuvwxyz", "ABCDEFGHIJKLMNOPQRSTUVWXYZ"},

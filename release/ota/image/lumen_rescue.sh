@@ -81,7 +81,7 @@ count)
     elif off; then
       say "start $((n + 1)) of $cur after $n failed: rescue is off (ro.lumen.rescue=0 or $D/off), no reboot"
     elif echo "0 $cur" 2>/dev/null > "$D/count"; then
-      say "RESCUE: $n starts of $cur in a row did not complete boot: reboot,fastboot (lumen-install rescue)"
+      say "RESCUE: $n starts of $cur in a row did not complete boot: reboot,fastboot"
       setprop sys.powerctl reboot,fastboot
       exit 0
     else

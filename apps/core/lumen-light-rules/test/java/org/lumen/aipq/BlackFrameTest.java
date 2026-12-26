@@ -160,7 +160,7 @@ final class BlackFrameTest {
 
     @Test
     void theFileThatIsShippedIsRead() throws Exception {
-        List<String> rows = Files.readAllLines(new File(System.getProperty("lumen.gsi"), "apps/core/lumen-light-rules/assets/lumen_aipq/black_frame.tsv").toPath());
+        List<String> rows = Files.readAllLines(new File(System.getProperty("lumen.root"), "apps/core/lumen-light-rules/assets/lumen_aipq/black_frame.tsv").toPath());
         BlackFrame.Tuning t = file(rows.toArray(new String[0]));
         assertThat(wrong).isEmpty();
         assertThat(numbers(t)).isEqualTo("video_black 3 16 5 2000 1500 9 640 360 300 200 100");

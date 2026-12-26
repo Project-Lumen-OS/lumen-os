@@ -17,7 +17,7 @@ import org.robolectric.util.ReflectionHelpers.ClassParameter;
 @Implements(LegacyPrefs.class)
 public final class OldImage {
     @Implementation protected static List<String[]> rows(File onTheImage) {
-        File table = new File(System.getProperty("lumen.gsi"), "platform/image/lumen_legacy_names.tsv");
+        File table = new File(System.getProperty("lumen.root"), "platform/image/lumen_legacy_names.tsv");
         return Shadow.directlyOn(LegacyPrefs.class, "rows", ClassParameter.from(File.class, table));
     }
 

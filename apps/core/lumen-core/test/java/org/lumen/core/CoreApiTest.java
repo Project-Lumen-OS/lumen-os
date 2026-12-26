@@ -263,7 +263,7 @@ public final class CoreApiTest {
 
     /** The generated reference of the protocol (docs/architecture/LUMEN_CORE_API_REF.md) is the one of this Core. */
     @Test void referenceIsCurrent() throws Exception {
-        java.nio.file.Path gsi = java.nio.file.Paths.get(System.getProperty("lumen.gsi"));
+        java.nio.file.Path gsi = java.nio.file.Paths.get(System.getProperty("lumen.root"));
         java.nio.file.Path ref = gsi.resolve("docs/architecture/LUMEN_CORE_API_REF.md"), fresh = gsi.resolve("build/gradle/lumen-core/LUMEN_CORE_API_REF.md");
         String want = CoreApiReference.render(core.call(A, CoreProtocol.OP_CAPS, new HashMap<>()));
         String have = java.nio.file.Files.exists(ref) ? java.nio.file.Files.readString(ref) : "";

@@ -22,7 +22,7 @@ import org.w3c.dom.NodeList;
 
 /** The vector drawables of the menu out of their files, because a test has no table of resources. */
 final class Vectors {
-    static final File RES = new File(System.getProperty("lumen.gsi"), "apps/core/lumen-menu/res");
+    static final File RES = new File(System.getProperty("lumen.root"), "apps/core/lumen-menu/res");
 
     private Vectors() {}
 

@@ -42,7 +42,7 @@ public final class AidlSensorsTest extends GmpfSession {
     @Test public void theTableOfTheLineIsRead() throws Exception {
         boot();
         Vendor.ANSWERS.put("Temperature 6", 41);
-        String table = Files.readString(Path.of(System.getProperty("lumen.gsi"), "vendors/xgimi/lines/hb/sensors.tsv"));
+        String table = Files.readString(Path.of(System.getProperty("lumen.root"), "vendors/xgimi/lines/hb/sensors.tsv"));
         Set<SensorItem> items = SensorItems.read(SensorItems.parse(table), new GmpfSensorReader().items());
         assertThat(read(items).tempSystem).isEqualTo(41);
         assertThat(order()).containsExactly("Temperature 6()");

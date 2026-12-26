@@ -34,10 +34,10 @@ plugins {
 }
 
 // the session reaches the focus card, the keystone screens and the menu, so the compiler takes what it needs of the whole app
-val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.gsi.resolve(it).listFiles()!!.sorted() }
+val modules = listOf("apps/core", "vendors/xgimi/modules").flatMap { lumen.root.resolve(it).listFiles()!!.sorted() }
     .filter { it.resolve("module.conf").isFile }
 val app = lumen.projector
-val adapter = listOf("gmpf-base", "gmpf", "hidl", "hidl-gmpf").map { lumen.moduleDir.resolveSibling(it) } + lumen.gsi.resolve("vendors/xgimi/lines/z9x/app/parts")
+val adapter = listOf("gmpf-base", "gmpf", "hidl", "hidl-gmpf").map { lumen.moduleDir.resolveSibling(it) } + lumen.root.resolve("vendors/xgimi/lines/z9x/app/parts")
 lumen.androidClasses((adapter + app + modules).map { it.resolve("src") }.filter { it.isDirectory }, "org/lumen/projector/HalController.java", "org/lumen/projector/App.java", "org/lumen/projector/KeyReceiver.java",
     "org/lumen/projector/power/PowerPolicy.java", "org/lumen/projector/display/HidlStereo.java",
     "org/lumen/projector/power/StandbyStateProvider.java", "org/lumen/report/AliveWatch.java",

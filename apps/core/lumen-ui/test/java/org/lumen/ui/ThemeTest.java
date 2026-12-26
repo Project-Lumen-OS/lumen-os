@@ -176,7 +176,7 @@ final class ThemeTest {
 
     /** It is a static overlay without code, so it has the numbers of the palette. */
     @Test void theOverlayOfThePackageInstallerHasTheSameColours() throws Exception {
-        String res = System.getProperty("lumen.gsi") + "/apps/overlays/packageinstaller/res/";
+        String res = System.getProperty("lumen.root") + "/apps/overlays/packageinstaller/res/";
         overlay(res + "values/lumen_pkg_colors.xml", Palette.light());
         overlay(res + "values-night/lumen_pkg_colors.xml", Palette.dark());
     }

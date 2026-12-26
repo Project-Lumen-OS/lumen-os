@@ -53,7 +53,7 @@ public final class CoreDoorTest {
     private final List<Object> gone = new ArrayList<>();
 
     private static Path root() {
-        return Paths.get(System.getProperty("lumen.gsi"));          // lumen.readsTree in test/build.gradle.kts
+        return Paths.get(System.getProperty("lumen.root"));          // lumen.readsTree in test/build.gradle.kts
     }
 
     private static byte[] der(String rel) throws Exception {

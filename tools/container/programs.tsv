@@ -16,6 +16,7 @@ path	package	version	sha256	use	purpose
 /usr/bin/git	git	1:2.53.0-1ubuntu1.2	-	check	reads the repository
 /usr/bin/cc	gcc	4:15.2.0-5ubuntu1	-	tests	compiles the parts in C for a test
 /usr/bin/c++	g++	4:15.2.0-5ubuntu1	-	tests	compiles the parts in C++ for a test
+/usr/bin/mksh	mksh	59c-43	-	tests	runs the scripts of a projector, whose shell it is
 /usr/bin/bison	bison	2:3.8.2+dfsg-1ubuntu0.26.04.1	-	tests	makes the awk of a projector, to test the log keeper with it
 /usr/bin/rsync	rsync	3.5.2+ds1-2ubuntu0.26.04.1	-	tests,release	takes the questions to the computer with the keys, and brings the answers
 /usr/bin/patch	patch	2.8-2ubuntu0.26.04.2	-	airplay,tests	changes a copy of the sources of others

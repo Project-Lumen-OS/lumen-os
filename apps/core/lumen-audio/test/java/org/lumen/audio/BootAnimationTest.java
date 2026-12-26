@@ -25,7 +25,7 @@ final class BootAnimationTest {
     private static final int WORD = 156;
 
     @Test void thePlayerTakesItAndTheLoopHasNoStep() throws Exception {
-        try (ZipFile zip = new ZipFile(new File(System.getProperty("lumen.gsi"), "platform/image/bootanimation.zip"))) {
+        try (ZipFile zip = new ZipFile(new File(System.getProperty("lumen.root"), "platform/image/bootanimation.zip"))) {
             // width, height, frames in a second; c: to its end once, f: again and again, and out over 24 frames when Android is there
             assertThat(new String(bytes(zip, "desc.txt"), StandardCharsets.US_ASCII)).isEqualTo(WIDTH + " " + HEIGHT + " 60\nc 1 0 part0 #0A0908\nf 0 0 part1 24 #0A0908\n");
             List<BufferedImage> intro = frames(zip, "part0"), loop = frames(zip, "part1");

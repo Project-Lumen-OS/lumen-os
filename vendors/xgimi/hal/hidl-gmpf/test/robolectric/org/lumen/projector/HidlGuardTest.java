@@ -34,7 +34,7 @@ public final class HidlGuardTest {
         ShadowProcess.setPid(1_000_003);                                  // no number that a test sends
         Vendor.reset();
         Vendor.second = true;
-        PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.gsi"), "devices/g0082/hal/picture_modes.tsv")));
+        PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.root"), "devices/g0082/hal/picture_modes.tsv")));
         g = new GmpfClient((type, value) -> { });
         assertThat(g.connect(() -> { })).isTrue();
         g2 = new Gmpf2Client();
