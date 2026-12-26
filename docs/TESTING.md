@@ -7,6 +7,8 @@ Everything here runs on a computer, without a projector and without an emulator.
 | `./gradlew check` | the guards of the tree, the JUnit and Robolectric tests of the modules, and the fast checks of [image-plan](../image-plan/README.md). It needs JDK 21, Git and, for the first run, the network. The tests of the scripts and of our C programs take a C compiler, bison and erofs-utils too, where they are there |
 | `./gradlew checkAll` | all of it, with the mutation tests, the planted faults of the scripts and the checks of image-plan that need inputs |
 
+The modules of Lumen Store have their tests in lumen-modules. `./gradlew storeModules` runs them with the shared parts of this tree. It is no part of `check`.
+
 On 12 cores `check` takes up to ten minutes the first time, `mutants` twenty, and `plantedFaults` longer. After that each of them does again only what a change touches:
 half a minute for a word in a document, a few minutes for a class that many apps have.
 

@@ -39,6 +39,9 @@ company: it does not go away and keeps its meaning. What is new gets a new level
   Lumen Core" and its page offers that Core update first (Store `Access.coreFirst`). When `LumenCore.start` went through,
   Core writes its health line `sys.lumen.core.health` = "PACKAGE VERSION_CODE" (`org.lumen.core.CoreHealth`); the image's
   watchdog takes back a Store update of Core that does not write it in time or keeps crashing.
+- Which images may get it is looked up: `./gradlew :release:storeImages` compares what this Core asks for
+  (`apps/store/core_permissions.tsv`) and needs beside that (`apps/store/core_needs.tsv`) with the tree behind each release
+  tag, and prints the first release of each model that has all of it. The catalog names that one as `min_os`.
 - What a Core update can change: everything inside the APK (this API and its levels, capabilities, HAL call tables and
   codes, family rows, limits, menu, strings). What it cannot: the image's privileged permission grants (an update
   requests no permission its image Core does not, `apps/store/core_permissions.tsv`), `persistent`, `sharedUserId`, the

@@ -1,7 +1,7 @@
 # apps/core/lumen-module-api/levels.tsv: the level of Lumen Core that brought each operation. lumen-modules works out from it which Core a
 # module needs, `min_core` of the catalog, so nobody types that number. A new operation gets its row together with the new CoreProtocol.API
 # (ModulesTogetherTest of lumen-core asks for it). A row that has been in a released Core never changes.
-#   OPERATION	LEVEL [	KEY=LEVEL ...]     KEY: an argument that came later than its operation
+#   OPERATION	LEVEL [	KEY=LEVEL ...]     KEY: an argument that came later than its operation, or how it begins
 info	1
 features	1
 read	1
@@ -15,7 +15,7 @@ caps	2
 session.open	2
 session.close	2
 settings.get	2
-settings.put	2
+settings.put	2	note.=5
 settings.remove	2
 settings.all	2
 events.poll	2

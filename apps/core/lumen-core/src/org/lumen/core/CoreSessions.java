@@ -64,6 +64,9 @@ public final class CoreSessions implements CoreCalls.Capability {
     private final Map<Object, Heard> heard = new HashMap<>();
     private int next;
 
+    /** Without a clock nobody is looked after: for a test of one module that has its session. */
+    public CoreSessions(Deaths deaths, Consumer<Object> gone) { this(deaths, gone, () -> 0L, (ms, look) -> { }); }
+
     /** @param gone what a dead or closed client leaves is undone here (CoreCalls::clientGone) */
     public CoreSessions(Deaths deaths, Consumer<Object> gone, LongSupplier clock, Later later) {
         this.deaths = deaths;

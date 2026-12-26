@@ -273,6 +273,22 @@ final class ModulesTogetherTest {
         assertThat(later).isEmpty();                                           // and nobody is looked after for ever
     }
 
+    /** It may come back, still without a session, and fall silent again. Each of its ends is one undo, and one look is enough for all of its calls. */
+    @Test void eachSilenceIsOneEnd() {
+        for (int k = 1; k <= 2; k++) {
+            take(A, "light.dim");
+            ask(A, "light.info");
+            assertThat(later.values().stream().mapToInt(List::size).sum()).isEqualTo(1);
+            pass(CoreSessions.SILENT_MS);
+            assertThat(light.heldDim()).isFalse();
+            assertThat(later).isEmpty();
+            assertThat(hal.calls.stream().filter("back"::equals).count()).isEqualTo(k);
+        }
+        take(B, "light.dim");                                                  // of another one the look that comes knows nothing any more
+        pass(CoreSessions.SILENT_MS);
+        assertThat(hal.calls.stream().filter("back"::equals).count()).isEqualTo(3);
+    }
+
     /** One that opens its session after it has taken something is watched by it, however long it is silent. */
     @Test void aSessionTakesTheWatchOver() {
         take(A, "hdmi_audio.pcm");

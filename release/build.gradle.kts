@@ -82,11 +82,14 @@ release("releaseStage", "stage releases images handover commit report waits", "D
 step("modelsTable", "catalogue.TableStep", providers.gradleProperty("files").orNull.orEmpty().split(',').filter { it.isNotBlank() },
     "Write the table of the projectors in the READMEs and in docs/install, or in -Pfiles=<files>, as the list of Lumen OS Live and the releases are now.")
 
+step("storeImages", "store.StoreImagesStep", listOf(providers.gradleProperty("to").orNull.orEmpty()),
+    "Show from which release on each model can take the Lumen Core of this tree through Lumen Store, out of the release tags. With -Pto=<file> also the table for the catalog, which lumen-modules makes.")
+
 tasks.test {
     jvmArgumentProviders.add(objects.newInstance<TreeArg>().apply {
         key = "lumen.tree"
         tree = rootDir.path
         reads.from(described, fileTree(rootDir) { include("vendors/*/live.conf", "README.md", "README.ru.md", "apps/sdk/testkeys/**", "vendors/*/trial.sh.in", "vendors/xgimi/platforms/mt9681/image/ota_gate.conf", "image-plan/policy/**", "image-plan/ci/private-words.tsv",
-            "image-plan/src/packagingTest/**/*.img.gz", "release/ota/image/**", "tools/lumen/nogms_remove.txt", "tools/sign/testcerts/**", "LICENSE", "LICENSES/**", "NOTICE", "TRADEMARKS.md") })
+            "image-plan/src/packagingTest/**/*.img.gz", "release/ota/image/**", "tools/lumen/nogms_remove.txt", "tools/sign/testcerts/**", "apps/store/*.tsv", "apps/core/lumen-module-api/src/org/lumen/moduleapi/CoreProtocol.java", "LICENSE", "LICENSES/**", "NOTICE", "TRADEMARKS.md") })
     })
 }

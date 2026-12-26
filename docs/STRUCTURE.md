@@ -63,7 +63,7 @@ An example: on the RS 20 the light does not come back after a screensaver.
 
 A module adds something to the menu, such as Dynamic laser or CEC tools. The modules are not here but in [lumen-modules](https://github.com/Project-Lumen-OS/lumen-modules), and nothing here knows their names. An image has Lumen Store and Lumen Core. Everything else comes through the Store, and a new version of a module, or of Lumen Core itself, needs no new image.
 
-What a module is built from is here: [what Lumen Core offers](architecture/LUMEN_CORE_API.md), [every name of that protocol](architecture/LUMEN_CORE_API_REF.md), `apps/core/lumen-module-api` and the shared modules that `MIRROR.tsv` of lumen-modules names. It has a copy of them at one commit. A change goes one way: it is merged here, then the task `syncSdk` of lumen-modules takes it over. Once a week lumen-modules builds and tests all modules with the newest state of this repository, so a change that breaks a published one is seen.
+What a module is built from is here: [what Lumen Core offers](architecture/LUMEN_CORE_API.md), [every name of that protocol](architecture/LUMEN_CORE_API_REF.md), `apps/core/lumen-module-api` and the shared modules that `MIRROR.tsv` of lumen-modules names. It has a copy of them at one commit. A change goes one way: it is merged here, then the task `syncSdk` of lumen-modules takes it over. Whether the modules still work with a change here says `./gradlew storeModules`: it lays the shared parts of this tree into a copy of lumen-modules, and builds and tests all modules there. A pull request is asked the same. If the modules have to follow a change, a branch of lumen-modules with the name of the one here has what they need.
 
 ## From a source file to an image
 

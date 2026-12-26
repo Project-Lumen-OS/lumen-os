@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle
 
+import java.io.File
 import org.gradle.api.GradleException
 import org.gradle.api.Plugin
 import org.gradle.api.Project
@@ -60,6 +61,15 @@ class PipelinePlugin : Plugin<Project> {
             group = GROUP
             description = "Everything that this computer can check: check, mutation tests of the modules, and planted faults of the scripts."
             dependsOn("check", "hostTests", ":shell-testkit:plantedFaults")
+        }
+        p.tasks.register("storeModules", StoreModules::class.java) {
+            group = GROUP
+            description = "Build and test the modules of Lumen Store (the repository lumen-modules) with the shared parts of this tree, as its last commit has them. " +
+                "-PlumenModules=<checkout> takes a checkout of this computer, -PmodulesBranch=<branch> a branch, if there is one. It needs an Android SDK."
+            root.set(p.rootDir)
+            place.set(File(out, "lumen-modules"))
+            checkout.set(p.providers.gradleProperty("lumenModules"))
+            branch.set(p.providers.gradleProperty("modulesBranch"))
         }
         // every module's check joins it (HostTestPlugin, KotlinCliPlugin)
         p.tasks.register("moduleTests") {

@@ -83,7 +83,7 @@ public final class CoreApiTest {
         core = new CoreCalls(() -> null, () -> "abc", () -> 150L, caps);
         core.eventSeq(events::seq);
         light = new LightGovernor(hal, LightGovernorTest.LIM, new LightGovernorTest.Marks(), () -> now[0], events);
-        caps.put(CoreProtocol.CAP_SESSION, new CoreSessions(deaths, core::clientGone, () -> now[0], (ms, look) -> { }));
+        caps.put(CoreProtocol.CAP_SESSION, new CoreSessions(deaths, core::clientGone));
         caps.put(CoreProtocol.CAP_SETTINGS, new ModuleSettings(store));
         caps.put(CoreProtocol.CAP_EVENTS, events);
         caps.put(CoreProtocol.CAP_ROWS, rows);

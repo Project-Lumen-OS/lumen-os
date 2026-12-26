@@ -2,6 +2,7 @@
 package org.lumen.moduleapi;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -48,10 +49,10 @@ public final class ModuleLink implements CorePort {
 
     /** The events since the last look, oldest first, each {name, value}; empty without a call to Core when none came. */
     public List<String[]> events() {
-        List<String[]> out = new ArrayList<>();
-        if (seen >= 0 && latest <= seen) return out;
+        if (seen >= 0 && latest <= seen) return Collections.emptyList();
         Map<String, Object> r = call(CoreProtocol.CAP_EVENTS + ".poll", CoreProtocol.KEY_SINCE, Math.max(0, seen));
-        if (!CorePort.ok(r)) return out;
+        if (!CorePort.ok(r)) return Collections.emptyList();
+        List<String[]> out = new ArrayList<>();
         Object n = r.get(CoreProtocol.KEY_NAMES), v = r.get(CoreProtocol.KEY_VALUES), q = r.get(CoreProtocol.KEY_SEQ);
         if (n instanceof String[] && v instanceof String[]) {
             String[] names = (String[]) n, values = (String[]) v;

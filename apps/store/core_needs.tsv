@@ -1,0 +1,6 @@
+# SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
+# apps/store/core_needs.tsv: what the Lumen Core of today needs of the image around it beside its permissions (core_permissions.tsv). An update of
+# Core through the Store may only go to an image that has it: ./gradlew :release:storeImages looks up which release was the first one, and the
+# catalog names that one as min_os.
+#   KEY	COMMIT	WHY     KEY: the Core recipe of core_permissions.tsv. COMMIT: the change of this repository that brought it into the image
+host	5345957d014c3cd79b822dcd3d310d5f5e7fcdd0	the eye protection of the image ends a screensaver before its black cover comes

@@ -246,7 +246,7 @@ works it out of the finished classes.
 | 2 | `caps`, `session.open`, `session.close`, `settings.get`, `settings.put`, `settings.remove`, `settings.all`, `events.poll`, `light.info`, `light.user`, `light.dim`, `light.back`, `light.off`, `light.on`, `light.state`, `frames.info`, `frames.lit`, `frames.stats`, `frames.close`, `signal.info`, `sensors.read` |
 | 3 | `hdmi_audio.info`, `hdmi_audio.pcm`, `hdmi_audio.back` |
 | 4 | `rows.value` |
-| 5 | `control.key`, `control.volume`, `control.volume_set`, `control.awake`, `control.standby`, `control.picture_off`, `control.picture_off_set`, `control.inputs`, `control.input`, `control.input_set`, `control.autofocus`, `control.notice`, `control.lens_memory`, `control.lens_busy`, `control.lens_motors`, `control.lens_step`, `control.lens_recall` |
+| 5 | `settings.put` with `note.`, `control.key`, `control.volume`, `control.volume_set`, `control.awake`, `control.standby`, `control.picture_off`, `control.picture_off_set`, `control.inputs`, `control.input`, `control.input_set`, `control.autofocus`, `control.notice`, `control.lens_memory`, `control.lens_busy`, `control.lens_motors`, `control.lens_step`, `control.lens_recall` |
 | 6 | `rows.set`, `stereo.info`, `stereo.set`, `stereo.back`, `stereo.receiver` |
 | 7 | `kmod.info`, `kmod.load`, `kmod.unload`, `kmod.param` |
 | 8 | `cec.info`, `cec.devices`, `cec.history`, `cec.send`, `edid.info`, `edid.read` |
