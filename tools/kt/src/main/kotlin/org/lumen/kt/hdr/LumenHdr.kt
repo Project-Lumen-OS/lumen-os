@@ -8,8 +8,8 @@ import java.math.RoundingMode
 
 /**
  * kt lumen-hdr: the build and gate tools of the Lumen HDR kernel module (vendors/<vendor>/modules/lumen-hdr-mt9681/kernel,
- * its README "Build" and "Tests"; the module source stays GPL-2.0, these tools write the same bytes the Python scripts
- * that came with it wrote: the design notes batch 9.11).
+ * its README "Build" and "Tests"; the module source stays GPL-2.0, these tools make and
+ * check what belongs to it).
  *
  *   kt lumen-hdr tables [OUT]                     lumen_hdr_tables.h: ST 2084 (PQ) EOTF and gamma 2.2 (public formulas)
  *   kt lumen-hdr symvers IMAGE OUT [MOD.ko...]    Module.symvers for a stock kernel: its ksymtab CRCs + the __crc_* of MOD
@@ -95,7 +95,7 @@ object LumenHdr {
     /** Python's round() of a float to an int: half to even. */
     fun pyRound(x: Double): Long = Math.rint(x).toLong()
 
-    /** The text of lumen_hdr_tables.h, byte for byte what the Python generator wrote (its header line included). */
+    /** The text of lumen_hdr_tables.h. Its first lines are a part of the bytes that the proven module was built of. */
     fun tables(): String {
         val pq = (0..1024).map { pyRound(pqEotf(it / 1024.0) * 4096) }
         val g = (0 until 1024).map { pyRound(Math.pow(it / 1023.0, 2.2) * (1 shl 24)) }

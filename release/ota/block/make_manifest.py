@@ -1,8 +1,8 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""make_manifest_play6.py: write and sign the Play 6 update manifest (only on the signing computer; uses the Play 6 OTA key).
+"""make_manifest.py: write and sign the Play 6 update manifest (only on the signing computer; uses the Play 6 OTA key).
 
-    make_manifest_play6.py --package lumen-play6-<ver>-full.zip --version 1.0.0 --version-code 10000
+    make_manifest.py --package lumen-play6-<ver>-full.zip --version 1.0.0 --version-code 10000
         --build-id <ro.lumen.build_id of the image> --changelog '{"en": "...", "ru": "..."}' --out DIR
         [--vendor v1.7.116 --vendor v1.8.127] [--min-version-code 0] [--tag play6] [--repo Project-Lumen-OS/lumen-os]
 
@@ -24,11 +24,11 @@ import time
 HERE = os.path.dirname(os.path.abspath(__file__))
 
 KEY = os.path.join(os.environ.get("LUMEN_KEYS") or os.path.expanduser("~/.lumen-keys"), "play6/ota/ota.pk8")
-CERT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "tools", "play6", "certs", "ota.x509.pem")
+CERT = os.path.join(os.path.dirname(os.path.dirname(os.path.dirname(HERE))), "devices", "g0058", "certs", "ota.x509.pem")
 
 
 def die(m):
-    print("make_manifest_play6: ERROR: " + m, file=sys.stderr)
+    print("make_manifest: ERROR: " + m, file=sys.stderr)
     sys.exit(1)
 
 

@@ -13,7 +13,7 @@ never written.
 Table <x>_model_props.tsv, one row per model code and vendor firmware, tab separated:
   model  firmware  prop file  stock sha256  dump  lines
   prop file  <y>_model_prop_<id>.txt next to the table; <y> is the file's own (the tables are lumen_model_props.tsv
-             since the round 2 names, the files keep the prefix of the image they were first written for)
+             by what they are, the files keep the prefix of the image they were first written for)
   dump   the name of the stock dump that has the file (given to check as NAME=PATH)
   lines  rule: every line model_rule keeps (all but the identity keys, persist.sys.* and the first-start
                keys), in the stock order (the X50, RS30 and Titan images append the same lines to build.prop)

@@ -59,7 +59,7 @@ platform and hardware):
   ota_engine        update_engine, recovery-block, none
   ota_wire_id       device id in OTA metadata and manifests, never changed once shipped (none without OTA);
                     with OTA it equals installer_id
-  prop_namespace    the property namespace of this device's image (ro.lumen on every model since the round 2 rename)
+  prop_namespace    the property namespace of this device's image (ro.lumen on every model)
   keys_dir          private keys: {keys} or a folder in it, the directory of your keys (LUMEN_KEYS), never inside the tree
   channel           update channels, or the release tag prefix (list; none)
   installer_id      its name in downloads and updates ([a-z0-9]+, fixed by shipped downloads)

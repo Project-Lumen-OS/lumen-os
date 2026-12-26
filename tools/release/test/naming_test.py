@@ -187,9 +187,7 @@ class Table(unittest.TestCase):
             _, rendered = models_table.render(os.path.join(G, f), rs)
             row, = [line for line in rendered.splitlines() if "| G0169 |" in line]
             self.assertIn("RS30 Ultra Flagship", row)
-            if not f.startswith("apps/installer/"):
-                lang = "ru" if f.endswith("ru.md") else "en"
-                self.assertIn(f"mt9681-aidl/{lang}.md", row)
+            self.assertIn("mt9681-aidl/%s.md" % ("ru" if f.endswith("ru.md") else "en"), row)
 
     def test_tables_follow_the_wording_rules(self):
         rs = models_table.rows(self.CAT, self.REL)

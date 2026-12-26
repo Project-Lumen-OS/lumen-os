@@ -7,7 +7,7 @@
 
 hidl-gen numbers the methods of an interface 1, 2, ... in declaration order and emits the proxy's static
 BpHw<I>::_hidl_<method> functions in that same order, so their address order in the library is the code of every
-method (proven on the Z9X proxy: all 702 IGmpf and 333 IGmpf2 codes of the design notes). The stub's
+method (proven on the Z9X proxy: all 702 IGmpf and 333 IGmpf2 codes). The stub's
 BnHw<I>::_hidl_<method> functions are a second witness when the library exports them: their order must be the same,
 else the tool refuses. Default interfaces: IGmpf and IGmpf2 of xgimi.hardware.gmpf@1.0.
 

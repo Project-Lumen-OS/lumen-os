@@ -2,7 +2,7 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # Lumen EDID bridge (/system/etc/lumen/lumen_edid.sh 0755, started by lumen_edid.rc as a root oneshot).
 # The vendor HAL reads each HDMI input's EDID from /mnt/vendor/xgimiconfig/<model>/tv/<name>_<port>.bin whenever it
-# writes that input's EDID index (research/devices/g0111/X50_EDID_STOCK.md); Lumen Core's hdmi_audio (lumen-core
+# writes that input's EDID index; Lumen Core's hdmi_audio (lumen-core
 # HdmiAudioCap) puts copies there that say LPCM 5.1 or 7.1. The app (system uid) cannot mount; it asks here:
 #   sys.lumen.edid.req = "VERB-token"   VERB = stock | bind | unbind
 #   sys.lumen.edid.done = "VERB-token STATUS"   STATUS = ok [N|was] | none | refused | failed

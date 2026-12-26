@@ -1,8 +1,8 @@
 #!/bin/bash
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# gen_device_keys.sh: generate the platform key and the OTA key of a device of the registry (maintainer
-# only, once per device). the design notes; rule S1 of the design notes for every
-# device: no image of one projector, and no APK in it, is signed with a certificate another projector trusts.
+# gen_device_keys.sh: generate the platform key and the OTA key of a device of the registry (once per device, by
+# whoever signs its images). Rule S1, for every device: no image of one projector, and no APK in it, is signed with a certificate that
+# another projector trusts.
 #
 #   bash tools/devices/gen_device_keys.sh [--root DIR] CODENAME [KEYS_DIR]
 #   bash tools/devices/gen_device_keys.sh [--root DIR] --apex CODENAME MODULES_FILE
@@ -35,7 +35,7 @@
 # keys/public, tools/sign/testcerts, apps/sdk/testkeys/platform.x509.pem, the
 # devices/<other>/certs of every other device, or any *.x509.pem under {keys} outside KEYS_DIR.
 #
-# APEX keys (--apex; Play 6 p0-2-signing Finding A, X50 t12): in KEYS_DIR/apex (mode 700), per module <m>:
+# APEX keys (--apex): in KEYS_DIR/apex (mode 700), per module <m>:
 #   <m>.pem         payload key, RSA-4096 PEM (signs the AVB hashtree footer of apex_payload.img)
 #   <m>.avbpubkey   its public key in AVB format (= the apex_pubkey entry of the APEX)        [public]
 #   <m>.pubkey.pem  the same public key as PEM (avbtool verify_image --key)                   [public]

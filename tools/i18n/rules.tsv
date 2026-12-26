@@ -84,3 +84,4 @@ example	platform/image/new.conf	the file that image-plan/layer/FORMAT.md adds
 example	vendors/jmgo/lines/n5s	the family that docs/ADD_A_MODEL.md makes of the first JMGO
 example	devices/kd21cn	the second JMGO there
 example	devices/g0111/image/x50_power_keys.py	the name in the notes of the key layouts of the images, which stay as they were (LayerEditKeys.kt)
+example	devices/<model>/install	the record of the tests on a projector, which the first stable of a model with a table [ota] brings

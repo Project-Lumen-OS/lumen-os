@@ -8,7 +8,7 @@
 #   mode, brightness, contrast, colour, sharpness, colour temperature, gamma, dynamic contrast, black level, the light
 #   level and the rest, per input, picture mode and signal type) and disp_pic_mode_mapping (libxgimi strings
 #   xgimipq.db, /data, xgimidisp.db; the SELinux lines of the vendor service in the problem reports;
-#   research/devices/g0082/HDMI_PARITY.md B.1, apps/core/lumen-menu/src/org/lumen/menu/InputCopy.java);
+#   apps/core/lumen-menu/src/org/lumen/menu/InputCopy.java);
 # - the names of the user's own picture modes are the Android setting customize_data_key (newsettings
 #   CustomizeDataManager, Lumen CustomModes.SETTING);
 # - what the vendor keeps on its own partitions (eye protection, sound effects, keystone, zoom, CEC wake, eARC, lens
@@ -25,7 +25,7 @@
 #           open. A system with a database of its own keeps it. The copy is deleted after every load.
 #   apply   on Lumen OS, at boot completed: writes the carried Android settings that are still unset, once.
 #   choice  on Lumen OS, init at post-fs-data before any app: the statistics choice the user made before this system
-#           started (2026-12-15, apps/core/lumen-privacy Choice): Lumen OS Live reads /metadata/lumen_choice
+#           started (apps/core/lumen-privacy Choice): Lumen OS Live reads /metadata/lumen_choice
 #           (Lumen OS Live's app on the XGIMI system writes it), the installed system reads the 64 bytes at misc +
 #           48 KiB (the permanent install writes them; the recovery wipe clears /data and /metadata, not misc), else
 #           that file. The value becomes persist.lumen.choice.stats, the default of the statistics switch and of

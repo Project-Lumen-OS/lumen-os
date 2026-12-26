@@ -7,8 +7,8 @@
 
 A standard non-A/B block package that XGIMI's recovery (with the Lumen certificate, recovery_trust.py) installs:
   META-INF/com/android/metadata                ota-type=BLOCK, pre-device=mt5889, post-timestamp, lumen-* lines
-  META-INF/com/google/android/update-binary    the AOSP updater of LineageOS 21 (static armv7, built by
-                                               lineage play6_updater_build.sh in the play6-out tree)
+  META-INF/com/google/android/update-binary    the AOSP updater of LineageOS 21 (static armv7, the module
+                                               updater of an Android build)
   META-INF/com/google/android/updater-script   asserts device mt5889 and model G0058, resizes the logical
                                                system partition (one op, nothing else in super changes),
                                                block_image_update of system, progress

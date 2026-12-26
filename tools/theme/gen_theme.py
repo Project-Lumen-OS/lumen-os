@@ -827,7 +827,7 @@ def main(argv=None):
     ap.add_argument("--root", default=ROOT)
     ap.add_argument("--unify", nargs="?", const="text", default="",
                     help="every variant of the kinds listed (comma separated: text, alpha, radius, space, size; "
-                         "default text) takes its role's value: the unified preview for ROLES.md renders, written "
+                         "default text) takes its role's value: a preview of one look, written "
                          "into a scratch tree, never committed")
     a = ap.parse_args(argv)
     try:

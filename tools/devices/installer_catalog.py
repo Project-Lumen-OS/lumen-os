@@ -1,12 +1,13 @@
 #!/usr/bin/env python3
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-"""installer_catalog.py: the signed catalog of Lumen Installer (apps/installer, 1.0.3 and later).
+"""installer_catalog.py: the signed catalog of the app Lumen OS Live (Lumen Installer, a repository of its own, 1.0.3 and later).
 
 A projector can take Lumen OS from the app when, and only when, this catalog lists a build for its model code. The
 catalog is made from what is really published: the device descriptors say where a model's builds are and which
 certificates sign them, the GitHub releases of Project-Lumen-OS/lumen-os say which builds exist. Nothing else.
 
-  inputs   devices/<codename>/catalog.conf      tag (release tag, {version}), tags_before (the tags of releases
+  inputs   the tables of devices/<codename>/model.toml with its families, each named like a file of its own (layered.py):
+           devices/<codename>/catalog.conf      tag (release tag, {version}), tags_before (the tags of releases
                                                 published under an older slug: still this model's builds),
                                                 image (file name, {version} optional),
                                                 certs (when installer.conf has none), stable_manifest / beta_manifest
@@ -178,7 +179,7 @@ STOCK_READERS = (
     ("system/etc/lumen/blobs.conf", "shared reader"),
     ("system/etc/lumen/blobs_stock_dsu.sh", "x50 reader"),
 )
-# the same readers under the folder of the images published before the round 2 names (the catalog still offers them)
+# the same readers under the folder of the images published before the files were named by their function (the catalog still offers them)
 LEGACY_ETC = "system/etc/" + "z9" + "x/"
 STOCK_READERS += tuple((LEGACY_ETC + path.rsplit("/", 1)[1], how) for path, how in STOCK_READERS)
 READERS = "readers.json"

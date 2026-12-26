@@ -9,7 +9,7 @@ the About screen and the site read) says which models exist and what a unit can 
 the GitHub release list says whether a model has a published build and a stable one yet (matched with its
 catalog.conf tag through naming.py). Default FILEs: the README sources and the install overview, EN and RU.
 Each file holds `<!-- models:KIND:begin -->` ... `<!-- models:end -->`, KIND install (READMEs and the install overview)
-or installer (the Installer README).
+or installer (the README of Lumen Installer, in a repository of its own: give its path).
 --check changes nothing and exits 1 when a table is out of date.
 """
 import json
@@ -26,7 +26,6 @@ import naming  # noqa: E402
 G = naming.G
 devices = naming.devices
 CATALOG = "https://github.com/Project-Lumen-OS/lumen-installer/releases/download/index/catalog-v3.json"
-DOCS = "https://github.com/Project-Lumen-OS/lumen-os/blob/main/docs/install/"
 FILES = ["README.md", "README.ru.md", "docs/install/en.md", "docs/install/ru.md"]
 WORDS = {
     "en": {"install": "Lumen OS Live, Install Lumen OS permanently", "live": "Lumen OS Live only",
@@ -137,9 +136,7 @@ def render(path, rs):
     with open(path, encoding="utf-8") as f:
         text = f.read()
     lang = "ru" if re.search(r"(^|[./])ru\.md$", path) else "en"
-    rel_docs = "docs/install/" if "README" in os.path.basename(path) and "apps/installer/" not in path else ""
-    if "apps/installer/" in path:
-        rel_docs = DOCS
+    rel_docs = "docs/install/" if "README" in os.path.basename(path) else ""
 
     def sub(m):
         return "%s\n%s\n%s" % (m.group(1), table(m.group(2), lang, rs, rel_docs), m.group(3))
