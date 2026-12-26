@@ -11,6 +11,7 @@ import android.content.SharedPreferences;
 import android.media.AudioDeviceInfo;
 import android.media.AudioManager;
 import android.os.PowerManager;
+import android.os.SystemClock;
 import android.provider.Settings;
 
 import java.time.Duration;
@@ -37,6 +38,8 @@ import org.lumen.testkit.NoVirtualDevices;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
+import org.robolectric.annotation.Implementation;
+import org.robolectric.annotation.Implements;
 import org.robolectric.shadows.AudioDeviceInfoBuilder;
 import org.robolectric.shadows.ShadowAudioManager;
 import org.robolectric.shadows.ShadowChoreographer;
@@ -52,8 +55,19 @@ import org.robolectric.util.ReflectionHelpers;
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class, FakeHwBinder.class, FakeHwParcel.class,
-        AndroidCalls.Power.class, AndroidCalls.Lock.class, AndroidCalls.Sound.class}, instrumentedPackages = AppProcess.OWN_CLASSES)
+        StandbyTraceTest.Screen.class, AndroidCalls.Lock.class, AndroidCalls.Sound.class}, instrumentedPackages = AppProcess.OWN_CLASSES)
 public final class StandbyTraceTest {
+    /** Android's power service, which may give no answer about the display. */
+    @Implements(PowerManager.class)
+    public static class Screen extends AndroidCalls.Power {
+        static boolean silent;
+
+        @Implementation @Override protected boolean isInteractive() {
+            if (silent) throw new IllegalStateException("no answer");
+            return super.isInteractive();
+        }
+    }
+
     private static final String USB = "android.hardware.usb.action.USB_STATE";
     /** Light, eye light, motion triggers, the vendor's own sleep step. */
     private static final List<String> LIGHT = Arrays.asList("195", "196", "147", "148", "585", "586", "587", "588", "241");
@@ -96,6 +110,7 @@ public final class StandbyTraceTest {
         Vendor.keeps(587, 588);
         for (String on : new String[] {"196", "586", "588", "147"}) Vendor.ANSWERS.put(on, 1);
         usb(false);
+        Screen.silent = false;
         display(true);
         shadowOf(app.getSystemService(AudioManager.class)).setIsMusicActive(true);
         sleepsLeft(15);
@@ -381,6 +396,42 @@ public final class StandbyTraceTest {
         assertThat(AndroidCalls.calls()).containsExactly("1000 hold lumen:strprepare for 10000", "1000 let go z9x:quickwake",
                 "1000 let go lumen:strprepare").inOrder();
         assertThat(light()).containsExactly("0 196()", "0 195(0)", "1000 241(0, 0)", "1000 196()", "2900 196()").inOrder();
+    }
+
+    /** Nobody knows whether the display is on: the light may go off, never on, and the motors stay as they are. */
+    @Test public void aDisplayThatCannotBeReadGetsNoLight() {
+        Screen.silent = true;
+        began();
+        PowerPolicy.onScreenOff(app);
+        run(1_000);
+        assertThat(light()).containsExactly("0 196()", "0 195(0)").inOrder();
+        assertWithMessage("no sleep step and no power off on a guess").that(told("shutdown")).isEmpty();
+        PowerPolicy.onScreenOn(app);
+        run(10_000);
+        assertThat(light()).isEmpty();
+        Screen.silent = false;
+        screen(false);
+        run(1_000);
+        screen(true);
+        run(3_000);
+        assertThat(light()).contains("12400 195(1)");
+    }
+
+    /** The end of the standby window is on the clock of the boot, so a network that sets the time moves nothing. */
+    @Test public void theStandbyWindowGoesOnAfterARestartOfTheApp() {
+        ShadowSystemProperties.override("persist.lumen.allow_str", "0");
+        long at = SystemClock.elapsedRealtime() + 30 * 60_000;
+        enter("power key");
+        soon();
+        assertThat(marks().getLong("pw_deadline_elapsed", -1)).isEqualTo(at);
+        run(20 * 60_000);
+        start();
+        began();
+        heard.clear();
+        run(9 * 60_000);
+        assertThat(told("shutdown")).isEmpty();
+        run(2 * 60_000);
+        assertThat(told("shutdown")).containsExactly("shutdown userrequested");
     }
 
     /** The boot before ended in the standby, by a reset that nobody asked for. */

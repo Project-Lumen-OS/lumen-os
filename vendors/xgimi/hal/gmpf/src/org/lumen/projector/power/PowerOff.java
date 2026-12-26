@@ -93,7 +93,7 @@ final class PowerOff {
     private static void failed(String why, String detail) {
         sGoing = false;
         StandbyState.shutdownFailed();
-        boolean on = StandbyController.interactive(), ours = StandbyState.entered() || !on;
+        boolean on = ScreenState.of(sPm).isOn(), ours = StandbyState.entered() || !on;
         Log.w(TAG, "power-off did not happen (" + detail + "): " + why);
         if (!ours && !sBootDark) {
             Log.w(TAG, "shutdown not retried: the projector is in use again");

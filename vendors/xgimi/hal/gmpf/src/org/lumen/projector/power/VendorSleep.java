@@ -37,11 +37,8 @@ final class VendorSleep {
     /** Main thread: the kernel may suspend now (strAllowed: no STR blocker); sends the prepare if this sleep has none. */
     static void maybeSend(Context app, String why, boolean strAllowed) {
         if (app == null || PowerOff.going()) return;   // a power off (SleepRule) gets no prepare
-        PowerManager pm = app.getSystemService(PowerManager.class);
-        boolean asleep;
-        try { asleep = pm != null && !pm.isInteractive(); } catch (Throwable t) { asleep = false; }
-        if (!ONCE.take(asleep, strAllowed, LampControl.isOffPending())) return;
-        hold(pm);
+        if (!ONCE.take(ScreenState.now(app).isOff(), strAllowed, LampControl.isOffPending())) return;
+        hold(app.getSystemService(PowerManager.class));
         Hal.runDelayed((g, g2) -> {
             try {
                 send(Family.strVendor(g), why);

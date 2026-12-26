@@ -3,6 +3,9 @@ package org.lumen.projector.power;
 
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
+import static org.robolectric.Shadows.shadowOf;
+
+import android.os.PowerManager;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -22,6 +25,7 @@ import org.lumen.projector.panel.FocusCard;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.source.HdmiInfo;
 import org.lumen.testkit.AppProcess;
+import org.robolectric.shadows.ShadowPowerManager;
 
 /** What the windows of the app tell an MT9681 vendor that waits for them: the card of the autofocus, the boards of the auto keystone, the focus motor, and the screen that goes off. */
 public final class ScreenCallsTest extends Mt9681Evening {
@@ -71,6 +75,24 @@ public final class ScreenCallsTest extends Mt9681Evening {
         lamp.on();
         settle();
         assertThat(sent()).containsExactly("setHumanDetectScreenOnOff 1", "setScreenOnOff 1").inOrder();
+    }
+
+    /** The screen was off by the user when the projector went to sleep. A wake that is over before its light came leaves it for the next one. */
+    @Test public void aWakeThatIsOverLightsNothing() {
+        ShadowPowerManager power = shadowOf(app.getSystemService(PowerManager.class));
+        Mt9681LampOff.get(app).turnOff(off -> assertThat(off).isTrue());
+        settle();
+        Mt9681LampOff.onScreenOff(app);
+        FakeVendor.answers("getScreenOnOff", 0);
+        FakeVendor.asked();
+        power.turnScreenOn(false);
+        Mt9681LampOff.onScreenOn(app);
+        settle();
+        assertThat(FakeVendor.asked()).isEmpty();
+        power.turnScreenOn(true);
+        Mt9681LampOff.onScreenOn(app);
+        settle();
+        assertThat(FakeVendor.asked()).contains("setScreenOnOff 1");
     }
 
     // ------------------------------------------------------------------ the cards

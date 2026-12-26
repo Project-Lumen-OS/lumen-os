@@ -86,7 +86,7 @@ public final class PowerUi {
         part("focus event " + type, () -> {
             if (sPath.standbyEvent(type)) return;
             Screensaver.onFocusEvent(type);
-            if (needsLight(type) && PowerActions.interactive(sApp)) somebodyIsThere("focus event " + type);
+            if (needsLight(type) && ScreenState.now(sApp).isOn()) somebodyIsThere("focus event " + type);
         });
     }
 
@@ -103,7 +103,7 @@ public final class PowerUi {
         sApp.registerReceiver(new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 part("shutdown curtain", () -> {
-                    if (sPath.standbyAtShutdown(c) || WakeCurtain.isShowing() || !PowerActions.interactive(c)) return;
+                    if (sPath.standbyAtShutdown(c) || WakeCurtain.isShowing() || ScreenState.now(c).isOff()) return;
                     WakeCurtain.fadeToBlack(sApp, 150, true, false, null);
                 });
             }

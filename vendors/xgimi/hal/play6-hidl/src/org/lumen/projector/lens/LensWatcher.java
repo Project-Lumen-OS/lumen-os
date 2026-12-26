@@ -8,11 +8,11 @@ import android.content.IntentFilter;
 import android.media.AudioAttributes;
 import android.media.AudioFormat;
 import android.media.AudioTrack;
-import android.os.PowerManager;
 import android.util.Log;
 
 import org.lumen.projector.Hal;
 import org.lumen.projector.Ui;
+import org.lumen.projector.power.ScreenState;
 import org.lumen.projector.power.StandbyState;
 import org.lumen.system.FirstSetup;
 
@@ -94,12 +94,7 @@ public final class LensWatcher {
     }
 
     private static boolean interactive() {
-        try {
-            PowerManager pm = sApp.getSystemService(PowerManager.class);
-            return pm == null || pm.isInteractive();
-        } catch (Throwable t) {
-            return true;
-        }
+        return !ScreenState.now(sApp).isOff();
     }
 
     /** Main thread: one poll, and the next one scheduled while the screen is on. */

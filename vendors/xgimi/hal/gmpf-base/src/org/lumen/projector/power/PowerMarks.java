@@ -22,7 +22,7 @@ final class PowerMarks {
     private static final String PREFS = "lumen_power";
     private static final String K_STATE = "pw_state";
     private static final String K_BOOT = "pw_boot";
-    private static final String K_DEADLINE = "pw_deadline_wall";
+    private static final String K_DEADLINE = "pw_deadline_elapsed";
     private static final String K_REASON = "pw_reason";
     /** Wall clock (ms) of our last power-off request (deadline, boot-dark, power menu); -1 = none. */
     private static final String K_OFF_WALL = "pw_off_wall";
@@ -61,14 +61,14 @@ final class PowerMarks {
         }
     }
 
-    /** The power state of this boot, with the wall clock of its deadline (-1 = none). */
-    static void state(String state, long deadlineWall, String why) {
+    /** The power state of this boot, with its deadline (elapsedRealtime, -1 = none). */
+    static void state(String state, long deadline, String why) {
         final String boot = Hal.bootId();
-        write(e -> state(e, state, boot, deadlineWall, why));
+        write(e -> state(e, state, boot, deadline, why));
     }
 
-    static void state(SharedPreferences.Editor e, String state, String boot, long deadlineWall, String why) {
-        e.putString(K_STATE, state).putString(K_BOOT, boot == null ? "" : boot).putLong(K_DEADLINE, deadlineWall).putString(K_REASON, why == null ? "" : why);
+    static void state(SharedPreferences.Editor e, String state, String boot, long deadline, String why) {
+        e.putString(K_STATE, state).putString(K_BOOT, boot == null ? "" : boot).putLong(K_DEADLINE, deadline).putString(K_REASON, why == null ? "" : why);
     }
 
     /** The power off that follows at once, with its time. */
@@ -83,13 +83,13 @@ final class PowerMarks {
     /** The power state that the last process of the app, or the boot before, left. */
     static final class Last {
         final String state, boot, why;
-        final long deadlineWall, offWall;
+        final long deadline, offWall;
 
         Last(SharedPreferences p) {
             state = p.getString(K_STATE, "");
             boot = p.getString(K_BOOT, "");
             why = p.getString(K_REASON, "");
-            deadlineWall = p.getLong(K_DEADLINE, -1);
+            deadline = p.getLong(K_DEADLINE, -1);
             offWall = p.getLong(K_OFF_WALL, -1);
         }
     }

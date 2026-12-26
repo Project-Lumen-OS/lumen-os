@@ -134,7 +134,7 @@ final class TimerFade implements TimerStyle.End {
         sleepSent = true;
         PowerActions.sleepNow(why);
         Ui.main().postDelayed(() -> {
-            if (!sRunning || !PowerActions.interactive(app)) return;
+            if (!sRunning || !ScreenState.now(app).isOn()) return;
             sleepSent = false;
             SleepTimer.keepWatching("the sleep did not happen");
         }, SLEEP_CHECK_MS);
@@ -188,7 +188,7 @@ final class TimerFade implements TimerStyle.End {
     private static void restoreAfterBoot(Context app, SafeHandler worker, int tries) {
         worker.postDelayed(() -> {
             if (!"1".equals(SystemProperties.get("sys.boot_completed", "")) && tries < 60) restoreAfterBoot(app, worker, tries + 1);
-            else if (PowerActions.interactive(app)) restoreVolume(app);
+            else if (ScreenState.now(app).isOn()) restoreVolume(app);
         }, tries == 0 ? 3_000 : 5_000);
     }
 

@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.util.Log;
 
@@ -16,6 +15,7 @@ import org.lumen.projector.device.DeviceStateProvider;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.panel.QuickPanel;
+import org.lumen.projector.power.ScreenState;
 
 import java.util.Objects;
 import java.util.concurrent.CopyOnWriteArrayList;
@@ -199,12 +199,7 @@ public final class Battery {
         if (sApp != null || !Device.hasBattery()) return;
         final Context app = ctx.getApplicationContext();
         sApp = app;
-        try {
-            PowerManager pm = app.getSystemService(PowerManager.class);
-            sScreenOn = pm == null || pm.isInteractive();
-        } catch (Throwable t) {
-            Log.w(TAG, "isInteractive: " + t);
-        }
+        sScreenOn = !ScreenState.now(app).isOff();
         BroadcastReceiver r = new BroadcastReceiver() {
             @Override public void onReceive(Context c, Intent i) {
                 try {

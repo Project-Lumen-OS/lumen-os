@@ -54,6 +54,7 @@ import android.util.Log;
 
 import org.lumen.audio.SoundOutput;
 import org.lumen.projector.Family;
+import org.lumen.projector.power.ScreenState;
 
 import java.util.List;
 import java.util.concurrent.Callable;
@@ -284,11 +285,6 @@ public final class EarcLink {
 
     /** The projector is awake (PowerManager interactive); true when unknown. */
     private static boolean interactive() {
-        try {
-            android.os.PowerManager pm = sApp.getSystemService(android.os.PowerManager.class);
-            return pm == null || pm.isInteractive();
-        } catch (Throwable t) {
-            return true;
-        }
+        return !ScreenState.now(sApp).isOff();
     }
 }

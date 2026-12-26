@@ -173,7 +173,7 @@ final class LampControl {
             return g == null || g.ok();
         } catch (Throwable t) {
             Log.w(TAG, "guard: " + t);
-            return true;
+            return want == WANT_OFF;                          // not known: the lamp may go off, never on
         }
     }
 

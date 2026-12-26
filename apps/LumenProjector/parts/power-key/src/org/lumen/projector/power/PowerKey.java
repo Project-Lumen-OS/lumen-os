@@ -53,7 +53,7 @@ public final class PowerKey {
     public static void on(Context ctx, KeyEvent ev, boolean beganAsleep) {
         PowerPress p = press(ctx);
         sDown = ev.getDownTime();
-        if (p.isAsleep() && PowerActions.interactive(sApp)) wake();               // its SCREEN_ON is still on the way
+        if (p.isAsleep() && ScreenState.now(sApp).isOn()) wake();                  // its SCREEN_ON is still on the way
         switch (p.on(ev.getAction() == KeyEvent.ACTION_DOWN, ev.getRepeatCount(), ev.getDownTime(), ev.getEventTime(),
                 ev.isCanceled(), beganAsleep)) {
             case MENU: menu(); return;
@@ -69,7 +69,7 @@ public final class PowerKey {
         String why = BootPress.refuse(sApp);
         // it may be heard seconds later, when the parts run: nobody waits for the menu of that press any more, and it counts to a power off
         if (why == null && PartsStart.during(sDown)) why = "the app was still starting";
-        if (why == null && !PowerActions.interactive(sApp)) why = "the display is off";
+        if (why == null && ScreenState.now(sApp).isOff()) why = "the display is off";
         if (why == null && PowerActions.isBusy()) why = "a power action runs";
         if (why == null) why = PowerActions.path().uncover();
         if (why != null) Log.i(TAG, "press ignored: " + why);

@@ -2,7 +2,6 @@
 package org.lumen.projector.battery;
 
 import android.content.Context;
-import android.os.PowerManager;
 import android.util.Log;
 import android.view.Gravity;
 import android.view.ViewGroup;
@@ -13,6 +12,7 @@ import org.lumen.projector.Hal;
 import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.power.PowerActions;
+import org.lumen.projector.power.ScreenState;
 import org.lumen.projector.ui.DialogPanel;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
@@ -191,7 +191,7 @@ public final class BatteryNotices {
      */
     private static void showSourceCard(Context app, int card, Boolean ecoBefore, String why) {
         Boolean ecoNow = Battery.eco();
-        if (!interactive(app)) {
+        if (ScreenState.now(app).isOff()) {
             Log.i(TAG, "source card " + card + " not shown: screen off (" + why + ")");
             return;
         }
@@ -223,7 +223,7 @@ public final class BatteryNotices {
 
     /** Type 5 false_by_level: "Power saving is off", not while the starry sky lens is in (IGmpf2 84, stock). */
     private static void ecoOffCard(Context app) {
-        if (!interactive(app)) {
+        if (ScreenState.now(app).isOff()) {
             Log.i(TAG, "power saving off card not shown: screen off");
             return;
         }
@@ -257,7 +257,7 @@ public final class BatteryNotices {
      */
     private static void evaluate(Context app, boolean cancel) {
         if (cancel) return;
-        if (!interactive(app)) return;                           // an event read while asleep: at SCREEN_ON
+        if (ScreenState.now(app).isOff()) return;                           // an event read while asleep: at SCREEN_ON
         Battery.State s = Battery.stable();
         boolean due = sForceNotice;                              // the countdown ended: no level rule
         if (s != null && Battery.settled() && s.discharging() && s.level != null) {
@@ -291,7 +291,7 @@ public final class BatteryNotices {
     /** Shows the notice unless it is up, the screen is off, or another panel is in use (then the next read). */
     private static void showNotice(Context app, Integer level) {
         if (sNotice != null && sNotice.isShowing()) return;
-        if (!interactive(app)) return;
+        if (ScreenState.now(app).isOff()) return;
         OverlayHost host = OverlayHost.get(app);
         if (host.current() != null) {
             if (!sWaitLogged) Log.i(TAG, "notice waits: another panel is open");
@@ -325,7 +325,7 @@ public final class BatteryNotices {
             sForceNotice = false;
             Log.i(TAG, "notice: Turn off (user)");
             PowerActions.powerOff("low battery");
-        } else if (interactive(app)) {
+        } else if (!ScreenState.now(app).isOff()) {
             sForceNotice = false;
             Battery.State s = Battery.stable();
             sClosedAt = s != null && s.level != null ? Math.min(s.level, Battery.EMPTY) : Battery.EMPTY;
@@ -350,15 +350,6 @@ public final class BatteryNotices {
         updateUp();
     }
 
-    private static boolean interactive(Context app) {
-        try {
-            PowerManager pm = app.getSystemService(PowerManager.class);
-            return pm == null || pm.isInteractive();
-        } catch (Throwable t) {
-            return true;
-        }
-    }
-
     // ================================================================== vendor power events
     /**
      * A vendor power event, after Battery logged it and queued its read (the registered listener, or
@@ -367,7 +358,7 @@ public final class BatteryNotices {
     static void onPowerEvent(Context app, int type, String value, boolean test) {
         switch (type) {
             case Battery.EV_LEVEL:
-                if ((V_LOW.equals(value) || V_VERY_LOW.equals(value)) && !interactive(app)) {
+                if ((V_LOW.equals(value) || V_VERY_LOW.equals(value)) && ScreenState.now(app).isOff()) {
                     Log.i(TAG, value + ": no card while the screen is off (the level rule shows it later)");
                 } else if (V_LOW.equals(value)) {
                     if (test || !sWarnedLow) cardLow(app, Battery.LOW);
@@ -409,7 +400,7 @@ public final class BatteryNotices {
             Log.i(TAG, "countdown already running");
             return;
         }
-        if (!interactive(app)) {
+        if (ScreenState.now(app).isOff()) {
             Log.i(TAG, "countdown not shown: screen off");
             return;
         }

@@ -22,7 +22,8 @@ final class StandbyStart {
     static void fromMarks(Context app) {
         final PowerMarks.Last last;
         final String now = Hal.bootId();
-        final boolean display = StandbyController.interactive(), newBoot, checkOwed;
+        final ScreenState screen = ScreenState.now(app);
+        final boolean newBoot, checkOwed;
         try {
             SharedPreferences p = PowerMarks.read();
             last = new PowerMarks.Last(p);
@@ -37,7 +38,7 @@ final class StandbyStart {
             // this boot starts in use (or asleep): a reset later in this boot must not be judged by the previous boot's
             // state; that one is kept for this boot's boot-dark check
             PowerMarks.write(e -> {
-                PowerMarks.state(e, display ? PowerMarks.ACTIVE : PowerMarks.SLEEP, now, -1, "boot");
+                PowerMarks.state(e, screen.isOff() ? PowerMarks.SLEEP : PowerMarks.ACTIVE, now, -1, "boot");
                 if (now != null) BootDark.keepFor(e, now);
             });
             Ui.main().post(() -> {
@@ -47,7 +48,7 @@ final class StandbyStart {
         }
         // the same boot: this process was restarted
         if (checkOwed) checkBootDark(app);
-        if (display && PowerMarks.STANDBY.equals(last.state)) {
+        if (screen.isOn() && PowerMarks.STANDBY.equals(last.state)) {
             StandbyState.to(StandbyState.Phase.RESTORING);  // isActive(): a wake key now ends it
             Log.w(TAG, "process (re)started during standby (" + last.why + "): standby pending until re-entered");
         }
@@ -57,12 +58,12 @@ final class StandbyStart {
     /** Main thread, after install: the standby / sleep of this boot after a process restart. */
     private static void sameBoot(Context app, PowerMarks.Last last) {
         boolean standby = PowerMarks.STANDBY.equals(last.state), pending = StandbyState.phase() == StandbyState.Phase.RESTORING;
-        if (!StandbyController.interactive()) {
+        if (!ScreenState.now(app).isOn()) {
             if (pending) StandbyState.to(StandbyState.Phase.NONE);
-            // the display is off: SCREEN_OFF is not sent again to a new process, so redo the
+            // the display is off (or cannot be read: dark until it is surely on): SCREEN_OFF is not sent again to a new process, so redo the
             // sleep path (lamp off, hold wakelock, deadline of this boot if there was one)
             Log.w(TAG, "process (re)started with the display off (marker '" + last.state + "', " + last.why + ")");
-            PowerPolicy.resumeSleep(app, PowerMarks.SLEEP.equals(last.state) || standby ? last.deadlineWall : -1);
+            PowerPolicy.resumeSleep(app, PowerMarks.SLEEP.equals(last.state) || standby ? last.deadline : -1);
             return;
         }
         if (standby && !pending) {
@@ -70,7 +71,7 @@ final class StandbyStart {
         } else if (standby) {
             StandbyState.to(StandbyState.Phase.NONE);
             Log.w(TAG, "process restarted during standby (" + last.why + "): entering standby again");
-            StandbyController.enter(app, "restart: " + last.why, last.deadlineWall);
+            StandbyController.enter(app, "restart: " + last.why, last.deadline);
         }
         if (!StandbyState.entered()) giveBack("process restart, not in standby");
     }
@@ -84,7 +85,7 @@ final class StandbyStart {
     /** Any thread. */
     static void checkBootDark(Context app) {
         BootDark.check(() -> Ui.main().post(() -> {
-            if (StandbyState.entered() || !StandbyController.interactive()) return;
+            if (StandbyState.entered() || ScreenState.now(app).isOff()) return;
             if (!StandbyController.enter(app, "dark boot after the update restart")) StandbyController.fallbackSleep("dark boot");
         }), why -> Ui.main().post(() -> {
             if (StandbyState.entered()) return;

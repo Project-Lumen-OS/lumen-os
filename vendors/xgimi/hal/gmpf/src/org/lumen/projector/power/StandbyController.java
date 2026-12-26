@@ -111,13 +111,7 @@ public final class StandbyController {
         StandbyStart.checkBootDark(sApp);
     }
 
-    static boolean interactive() {
-        try {
-            return sPm == null || sPm.isInteractive();
-        } catch (Throwable t) {
-            return true;
-        }
-    }
+    static ScreenState screen() { return ScreenState.now(sApp); }
 
     /** Who or what began the current standby. */
     static String reason() { return sReason; }
@@ -139,16 +133,16 @@ public final class StandbyController {
         return enter(ctx, reason, -1);
     }
 
-    /** {@code deadlineWall}: the deadline (wall clock) of the same standby before a restart of the app, -1 = none. Main thread. */
-    static boolean enter(Context ctx, String reason, long deadlineWall) {
+    /** {@code deadline}: the deadline (elapsedRealtime) of the same standby before a restart of the app, -1 = none. Main thread. */
+    static boolean enter(Context ctx, String reason, long deadline) {
         try {
             install(ctx);
             if (StandbyState.entered()) {
                 Log.i(TAG, "enter (" + reason + "): already in standby (" + sReason + ")");
                 return true;
             }
-            if (!StandbyLocks.canHoldScreen() || !interactive()) {
-                Log.w(TAG, "enter (" + reason + "): " + (StandbyLocks.canHoldScreen() ? "display already off" : "no wakelock")
+            if (!StandbyLocks.canHoldScreen() || !screen().isOn()) {
+                Log.w(TAG, "enter (" + reason + "): " + (StandbyLocks.canHoldScreen() ? "display not on" : "no wakelock")
                         + ", normal sleep instead");
                 return false;
             }
@@ -185,7 +179,7 @@ public final class StandbyController {
             // the deadline and the lamp give-up do not wait for any HAL result (a gmpf call blocking on lumen-hal
             // must never keep the projector up with the lamp maybe lit). The deadline exists only with allow_str=0
             if (!StrGate.allowStr()) {
-                if (deadlineWall > 0) StandbyDeadline.restore(deadlineWall, "standby (restored)");
+                if (deadline > 0) StandbyDeadline.restore(deadline, "standby (restored)");
                 else StandbyDeadline.arm(PowerPolicy.quickWakeMinutesNow(sApp), "standby", false);
             }
             Ui.main().removeCallbacks(sLampGiveUpRun);
@@ -204,7 +198,7 @@ public final class StandbyController {
     /** The Android sleep, like the system POWER key, where a standby was not possible. */
     static void fallbackSleep(String reason) {
         try {
-            if (sPm != null && sPm.isInteractive()) {
+            if (!screen().isOff()) {
                 Log.w(TAG, "standby not possible (" + reason + "): Android sleep");
                 SleepSource.goToSleep(sApp, PowerManager.GO_TO_SLEEP_REASON_POWER_BUTTON, 0);
             }
@@ -282,7 +276,7 @@ public final class StandbyController {
     }
 
     private static void onSleepLampGiveUp() {
-        if (interactive() || !LampControl.isOffPending()) return;
+        if (screen().isOn() || !LampControl.isOffPending()) return;
         if (StrGate.blocker(sApp) == null) return;          // STR: the vendor suspend powers the lamp down
         PowerOff.now("lamp-off not confirmed " + LAMP_GIVE_UP_MS / 1000 + " s after the display went off (HAL blocked or not answering)");
     }
@@ -307,7 +301,7 @@ public final class StandbyController {
             return;
         }
         if (!StandbyState.isActive()) return;
-        if ((SleepEntry.requested() && interactive()) || SleepEntry.rebooting()) {
+        if ((SleepEntry.requested() && !screen().isOff()) || SleepEntry.rebooting()) {
             // goToSleep (or the update restart) is already under way: 195(true) now would only flash
             // the lamp before the display goes off; the next press wakes from STR
             Log.i(TAG, "standby: wake (" + why + ") ignored: " + (SleepEntry.rebooting() ? "update restart" : "STR sleep")

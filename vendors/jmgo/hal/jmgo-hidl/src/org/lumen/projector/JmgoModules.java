@@ -17,6 +17,7 @@ import org.lumen.projector.power.JmgoLampOff;
 import org.lumen.projector.power.JmgoSleep;
 import org.lumen.projector.power.PowerActions;
 import org.lumen.projector.power.PowerKey;
+import org.lumen.projector.power.ScreenState;
 import org.lumen.projector.remote.JmgoRemoteHost;
 import org.lumen.projector.sys.AndroidBoot;
 import org.lumen.projector.ui.OverlayHost;
@@ -64,7 +65,7 @@ final class JmgoModules implements ProjectorModules {
 
     /** The light comes back after the stock delay. */
     @Override public void screenOn(Context c) {
-        ModuleStep.run("light on", () -> DlpLight.get(c).onScreenOn());
+        ModuleStep.run("light on", () -> DlpLight.get(c).onScreenOn(() -> ScreenState.now(c).isOn()));
         ModuleStep.run("power key", () -> PowerKey.onScreenOn(c));
     }
 }

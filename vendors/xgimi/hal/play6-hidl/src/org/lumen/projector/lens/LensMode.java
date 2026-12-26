@@ -7,7 +7,6 @@ import android.content.res.AssetFileDescriptor;
 import android.graphics.Bitmap;
 import android.graphics.Point;
 import android.media.MediaMetadataRetriever;
-import android.os.PowerManager;
 import android.util.Log;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -27,6 +26,7 @@ import org.lumen.projector.dream.Screensaver;
 import org.lumen.projector.power.LampLevel;
 import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.power.LevelLoan;
+import org.lumen.projector.power.ScreenState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.projector.ui.Panel;
@@ -331,8 +331,7 @@ public final class LensMode extends Panel {
         stage.end();
         sound.end();
         if (!Hal.run((g, g2) -> LOAN.giveBack(prefs(app), Hal.lampLevel(g), "off"))) Log.w(TAG, "brightness restore not queued: left to the connect hook");
-        boolean interactive = true;
-        try { interactive = app.getSystemService(PowerManager.class).isInteractive(); } catch (Throwable ignored) { }
+        boolean interactive = !ScreenState.now(app).isOff();
         boolean standby = StandbyState.isActive();
         Log.i(TAG, "lens mode off (" + (removed ? "lens removed" : !interactive ? "screen off" : standby ? "standby"
                 : "left by the user") + ")");

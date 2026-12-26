@@ -9,7 +9,6 @@ import android.media.AudioManager;
 import android.media.AudioPlaybackConfiguration;
 import android.os.Handler;
 import android.os.HandlerThread;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
@@ -20,6 +19,7 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.hal.AudioPath;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.hal.SoundEffect;
+import org.lumen.projector.power.ScreenState;
 
 import java.util.List;
 
@@ -151,12 +151,7 @@ public final class AiSoundEngine {
             sH = new Handler(t.getLooper());
             sLast = persisted(sApp);
             sConfirmed = false;                                 // vendor boot restore ignores our property
-            try {
-                PowerManager pm = sApp.getSystemService(PowerManager.class);
-                if (pm != null) sScreenOn = pm.isInteractive();
-            } catch (Throwable e) {
-                Log.w(TAG, "isInteractive: " + e);
-            }
+            sScreenOn = !ScreenState.now(sApp).isOff();
             AudioManager am = sApp.getSystemService(AudioManager.class);
             if (am != null) {
                 sH.post(() -> {

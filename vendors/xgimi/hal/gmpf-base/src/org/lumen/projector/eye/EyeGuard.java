@@ -5,7 +5,6 @@ import android.content.BroadcastReceiver;
 import android.content.Context;
 import android.content.Intent;
 import android.content.IntentFilter;
-import android.os.PowerManager;
 import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
@@ -21,6 +20,8 @@ import org.lumen.projector.R;
 import org.lumen.projector.Ui;
 import org.lumen.projector.eye.EyeRequest.Cover;
 import org.lumen.projector.panel.MenuController;
+import org.lumen.projector.power.ScreenState;
+import org.lumen.projector.power.StandbyState;
 import org.lumen.projector.ui.Notify;
 import org.lumen.projector.ui.OverlayHost;
 import org.lumen.ui.Newest;
@@ -220,14 +221,9 @@ public final class EyeGuard {
         }
     }
 
+    /** Somebody may see the picture; a screen that cannot be read counts, or the mask would be missing for eyes near the lens. */
     private static boolean interactive() {
-        if (org.lumen.projector.power.StandbyState.isActive()) return false;
-        try {
-            PowerManager pm = sApp.getSystemService(PowerManager.class);
-            return pm == null || pm.isInteractive();
-        } catch (Throwable t) {
-            return true;
-        }
+        return !StandbyState.isActive() && !ScreenState.now(sApp).isOff();
     }
 
     /**

@@ -16,6 +16,9 @@ import java.util.concurrent.atomic.AtomicInteger;
  * its motor, eye-protection, lamp-level and escalation parts. No other power call: IGmpf 228 to 234, 241,
  * 422 and 543 stay banned, nothing under /sys, no property writes.
  *
+ * Nothing is lit while the display is not surely on ({@link ScreenState}): a sleep that comes while a wake still waits for its light ends the
+ * wait, without a result like a newer on or off.
+ *
  * All HAL I/O goes through Hal.query on the p6-hal thread, and only while the start gate is open (before
  * it nothing is sent and the result is null). Results come back on the MAIN thread. Every off / on starts
  * a new generation; the polling of an older one stops. Callers: power/LampStandby (the
@@ -99,6 +102,10 @@ public final class Lamp {
      * POLL_MS; at {@code sendAt} (once) with 195(true); after {@code maxMs} done with the last read.
      */
     private static void poll(int gen, String why, long t0, boolean send, long sendAt, long maxMs, Done done) {
+        if (!ScreenState.now(Hal.app()).isOn()) {                 // asleep again before the light was back: the next wake lights it
+            Log.i(TAG, "on (" + why + "): the display is not on, nothing sent");
+            return;
+        }
         if (!Hal.isGateOpen()) {
             Log.i(TAG, "on (" + why + "): start gate closed, nothing sent");
             deliver(done, null);
