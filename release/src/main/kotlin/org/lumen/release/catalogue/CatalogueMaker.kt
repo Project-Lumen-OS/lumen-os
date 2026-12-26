@@ -129,14 +129,16 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
             systems[model.vendor] ?: throw IllegalArgumentException("vendors/${model.vendor} has no live.conf, and Lumen OS Live has to know the stock of $code"), emptyMap(), emptyList())
     }
 
-    private fun notes(model: Model): Map<String, String> = model.keys(Model.CATALOG).mapNotNull { key -> note.matchEntire(key)?.let { it.groupValues[1] to model.need(Model.CATALOG, key) } }.sortedBy { it.first != "en" }.toMap()
-
-    /** The app shows with a projector what its build cannot do yet. So these words are those that the files of the model had when the build [tag] was made, and not what is true for the next one. */
+    /**
+     * The app shows with a projector what its build cannot do yet. So these words are those that the file of the model had when the build [tag] was made, and not what is true for the next
+     * one. Only the lines with the notes are read there: the rest of such a file had other forms once. Without that file the words of today stand in the lists.
+     */
     private fun notes(model: Model, tag: String?): Map<String, String> {
-        val then = tag?.let { published.source(it, model.own.file) } ?: return notes(model)
-        return try { notes(models.with(model.own.file, then.decodeToString()).model(model.id)) } catch (other: IllegalArgumentException) {
-            notes(model).also { say("${model.id}: the words of $tag cannot be read (${other.message}), so those of today stand in the lists") }
-        }
+        for (key in model.keys(Model.CATALOG)) if (note.matches(key) && model.origin(Model.CATALOG, key) != model.own.file) model.refuse(Model.CATALOG, key, "stands in the file of the model itself, because a build is described by the file that it had")
+        val then = tag?.let { published.source(it, model.own.file) }
+        val words = if (then == null) model.keys(Model.CATALOG).mapNotNull { key -> note.matchEntire(key)?.let { it.groupValues[1] to model.need(Model.CATALOG, key) } }
+            else then.decodeToString().lines().filter { it.trimStart('\'', '"').startsWith("note.") }.map { said -> noted.matchEntire(said.trimEnd())?.destructured?.let { (language, one, other) -> language to one + other } ?: throw Refused("${model.id}: a note of $tag cannot be read: $said") }
+        return words.sortedBy { it.first != "en" }.toMap()
     }
 
     private fun offers(released: Released): List<Offer> {
@@ -194,6 +196,8 @@ class CatalogueMaker(private val root: Path, private val models: Models, private
         const val BLOCK = 4096
         const val LARGEST = 4L shl 30
         private val note = Regex("note[.]([a-z]{2}(?:-r[A-Z]{2})?)")
+        /** A note as it stands in a TOML file: a text on one line without an escape. */
+        private val noted = Regex("['\"]${note.pattern}['\"] *= *(?:'([^']*)'|\"([^\"\\\\]*)\")")
         private val keys = setOf("tag", "tags_before", "image", "images_before", "certs", Released.STABLE, Released.BETA, "channels_before", "leftovers_cleared_from", "restore_file", "restore_files", "restore_stock")
         private val dash = Regex("[\u2014\u2013;]")
         private val line = Regex("([0-9a-f]{64}) [ *](\\S+)")

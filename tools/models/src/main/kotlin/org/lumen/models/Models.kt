@@ -35,9 +35,6 @@ class Models(private val folders: List<String>, private val read: (String) -> St
     /** The model of the folder devices/[id]. */
     fun model(id: String): Model = known.getOrPut(id) { Model(id, chain("devices/$id"), formerNames.entries.firstOrNull { it.value == id }?.key ?: id, read, has) }
 
-    /** The same models with another [text] of the one [file], such as that of an earlier day. */
-    fun with(file: String, text: String): Models = Models(folders, { if (it == file) text else read(it) }, has)
-
     /** The models that extend [family], `vendors/xgimi/lines/x50`, directly or through a narrower family. */
     fun of(family: String): List<Model> = all.filter { model -> model.families.any { it.path == family } }
 

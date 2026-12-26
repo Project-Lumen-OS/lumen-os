@@ -53,7 +53,9 @@ class CatalogueMakerTest {
         fun said(edit: (String) -> String): Map<String, String> = Recorded().also { it.sources["z9x-1.0.11-beta9/$file"] = edit(Checkout.text(file)) }.make().row("G0082").note
         assertThat(said { it.replace("[catalog]\n", "[catalog]\n'note.ru' = 'Пока без звука.'\n'note.en' = 'No sound yet.'\n") }).containsExactly("en", "No sound yet.", "ru", "Пока без звука.").inOrder()
         assertThat(said { it }).isEmpty()
-        assertThat(said { "extends = 'vendors/nowhere'\n" }).isEmpty()
+        // A file of the time before the families, which no program reads as a whole any more.
+        assertThat(said { "[facts]   # given by more than one kind\n[device]\ncodename = { fact = 'codename' }\n[catalog]\n'note.en' = \"It's quiet.\"\n" }).containsExactly("en", "It's quiet.")
+        assertThat(refusal { said { "'note.en' = [ 'No' ]\n" } }).isEqualTo("g0082: a note of z9x-1.0.11-beta9 cannot be read: 'note.en' = [ 'No' ]")
     }
 
     @Test fun `nobody is offered an installation of a release of Lumen OS Live alone, whatever its image has inside`() {
