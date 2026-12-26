@@ -173,9 +173,9 @@ public final class Speaker {
             try {
                 File dir = cache.getParentFile();
                 if (dir != null) dir.mkdirs();
-                File part = new File(cache.getPath() + ".part");             // half a phrase must not be the phrase from then on
-                try (OutputStream o = new FileOutputStream(part)) { o.write(pcm); }
-                if (!part.renameTo(cache)) part.delete();
+                File half = new File(cache.getPath() + ".half");             // must not be the phrase from then on
+                try (OutputStream o = new FileOutputStream(half)) { o.write(pcm); }
+                if (!half.renameTo(cache)) half.delete();
             } catch (Throwable ignored) { }
             Log.i(TAG, "gemini voice " + voice + ": " + pcm.length + " bytes");
             return pcm;

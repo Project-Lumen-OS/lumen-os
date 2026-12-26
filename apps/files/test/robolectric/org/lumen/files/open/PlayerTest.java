@@ -40,24 +40,22 @@ public final class PlayerTest {
         player = Robolectric.buildActivity(PlayerActivity.class, new Intent().putExtra(PlayerActivity.EXTRA_PATH, film.getPath())).setup();
         video = ReflectionHelpers.getField(player.get(), "mVideo");
         screen = shadowOf(video);
+        screen.setDuration(100_000);
     }
 
     private void prepared() { screen.getOnPreparedListener().onPrepared(null); }
 
-    /** Where it goes on when its file is ready. */
-    private int from() { return ReflectionHelpers.getField(video, "mSeekWhenPrepared"); }
-
     @Test public void itGoesOnWhereItWas() {
         prepared();
         assertThat(video.isPlaying()).isTrue();
-        assertThat(from()).isEqualTo(0);
-        screen.setCurrentPosition(42_000);
+        assertThat(video.getCurrentPosition()).isEqualTo(0);
+        video.seekTo(42_000);
         player.pause().stop();
         assertThat(video.isPlaying()).isFalse();
-        screen.setCurrentPosition(0);                            // Android has taken the picture away
+        video.seekTo(0);                                         // Android has taken the picture away, the file is opened anew
         player.restart().resume();
         prepared();
-        assertThat(from()).isEqualTo(42_000);
+        assertThat(video.getCurrentPosition()).isEqualTo(42_000);
         assertThat(video.isPlaying()).isTrue();
     }
 
@@ -72,10 +70,12 @@ public final class PlayerTest {
     @Test public void whatTheUserHasPausedStaysPaused() {
         prepared();
         player.get().onKeyDown(KeyEvent.KEYCODE_MEDIA_PAUSE, new KeyEvent(KeyEvent.ACTION_DOWN, KeyEvent.KEYCODE_MEDIA_PAUSE));
-        screen.setCurrentPosition(5_000);
-        player.pause().stop().restart().resume();
+        video.seekTo(5_000);
+        player.pause().stop();
+        video.seekTo(0);
+        player.restart().resume();
         prepared();
         assertThat(video.isPlaying()).isFalse();
-        assertThat(from()).isEqualTo(5_000);
+        assertThat(video.getCurrentPosition()).isEqualTo(5_000);
     }
 }

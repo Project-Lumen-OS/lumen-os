@@ -65,7 +65,6 @@ for = "all"
 from = "files-waits-1226.md"
 en = "Files: a network folder that does not answer no longer holds up the rest, Cancel really cancels a connection, and a film in the player of Files goes on where it was after HOME or sleep."
 ru = "Файлы: сетевая папка, которая не отвечает, больше не задерживает всё остальное, «Отмена» действительно отменяет подключение, а фильм во встроенном плеере после HOME или сна продолжается с того же места."
-short = ["Files does not wait for a silent server.", "Файлы не ждут сервер, который молчит."]
 
 [[note]]
 id = "search-apps"

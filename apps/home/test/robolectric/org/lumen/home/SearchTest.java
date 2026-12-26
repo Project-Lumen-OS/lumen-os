@@ -70,6 +70,7 @@ public final class SearchTest {
 
     private void childMode(String... allowed) {
         ParentalState s = new ParentalState();
+        s.setPin("UDLR");
         s.lockOn = s.childMode = true;
         s.allowed.addAll(List.of(allowed));
         Parental.save(home.app, s);
