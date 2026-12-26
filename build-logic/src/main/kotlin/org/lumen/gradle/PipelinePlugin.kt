@@ -23,15 +23,17 @@ class PipelinePlugin : Plugin<Project> {
         guard(p, guards, "guardTmpGlobs", "tools/gradle/tmp_glob_check.py")
         val allGuards = p.tasks.register("guards") {
             group = "verification"
-            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the table of the suites, " +
+            description = "What has to hold for the tree and needs no build: registry, tables and rules of the models, generated files, theme, texts and the names of files, the notes of the next releases, the table of the suites, " +
                 "network addresses, camera and microphone permissions, windows over a video. Part of check."
             guards.forEach { dependsOn(it) }
-            // A copy of a part of the tree for the test of one module has none of the three projects.
+            // A copy of a part of the tree for the test of one module has none of these projects.
             if (p.findProject(":generate") != null) dependsOn(
                 // no committed file that a program makes of a table is behind its table
                 ":generate:guardGenerated",
                 // no screen has a colour, a size or a duration of its own
                 ":generate:guardTheme")
+            // every change for users is told, in both languages
+            if (p.findProject(":release") != null) dependsOn(":release:guardNotes")
             if (p.findProject(":kt") != null) dependsOn(
                 // every network address of Lumen code a row of the published list docs/privacy/endpoints.tsv (kt
                 // net-endpoints check: purpose, payload, switch; Lumen's servers exactly what No contact cuts)

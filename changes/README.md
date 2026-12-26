@@ -8,11 +8,10 @@ The notes of a release are shorter, in Russian and English, and only about what 
 Whoever adds a file here adds its note there, or a line in `[left_out]` with the reason.
 
 ```sh
-python3 -B tools/release/changes.py check     # every file here is a list
-python3 -B tools/release/notes.py check       # every file here has its note, both languages, and the room of the update screen
-python3 -B tools/release/changes.py show      # everything that the next release brings, the newest first
-python3 -B tools/release/changes.py fold      # after a release: moves all files into CHANGELOG-next.md and deletes them
+./gradlew guardNotes                    # every file here is a list and has its note, both languages, and the room of the update screen (a part of guards)
+./gradlew releaseNotes -Pmodel=g0111    # what the next release of a model tells its users
+./gradlew foldChanges                   # after a release: moves all files into CHANGELOG-next.md and deletes them
 ```
 
-Nothing starts `fold` by itself. Somebody does it once the betas of a wave are out, enters them as `last` and `day` in [wave.tsv](../tools/release/wave.tsv),
+Nothing starts `foldChanges` by itself. Somebody does it once the betas of a wave are out, enters them as `last` and `day` in [wave.tsv](../tools/release/wave.tsv),
 and takes the notes of the folded files out of `notes.toml`.

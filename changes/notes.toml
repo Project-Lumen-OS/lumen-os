@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 # changes/notes.toml: what the next beta tells its users, in Russian and English. The one source of the notes of every release and of
-# the text that the updater shows (tools/release/notes.py). The long notes of the developers stay in CHANGELOG-next.md and beside this file. Here each of them becomes
+# the text that the updater shows (Notes.kt in release). The long notes of the developers stay in CHANGELOG-next.md and beside this file. Here each of them becomes
 # a sentence or two in plain words, for somebody with a remote in his hand.
 #
 #   [families]   the words of `for`. Every model of wave.tsv is in one of them
@@ -14,7 +14,7 @@
 #                en ru        the line of the notes. {maker} stands for the maker of the projector, for a line that XGIMI and Dangbei share
 #                short        [English, Russian]: the words for the updater, which has little room. Without them the updater says nothing about it
 #
-# notes.py check holds this file against changes/, wave.tsv and the languages. The order here is the order in the notes.
+# ./gradlew guardNotes holds this file against changes/, wave.tsv and the languages. The order here is the order in the notes.
 
 [families]
 x50 = "g0111 g0100"
