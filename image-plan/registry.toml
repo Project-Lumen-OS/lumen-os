@@ -335,7 +335,7 @@ members = 'g0130 g0148 g0118'
 recipe = 'hb'
 revision = 'hb'
 beta = 'REVIEW_ONLY'
-candidates = ['v6.16.24 1.0.10-beta42 open', 'v6.17.12 1.0.10-beta42 open', 'v6.17.18 1.0.10-beta42 open']
+candidates = ['v6.16.24 1.0.10-beta42 owner-20261226', 'v6.17.12 1.0.10-beta42 owner-20261226', 'v6.17.18 1.0.10-beta42 owner-20261226']
 
 [model_g0147]
 parent = 'layer_hb'
