@@ -91,7 +91,7 @@ internal class ModelTables(private val all: Models, private val read: (String) -
 
     /**
      * The table of the permissions of Core as it is [now], each row `family` with every model whose image has that Core. One vendor interface is one Core, so a row stands for the interface of the
-     * models that it has, and a new model comes in by itself. An interface without a row is refused: the Store would take no update of Core on its projectors, and nobody would see why.
+     * models that it has, and a new model comes in by itself. An interface without a row is refused: the check of the catalog would refuse every Core of the Store for its projectors, and only on the day of its release.
      */
     fun permissions(now: String): String {
         val interfaces = built.filter { PROJECTOR in it.apps }.groupBy { it.device("hal_family") }
