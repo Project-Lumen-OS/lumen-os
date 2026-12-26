@@ -204,6 +204,14 @@ ru = "Зум продолжается, когда объектив дошёл д
 short = ["Digital zoom behind the optical one.", "Цифровой зум после оптического."]
 
 [[note]]
+id = "stock-questions"
+day = "2026-12-26"
+for = "hb"
+from = "stock-rules-1226.md"
+en = "Projection mode asks before the picture turns over for the ceiling. Auto keystone now does not start in a game at top speed and in 3D, and the projector says why."
+ru = "Перед выбором потолка в строке «Режим проекции» проектор спрашивает, потому что картинка перевернётся. «Автотрапеция сейчас» не запускается в игре на скорости «Турбо» и в 3D, и проектор говорит почему."
+
+[[note]]
 id = "keystone-switch-kept"
 day = "2026-12-26"
 for = "x50 titan rs30"

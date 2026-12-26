@@ -1,0 +1,4 @@
+- Z9X HB and Z6X Pro Flagship: Projection mode asks before the picture is turned for the ceiling, where the feature list of the projector says that the system of XGIMI asks there. Auto, Table and Rear projection change at once, as before. Checked by tests, not yet on a projector.
+- Z9X, D7X Pro, RS 20, T10, Z9X HB and Z6X Pro Flagship: the question before the ceiling no longer says that the real-time keystone stops there. It works on the ceiling too.
+- Z9X HB and Z6X Pro Flagship: Auto keystone now does not start in a game at top speed on HDMI and in 3D and says why, also from the remote, by voice and over the network, as in the system of XGIMI. The four corners stay closed in 3D. Checked by tests, not yet on a projector.
+- Play 6: the picture mode Performance is refused with a note while power saving is on, as in the system of XGIMI. Checked by tests, not yet on a projector.
