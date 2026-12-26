@@ -4,6 +4,7 @@ package org.lumen.updater;
 import android.content.Context;
 
 import org.lumen.download.HttpError;
+import org.lumen.download.HttpRequest;
 import org.lumen.download.ParallelDownload;
 import org.lumen.privacy.NoContact;
 import org.lumen.privacy.OneConnection;
@@ -19,7 +20,7 @@ import java.util.Set;
 /**
  * HTTPS only. Every request starts at the stable GitHub URL, which redirects to a short-lived CDN URL
  * (ParallelDownload resolves it again when the CDN refuses it). The redirects are followed by hand, at most five
- * (ParallelDownload.request): every next address is asked of {@link #OPENER} (https, and the switch "No contact with
+ * (HttpRequest.request): every next address is asked of {@link #OPENER} (https, and the switch "No contact with
  * Lumen servers" still off) and opened through {@link #open} before it is connected. Every request is one connection
  * (OneConnection): the JDK's silent resend of a request whose connection ended is refused. Only a User-Agent is sent:
  * no device id. The one exception is {@link #post}, used only by Stats (the anonymous version count the user can
@@ -44,7 +45,7 @@ public final class Http {
      * The opener of every request of the updater (manifests, signatures, ParallelDownload's parts): a redirect may only
      * lead to https while the switch is off, whatever host it names.
      */
-    static final ParallelDownload.Opener OPENER = new ParallelDownload.Opener() {
+    static final HttpRequest.Opener OPENER = new HttpRequest.Opener() {
         @Override public HttpURLConnection open(String url) throws IOException {
             return Http.open(url);
         }
@@ -60,7 +61,7 @@ public final class Http {
         Context net = sNet;
         if (net == null || !NoContact.allows(net, url)) throw new IOException("no contact with Lumen servers: " + url);
         HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
-        c.setInstanceFollowRedirects(false);   // by hand, hop by hop (ParallelDownload.request)
+        c.setInstanceFollowRedirects(false);   // by hand, hop by hop (HttpRequest.request)
         OneConnection.apply(c);
         c.setConnectTimeout(15000);
         c.setReadTimeout(30000);
@@ -72,7 +73,7 @@ public final class Http {
 
     /** The file at {@code url}. Its connection is in {@code open} while it is open, so that a stop can cut it. */
     static byte[] fetch(String url, int maxBytes, Set<HttpURLConnection> open) throws IOException {
-        return read(ParallelDownload.request(OPENER, url, c -> { }, open), url, maxBytes);
+        return read(HttpRequest.request(OPENER, url, c -> { }, open), url, maxBytes);
     }
 
     /**
@@ -81,7 +82,7 @@ public final class Http {
      * has seen (GitHub ignores it and redirects to the current asset). The redirect is resolved anew every time.
      */
     public static byte[] fetchFresh(String url, int maxBytes) throws IOException {
-        HttpURLConnection h = ParallelDownload.request(OPENER, fresh(url), c -> {
+        HttpURLConnection h = HttpRequest.request(OPENER, fresh(url), c -> {
             c.setIfModifiedSince(0);
             c.setRequestProperty("Cache-Control", "no-cache, no-store, max-age=0");
             c.setRequestProperty("Pragma", "no-cache");

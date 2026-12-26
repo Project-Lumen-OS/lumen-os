@@ -4,7 +4,6 @@ package org.lumen.download;
 import static com.google.common.truth.Truth.assertWithMessage;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.lumen.download.ReleaseServer.FAST;
-import static org.lumen.download.ReleaseServer.ONE;
 import static org.lumen.download.ReleaseServer.dl;
 import static org.lumen.download.ReleaseServer.opener;
 import static org.lumen.download.ReleaseServer.random;
@@ -154,27 +153,14 @@ final class DownloadTest {
         // events, not a race of the 300 ms windows against the throttle (CI under IO load, a busy Mac: once 4)
         s.trickleUntil = 5;
         File f = fresh("par.zip");
-        long t0 = System.nanoTime();
         String tag = dl(FAST).run(s.url(), f, d.length, sha(d), (b, t, sp) -> true);
-        double par = (System.nanoTime() - t0) / 1e9;
         ok("parallel: content", same(f, d));
         ok("parallel: etag", "\"v1\"".equals(tag));
         ok("parallel: no state left", !ParallelDownload.part(f).exists() && !ParallelDownload.state(f).exists());
         ok("parallel: at least 4 connections at once (" + s.maxActive.get() + ")", s.maxActive.get() >= 4);
         ok("parallel: adds connections while the total grows (" + s.maxActive.get() + ")", s.maxActive.get() >= 5);
         ok("parallel: served once (" + s.served.get() + ")", s.served.get() <= d.length + (1 << 20));
-        ReleaseServer one = new ReleaseServer(d);
-        one.perConnBps = 2L << 20;
-        File g = fresh("one.zip");
-        t0 = System.nanoTime();
-        dl(ONE).run(one.url(), g, d.length, sha(d), (b, t, sp) -> true);
-        double single = (System.nanoTime() - t0) / 1e9;
-        ok("one connection: content", same(g, d));
-        // printed, not judged: the wall time of a host under IO load says nothing about the connections (CI)
-        System.out.printf("speed-up through a 2 MB/s per connection throttle: one %.1f s, parallel %.1f s, x%.1f%n",
-                single, par, single / par);
         s.stop();
-        one.stop();
     }
 
     @Test void aStoppedDownloadGoesOn() throws Exception {
@@ -187,7 +173,7 @@ final class DownloadTest {
         s.holdEnd = 64 << 10;
         try {
             dl(FAST).run(s.url(), f, d.length, sha(d), (b, t, sp) -> b < d.length * 4L / 10);
-        } catch (ParallelDownload.Stopped e) {
+        } catch (HttpRequest.Stopped e) {
             stopped = true;
         }
         s.quiet();
@@ -205,7 +191,7 @@ final class DownloadTest {
         s.holdEnd = 64 << 10;           // the first try stops half way, it never ends with the whole file (CI once did)
         try {
             dl(FAST).run(s.url(), g, d.length, "another package", (b, t, sp) -> b < d.length / 2);
-        } catch (ParallelDownload.Stopped e) {
+        } catch (HttpRequest.Stopped e) {
             stopped2 = true;
         }
         s.quiet();
@@ -250,8 +236,8 @@ final class DownloadTest {
         byte[] d = random(2 << 20, 14);
         ReleaseServer s = new ReleaseServer(d);
         java.util.concurrent.atomic.AtomicBoolean off = new java.util.concurrent.atomic.AtomicBoolean();
-        ParallelDownload.Opener plain = opener();
-        ParallelDownload.Opener o = new ParallelDownload.Opener() {
+        HttpRequest.Opener plain = opener();
+        HttpRequest.Opener o = new HttpRequest.Opener() {
             @Override public HttpURLConnection open(String url) throws IOException { return plain.open(url); }
 
             @Override public boolean allowed(URL u) { return !off.get() && plain.allowed(u); }
@@ -331,8 +317,8 @@ final class DownloadTest {
     }
 
     /** an opener that turned the automatic redirects off, as the installer's: only http://127.0.0.1, nothing while off */
-    static ParallelDownload.Opener byHand(java.util.concurrent.atomic.AtomicBoolean off) {
-        return new ParallelDownload.Opener() {
+    static HttpRequest.Opener byHand(java.util.concurrent.atomic.AtomicBoolean off) {
+        return new HttpRequest.Opener() {
             @Override
             public HttpURLConnection open(String url) throws IOException {
                 if (off.get()) throw new IOException("switch on");
@@ -352,14 +338,14 @@ final class DownloadTest {
     @Test void everyRedirectIsJudged() throws Exception {
         Hop a = new Hop(), b = new Hop();
         java.util.concurrent.atomic.AtomicBoolean off = new java.util.concurrent.atomic.AtomicBoolean();
-        ParallelDownload.Opener o = byHand(off);
+        HttpRequest.Opener o = byHand(off);
         try {
             for (int code : new int[] { 301, 302, 303, 307, 308 }) {
                 a.reset(); b.reset();
                 a.code = code;
                 a.to = b.url();
                 java.util.Set<HttpURLConnection> track = java.util.concurrent.ConcurrentHashMap.newKeySet();
-                HttpURLConnection c = ParallelDownload.request(o, a.url(), x -> x.setRequestProperty("Range", "bytes=0-0"), track);
+                HttpURLConnection c = HttpRequest.request(o, a.url(), x -> x.setRequestProperty("Range", "bytes=0-0"), track);
                 ok("by hand " + code + ": ends at the target", c.getResponseCode() == 200 && c.getURL().toString().equals(b.url())
                         && a.hits.get() == 1 && b.hits.get() == 1);
                 ok("by hand " + code + ": the headers go on to the target", "bytes=0-0".equals(b.range));
@@ -372,7 +358,7 @@ final class DownloadTest {
             a.before = () -> off.set(true);
             java.util.Set<HttpURLConnection> track = java.util.concurrent.ConcurrentHashMap.newKeySet();
             try {
-                ParallelDownload.request(o, a.url(), x -> { }, track);
+                HttpRequest.request(o, a.url(), x -> { }, track);
                 ok("switch on before the redirect: refused", false);
             } catch (IOException e) {
                 ok("switch on before the redirect: refused", true);
@@ -385,7 +371,7 @@ final class DownloadTest {
                 a.reset(); b.reset();
                 a.to = to;
                 try {
-                    ParallelDownload.request(o, a.url(), x -> { }, null);
+                    HttpRequest.request(o, a.url(), x -> { }, null);
                     ok("redirect to " + to + ": refused", false);
                 } catch (IOException e) {
                     ok("redirect to " + to + ": refused", true);
@@ -396,27 +382,27 @@ final class DownloadTest {
             a.reset();
             a.to = a.url();
             try {
-                ParallelDownload.request(o, a.url(), x -> { }, null);
+                HttpRequest.request(o, a.url(), x -> { }, null);
                 ok("loop: refused", false);
             } catch (IOException e) {
                 ok("loop: refused (" + e.getMessage() + ")", String.valueOf(e.getMessage()).startsWith("too many redirects"));
             }
-            ok("loop: " + a.hits.get() + " requests", a.hits.get() == ParallelDownload.MAX_HOPS + 1);
+            ok("loop: " + a.hits.get() + " requests", a.hits.get() == HttpRequest.MAX_HOPS + 1);
             // a relative address is read against the address that answered
             a.reset();
             a.to = "/g";
-            HttpURLConnection rel = ParallelDownload.request(o, a.url(), x -> { }, null);
+            HttpURLConnection rel = HttpRequest.request(o, a.url(), x -> { }, null);
             ok("relative redirect: ends on the same server", rel.getResponseCode() == 200 && rel.getURL().getPath().equals("/g") && a.hits.get() == 2);
             rel.disconnect();
             // a redirect with no address is the answer itself; an opener that asks for automatic redirects gets none
             a.reset(); b.reset();
             a.to = "";
-            HttpURLConnection c = ParallelDownload.request(o, a.url(), x -> { }, null);
+            HttpURLConnection c = HttpRequest.request(o, a.url(), x -> { }, null);
             ok("no Location: the answer is returned", c.getResponseCode() == 302);
             c.disconnect();
             a.reset(); b.reset();
             a.to = b.url();
-            c = ParallelDownload.request(opener(), a.url(), x -> { }, null);
+            c = HttpRequest.request(opener(), a.url(), x -> { }, null);
             ok("an opener that asks for automatic redirects: followed by hand all the same",
                     c.getResponseCode() == 200 && a.hits.get() == 1 && b.hits.get() == 1);
             c.disconnect();
@@ -424,7 +410,7 @@ final class DownloadTest {
             a.reset(); b.reset();
             a.to = "http://localhost:" + b.port() + "/f";
             try {
-                ParallelDownload.request(opener(), a.url(), x -> { }, null);
+                HttpRequest.request(opener(), a.url(), x -> { }, null);
                 ok("an opener that asks for automatic redirects: a refused host is not followed", false);
             } catch (IOException e) {
                 ok("an opener that asks for automatic redirects: a refused host is not followed", true);
@@ -439,7 +425,7 @@ final class DownloadTest {
     /** a header given as `first` goes to the first address only; the switch going on stops the hop (the shared test double) */
     @Test void aCredentialStaysAtTheFirstAddress() throws Exception {
         java.util.concurrent.atomic.AtomicBoolean off = new java.util.concurrent.atomic.AtomicBoolean();
-        ParallelDownload.Opener o = new ParallelDownload.Opener() {
+        HttpRequest.Opener o = new HttpRequest.Opener() {
             @Override public HttpURLConnection open(String url) throws IOException {
                 HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();
                 c.setConnectTimeout(2000);
@@ -451,7 +437,7 @@ final class DownloadTest {
         };
         try (RedirectMock m = new RedirectMock()) {
             m.location = m.url("/ok");
-            HttpURLConnection c = ParallelDownload.request(o, m.url("/r"), x -> x.setRequestProperty("X-Plain", "1"),
+            HttpURLConnection c = HttpRequest.request(o, m.url("/r"), x -> x.setRequestProperty("X-Plain", "1"),
                     x -> x.setRequestProperty("X-Key", "secret"), null);
             ok("first: the redirect is followed", c.getResponseCode() == 200 && m.hits() == 2);
             c.disconnect();
@@ -464,9 +450,9 @@ final class DownloadTest {
             m.location = "http://stats.lumen-os.net/lumen/v1/x";
             m.beforeAnswer = () -> off.set(true);
             try {
-                ParallelDownload.request(o, m.url("/r"), x -> { }, null);
+                HttpRequest.request(o, m.url("/r"), x -> { }, null);
                 ok("gate: the hop to a Lumen server is refused", false);
-            } catch (ParallelDownload.Refused e) {
+            } catch (HttpRequest.Refused e) {
                 ok("gate: the hop to a Lumen server is refused", true);
             }
             ok("gate: connections to the second host: " + m.proxied(), m.proxied() == 0 && m.hits() == 1);
@@ -514,7 +500,7 @@ final class DownloadTest {
         t.holdEnd = 64 << 10;           // stopped at a third, never with the whole old file
         try {
             dl(FAST).run(t.url(), g, d.length, "k", (b, x, sp) -> b < d.length / 3);
-        } catch (ParallelDownload.Stopped e) {
+        } catch (HttpRequest.Stopped e) {
             // expected
         }
         t.quiet();
@@ -527,18 +513,17 @@ final class DownloadTest {
         t.stop();
     }
 
-    @Test void aFileOfAnOlderAppGoesOn() throws Exception {
-        byte[] d = random(4 << 20, 8);
+    /** The power went between the last step and the tidying up: the file is whole, so the server is not asked. */
+    @Test void aFinishedFileIsNotLoadedAgain() throws Exception {
+        byte[] d = random(1 << 20, 8);
         ReleaseServer s = new ReleaseServer(d);
-        File f = fresh("legacy.zip");
-        Files.write(f.toPath(), Arrays.copyOf(d, 1 << 20));
-        dl(FAST).run(s.url(), f, d.length, sha(d), (b, t, sp) -> true);
-        ok("one-connection partial: content", same(f, d));
-        long first = Long.MAX_VALUE;
-        synchronized (s.rangeStarts) {
-            for (long a : s.rangeStarts) first = Math.min(first, a);
-        }
-        ok("one-connection partial: continues after its bytes (" + first + ")", first >= 1 << 20);
+        File f = fresh("whole.zip");
+        Files.write(f.toPath(), d);
+        Files.write(ParallelDownload.state(f).toPath(), "lumen-download 1\nk\n1048576\n\n0 1048576\n".getBytes());
+        ok("whole file: all of it counts", ParallelDownload.have(f, d.length) == d.length);
+        dl(FAST).run(s.url(), f, d.length, "k", (b, t, sp) -> true);
+        ok("whole file: it stays, nothing beside it", same(f, d) && !ParallelDownload.state(f).exists());
+        ok("whole file: the server is not asked", s.stableHits.get() == 0);
         s.stop();
     }
 
@@ -577,7 +562,7 @@ final class DownloadTest {
             s.holdEnd = 64 << 10;
             CountDownLatch speaks = new CountDownLatch(1);
             AtomicInteger opened = new AtomicInteger(), hang = new AtomicInteger();
-            ParallelDownload.Opener net = opener(), o = new ParallelDownload.Opener() {
+            HttpRequest.Opener net = opener(), o = new HttpRequest.Opener() {
                 @Override public HttpURLConnection open(String url) throws IOException {
                     if (opened.getAndIncrement() >= silentFrom) {
                         hang.incrementAndGet();
@@ -599,7 +584,7 @@ final class DownloadTest {
                 threads.add(t);
                 return t;
             }, FAST, m -> { });
-            assertThrows(ParallelDownload.Stopped.class, () -> one.run(s.url(), f, d.length, sha(d), (b, t, sp) -> hang.get() == 0));
+            assertThrows(HttpRequest.Stopped.class, () -> one.run(s.url(), f, d.length, sha(d), (b, t, sp) -> hang.get() == 0));
             ok("silent from " + silentFrom + ": it still hangs", speaks.getCount() == 1 && hang.get() > 0);
             ok("silent from " + silentFrom + ": what came is kept", ParallelDownload.state(f).isFile() == (silentFrom > 0));
             ParallelDownload.discard(f);

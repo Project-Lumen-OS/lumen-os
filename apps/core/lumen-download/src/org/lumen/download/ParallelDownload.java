@@ -1,30 +1,20 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.download;
 
-import java.io.BufferedReader;
 import java.io.File;
-import java.io.FileOutputStream;
-import java.io.FileReader;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.RandomAccessFile;
 import java.net.HttpURLConnection;
-import java.net.URL;
 import java.nio.ByteBuffer;
 import java.nio.channels.FileChannel;
-import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Set;
 import java.util.concurrent.ConcurrentHashMap;
-import java.util.concurrent.ExecutionException;
-import java.util.concurrent.FutureTask;
 import java.util.concurrent.ThreadFactory;
-import java.util.concurrent.TimeUnit;
-import java.util.concurrent.TimeoutException;
 import java.util.concurrent.locks.ReadWriteLock;
 import java.util.concurrent.locks.ReentrantReadWriteLock;
-import java.util.function.BooleanSupplier;
 import java.util.function.Consumer;
 
 /**
@@ -40,114 +30,6 @@ import java.util.function.Consumer;
  * Java, no Android.
  */
 public final class ParallelDownload {
-    /** Opens a connection; each app's own Http opens HTTPS only with its User-Agent (the updater, Lumen Installer). */
-    public interface Opener {
-        HttpURLConnection open(String url) throws IOException;
-
-        /**
-         * Where a connection may go: asked by {@link #request} right before EVERY connection it opens (the first
-         * address, each redirect hop, each range, each retry), so a switch that went on after an address was resolved
-         * (the size probe's CDN link) still stops the next connection.
-         */
-        default boolean allowed(URL u) { return "https".equals(u.getProtocol()); }
-    }
-
-    /** The opener refused an address (a "no contact" switch that went on, another scheme or host): never retried. */
-    public static final class Refused extends IOException {
-        Refused(String why) { super(why); }
-    }
-
-    /** Redirects followed by hand (an opener that turns the automatic ones off): the most hops of one request. */
-    static final int MAX_HOPS = 5;
-
-    /**
-     * The one request of every download step (the size probe, each range, a small file, a catalog): opens url with
-     * the opener, lets setup add the headers and reads the answer. Every connection, the first one too, goes through
-     * opener.allowed first: this is the one point where the switch is asked, whoever calls. Redirects (301, 302, 303,
-     * 307, 308) are never left to the JDK, whatever the opener asked for: they are followed here, by hand, at most
-     * MAX_HOPS times, and the next address goes through opener.allowed and then opener.open before any connection to
-     * it, so what the opener refuses (a "no contact" switch that went on, another scheme or host) is never contacted.
-     * Returns the connection of the final answer (its response code is read; the caller disconnects it); a connection
-     * of a hop that was left is disconnected here. track (may be null) holds every connection while it is open, so an
-     * abort can cut it.
-     */
-    public static HttpURLConnection request(Opener o, String url, Consumer<HttpURLConnection> setup,
-            Set<HttpURLConnection> track) throws IOException {
-        return request(o, url, setup, null, track);
-    }
-
-    /**
-     * {@link #request} where {@code first} (may be null) is applied to the first connection only, never to a
-     * redirect hop: a credential (an API key, a token) stays with the address it was given for.
-     */
-    public static HttpURLConnection request(Opener o, String url, Consumer<HttpURLConnection> setup,
-            Consumer<HttpURLConnection> first, Set<HttpURLConnection> track) throws IOException {
-        String at = url;
-        for (int hop = 0; ; hop++) {
-            URL u = new URL(at);
-            if (!o.allowed(u)) {
-                throw new Refused((hop > 0 ? "redirected off https: " : "https".equals(u.getProtocol()) ? "not allowed: " : "not https: ") + at);
-            }
-            HttpURLConnection c = o.open(at);
-            c.setInstanceFollowRedirects(false);
-            if (track != null) track.add(c);
-            boolean answered = false;
-            try {
-                setup.accept(c);
-                if (hop == 0 && first != null) first.accept(c);
-                int code = c.getResponseCode();
-                String loc = c.getHeaderField("Location");
-                boolean redirect = code == 301 || code == 302 || code == 303 || code == 307 || code == 308;
-                if (!redirect || loc == null || loc.isEmpty()) {
-                    answered = true;
-                    return c;
-                }
-                if (hop >= MAX_HOPS) throw new IOException("too many redirects: " + url);
-                URL next;
-                try {
-                    next = new URL(c.getURL(), loc);
-                } catch (java.net.MalformedURLException e) {
-                    throw new IOException("bad redirect: " + e.getMessage());
-                }
-                at = next.toString();
-            } finally {
-                if (!answered) {
-                    if (track != null) track.remove(c);
-                    c.disconnect();
-                }
-            }
-        }
-    }
-
-    /** Something that asks a server. Its connections are in {@code open} while they are open. */
-    public interface Ask<T> {
-        T run(Set<HttpURLConnection> open) throws IOException;
-    }
-
-    /**
-     * Asks on a thread of its own and waits for the answer only as long as it is {@code wanted}: after a stop the connections are cut and
-     * {@link Stopped} comes at once, also while a name server or a server says nothing. An answer that comes later is for nobody.
-     */
-    public static <T> T whileWanted(ThreadFactory threads, BooleanSupplier wanted, Ask<T> ask) throws IOException {
-        Set<HttpURLConnection> open = ConcurrentHashMap.newKeySet();
-        FutureTask<T> answer = new FutureTask<>(() -> ask.run(open));
-        threads.newThread(answer).start();
-        while (true) {
-            try {
-                return answer.get(100, TimeUnit.MILLISECONDS);
-            } catch (TimeoutException e) {
-                if (wanted.getAsBoolean()) continue;
-            } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
-            } catch (ExecutionException e) {
-                if (e.getCause() instanceof IOException) throw (IOException) e.getCause();
-                throw new IOException(e.getCause());
-            }
-            for (HttpURLConnection c : open) c.disconnect();
-            throw new Stopped();
-        }
-    }
-
     public interface Progress {
         /** Twice a second, also while the server is only asked for the file. @return false to stop */
         boolean onProgress(long bytes, long total, long speed);
@@ -170,11 +52,6 @@ public final class ParallelDownload {
         public static final Tuning DEFAULT = new Tuning(4, 8, 2L << 20, 4000, 2000, 60000);
     }
 
-    /** Stopped by the caller (pause, cancel). */
-    public static final class Stopped extends IOException {
-        Stopped() { super("stopped"); }
-    }
-
     /** The CDN refused the link and it was resolved again: the connection tries at once. */
     private static final class Renewed extends IOException {
         Renewed(int code) { super("HTTP " + code + " from the CDN, link renewed"); }
@@ -185,18 +62,17 @@ public final class ParallelDownload {
         RangeLost(String why) { super(why); }
     }
 
-    private static final String MAGIC = "lumen-download 1";
     private static final double GAIN = 1.10;
     private static final int RESETS = 2;
     private static final int BUF = 256 << 10;
     private static final long IDLE_MS = 250, TICK_MS = 500;
 
-    private final Opener opener;
+    private final HttpRequest.Opener opener;
     private final ThreadFactory threads;
     private final Tuning tune;
     private final Consumer<String> log;
 
-    public ParallelDownload(Opener opener, ThreadFactory threads, Tuning tune, Consumer<String> log) {
+    public ParallelDownload(HttpRequest.Opener opener, ThreadFactory threads, Tuning tune, Consumer<String> log) {
         this.opener = opener;
         this.threads = threads;
         this.tune = tune;
@@ -234,21 +110,13 @@ public final class ParallelDownload {
                 state.delete();
                 return "";
             }
-            // an earlier one-connection download kept its first bytes under the final name: they continue here
-            part.delete();
-            if (dst.length() < total && dst.length() > 0 && dst.renameTo(part)) {
-                List<long[]> rest = new ArrayList<>();
-                rest.add(new long[] {part.length(), total});
-                new Saved(key, total, "", rest).write(state);
-            } else {
-                dst.delete();
-            }
+            dst.delete();                                     // of another size: not this file
         }
         boolean ranges = true;
         for (int round = 0; ; round++) {
             long had = have(dst, total);
             long[] told = {now()};
-            Probe pr = whileWanted(threads, () -> {
+            Probe pr = HttpRequest.whileWanted(threads, () -> {
                 if (now() - told[0] < TICK_MS) return true;
                 told[0] = now();
                 return p.onProgress(had, total, 0);
@@ -276,14 +144,15 @@ public final class ParallelDownload {
                 state.delete();
                 if (round + 1 >= RESETS) ranges = false;
                 continue;
-            } catch (Stopped e) {
+            } catch (HttpRequest.Stopped e) {
                 throw e;
             } catch (IOException e) {
                 log.accept("download: round failed: " + e);
                 throw e;
             }
-            state.delete();
+            // the state goes last: while it is there, a power cut here costs no byte of what is loaded
             if (!part.renameTo(dst)) throw new IOException("cannot rename " + part);
+            state.delete();
             return pr.etag;
         }
     }
@@ -311,7 +180,7 @@ public final class ParallelDownload {
     }
 
     private Probe probeOnce(String url, Set<HttpURLConnection> track) throws IOException {
-        HttpURLConnection c = request(opener, url, x -> x.setRequestProperty("Range", "bytes=0-0"), track);
+        HttpURLConnection c = HttpRequest.request(opener, url, x -> x.setRequestProperty("Range", "bytes=0-0"), track);
         try {
             int code = c.getResponseCode();
             String etag = c.getHeaderField("ETag");
@@ -373,7 +242,7 @@ public final class ParallelDownload {
                 addWorkers(scaler.target());
                 while (!segs.complete()) {
                     sleep(100);
-                    if (Thread.currentThread().isInterrupted()) throw new Stopped();
+                    if (Thread.currentThread().isInterrupted()) throw new HttpRequest.Stopped();
                     long t = now();
                     if (failure != null) throw failure;
                     done = segs.done();
@@ -386,7 +255,7 @@ public final class ParallelDownload {
                     if (t - lastTick >= TICK_MS) {
                         lastTick = t;
                         speed = rate.add(t, done);
-                        if (!p.onProgress(done, segs.total, speed)) throw new Stopped();
+                        if (!p.onProgress(done, segs.total, speed)) throw new HttpRequest.Stopped();
                     }
                     if (ranges && t - lastSave >= tune.saveMs) {
                         save();
@@ -466,7 +335,7 @@ public final class ParallelDownload {
                     fails = 0;
                 } catch (IOException e) {
                     if (abort) return;
-                    boolean fatal = !ranges || e instanceof RangeLost || e instanceof Refused
+                    boolean fatal = !ranges || e instanceof RangeLost || e instanceof HttpRequest.Refused
                             || e instanceof HttpError && gone(((HttpError) e).code);
                     if (fatal) {
                         if (failure == null) failure = e;
@@ -488,7 +357,7 @@ public final class ParallelDownload {
         private void fetch(Segments.Seg s, byte[] buf) throws IOException {
             int gen = urlGen;
             if (abort) return;
-            HttpURLConnection c = request(opener, url, x -> {
+            HttpURLConnection c = HttpRequest.request(opener, url, x -> {
                 if (ranges) {
                     x.setRequestProperty("Range", "bytes=" + s.pos + "-" + (s.end - 1));
                     if (!etag.isEmpty() && !etag.startsWith("W/")) x.setRequestProperty("If-Range", etag);
@@ -568,60 +437,6 @@ public final class ParallelDownload {
             Thread.sleep(ms);
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
-        }
-    }
-
-    /** The state file: which package (sha256, size, ETag) and the missing ranges, one "pos end" per line. */
-    private static final class Saved {
-        final String key, etag;
-        final long total;
-        final List<long[]> missing;
-
-        Saved(String key, long total, String etag, List<long[]> missing) {
-            this.key = key;
-            this.total = total;
-            this.etag = etag;
-            this.missing = missing;
-        }
-
-        long missingBytes() {
-            long n = 0;
-            for (long[] r : missing) n += r[1] - r[0];
-            return n;
-        }
-
-        void write(File f) throws IOException {
-            StringBuilder b = new StringBuilder(MAGIC).append('\n').append(key).append('\n').append(total).append('\n')
-                    .append(etag.replace('\n', ' ')).append('\n');
-            for (long[] r : missing) b.append(r[0]).append(' ').append(r[1]).append('\n');
-            File tmp = new File(f.getPath() + ".tmp");
-            try (FileOutputStream o = new FileOutputStream(tmp)) {
-                o.write(b.toString().getBytes(StandardCharsets.UTF_8));
-                o.getFD().sync();
-            }
-            if (!tmp.renameTo(f)) throw new IOException("cannot rename " + tmp);
-        }
-
-        /** null when missing, unreadable, or of another package (key null = any package of that size). */
-        static Saved read(File f, String key, long total) {
-            if (!f.isFile()) return null;
-            try (BufferedReader r = new BufferedReader(new FileReader(f))) {
-                if (!MAGIC.equals(r.readLine())) return null;
-                String k = r.readLine();
-                long t = Long.parseLong(r.readLine().trim());
-                String etag = r.readLine();
-                if (k == null || etag == null || t != total || key != null && !key.equals(k)) return null;
-                List<long[]> missing = new ArrayList<>();
-                for (String l; (l = r.readLine()) != null; ) {
-                    String[] a = l.trim().split(" ");
-                    if (a.length != 2) return null;
-                    missing.add(new long[] {Long.parseLong(a[0]), Long.parseLong(a[1])});
-                }
-                if (Segments.of(total, 1, missing) == null) return null;
-                return new Saved(k, t, etag, missing);
-            } catch (IOException | RuntimeException e) {
-                return null;
-            }
         }
     }
 }

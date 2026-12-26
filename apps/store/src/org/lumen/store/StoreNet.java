@@ -14,7 +14,7 @@ import java.net.URL;
 import java.security.MessageDigest;
 import java.util.function.IntConsumer;
 
-import org.lumen.download.ParallelDownload;
+import org.lumen.download.HttpRequest;
 import org.lumen.privacy.NoContact;
 
 /**
@@ -78,7 +78,7 @@ final class StoreNet {
      * entitlement sent in its header (Entitlement.HEADER) to {@code url} only, never on to where it redirects.
      */
     private static HttpURLConnection open(String url, String token, boolean follow) throws IOException {
-        ParallelDownload.Opener https = new ParallelDownload.Opener() {
+        HttpRequest.Opener https = new HttpRequest.Opener() {
             @Override public HttpURLConnection open(String at) throws IOException {
                 HttpURLConnection c = (HttpURLConnection) new URL(at).openConnection();
                 c.setConnectTimeout(15_000);
@@ -92,7 +92,7 @@ final class StoreNet {
                 return "https".equals(u.getProtocol()) && net != null && NoContact.allows(net, u.toString()) && (follow || u.toString().equals(url));
             }
         };
-        HttpURLConnection c = ParallelDownload.request(https, url, x -> { }, x -> { if (token != null) x.setRequestProperty(Entitlement.HEADER, token); }, null);
+        HttpURLConnection c = HttpRequest.request(https, url, x -> { }, x -> { if (token != null) x.setRequestProperty(Entitlement.HEADER, token); }, null);
         int code = c.getResponseCode();
         if (code == 200) return c;
         c.disconnect();

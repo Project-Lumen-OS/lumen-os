@@ -9,11 +9,11 @@ import java.net.HttpURLConnection;
 import java.net.URL;
 import java.util.function.Predicate;
 
-import org.lumen.download.ParallelDownload;
+import org.lumen.download.HttpRequest;
 
 /**
  * {@link Http} over HttpURLConnection (HTTPS only: Home's network security config refuses clear text). Worker threads.
- * Every request goes over the one request of every Lumen app (apps/core/lumen-download, ParallelDownload.request): a
+ * Every request goes over the one request of every Lumen app (apps/core/lumen-download, HttpRequest.request): a
  * redirect is followed by hand, at most five hops, and the switch ({@code allowed}) is asked before EVERY connection,
  * the first address and each hop; the caller's headers (the Unsplash key) go to the first address only.
  */
@@ -58,12 +58,12 @@ final class UrlHttp implements Http {
 
     /** The answer of a GET of url, after at most five redirects, each asked of {@code allowed} before it is connected. */
     private HttpURLConnection connect(String url, String[] headers) throws IOException {
-        return ParallelDownload.request(opener, url, c -> { }, c -> {
+        return HttpRequest.request(opener, url, c -> { }, c -> {
             for (int i = 0; i + 1 < headers.length; i += 2) c.setRequestProperty(headers[i], headers[i + 1]);
         }, null);
     }
 
-    private final ParallelDownload.Opener opener = new ParallelDownload.Opener() {
+    private final HttpRequest.Opener opener = new HttpRequest.Opener() {
         @Override
         public HttpURLConnection open(String url) throws IOException {
             HttpURLConnection c = (HttpURLConnection) new URL(url).openConnection();

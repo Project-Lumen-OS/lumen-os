@@ -106,7 +106,7 @@ projector changes: the way back stays the XGIMI recovery USB stick, Lumen OS its
   older than the projector's firmware (XGIMI's anti-rollback). The generator keeps the same rule: each stock goes back
   with its own version, with a newer official one only when its own has no file, never with an older one. The last verified copy is kept in the app's files (offline), a newer one is read when the
   screen opens; an older one never replaces it. The read (`CatalogHttp`) goes over the one request of
-  `apps/core/lumen-download` (`ParallelDownload.request`): GitHub's redirect is followed by hand, and the switch "No
+  `apps/core/lumen-download` (`HttpRequest.request`): GitHub's redirect is followed by hand, and the switch "No
   contact with Lumen servers" is asked before every connection, the first address and each hop.
 
 | model | stock -> official file (`[catalog]` of the model) |

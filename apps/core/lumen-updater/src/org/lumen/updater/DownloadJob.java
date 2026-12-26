@@ -9,6 +9,7 @@ import android.util.Log;
 
 import org.json.JSONException;
 import org.lumen.download.HttpError;
+import org.lumen.download.HttpRequest;
 import org.lumen.download.ParallelDownload;
 
 import java.io.File;
@@ -199,8 +200,8 @@ final class DownloadJob {
         for (int i = 0; ; i++) {
             if (host.stopRequested()) return null;
             try {
-                return ParallelDownload.whileWanted(DownloadJob::thread, () -> !host.stopRequested(), open -> Http.fetch(url, 8 << 20, open));
-            } catch (ParallelDownload.Stopped e) {
+                return HttpRequest.whileWanted(DownloadJob::thread, () -> !host.stopRequested(), open -> Http.fetch(url, 8 << 20, open));
+            } catch (HttpRequest.Stopped e) {
                 return null;
             } catch (HttpError e) {
                 if (e.code == 404 || e.code == 410) throw e;

@@ -2,6 +2,7 @@
 package org.lumen.dsuinstall;
 
 import org.lumen.download.HttpError;
+import org.lumen.download.HttpRequest;
 import org.lumen.download.ParallelDownload;
 import org.lumen.privacy.LumenServers;
 
@@ -138,9 +139,9 @@ public final class Fetch {
                     return p == null || !p.cancelled();
                 });
                 break;
-            } catch (ParallelDownload.Stopped e) {
+            } catch (HttpRequest.Stopped e) {
                 return CANCELLED;
-            } catch (ParallelDownload.Refused e) {                 // an address the switch or the scheme refuses: no round again
+            } catch (HttpRequest.Refused e) {                 // an address the switch or the scheme refuses: no round again
                 return NET + ": " + e.getMessage();
             } catch (HttpError e) {
                 if (e.code / 100 == 4 && e.code != 408 && e.code != 429) return NET + ": " + e.getMessage();  // gone, refused
@@ -189,11 +190,11 @@ public final class Fetch {
 
     /**
      * HTTPS only (plain http to 127.0.0.1 in the tests); a silent connection ends after readMs. Redirects are never
-     * left to the JDK: ParallelDownload.request follows them by hand and asks {@link ParallelDownload.Opener#allowed} (the scheme and
+     * left to the JDK: HttpRequest.request follows them by hand and asks {@link HttpRequest.Opener#allowed} (the scheme and
      * the switch "No contact with Lumen servers") before EVERY connection, the first address and each hop.
      */
-    static ParallelDownload.Opener opener(Net net) {
-        return new ParallelDownload.Opener() {
+    static HttpRequest.Opener opener(Net net) {
+        return new HttpRequest.Opener() {
             @Override public HttpURLConnection open(String url) throws IOException {
                 if (!allowedUrl(url)) throw new IOException("not an https address");
                 if (cut(url)) throw new IOException(NO_CONTACT);

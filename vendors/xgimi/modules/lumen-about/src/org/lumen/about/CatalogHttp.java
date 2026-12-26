@@ -9,11 +9,11 @@ import java.net.URI;
 import java.net.URL;
 import java.util.function.Predicate;
 
-import org.lumen.download.ParallelDownload;
+import org.lumen.download.HttpRequest;
 
 /**
  * One read of a small file by its address (Lumen Installer's signed catalog and its signature). It goes over the one
- * request of every Lumen app (apps/core/lumen-download, ParallelDownload.request): the redirects, which GitHub answers
+ * request of every Lumen app (apps/core/lumen-download, HttpRequest.request): the redirects, which GitHub answers
  * with for a release file, are followed by hand, at most five, and {@code allowed} is asked before EVERY connection,
  * the first address and each hop, so an address the switch "No contact with Lumen servers" has cut is never connected,
  * whatever the first answer said. Plain Java (the host test runs it against a local server).
@@ -25,7 +25,7 @@ final class CatalogHttp {
 
     /** The answer of address (200 only, at most max bytes); every address on the way must pass allowed. */
     static byte[] get(String address, int max, Predicate<URL> allowed) throws IOException {
-        ParallelDownload.Opener opener = new ParallelDownload.Opener() {
+        HttpRequest.Opener opener = new HttpRequest.Opener() {
             @Override public HttpURLConnection open(String url) throws IOException {
                 HttpURLConnection h = (HttpURLConnection) URI.create(url).toURL().openConnection();
                 h.setConnectTimeout(CONNECT_MS);
@@ -36,7 +36,7 @@ final class CatalogHttp {
 
             @Override public boolean allowed(URL u) { return allowed.test(u); }
         };
-        HttpURLConnection h = ParallelDownload.request(opener, address, x -> { }, null);
+        HttpURLConnection h = HttpRequest.request(opener, address, x -> { }, null);
         try {
             if (h.getResponseCode() != HttpURLConnection.HTTP_OK) throw new IOException(address + ": HTTP " + h.getResponseCode());
             try (InputStream in = h.getInputStream()) {
