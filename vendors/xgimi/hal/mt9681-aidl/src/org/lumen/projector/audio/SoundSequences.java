@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.audio;
 
+import org.lumen.xgimi.audio.MediaPath;
+
 /**
  * The stock strong effect sequences over {@link SoundHal}: gmuiapi GmAudioManager.getSoundProcessTypeFusion and
  * setSoundProcessTypeFusion as newsettings SoundHelper.setDtsModeV5 sends them for the two v5 choices of the MT9681 family
@@ -33,12 +35,12 @@ public final class SoundSequences {
     }
 
     /**
-     * The sound modes the X50 stock offers, in its order: the X50 settings tree (newsettings res raw
-     * settings_tree_product_dianapro = res/k0.json) node sound_effect lists sound_mode_ai, _music, _movie, _karaoke,
+     * The sound modes the stock of the family offers, in its order: the settings tree of the X50 Ultra (newsettings res raw
+     * settings_tree_product_dianapro) node sound_effect lists sound_mode_ai, _music, _movie, _karaoke,
      * _sports, _standard, i.e. the stock SoundEnum values AI 3 (MODE_AUTO, text sound_mode_ai), music 2, movie 1,
      * karaoke 4, sports 12, standard 20 (SoundHelper.setSoundMode -> GmAudioManager.setSoundEffect(mode) -> gmuiapi V3
      * setSoundEffect((byte) mode) = GmAudioManager 6 setSoundeffect). The other SoundEnum values (news 5, vocal 21,
-     * game 22) have no node on the X50 and are never sent: the vendor keeps the mode in the store stock shares.
+     * game 22) have no node and are never sent: the vendor keeps the mode in the store stock shares.
      */
     public static final int[] SOUND_MODES = {3, 2, 1, 4, 12, 20};
 
@@ -49,7 +51,7 @@ public final class SoundSequences {
 
     /** The values AUDIO 2 setAudioOutput may carry (Gmpf refuses every other byte). */
     public static boolean isStockPath(int p) {
-        return p == SoundHal.PATH_SPEAKER || p == SoundHal.PATH_SPDIF || p == SoundHal.PATH_ARC || p == SoundHal.PATH_BT || p == SoundHal.PATH_WIRED
-                || p == SoundHal.PATH_USB || p == SoundHal.PATH_SWITCHING;
+        return p == MediaPath.SPEAKER || p == MediaPath.OPTICAL || p == MediaPath.ARC || p == MediaPath.BT || p == MediaPath.WIRED
+                || p == MediaPath.USB || p == MediaPath.SWITCHING;
     }
 }

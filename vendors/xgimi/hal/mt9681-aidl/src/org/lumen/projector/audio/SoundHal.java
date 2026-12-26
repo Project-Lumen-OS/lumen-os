@@ -40,22 +40,10 @@ public interface SoundHal {
     /** GmAudioManager 6 setSoundeffect(stock SoundEnum value). */
     void soundEffectSet(int mode) throws Exception;
 
-    /**
-     * GmAudioManager 2 setAudioOutput, EN_XGIMI_AUDIO_PATH as the stock libxgimiaudiopolicy.so sends it (stock
-     * newsettings VoiceEnum: INTERNAL_SPEAKER 0, ARC 2, BLUETOOTH 3, HEADSET 4, USB 6) and 100 = the switch start.
-     * Never 1 (SPDIF: the X50 has no optical jack, feature support_spdif=false).
-     */
-    int PATH_SPEAKER = 0;
-    /** The optical jack (stock threadInit for a SPDIF sink; only models whose audio.ini has spdif_jack_type 1). */
-    int PATH_SPDIF = 1;
-    int PATH_ARC = 2;
-    int PATH_BT = 3;
-    int PATH_WIRED = 4;
-    int PATH_USB = 6;
-    int PATH_SWITCHING = 100;
-
+    /** GmAudioManager 2 setAudioOutput with a path of MediaPath, or its start of a switch. */
     void audioOutput(int path) throws Exception;
 
+    /** GmAudioManager 3 getAudioOutput. */
     int audioOutputRead() throws Exception;
 
     /** GmAudioManager 16 SetPEQ: one of the 13 filters of the built-in speaker; 1 when the vendor took it. */
