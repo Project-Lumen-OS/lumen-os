@@ -16,7 +16,7 @@ public final class LumenServers {
     /** Domains (and every name below them) that are Lumen's own servers. */
     public static final String[] DOMAINS = {"lumen-os.net"};
     /**
-     * The statistics and report server (tools/stats/server): the statistics ping, problem reports, the stock system
+     * The statistics and report server (docs/privacy says what it keeps): the statistics ping, problem reports, the stock system
      * info of Lumen Installer and the HDMI reports go to this address plus their route (Ping, ReportUrl, Upload).
      */
     public static final String STATS = "https://stats.lumen-os.net/lumen/v1/";

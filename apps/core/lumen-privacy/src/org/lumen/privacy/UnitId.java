@@ -18,7 +18,7 @@ import java.util.Locale;
  *     few hundred projectors per model two of them share a bucket rarely (about n^2 / 2^17 pairs: 0.2 for 160 units of
  *     a model, 30 for 2,000), and the server keys every count by model and unit.</li>
  * </ol>
- * The server stores only its own keyed hash of model and unit (tools/stats/server/lumen_stats.py), never this value.
+ * The server stores only its own keyed hash of model and unit (docs/privacy/UNIT_ID.md), never this value.
  */
 public final class UnitId {
     private UnitId() {}

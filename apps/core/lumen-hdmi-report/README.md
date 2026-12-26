@@ -21,13 +21,17 @@ Never: the serial (nor the serial hash Core gives the Store), the install id, ne
 user gave, accounts, other logs. A source has no EDID a projector can read: which device sits on which input comes
 from CEC (its physical address and port).
 
+The body goes as gzip JSON, at most 32 KiB packed and 96 KiB unpacked. The server answers `201 {"code":"LH-XXXXXX","token":"...","link":"https://t.me/...","expires":"<UTC>"}`,
+or refuses: `400` a key, type or range that is not in the table, `411` no length, `413` too big, `415` no gzip JSON, `429` too many (4 an hour and 10 a day from one address),
+`507` full. It keeps the report, the time and the digest of the token for 90 days, never the address, and nobody can read a report over the network.
+
 - `HdmiReport` (plain Java): the report of Core's answers at one moment; `json()` is the body, `lines()` the screen
   before the press, both from the same fields.
 - `Upload` (plain Java): the one POST (gzip JSON) to `https://stats.lumen-os.net/lumen/v1/hdmi`
   (`docs/privacy/endpoints.tsv`), refused before any connection while "No contact with Lumen servers" is on
   (lumen-privacy `NoContact`, `LumenServers`). The server answers the code, a status token (a secret only this answer
   carries; the server keeps its SHA-256) and the Telegram bot link that carries it: the bot tells the status only to
-  the chat that opened that link first (`tools/stats/server/lumen_reports.py` HdmiReports).
+  the chat that opened that link first.
 - `ReportApi` (plain Java, lumen-module-web `WebAccess.Api`): the page's `GET /api/hdmi-report/preview` (reads Core,
   keeps that report 15 minutes, answers the lines, the exact body and the texts in the projector's language; sends
   nothing) and `POST /api/hdmi-report/send` {"id", "note"} (sends exactly that report, once). `chain()` puts it before

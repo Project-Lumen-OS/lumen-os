@@ -19,7 +19,7 @@ public final class ReportConfig {
     static final int AUTO_LOG_MINUTES = 10;
     /**
      * Upper bound of a manual zip without the kept starts; the server takes up to 5 MiB in one request
-     * (lumen_reports.MAX_BYTES). The kept starts of the persistent log (BootLogs.Caps, about 15 MB zipped at most)
+     * (README.md). The kept starts of the persistent log (BootLogs.Caps, about 15 MB zipped at most)
      * come on top; such a zip goes in parts (ReportUploader.parts, the server takes up to 64 MiB that way).
      */
     static final long MAX_ZIP_BYTES = ReportUploader.SINGLE_MAX;

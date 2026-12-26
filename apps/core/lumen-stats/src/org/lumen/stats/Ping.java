@@ -11,7 +11,7 @@ import java.util.regex.Pattern;
 
 /**
  * The statistics protocol of every Lumen projector, plain Java (the host test runs it on a JVM): the body the server
- * (tools/stats/server/lumen_stats.py) takes, when a ping is due and what the previous version and the update method
+ * takes (README.md), when a ping is due and what the previous version and the update method
  * of a ping are.
  */
 public final class Ping {

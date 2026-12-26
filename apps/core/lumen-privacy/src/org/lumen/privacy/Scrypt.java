@@ -11,7 +11,7 @@ import java.util.Arrays;
  * scrypt (RFC 7914) in plain Java: PBKDF2-HMAC-SHA256 with one round around the memory-hard ROMix of Salsa20/8.
  * Android has no scrypt API and the stock side of Lumen OS Live runs on old stock systems, so this is the one copy
  * every Lumen client uses (UnitId). The server derives the same value with Python's hashlib.scrypt
- * (tools/stats/server/lumen_stats.py unit_of); both are pinned to the RFC 7914 test vectors and to UnitId's own vector.
+ * from the serial of an old client; both are pinned to the RFC 7914 test vectors and to UnitId's own vector.
  */
 public final class Scrypt {
     private Scrypt() {}

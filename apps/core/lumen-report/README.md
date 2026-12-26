@@ -158,7 +158,7 @@ built from source; `LUMEN_LOGKEEP_RSS_LINES=2000000` for the long run).
 
 ## Where it goes
 
-`ReportUrl`: our statistics server (`tools/stats/server/lumen_reports.py`, served by `lumen_stats.py`), by default
+`ReportUrl`: our statistics server, by default
 `https://stats.lumen-os.net/lumen/v1/report` (lumen-privacy `LumenServers.STATS`) straight to our server.
 `ro.lumen.report.url` may list several https addresses (spaces or commas between them, `off` switches reports off);
 `ReportUploader.uploadAny` tries them in that order; `persist.lumen.report.url` overrides the list on one unit for
@@ -200,12 +200,31 @@ comes from the log helper (above), so no app ever shows Android's log access dia
   file rules (RootLogs), the unexpected stop: a freeze against every normal way out over several simulated starts.
 - `./gradlew suite-lumen-report-report-helper`: the helper on a fake root (tokens, refusals, scrub, caps, modes, cleanup). What the module needs in the manifest of an app it brings itself (`manifest/lumen-report.xml`), and
   `./gradlew :image-plan:appRules` asks whether the helper serves the app.
-- Server: `python3 tools/stats/server/test_lumen_reports.py`.
 
 ## Where the reports go
 
-To the server of the project, where the statistics are too (`tools/stats/server`), and to nobody else. Nobody can read them over the network. It takes 5 MB in one
-request and 64 MiB in parts, keeps 8 GiB of reports at most, and each for 30 days. The property `ro.lumen.report.url` points an image at another one.
+To the server of the project, where the statistics are too, and to nobody else. Nobody can read them over the network, only the maintainer on the server itself.
+It keeps each report for 30 days and all of them in at most 8 GiB, the system info of Lumen Installer for 90 days in at most 6 GiB. With a report it stores its
+size, digest, time, kind, model, version and a keyed hash of the install id, never the address that it came from. The property `ro.lumen.report.url` points an
+image at another server, which has to speak this:
+
+| request | body | answer |
+|---|---|---|
+| `POST <address>` | the zip, at most 5 MiB, `Content-Type: application/zip` | `201 {"code":"LR-XXXXXX","expires":"<UTC>"}` |
+| `POST <address>/part` | one part, at most 1 MiB, `application/octet-stream`, in any order. All parts together at most 64 MiB, 200 MiB for a dump | `202 {"have":N,"got":M}` while some are missing (N bytes from the start are whole, M in all), then `201` as above, and `200` with the same code for a part that comes later. `409 {"have":N}`: go on from N |
+| the same with `X-Lumen-Query: 1` | nothing | the state: `202`, `200`, or `404` for an upload that the server does not have. It keeps an unfinished one for a day |
+
+| header | |
+|---|---|
+| `X-Lumen-Report` | 1 |
+| `X-Lumen-Install` | the random id for reports, 16 to 64 hex digits |
+| `X-Lumen-Version`, `X-Lumen-Model` | the version, and the model code in lower case, `unknown` for none |
+| `X-Lumen-Kind` | `manual`, `crash`, `anr`, `boot` or `dump`. `test` is checked and not kept |
+| `X-Lumen-Unit` | of a dump only: the unit ([UNIT_ID.md](../../../docs/privacy/UNIT_ID.md)) |
+| `X-Lumen-Upload`, `X-Lumen-Offset`, `X-Lumen-Total`, `X-Lumen-Sha256` | of a part: the upload (32 hex digits), where the part begins, the size and the digest of the whole zip |
+
+It refuses with `400` a header or a part that does not fit, `411` no length, `413` too big, `415` no zip, `429` too many (6 an hour and 20 a day from one address, 10 a day
+from one projector and 3 of them dumps, `Retry-After` says when), `503` busy and `507` full. `UploadTest` and `PartUploadTest` hold the headers, the tests of the server have them as samples.
 
 ## CEC journal
 

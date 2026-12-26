@@ -12,7 +12,7 @@ import org.lumen.system.UnitModel;
 import java.nio.charset.StandardCharsets;
 
 /**
- * The send of the statistics ping (README "Privacy", apps/core/lumen-stats/README.md): at most once per start, once a
+ * The send of the statistics ping (docs/privacy, apps/core/lumen-stats/README.md): at most once per start, once a
  * day and right after an update, when the switch is on, the first-run setup is finished, the host holds nothing back,
  * the system is no Lumen OS Live trial and "No contact with Lumen servers" is off; plus the event ping of Lumen OS
  * Live (sendEvent). One HTTPS POST off the main thread; never throws, failures are only logged (tag LumenStats). The

@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * The upload addresses, tried in order (ReportUploader.uploadAny). By default our own server (the statistics server,
- * tools/stats/server/lumen_reports.py, at lumen-privacy LumenServers.STATS) straight, without Cloudflare: networks in
+ * at lumen-privacy LumenServers.STATS) straight, without Cloudflare: networks in
  * Russia freeze every connection to a Cloudflare address after about 20 KB, and a report is minutes of log.
  * ro.lumen.report.url holds one or more https addresses separated by spaces or commas, or "off" (any value with an
  * address that is not https) to switch problem reports off on that image; persist.lumen.report.url overrides it on one

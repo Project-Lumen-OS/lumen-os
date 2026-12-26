@@ -11,7 +11,7 @@ import org.lumen.stats.StatsClient;
 import org.lumen.stats.StatsState;
 
 /**
- * Anonymous usage statistics (README "Privacy") of the updater, sent by the one client of every projector
+ * Anonymous usage statistics (docs/privacy) of the updater, sent by the one client of every projector
  * (apps/core/lumen-stats: the body, the once per start / once a day rule, the model from the device registry, the
  * serial, a DSU trial run). This app keeps only its own part: the state lives in Store (the install id of an
  * installed projector stays the same across updates), the update method recorded at an install, and nothing is sent

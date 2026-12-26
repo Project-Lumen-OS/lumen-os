@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 import javax.net.ssl.HttpsURLConnection;
 
 /**
- * A zip sent in parts (POST &lt;report address&gt;/part, tools/stats/server/lumen_reports.py), each part on a connection
+ * A zip sent in parts (POST &lt;report address&gt;/part, README.md "Where the reports go"), each part on a connection
  * of its own, LANES parts on their way at once, LANES_CHOKED on a choked network (there each small part waits mostly
  * for its own TLS handshake, so more of them at once carry more: about 2.5 MB a minute with 4 on a Russian home line). Networks in Russia freeze every connection to a Cloudflare address
  * after about 20 KB: there only parts of PART bytes arrive (the TLS handshake plus one part stays under that), so a

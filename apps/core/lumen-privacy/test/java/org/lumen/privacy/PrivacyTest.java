@@ -75,7 +75,7 @@ class PrivacyTest {
                 .isEqualTo("96f847f77dba8fe9494735848e87fd5a40884844ab1c330382d9995b8b40a938");
     }
 
-    // ---- the unit: pinned to the server's hashlib.scrypt (tools/stats/server/test_lumen_stats.py has the same rows)
+    // ---- the unit: pinned to the hashlib.scrypt of the server, whose tests have the same rows
     @Test
     void unitOfATestSerial() {
         assertThat(UnitId.of("TESTSN000001")).isEqualTo("7175");

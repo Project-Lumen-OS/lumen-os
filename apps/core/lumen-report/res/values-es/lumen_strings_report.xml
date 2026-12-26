@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-     Problem reports (apps/core/lumen-report), translation of res/values/lumen_strings_report.xml. lumen_report_footer says 30 days = the server retention (lumen_reports.py). -->
+     Problem reports (apps/core/lumen-report), translation of res/values/lumen_strings_report.xml. lumen_report_footer says 30 days = how long the server keeps a report (README.md). -->
 <resources>
     <string name="lumen_report_title">Enviar un informe de problema</string>
     <string name="lumen_report_intro">Si algo no funciona bien, envía un informe. El desarrollador ve los registros del proyector y encuentra la causa más rápido.</string>

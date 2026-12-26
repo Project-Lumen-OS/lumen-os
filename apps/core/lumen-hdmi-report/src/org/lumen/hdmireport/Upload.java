@@ -27,7 +27,7 @@ public final class Upload {
 
     public static final String URL = LumenServers.STATS + "hdmi";
     public static final int TIMEOUT_MS = 20_000, MAX_ANSWER = 4096;
-    /** The server's caps of a body (lumen_reports.HDMI_MAX_GZIP, HDMI_MAX_JSON). */
+    /** The server's caps of a body, packed and unpacked. */
     public static final int MAX_GZIP = 32 * 1024, MAX_JSON = 96 * 1024;
     public static final Pattern CODE = Pattern.compile("LH-[0-9A-HJKMNP-TV-Z]{6}");
     public static final Pattern TOKEN = Pattern.compile("[A-Za-z0-9_-]{22,43}");

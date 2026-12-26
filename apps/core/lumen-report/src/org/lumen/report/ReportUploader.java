@@ -185,7 +185,7 @@ final class ReportUploader {
                 || (s >= 300 && s < 400);
     }
 
-    /** The largest zip sent in one request; the server takes 5 MiB in one (lumen_reports.MAX_BYTES). */
+    /** The largest zip sent in one request; the server takes 5 MiB in one. */
     static final long SINGLE_MAX = 5_000_000L;
 
     private volatile PartUpload parts;
@@ -318,7 +318,7 @@ final class ReportUploader {
     }
 
     /**
-     * The version header within what the server accepts ([0-9A-Za-z._+-]{1,32}, lumen_reports.VERSION_RE): an
+     * The version header within what the server accepts ([0-9A-Za-z._+-]{1,32}): an
      * odd ro.lumen.version must not turn every report into a 400.
      */
     static String headerVersion(String v) {

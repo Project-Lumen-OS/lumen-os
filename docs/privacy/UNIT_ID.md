@@ -14,7 +14,7 @@ d    = scrypt(password = s, salt = "LUMEN-UNIT-V1", N = 2^15, r = 8, p = 1, dkLe
 unit = the first 2 bytes of d as 4 lower-case hex digits                                   (16 bits)
 ```
 
-Test vectors (PrivacyTest, tools/stats/server/test_lumen_reports.py):
+Test vectors (PrivacyTest here, and the tests of the server):
 
 | serial | unit |
 |---|---|
@@ -28,7 +28,7 @@ n=32768, r=8, p=1, maxmem=64<<20, dklen=32)[:2].hex())'` prints `3751`.
 The unit is sent only with what the statistics switch and the problem reports switch allow (docs/privacy/endpoints.tsv);
 "No contact with Lumen servers" stops all of it. The serial itself never leaves the projector.
 
-On the server (tools/stats/server/lumen_stats.py) the unit is not stored either: every row keeps
+The server does not store the unit either: every row keeps
 `HMAC-SHA256(server secret, "unit:" + XGIMI model + ":" + unit)`, cut to 32 hex digits. A copy of the database without
 the server's secret does not even give the 16-bit units back.
 

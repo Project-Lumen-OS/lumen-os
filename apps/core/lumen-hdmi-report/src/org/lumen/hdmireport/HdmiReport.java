@@ -27,7 +27,7 @@ import org.lumen.moduleapi.CoreProtocol;
  *   <li>the user's own description, as typed (optional, at most {@link #MAX_NOTE} characters).</li>
  * </ul>
  * Never: the serial, the install id, network addresses or names, the device name the user gave, other logs. The server
- * (tools/stats/server/lumen_reports.py HdmiReports) takes exactly {@link #KEYS} and refuses anything else.
+ * takes exactly {@link #KEYS} and refuses anything else (README.md).
  */
 public final class HdmiReport {
     public static final int VERSION = 1;

@@ -18,6 +18,33 @@ ends as off after two boots or a day of uptime (details in `StatisticsConsent`).
 on the next use in each app, even if consent was restored in the meantime. The separate No contact switch still blocks all
 requests to Lumen servers. The updater still holds its first send until the one-time notice is answered.
 
-The ping includes a random install id, model, build, version and update information. The unit bucket is derived by
-a slow KDF and truncated; the serial itself never leaves the device. Nothing is sent before setup or while off.
+Nothing is sent before the setup is finished, from a trial in Lumen OS Live (but for its two events) or while the switch is off.
+
+## The ping
+
+One `POST` with JSON of at most 2 KB to `ping` below `LumenServers.STATS` (`https://stats.lumen-os.net/lumen/v1/`): once after each start,
+once a day on a projector that only sleeps, and right after an update (`Ping.due`). `Ping.body` makes it, and `PingTest` holds its form.
+The server has the same body as a sample in its own tests, so a new field goes to the server first.
+
+| field | what it says |
+|---|---|
+| `v` | 4, the version of this form |
+| `id` | the random id of this installation, a UUID |
+| `unit` | 4 hex digits of a slow hash of the serial, empty for none ([UNIT_ID.md](../../../docs/privacy/UNIT_ID.md)). The serial itself never leaves the projector |
+| `model`, `xgimi_model` | the name that the model has always had in the statistics (`Models`), and the model code of the maker |
+| `version`, `version_code`, `build` | the installed Lumen OS |
+| `channel` | `beta` for a version with `-beta` or `-rc`, else `stable` |
+| `trial` | whether this is a trial in Lumen OS Live |
+| `prev_version`, `prev_version_code`, `method` | the version before and how the new one came: `ota_full`, `ota_delta`, `usb`, `installer`, or `first` for a new installation. Empty, 0 and empty when nothing has changed |
+| `event` | empty, or `live_prepare` and `live_install`: Lumen OS Live is about to start, and the installation for good is ready |
+
+| answer | |
+|---|---|
+| `204` | taken |
+| `400`, `413` | a field with a value that the server does not know, or more than 2 KB |
+| `429` | more than 20 pings in an hour from one address |
+
+Everything but a 2xx counts as not sent, and is tried again after five minutes at the earliest. What the server keeps of a ping and for how long is in
+[PAGE_EN.md](../../../docs/privacy/PAGE_EN.md): keyed hashes in place of the two ids, the country and never the address, for 400 days.
+
 Tests: `./gradlew :lumen-stats:check`.

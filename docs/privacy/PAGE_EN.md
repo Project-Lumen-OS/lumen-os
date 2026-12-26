@@ -14,9 +14,9 @@ update it by hand when you choose (or with the USB stick). If the setting cannot
 ## What we collect, and only if you allow it
 
 **Statistics** (on by default, off in one press; you choose already in Lumen Installer and Lumen OS Live, before
-anything starts, and the installed system starts with your choice). Once a day and after an update: a random install
-id, your projector's model, the Lumen OS version and build, whether it is a trial, the version you updated from. Two
-more events in Lumen OS Live: when you restart into it, and when you restart after installing.
+anything starts, and the installed system starts with your choice). After a start, once a day and after an update: a
+random install id, your projector's model, the Lumen OS version and build, whether it is a trial, the version you
+updated from. Two more events in Lumen OS Live: when you restart into it, and when you restart after installing.
 
 **The unit instead of your serial number.** To count projectors rather than reinstalls we send a "unit": 4 hex digits
 made from the serial with a deliberately slow hash (scrypt) and cut to 16 bits. 65,536 values for all projectors of a
@@ -34,9 +34,10 @@ code (LH-XXXXXX) and a link to our Telegram bot: only the chat that opens that l
 Kept 90 days.
 
 **What the server keeps.** Our server stores a keyed hash of the install id and of the model and unit, the model,
-version and country. The country is looked up offline from the connection's address; the address itself is not stored
-and no city is derived. The server is ours and is located in Russia, simply because that is what the project can
-afford; its author is not Russian and the project is not tied to any company.
+version, build and country, one row for each day, for 400 days. The country is looked up offline from the connection's
+address; the address itself is not stored and no city is derived. Over the network the server gives out only sums, never
+a row about one projector and never a report: only the developer can read those, on the server itself. The server is
+ours and is located in Russia, simply because that is what the project can afford; its author is not Russian and the project is not tied to any company.
 
 ## Never
 
