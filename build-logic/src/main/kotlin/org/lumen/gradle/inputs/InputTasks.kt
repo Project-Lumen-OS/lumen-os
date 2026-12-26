@@ -133,11 +133,13 @@ abstract class DoctorTask : StoreTask() {
         val parts = AndroidSdk(root.get())
         val memory = (ManagementFactory.getOperatingSystemMXBean() as com.sun.management.OperatingSystemMXBean).totalMemorySize
         val findings = listOf(Doctor.system(System.getProperty("os.name"), System.getProperty("os.arch")),
-            Doctor.jdk(Runtime.version(), File(System.getProperty("java.home"))), Doctor.memory(memory),
+            Doctor.jdk(Runtime.version(), File(System.getProperty("java.home")), Doctor.pinnedJdk(File(root.get(), "tools/container/Dockerfile").readText())), Doctor.memory(memory),
             Doctor.disk("an image", root.get(), Doctor.IMAGE_GIB)) +
             ask { (it - APART).isNotEmpty() } + Doctor.sdk(parts, sdk.get()) + Doctor.inputs(lock(), store())
         val published = ask { RELEASE in it } + Doctor.otaTools(lock(), store())
         logger.quiet(findings.joinToString("\n"))
+        logger.quiet("\nOnly for a push (CONTRIBUTING.md):")
+        logger.quiet(Doctor.push(git("config", "core.hooksPath")?.trim(), git("config", "user.email")?.trim(), git("log", "--format=%ae%n%ce")?.lines().orEmpty().toSet()).joinToString("\n"))
         logger.quiet("\nOnly for LumenAirPlay of the Store, ./gradlew app -Papp=LumenAirPlay (docs/BUILD.md):")
         logger.quiet((Doctor.airPlay(parts, AndroidSdk.ndkPlace(ndk.orNull, System::getenv, File(sdk.get(), parts.ndk.home)), root.get()) + ask { AIRPLAY in it }).joinToString("\n"))
         logger.quiet("\nOnly for the tests of the scripts of a projector and of our C programs (docs/TESTING.md):")
@@ -153,8 +155,13 @@ abstract class DoctorTask : StoreTask() {
     }
 
     /** The version of an Ubuntu package, null on a system without dpkg. */
-    private fun installed(name: String): String? = try {
-        val process = ProcessBuilder("dpkg-query", "-W", "-f", "\${Version}", name).redirectError(ProcessBuilder.Redirect.DISCARD).start()
+    private fun installed(name: String): String? = said("dpkg-query", "-W", "-f", "\${Version}", name)
+
+    /** What git says about this repository, null for nothing. */
+    private fun git(vararg words: String): String? = said("git", "-C", "${root.get()}", *words)
+
+    private fun said(vararg command: String): String? = try {
+        val process = ProcessBuilder(*command).redirectError(ProcessBuilder.Redirect.DISCARD).start()
         val text = process.inputStream.bufferedReader().readText()
         text.takeIf { process.waitFor(10, TimeUnit.SECONDS) && process.exitValue() == 0 && it.isNotBlank() }
     } catch (_: IOException) {

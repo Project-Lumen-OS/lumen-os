@@ -6,7 +6,22 @@ A computer with Linux amd64, 8 GB of memory and 25 GB of free disk. One command 
 ./gradlew doctor
 ```
 
-`./gradlew check` needs only a JDK 21 and git. Everything below is for the packages and the images.
+`./gradlew check` needs only a JDK 21 and git, and so does a push. The packages and the images need the rest of this page. Nothing here depends on a file of one of the maintainers.
+
+## The JDK
+
+A complete JDK 21 of any vendor. Gradle finds it by itself (`gradle/gradle-daemon-jvm.properties`), also if `JAVA_HOME` or the `java` of your computer is another version: that one only starts the wrapper. Gradle 9.8 runs on Java 17 to 27, and the programs of the Android SDK want 17 or later. We stay with 21, because the packages of a release are compiled with it: with the version that the [container](#the-programs) has. `doctor` says when yours is older than that.
+
+## A push
+
+```sh
+git config core.hooksPath .githooks
+git config user.email <your name on GitHub>@users.noreply.github.com
+```
+
+The first line starts a guard before each push. It looks at everything that the push would bring for keys, firmware and private data. The second one keeps your address out of the commits, which everybody can read. The guard takes this address, and any other one that has a commit in the repository already. `./gradlew doctor` says whether both are right.
+
+A maintainer can have two lists of his own on his computer, `~/.config/lumen/personal_patterns` and `~/.config/lumen/key_hashes`: names and keys that the guard shall find too, and that the repository cannot name without giving them away. Without them the guard works the same.
 
 ## The programs
 

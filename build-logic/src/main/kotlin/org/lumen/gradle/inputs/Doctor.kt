@@ -46,11 +46,31 @@ object Doctor {
         if (os == "Linux" && arch == "amd64") Finding(Health.OK, "Linux amd64")
         else Finding(Health.MISS, "$os $arch, the build runs on Linux amd64", "use the container of tools/container on a computer with Linux amd64")
 
-    fun jdk(version: Runtime.Version, home: File): Finding = when {
-        version.feature() != 21 -> Finding(Health.MISS, "JDK ${version.feature()} in $home, 21 is wanted", "sudo apt install openjdk-21-jdk-headless, then set JAVA_HOME")
+    /** [pinned] is the JDK of the container, with which the packages of a release are made. */
+    fun jdk(version: Runtime.Version, home: File, pinned: Runtime.Version): Finding = when {
+        version.feature() != 21 -> Finding(Health.MISS, "JDK ${version.feature()} in $home, 21 is wanted", "sudo apt install openjdk-21-jdk-headless, Gradle finds it by itself")
         !File(home, "bin/javac").canExecute() -> Finding(Health.MISS, "$home is only a runtime, a complete JDK 21 is wanted", "sudo apt install openjdk-21-jdk-headless")
+        older(version, pinned) -> Finding(Health.WARN, "JDK $version in $home, older than the $pinned of the container", "good enough for a change. Bring it up to date: a release is not made with it")
         else -> Finding(Health.OK, "JDK $version in $home")
     }
+
+    private fun older(one: Runtime.Version, other: Runtime.Version): Boolean = (0 until maxOf(one.version().size, other.version().size))
+        .map { at -> (one.version().getOrNull(at) ?: 0).compareTo(other.version().getOrNull(at) ?: 0) }.firstOrNull { it != 0 }.let { it != null && it < 0 }
+
+    /** The JDK that the container has, out of the text of its [dockerfile]. */
+    fun pinnedJdk(dockerfile: String): Runtime.Version = Runtime.Version.parse(Regex("openjdk-21-jdk-headless=([0-9.]+)").find(dockerfile)?.groupValues?.get(1) ?: throw GradleException("the container has no JDK 21"))
+
+    /**
+     * What a push needs, see .githooks/pre-push. [hooks] is core.hooksPath of git and [address] the one of the next commit, null if git has none. [known] are those that have a commit in this repository, which
+     * everybody can read. The address itself is not said: whoever has a question shows this list to others.
+     */
+    fun push(hooks: String?, address: String?, known: Set<String>): List<Finding> = listOf(
+        if (hooks == HOOKS) Finding(Health.OK, "git asks $HOOKS/pre-push before a push")
+        else Finding(Health.WARN, "nothing looks at a push for keys, firmware and private data", "git config core.hooksPath $HOOKS"),
+        if (address != null && (address.endsWith("@users.noreply.github.com") || address in known)) Finding(Health.OK, "the address of your commits may be public")
+        else Finding(Health.WARN, if (address == null) "git has no address for your commits" else "the address of your commits is in no commit here yet, and the push would be refused", "git config user.email <name>@users.noreply.github.com"))
+
+    private const val HOOKS = ".githooks"
 
     fun memory(bytes: Long): Finding = (bytes + (1L shl 29) shr 30).let { gib ->
         if (gib >= MEMORY_GIB) Finding(Health.OK, "$gib GiB memory")

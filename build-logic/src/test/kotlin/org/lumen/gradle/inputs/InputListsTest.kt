@@ -73,11 +73,25 @@ class InputListsTest {
         assertEquals(Health.OK, program("/nowhere/tool", null).health)
         program("$file", "0".repeat(64)).run { assertEquals(Health.WARN to true, health to ("here it is 0.9" in what)) }
         program("/nowhere/tool", "0".repeat(64)).run { assertEquals(Health.MISS to true, health to ("apt install tools" in help!!)) }
-        assertEquals(Health.MISS, Doctor.jdk(Runtime.Version.parse("17.0.1"), dir).health)
-        assertEquals(Health.MISS, Doctor.jdk(Runtime.Version.parse("21.0.1"), dir).health)
+        val pinned = Doctor.pinnedJdk(File(repository, "tools/container/Dockerfile").readText())
+        fun jdk(version: String) = Doctor.jdk(Runtime.Version.parse(version), dir, pinned).health
+        assertEquals(listOf(Health.MISS, Health.MISS), listOf("17.0.1", "$pinned").map(::jdk)) // another one, and one without a compiler
+        dir.put("bin/javac", "a program").apply { setExecutable(true) }
+        assertEquals(listOf(Health.WARN, Health.OK, Health.OK, Health.OK), listOf("21.0.1", "$pinned", "$pinned+2-1-Ubuntu", "21.0.99").map(::jdk))
         assertEquals(Health.MISS, Doctor.system("Mac OS X", "aarch64").health)
         assertEquals(Health.WARN, Doctor.memory(4L shl 30).health)
         assertEquals(Health.MISS, Doctor.disk("a test", File(dir, "not/there/yet"), Long.MAX_VALUE).health)
+    }
+
+    /** A contributor needs no file of ours for his push, only an address that may be public. */
+    @Test
+    fun `doctor says what a push needs`() {
+        val mine = "somebody@example.com"
+        fun push(hooks: String?, address: String?, vararg known: String) = Doctor.push(hooks, address, known.toSet())
+        assertEquals(listOf(Health.OK, Health.OK), push(".githooks", "1+somebody@users.noreply.github.com").map { it.health })
+        assertEquals(listOf(Health.WARN, Health.OK), push(null, mine, mine).map { it.health })
+        push(".githooks", mine).let { assertEquals(Health.WARN to true, it[1].health to ("noreply" in it[1].help!!)); assertTrue(mine !in it.joinToString()) }
+        assertEquals(Health.WARN, push(".githooks", null)[1].health)
     }
 
     @Test

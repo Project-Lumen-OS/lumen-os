@@ -4,7 +4,8 @@
 
 | message | why, and what helps |
 |---|---|
-| `Lumen OS is built with JDK 21, and Gradle runs on 17` | Set `JAVA_HOME` to a complete JDK 21, or use the container ([ENVIRONMENT.md](ENVIRONMENT.md)) |
+| `Cannot find a Java installation on your machine` with a 21 behind it | There is no JDK 21 here, and Gradle looks for one wherever Java usually lies. Install it, or use the container ([ENVIRONMENT.md](ENVIRONMENT.md#the-jdk)) |
+| `its author is neither an address of GitHub that nobody reads ...` | The guard of a push. Your commit has an address that is not public yet: the message has the two commands, and [ENVIRONMENT.md](ENVIRONMENT.md#a-push) the reason |
 | `Could not create parent directory for lock file /cache/gradle/...` | In the container. `~/.cache/lumen` was not there, and Docker made it for root. `sudo chown "$(id -u):$(id -g)" ~/.cache/lumen`, and the next time `mkdir -p ~/.cache/lumen` before the first start |
 | `Received status code 429 from server: Too Many Requests` | Maven Central refuses an address that asks for much, and an office or a cloud shares one. The build asks Google's copy of Maven Central first, so this is rare. Wait and start the same command again: what has come already is not asked for again |
 | `the project does not give this file out` | You have asked for an image without a base of your own. Build one ([BASE.md](BASE.md)) and add `-Pbase=<directory>`. The Play 6 (`g0058`) stands only on ours. The packages need no base: `./gradlew apps` |

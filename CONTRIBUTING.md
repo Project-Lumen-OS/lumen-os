@@ -33,7 +33,7 @@ A guard on your computer looks at each push for keys, firmware and private data 
 git config core.hooksPath .githooks
 ```
 
-It takes only a `users.noreply.github.com` address as the author of a commit.
+It takes a `users.noreply.github.com` address as the author of a commit, or one that has a commit here already ([docs/ENVIRONMENT.md](docs/ENVIRONMENT.md#a-push)).
 
 ## Texts
 
