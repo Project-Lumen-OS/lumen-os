@@ -15,6 +15,8 @@ half a minute for a word in a document, a few minutes for a class that many apps
 What this computer lacks for a test is named in a line that begins with `SKIP`, and that test is left out. The container has
 everything ([ENVIRONMENT.md](ENVIRONMENT.md)). Outputs go to `build/gradle`, never into a source folder.
 
+How fast a projector starts, what it needs at rest and how smooth it is cannot be tested on a computer. [PERFORMANCE.md](PERFORMANCE.md) has the tool that measures it and compares two images.
+
 ## What the tests are for
 
 A test is there for a fault that somebody would meet. These eight are asked on every interface to the hardware, over a vendor that the test plays and by the calls that the stock sends. `LiveMenu` is one set
