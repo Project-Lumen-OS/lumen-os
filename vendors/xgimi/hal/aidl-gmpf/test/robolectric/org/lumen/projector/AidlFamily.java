@@ -29,7 +29,7 @@ final class AidlFamily implements GmpfFamily {
         ReflectionHelpers.callStaticMethod(AidlFeatures.class, "rows",
                 ClassParameter.from(String.class, Files.readString(model.asset("lumen_hal/model_features.tsv"))));
         ReflectionHelpers.callStaticMethod(AidlFeatures.class, "init", ClassParameter.from(String.class, unit == null ? model.menu.model() : unit),
-                ClassParameter.from(String.class, "<features/>"));
+                ClassParameter.from(String.class, "<features><feature key=\"unsupported_inversion_functions\" value=\"1_1_1_0_1_1\"/></features>"));
         PictureModes.load(() -> Files.newInputStream(model.asset(PictureModes.ASSET)));
     }
 

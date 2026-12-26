@@ -3,7 +3,7 @@
 <resources>
     <string name="panel_kst_game_mode">تصحيح شبه المنحرف متوقف في وضع اللعب «توربو»</string>
     <string name="panel_proj_confirm_flip">سيتم قلب الصورة. هل تريد المتابعة؟</string>
-    <string name="panel_proj_confirm_ceiling">هل تريد التبديل إلى التثبيت في السقف؟ سيتم قلب الصورة ولن تتوفر بعض الميزات، مثل تصحيح شبه المنحرف الفوري.</string>
+    <string name="panel_proj_confirm_ceiling">هل تريد التبديل إلى التثبيت في السقف؟ تُقلب الصورة. بعض الوظائف غير متاحة على السقف.</string>
     <string name="panel_pm_performance_msg">تأكّد من أن فتحات التهوية غير مسدودة وأن حرارة الغرفة لا تتجاوز 25 °C. لا تستخدم هذا الوضع لفترة طويلة.</string>
     <string name="panel_game_hdmi_only">متاح فقط أثناء عرض دخل HDMI</string>
     <string name="eye_notice_exit">حماية العين: عاد الضوء</string>

@@ -3,7 +3,7 @@
 <resources>
     <string name="panel_kst_game_mode">Im Spielmodus „Turbo“ ist die Trapezkorrektur aus</string>
     <string name="panel_proj_confirm_flip">Das Bild wird umgedreht. Fortfahren?</string>
-    <string name="panel_proj_confirm_ceiling">Zur Deckenmontage wechseln? Das Bild wird umgedreht, und einige Funktionen wie die Echtzeit-Trapezkorrektur sind dann nicht verfügbar.</string>
+    <string name="panel_proj_confirm_ceiling">Zur Deckenmontage wechseln? Das Bild wird gedreht. Einige Funktionen sind an der Decke nicht verfügbar.</string>
     <string name="panel_pm_performance_msg">Die Lüftungsöffnungen dürfen nicht verdeckt und der Raum nicht wärmer als 25 °C sein. Diesen Modus nicht lange verwenden.</string>
     <string name="panel_game_hdmi_only">Nur verfügbar, während ein HDMI-Eingang angezeigt wird</string>
     <string name="eye_notice_exit">Augenschutz: Licht wieder an</string>

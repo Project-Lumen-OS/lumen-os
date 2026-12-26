@@ -3,7 +3,7 @@
 <resources>
     <string name="panel_kst_game_mode">极速游戏模式下梯形校正已关闭</string>
     <string name="panel_proj_confirm_flip">画面将翻转。是否继续？</string>
-    <string name="panel_proj_confirm_ceiling">切换为吊装？画面将翻转，实时梯形校正等部分功能将无法使用。</string>
+    <string name="panel_proj_confirm_ceiling">切换为吊装？画面将倒置。吊顶时部分功能不可用。</string>
     <string name="panel_pm_performance_msg">请确保通风口无遮挡，且室温不超过 25 °C。请勿长时间使用此模式。</string>
     <string name="panel_game_hdmi_only">仅在显示 HDMI 输入时可用</string>
     <string name="eye_notice_exit">人眼保护：已恢复亮度</string>

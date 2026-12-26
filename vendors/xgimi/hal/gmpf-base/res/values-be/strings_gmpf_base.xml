@@ -3,7 +3,7 @@
 <resources>
     <string name="panel_kst_game_mode">У гульнявым рэжыме «Турба» карэкцыя трапецыі выключана</string>
     <string name="panel_proj_confirm_flip">Відарыс будзе перавернуты. Працягнуць?</string>
-    <string name="panel_proj_confirm_ceiling">Перайсці на столевы мантаж? Відарыс перавернецца, а некаторыя функцыі, напрыклад трапецыя ў рэальным часе, стануць недаступныя.</string>
+    <string name="panel_proj_confirm_ceiling">Перайсці на столевы мантаж? Выява пераварочваецца. Некаторыя функцыі на столі недаступныя.</string>
     <string name="panel_pm_performance_msg">Пераканайцеся, што вентыляцыйныя адтуліны не закрытыя, а ў пакоі не цяплей за 25 °C. Не карыстайцеся гэтым рэжымам доўга.</string>
     <string name="panel_game_hdmi_only">Даступна толькі пры праглядзе ўваходу HDMI</string>
     <string name="eye_notice_exit">Ахова вачэй: святло зноў уключана</string>

@@ -19,8 +19,8 @@ import static org.lumen.menu.utils.MenuValues.onOff;
  * auto flip on the vendor changes the put mode by itself.
  */
 final class PlacementRows {
-    /** What this stock asks before the picture turns over. */
-    enum Question { NONE, FLIP, FLIP_OR_CEILING }
+    /** What this stock asks before the picture turns over; CEILING: only before a projector that stands is hung. */
+    enum Question { NONE, CEILING, FLIP, FLIP_OR_CEILING }
 
     private static final String TAG = "LumenPlacement";
 
@@ -42,8 +42,8 @@ final class PlacementRows {
         if (now == null) return Result.refused("toast_not_ready", null);
         Placement.Move m = FeatureId.PROJECTION_REAR == row ? Placement.rear(now.wire, onOff(value), rearEndsAuto)
                 : choice(value).from(now.wire, g.getAutoReverse());
-        if (!confirmed && m.flips() && question != Question.NONE) {
-            boolean ceiling = m.toCeiling() && question == Question.FLIP_OR_CEILING;
+        if (!confirmed && asks(m)) {
+            boolean ceiling = m.toCeiling() && question != Question.FLIP;
             return Result.ask(new Confirm("panel_projection_mode",
                     ceiling ? "panel_proj_confirm_ceiling" : "panel_proj_confirm_flip", "panel_switch"), null);
         }
@@ -54,6 +54,14 @@ final class PlacementRows {
         }
         Log.i(TAG, m.toString());
         return null;
+    }
+
+    private boolean asks(Placement.Move m) {
+        switch (question) {
+            case NONE: return false;
+            case CEILING: return m.toCeiling();
+            default: return m.flips();
+        }
     }
 
     private static Placement choice(String value) {

@@ -3,7 +3,7 @@
 <resources>
     <string name="panel_kst_game_mode">게임 모드 ‘터보’에서는 키스톤 보정이 꺼집니다</string>
     <string name="panel_proj_confirm_flip">화면이 뒤집힙니다. 계속할까요?</string>
-    <string name="panel_proj_confirm_ceiling">천장 설치로 전환할까요? 화면이 뒤집히고 실시간 키스톤 보정 등 일부 기능을 사용할 수 없게 됩니다.</string>
+    <string name="panel_proj_confirm_ceiling">천장 설치로 전환할까요? 화면이 뒤집힙니다. 천장에서는 일부 기능을 사용할 수 없습니다.</string>
     <string name="panel_pm_performance_msg">통풍구가 막혀 있지 않고 실내 온도가 25 °C 이하인지 확인하세요. 이 모드를 오래 사용하지 마세요.</string>
     <string name="panel_game_hdmi_only">HDMI 입력을 표시하는 동안에만 사용할 수 있습니다</string>
     <string name="eye_notice_exit">눈 보호: 밝기가 복원되었습니다</string>

@@ -32,6 +32,9 @@ import java.io.ByteArrayOutputStream;
 import java.io.FileInputStream;
 import java.io.InputStream;
 import java.nio.charset.StandardCharsets;
+import java.util.Arrays;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -258,6 +261,18 @@ public final class AidlFeatures {
         return CONFIG_ROOT + model + "/feature/feature.xml";
     }
 
+    /** What the stock decides by a key that is no row, as on the G0130 until the file of the unit is read (package-private for the host test). */
+    static volatile boolean asksForCeiling = true, correctsIn3d;
+
+    /**
+     * The stock asks before a projector that stands is hung: one of its functions does not work under the ceiling, a 0 in the list
+     * unsupported_inversion_functions (stock FeatureUtils.getHasNotSupportFunUnderHoisting, ProjectionViewModel). Without the key it never asks.
+     */
+    public static boolean asksForCeiling() { return asksForCeiling; }
+
+    /** The keystone works in 3D: support_Trapezoid_3D 2 or 3, without the key 0 (stock DisplayHelper.isKeyStone3DMutex). */
+    public static boolean correctsIn3d() { return correctsIn3d; }
+
     private static volatile boolean sInit;
     private static volatile String sModel = "";
 
@@ -350,5 +365,10 @@ public final class AidlFeatures {
             }
             if (!seen) Log.i(TAG, f + ": feature.xml has no " + f.key);
         }
+        Map<String, String> values = new HashMap<>();
+        for (Matcher m = p.matcher(xml); m.find(); ) values.putIfAbsent(m.group(1), m.group(2).trim());
+        asksForCeiling = Arrays.asList(values.getOrDefault("unsupported_inversion_functions", "").split("_")).contains("0");
+        correctsIn3d = Arrays.asList("2", "3").contains(values.get("support_Trapezoid_3D"));
+        Log.i(TAG, "asks before the ceiling: " + asksForCeiling + ", keystone in 3D: " + correctsIn3d);
     }
 }

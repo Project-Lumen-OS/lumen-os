@@ -3,7 +3,7 @@
 <resources>
     <string name="panel_kst_game_mode">O trapézio fica desativado no modo de jogo Turbo</string>
     <string name="panel_proj_confirm_flip">A imagem será invertida. Continuar?</string>
-    <string name="panel_proj_confirm_ceiling">Mudar para montagem no teto? A imagem será invertida e algumas funções, como o trapézio em tempo real, ficarão indisponíveis.</string>
+    <string name="panel_proj_confirm_ceiling">Mudar para montagem no teto? A imagem é invertida. Algumas funções não estão disponíveis no teto.</string>
     <string name="panel_pm_performance_msg">Verifique se as saídas de ar não estão bloqueadas e se o ambiente não passa de 25 °C. Não use este modo por muito tempo.</string>
     <string name="panel_game_hdmi_only">Disponível apenas enquanto uma entrada HDMI é exibida</string>
     <string name="eye_notice_exit">Proteção ocular: luz restaurada</string>

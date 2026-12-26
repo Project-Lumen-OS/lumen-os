@@ -3,7 +3,7 @@
 <resources>
     <string name="panel_kst_game_mode">В ігровому режимі «Турбо» корекцію трапеції вимкнено</string>
     <string name="panel_proj_confirm_flip">Зображення буде перевернуто. Продовжити?</string>
-    <string name="panel_proj_confirm_ceiling">Перейти на стельовий монтаж? Зображення перевернеться, а деякі функції, як-от трапеція в реальному часі, стануть недоступні.</string>
+    <string name="panel_proj_confirm_ceiling">Перейти на стельовий монтаж? Зображення перевертається. Деякі функції на стелі недоступні.</string>
     <string name="panel_pm_performance_msg">Переконайтеся, що вентиляційні отвори не закриті, а в кімнаті не тепліше за 25 °C. Не використовуйте цей режим довго.</string>
     <string name="panel_game_hdmi_only">Доступно лише під час перегляду входу HDMI</string>
     <string name="eye_notice_exit">Захист очей: світло знову ввімкнено</string>

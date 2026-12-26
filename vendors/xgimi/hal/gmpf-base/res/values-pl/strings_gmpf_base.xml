@@ -3,7 +3,7 @@
 <resources>
     <string name="panel_kst_game_mode">W trybie gry Turbo korekcja trapezu jest wyłączona</string>
     <string name="panel_proj_confirm_flip">Obraz zostanie odwrócony. Kontynuować?</string>
-    <string name="panel_proj_confirm_ceiling">Przełączyć na montaż sufitowy? Obraz zostanie odwrócony, a niektóre funkcje, np. korekcja trapezu na bieżąco, będą niedostępne.</string>
+    <string name="panel_proj_confirm_ceiling">Przełączyć na montaż sufitowy? Obraz zostanie odwrócony. Niektóre funkcje nie są dostępne na suficie.</string>
     <string name="panel_pm_performance_msg">Upewnij się, że otwory wentylacyjne nie są zasłonięte, a temperatura w pokoju nie przekracza 25 °C. Nie używaj tego trybu zbyt długo.</string>
     <string name="panel_game_hdmi_only">Dostępne tylko podczas wyświetlania wejścia HDMI</string>
     <string name="eye_notice_exit">Ochrona wzroku: światło przywrócone</string>

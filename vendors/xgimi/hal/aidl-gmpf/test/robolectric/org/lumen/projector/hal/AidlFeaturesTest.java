@@ -65,6 +65,8 @@ public final class AidlFeaturesTest {
             f.offByFile = false;
             f.offByModel = false;
         }
+        AidlFeatures.asksForCeiling = true;
+        AidlFeatures.correctsIn3d = false;
     }
 
     private static Map<F, State> states() {
@@ -172,6 +174,34 @@ public final class AidlFeaturesTest {
         Map<F, State> table = states();
         AidlFeatures.apply("<features/>");
         assertThat(states()).isEqualTo(table);
+    }
+
+    /** The stock asks before the ceiling where its list has a function that does not work there. */
+    @Test public void theQuestionBeforeTheCeilingIsThatOfTheUnitsOwnList() {
+        String key = "unsupported_inversion_functions";
+        unit("G0130", null);
+        assertWithMessage("no list to be read").that(AidlFeatures.asksForCeiling()).isTrue();
+        unit("G0130", g0130);
+        assertWithMessage("the G0130").that(AidlFeatures.asksForCeiling()).isTrue();
+        for (String all : new String[] {"1_1_1_1_1_1", "1", "10_1", ""}) {
+            with(key, "1_1_1_0_1_1", all);
+            assertWithMessage("'%s'", all).that(AidlFeatures.asksForCeiling()).isFalse();
+        }
+        with(key, "1_1_1_0_1_1", "0_1");
+        assertThat(AidlFeatures.asksForCeiling()).isTrue();
+        unit("G0147", "<features/>");
+        assertWithMessage("a list without the key").that(AidlFeatures.asksForCeiling()).isFalse();
+    }
+
+    @Test public void onlyAListThatSaysSoCorrectsA3dPicture() {
+        for (String m : MODELS) {
+            unit(m, g0130);
+            assertWithMessage(m).that(AidlFeatures.correctsIn3d()).isFalse();
+        }
+        for (String v : new String[] {"0", "1", "2", "3"}) {
+            unit("G0130", g0130.replace("<feature key=\"support_3D\"", "<feature key=\"support_Trapezoid_3D\" value=\"" + v + "\"/><feature key=\"support_3D\""));
+            assertWithMessage(v).that(AidlFeatures.correctsIn3d()).isEqualTo(v.equals("2") || v.equals("3"));
+        }
     }
 
     @Test public void theListIsReadFromTheFolderOfTheModelAlone() {

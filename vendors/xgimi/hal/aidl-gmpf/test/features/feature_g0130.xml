@@ -4,6 +4,7 @@
 <features>
         <feature key="support_kst_adjust_type" value="2"/>
         <feature key="support_3D" value="0"/>
+        <feature key="unsupported_inversion_functions" value="1_1_1_0_1_1"/>
         <feature key="support_screen_zoom" value="0"/>
         <feature key="display_gamemode_version" value="3"/>
         <feature key="support_brightness_boost" value="2"/>

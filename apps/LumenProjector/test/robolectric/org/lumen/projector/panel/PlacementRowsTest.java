@@ -50,7 +50,7 @@ public final class PlacementRowsTest {
 
     private static PlacementRows play6() { return new PlacementRows(PlacementRows.Question.FLIP, false, false); }
 
-    private static PlacementRows hb() { return new PlacementRows(PlacementRows.Question.NONE, false, true); }
+    private static PlacementRows hb() { return new PlacementRows(PlacementRows.Question.CEILING, false, true); }
 
     @Test
     public void nothingIsSentBeforeTheAnswer() throws Exception {
@@ -84,12 +84,41 @@ public final class PlacementRowsTest {
     }
 
     @Test
-    public void thePlay6HasNoPushPullStepAndTheHbNoQuestion() throws Exception {
+    public void thePlay6HasNoPushPullStep() throws Exception {
         write(play6(), FeatureId.PROJECTION_MODE, "ceiling", true);
         assertThat(sent).containsExactly("flip false", "put 1").inOrder();
-        put = 2;
-        assertThat(write(hb(), FeatureId.PROJECTION_MODE, "ceiling", false)).isNull();
-        assertThat(sent).containsExactly("flip false", "put 3", "push-pull off").inOrder();
+    }
+
+    /** Its stock asks before a projector that stands is hung, in front of the screen or behind it, and before nothing else. */
+    @Test
+    public void theHbAsksBeforeTheCeilingAlone() throws Exception {
+        for (int desk : new int[] {0, 2}) {
+            for (boolean flip : new boolean[] {false, true}) {
+                put = desk;
+                auto = flip;
+                Result r = write(hb(), FeatureId.PROJECTION_MODE, "ceiling", false);
+                assertThat(r.kind).isEqualTo(ResultKind.ASK);
+                assertThat(r.confirm.message).isEqualTo("panel_proj_confirm_ceiling");
+                assertThat(sent).isEmpty();
+                assertThat(write(hb(), FeatureId.PROJECTION_MODE, "ceiling", true)).isNull();
+                assertThat(sent).containsExactly("flip false", "put " + (desk + 1), "push-pull off").inOrder();
+                auto = true;
+                assertThat(write(hb(), FeatureId.PROJECTION_MODE, "ceiling", false)).isNull();          // it hangs already
+                assertThat(sent).containsExactly("flip false");
+                assertThat(write(hb(), FeatureId.PROJECTION_MODE, "table", false)).isNull();
+                assertThat(sent).containsExactly("flip false", "put " + desk).inOrder();
+                assertThat(write(hb(), FeatureId.PROJECTION_MODE, "auto", false)).isNull();
+                assertThat(sent).containsExactly("flip true");
+                assertThat(write(hb(), FeatureId.PROJECTION_REAR, desk == 0 ? "on" : "off", false)).isNull();
+                assertThat(sent).containsExactly("put " + (2 - desk));
+            }
+        }
+    }
+
+    @Test
+    public void aStockWithoutTheQuestionIsNotGivenOne() throws Exception {
+        assertThat(write(new PlacementRows(PlacementRows.Question.NONE, false, true), FeatureId.PROJECTION_MODE, "ceiling", false)).isNull();
+        assertThat(sent).containsExactly("flip false", "put 1", "push-pull off").inOrder();
     }
 
     @Test

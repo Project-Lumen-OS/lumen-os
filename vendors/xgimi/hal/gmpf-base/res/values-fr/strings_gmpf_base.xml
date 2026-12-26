@@ -3,7 +3,7 @@
 <resources>
     <string name="panel_kst_game_mode">Le trapèze est désactivé en mode jeu Turbo</string>
     <string name="panel_proj_confirm_flip">L\'image va être retournée. Continuer ?</string>
-    <string name="panel_proj_confirm_ceiling">Passer en montage au plafond ? L\'image sera retournée et certaines fonctions, comme le trapèze en temps réel, ne seront plus disponibles.</string>
+    <string name="panel_proj_confirm_ceiling">Passer en montage au plafond ? L\'image est retournée. Certaines fonctions ne sont pas disponibles au plafond.</string>
     <string name="panel_pm_performance_msg">Assurez-vous que les aérations ne sont pas obstruées et que la pièce ne dépasse pas 25 °C. N\'utilisez pas ce mode trop longtemps.</string>
     <string name="panel_game_hdmi_only">Disponible uniquement pendant l\'affichage d\'une entrée HDMI</string>
     <string name="eye_notice_exit">Protection des yeux : lumière rétablie</string>

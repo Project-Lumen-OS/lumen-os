@@ -3,7 +3,7 @@
 <resources>
     <string name="panel_kst_game_mode">ゲームモード「最速」では台形補正はオフです</string>
     <string name="panel_proj_confirm_flip">映像が反転します。続行しますか？</string>
-    <string name="panel_proj_confirm_ceiling">天吊り設置に切り替えますか？映像が反転し、リアルタイム台形補正など一部の機能が使用できなくなります。</string>
+    <string name="panel_proj_confirm_ceiling">天吊り設置に切り替えますか？画面が反転します。天井では一部の機能を使用できません。</string>
     <string name="panel_pm_performance_msg">通気口がふさがれておらず、室温が 25 °C 以下であることを確認してください。このモードを長時間使用しないでください。</string>
     <string name="panel_game_hdmi_only">HDMI 入力の表示中のみ使用できます</string>
     <string name="eye_notice_exit">目の保護：明るさを戻しました</string>

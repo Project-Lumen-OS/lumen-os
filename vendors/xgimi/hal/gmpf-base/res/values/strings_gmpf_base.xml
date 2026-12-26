@@ -6,7 +6,7 @@
     <string name="panel_kst_game_mode">Keystone is off in the top-speed game mode</string>
     <string name="panel_projection_mode">@string/lumen_projection_mode</string>
     <string name="panel_proj_confirm_flip">The picture will be flipped. Continue?</string>
-    <string name="panel_proj_confirm_ceiling">Switch to ceiling mounting? The picture will be flipped and some functions, such as real-time keystone, will not be available.</string>
+    <string name="panel_proj_confirm_ceiling">Switch to ceiling mounting? The picture is turned upside down. Some functions are not available on the ceiling.</string>
     <string name="panel_pm_performance">@string/lumen_performance</string>
     <string name="panel_pm_performance_msg">Make sure the vents are not blocked and the room is not warmer than 25 °C. Do not use this mode for a long time.</string>
     <string name="panel_lamp">@string/lumen_brightness</string>
