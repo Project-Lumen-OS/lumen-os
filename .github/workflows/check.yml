@@ -53,9 +53,9 @@ jobs:
           - job: mutants-3
             tasks: --continue -Pshard=3/3 mutants
             reports: build/gradle/*/reports/pit*
-          # Every package of every app that goes into an image. The Android SDK is that of the runner, whose licence GitHub has accepted. The build compares its files with android-tools.lock.
+          # Every package of every app that goes into an image, and of those that only Lumen Store has. The Android SDK is that of the runner, whose licence GitHub has accepted. The build compares its files with android-tools.lock.
           - job: apps
-            tasks: --continue fetchInputs -Pinputs=framework-headers apps
+            tasks: --continue fetchInputs -Pinputs=framework-headers apps storeApps
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:

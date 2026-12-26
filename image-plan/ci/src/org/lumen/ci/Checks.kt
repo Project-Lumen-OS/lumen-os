@@ -84,7 +84,7 @@ private fun checkWorkflow(text: String) {
 
 private val WANTED = listOf("tree", "images", "host-tests")
 /** What each row asks. All parts of the modules are there, and a test that does not run is an error. */
-private val ASKED = mapOf("tree" to "guards", "images" to ":image-plan:ciFast", "apps" to "--continue fetchInputs -Pinputs=framework-headers apps") +
+private val ASKED = mapOf("tree" to "guards", "images" to ":image-plan:ciFast", "apps" to "--continue fetchInputs -Pinputs=framework-headers apps storeApps") +
     (1..PARTS).associate { "modules-$it" to "--continue -PtestsComplete=true -Pshard=$it/$PARTS moduleTests" } + (1..PARTS).associate { "mutants-$it" to "--continue -Pshard=$it/$PARTS mutants" }
 private const val PARTS = 3
 
