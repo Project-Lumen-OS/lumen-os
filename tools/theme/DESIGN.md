@@ -192,7 +192,6 @@ from tokens.json (every role, every palette field), so it never drifts from the 
 | `MENU_SHADOW_ACCENT` | #731E50BE | The glow under a focused quick menu tile, rgba(30,80,190,.45). |
 | `DISABLED_DARK` | #FF616161 | A greyed row on a dark surface: an opaque neutral grey, never a see-through copy. |
 | `STOCK_PANEL` | #EB1C1C1C | The stock overlay panel. |
-| `STOCK_TILE` | #E5545454 | The stock quick panel tile. |
 | `STOCK_NOTIFY` | #FA292929 | The stock capsule notifier. |
 | `STOCK_TEXT` | #E5FFFFFF | The stock panel: row text. |
 | `STOCK_TEXT_DIM` | #B2FFFFFF | The stock panel: tile and value text, the notifier title. |
@@ -1202,8 +1201,6 @@ Steps `E<value>` (`E1_5` = 1.5): 2, 4, 5, 6, 8, 10, 12, 14, 15, 16, 18, 20, 24, 
 | `STOCK_ROW_H` |  | 92 | The stock panel row. |
 | `STOCK_ROW_SLIDER_H` |  | 120 | The stock slider row. |
 | `STOCK_HEADER_H` |  | 64 | The stock panel header. |
-| `STOCK_NOTIFY_W` |  | 468 | The stock notifier. |
-| `STOCK_NOTIFY_H` |  | 156 | The stock notifier. |
 | `STOCK_NOTIFY_ICON` |  | 72 | The stock notifier icon. |
 | `STOCK_DIALOG_W` |  | 860 | The stock dialog. |
 | `VIDEO_TIP_W` |  | 640 | The stock video format screen tip on the notifier capsule (top right). |

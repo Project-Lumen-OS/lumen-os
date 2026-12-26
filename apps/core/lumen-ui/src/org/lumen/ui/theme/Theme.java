@@ -50,8 +50,6 @@ public final class Theme {
         @ThemeColor public static final int DISABLED_DARK = 0xFF616161;
         /** The stock overlay panel. */
         @ThemeColor public static final int STOCK_PANEL = 0xEB1C1C1C;
-        /** The stock quick panel tile. */
-        @ThemeColor public static final int STOCK_TILE = 0xE5545454;
         /** The stock capsule notifier. */
         @ThemeColor public static final int STOCK_NOTIFY = 0xFA292929;
         /** The stock panel: row text. */
@@ -2139,10 +2137,6 @@ public final class Theme {
         @ThemeDimen public static final int STOCK_ROW_SLIDER_H = 120;
         /** The stock panel header. */
         @ThemeDimen public static final int STOCK_HEADER_H = 64;
-        /** The stock notifier. */
-        @ThemeDimen public static final int STOCK_NOTIFY_W = 468;
-        /** The stock notifier. */
-        @ThemeDimen public static final int STOCK_NOTIFY_H = 156;
         /** The stock notifier icon. */
         @ThemeDimen public static final int STOCK_NOTIFY_ICON = 72;
         /** The stock dialog. */

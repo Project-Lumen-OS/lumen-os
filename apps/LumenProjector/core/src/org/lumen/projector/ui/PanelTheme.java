@@ -27,26 +27,23 @@ import org.lumen.ui.theme.TextStyle;
  * NOT Android dp: on the 1080p UI (1920x1080, density 240 as stock) 1 design px = 1 real px, 1 dp = 1.5 px.
  * Design px follow the width of the screen, so nothing here may assume 1 design px = 1 px.
  *
- * Sources (stock analysis):
- *  - 1.2 capsule notifier: 468x156, #FA292929, radius 36, stroke 3 #1AFFFFFF, icon 72, title bold
+ * What the stock has:
+ *  - capsule notifier: 468x156, #FA292929, radius 36, stroke 3 #1AFFFFFF, icon 72, title bold
  *    #B2FFFFFF, description #99FFFFFF, margin 48, slide-in 500 ms, hold 5500 ms (VERIFIED SystemUI).
- *  - 1.3 quick panel: tiles #E5545454 / text #B2FFFFFF; focused #FFFFFFFF / text #E5000000, no
+ *  - quick panel: tiles #E5545454 / text #B2FFFFFF; focused #FFFFFFFF / text #E5000000, no
  *    scale; radius 24; enter 360 ms PathInterpolator(0,0,0,1) over 608 px, alpha 250 ms, row i
  *    delayed i*16 ms; exit 260 ms (VERIFIED newsettings misckey). Stock draws that column on the
- *    left; our panel is the right-side SettingService variant (stock analysis), so the slide
+ *    left; our panel is the right-side SettingService variant, so the slide
  *    is mirrored.
- * Panel width 0.34 x W (~650 px, stock analysis decision "Panel window").
+ * Panel width 0.34 x W (~650 px).
  */
 public final class PanelTheme {
     private PanelTheme() {}
-
-    public static final float DESIGN_WIDTH = Ui.DESIGN_W;
 
     // ------------------------------------------------------------------ colours
     public static final int PANEL_BG = Color.STOCK_PANEL;
     public static final int PANEL_STROKE = Color.WHITE_HAIRLINE;
     public static final int ROW_BG_FOCUSED = org.lumen.ui.theme.Theme.Color.WHITE;
-    public static final int TILE_BG = Color.STOCK_TILE;
     public static final int TEXT = Color.STOCK_TEXT;
     public static final int TEXT_DIM = Color.STOCK_TEXT_DIM;
     public static final int TEXT_FAINT = Color.WHITE_MUTED_PANEL_THEME;
@@ -84,8 +81,6 @@ public final class PanelTheme {
             PANEL_TITLE_REGULAR = Text.STOCK_PANEL_TITLE_REGULAR;
     public static final float HEADER_HEIGHT = Size.STOCK_HEADER_H;
     public static final float STROKE = Stroke.STOCK;
-    public static final float NOTIFY_W = Size.STOCK_NOTIFY_W;
-    public static final float NOTIFY_H = Size.STOCK_NOTIFY_H;
     public static final float NOTIFY_RADIUS = Radius.STOCK_PANEL;
     public static final float NOTIFY_MARGIN = Space.STOCK_NOTIFY_MARGIN;
     public static final float NOTIFY_ICON = Size.STOCK_NOTIFY_ICON;

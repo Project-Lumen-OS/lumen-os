@@ -31,8 +31,8 @@ import java.util.Locale;
 /**
  * The one shared notification card, a "capsule", for every status message of the app, after the one of the stock
  * (SystemUI BaseAnimWindow, BaseAnimView, dialog_move_from_right):
- *  - top-right, margin 48; sized to its text (design px, scaled by W/1920; NOT Android dp). Stock had a
- *    fixed 468 x 156 (PanelTheme.NOTIFY_W / NOTIFY_H, no longer used) and cut longer text with an ellipsis.
+ *  - top-right, margin 48; sized to its text (design px, scaled by W/1920; NOT Android dp). The stock has a
+ *    fixed 468 x 156 and cuts longer text with an ellipsis.
  *    Width = the widest text line + icon + paddings, clamped to {@link #MIN_W}..{@link #MAX_W}; content
  *    narrower than MIN_W is centred. The title wraps to at most {@link #TITLE_LINES} lines and the
  *    description to at most {@link #DESC_LINES}, both with balanced line breaks; the height follows the
