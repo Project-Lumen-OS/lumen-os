@@ -1,0 +1,1 @@
+- XGIMI T10 (G0070): the page Focus settings shows which key of its remote starts the autofocus. Checked by tests, not yet on a projector.

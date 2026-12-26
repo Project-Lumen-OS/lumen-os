@@ -48,6 +48,7 @@ jmgo = "kd11cn"
 "play6-battery-1226.md" = "that model is not in this wave"
 "parity-rows-1218.md" = "RS 20 and T10 have it since their last beta"
 "phone-remote-device-1225.md" = "a word between the projector and the phone app of XGIMI, and nobody has seen a difference yet"
+"play6-inputs-1226.md" = "that model is not in this wave"
 "play6-lamp-1226.md" = "that model is not in this wave"
 "play6-way-1226.md" = "that model is not in this wave"
 "rs30-guide-1225.md" = "it is about the guide, which everybody reads as it is now"
@@ -525,12 +526,39 @@ en = "The sleep timer goes on when Lumen Core is updated or starts again. Before
 ru = "Таймер сна продолжает идти, когда Lumen Core обновляется или запускается заново. Раньше он сбрасывался, и проектор оставался включённым."
 
 [[note]]
-id = "dangbei-original-frame"
+id = "dangbei-rows"
 day = "2026-12-26"
 for = "dangbei"
-from = "dangbei-original-frame-1226.md"
-en = "Original frame rate is no longer offered on this projector: Lumen OS always answered that it is not available here."
-ru = "«Исходная частота кадров» на этом проекторе больше не предлагается: Lumen OS на неё всегда отвечала, что она недоступна."
+from = "dangbei-rows-1226.md"
+en = "The menu can do more here: light level, iris, dynamic black, zoom and lens shift, screen shift, manual keystone, projection mode, original frame rate. Nobody has tried it on a projector yet, so please write how it went."
+ru = "Меню теперь умеет больше: яркость, диафрагма, динамический чёрный, зум и сдвиг объектива, сдвиг изображения, ручная трапеция, режим проекции, исходная частота кадров. На проекторе это ещё никто не пробовал, поэтому напишите, как всё прошло."
+short = ["Light level, iris, zoom, keystone.", "Яркость, диафрагма, зум, трапеция."]
+
+[[note]]
+id = "screen-shift"
+day = "2026-12-26"
+for = "x50 titan"
+from = "screen-shift-1226.md"
+en = "The keystone page has Screen shift: the arrows move the picture without moving the lens."
+ru = "На странице трапеции появился «Сдвиг изображения»: стрелки двигают картинку, а объектив стоит на месте."
+short = ["Screen shift.", "Сдвиг изображения."]
+
+[[note]]
+id = "iris-light-flagship"
+day = "2026-12-26"
+for = "g0155 g0169 g0171"
+from = "iris-light-flagship-1226.md"
+en = "Picture has the option Allow lowering brightness at F5.5 and F7. It is never brighter than the XGIMI system allows."
+ru = "В «Изображении» есть настройка «Разрешить уменьшать яркость на F5.5 и F7». Ярче, чем разрешает система XGIMI, не станет."
+short = ["Lower brightness at F5.5 and F7.", "Меньше яркости на F5.5 и F7."]
+
+[[note]]
+id = "focus-key-t10"
+day = "2026-12-26"
+for = "t10"
+from = "focus-key-t10-1226.md"
+en = "The keystone page shows which key of the remote starts the autofocus."
+ru = "На странице трапеции показано, какая кнопка пульта запускает автофокус."
 
 [[note]]
 id = "dangbei-hdmi-offer"
@@ -1088,8 +1116,8 @@ id = "jmgo-picture"
 day = "2026-12-26"
 for = "jmgo"
 from = "jmgo-picture-1226.md"
-en = "Picture settings in the menu: picture mode, brightness, contrast, saturation, sharpness, color temperature, motion, color space, gamma, HDR, noise reduction, reset. The projector keeps them itself, so the JMGO system has them too after a restart. Nobody has tried it on a projector yet."
-ru = "Настройки изображения в меню: режим, яркость, контраст, насыщенность, резкость, цветовая температура, плавность движения, цветовое пространство, гамма, HDR, шумоподавление, сброс. Их хранит сам проектор, поэтому после перезапуска они останутся и в системе JMGO. На проекторе это ещё никто не пробовал."
+en = "Picture settings in the menu: picture mode, brightness, contrast, saturation, sharpness, color temperature, motion, color space, gamma, HDR, AI contrast, noise reduction, super resolution, reset. The projector keeps them itself, so the JMGO system has them too after a restart. Nobody has tried it on a projector yet."
+ru = "Настройки изображения в меню: режим, яркость, контраст, насыщенность, резкость, цветовая температура, плавность движения, цветовое пространство, гамма, HDR, AI-контрастность, шумоподавление, суперразрешение, сброс. Их хранит сам проектор, поэтому после перезапуска они останутся и в системе JMGO. На проекторе это ещё никто не пробовал."
 short = ["Picture settings.", "Настройки изображения."]
 
 [[note]]
