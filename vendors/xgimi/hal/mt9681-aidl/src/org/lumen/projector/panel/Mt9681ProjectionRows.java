@@ -15,7 +15,7 @@ final class Mt9681ProjectionRows extends Mt9681Rows {
     Mt9681ProjectionRows(RowsEnv env) { super(env); }
 
     public void readRows(MenuState.Builder b) {
-        // a model without the projection rows (ModelMenu absent: the Dangbei G0153 opens its own app) is never asked
+        // a model without the projection rows (ModelMenu absent) is never asked
         if (!features.contains(FeatureId.PROJECTION_MODE) && !features.contains(FeatureId.PROJECTION_REAR)) return;
         read(b, x -> {
             int put = env.geometry.putMode();

@@ -13,6 +13,7 @@ import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.Mt9681Evening;
 import org.lumen.projector.hal.FakeVendor;
+import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.model.StockLight;
 import org.lumen.projector.panel.MenuTokens;
 
@@ -258,9 +259,11 @@ public final class LightRowsTest extends Mt9681Evening {
         }
     }
 
-    /** A unit whose stock has no row of the light, as the S9 Ultra Max until its own tables are read. */
+    /** A new model until its own stock is read: its tables have no row of the light. */
     @Test public void aModelWithoutLightRowsIsNeitherAskedNorTold() {
         on("g0153");
+        ModelMenu.use(ModelMenu.parse("G0153\ttraits\tdolby_modes\n", PictureModes.parse("picture.mode\tai\t10\n")));
+        opens();
         read();
         for (FeatureId row : List.of(FeatureId.LAMP, FeatureId.BOOST, FeatureId.PICTURE_IRIS, FeatureId.PICTURE_DYNAMIC_BLACK, FeatureId.PICTURE_BLACK_TUNING)) {
             assertThat(menu.implemented()).doesNotContain(row);

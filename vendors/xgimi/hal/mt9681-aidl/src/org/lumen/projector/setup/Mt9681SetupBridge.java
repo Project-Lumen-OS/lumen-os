@@ -76,7 +76,7 @@ public final class Mt9681SetupBridge extends SetupBridge {
                 return err("unsupported");
             case "kst_manual":
                 if (ModelMenu.lacks(Unit.model(), FeatureId.KEYSTONE_MANUAL)) {
-                    return err("unsupported");                          // no four-corner row on this model (G0153)
+                    return err("unsupported");                          // no four-corner row on this model
                 }
                 return card(app, () -> Mt9681Parts.open(app, FeatureId.KEYSTONE_MANUAL, null));
             case "focus_manual":

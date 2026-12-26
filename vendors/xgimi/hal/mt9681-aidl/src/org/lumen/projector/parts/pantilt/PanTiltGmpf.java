@@ -7,9 +7,11 @@ import android.os.RemoteException;
 import org.lumen.menu.FeatureId;
 import org.lumen.projector.hal.GeometryGmpf;
 import org.lumen.projector.hal.GmpfCall;
+import org.lumen.projector.model.ModelMenu;
+import org.lumen.projector.model.Unit;
 
 /**
- * The screen displacement and the pan-tilt head, only where the stock menu of the model names them.
+ * The screen displacement where the stock menu of the model names it, and the pan-tilt head where the model has one.
  */
 public final class PanTiltGmpf extends GeometryGmpf implements PanTiltHal {
     @Override public int translate(int direction, boolean onlyCheck) throws RemoteException {
@@ -20,6 +22,7 @@ public final class PanTiltGmpf extends GeometryGmpf implements PanTiltHal {
 
     @Override public boolean headMove(int cmd) throws RemoteException {
         extraGuard(FeatureId.ZOOM_MOVE, "headMove");
+        if (!ModelMenu.of(Unit.model()).panTilt()) throw new IllegalStateException("headMove refused on model " + Unit.model() + " (no head)");
         if (cmd < PanTiltHal.HEAD_LEFT || cmd > PanTiltHal.HEAD_STOP_TILT) throw new IllegalArgumentException("head " + cmd);
         return call(GmpfCall.PANTILT_ELECTRIC_MOVE, p -> { p.writeInt(cmd); p.writeFloat(0f); }, Parcel::readBoolean);
     }

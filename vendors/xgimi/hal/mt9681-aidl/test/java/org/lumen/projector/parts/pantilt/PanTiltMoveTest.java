@@ -22,7 +22,7 @@ import org.lumen.projector.parts.zoom.MovingVendor;
 /** The screen shift: the picture is drawn where the vendor has it, and the head is a word, not a place. */
 public final class PanTiltMoveTest {
     private final MovingVendor vendor = new MovingVendor();
-    private final PanTiltMove page = new PanTiltMove(vendor.head, true);
+    private final PanTiltMove page = new PanTiltMove(vendor.head, PanTiltMove.Head.PANS);
 
     @Test
     public void thePictureStandsWhereItsCornersAre() {
@@ -125,12 +125,33 @@ public final class PanTiltMoveTest {
 
     @Test
     public void aHeadThatOnlyTiltsNeverPans() throws Exception {
-        PanTiltMove tilts = new PanTiltMove(vendor.head, false);
+        PanTiltMove tilts = new PanTiltMove(vendor.head, PanTiltMove.Head.TILTS);
         assertThat(tilts.down(Way.LEFT)).isEqualTo(PanTiltStep.EDGE);
         assertThat(tilts.down(Way.RIGHT)).isEqualTo(PanTiltStep.EDGE);
         assertThat(sent()).containsExactly(ENTER);
         assertThat(tilts.down(Way.DOWN)).isEqualTo(PanTiltStep.HEAD);
         assertThat(sent()).containsExactly("headMove[" + PanTiltHal.HEAD_DOWN + "]");
+    }
+
+    /** The X50 and the TITAN: the picture goes as far as the panel does, and nothing is ever sent to a head that is not there. */
+    @Test
+    public void withoutAHeadTheEdgeIsTheEnd() throws Exception {
+        PanTiltShift panel = new PanTiltShift(vendor.head, vendor.hal, PanTiltMove.Head.NONE, IN_A_GAME, log::add);
+        panel.open("test");
+        vendor.free.add(PanTiltHal.LEFT);
+        assertThat(panel.press(Way.LEFT, false).says).isEqualTo(Says.NOTHING);
+        panel.release(Way.LEFT);
+        vendor.free.clear();
+        for (Way way : Way.values()) {
+            panel.press(way, false);
+            assertWithMessage("" + way).that(panel.look().says).isEqualTo(Says.EDGE);
+            panel.release(way);
+        }
+        panel.release(null);
+        assertThat(panel.motor().moving()).isFalse();
+        assertThat(panel.close("test", false)).isTrue();
+        assertThat(sent()).containsExactly(PAUSE, ENTER, "translate[" + PanTiltHal.LEFT + ", false]", PAUSE, RESUME, LEAVE).inOrder();
+        assertThat(log).isEmpty();
     }
 
     /** Right is held and up is tapped on top: the head must not go on to the right with nobody at the key. */
@@ -197,7 +218,7 @@ public final class PanTiltMoveTest {
     // ------------------------------------------------------------------ PanTiltShift, the page of the screen
 
     private final List<String> log = new ArrayList<>();
-    private final PanTiltShift screen = new PanTiltShift(vendor.head, vendor.hal, true, IN_A_GAME, log::add);
+    private final PanTiltShift screen = new PanTiltShift(vendor.head, vendor.hal, PanTiltMove.Head.PANS, IN_A_GAME, log::add);
 
     private static final int IN_A_GAME = 7;
 
