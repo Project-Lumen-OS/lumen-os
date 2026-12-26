@@ -8,7 +8,6 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
-import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.power.ScreenState;
 
 import java.io.RandomAccessFile;
@@ -17,6 +16,7 @@ import java.nio.MappedByteBuffer;
 import java.nio.channels.FileChannel;
 import java.nio.charset.StandardCharsets;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.function.LongSupplier;
 
 /**
  * Notices when the vendor runs its own sound-effect restore (wake / boot / output change), so
@@ -39,9 +39,8 @@ import java.util.concurrent.CopyOnWriteArrayList;
  *  - Other writers of the same property (SetOutputType @0x159bba8, Resume @0x159f15c, ...) are
  *    vendor sound activity too, which is what we want to react to.
  *
- * Our own sound calls (61 / 63 / 44+27 / 42) also run _setSoundEffectsMode; GmpfClient stamps
- * {@link GmpfClient#lastSoundWriteAt} around them and a serial change within {@link #OWN_WINDOW_MS}
- * of that stamp is ours (the caller re-applies itself). 59 output reports are NOT ours here: the
+ * Our own sound calls (61 / 63 / 44+27 / 42) also run _setSoundEffectsMode; the client notes the time around them
+ * (GmpfBase.soundWrittenAt), and a serial change within {@link #OWN_WINDOW_MS} of it is ours (the caller re-applies itself). 59 output reports are NOT ours here: the
  * vendor restore they start (SetOutputType, flag 1) is exactly what turns the PEQ off.
  *
  * A vendor change fires the listeners once the serial is stable for {@link #SETTLE_MS} (a wake runs
@@ -77,6 +76,7 @@ public final class VendorSoundWatch {
     private static Handler sH;
     private static boolean sInstalled;
     private static volatile boolean sScreenOn = true;
+    private static LongSupplier sOurs;
 
     // "lumen-sndwatch" thread only
     private static MappedByteBuffer sBuf;
@@ -97,11 +97,12 @@ public final class VendorSoundWatch {
 
     public static void addListener(Listener l) { if (l != null) LISTENERS.addIfAbsent(l); }
 
-    /** Application.onCreate. Idempotent, never throws, no HAL call. */
-    public static synchronized void install(Context ctx) {
+    /** Application.onCreate. Idempotent, never throws, no HAL call. {@code ours}: when Lumen last set the sound (elapsedRealtime). */
+    public static synchronized void install(Context ctx, LongSupplier ours) {
         if (sInstalled) return;
         try {
             sInstalled = true;
+            sOurs = ours;
             HandlerThread t = new HandlerThread("lumen-sndwatch");
             t.start();
             sH = new Handler(t.getLooper());
@@ -176,7 +177,7 @@ public final class VendorSoundWatch {
             int steps = ((((s & 0xffffff) - (sSerial & 0xffffff)) & 0xffffff) + 1) / 2;
             sSerial = s;
             sSeen += steps;
-            long own = now - GmpfClient.lastSoundWriteAt;
+            long own = now - sOurs.getAsLong();
             if (own >= 0 && own < OWN_WINDOW_MS) {
                 Log.d(TAG, steps + " write(s) " + own + " ms after our sound call: ours");
             } else {

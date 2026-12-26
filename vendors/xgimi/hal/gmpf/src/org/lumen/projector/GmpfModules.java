@@ -118,7 +118,7 @@ final class GmpfModules implements ProjectorModules {
         s.add(ModuleStep.of("GmpfTvEvents", GmpfTvEvents::install));
         s.add(ModuleStep.of("AiScenePolicy", () -> AiScenePolicy.install(app)));
         // the vendor restores its sound by itself: the equalizer and the AI sound are written again then
-        s.add(ModuleStep.of("VendorSoundWatch", () -> VendorSoundWatch.install(app)));
+        s.add(ModuleStep.of("VendorSoundWatch", () -> VendorSoundWatch.install(app, HalController.get(app).client()::soundWrittenAt)));
         s.add(ModuleStep.of("OverlayHost", () -> OverlayHost.get(app)));
         s.add(ModuleStep.of("AkOverlay", () -> AkOverlay.install(app)));
         s.add(ModuleStep.of("PhoneRemote", () -> PhoneRemote.start(app)));

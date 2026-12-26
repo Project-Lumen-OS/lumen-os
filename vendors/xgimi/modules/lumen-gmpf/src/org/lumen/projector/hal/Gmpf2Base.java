@@ -449,8 +449,9 @@ public abstract class Gmpf2Base<K> extends GmpfCaller<K> implements HdrScreen.Po
         return wire.i32StructRetBool(key(SET_ONE_OF_MULTI_POINT_WB), point, s);
     }
 
-    /** ResetPictureToDefault(one of this projector's stock triples). */
+    /** ResetPictureToDefault(r), one that the stock of this projector sends. */
     public boolean resetPicture(PictureReset r) throws RemoteException {
+        if (!rules().pictureResets().contains(r)) throw new IllegalArgumentException("picture reset " + r);
         return wire.i32x3RetBool(key(RESET_PICTURE_TO_DEFAULT), r.a, r.b, r.c);
     }
 }

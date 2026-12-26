@@ -14,6 +14,7 @@ import java.util.List;
 import org.junit.After;
 import org.junit.Before;
 import org.junit.Test;
+import org.lumen.hal.gmpf.utils.Written;
 import org.lumen.hdmi.InputWindow;
 import org.lumen.hdmi.TvEvents;
 import org.lumen.menu.FeatureId;
@@ -23,7 +24,6 @@ import org.lumen.menu.ResultKind;
 import org.lumen.projector.game.GameHold;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GmpfGame;
-import org.lumen.projector.hal.GmpfBase;
 import org.lumen.projector.panel.AppStore;
 import org.lumen.projector.panel.GameDoors;
 import org.lumen.projector.panel.GameMenuIo;
@@ -64,7 +64,6 @@ public abstract class GameDoorsTrace extends GmpfSession {
 
     @Before public final void doors() {
         ReflectionHelpers.setStaticField(GmpfGame.class, "sWrites", null);
-        ReflectionHelpers.setStaticField(GmpfBase.class, "sWrittenOpt", null);
         boot();
         TestWindow.open();
         menu = Family.menu().features(app);
@@ -73,7 +72,6 @@ public abstract class GameDoorsTrace extends GmpfSession {
 
     @After public final void leave() {
         ReflectionHelpers.setStaticField(GmpfGame.class, "sWrites", null);
-        ReflectionHelpers.setStaticField(GmpfBase.class, "sWrittenOpt", null);
         Notify.setHeld(false);
         TestWindow.close();
         ReflectionHelpers.setStaticField(GmpfGame.class, "sHold", null);
@@ -84,7 +82,7 @@ public abstract class GameDoorsTrace extends GmpfSession {
     }
 
     private void start(int option) {
-        ReflectionHelpers.setStaticField(GmpfBase.class, "sWrittenOpt", null);
+        ReflectionHelpers.<Written<?>>getField(hal.client(), "option").forget();
         app.getSharedPreferences("lumen_game", Context.MODE_PRIVATE).edit().clear().commit();
         game(option);
         menu.read(s -> { });

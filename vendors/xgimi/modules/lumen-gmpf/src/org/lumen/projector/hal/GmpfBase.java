@@ -24,10 +24,13 @@ import org.lumen.hal.gmpf.SystemEventSink;
 import org.lumen.hal.gmpf.TvEventSink;
 import org.lumen.hal.gmpf.ZoomGuard;
 import org.lumen.hal.gmpf.utils.ReadBudget;
+import org.lumen.hal.gmpf.utils.Written;
 
 /**
  * The IGmpf client of every projector built on the Z9X app; each device's GmpfClient extends it with its transport,
- * its code table, its rules and its own calls. Every public method is one typed, whitelisted call with fixed or
+ * its code table, its rules and its own calls. It is long because the interface is: one method for a call, and nothing else.
+ * Which call a projector has is said by its table (GmpfCodes), and what its arguments may be by its rules (GmpfRules), never by
+ * a model or a version here. Every public method is one typed, whitelisted call with fixed or
  * range-checked arguments (IllegalArgumentException before anything is sent); there is no generic transact. A call
  * the projector does not have, or a feature its table switched off, throws before anything is sent. Errors:
  * RemoteException = not delivered or vendor dead; ReplyException = delivered with a bad reply, never repeat one-shot
@@ -92,18 +95,15 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
     private static final int ZOOM_STEPS = 10;
     /** zoomStart / zoomFinish argument (reserved, always 0 as stock). */
     private static final int ZOOM_SESSION = 0;
-    /** The getter of setGameModeOption lags a write by seconds: for this long after a true answer it reads the write. */
+    /** The getter of the game mode option lags a write by seconds. */
     private static final long OPTION_LAG_MS = 8_000;
+
+    // The app has one client, and what that has to remember of its calls lives as long as it.
+    private final Written<GameModeOption> option = new Written<>(OPTION_LAG_MS);
     /** The two sensor reads of the fit: per minute and the gap between two. */
-    private static final ReadBudget TOF = new ReadBudget(6, 1_000);
-    private static final ReadBudget MOTION = new ReadBudget(20, 80);
-
-    private static volatile boolean sFoldLogged;
-    private static volatile GameModeOption sWrittenOpt;
-    private static volatile long sWrittenAt;
-
-    /** elapsedRealtime of our last sound-mode call, before and after the transaction (audio.VendorSoundWatch). */
-    public static volatile long lastSoundWriteAt = Long.MIN_VALUE / 2;
+    private final ReadBudget tof = new ReadBudget(6, 1_000), motion = new ReadBudget(20, 80);
+    private volatile long soundWrittenAt = Long.MIN_VALUE / 2;
+    private volatile boolean foldLogged;
 
     protected GmpfBase(GmpfWire<K> wire, GmpfCodes<K> codes, GmpfRules rules) {
         super(wire, codes, rules);
@@ -114,6 +114,11 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
      * its calls (HIDL): nothing was sent, and no wait changes that.
      */
     public boolean refused() { return false; }
+
+    @Override public void dropConnection() {
+        super.dropConnection();
+        option.forget();
+    }
 
     // ------------------------------------------------------------------ NUI fifo reader gate
     /**
@@ -142,8 +147,8 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
     public void setFocusListener() throws RemoteException {
         if (has(SET_PROJECTOR_FOCUS_LISTENER)) {
             wire.focusCallback(key(SET_PROJECTOR_FOCUS_LISTENER));
-        } else if (!sFoldLogged) {
-            sFoldLogged = true;
+        } else if (!foldLogged) {
+            foldLogged = true;
             Log.i(TAG, "setFocusListener: folded into the focus callback registration, nothing sent");
         }
     }
@@ -769,7 +774,7 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
     public int getTofDistance() throws RemoteException {
         gate(GmpfGate.MOTION, "getTofDistance");
         K k = key(GET_TOF_DISTANCE);
-        TOF.take(wire.code(k) + " getTofDistance");
+        tof.take(wire.code(k) + " getTofDistance");
         return wire.retI32(k);
     }
 
@@ -777,29 +782,28 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
     public int[] getMotionDetection() throws RemoteException {
         gate(GmpfGate.MOTION, "getMotionDetection");
         K k = key(GET_MOTION_DETECTION);
-        MOTION.take(wire.code(k) + " getMotionDetection");
+        motion.take(wire.code(k) + " getMotionDetection");
         return wire.motion(k);
     }
 
     // ------------------------------------------------------------------ HDMI / game / 120 Hz
     public int getAspectRatioRaw() throws RemoteException { return wire.retI32(key(GET_ASPECT_RATIO)); }
-    /** setAspectRatio(a): this projector's AspectRatio values. HDMI only. */
-    public boolean setAspectRatio(AspectRatio a) throws RemoteException { return wire.i32RetBool(key(SET_ASPECT_RATIO), a.wire); }
+    /** setAspectRatio(a), one that the stock of this projector sends. HDMI only. */
+    public boolean setAspectRatio(AspectRatio a) throws RemoteException {
+        if (!rules().aspectRatios().contains(a)) throw new IllegalArgumentException("aspect ratio " + a);
+        return wire.i32RetBool(key(SET_ASPECT_RATIO), a.wire);
+    }
 
     /** getGameModeOption() -> 0..3 (null otherwise); for OPTION_LAG_MS after a write that answered true, the write. */
     public GameModeOption getGameModeOption() throws RemoteException {
-        GameModeOption w = sWrittenOpt;
-        if (w != null && SystemClock.uptimeMillis() - sWrittenAt < OPTION_LAG_MS) return w;
-        return GameModeOption.fromWire(wire.retI32(key(GET_GAME_MODE_OPTION)));
+        GameModeOption w = option.now();
+        return w != null ? w : GameModeOption.fromWire(wire.retI32(key(GET_GAME_MODE_OPTION)));
     }
 
     /** setGameModeOption(0..3). HDMI only. After top speed stock also resets the keystone (resetKeystoneForTopSpeedGame). */
     public boolean setGameModeOption(GameModeOption o) throws RemoteException {
         boolean r = wire.i32RetBool(key(SET_GAME_MODE_OPTION), o.wire);
-        if (r) {
-            sWrittenOpt = o;
-            sWrittenAt = SystemClock.uptimeMillis();
-        }
+        if (r) option.took(o);
         return r;
     }
 
@@ -831,7 +835,10 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Por
         try { wire.u8(key(SET_AUTO_SOUND_EFFECT), sub.wire); } finally { noteSoundWrite(); }
     }
 
-    private static void noteSoundWrite() { lastSoundWriteAt = SystemClock.elapsedRealtime(); }
+    private void noteSoundWrite() { soundWrittenAt = SystemClock.elapsedRealtime(); }
+
+    /** elapsedRealtime of the last call that sets the sound, noted before and after it (audio.VendorSoundWatch). */
+    public long soundWrittenAt() { return soundWrittenAt; }
 
     /** SetPEQ(band 1..13, gain 0.1 dB, fc 50..20000 Hz, q 0.5..16.0 in tenths). Caller: audio.PeqEngine only. */
     public int setPeqBand(int band, int gainTenthDb, int fcHz, int qTenth) throws RemoteException {

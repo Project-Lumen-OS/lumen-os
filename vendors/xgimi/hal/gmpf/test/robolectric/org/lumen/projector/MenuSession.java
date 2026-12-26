@@ -6,13 +6,13 @@ import android.provider.Settings;
 
 import org.junit.After;
 import org.junit.Before;
+import org.lumen.hal.gmpf.utils.Written;
 import org.lumen.menu.CustomModes;
 import org.lumen.menu.Model;
 import org.lumen.projector.GmpfFamily.Get;
 import org.lumen.projector.audio.PeqEngine;
 import org.lumen.projector.game.GamePicture;
 import org.lumen.projector.game.GmpfGame;
-import org.lumen.projector.hal.GmpfBase;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.xgimi.audio.MediaPath;
 import org.lumen.xgimi.audio.PathSwitch;
@@ -60,7 +60,6 @@ abstract class MenuSession extends GmpfSession {
         TestWindow.close();
         quiet();
         ReflectionHelpers.setStaticField(AiScenePolicy.class, "sDriver", null);
-        ReflectionHelpers.setStaticField(GmpfBase.class, "sWrittenOpt", null);
         ContrastHold.install(null);
         GamePicture.installOwn(null);
     }
@@ -81,7 +80,7 @@ abstract class MenuSession extends GmpfSession {
             app.getSharedPreferences(prefs, Context.MODE_PRIVATE).edit().clear().commit();
         }
         ContrastHold.install(app);
-        ReflectionHelpers.setStaticField(GmpfBase.class, "sWrittenOpt", null);
+        ReflectionHelpers.<Written<?>>getField(hal.client(), "option").forget();
     }
 
     final void answer(Get g, int value) { if (family.call(g) != null) Vendor.ANSWERS.put(family.call(g), value); }
