@@ -28,6 +28,7 @@ fun main(args: Array<String>) {
             // These two ask GitHub or read what no rehearsal has.
             "release:releaseOffersCheck" -> Files.writeString(Path.of(options.getValue("report")), "* neutral\n")
             "release:releaseReport" -> Files.writeString(Files.createDirectories(Path.of(options.getValue("to"))).resolve("summary.md"), "neutral report, ${options["ends"]}\n")
+            "release:releaseAfter", "release:modelsTable" -> println("RELEASE $name stands in the build")
             "signOrder" -> job("imageStandIn", mapOf("imageModels" to "${options["models"]}", "imageOrder" to "yes"))
             "images+imageResults" -> { apps(module); job("imageStandIn", mapOf("imageModels" to "${options["models"]}")) }
             else -> job(name, options)

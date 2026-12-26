@@ -321,7 +321,8 @@ jobs:
         shell: bash
         env:
           MODELS: ${{ needs.build.outputs.models }}
-        run: ./image-plan/ci/step.sh :release:releaseOffersCheck "-Pmodels=$MODELS" -Pwait=20 "-Preport=$RUNNER_TEMP/offers.md"
+          TOKEN: ${{ github.token }}
+        run: GH_TOKEN=$TOKEN ./image-plan/ci/step.sh :release:releaseOffersCheck "-Pmodels=$MODELS" -Pwait=20 "-Preport=$RUNNER_TEMP/offers.md"
       - name: Show the answers
         if: always()
         shell: bash
@@ -342,7 +343,7 @@ jobs:
       - name: Get a runner of GitHub ready
         shell: bash
         run: ./image-plan/ci/hosted.sh
-      - name: Write the report, the drafts and what belongs into this repository now
+      - name: Write the report and the drafts
         shell: bash
         env:
           KIND: ${{ inputs.images && 'release' || inputs.kind }}
@@ -355,7 +356,16 @@ jobs:
         shell: bash
         run: |
           if test -f "$RUNNER_TEMP/report/summary.md"; then cat "$RUNNER_TEMP/report/summary.md" >> "$GITHUB_STEP_SUMMARY"; fi
-      # The drafts of the announcements for a person to send, and the change of the tables and of the changelog behind the wave as a patch: no workflow here may write.
+      # What a wave changes in this repository: the table of the next releases, the changelog, the tables of the projectors. No workflow here may write, so a person brings it in.
+      - name: Make the change that belongs behind a wave
+        if: needs.publish.result == 'success'
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+        run: |
+          if GH_TOKEN=$TOKEN ./image-plan/ci/step.sh :release:releaseAfter && GH_TOKEN=$TOKEN ./image-plan/ci/step.sh :release:modelsTable; then
+            git add --all && git diff --cached --binary > "$RUNNER_TEMP/report/after-release.patch"
+          else echo "::warning::there is no after-release.patch, make it with ./gradlew releaseAfter modelsTable"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         with:
           name: after-release
