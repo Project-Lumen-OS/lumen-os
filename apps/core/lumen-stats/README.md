@@ -4,8 +4,8 @@ The one statistics client of every Lumen projector. `Ping` is the protocol (plai
 channel of a version), `Models` the table of the models (made by the task `modelTables`), `Device` the reads of the running system (the name of its model code, the
 serial, a DSU trial run, version and build), `StatsClient.maybeSend` the send with a host's `StatsState`.
 
-The projector job and the updater both send through `StatsClient`, with separate delivery state but the same
-`StatisticsConsent` choice as automatic problem reports. The existing switch in All settings > General > Help writes
+The updater sends through `StatsClient`, and on a projector without one the job of the projector app (`StatsJob`), each with a
+delivery state of its own but the same `StatisticsConsent` choice as automatic problem reports. The existing switch in All settings > General > Help writes
 `Settings.Global` through that accessor. A previous opt-out is carried forward; otherwise a new system starts with
 the choice made before install, or on when there is no such choice. The user's choice, each app's import of its own
 old opt-out and the migrated default are separate keys, so a late migration write never undoes a choice. Without a

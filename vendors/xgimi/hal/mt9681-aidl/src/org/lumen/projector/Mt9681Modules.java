@@ -188,7 +188,7 @@ public final class Mt9681Modules implements ProjectorModules {
     }
 
     @Override public void bootCompleted(Context c) {
-        ModuleStep.run("statistics", () -> StatsJob.schedule(c));             // no updater in this image does it
+        ModuleStep.run("statistics", () -> StatsJob.schedule(c));             // where no updater does it
         AndroidBoot.run(c, "boot completed");
         ModuleStep.run("sound output", SoundOutput::onBootCompleted);
         ModuleStep.run("audio path", () -> AudioPath.onBootCompleted(c));
