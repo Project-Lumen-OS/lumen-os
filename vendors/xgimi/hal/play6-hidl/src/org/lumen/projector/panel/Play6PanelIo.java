@@ -78,6 +78,20 @@ public final class Play6PanelIo {
     }
 
     /**
+     * isGameKeystoneMutex, for the corners and the auto keystone: top speed, and the game mode runs or has set its picture. What cannot be read refuses
+     * nothing, as in the stock. The note, 0 = none.
+     */
+    public static int gameRefusal(Play6Gmpf g, Play6Gmpf2 g2) {
+        int picture = -1, option = -1;
+        int[] game = null;
+        try { picture = g.getPictureModeRaw(); } catch (Exception e) { Log.w(TAG, "666: " + e); }
+        try { game = g2.getGameModeProp(); } catch (Exception e) { Log.w(TAG, "IGmpf2 33: " + e); }
+        try { option = g.getGameModeOptionRaw(); } catch (Exception e) { Log.w(TAG, "647: " + e); }
+        boolean fast = option == TOP_SPEED || option == TOP_SPEED_HFR;
+        return fast && (Play6MenuGates.gamePicture(picture) || GameState.running(game)) ? R.string.panel_kst_game_mode : 0;
+    }
+
+    /**
      * The stock KeyStoneWind of a platform without setKstPrepare, on a panel of 1920 x 1080: 666, IGmpf2 33 and 647 for the game
      * rule, 125(1), 586 and 573(2, false), 186 the corners, 150 the check, 185 the new corners and 186 again after each (the vendor
      * may put them elsewhere), then 573(2, true) and 125(0). What it reports for the whole picture is not known, so the reset (207,
@@ -85,16 +99,7 @@ public final class Play6PanelIo {
      */
     static CornersIo corners(Context app, Play6Gmpf g, Play6Gmpf2 g2) {
         return new CornersIo() {
-            /** isGameKeystoneMutex: top speed, and the game mode runs or has set its picture. What cannot be read keeps nothing shut, as in the stock. */
-            @Override public int refusal() {
-                int picture = -1, option = -1;
-                int[] game = null;
-                try { picture = g.getPictureModeRaw(); } catch (Exception e) { Log.w(TAG, "666: " + e); }
-                try { game = g2.getGameModeProp(); } catch (Exception e) { Log.w(TAG, "IGmpf2 33: " + e); }
-                try { option = g.getGameModeOptionRaw(); } catch (Exception e) { Log.w(TAG, "647: " + e); }
-                boolean fast = option == TOP_SPEED || option == TOP_SPEED_HFR;
-                return fast && (Play6MenuGates.gamePicture(picture) || GameState.running(game)) ? R.string.panel_kst_game_mode : 0;
-            }
+            @Override public int refusal() { return gameRefusal(g, g2); }
 
             @Override public boolean open(String who) {
                 if (!Play6AdjustSession.pushPullOn(app, g2, who)) return false;

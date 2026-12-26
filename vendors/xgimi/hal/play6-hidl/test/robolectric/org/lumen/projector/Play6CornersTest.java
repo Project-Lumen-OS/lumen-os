@@ -101,6 +101,25 @@ public final class Play6CornersTest extends Play6Session {
         assertThat(sent).containsNoneOf("g2 125(1)", "573(2, 0)", "186(0)");
     }
 
+    /** The long calls have a thread of their own for each. */
+    private List<String> keystone() throws InterruptedException {
+        assertThat(Hal.requestKeystone(app)).isEqualTo(Hal.REQ_OK);
+        for (Thread t : Thread.getAllStackTraces().keySet()) if (t.getName().equals("p6-long")) t.join();
+        settle();
+        return order();
+    }
+
+    /** The stock has the rule of the corners for the auto keystone too, whoever asks for it. */
+    @Test public void inATopSpeedGameNoAutoKeystoneStarts() throws Exception {
+        Vendor.systemUi = 1;                                                      // the projector is past its start
+        Vendor.bootAnim = 2;
+        Vendor.ANSWERS.put("666", GAME_PICTURE);
+        Vendor.ANSWERS.put("647", TOP_SPEED);
+        assertThat(keystone()).containsExactly("390()", "394()", "666(0)", "g2 33()", "647()").inOrder();
+        Vendor.ANSWERS.put("647", 1);
+        assertThat(keystone()).containsExactly("390()", "394()", "666(0)", "g2 33()", "647()", "326()").inOrder();
+    }
+
     /** Nothing goes to IGmpf when IGmpf2 did not hear of the card. */
     @Test public void aLostOpeningCallIsTheLastOne() {
         Vendor.lose("g2 125(1)", 1);

@@ -9,6 +9,8 @@ import org.lumen.projector.ak.AkOverlay;
 import org.lumen.projector.hal.Play6Gmpf;
 import org.lumen.projector.hal.Play6Gmpf2;
 import org.lumen.projector.hal.ReplyException;
+import org.lumen.projector.panel.Play6PanelIo;
+import org.lumen.projector.ui.Notify;
 
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.atomic.AtomicBoolean;
@@ -88,7 +90,7 @@ final class Play6Focus {
         if (!Hal.isConnected()) { Ui.toast(app, R.string.toast_not_ready); return Hal.REQ_NOT_READY; }
         if (AkOverlay.isActive() || isBusy()) { Ui.toast(app, R.string.toast_kst_busy); return Hal.REQ_BUSY; }
         if (!KEYSTONE.compareAndSet(false, true)) { Ui.toast(app, R.string.toast_kst_busy); return Hal.REQ_BUSY; }
-        if (!Hal.runLong((g, g2) -> runKeystone(app, g), () -> KEYSTONE.set(false))) {
+        if (!Hal.runLong((g, g2) -> runKeystone(app, g, g2), () -> KEYSTONE.set(false))) {
             KEYSTONE.set(false);
             Ui.toast(app, R.string.toast_kst_busy);                // another long call (404) still runs
             return Hal.REQ_BUSY;
@@ -97,13 +99,19 @@ final class Play6Focus {
     }
 
     /** p6-long; KEYSTONE is released by keystone()'s after-hook. */
-    private static void runKeystone(Context app, Play6Gmpf g) {
+    private static void runKeystone(Context app, Play6Gmpf g, Play6Gmpf2 g2) {
         try {
             int ui = g.getSystemUiState();                         // 390
             int anim = g.getBootAnimState();                       // 394
             if (ui != 1 || anim != 2) {
                 Log.w(HAL_TAG, "keystone refused: systemUIState=" + ui + " bootAnimState=" + anim);
                 Ui.toast(app, R.string.toast_wait_boot);
+                return;
+            }
+            int no = Play6PanelIo.gameRefusal(g, g2);
+            if (no != 0) {
+                Log.i(HAL_TAG, "keystone refused: a game at top speed");
+                Notify.show(app, app.getString(R.string.lumen_auto_keystone_now), app.getString(no));
                 return;
             }
             // Through the motor thread: queues behind a start that is already posted (it then sees the
