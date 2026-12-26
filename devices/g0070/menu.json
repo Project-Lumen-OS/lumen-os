@@ -39,10 +39,11 @@
     "picture.dynamic_black_level": {"options": ["low", "medium", "high"], "ordered": true, "note": "with picture.dynamic_black the four steps of image_mode_set_dynamic_state: off is the switch"},
     "picture.black_tuning": {"min": -40, "max": 40},
     "keystone.angle_h": {},
-    "settings.high_altitude": {}
+    "settings.high_altitude": {},
+    "focus.guide": {"note": "remote_focus_img_guide; its remote is a B970C with the focus key at the front (vendors/xgimi/remotes/focus_guide.tsv)"}
   },
   "off": {
-    "eye": {"state": "unread", "why": "which detector the T10 has, and so what its vendor asks for when somebody is in front of the lens (xgimiconfig/G0070/xlab/HumanDetect.ini SOURCE_MODE of v1.6.3)"},
+    "eye": {"state": "unread", "why": "its detector is source mode 7 (xgimiconfig/G0070/xlab/HumanDetect.ini of v1.6.3). In the library of the Z9X 6.15.62 this mode speaks to the screen as mode 4 does (focus events 500, 501 and 601), but nobody has read that in the libxgimi of the T10 itself, which is in its official package v1.6.3 (fact zip in stock.tsv). A guard that may miss somebody is not offered"},
     "boost": "the T10 stock has no Boost light level: feature.xml support_brightness_boost=0 and its brightness_adjustment page has no brightness_adjustment_only_boost_back node (the Z9X: 2 and the node)",
     "picture.ultra120": "the T10 tree has no image_mode_prefect_120 node (devices/g0070/stock.tsv diff rows)",
     "keystone.realtime": "the T10 tree has no keystone_non_inductive_real_time node (devices/g0070/stock.tsv diff rows)",
@@ -52,9 +53,8 @@
     "keystone.wall_color": "support_wall_color_adjust is false in its feature.xml, and the T10 tree has no wall_color_calibration node (devices/g0070/stock.tsv)",
     "keystone.rotation": "the T10 tree has no picture_screen_rotation node and feature.xml support_pantilt_type=0 (devices/g0070/stock.tsv)",
     "focus.smart": "the T10 focus page has no smart_auto_focus node (its boot_focus and displacement_focus rows are stock.tsv gaps)",
-    "focus.settings": "its one row (smart focus) is off: the T10 focus page has no smart_auto_focus node",
-    "zoom.memory": {"state": "adapter", "why": "the stock settings have it (lens_memory, IGmpf2 97 to 104 NimbleOpticalPos): no code for it in the HIDL adapter, and it moves motors"},
-    "settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master": {"state": "adapter", "why": "the stock settings have it (serial_port_control_state), and the calls of the page are in the table (IGmpf2 133 to 136 and 141 to 146, the report to the port 124). What comes in at the port for the input, the light, the picture and the sound reaches the settings as event 29 of ISystemCallback (IGmpf 428 setSystemListener), and the numbers of that callback were not read from the library of this firmware: without it a port that is on would take the keys and the power, and drop the rest"},
+    "zoom.memory": {"state": "adapter", "why": "the stock settings have it (lens_memory, IGmpf2 97 to 104 NimbleOpticalPos), with the records of the X50: the list, its window and what is owed after a move are written for the AIDL adapter alone (parts/lensmemory of mt9681-aidl) and have to move into a part that the HIDL adapter shares"},
+    "settings.serial serial.switch serial.id_group serial.id_number serial.ack_group serial.ack_all serial.master": {"state": "adapter", "why": "the stock settings have it (serial_port_control_state), and the calls of the page are in the table (IGmpf2 133 to 136 and 141 to 146, the report to the port 124). What comes in at the port for the input, the light, the picture and the sound reaches the settings as event 29 of ISystemCallback (IGmpf 428 setSystemListener). The callback of the Z9X 6.15.62 is systemEvent(int, string), nobody has read that of the T10 (xgimi.hardware.gmpf@1.0.so in its official package v1.6.3): without it a port that is on would take the keys and the power, and drop the rest"},
     "picture.hdr picture.hdr.screen_size picture.hdr.screen_gain": {"state": "adapter", "why": "the stock settings have it (picture_hdr_enhancement, size and gain in one struct over IGmpf2 279 SetScreenMetaData and 280 GetScreenMetaData). Missing is the layout of IGmTvType::stScreenMeta in xgimi.hardware.gmpf@1.0.so of v1.6.3 (gmpf_lib64 in stock.tsv): the length of the buffer that the proxies write and read, and the width of version, target, gain_value, screen_diag, gain_factor and screen_scale before the 54 reserved bytes. The code table has the names alone. The tone mapping of that page is the row picture.hdr_mapping"}
   },
   "sections": {
@@ -80,6 +80,7 @@
             "keystone.manual",
             "focus.af_now",
             "focus.manual",
+            {"page": "focus.settings", "groups": [{"rows": ["focus.guide"]}]},
             "zoom",
             "zoom.digital",
             "zoom.memory",
