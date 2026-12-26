@@ -26,11 +26,12 @@ internal fun hostSays(packer: Pair<List<ToolPin>, ToolPin>): ImageHost = packer.
 
 /**
  * Why one image finds no room on the disk of [place], null if it does. Without it a packer would only exit with 1, minutes later. [free] takes the place of the
- * free MiB of that disk. Only a project whose files are small gives it.
+ * free MiB of that disk. Only a project whose files are small gives it. With [apart] the place is only for the images, and what they share lies elsewhere.
  */
-fun imageNoRoom(place: File, free: Long? = null): String? {
+fun imageNoRoom(place: File, free: Long? = null, apart: Boolean = false): String? {
     val there = free ?: (Files.getFileStore(place.toPath()).usableSpace shr 20)
-    return if (there >= IMAGE_DISK_MIB) null else "It has $there MiB of free disk, and one image needs $IMAGE_DISK_MIB"
+    val need = if (apart) IMAGE_APART_MIB else IMAGE_DISK_MIB
+    return if (there >= need) null else "It has $there MiB of free disk, and one image needs $need"
 }
 
 /** The table host.tsv for a computer that makes releases: what it lacks for each container, and nothing where all is there and is the pinned one. */

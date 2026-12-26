@@ -67,6 +67,11 @@ class ImageRequest {
     val version = imageWord("imageVersion") ?: AnswerRow.LOCAL
     /** How many images are made at a time. Each one needs IMAGE_DISK_MIB of disk, 3 GB of memory and five processors. */
     val together: Int = imageWord("imagesTogether").let { word -> if (word == null) 1 else word.toIntOrNull()?.takeIf { it in 1..9 } ?: throw GradleException("BLOCKED: -PimagesTogether is a number from 1 to 9") }
+    /**
+     * Where the images are made and left, build/images without it. An image writes about seven times its own size on its way, and a computer with some free memory does that in a tmpfs in half the
+     * time. The trees of the bases and the packages stay in build/images.
+     */
+    val place: File? = imageWord("imagesIn")?.let { word -> File(word).also { require(it.isAbsolute && it.canonicalFile == it && it.isDirectory) { "BLOCKED: -PimagesIn=$word is no directory with its full path" } } }
     /** Null too for sources that were unpacked inside of another repository. Its commit says nothing about them. */
     private val head = imageGit("log", "-1", "--format=%H %cd", "--date=format-local:%Y%m%d%H%M")?.split(' ')?.takeIf { imageGit("rev-parse", "--show-toplevel")?.let { File(it).canonicalFile } == imageCheckout.canonicalFile }
     /** The commit of the checkout, null if a file is changed or nobody knows it. */
@@ -90,6 +95,8 @@ val imageNamed = listOf("model", "models", "family", "brand", "all").any { provi
 extra["imageNamed"] = imageNamed
 val imageAsked: Result<ImageRequest>? = if (imageNamed) runCatching { ImageRequest() } else null
 val imagesTogether: Int = imageAsked?.getOrNull()?.together ?: 1
+/** The place of the images and of what lies between their steps. */
+val imageShop: Directory = imageAsked?.getOrNull()?.place?.let { layout.projectDirectory.dir(it.path) } ?: imageRoot
 val imageWrong: String? get() = if (imageAsked == null) "BLOCKED: say which image: -Pmodel=g0111, or for images -Pmodels=g0111,g0063, -Pfamily=x50, -Pbrand=xgimi or -Pall" else imageAsked.exceptionOrNull()?.message
 
 // Files that Git cannot hold. The root project fetches them, see inputs.lock.
@@ -222,7 +229,7 @@ fun WorkerExec.imageProcess(main: String, answers: List<File>, more: () -> List<
 }
 
 @Suppress("UNCHECKED_CAST")
-val registerPaxStream = extra["registerPaxStream"] as (String, Provider<Directory>, Provider<Long>, Provider<Directory>, String, Boolean) -> TaskProvider<out Task>
+val registerPaxStream = extra["registerPaxStream"] as (String, Provider<Directory>, Provider<Long>, Provider<Directory>, String, Boolean, Directory?) -> TaskProvider<out Task>
 val imageDocuments = listOf("inventory.tsv", "declarations.tsv", "fs_config", "file_contexts", "layout.txt")
 /** What came of each image, for the last lines of the build. */
 val imageOutcomes = sortedMapOf<String, String>()
@@ -255,8 +262,10 @@ extra["imageTrees"] = imageTrees.values.toList()
 /** Registers the steps of one image. [before] is the last step of the image that has the same place before it. */
 fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<out Task>?): Pair<TaskProvider<out Task>, TaskProvider<out Task>> {
     val model = image.model
-    val place = imageRoot.dir(model)
-    val work = imageRoot.dir("work/$model")
+    val place = imageShop.dir(model)
+    val work = imageShop.dir("work/$model")
+    /** Beside the images, if they have a place of their own: whatever is moved from there to an image has to be on its file system. */
+    fun workshop(step: String): Directory? = if (imageShop == imageRoot) null else work.dir("shop-$step")
     val finished = place.file("system.img").asFile
     val (summary, inputs) = listOf("summary.tsv", "inputs.tsv").map { place.file(it).asFile }
     val delivery = work.dir("delivery")
@@ -291,7 +300,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
             mkdir(work)
             val host = imageHost(image.container)
             // Another version of a program can make other bytes. A checking build says so and goes on, and no release is made with it.
-            val lacks = host.lacks + listOfNotNull(imageNoRoom(imageRoot.asFile.also { it.mkdirs() }, imageFree)) + if (AnswerRow.localVersion(image.version)) emptyList() else host.others
+            val lacks = host.lacks + listOfNotNull(imageNoRoom(imageShop.asFile.also { it.mkdirs() }, imageFree, imageShop != imageRoot)) + if (AnswerRow.localVersion(image.version)) emptyList() else host.others
             if (lacks.isEmpty()) for (other in host.others) logger.warn("WARNING $other. The image can have other bytes than with the pinned one")
             check(lacks.isEmpty()) { "BLOCKED: this computer cannot pack the image. ${lacks.joinToString(". ")}. ./gradlew doctor says how to get what is missing" }
         }
@@ -308,7 +317,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         }
         doLast { staged = imageDigest(delivery.file("stage.tsv").asFile.readBytes()) }
     }
-    val archive = registerPaxStream("imageArchive-$model", provider { delivery }, provider { image.identity.epochSeconds }, provider { work.dir("archive") }, "512m", imagesTogether > 1)
+    val archive = registerPaxStream("imageArchive-$model", provider { delivery }, provider { image.identity.epochSeconds }, provider { work.dir("archive") }, "512m", imagesTogether > 1, workshop("archive"))
     archive.configure {
         step("Archive the finished tree of")
         dependsOn(stage)
@@ -363,6 +372,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         reader.from(imageRuntime)
         destination.set(work.dir("image"))
         among.set(imagesTogether > 1)
+        workshop("pack")?.let { workshop.set(it) }
     } else tasks.register<PaxErofsPack>("imagePack-$model") {
         step("Pack the verified archive twice into EROFS with lz4hc:")
         bindPaxErofs(wire, receipt, verify)
@@ -371,6 +381,7 @@ fun imageSteps(image: LocalImage, request: ImageRequest, before: TaskProvider<ou
         reader.from(imageRuntime)
         destination.set(work.dir("image"))
         among.set(imagesTogether > 1)
+        workshop("pack")?.let { workshop.set(it) }
     }
     fun ext4() = (packed.get() as PaxExt4Pack).published()
     fun erofs() = (packed.get() as PaxErofsPack).published()
@@ -434,6 +445,7 @@ val imageMade: List<TaskProvider<out Task>> = imageMadeOf.values.toList()
 
 extra["imageMade"] = imageMade
 extra["imageMadeOf"] = imageMadeOf
+extra["imageShop"] = imageShop.asFile
 
 // Says what came of every image, also if some of them failed or were never reached.
 val imagesReport = tasks.register("imagesReport") {

@@ -126,6 +126,13 @@ private val cases = linkedMapOf<String, Lab.() -> String>(
         both("--continue", *two, change = mapOf("neutralWrong" to "image-before-check", "neutralModel" to MODELS[0])).requireFailure("imageCheck-${MODELS[0]}", "finished with non-zero exit value 1")
         requireNone(MODELS[0])
         check(requireImage(MODELS[1]) == alone[1])
+        // And in a place of their own, such as a tmpfs. There is no other trace of them, and nothing of the way is left there.
+        wipe()
+        val shop = Files.createDirectory(checkout.root.resolveSibling("shop"))
+        both(*two, "-PimagesIn=$shop").requireOk()
+        check(MODELS.map { digest(shop.resolve("$it/system.img")) } == alone && MODELS.none { Files.exists(file(it, "system.img")) }) { "images of another place are other ones" }
+        check(Files.list(shop.resolve("work")).use { it.count() } == 0L)
+        both("-PimagesIn=${shop.resolve("none")}").requireFailure("imageRefused", "is no directory with its full path")
         both("-PimagesTogether=0").requireFailure("imageRefused", "BLOCKED: -PimagesTogether is a number from 1 to 9")
         "same=${alone.size}"
     },

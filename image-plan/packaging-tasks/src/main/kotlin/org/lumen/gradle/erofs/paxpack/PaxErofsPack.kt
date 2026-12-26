@@ -130,6 +130,8 @@ abstract class PaxErofsPack : DefaultTask() {
         Files.delete(target)
     }
 
+    /** Where the runs of the programs lie until the image is ready, on the file system of [destination]. Without it that is the temporary directory of this task. */
+    @get:Internal abstract val workshop: DirectoryProperty
     /** Whether other images are made at the same time. Then the work goes into a worker, see handOver. */
     @get:Internal abstract val among: Property<Boolean>
     @get:Inject protected abstract val workers: WorkerExecutor
@@ -140,7 +142,7 @@ abstract class PaxErofsPack : DefaultTask() {
     private fun packHere() {
         forget()
         val bounds = requireNotNull(PaxErofsBounds.of(handover.profile.get())) { "$path does not implement ${handover.profile.get()}" }.forModel(budget.orNull)
-        val stages = temporaryDir.toPath().toRealPath().resolve("stages")
+        val stages = (workshop.orNull?.asFile?.also { it.mkdirs() } ?: temporaryDir).toPath().toRealPath().resolve("stages")
         if (Files.notExists(stages, NOFOLLOW_LINKS)) Files.createDirectory(stages, PRIVATE_DIR)
         val root = checkedRoot(stages)
         try {

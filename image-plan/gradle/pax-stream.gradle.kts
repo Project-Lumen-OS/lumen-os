@@ -35,6 +35,8 @@ abstract class PaxStreamTask : DefaultTask() {
     @get:Optional @get:Input abstract val expectedSha256: Property<String>
     /** Memory of the archive process. No byte of the archive depends on it. */
     @get:Internal abstract val heap: Property<String>
+    /** Where the archive lies until it is whole, on the file system of [destination]. Without it that is the temporary directory of this task. */
+    @get:Internal abstract val workshop: DirectoryProperty
     /** Whether other images are made at the same time. Then the work goes into a worker, see handOver. */
     @get:Internal abstract val among: Property<Boolean>
 
@@ -59,7 +61,7 @@ abstract class PaxStreamTask : DefaultTask() {
                 !Files.isRegularFile(jar.toPath(), NOFOLLOW_LINKS) || digest(Files.readAllBytes(jar.toPath())) != pins[name] }) {
             throw GradleException("BLOCKED: archive libraries differ from the pinned Gradle distribution")
         }
-        val stage = temporaryDir.toPath().toRealPath().resolve("stage")
+        val stage = (workshop.orNull?.asFile?.also { it.mkdirs() } ?: temporaryDir).toPath().toRealPath().resolve("stage")
         storage.delete { delete(stage) }
         Files.createDirectory(stage)
         try {
@@ -136,12 +138,13 @@ tasks.register<PaxStreamTask>("paxStreamArchive") {
 }
 
 // The task type has no name outside this script. images.gradle.kts registers its archive through this.
-extra["registerPaxStream"] = { name: String, delivery: Provider<Directory>, seconds: Provider<Long>, output: Provider<Directory>, memory: String, others: Boolean ->
+extra["registerPaxStream"] = { name: String, delivery: Provider<Directory>, seconds: Provider<Long>, output: Provider<Directory>, memory: String, others: Boolean, place: Directory? ->
     tasks.register<PaxStreamTask>(name) {
         takeDelivery(delivery)
         epoch.set(seconds)
         destination.set(output)
         heap.set(memory)
         among.set(others)
+        place?.let { workshop.set(it) }
     }
 }

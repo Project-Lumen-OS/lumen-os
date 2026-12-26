@@ -161,8 +161,8 @@ internal class ImagePlan(val run: Run, val kind: Kind, val version: String, val 
 
     companion object {
         const val KIND = "imageplan-v2"
-        /** With six of them a job is over in some minutes, also where one image is made at a time. */
-        const val MOST = 6
+        /** With four of them a job is over in some minutes also on a computer that makes one image after the other on its disk. */
+        const val MOST = 4
         private val WORD = Regex("[a-z0-9]{1,20}")
 
         fun read(file: Path, sha256: String?): ImagePlan {

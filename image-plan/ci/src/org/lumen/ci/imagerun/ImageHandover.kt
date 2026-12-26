@@ -74,10 +74,11 @@ private fun requireMade(image: PlannedImage, seen: Map<String, String?>, who: St
 }
 
 /**
- * One call of Gradle for [images] of one version, out of the checkout, [together] of them at a time. Each one is recorded and stored as soon as it is made, and one that fails does not stop the others.
+ * One call of Gradle for [images] of one version, out of the checkout, [together] of them at a time, in [place] or on the disk. Each one is recorded and stored as soon as it is made, and one that fails does not stop the others.
  * Their packages come out of the build cache of the common job or are made again, and are compared behind them.
  */
-internal fun checkoutImages(images: List<PlannedImage>, together: Int): List<String> = listOf(IMAGES_CALL, RESULTS_CALL, "--continue") + words(images) + "-PimagesTogether=$together"
+internal fun checkoutImages(images: List<PlannedImage>, together: Int, place: Path?): List<String> =
+    listOf(IMAGES_CALL, RESULTS_CALL, "--continue") + words(images) + "-PimagesTogether=$together" + listOfNotNull(place?.let { "-PimagesIn=$it" })
 
 private fun words(images: List<PlannedImage>) = versionOf(images).let { version -> listOf("-Pmodels=${images.joinToString(",") { it.model }}") + if (Row.checkingVersion(version)) emptyList() else listOf("-PimageVersion=$version") }
 

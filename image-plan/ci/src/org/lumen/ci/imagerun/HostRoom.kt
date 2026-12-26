@@ -38,14 +38,25 @@ internal class HostState(val root: Path, inputs: ImageInputs) {
     }
 }
 
-/** Free memory and disk of a host in MiB, and what it has in all. */
-internal data class HostNow(val total: Demand, val memoryMib: Long, val diskMib: Long)
+/** Free memory and disk of a host in MiB, and what it has in all. [tmpfs] is a directory in its memory with that much room, null if there is none. */
+internal data class HostNow(val total: Demand, val memoryMib: Long, val diskMib: Long, val tmpfs: Path? = null, val tmpfsMib: Long = 0)
 
 internal fun hostNow(place: Path): HostNow {
     val memory = Files.readAllLines(Path.of("/proc/meminfo")).associate { it.substringBefore(':') to it.substringAfter(':').trim().substringBefore(' ').toLong() / 1024 }
     val store = Files.getFileStore(place)
-    val (total, free) = memory.getValue("MemTotal") to memory.getValue("MemAvailable")
-    return HostNow(Demand(total, store.totalSpace shr 20), minOf(free, total), minOf(store.usableSpace, store.totalSpace) shr 20)
+    val total = memory.getValue("MemTotal")
+    // A service has a limit of its own, and what lies in a tmpfs counts there.
+    val free = minOf(memory.getValue("MemAvailable"), memoryLimit() ?: total, total)
+    val shared = Path.of("/tmp").takeIf { Files.isDirectory(it) && Files.isWritable(it) }?.let { it to Files.getFileStore(it) }?.takeIf { (_, there) -> there.type() == "tmpfs" }
+    return HostNow(Demand(total, store.totalSpace shr 20), free, minOf(store.usableSpace, store.totalSpace) shr 20, shared?.first, shared?.second?.usableSpace?.shr(20) ?: 0)
+}
+
+/** The least memory.max of the control group of this process and of those above it in MiB, null without one. */
+private fun memoryLimit(): Long? {
+    val root = Path.of("/sys/fs/cgroup")
+    val own = runCatching { Files.readAllLines(Path.of("/proc/self/cgroup")) }.getOrNull()?.firstOrNull { it.startsWith("0::/") }?.removePrefix("0::/") ?: return null
+    return generateSequence(root.resolve(own).normalize()) { it.parent }.takeWhile { it.startsWith(root) }
+        .mapNotNull { group -> runCatching { Files.readString(group.resolve("memory.max")).trim().toLong() shr 20 }.getOrNull() }.minOrNull()
 }
 
 /**

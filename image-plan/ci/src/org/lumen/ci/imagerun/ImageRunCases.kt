@@ -484,16 +484,29 @@ private fun room() {
     host.job("imageSharedBack")
     check(Files.notExists(lease)) { "the room of the packages stays taken" }
     check(Duration.ofMinutes(100) == HostRoom.HOLD)
-    // A job with several images makes as many at a time as this computer has room for, and holds that much.
+    // Images are made in the memory of a computer that has enough of it, as many at a time as fit, and else one after the other on its disk. The ext4 one always stands there.
     val many = OneHost("room-many", real = true)
-    many.start(form("choose", models = "g0111 g0063 g0155 g0171"))
+    val models = "g0111 g0063 g0155 g0058"
+    many.start(form("choose", models = models))
     for (abi in listOf("arm64", "arm32")) makeCommon(many.planned, abi, null, LocalRunner.neutralPackage(many.root.resolve("packages-$abi/neutral/Neutral.apk"), "neutral").parent.parent, many.hand.resolve("common/common-$abi.tsv"))
-    for ((free, together) in listOf(free(20_000, 100_000) to 3, free(20_000, 24_000) to 2, free(4_000, 100_000) to 1)) {
-        many.free = free
-        many.job("imageInputs", "imageModels" to "g0111 g0063 g0155 g0171", "imageBatch" to "1")
-        val call = Files.readAllLines(many.root.resolve("work/calls/1/image.args"))
-        check("-PimagesTogether=$together" in call && "-Pmodels=g0111,g0063,g0155,g0171" in call) { "$free: $call" }
-        same(Table.read("hostroom-v2", many.state.resolve("room/77.1.tsv")).one("disk"), "${imagesDemand(together).diskMib}")
+    val tmpfs = place("room-memory")
+    fun host(memory: Long, inTmpfs: Long, disk: Long = 100_000) = HostNow(Demand(64_000, 400_000), memory, disk, tmpfs, inTmpfs)
+    for ((now, together, disk) in listOf(Triple(host(30_000, 30_000), 3, 14_336L), Triple(host(30_000, 15_000), 2, 14_336L), Triple(host(13_000, 30_000), 1, 14_336L), Triple(host(11_000, 30_000), 0, 14_336L), Triple(host(30_000, 5_000), 0, 14_336L),
+        Triple(free(20_000, 100_000), 0, 14_336L))) {
+        Files.createDirectories(tmpfs.resolve("lumen-images-of-somebody")) // not ours, so it stays
+        many.free = now
+        many.job("imageInputs", "imageModels" to models, "imageBatch" to "1")
+        val calls = (1..2).map { Files.readAllLines(many.root.resolve("work/calls/$it/image.args")) }.associateBy { call -> call.single { it.startsWith("-Pmodels=") }.substringAfter('=') }
+        val shop = calls.getValue("g0063,g0111,g0155").run { check("-PimagesTogether=${maxOf(1, together)}" in this) { "$this" }; singleOrNull { it.startsWith("-PimagesIn=") }?.substringAfter('=')?.let(Path::of) }
+        check((shop != null) == (together > 0) && shop?.let { it.parent == tmpfs && Files.getPosixFilePermissions(it).size == 3 } != false) { "$now: $shop" }
+        check(calls.getValue("g0058").let { call -> "-PimagesTogether=1" in call && call.none { it.startsWith("-PimagesIn=") } }) { "$calls" }
+        same(Table.read("hostroom-v2", many.state.resolve("room/77.1.tsv")).run { one("memory").toLong() to one("disk").toLong() }, (if (together > 0) inMemory(together).memoryMib else IMAGE_DEMAND.memoryMib) to disk)
+        shop?.let { Files.writeString(it.resolve("left"), "x") }
+        // What the job has left there goes with its room, and if it was killed the next one takes it away.
+        if (together == 2) many.job("imageInputs", "imageModels" to models, "imageBatch" to "1") else many.job("imageRoomBack", "imageBatch" to "1")
+        check(shop == null || Files.notExists(shop.resolve("left"))) { "something is left in memory" }
+        check(Files.exists(tmpfs.resolve("lumen-images-of-somebody")))
+        LocalRunner.wipe(many.root.resolve("work"))
         many.job("imageRoomBack", "imageBatch" to "1")
     }
     many.free = free(20_000, 5_000)
@@ -652,12 +665,13 @@ private fun handover() {
         val packages = LocalRunner.neutralPackage(root.resolve("packages/neutral/Neutral.apk"), "neutral").parent.parent
         makeCommon(planned, "arm64", null, packages, root.resolve("common.tsv"))
         readCommon(planned, "arm64", root.resolve("common.tsv"))
-        checkoutImages(planned.plan.images, 3) to orderCall(planned.plan.images, neutral = false)
+        checkoutImages(planned.plan.images, 3, Path.of("/tmpfs/of-this-job")) to orderCall(planned.plan.images, neutral = false)
     }
     // A check has no order. That of a trial or a beta is asked with the same words as its image, or the signed files would answer another order.
     val words = listOf("-Pmodels=g0111")
     val images = listOf(IMAGES_CALL, RESULTS_CALL, "--continue")
-    same(calls, listOf(images + words + "-PimagesTogether=3" to null) + listOf("1.0.10-beta1-trial1", "1.0.10-beta1").map { version -> (words + "-PimageVersion=$version").let { images + it + "-PimagesTogether=3" to listOf(ORDER_CALL) + it } })
+    val place = listOf("-PimagesTogether=3", "-PimagesIn=/tmpfs/of-this-job")
+    same(calls, listOf(images + words + place to null) + listOf("1.0.10-beta1-trial1", "1.0.10-beta1").map { version -> (words + "-PimageVersion=$version").let { images + it + place to listOf(ORDER_CALL) + it } })
     val script = Files.readString(module.resolve("gradle/images.gradle.kts"))
     for (name in (calls.last().first.filter { it.startsWith("-P") } + "-PsignedFiles=x").map { it.substringBefore('=').removePrefix("-P") }) check("\"$name\"" in script) { "image does not know $name" }
     for (name in listOf(IMAGE_FILE, "summary.tsv", "differences.tsv", IMAGES.removePrefix("build/"))) check("\"$name\"" in script) { "image leaves no $name" }

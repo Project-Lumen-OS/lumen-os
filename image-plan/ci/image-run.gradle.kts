@@ -53,7 +53,7 @@ for ((model, made) in extra["imageMadeOf"] as Map<String, TaskProvider<out Task>
     var began = 0L
     tasks.named("imageNeed-$model") { doFirst { began = System.currentTimeMillis() / 1000 } }
     val result = imageTask("imageResult-$model", "Record the image of $model and put it into the store.", "ImageJob") {
-        listOf("imageResult", projectDir, layout.buildDirectory.dir("image-run").get().asFile, "imageModel=$model", "imageBegan=$began")
+        listOf("imageResult", projectDir, layout.buildDirectory.dir("image-run").get().asFile, "imageModel=$model", "imageShop=${project.extra["imageShop"]}", "imageBegan=$began")
     }
     result.configure { dependsOn(made) }
     imageResults.configure { dependsOn(result) }
