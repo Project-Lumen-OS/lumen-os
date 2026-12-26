@@ -94,6 +94,18 @@ public final class CancelFlowTest {
         t.join(HANGS_S * 1_000);
     }
 
+    /** A clean-up that is told to stop waits no longer and keeps the mark. */
+    @Test
+    void interruptedAwait() {
+        CountDownLatch never = new CountDownLatch(1);
+        Thread t = CancelFlow.start(true, () -> hold(never), e -> { });
+        Thread.currentThread().interrupt();
+        CancelFlow.await(t);
+        assertWithMessage("the mark of the interrupt stays").that(Thread.interrupted()).isTrue();
+        assertWithMessage("the engine still works").that(t.isAlive()).isTrue();
+        never.countDown();
+    }
+
     /** A Throwable of the engine's cancel is reported, never thrown out of its thread. */
     @Test
     void failureReported() throws InterruptedException {

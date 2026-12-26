@@ -45,7 +45,7 @@ public final class ReleaseServer {
      * While above 0, every answer keeps back its last holdEnd bytes (read again every 10 ms): a download that cannot
      * finish, so a stop by the progress callback never comes after the last byte, however late its tick is.
      */
-    volatile int holdEnd;
+    public volatile int holdEnd;
     /**
      * While fewer than trickleUntil answers were open at once (maxActive), the second half of every range answer
      * crawls (1 KB per 10 ms, at most 512 KB each, then full speed again): the download's speed windows always see

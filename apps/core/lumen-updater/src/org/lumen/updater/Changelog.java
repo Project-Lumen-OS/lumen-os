@@ -16,8 +16,7 @@ final class Changelog {
 
     static List<String> lines(String text) {
         List<String> out = new ArrayList<>();
-        if (text == null) return out;
-        for (String l : text.split("\r?\n")) {
+        for (String l : (text == null ? "" : text).split("\r?\n")) {
             String t = l.trim();
             while (!t.isEmpty() && (t.charAt(0) == '-' || t.charAt(0) == '*' || t.charAt(0) == '\u2022')) {   // the list mark of the author
                 t = t.substring(1).trim();

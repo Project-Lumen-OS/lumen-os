@@ -52,6 +52,8 @@ public final class OutcomeTest {
         assertWithMessage("stale pending").that(boot(NEW, OLD, OLD, "1.0.0", false, false, "none", NOT_ASKED)).isEqualTo(BootVerdict.STALE);
         assertWithMessage("install cut by a restart")
                 .that(boot(NEW, OLD, OLD, "1.0.0", false, true, "none", NEEDS_REBOOT)).isEqualTo(BootVerdict.INTERRUPTED);
+        assertWithMessage("install cut short, then the gate went back")
+                .that(boot(NEW, OLD, OLD, "1.0.0", false, true, "rolledback", NO_REBOOT)).isEqualTo(BootVerdict.ROLLED_BACK);
         assertWithMessage("installing, nothing pending")
                 .that(boot("", "", OLD, "1.0.0", false, true, "none", NOT_ASKED)).isEqualTo(BootVerdict.INTERRUPTED);
         assertWithMessage("nothing pending").that(boot("", "", NEW, "1.0.1", false, false, "rolledback", NOT_ASKED)).isEqualTo(BootVerdict.NONE);
@@ -93,6 +95,7 @@ public final class OutcomeTest {
         assertWithMessage("offer equal to running").that(Outcome.offerStale(1010001, 1010001)).isTrue();
         assertWithMessage("offer newer than running").that(Outcome.offerStale(1010002, 1010001)).isFalse();
         assertWithMessage("no offer").that(Outcome.offerStale(-1, 1010001)).isFalse();
+        assertWithMessage("an offer with the version code 0").that(Outcome.offerStale(0, 1010001)).isTrue();
         assertWithMessage("no result").that(Outcome.resultStale("", "", NEW)).isFalse();
         assertWithMessage("ok on its build").that(Outcome.resultStale("ok:1.0.1", NEW, NEW)).isFalse();
         assertWithMessage("unhealthy on its build").that(Outcome.resultStale("unhealthy:1.0.1", NEW, NEW)).isFalse();
@@ -145,6 +148,7 @@ public final class OutcomeTest {
         assertWithMessage("check error while checking").that(Outcome.keepOnCheckError("CHECKING")).isFalse();
         assertWithMessage("error -1").that(Outcome.installError(-1)).isEqualTo(InstallError.UNKNOWN);
         assertWithMessage("error -2").that(Outcome.installError(-2)).isEqualTo(InstallError.UNKNOWN);
+        assertWithMessage("error 0").that(Outcome.installError(0)).isEqualTo(InstallError.CODE);
         assertWithMessage("error 51").that(Outcome.installError(51)).isEqualTo(InstallError.DOWNGRADE);
         assertWithMessage("error 60").that(Outcome.installError(60)).isEqualTo(InstallError.SPACE);
         assertWithMessage("error 7").that(Outcome.installError(7)).isEqualTo(InstallError.CODE);

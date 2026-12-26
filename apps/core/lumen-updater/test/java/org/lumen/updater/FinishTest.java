@@ -24,16 +24,21 @@ public final class FinishTest {
         String answer = "ok";
         long after = 300;
         int requests;
+        final List<Long> requestTimes = new ArrayList<>();
+        /** Writes ("key=value") that are refused once so many requests are out. */
+        final List<String> refused = new ArrayList<>();
+        int refuseAt;
         boolean refuseSet, startOnlyOnResend, showsCopying = true;
 
         @Override public String get(String k) { String v = p.get(k); return v == null ? "" : v; }
 
         @Override public boolean set(String k, String v) {
-            if (refuseSet) return false;
+            if (refuseSet || refused.contains(k + "=" + v) && requests == refuseAt) return false;
             log.add(k + "=" + v);
             p.put(k, v);
             if (Finish.REQUEST.equals(k) && Finish.REQUEST_VALUE.equals(v)) {
                 requests++;
+                requestTimes.add(now);
                 if (!startOnlyOnResend || requests > 1) {
                     requestedAt = now;
                     if (showsCopying) p.put(Finish.ANSWER, "copying");
@@ -44,7 +49,7 @@ public final class FinishTest {
 
         @Override public long now() { return now; }
 
-        @Override public void pause(long ms) {
+        @Override public void pause(long ms) throws InterruptedException {
             now += ms;
             if (requestedAt >= 0 && now - requestedAt >= after && !answer.isEmpty()) p.put(Finish.ANSWER, answer);
         }
@@ -113,7 +118,8 @@ public final class FinishTest {
         Finish.Result r = Finish.copy(u, u);
         assertWithMessage("no answer: TIMEOUT").that(r).isEqualTo(Finish.Result.TIMEOUT);
         assertWithMessage("no answer: asked once more").that(u.requests).isEqualTo(2);
-        assertWithMessage("no answer: gave up within the hold").that(u.now - 1_000_000 <= Finish.WAIT_MS + Finish.STEP_MS).isTrue();
+        assertWithMessage("no answer: asked at once and after three seconds").that(u.requestTimes).containsExactly(1_000_000L, 1_000_000L + Finish.RESEND_MS).inOrder();
+        assertWithMessage("no answer: gave up within the hold").that(u.now).isEqualTo(1_000_000 + Finish.WAIT_MS);
         assertWithMessage("no answer: the hold ends").that(u.get(Finish.HOLD).isEmpty()).isTrue();
     }
 
@@ -148,6 +154,35 @@ public final class FinishTest {
         Unit u = new Unit();
         u.refuseSet = true;
         assertWithMessage("setprop refused: REFUSED").that(Finish.copy(u, u) == Finish.Result.REFUSED && u.requests == 0).isTrue();
+    }
+
+    /** The hold is taken, and then the property service refuses one of the others: the remote is free again. */
+    @Test
+    void aRefusalInTheMiddleEndsTheHold() {
+        for (String write : new String[] {Finish.ANSWER + "=", Finish.REQUEST + "=", Finish.REQUEST + "=" + Finish.REQUEST_VALUE}) {
+            Unit u = new Unit();
+            u.refused.add(write);
+            assertWithMessage(write).that(Finish.copy(u, u)).isEqualTo(Finish.Result.REFUSED);
+            assertWithMessage(write + ": the hold ends").that(u.get(Finish.HOLD).isEmpty() && u.now == 1_000_000).isTrue();
+        }
+        for (String write : new String[] {Finish.REQUEST + "=", Finish.REQUEST + "=" + Finish.REQUEST_VALUE}) {
+            Unit u = new Unit();
+            u.startOnlyOnResend = true;
+            u.refused.add(write);
+            u.refuseAt = 1;
+            assertWithMessage("the second " + write).that(Finish.copy(u, u)).isEqualTo(Finish.Result.REFUSED);
+            assertWithMessage("the second " + write + ": the hold ends").that(u.get(Finish.HOLD).isEmpty()).isTrue();
+        }
+    }
+
+    @Test
+    void anInterruptEndsTheHold() {
+        Unit u = new Unit() {
+            @Override public void pause(long ms) throws InterruptedException { throw new InterruptedException(); }
+        };
+        assertWithMessage("no answer was seen").that(Finish.copy(u, u)).isEqualTo(Finish.Result.TIMEOUT);
+        assertWithMessage("the mark of the interrupt stays").that(Thread.interrupted()).isTrue();
+        assertWithMessage("the hold ends").that(u.get(Finish.HOLD).isEmpty()).isTrue();
     }
 
     @Test

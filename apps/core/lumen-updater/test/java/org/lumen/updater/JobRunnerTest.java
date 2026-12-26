@@ -125,6 +125,32 @@ public final class JobRunnerTest {
         assertWithMessage("a job that ended by itself is no repeat").that(r.repeats(ServiceJob.INSTALL)).isFalse();
     }
 
+    /** A job that is told to stop before it began runs with that mark, and only when the one before it has ended or it is told so. */
+    @Test
+    void interruptedBeforeItBegan() throws InterruptedException {
+        JobRunner r = new JobRunner();
+        CountDownLatch started = new CountDownLatch(1), hold = new CountDownLatch(1), ran = new CountDownLatch(1);
+        AtomicBoolean marked = new AtomicBoolean();
+        Thread first = r.start(ServiceJob.DOWNLOAD, () -> {
+            started.countDown();
+            try {
+                hold.await(HANGS_S, TimeUnit.SECONDS);
+            } catch (InterruptedException ignored) {
+            }
+        }, e -> { });
+        await(started);
+        Thread second = r.start(ServiceJob.INSTALL, () -> {
+            marked.set(Thread.currentThread().isInterrupted());
+            ran.countDown();
+        }, e -> { });
+        second.interrupt();
+        await(ran);
+        assertWithMessage("the job hears that it was interrupted").that(marked.get()).isTrue();
+        assertWithMessage("the one before it still runs").that(first.isAlive()).isTrue();
+        hold.countDown();
+        first.join(HANGS_S * 1_000);
+    }
+
     @Test
     void crashReported() throws InterruptedException {
         JobRunner r = new JobRunner();

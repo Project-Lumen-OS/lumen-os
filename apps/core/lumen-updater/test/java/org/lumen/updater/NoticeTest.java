@@ -17,6 +17,7 @@ public final class NoticeTest {
         assertWithMessage("saw the setup's Done page").that(NoticeRule.dueAtBoot(true, true, true, 10009, 10010)).isFalse();
         assertWithMessage("switch already off").that(NoticeRule.dueAtBoot(true, false, false, 10009, 10010)).isFalse();
         assertWithMessage("no version code").that(NoticeRule.dueAtBoot(true, false, true, 0, 0)).isFalse();
+        assertWithMessage("no version code any more").that(NoticeRule.dueAtBoot(true, false, true, 10009, 0)).isFalse();
     }
 
     @Test
