@@ -13,7 +13,8 @@ internal class ModelProblems(private val models: Models, private val read: (Stri
 
     private fun identity(model: Model): List<String> = Model.facts.filter { model.own[Model.FACTS, it].isNullOrEmpty() }.map { "${model.own.file}: [${Model.FACTS}] has no $it" } +
         (if (model.id == model.codes.first().lowercase()) emptyList() else listOf("${model.own.file}: the folder of a model has the name of its first code in small letters")) +
-        (if (model.codes.first() == model.own[Model.FACTS, "code"]) emptyList() else listOf("${model.own.file}: [${Model.FACTS}] code is the first one of [${Model.DEVICE}] models"))
+        (if (model.codes.first() == model.own[Model.FACTS, "code"]) emptyList() else listOf("${model.own.file}: [${Model.FACTS}] code is the first one of [${Model.DEVICE}] models")) +
+        (if (Regex("[a-z0-9_]+").matches(model.deviceName)) emptyList() else listOf(model.wrong("family", "has small letters, digits and _, not ${model.deviceName}")))
 
     private fun keys(model: Model): List<String> {
         val known = DeviceKey.entries.associateBy { it.key }

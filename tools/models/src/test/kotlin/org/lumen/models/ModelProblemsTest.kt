@@ -18,6 +18,7 @@ class ModelProblemsTest {
         assertThat(problems(edit(TWO, "slug = 'second'\n" to ""))).contains("$TWO: [facts] has no slug")
         named(edit(LINE, "[device]" to "[facts]\nid = 'near'\n[device]"), problem = "$LINE: [facts] in a family. It says who one model is")
         named(said("codename = 'one002'"), problem = "$ONE: [device] codename is the name of the folder")
+        named(said("family = 'Neutral-One'"), problem = "$ONE: [device] family has small letters, digits and _, not Neutral-One")
     }
 
     @Test fun `the keys and the words of a projector`() {
