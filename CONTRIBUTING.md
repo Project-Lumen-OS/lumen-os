@@ -5,7 +5,7 @@ Bugs and wishes go to the [issues](https://github.com/Project-Lumen-OS/lumen-os/
 1. Fork the repository and make a branch from `main`.
 2. Prepare the computer: `./gradlew doctor` says what it lacks ([docs/ENVIRONMENT.md](docs/ENVIRONMENT.md)). For the checks a JDK 21, Git and Python 3 are enough. [docs/STRUCTURE.md](docs/STRUCTURE.md) shows where things are.
 3. Change it, with a test ([docs/TESTING.md](docs/TESTING.md)). A repaired bug gets a test that fails without the repair.
-4. Run `./gradlew check`. It takes five minutes the first time on a fast computer, and then as long as your change needs.
+4. Run `./gradlew check`. It takes up to ten minutes the first time on a fast computer, and then as long as your change needs.
 5. Send a pull request.
 
 ## The pull request
