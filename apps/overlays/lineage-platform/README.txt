@@ -1,5 +1,4 @@
-LumenLineagePlatformOverlay (Lumen OS 1.0), apps/overlays/lineage-platform.
-AndroidManifest.xml and res/ are GENERATED from the base image's
-system/framework/org.lineageos.platform-res.apk by the generator beside them:
-  python3 gen_lineage_rro.py <aapt2> org.lineageos.platform-res.apk .
+LumenLineagePlatformOverlay (Lumen OS 1.0), apps/overlays/lineage-platform: the name of the system in the texts of LineageOS, and what the home key does.
+res/ is made from system/framework/org.lineageos.platform-res.apk of the Android base, once for a base with other texts:
+  tools/kt/kt lineage-overlay org.lineageos.platform-res.apk
 then built with:  ./gradlew app -Papp=LumenLineagePlatformOverlay

@@ -48,7 +48,7 @@ You need Docker, 250 GB of free disk, 32 GB of memory and some hours. The source
 
 Where Gradle itself runs in a container without docker, `basePatches` and `basePlan` do their part there. The last lines of the plan are the order for docker and the source key.
 
-At the end `/big/arm64` has the image in `target/product/generic_arm64/system.img`, its SHA-256 in `BASE_INFO.txt` and in `base-sources.txt` everything it was made from. How an image is built on it is in [SELFBUILD.md](../image-plan/SELFBUILD.md). Two overlays name resources of Android's own apps by their numbers, which other sources can change: `tools/kt/kt stub-ids` holds them to the two apps of the new image.
+At the end `/big/arm64` has the image in `target/product/generic_arm64/system.img`, its SHA-256 in `BASE_INFO.txt` and in `base-sources.txt` everything it was made from. How an image is built on it is in [SELFBUILD.md](../image-plan/SELFBUILD.md). Two overlays name resources of Android's own apps by their numbers, which other sources can change: `tools/kt/kt stub-ids` holds them to the two apps of the new image. A third one has the texts of LineageOS with our name in them, and `tools/kt/kt lineage-overlay` makes it anew.
 
 | property | what for |
 |---|---|

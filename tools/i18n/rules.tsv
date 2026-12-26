@@ -73,7 +73,7 @@ jargon	スロット	slot in Japanese
 jargon	슬롯	slot in Korean
 jargon	槽位|插槽	slot in Chinese
 foreign	apps/keyboard/res/values/strings.xml	the keyboard of AOSP with its own translations
-foreign	apps/overlays/lineage-platform/res/values/strings.xml	the texts of LineageOS in its own languages, made by gen_lineage_rro.py
+foreign	apps/overlays/lineage-platform/res/values/strings.xml	the texts of LineageOS in its own languages, made by kt lineage-overlay
 foreign	apps/overlays/tvsettings/stub/res/values/stub.xml	names for the linker, never in an image
 alone	apps/keyboard	its recipe has no shared module
 alone	apps/tvinput	it shows a handful of texts, and the module has hundreds

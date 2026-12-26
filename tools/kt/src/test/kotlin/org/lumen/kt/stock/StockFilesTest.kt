@@ -119,4 +119,33 @@ class StockFilesTest {
         assertThat(sound).containsExactly("0x7f110001 string/title")
         assertThat(runCatching { StubIds.faults(dir, "com.nobody", resources) {} }.exceptionOrNull()).hasMessageThat().contains("no overlay has a stub of com.nobody")
     }
+
+    @Test fun `every language of the platform gets our name in its own translation`() {
+        val dump = """
+              resource 0x3f050000 integer/config_doubleTapOnHomeBehavior
+                () 2
+              resource 0x3f050001 integer/config_longPressOnHomeBehavior
+                () 3
+              resource 0x3f0b0001 string/lineage_version
+                () "LineageOS version"
+                (ru) "Версия LineageOS"
+                (en-rXA) "[LineageOS]"
+                (fr) "Version d\\'LineageOS & co"
+              resource 0x3f0b0002 string/lineage_updates
+                () "Updates"
+                (ast-rES) "LineageOS"
+              resource 0x3f0b0003 string/lineageos_system_label
+                () "LineageOS System"
+              resource 0x3f0b0004 string/other
+                () "LineageOS"
+        """.trimIndent().lines()
+        val made = LineageOverlay.files(dump)
+        assertThat(made.keys).containsExactly("values/config.xml", "values/strings.xml", "values-ru/strings.xml", "values-fr/strings.xml", "values-b+ast+ES/strings.xml")
+        assertThat(made.getValue("values/config.xml")).contains("Target values: config_doubleTapOnHomeBehavior=2, config_longPressOnHomeBehavior=3")
+        assertThat(made.getValue("values/config.xml")).contains("<integer name=\"config_doubleTapOnHomeBehavior\">0</integer>")
+        assertThat(made.getValue("values-ru/strings.xml")).contains("<string name=\"lineage_version\">Версия Lumen OS</string>")
+        assertThat(made.getValue("values-fr/strings.xml")).contains(">Version d\\'Lumen OS &amp; co<")
+        assertThat(made.getValue("values/strings.xml")).contains("<string name=\"lineage_updates\">Updates</string>")
+        assertThat(runCatching { LineageOverlay.files(dump.filter { "lineage_updates" !in it }) }.exceptionOrNull()).hasMessageThat().contains("no string/lineage_updates any more")
+    }
 }
