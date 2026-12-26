@@ -171,7 +171,7 @@ private fun answers() {
     same(all.images.size to all.left, registry.planned().size to held)
     fun row(model: String) = all.images.single { it.model == model }
     // Buildable is not publishable. A check says both and publishes nothing.
-    same(row("g0058").beta, "no: no way of delivery, and a projector with a single slot has no Lumen Live")
+    same(row("g0058").beta, "no: no way of delivery, and no way onto this projector is open, install_flow in its model.toml is none")
     for (model in listOf("g0153", "kd11cn")) same(row(model).run { beta to stable.startsWith("no: ") }, "yes" to true)
     same(row("g0111").run { beta to stable }, "yes" to "no: no confirmed Stable policy, no published beta that a Stable could follow")
     check(all.images.all { it.ways.isEmpty() && it.stable.startsWith("no: ") })
@@ -195,8 +195,8 @@ private fun answers() {
         refused("delivery ota is not open for this model, only live") { plan(form(model, kind = "beta", delivery = "ota"), given) }
     }
     refused("g0058: no way of delivery") { plan(form("g0058", kind = "beta"), given) }
-    // A way alone does not bring a model into the betas. The decision of the owner does.
-    val twin = Planner.parse(Files.readString(module.resolve("registry.toml")).let { it.replace(it.substringAfter("[model_g0058]").substringBefore("\n["), it.substringAfter("[model_g0058]").substringBefore("\n[").replace("slots = 'single'", "slots = 'ab'")) },
+    // Its own data open the way for Lumen Live, with one slot as with two. A way alone does not bring a model into the betas, the decision of the owner does.
+    val twin = Planner.parse(Files.readString(module.resolve("registry.toml")).let { it.replace(it.substringAfter("[model_g0058]").substringBefore("\n["), it.substringAfter("[model_g0058]").substringBefore("\n[").replace("flow = 'none'", "flow = 'live'")) },
         Files.readString(module.resolve("revisions.tsv")), Files.readString(module.resolve("app-operations.tsv")))
     val row = LiveStarts.parse("${LiveStarts.HEAD}\ng0058\tv1.8.127\towner 26.12.2026, neutral note", twin.registry)
     refused("g0058: outside of the betas") { planImages(Rules(twin, emptyMap(), emptySet(), row), ImageForm.read(form("g0058", kind = "beta"), twin.registry), given, run) }
@@ -323,7 +323,7 @@ private fun liveStarts() {
         check(error is IllegalArgumentException && error.message.orEmpty().run { startsWith("live-starts.tsv line 2: g0147 v3.2.1: ") && reason in this }) { "$source: expected \"$reason\", seen $error" }
     }
     refused("delivery ota is not open for this model, only live") { beta(opened, "ota") }
-    refused("g0058: no way of delivery, and a projector with a single slot has no Lumen Live") { plan(form("g0058", "beta", "live"), given) }
+    refused("g0058: no way of delivery, and no way onto this projector is open, install_flow in its model.toml is none") { plan(form("g0058", "beta", "live"), given) }
     refused("g0063: no way of delivery, and $missing") { planImages(Rules(planner, emptyMap(), emptySet(), none), read(form("g0063", "beta")), given, run) }
 
     // A new model has no row yet, and hears the same.
@@ -336,7 +336,7 @@ private fun liveStarts() {
 
     // A decision of the owner is above every row, and a row has its source.
     for ((row, reason) in listOf("g9999\tv1.3.38\tneutral" to "line 2: g9999 v1.3.38 is not declared", "h0063\t1.3.38\tneutral" to "is not declared", "g0092\tv1.6.52\tneutral" to "is not declared",
-        "g0058\tv1.8.127\tneutral" to "a projector with a single slot has no Lumen Live",
+        "g0058\tv1.8.127\tneutral" to "no way onto this projector is open, install_flow in its model.toml is none",
         "g0147\tv3.2.1" to "3 cells are needed", "g0147\tv3.2.1\t" to "has no source", "g0147\tv3.2.1\t-" to "has no source", "g0147\tv3.2.1\tcatalog 1, 1.0.0\ng0147\tv3.2.1\tcatalog 2, 1.0.0" to "line 3: g0147 v3.2.1 is there twice")) {
         val error = runCatching { table(row) }.exceptionOrNull()
         check(error is IllegalArgumentException && error.message.orEmpty().run { startsWith("live-starts.tsv line ") && reason in this }) { "expected \"$reason\", seen $error" }
