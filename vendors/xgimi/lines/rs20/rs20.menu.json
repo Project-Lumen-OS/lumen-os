@@ -12,10 +12,10 @@
     }
   },
   "off": {
-    "focus.guide": {"state": "adapter", "why": "the stock shows the picture of the remote that is paired (remote_focus_img_guide), by the firmware string that it reads from the remote over Bluetooth (GATT 2A26, persist.xgimi.rc.version). One G0088 came with the focus key at the front (B940D) and another with the key at the side (B990C), so no picture is right for every unit, and Lumen does not read that string"},
     "keystone.angle_h": "the angle dialog of the stock (angle_monitor) shows the vertical angle alone on a projector with a pan-tilt head: support_pantilt_type is 1 in its feature.xml, 2 on the RS 20 Ultra and the Ultra Max",
     "zoom.memory": {"state": "adapter", "why": "the stock settings keep whole screens (screen_memory, or smart_wall) in an app of their own with the NimbleWall calls: no code for them in Lumen, and the calls of the list of lens positions (NimbleOpticalPos) are not in the tables of this line"}
   },
+  "hints": {"focus.guide": "focus_guide_remote"},
   "sections": {
     "keystone": {
       "stock": "settings_tree_product_athena, settings_tree_product_athenaultra and settings_tree_product_athenayouth projection_screen (RS 20 v1.6.55, official FULL OTA; the trees of the other models have the same rows in the same order), test/stock/projection_screen.json",

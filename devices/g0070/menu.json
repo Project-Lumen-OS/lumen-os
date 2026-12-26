@@ -48,8 +48,7 @@
     "serial.ack_group": {},
     "serial.ack_all": {},
     "serial.master": {},
-    "zoom.memory": {"note": "lens_memory of its tree: IGmpf2 97 to 101 and 104, six positions, kept by NimbleOpt_Process of libxgimi.so, which is the one of the X50"},
-    "focus.guide": {"note": "remote_focus_img_guide; its remote is a B970C with the focus key at the front (vendors/xgimi/remotes/own_remotes.tsv)"}
+    "zoom.memory": {"note": "lens_memory of its tree: IGmpf2 97 to 101 and 104, six positions, kept by NimbleOpt_Process of libxgimi.so, which is the one of the X50"}
   },
   "off": {
     "boost": "the T10 stock has no Boost light level: feature.xml support_brightness_boost=0 and its brightness_adjustment page has no brightness_adjustment_only_boost_back node (the Z9X: 2 and the node)",
@@ -62,6 +61,7 @@
     "keystone.rotation": "the T10 tree has no picture_screen_rotation node and feature.xml support_pantilt_type=0 (devices/g0070/stock.tsv)",
     "focus.smart": "the T10 focus page has no smart_auto_focus node (its boot_focus and displacement_focus rows are stock.tsv gaps)"
   },
+  "hints": {"focus.guide": "focus_guide_front"},
   "sections": {
     "picture": {
       "stock": "devices/_menu/base.menu.json with the page of HDR in the place of its one row, as image_mode_prof_setting of settings_tree_product_xwgnjy has it (G0070 V1.6.3: picture_enhanced_hdr_mapping, picture_hdr_curtain_size, picture_hdr_curtain_gain)",

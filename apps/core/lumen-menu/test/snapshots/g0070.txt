@@ -26,7 +26,7 @@ section keystone  (stock order: settings_tree_product_xwgnjy projection_screen (
 section focus
   action focus.af_now
   screen focus.manual
-  info focus.guide
+  info focus.guide  hint picture focus_guide_front
 section lamp
   slider lamp 1..10
 section picture  (stock order: devices/_menu/base.menu.json with the page of HDR in the place of its one row, as image_mode_prof_setting of settings_tree_product_xwgnjy has it (G0070 V1.6.3: picture_enhanced_hdr_mapping, picture_hdr_curtain_size, picture_hdr_curtain_gain))
@@ -210,7 +210,7 @@ page picture.pro
   -- image_more
   action picture.pro.reset
 page focus.settings
-  info focus.guide
+  info focus.guide  hint picture focus_guide_front
 popup keystone (rows with a tile of their own left out)
   -- auto_correction
   keystone.on_power
