@@ -36,7 +36,7 @@ section lamp
   slider lamp 1..10
   toggle boost
 section picture  (stock order: the shared order of the models with picture.pro: the rows of the stock basic settings on the page itself, those of image_mode_prof_setting of the Z9X and Z9X HB trees behind it (Color, Contrast, Motion, Clarity, then the reset))
-  choice picture.mode [ai, sport, hdr_vivid, color_accuracy, office, performance]  support hdr_vivid for hdr_vivid, color_accuracy for sdr hdr hdr10  hint picture picture_mode
+  choice picture.mode [ai, sport, hdr_vivid, color_accuracy, office, performance, dv_bright, dv_dark]  support hdr_vivid for hdr_vivid, color_accuracy for sdr hdr hdr10, dv_bright for dolby, dv_dark for dolby  hint picture picture_mode
   page picture.dv_screen
   toggle picture.auto_switch
   slider picture.pq items [brightness, contrast, saturation, sharpness] 0..100

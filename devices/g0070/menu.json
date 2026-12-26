@@ -10,7 +10,9 @@
         "sport",
         "hdr_vivid",
         "color_accuracy",
-        "performance"
+        "performance",
+        "dv_bright",
+        "dv_dark"
       ],
       "support": {
         "hdr_vivid": [
@@ -20,6 +22,12 @@
           "sdr",
           "hdr",
           "hdr10"
+        ],
+        "dv_bright": [
+          "dolby"
+        ],
+        "dv_dark": [
+          "dolby"
         ]
       }
     },

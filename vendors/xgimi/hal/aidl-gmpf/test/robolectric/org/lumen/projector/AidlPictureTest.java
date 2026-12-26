@@ -181,8 +181,8 @@ public final class AidlPictureTest extends GmpfSession {
 
     @Test public void theSignalCardSaysWhatTheMenuSays() throws Exception {
         on("G0147");
-        assertThat(Family.pictureNow(app, 28).token).isEqualTo("bright");
-        assertThat(Family.pictureNow(app, 4).token).isEqualTo("game");
+        assertThat(AidlRows.pictureNow(app, 28).token).isEqualTo("bright");
+        assertThat(AidlRows.pictureNow(app, 4).token).isEqualTo("game");
         assertThat(GmpfTables.memcToken(2)).isEqualTo("medium");
         assertThat(GmpfTables.memcToken(9)).isNull();
     }

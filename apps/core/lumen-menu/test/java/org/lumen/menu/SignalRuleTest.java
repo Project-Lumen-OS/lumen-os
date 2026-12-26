@@ -85,9 +85,9 @@ final class SignalRuleTest {
     }
 
     @Test void dolbyVisionOpensItsOwnModesAndClosesTheOthers() {
-        // ---- the MT9681 projectors: Dolby Vision Bright and Dark inside the picture mode list (stock image_mode_4_state nodes
+        // ---- the MT9681 projectors, five of the RS 20 and the T10: Dolby Vision Bright and Dark inside the picture mode list (stock
         //      image_mode_picture_dolby_bright / _soft, support DOLBY), the only open modes while Dolby Vision plays
-        for (String dev : new String[]{"g0111", "g0100", "g0155", "g0170", "h0061", "h0062", "h0063"}) {
+        for (String dev : new String[]{"g0111", "g0100", "g0155", "g0170", "h0061", "h0062", "h0063", "g0067", "g0070", "g0077", "g0078", "g0088", "g0089"}) {
             MenuProfile p = Model.of(dev).menu;
             Set<String> normal = allBut(p, "dv_bright");
             normal.remove("dv_dark");
@@ -115,9 +115,9 @@ final class SignalRuleTest {
                 }
             }
         }
-        assertWithMessage("Z9X HB and Z9X: no Dolby Vision modes (no Dolby Vision display)")
-                .that(!Model.of("g0130").menu.options(FeatureId.PICTURE_MODE).contains("dv_bright")
-                        && !Model.of("g0082").menu.options(FeatureId.PICTURE_MODE).contains("dv_bright")).isTrue();
+        for (String dev : new String[] {"g0130", "g0082", "g0063", "g0079", "g0086", "g0087"}) {
+            assertWithMessage(dev + ": no Dolby Vision (support_dolby_vision), so no mode for it").that(Model.of(dev).menu.options(FeatureId.PICTURE_MODE)).doesNotContain("dv_bright");
+        }
         MenuProfile rs30 = Model.of("g0155").menu;
         Set<String> rs30Normal = allBut(rs30, "ai");
         rs30Normal.removeAll(set("dv_bright", "dv_dark"));

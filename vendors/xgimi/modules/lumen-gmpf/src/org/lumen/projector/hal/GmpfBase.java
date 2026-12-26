@@ -11,6 +11,7 @@ import android.os.SystemClock;
 import android.os.SystemProperties;
 import android.util.Log;
 
+import org.lumen.aipq.DolbyMode;
 import org.lumen.aipq.DolbyScreen;
 import org.lumen.hal.gmpf.AudioEventSink;
 import org.lumen.hal.gmpf.GmpfCaller;
@@ -31,7 +32,7 @@ import org.lumen.hal.gmpf.utils.ReadBudget;
  * RemoteException = not delivered or vendor dead; ReplyException = delivered with a bad reply, never repeat one-shot
  * calls. Method comments name the stock method.
  */
-public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyScreen.Port {
+public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyMode.Port, DolbyScreen.Port {
     static final String TAG = "LumenGmpf";
 
     /** EDID of the current HDMI input (stock GmTvManager): 0 = 1.4, 1 = 2.0, 2 = auto, 3 = the enhanced 2.1 style. */
@@ -564,8 +565,13 @@ public abstract class GmpfBase<K> extends GmpfCaller<K> implements DolbyScreen.P
     public int getHdrType() throws RemoteException { return wire.retI32(key(GET_HDR_TYPE)); }
 
     // ------------------------------------------------------------------ signal panel reads (lumen-signal)
-    /** HB TV 75 getDolbyVisionPicMode(): 0 bright, 1 dark (stock image_mode_picture_dolby_bright / _soft). */
-    public int getDolbyVisionPicMode() throws RemoteException { return wire.retI32(key(GET_DOLBY_VISION_PIC_MODE)); }
+    /** getDolbyVisionPicMode(): the picture mode of a film in Dolby Vision ({@link DolbyMode}). */
+    @Override public int dvMode() throws RemoteException { return wire.retI32(key(GET_DOLBY_VISION_PIC_MODE)); }
+    /** setDolbyVisionPicMode(mode), one of the two. */
+    @Override public boolean dvModeSet(int mode) throws RemoteException {
+        if (!DolbyMode.isMode(mode)) throw new IllegalArgumentException("Dolby Vision mode " + mode);
+        return wire.i32RetBool(key(SET_DOLBY_VISION_PIC_MODE), mode);
+    }
 
     /** getDolbyVisionTmaxSize(): the inches of the screen that Dolby Vision is drawn for. */
     @Override public int dvSize() throws RemoteException { return wire.retI32(key(GET_DOLBY_VISION_TMAX_SIZE)); }

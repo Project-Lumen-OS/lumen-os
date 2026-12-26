@@ -36,7 +36,7 @@ public final class GmpfRules {
         String get(String name, Object... args);
     }
 
-    static final PictureNow UNREAD = pictureNow(null, Collections.emptySet());
+    static final PictureNow UNREAD = pictureNow(null, Collections.emptySet(), null);
     /** The lumens mode that the picture mode Office holds (stock DisplayHelper). */
     private static final int LUMENS_OFFICE = 12;
     /** The confirmed output path of the built-in speaker. */
@@ -45,10 +45,10 @@ public final class GmpfRules {
 
     /**
      * What an answer of getPictureMode is on this model. The getter of these vendors answers the game picture itself while
-     * it runs, and none has a list of its own for Dolby Vision. {@code users}: the ids of the user's modes.
+     * it runs. {@code users}: the ids of the user's modes; {@code dolby}: the mode of a film in Dolby Vision, null without one.
      */
-    public static PictureNow pictureNow(Integer raw, Set<Integer> users) {
-        return PictureNow.of(raw, false, PictureModes.model()::mode, users, null);
+    public static PictureNow pictureNow(Integer raw, Set<Integer> users, String dolby) {
+        return PictureNow.of(raw, false, PictureModes.model()::mode, users, dolby);
     }
 
     /** A state of the rows of one unit: what is said about another row stays out. */

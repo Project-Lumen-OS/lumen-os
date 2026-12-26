@@ -1,15 +1,13 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.projector.geometry.LevelAngles;
 import org.lumen.projector.hal.ColorSpace;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
 import org.lumen.projector.picture.ContrastHold;
-
-import java.util.Collections;
-import java.util.Set;
 
 /**
  * The part of the menu that one gmpf family has for itself: its own rows, and the calls that its stock makes around a common
@@ -30,8 +28,8 @@ abstract class GmpfOwnRows extends GmpfRows {
     /** The level angles of the keystone page, null on a model without them. Main thread. */
     LevelAngles angles() { return null; }
 
-    /** The ids of the user's picture modes. */
-    Set<Integer> userModes() { return Collections.emptySet(); }
+    /** What the picture mode is, by the answers in {@code in} and what only this family asks for it. */
+    abstract PictureNow picture(Snapshot in, GmpfClient g);
 
     /** Before a light level, which goes out unless this is a refusal or a failure: null, or done with what the stock says about it. */
     Result beforeLight(GmpfClient g, Gmpf2Client g2) throws Exception { return null; }

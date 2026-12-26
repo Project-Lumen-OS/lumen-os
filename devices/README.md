@@ -72,6 +72,9 @@ What projectors of several makers have in common, such as `no_game_menu.menu.jso
 | `sections` | the order of the original menu for the pages keystone and picture |
 | `note` | where the facts were found. It is for the reader and does not get into the app |
 
+A list of one row can differ between models that have the same code table: the RS 20 with Dolby Vision have two picture modes more. Then the family has a second layer with the row (`rs20-dolby.menu.json`), `codes.from` makes a
+layer of the code table on each of the two (its `menu` lines), and `menu.json` includes the one that fits.
+
 Every model answers for every row that any menu has: it shows the row, or says in `off` why not. A reason stands once, in the widest layer where it is true, and counts until a nearer layer gives the row or a reason of its own. Rows that
 share a reason stand in one line, with a space between them. `./gradlew :image-plan:modelRules` names the rows and models about which nothing is said.
 

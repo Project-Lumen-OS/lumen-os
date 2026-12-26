@@ -111,6 +111,8 @@ final class HalCodes {
     static final HidlCode GMPF_GET_HDR_TYPE = new HidlCode(620, "getHdrType", null);
     static final HidlCode GMPF_GET_DOLBY_VISION_TMAX_GAIN = new HidlCode(621, "getDolbyVisionTmaxGain", null);
     static final HidlCode GMPF_GET_DOLBY_VISION_TMAX_SIZE = new HidlCode(622, "getDolbyVisionTmaxSize", null);
+    static final HidlCode GMPF_GET_DOLBY_VISION_PIC_MODE = new HidlCode(623, "getDolbyVisionPicMode", null);
+    static final HidlCode GMPF_SET_DOLBY_VISION_PIC_MODE = new HidlCode(624, "setDolbyVisionPicMode", "0..1");
     static final HidlCode GMPF_SET_DOLBY_VISION_TMAX = new HidlCode(625, "setDolbyVisionTmax", "5..20,80|88|90|100|110|120|130|140|150|160|170|180|190|200|250|300");
     static final HidlCode GMPF_GET_EARC_ENABLE_STATE = new HidlCode(632, "getEARCEnableState", null);
     static final HidlCode GMPF_SET_EARC_ENABLE = new HidlCode(633, "setEARCEnable", null);

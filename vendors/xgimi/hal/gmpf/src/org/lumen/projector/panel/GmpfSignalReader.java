@@ -46,11 +46,16 @@ public final class GmpfSignalReader implements SignalReader {
     /** getHdmiHwConfig fields: hwPortId, cecEnable, arcEnable, physicalAddr. */
     private static final int HW_CEC = 1, HW_ARC = 2, HW_ADDRESS = 3, HW_FIELDS = 4;
 
-    private final IntFunction<PictureNow> picture;
+    /** What the menu of the family says the picture mode is, on the HAL thread. */
+    public interface Picture {
+        PictureNow now(GmpfClient g) throws Exception;
+    }
+
+    private final Picture picture;
     private final IntFunction<String> memc;
 
-    /** What the family's menu makes of a picture mode answer (HAL thread) and of a motion compensation level. */
-    public GmpfSignalReader(IntFunction<PictureNow> picture, IntFunction<String> memc) {
+    /** {@code memc}: the name of a motion compensation level in the menu. */
+    public GmpfSignalReader(Picture picture, IntFunction<String> memc) {
         this.picture = picture;
         this.memc = memc;
     }
@@ -107,13 +112,13 @@ public final class GmpfSignalReader implements SignalReader {
                         }
                         break;
                     }
-                    case DV_MODE: v.dvMode = g.getDolbyVisionPicMode(); break;
+                    case DV_MODE: v.dvMode = g.dvMode(); break;
                     case HGIG: v.hgig = g2.getHgig(); break;
                     case TONE_MAP: v.toneMap = g2.getHdrDynamicToneMapping(); break;
                     case TEMP_LIGHT: v.tempLight = SignalFormat.temp(g.getSensorTemperature(LED_SENSOR)); break;
                     case TEMP_SYSTEM: v.tempSystem = SignalFormat.temp(g.getSystemTemperature()); break;
                     // the menu's own reads (Snapshot: 666 picture mode, 668 MEMC)
-                    case PICTURE_MODE: v.pictureMode = picture.apply(g.getPictureModeRaw()).token; break;
+                    case PICTURE_MODE: v.pictureMode = picture.now(g).token; break;
                     case MEMC: v.memc = memc.apply(g.getMemcLevel()); break;
                     case GAME: {
                         GameState game = GameState.of(g2.getGameModeProp());

@@ -14,4 +14,4 @@ own	IGmpf2	GMPF2_SET_DYNAMIC_BLACK_LEVEL	setDynamicBlackLevel	W=writeInt32 R=rea
 own	IGmpf2	GMPF2_GET_VIBRANT_HDRX_COEFF	getVibrantHDRXCoeff	W= R=readDouble	get	GET_VIBRANT_HDRX_COEFF	client Gmpf2Client: the level tuning (stock VibrantCorrectDialog.getCurValue)	-
 own	IGmpf2	GMPF2_SET_VIBRANT_HDRX_COEFF	setVibrantHDRXCoeff	W=writeDouble R=readBool	set	SET_VIBRANT_HDRX_COEFF	client Gmpf2Client: the level tuning (stock VibrantCorrectDialog.setValue)	d:-0.02..0.02
 map	vendors/xgimi/hal/hidl-gmpf/src/org/lumen/projector/hal/OpCodes.java	vendors/xgimi/hal-tables/gmpf-hidl-352/hal/app/src/org/lumen/projector/hal/OpCodes.java
-menu	vendors/xgimi/hal-tables/gmpf-hidl-352/gmpf-hidl-352.menu.json	vendors/xgimi/lines/rs20/rs20.menu.json
+menu	vendors/xgimi/hal-tables/gmpf-hidl-352/gmpf-hidl-352.menu.json	vendors/xgimi/lines/rs20/rs20-dolby.menu.json

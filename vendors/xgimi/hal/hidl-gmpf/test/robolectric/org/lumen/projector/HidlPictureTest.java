@@ -7,6 +7,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Callable;
 import java.util.concurrent.FutureTask;
 import java.util.concurrent.TimeUnit;
@@ -16,14 +17,20 @@ import org.junit.Before;
 import org.junit.Test;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuState;
+import org.lumen.menu.Model;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ResultKind;
 import org.lumen.projector.hal.OwnCalls;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfFeatures;
+import org.lumen.projector.panel.GmpfSignalReader;
+import org.lumen.projector.panel.GmpfTables;
 import org.lumen.projector.panel.HidlRows;
+import org.lumen.projector.panel.MenuOnScreen;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.projector.picture.PictureModes;
+import org.lumen.signal.SignalItem;
+import org.lumen.signal.SignalValues;
 import org.lumen.wallcolor.WallColorStep;
 import org.robolectric.annotation.Config;
 import org.robolectric.shadows.ShadowProcess;
@@ -245,9 +252,12 @@ public final class HidlPictureTest extends GmpfSession {
     private static final int SDR = 0, DOLBY = 2, SPORT = 9, IMAX = 2, VIVID = 26, FILMMAKER = 27;
 
     /** An RS 20 Ultra that keeps what it is sent. */
-    private void film(int hdr, int mode) {
+    private void film(int hdr, int mode) throws Exception { film("g0067", hdr, mode); }
+
+    private void film(String model, int hdr, int mode) throws Exception {
+        MenuOnScreen.install(app, Model.of(model).json);
         on(RS20);
-        prop("ro.boot.xgimi.modelname", "G0067");
+        prop("ro.boot.xgimi.modelname", model.toUpperCase(Locale.ROOT));
         Vendor.second = true;
         new HidlFamily().keepsAll();
         Vendor.keeps("g2 280", AUTO_SWITCH);
@@ -269,7 +279,7 @@ public final class HidlPictureTest extends GmpfSession {
         return all;
     }
 
-    @Test public void theDolbyScreenKeepsTheOtherOfItsTwoValues() {
+    @Test public void theDolbyScreenKeepsTheOtherOfItsTwoValues() throws Exception {
         film(DOLBY, SPORT);
         Vendor.ANSWERS.put("621", 12);
         Vendor.ANSWERS.put("622", 120);
@@ -284,7 +294,53 @@ public final class HidlPictureTest extends GmpfSession {
         assertThat(sent("625")).isEmpty();
     }
 
-    @Test public void withoutDolbyVisionItsScreenIsNotThere() {
+    @Test public void aFilmInDolbyVisionHasTwoModesOfItsOwn() throws Exception {
+        FeatureId row = FeatureId.PICTURE_MODE;
+        film(DOLBY, SPORT);
+        Vendor.ANSWERS.put("623", 1);
+        assertThat(now().get(row)).isEqualTo("dv_dark");
+        assertThat(card()).isEqualTo("dv_dark");
+        assertThat(set(row, "dv_bright")).isEqualTo(ResultKind.DONE);
+        assertThat(sent("624", "667")).containsExactly("624(0)");
+        assertThat(now().get(row)).isEqualTo("dv_bright");
+        Vendor.ANSWERS.put("623", 2);
+        assertWithMessage("a mode that nobody knows").that(now().get(row)).isEqualTo("other");
+        assertThat(card()).isEqualTo("other");
+        Vendor.ANSWERS.put(HDR, SDR);
+        assertThat(now().get(row)).isEqualTo("sport");
+        assertThat(card()).isEqualTo("sport");
+        assertThat(set(row, "dv_dark")).isEqualTo(ResultKind.REFUSED);
+        assertThat(sent("624")).isEmpty();
+    }
+
+    /** The vendor says yes and keeps the old one. */
+    @Test public void aModeOfDolbyVisionThatIsNotTakenIsNotDone() throws Exception {
+        film(DOLBY, SPORT);
+        Vendor.keepsNothing();
+        Vendor.ANSWERS.put("623", 0);
+        assertThat(set(FeatureId.PICTURE_MODE, "dv_dark")).isEqualTo(ResultKind.FAILED);
+        assertThat(now().get(FeatureId.PICTURE_MODE)).isEqualTo("dv_bright");
+    }
+
+    /** Four of the RS 20 have the same firmware without Dolby Vision: the two calls never go out there. */
+    @Test public void aModelWithoutDolbyVisionIsNotAskedForItsModes() throws Exception {
+        film("g0063", DOLBY, SPORT);
+        order();
+        assertThat(now().get(FeatureId.PICTURE_MODE)).isEqualTo("sport");
+        assertThat(card()).isEqualTo("sport");
+        assertThat(set(FeatureId.PICTURE_MODE, "dv_dark")).isEqualTo(ResultKind.FAILED);
+        assertThat(sent("623", "624")).isEmpty();
+    }
+
+    /** The picture mode on the signal card. */
+    private String card() {
+        SignalValues[] out = new SignalValues[1];
+        new GmpfSignalReader(Family.picture(app), GmpfTables::memcToken).read(List.of(SignalItem.PICTURE_MODE), 0, v -> out[0] = v);
+        settle();
+        return out[0].pictureMode;
+    }
+
+    @Test public void withoutDolbyVisionItsScreenIsNotThere() throws Exception {
         film(SDR, SPORT);
         order();
         assertThat(now().hidden(FeatureId.PICTURE_DV_SCREEN)).isTrue();
@@ -294,7 +350,7 @@ public final class HidlPictureTest extends GmpfSession {
     }
 
     /** Left on, it moves the next film to another mode, so it can be turned off in every mode. */
-    @Test public void theAutomaticModeBelongsToItsThreeFormats() {
+    @Test public void theAutomaticModeBelongsToItsThreeFormats() throws Exception {
         FeatureId row = FeatureId.PICTURE_AUTO_SWITCH;
         film(SDR, SPORT);
         Vendor.ANSWERS.put(AUTO_SWITCH, 0);
@@ -316,7 +372,7 @@ public final class HidlPictureTest extends GmpfSession {
         assertThat(now().hidden(row)).isTrue();
     }
 
-    @Test public void aStyleFilterOfTheStockCanOnlyBeTakenAway() {
+    @Test public void aStyleFilterOfTheStockCanOnlyBeTakenAway() throws Exception {
         FeatureId row = FeatureId.PICTURE_STYLE_FILTER;
         film(SDR, SPORT);
         String original = "/mnt/vendor/xgimiconfig/G0067/HDR/3dlut0.cube";
@@ -340,7 +396,7 @@ public final class HidlPictureTest extends GmpfSession {
     private static final FeatureId SWITCH = FeatureId.PICTURE_DYNAMIC_BLACK, STEP = FeatureId.PICTURE_DYNAMIC_BLACK_LEVEL, TUNING = FeatureId.PICTURE_BLACK_TUNING;
     private static final String LEVEL = "g2 28";
 
-    private void t10(int type, int level) {
+    private void t10(int type, int level) throws Exception {
         OwnCalls.ofTheT10(true);
         film(SDR, SPORT);
         PictureModes.load(() -> Files.newInputStream(Path.of(System.getProperty("lumen.gsi"), T10, "picture_modes.tsv")));
@@ -352,7 +408,7 @@ public final class HidlPictureTest extends GmpfSession {
     }
 
     /** The stock has one row of four steps: its Off is the switch, and a level goes out before it. */
-    @Test public void theThreeLevelsStandUnderTheSwitch() {
+    @Test public void theThreeLevelsStandUnderTheSwitch() throws Exception {
         t10(0, 0);
         assertThat(now().hidden(STEP)).isTrue();
         assertThat(set(STEP, "low")).isEqualTo(ResultKind.REFUSED);
@@ -374,7 +430,7 @@ public final class HidlPictureTest extends GmpfSession {
         assertThat(sent("g2 30", "g2 31")).isEmpty();
     }
 
-    @Test public void theLevelIsTunedWhileItIsOn() {
+    @Test public void theLevelIsTunedWhileItIsOn() throws Exception {
         t10(0, 2);
         assertThat(now().hidden(TUNING)).isTrue();
         assertThat(set(TUNING, "5")).isEqualTo(ResultKind.REFUSED);
@@ -392,7 +448,7 @@ public final class HidlPictureTest extends GmpfSession {
     }
 
     /** The vendor has a level of its own for each picture. With the option on the user's comes along, not only that it is on. */
-    @Test public void sameContrastKeepsTheLevel() {
+    @Test public void sameContrastKeepsTheLevel() throws Exception {
         t10(1, 3);
         for (String no : new String[] {"g2 51", "193"}) Vendor.ANSWERS.put(no, 0);
         ContrastHold.install(app);

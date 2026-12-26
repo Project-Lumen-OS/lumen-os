@@ -420,6 +420,102 @@ C dvGain()() s2
 C dvGain()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 621 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 5
+C dvMode()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 623 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 1
+C dvMode()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 623 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 0
+C dvMode()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 623 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 400
+C dvMode()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 623 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 5
+C dvModeSet(int)(-1) s0
+  ! IllegalArgumentException: Dolby Vision mode -1
+C dvModeSet(int)(-1) s2
+  ! IllegalArgumentException: Dolby Vision mode -1
+C dvModeSet(int)(0) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 624 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  = true
+C dvModeSet(int)(0) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 624 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  = true
+C dvModeSet(int)(1) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 624 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  = true
+C dvModeSet(int)(1) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 624 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  = true
+C dvModeSet(int)(2) s0
+  ! IllegalArgumentException: Dolby Vision mode 2
+C dvModeSet(int)(2) s2
+  ! IllegalArgumentException: Dolby Vision mode 2
+C dvModeSet(int)(3) s0
+  ! IllegalArgumentException: Dolby Vision mode 3
+C dvModeSet(int)(3) s2
+  ! IllegalArgumentException: Dolby Vision mode 3
+C dvModeSet(int)(5) s0
+  ! IllegalArgumentException: Dolby Vision mode 5
+C dvModeSet(int)(5) s2
+  ! IllegalArgumentException: Dolby Vision mode 5
+C dvModeSet(int)(6) s0
+  ! IllegalArgumentException: Dolby Vision mode 6
+C dvModeSet(int)(6) s2
+  ! IllegalArgumentException: Dolby Vision mode 6
+C dvModeSet(int)(10) s0
+  ! IllegalArgumentException: Dolby Vision mode 10
+C dvModeSet(int)(10) s2
+  ! IllegalArgumentException: Dolby Vision mode 10
+C dvModeSet(int)(12) s0
+  ! IllegalArgumentException: Dolby Vision mode 12
+C dvModeSet(int)(12) s2
+  ! IllegalArgumentException: Dolby Vision mode 12
+C dvModeSet(int)(13) s0
+  ! IllegalArgumentException: Dolby Vision mode 13
+C dvModeSet(int)(13) s2
+  ! IllegalArgumentException: Dolby Vision mode 13
+C dvModeSet(int)(17) s0
+  ! IllegalArgumentException: Dolby Vision mode 17
+C dvModeSet(int)(17) s2
+  ! IllegalArgumentException: Dolby Vision mode 17
+C dvModeSet(int)(44) s0
+  ! IllegalArgumentException: Dolby Vision mode 44
+C dvModeSet(int)(44) s2
+  ! IllegalArgumentException: Dolby Vision mode 44
+C dvModeSet(int)(50) s0
+  ! IllegalArgumentException: Dolby Vision mode 50
+C dvModeSet(int)(50) s2
+  ! IllegalArgumentException: Dolby Vision mode 50
+C dvModeSet(int)(100) s0
+  ! IllegalArgumentException: Dolby Vision mode 100
+C dvModeSet(int)(100) s2
+  ! IllegalArgumentException: Dolby Vision mode 100
+C dvModeSet(int)(101) s0
+  ! IllegalArgumentException: Dolby Vision mode 101
+C dvModeSet(int)(101) s2
+  ! IllegalArgumentException: Dolby Vision mode 101
+C dvModeSet(int)(106) s0
+  ! IllegalArgumentException: Dolby Vision mode 106
+C dvModeSet(int)(106) s2
+  ! IllegalArgumentException: Dolby Vision mode 106
+C dvModeSet(int)(160) s0
+  ! IllegalArgumentException: Dolby Vision mode 160
+C dvModeSet(int)(160) s2
+  ! IllegalArgumentException: Dolby Vision mode 160
+C dvModeSet(int)(192) s0
+  ! IllegalArgumentException: Dolby Vision mode 192
+C dvModeSet(int)(192) s2
+  ! IllegalArgumentException: Dolby Vision mode 192
+C dvModeSet(int)(500) s0
+  ! IllegalArgumentException: Dolby Vision mode 500
+C dvModeSet(int)(500) s2
+  ! IllegalArgumentException: Dolby Vision mode 500
+C dvModeSet(int)(20000) s0
+  ! IllegalArgumentException: Dolby Vision mode 20000
+C dvModeSet(int)(20000) s2
+  ! IllegalArgumentException: Dolby Vision mode 20000
 C dvSet(int,int)(-1,-1) s0
   ! IllegalArgumentException: Dolby Vision screen -1 -1
 C dvSet(int,int)(-1,-1) s2
@@ -1710,14 +1806,6 @@ C getDarkScenes(int,int)(160,160) s0
   ! IllegalArgumentException: game picture 160 not in 0..4
 C getDarkScenes(int,int)(160,160) s2
   ! IllegalArgumentException: game picture 160 not in 0..4
-C getDolbyVisionPicMode()() s0
-  ! RemoteException: getDolbyVisionPicMode: not on the Z9X, nothing sent
-C getDolbyVisionPicMode()() s1
-  ! RemoteException: getDolbyVisionPicMode: not on the Z9X, nothing sent
-C getDolbyVisionPicMode()() s2
-  ! RemoteException: getDolbyVisionPicMode: not on the Z9X, nothing sent
-C getDolbyVisionPicMode()() s3
-  ! RemoteException: getDolbyVisionPicMode: not on the Z9X, nothing sent
 C getDtsEffects()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 43 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = true
@@ -3022,14 +3110,6 @@ C hasBlackTuning()() s2
   = false
 C hasBlackTuning()() s3
   = false
-C hasCecWakeUp()() s0
-  = true
-C hasCecWakeUp()() s1
-  = true
-C hasCecWakeUp()() s2
-  = true
-C hasCecWakeUp()() s3
-  = true
 C hasDynamicBlack()() s0
   = true
 C hasDynamicBlack()() s1
@@ -11683,6 +11763,102 @@ C dvGain()() s2
 C dvGain()() s3
   TX xgimi.hardware.gmpf@1.0::IGmpf 621 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = 5
+C dvMode()() s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 623 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 1
+C dvMode()() s1
+  TX xgimi.hardware.gmpf@1.0::IGmpf 623 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 0
+C dvMode()() s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 623 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 400
+C dvMode()() s3
+  TX xgimi.hardware.gmpf@1.0::IGmpf 623 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
+  = 5
+C dvModeSet(int)(-1) s0
+  ! IllegalArgumentException: Dolby Vision mode -1
+C dvModeSet(int)(-1) s2
+  ! IllegalArgumentException: Dolby Vision mode -1
+C dvModeSet(int)(0) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 624 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  = true
+C dvModeSet(int)(0) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 624 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:0
+  = true
+C dvModeSet(int)(1) s0
+  TX xgimi.hardware.gmpf@1.0::IGmpf 624 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  = true
+C dvModeSet(int)(1) s2
+  TX xgimi.hardware.gmpf@1.0::IGmpf 624 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf i32:1
+  = true
+C dvModeSet(int)(2) s0
+  ! IllegalArgumentException: Dolby Vision mode 2
+C dvModeSet(int)(2) s2
+  ! IllegalArgumentException: Dolby Vision mode 2
+C dvModeSet(int)(3) s0
+  ! IllegalArgumentException: Dolby Vision mode 3
+C dvModeSet(int)(3) s2
+  ! IllegalArgumentException: Dolby Vision mode 3
+C dvModeSet(int)(5) s0
+  ! IllegalArgumentException: Dolby Vision mode 5
+C dvModeSet(int)(5) s2
+  ! IllegalArgumentException: Dolby Vision mode 5
+C dvModeSet(int)(6) s0
+  ! IllegalArgumentException: Dolby Vision mode 6
+C dvModeSet(int)(6) s2
+  ! IllegalArgumentException: Dolby Vision mode 6
+C dvModeSet(int)(10) s0
+  ! IllegalArgumentException: Dolby Vision mode 10
+C dvModeSet(int)(10) s2
+  ! IllegalArgumentException: Dolby Vision mode 10
+C dvModeSet(int)(12) s0
+  ! IllegalArgumentException: Dolby Vision mode 12
+C dvModeSet(int)(12) s2
+  ! IllegalArgumentException: Dolby Vision mode 12
+C dvModeSet(int)(13) s0
+  ! IllegalArgumentException: Dolby Vision mode 13
+C dvModeSet(int)(13) s2
+  ! IllegalArgumentException: Dolby Vision mode 13
+C dvModeSet(int)(17) s0
+  ! IllegalArgumentException: Dolby Vision mode 17
+C dvModeSet(int)(17) s2
+  ! IllegalArgumentException: Dolby Vision mode 17
+C dvModeSet(int)(44) s0
+  ! IllegalArgumentException: Dolby Vision mode 44
+C dvModeSet(int)(44) s2
+  ! IllegalArgumentException: Dolby Vision mode 44
+C dvModeSet(int)(50) s0
+  ! IllegalArgumentException: Dolby Vision mode 50
+C dvModeSet(int)(50) s2
+  ! IllegalArgumentException: Dolby Vision mode 50
+C dvModeSet(int)(100) s0
+  ! IllegalArgumentException: Dolby Vision mode 100
+C dvModeSet(int)(100) s2
+  ! IllegalArgumentException: Dolby Vision mode 100
+C dvModeSet(int)(101) s0
+  ! IllegalArgumentException: Dolby Vision mode 101
+C dvModeSet(int)(101) s2
+  ! IllegalArgumentException: Dolby Vision mode 101
+C dvModeSet(int)(106) s0
+  ! IllegalArgumentException: Dolby Vision mode 106
+C dvModeSet(int)(106) s2
+  ! IllegalArgumentException: Dolby Vision mode 106
+C dvModeSet(int)(160) s0
+  ! IllegalArgumentException: Dolby Vision mode 160
+C dvModeSet(int)(160) s2
+  ! IllegalArgumentException: Dolby Vision mode 160
+C dvModeSet(int)(192) s0
+  ! IllegalArgumentException: Dolby Vision mode 192
+C dvModeSet(int)(192) s2
+  ! IllegalArgumentException: Dolby Vision mode 192
+C dvModeSet(int)(500) s0
+  ! IllegalArgumentException: Dolby Vision mode 500
+C dvModeSet(int)(500) s2
+  ! IllegalArgumentException: Dolby Vision mode 500
+C dvModeSet(int)(20000) s0
+  ! IllegalArgumentException: Dolby Vision mode 20000
+C dvModeSet(int)(20000) s2
+  ! IllegalArgumentException: Dolby Vision mode 20000
 C dvSet(int,int)(-1,-1) s0
   ! IllegalArgumentException: Dolby Vision screen -1 -1
 C dvSet(int,int)(-1,-1) s2
@@ -12973,14 +13149,6 @@ C getDarkScenes(int,int)(160,160) s0
   ! IllegalArgumentException: game picture 160 not in 0..4
 C getDarkScenes(int,int)(160,160) s2
   ! IllegalArgumentException: game picture 160 not in 0..4
-C getDolbyVisionPicMode()() s0
-  ! RemoteException: getDolbyVisionPicMode: not on the Z9X, nothing sent
-C getDolbyVisionPicMode()() s1
-  ! RemoteException: getDolbyVisionPicMode: not on the Z9X, nothing sent
-C getDolbyVisionPicMode()() s2
-  ! RemoteException: getDolbyVisionPicMode: not on the Z9X, nothing sent
-C getDolbyVisionPicMode()() s3
-  ! RemoteException: getDolbyVisionPicMode: not on the Z9X, nothing sent
 C getDtsEffects()() s0
   TX xgimi.hardware.gmpf@1.0::IGmpf 43 f0 tok:xgimi.hardware.gmpf@1.0::IGmpf
   = true
@@ -14285,14 +14453,6 @@ C hasBlackTuning()() s2
   = false
 C hasBlackTuning()() s3
   = false
-C hasCecWakeUp()() s0
-  = true
-C hasCecWakeUp()() s1
-  = true
-C hasCecWakeUp()() s2
-  = true
-C hasCecWakeUp()() s3
-  = true
 C hasDynamicBlack()() s0
   = true
 C hasDynamicBlack()() s1

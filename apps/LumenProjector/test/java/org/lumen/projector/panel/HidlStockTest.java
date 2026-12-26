@@ -25,7 +25,7 @@ public final class HidlStockTest {
     void theZ9x() { ModelTables.use("g0082"); }
 
     private static MenuState state(Snapshot in) {
-        in.picture = GmpfRules.pictureNow(in.pictureMode, Set.of());
+        in.picture = GmpfRules.pictureNow(in.pictureMode, Set.of(), null);
         return GmpfRules.state(HidlStock.STOCK, in, (name, args) -> name);
     }
 
@@ -62,6 +62,21 @@ public final class HidlStockTest {
         eq("the list in Game", "blocked_game", note(FeatureId.PICTURE_MODE, null, in(null, 4, 0)));
         eq("a step in Game", "blocked_game", note(FeatureId.PICTURE_MODE, "sport", in(null, 4, 0)));
         eq("the list from an unknown mode", null, note(FeatureId.PICTURE_MODE, null, in(false, 7, 0)));
+    }
+
+    /** The two of Dolby Vision are there on the RS 20 and the T10 that have them. The Z9X and the others say why their list is closed. */
+    @Test
+    void aFilmInDolbyVisionLeavesOnlyItsOwnModesOpen() {
+        Snapshot plain = in(false, 9, 2), dolby = in(false, 101, 2);
+        plain.picture = GmpfRules.pictureNow(9, Set.of(), null);
+        dolby.picture = GmpfRules.pictureNow(101, Set.of(), "dv_dark");
+        for (String press : new String[] {null, "sport", "dv_bright"}) eq("without them, " + press, "rules_dv_active", note(FeatureId.PICTURE_MODE, press, plain));
+        eq("the list", null, note(FeatureId.PICTURE_MODE, null, dolby));
+        eq("the other one", null, note(FeatureId.PICTURE_MODE, "dv_bright", dolby));
+        eq("any other mode", "rules_dv_active", note(FeatureId.PICTURE_MODE, "sport", dolby));
+        Snapshot game = in(true, 4, 2);
+        game.picture = GmpfRules.pictureNow(4, Set.of(), "dv_dark");
+        eq("a game", "blocked_game", note(FeatureId.PICTURE_MODE, "dv_bright", game));
     }
 
     @Test

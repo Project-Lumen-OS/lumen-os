@@ -5,8 +5,5 @@
   "note": "RS 20 Plus (G0063, Product_athena): the RS 20 profile, stock tree settings_tree_product_athena (devices/g0063/stock.tsv).",
   "features": {
     "network.hotspot": {"name": "Lumen RS 20 Plus", "iface": "ap0"}
-  },
-  "off": {
-    "picture.dv_screen picture.dv_screen.size picture.dv_screen.gain": "support_dolby_vision is false in its feature.xml"
   }
 }

@@ -153,7 +153,7 @@ final class GmpfModules implements ProjectorModules {
         if (Family.gameMode()) s.add(ModuleStep.of("GmpfGame", () -> GmpfGame.install(app)));
         // the signal panel: a stable new HDMI signal may show its card
         s.add(ModuleStep.of("SignalPanel", () -> {
-            SignalPanel.install(app, new GmpfSignalReader(raw -> Family.pictureNow(app, raw), GmpfTables::memcToken), new MenuSignalText());
+            SignalPanel.install(app, new GmpfSignalReader(Family.picture(app), GmpfTables::memcToken), new MenuSignalText());
             TvEvents.add(SignalPanel::onTvEvent);
         }));
         s.add(ModuleStep.of("SensorPanel", () -> SensorPanel.install(app, new GmpfSensorReader())));

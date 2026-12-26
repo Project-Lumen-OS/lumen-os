@@ -6,7 +6,6 @@ import android.media.AudioDeviceCallback;
 import android.os.Handler;
 import android.util.Log;
 
-import org.lumen.menu.PictureNow;
 import org.lumen.projector.audio.AudioPorts;
 import org.lumen.projector.hal.Gmpf2Client;
 import org.lumen.projector.hal.GmpfClient;
@@ -14,7 +13,7 @@ import org.lumen.projector.host.KeyActions;
 import org.lumen.projector.host.MenuParts;
 import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.FamilyColorSpace;
-import org.lumen.projector.panel.GmpfRules;
+import org.lumen.projector.panel.GmpfSignalReader;
 import org.lumen.projector.panel.HidlRows;
 import org.lumen.projector.panel.PanelRules;
 import org.lumen.projector.panel.RefusalReason;
@@ -194,8 +193,8 @@ public final class Family {
     public static void onHdmiPlayerStart(Context app, org.lumen.projector.hal.GmpfClient g) {
     }
 
-    /** panel.GmpfSignalReader, HAL thread: the picture mode of a 666 answer, as the menu names it. */
-    public static PictureNow pictureNow(Context app, Integer raw) { return GmpfRules.pictureNow(raw, java.util.Collections.emptySet()); }
+    /** panel.GmpfSignalReader: the picture mode, as the menu names it. */
+    public static GmpfSignalReader.Picture picture(Context app) { return HidlRows.picture(app); }
 
     /**
      * Lumen Core's colour space control (panel.FamilyColorSpace), HAL thread, no toast: null when 112 may be sent, else the

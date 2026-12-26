@@ -94,7 +94,7 @@ final class HidlFamily implements GmpfFamily {
 
     @Override public void keepsAll() {
         String[] pairs = {"683", "682", "681", "680", "679", "678", "677", "676", "675", "674", "673", "672", "671", "670", "655", "651", "112", "111", "27", "26",
-                "625", "622", "g2 290", "g2 289", "g2 30", "g2 28", "g2 15", "g2 16", "g2 270", "g2 269", "g2 284", "g2 283", "g2 323", "g2 330", "g2 327", "g2 326", "g2 329", "g2 328"};
+                "625", "622", "624", "623", "g2 290", "g2 289", "g2 30", "g2 28", "g2 15", "g2 16", "g2 270", "g2 269", "g2 284", "g2 283", "g2 323", "g2 330", "g2 327", "g2 326", "g2 329", "g2 328"};
         for (int i = 0; i < pairs.length; i += 2) Vendor.keeps(pairs[i], pairs[i + 1]);
         Map<Integer, int[]> points = new HashMap<>();
         Map<Integer, byte[]> colors = new HashMap<>();

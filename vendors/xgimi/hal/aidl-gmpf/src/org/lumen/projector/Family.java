@@ -7,7 +7,6 @@ import android.media.AudioManager;
 import android.os.Handler;
 import android.util.Log;
 
-import org.lumen.menu.PictureNow;
 import org.lumen.projector.display.RuntimeStereoHal;
 import org.lumen.projector.hal.AidlFeatures;
 import org.lumen.projector.hal.Gmpf2Client;
@@ -18,7 +17,7 @@ import org.lumen.projector.host.ModuleStep;
 import org.lumen.projector.host.ProjectorModules;
 import org.lumen.projector.panel.AidlRows;
 import org.lumen.projector.panel.FamilyColorSpace;
-import org.lumen.projector.panel.GmpfRules;
+import org.lumen.projector.panel.GmpfSignalReader;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.StrNotice;
 
@@ -183,8 +182,8 @@ public final class Family {
         return AidlFeatures.on(AidlFeatures.F.GAME_MODE);
     }
 
-    /** panel.GmpfSignalReader, HAL thread: the picture mode of a TV 34 answer, as the menu names it. */
-    public static PictureNow pictureNow(Context app, Integer raw) { return GmpfRules.pictureNow(raw, AidlRows.userModes(app)); }
+    /** panel.GmpfSignalReader: the picture mode, as the menu names it. */
+    public static GmpfSignalReader.Picture picture(Context app) { return g -> AidlRows.pictureNow(app, g.getPictureModeRaw()); }
 
     /**
      * Lumen Core's colour space control (panel.FamilyColorSpace), HAL thread, no toast: null when 112 may be sent, else the

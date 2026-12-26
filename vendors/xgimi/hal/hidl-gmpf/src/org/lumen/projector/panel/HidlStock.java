@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.projector.panel;
 
+import org.lumen.aipq.DolbyMode;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.PictureSettingsRule;
 import org.lumen.menu.ProjectorFeatures.Confirm;
 import org.lumen.menu.ProjectorFeatures.Note;
@@ -89,7 +91,7 @@ final class HidlStock implements GmpfStock {
         switch (f) {
             case LAMP:
             case BOOST: return light(in);
-            case PICTURE_MODE: return note(PanelRules.pictureMode(values(in), in.gamePicture()), true);
+            case PICTURE_MODE: return pictureMode(value, in);
             case PICTURE_COLOR_TEMP: return first(page(f, in), note(PanelRules.colorTemp(values(in)), true));
             case PICTURE_MEMC: return first(page(f, in), Boolean.TRUE.equals(in.nativeFps) ? Note.titled("pro_memc_blocked") : null);
             case PICTURE_ULTRA120: return first(page(f, in), "on".equals(value) ? ultra120(in) : null);
@@ -132,6 +134,13 @@ final class HidlStock implements GmpfStock {
             case GAME_ALLM: return in.allm == null;
             default: return false;
         }
+    }
+
+    /** A film in Dolby Vision closes the picture modes. Where the model has two for it, the list stays open for these ({@code value} null: the list itself). */
+    private static Note pictureMode(String value, Snapshot in) {
+        RefusalReason why = PanelRules.pictureMode(values(in), in.gamePicture());
+        boolean itsOwn = in.picture.kind == PictureNow.Kind.DOLBY && (value == null || DolbyMode.mode(value) >= 0);
+        return why == RefusalReason.DOLBY_VISION && itsOwn ? null : note(why, true);
     }
 
     private Note page(FeatureId f, Snapshot in) { return GmpfRules.page(this, f, in); }

@@ -147,6 +147,7 @@ public enum GmpfOp {
     SET_DIGITAL_ZOOM_STEP("setDigitalZoomStep"),
     SET_DLP_LUMENS_LEVEL("setDlpLumensLevel"),
     SET_DLP_LUMENS_MODE("setDlpLumensMode"),
+    SET_DOLBY_VISION_PIC_MODE("setDolbyVisionPicMode"),
     SET_DOLBY_VISION_TMAX("setDolbyVisionTmax"),
     SET_DTS_EFFECTS_ENABLE("setDtsEffectsEnable"),
     SET_DYNAMIC_BLACK_LEVEL("setDynamicBlackLevel"),

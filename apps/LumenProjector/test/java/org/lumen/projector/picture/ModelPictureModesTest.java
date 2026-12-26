@@ -4,10 +4,12 @@ package org.lumen.projector.picture;
 import static com.google.common.truth.Truth.assertThat;
 import static com.google.common.truth.Truth.assertWithMessage;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.aipq.DolbyMode;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.MenuProfile;
 
@@ -29,8 +31,9 @@ public final class ModelPictureModesTest {
             MenuProfile menu = ModelTables.menu(m.getKey());
             PictureModes modes = ModelTables.modes(m.getValue());
             for (FeatureId f : LISTS) {
-                assertWithMessage(m.getKey() + " " + f + " in " + m.getValue()).that(modes.tokens(f))
-                        .containsExactlyElementsIn(menu.has(f) ? menu.options(f) : List.of()).inOrder();
+                List<String> options = new ArrayList<>(menu.has(f) ? menu.options(f) : List.of());
+                options.removeIf(o -> DolbyMode.mode(o) >= 0);                    // these two are no value of setPictureMode
+                assertWithMessage(m.getKey() + " " + f + " in " + m.getValue()).that(modes.tokens(f)).containsExactlyElementsIn(options).inOrder();
             }
             assertWithMessage(m.getKey() + ": the game picture is the vendor's own").that(modes.mode(4)).isNull();
         }

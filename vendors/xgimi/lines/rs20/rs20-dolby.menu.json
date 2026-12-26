@@ -1,0 +1,14 @@
+{
+  "include": "vendors/xgimi/lines/rs20/rs20.menu.json",
+  "note": "The RS 20 line with Dolby Vision: support_dolby_vision is true in the feature.xml of the Ultra (G0067), the Pro Master (G0077), the Ultra Master (G0078), the Pro (G0088), the Pro Max Highlight (G0089) and the T10 (G0070). Their firmware families are those of the models without it, so each family has a menu layer on this one beside its own (menu lines of vendors/xgimi/hal-tables/gmpf-hidl-*/hal/codes.from).",
+  "features": {
+    "picture.mode": {
+      "note": "with image_mode_picture_dolby_bright and image_mode_picture_dolby_soft of the stock list, which are for a film in Dolby Vision alone and the only ones then (IGmpf 623 and 624)",
+      "options": ["ai", "sport", "hdr_vivid", "color_accuracy", "office", "performance", "dv_bright", "dv_dark"],
+      "support": {"hdr_vivid": ["hdr_vivid"], "color_accuracy": ["sdr", "hdr", "hdr10"], "dv_bright": ["dolby"], "dv_dark": ["dolby"]}
+    },
+    "picture.dv_screen": {},
+    "picture.dv_screen.size": {"options": ["80", "88", "90", "100", "110", "120", "130", "140", "150", "160", "170", "180", "190", "200", "250", "300"], "ordered": true},
+    "picture.dv_screen.gain": {"options": ["5", "6", "7", "8", "9", "10", "11", "12", "13", "14", "15", "16", "17", "18", "19", "20"], "ordered": true}
+  }
+}

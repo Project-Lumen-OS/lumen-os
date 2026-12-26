@@ -6,10 +6,12 @@ import static org.lumen.projector.utils.KstFrames.isFullFrame;
 import android.content.Context;
 import android.util.Log;
 
+import org.lumen.aipq.DolbyMode;
 import org.lumen.aipq.DolbyScreen;
 import org.lumen.aipq.StyleFilter;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.menu.FeatureId;
+import org.lumen.menu.PictureNow;
 import org.lumen.menu.ProjectorFeatures.Note;
 import org.lumen.menu.ProjectorFeatures.Result;
 import org.lumen.menu.ThreeDMode;
@@ -31,21 +33,25 @@ import org.lumen.projector.hal.OutputTimingInfo;
 import org.lumen.projector.picture.ContrastHold;
 import org.lumen.system.UnitModel;
 
+import java.util.Set;
 import java.util.function.Consumer;
 import java.util.function.IntPredicate;
 
 /**
  * What only the HIDL gmpf projectors (Z9X, RS 20, T10) have in the menu: 3D with the two options for it, Ultra 120 Hz, the
- * original frame rate, AI contrast, super resolution, the style filter, the screen of Dolby Vision, the sound enhancement, the volume leveling, the level
+ * original frame rate, AI contrast, super resolution, the style filter, the picture modes and the screen of Dolby Vision, the sound enhancement, the volume leveling, the level
  * angles and the high altitude mode; and their stock's own calls
  * around Boost, the colour space, the dynamic black and the restore of the picture.
  */
 public final class HidlRows extends GmpfOwnRows {
     private final StereoRun stereo;
+    /** The list of this model has the two picture modes of Dolby Vision. */
+    private final boolean dolbyModes;
 
     private HidlRows(GmpfFeatures menu) {
         super(menu);
         stereo = new StereoRun(new HidlStereo(app));
+        dolbyModes = menu.has(FeatureId.PICTURE_MODE, DolbyMode.token(DolbyMode.BRIGHT));
     }
 
     /** The calls of the game mode of these projectors. */
@@ -75,6 +81,26 @@ public final class HidlRows extends GmpfOwnRows {
         in.dolbyGain = listed(read(g::dvGain), DolbyScreen::isGain);
     }
 
+    @Override PictureNow picture(Snapshot in, GmpfClient g) { return pictureNow(in.pictureMode, dolbyModes ? in.hdr : null, g); }
+
+    /** The same for the signal card. */
+    public static GmpfSignalReader.Picture picture(Context app) {
+        boolean dolby = MenuController.profile(app).options(FeatureId.PICTURE_MODE).contains(DolbyMode.token(DolbyMode.BRIGHT));
+        return g -> pictureNow(g.getPictureModeRaw(), dolby ? Integer.valueOf(g.getHdrType()) : null, g);
+    }
+
+    /**
+     * A film in Dolby Vision has a mode of its own, and the number of getPictureMode is none then (stock PictureFactory.handleDolbyVideo). {@code hdr}: null on a
+     * model without the two.
+     */
+    private static PictureNow pictureNow(Integer raw, Integer hdr, GmpfClient g) {
+        if (hdr == null || !DolbyScreen.shown(hdr)) return GmpfRules.pictureNow(raw, Set.of(), null);
+        Integer mode = read(g::dvMode);
+        if (mode == null) return GmpfRules.UNREAD;
+        String token = DolbyMode.token(mode);
+        return GmpfRules.pictureNow(raw, Set.of(), token != null ? token : PictureNow.OTHER);
+    }
+
     @Override LevelAngles angles() {
         return menu.has(FeatureId.KEYSTONE_ANGLE_H) || menu.has(FeatureId.KEYSTONE_ANGLE_V) ? HidlAngles.of(app, menu.has(FeatureId.KEYSTONE_ON_MOVE)) : null;
     }
@@ -84,6 +110,7 @@ public final class HidlRows extends GmpfOwnRows {
 
     @Override boolean set(FeatureId f, String v, boolean confirmed, Consumer<Result> cb) {
         switch (f) {
+            case PICTURE_MODE: return dolbyMode(f, v, cb);
             case PICTURE_3D: return stereo(f, v, cb);
             case SOUND_ENHANCEMENT: return enhancement(f, v, cb);
             case PICTURE_DV_SCREEN_SIZE: return dolbyScreen(f, v, DolbyScreen::isSize, DolbyScreen::size, cb);
@@ -136,6 +163,17 @@ public final class HidlRows extends GmpfOwnRows {
             default:
                 return false;
         }
+    }
+
+    /** One of the two picture modes of Dolby Vision. The others are the common row's. */
+    private boolean dolbyMode(FeatureId f, String v, Consumer<Result> cb) {
+        final int mode = DolbyMode.mode(v);
+        if (mode < 0 || !dolbyModes) return false;
+        menu.write(f, "dolby vision mode " + v, (g, g2) -> {
+            if (!DolbyScreen.shown(g.getHdrType())) return Result.refused(null, null);
+            return DolbyMode.set(g, mode) ? null : Result.failed(null);
+        }, cb);
+        return true;
     }
 
     private interface DolbySet { int to(DolbyScreen.Port p, int v) throws Exception; }

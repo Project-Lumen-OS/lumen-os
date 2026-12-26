@@ -97,6 +97,9 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     /** The menu of this model has the row. */
     boolean has(FeatureId f) { return rows.has(f); }
 
+    /** The list of this model's row has the option. */
+    boolean has(FeatureId f, String option) { return rows.options(f).contains(option); }
+
     /** The page that follows every read, on the main thread. */
     void onRead(Consumer<Snapshot> page) { this.page = page; }
 
@@ -132,7 +135,7 @@ public final class GmpfFeatures implements ProjectorFeatures, ProjectorFeatures.
     /** HAL thread. */
     Snapshot readNow(GmpfClient g, Gmpf2Client g2) {
         Snapshot in = SnapshotReader.read(g, g2);
-        in.picture = GmpfRules.pictureNow(in.pictureMode, own.userModes());
+        in.picture = own.picture(in, g);
         in.hdmiShown = HdmiPorts.showing(app);
         if (GmpfCorners.pausedForAngles(app)) in.keystoneOnMove = true;
         own.read(in, g, g2);

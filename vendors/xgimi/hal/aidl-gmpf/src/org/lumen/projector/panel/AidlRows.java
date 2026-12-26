@@ -58,7 +58,7 @@ public final class AidlRows extends GmpfOwnRows {
         return AidlFeatures.on(AidlFeatures.F.CUSTOM_PICTURE_MODE) ? CustomPictures.ids(c) : Collections.emptySet();
     }
 
-    @Override Set<Integer> userModes() { return userModes(app); }
+    @Override PictureNow picture(Snapshot in, GmpfClient g) { return now(in.pictureMode); }
 
     /** Never asks (whether the stock does is not known); the way to the ceiling switches the push-pull screen off. */
     @Override PlacementRows placement() { return new PlacementRows(PlacementRows.Question.NONE, false, true); }
@@ -187,7 +187,10 @@ public final class AidlRows extends GmpfOwnRows {
         return mode;
     }
 
-    private PictureNow now(Integer raw) { return GmpfRules.pictureNow(raw, userModes(app)); }
+    private PictureNow now(Integer raw) { return pictureNow(app, raw); }
+
+    /** What an answer of getPictureMode is, a mode of the user too. */
+    public static PictureNow pictureNow(Context c, Integer raw) { return GmpfRules.pictureNow(raw, userModes(c), null); }
 
     private static ElderColorRule.Port elderPort(GmpfClient g) {
         return new ElderColorRule.Port() {
