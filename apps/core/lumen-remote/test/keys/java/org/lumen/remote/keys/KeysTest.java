@@ -17,6 +17,8 @@ import java.util.Locale;
 import javax.imageio.ImageIO;
 
 import org.junit.jupiter.api.Test;
+import org.lumen.parental.Door;
+import org.lumen.parental.ParentalClient;
 import org.lumen.ui.TvFocus;
 
 /**
@@ -68,6 +70,25 @@ final class KeysTest {
     }
 
     /** Each key by what is printed on it (keys.tsv name: stock evidence), the keyboard keys by their own label. */
+    /** A key opens an app past nothing: the password screen starts it, or nobody does while Lumen Home gives no answer. */
+    @Test void theChildLockIsAskedBeforeAnApp() throws Exception {
+        FakeContext c = apps(ctx(""));
+        KeyBinds.of(c).set(MACRO_4, NETFLIX);
+        try {
+            for (Door says : new Door[] {Door.ASKED, Door.UNKNOWN, Door.OPEN}) {
+                ParentalClient.says = says;
+                TvFocus.SHOWN.clear();
+                KeyBind.onGlobalKey(c, down(MACRO_4), true);
+                ok(says + ": the key is taken", KeyBind.onGlobalKey(c, up(MACRO_4), true));
+                ok(says + ": who starts it", c.started.size() == (says == Door.OPEN ? 1 : 0));
+                ok(says + ": the user is told", TvFocus.SHOWN.size() == (says == Door.UNKNOWN ? 1 : 0));
+                ok(says + ": the key keeps it", NETFLIX.equals(KeyBinds.of(c).app(MACRO_4)));
+            }
+        } finally {
+            ParentalClient.says = Door.OPEN;
+        }
+    }
+
     @Test void theNamesOnTheKeys() throws Exception {
         Object[][] want = {
                 {235, "Кнопка Youku", "Youku button"}, {TV_TERRESTRIAL_DIGITAL, "Кнопка Tencent Video", "Tencent Video button"},

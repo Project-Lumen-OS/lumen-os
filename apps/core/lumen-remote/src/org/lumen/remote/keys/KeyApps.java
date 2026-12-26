@@ -10,14 +10,24 @@ import android.graphics.drawable.Drawable;
 import android.os.PowerManager;
 import android.util.Log;
 
+import org.lumen.parental.Door;
+import org.lumen.parental.ParentalClient;
+import org.lumen.projector.R;
+import org.lumen.ui.TvFocus;
+
 import java.text.Collator;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.concurrent.Executor;
+import java.util.concurrent.Executors;
 
 /** The apps a key can open: what is installed and launchable, its name and icon, and the launch itself. */
 final class KeyApps {
+    /** Lumen Home answers for the child lock, so the main thread does not wait for it. */
+    static Executor door = Executors.newSingleThreadExecutor(r -> new Thread(r, "lumen-keys"));
+
     private KeyApps() {}
 
     /** Installed apps with a TV (Leanback) or normal launcher entry, by name in the current language; this app left out. */
@@ -75,19 +85,27 @@ final class KeyApps {
         }
     }
 
-    /** Starts the app over whatever is in front (a running screen saver ends first); false when it cannot start. */
+    /** Starts the app over whatever is in front (a running screen saver ends first), once the child lock lets it; false when there is none to start. */
     static boolean launch(Context c, String pkg) {
         Intent i = launchIntent(c, pkg);
         if (i == null) return false;
         i.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        door.execute(() -> start(c, pkg, i));
+        return true;
+    }
+
+    private static void start(Context c, String pkg, Intent i) {
         try {
+            Door answer = ParentalClient.door(c, pkg, i);
+            Log.i(KeyBinds.TAG, "open " + pkg + ": " + answer);
+            if (answer == Door.UNKNOWN) {
+                TvFocus.toast(c, R.string.lumen_remote_keys_later, true);
+                return;
+            }
             endScreensaver(c);
-            c.startActivity(i);
-            Log.i(KeyBinds.TAG, "open " + pkg);
-            return true;
-        } catch (Throwable t) {
-            Log.w(KeyBinds.TAG, "open " + pkg + ": " + t);
-            return false;
+            if (answer == Door.OPEN) c.startActivity(i);                // ASKED: the password screen starts it
+        } catch (RuntimeException e) {
+            Log.w(KeyBinds.TAG, "open " + pkg + ": " + e);
         }
     }
 

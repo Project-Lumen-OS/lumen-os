@@ -90,6 +90,31 @@ en = "Fewer errors: the power key or the gear right after the start, the end of 
 ru = "Меньше ошибок: кнопка питания или шестерёнка сразу после запуска, выход из заставки с часами и ползунок на странице, которая закрывается, больше не приводят к ошибке Android. Если приложение упало при запуске, вернётся главный экран и скажет об этом."
 
 [[note]]
+id = "focus-key"
+day = "2026-12-27"
+for = "x50 titan rs20 t10 rs30 mira aura hb z9x"
+from = "focus-key-1227.md"
+en = "The page of the focus shows the focus key of the remote that you use, not of the one that the model usually comes with."
+ru = "На странице фокуса показана кнопка фокуса именно того пульта, которым вы пользуетесь, а не того, с которым модель обычно продаётся."
+
+[[note]]
+id = "keys-child-lock"
+day = "2026-12-27"
+for = "all"
+from = "keys-child-lock-1227.md"
+en = "A button of the remote that opens an app asks for the password of the child lock too."
+ru = "Кнопка пульта, которая открывает приложение, тоже спрашивает пароль детского режима."
+short = ["Buttons of the remote ask for the password of the child lock.", "Кнопки пульта спрашивают пароль детского режима."]
+
+[[note]]
+id = "inputs-steady"
+day = "2026-12-27"
+for = "all"
+from = "inputs-1227.md"
+en = "HDMI: a refused switch of the input is tried once more, and after a console has turned the projector on nobody asks for the remote."
+ru = "HDMI: если проектор отказался переключить вход, Lumen OS пробует ещё раз, а после включения от приставки не спрашивает про пульт."
+
+[[note]]
 id = "files-waits"
 day = "2026-12-26"
 for = "all"

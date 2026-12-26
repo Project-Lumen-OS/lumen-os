@@ -1,0 +1,6 @@
+- JMGO N5S: the first setup pairs the remote of JMGO by itself. Before, it knew the names of the remotes of XGIMI only.
+- HDMI: when the projector refuses to switch to an input, Lumen OS reads which input is really there and tries once more. Before, it took the refused input for the one on the screen.
+- Nobody is asked for a missing remote after an HDMI device has turned the projector on, also when no remote is paired.
+- The options of the HDMI inputs are on the disk when the menu says that they are saved, also if the power goes right after it.
+- The card with the sensors goes on after the service of the projector was away for a moment.
+- Checked by tests, not yet on a projector.

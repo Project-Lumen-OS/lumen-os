@@ -30,6 +30,8 @@ import org.lumen.testkit.AppTexts;
 
 /** A projector app: prefs in memory, a fake package list, the module texts of one language. */
 final class FakeContext extends Context {
+    static { KeyApps.door = Runnable::run; }
+
     final Map<String, MemPrefs> prefs = new HashMap<>();
     final FakePm pm = new FakePm();
     final ContentResolver resolver = new ContentResolver();

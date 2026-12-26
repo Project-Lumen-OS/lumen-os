@@ -71,6 +71,8 @@ In the menu it is the row "Remote buttons" beside the pairing row (`settings.rem
   UP, a held remote key opens its choice. A key with nothing keeps its normal action (the stock shortcut key 184 the
   app list, the custom keys 1 to 4 ask which app). An app that is gone loses the key, which works as before again.
   While the screen is open keys run nothing, while it waits for a key it gets every key except power.
+- Child lock: an app that a key opens passes the door of lumen-parental first (`ParentalClient.door`). Lumen Home answers, off the main thread:
+  start it, the password screen starts it, or nobody does while there is no answer.
 - Module hook (`KeyHook`): a module that must see keys while something of its own is on screen (lumen-signal
   `CardHold`: holding OK on a developer card) sets one hook. While it is set KeyFilterService runs and asks the hook
   first, a key it does not take goes on unchanged; cleared, the filter runs only for the keyboard binds again.

@@ -1,0 +1,1 @@
+- The page of the focus shows the focus key of the remote that you use. Lumen OS asks the remote once over Bluetooth what kind it is, as the original system does. Until now the picture was that of the remote that the model usually comes with. A remote whose kind is not known yet keeps that picture. Checked by tests, not yet on a projector.
