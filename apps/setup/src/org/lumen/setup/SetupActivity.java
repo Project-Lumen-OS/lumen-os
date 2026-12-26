@@ -178,7 +178,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             return;
         }
         if (FirstSetup.done(this)) {
-            if (state.launcherApplied() || SetupState.STATE_DONE.equals(st)) {
+            if (state.launcherApplied() || SetupState.STATE_DONE.equals(st) || HomeApp.chosen(this) != null) {
                 runFinish("the setup is over");
                 return;
             }

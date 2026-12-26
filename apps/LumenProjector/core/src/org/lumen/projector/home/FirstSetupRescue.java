@@ -12,8 +12,9 @@ import org.lumen.system.FirstSetup;
 import org.lumen.system.SetupWizard;
 
 /**
- * A first setup that nobody would end. Until it is over the projector keeps its app keys, Source, the microphone and HOME to itself, so
- * no image and no power cut may leave it there. The same on every projector, once at each boot; it never takes a flag back.
+ * A first setup that nobody would end. Until it is over the projector keeps its app keys, Source, the microphone and HOME to itself, and
+ * while the wizard is on something of its end is still to do, so no image and no power cut may leave it there. The same on every
+ * projector, once at each boot; it never takes a flag back.
  */
 public final class FirstSetupRescue {
     private static final String TAG = "LumenLauncher";
@@ -39,16 +40,15 @@ public final class FirstSetupRescue {
     }
 
     /**
-     * The end of the wizard gives the home screen its role before it writes the flags. A power cut between the two leaves a wizard that is
-     * not the home screen any more, so nobody would start it: it is started here and goes on where it was. While HOME leads to the wizard
-     * Android starts it by itself.
+     * The end of the wizard gives the home screen its role, writes the flags, and turns the wizard off last. A power cut anywhere behind the
+     * role leaves a wizard that is on and not the home screen any more, so nobody would start it: it is started here and goes on where it
+     * was, with the flags or without them. While HOME leads to the wizard Android starts it by itself.
      */
     private static void goOn(Context app) {
-        if (FirstSetup.done(app)) return;
         ResolveInfo home = app.getPackageManager().resolveActivity(new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME), PackageManager.MATCH_DEFAULT_ONLY);
         String pkg = home == null || home.activityInfo == null ? null : home.activityInfo.packageName;
         if (SetupWizard.ACTIVITY.getPackageName().equals(pkg)) return;
-        Log.w(TAG, "first setup: not over, and HOME leads to " + pkg + ": the wizard goes on");
+        Log.w(TAG, "first setup: over: " + FirstSetup.done(app) + ", the wizard is on and HOME leads to " + pkg + ": it goes on");
         Ui.main().post(() -> {
             try {
                 app.startActivity(new Intent(Intent.ACTION_MAIN).setComponent(SetupWizard.ACTIVITY).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK));

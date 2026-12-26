@@ -70,9 +70,14 @@ public final class Finisher {
         return did;
     }
 
-    /** The one to switch to, null when there is nothing to do: it was switched before, or there is no home screen at all. */
+    /**
+     * The one to switch to, null when there is nothing to do: it was switched before, or there is no home screen at all. Once the flags are
+     * written, the choice that Android has is the one that counts: this end was cut short behind the home screen, and the user may have
+     * switched since. Without that setting nothing was switched for good, whatever is written here: a power cut can take the last settings.
+     */
     private static HomeApp wanted(Context c, SetupState st) {
-        if (st.launcherApplied() || SetupState.STATE_DONE.equals(st.state())) return null;
+        if (SetupState.STATE_DONE.equals(st.state())) return null;
+        if (HomeApp.chosen(c) != null && (st.launcherApplied() || FirstSetup.done(c))) return null;
         HomeApp choice = st.launcher();
         return choice != null ? choice : HomeApp.first(c);
     }
@@ -95,6 +100,7 @@ public final class Finisher {
 
     private static Did writeDown(Context c, SetupState st) {
         HomeApp h = wanted(c, st);
+        if (h == null) return Did.NOT_NEEDED;
         HomeApp.choose(c, h);
         return HomeApp.chosen(c) == h ? Did.DONE : Did.FAILED;
     }
@@ -124,7 +130,8 @@ public final class Finisher {
     public static Intent homeIntent(Context c, SetupState st) {
         Intent home = new Intent(Intent.ACTION_MAIN).addCategory(Intent.CATEGORY_HOME)
                 .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-        HomeApp h = st.launcher() != null ? st.launcher() : HomeApp.first(c);
+        HomeApp h = HomeApp.chosen(c);
+        if (h == null) h = st.launcher() != null ? st.launcher() : HomeApp.first(c);
         return h == null || !SetupWizard.on(c) ? home : home.setPackage(h.pkg);
     }
 }

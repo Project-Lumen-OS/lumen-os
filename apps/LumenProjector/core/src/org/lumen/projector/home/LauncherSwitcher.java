@@ -22,7 +22,6 @@ import org.lumen.projector.Ui;
 import org.lumen.projector.ui.Notify;
 import org.lumen.system.FirstSetup;
 import org.lumen.system.HomeApp;
-import org.lumen.system.SetupWizard;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -56,9 +55,9 @@ import java.util.concurrent.atomic.AtomicReference;
  * (user-initiated switches outside the first-run setup). A refused role keeps the old state (the setting
  * is put back) and shows a card.
  *
- * <b>ensure()</b> at boot: a no-op until the first setup is over and has turned itself off ({@link FirstSetup},
- * {@link SetupWizard}: it must never take HOME from the wizard); a missing setting means "undecided"
- * and nothing happens; otherwise the role holder and the enabled states are repaired silently (a Play
+ * <b>ensure()</b> at boot: a no-op until the first setup is over ({@link FirstSetup}: it must never take HOME from
+ * the wizard); a missing setting means "undecided" and nothing happens, a wizard that is still on may ask then. With
+ * both the wizard has nothing left but to turn itself off ({@link FirstSetupRescue}), and is not waited for; otherwise the role holder and the enabled states are repaired silently (a Play
  * update re-enabling tvlauncher, an image update), never starting HOME.
  *
  * HOME priorities: LumenSetup 10 (priv-app), Lumen Home 3, tvlauncher 2, so the fallback holder is
@@ -369,7 +368,7 @@ public final class LauncherSwitcher {
     }
 
     private static void ensureNow(Context app) {
-        if (!FirstSetup.done(app) || SetupWizard.on(app)) {
+        if (!FirstSetup.done(app)) {
             Log.i(TAG, "ensure: the first setup is not over, the home screen is its choice");
             return;
         }

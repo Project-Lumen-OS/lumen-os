@@ -129,6 +129,43 @@ public final class FinisherTest {
         assertThat(ProjectorApp.asked).isNull();
     }
 
+    /** The power went behind the last flag and before the rest: the next start does the rest, and leaves the home screen as it is now. */
+    @Test public void anEndCutShortBehindTheFlagsGoesOn() {
+        st.setState(SetupState.STATE_FINISHING);
+        HomeApp.choose(app, HomeApp.CLASSIC);
+        assertThat(SetupWizard.end(app)).isTrue();
+        assertThat(SetupWizard.on(app)).isTrue();
+        HomeApp.choose(app, HomeApp.LUMEN);                     // the user has switched since
+        ProjectorApp.asked = null;
+        assertThat(Finisher.run(app, new SetupState(app), false)).isEqualTo(Missing.NOTHING);
+        over(true);
+        assertThat(ProjectorApp.asked).isNull();
+        assertThat(HomeApp.chosen(app)).isEqualTo(HomeApp.LUMEN);
+        assertThat(shadowOf(app).getBroadcastIntents().stream().map(Intent::getPackage)).contains(Sys.PKG_GMS);
+    }
+
+    /** The power went between "done" and the wizard that turns itself off. */
+    @Test public void aWizardThatIsStillOnBehindDoneTurnsItselfOff() {
+        HomeApp.choose(app, HomeApp.LUMEN);
+        assertThat(SetupWizard.end(app)).isTrue();
+        st.setState(SetupState.STATE_DONE);
+        ProjectorApp.asked = null;
+        assertThat(Finisher.run(app, st, false)).isEqualTo(Missing.NOTHING);
+        over(true);
+        assertThat(ProjectorApp.asked).isNull();
+        assertThat(HomeApp.chosen(app)).isEqualTo(HomeApp.LUMEN);
+    }
+
+    /** The settings are younger than what the setup has written itself, and the power cut has taken them: the choice is made again. */
+    @Test public void aChoiceThatThePowerCutTookIsMadeAgain() {
+        st.setState(SetupState.STATE_FINISHING);
+        st.setLauncherApplied(true);
+        ProjectorApp.asked = null;
+        assertThat(Finisher.run(app, st, false)).isEqualTo(Missing.NOTHING);
+        over(true);
+        assertThat(ProjectorApp.asked).isEqualTo("classic");
+    }
+
     /** What it says to each request, "" and nothing: the home screen is switched. */
     public static final class ProjectorApp extends ContentProvider {
         static final Deque<String> says = new ArrayDeque<>();

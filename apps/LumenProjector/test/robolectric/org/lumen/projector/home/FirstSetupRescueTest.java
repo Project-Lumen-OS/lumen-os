@@ -19,6 +19,7 @@ import org.lumen.system.HomeApp;
 import org.lumen.system.SetupWizard;
 import org.robolectric.RobolectricTestRunner;
 import org.robolectric.RuntimeEnvironment;
+import org.robolectric.shadows.ShadowLog;
 
 /** A boot of a projector whose first setup is not over: somebody has to end it. */
 @RunWith(RobolectricTestRunner.class)
@@ -65,7 +66,21 @@ public final class FirstSetupRescueTest {
         activity(new ComponentName(HomeApp.LUMEN.pkg, "org.lumen.home.HomeActivity"), Intent.CATEGORY_HOME);
         assertThat(started().getComponent()).isEqualTo(SetupWizard.ACTIVITY);
         assertThat(FirstSetup.done(app)).isFalse();
-        SetupWizard.end(app);
+    }
+
+    /** A power cut behind the flags and before the wizard was off: it goes on at each start until it is off, and the home screen is looked after meanwhile. */
+    @Test public void aWizardThatIsOnBehindTheFlagsGoesOnToo() {
+        activity(SetupWizard.ACTIVITY, null);
+        activity(new ComponentName(HomeApp.LUMEN.pkg, "org.lumen.home.HomeActivity"), Intent.CATEGORY_HOME);
+        HomeApp.choose(app, HomeApp.LUMEN);
+        assertThat(SetupWizard.end(app)).isTrue();
+        assertThat(started().getComponent()).isEqualTo(SetupWizard.ACTIVITY);
+        assertThat(started().getComponent()).isEqualTo(SetupWizard.ACTIVITY);
+        LauncherSwitcher.ensure(app);
+        LauncherSwitcher.applySync(app, HomeApp.CLASSIC, "behind it, and not installed", 5_000);
+        assertThat(ShadowLog.getLogsForTag("LumenLauncher").stream().map(l -> l.msg).anyMatch(m -> m.startsWith("ensure: mode=" + HomeApp.LUMEN.id))).isTrue();
+        assertThat(HomeApp.chosen(app)).isEqualTo(HomeApp.LUMEN);
+        assertThat(SetupWizard.off(app)).isTrue();
         assertThat(started()).isNull();
     }
 
