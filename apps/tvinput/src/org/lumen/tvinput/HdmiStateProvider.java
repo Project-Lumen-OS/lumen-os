@@ -27,7 +27,7 @@ import android.util.Log;
  * when known title (what to call the device), brand and name (its own OSD name, never a placeholder). An absent
  * key means "not known". Changes are announced on {@link PortState#URI} (ContentResolver.notifyChange; a
  * ContentObserver needs this provider's permission).
- * Lumen OS 1.0 (CEC settings live in the projector's quick panel, cec spec 3.1 Prefs):
+ * The CEC settings of the projector's menu:
  * "get_cec_prefs" -> {cec_one_touch_play, cec_control, cec_internal_on_exit}; "set_cec_pref", arg = one
  * of those keys, extras {value: boolean} -> {ok}.
  * The HDMI options (the menu's HDMI page, lumen-hdmiports): "get_hdmi_prefs" -> {auto_switch_on_plug,

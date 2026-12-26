@@ -51,7 +51,7 @@ public final class TmdbNet {
     private static final int TIMEOUT_MS = 6000;
     /**
      * DNS over HTTPS, in this order. In Russia TMDB's own name servers answer 127.0.0.1 to Russian
-     * resolvers, so plain DoH gets the same (seen on the Z9X, 2026-10-20); Google with a client subnet
+     * resolvers, so plain DoH gets the same; Google with a client subnet
      * outside Russia (193.0.0.0/24, RIPE's own block) gets the real addresses. Cloudflare (no client
      * subnet) for networks where that fails. Only public A records count (a CNAME chain is followed by the
      * answer itself: its A records are read, the CNAMEs skipped).

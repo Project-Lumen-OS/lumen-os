@@ -25,12 +25,12 @@
      android.intent.extra.KEY_EVENT.
 -->
 
-<!-- Z9X v6.1 / v6.2 (org.lumen.overlay.framework, static RRO on "android", priority 2000).
+<!-- (org.lumen.overlay.framework, static RRO on "android", priority 2000).
      This file REPLACES TvFrameworkOverlay's res/xml/global_keys.xml as a whole, so its entries are
      copied below verbatim (device/google/atv/overlay/TvFrameworkOverlay/res/xml/global_keys.xml:31-35),
      except KEYCODE_TV_INPUT (com.google.android.tv is not in the image, so the Source key was
-     swallowed): v6 sent it to org.lumen.tvinput, v6.1 sends it to org.lumen.projector, whose
-     SourceOverlay shows the input chooser over the running video (v6.1 design).
+     swallowed): it goes to org.lumen.projector, whose
+     SourceOverlay shows the input chooser over the running video.
      Read by GlobalKeyManager.loadGlobalKeys (Lineage 21):
      root <global_keys version="1">, attributes keyCode / component / dispatchWhenNonInteractive,
      keyCode resolved by KeyEvent.keyCodeFromString. Each keyCode appears exactly once (the SparseArray
@@ -52,7 +52,7 @@
 
     <!-- ===== Z9X: org.lumen.tvinput (HDMI inputs) ===== -->
     <!-- Source key: BT scancode 430, IR 88 (SINGAL), keypad 225/268 = KEYCODE_TV_INPUT (above,
-         v6.1: org.lumen.projector input overlay). The direct keys stay here:
+         org.lumen.projector input overlay). The direct keys stay here:
          IR 68/82 and keypad 282/283 = direct HDMI 1 / HDMI 2. -->
     <key keyCode="KEYCODE_TV_INPUT_HDMI_1" component="org.lumen.tvinput/.GlobalKeyReceiver" />
     <key keyCode="KEYCODE_TV_INPUT_HDMI_2" component="org.lumen.tvinput/.GlobalKeyReceiver" />
@@ -106,7 +106,7 @@
          app. As a global key it never reaches the window in front either; KeyReceiver drops it. -->
     <key keyCode="KEYCODE_TV_DATA_SERVICE" component="org.lumen.projector/.KeyReceiver" />
 
-    <!-- ===== v6.2 own power key (module power) ===== -->
+    <!-- ===== the power key ===== -->
     <!-- The BT remote power button (BT scancode 113; other BT remotes c081/af02: 116) is
          KEYCODE_STB_POWER WAKE in the BT .kl files; IR (116/190), keypad (30/116/260) and factory
          remotes stay KEYCODE_POWER (system power: the fallback). STB_POWER is a valid global key

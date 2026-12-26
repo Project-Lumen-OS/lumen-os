@@ -28,7 +28,7 @@ import java.util.regex.Pattern;
  *   <li>"CEC list": the id is in a public CEC vendor id list: libCEC include/cectypes.h (enum cec_vendor_id)
  *       and v4l-utils utils/libcecutil/cec-info.cpp (cec_vendor2s).</li>
  *   <li>"IEEE": the block is assigned to that maker in the IEEE MA-L registry (read through Wireshark's
- *       manuf file, which is generated from it, on 2026-10-13). No public CEC list names the block these
+ *       manuf file, which is generated from it). No public CEC list names the block these
  *       makers' devices send, and they hold several blocks each, so the name decides first and the id is
  *       only a second chance.</li>
  * </ul>

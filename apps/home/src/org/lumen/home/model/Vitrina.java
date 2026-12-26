@@ -14,8 +14,8 @@ import org.lumen.ui.Grid;
  */
 public final class Vitrina {
     /**
-     * The round buttons of the bottom line: All apps, Customize Home (4PDA 2026-11-22: the Home settings were only behind
-     * a held OK, nobody found them) and Settings.
+     * The round buttons of the bottom line: All apps, Customize Home (behind
+     * a held OK alone nobody found it) and Settings.
      */
     public static final int ROUND_APPS = 0, ROUND_LAYOUT = 1, ROUND_SETTINGS = 2, ROUNDS = 3;
 

@@ -16,7 +16,7 @@ import java.util.Map;
 import org.junit.jupiter.api.Test;
 
 /**
- * Host tests of Customize Home (4PDA 2026-11-22): the stored layout (JSON, repair, folders), the looks as data, the
+ * Host tests of Customize Home: the stored layout (JSON, repair, folders), the looks as data, the
  * top level with folders, where the parts go for each layout, free up memory, the network mark, the settings backup
  * file, and the permissions that Free up memory needs.
  */
@@ -253,7 +253,7 @@ public final class LayoutTest {
         List<String> v = MemoryRules.victims(p, new HashSet<>(Arrays.asList("ime.app")));
         assertWithMessage("only background processes of user apps, never a protected one")
                 .that(v).isEqualTo(Arrays.asList("cached.app", "service.app"));
-        // Lumen's own apps the user leaves (a tester: Lumen Play stayed loaded after a film): closed by the same rule
+        // Lumen's own apps the user leaves (Lumen Play after a film): closed by the same rule
         List<MemoryRules.Proc> own = new ArrayList<>();
         own.add(new MemoryRules.Proc(Arrays.asList("org.lumen.play"), 400, true, 0));      // left after a film
         own.add(new MemoryRules.Proc(Arrays.asList("org.lumen.files"), 300, true, 0));
@@ -322,7 +322,7 @@ public final class LayoutTest {
     void permissions() throws Exception {
         // Android 14 ActivityManagerService.killBackgroundProcesses closes another package's processes only for a caller
         // holding KILL_ALL_BACKGROUND_PROCESSES (signature|privileged); without it it logs "Invalid packageName" and
-        // returns, so Free up memory closed nothing (user report 2026-12-01). FORCE_STOP_PACKAGES plays no part there.
+        // returns, so Free up memory closed nothing. FORCE_STOP_PACKAGES plays no part there.
         // The build of the image allows every privileged permission that the manifest asks for, and no other one.
         String manifest = read("AndroidManifest.xml");
         for (String permission : List.of("KILL_ALL_BACKGROUND_PROCESSES", "REAL_GET_TASKS", "GET_ACCOUNTS_PRIVILEGED"))

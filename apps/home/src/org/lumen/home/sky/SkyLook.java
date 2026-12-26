@@ -6,7 +6,7 @@ import org.lumen.ui.SolarCalc;
 /**
  * Everything the sky looks like at one minute (plain Java, host-testable): sun and moon on screen,
  * sky colours keyed by the sun elevation, daylight, season, weather, land colours, which motion layers
- * are on. Ported from the approved prototype D_Live (palette keyframes, overlays, season palettes);
+ * are on. Ported from the prototype D_Live (palette keyframes, overlays, season palettes);
  * coordinates are design px of a 1920x1080 frame. One instance per rendered frame; filled on the
  * render thread, then only read on the UI thread. The sky's colours are the picture itself (scene data like the pixels
  * of a photo), not the UI look: their lines carry {@code // theme: sky art}; the screensaver's text, scrims and fades

@@ -3,7 +3,7 @@ package org.lumen.setup;
 
 /**
  * The language of Lumen Setup's first screen: the one first-start setting of every image
- * (devices/_image/first_start_prop.txt, 2026-11-13: English on every model), which the image puts in
+ * (devices/_image/first_start_prop.txt, English on every model), which the image puts in
  * ro.product.locale. On fresh data zygote already starts in it. A /data that carries a language from before
  * (the stock firmware's, a value an older image saved, an unfinished trial) would show the remote step in
  * that language, and the language step only comes after it. So a run that has shown no step on this data

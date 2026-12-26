@@ -14,7 +14,7 @@ import org.lumen.home.Prefs;
 import java.util.Locale;
 
 /**
- * Weather by IP (user decision): IP geolocation (shared GeoIp chain) and
+ * Weather by IP: IP geolocation (shared GeoIp chain) and
  * Open-Meteo, keyless. Fetched only while Home is visible: geo at most every 6 h, forecast at most every
  * 30 min. Readings are shown up to 3 h old. No identifiers are sent.
  * Attribution: "Weather: Open-Meteo.com (CC BY 4.0)" in Customize > About.

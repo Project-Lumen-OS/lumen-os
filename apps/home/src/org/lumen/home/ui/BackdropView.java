@@ -30,7 +30,7 @@ import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
 
 /**
- * The Витрина's art (Home A, the approved mock home-v3 A_vitrina): the whole screen behind the shelf, chosen by
+ * The Витрина's art: the whole screen behind the shelf, chosen by
  * {@link ArtRule}.
  * <ul>
  *   <li>FULL: the art covers the screen, sharp, anchored at the top; its blurred copy takes over from y 560 to 700

@@ -119,7 +119,7 @@ final class HdmiInputs {
     }
 
     /**
-     * Lumen OS 1.0: our CEC child input of HdmiDeviceInfo id {@code deviceId} (parent = a port input),
+     * Our CEC child input of HdmiDeviceInfo id {@code deviceId} (parent = a port input),
      * or null.
      */
     static String findChildInputId(Context c, int deviceId) {
@@ -245,8 +245,8 @@ final class HdmiInputs {
     }
 
     /**
-     * A status message on the shared card of the projector app (V61 decision "one shared card for all
-     * notifications"); a notice of our own where the projector app does not take it. Any thread.
+     * A status message on the shared card of the projector app; a
+     * notice of our own where the projector app does not take it. Any thread.
      */
     static void notify(Context c, CharSequence text) {
         if (text == null || text.length() == 0) return;
@@ -264,7 +264,7 @@ final class HdmiInputs {
         }
     }
 
-    /** org.lumen.projector's lamp-only standby state (v6.5, its power.StandbyStateProvider). */
+    /** org.lumen.projector's lamp-only standby state (its power.StandbyStateProvider). */
     static final String PROJECTOR_STANDBY_AUTHORITY = "org.lumen.projector.standbystate";
     static final String PROJECTOR_STANDBY_METHOD = "standby_state";
     /** org.lumen.projector's STANDBY_CHANGED broadcast (extra "standby") and its signature permission. */
@@ -272,7 +272,7 @@ final class HdmiInputs {
     static final String PERMISSION_PROJECTOR_STANDBY = "org.lumen.projector.permission.STANDBY_STATE";
 
     /**
-     * v6.5: is org.lumen.projector in its lamp-only standby (lamp off, Android and its display stay on,
+     * Is org.lumen.projector in its lamp-only standby (lamp off, Android and its display stay on,
      * so {@link #isInteractive} is true)? Treated like "screen is off" for every automatic switch.
      * A projector app that is missing or does not answer counts as "not in standby".
      */
@@ -305,7 +305,7 @@ final class HdmiInputs {
     static final String PROJECTOR_CEC_WAKE_METHOD = "cec_wake";
 
     /**
-     * Lumen OS 1.0 (cec spec 3.1 HdmiWatcher): a CEC source became the active source while the projector
+     * A CEC source became the active source while the projector
      * is in its lamp-only standby. org.lumen.projector (CecPolicy: the two HDMI-CEC power switches, as stock)
      * decides; true = it is leaving standby for this device, so we may open its input. Main thread
      * (one binder call). A missing / failing projector app = false (never a wake).

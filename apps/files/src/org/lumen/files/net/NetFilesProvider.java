@@ -50,7 +50,7 @@ public class NetFilesProvider extends ContentProvider {
     static final int BLOCKS = 12;
     /**
      * Blocks read ahead in the background after every read (8 MiB, about 10 s of a 6 Mbit/s film): a slow or lossy
-     * Wi-Fi then delays the prefetch, not the player (2026-10-24: "we watch films, buffer it").
+     * Wi-Fi then delays the prefetch, not the player.
      */
     static final int AHEAD = 8;
 

@@ -31,7 +31,7 @@ import java.util.Map;
  */
 final class WifiList {
     private static final int MAX_ROWS = 40;
-    /** the design notes design y: the list (its header), the empty block. */
+    /** Design y of the list (its header) and of the empty block. */
     private static final int TOP_LIST = 236, TOP_NONE = 250;
 
     private final NetworkStep step;

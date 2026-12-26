@@ -98,7 +98,7 @@ public class PassthroughActivity extends Activity {
     /** Show the banner again when the picture arrives (set by a tune and when the source was gone). */
     private boolean mBannerOnSignal;
     private String mInputId;
-    /** Lumen OS 1.0: the input whose state means "source there" (the parent port of a CEC child input). */
+    /** The input whose state means "source there" (the parent port of a CEC child input). */
     private String mStateFor, mStateId;
     private boolean mStarted;
     private long mStartedAt;
@@ -149,7 +149,7 @@ public class PassthroughActivity extends Activity {
                 if (inputId != null && inputId.equals(mInputId)) {
                     String port = stateId();
                     if (mStarted && port != null && !port.equals(inputId) && HdmiInputs.isOurPortInput(PassthroughActivity.this, port)) {
-                        // Lumen OS 1.0: the CEC device of this child input left the bus: keep the picture
+                        // The CEC device of this child input left the bus: keep the picture
                         // on its HDMI port input
                         Log.i(TAG, "CEC child input " + inputId + " removed: showing " + port);
                         mInputId = port;

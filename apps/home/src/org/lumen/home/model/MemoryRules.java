@@ -10,9 +10,9 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * Free up memory (4PDA 2026-11-22, "Memory Cleaner is #1"), the honest way: which apps Home may close. Pure. Only
- * apps the user installed and Lumen's own apps the user opens and leaves ({@link #OWN_APPS}: Lumen Play, Files; a
- * tester asked for Lumen Play after a film), never another system app (the projector app, Lumen Core and Store, the TV
+ * Free up memory, the honest way: which apps Home may close. Pure. Only
+ * apps the user installed and Lumen's own apps the user opens and leaves ({@link #OWN_APPS}: Lumen Play,
+ * Files), never another system app (the projector app, Lumen Core and Store, the TV
  * input, the casting receivers, the updater or a vendor service), only processes Android itself counts as background (importance service or cached: a player with its
  * foreground service, a visible app, the HDMI screen and anything perceptible stay), never the keyboard, the
  * screensaver, an accessibility service or Home. Android then stops those processes the way it does when it needs

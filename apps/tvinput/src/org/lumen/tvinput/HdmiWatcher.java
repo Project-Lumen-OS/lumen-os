@@ -46,11 +46,11 @@ import java.util.Map;
  *       (signal_boot_source_info_tips).</li>
  * </ul>
  * Rules (all paths): nothing during the first {@value #START_SETTLE_MS} ms after process start but the power-on source;
- * nothing while the screen is off; v6.5: nothing while org.lumen.projector is in its lamp-only standby
+ * nothing while the screen is off; nothing while org.lumen.projector is in its lamp-only standby
  * (lamp off, Android awake: HdmiInputs.isProjectorStandby asks its StandbyStateProvider at decision
  * time, and its STANDBY_CHANGED broadcast cancels pending switches at once), because the viewer and
  * its TIF hardware audio patch would play behind the black standby screen, and an AVR / console
- * re-asserting HPD must never light the projector (Lumen OS 1.0: a CEC source's &lt;Active Source&gt;
+ * re-asserting HPD must never light the projector (a CEC source's &lt;Active Source&gt;
  * may, only through the projector's own decision, see handleCecInputChange); nothing
  * before setup is complete; never re-open the input that is already on screen. Plug only: ignored within {@value #SCREEN_ON_GRACE_MS} ms after SCREEN_ON
  * (HPD bounces on wake) and when the only CEC device on the port is an audio system (soundbar).
@@ -84,7 +84,7 @@ final class HdmiWatcher {
     /** The plug's switch when the tip's time is up (the viewer still opens with reason {@link #REASON_PLUG}). */
     private static final String REASON_PLUG_TIP = "plug_tip";
     private static final String REASON_CEC = "cec";
-    /** Lumen OS 1.0: the projector left its standby for this CEC source (CecPolicy accepted the wake). */
+    /** The projector left its standby for this CEC source (CecPolicy accepted the wake). */
     private static final String REASON_CEC_WAKE = "cec_wake";
     private static final String REASON_BOOT = "boot";
     private static final String REASON_WAKE = "wake";
@@ -108,7 +108,7 @@ final class HdmiWatcher {
     private boolean mCecRegistered;
     private TvInputManager mTim;
 
-    /** v6.5: org.lumen.projector entered / left its lamp-only standby (signature-permission broadcast). */
+    /** org.lumen.projector entered / left its lamp-only standby (signature-permission broadcast). */
     private final BroadcastReceiver mStandbyReceiver = new BroadcastReceiver() {
         @Override
         public void onReceive(Context context, Intent intent) {
@@ -382,7 +382,7 @@ final class HdmiWatcher {
         }
         if (showing != null && !isPlug(reason)
                 && HdmiInputs.stateInputId(mContext, inputId).equals(HdmiInputs.stateInputId(mContext, showing))) {
-            // Lumen OS 1.0: the port input vs. its CEC child input: the same picture, no re-tune
+            // The port input vs. its CEC child input: the same picture, no re-tune
             Log.i(TAG, "skip " + reason + ": already showing that HDMI port (" + showing + ")");
             return;
         }
@@ -399,7 +399,7 @@ final class HdmiWatcher {
 
     /**
      * HdmiCecLocalDeviceTv.updateActiveInput -> HdmiControlService.invokeInputChangeListener.
-     * Lumen OS 1.0 (cec spec 3.1): no input switch before setup is complete (stock XRMService SignalService
+     * No input switch before setup is complete (stock XRMService SignalService
      * switches only with tv_user_setup_complete set); own routing ignored; with the projector in its lamp-only
      * standby (STR blocked, Android awake) a CEC SOURCE asks the projector (StandbyStateProvider "cec_wake": the two
      * HDMI-CEC power switches, as stock, during the setup too) and its input opens only when the projector accepted

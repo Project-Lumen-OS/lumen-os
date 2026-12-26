@@ -4,7 +4,7 @@ package org.lumen.home.model;
 import org.lumen.ui.Grid;
 
 /**
- * Where the parts of the Витрина go for a layout (4PDA 2026-11-22: more rows of apps, the hero smaller or gone). Pure,
+ * Where the parts of the Витрина go for a layout (more rows of apps, the hero smaller or gone). Pure,
  * design px of the 1920x1080 UI. Everything is anchored at the bottom as in the shipped Витрина: the bottom line of
  * inputs and round buttons, above it the rows of apps ({@link Grid#APPS_PITCH} apart, the last one at
  * {@link Grid#DOCK_Y}), above them the Continue row, above that the shelf. With one row of apps and the full hero the

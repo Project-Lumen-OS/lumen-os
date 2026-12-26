@@ -7,7 +7,7 @@ import java.util.List;
 
 /**
  * The photos of one round of a photo screensaver, each with the file it is read from ({@link PhotoShowDream}). The
- * Gallery, the default screensaver (2026-12-07: "random photos by itself, nothing to choose"), mixes its own
+ * Gallery, the default screensaver, mixes its own
  * landscapes, the photos saved for the Photos screensaver and the photos of any USB stick plugged in now, read in place
  * on the stick for that round (nothing is copied; a stick taken out simply leaves the next round). Plain Java (host test
  * PhotosTest).

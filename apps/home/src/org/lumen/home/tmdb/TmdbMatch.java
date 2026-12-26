@@ -112,7 +112,7 @@ public final class TmdbMatch {
      * The languages to search in, each once: the system's, then the one the title is written in when its
      * script says so (Cyrillic: Russian, Ukrainian with і ї є ґ), then English. TMDB matches titles in
      * the asked language and the original one, so a Russian title on an English UI ("Великолепный век":
-     * "Magnificent Century" / "Muhteşem Yüzyıl") is only found in Russian (seen on the Z9X).
+     * "Magnificent Century" / "Muhteşem Yüzyıl") is only found in Russian.
      */
     public static java.util.List<String> languages(String title, String system) {
         java.util.ArrayList<String> out = new java.util.ArrayList<>(3);

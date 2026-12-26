@@ -10,7 +10,7 @@ import java.util.Set;
 import java.util.TreeSet;
 
 /**
- * The user's Home layout (4PDA 2026-11-22: hide the big clock and the Continue row, more rows of apps, folders): the
+ * The user's Home layout (the big clock and the Continue row or not, how many rows of apps, folders): the
  * look and its values, the order of the apps and folders, hidden apps, the folders. One JSON in Settings.Secure
  * {@link #KEY} of the current user (data/LayoutStore is the only class that reads or writes it), so the settings
  * backup takes it with the menus and a restore after a reinstall brings it back. Nothing is stored until the first

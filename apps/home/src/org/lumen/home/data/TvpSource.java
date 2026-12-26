@@ -199,7 +199,7 @@ public final class TvpSource {
     /**
      * Delete of a card: the row's browsable flag goes to 0 (Home holds ACCESS_ALL_EPG_DATA), so no launcher shows it.
      * Home sends no ACTION_*_PROGRAM_BROWSABLE_DISABLED itself: those are protected broadcasts only the system may send,
-     * and the send threw a SecurityException on the io lane, which killed Home (Z9X 1.1.0-beta2: Home restarted
+     * and the send threw a SecurityException on the io lane, which killed Home (it restarted
      * on Delete while the card went). Without the permission nothing can be changed; Home keeps the card out itself
      * while it runs (screen/HomeContent). Never throws.
      */

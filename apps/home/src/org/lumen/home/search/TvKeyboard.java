@@ -29,7 +29,7 @@ import org.lumen.ui.theme.Theme.Text;
 import org.lumen.ui.theme.TextStyle;
 
 /**
- * Lumen Home's own on-screen keyboard for search (review 2026-10-07), now the fallback: the image's keyboard is
+ * Lumen Home's own on-screen keyboard for search, the fallback: the image's keyboard is
  * Lumen Keyboard (apps/keyboard: Latin, Russian, Ukrainian, Belarusian, Kazakh, Arabic with a language key),
  * so this one shows only when the user turned the UI language off there or another keyboard without it is chosen.
  * {@link #nativeLayout} decides: Cyrillic UI language AND no enabled IME subtype for that language

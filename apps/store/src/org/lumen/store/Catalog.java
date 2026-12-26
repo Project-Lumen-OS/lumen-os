@@ -24,7 +24,7 @@ import org.lumen.moduleapi.Signers;
  */
 public final class Catalog {
     /**
-     * The newest format this Store reads. Format 2 (2026-12-12): every build names the oldest Lumen OS it needs
+     * The newest format this Store reads. Format 2: every build names the oldest Lumen OS it needs
      * ({@code min_os}, the version as users see it, and {@code min_os_code}, its ro.lumen.version_code) in place of
      * {@code min_lumen_code}; the Store greys a module the unit is too old for and says which version it needs. Format 1
      * stays readable (the catalog older Stores fetch, store/v1).
@@ -32,7 +32,7 @@ public final class Catalog {
     public static final int FORMAT = 4;
 
     /**
-     * Format 4 (2026-12-16), one schema with two parts. Apps: Lumen Store distributes apps and the image is bare
+     * Format 4, one schema with two parts. Apps: Lumen Store distributes apps and the image is bare
      * like stock, so an app of the catalog that is not {@code preinstalled} is one the Store installs, updates and
      * removes like a module (Lumen AirPlay, Lumen Play, the network API app once they left the images); an older image
      * that still carries it in its system gets its updates the same way. A build may name the ABIs of its native code
@@ -49,7 +49,7 @@ public final class Catalog {
     public static final int FORMAT_ACCESS = FORMAT_APPS;
 
     /**
-     * Format 3 (2026-12-13: Lumen Core updates through the Store) adds the kind {@code core}: the image's Lumen Core
+     * Format 3 (Lumen Core updates through the Store) adds the kind {@code core}: the image's Lumen Core
      * app, one build per platform key, each build saying which Core API it answers ({@code core_api}) and which
      * permissions it requests ({@code permissions}, checked against the image's Core before it is staged). Stores that
      * read format 2 refuse an unknown kind, so format 3 lives at its own address (store/v3).
@@ -57,7 +57,7 @@ public final class Catalog {
     public static final int FORMAT_CORE = 3;
 
     /**
-     * Format 3 also carries the Store's showcase (pick 2026-12-13): a module may name its {@code category} (the
+     * Format 3 also carries the Store's showcase: a module may name its {@code category} (the
      * tab it sits under, {@link Category}; without one a module goes under Other, Lumen's apps and Core under System),
      * its tile's glyph ({@code icon}, a lumen-icons name) and a build the changes it brings ({@code changes}, texts per
      * language, one change per line). Format 2 Stores refuse an unknown key, so these keys too live only at store/v3.
@@ -65,7 +65,7 @@ public final class Catalog {
     public static final int FORMAT_SHELF = 3;
 
     /*
-     * Format 3 also carries the module's own look in the showcase (2026-12-13): a build may name its art (a small
+     * Format 3 also carries the module's own look in the showcase: a build may name its art (a small
      * PNG of how the module works, served next to the catalog and checked by sha256 and size like the APK; the catalog's
      * signature covers both) and its rows (the APK's own rows.tsv, ModuleRows, so the menu row preview shows the row's
      * real control before the module is installed). Neither is required: without them the Store leaves the art out and
@@ -158,7 +158,7 @@ public final class Catalog {
     /** The ABIs a build's native code may name (format 4 {@code abis}; Android's names, Build.SUPPORTED_ABIS). */
     static final String ABI = "arm64-v8a|armeabi-v7a|armeabi|x86_64|x86";
 
-    /** The levels (2026-12-08): 1 required for the model, 2 optional, 3 additional, 4 tester, 5 developer. */
+    /** The levels: 1 required for the model, 2 optional, 3 additional, 4 tester, 5 developer. */
     public enum Level {
         REQUIRED, OPTIONAL, ADDITIONAL, TESTER, DEVELOPER;
 

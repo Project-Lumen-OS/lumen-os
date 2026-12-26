@@ -89,7 +89,7 @@ public final class TmdbTest {
         assertWithMessage("a title that only contains the query is no match")
                 .that(TmdbMatch.pick(Collections.singletonList(kitchen.get(0)), "Кухня", false)).isNull();
         assertWithMessage("a sequel is no match").that(TmdbMatch.pick(Collections.singletonList(century.get(0)), "Великолепный век", true)).isNull();
-        // the live ru-RU answer for review's Lumen Play item (2026-11-18): the 2004 series, not its Turkish remake
+        // the real ru-RU answer for a series of Lumen Play: the 2004 series, not its Turkish remake
         List<TmdbMatch.Result> live = Arrays.asList(
                 r("tv", "Отчаянные домохозяйки", "Desperate Housewives", "/hW9NOFs8xUevb90KQYHhbifp9Po.jpg", 132.36, 2004),
                 r("tv", "Отчаянные домохозяйки", "Umutsuz Ev Kadınları", "/x34lMARGN97LCDCCWt133PVG2d1.jpg", 8.80, 2011));

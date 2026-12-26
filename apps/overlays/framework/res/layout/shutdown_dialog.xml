@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Z9X v6.3 / Lumen OS 1.0: replaces framework-res layout/shutdown_dialog (Lineage 21
+<!-- Replaces framework-res layout/shutdown_dialog (Lineage 21
      frameworks/base/core/res/res/layout/shutdown_dialog.xml, symbols.xml:3998), whose ONLY user is
      TvSystemUI's ShutdownUi.showShutdownUi (SystemUI globalactions/ShutdownUi.java:138). That dialog
      (TYPE_VOLUME_OVERLAY, layer 22, opaque black scrim on TV: TvSystemUI dimens

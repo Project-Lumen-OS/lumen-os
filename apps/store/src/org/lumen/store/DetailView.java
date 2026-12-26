@@ -287,7 +287,7 @@ final class DetailView extends FrameLayout {
         fact(c, p, table, R.string.store_fact_author, card.module().developer, 0);
         if (b != null) fact(c, p, table, R.string.store_fact_signature, c.getString(R.string.store_fact_signed),
                 R.drawable.lumen_ic_verified);
-        // the file's sha256 before its Install or Update button (2026-12-15: version, what is new and the hash)
+        // the file's sha256 before its Install or Update button (version, what is new and the hash)
         if (b != null && !steps) fact(c, p, table, R.string.store_fact_sha256, Access.confirmLine(b), 0, 3);
         col.addView(table, Widgets.below(c, Widgets.MATCH, Widgets.WRAP, StoreStyle.SECTION_GAP));
         Access.Kept kept = card.item.offer.kept;

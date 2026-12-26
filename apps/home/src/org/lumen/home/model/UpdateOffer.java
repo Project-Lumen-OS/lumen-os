@@ -2,7 +2,7 @@
 package org.lumen.home.model;
 
 /**
- * What the update chip in Home's corner says (2026-11-30: people did not see that an update was waiting). Pure:
+ * What the update chip in Home's corner says. Pure:
  * the activity reads the updater's state (content://org.lumen.updater, call state, ProjectorBridge.updateState) and
  * the version the user hid, and paints the result.
  *

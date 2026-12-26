@@ -12,7 +12,7 @@ import org.junit.Test;
 
 /**
  * The screensaver one-shot (sky/DreamDefault): which Settings.Secure values get the Gallery (the
- * default since 2026-12-07) and which stay (an installed dream the user may have picked is never replaced; the
+ * default) and which stay (an installed dream the user may have picked is never replaced; the
  * living sky, the previous default, becomes the Gallery once).
  */
 public final class DreamDefaultTest {

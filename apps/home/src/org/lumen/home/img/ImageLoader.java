@@ -41,7 +41,7 @@ import java.util.concurrent.LinkedBlockingDeque;
  *    download (1080p keeps 1.0.1's 1920x1080 "m2:" masters, 2K and 4K get their own); cards decode from
  *    it with ImageDecoder target size + crop at exactly their pixels; hero art (KIND_HERO, its own small LRU of
  *    {@link HeroWindow#SLOTS} screens, {@link UiScale#heroMemBytes}, so preloaded pages never push cards out) is
- *    never enlarged by the decoder and is cropped from the top (1.0.1 follow-up: a centre crop
+ *    never enlarged by the decoder and is cropped from the top (a centre crop
  *    cut the top of the picture), and {@link #probe} reads a master's real size (bounds only) so the
  *    hero can decide between full-bleed art and a framed card (model/ArtRule);
  *  - fetch: https/http, content:// and android.resource:// of the row's own package only (IntentGuard),
@@ -346,8 +346,8 @@ public final class ImageLoader {
         Entry old = mMem.put(key, new Entry(b, kind));
         if (old != null) mMemBytes -= old.bytes;
         mMemBytes += b.getAllocationByteCount();
-        // SPEC 10.2: 16 posters + 4 banners + the hero at 1080p (1.0.1: a 1920x1080 hero is 8.3 MB, was 3.7
-        // at 1280x720) in 30 MB; at 2K (a 2560x1440 hero is 14.7 MB) and 4K (cards only, at most 1280x720:
+        // 16 posters + 4 banners + the hero at 1080p (a 1920x1080 hero is 8.3 MB)
+        // in 30 MB; at 2K (a 2560x1440 hero is 14.7 MB) and 4K (cards only, at most 1280x720:
         // 3.7 MB) the budget grows with the pixels
         DisplayMetrics dm = mApp.getResources().getDisplayMetrics();
         long budget = UiScale.imageMemBytes(dm.widthPixels, dm.heightPixels);
@@ -385,7 +385,7 @@ public final class ImageLoader {
         }
     }
 
-    /** Main thread. Drops posters and hero art (banners and icons stay), SPEC 10.2. */
+    /** Main thread. Drops posters and hero art (banners and icons stay). */
     public synchronized void trimToBanners() {
         Iterator<Map.Entry<String, Entry>> it = mMem.entrySet().iterator();
         while (it.hasNext()) {

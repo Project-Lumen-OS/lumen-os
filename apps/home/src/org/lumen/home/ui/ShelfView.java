@@ -89,7 +89,7 @@ public class ShelfView extends LinearLayout {
         mEyebrowText.setSingleLine(true);
         mEyebrow.addView(mEyebrowText);
         addView(mEyebrow, new LayoutParams(LayoutParams.WRAP_CONTENT, Theme.px(EYEBROW_H)));
-        // Android puts a line's whole height under its first baseline, CSS splits it: 9 here is the mock's 16
+        // Android puts a line's whole height under its first baseline, so 9 here is seen as 16
         mTitle = text(c, Space.ITEM_GAP_HOME_TITLE);
         mMeta = text(c, Space.ITEM_GAP);
         mProgressLine = new LinearLayout(c);
@@ -337,7 +337,7 @@ public class ShelfView extends LinearLayout {
 
     /** Design height of the shelf with its buttons (for the Continue row variant without them, minus the buttons). */
     public static int designHeight(boolean buttons) {
-        int h = EYEBROW_H + 16 + TITLE_LINE + 16 + META_LINE + 8 + LINE; // the mock's boxes
+        int h = EYEBROW_H + 16 + TITLE_LINE + 16 + META_LINE + 8 + LINE;
         return buttons ? h + 28 + BUTTON_H : h;
     }
 

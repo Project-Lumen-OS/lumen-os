@@ -41,7 +41,7 @@ final class HdmiSession extends TvInputService.Session {
     private final TvInputInfo mInfo;
     private final int mDeviceId;
     private final int mPortId;
-    /** Lumen OS 1.0: HdmiDeviceInfo id of the CEC device of a child input (routing by deviceSelect), -1 = port input. */
+    /** HdmiDeviceInfo id of the CEC device of a child input (routing by deviceSelect), -1 = port input. */
     private final int mCecDeviceId;
     private final Handler mWorker = HdmiInputService.hwHandler();
     private final Handler mMain = new Handler(Looper.getMainLooper());
@@ -152,7 +152,7 @@ final class HdmiSession extends TvInputService.Session {
     }
 
     /**
-     * Worker thread: mStreaming plus HdmiStateProvider's per-port "streams" count (Lumen OS 1.0: the
+     * Worker thread: mStreaming plus HdmiStateProvider's per-port "streams" count (the
      * projector's CEC unattended check asks whether an HDMI picture is up).
      */
     private void setStreaming(boolean on) {
@@ -179,7 +179,7 @@ final class HdmiSession extends TvInputService.Session {
         if (want == mCounted) return;
         mCounted = want;
         HdmiStateProvider.onSessionHardware(mContext, mPortId, want);
-        ProjectorEvents.send(mContext, mPortId, want, "session");   // v6.2 game module (org.lumen.projector)
+        ProjectorEvents.send(mContext, mPortId, want, "session");   // the game mode of org.lumen.projector
     }
 
     private static TvStreamConfig pickConfig(TvStreamConfig[] configs) {

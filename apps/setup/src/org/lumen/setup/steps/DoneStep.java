@@ -66,7 +66,7 @@ public class DoneStep extends Step {
 
     @Override
     public View createContent() {
-        // the design notes: the summary from y 206 and Start right under it; only a list taller than the column scrolls
+        // the summary from y 206 and Start right under it; only a list taller than the column scrolls
         FrameLayout root = new FrameLayout(ctx());
         root.setClipChildren(false);
         LinearLayout v = Ui.vbox(ctx());
@@ -252,7 +252,7 @@ public class DoneStep extends Step {
         });
     }
 
-    // ------------------------------------------------------------------ projector name (C12)
+    // ------------------------------------------------------------------ projector name
 
     private String currentName() {
         String n = null;

@@ -26,7 +26,7 @@ import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 
 /**
- * Remote (Lumen OS 1.0: the FIRST step, always shown; 2.0 look the design notes). The XGIMI remote is
+ * Remote (the FIRST step, always shown). The XGIMI remote is
  * Bluetooth only, so before it is paired nothing else can be done with it. Pairing itself runs in LumenProjector's
  * RemotePairing (LE scan open for the whole setup, auto-confirmed bond); this step shows the remote with Back and
  * Home lit, "hold Back and Home for 3 seconds" (in the image's first-start language, set before this screen by
@@ -79,7 +79,7 @@ public class RemoteStep extends Step {
     @Override
     public CharSequence subtitle() { return s(R.string.remote_subtitle); }
 
-    /** the design notes: the remote drawing at y 236, the status block beside it 136 lower (174 once found). */
+    /** The remote drawing at y 236, the status block beside it 136 lower (174 once found). */
     @Override
     public int rightTop() { return 236; }
 
@@ -288,7 +288,7 @@ public class RemoteStep extends Step {
                 L.i("remote: not found in " + RemoteSearch.TIMEOUT_MS / 1000 + " s");
                 break;
             case FOUND:
-                // the design notes: the check, "Found remote XGIMI RC" in the success colour, the lit OK key
+                // the check, "Found remote XGIMI RC" in the success colour, the lit OK key
                 status(R.drawable.lumen_ic_check_circle, Ui.OK, s(R.string.remote_found, mSearch.name()), s(R.string.remote_press_ok));
                 break;
             case WAKE:

@@ -24,7 +24,7 @@ import java.util.regex.Pattern;
 /**
  * HDMI inputs and those of other TV inputs.
  *
- * C15: CEC child inputs (TvInputInfo.getParentId() != null) are grouped under their HDMI port, so a
+ * CEC child inputs (TvInputInfo.getParentId() != null) are grouped under their HDMI port, so a
  * console shows once as "PlayStation 5" with the subtitle "HDMI 1", never twice. Runs on io.
  */
 public final class InputSource {

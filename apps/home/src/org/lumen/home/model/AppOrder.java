@@ -12,7 +12,7 @@ import java.util.Locale;
 import java.util.Set;
 
 /**
- * The order of the apps row and the Apps page (the design notes: "порядок пользователя"). Pure. One app per package
+ * The order of the apps row and the Apps page. Pure. One app per package
  * ({@link AppPick}): the user's order (Prefs favorites) and hidden apps are package names; apps hidden by default
  * (Lumen's own system helpers) stay hidden unless the user showed them.
  */
@@ -32,8 +32,8 @@ public final class AppOrder {
     /**
      * Hidden unless the user shows them again (Customize, Hidden apps): Lumen's own system helpers and the service apps
      * with a launcher entry that are no app to open, such as Google's Android TV Remote Service of the Google editions
-     * (2026-11-19: the tile is gone from Home by default, the service keeps working). The projector app's launcher
-     * entry only opens the projector menu the remote's menu key opens (tester report 2026-12-09: a projector icon on
+     * (the service keeps working without its tile). The projector app's launcher
+     * entry only opens the projector menu the remote's menu key opens (a projector icon on
      * Home that is no app), so both projector packages are hidden too. Only the default: the user's own hidden and
      * shown sets win, so an app shown again stays shown.
      */

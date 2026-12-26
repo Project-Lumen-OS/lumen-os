@@ -202,7 +202,7 @@ final class Engine implements PassportView.Extras {
     }
 
     /**
-     * The daily check (UpdateJob): the catalog read again, nothing installed (2026-12-15, promised on AVS: no
+     * The daily check (UpdateJob): the catalog read again, nothing installed (no
      * update of a module, an app or Lumen Core installs without the user's confirmation). What waits shows in the
      * Updates tab and on each page, which names the version, what is new and the file's sha256 before its button
      * (DetailView). Returns how many offers wait.

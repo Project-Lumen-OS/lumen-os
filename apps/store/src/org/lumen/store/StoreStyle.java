@@ -12,8 +12,8 @@ import org.lumen.ui.theme.Theme;
 import org.lumen.ui.theme.Ui;
 
 /**
- * The measures of the Store's showcase (pick 2026-12-13, option A "Витрина",
- * the working notes): design px of the 1920x1080 interface, everything inside the 5 % safe
+ * The measures of the Store's showcase:
+ * design px of the 1920x1080 interface, everything inside the 5 % safe
  * area. Type, spacing, radii, strokes and elevation are theme roles ({@link Theme}); colours come from the palette;
  * what is left here is the screen's own geometry (positions and box sizes).
  */
@@ -22,7 +22,7 @@ final class StoreStyle {
 
     // ------------------------------------------------------------------ the screen
     static final int SAFE_X = Theme.Space.MARGIN, SAFE_Y = Theme.Space.SAFE;
-    /** The glyph on a module's tile: this share of the tile (the mock's 52 %). */
+    /** The glyph on a module's tile: this share of the tile. */
     static final float TILE_GLYPH = 0.52f; // theme: the tile's glyph share, screen geometry
     static final int CONTENT_W = 1728;
     /** The field's glow: centre at 30 % / 10 % of the screen, radius in design px (the shared pages' field). */
@@ -103,7 +103,7 @@ final class StoreStyle {
     // ------------------------------------------------------------------ helpers
     /**
      * A text in a role and colour, as the shared pages draw it (Inter's open digits, no font padding). Lines break
-     * where the next word no longer fits (the mock's wrapping): Android's default balanced breaking moved a fitting
+     * where the next word no longer fits: Android's default balanced breaking moved a fitting
      * word to the next line and made the columns longer.
      */
     static TextView text(Context c, TextStyle s, int color) {

@@ -18,7 +18,7 @@ import org.lumen.system.ProjectorApp;
  * signature-permission protected broadcast or provider call; Lumen Home itself never talks to any HAL
  * (all hardware work, its whitelists and safety gates stay inside the projector).
  *
- * Contracts (8.1, 15):
+ * Contracts:
  *  - org.lumen.projector.action.SHOW_PANEL (perm SHOW_PANEL): the quick menu. What a projector has is in its menu alone, so Home
  *    names no row or page of it.
  *  - org.lumen.projector.action.SET_LAUNCHER (perm SET_LAUNCHER): extra "mode" (and "target") = z9x | classic.

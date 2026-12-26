@@ -345,7 +345,7 @@ def t_memory():
     t = "memory"
     # a user app with a process in the background (the fake Continue app, test/ui/fakewn): Free up memory must close it.
     # Android 14 closes another package's processes only for a holder of KILL_ALL_BACKGROUND_PROCESSES, else it logs
-    # "Invalid packageName" and keeps them (user report 2026-12-01: the row "does nothing")
+    # "Invalid packageName" and keeps them
     victim = FAKE in sh("pm list packages " + FAKE)
     pid0 = ""
     if victim:
@@ -398,7 +398,7 @@ def t_backup():
     settle(1)
     s2 = state()
     check(t, s2.open and s2.depth == 1 and s2.focused() == "backup", "BACK goes back to Customize Home on Backup", (s2.panel, s2.focused()))
-    # HB live audit 2026-11-24: the rows came back scrolled to the top, Backup (the last row) under the screen edge
+    # the rows came back scrolled to the top, Backup (the last row) under the screen edge
     bk = s2.item("backup") or {}
     check(t, bk.get("shown") == "true", "the focused Backup row is on screen after BACK", bk)
     clip, title = int(s2.page.get("clipTop", "-1")), int(s2.page.get("titleBottom", "0"))

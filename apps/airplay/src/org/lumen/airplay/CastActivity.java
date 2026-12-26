@@ -1,6 +1,6 @@
 /*
- * Screen casting: the one casting page of every model (2026-11-21: casting is one shared feature set on EVERY
- * model). Home shows it as a tile (LEANBACK_LAUNCHER), the menu's All settings row opens it (action
+ * Screen casting: the one casting page of every
+ * model. Home shows it as a tile (LEANBACK_LAUNCHER), the menu's All settings row opens it (action
  * org.lumen.cast.SCREEN, lumen-menu ModuleScreens) and so does the screen mirroring popup.
  *
  * Left: the name phones and computers list, then the rows, named and ordered as the cards on the right (one text

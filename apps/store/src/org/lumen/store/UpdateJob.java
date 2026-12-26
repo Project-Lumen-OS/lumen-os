@@ -11,7 +11,7 @@ import android.util.Log;
 
 /**
  * Once a day on any network: the catalog again, so the Updates tab is current when the user opens the Store. It installs
- * nothing (2026-12-15: no update installs without the user's confirmation on its page, Engine.checkDaily).
+ * nothing (no update installs without the user's confirmation on its page, Engine.checkDaily).
  */
 public final class UpdateJob extends JobService {
     static final int ID = 7201;

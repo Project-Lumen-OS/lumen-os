@@ -5,7 +5,7 @@ package org.lumen.home.weather;
  * When Lumen Home asks for a new weather reading by itself, with no user action: besides its start and a new network,
  * the clock's minute tick while Home is shown, and a wake. A unit that sleeps and wakes with Home on screen got no
  * start and no new network, so the corner kept the reading of the evening until the weather switch was turned off and
- * on (RS30 report, beta14). Plain Java.
+ * on. Plain Java.
  */
 public final class WeatherDue {
     private WeatherDue() {}

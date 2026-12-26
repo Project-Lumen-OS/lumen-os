@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- org.lumen.tvinput strings. v6.1: English is the base language (v6.1 requirements item 6);
-     Russian is in values-ru/strings.xml, other languages come from the translate phase. -->
+<!-- org.lumen.tvinput strings. English is the base language, the others are in values-LANGUAGE. -->
 <resources>
     <string name="app_name">HDMI</string>
     <string name="service_label">HDMI inputs</string>

@@ -99,8 +99,8 @@ public final class CastRules {
     }
 
     /**
-     * Whether the open casting screen turns Wi-Fi on for screen mirroring (TITAN Noir Pro user on a cable, beta24: the
-     * card said Starting until he turned Wi-Fi on himself). Wi-Fi Direct needs the Wi-Fi radio even when the projector
+     * Whether the open casting screen turns Wi-Fi on for screen mirroring (on a cable the
+     * card said Starting until the user turned Wi-Fi on). Wi-Fi Direct needs the Wi-Fi radio even when the projector
      * is on Ethernet, and the cable stays its network (Android prefers Ethernet). Only while the receiver is there and
      * switched on, and once per opening of the screen: a user who turns Wi-Fi off again while it is open keeps it off.
      */

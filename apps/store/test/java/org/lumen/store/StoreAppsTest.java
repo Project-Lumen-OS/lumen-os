@@ -13,7 +13,7 @@ import java.util.Set;
 import org.junit.jupiter.api.Test;
 
 /**
- * Catalog format 4 (2026-12-16: Lumen Store distributes apps, the image is bare like stock): an app the Store
+ * Catalog format 4 (Lumen Store distributes apps, the image is bare like stock): an app the Store
  * installs, updates and removes like a module (not preinstalled), its builds per ABI, the Apps tab; and the offers for
  * it on a unit whose image does not carry it (install), on one whose image still carries it (only updates), and on one
  * where a package of that name is signed by someone else (refused). Every install still waits for the page's button.

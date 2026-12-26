@@ -43,7 +43,7 @@ public final class Access {
 
         /**
          * {@code model}: the unit's Lumen codename, as the catalog names models (g0111, kd11cn). Lower case here: a
-         * Core that answered the firmware model code (G0111, Lumen 1.0.10-beta32) hid every build from every unit.
+         * Core that answered the firmware model code (G0111) hid every build from every unit.
          */
         public Unit(String model, long lumenCode, int coreApi, String serialSha256) {
             this(model, lumenCode, coreApi, serialSha256, null, false);
@@ -217,7 +217,7 @@ public final class Access {
     }
 
     /**
-     * The offers the user may confirm now (2026-12-15, promised on AVS: no update installs without the user's
+     * The offers the user may confirm now (no update installs without the user's
      * confirmation): INSTALL and UPDATE, a Core update included. The daily job only reads the catalog and counts these;
      * each one installs when the user presses Install or Update on its page, which shows the version, what is new and
      * the file's sha256 first ({@link #confirmLine}). A staged Core update (RESTART) waits for the restart, not for a
@@ -295,7 +295,7 @@ public final class Access {
     }
 
     /**
-     * The offers with Core first (2026-12-13): a module that only this unit's Core API keeps back becomes
+     * The offers with Core first: a module that only this unit's Core API keeps back becomes
      * NEEDS_CORE when the catalog offers a Core update that answers its {@code min_core}; its page then offers that Core
      * update. A staged Core update ({@code staged}: version codes of Core updates waiting for the restart, by package)
      * shows as RESTART whatever the catalog offers by now: Android takes no second one before the restart. Its build is there only if it is the

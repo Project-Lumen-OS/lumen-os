@@ -56,7 +56,7 @@ final class StepPath {
     }
 
     /**
-     * Goes on where the wizard was when the power went (F9): at that step, or at the nearest earlier one that is available right now
+     * Goes on where the wizard was when the power went: at that step, or at the nearest earlier one that is available right now
      * (Google's needs the network, which nobody knows yet). False: from the start.
      */
     boolean resume(int stored) {

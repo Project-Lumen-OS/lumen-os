@@ -69,7 +69,7 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * Lumen Home, variant A "Витрина" (approved 2026-11-18, mock home-v3 A_vitrina): the art of what to watch fills the
+ * Lumen Home ("Витрина"): the art of what to watch fills the
  * screen, the shelf bottom left with its title and buttons ({@link Hero}), one to three rows of apps, the input chips and
  * the round buttons on the bottom line ({@link Rows}); everything on one screen. The All apps page shows every app in a
  * grid over the veiled art ({@link AppsPage}).
@@ -685,7 +685,7 @@ public class HomeActivity extends Activity {
             l.add(new SourceMenu.Entry(k.kind == Card.INPUT || k.icon == 0 ? R.drawable.ic_hdmi : k.icon, k.title, k.meta, k.showing, false, () -> openInput(k)));
         }
         if (focus == 0 && l.size() > 1) focus = 1;
-        // sources only (tester report 2026-12-09): the projector settings are the remote's menu key and Home's
+        // sources only: the projector settings are the remote's menu key and Home's
         // round Settings button, never a row of this list
         mSources.open(l, focus);
     }

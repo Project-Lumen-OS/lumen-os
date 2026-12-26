@@ -109,14 +109,14 @@ public class HdmiInputService extends TvInputService {
         }
     }
 
-    // ---- Lumen OS 1.0 (cec spec 3.1, F8): CEC child inputs. HdmiCecLocalDeviceTv.handleActiveSource only
+    // ---- CEC child inputs. HdmiCecLocalDeviceTv.handleActiveSource only
     // processes a source's <Active Source> once a TvInputInfo carrying that device's HdmiDeviceInfo exists
     // (isInputReady); without it the message stays buffered forever and One Touch Play never fires.
     // So every CEC source device (playback / tuner / recorder) behind one of our ports gets a child input
     // (AOSP pattern, as the stock one did): parent = that port's input, label below.
     // Audio systems (soundbar / AVR) and devices on unknown ports get none. Our port lists ignore children
-    // (HdmiInputs.isOurPortInput); Lumen Home groups them under their port. The v6.2
-    // ProjectorEvents sends (game module) are kept.
+    // (HdmiInputs.isOurPortInput); Lumen Home groups them under their port. The game mode hears of them
+    // from ProjectorEvents.
     // Child label: Brands.label (brand, else the real OSD name), else the port's own label; never the
     // framework's placeholder name. A device first appears as "Playback_1" and sends its OSD name and vendor id
     // about a second later, so onHdmiDeviceUpdated publishes the child again (TvInputManager.updateTvInputInfo)
@@ -285,7 +285,7 @@ public class HdmiInputService extends TvInputService {
             TvInputManager tim = HdmiInputs.tim(this);
             if (tim == null || inputId == null) return null;
             TvInputInfo info = HdmiInputs.info(this, inputId);
-            // Lumen OS 1.0: a CEC child input plays through its parent port's hardware (same stream and
+            // A CEC child input plays through its parent port's hardware (same stream and
             // audio patch as the port input); only the CEC routing differs (deviceSelect instead of portSelect).
             int cecDeviceId = -1;
             String hwInputId = inputId;

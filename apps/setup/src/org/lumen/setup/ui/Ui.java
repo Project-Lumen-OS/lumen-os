@@ -91,7 +91,7 @@ public final class Ui {
 
     public static boolean isRtl(View v) { return v.getLayoutDirection() == View.LAYOUT_DIRECTION_RTL; }
 
-    /** Scales a view on focus (the design notes, 3.5): 160 ms in, 120 ms out; nothing with reduced motion. */
+    /** Scales a view on focus: 160 ms in, 120 ms out; nothing with reduced motion. */
     public static void focusScale(View v, boolean focused, float scale) {
         if (reduced(v.getContext())) return;
         float s = focused ? scale : 1f;

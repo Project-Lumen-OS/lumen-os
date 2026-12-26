@@ -1,5 +1,5 @@
 # SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
-# apps/store/core_permissions.tsv: what the Lumen Core of each image requests, per Core recipe (2026-12-13: Lumen
+# apps/store/core_permissions.tsv: what the Lumen Core of each image requests, per Core recipe (Lumen
 # Core updates through the Store). Android grants an update of a system app no privileged permission its image copy did
 # not request (PermissionManagerServiceImpl), so a Core build that asks for anything outside its recipe's rows needs a
 # new image first: `kt store-catalog check` refuses such a core build (apps/store CoreUpdate.problems), the Store on the

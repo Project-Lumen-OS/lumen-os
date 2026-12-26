@@ -19,7 +19,7 @@ import org.lumen.ui.page.PaneRow;
 import org.lumen.ui.theme.Theme;
 
 /**
- * Theme (right after the language, 2026-11-19): Светлая (the default, focused first), Тёмная, Авто. The preview
+ * Theme (right after the language): Светлая (the default, focused first), Тёмная, Авто. The preview
  * on the right follows the focused row at once; OK writes the shared lumen_ui_theme through lumen-ui (LumenTheme), so
  * Home and the quick menu switch with it, and the wizard itself takes the new colours before the next step.
  * Layout like a SPLIT step drawn by the step itself (WIDE): title, explanation and the rows in the left column (x 96,

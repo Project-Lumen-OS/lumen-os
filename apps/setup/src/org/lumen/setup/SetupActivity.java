@@ -51,8 +51,8 @@ import java.util.concurrent.TimeUnit;
 
 /**
  * Lumen OS first-run setup: the single HOME activity (priority 10, priv-app) that hosts every step
- * as a View. Re-entry rules (4.10), crash guard (F1), the hidden
- * "hold BACK 8 s" skip (F2), language switching without a relaunch (4.1) and the finish (4.9).
+ * as a View. Re-entry rules, crash guard, the hidden
+ * "hold BACK 8 s" skip, language switching without a relaunch and the finish.
  * Which step comes next is {@link StepPath}, what is drawn around it {@link SetupFrame}.
  */
 public class SetupActivity extends Activity implements NetMon.Listener {
@@ -201,8 +201,8 @@ public class SetupActivity extends Activity implements NetMon.Listener {
             throw new RuntimeException("debug.lumen.setup.crash=1 (test T13)");
         }
 
-        // The first screen in the image's first-start language (devices/_image/first_start_prop.txt
-        // 2026-11-13): a run that has shown no step yet does not start in a language /data carries from
+        // The first screen in the image's first-start language (devices/_image/first_start_prop.txt):
+        // a run that has shown no step yet does not start in a language /data carries from
         // before. The steps are built only after the switch (or its 1.5 s timeout), so no screen shows the old one.
         String first = FirstLocale.toApply(state.step(), mLocales.isEmpty() ? "" : mLocales.get(0).toLanguageTag(),
                 Sys.prop("ro.product.locale", ""));
@@ -217,14 +217,14 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     /** The full setup: every step in order, the UI, the stored step (once per instance). */
     private void startSteps() {
         if (mUiBuilt || mFinishing || isFinishing() || isDestroyed()) return;
-        // Lumen OS 1.0: the remote comes first (2026-10-08): the XGIMI remote is Bluetooth only,
+        // the remote comes first: the XGIMI remote is Bluetooth only,
         // so nothing else can be done with it before it is paired. Always shown, never skipped silently.
         // The stock XGIMI wizard has the same order (vendor bootwizard_release_848 of the HB and the Z9X:
         // the welcome animation, then pair_remote_page in every config with a remote, no language page in
         // any) and the remote step is drawn in the first-start language (FirstLocale above).
         mSteps.add(new RemoteStep(this));
         mSteps.add(new WelcomeStep(this));
-        // the theme right after the language (2026-11-19): Светлая by default, Тёмная, Авто, with a live preview
+        // the theme right after the language: Светлая by default, Тёмная, Авто, with a live preview
         mSteps.add(new ThemeStep(this));
         mSteps.add(new NetworkStep(this));
         mSteps.add(new GoogleStep(this));
@@ -254,7 +254,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
 
     private static boolean sCrashRecorder;
 
-    /** Records every uncaught exception of this process (crash guard F1), then lets it crash. */
+    /** Records every uncaught exception of this process (crash guard), then lets it crash. */
     private void installCrashRecorder(int boot) {
         if (sCrashRecorder) return;
         sCrashRecorder = true;
@@ -349,7 +349,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (mFinishing && !hasFocus) {
-            // HOME is drawing over us: leave no cached process behind (SPEC 4.9 step 8)
+            // HOME is drawing over us: leave no cached process behind
             main.removeCallbacks(mKill);
             main.postDelayed(mKill, 1500);
         }
@@ -623,7 +623,7 @@ public class SetupActivity extends Activity implements NetMon.Listener {
         if (Ui.displayChanged(this)) {
             // Lumen OS 1.0.1: the UI resolution (1080p / 2K / 4K) changed while setup is shown. configChanges
             // keeps this activity, but the skeleton and every step are sized in px of the old scale: build
-            // everything again at the stored step, the same path as after a power cut (F9).
+            // everything again at the stored step, the same path as after a power cut.
             android.util.DisplayMetrics m = getResources().getDisplayMetrics();
             L.i("display changed -> " + m.widthPixels + "x" + m.heightPixels + " " + m.densityDpi + " dpi");
             Ui.init(this);

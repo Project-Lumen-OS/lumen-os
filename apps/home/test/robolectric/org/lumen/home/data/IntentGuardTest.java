@@ -5,7 +5,7 @@ import static com.google.common.truth.Truth.assertWithMessage;
 
 import org.junit.Test;
 
-/** SPEC T12: crafted intents and art URIs from foreign TvProvider rows must be rejected. */
+/** Crafted intents and art URIs from foreign TvProvider rows must be rejected. */
 public final class IntentGuardTest {
     static final String ROW = "com.example.tvapp";
     static final String VIEW = GuardCore.ACTION_VIEW;

@@ -2,7 +2,7 @@
 package org.lumen.home.ui;
 
 /**
- * How a tile's label fits its place in every language (X50 live audit 2026-11-24: "Install Lumen OS fo..." under the
+ * How a tile's label fits its place in every language ("Install Lumen OS fo..." under the
  * installer tile, "HDMI 1 (ARC) No..." on an input chip, even when focused): a label that is too wide first gets
  * smaller, down to {@link #MIN_SCALE} of its size, and is cut with an ellipsis only below that. Plain Java (Ink draws
  * with it, test/label/LabelFitTest measures every language with the real Inter font).

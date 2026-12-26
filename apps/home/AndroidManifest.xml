@@ -44,7 +44,7 @@
     <!-- network: posters, weather -->
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
-    <!-- the corner's network mark: the Wi-Fi strength (4PDA 2026-11-22) -->
+    <!-- the corner's network mark: the Wi-Fi strength -->
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Customize Home, Free up memory (data/MemoryCleaner): the running processes of other apps (REAL_GET_TASKS,
          signature|privileged) and closing their background processes the way Android does. Android 14
@@ -161,7 +161,7 @@
                 <action android:name="android.search.action.GLOBAL_SEARCH" />
                 <category android:name="android.intent.category.DEFAULT" />
             </intent-filter>
-            <!-- Katniss is gone (speed spec 3.3): web / voice-web search and SEARCH_LONG_PRESS land on Lumen
+            <!-- No image has Katniss: web / voice-web search and SEARCH_LONG_PRESS land on Lumen
                  search too (keyboard entry, SearchManager.QUERY prefilled; never listens) instead of the
                  TvFrameworkPackageStubs "not supported" stub or ActivityNotFoundException -->
             <intent-filter>
@@ -207,7 +207,7 @@
             android:permission="android.permission.MODIFY_PARENTAL_CONTROLS">
             <intent-filter><action android:name="android.media.tv.action.CHANNEL_BROWSABLE_REQUESTED" /></intent-filter>
         </receiver>
-        <!-- Lumen screensaver: the living landscape (org.lumen.home.sky, scene shared with the Home wallpaper).
+        <!-- Lumen screensaver: the living landscape (org.lumen.home.sky).
              Stays enabled in classic-launcher mode (org.lumen.keep_in_classic: LumenProjector's LauncherSwitcher
              skips it). The image makes it the framework default dream (LumenFrameworkOverlay
              config_dreamsDefaultComponent -> Settings.Secure screensaver_default_component on a fresh

@@ -19,8 +19,8 @@ import org.lumen.download.ParallelDownload;
  * while fewer than {@link #KEEP} are kept or the last refresh is a day old. A first fill takes {@link #KEEP} photos, a
  * daily one {@link #DAILY} new ones and then lets the oldest go, so about {@link #KEEP} stay for the screensaver to
  * show offline. Unsplash first when the build has its access ({@link GalleryConfig}); when it has none, may not be asked
- * ("No contact" over an address of Lumen), refuses (a wrong key, its hourly limit) or answers nothing new, Wikimedia Commons. A photo that fails is left out, the others go
- * on. Each kept Unsplash photo counts one download there. Plain Java over {@link Http} (host test GalleryTest).
+ * ("No contact" over an address of Lumen), refuses (a wrong key, its hourly limit) or answers nothing new, Wikimedia Commons. A photo
+ * that fails is left out, the others go on. Each kept Unsplash photo counts one download there. Plain Java over {@link Http} (host test GalleryTest).
  */
 final class GalleryRefresh {
     /** Photos kept for the screensaver, and the new ones of a daily refresh. */

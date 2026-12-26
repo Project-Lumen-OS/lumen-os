@@ -9,7 +9,7 @@ import java.util.Collections;
 import org.junit.jupiter.api.Test;
 
 /**
- * Catalog format 2 and the oldest Lumen OS a build needs (2026-12-12: every module and app names its min_os; the
+ * Catalog format 2 and the oldest Lumen OS a build needs (every module and app names its min_os; the
  * Store greys what the unit's Lumen OS is too old for and says "Needs Lumen OS x or newer"). Format 1 stays readable.
  */
 public final class MinOsTest {

@@ -6,7 +6,7 @@ import java.util.Collections;
 import java.util.List;
 
 /**
- * The looks of Home (4PDA 2026-11-22: "several themes"): each look is one data row of {@code assets/home/looks.tsv},
+ * The looks of Home: each look is one data row of {@code assets/home/looks.tsv},
  * never code. A look is a preset of the layout: how big the hero is, the big clock of the calm screen, Continue
  * watching, the recommendations of the hero and how many rows of apps. Picking a look writes its values into the
  * user's layout ({@link HomeLayout#apply}); changing one of them afterwards makes the layout the user's own

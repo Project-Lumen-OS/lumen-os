@@ -8,8 +8,8 @@ import org.lumen.system.ProjectorApp;
 
 /**
  * The old address of the HDMI settings (org.lumen.tvinput/.SettingsActivity, kept for anything that still opens it):
- * the options live on the HDMI page of the projector menu (All settings, Input source, lumen-menu HdmiPage) since
- * 2026-11-24, so this only asks the projector app to show that page and closes. No screen of its own.
+ * the options live on the HDMI page of the projector menu (All settings, Input source, lumen-menu HdmiPage),
+ * so this only asks the projector app to show that page and closes. No screen of its own.
  */
 public class SettingsActivity extends Activity {
     private static final String TAG = "LumenHdmiSettings";

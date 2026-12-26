@@ -11,7 +11,7 @@ import org.lumen.home.App;
 import java.util.Collections;
 
 /**
- * Best effort only (SPEC 5.2/5.4): a newly installed app gets INITIALIZE_PROGRAMS right away. The
+ * Best effort only: a newly installed app gets INITIALIZE_PROGRAMS right away. The
  * authoritative diff runs at every HomeActivity start, because a stopped launcher misses broadcasts.
  */
 public class PackageReceiver extends BroadcastReceiver {

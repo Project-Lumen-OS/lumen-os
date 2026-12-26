@@ -57,11 +57,11 @@ public abstract class Step {
     /** Optional view above the title in the left column (the big logo of the language step). */
     public View leftHead() { return null; }
 
-    /** Design y of the left column's first line (the design notes: 300). */
+    /** Design y of the left column's first line. */
     public int leftTop() { return 300; }
 
     /**
-     * SPLIT: design y where the right column's content starts (the design notes draws every step's list or block at a
+     * SPLIT: design y where the right column's content starts (every step's list or block at a
      * fixed height, the Wi-Fi list at 236, Google at 340), or -1 to centre it between the top bar and the bottom margin.
      * A step with sub-pages returns 0 and places each page itself ({@link #pageLp}).
      */

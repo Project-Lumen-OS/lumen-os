@@ -4,7 +4,7 @@
  * Publishes _airplay._tcp "<name>" and _raop._tcp "<deviceid>@<name>" with UxPlay's TXT records.
  * Ported to Java from jqssun/android-airplay-server v0.0.31 discovery/NsdServiceManager.kt
  * (GPL-3.0); adds re-publishing after network changes and retry after failures.
- * v1.1: never gives up: after MAX_RETRIES fast retries (5 s) a failed registration is retried
+ * Never gives up: after MAX_RETRIES fast retries (5 s) a failed registration is retried
  * every 5 min, and AirPlayService's health check (every minute) re-registers a service that is
  * missing or whose registration never completed. Not silent: when the projector has not been
  * advertised (both services registered) for NOT_VISIBLE_MS while it should be, notVisible()

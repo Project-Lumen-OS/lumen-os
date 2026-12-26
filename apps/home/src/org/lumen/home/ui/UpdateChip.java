@@ -23,8 +23,8 @@ import org.lumen.ui.theme.Theme.Space;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * The update chip in Home's corner, before the network mark (2026-11-30: people did not see that an update
- * waits). Update Lumen OS X.Y with the install glyph and an amber dot (new), Updating while it downloads or installs,
+ * The update chip in Home's corner, before the network
+ * mark. Update Lumen OS X.Y with the install glyph and an amber dot (new), Updating while it downloads or installs,
  * Restart to update once it is installed. OK opens the update screen in one press; held OK offers Hide until the next
  * version. It never takes the focus by itself: UP from the hero reaches it (FocusMap HEADER).
  *

@@ -23,7 +23,7 @@ import org.junit.jupiter.api.io.TempDir;
  * slow drift of a photo (Ken Burns, never an edge on screen), the USB pick and the setup screen model.
  */
 public final class PhotosTest {
-    // ------------------------------------------------------------------ the Gallery's mix (2026-12-07)
+    // ------------------------------------------------------------------ the Gallery's mix
     @Test
     void walkFindsStickPhotosOnly(@TempDir File stick) throws IOException {
         File dcim = new File(stick, "DCIM/Camera"), thumbs = new File(stick, "DCIM/.thumbnails"), android = new File(stick, "Android");

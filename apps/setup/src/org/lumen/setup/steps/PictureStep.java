@@ -24,7 +24,7 @@ import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 
 /**
- * Picture: autofocus + keystone (2.0 look the design notes FULL: grid field, five tiles, two switches). Every action is
+ * Picture: autofocus + keystone (FULL: grid field, five tiles, two switches). Every action is
  * one named SetupBridge method (af_run, kst_auto, kst_fit, kst_manual, focus_manual, toggle_set of
  * POWER_ON_AF / MOVE_AK); LumenProjector keeps the HAL whitelist and its busy gates, and refuses while
  * the vendor's own power-on AF/AK runs. Busy/ready from hal_state (STATE broadcast + 2 Hz poll).
@@ -66,7 +66,7 @@ public class PictureStep extends Step {
     @Override
     public CharSequence title() { return s(R.string.pic_title); }
 
-    /** the design notes FULL: grid field, title from y 196, five tiles at y 520, two switches at y 800, Continue. */
+    /** FULL: grid field, title from y 196, five tiles at y 520, two switches at y 800, Continue. */
     @Override
     public View createContent() {
         FrameLayout root = new FrameLayout(ctx());

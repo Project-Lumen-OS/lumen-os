@@ -11,7 +11,7 @@ One APK for every model, put together by `app.layers` ([README-apps.md](../../im
 ## What an image may say
 
 `ro.lumen.tvinput.back_hint=true`: the one-time "BACK controls the device, HOME leaves" hint (stock xhplayer shows it only
-where `ro.vendor.xgimi.system.isatv` is true). The property files of the Z9X HB line set it (tested live 2026-11-03); without
+where `ro.vendor.xgimi.system.isatv` is true). The property files of the Z9X HB line set it; without
 the property there is no hint. A new model needs no code and no recipe here.
 
 ## Tests

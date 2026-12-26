@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  org.lumen.setup ("Setup"): the Lumen OS first-run wizard (the design notes,
-  C17, C22, C23, C25). Built by ./gradlew app (Lumen OS 1.0.3: versionCode 104 / versionName 1.0.3 in this manifest).
+  org.lumen.setup ("Setup"): the Lumen OS first-run wizard.
+  Its version is in this manifest.
 
   Install: /system/priv-app/LumenSetup/LumenSetup.apk (priv-app ONLY so that the HOME priority 10 is not
   capped: ComponentResolver.adjustPriority caps non-privileged apps to 0). Platform-signed (the
@@ -31,7 +31,7 @@
     <uses-permission android:name="android.permission.WRITE_SECURE_SETTINGS" />
     <!-- LocalePicker.updateLocales -> AMS.updatePersistentConfiguration enforces BOTH
          CHANGE_CONFIGURATION (signature|privileged|development|role) and WRITE_SETTINGS
-         (signature|preinstalled|appop|pre23); found on the emulator test, 2026-10-07 -->
+         (signature|preinstalled|appop|pre23) -->
     <uses-permission android:name="android.permission.CHANGE_CONFIGURATION" />
     <uses-permission android:name="android.permission.WRITE_SETTINGS" />
     <!-- AlarmManager.setTimeZone (signature|privileged|role) -->
@@ -87,7 +87,7 @@
 
         <!-- One activity; the steps are Views. configChanges so that a language switch re-binds the
              strings instead of recreating the activity (no 1-2 s restart, no flicker).
-             HOME priority 10 (C3): Lumen Home 3, tvlauncher 2. -->
+             HOME priority 10: Lumen Home 3, tvlauncher 2. -->
         <activity
             android:name=".SetupActivity"
             android:exported="true"

@@ -22,7 +22,7 @@ import org.junit.jupiter.api.io.TempDir;
 import org.lumen.core.CoreHealth;
 
 /**
- * Lumen Core through the Store (2026-12-13): catalog format 3 and its kind core, what the Store offers for Core
+ * Lumen Core through the Store: catalog format 3 and its kind core, what the Store offers for Core
  * (only an update of the image's own Core, by its signer, never without the image's watchdog, never a version the
  * watchdog rolled back here), Core first for a module whose min_core the unit lacks, the permission rule (the catalog
  * check against the image table, the Store's check against the unit's own image Core), the image table against the

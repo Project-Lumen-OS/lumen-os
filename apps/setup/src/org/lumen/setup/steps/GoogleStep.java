@@ -84,7 +84,7 @@ public class GoogleStep extends Step {
         }
     }
 
-    /** the design notes: the rows at y 340, the other pages level with the title (300). */
+    /** The rows at y 340, the other pages level with the title (300). */
     @Override
     public int rightTop() { return 0; }
 
@@ -123,7 +123,7 @@ public class GoogleStep extends Step {
 
     private void showMain() {
         mPage = P_MAIN;
-        // the design notes: Sign in (focused), Cannot sign in?, a line, Skip
+        // Sign in (focused), Cannot sign in?, a line, Skip
         LinearLayout v = Ui.vbox(ctx());
         PaneRow sign = Ui.row(ctx(), R.drawable.lumen_ic_person, s(R.string.google_sign_in), s(R.string.google_sign_in_sub)).withMark(Ui.chevron(ctx()));
         sign.setOnClickListener(x -> signIn());

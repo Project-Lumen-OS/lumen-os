@@ -5,7 +5,7 @@ package org.lumen.miracast.core;
  * Peer discovery held off while another Lumen receiver plays (call("hold_discovery", ms), the AirPlay app during
  * its sessions). Discovery alternates scanning and listening on the Wi-Fi Direct social channels, so the one radio
  * leaves the access point's channel every second or so: AirPlay packets then arrive in bursts with gaps of several
- * hundred ms (a test RS30 Pro Flagship, 2026-12-07: 66 scans in 81 s of AirPlay). The stock firmware does the same: its
+ * hundred ms (66 scans in 81 s of AirPlay). The stock firmware does the same: its
  * MiracastManager stops the screen mirroring service while its AirPlay screen is in front.
  *
  * A hold is a lease: it ends by itself {@link #MAX_MS} at most after the last renewal, so a holder that died leaves

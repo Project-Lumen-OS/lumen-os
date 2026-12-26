@@ -8,7 +8,7 @@ import java.util.List;
 import org.lumen.home.R;
 
 /**
- * Lumen's Gallery screensaver, the default one (2026-12-07: random photos by itself, nothing to choose), as Google
+ * Lumen's Gallery screensaver, the default one (random photos by itself, nothing to choose), as Google
  * TV's ambient mode: beautiful landscape photos chosen for you (Unsplash's Nature topic, or Wikimedia Commons' featured
  * landscapes), nothing to set, mixed at random with the photos saved for the Photos screensaver and the photos of a USB
  * stick while one is plugged in, read in place for each round ({@link PhotoMix}). The photo screensavers' show ({@link

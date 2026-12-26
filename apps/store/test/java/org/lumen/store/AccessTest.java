@@ -118,7 +118,7 @@ public final class AccessTest {
         assertThat(gone.removable).isTrue();
     }
 
-    /** 2026-12-15: nothing installs without the user; the daily job only counts what waits for a confirmation. */
+    /** Nothing installs without the user; the daily job only counts what waits for a confirmation. */
     @Test
     public void updatesWaitForTheUsersConfirmation() throws Exception {
         Catalog.Module m = module("optional", b(4, ""));
@@ -231,7 +231,7 @@ public final class AccessTest {
     }
 
     /**
-     * The network API app (2026-12-12): kind app in the add-on namespace, in every image, signed with the model's
+     * The network API app: kind app in the add-on namespace, in every image, signed with the model's
      * platform key. The Store updates it only with a build of that same key and a higher code, never installs it new,
      * never offers a module-key build for it, and never shows Remove.
      */

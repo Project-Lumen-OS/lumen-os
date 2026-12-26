@@ -107,7 +107,7 @@ final class AppArt {
     /**
      * Resource {@code res} of {@code app} decoded for at least xhdpi (a 320 x 180 dp banner is 640 x 360 px, a launcher
      * icon 96 px), else null (no resource, or the screen already asks for xhdpi or more: the caller loads it as usual).
-     * The UI runs at the stock 240 dpi since 2026-11-30, where PackageManager hands the hdpi copy (480 x 270, or the
+     * The UI runs at the stock 240 dpi, where PackageManager hands the hdpi copy (480 x 270, or the
      * xhdpi one scaled down): Home's cards are sized by the width, so they keep the source they were drawn from.
      */
     static Drawable atLeastXhdpi(PackageManager pm, ApplicationInfo app, int res) {

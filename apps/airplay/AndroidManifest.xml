@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!--
-  org.lumen.airplay ("AirPlay") for the XGIMI Z9X GSI (v6.3). GPL-3.0 (see NOTICE / LICENSE).
-  Install: /system/app/LumenAirPlay/LumenAirPlay.apk (NOT priv-app), platform-signed, no sharedUserId.
-  Also works when adb-installed to /data for testing: libz9xairplay.so is self-contained
+  org.lumen.airplay ("AirPlay"), an app of Lumen Store for every projector. GPL-3.0 (see NOTICE / LICENSE).
+  No image has it (image-plan/published/changes.tsv). Platform-signed, no sharedUserId.
+  libz9xairplay.so is self-contained
   (BoringSSL linked statically) and is loaded straight from the APK (stored, 16 KB aligned,
   extractNativeLibs=false).
-  versionCode/versionName come from the recipe or BUILD_VERSION (VERSION_CODE=2 VERSION_NAME=1.1; v1.0 = code 1;
-  Lumen OS 1.0: 100 / 1.0; Lumen OS 1.0.0: 101 / 1.0.0; Lumen OS 1.0.1: 102 / 1.0.1).
+  versionCode and versionName come from BUILD_VERSION.
 
-  Screen casting (2026-11-21, casting is one shared feature on every model): CastActivity is
+  Screen casting: CastActivity is
   the casting page of every model with AirPlay, screen mirroring (org.lumen.miracast, through its
   control provider) and DLNA (Lumen Play); it is the Home tile (LEANBACK_LAUNCHER, label Screen
   casting) and the target of org.lumen.cast.SCREEN (the menu's All settings row). It is also the
@@ -16,12 +15,10 @@
   addresses below now open the casting page; the Miracast settings address redirects here). It is reached through
   Settings > Apps > AirPlay > Open (TvSettings uses getLaunchIntentForPackage, which picks the
   MAIN + INFO activity; launchers do not list INFO), the service notification
-  (POST_NOTIFICATIONS: pre-granted in the image by overlay/v63/z9x-airplay-default-permissions.xml
-  -> /system/product/etc/default-permissions/z9x-airplay.xml, otherwise asked once by the
-  casting page) and the intent action org.lumen.airplay.SETTINGS. TvSettings on this image
+  (POST_NOTIFICATIONS: asked once by the casting page) and the intent action org.lumen.airplay.SETTINGS. TvSettings on this image
   does not use APPLICATION_PREFERENCES (no gear); the filter is kept for other settings UIs.
 
-  Deliberately NOT android:persistent (decided for the v6.3 image integration): the receiver is
+  Deliberately NOT android:persistent: the receiver is
   kept alive by BootReceiver (BOOT_COMPLETED -> connectedDevice foreground service, START_STICKY)
   plus WatchdogJob (15 min). Why not persistent (AOSP 14 ActivityManager, from the AOSP source,
   not re-checked against LineageOS 21): AppErrors never marks a persistent process "bad", the

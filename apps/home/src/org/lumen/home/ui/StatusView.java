@@ -47,7 +47,7 @@ public class StatusView extends LinearLayout {
         LayoutParams up = new LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.MATCH_PARENT);
         up.setMarginEnd(Theme.px(Space.ITEM_GAP_HOME_STATUS_GAP));
         addView(mUpdate, up);
-        // the network mark (4PDA 2026-11-22): Wi-Fi bars, the cable or crossed Wi-Fi, a key beside it while a VPN is on
+        // the network mark: Wi-Fi bars, the cable or crossed Wi-Fi, a key beside it while a VPN is on
         mNet = new ImageView(c);
         addView(mNet, new LayoutParams(Theme.px(30), Theme.px(30)));
         mVpn = new ImageView(c);

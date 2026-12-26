@@ -8,7 +8,7 @@ import android.util.Log;
 import org.lumen.system.ProjectorApp;
 
 /**
- * v6.2: tells the projector app (its game.HdmiEventReceiver, signature permission
+ * Tells the projector app (its game.HdmiEventReceiver, signature permission
  * org.lumen.projector.permission.HDMI_EVENT) when an HDMI port starts or stops being shown through
  * this TIS, and when HDMI-CEC devices come and go, so it can switch its source and look for a
  * game console. One explicit broadcast per change; nothing is sent when the projector app

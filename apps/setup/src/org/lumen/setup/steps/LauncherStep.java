@@ -50,7 +50,7 @@ public class LauncherStep extends Step {
     @Override
     public CharSequence title() { return s(R.string.launcher_title); }
 
-    /** the design notes WIDE: title on top, two cards of 820 with a 820 x 462 preview and a caption, 88 apart. */
+    /** WIDE: title on top, two cards of 820 with a 820 x 462 preview and a caption, 88 apart. */
     @Override
     public View createContent() {
         LinearLayout v = Ui.vbox(ctx());
@@ -80,7 +80,7 @@ public class LauncherStep extends Step {
     }
 
     /**
-     * the design notes: a real picture of Lumen Home 2.0 in the theme on screen, rendered from Home itself with the demo
+     * A real picture of Lumen Home 2.0 in the theme on screen, rendered from Home itself with the demo
      * data of the render harness (stills of Blender open movies, CC BY: credited in the Licences screen), English and
      * Russian (res/drawable-nodpi, res/drawable-ru-nodpi).
      */

@@ -49,7 +49,7 @@ public class WelcomeStep extends Step {
     @Override
     public CharSequence subtitle() { return s(R.string.welcome_subtitle); }
 
-    /** the design notes: the big logo (mark 120, word mark 64) above the title, none in the top bar. */
+    /** The big logo (mark 120, word mark 64) above the title, none in the top bar. */
     @Override
     public View leftHead() {
         LinearLayout v = Ui.vbox(ctx());
@@ -69,7 +69,7 @@ public class WelcomeStep extends Step {
         return s(R.string.footer_version, Sys.osVersion()) + "      " + s(R.string.tagline);
     }
 
-    /** the design notes: the list from y 232, the current language first and focused. */
+    /** The list from y 232, the current language first and focused. */
     @Override
     public int rightTop() { return 232; }
 

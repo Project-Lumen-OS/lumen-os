@@ -37,7 +37,7 @@ import org.lumen.ui.theme.Theme;
 import java.util.List;
 
 /**
- * Network (2.0 look the design notes): our own Wi-Fi list under "Wi-Fi networks nearby" (de-duplicated, by
+ * Network: our own Wi-Fi list under "Wi-Fi networks nearby" (de-duplicated, by
  * signal, "Secured network" or "Open network", refreshed every 10 s), the empty state "No networks found" with
  * "Search again", password and hidden-network pages (the left column names the network and the password rule, a
  * wrong password marks the field and says so under it), inline progress (Connecting… -> Checking internet… ->
@@ -52,7 +52,7 @@ public class NetworkStep extends Step {
     private static final long POLL_MS = 500;
 
     private static final int P_CONNECTED = 0, P_LIST = 1, P_PASSWORD = 2, P_MANUAL = 3, P_STATUS = 4;
-    /** the design notes design y: the password field's caption. */
+    /** Design y of the password field's caption. */
     private static final int TOP_PASSWORD = 330 - 34 - org.lumen.setup.ui.Ring.INSET;
 
     private WifiManager mWm;
@@ -98,7 +98,7 @@ public class NetworkStep extends Step {
     @Override
     public int titleLines() { return mPage == P_PASSWORD ? 2 : 3; }
 
-    /** Every page places itself (the design notes: list 236, empty 250, password 330, the rest level with the title). */
+    /** Every page places itself (list 236, empty 250, password 330, the rest level with the title). */
     @Override
     public int rightTop() { return 0; }
 

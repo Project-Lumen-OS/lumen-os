@@ -66,7 +66,7 @@
     <string name="voice_unavailable">Voice search isn’t available. Type instead.</string>
     <string name="voice_unavailable_hint">Type your search. Voice search was unavailable recently.</string>
     <string name="voice_hold">Hold the mic button while you speak</string>
-    <!-- search screen: own on-screen keyboard / keyboard app (review 2026-10-07) -->
+    <!-- search screen: own on-screen keyboard / keyboard app -->
     <string name="kb_title">Keyboard</string>
     <!-- %1$s = the UI language, e.g. "русский" -->
     <string name="kb_get_app">Get a keyboard for %1$s</string>

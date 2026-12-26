@@ -10,7 +10,7 @@ import java.util.List;
 import java.util.concurrent.locks.ReentrantLock;
 
 /**
- * A minimal SMB 2/3 client for the network folders of Files (Lumen Home): enough to log in, list the shares and
+ * A minimal SMB 2/3 client for the network folders of Files: enough to log in, list the shares and
  * the folders, and read files for playback, against Windows, macOS, Samba and NAS servers (Synology, QNAP ...).
  * Written here in plain Java because the image has no SMB library and the build downloads nothing.
  *

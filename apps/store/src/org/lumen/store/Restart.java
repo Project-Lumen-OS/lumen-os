@@ -13,7 +13,7 @@ import java.util.function.BooleanSupplier;
  *
  * <p>Lumen OS Live runs beside the system of the maker, and a restart ends it. That way the update is lost: the other
  * system starts first and closes the checkpoint of /metadata that Android applies a staged update under, so the next
- * start of Live throws it away (StagingManager, "Reverting back to safe state"; seen on an RS30 Pro Flagship on 2026-12-24).
+ * start of Live throws it away (StagingManager, "Reverting back to safe state").
  * So Live is asked for one more start first, and the projector comes back into it at once. The start after that is the
  * other system again, as always.
  */

@@ -20,7 +20,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
- * Client of the LumenProjector SetupBridge (setup/bridge_api.md). LumenSetup never talks to the HAL or
+ * Client of the LumenProjector SetupBridge (apps/LumenProjector/parts/setup-bridge). LumenSetup never talks to the HAL or
  * to Bluetooth bonding itself: it only sends these named methods. There is no generic call; the
  * method set below is the whole surface, so no calibration or factory code is reachable from here.
  *

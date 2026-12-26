@@ -2,7 +2,7 @@
 package org.lumen.home.model;
 
 /**
- * The network mark of Home's corner (4PDA 2026-11-22: Wi-Fi with its strength, the cable, nothing, and a key beside it
+ * The network mark of Home's corner (Wi-Fi with its strength, the cable, nothing, and a key beside it
  * while a VPN is on). Pure: the default network's transports and the Wi-Fi level give the icon. Ethernet wins over
  * Wi-Fi (the cable carries the traffic when both are up), no network shows the crossed Wi-Fi mark.
  */

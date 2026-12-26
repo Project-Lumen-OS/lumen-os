@@ -18,7 +18,7 @@ import java.util.function.Predicate;
 
 /**
  * The Gallery (random photos: landscapes from the internet, the saved Photos and a plugged-in USB stick, nothing to
- * choose; 2026-12-07) as the screensaver default, once per data partition (marker v2; v1 made the living sky the
+ * choose) as the screensaver default, once per data partition (marker v2; v1 made the living sky the
  * default of projectors upgraded from Lumen OS 1.0, so the sky is a previous default now and becomes the Gallery once).
  * The image's framework overlay names {@link SkyDreamService} in
  * config_dreamsDefaultComponent, but SettingsProvider copies that into Settings.Secure only on a fresh
@@ -35,7 +35,7 @@ import java.util.function.Predicate;
  * </ul>
  * Needs WRITE_SECURE_SETTINGS (platform-signed priv-app); without it nothing is written and the next
  * start tries again. Runs on the io thread. The decisions are plain Java ({@link #newDefault},
- * {@link #newActive}; host test test/org/lumen/home/sky/DreamDefaultTest).
+ * {@link #newActive}).
  */
 public final class DreamDefault {
     private DreamDefault() {}

@@ -1,9 +1,7 @@
 # Files (org.lumen.files)
 
-The file manager of every Lumen model, in place of XGIMI's
-`com.xgimi.filemanager`. Free on every model, like the stock one. Its own tile on Home (LEANBACK_LAUNCHER), and Home's USB
-card opens it at that drive. Until 1.1.0 this was a side panel inside Home (1.0.4 to 1.0.10). The code moved here with
-its history, and Home keeps no file code.
+The file manager of every Lumen model, in place of the one of the maker. Its own tile on Home (LEANBACK_LAUNCHER), and Home's USB
+card opens it at that drive.
 
 ## What it does
 
@@ -22,7 +20,7 @@ its history, and Home keeps no file code.
   Photos open in the built-in viewer. Anything else opens Files' own "Open with" list.
 - Open with: Files' own list in the side panel, never the system chooser. It was written because the IntentResolver
   sheet of Android 14 QPR3 took no focus from a remote; since the system fix (`lineage/patches/intentresolver`)
-  the sheet works, and Files keeps its own list on purpose (2026-12-02): it remembers a default per kind and
+  the sheet works, and Files keeps its own list on purpose: it remembers a default per kind and
   type, which the system sheet does not. Every app that opens the type, Lumen Play first, the TV placeholder app
   (`com.android.tv.frameworkpackagestubs`, "None") left out like the system chooser leaves out lower priorities.
   Picking an app asks "Just once" (first, so OK twice opens it) or "Always" for videos, music, photos or that file
@@ -36,7 +34,7 @@ its history, and Home keeps no file code.
   `ServersHandOff`, which only answers Files signed with Home's key, then Home forgets them).
 - DLNA: SSDP search for MediaServer / ContentDirectory, Browse in pages, http resources only. XML is parsed with no
   DTD and no entity expansion.
-- NFS: second wave. Android has no NFS client without root, so it needs a user-space client first.
+- No NFS: Android has no client for it without root, so it would need one in user space first.
 
 ## Layout
 
@@ -71,11 +69,10 @@ the 17 Lumen locales (`res/values-<locale>/strings.xml`); a text another place s
 
 `apps` in the table `[device]` of every model lists LumenFiles. Each image recipe signs it with the model's platform key and places it
 at `/system/priv-app/LumenFiles/LumenFiles.apk`. That is a priv-app with no privileged permission, so it needs no
-permissions file. On Z9X and Play 6 it is dexpreopted like Home.
+permissions file.
 
 ## Tests
 
 - `./gradlew :files:check`: model rules (`ModelTest`), the SMB client (`SmbTest`, `SmbLoopTest`), and walks with the remote through every page
   (`FilesWalkTest`): `test/recorded` has under each key what it changed on the screen, opened and said. When a change is meant, copy the new
   text from `build/gradle/files/recorded` over it.
-- Renders: headless emulator on the build host only (the working notes).

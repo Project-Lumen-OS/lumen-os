@@ -8,12 +8,10 @@
   Signed by ./gradlew app with the image's platform key, so every permission below is
   granted through the "signature" part of its protectionLevel (checked in Lineage 21
   frameworks/base/core/res/AndroidManifest.xml). No privapp-permissions XML is needed.
-  No android:sharedUserId. No launcher entry at all (v6.2: no CATEGORY_LAUNCHER, no LEANBACK_LAUNCHER).
-  versionCode/versionName come from the recipe or BUILD_VERSION (v6.1: VERSION_CODE=61 VERSION_NAME=6.1; v6.2: 62 / 6.2;
-  v6.5: VERSION_CODE=65 VERSION_NAME=6.5; Lumen OS 1.0: 100 / 1.0; Lumen OS 1.0.0: 101 / 1.0.0;
-  Lumen OS 1.0.1: 102 / 1.0.1; Lumen OS 1.0.3: 104 / 1.0.3, 1.0.2 kept the 1.0.1 build);
+  No android:sharedUserId. No launcher entry at all (no CATEGORY_LAUNCHER, no LEANBACK_LAUNCHER).
+  versionCode and versionName come from the line version of the recipe (app.layers);
   do not add them here, aapt2 never overrides manifest values.
-  v6.1: the Source key (KEYCODE_TV_INPUT) belongs to org.lumen.projector (input overlay); this app
+  The Source key (KEYCODE_TV_INPUT) belongs to org.lumen.projector (input overlay); this app
   keeps the direct HDMI 1 / HDMI 2 keys and the viewer that the overlay opens.
 -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
@@ -21,20 +19,20 @@
 
     <uses-sdk android:minSdkVersion="34" android:targetSdkVersion="34" />
 
-    <!-- v6.1: org.lumen.projector asks HdmiStateProvider whether an HDMI session is open. -->
+    <!-- org.lumen.projector asks HdmiStateProvider whether an HDMI session is open. -->
     <permission
         android:name="org.lumen.tvinput.permission.HDMI_STATE"
         android:protectionLevel="signature" />
-    <!-- v6.1: MENU in the HDMI viewer opens org.lumen.projector's Source overlay (its receiver). -->
+    <!-- MENU in the HDMI viewer opens org.lumen.projector's Source overlay (its receiver). -->
     <uses-permission android:name="org.lumen.projector.permission.SHOW_SOURCE" />
     <!-- the old address of the HDMI settings (SettingsActivity) opens the HDMI page of the projector menu -->
     <uses-permission android:name="org.lumen.projector.permission.SHOW_PANEL" />
-    <!-- v6.1: messages go to the projector app's shared card (a notice of our own only as a fallback). -->
+    <!-- Messages go to the projector app's shared card (a notice of our own only as a fallback). -->
     <uses-permission android:name="org.lumen.projector.permission.NOTIFY" />
-    <!-- v6.2 (game module of org.lumen.projector): HDMI session / CEC events to its
+    <!-- HDMI session / CEC events to its
          game.HdmiEventReceiver (ProjectorEvents). Signature permission. -->
     <uses-permission android:name="org.lumen.projector.permission.HDMI_EVENT" />
-    <!-- v6.5: org.lumen.projector's lamp-only standby state (its StandbyStateProvider call() and the
+    <!-- org.lumen.projector's lamp-only standby state (its StandbyStateProvider call() and the
          STANDBY_CHANGED broadcast). Signature permission. HdmiWatcher treats standby like "screen
          is off": no automatic switch on plug / HPD / CEC Active Source / open on boot. -->
     <uses-permission android:name="org.lumen.projector.permission.STANDBY_STATE" />
@@ -135,7 +133,7 @@
             </intent-filter>
         </activity>
 
-        <!-- v6.1: "is an HDMI session open?" for org.lumen.projector (call() only; signature
+        <!-- "is an HDMI session open?" for org.lumen.projector (call() only; signature
              permission checked in call()). -->
         <provider
             android:name=".HdmiStateProvider"
@@ -143,7 +141,7 @@
             android:exported="true"
             android:permission="org.lumen.tvinput.permission.HDMI_STATE" />
 
-        <!-- v6.2 (panel module, v6.2 requirements 4): with the picker's launcher tile gone, the HDMI
+        <!-- Without a tile in the launcher the HDMI
              settings are opened from org.lumen.projector's quick panel (All settings > HDMI settings).
              Exported only to platform-signed apps that hold our signature permission HDMI_STATE. -->
         <activity
@@ -154,7 +152,7 @@
             android:theme="@android:style/Theme.DeviceDefault.NoActionBar" />
 
         <!-- Framework global keys (res/xml/global_keys.xml in the static RRO on "android")
-             deliver KEYCODE_TV_INPUT_HDMI_1 / _2 here as ACTION_GLOBAL_BUTTON (v6.1: KEYCODE_TV_INPUT
+             deliver KEYCODE_TV_INPUT_HDMI_1 / _2 here as ACTION_GLOBAL_BUTTON (KEYCODE_TV_INPUT
              goes to org.lumen.projector/.KeyReceiver instead).
              system_server (uid 1000) may deliver to a non-exported receiver, so no intent-filter;
              onReceive checks the action. Component name must stay org.lumen.tvinput/.GlobalKeyReceiver. -->

@@ -10,7 +10,7 @@ import android.view.View;
 import org.lumen.ui.theme.Theme;
 
 /**
- * The classic Android TV home screen as a schematic (the design notes launcher: blocks only, no Google artwork) on its
+ * The classic Android TV home screen as a schematic (blocks only, no Google artwork) on its
  * own dark grey: two header pills on the left, a row of six app tiles, two rows of four wide cards. Drawn at the
  * spec's 820 x 462 and scaled to the view. The Lumen Home card shows a real picture of Home 2.0 instead
  * (res/drawable*-nodpi/setup_home_preview_*.jpg).

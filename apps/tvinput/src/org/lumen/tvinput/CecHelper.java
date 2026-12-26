@@ -87,7 +87,7 @@ final class CecHelper {
     }
 
     /**
-     * Lumen OS 1.0: routing to one CEC device (a CEC child input): HdmiTvClient.deviceSelect(id) ->
+     * Routing to one CEC device (a CEC child input): HdmiTvClient.deviceSelect(id) ->
      * &lt;Set Stream Path&gt; to its physical address, which also reaches a source behind an AVR.
      * Falls back to {@link #portSelect} when the framework does not know the device (any more).
      */

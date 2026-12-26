@@ -17,8 +17,8 @@ import org.lumen.ui.page.PillButton;
 import org.lumen.ui.theme.Theme;
 
 /**
- * Alice link: a placeholder slot. Hidden in Lumen OS 1.0 (user decision: Alice via Yaha
- * Cloud comes later). Shown only when LumenProjector's bridge answers feature("alice") with
+ * Alice link: a placeholder slot. Hidden until there is a way over Yaha
+ * Cloud. Shown only when LumenProjector's bridge answers feature("alice") with
  * enabled=true; the ALICE track then supplies "url" and "code" in that reply.
  */
 public class AliceStep extends Step {
@@ -43,7 +43,7 @@ public class AliceStep extends Step {
     @Override
     public CharSequence subtitle() { return s(R.string.alice_subtitle); }
 
-    /** the design notes: a phone with the Yandex app and the same account as the speaker. */
+    /** A phone with the Yandex app and the same account as the speaker. */
     @Override
     public View leftExtra() { return Ui.note(ctx(), s(R.string.alice_note)); }
 
@@ -55,7 +55,7 @@ public class AliceStep extends Step {
     private static final int CARD = 400, QR = 352;
 
     /**
-     * the design notes: the QR code on a white card (400, radius 28), then "Scan the code with your phone", "Or enter
+     * The QR code on a white card (400, radius 28), then "Scan the code with your phone", "Or enter
      * the code" and the code itself on its own line (44, tabular), Continue (focused) and Skip.
      */
     @Override

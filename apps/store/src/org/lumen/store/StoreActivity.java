@@ -12,7 +12,7 @@ import org.lumen.ui.ThemeFade;
 import org.lumen.ui.TvFocus;
 
 /**
- * Lumen Store's screen, option A "Витрина" (pick 2026-12-13): the showcase (ShowcaseView: tabs, the card grid,
+ * Lumen Store's screen: the showcase (ShowcaseView: tabs, the card grid,
  * the passport of the focused card) and a module's page (DetailView: its buttons or its install steps, what it does,
  * its menu row, what is new). What each shows is Shelf, Actions and Steps over the Engine's offers; BACK on a page
  * returns to the showcase on the same card.
