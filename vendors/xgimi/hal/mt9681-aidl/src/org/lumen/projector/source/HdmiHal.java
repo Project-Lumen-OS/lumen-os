@@ -26,9 +26,6 @@ public interface HdmiHal {
     int RANGE_AUTO = 0;
     int RANGE_LIMITED = 2;
 
-    /** GmTvManager 79 getEARCStatus: vendor EN_CEC_EarcStatus, 3 = eARC linked (stock XRMService "== 3"). */
-    int EARC_LINKED = 3;
-
     /**
      * GmTvManager 35 setAspectRatio / 36 getAspectRatio: the values stock sends from the HDMI aspect ratio row (newsettings
      * PictureRepository.setImageRatio -> GmDisplayManager.setVideoRatioCommon -> XgimiService MtkVideo.setZoomMode ->

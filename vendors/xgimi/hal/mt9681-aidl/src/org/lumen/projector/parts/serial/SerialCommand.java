@@ -9,8 +9,6 @@ package org.lumen.projector.parts.serial;
 final class SerialCommand {
     /** SerialPortControlRepository.SYSTEM_EVENT_CONSOLE. */
     static final int EVENT_CONSOLE = 29;
-    /** CommandSignalSource: HDMI 1..3, HDBaseT 10, USB 20 (the stock page switches HDMI only: USB does nothing). */
-    static final int HDBASE_T = 10, USB = 20;
     /** The light level the stock page sets: 1..10 (BrightnessViewModel.setLedLevel, coerceIn(1, 10)). */
     static final int LIGHT_MIN = 1, LIGHT_MAX = 10;
     /** The reset values: 0 = reset and clear data, 1 = reset keeping the apps (MiddlewareManager). */

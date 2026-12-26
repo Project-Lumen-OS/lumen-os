@@ -29,8 +29,6 @@ public final class ProPictureSequences {
     public static final String[] NOISE_TOKENS = {"off", "low", "medium", "high", "auto"};
     /** picture.local_contrast tokens, index = the UCD level (image_mode_part_constrast_ratio 0..3). */
     public static final String[] LOCAL_CONTRAST_TOKENS = {"off", "low", "medium", "high"};
-    /** eye.elder_color tokens: the shared senior colour rule's. */
-    static final String[] ELDER_TOKENS = ElderColorRule.TOKENS;
 
     /** picture.gamma tokens and their gamma levels (image_mode_gamma map 10, 11, 12; manual is 100 there). */
     static final String GAMMA_BT1886 = "bt1886", GAMMA_ST2084 = "st2084", GAMMA_HLG = "hlg", GAMMA_MANUAL = "manual";
