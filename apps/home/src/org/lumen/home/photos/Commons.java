@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.photos;
 
-import org.lumen.home.model.Json;
+import org.lumen.json.Json;
 
 import java.text.SimpleDateFormat;
 import java.util.ArrayList;

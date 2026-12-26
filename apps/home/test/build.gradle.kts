@@ -17,7 +17,7 @@ val download = lumen.core("lumen-download")
 fun home(folder: String, vararg classes: String) = classes.map { "org/lumen/home/$folder/$it.java" }.toTypedArray()
 
 // the plain classes the tests run against (no Android SDK)
-lumen.classes("main", listOf(src, download.resolve("src")) + listOf("lumen-ui", "lumen-privacy").map { lumen.core(it).resolve("src") },
+lumen.classes("main", listOf(src, download.resolve("src")) + listOf("lumen-ui", "lumen-privacy", "lumen-json").map { lumen.core(it).resolve("src") },
     "org/lumen/home/model/*.java",
     *home("photos", "PhotoIndex", "PhotoMix", "PhotoStore", "KenBurns", "PhotoSize", "UsbPick", "PhotoView", "Http", "UrlHttp", "GalleryArt",
         "Unsplash", "Commons", "GalleryConfig", "GalleryRefresh"),
@@ -26,7 +26,7 @@ lumen.classes("main", listOf(src, download.resolve("src")) + listOf("lumen-ui", 
     *home("search", "Relevance"),
     *home("sky", "SkyLook", "SkyMotion"),
     *home("img", "ArtDownload"),
-    "org/lumen/ui/FocusRing.java", "org/lumen/privacy/LumenServers.java", "org/lumen/ui/theme/Theme*.java")
+    "org/lumen/ui/FocusRing.java", "org/lumen/privacy/LumenServers.java", "org/lumen/json/Json.java", "org/lumen/ui/theme/Theme*.java")
 
 // the server of the shared download that leads a request astray
 sourceSets.test { java.srcDir(download.resolve("test/support")) }
@@ -41,7 +41,7 @@ pitest {
 }
 
 // what the app is put together from (app.layers)
-val modules = listOf("lumen-common-strings", "lumen-icons", "lumen-ui", "lumen-system", "lumen-hdmiports", "lumen-parental", "lumen-privacy", "lumen-download",
+val modules = listOf("lumen-common-strings", "lumen-icons", "lumen-ui", "lumen-json", "lumen-system", "lumen-hdmiports", "lumen-parental", "lumen-privacy", "lumen-download",
     "lumen-voice").map(lumen::core)
 val res = (modules + lumen.moduleDir).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray()
 lumen.androidClasses((modules + lumen.moduleDir).map { it.resolve("src") }, "org/lumen/home/**/*.java")

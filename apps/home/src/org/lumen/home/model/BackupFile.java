@@ -6,6 +6,7 @@ import java.util.Collections;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
+import org.lumen.json.Json;
 
 /**
  * The settings backup file (whoever goes back to stock and installs again wants the menus and Home
@@ -39,17 +40,12 @@ public final class BackupFile {
 
     /** The file text for the current values ({@code values}: key to value, a missing key or null = default). */
     public static String write(Map<String, String> values, String model, long made) {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("lumen_backup", (long) VERSION);
-        m.put("made", made);
-        m.put("model", model == null ? "" : model);
         Map<String, Object> parts = new LinkedHashMap<>();
         for (String k : KEYS) {
             String v = values.get(k);
             parts.put(k, v == null || v.length() > MAX_PART ? null : v);
         }
-        m.put("parts", parts);
-        return Json.write(m);
+        return new Json.Obj().put("lumen_backup", VERSION).put("made", made).put("model", model == null ? "" : model).put("parts", parts).toString();
     }
 
     /** The backup in {@code text}, or null when it is not a Lumen settings backup this Home can read. */
@@ -58,7 +54,7 @@ public final class BackupFile {
         Object o;
         try {
             o = Json.parse(text);
-        } catch (IllegalArgumentException e) {
+        } catch (Json.BadJson e) {
             return null;
         }
         if (!(o instanceof Map)) return null;

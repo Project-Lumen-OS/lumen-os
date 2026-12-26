@@ -3,11 +3,11 @@ package org.lumen.home.model;
 
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
+import org.lumen.json.Json;
 
 /**
  * The user's Home layout (the big clock and the Continue row or not, how many rows of apps, folders): the
@@ -209,7 +209,7 @@ public final class HomeLayout {
         Object o;
         try {
             o = Json.parse(json);
-        } catch (IllegalArgumentException e) {
+        } catch (Json.BadJson e) {
             return null;
         }
         if (!(o instanceof Map)) return null;
@@ -254,28 +254,11 @@ public final class HomeLayout {
     }
 
     public String write() {
-        Map<String, Object> m = new LinkedHashMap<>();
-        m.put("v", (long) VERSION);
-        m.put("look", look);
-        m.put("hero", Looks.heroName(hero));
-        m.put("clock", clock);
-        m.put("cont", cont);
-        m.put("showcase", showcase);
-        m.put("weather", weather);
-        m.put("rows", (long) rows);
-        m.put("orderSet", orderSet);
-        m.put("order", new ArrayList<>(order));
-        m.put("hidden", new ArrayList<>(hidden));
-        m.put("shown", new ArrayList<>(shown));
         List<Object> fl = new ArrayList<>();
-        for (Folder f : folders) {
-            Map<String, Object> fm = new LinkedHashMap<>();
-            fm.put("id", f.id);
-            fm.put("name", f.name);
-            fm.put("apps", new ArrayList<>(f.apps));
-            fl.add(fm);
-        }
-        m.put("folders", fl);
-        return Json.write(m);
+        for (Folder f : folders) fl.add(new Json.Obj().put("id", f.id).put("name", f.name).put("apps", f.apps));
+        return new Json.Obj().put("v", VERSION).put("look", look).put("hero", Looks.heroName(hero))
+                .put("clock", clock).put("cont", cont).put("showcase", showcase).put("weather", weather)
+                .put("rows", rows).put("orderSet", orderSet).put("order", order)
+                .put("hidden", new ArrayList<>(hidden)).put("shown", new ArrayList<>(shown)).put("folders", fl).toString();
     }
 }

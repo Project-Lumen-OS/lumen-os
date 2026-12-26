@@ -10,7 +10,7 @@ import java.util.Map;
  * JSON, read and written the way Gson does by default, which the clients of the projector expect: reading is lenient (single
  * quotes and bare words; the open Home Assistant client sends Python's str(dict)), a
  * number keeps its text ({@link Num}), and the whole text must be one value. Writing keeps the field order it is
- * given, leaves out nulls and escapes like Gson's default writer (HTML characters as \\u00XX). Nesting deeper than
+ * given, leaves out the null fields of an {@link Obj} (those of a Map stay) and escapes like Gson's default writer (HTML characters as \\u00XX). Nesting deeper than
  * {@link #MAX_DEPTH} is refused: the reader recurses, and any LAN host could otherwise end the projector app's
  * process with a deep enough message.
  */
@@ -174,9 +174,42 @@ public final class Json {
         return w.matches("-?(0|[1-9][0-9]*)(\\.[0-9]+)?([eE][+-]?[0-9]+)?");
     }
 
+    /** The text under {@code name} of an object that was read, or {@code def} when there is none. */
+    public static String str(Map<?, ?> object, String name, String def) {
+        Object v = field(object, name);
+        return v instanceof String ? (String) v : def;
+    }
+
+    public static boolean bool(Map<?, ?> object, String name, boolean def) {
+        Object v = field(object, name);
+        return v instanceof Boolean ? (Boolean) v : def;
+    }
+
+    /** The whole number under {@code name}, or {@code def}: also for one with a fraction or a text. */
+    public static long num(Map<?, ?> object, String name, long def) {
+        Object v = field(object, name);
+        try {
+            return v instanceof Num ? Long.parseLong(((Num) v).text) : def;
+        } catch (NumberFormatException e) {
+            return def;
+        }
+    }
+
+    /** The texts of the array under {@code name} (other entries skipped), empty when there is none. */
+    public static List<String> strings(Map<?, ?> object, String name) {
+        List<String> out = new ArrayList<>();
+        Object v = field(object, name);
+        if (v instanceof List) for (Object o : (List<?>) v) if (o instanceof String) out.add((String) o);
+        return out;
+    }
+
+    private static Object field(Map<?, ?> object, String name) {
+        return object == null ? null : object.get(name);
+    }
+
     /**
      * An object written in the order its fields are put; a null field is left out, as Gson leaves it out. A List value
-     * is written as an array.
+     * is written as an array, a Map as an object with all its fields.
      */
     public static final class Obj {
         private final StringBuilder b = new StringBuilder("{");
@@ -197,7 +230,7 @@ public final class Json {
         }
     }
 
-    /** A value: a String quoted, a List as an array of such values, an Obj, a number or a boolean as written. */
+    /** A value: a String quoted, a List as an array of such values, a Map as an object, an Obj, a number or a boolean as written. */
     static void value(StringBuilder b, Object v) {
         if (v instanceof String) {
             quote(b, (String) v);
@@ -207,10 +240,20 @@ public final class Json {
             for (Object e : (List<?>) v) {
                 b.append(first ? "" : ",");
                 first = false;
-                if (e == null) b.append("null");
-                else value(b, e);
+                value(b, e);
             }
             b.append(']');
+        } else if (v instanceof Map) {
+            b.append('{');
+            boolean first = true;
+            for (Map.Entry<?, ?> e : ((Map<?, ?>) v).entrySet()) {
+                b.append(first ? "" : ",");
+                first = false;
+                quote(b, String.valueOf(e.getKey()));
+                b.append(':');
+                value(b, e.getValue());
+            }
+            b.append('}');
         } else {
             b.append(String.valueOf(v));
         }

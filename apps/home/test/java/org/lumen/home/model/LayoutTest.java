@@ -27,31 +27,18 @@ public final class LayoutTest {
         return new String(Files.readAllBytes(new File(HOME, rel).toPath()), "UTF-8");
     }
 
+    /** What a Home before the shared JSON stored and wrote on a USB drive, letter by letter. */
     @Test
-    void json() {
-        Object o = Json.parse("{\"a\": [1, \"x\\n\\\"y\", true, null], \"b\": {\"c\": -7}}");
-        Map<?, ?> m = (Map<?, ?>) o;
-        assertWithMessage("escapes read").that(((List<?>) m.get("a")).get(1)).isEqualTo("x\n\"y");
-        assertWithMessage("whole numbers are Long").that(((Map<?, ?>) m.get("b")).get("c")).isEqualTo(-7L);
-        assertWithMessage("written back the same").that(Json.write(o)).isEqualTo("{\"a\":[1,\"x\\n\\\"y\",true,null],\"b\":{\"c\":-7}}");
-        for (String bad : new String[]{"{", "[1,]", "{\"a\" 1}", "1.5", "{} x", "\"open"}) {
-            boolean threw = false;
-            try {
-                Json.parse(bad);
-            } catch (IllegalArgumentException e) {
-                threw = true;
-            }
-            assertWithMessage("broken json refused: " + bad).that(threw).isTrue();
-        }
-        StringBuilder deep = new StringBuilder();
-        for (int i = 0; i < 100; i++) deep.append('[');
-        boolean threw = false;
-        try {
-            Json.parse(deep.toString());
-        } catch (IllegalArgumentException e) {
-            threw = true;
-        }
-        assertWithMessage("too deep refused (no stack overflow)").that(threw).isTrue();
+    void whatAnOlderHomeWroteIsRead() {
+        HomeLayout l = HomeLayout.parse("{\"v\":1,\"look\":\"classic\",\"hero\":\"full\",\"clock\":true,\"cont\":false,\"showcase\":true,\"weather\":true,\"rows\":2,\"orderSet\":true,"
+                + "\"order\":[\"folder:f1\",\"p.b\"],\"hidden\":[\"p.h\"],\"shown\":[],\"folders\":[{\"id\":\"f1\",\"name\":\"Kids' <3 & \\\"TV\\\"\",\"apps\":[\"p.a\"]}]}");
+        assertWithMessage("the layout").that(Arrays.asList(l.rows, l.cont, l.order, l.hidden, l.folders.get(0).name, l.folders.get(0).apps))
+                .isEqualTo(Arrays.asList(2, false, Arrays.asList("folder:f1", "p.b"), Collections.singleton("p.h"), "Kids' <3 & \"TV\"", Collections.singletonList("p.a")));
+        assertWithMessage("the name after it is written and read again").that(l.copy().folders.get(0).name).isEqualTo("Kids' <3 & \"TV\"");
+        BackupFile.Backup b = BackupFile.read("{\"lumen_backup\":1,\"made\":1700000000000,\"model\":\"XGIMI\",\"parts\":{\"lumen_quick_menu\":\"{\\\"v\\\":1}\",\"lumen_full_menu\":null,\"lumen_home_layout\":null}}");
+        assertWithMessage("the backup").that(Arrays.asList(b.made, b.model, b.parts.get("lumen_quick_menu"))).isEqualTo(Arrays.asList(1700000000000L, "XGIMI", "{\"v\":1}"));
+        assertWithMessage("a part that was as by default stays in the file, so a restore takes it back")
+                .that(b.parts.containsKey("lumen_full_menu") && BackupFile.read(BackupFile.write(b.parts, b.model, b.made)).parts.equals(b.parts)).isTrue();
     }
 
     @Test
