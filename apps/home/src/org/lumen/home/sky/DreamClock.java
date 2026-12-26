@@ -54,7 +54,8 @@ public final class DreamClock {
         this.scale = scale;
         col = new LinearLayout(c);
         col.setOrientation(LinearLayout.VERTICAL);
-        mClock = new TextClock(c);
+        // it registers for the time with its own context. That of a screensaver may end before the window does, and takes the receiver with it
+        mClock = new TextClock(c.getApplicationContext());
         Locale loc = Locale.getDefault();
         mClock.setFormat24Hour(DateFormat.getBestDateTimePattern(loc, "Hm"));
         mClock.setFormat12Hour(noAmPm(DateFormat.getBestDateTimePattern(loc, "hm")));
