@@ -2,24 +2,27 @@
 
 | workflow | who starts it | where | what it does |
 |---|---|---|---|
-| [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper and the guards of the tree, every check of `image-plan` that needs no input, the host tests with their mutants, every package of every app |
+| [check](../.github/workflows/check.yml) | every pull request, every commit of `main` | runners of GitHub | the wrapper and the guards of the tree, every check of `image-plan` that needs no input, the host tests, every package of every app |
+| [thorough](../.github/workflows/thorough.yml) | every night, or a person with write access here | runners of GitHub | the same anew, without a kept answer, and the mutants and planted faults |
 | [image](../.github/workflows/image.yml) | a person with write access here, or a private repository by a call | the computers of the project, or your own | builds images: plan, common part, some jobs with about four images each, report. The button here makes checks alone |
 | [release](../.github/workflows/release.yml) | a person with write access here | runners of GitHub, which start each step on the computers of the project | the one button for a trial, a beta and a stable: build, signature, publication, a look at what users get, report. [Below](#a-release) |
 | [stage](../.github/workflows/stage.yml) | only a call from the private repository of the project | the computer of the project that publishes | one stage of a release, after it has asked GitHub about the approval itself |
 
-Whoever only visits or forks this repository sees the buttons nowhere: GitHub shows them to people with write access. A pull request runs only `check`, and `main` reads no cache. A merge waits for the checks `tree`, `images` and `host-tests`. The last one answers for every row of the workflow, so a new row needs no change in the settings of GitHub. Every action is pinned by its commit, and no workflow here may write. This repository has no runner of its own and must never get one: a pull request could run its code there.
+Whoever only visits or forks this repository sees the buttons nowhere: GitHub shows them to people with write access. A pull request runs only `check`. A merge waits for the checks `tree`, `images` and `host-tests`. The last one answers for every row of the workflow, so a new row needs no change in the settings of GitHub. Every action is pinned by its commit, and no workflow here may write. This repository has no runner of its own and must never get one: a pull request could run its code there.
 
 **The computer with the keys is no runner either, and never becomes one.** No workflow and no other computer has a way to it. What needs a signature is laid into a folder. That computer looks into it by itself, asks GitHub whether the owner has approved exactly this, signs and brings the answers, see [Signatures](#signatures).
 
 ## What a pull request runs
 
-Every row of `check` runs for every pull request, and Gradle decides what there is to do in it: a task whose files, tools and options are those of `main` takes the answer that `main` has left in the cache. There is no list of folders that somebody would have to keep.
+A pull request asks the tests of the modules that its change touches, and makes the packages if it touches an app. Nobody keeps a list for that. A module says what it is made of and what its tests open in its recipe
+and its build script, which are the inputs of its tasks too, and [Affected.kt](../build-logic/src/main/kotlin/org/lumen/gradle/Affected.kt) compares the change with them (`./gradlew affected -Psince=origin/main`). A file
+that nobody has named, a file that is gone, and a change of the build itself ask everything. What was left out stands on the page of the run. What is asked takes the answer that `main` has left in the cache if its files, tools and options are the same.
 
 | a change of | runs again |
 |---|---|
 | a document | the guards of the tree, and the few tests that name this document |
 | a translation | the guards, and the resources and packages of the apps that have the text. No Java is compiled |
-| one app | its packages, its tests and mutants, and the tests of others that read its files |
+| one app | its packages, its tests, and the tests of others that read its files |
 | a shared module, such as `lumen-hdmi` | the same for every app that has it |
 | a table of the models | the checks of image-plan that read the real tables, and the scripts that do |
 | `build-logic`, `image-plan/packaging-tasks` | everything that these plugins run, because they are an input of each of their tasks |
@@ -30,7 +33,12 @@ Beside the rows a pull request has the job `store-modules`: whether a change of 
 
 For this a task must not read what it has not declared. The suites of image-plan get a copy with the declared files alone, so a file that nobody has declared is not there. The build script of a module names every file that its tests open.
 
-**`main` believes no kept answer.** It restores no results of tasks, and its Gradle gets `--rerun-tasks`. So whatever is pushed to `main` is asked everything, also when the next push comes while its run is still going, and an answer that was kept by mistake is seen there at the latest. Only `main` writes the caches. `ciContracts` holds the workflow to all of this. The images of a beta or a stable are only made of a commit whose `check` on `main` has ended well.
+**`main` leaves nothing out**, because the run of the commit before may have been red or may still go on. It takes kept answers for the same inputs, and those are its own: only `main` writes the caches, and a pull request
+cannot. `ciContracts` holds the workflow to all of this.
+
+**[thorough](../.github/workflows/thorough.yml) believes no kept answer.** Every night it asks the newest commit of `main` everything anew without a cache, and beside it what takes long: the mutants of the modules and the
+planted faults of the scripts. An answer that was kept by mistake is seen there at the latest. The images of a beta or a stable are only made of a commit for which `check` on `main` and `thorough` have ended well. For a commit
+of today: Actions, thorough, Run workflow, with the commit in the field `revision`, and then the button of the release. Without that the button refuses in its first job and names the commit. A trial goes nowhere and needs `check` alone.
 
 ## On the computers of the project
 
@@ -86,7 +94,7 @@ The form has these fields:
 |---|---|
 | `target` or `models` | one word of the list, or several in the text field. A family, a brand and `all` take the supported models, the report names every other one with its reason |
 | `kind` | `check` is built and goes nowhere. `trial` is signed, for our own projectors alone, and tries the version that comes next ([RELEASE.md](RELEASE.md#a-trial)). `beta` and `stable` have their version inside, which needs a decision in `candidates` of the model |
-| `delivery` | for a beta or a stable: `as_allowed`, `live` or `ota`. Lumen Live is a way of delivery and no kind |
+| `delivery` | for a beta or a stable: `as_allowed`, `live` or `ota`. How a model goes out is written in [wave.tsv](../tools/release/wave.tsv), and another word here is refused. Lumen Live is a way of delivery and no kind |
 | `version` | `auto`. A stable needs its number, and three numbers raise that of a beta. `trial2` is the second trial of a version |
 | `revision` | a commit or tag **on `main`** of the public repository. Anything else is refused before its code runs. One from before the bases went into the private repository needs a runner that has them already |
 | `repeat` | the number of an earlier run: only the images that it did not finish |
@@ -102,7 +110,7 @@ Every job begins in an empty folder with an empty home. What it takes from an ea
 
 A job depends only on the commit, the plan and the artifacts before it. So **Re-run failed jobs** makes just what failed, for as long as GitHub keeps the artifacts (14 days). An image that fails or waits does not stop the others of its job, and the next attempt takes over those that are done. In the public run it does the same: the job finds the run over there that it has started, and goes on with it. For another commit use `repeat`.
 
-For a beta or a stable `plan` also asks GitHub whether `check` of this commit ended well on `main`, and which versions of each model are out (`releaseKnown`). The version of an image has to be the next one, and its code above all of them. A version that was withdrawn keeps its number.
+For a beta or a stable `plan` also asks GitHub whether `check` of this commit ended well on `main` and `thorough` for it, and which versions of each model are out (`releaseKnown`). The version of an image has to be the next one, and its code above all of them. A version that was withdrawn keeps its number.
 
 ## Signatures
 

@@ -1,10 +1,10 @@
 name: check
 # What every pull request and every commit of main is asked, on fresh machines of GitHub: no secret, nothing written, no input that is not public.
 #
-# What a change needs is decided by the inputs of the Gradle tasks and by nothing here: every row runs for every pull request, and a task whose inputs are those of main takes its
-# answer from the cache that main has left. So a word in a document compiles nothing, and a change of build-logic, which is an input of every task, asks everything again.
+# A pull request asks the tests of the modules that its change touches (-Psince, see Affected.kt in build-logic): each module says itself what it reads, and a file that nobody has named asks all of them. What was
+# left out stands on the page of the run. main asks everything, because the run of the commit before may have been red. Both take the answers that main has left in the cache for the same inputs,
+# so a word in a document compiles nothing. No pull request writes a cache. thorough.yml asks everything anew, with the mutants, every night and before a release.
 # A new commit of a pull request ends the run of the one before. Each commit that main gets has a run to its end, because a beta or a stable is made only of such a one.
-# main itself believes no cache: it reads none, and --rerun-tasks would not take from one. It leaves its results for the pull requests, and alone writes them.
 # A merge wants the checks tree, images and host-tests by these names. The last one stands for all rows.
 "on":
   pull_request:
@@ -43,23 +43,15 @@ jobs:
             tasks: --continue -PtestsComplete=true -Pshard=3/3 moduleTests
             programs: image tests
             reports: build/gradle/*/reports/tests
-          # Whether these tests see broken code (PIT).
-          - job: mutants-1
-            tasks: --continue -Pshard=1/3 mutants
-            reports: build/gradle/*/reports/pit*
-          - job: mutants-2
-            tasks: --continue -Pshard=2/3 mutants
-            reports: build/gradle/*/reports/pit*
-          - job: mutants-3
-            tasks: --continue -Pshard=3/3 mutants
-            reports: build/gradle/*/reports/pit*
           # Every package of every app that goes into an image, and of those that only Lumen Store has. The Android SDK is that of the runner, whose licence GitHub has accepted. The build compares its files with android-tools.lock.
           - job: apps
-            tasks: --continue fetchInputs -Pinputs=framework-headers apps storeApps
+            tasks: --continue -Pinputs=framework-headers packages
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
         with:
           persist-credentials: false
+          # the commit of main that a pull request is laid onto
+          fetch-depth: 2
       # The wrapper starts everything else, so its files are compared with these digests first. A new Gradle changes them here in the same commit.
       - name: The wrapper is the known one
         shell: bash
@@ -84,9 +76,8 @@ jobs:
             ~/.gradle/caches/*/generated-gradle-jars
           key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
           restore-keys: downloads-
-      # The results of the tasks of this row on main.
+      # The results of the tasks of this row on main, which alone writes them.
       - uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9
-        if: github.event_name == 'pull_request'
         with:
           path: ~/.gradle/caches/build-cache-1
           key: ${{ matrix.job }}-none
@@ -102,11 +93,15 @@ jobs:
         shell: bash
         env:
           TASKS: ${{ matrix.tasks }}
-          ANEW: ${{ github.event_name != 'pull_request' && '--rerun-tasks' || '' }}
+          SINCE: ${{ github.event_name == 'pull_request' && 'HEAD^1' || '' }}
         run: |
           env -i HOME="$HOME" USER="$USER" PATH="$PATH" LANG=C.UTF-8 JAVA_HOME="$JAVA_HOME_21_X64" ANDROID_HOME="$ANDROID_HOME" ImageVersion="$ImageVersion" \
-            ./gradlew --no-daemon --console=plain --build-cache --no-configuration-cache --max-workers=4 $ANEW $TASKS
+            ./gradlew --no-daemon --console=plain --build-cache --no-configuration-cache --max-workers=4 "-Psince=$SINCE" $TASKS
           git diff --exit-code
+      - name: What this change touches
+        if: always() && matrix.job == 'apps'
+        shell: bash
+        run: if test -f build/gradle/affected.md; then cat build/gradle/affected.md >> "$GITHUB_STEP_SUMMARY"; fi
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
         if: always() && matrix.reports
         with:

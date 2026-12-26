@@ -88,6 +88,16 @@ jobs:
           commit=$(git rev-parse --verify --quiet "$REVISION^{commit}") || { echo "::error::there is no commit $REVISION"; exit 1; }
           git merge-base --is-ancestor "$commit" "$GITHUB_SHA" || { echo "::error::$REVISION is not on main"; exit 1; }
           echo "revision=$commit" >> "$GITHUB_OUTPUT"
+      # The plan asks the same again. Here it is said before the owner is asked for anything.
+      - name: Only a commit that main has asked everything
+        if: ${{ !inputs.images }}
+        shell: bash
+        env:
+          TOKEN: ${{ github.token }}
+          REPOSITORY: ${{ github.repository }}
+          COMMIT: ${{ steps.commit.outputs.revision }}
+          ALSO: ${{ inputs.kind != 'trial' && 'thorough' || '' }}
+        run: ./image-plan/ci/checked.sh $ALSO
       - name: Get a runner of GitHub ready
         if: ${{ !inputs.images }}
         shell: bash

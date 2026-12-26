@@ -181,7 +181,7 @@ jobs:
         env:
           TOKEN: ${{ github.token }}
         run: ./image-plan/ci/known.sh
-      # The run of check for a pull request may take answers that are kept. That of main takes none, see docs/CI.md.
+      # A trial goes nowhere, so the run of check on main is enough for it. A beta and a stable want everything asked anew, with the mutants, see docs/CI.md.
       - name: Only a commit that main has asked everything
         if: fromJSON(env.LUMEN_IMAGE_FORM).kind != 'check'
         shell: bash
@@ -189,7 +189,8 @@ jobs:
           TOKEN: ${{ github.token }}
           REPOSITORY: ${{ job.workflow_repository }}
           COMMIT: ${{ steps.revision.outputs.revision }}
-        run: ./image-plan/ci/checked.sh
+          ALSO: ${{ fromJSON(env.LUMEN_IMAGE_FORM).kind != 'trial' && 'thorough' || '' }}
+        run: ./image-plan/ci/checked.sh $ALSO
       - name: Ask the tables of every model, check the form and write the plan
         id: plan
         shell: bash

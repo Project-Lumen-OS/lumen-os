@@ -12,13 +12,13 @@ Bugs and wishes go to the [issues](https://github.com/Project-Lumen-OS/lumen-os/
 
 One change for one reason. Write what is different for the user or the developer, how you have tested it, and on which projector if you have one. Say it too if you could not test something. A screenshot helps for everything that can be seen.
 
-GitHub asks every pull request what your `./gradlew check` asks, and three things more: the mutation tests, every package, and the modules of Lumen Store ([docs/CI.md](docs/CI.md#what-a-pull-request-runs)). It has no access to a key, to our computers or to a release. The names there:
+GitHub asks every pull request what your `./gradlew check` asks, as far as your change touches it, and two things more: the packages and the modules of Lumen Store ([docs/CI.md](docs/CI.md#what-a-pull-request-runs)). It has no access to a key, to our computers or to a release. The names there:
 
 | check | what it asks |
 |---|---|
 | `tree` | `./gradlew guards`: no key, private address or file of a manufacturer, a licence for each file, one theme, every text in every language, every network address listed in `docs/privacy/endpoints.tsv`, no new permission for a camera or a microphone without its row, no dead path in a document |
 | `images` | every model can still be planned. A changed plan in `image-plan/layer/plans` shows the reviewer which image gets what |
-| `modules`, `mutants` | the tests, and whether they notice code that is broken on purpose |
+| `modules` | the tests of the modules that the change touches. Whether they notice code that is broken on purpose is asked every night (`./gradlew mutants`) |
 | `apps` | every package can be built |
 | `store-modules` | the modules of Lumen Store work with the change. A merge does not wait for it |
 
