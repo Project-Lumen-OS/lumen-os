@@ -61,6 +61,12 @@ jobs:
           e81b90975868be2513ca00d6a5a01303a406a5cb01a306210b887e983e4b17ae  gradle/wrapper/gradle-wrapper.properties
           a5a5c199ba02189ae8c46a334223371a20599d9c298ef65e7540ede4a3f72d59  gradlew
           END
+      # The guards read the files that lie here, so these have to be the commit that is asked, and nothing beside it.
+      - name: The files are those of the commit
+        shell: bash
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA" || { echo "::error::this is $(git rev-parse HEAD), not $GITHUB_SHA"; exit 1; }
+          test -z "$(git status --porcelain --ignored)" || { echo "::error::the checkout is not the commit"; git status --short --ignored; exit 1; }
       - name: No file that Git should not hold
         shell: bash
         run: |
@@ -125,7 +131,7 @@ jobs:
           key: ${{ matrix.job }}-${{ github.sha }}
 
   store-modules:
-    # Whether a change of Lumen Core or of a shared module breaks a module of the Store, said before the merge. No merge waits for it, because a change that the modules have to follow is merged here
+    # Whether a change of Lumen Core, of a shared module, of a menu or of a model breaks a module of the Store, said before the merge. No merge waits for it, because a change that the modules have to follow is merged here
     # first. It ends after some seconds if nothing has changed that they take from here, see StoreModules.kt.
     if: github.event_name == 'pull_request'
     runs-on: ubuntu-26.04
@@ -150,7 +156,7 @@ jobs:
             ~/.gradle/caches/*/generated-gradle-jars
           key: downloads-${{ hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle/verification-metadata.xml', 'build-logic/build.gradle.kts') }}
           restore-keys: downloads-
-      - name: The modules with the shared parts of this commit
+      - name: The modules with this commit
         shell: bash
         env:
           BRANCH: ${{ github.head_ref }}
