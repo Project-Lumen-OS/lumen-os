@@ -208,6 +208,29 @@ public final class UpdaterTargetsTest {
         assertThat(offer(F.stable, "1.0.11")).isEqualTo("ok");
     }
 
+    /**
+     * A build for the project's own projectors is offered with the number of the version that it tries, and has the one below it
+     * inside. So a system of any age takes it, and from it the next trial, the way back and at last the version itself.
+     */
+    @Test
+    void aTrialStandsInTheWayOfNothing() throws JSONException {
+        image(STABLE, "1.0.11-beta2");
+        String onTheStick = "1.0.11-beta3", file = BETA == null ? F.stable : F.beta;
+        assertThat(offer(file, onTheStick)).isEqualTo("ok");
+        image(STABLE, "1.0.11-beta3-trial1");
+        SystemProperties.VALUES.put("ro.lumen.build_id", "lumen-trial");
+        assertThat(Ota.currentVersionCode()).isEqualTo(code("1.0.11-beta2"));
+        if (BETA != null) assertThat(Ota.manifestUrl()).isEqualTo(BETA);
+        assertThat(offer(file, onTheStick)).isEqualTo("ok");
+        assertThat(offer(file, "1.0.11-beta2")).isEqualTo("uptodate");
+        // The stick that is still in the projector after the restart offers nothing.
+        String url = F.tag + "a.zip", full = pack("full", url, 1000, payload(100, 800, url));
+        String said = ",\"channel\":\"" + channel(F.stable) + "\"";
+        assertThat(Preflight.applicable(manifest(1, said, full))).isNull();
+        SystemProperties.VALUES.put("ro.lumen.build_id", "lumen-new");
+        assertThat(Preflight.applicable(manifest(1, said, full)).res).isEqualTo("uptodate");
+    }
+
     /** The code of a version by the table that the programs of a release are held to as well. */
     @Test
     void versionCodes() throws IOException {
@@ -217,7 +240,8 @@ public final class UpdaterTargetsTest {
             String[] f = row.split("\t");
             int code = f[1].equals("-") ? 0 : Integer.parseInt(f[1]);
             assertWithMessage(f[0]).that(VersionScheme.O1.code(f[0])).isEqualTo(code);
-            if (code > 0) assertWithMessage(f[1]).that(VersionScheme.O1.name(code)).isEqualTo(f[0]);
+            // A code says nothing about a trial, which has that of another version.
+            if (code > 0 && !f[0].contains("-trial")) assertWithMessage(f[1]).that(VersionScheme.O1.name(code)).isEqualTo(f[0]);
             rows++;
         }
         assertThat(rows).isGreaterThan(15);
@@ -233,7 +257,7 @@ public final class UpdaterTargetsTest {
     /** Whether a name is one of a beta or a candidate, on every model by the same rule. */
     @Test
     void prereleases() {
-        for (String yes : List.of("1.0.10-beta21", "1.0.11-rc1", "x50-1.0.10-beta4", " 1.0.10-beta2 "))
+        for (String yes : List.of("1.0.10-beta21", "1.0.11-rc1", "x50-1.0.10-beta4", " 1.0.10-beta2 ", "1.0.10-beta21-trial2", "1.0.11-trial1"))
             assertWithMessage(yes).that(VersionScheme.prerelease(yes)).isTrue();
         for (String no : new String[] {"1.0.10", "titanpro-1.0.10", "hb-t1", "", "1.0.10-beta", "1.0.10-beta0", "1.0.10-dev1", "beta1", null})
             assertWithMessage("%s", no).that(VersionScheme.prerelease(no)).isFalse();

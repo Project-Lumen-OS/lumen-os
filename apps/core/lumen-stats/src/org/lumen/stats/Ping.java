@@ -36,8 +36,8 @@ public final class Ping {
      */
     public static final String EVENT_LIVE_PREPARE = "live_prepare", EVENT_LIVE_INSTALL = "live_install";
 
-    private static final Pattern PRERELEASE = Pattern.compile("-(beta|rc)[0-9]*$");
-    private static final Pattern XYZ = Pattern.compile("([0-9]{1,3})\\.([0-9]{1,2})\\.([0-9]{1,2})(?:-(beta|rc)([1-9][0-9]?))?$");
+    private static final Pattern PRERELEASE = Pattern.compile("-(beta|rc|trial)[0-9]*$");
+    private static final Pattern XYZ = Pattern.compile("([0-9]{1,3})\\.([0-9]{1,2})\\.([0-9]{1,2})(?:-(beta|rc)([1-9][0-9]?))?(-trial[1-9][0-9]?)?$");
 
     public static boolean configured() { return URLS.length > 0; }
 
@@ -64,15 +64,15 @@ public final class Ping {
         return (updated || newBoot || newDay) && sinceTryMs >= RETRY_MS;
     }
 
-    /** The build's channel: beta for a pre-release version (x.y.z-betaN, -rcN, also behind a model prefix). */
+    /** The build's channel: beta for a pre-release version (x.y.z-betaN, -rcN, a trial, also behind a model prefix). */
     public static String channel(String version) {
         return version != null && PRERELEASE.matcher(version).find() ? "beta" : "stable";
     }
 
     /**
      * A version code for an image without one (ro.lumen.version_code missing), by the rule of every release (image-plan/contracts/version_codes.tsv):
-     * x*1e6 + y*1e4 + z*100 + the number of the beta, 50 + that of a candidate, 99 for a final, from the x.y.z at the end of the
-     * version; 0 if none.
+     * x*1e6 + y*1e4 + z*100 + the number of the beta, 50 + that of a candidate, 99 for a final, one less for a trial of it, from
+     * the x.y.z at the end of the version; 0 if none.
      */
     public static int versionCode(String version) {
         Matcher m = XYZ.matcher(version == null ? "" : version);
@@ -85,7 +85,7 @@ public final class Ping {
             if (candidate) n += 50;
         }
         return Integer.parseInt(m.group(1)) * 1000000 + Integer.parseInt(m.group(2)) * 10000
-                + Integer.parseInt(m.group(3)) * 100 + n;
+                + Integer.parseInt(m.group(3)) * 100 + n - (m.group(6) != null ? 1 : 0);
     }
 
     /**
