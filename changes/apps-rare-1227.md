@@ -4,3 +4,5 @@
 - Every projector: Home writes no backup of the menus when a setting cannot be read, and never writes its default layout over one of the user that it could not read. Until now such a backup would have taken the setting away.
 - Lumen AirPlay: the page Screen casting no longer builds its rows anew every three seconds, so a press in that moment is not lost. A phone that has just given its code is remembered also when the receiver starts again in that moment. Checked by tests, not yet on a projector.
 - Screen mirroring: one search for phones is planned at a time, and none begins while the projector is off.
+- Every projector with updates: a power cut in the middle of a download no longer throws a package away that is loaded already.
+- Files: when something is moved to another drive, the original goes only after the copy is really on that drive, so a stick that is pulled out right after it loses nothing.

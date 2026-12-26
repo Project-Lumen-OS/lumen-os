@@ -69,9 +69,7 @@ final class DownloadJob {
                         if (Newest.deltaFailed(st, "metadata sha256", UpdateState.DOWNLOADING)) return false;
                         throw new IOException("metadata sha256 mismatch");
                     }
-                    try (FileOutputStream o = new FileOutputStream(meta)) {
-                        o.write(m);
-                    }
+                    keep(meta, m);
                 }
                 String tag = new PackageDownload(downloader(), watch(st, p, ver))
                         .fetch(p.url, src, p.size, p.sha256, kind.skipsCompleteFile);
@@ -191,9 +189,20 @@ final class DownloadJob {
         File m = new File(st.usbPath(), name);
         if (!m.isFile() || m.length() > (8 << 20)) throw new IOException("no " + m);
         byte[] data = Files.readAllBytes(m.toPath());
-        try (FileOutputStream o = new FileOutputStream(meta)) {
+        keep(meta, data);
+    }
+
+    /**
+     * The whole file or none, also when the power goes: a cut metadata file would fail the check of the package behind it, and that would throw
+     * the package away.
+     */
+    private static void keep(File f, byte[] data) throws IOException {
+        File tmp = new File(f.getPath() + ".tmp");
+        try (FileOutputStream o = new FileOutputStream(tmp)) {
             o.write(data);
+            o.getFD().sync();
         }
+        if (!tmp.renameTo(f)) throw new IOException("cannot rename " + tmp);
     }
 
     private byte[] fetchWithRetry(String url) throws IOException {

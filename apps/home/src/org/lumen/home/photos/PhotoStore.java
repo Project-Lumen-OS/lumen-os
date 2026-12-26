@@ -5,7 +5,6 @@ import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -102,13 +101,14 @@ final class PhotoStore {
             if (!dir.isDirectory() && !dir.mkdirs()) throw new IOException("no folder " + dir);
             File part = new File(dir, name + ".part"), dst = new File(dir, name);
             long n = 0;
-            try (OutputStream out = new FileOutputStream(part)) {
+            try (FileOutputStream out = new FileOutputStream(part)) {
                 byte[] buf = new byte[64 * 1024];
                 for (int r; (r = src.read(buf)) > 0; ) {
                     n += r;
                     if (n > maxBytes) throw new IOException("too big");
                     out.write(buf, 0, r);
                 }
+                out.getFD().sync();
             } catch (IOException e) {
                 part.delete();
                 throw e;
@@ -154,7 +154,10 @@ final class PhotoStore {
 
     private void write() throws IOException {
         File tmp = new File(dir, PhotoIndex.FILE + ".part"), f = new File(dir, PhotoIndex.FILE);
-        Files.write(tmp.toPath(), PhotoIndex.format(entries).getBytes(StandardCharsets.UTF_8));
+        try (FileOutputStream out = new FileOutputStream(tmp)) {
+            out.write(PhotoIndex.format(entries).getBytes(StandardCharsets.UTF_8));
+            out.getFD().sync();                               // an empty index would lose all photos of the user at once
+        }
         if (!tmp.renameTo(f)) {
             tmp.delete();
             throw new IOException("index");

@@ -4,7 +4,6 @@ package org.lumen.report;
 import java.io.File;
 import java.io.FileOutputStream;
 import java.io.IOException;
-import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
 import java.nio.file.Files;
 import java.nio.file.StandardCopyOption;
@@ -165,8 +164,9 @@ final class ReportQueue {
 
     private void writeMeta(Entry e) throws IOException {
         File tmp = new File(dir, e.id + ".meta.tmp");
-        try (OutputStream o = new FileOutputStream(tmp)) {
+        try (FileOutputStream o = new FileOutputStream(tmp)) {
             o.write((e.kind.wire + " " + e.attempts + " " + e.nextAt + " " + e.created + "\n").getBytes(StandardCharsets.UTF_8));
+            o.getFD().sync();                                 // a report without its line is thrown away
         }
         File meta = new File(dir, e.id + ".meta");
         if (!tmp.renameTo(meta)) throw new IOException("cannot write " + meta);
