@@ -84,7 +84,7 @@ on it: Lumen OS could not control the picture, the focus and the eye protection 
 You can also help us make Lumen OS for your projector. The button works only on the XGIMI system and changes
 nothing on the projector.
 
-- **Send info** sends us the projector's system information, about 100 MB: model, firmware version, the XGIMI
+- **Send info** sends us the projector's system information, a few MB, up to 25 MB for a new firmware: model, firmware version, the XGIMI
   settings app, app list, how the memory is divided, the system logs and settings. Passwords, Wi-Fi networks,
   accounts, keys and the serial number are not sent. If the sending stops, press the button again and it goes on
   from where it stopped. You get a code. Tell it to us when you write.
