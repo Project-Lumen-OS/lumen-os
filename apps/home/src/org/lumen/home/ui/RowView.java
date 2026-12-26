@@ -11,8 +11,6 @@ import android.widget.TextView;
 
 import org.lumen.home.model.FocusMap;
 import org.lumen.ui.theme.Theme.Space;
-import org.lumen.ui.theme.Theme.Type;
-import org.lumen.ui.theme.Theme.Weight;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -84,11 +82,6 @@ public class RowView extends FrameLayout {
 
     public FocusMap.Row geometry() {
         return new FocusMap.Row(mTiles.size(), mItemW, mGap);
-    }
-
-    /** Design height of the tiles alone. */
-    public int itemHeight() {
-        return mItemH;
     }
 
     /** Design height: title, gap, tiles. */

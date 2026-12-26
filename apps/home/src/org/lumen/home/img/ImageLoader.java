@@ -43,7 +43,7 @@ import java.util.concurrent.LinkedBlockingDeque;
  *    {@link HeroWindow#SLOTS} screens, {@link UiScale#heroMemBytes}, so preloaded pages never push cards out) is
  *    never enlarged by the decoder and is cropped from the top (1.0.1 follow-up: a centre crop
  *    cut the top of the picture), and {@link #probe} reads a master's real size (bounds only) so the
- *    hero can decide between full-bleed art and a framed card ({@link HeroArt});
+ *    hero can decide between full-bleed art and a framed card (model/ArtRule);
  *  - fetch: https/http, content:// and android.resource:// of the row's own package only (IntentGuard),
  *    6 s timeout, 12 MB cap, sources over 4096 px refused;
  *  - 3 worker threads at background priority, newest request first (LIFO), duplicate requests merged.
@@ -66,8 +66,7 @@ public final class ImageLoader {
     private static final String MASTER = "m2:", MASTER_AT = "m2@";
 
     public interface Callback {
-        /** @param color dominant colour if it was computed now (else 0) */
-        void onImage(Bitmap b, int color);
+        void onImage(Bitmap b);
     }
 
     public interface SizeCallback {
@@ -133,7 +132,6 @@ public final class ImageLoader {
         @Override
         public void run() {
             Bitmap out = null;
-            int[] color = {0};
             synchronized (ImageLoader.this) {
                 boolean any = false;
                 for (Request r : reqs) any |= !r.cancelled;
@@ -147,7 +145,7 @@ public final class ImageLoader {
                 return;
             }
             try {
-                out = blur ? produceBlur(this) : produce(this, color);
+                out = blur ? produceBlur(this) : produce(this);
             } catch (Throwable t) {
                 Log.w(App.TAG, "image " + shortUri(uri) + ": " + t);
             }
@@ -163,12 +161,11 @@ public final class ImageLoader {
                 }
             }
             if (result == null) return;
-            final int col = color[0];
             mApp.main().post(() -> {
                 for (Request r : rs) {
                     if (r.cancelled) continue;
                     try {
-                        r.cb.onImage(result, col);
+                        r.cb.onImage(result);
                     } catch (Throwable t) {
                         Log.e(App.TAG, "image callback", t);
                     }
@@ -219,7 +216,6 @@ public final class ImageLoader {
     private long mHeroBytes;
     private final HashMap<String, Job> mJobs = new HashMap<>();
     private final LinkedBlockingDeque<Job> mQueue = new LinkedBlockingDeque<>();
-    private final HashMap<String, Integer> mColors = new HashMap<>();
     private final LinkedHashMap<String, int[]> mSizes = new LinkedHashMap<>(16, 0.75f, true);
     private long mMemBytes;
     private final java.util.concurrent.atomic.AtomicBoolean mTrimmed = new java.util.concurrent.atomic.AtomicBoolean();
@@ -291,11 +287,6 @@ public final class ImageLoader {
     private static String heroKey(String uri, int w, int h) {
         return "hero:" + key(uri, w, h);
     }
-
-    public synchronized Integer knownColor(String uri) {
-        return mColors.get(uri);
-    }
-
     /**
      * Loads art at exactly w x h (center-crop). {@code ownerPkg} is the package the art belongs to
      * (content:// and android.resource:// must be its own). {@code label} is used for generated tiles.
@@ -425,7 +416,7 @@ public final class ImageLoader {
 
     // ------------------------------------------------------------------ producing (worker threads)
 
-    private Bitmap produce(Job j, int[] color) throws Exception {
+    private Bitmap produce(Job j) throws Exception {
         String u = j.uri;
         if (u.startsWith("app:")) {
             // lossless (1.0.1): a JPEG copy halves the colour resolution (4:2:0) and rings around the
@@ -459,7 +450,7 @@ public final class ImageLoader {
             }
             return decodeHw(f, j.w, j.h, true);
         }
-        File master = master(j, color);
+        File master = master(j);
         boolean hero = j.kind == KIND_HERO;
         return master != null ? decodeHw(master, j.w, j.h, !hero, hero) : null;
     }
@@ -468,7 +459,7 @@ public final class ImageLoader {
     private int[] probeSize(Job j) throws Exception {
         if (j.uri.startsWith("app:") || j.uri.startsWith("icon:")) return new int[]{0, 0}; // generated art
         File m = mDisk.get(masterKey(j.uri), false);
-        if (m == null) m = master(j, new int[1]);
+        if (m == null) m = master(j);
         if (m == null) return new int[]{0, 0};
         BitmapFactory.Options o = new BitmapFactory.Options();
         o.inJustDecodeBounds = true;
@@ -477,7 +468,7 @@ public final class ImageLoader {
     }
 
     /** Disk master of a remote/provider URI for this UI mode; downloads and downscales it on a miss. */
-    private File master(Job j, int[] color) throws Exception {
+    private File master(Job j) throws Exception {
         if (!mDisk.isOpen()) return null; // before the unlock: no place to keep it, other apps' providers are not there
         String mkey = masterKey(j.uri);
         File f = mDisk.get(mkey, false);
@@ -508,13 +499,6 @@ public final class ImageLoader {
             if (s < 1f) dec.setTargetSize(Math.max(1, Math.round(w * s)), Math.max(1, Math.round(h * s)));
             dec.setAllocator(ImageDecoder.ALLOCATOR_SOFTWARE);
         });
-        int c = DominantColor.of(sw);
-        color[0] = c;
-        if (c != 0) {
-            synchronized (this) {
-                mColors.put(j.uri, c);
-            }
-        }
         f = mDisk.put(mkey, sw, false);
         sw.recycle();
         Log.i(App.TAG, "img fetched " + shortUri(j.uri) + " bytes=" + data.length + " ms=" + (SystemClock.uptimeMillis() - t0));
@@ -551,7 +535,7 @@ public final class ImageLoader {
     /** 192x108 at every UI mode: blurred art is soft, the GPU enlarges it (UiScale: soft layers). */
     private Bitmap produceBlur(Job j) throws Exception {
         File m = mDisk.get(masterKey(j.uri), false);
-        if (m == null) m = master(j, new int[1]);
+        if (m == null) m = master(j);
         if (m == null) return null;
         Bitmap sw = ImageDecoder.decodeBitmap(ImageDecoder.createSource(m), (dec, info, src) -> {
             int w = info.getSize().getWidth(), h = info.getSize().getHeight();

@@ -47,7 +47,7 @@ public final class FolderFace {
             final RectF cell = cell(i, pad, gap, cw, ch);
             Card k = apps.get(i);
             if (k.image == null || k.image.isEmpty()) continue;
-            ImageLoader.Request q = images.load(k.image, cw, ch, ImageLoader.KIND_BANNER, k.pkg, k.title, (b, col) -> {
+            ImageLoader.Request q = images.load(k.image, cw, ch, ImageLoader.KIND_BANNER, k.pkg, k.title, b -> {
                 if (b == null) return;
                 Canvas c = new Canvas(face);
                 Path clip = new Path();

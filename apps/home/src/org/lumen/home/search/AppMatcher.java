@@ -77,19 +77,4 @@ public final class AppMatcher {
         return out;
     }
 
-    /** Local title index of TvProvider programs (preview + watch next). */
-    public static List<Card> matchPrograms(List<Card> programs, String query, int max) {
-        String q = norm(query);
-        ArrayList<Card> out = new ArrayList<>();
-        if (q.length() < 2) return out;
-        String ql = latin(q);
-        for (Card k : programs) {
-            String t = norm(k.title);
-            if (t.contains(q) || (!ql.isEmpty() && ql.length() >= 3 && latin(t).contains(ql))) {
-                out.add(k);
-                if (out.size() >= max) break;
-            }
-        }
-        return out;
-    }
 }

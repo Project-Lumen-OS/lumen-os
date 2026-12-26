@@ -82,7 +82,7 @@ public final class Tiles {
             t.setBitmap(hit);
             return;
         }
-        ImageLoader.Request r = mApp.images().load(uri, Theme.px(t.designW()), Theme.px(t.designH()), kind, k.pkg, k.title, (b, col) -> {
+        ImageLoader.Request r = mApp.images().load(uri, Theme.px(t.designW()), Theme.px(t.designH()), kind, k.pkg, k.title, b -> {
             if (b != null) t.setBitmap(b);
         });
         if (r != null) mWaiting.add(r);

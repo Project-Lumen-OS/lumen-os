@@ -2,7 +2,6 @@
 package org.lumen.files.ui;
 
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.os.Handler;
 
 import org.lumen.files.R;
@@ -12,7 +11,7 @@ import org.lumen.files.model.Kind;
 import org.lumen.files.model.LocalFs;
 import org.lumen.files.model.Transfer;
 import org.lumen.files.model.TransferOp;
-import org.lumen.files.open.ApkFiles;
+import org.lumen.files.open.ApkFacts;
 import org.lumen.ui.page.Ask;
 
 import java.io.File;
@@ -91,7 +90,7 @@ final class RowMenu {
         fact(rows, R.string.files_d_size, e.dir() ? mContext.getString(R.string.files_d_counting) : mWords.size(Math.max(0, e.size)));
         if (e.modified > 0) fact(rows, R.string.files_d_date, mWords.dateAndTime(e.modified));
         fact(rows, R.string.files_d_where, e.where.isEmpty() ? String.join(" / ", mBrowser.nav.crumbs()) : e.where);
-        if (e.kind == Kind.APK && fs instanceof LocalFs) app(rows, new File(e.path), fs.parent(e.path));
+        if (e.kind == Kind.APK && fs instanceof LocalFs) app(rows, new File(e.path));
         mCard.info(e.name, rows.toArray(new CharSequence[0][]), mContext.getString(R.string.files_close));
         if (e.dir()) count(fs, e, sizeRow);
     }
@@ -101,13 +100,12 @@ final class RowMenu {
     }
 
     /** What an app says of itself, and whether it is on the projector already. */
-    private void app(List<CharSequence[]> rows, File apk, String folder) {
-        PackageManager pm = mContext.getPackageManager();
-        ApkFiles.Entry a = ApkFiles.read(pm, apk, new File(folder == null ? "/" : folder));
+    private void app(List<CharSequence[]> rows, File apk) {
+        ApkFacts a = ApkFacts.read(mContext.getPackageManager(), apk);
         if (a == null) return;
         fact(rows, R.string.files_d_app, a.label);
         fact(rows, R.string.files_d_package, a.pkg);
-        fact(rows, R.string.files_d_version, a.versionName);
+        fact(rows, R.string.files_d_version, a.version);
         fact(rows, R.string.files_d_installed, mContext.getString(a.installed ? R.string.usb_update : R.string.usb_new));
     }
 

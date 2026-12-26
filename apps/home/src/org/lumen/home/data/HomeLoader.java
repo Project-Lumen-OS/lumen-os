@@ -6,7 +6,6 @@ import org.lumen.home.FilesLink;
 import android.content.Context;
 import android.content.pm.PackageManager;
 import android.content.res.Resources;
-import android.media.tv.TvInputManager;
 import android.net.ConnectivityManager;
 import android.net.Network;
 import android.net.NetworkCapabilities;
@@ -93,10 +92,11 @@ public final class HomeLoader {
         for (AppOrder.App a : AppOrder.hiddenOnes(all, hidden, unhidden, AppOrder.DEFAULT_HIDDEN, loc)) {
             d.hidden.add(appCard(byPkg.get(a.pkg)));
         }
-        TvpSource.Result tvp = lay.cont ? TvpSource.load(c, labels) : TvpSource.off();
+        // hidden in Customize Home: the list is not even read
+        List<Card> begun = lay.cont ? TvpSource.load(c, labels) : new ArrayList<>();
         st.done("tvp");
         TmdbArt tmdb = app.tmdb();
-        List<Card> cont = ContinueRules.pick(tvp.watchNext, ContinueRules.MAX);
+        List<Card> cont = ContinueRules.pick(begun, ContinueRules.MAX);
         if (tmdb != null) tmdb.apply(cont);
         ContinueText.Words words = words(res);
         for (Card k : cont) {

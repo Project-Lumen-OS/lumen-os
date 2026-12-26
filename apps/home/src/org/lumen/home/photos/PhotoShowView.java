@@ -41,11 +41,6 @@ final class PhotoShowView extends View {
         }
         invalidate();
     }
-
-    boolean hasPhoto() {
-        return cur != null;
-    }
-
     void setRunning(boolean on) {
         running = on;
         if (on) invalidate();

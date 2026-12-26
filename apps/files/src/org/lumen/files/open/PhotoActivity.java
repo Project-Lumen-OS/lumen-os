@@ -21,7 +21,6 @@ import android.widget.TextView;
 import org.lumen.files.R;
 import org.lumen.files.data.LocalFiles;
 import org.lumen.files.model.Kind;
-import org.lumen.files.model.Kinds;
 import org.lumen.files.ui.Ui;
 import org.lumen.ui.theme.Theme;
 

@@ -12,7 +12,6 @@ import org.lumen.home.R;
 import org.lumen.home.data.Card;
 import org.lumen.home.data.HomeData;
 import org.lumen.home.model.FocusMap;
-import org.lumen.home.model.HomeLayout;
 import org.lumen.home.model.Vitrina;
 import org.lumen.home.ui.Theme;
 import org.lumen.home.ui.TileView;

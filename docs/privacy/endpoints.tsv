@@ -37,7 +37,6 @@ ipwho.is	-	out	third	the network time zone (first start, rule: time zone from th
 ipapi.co	-	out	third	as ipwho.is (second try)	as ipwho.is	as ipwho.is	apps/core/lumen-system GeoIp
 ip-api.com	-	out	third	as ipwho.is (third try, plain http)	as ipwho.is	as ipwho.is	apps/core/lumen-system GeoIp
 api.open-meteo.com	-	out	third	Home's weather card	the weather forecast	the place's latitude and longitude (3 decimals, the city of the network or the one the user picked)	apps/home weather/Weather
-geocoding-api.open-meteo.com	-	out	third	Home's weather card: only when the user searches a city	the city search	the city name the user typed	apps/home weather/Weather
 api.themoviedb.org	-	out	third	Home's trending row	the films and series trending now	Lumen's TMDB key, the language, the region (from the time zone), the ids of the installed official apps' providers	apps/home tmdb/Trending
 image.tmdb.org	-	out	third	Home's trending row	the posters of the trending row	nothing but the request (GET)	apps/home img/ArtUrl
 www.themoviedb.org	-	out	third	the user's press on a trending card (opens the page)	the film or series page	the page address	apps/home watch/WatchLaunch, assets/watch/apps.tsv

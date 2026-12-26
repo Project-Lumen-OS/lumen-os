@@ -45,7 +45,7 @@ its history, and Home keeps no file code.
 | `model` | plain Java with no Android, tested on the host: `Kind`/`Kinds`, `OpenWith`, `Names`, `Sorter`, `Search`, `Selection`, `Place`/`Places`, `Sizes`, `Nav`, `Fs` + `LocalFs`, `Transfer`, `Clip`, `Archive`, `Walk`, `Upnp`/`Didl`/`Xml` |
 | `data` | Android side of the stores: `Volumes` (StorageManager, live), `LocalFiles`, `SmbFs`/`SmbFinder`, `DlnaFs`/`DlnaFinder`, `ServersMove` |
 | `net` | the SMB 2/3 client and `NetServers` (saved servers), `NetFilesProvider` (streams a share's file to a player) |
-| `open` | `Opener` (which app opens what, the apps of a type), `Defaults` (the app kept with Always), `ApkInstall`, `ApkFiles`, `LocalProvider` (read-only content addresses), `PlayerActivity`, `PhotoActivity` |
+| `open` | `Opener` (which app opens what, the apps of a type), `Defaults` (the app kept with Always), `ApkInstall`, `ApkFacts` (what the file of an app says of itself), `LocalProvider` (read-only content addresses), `PlayerActivity`, `PhotoActivity` |
 | `ui` | the screen, see below; `Ui` is the Lumen look over `org.lumen.ui`, `Box` everything that takes the focus |
 
 `FilesActivity` has the life cycle, puts the parts of the screen together and leads from one place to the next. What a part shows it takes

@@ -106,7 +106,7 @@ public final class ClockAndWeather {
         mApp.lanes().post(Lanes.LOAD, () -> post(Weather.current(c)));
         mApp.lanes().once(Lanes.NET, "weather", () -> {
             try {
-                if (!Weather.refresh(c, false, false)) return;
+                if (!Weather.refresh(c)) return;
             } catch (Throwable t) {
                 Log.w(App.TAG, "weather: " + t);
                 return;

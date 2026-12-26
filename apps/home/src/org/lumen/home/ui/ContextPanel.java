@@ -15,14 +15,10 @@ import java.util.ArrayList;
 import java.util.List;
 
 /**
- * In-window side panel over Home (context menu, weather, how-to panels): a dim scrim and a 560 px
+ * In-window side panel over Home (the menus and Customize Home): a dim scrim and a 560 px
  * ListPanel sliding in from the end edge in 280 ms. Pages stack; BACK pops, then closes.
  */
 public class ContextPanel extends ViewGroup {
-    public interface OnClosed {
-        void onClosed();
-    }
-
     private static final class Page {
         android.widget.EditText editor;
         CharSequence title, sub;
@@ -34,15 +30,9 @@ public class ContextPanel extends ViewGroup {
     private final View mScrim;
     private final ListPanel mPanel;
     private final ArrayList<Page> mStack = new ArrayList<>();
-    private OnClosed mOnClosed;
     private boolean mOpen;
     private int mOpens;
-    private int mWidthDesign = 560;
-
-    public void setWidthDesign(int w) {
-        mWidthDesign = w;
-        requestLayout();
-    }
+    private static final int WIDTH = 560;
 
     public ContextPanel(Context c) {
         super(c);
@@ -68,10 +58,6 @@ public class ContextPanel extends ViewGroup {
         return mOpen;
     }
 
-    public void setOnClosed(OnClosed c) {
-        mOnClosed = c;
-    }
-
     public void open(CharSequence title, CharSequence sub, List<ListPanel.Item> items) {
         open(title, sub, items, null);
     }
@@ -85,7 +71,7 @@ public class ContextPanel extends ViewGroup {
             mOpen = true;
             mOpens++;
             setVisibility(VISIBLE);
-            float dx = Theme.rtl(this) ? -Theme.pxf(mWidthDesign) : Theme.pxf(mWidthDesign);
+            float dx = Theme.rtl(this) ? -Theme.pxf(WIDTH) : Theme.pxf(WIDTH);
             mPanel.setTranslationX(dx);
             mPanel.setAlpha(0);
             mScrim.setAlpha(0);
@@ -108,23 +94,6 @@ public class ContextPanel extends ViewGroup {
         p.items = items;
         mStack.add(p);
         show(p, 0);
-    }
-
-    /** The focused item of the current page, or null (Files: the long OK menu). */
-    public ListPanel.Item focusedItem() {
-        int f = mPanel.focus();
-        List<ListPanel.Item> l = mPanel.items();
-        return f >= 0 && f < l.size() ? l.get(f) : null;
-    }
-
-    /** Redraws one item of the current page after its text changed (nothing if it is not shown). */
-    public void refresh(ListPanel.Item it) {
-        mPanel.refresh(it);
-    }
-
-    /** Pages on the stack (1 = only the first page). */
-    public int depth() {
-        return mStack.size();
     }
 
     /** Drops the top page like BACK, never closing the panel. */
@@ -170,34 +139,18 @@ public class ContextPanel extends ViewGroup {
         mOpen = false;
         mStack.clear();
         mPanel.setEditor(null);
-        float dx = Theme.rtl(this) ? -Theme.pxf(mWidthDesign) : Theme.pxf(mWidthDesign);
+        float dx = Theme.rtl(this) ? -Theme.pxf(WIDTH) : Theme.pxf(WIDTH);
         mPanel.animate().translationX(dx).alpha(0).setDuration(Motion.MS200).setInterpolator(Theme.EMPHASIZED)
                 .withEndAction(() -> {
                     if (!mOpen) setVisibility(GONE);
                 }).start();
         mScrim.animate().alpha(0).setDuration(Motion.MS200).start();
-        if (mOnClosed != null) mOnClosed.onClosed();
     }
 
     /** For {@code dumpsys activity} (test/ui): open or not, how often it opened, the page stack and the shown page. */
     public void dump(java.io.PrintWriter w) {
         w.println("lumen.panel open=" + mOpen + " opens=" + mOpens + " depth=" + mStack.size());
         if (mOpen) mPanel.dump(w);
-    }
-
-    /** Mouse or touch: the point lies on the side panel (else on the scrim, which closes like BACK). */
-    public boolean inPanel(float x, float y) {
-        return Hit.inside(mPanel, x, y);
-    }
-
-    /** Mouse or touch: the item of the side panel under the point takes the focus (ListPanel.focusAt). */
-    public boolean focusAt(float x, float y) {
-        return mPanel.focusAt(x, y);
-    }
-
-    /** Mouse or touch: the panel's text field is under the point. */
-    public boolean editorAt(float x, float y) {
-        return mOpen && mPanel.editorAt(x, y);
     }
 
     public boolean onKey(int keyCode, KeyEvent e) {
@@ -222,17 +175,11 @@ public class ContextPanel extends ViewGroup {
         return !mPanel.editorFocused();
     }
 
-    public void openEditor(CharSequence title, CharSequence sub, android.widget.EditText editor, List<ListPanel.Item> items) {
-        open(title, sub, new java.util.ArrayList<>());
-        mStack.clear();
-        pushEditor(title, sub, editor, items);
-    }
-
     @Override
     protected void onMeasure(int wms, int hms) {
         int w = MeasureSpec.getSize(wms), h = MeasureSpec.getSize(hms);
         mScrim.measure(MeasureSpec.makeMeasureSpec(w, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
-        mPanel.measure(MeasureSpec.makeMeasureSpec(Theme.px(mWidthDesign), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
+        mPanel.measure(MeasureSpec.makeMeasureSpec(Theme.px(WIDTH), MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(h, MeasureSpec.EXACTLY));
         setMeasuredDimension(w, h);
     }
 

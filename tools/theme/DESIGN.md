@@ -1288,7 +1288,6 @@ Steps `MS<value>`: 14, 16, 40, 60, 90, 110, 120, 140, 150, 160, 180, 200, 220, 2
 | `BUTTON` | 1.05 | Focus scale of a button. |
 | `HERO_BUTTON` | 1.06 | Focus scale of a hero button (Home A: Продолжить, Подробнее, the film card). |
 | `LIFT` | 1.12 | A Home showcase tile lifting its face: the dock tile, the Up next card. |
-| `PICKED` | 1.03 | A list row picked up to move (Customize Home). |
 | `ROW` | 1.02 | Focus scale of a list row. |
 | `PANE_ROW` | 1.03 | Focus scale of a two-pane page row. |
 | `PHOTO_ZOOM` | 1.08 | How far a photo of the Gallery and Photos screensavers drifts in (or out) over its time: a slow, calm Ken Burns. |

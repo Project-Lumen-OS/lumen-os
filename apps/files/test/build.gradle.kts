@@ -4,7 +4,7 @@
 //                    clashes, archives with the guard against paths that lead out, DLNA), the network folders (SmbTest: the
 //                    cryptography and the parsing on published examples; SmbLoopTest: whole sessions against a server on
 //                    this computer)
-//   robolectricTest  the apps on a USB stick (ApkFilesTest); FilesWalkTest: walks with the remote through every page, recorded/ has what each
+//   robolectricTest  FilesWalkTest: walks with the remote through every page, recorded/ has what each
 //                    key does
 plugins {
     id("lumen.host-test")

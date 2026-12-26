@@ -81,6 +81,13 @@ public final class FilesWalkTest {
         recorded.same("actions.txt", files.walk());
     }
 
+    /** What the file of an app says of itself, before and after it is installed. */
+    @Test public void theDetailsOfAnApp() throws Exception {
+        files.apk(new File(files.home, "Download/app.apk"), "org.test.new", "New app", "2.1").open(new Intent().putExtra(FilesActivity.EXTRA_PATH, files.home + "/Download"));
+        files.press("hold @files_details back").apk(new File(files.home, "Download/app.apk"), "org.test.player", "Player", "3").press("hold @files_details back");
+        recorded.same("app.txt", files.walk());
+    }
+
     /** Several rows at once: copied to the other drive, moved there, and what BACK takes back. */
     @Test public void copyAndMove() throws Exception {
         files.open(new Intent());

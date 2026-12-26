@@ -11,8 +11,6 @@ import org.lumen.ui.LumenTheme;
 import org.lumen.ui.Palette;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Theme;
-import org.lumen.ui.theme.ThemeDimen;
-import org.lumen.ui.theme.ThemeWeight;
 
 /**
  * The Lumen look of Files, a thin facade over the theme (org.lumen.ui.theme): the shared palette ({@link LumenTheme}:

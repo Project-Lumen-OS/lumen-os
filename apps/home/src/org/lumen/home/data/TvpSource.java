@@ -8,7 +8,7 @@ import android.content.pm.PackageManager;
 import android.content.res.Resources;
 import android.database.Cursor;
 import android.media.tv.TvContract;
-import android.net.Uri;
+import android.os.SystemClock;
 import android.util.Log;
 
 import org.lumen.home.App;
@@ -16,118 +16,41 @@ import org.lumen.home.R;
 
 import java.util.ArrayList;
 import java.util.Collections;
-import java.util.HashMap;
-import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 
 /**
- * TvProvider content of installed apps: preview channels, preview programs and Watch Next.
+ * Continue watching: Android's list Watch Next, into which the installed apps put what somebody has begun.
  *
  * Full mode: we hold ACCESS_ALL_EPG_DATA (priv-app), so selection and sort are allowed and we see every
  * app's rows. Limited mode (privileged permission missing): no selection, client-side filtering, only
- * searchable rows (READ_TV_LISTINGS) or nothing. Runs on the io thread only.
+ * searchable rows (READ_TV_LISTINGS) or nothing. Runs on the data lane only.
  */
 public final class TvpSource {
     private TvpSource() {}
 
     public static final String PERM_ALL = "com.android.providers.tv.permission.ACCESS_ALL_EPG_DATA";
-    public static final int MAX_PER_CHANNEL = 20;
     public static final int MAX_WATCH_NEXT = 30;
     public static final long WN_MAX_AGE_MS = 60L * 86_400_000L;
     private static final int MAX_TEXT = 200;
-
-    public static final class Channel {
-        public long id;
-        public String pkg = "";
-        public String name = "";
-        public String appLink;
-        public boolean browsable;
-        public boolean system;   // system_channel_key set (Play / recommendations promo channels)
-        public boolean firstOfPackage;
-    }
-
-    public static final class Result {
-        public String mode = "full";
-        public final ArrayList<Channel> channels = new ArrayList<>();
-        public final Map<Long, List<Card>> programs = new HashMap<>();
-        public final ArrayList<Card> watchNext = new ArrayList<>();
-    }
-
-    /** "Continue watching on Home" hidden (1.0.1): no TvProvider query at all, Home stays calm. */
-    public static Result off() {
-        Result r = new Result();
-        r.mode = "off";
-        return r;
-    }
 
     public static boolean fullAccess(Context c) {
         return c.checkSelfPermission(PERM_ALL) == PackageManager.PERMISSION_GRANTED;
     }
 
-    public static Result load(Context c, Map<String, String> labels) {
-        Result r = new Result();
+    /** The begun films and series, the latest first; {@code labels} are the names of the apps by their packages. */
+    public static List<Card> load(Context c, Map<String, String> labels) {
         boolean full = fullAccess(c);
-        r.mode = full ? "full" : "limited";
-        ContentResolver cr = c.getContentResolver();
-        long t0 = android.os.SystemClock.uptimeMillis();
+        List<Card> out = new ArrayList<>();
+        long t0 = SystemClock.uptimeMillis();
         try {
-            loadChannels(cr, full, r);
-            loadPrograms(c, cr, full, r, labels);
-            loadWatchNext(c, cr, full, r, labels);
+            loadWatchNext(c.getResources(), c.getContentResolver(), full, out, labels);
         } catch (Throwable t) {
-            Log.w(App.TAG, "tvp load failed mode=" + r.mode + ": " + t);
+            Log.w(App.TAG, "tvp load failed full=" + full + ": " + t);
         }
-        logCounts(r, android.os.SystemClock.uptimeMillis() - t0);
-        return r;
+        Log.i(App.TAG, "tvp mode=" + (full ? "full" : "limited") + " wn=" + out.size() + " ms=" + (SystemClock.uptimeMillis() - t0));
+        return out;
     }
-
-    // ------------------------------------------------------------------ channels
-
-    private static final String COL_SYSTEM_KEY = "system_channel_key"; // TvProvider column, not in the SDK
-    private static final String[] CH_COLS = {
-            TvContract.Channels._ID, TvContract.Channels.COLUMN_PACKAGE_NAME, TvContract.Channels.COLUMN_DISPLAY_NAME,
-            TvContract.Channels.COLUMN_APP_LINK_INTENT_URI, TvContract.Channels.COLUMN_BROWSABLE,
-            COL_SYSTEM_KEY, TvContract.Channels.COLUMN_TYPE};
-
-    private static boolean noSystemKey;
-
-    private static void loadChannels(ContentResolver cr, boolean full, Result r) {
-        String sel = full ? TvContract.Channels.COLUMN_TYPE + "=?" : null;
-        String[] args = full ? new String[]{TvContract.Channels.TYPE_PREVIEW} : null;
-        String sort = full ? TvContract.Channels._ID + " ASC" : null;
-        HashMap<String, Long> first = new HashMap<>();
-        String[] cols = CH_COLS;
-        Cursor probe;
-        try {
-            probe = cr.query(TvContract.Channels.CONTENT_URI, cols, sel, args, sort);
-        } catch (Throwable t) { // an older TvProvider without system_channel_key
-            cols = CH_COLS.clone();
-            cols[5] = TvContract.Channels.COLUMN_INTERNAL_PROVIDER_ID;
-            probe = cr.query(TvContract.Channels.CONTENT_URI, cols, sel, args, sort);
-            noSystemKey = true;
-        }
-        try (Cursor cu = probe) {
-            if (cu == null) return;
-            while (cu.moveToNext()) {
-                if (!TvContract.Channels.TYPE_PREVIEW.equals(cu.getString(6))) continue;
-                Channel ch = new Channel();
-                ch.id = cu.getLong(0);
-                ch.pkg = nn(cu.getString(1));
-                ch.name = clip(cu.getString(2));
-                ch.appLink = cu.getString(3);
-                ch.browsable = cu.getInt(4) == 1;
-                ch.system = !noSystemKey && cu.getString(5) != null && !cu.getString(5).isEmpty();
-                r.channels.add(ch);
-                Long f = first.get(ch.pkg);
-                if (f == null || ch.id < f) first.put(ch.pkg, ch.id);
-            }
-        }
-        for (Channel ch : r.channels) ch.firstOfPackage = first.get(ch.pkg) == ch.id;
-        Collections.sort(r.channels, (a, b) -> Long.compare(a.id, b.id));
-    }
-
-    // ------------------------------------------------------------------ programs
 
     private static final String[] PG_COLS = {
             TvContract.PreviewPrograms._ID, TvContract.PreviewPrograms.COLUMN_CHANNEL_ID,
@@ -142,32 +65,10 @@ public final class TvpSource {
             TvContract.PreviewPrograms.COLUMN_CONTENT_ID, TvContract.PreviewPrograms.COLUMN_WEIGHT,
             TvContract.PreviewPrograms.COLUMN_BROWSABLE};
 
-    private static void loadPrograms(Context c, ContentResolver cr, boolean full, Result r, Map<String, String> labels) {
-        String sel = full ? TvContract.PreviewPrograms.COLUMN_BROWSABLE + "=1" : null;
-        String sort = full ? TvContract.PreviewPrograms.COLUMN_CHANNEL_ID + " ASC, "
-                + TvContract.PreviewPrograms.COLUMN_WEIGHT + " DESC" : null;
-        Resources res = c.getResources();
-        try (Cursor cu = cr.query(TvContract.PreviewPrograms.CONTENT_URI, PG_COLS, sel, null, sort)) {
-            if (cu == null) return;
-            while (cu.moveToNext()) {
-                if (cu.getInt(20) != 1) continue;
-                Card k = program(res, cu, labels, Card.T_PREVIEW);
-                k.weight = cu.getLong(19);
-                List<Card> l = r.programs.get(k.channelId);
-                if (l == null) r.programs.put(k.channelId, l = new ArrayList<>());
-                l.add(k);
-            }
-        }
-        for (List<Card> l : r.programs.values()) {
-            if (!full) Collections.sort(l, (a, b) -> Long.compare(b.weight, a.weight));
-            while (l.size() > MAX_PER_CHANNEL) l.remove(l.size() - 1);
-        }
-    }
-
     private static final String[] WN_EXTRA = {
             TvContract.WatchNextPrograms.COLUMN_WATCH_NEXT_TYPE, TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS};
 
-    private static void loadWatchNext(Context c, ContentResolver cr, boolean full, Result r, Map<String, String> labels) {
+    private static void loadWatchNext(Resources res, ContentResolver cr, boolean full, List<Card> out, Map<String, String> labels) {
         String[] cols = new String[PG_COLS.length + 2];
         System.arraycopy(PG_COLS, 0, cols, 0, PG_COLS.length);
         cols[1] = TvContract.PreviewPrograms._ID; // watch next has no channel_id; keep the index layout
@@ -176,31 +77,28 @@ public final class TvpSource {
         String sel = full ? TvContract.WatchNextPrograms.COLUMN_BROWSABLE + "=1" : null;
         String sort = full ? TvContract.WatchNextPrograms.COLUMN_LAST_ENGAGEMENT_TIME_UTC_MILLIS + " DESC" : null;
         long now = System.currentTimeMillis();
-        Resources res = c.getResources();
         try (Cursor cu = cr.query(TvContract.WatchNextPrograms.CONTENT_URI, cols, sel, null, sort)) {
             if (cu == null) return;
             while (cu.moveToNext()) {
                 if (cu.getInt(20) != 1) continue;
                 long eng = cu.getLong(PG_COLS.length + 1);
                 if (eng > 0 && now - eng > WN_MAX_AGE_MS) continue;
-                Card k = program(res, cu, labels, Card.T_WATCH_NEXT);
-                k.channelId = -1;
+                Card k = program(res, cu, labels);
                 k.wnType = cu.isNull(PG_COLS.length) ? -1 : cu.getInt(PG_COLS.length);
                 k.engaged = eng;
-                r.watchNext.add(k);
+                out.add(k);
             }
         }
-        if (!full) Collections.sort(r.watchNext, (a, b) -> Long.compare(b.engaged, a.engaged));
-        while (r.watchNext.size() > MAX_WATCH_NEXT) r.watchNext.remove(r.watchNext.size() - 1);
+        if (!full) Collections.sort(out, (a, b) -> Long.compare(b.engaged, a.engaged));
+        while (out.size() > MAX_WATCH_NEXT) out.remove(out.size() - 1);
     }
 
-    private static Card program(Resources res, Cursor cu, Map<String, String> labels, int table) {
+    private static Card program(Resources res, Cursor cu, Map<String, String> labels) {
         Card k = new Card();
         k.kind = Card.PROGRAM;
-        k.table = table;
+        k.table = Card.T_WATCH_NEXT;
         k.programId = cu.getLong(0);
-        k.channelId = cu.getLong(1);
-        k.id = (table == Card.T_WATCH_NEXT ? "wn:" : "pp:") + k.programId;
+        k.id = "wn:" + k.programId;
         k.pkg = nn(cu.getString(2));
         String lab = labels.get(k.pkg);
         k.appLabel = lab != null ? lab : k.pkg;
@@ -214,7 +112,7 @@ public final class TvpSource {
         if (poster != null && !poster.isEmpty()) {
             k.image = poster;
             k.aspect = aspect(cu, 9);
-            // the hero decides by real pixels which of the two to show (Stage, HeroArt)
+            // the hero decides by real pixels which of the two to show (model/ArtRule)
             if (thumb != null && !thumb.isEmpty() && !thumb.equals(poster)) {
                 k.image2 = thumb;
                 k.aspect2 = aspect(cu, 11);
@@ -296,39 +194,8 @@ public final class TvpSource {
         return PALETTE[(s.hashCode() & 0x7fffffff) % PALETTE.length];
     }
 
-    private static void logCounts(Result r, long ms) {
-        LinkedHashMap<String, int[]> m = new LinkedHashMap<>();
-        for (Channel ch : r.channels) {
-            int[] a = m.computeIfAbsent(ch.pkg, k -> new int[4]);
-            a[0]++;
-            if (ch.browsable) a[1]++;
-            List<Card> l = r.programs.get(ch.id);
-            if (l != null) a[2] += l.size();
-        }
-        for (Card k : r.watchNext) m.computeIfAbsent(k.pkg, x -> new int[4])[3]++;
-        for (Map.Entry<String, int[]> e : m.entrySet()) {
-            int[] a = e.getValue();
-            Log.i(App.TAG, "tvp pkg=" + e.getKey() + " ch=" + a[1] + "/" + a[0] + " prev=" + a[2] + " wn=" + a[3]);
-        }
-        Log.i(App.TAG, "tvp mode=" + r.mode + " channels=" + r.channels.size() + " wn=" + r.watchNext.size() + " ms=" + ms);
-    }
-
     // ------------------------------------------------------------------ writes (io thread)
 
-    /** Shows/hides a preview channel for the app too (writes browsable). */
-    public static void setChannelBrowsable(Context c, long channelId, boolean on) {
-        if (!fullAccess(c)) return;
-        try {
-            ContentValues cv = new ContentValues();
-            cv.put(TvContract.Channels.COLUMN_BROWSABLE, on ? 1 : 0);
-            int n = c.getContentResolver().update(TvContract.buildChannelUri(channelId), cv, null, null);
-            Log.i(App.TAG, "channel " + channelId + " browsable=" + (on ? 1 : 0) + " n=" + n);
-        } catch (Throwable t) {
-            Log.w(App.TAG, "channel browsable: " + t);
-        }
-    }
-
-    /** Removes a program from its row and tells the owning app (Twitch listens for Watch Next). */
     /**
      * Delete of a card: the row's browsable flag goes to 0 (Home holds ACCESS_ALL_EPG_DATA), so no launcher shows it.
      * Home sends no ACTION_*_PROGRAM_BROWSABLE_DISABLED itself: those are protected broadcasts only the system may send,
@@ -338,13 +205,11 @@ public final class TvpSource {
      */
     public static void hideProgram(Context c, Card k) {
         if (k.programId < 0 || k.pkg.isEmpty() || !fullAccess(c)) return;
-        boolean wn = k.table == Card.T_WATCH_NEXT;
-        Uri uri = wn ? TvContract.buildWatchNextProgramUri(k.programId) : TvContract.buildPreviewProgramUri(k.programId);
         try {
             ContentValues cv = new ContentValues();
-            cv.put(TvContract.PreviewPrograms.COLUMN_BROWSABLE, 0);
-            c.getContentResolver().update(uri, cv, null, null);
-            Log.i(App.TAG, (wn ? "wn-disabled" : "pp-disabled") + " pkg=" + k.pkg + " id=" + k.programId);
+            cv.put(TvContract.WatchNextPrograms.COLUMN_BROWSABLE, 0);
+            c.getContentResolver().update(TvContract.buildWatchNextProgramUri(k.programId), cv, null, null);
+            Log.i(App.TAG, "wn-disabled pkg=" + k.pkg + " id=" + k.programId);
         } catch (Throwable t) {
             Log.w(App.TAG, "program browsable: " + t);
         }

@@ -3,7 +3,6 @@ package org.lumen.home.search;
 
 import android.app.Activity;
 import android.app.SearchManager;
-import android.content.ComponentName;
 import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
@@ -15,7 +14,6 @@ import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.os.Bundle;
-import android.provider.MediaStore;
 import android.text.Editable;
 import android.text.InputType;
 import android.text.TextUtils;
@@ -57,8 +55,6 @@ import org.lumen.ui.theme.Theme.Color;
 import org.lumen.ui.theme.Theme.Elevation;
 import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
-import org.lumen.ui.theme.Theme.Type;
-import org.lumen.ui.theme.Theme.Weight;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -533,7 +529,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
 
     private void load(TileView t, String uri, int kind, String pkg, String label) {
         if (uri == null || uri.isEmpty()) return;
-        App.get().images().load(uri, Theme.px(t.designW()), Theme.px(t.designH()), kind, pkg, label, (b, c) -> {
+        App.get().images().load(uri, Theme.px(t.designW()), Theme.px(t.designH()), kind, pkg, label, b -> {
             if (b != null) t.setBitmap(b);
         });
     }
@@ -613,7 +609,7 @@ public class SearchActivity extends Activity implements VoiceInput.Listener, TvK
     /** The icon of the app a result comes from, on the result's tile. */
     private void badge(TileView v, String pkg) {
         if (pkg == null || pkg.isEmpty()) return;
-        App.get().images().load("icon:" + pkg, Theme.px(40), Theme.px(40), ImageLoader.KIND_ICON, pkg, null, (b, c) -> {
+        App.get().images().load("icon:" + pkg, Theme.px(40), Theme.px(40), ImageLoader.KIND_ICON, pkg, null, b -> {
             if (b != null) v.setBadge(b);
         });
     }

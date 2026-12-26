@@ -104,8 +104,8 @@ public final class HeroArtPreload {
                 return;
             }
             String uri = uris[p.index];
-            mImg.loadHero(uri, sharpW(p), sharpH(p), k.pkg, (b, c) -> sharp.accept(art(p, uri, b)));
-            mImg.loadBlur(uri, k.pkg, (b, c) -> blurred.accept(b));
+            mImg.loadHero(uri, sharpW(p), sharpH(p), k.pkg, b -> sharp.accept(art(p, uri, b)));
+            mImg.loadBlur(uri, k.pkg, b -> blurred.accept(b));
         });
     }
 
@@ -128,8 +128,8 @@ public final class HeroArtPreload {
         String[] uris = uris(k, mScreenW);
         ArtRule.Pick p = pick(uris);
         if (p.mode == ArtRule.NONE) return;
-        mImg.loadBlur(uris[p.index], k.pkg, (b, c) -> { });
-        mImg.loadHero(uris[p.index], sharpW(p), sharpH(p), k.pkg, (b, c) -> { });
+        mImg.loadBlur(uris[p.index], k.pkg, b -> { });
+        mImg.loadHero(uris[p.index], sharpW(p), sharpH(p), k.pkg, b -> { });
     }
 
     /** Runs {@code then} once when the size of every picture was asked for ({@code known}: but for those that are known), never for a card without any. */

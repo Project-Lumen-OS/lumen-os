@@ -192,7 +192,7 @@ public final class Hero {
 
         @Override
         public void loadBadge(String pkg) {
-            mApp.images().load("icon:" + pkg, Theme.px(32), Theme.px(32), ImageLoader.KIND_ICON, pkg, null, (b, c) -> mTexts.badgeLoaded(pkg, b));
+            mApp.images().load("icon:" + pkg, Theme.px(32), Theme.px(32), ImageLoader.KIND_ICON, pkg, null, b -> mTexts.badgeLoaded(pkg, b));
         }
     }
 

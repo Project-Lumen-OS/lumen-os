@@ -20,34 +20,27 @@ import java.util.ArrayList;
 import java.util.List;
 import org.lumen.ui.KeySound;
 import org.lumen.ui.theme.Theme.Alpha;
-import org.lumen.ui.theme.Theme.Focus;
 import org.lumen.ui.theme.Theme.Motion;
 import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Space;
-import org.lumen.ui.theme.Theme.Type;
 import org.lumen.ui.theme.TextStyle;
 import org.lumen.ui.theme.Ui;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
- * Right-side panel with a title and a focusable list (context menu, weather popover, Customize pages).
- * Manual focus, white focus pill, toggles, checks, reorder mode (OK picks an item up, UP/DOWN moves
- * it, OK/BACK drops it), optional text editor row at the top (city search, rename). TV safe area (1.0.1
- * follow-up): on the screen-edge side the content keeps 64 px (the focus pill 56 px) off the edge, and
+ * Right-side panel with a title and a focusable list (the menus of Home, Customize Home and its pages).
+ * Manual focus, white focus pill, toggles, checks, optional text editor row at the top (a folder's name). TV safe area: on the screen-edge side the content keeps 64 px (the focus pill 56 px) off the edge, and
  * a focused item never scrolls closer than 64 px to the bottom.
  */
 public class ListPanel extends ViewGroup {
-    public static final int ACTION = 0, TOGGLE = 1, CHECK = 2, INFO = 3, REORDER = 4, HEADER = 5;
+    public static final int ACTION = 0, TOGGLE = 1, CHECK = 2, INFO = 3, HEADER = 5;
 
     public static final class Item {
         public int kind = ACTION;
         public int icon;
-        public Drawable drawable;         // a ready icon in its own colours (an APK's icon), instead of icon
         public CharSequence text = "";
         public CharSequence value = "";
         public boolean on;
-        public boolean rawIcon;           // keep the icon's own colours (weather)
-        public boolean enabled = true;
         public Runnable action;
         public Object tag;
 
@@ -91,11 +84,6 @@ public class ListPanel extends ViewGroup {
             return this;
         }
 
-        public Item raw() {
-            rawIcon = true;
-            return this;
-        }
-
         public static Item info(int icon, CharSequence text) {
             Item i = new Item();
             i.kind = INFO;
@@ -105,18 +93,12 @@ public class ListPanel extends ViewGroup {
         }
     }
 
-    public interface MoveListener {
-        void onMoved(List<Item> items);
-    }
-
     private final TextView mTitle, mSub;
     private EditText mEditor;
     private final ViewGroup mList;
     private final ArrayList<ItemView> mViews = new ArrayList<>();
     private final ArrayList<Item> mItems = new ArrayList<>();
     private int mFocus = -1;          // -1 = editor (if any)
-    private int mPicked = -1;
-    private MoveListener mMove;
     private final int mPad, mPadEdge;
     /** The focus pill grows 3 % past its row: the list's window starts this far above the first row (gap 28). */
     private static final int CLIP_SLACK = 6;
@@ -179,14 +161,6 @@ public class ListPanel extends ViewGroup {
         if (e != null) addView(e);
     }
 
-    public EditText editor() {
-        return mEditor;
-    }
-
-    public void setMoveListener(MoveListener l) {
-        mMove = l;
-    }
-
     public void setItems(List<Item> items, int focus) {
         mItems.clear();
         mItems.addAll(items);
@@ -197,17 +171,12 @@ public class ListPanel extends ViewGroup {
             mViews.add(v);
             mList.addView(v);
         }
-        mPicked = -1;
         mFocus = -2;
         int f = focus;
         if (f < 0 && mEditor != null) f = -1;
         else f = firstFocusable(Math.max(0, focus), 1);
         setFocus(f);
         requestLayout();
-    }
-
-    public List<Item> items() {
-        return mItems;
     }
 
     /** The shown page for {@code dumpsys activity} (test/ui): one line per item, the focused one marked. */
@@ -240,7 +209,7 @@ public class ListPanel extends ViewGroup {
             kb.add(it.kind);
         }
         int f = org.lumen.home.model.PanelFocus.keep(ta, tb, mFocus);
-        if (mPicked >= 0 || !org.lumen.home.model.PanelFocus.sameRows(ta, ka, tb, kb)) {
+        if (!org.lumen.home.model.PanelFocus.sameRows(ta, ka, tb, kb)) {
             setItems(items, f);
             return;
         }
@@ -259,11 +228,6 @@ public class ListPanel extends ViewGroup {
         for (ItemView v : mViews) v.restyle();
     }
 
-    public void refresh(Item it) {
-        int i = mItems.indexOf(it);
-        if (i >= 0) mViews.get(i).invalidate();
-    }
-
     public int focus() {
         return mFocus;
     }
@@ -272,31 +236,17 @@ public class ListPanel extends ViewGroup {
         return mFocus == -1 && mEditor != null;
     }
 
+    /** Not a line that only says something. */
+    private static boolean takesFocus(Item it) {
+        return it.kind != INFO && it.kind != HEADER;
+    }
+
     private int firstFocusable(int from, int dir) {
         for (int i = from; i >= 0 && i < mItems.size(); i += dir) {
             Item it = mItems.get(i);
-            if (it.kind != INFO && it.kind != HEADER && it.enabled) return i;
+            if (takesFocus(it)) return i;
         }
         return mEditor != null ? -1 : (mItems.isEmpty() ? -1 : Math.max(0, Math.min(from, mItems.size() - 1)));
-    }
-
-    /**
-     * Mouse or touch: the item under the screen point takes the focus when OK could press it (not an info line, a
-     * header or a disabled item, and nothing is picked up for a move). False when no such item is there.
-     */
-    public boolean focusAt(float x, float y) {
-        if (mPicked >= 0) return false;
-        int i = Hit.indexAt(mViews, x, y);
-        if (i < 0 || i >= mItems.size()) return false;
-        Item it = mItems.get(i);
-        if (it.kind == INFO || it.kind == HEADER || !it.enabled) return false;
-        setFocus(i);
-        return true;
-    }
-
-    /** The text field (rename, city search) is under the screen point: it takes the touch itself. */
-    public boolean editorAt(float x, float y) {
-        return mEditor != null && Hit.inside(mEditor, x, y);
     }
 
     private void setFocus(int f) {
@@ -339,31 +289,23 @@ public class ListPanel extends ViewGroup {
         if (ty != mList.getTranslationY()) mList.animate().translationY(ty).setDuration(Motion.MS160).setInterpolator(Theme.EMPHASIZED).start();
     }
 
-    /** Returns true if the key was used. BACK is left to the owner unless an item is picked up. */
+    /** Returns true if the key was used. BACK is left to the owner. */
     public boolean onKey(int keyCode, KeyEvent e) {
         if (e.getAction() != KeyEvent.ACTION_DOWN) return false;
         if (Keys.ok(keyCode)) return press(e);
         switch (keyCode) {
             case KeyEvent.KEYCODE_DPAD_UP: {
-                if (mPicked >= 0) {
-                    movePicked(-1);
-                    return true;
-                }
                 if (mFocus == -1) return true;
                 int to = mFocus - 1;
-                while (to >= 0 && (mItems.get(to).kind == INFO || mItems.get(to).kind == HEADER || !mItems.get(to).enabled)) to--;
+                while (to >= 0 && !takesFocus(mItems.get(to))) to--;
                 if (to >= 0) setFocus(to);
                 else if (mEditor != null) setFocus(-1);
                 if (to >= 0 || mEditor != null) KeySound.move(this, keyCode);
                 return true;
             }
             case KeyEvent.KEYCODE_DPAD_DOWN: {
-                if (mPicked >= 0) {
-                    movePicked(1);
-                    return true;
-                }
                 int to = mFocus + 1;
-                while (to < mItems.size() && (mItems.get(to).kind == INFO || mItems.get(to).kind == HEADER || !mItems.get(to).enabled)) to++;
+                while (to < mItems.size() && !takesFocus(mItems.get(to))) to++;
                 if (to < mItems.size()) {
                     setFocus(to);
                     KeySound.move(this, keyCode);
@@ -373,12 +315,6 @@ public class ListPanel extends ViewGroup {
             case KeyEvent.KEYCODE_DPAD_LEFT:
             case KeyEvent.KEYCODE_DPAD_RIGHT:
                 return mFocus >= 0; // in the editor they move the cursor
-            case KeyEvent.KEYCODE_BACK:
-                if (mPicked >= 0) {
-                    drop();
-                    return true;
-                }
-                return false;
             default:
                 return false;
         }
@@ -390,39 +326,9 @@ public class ListPanel extends ViewGroup {
         if (e.getRepeatCount() > 0) return true; // a held OK (the long press that opened us) never clicks
         KeySound.click(this);
         Item it = mItems.get(mFocus);
-        if (it.kind == REORDER) {
-            if (mPicked >= 0) drop();
-            else {
-                mPicked = mFocus;
-                mViews.get(mFocus).setPicked(true);
-            }
-            return true;
-        }
         // a switch shows what its action stored (the owner fills the page again), never a flip of its own
         if (it.action != null) it.action.run();
         return true;
-    }
-
-    private void movePicked(int dir) {
-        int to = mPicked + dir;
-        if (to < 0 || to >= mItems.size() || mItems.get(to).kind != REORDER) return;
-        java.util.Collections.swap(mItems, mPicked, to);
-        ItemView a = mViews.get(mPicked), b = mViews.get(to);
-        a.bind(mItems.get(mPicked));
-        b.bind(mItems.get(to));
-        a.setPicked(false);
-        a.setFocused2(false);
-        mPicked = to;
-        mFocus = to;
-        b.setFocused2(true);
-        b.setPicked(true);
-        ensureVisible(to);
-    }
-
-    private void drop() {
-        if (mPicked >= 0 && mPicked < mViews.size()) mViews.get(mPicked).setPicked(false);
-        mPicked = -1;
-        if (mMove != null) mMove.onMoved(mItems);
     }
 
     @Override
@@ -490,12 +396,12 @@ public class ListPanel extends ViewGroup {
 
     static final class ItemView extends View {
         private Item mIt;
-        private boolean mFocused, mPicked;
+        private boolean mFocused;
         private final TextPaint mText = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         private final TextPaint mValue = new TextPaint(Paint.ANTI_ALIAS_FLAG | Paint.SUBPIXEL_TEXT_FLAG);
         private final Paint mFill = new Paint(Paint.ANTI_ALIAS_FLAG);
         private final RectF mR = new RectF();
-        private Drawable mIcon, mIconF, mCheck, mCheckF, mMove, mMoveF;
+        private Drawable mIcon, mIconF, mCheck, mCheckF;
         private StaticLayout mL1;
 
         ItemView(Context c, Item it) {
@@ -507,13 +413,11 @@ public class ListPanel extends ViewGroup {
             bind(it);
         }
 
-        /** The palette's marks (check, reorder); bind() tints the item's own icon. */
+        /** The palette's mark (check); bind() tints the item's own icon. */
         private void tint() {
             Context c = getContext();
             mCheck = Theme.icon(c, org.lumen.home.R.drawable.ic_check, Theme.ACCENT);
             mCheckF = Theme.icon(c, org.lumen.home.R.drawable.ic_check, Theme.ON_FOCUS);
-            mMove = Theme.icon(c, org.lumen.home.R.drawable.ic_reorder, Theme.TEXT2);
-            mMoveF = Theme.icon(c, org.lumen.home.R.drawable.ic_reorder, Theme.ON_FOCUS);
         }
 
         void restyle() {
@@ -523,13 +427,8 @@ public class ListPanel extends ViewGroup {
 
         void bind(Item it) {
             mIt = it;
-            if (it.drawable != null) {
-                mIcon = it.drawable;
-                mIconF = it.drawable;
-            } else {
-                mIcon = it.icon != 0 ? Theme.icon(getContext(), it.icon, it.rawIcon ? 0 : Theme.TEXT1) : null;
-                mIconF = it.icon != 0 ? Theme.icon(getContext(), it.icon, it.rawIcon ? 0 : Theme.ON_FOCUS) : null;
-            }
+            mIcon = it.icon != 0 ? Theme.icon(getContext(), it.icon, Theme.TEXT1) : null;
+            mIconF = it.icon != 0 ? Theme.icon(getContext(), it.icon, Theme.ON_FOCUS) : null;
             mText.setTypeface(Ui.font(getContext(), role(it)));
             mL1 = null;
             setContentDescription(it.text + (it.value.length() > 0 ? ", " + it.value : ""));
@@ -542,15 +441,9 @@ public class ListPanel extends ViewGroup {
             invalidate();
         }
 
-        void setPicked(boolean p) {
-            mPicked = p;
-            animate().scaleX(p ? Focus.PICKED : 1f).scaleY(p ? Focus.PICKED : 1f).setDuration(Motion.MS120).start();
-            invalidate();
-        }
-
         private int textWidth(int w) {
-            int left = Theme.px(mIt.icon != 0 || mIt.drawable != null ? 84 : 28);
-            int right = Theme.px(mIt.kind == TOGGLE ? 110 : (mIt.kind == CHECK || mIt.kind == REORDER ? 70 : 28));
+            int left = Theme.px(mIt.icon != 0 ? 84 : 28);
+            int right = Theme.px(mIt.kind == TOGGLE ? 110 : (mIt.kind == CHECK ? 70 : 28));
             return Math.max(10, w - left - right);
         }
 
@@ -584,13 +477,13 @@ public class ListPanel extends ViewGroup {
         protected void onDraw(Canvas c) {
             int w = getWidth(), h = getHeight();
             boolean rtl = Theme.rtl(this);
-            if (mFocused || mPicked) {
+            if (mFocused) {
                 mR.set(0, 0, w, h);
-                mFill.setColor(mPicked ? Theme.ACCENT : Theme.FOCUS);
+                mFill.setColor(Theme.FOCUS);
                 c.drawRoundRect(mR, Theme.pxf(Radius.CARD_HOME), Theme.pxf(Radius.CARD_HOME), mFill);
             }
-            boolean f = mFocused || mPicked;
-            int tc = f ? Theme.ON_FOCUS : (mIt.kind == INFO || mIt.kind == HEADER ? Theme.TEXT2 : (mIt.enabled ? Theme.TEXT1 : Theme.TEXT3));
+            boolean f = mFocused;
+            int tc = f ? Theme.ON_FOCUS : (takesFocus(mIt) ? Theme.TEXT1 : Theme.TEXT2);
             Drawable ic = f ? mIconF : mIcon;
             int left = Theme.px(28);
             if (ic != null) {
@@ -619,12 +512,6 @@ public class ListPanel extends ViewGroup {
             else if (mIt.kind == CHECK && mIt.on) {
                 Drawable d = f ? mCheckF : mCheck;
                 int s = Theme.px(36);
-                int x = rtl ? rx : rx - s;
-                d.setBounds(x, (h - s) / 2, x + s, (h + s) / 2);
-                d.draw(c);
-            } else if (mIt.kind == REORDER) {
-                Drawable d = f ? mMoveF : mMove;
-                int s = Theme.px(32);
                 int x = rtl ? rx : rx - s;
                 d.setBounds(x, (h - s) / 2, x + s, (h + s) / 2);
                 d.draw(c);

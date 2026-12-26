@@ -59,16 +59,6 @@ public final class Opener {
         if (in == null) throw new IOException("cannot open " + u);
         return in;
     }
-
-    public static boolean hasLumenPlay(Context c) {
-        try {
-            c.getPackageManager().getPackageInfo(LUMEN_PLAY, 0);
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
-    }
-
     /** A video or a song; {@code local}: its file when it is on a drive (the player then finds the next song). */
     public static boolean play(Activity a, Uri u, String mime, File local) {
         Intent v = new Intent(Intent.ACTION_VIEW).setDataAndType(u, mime)

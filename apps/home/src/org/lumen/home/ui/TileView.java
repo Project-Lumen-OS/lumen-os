@@ -27,8 +27,6 @@ import org.lumen.ui.theme.Theme.Motion;
 import org.lumen.ui.theme.Theme.Radius;
 import org.lumen.ui.theme.Theme.Size;
 import org.lumen.ui.theme.Theme.Space;
-import org.lumen.ui.theme.Theme.Type;
-import org.lumen.ui.theme.Theme.Weight;
 import org.lumen.ui.theme.Theme.Text;
 
 /**
@@ -131,11 +129,6 @@ public class TileView extends FrameLayout {
         mBitmap = b;
         mArt.invalidate();
     }
-
-    public boolean hasBitmap() {
-        return mBitmap != null;
-    }
-
     public void setPlaceholder(int color) {
         mPlaceholder = color;
         mArt.invalidate();

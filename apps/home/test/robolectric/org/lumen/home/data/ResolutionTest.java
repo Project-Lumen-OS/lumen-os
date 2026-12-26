@@ -4,7 +4,6 @@ package org.lumen.home.data;
 import static com.google.common.truth.Truth.assertWithMessage;
 
 import org.junit.Test;
-import org.lumen.home.img.HeroArt;
 import org.lumen.home.ui.Theme;
 import org.lumen.home.ui.UiScale;
 import org.lumen.ui.theme.Theme.Size;
@@ -67,7 +66,7 @@ public final class ResolutionTest {
             // memory: the decoded-art budget holds the hero plus 16 posters and 4 banners
             long budget = UiScale.imageMemBytes(w, h);
             // the biggest hero bitmap: full-bleed from a screen-covering master, else (4K) the 16:9 card
-            boolean fills = w <= mw * HeroArt.MAX_UPSCALE;
+            boolean fills = w <= mw * 1.25f;
             long hero = fills ? (long) mw * mh * 4 : UiScale.px(640, s) * (long) UiScale.px(360, s) * 4;
             long need = hero + 16L * UiScale.px(208, s) * UiScale.px(312, s) * 4 + 4L * UiScale.px(272, s) * UiScale.px(153, s) * 4;
             assertWithMessage(m + "image budget " + mb(budget) + " MiB holds hero + 16 posters + 4 banners (" + mb(need) + " MiB)")

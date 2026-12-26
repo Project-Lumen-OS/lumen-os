@@ -159,6 +159,18 @@ final class FilesOnScreen {
         return b.toByteArray();
     }
 
+    /** What Android reads out of the file of an app. */
+    FilesOnScreen apk(File file, String pkg, String label, String version) {
+        PackageInfo p = new PackageInfo();
+        p.packageName = pkg;
+        p.versionName = version;
+        p.applicationInfo = new ApplicationInfo();
+        p.applicationInfo.packageName = pkg;
+        p.applicationInfo.nonLocalizedLabel = label;
+        shadowOf(app.getPackageManager()).setPackageArchiveInfo(file.getPath(), p);
+        return this;
+    }
+
     /** The USB drive is plugged in, or pulled out. */
     FilesOnScreen usb(boolean there) {
         StorageManager sm = app.getSystemService(StorageManager.class);

@@ -39,7 +39,6 @@ public final class SuggestProviders {
         return t;
     });
 
-    public static final String EXTRA_SUGGEST_INTENT = "suggest";
 
     public static List<Card> query(Context c, String q) {
         return query(c, q, null);

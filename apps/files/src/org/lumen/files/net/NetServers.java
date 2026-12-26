@@ -67,11 +67,6 @@ public final class NetServers {
             return s;
         }
 
-        /** Same connection parameters (the browsing connection can be kept). */
-        boolean sameLogin(Server o) {
-            return o != null && host.equals(o.host) && port == o.port && login.equals(o.login)
-                    && String.valueOf(password).equals(String.valueOf(o.password));
-        }
     }
 
     public static Server create() {

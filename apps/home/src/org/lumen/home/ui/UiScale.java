@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.ui;
 
-import org.lumen.home.img.HeroArt;
-
 /**
  * The UI resolution of Lumen OS 1.0.1 (1080p, 2K = the default, or 4K; always 960x540 dp, at
  * 320 / 427 / 640 dpi) and the size rules that depend on real pixels. Pure Java (test/ResolutionTest).
@@ -58,15 +56,6 @@ public final class UiScale {
     /** Pixel count of a display relative to 1080p. */
     public static float area(int w, int h) {
         return (float) ((double) w * h / ((double) DESIGN_W * DESIGN_H));
-    }
-
-    /**
-     * How much the hero's framed card may enlarge its art (real pixels): 1 at 1080p (1.0.1: never), at
-     * 2K and 4K up to the hero's {@link HeroArt#MAX_UPSCALE}, so a small picture keeps about its 1080p
-     * size on screen (2K: 94 %) instead of shrinking to its own pixels.
-     */
-    public static float cardEnlarge(float scale) {
-        return Math.max(1f, Math.min(HeroArt.MAX_UPSCALE, scale));
     }
 
     /** Width of a landscape master for this display: covers it, at most {@link #ART_MAX_W}. */

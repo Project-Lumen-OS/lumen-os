@@ -2313,8 +2313,6 @@ public final class Theme {
         @ThemeScale public static final float HERO_BUTTON = 1.06f;
         /** A Home showcase tile lifting its face: the dock tile, the Up next card. */
         @ThemeScale public static final float LIFT = 1.12f;
-        /** A list row picked up to move (Customize Home). */
-        @ThemeScale public static final float PICKED = 1.03f;
         /** Focus scale of a list row. */
         @ThemeScale public static final float ROW = 1.02f;
         /** Focus scale of a two-pane page row. */

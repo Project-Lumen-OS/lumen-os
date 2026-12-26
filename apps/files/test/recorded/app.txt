@@ -1,0 +1,29 @@
+(start)
+    head: files_title | files_search | files_sort_name | files_new_folder
+    strip: files_internal, files_free_of 41.0 GB, 102.4 GB | USB stick, files_free_of 8.2 GB, 32.8 GB | files_network, files_network_sub | cat_video | cat_music | cat_photo | cat_apk | cat_archive
+    path: files_internal | Download | files_items 2
+    list: app.apk, kind_apk, 1 KB, Nov 15, 2023 | notes.txt, kind_document, 2 KB, Nov 16, 2023
+    bar: files_hint
+    panel: 
+    card: 
+    focus: app.apk, kind_apk, 1 KB, Nov 15, 2023
+hold
+    panel: app.apk | kind_apk, 1 KB | files_install | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_install
+@files_details
+    panel: 
+    card: app.apk, files_d_name, app.apk, files_d_type, kind_apk, files_d_size, 1 KB, files_d_date, Nov 15, 2023 12:00 PM, files_d_where, files_internal / Download, files_d_app, New app, files_d_package, org.test.new, files_d_version, 2.1, files_d_installed, usb_new, files_close
+    focus: files_close
+back
+    card: 
+    focus: app.apk, kind_apk, 1 KB, Nov 15, 2023
+hold
+    panel: app.apk | kind_apk, 1 KB | files_install | files_select | files_copy | files_move | files_rename | files_delete | files_details
+    focus: files_install
+@files_details
+    panel: 
+    card: app.apk, files_d_name, app.apk, files_d_type, kind_apk, files_d_size, 1 KB, files_d_date, Nov 15, 2023 12:00 PM, files_d_where, files_internal / Download, files_d_app, Player, files_d_package, org.test.player, files_d_version, 3, files_d_installed, usb_update, files_close
+    focus: files_close
+back
+    card: 
+    focus: app.apk, kind_apk, 1 KB, Nov 15, 2023

@@ -27,14 +27,9 @@ public final class Prefs {
     public static final String K_FAVORITES = "favorites";          // ordered package list
     public static final String K_FAVORITES_SET = "favorites_set";  // the user pinned something
     public static final String K_HIDDEN_APPS = "hidden_apps";      // packages
-    public static final String K_ROW_ORDER = "row_order";          // ordered row ids (manual order)
-    public static final String K_HIDDEN_ROWS = "hidden_rows";      // row ids
-    public static final String K_SHOWN_ROWS = "shown_rows";        // rows hidden by default the user enabled
     public static final String K_WEATHER_ON = "weather_on";
     public static final String K_UNITS = "units";                  // auto | c | f
     public static final String K_CITY = "city";                    // manual city JSON or ""
-    public static final String K_HERO_AUTO = "hero_auto";
-    public static final String K_TRAILERS = "trailers";
     public static final String K_INPUT_LABELS = "input_labels";    // id\tlabel lines
     public static final String K_RECENT_SEARCH = "recent_search";
     public static final String K_INIT_DONE = "init_programs_done";
@@ -76,12 +71,6 @@ public final class Prefs {
         Collections.sort(l);
         putList(key, l);
     }
-
-    public void toggleInSet(String key, String v, boolean present) {
-        Set<String> s = set(key);
-        if (present ? s.add(v) : s.remove(v)) putSet(key, s);
-    }
-
     public Map<String, String> map(String key) {
         HashMap<String, String> m = new HashMap<>();
         for (String line : list(key)) {
@@ -131,25 +120,8 @@ public final class Prefs {
     public boolean weatherOn() {
         return App.get().layout().current().weather;
     }
-
-    public boolean heroAuto() {
-        return bool(K_HERO_AUTO, true);
-    }
-
-    /** Hero trailers: OFF by default (user decision). */
-    public boolean trailers() {
-        return bool(K_TRAILERS, false);
-    }
-
     public String units() {
         return str(K_UNITS, "auto");
     }
 
-    /**
-     * "Continue watching on Home" (Customize, next to the wallpaper): shown by default. Hidden, Home is
-     * always the calm one (big clock, date, weather over the sky, then the apps) and never reads TvProvider.
-     */
-    public boolean continueOnHome() {
-        return App.get().layout().current().cont;
-    }
 }

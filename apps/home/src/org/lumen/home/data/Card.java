@@ -1,8 +1,6 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.home.data;
 
-import java.util.Objects;
-
 /**
  * One tile of the home screen. Built on the io thread, then handed to the UI; after that only
  * {@link #color} (the dominant colour of the decoded art) is updated, on the main thread.
@@ -12,7 +10,6 @@ public final class Card {
     public static final int PROGRAM = 2;
     public static final int INPUT = 3;
     public static final int TILE = 4;
-    public static final int CAST = 5;
     public static final int FEATURE = 6;
     public static final int MORE_APPS = 7;
     /** A folder of the dock (Customize Home): id = its token, title = its name, {@link #members} = its apps. */
@@ -26,7 +23,6 @@ public final class Card {
     public static final int A_2_3 = 4;
 
     public static final int T_NONE = 0;
-    public static final int T_PREVIEW = 1;
     public static final int T_WATCH_NEXT = 2;
 
     public int kind;
@@ -76,20 +72,5 @@ public final class Card {
         this.kind = kind;
         this.id = id;
         this.title = title == null ? "" : title;
-    }
-
-    /** Everything that changes what is drawn (colour excluded: it is derived from the art). */
-    public boolean sameContent(Card o) {
-        return o != null && kind == o.kind && id.equals(o.id) && title.equals(o.title) && meta.equals(o.meta)
-                && Objects.equals(image, o.image) && aspect == o.aspect && Objects.equals(image2, o.image2)
-                && aspect2 == o.aspect2 && progress == o.progress
-                && live == o.live && isNew == o.isNew && Objects.equals(intent, o.intent) && icon == o.icon
-                && state == o.state && showing == o.showing && desc.equals(o.desc) && appLabel.equals(o.appLabel)
-                && pkg.equals(o.pkg) && left.equals(o.left) && wnType == o.wnType && watchPkg.equals(o.watchPkg)
-                && watchLabel.equals(o.watchLabel) && rating.equals(o.rating) && where.equals(o.where);
-    }
-
-    public boolean isProgram() {
-        return kind == PROGRAM;
     }
 }
