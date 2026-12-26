@@ -2,13 +2,10 @@
 package org.lumen.home.data;
 
 import android.content.Context;
-import android.content.pm.PackageManager;
 import android.hardware.hdmi.HdmiDeviceInfo;
 import android.media.tv.TvContract;
 import android.media.tv.TvInputInfo;
 import android.media.tv.TvInputManager;
-import android.os.Build;
-import android.provider.Settings;
 import android.util.Log;
 
 import org.lumen.hdmiports.GameDevice;
@@ -16,20 +13,16 @@ import org.lumen.hdmiports.HdmiPort;
 import org.lumen.hdmiports.HdmiPorts;
 import org.lumen.home.App;
 import org.lumen.home.R;
-import org.lumen.home.proj.MirrorReceiver;
-import org.lumen.home.proj.ProjectorBridge;
 
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
-import java.util.Locale;
 import java.util.Map;
-import java.util.Set;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 /**
- * HDMI inputs, cast receivers and projector shortcuts.
+ * HDMI inputs and those of other TV inputs.
  *
  * C15: CEC child inputs (TvInputInfo.getParentId() != null) are grouped under their HDMI port, so a
  * console shows once as "PlayStation 5" with the subtitle "HDMI 1", never twice. Runs on io.
@@ -38,10 +31,6 @@ public final class InputSource {
     private InputSource() {}
 
     public static final String TVINPUT_PKG = "org.lumen.tvinput";
-    public static final String PKG_CHROMECAST = "com.google.android.apps.mediashell";
-    public static final String PKG_AIRPLAY = "org.lumen.airplay";
-    /** Screen mirroring receiver (Miracast sink, apps/miracast): tile "miracast" opens its settings. */
-    public static final String PKG_MIRACAST = MirrorReceiver.PKG;
     private static final Pattern HW = Pattern.compile("/HW(\\d+)$");
 
     /**
@@ -194,80 +183,5 @@ public final class InputSource {
     private static boolean contains(int[] a, int v) {
         if (a != null) for (int x : a) if (x == v) return true;
         return false;
-    }
-
-    // ------------------------------------------------------------------ cast + projector tiles
-
-    public static boolean installed(Context c, String pkg) {
-        try {
-            c.getPackageManager().getApplicationInfo(pkg, 0);
-            return true;
-        } catch (PackageManager.NameNotFoundException e) {
-            return false;
-        }
-    }
-
-    public static String deviceName(Context c) {
-        String n = Settings.Global.getString(c.getContentResolver(), Settings.Global.DEVICE_NAME);
-        return n == null || n.isEmpty() ? Build.MODEL : n;
-    }
-
-    /**
-     * Cast cards (Chromecast built-in, AirPlay). Not called since 1.0.1: their only place, the Inputs tab,
-     * is gone and the user wants no duplicate of it; kept with HomeActivity's cast how-to panel for an
-     * entry point elsewhere, if one is ever wanted.
-     */
-    public static List<Card> casts(Context c) {
-        ArrayList<Card> out = new ArrayList<>();
-        String name = deviceName(c);
-        if (installed(c, PKG_CHROMECAST)) {
-            Card k = new Card(Card.CAST, "cast:chromecast", c.getString(R.string.cast_chromecast));
-            k.icon = R.drawable.ic_cast;
-            k.meta = c.getString(R.string.cast_ready, name);
-            k.pkg = PKG_CHROMECAST;
-            out.add(k);
-        }
-        if (installed(c, PKG_AIRPLAY)) {
-            Card k = new Card(Card.CAST, "cast:airplay", c.getString(R.string.cast_airplay));
-            k.icon = R.drawable.ic_airplay;
-            k.meta = c.getString(R.string.cast_ready, name);
-            k.pkg = PKG_AIRPLAY;
-            out.add(k);
-        }
-        return out;
-    }
-
-    /**
-     * Projector shortcuts: intent = "section:x", "action:x" or "settings". A projector app with the
-     * device-state provider may list tiles its projector does not support (ProjectorBridge.unsupportedTiles,
-     * by intent or Card id): those are left out. Without the provider (the Z9X) every tile, as before; without a
-     * projector app on the image only the tiles that need none (TileRule).
-     */
-    public static List<Card> tiles(Context c) {
-        ArrayList<Card> out = new ArrayList<>();
-        tile(out, c, "action:autofocus", R.string.tile_autofocus, R.drawable.ic_autofocus);
-        tile(out, c, "section:keystone", R.string.tile_keystone, R.drawable.ic_keystone);
-        tile(out, c, "section:picture", R.string.tile_picture, R.drawable.ic_picture);
-        tile(out, c, "section:sound", R.string.tile_sound, R.drawable.ic_sound);
-        tile(out, c, "section:eye", R.string.tile_eye, R.drawable.ic_eye);
-        // v1 power rules: the projector turns the lamp off and enters real sleep (STR); action id kept
-        tile(out, c, "action:lamp_standby", R.string.tile_sleep, R.drawable.ic_power);
-        tile(out, c, "action:sleep_timer", R.string.tile_sleep_timer, R.drawable.ic_timer);
-        tile(out, c, "section:general", R.string.tile_projector_settings, R.drawable.ic_tune);
-        tile(out, c, "settings", R.string.tile_android_settings, R.drawable.ic_settings);
-        if (MirrorReceiver.offered(c)) tile(out, c, "miracast", R.string.tile_miracast, R.drawable.ic_cast);
-        TileRule.keep(out, ProjectorBridge.hasProjectorApp(c), ProjectorBridge.unsupportedTiles(c));
-        return out;
-    }
-
-    private static void tile(List<Card> out, Context c, String intent, int label, int icon) {
-        Card k = new Card(Card.TILE, "tile:" + intent, c.getString(label));
-        k.intent = intent;
-        k.icon = icon;
-        out.add(k);
-    }
-
-    static String lower(String s) {
-        return s == null ? "" : s.toLowerCase(Locale.ROOT);
     }
 }

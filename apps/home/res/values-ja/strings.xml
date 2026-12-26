@@ -15,13 +15,6 @@
     <string name="hero_resume">続きを見る</string>
     <string name="hero_more">詳細</string>
     <string name="hero_kind_next">次のエピソード</string>
-    <string name="cast_chromecast">Chromecast built-in</string>
-    <string name="cast_ready">「%1$s」· 準備完了</string>
-    <string name="tile_autofocus">オートフォーカス</string>
-    <string name="tile_keystone">台形補正</string>
-    <string name="tile_sleep">スリープ</string>
-    <string name="tile_sleep_timer">スリープタイマー</string>
-    <string name="tile_projector_settings">プロジェクターの設定</string>
     <string name="menu_hide_app">アプリを非表示</string>
     <string name="menu_app_info">アプリ情報</string>
     <string name="menu_uninstall">アンインストール</string>

@@ -24,19 +24,6 @@
     <string name="hero_resume">Continue</string>
     <string name="hero_more">More info</string>
     <string name="hero_kind_next">Next episode</string>
-    <!-- inputs, cast, projector tiles -->
-    <!-- the device behind an HDMI port (the words of its state: lumen-hdmiports HdmiPorts.words) -->
-    <string name="cast_chromecast">Chromecast built-in</string>
-    <string name="cast_airplay">@string/lumen_airplay</string>
-    <string name="cast_ready">“%1$s” · Ready</string>
-    <string name="tile_autofocus">Autofocus</string>
-    <string name="tile_keystone">Keystone</string>
-    <string name="tile_picture">@string/lumen_picture</string>
-    <string name="tile_sound">@string/lumen_sound</string>
-    <string name="tile_eye">@string/lumen_eye_protection</string>
-    <string name="tile_sleep">Sleep</string>
-    <string name="tile_sleep_timer">Sleep timer</string>
-    <string name="tile_projector_settings">Projector settings</string>
     <string name="tile_android_settings">@string/lumen_system_settings</string>
     <!-- screen mirroring receiver (org.lumen.miracast): opens its settings -->
     <string name="tile_miracast">@string/lumen_screen_mirroring</string>

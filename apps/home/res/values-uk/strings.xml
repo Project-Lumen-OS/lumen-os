@@ -15,13 +15,6 @@
     <string name="hero_resume">Продовжити</string>
     <string name="hero_more">Докладніше</string>
     <string name="hero_kind_next">Наступна серія</string>
-    <string name="cast_chromecast">Chromecast built-in</string>
-    <string name="cast_ready">«%1$s» · Готово</string>
-    <string name="tile_autofocus">Автофокус</string>
-    <string name="tile_keystone">Трапеція</string>
-    <string name="tile_sleep">Сон</string>
-    <string name="tile_sleep_timer">Таймер сну</string>
-    <string name="tile_projector_settings">Налаштування проєктора</string>
     <string name="menu_hide_app">Сховати застосунок</string>
     <string name="menu_app_info">Про застосунок</string>
     <string name="menu_uninstall">Видалити</string>

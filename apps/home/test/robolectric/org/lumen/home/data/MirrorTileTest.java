@@ -18,6 +18,5 @@ public final class MirrorTileTest {
         assertWithMessage("no provider (no Wi-Fi Direct, or no receiver): tile hidden").that(MirrorReceiver.shown(null, true)).isFalse();
         assertWithMessage("another package's provider: tile hidden").that(MirrorReceiver.shown("com.example.cast", true)).isFalse();
         assertWithMessage("a user-installed copy: tile hidden").that(MirrorReceiver.shown("org.lumen.miracast", false)).isFalse();
-        assertWithMessage("one receiver package").that(InputSource.PKG_MIRACAST).isEqualTo(MirrorReceiver.PKG);
     }
 }
