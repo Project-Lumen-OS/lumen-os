@@ -218,7 +218,7 @@ private val cases = linkedMapOf<String, () -> Unit>(
         val rows = listOf("LIVE001\tlive001\tlive001\tNeutral Live\tlive", "NONE001\tnone001\tnone001\tNeutral None\tnone", "ONE001\tone001\tneutral_family\tNeutral One\tfirst",
             "ONE002\tone001\tneutral_family\tNeutral Other\tfirst", "TWO001\tfar_neutral\tneutral_family\tNeutral Two\tsecond")
         same(published(), listOf("code\tknown\tdevice\tname\ttags") + rows + "")
-        same(published(LIVE to tree.getValue(LIVE) + "[catalog]\ntags_before = 'old-{version} live-{version}'\n")[1], rows[0] + " old")
+        same(published(LIVE to tree.getValue(LIVE) + "[catalog]\ntags_before = 'old-{version} older-{version}'\n")[1], rows[0] + " old older")
         same(published("devices/none001/model.toml" to "without = 'catalog'\n" + tree.getValue("devices/none001/model.toml"))[2], rows[1].removeSuffix("none") + "-")
         same(tables(*made.toList().toTypedArray()).all(), made)
         refused("$TWO: the code ONE002 belongs to one001 too") { tables(edits(TWO, "[device]" to "[device]\nmodels = '{code} ONE002'", "'TWO001 v2.0.0 refuse'" to "'TWO001 v2.0.0 refuse', 'ONE002 v2.0.0 refuse'")).all() }
