@@ -180,6 +180,16 @@ public final class ScreensaverTest {
         assertThat(IdleOwner.turnOffMs()).isEqualTo(2 * HOUR);
     }
 
+    /** Fifteen minutes as Android TV has them, or what the user chose: no start of the app writes another time. */
+    @Test public void theTimeUntilTheScreensaverIsLeftAsItIs() {
+        for (long ms : new long[] {15 * 60_000L, 5 * 60_000L, Integer.MAX_VALUE}) {
+            Settings.System.putLong(app.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, ms);
+            start();
+            start();
+            assertThat(Settings.System.getLong(app.getContentResolver(), Settings.System.SCREEN_OFF_TIMEOUT, -7)).isEqualTo(ms);
+        }
+    }
+
     @Test public void theProjectorSleepsByItsOwnWayAfterItsTime() {
         IdleOwner.setTurnOffMs(HOUR);
         screensaver(true);

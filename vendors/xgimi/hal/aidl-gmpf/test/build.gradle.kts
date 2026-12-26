@@ -7,6 +7,7 @@
 //                    GmpfStartTest (there too): what has to start before what; FormatMarkTest (there too): the marks of HDR10+ and of the
 //                    Dolby sound; StrGateTest (there too): what keeps it out of the deep sleep, and StrNoticeTest: what the user hears of it
 //                    AidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
+//                    DreamDefaultsOnceTest (gmpf/test/robolectric): the time until the screensaver, and the choice of the user
 //                    AidlLiveMenusTest (gmpf/test/robolectric LiveMenus): the menu of both models over the vendor: no row and no option is
 //                    dead, and the picture mode has one name on the card, in its list and on its page
 //                    ConsoleRowsTest (there too): the rows of the consoles in the menu

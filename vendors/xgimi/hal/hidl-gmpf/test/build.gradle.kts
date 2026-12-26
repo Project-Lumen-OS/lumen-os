@@ -11,6 +11,7 @@
 //                    StandbyTraceTest: the standby, every call to the light and to Android with its time;
 //                    StrGateTest (gmpf/test/robolectric): what keeps a projector out of the deep sleep
 //                    StandbyStateTest: what others hear of it; BootDarkTest: which boot is powered off again
+//                    DreamDefaultsOnceTest (gmpf/test/robolectric): the time until the screensaver, and the choice of the user
 //                    HidlMenuTest: every row of the menu, recorded in menu/: what it shows, refuses, asks and sends
 //                    HidlLiveMenusTest (gmpf/test/robolectric LiveMenus): the menu of every model of the family over the vendor: no row and no
 //                    option is dead, and the picture mode has one name on the card, in its list and on its page
