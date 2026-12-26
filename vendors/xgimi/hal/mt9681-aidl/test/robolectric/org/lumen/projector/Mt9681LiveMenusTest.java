@@ -24,6 +24,7 @@ import org.lumen.menu.CustomModes;
 import org.lumen.menu.FeatureId;
 import org.lumen.menu.FeatureStore;
 import org.lumen.menu.Model;
+import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.panel.CustomPictures;
 import org.lumen.projector.panel.MenuCheck;
 import org.lumen.projector.panel.MenuOnScreen;
@@ -244,5 +245,8 @@ public final class Mt9681LiveMenusTest implements LiveMenu.World {
 
     @Test public void anOpenMenuFollowsTheVendor() { menu.anOpenMenuFollowsTheVendor(); }
 
-    @Test public void afterARestartOfTheVendorTheNewValueStandsEverywhere() { menu.afterARestartOfTheVendorTheNewValueStandsEverywhere(); }
+    @Test public void afterARestartOfTheVendorTheNewValueStandsEverywhere() {
+        VendorEvents.install();
+        menu.afterARestartOfTheVendorTheNewValueStandsEverywhere();
+    }
 }

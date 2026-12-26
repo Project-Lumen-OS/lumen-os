@@ -27,9 +27,7 @@ import org.lumen.wallcolor.WallColor;
  */
 public final class FocusEvents {
     private static final String TAG = "LumenFocus";
-    /** As the AI picture start: poll every 2 s for up to 60 s while the vendor service comes up. */
-    static final long START_POLL_MS = 2_000;
-    static final long START_MAX_MS = 60_000;
+    private static final long START_MAX_MS = 60_000;
     private static final Handler MAIN = new Handler(Looper.getMainLooper());
     /** What came last, for the diagnostics. */
     public static final FocusLog LOG = new FocusLog();
@@ -44,8 +42,8 @@ public final class FocusEvents {
         AkOverlay.install(c);
         GeometryOwner.keystone(AkOverlay::isActive);              // also a keystone that the vendor started by itself
         AfCardOverlay.install(new Mt9681AfCardHost(c));
-        Gmpf.whenVendorDied(() -> register(0));
-        register(0);
+        Gmpf.whenVendorDied(FocusEvents::register);
+        register();
     }
 
     /** SCREEN_ON: the callback if the vendor has not got it yet; a no-op otherwise. */
@@ -55,20 +53,11 @@ public final class FocusEvents {
         });
     }
 
-    private static void register(long waited) {
-        HalThread.postDelayed("focus callback", g -> {
-            try {
-                g.events.focusCallbackSet(FocusEvents::onEvent);
-            } catch (Exception e) {
-                if (waited >= START_MAX_MS) {
-                    Log.w(TAG, "focus event callback: no vendor for " + START_MAX_MS / 1000 + " s: " + e);
-                    return;
-                }
-                register(waited + START_POLL_MS);
-                return;
-            }
+    private static void register() {
+        HalThread.until("focus events", START_MAX_MS, g -> {
+            g.events.focusCallbackSet(FocusEvents::onEvent);
             Log.i(TAG, "focus event callback registered");
-        }, waited == 0 ? 0 : START_POLL_MS);
+        });
     }
 
     /** A vendor focus event, on a binder thread: only posts. */

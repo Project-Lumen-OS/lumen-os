@@ -17,6 +17,7 @@ import org.lumen.menu.FeatureStore;
 import org.lumen.menu.MenuRequest;
 import org.lumen.menu.MenuSpec;
 import org.lumen.menu.Model;
+import org.lumen.projector.host.ModuleStep;
 import org.lumen.projector.panel.CustomPictures;
 import org.lumen.projector.panel.MenuCheck;
 import org.lumen.projector.panel.MenuOnScreen;
@@ -121,6 +122,7 @@ final class LiveMenu {
         ReflectionHelpers.setStaticField(ProjectorMenu.class, "sMenu", screen.menu);
         ProjectorMenu.installInputs(app);
         TvEvents.add(ProjectorMenu::onTvEvent);
+        for (ModuleStep s : Family.modules().steps(null)) if (s.name.equals("menu values")) s.run();
     }
 
     private void show(String place) {
@@ -222,12 +224,15 @@ final class LiveMenu {
         int[] all = modes.wires(FeatureId.PICTURE_MODE);
         world.evening(() -> world.pictureMode(all[1]));
         everywhere("before", all[1]);
+        String page = MenuRequest.PAGE + MenuSpec.PICTURE;
+        show(page);
         world.die();
         world.pass(3_000);
         Vendor.up = true;
         world.pictureMode(all[2]);
         world.pass(30_000);
         assertThat(store.device().ready()).isTrue();
+        assertWithMessage("on the page that was open all the time").that(shown(page)).isEqualTo(name(all[2]));
         everywhere("after the restart", all[2]);
     }
 }

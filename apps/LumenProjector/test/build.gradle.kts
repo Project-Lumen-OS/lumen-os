@@ -94,7 +94,7 @@ lumen.androidClasses(plain + app + adapters.map { it.resolve("src") } + adapters
     *listOf("App", "BootReceiver", "KeyReceiver", "dream/ClockDream", "eye/EyeKeys", "geometry/OwedStore", "home/HomeScreens", "home/PanelRequestReceiver", "panel/CornerPanel", "panel/GameMenuIo", "panel/PlacementRows",
         "panel/ZoomPanel", "power/LevelLoan", "power/OtaStateReceiver", "power/PowerKey", "power/SleepRule", "sys/AndroidBoot", "sys/CastOff", "sys/InstallGuard", "video/VideoCards", "video/VideoFormat")
         .map { "org/lumen/projector/$it.java" }.toTypedArray(),
-    "org/lumen/aipq/StyleTable.java", "org/lumen/core/android/ModuleMenu.java")
+    "org/lumen/aipq/StyleTable.java", "org/lumen/core/android/ModuleMenu.java", "org/lumen/stats/StatsJob.java")
 // the word of the installer, as it stands in three apps
 lumen.androidClasses(listOf("apps/live-installer/src", "apps/home/src").map(lumen.gsi::resolve), "org/lumen/dsuinstall/InstallLock.java", "org/lumen/home/InstallGuard.java")
 lumen.resourceNames("org.lumen.projector", *(modules + lumen.projector + adapters).map { it.resolve("res") }.filter { it.isDirectory }.toTypedArray())

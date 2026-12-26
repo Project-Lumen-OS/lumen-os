@@ -42,6 +42,11 @@ public final class EdidBridge {
     static final long TIMEOUT_MS = 8_000L;
     /** By then init has started the bridge (its state is set) or the bridge's log names the request. */
     static final long START_MS = 1_000L;
+    /**
+     * So often a request that no bridge has taken is sent again. Images before the bridge's mark for it (lumen_edid.rc) lose one that
+     * comes while the bridge of another request ends, and Lumen Core can be newer than its image.
+     */
+    static final long AGAIN_MS = 1_000L;
     static final long POLL_MS = 40L;
     static final int MAX_BYTES = 512, MAX_LOG_BYTES = 64 * 1024;
     static final String TAG = "LumenEdidBridge";
@@ -139,7 +144,7 @@ public final class EdidBridge {
         if (!usable(verb)) return null;
         String token = verb + "-" + Long.toString(SystemClock.uptimeMillis(), 36) + (++sSeq);
         SystemProperties.set(PROP_REQ, token);
-        long start = SystemClock.uptimeMillis();
+        long start = SystemClock.uptimeMillis(), again = AGAIN_MS;
         boolean started = false;
         String done;
         while (!(done = SystemProperties.get(PROP_DONE, "")).startsWith(token + " ")) {
@@ -154,6 +159,10 @@ public final class EdidBridge {
             if (waited >= TIMEOUT_MS) {
                 Log.w(TAG, verb + ": no answer (" + PROP_SVC + " " + SystemProperties.get(PROP_SVC, "") + ")");
                 return null;
+            }
+            if (waited >= again) {
+                if ("stopped".equals(SystemProperties.get(PROP_SVC, ""))) SystemProperties.set(PROP_REQ, token);
+                again += AGAIN_MS;
             }
             SystemClock.sleep(POLL_MS);
         }

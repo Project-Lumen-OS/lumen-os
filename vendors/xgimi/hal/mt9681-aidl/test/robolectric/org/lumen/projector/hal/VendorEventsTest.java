@@ -43,6 +43,8 @@ public final class VendorEventsTest {
     private static final List<String> CALLS = new ArrayList<>();
     /** The vendor process that runs now, null while none does. */
     private static Process vendor;
+    /** A service of it that is not there yet. */
+    private static String late;
 
     private final List<Boolean> connected = new ArrayList<>();
 
@@ -54,7 +56,7 @@ public final class VendorEventsTest {
     public static final class Services extends ShadowServiceManager {
         @Implementation protected static IBinder checkService(String name) {
             if (!name.startsWith(GMPF)) return ShadowServiceManager.checkService(name);
-            return vendor == null ? null : new Service(vendor, name.substring(0, name.indexOf('/')));
+            return vendor == null || late != null && name.contains(late) ? null : new Service(vendor, name.substring(0, name.indexOf('/')));
         }
     }
 
@@ -85,14 +87,17 @@ public final class VendorEventsTest {
         ShadowSystemProperties.override("ro.boot.xgimi.modelname", "G0111");
         nothingLeft();
         vendor = new Process();
-        VendorEvents.install(connected::add);
+        VendorEvents.whenConnected(connected::add);
+        VendorEvents.install();
     }
 
     @After public void nothingLeft() {
         vendor = null;
+        late = null;
         CALLS.clear();
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
         ReflectionHelpers.<List<?>>getStaticField(Gmpf.class, "AGAIN").clear();
+        ReflectionHelpers.<List<?>>getStaticField(VendorEvents.class, "CONNECTED").clear();
         ((Handler) ReflectionHelpers.callStaticMethod(HalThread.class, "h")).removeCallbacksAndMessages(null);
     }
 
@@ -131,6 +136,39 @@ public final class VendorEventsTest {
         run(200);
         assertThat(CALLS).hasSize(4);
         assertThat(connected).containsExactly(true, true);
+    }
+
+    /** Without its events neither the vendor's sound nor its eARC would reach the audio HAL until the screen goes off and on. */
+    @Test public void aSoundServiceThatComesLaterGetsItsCallbackToo() {
+        late = "IGmAudioManager";
+        run(9);
+        assertThat(CALLS).containsExactly("IGmTvManager 1");
+        late = null;
+        run(2);
+        assertThat(CALLS).containsExactly("IGmTvManager 1", "IGmAudioManager 1").inOrder();
+        assertThat(connected).containsExactly(true);
+    }
+
+    @Test public void theTvEventsDoNotWaitForTheSound() {
+        late = "IGmTvManager";
+        run(9);
+        assertThat(CALLS).containsExactly("IGmAudioManager 1");
+        assertThat(connected).isEmpty();
+        late = null;
+        run(2);
+        assertThat(connected).containsExactly(true);
+    }
+
+    /** After two minutes nobody looks any more, and the next screen on asks. */
+    @Test public void aServiceThatDoesNotComeIsNotLookedForForEver() {
+        late = "IGmAudioManager";
+        run(121);
+        late = null;
+        run(600);
+        assertThat(CALLS).containsExactly("IGmTvManager 1");
+        VendorEvents.onScreenOn();
+        run(0);
+        assertThat(CALLS).containsExactly("IGmTvManager 1", "IGmAudioManager 1").inOrder();
     }
 
     /** The screen goes on between two looks for the vendor: the picture values are not asked for a second time, the screen on has them checked itself. */

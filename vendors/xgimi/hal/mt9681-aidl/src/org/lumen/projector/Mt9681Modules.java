@@ -165,6 +165,7 @@ public final class Mt9681Modules implements ProjectorModules {
         s.add(ModuleStep.of("AiScenes", () -> AiScenes.install(app)));
         // the game mode that goes on and off by itself, and what the user keeps in it
         s.add(ModuleStep.of("Mt9681Game", () -> Mt9681Game.install(app)));
+        s.add(ModuleStep.of("menu values", () -> VendorEvents.whenConnected(loaded -> ProjectorMenu.moved())));     // an open page has those of the vendor before
         s.add(ModuleStep.of("TvEvents", Mt9681Modules::tvEvents));
         // the picture values of every input (an option)
         s.add(ModuleStep.of("ProjectorMenu.installInputs", () -> ProjectorMenu.installInputs(app)));
@@ -253,7 +254,8 @@ public final class Mt9681Modules implements ProjectorModules {
         TvEvents.add(Mt9681Game::onTvEvent);
         TvEvents.add(VideoFormat::onTvEvent);
         TvEvents.add(ImaxAnswer::onTvEvent);
-        VendorEvents.install(AiScenes::connected);
+        VendorEvents.whenConnected(AiScenes::connected);
+        VendorEvents.install();
     }
 
     /**

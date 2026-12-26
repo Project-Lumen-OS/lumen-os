@@ -11,6 +11,8 @@ import android.util.Log;
  */
 public final class HalThread {
     private static final String TAG = "LumenHal";
+    /** The vendor's services come up one after the other, the first about 10 s into the boot: so often one is looked for again. */
+    private static final long AGAIN_MS = 2_000;
     private static Handler sH;
     private static Clients sVendor = new Clients();
 
@@ -47,5 +49,21 @@ public final class HalThread {
                 Log.w(TAG, what + ": " + t);
             }
         }, Math.max(0, ms));
+    }
+
+    /** {@code j} until the vendor takes it, for {@code ms} at most. A call that this model does not have is not waited for. */
+    static void until(String what, long ms, Job j) { attempt(what, ms, j, 0); }
+
+    private static void attempt(String what, long left, Job j, long wait) {
+        h().postDelayed(() -> {
+            try {
+                j.run(sVendor);
+            } catch (UnsupportedOperationException e) {
+                Log.w(TAG, what + ": " + e);
+            } catch (Throwable t) {
+                if (wait == 0 || left <= 0) Log.w(TAG, what + (left <= 0 ? ": given up: " : ": waits for the vendor: ") + t);
+                if (left > 0) attempt(what, left - AGAIN_MS, j, AGAIN_MS);
+            }
+        }, wait);
     }
 }

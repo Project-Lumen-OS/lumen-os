@@ -180,6 +180,7 @@ final class GmpfModules implements ProjectorModules {
             ProjectorMenu.installInputs(app);
             TvEvents.add(ProjectorMenu::onTvEvent);
         }));
+        s.add(ModuleStep.of("menu values", () -> Hal.addConnectedListener(ProjectorMenu::moved)));     // an open page has those of the vendor before
         // the vendor's audio events to the audio HAL, as the stock system service; at every connection
         s.add(ModuleStep.of("VendorAudioRelay", () -> {
             VendorAudioRelay.install(app);

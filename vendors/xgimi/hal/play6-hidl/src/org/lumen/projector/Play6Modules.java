@@ -41,6 +41,7 @@ import org.lumen.projector.panel.MenuSignalText;
 import org.lumen.projector.panel.Play6AdjustSession;
 import org.lumen.projector.panel.Play6SignalReader;
 import org.lumen.projector.panel.ProfileSound;
+import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.XgimiSystemPage;
 import org.lumen.projector.picture.PictureModes;
 import org.lumen.projector.power.LampStandby;
@@ -218,6 +219,7 @@ public final class Play6Modules implements ProjectorModules {
         // no Picture on all inputs here: the page is off on the Play 6 (menu.json)
         // connected hooks: the vendor's TV events, then the stock AI picture quality (scene 16 over AI)
         s.add(ModuleStep.of("GmpfTvEvents", GmpfTvEvents::install));
+        s.add(ModuleStep.of("menu values", () -> Hal.addConnectedListener(ProjectorMenu::moved)));      // an open page has those of the vendor before
         s.add(ModuleStep.of("AiScenePolicy", () -> AiScenePolicy.install(app)));
         s.add(ModuleStep.of("Hal", () -> Hal.openGate(() -> UiReady17.sendOnce(app))));
         // the Setup's recorded launcher choice counts here when its set_launcher failed

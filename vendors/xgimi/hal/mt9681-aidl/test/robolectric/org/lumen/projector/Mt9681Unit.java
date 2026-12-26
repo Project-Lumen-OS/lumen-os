@@ -26,6 +26,7 @@ import org.lumen.projector.game.Mt9681Game;
 import org.lumen.projector.hal.Clients;
 import org.lumen.projector.hal.Gmpf;
 import org.lumen.projector.hal.HalThread;
+import org.lumen.projector.hal.VendorEvents;
 import org.lumen.projector.model.ModelMenu;
 import org.lumen.projector.panel.MenuHost;
 import org.lumen.projector.picture.PictureHoldStore;
@@ -47,6 +48,7 @@ public final class Mt9681Unit {
         Parts.ALL = parts(model);
         ReflectionHelpers.<Map<?, ?>>getStaticField(AidlTransport.class, "STATES").clear();
         ReflectionHelpers.<List<?>>getStaticField(Gmpf.class, "AGAIN").clear();
+        ReflectionHelpers.<List<?>>getStaticField(VendorEvents.class, "CONNECTED").clear();
         ReflectionHelpers.setStaticField(Mt9681Game.class, "sWrites", null);
         PictureHolds.use(new PictureHoldStore(app));
         ReflectionHelpers.setStaticField(HalThread.class, "sVendor", new Clients());                       // what its clients know of the projector is that of the last one

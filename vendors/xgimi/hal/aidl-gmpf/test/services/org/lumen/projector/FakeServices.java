@@ -90,6 +90,8 @@ public class FakeServices extends ShadowServiceManager {
             if (name.equals("ProjectorFocus") && code == 1) {
                 callback = data.readStrongBinder();
                 arguments = "callback";
+            } else if (words && code == 1 && (name.equals("GmTv") || name.equals("GmAudio"))) {     // those of the MT9681, whose events a test sends itself
+                arguments = "callback";
             } else {
                 List<String> all = new ArrayList<>();
                 if (!words && code == SET_COLORS && name.equals("GmTv")) {              // the window, which values, and those of the seven colours

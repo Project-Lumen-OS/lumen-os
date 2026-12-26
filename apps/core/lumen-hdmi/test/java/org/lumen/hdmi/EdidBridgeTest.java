@@ -120,6 +120,37 @@ public final class EdidBridgeTest {
         check(Log.LINES.toString().contains("stock: no answer (init.svc.lumen_edid stopped)"), "no answer: said with init's state");
     }
 
+    /** Init loses every request while {@code state} is its word about the bridge, but for the {@code taken}-th; how many came is the answer. */
+    private static int[] deaf(String state, int taken) {
+        int[] came = {0};
+        SystemProperties.set(EdidBridge.PROP_SVC, state);
+        SystemClock.onSleep = () -> {
+            String req = SystemProperties.P.remove(EdidBridge.PROP_REQ);
+            if (req != null && ++came[0] == taken) SystemProperties.set(EdidBridge.PROP_DONE, req + " ok");
+        };
+        return came;
+    }
+
+    /** The bridge of the request before was just ending: init starts no second one, and nobody has heard this one. */
+    @Test
+    void aRequestThatNoBridgeTookIsSentAgain() {
+        int[] came = deaf("stopped", 2);
+        assertThat(EdidBridge.ask("stock")).isEqualTo("ok");
+        assertThat(SystemClock.now).isEqualTo(EdidBridge.AGAIN_MS + EdidBridge.POLL_MS);
+        assertThat(came[0]).isEqualTo(2);
+    }
+
+    @Test
+    void itIsSentOnceASecondAndNotToABridgeThatRuns() {
+        int[] came = deaf("stopped", 0);
+        assertThat(EdidBridge.ask("stock")).isNull();
+        assertThat(came[0]).isEqualTo(8);
+        reset();
+        came = deaf("running", 0);
+        assertThat(EdidBridge.ask("stock")).isNull();
+        assertThat(came[0]).isEqualTo(1);
+    }
+
     @Test
     void answerAfterFourSeconds() throws Exception {
         // init starts it at 100 ms, it answers at 4 s (25 copies checked and bound): the answer
