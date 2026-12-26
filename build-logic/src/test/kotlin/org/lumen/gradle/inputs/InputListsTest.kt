@@ -6,7 +6,6 @@ import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import org.gradle.api.GradleException
 import org.junit.jupiter.api.Assertions.assertEquals
-import org.junit.jupiter.api.Assertions.assertNull
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Assumptions.assumeTrue
 import org.junit.jupiter.api.Test
@@ -195,13 +194,5 @@ class InputListsTest {
         for (text in listOf("first", "second")) sdk.install(archive, zip(text), File(dir, "sdk"))
         assertEquals("first", File(dir, "sdk/platforms/android-34/android.jar").readText())
         assertEquals(listOf("platforms"), File(dir, "sdk").list()!!.toList())
-    }
-
-    @Test
-    fun `a table of a TOML file`() {
-        val text = "[other]\nkey = 'x'\n[mine] # a remark\nkey = 'a b' # why\nlist = [1]\nempty = ''\nsecond = \"c\"\n[last]\nkey = 'y'\n"
-        assertEquals(mapOf("key" to "a b", "empty" to "", "second" to "c"), TomlTable.read(text, "mine"))
-        assertNull(TomlTable.read(text, "none"))
-        assertTrue("key twice" in refusal<GradleException> { TomlTable.read("[a]\nkey = 'x'\nkey = 'y'\n", "a") })
     }
 }

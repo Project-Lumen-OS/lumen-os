@@ -47,6 +47,9 @@ kotlin {
     }
 }
 
+// The one reader of TOML, the file of tools/models: the project :models is a part of the build that this one makes the plugins for.
+tasks.compileKotlin { source("../tools/models/src/main/kotlin/org/lumen/models/Toml.kt") }
+
 gradlePlugin {
     plugins {
         create("hostTest") {
