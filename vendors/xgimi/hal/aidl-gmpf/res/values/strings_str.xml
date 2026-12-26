@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Deep sleep blocked notices (power.StrNotice, the Z9X HB family: Family.STR_NOTICE). -->
+<!-- Why the projector does not sleep deeply (power.StrNotice). -->
 <resources>
     <string name="hb_str_blocked_title">Deep sleep is off</string>
     <string name="hb_str_blocked_usb">A computer is connected over USB: in standby the projector will not sleep fully and the fans keep running. Unplug the USB cable to get deep sleep back.</string>

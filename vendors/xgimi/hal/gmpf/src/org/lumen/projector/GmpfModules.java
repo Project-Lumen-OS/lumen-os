@@ -53,7 +53,6 @@ import org.lumen.projector.panel.ProjectorMenu;
 import org.lumen.projector.panel.XgimiSystemPage;
 import org.lumen.projector.power.PowerPolicy;
 import org.lumen.projector.power.StandbyController;
-import org.lumen.projector.power.StrNotice;
 import org.lumen.projector.remote.ProjectorRemoteHost;
 import org.lumen.projector.setup.SetupEvents;
 import org.lumen.projector.source.BootSourceMove;
@@ -122,8 +121,6 @@ final class GmpfModules implements ProjectorModules {
         s.add(ModuleStep.of("AkOverlay", () -> AkOverlay.install(app)));
         s.add(ModuleStep.of("PhoneRemote", () -> PhoneRemote.start(app)));
         s.add(ModuleStep.of("PowerPolicy", () -> PowerPolicy.install(app)));
-        // a computer on USB keeps the projector out of deep sleep: said once per connection
-        if (Family.STR_NOTICE) s.add(ModuleStep.of("StrNotice", () -> StrNotice.install(app)));
         // HDMI-CEC: the vendor's wake flag (once after an update the stock defaults), the standby and the devices
         s.add(ModuleStep.of("HDMI-CEC", () -> {
             CecVendorWake.install(app, GmpfCecWake.INSTANCE, CecVendorWake.Writer.SWITCHES, CEC_START_MS, () -> CecStockDefaults.applyOnce(app));
@@ -140,7 +137,7 @@ final class GmpfModules implements ProjectorModules {
         // the zoom and the screens that only some models have close a session that a dead process left open (connect hooks)
         s.add(ModuleStep.of("GmpfZoom", () -> GmpfZoom.install(app)));
         for (GmpfPart p : Parts.ALL) s.add(ModuleStep.of("part " + p.screen(), () -> p.start(app)));
-        s.add(ModuleStep.of("family stock rules", Family::useStockRules));
+        s.add(ModuleStep.of("family", () -> Family.start(app)));
         s.add(CommonSteps.menuKeys(app));
         // the light that a screensaver dimmed comes back; the idle time is ours (a screensaver, never a sleep of Android)
         s.add(ModuleStep.of("DreamLamp", () -> DreamLamp.install(app)));

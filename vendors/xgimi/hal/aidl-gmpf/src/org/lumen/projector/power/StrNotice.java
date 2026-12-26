@@ -58,7 +58,7 @@ public final class StrNotice {
     }
 
     /** The power key opens the power menu (StandbySleep, main thread): the notice follows it. */
-    static void powerMenu(Context app) {
+    public static void powerMenu(Context app) {
         Ui.main().postDelayed(() -> {
             StrNoticeKind k = StrNoticeRules.kind(StrGate.blocker(app));
             if (k != null) show(app, k, "power menu");

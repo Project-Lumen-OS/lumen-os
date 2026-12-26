@@ -20,6 +20,7 @@ import org.lumen.projector.panel.AidlRows;
 import org.lumen.projector.panel.FamilyColorSpace;
 import org.lumen.projector.panel.GmpfRules;
 import org.lumen.projector.picture.PictureModes;
+import org.lumen.projector.power.StrNotice;
 
 /**
  * What the AIDL gmpf family (the Z9X HB, its three model codes) answers where the one projector core asks its family
@@ -141,8 +142,8 @@ public final class Family {
     /** game.GmpfGame: the items and the order of the calls of this unit's game mode. */
     public static org.lumen.projector.game.GameSteps gameSteps() { return AidlRows.gameSteps(); }
 
-    /** The power menu opening while deep sleep is blocked says why (power.StrNotice). */
-    public static final boolean STR_NOTICE = true;
+    /** While something keeps the projector out of deep sleep, a notice says what. */
+    public static void powerMenuOpens(Context app) { StrNotice.powerMenu(app); }
 
     /** GmpfModules: direct boot aware, the modules start once the user is unlocked. */
     public static final boolean DIRECT_BOOT = true;
@@ -166,9 +167,8 @@ public final class Family {
         r.run();
     }
 
-    /** GmpfModules: no stock rule set to choose on this family (no 3D, the default AF card keys). */
-    public static void useStockRules() {
-    }
+    /** GmpfModules: a computer on USB keeps the projector out of deep sleep, which is said once per connection. */
+    public static void start(Context app) { StrNotice.install(app); }
 
     /**
      * GmpfModules, HAL thread: the video window goes from a non HDMI source to a port. The HB player start's

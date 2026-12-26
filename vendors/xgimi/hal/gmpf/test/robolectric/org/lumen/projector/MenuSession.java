@@ -43,7 +43,7 @@ abstract class MenuSession extends GmpfSession {
         nameUserMode();
         ReflectionHelpers.setStaticField(AiScenePolicy.class, "sDriver", null);
         AiScenePolicy.install(app);
-        Family.useStockRules();
+        Family.start(app);
         GmpfGame.keeps(app);
         TestWindow.open();
         quiet();

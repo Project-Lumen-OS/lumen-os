@@ -20,7 +20,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.shadows.ShadowSystemClock;
 import org.robolectric.shadows.ShadowSystemProperties;
 
-/** What keeps a gmpf projector out of the deep sleep, in its order, with the properties of the Z9X HB image, and what the user hears of it. */
+/** What keeps a gmpf projector out of the deep sleep, in its order, with the properties of the Z9X HB image. */
 @RunWith(RobolectricTestRunner.class)
 public final class StrGateTest {
     private static final String USB = "android.hardware.usb.action.USB_STATE", CONFIG = "persist.sys.usb.config", OTA = "sys.lumen.ota";
@@ -43,11 +43,8 @@ public final class StrGateTest {
         app.sendStickyBroadcast(new Intent(USB).putExtra("connected", in).putExtra("configured", configured));
     }
 
-    private StrNoticeKind notice() { return StrNoticeRules.kind(StrGate.blocker(app)); }
-
     @Test public void theImageSleepsDeeply() {
         assertThat(StrGate.blocker(app)).isNull();
-        assertThat(notice()).isNull();
         ShadowSystemProperties.override(StrGate.PROP_ALLOW_STR, "");
         assertThat(StrGate.blocker(app)).isNull();
     }
@@ -56,10 +53,9 @@ public final class StrGateTest {
     @Test public void aComputerOnTheCableKeepsItAwake() {
         cable(true, true);
         assertThat(StrGate.isUsb(StrGate.blocker(app))).isTrue();
-        assertThat(notice()).isEqualTo(StrNoticeKind.USB);
         cable(true, false);
         ShadowSystemProperties.override(CONFIG, "adb");
-        assertThat(notice()).isEqualTo(StrNoticeKind.USB);
+        assertThat(StrGate.isUsb(StrGate.blocker(app))).isTrue();
         ShadowSystemProperties.override(CONFIG, "mtp");
         assertThat(StrGate.blocker(app)).isNull();
     }
@@ -67,16 +63,16 @@ public final class StrGateTest {
     @Test public void anUpdateComesBeforeTheCable() {
         cable(true, true);
         UpdateBusy.tell(true);
-        assertThat(notice()).isEqualTo(StrNoticeKind.UPDATE);
+        assertThat(StrGate.blocker(app)).isEqualTo(StrGate.B_OTA_BUSY);
         UpdateBusy.tell(false);
         ShadowSystemProperties.override(OTA, "pending");
-        assertThat(notice()).isEqualTo(StrNoticeKind.UPDATE_CHECK);
+        assertThat(StrGate.blocker(app)).isEqualTo(StrGate.B_OTA_UNMARKED);
     }
 
     /** The check of an updated system is over a quarter of an hour after the start, whatever became of it. */
     @Test public void theCheckOfAnUpdateDoesNotKeepItAwakeForEver() {
         ShadowSystemProperties.override(OTA, "pending");
-        assertThat(notice()).isEqualTo(StrNoticeKind.UPDATE_CHECK);
+        assertThat(StrGate.blocker(app)).isEqualTo(StrGate.B_OTA_UNMARKED);
         ShadowSystemClock.advanceBy(Duration.ofMillis(StrGate.OTA_UNMARKED_MAX_MS + 1 - SystemClock.elapsedRealtime()));
         assertThat(StrGate.blocker(app)).isNull();
     }
@@ -85,14 +81,6 @@ public final class StrGateTest {
         ShadowSystemProperties.override(StrGate.PROP_ALLOW_STR, "0");
         cable(true, true);
         UpdateBusy.tell(true);
-        assertThat(notice()).isEqualTo(StrNoticeKind.OFF);
-    }
-
-    @Test public void theCableIsNamedOnceForEachConnection() {
-        assertThat(StrNoticeRules.usbNoticeDue(StrNoticeKind.USB, false)).isTrue();
-        assertThat(StrNoticeRules.usbNoticeDue(StrNoticeKind.USB, true)).isFalse();
-        assertThat(StrNoticeRules.usbNoticeDue(StrNoticeKind.UPDATE, false)).isFalse();
-        assertThat(StrNoticeRules.usbNoticeDue(null, false)).isFalse();
-        assertThat(StrNoticeRules.kind("something else")).isNull();
+        assertThat(StrGate.blocker(app)).isEqualTo(StrGate.B_ALLOW_STR);
     }
 }

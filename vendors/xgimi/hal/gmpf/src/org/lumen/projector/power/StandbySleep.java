@@ -59,10 +59,10 @@ final class StandbySleep extends CurtainSleep {
         StandbyController.onGateChanged(app, "updater");
     }
 
-    /** The menu's Sleep would not sleep deep while a blocker holds: say why (HB). */
+    /** The menu's Sleep would not sleep deep while a blocker holds: the family may say why. */
     @Override public String menuRefused(Context app) {
         String no = super.menuRefused(app);
-        if (no == null && Family.STR_NOTICE) StrNotice.powerMenu(app);
+        if (no == null) Family.powerMenuOpens(app);
         return no;
     }
 

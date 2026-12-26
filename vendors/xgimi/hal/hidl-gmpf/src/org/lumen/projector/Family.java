@@ -148,8 +148,8 @@ public final class Family {
     /** game.GmpfGame: the items and the order of the calls of this family's game mode. */
     public static org.lumen.projector.game.GameSteps gameSteps() { return HidlRows.gameSteps(); }
 
-    /** No deep sleep blocked notice (power.StrNotice) on this family. */
-    public static final boolean STR_NOTICE = false;
+    /** Nothing here says what keeps the projector out of deep sleep. */
+    public static void powerMenuOpens(Context app) {}
 
     /** GmpfModules: the process is not direct boot aware (it starts after the unlock): the modules start in onCreate. */
     public static final boolean DIRECT_BOOT = false;
@@ -176,7 +176,7 @@ public final class Family {
      * GmpfModules: the stock rule sets of this family: the stock AF card keys, the original frame rate row of Turn off Original
      * frame rate in 3D.
      */
-    public static void useStockRules() {
+    public static void start(Context app) {
         AfCardOverlay.useStockKeys();
         org.lumen.projector.picture.ContrastHold.useFrames((g, g2) -> org.lumen.projector.picture.ContrastFields.frame3d(g2,
                 () -> org.lumen.projector.picture.ContrastModes.frameRefused(g)));
