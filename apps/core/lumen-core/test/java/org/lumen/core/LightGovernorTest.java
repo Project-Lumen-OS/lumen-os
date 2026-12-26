@@ -27,7 +27,7 @@ public final class LightGovernorTest {
     static class Hal implements LightGovernor.Hal {
         final List<String> calls = new ArrayList<>();
         int user = 800;
-        boolean userOff, paused, failUser, failDim, failOff, away;
+        boolean userOff, paused, failUser, failDim, failOff, failOn, failBack, away;
 
         @Override public int user() throws Exception {
             if (failUser) throw new IllegalStateException("no answer");
@@ -41,7 +41,7 @@ public final class LightGovernorTest {
         }
 
         @Override public void back() throws Exception {
-            if (away) throw new IllegalStateException("the vendor is away");
+            if (away || failBack) throw new IllegalStateException("the vendor is away");
             calls.add("back");
         }
 
@@ -51,7 +51,7 @@ public final class LightGovernorTest {
         }
 
         @Override public void on() throws Exception {
-            if (away) throw new IllegalStateException("the vendor is away");
+            if (away || failOn) throw new IllegalStateException("the vendor is away");
             calls.add("on");
         }
 
@@ -62,8 +62,12 @@ public final class LightGovernorTest {
 
     static final class Marks implements LightGovernor.Journal {
         final Map<String, Boolean> m = new HashMap<>();
+        int asked;
 
-        @Override public boolean owed(String kind) { return m.getOrDefault(kind, false); }
+        @Override public boolean owed(String kind) {
+            asked++;
+            return m.getOrDefault(kind, false);
+        }
 
         @Override public void owe(String kind, boolean held) { m.put(kind, held); }
     }
@@ -245,6 +249,47 @@ public final class LightGovernorTest {
         assertThat(marks.owed(LightGovernor.OFF) || marks.owed(LightGovernor.DIM)).isFalse();
         g.tick();
         assertThat(hal.calls).hasSize(2);                      // once
+    }
+
+    /** The vendor takes the level back and not the light itself: the screen would stay black until the next start. */
+    @Test void aLightThatStaysOffWhileItsLevelCameBackIsAskedForAgain() throws Exception {
+        call(A, "dim", 300);
+        call(A, "off", null);
+        hal.failOn = true;
+        hal.calls.clear();
+        g.clientGone(A);
+        assertThat(hal.calls).containsExactly("back");
+        hal.failOn = false;
+        g.tick();
+        assertThat(hal.calls).containsExactly("back", "on").inOrder();
+        assertThat(marks.owed(LightGovernor.OFF)).isFalse();
+    }
+
+    /** The other way round, and over the light of another module: the picture would stay dark. */
+    @Test void aLevelThatStaysLowWhileTheLightCameOnIsAskedForAgain() throws Exception {
+        call(A, "dim", 300);
+        call(B, "off", null);
+        hal.failBack = true;
+        g.clientGone(A);
+        hal.calls.clear();
+        call(B, "on", null);
+        assertThat(hal.calls).containsExactly("on");
+        hal.failBack = false;
+        g.tick();
+        assertThat(hal.calls).containsExactly("on", "back").inOrder();
+        assertThat(marks.owed(LightGovernor.DIM)).isFalse();
+    }
+
+    /** The marks lie outside of the app, and the watchdog comes some times a second for as long as the projector is on. */
+    @Test void theWatchdogReadsNoMarksWhileNothingIsOwed() throws Exception {
+        call(A, "dim", 300);
+        call(A, "off", null);
+        call(A, "on", null);
+        call(A, "back", null);
+        marks.asked = 0;
+        g.tick();
+        g.tick();
+        assertThat(marks.asked).isEqualTo(0);
     }
 
     /** What another module took meanwhile stays its own, and a sleep is no time for the light. */
