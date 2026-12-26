@@ -261,7 +261,9 @@ final class P2pController {
     // ------------------------------------------------------------------ setup
 
     private void openChannel() {
-        channel = mgr.initialize(ctx, Looper.getMainLooper(), () -> {
+        final WifiP2pManager.Channel[] mine = new WifiP2pManager.Channel[1];
+        channel = mine[0] = mgr.initialize(ctx, Looper.getMainLooper(), () -> {
+            if (channel != mine[0]) return;                   // Android also tells of the end of a channel that we closed
             Log.w(TAG, "p2p channel lost; reopening");
             diag.waiting(Diag.Stage.P2P, "channel to the Wi-Fi Direct service lost, reopening");
             channel = null;

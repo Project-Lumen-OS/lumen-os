@@ -22,11 +22,14 @@ import android.net.wifi.p2p.WifiP2pManager.ActionListener;
 import android.net.wifi.p2p.WifiP2pManager.Channel;
 import android.net.wifi.p2p.WifiP2pManager.ExternalApproverRequestListener;
 import android.net.wifi.p2p.WifiP2pWfdInfo;
+import android.os.Handler;
 import android.os.Looper;
 
 import java.time.Duration;
 import java.util.ArrayList;
+import java.util.IdentityHashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 import java.util.TreeSet;
 
@@ -44,6 +47,7 @@ import org.robolectric.RuntimeEnvironment;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.Implementation;
 import org.robolectric.annotation.Implements;
+import org.robolectric.annotation.RealObject;
 import org.robolectric.util.ReflectionHelpers;
 
 /**
@@ -64,6 +68,14 @@ public final class WifiDirectTest {
         static final Set<String> failing = new TreeSet<>();
         static ExternalApproverRequestListener approver;
         static WifiP2pWfdInfo sink;
+        /** Who wants to hear of the end of which channel. */
+        static final Map<Channel, WifiP2pManager.ChannelListener> links = new IdentityHashMap<>();
+
+        /** The channel has ended, whoever ended it: Android tells the app a moment later. */
+        static void ended(Channel c) {
+            WifiP2pManager.ChannelListener l = links.remove(c);
+            if (l != null) new Handler(Looper.getMainLooper()).post(l::onChannelDisconnected);
+        }
 
         private static void answer(String what, ActionListener l) {
             asked.add(what);
@@ -75,7 +87,9 @@ public final class WifiDirectTest {
         @Implementation
         protected Channel initialize(Context c, Looper main, WifiP2pManager.ChannelListener lost) {
             asked.add("open");
-            return ReflectionHelpers.newInstance(Channel.class);
+            Channel made = ReflectionHelpers.newInstance(Channel.class);
+            links.put(made, lost);
+            return made;
         }
 
         @Implementation
@@ -123,8 +137,13 @@ public final class WifiDirectTest {
 
     @Implements(value = Channel.class, isInAndroidSdk = false)
     public static final class Link {
+        @RealObject private Channel me;
+
         @Implementation
-        protected void close() { Service.asked.add("close"); }
+        protected void close() {
+            Service.asked.add("close");
+            Service.ended(me);
+        }
     }
 
     /** What the receiver is told. */
@@ -149,6 +168,7 @@ public final class WifiDirectTest {
     public void aProjectorWithWifiDirect() {
         NamedResources.use(R.class);
         Service.asked.clear();
+        Service.links.clear();
         Service.failing.clear();
         shadowOf(app.getPackageManager()).setSystemFeature(PackageManager.FEATURE_WIFI_DIRECT, true);
         app.getSystemService(WifiManager.class).setWifiEnabled(true);
@@ -262,10 +282,21 @@ public final class WifiDirectTest {
         assertThat(p2p.fault()).isEqualTo(P2pHealth.Fault.RESTARTING);
         Service.failing.clear();
         Service.asked.clear();
-        pass(4);
+        pass(1);
+        assertWithMessage("Android has not taken its interface down yet").that(Service.asked).isEmpty();
+        pass(3);
         assertThat(Service.asked).containsExactly("open", "name Living room", "sink true", "approver ff:ff:ff:ff:ff:ff", "search").inOrder();
         assertThat(p2p.fault()).isEqualTo(P2pHealth.Fault.NONE);
         assertThat(p2p.state()).isEqualTo(P2pState.VISIBLE);
+    }
+
+    @Test
+    public void aLinkThatAndroidEndsIsOpenedAgain() {
+        on();
+        Service.asked.clear();
+        Service.ended(Service.links.keySet().iterator().next());
+        pass(3);
+        assertThat(Service.asked).containsExactly("open", "name Living room", "sink true", "approver ff:ff:ff:ff:ff:ff", "search").inOrder();
     }
 
     /** On some projectors Android cannot finish a connection and loses the link. The user is told, and can still be found. */
