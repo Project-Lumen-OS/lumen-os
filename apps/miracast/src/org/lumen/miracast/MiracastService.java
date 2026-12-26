@@ -156,7 +156,8 @@ public final class MiracastService extends Service implements P2pController.Call
         if (Build.FINGERPRINT.equals(Prefs.get(this).getString(Prefs.CONNECT_BROKEN, null))) p2p.knownConnectBroken();
         p2p.start(Prefs.name(this));
         IntentFilter f = new IntentFilter(Intent.ACTION_SCREEN_OFF);
-        registerReceiver(screenOff, f, Context.RECEIVER_NOT_EXPORTED);
+        f.addAction(Intent.ACTION_SCREEN_ON);
+        registerReceiver(screen, f, Context.RECEIVER_NOT_EXPORTED);
         screenReceiverOn = true;
         watchDeviceName();
         Log.i(TAG, "receiver started");
@@ -179,7 +180,7 @@ public final class MiracastService extends Service implements P2pController.Call
         endSession("service stopped", true);
         if (p2p != null) p2p.stop();
         if (prompt != null) prompt.hide();
-        if (screenReceiverOn) unregisterReceiver(screenOff);
+        if (screenReceiverOn) unregisterReceiver(screen);
         main.removeCallbacks(nameChanged);
         if (nameObserver != null) getContentResolver().unregisterContentObserver(nameObserver);
         DIAG.waiting(Diag.Stage.SERVICE, "stopped (switched off or the system ended it)");
@@ -208,10 +209,12 @@ public final class MiracastService extends Service implements P2pController.Call
         pw.println(lastReport(this));
     }
 
-    private final BroadcastReceiver screenOff = new BroadcastReceiver() {
+    private final BroadcastReceiver screen = new BroadcastReceiver() {
         @Override
         public void onReceive(Context c, Intent i) {
-            stopMirroring("standby");
+            boolean off = Intent.ACTION_SCREEN_OFF.equals(i.getAction());
+            if (off) stopMirroring("standby");
+            if (p2p != null) p2p.sleeps(off);
         }
     };
 

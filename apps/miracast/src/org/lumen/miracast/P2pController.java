@@ -77,6 +77,8 @@ final class P2pController {
     private static final long REOPEN_MS = 3_000;
     /** After an accepted request: one harmless call this much later tells whether the link survived it. */
     private static final long ACCEPT_PROBE_MS = 4_000;
+    /** After a wake the radio first finds the Wi-Fi network again; the search for phones would take it away from that. */
+    private static final long AFTER_WAKE_MS = 15_000;
 
     private final Context ctx;
     private final Callback cb;
@@ -95,6 +97,8 @@ final class P2pController {
     private WifiP2pWfdInfo wfd;
     /** Discovery held off while another receiver plays (AirPlay): its scans take the radio off the AP's channel. */
     private final DiscoveryHold hold = new DiscoveryHold();
+    /** From the screen going off until {@link #AFTER_WAKE_MS} after it is on again. */
+    private boolean asleep;
 
     P2pController(Context ctx, Callback cb, Diag diag) {
         this.ctx = ctx;
@@ -123,7 +127,7 @@ final class P2pController {
     /** One line for dumpsys and the status page. */
     String summary() {
         return "state=" + state + " p2p=" + p2pEnabled + " group=" + groupFormed + " approver=" + approverAttached
-                + " visible=discovery held=" + hold.remaining(now()) + "ms fault=" + health.fault() + " lastError=" + lastError
+                + " visible=discovery held=" + hold.remaining(now()) + "ms asleep=" + asleep + " fault=" + health.fault() + " lastError=" + lastError
                 + " wifi=" + wifiOn + " wifiDirect=" + cap.verdict() + " (" + cap.why() + ")";
     }
 
@@ -348,7 +352,7 @@ final class P2pController {
 
     /** Discovery alternates search and listen, so phones find the projector while it runs (the stock way). */
     private void becomeVisible() {
-        if (mgr == null || channel == null || groupFormed || !running || hold.held(now())) return;
+        if (mgr == null || channel == null || groupFormed || !running || asleep || hold.held(now())) return;
         mgr.discoverPeers(channel, stageListener("discoverPeers", Diag.Stage.VISIBLE, "discovery"));
     }
 
@@ -371,6 +375,28 @@ final class P2pController {
             becomeVisible();
         }
     }
+
+    /**
+     * The screen went off, before the projector sleeps, or came on again. Nobody can mirror to a projector that is off,
+     * and a search that is under way goes on in the middle of the wake, while the driver still brings the module back.
+     * Android waits with the sleep until every receiver of SCREEN_OFF has returned.
+     */
+    void sleeps(boolean off) {
+        main.removeCallbacks(awake);
+        if (!off) {
+            if (asleep) main.postDelayed(awake, AFTER_WAKE_MS);
+            return;
+        }
+        if (asleep) return;
+        asleep = true;
+        Log.i(TAG, "no discovery while the screen is off");
+        if (mgr != null && channel != null) mgr.stopPeerDiscovery(channel, null);
+    }
+
+    private final Runnable awake = () -> {
+        asleep = false;
+        becomeVisible();
+    };
 
     /** The lease ran out without a renewal (the holder ended or died): visible again. */
     private final Runnable holdEnd = () -> {

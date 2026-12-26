@@ -52,8 +52,8 @@ import org.robolectric.util.ReflectionHelpers;
 
 /**
  * The receiver and Android's Wi-Fi Direct (P2pController): a phone finds the projector, the second phone is asked about like
- * the first, a link that stopped answering is opened again, nobody searches while AirPlay plays, and a projector without
- * Wi-Fi Direct shows no tile. How the real chips behave needs a projector: docs/casting/README.md.
+ * the first, a link that stopped answering is opened again, nobody searches while AirPlay plays or around the sleep, and a
+ * projector without Wi-Fi Direct shows no tile. How the real chips behave needs a projector: docs/casting/README.md.
  */
 @RunWith(RobolectricTestRunner.class)
 @Config(sdk = 34, shadows = {NamedResources.class, NoVirtualDevices.class, WifiDirectTest.Service.class, WifiDirectTest.Link.class})
@@ -273,6 +273,51 @@ public final class WifiDirectTest {
         assertThat(count("search")).isEqualTo(before + 1);
     }
 
+    /** The Wi-Fi module sleeps with the projector, and after the wake the radio first belongs to the network. */
+    @Test
+    public void nobodySearchesAroundTheSleep() {
+        on();
+        p2p.sleeps(true);
+        assertThat(count("quiet")).isEqualTo(1);
+        int before = count("search");
+        pass(200);
+        // the module has come back after the wake: Android sets Wi-Fi Direct up again, and asks for everything anew
+        p2p.sleeps(false);
+        app.sendBroadcast(new Intent(WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION)
+                .putExtra(WifiP2pManager.EXTRA_WIFI_STATE, WifiP2pManager.WIFI_P2P_STATE_ENABLED));
+        pass(14);
+        assertThat(count("search")).isEqualTo(before);
+        pass(2);
+        assertThat(count("search")).isEqualTo(before + 1);
+    }
+
+    /** Off, on for a moment and off again: the end of the first wake does not start a search in the second sleep. */
+    @Test
+    public void aShortWakeStartsNoSearch() {
+        on();
+        p2p.sleeps(true);
+        p2p.sleeps(false);
+        pass(5);
+        p2p.sleeps(true);
+        int before = count("search");
+        pass(200);
+        assertThat(count("search")).isEqualTo(before);
+    }
+
+    /** The end of AirPlay does not wake the search of a projector that sleeps. */
+    @Test
+    public void theEndOfAirPlayStartsNoSearchInTheSleep() {
+        on();
+        p2p.holdDiscovery(90_000);
+        p2p.sleeps(true);
+        int before = count("search");
+        p2p.holdDiscovery(0);
+        assertThat(count("search")).isEqualTo(before);
+        p2p.sleeps(false);
+        pass(16);
+        assertThat(count("search")).isEqualTo(before + 1);
+    }
+
     @Test
     public void aLinkThatStoppedAnsweringIsOpenedAgain() {
         on();
@@ -337,6 +382,23 @@ public final class WifiDirectTest {
         shadowOf(Looper.getMainLooper()).idle();
         assertThat(tile()).isTrue();
         assertThat(shadowOf(s).isStoppedBySelf()).isFalse();
+        s.onDestroy();
+    }
+
+    @Test
+    public void theReceiverSleepsAndWakesWithTheScreen() {
+        MiracastService s = Robolectric.buildService(MiracastService.class).create().get();
+        app.sendBroadcast(new Intent(WifiP2pManager.WIFI_P2P_STATE_CHANGED_ACTION)
+                .putExtra(WifiP2pManager.EXTRA_WIFI_STATE, WifiP2pManager.WIFI_P2P_STATE_ENABLED));
+        shadowOf(Looper.getMainLooper()).idle();
+        int before = count("search");
+        app.sendBroadcast(new Intent(Intent.ACTION_SCREEN_OFF));
+        pass(100);
+        assertThat(count("quiet")).isEqualTo(1);
+        assertThat(count("search")).isEqualTo(before);
+        app.sendBroadcast(new Intent(Intent.ACTION_SCREEN_ON));
+        pass(16);
+        assertThat(count("search")).isEqualTo(before + 1);
         s.onDestroy();
     }
 }
