@@ -10,7 +10,6 @@ public final class ContinueText {
     /** TvContract.WatchNextPrograms.WATCH_NEXT_TYPE_*. */
     public static final int WN_CONTINUE = 0, WN_NEXT = 1, WN_NEW = 2, WN_WATCHLIST = 3;
     public static final String DOT = " · ";
-    public static final char ELLIPSIS = '…';
 
     public interface Words {
         /** "Сезон 1, серия 3". */
@@ -91,18 +90,6 @@ public final class ContinueText {
         if (episodic && trim(episodeTitle).isEmpty()) return "";
         if (episodic && !trim(seriesOverview).isEmpty() && norm(d).equals(norm(seriesOverview))) return "";
         return d;
-    }
-
-    /** {@code s} cut before {@code end} at the last whole word, with an ellipsis; unchanged when it fits. */
-    public static String cutAtWord(String s, int end) {
-        if (s == null) return "";
-        if (end >= s.length()) return s;
-        if (end <= 0) return "";
-        int cut = end;
-        while (cut > 0 && !Character.isWhitespace(s.charAt(cut))) cut--;
-        if (cut == 0) cut = end; // one long word: cut inside it
-        String head = s.substring(0, cut).replaceAll("[\\s,.;:!?\\-]+$", "");
-        return head + ELLIPSIS;
     }
 
     static boolean started(long dur, long pos) {

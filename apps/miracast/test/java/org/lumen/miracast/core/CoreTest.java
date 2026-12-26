@@ -633,7 +633,6 @@ public final class CoreTest {
         eq("198.51.100.2", sw.get(0), "locator: sweep starts at .2 when we are .1");
         eq(253, sw.size(), "locator: sweep size");
         check(!sw.contains("198.51.100.1"), "locator: own address skipped");
-        eq("78:11:22:33:44:55", SourceLocator.macKey("7A:11:22:33:44:55"), "locator: local bit cleared");
     }
 
     // ------------------------------------------------------------------ end to end over sockets

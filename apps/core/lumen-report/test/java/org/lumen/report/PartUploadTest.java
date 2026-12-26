@@ -13,11 +13,15 @@ import java.util.Collections;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
+import java.util.UUID;
 
 import org.junit.jupiter.api.Test;
 
 /** A big report in parts: over a network that chokes, with failures, resumed, canceled, and with the switch No contact. */
 final class PartUploadTest {
+    /** Another upload each time: 32 hexadecimal digits, as ReportUploader takes them from the file. */
+    private static String newUploadId() { return UUID.randomUUID().toString().replace("-", ""); }
+
     private static void check(boolean ok, String what) {
         assertWithMessage(what).that(ok).isTrue();
     }
@@ -121,7 +125,7 @@ final class PartUploadTest {
             PartUpload u = new PartUpload("0123456789abcdef01234567", "6.17.12 (beta)", "g0111", "dump", "3751", true);
             u.retryDelayMs = 1;
             long[] last = {0};
-            String up = PartUpload.newUploadId();
+            String up = newUploadId();
             String code = u.send(java.util.Arrays.asList(ps.url()), zip, up, false, (s, t) -> { synchronized (last) { last[0] = Math.max(last[0], s); } return true; });
             check("LR-PART01".equals(code), "parts: the code of the last answer: " + code);
             check(java.util.Arrays.equals(ps.data.get(up), data), "parts: the server got the whole zip");
@@ -142,7 +146,7 @@ final class PartUploadTest {
                     "parts: more lanes once the choke was found: " + ps.maxInFlight.get());
             // the next run of a choked upload starts small, and nothing large is tried again
             ps.seen.clear();
-            String up2 = PartUpload.newUploadId();
+            String up2 = newUploadId();
             PartUpload u2 = new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "", true);
             ps.maxInFlight.set(0);
             check("LR-PART01".equals(u2.send(java.util.Arrays.asList(ps.url()), zip, up2, true, (s, t) -> true)), "parts: started small");
@@ -154,14 +158,14 @@ final class PartUploadTest {
             ps.choke = false;
             ps.maxInFlight.set(0);
             ps.seen.clear();
-            String up3 = PartUpload.newUploadId();
+            String up3 = newUploadId();
             PartUpload u3 = new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "", true);
             check("LR-PART01".equals(u3.send(java.util.Arrays.asList(ps.url()), zip, up3, (s, t) -> true)) && !u3.choked()
                     && ps.seen.size() <= 1 + 3 + PartUpload.LANES && ps.maxInFlight.get() <= PartUpload.LANES,
                     "parts: large parts where nothing is choked: " + ps.seen.size() + " " + ps.maxInFlight.get());
             ps.slowMs = 0;
             // resume: the server already has the first part of an upload, the next run sends only the rest
-            String up4 = PartUpload.newUploadId();
+            String up4 = newUploadId();
             PartUpload first = new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "", true);
             check(first.post(ps.url() + "/part", java.util.Arrays.copyOf(data, PartUpload.PART_BIG), 0, data.length,
                     PartUpload.sha256(zip), up4).have == PartUpload.PART_BIG, "parts: one part stored");
@@ -178,7 +182,7 @@ final class PartUploadTest {
             // canceled from the progress: stops, an IOException
             try {
                 new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "", true)
-                        .send(java.util.Arrays.asList(ps.url()), zip, PartUpload.newUploadId(), (s, t) -> false);
+                        .send(java.util.Arrays.asList(ps.url()), zip, newUploadId(), (s, t) -> false);
                 check(false, "parts: cancel stops");
             } catch (CanceledException e) {
                 check(true, "parts: cancel stops");
@@ -191,7 +195,7 @@ final class PartUploadTest {
                 int n = allow;
                 PartUpload g = new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "", true, () -> asked.incrementAndGet() > n + 1);   // the first ask is uploadAny's check before the address
                 try {
-                    g.send(java.util.Arrays.asList(ps.url()), zip, PartUpload.newUploadId(), (s, t) -> true);
+                    g.send(java.util.Arrays.asList(ps.url()), zip, newUploadId(), (s, t) -> true);
                     check(false, "parts: the switch went on after " + allow + " requests, the upload goes on");
                 } catch (PartUpload.Failed e) {
                     check(e.noContact && !e.retry, "parts: the switch after " + allow + " requests: noContact, not a failure to retry: " + e);
@@ -201,7 +205,7 @@ final class PartUploadTest {
             ps.seen.clear();
             try {
                 new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "", true, () -> { throw new IllegalStateException("unreadable"); })
-                        .send(java.util.Arrays.asList(ps.url()), zip, PartUpload.newUploadId(), (s, t) -> true);
+                        .send(java.util.Arrays.asList(ps.url()), zip, newUploadId(), (s, t) -> true);
                 check(false, "parts: a switch that cannot be read counts as on");
             } catch (PartUpload.Failed e) {
                 check(e.noContact && ps.seen.isEmpty(), "parts: a switch that cannot be read counts as on: " + ps.seen);
@@ -214,12 +218,11 @@ final class PartUploadTest {
             check(new PartUpload("0123456789abcdef01234567", "1", "g0111", "dump", "c0de", true).unit.equals("c0de"), "parts: the unit");
             PartUpload bad = new PartUpload("0123456789abcdef01234567", "1", "G0111!", "dump", "bad serial!", false);
             try {
-                bad.send(java.util.Arrays.asList(ps.url()), zip, PartUpload.newUploadId(), (s, t) -> true);
+                bad.send(java.util.Arrays.asList(ps.url()), zip, newUploadId(), (s, t) -> true);
                 check(false, "parts: plain http refused without localHttp");
             } catch (PartUpload.Failed e) {
                 check(!e.retry, "parts: plain http refused without localHttp, not retried");
             }
-            check(PartUpload.newUploadId().matches("[0-9a-f]{32}"), "parts: upload id format");
             check(PropFilter.denied("ro.serialno") && PropFilter.denied("ro.boot.wifimac") && PropFilter.denied("android_id")
                     && !PropFilter.denied("ro.build.fingerprint") && !PropFilter.denied("ro.vendor.xgimi.product.name"),
                     "PropFilter.denied: serial, address, ids out, build keys in");

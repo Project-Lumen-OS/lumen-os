@@ -59,11 +59,6 @@ public final class MediaPipeline implements RtpReorderer.Sink, TsDemuxer.Listene
         reorder.flushStale(nowMs);
     }
 
-    /** A new decoder (surface change, codec error): the next video must start at a key frame. */
-    public void requireKeyFrame() {
-        haveKey = false;
-    }
-
     // ------------------------------------------------------------------ RTP -> TS
 
     @Override
@@ -185,9 +180,5 @@ public final class MediaPipeline implements RtpReorderer.Sink, TsDemuxer.Listene
         return "rtp delivered=" + reorder.delivered() + " lost=" + reorder.lost() + " dup/late=" + reorder.dropped()
                 + " bad=" + badRtp + " ts=" + demux.packets() + " sync=" + demux.syncLoss()
                 + " video=" + videoUnits + " videoDropped=" + droppedVideo + " audio=" + audioUnits;
-    }
-
-    public long lostPackets() {
-        return reorder.lost();
     }
 }

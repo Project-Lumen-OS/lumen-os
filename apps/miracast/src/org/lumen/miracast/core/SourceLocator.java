@@ -65,13 +65,4 @@ public final class SourceLocator {
         if (own != 1) out.add(0, prefix + 1);
         return out;
     }
-
-    /** Lower-case MAC with the locally administered bit cleared: P2P interface vs device address often differ only there. */
-    public static String macKey(String mac) {
-        if (mac == null) return "";
-        String m = mac.toLowerCase(Locale.ROOT);
-        if (m.length() != 17) return m;
-        int first = Integer.parseInt(m.substring(0, 2), 16) & ~0x02;
-        return String.format(Locale.ROOT, "%02x", first) + m.substring(2);
-    }
 }

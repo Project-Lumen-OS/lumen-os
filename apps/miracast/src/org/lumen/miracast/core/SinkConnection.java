@@ -139,11 +139,6 @@ public final class SinkConnection implements WfdSession.Out {
         closeQuietly(socket);
     }
 
-    public String localAddress() {
-        Socket s = socket;
-        return s != null && s.getLocalAddress() != null ? s.getLocalAddress().getHostAddress() : null;
-    }
-
     private static void sleep(long ms) {
         try {
             Thread.sleep(ms);

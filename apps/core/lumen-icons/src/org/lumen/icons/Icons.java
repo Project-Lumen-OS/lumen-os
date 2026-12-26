@@ -17,8 +17,6 @@ import android.widget.LinearLayout;
 public final class Icons {
     /** The size of a mark at the end of a list row, in dp (the stock rows draw their marks at 24 dp). */
     public static final int ROW_DP = 24;
-    /** A switch is drawn wider: the toggle icon's track is 40 dp long at this size. */
-    public static final int TOGGLE_DP = 40;
 
     private Icons() {}
 

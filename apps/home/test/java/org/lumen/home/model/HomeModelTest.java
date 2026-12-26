@@ -73,10 +73,6 @@ public final class HomeModelTest {
                 .that(ContinueText.description("Сюжет сериала сосредоточен вокруг четырех молодых американок", true, "", "")).isEqualTo("");
         assertWithMessage("a film without episode title keeps its text")
                 .that(ContinueText.description("Сюжет фильма.", false, "", "")).isEqualTo("Сюжет фильма.");
-        assertWithMessage("cut at word").that(ContinueText.cutAtWord("Голодный лама Коро и пингвин", 16)).isEqualTo("Голодный лама…");
-        assertWithMessage("fits").that(ContinueText.cutAtWord("short", 50)).isEqualTo("short");
-        assertWithMessage("trailing comma dropped").that(ContinueText.cutAtWord("one, two three", 5)).isEqualTo("one…");
-        assertWithMessage("cut before the word in the way").that(ContinueText.cutAtWord("one, two three", 9)).isEqualTo("one, two…");
     }
 
     static Card wn(String id, String pkg, String title, boolean episodic, long engaged) {
@@ -229,7 +225,7 @@ public final class HomeModelTest {
         assertWithMessage("an order not yet migrated still places each app").that(pk).isEqualTo(Arrays.asList(INCY, "b"));
     }
 
-    /** The real default list (2026-11-19): Google's Android TV Remote Service tile is off Home, the user decides. */
+    /** The real default list: Google's Android TV Remote Service tile is off Home, the user decides. */
     static void defaultHidden() {
         Set<String> d = AppOrder.DEFAULT_HIDDEN, none = new HashSet<>();
         String remote = "com.google.android.tv.remote.service";
@@ -273,7 +269,7 @@ public final class HomeModelTest {
     static FocusMap.Row bottom(int inputs) { return new FocusMap.Row(Vitrina.bottomCenters(inputs, Math.min(inputs, 2))); }
 
     /**
-     * The update chip in the corner (2026-11-30): what it says for each updater state, once per version, and the
+     * The update chip in the corner: what it says for each updater state, once per version, and the
      * header of the D-pad map (UP from the hero reaches it only while it shows, DOWN and BACK leave it).
      */
     @Test
@@ -798,7 +794,7 @@ public final class HomeModelTest {
         assertWithMessage("5 inputs, 2 ports: 3 chips").that(Vitrina.chips(5, 2)).isEqualTo(3);
         assertWithMessage("two ports: the last chip lists them all from 4 inputs").that(!Vitrina.moreChip(3, 2) && Vitrina.moreChip(4, 2)).isTrue();
         assertWithMessage("2 chips and 3 round buttons (All apps, Customize Home, Settings)").that(Vitrina.bottomCenters(2, 2).length).isEqualTo(5);
-        // MT9681 projectors: three HDMI ports keep a chip each (a tester 2026-11-19: HDMI 3 missing from Home)
+        // MT9681 projectors: three HDMI ports keep a chip each
         assertWithMessage("three ports only: three chips of three columns").that(Vitrina.chips(3, 3)).isEqualTo(3);
         assertWithMessage("three chips keep the grid width").that(Vitrina.chipW(3)).isEqualTo(Grid.CHIP_W);
         assertWithMessage("three ports and a USB drive: four chips, nothing hidden").that(Vitrina.chips(4, 3)).isEqualTo(4);
@@ -850,7 +846,7 @@ public final class HomeModelTest {
     @Test
     void artRule() {
         int bw = 536, bh = 302;
-        // the mock: TMDB backdrop 1920x1080 first, the episode still second
+        // TMDB backdrop 1920x1080 first, the episode still second
         ArtRule.Pick p = ArtRule.pick(new int[] { 1920, 1080, 1920, 1080 }, bw, bh);
         assertWithMessage("the show's backdrop fills the screen: " + p).that(p.mode == ArtRule.FULL && p.index == 0).isTrue();
         p = ArtRule.pick(new int[] { 0, 0, 1280, 720 }, bw, bh);

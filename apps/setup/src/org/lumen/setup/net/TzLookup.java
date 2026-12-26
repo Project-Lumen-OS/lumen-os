@@ -3,7 +3,6 @@ package org.lumen.setup.net;
 
 import android.content.Context;
 
-import org.json.JSONObject;
 import org.lumen.system.GeoIp;
 
 import java.time.ZoneId;
@@ -52,17 +51,6 @@ public final class TzLookup {
             return r;
         }
         return null;
-    }
-
-    /** Country code from the cached shared result, or null. */
-    public static String cachedCountry(String json) {
-        if (json == null) return null;
-        try {
-            GeoIp.Result g = GeoIp.Result.fromJson(new JSONObject(json));
-            return g == null || g.countryCode.isEmpty() ? null : g.countryCode.toUpperCase(java.util.Locale.ROOT);
-        } catch (Throwable t) {
-            return null;
-        }
     }
 
     static boolean valid(String tz) {

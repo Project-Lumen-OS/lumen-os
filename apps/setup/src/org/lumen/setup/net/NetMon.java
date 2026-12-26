@@ -142,10 +142,6 @@ public final class NetMon {
         return mWifiCaps != null && mWifiCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_CAPTIVE_PORTAL);
     }
 
-    public boolean wifiPartial() {
-        return mWifiCaps != null && mWifiCaps.hasCapability(NetworkCapabilities.NET_CAPABILITY_PARTIAL_CONNECTIVITY);
-    }
-
     /** SSID of the connected Wi-Fi (unquoted; NETWORK_SETTINGS gives the real name), or null. */
     public String wifiSsid() {
         if (mWm == null) return null;

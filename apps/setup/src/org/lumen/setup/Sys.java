@@ -13,7 +13,6 @@ public final class Sys {
     public static final String PKG_HOME = "org.lumen.home";
     public static final String PKG_TVLAUNCHER = "com.google.android.tvlauncher";
     public static final String PKG_GMS = "com.google.android.gms";
-    public static final String PKG_GSF = "com.google.android.gsf";
     public static final String PKG_SETUPWRAITH = "com.google.android.tungsten.setupwraith";
     public static final String PKG_TVSETTINGS = "com.android.tv.settings";
 

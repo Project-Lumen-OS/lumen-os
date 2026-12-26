@@ -11,7 +11,6 @@ import java.net.URI;
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
-import java.security.SecureRandom;
 import java.util.ArrayDeque;
 import java.util.ArrayList;
 import java.util.Collections;
@@ -105,15 +104,6 @@ public final class PartUpload {
         this.kind = kind;
         this.unit = unit == null || !unit.matches("[0-9a-f]{4}") ? "" : unit;
         this.localHttp = localHttp;
-    }
-
-    /** A new upload id (32 lowercase hex). */
-    public static String newUploadId() {
-        byte[] b = new byte[16];
-        new SecureRandom().nextBytes(b);
-        StringBuilder s = new StringBuilder();
-        for (byte x : b) s.append(String.format("%02x", x & 0xff));
-        return s.toString();
     }
 
     /** Any thread: stops the running parts at once. */

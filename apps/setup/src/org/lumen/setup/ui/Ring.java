@@ -42,11 +42,6 @@ public final class Ring extends Drawable {
         invalidateSelf();
     }
 
-    public void setFill(int c) {
-        mColor = c;
-        invalidateSelf();
-    }
-
     @Override
     public boolean isStateful() { return true; }
 

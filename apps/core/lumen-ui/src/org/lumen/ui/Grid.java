@@ -22,22 +22,19 @@ public final class Grid {
     public static final int CARD_W = 392, CARD_H = 220;
     /** App banner, 2 columns: 6 fill the 12 columns. */
     public static final int BANNER_W = 248, BANNER_H = 140;
-    /** Poster card, 2 columns, 2:3. */
-    public static final int POSTER_W = 248, POSTER_H = 372;
     /** Input tile (HDMI, mirroring, USB), 3 columns. */
     public static final int INPUT_W = 392, INPUT_H = 120;
 
     // ------------------------------------------------------------------ rows of the other TV screens (Theme)
-    public static final int HEADER_Y = 56, HEADER_H = 64;
     /** Row title line, title to cards, between rows. */
     public static final int ROW_TITLE_H = 32, ROW_TITLE_GAP = 24, ROW_GAP = 48;
 
-    // ------------------------------------------------------------------ Home A "Витрина" (approved 2026-11-18)
+    // ------------------------------------------------------------------ Lumen Home ("Витрина")
     // One screen, nothing scrolls: the art fills it, the shelf (title, season line, progress, buttons) sits bottom
     // left over the art, one dock of app tiles under it, the input chips and two round buttons on the bottom line.
     /**
      * The shelf: 9 columns from the margin, its BOTTOM on a fixed line (a missing season line never moves the buttons):
-     * the hero buttons end at 632 (the full shelf starts at 312, the mock), above a Continue row it ends 40 over the cards.
+     * the hero buttons end at 632 (the full shelf starts at 312), above a Continue row it ends 40 over the cards.
      */
     public static final int SHELF_BOTTOM = 632, SHELF_ROW_BOTTOM = 464, SHELF_COLS = 9;
     /** The Continue row of the shelf (3 items or more): 16:9 cards of 2 columns. */
@@ -66,10 +63,5 @@ public final class Grid {
     /** Width of {@code n} columns and the gutters between them. */
     public static int span(int n) {
         return n * (COL + GUTTER) - GUTTER;
-    }
-
-    /** Height of a row: title line, gap, items. */
-    public static int rowH(int itemH) {
-        return ROW_TITLE_H + ROW_TITLE_GAP + itemH;
     }
 }

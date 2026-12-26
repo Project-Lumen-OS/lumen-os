@@ -8,7 +8,7 @@
  * do). Not android:persistent on purpose (no endless crash loop; see AndroidManifest.xml).
  * The native server is health-checked (network changes, every minute) and restarted if its
  * RTSP/HTTP thread has died; the same check re-registers a missing mDNS service.
- * v1.1: a failed start (library load, NativeBridge.create, no free port 7000-7010, any
+ * A failed start (library load, NativeBridge.create, no free port 7000-7010, any
  * exception) is never final: it is retried after 5 s, 15 s, 60 s and then every 5 min (sooner
  * when a network comes up, or when WatchdogJob runs), and the notification / settings status
  * say so, so the projector never stays un-advertised silently. Likewise, while RUNNING but not
@@ -16,7 +16,7 @@
  * network), the notification and the settings status say "not visible on the network, retrying".
  *
  * Ported to Java from jqssun/android-airplay-server v0.0.31 service/AirPlayService.kt
- * (GPL-3.0), reduced to what the Z9X needs: video and audio are rendered natively, the
+ * (GPL-3.0), reduced to what a projector needs: video and audio are rendered natively, the
  * Compose UI is replaced by MirrorActivity, Media3 by HlsPlayer (MediaPlayer).
  *
  * What it holds has a class each: NativeServer (the server and its thread), NsdPublisher (mDNS), NetworkWatch,
@@ -541,10 +541,6 @@ public final class AirPlayService extends Service {
 
     private void saveTrusted() {
         prefs.edit().putStringSet(Prefs.TRUSTED, new TreeSet<>(trusted)).apply();
-    }
-
-    int trustedCount() {
-        return trusted.size();
     }
 
     static void forgetTrusted(Context c) {

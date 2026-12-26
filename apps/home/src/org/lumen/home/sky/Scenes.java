@@ -61,7 +61,7 @@ final class Scenes {
     private static final float[] MID = {0, 742, 230, 660, 390, 706, 610, 626, 810, 700, 1000, 650, 1190, 722,
             1360, 668, 1550, 732, 1730, 672, 1920, 722};
     private static final int SUB = 3, STEP = 1 << SUB;
-    private float[] mFarRidge, mMidRidge, mRipples, mBankTrees;
+    private float[] mFarRidge, mMidRidge, mRipples;
     private Path mFarPath, mMidPath, mBankL, mBankR, mShore, mBankTreePath;
 
     private void buildMountains() {
