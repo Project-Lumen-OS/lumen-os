@@ -87,10 +87,10 @@ for ((name, test) in found) {
     project(":$name").projectDir = test
 }
 
-// the Kotlin command line of the tools of this repository: the project :kt, its folder tools/kt
-if (file("tools/kt/build.gradle.kts").isFile) {
-    include(":kt")
-    project(":kt").projectDir = file("tools/kt")
+// the Kotlin projects of our own tools, each named after its folder: the command line :kt, the makers of the committed files :generate
+for (name in listOf("generate", "kt")) if (file("tools/$name/build.gradle.kts").isFile) {
+    include(":$name")
+    project(":$name").projectDir = file("tools/$name")
 }
 
 // the root project's own outputs (configuration cache and problem reports) next to the modules', not in build/

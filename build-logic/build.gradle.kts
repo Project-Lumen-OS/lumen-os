@@ -4,7 +4,8 @@
 //   lumen.pipeline                                   the root build: every task of group lumen
 //   lumen.inputs                                     files from outside, doctor, SDK, own base (docs/ENVIRONMENT.md)
 //   lumen.release                                    the steps of a release behind the signed images (docs/RELEASE.md)
-//   lumen.kotlin-cli                                 the Kotlin command line of our tools (tools/kt)
+//   lumen.kotlin                                     a Kotlin project of our own tools (tools/generate)
+//   lumen.kotlin-cli                                 the same with a command line (tools/kt)
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
 plugins {
@@ -17,7 +18,7 @@ layout.buildDirectory = file(providers.gradleProperty("lumen.out").map { "$it/bu
 
 dependencies {
     implementation(libs.pitest.gradle.plugin)
-    // lumen.kotlin-cli applies the Kotlin plugin of this Gradle's embedded Kotlin (the one kotlin-dsl builds with)
+    // lumen.kotlin applies the Kotlin plugin of this Gradle's embedded Kotlin (the one kotlin-dsl builds with)
     implementation("org.jetbrains.kotlin:kotlin-gradle-plugin:$embeddedKotlinVersion")
     testImplementation(platform(libs.junit.bom))
     testImplementation(libs.junit.jupiter)
@@ -72,6 +73,10 @@ gradlePlugin {
         create("release") {
             id = "lumen.release"
             implementationClass = "org.lumen.gradle.ReleasePlugin"
+        }
+        create("kotlin") {
+            id = "lumen.kotlin"
+            implementationClass = "org.lumen.gradle.KotlinPlugin"
         }
         create("kotlinCli") {
             id = "lumen.kotlin-cli"

@@ -1,50 +1,17 @@
 // SPDX-License-Identifier: LicenseRef-PolyForm-Noncommercial-1.0.0
 package org.lumen.gradle
 
-import org.gradle.api.JavaVersion
 import org.gradle.api.Plugin
 import org.gradle.api.Project
 import org.gradle.api.plugins.ApplicationPlugin
-import org.gradle.api.plugins.JavaPluginExtension
-import org.gradle.api.tasks.testing.Test
-import org.jetbrains.kotlin.gradle.dsl.JvmTarget
-import org.jetbrains.kotlin.gradle.tasks.KotlinCompile
 
 /**
- * lumen.kotlin-cli: the Kotlin command line of our own tools (tools/kt), for what shell scripts and CI call too. What only
- * the build calls is a task here.
- *  - Kotlin of the Gradle's embedded version (the compiler build-logic already uses), JVM 17 bytecode, warnings are
- *    errors; an application (`./gradlew :kt:installDist`, launcher tools/kt/kt);
- *  - JUnit 5 + Truth under src/test/kotlin, one `FAIL Class.method: message` line per failed test (as lumen.host-test),
- *    part of check and of the host-test lane (./gradlew hostTests);
- *  - outputs in the folder of the project below [outputs], never in a source folder.
+ * lumen.kotlin-cli: the Kotlin command line of our own tools (tools/kt), for a person, and for what shell scripts and CI call too. What only
+ * the build calls is a task here. It is [KotlinPlugin] and an application (`./gradlew :kt:installDist`, launcher tools/kt/kt).
  */
 class KotlinCliPlugin : Plugin<Project> {
     override fun apply(p: Project) {
-        p.pluginManager.apply("org.jetbrains.kotlin.jvm")
+        p.pluginManager.apply(KotlinPlugin::class.java)
         p.pluginManager.apply(ApplicationPlugin::class.java)
-
-        p.layout.buildDirectory.set(p.outputs().resolve(p.name))
-
-        p.extensions.getByType(JavaPluginExtension::class.java).apply {
-            sourceCompatibility = JavaVersion.VERSION_17
-            targetCompatibility = JavaVersion.VERSION_17
-        }
-        p.tasks.withType(KotlinCompile::class.java).configureEach {
-            compilerOptions {
-                jvmTarget.set(JvmTarget.JVM_17)
-                allWarningsAsErrors.set(true)
-            }
-        }
-
-        val libs = HostTestPlugin.catalog(p)
-        val d = p.dependencies
-        d.add("testImplementation", d.platform(HostTestPlugin.coords(libs, "junit-bom")))
-        d.add("testImplementation", "org.junit.jupiter:junit-jupiter")
-        d.add("testImplementation", HostTestPlugin.coords(libs, "truth"))
-        d.add("testRuntimeOnly", "org.junit.platform:junit-platform-launcher")
-        p.tasks.withType(Test::class.java).configureEach { HostTestPlugin.junit(this) }
-        // one of the two lanes of ./gradlew hostTests (PipelinePlugin)
-        p.rootProject.tasks.matching { it.name == "moduleTests" }.configureEach { dependsOn(p.tasks.named("check")) }
     }
 }

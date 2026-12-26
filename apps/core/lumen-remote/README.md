@@ -8,7 +8,7 @@ into each projector app by a recipe line (image-plan/README-apps.md).
 | file | role |
 |---|---|
 | `vendors/xgimi/remotes/remotes.tsv` | every XGIMI remote and remote-like input device known from the stock dumps (data) |
-| `RemoteCatalog.java` | generated from the table by `tools/remotes/gen_catalog.py` (never edit by hand; `./gradlew guardGenerated` compares) |
+| `RemoteCatalog.java` | generated from the table by `./gradlew generateRemotes` (never edit by hand; `./gradlew guardGenerated` compares) |
 | `RemoteMatch` | which advertiser is a remote and may be bonded now (pure rules over the table) |
 | `RemotePairing` | the way in: the LE scan, the bond, the re-pair of a reset remote, what Bluetooth and the screen tell |
 | `PairingWindow` | when it looks for a remote and how hard the radio does it (plain rules) |
@@ -58,7 +58,7 @@ In the menu it is the row "Remote buttons" beside the pairing row (`settings.rem
   settings page (`do:pro:<row>`, "Professional: <row>", icon palette).
 - Icons: Material Symbols of the Lumen icon set `apps/core/lumen-icons` (`res/drawable/lumen_ic_*` there, rows in
   `tools/icons/icons.tsv`, `KeyIcons` names them), so every recipe that names module lumen-remote names lumen-icons too.
-- Which keys (data, `tools/remotes/gen_catalog.py` writes `org/lumen/remote/keys/KeyTable.java`): `vendors/xgimi/remotes/keys.tsv` (the
+- Which keys (data, `./gradlew generateRemotes` writes `org/lumen/remote/keys/KeyTable.java`): `vendors/xgimi/remotes/keys.tsv` (the
   shortcut keys of every remote of `remotes.tsv` and the keyboard keys F1 to F12 and launch keys, never letters or
   digits), `fixed_keys.tsv` (arrows, OK, Home, Back, the gear, the microphone, the focus key, power and volume: never
   changed, so they always work), `key_actions.tsv` (input, HDMI 1 / 2, keystone, focus, quick settings: an action

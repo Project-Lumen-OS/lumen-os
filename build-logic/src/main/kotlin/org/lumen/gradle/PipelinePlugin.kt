@@ -37,6 +37,7 @@ class PipelinePlugin : Plugin<Project> {
             group = "verification"
             description = "Every committed file that a program makes is what the program makes now: the theme, the icons, the remotes, the codes of the vendor HALs, the keyboard layouts and the HDMI-CEC settings."
             dependsOn(files)
+            if (p.findProject(":generate") != null) dependsOn(":generate:guardGenerated")
         }
         val allGuards = p.tasks.register("guards") {
             group = "verification"
@@ -109,7 +110,6 @@ class PipelinePlugin : Plugin<Project> {
             "GameIcons" to listOf("apps/core/lumen-gamemenu/tools/gm_icons.py", "--check"),
             "HomeIcons" to listOf("apps/home/tools/gen_icons.py", "--check"),
             "Brand" to listOf("tools/brand/gen_drawables.py", "--check"),
-            "Remotes" to listOf("tools/remotes/gen_catalog.py", "--check"),
             "HalCodes" to listOf("vendors/xgimi/tools/hal/gen_codes.py", "--check"),
             "Keyboard" to listOf("apps/keyboard/tools/gen_layouts.py", "check"),
             "Cec" to listOf("tools/devices/cec_defaults.py", "check"),
